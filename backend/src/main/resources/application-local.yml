@@ -5,6 +5,12 @@ spring:
     url: jdbc:h2:file:./.local/game;MODE=MySQL;DATABASE_TO_LOWER=TRUE;WRITE_DELAY=0
     username: sa
     password: ""
+  web:
+    resources:
+      cache:
+        cachecontrol:
+          # 内网 H5 的脚本与资源包沿用 URL，每次使用缓存前先向服务端校验版本。
+          no-cache: true
 server:
   address: 127.0.0.1
 mxzg:
