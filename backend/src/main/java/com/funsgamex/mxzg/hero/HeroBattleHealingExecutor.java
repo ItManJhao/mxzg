@@ -197,7 +197,15 @@ public final class HeroBattleHealingExecutor implements Executor {
                 treatment, treatmentRate, receivedRate);
         }
 
+        /** 助战换位保留单位身份、生命和全部属性；站位用于后续行动和选人。 */
+        private State withPosition(int value) {
+            return new State(actor, faction, value, hp, maxHp, attack, treatment, treatmentRate, receivedRate);
+        }
+    }
 
+    /** 只有当前已上场的普通位可当成技能目标；替补和换下的阵亡英雄从该集合移除。 */
+    private java.util.stream.Stream<State> fieldUnits() {
+        return units.values().stream().filter(unit -> unit.position() != HeroBattleChapterScenario.RESERVE_POSITION);
     }
     /** 供按速度、攻击或状态选择的目标延后读取本场属性，普通定位只读快照。 */
     private HeroBattleTargetUtils.Unit target(State unit) {
@@ -260,8 +268,8 @@ public final class HeroBattleHealingExecutor implements Executor {
         trace.add(new Trace("skill.begin", round, actor.id(), attackContext.target,
             skill.skillId(), skill, null, null, ""));
         for (var art : rules.damageSkillArts(skill)) {
-            var living = units.values().stream().filter(u -> u.hp() > 0 && !u.actor().isDead()).map(this::target).toList();
-            var fallen = art.targets().selectors().contains(5) ? units.values().stream()
+            var living = fieldUnits().filter(u -> u.hp() > 0 && !u.actor().isDead()).map(this::target).toList();
+            var fallen = art.targets().selectors().contains(5) ? fieldUnits()
                 .filter(u -> u.actor().isDead()).map(this::target).toList() : List.<HeroBattleTargetUtils.Unit>of();
             var context = List.of(target(require(attackContext.target)));
             var plan = withExtraTargets(art.targets(), actor.id());
@@ -500,7 +508,7 @@ public final class HeroBattleHealingExecutor implements Executor {
         int hitBuffId = attackContext.lastDamageBuffId;
         if (last != null && !last.missed() && last.damage() < 0) {
             long damage = percent(Math.negateExact(last.damage()), strike.splashRate());
-            var others = new ArrayList<>(units.values().stream().filter(unit -> unit.hp() > 0
+            var others = new ArrayList<>(fieldUnits().filter(unit -> unit.hp() > 0
                     && unit.faction() != source.faction() && unit.actor().id() != target.id()).toList());
             for (int index = 0; index < strike.splashTargets() && !others.isEmpty(); index++) {
                 var victim = others.remove(others.size() == 1 ? 0 : random.index(others.size()));
@@ -696,7 +704,7 @@ public final class HeroBattleHealingExecutor implements Executor {
     /** 迦娜按敌方存活队列遍历，每个有可驱散增益的单位等概率交出一个，直到原上限。 */
     private void stealJannaGains(State caster, int limit) {
         int stolen = 0;
-        for (var donor : List.copyOf(units.values())) {
+        for (var donor : fieldUnits().toList()) {
             if (donor.faction() == caster.faction() || donor.hp() <= 0 || donor.actor().isDead()) {
                 continue;
             }
@@ -831,7 +839,7 @@ public final class HeroBattleHealingExecutor implements Executor {
                                     List<HeroBattleTargetUtils.Unit> context) {
         var source = require(sourceId);
         for (var art : arts) {
-            var living = units.values().stream().filter(unit -> unit.hp() > 0 && !unit.actor().isDead())
+            var living = fieldUnits().filter(unit -> unit.hp() > 0 && !unit.actor().isDead())
                 .map(this::target).toList();
             var targets = selectActionTargets(art.targets(), source, living, List.of(), context,
                 attackContext != null && attackContext.queued, null);
@@ -941,7 +949,7 @@ public final class HeroBattleHealingExecutor implements Executor {
         var choices = rules.battleSpeedBranches(buffId);
         for (var target : targets) {
             var caster = require(target.id());
-            var fastest = units.values().stream()
+            var fastest = fieldUnits()
                 .filter(unit -> (unit.faction() != caster.faction()) == choices.compareEnemies()
                         && !unit.actor().isDead() && unit.hp() > 0)
                 .mapToLong(unit -> currentSpeed(unit.actor().id())).max();
@@ -1044,7 +1052,7 @@ public final class HeroBattleHealingExecutor implements Executor {
         if (installed.contains(key)) throw new IllegalArgumentException("被动技能已安装：" + key);
         transaction(() -> {
             var source = require(unitId);
-            var living = units.values().stream().filter(u -> u.hp() > 0 && !u.actor().isDead()).map(this::target).toList();
+            var living = fieldUnits().filter(u -> u.hp() > 0 && !u.actor().isDead()).map(this::target).toList();
             for (var plan : plans) {
                 var targets = HeroBattleTargetUtils.select(plan.targets(), target(source), living,
                     List.of(target(source)), false, random::index);
@@ -1185,7 +1193,7 @@ public final class HeroBattleHealingExecutor implements Executor {
         if (rules.isDamageArt(invocation.artId())) {
             if (attackContext == null) throw new IllegalStateException("触发伤害缺少动作环境");
             var source = require(invocation.sourceId());
-            var living = units.values().stream().filter(u -> u.hp() > 0 && !u.actor().isDead()).map(this::target).toList();
+            var living = fieldUnits().filter(u -> u.hp() > 0 && !u.actor().isDead()).map(this::target).toList();
             var targets = selectActionTargets(rules.battleTargets(invocation.artId()), source, living,
                 List.of(), List.of(target(require(invocation.targetContext()))), false, attackContext.skillGoals);
             for (int buffId : rules.damageArtBuffs(invocation.artId())) {
@@ -1203,7 +1211,7 @@ public final class HeroBattleHealingExecutor implements Executor {
         if (rules.isGeneralCounterattackArt(invocation.artId())) {
             if (attackContext == null) throw new IllegalStateException("反击动作没有技能根事务");
             var source = require(invocation.sourceId());
-            var living = units.values().stream().filter(u -> u.hp() > 0 && !u.actor().isDead()).map(this::target).toList();
+            var living = fieldUnits().filter(u -> u.hp() > 0 && !u.actor().isDead()).map(this::target).toList();
             var selected = selectActionTargets(rules.battleTargets(invocation.artId()), source, living, List.of(),
                 List.of(target(require(invocation.targetContext()))), false, null);
             var skill = source.actor().generalAttack();
@@ -1219,7 +1227,7 @@ public final class HeroBattleHealingExecutor implements Executor {
         }
         Plan plan = rules.battleHealing(invocation.artId());
         State context = require(invocation.targetContext());
-        var living = units.values().stream()
+        var living = fieldUnits()
             .filter(unit -> unit.hp() > 0 && !unit.actor().isDead()).map(this::target).toList();
         var targets = selectActionTargets(plan.targets(), source, living, List.of(),
             List.of(target(context)), false, null);
@@ -1230,7 +1238,7 @@ public final class HeroBattleHealingExecutor implements Executor {
     private void executePassiveTriggerEffects(Invocation invocation, List<Integer> buffs) {
         var source = require(invocation.sourceId());
         var inheritedTarget = require(invocation.targetContext());
-        var living = units.values().stream().filter(unit -> unit.hp() > 0 && !unit.actor().isDead())
+        var living = fieldUnits().filter(unit -> unit.hp() > 0 && !unit.actor().isDead())
             .map(this::target).toList();
         var targets = selectActionTargets(rules.battleTargets(invocation.artId()), source, living, List.of(),
             List.of(target(inheritedTarget)), false, null);
@@ -1647,7 +1655,7 @@ public final class HeroBattleHealingExecutor implements Executor {
             return;
         }
         var defender = require(carrier.id());
-        var sharing = units.values().stream().filter(unit -> unit.faction() == defender.faction()
+        var sharing = fieldUnits().filter(unit -> unit.faction() == defender.faction()
                 && unit.hp() > 0 && hasStatus(unit.actor().id(), 143)).toList();
         if (sharing.size() <= 1) {
             return;
@@ -1776,7 +1784,7 @@ public final class HeroBattleHealingExecutor implements Executor {
             return;
         }
         int faction = require(carrier.id()).faction();
-        var candidates = new ArrayList<>(units.values().stream().filter(unit -> unit.faction() == faction
+        var candidates = new ArrayList<>(fieldUnits().filter(unit -> unit.faction() == faction
             && !buffs.get(unit.actor().id()).dispellable(2).isEmpty()).map(unit -> unit.actor().id()).toList());
         int count = config.count();
         if (count <= 0 || candidates.isEmpty()) {
@@ -1845,7 +1853,7 @@ public final class HeroBattleHealingExecutor implements Executor {
             long base = percent(requireCombat(attacker).attributes().get(220), config.attackRate());
             revive(buffId, source, defender, base);
         } else {
-            var living = units.values().stream().filter(u -> u.hp() > 0 && !u.actor().isDead()).map(this::target).toList();
+            var living = fieldUnits().filter(u -> u.hp() > 0 && !u.actor().isDead()).map(this::target).toList();
             var targets = HeroBattleTargetUtils.select(config.onLiving().targets(), target(source), living,
                 List.of(target(defender)), false, random::index);
             int healingBuff = config.onLiving().buffs().getFirst();
@@ -1891,7 +1899,7 @@ public final class HeroBattleHealingExecutor implements Executor {
         var result = new ArrayList<ContractPair>();
         transaction(() -> {
             started = true;
-            var living = units.values().stream().filter(unit -> unit.hp() > 0 && !unit.actor().isDead())
+            var living = fieldUnits().filter(unit -> unit.hp() > 0 && !unit.actor().isDead())
                 .map(this::target).toList();
             var targets = HeroBattleTargetUtils.select(plan.targets(), target(source), living,
                 List.of(target(context)), false, random::index);
@@ -1915,7 +1923,7 @@ public final class HeroBattleHealingExecutor implements Executor {
         var config = rules.battleContract(buffId);
         State source = require(sourceId);
         require(defenderId);
-        var enemies = units.values().stream().filter(unit -> unit.faction() != source.faction()
+        var enemies = fieldUnits().filter(unit -> unit.faction() != source.faction()
             && unit.hp() > 0 && !unit.actor().isDead()).map(unit -> unit.actor().id()).toList();
         if (enemies.isEmpty()) {
             throw new IllegalStateException("没有可建立契约的存活敌人");
@@ -2041,7 +2049,7 @@ public final class HeroBattleHealingExecutor implements Executor {
         }
         emit(183, require(targetId).actor(), source.actor());
         if (effect.type() == 1207) {
-            for (var ally : units.values()) {
+            for (var ally : fieldUnits().toList()) {
                 if (ally.faction() == source.faction()) {
                     emit(195, ally.actor(), source.actor());
                 }
@@ -2400,7 +2408,7 @@ public final class HeroBattleHealingExecutor implements Executor {
         emit(180, require(targetId).actor(), require(sourceId).actor());
         removed(targetId, buffs.get(targetId).clearOnDeath(), "death");
         if (fallen.actor().hasHaloSkill()) {
-            for (var ally : units.values()) {
+            for (var ally : fieldUnits().toList()) {
                 if (ally.faction() == fallen.faction() && ally.hp() > 0) {
                     int allyId = ally.actor().id();
                     removed(allyId, buffs.get(allyId).removeFromSource(targetId), "death");
@@ -2458,10 +2466,16 @@ public final class HeroBattleHealingExecutor implements Executor {
 
     /**
      * 按出手顺序执行回合监听和持续伤害，再执行固定回合效果并移除到期状态。强蓄力先加后减。
-     * 本入口不是完整回合（尚无能量收支/女神/周期特殊效果）；必须覆盖全部场内单位且不重复。
+     * 本入口供无助战换位的普通玩法使用；必须覆盖全部单位且不重复。
      */
     public void beginRound(int currentRound, List<Integer> order, HeroBattleElementRules elements,
                            java.util.function.DoublePredicate decision) {
+        beginRound(currentRound, order, elements, decision, Map.of());
+    }
+
+    /** 公会战回合最先处理双方可能上场的替补，再执行统一的周期和到期效果。 */
+    void beginRound(int currentRound, List<Integer> order, HeroBattleElementRules elements,
+                    java.util.function.DoublePredicate decision, Map<Integer, HeroBattleChapterScenario.Unit> reserves) {
         if (currentRound <= round || attackContext != null
             || order.size() != units.size() || !new HashSet<>(order).equals(units.keySet())) {
             throw new IllegalArgumentException("回合或单位顺序无效");
@@ -2473,7 +2487,13 @@ public final class HeroBattleHealingExecutor implements Executor {
                 started = true;
                 round = currentRound;
                 events.round(round);
-                for (int id : order) {
+                for (var reserve : reserves.values()) {
+                    deployHelper(reserve);
+                }
+                var activeOrder = reserves.isEmpty() ? order : order.stream()
+                        .filter(id -> require(id).position() != HeroBattleChapterScenario.RESERVE_POSITION)
+                        .sorted(Comparator.comparingLong((Integer id) -> currentSpeed(id)).reversed()).toList();
+                for (int id : activeOrder) {
                     var actor = require(id).actor();
                     if (actor.isHangUpSealed()) continue;
                     for (var entry : buffs.get(id).snapshot()) {
@@ -2492,7 +2512,7 @@ public final class HeroBattleHealingExecutor implements Executor {
                     }
                 }
                 // 旧固定回合效果仅在绝对到期当轮执行，包括诅咒和203的配置动作。
-                for (int id : order) {
+                for (int id : activeOrder) {
                     var actor = require(id).actor();
                     if (actor.isHangUpSealed()) {
                         continue;
@@ -2516,7 +2536,7 @@ public final class HeroBattleHealingExecutor implements Executor {
                         }
                     }
                 }
-                for (int id : order) {
+                for (int id : activeOrder) {
                     applyPeriodicRecovery(id);
                 }
                 if (!context.queue.isEmpty()) throw new UnsupportedOperationException("回合开始阶段额外行动尚未接入");
@@ -2524,6 +2544,32 @@ public final class HeroBattleHealingExecutor implements Executor {
             });
         } finally {
             attackContext = null;
+        }
+    }
+
+    /** 替补交换最低死亡站位，初始化入场被动后按星级对本方最多六名场上英雄加攻。 */
+    private void deployHelper(HeroBattleChapterScenario.Unit reserve) {
+        var helper = require(reserve.id());
+        if (helper.position() != HeroBattleChapterScenario.RESERVE_POSITION || helper.hp() <= 0) {
+            return;
+        }
+        var fallen = fieldUnits().filter(unit -> unit.faction() == helper.faction() && unit.hp() == 0)
+                .min(Comparator.comparingInt(State::position)).orElse(null);
+        if (fallen == null) {
+            return;
+        }
+        units.put(helper.actor().id(), helper.withPosition(fallen.position()));
+        units.put(fallen.actor().id(), fallen.withPosition(HeroBattleChapterScenario.RESERVE_POSITION));
+        trace.add(new Trace("helper-enter", round, helper.actor().id(), fallen.actor().id(), 13_000_001,
+                null, null, null, ""));
+        for (var skill : reserve.skills()) {
+            if (HeroSkillPanelRules.usesOpeningBattlePassive(skill.skillId())) {
+                initializeOpeningPassive(helper.actor().id(), skill.skillId(), skill.level());
+            }
+        }
+        var art = rules.guildWarHelperArt(reserve.star());
+        if (art != null) {
+            applyImmediateArts(List.of(art), helper.actor().id(), List.of());
         }
     }
 
@@ -2538,7 +2584,7 @@ public final class HeroBattleHealingExecutor implements Executor {
                 continue;
             }
             var config = Objects.requireNonNull(rules.battlePeriodicRecovery(entry.spec().id()));
-            var allies = units.values().stream()
+            var allies = fieldUnits()
                 .filter(unit -> unit.faction() == owner.faction() && !unit.actor().isDead())
                 .toList();
             var consumed = periodicRecovery.consume(ownerId, config.rate(), allies.size());

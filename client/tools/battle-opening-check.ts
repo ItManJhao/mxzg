@@ -165,9 +165,12 @@ class OpeningFixture {
         };
         BattlePageUtils.mountBattlePrefab = async () => shell as any;
         BattleReplayUtils.parse = () => ({
+            scenario: "main:1:1:1",
             steps: selectedSteps,
             units: this.roster as any,
             names: { attacker: "测试甲", defender: "测试乙" },
+            maxRounds: 15,
+            outcome: "ATTACKER_WIN",
         });
         ResourceAssetsUtils.forNode = () => ({
             loadPath: async (path: string, type: string) => {

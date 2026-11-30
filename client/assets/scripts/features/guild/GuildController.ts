@@ -26,6 +26,7 @@ export type GuildChange =
     | { readonly action: "UPDATE_NOTICE"; readonly guildId: string; readonly description: string }
     | { readonly action: "APPLY"; readonly guildId: string }
     | { readonly action: "APPROVE" | "REJECT"; readonly guildId: string; readonly applicantId: string }
+    | { readonly action: "SET_DEPUTY" | "REMOVE_DEPUTY"; readonly guildId: string; readonly memberId: string }
     | { readonly action: "LEAVE"; readonly guildId: string };
 
 /** 入会大厅打开的三个独立窗口。 */
@@ -308,7 +309,7 @@ export class GuildController extends BaseController {
         RedDotManager.instance.set(GameRedDotKey.GUILD_DONATION, false);
     }
 
-    /** 提交服务端公会状态并反馈已完成的申请或公告编辑，推送只触发刷新。 */
+    /** 提交服务端公会状态并反馈已完成的申请、公告编辑或任免，推送只触发刷新。 */
     public onNotify(protocol: ProtocolName, data: unknown): void {
         switch (protocol) {
             case Protocol.GUILD_UPDATED:
@@ -339,6 +340,7 @@ export class GuildController extends BaseController {
             case Protocol.GUILD_CHANGE: {
                 const applied = this.pending === "APPLY";
                 const updatedNotice = this.pending === "UPDATE_NOTICE";
+                const updatedDeputy = this.pending === "SET_DEPUTY" || this.pending === "REMOVE_DEPUTY";
                 const state = data as GuildState;
                 this.setMembership(state.guild?.id);
                 const previous = GuildModel.instance.snapshot;
@@ -365,6 +367,9 @@ export class GuildController extends BaseController {
                 }
                 if (updatedNotice && this.visible) {
                     UIManager.instance.toast("公会公告已更新");
+                }
+                if (updatedDeputy && this.visible) {
+                    UIManager.instance.toast("公会职务已更新");
                 }
                 if (state.guild && this.visible && !GuildModel.instance.donation) {
                     this.refreshDonation();

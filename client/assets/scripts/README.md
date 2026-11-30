@@ -6,7 +6,7 @@
 - `features/account`：开发登录、服务器选择、会话与鉴权。
 - `features/home`、`features/city`：主城组合和主城显示。
 - `features/hero`：真实名册、筛选、阵容版本保存和出阵 UI。
-- `features/Bag`：唯一库存 Model、模块 Controller、库存事件与界面。
+- `features/bag` 保存库存 Model、模块 Controller、库存事件与页面。
 - `features/battle`：主线请求、战报播放、领奖及战斗显示素材规则。
 - `framework`：全局事件、作用域、资源加载、UIManager、通用显示适配。
 - `platform`：WebSocket、Protobuf 与平台能力；`config`：策划配置读取和资源目录。
@@ -16,4 +16,4 @@
 
 事件示例：`EventDispatcher.instance.on(BagEvent.BagUpdate, this, this.refreshFromModel)`。BaseView 在关闭、绑定失败和销毁时解除该目标的全部事件；其他资源订阅使用 EventScope。模块服务不随窗口关闭释放。
 
-实际维护入口和本轮验证范围见仓库 `docs/architecture.md`、`docs/architecture.md`。
+从[开发交接](../../../docs/handoff.md#从哪里改)按玩家操作找模块，从[当前进度](../../../docs/development-progress.md#当前可用范围)核对开放范围。

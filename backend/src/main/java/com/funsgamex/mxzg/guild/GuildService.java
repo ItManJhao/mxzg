@@ -44,11 +44,17 @@ public class GuildService {
             Pattern.compile("[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}");
 
     /** 当前已恢复的公会写操作。 */
-    public enum Action { CREATE, APPLY, APPROVE, REJECT, LEAVE, UPDATE_NOTICE }
+    public enum Action { CREATE, APPLY, APPROVE, REJECT, LEAVE, UPDATE_NOTICE, SET_DEPUTY, REMOVE_DEPUTY }
 
-    /** 当前角色的确认命令；申请提供公会 ID，审批提供真实申请者 ID。 */
+    /** 当前角色的确认命令。审批提供申请者 ID，任免提供当前公会 ID 和真实成员 ID。 */
     public record Command(String requestId, Action action, String guildId, String applicantId,
-                          String name, String description, Integer badgeId) {
+                          String name, String description, Integer badgeId, String memberId) {
+        /** 无职务变更的调用保留原字段和持久请求摘要。 */
+        public Command(String requestId, Action action, String guildId, String applicantId,
+                       String name, String description, Integer badgeId) {
+            this(requestId, action, guildId, applicantId, name, description, badgeId, null);
+        }
+
         /** 旧命令未选择徽章，保持原 00 徽章及持久请求摘要。 */
         public Command(String requestId, Action action, String guildId, String applicantId,
                        String name, String description) {
@@ -60,8 +66,9 @@ public class GuildService {
     public record Summary(String id, String name, int memberCount, int capacity, String description, int badgeId,
                           int level, int experience, int nextLevelExperience) {}
 
-    /** 成员或申请者的公开资料。只有未计算过主阵战力的旧角色在持久读取时暂缺 power。 */
-    public record Member(String id, String nickname, int level, boolean leader, int headId, int borderId, Integer power) {}
+    /** 成员或申请者的公开资料。leader 和 deputy 分别表示两种排他的现职，旧角色可暂缺主阵战力。 */
+    public record Member(String id, String nickname, int level, boolean leader, boolean deputy,
+                         int headId, int borderId, Integer power) {}
 
     /**
      * 公会页的权威状态。guild 为空时提供推荐、已申请标记和离会截止秒。
@@ -97,13 +104,15 @@ public class GuildService {
     private final HeroMainPowerService powers;
     /** 检查角色是否具备生效科技，避免无科技的身份变更多做一次名册评分。 */
     private final GuildTechnologyAttributes guildTechnology;
+    /** 在日服的开战期间保护已配对公会的会籍。 */
+    private final GuildWarRepository guildWars;
     /** 在同一事务发布建会世界公告，以及只对本会成员可见的入会公告。 */
     private final ChatService chat;
 
-    /** 装配公会业务使用的角色、事件、世界状态、科技属性与聊天服务。 */
+    /** 装配会籍、科技属性、战时限制和公会公告所需的服务。 */
     GuildService(RoleRepository roles, GuildRepository guilds, GuildRules rules, WorldLevelService world,
                  GameClock clock, AssetSyncService sync, ApplicationEventPublisher events, HeroMainPowerService powers,
-                 GuildTechnologyAttributes guildTechnology, ChatService chat) {
+                 GuildTechnologyAttributes guildTechnology, GuildWarRepository guildWars, ChatService chat) {
         this.roles = roles;
         this.guilds = guilds;
         this.rules = rules;
@@ -113,6 +122,7 @@ public class GuildService {
         this.events = events;
         this.powers = powers;
         this.guildTechnology = guildTechnology;
+        this.guildWars = guildWars;
         this.chat = chat;
     }
 
@@ -134,7 +144,7 @@ public class GuildService {
 
     /**
      * 在事务内提交一次已认证操作。重复请求保持原提交效果，并读取当前状态供页面恢复。
-     * 审批同时锁住申请者与操作者。建会选择非默认徽章时将徽章加入持久命令摘要。
+     * 审批同时锁住申请者与操作者。非默认建会徽章和职务变更目标仅在对应命令加入持久摘要。
      */
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public State change(String roleId, Command input) {
@@ -145,6 +155,9 @@ public class GuildService {
                 command.applicantId(), command.name(), command.description());
         if (command.badgeId() != null && command.badgeId() > 0) {
             intent += "\u0000" + command.badgeId();
+        }
+        if (!command.memberId().isEmpty()) {
+            intent += "\u0000" + command.memberId();
         }
         String key = digest(intent);
         String committed = guilds.commandKey(roleId, command.requestId());
@@ -164,6 +177,8 @@ public class GuildService {
             case REJECT -> review(actor, command, now, false, affected);
             case LEAVE -> leave(actor, command, now, affected);
             case UPDATE_NOTICE -> updateNotice(actor, command, affected);
+            case SET_DEPUTY -> changeDeputy(actor, command, true, affected);
+            case REMOVE_DEPUTY -> changeDeputy(actor, command, false, affected);
         }
         guilds.saveCommand(roleId, command.requestId(), key);
         if (!affected.isEmpty()) {
@@ -235,7 +250,24 @@ public class GuildService {
         }
     }
 
-    /** 在公会锁内校验当前管理身份，现有职务中只有会长可以审批或修改公告。 */
+    /** 会长在公会锁内任免本会成员，升职数量受当前公会等级限制，提交后刷新全会名册。 */
+    private void changeDeputy(RoleProfile actor, Command command, boolean deputy, Set<String> affected) {
+        var guild = managedGuild(actor, command.guildId());
+        String target = command.memberId();
+        if (guild.leaderId().equals(target)) {
+            throw conflict("GUILD_MEMBER_POSITION_CHANGED");
+        }
+        if (!guilds.updateDeputy(guild.id(), target, deputy)) {
+            throw conflict("GUILD_MEMBER_POSITION_CHANGED");
+        }
+        // 本次更新与人数检查处于同一公会锁内。超额会回滚职位改动及请求回执。
+        if (deputy && guilds.deputyCount(guild.id()) > rules.level(guild.level()).deputyLimit()) {
+            throw conflict("GUILD_DEPUTY_LIMIT");
+        }
+        affected.addAll(guilds.memberIds(guild.id()));
+    }
+
+    /** 在公会锁内校验会长身份，供审批、公告和职务变更使用。 */
     private GuildRepository.Guild managedGuild(RoleProfile actor, String expectedGuildId) {
         var guild = ownGuild(actor, expectedGuildId);
         if (!guild.leaderId().equals(actor.id())) {
@@ -256,14 +288,20 @@ public class GuildService {
         sync.changed(roleId);
     }
 
-    /** 单人会长退出时解散。离会停用个人科技并刷新战力，培养进度由原角色保留。 */
+    /** 开战至当日结束保护已配对会籍。可离会时结算活动资格并停用科技，单人成员退出后解散。 */
     private void leave(RoleProfile actor, Command command, long now, Set<String> affected) {
         var guild = ownGuild(actor, command.guildId());
+        // 会籍锁可能等到 20:00，准入使用获得锁后的时间。
+        var war = GuildWarRules.window(clock.epochSeconds());
+        if (war.stage() == GuildWarRules.Stage.FIGHTING && guildWars.matchedGuild(guild.id(), war.roundStart())) {
+            throw conflict("GUILD_WAR_LEAVE_LOCKED");
+        }
         boolean onlyMember = guilds.memberCount(guild.id()) == 1;
         if (!onlyMember && guild.leaderId().equals(actor.id())) {
             throw conflict("GUILD_LEADER_CANNOT_LEAVE");
         }
         boolean hadActiveTechnology = !guildTechnology.current(actor.id()).isEmpty();
+        events.publishEvent(new GuildWorldBossMembershipLeaving(actor.id(), actor.serverId(), now));
         guilds.leave(guild.id(), actor.id(), Math.addExact(now, rules.rejoinSeconds));
         if (onlyMember) {
             affected.addAll(guilds.removeGuild(guild.id()));
@@ -377,35 +415,39 @@ public class GuildService {
             if (member.power() != null) {
                 return member;
             }
-            return new Member(member.id(), member.nickname(), member.level(), member.leader(), member.headId(),
+            return new Member(member.id(), member.nickname(), member.level(), member.leader(), member.deputy(), member.headId(),
                 member.borderId(), powers.readCurrentForRole(member.id()));
         }).toList();
     }
 
-    /** 按操作校验参数，编辑公告须显式传文本；空字符串代表主动清空。 */
+    /** 按操作校验参数，任免使用独立成员字段。公告须显式传文本，空串表示主动清空。 */
     private static Command validated(Command input) {
         if (input == null || input.action() == null || !UUID_TEXT.matcher(text(input.requestId())).matches()) {
             throw invalid("GUILD_REQUEST_INVALID");
         }
         var command = new Command(input.requestId(), input.action(), text(input.guildId()), text(input.applicantId()),
-            text(input.name()), text(input.description()), input.badgeId());
+            text(input.name()), text(input.description()), input.badgeId(), text(input.memberId()));
         boolean hasGuild = !command.guildId().isEmpty();
         boolean hasApplicant = !command.applicantId().isEmpty();
+        boolean hasMember = !command.memberId().isEmpty();
         boolean hasText = !command.name().isEmpty() || !command.description().isEmpty();
         if (command.badgeId() != null && (command.action() != Action.CREATE
                 || command.badgeId() < 0 || command.badgeId() > MAX_BADGE_ID)) {
             throw invalid("GUILD_REQUEST_INVALID");
         }
         if (hasGuild && !UUID_TEXT.matcher(command.guildId()).matches()
-                || hasApplicant && !UUID_TEXT.matcher(command.applicantId()).matches()) {
+                || hasApplicant && !UUID_TEXT.matcher(command.applicantId()).matches()
+                || hasMember && !UUID_TEXT.matcher(command.memberId()).matches()) {
             throw invalid("GUILD_REQUEST_INVALID");
         }
         boolean shape = switch (command.action()) {
-            case CREATE -> !hasGuild && !hasApplicant;
-            case APPLY -> hasGuild && !hasApplicant && !hasText;
-            case APPROVE, REJECT -> hasApplicant && !hasText;
-            case LEAVE -> !hasApplicant && !hasText;
-            case UPDATE_NOTICE -> hasGuild && !hasApplicant && command.name().isEmpty() && input.description() != null;
+            case CREATE -> !hasGuild && !hasApplicant && !hasMember;
+            case APPLY -> hasGuild && !hasApplicant && !hasMember && !hasText;
+            case APPROVE, REJECT -> hasApplicant && !hasMember && !hasText;
+            case LEAVE -> !hasApplicant && !hasMember && !hasText;
+            case UPDATE_NOTICE -> hasGuild && !hasApplicant && !hasMember
+                    && command.name().isEmpty() && input.description() != null;
+            case SET_DEPUTY, REMOVE_DEPUTY -> hasGuild && hasMember && !hasApplicant && !hasText;
         };
         // 命令摘要使用空字符分隔各字段，业务名称与公告均拒绝该字符。
         if (!shape || command.name().indexOf('\0') >= 0 || command.description().indexOf('\0') >= 0) {

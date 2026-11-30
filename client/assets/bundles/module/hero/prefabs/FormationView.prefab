@@ -12280,8 +12280,8 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "z": 0,
-      "y": -42,
-      "x": 320
+      "y": 45,
+      "x": 144
     },
     "_objFlags": 0,
     "_children": [
@@ -12292,7 +12292,7 @@
         "__id__": 511
       }
     ],
-    "_name": "node_change_road",
+    "_name": "RoadOptions",
     "_mobility": 0,
     "_lscale": {
       "__type__": "cc.Vec3",
@@ -12375,12 +12375,12 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "z": 0,
-      "y": 25,
+      "y": 82,
       "x": 0
     },
     "_objFlags": 0,
     "_children": [],
-    "_name": "spr_change_road_bg",
+    "_name": "RoadOptionsBacking",
     "_mobility": 0,
     "_lscale": {
       "__type__": "cc.Vec3",
@@ -12419,8 +12419,8 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 200,
-      "height": 136
+      "width": 170,
+      "height": 108
     },
     "_objFlags": 0,
     "__type__": "cc.UITransform",
@@ -12428,7 +12428,7 @@
     "_id": "",
     "_anchorPoint": {
       "__type__": "cc.Vec2",
-      "y": 0,
+      "y": 0.5,
       "x": 0.5
     }
   },
@@ -12522,7 +12522,7 @@
         "__id__": 529
       }
     ],
-    "_name": "menu_change_road",
+    "_name": "RoadOptionButtons",
     "_mobility": 0,
     "_lscale": {
       "__type__": "cc.Vec3",
@@ -12605,7 +12605,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "z": 0,
-      "y": 60,
+      "y": 57,
       "x": 0
     },
     "_objFlags": 0,
@@ -12614,7 +12614,7 @@
         "__id__": 523
       }
     ],
-    "_name": "btn_road_2",
+    "_name": "LowerRoadOption",
     "_mobility": 0,
     "_lscale": {
       "__type__": "cc.Vec3",
@@ -12656,8 +12656,8 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 197,
-      "height": 60
+      "width": 156,
+      "height": 46
     },
     "_objFlags": 0,
     "__type__": "cc.UITransform",
@@ -12889,7 +12889,7 @@
   },
   {
     "_underlineHeight": 2,
-    "_actualFontSize": 32,
+    "_actualFontSize": 23,
     "_isItalic": false,
     "_spacingX": 0,
     "_string": "中路",
@@ -12925,7 +12925,7 @@
     "__editorExtras__": {},
     "_name": "",
     "_shadowBlur": 2,
-    "_lineHeight": 32,
+    "_lineHeight": 27,
     "_enableOutline": false,
     "_outlineColor": {
       "__type__": "cc.Color",
@@ -12939,7 +12939,7 @@
     "_dstBlendFactor": 4,
     "_enabled": true,
     "_isUnderline": false,
-    "_fontSize": 32,
+    "_fontSize": 23,
     "_fontFamily": "Arial",
     "_id": "",
     "_objFlags": 0,
@@ -12970,7 +12970,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "z": 0,
-      "y": 120,
+      "y": 107,
       "x": 0
     },
     "_objFlags": 0,
@@ -12979,7 +12979,7 @@
         "__id__": 537
       }
     ],
-    "_name": "btn_road_1",
+    "_name": "UpperRoadOption",
     "_mobility": 0,
     "_lscale": {
       "__type__": "cc.Vec3",
@@ -13021,8 +13021,8 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 197,
-      "height": 60
+      "width": 156,
+      "height": 46
     },
     "_objFlags": 0,
     "__type__": "cc.UITransform",
@@ -13254,7 +13254,7 @@
   },
   {
     "_underlineHeight": 2,
-    "_actualFontSize": 32,
+    "_actualFontSize": 23,
     "_isItalic": false,
     "_spacingX": 0,
     "_string": "左 路",
@@ -13290,7 +13290,7 @@
     "__editorExtras__": {},
     "_name": "",
     "_shadowBlur": 2,
-    "_lineHeight": 32,
+    "_lineHeight": 27,
     "_enableOutline": false,
     "_outlineColor": {
       "__type__": "cc.Color",
@@ -13304,7 +13304,7 @@
     "_dstBlendFactor": 4,
     "_enabled": true,
     "_isUnderline": false,
-    "_fontSize": 32,
+    "_fontSize": 23,
     "_fontFamily": "Arial",
     "_id": "",
     "_objFlags": 0,
@@ -13335,18 +13335,18 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "z": 0,
-      "y": 44,
-      "x": 320
+      "y": 43,
+      "x": 419
     },
     "_objFlags": 0,
     "_children": [],
-    "_name": "lbl_change_road_tip",
+    "_name": "SelectedRoadCaption",
     "_mobility": 0,
     "_lscale": {
       "__type__": "cc.Vec3",
       "z": 1,
-      "y": 0.5,
-      "x": 0.5
+      "y": 1,
+      "x": 1
     },
     "_components": [
       {
@@ -13379,8 +13379,8 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 0,
-      "height": 0
+      "width": 244,
+      "height": 38
     },
     "_objFlags": 0,
     "__type__": "cc.UITransform",
@@ -13415,7 +13415,7 @@
   },
   {
     "_underlineHeight": 2,
-    "_actualFontSize": 36,
+    "_actualFontSize": 23,
     "_isItalic": false,
     "_spacingX": 0,
     "_string": "工会战换路提示",
@@ -13431,8 +13431,8 @@
       "b": 0,
       "a": 255
     },
-    "_overflow": 0,
-    "_horizontalAlign": 0,
+    "_overflow": 2,
+    "_horizontalAlign": 1,
     "_outlineWidth": 2,
     "_isBold": false,
     "_shadowOffset": {
@@ -13451,7 +13451,7 @@
     "__editorExtras__": {},
     "_name": "",
     "_shadowBlur": 2,
-    "_lineHeight": 36,
+    "_lineHeight": 27,
     "_enableOutline": false,
     "_outlineColor": {
       "__type__": "cc.Color",
@@ -13465,7 +13465,7 @@
     "_dstBlendFactor": 4,
     "_enabled": true,
     "_isUnderline": false,
-    "_fontSize": 36,
+    "_fontSize": 23,
     "_fontFamily": "Arial",
     "_id": "",
     "_objFlags": 0,
@@ -14523,8 +14523,8 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "z": 0,
-      "y": -45,
-      "x": 320
+      "y": 45,
+      "x": 144
     },
     "_objFlags": 0,
     "_children": [
@@ -14532,7 +14532,7 @@
         "__id__": 597
       }
     ],
-    "_name": "btn_change_road",
+    "_name": "ChangeRoadButton",
     "_mobility": 0,
     "_lscale": {
       "__type__": "cc.Vec3",
@@ -14574,8 +14574,8 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 197,
-      "height": 60
+      "width": 166,
+      "height": 49
     },
     "_objFlags": 0,
     "__type__": "cc.UITransform",
@@ -14807,10 +14807,10 @@
   },
   {
     "_underlineHeight": 2,
-    "_actualFontSize": 32,
+    "_actualFontSize": 23,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "换 路",
+    "_string": "换路",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -14843,7 +14843,7 @@
     "__editorExtras__": {},
     "_name": "",
     "_shadowBlur": 2,
-    "_lineHeight": 32,
+    "_lineHeight": 27,
     "_enableOutline": false,
     "_outlineColor": {
       "__type__": "cc.Color",
@@ -14857,7 +14857,7 @@
     "_dstBlendFactor": 4,
     "_enabled": true,
     "_isUnderline": false,
-    "_fontSize": 32,
+    "_fontSize": 23,
     "_fontFamily": "Arial",
     "_id": "",
     "_objFlags": 0,
@@ -18962,6 +18962,31 @@
     },
     "confirmText": {
       "__id__": 580
+    },
+    "roadButton": {
+      "__id__": 596
+    },
+    "roadOptions": {
+      "__id__": 501
+    },
+    "roadOptionButtons": [
+      {
+        "__id__": 536
+      },
+      {
+        "__id__": 522
+      }
+    ],
+    "roadOptionLabels": [
+      {
+        "__id__": 542
+      },
+      {
+        "__id__": 528
+      }
+    ],
+    "roadLabel": {
+      "__id__": 548
     }
   },
   {

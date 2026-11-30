@@ -15,6 +15,12 @@ import com.funsgamex.mxzg.dungeon.DailyDungeonService;
 import com.funsgamex.mxzg.dungeon.DailyDungeonType;
 import com.funsgamex.mxzg.guild.GuildChanged;
 import com.funsgamex.mxzg.guild.GuildDonationService;
+import com.funsgamex.mxzg.guild.GuildDungeonService;
+import com.funsgamex.mxzg.guild.GuildWorldBossService;
+import com.funsgamex.mxzg.guild.GuildWarBattleService;
+import com.funsgamex.mxzg.guild.GuildWarLineupService;
+import com.funsgamex.mxzg.guild.GuildWarRewardService;
+import com.funsgamex.mxzg.guild.GuildWarService;
 import com.funsgamex.mxzg.guild.GuildRankingService;
 import com.funsgamex.mxzg.guild.GuildService;
 import com.funsgamex.mxzg.guild.GuildShopService;
@@ -45,6 +51,7 @@ import com.funsgamex.mxzg.market.MarketService;
 import com.funsgamex.mxzg.blackmarket.BlackMarketService;
 import com.funsgamex.mxzg.smith.SmithService;
 import com.funsgamex.mxzg.role.RoleProfileService;
+import com.funsgamex.mxzg.role.RoleRepository;
 import com.funsgamex.mxzg.role.RoleService;
 import com.funsgamex.mxzg.role.WelcomeGiftService;
 import com.funsgamex.mxzg.time.GameClock;
@@ -59,8 +66,11 @@ import java.io.IOException;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.locks.ReentrantLock;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Profile;
+import org.springframework.dao.DataAccessException;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
@@ -73,6 +83,10 @@ import tools.jackson.databind.*;
 @Profile("local & !production")
 @ConditionalOnProperty(name = "mxzg.websocket.enabled", havingValue = "true")
 public class GameSocketHandler extends BinaryWebSocketHandler implements SubProtocolCapable {
+    /** 记录活动采样失败，不输出凭证或报文。 */
+    private static final Logger LOG = LoggerFactory.getLogger(GameSocketHandler.class);
+    /** 长在线心跳最多每 5 分钟尝试一次持久活动采样，单位秒。 */
+    private static final long ROLE_ACTIVITY_SAMPLE_SECONDS = 300;
     private static final String UUID_PATTERN = "[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}";
     private static final int FRAME_LIMIT = GameProtocolCodec.FRAME_LIMIT;
     /** 本地身份提供方，生产环境不装配此处理器。 */
@@ -83,6 +97,8 @@ public class GameSocketHandler extends BinaryWebSocketHandler implements SubProt
     private final com.funsgamex.mxzg.gm.GmService gm;
     /** 游戏时间供鉴权、心跳回包和 GM 校准，连接超时仍使用单调计时。 */
     private final GameClock clock;
+    /** 仅记录已鉴权角色的活动时间，供公会战读取。 */
+    private final RoleRepository roleRepository;
     /** 主线阵容保存事务，不恢复其他暂停玩法。 */
     private final com.funsgamex.mxzg.lineup.MainFormationCommandService formations;
     /** 开发只读试战，鉴权及真实阵容读取均在服务端完成。 */
@@ -135,6 +151,18 @@ public class GameSocketHandler extends BinaryWebSocketHandler implements SubProt
     private final GuildRankingService guildRanking;
     /** 公会科技的个人状态、升级与重置事务。 */
     private final GuildTechnologyService guildTechnology;
+    /** 公会副本的共享进度、独立阵容和持久战报。 */
+    private final GuildDungeonService guildDungeon;
+    /** 世界首领阶段、攻防和排名由服务端活动事务统一结算。 */
+    private final GuildWorldBossService guildWorldBoss;
+    /** 公会战当前赛程与区组持久配对查询。 */
+    private final GuildWarService guildWar;
+    /** 公会战报名、独立出战阵容与本方路序服务。 */
+    private final GuildWarLineupService guildWarLineups;
+    /** 读取路线战况和本会有权观看的原始战报。 */
+    private final GuildWarBattleService guildWarBattles;
+    /** 提供当前公会的共享宝箱与持久领取回执。 */
+    private final GuildWarRewardService guildWarRewards;
     /** 契约任务领取和 VIP 升档由同一个角色事务处理。 */
     private final VipService vip;
     /** 当前角色任务及成就的权威读取和领取服务。 */
@@ -193,6 +221,8 @@ public class GameSocketHandler extends BinaryWebSocketHandler implements SubProt
         final ReentrantLock lock = new ReentrantLock();
         final long opened = System.nanoTime();
         volatile long lastActivity = opened;
+        /** 本连接最后尝试持久采样的游戏 Unix 秒，心跳限频与重试共享。 */
+        volatile long lastPresenceSampleSeconds;
         long rateWindow = opened;
         int rateCount;
         volatile String role;
@@ -208,7 +238,7 @@ public class GameSocketHandler extends BinaryWebSocketHandler implements SubProt
         }
     }
 
-    /** 注入认证快照及各领域服务，聊天与角色操作均由当前连接身份分派。 */
+    /** 注入认证快照、角色活动记录及各领域服务，业务均由当前连接身份分派。 */
     public GameSocketHandler(SessionService sessions, SessionSnapshotService snapshots,
             com.funsgamex.mxzg.auth.DevelopmentLoginService login,
             com.funsgamex.mxzg.server.ServerCatalog servers, com.funsgamex.mxzg.gm.GmService gm,
@@ -226,13 +256,16 @@ public class GameSocketHandler extends BinaryWebSocketHandler implements SubProt
             MarketService market, BlackMarketService blackMarket, SmithService smith, GuildService guilds,
             GuildShopService guildShop,
             GuildDonationService guildDonations, GuildRankingService guildRanking, GuildTechnologyService guildTechnology,
+            GuildDungeonService guildDungeon,
+            GuildWorldBossService guildWorldBoss, GuildWarService guildWar, GuildWarLineupService guildWarLineups,
+            GuildWarBattleService guildWarBattles, GuildWarRewardService guildWarRewards,
             VipService vip, QuestService quests,
             RankService rankings, MailService mail, FriendService friends, ChatService chat,
             DailyDungeonService dailyDungeon, TowerService tower, DreamlandService dreamland, DreamlandRankService dreamlandRank,
             TrialService trial, TrialShopService trialShop, ArenaService arena, ArenaSeasonService arenaSeason,
             RainbowService rainbow, RainbowCombat rainbowCombat,
             RoleService roles, RoleProfileService profiles, WelcomeGiftService welcomeGifts, GameClock clock,
-            HeroMainPowerService formationPower) {
+            HeroMainPowerService formationPower, RoleRepository roleRepository) {
         this.firstRewards = firstRewards;
         this.fragments = fragments;
         this.heroLevels = heroLevels;
@@ -251,6 +284,12 @@ public class GameSocketHandler extends BinaryWebSocketHandler implements SubProt
         this.guildDonations = guildDonations;
         this.guildRanking = guildRanking;
         this.guildTechnology = guildTechnology;
+        this.guildDungeon = guildDungeon;
+        this.guildWorldBoss = guildWorldBoss;
+        this.guildWar = guildWar;
+        this.guildWarLineups = guildWarLineups;
+        this.guildWarBattles = guildWarBattles;
+        this.guildWarRewards = guildWarRewards;
         this.vip = vip;
         this.quests = quests;
         this.rankings = rankings;
@@ -280,6 +319,7 @@ public class GameSocketHandler extends BinaryWebSocketHandler implements SubProt
         this.formations = formations;
         this.gm = gm;
         this.clock = clock;
+        this.roleRepository = roleRepository;
         this.sessions = sessions;
         this.snapshots = snapshots;
         this.formationPower = formationPower;
@@ -335,7 +375,8 @@ public class GameSocketHandler extends BinaryWebSocketHandler implements SubProt
                 if (!awaitLock(roleLock)) throw rejected("BUSY");
                 var notifications = name.equals("guild.change") || name.equals("guild.donation.donate")
                     || name.equals("friend.change") || name.startsWith("arena.") || name.startsWith("dreamland.")
-                    || name.startsWith("trial.") || name.startsWith("rainbow.")
+                    || name.startsWith("trial.") || name.startsWith("rainbow.") || name.equals("guild.dungeon.challenge")
+                    || name.equals("guild.worldboss.challenge") || name.equals("guild.worldboss.plunder")
                     ? new RoleNotifications(new LinkedHashSet<>(), new LinkedHashSet<>(), new ArrayList<>(),
                         new LinkedHashSet<>(), new LinkedHashSet<>()) : null;
                 if (notifications != null) {
@@ -371,7 +412,7 @@ public class GameSocketHandler extends BinaryWebSocketHandler implements SubProt
         } finally { connection.lock.unlock(); }
     }
 
-    /** 首帧登录或恢复后接管当前角色；个人服接管旧令牌前核对角色所属区服。 */
+    /** 首帧登录或恢复接管角色，核对区服后记录已鉴权活动。 */
     private void authenticate(Connection connection, JsonNode request) throws IOException {
         JsonNode body = request.path("body");
         com.funsgamex.mxzg.auth.SessionService.IssuedSession issued=null;
@@ -415,11 +456,12 @@ public class GameSocketHandler extends BinaryWebSocketHandler implements SubProt
             connection.serverId = initial.role().serverId();
             accepted.put("initial", initial);
             if(issued!=null) accepted.put("session",issued);
+            recordPresence(connection, clock.epochSeconds(), true);
             respond(connection,request,accepted); connection.ready=true;
         } finally { roleLock.unlock(); }
     }
 
-    /** 核对当前连接归属后分派业务协议，爬塔、竞技场及其他命令均使用鉴权角色。 */
+    /** 核对连接归属后分派业务，心跳使用同一个服务器时钟记录该角色的在线活动。 */
     private void dispatch(Connection connection, JsonNode request, String name) throws IOException {
         if (online.get(connection.role) != connection) throw rejected("SESSION_REPLACED");
         if (!connection.role.equals(sessions.requireRole(connection.token))) throw rejected("UNAUTHENTICATED");
@@ -515,6 +557,26 @@ public class GameSocketHandler extends BinaryWebSocketHandler implements SubProt
             return;
         }
         switch (name) {
+            case "guild.war.info", "guild.war.formation.save", "guild.war.order.adjust" -> {
+                guildWarRequest(connection, request, name);
+                return;
+            }
+            case "guild.war.history", "guild.war.road.active", "guild.war.member.detail",
+                    "guild.war.replay", "guild.war.rewards", "guild.war.reward.claim" -> {
+                guildWarResultRequest(connection, request, name);
+                return;
+            }
+            case "guild.dungeon.info", "guild.dungeon.formation.save", "guild.dungeon.challenge",
+                    "guild.dungeon.last", "guild.dungeon.ranking", "guild.dungeon.buy" -> {
+                guildDungeonRequest(connection, request, name);
+                return;
+            }
+            case "guild.worldboss.schedule", "guild.worldboss.info", "guild.worldboss.formation.save", "guild.worldboss.challenge",
+                    "guild.worldboss.plunder", "guild.worldboss.last", "guild.worldboss.ranking",
+                    "guild.worldboss.opponents", "guild.worldboss.history", "guild.worldboss.replay" -> {
+                guildWorldBossRequest(connection, request, name);
+                return;
+            }
             case "guild.shop.list", "guild.shop.buy", "guild.donation.info", "guild.donation.donate",
                     "guild.donation.claim", "guild.ranking", "guild.technology.info", "guild.technology.upgrade",
                     "guild.technology.reset" -> {
@@ -653,7 +715,11 @@ public class GameSocketHandler extends BinaryWebSocketHandler implements SubProt
         fields(request.path("body"), Set.of());
         switch (name) {
 
-            case "session.heartbeat" -> respond(connection, request, Map.of("serverTimeMs", clock.millis()));
+            case "session.heartbeat" -> {
+                long serverTimeMs = clock.millis();
+                recordPresence(connection, TimeUnit.MILLISECONDS.toSeconds(serverTimeMs), false);
+                respond(connection, request, Map.of("serverTimeMs", serverTimeMs));
+            }
 
             default -> throw rejected("UNKNOWN_MESSAGE");
         }
@@ -1746,7 +1812,7 @@ public class GameSocketHandler extends BinaryWebSocketHandler implements SubProt
             respond(connection, request, guilds.list(connection.role, query, body.path("page").asInt(1)));
             return;
         }
-        fields(body, Set.of("requestId", "action", "guildId", "applicantId", "name", "description", "badgeId"));
+        fields(body, Set.of("requestId", "action", "guildId", "applicantId", "name", "description", "badgeId", "memberId"));
         var requestId = text(body, "requestId", UUID_PATTERN);
         GuildService.Action action;
         try {
@@ -1756,7 +1822,8 @@ public class GameSocketHandler extends BinaryWebSocketHandler implements SubProt
         }
         var command = new GuildService.Command(requestId, action, body.path("guildId").asString(null),
             body.path("applicantId").asString(null), body.path("name").asString(null),
-            body.path("description").asString(null), body.has("badgeId") ? body.path("badgeId").asInt() : null);
+            body.path("description").asString(null), body.has("badgeId") ? body.path("badgeId").asInt() : null,
+            body.has("memberId") ? text(body, "memberId", UUID_PATTERN) : null);
         try {
             respond(connection, request, guilds.change(connection.role, command));
         } catch (org.springframework.dao.PessimisticLockingFailureException
@@ -1817,6 +1884,236 @@ public class GameSocketHandler extends BinaryWebSocketHandler implements SubProt
                 | org.springframework.dao.QueryTimeoutException error) {
             fail(connection, request, "BUSY", "公会数据正忙，请稍后重试", true);
         }
+    }
+
+    /** 解析公会副本请求，使用认证角色操作。共享锁超时后允许沿用原编号重试。 */
+    private void guildDungeonRequest(Connection connection, JsonNode request, String name) throws IOException {
+        var body = request.path("body");
+        String invalid = "GUILD_DUNGEON_REQUEST_INVALID";
+        try {
+            switch (name) {
+                case "guild.dungeon.info" -> {
+                    fields(body, Set.of());
+                    respond(connection, request, guildDungeon.info(connection.role));
+                }
+                case "guild.dungeon.formation.save" -> {
+                    fields(body, Set.of("requestId", "expectedVersion", "formationId", "slots"));
+                    String requestId = text(body, "requestId", UUID_PATTERN);
+                    var formation = guildDungeon.saveFormation(connection.role, requestId,
+                            operationAmount(body, "expectedVersion", invalid), operationIndex(body, "formationId", invalid),
+                            independentFormationSlots(body, invalid, 8));
+                    respond(connection, request, Map.of("requestId", requestId, "formation", formation));
+                }
+                case "guild.dungeon.challenge" -> {
+                    fields(body, Set.of("requestId", "guildId", "bossId", "expectedVersion", "formationVersion"));
+                    var command = new GuildDungeonService.Challenge(text(body, "requestId", UUID_PATTERN),
+                            operationIndex(body, "bossId", invalid), operationAmount(body, "expectedVersion", invalid),
+                            operationAmount(body, "formationVersion", invalid), text(body, "guildId", UUID_PATTERN));
+                    respond(connection, request, guildDungeonReceipt(guildDungeon.challenge(connection.role, command)));
+                }
+                case "guild.dungeon.last" -> {
+                    fields(body, Set.of());
+                    var last = guildDungeon.last(connection.role);
+                    respond(connection, request, last == null ? Map.of() : Map.of("receipt", guildDungeonReceipt(last)));
+                }
+                case "guild.dungeon.ranking" -> {
+                    fields(body, Set.of());
+                    respond(connection, request, guildDungeon.ranking(connection.role));
+                }
+                case "guild.dungeon.buy" -> {
+                    fields(body, Set.of("requestId", "guildId", "resetAtSeconds", "expectedPurchasedAttempts", "maxDiamonds"));
+                    long purchased = operationAmount(body, "expectedPurchasedAttempts", invalid);
+                    if (purchased > Integer.MAX_VALUE) {
+                        throw rejected(invalid);
+                    }
+                    var purchase = new GuildDungeonService.Purchase(text(body, "requestId", UUID_PATTERN),
+                            text(body, "guildId", UUID_PATTERN), operationAmount(body, "resetAtSeconds", invalid),
+                            (int) purchased, operationAmount(body, "maxDiamonds", invalid));
+                    respond(connection, request, guildDungeon.buy(connection.role, purchase));
+                }
+                default -> throw rejected(invalid);
+            }
+        } catch (org.springframework.dao.PessimisticLockingFailureException
+                | org.springframework.dao.QueryTimeoutException error) {
+            fail(connection, request, "BUSY", "公会副本结算中，请稍后重试", true);
+        }
+    }
+
+    /** 通过协议描述符投影战报内容，保留持久记录的原角色和原结算编号。 */
+    private static Map<String, Object> guildDungeonReceipt(GuildDungeonService.Receipt receipt) {
+        return Map.of("requestId", receipt.requestId(), "battleId", receipt.battleId(), "roleId", receipt.roleId(),
+                "bossId", receipt.bossId(), "damage", receipt.damage(), "killed", receipt.killed(),
+                "assetRevision", receipt.assetRevision(), "rewards", receipt.rewards(), "state", receipt.state(),
+                "replay", GameProtocolCodec.tree(receipt.replay()));
+    }
+
+    /** 查询使用认证角色的会籍；写入携带客户端看见的赛程与版本，由业务事务核对。 */
+    private void guildWarRequest(Connection connection, JsonNode request, String name) throws IOException {
+        var body = request.path("body");
+        if (name.equals("guild.war.info")) {
+            fields(body, Set.of());
+            respond(connection, request, guildWar.info(connection.role));
+            return;
+        }
+        String invalid = "GUILD_WAR_REQUEST_INVALID";
+        boolean saving = name.equals("guild.war.formation.save");
+        fields(body, saving
+                ? Set.of("requestId", "guildId", "roundStartSeconds", "expectedRevision", "road", "formationId", "slots")
+                : Set.of("requestId", "guildId", "roundStartSeconds", "expectedRevision", "targetRoleId", "road", "sort"));
+        String requestId = text(body, "requestId", UUID_PATTERN);
+        String guildId = text(body, "guildId", UUID_PATTERN);
+        long roundStart = operationAmount(body, "roundStartSeconds", invalid);
+        long expectedRevision = operationAmount(body, "expectedRevision", invalid);
+        int road = operationIndex(body, "road", invalid);
+        try {
+            long revision = saving
+                    ? guildWarLineups.saveFormation(connection.role, requestId, guildId, roundStart,
+                            expectedRevision, road, operationIndex(body, "formationId", invalid),
+                            independentFormationSlots(body, invalid, 9))
+                    : guildWarLineups.adjust(connection.role, requestId, guildId, roundStart,
+                            expectedRevision, text(body, "targetRoleId", UUID_PATTERN), road,
+                            operationIndex(body, "sort", invalid));
+            respond(connection, request, Map.of("requestId", requestId, "roleId", connection.role,
+                    "guildId", guildId, "roundStartSeconds", roundStart, "revision", revision));
+        } catch (org.springframework.dao.PessimisticLockingFailureException
+                | org.springframework.dao.QueryTimeoutException error) {
+            fail(connection, request, "BUSY", "公会战路序正忙，请稍后重试", true);
+        }
+    }
+
+    /** 路况、战报和冻结成员阵容按认证会籍开放，宝箱领取按轮次、位置与请求编号验证。 */
+    private void guildWarResultRequest(Connection connection, JsonNode request, String name) throws IOException {
+        var body = request.path("body");
+        String invalid = "GUILD_WAR_REQUEST_INVALID";
+        switch (name) {
+            case "guild.war.history", "guild.war.road.active" -> {
+                fields(body, Set.of("roundStartSeconds", "road"));
+                long road = operationAmount(body, "road", invalid);
+                long round = operationAmount(body, "roundStartSeconds", invalid);
+                boolean active = name.equals("guild.war.road.active");
+                if (road > 3 || (active && (road == 0 || round == 0))) {
+                    throw rejected(invalid);
+                }
+                respond(connection, request, active ? guildWarBattles.activeRoad(connection.role, round, (int) road)
+                        : guildWarBattles.results(connection.role, round, (int) road));
+            }
+            case "guild.war.member.detail" -> {
+                fields(body, Set.of("roundStartSeconds", "memberRoleId"));
+                long round = operationAmount(body, "roundStartSeconds", invalid);
+                if (round == 0) {
+                    throw rejected(invalid);
+                }
+                var member = guildWarBattles.memberFormation(connection.role, round, text(body, "memberRoleId", UUID_PATTERN));
+                respond(connection, request, Map.of("member", member));
+            }
+            case "guild.war.replay" -> {
+                fields(body, Set.of("battleId"));
+                var battleId = text(body, "battleId", UUID_PATTERN);
+                var replay = guildWarBattles.replay(connection.role, battleId);
+                respond(connection, request, Map.of("battleId", battleId, "replay", GameProtocolCodec.tree(replay)));
+            }
+            case "guild.war.rewards" -> {
+                fields(body, Set.of());
+                respond(connection, request, guildWarRewards.chests(connection.role, null));
+            }
+            case "guild.war.reward.claim" -> {
+                fields(body, Set.of("requestId", "guildId", "roundStartSeconds", "position"));
+                try {
+                    respond(connection, request, guildWarRewards.claim(connection.role,
+                            text(body, "requestId", UUID_PATTERN), text(body, "guildId", UUID_PATTERN),
+                            operationAmount(body, "roundStartSeconds", invalid), operationIndex(body, "position", invalid)));
+                } catch (org.springframework.dao.PessimisticLockingFailureException
+                        | org.springframework.dao.QueryTimeoutException error) {
+                    fail(connection, request, "BUSY", "战果宝箱正在结算，请稍后重试", true);
+                }
+            }
+            default -> throw rejected(invalid);
+        }
+    }
+
+    /** 用认证角色读取区服日程，成员的玩法操作继续按活动日和公会身份核验。 */
+    private void guildWorldBossRequest(Connection connection, JsonNode request, String name) throws IOException {
+        var body = request.path("body");
+        String invalid = "GUILD_WORLD_BOSS_REQUEST_INVALID";
+        try {
+            switch (name) {
+                case "guild.worldboss.schedule" -> {
+                    fields(body, Set.of());
+                    respond(connection, request, guildWorldBoss.schedule(connection.role));
+                }
+                case "guild.worldboss.info" -> {
+                    fields(body, Set.of());
+                    respond(connection, request, guildWorldBoss.info(connection.role));
+                }
+                case "guild.worldboss.formation.save" -> {
+                    fields(body, Set.of("requestId", "expectedVersion", "formationId", "slots"));
+                    String requestId = text(body, "requestId", UUID_PATTERN);
+                    var formation = guildWorldBoss.saveFormation(connection.role, requestId,
+                            operationAmount(body, "expectedVersion", invalid), operationIndex(body, "formationId", invalid),
+                            independentFormationSlots(body, invalid, 8));
+                    respond(connection, request, Map.of("requestId", requestId, "formation", formation));
+                }
+                case "guild.worldboss.challenge", "guild.worldboss.plunder" -> {
+                    boolean plunder = name.equals("guild.worldboss.plunder");
+                    fields(body, plunder ? Set.of("requestId", "guildId", "roundStartSeconds", "formationVersion", "targetRoleId")
+                            : Set.of("requestId", "guildId", "roundStartSeconds", "formationVersion"));
+                    var command = new GuildWorldBossService.BattleCommand(text(body, "requestId", UUID_PATTERN),
+                            text(body, "guildId", UUID_PATTERN), operationAmount(body, "roundStartSeconds", invalid),
+                            operationAmount(body, "formationVersion", invalid),
+                            plunder ? text(body, "targetRoleId", UUID_PATTERN) : null);
+                    var result = plunder ? guildWorldBoss.plunder(connection.role, command)
+                            : guildWorldBoss.challenge(connection.role, command);
+                    respond(connection, request, guildWorldBossReceipt(result));
+                }
+                case "guild.worldboss.last" -> {
+                    fields(body, Set.of());
+                    var last = guildWorldBoss.last(connection.role);
+                    respond(connection, request, last == null ? Map.of() : Map.of("receipt", guildWorldBossReceipt(last)));
+                }
+                case "guild.worldboss.ranking" -> {
+                    fields(body, Set.of("kind"));
+                    respond(connection, request, guildWorldBoss.ranking(connection.role, text(body, "kind", "GUILD|PERSONAL")));
+                }
+                case "guild.worldboss.opponents" -> {
+                    fields(body, Set.of());
+                    respond(connection, request, guildWorldBoss.opponents(connection.role));
+                }
+                case "guild.worldboss.history" -> {
+                    fields(body, Set.of());
+                    respond(connection, request, guildWorldBoss.history(connection.role));
+                }
+                case "guild.worldboss.replay" -> {
+                    fields(body, Set.of("recordId"));
+                    respond(connection, request, GameProtocolCodec.tree(guildWorldBoss.replay(connection.role,
+                            text(body, "recordId", UUID_PATTERN))));
+                }
+                default -> throw rejected(invalid);
+            }
+        } catch (org.springframework.dao.PessimisticLockingFailureException
+                | org.springframework.dao.QueryTimeoutException error) {
+            fail(connection, request, "BUSY", "世界首领正在结算，请稍后重试", true);
+        }
+    }
+
+    /** 读取独立阵容至玩法允许的格位数，站位和所有权由玩法服务核验。 */
+    private static List<Lineup.Slot> independentFormationSlots(JsonNode body, String invalid, int limit) {
+        var slots = body.path("slots");
+        if (!slots.isArray() || slots.size() > limit) {
+            throw rejected(invalid);
+        }
+        var lineup = new ArrayList<Lineup.Slot>(slots.size());
+        for (var slot : slots) {
+            fields(slot, Set.of("position", "heroId"));
+            lineup.add(new Lineup.Slot(operationIndex(slot, "position", invalid), text(slot, "heroId", UUID_PATTERN)));
+        }
+        return lineup;
+    }
+
+    /** 保留原战斗身份和战报，通过统一描述符投影冻结的 Protobuf 战斗。 */
+    private static Map<String, Object> guildWorldBossReceipt(GuildWorldBossService.Receipt receipt) {
+        return Map.of("requestId", receipt.requestId(), "roleId", receipt.roleId(), "battleId", receipt.battleId(),
+                "damage", receipt.damage(), "addedPoints", receipt.addedPoints(), "state", receipt.state(),
+                "kind", receipt.kind(), "replay", GameProtocolCodec.tree(receipt.replay()));
     }
 
     /** 邮件和好友只对当前鉴权角色操作，公开搜索仅投影当前在线推荐和同服匹配。 */
@@ -2333,12 +2630,33 @@ public class GameSocketHandler extends BinaryWebSocketHandler implements SubProt
         if (connection != null) close(connection, CloseStatus.SERVER_ERROR);
     }
 
-    /** 释放容量与自身在线映射；旧连接关闭回调不能移除已经接管的新连接。 */
+    /** 释放容量和自身在线映射，仅仍拥有在线映射的已鉴权连接记录下线。 */
     @Override public void afterConnectionClosed(WebSocketSession session, CloseStatus status) {
         Connection connection = connections.remove(session.getId());
         if (connection != null) {
             capacity.release();
-            if (connection.role != null) online.remove(connection.role, connection);
+            if (connection.role != null && online.remove(connection.role, connection) && connection.ready) {
+                recordPresence(connection, clock.epochSeconds(), true);
+            }
+        }
+    }
+
+    /**
+     * 记录该连接活动，鉴权与下线立即写入，心跳只在采样间隔到期时写入。
+     * 活动采样失败不会将已鉴权连接变成未登录，下一次采样仍可补记。
+     * @param connection 已获得角色身份的当前连接
+     * @param nowSeconds 来自游戏时钟的 Unix 秒
+     * @param immediate 鉴权和下线为真，心跳受采样间隔限制
+     */
+    private void recordPresence(Connection connection, long nowSeconds, boolean immediate) {
+        if (!immediate && nowSeconds - connection.lastPresenceSampleSeconds < ROLE_ACTIVITY_SAMPLE_SECONDS) {
+            return;
+        }
+        connection.lastPresenceSampleSeconds = Math.max(connection.lastPresenceSampleSeconds, nowSeconds);
+        try {
+            roleRepository.recordActivity(connection.role, nowSeconds);
+        } catch (DataAccessException failure) {
+            LOG.warn("角色在线活动采样失败，等待下次采样：{}", failure.getClass().getSimpleName());
         }
     }
 

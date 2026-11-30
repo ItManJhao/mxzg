@@ -87,6 +87,15 @@ const payloads = [
     "guildListRequest", "guildChangeRequest", "guildState", "vipClaimRequest", "vipClaimReceipt",
     "guildShopBuyRequest", "guildShopState", "guildDonationRequest", "guildDonationState", "guildRankingState",
     "guildTechnologyState", "guildTechnologyCommand", "guildTechnologyReceipt",
+    "guildDungeonState", "guildDungeonFormationSaved", "guildDungeonChallenge", "guildDungeonReceipt", "guildDungeonLast",
+    "guildDungeonDamageRanking", "guildDungeonPurchase", "guildDungeonPurchaseReceipt",
+    "guildWorldBossState", "guildWorldBossFormationSaved", "guildWorldBossBattleCommand", "guildWorldBossReceipt",
+    "guildWorldBossLast", "guildWorldBossRankQuery", "guildWorldBossRanking", "guildWorldBossOpponents",
+    "guildWorldBossHistory", "guildWorldBossReplayQuery", "guildWorldBossSchedule", "guildWarState",
+    "guildWarFormationCommand", "guildWarOrderCommand", "guildWarWriteReceipt",
+    "guildWarHistoryQuery", "guildWarBattleResults", "guildWarReplayQuery", "guildWarReplay",
+    "guildWarChestState", "guildWarChestCommand", "guildWarChestReceipt",
+    "guildWarActiveRoad", "guildWarMemberQuery", "guildWarMemberDetail",
     "questClaimRequest", "questSnapshot", "questClaimReceipt", "questChanged",
     "rankingListRequest", "rankingLikeRequest", "rankingOverview", "rankingDetail", "rankingLikeReceipt",
     "mailCommand", "mailboxState", "mailboxReceipt", "friendSearchRequest", "friendChangeRequest", "friendState",
@@ -143,6 +152,55 @@ export class GameProtocolCodecUtils {
                     return request ? "empty" : "trialShopState";
                 case Protocol.TRIAL_SHOP_BUY:
                     return request ? "trialShopBuy" : "trialShopReceipt";
+                case Protocol.GUILD_DUNGEON_INFO:
+                    return request ? "empty" : "guildDungeonState";
+                case Protocol.GUILD_DUNGEON_FORMATION_SAVE:
+                    return request ? "formationSave" : "guildDungeonFormationSaved";
+                case Protocol.GUILD_DUNGEON_CHALLENGE:
+                    return request ? "guildDungeonChallenge" : "guildDungeonReceipt";
+                case Protocol.GUILD_DUNGEON_LAST:
+                    return request ? "empty" : "guildDungeonLast";
+                case Protocol.GUILD_DUNGEON_RANKING:
+                    return request ? "empty" : "guildDungeonDamageRanking";
+                case Protocol.GUILD_DUNGEON_BUY:
+                    return request ? "guildDungeonPurchase" : "guildDungeonPurchaseReceipt";
+                case Protocol.GUILD_WAR_INFO:
+                    return request ? "empty" : "guildWarState";
+                case Protocol.GUILD_WAR_FORMATION_SAVE:
+                    return request ? "guildWarFormationCommand" : "guildWarWriteReceipt";
+                case Protocol.GUILD_WAR_ORDER_ADJUST:
+                    return request ? "guildWarOrderCommand" : "guildWarWriteReceipt";
+                case Protocol.GUILD_WAR_HISTORY:
+                    return request ? "guildWarHistoryQuery" : "guildWarBattleResults";
+                case Protocol.GUILD_WAR_ROAD_ACTIVE:
+                    return request ? "guildWarHistoryQuery" : "guildWarActiveRoad";
+                case Protocol.GUILD_WAR_MEMBER_DETAIL:
+                    return request ? "guildWarMemberQuery" : "guildWarMemberDetail";
+                case Protocol.GUILD_WAR_REPLAY:
+                    return request ? "guildWarReplayQuery" : "guildWarReplay";
+                case Protocol.GUILD_WAR_REWARDS:
+                    return request ? "empty" : "guildWarChestState";
+                case Protocol.GUILD_WAR_REWARD_CLAIM:
+                    return request ? "guildWarChestCommand" : "guildWarChestReceipt";
+                case Protocol.GUILD_WORLD_BOSS_SCHEDULE:
+                    return request ? "empty" : "guildWorldBossSchedule";
+                case Protocol.GUILD_WORLD_BOSS_INFO:
+                    return request ? "empty" : "guildWorldBossState";
+                case Protocol.GUILD_WORLD_BOSS_FORMATION_SAVE:
+                    return request ? "formationSave" : "guildWorldBossFormationSaved";
+                case Protocol.GUILD_WORLD_BOSS_CHALLENGE:
+                case Protocol.GUILD_WORLD_BOSS_PLUNDER:
+                    return request ? "guildWorldBossBattleCommand" : "guildWorldBossReceipt";
+                case Protocol.GUILD_WORLD_BOSS_LAST:
+                    return request ? "empty" : "guildWorldBossLast";
+                case Protocol.GUILD_WORLD_BOSS_RANKING:
+                    return request ? "guildWorldBossRankQuery" : "guildWorldBossRanking";
+                case Protocol.GUILD_WORLD_BOSS_OPPONENTS:
+                    return request ? "empty" : "guildWorldBossOpponents";
+                case Protocol.GUILD_WORLD_BOSS_HISTORY:
+                    return request ? "empty" : "guildWorldBossHistory";
+                case Protocol.GUILD_WORLD_BOSS_REPLAY:
+                    return request ? "guildWorldBossReplayQuery" : "arenaReplay";
                 case Protocol.RAINBOW_STATE:
                     return request ? "empty" : "rainbowState";
                 case Protocol.RAINBOW_LINEUP_SAVE:
@@ -1254,15 +1312,170 @@ export class GameProtocolCodecUtils {
         }
     }
 
-    /** 核对独立阵容格位，拒绝重复站位和不属于战斗区域的助战格。 */
-    private static validLineupSlots(source: unknown): boolean {
-        if (!Array.isArray(source) || source.length > 8) {
+    /** 核对独立阵容格位，只有显式支持助战的玩法可使用第 9 位。 */
+    private static validLineupSlots(source: unknown, maxPosition = 8): boolean {
+        if (!Array.isArray(source) || source.length > maxPosition) {
             return false;
         }
         const slots = source.map(value => this.messageObject(value));
         return new Set(slots.map(slot => slot.position)).size === slots.length
             && new Set(slots.map(slot => slot.heroId)).size === slots.length
-            && slots.every(slot => this.isIntegerInRange(slot.position, 1, 8) && this.isUuid(slot.heroId));
+            && slots.every(slot => this.isIntegerInRange(slot.position, 1, maxPosition) && this.isUuid(slot.heroId));
+    }
+
+    /** 校验公会副本的独立写入、榜单和回执，错误帧继续走统一失败处理。 */
+    private static validateGuildDungeon(frame: GameFrame): void {
+        if (frame.ok === false || !frame.name.startsWith("guild.dungeon.")) {
+            return;
+        }
+        const body = this.messageObject(frame.body);
+        const integer = this.isIntegerInRange;
+        if (frame.kind === "request") {
+            const count = Object.keys(body).length;
+            let valid = count === 0;
+            if (frame.name === Protocol.GUILD_DUNGEON_FORMATION_SAVE) {
+                valid = count === 4 && this.isUuid(body.requestId) && integer(body.expectedVersion, 0)
+                    && integer(body.formationId, 1) && this.validLineupSlots(body.slots);
+            }
+            if (frame.name === Protocol.GUILD_DUNGEON_CHALLENGE) {
+                valid = count === 5 && this.isUuid(body.requestId) && this.isUuid(body.guildId)
+                    && integer(body.bossId, 1) && integer(body.expectedVersion, 0) && integer(body.formationVersion, 0);
+            }
+            if (frame.name === Protocol.GUILD_DUNGEON_BUY) {
+                valid = count === 5 && this.isUuid(body.requestId) && this.isUuid(body.guildId)
+                    && integer(body.resetAtSeconds, 1) && integer(body.expectedPurchasedAttempts, 0, 0x7fffffff)
+                    && integer(body.maxDiamonds, 1);
+            }
+            if (!valid) {
+                throw new Error("公会副本请求参数无效");
+            }
+            return;
+        }
+        switch (frame.name) {
+            case Protocol.GUILD_DUNGEON_INFO:
+                this.validateGuildDungeonState(body);
+                break;
+            case Protocol.GUILD_DUNGEON_FORMATION_SAVE:
+                if (!this.isUuid(body.requestId) || !this.validGuildDungeonFormation(body.formation)) {
+                    throw new Error("公会副本阵容回执无效");
+                }
+                break;
+            case Protocol.GUILD_DUNGEON_CHALLENGE:
+                this.validateGuildDungeonReceipt(body);
+                break;
+            case Protocol.GUILD_DUNGEON_LAST:
+                if (body.receipt !== undefined) {
+                    this.validateGuildDungeonReceipt(this.messageObject(body.receipt));
+                }
+                break;
+            case Protocol.GUILD_DUNGEON_RANKING: {
+                const personal = this.messageObject(body.personal);
+                if (!this.isUuid(body.guildId) || !integer(body.bossId, 1)
+                        || !this.validGuildDungeonDamageRanking(body.entries, 200)
+                        || !this.validGuildDungeonDamageRow(personal, 0)
+                        || (personal.rank === 0 && personal.damage !== 0)) {
+                    throw new Error("公会副本伤害榜无效");
+                }
+                break;
+            }
+            case Protocol.GUILD_DUNGEON_BUY:
+                if (!this.isUuid(body.requestId) || !this.isUuid(body.roleId)
+                        || !integer(body.chargedDiamonds, 1) || !integer(body.assetRevision, 1)) {
+                    throw new Error("公会副本购买回执无效");
+                }
+                this.validateGuildDungeonState(this.messageObject(body.state));
+                break;
+        }
+    }
+
+    /** 核对公会副本的阵容版本、阵型及唯一站位。 */
+    private static validGuildDungeonFormation(value: unknown): boolean {
+        const formation = this.messageObject(value);
+        return this.isIntegerInRange(formation.version, 0) && this.isIntegerInRange(formation.formationId, 1)
+            && this.validLineupSlots(formation.slots);
+    }
+
+    /** 核对共享首领、本人资源以及同一首领的阶段窗口和奖励。 */
+    private static validateGuildDungeonState(state: Record<string, unknown>): void {
+        const boss = this.messageObject(state.boss);
+        const integer = this.isIntegerInRange;
+        if (!this.isUuid(state.guildId) || !integer(state.version, 0)
+                || !integer(state.usedAttempts, 0) || !integer(state.remainingAttempts, 0)
+                || !integer(state.purchasedAttempts, 0) || !integer(state.remainingPurchases, 0)
+                || !integer(state.remainingFreeAttempts, 0, state.remainingAttempts as number)
+                || !integer(state.nextPurchaseDiamonds, state.remainingPurchases === 0 ? 0 : 1)
+                || (state.remainingPurchases === 0 && state.nextPurchaseDiamonds !== 0)
+                || !integer(state.resetAtSeconds, 1) || typeof state.challengeOpen !== "boolean"
+                || ![boss.id, boss.templateId, boss.level, boss.star, boss.maxHp].every(value => integer(value, 1))
+                || !integer(boss.hp, 0, boss.maxHp as number) || !this.validGuildDungeonFormation(state.formation)
+                || !this.validGuildDungeonStages(state.stages, boss)
+                || !this.validRewardPreview(state.battleRewards) || !this.validRewardPreview(state.killRewards)
+                || !this.validGuildDungeonDamageRanking(state.topDamage, 3) || !this.validGuildDungeonRankRewards(state.rankRewards)) {
+            throw new Error("公会副本状态无效");
+        }
+    }
+
+    /** 阶段窗口连续，且当前头像、级别、星级必须与可见首领一致。 */
+    private static validGuildDungeonStages(value: unknown, boss: Record<string, unknown>): boolean {
+        if (!Array.isArray(value) || value.length !== 6) {
+            return false;
+        }
+        const stages = value.map(stage => this.messageObject(stage));
+        const first = stages[0].id;
+        if (!this.isIntegerInRange(first, 1)) {
+            return false;
+        }
+        const current = boss.id as number;
+        const firstId = first as number;
+        return current >= firstId && current < firstId + stages.length && stages.every((stage, offset) => {
+            const id = firstId + offset;
+            const status = id < current ? "CLEARED" : id === current ? "CURRENT" : "LOCKED";
+            return stage.id === id && stage.status === status
+                && [stage.templateId, stage.level, stage.star].every(entry => this.isIntegerInRange(entry, 1))
+                && (id !== current || (stage.templateId === boss.templateId && stage.level === boss.level && stage.star === boss.star));
+        });
+    }
+
+    /** 伤害榜按名次连续且累计伤害递减，每名角色仅出现一次。 */
+    private static validGuildDungeonDamageRanking(value: unknown, limit: number): boolean {
+        if (!Array.isArray(value) || value.length > limit) {
+            return false;
+        }
+        const rows = value.map(row => this.messageObject(row));
+        return new Set(rows.map(row => row.roleId)).size === rows.length && rows.every((row, index) =>
+            row.rank === index + 1 && this.validGuildDungeonDamageRow(row, 1)
+            && (index === 0 || (rows[index - 1].damage as number) >= (row.damage as number)));
+    }
+
+    /** 校验有名次或未上榜的实际角色投影及非负伤害。 */
+    private static validGuildDungeonDamageRow(row: Record<string, unknown>, rankFloor: number): boolean {
+        return this.isUuid(row.roleId) && typeof row.nickname === "string"
+            && this.isIntegerInRange(row.rank, rankFloor) && this.isIntegerInRange(row.level, 1)
+            && this.isIntegerInRange(row.avatarId, 0) && this.isIntegerInRange(row.damage, 0);
+    }
+
+    /** 邮件奖励区间连续有序，所有物品与数量都能安全显示。 */
+    private static validGuildDungeonRankRewards(value: unknown): boolean {
+        if (!Array.isArray(value) || value.length === 0 || value.length > 50) {
+            return false;
+        }
+        const rows = value.map(row => this.messageObject(row));
+        return rows.every((row, index) => {
+            const first = index === 0 ? 1 : (rows[index - 1].last as number) + 1;
+            return row.first === first && this.isIntegerInRange(row.last, first) && this.validRewardPreview(row.rewards);
+        });
+    }
+
+    /** 回执只携带本次结算的数据，完整战报事件由共用播放器继续验证。 */
+    private static validateGuildDungeonReceipt(receipt: Record<string, unknown>): void {
+        const integer = this.isIntegerInRange;
+        if (!this.isUuid(receipt.requestId) || !this.isUuid(receipt.battleId) || !this.isUuid(receipt.roleId)
+                || !integer(receipt.bossId, 1) || !integer(receipt.damage, 0) || !integer(receipt.assetRevision, 1)
+                || typeof receipt.killed !== "boolean" || !this.validRewardPreview(receipt.rewards)) {
+            throw new Error("公会副本挑战回执无效");
+        }
+        this.validateGuildDungeonState(this.messageObject(receipt.state));
+        this.validateProgressionReplay(receipt.replay, `guild-dungeon:${receipt.bossId}`, receipt.killed);
     }
 
     /** 原策划表的奖品必须为正数量和有效配置编号。 */
@@ -1271,6 +1484,493 @@ export class GameProtocolCodecUtils {
             const reward = this.messageObject(item);
             return this.isIntegerInRange(reward.itemId, 1, 0x7fffffff) && this.isIntegerInRange(reward.quantity, 1);
         });
+    }
+
+    /** 校验公会战的读写结构、赛程和本方阵容，错误帧由认证通道处理。 */
+    private static validateGuildWar(frame: GameFrame): void {
+        if (!frame.name.startsWith("guild.war.") || frame.ok === false) {
+            return;
+        }
+        const body = this.messageObject(frame.body);
+        const integer = this.isIntegerInRange;
+        switch (frame.name) {
+            case Protocol.GUILD_WAR_HISTORY:
+            case Protocol.GUILD_WAR_ROAD_ACTIVE:
+            case Protocol.GUILD_WAR_MEMBER_DETAIL:
+            case Protocol.GUILD_WAR_REPLAY:
+            case Protocol.GUILD_WAR_REWARDS:
+            case Protocol.GUILD_WAR_REWARD_CLAIM:
+                this.validateGuildWarResults(frame, body);
+                return;
+        }
+        if (frame.name !== Protocol.GUILD_WAR_INFO) {
+            const validEnvelope = this.isUuid(body.requestId) && this.isUuid(body.guildId)
+                && integer(body.roundStartSeconds, 1);
+            if (frame.kind !== "request") {
+                if (!validEnvelope || !this.isUuid(body.roleId) || !integer(body.revision, 1)) {
+                    throw new Error("公会战布阵回执无效");
+                }
+                return;
+            }
+            const saving = frame.name === Protocol.GUILD_WAR_FORMATION_SAVE;
+            const common = ["requestId", "guildId", "roundStartSeconds", "expectedRevision", "road"];
+            const allowed = saving ? [...common, "formationId", "slots"] : [...common, "targetRoleId", "sort"];
+            const validAction = saving
+                ? integer(body.formationId, 1, 0x7fffffff) && this.validLineupSlots(body.slots, 9)
+                : this.isUuid(body.targetRoleId) && integer(body.sort, 1, 0x7fffffff);
+            if (!validEnvelope || !integer(body.expectedRevision, 0) || !integer(body.road, 1, 3)
+                || !validAction || Object.keys(body).some(key => !allowed.includes(key))) {
+                throw new Error("公会战布阵请求无效");
+            }
+            return;
+        }
+        if (frame.kind === "request") {
+            if (Object.keys(body).length !== 0) {
+                throw new Error("公会战查询不接受指定公会或赛程");
+            }
+            return;
+        }
+        const matched = body.matchStatus === "MATCHED";
+        if (!this.isUuid(body.guildId) || !["LOCKED", "REST", "PREPARE", "ADJUST", "FIGHTING"].includes(String(body.stage))
+            || !["NONE", "MATCHING", "INACTIVE", "BYE", "MATCHED"].includes(String(body.matchStatus))
+            || !integer(body.nextStageTime, 0) || !integer(body.roundStartSeconds, 0)
+            || !integer(body.activeMembers, 0, 0x7fffffff) || !integer(body.minimumActiveMembers, 1, 0x7fffffff)
+            || typeof body.eligibleMember !== "boolean" || (body.opponent !== undefined) !== matched) {
+            throw new Error("公会战赛程或配对无效");
+        }
+        if (matched) {
+            const opponent = this.messageObject(body.opponent);
+            if (!this.isUuid(opponent.guildId) || opponent.guildId === body.guildId
+                || typeof opponent.name !== "string" || !opponent.name.trim()
+                || typeof opponent.serverId !== "string" || !opponent.serverId.trim()
+                || !integer(opponent.badgeId, 0, 0x7fffffff) || !integer(opponent.power, 0)) {
+                throw new Error("公会战对手资料无效");
+            }
+        }
+        if (body.lineup !== undefined) {
+            if (!matched) {
+                throw new Error("未配对公会不能携带出战阵容");
+            }
+            this.validateGuildWarLineup(this.messageObject(body.lineup), body);
+        }
+        if (body.battle !== undefined) {
+            const battle = this.messageObject(body.battle);
+            const activeRound = matched && body.stage === "FIGHTING" && body.roundStartSeconds === battle.roundStartSeconds;
+            const historical = body.stage === "REST" && battle.status === "SETTLED";
+            if ((!activeRound && !historical) || !this.validGuildWarBattle(battle, true)) {
+                throw new Error("公会战地图战况无效");
+            }
+        }
+        if ((body.rewardAvailable !== undefined && typeof body.rewardAvailable !== "boolean")
+            || (body.rewardClaimable !== undefined && typeof body.rewardClaimable !== "boolean")
+            || (body.rewardClaimable && !body.rewardAvailable)
+            || (body.rewardAvailable && (body.stage !== "FIGHTING" || this.messageObject(body.battle).status !== "SETTLED"))) {
+            throw new Error("公会战宝箱状态无效");
+        }
+    }
+
+    /** 校验战况、成员、回放和宝箱的请求以及对应投影。 */
+    private static validateGuildWarResults(frame: GameFrame, body: Record<string, unknown>): void {
+        const integer = this.isIntegerInRange;
+        const keys = Object.keys(body);
+        const request = frame.kind === "request";
+        switch (frame.name) {
+            case Protocol.GUILD_WAR_HISTORY:
+                if (request) {
+                    if (!integer(body.roundStartSeconds, 0) || !integer(body.road, 0, 3) || keys.length !== 2) {
+                        throw new Error("公会战战况请求无效");
+                    }
+                } else if (!this.isUuid(body.guildId) || !this.isUuid(body.opponentGuildId)
+                    || body.guildId === body.opponentGuildId || !this.validGuildWarBattle(body, false)) {
+                    throw new Error("公会战战况无效");
+                }
+                break;
+            case Protocol.GUILD_WAR_ROAD_ACTIVE:
+                if (request ? keys.length !== 2 || !integer(body.roundStartSeconds, 1) || !integer(body.road, 1, 3)
+                    : !this.validGuildWarActiveRoad(body)) {
+                    throw new Error("公会战实时队列无效");
+                }
+                break;
+            case Protocol.GUILD_WAR_MEMBER_DETAIL:
+                if (request) {
+                    if (keys.length !== 2 || !integer(body.roundStartSeconds, 1) || !this.isUuid(body.memberRoleId)) {
+                        throw new Error("公会战成员阵容请求无效");
+                    }
+                } else {
+                    const member = this.messageObject(body.member);
+                    if (!this.isUuid(member.guildId) || !this.isUuid(member.roleId) || !integer(member.roundStartSeconds, 1)
+                        || typeof member.nickname !== "string" || !member.nickname.trim()
+                        || typeof member.serverId !== "string" || !member.serverId.trim()
+                        || !integer(member.road, 1, 3) || !integer(member.sort, 1, 0x7fffffff)
+                        || !integer(member.level, 1, 0x7fffffff) || !integer(member.avatarId, 0, 0x7fffffff)
+                        || !integer(member.frameId, 0, 0x7fffffff) || !integer(member.formationId, 1, 0x7fffffff)
+                        || !integer(member.power, 0) || !this.validGuildWarHeroes(member.heroes)) {
+                        throw new Error("公会战成员冻结阵容无效");
+                    }
+                }
+                break;
+            case Protocol.GUILD_WAR_REPLAY:
+                if (!this.isUuid(body.battleId) || (request && keys.length !== 1)) {
+                    throw new Error("公会战战报编号无效");
+                }
+                if (!request) {
+                    const replay = this.messageObject(body.replay);
+                    if (replay.outcome !== "ATTACKER_WIN" && replay.outcome !== "DEFENDER_WIN") {
+                        throw new Error("公会战战报胜负无效");
+                    }
+                    this.validateProgressionReplay(replay, `guild-war:${body.battleId}`, replay.outcome === "ATTACKER_WIN");
+                }
+                break;
+            case Protocol.GUILD_WAR_REWARDS:
+                if (request) {
+                    if (keys.length !== 0) {
+                        throw new Error("公会战宝箱查询只按当前会籍读取");
+                    }
+                } else if (!this.validGuildWarChestBoard(body)) {
+                    throw new Error("公会战宝箱状态无效");
+                }
+                break;
+            case Protocol.GUILD_WAR_REWARD_CLAIM:
+                if (!this.isUuid(body.requestId)
+                    || (request && (!this.isUuid(body.guildId) || !integer(body.roundStartSeconds, 1)
+                        || !integer(body.position, 1, 0x7fffffff) || keys.length !== 4))) {
+                    throw new Error("公会战宝箱领取请求无效");
+                }
+                if (!request) {
+                    const notice = this.validateRewardNotice(body.notice);
+                    const claim = this.messageObject(body.claim);
+                    if (!this.isUuid(body.roleId) || body.roleId !== claim.roleId || body.roleId !== notice.roleId
+                        || body.requestId !== notice.requestId || !this.validGuildWarChestClaim(claim)
+                        || !this.validGuildWarChestBoard(this.messageObject(body.state))) {
+                        throw new Error("公会战宝箱领取回执无效");
+                    }
+                }
+                break;
+        }
+    }
+
+    /** 候战名单可以跳过已淘汰的序号，同一人只能在两侧出现一次。 */
+    private static validGuildWarActiveRoad(body: Record<string, unknown>): boolean {
+        const integer = this.isIntegerInRange;
+        if (!this.isUuid(body.guildId) || !this.isUuid(body.opponentGuildId) || body.guildId === body.opponentGuildId
+            || !integer(body.road, 1, 3) || !integer(body.roundStartSeconds, 1)
+            || !Array.isArray(body.ownTeams) || !Array.isArray(body.opponentTeams)) {
+            return false;
+        }
+        const seen = new Set<unknown>();
+        for (const teams of [body.ownTeams, body.opponentTeams]) {
+            let previousSort = 0;
+            for (const value of teams) {
+                const team = this.messageObject(value);
+                if (!this.isUuid(team.roleId) || seen.has(team.roleId)
+                    || typeof team.nickname !== "string" || !team.nickname.trim()
+                    || !integer(team.sort, previousSort + 1, 0x7fffffff) || !integer(team.power, 0)
+                    || !integer(team.templateId, 1, 0x7fffffff) || !integer(team.heroLevel, 1, 0x7fffffff)
+                    || !integer(team.star, 1, 14) || !integer(team.portraitIconId, 0, 0x7fffffff)) {
+                    return false;
+                }
+                previousSort = Number(team.sort);
+                seen.add(team.roleId);
+            }
+        }
+        if (body.currentDuel === undefined) {
+            return true;
+        }
+        const duel = this.messageObject(body.currentDuel);
+        return integer(duel.order, 1, 0x7fffffff) && this.validGuildWarDuel(duel, body, Number(duel.order));
+    }
+
+    /** 核对三路计数、已完成场次次序和双方冻结阵容，地图摘要不携带任何对局。 */
+    private static validGuildWarBattle(battle: Record<string, unknown>, summary: boolean): boolean {
+        const integer = this.isIntegerInRange;
+        const settled = battle.status === "SETTLED";
+        if (!integer(battle.roundStartSeconds, 1) || !integer(battle.settledAtSeconds, 0)
+            || !integer(battle.nextBattleSeconds, 0)
+            || (settled ? !["WIN", "LOSE"].includes(String(battle.result))
+                || Number(battle.settledAtSeconds) < Number(battle.roundStartSeconds) || battle.nextBattleSeconds !== 0
+                : battle.status !== "FIGHTING" || battle.result !== "NONE" || battle.settledAtSeconds !== 0)
+            || !Array.isArray(battle.roads) || (summary ? battle.roads.length !== 3 : ![1, 3].includes(battle.roads.length))) {
+            return false;
+        }
+        const roads = new Set<unknown>();
+        return battle.roads.every(value => {
+            const row = this.messageObject(value);
+            if (!integer(row.road, 1, 3) || roads.has(row.road)
+                || !["NONE", "WIN", "LOSE"].includes(String(row.result)) || (settled && row.result === "NONE")
+                || !integer(row.ownTotal, 0, 0x7fffffff) || !integer(row.opponentTotal, 0, 0x7fffffff)
+                || !integer(row.ownAlive, 0, Number(row.ownTotal)) || !integer(row.opponentAlive, 0, Number(row.opponentTotal))) {
+                return false;
+            }
+            roads.add(row.road);
+            return summary ? row.duels === undefined || (Array.isArray(row.duels) && row.duels.length === 0)
+                : Array.isArray(row.duels) && row.duels.length <= Number(row.ownTotal) + Number(row.opponentTotal)
+                    && row.duels.every((duel, index) => this.validGuildWarDuel(this.messageObject(duel), battle, index + 1));
+        });
+    }
+
+    /** 校验对局确属本轮两会，冻结英雄每个位置至多一名。 */
+    private static validGuildWarDuel(duel: Record<string, unknown>, battle: Record<string, unknown>, order: number): boolean {
+        const integer = this.isIntegerInRange;
+        const attacker = this.messageObject(duel.attacker);
+        const defender = this.messageObject(duel.defender);
+        const guilds = [battle.guildId, battle.opponentGuildId];
+        return this.isUuid(duel.battleId) && duel.order === order
+            && integer(duel.foughtAtSeconds, Number(battle.roundStartSeconds))
+            && guilds.includes(duel.winnerGuildId) && attacker.guildId !== defender.guildId
+            && [attacker, defender].every(side => {
+                if (!guilds.includes(side.guildId) || !this.isUuid(side.roleId)
+                    || typeof side.nickname !== "string" || !side.nickname.trim() || !integer(side.power, 0)
+                    || !this.validGuildWarHeroes(side.heroes)) {
+                    return false;
+                }
+                return true;
+            });
+    }
+
+    /** 普通出战英雄和第 9 助战英雄共享冻结头像，单侧站位不可重复。 */
+    private static validGuildWarHeroes(value: unknown): boolean {
+        if (!Array.isArray(value) || value.length < 1 || value.length > 9) {
+            return false;
+        }
+        const integer = this.isIntegerInRange;
+        const positions = new Set<unknown>();
+        return value.every(entry => {
+            const hero = this.messageObject(entry);
+            const valid = integer(hero.position, 1, 9) && !positions.has(hero.position)
+                && integer(hero.templateId, 1, 0x7fffffff) && integer(hero.portraitIconId, 0, 0x7fffffff)
+                && integer(hero.level, 1, 0x7fffffff) && integer(hero.star, 1, 14) && typeof hero.alive === "boolean";
+            positions.add(hero.position);
+            return valid;
+        }) && (positions.size > 1 || !positions.has(9));
+    }
+
+    /** 宝箱阵列按位置和角色双向去重，过期状态不展示虚拟奖品。 */
+    private static validGuildWarChestBoard(body: Record<string, unknown>): boolean {
+        const integer = this.isIntegerInRange;
+        if (!this.isUuid(body.guildId) || !integer(body.roundStartSeconds, 0) || !integer(body.expiresAtSeconds, 0)
+            || !integer(body.outcome, 0, 2) || !integer(body.boxCount, 0, 0x7fffffff)
+            || typeof body.eligible !== "boolean" || typeof body.claimed !== "boolean" || !Array.isArray(body.claims)) {
+            return false;
+        }
+        if (body.outcome === 0) {
+            return body.roundStartSeconds === 0 && body.expiresAtSeconds === 0 && body.boxCount === 0
+                && !body.eligible && !body.claimed && body.claims.length === 0;
+        }
+        const positions = new Set<unknown>();
+        const roles = new Set<unknown>();
+        return Number(body.roundStartSeconds) > 0 && Number(body.expiresAtSeconds) > Number(body.roundStartSeconds)
+            && body.claims.length <= Number(body.boxCount) && body.claims.every(value => {
+                const claim = this.messageObject(value);
+                const valid = this.validGuildWarChestClaim(claim) && Number(claim.position) <= Number(body.boxCount)
+                    && !positions.has(claim.position) && !roles.has(claim.roleId);
+                positions.add(claim.position);
+                roles.add(claim.roleId);
+                return valid;
+            });
+    }
+
+    /** 共享宝箱已揭晓的格子只包含真实领奖者和单个物品。 */
+    private static validGuildWarChestClaim(claim: Record<string, unknown>): boolean {
+        const integer = this.isIntegerInRange;
+        return integer(claim.position, 1, 0x7fffffff) && integer(claim.itemId, 1, 0x7fffffff)
+            && integer(claim.quantity, 1) && this.isUuid(claim.roleId)
+            && typeof claim.nickname === "string" && claim.nickname.trim().length > 0;
+    }
+
+    /** 验证同一份阵容中的站位和三路顺序，拦截重复角色和越权展示状态。 */
+    private static validateGuildWarLineup(lineup: Record<string, unknown>, state: Record<string, unknown>): void {
+        const integer = this.isIntegerInRange;
+        const positions = lineup.openPositions;
+        if (!integer(lineup.revision, 0) || typeof lineup.canSave !== "boolean"
+            || typeof lineup.canAdjustOthers !== "boolean"
+            || (lineup.canSave && (!state.eligibleMember || state.stage !== "PREPARE"))
+            || (lineup.canAdjustOthers && state.stage !== "ADJUST")
+            || !integer(lineup.minHeroLevel, 1, 0x7fffffff) || !integer(lineup.ownRoad, 0, 3)
+            || !integer(lineup.formationId, 1, 0x7fffffff) || !this.validLineupSlots(lineup.slots, 9)
+            || !Array.isArray(positions) || positions.length < 1 || positions.length > 9
+            || new Set(positions).size !== positions.length || !positions.every(position => integer(position, 1, 9))
+            || !Array.isArray(lineup.members)) {
+            throw new Error("公会战本方阵容无效");
+        }
+        const roleIds = new Set<unknown>();
+        const roads: number[][] = [[], [], []];
+        for (const value of lineup.members) {
+            const member = this.messageObject(value);
+            if (!this.isUuid(member.roleId) || roleIds.has(member.roleId)
+                || typeof member.nickname !== "string" || !member.nickname.trim()
+                || !integer(member.level, 1, 0x7fffffff) || !integer(member.avatarId, 0, 0x7fffffff)
+                || !integer(member.frameId, 0, 0x7fffffff) || !integer(member.road, 1, 3)
+                || !integer(member.sort, 1, 0x7fffffff) || !integer(member.power, 0)
+                || !integer(member.templateId, 1, 0x7fffffff) || !integer(member.heroLevel, 1, 0x7fffffff)
+                || !integer(member.star, 0, 0x7fffffff)) {
+                throw new Error("公会战报名队伍无效");
+            }
+            roleIds.add(member.roleId);
+            roads[Number(member.road) - 1].push(Number(member.sort));
+        }
+        if (roads.some(road => road.sort((left, right) => left - right).some((sort, index) => sort !== index + 1))) {
+            throw new Error("公会战路序无效");
+        }
+    }
+
+    /** 校验世界首领请求和快照，拒绝错阶段、错阵容或跨用途的战报。 */
+    private static validateWorldBoss(frame: GameFrame): void {
+        if (frame.ok === false || !frame.name.startsWith("guild.worldboss.")) {
+            return;
+        }
+        const body = this.messageObject(frame.body);
+        if (frame.kind === "request") {
+            this.validateWorldBossRequest(frame.name, body);
+            return;
+        }
+        switch (frame.name) {
+            case Protocol.GUILD_WORLD_BOSS_SCHEDULE:
+                if (!this.validWorldBossSchedule(body)) {
+                    throw new Error("世界首领赛程无效");
+                }
+                break;
+            case Protocol.GUILD_WORLD_BOSS_INFO:
+                this.validateWorldBossState(body);
+                break;
+            case Protocol.GUILD_WORLD_BOSS_FORMATION_SAVE:
+                if (!this.isUuid(body.requestId) || !this.validGuildDungeonFormation(body.formation)) {
+                    throw new Error("世界首领阵容回执无效");
+                }
+                break;
+            case Protocol.GUILD_WORLD_BOSS_CHALLENGE:
+            case Protocol.GUILD_WORLD_BOSS_PLUNDER:
+                this.validateWorldBossReceipt(body, frame.name === Protocol.GUILD_WORLD_BOSS_CHALLENGE ? "CHALLENGE" : "PLUNDER");
+                break;
+            case Protocol.GUILD_WORLD_BOSS_LAST:
+                if (body.receipt !== undefined) {
+                    this.validateWorldBossReceipt(this.messageObject(body.receipt));
+                }
+                break;
+            case Protocol.GUILD_WORLD_BOSS_RANKING:
+            case Protocol.GUILD_WORLD_BOSS_OPPONENTS:
+            case Protocol.GUILD_WORLD_BOSS_HISTORY:
+                this.validateWorldBossList(frame.name, body);
+                break;
+            case Protocol.GUILD_WORLD_BOSS_REPLAY:
+                if (!this.validWorldBossReplay(body, "PLUNDER")) {
+                    throw new Error("世界首领掠夺战报无效");
+                }
+                break;
+        }
+    }
+
+    /** 限定查询字段和出战绑定，掠夺目标仅在掠夺请求出现。 */
+    private static validateWorldBossRequest(name: string, body: Record<string, unknown>): void {
+        const count = Object.keys(body).length;
+        const integer = this.isIntegerInRange;
+        let valid = count === 0;
+        switch (name) {
+            case Protocol.GUILD_WORLD_BOSS_FORMATION_SAVE:
+                valid = count === 4 && this.isUuid(body.requestId) && integer(body.expectedVersion, 0)
+                    && integer(body.formationId, 1) && this.validLineupSlots(body.slots);
+                break;
+            case Protocol.GUILD_WORLD_BOSS_CHALLENGE:
+            case Protocol.GUILD_WORLD_BOSS_PLUNDER: {
+                const plunder = name === Protocol.GUILD_WORLD_BOSS_PLUNDER;
+                valid = count === (plunder ? 5 : 4) && this.isUuid(body.requestId) && this.isUuid(body.guildId)
+                    && integer(body.roundStartSeconds, 1) && integer(body.formationVersion, 0)
+                    && (plunder ? this.isUuid(body.targetRoleId) : body.targetRoleId === undefined);
+                break;
+            }
+            case Protocol.GUILD_WORLD_BOSS_RANKING:
+                valid = count === 1 && (body.kind === "PERSONAL" || body.kind === "GUILD");
+                break;
+            case Protocol.GUILD_WORLD_BOSS_REPLAY:
+                valid = count === 1 && this.isUuid(body.recordId);
+                break;
+        }
+        if (!valid) {
+            throw new Error("世界首领请求参数无效");
+        }
+    }
+
+    /** 主城和玩法详情共用赛程口径，缺少可信开服时间的区服不能标为已开放。 */
+    private static validWorldBossSchedule(schedule: Record<string, unknown>): boolean {
+        return typeof schedule.stage === "string" && ["FORECAST", "CHALLENGE", "PLUNDER", "IDLE"].includes(schedule.stage)
+            && typeof schedule.eligible === "boolean" && this.isIntegerInRange(schedule.eligibleAtSeconds, 0)
+            && (!schedule.eligible || schedule.eligibleAtSeconds > 0) && this.isIntegerInRange(schedule.nextStageTime, 1);
+    }
+
+    /** 校验活动日区间、本人资格、次数及奖励预览。 */
+    private static validateWorldBossState(state: Record<string, unknown>): void {
+        const boss = this.messageObject(state.boss);
+        const integer = this.isIntegerInRange;
+        if (!this.isUuid(state.guildId) || !this.validWorldBossSchedule(state)
+                || !integer(state.roundStartSeconds, 1) || !integer(state.roundEndSeconds, state.roundStartSeconds + 1)
+                || !integer(state.nextStageTime, state.roundStartSeconds + 1, state.roundEndSeconds)
+                || ![boss.id, boss.templateId, boss.level, boss.star].every(value => integer(value, 1))
+                || !integer(state.maxChallenges, 1) || !integer(state.usedChallenges, 0, state.maxChallenges)
+                || !integer(state.maxPlunders, 1) || !integer(state.usedPlunders, 0, state.maxPlunders)
+                || ![state.challengeAvailableAtSeconds, state.plunderAvailableAtSeconds, state.points, state.totalDamage]
+                    .every(value => integer(value, 0))
+                || typeof state.hasNewRecord !== "boolean" || !integer(state.minHeroLevel, 1)
+                || !this.validGuildDungeonFormation(state.formation)
+                || ![state.guildRewards, state.personalRewards].every(tiers => Array.isArray(tiers) && tiers.length <= 50
+                    && tiers.every(raw => {
+                        const tier = this.messageObject(raw);
+                        return integer(tier.fromRank, 1) && integer(tier.toRank, tier.fromRank)
+                            && this.validRewardPreview(tier.rewards);
+                    }))) {
+            throw new Error("世界首领状态无效");
+        }
+    }
+
+    /** 直接结算与断线补读共用回执及该玩法的战报校验。 */
+    private static validateWorldBossReceipt(body: Record<string, unknown>, expected?: string): void {
+        if (!this.isUuid(body.requestId) || !this.isUuid(body.roleId) || !this.isUuid(body.battleId)
+                || !this.isIntegerInRange(body.damage, 0) || !this.isIntegerInRange(body.addedPoints, 0)
+                || (body.kind !== "CHALLENGE" && body.kind !== "PLUNDER") || (expected !== undefined && body.kind !== expected)
+                || !this.validWorldBossReplay(this.messageObject(body.replay), body.kind)) {
+            throw new Error("世界首领战斗回执无效");
+        }
+        this.validateWorldBossState(this.messageObject(body.state));
+    }
+
+    /** 接受本玩法的标准十五回合战报，详细事件由共用战报解析器继续检查。 */
+    private static validWorldBossReplay(replay: Record<string, unknown>, kind: "CHALLENGE" | "PLUNDER"): boolean {
+        const scenario = kind === "CHALLENGE" ? /^world-boss:[1-9]\d*$/ : /^world-boss-plunder:[1-9]\d*$/;
+        return replay.schemaVersion === 1 && typeof replay.scenario === "string" && scenario.test(replay.scenario)
+            && this.isIntegerInRange(replay.rounds, 1, 15)
+            && (replay.outcome === "ATTACKER_WIN" || replay.outcome === "DEFENDER_WIN");
+    }
+
+    /** 榜单、候选与记录必须归属同一活动日，身份和值域满足该列表的展示约束。 */
+    private static validateWorldBossList(name: string, body: Record<string, unknown>): void {
+        const integer = this.isIntegerInRange;
+        if (!this.isUuid(body.guildId) || !integer(body.roundStartSeconds, 1)
+                || !Array.isArray(body.entries) || body.entries.length > 50) {
+            throw new Error("世界首领列表无效");
+        }
+        const entries = body.entries.map(row => this.messageObject(row));
+        if (name === Protocol.GUILD_WORLD_BOSS_RANKING) {
+            const personal = this.messageObject(body.personal);
+            if ((body.kind !== "GUILD" && body.kind !== "PERSONAL") || !this.validWorldBossRankEntry(personal)
+                    || (body.kind === "GUILD" && body.guildId !== personal.id)
+                    || !entries.every((entry, index) => entry.rank === index + 1 && this.validWorldBossRankEntry(entry))) {
+                throw new Error("世界首领榜单无效");
+            }
+        } else if (name === Protocol.GUILD_WORLD_BOSS_OPPONENTS) {
+            if (!entries.every(row => this.isUuid(row.roleId) && integer(row.points, 1) && integer(row.rank, 1)
+                    && typeof row.name === "string" && typeof row.guildName === "string")) {
+                throw new Error("世界首领掠夺候选无效");
+            }
+        } else if (!entries.every(row => this.isUuid(row.recordId) && typeof row.opponentName === "string"
+                && typeof row.madeAttack === "boolean" && typeof row.won === "boolean"
+                && integer(row.foughtAtSeconds, body.roundStartSeconds as number)
+                && integer(row.pointsDelta, Number.MIN_SAFE_INTEGER))) {
+            throw new Error("世界首领掠夺记录无效");
+        }
+    }
+
+    /** 未入榜的本人或公会使用零名次，仍保留实际角色身份和积分。 */
+    private static validWorldBossRankEntry(row: Record<string, unknown>): boolean {
+        return this.isUuid(row.id) && typeof row.name === "string" && typeof row.serverId === "string"
+            && this.isIntegerInRange(row.rank, 0) && this.isIntegerInRange(row.points, 0);
     }
 
     /** 校验赛季、宝箱、商店及防守的独立请求和嵌套回执。 */
@@ -2162,13 +2862,22 @@ export class GameProtocolCodecUtils {
         }
     }
 
-    /** 校验公会新增数值投影，缺失仍表示旧回包未同步，不能当作假零。 */
+    /** 核对副会长变更的目标，并校验公会等级、战力与成员职务投影。 */
     private static validateGuildProgress(frame: GameFrame): void {
-        if ((frame.name !== Protocol.GUILD_LIST && frame.name !== Protocol.GUILD_CHANGE)
-            || frame.kind !== "response" || frame.ok === false) {
+        if ((frame.name !== Protocol.GUILD_LIST && frame.name !== Protocol.GUILD_CHANGE) || frame.ok === false) {
             return;
         }
         const state = GameProtocolCodecUtils.messageObject(frame.body);
+        if (frame.kind === "request") {
+            const deputy = frame.name === Protocol.GUILD_CHANGE && ["SET_DEPUTY", "REMOVE_DEPUTY"].includes(String(state.action));
+            if (deputy
+                ? !this.isUuid(state.guildId) || !this.isUuid(state.memberId) || !this.isUuid(state.requestId)
+                    || Object.keys(state).some(key => !["guildId", "memberId", "requestId", "action"].includes(key))
+                : state.memberId !== undefined) {
+                throw new Error("公会职务请求无效");
+            }
+            return;
+        }
         const inRange = GameProtocolCodecUtils.isIntegerInRange;
         const summaries = Array.isArray(state.guilds) ? state.guilds : [];
         for (const summary of state.guild === undefined ? summaries : [state.guild, ...summaries]) {
@@ -2182,9 +2891,12 @@ export class GameProtocolCodecUtils {
         for (const group of [state.members, state.applications]) {
             if (Array.isArray(group)) {
                 for (const member of group) {
-                    const { power } = GameProtocolCodecUtils.messageObject(member);
+                    const { power, deputy, leader } = GameProtocolCodecUtils.messageObject(member);
                     if (power !== undefined && !inRange(power, 0, 0x7fffffff)) {
                         throw new Error("公会成员战力无效");
+                    }
+                    if (deputy !== undefined && (typeof deputy !== "boolean" || (deputy && leader === true))) {
+                        throw new Error("公会成员职务无效");
                     }
                 }
             }
@@ -2711,6 +3423,9 @@ export class GameProtocolCodecUtils {
         GameProtocolCodecUtils.validateFormationPower(frame);
         GameProtocolCodecUtils.validateGuildProgress(frame);
         GameProtocolCodecUtils.validateGuildFeature(frame);
+        GameProtocolCodecUtils.validateGuildDungeon(frame);
+        GameProtocolCodecUtils.validateGuildWar(frame);
+        GameProtocolCodecUtils.validateWorldBoss(frame);
         GameProtocolCodecUtils.validateQuest(frame);
         GameProtocolCodecUtils.validateRanking(frame);
         GameProtocolCodecUtils.validateMail(frame);
@@ -2787,6 +3502,9 @@ export class GameProtocolCodecUtils {
         GameProtocolCodecUtils.validateFormationPower(frame);
         GameProtocolCodecUtils.validateGuildProgress(frame);
         GameProtocolCodecUtils.validateGuildFeature(frame);
+        GameProtocolCodecUtils.validateGuildDungeon(frame);
+        GameProtocolCodecUtils.validateGuildWar(frame);
+        GameProtocolCodecUtils.validateWorldBoss(frame);
         GameProtocolCodecUtils.validateQuest(frame);
         GameProtocolCodecUtils.validateRanking(frame);
         GameProtocolCodecUtils.validateMail(frame);

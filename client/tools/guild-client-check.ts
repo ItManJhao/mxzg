@@ -1,9 +1,13 @@
-/** 公会客户端回归，覆盖确认输入、搜索保留、提交互斥、状态通知与页面销毁。 */
+/** 公会客户端回归，覆盖大厅入口、搜索保留、独立布阵恢复、区服赛程与页面销毁。 */
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { Button, Label, Node, ScrollView } from "cc";
 import { GuildController, type GuildChange } from "../assets/scripts/features/guild/GuildController";
+import { GuildDungeonController } from "../assets/scripts/features/guild/GuildDungeonController";
+import { GuildDungeonModel } from "../assets/scripts/features/guild/GuildDungeonModel";
 import { GuildModel, type GuildState } from "../assets/scripts/features/guild/GuildModel";
+import { GuildWorldBossController } from "../assets/scripts/features/guild/GuildWorldBossController";
+import { GuildWorldBossModel } from "../assets/scripts/features/guild/GuildWorldBossModel";
 import { GuildApprovalCell } from "../assets/scripts/features/guild/ui/GuildApprovalCell";
 import { GuildCreateView } from "../assets/scripts/features/guild/ui/GuildCreateView";
 import { GuildListCell } from "../assets/scripts/features/guild/ui/GuildListCell";
@@ -12,12 +16,17 @@ import { TextInputView, type TextInputOpenArgs } from "../assets/scripts/feature
 import { GuildView } from "../assets/scripts/features/guild/ui/GuildView";
 import { AccountModel } from "../assets/scripts/features/account/AccountModel";
 import type { AccountOperations } from "../assets/scripts/features/account/AccountOperations";
+import { ServerClock } from "../assets/scripts/core/ServerClock";
+import type { FormationSaveRequest } from "../assets/scripts/features/hero/data/FormationData";
 import { GameRedDotKey } from "../assets/scripts/features/common/utils/GameRedDotKey";
 import { ResManager } from "../assets/scripts/framework/assets/ResManager";
 import { RedDotManager } from "../assets/scripts/framework/ui/RedDotManager";
 import { UIManager } from "../assets/scripts/framework/ui/UIManager";
 import type { GameFrame } from "../assets/scripts/platform/GameProtocolCodecUtils";
-import { Protocol, type AuthenticatedGameProtocol } from "../assets/scripts/platform/Protocol";
+import { SocketFailure } from "../assets/scripts/platform/GameSocketClient";
+import {
+    Protocol, type AuthenticatedGameProtocol, type GuildDungeonState, type GuildWorldBossSchedule,
+} from "../assets/scripts/platform/Protocol";
 import { ProtocolRouter, type ProtocolReceiver } from "../assets/scripts/platform/ProtocolRouter";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
 
@@ -53,12 +62,94 @@ const state: GuildState = {
 };
 
 /** 核对请求名称和入参后交付本次业务返回。 */
-function accept(index: number, name: AuthenticatedGameProtocol, body: unknown, snapshot: GuildState): void {
+function accept(
+    index: number, name: AuthenticatedGameProtocol, body: unknown, snapshot: GuildState | GuildWorldBossSchedule,
+): void {
     const request = requests[index];
     assert.ok(request);
     assert.equal(request.name, name);
     assert.deepEqual(request.body, body);
     request.receive({ version: 1, kind: "response", name, ok: true, body: snapshot });
+}
+
+/** 用未入会角色验证阶段边界、未开服等待及恢复鉴权后的区服赛程隔离。 */
+function checkWorldBossCitySchedule(): void {
+    const controller = new GuildWorldBossController();
+    const model = GuildWorldBossModel.instance;
+    const clock = ServerClock.instance;
+    const protocol = Protocol.GUILD_WORLD_BOSS_SCHEDULE;
+    const initialRequests = requests.length;
+    const roundStartSeconds = 1_800_028_800;
+    const roundEndSeconds = roundStartSeconds + 86_400;
+    const forecast: GuildWorldBossSchedule = {
+        roundStartSeconds,
+        roundEndSeconds,
+        stage: "FORECAST",
+        nextStageTime: roundStartSeconds + 28_800,
+        eligible: true,
+        eligibleAtSeconds: roundStartSeconds,
+    };
+    const notYetOpen: GuildWorldBossSchedule = {
+        ...forecast,
+        stage: "CHALLENGE",
+        nextStageTime: roundStartSeconds + 50_400,
+        eligible: false,
+        eligibleAtSeconds: roundEndSeconds,
+    };
+    controller.configure(fixture as unknown as AccountOperations);
+    controller.initialize();
+    try {
+        assert.equal(GuildModel.instance.snapshot?.guild, undefined, "主城赛程无需会籍");
+        clock.invalidate();
+        controller.refreshCitySchedule();
+        assert.equal(requests.length, initialRequests, "时钟校准前不请求");
+
+        clock.synchronize((roundStartSeconds + 10) * 1_000);
+        controller.refreshCitySchedule();
+        clock.synchronize((roundStartSeconds + 60) * 1_000);
+        controller.refreshCitySchedule();
+        assert.equal(requests.length, initialRequests + 1, "请求在途时合并重复刷新");
+        accept(initialRequests, protocol, {}, forecast);
+        assert.deepEqual(model.schedule, forecast);
+        clock.synchronize((forecast.nextStageTime - 30) * 1_000);
+        controller.refreshCitySchedule();
+        assert.equal(requests.length, initialRequests + 1, "快照在阶段内有效");
+
+        clock.synchronize(forecast.nextStageTime * 1_000);
+        controller.refreshCitySchedule();
+        assert.equal(requests.length, initialRequests + 2, "跨阶段后向服务器补读");
+        controller.resetCitySchedule();
+        assert.equal(model.schedule, null, "恢复鉴权时清除上一连接的赛程");
+        controller.refreshCitySchedule();
+        assert.equal(requests.length, initialRequests + 3, "重连后立即读取一次");
+        accept(initialRequests + 1, protocol, {}, {
+            ...notYetOpen, eligible: true, eligibleAtSeconds: roundStartSeconds,
+        });
+        assert.equal(model.schedule, null, "旧连接的迟到回包不能恢复已清空的赛程");
+        controller.refreshCitySchedule();
+        assert.equal(requests.length, initialRequests + 3, "迟到回包也不能解除新请求的在途状态");
+        accept(initialRequests + 2, protocol, {}, notYetOpen);
+        assert.deepEqual(model.schedule, notYetOpen);
+
+        clock.synchronize(notYetOpen.nextStageTime * 1_000);
+        controller.refreshCitySchedule();
+        assert.equal(requests.length, initialRequests + 3, "活动开放前的阶段切换不触发查询");
+        clock.synchronize(notYetOpen.eligibleAtSeconds * 1_000);
+        controller.refreshCitySchedule();
+        assert.equal(requests.length, initialRequests + 4, "到开放日后重新读取赛程");
+        const opened = {
+            ...forecast,
+            roundStartSeconds: roundEndSeconds,
+            roundEndSeconds: roundEndSeconds + 86_400,
+            nextStageTime: roundEndSeconds + 28_800,
+            eligibleAtSeconds: roundEndSeconds,
+        };
+        accept(initialRequests + 3, protocol, {}, opened);
+        assert.deepEqual(model.schedule, opened);
+    } finally {
+        controller.dispose();
+        clock.invalidate();
+    }
 }
 
 /** 切页或应用回到后台时，Creator 可先销毁子按钮再销毁列表格。 */
@@ -96,13 +187,17 @@ function checkCellTeardown(): void {
     assert.equal(directory.row, null, "切页后释放旧目录格的加入操作");
 }
 
-/** 大厅口径与正式服一致，校验真实 EXP、公告状态和审批入口。 */
+/** 校验大厅真实 EXP、审批入口及公会副本的静态按钮绑定。 */
 function checkApprovalEntry(): void {
     const objects = JSON.parse(readFileSync("client/assets/bundles/module/guild/prefabs/GuildView.prefab", "utf8"));
     const viewBinding = objects.find((row: any) => row._applicationDotAnchor);
     assert(viewBinding);
     const anchor = objects[viewBinding._applicationDotAnchor.__id__];
     const button = objects[viewBinding._applications.__id__];
+    const dungeonButton = objects[viewBinding._dungeon.__id__];
+    assert.equal(dungeonButton.__type__, "cc.Button");
+    assert.deepEqual(dungeonButton._target, dungeonButton.node);
+    assert.equal(objects[dungeonButton.node.__id__]._name, "DungeonEntry");
     assert.equal(anchor._active, true);
     assert.equal(anchor._parent.__id__, button.node.__id__);
     assert.equal(anchor._lpos.x, 75);
@@ -152,23 +247,109 @@ function checkApprovalEntry(): void {
     assert.equal(applications.node.active, true);
 }
 
-/** 复用成员卡时，战力保留真实零，未知与本人状态不会继承。 */
-function checkMemberPower(): void {
-    const cell = new Node("Member").addComponent(GuildMemberCell);
+/** 保存已存在的独立阵容时服务端可沿用版本，断线后仍应确认同一请求。 */
+function checkDungeonFormationRecovery(): void {
+    const controller = new GuildDungeonController();
+    const dungeon = GuildDungeonModel.instance;
+    const guild = GuildModel.instance;
+    const previousGuild = guild.snapshot;
+    const originalToast = UIManager.instance.toast;
+    const queued: { request: Request; fail: (error: unknown) => void }[] = [];
+    const operations: Pick<AccountOperations, "deliver"> = {
+        async deliver(name, body, receive, fail): Promise<void> {
+            queued.push({ request: { name, body, receive }, fail });
+        },
+    };
+    const snapshot: GuildDungeonState = {
+        guildId: "featured", version: 7, resetAtSeconds: 1_800_000_000,
+        boss: { id: 1, templateId: 10204004, level: 10, star: 1, hp: 80, maxHp: 100 },
+        usedAttempts: 0, remainingAttempts: 2, challengeOpen: true,
+        remainingFreeAttempts: 2, purchasedAttempts: 0, remainingPurchases: 4, nextPurchaseDiamonds: 20,
+        stages: [{ id: 1, templateId: 10204004, level: 10, star: 1, status: "CURRENT" }],
+        battleRewards: [], killRewards: [], topDamage: [], rankRewards: [],
+        formation: { version: 2, formationId: 1, slots: [{ position: 1, heroId: "same-hero" }] },
+    };
+    UIManager.instance.toast = () => {};
+    try {
+        guild.replace({ ...state, guild: state.guilds[0] });
+        ServerClock.instance.synchronize((snapshot.resetAtSeconds - 60) * 1000);
+        controller.configure(operations as AccountOperations);
+        controller.initialize();
+        controller.setVisible(snapshot.guildId);
+        const read = queued.shift()!.request;
+        assert.equal(read.name, Protocol.GUILD_DUNGEON_INFO);
+        read.receive({ version: 1, kind: "response", ok: true, name: read.name, body: snapshot });
+        const saved: boolean[] = [];
+        controller.saveFormation({ expectedVersion: 2, formationId: 1, slots: snapshot.formation.slots },
+            success => saved.push(success));
+        const first = queued.shift()!;
+        assert.equal(first.request.name, Protocol.GUILD_DUNGEON_FORMATION_SAVE);
+        first.fail(new SocketFailure("DISCONNECTED", "网络已断开"));
+        assert.equal(controller.needsRetry, true);
+        controller.refreshVisible();
+        const retry = queued.shift()!.request;
+        assert.deepEqual(retry.body, first.request.body);
+        assert.deepEqual(saved, []);
+        retry.receive({ version: 1, kind: "response", ok: true, name: retry.name, body: {
+            requestId: (retry.body as FormationSaveRequest).requestId,
+            formation: snapshot.formation,
+        } });
+        assert.deepEqual(saved, [true]);
+        assert.equal(controller.busy, false);
+        assert.equal(dungeon.state?.formation.version, 2);
+        assert.equal(dungeon.state?.boss.hp, 80);
+        assert.equal(queued.length, 0);
+    } finally {
+        controller.dispose();
+        guild.replace(previousGuild);
+        ServerClock.instance.invalidate();
+        UIManager.instance.toast = originalToast;
+    }
+}
+
+/** 复用成员卡时恢复真实战力与职务，回收后丢弃旧成员的任免回调。 */
+function checkMemberCell(): void {
+    const cell = new GuildMemberCell() as any;
     const power = new Node().addComponent(Label);
     const highlight = new Node();
+    const position = new Node().addComponent(Label);
+    const deputyNode = new Node("DeputyButton");
+    const deputyButton = deputyNode.addComponent(Button);
+    const deputyLabel = new Node("DeputyLabel").addComponent(Label);
+    let changes = 0;
     Object.assign(cell, { _level: new Node().addComponent(Label), _nameLabel: new Node().addComponent(Label),
-        _position: new Node().addComponent(Label), _power: power, _selfHighlight: highlight, _face: new Node(), _border: new Node() });
+        _position: position, _power: power, _selfHighlight: highlight, _face: new Node(), _border: new Node(),
+        _deputyButton: deputyButton, _deputyLabel: deputyLabel });
+    cell.onLoad();
     const member = { id: "member", nickname: "成员", level: 18, leader: false };
-    cell.render({ ...member, power: 0 }, true);
+    cell.render({ ...member, power: 0 }, true, false, null);
     assert.equal(power.string, "战斗力：0");
     assert.equal(highlight.active, true);
-    cell.render({ ...member, leader: true, power: 12345 }, false);
+    assert.equal(position.string, "职位：成员");
+    assert.equal(deputyNode.active, false);
+    cell.render({ ...member, leader: true, power: 12345 }, false, false, null);
     assert.equal(power.string, "战斗力：12345");
     assert.equal(highlight.active, false, "黄色表示本人，不表示会长");
-    cell.render(member, false);
+    assert.equal(position.string, "职位：会长");
+    cell.render({ ...member, deputy: true }, false, false, () => { changes++; });
     assert.equal(power.node.active, false);
     assert.equal(power.string, "");
+    assert.equal(position.string, "职位：副会长");
+    assert.equal(deputyNode.active, true);
+    assert.equal(deputyLabel.string, "降为成员");
+    deputyNode.emit(Button.EventType.CLICK);
+    assert.equal(changes, 1);
+    cell.onDisable();
+    deputyNode.emit(Button.EventType.CLICK);
+    assert.equal(changes, 1, "回收格子后不能提交上一名成员的任免");
+    cell.render(member, false, true, () => { changes++; });
+    assert.equal(deputyLabel.string, "升为副会长");
+    assert.equal(deputyButton.interactable, false);
+    deputyNode.emit(Button.EventType.CLICK);
+    assert.equal(changes, 1, "等待任免回包期间忽略迟到点击");
+    deputyNode.destroy();
+    deputyButton.node = null;
+    assert.doesNotThrow(() => cell.onDestroy());
 }
 
 /** 确认三个字段打开同一子窗，OK 只回填草稿，查找和建会各自显式发起。 */
@@ -259,7 +440,8 @@ async function checkTextDrafts(): Promise<void> {
 
 checkCellTeardown();
 checkApprovalEntry();
-checkMemberPower();
+checkDungeonFormationRecovery();
+checkMemberCell();
 const controller = GuildController.instance;
 const account = new AccountModel();
 controller.configure(fixture as unknown as AccountOperations, account);
@@ -335,8 +517,9 @@ try {
     controller.dispose();
 }
 
+checkWorldBossCitySchedule();
 void checkTextDrafts().then(() => {
-    console.log("公会客户端输入草稿、搜索、申请互斥、通知合并及生命周期回归通过");
+    console.log("公会客户端输入草稿、搜索、申请互斥、区服赛程及生命周期回归通过");
 }).catch(error => {
     console.error(error);
     process.exitCode = 1;

@@ -4,6 +4,8 @@
 
 ## 保留哪些材料
 
+- 追查技术选型时看[原项目架构核查](architecture-review-20261102.md)，追查当时的加载问题看[资源加载审查](resource-loading-review-20261110.md)。两份材料保留当时的源码版本和判断。现行做法见[项目架构](../architecture.md)和[分段加载](../staged-resource-loading.md)。
+
 - 保留正在被检查脚本读取的配置和资源基线。`battle-chapter10-20` 专项读取[第 9 关机器报告](main-chapter-dependencies-20261117-stage9.json)，用其原敌方及技能配置核对第 10～20 关的实现。
 - 早期英雄、阵容与战斗规则的源码核查、旧协议和实测截图集中在[英雄与主线阵容历史核查](hero-lineup-history.md)。现行的英雄培养与协议入口见[英雄维护契约](../hero-lineup-contract.md)。
 - 保留当前使用的[第 20 关机器报告](main-chapter-dependencies-20261117-stage20.json)和[可读汇总](main-chapter-dependencies-20261117-stage20.txt)，以及能证明特定结果的历史实测记录、截图、配置哈希和独立故障证据。

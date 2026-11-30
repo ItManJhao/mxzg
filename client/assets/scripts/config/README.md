@@ -6,7 +6,7 @@ GameConfig 是唯一配置存储与查询入口，GConfig 由显式规范和本�
 |---|---|
 | GameConfig | 唯一配置存储、原子校验、只读查询与资源版本隔离 |
 | GConfig | 从schema生成的表类型和加载地址，修改输入后重新生成 |
-| RemakeConfigUtils | Creator读取装配及页面仍使用的主城、英雄、详情、背包配置准备，均为静态方法 |
+| RemakeConfigUtils | 在启动时登记读取器，登录加载阶段校验并安装共享配置包，为主城提供入口条件快照 |
 | CityNavigationUtils、EntryGateUtils | 七个底栏槽与地图动态路由的标题、门槛查询；旧页面名字栈已删 |
 | BattleTimingUtils | 当前战斗帧动画70毫秒基础间隔，不保存未接入的倍速等级状态 |
 | PrefabCatalog | 主城两个Prefab地址及离线UUID身份索引；不是图标清单 |

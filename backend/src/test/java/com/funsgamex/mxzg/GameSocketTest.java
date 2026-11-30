@@ -5,6 +5,7 @@ import com.funsgamex.mxzg.auth.*;
 import com.funsgamex.mxzg.dungeon.DailyDungeonType;
 import com.funsgamex.mxzg.network.GameProtocolCodec;
 import com.funsgamex.mxzg.protocol.GameProtocol;
+import com.funsgamex.mxzg.time.GameClock;
 import java.nio.ByteBuffer;
 import com.funsgamex.mxzg.campaign.CampaignService;
 import java.net.URI;
@@ -47,6 +48,8 @@ class GameSocketTest {
     @Autowired com.funsgamex.mxzg.network.GameSocketHandler handler;
     @Autowired CampaignService campaign;
     @Autowired JdbcTemplate jdbc;
+    /** 控制实际活动采样的服务器秒数，测试结束后重置。 */
+    @Autowired GameClock clock;
     @Autowired org.springframework.transaction.PlatformTransactionManager transactions;
     @Autowired com.funsgamex.mxzg.inventory.InventoryService inventory;
     @Autowired com.funsgamex.mxzg.role.RoleRepository roles;
@@ -1201,6 +1204,62 @@ class GameSocketTest {
         }
     }
 
+    /** 匹配活动时间覆盖登录、重连、长在线和下线，原登录字段与资产版本不被这条链更新。 */
+    @Test
+    void recordsGuildWarActivityAcrossTheAuthenticatedSocketLifecycle() throws Exception {
+        var player = player();
+        String roleId = player.role().id();
+        String token = player.session().accessToken();
+        long loginAt = player.role().basics().lastLoginAtSeconds();
+        long baseline = clock.epochSeconds() + 120;
+        assertTrue(activityAt(roleId) > 0, "显式登录应写入可信活动时间");
+        try (var first = new Peer(); var replacement = new Peer()) {
+            clock.setEpochSeconds(baseline);
+            var initial = first.authenticate(token).path("body").path("initial");
+            long revision = initial.path("revision").asLong();
+            long authenticatedAt = activityAt(roleId);
+            assertTrue(authenticatedAt >= baseline);
+
+            clock.setEpochSeconds(baseline + 40);
+            assertTrue(first.request("session.heartbeat", Map.of()).path("ok").asBoolean());
+            assertEquals(authenticatedAt, activityAt(roleId), "短间隔心跳不写数据库");
+
+            clock.setEpochSeconds(baseline + 310);
+            assertTrue(first.request("session.heartbeat", Map.of()).path("ok").asBoolean());
+            assertTrue(activityAt(roleId) >= baseline + 310, "长时间在线由心跳补记");
+
+            clock.setEpochSeconds(baseline + 350);
+            var resumed = replacement.authenticate(token).path("body").path("initial");
+            assertEquals(1008, first.closed.get(5, TimeUnit.SECONDS));
+            assertTrue(activityAt(roleId) >= baseline + 350, "重连接管立即记录活动");
+            assertEquals(revision, resumed.path("revision").asLong());
+            assertEquals(loginAt, roles.findById(roleId).orElseThrow().basics().lastLoginAtSeconds());
+
+            clock.setEpochSeconds(baseline + 390);
+            replacement.socket.sendClose(WebSocket.NORMAL_CLOSURE, "").get(5, TimeUnit.SECONDS);
+            assertEquals(WebSocket.NORMAL_CLOSURE, replacement.closed.get(5, TimeUnit.SECONDS));
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+            while (activityAt(roleId) < baseline + 390 && System.nanoTime() < deadline) {
+                Thread.sleep(10);
+            }
+            long disconnectedAt = activityAt(roleId);
+            assertTrue(disconnectedAt >= baseline + 390, "当前鉴权连接的下线立即记录活动");
+
+            clock.setEpochSeconds(baseline - 60);
+            try (var afterClockReset = new Peer()) {
+                assertTrue(afterClockReset.authenticate(token).path("ok").asBoolean());
+                assertEquals(disconnectedAt, activityAt(roleId), "校时前或更老的记录不得回退活跃时间");
+            }
+        } finally {
+            clock.reset();
+        }
+    }
+
+    /** 查询独立 H2 库的持久活动时间，不从资产快照推断。 */
+    private long activityAt(String roleId) {
+        return jdbc.queryForObject("SELECT last_active_at_seconds FROM game_role WHERE id=?", Long.class, roleId);
+    }
+
     /** 确定性占住真实角色锁，验证重连等待短暂收尾，超时有界返回 BUSY。 */
     @Test void reconnectWaitsForRoleLockAndTimesOutBoundedly() throws Exception {
         var player=player();
@@ -1433,7 +1492,7 @@ class GameSocketTest {
         assertThrows(IllegalArgumentException.class,()->GameProtocolCodec.decode(new byte[GameProtocolCodec.FRAME_LIMIT+1]));
         assertThrows(IllegalArgumentException.class,()->GameProtocolCodec.encode(Map.of("version",1,"kind","request","name","session.login","body",Map.of("account","x".repeat(GameProtocolCodec.FRAME_LIMIT+1),"serverId","local-1","clientInstanceId","frame-limit-test"))));
     }
-    /** 两个真实连接覆盖建会审批、公告广播、经验与成员主阵战力，以及冷重登恢复。 */
+    /** 真实连接覆盖建会审批、公告、任免与推送，以及成员职务和资料的冷重登恢复。 */
     @Test
     void guildMembershipSynchronizesAndRestores() throws Exception {
         var founder = player();
@@ -1500,14 +1559,40 @@ class GameSocketTest {
             assertEquals("周末集合", edited.path("body").path("guild").path("description").asString());
             member.event("guild.updated");
             assertEquals("周末集合", member.request("guild.list", Map.of()).path("body").path("guild").path("description").asString());
+
+            var appointed = leader.request("guild.change", Map.of("requestId", UUID.randomUUID().toString(),
+                "action", "SET_DEPUTY", "guildId", guildId, "memberId", candidateId));
+            assertTrue(appointed.path("ok").asBoolean(), appointed::toString);
+            assertTrue(appointed.path("body").path("members").valueStream().anyMatch(person ->
+                candidateId.equals(person.path("id").asString()) && person.path("deputy").asBoolean()));
+            member.event("guild.updated");
+            var fresh = member.request("guild.list", Map.of());
+            assertTrue(fresh.path("body").path("members").valueStream().anyMatch(person ->
+                candidateId.equals(person.path("id").asString()) && person.path("deputy").asBoolean()));
+
+            var rejected = member.request("guild.change", Map.of("requestId", UUID.randomUUID().toString(),
+                "action", "REMOVE_DEPUTY", "guildId", guildId, "memberId", candidateId));
+            assertEquals("GUILD_FORBIDDEN", rejected.path("error").path("code").asString());
         }
-        try (var restored = new Peer()) {
+        try (var restored = new Peer(); var leader = new Peer()) {
             var initial = restored.authenticate(candidate.session().accessToken()).path("body").path("initial");
             assertEquals(guildName, initial.path("role").path("guildName").asString());
             var restoredGuild = restored.request("guild.list", Map.of()).path("body");
             assertEquals(2, restoredGuild.path("members").size());
             assertEquals(badgeId, restoredGuild.path("guild").path("badgeId").asInt());
             assertEquals("周末集合", restoredGuild.path("guild").path("description").asString());
+            assertTrue(restoredGuild.path("members").valueStream().anyMatch(person ->
+                candidateId.equals(person.path("id").asString()) && person.path("deputy").asBoolean()));
+
+            assertTrue(leader.authenticate(founder.session().accessToken()).path("ok").asBoolean());
+            var demoted = leader.request("guild.change", Map.of("requestId", UUID.randomUUID().toString(),
+                "action", "REMOVE_DEPUTY", "guildId", restoredGuild.path("guild").path("id").asString(),
+                "memberId", candidateId));
+            assertTrue(demoted.path("ok").asBoolean(), demoted::toString);
+            assertTrue(demoted.path("body").path("members").valueStream().anyMatch(person ->
+                candidateId.equals(person.path("id").asString()) && !person.path("deputy").asBoolean()));
+            restored.event("guild.updated");
+
             var left = restored.request("guild.change", Map.of("requestId", UUID.randomUUID().toString(), "action", "LEAVE"));
             assertTrue(left.path("ok").asBoolean(), left::toString);
             assertTrue(left.path("body").path("rejoinAtSeconds").asLong() > 0);

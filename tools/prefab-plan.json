@@ -147,6 +147,9 @@
         "GuildBadgePickerView",
         "GuildCreateView",
         "GuildDonationView",
+        "GuildDungeonRankingCell",
+        "GuildDungeonRankingView",
+        "GuildDungeonView",
         "GuildListCell",
         "GuildMemberCell",
         "GuildMemberView",
@@ -156,7 +159,21 @@
         "GuildShopView",
         "GuildTechnologyResetView",
         "GuildTechnologyView",
-        "GuildView"
+        "GuildView",
+        "GuildWarBattleHeroCell",
+        "GuildWarBattleInfoView",
+        "GuildWarHistoryCell",
+        "GuildWarHistoryView",
+        "GuildWarLineupCell",
+        "GuildWarLineupView",
+        "GuildWarMemberDetailView",
+        "GuildWarRewardCell",
+        "GuildWarRewardView",
+        "GuildWarView",
+        "GuildWorldBossDetailsCell",
+        "GuildWorldBossDetailsView",
+        "GuildWorldBossRankCell",
+        "GuildWorldBossView"
       ]
     },
     {

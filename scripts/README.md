@@ -1,43 +1,41 @@
-# 本地启动入口
+# 开发机脚本入口
 
-项目根目录 `G:\work\FsGame\Project\mxzg`。脚本使用自身位置定位工程，不要求先切工作目录。
+本机在 `hao` 工作树开发。玩法迭代使用本机后端与 Creator 预览，同事需要联调后端改动时再更新 Hao 个人服。脚本按自身位置定位工程，可从资源管理器直接启动。[开发机工作流](../docs/local-remake-workflow.md)
 
-- `start-remake-backend.bat`：启动或复用本项目新后端，默认 `127.0.0.1:18080`。
-- `status-remake-backend.bat`：检查服务归属和状态。
-- `restart-remake-backend.bat`：核对并重启当前仓库服务。
-- `stop-remake-backend.bat`：仅停止已核对属于本仓库的服务，不清库。
-- `build-remake-h5.bat` / `start-remake-h5.bat`：保留的按需操作入口；当前默认只用 Creator 预览，不自动构建。
+## 日常开发与验证
+
+| 操作 | 入口 | 使用范围 |
+| --- | --- | --- |
+| 启动或复用本机后端 | [start-remake-backend.bat](start-remake-backend.bat) | 默认监听 `127.0.0.1:18080`，使用日常开发库 |
+| 查询状态、重新编译启动、停服 | [status-remake-backend.bat](status-remake-backend.bat)、[restart-remake-backend.bat](restart-remake-backend.bat)、[stop-remake-backend.bat](stop-remake-backend.bat) | 脚本核对端口与进程归属，保留角色数据 |
+| 使用独立角色复验 | [start-socket-preview.ps1](start-socket-preview.ps1) | 执行客户端登录与背包联调检查，随后启动随机回环端口的内存 H2 测试宿主 |
+| 按需构建、运行本机 H5 | [build-remake-h5.bat](build-remake-h5.bat)、[start-remake-h5.bat](start-remake-h5.bat) | 用于明确需要 H5 产物的测试 |
+
+Creator 预览地址为 `http://localhost:7456/`。场景的 `socketUrl` 决定从哪台服务器读取选服目录。仓库默认地址是 `ws://127.0.0.1:18080/api/v1/game/socket`。本机联调共享目录可用 `wss://192.168.0.38:18082/api/v1/game/socket`，提交玩法改动时将这个地址覆盖留在工作区。[Remake.scene](../client/assets/scenes/Remake.scene)
 
 ## Hao 个人开发服
 
-- Windows 重启或改完后端后，连接公司内网，双击桌面「MXZG 一键编译并启动个人服」。它调用 `update-dev-hao.cmd` 编译 `hao` 工作区（含已保存的未提交改动），备份个人库与旧 JAR，再启动 `192.168.0.33:18083`。已开服时在编译成功后短暂重启。
-- 只运行上次编好的个人服时，双击 `start-dev-hao.cmd`。两个入口都会为 `dev-hao` 开启游戏内 GM，游戏启动参数为 `--mxzg.gm.enabled=true`。
-- 双击 `stop-dev-hao.cmd` 停止个人服。`status-dev-hao.cmd` 显示运行状态、PID 和 WSS 地址。
-- 个人服运行 `backend/.local/lan-personal/dev-hao/personal-server.jar`，同目录保留证书、H2 和启动日志。只编译时可运行 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Manage-DevHao.ps1 -Action BuildOnly`。编译产物位于 `backend/.local/dev-hao-build/`。
+个人服 ID 为 `dev-hao`。同事打开打包机的 `https://192.168.0.38:18082/index.html`，选择「Hao 个人开发服」后，浏览器直连开发机 `192.168.0.33:18083`，角色保存在开发机的独立 H2。若前端或协议也有改动，应使用与该后端匹配的 Creator 预览或 H5。选择「共享验收服」则使用打包机已部署的前后端和数据库。[内网选服与区服登记](../docs/intranet-build-handoff.md#在游戏里选择共享服或个人服)
 
-## Creator 本机预览
+| 操作 | 入口 | 结果 |
+| --- | --- | --- |
+| 编译当前工作树并更新个人服 | [update-dev-hao.cmd](update-dev-hao.cmd) | 桌面「MXZG 一键编译并启动个人服」使用此入口。编译包含已保存的未提交修改，成功后备份旧库与 JAR，再替换和启动 |
+| 启动上次已部署的个人服 | [start-dev-hao.cmd](start-dev-hao.cmd) | 运行本机独立 JAR，带内网 GM 开关 |
+| 查询、停止个人服 | [status-dev-hao.cmd](status-dev-hao.cmd)、[stop-dev-hao.cmd](stop-dev-hao.cmd) | 查询 PID、WSS 地址或停止本机 `dev-hao` 实例 |
+| 仅编译候选 JAR | [Manage-DevHao.ps1](Manage-DevHao.ps1) 加 `-Action BuildOnly` | 输出到 `backend/.local/dev-hao-build/`，正在运行的个人服使用已部署的版本 |
 
-Creator 提供 `http://localhost:7456/` 预览页面。`client/assets/scenes/Remake.scene` 上的 `socketUrl` 决定从哪台服务器读取区服列表。
-
-- **与内网 H5 一起联调**：在这台开发机将场景的 `socketUrl` 设为 `wss://192.168.0.38:18082/api/v1/game/socket`，刷新预览。选「共享验收服」时浏览器连接打包机；选「Hao 个人开发服」时连接 `192.168.0.33:18083`。浏览器需信任两端各自的 CA。这是本机场景设置，提交场景时排除这处 IP 改动。
-- **单机开发**：仓库场景的默认值为 `ws://127.0.0.1:18080/api/v1/game/socket`，使用 `start-remake-backend.bat` 启动日常后端，此时预览显示本机区服。
-
-旧 Java 8 服务、WebSocket 桥及对应启停脚本已经删除。详细行为见 [本机工作流](../docs/local-remake-workflow.md)。
+共享验收服由打包机读取 `origin/main` 后构建部署。内网构建台位于打包机 `192.168.0.38:18084`。共享服与个人服各自管理数据，专项清档见[清档工具说明](server-reset/README.md)。
 
 ## 开发机与打包机的文件清单
 
-同事打开打包机 `192.168.0.38:18082` 的 H5，选共享服时使用打包机的数据库，选 `dev-hao` 时浏览器直接连接开发机 `192.168.0.33:18083`。打包机 `18084` 提供构建台。区服登记和打包机配置见[内网交接](../docs/intranet-build-handoff.md)。下表路径都相对于开发机仓库根目录。
+下列路径相对于开发机仓库根目录。它们的用途决定了哪些文件可以重新生成。
 
-| 处理方式 | 文件或目录 | 用途与清理条件 |
-| --- | --- | --- |
-| 保留在项目里 | `scripts/*-dev-hao.cmd`、`scripts/Manage-DevHao.ps1`、`backend/dev.ps1`、`backend/pom.xml`、`backend/mvnw.cmd`、`backend/.mvn/` | 个人服编译与启停入口。编译还会读取当前的 `backend/src/`、`protocol/` 和 `client/assets/bundles/resources/config/`。 |
-| 保留在项目里 | `scripts/*-remake-backend.bat`、`backend/control.ps1`、`backend/BackendProcess.ps1` | 管理 Creator 可单独连接的本机 `18080` 后端。`scripts/*-remake-h5.bat` 用于按需构建和运行本机 H5，`scripts/start-socket-preview.ps1` 用于隔离测试。 |
-| 保留在项目里 | `scripts/server-reset/` | 清档工具源码和示例随 Git 分发。`reset.json` 是本机配置，桌面清档快捷方式会读取它。 |
-| 保留在开发机，备份数据 | `backend/.local/lan-personal/dev-hao/` | `game.mv.db` 是个人存档，`personal-server.jar` 是已部署版本，同目录还有证书、口令和更新备份。备份 H2 前先停对应实例。对外仅交付公开 CA。 |
-| 保留在开发机 | `backend/.local/game.mv.db`、`backend/.local/idle-activity.yml`、`backend/.tools/` | 日常后端的存档、活动配置、JDK 和 Maven 工具与缓存。`backend/target/` 是日常后端的运行类路径，`18080` 运行期间应保留。 |
-| 保留公开证书 | `client/temp/dev-hao-handoff/mxzg-phone-wifi-ca.cer`、`client/local/mxzg-lan/shared-lan-ca.cer` | 两个文件分别用于信任开发机和打包机的 WSS，导入前核对各自的 CA 指纹。 |
-| 本机旧服务退役后再清 | `client/temp/phone-wifi-h5/`、`client/temp/build-console/` | `.33:18082` 的游戏包、库和证书，以及 `.33:18084` 旧门户的配置、任务历史和源码镜像。两者与 `.38` 的共享服务分别保管。原手机测试服仍使用 `scripts/start-phone-h5.cmd` 和 `scripts/Start-PhoneH5.ps1`。 |
-| 可按需删，先结束相关构建 | `backend/.local/dev-hao-build/`、`client/temp/dev-hao-run/1f7c3a22/backend/target/`、`client/temp/dev-hao-run/source-1f7c3a22.tar` | 当前候选包、旧快照构建产物、可从 Git 重新导出的源码归档。删除这些文件后，下一次更新会重新编译。 |
-| 单独核对后归档 | `client/temp/dev-hao-run/1f7c3a22/backend/.local/` 和该快照的 `.tools/` | `.local/` 内有迁移前的个人库和证书；`.tools/m2`、`.tools/maven-user` 是指向主项目缓存的 Windows 目录联接。清理旧快照时应保留所需历史，避免沿联接删除目标。 |
-
-旧构建台的 `scripts/build-console/` 和 `scripts/start-build-console.cmd` 已从当前分支移除。开发机访问新构建台使用打包机网址。
+| 开发机本地路径 | 内容与维护方式 |
+| --- | --- |
+| `backend/.local/game.mv.db`、`backend/.local/idle-activity.yml` | 日常开发角色和活动配置。备份 H2 前先停止对应实例 |
+| `backend/.local/lan-personal/dev-hao/` | 个人服的已部署 JAR、H2、证书、口令、日志和更新前的备份 |
+| `backend/.tools/`、`backend/target/` | 离线 JDK、Maven 与依赖，以及日常后端的运行类路径。使用中的服务依赖这些文件 |
+| `client/temp/dev-hao-handoff/mxzg-phone-wifi-ca.cer`、`client/local/mxzg-lan/shared-lan-ca.cer` | 开发机与打包机各自的公开 CA，导入前核对指纹 |
+| `backend/.local/dev-hao-build/` | 可重新编译的个人服候选包，结束相关构建后可清理 |
+| `client/temp/phone-wifi-h5/`、`client/temp/build-console/` | 早期本机手机联调和构建台的库、证书、任务记录及镜像。仍需启动旧手机测试包时使用 [start-phone-h5.cmd](start-phone-h5.cmd)。保留需要的存档、证书与任务记录再处理旧目录 |
+| `client/temp/dev-hao-run/` | 早期个人服快照。源码归档和快照的 `backend/target/` 可重建。快照中的 `backend/.local/` 可能有旧库与证书，`.tools/` 可能含指向现用 Maven 仓库的目录联接，归档时单独核对 |

@@ -253,11 +253,44 @@ V59 以角色与请求编号保存实际发奖回执。扣费、掉落累计、�
 
 四职业各 60 阶，每阶依序六格。仅跨阶时检查职业等级差，和最低职业的差不可超过 15 阶。起步点亮消耗 18,000 金币和 30 公会贡献。首次重置 500 钻石，随后每次增加 100，最高 1,500，金币和贡献全额返还。按 11 月 26 日负责人确认的正式服规则，退会暂停加成并保留个人进度，重新入会后恢复。[公会科技规则与入口](guild-membership.md#公会科技)
 
+## 公会副本
+
+- `guild.dungeon.info` 按当前认证成员查询共享首领、剩余血量和共享版本，附带六个阶段、该首领的参与与击杀奖励、伤害前三和排名奖励档位。本人阵容、免费次数、可用总次数、剩余可购次数和下一次报价随同返回。新成员读取公会已有进度。
+- `guild.dungeon.ranking` 返回当前首领的累计伤害榜、首领编号和本人行。本人未上榜时保留角色资料并返回名次零。伤害相同时按首次结算先后排序。
+- `guild.dungeon.formation.save` 复用 `FormationSave` 格式，校验当前角色的可用站位和英雄归属，返回本玩法独立阵容和原请求编号。
+- `guild.dungeon.challenge` 携带 `requestId`、`guildId`、`bossId`、`expectedVersion` 和 `formationVersion`。服务端在公会锁内核对身份与版本，按已存残血开战，在同一事务写入共享血量、个人次数、任务、奖励和冻结战报。每场提交推进一次共享版本，其他在线成员收到 `guild.updated` 后重新查询。请求重复时返回已存战报和奖励回执。
+- `guild.dungeon.last` 只读取当前公会中本人的最近一笔结算。客户端核对角色和回执，挑战奖励展示等待统一资产版本达到回执记录的版本。击杀和排行的奖励通过邮件发放。
+- `guild.dungeon.buy` 在挑战次数用完后按 `guildId`、`resetAtSeconds`、`expectedPurchasedAttempts` 和 `maxDiamonds` 校验报价。每天免费两次，可另购四次，价格依次为 20、30、40、60 钻石。以 Asia/Shanghai 零点重置。扣费和本次次数使用同一事务，重复业务请求返回原扣费，玩家在购买确认后进入出战布阵。
+
+服务端开放原表第 1～220 位首领，血量和伤害使用 64 位数值。击杀第 220 位后重置其生命和伤害排行，仍使用第 220 位首领配置。按收件人、首领与奖励类型去重发奖邮件，换会不重置资格。[公会副本维护](guild-membership.md#公会副本)
+
+## 公会世界 Boss
+
+- `guild.worldboss.schedule` 使用空请求，返回认证角色所在区服的 `stage`、`nextStageTime`、`eligible` 和 `eligibleAtSeconds`。达到入口等级即可查询，开服时间缺失或区服不可用时 `eligibleAtSeconds` 为零。主城使用会话时钟显示秒数，阶段截止、已知开放日及恢复鉴权时补读。
+- `guild.worldboss.info` 返回本会活动日、阶段边界、开放资格、首领外观、本人次数和冷却、累计积分、独立阵容与两类名次奖励。`guild.worldboss.formation.save` 复用 `FormationSave`，校验角色拥有的 80 级或以上英雄和已解锁站位。
+- `guild.worldboss.challenge` 和 `guild.worldboss.plunder` 携带 `requestId`、`guildId`、`roundStartSeconds` 和 `formationVersion`。掠夺额外携带 `targetRoleId`，服务端校验该轮同组候选。两条命令先处理原业务回执，再校验阶段、次数、冷却和个人阵容。活动轮次锁保护积分和冻结战报的写入，胜利掠夺同步增加攻方积分并扣减守方积分。
+- `guild.worldboss.ranking` 按 `GUILD` 或 `PERSONAL` 返回同组前 50 名与本人行。`guild.worldboss.opponents` 返回已校验的候选和实际参战阵容。`guild.worldboss.history` 返回本人攻防记录并清除未读标记。`guild.worldboss.replay` 用记录号读取同轮原战报，访问范围为当场攻守双方。
+- `guild.worldboss.last` 返回本人当前同一公会活动日的最近出战回执。战斗和掠夺按 `requestId` 去重，回执归属当前鉴权角色。排名奖励在 20:00 冻结名次、收件人和附件，发件任务逐笔事务完成，可恢复未投递邮件。[活动规则与部署分组](guild-membership.md#公会世界-boss)
+
+## 公会战
+
+- `guild.war.info` 是认证空请求。服务端按角色当前会籍返回活动阶段、下一阶段时间、轮次起点、活跃人数、配对状态和冻结的本人资格。匹配成功时附上对手公开资料及本方 `lineup`，包括路序版本、本人站位与可编辑权限、各路队伍摘要。
+- `LOCKED` 和 `REST` 表示未开放与休赛。活动日依次返回 `PREPARE`、`ADJUST`、`FIGHTING`。备战首个成功的后台事务冻结对阵，玩家查询保持只读。客户端主城和地图共用一次读取，在阶段边界与恢复鉴权时更新。
+- `guild.war.formation.save` 携带 `requestId`、`guildId`、`roundStartSeconds`、`expectedRevision`、`road`、`formationId` 和 `slots`。服务端在备战期校验冻结名册、阵型、英雄所有权和 80 级门槛。第 9 位额外校验角色的永久助战解锁，编辑页使用 `lineup.openPositions` 显示该位。出战属性和路序一并持久化。
+- `guild.war.order.adjust` 使用同样的轮次和版本，另传 `targetRoleId`、`road` 和从 1 开始的 `sort`。备战期只允许本人，调整期只允许会长、副会长处理本方已报名队伍。20:00 停止接受新写入。
+- 两种写入均返回原请求编号、角色、公会、轮次与已提交版本。断线后重发原命令可取回已提交回执，服务端拒绝同一编号改参及旧版本竞争。成功提交后通过 `guild.updated` 通知本会成员，客户端补读完整三路。
+- `guild.war.info` 在开战后附上本轮战况和当日宝箱资格。休赛时可返回本会最近一轮已结算战况。服务端每分钟持久化路况、剩余生命及对战记录并发布 `guild.updated`，当前地图和仍打开的战况窗收到后补读。
+- `guild.war.road.active` 需要当前 `roundStartSeconds` 及 1 至 3 的 `road`，供当前仍在交战的配对双方读取。返回按路序排序的完整 `ownTeams`、`opponentTeams` 及可选 `currentDuel`。当分钟交手的两队仍在返回队列，窗口将它们显示在顶部，其余条目依次列入候战区。推进到下一分钟时移除上一分钟被淘汰的队伍。
+- `guild.war.member.detail` 携带当前 `roundStartSeconds` 和字符串 `memberRoleId`。服务端按当前配对轮次、本方公会及已提交队伍一起查询。成员详情包含角色名、头像与头像框、等级、区服、路序、战力、阵型及所有已上阵英雄的冻结资料。查看正在交手的对局使用 `currentDuel` 中的双方入场快照。
+- `guild.war.history` 用 `roundStartSeconds` 和 `road` 读取已归档记录。对抗期间当分钟的对局由实时战况交付，下一次推进时进入历史，结算后可读全场。轮次为 0 取本会最近一轮，路号为 0 取三路。当前会籍必须属于对阵一侧，历史轮次还需在当时冻结名册中。`guild.war.replay` 按 `battleId` 返回同一持久战报，使用 `guild-war:<battleId>` 校验回放场景。
+- 第 9 位英雄先在场外等待。到达编号回合时，存活的助战英雄与己方最低编号的阵亡普通位互换，战报记录 `helper-enter`。入场时按原星级档应用攻击加成，胜队续战读取已保存的实际格位和剩余生命。动态最大生命的跨场继承与女神参战仍待补齐。女神需接通持有、解锁、培养和阵容保存。
+- `guild.war.rewards` 是按当前会籍读取的空请求。 `guild.war.reward.claim` 携带 `requestId`、`guildId`、`roundStartSeconds` 和从 1 开始的 `position`。位置、参战资格、原回执与实际奖励在同一事务校验并提交。原请求重放返回原到账与当前盘面，过期不接受新的领取。
+
 ## 公会成员与申请
 
 `guild.list` 使用当前登录角色的区服。查询可传名称片段和页码，响应包含建会费用、名称长度、申请冷却和成员状态。有审批权限时才附带本公会的待审申请。
 
-`guild.change` 使用持久业务编号提交 CREATE、UPDATE_NOTICE、APPLY、APPROVE、REJECT、LEAVE。服务端从鉴权连接取得操作者，统一检查资格、权限和区服。重复提交同一编号和参数返回当前公会状态，写入和扣费只发生一次。编号已用于其他参数时拒绝。UPDATE_NOTICE 必须传目标 `guildId` 及显式 `description`，空串表示清空，不携带徽章或名称；当前只有会长有权限。
+`guild.change` 使用持久业务编号提交 CREATE、UPDATE_NOTICE、APPLY、APPROVE、REJECT、LEAVE、SET_DEPUTY、REMOVE_DEPUTY。服务端从鉴权连接取得操作者，统一检查资格、权限和区服。重复提交同一编号和参数返回当前公会状态，写入和扣费只发生一次。编号已用于其他参数时拒绝。只有会长可更新公告或任免副会长。UPDATE_NOTICE 使用 `guildId` 和 `description`，空串清空公告。两种任免使用 `guildId` 和 `memberId`，成员快照通过 `deputy` 返回职务。
 
 CREATE 可传 0 至 43 的 `badgeId`。旧请求省略该字段时沿用原版 00 徽章与原幂等摘要。公会摘要返回已保存的徽章、等级 `level`、当前经验 `experience` 与本级门槛 `nextLevelExperience`；成员与待审申请可返回角色头像、头像框和当前主阵容战力。旧回包缺少扩展字段时显示未同步，已同步且没有队伍时战力为 0。
 
@@ -299,7 +332,7 @@ CREATE 可传 0 至 43 的 `badgeId`。旧请求省略该字段时沿用原版 0
 - 主城与主线战斗共用 `QuestView`，每日页显示活跃度和五档奖励，成就页显示当前档及真实累计进度。`QuestController` 通过认证通道发送空请求 `quest.list`，并更新唯一 `QuestModel`。服务端按原 `act_achievement` 条件在角色 5 级开放。
 - `quest.claim` 只提交 `kind`、原任务或宝箱 `id`、快照的 `resetAt` 和业务幂等键 `requestId`。每日与活跃度以 Asia/Shanghai 的次日零点 Unix 秒为期次，成就永久领取。服务端同事务校验资格、发奖和写入冻结回执，返回最新任务快照与通用奖励通知。每日领取增加原配置 `point`，奖励列表中的活跃道具数量仍按原配置发放。
 - 已接入的真实业务在提交后推送 `quest.changed`。客户端合并刷新请求，新达成项按顺序展示顶部横幅，点击跳成就页。登录与重连读取当前任务快照，历史达成静默保留。成就领取后接续原配置的下一档。
-- 竞技场最高名次成就以真实排位结算累计。黑市道具购买已接任务 9，原计数和普通市场分别保存。先知召唤、咖啡馆派遣、公会副本、勇者试炼、无尽、符文合成和祭坛分解等任务等待对应玩法。普通快速战斗每天可用 4 次，日常任务要求 5 次。计入黑市和好友赠送后，当前可完成的日常合计 70 点。
+- 竞技场最高名次成就以真实排位结算累计。黑市道具购买已接任务 9，原计数和普通市场分别保存。公会副本挑战推进任务 7 和挑战成就，首领击杀推进击杀成就。任务 7 需要当日完成 3 次挑战。先知召唤、咖啡馆派遣、无尽、符文合成和祭坛分解等任务等待相应玩法。普通快速战斗每天可用 4 次，日常任务要求 5 次。
 
 ## VIP 契约任务
 

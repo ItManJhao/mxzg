@@ -81,12 +81,20 @@ class GuildRepository {
         jdbc.update("UPDATE game_guild SET description=? WHERE id=?", notice, guildId);
     }
 
-    /** 在公会锁内结转捐献经验，下一次入会同时使用新的持久等级和容量。 */
-    void updateExperience(String guildId, int level, int experience) {
-        int changed = jdbc.update("UPDATE game_guild SET guild_level=?,experience=? WHERE id=?", level, experience, guildId);
+    /** 在已锁定的公会行内结转经验，捐献、副本等来源共用等级和容量口径。 */
+    Guild gainExperience(Guild guild, int amount) {
+        int level = guild.level();
+        int experience = Math.addExact(guild.experience(), amount);
+        while (level < rules.gate.levels().size() && experience >= rules.level(level).nextLevelExperience()) {
+            experience -= rules.level(level).nextLevelExperience();
+            level++;
+        }
+        int changed = jdbc.update("UPDATE game_guild SET guild_level=?,experience=? WHERE id=?",
+                level, experience, guild.id());
         if (changed != 1) {
             throw new IllegalStateException("公会经验更新未找到已锁定的公会");
         }
+        return new Guild(guild.id(), guild.name(), guild.leaderId(), guild.description(), guild.badgeId(), level, experience);
     }
 
     /** 读取本公会当前人数，用于容量和会长退出限制。 */
@@ -99,23 +107,45 @@ class GuildRepository {
         return jdbc.queryForList("SELECT role_id FROM game_guild_member WHERE guild_id=?", String.class, guildId);
     }
 
-    /** 同查成员资料与当前主阵战力，会长优先，余下按加入顺序。 */
+    /** 查询此公会内的现职副会长。用于公会战等读取，非本会成员返回 false。 */
+    boolean isDeputy(String guildId, String roleId) {
+        return jdbc.queryForObject("""
+            SELECT COUNT(*) FROM game_guild_member WHERE guild_id=? AND role_id=? AND deputy=TRUE
+            """, Integer.class, guildId, roleId) == 1;
+    }
+
+    /** 在公会锁内统计现职副会长，供升职数量检查。 */
+    int deputyCount(String guildId) {
+        return jdbc.queryForObject("""
+            SELECT COUNT(*) FROM game_guild_member WHERE guild_id=? AND deputy=TRUE
+            """, Integer.class, guildId);
+    }
+
+    /** 在公会锁内修改目标成员职务。旧身份已变化或并无此成员时返回 false。 */
+    boolean updateDeputy(String guildId, String roleId, boolean deputy) {
+        return jdbc.update("""
+            UPDATE game_guild_member SET deputy=? WHERE guild_id=? AND role_id=? AND deputy=?
+            """, deputy, guildId, roleId, !deputy) == 1;
+    }
+
+    /** 同查成员职务与当前主阵战力，会长和副会长优先，同职务按加入顺序。 */
     List<GuildService.Member> members(Guild guild) {
         return jdbc.query("""
-            SELECT r.id,r.nickname,r.role_level,r.head_id,r.border_id,r.current_main_power FROM game_guild_member m
+            SELECT r.id,r.nickname,r.role_level,r.head_id,r.border_id,r.current_main_power,m.deputy
+            FROM game_guild_member m
             JOIN game_role r ON r.id=m.role_id WHERE m.guild_id=?
-            ORDER BY CASE WHEN r.id=? THEN 0 ELSE 1 END,m.joined_at_seconds,r.id
+            ORDER BY CASE WHEN r.id=? THEN 0 WHEN m.deputy THEN 1 ELSE 2 END,m.joined_at_seconds,r.id
             """, (row, index) -> new GuildService.Member(row.getString(1), row.getString(2), row.getInt(3),
-            guild.leaderId().equals(row.getString(1)), row.getInt(4), row.getInt(5),
+            guild.leaderId().equals(row.getString(1)), row.getBoolean("deputy"), row.getInt(4), row.getInt(5),
             row.getObject("current_main_power", Integer.class)), guild.id(), guild.leaderId());
     }
 
-    /** 会长读取申请者当前头像、头像框和主阵战力，排序与申请顺序一致。 */
+    /** 会长读取待审玩家资料，申请者没有本会职务，排序与申请顺序一致。 */
     List<GuildService.Member> applicants(String guildId) {
         return jdbc.query("""
             SELECT r.id,r.nickname,r.role_level,r.head_id,r.border_id,r.current_main_power FROM game_guild_application a
             JOIN game_role r ON r.id=a.role_id WHERE a.guild_id=? ORDER BY a.applied_at_seconds,r.id
-            """, (row, index) -> new GuildService.Member(row.getString(1), row.getString(2), row.getInt(3), false,
+            """, (row, index) -> new GuildService.Member(row.getString(1), row.getString(2), row.getInt(3), false, false,
             row.getInt(4), row.getInt(5), row.getObject("current_main_power", Integer.class)),
             guildId);
     }

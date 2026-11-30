@@ -197,6 +197,20 @@ public class HeroSkillPanelRules {
         return new HeroBattleTargetUtils.Plan(artId, selectors, art.path("target_num").asInt(), values);
     }
 
+    /** 原 helperbuff 表的 5 至 13 星档；从已有动作表读取选人及实际增益。 */
+    DamageArt guildWarHelperArt(int star) {
+        if (star < 5 || star > 13) {
+            return null;
+        }
+        int id = 13_000_001 + star * 10_000;
+        var art = immediateArt(13_000_001, id);
+        if (!art.buffs().equals(List.of(id)) || !art.targets().selectors().equals(List.of(2, 4))
+                || art.targets().count() != 6 || !battleDirectAttribute(id)) {
+            throw new IllegalStateException("公会战助战星级动作配置变化：" + id);
+        }
+        return art;
+    }
+
     /** 解析旧218号血量条件的前三个参数；后续art_list由动作层负责，不在此伪执行。 */
     public HeroBattleConditionUtils.HpCondition battleHpCondition(int buffId) {
         var buff = row("buff", buffId);
@@ -1165,10 +1179,10 @@ public class HeroSkillPanelRules {
         return List.of(new DamageArt(targets, List.copyOf(listeners)));
     }
 
-    /** 日常副本先接入的战斗被动，梦境和试炼的同名技能沿同一处理规则。 */
+    /** 识别副本共用的战斗被动，水史莱姆的普攻冰冻沿既有命中监听安装。 */
     private static boolean isDailyDungeonPassive(int skillId) {
         return switch (skillId) {
-            case 101040043, 101040053, 101050074, 101050084, 102030032, 102040043, 102040053, 103020022,
+            case 101040043, 101040053, 101050074, 101050084, 102030032, 102040043, 102040053, 102040173, 103020022,
                 103030033, 103040042, 103040043, 103040053, 103050074, 104040023, 104040033,
                 104050042, 104050044, 104050054, 104050064, 105030013, 105040023, 105050044, 105050064 -> true;
             default -> false;
@@ -1465,12 +1479,12 @@ public class HeroSkillPanelRules {
         return List.copyOf(result);
     }
 
-    /** 识别已核对的多档监听子动作，包括一次性血量门槛后的自身减伤和全队护甲。 */
+    /** 识别已核对的多档监听子动作，包括普攻附加灼烧、冰冻及生命门槛增益。 */
     private static boolean isLeveledOpeningFollowup(int artId) {
         int level = artId % 100;
         return level >= 1 && level <= 3 && switch (artId - level + 1) {
-            case 1074401, 1074601, 1084201, 1084301, 1084501, 1143201, 1182201, 1183201,
-                1154301, 1204301, 2094201, 2094301, 2104201, 2104301, 2144201, 2184201, 2184301,
+            case 1053201, 1074401, 1074601, 1084201, 1084301, 1084501, 1143201, 1182201, 1183201,
+                1154301, 1204301, 2094201, 2094301, 2104201, 2104301, 2144201, 2173201, 2184201, 2184301,
                 2193301, 2194201, 1224301, 1224401,
                 1133201, 1184201, 1194201, 2204301, 3132301, 3144301, 3144701, 3144801, 3192201,
                 3194201, 3204201, 3213201, 3214201, 3223201, 3224201, 3233201, 3233301, 3234201,
@@ -1481,7 +1495,7 @@ public class HeroSkillPanelRules {
         };
     }
 
-    /** 预检通用监听子动作，包括受击怒气、死亡治疗及普攻减甲。 */
+    /** 预检通用监听子动作，包括受击怒气、死亡治疗及普攻附加冰冻、灼烧和减甲。 */
     public List<Integer> passiveTriggerEffects(int artId) {
         if (!isGodEquipmentDamageBonus(artId) && !isLeveledOpeningFollowup(artId)
                 && !sixLevelVariant(artId, 5104601) && !sixLevelVariant(artId, 1214201)
@@ -1494,7 +1508,7 @@ public class HeroSkillPanelRules {
                 3082501, 3082502, 3082503, 3084301, 3084302, 3084303,
                 3092201, 3092202, 3092203, 3092301, 3092302, 3092303, 3122301, 3122302, 3122303,
                 3182201, 3182202, 3182203, 5032301,
-                12001101, 12002101, 1043201, 1053201, 2032201, 2043201, 2043301,
+                12001101, 12002101, 1043201, 2032201, 2043201, 2043301,
                 2053201, 3022201, 3033201, 3042201, 3043201, 3053201, 4023301, 4033201,
                 4042201, 4044201, 5013201, 5013301, 5023201, 1074401, 1074601, 1084201, 1084301,
                 1084501, 4053401, 4054201, 4054301, 4064201, 4064301, 5044201, 5064201, 5064301,
@@ -2165,14 +2179,19 @@ public class HeroSkillPanelRules {
      * 旧 AbilityAdd/AbstractAttributeBuffHandler 按属性池规定的整数单位加减固定属性。
      * 固定属性按旧表万分比逐目标抽样。尼罗公主的攻击子动作由旧 BattleService 按命中结果触发。
      * 其他配置仍拒绝动态系数和未核对的复制目标及下游形态。
+     * 助战七星及以上的第四配置位不参与原 AbilityAdd 处理器的增量计算。
      */
     private ControlAttributeDefinition fixedBattleAttribute(int buffId) {
         var buff = row("buff", buffId);
         var values = buff.path("value").asString().split("\\|", -1);
         var children = mapper.readTree(buff.path("art_list").asString());
         var chance = buff.path("attach_percent");
+        boolean helperFlag = buffId >= 13_070_001 && buffId <= 13_130_001 && buffId % 10_000 == 1
+                && values.length == 4 && values[0].equals("201") && values[3].equals("1")
+                && buff.path("round").asInt() == 2 && chance.asInt() == 10000;
         if (!isFixedBattleAttribute(buff) || values.length != 4
-                || !values[1].matches("-?(0|[1-9][0-9]*)") || !values[2].equals("0") || !values[3].equals("0")
+                || !values[1].matches("-?(0|[1-9][0-9]*)") || !values[2].equals("0")
+                || (!values[3].equals("0") && !helperFlag)
                 || !chance.isIntegralNumber() || !chance.canConvertToInt()
                 || chance.asInt() < (buffId == 5104601 ? 0 : 1) || chance.asInt() > 10000
                 || (chance.asInt() < 10000 && buff.path("copy_target").asInt() != 0) || children == null

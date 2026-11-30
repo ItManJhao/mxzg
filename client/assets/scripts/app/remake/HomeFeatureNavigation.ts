@@ -13,6 +13,7 @@ import type { AccountModel } from "../../features/account/AccountModel";
 import type { ChatNoticeDestination } from "../../features/chat/data/ChatData";
 import type { ChatWorldViewArgs } from "../../features/chat/ui/ChatWorldView";
 import type { FriendEntry } from "../../features/friend/data/FriendData";
+import { GuildModel } from "../../features/guild/GuildModel";
 import type { QuestTab } from "../../features/quest/data/QuestState";
 
 /** 导航需要的页面操作；不包含资源获取或业务协议。 */
@@ -118,13 +119,16 @@ export class HomeFeatureNavigation {
         return Object.values(routes).find(route => route.page === page)?.tab ?? null;
     }
 
-    /** 转交主城建筑、底栏和任务跳转，副本地图通过同一入口保留返回路径和跨页操作。 */
+    /** 转交主城建筑、活动、底栏和任务跳转，副本地图通过同一入口保留返回路径。 */
     open(id: string): boolean {
         if (id === "quest") {
             return this.openQuest("daily");
         }
         if (id === "main_rank") {
             return this.openRanking();
+        }
+        if (id === "act_clan_boss" || id === "act_clan_gvg") {
+            return this.openGuildActivity(id);
         }
         if (id === "chat") {
             return this.openChat();
@@ -249,6 +253,36 @@ export class HomeFeatureNavigation {
         }).catch(error => {
             if (!UIManager.isOpenCancelled(error) && !UIManager.isFailureReported(error)) {
                 this.host.notice("竞技场加载失败，请再次点击重试");
+            }
+        });
+        return true;
+    }
+
+    /** 用账号开放条件和已同步的会籍打开公会活动，从公会战返回时进入公会大厅。 */
+    private openGuildActivity(id: "act_clan_boss" | "act_clan_gvg"): boolean {
+        const role = this.host.account?.snapshot.role;
+        if (this.disposed || !this.host.authorized() || !role) {
+            return true;
+        }
+        const gate = GameConfig.instance.getConfig(GConfig.OpenCondition, id);
+        if (!gate || !EntryGateUtils.isEntryOpen(gate, role.level, 0)) {
+            return true;
+        }
+        const isWar = id === "act_clan_gvg";
+        const title = isWar ? "公会战" : "世界首领";
+        if (!role.guildName) {
+            this.host.notice(`加入公会后才能参加${title}活动`);
+            return true;
+        }
+        const guild = GuildModel.instance.snapshot?.guild;
+        if (guild?.name !== role.guildName) {
+            this.host.notice("公会信息正在同步，请稍后重试");
+            return true;
+        }
+        const args = isWar ? { guildId: guild.id, backToGuild: () => this.open("clan") } : { guildId: guild.id };
+        void this.ui.openById(isWar ? "guild-war" : "guild-world-boss", args).catch(error => {
+            if (!UIManager.isOpenCancelled(error) && !UIManager.isFailureReported(error)) {
+                this.host.notice(`${title}加载失败，请再次点击重试`);
             }
         });
         return true;

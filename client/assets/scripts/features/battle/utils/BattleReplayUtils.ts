@@ -2,6 +2,8 @@
 import { ARENA_REPLAY_ROSTERS } from "../../../config/ArenaReplayRoster.generated";
 import { DAILY_DUNGEON_REPLAY_ROSTERS } from "../../../config/DailyGoldReplayRoster.generated";
 import { DREAMLAND_REPLAY_ROSTERS } from "../../../config/DreamlandReplayRoster.generated";
+import { GUILD_DUNGEON_REPLAY_ROSTERS } from "../../../config/GuildDungeonReplayRoster.generated";
+import { GUILD_WORLD_BOSS_REPLAY_ROSTERS } from "../../../config/GuildWorldBossReplayRoster.generated";
 import { TOWER_REPLAY_ROSTERS } from "../../../config/TowerReplayRoster.generated";
 import { mxzg } from "../../../platform/GameProtocol.generated";
 import { RAINBOW_REPLAY_ROSTERS } from "../../rainbow/data/RainbowReplayConfig";
@@ -92,6 +94,8 @@ export interface BattleReplayStep {
 
 /** 一次完整解码和校验后交付的只读战报，统一提供播放步骤、名册和双方名称。 */
 export interface ParsedBattleReplay {
+    /** 服务端冻结的来源标签，验证真实关卡后供玩法识别。 */
+    readonly scenario: string;
     /** 按服务端顺序整理的播放步骤，含本地回合准备步骤。 */
     readonly steps: readonly BattleReplayStep[];
     /** 已校验的本场冻结名册，不依赖玩家现有阵容。 */
@@ -100,6 +104,8 @@ export interface ParsedBattleReplay {
     readonly names: Readonly<{ attacker: string | null; defender: string | null }>;
     /** 当前战斗类型的最大回合数，用于显示播放进度。 */
     readonly maxRounds: number;
+    /** 已按最终生命和回合上限验证的胜方。 */
+    readonly outcome: "ATTACKER_WIN" | "DEFENDER_WIN";
 }
 
 export class BattleReplayUtils {
@@ -138,10 +144,11 @@ export class BattleReplayUtils {
         return this.parse(bytes).steps;
     }
 
-    /** 校验双方最多各 8 人；梦境沿用己方零生命，试炼另允许守方沿用零生命。 */
+    /** 校验双方阵容和生命范围，公会战可各带一个第九助阵位。 */
     public static validateUnits(units: readonly WireUnit[], carriesDefeatedAllies = false,
-        carriesDefeatedDefenders = false): readonly BattleReplayUnit[] {
-        if (units.length < 2 || units.length > 16) throw new Error("战报单位数量无效");
+        carriesDefeatedDefenders = false, carriesReserve = false): readonly BattleReplayUnit[] {
+        const maxPosition = carriesReserve ? 9 : 8;
+        if (units.length < 2 || units.length > 2 * maxPosition) throw new Error("战报单位数量无效");
         const ids = new Set<number>();
         const seats = new Set<string>();
         const factions = new Set<number>();
@@ -149,7 +156,7 @@ export class BattleReplayUtils {
             this.required(unit, ["level", "faction", "maxHp"]);
             if (!Number.isInteger(unit.unitId) || unit.unitId <= 0 || ids.has(unit.unitId)
                 || (unit.faction !== 1 && unit.faction !== 2)
-                || !Number.isInteger(unit.position) || unit.position < 1 || unit.position > 8
+                || !Number.isInteger(unit.position) || unit.position < 1 || unit.position > maxPosition
                 || !Number.isInteger(unit.templateId) || unit.templateId <= 0) {
                 throw new Error("战报单位身份或阵营站位无效");
             }
@@ -186,7 +193,7 @@ export class BattleReplayUtils {
     }
 
     /**
-     * 解码并校验各玩法战报、真人竞技场阵容及旧具名样本，一次返回步骤、名册、冻结名称及上限。
+     * 解码并校验各玩法战报及旧具名样本，公会战记录助阵换位及接力时继承的生命。
      * 死亡到可行动的血量变化只给有技能上下文的同阵营复活事件。
      * 同阶段保留权威反击顺序，回合伤害先于过期时按死亡移除已登记实例。
      * 校验失败保留原错误，不交付部分结果。成功仅确认战报数据有效，技能表现资源另行核对。
@@ -210,20 +217,27 @@ export class BattleReplayUtils {
         const idleMission = chapter?.idle ? chapter.index : 0;
         const configuredRoster = this.configuredRoster(report.scenario);
         const dreamland = !!configuredRoster && report.scenario.startsWith("dreamland:");
+        const guildDungeon = !!configuredRoster && report.scenario.startsWith("guild-dungeon:");
         const trial = /^trial:[1-3]:(?:[1235679]|1[01345789])$/.test(report.scenario);
         const playerArena = /^arena:pvp:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(report.scenario);
-        const indexedRoster = !!chapter || !!configuredRoster || playerArena || trial;
+        const worldBossPlunder = /^world-boss-plunder:(?:[1-9]|1[0-5])$/.test(report.scenario);
+        const guildWar = /^guild-war:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(report.scenario);
+        const indexedRoster = !!chapter || !!configuredRoster || playerArena || trial || worldBossPlunder || guildWar;
         const maxRounds = dreamland ? 10 : playerArena || (configuredRoster && report.scenario.startsWith("arena:")) ? 20 : 15;
         if (report.schemaVersion !== 1 || (!indexedRoster && ["main:1:1:1", "main:1:1:2", "main:1:1:3", "audit:charm", "audit:charm-death", "audit:control-teams", "audit:frozen", "audit:nanako", "audit:dark-cutter-bleed"].indexOf(report.scenario) < 0)
             || (!indexedRoster && report.units.length !== ((["audit:control-teams", "audit:charm", "audit:charm-death"].includes(report.scenario)) ? 4 : (report.scenario === "main:1:1:3" || report.scenario === "audit:frozen") ? 3 : 2)) || report.rounds < 1 || report.rounds > maxRounds) {
             throw new Error("战报版本或场景不支持");
         }
-        const roster = this.validateUnits(report.units, dreamland || trial, trial);
+        const roster = this.validateUnits(report.units, dreamland || trial || guildWar, trial || guildWar, guildWar);
         if (configuredRoster) {
             this.validateConfiguredRoster(report.scenario, roster, configuredRoster);
         }
+        if (guildDungeon && roster.some(unit => unit.faction === 1 && unit.initialHp !== unit.maxHp)) {
+            throw new Error("公会副本只继承首领剩余生命");
+        }
         const hp = new Map<number, number>();
         const faction = new Map(roster.map(unit => [unit.unitId, unit.faction]));
+        const positions = new Map(roster.map(unit => [unit.unitId, unit.position]));
         const expected = report.scenario === "audit:charm-death"
             ? [[1, 1, 10105011, 2, 50], [2, 2, 10101001, 5, 25], [3, 2, 10101001, 6, 25], [4, 2, 10101001, 7, 25]]
             : report.scenario === "audit:charm"
@@ -240,7 +254,9 @@ export class BattleReplayUtils {
                 report.scenario === "main:1:1:2" ? 2 : 1]];
         for (const unit of roster) {
             if (indexedRoster) {
-                if (unit.unitId !== unit.position + (unit.faction === 2 ? 8 : 0)) throw new Error("阵容战报身份无效");
+                const expectedId = unit.position === 9 ? 16 + unit.faction
+                    : unit.position + (unit.faction === 2 ? 8 : 0);
+                if (unit.unitId !== expectedId) throw new Error("阵容战报身份无效");
             } else {
                 const entry = expected.find(value => value[0] === unit.unitId);
                 if (!entry || unit.faction !== entry[1] || unit.templateId !== entry[2]
@@ -258,12 +274,14 @@ export class BattleReplayUtils {
         const steps: BattleReplayStep[] = [];
         // 记录真实实例施加时点和原期限；一次属性仍有实例，下一回合过期不能凭配置ID猜测。
         const buffs = new Map<string, { configId: number; appliedRound: number; expiresAtRound: number }>();
+        // 一场内同一方只可动用一名候补，后续对局由新战报名册确定剩余助阵。
+        const promotedSides = new Set<number>();
         let round = 0;
         for (const phase of report.phases) {
             if (phase.sourceId === 0) {
                 if (phase.round !== round + 1) throw new Error("战报回合不连续");
                 round = phase.round;
-            } else if (!hp.has(phase.sourceId) || phase.round !== round || round === 0) {
+            } else if (!hp.has(phase.sourceId) || positions.get(phase.sourceId) === 9 || phase.round !== round || round === 0) {
                 throw new Error("战报出手阶段无效");
             }
             let skill: WireEvent | null = null;
@@ -349,6 +367,21 @@ export class BattleReplayUtils {
                         if (event.dead) {
                             deathsInPhase.add(event.targetId);
                         }
+                        break;
+                    }
+                    case "helper-enter": {
+                        const targetPosition = positions.get(event.targetId)!;
+                        const side = faction.get(event.sourceId)!;
+                        if (!guildWar || phase.sourceId !== 0 || event.configId !== 13000001
+                            || promotedSides.has(side) || positions.get(event.sourceId) !== 9 || hp.get(event.sourceId)! <= 0
+                            || faction.get(event.targetId) !== side || targetPosition === 9 || hp.get(event.targetId) !== 0
+                            || roster.some(unit => unit.faction === side && positions.get(unit.unitId)! < targetPosition
+                                && hp.get(unit.unitId) === 0)) {
+                            throw new Error("助阵替换位置无效");
+                        }
+                        positions.set(event.sourceId, targetPosition);
+                        positions.set(event.targetId, 9);
+                        promotedSides.add(side);
                         break;
                     }
                     case "recovery":
@@ -439,9 +472,11 @@ export class BattleReplayUtils {
             : round === maxRounds ? "DEFENDER_WIN" : "ONGOING";
         if (outcome === "ONGOING" || report.outcome !== outcome) throw new Error("战报胜负无效");
         return Object.freeze({
+            scenario: report.scenario,
             steps: Object.freeze(steps),
             units: roster,
             maxRounds,
+            outcome,
             names: Object.freeze({
                 attacker: Object.prototype.hasOwnProperty.call(report, "attackerName") ? report.attackerName! : null,
                 defender: Object.prototype.hasOwnProperty.call(report, "defenderName") ? report.defenderName! : null,
@@ -449,11 +484,19 @@ export class BattleReplayUtils {
         });
     }
 
-    /** 按场景定位同源守军，彩虹圣殿使用实际进化档核对阵位与等级。 */
+    /** 按战报场景定位同源守军，世界首领使用每日轮换配置，圣殿按实际进化档定位。 */
     private static configuredRoster(scenario: string): readonly (readonly [number, number, number, number])[] | undefined {
         const dreamland = /^dreamland:([1-9][0-9]*)$/.exec(scenario);
         if (dreamland) {
             return DREAMLAND_REPLAY_ROSTERS[Number(dreamland[1])];
+        }
+        const guildDungeon = /^guild-dungeon:([1-9][0-9]*)$/.exec(scenario);
+        if (guildDungeon) {
+            return GUILD_DUNGEON_REPLAY_ROSTERS[Number(guildDungeon[1])];
+        }
+        const worldBoss = /^world-boss:([1-9][0-9]*)$/.exec(scenario);
+        if (worldBoss) {
+            return GUILD_WORLD_BOSS_REPLAY_ROSTERS[Number(worldBoss[1])];
         }
         const rainbow = /^rainbow:([1-3]):([1-9][0-9]{0,2}|1000)$/.exec(scenario);
         if (rainbow) {

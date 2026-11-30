@@ -195,6 +195,39 @@ message Frame {
     GuildTechnologyState guild_technology_state = 185;
     GuildTechnologyCommand guild_technology_command = 186;
     GuildTechnologyReceipt guild_technology_receipt = 187;
+    GuildDungeonState guild_dungeon_state = 188;
+    GuildDungeonFormationSaved guild_dungeon_formation_saved = 189;
+    GuildDungeonChallenge guild_dungeon_challenge = 190;
+    GuildDungeonReceipt guild_dungeon_receipt = 191;
+    GuildDungeonLast guild_dungeon_last = 192;
+    GuildDungeonDamageRanking guild_dungeon_damage_ranking = 193;
+    GuildDungeonPurchase guild_dungeon_purchase = 194;
+    GuildDungeonPurchaseReceipt guild_dungeon_purchase_receipt = 195;
+    GuildWorldBossState guild_world_boss_state = 196;
+    GuildWorldBossFormationSaved guild_world_boss_formation_saved = 197;
+    GuildWorldBossBattleCommand guild_world_boss_battle_command = 198;
+    GuildWorldBossReceipt guild_world_boss_receipt = 199;
+    GuildWorldBossLast guild_world_boss_last = 200;
+    GuildWorldBossRankQuery guild_world_boss_rank_query = 201;
+    GuildWorldBossRanking guild_world_boss_ranking = 202;
+    GuildWorldBossOpponents guild_world_boss_opponents = 203;
+    GuildWorldBossHistory guild_world_boss_history = 204;
+    GuildWorldBossReplayQuery guild_world_boss_replay_query = 205;
+    GuildWorldBossSchedule guild_world_boss_schedule = 206;
+    GuildWarState guild_war_state = 207;
+    GuildWarFormationCommand guild_war_formation_command = 208;
+    GuildWarOrderCommand guild_war_order_command = 209;
+    GuildWarWriteReceipt guild_war_write_receipt = 210;
+    GuildWarHistoryQuery guild_war_history_query = 211;
+    GuildWarBattleResults guild_war_battle_results = 212;
+    GuildWarReplayQuery guild_war_replay_query = 213;
+    GuildWarReplay guild_war_replay = 214;
+    GuildWarChestState guild_war_chest_state = 215;
+    GuildWarChestCommand guild_war_chest_command = 216;
+    GuildWarChestReceipt guild_war_chest_receipt = 217;
+    GuildWarActiveRoad guild_war_active_road = 218;
+    GuildWarMemberQuery guild_war_member_query = 219;
+    GuildWarMemberDetail guild_war_member_detail = 220;
   }
 }
 
@@ -586,6 +619,7 @@ message GuildChangeRequest {
   optional string description = 6;
   // 建会时选择的公会徽章，编号 0 至 43。
   optional uint32 badge_id = 7;
+  optional string member_id = 8;
 }
 message GuildSummary {
   required string id = 1;
@@ -608,6 +642,7 @@ message GuildMember {
   optional uint32 border_id = 6;
   // 当前主阵战力，空阵容为 0，缺字段表示尚未同步。
   optional uint32 power = 7;
+  optional bool deputy = 8;
 }
 // 统一返回当前成员状态。审批列表仅对有权限的成员交付。
 message GuildState {
@@ -728,6 +763,511 @@ message GuildTechnologyReceipt {
   required int64 version = 4;
   required int64 asset_revision = 5;
   required GuildTechnologyState state = 6;
+}
+
+// 公会副本共享首领状态和角色自己的日次数、独立阵容。
+message GuildDungeonState {
+  required string guild_id = 1;
+  required int64 version = 2;
+  required GuildDungeonBoss boss = 3;
+  required uint32 used_attempts = 4;
+  required uint32 remaining_attempts = 5;
+  required int64 reset_at_seconds = 6;
+  required GuildDungeonFormation formation = 7;
+  required bool challenge_open = 8;
+  repeated GuildDungeonStage stages = 9;
+  repeated ChapterReward battle_rewards = 10;
+  repeated ChapterReward kill_rewards = 11;
+  repeated GuildDungeonDamageRank top_damage = 12;
+  repeated GuildDungeonRankReward rank_rewards = 13;
+  optional uint32 purchased_attempts = 14;
+  optional uint32 remaining_purchases = 15;
+  optional int64 next_purchase_diamonds = 16;
+  optional uint32 remaining_free_attempts = 17;
+}
+
+// 以本公会当前首领为基准的连续六关展示。
+message GuildDungeonStage {
+  required uint32 id = 1;
+  required uint32 template_id = 2;
+  required uint32 level = 3;
+  required uint32 star = 4;
+  required string status = 5;
+}
+
+message GuildDungeonDamageRank {
+  required uint32 rank = 1;
+  required string role_id = 2;
+  required string nickname = 3;
+  required uint32 level = 4;
+  required uint32 avatar_id = 5;
+  required int64 damage = 6;
+}
+
+message GuildDungeonRankReward {
+  required uint32 first = 1;
+  required uint32 last = 2;
+  repeated ChapterReward rewards = 3;
+}
+
+message GuildDungeonDamageRanking {
+  required string guild_id = 1;
+  required uint32 boss_id = 2;
+  repeated GuildDungeonDamageRank entries = 3;
+  required GuildDungeonDamageRank personal = 4;
+}
+
+// 确认购买时冻结自然日、已购次数和报价，同一请求号只扣费一次。
+message GuildDungeonPurchase {
+  required string request_id = 1;
+  required string guild_id = 2;
+  required int64 reset_at_seconds = 3;
+  required uint32 expected_purchased_attempts = 4;
+  required int64 max_diamonds = 5;
+}
+
+message GuildDungeonPurchaseReceipt {
+  required string request_id = 1;
+  required string role_id = 2;
+  required int64 charged_diamonds = 3;
+  required int64 asset_revision = 4;
+  required GuildDungeonState state = 5;
+}
+
+message GuildDungeonBoss {
+  required uint32 id = 1;
+  required uint32 template_id = 2;
+  required uint32 level = 3;
+  required uint32 star = 4;
+  required int64 hp = 5;
+  required int64 max_hp = 6;
+}
+
+message GuildDungeonFormation {
+  required int64 version = 1;
+  required uint32 formation_id = 2;
+  repeated FormationSlot slots = 3;
+}
+
+message GuildDungeonFormationSaved {
+  required string request_id = 1;
+  required GuildDungeonFormation formation = 2;
+}
+
+// 同时锁定共享首领及个人阵容版本，重试使用原业务请求编号。
+message GuildDungeonChallenge {
+  required string request_id = 1;
+  required uint32 boss_id = 2;
+  required int64 expected_version = 3;
+  required int64 formation_version = 4;
+  required string guild_id = 5;
+}
+
+message GuildDungeonReceipt {
+  required string request_id = 1;
+  required string battle_id = 2;
+  required uint32 boss_id = 3;
+  required int64 damage = 4;
+  required bool killed = 5;
+  required int64 asset_revision = 6;
+  repeated ChapterReward rewards = 7;
+  required GuildDungeonState state = 8;
+  required BattleReplay replay = 9;
+  required string role_id = 10;
+}
+
+message GuildDungeonLast {
+  optional GuildDungeonReceipt receipt = 1;
+}
+
+// 世界首领的上海自然日、当前阶段及本人可用资格。
+message GuildWorldBossState {
+  required string guild_id = 1;
+  required string stage = 2;
+  required int64 round_start_seconds = 3;
+  required int64 round_end_seconds = 4;
+  required int64 next_stage_time = 5;
+  required bool eligible = 6;
+  required int64 eligible_at_seconds = 7;
+  required GuildWorldBossProfile boss = 8;
+  required uint32 used_challenges = 9;
+  required uint32 max_challenges = 10;
+  required int64 challenge_available_at_seconds = 11;
+  required uint32 used_plunders = 12;
+  required uint32 max_plunders = 13;
+  required int64 plunder_available_at_seconds = 14;
+  required int64 points = 15;
+  required int64 total_damage = 16;
+  required GuildWorldBossFormation formation = 17;
+  repeated GuildWorldBossRankReward guild_rewards = 18;
+  repeated GuildWorldBossRankReward personal_rewards = 19;
+  required bool has_new_record = 20;
+  required uint32 min_hero_level = 21;
+}
+
+// 主城读取当前认证区服的阶段及开放时间，时间戳均为 Unix 秒。
+// 当前公会赛程和已冻结的匹配资格，只读查询不需要公会或区服参数。
+message GuildWarState {
+  required string guild_id = 1;
+  required string stage = 2;
+  required int64 next_stage_time = 3;
+  required int64 round_start_seconds = 4;
+  required string match_status = 5;
+  required int32 active_members = 6;
+  required int32 minimum_active_members = 7;
+  required bool eligible_member = 8;
+  optional GuildWarOpponent opponent = 9;
+  optional GuildWarLineup lineup = 10;
+  optional GuildWarBattleSummary battle = 11;
+  optional bool reward_available = 12;
+  optional bool reward_claimable = 13;
+}
+
+// 已配对一方的阵容版本、当前玩家的预设和已报名成员顺序。
+message GuildWarLineup {
+  required int64 revision = 1;
+  required bool can_save = 2;
+  required bool can_adjust_others = 3;
+  required int32 min_hero_level = 4;
+  required int32 own_road = 5;
+  required int32 formation_id = 6;
+  repeated FormationSlot slots = 7;
+  repeated GuildWarRoadMember members = 8;
+  repeated int32 open_positions = 9;
+}
+
+message GuildWarRoadMember {
+  required string role_id = 1;
+  required string nickname = 2;
+  required int32 level = 3;
+  required int32 avatar_id = 4;
+  required int32 frame_id = 5;
+  required int32 road = 6;
+  required int32 sort = 7;
+  required int64 power = 8;
+  required int32 template_id = 9;
+  required int32 hero_level = 10;
+  required int32 star = 11;
+}
+
+message GuildWarFormationCommand {
+  required string request_id = 1;
+  required string guild_id = 2;
+  required int64 round_start_seconds = 3;
+  required int64 expected_revision = 4;
+  required int32 road = 5;
+  required int32 formation_id = 6;
+  repeated FormationSlot slots = 7;
+}
+
+message GuildWarOrderCommand {
+  required string request_id = 1;
+  required string guild_id = 2;
+  required int64 round_start_seconds = 3;
+  required int64 expected_revision = 4;
+  required string target_role_id = 5;
+  required int32 road = 6;
+  required int32 sort = 7;
+}
+
+// 回执确认已提交版本，完整路序通过公会战查询同步。
+message GuildWarWriteReceipt {
+  required string request_id = 1;
+  required string role_id = 2;
+  required string guild_id = 3;
+  required int64 round_start_seconds = 4;
+  required int64 revision = 5;
+}
+
+// 当前路线人数与胜负，来源为已提交的自动战斗进度。
+message GuildWarBattleSummary {
+  required string status = 1;
+  required string result = 2;
+  required int64 next_battle_seconds = 3;
+  required int64 settled_at_seconds = 4;
+  repeated GuildWarBattleRoad roads = 5;
+  required int64 round_start_seconds = 6;
+}
+
+// 轮次为零时读取当前公会最近一轮，路号为零取本轮三路。
+message GuildWarHistoryQuery {
+  required int64 round_start_seconds = 1;
+  required int32 road = 2;
+}
+
+message GuildWarBattleResults {
+  required string guild_id = 1;
+  required string opponent_guild_id = 2;
+  required int64 round_start_seconds = 3;
+  required string status = 4;
+  required string result = 5;
+  required int64 next_battle_seconds = 6;
+  required int64 settled_at_seconds = 7;
+  repeated GuildWarBattleRoad roads = 8;
+}
+
+message GuildWarBattleRoad {
+  required int32 road = 1;
+  required string result = 2;
+  required int32 own_alive = 3;
+  required int32 own_total = 4;
+  required int32 opponent_alive = 5;
+  required int32 opponent_total = 6;
+  repeated GuildWarDuel duels = 7;
+}
+
+message GuildWarDuel {
+  required string battle_id = 1;
+  required int32 order = 2;
+  required int64 fought_at_seconds = 3;
+  required string winner_guild_id = 4;
+  required GuildWarBattleSide attacker = 5;
+  required GuildWarBattleSide defender = 6;
+}
+
+message GuildWarBattleSide {
+  required string guild_id = 1;
+  required string role_id = 2;
+  required string nickname = 3;
+  required int64 power = 4;
+  repeated GuildWarBattleHero heroes = 5;
+}
+
+message GuildWarBattleHero {
+  required int32 template_id = 1;
+  required int32 level = 2;
+  required int32 star = 3;
+  required int32 position = 4;
+  required bool alive = 5;
+  required int32 portrait_icon_id = 6;
+}
+
+// 对抗期间的完整路序及该分钟已经交手的两队。
+message GuildWarActiveRoad {
+  required string guild_id = 1;
+  required string opponent_guild_id = 2;
+  required int64 round_start_seconds = 3;
+  required int32 road = 4;
+  repeated GuildWarActiveTeam own_teams = 5;
+  repeated GuildWarActiveTeam opponent_teams = 6;
+  optional GuildWarDuel current_duel = 7;
+}
+
+message GuildWarActiveTeam {
+  required string role_id = 1;
+  required string nickname = 2;
+  required int32 sort = 3;
+  required int64 power = 4;
+  required int32 template_id = 5;
+  required int32 hero_level = 6;
+  required int32 star = 7;
+  required int32 portrait_icon_id = 8;
+}
+
+message GuildWarMemberQuery {
+  required int64 round_start_seconds = 1;
+  required string member_role_id = 2;
+}
+
+message GuildWarMemberDetail {
+  required GuildWarMemberFormation member = 1;
+}
+
+// 本方已报名成员的冻结阵型与完整英雄名册。
+message GuildWarMemberFormation {
+  required string guild_id = 1;
+  required int64 round_start_seconds = 2;
+  required string role_id = 3;
+  required string nickname = 4;
+  required int32 level = 5;
+  required int32 avatar_id = 6;
+  required int32 frame_id = 7;
+  required int32 road = 8;
+  required int32 sort = 9;
+  required int32 formation_id = 10;
+  required int64 power = 11;
+  repeated GuildWarBattleHero heroes = 12;
+  required string server_id = 13;
+}
+
+message GuildWarReplayQuery {
+  required string battle_id = 1;
+}
+
+message GuildWarReplay {
+  required string battle_id = 1;
+  required BattleReplay replay = 2;
+}
+
+// 同会共享格子与当前角色领取状态，过期或无对阵时无可用格。
+message GuildWarChestState {
+  required string guild_id = 1;
+  required int64 round_start_seconds = 2;
+  required int64 expires_at_seconds = 3;
+  required int32 outcome = 4;
+  required int32 box_count = 5;
+  required bool eligible = 6;
+  required bool claimed = 7;
+  repeated GuildWarChestClaim claims = 8;
+}
+
+message GuildWarChestClaim {
+  required int32 position = 1;
+  required string role_id = 2;
+  required string nickname = 3;
+  required int32 item_id = 4;
+  required int64 quantity = 5;
+}
+
+message GuildWarChestCommand {
+  required string request_id = 1;
+  required string guild_id = 2;
+  required int64 round_start_seconds = 3;
+  required int32 position = 4;
+}
+
+message GuildWarChestReceipt {
+  required string request_id = 1;
+  required string role_id = 2;
+  required GuildWarChestClaim claim = 3;
+  required GuildWarChestState state = 4;
+  required RewardNotice notice = 5;
+}
+
+// 配对时冻结的对方公会标识、名称和排序战力。
+message GuildWarOpponent {
+  required string guild_id = 1;
+  required string name = 2;
+  required string server_id = 3;
+  required int32 badge_id = 4;
+  required int64 power = 5;
+}
+
+message GuildWorldBossSchedule {
+  required string stage = 1;
+  required bool eligible = 2;
+  required int64 eligible_at_seconds = 3;
+  required int64 next_stage_time = 4;
+}
+
+message GuildWorldBossProfile {
+  required uint32 id = 1;
+  required uint32 template_id = 2;
+  required uint32 level = 3;
+  required uint32 star = 4;
+}
+
+message GuildWorldBossFormation {
+  required int64 version = 1;
+  required uint32 formation_id = 2;
+  repeated FormationSlot slots = 3;
+}
+
+message GuildWorldBossFormationSaved {
+  required string request_id = 1;
+  required GuildWorldBossFormation formation = 2;
+}
+
+message GuildWorldBossRankReward {
+  required uint32 from_rank = 1;
+  required uint32 to_rank = 2;
+  repeated ChapterReward rewards = 3;
+}
+
+// 确认同一公会、活动日与阵容；挑战首领无目标角色，掠夺指向目标角色。
+message GuildWorldBossBattleCommand {
+  required string request_id = 1;
+  required string guild_id = 2;
+  required int64 round_start_seconds = 3;
+  required int64 formation_version = 4;
+  optional string target_role_id = 5;
+}
+
+message GuildWorldBossReceipt {
+  required string request_id = 1;
+  required string role_id = 2;
+  required string battle_id = 3;
+  required int64 damage = 4;
+  required int64 added_points = 5;
+  required GuildWorldBossState state = 6;
+  required BattleReplay replay = 7;
+  required string kind = 8;
+}
+
+message GuildWorldBossLast {
+  optional GuildWorldBossReceipt receipt = 1;
+}
+
+message GuildWorldBossRankQuery {
+  required string kind = 1;
+}
+
+message GuildWorldBossRankEntry {
+  required uint32 rank = 1;
+  required string id = 2;
+  required string name = 3;
+  required string server_id = 4;
+  required int64 points = 5;
+}
+
+message GuildWorldBossRanking {
+  required string guild_id = 1;
+  required int64 round_start_seconds = 2;
+  required string kind = 3;
+  repeated GuildWorldBossRankEntry entries = 4;
+  required GuildWorldBossRankEntry personal = 5;
+}
+
+message GuildWorldBossOpponent {
+  required string role_id = 1;
+  required string name = 2;
+  required string server_id = 3;
+  required string guild_name = 4;
+  required uint32 rank = 5;
+  required int64 points = 6;
+  optional uint32 level = 7;
+  optional uint32 avatar_id = 8;
+  optional int64 power = 9;
+  optional uint32 frame_id = 10;
+  repeated GuildWorldBossOpponentHero lineup = 11;
+}
+
+message GuildWorldBossOpponentHero {
+  required uint32 position = 1;
+  required uint32 template_id = 2;
+  required uint32 level = 3;
+  required uint32 star = 4;
+}
+
+message GuildWorldBossOpponents {
+  required string guild_id = 1;
+  required int64 round_start_seconds = 2;
+  repeated GuildWorldBossOpponent entries = 3;
+}
+
+message GuildWorldBossHistoryEntry {
+  required string record_id = 1;
+  required string opponent_name = 2;
+  required bool made_attack = 3;
+  required bool won = 4;
+  required int64 points_delta = 5;
+  required int64 fought_at_seconds = 6;
+  optional string opponent_role_id = 7;
+  optional string server_id = 8;
+  optional int64 power = 9;
+  optional uint32 level = 10;
+  optional uint32 avatar_id = 11;
+  optional uint32 frame_id = 12;
+}
+
+message GuildWorldBossHistory {
+  required string guild_id = 1;
+  required int64 round_start_seconds = 2;
+  repeated GuildWorldBossHistoryEntry entries = 3;
+}
+
+message GuildWorldBossReplayQuery {
+  required string record_id = 1;
 }
 
 message GuildRankEntry {

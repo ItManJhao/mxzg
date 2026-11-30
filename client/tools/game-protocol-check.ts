@@ -4,10 +4,14 @@
 import {strict as assert} from "node:assert";
 import {createRequire} from "node:module";
 import {runInNewContext} from "node:vm";
-import {readFileSync} from "node:fs";
+import {readFileSync, readdirSync} from "node:fs";
+import {join} from "node:path";
 import { GameProtocolCodecUtils, GAME_FRAME_LIMIT } from "../assets/scripts/platform/GameProtocolCodecUtils";
 import { Protocol, type RainbowHistory, type RainbowSettlement, type RainbowState,
-    type GuildTechnologyReceipt, type GuildTechnologyState, type TrialSettlement, type TrialShopReceipt }
+    type GuildDungeonDamageRanking, type GuildDungeonLast, type GuildDungeonPurchaseReceipt, type GuildDungeonReceipt,
+    type GuildDungeonState, type GuildTechnologyReceipt, type GuildTechnologyState, type GuildWarState,
+    type GuildWorldBossLast, type GuildWorldBossReceipt, type GuildWorldBossState,
+    type TrialSettlement, type TrialShopReceipt }
     from "../assets/scripts/platform/Protocol";
 import { CHAT_CHANNEL_IDS } from "../assets/scripts/features/chat/data/ChatData";
 import { BLACK_MARKET_STALL, type BlackMarketReceipt } from "../assets/scripts/features/blackmarket/data/BlackMarketData";
@@ -17,6 +21,327 @@ import {ProtocolRouter} from "../assets/scripts/platform/ProtocolRouter";
 import { GameProtocolLogUtils } from "../assets/scripts/platform/GameProtocolLogUtils";
 import {mxzg} from "../assets/scripts/platform/GameProtocol.generated";
 const state={revision:2,role:{id:"role",nickname:"测试😀",level:1,gold:0,diamonds:0,serverId:"local-1"},heroes:[],heroRoster:{capacity:325,buySpaceTimes:1},inventory:[{itemId:900101,quantity:4}]};
+
+/** 验证公会战快照、实时队列、冻结阵容、宝箱和跨语言助阵战报。 */
+function checkGuildWarWire(): void {
+    const id = "d2775714-1086-4271-aa41-2178d5b2e14e";
+    const guildId = "b23878c2-b570-4f69-a068-41a45777fc51";
+    const request = { version: 1, kind: "request", id, name: Protocol.GUILD_WAR_INFO, body: {} } as const;
+    roundTrip(request);
+    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({
+        ...request, body: { guildId },
+    }), /公会战查询不接受指定公会或赛程/);
+    const reply = { ...request, kind: "response", ok: true } as const;
+    const matched: GuildWarState = {
+        guildId, stage: "PREPARE", nextStageTime: 1796122800, roundStartSeconds: 1796054400,
+        matchStatus: "MATCHED", activeMembers: 6, minimumActiveMembers: 5, eligibleMember: true,
+        opponent: { guildId: id, name: "晨曦", serverId: "local-2", badgeId: 3, power: 985120 },
+    };
+    roundTrip({ ...reply, body: matched });
+    const { opponent, ...withoutOpponent } = matched;
+    roundTrip({ ...reply, body: { ...withoutOpponent, matchStatus: "BYE" } });
+    roundTrip({ ...reply, body: { ...withoutOpponent, stage: "REST", matchStatus: "NONE", eligibleMember: false } });
+    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...reply, body: withoutOpponent }),
+        /公会战赛程或配对无效/);
+    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({
+        ...reply, body: { ...matched, opponent: { ...opponent, guildId } },
+    }), /公会战对手资料无效/);
+    const slots = [{ position: 1, heroId: id }, { position: 9, heroId: guildId }];
+    const member = { roleId: id, nickname: "远征者", level: 105, avatarId: 0, frameId: 0,
+        road: 2, sort: 1, power: 8790, templateId: 10105008, heroLevel: 120, star: 5 };
+    const lineup = { revision: 1, canSave: true, canAdjustOthers: false, minHeroLevel: 80,
+        ownRoad: 2, formationId: 1, slots, members: [member], openPositions: [1, 2, 3, 4, 5, 6, 9] };
+    roundTrip({ ...reply, body: { ...matched, lineup } });
+    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({
+        ...reply, body: { ...matched, lineup: { ...lineup, members: [{ ...member, sort: 2 }] } },
+    }), /公会战路序无效/);
+    const command = { requestId: id, guildId, roundStartSeconds: matched.roundStartSeconds, expectedRevision: 1, road: 2 };
+    const save = {
+        ...request, name: Protocol.GUILD_WAR_FORMATION_SAVE, body: { ...command, formationId: 1, slots },
+    } as const;
+    roundTrip(save);
+    const order = {
+        ...request, name: Protocol.GUILD_WAR_ORDER_ADJUST, body: { ...command, targetRoleId: id, sort: 1 },
+    } as const;
+    roundTrip(order);
+    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...order, body: { ...order.body, road: 4 } }),
+        /公会战布阵请求无效/);
+    for (const name of [save.name, order.name]) {
+        roundTrip({ ...reply, name, body: {
+            requestId: id, roleId: id, guildId, roundStartSeconds: matched.roundStartSeconds, revision: 2,
+        } });
+    }
+    const road = { road: 2, result: "WIN", ownAlive: 1, ownTotal: 1, opponentAlive: 0, opponentTotal: 1, duels: [] };
+    const summary = {
+        roundStartSeconds: matched.roundStartSeconds, status: "SETTLED", result: "WIN", nextBattleSeconds: 0,
+        settledAtSeconds: matched.roundStartSeconds + 20 * 3600 + 60,
+        roads: [{ ...road, road: 1 }, road, { ...road, road: 3 }],
+    } as const;
+    roundTrip({ ...reply, body: {
+        ...matched, stage: "FIGHTING", battle: summary, rewardAvailable: true, rewardClaimable: true,
+    } });
+    const history = { ...request, name: Protocol.GUILD_WAR_HISTORY,
+        body: { roundStartSeconds: summary.roundStartSeconds, road: 2 } } as const;
+    roundTrip(history);
+    const hero = { templateId: 10105008, level: 120, star: 5, position: 2, alive: true, portraitIconId: 0 };
+    const attacker = { guildId, roleId: id, nickname: "远征者", power: 8790, heroes: [hero] };
+    const defender = { ...attacker, guildId: id, roleId: guildId, nickname: "守城者" };
+    const duel = { battleId: id, order: 1, foughtAtSeconds: summary.settledAtSeconds - 60,
+        winnerGuildId: guildId, attacker, defender };
+    roundTrip({ ...reply, name: history.name, body: {
+        ...summary, guildId, opponentGuildId: id, roads: [{ ...road, duels: [duel] }],
+    } });
+    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...reply, name: history.name, body: {
+        ...summary, guildId, opponentGuildId: id, roads: [{ ...road, duels: [{ ...duel, defender: attacker }] }],
+    } }), /公会战战况无效/);
+    const active = { ...history, name: Protocol.GUILD_WAR_ROAD_ACTIVE } as const;
+    roundTrip(active);
+    const { roleId, nickname, sort, power, templateId, heroLevel, star } = member;
+    const queueEntry = { roleId, nickname, sort, power, templateId, heroLevel, star, portraitIconId: 0 };
+    const activeBoard = { guildId, opponentGuildId: id, ...history.body, currentDuel: duel,
+        ownTeams: [queueEntry, { ...queueEntry, roleId: guildId, sort: 3 }], opponentTeams: [] };
+    roundTrip({ ...reply, name: active.name, body: activeBoard });
+    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...reply, name: active.name,
+        body: { ...activeBoard, ownTeams: [...activeBoard.ownTeams].reverse() },
+    }), /公会战实时/);
+    const detail = { ...request, name: Protocol.GUILD_WAR_MEMBER_DETAIL,
+        body: { roundStartSeconds: summary.roundStartSeconds, memberRoleId: id } } as const;
+    roundTrip(detail);
+    const { level, avatarId, frameId } = member;
+    const frozen = { guildId, roundStartSeconds: summary.roundStartSeconds, roleId, nickname, level,
+        avatarId, frameId, road: 2, sort, formationId: 1, power, serverId: "local-1",
+        heroes: [hero, { ...hero, position: 9 }] };
+    roundTrip({ ...reply, name: detail.name, body: { member: frozen } });
+    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...reply, name: detail.name,
+        body: { member: { ...frozen, heroes: [hero, hero] } },
+    }), /公会战成员冻结阵容/);
+    roundTrip({ ...request, name: Protocol.GUILD_WAR_REWARDS, body: {} });
+    const chest = { position: 1, roleId: id, nickname: "远征者", itemId: 900101, quantity: 10000 };
+    const board = { guildId, roundStartSeconds: summary.roundStartSeconds,
+        expiresAtSeconds: summary.roundStartSeconds + 86400, outcome: 1, boxCount: 1,
+        eligible: true, claimed: true, claims: [chest] };
+    roundTrip({ ...reply, name: Protocol.GUILD_WAR_REWARDS, body: board });
+    roundTrip({ ...request, name: Protocol.GUILD_WAR_REWARD_CLAIM, body: {
+        requestId: id, guildId, roundStartSeconds: board.roundStartSeconds, position: 1,
+    } });
+    const claimReply = {
+        requestId: id, roleId: id, claim: chest, state: board, notice: {
+            schemaVersion: 1, requestId: id, receiptId: guildId, roleId: id, assetRevision: 3,
+            mode: "SILENT", items: [{ itemId: chest.itemId, credited: chest.quantity }], heroes: [],
+        },
+    };
+    roundTrip({ ...reply, name: Protocol.GUILD_WAR_REWARD_CLAIM, body: claimReply });
+    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({
+        ...reply, name: Protocol.GUILD_WAR_REWARD_CLAIM, body: { ...claimReply, roleId: guildId },
+    }), /宝箱领取回执无效/);
+    for (const argument of process.argv.filter(value => value.startsWith("--guild-war-java="))) {
+        const file = argument.slice("--guild-war-java=".length);
+        const frame = GameProtocolCodecUtils.decodeGameFrame(readFileSync(file));
+        assert.equal(frame.name, Protocol.GUILD_WAR_INFO);
+        assert.equal(frame.kind, "response");
+        assert.equal(frame.ok, true);
+        const state = frame.body as GuildWarState;
+        assert.equal(state.stage, "PREPARE");
+        assert.equal(state.matchStatus, "MATCHED");
+        assert.equal(state.eligibleMember, true);
+        assert.ok(state.activeMembers >= state.minimumActiveMembers);
+        assert.ok(state.opponent && state.opponent.guildId !== state.guildId);
+        console.log(`PASS Java/TS Guild war ${file}`);
+    }
+    for (const argument of process.argv.filter(value => value.startsWith("--guild-war-battle-java="))) {
+        const file = argument.slice("--guild-war-battle-java=".length);
+        const original = mxzg.game.BattleReplay.toObject(
+            mxzg.game.BattleReplay.decode(readFileSync(file)), { longs: Number, arrays: true },
+        );
+        const battleId = original.scenario.slice("guild-war:".length);
+        roundTrip({ ...request, name: Protocol.GUILD_WAR_REPLAY, body: { battleId } });
+        roundTrip({ ...reply, name: Protocol.GUILD_WAR_REPLAY, body: { battleId, replay: original } });
+        const played = BattleReplayUtils.parse(readFileSync(file));
+        assert.ok(played.steps.length > 0);
+        if (file.endsWith("-continued.pb")) {
+            assert.ok(played.units.some(unit => unit.initialHp < unit.maxHp));
+        }
+        if (file.endsWith("-helper.pb")) {
+            const joined = played.steps.find(step => step.kind === "helper-enter");
+            assert.ok(joined);
+            assert.equal(played.units.find(unit => unit.unitId === joined.sourceId)?.position, 9);
+            assert.equal(joined.hpByUnit[joined.targetId], 0);
+            assert.ok(played.steps.some(step => step.kind === "skill.begin" && step.sourceId === joined.sourceId));
+            const invalid = { ...original, phases: original.phases.map((phase: { events: { kind: string; targetId: number }[] }) => ({
+                ...phase, events: phase.events.map(event => event.kind === "helper-enter"
+                    ? { ...event, targetId: joined.sourceId } : event),
+            })) };
+            assert.throws(() => BattleReplayUtils.encodeVerified(invalid), /助阵替换位置无效/);
+        }
+        console.log(`PASS Java/TS Guild war battle ${file}`);
+    }
+}
+
+/** 覆盖独立布阵、购买报价、榜单和跨语言的持久战报读取。 */
+function checkGuildDungeonWire(): void {
+    const requestId = "d2775714-1086-4271-aa41-2178d5b2e14e";
+    const guildId = "b23878c2-b570-4f69-a068-41a45777fc51";
+    const request = { version: 1, kind: "request", id: requestId } as const;
+    roundTrip({ ...request, name: Protocol.GUILD_DUNGEON_INFO, body: {} });
+    roundTrip({ ...request, name: Protocol.GUILD_DUNGEON_LAST, body: {} });
+    roundTrip({ ...request, name: Protocol.GUILD_DUNGEON_RANKING, body: {} });
+    const purchase = { ...request, name: Protocol.GUILD_DUNGEON_BUY,
+        body: { requestId, guildId, resetAtSeconds: 1796054400, expectedPurchasedAttempts: 0, maxDiamonds: 20 } };
+    roundTrip(purchase);
+    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({
+        ...purchase, body: { ...purchase.body, maxDiamonds: 0 },
+    }), /公会副本请求参数无效/);
+    roundTrip({ ...request, name: Protocol.GUILD_DUNGEON_FORMATION_SAVE,
+        body: { requestId, expectedVersion: 0, formationId: 1, slots: [] } });
+    const challenge = { ...request, name: Protocol.GUILD_DUNGEON_CHALLENGE,
+        body: { requestId, guildId, bossId: 1, expectedVersion: 0, formationVersion: 1 } };
+    roundTrip(challenge);
+    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({
+        ...challenge, body: { ...challenge.body, guildId: "" },
+    }), /公会副本请求参数无效/);
+
+    for (const argument of process.argv.filter(value => value.startsWith("--guild-dungeon-java="))) {
+        const file = argument.slice("--guild-dungeon-java=".length);
+        const frame = GameProtocolCodecUtils.decodeGameFrame(readFileSync(file));
+        assert.equal(frame.kind, "response");
+        assert.equal(frame.ok, true);
+        if (frame.name === Protocol.GUILD_DUNGEON_INFO) {
+            const state = frame.body as GuildDungeonState;
+            assert.equal(state.stages.length, 6);
+            assert.equal(state.stages.find(stage => stage.status === "CURRENT")?.id, state.boss.id);
+            assert.equal(state.rankRewards.length, 7);
+            continue;
+        }
+        if (frame.name === Protocol.GUILD_DUNGEON_RANKING) {
+            const ranking = frame.body as GuildDungeonDamageRanking;
+            assert.ok(ranking.personal.roleId);
+            assert.ok(ranking.entries.every((row, index) => row.rank === index + 1));
+            continue;
+        }
+        if (frame.name === Protocol.GUILD_DUNGEON_BUY) {
+            const receipt = frame.body as GuildDungeonPurchaseReceipt;
+            assert.equal(receipt.chargedDiamonds, 20);
+            assert.equal(receipt.state.purchasedAttempts, 1);
+            assert.equal(receipt.state.remainingAttempts, 1);
+            assert.ok(receipt.assetRevision > 0);
+            continue;
+        }
+        assert.ok(frame.name === Protocol.GUILD_DUNGEON_CHALLENGE || frame.name === Protocol.GUILD_DUNGEON_LAST);
+        const receipt = frame.name === Protocol.GUILD_DUNGEON_CHALLENGE
+            ? frame.body as GuildDungeonReceipt : (frame.body as GuildDungeonLast).receipt;
+        assert.ok(receipt);
+        assert.equal(receipt.killed, true);
+        assert.ok(receipt.damage > 0 && receipt.assetRevision > 0);
+        assert.equal(receipt.state.boss.id, receipt.bossId + 1);
+        const replay = BattleReplayUtils.parse(BattleReplayUtils.encodeVerified(receipt.replay));
+        assert.equal(replay.units.filter(unit => unit.faction === 2).length, 1);
+        console.log(`PASS Java/TS Guild dungeon ${file}`);
+    }
+}
+
+/** 验证隔离后端生成的整批公会首领战报，拒绝遗漏或跳过中间编号。 */
+function checkGuildDungeonGuardReplays(): void {
+    const option = process.argv.find(argument => argument.startsWith("--guild-dungeon-guards="));
+    if (!option) {
+        return;
+    }
+    const directory = option.slice("--guild-dungeon-guards=".length);
+    const files = readdirSync(directory).filter(file => /^boss-[1-9][0-9]*\.pb$/.test(file));
+    const count = Number(process.argv.find(argument => argument.startsWith("--guild-dungeon-guard-count="))
+        ?.slice("--guild-dungeon-guard-count=".length) ?? 220);
+    assert.ok(Number.isSafeInteger(count) && count >= 1 && count <= 220);
+    assert.equal(files.length, count, "公会副本战报覆盖不完整");
+    for (let id = 1; id <= count; id++) {
+        const replay = BattleReplayUtils.parse(readFileSync(join(directory, `boss-${id}.pb`)));
+        assert.equal(replay.scenario, `guild-dungeon:${id}`);
+        assert.equal(replay.units.filter(unit => unit.faction === 2).length, 1);
+        assert.equal(replay.maxRounds, 15);
+    }
+    console.log(`PASS Java/TS Guild dungeon guards 1–${count}`);
+}
+
+/** 检查世界首领主城日程、请求分流、真实回执和全部轮换守军的原阵容。 */
+function checkWorldBossWire(): void {
+    const requestId = "d2775714-1086-4271-aa41-2178d5b2e14e";
+    const guildId = "b23878c2-b570-4f69-a068-41a45777fc51";
+    const targetRoleId = "d9f95110-cdcc-4980-b85e-215f9201a84c";
+    const request = { version: 1, kind: "request", id: requestId } as const;
+    for (const name of [Protocol.GUILD_WORLD_BOSS_SCHEDULE, Protocol.GUILD_WORLD_BOSS_INFO, Protocol.GUILD_WORLD_BOSS_LAST,
+        Protocol.GUILD_WORLD_BOSS_OPPONENTS, Protocol.GUILD_WORLD_BOSS_HISTORY]) {
+        roundTrip({ ...request, name, body: {} });
+    }
+    const scheduleRequest = { ...request, name: Protocol.GUILD_WORLD_BOSS_SCHEDULE };
+    const scheduleReply = { ...scheduleRequest, kind: "response", ok: true } as const;
+    const dayStart = Date.parse("2026-12-06T16:00:00Z") / 1000;
+    const forecast = { stage: "FORECAST", eligible: true, eligibleAtSeconds: dayStart - 86400,
+        nextStageTime: dayStart + 8 * 3600 } as const;
+    roundTrip({ ...scheduleReply, body: forecast });
+    roundTrip({ ...scheduleReply, body: { ...forecast, eligible: false, eligibleAtSeconds: 0 } });
+    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({
+        ...scheduleRequest, body: { serverId: "local-2" },
+    }), /世界首领请求参数无效/);
+    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({
+        ...scheduleReply, body: { ...forecast, eligibleAtSeconds: 0 },
+    }), /世界首领赛程无效/);
+    roundTrip({ ...request, name: Protocol.GUILD_WORLD_BOSS_RANKING, body: { kind: "PERSONAL" } });
+    roundTrip({ ...request, name: Protocol.GUILD_WORLD_BOSS_REPLAY, body: { recordId: requestId } });
+    roundTrip({ ...request, name: Protocol.GUILD_WORLD_BOSS_FORMATION_SAVE,
+        body: { requestId, expectedVersion: 0, formationId: 1, slots: [] } });
+    const challenge = { requestId, guildId, roundStartSeconds: 1796054400, formationVersion: 1 };
+    roundTrip({ ...request, name: Protocol.GUILD_WORLD_BOSS_CHALLENGE, body: challenge });
+    roundTrip({ ...request, name: Protocol.GUILD_WORLD_BOSS_PLUNDER, body: { ...challenge, targetRoleId } });
+    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({
+        ...request, name: Protocol.GUILD_WORLD_BOSS_CHALLENGE, body: { ...challenge, targetRoleId },
+    }), /世界首领请求参数无效/);
+    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({
+        ...request, name: Protocol.GUILD_WORLD_BOSS_PLUNDER, body: challenge,
+    }), /世界首领请求参数无效/);
+
+    for (const argument of process.argv.filter(value => value.startsWith("--world-boss-java="))) {
+        const file = argument.slice("--world-boss-java=".length);
+        const frame = GameProtocolCodecUtils.decodeGameFrame(readFileSync(file));
+        assert.equal(frame.kind, "response");
+        assert.equal(frame.ok, true);
+        assert.ok(frame.name.startsWith("guild.worldboss."));
+        if (frame.name === Protocol.GUILD_WORLD_BOSS_SCHEDULE) {
+            assert.deepEqual(frame.body, forecast);
+        }
+        if (frame.name === Protocol.GUILD_WORLD_BOSS_INFO) {
+            const state = frame.body as GuildWorldBossState;
+            assert.equal(state.maxChallenges, 3);
+            assert.equal(state.maxPlunders, 3);
+            assert.ok(state.boss.id >= 1 && state.boss.id <= 15);
+        }
+        const receipt = frame.name === Protocol.GUILD_WORLD_BOSS_LAST ? (frame.body as GuildWorldBossLast).receipt
+            : frame.name === Protocol.GUILD_WORLD_BOSS_CHALLENGE || frame.name === Protocol.GUILD_WORLD_BOSS_PLUNDER
+                ? frame.body as GuildWorldBossReceipt : undefined;
+        if (receipt) {
+            const replay = BattleReplayUtils.parse(BattleReplayUtils.encodeVerified(receipt.replay));
+            assert.equal(replay.maxRounds, 15);
+            if (receipt.kind === "CHALLENGE") {
+                assert.equal(receipt.addedPoints, Math.ceil(receipt.damage / 100));
+            }
+        }
+        if (frame.name === Protocol.GUILD_WORLD_BOSS_REPLAY) {
+            const replay = BattleReplayUtils.parse(BattleReplayUtils.encodeVerified(frame.body as object));
+            assert.match(replay.scenario, /^world-boss-plunder:/);
+        }
+        console.log(`PASS Java/TS World Boss ${file}`);
+    }
+
+    const guards = process.argv.find(argument => argument.startsWith("--world-boss-guards="));
+    if (guards) {
+        const directory = guards.slice("--world-boss-guards=".length);
+        assert.equal(readdirSync(directory).filter(file => /^boss-[1-9][0-9]*\.pb$/.test(file)).length, 15);
+        for (let id = 1; id <= 15; id++) {
+            const replay = BattleReplayUtils.parse(readFileSync(join(directory, `boss-${id}.pb`)));
+            assert.equal(replay.scenario, `world-boss:${id}`);
+            assert.equal(replay.maxRounds, 15);
+            assert.deepEqual(replay.units.filter(unit => unit.faction === 2).map(unit => unit.position).sort(), [6, 7]);
+        }
+        console.log("PASS Java/TS World Boss guards 1–15");
+    }
+}
 
 /** 核对公会科技双向载荷以及隔离服真正的点亮、重置和补读原回执。 */
 function checkGuildTechnologyWire(): void {
@@ -1378,5 +1703,9 @@ checkDreamlandSocialWire();
 checkTrialWire();
 checkRainbowWire();
 checkGuildTechnologyWire();
+checkGuildDungeonWire();
+checkGuildWarWire();
+checkGuildDungeonGuardReplays();
+checkWorldBossWire();
 checkDreamlandFormationPowerWire();
 main();

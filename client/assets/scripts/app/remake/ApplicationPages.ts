@@ -32,6 +32,8 @@ import "../../features/dungeon/ui/GoldDungeonView";
 import "../../features/arena/ui/ArenaView";
 import "../../features/tower/ui/TowerView";
 import "../../features/guild/ui/GuildView";
+import { GuildWorldBossView } from "../../features/guild/ui/GuildWorldBossView";
+import { GuildWarView } from "../../features/guild/ui/GuildWarView";
 import "../../features/vip/ui/VipView";
 import "../../features/quest/ui/QuestView";
 import "../../features/ranking/ui/RankingView";
@@ -56,7 +58,7 @@ interface ApplicationPageContext {
     /** 当前场景的公共弹窗宿主，应用销毁时解除绑定。 */
     pageHost: Node;
 
-    /** 登录和主城共用当前应用的账号与选服服务。 */
+    /** 装配登录、主城和全屏公会活动的宿主与页面生命周期。 */
     account: ApplicationAccount;
     /** 主城命名窗口使用的角色协议入口。 */
     role: RoleController;
@@ -85,7 +87,7 @@ export class ApplicationPages {
     /** 本场景运行时对宿主和页面交互的绑定，销毁时一次撤销。 */
     private readonly unregister: Array<() => void>;
 
-    /** 把两个根页面及主城功能宿主接入统一导航；只在场景初始化时登记。 */
+    /** 装配根页导航和浮层宿主；世界首领挂接主城内容区，保留公共顶底栏。 */
     public constructor(context: ApplicationPageContext) {
         const {model, controller, servers} = context.account;
         const {entry} = context;
@@ -104,6 +106,25 @@ export class ApplicationPages {
         ui.install(this.navigation, {showToast: context.showToast});
         this.unregister = [
             ui.setResidentHost("remake-modal", () => context.pageHost),
+            ui.setResidentHost("remake-feature", () => this.home?.featureHost ?? null),
+            UIRegistry.bindViewRuntime(GuildWorldBossView, {
+                createBinding: () => {
+                    const home = this.home;
+                    return {
+                        show: () => home?.showGuildActivity("world-boss", true),
+                        close: () => home?.showGuildActivity("world-boss", false),
+                    };
+                },
+            }),
+            UIRegistry.bindViewRuntime(GuildWarView, {
+                createBinding: () => {
+                    const home = this.home;
+                    return {
+                        show: () => home?.showGuildActivity("guild-war", true),
+                        close: () => home?.showGuildActivity("guild-war", false),
+                    };
+                },
+            }),
             UIRegistry.bindViewRuntime(AccountLoginView, {
                 createBinding: view => new AccountLoginBinding(model, controller, view as AccountLoginView, () => {
                     ui.closeById("server-picker");

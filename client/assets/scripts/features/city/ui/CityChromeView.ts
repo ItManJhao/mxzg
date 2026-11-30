@@ -3,7 +3,7 @@
  * 固定结构、位置与大小由 CityChromeView.prefab 保存；代码仅适配外层视口，
  * 顶底栏、主城快捷入口由 Prefab 的 Widget 和 ViewportScale 对齐；浮动聊天只在当前主城记住拖放位置。
  */
-import { _decorator, Button, Node, Sprite, UITransform } from "cc";
+import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
 import { CITY_BAR } from "../../../config/CityNavigationUtils";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { BaseView } from "../../../framework/ui/BaseView";
@@ -46,6 +46,10 @@ export interface CityChromeOpenArgs {
     /** 把活动、邮件、排行等意图交给主城宿主，不在顶栏开业务窗口。 */
     readonly actions: {
         readonly openActivity: () => void;
+        /** 转交主城世界首领活动入口。 */
+        readonly openWorldBoss?: () => void;
+        /** 转交活动日打开公会战的意图。 */
+        readonly openGuildWar?: () => void;
         readonly openMore: () => void;
         readonly openMail: () => void;
         /** 打开好友、礼物、申请和黑名单。 */
@@ -142,6 +146,18 @@ export class CityChromeView extends BaseView<CityChromeOpenArgs> {
     /** 活动入口；按钮及显隐由预制体保存，点击交给宿主，不假造活动状态。 */
     @property([Node])
     activityButtons: Node[] = [];
+    /** 角色满足开放条件时显示的主城世界首领入口。 */
+    @property(Node)
+    worldBossButton: Node | null = null;
+    /** 活动图标下方的阶段和剩余时间，由主城按服务端时间更新。 */
+    @property(Label)
+    worldBossCountdown: Label | null = null;
+    /** 当前区服公会战进行期间才可见的入口。 */
+    @property(Node)
+    guildWarButton: Node | null = null;
+    /** 公会战当前阶段与倒计时，布局由预制体保存。 */
+    @property(Label)
+    guildWarCountdown: Label | null = null;
     /** 两侧活动栏的完整展示版，从左到右与收起版对应。 */
     @property([Node])
     expandedActivityRails: Node[] = [];
@@ -352,10 +368,46 @@ export class CityChromeView extends BaseView<CityChromeOpenArgs> {
         this.tabBindings.set(id, { normal, selected, lock, lockLevel, redDots });
     }
 
-    /** 绑定活动、排行和其他工具；加号切换工具组的移动动画。 */
+    /** 显示已开放的活动图标，并在阶段切换等待同步时隐藏过期时间。 */
+    public setWorldBossShortcut(available: boolean, countdown: string): void {
+        if (this.worldBossButton) {
+            this.worldBossButton.active = available;
+        }
+        if (this.worldBossCountdown) {
+            this.worldBossCountdown.string = countdown;
+            this.worldBossCountdown.node.active = countdown.length > 0;
+        }
+    }
+
+    /** 活动当日展示公会战入口与简短阶段说明。 */
+    public setGuildWarShortcut(available: boolean, countdown: string): void {
+        if (this.guildWarButton) {
+            this.guildWarButton.active = available;
+        }
+        if (this.guildWarCountdown) {
+            this.guildWarCountdown.string = countdown;
+            this.guildWarCountdown.node.active = countdown.length > 0;
+        }
+    }
+
+    /** 绑定通用活动、专属公会活动和其他工具，加号切换工具组的移动动画。 */
     private bindShortcuts(actions: CityChromeOpenArgs["actions"]): void {
         for (const [index, node] of this.activityButtons.entries()) {
             this.bindClick(this.requireNode(node, `活动入口 ${index + 1}`), actions.openActivity);
+        }
+        if (actions.openWorldBoss) {
+            const button = this.requireNode(this.worldBossButton, "ActivityWorldBoss");
+            if (!this.worldBossCountdown || this.worldBossCountdown.node.parent !== button) {
+                throw new Error("主城世界首领倒计时未绑定");
+            }
+            this.bindClick(button, actions.openWorldBoss);
+        }
+        if (actions.openGuildWar) {
+            const button = this.requireNode(this.guildWarButton, "ActivityClanWar");
+            if (!this.guildWarCountdown || this.guildWarCountdown.node.parent !== button) {
+                throw new Error("主城公会战倒计时未绑定");
+            }
+            this.bindClick(button, actions.openGuildWar);
         }
         for (const [index, node] of this.shortcutButtons.entries()) {
             this.bindClick(this.requireNode(node, `快捷入口 ${index + 1}`),

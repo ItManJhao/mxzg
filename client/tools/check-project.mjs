@@ -112,6 +112,8 @@ const suites = [
   ["god-equipment-rules-generated", "python", "tools/export_god_equipment_rules.py"],
   ["god-equipment-shop-generated", "python", "tools/export_god_equipment_shop.py"],
   ["guild-rules-generated", "python", "tools/export_guild_rules.py"],
+  ["guild-dungeon-rules-generated", "python", "tools/export_guild_dungeon_rules.py"],
+  ["guild-world-boss-rules-generated", "python", "tools/export_guild_world_boss_rules.py"],
   ["guild-technology-rules-generated", "python", "tools/export_guild_technology_rules.py", "--check"],
   ["guild-client", "ts", "client/tools/guild-client-check.ts"],
   ["vip-view", "ts", "client/tools/vip-view-check.ts"],

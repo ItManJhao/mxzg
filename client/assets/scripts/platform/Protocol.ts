@@ -130,6 +130,56 @@ export class Protocol {
     public static readonly GUILD_TECHNOLOGY_UPGRADE = "guild.technology.upgrade";
     /** 按同一确认版本消耗钻石、重置职业并实际返还材料。 */
     public static readonly GUILD_TECHNOLOGY_RESET = "guild.technology.reset";
+    /** 读取同公会首领、本人次数及独立阵容。 */
+    public static readonly GUILD_DUNGEON_INFO = "guild.dungeon.info";
+    /** 保存独立出战阵容，沿用阵型校验和版本语义。 */
+    public static readonly GUILD_DUNGEON_FORMATION_SAVE = "guild.dungeon.formation.save";
+    /** 按当前公会、首领和阵容版本发起一次挑战。 */
+    public static readonly GUILD_DUNGEON_CHALLENGE = "guild.dungeon.challenge";
+    /** 查询当前公会下自己的最近一场挑战回执和战报。 */
+    public static readonly GUILD_DUNGEON_LAST = "guild.dungeon.last";
+    /** 读取本公会当前首领的累计伤害榜及本人名次。 */
+    public static readonly GUILD_DUNGEON_RANKING = "guild.dungeon.ranking";
+    /** 按确认的自然日及报价购买一次挑战。 */
+    public static readonly GUILD_DUNGEON_BUY = "guild.dungeon.buy";
+    /** 查看当前公会的赛程、配对结果和已经冻结的参赛资格。 */
+    public static readonly GUILD_WAR_INFO = "guild.war.info";
+    /** 备战时段保存本人的公会战独立阵容。 */
+    public static readonly GUILD_WAR_FORMATION_SAVE = "guild.war.formation.save";
+    /** 在授权时段调整本方已报名队伍道路与路序。 */
+    public static readonly GUILD_WAR_ORDER_ADJUST = "guild.war.order.adjust";
+    /** 读取指定路线的持久对战记录。 */
+    public static readonly GUILD_WAR_HISTORY = "guild.war.history";
+    /** 读取对抗时某一路的双方候战队伍及当前对局。 */
+    public static readonly GUILD_WAR_ROAD_ACTIVE = "guild.war.road.active";
+    /** 查询本方一个已出战成员保存的完整阵型。 */
+    public static readonly GUILD_WAR_MEMBER_DETAIL = "guild.war.member.detail";
+    /** 取得已保存的路线对战原战报。 */
+    public static readonly GUILD_WAR_REPLAY = "guild.war.replay";
+    /** 读取当前公会的共享战果宝箱。 */
+    public static readonly GUILD_WAR_REWARDS = "guild.war.rewards";
+    /** 一名出战成员选择一个尚未领取的共享宝箱。 */
+    public static readonly GUILD_WAR_REWARD_CLAIM = "guild.war.reward.claim";
+    /** 主城读取所在区服的活动开放时间，已登录角色无需入会。 */
+    public static readonly GUILD_WORLD_BOSS_SCHEDULE = "guild.worldboss.schedule";
+    /** 查看世界首领阶段、参赛资格与本人状态。 */
+    public static readonly GUILD_WORLD_BOSS_INFO = "guild.worldboss.info";
+    /** 保存挑战与掠夺共用的世界首领阵容。 */
+    public static readonly GUILD_WORLD_BOSS_FORMATION_SAVE = "guild.worldboss.formation.save";
+    /** 按当前活动日向世界首领发起挑战。 */
+    public static readonly GUILD_WORLD_BOSS_CHALLENGE = "guild.worldboss.challenge";
+    /** 按当前活动日与已冻结的对手阵容结算掠夺。 */
+    public static readonly GUILD_WORLD_BOSS_PLUNDER = "guild.worldboss.plunder";
+    /** 恢复本人当前活动日的最近回执。 */
+    public static readonly GUILD_WORLD_BOSS_LAST = "guild.worldboss.last";
+    /** 读取当前区组的个人榜或公会榜。 */
+    public static readonly GUILD_WORLD_BOSS_RANKING = "guild.worldboss.ranking";
+    /** 读取当前可以掠夺的活动对手。 */
+    public static readonly GUILD_WORLD_BOSS_OPPONENTS = "guild.worldboss.opponents";
+    /** 读取本人当前活动日的掠夺和被掠夺记录。 */
+    public static readonly GUILD_WORLD_BOSS_HISTORY = "guild.worldboss.history";
+    /** 读取本人参与过的世界首领战报。 */
+    public static readonly GUILD_WORLD_BOSS_REPLAY = "guild.worldboss.replay";
     /** 读取当前角色的每日任务、活跃奖励和成就。 */
     public static readonly QUEST_LIST = "quest.list";
     /** 领取指定分类和编号的任务或活跃奖励。 */
@@ -332,7 +382,13 @@ export type ReadProtocol = typeof Protocol.SESSION_HEARTBEAT | typeof Protocol.G
     | typeof Protocol.ARENA_RANKING | typeof Protocol.ARENA_SEASON | typeof Protocol.ARENA_DEFENSE
     | typeof Protocol.ARENA_SHOP
     | typeof Protocol.GUILD_LIST | typeof Protocol.GUILD_SHOP_LIST | typeof Protocol.GUILD_DONATION_INFO
-    | typeof Protocol.GUILD_TECHNOLOGY_INFO
+    | typeof Protocol.GUILD_TECHNOLOGY_INFO | typeof Protocol.GUILD_DUNGEON_INFO | typeof Protocol.GUILD_DUNGEON_LAST
+    | typeof Protocol.GUILD_DUNGEON_RANKING | typeof Protocol.GUILD_WAR_INFO
+    | typeof Protocol.GUILD_WAR_HISTORY | typeof Protocol.GUILD_WAR_REPLAY | typeof Protocol.GUILD_WAR_REWARDS
+    | typeof Protocol.GUILD_WAR_ROAD_ACTIVE | typeof Protocol.GUILD_WAR_MEMBER_DETAIL
+    | typeof Protocol.GUILD_WORLD_BOSS_SCHEDULE | typeof Protocol.GUILD_WORLD_BOSS_INFO | typeof Protocol.GUILD_WORLD_BOSS_LAST
+    | typeof Protocol.GUILD_WORLD_BOSS_RANKING
+    | typeof Protocol.GUILD_WORLD_BOSS_OPPONENTS | typeof Protocol.GUILD_WORLD_BOSS_HISTORY | typeof Protocol.GUILD_WORLD_BOSS_REPLAY
     | typeof Protocol.GUILD_RANKING | typeof Protocol.CHAPTER_QUICK_BATTLE_INFO | typeof Protocol.FORMATION_POWER
     | typeof Protocol.QUEST_LIST | typeof Protocol.RANKING_OVERVIEW | typeof Protocol.RANKING_LIST
     | typeof Protocol.MAIL_LIST | typeof Protocol.FRIEND_STATE | typeof Protocol.FRIEND_SEARCH
@@ -356,6 +412,11 @@ export type RoleOperationProtocol = typeof Protocol.HERO_SUMMON | typeof Protoco
     | typeof Protocol.ROLE_WELCOME_CLAIM | DailyDungeonRoutes["challenge"] | typeof Protocol.GUILD_CHANGE
     | typeof Protocol.GUILD_SHOP_BUY | typeof Protocol.GUILD_DONATION_DONATE | typeof Protocol.GUILD_DONATION_CLAIM
     | typeof Protocol.GUILD_TECHNOLOGY_UPGRADE | typeof Protocol.GUILD_TECHNOLOGY_RESET
+    | typeof Protocol.GUILD_WAR_FORMATION_SAVE | typeof Protocol.GUILD_WAR_ORDER_ADJUST
+    | typeof Protocol.GUILD_WAR_REWARD_CLAIM
+    | typeof Protocol.GUILD_DUNGEON_FORMATION_SAVE | typeof Protocol.GUILD_DUNGEON_CHALLENGE
+    | typeof Protocol.GUILD_DUNGEON_BUY
+    | typeof Protocol.GUILD_WORLD_BOSS_FORMATION_SAVE | typeof Protocol.GUILD_WORLD_BOSS_CHALLENGE | typeof Protocol.GUILD_WORLD_BOSS_PLUNDER
     | typeof Protocol.VIP_CLAIM | typeof Protocol.QUEST_CLAIM | typeof Protocol.RANKING_LIKE
     | typeof Protocol.CHAPTER_QUICK_BATTLE_CLAIM | typeof Protocol.MAIL_CHANGE | typeof Protocol.FRIEND_CHANGE
     | typeof Protocol.TOWER_CHALLENGE | typeof Protocol.TOWER_SWEEP | typeof Protocol.DREAMLAND_ACT
@@ -454,6 +515,505 @@ export interface RainbowHistoryEntry {
 export interface RainbowHistory {
     readonly seatId: number;
     readonly records: readonly RainbowHistoryEntry[];
+}
+
+/** 公会副本的个人阵容。实例编号和版本由服务端确认。 */
+export interface GuildDungeonFormation {
+    readonly version: number;
+    readonly formationId: number;
+    readonly slots: readonly { position: number; heroId: string }[];
+}
+
+/** 公会共享首领及个人参与状态。每日重置时点为 Unix 秒。 */
+export interface GuildDungeonState {
+    readonly guildId: string;
+    readonly version: number;
+    readonly boss: {
+        readonly id: number;
+        readonly templateId: number;
+        readonly level: number;
+        readonly star: number;
+        readonly hp: number;
+        readonly maxHp: number;
+    };
+    readonly usedAttempts: number;
+    readonly remainingAttempts: number;
+    readonly resetAtSeconds: number;
+    readonly formation: GuildDungeonFormation;
+    readonly challengeOpen: boolean;
+    readonly stages: readonly GuildDungeonStage[];
+    readonly battleRewards: readonly GuildDungeonReward[];
+    readonly killRewards: readonly GuildDungeonReward[];
+    readonly topDamage: readonly GuildDungeonDamageRank[];
+    readonly rankRewards: readonly GuildDungeonRankReward[];
+    readonly purchasedAttempts: number;
+    readonly remainingPurchases: number;
+    readonly nextPurchaseDiamonds: number;
+    readonly remainingFreeAttempts: number;
+}
+
+/** 副本六关展示中的一个位置，由服务端标记通关、当前或锁定。 */
+export interface GuildDungeonStage {
+    readonly id: number;
+    readonly templateId: number;
+    readonly level: number;
+    readonly star: number;
+    readonly status: "CLEARED" | "CURRENT" | "LOCKED";
+}
+
+/** 公会副本策划奖励中的物品编号及数量。 */
+export interface GuildDungeonReward {
+    readonly itemId: number;
+    readonly quantity: number;
+}
+
+/** 按当前首领累计伤害排序的一行，名次零表示本人尚未上榜。 */
+export interface GuildDungeonDamageRank {
+    readonly rank: number;
+    readonly roleId: string;
+    readonly nickname: string;
+    readonly level: number;
+    readonly avatarId: number;
+    readonly damage: number;
+}
+
+/** 击杀首领后按包含两端的名次区间发放邮件附件。 */
+export interface GuildDungeonRankReward {
+    readonly first: number;
+    readonly last: number;
+    readonly rewards: readonly GuildDungeonReward[];
+}
+
+/** 伤害榜包含本人行，空榜也能显示当前角色资料。 */
+export interface GuildDungeonDamageRanking {
+    readonly guildId: string;
+    readonly bossId: number;
+    readonly entries: readonly GuildDungeonDamageRank[];
+    readonly personal: GuildDungeonDamageRank;
+}
+
+/** 挑战券购买确认提交时看到的当日次数和最高钻石支出。 */
+export interface GuildDungeonPurchaseRequest {
+    readonly requestId: string;
+    readonly guildId: string;
+    readonly resetAtSeconds: number;
+    readonly expectedPurchasedAttempts: number;
+    readonly maxDiamonds: number;
+}
+
+/** 已提交的实际购买扣费及确认版本，重试返回原扣费回执。 */
+export interface GuildDungeonPurchaseReceipt {
+    readonly requestId: string;
+    readonly roleId: string;
+    readonly chargedDiamonds: number;
+    readonly assetRevision: number;
+    readonly state: GuildDungeonState;
+}
+
+/** 保留当前共享进度和本人的出战版本，重试沿用请求编号。 */
+export interface GuildDungeonChallengeRequest {
+    readonly requestId: string;
+    readonly guildId: string;
+    readonly bossId: number;
+    readonly expectedVersion: number;
+    readonly formationVersion: number;
+}
+
+/** 独立阵容回执，回显本次业务编号并提供实际阵容。 */
+export interface GuildDungeonFormationSaved {
+    readonly requestId: string;
+    readonly formation: GuildDungeonFormation;
+}
+
+/** 持久挑战回执，战报和奖励关联原挑战，当前状态随查询刷新。 */
+export interface GuildDungeonReceipt {
+    readonly requestId: string;
+    readonly battleId: string;
+    readonly roleId: string;
+    readonly bossId: number;
+    readonly damage: number;
+    readonly killed: boolean;
+    readonly assetRevision: number;
+    readonly rewards: readonly { itemId: number; quantity: number }[];
+    readonly state: GuildDungeonState;
+    readonly replay: object;
+}
+
+/** 当前公会没有个人挑战记录时返回空回执。 */
+export interface GuildDungeonLast {
+    readonly receipt?: GuildDungeonReceipt;
+}
+
+/** 有效阶段和榜单类型由服务端按活动日计算。 */
+export type GuildWorldBossStage = "FORECAST" | "CHALLENGE" | "PLUNDER" | "IDLE";
+export type GuildWorldBossRankKind = "GUILD" | "PERSONAL";
+
+/** 公会战的开放和调整时段，由服务端计算。 */
+export type GuildWarStage = "LOCKED" | "REST" | "PREPARE" | "ADJUST" | "FIGHTING";
+
+/** 区组已保存的配对结果，MATCHING 表示配对尚未提交。 */
+export type GuildWarMatchStatus = "NONE" | "MATCHING" | "INACTIVE" | "BYE" | "MATCHED";
+
+/** 匹配时保存的对手公开资料。 */
+export interface GuildWarOpponent {
+    /** 所在区组内持久唯一的公会编号。 */
+    readonly guildId: string;
+    /** 匹配时的公会名称。 */
+    readonly name: string;
+    /** 对手所属服务器。 */
+    readonly serverId: string;
+    /** 匹配时的公会徽章配置编号。 */
+    readonly badgeId: number;
+    /** 用来排序配对的公会战力。 */
+    readonly power: number;
+}
+
+/** 当前公会战视图的权威赛程和资格，时间为 Unix 秒。 */
+export interface GuildWarState {
+    /** 请求发起角色当前所属公会。 */
+    readonly guildId: string;
+    /** 当前赛程所处的时段。 */
+    readonly stage: GuildWarStage;
+    /** 下一次阶段切换时间，零表示服务端暂时没有可用的开服日期。 */
+    readonly nextStageTime: number;
+    /** 当前赛程的起始秒数，零表示没有赛程。 */
+    readonly roundStartSeconds: number;
+    /** 当前场次已提交的配对状态。 */
+    readonly matchStatus: GuildWarMatchStatus;
+    /** 参与匹配时的公会活跃成员数。 */
+    readonly activeMembers: number;
+    /** 优先进入匹配所需的最低活跃成员数。 */
+    readonly minimumActiveMembers: number;
+    /** 本人具有当前匹配冻结的成员资格。 */
+    readonly eligibleMember: boolean;
+    /** 双方已成功配对时回包带有对方的公开资料。 */
+    readonly opponent?: GuildWarOpponent;
+    /** 已配对公会的本方阵容及路序。 */
+    readonly lineup?: GuildWarLineup;
+    /** 已启动的本轮或休赛时最近一轮三路概览。 */
+    readonly battle?: GuildWarBattleSummary;
+    /** 本会仍有未过期的战果宝箱页面。 */
+    readonly rewardAvailable?: boolean;
+    /** 本人可在当前战果宝箱中领取一次。 */
+    readonly rewardClaimable?: boolean;
+}
+
+/** 地图和阵容编辑器共用的同一版公会战阵容。 */
+export interface GuildWarLineup {
+    /** 此轮本方写入共用的递增版本。 */
+    readonly revision: number;
+    /** 当前角色可以在备战期保存自己的阵容。 */
+    readonly canSave: boolean;
+    /** 当前角色可以在调整期改动其他公会成员的道路与顺序。 */
+    readonly canAdjustOthers: boolean;
+    /** 出战英雄的最低等级。 */
+    readonly minHeroLevel: number;
+    /** 本人的报名道路，零表示未报名。 */
+    readonly ownRoad: number;
+    /** 当前已保存或可以复用的阵型编号。 */
+    readonly formationId: number;
+    /** 本人的英雄实例站位，供编辑器读入。 */
+    readonly slots: readonly { readonly position: number; readonly heroId: string }[];
+    /** 当前阵型开放的战斗位置。 */
+    readonly openPositions: readonly number[];
+    /** 已报名的成员，通过道路和顺序定位。 */
+    readonly members: readonly GuildWarRoadMember[];
+}
+
+/** 本方报名成员与其独立出战阵容的摘要。 */
+export interface GuildWarRoadMember {
+    readonly roleId: string;
+    readonly nickname: string;
+    readonly level: number;
+    readonly avatarId: number;
+    readonly frameId: number;
+    readonly road: number;
+    readonly sort: number;
+    readonly power: number;
+    readonly templateId: number;
+    readonly heroLevel: number;
+    readonly star: number;
+}
+
+/** 保存或调序的持久回执，角色归属由认证通道核对。 */
+export interface GuildWarWriteReceipt {
+    readonly requestId: string;
+    readonly roleId: string;
+    readonly guildId: string;
+    readonly roundStartSeconds: number;
+    readonly revision: number;
+}
+
+/** 队伍存活人数以本被查询公会为本方，下同。 */
+export interface GuildWarBattleRoadStatus {
+    readonly road: number;
+    readonly result: GuildWarBattleOutcome;
+    readonly ownAlive: number;
+    readonly ownTotal: number;
+    readonly opponentAlive: number;
+    readonly opponentTotal: number;
+}
+
+/** NONE 表示仍未判定该场公会战或该路胜负。 */
+export type GuildWarBattleOutcome = "NONE" | "WIN" | "LOSE";
+
+/** 地图使用的轻量战况，不包含对战场次明细。 */
+export interface GuildWarBattleSummary {
+    readonly roundStartSeconds: number;
+    readonly status: "FIGHTING" | "SETTLED";
+    readonly result: GuildWarBattleOutcome;
+    readonly nextBattleSeconds: number;
+    readonly settledAtSeconds: number;
+    readonly roads: readonly GuildWarBattleRoadStatus[];
+}
+
+/** 单路或三路的历史列表，可从每场打开战报。 */
+export interface GuildWarBattleResults extends GuildWarBattleSummary {
+    readonly guildId: string;
+    readonly opponentGuildId: string;
+    readonly roads: readonly GuildWarBattleRoad[];
+}
+
+/** 一路队伍数与该路已保存的出战顺序。 */
+export interface GuildWarBattleRoad extends GuildWarBattleRoadStatus {
+    readonly duels: readonly GuildWarDuel[];
+}
+
+/** 一场真实对战的摘要，顺序从一开始。 */
+export interface GuildWarDuel {
+    readonly battleId: string;
+    readonly order: number;
+    readonly foughtAtSeconds: number;
+    readonly winnerGuildId: string;
+    readonly attacker: GuildWarBattleSide;
+    readonly defender: GuildWarBattleSide;
+}
+
+/** 按开战冻结资料展示战报两队。 */
+export interface GuildWarBattleSide {
+    readonly guildId: string;
+    readonly roleId: string;
+    readonly nickname: string;
+    readonly power: number;
+    readonly heroes: readonly GuildWarBattleHero[];
+}
+
+/** 本场上阵英雄及入场时是否存活。 */
+export interface GuildWarBattleHero {
+    readonly templateId: number;
+    readonly level: number;
+    readonly star: number;
+    readonly position: number;
+    readonly alive: boolean;
+    readonly portraitIconId: number;
+}
+
+/** 对抗期某一路双方按实际出战顺序排列的存活与本分钟刚退场队伍。 */
+export interface GuildWarActiveRoad {
+    readonly guildId: string;
+    readonly opponentGuildId: string;
+    readonly roundStartSeconds: number;
+    readonly road: number;
+    readonly ownTeams: readonly GuildWarActiveTeam[];
+    readonly opponentTeams: readonly GuildWarActiveTeam[];
+    readonly currentDuel?: GuildWarDuel;
+}
+
+/** 一支仍在本路显示的队伍，代表英雄使用报名时冻结的首位上阵英雄。 */
+export interface GuildWarActiveTeam {
+    readonly roleId: string;
+    readonly nickname: string;
+    readonly sort: number;
+    readonly power: number;
+    readonly templateId: number;
+    readonly heroLevel: number;
+    readonly star: number;
+    readonly portraitIconId: number;
+}
+
+/** 当前公会已参赛成员的冻结队伍、头像和阵型。 */
+export interface GuildWarMemberFormation {
+    readonly guildId: string;
+    readonly roundStartSeconds: number;
+    readonly roleId: string;
+    readonly nickname: string;
+    readonly serverId: string;
+    readonly level: number;
+    readonly avatarId: number;
+    readonly frameId: number;
+    readonly road: number;
+    readonly sort: number;
+    readonly formationId: number;
+    readonly power: number;
+    readonly heroes: readonly GuildWarBattleHero[];
+}
+
+/** 当前本会奖池的可用期、本人资格及已开格子。 */
+export interface GuildWarChestState {
+    readonly guildId: string;
+    readonly roundStartSeconds: number;
+    readonly expiresAtSeconds: number;
+    readonly outcome: 0 | 1 | 2;
+    readonly boxCount: number;
+    readonly eligible: boolean;
+    readonly claimed: boolean;
+    readonly claims: readonly GuildWarChestClaim[];
+}
+
+/** 已领取的一个格子与服务端实际发放的物品。 */
+export interface GuildWarChestClaim {
+    readonly position: number;
+    readonly roleId: string;
+    readonly nickname: string;
+    readonly itemId: number;
+    readonly quantity: number;
+}
+
+/** 世界首领面板配置编号及待机英雄外观。 */
+export interface GuildWorldBossProfile {
+    readonly id: number;
+    readonly templateId: number;
+    readonly level: number;
+    readonly star: number;
+}
+
+/** 世界首领独立阵容使用同一组位置与英雄实例字段。 */
+export interface GuildWorldBossFormation {
+    readonly version: number;
+    readonly formationId: number;
+    readonly slots: readonly { position: number; heroId: string }[];
+}
+
+/** 已保存的阵容以及用于重连核对的原请求编号。 */
+export interface GuildWorldBossFormationSaved {
+    readonly requestId: string;
+    readonly formation: GuildWorldBossFormation;
+}
+
+/** 排名奖励预览，起止名次均包含在该档。 */
+export interface GuildWorldBossRankReward {
+    readonly fromRank: number;
+    readonly toRank: number;
+    readonly rewards: readonly { itemId: number; quantity: number }[];
+}
+
+/** 所在区服的首领场次，时间均为 Unix 秒。 */
+export interface GuildWorldBossSchedule {
+    /** 服务器当前的预告、挑战、掠夺或结算后阶段。 */
+    readonly stage: GuildWorldBossStage;
+    /** 当前阶段截止时间，休战阶段截止于次日零点。 */
+    readonly nextStageTime: number;
+    /** 区服达到活动开放日时为真，与角色会籍无关。 */
+    readonly eligible: boolean;
+    /** 首个活动日开始时间，零表示无可信开服时间或区服不可用。 */
+    readonly eligibleAtSeconds: number;
+}
+
+/** 世界首领页面的个人快照，活动时间与主城查询使用同一套规则。 */
+export interface GuildWorldBossState extends GuildWorldBossSchedule {
+    readonly guildId: string;
+    readonly roundStartSeconds: number;
+    readonly roundEndSeconds: number;
+    readonly boss: GuildWorldBossProfile;
+    readonly usedChallenges: number;
+    readonly maxChallenges: number;
+    readonly challengeAvailableAtSeconds: number;
+    readonly usedPlunders: number;
+    readonly maxPlunders: number;
+    readonly plunderAvailableAtSeconds: number;
+    readonly points: number;
+    readonly totalDamage: number;
+    readonly formation: GuildWorldBossFormation;
+    readonly guildRewards: readonly GuildWorldBossRankReward[];
+    readonly personalRewards: readonly GuildWorldBossRankReward[];
+    readonly hasNewRecord: boolean;
+    readonly minHeroLevel: number;
+}
+
+/** 冻结活动日、公会与独立阵容版本，掠夺额外绑定目标角色。 */
+export interface GuildWorldBossBattleCommand {
+    readonly requestId: string;
+    readonly guildId: string;
+    readonly roundStartSeconds: number;
+    readonly formationVersion: number;
+    readonly targetRoleId?: string;
+}
+
+/** 原请求的冻结战报与本次得分，状态包含当前剩余资格。 */
+export interface GuildWorldBossReceipt {
+    readonly requestId: string;
+    readonly roleId: string;
+    readonly battleId: string;
+    readonly damage: number;
+    readonly addedPoints: number;
+    readonly state: GuildWorldBossState;
+    readonly replay: { readonly scenario: string; readonly outcome: "ATTACKER_WIN" | "DEFENDER_WIN" };
+    readonly kind: "CHALLENGE" | "PLUNDER";
+}
+
+/** 当前活动日无可恢复战斗时省略回执。 */
+export interface GuildWorldBossLast {
+    readonly receipt?: GuildWorldBossReceipt;
+}
+
+/** 当前排名类型和排行行，当前玩家或公会未上榜时名次为零。 */
+export interface GuildWorldBossRankEntry {
+    readonly rank: number;
+    readonly id: string;
+    readonly name: string;
+    readonly serverId: string;
+    readonly points: number;
+}
+
+export interface GuildWorldBossRanking {
+    readonly guildId: string;
+    readonly roundStartSeconds: number;
+    readonly kind: GuildWorldBossRankKind;
+    readonly entries: readonly GuildWorldBossRankEntry[];
+    readonly personal: GuildWorldBossRankEntry;
+}
+
+/** 掠夺对象的当前名次、公开资料及其最近一次挑战冻结的英雄阵容。 */
+export interface GuildWorldBossOpponent {
+    readonly roleId: string;
+    readonly name: string;
+    readonly serverId: string;
+    readonly guildName: string;
+    readonly rank: number;
+    readonly points: number;
+    readonly level?: number;
+    readonly avatarId?: number;
+    readonly frameId?: number;
+    readonly power?: number;
+    readonly lineup: readonly { position: number; templateId: number; level: number; star: number }[];
+}
+
+export interface GuildWorldBossOpponents {
+    readonly guildId: string;
+    readonly roundStartSeconds: number;
+    readonly entries: readonly GuildWorldBossOpponent[];
+}
+
+/** 掠夺记录的积分变化以本人为视角，战报编号用于只读查询。 */
+export interface GuildWorldBossHistoryEntry {
+    readonly recordId: string;
+    readonly opponentName: string;
+    readonly madeAttack: boolean;
+    readonly won: boolean;
+    readonly pointsDelta: number;
+    readonly foughtAtSeconds: number;
+    readonly opponentRoleId?: string;
+    readonly serverId?: string;
+    readonly power?: number;
+    readonly level?: number;
+    readonly avatarId?: number;
+    readonly frameId?: number;
+}
+
+export interface GuildWorldBossHistory {
+    readonly guildId: string;
+    readonly roundStartSeconds: number;
+    readonly entries: readonly GuildWorldBossHistoryEntry[];
 }
 
 /** 公会科技单格。百分比增量和累计量为万分数，速度为原始整数。 */
@@ -866,6 +1426,31 @@ export const ProtocolDefinitions: readonly ProtocolDefinition[] = Object.freeze(
     { name: Protocol.GUILD_TECHNOLOGY_INFO, module: "公会", description: "读取个人科技与下一格报价" },
     { name: Protocol.GUILD_TECHNOLOGY_UPGRADE, module: "公会", description: "按原价点亮下一格科技" },
     { name: Protocol.GUILD_TECHNOLOGY_RESET, module: "公会", description: "重置一项职业并退回累计材料" },
+    { name: Protocol.GUILD_DUNGEON_INFO, module: "公会", description: "读取副本共享首领、个人次数与阵容" },
+    { name: Protocol.GUILD_DUNGEON_FORMATION_SAVE, module: "公会", description: "保存公会副本独立阵容" },
+    { name: Protocol.GUILD_DUNGEON_CHALLENGE, module: "公会", description: "挑战公会共享首领并结算" },
+    { name: Protocol.GUILD_DUNGEON_LAST, module: "公会", description: "读取本人最近的公会副本战报" },
+    { name: Protocol.GUILD_DUNGEON_RANKING, module: "公会", description: "读取本会当前首领伤害榜与本人名次" },
+    { name: Protocol.GUILD_DUNGEON_BUY, module: "公会", description: "购买当日一次公会副本挑战" },
+    { name: Protocol.GUILD_WAR_INFO, module: "公会", description: "读取当前公会战赛程、配对与本方路序" },
+    { name: Protocol.GUILD_WAR_FORMATION_SAVE, module: "公会", description: "报名公会战道路并保存独立出战阵容" },
+    { name: Protocol.GUILD_WAR_ORDER_ADJUST, module: "公会", description: "调整公会战成员的道路和出战顺序" },
+    { name: Protocol.GUILD_WAR_HISTORY, module: "公会", description: "查看公会战路线和已完成场次" },
+    { name: Protocol.GUILD_WAR_ROAD_ACTIVE, module: "公会", description: "查看公会战路线的双方候战队伍和当前对局" },
+    { name: Protocol.GUILD_WAR_MEMBER_DETAIL, module: "公会", description: "查看本会已出战成员的冻结阵型和英雄" },
+    { name: Protocol.GUILD_WAR_REPLAY, module: "公会", description: "读取公会战原始战报" },
+    { name: Protocol.GUILD_WAR_REWARDS, module: "公会", description: "查看公会战共享宝箱" },
+    { name: Protocol.GUILD_WAR_REWARD_CLAIM, module: "公会", description: "领取一个公会战宝箱" },
+    { name: Protocol.GUILD_WORLD_BOSS_SCHEDULE, module: "公会", description: "读取世界首领活动阶段和开放时间" },
+    { name: Protocol.GUILD_WORLD_BOSS_INFO, module: "公会", description: "读取世界首领阶段、资格、次数与阵容" },
+    { name: Protocol.GUILD_WORLD_BOSS_FORMATION_SAVE, module: "公会", description: "保存世界首领独立阵容" },
+    { name: Protocol.GUILD_WORLD_BOSS_CHALLENGE, module: "公会", description: "挑战世界首领并结算有效伤害" },
+    { name: Protocol.GUILD_WORLD_BOSS_PLUNDER, module: "公会", description: "挑战跨公会对手并结算积分" },
+    { name: Protocol.GUILD_WORLD_BOSS_LAST, module: "公会", description: "恢复当前活动日的最近回执" },
+    { name: Protocol.GUILD_WORLD_BOSS_RANKING, module: "公会", description: "读取世界首领个人或公会排名" },
+    { name: Protocol.GUILD_WORLD_BOSS_OPPONENTS, module: "公会", description: "读取世界首领掠夺候选" },
+    { name: Protocol.GUILD_WORLD_BOSS_HISTORY, module: "公会", description: "读取本人的掠夺攻防记录" },
+    { name: Protocol.GUILD_WORLD_BOSS_REPLAY, module: "公会", description: "读取本人参与的冻结战报" },
     { name: Protocol.QUEST_LIST, module: "任务", description: "读取每日任务和成就" },
     { name: Protocol.QUEST_CLAIM, module: "任务", description: "领取任务、成就或活跃奖励" },
     { name: Protocol.QUEST_CHANGED, module: "任务", description: "任务进度更新和新成就" },

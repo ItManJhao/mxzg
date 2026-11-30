@@ -2930,9 +2930,42 @@ var mxzg = $root.mxzg = (() => {
       Frame.prototype.guildTechnologyState = null;
       Frame.prototype.guildTechnologyCommand = null;
       Frame.prototype.guildTechnologyReceipt = null;
+      Frame.prototype.guildDungeonState = null;
+      Frame.prototype.guildDungeonFormationSaved = null;
+      Frame.prototype.guildDungeonChallenge = null;
+      Frame.prototype.guildDungeonReceipt = null;
+      Frame.prototype.guildDungeonLast = null;
+      Frame.prototype.guildDungeonDamageRanking = null;
+      Frame.prototype.guildDungeonPurchase = null;
+      Frame.prototype.guildDungeonPurchaseReceipt = null;
+      Frame.prototype.guildWorldBossState = null;
+      Frame.prototype.guildWorldBossFormationSaved = null;
+      Frame.prototype.guildWorldBossBattleCommand = null;
+      Frame.prototype.guildWorldBossReceipt = null;
+      Frame.prototype.guildWorldBossLast = null;
+      Frame.prototype.guildWorldBossRankQuery = null;
+      Frame.prototype.guildWorldBossRanking = null;
+      Frame.prototype.guildWorldBossOpponents = null;
+      Frame.prototype.guildWorldBossHistory = null;
+      Frame.prototype.guildWorldBossReplayQuery = null;
+      Frame.prototype.guildWorldBossSchedule = null;
+      Frame.prototype.guildWarState = null;
+      Frame.prototype.guildWarFormationCommand = null;
+      Frame.prototype.guildWarOrderCommand = null;
+      Frame.prototype.guildWarWriteReceipt = null;
+      Frame.prototype.guildWarHistoryQuery = null;
+      Frame.prototype.guildWarBattleResults = null;
+      Frame.prototype.guildWarReplayQuery = null;
+      Frame.prototype.guildWarReplay = null;
+      Frame.prototype.guildWarChestState = null;
+      Frame.prototype.guildWarChestCommand = null;
+      Frame.prototype.guildWarChestReceipt = null;
+      Frame.prototype.guildWarActiveRoad = null;
+      Frame.prototype.guildWarMemberQuery = null;
+      Frame.prototype.guildWarMemberDetail = null;
       let $oneOfFields;
       Object.defineProperty(Frame.prototype, "payload", {
-        get: $util.oneOfGetter($oneOfFields = ["authenticate", "accepted", "snapshot", "inventory", "heartbeat", "kicked", "empty", "login", "servers", "gmGrant", "gmResult", "gmStatus", "formationSave", "formationSaved", "battlePreview", "battlePreviewed", "chapterChallenge", "chapterBattleId", "chapterReceipt", "chapterReplay", "idleEncounter", "chapterIdleClaim", "chapterIdleClaimStatusRequest", "chapterIdleClaimReceipt", "chapterIdleClaimStatus", "rewardNotice", "chapterMilestoneClaim", "chapterMilestoneReceipt", "chapterMilestoneStatus", "heroFirstSummonRequest", "heroFirstSummonReceipt", "heroFirstSummonStatus", "chapterFirstRewardRequest", "chapterFirstRewardReceipt", "chapterFirstRewardStatus", "heroFragmentCombineRequest", "heroFragmentCombineStatusRequest", "heroFragmentCombineReceipt", "heroFragmentCombineStatus", "heroLevelUpgradeRequest", "heroLevelUpgradeStatusRequest", "heroLevelUpgradeReceipt", "heroLevelUpgradeStatus", "roleName", "heroSummonRequest", "heroSummonReceipt", "heroEquipmentChangeRequest", "heroEquipmentChangeReceipt", "marketState", "marketBuyRequest", "marketRefreshRequest", "marketReceipt", "dailyDungeonState", "dailyDungeonChallengeRequest", "dailyDungeonReceipt", "gmSetRoleLevel", "gmSetChapter", "gmSetTime", "gmTime", "roleImageChange", "roleRename", "roleTitles", "roleImages", "roleDecorations", "roleDecorationId", "rolePeerageDisplay", "heroStageAdvanceRequest", "heroStageAdvanceReceipt", "heroStageAdvanceStatus", "heroStageAdvanceStatusRequest", "heroLockSetRequest", "heroLockSetReceipt", "heroStarUpgradeRequest", "heroStarUpgradeReceipt", "heroJewelChangeRequest", "heroJewelChangeReceipt", "heroGodEquipmentChangeRequest", "heroGodEquipmentChangeReceipt", "heroGodEquipmentDrawRequest", "heroGodEquipmentDrawReceipt", "heroArtifactChangeRequest", "heroArtifactChangeReceipt", "godEquipmentShopBuyRequest", "godEquipmentShopBuyReceipt", "guildListRequest", "guildChangeRequest", "guildState", "vipClaimRequest", "vipClaimReceipt", "towerState", "towerFormationSave", "towerRequest", "towerSettlement", "arenaState", "arenaChallengeRequest", "arenaReplayRequest", "arenaReplay", "arenaSettlement", "arenaTicketBuyRequest", "arenaTicketPurchase", "chapterQuickBattleState", "chapterQuickBattleClaim", "chapterQuickBattleReceipt", "formationPowerRequest", "formationPower", "guildShopBuyRequest", "guildShopState", "guildDonationRequest", "guildDonationState", "guildRankingState", "questClaimRequest", "questSnapshot", "questClaimReceipt", "questChanged", "rankingListRequest", "rankingLikeRequest", "rankingOverview", "rankingDetail", "rankingLikeReceipt", "mailCommand", "mailboxState", "mailboxReceipt", "friendSearchRequest", "friendChangeRequest", "friendState", "friendSearchResult", "friendChangeResult", "arenaRanking", "arenaSeason", "arenaChestRequest", "arenaChestReceipt", "arenaLikeRequest", "arenaLikeReceipt", "arenaDefense", "arenaDefenseSave", "arenaDefenseSaved", "arenaShopState", "arenaShopBuy", "arenaShopReceipt", "chatHistoryRequest", "chatSendRequest", "chatReadRequest", "chatHistory", "chatSendResult", "chatOverview", "blackMarketListRequest", "blackMarketBuyRequest", "blackMarketState", "blackMarketReceipt", "smithPreviewRequest", "smithForgeRequest", "smithForgeAllRequest", "smithPreview", "smithReceipt", "dreamlandState", "dreamlandCommand", "dreamlandSettlement", "dreamlandAssistance", "dreamlandRanking", "dreamlandFormationPowerRequest", "dreamlandFormationPower", "trialState", "trialCommand", "trialSettlement", "trialAssistance", "trialShopState", "trialShopBuy", "trialShopReceipt", "rainbowState", "rainbowChallengeRequest", "rainbowChallengeResponse", "rainbowHistoryRequest", "rainbowHistory", "rainbowReplayRequest", "rainbowLineupSaved", "guildTechnologyState", "guildTechnologyCommand", "guildTechnologyReceipt"]),
+        get: $util.oneOfGetter($oneOfFields = ["authenticate", "accepted", "snapshot", "inventory", "heartbeat", "kicked", "empty", "login", "servers", "gmGrant", "gmResult", "gmStatus", "formationSave", "formationSaved", "battlePreview", "battlePreviewed", "chapterChallenge", "chapterBattleId", "chapterReceipt", "chapterReplay", "idleEncounter", "chapterIdleClaim", "chapterIdleClaimStatusRequest", "chapterIdleClaimReceipt", "chapterIdleClaimStatus", "rewardNotice", "chapterMilestoneClaim", "chapterMilestoneReceipt", "chapterMilestoneStatus", "heroFirstSummonRequest", "heroFirstSummonReceipt", "heroFirstSummonStatus", "chapterFirstRewardRequest", "chapterFirstRewardReceipt", "chapterFirstRewardStatus", "heroFragmentCombineRequest", "heroFragmentCombineStatusRequest", "heroFragmentCombineReceipt", "heroFragmentCombineStatus", "heroLevelUpgradeRequest", "heroLevelUpgradeStatusRequest", "heroLevelUpgradeReceipt", "heroLevelUpgradeStatus", "roleName", "heroSummonRequest", "heroSummonReceipt", "heroEquipmentChangeRequest", "heroEquipmentChangeReceipt", "marketState", "marketBuyRequest", "marketRefreshRequest", "marketReceipt", "dailyDungeonState", "dailyDungeonChallengeRequest", "dailyDungeonReceipt", "gmSetRoleLevel", "gmSetChapter", "gmSetTime", "gmTime", "roleImageChange", "roleRename", "roleTitles", "roleImages", "roleDecorations", "roleDecorationId", "rolePeerageDisplay", "heroStageAdvanceRequest", "heroStageAdvanceReceipt", "heroStageAdvanceStatus", "heroStageAdvanceStatusRequest", "heroLockSetRequest", "heroLockSetReceipt", "heroStarUpgradeRequest", "heroStarUpgradeReceipt", "heroJewelChangeRequest", "heroJewelChangeReceipt", "heroGodEquipmentChangeRequest", "heroGodEquipmentChangeReceipt", "heroGodEquipmentDrawRequest", "heroGodEquipmentDrawReceipt", "heroArtifactChangeRequest", "heroArtifactChangeReceipt", "godEquipmentShopBuyRequest", "godEquipmentShopBuyReceipt", "guildListRequest", "guildChangeRequest", "guildState", "vipClaimRequest", "vipClaimReceipt", "towerState", "towerFormationSave", "towerRequest", "towerSettlement", "arenaState", "arenaChallengeRequest", "arenaReplayRequest", "arenaReplay", "arenaSettlement", "arenaTicketBuyRequest", "arenaTicketPurchase", "chapterQuickBattleState", "chapterQuickBattleClaim", "chapterQuickBattleReceipt", "formationPowerRequest", "formationPower", "guildShopBuyRequest", "guildShopState", "guildDonationRequest", "guildDonationState", "guildRankingState", "questClaimRequest", "questSnapshot", "questClaimReceipt", "questChanged", "rankingListRequest", "rankingLikeRequest", "rankingOverview", "rankingDetail", "rankingLikeReceipt", "mailCommand", "mailboxState", "mailboxReceipt", "friendSearchRequest", "friendChangeRequest", "friendState", "friendSearchResult", "friendChangeResult", "arenaRanking", "arenaSeason", "arenaChestRequest", "arenaChestReceipt", "arenaLikeRequest", "arenaLikeReceipt", "arenaDefense", "arenaDefenseSave", "arenaDefenseSaved", "arenaShopState", "arenaShopBuy", "arenaShopReceipt", "chatHistoryRequest", "chatSendRequest", "chatReadRequest", "chatHistory", "chatSendResult", "chatOverview", "blackMarketListRequest", "blackMarketBuyRequest", "blackMarketState", "blackMarketReceipt", "smithPreviewRequest", "smithForgeRequest", "smithForgeAllRequest", "smithPreview", "smithReceipt", "dreamlandState", "dreamlandCommand", "dreamlandSettlement", "dreamlandAssistance", "dreamlandRanking", "dreamlandFormationPowerRequest", "dreamlandFormationPower", "trialState", "trialCommand", "trialSettlement", "trialAssistance", "trialShopState", "trialShopBuy", "trialShopReceipt", "rainbowState", "rainbowChallengeRequest", "rainbowChallengeResponse", "rainbowHistoryRequest", "rainbowHistory", "rainbowReplayRequest", "rainbowLineupSaved", "guildTechnologyState", "guildTechnologyCommand", "guildTechnologyReceipt", "guildDungeonState", "guildDungeonFormationSaved", "guildDungeonChallenge", "guildDungeonReceipt", "guildDungeonLast", "guildDungeonDamageRanking", "guildDungeonPurchase", "guildDungeonPurchaseReceipt", "guildWorldBossState", "guildWorldBossFormationSaved", "guildWorldBossBattleCommand", "guildWorldBossReceipt", "guildWorldBossLast", "guildWorldBossRankQuery", "guildWorldBossRanking", "guildWorldBossOpponents", "guildWorldBossHistory", "guildWorldBossReplayQuery", "guildWorldBossSchedule", "guildWarState", "guildWarFormationCommand", "guildWarOrderCommand", "guildWarWriteReceipt", "guildWarHistoryQuery", "guildWarBattleResults", "guildWarReplayQuery", "guildWarReplay", "guildWarChestState", "guildWarChestCommand", "guildWarChestReceipt", "guildWarActiveRoad", "guildWarMemberQuery", "guildWarMemberDetail"]),
         set: $util.oneOfSetter($oneOfFields)
       });
       Frame.create = function create(properties) {
@@ -3867,6 +3900,171 @@ var mxzg = $root.mxzg = (() => {
             /* id 187, wireType 2 =*/
             1498
           ).fork(), q + 1).ldelim();
+        if (message.guildDungeonState != null && Object.hasOwnProperty.call(message, "guildDungeonState"))
+          $root.mxzg.game.GuildDungeonState.encode(message.guildDungeonState, writer.uint32(
+            /* id 188, wireType 2 =*/
+            1506
+          ).fork(), q + 1).ldelim();
+        if (message.guildDungeonFormationSaved != null && Object.hasOwnProperty.call(message, "guildDungeonFormationSaved"))
+          $root.mxzg.game.GuildDungeonFormationSaved.encode(message.guildDungeonFormationSaved, writer.uint32(
+            /* id 189, wireType 2 =*/
+            1514
+          ).fork(), q + 1).ldelim();
+        if (message.guildDungeonChallenge != null && Object.hasOwnProperty.call(message, "guildDungeonChallenge"))
+          $root.mxzg.game.GuildDungeonChallenge.encode(message.guildDungeonChallenge, writer.uint32(
+            /* id 190, wireType 2 =*/
+            1522
+          ).fork(), q + 1).ldelim();
+        if (message.guildDungeonReceipt != null && Object.hasOwnProperty.call(message, "guildDungeonReceipt"))
+          $root.mxzg.game.GuildDungeonReceipt.encode(message.guildDungeonReceipt, writer.uint32(
+            /* id 191, wireType 2 =*/
+            1530
+          ).fork(), q + 1).ldelim();
+        if (message.guildDungeonLast != null && Object.hasOwnProperty.call(message, "guildDungeonLast"))
+          $root.mxzg.game.GuildDungeonLast.encode(message.guildDungeonLast, writer.uint32(
+            /* id 192, wireType 2 =*/
+            1538
+          ).fork(), q + 1).ldelim();
+        if (message.guildDungeonDamageRanking != null && Object.hasOwnProperty.call(message, "guildDungeonDamageRanking"))
+          $root.mxzg.game.GuildDungeonDamageRanking.encode(message.guildDungeonDamageRanking, writer.uint32(
+            /* id 193, wireType 2 =*/
+            1546
+          ).fork(), q + 1).ldelim();
+        if (message.guildDungeonPurchase != null && Object.hasOwnProperty.call(message, "guildDungeonPurchase"))
+          $root.mxzg.game.GuildDungeonPurchase.encode(message.guildDungeonPurchase, writer.uint32(
+            /* id 194, wireType 2 =*/
+            1554
+          ).fork(), q + 1).ldelim();
+        if (message.guildDungeonPurchaseReceipt != null && Object.hasOwnProperty.call(message, "guildDungeonPurchaseReceipt"))
+          $root.mxzg.game.GuildDungeonPurchaseReceipt.encode(message.guildDungeonPurchaseReceipt, writer.uint32(
+            /* id 195, wireType 2 =*/
+            1562
+          ).fork(), q + 1).ldelim();
+        if (message.guildWorldBossState != null && Object.hasOwnProperty.call(message, "guildWorldBossState"))
+          $root.mxzg.game.GuildWorldBossState.encode(message.guildWorldBossState, writer.uint32(
+            /* id 196, wireType 2 =*/
+            1570
+          ).fork(), q + 1).ldelim();
+        if (message.guildWorldBossFormationSaved != null && Object.hasOwnProperty.call(message, "guildWorldBossFormationSaved"))
+          $root.mxzg.game.GuildWorldBossFormationSaved.encode(message.guildWorldBossFormationSaved, writer.uint32(
+            /* id 197, wireType 2 =*/
+            1578
+          ).fork(), q + 1).ldelim();
+        if (message.guildWorldBossBattleCommand != null && Object.hasOwnProperty.call(message, "guildWorldBossBattleCommand"))
+          $root.mxzg.game.GuildWorldBossBattleCommand.encode(message.guildWorldBossBattleCommand, writer.uint32(
+            /* id 198, wireType 2 =*/
+            1586
+          ).fork(), q + 1).ldelim();
+        if (message.guildWorldBossReceipt != null && Object.hasOwnProperty.call(message, "guildWorldBossReceipt"))
+          $root.mxzg.game.GuildWorldBossReceipt.encode(message.guildWorldBossReceipt, writer.uint32(
+            /* id 199, wireType 2 =*/
+            1594
+          ).fork(), q + 1).ldelim();
+        if (message.guildWorldBossLast != null && Object.hasOwnProperty.call(message, "guildWorldBossLast"))
+          $root.mxzg.game.GuildWorldBossLast.encode(message.guildWorldBossLast, writer.uint32(
+            /* id 200, wireType 2 =*/
+            1602
+          ).fork(), q + 1).ldelim();
+        if (message.guildWorldBossRankQuery != null && Object.hasOwnProperty.call(message, "guildWorldBossRankQuery"))
+          $root.mxzg.game.GuildWorldBossRankQuery.encode(message.guildWorldBossRankQuery, writer.uint32(
+            /* id 201, wireType 2 =*/
+            1610
+          ).fork(), q + 1).ldelim();
+        if (message.guildWorldBossRanking != null && Object.hasOwnProperty.call(message, "guildWorldBossRanking"))
+          $root.mxzg.game.GuildWorldBossRanking.encode(message.guildWorldBossRanking, writer.uint32(
+            /* id 202, wireType 2 =*/
+            1618
+          ).fork(), q + 1).ldelim();
+        if (message.guildWorldBossOpponents != null && Object.hasOwnProperty.call(message, "guildWorldBossOpponents"))
+          $root.mxzg.game.GuildWorldBossOpponents.encode(message.guildWorldBossOpponents, writer.uint32(
+            /* id 203, wireType 2 =*/
+            1626
+          ).fork(), q + 1).ldelim();
+        if (message.guildWorldBossHistory != null && Object.hasOwnProperty.call(message, "guildWorldBossHistory"))
+          $root.mxzg.game.GuildWorldBossHistory.encode(message.guildWorldBossHistory, writer.uint32(
+            /* id 204, wireType 2 =*/
+            1634
+          ).fork(), q + 1).ldelim();
+        if (message.guildWorldBossReplayQuery != null && Object.hasOwnProperty.call(message, "guildWorldBossReplayQuery"))
+          $root.mxzg.game.GuildWorldBossReplayQuery.encode(message.guildWorldBossReplayQuery, writer.uint32(
+            /* id 205, wireType 2 =*/
+            1642
+          ).fork(), q + 1).ldelim();
+        if (message.guildWorldBossSchedule != null && Object.hasOwnProperty.call(message, "guildWorldBossSchedule"))
+          $root.mxzg.game.GuildWorldBossSchedule.encode(message.guildWorldBossSchedule, writer.uint32(
+            /* id 206, wireType 2 =*/
+            1650
+          ).fork(), q + 1).ldelim();
+        if (message.guildWarState != null && Object.hasOwnProperty.call(message, "guildWarState"))
+          $root.mxzg.game.GuildWarState.encode(message.guildWarState, writer.uint32(
+            /* id 207, wireType 2 =*/
+            1658
+          ).fork(), q + 1).ldelim();
+        if (message.guildWarFormationCommand != null && Object.hasOwnProperty.call(message, "guildWarFormationCommand"))
+          $root.mxzg.game.GuildWarFormationCommand.encode(message.guildWarFormationCommand, writer.uint32(
+            /* id 208, wireType 2 =*/
+            1666
+          ).fork(), q + 1).ldelim();
+        if (message.guildWarOrderCommand != null && Object.hasOwnProperty.call(message, "guildWarOrderCommand"))
+          $root.mxzg.game.GuildWarOrderCommand.encode(message.guildWarOrderCommand, writer.uint32(
+            /* id 209, wireType 2 =*/
+            1674
+          ).fork(), q + 1).ldelim();
+        if (message.guildWarWriteReceipt != null && Object.hasOwnProperty.call(message, "guildWarWriteReceipt"))
+          $root.mxzg.game.GuildWarWriteReceipt.encode(message.guildWarWriteReceipt, writer.uint32(
+            /* id 210, wireType 2 =*/
+            1682
+          ).fork(), q + 1).ldelim();
+        if (message.guildWarHistoryQuery != null && Object.hasOwnProperty.call(message, "guildWarHistoryQuery"))
+          $root.mxzg.game.GuildWarHistoryQuery.encode(message.guildWarHistoryQuery, writer.uint32(
+            /* id 211, wireType 2 =*/
+            1690
+          ).fork(), q + 1).ldelim();
+        if (message.guildWarBattleResults != null && Object.hasOwnProperty.call(message, "guildWarBattleResults"))
+          $root.mxzg.game.GuildWarBattleResults.encode(message.guildWarBattleResults, writer.uint32(
+            /* id 212, wireType 2 =*/
+            1698
+          ).fork(), q + 1).ldelim();
+        if (message.guildWarReplayQuery != null && Object.hasOwnProperty.call(message, "guildWarReplayQuery"))
+          $root.mxzg.game.GuildWarReplayQuery.encode(message.guildWarReplayQuery, writer.uint32(
+            /* id 213, wireType 2 =*/
+            1706
+          ).fork(), q + 1).ldelim();
+        if (message.guildWarReplay != null && Object.hasOwnProperty.call(message, "guildWarReplay"))
+          $root.mxzg.game.GuildWarReplay.encode(message.guildWarReplay, writer.uint32(
+            /* id 214, wireType 2 =*/
+            1714
+          ).fork(), q + 1).ldelim();
+        if (message.guildWarChestState != null && Object.hasOwnProperty.call(message, "guildWarChestState"))
+          $root.mxzg.game.GuildWarChestState.encode(message.guildWarChestState, writer.uint32(
+            /* id 215, wireType 2 =*/
+            1722
+          ).fork(), q + 1).ldelim();
+        if (message.guildWarChestCommand != null && Object.hasOwnProperty.call(message, "guildWarChestCommand"))
+          $root.mxzg.game.GuildWarChestCommand.encode(message.guildWarChestCommand, writer.uint32(
+            /* id 216, wireType 2 =*/
+            1730
+          ).fork(), q + 1).ldelim();
+        if (message.guildWarChestReceipt != null && Object.hasOwnProperty.call(message, "guildWarChestReceipt"))
+          $root.mxzg.game.GuildWarChestReceipt.encode(message.guildWarChestReceipt, writer.uint32(
+            /* id 217, wireType 2 =*/
+            1738
+          ).fork(), q + 1).ldelim();
+        if (message.guildWarActiveRoad != null && Object.hasOwnProperty.call(message, "guildWarActiveRoad"))
+          $root.mxzg.game.GuildWarActiveRoad.encode(message.guildWarActiveRoad, writer.uint32(
+            /* id 218, wireType 2 =*/
+            1746
+          ).fork(), q + 1).ldelim();
+        if (message.guildWarMemberQuery != null && Object.hasOwnProperty.call(message, "guildWarMemberQuery"))
+          $root.mxzg.game.GuildWarMemberQuery.encode(message.guildWarMemberQuery, writer.uint32(
+            /* id 219, wireType 2 =*/
+            1754
+          ).fork(), q + 1).ldelim();
+        if (message.guildWarMemberDetail != null && Object.hasOwnProperty.call(message, "guildWarMemberDetail"))
+          $root.mxzg.game.GuildWarMemberDetail.encode(message.guildWarMemberDetail, writer.uint32(
+            /* id 220, wireType 2 =*/
+            1762
+          ).fork(), q + 1).ldelim();
         return writer;
       };
       Frame.decode = function decode(reader, length, error, long) {
@@ -4630,6 +4828,138 @@ var mxzg = $root.mxzg = (() => {
             }
             case 187: {
               message.guildTechnologyReceipt = $root.mxzg.game.GuildTechnologyReceipt.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 188: {
+              message.guildDungeonState = $root.mxzg.game.GuildDungeonState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 189: {
+              message.guildDungeonFormationSaved = $root.mxzg.game.GuildDungeonFormationSaved.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 190: {
+              message.guildDungeonChallenge = $root.mxzg.game.GuildDungeonChallenge.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 191: {
+              message.guildDungeonReceipt = $root.mxzg.game.GuildDungeonReceipt.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 192: {
+              message.guildDungeonLast = $root.mxzg.game.GuildDungeonLast.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 193: {
+              message.guildDungeonDamageRanking = $root.mxzg.game.GuildDungeonDamageRanking.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 194: {
+              message.guildDungeonPurchase = $root.mxzg.game.GuildDungeonPurchase.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 195: {
+              message.guildDungeonPurchaseReceipt = $root.mxzg.game.GuildDungeonPurchaseReceipt.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 196: {
+              message.guildWorldBossState = $root.mxzg.game.GuildWorldBossState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 197: {
+              message.guildWorldBossFormationSaved = $root.mxzg.game.GuildWorldBossFormationSaved.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 198: {
+              message.guildWorldBossBattleCommand = $root.mxzg.game.GuildWorldBossBattleCommand.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 199: {
+              message.guildWorldBossReceipt = $root.mxzg.game.GuildWorldBossReceipt.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 200: {
+              message.guildWorldBossLast = $root.mxzg.game.GuildWorldBossLast.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 201: {
+              message.guildWorldBossRankQuery = $root.mxzg.game.GuildWorldBossRankQuery.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 202: {
+              message.guildWorldBossRanking = $root.mxzg.game.GuildWorldBossRanking.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 203: {
+              message.guildWorldBossOpponents = $root.mxzg.game.GuildWorldBossOpponents.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 204: {
+              message.guildWorldBossHistory = $root.mxzg.game.GuildWorldBossHistory.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 205: {
+              message.guildWorldBossReplayQuery = $root.mxzg.game.GuildWorldBossReplayQuery.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 206: {
+              message.guildWorldBossSchedule = $root.mxzg.game.GuildWorldBossSchedule.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 207: {
+              message.guildWarState = $root.mxzg.game.GuildWarState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 208: {
+              message.guildWarFormationCommand = $root.mxzg.game.GuildWarFormationCommand.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 209: {
+              message.guildWarOrderCommand = $root.mxzg.game.GuildWarOrderCommand.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 210: {
+              message.guildWarWriteReceipt = $root.mxzg.game.GuildWarWriteReceipt.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 211: {
+              message.guildWarHistoryQuery = $root.mxzg.game.GuildWarHistoryQuery.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 212: {
+              message.guildWarBattleResults = $root.mxzg.game.GuildWarBattleResults.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 213: {
+              message.guildWarReplayQuery = $root.mxzg.game.GuildWarReplayQuery.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 214: {
+              message.guildWarReplay = $root.mxzg.game.GuildWarReplay.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 215: {
+              message.guildWarChestState = $root.mxzg.game.GuildWarChestState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 216: {
+              message.guildWarChestCommand = $root.mxzg.game.GuildWarChestCommand.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 217: {
+              message.guildWarChestReceipt = $root.mxzg.game.GuildWarChestReceipt.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 218: {
+              message.guildWarActiveRoad = $root.mxzg.game.GuildWarActiveRoad.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 219: {
+              message.guildWarMemberQuery = $root.mxzg.game.GuildWarMemberQuery.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 220: {
+              message.guildWarMemberDetail = $root.mxzg.game.GuildWarMemberDetail.decode(reader, reader.uint32(), void 0, long + 1);
               break;
             }
             default:
@@ -6459,6 +6789,336 @@ var mxzg = $root.mxzg = (() => {
               return "guildTechnologyReceipt." + error;
           }
         }
+        if (message.guildDungeonState != null && Object.hasOwnProperty.call(message, "guildDungeonState")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.GuildDungeonState.verify(message.guildDungeonState, long + 1);
+            if (error)
+              return "guildDungeonState." + error;
+          }
+        }
+        if (message.guildDungeonFormationSaved != null && Object.hasOwnProperty.call(message, "guildDungeonFormationSaved")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.GuildDungeonFormationSaved.verify(message.guildDungeonFormationSaved, long + 1);
+            if (error)
+              return "guildDungeonFormationSaved." + error;
+          }
+        }
+        if (message.guildDungeonChallenge != null && Object.hasOwnProperty.call(message, "guildDungeonChallenge")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.GuildDungeonChallenge.verify(message.guildDungeonChallenge, long + 1);
+            if (error)
+              return "guildDungeonChallenge." + error;
+          }
+        }
+        if (message.guildDungeonReceipt != null && Object.hasOwnProperty.call(message, "guildDungeonReceipt")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.GuildDungeonReceipt.verify(message.guildDungeonReceipt, long + 1);
+            if (error)
+              return "guildDungeonReceipt." + error;
+          }
+        }
+        if (message.guildDungeonLast != null && Object.hasOwnProperty.call(message, "guildDungeonLast")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.GuildDungeonLast.verify(message.guildDungeonLast, long + 1);
+            if (error)
+              return "guildDungeonLast." + error;
+          }
+        }
+        if (message.guildDungeonDamageRanking != null && Object.hasOwnProperty.call(message, "guildDungeonDamageRanking")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.GuildDungeonDamageRanking.verify(message.guildDungeonDamageRanking, long + 1);
+            if (error)
+              return "guildDungeonDamageRanking." + error;
+          }
+        }
+        if (message.guildDungeonPurchase != null && Object.hasOwnProperty.call(message, "guildDungeonPurchase")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.GuildDungeonPurchase.verify(message.guildDungeonPurchase, long + 1);
+            if (error)
+              return "guildDungeonPurchase." + error;
+          }
+        }
+        if (message.guildDungeonPurchaseReceipt != null && Object.hasOwnProperty.call(message, "guildDungeonPurchaseReceipt")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.GuildDungeonPurchaseReceipt.verify(message.guildDungeonPurchaseReceipt, long + 1);
+            if (error)
+              return "guildDungeonPurchaseReceipt." + error;
+          }
+        }
+        if (message.guildWorldBossState != null && Object.hasOwnProperty.call(message, "guildWorldBossState")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.GuildWorldBossState.verify(message.guildWorldBossState, long + 1);
+            if (error)
+              return "guildWorldBossState." + error;
+          }
+        }
+        if (message.guildWorldBossFormationSaved != null && Object.hasOwnProperty.call(message, "guildWorldBossFormationSaved")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.GuildWorldBossFormationSaved.verify(message.guildWorldBossFormationSaved, long + 1);
+            if (error)
+              return "guildWorldBossFormationSaved." + error;
+          }
+        }
+        if (message.guildWorldBossBattleCommand != null && Object.hasOwnProperty.call(message, "guildWorldBossBattleCommand")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.GuildWorldBossBattleCommand.verify(message.guildWorldBossBattleCommand, long + 1);
+            if (error)
+              return "guildWorldBossBattleCommand." + error;
+          }
+        }
+        if (message.guildWorldBossReceipt != null && Object.hasOwnProperty.call(message, "guildWorldBossReceipt")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.GuildWorldBossReceipt.verify(message.guildWorldBossReceipt, long + 1);
+            if (error)
+              return "guildWorldBossReceipt." + error;
+          }
+        }
+        if (message.guildWorldBossLast != null && Object.hasOwnProperty.call(message, "guildWorldBossLast")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.GuildWorldBossLast.verify(message.guildWorldBossLast, long + 1);
+            if (error)
+              return "guildWorldBossLast." + error;
+          }
+        }
+        if (message.guildWorldBossRankQuery != null && Object.hasOwnProperty.call(message, "guildWorldBossRankQuery")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.GuildWorldBossRankQuery.verify(message.guildWorldBossRankQuery, long + 1);
+            if (error)
+              return "guildWorldBossRankQuery." + error;
+          }
+        }
+        if (message.guildWorldBossRanking != null && Object.hasOwnProperty.call(message, "guildWorldBossRanking")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.GuildWorldBossRanking.verify(message.guildWorldBossRanking, long + 1);
+            if (error)
+              return "guildWorldBossRanking." + error;
+          }
+        }
+        if (message.guildWorldBossOpponents != null && Object.hasOwnProperty.call(message, "guildWorldBossOpponents")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.GuildWorldBossOpponents.verify(message.guildWorldBossOpponents, long + 1);
+            if (error)
+              return "guildWorldBossOpponents." + error;
+          }
+        }
+        if (message.guildWorldBossHistory != null && Object.hasOwnProperty.call(message, "guildWorldBossHistory")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.GuildWorldBossHistory.verify(message.guildWorldBossHistory, long + 1);
+            if (error)
+              return "guildWorldBossHistory." + error;
+          }
+        }
+        if (message.guildWorldBossReplayQuery != null && Object.hasOwnProperty.call(message, "guildWorldBossReplayQuery")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.GuildWorldBossReplayQuery.verify(message.guildWorldBossReplayQuery, long + 1);
+            if (error)
+              return "guildWorldBossReplayQuery." + error;
+          }
+        }
+        if (message.guildWorldBossSchedule != null && Object.hasOwnProperty.call(message, "guildWorldBossSchedule")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.GuildWorldBossSchedule.verify(message.guildWorldBossSchedule, long + 1);
+            if (error)
+              return "guildWorldBossSchedule." + error;
+          }
+        }
+        if (message.guildWarState != null && Object.hasOwnProperty.call(message, "guildWarState")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.GuildWarState.verify(message.guildWarState, long + 1);
+            if (error)
+              return "guildWarState." + error;
+          }
+        }
+        if (message.guildWarFormationCommand != null && Object.hasOwnProperty.call(message, "guildWarFormationCommand")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.GuildWarFormationCommand.verify(message.guildWarFormationCommand, long + 1);
+            if (error)
+              return "guildWarFormationCommand." + error;
+          }
+        }
+        if (message.guildWarOrderCommand != null && Object.hasOwnProperty.call(message, "guildWarOrderCommand")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.GuildWarOrderCommand.verify(message.guildWarOrderCommand, long + 1);
+            if (error)
+              return "guildWarOrderCommand." + error;
+          }
+        }
+        if (message.guildWarWriteReceipt != null && Object.hasOwnProperty.call(message, "guildWarWriteReceipt")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.GuildWarWriteReceipt.verify(message.guildWarWriteReceipt, long + 1);
+            if (error)
+              return "guildWarWriteReceipt." + error;
+          }
+        }
+        if (message.guildWarHistoryQuery != null && Object.hasOwnProperty.call(message, "guildWarHistoryQuery")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.GuildWarHistoryQuery.verify(message.guildWarHistoryQuery, long + 1);
+            if (error)
+              return "guildWarHistoryQuery." + error;
+          }
+        }
+        if (message.guildWarBattleResults != null && Object.hasOwnProperty.call(message, "guildWarBattleResults")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.GuildWarBattleResults.verify(message.guildWarBattleResults, long + 1);
+            if (error)
+              return "guildWarBattleResults." + error;
+          }
+        }
+        if (message.guildWarReplayQuery != null && Object.hasOwnProperty.call(message, "guildWarReplayQuery")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.GuildWarReplayQuery.verify(message.guildWarReplayQuery, long + 1);
+            if (error)
+              return "guildWarReplayQuery." + error;
+          }
+        }
+        if (message.guildWarReplay != null && Object.hasOwnProperty.call(message, "guildWarReplay")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.GuildWarReplay.verify(message.guildWarReplay, long + 1);
+            if (error)
+              return "guildWarReplay." + error;
+          }
+        }
+        if (message.guildWarChestState != null && Object.hasOwnProperty.call(message, "guildWarChestState")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.GuildWarChestState.verify(message.guildWarChestState, long + 1);
+            if (error)
+              return "guildWarChestState." + error;
+          }
+        }
+        if (message.guildWarChestCommand != null && Object.hasOwnProperty.call(message, "guildWarChestCommand")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.GuildWarChestCommand.verify(message.guildWarChestCommand, long + 1);
+            if (error)
+              return "guildWarChestCommand." + error;
+          }
+        }
+        if (message.guildWarChestReceipt != null && Object.hasOwnProperty.call(message, "guildWarChestReceipt")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.GuildWarChestReceipt.verify(message.guildWarChestReceipt, long + 1);
+            if (error)
+              return "guildWarChestReceipt." + error;
+          }
+        }
+        if (message.guildWarActiveRoad != null && Object.hasOwnProperty.call(message, "guildWarActiveRoad")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.GuildWarActiveRoad.verify(message.guildWarActiveRoad, long + 1);
+            if (error)
+              return "guildWarActiveRoad." + error;
+          }
+        }
+        if (message.guildWarMemberQuery != null && Object.hasOwnProperty.call(message, "guildWarMemberQuery")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.GuildWarMemberQuery.verify(message.guildWarMemberQuery, long + 1);
+            if (error)
+              return "guildWarMemberQuery." + error;
+          }
+        }
+        if (message.guildWarMemberDetail != null && Object.hasOwnProperty.call(message, "guildWarMemberDetail")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.GuildWarMemberDetail.verify(message.guildWarMemberDetail, long + 1);
+            if (error)
+              return "guildWarMemberDetail." + error;
+          }
+        }
         return null;
       };
       Frame.fromObject = function fromObject(object, long) {
@@ -7377,6 +8037,171 @@ var mxzg = $root.mxzg = (() => {
           if (!$util.isObject(object.guildTechnologyReceipt))
             throw TypeError(".mxzg.game.Frame.guildTechnologyReceipt: object expected");
           message.guildTechnologyReceipt = $root.mxzg.game.GuildTechnologyReceipt.fromObject(object.guildTechnologyReceipt, long + 1);
+        }
+        if (object.guildDungeonState != null) {
+          if (!$util.isObject(object.guildDungeonState))
+            throw TypeError(".mxzg.game.Frame.guildDungeonState: object expected");
+          message.guildDungeonState = $root.mxzg.game.GuildDungeonState.fromObject(object.guildDungeonState, long + 1);
+        }
+        if (object.guildDungeonFormationSaved != null) {
+          if (!$util.isObject(object.guildDungeonFormationSaved))
+            throw TypeError(".mxzg.game.Frame.guildDungeonFormationSaved: object expected");
+          message.guildDungeonFormationSaved = $root.mxzg.game.GuildDungeonFormationSaved.fromObject(object.guildDungeonFormationSaved, long + 1);
+        }
+        if (object.guildDungeonChallenge != null) {
+          if (!$util.isObject(object.guildDungeonChallenge))
+            throw TypeError(".mxzg.game.Frame.guildDungeonChallenge: object expected");
+          message.guildDungeonChallenge = $root.mxzg.game.GuildDungeonChallenge.fromObject(object.guildDungeonChallenge, long + 1);
+        }
+        if (object.guildDungeonReceipt != null) {
+          if (!$util.isObject(object.guildDungeonReceipt))
+            throw TypeError(".mxzg.game.Frame.guildDungeonReceipt: object expected");
+          message.guildDungeonReceipt = $root.mxzg.game.GuildDungeonReceipt.fromObject(object.guildDungeonReceipt, long + 1);
+        }
+        if (object.guildDungeonLast != null) {
+          if (!$util.isObject(object.guildDungeonLast))
+            throw TypeError(".mxzg.game.Frame.guildDungeonLast: object expected");
+          message.guildDungeonLast = $root.mxzg.game.GuildDungeonLast.fromObject(object.guildDungeonLast, long + 1);
+        }
+        if (object.guildDungeonDamageRanking != null) {
+          if (!$util.isObject(object.guildDungeonDamageRanking))
+            throw TypeError(".mxzg.game.Frame.guildDungeonDamageRanking: object expected");
+          message.guildDungeonDamageRanking = $root.mxzg.game.GuildDungeonDamageRanking.fromObject(object.guildDungeonDamageRanking, long + 1);
+        }
+        if (object.guildDungeonPurchase != null) {
+          if (!$util.isObject(object.guildDungeonPurchase))
+            throw TypeError(".mxzg.game.Frame.guildDungeonPurchase: object expected");
+          message.guildDungeonPurchase = $root.mxzg.game.GuildDungeonPurchase.fromObject(object.guildDungeonPurchase, long + 1);
+        }
+        if (object.guildDungeonPurchaseReceipt != null) {
+          if (!$util.isObject(object.guildDungeonPurchaseReceipt))
+            throw TypeError(".mxzg.game.Frame.guildDungeonPurchaseReceipt: object expected");
+          message.guildDungeonPurchaseReceipt = $root.mxzg.game.GuildDungeonPurchaseReceipt.fromObject(object.guildDungeonPurchaseReceipt, long + 1);
+        }
+        if (object.guildWorldBossState != null) {
+          if (!$util.isObject(object.guildWorldBossState))
+            throw TypeError(".mxzg.game.Frame.guildWorldBossState: object expected");
+          message.guildWorldBossState = $root.mxzg.game.GuildWorldBossState.fromObject(object.guildWorldBossState, long + 1);
+        }
+        if (object.guildWorldBossFormationSaved != null) {
+          if (!$util.isObject(object.guildWorldBossFormationSaved))
+            throw TypeError(".mxzg.game.Frame.guildWorldBossFormationSaved: object expected");
+          message.guildWorldBossFormationSaved = $root.mxzg.game.GuildWorldBossFormationSaved.fromObject(object.guildWorldBossFormationSaved, long + 1);
+        }
+        if (object.guildWorldBossBattleCommand != null) {
+          if (!$util.isObject(object.guildWorldBossBattleCommand))
+            throw TypeError(".mxzg.game.Frame.guildWorldBossBattleCommand: object expected");
+          message.guildWorldBossBattleCommand = $root.mxzg.game.GuildWorldBossBattleCommand.fromObject(object.guildWorldBossBattleCommand, long + 1);
+        }
+        if (object.guildWorldBossReceipt != null) {
+          if (!$util.isObject(object.guildWorldBossReceipt))
+            throw TypeError(".mxzg.game.Frame.guildWorldBossReceipt: object expected");
+          message.guildWorldBossReceipt = $root.mxzg.game.GuildWorldBossReceipt.fromObject(object.guildWorldBossReceipt, long + 1);
+        }
+        if (object.guildWorldBossLast != null) {
+          if (!$util.isObject(object.guildWorldBossLast))
+            throw TypeError(".mxzg.game.Frame.guildWorldBossLast: object expected");
+          message.guildWorldBossLast = $root.mxzg.game.GuildWorldBossLast.fromObject(object.guildWorldBossLast, long + 1);
+        }
+        if (object.guildWorldBossRankQuery != null) {
+          if (!$util.isObject(object.guildWorldBossRankQuery))
+            throw TypeError(".mxzg.game.Frame.guildWorldBossRankQuery: object expected");
+          message.guildWorldBossRankQuery = $root.mxzg.game.GuildWorldBossRankQuery.fromObject(object.guildWorldBossRankQuery, long + 1);
+        }
+        if (object.guildWorldBossRanking != null) {
+          if (!$util.isObject(object.guildWorldBossRanking))
+            throw TypeError(".mxzg.game.Frame.guildWorldBossRanking: object expected");
+          message.guildWorldBossRanking = $root.mxzg.game.GuildWorldBossRanking.fromObject(object.guildWorldBossRanking, long + 1);
+        }
+        if (object.guildWorldBossOpponents != null) {
+          if (!$util.isObject(object.guildWorldBossOpponents))
+            throw TypeError(".mxzg.game.Frame.guildWorldBossOpponents: object expected");
+          message.guildWorldBossOpponents = $root.mxzg.game.GuildWorldBossOpponents.fromObject(object.guildWorldBossOpponents, long + 1);
+        }
+        if (object.guildWorldBossHistory != null) {
+          if (!$util.isObject(object.guildWorldBossHistory))
+            throw TypeError(".mxzg.game.Frame.guildWorldBossHistory: object expected");
+          message.guildWorldBossHistory = $root.mxzg.game.GuildWorldBossHistory.fromObject(object.guildWorldBossHistory, long + 1);
+        }
+        if (object.guildWorldBossReplayQuery != null) {
+          if (!$util.isObject(object.guildWorldBossReplayQuery))
+            throw TypeError(".mxzg.game.Frame.guildWorldBossReplayQuery: object expected");
+          message.guildWorldBossReplayQuery = $root.mxzg.game.GuildWorldBossReplayQuery.fromObject(object.guildWorldBossReplayQuery, long + 1);
+        }
+        if (object.guildWorldBossSchedule != null) {
+          if (!$util.isObject(object.guildWorldBossSchedule))
+            throw TypeError(".mxzg.game.Frame.guildWorldBossSchedule: object expected");
+          message.guildWorldBossSchedule = $root.mxzg.game.GuildWorldBossSchedule.fromObject(object.guildWorldBossSchedule, long + 1);
+        }
+        if (object.guildWarState != null) {
+          if (!$util.isObject(object.guildWarState))
+            throw TypeError(".mxzg.game.Frame.guildWarState: object expected");
+          message.guildWarState = $root.mxzg.game.GuildWarState.fromObject(object.guildWarState, long + 1);
+        }
+        if (object.guildWarFormationCommand != null) {
+          if (!$util.isObject(object.guildWarFormationCommand))
+            throw TypeError(".mxzg.game.Frame.guildWarFormationCommand: object expected");
+          message.guildWarFormationCommand = $root.mxzg.game.GuildWarFormationCommand.fromObject(object.guildWarFormationCommand, long + 1);
+        }
+        if (object.guildWarOrderCommand != null) {
+          if (!$util.isObject(object.guildWarOrderCommand))
+            throw TypeError(".mxzg.game.Frame.guildWarOrderCommand: object expected");
+          message.guildWarOrderCommand = $root.mxzg.game.GuildWarOrderCommand.fromObject(object.guildWarOrderCommand, long + 1);
+        }
+        if (object.guildWarWriteReceipt != null) {
+          if (!$util.isObject(object.guildWarWriteReceipt))
+            throw TypeError(".mxzg.game.Frame.guildWarWriteReceipt: object expected");
+          message.guildWarWriteReceipt = $root.mxzg.game.GuildWarWriteReceipt.fromObject(object.guildWarWriteReceipt, long + 1);
+        }
+        if (object.guildWarHistoryQuery != null) {
+          if (!$util.isObject(object.guildWarHistoryQuery))
+            throw TypeError(".mxzg.game.Frame.guildWarHistoryQuery: object expected");
+          message.guildWarHistoryQuery = $root.mxzg.game.GuildWarHistoryQuery.fromObject(object.guildWarHistoryQuery, long + 1);
+        }
+        if (object.guildWarBattleResults != null) {
+          if (!$util.isObject(object.guildWarBattleResults))
+            throw TypeError(".mxzg.game.Frame.guildWarBattleResults: object expected");
+          message.guildWarBattleResults = $root.mxzg.game.GuildWarBattleResults.fromObject(object.guildWarBattleResults, long + 1);
+        }
+        if (object.guildWarReplayQuery != null) {
+          if (!$util.isObject(object.guildWarReplayQuery))
+            throw TypeError(".mxzg.game.Frame.guildWarReplayQuery: object expected");
+          message.guildWarReplayQuery = $root.mxzg.game.GuildWarReplayQuery.fromObject(object.guildWarReplayQuery, long + 1);
+        }
+        if (object.guildWarReplay != null) {
+          if (!$util.isObject(object.guildWarReplay))
+            throw TypeError(".mxzg.game.Frame.guildWarReplay: object expected");
+          message.guildWarReplay = $root.mxzg.game.GuildWarReplay.fromObject(object.guildWarReplay, long + 1);
+        }
+        if (object.guildWarChestState != null) {
+          if (!$util.isObject(object.guildWarChestState))
+            throw TypeError(".mxzg.game.Frame.guildWarChestState: object expected");
+          message.guildWarChestState = $root.mxzg.game.GuildWarChestState.fromObject(object.guildWarChestState, long + 1);
+        }
+        if (object.guildWarChestCommand != null) {
+          if (!$util.isObject(object.guildWarChestCommand))
+            throw TypeError(".mxzg.game.Frame.guildWarChestCommand: object expected");
+          message.guildWarChestCommand = $root.mxzg.game.GuildWarChestCommand.fromObject(object.guildWarChestCommand, long + 1);
+        }
+        if (object.guildWarChestReceipt != null) {
+          if (!$util.isObject(object.guildWarChestReceipt))
+            throw TypeError(".mxzg.game.Frame.guildWarChestReceipt: object expected");
+          message.guildWarChestReceipt = $root.mxzg.game.GuildWarChestReceipt.fromObject(object.guildWarChestReceipt, long + 1);
+        }
+        if (object.guildWarActiveRoad != null) {
+          if (!$util.isObject(object.guildWarActiveRoad))
+            throw TypeError(".mxzg.game.Frame.guildWarActiveRoad: object expected");
+          message.guildWarActiveRoad = $root.mxzg.game.GuildWarActiveRoad.fromObject(object.guildWarActiveRoad, long + 1);
+        }
+        if (object.guildWarMemberQuery != null) {
+          if (!$util.isObject(object.guildWarMemberQuery))
+            throw TypeError(".mxzg.game.Frame.guildWarMemberQuery: object expected");
+          message.guildWarMemberQuery = $root.mxzg.game.GuildWarMemberQuery.fromObject(object.guildWarMemberQuery, long + 1);
+        }
+        if (object.guildWarMemberDetail != null) {
+          if (!$util.isObject(object.guildWarMemberDetail))
+            throw TypeError(".mxzg.game.Frame.guildWarMemberDetail: object expected");
+          message.guildWarMemberDetail = $root.mxzg.game.GuildWarMemberDetail.fromObject(object.guildWarMemberDetail, long + 1);
         }
         return message;
       };
@@ -8300,6 +9125,171 @@ var mxzg = $root.mxzg = (() => {
           object.guildTechnologyReceipt = $root.mxzg.game.GuildTechnologyReceipt.toObject(message.guildTechnologyReceipt, options, q + 1);
           if (options.oneofs)
             object.payload = "guildTechnologyReceipt";
+        }
+        if (message.guildDungeonState != null && Object.hasOwnProperty.call(message, "guildDungeonState")) {
+          object.guildDungeonState = $root.mxzg.game.GuildDungeonState.toObject(message.guildDungeonState, options, q + 1);
+          if (options.oneofs)
+            object.payload = "guildDungeonState";
+        }
+        if (message.guildDungeonFormationSaved != null && Object.hasOwnProperty.call(message, "guildDungeonFormationSaved")) {
+          object.guildDungeonFormationSaved = $root.mxzg.game.GuildDungeonFormationSaved.toObject(message.guildDungeonFormationSaved, options, q + 1);
+          if (options.oneofs)
+            object.payload = "guildDungeonFormationSaved";
+        }
+        if (message.guildDungeonChallenge != null && Object.hasOwnProperty.call(message, "guildDungeonChallenge")) {
+          object.guildDungeonChallenge = $root.mxzg.game.GuildDungeonChallenge.toObject(message.guildDungeonChallenge, options, q + 1);
+          if (options.oneofs)
+            object.payload = "guildDungeonChallenge";
+        }
+        if (message.guildDungeonReceipt != null && Object.hasOwnProperty.call(message, "guildDungeonReceipt")) {
+          object.guildDungeonReceipt = $root.mxzg.game.GuildDungeonReceipt.toObject(message.guildDungeonReceipt, options, q + 1);
+          if (options.oneofs)
+            object.payload = "guildDungeonReceipt";
+        }
+        if (message.guildDungeonLast != null && Object.hasOwnProperty.call(message, "guildDungeonLast")) {
+          object.guildDungeonLast = $root.mxzg.game.GuildDungeonLast.toObject(message.guildDungeonLast, options, q + 1);
+          if (options.oneofs)
+            object.payload = "guildDungeonLast";
+        }
+        if (message.guildDungeonDamageRanking != null && Object.hasOwnProperty.call(message, "guildDungeonDamageRanking")) {
+          object.guildDungeonDamageRanking = $root.mxzg.game.GuildDungeonDamageRanking.toObject(message.guildDungeonDamageRanking, options, q + 1);
+          if (options.oneofs)
+            object.payload = "guildDungeonDamageRanking";
+        }
+        if (message.guildDungeonPurchase != null && Object.hasOwnProperty.call(message, "guildDungeonPurchase")) {
+          object.guildDungeonPurchase = $root.mxzg.game.GuildDungeonPurchase.toObject(message.guildDungeonPurchase, options, q + 1);
+          if (options.oneofs)
+            object.payload = "guildDungeonPurchase";
+        }
+        if (message.guildDungeonPurchaseReceipt != null && Object.hasOwnProperty.call(message, "guildDungeonPurchaseReceipt")) {
+          object.guildDungeonPurchaseReceipt = $root.mxzg.game.GuildDungeonPurchaseReceipt.toObject(message.guildDungeonPurchaseReceipt, options, q + 1);
+          if (options.oneofs)
+            object.payload = "guildDungeonPurchaseReceipt";
+        }
+        if (message.guildWorldBossState != null && Object.hasOwnProperty.call(message, "guildWorldBossState")) {
+          object.guildWorldBossState = $root.mxzg.game.GuildWorldBossState.toObject(message.guildWorldBossState, options, q + 1);
+          if (options.oneofs)
+            object.payload = "guildWorldBossState";
+        }
+        if (message.guildWorldBossFormationSaved != null && Object.hasOwnProperty.call(message, "guildWorldBossFormationSaved")) {
+          object.guildWorldBossFormationSaved = $root.mxzg.game.GuildWorldBossFormationSaved.toObject(message.guildWorldBossFormationSaved, options, q + 1);
+          if (options.oneofs)
+            object.payload = "guildWorldBossFormationSaved";
+        }
+        if (message.guildWorldBossBattleCommand != null && Object.hasOwnProperty.call(message, "guildWorldBossBattleCommand")) {
+          object.guildWorldBossBattleCommand = $root.mxzg.game.GuildWorldBossBattleCommand.toObject(message.guildWorldBossBattleCommand, options, q + 1);
+          if (options.oneofs)
+            object.payload = "guildWorldBossBattleCommand";
+        }
+        if (message.guildWorldBossReceipt != null && Object.hasOwnProperty.call(message, "guildWorldBossReceipt")) {
+          object.guildWorldBossReceipt = $root.mxzg.game.GuildWorldBossReceipt.toObject(message.guildWorldBossReceipt, options, q + 1);
+          if (options.oneofs)
+            object.payload = "guildWorldBossReceipt";
+        }
+        if (message.guildWorldBossLast != null && Object.hasOwnProperty.call(message, "guildWorldBossLast")) {
+          object.guildWorldBossLast = $root.mxzg.game.GuildWorldBossLast.toObject(message.guildWorldBossLast, options, q + 1);
+          if (options.oneofs)
+            object.payload = "guildWorldBossLast";
+        }
+        if (message.guildWorldBossRankQuery != null && Object.hasOwnProperty.call(message, "guildWorldBossRankQuery")) {
+          object.guildWorldBossRankQuery = $root.mxzg.game.GuildWorldBossRankQuery.toObject(message.guildWorldBossRankQuery, options, q + 1);
+          if (options.oneofs)
+            object.payload = "guildWorldBossRankQuery";
+        }
+        if (message.guildWorldBossRanking != null && Object.hasOwnProperty.call(message, "guildWorldBossRanking")) {
+          object.guildWorldBossRanking = $root.mxzg.game.GuildWorldBossRanking.toObject(message.guildWorldBossRanking, options, q + 1);
+          if (options.oneofs)
+            object.payload = "guildWorldBossRanking";
+        }
+        if (message.guildWorldBossOpponents != null && Object.hasOwnProperty.call(message, "guildWorldBossOpponents")) {
+          object.guildWorldBossOpponents = $root.mxzg.game.GuildWorldBossOpponents.toObject(message.guildWorldBossOpponents, options, q + 1);
+          if (options.oneofs)
+            object.payload = "guildWorldBossOpponents";
+        }
+        if (message.guildWorldBossHistory != null && Object.hasOwnProperty.call(message, "guildWorldBossHistory")) {
+          object.guildWorldBossHistory = $root.mxzg.game.GuildWorldBossHistory.toObject(message.guildWorldBossHistory, options, q + 1);
+          if (options.oneofs)
+            object.payload = "guildWorldBossHistory";
+        }
+        if (message.guildWorldBossReplayQuery != null && Object.hasOwnProperty.call(message, "guildWorldBossReplayQuery")) {
+          object.guildWorldBossReplayQuery = $root.mxzg.game.GuildWorldBossReplayQuery.toObject(message.guildWorldBossReplayQuery, options, q + 1);
+          if (options.oneofs)
+            object.payload = "guildWorldBossReplayQuery";
+        }
+        if (message.guildWorldBossSchedule != null && Object.hasOwnProperty.call(message, "guildWorldBossSchedule")) {
+          object.guildWorldBossSchedule = $root.mxzg.game.GuildWorldBossSchedule.toObject(message.guildWorldBossSchedule, options, q + 1);
+          if (options.oneofs)
+            object.payload = "guildWorldBossSchedule";
+        }
+        if (message.guildWarState != null && Object.hasOwnProperty.call(message, "guildWarState")) {
+          object.guildWarState = $root.mxzg.game.GuildWarState.toObject(message.guildWarState, options, q + 1);
+          if (options.oneofs)
+            object.payload = "guildWarState";
+        }
+        if (message.guildWarFormationCommand != null && Object.hasOwnProperty.call(message, "guildWarFormationCommand")) {
+          object.guildWarFormationCommand = $root.mxzg.game.GuildWarFormationCommand.toObject(message.guildWarFormationCommand, options, q + 1);
+          if (options.oneofs)
+            object.payload = "guildWarFormationCommand";
+        }
+        if (message.guildWarOrderCommand != null && Object.hasOwnProperty.call(message, "guildWarOrderCommand")) {
+          object.guildWarOrderCommand = $root.mxzg.game.GuildWarOrderCommand.toObject(message.guildWarOrderCommand, options, q + 1);
+          if (options.oneofs)
+            object.payload = "guildWarOrderCommand";
+        }
+        if (message.guildWarWriteReceipt != null && Object.hasOwnProperty.call(message, "guildWarWriteReceipt")) {
+          object.guildWarWriteReceipt = $root.mxzg.game.GuildWarWriteReceipt.toObject(message.guildWarWriteReceipt, options, q + 1);
+          if (options.oneofs)
+            object.payload = "guildWarWriteReceipt";
+        }
+        if (message.guildWarHistoryQuery != null && Object.hasOwnProperty.call(message, "guildWarHistoryQuery")) {
+          object.guildWarHistoryQuery = $root.mxzg.game.GuildWarHistoryQuery.toObject(message.guildWarHistoryQuery, options, q + 1);
+          if (options.oneofs)
+            object.payload = "guildWarHistoryQuery";
+        }
+        if (message.guildWarBattleResults != null && Object.hasOwnProperty.call(message, "guildWarBattleResults")) {
+          object.guildWarBattleResults = $root.mxzg.game.GuildWarBattleResults.toObject(message.guildWarBattleResults, options, q + 1);
+          if (options.oneofs)
+            object.payload = "guildWarBattleResults";
+        }
+        if (message.guildWarReplayQuery != null && Object.hasOwnProperty.call(message, "guildWarReplayQuery")) {
+          object.guildWarReplayQuery = $root.mxzg.game.GuildWarReplayQuery.toObject(message.guildWarReplayQuery, options, q + 1);
+          if (options.oneofs)
+            object.payload = "guildWarReplayQuery";
+        }
+        if (message.guildWarReplay != null && Object.hasOwnProperty.call(message, "guildWarReplay")) {
+          object.guildWarReplay = $root.mxzg.game.GuildWarReplay.toObject(message.guildWarReplay, options, q + 1);
+          if (options.oneofs)
+            object.payload = "guildWarReplay";
+        }
+        if (message.guildWarChestState != null && Object.hasOwnProperty.call(message, "guildWarChestState")) {
+          object.guildWarChestState = $root.mxzg.game.GuildWarChestState.toObject(message.guildWarChestState, options, q + 1);
+          if (options.oneofs)
+            object.payload = "guildWarChestState";
+        }
+        if (message.guildWarChestCommand != null && Object.hasOwnProperty.call(message, "guildWarChestCommand")) {
+          object.guildWarChestCommand = $root.mxzg.game.GuildWarChestCommand.toObject(message.guildWarChestCommand, options, q + 1);
+          if (options.oneofs)
+            object.payload = "guildWarChestCommand";
+        }
+        if (message.guildWarChestReceipt != null && Object.hasOwnProperty.call(message, "guildWarChestReceipt")) {
+          object.guildWarChestReceipt = $root.mxzg.game.GuildWarChestReceipt.toObject(message.guildWarChestReceipt, options, q + 1);
+          if (options.oneofs)
+            object.payload = "guildWarChestReceipt";
+        }
+        if (message.guildWarActiveRoad != null && Object.hasOwnProperty.call(message, "guildWarActiveRoad")) {
+          object.guildWarActiveRoad = $root.mxzg.game.GuildWarActiveRoad.toObject(message.guildWarActiveRoad, options, q + 1);
+          if (options.oneofs)
+            object.payload = "guildWarActiveRoad";
+        }
+        if (message.guildWarMemberQuery != null && Object.hasOwnProperty.call(message, "guildWarMemberQuery")) {
+          object.guildWarMemberQuery = $root.mxzg.game.GuildWarMemberQuery.toObject(message.guildWarMemberQuery, options, q + 1);
+          if (options.oneofs)
+            object.payload = "guildWarMemberQuery";
+        }
+        if (message.guildWarMemberDetail != null && Object.hasOwnProperty.call(message, "guildWarMemberDetail")) {
+          object.guildWarMemberDetail = $root.mxzg.game.GuildWarMemberDetail.toObject(message.guildWarMemberDetail, options, q + 1);
+          if (options.oneofs)
+            object.payload = "guildWarMemberDetail";
         }
         return object;
       };
@@ -18437,6 +19427,7 @@ var mxzg = $root.mxzg = (() => {
       GuildChangeRequest.prototype.name = "";
       GuildChangeRequest.prototype.description = "";
       GuildChangeRequest.prototype.badgeId = 0;
+      GuildChangeRequest.prototype.memberId = "";
       GuildChangeRequest.create = function create(properties) {
         return new GuildChangeRequest(properties);
       };
@@ -18480,6 +19471,11 @@ var mxzg = $root.mxzg = (() => {
             /* id 7, wireType 0 =*/
             56
           ).uint32(message.badgeId);
+        if (message.memberId != null && Object.hasOwnProperty.call(message, "memberId"))
+          writer.uint32(
+            /* id 8, wireType 2 =*/
+            66
+          ).string(message.memberId);
         return writer;
       };
       GuildChangeRequest.decode = function decode(reader, length, error, long) {
@@ -18533,6 +19529,10 @@ var mxzg = $root.mxzg = (() => {
               message.badgeId = reader.uint32();
               break;
             }
+            case 8: {
+              message.memberId = reader.string();
+              break;
+            }
             default:
               reader.skipType(tag & 7, long);
               break;
@@ -18580,6 +19580,10 @@ var mxzg = $root.mxzg = (() => {
           if (!$util.isInteger(message.badgeId))
             return "badgeId: integer expected";
         }
+        if (message.memberId != null && Object.hasOwnProperty.call(message, "memberId")) {
+          if (!$util.isString(message.memberId))
+            return "memberId: string expected";
+        }
         return null;
       };
       GuildChangeRequest.fromObject = function fromObject(object, long) {
@@ -18606,6 +19610,8 @@ var mxzg = $root.mxzg = (() => {
           message.description = String(object.description);
         if (object.badgeId != null)
           message.badgeId = object.badgeId >>> 0;
+        if (object.memberId != null)
+          message.memberId = String(object.memberId);
         return message;
       };
       GuildChangeRequest.toObject = function toObject(message, options, q) {
@@ -18624,6 +19630,7 @@ var mxzg = $root.mxzg = (() => {
           object.name = "";
           object.description = "";
           object.badgeId = 0;
+          object.memberId = "";
         }
         if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
           object.requestId = message.requestId;
@@ -18639,6 +19646,8 @@ var mxzg = $root.mxzg = (() => {
           object.description = message.description;
         if (message.badgeId != null && Object.hasOwnProperty.call(message, "badgeId"))
           object.badgeId = message.badgeId;
+        if (message.memberId != null && Object.hasOwnProperty.call(message, "memberId"))
+          object.memberId = message.memberId;
         return object;
       };
       GuildChangeRequest.prototype.toJSON = function toJSON() {
@@ -18932,6 +19941,7 @@ var mxzg = $root.mxzg = (() => {
       GuildMember.prototype.headId = 0;
       GuildMember.prototype.borderId = 0;
       GuildMember.prototype.power = 0;
+      GuildMember.prototype.deputy = false;
       GuildMember.create = function create(properties) {
         return new GuildMember(properties);
       };
@@ -18973,6 +19983,11 @@ var mxzg = $root.mxzg = (() => {
             /* id 7, wireType 0 =*/
             56
           ).uint32(message.power);
+        if (message.deputy != null && Object.hasOwnProperty.call(message, "deputy"))
+          writer.uint32(
+            /* id 8, wireType 0 =*/
+            64
+          ).bool(message.deputy);
         return writer;
       };
       GuildMember.decode = function decode(reader, length, error, long) {
@@ -19026,6 +20041,10 @@ var mxzg = $root.mxzg = (() => {
               message.power = reader.uint32();
               break;
             }
+            case 8: {
+              message.deputy = reader.bool();
+              break;
+            }
             default:
               reader.skipType(tag & 7, long);
               break;
@@ -19073,6 +20092,10 @@ var mxzg = $root.mxzg = (() => {
           if (!$util.isInteger(message.power))
             return "power: integer expected";
         }
+        if (message.deputy != null && Object.hasOwnProperty.call(message, "deputy")) {
+          if (typeof message.deputy !== "boolean")
+            return "deputy: boolean expected";
+        }
         return null;
       };
       GuildMember.fromObject = function fromObject(object, long) {
@@ -19099,6 +20122,8 @@ var mxzg = $root.mxzg = (() => {
           message.borderId = object.borderId >>> 0;
         if (object.power != null)
           message.power = object.power >>> 0;
+        if (object.deputy != null)
+          message.deputy = Boolean(object.deputy);
         return message;
       };
       GuildMember.toObject = function toObject(message, options, q) {
@@ -19117,6 +20142,7 @@ var mxzg = $root.mxzg = (() => {
           object.headId = 0;
           object.borderId = 0;
           object.power = 0;
+          object.deputy = false;
         }
         if (message.id != null && Object.hasOwnProperty.call(message, "id"))
           object.id = message.id;
@@ -19132,6 +20158,8 @@ var mxzg = $root.mxzg = (() => {
           object.borderId = message.borderId;
         if (message.power != null && Object.hasOwnProperty.call(message, "power"))
           object.power = message.power;
+        if (message.deputy != null && Object.hasOwnProperty.call(message, "deputy"))
+          object.deputy = message.deputy;
         return object;
       };
       GuildMember.prototype.toJSON = function toJSON() {
@@ -22529,6 +23557,13285 @@ var mxzg = $root.mxzg = (() => {
         return typeUrlPrefix + "/mxzg.game.GuildTechnologyReceipt";
       };
       return GuildTechnologyReceipt;
+    })();
+    game.GuildDungeonState = (function() {
+      function GuildDungeonState(properties) {
+        this.stages = [];
+        this.battleRewards = [];
+        this.killRewards = [];
+        this.topDamage = [];
+        this.rankRewards = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildDungeonState.prototype.guildId = "";
+      GuildDungeonState.prototype.version = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildDungeonState.prototype.boss = null;
+      GuildDungeonState.prototype.usedAttempts = 0;
+      GuildDungeonState.prototype.remainingAttempts = 0;
+      GuildDungeonState.prototype.resetAtSeconds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildDungeonState.prototype.formation = null;
+      GuildDungeonState.prototype.challengeOpen = false;
+      GuildDungeonState.prototype.stages = $util.emptyArray;
+      GuildDungeonState.prototype.battleRewards = $util.emptyArray;
+      GuildDungeonState.prototype.killRewards = $util.emptyArray;
+      GuildDungeonState.prototype.topDamage = $util.emptyArray;
+      GuildDungeonState.prototype.rankRewards = $util.emptyArray;
+      GuildDungeonState.prototype.purchasedAttempts = 0;
+      GuildDungeonState.prototype.remainingPurchases = 0;
+      GuildDungeonState.prototype.nextPurchaseDiamonds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildDungeonState.prototype.remainingFreeAttempts = 0;
+      GuildDungeonState.create = function create(properties) {
+        return new GuildDungeonState(properties);
+      };
+      GuildDungeonState.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.guildId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).int64(message.version);
+        $root.mxzg.game.GuildDungeonBoss.encode(message.boss, writer.uint32(
+          /* id 3, wireType 2 =*/
+          26
+        ).fork(), q + 1).ldelim();
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).uint32(message.usedAttempts);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).uint32(message.remainingAttempts);
+        writer.uint32(
+          /* id 6, wireType 0 =*/
+          48
+        ).int64(message.resetAtSeconds);
+        $root.mxzg.game.GuildDungeonFormation.encode(message.formation, writer.uint32(
+          /* id 7, wireType 2 =*/
+          58
+        ).fork(), q + 1).ldelim();
+        writer.uint32(
+          /* id 8, wireType 0 =*/
+          64
+        ).bool(message.challengeOpen);
+        if (message.stages != null && message.stages.length)
+          for (let i = 0; i < message.stages.length; ++i)
+            $root.mxzg.game.GuildDungeonStage.encode(message.stages[i], writer.uint32(
+              /* id 9, wireType 2 =*/
+              74
+            ).fork(), q + 1).ldelim();
+        if (message.battleRewards != null && message.battleRewards.length)
+          for (let i = 0; i < message.battleRewards.length; ++i)
+            $root.mxzg.game.ChapterReward.encode(message.battleRewards[i], writer.uint32(
+              /* id 10, wireType 2 =*/
+              82
+            ).fork(), q + 1).ldelim();
+        if (message.killRewards != null && message.killRewards.length)
+          for (let i = 0; i < message.killRewards.length; ++i)
+            $root.mxzg.game.ChapterReward.encode(message.killRewards[i], writer.uint32(
+              /* id 11, wireType 2 =*/
+              90
+            ).fork(), q + 1).ldelim();
+        if (message.topDamage != null && message.topDamage.length)
+          for (let i = 0; i < message.topDamage.length; ++i)
+            $root.mxzg.game.GuildDungeonDamageRank.encode(message.topDamage[i], writer.uint32(
+              /* id 12, wireType 2 =*/
+              98
+            ).fork(), q + 1).ldelim();
+        if (message.rankRewards != null && message.rankRewards.length)
+          for (let i = 0; i < message.rankRewards.length; ++i)
+            $root.mxzg.game.GuildDungeonRankReward.encode(message.rankRewards[i], writer.uint32(
+              /* id 13, wireType 2 =*/
+              106
+            ).fork(), q + 1).ldelim();
+        if (message.purchasedAttempts != null && Object.hasOwnProperty.call(message, "purchasedAttempts"))
+          writer.uint32(
+            /* id 14, wireType 0 =*/
+            112
+          ).uint32(message.purchasedAttempts);
+        if (message.remainingPurchases != null && Object.hasOwnProperty.call(message, "remainingPurchases"))
+          writer.uint32(
+            /* id 15, wireType 0 =*/
+            120
+          ).uint32(message.remainingPurchases);
+        if (message.nextPurchaseDiamonds != null && Object.hasOwnProperty.call(message, "nextPurchaseDiamonds"))
+          writer.uint32(
+            /* id 16, wireType 0 =*/
+            128
+          ).int64(message.nextPurchaseDiamonds);
+        if (message.remainingFreeAttempts != null && Object.hasOwnProperty.call(message, "remainingFreeAttempts"))
+          writer.uint32(
+            /* id 17, wireType 0 =*/
+            136
+          ).uint32(message.remainingFreeAttempts);
+        return writer;
+      };
+      GuildDungeonState.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildDungeonState();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.guildId = reader.string();
+              break;
+            }
+            case 2: {
+              message.version = reader.int64();
+              break;
+            }
+            case 3: {
+              message.boss = $root.mxzg.game.GuildDungeonBoss.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 4: {
+              message.usedAttempts = reader.uint32();
+              break;
+            }
+            case 5: {
+              message.remainingAttempts = reader.uint32();
+              break;
+            }
+            case 6: {
+              message.resetAtSeconds = reader.int64();
+              break;
+            }
+            case 7: {
+              message.formation = $root.mxzg.game.GuildDungeonFormation.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 8: {
+              message.challengeOpen = reader.bool();
+              break;
+            }
+            case 9: {
+              if (!(message.stages && message.stages.length))
+                message.stages = [];
+              message.stages.push($root.mxzg.game.GuildDungeonStage.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 10: {
+              if (!(message.battleRewards && message.battleRewards.length))
+                message.battleRewards = [];
+              message.battleRewards.push($root.mxzg.game.ChapterReward.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 11: {
+              if (!(message.killRewards && message.killRewards.length))
+                message.killRewards = [];
+              message.killRewards.push($root.mxzg.game.ChapterReward.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 12: {
+              if (!(message.topDamage && message.topDamage.length))
+                message.topDamage = [];
+              message.topDamage.push($root.mxzg.game.GuildDungeonDamageRank.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 13: {
+              if (!(message.rankRewards && message.rankRewards.length))
+                message.rankRewards = [];
+              message.rankRewards.push($root.mxzg.game.GuildDungeonRankReward.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 14: {
+              message.purchasedAttempts = reader.uint32();
+              break;
+            }
+            case 15: {
+              message.remainingPurchases = reader.uint32();
+              break;
+            }
+            case 16: {
+              message.nextPurchaseDiamonds = reader.int64();
+              break;
+            }
+            case 17: {
+              message.remainingFreeAttempts = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "guildId"))
+          throw $util.ProtocolError("missing required 'guildId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "version"))
+          throw $util.ProtocolError("missing required 'version'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "boss"))
+          throw $util.ProtocolError("missing required 'boss'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "usedAttempts"))
+          throw $util.ProtocolError("missing required 'usedAttempts'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "remainingAttempts"))
+          throw $util.ProtocolError("missing required 'remainingAttempts'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "resetAtSeconds"))
+          throw $util.ProtocolError("missing required 'resetAtSeconds'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "formation"))
+          throw $util.ProtocolError("missing required 'formation'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "challengeOpen"))
+          throw $util.ProtocolError("missing required 'challengeOpen'", { instance: message });
+        return message;
+      };
+      GuildDungeonState.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.guildId))
+          return "guildId: string expected";
+        if (!$util.isInteger(message.version) && !(message.version && $util.isInteger(message.version.low) && $util.isInteger(message.version.high)))
+          return "version: integer|Long expected";
+        {
+          let error = $root.mxzg.game.GuildDungeonBoss.verify(message.boss, long + 1);
+          if (error)
+            return "boss." + error;
+        }
+        if (!$util.isInteger(message.usedAttempts))
+          return "usedAttempts: integer expected";
+        if (!$util.isInteger(message.remainingAttempts))
+          return "remainingAttempts: integer expected";
+        if (!$util.isInteger(message.resetAtSeconds) && !(message.resetAtSeconds && $util.isInteger(message.resetAtSeconds.low) && $util.isInteger(message.resetAtSeconds.high)))
+          return "resetAtSeconds: integer|Long expected";
+        {
+          let error = $root.mxzg.game.GuildDungeonFormation.verify(message.formation, long + 1);
+          if (error)
+            return "formation." + error;
+        }
+        if (typeof message.challengeOpen !== "boolean")
+          return "challengeOpen: boolean expected";
+        if (message.stages != null && Object.hasOwnProperty.call(message, "stages")) {
+          if (!Array.isArray(message.stages))
+            return "stages: array expected";
+          for (let i = 0; i < message.stages.length; ++i) {
+            let error = $root.mxzg.game.GuildDungeonStage.verify(message.stages[i], long + 1);
+            if (error)
+              return "stages." + error;
+          }
+        }
+        if (message.battleRewards != null && Object.hasOwnProperty.call(message, "battleRewards")) {
+          if (!Array.isArray(message.battleRewards))
+            return "battleRewards: array expected";
+          for (let i = 0; i < message.battleRewards.length; ++i) {
+            let error = $root.mxzg.game.ChapterReward.verify(message.battleRewards[i], long + 1);
+            if (error)
+              return "battleRewards." + error;
+          }
+        }
+        if (message.killRewards != null && Object.hasOwnProperty.call(message, "killRewards")) {
+          if (!Array.isArray(message.killRewards))
+            return "killRewards: array expected";
+          for (let i = 0; i < message.killRewards.length; ++i) {
+            let error = $root.mxzg.game.ChapterReward.verify(message.killRewards[i], long + 1);
+            if (error)
+              return "killRewards." + error;
+          }
+        }
+        if (message.topDamage != null && Object.hasOwnProperty.call(message, "topDamage")) {
+          if (!Array.isArray(message.topDamage))
+            return "topDamage: array expected";
+          for (let i = 0; i < message.topDamage.length; ++i) {
+            let error = $root.mxzg.game.GuildDungeonDamageRank.verify(message.topDamage[i], long + 1);
+            if (error)
+              return "topDamage." + error;
+          }
+        }
+        if (message.rankRewards != null && Object.hasOwnProperty.call(message, "rankRewards")) {
+          if (!Array.isArray(message.rankRewards))
+            return "rankRewards: array expected";
+          for (let i = 0; i < message.rankRewards.length; ++i) {
+            let error = $root.mxzg.game.GuildDungeonRankReward.verify(message.rankRewards[i], long + 1);
+            if (error)
+              return "rankRewards." + error;
+          }
+        }
+        if (message.purchasedAttempts != null && Object.hasOwnProperty.call(message, "purchasedAttempts")) {
+          if (!$util.isInteger(message.purchasedAttempts))
+            return "purchasedAttempts: integer expected";
+        }
+        if (message.remainingPurchases != null && Object.hasOwnProperty.call(message, "remainingPurchases")) {
+          if (!$util.isInteger(message.remainingPurchases))
+            return "remainingPurchases: integer expected";
+        }
+        if (message.nextPurchaseDiamonds != null && Object.hasOwnProperty.call(message, "nextPurchaseDiamonds")) {
+          if (!$util.isInteger(message.nextPurchaseDiamonds) && !(message.nextPurchaseDiamonds && $util.isInteger(message.nextPurchaseDiamonds.low) && $util.isInteger(message.nextPurchaseDiamonds.high)))
+            return "nextPurchaseDiamonds: integer|Long expected";
+        }
+        if (message.remainingFreeAttempts != null && Object.hasOwnProperty.call(message, "remainingFreeAttempts")) {
+          if (!$util.isInteger(message.remainingFreeAttempts))
+            return "remainingFreeAttempts: integer expected";
+        }
+        return null;
+      };
+      GuildDungeonState.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildDungeonState)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildDungeonState: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildDungeonState();
+        if (object.guildId != null)
+          message.guildId = String(object.guildId);
+        if (object.version != null) {
+          if ($util.Long)
+            message.version = $util.Long.fromValue(object.version, false);
+          else if (typeof object.version === "string")
+            message.version = parseInt(object.version, 10);
+          else if (typeof object.version === "number")
+            message.version = object.version;
+          else if (typeof object.version === "object")
+            message.version = new $util.LongBits(object.version.low >>> 0, object.version.high >>> 0).toNumber();
+        }
+        if (object.boss != null) {
+          if (!$util.isObject(object.boss))
+            throw TypeError(".mxzg.game.GuildDungeonState.boss: object expected");
+          message.boss = $root.mxzg.game.GuildDungeonBoss.fromObject(object.boss, long + 1);
+        }
+        if (object.usedAttempts != null)
+          message.usedAttempts = object.usedAttempts >>> 0;
+        if (object.remainingAttempts != null)
+          message.remainingAttempts = object.remainingAttempts >>> 0;
+        if (object.resetAtSeconds != null) {
+          if ($util.Long)
+            message.resetAtSeconds = $util.Long.fromValue(object.resetAtSeconds, false);
+          else if (typeof object.resetAtSeconds === "string")
+            message.resetAtSeconds = parseInt(object.resetAtSeconds, 10);
+          else if (typeof object.resetAtSeconds === "number")
+            message.resetAtSeconds = object.resetAtSeconds;
+          else if (typeof object.resetAtSeconds === "object")
+            message.resetAtSeconds = new $util.LongBits(object.resetAtSeconds.low >>> 0, object.resetAtSeconds.high >>> 0).toNumber();
+        }
+        if (object.formation != null) {
+          if (!$util.isObject(object.formation))
+            throw TypeError(".mxzg.game.GuildDungeonState.formation: object expected");
+          message.formation = $root.mxzg.game.GuildDungeonFormation.fromObject(object.formation, long + 1);
+        }
+        if (object.challengeOpen != null)
+          message.challengeOpen = Boolean(object.challengeOpen);
+        if (object.stages) {
+          if (!Array.isArray(object.stages))
+            throw TypeError(".mxzg.game.GuildDungeonState.stages: array expected");
+          message.stages = [];
+          for (let i = 0; i < object.stages.length; ++i) {
+            if (!$util.isObject(object.stages[i]))
+              throw TypeError(".mxzg.game.GuildDungeonState.stages: object expected");
+            message.stages[i] = $root.mxzg.game.GuildDungeonStage.fromObject(object.stages[i], long + 1);
+          }
+        }
+        if (object.battleRewards) {
+          if (!Array.isArray(object.battleRewards))
+            throw TypeError(".mxzg.game.GuildDungeonState.battleRewards: array expected");
+          message.battleRewards = [];
+          for (let i = 0; i < object.battleRewards.length; ++i) {
+            if (!$util.isObject(object.battleRewards[i]))
+              throw TypeError(".mxzg.game.GuildDungeonState.battleRewards: object expected");
+            message.battleRewards[i] = $root.mxzg.game.ChapterReward.fromObject(object.battleRewards[i], long + 1);
+          }
+        }
+        if (object.killRewards) {
+          if (!Array.isArray(object.killRewards))
+            throw TypeError(".mxzg.game.GuildDungeonState.killRewards: array expected");
+          message.killRewards = [];
+          for (let i = 0; i < object.killRewards.length; ++i) {
+            if (!$util.isObject(object.killRewards[i]))
+              throw TypeError(".mxzg.game.GuildDungeonState.killRewards: object expected");
+            message.killRewards[i] = $root.mxzg.game.ChapterReward.fromObject(object.killRewards[i], long + 1);
+          }
+        }
+        if (object.topDamage) {
+          if (!Array.isArray(object.topDamage))
+            throw TypeError(".mxzg.game.GuildDungeonState.topDamage: array expected");
+          message.topDamage = [];
+          for (let i = 0; i < object.topDamage.length; ++i) {
+            if (!$util.isObject(object.topDamage[i]))
+              throw TypeError(".mxzg.game.GuildDungeonState.topDamage: object expected");
+            message.topDamage[i] = $root.mxzg.game.GuildDungeonDamageRank.fromObject(object.topDamage[i], long + 1);
+          }
+        }
+        if (object.rankRewards) {
+          if (!Array.isArray(object.rankRewards))
+            throw TypeError(".mxzg.game.GuildDungeonState.rankRewards: array expected");
+          message.rankRewards = [];
+          for (let i = 0; i < object.rankRewards.length; ++i) {
+            if (!$util.isObject(object.rankRewards[i]))
+              throw TypeError(".mxzg.game.GuildDungeonState.rankRewards: object expected");
+            message.rankRewards[i] = $root.mxzg.game.GuildDungeonRankReward.fromObject(object.rankRewards[i], long + 1);
+          }
+        }
+        if (object.purchasedAttempts != null)
+          message.purchasedAttempts = object.purchasedAttempts >>> 0;
+        if (object.remainingPurchases != null)
+          message.remainingPurchases = object.remainingPurchases >>> 0;
+        if (object.nextPurchaseDiamonds != null) {
+          if ($util.Long)
+            message.nextPurchaseDiamonds = $util.Long.fromValue(object.nextPurchaseDiamonds, false);
+          else if (typeof object.nextPurchaseDiamonds === "string")
+            message.nextPurchaseDiamonds = parseInt(object.nextPurchaseDiamonds, 10);
+          else if (typeof object.nextPurchaseDiamonds === "number")
+            message.nextPurchaseDiamonds = object.nextPurchaseDiamonds;
+          else if (typeof object.nextPurchaseDiamonds === "object")
+            message.nextPurchaseDiamonds = new $util.LongBits(object.nextPurchaseDiamonds.low >>> 0, object.nextPurchaseDiamonds.high >>> 0).toNumber();
+        }
+        if (object.remainingFreeAttempts != null)
+          message.remainingFreeAttempts = object.remainingFreeAttempts >>> 0;
+        return message;
+      };
+      GuildDungeonState.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults) {
+          object.stages = [];
+          object.battleRewards = [];
+          object.killRewards = [];
+          object.topDamage = [];
+          object.rankRewards = [];
+        }
+        if (options.defaults) {
+          object.guildId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.version = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.version = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.boss = null;
+          object.usedAttempts = 0;
+          object.remainingAttempts = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.resetAtSeconds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.resetAtSeconds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.formation = null;
+          object.challengeOpen = false;
+          object.purchasedAttempts = 0;
+          object.remainingPurchases = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.nextPurchaseDiamonds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.nextPurchaseDiamonds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.remainingFreeAttempts = 0;
+        }
+        if (message.guildId != null && Object.hasOwnProperty.call(message, "guildId"))
+          object.guildId = message.guildId;
+        if (message.version != null && Object.hasOwnProperty.call(message, "version"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.version = typeof message.version === "number" ? BigInt(message.version) : $util.Long.fromBits(message.version.low >>> 0, message.version.high >>> 0, false).toBigInt();
+          else if (typeof message.version === "number")
+            object.version = options.longs === String ? String(message.version) : message.version;
+          else
+            object.version = options.longs === String ? $util.Long.prototype.toString.call(message.version) : options.longs === Number ? new $util.LongBits(message.version.low >>> 0, message.version.high >>> 0).toNumber() : message.version;
+        if (message.boss != null && Object.hasOwnProperty.call(message, "boss"))
+          object.boss = $root.mxzg.game.GuildDungeonBoss.toObject(message.boss, options, q + 1);
+        if (message.usedAttempts != null && Object.hasOwnProperty.call(message, "usedAttempts"))
+          object.usedAttempts = message.usedAttempts;
+        if (message.remainingAttempts != null && Object.hasOwnProperty.call(message, "remainingAttempts"))
+          object.remainingAttempts = message.remainingAttempts;
+        if (message.resetAtSeconds != null && Object.hasOwnProperty.call(message, "resetAtSeconds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.resetAtSeconds = typeof message.resetAtSeconds === "number" ? BigInt(message.resetAtSeconds) : $util.Long.fromBits(message.resetAtSeconds.low >>> 0, message.resetAtSeconds.high >>> 0, false).toBigInt();
+          else if (typeof message.resetAtSeconds === "number")
+            object.resetAtSeconds = options.longs === String ? String(message.resetAtSeconds) : message.resetAtSeconds;
+          else
+            object.resetAtSeconds = options.longs === String ? $util.Long.prototype.toString.call(message.resetAtSeconds) : options.longs === Number ? new $util.LongBits(message.resetAtSeconds.low >>> 0, message.resetAtSeconds.high >>> 0).toNumber() : message.resetAtSeconds;
+        if (message.formation != null && Object.hasOwnProperty.call(message, "formation"))
+          object.formation = $root.mxzg.game.GuildDungeonFormation.toObject(message.formation, options, q + 1);
+        if (message.challengeOpen != null && Object.hasOwnProperty.call(message, "challengeOpen"))
+          object.challengeOpen = message.challengeOpen;
+        if (message.stages && message.stages.length) {
+          object.stages = [];
+          for (let j = 0; j < message.stages.length; ++j)
+            object.stages[j] = $root.mxzg.game.GuildDungeonStage.toObject(message.stages[j], options, q + 1);
+        }
+        if (message.battleRewards && message.battleRewards.length) {
+          object.battleRewards = [];
+          for (let j = 0; j < message.battleRewards.length; ++j)
+            object.battleRewards[j] = $root.mxzg.game.ChapterReward.toObject(message.battleRewards[j], options, q + 1);
+        }
+        if (message.killRewards && message.killRewards.length) {
+          object.killRewards = [];
+          for (let j = 0; j < message.killRewards.length; ++j)
+            object.killRewards[j] = $root.mxzg.game.ChapterReward.toObject(message.killRewards[j], options, q + 1);
+        }
+        if (message.topDamage && message.topDamage.length) {
+          object.topDamage = [];
+          for (let j = 0; j < message.topDamage.length; ++j)
+            object.topDamage[j] = $root.mxzg.game.GuildDungeonDamageRank.toObject(message.topDamage[j], options, q + 1);
+        }
+        if (message.rankRewards && message.rankRewards.length) {
+          object.rankRewards = [];
+          for (let j = 0; j < message.rankRewards.length; ++j)
+            object.rankRewards[j] = $root.mxzg.game.GuildDungeonRankReward.toObject(message.rankRewards[j], options, q + 1);
+        }
+        if (message.purchasedAttempts != null && Object.hasOwnProperty.call(message, "purchasedAttempts"))
+          object.purchasedAttempts = message.purchasedAttempts;
+        if (message.remainingPurchases != null && Object.hasOwnProperty.call(message, "remainingPurchases"))
+          object.remainingPurchases = message.remainingPurchases;
+        if (message.nextPurchaseDiamonds != null && Object.hasOwnProperty.call(message, "nextPurchaseDiamonds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.nextPurchaseDiamonds = typeof message.nextPurchaseDiamonds === "number" ? BigInt(message.nextPurchaseDiamonds) : $util.Long.fromBits(message.nextPurchaseDiamonds.low >>> 0, message.nextPurchaseDiamonds.high >>> 0, false).toBigInt();
+          else if (typeof message.nextPurchaseDiamonds === "number")
+            object.nextPurchaseDiamonds = options.longs === String ? String(message.nextPurchaseDiamonds) : message.nextPurchaseDiamonds;
+          else
+            object.nextPurchaseDiamonds = options.longs === String ? $util.Long.prototype.toString.call(message.nextPurchaseDiamonds) : options.longs === Number ? new $util.LongBits(message.nextPurchaseDiamonds.low >>> 0, message.nextPurchaseDiamonds.high >>> 0).toNumber() : message.nextPurchaseDiamonds;
+        if (message.remainingFreeAttempts != null && Object.hasOwnProperty.call(message, "remainingFreeAttempts"))
+          object.remainingFreeAttempts = message.remainingFreeAttempts;
+        return object;
+      };
+      GuildDungeonState.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildDungeonState.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildDungeonState";
+      };
+      return GuildDungeonState;
+    })();
+    game.GuildDungeonStage = (function() {
+      function GuildDungeonStage(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildDungeonStage.prototype.id = 0;
+      GuildDungeonStage.prototype.templateId = 0;
+      GuildDungeonStage.prototype.level = 0;
+      GuildDungeonStage.prototype.star = 0;
+      GuildDungeonStage.prototype.status = "";
+      GuildDungeonStage.create = function create(properties) {
+        return new GuildDungeonStage(properties);
+      };
+      GuildDungeonStage.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).uint32(message.id);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.templateId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.level);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).uint32(message.star);
+        writer.uint32(
+          /* id 5, wireType 2 =*/
+          42
+        ).string(message.status);
+        return writer;
+      };
+      GuildDungeonStage.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildDungeonStage();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.id = reader.uint32();
+              break;
+            }
+            case 2: {
+              message.templateId = reader.uint32();
+              break;
+            }
+            case 3: {
+              message.level = reader.uint32();
+              break;
+            }
+            case 4: {
+              message.star = reader.uint32();
+              break;
+            }
+            case 5: {
+              message.status = reader.string();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "id"))
+          throw $util.ProtocolError("missing required 'id'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "templateId"))
+          throw $util.ProtocolError("missing required 'templateId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "level"))
+          throw $util.ProtocolError("missing required 'level'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "star"))
+          throw $util.ProtocolError("missing required 'star'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "status"))
+          throw $util.ProtocolError("missing required 'status'", { instance: message });
+        return message;
+      };
+      GuildDungeonStage.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.id))
+          return "id: integer expected";
+        if (!$util.isInteger(message.templateId))
+          return "templateId: integer expected";
+        if (!$util.isInteger(message.level))
+          return "level: integer expected";
+        if (!$util.isInteger(message.star))
+          return "star: integer expected";
+        if (!$util.isString(message.status))
+          return "status: string expected";
+        return null;
+      };
+      GuildDungeonStage.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildDungeonStage)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildDungeonStage: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildDungeonStage();
+        if (object.id != null)
+          message.id = object.id >>> 0;
+        if (object.templateId != null)
+          message.templateId = object.templateId >>> 0;
+        if (object.level != null)
+          message.level = object.level >>> 0;
+        if (object.star != null)
+          message.star = object.star >>> 0;
+        if (object.status != null)
+          message.status = String(object.status);
+        return message;
+      };
+      GuildDungeonStage.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.id = 0;
+          object.templateId = 0;
+          object.level = 0;
+          object.star = 0;
+          object.status = "";
+        }
+        if (message.id != null && Object.hasOwnProperty.call(message, "id"))
+          object.id = message.id;
+        if (message.templateId != null && Object.hasOwnProperty.call(message, "templateId"))
+          object.templateId = message.templateId;
+        if (message.level != null && Object.hasOwnProperty.call(message, "level"))
+          object.level = message.level;
+        if (message.star != null && Object.hasOwnProperty.call(message, "star"))
+          object.star = message.star;
+        if (message.status != null && Object.hasOwnProperty.call(message, "status"))
+          object.status = message.status;
+        return object;
+      };
+      GuildDungeonStage.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildDungeonStage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildDungeonStage";
+      };
+      return GuildDungeonStage;
+    })();
+    game.GuildDungeonDamageRank = (function() {
+      function GuildDungeonDamageRank(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildDungeonDamageRank.prototype.rank = 0;
+      GuildDungeonDamageRank.prototype.roleId = "";
+      GuildDungeonDamageRank.prototype.nickname = "";
+      GuildDungeonDamageRank.prototype.level = 0;
+      GuildDungeonDamageRank.prototype.avatarId = 0;
+      GuildDungeonDamageRank.prototype.damage = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildDungeonDamageRank.create = function create(properties) {
+        return new GuildDungeonDamageRank(properties);
+      };
+      GuildDungeonDamageRank.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).uint32(message.rank);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 3, wireType 2 =*/
+          26
+        ).string(message.nickname);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).uint32(message.level);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).uint32(message.avatarId);
+        writer.uint32(
+          /* id 6, wireType 0 =*/
+          48
+        ).int64(message.damage);
+        return writer;
+      };
+      GuildDungeonDamageRank.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildDungeonDamageRank();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.rank = reader.uint32();
+              break;
+            }
+            case 2: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 3: {
+              message.nickname = reader.string();
+              break;
+            }
+            case 4: {
+              message.level = reader.uint32();
+              break;
+            }
+            case 5: {
+              message.avatarId = reader.uint32();
+              break;
+            }
+            case 6: {
+              message.damage = reader.int64();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "rank"))
+          throw $util.ProtocolError("missing required 'rank'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "nickname"))
+          throw $util.ProtocolError("missing required 'nickname'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "level"))
+          throw $util.ProtocolError("missing required 'level'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "avatarId"))
+          throw $util.ProtocolError("missing required 'avatarId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "damage"))
+          throw $util.ProtocolError("missing required 'damage'", { instance: message });
+        return message;
+      };
+      GuildDungeonDamageRank.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.rank))
+          return "rank: integer expected";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isString(message.nickname))
+          return "nickname: string expected";
+        if (!$util.isInteger(message.level))
+          return "level: integer expected";
+        if (!$util.isInteger(message.avatarId))
+          return "avatarId: integer expected";
+        if (!$util.isInteger(message.damage) && !(message.damage && $util.isInteger(message.damage.low) && $util.isInteger(message.damage.high)))
+          return "damage: integer|Long expected";
+        return null;
+      };
+      GuildDungeonDamageRank.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildDungeonDamageRank)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildDungeonDamageRank: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildDungeonDamageRank();
+        if (object.rank != null)
+          message.rank = object.rank >>> 0;
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.nickname != null)
+          message.nickname = String(object.nickname);
+        if (object.level != null)
+          message.level = object.level >>> 0;
+        if (object.avatarId != null)
+          message.avatarId = object.avatarId >>> 0;
+        if (object.damage != null) {
+          if ($util.Long)
+            message.damage = $util.Long.fromValue(object.damage, false);
+          else if (typeof object.damage === "string")
+            message.damage = parseInt(object.damage, 10);
+          else if (typeof object.damage === "number")
+            message.damage = object.damage;
+          else if (typeof object.damage === "object")
+            message.damage = new $util.LongBits(object.damage.low >>> 0, object.damage.high >>> 0).toNumber();
+        }
+        return message;
+      };
+      GuildDungeonDamageRank.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.rank = 0;
+          object.roleId = "";
+          object.nickname = "";
+          object.level = 0;
+          object.avatarId = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.damage = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.damage = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+        }
+        if (message.rank != null && Object.hasOwnProperty.call(message, "rank"))
+          object.rank = message.rank;
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.nickname != null && Object.hasOwnProperty.call(message, "nickname"))
+          object.nickname = message.nickname;
+        if (message.level != null && Object.hasOwnProperty.call(message, "level"))
+          object.level = message.level;
+        if (message.avatarId != null && Object.hasOwnProperty.call(message, "avatarId"))
+          object.avatarId = message.avatarId;
+        if (message.damage != null && Object.hasOwnProperty.call(message, "damage"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.damage = typeof message.damage === "number" ? BigInt(message.damage) : $util.Long.fromBits(message.damage.low >>> 0, message.damage.high >>> 0, false).toBigInt();
+          else if (typeof message.damage === "number")
+            object.damage = options.longs === String ? String(message.damage) : message.damage;
+          else
+            object.damage = options.longs === String ? $util.Long.prototype.toString.call(message.damage) : options.longs === Number ? new $util.LongBits(message.damage.low >>> 0, message.damage.high >>> 0).toNumber() : message.damage;
+        return object;
+      };
+      GuildDungeonDamageRank.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildDungeonDamageRank.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildDungeonDamageRank";
+      };
+      return GuildDungeonDamageRank;
+    })();
+    game.GuildDungeonRankReward = (function() {
+      function GuildDungeonRankReward(properties) {
+        this.rewards = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildDungeonRankReward.prototype.first = 0;
+      GuildDungeonRankReward.prototype.last = 0;
+      GuildDungeonRankReward.prototype.rewards = $util.emptyArray;
+      GuildDungeonRankReward.create = function create(properties) {
+        return new GuildDungeonRankReward(properties);
+      };
+      GuildDungeonRankReward.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).uint32(message.first);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.last);
+        if (message.rewards != null && message.rewards.length)
+          for (let i = 0; i < message.rewards.length; ++i)
+            $root.mxzg.game.ChapterReward.encode(message.rewards[i], writer.uint32(
+              /* id 3, wireType 2 =*/
+              26
+            ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      GuildDungeonRankReward.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildDungeonRankReward();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.first = reader.uint32();
+              break;
+            }
+            case 2: {
+              message.last = reader.uint32();
+              break;
+            }
+            case 3: {
+              if (!(message.rewards && message.rewards.length))
+                message.rewards = [];
+              message.rewards.push($root.mxzg.game.ChapterReward.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "first"))
+          throw $util.ProtocolError("missing required 'first'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "last"))
+          throw $util.ProtocolError("missing required 'last'", { instance: message });
+        return message;
+      };
+      GuildDungeonRankReward.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.first))
+          return "first: integer expected";
+        if (!$util.isInteger(message.last))
+          return "last: integer expected";
+        if (message.rewards != null && Object.hasOwnProperty.call(message, "rewards")) {
+          if (!Array.isArray(message.rewards))
+            return "rewards: array expected";
+          for (let i = 0; i < message.rewards.length; ++i) {
+            let error = $root.mxzg.game.ChapterReward.verify(message.rewards[i], long + 1);
+            if (error)
+              return "rewards." + error;
+          }
+        }
+        return null;
+      };
+      GuildDungeonRankReward.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildDungeonRankReward)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildDungeonRankReward: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildDungeonRankReward();
+        if (object.first != null)
+          message.first = object.first >>> 0;
+        if (object.last != null)
+          message.last = object.last >>> 0;
+        if (object.rewards) {
+          if (!Array.isArray(object.rewards))
+            throw TypeError(".mxzg.game.GuildDungeonRankReward.rewards: array expected");
+          message.rewards = [];
+          for (let i = 0; i < object.rewards.length; ++i) {
+            if (!$util.isObject(object.rewards[i]))
+              throw TypeError(".mxzg.game.GuildDungeonRankReward.rewards: object expected");
+            message.rewards[i] = $root.mxzg.game.ChapterReward.fromObject(object.rewards[i], long + 1);
+          }
+        }
+        return message;
+      };
+      GuildDungeonRankReward.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+          object.rewards = [];
+        if (options.defaults) {
+          object.first = 0;
+          object.last = 0;
+        }
+        if (message.first != null && Object.hasOwnProperty.call(message, "first"))
+          object.first = message.first;
+        if (message.last != null && Object.hasOwnProperty.call(message, "last"))
+          object.last = message.last;
+        if (message.rewards && message.rewards.length) {
+          object.rewards = [];
+          for (let j = 0; j < message.rewards.length; ++j)
+            object.rewards[j] = $root.mxzg.game.ChapterReward.toObject(message.rewards[j], options, q + 1);
+        }
+        return object;
+      };
+      GuildDungeonRankReward.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildDungeonRankReward.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildDungeonRankReward";
+      };
+      return GuildDungeonRankReward;
+    })();
+    game.GuildDungeonDamageRanking = (function() {
+      function GuildDungeonDamageRanking(properties) {
+        this.entries = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildDungeonDamageRanking.prototype.guildId = "";
+      GuildDungeonDamageRanking.prototype.bossId = 0;
+      GuildDungeonDamageRanking.prototype.entries = $util.emptyArray;
+      GuildDungeonDamageRanking.prototype.personal = null;
+      GuildDungeonDamageRanking.create = function create(properties) {
+        return new GuildDungeonDamageRanking(properties);
+      };
+      GuildDungeonDamageRanking.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.guildId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.bossId);
+        if (message.entries != null && message.entries.length)
+          for (let i = 0; i < message.entries.length; ++i)
+            $root.mxzg.game.GuildDungeonDamageRank.encode(message.entries[i], writer.uint32(
+              /* id 3, wireType 2 =*/
+              26
+            ).fork(), q + 1).ldelim();
+        $root.mxzg.game.GuildDungeonDamageRank.encode(message.personal, writer.uint32(
+          /* id 4, wireType 2 =*/
+          34
+        ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      GuildDungeonDamageRanking.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildDungeonDamageRanking();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.guildId = reader.string();
+              break;
+            }
+            case 2: {
+              message.bossId = reader.uint32();
+              break;
+            }
+            case 3: {
+              if (!(message.entries && message.entries.length))
+                message.entries = [];
+              message.entries.push($root.mxzg.game.GuildDungeonDamageRank.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 4: {
+              message.personal = $root.mxzg.game.GuildDungeonDamageRank.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "guildId"))
+          throw $util.ProtocolError("missing required 'guildId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "bossId"))
+          throw $util.ProtocolError("missing required 'bossId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "personal"))
+          throw $util.ProtocolError("missing required 'personal'", { instance: message });
+        return message;
+      };
+      GuildDungeonDamageRanking.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.guildId))
+          return "guildId: string expected";
+        if (!$util.isInteger(message.bossId))
+          return "bossId: integer expected";
+        if (message.entries != null && Object.hasOwnProperty.call(message, "entries")) {
+          if (!Array.isArray(message.entries))
+            return "entries: array expected";
+          for (let i = 0; i < message.entries.length; ++i) {
+            let error = $root.mxzg.game.GuildDungeonDamageRank.verify(message.entries[i], long + 1);
+            if (error)
+              return "entries." + error;
+          }
+        }
+        {
+          let error = $root.mxzg.game.GuildDungeonDamageRank.verify(message.personal, long + 1);
+          if (error)
+            return "personal." + error;
+        }
+        return null;
+      };
+      GuildDungeonDamageRanking.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildDungeonDamageRanking)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildDungeonDamageRanking: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildDungeonDamageRanking();
+        if (object.guildId != null)
+          message.guildId = String(object.guildId);
+        if (object.bossId != null)
+          message.bossId = object.bossId >>> 0;
+        if (object.entries) {
+          if (!Array.isArray(object.entries))
+            throw TypeError(".mxzg.game.GuildDungeonDamageRanking.entries: array expected");
+          message.entries = [];
+          for (let i = 0; i < object.entries.length; ++i) {
+            if (!$util.isObject(object.entries[i]))
+              throw TypeError(".mxzg.game.GuildDungeonDamageRanking.entries: object expected");
+            message.entries[i] = $root.mxzg.game.GuildDungeonDamageRank.fromObject(object.entries[i], long + 1);
+          }
+        }
+        if (object.personal != null) {
+          if (!$util.isObject(object.personal))
+            throw TypeError(".mxzg.game.GuildDungeonDamageRanking.personal: object expected");
+          message.personal = $root.mxzg.game.GuildDungeonDamageRank.fromObject(object.personal, long + 1);
+        }
+        return message;
+      };
+      GuildDungeonDamageRanking.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+          object.entries = [];
+        if (options.defaults) {
+          object.guildId = "";
+          object.bossId = 0;
+          object.personal = null;
+        }
+        if (message.guildId != null && Object.hasOwnProperty.call(message, "guildId"))
+          object.guildId = message.guildId;
+        if (message.bossId != null && Object.hasOwnProperty.call(message, "bossId"))
+          object.bossId = message.bossId;
+        if (message.entries && message.entries.length) {
+          object.entries = [];
+          for (let j = 0; j < message.entries.length; ++j)
+            object.entries[j] = $root.mxzg.game.GuildDungeonDamageRank.toObject(message.entries[j], options, q + 1);
+        }
+        if (message.personal != null && Object.hasOwnProperty.call(message, "personal"))
+          object.personal = $root.mxzg.game.GuildDungeonDamageRank.toObject(message.personal, options, q + 1);
+        return object;
+      };
+      GuildDungeonDamageRanking.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildDungeonDamageRanking.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildDungeonDamageRanking";
+      };
+      return GuildDungeonDamageRanking;
+    })();
+    game.GuildDungeonPurchase = (function() {
+      function GuildDungeonPurchase(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildDungeonPurchase.prototype.requestId = "";
+      GuildDungeonPurchase.prototype.guildId = "";
+      GuildDungeonPurchase.prototype.resetAtSeconds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildDungeonPurchase.prototype.expectedPurchasedAttempts = 0;
+      GuildDungeonPurchase.prototype.maxDiamonds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildDungeonPurchase.create = function create(properties) {
+        return new GuildDungeonPurchase(properties);
+      };
+      GuildDungeonPurchase.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.guildId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).int64(message.resetAtSeconds);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).uint32(message.expectedPurchasedAttempts);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).int64(message.maxDiamonds);
+        return writer;
+      };
+      GuildDungeonPurchase.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildDungeonPurchase();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.guildId = reader.string();
+              break;
+            }
+            case 3: {
+              message.resetAtSeconds = reader.int64();
+              break;
+            }
+            case 4: {
+              message.expectedPurchasedAttempts = reader.uint32();
+              break;
+            }
+            case 5: {
+              message.maxDiamonds = reader.int64();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "guildId"))
+          throw $util.ProtocolError("missing required 'guildId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "resetAtSeconds"))
+          throw $util.ProtocolError("missing required 'resetAtSeconds'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "expectedPurchasedAttempts"))
+          throw $util.ProtocolError("missing required 'expectedPurchasedAttempts'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "maxDiamonds"))
+          throw $util.ProtocolError("missing required 'maxDiamonds'", { instance: message });
+        return message;
+      };
+      GuildDungeonPurchase.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isString(message.guildId))
+          return "guildId: string expected";
+        if (!$util.isInteger(message.resetAtSeconds) && !(message.resetAtSeconds && $util.isInteger(message.resetAtSeconds.low) && $util.isInteger(message.resetAtSeconds.high)))
+          return "resetAtSeconds: integer|Long expected";
+        if (!$util.isInteger(message.expectedPurchasedAttempts))
+          return "expectedPurchasedAttempts: integer expected";
+        if (!$util.isInteger(message.maxDiamonds) && !(message.maxDiamonds && $util.isInteger(message.maxDiamonds.low) && $util.isInteger(message.maxDiamonds.high)))
+          return "maxDiamonds: integer|Long expected";
+        return null;
+      };
+      GuildDungeonPurchase.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildDungeonPurchase)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildDungeonPurchase: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildDungeonPurchase();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.guildId != null)
+          message.guildId = String(object.guildId);
+        if (object.resetAtSeconds != null) {
+          if ($util.Long)
+            message.resetAtSeconds = $util.Long.fromValue(object.resetAtSeconds, false);
+          else if (typeof object.resetAtSeconds === "string")
+            message.resetAtSeconds = parseInt(object.resetAtSeconds, 10);
+          else if (typeof object.resetAtSeconds === "number")
+            message.resetAtSeconds = object.resetAtSeconds;
+          else if (typeof object.resetAtSeconds === "object")
+            message.resetAtSeconds = new $util.LongBits(object.resetAtSeconds.low >>> 0, object.resetAtSeconds.high >>> 0).toNumber();
+        }
+        if (object.expectedPurchasedAttempts != null)
+          message.expectedPurchasedAttempts = object.expectedPurchasedAttempts >>> 0;
+        if (object.maxDiamonds != null) {
+          if ($util.Long)
+            message.maxDiamonds = $util.Long.fromValue(object.maxDiamonds, false);
+          else if (typeof object.maxDiamonds === "string")
+            message.maxDiamonds = parseInt(object.maxDiamonds, 10);
+          else if (typeof object.maxDiamonds === "number")
+            message.maxDiamonds = object.maxDiamonds;
+          else if (typeof object.maxDiamonds === "object")
+            message.maxDiamonds = new $util.LongBits(object.maxDiamonds.low >>> 0, object.maxDiamonds.high >>> 0).toNumber();
+        }
+        return message;
+      };
+      GuildDungeonPurchase.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.guildId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.resetAtSeconds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.resetAtSeconds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.expectedPurchasedAttempts = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.maxDiamonds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.maxDiamonds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.guildId != null && Object.hasOwnProperty.call(message, "guildId"))
+          object.guildId = message.guildId;
+        if (message.resetAtSeconds != null && Object.hasOwnProperty.call(message, "resetAtSeconds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.resetAtSeconds = typeof message.resetAtSeconds === "number" ? BigInt(message.resetAtSeconds) : $util.Long.fromBits(message.resetAtSeconds.low >>> 0, message.resetAtSeconds.high >>> 0, false).toBigInt();
+          else if (typeof message.resetAtSeconds === "number")
+            object.resetAtSeconds = options.longs === String ? String(message.resetAtSeconds) : message.resetAtSeconds;
+          else
+            object.resetAtSeconds = options.longs === String ? $util.Long.prototype.toString.call(message.resetAtSeconds) : options.longs === Number ? new $util.LongBits(message.resetAtSeconds.low >>> 0, message.resetAtSeconds.high >>> 0).toNumber() : message.resetAtSeconds;
+        if (message.expectedPurchasedAttempts != null && Object.hasOwnProperty.call(message, "expectedPurchasedAttempts"))
+          object.expectedPurchasedAttempts = message.expectedPurchasedAttempts;
+        if (message.maxDiamonds != null && Object.hasOwnProperty.call(message, "maxDiamonds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.maxDiamonds = typeof message.maxDiamonds === "number" ? BigInt(message.maxDiamonds) : $util.Long.fromBits(message.maxDiamonds.low >>> 0, message.maxDiamonds.high >>> 0, false).toBigInt();
+          else if (typeof message.maxDiamonds === "number")
+            object.maxDiamonds = options.longs === String ? String(message.maxDiamonds) : message.maxDiamonds;
+          else
+            object.maxDiamonds = options.longs === String ? $util.Long.prototype.toString.call(message.maxDiamonds) : options.longs === Number ? new $util.LongBits(message.maxDiamonds.low >>> 0, message.maxDiamonds.high >>> 0).toNumber() : message.maxDiamonds;
+        return object;
+      };
+      GuildDungeonPurchase.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildDungeonPurchase.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildDungeonPurchase";
+      };
+      return GuildDungeonPurchase;
+    })();
+    game.GuildDungeonPurchaseReceipt = (function() {
+      function GuildDungeonPurchaseReceipt(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildDungeonPurchaseReceipt.prototype.requestId = "";
+      GuildDungeonPurchaseReceipt.prototype.roleId = "";
+      GuildDungeonPurchaseReceipt.prototype.chargedDiamonds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildDungeonPurchaseReceipt.prototype.assetRevision = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildDungeonPurchaseReceipt.prototype.state = null;
+      GuildDungeonPurchaseReceipt.create = function create(properties) {
+        return new GuildDungeonPurchaseReceipt(properties);
+      };
+      GuildDungeonPurchaseReceipt.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).int64(message.chargedDiamonds);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).int64(message.assetRevision);
+        $root.mxzg.game.GuildDungeonState.encode(message.state, writer.uint32(
+          /* id 5, wireType 2 =*/
+          42
+        ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      GuildDungeonPurchaseReceipt.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildDungeonPurchaseReceipt();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 3: {
+              message.chargedDiamonds = reader.int64();
+              break;
+            }
+            case 4: {
+              message.assetRevision = reader.int64();
+              break;
+            }
+            case 5: {
+              message.state = $root.mxzg.game.GuildDungeonState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "chargedDiamonds"))
+          throw $util.ProtocolError("missing required 'chargedDiamonds'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "assetRevision"))
+          throw $util.ProtocolError("missing required 'assetRevision'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "state"))
+          throw $util.ProtocolError("missing required 'state'", { instance: message });
+        return message;
+      };
+      GuildDungeonPurchaseReceipt.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isInteger(message.chargedDiamonds) && !(message.chargedDiamonds && $util.isInteger(message.chargedDiamonds.low) && $util.isInteger(message.chargedDiamonds.high)))
+          return "chargedDiamonds: integer|Long expected";
+        if (!$util.isInteger(message.assetRevision) && !(message.assetRevision && $util.isInteger(message.assetRevision.low) && $util.isInteger(message.assetRevision.high)))
+          return "assetRevision: integer|Long expected";
+        {
+          let error = $root.mxzg.game.GuildDungeonState.verify(message.state, long + 1);
+          if (error)
+            return "state." + error;
+        }
+        return null;
+      };
+      GuildDungeonPurchaseReceipt.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildDungeonPurchaseReceipt)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildDungeonPurchaseReceipt: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildDungeonPurchaseReceipt();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.chargedDiamonds != null) {
+          if ($util.Long)
+            message.chargedDiamonds = $util.Long.fromValue(object.chargedDiamonds, false);
+          else if (typeof object.chargedDiamonds === "string")
+            message.chargedDiamonds = parseInt(object.chargedDiamonds, 10);
+          else if (typeof object.chargedDiamonds === "number")
+            message.chargedDiamonds = object.chargedDiamonds;
+          else if (typeof object.chargedDiamonds === "object")
+            message.chargedDiamonds = new $util.LongBits(object.chargedDiamonds.low >>> 0, object.chargedDiamonds.high >>> 0).toNumber();
+        }
+        if (object.assetRevision != null) {
+          if ($util.Long)
+            message.assetRevision = $util.Long.fromValue(object.assetRevision, false);
+          else if (typeof object.assetRevision === "string")
+            message.assetRevision = parseInt(object.assetRevision, 10);
+          else if (typeof object.assetRevision === "number")
+            message.assetRevision = object.assetRevision;
+          else if (typeof object.assetRevision === "object")
+            message.assetRevision = new $util.LongBits(object.assetRevision.low >>> 0, object.assetRevision.high >>> 0).toNumber();
+        }
+        if (object.state != null) {
+          if (!$util.isObject(object.state))
+            throw TypeError(".mxzg.game.GuildDungeonPurchaseReceipt.state: object expected");
+          message.state = $root.mxzg.game.GuildDungeonState.fromObject(object.state, long + 1);
+        }
+        return message;
+      };
+      GuildDungeonPurchaseReceipt.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.roleId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.chargedDiamonds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.chargedDiamonds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.assetRevision = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.assetRevision = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.state = null;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.chargedDiamonds != null && Object.hasOwnProperty.call(message, "chargedDiamonds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.chargedDiamonds = typeof message.chargedDiamonds === "number" ? BigInt(message.chargedDiamonds) : $util.Long.fromBits(message.chargedDiamonds.low >>> 0, message.chargedDiamonds.high >>> 0, false).toBigInt();
+          else if (typeof message.chargedDiamonds === "number")
+            object.chargedDiamonds = options.longs === String ? String(message.chargedDiamonds) : message.chargedDiamonds;
+          else
+            object.chargedDiamonds = options.longs === String ? $util.Long.prototype.toString.call(message.chargedDiamonds) : options.longs === Number ? new $util.LongBits(message.chargedDiamonds.low >>> 0, message.chargedDiamonds.high >>> 0).toNumber() : message.chargedDiamonds;
+        if (message.assetRevision != null && Object.hasOwnProperty.call(message, "assetRevision"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.assetRevision = typeof message.assetRevision === "number" ? BigInt(message.assetRevision) : $util.Long.fromBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0, false).toBigInt();
+          else if (typeof message.assetRevision === "number")
+            object.assetRevision = options.longs === String ? String(message.assetRevision) : message.assetRevision;
+          else
+            object.assetRevision = options.longs === String ? $util.Long.prototype.toString.call(message.assetRevision) : options.longs === Number ? new $util.LongBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0).toNumber() : message.assetRevision;
+        if (message.state != null && Object.hasOwnProperty.call(message, "state"))
+          object.state = $root.mxzg.game.GuildDungeonState.toObject(message.state, options, q + 1);
+        return object;
+      };
+      GuildDungeonPurchaseReceipt.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildDungeonPurchaseReceipt.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildDungeonPurchaseReceipt";
+      };
+      return GuildDungeonPurchaseReceipt;
+    })();
+    game.GuildDungeonBoss = (function() {
+      function GuildDungeonBoss(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildDungeonBoss.prototype.id = 0;
+      GuildDungeonBoss.prototype.templateId = 0;
+      GuildDungeonBoss.prototype.level = 0;
+      GuildDungeonBoss.prototype.star = 0;
+      GuildDungeonBoss.prototype.hp = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildDungeonBoss.prototype.maxHp = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildDungeonBoss.create = function create(properties) {
+        return new GuildDungeonBoss(properties);
+      };
+      GuildDungeonBoss.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).uint32(message.id);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.templateId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.level);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).uint32(message.star);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).int64(message.hp);
+        writer.uint32(
+          /* id 6, wireType 0 =*/
+          48
+        ).int64(message.maxHp);
+        return writer;
+      };
+      GuildDungeonBoss.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildDungeonBoss();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.id = reader.uint32();
+              break;
+            }
+            case 2: {
+              message.templateId = reader.uint32();
+              break;
+            }
+            case 3: {
+              message.level = reader.uint32();
+              break;
+            }
+            case 4: {
+              message.star = reader.uint32();
+              break;
+            }
+            case 5: {
+              message.hp = reader.int64();
+              break;
+            }
+            case 6: {
+              message.maxHp = reader.int64();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "id"))
+          throw $util.ProtocolError("missing required 'id'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "templateId"))
+          throw $util.ProtocolError("missing required 'templateId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "level"))
+          throw $util.ProtocolError("missing required 'level'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "star"))
+          throw $util.ProtocolError("missing required 'star'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "hp"))
+          throw $util.ProtocolError("missing required 'hp'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "maxHp"))
+          throw $util.ProtocolError("missing required 'maxHp'", { instance: message });
+        return message;
+      };
+      GuildDungeonBoss.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.id))
+          return "id: integer expected";
+        if (!$util.isInteger(message.templateId))
+          return "templateId: integer expected";
+        if (!$util.isInteger(message.level))
+          return "level: integer expected";
+        if (!$util.isInteger(message.star))
+          return "star: integer expected";
+        if (!$util.isInteger(message.hp) && !(message.hp && $util.isInteger(message.hp.low) && $util.isInteger(message.hp.high)))
+          return "hp: integer|Long expected";
+        if (!$util.isInteger(message.maxHp) && !(message.maxHp && $util.isInteger(message.maxHp.low) && $util.isInteger(message.maxHp.high)))
+          return "maxHp: integer|Long expected";
+        return null;
+      };
+      GuildDungeonBoss.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildDungeonBoss)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildDungeonBoss: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildDungeonBoss();
+        if (object.id != null)
+          message.id = object.id >>> 0;
+        if (object.templateId != null)
+          message.templateId = object.templateId >>> 0;
+        if (object.level != null)
+          message.level = object.level >>> 0;
+        if (object.star != null)
+          message.star = object.star >>> 0;
+        if (object.hp != null) {
+          if ($util.Long)
+            message.hp = $util.Long.fromValue(object.hp, false);
+          else if (typeof object.hp === "string")
+            message.hp = parseInt(object.hp, 10);
+          else if (typeof object.hp === "number")
+            message.hp = object.hp;
+          else if (typeof object.hp === "object")
+            message.hp = new $util.LongBits(object.hp.low >>> 0, object.hp.high >>> 0).toNumber();
+        }
+        if (object.maxHp != null) {
+          if ($util.Long)
+            message.maxHp = $util.Long.fromValue(object.maxHp, false);
+          else if (typeof object.maxHp === "string")
+            message.maxHp = parseInt(object.maxHp, 10);
+          else if (typeof object.maxHp === "number")
+            message.maxHp = object.maxHp;
+          else if (typeof object.maxHp === "object")
+            message.maxHp = new $util.LongBits(object.maxHp.low >>> 0, object.maxHp.high >>> 0).toNumber();
+        }
+        return message;
+      };
+      GuildDungeonBoss.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.id = 0;
+          object.templateId = 0;
+          object.level = 0;
+          object.star = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.hp = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.hp = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.maxHp = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.maxHp = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+        }
+        if (message.id != null && Object.hasOwnProperty.call(message, "id"))
+          object.id = message.id;
+        if (message.templateId != null && Object.hasOwnProperty.call(message, "templateId"))
+          object.templateId = message.templateId;
+        if (message.level != null && Object.hasOwnProperty.call(message, "level"))
+          object.level = message.level;
+        if (message.star != null && Object.hasOwnProperty.call(message, "star"))
+          object.star = message.star;
+        if (message.hp != null && Object.hasOwnProperty.call(message, "hp"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.hp = typeof message.hp === "number" ? BigInt(message.hp) : $util.Long.fromBits(message.hp.low >>> 0, message.hp.high >>> 0, false).toBigInt();
+          else if (typeof message.hp === "number")
+            object.hp = options.longs === String ? String(message.hp) : message.hp;
+          else
+            object.hp = options.longs === String ? $util.Long.prototype.toString.call(message.hp) : options.longs === Number ? new $util.LongBits(message.hp.low >>> 0, message.hp.high >>> 0).toNumber() : message.hp;
+        if (message.maxHp != null && Object.hasOwnProperty.call(message, "maxHp"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.maxHp = typeof message.maxHp === "number" ? BigInt(message.maxHp) : $util.Long.fromBits(message.maxHp.low >>> 0, message.maxHp.high >>> 0, false).toBigInt();
+          else if (typeof message.maxHp === "number")
+            object.maxHp = options.longs === String ? String(message.maxHp) : message.maxHp;
+          else
+            object.maxHp = options.longs === String ? $util.Long.prototype.toString.call(message.maxHp) : options.longs === Number ? new $util.LongBits(message.maxHp.low >>> 0, message.maxHp.high >>> 0).toNumber() : message.maxHp;
+        return object;
+      };
+      GuildDungeonBoss.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildDungeonBoss.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildDungeonBoss";
+      };
+      return GuildDungeonBoss;
+    })();
+    game.GuildDungeonFormation = (function() {
+      function GuildDungeonFormation(properties) {
+        this.slots = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildDungeonFormation.prototype.version = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildDungeonFormation.prototype.formationId = 0;
+      GuildDungeonFormation.prototype.slots = $util.emptyArray;
+      GuildDungeonFormation.create = function create(properties) {
+        return new GuildDungeonFormation(properties);
+      };
+      GuildDungeonFormation.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).int64(message.version);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.formationId);
+        if (message.slots != null && message.slots.length)
+          for (let i = 0; i < message.slots.length; ++i)
+            $root.mxzg.game.FormationSlot.encode(message.slots[i], writer.uint32(
+              /* id 3, wireType 2 =*/
+              26
+            ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      GuildDungeonFormation.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildDungeonFormation();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.version = reader.int64();
+              break;
+            }
+            case 2: {
+              message.formationId = reader.uint32();
+              break;
+            }
+            case 3: {
+              if (!(message.slots && message.slots.length))
+                message.slots = [];
+              message.slots.push($root.mxzg.game.FormationSlot.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "version"))
+          throw $util.ProtocolError("missing required 'version'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "formationId"))
+          throw $util.ProtocolError("missing required 'formationId'", { instance: message });
+        return message;
+      };
+      GuildDungeonFormation.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.version) && !(message.version && $util.isInteger(message.version.low) && $util.isInteger(message.version.high)))
+          return "version: integer|Long expected";
+        if (!$util.isInteger(message.formationId))
+          return "formationId: integer expected";
+        if (message.slots != null && Object.hasOwnProperty.call(message, "slots")) {
+          if (!Array.isArray(message.slots))
+            return "slots: array expected";
+          for (let i = 0; i < message.slots.length; ++i) {
+            let error = $root.mxzg.game.FormationSlot.verify(message.slots[i], long + 1);
+            if (error)
+              return "slots." + error;
+          }
+        }
+        return null;
+      };
+      GuildDungeonFormation.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildDungeonFormation)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildDungeonFormation: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildDungeonFormation();
+        if (object.version != null) {
+          if ($util.Long)
+            message.version = $util.Long.fromValue(object.version, false);
+          else if (typeof object.version === "string")
+            message.version = parseInt(object.version, 10);
+          else if (typeof object.version === "number")
+            message.version = object.version;
+          else if (typeof object.version === "object")
+            message.version = new $util.LongBits(object.version.low >>> 0, object.version.high >>> 0).toNumber();
+        }
+        if (object.formationId != null)
+          message.formationId = object.formationId >>> 0;
+        if (object.slots) {
+          if (!Array.isArray(object.slots))
+            throw TypeError(".mxzg.game.GuildDungeonFormation.slots: array expected");
+          message.slots = [];
+          for (let i = 0; i < object.slots.length; ++i) {
+            if (!$util.isObject(object.slots[i]))
+              throw TypeError(".mxzg.game.GuildDungeonFormation.slots: object expected");
+            message.slots[i] = $root.mxzg.game.FormationSlot.fromObject(object.slots[i], long + 1);
+          }
+        }
+        return message;
+      };
+      GuildDungeonFormation.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+          object.slots = [];
+        if (options.defaults) {
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.version = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.version = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.formationId = 0;
+        }
+        if (message.version != null && Object.hasOwnProperty.call(message, "version"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.version = typeof message.version === "number" ? BigInt(message.version) : $util.Long.fromBits(message.version.low >>> 0, message.version.high >>> 0, false).toBigInt();
+          else if (typeof message.version === "number")
+            object.version = options.longs === String ? String(message.version) : message.version;
+          else
+            object.version = options.longs === String ? $util.Long.prototype.toString.call(message.version) : options.longs === Number ? new $util.LongBits(message.version.low >>> 0, message.version.high >>> 0).toNumber() : message.version;
+        if (message.formationId != null && Object.hasOwnProperty.call(message, "formationId"))
+          object.formationId = message.formationId;
+        if (message.slots && message.slots.length) {
+          object.slots = [];
+          for (let j = 0; j < message.slots.length; ++j)
+            object.slots[j] = $root.mxzg.game.FormationSlot.toObject(message.slots[j], options, q + 1);
+        }
+        return object;
+      };
+      GuildDungeonFormation.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildDungeonFormation.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildDungeonFormation";
+      };
+      return GuildDungeonFormation;
+    })();
+    game.GuildDungeonFormationSaved = (function() {
+      function GuildDungeonFormationSaved(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildDungeonFormationSaved.prototype.requestId = "";
+      GuildDungeonFormationSaved.prototype.formation = null;
+      GuildDungeonFormationSaved.create = function create(properties) {
+        return new GuildDungeonFormationSaved(properties);
+      };
+      GuildDungeonFormationSaved.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        $root.mxzg.game.GuildDungeonFormation.encode(message.formation, writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      GuildDungeonFormationSaved.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildDungeonFormationSaved();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.formation = $root.mxzg.game.GuildDungeonFormation.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "formation"))
+          throw $util.ProtocolError("missing required 'formation'", { instance: message });
+        return message;
+      };
+      GuildDungeonFormationSaved.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        {
+          let error = $root.mxzg.game.GuildDungeonFormation.verify(message.formation, long + 1);
+          if (error)
+            return "formation." + error;
+        }
+        return null;
+      };
+      GuildDungeonFormationSaved.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildDungeonFormationSaved)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildDungeonFormationSaved: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildDungeonFormationSaved();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.formation != null) {
+          if (!$util.isObject(object.formation))
+            throw TypeError(".mxzg.game.GuildDungeonFormationSaved.formation: object expected");
+          message.formation = $root.mxzg.game.GuildDungeonFormation.fromObject(object.formation, long + 1);
+        }
+        return message;
+      };
+      GuildDungeonFormationSaved.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.formation = null;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.formation != null && Object.hasOwnProperty.call(message, "formation"))
+          object.formation = $root.mxzg.game.GuildDungeonFormation.toObject(message.formation, options, q + 1);
+        return object;
+      };
+      GuildDungeonFormationSaved.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildDungeonFormationSaved.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildDungeonFormationSaved";
+      };
+      return GuildDungeonFormationSaved;
+    })();
+    game.GuildDungeonChallenge = (function() {
+      function GuildDungeonChallenge(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildDungeonChallenge.prototype.requestId = "";
+      GuildDungeonChallenge.prototype.bossId = 0;
+      GuildDungeonChallenge.prototype.expectedVersion = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildDungeonChallenge.prototype.formationVersion = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildDungeonChallenge.prototype.guildId = "";
+      GuildDungeonChallenge.create = function create(properties) {
+        return new GuildDungeonChallenge(properties);
+      };
+      GuildDungeonChallenge.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.bossId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).int64(message.expectedVersion);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).int64(message.formationVersion);
+        writer.uint32(
+          /* id 5, wireType 2 =*/
+          42
+        ).string(message.guildId);
+        return writer;
+      };
+      GuildDungeonChallenge.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildDungeonChallenge();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.bossId = reader.uint32();
+              break;
+            }
+            case 3: {
+              message.expectedVersion = reader.int64();
+              break;
+            }
+            case 4: {
+              message.formationVersion = reader.int64();
+              break;
+            }
+            case 5: {
+              message.guildId = reader.string();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "bossId"))
+          throw $util.ProtocolError("missing required 'bossId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "expectedVersion"))
+          throw $util.ProtocolError("missing required 'expectedVersion'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "formationVersion"))
+          throw $util.ProtocolError("missing required 'formationVersion'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "guildId"))
+          throw $util.ProtocolError("missing required 'guildId'", { instance: message });
+        return message;
+      };
+      GuildDungeonChallenge.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isInteger(message.bossId))
+          return "bossId: integer expected";
+        if (!$util.isInteger(message.expectedVersion) && !(message.expectedVersion && $util.isInteger(message.expectedVersion.low) && $util.isInteger(message.expectedVersion.high)))
+          return "expectedVersion: integer|Long expected";
+        if (!$util.isInteger(message.formationVersion) && !(message.formationVersion && $util.isInteger(message.formationVersion.low) && $util.isInteger(message.formationVersion.high)))
+          return "formationVersion: integer|Long expected";
+        if (!$util.isString(message.guildId))
+          return "guildId: string expected";
+        return null;
+      };
+      GuildDungeonChallenge.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildDungeonChallenge)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildDungeonChallenge: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildDungeonChallenge();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.bossId != null)
+          message.bossId = object.bossId >>> 0;
+        if (object.expectedVersion != null) {
+          if ($util.Long)
+            message.expectedVersion = $util.Long.fromValue(object.expectedVersion, false);
+          else if (typeof object.expectedVersion === "string")
+            message.expectedVersion = parseInt(object.expectedVersion, 10);
+          else if (typeof object.expectedVersion === "number")
+            message.expectedVersion = object.expectedVersion;
+          else if (typeof object.expectedVersion === "object")
+            message.expectedVersion = new $util.LongBits(object.expectedVersion.low >>> 0, object.expectedVersion.high >>> 0).toNumber();
+        }
+        if (object.formationVersion != null) {
+          if ($util.Long)
+            message.formationVersion = $util.Long.fromValue(object.formationVersion, false);
+          else if (typeof object.formationVersion === "string")
+            message.formationVersion = parseInt(object.formationVersion, 10);
+          else if (typeof object.formationVersion === "number")
+            message.formationVersion = object.formationVersion;
+          else if (typeof object.formationVersion === "object")
+            message.formationVersion = new $util.LongBits(object.formationVersion.low >>> 0, object.formationVersion.high >>> 0).toNumber();
+        }
+        if (object.guildId != null)
+          message.guildId = String(object.guildId);
+        return message;
+      };
+      GuildDungeonChallenge.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.bossId = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.expectedVersion = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.expectedVersion = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.formationVersion = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.formationVersion = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.guildId = "";
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.bossId != null && Object.hasOwnProperty.call(message, "bossId"))
+          object.bossId = message.bossId;
+        if (message.expectedVersion != null && Object.hasOwnProperty.call(message, "expectedVersion"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.expectedVersion = typeof message.expectedVersion === "number" ? BigInt(message.expectedVersion) : $util.Long.fromBits(message.expectedVersion.low >>> 0, message.expectedVersion.high >>> 0, false).toBigInt();
+          else if (typeof message.expectedVersion === "number")
+            object.expectedVersion = options.longs === String ? String(message.expectedVersion) : message.expectedVersion;
+          else
+            object.expectedVersion = options.longs === String ? $util.Long.prototype.toString.call(message.expectedVersion) : options.longs === Number ? new $util.LongBits(message.expectedVersion.low >>> 0, message.expectedVersion.high >>> 0).toNumber() : message.expectedVersion;
+        if (message.formationVersion != null && Object.hasOwnProperty.call(message, "formationVersion"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.formationVersion = typeof message.formationVersion === "number" ? BigInt(message.formationVersion) : $util.Long.fromBits(message.formationVersion.low >>> 0, message.formationVersion.high >>> 0, false).toBigInt();
+          else if (typeof message.formationVersion === "number")
+            object.formationVersion = options.longs === String ? String(message.formationVersion) : message.formationVersion;
+          else
+            object.formationVersion = options.longs === String ? $util.Long.prototype.toString.call(message.formationVersion) : options.longs === Number ? new $util.LongBits(message.formationVersion.low >>> 0, message.formationVersion.high >>> 0).toNumber() : message.formationVersion;
+        if (message.guildId != null && Object.hasOwnProperty.call(message, "guildId"))
+          object.guildId = message.guildId;
+        return object;
+      };
+      GuildDungeonChallenge.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildDungeonChallenge.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildDungeonChallenge";
+      };
+      return GuildDungeonChallenge;
+    })();
+    game.GuildDungeonReceipt = (function() {
+      function GuildDungeonReceipt(properties) {
+        this.rewards = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildDungeonReceipt.prototype.requestId = "";
+      GuildDungeonReceipt.prototype.battleId = "";
+      GuildDungeonReceipt.prototype.bossId = 0;
+      GuildDungeonReceipt.prototype.damage = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildDungeonReceipt.prototype.killed = false;
+      GuildDungeonReceipt.prototype.assetRevision = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildDungeonReceipt.prototype.rewards = $util.emptyArray;
+      GuildDungeonReceipt.prototype.state = null;
+      GuildDungeonReceipt.prototype.replay = null;
+      GuildDungeonReceipt.prototype.roleId = "";
+      GuildDungeonReceipt.create = function create(properties) {
+        return new GuildDungeonReceipt(properties);
+      };
+      GuildDungeonReceipt.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.battleId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.bossId);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).int64(message.damage);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).bool(message.killed);
+        writer.uint32(
+          /* id 6, wireType 0 =*/
+          48
+        ).int64(message.assetRevision);
+        if (message.rewards != null && message.rewards.length)
+          for (let i = 0; i < message.rewards.length; ++i)
+            $root.mxzg.game.ChapterReward.encode(message.rewards[i], writer.uint32(
+              /* id 7, wireType 2 =*/
+              58
+            ).fork(), q + 1).ldelim();
+        $root.mxzg.game.GuildDungeonState.encode(message.state, writer.uint32(
+          /* id 8, wireType 2 =*/
+          66
+        ).fork(), q + 1).ldelim();
+        $root.mxzg.game.BattleReplay.encode(message.replay, writer.uint32(
+          /* id 9, wireType 2 =*/
+          74
+        ).fork(), q + 1).ldelim();
+        writer.uint32(
+          /* id 10, wireType 2 =*/
+          82
+        ).string(message.roleId);
+        return writer;
+      };
+      GuildDungeonReceipt.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildDungeonReceipt();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.battleId = reader.string();
+              break;
+            }
+            case 3: {
+              message.bossId = reader.uint32();
+              break;
+            }
+            case 4: {
+              message.damage = reader.int64();
+              break;
+            }
+            case 5: {
+              message.killed = reader.bool();
+              break;
+            }
+            case 6: {
+              message.assetRevision = reader.int64();
+              break;
+            }
+            case 7: {
+              if (!(message.rewards && message.rewards.length))
+                message.rewards = [];
+              message.rewards.push($root.mxzg.game.ChapterReward.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 8: {
+              message.state = $root.mxzg.game.GuildDungeonState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 9: {
+              message.replay = $root.mxzg.game.BattleReplay.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 10: {
+              message.roleId = reader.string();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "battleId"))
+          throw $util.ProtocolError("missing required 'battleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "bossId"))
+          throw $util.ProtocolError("missing required 'bossId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "damage"))
+          throw $util.ProtocolError("missing required 'damage'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "killed"))
+          throw $util.ProtocolError("missing required 'killed'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "assetRevision"))
+          throw $util.ProtocolError("missing required 'assetRevision'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "state"))
+          throw $util.ProtocolError("missing required 'state'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "replay"))
+          throw $util.ProtocolError("missing required 'replay'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        return message;
+      };
+      GuildDungeonReceipt.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isString(message.battleId))
+          return "battleId: string expected";
+        if (!$util.isInteger(message.bossId))
+          return "bossId: integer expected";
+        if (!$util.isInteger(message.damage) && !(message.damage && $util.isInteger(message.damage.low) && $util.isInteger(message.damage.high)))
+          return "damage: integer|Long expected";
+        if (typeof message.killed !== "boolean")
+          return "killed: boolean expected";
+        if (!$util.isInteger(message.assetRevision) && !(message.assetRevision && $util.isInteger(message.assetRevision.low) && $util.isInteger(message.assetRevision.high)))
+          return "assetRevision: integer|Long expected";
+        if (message.rewards != null && Object.hasOwnProperty.call(message, "rewards")) {
+          if (!Array.isArray(message.rewards))
+            return "rewards: array expected";
+          for (let i = 0; i < message.rewards.length; ++i) {
+            let error = $root.mxzg.game.ChapterReward.verify(message.rewards[i], long + 1);
+            if (error)
+              return "rewards." + error;
+          }
+        }
+        {
+          let error = $root.mxzg.game.GuildDungeonState.verify(message.state, long + 1);
+          if (error)
+            return "state." + error;
+        }
+        {
+          let error = $root.mxzg.game.BattleReplay.verify(message.replay, long + 1);
+          if (error)
+            return "replay." + error;
+        }
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        return null;
+      };
+      GuildDungeonReceipt.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildDungeonReceipt)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildDungeonReceipt: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildDungeonReceipt();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.battleId != null)
+          message.battleId = String(object.battleId);
+        if (object.bossId != null)
+          message.bossId = object.bossId >>> 0;
+        if (object.damage != null) {
+          if ($util.Long)
+            message.damage = $util.Long.fromValue(object.damage, false);
+          else if (typeof object.damage === "string")
+            message.damage = parseInt(object.damage, 10);
+          else if (typeof object.damage === "number")
+            message.damage = object.damage;
+          else if (typeof object.damage === "object")
+            message.damage = new $util.LongBits(object.damage.low >>> 0, object.damage.high >>> 0).toNumber();
+        }
+        if (object.killed != null)
+          message.killed = Boolean(object.killed);
+        if (object.assetRevision != null) {
+          if ($util.Long)
+            message.assetRevision = $util.Long.fromValue(object.assetRevision, false);
+          else if (typeof object.assetRevision === "string")
+            message.assetRevision = parseInt(object.assetRevision, 10);
+          else if (typeof object.assetRevision === "number")
+            message.assetRevision = object.assetRevision;
+          else if (typeof object.assetRevision === "object")
+            message.assetRevision = new $util.LongBits(object.assetRevision.low >>> 0, object.assetRevision.high >>> 0).toNumber();
+        }
+        if (object.rewards) {
+          if (!Array.isArray(object.rewards))
+            throw TypeError(".mxzg.game.GuildDungeonReceipt.rewards: array expected");
+          message.rewards = [];
+          for (let i = 0; i < object.rewards.length; ++i) {
+            if (!$util.isObject(object.rewards[i]))
+              throw TypeError(".mxzg.game.GuildDungeonReceipt.rewards: object expected");
+            message.rewards[i] = $root.mxzg.game.ChapterReward.fromObject(object.rewards[i], long + 1);
+          }
+        }
+        if (object.state != null) {
+          if (!$util.isObject(object.state))
+            throw TypeError(".mxzg.game.GuildDungeonReceipt.state: object expected");
+          message.state = $root.mxzg.game.GuildDungeonState.fromObject(object.state, long + 1);
+        }
+        if (object.replay != null) {
+          if (!$util.isObject(object.replay))
+            throw TypeError(".mxzg.game.GuildDungeonReceipt.replay: object expected");
+          message.replay = $root.mxzg.game.BattleReplay.fromObject(object.replay, long + 1);
+        }
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        return message;
+      };
+      GuildDungeonReceipt.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+          object.rewards = [];
+        if (options.defaults) {
+          object.requestId = "";
+          object.battleId = "";
+          object.bossId = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.damage = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.damage = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.killed = false;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.assetRevision = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.assetRevision = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.state = null;
+          object.replay = null;
+          object.roleId = "";
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.battleId != null && Object.hasOwnProperty.call(message, "battleId"))
+          object.battleId = message.battleId;
+        if (message.bossId != null && Object.hasOwnProperty.call(message, "bossId"))
+          object.bossId = message.bossId;
+        if (message.damage != null && Object.hasOwnProperty.call(message, "damage"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.damage = typeof message.damage === "number" ? BigInt(message.damage) : $util.Long.fromBits(message.damage.low >>> 0, message.damage.high >>> 0, false).toBigInt();
+          else if (typeof message.damage === "number")
+            object.damage = options.longs === String ? String(message.damage) : message.damage;
+          else
+            object.damage = options.longs === String ? $util.Long.prototype.toString.call(message.damage) : options.longs === Number ? new $util.LongBits(message.damage.low >>> 0, message.damage.high >>> 0).toNumber() : message.damage;
+        if (message.killed != null && Object.hasOwnProperty.call(message, "killed"))
+          object.killed = message.killed;
+        if (message.assetRevision != null && Object.hasOwnProperty.call(message, "assetRevision"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.assetRevision = typeof message.assetRevision === "number" ? BigInt(message.assetRevision) : $util.Long.fromBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0, false).toBigInt();
+          else if (typeof message.assetRevision === "number")
+            object.assetRevision = options.longs === String ? String(message.assetRevision) : message.assetRevision;
+          else
+            object.assetRevision = options.longs === String ? $util.Long.prototype.toString.call(message.assetRevision) : options.longs === Number ? new $util.LongBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0).toNumber() : message.assetRevision;
+        if (message.rewards && message.rewards.length) {
+          object.rewards = [];
+          for (let j = 0; j < message.rewards.length; ++j)
+            object.rewards[j] = $root.mxzg.game.ChapterReward.toObject(message.rewards[j], options, q + 1);
+        }
+        if (message.state != null && Object.hasOwnProperty.call(message, "state"))
+          object.state = $root.mxzg.game.GuildDungeonState.toObject(message.state, options, q + 1);
+        if (message.replay != null && Object.hasOwnProperty.call(message, "replay"))
+          object.replay = $root.mxzg.game.BattleReplay.toObject(message.replay, options, q + 1);
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        return object;
+      };
+      GuildDungeonReceipt.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildDungeonReceipt.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildDungeonReceipt";
+      };
+      return GuildDungeonReceipt;
+    })();
+    game.GuildDungeonLast = (function() {
+      function GuildDungeonLast(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildDungeonLast.prototype.receipt = null;
+      GuildDungeonLast.create = function create(properties) {
+        return new GuildDungeonLast(properties);
+      };
+      GuildDungeonLast.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        if (message.receipt != null && Object.hasOwnProperty.call(message, "receipt"))
+          $root.mxzg.game.GuildDungeonReceipt.encode(message.receipt, writer.uint32(
+            /* id 1, wireType 2 =*/
+            10
+          ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      GuildDungeonLast.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildDungeonLast();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.receipt = $root.mxzg.game.GuildDungeonReceipt.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        return message;
+      };
+      GuildDungeonLast.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (message.receipt != null && Object.hasOwnProperty.call(message, "receipt")) {
+          let error = $root.mxzg.game.GuildDungeonReceipt.verify(message.receipt, long + 1);
+          if (error)
+            return "receipt." + error;
+        }
+        return null;
+      };
+      GuildDungeonLast.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildDungeonLast)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildDungeonLast: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildDungeonLast();
+        if (object.receipt != null) {
+          if (!$util.isObject(object.receipt))
+            throw TypeError(".mxzg.game.GuildDungeonLast.receipt: object expected");
+          message.receipt = $root.mxzg.game.GuildDungeonReceipt.fromObject(object.receipt, long + 1);
+        }
+        return message;
+      };
+      GuildDungeonLast.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults)
+          object.receipt = null;
+        if (message.receipt != null && Object.hasOwnProperty.call(message, "receipt"))
+          object.receipt = $root.mxzg.game.GuildDungeonReceipt.toObject(message.receipt, options, q + 1);
+        return object;
+      };
+      GuildDungeonLast.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildDungeonLast.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildDungeonLast";
+      };
+      return GuildDungeonLast;
+    })();
+    game.GuildWorldBossState = (function() {
+      function GuildWorldBossState(properties) {
+        this.guildRewards = [];
+        this.personalRewards = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildWorldBossState.prototype.guildId = "";
+      GuildWorldBossState.prototype.stage = "";
+      GuildWorldBossState.prototype.roundStartSeconds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWorldBossState.prototype.roundEndSeconds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWorldBossState.prototype.nextStageTime = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWorldBossState.prototype.eligible = false;
+      GuildWorldBossState.prototype.eligibleAtSeconds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWorldBossState.prototype.boss = null;
+      GuildWorldBossState.prototype.usedChallenges = 0;
+      GuildWorldBossState.prototype.maxChallenges = 0;
+      GuildWorldBossState.prototype.challengeAvailableAtSeconds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWorldBossState.prototype.usedPlunders = 0;
+      GuildWorldBossState.prototype.maxPlunders = 0;
+      GuildWorldBossState.prototype.plunderAvailableAtSeconds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWorldBossState.prototype.points = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWorldBossState.prototype.totalDamage = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWorldBossState.prototype.formation = null;
+      GuildWorldBossState.prototype.guildRewards = $util.emptyArray;
+      GuildWorldBossState.prototype.personalRewards = $util.emptyArray;
+      GuildWorldBossState.prototype.hasNewRecord = false;
+      GuildWorldBossState.prototype.minHeroLevel = 0;
+      GuildWorldBossState.create = function create(properties) {
+        return new GuildWorldBossState(properties);
+      };
+      GuildWorldBossState.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.guildId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.stage);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).int64(message.roundStartSeconds);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).int64(message.roundEndSeconds);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).int64(message.nextStageTime);
+        writer.uint32(
+          /* id 6, wireType 0 =*/
+          48
+        ).bool(message.eligible);
+        writer.uint32(
+          /* id 7, wireType 0 =*/
+          56
+        ).int64(message.eligibleAtSeconds);
+        $root.mxzg.game.GuildWorldBossProfile.encode(message.boss, writer.uint32(
+          /* id 8, wireType 2 =*/
+          66
+        ).fork(), q + 1).ldelim();
+        writer.uint32(
+          /* id 9, wireType 0 =*/
+          72
+        ).uint32(message.usedChallenges);
+        writer.uint32(
+          /* id 10, wireType 0 =*/
+          80
+        ).uint32(message.maxChallenges);
+        writer.uint32(
+          /* id 11, wireType 0 =*/
+          88
+        ).int64(message.challengeAvailableAtSeconds);
+        writer.uint32(
+          /* id 12, wireType 0 =*/
+          96
+        ).uint32(message.usedPlunders);
+        writer.uint32(
+          /* id 13, wireType 0 =*/
+          104
+        ).uint32(message.maxPlunders);
+        writer.uint32(
+          /* id 14, wireType 0 =*/
+          112
+        ).int64(message.plunderAvailableAtSeconds);
+        writer.uint32(
+          /* id 15, wireType 0 =*/
+          120
+        ).int64(message.points);
+        writer.uint32(
+          /* id 16, wireType 0 =*/
+          128
+        ).int64(message.totalDamage);
+        $root.mxzg.game.GuildWorldBossFormation.encode(message.formation, writer.uint32(
+          /* id 17, wireType 2 =*/
+          138
+        ).fork(), q + 1).ldelim();
+        if (message.guildRewards != null && message.guildRewards.length)
+          for (let i = 0; i < message.guildRewards.length; ++i)
+            $root.mxzg.game.GuildWorldBossRankReward.encode(message.guildRewards[i], writer.uint32(
+              /* id 18, wireType 2 =*/
+              146
+            ).fork(), q + 1).ldelim();
+        if (message.personalRewards != null && message.personalRewards.length)
+          for (let i = 0; i < message.personalRewards.length; ++i)
+            $root.mxzg.game.GuildWorldBossRankReward.encode(message.personalRewards[i], writer.uint32(
+              /* id 19, wireType 2 =*/
+              154
+            ).fork(), q + 1).ldelim();
+        writer.uint32(
+          /* id 20, wireType 0 =*/
+          160
+        ).bool(message.hasNewRecord);
+        writer.uint32(
+          /* id 21, wireType 0 =*/
+          168
+        ).uint32(message.minHeroLevel);
+        return writer;
+      };
+      GuildWorldBossState.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildWorldBossState();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.guildId = reader.string();
+              break;
+            }
+            case 2: {
+              message.stage = reader.string();
+              break;
+            }
+            case 3: {
+              message.roundStartSeconds = reader.int64();
+              break;
+            }
+            case 4: {
+              message.roundEndSeconds = reader.int64();
+              break;
+            }
+            case 5: {
+              message.nextStageTime = reader.int64();
+              break;
+            }
+            case 6: {
+              message.eligible = reader.bool();
+              break;
+            }
+            case 7: {
+              message.eligibleAtSeconds = reader.int64();
+              break;
+            }
+            case 8: {
+              message.boss = $root.mxzg.game.GuildWorldBossProfile.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 9: {
+              message.usedChallenges = reader.uint32();
+              break;
+            }
+            case 10: {
+              message.maxChallenges = reader.uint32();
+              break;
+            }
+            case 11: {
+              message.challengeAvailableAtSeconds = reader.int64();
+              break;
+            }
+            case 12: {
+              message.usedPlunders = reader.uint32();
+              break;
+            }
+            case 13: {
+              message.maxPlunders = reader.uint32();
+              break;
+            }
+            case 14: {
+              message.plunderAvailableAtSeconds = reader.int64();
+              break;
+            }
+            case 15: {
+              message.points = reader.int64();
+              break;
+            }
+            case 16: {
+              message.totalDamage = reader.int64();
+              break;
+            }
+            case 17: {
+              message.formation = $root.mxzg.game.GuildWorldBossFormation.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 18: {
+              if (!(message.guildRewards && message.guildRewards.length))
+                message.guildRewards = [];
+              message.guildRewards.push($root.mxzg.game.GuildWorldBossRankReward.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 19: {
+              if (!(message.personalRewards && message.personalRewards.length))
+                message.personalRewards = [];
+              message.personalRewards.push($root.mxzg.game.GuildWorldBossRankReward.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 20: {
+              message.hasNewRecord = reader.bool();
+              break;
+            }
+            case 21: {
+              message.minHeroLevel = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "guildId"))
+          throw $util.ProtocolError("missing required 'guildId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "stage"))
+          throw $util.ProtocolError("missing required 'stage'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "roundStartSeconds"))
+          throw $util.ProtocolError("missing required 'roundStartSeconds'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "roundEndSeconds"))
+          throw $util.ProtocolError("missing required 'roundEndSeconds'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "nextStageTime"))
+          throw $util.ProtocolError("missing required 'nextStageTime'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "eligible"))
+          throw $util.ProtocolError("missing required 'eligible'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "eligibleAtSeconds"))
+          throw $util.ProtocolError("missing required 'eligibleAtSeconds'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "boss"))
+          throw $util.ProtocolError("missing required 'boss'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "usedChallenges"))
+          throw $util.ProtocolError("missing required 'usedChallenges'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "maxChallenges"))
+          throw $util.ProtocolError("missing required 'maxChallenges'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "challengeAvailableAtSeconds"))
+          throw $util.ProtocolError("missing required 'challengeAvailableAtSeconds'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "usedPlunders"))
+          throw $util.ProtocolError("missing required 'usedPlunders'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "maxPlunders"))
+          throw $util.ProtocolError("missing required 'maxPlunders'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "plunderAvailableAtSeconds"))
+          throw $util.ProtocolError("missing required 'plunderAvailableAtSeconds'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "points"))
+          throw $util.ProtocolError("missing required 'points'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "totalDamage"))
+          throw $util.ProtocolError("missing required 'totalDamage'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "formation"))
+          throw $util.ProtocolError("missing required 'formation'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "hasNewRecord"))
+          throw $util.ProtocolError("missing required 'hasNewRecord'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "minHeroLevel"))
+          throw $util.ProtocolError("missing required 'minHeroLevel'", { instance: message });
+        return message;
+      };
+      GuildWorldBossState.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.guildId))
+          return "guildId: string expected";
+        if (!$util.isString(message.stage))
+          return "stage: string expected";
+        if (!$util.isInteger(message.roundStartSeconds) && !(message.roundStartSeconds && $util.isInteger(message.roundStartSeconds.low) && $util.isInteger(message.roundStartSeconds.high)))
+          return "roundStartSeconds: integer|Long expected";
+        if (!$util.isInteger(message.roundEndSeconds) && !(message.roundEndSeconds && $util.isInteger(message.roundEndSeconds.low) && $util.isInteger(message.roundEndSeconds.high)))
+          return "roundEndSeconds: integer|Long expected";
+        if (!$util.isInteger(message.nextStageTime) && !(message.nextStageTime && $util.isInteger(message.nextStageTime.low) && $util.isInteger(message.nextStageTime.high)))
+          return "nextStageTime: integer|Long expected";
+        if (typeof message.eligible !== "boolean")
+          return "eligible: boolean expected";
+        if (!$util.isInteger(message.eligibleAtSeconds) && !(message.eligibleAtSeconds && $util.isInteger(message.eligibleAtSeconds.low) && $util.isInteger(message.eligibleAtSeconds.high)))
+          return "eligibleAtSeconds: integer|Long expected";
+        {
+          let error = $root.mxzg.game.GuildWorldBossProfile.verify(message.boss, long + 1);
+          if (error)
+            return "boss." + error;
+        }
+        if (!$util.isInteger(message.usedChallenges))
+          return "usedChallenges: integer expected";
+        if (!$util.isInteger(message.maxChallenges))
+          return "maxChallenges: integer expected";
+        if (!$util.isInteger(message.challengeAvailableAtSeconds) && !(message.challengeAvailableAtSeconds && $util.isInteger(message.challengeAvailableAtSeconds.low) && $util.isInteger(message.challengeAvailableAtSeconds.high)))
+          return "challengeAvailableAtSeconds: integer|Long expected";
+        if (!$util.isInteger(message.usedPlunders))
+          return "usedPlunders: integer expected";
+        if (!$util.isInteger(message.maxPlunders))
+          return "maxPlunders: integer expected";
+        if (!$util.isInteger(message.plunderAvailableAtSeconds) && !(message.plunderAvailableAtSeconds && $util.isInteger(message.plunderAvailableAtSeconds.low) && $util.isInteger(message.plunderAvailableAtSeconds.high)))
+          return "plunderAvailableAtSeconds: integer|Long expected";
+        if (!$util.isInteger(message.points) && !(message.points && $util.isInteger(message.points.low) && $util.isInteger(message.points.high)))
+          return "points: integer|Long expected";
+        if (!$util.isInteger(message.totalDamage) && !(message.totalDamage && $util.isInteger(message.totalDamage.low) && $util.isInteger(message.totalDamage.high)))
+          return "totalDamage: integer|Long expected";
+        {
+          let error = $root.mxzg.game.GuildWorldBossFormation.verify(message.formation, long + 1);
+          if (error)
+            return "formation." + error;
+        }
+        if (message.guildRewards != null && Object.hasOwnProperty.call(message, "guildRewards")) {
+          if (!Array.isArray(message.guildRewards))
+            return "guildRewards: array expected";
+          for (let i = 0; i < message.guildRewards.length; ++i) {
+            let error = $root.mxzg.game.GuildWorldBossRankReward.verify(message.guildRewards[i], long + 1);
+            if (error)
+              return "guildRewards." + error;
+          }
+        }
+        if (message.personalRewards != null && Object.hasOwnProperty.call(message, "personalRewards")) {
+          if (!Array.isArray(message.personalRewards))
+            return "personalRewards: array expected";
+          for (let i = 0; i < message.personalRewards.length; ++i) {
+            let error = $root.mxzg.game.GuildWorldBossRankReward.verify(message.personalRewards[i], long + 1);
+            if (error)
+              return "personalRewards." + error;
+          }
+        }
+        if (typeof message.hasNewRecord !== "boolean")
+          return "hasNewRecord: boolean expected";
+        if (!$util.isInteger(message.minHeroLevel))
+          return "minHeroLevel: integer expected";
+        return null;
+      };
+      GuildWorldBossState.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildWorldBossState)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildWorldBossState: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildWorldBossState();
+        if (object.guildId != null)
+          message.guildId = String(object.guildId);
+        if (object.stage != null)
+          message.stage = String(object.stage);
+        if (object.roundStartSeconds != null) {
+          if ($util.Long)
+            message.roundStartSeconds = $util.Long.fromValue(object.roundStartSeconds, false);
+          else if (typeof object.roundStartSeconds === "string")
+            message.roundStartSeconds = parseInt(object.roundStartSeconds, 10);
+          else if (typeof object.roundStartSeconds === "number")
+            message.roundStartSeconds = object.roundStartSeconds;
+          else if (typeof object.roundStartSeconds === "object")
+            message.roundStartSeconds = new $util.LongBits(object.roundStartSeconds.low >>> 0, object.roundStartSeconds.high >>> 0).toNumber();
+        }
+        if (object.roundEndSeconds != null) {
+          if ($util.Long)
+            message.roundEndSeconds = $util.Long.fromValue(object.roundEndSeconds, false);
+          else if (typeof object.roundEndSeconds === "string")
+            message.roundEndSeconds = parseInt(object.roundEndSeconds, 10);
+          else if (typeof object.roundEndSeconds === "number")
+            message.roundEndSeconds = object.roundEndSeconds;
+          else if (typeof object.roundEndSeconds === "object")
+            message.roundEndSeconds = new $util.LongBits(object.roundEndSeconds.low >>> 0, object.roundEndSeconds.high >>> 0).toNumber();
+        }
+        if (object.nextStageTime != null) {
+          if ($util.Long)
+            message.nextStageTime = $util.Long.fromValue(object.nextStageTime, false);
+          else if (typeof object.nextStageTime === "string")
+            message.nextStageTime = parseInt(object.nextStageTime, 10);
+          else if (typeof object.nextStageTime === "number")
+            message.nextStageTime = object.nextStageTime;
+          else if (typeof object.nextStageTime === "object")
+            message.nextStageTime = new $util.LongBits(object.nextStageTime.low >>> 0, object.nextStageTime.high >>> 0).toNumber();
+        }
+        if (object.eligible != null)
+          message.eligible = Boolean(object.eligible);
+        if (object.eligibleAtSeconds != null) {
+          if ($util.Long)
+            message.eligibleAtSeconds = $util.Long.fromValue(object.eligibleAtSeconds, false);
+          else if (typeof object.eligibleAtSeconds === "string")
+            message.eligibleAtSeconds = parseInt(object.eligibleAtSeconds, 10);
+          else if (typeof object.eligibleAtSeconds === "number")
+            message.eligibleAtSeconds = object.eligibleAtSeconds;
+          else if (typeof object.eligibleAtSeconds === "object")
+            message.eligibleAtSeconds = new $util.LongBits(object.eligibleAtSeconds.low >>> 0, object.eligibleAtSeconds.high >>> 0).toNumber();
+        }
+        if (object.boss != null) {
+          if (!$util.isObject(object.boss))
+            throw TypeError(".mxzg.game.GuildWorldBossState.boss: object expected");
+          message.boss = $root.mxzg.game.GuildWorldBossProfile.fromObject(object.boss, long + 1);
+        }
+        if (object.usedChallenges != null)
+          message.usedChallenges = object.usedChallenges >>> 0;
+        if (object.maxChallenges != null)
+          message.maxChallenges = object.maxChallenges >>> 0;
+        if (object.challengeAvailableAtSeconds != null) {
+          if ($util.Long)
+            message.challengeAvailableAtSeconds = $util.Long.fromValue(object.challengeAvailableAtSeconds, false);
+          else if (typeof object.challengeAvailableAtSeconds === "string")
+            message.challengeAvailableAtSeconds = parseInt(object.challengeAvailableAtSeconds, 10);
+          else if (typeof object.challengeAvailableAtSeconds === "number")
+            message.challengeAvailableAtSeconds = object.challengeAvailableAtSeconds;
+          else if (typeof object.challengeAvailableAtSeconds === "object")
+            message.challengeAvailableAtSeconds = new $util.LongBits(object.challengeAvailableAtSeconds.low >>> 0, object.challengeAvailableAtSeconds.high >>> 0).toNumber();
+        }
+        if (object.usedPlunders != null)
+          message.usedPlunders = object.usedPlunders >>> 0;
+        if (object.maxPlunders != null)
+          message.maxPlunders = object.maxPlunders >>> 0;
+        if (object.plunderAvailableAtSeconds != null) {
+          if ($util.Long)
+            message.plunderAvailableAtSeconds = $util.Long.fromValue(object.plunderAvailableAtSeconds, false);
+          else if (typeof object.plunderAvailableAtSeconds === "string")
+            message.plunderAvailableAtSeconds = parseInt(object.plunderAvailableAtSeconds, 10);
+          else if (typeof object.plunderAvailableAtSeconds === "number")
+            message.plunderAvailableAtSeconds = object.plunderAvailableAtSeconds;
+          else if (typeof object.plunderAvailableAtSeconds === "object")
+            message.plunderAvailableAtSeconds = new $util.LongBits(object.plunderAvailableAtSeconds.low >>> 0, object.plunderAvailableAtSeconds.high >>> 0).toNumber();
+        }
+        if (object.points != null) {
+          if ($util.Long)
+            message.points = $util.Long.fromValue(object.points, false);
+          else if (typeof object.points === "string")
+            message.points = parseInt(object.points, 10);
+          else if (typeof object.points === "number")
+            message.points = object.points;
+          else if (typeof object.points === "object")
+            message.points = new $util.LongBits(object.points.low >>> 0, object.points.high >>> 0).toNumber();
+        }
+        if (object.totalDamage != null) {
+          if ($util.Long)
+            message.totalDamage = $util.Long.fromValue(object.totalDamage, false);
+          else if (typeof object.totalDamage === "string")
+            message.totalDamage = parseInt(object.totalDamage, 10);
+          else if (typeof object.totalDamage === "number")
+            message.totalDamage = object.totalDamage;
+          else if (typeof object.totalDamage === "object")
+            message.totalDamage = new $util.LongBits(object.totalDamage.low >>> 0, object.totalDamage.high >>> 0).toNumber();
+        }
+        if (object.formation != null) {
+          if (!$util.isObject(object.formation))
+            throw TypeError(".mxzg.game.GuildWorldBossState.formation: object expected");
+          message.formation = $root.mxzg.game.GuildWorldBossFormation.fromObject(object.formation, long + 1);
+        }
+        if (object.guildRewards) {
+          if (!Array.isArray(object.guildRewards))
+            throw TypeError(".mxzg.game.GuildWorldBossState.guildRewards: array expected");
+          message.guildRewards = [];
+          for (let i = 0; i < object.guildRewards.length; ++i) {
+            if (!$util.isObject(object.guildRewards[i]))
+              throw TypeError(".mxzg.game.GuildWorldBossState.guildRewards: object expected");
+            message.guildRewards[i] = $root.mxzg.game.GuildWorldBossRankReward.fromObject(object.guildRewards[i], long + 1);
+          }
+        }
+        if (object.personalRewards) {
+          if (!Array.isArray(object.personalRewards))
+            throw TypeError(".mxzg.game.GuildWorldBossState.personalRewards: array expected");
+          message.personalRewards = [];
+          for (let i = 0; i < object.personalRewards.length; ++i) {
+            if (!$util.isObject(object.personalRewards[i]))
+              throw TypeError(".mxzg.game.GuildWorldBossState.personalRewards: object expected");
+            message.personalRewards[i] = $root.mxzg.game.GuildWorldBossRankReward.fromObject(object.personalRewards[i], long + 1);
+          }
+        }
+        if (object.hasNewRecord != null)
+          message.hasNewRecord = Boolean(object.hasNewRecord);
+        if (object.minHeroLevel != null)
+          message.minHeroLevel = object.minHeroLevel >>> 0;
+        return message;
+      };
+      GuildWorldBossState.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults) {
+          object.guildRewards = [];
+          object.personalRewards = [];
+        }
+        if (options.defaults) {
+          object.guildId = "";
+          object.stage = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.roundStartSeconds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.roundStartSeconds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.roundEndSeconds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.roundEndSeconds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.nextStageTime = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.nextStageTime = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.eligible = false;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.eligibleAtSeconds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.eligibleAtSeconds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.boss = null;
+          object.usedChallenges = 0;
+          object.maxChallenges = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.challengeAvailableAtSeconds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.challengeAvailableAtSeconds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.usedPlunders = 0;
+          object.maxPlunders = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.plunderAvailableAtSeconds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.plunderAvailableAtSeconds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.points = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.points = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.totalDamage = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.totalDamage = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.formation = null;
+          object.hasNewRecord = false;
+          object.minHeroLevel = 0;
+        }
+        if (message.guildId != null && Object.hasOwnProperty.call(message, "guildId"))
+          object.guildId = message.guildId;
+        if (message.stage != null && Object.hasOwnProperty.call(message, "stage"))
+          object.stage = message.stage;
+        if (message.roundStartSeconds != null && Object.hasOwnProperty.call(message, "roundStartSeconds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.roundStartSeconds = typeof message.roundStartSeconds === "number" ? BigInt(message.roundStartSeconds) : $util.Long.fromBits(message.roundStartSeconds.low >>> 0, message.roundStartSeconds.high >>> 0, false).toBigInt();
+          else if (typeof message.roundStartSeconds === "number")
+            object.roundStartSeconds = options.longs === String ? String(message.roundStartSeconds) : message.roundStartSeconds;
+          else
+            object.roundStartSeconds = options.longs === String ? $util.Long.prototype.toString.call(message.roundStartSeconds) : options.longs === Number ? new $util.LongBits(message.roundStartSeconds.low >>> 0, message.roundStartSeconds.high >>> 0).toNumber() : message.roundStartSeconds;
+        if (message.roundEndSeconds != null && Object.hasOwnProperty.call(message, "roundEndSeconds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.roundEndSeconds = typeof message.roundEndSeconds === "number" ? BigInt(message.roundEndSeconds) : $util.Long.fromBits(message.roundEndSeconds.low >>> 0, message.roundEndSeconds.high >>> 0, false).toBigInt();
+          else if (typeof message.roundEndSeconds === "number")
+            object.roundEndSeconds = options.longs === String ? String(message.roundEndSeconds) : message.roundEndSeconds;
+          else
+            object.roundEndSeconds = options.longs === String ? $util.Long.prototype.toString.call(message.roundEndSeconds) : options.longs === Number ? new $util.LongBits(message.roundEndSeconds.low >>> 0, message.roundEndSeconds.high >>> 0).toNumber() : message.roundEndSeconds;
+        if (message.nextStageTime != null && Object.hasOwnProperty.call(message, "nextStageTime"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.nextStageTime = typeof message.nextStageTime === "number" ? BigInt(message.nextStageTime) : $util.Long.fromBits(message.nextStageTime.low >>> 0, message.nextStageTime.high >>> 0, false).toBigInt();
+          else if (typeof message.nextStageTime === "number")
+            object.nextStageTime = options.longs === String ? String(message.nextStageTime) : message.nextStageTime;
+          else
+            object.nextStageTime = options.longs === String ? $util.Long.prototype.toString.call(message.nextStageTime) : options.longs === Number ? new $util.LongBits(message.nextStageTime.low >>> 0, message.nextStageTime.high >>> 0).toNumber() : message.nextStageTime;
+        if (message.eligible != null && Object.hasOwnProperty.call(message, "eligible"))
+          object.eligible = message.eligible;
+        if (message.eligibleAtSeconds != null && Object.hasOwnProperty.call(message, "eligibleAtSeconds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.eligibleAtSeconds = typeof message.eligibleAtSeconds === "number" ? BigInt(message.eligibleAtSeconds) : $util.Long.fromBits(message.eligibleAtSeconds.low >>> 0, message.eligibleAtSeconds.high >>> 0, false).toBigInt();
+          else if (typeof message.eligibleAtSeconds === "number")
+            object.eligibleAtSeconds = options.longs === String ? String(message.eligibleAtSeconds) : message.eligibleAtSeconds;
+          else
+            object.eligibleAtSeconds = options.longs === String ? $util.Long.prototype.toString.call(message.eligibleAtSeconds) : options.longs === Number ? new $util.LongBits(message.eligibleAtSeconds.low >>> 0, message.eligibleAtSeconds.high >>> 0).toNumber() : message.eligibleAtSeconds;
+        if (message.boss != null && Object.hasOwnProperty.call(message, "boss"))
+          object.boss = $root.mxzg.game.GuildWorldBossProfile.toObject(message.boss, options, q + 1);
+        if (message.usedChallenges != null && Object.hasOwnProperty.call(message, "usedChallenges"))
+          object.usedChallenges = message.usedChallenges;
+        if (message.maxChallenges != null && Object.hasOwnProperty.call(message, "maxChallenges"))
+          object.maxChallenges = message.maxChallenges;
+        if (message.challengeAvailableAtSeconds != null && Object.hasOwnProperty.call(message, "challengeAvailableAtSeconds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.challengeAvailableAtSeconds = typeof message.challengeAvailableAtSeconds === "number" ? BigInt(message.challengeAvailableAtSeconds) : $util.Long.fromBits(message.challengeAvailableAtSeconds.low >>> 0, message.challengeAvailableAtSeconds.high >>> 0, false).toBigInt();
+          else if (typeof message.challengeAvailableAtSeconds === "number")
+            object.challengeAvailableAtSeconds = options.longs === String ? String(message.challengeAvailableAtSeconds) : message.challengeAvailableAtSeconds;
+          else
+            object.challengeAvailableAtSeconds = options.longs === String ? $util.Long.prototype.toString.call(message.challengeAvailableAtSeconds) : options.longs === Number ? new $util.LongBits(message.challengeAvailableAtSeconds.low >>> 0, message.challengeAvailableAtSeconds.high >>> 0).toNumber() : message.challengeAvailableAtSeconds;
+        if (message.usedPlunders != null && Object.hasOwnProperty.call(message, "usedPlunders"))
+          object.usedPlunders = message.usedPlunders;
+        if (message.maxPlunders != null && Object.hasOwnProperty.call(message, "maxPlunders"))
+          object.maxPlunders = message.maxPlunders;
+        if (message.plunderAvailableAtSeconds != null && Object.hasOwnProperty.call(message, "plunderAvailableAtSeconds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.plunderAvailableAtSeconds = typeof message.plunderAvailableAtSeconds === "number" ? BigInt(message.plunderAvailableAtSeconds) : $util.Long.fromBits(message.plunderAvailableAtSeconds.low >>> 0, message.plunderAvailableAtSeconds.high >>> 0, false).toBigInt();
+          else if (typeof message.plunderAvailableAtSeconds === "number")
+            object.plunderAvailableAtSeconds = options.longs === String ? String(message.plunderAvailableAtSeconds) : message.plunderAvailableAtSeconds;
+          else
+            object.plunderAvailableAtSeconds = options.longs === String ? $util.Long.prototype.toString.call(message.plunderAvailableAtSeconds) : options.longs === Number ? new $util.LongBits(message.plunderAvailableAtSeconds.low >>> 0, message.plunderAvailableAtSeconds.high >>> 0).toNumber() : message.plunderAvailableAtSeconds;
+        if (message.points != null && Object.hasOwnProperty.call(message, "points"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.points = typeof message.points === "number" ? BigInt(message.points) : $util.Long.fromBits(message.points.low >>> 0, message.points.high >>> 0, false).toBigInt();
+          else if (typeof message.points === "number")
+            object.points = options.longs === String ? String(message.points) : message.points;
+          else
+            object.points = options.longs === String ? $util.Long.prototype.toString.call(message.points) : options.longs === Number ? new $util.LongBits(message.points.low >>> 0, message.points.high >>> 0).toNumber() : message.points;
+        if (message.totalDamage != null && Object.hasOwnProperty.call(message, "totalDamage"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.totalDamage = typeof message.totalDamage === "number" ? BigInt(message.totalDamage) : $util.Long.fromBits(message.totalDamage.low >>> 0, message.totalDamage.high >>> 0, false).toBigInt();
+          else if (typeof message.totalDamage === "number")
+            object.totalDamage = options.longs === String ? String(message.totalDamage) : message.totalDamage;
+          else
+            object.totalDamage = options.longs === String ? $util.Long.prototype.toString.call(message.totalDamage) : options.longs === Number ? new $util.LongBits(message.totalDamage.low >>> 0, message.totalDamage.high >>> 0).toNumber() : message.totalDamage;
+        if (message.formation != null && Object.hasOwnProperty.call(message, "formation"))
+          object.formation = $root.mxzg.game.GuildWorldBossFormation.toObject(message.formation, options, q + 1);
+        if (message.guildRewards && message.guildRewards.length) {
+          object.guildRewards = [];
+          for (let j = 0; j < message.guildRewards.length; ++j)
+            object.guildRewards[j] = $root.mxzg.game.GuildWorldBossRankReward.toObject(message.guildRewards[j], options, q + 1);
+        }
+        if (message.personalRewards && message.personalRewards.length) {
+          object.personalRewards = [];
+          for (let j = 0; j < message.personalRewards.length; ++j)
+            object.personalRewards[j] = $root.mxzg.game.GuildWorldBossRankReward.toObject(message.personalRewards[j], options, q + 1);
+        }
+        if (message.hasNewRecord != null && Object.hasOwnProperty.call(message, "hasNewRecord"))
+          object.hasNewRecord = message.hasNewRecord;
+        if (message.minHeroLevel != null && Object.hasOwnProperty.call(message, "minHeroLevel"))
+          object.minHeroLevel = message.minHeroLevel;
+        return object;
+      };
+      GuildWorldBossState.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildWorldBossState.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildWorldBossState";
+      };
+      return GuildWorldBossState;
+    })();
+    game.GuildWarState = (function() {
+      function GuildWarState(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildWarState.prototype.guildId = "";
+      GuildWarState.prototype.stage = "";
+      GuildWarState.prototype.nextStageTime = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWarState.prototype.roundStartSeconds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWarState.prototype.matchStatus = "";
+      GuildWarState.prototype.activeMembers = 0;
+      GuildWarState.prototype.minimumActiveMembers = 0;
+      GuildWarState.prototype.eligibleMember = false;
+      GuildWarState.prototype.opponent = null;
+      GuildWarState.prototype.lineup = null;
+      GuildWarState.prototype.battle = null;
+      GuildWarState.prototype.rewardAvailable = false;
+      GuildWarState.prototype.rewardClaimable = false;
+      GuildWarState.create = function create(properties) {
+        return new GuildWarState(properties);
+      };
+      GuildWarState.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.guildId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.stage);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).int64(message.nextStageTime);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).int64(message.roundStartSeconds);
+        writer.uint32(
+          /* id 5, wireType 2 =*/
+          42
+        ).string(message.matchStatus);
+        writer.uint32(
+          /* id 6, wireType 0 =*/
+          48
+        ).int32(message.activeMembers);
+        writer.uint32(
+          /* id 7, wireType 0 =*/
+          56
+        ).int32(message.minimumActiveMembers);
+        writer.uint32(
+          /* id 8, wireType 0 =*/
+          64
+        ).bool(message.eligibleMember);
+        if (message.opponent != null && Object.hasOwnProperty.call(message, "opponent"))
+          $root.mxzg.game.GuildWarOpponent.encode(message.opponent, writer.uint32(
+            /* id 9, wireType 2 =*/
+            74
+          ).fork(), q + 1).ldelim();
+        if (message.lineup != null && Object.hasOwnProperty.call(message, "lineup"))
+          $root.mxzg.game.GuildWarLineup.encode(message.lineup, writer.uint32(
+            /* id 10, wireType 2 =*/
+            82
+          ).fork(), q + 1).ldelim();
+        if (message.battle != null && Object.hasOwnProperty.call(message, "battle"))
+          $root.mxzg.game.GuildWarBattleSummary.encode(message.battle, writer.uint32(
+            /* id 11, wireType 2 =*/
+            90
+          ).fork(), q + 1).ldelim();
+        if (message.rewardAvailable != null && Object.hasOwnProperty.call(message, "rewardAvailable"))
+          writer.uint32(
+            /* id 12, wireType 0 =*/
+            96
+          ).bool(message.rewardAvailable);
+        if (message.rewardClaimable != null && Object.hasOwnProperty.call(message, "rewardClaimable"))
+          writer.uint32(
+            /* id 13, wireType 0 =*/
+            104
+          ).bool(message.rewardClaimable);
+        return writer;
+      };
+      GuildWarState.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildWarState();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.guildId = reader.string();
+              break;
+            }
+            case 2: {
+              message.stage = reader.string();
+              break;
+            }
+            case 3: {
+              message.nextStageTime = reader.int64();
+              break;
+            }
+            case 4: {
+              message.roundStartSeconds = reader.int64();
+              break;
+            }
+            case 5: {
+              message.matchStatus = reader.string();
+              break;
+            }
+            case 6: {
+              message.activeMembers = reader.int32();
+              break;
+            }
+            case 7: {
+              message.minimumActiveMembers = reader.int32();
+              break;
+            }
+            case 8: {
+              message.eligibleMember = reader.bool();
+              break;
+            }
+            case 9: {
+              message.opponent = $root.mxzg.game.GuildWarOpponent.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 10: {
+              message.lineup = $root.mxzg.game.GuildWarLineup.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 11: {
+              message.battle = $root.mxzg.game.GuildWarBattleSummary.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 12: {
+              message.rewardAvailable = reader.bool();
+              break;
+            }
+            case 13: {
+              message.rewardClaimable = reader.bool();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "guildId"))
+          throw $util.ProtocolError("missing required 'guildId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "stage"))
+          throw $util.ProtocolError("missing required 'stage'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "nextStageTime"))
+          throw $util.ProtocolError("missing required 'nextStageTime'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "roundStartSeconds"))
+          throw $util.ProtocolError("missing required 'roundStartSeconds'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "matchStatus"))
+          throw $util.ProtocolError("missing required 'matchStatus'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "activeMembers"))
+          throw $util.ProtocolError("missing required 'activeMembers'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "minimumActiveMembers"))
+          throw $util.ProtocolError("missing required 'minimumActiveMembers'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "eligibleMember"))
+          throw $util.ProtocolError("missing required 'eligibleMember'", { instance: message });
+        return message;
+      };
+      GuildWarState.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.guildId))
+          return "guildId: string expected";
+        if (!$util.isString(message.stage))
+          return "stage: string expected";
+        if (!$util.isInteger(message.nextStageTime) && !(message.nextStageTime && $util.isInteger(message.nextStageTime.low) && $util.isInteger(message.nextStageTime.high)))
+          return "nextStageTime: integer|Long expected";
+        if (!$util.isInteger(message.roundStartSeconds) && !(message.roundStartSeconds && $util.isInteger(message.roundStartSeconds.low) && $util.isInteger(message.roundStartSeconds.high)))
+          return "roundStartSeconds: integer|Long expected";
+        if (!$util.isString(message.matchStatus))
+          return "matchStatus: string expected";
+        if (!$util.isInteger(message.activeMembers))
+          return "activeMembers: integer expected";
+        if (!$util.isInteger(message.minimumActiveMembers))
+          return "minimumActiveMembers: integer expected";
+        if (typeof message.eligibleMember !== "boolean")
+          return "eligibleMember: boolean expected";
+        if (message.opponent != null && Object.hasOwnProperty.call(message, "opponent")) {
+          let error = $root.mxzg.game.GuildWarOpponent.verify(message.opponent, long + 1);
+          if (error)
+            return "opponent." + error;
+        }
+        if (message.lineup != null && Object.hasOwnProperty.call(message, "lineup")) {
+          let error = $root.mxzg.game.GuildWarLineup.verify(message.lineup, long + 1);
+          if (error)
+            return "lineup." + error;
+        }
+        if (message.battle != null && Object.hasOwnProperty.call(message, "battle")) {
+          let error = $root.mxzg.game.GuildWarBattleSummary.verify(message.battle, long + 1);
+          if (error)
+            return "battle." + error;
+        }
+        if (message.rewardAvailable != null && Object.hasOwnProperty.call(message, "rewardAvailable")) {
+          if (typeof message.rewardAvailable !== "boolean")
+            return "rewardAvailable: boolean expected";
+        }
+        if (message.rewardClaimable != null && Object.hasOwnProperty.call(message, "rewardClaimable")) {
+          if (typeof message.rewardClaimable !== "boolean")
+            return "rewardClaimable: boolean expected";
+        }
+        return null;
+      };
+      GuildWarState.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildWarState)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildWarState: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildWarState();
+        if (object.guildId != null)
+          message.guildId = String(object.guildId);
+        if (object.stage != null)
+          message.stage = String(object.stage);
+        if (object.nextStageTime != null) {
+          if ($util.Long)
+            message.nextStageTime = $util.Long.fromValue(object.nextStageTime, false);
+          else if (typeof object.nextStageTime === "string")
+            message.nextStageTime = parseInt(object.nextStageTime, 10);
+          else if (typeof object.nextStageTime === "number")
+            message.nextStageTime = object.nextStageTime;
+          else if (typeof object.nextStageTime === "object")
+            message.nextStageTime = new $util.LongBits(object.nextStageTime.low >>> 0, object.nextStageTime.high >>> 0).toNumber();
+        }
+        if (object.roundStartSeconds != null) {
+          if ($util.Long)
+            message.roundStartSeconds = $util.Long.fromValue(object.roundStartSeconds, false);
+          else if (typeof object.roundStartSeconds === "string")
+            message.roundStartSeconds = parseInt(object.roundStartSeconds, 10);
+          else if (typeof object.roundStartSeconds === "number")
+            message.roundStartSeconds = object.roundStartSeconds;
+          else if (typeof object.roundStartSeconds === "object")
+            message.roundStartSeconds = new $util.LongBits(object.roundStartSeconds.low >>> 0, object.roundStartSeconds.high >>> 0).toNumber();
+        }
+        if (object.matchStatus != null)
+          message.matchStatus = String(object.matchStatus);
+        if (object.activeMembers != null)
+          message.activeMembers = object.activeMembers | 0;
+        if (object.minimumActiveMembers != null)
+          message.minimumActiveMembers = object.minimumActiveMembers | 0;
+        if (object.eligibleMember != null)
+          message.eligibleMember = Boolean(object.eligibleMember);
+        if (object.opponent != null) {
+          if (!$util.isObject(object.opponent))
+            throw TypeError(".mxzg.game.GuildWarState.opponent: object expected");
+          message.opponent = $root.mxzg.game.GuildWarOpponent.fromObject(object.opponent, long + 1);
+        }
+        if (object.lineup != null) {
+          if (!$util.isObject(object.lineup))
+            throw TypeError(".mxzg.game.GuildWarState.lineup: object expected");
+          message.lineup = $root.mxzg.game.GuildWarLineup.fromObject(object.lineup, long + 1);
+        }
+        if (object.battle != null) {
+          if (!$util.isObject(object.battle))
+            throw TypeError(".mxzg.game.GuildWarState.battle: object expected");
+          message.battle = $root.mxzg.game.GuildWarBattleSummary.fromObject(object.battle, long + 1);
+        }
+        if (object.rewardAvailable != null)
+          message.rewardAvailable = Boolean(object.rewardAvailable);
+        if (object.rewardClaimable != null)
+          message.rewardClaimable = Boolean(object.rewardClaimable);
+        return message;
+      };
+      GuildWarState.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.guildId = "";
+          object.stage = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.nextStageTime = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.nextStageTime = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.roundStartSeconds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.roundStartSeconds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.matchStatus = "";
+          object.activeMembers = 0;
+          object.minimumActiveMembers = 0;
+          object.eligibleMember = false;
+          object.opponent = null;
+          object.lineup = null;
+          object.battle = null;
+          object.rewardAvailable = false;
+          object.rewardClaimable = false;
+        }
+        if (message.guildId != null && Object.hasOwnProperty.call(message, "guildId"))
+          object.guildId = message.guildId;
+        if (message.stage != null && Object.hasOwnProperty.call(message, "stage"))
+          object.stage = message.stage;
+        if (message.nextStageTime != null && Object.hasOwnProperty.call(message, "nextStageTime"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.nextStageTime = typeof message.nextStageTime === "number" ? BigInt(message.nextStageTime) : $util.Long.fromBits(message.nextStageTime.low >>> 0, message.nextStageTime.high >>> 0, false).toBigInt();
+          else if (typeof message.nextStageTime === "number")
+            object.nextStageTime = options.longs === String ? String(message.nextStageTime) : message.nextStageTime;
+          else
+            object.nextStageTime = options.longs === String ? $util.Long.prototype.toString.call(message.nextStageTime) : options.longs === Number ? new $util.LongBits(message.nextStageTime.low >>> 0, message.nextStageTime.high >>> 0).toNumber() : message.nextStageTime;
+        if (message.roundStartSeconds != null && Object.hasOwnProperty.call(message, "roundStartSeconds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.roundStartSeconds = typeof message.roundStartSeconds === "number" ? BigInt(message.roundStartSeconds) : $util.Long.fromBits(message.roundStartSeconds.low >>> 0, message.roundStartSeconds.high >>> 0, false).toBigInt();
+          else if (typeof message.roundStartSeconds === "number")
+            object.roundStartSeconds = options.longs === String ? String(message.roundStartSeconds) : message.roundStartSeconds;
+          else
+            object.roundStartSeconds = options.longs === String ? $util.Long.prototype.toString.call(message.roundStartSeconds) : options.longs === Number ? new $util.LongBits(message.roundStartSeconds.low >>> 0, message.roundStartSeconds.high >>> 0).toNumber() : message.roundStartSeconds;
+        if (message.matchStatus != null && Object.hasOwnProperty.call(message, "matchStatus"))
+          object.matchStatus = message.matchStatus;
+        if (message.activeMembers != null && Object.hasOwnProperty.call(message, "activeMembers"))
+          object.activeMembers = message.activeMembers;
+        if (message.minimumActiveMembers != null && Object.hasOwnProperty.call(message, "minimumActiveMembers"))
+          object.minimumActiveMembers = message.minimumActiveMembers;
+        if (message.eligibleMember != null && Object.hasOwnProperty.call(message, "eligibleMember"))
+          object.eligibleMember = message.eligibleMember;
+        if (message.opponent != null && Object.hasOwnProperty.call(message, "opponent"))
+          object.opponent = $root.mxzg.game.GuildWarOpponent.toObject(message.opponent, options, q + 1);
+        if (message.lineup != null && Object.hasOwnProperty.call(message, "lineup"))
+          object.lineup = $root.mxzg.game.GuildWarLineup.toObject(message.lineup, options, q + 1);
+        if (message.battle != null && Object.hasOwnProperty.call(message, "battle"))
+          object.battle = $root.mxzg.game.GuildWarBattleSummary.toObject(message.battle, options, q + 1);
+        if (message.rewardAvailable != null && Object.hasOwnProperty.call(message, "rewardAvailable"))
+          object.rewardAvailable = message.rewardAvailable;
+        if (message.rewardClaimable != null && Object.hasOwnProperty.call(message, "rewardClaimable"))
+          object.rewardClaimable = message.rewardClaimable;
+        return object;
+      };
+      GuildWarState.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildWarState.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildWarState";
+      };
+      return GuildWarState;
+    })();
+    game.GuildWarLineup = (function() {
+      function GuildWarLineup(properties) {
+        this.slots = [];
+        this.members = [];
+        this.openPositions = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildWarLineup.prototype.revision = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWarLineup.prototype.canSave = false;
+      GuildWarLineup.prototype.canAdjustOthers = false;
+      GuildWarLineup.prototype.minHeroLevel = 0;
+      GuildWarLineup.prototype.ownRoad = 0;
+      GuildWarLineup.prototype.formationId = 0;
+      GuildWarLineup.prototype.slots = $util.emptyArray;
+      GuildWarLineup.prototype.members = $util.emptyArray;
+      GuildWarLineup.prototype.openPositions = $util.emptyArray;
+      GuildWarLineup.create = function create(properties) {
+        return new GuildWarLineup(properties);
+      };
+      GuildWarLineup.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).int64(message.revision);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).bool(message.canSave);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).bool(message.canAdjustOthers);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).int32(message.minHeroLevel);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).int32(message.ownRoad);
+        writer.uint32(
+          /* id 6, wireType 0 =*/
+          48
+        ).int32(message.formationId);
+        if (message.slots != null && message.slots.length)
+          for (let i = 0; i < message.slots.length; ++i)
+            $root.mxzg.game.FormationSlot.encode(message.slots[i], writer.uint32(
+              /* id 7, wireType 2 =*/
+              58
+            ).fork(), q + 1).ldelim();
+        if (message.members != null && message.members.length)
+          for (let i = 0; i < message.members.length; ++i)
+            $root.mxzg.game.GuildWarRoadMember.encode(message.members[i], writer.uint32(
+              /* id 8, wireType 2 =*/
+              66
+            ).fork(), q + 1).ldelim();
+        if (message.openPositions != null && message.openPositions.length)
+          for (let i = 0; i < message.openPositions.length; ++i)
+            writer.uint32(
+              /* id 9, wireType 0 =*/
+              72
+            ).int32(message.openPositions[i]);
+        return writer;
+      };
+      GuildWarLineup.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildWarLineup();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.revision = reader.int64();
+              break;
+            }
+            case 2: {
+              message.canSave = reader.bool();
+              break;
+            }
+            case 3: {
+              message.canAdjustOthers = reader.bool();
+              break;
+            }
+            case 4: {
+              message.minHeroLevel = reader.int32();
+              break;
+            }
+            case 5: {
+              message.ownRoad = reader.int32();
+              break;
+            }
+            case 6: {
+              message.formationId = reader.int32();
+              break;
+            }
+            case 7: {
+              if (!(message.slots && message.slots.length))
+                message.slots = [];
+              message.slots.push($root.mxzg.game.FormationSlot.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 8: {
+              if (!(message.members && message.members.length))
+                message.members = [];
+              message.members.push($root.mxzg.game.GuildWarRoadMember.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 9: {
+              if (!(message.openPositions && message.openPositions.length))
+                message.openPositions = [];
+              if ((tag & 7) === 2) {
+                let end2 = reader.uint32() + reader.pos;
+                if (end2 > reader.len)
+                  throw RangeError("index out of range");
+                reader.len = end2;
+                while (reader.pos < end2)
+                  message.openPositions.push(reader.int32());
+                if (reader.pos !== end2)
+                  throw RangeError("index out of range");
+                reader.len = end;
+              } else
+                message.openPositions.push(reader.int32());
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "revision"))
+          throw $util.ProtocolError("missing required 'revision'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "canSave"))
+          throw $util.ProtocolError("missing required 'canSave'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "canAdjustOthers"))
+          throw $util.ProtocolError("missing required 'canAdjustOthers'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "minHeroLevel"))
+          throw $util.ProtocolError("missing required 'minHeroLevel'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "ownRoad"))
+          throw $util.ProtocolError("missing required 'ownRoad'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "formationId"))
+          throw $util.ProtocolError("missing required 'formationId'", { instance: message });
+        return message;
+      };
+      GuildWarLineup.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.revision) && !(message.revision && $util.isInteger(message.revision.low) && $util.isInteger(message.revision.high)))
+          return "revision: integer|Long expected";
+        if (typeof message.canSave !== "boolean")
+          return "canSave: boolean expected";
+        if (typeof message.canAdjustOthers !== "boolean")
+          return "canAdjustOthers: boolean expected";
+        if (!$util.isInteger(message.minHeroLevel))
+          return "minHeroLevel: integer expected";
+        if (!$util.isInteger(message.ownRoad))
+          return "ownRoad: integer expected";
+        if (!$util.isInteger(message.formationId))
+          return "formationId: integer expected";
+        if (message.slots != null && Object.hasOwnProperty.call(message, "slots")) {
+          if (!Array.isArray(message.slots))
+            return "slots: array expected";
+          for (let i = 0; i < message.slots.length; ++i) {
+            let error = $root.mxzg.game.FormationSlot.verify(message.slots[i], long + 1);
+            if (error)
+              return "slots." + error;
+          }
+        }
+        if (message.members != null && Object.hasOwnProperty.call(message, "members")) {
+          if (!Array.isArray(message.members))
+            return "members: array expected";
+          for (let i = 0; i < message.members.length; ++i) {
+            let error = $root.mxzg.game.GuildWarRoadMember.verify(message.members[i], long + 1);
+            if (error)
+              return "members." + error;
+          }
+        }
+        if (message.openPositions != null && Object.hasOwnProperty.call(message, "openPositions")) {
+          if (!Array.isArray(message.openPositions))
+            return "openPositions: array expected";
+          for (let i = 0; i < message.openPositions.length; ++i)
+            if (!$util.isInteger(message.openPositions[i]))
+              return "openPositions: integer[] expected";
+        }
+        return null;
+      };
+      GuildWarLineup.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildWarLineup)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildWarLineup: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildWarLineup();
+        if (object.revision != null) {
+          if ($util.Long)
+            message.revision = $util.Long.fromValue(object.revision, false);
+          else if (typeof object.revision === "string")
+            message.revision = parseInt(object.revision, 10);
+          else if (typeof object.revision === "number")
+            message.revision = object.revision;
+          else if (typeof object.revision === "object")
+            message.revision = new $util.LongBits(object.revision.low >>> 0, object.revision.high >>> 0).toNumber();
+        }
+        if (object.canSave != null)
+          message.canSave = Boolean(object.canSave);
+        if (object.canAdjustOthers != null)
+          message.canAdjustOthers = Boolean(object.canAdjustOthers);
+        if (object.minHeroLevel != null)
+          message.minHeroLevel = object.minHeroLevel | 0;
+        if (object.ownRoad != null)
+          message.ownRoad = object.ownRoad | 0;
+        if (object.formationId != null)
+          message.formationId = object.formationId | 0;
+        if (object.slots) {
+          if (!Array.isArray(object.slots))
+            throw TypeError(".mxzg.game.GuildWarLineup.slots: array expected");
+          message.slots = [];
+          for (let i = 0; i < object.slots.length; ++i) {
+            if (!$util.isObject(object.slots[i]))
+              throw TypeError(".mxzg.game.GuildWarLineup.slots: object expected");
+            message.slots[i] = $root.mxzg.game.FormationSlot.fromObject(object.slots[i], long + 1);
+          }
+        }
+        if (object.members) {
+          if (!Array.isArray(object.members))
+            throw TypeError(".mxzg.game.GuildWarLineup.members: array expected");
+          message.members = [];
+          for (let i = 0; i < object.members.length; ++i) {
+            if (!$util.isObject(object.members[i]))
+              throw TypeError(".mxzg.game.GuildWarLineup.members: object expected");
+            message.members[i] = $root.mxzg.game.GuildWarRoadMember.fromObject(object.members[i], long + 1);
+          }
+        }
+        if (object.openPositions) {
+          if (!Array.isArray(object.openPositions))
+            throw TypeError(".mxzg.game.GuildWarLineup.openPositions: array expected");
+          message.openPositions = [];
+          for (let i = 0; i < object.openPositions.length; ++i)
+            message.openPositions[i] = object.openPositions[i] | 0;
+        }
+        return message;
+      };
+      GuildWarLineup.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults) {
+          object.slots = [];
+          object.members = [];
+          object.openPositions = [];
+        }
+        if (options.defaults) {
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.revision = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.revision = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.canSave = false;
+          object.canAdjustOthers = false;
+          object.minHeroLevel = 0;
+          object.ownRoad = 0;
+          object.formationId = 0;
+        }
+        if (message.revision != null && Object.hasOwnProperty.call(message, "revision"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.revision = typeof message.revision === "number" ? BigInt(message.revision) : $util.Long.fromBits(message.revision.low >>> 0, message.revision.high >>> 0, false).toBigInt();
+          else if (typeof message.revision === "number")
+            object.revision = options.longs === String ? String(message.revision) : message.revision;
+          else
+            object.revision = options.longs === String ? $util.Long.prototype.toString.call(message.revision) : options.longs === Number ? new $util.LongBits(message.revision.low >>> 0, message.revision.high >>> 0).toNumber() : message.revision;
+        if (message.canSave != null && Object.hasOwnProperty.call(message, "canSave"))
+          object.canSave = message.canSave;
+        if (message.canAdjustOthers != null && Object.hasOwnProperty.call(message, "canAdjustOthers"))
+          object.canAdjustOthers = message.canAdjustOthers;
+        if (message.minHeroLevel != null && Object.hasOwnProperty.call(message, "minHeroLevel"))
+          object.minHeroLevel = message.minHeroLevel;
+        if (message.ownRoad != null && Object.hasOwnProperty.call(message, "ownRoad"))
+          object.ownRoad = message.ownRoad;
+        if (message.formationId != null && Object.hasOwnProperty.call(message, "formationId"))
+          object.formationId = message.formationId;
+        if (message.slots && message.slots.length) {
+          object.slots = [];
+          for (let j = 0; j < message.slots.length; ++j)
+            object.slots[j] = $root.mxzg.game.FormationSlot.toObject(message.slots[j], options, q + 1);
+        }
+        if (message.members && message.members.length) {
+          object.members = [];
+          for (let j = 0; j < message.members.length; ++j)
+            object.members[j] = $root.mxzg.game.GuildWarRoadMember.toObject(message.members[j], options, q + 1);
+        }
+        if (message.openPositions && message.openPositions.length) {
+          object.openPositions = [];
+          for (let j = 0; j < message.openPositions.length; ++j)
+            object.openPositions[j] = message.openPositions[j];
+        }
+        return object;
+      };
+      GuildWarLineup.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildWarLineup.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildWarLineup";
+      };
+      return GuildWarLineup;
+    })();
+    game.GuildWarRoadMember = (function() {
+      function GuildWarRoadMember(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildWarRoadMember.prototype.roleId = "";
+      GuildWarRoadMember.prototype.nickname = "";
+      GuildWarRoadMember.prototype.level = 0;
+      GuildWarRoadMember.prototype.avatarId = 0;
+      GuildWarRoadMember.prototype.frameId = 0;
+      GuildWarRoadMember.prototype.road = 0;
+      GuildWarRoadMember.prototype.sort = 0;
+      GuildWarRoadMember.prototype.power = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWarRoadMember.prototype.templateId = 0;
+      GuildWarRoadMember.prototype.heroLevel = 0;
+      GuildWarRoadMember.prototype.star = 0;
+      GuildWarRoadMember.create = function create(properties) {
+        return new GuildWarRoadMember(properties);
+      };
+      GuildWarRoadMember.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.nickname);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).int32(message.level);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).int32(message.avatarId);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).int32(message.frameId);
+        writer.uint32(
+          /* id 6, wireType 0 =*/
+          48
+        ).int32(message.road);
+        writer.uint32(
+          /* id 7, wireType 0 =*/
+          56
+        ).int32(message.sort);
+        writer.uint32(
+          /* id 8, wireType 0 =*/
+          64
+        ).int64(message.power);
+        writer.uint32(
+          /* id 9, wireType 0 =*/
+          72
+        ).int32(message.templateId);
+        writer.uint32(
+          /* id 10, wireType 0 =*/
+          80
+        ).int32(message.heroLevel);
+        writer.uint32(
+          /* id 11, wireType 0 =*/
+          88
+        ).int32(message.star);
+        return writer;
+      };
+      GuildWarRoadMember.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildWarRoadMember();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 2: {
+              message.nickname = reader.string();
+              break;
+            }
+            case 3: {
+              message.level = reader.int32();
+              break;
+            }
+            case 4: {
+              message.avatarId = reader.int32();
+              break;
+            }
+            case 5: {
+              message.frameId = reader.int32();
+              break;
+            }
+            case 6: {
+              message.road = reader.int32();
+              break;
+            }
+            case 7: {
+              message.sort = reader.int32();
+              break;
+            }
+            case 8: {
+              message.power = reader.int64();
+              break;
+            }
+            case 9: {
+              message.templateId = reader.int32();
+              break;
+            }
+            case 10: {
+              message.heroLevel = reader.int32();
+              break;
+            }
+            case 11: {
+              message.star = reader.int32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "nickname"))
+          throw $util.ProtocolError("missing required 'nickname'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "level"))
+          throw $util.ProtocolError("missing required 'level'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "avatarId"))
+          throw $util.ProtocolError("missing required 'avatarId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "frameId"))
+          throw $util.ProtocolError("missing required 'frameId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "road"))
+          throw $util.ProtocolError("missing required 'road'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "sort"))
+          throw $util.ProtocolError("missing required 'sort'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "power"))
+          throw $util.ProtocolError("missing required 'power'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "templateId"))
+          throw $util.ProtocolError("missing required 'templateId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "heroLevel"))
+          throw $util.ProtocolError("missing required 'heroLevel'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "star"))
+          throw $util.ProtocolError("missing required 'star'", { instance: message });
+        return message;
+      };
+      GuildWarRoadMember.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isString(message.nickname))
+          return "nickname: string expected";
+        if (!$util.isInteger(message.level))
+          return "level: integer expected";
+        if (!$util.isInteger(message.avatarId))
+          return "avatarId: integer expected";
+        if (!$util.isInteger(message.frameId))
+          return "frameId: integer expected";
+        if (!$util.isInteger(message.road))
+          return "road: integer expected";
+        if (!$util.isInteger(message.sort))
+          return "sort: integer expected";
+        if (!$util.isInteger(message.power) && !(message.power && $util.isInteger(message.power.low) && $util.isInteger(message.power.high)))
+          return "power: integer|Long expected";
+        if (!$util.isInteger(message.templateId))
+          return "templateId: integer expected";
+        if (!$util.isInteger(message.heroLevel))
+          return "heroLevel: integer expected";
+        if (!$util.isInteger(message.star))
+          return "star: integer expected";
+        return null;
+      };
+      GuildWarRoadMember.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildWarRoadMember)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildWarRoadMember: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildWarRoadMember();
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.nickname != null)
+          message.nickname = String(object.nickname);
+        if (object.level != null)
+          message.level = object.level | 0;
+        if (object.avatarId != null)
+          message.avatarId = object.avatarId | 0;
+        if (object.frameId != null)
+          message.frameId = object.frameId | 0;
+        if (object.road != null)
+          message.road = object.road | 0;
+        if (object.sort != null)
+          message.sort = object.sort | 0;
+        if (object.power != null) {
+          if ($util.Long)
+            message.power = $util.Long.fromValue(object.power, false);
+          else if (typeof object.power === "string")
+            message.power = parseInt(object.power, 10);
+          else if (typeof object.power === "number")
+            message.power = object.power;
+          else if (typeof object.power === "object")
+            message.power = new $util.LongBits(object.power.low >>> 0, object.power.high >>> 0).toNumber();
+        }
+        if (object.templateId != null)
+          message.templateId = object.templateId | 0;
+        if (object.heroLevel != null)
+          message.heroLevel = object.heroLevel | 0;
+        if (object.star != null)
+          message.star = object.star | 0;
+        return message;
+      };
+      GuildWarRoadMember.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.roleId = "";
+          object.nickname = "";
+          object.level = 0;
+          object.avatarId = 0;
+          object.frameId = 0;
+          object.road = 0;
+          object.sort = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.power = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.power = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.templateId = 0;
+          object.heroLevel = 0;
+          object.star = 0;
+        }
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.nickname != null && Object.hasOwnProperty.call(message, "nickname"))
+          object.nickname = message.nickname;
+        if (message.level != null && Object.hasOwnProperty.call(message, "level"))
+          object.level = message.level;
+        if (message.avatarId != null && Object.hasOwnProperty.call(message, "avatarId"))
+          object.avatarId = message.avatarId;
+        if (message.frameId != null && Object.hasOwnProperty.call(message, "frameId"))
+          object.frameId = message.frameId;
+        if (message.road != null && Object.hasOwnProperty.call(message, "road"))
+          object.road = message.road;
+        if (message.sort != null && Object.hasOwnProperty.call(message, "sort"))
+          object.sort = message.sort;
+        if (message.power != null && Object.hasOwnProperty.call(message, "power"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.power = typeof message.power === "number" ? BigInt(message.power) : $util.Long.fromBits(message.power.low >>> 0, message.power.high >>> 0, false).toBigInt();
+          else if (typeof message.power === "number")
+            object.power = options.longs === String ? String(message.power) : message.power;
+          else
+            object.power = options.longs === String ? $util.Long.prototype.toString.call(message.power) : options.longs === Number ? new $util.LongBits(message.power.low >>> 0, message.power.high >>> 0).toNumber() : message.power;
+        if (message.templateId != null && Object.hasOwnProperty.call(message, "templateId"))
+          object.templateId = message.templateId;
+        if (message.heroLevel != null && Object.hasOwnProperty.call(message, "heroLevel"))
+          object.heroLevel = message.heroLevel;
+        if (message.star != null && Object.hasOwnProperty.call(message, "star"))
+          object.star = message.star;
+        return object;
+      };
+      GuildWarRoadMember.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildWarRoadMember.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildWarRoadMember";
+      };
+      return GuildWarRoadMember;
+    })();
+    game.GuildWarFormationCommand = (function() {
+      function GuildWarFormationCommand(properties) {
+        this.slots = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildWarFormationCommand.prototype.requestId = "";
+      GuildWarFormationCommand.prototype.guildId = "";
+      GuildWarFormationCommand.prototype.roundStartSeconds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWarFormationCommand.prototype.expectedRevision = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWarFormationCommand.prototype.road = 0;
+      GuildWarFormationCommand.prototype.formationId = 0;
+      GuildWarFormationCommand.prototype.slots = $util.emptyArray;
+      GuildWarFormationCommand.create = function create(properties) {
+        return new GuildWarFormationCommand(properties);
+      };
+      GuildWarFormationCommand.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.guildId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).int64(message.roundStartSeconds);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).int64(message.expectedRevision);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).int32(message.road);
+        writer.uint32(
+          /* id 6, wireType 0 =*/
+          48
+        ).int32(message.formationId);
+        if (message.slots != null && message.slots.length)
+          for (let i = 0; i < message.slots.length; ++i)
+            $root.mxzg.game.FormationSlot.encode(message.slots[i], writer.uint32(
+              /* id 7, wireType 2 =*/
+              58
+            ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      GuildWarFormationCommand.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildWarFormationCommand();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.guildId = reader.string();
+              break;
+            }
+            case 3: {
+              message.roundStartSeconds = reader.int64();
+              break;
+            }
+            case 4: {
+              message.expectedRevision = reader.int64();
+              break;
+            }
+            case 5: {
+              message.road = reader.int32();
+              break;
+            }
+            case 6: {
+              message.formationId = reader.int32();
+              break;
+            }
+            case 7: {
+              if (!(message.slots && message.slots.length))
+                message.slots = [];
+              message.slots.push($root.mxzg.game.FormationSlot.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "guildId"))
+          throw $util.ProtocolError("missing required 'guildId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "roundStartSeconds"))
+          throw $util.ProtocolError("missing required 'roundStartSeconds'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "expectedRevision"))
+          throw $util.ProtocolError("missing required 'expectedRevision'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "road"))
+          throw $util.ProtocolError("missing required 'road'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "formationId"))
+          throw $util.ProtocolError("missing required 'formationId'", { instance: message });
+        return message;
+      };
+      GuildWarFormationCommand.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isString(message.guildId))
+          return "guildId: string expected";
+        if (!$util.isInteger(message.roundStartSeconds) && !(message.roundStartSeconds && $util.isInteger(message.roundStartSeconds.low) && $util.isInteger(message.roundStartSeconds.high)))
+          return "roundStartSeconds: integer|Long expected";
+        if (!$util.isInteger(message.expectedRevision) && !(message.expectedRevision && $util.isInteger(message.expectedRevision.low) && $util.isInteger(message.expectedRevision.high)))
+          return "expectedRevision: integer|Long expected";
+        if (!$util.isInteger(message.road))
+          return "road: integer expected";
+        if (!$util.isInteger(message.formationId))
+          return "formationId: integer expected";
+        if (message.slots != null && Object.hasOwnProperty.call(message, "slots")) {
+          if (!Array.isArray(message.slots))
+            return "slots: array expected";
+          for (let i = 0; i < message.slots.length; ++i) {
+            let error = $root.mxzg.game.FormationSlot.verify(message.slots[i], long + 1);
+            if (error)
+              return "slots." + error;
+          }
+        }
+        return null;
+      };
+      GuildWarFormationCommand.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildWarFormationCommand)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildWarFormationCommand: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildWarFormationCommand();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.guildId != null)
+          message.guildId = String(object.guildId);
+        if (object.roundStartSeconds != null) {
+          if ($util.Long)
+            message.roundStartSeconds = $util.Long.fromValue(object.roundStartSeconds, false);
+          else if (typeof object.roundStartSeconds === "string")
+            message.roundStartSeconds = parseInt(object.roundStartSeconds, 10);
+          else if (typeof object.roundStartSeconds === "number")
+            message.roundStartSeconds = object.roundStartSeconds;
+          else if (typeof object.roundStartSeconds === "object")
+            message.roundStartSeconds = new $util.LongBits(object.roundStartSeconds.low >>> 0, object.roundStartSeconds.high >>> 0).toNumber();
+        }
+        if (object.expectedRevision != null) {
+          if ($util.Long)
+            message.expectedRevision = $util.Long.fromValue(object.expectedRevision, false);
+          else if (typeof object.expectedRevision === "string")
+            message.expectedRevision = parseInt(object.expectedRevision, 10);
+          else if (typeof object.expectedRevision === "number")
+            message.expectedRevision = object.expectedRevision;
+          else if (typeof object.expectedRevision === "object")
+            message.expectedRevision = new $util.LongBits(object.expectedRevision.low >>> 0, object.expectedRevision.high >>> 0).toNumber();
+        }
+        if (object.road != null)
+          message.road = object.road | 0;
+        if (object.formationId != null)
+          message.formationId = object.formationId | 0;
+        if (object.slots) {
+          if (!Array.isArray(object.slots))
+            throw TypeError(".mxzg.game.GuildWarFormationCommand.slots: array expected");
+          message.slots = [];
+          for (let i = 0; i < object.slots.length; ++i) {
+            if (!$util.isObject(object.slots[i]))
+              throw TypeError(".mxzg.game.GuildWarFormationCommand.slots: object expected");
+            message.slots[i] = $root.mxzg.game.FormationSlot.fromObject(object.slots[i], long + 1);
+          }
+        }
+        return message;
+      };
+      GuildWarFormationCommand.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+          object.slots = [];
+        if (options.defaults) {
+          object.requestId = "";
+          object.guildId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.roundStartSeconds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.roundStartSeconds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.expectedRevision = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.expectedRevision = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.road = 0;
+          object.formationId = 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.guildId != null && Object.hasOwnProperty.call(message, "guildId"))
+          object.guildId = message.guildId;
+        if (message.roundStartSeconds != null && Object.hasOwnProperty.call(message, "roundStartSeconds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.roundStartSeconds = typeof message.roundStartSeconds === "number" ? BigInt(message.roundStartSeconds) : $util.Long.fromBits(message.roundStartSeconds.low >>> 0, message.roundStartSeconds.high >>> 0, false).toBigInt();
+          else if (typeof message.roundStartSeconds === "number")
+            object.roundStartSeconds = options.longs === String ? String(message.roundStartSeconds) : message.roundStartSeconds;
+          else
+            object.roundStartSeconds = options.longs === String ? $util.Long.prototype.toString.call(message.roundStartSeconds) : options.longs === Number ? new $util.LongBits(message.roundStartSeconds.low >>> 0, message.roundStartSeconds.high >>> 0).toNumber() : message.roundStartSeconds;
+        if (message.expectedRevision != null && Object.hasOwnProperty.call(message, "expectedRevision"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.expectedRevision = typeof message.expectedRevision === "number" ? BigInt(message.expectedRevision) : $util.Long.fromBits(message.expectedRevision.low >>> 0, message.expectedRevision.high >>> 0, false).toBigInt();
+          else if (typeof message.expectedRevision === "number")
+            object.expectedRevision = options.longs === String ? String(message.expectedRevision) : message.expectedRevision;
+          else
+            object.expectedRevision = options.longs === String ? $util.Long.prototype.toString.call(message.expectedRevision) : options.longs === Number ? new $util.LongBits(message.expectedRevision.low >>> 0, message.expectedRevision.high >>> 0).toNumber() : message.expectedRevision;
+        if (message.road != null && Object.hasOwnProperty.call(message, "road"))
+          object.road = message.road;
+        if (message.formationId != null && Object.hasOwnProperty.call(message, "formationId"))
+          object.formationId = message.formationId;
+        if (message.slots && message.slots.length) {
+          object.slots = [];
+          for (let j = 0; j < message.slots.length; ++j)
+            object.slots[j] = $root.mxzg.game.FormationSlot.toObject(message.slots[j], options, q + 1);
+        }
+        return object;
+      };
+      GuildWarFormationCommand.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildWarFormationCommand.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildWarFormationCommand";
+      };
+      return GuildWarFormationCommand;
+    })();
+    game.GuildWarOrderCommand = (function() {
+      function GuildWarOrderCommand(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildWarOrderCommand.prototype.requestId = "";
+      GuildWarOrderCommand.prototype.guildId = "";
+      GuildWarOrderCommand.prototype.roundStartSeconds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWarOrderCommand.prototype.expectedRevision = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWarOrderCommand.prototype.targetRoleId = "";
+      GuildWarOrderCommand.prototype.road = 0;
+      GuildWarOrderCommand.prototype.sort = 0;
+      GuildWarOrderCommand.create = function create(properties) {
+        return new GuildWarOrderCommand(properties);
+      };
+      GuildWarOrderCommand.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.guildId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).int64(message.roundStartSeconds);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).int64(message.expectedRevision);
+        writer.uint32(
+          /* id 5, wireType 2 =*/
+          42
+        ).string(message.targetRoleId);
+        writer.uint32(
+          /* id 6, wireType 0 =*/
+          48
+        ).int32(message.road);
+        writer.uint32(
+          /* id 7, wireType 0 =*/
+          56
+        ).int32(message.sort);
+        return writer;
+      };
+      GuildWarOrderCommand.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildWarOrderCommand();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.guildId = reader.string();
+              break;
+            }
+            case 3: {
+              message.roundStartSeconds = reader.int64();
+              break;
+            }
+            case 4: {
+              message.expectedRevision = reader.int64();
+              break;
+            }
+            case 5: {
+              message.targetRoleId = reader.string();
+              break;
+            }
+            case 6: {
+              message.road = reader.int32();
+              break;
+            }
+            case 7: {
+              message.sort = reader.int32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "guildId"))
+          throw $util.ProtocolError("missing required 'guildId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "roundStartSeconds"))
+          throw $util.ProtocolError("missing required 'roundStartSeconds'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "expectedRevision"))
+          throw $util.ProtocolError("missing required 'expectedRevision'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "targetRoleId"))
+          throw $util.ProtocolError("missing required 'targetRoleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "road"))
+          throw $util.ProtocolError("missing required 'road'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "sort"))
+          throw $util.ProtocolError("missing required 'sort'", { instance: message });
+        return message;
+      };
+      GuildWarOrderCommand.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isString(message.guildId))
+          return "guildId: string expected";
+        if (!$util.isInteger(message.roundStartSeconds) && !(message.roundStartSeconds && $util.isInteger(message.roundStartSeconds.low) && $util.isInteger(message.roundStartSeconds.high)))
+          return "roundStartSeconds: integer|Long expected";
+        if (!$util.isInteger(message.expectedRevision) && !(message.expectedRevision && $util.isInteger(message.expectedRevision.low) && $util.isInteger(message.expectedRevision.high)))
+          return "expectedRevision: integer|Long expected";
+        if (!$util.isString(message.targetRoleId))
+          return "targetRoleId: string expected";
+        if (!$util.isInteger(message.road))
+          return "road: integer expected";
+        if (!$util.isInteger(message.sort))
+          return "sort: integer expected";
+        return null;
+      };
+      GuildWarOrderCommand.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildWarOrderCommand)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildWarOrderCommand: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildWarOrderCommand();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.guildId != null)
+          message.guildId = String(object.guildId);
+        if (object.roundStartSeconds != null) {
+          if ($util.Long)
+            message.roundStartSeconds = $util.Long.fromValue(object.roundStartSeconds, false);
+          else if (typeof object.roundStartSeconds === "string")
+            message.roundStartSeconds = parseInt(object.roundStartSeconds, 10);
+          else if (typeof object.roundStartSeconds === "number")
+            message.roundStartSeconds = object.roundStartSeconds;
+          else if (typeof object.roundStartSeconds === "object")
+            message.roundStartSeconds = new $util.LongBits(object.roundStartSeconds.low >>> 0, object.roundStartSeconds.high >>> 0).toNumber();
+        }
+        if (object.expectedRevision != null) {
+          if ($util.Long)
+            message.expectedRevision = $util.Long.fromValue(object.expectedRevision, false);
+          else if (typeof object.expectedRevision === "string")
+            message.expectedRevision = parseInt(object.expectedRevision, 10);
+          else if (typeof object.expectedRevision === "number")
+            message.expectedRevision = object.expectedRevision;
+          else if (typeof object.expectedRevision === "object")
+            message.expectedRevision = new $util.LongBits(object.expectedRevision.low >>> 0, object.expectedRevision.high >>> 0).toNumber();
+        }
+        if (object.targetRoleId != null)
+          message.targetRoleId = String(object.targetRoleId);
+        if (object.road != null)
+          message.road = object.road | 0;
+        if (object.sort != null)
+          message.sort = object.sort | 0;
+        return message;
+      };
+      GuildWarOrderCommand.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.guildId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.roundStartSeconds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.roundStartSeconds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.expectedRevision = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.expectedRevision = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.targetRoleId = "";
+          object.road = 0;
+          object.sort = 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.guildId != null && Object.hasOwnProperty.call(message, "guildId"))
+          object.guildId = message.guildId;
+        if (message.roundStartSeconds != null && Object.hasOwnProperty.call(message, "roundStartSeconds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.roundStartSeconds = typeof message.roundStartSeconds === "number" ? BigInt(message.roundStartSeconds) : $util.Long.fromBits(message.roundStartSeconds.low >>> 0, message.roundStartSeconds.high >>> 0, false).toBigInt();
+          else if (typeof message.roundStartSeconds === "number")
+            object.roundStartSeconds = options.longs === String ? String(message.roundStartSeconds) : message.roundStartSeconds;
+          else
+            object.roundStartSeconds = options.longs === String ? $util.Long.prototype.toString.call(message.roundStartSeconds) : options.longs === Number ? new $util.LongBits(message.roundStartSeconds.low >>> 0, message.roundStartSeconds.high >>> 0).toNumber() : message.roundStartSeconds;
+        if (message.expectedRevision != null && Object.hasOwnProperty.call(message, "expectedRevision"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.expectedRevision = typeof message.expectedRevision === "number" ? BigInt(message.expectedRevision) : $util.Long.fromBits(message.expectedRevision.low >>> 0, message.expectedRevision.high >>> 0, false).toBigInt();
+          else if (typeof message.expectedRevision === "number")
+            object.expectedRevision = options.longs === String ? String(message.expectedRevision) : message.expectedRevision;
+          else
+            object.expectedRevision = options.longs === String ? $util.Long.prototype.toString.call(message.expectedRevision) : options.longs === Number ? new $util.LongBits(message.expectedRevision.low >>> 0, message.expectedRevision.high >>> 0).toNumber() : message.expectedRevision;
+        if (message.targetRoleId != null && Object.hasOwnProperty.call(message, "targetRoleId"))
+          object.targetRoleId = message.targetRoleId;
+        if (message.road != null && Object.hasOwnProperty.call(message, "road"))
+          object.road = message.road;
+        if (message.sort != null && Object.hasOwnProperty.call(message, "sort"))
+          object.sort = message.sort;
+        return object;
+      };
+      GuildWarOrderCommand.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildWarOrderCommand.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildWarOrderCommand";
+      };
+      return GuildWarOrderCommand;
+    })();
+    game.GuildWarWriteReceipt = (function() {
+      function GuildWarWriteReceipt(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildWarWriteReceipt.prototype.requestId = "";
+      GuildWarWriteReceipt.prototype.roleId = "";
+      GuildWarWriteReceipt.prototype.guildId = "";
+      GuildWarWriteReceipt.prototype.roundStartSeconds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWarWriteReceipt.prototype.revision = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWarWriteReceipt.create = function create(properties) {
+        return new GuildWarWriteReceipt(properties);
+      };
+      GuildWarWriteReceipt.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 3, wireType 2 =*/
+          26
+        ).string(message.guildId);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).int64(message.roundStartSeconds);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).int64(message.revision);
+        return writer;
+      };
+      GuildWarWriteReceipt.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildWarWriteReceipt();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 3: {
+              message.guildId = reader.string();
+              break;
+            }
+            case 4: {
+              message.roundStartSeconds = reader.int64();
+              break;
+            }
+            case 5: {
+              message.revision = reader.int64();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "guildId"))
+          throw $util.ProtocolError("missing required 'guildId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "roundStartSeconds"))
+          throw $util.ProtocolError("missing required 'roundStartSeconds'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "revision"))
+          throw $util.ProtocolError("missing required 'revision'", { instance: message });
+        return message;
+      };
+      GuildWarWriteReceipt.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isString(message.guildId))
+          return "guildId: string expected";
+        if (!$util.isInteger(message.roundStartSeconds) && !(message.roundStartSeconds && $util.isInteger(message.roundStartSeconds.low) && $util.isInteger(message.roundStartSeconds.high)))
+          return "roundStartSeconds: integer|Long expected";
+        if (!$util.isInteger(message.revision) && !(message.revision && $util.isInteger(message.revision.low) && $util.isInteger(message.revision.high)))
+          return "revision: integer|Long expected";
+        return null;
+      };
+      GuildWarWriteReceipt.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildWarWriteReceipt)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildWarWriteReceipt: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildWarWriteReceipt();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.guildId != null)
+          message.guildId = String(object.guildId);
+        if (object.roundStartSeconds != null) {
+          if ($util.Long)
+            message.roundStartSeconds = $util.Long.fromValue(object.roundStartSeconds, false);
+          else if (typeof object.roundStartSeconds === "string")
+            message.roundStartSeconds = parseInt(object.roundStartSeconds, 10);
+          else if (typeof object.roundStartSeconds === "number")
+            message.roundStartSeconds = object.roundStartSeconds;
+          else if (typeof object.roundStartSeconds === "object")
+            message.roundStartSeconds = new $util.LongBits(object.roundStartSeconds.low >>> 0, object.roundStartSeconds.high >>> 0).toNumber();
+        }
+        if (object.revision != null) {
+          if ($util.Long)
+            message.revision = $util.Long.fromValue(object.revision, false);
+          else if (typeof object.revision === "string")
+            message.revision = parseInt(object.revision, 10);
+          else if (typeof object.revision === "number")
+            message.revision = object.revision;
+          else if (typeof object.revision === "object")
+            message.revision = new $util.LongBits(object.revision.low >>> 0, object.revision.high >>> 0).toNumber();
+        }
+        return message;
+      };
+      GuildWarWriteReceipt.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.roleId = "";
+          object.guildId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.roundStartSeconds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.roundStartSeconds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.revision = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.revision = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.guildId != null && Object.hasOwnProperty.call(message, "guildId"))
+          object.guildId = message.guildId;
+        if (message.roundStartSeconds != null && Object.hasOwnProperty.call(message, "roundStartSeconds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.roundStartSeconds = typeof message.roundStartSeconds === "number" ? BigInt(message.roundStartSeconds) : $util.Long.fromBits(message.roundStartSeconds.low >>> 0, message.roundStartSeconds.high >>> 0, false).toBigInt();
+          else if (typeof message.roundStartSeconds === "number")
+            object.roundStartSeconds = options.longs === String ? String(message.roundStartSeconds) : message.roundStartSeconds;
+          else
+            object.roundStartSeconds = options.longs === String ? $util.Long.prototype.toString.call(message.roundStartSeconds) : options.longs === Number ? new $util.LongBits(message.roundStartSeconds.low >>> 0, message.roundStartSeconds.high >>> 0).toNumber() : message.roundStartSeconds;
+        if (message.revision != null && Object.hasOwnProperty.call(message, "revision"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.revision = typeof message.revision === "number" ? BigInt(message.revision) : $util.Long.fromBits(message.revision.low >>> 0, message.revision.high >>> 0, false).toBigInt();
+          else if (typeof message.revision === "number")
+            object.revision = options.longs === String ? String(message.revision) : message.revision;
+          else
+            object.revision = options.longs === String ? $util.Long.prototype.toString.call(message.revision) : options.longs === Number ? new $util.LongBits(message.revision.low >>> 0, message.revision.high >>> 0).toNumber() : message.revision;
+        return object;
+      };
+      GuildWarWriteReceipt.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildWarWriteReceipt.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildWarWriteReceipt";
+      };
+      return GuildWarWriteReceipt;
+    })();
+    game.GuildWarBattleSummary = (function() {
+      function GuildWarBattleSummary(properties) {
+        this.roads = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildWarBattleSummary.prototype.status = "";
+      GuildWarBattleSummary.prototype.result = "";
+      GuildWarBattleSummary.prototype.nextBattleSeconds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWarBattleSummary.prototype.settledAtSeconds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWarBattleSummary.prototype.roads = $util.emptyArray;
+      GuildWarBattleSummary.prototype.roundStartSeconds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWarBattleSummary.create = function create(properties) {
+        return new GuildWarBattleSummary(properties);
+      };
+      GuildWarBattleSummary.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.status);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.result);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).int64(message.nextBattleSeconds);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).int64(message.settledAtSeconds);
+        if (message.roads != null && message.roads.length)
+          for (let i = 0; i < message.roads.length; ++i)
+            $root.mxzg.game.GuildWarBattleRoad.encode(message.roads[i], writer.uint32(
+              /* id 5, wireType 2 =*/
+              42
+            ).fork(), q + 1).ldelim();
+        writer.uint32(
+          /* id 6, wireType 0 =*/
+          48
+        ).int64(message.roundStartSeconds);
+        return writer;
+      };
+      GuildWarBattleSummary.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildWarBattleSummary();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.status = reader.string();
+              break;
+            }
+            case 2: {
+              message.result = reader.string();
+              break;
+            }
+            case 3: {
+              message.nextBattleSeconds = reader.int64();
+              break;
+            }
+            case 4: {
+              message.settledAtSeconds = reader.int64();
+              break;
+            }
+            case 5: {
+              if (!(message.roads && message.roads.length))
+                message.roads = [];
+              message.roads.push($root.mxzg.game.GuildWarBattleRoad.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 6: {
+              message.roundStartSeconds = reader.int64();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "status"))
+          throw $util.ProtocolError("missing required 'status'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "result"))
+          throw $util.ProtocolError("missing required 'result'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "nextBattleSeconds"))
+          throw $util.ProtocolError("missing required 'nextBattleSeconds'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "settledAtSeconds"))
+          throw $util.ProtocolError("missing required 'settledAtSeconds'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "roundStartSeconds"))
+          throw $util.ProtocolError("missing required 'roundStartSeconds'", { instance: message });
+        return message;
+      };
+      GuildWarBattleSummary.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.status))
+          return "status: string expected";
+        if (!$util.isString(message.result))
+          return "result: string expected";
+        if (!$util.isInteger(message.nextBattleSeconds) && !(message.nextBattleSeconds && $util.isInteger(message.nextBattleSeconds.low) && $util.isInteger(message.nextBattleSeconds.high)))
+          return "nextBattleSeconds: integer|Long expected";
+        if (!$util.isInteger(message.settledAtSeconds) && !(message.settledAtSeconds && $util.isInteger(message.settledAtSeconds.low) && $util.isInteger(message.settledAtSeconds.high)))
+          return "settledAtSeconds: integer|Long expected";
+        if (message.roads != null && Object.hasOwnProperty.call(message, "roads")) {
+          if (!Array.isArray(message.roads))
+            return "roads: array expected";
+          for (let i = 0; i < message.roads.length; ++i) {
+            let error = $root.mxzg.game.GuildWarBattleRoad.verify(message.roads[i], long + 1);
+            if (error)
+              return "roads." + error;
+          }
+        }
+        if (!$util.isInteger(message.roundStartSeconds) && !(message.roundStartSeconds && $util.isInteger(message.roundStartSeconds.low) && $util.isInteger(message.roundStartSeconds.high)))
+          return "roundStartSeconds: integer|Long expected";
+        return null;
+      };
+      GuildWarBattleSummary.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildWarBattleSummary)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildWarBattleSummary: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildWarBattleSummary();
+        if (object.status != null)
+          message.status = String(object.status);
+        if (object.result != null)
+          message.result = String(object.result);
+        if (object.nextBattleSeconds != null) {
+          if ($util.Long)
+            message.nextBattleSeconds = $util.Long.fromValue(object.nextBattleSeconds, false);
+          else if (typeof object.nextBattleSeconds === "string")
+            message.nextBattleSeconds = parseInt(object.nextBattleSeconds, 10);
+          else if (typeof object.nextBattleSeconds === "number")
+            message.nextBattleSeconds = object.nextBattleSeconds;
+          else if (typeof object.nextBattleSeconds === "object")
+            message.nextBattleSeconds = new $util.LongBits(object.nextBattleSeconds.low >>> 0, object.nextBattleSeconds.high >>> 0).toNumber();
+        }
+        if (object.settledAtSeconds != null) {
+          if ($util.Long)
+            message.settledAtSeconds = $util.Long.fromValue(object.settledAtSeconds, false);
+          else if (typeof object.settledAtSeconds === "string")
+            message.settledAtSeconds = parseInt(object.settledAtSeconds, 10);
+          else if (typeof object.settledAtSeconds === "number")
+            message.settledAtSeconds = object.settledAtSeconds;
+          else if (typeof object.settledAtSeconds === "object")
+            message.settledAtSeconds = new $util.LongBits(object.settledAtSeconds.low >>> 0, object.settledAtSeconds.high >>> 0).toNumber();
+        }
+        if (object.roads) {
+          if (!Array.isArray(object.roads))
+            throw TypeError(".mxzg.game.GuildWarBattleSummary.roads: array expected");
+          message.roads = [];
+          for (let i = 0; i < object.roads.length; ++i) {
+            if (!$util.isObject(object.roads[i]))
+              throw TypeError(".mxzg.game.GuildWarBattleSummary.roads: object expected");
+            message.roads[i] = $root.mxzg.game.GuildWarBattleRoad.fromObject(object.roads[i], long + 1);
+          }
+        }
+        if (object.roundStartSeconds != null) {
+          if ($util.Long)
+            message.roundStartSeconds = $util.Long.fromValue(object.roundStartSeconds, false);
+          else if (typeof object.roundStartSeconds === "string")
+            message.roundStartSeconds = parseInt(object.roundStartSeconds, 10);
+          else if (typeof object.roundStartSeconds === "number")
+            message.roundStartSeconds = object.roundStartSeconds;
+          else if (typeof object.roundStartSeconds === "object")
+            message.roundStartSeconds = new $util.LongBits(object.roundStartSeconds.low >>> 0, object.roundStartSeconds.high >>> 0).toNumber();
+        }
+        return message;
+      };
+      GuildWarBattleSummary.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+          object.roads = [];
+        if (options.defaults) {
+          object.status = "";
+          object.result = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.nextBattleSeconds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.nextBattleSeconds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.settledAtSeconds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.settledAtSeconds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.roundStartSeconds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.roundStartSeconds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+        }
+        if (message.status != null && Object.hasOwnProperty.call(message, "status"))
+          object.status = message.status;
+        if (message.result != null && Object.hasOwnProperty.call(message, "result"))
+          object.result = message.result;
+        if (message.nextBattleSeconds != null && Object.hasOwnProperty.call(message, "nextBattleSeconds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.nextBattleSeconds = typeof message.nextBattleSeconds === "number" ? BigInt(message.nextBattleSeconds) : $util.Long.fromBits(message.nextBattleSeconds.low >>> 0, message.nextBattleSeconds.high >>> 0, false).toBigInt();
+          else if (typeof message.nextBattleSeconds === "number")
+            object.nextBattleSeconds = options.longs === String ? String(message.nextBattleSeconds) : message.nextBattleSeconds;
+          else
+            object.nextBattleSeconds = options.longs === String ? $util.Long.prototype.toString.call(message.nextBattleSeconds) : options.longs === Number ? new $util.LongBits(message.nextBattleSeconds.low >>> 0, message.nextBattleSeconds.high >>> 0).toNumber() : message.nextBattleSeconds;
+        if (message.settledAtSeconds != null && Object.hasOwnProperty.call(message, "settledAtSeconds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.settledAtSeconds = typeof message.settledAtSeconds === "number" ? BigInt(message.settledAtSeconds) : $util.Long.fromBits(message.settledAtSeconds.low >>> 0, message.settledAtSeconds.high >>> 0, false).toBigInt();
+          else if (typeof message.settledAtSeconds === "number")
+            object.settledAtSeconds = options.longs === String ? String(message.settledAtSeconds) : message.settledAtSeconds;
+          else
+            object.settledAtSeconds = options.longs === String ? $util.Long.prototype.toString.call(message.settledAtSeconds) : options.longs === Number ? new $util.LongBits(message.settledAtSeconds.low >>> 0, message.settledAtSeconds.high >>> 0).toNumber() : message.settledAtSeconds;
+        if (message.roads && message.roads.length) {
+          object.roads = [];
+          for (let j = 0; j < message.roads.length; ++j)
+            object.roads[j] = $root.mxzg.game.GuildWarBattleRoad.toObject(message.roads[j], options, q + 1);
+        }
+        if (message.roundStartSeconds != null && Object.hasOwnProperty.call(message, "roundStartSeconds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.roundStartSeconds = typeof message.roundStartSeconds === "number" ? BigInt(message.roundStartSeconds) : $util.Long.fromBits(message.roundStartSeconds.low >>> 0, message.roundStartSeconds.high >>> 0, false).toBigInt();
+          else if (typeof message.roundStartSeconds === "number")
+            object.roundStartSeconds = options.longs === String ? String(message.roundStartSeconds) : message.roundStartSeconds;
+          else
+            object.roundStartSeconds = options.longs === String ? $util.Long.prototype.toString.call(message.roundStartSeconds) : options.longs === Number ? new $util.LongBits(message.roundStartSeconds.low >>> 0, message.roundStartSeconds.high >>> 0).toNumber() : message.roundStartSeconds;
+        return object;
+      };
+      GuildWarBattleSummary.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildWarBattleSummary.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildWarBattleSummary";
+      };
+      return GuildWarBattleSummary;
+    })();
+    game.GuildWarHistoryQuery = (function() {
+      function GuildWarHistoryQuery(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildWarHistoryQuery.prototype.roundStartSeconds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWarHistoryQuery.prototype.road = 0;
+      GuildWarHistoryQuery.create = function create(properties) {
+        return new GuildWarHistoryQuery(properties);
+      };
+      GuildWarHistoryQuery.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).int64(message.roundStartSeconds);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).int32(message.road);
+        return writer;
+      };
+      GuildWarHistoryQuery.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildWarHistoryQuery();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.roundStartSeconds = reader.int64();
+              break;
+            }
+            case 2: {
+              message.road = reader.int32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "roundStartSeconds"))
+          throw $util.ProtocolError("missing required 'roundStartSeconds'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "road"))
+          throw $util.ProtocolError("missing required 'road'", { instance: message });
+        return message;
+      };
+      GuildWarHistoryQuery.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.roundStartSeconds) && !(message.roundStartSeconds && $util.isInteger(message.roundStartSeconds.low) && $util.isInteger(message.roundStartSeconds.high)))
+          return "roundStartSeconds: integer|Long expected";
+        if (!$util.isInteger(message.road))
+          return "road: integer expected";
+        return null;
+      };
+      GuildWarHistoryQuery.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildWarHistoryQuery)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildWarHistoryQuery: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildWarHistoryQuery();
+        if (object.roundStartSeconds != null) {
+          if ($util.Long)
+            message.roundStartSeconds = $util.Long.fromValue(object.roundStartSeconds, false);
+          else if (typeof object.roundStartSeconds === "string")
+            message.roundStartSeconds = parseInt(object.roundStartSeconds, 10);
+          else if (typeof object.roundStartSeconds === "number")
+            message.roundStartSeconds = object.roundStartSeconds;
+          else if (typeof object.roundStartSeconds === "object")
+            message.roundStartSeconds = new $util.LongBits(object.roundStartSeconds.low >>> 0, object.roundStartSeconds.high >>> 0).toNumber();
+        }
+        if (object.road != null)
+          message.road = object.road | 0;
+        return message;
+      };
+      GuildWarHistoryQuery.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.roundStartSeconds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.roundStartSeconds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.road = 0;
+        }
+        if (message.roundStartSeconds != null && Object.hasOwnProperty.call(message, "roundStartSeconds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.roundStartSeconds = typeof message.roundStartSeconds === "number" ? BigInt(message.roundStartSeconds) : $util.Long.fromBits(message.roundStartSeconds.low >>> 0, message.roundStartSeconds.high >>> 0, false).toBigInt();
+          else if (typeof message.roundStartSeconds === "number")
+            object.roundStartSeconds = options.longs === String ? String(message.roundStartSeconds) : message.roundStartSeconds;
+          else
+            object.roundStartSeconds = options.longs === String ? $util.Long.prototype.toString.call(message.roundStartSeconds) : options.longs === Number ? new $util.LongBits(message.roundStartSeconds.low >>> 0, message.roundStartSeconds.high >>> 0).toNumber() : message.roundStartSeconds;
+        if (message.road != null && Object.hasOwnProperty.call(message, "road"))
+          object.road = message.road;
+        return object;
+      };
+      GuildWarHistoryQuery.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildWarHistoryQuery.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildWarHistoryQuery";
+      };
+      return GuildWarHistoryQuery;
+    })();
+    game.GuildWarBattleResults = (function() {
+      function GuildWarBattleResults(properties) {
+        this.roads = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildWarBattleResults.prototype.guildId = "";
+      GuildWarBattleResults.prototype.opponentGuildId = "";
+      GuildWarBattleResults.prototype.roundStartSeconds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWarBattleResults.prototype.status = "";
+      GuildWarBattleResults.prototype.result = "";
+      GuildWarBattleResults.prototype.nextBattleSeconds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWarBattleResults.prototype.settledAtSeconds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWarBattleResults.prototype.roads = $util.emptyArray;
+      GuildWarBattleResults.create = function create(properties) {
+        return new GuildWarBattleResults(properties);
+      };
+      GuildWarBattleResults.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.guildId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.opponentGuildId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).int64(message.roundStartSeconds);
+        writer.uint32(
+          /* id 4, wireType 2 =*/
+          34
+        ).string(message.status);
+        writer.uint32(
+          /* id 5, wireType 2 =*/
+          42
+        ).string(message.result);
+        writer.uint32(
+          /* id 6, wireType 0 =*/
+          48
+        ).int64(message.nextBattleSeconds);
+        writer.uint32(
+          /* id 7, wireType 0 =*/
+          56
+        ).int64(message.settledAtSeconds);
+        if (message.roads != null && message.roads.length)
+          for (let i = 0; i < message.roads.length; ++i)
+            $root.mxzg.game.GuildWarBattleRoad.encode(message.roads[i], writer.uint32(
+              /* id 8, wireType 2 =*/
+              66
+            ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      GuildWarBattleResults.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildWarBattleResults();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.guildId = reader.string();
+              break;
+            }
+            case 2: {
+              message.opponentGuildId = reader.string();
+              break;
+            }
+            case 3: {
+              message.roundStartSeconds = reader.int64();
+              break;
+            }
+            case 4: {
+              message.status = reader.string();
+              break;
+            }
+            case 5: {
+              message.result = reader.string();
+              break;
+            }
+            case 6: {
+              message.nextBattleSeconds = reader.int64();
+              break;
+            }
+            case 7: {
+              message.settledAtSeconds = reader.int64();
+              break;
+            }
+            case 8: {
+              if (!(message.roads && message.roads.length))
+                message.roads = [];
+              message.roads.push($root.mxzg.game.GuildWarBattleRoad.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "guildId"))
+          throw $util.ProtocolError("missing required 'guildId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "opponentGuildId"))
+          throw $util.ProtocolError("missing required 'opponentGuildId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "roundStartSeconds"))
+          throw $util.ProtocolError("missing required 'roundStartSeconds'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "status"))
+          throw $util.ProtocolError("missing required 'status'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "result"))
+          throw $util.ProtocolError("missing required 'result'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "nextBattleSeconds"))
+          throw $util.ProtocolError("missing required 'nextBattleSeconds'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "settledAtSeconds"))
+          throw $util.ProtocolError("missing required 'settledAtSeconds'", { instance: message });
+        return message;
+      };
+      GuildWarBattleResults.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.guildId))
+          return "guildId: string expected";
+        if (!$util.isString(message.opponentGuildId))
+          return "opponentGuildId: string expected";
+        if (!$util.isInteger(message.roundStartSeconds) && !(message.roundStartSeconds && $util.isInteger(message.roundStartSeconds.low) && $util.isInteger(message.roundStartSeconds.high)))
+          return "roundStartSeconds: integer|Long expected";
+        if (!$util.isString(message.status))
+          return "status: string expected";
+        if (!$util.isString(message.result))
+          return "result: string expected";
+        if (!$util.isInteger(message.nextBattleSeconds) && !(message.nextBattleSeconds && $util.isInteger(message.nextBattleSeconds.low) && $util.isInteger(message.nextBattleSeconds.high)))
+          return "nextBattleSeconds: integer|Long expected";
+        if (!$util.isInteger(message.settledAtSeconds) && !(message.settledAtSeconds && $util.isInteger(message.settledAtSeconds.low) && $util.isInteger(message.settledAtSeconds.high)))
+          return "settledAtSeconds: integer|Long expected";
+        if (message.roads != null && Object.hasOwnProperty.call(message, "roads")) {
+          if (!Array.isArray(message.roads))
+            return "roads: array expected";
+          for (let i = 0; i < message.roads.length; ++i) {
+            let error = $root.mxzg.game.GuildWarBattleRoad.verify(message.roads[i], long + 1);
+            if (error)
+              return "roads." + error;
+          }
+        }
+        return null;
+      };
+      GuildWarBattleResults.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildWarBattleResults)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildWarBattleResults: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildWarBattleResults();
+        if (object.guildId != null)
+          message.guildId = String(object.guildId);
+        if (object.opponentGuildId != null)
+          message.opponentGuildId = String(object.opponentGuildId);
+        if (object.roundStartSeconds != null) {
+          if ($util.Long)
+            message.roundStartSeconds = $util.Long.fromValue(object.roundStartSeconds, false);
+          else if (typeof object.roundStartSeconds === "string")
+            message.roundStartSeconds = parseInt(object.roundStartSeconds, 10);
+          else if (typeof object.roundStartSeconds === "number")
+            message.roundStartSeconds = object.roundStartSeconds;
+          else if (typeof object.roundStartSeconds === "object")
+            message.roundStartSeconds = new $util.LongBits(object.roundStartSeconds.low >>> 0, object.roundStartSeconds.high >>> 0).toNumber();
+        }
+        if (object.status != null)
+          message.status = String(object.status);
+        if (object.result != null)
+          message.result = String(object.result);
+        if (object.nextBattleSeconds != null) {
+          if ($util.Long)
+            message.nextBattleSeconds = $util.Long.fromValue(object.nextBattleSeconds, false);
+          else if (typeof object.nextBattleSeconds === "string")
+            message.nextBattleSeconds = parseInt(object.nextBattleSeconds, 10);
+          else if (typeof object.nextBattleSeconds === "number")
+            message.nextBattleSeconds = object.nextBattleSeconds;
+          else if (typeof object.nextBattleSeconds === "object")
+            message.nextBattleSeconds = new $util.LongBits(object.nextBattleSeconds.low >>> 0, object.nextBattleSeconds.high >>> 0).toNumber();
+        }
+        if (object.settledAtSeconds != null) {
+          if ($util.Long)
+            message.settledAtSeconds = $util.Long.fromValue(object.settledAtSeconds, false);
+          else if (typeof object.settledAtSeconds === "string")
+            message.settledAtSeconds = parseInt(object.settledAtSeconds, 10);
+          else if (typeof object.settledAtSeconds === "number")
+            message.settledAtSeconds = object.settledAtSeconds;
+          else if (typeof object.settledAtSeconds === "object")
+            message.settledAtSeconds = new $util.LongBits(object.settledAtSeconds.low >>> 0, object.settledAtSeconds.high >>> 0).toNumber();
+        }
+        if (object.roads) {
+          if (!Array.isArray(object.roads))
+            throw TypeError(".mxzg.game.GuildWarBattleResults.roads: array expected");
+          message.roads = [];
+          for (let i = 0; i < object.roads.length; ++i) {
+            if (!$util.isObject(object.roads[i]))
+              throw TypeError(".mxzg.game.GuildWarBattleResults.roads: object expected");
+            message.roads[i] = $root.mxzg.game.GuildWarBattleRoad.fromObject(object.roads[i], long + 1);
+          }
+        }
+        return message;
+      };
+      GuildWarBattleResults.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+          object.roads = [];
+        if (options.defaults) {
+          object.guildId = "";
+          object.opponentGuildId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.roundStartSeconds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.roundStartSeconds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.status = "";
+          object.result = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.nextBattleSeconds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.nextBattleSeconds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.settledAtSeconds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.settledAtSeconds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+        }
+        if (message.guildId != null && Object.hasOwnProperty.call(message, "guildId"))
+          object.guildId = message.guildId;
+        if (message.opponentGuildId != null && Object.hasOwnProperty.call(message, "opponentGuildId"))
+          object.opponentGuildId = message.opponentGuildId;
+        if (message.roundStartSeconds != null && Object.hasOwnProperty.call(message, "roundStartSeconds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.roundStartSeconds = typeof message.roundStartSeconds === "number" ? BigInt(message.roundStartSeconds) : $util.Long.fromBits(message.roundStartSeconds.low >>> 0, message.roundStartSeconds.high >>> 0, false).toBigInt();
+          else if (typeof message.roundStartSeconds === "number")
+            object.roundStartSeconds = options.longs === String ? String(message.roundStartSeconds) : message.roundStartSeconds;
+          else
+            object.roundStartSeconds = options.longs === String ? $util.Long.prototype.toString.call(message.roundStartSeconds) : options.longs === Number ? new $util.LongBits(message.roundStartSeconds.low >>> 0, message.roundStartSeconds.high >>> 0).toNumber() : message.roundStartSeconds;
+        if (message.status != null && Object.hasOwnProperty.call(message, "status"))
+          object.status = message.status;
+        if (message.result != null && Object.hasOwnProperty.call(message, "result"))
+          object.result = message.result;
+        if (message.nextBattleSeconds != null && Object.hasOwnProperty.call(message, "nextBattleSeconds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.nextBattleSeconds = typeof message.nextBattleSeconds === "number" ? BigInt(message.nextBattleSeconds) : $util.Long.fromBits(message.nextBattleSeconds.low >>> 0, message.nextBattleSeconds.high >>> 0, false).toBigInt();
+          else if (typeof message.nextBattleSeconds === "number")
+            object.nextBattleSeconds = options.longs === String ? String(message.nextBattleSeconds) : message.nextBattleSeconds;
+          else
+            object.nextBattleSeconds = options.longs === String ? $util.Long.prototype.toString.call(message.nextBattleSeconds) : options.longs === Number ? new $util.LongBits(message.nextBattleSeconds.low >>> 0, message.nextBattleSeconds.high >>> 0).toNumber() : message.nextBattleSeconds;
+        if (message.settledAtSeconds != null && Object.hasOwnProperty.call(message, "settledAtSeconds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.settledAtSeconds = typeof message.settledAtSeconds === "number" ? BigInt(message.settledAtSeconds) : $util.Long.fromBits(message.settledAtSeconds.low >>> 0, message.settledAtSeconds.high >>> 0, false).toBigInt();
+          else if (typeof message.settledAtSeconds === "number")
+            object.settledAtSeconds = options.longs === String ? String(message.settledAtSeconds) : message.settledAtSeconds;
+          else
+            object.settledAtSeconds = options.longs === String ? $util.Long.prototype.toString.call(message.settledAtSeconds) : options.longs === Number ? new $util.LongBits(message.settledAtSeconds.low >>> 0, message.settledAtSeconds.high >>> 0).toNumber() : message.settledAtSeconds;
+        if (message.roads && message.roads.length) {
+          object.roads = [];
+          for (let j = 0; j < message.roads.length; ++j)
+            object.roads[j] = $root.mxzg.game.GuildWarBattleRoad.toObject(message.roads[j], options, q + 1);
+        }
+        return object;
+      };
+      GuildWarBattleResults.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildWarBattleResults.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildWarBattleResults";
+      };
+      return GuildWarBattleResults;
+    })();
+    game.GuildWarBattleRoad = (function() {
+      function GuildWarBattleRoad(properties) {
+        this.duels = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildWarBattleRoad.prototype.road = 0;
+      GuildWarBattleRoad.prototype.result = "";
+      GuildWarBattleRoad.prototype.ownAlive = 0;
+      GuildWarBattleRoad.prototype.ownTotal = 0;
+      GuildWarBattleRoad.prototype.opponentAlive = 0;
+      GuildWarBattleRoad.prototype.opponentTotal = 0;
+      GuildWarBattleRoad.prototype.duels = $util.emptyArray;
+      GuildWarBattleRoad.create = function create(properties) {
+        return new GuildWarBattleRoad(properties);
+      };
+      GuildWarBattleRoad.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).int32(message.road);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.result);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).int32(message.ownAlive);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).int32(message.ownTotal);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).int32(message.opponentAlive);
+        writer.uint32(
+          /* id 6, wireType 0 =*/
+          48
+        ).int32(message.opponentTotal);
+        if (message.duels != null && message.duels.length)
+          for (let i = 0; i < message.duels.length; ++i)
+            $root.mxzg.game.GuildWarDuel.encode(message.duels[i], writer.uint32(
+              /* id 7, wireType 2 =*/
+              58
+            ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      GuildWarBattleRoad.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildWarBattleRoad();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.road = reader.int32();
+              break;
+            }
+            case 2: {
+              message.result = reader.string();
+              break;
+            }
+            case 3: {
+              message.ownAlive = reader.int32();
+              break;
+            }
+            case 4: {
+              message.ownTotal = reader.int32();
+              break;
+            }
+            case 5: {
+              message.opponentAlive = reader.int32();
+              break;
+            }
+            case 6: {
+              message.opponentTotal = reader.int32();
+              break;
+            }
+            case 7: {
+              if (!(message.duels && message.duels.length))
+                message.duels = [];
+              message.duels.push($root.mxzg.game.GuildWarDuel.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "road"))
+          throw $util.ProtocolError("missing required 'road'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "result"))
+          throw $util.ProtocolError("missing required 'result'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "ownAlive"))
+          throw $util.ProtocolError("missing required 'ownAlive'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "ownTotal"))
+          throw $util.ProtocolError("missing required 'ownTotal'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "opponentAlive"))
+          throw $util.ProtocolError("missing required 'opponentAlive'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "opponentTotal"))
+          throw $util.ProtocolError("missing required 'opponentTotal'", { instance: message });
+        return message;
+      };
+      GuildWarBattleRoad.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.road))
+          return "road: integer expected";
+        if (!$util.isString(message.result))
+          return "result: string expected";
+        if (!$util.isInteger(message.ownAlive))
+          return "ownAlive: integer expected";
+        if (!$util.isInteger(message.ownTotal))
+          return "ownTotal: integer expected";
+        if (!$util.isInteger(message.opponentAlive))
+          return "opponentAlive: integer expected";
+        if (!$util.isInteger(message.opponentTotal))
+          return "opponentTotal: integer expected";
+        if (message.duels != null && Object.hasOwnProperty.call(message, "duels")) {
+          if (!Array.isArray(message.duels))
+            return "duels: array expected";
+          for (let i = 0; i < message.duels.length; ++i) {
+            let error = $root.mxzg.game.GuildWarDuel.verify(message.duels[i], long + 1);
+            if (error)
+              return "duels." + error;
+          }
+        }
+        return null;
+      };
+      GuildWarBattleRoad.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildWarBattleRoad)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildWarBattleRoad: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildWarBattleRoad();
+        if (object.road != null)
+          message.road = object.road | 0;
+        if (object.result != null)
+          message.result = String(object.result);
+        if (object.ownAlive != null)
+          message.ownAlive = object.ownAlive | 0;
+        if (object.ownTotal != null)
+          message.ownTotal = object.ownTotal | 0;
+        if (object.opponentAlive != null)
+          message.opponentAlive = object.opponentAlive | 0;
+        if (object.opponentTotal != null)
+          message.opponentTotal = object.opponentTotal | 0;
+        if (object.duels) {
+          if (!Array.isArray(object.duels))
+            throw TypeError(".mxzg.game.GuildWarBattleRoad.duels: array expected");
+          message.duels = [];
+          for (let i = 0; i < object.duels.length; ++i) {
+            if (!$util.isObject(object.duels[i]))
+              throw TypeError(".mxzg.game.GuildWarBattleRoad.duels: object expected");
+            message.duels[i] = $root.mxzg.game.GuildWarDuel.fromObject(object.duels[i], long + 1);
+          }
+        }
+        return message;
+      };
+      GuildWarBattleRoad.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+          object.duels = [];
+        if (options.defaults) {
+          object.road = 0;
+          object.result = "";
+          object.ownAlive = 0;
+          object.ownTotal = 0;
+          object.opponentAlive = 0;
+          object.opponentTotal = 0;
+        }
+        if (message.road != null && Object.hasOwnProperty.call(message, "road"))
+          object.road = message.road;
+        if (message.result != null && Object.hasOwnProperty.call(message, "result"))
+          object.result = message.result;
+        if (message.ownAlive != null && Object.hasOwnProperty.call(message, "ownAlive"))
+          object.ownAlive = message.ownAlive;
+        if (message.ownTotal != null && Object.hasOwnProperty.call(message, "ownTotal"))
+          object.ownTotal = message.ownTotal;
+        if (message.opponentAlive != null && Object.hasOwnProperty.call(message, "opponentAlive"))
+          object.opponentAlive = message.opponentAlive;
+        if (message.opponentTotal != null && Object.hasOwnProperty.call(message, "opponentTotal"))
+          object.opponentTotal = message.opponentTotal;
+        if (message.duels && message.duels.length) {
+          object.duels = [];
+          for (let j = 0; j < message.duels.length; ++j)
+            object.duels[j] = $root.mxzg.game.GuildWarDuel.toObject(message.duels[j], options, q + 1);
+        }
+        return object;
+      };
+      GuildWarBattleRoad.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildWarBattleRoad.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildWarBattleRoad";
+      };
+      return GuildWarBattleRoad;
+    })();
+    game.GuildWarDuel = (function() {
+      function GuildWarDuel(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildWarDuel.prototype.battleId = "";
+      GuildWarDuel.prototype.order = 0;
+      GuildWarDuel.prototype.foughtAtSeconds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWarDuel.prototype.winnerGuildId = "";
+      GuildWarDuel.prototype.attacker = null;
+      GuildWarDuel.prototype.defender = null;
+      GuildWarDuel.create = function create(properties) {
+        return new GuildWarDuel(properties);
+      };
+      GuildWarDuel.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.battleId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).int32(message.order);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).int64(message.foughtAtSeconds);
+        writer.uint32(
+          /* id 4, wireType 2 =*/
+          34
+        ).string(message.winnerGuildId);
+        $root.mxzg.game.GuildWarBattleSide.encode(message.attacker, writer.uint32(
+          /* id 5, wireType 2 =*/
+          42
+        ).fork(), q + 1).ldelim();
+        $root.mxzg.game.GuildWarBattleSide.encode(message.defender, writer.uint32(
+          /* id 6, wireType 2 =*/
+          50
+        ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      GuildWarDuel.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildWarDuel();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.battleId = reader.string();
+              break;
+            }
+            case 2: {
+              message.order = reader.int32();
+              break;
+            }
+            case 3: {
+              message.foughtAtSeconds = reader.int64();
+              break;
+            }
+            case 4: {
+              message.winnerGuildId = reader.string();
+              break;
+            }
+            case 5: {
+              message.attacker = $root.mxzg.game.GuildWarBattleSide.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 6: {
+              message.defender = $root.mxzg.game.GuildWarBattleSide.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "battleId"))
+          throw $util.ProtocolError("missing required 'battleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "order"))
+          throw $util.ProtocolError("missing required 'order'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "foughtAtSeconds"))
+          throw $util.ProtocolError("missing required 'foughtAtSeconds'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "winnerGuildId"))
+          throw $util.ProtocolError("missing required 'winnerGuildId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "attacker"))
+          throw $util.ProtocolError("missing required 'attacker'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "defender"))
+          throw $util.ProtocolError("missing required 'defender'", { instance: message });
+        return message;
+      };
+      GuildWarDuel.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.battleId))
+          return "battleId: string expected";
+        if (!$util.isInteger(message.order))
+          return "order: integer expected";
+        if (!$util.isInteger(message.foughtAtSeconds) && !(message.foughtAtSeconds && $util.isInteger(message.foughtAtSeconds.low) && $util.isInteger(message.foughtAtSeconds.high)))
+          return "foughtAtSeconds: integer|Long expected";
+        if (!$util.isString(message.winnerGuildId))
+          return "winnerGuildId: string expected";
+        {
+          let error = $root.mxzg.game.GuildWarBattleSide.verify(message.attacker, long + 1);
+          if (error)
+            return "attacker." + error;
+        }
+        {
+          let error = $root.mxzg.game.GuildWarBattleSide.verify(message.defender, long + 1);
+          if (error)
+            return "defender." + error;
+        }
+        return null;
+      };
+      GuildWarDuel.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildWarDuel)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildWarDuel: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildWarDuel();
+        if (object.battleId != null)
+          message.battleId = String(object.battleId);
+        if (object.order != null)
+          message.order = object.order | 0;
+        if (object.foughtAtSeconds != null) {
+          if ($util.Long)
+            message.foughtAtSeconds = $util.Long.fromValue(object.foughtAtSeconds, false);
+          else if (typeof object.foughtAtSeconds === "string")
+            message.foughtAtSeconds = parseInt(object.foughtAtSeconds, 10);
+          else if (typeof object.foughtAtSeconds === "number")
+            message.foughtAtSeconds = object.foughtAtSeconds;
+          else if (typeof object.foughtAtSeconds === "object")
+            message.foughtAtSeconds = new $util.LongBits(object.foughtAtSeconds.low >>> 0, object.foughtAtSeconds.high >>> 0).toNumber();
+        }
+        if (object.winnerGuildId != null)
+          message.winnerGuildId = String(object.winnerGuildId);
+        if (object.attacker != null) {
+          if (!$util.isObject(object.attacker))
+            throw TypeError(".mxzg.game.GuildWarDuel.attacker: object expected");
+          message.attacker = $root.mxzg.game.GuildWarBattleSide.fromObject(object.attacker, long + 1);
+        }
+        if (object.defender != null) {
+          if (!$util.isObject(object.defender))
+            throw TypeError(".mxzg.game.GuildWarDuel.defender: object expected");
+          message.defender = $root.mxzg.game.GuildWarBattleSide.fromObject(object.defender, long + 1);
+        }
+        return message;
+      };
+      GuildWarDuel.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.battleId = "";
+          object.order = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.foughtAtSeconds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.foughtAtSeconds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.winnerGuildId = "";
+          object.attacker = null;
+          object.defender = null;
+        }
+        if (message.battleId != null && Object.hasOwnProperty.call(message, "battleId"))
+          object.battleId = message.battleId;
+        if (message.order != null && Object.hasOwnProperty.call(message, "order"))
+          object.order = message.order;
+        if (message.foughtAtSeconds != null && Object.hasOwnProperty.call(message, "foughtAtSeconds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.foughtAtSeconds = typeof message.foughtAtSeconds === "number" ? BigInt(message.foughtAtSeconds) : $util.Long.fromBits(message.foughtAtSeconds.low >>> 0, message.foughtAtSeconds.high >>> 0, false).toBigInt();
+          else if (typeof message.foughtAtSeconds === "number")
+            object.foughtAtSeconds = options.longs === String ? String(message.foughtAtSeconds) : message.foughtAtSeconds;
+          else
+            object.foughtAtSeconds = options.longs === String ? $util.Long.prototype.toString.call(message.foughtAtSeconds) : options.longs === Number ? new $util.LongBits(message.foughtAtSeconds.low >>> 0, message.foughtAtSeconds.high >>> 0).toNumber() : message.foughtAtSeconds;
+        if (message.winnerGuildId != null && Object.hasOwnProperty.call(message, "winnerGuildId"))
+          object.winnerGuildId = message.winnerGuildId;
+        if (message.attacker != null && Object.hasOwnProperty.call(message, "attacker"))
+          object.attacker = $root.mxzg.game.GuildWarBattleSide.toObject(message.attacker, options, q + 1);
+        if (message.defender != null && Object.hasOwnProperty.call(message, "defender"))
+          object.defender = $root.mxzg.game.GuildWarBattleSide.toObject(message.defender, options, q + 1);
+        return object;
+      };
+      GuildWarDuel.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildWarDuel.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildWarDuel";
+      };
+      return GuildWarDuel;
+    })();
+    game.GuildWarBattleSide = (function() {
+      function GuildWarBattleSide(properties) {
+        this.heroes = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildWarBattleSide.prototype.guildId = "";
+      GuildWarBattleSide.prototype.roleId = "";
+      GuildWarBattleSide.prototype.nickname = "";
+      GuildWarBattleSide.prototype.power = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWarBattleSide.prototype.heroes = $util.emptyArray;
+      GuildWarBattleSide.create = function create(properties) {
+        return new GuildWarBattleSide(properties);
+      };
+      GuildWarBattleSide.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.guildId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 3, wireType 2 =*/
+          26
+        ).string(message.nickname);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).int64(message.power);
+        if (message.heroes != null && message.heroes.length)
+          for (let i = 0; i < message.heroes.length; ++i)
+            $root.mxzg.game.GuildWarBattleHero.encode(message.heroes[i], writer.uint32(
+              /* id 5, wireType 2 =*/
+              42
+            ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      GuildWarBattleSide.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildWarBattleSide();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.guildId = reader.string();
+              break;
+            }
+            case 2: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 3: {
+              message.nickname = reader.string();
+              break;
+            }
+            case 4: {
+              message.power = reader.int64();
+              break;
+            }
+            case 5: {
+              if (!(message.heroes && message.heroes.length))
+                message.heroes = [];
+              message.heroes.push($root.mxzg.game.GuildWarBattleHero.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "guildId"))
+          throw $util.ProtocolError("missing required 'guildId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "nickname"))
+          throw $util.ProtocolError("missing required 'nickname'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "power"))
+          throw $util.ProtocolError("missing required 'power'", { instance: message });
+        return message;
+      };
+      GuildWarBattleSide.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.guildId))
+          return "guildId: string expected";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isString(message.nickname))
+          return "nickname: string expected";
+        if (!$util.isInteger(message.power) && !(message.power && $util.isInteger(message.power.low) && $util.isInteger(message.power.high)))
+          return "power: integer|Long expected";
+        if (message.heroes != null && Object.hasOwnProperty.call(message, "heroes")) {
+          if (!Array.isArray(message.heroes))
+            return "heroes: array expected";
+          for (let i = 0; i < message.heroes.length; ++i) {
+            let error = $root.mxzg.game.GuildWarBattleHero.verify(message.heroes[i], long + 1);
+            if (error)
+              return "heroes." + error;
+          }
+        }
+        return null;
+      };
+      GuildWarBattleSide.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildWarBattleSide)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildWarBattleSide: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildWarBattleSide();
+        if (object.guildId != null)
+          message.guildId = String(object.guildId);
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.nickname != null)
+          message.nickname = String(object.nickname);
+        if (object.power != null) {
+          if ($util.Long)
+            message.power = $util.Long.fromValue(object.power, false);
+          else if (typeof object.power === "string")
+            message.power = parseInt(object.power, 10);
+          else if (typeof object.power === "number")
+            message.power = object.power;
+          else if (typeof object.power === "object")
+            message.power = new $util.LongBits(object.power.low >>> 0, object.power.high >>> 0).toNumber();
+        }
+        if (object.heroes) {
+          if (!Array.isArray(object.heroes))
+            throw TypeError(".mxzg.game.GuildWarBattleSide.heroes: array expected");
+          message.heroes = [];
+          for (let i = 0; i < object.heroes.length; ++i) {
+            if (!$util.isObject(object.heroes[i]))
+              throw TypeError(".mxzg.game.GuildWarBattleSide.heroes: object expected");
+            message.heroes[i] = $root.mxzg.game.GuildWarBattleHero.fromObject(object.heroes[i], long + 1);
+          }
+        }
+        return message;
+      };
+      GuildWarBattleSide.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+          object.heroes = [];
+        if (options.defaults) {
+          object.guildId = "";
+          object.roleId = "";
+          object.nickname = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.power = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.power = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+        }
+        if (message.guildId != null && Object.hasOwnProperty.call(message, "guildId"))
+          object.guildId = message.guildId;
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.nickname != null && Object.hasOwnProperty.call(message, "nickname"))
+          object.nickname = message.nickname;
+        if (message.power != null && Object.hasOwnProperty.call(message, "power"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.power = typeof message.power === "number" ? BigInt(message.power) : $util.Long.fromBits(message.power.low >>> 0, message.power.high >>> 0, false).toBigInt();
+          else if (typeof message.power === "number")
+            object.power = options.longs === String ? String(message.power) : message.power;
+          else
+            object.power = options.longs === String ? $util.Long.prototype.toString.call(message.power) : options.longs === Number ? new $util.LongBits(message.power.low >>> 0, message.power.high >>> 0).toNumber() : message.power;
+        if (message.heroes && message.heroes.length) {
+          object.heroes = [];
+          for (let j = 0; j < message.heroes.length; ++j)
+            object.heroes[j] = $root.mxzg.game.GuildWarBattleHero.toObject(message.heroes[j], options, q + 1);
+        }
+        return object;
+      };
+      GuildWarBattleSide.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildWarBattleSide.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildWarBattleSide";
+      };
+      return GuildWarBattleSide;
+    })();
+    game.GuildWarBattleHero = (function() {
+      function GuildWarBattleHero(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildWarBattleHero.prototype.templateId = 0;
+      GuildWarBattleHero.prototype.level = 0;
+      GuildWarBattleHero.prototype.star = 0;
+      GuildWarBattleHero.prototype.position = 0;
+      GuildWarBattleHero.prototype.alive = false;
+      GuildWarBattleHero.prototype.portraitIconId = 0;
+      GuildWarBattleHero.create = function create(properties) {
+        return new GuildWarBattleHero(properties);
+      };
+      GuildWarBattleHero.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).int32(message.templateId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).int32(message.level);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).int32(message.star);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).int32(message.position);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).bool(message.alive);
+        writer.uint32(
+          /* id 6, wireType 0 =*/
+          48
+        ).int32(message.portraitIconId);
+        return writer;
+      };
+      GuildWarBattleHero.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildWarBattleHero();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.templateId = reader.int32();
+              break;
+            }
+            case 2: {
+              message.level = reader.int32();
+              break;
+            }
+            case 3: {
+              message.star = reader.int32();
+              break;
+            }
+            case 4: {
+              message.position = reader.int32();
+              break;
+            }
+            case 5: {
+              message.alive = reader.bool();
+              break;
+            }
+            case 6: {
+              message.portraitIconId = reader.int32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "templateId"))
+          throw $util.ProtocolError("missing required 'templateId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "level"))
+          throw $util.ProtocolError("missing required 'level'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "star"))
+          throw $util.ProtocolError("missing required 'star'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "position"))
+          throw $util.ProtocolError("missing required 'position'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "alive"))
+          throw $util.ProtocolError("missing required 'alive'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "portraitIconId"))
+          throw $util.ProtocolError("missing required 'portraitIconId'", { instance: message });
+        return message;
+      };
+      GuildWarBattleHero.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.templateId))
+          return "templateId: integer expected";
+        if (!$util.isInteger(message.level))
+          return "level: integer expected";
+        if (!$util.isInteger(message.star))
+          return "star: integer expected";
+        if (!$util.isInteger(message.position))
+          return "position: integer expected";
+        if (typeof message.alive !== "boolean")
+          return "alive: boolean expected";
+        if (!$util.isInteger(message.portraitIconId))
+          return "portraitIconId: integer expected";
+        return null;
+      };
+      GuildWarBattleHero.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildWarBattleHero)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildWarBattleHero: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildWarBattleHero();
+        if (object.templateId != null)
+          message.templateId = object.templateId | 0;
+        if (object.level != null)
+          message.level = object.level | 0;
+        if (object.star != null)
+          message.star = object.star | 0;
+        if (object.position != null)
+          message.position = object.position | 0;
+        if (object.alive != null)
+          message.alive = Boolean(object.alive);
+        if (object.portraitIconId != null)
+          message.portraitIconId = object.portraitIconId | 0;
+        return message;
+      };
+      GuildWarBattleHero.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.templateId = 0;
+          object.level = 0;
+          object.star = 0;
+          object.position = 0;
+          object.alive = false;
+          object.portraitIconId = 0;
+        }
+        if (message.templateId != null && Object.hasOwnProperty.call(message, "templateId"))
+          object.templateId = message.templateId;
+        if (message.level != null && Object.hasOwnProperty.call(message, "level"))
+          object.level = message.level;
+        if (message.star != null && Object.hasOwnProperty.call(message, "star"))
+          object.star = message.star;
+        if (message.position != null && Object.hasOwnProperty.call(message, "position"))
+          object.position = message.position;
+        if (message.alive != null && Object.hasOwnProperty.call(message, "alive"))
+          object.alive = message.alive;
+        if (message.portraitIconId != null && Object.hasOwnProperty.call(message, "portraitIconId"))
+          object.portraitIconId = message.portraitIconId;
+        return object;
+      };
+      GuildWarBattleHero.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildWarBattleHero.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildWarBattleHero";
+      };
+      return GuildWarBattleHero;
+    })();
+    game.GuildWarActiveRoad = (function() {
+      function GuildWarActiveRoad(properties) {
+        this.ownTeams = [];
+        this.opponentTeams = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildWarActiveRoad.prototype.guildId = "";
+      GuildWarActiveRoad.prototype.opponentGuildId = "";
+      GuildWarActiveRoad.prototype.roundStartSeconds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWarActiveRoad.prototype.road = 0;
+      GuildWarActiveRoad.prototype.ownTeams = $util.emptyArray;
+      GuildWarActiveRoad.prototype.opponentTeams = $util.emptyArray;
+      GuildWarActiveRoad.prototype.currentDuel = null;
+      GuildWarActiveRoad.create = function create(properties) {
+        return new GuildWarActiveRoad(properties);
+      };
+      GuildWarActiveRoad.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.guildId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.opponentGuildId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).int64(message.roundStartSeconds);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).int32(message.road);
+        if (message.ownTeams != null && message.ownTeams.length)
+          for (let i = 0; i < message.ownTeams.length; ++i)
+            $root.mxzg.game.GuildWarActiveTeam.encode(message.ownTeams[i], writer.uint32(
+              /* id 5, wireType 2 =*/
+              42
+            ).fork(), q + 1).ldelim();
+        if (message.opponentTeams != null && message.opponentTeams.length)
+          for (let i = 0; i < message.opponentTeams.length; ++i)
+            $root.mxzg.game.GuildWarActiveTeam.encode(message.opponentTeams[i], writer.uint32(
+              /* id 6, wireType 2 =*/
+              50
+            ).fork(), q + 1).ldelim();
+        if (message.currentDuel != null && Object.hasOwnProperty.call(message, "currentDuel"))
+          $root.mxzg.game.GuildWarDuel.encode(message.currentDuel, writer.uint32(
+            /* id 7, wireType 2 =*/
+            58
+          ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      GuildWarActiveRoad.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildWarActiveRoad();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.guildId = reader.string();
+              break;
+            }
+            case 2: {
+              message.opponentGuildId = reader.string();
+              break;
+            }
+            case 3: {
+              message.roundStartSeconds = reader.int64();
+              break;
+            }
+            case 4: {
+              message.road = reader.int32();
+              break;
+            }
+            case 5: {
+              if (!(message.ownTeams && message.ownTeams.length))
+                message.ownTeams = [];
+              message.ownTeams.push($root.mxzg.game.GuildWarActiveTeam.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 6: {
+              if (!(message.opponentTeams && message.opponentTeams.length))
+                message.opponentTeams = [];
+              message.opponentTeams.push($root.mxzg.game.GuildWarActiveTeam.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 7: {
+              message.currentDuel = $root.mxzg.game.GuildWarDuel.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "guildId"))
+          throw $util.ProtocolError("missing required 'guildId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "opponentGuildId"))
+          throw $util.ProtocolError("missing required 'opponentGuildId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "roundStartSeconds"))
+          throw $util.ProtocolError("missing required 'roundStartSeconds'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "road"))
+          throw $util.ProtocolError("missing required 'road'", { instance: message });
+        return message;
+      };
+      GuildWarActiveRoad.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.guildId))
+          return "guildId: string expected";
+        if (!$util.isString(message.opponentGuildId))
+          return "opponentGuildId: string expected";
+        if (!$util.isInteger(message.roundStartSeconds) && !(message.roundStartSeconds && $util.isInteger(message.roundStartSeconds.low) && $util.isInteger(message.roundStartSeconds.high)))
+          return "roundStartSeconds: integer|Long expected";
+        if (!$util.isInteger(message.road))
+          return "road: integer expected";
+        if (message.ownTeams != null && Object.hasOwnProperty.call(message, "ownTeams")) {
+          if (!Array.isArray(message.ownTeams))
+            return "ownTeams: array expected";
+          for (let i = 0; i < message.ownTeams.length; ++i) {
+            let error = $root.mxzg.game.GuildWarActiveTeam.verify(message.ownTeams[i], long + 1);
+            if (error)
+              return "ownTeams." + error;
+          }
+        }
+        if (message.opponentTeams != null && Object.hasOwnProperty.call(message, "opponentTeams")) {
+          if (!Array.isArray(message.opponentTeams))
+            return "opponentTeams: array expected";
+          for (let i = 0; i < message.opponentTeams.length; ++i) {
+            let error = $root.mxzg.game.GuildWarActiveTeam.verify(message.opponentTeams[i], long + 1);
+            if (error)
+              return "opponentTeams." + error;
+          }
+        }
+        if (message.currentDuel != null && Object.hasOwnProperty.call(message, "currentDuel")) {
+          let error = $root.mxzg.game.GuildWarDuel.verify(message.currentDuel, long + 1);
+          if (error)
+            return "currentDuel." + error;
+        }
+        return null;
+      };
+      GuildWarActiveRoad.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildWarActiveRoad)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildWarActiveRoad: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildWarActiveRoad();
+        if (object.guildId != null)
+          message.guildId = String(object.guildId);
+        if (object.opponentGuildId != null)
+          message.opponentGuildId = String(object.opponentGuildId);
+        if (object.roundStartSeconds != null) {
+          if ($util.Long)
+            message.roundStartSeconds = $util.Long.fromValue(object.roundStartSeconds, false);
+          else if (typeof object.roundStartSeconds === "string")
+            message.roundStartSeconds = parseInt(object.roundStartSeconds, 10);
+          else if (typeof object.roundStartSeconds === "number")
+            message.roundStartSeconds = object.roundStartSeconds;
+          else if (typeof object.roundStartSeconds === "object")
+            message.roundStartSeconds = new $util.LongBits(object.roundStartSeconds.low >>> 0, object.roundStartSeconds.high >>> 0).toNumber();
+        }
+        if (object.road != null)
+          message.road = object.road | 0;
+        if (object.ownTeams) {
+          if (!Array.isArray(object.ownTeams))
+            throw TypeError(".mxzg.game.GuildWarActiveRoad.ownTeams: array expected");
+          message.ownTeams = [];
+          for (let i = 0; i < object.ownTeams.length; ++i) {
+            if (!$util.isObject(object.ownTeams[i]))
+              throw TypeError(".mxzg.game.GuildWarActiveRoad.ownTeams: object expected");
+            message.ownTeams[i] = $root.mxzg.game.GuildWarActiveTeam.fromObject(object.ownTeams[i], long + 1);
+          }
+        }
+        if (object.opponentTeams) {
+          if (!Array.isArray(object.opponentTeams))
+            throw TypeError(".mxzg.game.GuildWarActiveRoad.opponentTeams: array expected");
+          message.opponentTeams = [];
+          for (let i = 0; i < object.opponentTeams.length; ++i) {
+            if (!$util.isObject(object.opponentTeams[i]))
+              throw TypeError(".mxzg.game.GuildWarActiveRoad.opponentTeams: object expected");
+            message.opponentTeams[i] = $root.mxzg.game.GuildWarActiveTeam.fromObject(object.opponentTeams[i], long + 1);
+          }
+        }
+        if (object.currentDuel != null) {
+          if (!$util.isObject(object.currentDuel))
+            throw TypeError(".mxzg.game.GuildWarActiveRoad.currentDuel: object expected");
+          message.currentDuel = $root.mxzg.game.GuildWarDuel.fromObject(object.currentDuel, long + 1);
+        }
+        return message;
+      };
+      GuildWarActiveRoad.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults) {
+          object.ownTeams = [];
+          object.opponentTeams = [];
+        }
+        if (options.defaults) {
+          object.guildId = "";
+          object.opponentGuildId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.roundStartSeconds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.roundStartSeconds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.road = 0;
+          object.currentDuel = null;
+        }
+        if (message.guildId != null && Object.hasOwnProperty.call(message, "guildId"))
+          object.guildId = message.guildId;
+        if (message.opponentGuildId != null && Object.hasOwnProperty.call(message, "opponentGuildId"))
+          object.opponentGuildId = message.opponentGuildId;
+        if (message.roundStartSeconds != null && Object.hasOwnProperty.call(message, "roundStartSeconds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.roundStartSeconds = typeof message.roundStartSeconds === "number" ? BigInt(message.roundStartSeconds) : $util.Long.fromBits(message.roundStartSeconds.low >>> 0, message.roundStartSeconds.high >>> 0, false).toBigInt();
+          else if (typeof message.roundStartSeconds === "number")
+            object.roundStartSeconds = options.longs === String ? String(message.roundStartSeconds) : message.roundStartSeconds;
+          else
+            object.roundStartSeconds = options.longs === String ? $util.Long.prototype.toString.call(message.roundStartSeconds) : options.longs === Number ? new $util.LongBits(message.roundStartSeconds.low >>> 0, message.roundStartSeconds.high >>> 0).toNumber() : message.roundStartSeconds;
+        if (message.road != null && Object.hasOwnProperty.call(message, "road"))
+          object.road = message.road;
+        if (message.ownTeams && message.ownTeams.length) {
+          object.ownTeams = [];
+          for (let j = 0; j < message.ownTeams.length; ++j)
+            object.ownTeams[j] = $root.mxzg.game.GuildWarActiveTeam.toObject(message.ownTeams[j], options, q + 1);
+        }
+        if (message.opponentTeams && message.opponentTeams.length) {
+          object.opponentTeams = [];
+          for (let j = 0; j < message.opponentTeams.length; ++j)
+            object.opponentTeams[j] = $root.mxzg.game.GuildWarActiveTeam.toObject(message.opponentTeams[j], options, q + 1);
+        }
+        if (message.currentDuel != null && Object.hasOwnProperty.call(message, "currentDuel"))
+          object.currentDuel = $root.mxzg.game.GuildWarDuel.toObject(message.currentDuel, options, q + 1);
+        return object;
+      };
+      GuildWarActiveRoad.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildWarActiveRoad.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildWarActiveRoad";
+      };
+      return GuildWarActiveRoad;
+    })();
+    game.GuildWarActiveTeam = (function() {
+      function GuildWarActiveTeam(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildWarActiveTeam.prototype.roleId = "";
+      GuildWarActiveTeam.prototype.nickname = "";
+      GuildWarActiveTeam.prototype.sort = 0;
+      GuildWarActiveTeam.prototype.power = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWarActiveTeam.prototype.templateId = 0;
+      GuildWarActiveTeam.prototype.heroLevel = 0;
+      GuildWarActiveTeam.prototype.star = 0;
+      GuildWarActiveTeam.prototype.portraitIconId = 0;
+      GuildWarActiveTeam.create = function create(properties) {
+        return new GuildWarActiveTeam(properties);
+      };
+      GuildWarActiveTeam.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.nickname);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).int32(message.sort);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).int64(message.power);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).int32(message.templateId);
+        writer.uint32(
+          /* id 6, wireType 0 =*/
+          48
+        ).int32(message.heroLevel);
+        writer.uint32(
+          /* id 7, wireType 0 =*/
+          56
+        ).int32(message.star);
+        writer.uint32(
+          /* id 8, wireType 0 =*/
+          64
+        ).int32(message.portraitIconId);
+        return writer;
+      };
+      GuildWarActiveTeam.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildWarActiveTeam();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 2: {
+              message.nickname = reader.string();
+              break;
+            }
+            case 3: {
+              message.sort = reader.int32();
+              break;
+            }
+            case 4: {
+              message.power = reader.int64();
+              break;
+            }
+            case 5: {
+              message.templateId = reader.int32();
+              break;
+            }
+            case 6: {
+              message.heroLevel = reader.int32();
+              break;
+            }
+            case 7: {
+              message.star = reader.int32();
+              break;
+            }
+            case 8: {
+              message.portraitIconId = reader.int32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "nickname"))
+          throw $util.ProtocolError("missing required 'nickname'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "sort"))
+          throw $util.ProtocolError("missing required 'sort'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "power"))
+          throw $util.ProtocolError("missing required 'power'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "templateId"))
+          throw $util.ProtocolError("missing required 'templateId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "heroLevel"))
+          throw $util.ProtocolError("missing required 'heroLevel'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "star"))
+          throw $util.ProtocolError("missing required 'star'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "portraitIconId"))
+          throw $util.ProtocolError("missing required 'portraitIconId'", { instance: message });
+        return message;
+      };
+      GuildWarActiveTeam.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isString(message.nickname))
+          return "nickname: string expected";
+        if (!$util.isInteger(message.sort))
+          return "sort: integer expected";
+        if (!$util.isInteger(message.power) && !(message.power && $util.isInteger(message.power.low) && $util.isInteger(message.power.high)))
+          return "power: integer|Long expected";
+        if (!$util.isInteger(message.templateId))
+          return "templateId: integer expected";
+        if (!$util.isInteger(message.heroLevel))
+          return "heroLevel: integer expected";
+        if (!$util.isInteger(message.star))
+          return "star: integer expected";
+        if (!$util.isInteger(message.portraitIconId))
+          return "portraitIconId: integer expected";
+        return null;
+      };
+      GuildWarActiveTeam.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildWarActiveTeam)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildWarActiveTeam: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildWarActiveTeam();
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.nickname != null)
+          message.nickname = String(object.nickname);
+        if (object.sort != null)
+          message.sort = object.sort | 0;
+        if (object.power != null) {
+          if ($util.Long)
+            message.power = $util.Long.fromValue(object.power, false);
+          else if (typeof object.power === "string")
+            message.power = parseInt(object.power, 10);
+          else if (typeof object.power === "number")
+            message.power = object.power;
+          else if (typeof object.power === "object")
+            message.power = new $util.LongBits(object.power.low >>> 0, object.power.high >>> 0).toNumber();
+        }
+        if (object.templateId != null)
+          message.templateId = object.templateId | 0;
+        if (object.heroLevel != null)
+          message.heroLevel = object.heroLevel | 0;
+        if (object.star != null)
+          message.star = object.star | 0;
+        if (object.portraitIconId != null)
+          message.portraitIconId = object.portraitIconId | 0;
+        return message;
+      };
+      GuildWarActiveTeam.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.roleId = "";
+          object.nickname = "";
+          object.sort = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.power = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.power = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.templateId = 0;
+          object.heroLevel = 0;
+          object.star = 0;
+          object.portraitIconId = 0;
+        }
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.nickname != null && Object.hasOwnProperty.call(message, "nickname"))
+          object.nickname = message.nickname;
+        if (message.sort != null && Object.hasOwnProperty.call(message, "sort"))
+          object.sort = message.sort;
+        if (message.power != null && Object.hasOwnProperty.call(message, "power"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.power = typeof message.power === "number" ? BigInt(message.power) : $util.Long.fromBits(message.power.low >>> 0, message.power.high >>> 0, false).toBigInt();
+          else if (typeof message.power === "number")
+            object.power = options.longs === String ? String(message.power) : message.power;
+          else
+            object.power = options.longs === String ? $util.Long.prototype.toString.call(message.power) : options.longs === Number ? new $util.LongBits(message.power.low >>> 0, message.power.high >>> 0).toNumber() : message.power;
+        if (message.templateId != null && Object.hasOwnProperty.call(message, "templateId"))
+          object.templateId = message.templateId;
+        if (message.heroLevel != null && Object.hasOwnProperty.call(message, "heroLevel"))
+          object.heroLevel = message.heroLevel;
+        if (message.star != null && Object.hasOwnProperty.call(message, "star"))
+          object.star = message.star;
+        if (message.portraitIconId != null && Object.hasOwnProperty.call(message, "portraitIconId"))
+          object.portraitIconId = message.portraitIconId;
+        return object;
+      };
+      GuildWarActiveTeam.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildWarActiveTeam.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildWarActiveTeam";
+      };
+      return GuildWarActiveTeam;
+    })();
+    game.GuildWarMemberQuery = (function() {
+      function GuildWarMemberQuery(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildWarMemberQuery.prototype.roundStartSeconds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWarMemberQuery.prototype.memberRoleId = "";
+      GuildWarMemberQuery.create = function create(properties) {
+        return new GuildWarMemberQuery(properties);
+      };
+      GuildWarMemberQuery.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).int64(message.roundStartSeconds);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.memberRoleId);
+        return writer;
+      };
+      GuildWarMemberQuery.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildWarMemberQuery();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.roundStartSeconds = reader.int64();
+              break;
+            }
+            case 2: {
+              message.memberRoleId = reader.string();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "roundStartSeconds"))
+          throw $util.ProtocolError("missing required 'roundStartSeconds'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "memberRoleId"))
+          throw $util.ProtocolError("missing required 'memberRoleId'", { instance: message });
+        return message;
+      };
+      GuildWarMemberQuery.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.roundStartSeconds) && !(message.roundStartSeconds && $util.isInteger(message.roundStartSeconds.low) && $util.isInteger(message.roundStartSeconds.high)))
+          return "roundStartSeconds: integer|Long expected";
+        if (!$util.isString(message.memberRoleId))
+          return "memberRoleId: string expected";
+        return null;
+      };
+      GuildWarMemberQuery.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildWarMemberQuery)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildWarMemberQuery: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildWarMemberQuery();
+        if (object.roundStartSeconds != null) {
+          if ($util.Long)
+            message.roundStartSeconds = $util.Long.fromValue(object.roundStartSeconds, false);
+          else if (typeof object.roundStartSeconds === "string")
+            message.roundStartSeconds = parseInt(object.roundStartSeconds, 10);
+          else if (typeof object.roundStartSeconds === "number")
+            message.roundStartSeconds = object.roundStartSeconds;
+          else if (typeof object.roundStartSeconds === "object")
+            message.roundStartSeconds = new $util.LongBits(object.roundStartSeconds.low >>> 0, object.roundStartSeconds.high >>> 0).toNumber();
+        }
+        if (object.memberRoleId != null)
+          message.memberRoleId = String(object.memberRoleId);
+        return message;
+      };
+      GuildWarMemberQuery.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.roundStartSeconds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.roundStartSeconds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.memberRoleId = "";
+        }
+        if (message.roundStartSeconds != null && Object.hasOwnProperty.call(message, "roundStartSeconds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.roundStartSeconds = typeof message.roundStartSeconds === "number" ? BigInt(message.roundStartSeconds) : $util.Long.fromBits(message.roundStartSeconds.low >>> 0, message.roundStartSeconds.high >>> 0, false).toBigInt();
+          else if (typeof message.roundStartSeconds === "number")
+            object.roundStartSeconds = options.longs === String ? String(message.roundStartSeconds) : message.roundStartSeconds;
+          else
+            object.roundStartSeconds = options.longs === String ? $util.Long.prototype.toString.call(message.roundStartSeconds) : options.longs === Number ? new $util.LongBits(message.roundStartSeconds.low >>> 0, message.roundStartSeconds.high >>> 0).toNumber() : message.roundStartSeconds;
+        if (message.memberRoleId != null && Object.hasOwnProperty.call(message, "memberRoleId"))
+          object.memberRoleId = message.memberRoleId;
+        return object;
+      };
+      GuildWarMemberQuery.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildWarMemberQuery.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildWarMemberQuery";
+      };
+      return GuildWarMemberQuery;
+    })();
+    game.GuildWarMemberDetail = (function() {
+      function GuildWarMemberDetail(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildWarMemberDetail.prototype.member = null;
+      GuildWarMemberDetail.create = function create(properties) {
+        return new GuildWarMemberDetail(properties);
+      };
+      GuildWarMemberDetail.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        $root.mxzg.game.GuildWarMemberFormation.encode(message.member, writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      GuildWarMemberDetail.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildWarMemberDetail();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.member = $root.mxzg.game.GuildWarMemberFormation.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "member"))
+          throw $util.ProtocolError("missing required 'member'", { instance: message });
+        return message;
+      };
+      GuildWarMemberDetail.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        {
+          let error = $root.mxzg.game.GuildWarMemberFormation.verify(message.member, long + 1);
+          if (error)
+            return "member." + error;
+        }
+        return null;
+      };
+      GuildWarMemberDetail.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildWarMemberDetail)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildWarMemberDetail: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildWarMemberDetail();
+        if (object.member != null) {
+          if (!$util.isObject(object.member))
+            throw TypeError(".mxzg.game.GuildWarMemberDetail.member: object expected");
+          message.member = $root.mxzg.game.GuildWarMemberFormation.fromObject(object.member, long + 1);
+        }
+        return message;
+      };
+      GuildWarMemberDetail.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults)
+          object.member = null;
+        if (message.member != null && Object.hasOwnProperty.call(message, "member"))
+          object.member = $root.mxzg.game.GuildWarMemberFormation.toObject(message.member, options, q + 1);
+        return object;
+      };
+      GuildWarMemberDetail.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildWarMemberDetail.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildWarMemberDetail";
+      };
+      return GuildWarMemberDetail;
+    })();
+    game.GuildWarMemberFormation = (function() {
+      function GuildWarMemberFormation(properties) {
+        this.heroes = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildWarMemberFormation.prototype.guildId = "";
+      GuildWarMemberFormation.prototype.roundStartSeconds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWarMemberFormation.prototype.roleId = "";
+      GuildWarMemberFormation.prototype.nickname = "";
+      GuildWarMemberFormation.prototype.level = 0;
+      GuildWarMemberFormation.prototype.avatarId = 0;
+      GuildWarMemberFormation.prototype.frameId = 0;
+      GuildWarMemberFormation.prototype.road = 0;
+      GuildWarMemberFormation.prototype.sort = 0;
+      GuildWarMemberFormation.prototype.formationId = 0;
+      GuildWarMemberFormation.prototype.power = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWarMemberFormation.prototype.heroes = $util.emptyArray;
+      GuildWarMemberFormation.prototype.serverId = "";
+      GuildWarMemberFormation.create = function create(properties) {
+        return new GuildWarMemberFormation(properties);
+      };
+      GuildWarMemberFormation.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.guildId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).int64(message.roundStartSeconds);
+        writer.uint32(
+          /* id 3, wireType 2 =*/
+          26
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 4, wireType 2 =*/
+          34
+        ).string(message.nickname);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).int32(message.level);
+        writer.uint32(
+          /* id 6, wireType 0 =*/
+          48
+        ).int32(message.avatarId);
+        writer.uint32(
+          /* id 7, wireType 0 =*/
+          56
+        ).int32(message.frameId);
+        writer.uint32(
+          /* id 8, wireType 0 =*/
+          64
+        ).int32(message.road);
+        writer.uint32(
+          /* id 9, wireType 0 =*/
+          72
+        ).int32(message.sort);
+        writer.uint32(
+          /* id 10, wireType 0 =*/
+          80
+        ).int32(message.formationId);
+        writer.uint32(
+          /* id 11, wireType 0 =*/
+          88
+        ).int64(message.power);
+        if (message.heroes != null && message.heroes.length)
+          for (let i = 0; i < message.heroes.length; ++i)
+            $root.mxzg.game.GuildWarBattleHero.encode(message.heroes[i], writer.uint32(
+              /* id 12, wireType 2 =*/
+              98
+            ).fork(), q + 1).ldelim();
+        writer.uint32(
+          /* id 13, wireType 2 =*/
+          106
+        ).string(message.serverId);
+        return writer;
+      };
+      GuildWarMemberFormation.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildWarMemberFormation();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.guildId = reader.string();
+              break;
+            }
+            case 2: {
+              message.roundStartSeconds = reader.int64();
+              break;
+            }
+            case 3: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 4: {
+              message.nickname = reader.string();
+              break;
+            }
+            case 5: {
+              message.level = reader.int32();
+              break;
+            }
+            case 6: {
+              message.avatarId = reader.int32();
+              break;
+            }
+            case 7: {
+              message.frameId = reader.int32();
+              break;
+            }
+            case 8: {
+              message.road = reader.int32();
+              break;
+            }
+            case 9: {
+              message.sort = reader.int32();
+              break;
+            }
+            case 10: {
+              message.formationId = reader.int32();
+              break;
+            }
+            case 11: {
+              message.power = reader.int64();
+              break;
+            }
+            case 12: {
+              if (!(message.heroes && message.heroes.length))
+                message.heroes = [];
+              message.heroes.push($root.mxzg.game.GuildWarBattleHero.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 13: {
+              message.serverId = reader.string();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "guildId"))
+          throw $util.ProtocolError("missing required 'guildId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "roundStartSeconds"))
+          throw $util.ProtocolError("missing required 'roundStartSeconds'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "nickname"))
+          throw $util.ProtocolError("missing required 'nickname'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "level"))
+          throw $util.ProtocolError("missing required 'level'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "avatarId"))
+          throw $util.ProtocolError("missing required 'avatarId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "frameId"))
+          throw $util.ProtocolError("missing required 'frameId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "road"))
+          throw $util.ProtocolError("missing required 'road'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "sort"))
+          throw $util.ProtocolError("missing required 'sort'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "formationId"))
+          throw $util.ProtocolError("missing required 'formationId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "power"))
+          throw $util.ProtocolError("missing required 'power'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "serverId"))
+          throw $util.ProtocolError("missing required 'serverId'", { instance: message });
+        return message;
+      };
+      GuildWarMemberFormation.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.guildId))
+          return "guildId: string expected";
+        if (!$util.isInteger(message.roundStartSeconds) && !(message.roundStartSeconds && $util.isInteger(message.roundStartSeconds.low) && $util.isInteger(message.roundStartSeconds.high)))
+          return "roundStartSeconds: integer|Long expected";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isString(message.nickname))
+          return "nickname: string expected";
+        if (!$util.isInteger(message.level))
+          return "level: integer expected";
+        if (!$util.isInteger(message.avatarId))
+          return "avatarId: integer expected";
+        if (!$util.isInteger(message.frameId))
+          return "frameId: integer expected";
+        if (!$util.isInteger(message.road))
+          return "road: integer expected";
+        if (!$util.isInteger(message.sort))
+          return "sort: integer expected";
+        if (!$util.isInteger(message.formationId))
+          return "formationId: integer expected";
+        if (!$util.isInteger(message.power) && !(message.power && $util.isInteger(message.power.low) && $util.isInteger(message.power.high)))
+          return "power: integer|Long expected";
+        if (message.heroes != null && Object.hasOwnProperty.call(message, "heroes")) {
+          if (!Array.isArray(message.heroes))
+            return "heroes: array expected";
+          for (let i = 0; i < message.heroes.length; ++i) {
+            let error = $root.mxzg.game.GuildWarBattleHero.verify(message.heroes[i], long + 1);
+            if (error)
+              return "heroes." + error;
+          }
+        }
+        if (!$util.isString(message.serverId))
+          return "serverId: string expected";
+        return null;
+      };
+      GuildWarMemberFormation.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildWarMemberFormation)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildWarMemberFormation: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildWarMemberFormation();
+        if (object.guildId != null)
+          message.guildId = String(object.guildId);
+        if (object.roundStartSeconds != null) {
+          if ($util.Long)
+            message.roundStartSeconds = $util.Long.fromValue(object.roundStartSeconds, false);
+          else if (typeof object.roundStartSeconds === "string")
+            message.roundStartSeconds = parseInt(object.roundStartSeconds, 10);
+          else if (typeof object.roundStartSeconds === "number")
+            message.roundStartSeconds = object.roundStartSeconds;
+          else if (typeof object.roundStartSeconds === "object")
+            message.roundStartSeconds = new $util.LongBits(object.roundStartSeconds.low >>> 0, object.roundStartSeconds.high >>> 0).toNumber();
+        }
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.nickname != null)
+          message.nickname = String(object.nickname);
+        if (object.level != null)
+          message.level = object.level | 0;
+        if (object.avatarId != null)
+          message.avatarId = object.avatarId | 0;
+        if (object.frameId != null)
+          message.frameId = object.frameId | 0;
+        if (object.road != null)
+          message.road = object.road | 0;
+        if (object.sort != null)
+          message.sort = object.sort | 0;
+        if (object.formationId != null)
+          message.formationId = object.formationId | 0;
+        if (object.power != null) {
+          if ($util.Long)
+            message.power = $util.Long.fromValue(object.power, false);
+          else if (typeof object.power === "string")
+            message.power = parseInt(object.power, 10);
+          else if (typeof object.power === "number")
+            message.power = object.power;
+          else if (typeof object.power === "object")
+            message.power = new $util.LongBits(object.power.low >>> 0, object.power.high >>> 0).toNumber();
+        }
+        if (object.heroes) {
+          if (!Array.isArray(object.heroes))
+            throw TypeError(".mxzg.game.GuildWarMemberFormation.heroes: array expected");
+          message.heroes = [];
+          for (let i = 0; i < object.heroes.length; ++i) {
+            if (!$util.isObject(object.heroes[i]))
+              throw TypeError(".mxzg.game.GuildWarMemberFormation.heroes: object expected");
+            message.heroes[i] = $root.mxzg.game.GuildWarBattleHero.fromObject(object.heroes[i], long + 1);
+          }
+        }
+        if (object.serverId != null)
+          message.serverId = String(object.serverId);
+        return message;
+      };
+      GuildWarMemberFormation.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+          object.heroes = [];
+        if (options.defaults) {
+          object.guildId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.roundStartSeconds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.roundStartSeconds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.roleId = "";
+          object.nickname = "";
+          object.level = 0;
+          object.avatarId = 0;
+          object.frameId = 0;
+          object.road = 0;
+          object.sort = 0;
+          object.formationId = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.power = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.power = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.serverId = "";
+        }
+        if (message.guildId != null && Object.hasOwnProperty.call(message, "guildId"))
+          object.guildId = message.guildId;
+        if (message.roundStartSeconds != null && Object.hasOwnProperty.call(message, "roundStartSeconds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.roundStartSeconds = typeof message.roundStartSeconds === "number" ? BigInt(message.roundStartSeconds) : $util.Long.fromBits(message.roundStartSeconds.low >>> 0, message.roundStartSeconds.high >>> 0, false).toBigInt();
+          else if (typeof message.roundStartSeconds === "number")
+            object.roundStartSeconds = options.longs === String ? String(message.roundStartSeconds) : message.roundStartSeconds;
+          else
+            object.roundStartSeconds = options.longs === String ? $util.Long.prototype.toString.call(message.roundStartSeconds) : options.longs === Number ? new $util.LongBits(message.roundStartSeconds.low >>> 0, message.roundStartSeconds.high >>> 0).toNumber() : message.roundStartSeconds;
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.nickname != null && Object.hasOwnProperty.call(message, "nickname"))
+          object.nickname = message.nickname;
+        if (message.level != null && Object.hasOwnProperty.call(message, "level"))
+          object.level = message.level;
+        if (message.avatarId != null && Object.hasOwnProperty.call(message, "avatarId"))
+          object.avatarId = message.avatarId;
+        if (message.frameId != null && Object.hasOwnProperty.call(message, "frameId"))
+          object.frameId = message.frameId;
+        if (message.road != null && Object.hasOwnProperty.call(message, "road"))
+          object.road = message.road;
+        if (message.sort != null && Object.hasOwnProperty.call(message, "sort"))
+          object.sort = message.sort;
+        if (message.formationId != null && Object.hasOwnProperty.call(message, "formationId"))
+          object.formationId = message.formationId;
+        if (message.power != null && Object.hasOwnProperty.call(message, "power"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.power = typeof message.power === "number" ? BigInt(message.power) : $util.Long.fromBits(message.power.low >>> 0, message.power.high >>> 0, false).toBigInt();
+          else if (typeof message.power === "number")
+            object.power = options.longs === String ? String(message.power) : message.power;
+          else
+            object.power = options.longs === String ? $util.Long.prototype.toString.call(message.power) : options.longs === Number ? new $util.LongBits(message.power.low >>> 0, message.power.high >>> 0).toNumber() : message.power;
+        if (message.heroes && message.heroes.length) {
+          object.heroes = [];
+          for (let j = 0; j < message.heroes.length; ++j)
+            object.heroes[j] = $root.mxzg.game.GuildWarBattleHero.toObject(message.heroes[j], options, q + 1);
+        }
+        if (message.serverId != null && Object.hasOwnProperty.call(message, "serverId"))
+          object.serverId = message.serverId;
+        return object;
+      };
+      GuildWarMemberFormation.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildWarMemberFormation.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildWarMemberFormation";
+      };
+      return GuildWarMemberFormation;
+    })();
+    game.GuildWarReplayQuery = (function() {
+      function GuildWarReplayQuery(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildWarReplayQuery.prototype.battleId = "";
+      GuildWarReplayQuery.create = function create(properties) {
+        return new GuildWarReplayQuery(properties);
+      };
+      GuildWarReplayQuery.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.battleId);
+        return writer;
+      };
+      GuildWarReplayQuery.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildWarReplayQuery();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.battleId = reader.string();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "battleId"))
+          throw $util.ProtocolError("missing required 'battleId'", { instance: message });
+        return message;
+      };
+      GuildWarReplayQuery.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.battleId))
+          return "battleId: string expected";
+        return null;
+      };
+      GuildWarReplayQuery.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildWarReplayQuery)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildWarReplayQuery: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildWarReplayQuery();
+        if (object.battleId != null)
+          message.battleId = String(object.battleId);
+        return message;
+      };
+      GuildWarReplayQuery.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults)
+          object.battleId = "";
+        if (message.battleId != null && Object.hasOwnProperty.call(message, "battleId"))
+          object.battleId = message.battleId;
+        return object;
+      };
+      GuildWarReplayQuery.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildWarReplayQuery.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildWarReplayQuery";
+      };
+      return GuildWarReplayQuery;
+    })();
+    game.GuildWarReplay = (function() {
+      function GuildWarReplay(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildWarReplay.prototype.battleId = "";
+      GuildWarReplay.prototype.replay = null;
+      GuildWarReplay.create = function create(properties) {
+        return new GuildWarReplay(properties);
+      };
+      GuildWarReplay.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.battleId);
+        $root.mxzg.game.BattleReplay.encode(message.replay, writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      GuildWarReplay.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildWarReplay();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.battleId = reader.string();
+              break;
+            }
+            case 2: {
+              message.replay = $root.mxzg.game.BattleReplay.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "battleId"))
+          throw $util.ProtocolError("missing required 'battleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "replay"))
+          throw $util.ProtocolError("missing required 'replay'", { instance: message });
+        return message;
+      };
+      GuildWarReplay.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.battleId))
+          return "battleId: string expected";
+        {
+          let error = $root.mxzg.game.BattleReplay.verify(message.replay, long + 1);
+          if (error)
+            return "replay." + error;
+        }
+        return null;
+      };
+      GuildWarReplay.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildWarReplay)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildWarReplay: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildWarReplay();
+        if (object.battleId != null)
+          message.battleId = String(object.battleId);
+        if (object.replay != null) {
+          if (!$util.isObject(object.replay))
+            throw TypeError(".mxzg.game.GuildWarReplay.replay: object expected");
+          message.replay = $root.mxzg.game.BattleReplay.fromObject(object.replay, long + 1);
+        }
+        return message;
+      };
+      GuildWarReplay.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.battleId = "";
+          object.replay = null;
+        }
+        if (message.battleId != null && Object.hasOwnProperty.call(message, "battleId"))
+          object.battleId = message.battleId;
+        if (message.replay != null && Object.hasOwnProperty.call(message, "replay"))
+          object.replay = $root.mxzg.game.BattleReplay.toObject(message.replay, options, q + 1);
+        return object;
+      };
+      GuildWarReplay.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildWarReplay.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildWarReplay";
+      };
+      return GuildWarReplay;
+    })();
+    game.GuildWarChestState = (function() {
+      function GuildWarChestState(properties) {
+        this.claims = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildWarChestState.prototype.guildId = "";
+      GuildWarChestState.prototype.roundStartSeconds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWarChestState.prototype.expiresAtSeconds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWarChestState.prototype.outcome = 0;
+      GuildWarChestState.prototype.boxCount = 0;
+      GuildWarChestState.prototype.eligible = false;
+      GuildWarChestState.prototype.claimed = false;
+      GuildWarChestState.prototype.claims = $util.emptyArray;
+      GuildWarChestState.create = function create(properties) {
+        return new GuildWarChestState(properties);
+      };
+      GuildWarChestState.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.guildId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).int64(message.roundStartSeconds);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).int64(message.expiresAtSeconds);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).int32(message.outcome);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).int32(message.boxCount);
+        writer.uint32(
+          /* id 6, wireType 0 =*/
+          48
+        ).bool(message.eligible);
+        writer.uint32(
+          /* id 7, wireType 0 =*/
+          56
+        ).bool(message.claimed);
+        if (message.claims != null && message.claims.length)
+          for (let i = 0; i < message.claims.length; ++i)
+            $root.mxzg.game.GuildWarChestClaim.encode(message.claims[i], writer.uint32(
+              /* id 8, wireType 2 =*/
+              66
+            ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      GuildWarChestState.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildWarChestState();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.guildId = reader.string();
+              break;
+            }
+            case 2: {
+              message.roundStartSeconds = reader.int64();
+              break;
+            }
+            case 3: {
+              message.expiresAtSeconds = reader.int64();
+              break;
+            }
+            case 4: {
+              message.outcome = reader.int32();
+              break;
+            }
+            case 5: {
+              message.boxCount = reader.int32();
+              break;
+            }
+            case 6: {
+              message.eligible = reader.bool();
+              break;
+            }
+            case 7: {
+              message.claimed = reader.bool();
+              break;
+            }
+            case 8: {
+              if (!(message.claims && message.claims.length))
+                message.claims = [];
+              message.claims.push($root.mxzg.game.GuildWarChestClaim.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "guildId"))
+          throw $util.ProtocolError("missing required 'guildId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "roundStartSeconds"))
+          throw $util.ProtocolError("missing required 'roundStartSeconds'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "expiresAtSeconds"))
+          throw $util.ProtocolError("missing required 'expiresAtSeconds'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "outcome"))
+          throw $util.ProtocolError("missing required 'outcome'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "boxCount"))
+          throw $util.ProtocolError("missing required 'boxCount'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "eligible"))
+          throw $util.ProtocolError("missing required 'eligible'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "claimed"))
+          throw $util.ProtocolError("missing required 'claimed'", { instance: message });
+        return message;
+      };
+      GuildWarChestState.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.guildId))
+          return "guildId: string expected";
+        if (!$util.isInteger(message.roundStartSeconds) && !(message.roundStartSeconds && $util.isInteger(message.roundStartSeconds.low) && $util.isInteger(message.roundStartSeconds.high)))
+          return "roundStartSeconds: integer|Long expected";
+        if (!$util.isInteger(message.expiresAtSeconds) && !(message.expiresAtSeconds && $util.isInteger(message.expiresAtSeconds.low) && $util.isInteger(message.expiresAtSeconds.high)))
+          return "expiresAtSeconds: integer|Long expected";
+        if (!$util.isInteger(message.outcome))
+          return "outcome: integer expected";
+        if (!$util.isInteger(message.boxCount))
+          return "boxCount: integer expected";
+        if (typeof message.eligible !== "boolean")
+          return "eligible: boolean expected";
+        if (typeof message.claimed !== "boolean")
+          return "claimed: boolean expected";
+        if (message.claims != null && Object.hasOwnProperty.call(message, "claims")) {
+          if (!Array.isArray(message.claims))
+            return "claims: array expected";
+          for (let i = 0; i < message.claims.length; ++i) {
+            let error = $root.mxzg.game.GuildWarChestClaim.verify(message.claims[i], long + 1);
+            if (error)
+              return "claims." + error;
+          }
+        }
+        return null;
+      };
+      GuildWarChestState.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildWarChestState)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildWarChestState: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildWarChestState();
+        if (object.guildId != null)
+          message.guildId = String(object.guildId);
+        if (object.roundStartSeconds != null) {
+          if ($util.Long)
+            message.roundStartSeconds = $util.Long.fromValue(object.roundStartSeconds, false);
+          else if (typeof object.roundStartSeconds === "string")
+            message.roundStartSeconds = parseInt(object.roundStartSeconds, 10);
+          else if (typeof object.roundStartSeconds === "number")
+            message.roundStartSeconds = object.roundStartSeconds;
+          else if (typeof object.roundStartSeconds === "object")
+            message.roundStartSeconds = new $util.LongBits(object.roundStartSeconds.low >>> 0, object.roundStartSeconds.high >>> 0).toNumber();
+        }
+        if (object.expiresAtSeconds != null) {
+          if ($util.Long)
+            message.expiresAtSeconds = $util.Long.fromValue(object.expiresAtSeconds, false);
+          else if (typeof object.expiresAtSeconds === "string")
+            message.expiresAtSeconds = parseInt(object.expiresAtSeconds, 10);
+          else if (typeof object.expiresAtSeconds === "number")
+            message.expiresAtSeconds = object.expiresAtSeconds;
+          else if (typeof object.expiresAtSeconds === "object")
+            message.expiresAtSeconds = new $util.LongBits(object.expiresAtSeconds.low >>> 0, object.expiresAtSeconds.high >>> 0).toNumber();
+        }
+        if (object.outcome != null)
+          message.outcome = object.outcome | 0;
+        if (object.boxCount != null)
+          message.boxCount = object.boxCount | 0;
+        if (object.eligible != null)
+          message.eligible = Boolean(object.eligible);
+        if (object.claimed != null)
+          message.claimed = Boolean(object.claimed);
+        if (object.claims) {
+          if (!Array.isArray(object.claims))
+            throw TypeError(".mxzg.game.GuildWarChestState.claims: array expected");
+          message.claims = [];
+          for (let i = 0; i < object.claims.length; ++i) {
+            if (!$util.isObject(object.claims[i]))
+              throw TypeError(".mxzg.game.GuildWarChestState.claims: object expected");
+            message.claims[i] = $root.mxzg.game.GuildWarChestClaim.fromObject(object.claims[i], long + 1);
+          }
+        }
+        return message;
+      };
+      GuildWarChestState.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+          object.claims = [];
+        if (options.defaults) {
+          object.guildId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.roundStartSeconds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.roundStartSeconds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.expiresAtSeconds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.expiresAtSeconds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.outcome = 0;
+          object.boxCount = 0;
+          object.eligible = false;
+          object.claimed = false;
+        }
+        if (message.guildId != null && Object.hasOwnProperty.call(message, "guildId"))
+          object.guildId = message.guildId;
+        if (message.roundStartSeconds != null && Object.hasOwnProperty.call(message, "roundStartSeconds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.roundStartSeconds = typeof message.roundStartSeconds === "number" ? BigInt(message.roundStartSeconds) : $util.Long.fromBits(message.roundStartSeconds.low >>> 0, message.roundStartSeconds.high >>> 0, false).toBigInt();
+          else if (typeof message.roundStartSeconds === "number")
+            object.roundStartSeconds = options.longs === String ? String(message.roundStartSeconds) : message.roundStartSeconds;
+          else
+            object.roundStartSeconds = options.longs === String ? $util.Long.prototype.toString.call(message.roundStartSeconds) : options.longs === Number ? new $util.LongBits(message.roundStartSeconds.low >>> 0, message.roundStartSeconds.high >>> 0).toNumber() : message.roundStartSeconds;
+        if (message.expiresAtSeconds != null && Object.hasOwnProperty.call(message, "expiresAtSeconds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.expiresAtSeconds = typeof message.expiresAtSeconds === "number" ? BigInt(message.expiresAtSeconds) : $util.Long.fromBits(message.expiresAtSeconds.low >>> 0, message.expiresAtSeconds.high >>> 0, false).toBigInt();
+          else if (typeof message.expiresAtSeconds === "number")
+            object.expiresAtSeconds = options.longs === String ? String(message.expiresAtSeconds) : message.expiresAtSeconds;
+          else
+            object.expiresAtSeconds = options.longs === String ? $util.Long.prototype.toString.call(message.expiresAtSeconds) : options.longs === Number ? new $util.LongBits(message.expiresAtSeconds.low >>> 0, message.expiresAtSeconds.high >>> 0).toNumber() : message.expiresAtSeconds;
+        if (message.outcome != null && Object.hasOwnProperty.call(message, "outcome"))
+          object.outcome = message.outcome;
+        if (message.boxCount != null && Object.hasOwnProperty.call(message, "boxCount"))
+          object.boxCount = message.boxCount;
+        if (message.eligible != null && Object.hasOwnProperty.call(message, "eligible"))
+          object.eligible = message.eligible;
+        if (message.claimed != null && Object.hasOwnProperty.call(message, "claimed"))
+          object.claimed = message.claimed;
+        if (message.claims && message.claims.length) {
+          object.claims = [];
+          for (let j = 0; j < message.claims.length; ++j)
+            object.claims[j] = $root.mxzg.game.GuildWarChestClaim.toObject(message.claims[j], options, q + 1);
+        }
+        return object;
+      };
+      GuildWarChestState.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildWarChestState.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildWarChestState";
+      };
+      return GuildWarChestState;
+    })();
+    game.GuildWarChestClaim = (function() {
+      function GuildWarChestClaim(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildWarChestClaim.prototype.position = 0;
+      GuildWarChestClaim.prototype.roleId = "";
+      GuildWarChestClaim.prototype.nickname = "";
+      GuildWarChestClaim.prototype.itemId = 0;
+      GuildWarChestClaim.prototype.quantity = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWarChestClaim.create = function create(properties) {
+        return new GuildWarChestClaim(properties);
+      };
+      GuildWarChestClaim.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).int32(message.position);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 3, wireType 2 =*/
+          26
+        ).string(message.nickname);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).int32(message.itemId);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).int64(message.quantity);
+        return writer;
+      };
+      GuildWarChestClaim.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildWarChestClaim();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.position = reader.int32();
+              break;
+            }
+            case 2: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 3: {
+              message.nickname = reader.string();
+              break;
+            }
+            case 4: {
+              message.itemId = reader.int32();
+              break;
+            }
+            case 5: {
+              message.quantity = reader.int64();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "position"))
+          throw $util.ProtocolError("missing required 'position'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "nickname"))
+          throw $util.ProtocolError("missing required 'nickname'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "itemId"))
+          throw $util.ProtocolError("missing required 'itemId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "quantity"))
+          throw $util.ProtocolError("missing required 'quantity'", { instance: message });
+        return message;
+      };
+      GuildWarChestClaim.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.position))
+          return "position: integer expected";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isString(message.nickname))
+          return "nickname: string expected";
+        if (!$util.isInteger(message.itemId))
+          return "itemId: integer expected";
+        if (!$util.isInteger(message.quantity) && !(message.quantity && $util.isInteger(message.quantity.low) && $util.isInteger(message.quantity.high)))
+          return "quantity: integer|Long expected";
+        return null;
+      };
+      GuildWarChestClaim.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildWarChestClaim)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildWarChestClaim: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildWarChestClaim();
+        if (object.position != null)
+          message.position = object.position | 0;
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.nickname != null)
+          message.nickname = String(object.nickname);
+        if (object.itemId != null)
+          message.itemId = object.itemId | 0;
+        if (object.quantity != null) {
+          if ($util.Long)
+            message.quantity = $util.Long.fromValue(object.quantity, false);
+          else if (typeof object.quantity === "string")
+            message.quantity = parseInt(object.quantity, 10);
+          else if (typeof object.quantity === "number")
+            message.quantity = object.quantity;
+          else if (typeof object.quantity === "object")
+            message.quantity = new $util.LongBits(object.quantity.low >>> 0, object.quantity.high >>> 0).toNumber();
+        }
+        return message;
+      };
+      GuildWarChestClaim.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.position = 0;
+          object.roleId = "";
+          object.nickname = "";
+          object.itemId = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.quantity = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.quantity = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+        }
+        if (message.position != null && Object.hasOwnProperty.call(message, "position"))
+          object.position = message.position;
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.nickname != null && Object.hasOwnProperty.call(message, "nickname"))
+          object.nickname = message.nickname;
+        if (message.itemId != null && Object.hasOwnProperty.call(message, "itemId"))
+          object.itemId = message.itemId;
+        if (message.quantity != null && Object.hasOwnProperty.call(message, "quantity"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.quantity = typeof message.quantity === "number" ? BigInt(message.quantity) : $util.Long.fromBits(message.quantity.low >>> 0, message.quantity.high >>> 0, false).toBigInt();
+          else if (typeof message.quantity === "number")
+            object.quantity = options.longs === String ? String(message.quantity) : message.quantity;
+          else
+            object.quantity = options.longs === String ? $util.Long.prototype.toString.call(message.quantity) : options.longs === Number ? new $util.LongBits(message.quantity.low >>> 0, message.quantity.high >>> 0).toNumber() : message.quantity;
+        return object;
+      };
+      GuildWarChestClaim.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildWarChestClaim.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildWarChestClaim";
+      };
+      return GuildWarChestClaim;
+    })();
+    game.GuildWarChestCommand = (function() {
+      function GuildWarChestCommand(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildWarChestCommand.prototype.requestId = "";
+      GuildWarChestCommand.prototype.guildId = "";
+      GuildWarChestCommand.prototype.roundStartSeconds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWarChestCommand.prototype.position = 0;
+      GuildWarChestCommand.create = function create(properties) {
+        return new GuildWarChestCommand(properties);
+      };
+      GuildWarChestCommand.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.guildId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).int64(message.roundStartSeconds);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).int32(message.position);
+        return writer;
+      };
+      GuildWarChestCommand.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildWarChestCommand();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.guildId = reader.string();
+              break;
+            }
+            case 3: {
+              message.roundStartSeconds = reader.int64();
+              break;
+            }
+            case 4: {
+              message.position = reader.int32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "guildId"))
+          throw $util.ProtocolError("missing required 'guildId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "roundStartSeconds"))
+          throw $util.ProtocolError("missing required 'roundStartSeconds'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "position"))
+          throw $util.ProtocolError("missing required 'position'", { instance: message });
+        return message;
+      };
+      GuildWarChestCommand.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isString(message.guildId))
+          return "guildId: string expected";
+        if (!$util.isInteger(message.roundStartSeconds) && !(message.roundStartSeconds && $util.isInteger(message.roundStartSeconds.low) && $util.isInteger(message.roundStartSeconds.high)))
+          return "roundStartSeconds: integer|Long expected";
+        if (!$util.isInteger(message.position))
+          return "position: integer expected";
+        return null;
+      };
+      GuildWarChestCommand.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildWarChestCommand)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildWarChestCommand: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildWarChestCommand();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.guildId != null)
+          message.guildId = String(object.guildId);
+        if (object.roundStartSeconds != null) {
+          if ($util.Long)
+            message.roundStartSeconds = $util.Long.fromValue(object.roundStartSeconds, false);
+          else if (typeof object.roundStartSeconds === "string")
+            message.roundStartSeconds = parseInt(object.roundStartSeconds, 10);
+          else if (typeof object.roundStartSeconds === "number")
+            message.roundStartSeconds = object.roundStartSeconds;
+          else if (typeof object.roundStartSeconds === "object")
+            message.roundStartSeconds = new $util.LongBits(object.roundStartSeconds.low >>> 0, object.roundStartSeconds.high >>> 0).toNumber();
+        }
+        if (object.position != null)
+          message.position = object.position | 0;
+        return message;
+      };
+      GuildWarChestCommand.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.guildId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.roundStartSeconds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.roundStartSeconds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.position = 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.guildId != null && Object.hasOwnProperty.call(message, "guildId"))
+          object.guildId = message.guildId;
+        if (message.roundStartSeconds != null && Object.hasOwnProperty.call(message, "roundStartSeconds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.roundStartSeconds = typeof message.roundStartSeconds === "number" ? BigInt(message.roundStartSeconds) : $util.Long.fromBits(message.roundStartSeconds.low >>> 0, message.roundStartSeconds.high >>> 0, false).toBigInt();
+          else if (typeof message.roundStartSeconds === "number")
+            object.roundStartSeconds = options.longs === String ? String(message.roundStartSeconds) : message.roundStartSeconds;
+          else
+            object.roundStartSeconds = options.longs === String ? $util.Long.prototype.toString.call(message.roundStartSeconds) : options.longs === Number ? new $util.LongBits(message.roundStartSeconds.low >>> 0, message.roundStartSeconds.high >>> 0).toNumber() : message.roundStartSeconds;
+        if (message.position != null && Object.hasOwnProperty.call(message, "position"))
+          object.position = message.position;
+        return object;
+      };
+      GuildWarChestCommand.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildWarChestCommand.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildWarChestCommand";
+      };
+      return GuildWarChestCommand;
+    })();
+    game.GuildWarChestReceipt = (function() {
+      function GuildWarChestReceipt(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildWarChestReceipt.prototype.requestId = "";
+      GuildWarChestReceipt.prototype.roleId = "";
+      GuildWarChestReceipt.prototype.claim = null;
+      GuildWarChestReceipt.prototype.state = null;
+      GuildWarChestReceipt.prototype.notice = null;
+      GuildWarChestReceipt.create = function create(properties) {
+        return new GuildWarChestReceipt(properties);
+      };
+      GuildWarChestReceipt.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.roleId);
+        $root.mxzg.game.GuildWarChestClaim.encode(message.claim, writer.uint32(
+          /* id 3, wireType 2 =*/
+          26
+        ).fork(), q + 1).ldelim();
+        $root.mxzg.game.GuildWarChestState.encode(message.state, writer.uint32(
+          /* id 4, wireType 2 =*/
+          34
+        ).fork(), q + 1).ldelim();
+        $root.mxzg.game.RewardNotice.encode(message.notice, writer.uint32(
+          /* id 5, wireType 2 =*/
+          42
+        ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      GuildWarChestReceipt.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildWarChestReceipt();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 3: {
+              message.claim = $root.mxzg.game.GuildWarChestClaim.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 4: {
+              message.state = $root.mxzg.game.GuildWarChestState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 5: {
+              message.notice = $root.mxzg.game.RewardNotice.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "claim"))
+          throw $util.ProtocolError("missing required 'claim'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "state"))
+          throw $util.ProtocolError("missing required 'state'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "notice"))
+          throw $util.ProtocolError("missing required 'notice'", { instance: message });
+        return message;
+      };
+      GuildWarChestReceipt.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        {
+          let error = $root.mxzg.game.GuildWarChestClaim.verify(message.claim, long + 1);
+          if (error)
+            return "claim." + error;
+        }
+        {
+          let error = $root.mxzg.game.GuildWarChestState.verify(message.state, long + 1);
+          if (error)
+            return "state." + error;
+        }
+        {
+          let error = $root.mxzg.game.RewardNotice.verify(message.notice, long + 1);
+          if (error)
+            return "notice." + error;
+        }
+        return null;
+      };
+      GuildWarChestReceipt.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildWarChestReceipt)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildWarChestReceipt: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildWarChestReceipt();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.claim != null) {
+          if (!$util.isObject(object.claim))
+            throw TypeError(".mxzg.game.GuildWarChestReceipt.claim: object expected");
+          message.claim = $root.mxzg.game.GuildWarChestClaim.fromObject(object.claim, long + 1);
+        }
+        if (object.state != null) {
+          if (!$util.isObject(object.state))
+            throw TypeError(".mxzg.game.GuildWarChestReceipt.state: object expected");
+          message.state = $root.mxzg.game.GuildWarChestState.fromObject(object.state, long + 1);
+        }
+        if (object.notice != null) {
+          if (!$util.isObject(object.notice))
+            throw TypeError(".mxzg.game.GuildWarChestReceipt.notice: object expected");
+          message.notice = $root.mxzg.game.RewardNotice.fromObject(object.notice, long + 1);
+        }
+        return message;
+      };
+      GuildWarChestReceipt.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.roleId = "";
+          object.claim = null;
+          object.state = null;
+          object.notice = null;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.claim != null && Object.hasOwnProperty.call(message, "claim"))
+          object.claim = $root.mxzg.game.GuildWarChestClaim.toObject(message.claim, options, q + 1);
+        if (message.state != null && Object.hasOwnProperty.call(message, "state"))
+          object.state = $root.mxzg.game.GuildWarChestState.toObject(message.state, options, q + 1);
+        if (message.notice != null && Object.hasOwnProperty.call(message, "notice"))
+          object.notice = $root.mxzg.game.RewardNotice.toObject(message.notice, options, q + 1);
+        return object;
+      };
+      GuildWarChestReceipt.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildWarChestReceipt.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildWarChestReceipt";
+      };
+      return GuildWarChestReceipt;
+    })();
+    game.GuildWarOpponent = (function() {
+      function GuildWarOpponent(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildWarOpponent.prototype.guildId = "";
+      GuildWarOpponent.prototype.name = "";
+      GuildWarOpponent.prototype.serverId = "";
+      GuildWarOpponent.prototype.badgeId = 0;
+      GuildWarOpponent.prototype.power = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWarOpponent.create = function create(properties) {
+        return new GuildWarOpponent(properties);
+      };
+      GuildWarOpponent.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.guildId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.name);
+        writer.uint32(
+          /* id 3, wireType 2 =*/
+          26
+        ).string(message.serverId);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).int32(message.badgeId);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).int64(message.power);
+        return writer;
+      };
+      GuildWarOpponent.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildWarOpponent();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.guildId = reader.string();
+              break;
+            }
+            case 2: {
+              message.name = reader.string();
+              break;
+            }
+            case 3: {
+              message.serverId = reader.string();
+              break;
+            }
+            case 4: {
+              message.badgeId = reader.int32();
+              break;
+            }
+            case 5: {
+              message.power = reader.int64();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "guildId"))
+          throw $util.ProtocolError("missing required 'guildId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "name"))
+          throw $util.ProtocolError("missing required 'name'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "serverId"))
+          throw $util.ProtocolError("missing required 'serverId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "badgeId"))
+          throw $util.ProtocolError("missing required 'badgeId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "power"))
+          throw $util.ProtocolError("missing required 'power'", { instance: message });
+        return message;
+      };
+      GuildWarOpponent.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.guildId))
+          return "guildId: string expected";
+        if (!$util.isString(message.name))
+          return "name: string expected";
+        if (!$util.isString(message.serverId))
+          return "serverId: string expected";
+        if (!$util.isInteger(message.badgeId))
+          return "badgeId: integer expected";
+        if (!$util.isInteger(message.power) && !(message.power && $util.isInteger(message.power.low) && $util.isInteger(message.power.high)))
+          return "power: integer|Long expected";
+        return null;
+      };
+      GuildWarOpponent.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildWarOpponent)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildWarOpponent: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildWarOpponent();
+        if (object.guildId != null)
+          message.guildId = String(object.guildId);
+        if (object.name != null)
+          message.name = String(object.name);
+        if (object.serverId != null)
+          message.serverId = String(object.serverId);
+        if (object.badgeId != null)
+          message.badgeId = object.badgeId | 0;
+        if (object.power != null) {
+          if ($util.Long)
+            message.power = $util.Long.fromValue(object.power, false);
+          else if (typeof object.power === "string")
+            message.power = parseInt(object.power, 10);
+          else if (typeof object.power === "number")
+            message.power = object.power;
+          else if (typeof object.power === "object")
+            message.power = new $util.LongBits(object.power.low >>> 0, object.power.high >>> 0).toNumber();
+        }
+        return message;
+      };
+      GuildWarOpponent.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.guildId = "";
+          object.name = "";
+          object.serverId = "";
+          object.badgeId = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.power = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.power = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+        }
+        if (message.guildId != null && Object.hasOwnProperty.call(message, "guildId"))
+          object.guildId = message.guildId;
+        if (message.name != null && Object.hasOwnProperty.call(message, "name"))
+          object.name = message.name;
+        if (message.serverId != null && Object.hasOwnProperty.call(message, "serverId"))
+          object.serverId = message.serverId;
+        if (message.badgeId != null && Object.hasOwnProperty.call(message, "badgeId"))
+          object.badgeId = message.badgeId;
+        if (message.power != null && Object.hasOwnProperty.call(message, "power"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.power = typeof message.power === "number" ? BigInt(message.power) : $util.Long.fromBits(message.power.low >>> 0, message.power.high >>> 0, false).toBigInt();
+          else if (typeof message.power === "number")
+            object.power = options.longs === String ? String(message.power) : message.power;
+          else
+            object.power = options.longs === String ? $util.Long.prototype.toString.call(message.power) : options.longs === Number ? new $util.LongBits(message.power.low >>> 0, message.power.high >>> 0).toNumber() : message.power;
+        return object;
+      };
+      GuildWarOpponent.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildWarOpponent.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildWarOpponent";
+      };
+      return GuildWarOpponent;
+    })();
+    game.GuildWorldBossSchedule = (function() {
+      function GuildWorldBossSchedule(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildWorldBossSchedule.prototype.stage = "";
+      GuildWorldBossSchedule.prototype.eligible = false;
+      GuildWorldBossSchedule.prototype.eligibleAtSeconds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWorldBossSchedule.prototype.nextStageTime = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWorldBossSchedule.create = function create(properties) {
+        return new GuildWorldBossSchedule(properties);
+      };
+      GuildWorldBossSchedule.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.stage);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).bool(message.eligible);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).int64(message.eligibleAtSeconds);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).int64(message.nextStageTime);
+        return writer;
+      };
+      GuildWorldBossSchedule.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildWorldBossSchedule();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.stage = reader.string();
+              break;
+            }
+            case 2: {
+              message.eligible = reader.bool();
+              break;
+            }
+            case 3: {
+              message.eligibleAtSeconds = reader.int64();
+              break;
+            }
+            case 4: {
+              message.nextStageTime = reader.int64();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "stage"))
+          throw $util.ProtocolError("missing required 'stage'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "eligible"))
+          throw $util.ProtocolError("missing required 'eligible'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "eligibleAtSeconds"))
+          throw $util.ProtocolError("missing required 'eligibleAtSeconds'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "nextStageTime"))
+          throw $util.ProtocolError("missing required 'nextStageTime'", { instance: message });
+        return message;
+      };
+      GuildWorldBossSchedule.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.stage))
+          return "stage: string expected";
+        if (typeof message.eligible !== "boolean")
+          return "eligible: boolean expected";
+        if (!$util.isInteger(message.eligibleAtSeconds) && !(message.eligibleAtSeconds && $util.isInteger(message.eligibleAtSeconds.low) && $util.isInteger(message.eligibleAtSeconds.high)))
+          return "eligibleAtSeconds: integer|Long expected";
+        if (!$util.isInteger(message.nextStageTime) && !(message.nextStageTime && $util.isInteger(message.nextStageTime.low) && $util.isInteger(message.nextStageTime.high)))
+          return "nextStageTime: integer|Long expected";
+        return null;
+      };
+      GuildWorldBossSchedule.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildWorldBossSchedule)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildWorldBossSchedule: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildWorldBossSchedule();
+        if (object.stage != null)
+          message.stage = String(object.stage);
+        if (object.eligible != null)
+          message.eligible = Boolean(object.eligible);
+        if (object.eligibleAtSeconds != null) {
+          if ($util.Long)
+            message.eligibleAtSeconds = $util.Long.fromValue(object.eligibleAtSeconds, false);
+          else if (typeof object.eligibleAtSeconds === "string")
+            message.eligibleAtSeconds = parseInt(object.eligibleAtSeconds, 10);
+          else if (typeof object.eligibleAtSeconds === "number")
+            message.eligibleAtSeconds = object.eligibleAtSeconds;
+          else if (typeof object.eligibleAtSeconds === "object")
+            message.eligibleAtSeconds = new $util.LongBits(object.eligibleAtSeconds.low >>> 0, object.eligibleAtSeconds.high >>> 0).toNumber();
+        }
+        if (object.nextStageTime != null) {
+          if ($util.Long)
+            message.nextStageTime = $util.Long.fromValue(object.nextStageTime, false);
+          else if (typeof object.nextStageTime === "string")
+            message.nextStageTime = parseInt(object.nextStageTime, 10);
+          else if (typeof object.nextStageTime === "number")
+            message.nextStageTime = object.nextStageTime;
+          else if (typeof object.nextStageTime === "object")
+            message.nextStageTime = new $util.LongBits(object.nextStageTime.low >>> 0, object.nextStageTime.high >>> 0).toNumber();
+        }
+        return message;
+      };
+      GuildWorldBossSchedule.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.stage = "";
+          object.eligible = false;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.eligibleAtSeconds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.eligibleAtSeconds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.nextStageTime = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.nextStageTime = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+        }
+        if (message.stage != null && Object.hasOwnProperty.call(message, "stage"))
+          object.stage = message.stage;
+        if (message.eligible != null && Object.hasOwnProperty.call(message, "eligible"))
+          object.eligible = message.eligible;
+        if (message.eligibleAtSeconds != null && Object.hasOwnProperty.call(message, "eligibleAtSeconds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.eligibleAtSeconds = typeof message.eligibleAtSeconds === "number" ? BigInt(message.eligibleAtSeconds) : $util.Long.fromBits(message.eligibleAtSeconds.low >>> 0, message.eligibleAtSeconds.high >>> 0, false).toBigInt();
+          else if (typeof message.eligibleAtSeconds === "number")
+            object.eligibleAtSeconds = options.longs === String ? String(message.eligibleAtSeconds) : message.eligibleAtSeconds;
+          else
+            object.eligibleAtSeconds = options.longs === String ? $util.Long.prototype.toString.call(message.eligibleAtSeconds) : options.longs === Number ? new $util.LongBits(message.eligibleAtSeconds.low >>> 0, message.eligibleAtSeconds.high >>> 0).toNumber() : message.eligibleAtSeconds;
+        if (message.nextStageTime != null && Object.hasOwnProperty.call(message, "nextStageTime"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.nextStageTime = typeof message.nextStageTime === "number" ? BigInt(message.nextStageTime) : $util.Long.fromBits(message.nextStageTime.low >>> 0, message.nextStageTime.high >>> 0, false).toBigInt();
+          else if (typeof message.nextStageTime === "number")
+            object.nextStageTime = options.longs === String ? String(message.nextStageTime) : message.nextStageTime;
+          else
+            object.nextStageTime = options.longs === String ? $util.Long.prototype.toString.call(message.nextStageTime) : options.longs === Number ? new $util.LongBits(message.nextStageTime.low >>> 0, message.nextStageTime.high >>> 0).toNumber() : message.nextStageTime;
+        return object;
+      };
+      GuildWorldBossSchedule.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildWorldBossSchedule.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildWorldBossSchedule";
+      };
+      return GuildWorldBossSchedule;
+    })();
+    game.GuildWorldBossProfile = (function() {
+      function GuildWorldBossProfile(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildWorldBossProfile.prototype.id = 0;
+      GuildWorldBossProfile.prototype.templateId = 0;
+      GuildWorldBossProfile.prototype.level = 0;
+      GuildWorldBossProfile.prototype.star = 0;
+      GuildWorldBossProfile.create = function create(properties) {
+        return new GuildWorldBossProfile(properties);
+      };
+      GuildWorldBossProfile.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).uint32(message.id);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.templateId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.level);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).uint32(message.star);
+        return writer;
+      };
+      GuildWorldBossProfile.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildWorldBossProfile();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.id = reader.uint32();
+              break;
+            }
+            case 2: {
+              message.templateId = reader.uint32();
+              break;
+            }
+            case 3: {
+              message.level = reader.uint32();
+              break;
+            }
+            case 4: {
+              message.star = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "id"))
+          throw $util.ProtocolError("missing required 'id'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "templateId"))
+          throw $util.ProtocolError("missing required 'templateId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "level"))
+          throw $util.ProtocolError("missing required 'level'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "star"))
+          throw $util.ProtocolError("missing required 'star'", { instance: message });
+        return message;
+      };
+      GuildWorldBossProfile.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.id))
+          return "id: integer expected";
+        if (!$util.isInteger(message.templateId))
+          return "templateId: integer expected";
+        if (!$util.isInteger(message.level))
+          return "level: integer expected";
+        if (!$util.isInteger(message.star))
+          return "star: integer expected";
+        return null;
+      };
+      GuildWorldBossProfile.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildWorldBossProfile)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildWorldBossProfile: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildWorldBossProfile();
+        if (object.id != null)
+          message.id = object.id >>> 0;
+        if (object.templateId != null)
+          message.templateId = object.templateId >>> 0;
+        if (object.level != null)
+          message.level = object.level >>> 0;
+        if (object.star != null)
+          message.star = object.star >>> 0;
+        return message;
+      };
+      GuildWorldBossProfile.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.id = 0;
+          object.templateId = 0;
+          object.level = 0;
+          object.star = 0;
+        }
+        if (message.id != null && Object.hasOwnProperty.call(message, "id"))
+          object.id = message.id;
+        if (message.templateId != null && Object.hasOwnProperty.call(message, "templateId"))
+          object.templateId = message.templateId;
+        if (message.level != null && Object.hasOwnProperty.call(message, "level"))
+          object.level = message.level;
+        if (message.star != null && Object.hasOwnProperty.call(message, "star"))
+          object.star = message.star;
+        return object;
+      };
+      GuildWorldBossProfile.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildWorldBossProfile.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildWorldBossProfile";
+      };
+      return GuildWorldBossProfile;
+    })();
+    game.GuildWorldBossFormation = (function() {
+      function GuildWorldBossFormation(properties) {
+        this.slots = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildWorldBossFormation.prototype.version = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWorldBossFormation.prototype.formationId = 0;
+      GuildWorldBossFormation.prototype.slots = $util.emptyArray;
+      GuildWorldBossFormation.create = function create(properties) {
+        return new GuildWorldBossFormation(properties);
+      };
+      GuildWorldBossFormation.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).int64(message.version);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.formationId);
+        if (message.slots != null && message.slots.length)
+          for (let i = 0; i < message.slots.length; ++i)
+            $root.mxzg.game.FormationSlot.encode(message.slots[i], writer.uint32(
+              /* id 3, wireType 2 =*/
+              26
+            ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      GuildWorldBossFormation.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildWorldBossFormation();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.version = reader.int64();
+              break;
+            }
+            case 2: {
+              message.formationId = reader.uint32();
+              break;
+            }
+            case 3: {
+              if (!(message.slots && message.slots.length))
+                message.slots = [];
+              message.slots.push($root.mxzg.game.FormationSlot.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "version"))
+          throw $util.ProtocolError("missing required 'version'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "formationId"))
+          throw $util.ProtocolError("missing required 'formationId'", { instance: message });
+        return message;
+      };
+      GuildWorldBossFormation.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.version) && !(message.version && $util.isInteger(message.version.low) && $util.isInteger(message.version.high)))
+          return "version: integer|Long expected";
+        if (!$util.isInteger(message.formationId))
+          return "formationId: integer expected";
+        if (message.slots != null && Object.hasOwnProperty.call(message, "slots")) {
+          if (!Array.isArray(message.slots))
+            return "slots: array expected";
+          for (let i = 0; i < message.slots.length; ++i) {
+            let error = $root.mxzg.game.FormationSlot.verify(message.slots[i], long + 1);
+            if (error)
+              return "slots." + error;
+          }
+        }
+        return null;
+      };
+      GuildWorldBossFormation.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildWorldBossFormation)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildWorldBossFormation: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildWorldBossFormation();
+        if (object.version != null) {
+          if ($util.Long)
+            message.version = $util.Long.fromValue(object.version, false);
+          else if (typeof object.version === "string")
+            message.version = parseInt(object.version, 10);
+          else if (typeof object.version === "number")
+            message.version = object.version;
+          else if (typeof object.version === "object")
+            message.version = new $util.LongBits(object.version.low >>> 0, object.version.high >>> 0).toNumber();
+        }
+        if (object.formationId != null)
+          message.formationId = object.formationId >>> 0;
+        if (object.slots) {
+          if (!Array.isArray(object.slots))
+            throw TypeError(".mxzg.game.GuildWorldBossFormation.slots: array expected");
+          message.slots = [];
+          for (let i = 0; i < object.slots.length; ++i) {
+            if (!$util.isObject(object.slots[i]))
+              throw TypeError(".mxzg.game.GuildWorldBossFormation.slots: object expected");
+            message.slots[i] = $root.mxzg.game.FormationSlot.fromObject(object.slots[i], long + 1);
+          }
+        }
+        return message;
+      };
+      GuildWorldBossFormation.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+          object.slots = [];
+        if (options.defaults) {
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.version = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.version = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.formationId = 0;
+        }
+        if (message.version != null && Object.hasOwnProperty.call(message, "version"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.version = typeof message.version === "number" ? BigInt(message.version) : $util.Long.fromBits(message.version.low >>> 0, message.version.high >>> 0, false).toBigInt();
+          else if (typeof message.version === "number")
+            object.version = options.longs === String ? String(message.version) : message.version;
+          else
+            object.version = options.longs === String ? $util.Long.prototype.toString.call(message.version) : options.longs === Number ? new $util.LongBits(message.version.low >>> 0, message.version.high >>> 0).toNumber() : message.version;
+        if (message.formationId != null && Object.hasOwnProperty.call(message, "formationId"))
+          object.formationId = message.formationId;
+        if (message.slots && message.slots.length) {
+          object.slots = [];
+          for (let j = 0; j < message.slots.length; ++j)
+            object.slots[j] = $root.mxzg.game.FormationSlot.toObject(message.slots[j], options, q + 1);
+        }
+        return object;
+      };
+      GuildWorldBossFormation.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildWorldBossFormation.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildWorldBossFormation";
+      };
+      return GuildWorldBossFormation;
+    })();
+    game.GuildWorldBossFormationSaved = (function() {
+      function GuildWorldBossFormationSaved(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildWorldBossFormationSaved.prototype.requestId = "";
+      GuildWorldBossFormationSaved.prototype.formation = null;
+      GuildWorldBossFormationSaved.create = function create(properties) {
+        return new GuildWorldBossFormationSaved(properties);
+      };
+      GuildWorldBossFormationSaved.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        $root.mxzg.game.GuildWorldBossFormation.encode(message.formation, writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      GuildWorldBossFormationSaved.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildWorldBossFormationSaved();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.formation = $root.mxzg.game.GuildWorldBossFormation.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "formation"))
+          throw $util.ProtocolError("missing required 'formation'", { instance: message });
+        return message;
+      };
+      GuildWorldBossFormationSaved.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        {
+          let error = $root.mxzg.game.GuildWorldBossFormation.verify(message.formation, long + 1);
+          if (error)
+            return "formation." + error;
+        }
+        return null;
+      };
+      GuildWorldBossFormationSaved.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildWorldBossFormationSaved)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildWorldBossFormationSaved: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildWorldBossFormationSaved();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.formation != null) {
+          if (!$util.isObject(object.formation))
+            throw TypeError(".mxzg.game.GuildWorldBossFormationSaved.formation: object expected");
+          message.formation = $root.mxzg.game.GuildWorldBossFormation.fromObject(object.formation, long + 1);
+        }
+        return message;
+      };
+      GuildWorldBossFormationSaved.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.formation = null;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.formation != null && Object.hasOwnProperty.call(message, "formation"))
+          object.formation = $root.mxzg.game.GuildWorldBossFormation.toObject(message.formation, options, q + 1);
+        return object;
+      };
+      GuildWorldBossFormationSaved.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildWorldBossFormationSaved.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildWorldBossFormationSaved";
+      };
+      return GuildWorldBossFormationSaved;
+    })();
+    game.GuildWorldBossRankReward = (function() {
+      function GuildWorldBossRankReward(properties) {
+        this.rewards = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildWorldBossRankReward.prototype.fromRank = 0;
+      GuildWorldBossRankReward.prototype.toRank = 0;
+      GuildWorldBossRankReward.prototype.rewards = $util.emptyArray;
+      GuildWorldBossRankReward.create = function create(properties) {
+        return new GuildWorldBossRankReward(properties);
+      };
+      GuildWorldBossRankReward.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).uint32(message.fromRank);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.toRank);
+        if (message.rewards != null && message.rewards.length)
+          for (let i = 0; i < message.rewards.length; ++i)
+            $root.mxzg.game.ChapterReward.encode(message.rewards[i], writer.uint32(
+              /* id 3, wireType 2 =*/
+              26
+            ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      GuildWorldBossRankReward.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildWorldBossRankReward();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.fromRank = reader.uint32();
+              break;
+            }
+            case 2: {
+              message.toRank = reader.uint32();
+              break;
+            }
+            case 3: {
+              if (!(message.rewards && message.rewards.length))
+                message.rewards = [];
+              message.rewards.push($root.mxzg.game.ChapterReward.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "fromRank"))
+          throw $util.ProtocolError("missing required 'fromRank'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "toRank"))
+          throw $util.ProtocolError("missing required 'toRank'", { instance: message });
+        return message;
+      };
+      GuildWorldBossRankReward.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.fromRank))
+          return "fromRank: integer expected";
+        if (!$util.isInteger(message.toRank))
+          return "toRank: integer expected";
+        if (message.rewards != null && Object.hasOwnProperty.call(message, "rewards")) {
+          if (!Array.isArray(message.rewards))
+            return "rewards: array expected";
+          for (let i = 0; i < message.rewards.length; ++i) {
+            let error = $root.mxzg.game.ChapterReward.verify(message.rewards[i], long + 1);
+            if (error)
+              return "rewards." + error;
+          }
+        }
+        return null;
+      };
+      GuildWorldBossRankReward.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildWorldBossRankReward)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildWorldBossRankReward: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildWorldBossRankReward();
+        if (object.fromRank != null)
+          message.fromRank = object.fromRank >>> 0;
+        if (object.toRank != null)
+          message.toRank = object.toRank >>> 0;
+        if (object.rewards) {
+          if (!Array.isArray(object.rewards))
+            throw TypeError(".mxzg.game.GuildWorldBossRankReward.rewards: array expected");
+          message.rewards = [];
+          for (let i = 0; i < object.rewards.length; ++i) {
+            if (!$util.isObject(object.rewards[i]))
+              throw TypeError(".mxzg.game.GuildWorldBossRankReward.rewards: object expected");
+            message.rewards[i] = $root.mxzg.game.ChapterReward.fromObject(object.rewards[i], long + 1);
+          }
+        }
+        return message;
+      };
+      GuildWorldBossRankReward.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+          object.rewards = [];
+        if (options.defaults) {
+          object.fromRank = 0;
+          object.toRank = 0;
+        }
+        if (message.fromRank != null && Object.hasOwnProperty.call(message, "fromRank"))
+          object.fromRank = message.fromRank;
+        if (message.toRank != null && Object.hasOwnProperty.call(message, "toRank"))
+          object.toRank = message.toRank;
+        if (message.rewards && message.rewards.length) {
+          object.rewards = [];
+          for (let j = 0; j < message.rewards.length; ++j)
+            object.rewards[j] = $root.mxzg.game.ChapterReward.toObject(message.rewards[j], options, q + 1);
+        }
+        return object;
+      };
+      GuildWorldBossRankReward.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildWorldBossRankReward.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildWorldBossRankReward";
+      };
+      return GuildWorldBossRankReward;
+    })();
+    game.GuildWorldBossBattleCommand = (function() {
+      function GuildWorldBossBattleCommand(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildWorldBossBattleCommand.prototype.requestId = "";
+      GuildWorldBossBattleCommand.prototype.guildId = "";
+      GuildWorldBossBattleCommand.prototype.roundStartSeconds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWorldBossBattleCommand.prototype.formationVersion = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWorldBossBattleCommand.prototype.targetRoleId = "";
+      GuildWorldBossBattleCommand.create = function create(properties) {
+        return new GuildWorldBossBattleCommand(properties);
+      };
+      GuildWorldBossBattleCommand.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.guildId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).int64(message.roundStartSeconds);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).int64(message.formationVersion);
+        if (message.targetRoleId != null && Object.hasOwnProperty.call(message, "targetRoleId"))
+          writer.uint32(
+            /* id 5, wireType 2 =*/
+            42
+          ).string(message.targetRoleId);
+        return writer;
+      };
+      GuildWorldBossBattleCommand.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildWorldBossBattleCommand();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.guildId = reader.string();
+              break;
+            }
+            case 3: {
+              message.roundStartSeconds = reader.int64();
+              break;
+            }
+            case 4: {
+              message.formationVersion = reader.int64();
+              break;
+            }
+            case 5: {
+              message.targetRoleId = reader.string();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "guildId"))
+          throw $util.ProtocolError("missing required 'guildId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "roundStartSeconds"))
+          throw $util.ProtocolError("missing required 'roundStartSeconds'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "formationVersion"))
+          throw $util.ProtocolError("missing required 'formationVersion'", { instance: message });
+        return message;
+      };
+      GuildWorldBossBattleCommand.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isString(message.guildId))
+          return "guildId: string expected";
+        if (!$util.isInteger(message.roundStartSeconds) && !(message.roundStartSeconds && $util.isInteger(message.roundStartSeconds.low) && $util.isInteger(message.roundStartSeconds.high)))
+          return "roundStartSeconds: integer|Long expected";
+        if (!$util.isInteger(message.formationVersion) && !(message.formationVersion && $util.isInteger(message.formationVersion.low) && $util.isInteger(message.formationVersion.high)))
+          return "formationVersion: integer|Long expected";
+        if (message.targetRoleId != null && Object.hasOwnProperty.call(message, "targetRoleId")) {
+          if (!$util.isString(message.targetRoleId))
+            return "targetRoleId: string expected";
+        }
+        return null;
+      };
+      GuildWorldBossBattleCommand.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildWorldBossBattleCommand)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildWorldBossBattleCommand: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildWorldBossBattleCommand();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.guildId != null)
+          message.guildId = String(object.guildId);
+        if (object.roundStartSeconds != null) {
+          if ($util.Long)
+            message.roundStartSeconds = $util.Long.fromValue(object.roundStartSeconds, false);
+          else if (typeof object.roundStartSeconds === "string")
+            message.roundStartSeconds = parseInt(object.roundStartSeconds, 10);
+          else if (typeof object.roundStartSeconds === "number")
+            message.roundStartSeconds = object.roundStartSeconds;
+          else if (typeof object.roundStartSeconds === "object")
+            message.roundStartSeconds = new $util.LongBits(object.roundStartSeconds.low >>> 0, object.roundStartSeconds.high >>> 0).toNumber();
+        }
+        if (object.formationVersion != null) {
+          if ($util.Long)
+            message.formationVersion = $util.Long.fromValue(object.formationVersion, false);
+          else if (typeof object.formationVersion === "string")
+            message.formationVersion = parseInt(object.formationVersion, 10);
+          else if (typeof object.formationVersion === "number")
+            message.formationVersion = object.formationVersion;
+          else if (typeof object.formationVersion === "object")
+            message.formationVersion = new $util.LongBits(object.formationVersion.low >>> 0, object.formationVersion.high >>> 0).toNumber();
+        }
+        if (object.targetRoleId != null)
+          message.targetRoleId = String(object.targetRoleId);
+        return message;
+      };
+      GuildWorldBossBattleCommand.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.guildId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.roundStartSeconds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.roundStartSeconds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.formationVersion = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.formationVersion = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.targetRoleId = "";
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.guildId != null && Object.hasOwnProperty.call(message, "guildId"))
+          object.guildId = message.guildId;
+        if (message.roundStartSeconds != null && Object.hasOwnProperty.call(message, "roundStartSeconds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.roundStartSeconds = typeof message.roundStartSeconds === "number" ? BigInt(message.roundStartSeconds) : $util.Long.fromBits(message.roundStartSeconds.low >>> 0, message.roundStartSeconds.high >>> 0, false).toBigInt();
+          else if (typeof message.roundStartSeconds === "number")
+            object.roundStartSeconds = options.longs === String ? String(message.roundStartSeconds) : message.roundStartSeconds;
+          else
+            object.roundStartSeconds = options.longs === String ? $util.Long.prototype.toString.call(message.roundStartSeconds) : options.longs === Number ? new $util.LongBits(message.roundStartSeconds.low >>> 0, message.roundStartSeconds.high >>> 0).toNumber() : message.roundStartSeconds;
+        if (message.formationVersion != null && Object.hasOwnProperty.call(message, "formationVersion"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.formationVersion = typeof message.formationVersion === "number" ? BigInt(message.formationVersion) : $util.Long.fromBits(message.formationVersion.low >>> 0, message.formationVersion.high >>> 0, false).toBigInt();
+          else if (typeof message.formationVersion === "number")
+            object.formationVersion = options.longs === String ? String(message.formationVersion) : message.formationVersion;
+          else
+            object.formationVersion = options.longs === String ? $util.Long.prototype.toString.call(message.formationVersion) : options.longs === Number ? new $util.LongBits(message.formationVersion.low >>> 0, message.formationVersion.high >>> 0).toNumber() : message.formationVersion;
+        if (message.targetRoleId != null && Object.hasOwnProperty.call(message, "targetRoleId"))
+          object.targetRoleId = message.targetRoleId;
+        return object;
+      };
+      GuildWorldBossBattleCommand.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildWorldBossBattleCommand.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildWorldBossBattleCommand";
+      };
+      return GuildWorldBossBattleCommand;
+    })();
+    game.GuildWorldBossReceipt = (function() {
+      function GuildWorldBossReceipt(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildWorldBossReceipt.prototype.requestId = "";
+      GuildWorldBossReceipt.prototype.roleId = "";
+      GuildWorldBossReceipt.prototype.battleId = "";
+      GuildWorldBossReceipt.prototype.damage = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWorldBossReceipt.prototype.addedPoints = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWorldBossReceipt.prototype.state = null;
+      GuildWorldBossReceipt.prototype.replay = null;
+      GuildWorldBossReceipt.prototype.kind = "";
+      GuildWorldBossReceipt.create = function create(properties) {
+        return new GuildWorldBossReceipt(properties);
+      };
+      GuildWorldBossReceipt.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 3, wireType 2 =*/
+          26
+        ).string(message.battleId);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).int64(message.damage);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).int64(message.addedPoints);
+        $root.mxzg.game.GuildWorldBossState.encode(message.state, writer.uint32(
+          /* id 6, wireType 2 =*/
+          50
+        ).fork(), q + 1).ldelim();
+        $root.mxzg.game.BattleReplay.encode(message.replay, writer.uint32(
+          /* id 7, wireType 2 =*/
+          58
+        ).fork(), q + 1).ldelim();
+        writer.uint32(
+          /* id 8, wireType 2 =*/
+          66
+        ).string(message.kind);
+        return writer;
+      };
+      GuildWorldBossReceipt.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildWorldBossReceipt();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 3: {
+              message.battleId = reader.string();
+              break;
+            }
+            case 4: {
+              message.damage = reader.int64();
+              break;
+            }
+            case 5: {
+              message.addedPoints = reader.int64();
+              break;
+            }
+            case 6: {
+              message.state = $root.mxzg.game.GuildWorldBossState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 7: {
+              message.replay = $root.mxzg.game.BattleReplay.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 8: {
+              message.kind = reader.string();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "battleId"))
+          throw $util.ProtocolError("missing required 'battleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "damage"))
+          throw $util.ProtocolError("missing required 'damage'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "addedPoints"))
+          throw $util.ProtocolError("missing required 'addedPoints'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "state"))
+          throw $util.ProtocolError("missing required 'state'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "replay"))
+          throw $util.ProtocolError("missing required 'replay'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "kind"))
+          throw $util.ProtocolError("missing required 'kind'", { instance: message });
+        return message;
+      };
+      GuildWorldBossReceipt.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isString(message.battleId))
+          return "battleId: string expected";
+        if (!$util.isInteger(message.damage) && !(message.damage && $util.isInteger(message.damage.low) && $util.isInteger(message.damage.high)))
+          return "damage: integer|Long expected";
+        if (!$util.isInteger(message.addedPoints) && !(message.addedPoints && $util.isInteger(message.addedPoints.low) && $util.isInteger(message.addedPoints.high)))
+          return "addedPoints: integer|Long expected";
+        {
+          let error = $root.mxzg.game.GuildWorldBossState.verify(message.state, long + 1);
+          if (error)
+            return "state." + error;
+        }
+        {
+          let error = $root.mxzg.game.BattleReplay.verify(message.replay, long + 1);
+          if (error)
+            return "replay." + error;
+        }
+        if (!$util.isString(message.kind))
+          return "kind: string expected";
+        return null;
+      };
+      GuildWorldBossReceipt.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildWorldBossReceipt)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildWorldBossReceipt: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildWorldBossReceipt();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.battleId != null)
+          message.battleId = String(object.battleId);
+        if (object.damage != null) {
+          if ($util.Long)
+            message.damage = $util.Long.fromValue(object.damage, false);
+          else if (typeof object.damage === "string")
+            message.damage = parseInt(object.damage, 10);
+          else if (typeof object.damage === "number")
+            message.damage = object.damage;
+          else if (typeof object.damage === "object")
+            message.damage = new $util.LongBits(object.damage.low >>> 0, object.damage.high >>> 0).toNumber();
+        }
+        if (object.addedPoints != null) {
+          if ($util.Long)
+            message.addedPoints = $util.Long.fromValue(object.addedPoints, false);
+          else if (typeof object.addedPoints === "string")
+            message.addedPoints = parseInt(object.addedPoints, 10);
+          else if (typeof object.addedPoints === "number")
+            message.addedPoints = object.addedPoints;
+          else if (typeof object.addedPoints === "object")
+            message.addedPoints = new $util.LongBits(object.addedPoints.low >>> 0, object.addedPoints.high >>> 0).toNumber();
+        }
+        if (object.state != null) {
+          if (!$util.isObject(object.state))
+            throw TypeError(".mxzg.game.GuildWorldBossReceipt.state: object expected");
+          message.state = $root.mxzg.game.GuildWorldBossState.fromObject(object.state, long + 1);
+        }
+        if (object.replay != null) {
+          if (!$util.isObject(object.replay))
+            throw TypeError(".mxzg.game.GuildWorldBossReceipt.replay: object expected");
+          message.replay = $root.mxzg.game.BattleReplay.fromObject(object.replay, long + 1);
+        }
+        if (object.kind != null)
+          message.kind = String(object.kind);
+        return message;
+      };
+      GuildWorldBossReceipt.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.roleId = "";
+          object.battleId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.damage = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.damage = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.addedPoints = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.addedPoints = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.state = null;
+          object.replay = null;
+          object.kind = "";
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.battleId != null && Object.hasOwnProperty.call(message, "battleId"))
+          object.battleId = message.battleId;
+        if (message.damage != null && Object.hasOwnProperty.call(message, "damage"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.damage = typeof message.damage === "number" ? BigInt(message.damage) : $util.Long.fromBits(message.damage.low >>> 0, message.damage.high >>> 0, false).toBigInt();
+          else if (typeof message.damage === "number")
+            object.damage = options.longs === String ? String(message.damage) : message.damage;
+          else
+            object.damage = options.longs === String ? $util.Long.prototype.toString.call(message.damage) : options.longs === Number ? new $util.LongBits(message.damage.low >>> 0, message.damage.high >>> 0).toNumber() : message.damage;
+        if (message.addedPoints != null && Object.hasOwnProperty.call(message, "addedPoints"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.addedPoints = typeof message.addedPoints === "number" ? BigInt(message.addedPoints) : $util.Long.fromBits(message.addedPoints.low >>> 0, message.addedPoints.high >>> 0, false).toBigInt();
+          else if (typeof message.addedPoints === "number")
+            object.addedPoints = options.longs === String ? String(message.addedPoints) : message.addedPoints;
+          else
+            object.addedPoints = options.longs === String ? $util.Long.prototype.toString.call(message.addedPoints) : options.longs === Number ? new $util.LongBits(message.addedPoints.low >>> 0, message.addedPoints.high >>> 0).toNumber() : message.addedPoints;
+        if (message.state != null && Object.hasOwnProperty.call(message, "state"))
+          object.state = $root.mxzg.game.GuildWorldBossState.toObject(message.state, options, q + 1);
+        if (message.replay != null && Object.hasOwnProperty.call(message, "replay"))
+          object.replay = $root.mxzg.game.BattleReplay.toObject(message.replay, options, q + 1);
+        if (message.kind != null && Object.hasOwnProperty.call(message, "kind"))
+          object.kind = message.kind;
+        return object;
+      };
+      GuildWorldBossReceipt.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildWorldBossReceipt.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildWorldBossReceipt";
+      };
+      return GuildWorldBossReceipt;
+    })();
+    game.GuildWorldBossLast = (function() {
+      function GuildWorldBossLast(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildWorldBossLast.prototype.receipt = null;
+      GuildWorldBossLast.create = function create(properties) {
+        return new GuildWorldBossLast(properties);
+      };
+      GuildWorldBossLast.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        if (message.receipt != null && Object.hasOwnProperty.call(message, "receipt"))
+          $root.mxzg.game.GuildWorldBossReceipt.encode(message.receipt, writer.uint32(
+            /* id 1, wireType 2 =*/
+            10
+          ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      GuildWorldBossLast.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildWorldBossLast();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.receipt = $root.mxzg.game.GuildWorldBossReceipt.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        return message;
+      };
+      GuildWorldBossLast.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (message.receipt != null && Object.hasOwnProperty.call(message, "receipt")) {
+          let error = $root.mxzg.game.GuildWorldBossReceipt.verify(message.receipt, long + 1);
+          if (error)
+            return "receipt." + error;
+        }
+        return null;
+      };
+      GuildWorldBossLast.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildWorldBossLast)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildWorldBossLast: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildWorldBossLast();
+        if (object.receipt != null) {
+          if (!$util.isObject(object.receipt))
+            throw TypeError(".mxzg.game.GuildWorldBossLast.receipt: object expected");
+          message.receipt = $root.mxzg.game.GuildWorldBossReceipt.fromObject(object.receipt, long + 1);
+        }
+        return message;
+      };
+      GuildWorldBossLast.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults)
+          object.receipt = null;
+        if (message.receipt != null && Object.hasOwnProperty.call(message, "receipt"))
+          object.receipt = $root.mxzg.game.GuildWorldBossReceipt.toObject(message.receipt, options, q + 1);
+        return object;
+      };
+      GuildWorldBossLast.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildWorldBossLast.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildWorldBossLast";
+      };
+      return GuildWorldBossLast;
+    })();
+    game.GuildWorldBossRankQuery = (function() {
+      function GuildWorldBossRankQuery(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildWorldBossRankQuery.prototype.kind = "";
+      GuildWorldBossRankQuery.create = function create(properties) {
+        return new GuildWorldBossRankQuery(properties);
+      };
+      GuildWorldBossRankQuery.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.kind);
+        return writer;
+      };
+      GuildWorldBossRankQuery.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildWorldBossRankQuery();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.kind = reader.string();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "kind"))
+          throw $util.ProtocolError("missing required 'kind'", { instance: message });
+        return message;
+      };
+      GuildWorldBossRankQuery.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.kind))
+          return "kind: string expected";
+        return null;
+      };
+      GuildWorldBossRankQuery.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildWorldBossRankQuery)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildWorldBossRankQuery: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildWorldBossRankQuery();
+        if (object.kind != null)
+          message.kind = String(object.kind);
+        return message;
+      };
+      GuildWorldBossRankQuery.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults)
+          object.kind = "";
+        if (message.kind != null && Object.hasOwnProperty.call(message, "kind"))
+          object.kind = message.kind;
+        return object;
+      };
+      GuildWorldBossRankQuery.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildWorldBossRankQuery.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildWorldBossRankQuery";
+      };
+      return GuildWorldBossRankQuery;
+    })();
+    game.GuildWorldBossRankEntry = (function() {
+      function GuildWorldBossRankEntry(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildWorldBossRankEntry.prototype.rank = 0;
+      GuildWorldBossRankEntry.prototype.id = "";
+      GuildWorldBossRankEntry.prototype.name = "";
+      GuildWorldBossRankEntry.prototype.serverId = "";
+      GuildWorldBossRankEntry.prototype.points = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWorldBossRankEntry.create = function create(properties) {
+        return new GuildWorldBossRankEntry(properties);
+      };
+      GuildWorldBossRankEntry.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).uint32(message.rank);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.id);
+        writer.uint32(
+          /* id 3, wireType 2 =*/
+          26
+        ).string(message.name);
+        writer.uint32(
+          /* id 4, wireType 2 =*/
+          34
+        ).string(message.serverId);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).int64(message.points);
+        return writer;
+      };
+      GuildWorldBossRankEntry.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildWorldBossRankEntry();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.rank = reader.uint32();
+              break;
+            }
+            case 2: {
+              message.id = reader.string();
+              break;
+            }
+            case 3: {
+              message.name = reader.string();
+              break;
+            }
+            case 4: {
+              message.serverId = reader.string();
+              break;
+            }
+            case 5: {
+              message.points = reader.int64();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "rank"))
+          throw $util.ProtocolError("missing required 'rank'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "id"))
+          throw $util.ProtocolError("missing required 'id'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "name"))
+          throw $util.ProtocolError("missing required 'name'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "serverId"))
+          throw $util.ProtocolError("missing required 'serverId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "points"))
+          throw $util.ProtocolError("missing required 'points'", { instance: message });
+        return message;
+      };
+      GuildWorldBossRankEntry.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.rank))
+          return "rank: integer expected";
+        if (!$util.isString(message.id))
+          return "id: string expected";
+        if (!$util.isString(message.name))
+          return "name: string expected";
+        if (!$util.isString(message.serverId))
+          return "serverId: string expected";
+        if (!$util.isInteger(message.points) && !(message.points && $util.isInteger(message.points.low) && $util.isInteger(message.points.high)))
+          return "points: integer|Long expected";
+        return null;
+      };
+      GuildWorldBossRankEntry.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildWorldBossRankEntry)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildWorldBossRankEntry: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildWorldBossRankEntry();
+        if (object.rank != null)
+          message.rank = object.rank >>> 0;
+        if (object.id != null)
+          message.id = String(object.id);
+        if (object.name != null)
+          message.name = String(object.name);
+        if (object.serverId != null)
+          message.serverId = String(object.serverId);
+        if (object.points != null) {
+          if ($util.Long)
+            message.points = $util.Long.fromValue(object.points, false);
+          else if (typeof object.points === "string")
+            message.points = parseInt(object.points, 10);
+          else if (typeof object.points === "number")
+            message.points = object.points;
+          else if (typeof object.points === "object")
+            message.points = new $util.LongBits(object.points.low >>> 0, object.points.high >>> 0).toNumber();
+        }
+        return message;
+      };
+      GuildWorldBossRankEntry.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.rank = 0;
+          object.id = "";
+          object.name = "";
+          object.serverId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.points = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.points = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+        }
+        if (message.rank != null && Object.hasOwnProperty.call(message, "rank"))
+          object.rank = message.rank;
+        if (message.id != null && Object.hasOwnProperty.call(message, "id"))
+          object.id = message.id;
+        if (message.name != null && Object.hasOwnProperty.call(message, "name"))
+          object.name = message.name;
+        if (message.serverId != null && Object.hasOwnProperty.call(message, "serverId"))
+          object.serverId = message.serverId;
+        if (message.points != null && Object.hasOwnProperty.call(message, "points"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.points = typeof message.points === "number" ? BigInt(message.points) : $util.Long.fromBits(message.points.low >>> 0, message.points.high >>> 0, false).toBigInt();
+          else if (typeof message.points === "number")
+            object.points = options.longs === String ? String(message.points) : message.points;
+          else
+            object.points = options.longs === String ? $util.Long.prototype.toString.call(message.points) : options.longs === Number ? new $util.LongBits(message.points.low >>> 0, message.points.high >>> 0).toNumber() : message.points;
+        return object;
+      };
+      GuildWorldBossRankEntry.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildWorldBossRankEntry.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildWorldBossRankEntry";
+      };
+      return GuildWorldBossRankEntry;
+    })();
+    game.GuildWorldBossRanking = (function() {
+      function GuildWorldBossRanking(properties) {
+        this.entries = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildWorldBossRanking.prototype.guildId = "";
+      GuildWorldBossRanking.prototype.roundStartSeconds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWorldBossRanking.prototype.kind = "";
+      GuildWorldBossRanking.prototype.entries = $util.emptyArray;
+      GuildWorldBossRanking.prototype.personal = null;
+      GuildWorldBossRanking.create = function create(properties) {
+        return new GuildWorldBossRanking(properties);
+      };
+      GuildWorldBossRanking.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.guildId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).int64(message.roundStartSeconds);
+        writer.uint32(
+          /* id 3, wireType 2 =*/
+          26
+        ).string(message.kind);
+        if (message.entries != null && message.entries.length)
+          for (let i = 0; i < message.entries.length; ++i)
+            $root.mxzg.game.GuildWorldBossRankEntry.encode(message.entries[i], writer.uint32(
+              /* id 4, wireType 2 =*/
+              34
+            ).fork(), q + 1).ldelim();
+        $root.mxzg.game.GuildWorldBossRankEntry.encode(message.personal, writer.uint32(
+          /* id 5, wireType 2 =*/
+          42
+        ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      GuildWorldBossRanking.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildWorldBossRanking();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.guildId = reader.string();
+              break;
+            }
+            case 2: {
+              message.roundStartSeconds = reader.int64();
+              break;
+            }
+            case 3: {
+              message.kind = reader.string();
+              break;
+            }
+            case 4: {
+              if (!(message.entries && message.entries.length))
+                message.entries = [];
+              message.entries.push($root.mxzg.game.GuildWorldBossRankEntry.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 5: {
+              message.personal = $root.mxzg.game.GuildWorldBossRankEntry.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "guildId"))
+          throw $util.ProtocolError("missing required 'guildId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "roundStartSeconds"))
+          throw $util.ProtocolError("missing required 'roundStartSeconds'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "kind"))
+          throw $util.ProtocolError("missing required 'kind'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "personal"))
+          throw $util.ProtocolError("missing required 'personal'", { instance: message });
+        return message;
+      };
+      GuildWorldBossRanking.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.guildId))
+          return "guildId: string expected";
+        if (!$util.isInteger(message.roundStartSeconds) && !(message.roundStartSeconds && $util.isInteger(message.roundStartSeconds.low) && $util.isInteger(message.roundStartSeconds.high)))
+          return "roundStartSeconds: integer|Long expected";
+        if (!$util.isString(message.kind))
+          return "kind: string expected";
+        if (message.entries != null && Object.hasOwnProperty.call(message, "entries")) {
+          if (!Array.isArray(message.entries))
+            return "entries: array expected";
+          for (let i = 0; i < message.entries.length; ++i) {
+            let error = $root.mxzg.game.GuildWorldBossRankEntry.verify(message.entries[i], long + 1);
+            if (error)
+              return "entries." + error;
+          }
+        }
+        {
+          let error = $root.mxzg.game.GuildWorldBossRankEntry.verify(message.personal, long + 1);
+          if (error)
+            return "personal." + error;
+        }
+        return null;
+      };
+      GuildWorldBossRanking.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildWorldBossRanking)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildWorldBossRanking: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildWorldBossRanking();
+        if (object.guildId != null)
+          message.guildId = String(object.guildId);
+        if (object.roundStartSeconds != null) {
+          if ($util.Long)
+            message.roundStartSeconds = $util.Long.fromValue(object.roundStartSeconds, false);
+          else if (typeof object.roundStartSeconds === "string")
+            message.roundStartSeconds = parseInt(object.roundStartSeconds, 10);
+          else if (typeof object.roundStartSeconds === "number")
+            message.roundStartSeconds = object.roundStartSeconds;
+          else if (typeof object.roundStartSeconds === "object")
+            message.roundStartSeconds = new $util.LongBits(object.roundStartSeconds.low >>> 0, object.roundStartSeconds.high >>> 0).toNumber();
+        }
+        if (object.kind != null)
+          message.kind = String(object.kind);
+        if (object.entries) {
+          if (!Array.isArray(object.entries))
+            throw TypeError(".mxzg.game.GuildWorldBossRanking.entries: array expected");
+          message.entries = [];
+          for (let i = 0; i < object.entries.length; ++i) {
+            if (!$util.isObject(object.entries[i]))
+              throw TypeError(".mxzg.game.GuildWorldBossRanking.entries: object expected");
+            message.entries[i] = $root.mxzg.game.GuildWorldBossRankEntry.fromObject(object.entries[i], long + 1);
+          }
+        }
+        if (object.personal != null) {
+          if (!$util.isObject(object.personal))
+            throw TypeError(".mxzg.game.GuildWorldBossRanking.personal: object expected");
+          message.personal = $root.mxzg.game.GuildWorldBossRankEntry.fromObject(object.personal, long + 1);
+        }
+        return message;
+      };
+      GuildWorldBossRanking.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+          object.entries = [];
+        if (options.defaults) {
+          object.guildId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.roundStartSeconds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.roundStartSeconds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.kind = "";
+          object.personal = null;
+        }
+        if (message.guildId != null && Object.hasOwnProperty.call(message, "guildId"))
+          object.guildId = message.guildId;
+        if (message.roundStartSeconds != null && Object.hasOwnProperty.call(message, "roundStartSeconds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.roundStartSeconds = typeof message.roundStartSeconds === "number" ? BigInt(message.roundStartSeconds) : $util.Long.fromBits(message.roundStartSeconds.low >>> 0, message.roundStartSeconds.high >>> 0, false).toBigInt();
+          else if (typeof message.roundStartSeconds === "number")
+            object.roundStartSeconds = options.longs === String ? String(message.roundStartSeconds) : message.roundStartSeconds;
+          else
+            object.roundStartSeconds = options.longs === String ? $util.Long.prototype.toString.call(message.roundStartSeconds) : options.longs === Number ? new $util.LongBits(message.roundStartSeconds.low >>> 0, message.roundStartSeconds.high >>> 0).toNumber() : message.roundStartSeconds;
+        if (message.kind != null && Object.hasOwnProperty.call(message, "kind"))
+          object.kind = message.kind;
+        if (message.entries && message.entries.length) {
+          object.entries = [];
+          for (let j = 0; j < message.entries.length; ++j)
+            object.entries[j] = $root.mxzg.game.GuildWorldBossRankEntry.toObject(message.entries[j], options, q + 1);
+        }
+        if (message.personal != null && Object.hasOwnProperty.call(message, "personal"))
+          object.personal = $root.mxzg.game.GuildWorldBossRankEntry.toObject(message.personal, options, q + 1);
+        return object;
+      };
+      GuildWorldBossRanking.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildWorldBossRanking.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildWorldBossRanking";
+      };
+      return GuildWorldBossRanking;
+    })();
+    game.GuildWorldBossOpponent = (function() {
+      function GuildWorldBossOpponent(properties) {
+        this.lineup = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildWorldBossOpponent.prototype.roleId = "";
+      GuildWorldBossOpponent.prototype.name = "";
+      GuildWorldBossOpponent.prototype.serverId = "";
+      GuildWorldBossOpponent.prototype.guildName = "";
+      GuildWorldBossOpponent.prototype.rank = 0;
+      GuildWorldBossOpponent.prototype.points = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWorldBossOpponent.prototype.level = 0;
+      GuildWorldBossOpponent.prototype.avatarId = 0;
+      GuildWorldBossOpponent.prototype.power = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWorldBossOpponent.prototype.frameId = 0;
+      GuildWorldBossOpponent.prototype.lineup = $util.emptyArray;
+      GuildWorldBossOpponent.create = function create(properties) {
+        return new GuildWorldBossOpponent(properties);
+      };
+      GuildWorldBossOpponent.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.name);
+        writer.uint32(
+          /* id 3, wireType 2 =*/
+          26
+        ).string(message.serverId);
+        writer.uint32(
+          /* id 4, wireType 2 =*/
+          34
+        ).string(message.guildName);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).uint32(message.rank);
+        writer.uint32(
+          /* id 6, wireType 0 =*/
+          48
+        ).int64(message.points);
+        if (message.level != null && Object.hasOwnProperty.call(message, "level"))
+          writer.uint32(
+            /* id 7, wireType 0 =*/
+            56
+          ).uint32(message.level);
+        if (message.avatarId != null && Object.hasOwnProperty.call(message, "avatarId"))
+          writer.uint32(
+            /* id 8, wireType 0 =*/
+            64
+          ).uint32(message.avatarId);
+        if (message.power != null && Object.hasOwnProperty.call(message, "power"))
+          writer.uint32(
+            /* id 9, wireType 0 =*/
+            72
+          ).int64(message.power);
+        if (message.frameId != null && Object.hasOwnProperty.call(message, "frameId"))
+          writer.uint32(
+            /* id 10, wireType 0 =*/
+            80
+          ).uint32(message.frameId);
+        if (message.lineup != null && message.lineup.length)
+          for (let i = 0; i < message.lineup.length; ++i)
+            $root.mxzg.game.GuildWorldBossOpponentHero.encode(message.lineup[i], writer.uint32(
+              /* id 11, wireType 2 =*/
+              90
+            ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      GuildWorldBossOpponent.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildWorldBossOpponent();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 2: {
+              message.name = reader.string();
+              break;
+            }
+            case 3: {
+              message.serverId = reader.string();
+              break;
+            }
+            case 4: {
+              message.guildName = reader.string();
+              break;
+            }
+            case 5: {
+              message.rank = reader.uint32();
+              break;
+            }
+            case 6: {
+              message.points = reader.int64();
+              break;
+            }
+            case 7: {
+              message.level = reader.uint32();
+              break;
+            }
+            case 8: {
+              message.avatarId = reader.uint32();
+              break;
+            }
+            case 9: {
+              message.power = reader.int64();
+              break;
+            }
+            case 10: {
+              message.frameId = reader.uint32();
+              break;
+            }
+            case 11: {
+              if (!(message.lineup && message.lineup.length))
+                message.lineup = [];
+              message.lineup.push($root.mxzg.game.GuildWorldBossOpponentHero.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "name"))
+          throw $util.ProtocolError("missing required 'name'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "serverId"))
+          throw $util.ProtocolError("missing required 'serverId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "guildName"))
+          throw $util.ProtocolError("missing required 'guildName'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "rank"))
+          throw $util.ProtocolError("missing required 'rank'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "points"))
+          throw $util.ProtocolError("missing required 'points'", { instance: message });
+        return message;
+      };
+      GuildWorldBossOpponent.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isString(message.name))
+          return "name: string expected";
+        if (!$util.isString(message.serverId))
+          return "serverId: string expected";
+        if (!$util.isString(message.guildName))
+          return "guildName: string expected";
+        if (!$util.isInteger(message.rank))
+          return "rank: integer expected";
+        if (!$util.isInteger(message.points) && !(message.points && $util.isInteger(message.points.low) && $util.isInteger(message.points.high)))
+          return "points: integer|Long expected";
+        if (message.level != null && Object.hasOwnProperty.call(message, "level")) {
+          if (!$util.isInteger(message.level))
+            return "level: integer expected";
+        }
+        if (message.avatarId != null && Object.hasOwnProperty.call(message, "avatarId")) {
+          if (!$util.isInteger(message.avatarId))
+            return "avatarId: integer expected";
+        }
+        if (message.power != null && Object.hasOwnProperty.call(message, "power")) {
+          if (!$util.isInteger(message.power) && !(message.power && $util.isInteger(message.power.low) && $util.isInteger(message.power.high)))
+            return "power: integer|Long expected";
+        }
+        if (message.frameId != null && Object.hasOwnProperty.call(message, "frameId")) {
+          if (!$util.isInteger(message.frameId))
+            return "frameId: integer expected";
+        }
+        if (message.lineup != null && Object.hasOwnProperty.call(message, "lineup")) {
+          if (!Array.isArray(message.lineup))
+            return "lineup: array expected";
+          for (let i = 0; i < message.lineup.length; ++i) {
+            let error = $root.mxzg.game.GuildWorldBossOpponentHero.verify(message.lineup[i], long + 1);
+            if (error)
+              return "lineup." + error;
+          }
+        }
+        return null;
+      };
+      GuildWorldBossOpponent.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildWorldBossOpponent)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildWorldBossOpponent: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildWorldBossOpponent();
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.name != null)
+          message.name = String(object.name);
+        if (object.serverId != null)
+          message.serverId = String(object.serverId);
+        if (object.guildName != null)
+          message.guildName = String(object.guildName);
+        if (object.rank != null)
+          message.rank = object.rank >>> 0;
+        if (object.points != null) {
+          if ($util.Long)
+            message.points = $util.Long.fromValue(object.points, false);
+          else if (typeof object.points === "string")
+            message.points = parseInt(object.points, 10);
+          else if (typeof object.points === "number")
+            message.points = object.points;
+          else if (typeof object.points === "object")
+            message.points = new $util.LongBits(object.points.low >>> 0, object.points.high >>> 0).toNumber();
+        }
+        if (object.level != null)
+          message.level = object.level >>> 0;
+        if (object.avatarId != null)
+          message.avatarId = object.avatarId >>> 0;
+        if (object.power != null) {
+          if ($util.Long)
+            message.power = $util.Long.fromValue(object.power, false);
+          else if (typeof object.power === "string")
+            message.power = parseInt(object.power, 10);
+          else if (typeof object.power === "number")
+            message.power = object.power;
+          else if (typeof object.power === "object")
+            message.power = new $util.LongBits(object.power.low >>> 0, object.power.high >>> 0).toNumber();
+        }
+        if (object.frameId != null)
+          message.frameId = object.frameId >>> 0;
+        if (object.lineup) {
+          if (!Array.isArray(object.lineup))
+            throw TypeError(".mxzg.game.GuildWorldBossOpponent.lineup: array expected");
+          message.lineup = [];
+          for (let i = 0; i < object.lineup.length; ++i) {
+            if (!$util.isObject(object.lineup[i]))
+              throw TypeError(".mxzg.game.GuildWorldBossOpponent.lineup: object expected");
+            message.lineup[i] = $root.mxzg.game.GuildWorldBossOpponentHero.fromObject(object.lineup[i], long + 1);
+          }
+        }
+        return message;
+      };
+      GuildWorldBossOpponent.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+          object.lineup = [];
+        if (options.defaults) {
+          object.roleId = "";
+          object.name = "";
+          object.serverId = "";
+          object.guildName = "";
+          object.rank = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.points = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.points = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.level = 0;
+          object.avatarId = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.power = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.power = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.frameId = 0;
+        }
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.name != null && Object.hasOwnProperty.call(message, "name"))
+          object.name = message.name;
+        if (message.serverId != null && Object.hasOwnProperty.call(message, "serverId"))
+          object.serverId = message.serverId;
+        if (message.guildName != null && Object.hasOwnProperty.call(message, "guildName"))
+          object.guildName = message.guildName;
+        if (message.rank != null && Object.hasOwnProperty.call(message, "rank"))
+          object.rank = message.rank;
+        if (message.points != null && Object.hasOwnProperty.call(message, "points"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.points = typeof message.points === "number" ? BigInt(message.points) : $util.Long.fromBits(message.points.low >>> 0, message.points.high >>> 0, false).toBigInt();
+          else if (typeof message.points === "number")
+            object.points = options.longs === String ? String(message.points) : message.points;
+          else
+            object.points = options.longs === String ? $util.Long.prototype.toString.call(message.points) : options.longs === Number ? new $util.LongBits(message.points.low >>> 0, message.points.high >>> 0).toNumber() : message.points;
+        if (message.level != null && Object.hasOwnProperty.call(message, "level"))
+          object.level = message.level;
+        if (message.avatarId != null && Object.hasOwnProperty.call(message, "avatarId"))
+          object.avatarId = message.avatarId;
+        if (message.power != null && Object.hasOwnProperty.call(message, "power"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.power = typeof message.power === "number" ? BigInt(message.power) : $util.Long.fromBits(message.power.low >>> 0, message.power.high >>> 0, false).toBigInt();
+          else if (typeof message.power === "number")
+            object.power = options.longs === String ? String(message.power) : message.power;
+          else
+            object.power = options.longs === String ? $util.Long.prototype.toString.call(message.power) : options.longs === Number ? new $util.LongBits(message.power.low >>> 0, message.power.high >>> 0).toNumber() : message.power;
+        if (message.frameId != null && Object.hasOwnProperty.call(message, "frameId"))
+          object.frameId = message.frameId;
+        if (message.lineup && message.lineup.length) {
+          object.lineup = [];
+          for (let j = 0; j < message.lineup.length; ++j)
+            object.lineup[j] = $root.mxzg.game.GuildWorldBossOpponentHero.toObject(message.lineup[j], options, q + 1);
+        }
+        return object;
+      };
+      GuildWorldBossOpponent.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildWorldBossOpponent.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildWorldBossOpponent";
+      };
+      return GuildWorldBossOpponent;
+    })();
+    game.GuildWorldBossOpponentHero = (function() {
+      function GuildWorldBossOpponentHero(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildWorldBossOpponentHero.prototype.position = 0;
+      GuildWorldBossOpponentHero.prototype.templateId = 0;
+      GuildWorldBossOpponentHero.prototype.level = 0;
+      GuildWorldBossOpponentHero.prototype.star = 0;
+      GuildWorldBossOpponentHero.create = function create(properties) {
+        return new GuildWorldBossOpponentHero(properties);
+      };
+      GuildWorldBossOpponentHero.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).uint32(message.position);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.templateId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.level);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).uint32(message.star);
+        return writer;
+      };
+      GuildWorldBossOpponentHero.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildWorldBossOpponentHero();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.position = reader.uint32();
+              break;
+            }
+            case 2: {
+              message.templateId = reader.uint32();
+              break;
+            }
+            case 3: {
+              message.level = reader.uint32();
+              break;
+            }
+            case 4: {
+              message.star = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "position"))
+          throw $util.ProtocolError("missing required 'position'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "templateId"))
+          throw $util.ProtocolError("missing required 'templateId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "level"))
+          throw $util.ProtocolError("missing required 'level'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "star"))
+          throw $util.ProtocolError("missing required 'star'", { instance: message });
+        return message;
+      };
+      GuildWorldBossOpponentHero.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.position))
+          return "position: integer expected";
+        if (!$util.isInteger(message.templateId))
+          return "templateId: integer expected";
+        if (!$util.isInteger(message.level))
+          return "level: integer expected";
+        if (!$util.isInteger(message.star))
+          return "star: integer expected";
+        return null;
+      };
+      GuildWorldBossOpponentHero.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildWorldBossOpponentHero)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildWorldBossOpponentHero: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildWorldBossOpponentHero();
+        if (object.position != null)
+          message.position = object.position >>> 0;
+        if (object.templateId != null)
+          message.templateId = object.templateId >>> 0;
+        if (object.level != null)
+          message.level = object.level >>> 0;
+        if (object.star != null)
+          message.star = object.star >>> 0;
+        return message;
+      };
+      GuildWorldBossOpponentHero.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.position = 0;
+          object.templateId = 0;
+          object.level = 0;
+          object.star = 0;
+        }
+        if (message.position != null && Object.hasOwnProperty.call(message, "position"))
+          object.position = message.position;
+        if (message.templateId != null && Object.hasOwnProperty.call(message, "templateId"))
+          object.templateId = message.templateId;
+        if (message.level != null && Object.hasOwnProperty.call(message, "level"))
+          object.level = message.level;
+        if (message.star != null && Object.hasOwnProperty.call(message, "star"))
+          object.star = message.star;
+        return object;
+      };
+      GuildWorldBossOpponentHero.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildWorldBossOpponentHero.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildWorldBossOpponentHero";
+      };
+      return GuildWorldBossOpponentHero;
+    })();
+    game.GuildWorldBossOpponents = (function() {
+      function GuildWorldBossOpponents(properties) {
+        this.entries = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildWorldBossOpponents.prototype.guildId = "";
+      GuildWorldBossOpponents.prototype.roundStartSeconds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWorldBossOpponents.prototype.entries = $util.emptyArray;
+      GuildWorldBossOpponents.create = function create(properties) {
+        return new GuildWorldBossOpponents(properties);
+      };
+      GuildWorldBossOpponents.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.guildId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).int64(message.roundStartSeconds);
+        if (message.entries != null && message.entries.length)
+          for (let i = 0; i < message.entries.length; ++i)
+            $root.mxzg.game.GuildWorldBossOpponent.encode(message.entries[i], writer.uint32(
+              /* id 3, wireType 2 =*/
+              26
+            ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      GuildWorldBossOpponents.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildWorldBossOpponents();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.guildId = reader.string();
+              break;
+            }
+            case 2: {
+              message.roundStartSeconds = reader.int64();
+              break;
+            }
+            case 3: {
+              if (!(message.entries && message.entries.length))
+                message.entries = [];
+              message.entries.push($root.mxzg.game.GuildWorldBossOpponent.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "guildId"))
+          throw $util.ProtocolError("missing required 'guildId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "roundStartSeconds"))
+          throw $util.ProtocolError("missing required 'roundStartSeconds'", { instance: message });
+        return message;
+      };
+      GuildWorldBossOpponents.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.guildId))
+          return "guildId: string expected";
+        if (!$util.isInteger(message.roundStartSeconds) && !(message.roundStartSeconds && $util.isInteger(message.roundStartSeconds.low) && $util.isInteger(message.roundStartSeconds.high)))
+          return "roundStartSeconds: integer|Long expected";
+        if (message.entries != null && Object.hasOwnProperty.call(message, "entries")) {
+          if (!Array.isArray(message.entries))
+            return "entries: array expected";
+          for (let i = 0; i < message.entries.length; ++i) {
+            let error = $root.mxzg.game.GuildWorldBossOpponent.verify(message.entries[i], long + 1);
+            if (error)
+              return "entries." + error;
+          }
+        }
+        return null;
+      };
+      GuildWorldBossOpponents.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildWorldBossOpponents)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildWorldBossOpponents: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildWorldBossOpponents();
+        if (object.guildId != null)
+          message.guildId = String(object.guildId);
+        if (object.roundStartSeconds != null) {
+          if ($util.Long)
+            message.roundStartSeconds = $util.Long.fromValue(object.roundStartSeconds, false);
+          else if (typeof object.roundStartSeconds === "string")
+            message.roundStartSeconds = parseInt(object.roundStartSeconds, 10);
+          else if (typeof object.roundStartSeconds === "number")
+            message.roundStartSeconds = object.roundStartSeconds;
+          else if (typeof object.roundStartSeconds === "object")
+            message.roundStartSeconds = new $util.LongBits(object.roundStartSeconds.low >>> 0, object.roundStartSeconds.high >>> 0).toNumber();
+        }
+        if (object.entries) {
+          if (!Array.isArray(object.entries))
+            throw TypeError(".mxzg.game.GuildWorldBossOpponents.entries: array expected");
+          message.entries = [];
+          for (let i = 0; i < object.entries.length; ++i) {
+            if (!$util.isObject(object.entries[i]))
+              throw TypeError(".mxzg.game.GuildWorldBossOpponents.entries: object expected");
+            message.entries[i] = $root.mxzg.game.GuildWorldBossOpponent.fromObject(object.entries[i], long + 1);
+          }
+        }
+        return message;
+      };
+      GuildWorldBossOpponents.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+          object.entries = [];
+        if (options.defaults) {
+          object.guildId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.roundStartSeconds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.roundStartSeconds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+        }
+        if (message.guildId != null && Object.hasOwnProperty.call(message, "guildId"))
+          object.guildId = message.guildId;
+        if (message.roundStartSeconds != null && Object.hasOwnProperty.call(message, "roundStartSeconds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.roundStartSeconds = typeof message.roundStartSeconds === "number" ? BigInt(message.roundStartSeconds) : $util.Long.fromBits(message.roundStartSeconds.low >>> 0, message.roundStartSeconds.high >>> 0, false).toBigInt();
+          else if (typeof message.roundStartSeconds === "number")
+            object.roundStartSeconds = options.longs === String ? String(message.roundStartSeconds) : message.roundStartSeconds;
+          else
+            object.roundStartSeconds = options.longs === String ? $util.Long.prototype.toString.call(message.roundStartSeconds) : options.longs === Number ? new $util.LongBits(message.roundStartSeconds.low >>> 0, message.roundStartSeconds.high >>> 0).toNumber() : message.roundStartSeconds;
+        if (message.entries && message.entries.length) {
+          object.entries = [];
+          for (let j = 0; j < message.entries.length; ++j)
+            object.entries[j] = $root.mxzg.game.GuildWorldBossOpponent.toObject(message.entries[j], options, q + 1);
+        }
+        return object;
+      };
+      GuildWorldBossOpponents.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildWorldBossOpponents.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildWorldBossOpponents";
+      };
+      return GuildWorldBossOpponents;
+    })();
+    game.GuildWorldBossHistoryEntry = (function() {
+      function GuildWorldBossHistoryEntry(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildWorldBossHistoryEntry.prototype.recordId = "";
+      GuildWorldBossHistoryEntry.prototype.opponentName = "";
+      GuildWorldBossHistoryEntry.prototype.madeAttack = false;
+      GuildWorldBossHistoryEntry.prototype.won = false;
+      GuildWorldBossHistoryEntry.prototype.pointsDelta = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWorldBossHistoryEntry.prototype.foughtAtSeconds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWorldBossHistoryEntry.prototype.opponentRoleId = "";
+      GuildWorldBossHistoryEntry.prototype.serverId = "";
+      GuildWorldBossHistoryEntry.prototype.power = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWorldBossHistoryEntry.prototype.level = 0;
+      GuildWorldBossHistoryEntry.prototype.avatarId = 0;
+      GuildWorldBossHistoryEntry.prototype.frameId = 0;
+      GuildWorldBossHistoryEntry.create = function create(properties) {
+        return new GuildWorldBossHistoryEntry(properties);
+      };
+      GuildWorldBossHistoryEntry.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.recordId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.opponentName);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).bool(message.madeAttack);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).bool(message.won);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).int64(message.pointsDelta);
+        writer.uint32(
+          /* id 6, wireType 0 =*/
+          48
+        ).int64(message.foughtAtSeconds);
+        if (message.opponentRoleId != null && Object.hasOwnProperty.call(message, "opponentRoleId"))
+          writer.uint32(
+            /* id 7, wireType 2 =*/
+            58
+          ).string(message.opponentRoleId);
+        if (message.serverId != null && Object.hasOwnProperty.call(message, "serverId"))
+          writer.uint32(
+            /* id 8, wireType 2 =*/
+            66
+          ).string(message.serverId);
+        if (message.power != null && Object.hasOwnProperty.call(message, "power"))
+          writer.uint32(
+            /* id 9, wireType 0 =*/
+            72
+          ).int64(message.power);
+        if (message.level != null && Object.hasOwnProperty.call(message, "level"))
+          writer.uint32(
+            /* id 10, wireType 0 =*/
+            80
+          ).uint32(message.level);
+        if (message.avatarId != null && Object.hasOwnProperty.call(message, "avatarId"))
+          writer.uint32(
+            /* id 11, wireType 0 =*/
+            88
+          ).uint32(message.avatarId);
+        if (message.frameId != null && Object.hasOwnProperty.call(message, "frameId"))
+          writer.uint32(
+            /* id 12, wireType 0 =*/
+            96
+          ).uint32(message.frameId);
+        return writer;
+      };
+      GuildWorldBossHistoryEntry.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildWorldBossHistoryEntry();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.recordId = reader.string();
+              break;
+            }
+            case 2: {
+              message.opponentName = reader.string();
+              break;
+            }
+            case 3: {
+              message.madeAttack = reader.bool();
+              break;
+            }
+            case 4: {
+              message.won = reader.bool();
+              break;
+            }
+            case 5: {
+              message.pointsDelta = reader.int64();
+              break;
+            }
+            case 6: {
+              message.foughtAtSeconds = reader.int64();
+              break;
+            }
+            case 7: {
+              message.opponentRoleId = reader.string();
+              break;
+            }
+            case 8: {
+              message.serverId = reader.string();
+              break;
+            }
+            case 9: {
+              message.power = reader.int64();
+              break;
+            }
+            case 10: {
+              message.level = reader.uint32();
+              break;
+            }
+            case 11: {
+              message.avatarId = reader.uint32();
+              break;
+            }
+            case 12: {
+              message.frameId = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "recordId"))
+          throw $util.ProtocolError("missing required 'recordId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "opponentName"))
+          throw $util.ProtocolError("missing required 'opponentName'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "madeAttack"))
+          throw $util.ProtocolError("missing required 'madeAttack'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "won"))
+          throw $util.ProtocolError("missing required 'won'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "pointsDelta"))
+          throw $util.ProtocolError("missing required 'pointsDelta'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "foughtAtSeconds"))
+          throw $util.ProtocolError("missing required 'foughtAtSeconds'", { instance: message });
+        return message;
+      };
+      GuildWorldBossHistoryEntry.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.recordId))
+          return "recordId: string expected";
+        if (!$util.isString(message.opponentName))
+          return "opponentName: string expected";
+        if (typeof message.madeAttack !== "boolean")
+          return "madeAttack: boolean expected";
+        if (typeof message.won !== "boolean")
+          return "won: boolean expected";
+        if (!$util.isInteger(message.pointsDelta) && !(message.pointsDelta && $util.isInteger(message.pointsDelta.low) && $util.isInteger(message.pointsDelta.high)))
+          return "pointsDelta: integer|Long expected";
+        if (!$util.isInteger(message.foughtAtSeconds) && !(message.foughtAtSeconds && $util.isInteger(message.foughtAtSeconds.low) && $util.isInteger(message.foughtAtSeconds.high)))
+          return "foughtAtSeconds: integer|Long expected";
+        if (message.opponentRoleId != null && Object.hasOwnProperty.call(message, "opponentRoleId")) {
+          if (!$util.isString(message.opponentRoleId))
+            return "opponentRoleId: string expected";
+        }
+        if (message.serverId != null && Object.hasOwnProperty.call(message, "serverId")) {
+          if (!$util.isString(message.serverId))
+            return "serverId: string expected";
+        }
+        if (message.power != null && Object.hasOwnProperty.call(message, "power")) {
+          if (!$util.isInteger(message.power) && !(message.power && $util.isInteger(message.power.low) && $util.isInteger(message.power.high)))
+            return "power: integer|Long expected";
+        }
+        if (message.level != null && Object.hasOwnProperty.call(message, "level")) {
+          if (!$util.isInteger(message.level))
+            return "level: integer expected";
+        }
+        if (message.avatarId != null && Object.hasOwnProperty.call(message, "avatarId")) {
+          if (!$util.isInteger(message.avatarId))
+            return "avatarId: integer expected";
+        }
+        if (message.frameId != null && Object.hasOwnProperty.call(message, "frameId")) {
+          if (!$util.isInteger(message.frameId))
+            return "frameId: integer expected";
+        }
+        return null;
+      };
+      GuildWorldBossHistoryEntry.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildWorldBossHistoryEntry)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildWorldBossHistoryEntry: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildWorldBossHistoryEntry();
+        if (object.recordId != null)
+          message.recordId = String(object.recordId);
+        if (object.opponentName != null)
+          message.opponentName = String(object.opponentName);
+        if (object.madeAttack != null)
+          message.madeAttack = Boolean(object.madeAttack);
+        if (object.won != null)
+          message.won = Boolean(object.won);
+        if (object.pointsDelta != null) {
+          if ($util.Long)
+            message.pointsDelta = $util.Long.fromValue(object.pointsDelta, false);
+          else if (typeof object.pointsDelta === "string")
+            message.pointsDelta = parseInt(object.pointsDelta, 10);
+          else if (typeof object.pointsDelta === "number")
+            message.pointsDelta = object.pointsDelta;
+          else if (typeof object.pointsDelta === "object")
+            message.pointsDelta = new $util.LongBits(object.pointsDelta.low >>> 0, object.pointsDelta.high >>> 0).toNumber();
+        }
+        if (object.foughtAtSeconds != null) {
+          if ($util.Long)
+            message.foughtAtSeconds = $util.Long.fromValue(object.foughtAtSeconds, false);
+          else if (typeof object.foughtAtSeconds === "string")
+            message.foughtAtSeconds = parseInt(object.foughtAtSeconds, 10);
+          else if (typeof object.foughtAtSeconds === "number")
+            message.foughtAtSeconds = object.foughtAtSeconds;
+          else if (typeof object.foughtAtSeconds === "object")
+            message.foughtAtSeconds = new $util.LongBits(object.foughtAtSeconds.low >>> 0, object.foughtAtSeconds.high >>> 0).toNumber();
+        }
+        if (object.opponentRoleId != null)
+          message.opponentRoleId = String(object.opponentRoleId);
+        if (object.serverId != null)
+          message.serverId = String(object.serverId);
+        if (object.power != null) {
+          if ($util.Long)
+            message.power = $util.Long.fromValue(object.power, false);
+          else if (typeof object.power === "string")
+            message.power = parseInt(object.power, 10);
+          else if (typeof object.power === "number")
+            message.power = object.power;
+          else if (typeof object.power === "object")
+            message.power = new $util.LongBits(object.power.low >>> 0, object.power.high >>> 0).toNumber();
+        }
+        if (object.level != null)
+          message.level = object.level >>> 0;
+        if (object.avatarId != null)
+          message.avatarId = object.avatarId >>> 0;
+        if (object.frameId != null)
+          message.frameId = object.frameId >>> 0;
+        return message;
+      };
+      GuildWorldBossHistoryEntry.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.recordId = "";
+          object.opponentName = "";
+          object.madeAttack = false;
+          object.won = false;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.pointsDelta = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.pointsDelta = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.foughtAtSeconds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.foughtAtSeconds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.opponentRoleId = "";
+          object.serverId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.power = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.power = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.level = 0;
+          object.avatarId = 0;
+          object.frameId = 0;
+        }
+        if (message.recordId != null && Object.hasOwnProperty.call(message, "recordId"))
+          object.recordId = message.recordId;
+        if (message.opponentName != null && Object.hasOwnProperty.call(message, "opponentName"))
+          object.opponentName = message.opponentName;
+        if (message.madeAttack != null && Object.hasOwnProperty.call(message, "madeAttack"))
+          object.madeAttack = message.madeAttack;
+        if (message.won != null && Object.hasOwnProperty.call(message, "won"))
+          object.won = message.won;
+        if (message.pointsDelta != null && Object.hasOwnProperty.call(message, "pointsDelta"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.pointsDelta = typeof message.pointsDelta === "number" ? BigInt(message.pointsDelta) : $util.Long.fromBits(message.pointsDelta.low >>> 0, message.pointsDelta.high >>> 0, false).toBigInt();
+          else if (typeof message.pointsDelta === "number")
+            object.pointsDelta = options.longs === String ? String(message.pointsDelta) : message.pointsDelta;
+          else
+            object.pointsDelta = options.longs === String ? $util.Long.prototype.toString.call(message.pointsDelta) : options.longs === Number ? new $util.LongBits(message.pointsDelta.low >>> 0, message.pointsDelta.high >>> 0).toNumber() : message.pointsDelta;
+        if (message.foughtAtSeconds != null && Object.hasOwnProperty.call(message, "foughtAtSeconds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.foughtAtSeconds = typeof message.foughtAtSeconds === "number" ? BigInt(message.foughtAtSeconds) : $util.Long.fromBits(message.foughtAtSeconds.low >>> 0, message.foughtAtSeconds.high >>> 0, false).toBigInt();
+          else if (typeof message.foughtAtSeconds === "number")
+            object.foughtAtSeconds = options.longs === String ? String(message.foughtAtSeconds) : message.foughtAtSeconds;
+          else
+            object.foughtAtSeconds = options.longs === String ? $util.Long.prototype.toString.call(message.foughtAtSeconds) : options.longs === Number ? new $util.LongBits(message.foughtAtSeconds.low >>> 0, message.foughtAtSeconds.high >>> 0).toNumber() : message.foughtAtSeconds;
+        if (message.opponentRoleId != null && Object.hasOwnProperty.call(message, "opponentRoleId"))
+          object.opponentRoleId = message.opponentRoleId;
+        if (message.serverId != null && Object.hasOwnProperty.call(message, "serverId"))
+          object.serverId = message.serverId;
+        if (message.power != null && Object.hasOwnProperty.call(message, "power"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.power = typeof message.power === "number" ? BigInt(message.power) : $util.Long.fromBits(message.power.low >>> 0, message.power.high >>> 0, false).toBigInt();
+          else if (typeof message.power === "number")
+            object.power = options.longs === String ? String(message.power) : message.power;
+          else
+            object.power = options.longs === String ? $util.Long.prototype.toString.call(message.power) : options.longs === Number ? new $util.LongBits(message.power.low >>> 0, message.power.high >>> 0).toNumber() : message.power;
+        if (message.level != null && Object.hasOwnProperty.call(message, "level"))
+          object.level = message.level;
+        if (message.avatarId != null && Object.hasOwnProperty.call(message, "avatarId"))
+          object.avatarId = message.avatarId;
+        if (message.frameId != null && Object.hasOwnProperty.call(message, "frameId"))
+          object.frameId = message.frameId;
+        return object;
+      };
+      GuildWorldBossHistoryEntry.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildWorldBossHistoryEntry.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildWorldBossHistoryEntry";
+      };
+      return GuildWorldBossHistoryEntry;
+    })();
+    game.GuildWorldBossHistory = (function() {
+      function GuildWorldBossHistory(properties) {
+        this.entries = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildWorldBossHistory.prototype.guildId = "";
+      GuildWorldBossHistory.prototype.roundStartSeconds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildWorldBossHistory.prototype.entries = $util.emptyArray;
+      GuildWorldBossHistory.create = function create(properties) {
+        return new GuildWorldBossHistory(properties);
+      };
+      GuildWorldBossHistory.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.guildId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).int64(message.roundStartSeconds);
+        if (message.entries != null && message.entries.length)
+          for (let i = 0; i < message.entries.length; ++i)
+            $root.mxzg.game.GuildWorldBossHistoryEntry.encode(message.entries[i], writer.uint32(
+              /* id 3, wireType 2 =*/
+              26
+            ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      GuildWorldBossHistory.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildWorldBossHistory();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.guildId = reader.string();
+              break;
+            }
+            case 2: {
+              message.roundStartSeconds = reader.int64();
+              break;
+            }
+            case 3: {
+              if (!(message.entries && message.entries.length))
+                message.entries = [];
+              message.entries.push($root.mxzg.game.GuildWorldBossHistoryEntry.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "guildId"))
+          throw $util.ProtocolError("missing required 'guildId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "roundStartSeconds"))
+          throw $util.ProtocolError("missing required 'roundStartSeconds'", { instance: message });
+        return message;
+      };
+      GuildWorldBossHistory.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.guildId))
+          return "guildId: string expected";
+        if (!$util.isInteger(message.roundStartSeconds) && !(message.roundStartSeconds && $util.isInteger(message.roundStartSeconds.low) && $util.isInteger(message.roundStartSeconds.high)))
+          return "roundStartSeconds: integer|Long expected";
+        if (message.entries != null && Object.hasOwnProperty.call(message, "entries")) {
+          if (!Array.isArray(message.entries))
+            return "entries: array expected";
+          for (let i = 0; i < message.entries.length; ++i) {
+            let error = $root.mxzg.game.GuildWorldBossHistoryEntry.verify(message.entries[i], long + 1);
+            if (error)
+              return "entries." + error;
+          }
+        }
+        return null;
+      };
+      GuildWorldBossHistory.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildWorldBossHistory)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildWorldBossHistory: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildWorldBossHistory();
+        if (object.guildId != null)
+          message.guildId = String(object.guildId);
+        if (object.roundStartSeconds != null) {
+          if ($util.Long)
+            message.roundStartSeconds = $util.Long.fromValue(object.roundStartSeconds, false);
+          else if (typeof object.roundStartSeconds === "string")
+            message.roundStartSeconds = parseInt(object.roundStartSeconds, 10);
+          else if (typeof object.roundStartSeconds === "number")
+            message.roundStartSeconds = object.roundStartSeconds;
+          else if (typeof object.roundStartSeconds === "object")
+            message.roundStartSeconds = new $util.LongBits(object.roundStartSeconds.low >>> 0, object.roundStartSeconds.high >>> 0).toNumber();
+        }
+        if (object.entries) {
+          if (!Array.isArray(object.entries))
+            throw TypeError(".mxzg.game.GuildWorldBossHistory.entries: array expected");
+          message.entries = [];
+          for (let i = 0; i < object.entries.length; ++i) {
+            if (!$util.isObject(object.entries[i]))
+              throw TypeError(".mxzg.game.GuildWorldBossHistory.entries: object expected");
+            message.entries[i] = $root.mxzg.game.GuildWorldBossHistoryEntry.fromObject(object.entries[i], long + 1);
+          }
+        }
+        return message;
+      };
+      GuildWorldBossHistory.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+          object.entries = [];
+        if (options.defaults) {
+          object.guildId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.roundStartSeconds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.roundStartSeconds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+        }
+        if (message.guildId != null && Object.hasOwnProperty.call(message, "guildId"))
+          object.guildId = message.guildId;
+        if (message.roundStartSeconds != null && Object.hasOwnProperty.call(message, "roundStartSeconds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.roundStartSeconds = typeof message.roundStartSeconds === "number" ? BigInt(message.roundStartSeconds) : $util.Long.fromBits(message.roundStartSeconds.low >>> 0, message.roundStartSeconds.high >>> 0, false).toBigInt();
+          else if (typeof message.roundStartSeconds === "number")
+            object.roundStartSeconds = options.longs === String ? String(message.roundStartSeconds) : message.roundStartSeconds;
+          else
+            object.roundStartSeconds = options.longs === String ? $util.Long.prototype.toString.call(message.roundStartSeconds) : options.longs === Number ? new $util.LongBits(message.roundStartSeconds.low >>> 0, message.roundStartSeconds.high >>> 0).toNumber() : message.roundStartSeconds;
+        if (message.entries && message.entries.length) {
+          object.entries = [];
+          for (let j = 0; j < message.entries.length; ++j)
+            object.entries[j] = $root.mxzg.game.GuildWorldBossHistoryEntry.toObject(message.entries[j], options, q + 1);
+        }
+        return object;
+      };
+      GuildWorldBossHistory.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildWorldBossHistory.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildWorldBossHistory";
+      };
+      return GuildWorldBossHistory;
+    })();
+    game.GuildWorldBossReplayQuery = (function() {
+      function GuildWorldBossReplayQuery(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildWorldBossReplayQuery.prototype.recordId = "";
+      GuildWorldBossReplayQuery.create = function create(properties) {
+        return new GuildWorldBossReplayQuery(properties);
+      };
+      GuildWorldBossReplayQuery.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.recordId);
+        return writer;
+      };
+      GuildWorldBossReplayQuery.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildWorldBossReplayQuery();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.recordId = reader.string();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "recordId"))
+          throw $util.ProtocolError("missing required 'recordId'", { instance: message });
+        return message;
+      };
+      GuildWorldBossReplayQuery.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.recordId))
+          return "recordId: string expected";
+        return null;
+      };
+      GuildWorldBossReplayQuery.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildWorldBossReplayQuery)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildWorldBossReplayQuery: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildWorldBossReplayQuery();
+        if (object.recordId != null)
+          message.recordId = String(object.recordId);
+        return message;
+      };
+      GuildWorldBossReplayQuery.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults)
+          object.recordId = "";
+        if (message.recordId != null && Object.hasOwnProperty.call(message, "recordId"))
+          object.recordId = message.recordId;
+        return object;
+      };
+      GuildWorldBossReplayQuery.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildWorldBossReplayQuery.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildWorldBossReplayQuery";
+      };
+      return GuildWorldBossReplayQuery;
     })();
     game.GuildRankEntry = (function() {
       function GuildRankEntry(properties) {

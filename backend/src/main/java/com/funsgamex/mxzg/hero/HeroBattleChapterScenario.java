@@ -11,6 +11,8 @@ import com.funsgamex.mxzg.lineup.MainFormationRules;
 import tools.jackson.databind.*;
 
 public final class HeroBattleChapterScenario {
+    /** 原英雄阵型的第九格，只有公会战已接入助战换位。 */
+    public static final int RESERVE_POSITION = 9;
     /** 同源配置解析器，不从客户端提交数据创建敌方。 */
     private final ObjectMapper mapper;
     /** 真实英雄成长规则。 */
@@ -55,8 +57,8 @@ public final class HeroBattleChapterScenario {
      * 外层按单位编号和效果配置编号保存已成功消耗的次数。
      */
     public record DreamlandResult(Result report, Map<Integer, Map<Integer, Integer>> effectUses) {}
-    /** 入场生命策略；梦境延续攻方及技能次数，试炼延续攻守双方生命。 */
-    enum EntryHealth { FRESH, DREAMLAND, TRIAL }
+    /** 入场生命策略；梦境延续攻方及技能次数，试炼、公会战延续攻守双方生命。 */
+    enum EntryHealth { FRESH, DREAMLAND, TRIAL, GUILD_WAR }
     /** 试炼保留原守军匹配，记录当前引擎缺少的技能及原因。 */
     record TrialSkillGap(int skillId, int level, String reason) {}
     /** 一次出手结束后的完整单位生命，包含死亡单位，不按阵营合并。 */
@@ -355,6 +357,24 @@ public final class HeroBattleChapterScenario {
         return runConfiguredFormation(scenario, input, enemyRows, decision, HeroBattleRoundUtils.MAX_ROUNDS, Map.of());
     }
 
+    /** 用同一守军组装与光环计算其真实满血，展示边界可先不检查技能完整性。 */
+    long guildBossMaximumHealth(ConfiguredEnemy enemy, boolean checkSkills) {
+        return applyElementHalo(List.of(configuredEnemy(enemy, checkSkills))).getFirst().opening().maxHp();
+    }
+
+    /** 公会成员攻方每场新开，守方仅承接前一场的实际余血，沿同一十五回合 PvE 战斗链。 */
+    Result runGuildBossFormation(String scenario, HeroBattleInputService.Input input,
+                                 ConfiguredEnemy enemy, long remainingHealth, DoublePredicate decision) {
+        var units = savedFormationUnits(input, 1);
+        var defender = configuredEnemy(enemy);
+        units.add(defender);
+        var prepared = applyElementHalo(units).stream()
+                .map(unit -> unit.faction() == 2
+                        ? withEntryHealth(unit, Map.of(defender.id(), remainingHealth), 0) : unit)
+                .toList();
+        return runBattle(scenario, prepared, decision);
+    }
+
     /** 冻结永恒梦境开战身份、基础属性及技能；切换装备和等级不会中途改动本次冒险。 */
     List<Unit> freezeDreamlandFormation(HeroBattleInputService.Input input) {
         return List.copyOf(savedFormationUnits(input, 1));
@@ -436,6 +456,51 @@ public final class HeroBattleChapterScenario {
                 new HashMap<>());
     }
 
+    /** 冻结公会战普通阵容与第九格助战，入场时再根据攻守重新编号。 */
+    List<Unit> freezeGuildWarFormation(HeroBattleInputService.Input input) {
+        return List.copyOf(savedFormationUnits(input, 2, true));
+    }
+
+    /** 公会战使用两支冻结队伍；以当前站位恢复双方余血。 */
+    Result runGuildWarFormation(String scenario, List<Unit> attacker, List<Unit> defender,
+                                 Map<Integer, Long> attackerHp, Map<Integer, Long> defenderHp,
+                                 Random random) {
+        var units = new ArrayList<Unit>();
+        var remaining = new HashMap<Integer, Long>();
+        addGuildWarTeam(units, remaining, attacker, attackerHp, 1);
+        addGuildWarTeam(units, remaining, defender, defenderHp, 2);
+        var prepared = applyElementHalo(units).stream().map(unit -> withEntryHealth(unit, remaining, 0)).toList();
+        return runBattle(scenario, prepared, probability -> random.nextDouble() < probability, random,
+                HeroBattleRoundUtils.MAX_ROUNDS, Map.of(), EntryHealth.GUILD_WAR, new HashMap<>());
+    }
+
+    /** 将存档站位转换为当前阵营的战报编号，再绑定该英雄上一场剩余的生命。 */
+    private static void addGuildWarTeam(List<Unit> units, Map<Integer, Long> remaining, List<Unit> snapshot,
+                                       Map<Integer, Long> health, int faction) {
+        for (var unit : snapshot) {
+            int position = unit.position();
+            int id = guildWarUnitId(faction, position);
+            units.add(new Unit(id, faction, unit.template(), unit.level(), unit.star(), unit.stage(), position,
+                    unit.attributes(), unit.opening(), unit.skills(), unit.portraitIconId()));
+            if (health.containsKey(position)) {
+                remaining.put(id, health.get(position));
+            }
+        }
+    }
+
+    /** 保留普通位原编号，新增两方的第九格使用 17、18 避免冲突。 */
+    static int guildWarUnitId(int faction, int position) {
+        return position == RESERVE_POSITION ? 16 + faction : (faction - 1) * 8 + position;
+    }
+
+    /** 世界首领掠夺按普通十五回合开场。守方属性来自最近一次挑战时冻结的阵容。 */
+    Result runWorldBossPlunder(String scenario, HeroBattleInputService.Input attacker, List<Unit> defender,
+                               DoublePredicate decision) {
+        var units = savedFormationUnits(attacker, 1);
+        units.addAll(defender);
+        return runBattle(scenario, applyElementHalo(units), decision);
+    }
+
     /** 按旧战斗类型4使用主阵容挑战指定机器人，接入竞技场独立回合上限和每回合累计攻击倍率。 */
     Result runArenaFormation(String scenario, HeroBattleInputService.Input input, List<ConfiguredEnemy> enemyRows,
                              Map<Integer, Long> attackRates, DoublePredicate decision) {
@@ -473,8 +538,13 @@ public final class HeroBattleChapterScenario {
         return runBattle(scenario, applyElementHalo(units), decision, new Random(), maxRounds, attackRates);
     }
 
-    /** 将权限已验证的持久阵容转为开场单位，守方使用 9 至 16 的本场编号。 */
+    /** 将已核验的普通阵容转为开场单位，守方使用 9 至 16 的本场编号。 */
     private ArrayList<Unit> savedFormationUnits(HeroBattleInputService.Input input, int faction) {
+        return savedFormationUnits(input, faction, false);
+    }
+
+    /** 公会战允许第九助战位，其余玩法仍按原已接通的八格处理。 */
+    private ArrayList<Unit> savedFormationUnits(HeroBattleInputService.Input input, int faction, boolean assistance) {
         if (input.units().isEmpty()) {
             throw new IllegalArgumentException("请先保存非空战斗阵容");
         }
@@ -482,10 +552,10 @@ public final class HeroBattleChapterScenario {
         var heroIds = new HashSet<String>();
         for (var source : input.units()) {
             var hero = source.hero();
-            if (!heroIds.add(hero.id()) || source.position() < 1 || source.position() > 8) {
+            if (!heroIds.add(hero.id()) || source.position() < 1 || source.position() > (assistance ? RESERVE_POSITION : 8)) {
                 throw new IllegalArgumentException("阵容英雄重复或包含尚未接入的助战位");
             }
-            int unitId = (faction - 1) * 8 + source.position();
+            int unitId = guildWarUnitId(faction, source.position());
             units.add(new Unit(unitId, faction, hero.templateId(), hero.level(), hero.star(), hero.stage(),
                 source.position(), source.attributes(), HeroBattleAttributeUtils.opening(source.attributes()),
                 source.skillSchedule(), appearance.icon(hero.templateId(), hero.star(),
@@ -593,15 +663,16 @@ public final class HeroBattleChapterScenario {
         return roster(input, EntryHealth.FRESH);
     }
 
-    /** 按玩法允许首帧的已阵亡单位，攻守双方都必须有可行动成员。 */
+    /** 按玩法允许首帧阵亡和助战位，攻守双方各保留一位存活英雄。 */
     static List<Unit> roster(List<Unit> input, EntryHealth mode) {
-        if (input.size() < 2 || input.size() > 16) throw new IllegalArgumentException("战斗单位数量无效");
+        int lastPosition = mode == EntryHealth.GUILD_WAR ? RESERVE_POSITION : 8;
+        if (input.size() < 2 || input.size() > lastPosition * 2) throw new IllegalArgumentException("战斗单位数量无效");
         var ids = new HashSet<Integer>();
         var seats = new HashSet<String>();
         var factions = new HashSet<Integer>();
         for (var unit : input) {
             if (unit.id() <= 0 || !ids.add(unit.id()) || (unit.faction() != 1 && unit.faction() != 2)
-                || unit.position() < 1 || unit.position() > 8
+                || unit.position() < 1 || unit.position() > lastPosition
                 || !seats.add(unit.faction() + ":" + unit.position())
                 || unit.opening().maxHp() <= 0 || unit.opening().hp() < 0
                 || (unit.opening().hp() == 0 && (mode == EntryHealth.FRESH
@@ -635,7 +706,7 @@ public final class HeroBattleChapterScenario {
                 new HashMap<>());
     }
 
-    /** 续战恢复死亡和梦境的触发次数，逐回合冻结原先手顺序并执行普通动态排序。 */
+    /** 续战恢复阵亡及梦境计数，公会战先完成替补换位再按当前在场英雄排出手顺序。 */
     private Result runBattle(String scenario, List<Unit> input, DoublePredicate decision, Random random,
                              int maxRounds, Map<Integer, Long> attackRates, EntryHealth mode,
                              Map<Integer, Map<Integer, Integer>> effectUses) {
@@ -654,6 +725,7 @@ public final class HeroBattleChapterScenario {
             unit.opening().hp(), unit.opening().maxHp(), unit.opening().attack(), 0, 0, 0)).toList();
         var engine = new HeroBattleHealingExecutor(skills, states, HeroBattleHealingExecutor.inferredRandom(random));
         initial.forEach(unit -> engine.bindCombatData(unit.id(), unit.template(), unit.attributes()));
+        var reserves = new LinkedHashMap<Integer, Unit>();
         for (var unit : initial) {
             var actor = engine.state(unit.id()).actor();
             if (mode != EntryHealth.FRESH && unit.opening().hp() == 0) {
@@ -661,6 +733,10 @@ public final class HeroBattleChapterScenario {
             }
             if (mode == EntryHealth.DREAMLAND && unit.faction() == 1) {
                 actor.restoreEffectUses(effectUses.getOrDefault(unit.id(), Map.of()));
+            }
+            if (mode == EntryHealth.GUILD_WAR && unit.position() == RESERVE_POSITION) {
+                reserves.put(unit.id(), unit);
+                continue;
             }
             for (var skill : unit.skills()) {
                 if (HeroSkillPanelRules.usesOpeningBattlePassive(skill.skillId())) {
@@ -681,7 +757,7 @@ public final class HeroBattleChapterScenario {
             if (attackRate != null) {
                 engine.addRoundAttackRate(attackRate);
             }
-            engine.beginRound(round, roundOrder, elements, decision);
+            engine.beginRound(round, roundOrder, elements, decision, reserves);
             if (scenario.equals("audit:frozen") && round == 1) {
                 engine.applyFrozen(2234801, 1, 2, rate -> true);
             }
@@ -689,20 +765,25 @@ public final class HeroBattleChapterScenario {
             outcome = outcome(initial, snapshot(engine, initial), 0);
             if (outcome == HeroBattleRoundUtils.Outcome.ONGOING) {
                 // 先手按回合开始后冻结的顺序优先，之后速度增减只会重排普通候选。
-                var order = HeroBattleSkillUtils.turnOrder(initial, round, engine::currentSpeed);
-                var remaining = new ArrayList<>(initial.stream().map(Unit::id).toList());
+                var deployed = initial.stream().filter(unit -> engine.state(unit.id()).position() != RESERVE_POSITION).toList();
+                var order = HeroBattleSkillUtils.turnOrder(deployed, round, engine::currentSpeed);
+                var remaining = new ArrayList<>(deployed.stream().map(Unit::id).toList());
                 remaining.sort(order);
                 while (!remaining.isEmpty()) {
                     int id = remaining.removeFirst();
                     if (engine.state(id).hp() <= 0) continue;
                     int faction = engine.state(id).faction();
-                    int target = initial.stream().filter(unit -> unit.faction() != faction && engine.state(unit.id()).hp() > 0)
-                        .findFirst().orElseThrow().id();
+                    var target = deployed.stream().filter(unit -> unit.faction() != faction && engine.state(unit.id()).hp() > 0)
+                            .findFirst().orElse(null);
+                    if (target == null) {
+                        // 敌方本轮已无普通位存活，但替补仍在等待下一回合开始。
+                        continue;
+                    }
                     before = snapshot(engine, initial);
                     damageStart = engine.damages().size();
                     traceStart = engine.trace().size();
                     // context仅提供合法存活对手，真实动作的目标仍由各自配置选择器决定。
-                    engine.act(id, target, HeroBattleRoundUtils.NORMAL_SKILL_ENERGY, elements, decision);
+                    engine.act(id, target.id(), HeroBattleRoundUtils.NORMAL_SKILL_ENERGY, elements, decision);
                     var after = snapshot(engine, initial);
                     frames.add(frame(engine, initial, round, id, before, damageStart, traceStart));
                     turns.add(new Turn(round, id, HeroBattleRoundUtils.NORMAL_SKILL_ENERGY, after));

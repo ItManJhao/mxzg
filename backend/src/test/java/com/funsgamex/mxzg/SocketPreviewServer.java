@@ -2,10 +2,23 @@
 package com.funsgamex.mxzg;
 
 import java.nio.file.*;
+import java.time.Instant;
 import java.util.*;
+import com.funsgamex.mxzg.guild.GuildService;
+import com.funsgamex.mxzg.guild.GuildWarBattleService;
+import com.funsgamex.mxzg.guild.GuildWarLineupService;
+import com.funsgamex.mxzg.guild.GuildWarService;
+import com.funsgamex.mxzg.lineup.Lineup;
+import com.funsgamex.mxzg.lineup.MainFormationStateService;
+import com.funsgamex.mxzg.time.GameClock;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.test.context.TestComponent;
 import org.springframework.boot.web.server.context.WebServerApplicationContext;
+import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.context.annotation.Primary;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.bind.annotation.*;
 
 public class SocketPreviewServer {
@@ -13,7 +26,12 @@ public class SocketPreviewServer {
 
     /** 显式参数优先于外部配置，禁止该预览宿主误连文件库或现有 MySQL。 */
     public static void main(String[] args) throws Exception {
-        var context = SpringApplication.run(new Class<?>[] {GameApplication.class, Identity.class}, new String[] {
+        var flags = Arrays.asList(args);
+        boolean guildWarFighting = flags.contains("--guild-war-fighting-fixture");
+        var sources = guildWarFighting
+                ? new Class<?>[] {GameApplication.class, Identity.class, PinnedPreviewClock.class}
+                : new Class<?>[] {GameApplication.class, Identity.class};
+        var context = SpringApplication.run(sources, new String[] {
             "--spring.profiles.active=local", "--server.address=127.0.0.1", "--server.port=0",
             "--spring.datasource.url=jdbc:h2:mem:socket_preview_" + RUN + ";MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1",
             "--spring.datasource.username=sa", "--spring.datasource.password=", "--mxzg.websocket.enabled=true",
@@ -45,6 +63,31 @@ public class SocketPreviewServer {
         }
         if (Arrays.asList(args).contains("--gold-dungeon-fixture")) {
             prepareGoldDungeon(context);
+        }
+        boolean guildDungeonPurchase = Arrays.asList(args).contains("--guild-dungeon-purchase-fixture");
+        if (guildDungeonPurchase || Arrays.asList(args).contains("--guild-dungeon-fixture")) {
+            prepareGuildDungeon(context, guildDungeonPurchase);
+        }
+        boolean worldBossPlunder = Arrays.asList(args).contains("--guild-world-boss-plunder-fixture");
+        if (worldBossPlunder || Arrays.asList(args).contains("--guild-world-boss-fixture")) {
+            try {
+                prepareGuildWorldBoss(context, worldBossPlunder);
+            } catch (RuntimeException failure) {
+                context.close();
+                throw failure;
+            }
+        }
+        boolean guildWarMatching = flags.contains("--guild-war-matching-fixture");
+        boolean guildWarAdjust = flags.contains("--guild-war-adjust-fixture");
+        boolean guildWarSettled = flags.contains("--guild-war-settled-fixture");
+        if (guildWarMatching || guildWarAdjust || guildWarFighting || guildWarSettled || flags.contains("--guild-war-rest-fixture")) {
+            try {
+                prepareGuildWar(context, guildWarMatching || guildWarAdjust || guildWarFighting || guildWarSettled,
+                        guildWarAdjust, guildWarFighting, guildWarSettled);
+            } catch (RuntimeException | InterruptedException failure) {
+                context.close();
+                throw failure;
+            }
         }
                 if(Arrays.asList(args).contains("--equipment-fixture")) {
             var player=context.getBean(com.funsgamex.mxzg.auth.DevelopmentLoginService.class).login("equipment_review");
@@ -209,6 +252,252 @@ public class SocketPreviewServer {
             formations.save(token, new com.funsgamex.mxzg.lineup.MainFormationCommandService.Save(
                     UUID.randomUUID().toString(), formation.version(), 1,
                     List.of(new com.funsgamex.mxzg.lineup.Lineup.Slot(2, hero))));
+        }
+    }
+
+    /**
+     * 在本次内存库建立两名同会成员和各自的可选英雄。
+     * 购买验收模式让普通成员实际打完免费次数，便于检查伤害榜与首笔购买。
+     */
+    private static void prepareGuildDungeon(org.springframework.context.ConfigurableApplicationContext context,
+                                            boolean purchase) {
+        var login = context.getBean(com.funsgamex.mxzg.auth.DevelopmentLoginService.class);
+        var jdbc = context.getBean(org.springframework.jdbc.core.JdbcTemplate.class);
+        var guilds = context.getBean(com.funsgamex.mxzg.guild.GuildService.class);
+        String leader = login.login("guild_dungeon_leader").role().id();
+        String member = login.login("guild_dungeon_member").role().id();
+        String memberHero = UUID.randomUUID().toString();
+        for (String roleId : List.of(leader, member)) {
+            jdbc.update("UPDATE game_role SET role_level=18,first_named=TRUE,diamonds=300 WHERE id=?", roleId);
+            jdbc.update("INSERT INTO game_hero(id,role_id,template_id,hero_level,star) VALUES (?,?,10104004,10,4)",
+                    roleId.equals(member) ? memberHero : UUID.randomUUID().toString(), roleId);
+        }
+        var result = guilds.change(leader, new com.funsgamex.mxzg.guild.GuildService.Command(
+                UUID.randomUUID().toString(), com.funsgamex.mxzg.guild.GuildService.Action.CREATE,
+                null, null, "首领演练", "", 0));
+        String guildId = result.guild().id();
+        guilds.change(member, new com.funsgamex.mxzg.guild.GuildService.Command(
+                UUID.randomUUID().toString(), com.funsgamex.mxzg.guild.GuildService.Action.APPLY,
+                guildId, null, null, null, null));
+        guilds.change(leader, new com.funsgamex.mxzg.guild.GuildService.Command(
+                UUID.randomUUID().toString(), com.funsgamex.mxzg.guild.GuildService.Action.APPROVE,
+                guildId, member, null, null, null));
+        if (purchase) {
+            var dungeon = context.getBean(com.funsgamex.mxzg.guild.GuildDungeonService.class);
+            var state = dungeon.info(member);
+            var formation = dungeon.saveFormation(member, UUID.randomUUID().toString(), state.formation().version(),
+                    state.formation().formationId(), List.of(new com.funsgamex.mxzg.lineup.Lineup.Slot(6, memberHero)));
+            while (state.remainingAttempts() > 0) {
+                var command = new com.funsgamex.mxzg.guild.GuildDungeonService.Challenge(UUID.randomUUID().toString(),
+                        state.boss().id(), state.version(), formation.version(), guildId);
+                state = dungeon.challenge(member, command).state();
+            }
+        }
+    }
+
+    /** 独立内存库准备两会及80级以上的真实英雄，掠夺模式先实际打首领冻结双方阵容。 */
+    private static void prepareGuildWorldBoss(org.springframework.context.ConfigurableApplicationContext context,
+                                              boolean plunder) {
+        var login = context.getBean(com.funsgamex.mxzg.auth.DevelopmentLoginService.class);
+        var jdbc = context.getBean(org.springframework.jdbc.core.JdbcTemplate.class);
+        var guilds = context.getBean(com.funsgamex.mxzg.guild.GuildService.class);
+        var worldBoss = context.getBean(com.funsgamex.mxzg.guild.GuildWorldBossService.class);
+        var clock = context.getBean(com.funsgamex.mxzg.time.GameClock.class);
+        long challengeTime = java.time.Instant.parse("2026-11-30T00:05:00Z").getEpochSecond();
+        clock.setEpochSeconds(challengeTime);
+        jdbc.update("UPDATE game_server SET opened_at_seconds=? WHERE id='local-1'",
+                challengeTime - 7 * 86_400L);
+        for (int index = 0; index < 2; index++) {
+            boolean attacker = index == 0;
+            String account = attacker ? "guild_world_boss_review" : "guild_world_boss_rival";
+            String role = login.login(account).role().id();
+            String hero = UUID.randomUUID().toString();
+            jdbc.update("UPDATE game_role SET role_level=85,first_named=TRUE,diamonds=1000 WHERE id=?", role);
+            jdbc.update("INSERT INTO game_hero(id,role_id,template_id,hero_level,star,stage) VALUES (?,?,10105008,?,5,4)",
+                    hero, role, attacker ? 180 : 80);
+            var created = guilds.change(role, new com.funsgamex.mxzg.guild.GuildService.Command(
+                    UUID.randomUUID().toString(), com.funsgamex.mxzg.guild.GuildService.Action.CREATE,
+                    null, null, attacker ? "远征先锋" : "苍穹守卫", "", 0));
+            var state = worldBoss.info(role);
+            var formation = worldBoss.saveFormation(role, UUID.randomUUID().toString(), state.formation().version(),
+                    state.formation().formationId(), List.of(new com.funsgamex.mxzg.lineup.Lineup.Slot(6, hero)));
+            if (plunder) {
+                var command = new com.funsgamex.mxzg.guild.GuildWorldBossService.BattleCommand(
+                        UUID.randomUUID().toString(), created.guild().id(), state.roundStartSeconds(),
+                        formation.version(), null);
+                worldBoss.challenge(role, command);
+            }
+        }
+        if (plunder) {
+            clock.setEpochSeconds(challengeTime + 6 * 3600);
+        }
+    }
+
+    /** 准备赛程各状态的隔离公会。匹配、带助战的报名和自动结算均使用真实业务入口。 */
+    private static void prepareGuildWar(ConfigurableApplicationContext context, boolean matching,
+                                        boolean adjusting, boolean fighting, boolean settled) throws InterruptedException {
+        var login = context.getBean(com.funsgamex.mxzg.auth.DevelopmentLoginService.class);
+        var jdbc = context.getBean(JdbcTemplate.class);
+        var guilds = context.getBean(GuildService.class);
+        var clock = context.getBean(GameClock.class);
+        long monday = Instant.parse("2026-11-30T04:00:00Z").getEpochSecond();
+        clock.setEpochSeconds(monday);
+        jdbc.update("UPDATE game_server SET opened_at_seconds=? WHERE id='local-1'", monday - 7 * 86_400L);
+
+        var accounts = List.of("guild_war_review", "guild_war_rival", "guild_war_bye");
+        var names = List.of("苍月远征", "曙光联盟", "晨星之庭");
+        var enrolled = List.of(new LinkedHashMap<String, List<Lineup.Slot>>(), new LinkedHashMap<String, List<Lineup.Slot>>());
+        boolean simulate = fighting || settled;
+        int guildCount = matching ? accounts.size() : 1;
+        for (int team = 0; team < guildCount; team++) {
+            String account = accounts.get(team);
+            String leader = login.login(account).role().id();
+            jdbc.update("UPDATE game_role SET role_level=85,first_named=TRUE,diamonds=1000 WHERE id=?", leader);
+            var created = guilds.change(leader, new com.funsgamex.mxzg.guild.GuildService.Command(
+                    UUID.randomUUID().toString(), com.funsgamex.mxzg.guild.GuildService.Action.CREATE,
+                    null, null, names.get(team), "", team + 1));
+            String guildId = created.guild().id();
+            var leaderSlots = team == 0 && (adjusting || simulate) ? prepareGuildWarAssistance(context, jdbc, leader)
+                    : List.of(new Lineup.Slot(2, prepareGuildWarHero(jdbc, leader, 10105008, team == 0 ? 125 : 100)));
+            if (team < enrolled.size()) {
+                enrolled.get(team).put(leader, leaderSlots);
+            }
+            for (int member = 1; member < 5; member++) {
+                String roleId = login.login(account + "_" + member).role().id();
+                jdbc.update("UPDATE game_role SET role_level=85,first_named=TRUE,current_main_power=? WHERE id=?",
+                        50_000 - 5_000 * team, roleId);
+                jdbc.update("INSERT INTO game_guild_member(role_id,guild_id,joined_at_seconds) VALUES (?,?,?)",
+                        roleId, guildId, monday);
+                int level = simulate && team == 1 ? 99 + member : 111 + member;
+                String hero = prepareGuildWarHero(jdbc, roleId, 10105008, level);
+                if (team < enrolled.size() && member <= (simulate ? 3 : 2)) {
+                    enrolled.get(team).put(roleId, List.of(new Lineup.Slot(2, hero)));
+                }
+                if (adjusting && team == 0 && member == 1) {
+                    guilds.change(leader, new GuildService.Command(UUID.randomUUID().toString(),
+                            GuildService.Action.SET_DEPUTY, guildId, null, null, null, null, roleId));
+                }
+            }
+        }
+        if (matching) {
+            clock.setEpochSeconds(monday + 86_400L);
+        }
+        if (adjusting || simulate) {
+            var wars = context.getBean(GuildWarService.class);
+            var lineups = context.getBean(GuildWarLineupService.class);
+            var battles = context.getBean(GuildWarBattleService.class);
+            String leader = enrolled.getFirst().firstEntry().getKey();
+            var state = wars.info(leader);
+            for (int attempt = 0; state.lineup() == null && attempt < 160; attempt++) {
+                Thread.sleep(100);
+                state = wars.info(leader);
+            }
+            if (state.lineup() == null) {
+                throw new IllegalStateException("公会战调整预览未完成配对");
+            }
+            for (var teams : simulate ? enrolled : List.of(enrolled.getFirst())) {
+                int index = 0;
+                int[] roads = simulate ? new int[]{1, 1, 2, 3} : new int[]{1, 2, 3};
+                for (var team : teams.entrySet()) {
+                    var own = wars.info(team.getKey());
+                    lineups.saveFormation(team.getKey(), UUID.randomUUID().toString(), own.guildId(),
+                            own.roundStartSeconds(), own.lineup().revision(), roads[index++], 1,
+                            team.getValue());
+                }
+            }
+            long firstBattle = monday + 86_400L + 8 * 3_600L;
+            if (fighting) {
+                context.getBean(PinnedPreviewClock.class).pin(firstBattle + 1);
+                awaitLiveGuildWar(wars, battles, leader, state.roundStartSeconds());
+            } else {
+                clock.setEpochSeconds(settled ? firstBattle + 6 * 60L : firstBattle - 59 * 60L);
+            }
+            if (settled) {
+                for (int attempt = 0; !wars.info(leader).rewardAvailable() && attempt < 220; attempt++) {
+                    Thread.sleep(100);
+                }
+                if (!wars.info(leader).rewardAvailable()) {
+                    throw new IllegalStateException("公会战结算预览没有生成战果宝箱");
+                }
+                var duel = battles.results(leader, state.roundStartSeconds(), 1).roads().getFirst().duels().getFirst();
+                requireGuildWarAssistanceReplay(battles, leader, duel);
+            }
+        }
+    }
+
+    /** 按当前报名和真实首分钟战报准备候补列表，固定时钟保证运行到 Creator 操作时仍处于该分钟。 */
+    private static void awaitLiveGuildWar(GuildWarService wars, GuildWarBattleService battles,
+                                         String leader, long round) throws InterruptedException {
+        var state = wars.info(leader);
+        for (int attempt = 0; state.battle() == null && attempt < 220; attempt++) {
+            Thread.sleep(100);
+            state = wars.info(leader);
+        }
+        var active = battles.activeRoad(leader, round, 1);
+        if (active.currentDuel() == null || active.ownTeams().size() < 2 || active.opponentTeams().size() < 2) {
+            throw new IllegalStateException("公会战实时预览缺少真实双边队列或首场战报");
+        }
+        var member = battles.memberFormation(leader, round, leader);
+        if (member.heroes().stream().noneMatch(hero -> hero.position() == 9)) {
+            throw new IllegalStateException("公会战实时预览缺少已报名的第九位英雄");
+        }
+        requireGuildWarAssistanceReplay(battles, leader, active.currentDuel());
+    }
+
+    /** 核对第一场左路战斗由真实引擎产生了助战换位，不能以只提交第九位冒充回放效果。 */
+    private static void requireGuildWarAssistanceReplay(GuildWarBattleService battles, String leader,
+                                                        GuildWarBattleService.Duel battle) {
+        var replay = battles.replay(leader, battle.battleId());
+        boolean promoted = replay.getPhasesList().stream().flatMap(phase -> phase.getEventsList().stream())
+                .anyMatch(event -> "helper-enter".equals(event.getKind()));
+        if (!promoted) {
+            throw new IllegalStateException("公会战预览的首场战报没有产生助战换位");
+        }
+    }
+
+    /** 用原条件解锁第九位，再使前排与助战的真实战力差足够大，以稳定复现先落败、后助战。 */
+    private static List<Lineup.Slot> prepareGuildWarAssistance(ConfigurableApplicationContext context,
+                                                             JdbcTemplate jdbc, String leader) {
+        for (int index = 0; index < 6; index++) {
+            prepareGuildWarHero(jdbc, leader, 10105008, 1, 10, 0);
+        }
+        var transactions = new TransactionTemplate(context.getBean(PlatformTransactionManager.class));
+        transactions.executeWithoutResult(status -> context.getBean(MainFormationStateService.class).refresh(leader));
+        String front = prepareGuildWarHero(jdbc, leader, 10101001, 80, 5, 0);
+        String helper = prepareGuildWarHero(jdbc, leader, 10105008, 170, 9, 0);
+        return List.of(new Lineup.Slot(2, front), new Lineup.Slot(9, helper));
+    }
+
+    /** 固定测试英雄在隔离名册中入库，角色仍须由正式报名入口保存阵容。 */
+    private static String prepareGuildWarHero(JdbcTemplate jdbc, String roleId, int template, int level) {
+        return prepareGuildWarHero(jdbc, roleId, template, level, 5, 0);
+    }
+
+    /** 只向隔离库写入指定品阶，报名时仍由正式服务验证阵位、角色及等级。 */
+    private static String prepareGuildWarHero(JdbcTemplate jdbc, String roleId, int template, int level, int star, int stage) {
+        String hero = UUID.randomUUID().toString();
+        jdbc.update("INSERT INTO game_hero(id,role_id,template_id,hero_level,star,stage) VALUES (?,?,?,?,?,?)",
+                hero, roleId, template, level, star, stage);
+        return hero;
+    }
+
+    /** 只在实时战况夹具装配，停在真实首分钟以便浏览器重复验证候补列表。 */
+    @TestComponent
+    @Primary
+    public static class PinnedPreviewClock extends GameClock {
+        /** 为空时仍按原游戏时钟走时，完成备战后固定为首场战斗的指定时间。 */
+        private volatile Instant pinned;
+
+        /** 保存隔离预览需要重复访问的时间点，不改主服务时钟。 */
+        void pin(long seconds) {
+            pinned = Instant.ofEpochSecond(seconds);
+        }
+
+        /** 在准备阶段使用实际时钟，首场战斗后始终返回夹具的固定时间。 */
+        @Override
+        public Instant instant() {
+            var fixed = pinned;
+            return fixed == null ? super.instant() : fixed;
         }
     }
 

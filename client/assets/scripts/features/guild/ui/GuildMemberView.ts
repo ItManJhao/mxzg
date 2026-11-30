@@ -1,4 +1,4 @@
-/** 公会成员窗，以真实成员快照显示人数和职务，并通过通用确认框发起退会。 */
+/** 公会成员窗，读取真实名册显示人数和职务，通过通用确认框发起退会或会长任免。 */
 import { _decorator, Button, Label, Node } from "cc";
 import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";
@@ -78,9 +78,33 @@ export class GuildMemberView extends BaseView<GuildRosterArgs> {
         this._list!.list.setData(snapshot.members);
     }
 
-    /** 将当前成员及本人标记填入复用行，不以职务推定选中底图。 */
+    /** 复用行绑定真实成员，仅对现任会长显示其他成员的任免入口。 */
     private renderRow(node: Node, member: GuildMember): void {
-        node.getComponent(GuildMemberCell)!.render(member, member.id === this.args?.roleId);
+        const self = member.id === this.args?.roleId;
+        const canChangeDeputy = !member.leader
+            && GuildModel.instance.snapshot?.members.some(row => row.id === this.args?.roleId && row.leader);
+        node.getComponent(GuildMemberCell)!.render(member, self, GuildController.instance.busy,
+            canChangeDeputy ? () => this.confirmDeputyChange(member) : null);
+    }
+
+    /** 使用当前名单确认目标，对应的实际任免由服务端按公会与成员 ID 提交。 */
+    private confirmDeputyChange(member: GuildMember): void {
+        const guildId = this.args?.guildId;
+        if (!guildId || GuildController.instance.busy) {
+            return;
+        }
+        const title = member.deputy ? "降为成员" : "升为副会长";
+        void UIManager.instance.openChild(this, ConfirmView, {
+            title,
+            message: `确定将「${member.nickname}」${title}？`,
+            onConfirm: () => GuildController.instance.change({
+                action: member.deputy ? "REMOVE_DEPUTY" : "SET_DEPUTY",
+                guildId,
+                memberId: member.id,
+            }),
+        }).catch(() => {
+            // UIManager 统一提示打开失败。
+        });
     }
 
     /** 确认窗随成员窗关闭，回包在服务端提交后更新公会大厅。 */

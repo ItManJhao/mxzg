@@ -58,6 +58,15 @@ public final class GameProtocolCodec {
         "guildListRequest", "guildChangeRequest", "guildState", "vipClaimRequest", "vipClaimReceipt",
         "guildShopBuyRequest", "guildShopState", "guildDonationRequest", "guildDonationState", "guildRankingState",
         "guildTechnologyState", "guildTechnologyCommand", "guildTechnologyReceipt",
+        "guildDungeonState", "guildDungeonFormationSaved", "guildDungeonChallenge", "guildDungeonReceipt", "guildDungeonLast",
+        "guildDungeonDamageRanking", "guildDungeonPurchase", "guildDungeonPurchaseReceipt",
+        "guildWorldBossState", "guildWorldBossFormationSaved", "guildWorldBossBattleCommand", "guildWorldBossReceipt",
+        "guildWorldBossLast", "guildWorldBossRankQuery", "guildWorldBossRanking", "guildWorldBossOpponents",
+        "guildWorldBossHistory", "guildWorldBossReplayQuery", "guildWorldBossSchedule", "guildWarState",
+        "guildWarFormationCommand", "guildWarOrderCommand", "guildWarWriteReceipt",
+        "guildWarHistoryQuery", "guildWarBattleResults", "guildWarReplayQuery", "guildWarReplay",
+        "guildWarChestState", "guildWarChestCommand", "guildWarChestReceipt",
+        "guildWarActiveRoad", "guildWarMemberQuery", "guildWarMemberDetail",
         "chapterQuickBattleState", "chapterQuickBattleClaim", "chapterQuickBattleReceipt",
         "questClaimRequest", "questSnapshot", "questClaimReceipt", "questChanged",
         "rankingListRequest", "rankingLikeRequest", "rankingOverview", "rankingDetail", "rankingLikeReceipt",
@@ -149,9 +158,22 @@ public final class GameProtocolCodec {
                 case "smith.forge.all" -> "smithForgeAllRequest";
                 case "guild.list" -> "guildListRequest";
                 case "guild.change" -> "guildChangeRequest";
+                case "guild.war.formation.save" -> "guildWarFormationCommand";
+                case "guild.war.order.adjust" -> "guildWarOrderCommand";
+                case "guild.war.history", "guild.war.road.active" -> "guildWarHistoryQuery";
+                case "guild.war.member.detail" -> "guildWarMemberQuery";
+                case "guild.war.replay" -> "guildWarReplayQuery";
+                case "guild.war.reward.claim" -> "guildWarChestCommand";
                 case "guild.shop.buy" -> "guildShopBuyRequest";
                 case "guild.donation.donate", "guild.donation.claim" -> "guildDonationRequest";
                 case "guild.technology.upgrade", "guild.technology.reset" -> "guildTechnologyCommand";
+                case "guild.dungeon.formation.save" -> "formationSave";
+                case "guild.dungeon.challenge" -> "guildDungeonChallenge";
+                case "guild.dungeon.buy" -> "guildDungeonPurchase";
+                case "guild.worldboss.formation.save" -> "formationSave";
+                case "guild.worldboss.challenge", "guild.worldboss.plunder" -> "guildWorldBossBattleCommand";
+                case "guild.worldboss.ranking" -> "guildWorldBossRankQuery";
+                case "guild.worldboss.replay" -> "guildWorldBossReplayQuery";
                 case "quest.claim" -> "questClaimRequest";
                 case "ranking.list" -> "rankingListRequest";
                 case "ranking.like" -> "rankingLikeRequest";
@@ -248,6 +270,29 @@ public final class GameProtocolCodec {
             case "guild.ranking" -> "guildRankingState";
             case "guild.technology.info" -> "guildTechnologyState";
             case "guild.technology.upgrade", "guild.technology.reset" -> "guildTechnologyReceipt";
+            case "guild.dungeon.info" -> "guildDungeonState";
+            case "guild.dungeon.formation.save" -> "guildDungeonFormationSaved";
+            case "guild.dungeon.challenge" -> "guildDungeonReceipt";
+            case "guild.dungeon.last" -> "guildDungeonLast";
+            case "guild.dungeon.ranking" -> "guildDungeonDamageRanking";
+            case "guild.dungeon.buy" -> "guildDungeonPurchaseReceipt";
+            case "guild.war.info" -> "guildWarState";
+            case "guild.war.formation.save", "guild.war.order.adjust" -> "guildWarWriteReceipt";
+            case "guild.war.history" -> "guildWarBattleResults";
+            case "guild.war.road.active" -> "guildWarActiveRoad";
+            case "guild.war.member.detail" -> "guildWarMemberDetail";
+            case "guild.war.replay" -> "guildWarReplay";
+            case "guild.war.rewards" -> "guildWarChestState";
+            case "guild.war.reward.claim" -> "guildWarChestReceipt";
+            case "guild.worldboss.info" -> "guildWorldBossState";
+            case "guild.worldboss.schedule" -> "guildWorldBossSchedule";
+            case "guild.worldboss.formation.save" -> "guildWorldBossFormationSaved";
+            case "guild.worldboss.challenge", "guild.worldboss.plunder" -> "guildWorldBossReceipt";
+            case "guild.worldboss.last" -> "guildWorldBossLast";
+            case "guild.worldboss.ranking" -> "guildWorldBossRanking";
+            case "guild.worldboss.opponents" -> "guildWorldBossOpponents";
+            case "guild.worldboss.history" -> "guildWorldBossHistory";
+            case "guild.worldboss.replay" -> "arenaReplay";
             case "vip.claim" -> "vipClaimReceipt";
             case "tower.state", "tower.formation.save" -> "towerState";
             case "tower.challenge", "tower.sweep", "tower.milestone.claim" -> "towerSettlement";

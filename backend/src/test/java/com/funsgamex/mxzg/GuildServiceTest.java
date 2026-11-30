@@ -1,4 +1,4 @@
-/** 隔离数据库验证公会公告权限、等级容量、成员身份与幂等写入。 */
+/** 隔离数据库验证公会公告权限、等级容量、成员身份与职务、幂等写入。 */
 package com.funsgamex.mxzg;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -172,6 +172,58 @@ class GuildServiceTest {
         assertEquals(summary, guilds.list(visitor, guild.name(), 1).guilds().getFirst());
     }
 
+    /** 会长在真实成员关系内任免副会长，上限失败回滚，退会后重新加入回到普通成员。 */
+    @Test
+    void deputyAppointmentsUseGuildLevelAndCurrentMembership() {
+        String owner = player("local-1", 18, 100);
+        var guild = createGuild(owner);
+        String first = player("local-1", 18, 0);
+        String second = player("local-1", 18, 0);
+        String third = player("local-1", 18, 0);
+        String outsider = player("local-2", 18, 0);
+        for (String member : List.of(first, second, third)) {
+            guilds.change(member, firstApplyWithNewId(guild));
+            guilds.change(owner, command(Action.APPROVE, guild.id(), member, null));
+        }
+
+        var promoteFirst = deputyCommand(Action.SET_DEPUTY, guild.id(), first);
+        var promoteSecond = deputyCommand(Action.SET_DEPUTY, guild.id(), second);
+        var promoteThird = deputyCommand(Action.SET_DEPUTY, guild.id(), third);
+        reject("GUILD_MEMBER_POSITION_CHANGED", () -> guilds.change(owner,
+            deputyCommand(Action.SET_DEPUTY, guild.id(), owner)));
+        reject("GUILD_MEMBER_POSITION_CHANGED", () -> guilds.change(owner,
+            deputyCommand(Action.SET_DEPUTY, guild.id(), outsider)));
+        reject("GUILD_FORBIDDEN", () -> guilds.change(first, promoteSecond));
+
+        var appointed = guilds.change(owner, promoteFirst);
+        assertEquals(appointed, guilds.change(owner, promoteFirst));
+        reject("GUILD_REQUEST_CONFLICT", () -> guilds.change(owner, new Command(promoteFirst.requestId(),
+            Action.SET_DEPUTY, guild.id(), null, null, null, null, second)));
+        reject("GUILD_FORBIDDEN", () -> guilds.change(first, promoteSecond));
+        assertEquals(List.of(owner, first), guilds.list(second, "", 1).members().stream()
+            .limit(2).map(GuildService.Member::id).toList());
+        assertEquals(List.of(first), deputies(guilds.list(first, "", 1)));
+
+        guilds.change(owner, promoteSecond);
+        reject("GUILD_DEPUTY_LIMIT", () -> guilds.change(owner, promoteThird));
+        assertEquals(2, deputies(guilds.list(third, "", 1)).size());
+        assertFalse(deputies(guilds.list(third, "", 1)).contains(third));
+        guilds.change(owner, deputyCommand(Action.REMOVE_DEPUTY, guild.id(), first));
+        assertTrue(deputies(guilds.change(owner, promoteThird)).contains(third));
+        assertFalse(deputies(guilds.change(owner, promoteFirst)).contains(first));
+
+        jdbc.update("UPDATE game_guild SET guild_level=6 WHERE id=?", guild.id());
+        assertEquals(3, deputies(guilds.change(owner, deputyCommand(Action.SET_DEPUTY, guild.id(), first))).size());
+
+        guilds.change(first, command(Action.LEAVE, guild.id(), null, null));
+        assertEquals(2, deputies(guilds.list(owner, "", 1)).size());
+        jdbc.update("UPDATE game_guild_leave SET rejoin_at_seconds=0 WHERE role_id=?", first);
+        guilds.change(first, firstApplyWithNewId(guild));
+        assertTrue(guilds.list(owner, "", 1).applications().stream().noneMatch(GuildService.Member::deputy));
+        var rejoined = guilds.change(owner, command(Action.APPROVE, guild.id(), first, null));
+        assertFalse(deputies(rejoined).contains(first));
+    }
+
     /** 双角色申请、审批、退出，其他公会的申请随入会删除，失败操作不会修改成员。 */
     @Test
     void applicationPermissionAndLeaveArePersisted() {
@@ -333,6 +385,16 @@ class GuildServiceTest {
     /** 为该操作生成可持久重放的请求编号。 */
     private static Command command(Action action, String guild, String applicant, String name) {
         return new Command(UUID.randomUUID().toString(), action, guild, applicant, name, null);
+    }
+
+    /** 为指定公会的成员任免生成新命令，审批字段保持空值。 */
+    private static Command deputyCommand(Action action, String guild, String member) {
+        return new Command(UUID.randomUUID().toString(), action, guild, null, null, null, null, member);
+    }
+
+    /** 提取服务端名册中带权威副会长状态的角色。 */
+    private static List<String> deputies(GuildService.State state) {
+        return state.members().stream().filter(GuildService.Member::deputy).map(GuildService.Member::id).toList();
     }
 
     /** 验证调用失败且返回明确业务原因。 */

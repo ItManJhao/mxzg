@@ -19,6 +19,9 @@ import { BlackMarketController } from "../../features/blackmarket/BlackMarketCon
 import { MainChapterSession } from "../../features/battle/MainChapterSession";
 import { DailyDungeonController } from "../../features/dungeon/DailyDungeonController";
 import { GuildController } from "../../features/guild/GuildController";
+import { GuildDungeonController } from "../../features/guild/GuildDungeonController";
+import { GuildWorldBossController } from "../../features/guild/GuildWorldBossController";
+import { GuildWarController } from "../../features/guild/GuildWarController";
 import { FriendController } from "../../features/friend/FriendController";
 import { ChatController } from "../../features/chat/ChatController";
 import { MailController } from "../../features/mail/MailController";
@@ -156,6 +159,15 @@ export class ApplicationModules {
         const guild = GuildController.instance;
         guild.configure(operations, model);
         guild.initialize();
+        const guildDungeon = GuildDungeonController.instance;
+        guildDungeon.configure(operations);
+        guildDungeon.initialize();
+        const guildWorldBoss = GuildWorldBossController.instance;
+        guildWorldBoss.configure(operations);
+        guildWorldBoss.initialize();
+        const guildWar = GuildWarController.instance;
+        guildWar.configure(operations, model, notice => this.rewards.restore(notice));
+        guildWar.initialize();
         const guildTechnology = GuildTechnologyController.instance;
         guildTechnology.configure(operations);
         guildTechnology.initialize();
@@ -180,7 +192,8 @@ export class ApplicationModules {
         const chapter = new MainChapterSession(controller, operations, this.rewards);
         this.sessions = [chapter, heroLevel, heroEquipment, heroStar, heroJewel, godEquipment,
             heroArtifacts, market, blackMarket, smith, dailyDungeon, dreamland, trial, trialShop,
-            rainbow, tower, arena, guild, guildTechnology, vip, quests, rankings, friends, mail, chat];
+            rainbow, tower, arena, guild, guildTechnology, guildDungeon, guildWorldBoss, guildWar,
+            vip, quests, rankings, friends, mail, chat];
         this.assets = new AssetStateBinding(model, bag, this.role,
             heroes, formation, () => {
                 clearRolePages();
@@ -190,7 +203,12 @@ export class ApplicationModules {
             }, chapter.controller, this.sessions, [vip]);
         this.unbind = AccountComposition.bind(account, frame => this.acceptState(frame),
             frame => this.rewards.controller.receive(frame), showConnectionNotice,
-            frame => ProtocolRouter.instance.dispatch(guild, frame),
+            frame => {
+                ProtocolRouter.instance.dispatch(guild, frame);
+                guildDungeon.refreshVisible();
+                guildWorldBoss.refreshVisible();
+                guildWar.refreshVisible();
+            },
             frame => ProtocolRouter.instance.dispatch(quests, frame),
             frame => {
                 switch (frame.name) {
@@ -208,7 +226,7 @@ export class ApplicationModules {
             });
     }
 
-    /** 整包提交后更新红点，恢复鉴权时同步可见玩法、货架与可访问频道。 */
+    /** 提交资产整包后更新红点与副本结果，恢复鉴权时重读可见玩法、公会赛程及聊天频道。 */
     private acceptState(frame: GameFrame): void {
         const authenticated = frame.name === Protocol.SESSION_AUTHENTICATE;
         const previousGuild = this.accountModel.snapshot.role?.guildName;
@@ -234,10 +252,17 @@ export class ApplicationModules {
         }
         this.rewards.controller.observeRevision(this.assets.acceptedRevision);
         GuildTechnologyController.instance.observeAssets(this.assets.acceptedRevision);
+        GuildDungeonController.instance.observeAssets(this.assets.acceptedRevision);
         const guildChanged = previousGuild !== this.accountModel.snapshot.role?.guildName;
+        if (authenticated) {
+            GuildWorldBossController.instance.resetCitySchedule();
+        }
         GuildController.instance.refreshRoleState(authenticated, guildChanged);
         if (authenticated || guildChanged) {
             GuildTechnologyController.instance.refreshVisible();
+            GuildDungeonController.instance.refreshVisible();
+            GuildWorldBossController.instance.refreshVisible();
+            GuildWarController.instance.refreshVisible();
         }
         this.refreshRankingAccess();
         if (guildChanged) {

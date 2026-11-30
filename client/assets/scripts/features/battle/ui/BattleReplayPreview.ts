@@ -1,5 +1,5 @@
 /** 主线及独立战报播放器：复用BattlePage及真实资源，开始骨骼到70%时并行出场、出场到60%时渐入模型；只展示战报，不请求奖励或修改资产。 */
-import { AudioClip,AudioSource,Button,Color,director,Director,Label,Material,Node,sp,Sprite,SpriteFrame,Tween,tween,UIOpacity,UITransform,Vec3 } from "cc";
+import { AudioClip,AudioSource,Button,Color,director,Director,instantiate,Label,Material,Node,sp,Sprite,SpriteFrame,Tween,tween,UIOpacity,UITransform,Vec3 } from "cc";
 import { AudioPreferences } from "../../../core/AudioPreferences";
 import { GameLog } from "../../../core/GameLog";
 import { GameConfig } from "../../../config/GameConfig";
@@ -78,7 +78,7 @@ export class BattleReplayPreview {
     /** 挂入战场即播放正式开场，同时准备单位与首组动作。开场到70%且出场资源就绪后出场，出场到60%渐入模型。
      * 后续动作按战报分组预取，整组素材就绪才开始本组计时；关闭或播放失败沿原宿主清理。
      * 只读结果传原冻结名册，回合栏采用该玩法的上限；遇敌可借行军骨骼，关闭先归还再销毁。
-     * @param formalTitle 其他正式玩法的己方称谓；传入时跳过主线专用信息栏布局及按钮。
+     * @param formalTitle 其他正式玩法的左侧称谓，或从冻结战报名册选择称谓的函数；传入时跳过主线专用信息栏布局及按钮。
      * @param onPlaybackError 活跃播放失败并清理后调用一次，由外层展示已确认的业务结果。 */
     public static async open(
         parent: Node,
@@ -93,11 +93,12 @@ export class BattleReplayPreview {
         isCancelled: () => boolean = () => false,
         retainedIdle?: MainChapterIdleDisplay,
         onIdleDeath?: (world: Readonly<Vec3>) => void,
-        formalTitle?: string,
+        formalTitle?: string | ((names: ReturnType<typeof BattleReplayUtils.parse>["names"]) => string),
         onPlaybackError?: (error: unknown) => void,
     ): Promise<() => void> {
         const report = BattleReplayUtils.parse(bytes);
         const { steps, units, names, maxRounds } = report;
+        const guildWar = report.scenario.startsWith("guild-war:");
         const config = GameConfig.instance.getFileByPath("config/buff");
         const rows = new Map((config as { rows: BuffRow[] }).rows.map(row => [row.idx, row]));
         const elementPaths = ["hero/ui/hero-icon_elem-1/spriteFrame", "hero/ui/hero-icon_elem-2/spriteFrame",
@@ -215,7 +216,8 @@ export class BattleReplayPreview {
             const node = shell.root.getChildByPath(path);
             if (node) node.active = false;
         }
-        const allyTitle = formalTitle ?? (persistentChapter ? "主线挑战阵容" : lineupTitle ? "当前保存阵容·只读" : "独立测试阵容");
+        const declaredTitle = typeof formalTitle === "function" ? formalTitle(names) : formalTitle;
+        const allyTitle = declaredTitle ?? (persistentChapter ? "主线挑战阵容" : lineupTitle ? "当前保存阵容·只读" : "独立测试阵容");
         UiKitUtils.setText(shell.root.getChildByPath("LayerHud/MatchInfo/AllyNameLabel")!, allyTitle);
         UiKitUtils.setText(shell.root.getChildByPath("LayerHud/MatchInfo/EnemyNameLabel")!, names.defender || lineupTitle || (units.some(unit => unit.templateId === 10105011) ? "魅惑之拥·随机目标验收" : units.every(unit => unit.templateId === 10505005) ? "三级流血专项" : units.every(unit => unit.templateId === 10205023) ? "奈奈子技能验收" : units.length === 4 ? "独立多目标验收" : units.length === 3 ? "主线第3关" : units.find(unit => unit.faction === 2)!.templateId === 10505005 ? "主线第2关" : "主线第1关"));
         const actors = new Map<number, SpineActor>();
@@ -224,6 +226,8 @@ export class BattleReplayPreview {
         const slots = new Map<number, Node>();
         /** 当前出场单位的血条和 Buff 图标行，随英雄槽移动，关场时随预制体销毁。 */
         const hpRows = new Map<number, Node>();
+        // 第九位的英雄和血条先挂到独立的预制体槽副本，替换时才进入战场。
+        const positions = new Map(units.map(unit => [unit.unitId, unit.position]));
         // 挂机挂点和模型比例独立保存在Prefab；正式八槽及技能台保持各自布局。
         const idleLayout = shell.root.getChildByName("IdleLayout")!;
         const heroScale = idleEncounter ? idleLayout.getChildByName("ModelScale")!.scale.x : 0.48;
@@ -354,11 +358,11 @@ export class BattleReplayPreview {
             waits.add(finish);
             tween(slot).to(seconds / playbackScale, { position }).call(finish).start();
         });
-        /** 只更新预制体血条，实际扣血已由整包校验确认。 */
+        /** 更新在场英雄的血条，席位九保持隐藏，实际血量来自已校验的战报。 */
         const hp = (id: number, value: number) => {
             const label = hpRows.get(id)?.getChildByName("Label");
             if (!label?.parent) throw new Error("战斗血条挂点缺失");
-            label.parent.active = value > 0;
+            label.parent.active = value > 0 && positions.get(id) !== 9;
             // 等级来自整包校验后的服务器快照，不按关卡或模板猜测。
             UiKitUtils.setText(label, String(units.find(unit => unit.unitId === id)!.level));
             const fill = label.parent.getChildByName("Fill")!;
@@ -511,16 +515,30 @@ export class BattleReplayPreview {
                     if (label?.parent) label.parent.active = false;
                 }
             }
-            /** 同时装配各单位的元素图与骨骼；槽位和原点在异步开始前登记供取消清理。 */
+            const reserveSlots = new Map<number, { slot: Node; hpRow: Node }>();
+            for (const unit of units.filter(unit => unit.position === 9)) {
+                const side = unit.faction === 1 ? "ally" : "enemy";
+                const fieldTemplate = shell.slot(side, 0);
+                const rowTemplate = shell.hpLabel(side, 0)!.parent!;
+                const slot = instantiate(fieldTemplate);
+                const hpRow = instantiate(rowTemplate);
+                slot.name = side === "ally" ? "AllyReserveSlot" : "EnemyReserveSlot";
+                hpRow.name = side === "ally" ? "AllyReserveHp" : "EnemyReserveHp";
+                slot.parent = fieldTemplate.parent;
+                hpRow.parent = rowTemplate.parent;
+                reserveSlots.set(unit.unitId, { slot, hpRow });
+            }
+            /** 装配双方骨骼和血条。助阵英雄也预加载骨骼，避免接替位置时临时读取资源。 */
             const loadUnit = async (unit: typeof units[number]): Promise<void> => {
                 if (isCancelled()) throw new Error("战场打开已取消");
                 const side = unit.faction === 1 ? "ally" : "enemy";
                 const id = unit.unitId;
                 const index = unit.position - 1;
-                const slot = shell.slot(side, index);
-                const hpRow = shell.hpLabel(side, index)!.parent!;
+                const reserve = reserveSlots.get(id);
+                const slot = reserve?.slot ?? shell.slot(side, index);
+                const hpRow = reserve?.hpRow ?? shell.hpLabel(side, index)!.parent!;
                 slot.active = !(idleEncounter && unit.faction === 2);
-                hpRow.active = !formalOpening && !(idleEncounter && unit.faction === 2);
+                hpRow.active = !reserve && !formalOpening && !(idleEncounter && unit.faction === 2);
                 if (idleEncounter && unit.faction === 2) {
                     const order = units.filter(value => value.faction === 2).indexOf(unit) + 1;
                     slot.setPosition(idleLayout.getChildByName("Enemy" + order)!.position);
@@ -563,8 +581,8 @@ export class BattleReplayPreview {
                 element.active = true;
                 if (actor) {
                     actors.set(id, actor);
-                    // 梦境可继承阵亡单位。保留骨骼供复活使用，开场不让阵亡英雄显示。
-                    if (unit.initialHp === 0) {
+                    // 阵亡者和待命助阵均保留骨骼，后续由战报事件决定现身时机。
+                    if (unit.initialHp === 0 || reserve) {
                         actor.node.active = false;
                         const opacity = actor.node.getComponent(UIOpacity);
                         if (opacity) {
@@ -737,11 +755,15 @@ export class BattleReplayPreview {
             // 先提交开场骨骼，再启动模型与首招的读取。后段技能不参与入场条件。
             const entry = loadEntry();
             const unitsReady = Promise.all(units.map(loadUnit));
+            const helperEffect = steps.some(step => step.kind === "helper-enter")
+                ? Promise.all(Array.from({ length: 11 }, (_, frame) => assets.loadPath(
+                    `effects/skill-effect/skill-effect-revive/skill-effect-revive_${frame}/spriteFrame`, "SpriteFrame")))
+                : Promise.resolve([]);
             if (formalOpening) {
                 prefetchGroup();
             }
-            const [[rightFrames, leftFrames]] = await whileOpen(Promise.all([
-                entry, unitsReady, openingProgress,
+            const [[rightFrames, leftFrames], helperFrames] = await whileOpen(Promise.all([
+                entry, helperEffect, unitsReady, openingProgress,
                 formalOpening ? undefined : Promise.all(Array.from(selected.keys(), prepareAction)),
             ]));
             if (closed || isCancelled() || !shell.root.isValid) {
@@ -768,7 +790,8 @@ export class BattleReplayPreview {
                     shell.root.getChildByPath("LayerHud/HpBars")!.active = true;
                     syncHpRows();
                 }
-                const entering = units.filter(unit => unit.initialHp > 0 && (formalOpening || unit.faction === 2));
+                const entering = units.filter(unit => unit.position !== 9 && unit.initialHp > 0
+                    && (formalOpening || unit.faction === 2));
                 // 双方全部出场特效并行；正式挑战在特效60%处开始模型渐入，HP等待两路全部完成。
                 await Promise.all(entering.map(async unit => {
                     const slot = slots.get(unit.unitId)!;
@@ -842,12 +865,37 @@ export class BattleReplayPreview {
                 GameLog.shared.classified("MODULE", "info", "BattleReplayPreview",
                     formalOpening ? "opening.completed ZDKS; both teams ready" : "idle.entry.completed");
             }
-            /** 只恢复服务端已记录的血量和Buff，用于跳过选中技能之前的动画。 */
+            /** 交换战场挂点与对应位置，助阵现身后其动作、归位和血条沿用新位置。 */
+            const promoteReserve = (step: BattleReplayStep): Node => {
+                const incoming = step.sourceId;
+                const outgoing = step.targetId;
+                const fieldPosition = origins.get(outgoing)!;
+                const reservePosition = origins.get(incoming)!;
+                const activeSlot = slots.get(incoming)!;
+                positions.set(incoming, positions.get(outgoing)!);
+                positions.set(outgoing, 9);
+                origins.set(incoming, fieldPosition);
+                origins.set(outgoing, reservePosition);
+                activeSlot.setPosition(fieldPosition);
+                slots.get(outgoing)!.setPosition(reservePosition);
+                actors.get(outgoing)!.node.active = false;
+                const actor = actors.get(incoming)!;
+                actor.node.active = true;
+                actor.play("stand");
+                hp(incoming, step.hpByUnit[incoming]);
+                hp(outgoing, step.hpByUnit[outgoing]);
+                syncHpRows();
+                return activeSlot;
+            };
+            /** 恢复所选技能前已记录的站位、生命和状态，跳过对应演出。 */
             const restore = (step: typeof steps[number]) => {
+                if (step.kind === "helper-enter") {
+                    promoteReserve(step);
+                }
                 for (const unit of units) {
                     const value = step.hpByUnit[unit.unitId];
                     hp(unit.unitId, value);
-                    actors.get(unit.unitId)!.node.active = value > 0;
+                    actors.get(unit.unitId)!.node.active = value > 0 && positions.get(unit.unitId) !== 9;
                 }
                 if (step.kind === "buff.upsert" || step.kind === "buff.remove") {
                     const active = activeBuffs.get(step.targetId)!;
@@ -949,7 +997,7 @@ export class BattleReplayPreview {
                  * 伤害、治疗和复活各自使用报告值生成独立数字，血条仍用实际血量；具名状态采用旧版飘字。
                  * 末日使者的同组命中共用一次震屏、暗屏和伤害音效，各目标仍独立扣血及受击。
                  * 骨骼与配置都到收尾时才开始归位；直接伤害同时等原延迟和可见命中。
-                 * 空动作也处理配置中的延时和暗屏；关闭后丢弃迟到回调，活跃帧失败统一取消。
+                 * 助阵接手阵亡位置时播放原版复活帧。关闭后丢弃迟到回调，活跃帧失败统一取消。
                  */
                 play: async function play(step, targets = [step]) {
                     const actions = step.kind === "presentation" ? expanded.get(step.configId) : undefined;
@@ -1006,6 +1054,24 @@ export class BattleReplayPreview {
                         await wait(step.readySeconds!);
                     } else if (step.kind === "skill.end" && !idleEncounter) {
                         await wait(BattleInfoUtils.attackIntervalSeconds);
+                    } else if (step.kind === "helper-enter") {
+                        const slot = promoteReserve(step);
+                        record("单位" + step.sourceId + " 助阵登场");
+                        const node = new Node("HelperEntryEffect");
+                        node.layer = slot.layer;
+                        node.parent = slot;
+                        effects.add(node);
+                        node.addComponent(UITransform).setAnchorPoint(0.5, 0.25);
+                        const sprite = node.addComponent(Sprite);
+                        sprite.sizeMode = Sprite.SizeMode.RAW;
+                        sprite.trim = false;
+                        for (const frame of helperFrames) {
+                            if (cancelled() || !node.isValid) break;
+                            sprite.spriteFrame = frame;
+                            await wait(0.075);
+                        }
+                        effects.delete(node);
+                        if (node.isValid) node.destroy();
                     } else if (step.kind === "presentation") {
                         const plan = attackPlans.get(step.configId)!;
                         for (const sound of plan.sounds) {
@@ -1247,7 +1313,7 @@ export class BattleReplayPreview {
                             button.active = true;
                             UiKitUtils.setText(button.getChildByName("Label")!, "重播");
                         }
-                        const won = allyHp > 0 && enemyHp === 0;
+                        const won = guildWar ? report.outcome === "ATTACKER_WIN" : allyHp > 0 && enemyHp === 0;
                         if (persistentChapter && !idleEncounter) {
                             // 主线结束先撤下双方单位和头顶信息，再弹结算；主页背景与导航继续保留。
                             shell.root.getChildByName("LayerHud")!.active = false;

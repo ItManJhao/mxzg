@@ -1,25 +1,24 @@
-# mxzg
+# mxzg 游戏开发仓库
 
-mxzg 使用 Cocos Creator 3.8.8、TypeScript、Java 21 和 Spring Boot 重做原游戏。玩法与数值按原项目还原，界面与交互对照正式服。游戏业务使用 WebSocket 和 Protobuf。
+本机在 `hao` 开发玩法，使用 Cocos Creator 3.8.8、TypeScript 和 Java 21 / Spring Boot。界面与交互对照正式服，数值和规则对照原项目。客户端和服务端共用一份 WebSocket + Protobuf 契约。[仓库约定](AGENTS.md) · [技术架构](docs/architecture.md)
 
-## 项目总计划
+## 回到玩法开发
 
-下一步先从主城聊天入口接通实际收发，随后恢复黑市，再推进副本大厅其余玩法及公会科技、公会副本、世界 Boss、公会战。每项的开发顺序、依赖与验收条件统一维护在[项目总计划](docs/restructuring-plan.md)。
+公会副本已接入原表 220 位首领。公会世界 Boss 已接入每日挑战、掠夺、双榜和结算邮件。下一批推进公会战。[当前进度](docs/development-progress.md#当前可用范围) · [项目总计划](docs/restructuring-plan.md#公会扩展)
 
-- 查哪些操作已经接通、哪些经过实际验证，读[开发进度](docs/development-progress.md)。
-- 接手开发、定位页面与服务端入口、选择检查命令，读[开发交接](docs/handoff.md)。
-- 接入内网验收服、通过网页发布或恢复打包机，读[内网打包机交接](docs/intranet-build-handoff.md)。
-- 查协议、架构和各玩法的专题说明，读[文档索引](docs/README.md)。
-- 评估海外发行，读[多语言现状与试点](docs/localization-plan.md)，其中列出旧译覆盖、界面改造量和首轮验收方法。
+1. 在本机运行 `git status -sb` 核对开发分支和已有修改。用[开发交接](docs/handoff.md#从哪里改)定位玩家入口、控制器和服务端用例。
+2. 日常启动[本机后端](scripts/start-remake-backend.bat)，由负责人在 Creator 打开 [Remake.scene](client/assets/scenes/Remake.scene) 并预览。核对选服目标后登录。验证扣费、发奖、多人争抢和重连时，使用带独立角色的[隔离预览](docs/local-remake-workflow.md#隔离角色验证)。
+3. 按改动运行[专项检查](docs/handoff.md#常用检查)。需要同事联调时可提供本机个人服。负责人确认合入 `main` 后，由独立打包机读取 `origin/main` 构建共享验收版。正式发布由负责人另行确认进入 `online`。[本机和内网的分工](docs/local-remake-workflow.md#环境与数据) · [内网验收交接](docs/intranet-build-handoff.md)
 
-## 本机启动
+## 仓库目录
 
-1. 双击 [start-remake-backend.bat](scripts/start-remake-backend.bat)。修改 Java 后使用 [restart-remake-backend.bat](scripts/restart-remake-backend.bat)。
-2. 在 Creator 中打开 client 项目，预览 [Remake.scene](client/assets/scenes/Remake.scene)。
-3. 选服、登录后进入主城。需要验证扣费、发奖和双角色交互时使用独立测试库，环境配置见[本机工作流](docs/local-remake-workflow.md)。
+| 目录 | 开发时从哪里找 |
+| --- | --- |
+| [client](client/) | `assets/scripts/features/<模块>` 放页面、Model 和 Controller，`assets/bundles/module/<模块>` 放专用 Prefab 和资源，共用素材在 `assets/bundles/resources`。 |
+| [backend](backend/README.md) | Java 玩法代码在 `src/main/java/com/funsgamex/mxzg`，数据库迁移在 `src/main/resources/db/migration`，隔离回归在 `src/test`。 |
+| [protocol](protocol/game.proto)、[config](config/README.md) | 联网改动先查 `game.proto`，数值改动先查策划源和生成范围。[配置维护](docs/config-pipeline.md) |
+| [tools](tools/)、[client/tools](client/tools/) | 配置导出、协议生成、资源审计和客户端专项检查。 |
+| [scripts](scripts/README.md) | 本机后端与个人服的编译、启停和状态查询。 |
+| [docs](docs/README.md) | 玩法进度、计划、架构和专题。按批次留存的证据在 [docs/validation](docs/validation/README.md)。 |
 
-## 开发约定与检查
-
-开发使用 `hao` 分支，提交、推送与合并 `main` 按当次授权执行。修改前阅读[仓库约定](AGENTS.md)。模块职责见[架构](docs/architecture.md)与[开发约定](docs/development-conventions.md)。
-
-从仓库根目录运行 `node client/tools/check-project.mjs --help` 列出专项。在 `client` 目录运行 `npm run check` 可执行整套检查。后端测试命令和工具路径见[常用检查](docs/handoff.md#常用检查)。
+旧项目工作目录为 `G:/work/FsGame/Demo/mj/program`，用于查原客户端、服务端和策划依据。新版开发工作目录为 `G:/work/FsGame/Project/mxzg`。

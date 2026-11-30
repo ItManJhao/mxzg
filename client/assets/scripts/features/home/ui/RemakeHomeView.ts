@@ -3,6 +3,7 @@
  * 操作反馈转交 UIManager 的全局飘字；原主城背景音乐随本页面装配和释放。
  */
 import { GameLog } from "../../../core/GameLog";
+import { ServerClock } from "../../../core/ServerClock";
 import { _decorator, AudioSource, Button, instantiate, Node, Prefab } from "cc";
 import { AudioPreferences } from "../../../core/AudioPreferences";
 import { ResourceAssetsUtils } from "../../../framework/assets/ResourceAssetsUtils";
@@ -19,9 +20,16 @@ import { CityChromeShell } from "../../city/ui/CityChromeShell";
 import { RemakeConfigUtils } from "../../../config/RemakeConfigUtils";
 import { CityNavigationUtils } from "../../../config/CityNavigationUtils";
 import { EntryGateUtils } from "../../../config/EntryGateUtils";
+import { GameConfig } from "../../../config/GameConfig";
+import { GConfig } from "../../../config/GConfig";
 import type { AccountState } from "../../account/AccountModel";
 import { BagModel } from "../../bag/BagModel";
 import { BagEvent } from "../../bag/utils/BagEvent";
+import { GuildModel } from "../../guild/GuildModel";
+import { GuildWarController } from "../../guild/GuildWarController";
+import { GuildWarModel } from "../../guild/GuildWarModel";
+import { GuildWorldBossController } from "../../guild/GuildWorldBossController";
+import { GuildWorldBossModel } from "../../guild/GuildWorldBossModel";
 import type { HomeActions, HomeView } from "./HomePageBinding";
 
 const { ccclass, property } = _decorator;
@@ -49,6 +57,8 @@ export class RemakeHomeView extends BaseView implements HomeView {
     private extraUnbind: Array<() => void> = [];
     /** 主城内容区当前显示的页面，默认显示地图。 */
     private currentFeature: "city" | "hero" | "bag" | "battle" | "summon" | "market" | "dungeon" | "clan" | "fetter" | "arena" | "tower" = "city";
+    /** 当前覆盖主城地图的公会全屏页，分别开关，最后一个关闭后再恢复地图。 */
+    private readonly guildActivities = new Set<"world-boss" | "guild-war">();
     /** 英雄详情将顶栏右侧资源切到英雄经验，离开时立即复原为钻石。 */
     private showHeroExperience = false;
     /** 主城加载后绑定的循环音源。进入战斗专属页面时停止，关主城时清理。 */
@@ -63,7 +73,7 @@ export class RemakeHomeView extends BaseView implements HomeView {
         }
     }
 
-    /** 切换主城或功能页并刷新底栏选中、音乐和顶栏。英雄详情显示英雄经验。 */
+    /** 切换底栏内容页，刷新主城地图、活动入口、音乐与顶栏。英雄详情显示英雄经验。 */
     showFeature(
         id: "city" | "hero" | "bag" | "battle" | "summon" | "market" | "dungeon" | "clan" | "fetter" | "arena" | "tower",
         showHeroExperience = false,
@@ -72,16 +82,37 @@ export class RemakeHomeView extends BaseView implements HomeView {
         this.currentFeature = id;
         this.showHeroExperience = showHeroExperience;
         this.syncMusic();
-        const cityNode = this.city?.node;
-        if (cityNode?.isValid) {
-            cityNode.active = id === "city";
-        }
+        this.refreshCityVisibility();
         UIManager.instance.closeById("role-profile");
         this.showNotice("");
         this.paintRole();
     }
 
-    /** 主城打开后加载预制体，并在培养页响应英雄经验库存变化。 */
+    /** 记录公会活动的展示期，避免同时开关时提前恢复主城活动组。 */
+    public showGuildActivity(activity: "world-boss" | "guild-war", visible: boolean): void {
+        if (!this.closed) {
+            if (visible) {
+                this.guildActivities.add(activity);
+            } else {
+                this.guildActivities.delete(activity);
+            }
+            this.refreshCityVisibility();
+        }
+    }
+
+    /** 刷新主城专有入口；返回地图时立即重新读取或显示当前赛程。 */
+    private refreshCityVisibility(): void {
+        const cityVisible = this.currentFeature === "city" && this.guildActivities.size === 0;
+        const cityNode = this.city?.node;
+        if (cityNode?.isValid) {
+            cityNode.active = cityVisible;
+        }
+        this.chrome?.setCityExtras(cityVisible);
+        this.refreshWorldBossShortcut();
+        this.syncGuildWarShortcut();
+    }
+
+    /** 打开主城，订阅英雄经验和公会活动状态，按秒刷新入口倒计时。 */
     onOpen(): void {
         this.closed = false;
         this.ownListener(EventDispatcher.instance.on(BagEvent.BagUpdate, this, () => {
@@ -89,6 +120,17 @@ export class RemakeHomeView extends BaseView implements HomeView {
                 this.paintCurrencies();
             }
         }));
+        this.ownListener(EventDispatcher.instance.on("guild.worldboss.schedule", this, this.refreshWorldBossShortcut));
+        this.ownListener(EventDispatcher.instance.on("guild.updated", this, this.syncGuildWarShortcut));
+        this.ownListener(EventDispatcher.instance.on("guild.war.updated", this, this.refreshGuildWarShortcut));
+        const activityTicker = setInterval(() => {
+            this.refreshWorldBossShortcut();
+            if (this.currentFeature === "city" && this.guildActivities.size === 0) {
+                GuildWarController.instance.refreshAtBoundary();
+                this.refreshGuildWarShortcut();
+            }
+        }, 1000);
+        this.ownListener(() => clearInterval(activityTicker));
         this.beginOpen();
         void this.openCity();
     }
@@ -117,6 +159,8 @@ export class RemakeHomeView extends BaseView implements HomeView {
                 onTab: id => this.actions?.openFeature(id),
                 actions: {
                     openActivity: () => this.actions?.openFeature("activity"),
+                    openWorldBoss: () => this.actions?.openFeature("act_clan_boss"),
+                    openGuildWar: () => this.actions?.openFeature("act_clan_gvg"),
                     openMore: () => this.actions?.openFeature("more"),
                     openMail: () => this.actions?.openFeature("mail"),
                     openFriend: () => this.actions?.openFeature("main_friend"),
@@ -125,6 +169,7 @@ export class RemakeHomeView extends BaseView implements HomeView {
                     openChat: () => this.actions?.openFeature("chat"),
                 },
             });
+            this.refreshCityVisibility();
             const avatar = this.chrome.avatar;
             if (!avatar) throw new Error("顶栏头像入口未绑定");
             const openProfile = () => { if (this.role) this.actions?.openFeature("role-profile"); };
@@ -206,6 +251,7 @@ export class RemakeHomeView extends BaseView implements HomeView {
     render(state: AccountState): void {
         this.role = state.role;
         if (!state.role) UIManager.instance.closeById("role-profile");
+        this.syncGuildWarShortcut();
         this.paintRole();
     }
 
@@ -216,7 +262,7 @@ export class RemakeHomeView extends BaseView implements HomeView {
         }
     }
 
-    /** 从统一快照刷新角色资料和当前战力，活动与快捷组只在主城地图显示。 */
+    /** 从统一快照刷新角色资料和战力，并按等级更新世界首领入口及底栏开放状态。 */
     private paintRole(): void {
         const role = this.role;
         if (!role || !this.chrome) return;
@@ -226,7 +272,7 @@ export class RemakeHomeView extends BaseView implements HomeView {
         this.paintCurrencies();
         this.chrome.setPower(role.power === undefined ? "" : String(role.power));
         RolePortraitUtils.paint(this.chrome.avatarFace, this.chrome.avatarBorder, role.basics?.headId, role.basics?.borderId);
-        this.chrome.setCityExtras(this.currentFeature === "city");
+        this.refreshWorldBossShortcut();
         const selectedTab = ["summon", "market", "arena", "tower"].includes(this.currentFeature) ? "city" : this.currentFeature;
         this.chrome.setTabs(["city", "hero", "bag", "battle", "dungeon", "clan", "fetter"].map(id => {
             const gated = id === "dungeon" || id === "clan";
@@ -243,6 +289,74 @@ export class RemakeHomeView extends BaseView implements HomeView {
         this.city?.refreshLocks();
     }
 
+    /** 只在可见主城为达级角色读取赛程，倒计时以校准后的服务器时间为准。 */
+    private refreshWorldBossShortcut(): void {
+        const role = this.role;
+        const chrome = this.chrome;
+        if (this.closed || !chrome || this.currentFeature !== "city" || this.guildActivities.size > 0) {
+            return;
+        }
+        const gate = GameConfig.instance.getConfig(GConfig.OpenCondition, "act_clan_boss");
+        if (!role || !gate || !EntryGateUtils.isEntryOpen(gate, role.level, 0)) {
+            chrome.setWorldBossShortcut(false, "");
+            return;
+        }
+        GuildWorldBossController.instance.refreshCitySchedule();
+        const schedule = GuildWorldBossModel.instance.schedule;
+        const now = ServerClock.instance.nowSeconds();
+        if (!schedule?.eligible || now === null || now >= schedule.nextStageTime) {
+            chrome.setWorldBossShortcut(schedule?.eligible === true, "");
+            return;
+        }
+        if (schedule.stage === "IDLE") {
+            chrome.setWorldBossShortcut(true, "已结束");
+            return;
+        }
+        const time = RemakeHomeView.formatActivityTime(schedule.nextStageTime - now);
+        const caption = schedule.stage === "FORECAST" ? time + "后开启"
+            : (schedule.stage === "CHALLENGE" ? "挑战 " : "掠夺 ") + time + "后结束";
+        chrome.setWorldBossShortcut(true, caption);
+    }
+
+    /** 主城没有遮挡且会籍有效时订阅公会战赛程，其他时候由玩法窗口自行读取。 */
+    private syncGuildWarShortcut(): void {
+        const guild = GuildModel.instance.snapshot?.guild;
+        const gate = GameConfig.instance.getConfig(GConfig.OpenCondition, "act_clan_gvg");
+        const visible = !this.closed && this.currentFeature === "city" && this.guildActivities.size === 0;
+        const guildId = visible && this.role && guild && guild.name === this.role.guildName
+            && gate && EntryGateUtils.isEntryOpen(gate, this.role.level, 0) ? guild.id : null;
+        GuildWarController.instance.setShortcutGuild(guildId);
+        this.refreshGuildWarShortcut();
+    }
+
+    /** 仅当权威回包处于本轮活动日时显示主城公会战入口。 */
+    private refreshGuildWarShortcut(): void {
+        if (this.closed || !this.chrome || this.currentFeature !== "city" || this.guildActivities.size > 0) {
+            return;
+        }
+        const state = GuildWarModel.instance.snapshot;
+        const now = ServerClock.instance.nowSeconds();
+        if (!state || state.guildId !== GuildModel.instance.snapshot?.guild?.id || state.roundStartSeconds === 0
+            || now === null || now >= state.nextStageTime || state.stage === "REST" || state.stage === "LOCKED") {
+            this.chrome.setGuildWarShortcut(false, "");
+            return;
+        }
+        if (state.matchStatus === "MATCHING") {
+            this.chrome.setGuildWarShortcut(true, "匹配中");
+        } else if (state.stage === "FIGHTING") {
+            this.chrome.setGuildWarShortcut(true, "公会战");
+        } else {
+            const phase = state.stage === "PREPARE" ? "编队" : "调整";
+            this.chrome.setGuildWarShortcut(true, phase + " " + RemakeHomeView.formatActivityTime(state.nextStageTime - now));
+        }
+    }
+
+    /** 将活动剩余秒数显示为两位一组的时、分、秒。 */
+    private static formatActivityTime(seconds: number): string {
+        return [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
+            .map(part => String(part).padStart(2, "0")).join(":");
+    }
+
     /** 顶栏按旧界面缩写大额资源；不影响账号／背包中的原始余额。 */
     private paintCurrencies(): void {
         if (this.role && this.chrome) {
@@ -251,10 +365,12 @@ export class RemakeHomeView extends BaseView implements HomeView {
         }
     }
 
-    /** 主城退出时停止场景音乐、关闭资料弹窗并解除头像、货币按钮和子页面监听。 */
+    /** 退出主城时归还公会战订阅，结束倒计时、音乐和导航按钮监听。 */
     onClose(): void {
         if (this.closed) return;
         this.closed = true;
+        this.guildActivities.clear();
+        GuildWarController.instance.setShortcutGuild(null);
         if (this.musicSource) {
             AudioPreferences.stopMusic(this.musicSource);
             this.musicSource = null;

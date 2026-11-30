@@ -234,11 +234,11 @@
       "inspector": "Creator 393×852 双角色实际预览核对 2/15、两项成员数据及关闭回大厅；不代替真机及满员滚动验收。"
     },
     "client/assets/bundles/module/guild/prefabs/GuildMemberCell.prefab": {
-      "sha256": "2e5d796a74acc59081f5a3294376ece62bea9e2e40374de00c41514e1d20a64e",
-      "date": "2026-11-24",
+      "sha256": "a398be2d7bce6dada2ddbb1af5277ff01f431a1776aaa710adaf2189e41cb56b",
+      "date": "2026-11-30",
       "status": "实际预览通过",
-      "scope": "成员格显示真实头像、等级、职务和战力；本人使用黄色原版底图。未实现的在线和贡献不显示。",
-      "inspector": "Creator 双角色预览核对战力一致与本人换行时高亮正确；专项覆盖真实零与复用清理。"
+      "scope": "393×852 预览实操升为副会长、降为成员，核对列表职位更新和反馈。",
+      "inspector": "Creator 浏览器独立服，验收限上述操作与尺寸。"
     },
     "client/assets/bundles/module/hero/prefabs/FirstSummonView.prefab": {
       "sha256": "e5b072de61972569fe9c6d050198e54f2b4fa62b8a4340121a83c3be9e026313",
@@ -255,11 +255,11 @@
       "inspector": "仅限布阵窗口本机浏览器预览，未签收真机和 Inspector。"
     },
     "client/assets/bundles/module/hero/prefabs/FormationView.prefab": {
-      "sha256": "87e060d1a0224ad75eaa04e077b636e89b56a32abbcf2b11d46b918ac5bdf892",
-      "date": "2026-11-24",
-      "status": "结构检查通过但视觉待验收",
-      "scope": "同布局前一指纹已在 393×852 Creator 预览通过四列名单、阵位与战力交互。该指纹仅更新常规布阵标题为「阵型调整」，未刷新验看此处文案。",
-      "inspector": "未操作 Creator Inspector，未签收三尺寸和正式包。"
+      "sha256": "e0bb32db30f5a339dd7e73caf99fec350a396b4653fa31a29994f600a1c52d89",
+      "date": "2026-11-30",
+      "status": "实际预览通过",
+      "scope": "393×852 预览验证公会战阵容选将、战力、换路两选项、保存及重连恢复。",
+      "inspector": "Creator 浏览器独立服，验收限上述操作与尺寸。"
     },
     "client/assets/bundles/module/hero/prefabs/HeroAttributeRow.prefab": {
       "sha256": "e70f1740881c32df1ef28d83dea85e3ab15bb115bacda8532ee9b7b47b45fa59",
@@ -346,11 +346,11 @@
       "inspector": "Creator 浏览器和绑定检查，验收范围限本机独立测试服。"
     },
     "client/assets/bundles/module/home/prefabs/CityChromeView.prefab": {
-      "sha256": "b5657ada0049647c0fea9ba185ad3f8b22f9c91b2831fb498f26160bb9ce4570",
-      "date": "2026-11-25",
+      "sha256": "11f6925f4d32be5c0fa2feca2326bb0969267027d7e907f1ca4956d9f071bb03",
+      "date": "2026-11-30",
       "status": "实际预览通过",
-      "scope": "Creator 393×852 竖屏实际点击加号，五个快捷入口同步收放。核对榜单及每日按钮的中间帧，展开后从加号左邻再次打开排行榜。",
-      "inspector": "本机 Creator 浏览器预览，限工具按钮和排行榜入口。"
+      "scope": "Creator 393×852 竖屏复验活动日主城公会战图标及编队时段倒计时。点击从主城进入地图，休赛时图标隐藏。",
+      "inspector": "Creator 浏览器隔离服，范围限主城公会战活动入口。"
     },
     "client/assets/bundles/module/home/prefabs/CityHubView.prefab": {
       "sha256": "c0ec7d6d876592f6ad11c22a4a01b57d02e9ff813fdc27e7a67077168bd75883",
@@ -505,6 +505,83 @@
       "status": "实际预览通过",
       "scope": "通过真实建会达成加入公会成就。顶部横幅显示成就名称，比实际发奖弹窗更上一层，点按可切到成就页。",
       "inspector": "本机 Creator 393×852 竖屏与隔离 WebSocket 服务。"
+    },
+    "client/assets/bundles/module/guild/prefabs/GuildView.prefab": {
+      "sha256": "af14d002533e36a676c616578c0904e153fbbd892fe016d1c119c484d38eb5ed",
+      "date": "2026-11-30",
+      "status": "实际预览通过",
+      "scope": "Creator 393×852 竖屏复验公会大厅中的公会战卡片，休赛时仍可进入并查看规则。",
+      "inspector": "Creator 浏览器隔离服，范围限公会战大厅入口。"
+    },
+    "client/assets/bundles/module/guild/prefabs/GuildWarView.prefab": {
+      "sha256": "4794c6a992ce7864e58b44c462a333575968bde862ea1a04aa5f8e0bab86614c",
+      "date": "2026-11-30",
+      "status": "实际预览通过",
+      "scope": "393×852 隔离服复核结算胜利、双方三路人数与城池损毁。可进入战况，播放完成后返回地图。",
+      "inspector": "Creator 浏览器隔离服，范围限上述尺寸和操作。"
+    },
+    "client/assets/bundles/module/guild/prefabs/GuildWarLineupView.prefab": {
+      "sha256": "11fd441f96ab56e1bad221a77e0e0a1f8a7ed69e3f0ef96380783a63b8cc2054",
+      "date": "2026-11-30",
+      "status": "实际预览通过",
+      "scope": "393×852 预览确认三列居中、完整队伍卡、本人次序与权限提示，实际完成跨路和同路调序。",
+      "inspector": "Creator 浏览器独立服，验收限上述操作与尺寸。"
+    },
+    "client/assets/bundles/module/guild/prefabs/GuildWarLineupCell.prefab": {
+      "sha256": "a4bbc817490ad6df6fc1718fd7fbb5a2eef0420322e87b0b8d98b3803da2a110",
+      "date": "2026-11-30",
+      "status": "实际预览通过",
+      "scope": "393×852 预览核对三路序号、自身高亮、英雄头像和队伍战力。",
+      "inspector": "Creator 浏览器独立服，验收限上述操作与尺寸。"
+    },
+    "client/assets/bundles/module/guild/prefabs/GuildWarHistoryView.prefab": {
+      "sha256": "8bde282e545efa94f0d4df23c463b232d09daf850072f61e11c720313074e185",
+      "date": "2026-11-30",
+      "status": "实际预览通过",
+      "scope": "393×852 复核左路当前对局、双方候战条目和切换历史页，从当前对局打开阵容与回放。",
+      "inspector": "Creator 浏览器隔离服，对抗期。"
+    },
+    "client/assets/bundles/module/guild/prefabs/GuildWarMemberDetailView.prefab": {
+      "sha256": "9f90b8449a69fb5fa5113f1e01c8e118f5938c16a18243df693e328e6add2c6e",
+      "date": "2026-11-30",
+      "status": "实际预览通过",
+      "scope": "393×852 依次查看本人和同会队友的冻结出战详情，核对区服、战力、路序与第 9 助阵位。",
+      "inspector": "Creator 浏览器隔离服，调整期。"
+    },
+    "client/assets/bundles/module/guild/prefabs/GuildWarHistoryCell.prefab": {
+      "sha256": "ad84cb9a2d0f536688e6cbfc11f9303ecc2745fdbd535138b0e623f320d1bc69",
+      "date": "2026-11-30",
+      "status": "实际预览通过",
+      "scope": "393×852 隔离服复核历史行的双方英雄、名称和选中后打开阵容详情。",
+      "inspector": "Creator 浏览器隔离服，范围限上述尺寸和操作。"
+    },
+    "client/assets/bundles/module/guild/prefabs/GuildWarBattleInfoView.prefab": {
+      "sha256": "91a5d253ce27d6601fe3fdb1ab9095e4888e4b2212f6eb432502d8ee9d6487d8",
+      "date": "2026-11-30",
+      "status": "实际预览通过",
+      "scope": "393×852 隔离服预览两队冻结阵容、各自战力和回放入口。",
+      "inspector": "Creator 浏览器隔离服，范围限上述尺寸和操作。"
+    },
+    "client/assets/bundles/module/guild/prefabs/GuildWarBattleHeroCell.prefab": {
+      "sha256": "cf9fcc4bd30426d10a402d36f6c8037bddad0de064799cc0284469921e080c0d",
+      "date": "2026-11-30",
+      "status": "实际预览通过",
+      "scope": "393×852 隔离服预览战报详情中的冻结头像、等级、星级。",
+      "inspector": "Creator 浏览器隔离服，范围限上述尺寸和操作。"
+    },
+    "client/assets/bundles/module/guild/prefabs/GuildWarRewardView.prefab": {
+      "sha256": "64b3ddc9be8be0b0901685f5115cc18a76a98cf6e768f797755e6439fb304cf7",
+      "date": "2026-11-30",
+      "status": "实际预览通过",
+      "scope": "393×852 隔离服实测三格一行的共享宝箱、另一个成员的已开格及本人领取后的状态。",
+      "inspector": "Creator 浏览器隔离服，范围限上述尺寸和操作。"
+    },
+    "client/assets/bundles/module/guild/prefabs/GuildWarRewardCell.prefab": {
+      "sha256": "ade029592482138690434561af8435d632f3c90245ea7cab227d151fd173751a",
+      "date": "2026-11-30",
+      "status": "实际预览通过",
+      "scope": "393×852 隔离服查验未开宝箱与已开物品、实际数量、领取者。",
+      "inspector": "Creator 浏览器隔离服，范围限上述尺寸和操作。"
     }
   },
   "evidenceDirectories": [
@@ -518,6 +595,54 @@
     "client/temp/project-checks"
   ],
   "supersededEntries": [
+    {
+      "path": "client/assets/bundles/module/guild/prefabs/GuildWarHistoryView.prefab",
+      "supersededOn": "2026-11-30",
+      "reason": "战况窗新增实时对局与候战队列。",
+      "record": {
+        "sha256": "e3c9159244dee8dc6701e8db1d4ed82a4fa42b5716907f152d38c9479df36577",
+        "date": "2026-11-30",
+        "status": "实际预览通过",
+        "scope": "393×852 隔离服复核左路战场历史读取、两场连战列表及第二场详情入口。",
+        "inspector": "Creator 浏览器隔离服，范围限上述尺寸和操作。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/home/prefabs/CityChromeView.prefab",
+      "supersededOn": "2026-11-30",
+      "reason": "公会战新增主城活动入口，原验收范围按旧指纹保留。",
+      "record": {
+        "sha256": "8a02737aa204e4fdf54e33d0d75514b06cd454e071e8ec81c5cb08926b6f63d8",
+        "date": "2026-11-30",
+        "status": "实际预览通过",
+        "scope": "Creator 393×852 竖屏，主城右上的世界首领图标下方可见掠夺倒计时，秒数递减。点击进入活动，返回主城后继续显示。",
+        "inspector": "本机 Creator 隔离角色浏览器预览，范围限世界首领图标、倒计时及返回。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/home/prefabs/CityChromeView.prefab",
+      "supersededOn": "2026-11-30",
+      "reason": "世界首领图标增加赛程倒计时，旧入口版本的实测保留原指纹。",
+      "record": {
+        "sha256": "b6da07b9a155548007ca42366d55c84a1f33f255385b7ac012de742ea7c0051a",
+        "date": "2026-11-30",
+        "status": "实际预览通过",
+        "scope": "Creator 393×852 竖屏隔离角色可见主城右上世界首领图标，点击进入当期活动。验收覆盖新增图标及进入行为。",
+        "inspector": "本机 Creator 浏览器预览，主城活动组。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/home/prefabs/CityChromeView.prefab",
+      "supersededOn": "2026-11-30",
+      "reason": "主城新增世界首领入口，原快捷工具栏的验收范围按旧指纹保留。",
+      "record": {
+        "sha256": "b5657ada0049647c0fea9ba185ad3f8b22f9c91b2831fb498f26160bb9ce4570",
+        "date": "2026-11-25",
+        "status": "实际预览通过",
+        "scope": "Creator 393×852 竖屏实际点击加号，五个快捷入口同步收放。核对榜单及每日按钮的中间帧，展开后从加号左邻再次打开排行榜。",
+        "inspector": "本机 Creator 浏览器预览，限工具按钮和排行榜入口。"
+      }
+    },
     {
       "path": "client/assets/bundles/module/guild/prefabs/GuildView.prefab",
       "supersededOn": "2026-11-26",
@@ -1548,6 +1673,54 @@
         "status": "实际预览通过",
         "scope": "名册格恢复右上角等级、星级品质框、金星紫星和高星翼徽。头像按 0.9 倍缩放，格内隐藏元素图标，顶部元素筛选保留。按日服测试图集替换英雄配置使用的 109 张基础头像，出阵和名册沿用同一份资源路径及 UUID。",
         "inspector": "Creator 独立会话竖屏验证了 7 个不同星级样本，并确认名册和出阵加载同一 SpriteFrame；截图保留在 client/temp/project-checks/hero-roster-card-preview.png。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/guild/prefabs/GuildWarView.prefab",
+      "supersededOn": "2026-11-30",
+      "reason": "公会战三路布阵和副会长任免更新，保留上一版验收范围。",
+      "record": {
+        "sha256": "bf79cb0bec0e5df2c1df4084c9bd5243662f7fa080cc699e1b136f4abb3f5e8a",
+        "date": "2026-11-30",
+        "status": "实际预览通过",
+        "scope": "Creator 393×852 竖屏复验三路地图、红蓝城堡、传送门、规则窗和返回公会大厅。活动日显示真实对手和参赛资格，轮空时隐藏对手名牌。",
+        "inspector": "Creator 浏览器双隔离服，抽验休赛、配对和轮空。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/hero/prefabs/FormationView.prefab",
+      "supersededOn": "2026-11-30",
+      "reason": "公会战三路布阵和副会长任免更新，保留上一版验收范围。",
+      "record": {
+        "sha256": "87e060d1a0224ad75eaa04e077b636e89b56a32abbcf2b11d46b918ac5bdf892",
+        "date": "2026-11-24",
+        "status": "结构检查通过但视觉待验收",
+        "scope": "同布局前一指纹已在 393×852 Creator 预览通过四列名单、阵位与战力交互。该指纹仅更新常规布阵标题为「阵型调整」，未刷新验看此处文案。",
+        "inspector": "未操作 Creator Inspector，未签收三尺寸和正式包。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/guild/prefabs/GuildMemberCell.prefab",
+      "supersededOn": "2026-11-30",
+      "reason": "公会战三路布阵和副会长任免更新，保留上一版验收范围。",
+      "record": {
+        "sha256": "2e5d796a74acc59081f5a3294376ece62bea9e2e40374de00c41514e1d20a64e",
+        "date": "2026-11-24",
+        "status": "实际预览通过",
+        "scope": "成员格显示真实头像、等级、职务和战力；本人使用黄色原版底图。未实现的在线和贡献不显示。",
+        "inspector": "Creator 双角色预览核对战力一致与本人换行时高亮正确；专项覆盖真实零与复用清理。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/guild/prefabs/GuildWarView.prefab",
+      "supersededOn": "2026-11-30",
+      "reason": "公会战地图新增三路战况、胜负与战果宝箱，保留上一版独立验收范围。",
+      "record": {
+        "sha256": "c4f1f39fb9be56ebcdf4a489b7bcc609320bd4c6d5bca66586d6ac68a6799a43",
+        "date": "2026-11-30",
+        "status": "实际预览通过",
+        "scope": "393×852 预览对照备战、调整两阶段的地图，确认己方队伍数、本人路线、按钮和完整提示。",
+        "inspector": "Creator 浏览器独立服，验收限上述操作与尺寸。"
       }
     }
   ]

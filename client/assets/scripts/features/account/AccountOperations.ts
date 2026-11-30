@@ -22,6 +22,11 @@ export class AccountOperations {
         return this.service.authenticated(token => this.socket.requestFrame(token, name, body));
     }
 
+    /** 提交回执已到而资产快照迟到时，重新鉴权读取当前角色的统一首包。 */
+    public refreshSnapshot(): Promise<void> {
+        return this.service.authenticated(token => this.socket.refreshSnapshot(token));
+    }
+
     /**
      * 为本次点击生成请求编号，把匹配的成功回包交给模块 onNotify，失败交给发起模块。
      * @param validate 有额外对应字段的协议可核对本次选择，例如升级的英雄实例。

@@ -49,6 +49,8 @@ const POWER_DEBOUNCE_SECONDS = 0.08;
 
 /** 服务端编号 9 是独立助战位，切换阵型时不参与普通格的序位映射。 */
 const ASSISTANCE_POSITION = 9;
+/** 路线编号从左到右为 1～3，与公会战的地图顺序一致。 */
+const ROAD_NAMES = ["左路", "中路", "右路"] as const;
 /** 应用可注入关闭结果，保存成功仍留在编辑页供核对服务端同步。 */
 export interface FormationRequest {
     /** 关闭结果；只有本次出战草稿被服务端确认后才返回true。 */
@@ -57,16 +59,20 @@ export interface FormationRequest {
     closeAfterSave?: boolean;
     /** 其他玩法的显示标题，主线沿用预制体标题。 */
     title?: string;
+    /** 三路玩法可打开原有选路控件。默认路线来自调用方当轮快照，说明显示在顶部。 */
+    roadSelection?: Readonly<{ initialRoad: number; requirement: string }>;
     /** 其他玩法提供自己的已确认阵容和保存入口，主线使用原统一快照。 */
     formation?: {
         /** 返回当前玩法已同步的阵容和可用格位。 */
         read(): MainFormation | null;
-        /** 将独立草稿交给所属玩法，收到确认后给出结果。 */
-        save(draft: Omit<FormationSaveRequest, "requestId">, done: (success: boolean) => void): void;
+        /** 将独立草稿和可选路线交给所属玩法，收到确认后给出结果。 */
+        save(draft: Omit<FormationSaveRequest, "requestId">, done: (success: boolean) => void, road?: number): void;
         /** 独立玩法可提供已核验的借将，普通阵容和拥有名册不读该实例。 */
         additionalHero?(): OwnedHero | undefined;
         /** 玩法已确认的可选借将列表，由其控制器持有真实借用记录。 */
         additionalHeroes?(): readonly OwnedHero[];
+        /** 可选的拥有英雄准入规则，用于按玩法资格过滤可选队员。 */
+        allowOwnedHero?(hero: OwnedHero): boolean;
         /** 各玩法提供的当前英雄状态。已上阵也可通过点击撤下损耗或不符合条件的英雄。 */
         heroState?(hero: OwnedHero): Readonly<{ canDeploy: boolean; caption: string }>;
         /** 同时上场的借将上限；省略时由玩法服务端按自身规则校验。 */
@@ -121,6 +127,16 @@ export class FormationView extends BaseView<FormationRequest> {
     @property(Button) formationButton: Button | null = null;
     /** 当前草稿阵型编号，不推算解锁。 */
     @property(Label) formationLabel: Label | null = null;
+    /** 可选的换路按钮，只为配置了三条路线的出阵窗启用。 */
+    @property(Button) private roadButton: Button | null = null;
+    /** 换路菜单容器，默认关闭，选择或提交时收起。 */
+    @property(Node) private roadOptions: Node | null = null;
+    /** 两个替代路线按钮，当前路线从选项中排除。 */
+    @property([Button]) private roadOptionButtons: Button[] = [];
+    /** 两个替代路线名称，顺序与按钮一致。 */
+    @property([Label]) private roadOptionLabels: Label[] = [];
+    /** 当前所选路线说明，普通出阵窗口隐藏。 */
+    @property(Label) private roadLabel: Label | null = null;
     /** 面板设计尺寸与锚点。 */
     @property(UITransform) panelBounds: UITransform | null = null;
     /** 最大屏宽占比。 */
@@ -160,6 +176,8 @@ export class FormationView extends BaseView<FormationRequest> {
     private done = false;
     /** 本页已点击出战，当前草稿在保存期间保持不变，等待服务器阵容确认。 */
     private submittedForBattle = false;
+    /** 当前草稿路线编号 1～3，普通出阵或关闭时为空。 */
+    private selectedRoad: number | undefined;
 
     /** 校验静态绑定，从快照建立草稿并监听本轮战力预览。 */
     public onOpen(args?: FormationRequest): void {
@@ -168,6 +186,7 @@ export class FormationView extends BaseView<FormationRequest> {
         this.submittedForBattle = false;
         this.closed = false;
         this.elem = 0;
+        this.selectedRoad = args?.roadSelection?.initialRoad;
         const fields = { closeButton: this.closeButton, confirmButton: this.confirmButton, confirmText: this.confirmText,
             titleLabel: this.titleLabel, tipLabel: this.tipLabel, countLabel: this.countLabel, powerLabel: this.powerLabel,
             teamBonusLabel: this.teamBonusLabel,
@@ -179,6 +198,15 @@ export class FormationView extends BaseView<FormationRequest> {
         }
         if (this.elementButtons.length !== 6 || this.slots.length !== 9 ||
                 new Set(this.slots.map(slot => slot.position)).size !== 9) throw new Error("阵容预制体筛选或九槽绑定无效");
+        if (args?.roadSelection && (!this.roadButton || !this.roadOptions || !this.roadLabel
+                || this.roadOptionButtons.length !== 2 || this.roadOptionLabels.length !== 2
+                || ![1, 2, 3].includes(args.roadSelection.initialRoad))) {
+            throw new Error("出阵预制体的路线设置或绑定无效");
+        }
+        if (this.roadButton && this.roadLabel && this.roadOptions) {
+            this.roadButton.node.active = this.roadLabel.node.active = this.selectedRoad !== undefined;
+            this.roadOptions.active = false;
+        }
         this.slots.forEach(slot => slot.validateBindings());
         this.heroScroll!.validateBindings();
         const cell = (this.heroScroll!.list.cellPrefab!.data as Node).getComponent(HeroIconCellView);
@@ -229,7 +257,7 @@ export class FormationView extends BaseView<FormationRequest> {
         this.saves = saves;
     }
 
-    /** 绑定出阵、阵型、元素抑制及站位输入，关页时仅从有效的原节点解绑。 */
+    /** 绑定出阵、阵型、元素抑制、站位与可选路线输入，关闭时清理监听。 */
     private bindControls(): void {
         const bind = (button: Button, run: () => void) => {
             const node = button.node;
@@ -244,6 +272,10 @@ export class FormationView extends BaseView<FormationRequest> {
         bind(this.confirmButton!, () => this.saveDraft());
         bind(this.formationButton!, () => this.openMatrix());
         bind(this.elementBonusButton!, () => this.openElementBonus());
+        if (this.selectedRoad !== undefined) {
+            bind(this.roadButton!, () => this.toggleRoadOptions());
+            this.roadOptionButtons.forEach((button, index) => bind(button, () => this.chooseRoad(index)));
+        }
         this.elementButtons.forEach((button, index) => bind(button, () => {
             this.elem = index;
             this.paint();
@@ -265,7 +297,41 @@ export class FormationView extends BaseView<FormationRequest> {
         });
     }
 
-    /** 同版本更新保留有效草稿并清除失效借将；阵容换版时按当前保存状态重新加载。 */
+    /** 打开或收起换路菜单，菜单只显示当前路线以外的两条。 */
+    private toggleRoadOptions(): void {
+        if (!this.editable() || !this.roadOptions) {
+            return;
+        }
+        const roads = [1, 2, 3].filter(road => road !== this.selectedRoad);
+        this.roadOptionLabels.forEach((label, index) => {
+            label.string = "往" + ROAD_NAMES[roads[index] - 1];
+        });
+        this.roadOptions.active = !this.roadOptions.active;
+    }
+
+    /** 选路仅更新本页草稿，最终保存时与阵容一起交给所属玩法。 */
+    private chooseRoad(index: number): void {
+        if (!this.editable() || !this.roadOptions?.active) {
+            return;
+        }
+        this.selectedRoad = [1, 2, 3].filter(road => road !== this.selectedRoad)[index];
+        this.roadOptions.active = false;
+        this.paintRoad();
+    }
+
+    /** 绘制当前路线并同步路线控件的保存忙碌态。 */
+    private paintRoad(): void {
+        if (this.selectedRoad === undefined || !this.roadButton || !this.roadLabel || !this.roadOptions) {
+            return;
+        }
+        this.roadLabel.string = "当前路线：" + ROAD_NAMES[this.selectedRoad - 1];
+        this.roadButton.interactable = this.editable();
+        if (!this.roadButton.interactable) {
+            this.roadOptions.active = false;
+        }
+    }
+
+    /** 同版本更新保留具备资格的草稿队员，阵容换版时读取当前已确认站位。 */
     private onAssetsChanged(): void {
         if (this.closed) return;
         const current = this.currentFormation();
@@ -281,8 +347,9 @@ export class FormationView extends BaseView<FormationRequest> {
         } else if (current) {
             const option = current.options?.find(row => row.formationId === this.state.formationId);
             const heroes = this.formationHeroes();
-            const canBorrow = this.args?.formation?.additionalHero || this.args?.formation?.additionalHeroes;
-            const lineup = canBorrow ? {
+            const source = this.args?.formation;
+            const canChangeRoster = source?.additionalHero || source?.additionalHeroes || source?.allowOwnedHero;
+            const lineup = canChangeRoster ? {
                 ...this.state.lineup,
                 slots: this.state.lineup.slots.filter(slot => heroes.some(hero => hero.id === slot.heroId)),
             } : this.state.lineup;
@@ -347,7 +414,7 @@ export class FormationView extends BaseView<FormationRequest> {
                         this.reload();
                     }
                 }
-            });
+            }, this.selectedRoad);
             return;
         }
         this.submittedForBattle = !!this.args?.closeAfterSave;
@@ -358,7 +425,8 @@ export class FormationView extends BaseView<FormationRequest> {
     public render(state: FormationState): void {
         this.cancelSlotGesture();
         this.state = state;
-        this.tipLabel!.string = state.message || "点击选择英雄，拖动换位";
+        this.tipLabel!.string = state.message || this.args?.roadSelection?.requirement || "点击选择英雄，拖动换位";
+        this.paintRoad();
         this.countLabel!.string = "已上阵 " + state.lineup.slots.length + " / " + (state.openPositions?.length ?? 0);
         this.refreshDraftPower(state);
         this.paintElementBonus(state);
@@ -471,32 +539,39 @@ export class FormationView extends BaseView<FormationRequest> {
         this.elementDialog = null;
         this.lastElementIssue = "";
         this.submittedForBattle = false;
+        this.selectedRoad = undefined;
         EventDispatcher.instance.offTarget(this);
         if (!this.done) {
             this.done = true;
             this.args?.complete(false);
         }
     }
-    /** 仅从唯一快照复制草稿；未同步允许位置时不开放编辑。 */
+    /** 从唯一快照复制具备本玩法资格的阵容，未同步允许位置时暂缓编辑。 */
     private reload(message = ""): void {
         const current = this.currentFormation();
         const option = current?.options?.find(row => row.formationId === current.formationId);
         if (!current || !option) {
             this.state = {...this.state, busy: true, message: "阵型配置尚未同步，请等待连接恢复"};
         } else {
+            const heroes = this.formationHeroes();
+            const eligible = this.args?.formation?.allowOwnedHero
+                ? current.slots.filter(slot => heroes.some(hero => hero.id === slot.heroId))
+                : current.slots;
             this.state = {
-                heroes: this.formationHeroes(), formationId: current.formationId,
+                heroes, formationId: current.formationId,
                 openPositions: option.openPositions, unlockedIds: current.unlockedIds,
-                lineup: {version: current.version, slots: current.slots.map(slot => ({...slot}))}, busy: false, message
+                lineup: {version: current.version, slots: eligible.map(slot => ({...slot}))}, busy: false, message
             };
         }
         this.paint();
     }
 
-    /** 只在本页草稿合并借将，普通阵容继续使用角色的唯一拥有名册。 */
+    /** 从拥有名册筛选符合玩法条件的角色，必要时合并已核验的借将。 */
     private formationHeroes(): FormationState["heroes"] {
-        const owned = this.roster.snapshot.heroes;
-        const borrowed = this.borrowedHeroes().filter(row => !owned.some(hero => hero.id === row.id));
+        const roster = this.roster.snapshot.heroes;
+        const allow = this.args?.formation?.allowOwnedHero;
+        const owned = allow ? roster.filter(hero => allow(hero)) : roster;
+        const borrowed = this.borrowedHeroes().filter(row => !roster.some(hero => hero.id === row.id));
         return borrowed.length ? [...borrowed, ...owned] : owned;
     }
 

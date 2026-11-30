@@ -1,6 +1,6 @@
 # 文档索引
 
-排期与验收条件看[项目总计划](restructuring-plan.md)，已开放范围、实测结果和缺口看[开发进度](development-progress.md)。接手代码或搭建测试环境看[开发交接](handoff.md)和[仓库约定](../AGENTS.md)。
+本机开始一个玩法时，先看[项目总计划](restructuring-plan.md)选定范围，在[开发进度](development-progress.md)核对已接通的行为，再按[开发交接](handoff.md)定位代码。启动本机后端、选择个人服或准备隔离库见[开发机工作流](local-remake-workflow.md)。进入共享验收阶段再看[内网交接](intranet-build-handoff.md)。
 
 ## 按任务查阅
 
@@ -16,8 +16,8 @@
 | 界面、弹窗与列表 | [Prefab 与弹窗](prefab-layout.md)、[虚拟列表](super-scroll-authoring.md)、[全局反馈](architecture.md#全局反馈与开发入口) |
 | 主线和战斗 | [里程碑](main-chapter-milestone.md)、[战斗布局](battle-prefab-layout.md)、[统计](battle-statistics.md)、[待复验问题](battle-known-issues.md) |
 | 挂机与奖励 | [领取事务](main-chapter-idle-settlement.md)、[收益规则](idle-reward-rules.md)、[活动控制](idle-activity-maintenance.md)、[通用奖励与确认](reward-feedback.md) |
-| 公会 | [建会、成员、公告与大厅](guild-membership.md)、[公会业务协议](network-contract.md#公会成员与申请) |
-| 副本大厅与竞技场 | [五类日常副本](network-contract.md#日常副本)、[幻境之塔](network-contract.md#幻境之塔)、[竞技场](network-contract.md#竞技场) |
+| 公会 | [建会、成员与大厅](guild-membership.md)、[商店与捐献](network-contract.md#公会成员与申请)、[科技升级与战斗加成](network-contract.md#公会科技)、[公会副本及后续计划](restructuring-plan.md#公会扩展) |
+| 副本大厅与竞技场 | [五类日常副本](network-contract.md#日常副本)、[幻境之塔](network-contract.md#幻境之塔)、[永恒梦境](network-contract.md#永恒梦境)、[勇者试炼](network-contract.md#勇者试炼)、[彩虹圣殿](network-contract.md#彩虹圣殿)、[竞技场](network-contract.md#竞技场) |
 | VIP 等级与领奖 | [契约任务、累计条件与回包](network-contract.md#vip-契约任务) |
 | 配置、资源和构建 | [配置生成](config-pipeline.md)、[加载与缓存](staged-resource-loading.md)、[自动图集](bag-auto-atlas.md) |
 | 内网打包机 | [Windows 打包机交接与发布流程](intranet-build-handoff.md) |

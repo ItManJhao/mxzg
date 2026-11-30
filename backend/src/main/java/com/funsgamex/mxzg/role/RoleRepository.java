@@ -1,5 +1,5 @@
 /**
- * 角色持久化入口：提供身份读取、写事务角色锁和钱包余额保护。
+ * 角色持久化入口：提供身份读取、角色写锁、活动采样时间和钱包余额保护。
  * 可信奖励调用方提供外层事务；金币/钻石入账在真实角色行锁内分别精确相加后一次保存。
  * 所有钱包写入继续复用AssetSyncService的同事务版本及提交后通知，不创建独立发奖事务。
  */
@@ -303,5 +303,19 @@ public class RoleRepository {
     public void recordLogin(String roleId,long now) {
         if(now<=0)throw new IllegalArgumentException("登录时间无效");sync.requireTransaction();
         if(jdbc.update("UPDATE game_role SET last_login_at_seconds=? WHERE id=? AND last_login_at_seconds<?",now,roleId,now)>0)sync.changed(roleId);
+    }
+
+    /**
+     * 保存已鉴权角色的最近活动 Unix 秒，供公会战匹配按活跃度筛选。
+     * 数据库比较保证旧连接或校时前的记录不能覆盖新值。该字段不进入资产快照，不递增资产版本。
+     * @param roleId 已经由登录流程或连接鉴权确认的角色
+     * @param nowSeconds 服务器游戏时钟的 Unix 秒
+     */
+    public void recordActivity(String roleId, long nowSeconds) {
+        if (nowSeconds <= 0) {
+            throw new IllegalArgumentException("角色活动时间无效");
+        }
+        jdbc.update("UPDATE game_role SET last_active_at_seconds=? WHERE id=? AND last_active_at_seconds<?",
+                nowSeconds, roleId, nowSeconds);
     }
 }

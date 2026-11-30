@@ -8,17 +8,21 @@ public final class HeroBattleReplayUtils {
     /** 工具类不保存跨场状态。 */
     private HeroBattleReplayUtils() {}
 
-    /** 核对阵容、逐回合先手和普通顺序及全队胜负；续战允许对应玩法携带阵亡单位。 */
+    /** 校验阵容、生命、回合与公会战回合开始的助战换位。 */
     public static void validate(HeroBattleChapterScenario.Result report) {
         boolean dailyDungeon = report.scenario().matches("dungeon:(gold|experience|hero|fetter|spirit):[1-9][0-9]{0,9}");
         boolean tower = report.scenario().matches("tower:[1-9][0-9]{0,9}");
         boolean dreamland = report.scenario().matches("dreamland:[1-9][0-9]{0,9}");
         boolean trial = report.scenario().matches("trial:[1-3]:(?:[1235679]|1[01345789])");
         boolean rainbow = report.scenario().matches("rainbow:[1-3]:(?:[1-9][0-9]{0,2}|1000)");
+        boolean guildDungeon = report.scenario().matches("guild-dungeon:(?:[1-9][0-9]?|1[0-9]{2}|2[01][0-9]|220)");
+        boolean worldBoss = report.scenario().matches("world-boss:(?:[1-9]|1[0-5])");
+        boolean worldBossPlunder = report.scenario().matches("world-boss-plunder:(?:[1-9]|1[0-5])");
+        boolean guildWar = report.scenario().matches("guild-war:[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}");
         boolean robotArena = report.scenario().matches("arena:(?:[1-9]|1[0-9]|2[0-4])");
         boolean playerArena = report.scenario().matches("arena:pvp:[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}");
         boolean indexed = indexedScenario(report.scenario()) || dailyDungeon || tower || robotArena || playerArena
-                || dreamland || trial || rainbow;
+                || dreamland || trial || rainbow || guildDungeon || worldBoss || worldBossPlunder || guildWar;
         int maxRounds = robotArena || playerArena ? HeroBattleRoundUtils.ARENA_MAX_ROUNDS
                 : dreamland ? HeroBattleRoundUtils.DREAMLAND_MAX_ROUNDS : HeroBattleRoundUtils.MAX_ROUNDS;
         if ((!indexed && !Set.of("main:1:1:1", "main:1:1:2", "main:1:1:3", "audit:duel", "audit:charm", "audit:charm-death", "audit:teams", "audit:control-teams", "audit:frozen", "audit:nanako", "audit:dark-cutter-bleed", "audit:round-limit").contains(report.scenario()))
@@ -26,19 +30,23 @@ public final class HeroBattleReplayUtils {
             throw new IllegalArgumentException("战斗回放场景或回合范围无效");
         }
         var health = trial ? HeroBattleChapterScenario.EntryHealth.TRIAL
+                : guildWar ? HeroBattleChapterScenario.EntryHealth.GUILD_WAR
                 : dreamland ? HeroBattleChapterScenario.EntryHealth.DREAMLAND
                 : HeroBattleChapterScenario.EntryHealth.FRESH;
         var units = HeroBattleChapterScenario.roster(report.initial(), health);
-        if (dailyDungeon || tower || robotArena || dreamland || rainbow) {
+        if (dailyDungeon || tower || robotArena || dreamland || rainbow || guildDungeon || worldBoss) {
             long defenders = units.stream().filter(unit -> unit.faction() == 2).count();
-            if (defenders != (robotArena ? 4 : 6)) {
+            int expectedDefenders = guildDungeon ? 1 : worldBoss ? 2 : robotArena ? 4 : 6;
+            if (defenders != expectedDefenders) {
                 throw new IllegalArgumentException("配置化战报缺少原守军");
             }
         }
         if (!indexed && !Set.of("audit:charm", "audit:charm-death", "audit:teams", "audit:control-teams", "audit:frozen", "main:1:1:3").contains(report.scenario()) && units.size() != 2) {
             throw new IllegalArgumentException("该战斗来源未开放多单位");
         }
-        if (indexed && units.stream().anyMatch(unit -> unit.id() != unit.position() + (unit.faction() == 2 ? 8 : 0))) {
+        if (indexed && units.stream().anyMatch(unit -> unit.id() != (guildWar
+                ? HeroBattleChapterScenario.guildWarUnitId(unit.faction(), unit.position())
+                : unit.position() + (unit.faction() == 2 ? 8 : 0)))) {
             throw new IllegalArgumentException("配置化战报名册身份与站位不一致");
         }
         if (report.scenario().equals("main:1:1:3")) {
@@ -56,7 +64,13 @@ public final class HeroBattleReplayUtils {
             }
         }
         var hp = new LinkedHashMap<Integer, Long>();
-        units.forEach(unit -> hp.put(unit.id(), unit.opening().hp()));
+        var positions = new LinkedHashMap<Integer, Integer>();
+        var factions = new LinkedHashMap<Integer, Integer>();
+        units.forEach(unit -> {
+            hp.put(unit.id(), unit.opening().hp());
+            positions.put(unit.id(), unit.position());
+            factions.put(unit.id(), unit.faction());
+        });
         var speeds = new HashMap<Integer, HeroBattleAttributeState>();
         var initialSpeeds = new HashMap<Integer, Long>();
         units.forEach(unit -> initialSpeeds.put(unit.id(), unit.opening().speed()));
@@ -78,14 +92,13 @@ public final class HeroBattleReplayUtils {
             }
             boolean roundStart = frame.round() != lastRound;
             if (roundStart) {
-                skipDead(remaining, hp);
+                skipUnavailable(remaining, hp, positions, factions, guildWar);
                 if (frame.sourceId() != 0 || !remaining.isEmpty()) {
                     throw new IllegalArgumentException("战斗缺少回合开始或单位出手");
                 }
                 lastRound = frame.round();
-                units.forEach(unit -> remaining.add(unit.id()));
             } else {
-                skipDead(remaining, hp);
+                skipUnavailable(remaining, hp, positions, factions, guildWar);
                 if (remaining.isEmpty() || frame.sourceId() != remaining.removeFirst()) {
                     throw new IllegalArgumentException("战斗出手乱序、重复或死亡单位出手");
                 }
@@ -101,7 +114,12 @@ public final class HeroBattleReplayUtils {
             // 治疗与伤害必须按原执行顺序重放，分开遍历会丢失同一招的中间血量。
             for (var event : frame.trace()) {
                 updateSpeed(event, units, speeds, speedBuffs);
-                if (event.kind().equals("damage")) {
+                if (event.kind().equals("helper-enter")) {
+                    if (!guildWar || !roundStart) {
+                        throw new IllegalArgumentException("助战英雄必须在公会战回合开始时换位");
+                    }
+                    verifyHelperEntry(event, hp, positions, factions);
+                } else if (event.kind().equals("damage")) {
                     var hit = event.damage();
                     if (hit == null || hit.actual() > 0 || !hp.containsKey(hit.targetId())) {
                         throw new IllegalArgumentException("战斗伤害目标或符号无效");
@@ -137,11 +155,14 @@ public final class HeroBattleReplayUtils {
                     HeroBattleRoundUtils.NORMAL_SKILL_ENERGY, hp));
             }
             if (roundStart) {
-                order = HeroBattleSkillUtils.turnOrder(units, lastRound, speed);
+                var deployed = units.stream().filter(unit -> positions.get(unit.id()) != HeroBattleChapterScenario.RESERVE_POSITION)
+                        .toList();
+                deployed.forEach(unit -> remaining.add(unit.id()));
+                order = HeroBattleSkillUtils.turnOrder(deployed, lastRound, speed);
             }
             remaining.sort(order);
         }
-        skipDead(remaining, hp);
+        skipUnavailable(remaining, hp, positions, factions, guildWar);
         if (HeroBattleChapterScenario.outcome(units, hp, 0) == HeroBattleRoundUtils.Outcome.ONGOING
             && !remaining.isEmpty()) {
             throw new IllegalArgumentException("最终回合仍缺存活单位出手");
@@ -152,6 +173,24 @@ public final class HeroBattleReplayUtils {
             || report.outcome() == HeroBattleRoundUtils.Outcome.ONGOING) {
             throw new IllegalArgumentException("战斗最终结果不一致");
         }
+    }
+
+    /** 助战必须是活的第九位，只能和同队最低阵亡普通位互换。 */
+    private static void verifyHelperEntry(HeroBattleHealingExecutor.Trace event, Map<Integer, Long> hp,
+                                          Map<Integer, Integer> positions, Map<Integer, Integer> factions) {
+        int source = event.sourceId();
+        int target = event.targetId();
+        int former = positions.get(target);
+        int reserve = HeroBattleChapterScenario.RESERVE_POSITION;
+        boolean earlierFallen = positions.entrySet().stream().anyMatch(entry -> entry.getValue() < former
+                && factions.get(entry.getKey()).equals(factions.get(source)) && hp.get(entry.getKey()) == 0);
+        if (event.configId() != 13_000_001 || positions.get(source) != reserve || hp.get(source) <= 0
+                || former >= reserve || hp.get(target) != 0 || !factions.get(source).equals(factions.get(target))
+                || earlierFallen) {
+            throw new IllegalArgumentException("助战战报换位与实际存活队伍不一致");
+        }
+        positions.put(source, former);
+        positions.put(target, reserve);
     }
 
     /** 回放内部速度实例的原目标、属性编号及增量，供移除时精确撤回。 */
@@ -199,9 +238,17 @@ public final class HeroBattleReplayUtils {
         return index <= 4_294_967_295L;
     }
 
-    /** 跳过排在最前的死亡单位，与执行器只消费当前待出手位的规则一致。 */
-    private static void skipDead(List<Integer> remaining, Map<Integer, Long> hp) {
-        while (!remaining.isEmpty() && hp.get(remaining.getFirst()) == 0) {
+    /** 跳过阵亡单位，以及等待敌方替补进场而无目标的普通单位。 */
+    private static void skipUnavailable(List<Integer> remaining, Map<Integer, Long> hp,
+                                        Map<Integer, Integer> positions, Map<Integer, Integer> factions,
+                                        boolean guildWar) {
+        while (!remaining.isEmpty()) {
+            int actor = remaining.getFirst();
+            if (hp.get(actor) > 0 && (!guildWar || hp.entrySet().stream().anyMatch(entry -> entry.getValue() > 0
+                    && !factions.get(entry.getKey()).equals(factions.get(actor))
+                    && positions.get(entry.getKey()) != HeroBattleChapterScenario.RESERVE_POSITION))) {
+                break;
+            }
             remaining.removeFirst();
         }
     }

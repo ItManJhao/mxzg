@@ -10,7 +10,7 @@
 
 ## 在开发机清个人服
 
-1. 将包含本工具的 `main` 更新合入开发机使用的分支。工具在仓库的 `scripts/server-reset/`。先用 `backend/dev.ps1 personal` 成功启动过目标个人服，确保本机已有该服的数据库和 `server.p12`。首次配置时，从仓库根目录在 PowerShell 执行：
+1. 在开发机的 `hao` 工作树使用本目录的工具。目标个人服应已初始化，机器上应有该服的数据库和 `server.p12`。首次配置时，在仓库根目录打开 PowerShell 并执行以下命令。
 
    ```powershell
    Set-Location .\scripts\server-reset
@@ -28,8 +28,8 @@
    .\Reset-GameServer.ps1 -Config .\reset.json -Preview
    ```
 
-4. 双击工具目录的 `Reset.cmd`，核对目标后输入完整的区服 ID，例如 `dev-hao`。若个人服正在运行，在**原来的个人服终端**按 `Ctrl+C`。清档窗口会等待端口和数据库文件释放，最多两分钟。每台开发机可为自己的 `Reset.cmd` 创建桌面快捷方式。
-5. 清档成功后，当前窗口会调用开发机原有的 `backend/dev.ps1 personal` 编译并启动个人服。按提示输入本机证书口令，保持该窗口运行。打开共享 H5，选择自己的个人服，登录后核对角色重新开始。使用原有 ID 和地址时，选服目录中的个人服条目继续有效。
+4. 若个人服正在运行，先按实际启动方式停服。Hao 的桌面入口启动的是后台 JAR，请使用 [stop-dev-hao.cmd](../stop-dev-hao.cmd)。使用 `backend/dev.ps1 personal` 前台启动的实例，请在原终端按 `Ctrl+C`。随后双击工具目录的 `Reset.cmd`，核对目标后输入完整的区服 ID，例如 `dev-hao`。清档窗口最多等待两分钟，直到端口和数据库文件都已释放。
+5. 清档成功后，当前窗口会调用 `backend/dev.ps1 personal` 前台编译并启动个人服。按提示输入本机证书口令，保持该窗口运行。打开共享 H5，选择自己的个人服，登录后核对角色重新开始。Hao 需要切回桌面后台 JAR 时，先在这个前台窗口按 `Ctrl+C`，再用 [update-dev-hao.cmd](../update-dev-hao.cmd) 编译并启动同一工作树的版本。
 
 工具使用 JDK 21 和与该 H2 数据库匹配的 JDBC 驱动。个人环境自动查找失败时，可在自己的 `reset.json` 增加 `javaPath` 和 `h2Jar`，填写本机 JDK 21 的 `bin/java.exe` 和项目对应版本的 `h2-版本.jar` 两个文件的绝对路径，重新执行预览。
 

@@ -108,7 +108,7 @@ Cell在有限池内重绑到当前数据索引，换Prefab时重建。BagItemVie
 
 接到**背包**时，还必须保留 BagItemView 及 `button/frame/icon/count/selectMark` 绑定，frame/icon 有 Sprite。可以复制现有 Cell 制作变体再拖到 SuperContent.cellPrefab；不需要改背包列表逻辑。缺字段会报具体节点/字段，不能用普通图片 Prefab 冒充已兼容的背包 Cell。
 
-2026-10-30 MVC 迁移后旧 `?bag=old`/Main 背包入口已退役，只提示使用 Remake；BagView 不再读取 GameStore/WireSession。运行数据只有 BagModel，业务入口只有 BagController，见 [MVC 维护指南](bag-mvc-maintenance.md)。旧生成器 `gen_backpack_cells.py` 检测到已人工维护的 SuperContent 页面会拒绝覆盖；日常应编辑 Prefab，不再运行这个历史生成器重建样式。
+背包数据由 BagModel 持有，玩家操作交给 BagController。列表与 Cell 样式直接在 Creator 的 Prefab 中维护。修改后运行 `node client/tools/check-project.mjs --suite super-scroll` 核对列表行为。[背包 MVC 维护指南](bag-mvc-maintenance.md)
 
 ## 本机验收与边界
 

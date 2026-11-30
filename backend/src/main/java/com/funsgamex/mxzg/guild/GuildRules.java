@@ -1,5 +1,5 @@
 /**
- * 公会的开放条件、各级经验和容量、创建费用及离会冷却，统一从原策划表读取。
+ * 公会的开放条件、各级经验、成员及副会长容量、创建费用与离会冷却统一从原策划表读取。
  * 服务端验证玩家提交的名称和公告，查询与展示同用本配置。
  */
 package com.funsgamex.mxzg.guild;
@@ -19,8 +19,8 @@ final class GuildRules {
     /** 原公告支持可见字符、中日韩文字和分段，拒绝其他控制字符。 */
     private static final Pattern NOTICE_PATTERN =
             Pattern.compile("[\\p{Graph}\\p{Space}\\p{Blank}\\p{P}\\u1100-\\uFE4F]*");
-    /** 某一级公会的成员上限及经验栏分母。 */
-    record Level(int level, int capacity, int nextLevelExperience) {}
+    /** 某一级公会的成员上限、经验栏分母及原 leader_num 规定的副会长上限。 */
+    record Level(int level, int capacity, int nextLevelExperience, int deputyLimit) {}
 
     /** 开放条件、日服名称上限与按等级升序排列的旧表投影。 */
     record Gate(int levelRequired, int worldLevelRequired, int nameLimit, List<Level> levels) {
@@ -43,7 +43,7 @@ final class GuildRules {
     /** 系统通用名称与敏感词校验。 */
     private final RoleNameRules names;
 
-    /** 启动时核对原配置的合法性，阻止缺表环境以默认费用放行创建。 */
+    /** 启动时核对原配置的合法性，拒绝缺少建会费用或副会长配额的配置。 */
     GuildRules(ObjectMapper mapper, RoleNameRules names) {
         this.names = names;
         gate = mapper.treeToValue(read(mapper, "/gameplay/guild-rules.json"), Gate.class);
@@ -63,8 +63,9 @@ final class GuildRules {
         }
         for (int index = 0; index < gate.levels().size(); index++) {
             var level = gate.levels().get(index);
-            if (level.level() != index + 1 || level.capacity() <= 0 || level.nextLevelExperience() <= 0) {
-                throw new IllegalStateException("公会等级、成员容量或经验门槛无效：" + level);
+            if (level.level() != index + 1 || level.capacity() <= 0 || level.nextLevelExperience() <= 0
+                    || level.deputyLimit() <= 0 || level.deputyLimit() >= level.capacity()) {
+                throw new IllegalStateException("公会等级、经验门槛、成员或副会长数量无效：" + level);
             }
         }
     }

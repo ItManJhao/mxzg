@@ -508,6 +508,10 @@ async function main() {
   assert.equal(city.node.active, false, "召唤法阵占用主城内容区");
   assert.equal(chrome.tabs.find(tab => tab.id === "city").state, "selected", "召唤页保留底栏主城选中");
   home.showFeature("city"); assert.equal(city.node.active, true);
+  chrome.guildWarButton = new Node("ActivityClanWar");
+  assert.doesNotThrow(() => home.render({ busy: false, error: "", role: { ...role, level: 18 } }),
+    "达到公会战等级的未入会角色仍能进入主城");
+  assert.equal(chrome.guildWarButton.active, false, "未入会时隐藏主城公会战入口");
   featureUnbind();
   const model = new AccountModel();
   model.replace({busy:false,error:"",role:{id:"role-id",nickname:"玩家甲",level:7,gold:0,diamonds:123}});

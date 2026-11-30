@@ -6,6 +6,7 @@ package com.funsgamex.mxzg.hero;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.function.DoublePredicate;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
@@ -56,6 +57,18 @@ public class HeroLineupBattleService {
         return validate(input, report);
     }
 
+    /** 公会面板和挑战开始共用单首领真实满血，接战关卡同时预检守军技能。 */
+    public long guildBossMaximumHealth(HeroBattleChapterScenario.ConfiguredEnemy enemy, boolean checkSkills) {
+        return battles.guildBossMaximumHealth(enemy, checkSkills);
+    }
+
+    /** 按公会事务已锁定的独立阵容和共享余血执行战斗，保留通过校验的真实战报。 */
+    public Preview guildBoss(String scenario, HeroBattleInputService.Input input,
+                             HeroBattleChapterScenario.ConfiguredEnemy enemy, long remainingHealth,
+                             DoublePredicate decision) {
+        return validate(input, battles.runGuildBossFormation(scenario, input, enemy, remainingHealth, decision));
+    }
+
     /** 永恒梦境开始时冻结攻方阵容，随后不再查询可能已经升级或替换的英雄。 */
     public List<HeroBattleChapterScenario.Unit> freezeDreamlandFormation(HeroBattleInputService.Input input) {
         return battles.freezeDreamlandFormation(input);
@@ -78,6 +91,11 @@ public class HeroLineupBattleService {
         return battles.freezeTrialDefense(defender, robots);
     }
 
+    /** 按公会战阵容冻结已解锁的第九位及普通英雄，暂不赋予攻守阵营。 */
+    public List<HeroBattleChapterScenario.Unit> freezeGuildWarFormation(HeroBattleInputService.Input input) {
+        return battles.freezeGuildWarFormation(input);
+    }
+
     /** 计算试炼守方预览面板及当前剩余生命。 */
     public List<HeroBattleChapterScenario.Unit> trialDefensePanel(List<HeroBattleChapterScenario.Unit> defense,
             Map<Integer, Long> health) {
@@ -96,6 +114,19 @@ public class HeroLineupBattleService {
         var result = battles.runTrialFormation(scenario, attacker, defender, health, rounds, decision);
         HeroBattleReplayUtils.validate(result);
         return result;
+    }
+
+    /** 使用当前攻方与对手挑战时冻结的防守阵容执行独立掠夺，校验完整战报。 */
+    public Preview worldBossPlunder(String scenario, HeroBattleInputService.Input attacker,
+                                   List<HeroBattleChapterScenario.Unit> defender, DoublePredicate decision) {
+        return validate(attacker, battles.runWorldBossPlunder(scenario, attacker, defender, decision));
+    }
+
+    /** 以公会战已选定的两支队伍执行自动对抗；余血使用队伍原站位，随机种子在一次重试中保持稳定。 */
+    public HeroBattleChapterScenario.Result guildWar(String scenario,
+            List<HeroBattleChapterScenario.Unit> attacker, List<HeroBattleChapterScenario.Unit> defender,
+            Map<Integer, Long> attackerHp, Map<Integer, Long> defenderHp, long seed) {
+        return battles.runGuildWarFormation(scenario, attacker, defender, attackerHp, defenderHp, new Random(seed));
     }
 
     /** 竞技场沿用持久主阵容，并根据旧配置给存活双方追加每回合攻击倍率。 */

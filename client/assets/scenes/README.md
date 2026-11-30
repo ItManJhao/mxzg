@@ -6,6 +6,6 @@ Canvas 上的 RemakeApp 创建账号连接、初始化模块和 UIManager，并�
 
 使用 `scripts/start-remake-backend.bat` 启动新后端，客户端默认连接 `ws://127.0.0.1:18080/api/v1/game/socket`。
 
-Boot/Main 及历史空战斗场景已经删除。战斗由现有 BattlePanelLayer/BattlePage Prefab 与新 Campaign 流程展示，不增加独立场景。
+主线挑战由 [MainChapterController](../scripts/features/battle/MainChapterController.ts) 发起，在当前场景打开战场并播放服务端战报。布阵、结算和重连的代码入口见[开发交接](../../../docs/handoff.md#玩法与资产)。
 
 当前以本机预览为主，不自动构建任何平台包。Prefab 保留静态层级、布局、图片和 Inspector 绑定；只在确有独立生命周期时新增场景。

@@ -328,10 +328,10 @@ public class QuestService {
                 task.rewards(), destination(task));
     }
 
-    /** 保留已接通的原玩法目的地，支持勇者试炼通关和成就任务跳转。 */
+    /** 保留已接通的玩法目的地，公会副本任务跳转到现有公会入口。 */
     private static String destination(QuestRules.Task task) {
         return switch (task.metric()) {
-            case LOGIN, CHALLENGE_CLAN_DUNGEON, BEAT_CLAN_DUNGEON, ACCEPT_TAVERN_TASK,
+            case LOGIN, ACCEPT_TAVERN_TASK,
                     COMBINE_RUNE, PROPHECY, SACRIFICE -> "";
             case SHOP_BUY -> task.condition() == 100100 || task.condition() == 100800 ? task.destination() : "";
             default -> task.destination();

@@ -1,4 +1,4 @@
-"""为公会服务导出开放条件、各等级的升级经验和成员容量。"""
+"""为公会服务导出开放条件、各等级的升级经验和成员及副会长容量。"""
 
 import argparse
 
@@ -22,7 +22,12 @@ def project():
         "worldLevelRequired": gate["world_level"],
         "nameLimit": JP_GUILD_NAME_LIMIT,
         "levels": [
-            {"level": row["level"], "capacity": row["member"], "nextLevelExperience": row["need_clan_exp"]}
+            {
+                "level": row["level"],
+                "capacity": row["member"],
+                "nextLevelExperience": row["need_clan_exp"],
+                "deputyLimit": row["leader_num"],
+            }
             for row in levels
         ],
     }
@@ -38,7 +43,7 @@ def main():
         TARGET.write_text(expected, encoding="utf-8")
     elif TARGET.read_text(encoding="utf-8") != expected:
         raise SystemExit("公会配置已漂移，请检查策划表或显式重新导出")
-    print("公会开放条件、升级经验与成员容量配置一致")
+    print("公会开放条件、升级经验与成员及副会长容量配置一致")
 
 
 if __name__ == "__main__":

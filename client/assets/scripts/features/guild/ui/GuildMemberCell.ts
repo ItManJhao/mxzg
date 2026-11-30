@@ -1,5 +1,5 @@
-/** 公会成员列表的复用格。显示服务器提供的身份、职务和当前主阵容战力。 */
-import { _decorator, Component, Label, Node, Sprite } from "cc";
+/** 公会成员列表的复用格，显示服务端身份、职务和主阵战力，把会长的任免操作交给成员窗。 */
+import { _decorator, Button, Component, Label, Node, Sprite } from "cc";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { RolePortraitUtils } from "../../account/utils/RolePortraitUtils";
 import type { GuildMember } from "../GuildModel";
@@ -12,7 +12,7 @@ export class GuildMemberCell extends Component {
     @property(Label) private _level: Label | null = null;
     /** 成员的角色昵称。 */
     @property(Label) private _nameLabel: Label | null = null;
-    /** 显示本成员是会长或普通成员。 */
+    /** 显示本成员是会长、副会长或普通成员。 */
     @property(Label) private _position: Label | null = null;
     /** 已同步的主阵容战力行；字段缺失时隐藏。 */
     @property(Label) private _power: Label | null = null;
@@ -22,17 +22,46 @@ export class GuildMemberCell extends Component {
     @property(Node) private _face: Node | null = null;
     /** 成员当前头像框；0 使用默认框。 */
     @property(Node) private _border: Node | null = null;
+    /** 现任会长可见的任免入口，按被操作成员职务替换文案。 */
+    @property(Button) private _deputyButton: Button | null = null;
+    /** 任免按钮内的动作文字。 */
+    @property(Label) private _deputyLabel: Label | null = null;
     /** 上一次实际下发头像的组合，换人时清掉旧画面。 */
     private portraitKey = "";
+    /** 绑定可操作行的任免回调，变更在途、无权限或回收时清空。 */
+    private requestDeputyChange: (() => void) | null = null;
 
-    /** 绑定真实成员资料；黄色底图仅选中本人，非会长身份提示。 */
-    public render(member: GuildMember, self: boolean): void {
+    /** 每个实例只绑定一次任免按钮点击。 */
+    protected onLoad(): void {
+        this._deputyButton!.node.on(Button.EventType.CLICK, this.changeDeputy, this);
+    }
+
+    /** 行离开视口后释放旧成员的任免回调。 */
+    protected onDisable(): void {
+        this.requestDeputyChange = null;
+    }
+
+    /** 销毁时释放成员意图，并清理仍存活的按钮节点上的监听。 */
+    protected onDestroy(): void {
+        this.requestDeputyChange = null;
+        const button = this._deputyButton?.node;
+        if (button?.isValid) {
+            button.off(Button.EventType.CLICK, this.changeDeputy, this);
+        }
+    }
+
+    /** 绑定真实成员与本人标记，只有会长绑定了任免动作时才显示按钮。 */
+    public render(member: GuildMember, self: boolean, busy: boolean, changeDeputy: (() => void) | null): void {
         this._level!.string = String(member.level);
         this._nameLabel!.string = member.nickname;
-        this._position!.string = member.leader ? "职位：会长" : "职位：成员";
+        this._position!.string = `职位：${member.leader ? "会长" : member.deputy ? "副会长" : "成员"}`;
         this._power!.node.active = member.power !== undefined;
         this._power!.string = member.power === undefined ? "" : `战斗力：${member.power}`;
         this._selfHighlight!.active = self;
+        this.requestDeputyChange = busy ? null : changeDeputy;
+        this._deputyButton!.node.active = changeDeputy !== null;
+        this._deputyButton!.interactable = !busy;
+        this._deputyLabel!.string = member.deputy ? "降为成员" : "升为副会长";
         const portraitKey = `${member.headId}:${member.borderId}`;
         if (portraitKey !== this.portraitKey) {
             this.portraitKey = portraitKey;
@@ -47,5 +76,10 @@ export class GuildMemberCell extends Component {
                 RolePortraitUtils.paint(this._face, this._border, member.headId, member.borderId);
             }
         }
+    }
+
+    /** 将点击交给成员窗打开确认框。 */
+    private changeDeputy(): void {
+        this.requestDeputyChange?.();
     }
 }

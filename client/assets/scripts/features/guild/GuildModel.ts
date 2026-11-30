@@ -29,6 +29,8 @@ export interface GuildMember {
     readonly nickname: string;
     readonly level: number;
     readonly leader: boolean;
+    /** 现任副会长。旧回包缺字段时没有已确认的副会长身份。 */
+    readonly deputy?: boolean;
     /** 角色当前头像与佩戴框，旧回包可能尚未同步。 */
     readonly headId?: number;
     readonly borderId?: number;

@@ -173,15 +173,7 @@ public class GuildDonationService {
         if (!paid) {
             throw reject("GUILD_DONATION_INSUFFICIENT");
         }
-        int level = guild.level();
-        int experience = Math.addExact(guild.experience(), tier.experience());
-        while (level < guildRules.gate.levels().size() && experience >= guildRules.level(level).nextLevelExperience()) {
-            experience -= guildRules.level(level).nextLevelExperience();
-            level++;
-        }
-        guilds.updateExperience(guild.id(), level, experience);
-        return new GuildRepository.Guild(guild.id(), guild.name(), guild.leaderId(), guild.description(),
-                guild.badgeId(), level, experience);
+        return guilds.gainExperience(guild, tier.experience());
     }
 
     /** 按原自然日汇总本会贡献、本人档位及宝箱状态。 */

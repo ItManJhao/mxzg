@@ -22,11 +22,14 @@ import { GuildApprovalView } from "./GuildApprovalView";
 import { GuildBadgeUtils } from "./GuildBadgeUtils";
 import { GuildCreateView } from "./GuildCreateView";
 import { GuildDonationView } from "./GuildDonationView";
+import { GuildDungeonView } from "./GuildDungeonView";
 import { GuildListCell, type GuildCellRow } from "./GuildListCell";
 import { GuildMemberView } from "./GuildMemberView";
 import { GuildRankingView } from "./GuildRankingView";
 import { GuildShopView } from "./GuildShopView";
 import { GuildTechnologyView } from "./GuildTechnologyView";
+import { GuildWarView } from "./GuildWarView";
+import { GuildWorldBossView } from "./GuildWorldBossView";
 import { TextInputView } from "../../common/ui/TextInputView";
 
 /** 主城导航提供当前角色，用于大厅的会长入口和建会余额。 */
@@ -107,6 +110,12 @@ export class GuildView extends BaseView<GuildViewArgs> {
     @property(Button) private _ranking: Button | null = null;
     /** 入会后打开当前角色的四系科技。 */
     @property(Button) private _technology: Button | null = null;
+    /** 入会后打开当前公会的共享首领进度。 */
+    @property(Button) private _dungeon: Button | null = null;
+    /** 入会后查看跨服世界首领的活动阶段和排名。 */
+    @property(Button) private _worldBoss: Button | null = null;
+    /** 入会后打开三路公会战地图，读取本会赛程和匹配结果。 */
+    @property(Button) private _war: Button | null = null;
     /** 大厅捐献图块右上角的公会提醒定位。 */
     @property(Node) private _donationDotAnchor: Node | null = null;
     /** 审批提醒的可选定位节点，跟随原审批按钮层级。 */
@@ -128,7 +137,8 @@ export class GuildView extends BaseView<GuildViewArgs> {
         super.onOpen(args);
         if (!args?.account.snapshot.role || !this._createPanel || !this._createHost || !this._editQuery || !this._query
             || !this._guildLevel || !this._experience || !this._editNotice
-            || !this._shop || !this._donation || !this._ranking || !this._technology || !this._donationDotAnchor
+            || !this._shop || !this._donation || !this._ranking || !this._technology || !this._dungeon || !this._worldBoss || !this._war
+            || !this._donationDotAnchor
             || this._tabButtons.length !== 3 || this._tabHighlights.length !== 3) {
             throw new Error("公会资料或页面挂点缺失");
         }
@@ -150,6 +160,9 @@ export class GuildView extends BaseView<GuildViewArgs> {
         this.listen(this._donation, () => this.openMemberFeature("donation"));
         this.listen(this._ranking, () => this.openMemberFeature("ranking"));
         this.listen(this._technology, () => this.openTechnology());
+        this.listen(this._dungeon, () => this.openDungeon());
+        this.listen(this._worldBoss, () => this.openWorldBoss());
+        this.listen(this._war, () => this.openWar());
         this.listen(this._editNotice, () => this.editNotice());
         const donationDot = RedDotBinding.atAnchor(this._donationDotAnchor, GameRedDotKey.GUILD_DONATION);
         this.ownListener(() => donationDot.dispose());
@@ -314,6 +327,36 @@ export class GuildView extends BaseView<GuildViewArgs> {
         void UIManager.instance.openChild(this, GuildTechnologyView, { guildId, account }).catch(() => {
             // UIManager 统一反馈资源或绑定失败。
         });
+    }
+
+    /** 当前大厅成员可以查看共享首领；副本随公会大厅关闭。 */
+    private openDungeon(): void {
+        const guildId = GuildModel.instance.snapshot?.guild?.id;
+        if (guildId) {
+            void UIManager.instance.openChild(this, GuildDungeonView, { guildId }).catch(() => {
+                // UIManager 统一反馈资源或绑定失败。
+            });
+        }
+    }
+
+    /** 当前公会成员可查看世界首领预告和双榜，关大厅时一并释放页面。 */
+    private openWorldBoss(): void {
+        const guildId = GuildModel.instance.snapshot?.guild?.id;
+        if (guildId) {
+            void UIManager.instance.openChild(this, GuildWorldBossView, { guildId }).catch(() => {
+                // UIManager 统一反馈资源或绑定失败。
+            });
+        }
+    }
+
+    /** 打开当前公会的战争地图，返回时保留父级大厅已同步的状态。 */
+    private openWar(): void {
+        const guildId = GuildModel.instance.snapshot?.guild?.id;
+        if (guildId) {
+            void UIManager.instance.openChild(this, GuildWarView, { guildId }).catch(() => {
+                // UIManager 统一反馈资源或绑定失败。
+            });
+        }
     }
 
     /** 只有当前公会会长能提交新公告；关闭输入窗不会改动大厅文字。 */

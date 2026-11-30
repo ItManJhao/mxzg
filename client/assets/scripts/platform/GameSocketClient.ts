@@ -506,7 +506,7 @@ export class GameSocketClient {
 
   /**
    * 解码器已验证协议的必填字段、查询状态和结构。直接回执与查询内回执均在交付前核对角色，
-   * 实际发奖、竞技场本人行与自己发布的聊天回执也须归属本连接。
+   * 实际发奖、排行榜本人行与自己的聊天回执也须归属本连接。
    */
   private checkReceiptOwner(frame: GameFrame): void {
     const body = this.object(frame.body);
@@ -530,12 +530,19 @@ export class GameSocketClient {
         throw new SocketFailure("INVALID_MESSAGE", "竞技场个人名次不属于当前角色");
       }
     }
+    if (frame.name === Protocol.GUILD_DUNGEON_RANKING && this.object(body.personal).roleId !== this.roleId) {
+      throw new SocketFailure("INVALID_MESSAGE", "公会副本个人名次不属于当前角色");
+    }
+    if (frame.name === Protocol.GUILD_WORLD_BOSS_RANKING && body.kind === "PERSONAL"
+      && this.object(body.personal).id !== this.roleId) {
+      throw new SocketFailure("INVALID_MESSAGE", "世界首领个人名次不属于当前角色");
+    }
     if (frame.name === Protocol.CHAT_SEND && this.object(body.message).roleId !== this.roleId) {
       throw new SocketFailure("INVALID_MESSAGE", "聊天发送回执不属于当前角色");
     }
   }
 
-  /** 将资格、消耗、请求和连接等业务拒绝映射为飘字文案。 */
+  /** 将资格、消耗、职务变更、请求和连接等业务拒绝映射为飘字文案。 */
   private static failureMessage(code: string): string {
     switch (code) {
       case "UNAUTHENTICATED": return "登录已失效，请重新登录";
@@ -689,7 +696,31 @@ export class GameSocketClient {
       case "GUILD_LEADER_CANNOT_LEAVE": return "会长不能在仍有其他成员时退出公会";
       case "GUILD_APPLICATION_MISSING": return "该入会申请已处理或失效";
       case "GUILD_REQUEST_CONFLICT": return "操作已发生变化，请刷新公会状态";
+      case "GUILD_DEPUTY_LIMIT": return "副会长人数已达本级上限";
+      case "GUILD_MEMBER_POSITION_CHANGED": return "成员或职位已变化，请刷新公会状态";
       case "GUILD_REQUEST_INVALID": return "公会操作参数无效";
+      case "GUILD_WAR_FORMATION_INVALID": return "请选择有效的出战英雄和阵型";
+      case "GUILD_WAR_HERO_LEVEL": return "出战英雄须达到公会战要求的等级";
+      case "GUILD_WAR_NOT_ELIGIBLE": return "你未进入本轮公会战名册";
+      case "GUILD_WAR_ADJUST_FORBIDDEN": return "当前时段没有调整该队伍的权限";
+      case "GUILD_WAR_ORDER_UNCHANGED": return "出战顺序未变化";
+      case "GUILD_WAR_TEAM_NOT_FOUND": return "该成员尚未提交出战阵容";
+      case "GUILD_WAR_PHASE": return "本轮公会战已进入下一阶段";
+      case "GUILD_WAR_ROUND_CHANGED":
+      case "GUILD_WAR_LINEUP_CHANGED":
+      case "GUILD_WAR_REQUEST_CONFLICT": return "公会战路序已刷新，请重新确认";
+      case "GUILD_WAR_ORDER_INVALID":
+      case "GUILD_WAR_REQUEST_INVALID": return "公会战操作参数无效";
+      case "GUILD_WAR_LEAVE_LOCKED": return "本轮公会战期间不能退出已配对的公会";
+      case "GUILD_WAR_BATTLE_INVALID": return "公会战战况参数无效";
+      case "GUILD_WAR_BATTLE_NOT_FOUND": return "本会暂时没有可查看的公会战记录";
+      case "GUILD_WAR_CHEST_EXPIRED": return "本轮战果宝箱已过领取时间";
+      case "GUILD_WAR_CHEST_NOT_ELIGIBLE": return "本轮出战成员可开启战果宝箱";
+      case "GUILD_WAR_CHEST_ALREADY_CLAIMED": return "你已领取本轮战果宝箱";
+      case "GUILD_WAR_CHEST_OCCUPIED": return "该宝箱已被其他成员开启，请另选一个";
+      case "GUILD_WAR_CHEST_REQUEST_CONFLICT": return "战果宝箱状态已变化，请重新查看";
+      case "GUILD_WAR_CHEST_POSITION_INVALID":
+      case "GUILD_WAR_CHEST_REQUEST_INVALID": return "战果宝箱位置无效";
       case "GUILD_SHOP_MEMBERSHIP_CHANGED":
       case "GUILD_DONATION_CHANGED": return "公会成员关系已变化，请重新打开窗口";
       case "GUILD_SHOP_RESET": return "公会商店已刷新，请重新确认兑换";
@@ -713,6 +744,33 @@ export class GameSocketClient {
       case "GUILD_TECHNOLOGY_CHANGED": return "科技进度已更新，请重新确认";
       case "GUILD_TECHNOLOGY_REQUEST_INVALID":
       case "GUILD_TECHNOLOGY_REQUEST_CONFLICT": return "科技操作已失效，请重新确认";
+      case "GUILD_DUNGEON_CHANGED": return "公会首领状态已更新，请确认后挑战";
+      case "GUILD_DUNGEON_ATTEMPTS": return "今日公会副本挑战次数已用完";
+      case "GUILD_DUNGEON_FORMATION_EMPTY": return "请先保存公会副本阵容";
+      case "GUILD_DUNGEON_FORMATION_CHANGED": return "公会副本阵容已更新，请重新确认";
+      case "GUILD_DUNGEON_FORMATION_INVALID": return "请选择符合阵型要求的英雄";
+      case "GUILD_DUNGEON_BOSS_CLOSED": return "当前首领暂未开放挑战";
+      case "GUILD_DUNGEON_BATTLE_UNAVAILABLE": return "战斗准备失败，请稍后重试";
+      case "GUILD_DUNGEON_PURCHASE_CHANGED": return "挑战次数或价格已变化，请重新确认";
+      case "GUILD_DUNGEON_PURCHASE_LIMIT": return "今日可购买次数已用完";
+      case "GUILD_DUNGEON_ATTEMPTS_AVAILABLE": return "请先使用剩余挑战次数";
+      case "GUILD_DUNGEON_DIAMONDS_INSUFFICIENT": return "钻石不足";
+      case "GUILD_DUNGEON_REQUEST_CONFLICT":
+      case "GUILD_DUNGEON_REQUEST_INVALID": return "公会副本操作已失效，请重新确认";
+      case "GUILD_WORLD_BOSS_LOCKED": return "世界首领尚未达到开放条件";
+      case "GUILD_WORLD_BOSS_PHASE": return "当前活动阶段无法进行该操作";
+      case "GUILD_WORLD_BOSS_ROUND_CHANGED": return "世界首领活动已换轮，请重新确认";
+      case "GUILD_WORLD_BOSS_FORMATION_INVALID": return "请选择符合阵型要求的英雄";
+      case "GUILD_WORLD_BOSS_FORMATION_CHANGED": return "世界首领阵容已更新，请重新确认";
+      case "GUILD_WORLD_BOSS_FORMATION_EMPTY": return "请先保存世界首领阵容";
+      case "GUILD_WORLD_BOSS_HERO_LEVEL": return "选择达到世界首领出战等级的英雄";
+      case "GUILD_WORLD_BOSS_ATTEMPTS": return "当前阶段的剩余次数已用完";
+      case "GUILD_WORLD_BOSS_COOLDOWN": return "等待冷却结束后再试";
+      case "GUILD_WORLD_BOSS_OPPONENT_CHANGED": return "掠夺对象的状态已更新，请重新选择";
+      case "GUILD_WORLD_BOSS_REPLAY_MISSING": return "该掠夺战报已失效";
+      case "GUILD_WORLD_BOSS_BATTLE_UNAVAILABLE": return "战斗准备失败，请稍后重试";
+      case "GUILD_WORLD_BOSS_REQUEST_CONFLICT":
+      case "GUILD_WORLD_BOSS_REQUEST_INVALID": return "世界首领操作已失效，请重新确认";
       case "QUEST_RESET": return "每日任务已刷新，请重新确认";
       case "QUEST_NOT_FOUND": return "该任务奖励已刷新";
       case "QUEST_NOT_COMPLETE": return "尚未达到领取条件";
