@@ -184,7 +184,7 @@ public class SmithService {
         return new Plan(List.copyOf(steps), gold - remaining, rewards);
     }
 
-    /** 先扣实际金币，再逐档扣材料并发货，后档可以使用同一事务中刚发放的前档。 */
+    /** 逐档扣料并发货，提交实际合成总数供女神契约累计，中间件同样计入旧次数。 */
     private Receipt settle(String roleId, Command command, int slot, Plan plan) {
         if (!roles.debitGold(roleId, plan.goldCost())) {
             throw reject(HttpStatus.CONFLICT, "SMITH_INSUFFICIENT_GOLD");
@@ -201,11 +201,12 @@ public class SmithService {
         }
         var receipt = new Receipt(command.requestId(), roleId, roles.revision(roleId), slot,
                 command.itemId(), command.count(), plan.goldCost(), plan.netRewards());
+        long actualCount = plan.steps().stream().mapToLong(Step::count).reduce(0L, Math::addExact);
         int written = jdbc.update("""
-            INSERT INTO game_smith_request(role_id,request_id,item_id,forge_count,slot_id,expected_revision,receipt_json)
-            VALUES (?,?,?,?,?,?,?)
+            INSERT INTO game_smith_request(role_id,request_id,item_id,forge_count,slot_id,expected_revision,receipt_json,
+                actual_forge_count) VALUES (?,?,?,?,?,?,?,?)
             """, roleId, command.requestId(), command.itemId(), command.count(), command.slot(),
-                command.expectedRevision(), mapper.writeValueAsString(receipt));
+                command.expectedRevision(), mapper.writeValueAsString(receipt), actualCount);
         if (written != 1) {
             throw new IllegalStateException("铁匠铺回执写入行数异常");
         }

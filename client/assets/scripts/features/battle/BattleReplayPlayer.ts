@@ -123,7 +123,7 @@ export class BattleReplayPlayer {
     }
 
     /**
-     * 启动单技能的表现依赖：相同实例按事件顺序，不同目标保留并行。
+     * 启动单技能的表现依赖：同目标的生命与上限按事件顺序，不同目标保持并行。
      * 护盾和显示能力明确声明的格挡耗尽在damage前记录，等待后续同目标命中；其他Buff等此前命中。
      * 普通死亡清理在技能结束执行。同技能还有复活的目标先完成受击和该次死亡清理，再显示复活。
      * 依赖和Promise只活在本技能中，取消后不再启动迟到任务，也不另存一份战斗状态。
@@ -161,7 +161,8 @@ export class BattleReplayPlayer {
         for (let index = 0; index < groups.length; index++) {
             const effect = groups[index][0];
             const previousHit = lastHit.get(effect.targetId);
-            if (effect.kind === "damage" || effect.kind === "recovery" || effect.kind === "revival") {
+            if (effect.kind === "damage" || effect.kind === "recovery" || effect.kind === "revival"
+                || effect.kind === "max-hp") {
                 if (previousHit !== undefined) {
                     dependencies[index].add(previousHit);
                 }

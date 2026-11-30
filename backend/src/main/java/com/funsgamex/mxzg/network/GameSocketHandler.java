@@ -21,6 +21,7 @@ import com.funsgamex.mxzg.guild.GuildWarBattleService;
 import com.funsgamex.mxzg.guild.GuildWarLineupService;
 import com.funsgamex.mxzg.guild.GuildWarRewardService;
 import com.funsgamex.mxzg.guild.GuildWarService;
+import com.funsgamex.mxzg.goddess.GoddessService;
 import com.funsgamex.mxzg.guild.GuildRankingService;
 import com.funsgamex.mxzg.guild.GuildService;
 import com.funsgamex.mxzg.guild.GuildShopService;
@@ -163,6 +164,8 @@ public class GameSocketHandler extends BinaryWebSocketHandler implements SubProt
     private final GuildWarBattleService guildWarBattles;
     /** 提供当前公会的共享宝箱与持久领取回执。 */
     private final GuildWarRewardService guildWarRewards;
+    /** 权威女神持有、养成扣费与持久回执。 */
+    private final GoddessService goddess;
     /** 契约任务领取和 VIP 升档由同一个角色事务处理。 */
     private final VipService vip;
     /** 当前角色任务及成就的权威读取和领取服务。 */
@@ -258,7 +261,7 @@ public class GameSocketHandler extends BinaryWebSocketHandler implements SubProt
             GuildDonationService guildDonations, GuildRankingService guildRanking, GuildTechnologyService guildTechnology,
             GuildDungeonService guildDungeon,
             GuildWorldBossService guildWorldBoss, GuildWarService guildWar, GuildWarLineupService guildWarLineups,
-            GuildWarBattleService guildWarBattles, GuildWarRewardService guildWarRewards,
+            GuildWarBattleService guildWarBattles, GuildWarRewardService guildWarRewards, GoddessService goddess,
             VipService vip, QuestService quests,
             RankService rankings, MailService mail, FriendService friends, ChatService chat,
             DailyDungeonService dailyDungeon, TowerService tower, DreamlandService dreamland, DreamlandRankService dreamlandRank,
@@ -290,6 +293,7 @@ public class GameSocketHandler extends BinaryWebSocketHandler implements SubProt
         this.guildWarLineups = guildWarLineups;
         this.guildWarBattles = guildWarBattles;
         this.guildWarRewards = guildWarRewards;
+        this.goddess = goddess;
         this.vip = vip;
         this.quests = quests;
         this.rankings = rankings;
@@ -557,6 +561,10 @@ public class GameSocketHandler extends BinaryWebSocketHandler implements SubProt
             return;
         }
         switch (name) {
+            case "goddess.info", "goddess.train" -> {
+                goddessRequest(connection, request, name);
+                return;
+            }
             case "guild.war.info", "guild.war.formation.save", "guild.war.order.adjust" -> {
                 guildWarRequest(connection, request, name);
                 return;
@@ -1947,7 +1955,22 @@ public class GameSocketHandler extends BinaryWebSocketHandler implements SubProt
                 "replay", GameProtocolCodec.tree(receipt.replay()));
     }
 
-    /** 查询使用认证角色的会籍；写入携带客户端看见的赛程与版本，由业务事务核对。 */
+    /** 读取认证角色女神状态，培养只接受动作、当前版本和幂等请求编号。 */
+    private void goddessRequest(Connection connection, JsonNode request, String name) throws IOException {
+        var body = request.path("body");
+        if (name.equals("goddess.info")) {
+            fields(body, Set.of());
+            respond(connection, request, goddess.current(connection.role));
+            return;
+        }
+        String invalid = "GODDESS_REQUEST_INVALID";
+        fields(body, Set.of("requestId", "expectedVersion", "type", "operation"));
+        respond(connection, request, goddess.train(connection.role, text(body, "requestId", UUID_PATTERN),
+                operationAmount(body, "expectedVersion", invalid), operationIndex(body, "type", invalid),
+                body.path("operation").asString("")));
+    }
+
+    /** 查询使用认证角色的会籍；保存阵容携带活动版本和可选的已拥有女神。 */
     private void guildWarRequest(Connection connection, JsonNode request, String name) throws IOException {
         var body = request.path("body");
         if (name.equals("guild.war.info")) {
@@ -1958,7 +1981,7 @@ public class GameSocketHandler extends BinaryWebSocketHandler implements SubProt
         String invalid = "GUILD_WAR_REQUEST_INVALID";
         boolean saving = name.equals("guild.war.formation.save");
         fields(body, saving
-                ? Set.of("requestId", "guildId", "roundStartSeconds", "expectedRevision", "road", "formationId", "slots")
+                ? Set.of("requestId", "guildId", "roundStartSeconds", "expectedRevision", "road", "formationId", "slots", "goddessId")
                 : Set.of("requestId", "guildId", "roundStartSeconds", "expectedRevision", "targetRoleId", "road", "sort"));
         String requestId = text(body, "requestId", UUID_PATTERN);
         String guildId = text(body, "guildId", UUID_PATTERN);
@@ -1969,7 +1992,7 @@ public class GameSocketHandler extends BinaryWebSocketHandler implements SubProt
             long revision = saving
                     ? guildWarLineups.saveFormation(connection.role, requestId, guildId, roundStart,
                             expectedRevision, road, operationIndex(body, "formationId", invalid),
-                            independentFormationSlots(body, invalid, 9))
+                            independentFormationSlots(body, invalid, 9), body.path("goddessId").asInt(0))
                     : guildWarLineups.adjust(connection.role, requestId, guildId, roundStart,
                             expectedRevision, text(body, "targetRoleId", UUID_PATTERN), road,
                             operationIndex(body, "sort", invalid));

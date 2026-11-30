@@ -41,6 +41,7 @@ import { RewardBinding } from "../../features/reward/RewardBinding";
 import { SmithController } from "../../features/smith/SmithController";
 import { TowerController } from "../../features/tower/TowerController";
 import { VipController } from "../../features/vip/VipController";
+import { GoddessController } from "../../features/goddess/GoddessController";
 import { EventDispatcher } from "../../framework/EventDispatcher";
 import type { GameFrame } from "../../platform/GameProtocolCodecUtils";
 import { Protocol } from "../../platform/Protocol";
@@ -174,6 +175,9 @@ export class ApplicationModules {
         const vip = VipController.instance;
         vip.configure(operations, this.rewards);
         vip.initialize();
+        const goddess = GoddessController.instance;
+        goddess.configure(operations);
+        goddess.initialize();
         const quests = QuestController.instance;
         quests.configure(operations, notice => this.rewards.restore(notice));
         quests.initialize();
@@ -193,14 +197,14 @@ export class ApplicationModules {
         this.sessions = [chapter, heroLevel, heroEquipment, heroStar, heroJewel, godEquipment,
             heroArtifacts, market, blackMarket, smith, dailyDungeon, dreamland, trial, trialShop,
             rainbow, tower, arena, guild, guildTechnology, guildDungeon, guildWorldBoss, guildWar,
-            vip, quests, rankings, friends, mail, chat];
+            vip, goddess, quests, rankings, friends, mail, chat];
         this.assets = new AssetStateBinding(model, bag, this.role,
             heroes, formation, () => {
                 clearRolePages();
                 this.rewards.resetSession();
                 this.redDots.resetSession();
                 this.questCompletion.resetSession();
-            }, chapter.controller, this.sessions, [vip]);
+            }, chapter.controller, this.sessions, [vip, goddess]);
         this.unbind = AccountComposition.bind(account, frame => this.acceptState(frame),
             frame => this.rewards.controller.receive(frame), showConnectionNotice,
             frame => {
@@ -279,6 +283,11 @@ export class ApplicationModules {
             FriendController.instance.refreshVisible();
             MailController.instance.refreshVisible();
         }
+    }
+
+    /** 主城根页准备完成后，先按已提交的角色快照投影首屏提醒。 */
+    public prepareHomeRedDots(): void {
+        this.redDots.setReady(true);
     }
 
     /** 主城及游戏配置就绪后开放反馈、红点和聊天预读。 */

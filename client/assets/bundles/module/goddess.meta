@@ -1,0 +1,14 @@
+{
+  "ver": "1.2.0",
+  "importer": "directory",
+  "imported": true,
+  "uuid": "04214a0c-b5a6-5ddc-b384-ab1a3661ae3d",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "isBundle": true,
+    "bundleName": "goddess",
+    "priority": 2,
+    "bundleConfigID": "remote-assets"
+  }
+}

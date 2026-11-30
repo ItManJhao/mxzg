@@ -36,7 +36,8 @@ type GuildWarLineupWrite = {
         roundStartSeconds: number;
         expectedRevision: number;
         road: number;
-    } & ({ formationId: number; slots: FormationSaveRequest["slots"] } | { targetRoleId: string; sort: number });
+    } & ({ formationId: number; slots: FormationSaveRequest["slots"]; goddessId?: number }
+        | { targetRoleId: string; sort: number });
     done?: (success: boolean) => void;
 };
 
@@ -153,7 +154,7 @@ export class GuildWarController extends BaseController {
         this.request(true);
     }
 
-    /** 由独立布阵页提交本轮道路和阵容，草稿版本在服务端处理并发。 */
+    /** 提交本轮道路、英雄和已选女神，服务端校验草稿版本及持有。 */
     public saveFormation(road: number, draft: Omit<FormationSaveRequest, "requestId">, done: (success: boolean) => void): void {
         const state = GuildWarModel.instance.snapshot;
         if (!state?.lineup?.canSave || !this.canWrite(state)) {
@@ -171,6 +172,7 @@ export class GuildWarController extends BaseController {
                 road,
                 formationId: draft.formationId,
                 slots: draft.slots.map(slot => ({ ...slot })),
+                ...(draft.goddessId === undefined ? {} : { goddessId: draft.goddessId }),
             },
             done,
         };

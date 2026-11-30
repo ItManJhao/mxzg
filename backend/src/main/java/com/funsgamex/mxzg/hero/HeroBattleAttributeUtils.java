@@ -17,6 +17,20 @@ public final class HeroBattleAttributeUtils {
             attribute(attributes, 224, 202), attribute(attributes, 101, 204));
     }
 
+    /** 沿旧 calInitHp 先向上取整还原基础生命，再按当前万分比向零截断得到实际最大生命。 */
+    static long increasedMaximumHealth(long maximum, long previousRate, long currentRate) {
+        double divisor = 1D + previousRate / 10000D;
+        double base = Math.ceil(maximum / divisor);
+        if (divisor <= 0 || !Double.isFinite(base) || base >= 0x1p63) {
+            throw new IllegalArgumentException("公会战生命比例无法还原基础生命");
+        }
+        long next = scale((long) base, currentRate);
+        if (next < maximum) {
+            throw new IllegalArgumentException("公会战新最大生命小于已有上限");
+        }
+        return next;
+    }
+
     /**
      * 沿旧 FightUtil 计算防御率，仅设80%上限，不添加零下限。
      * defense 是已折算一次的当前防御；coefficient 是当前150号属性，不是星级。

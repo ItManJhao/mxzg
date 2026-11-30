@@ -228,7 +228,62 @@ message Frame {
     GuildWarActiveRoad guild_war_active_road = 218;
     GuildWarMemberQuery guild_war_member_query = 219;
     GuildWarMemberDetail guild_war_member_detail = 220;
+    GoddessState goddess_state = 221;
+    GoddessTrainingCommand goddess_training_command = 222;
+    GoddessTrainingReceipt goddess_training_receipt = 223;
   }
+}
+
+// 女神 VIP 决定持有资格，所有女神共用本角色的一份培养进度。
+message GoddessState {
+  required int64 version = 1;
+  required int32 vip_level = 2;
+  required int32 required_training_vip = 3;
+  required int32 level = 4;
+  required int32 experience = 5;
+  required int32 skill_level = 6;
+  required int32 break_level = 7;
+  required int32 refine_level = 8;
+  repeated GoddessUnlock goddesses = 9;
+  repeated GoddessTraining training = 10;
+  required int64 max_hp = 11;
+  required int64 attack = 12;
+}
+
+message GoddessUnlock {
+  required int32 type = 1;
+  required int32 required_vip = 2;
+  required bool unlocked = 3;
+  required int32 skill_id = 4;
+  required int32 skin = 5;
+}
+
+message GoddessTraining {
+  required string operation = 1;
+  repeated GoddessTrainingCost costs = 2;
+  required int32 required_level = 3;
+  required int32 points = 4;
+  required int32 target_points = 5;
+  required string blocked = 6;
+}
+
+message GoddessTrainingCost {
+  required int32 item_id = 1;
+  required int64 quantity = 2;
+}
+
+message GoddessTrainingCommand {
+  required string request_id = 1;
+  required int64 expected_version = 2;
+  required int32 type = 3;
+  required string operation = 4;
+}
+
+message GoddessTrainingReceipt {
+  required string request_id = 1;
+  required string role_id = 2;
+  required int64 asset_revision = 3;
+  required GoddessState state = 4;
 }
 
 // 每日任务、活跃奖励与成就均由当前角色的服务端任务状态提供。
@@ -934,6 +989,7 @@ message GuildWarLineup {
   repeated FormationSlot slots = 7;
   repeated GuildWarRoadMember members = 8;
   repeated int32 open_positions = 9;
+  optional int32 goddess_id = 10;
 }
 
 message GuildWarRoadMember {
@@ -958,6 +1014,7 @@ message GuildWarFormationCommand {
   required int32 road = 5;
   required int32 formation_id = 6;
   repeated FormationSlot slots = 7;
+  optional int32 goddess_id = 8;
 }
 
 message GuildWarOrderCommand {
@@ -1031,6 +1088,17 @@ message GuildWarBattleSide {
   required string nickname = 3;
   required int64 power = 4;
   repeated GuildWarBattleHero heroes = 5;
+  optional GuildWarGoddess goddess = 6;
+}
+
+// 报名时冻结的女神及技能外观，回看时不读取当前培养进度。
+message GuildWarGoddess {
+  required int32 type = 1;
+  required int32 level = 2;
+  required int32 skill_id = 3;
+  required int32 skill_level = 4;
+  required int32 break_level = 5;
+  required int32 skin = 6;
 }
 
 message GuildWarBattleHero {
@@ -1088,6 +1156,7 @@ message GuildWarMemberFormation {
   required int64 power = 11;
   repeated GuildWarBattleHero heroes = 12;
   required string server_id = 13;
+  optional GuildWarGoddess goddess = 14;
 }
 
 message GuildWarReplayQuery {
@@ -2346,6 +2415,16 @@ message BattleReplay {
   // 开战时冻结的双方名称；旧战报缺失时不得使用当前昵称补历史。
   optional string attacker_name = 7;
   optional string defender_name = 8;
+  repeated BattleReplayGoddess goddesses = 9;
+}
+
+// 女神属于独立施法方，不能被选为目标，也不计入英雄的存活人数。
+message BattleReplayGoddess {
+  required uint32 unit_id = 1;
+  required uint32 faction = 2;
+  required GuildWarGoddess goddess = 3;
+  required uint32 initial_energy = 4;
+  required uint32 final_energy = 5;
 }
 message BattleReplayUnit {
   required uint32 unit_id = 1;
@@ -2369,6 +2448,8 @@ message BattleReplayUnit {
   optional uint32 star = 12;
   // 开战时按历史星级/进化解析的头像资源ID；缺失为旧战报，不读当前英雄补齐。
   optional uint32 portrait_icon_id = 13;
+  // 最大生命在对局内改变时记录最终值，缺失沿用开场上限。
+  optional int64 final_max_hp = 14;
 }
 message BattleReplayPhase {
   required uint32 round = 1;
@@ -2391,6 +2472,10 @@ message BattleReplayEvent {
   optional uint32 expires_at_round = 11;
   optional int64 buff_value = 12;
   optional string removal_reason = 13;
+  // max-hp 事件记录变更后的绝对上限，本事件不改变当前生命。
+  optional int64 max_hp = 14;
+  // 女神回合事件记录结算后的能量，满能量施法时归零。
+  optional uint32 goddess_energy = 15;
 }
 
 // 开发只读试战：只提交关卡，不接受角色、阵容、属性或伤害；不产生通关与奖励。

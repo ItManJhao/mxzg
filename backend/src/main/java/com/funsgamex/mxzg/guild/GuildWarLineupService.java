@@ -7,9 +7,13 @@ package com.funsgamex.mxzg.guild;
 import com.funsgamex.mxzg.guild.GuildRepository.Guild;
 import com.funsgamex.mxzg.guild.GuildWarRepository.RoundKey;
 import com.funsgamex.mxzg.guild.GuildWarRules.Stage;
+import com.funsgamex.mxzg.goddess.GoddessService;
+import com.funsgamex.mxzg.goddess.GoddessService.BattleGoddess;
+import com.funsgamex.mxzg.hero.HeroBattleAttributeUtils;
 import com.funsgamex.mxzg.hero.HeroBattleInputService;
 import com.funsgamex.mxzg.hero.HeroBattleChapterScenario.Unit;
 import com.funsgamex.mxzg.hero.HeroLineupBattleService;
+import com.funsgamex.mxzg.hero.HeroPowerRules;
 import com.funsgamex.mxzg.hero.HeroRepository;
 import com.funsgamex.mxzg.lineup.Lineup.Slot;
 import com.funsgamex.mxzg.lineup.MainFormationRules;
@@ -21,7 +25,9 @@ import com.funsgamex.mxzg.server.ServerCatalog;
 import com.funsgamex.mxzg.time.GameClock;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.context.ApplicationEventPublisher;
@@ -50,7 +56,7 @@ public class GuildWarLineupService {
     /** 本方三路与个人编辑器输入，ownRoad 为零时表示本轮未保存队伍。 */
     public record Lineup(long revision, boolean canSave, boolean canAdjustOthers, int minHeroLevel,
                          int ownRoad, int formationId, List<Slot> slots, List<RoadMember> members,
-                         List<Integer> openPositions) {
+                         List<Integer> openPositions, int goddessId) {
         /** 防止页面或其他查询在返回前改变同一版布阵数据。 */
         public Lineup {
             slots = List.copyOf(slots);
@@ -65,11 +71,20 @@ public class GuildWarLineupService {
     /** 保存请求规范化为固定站位顺序，参与回执摘要。 */
     private record SaveCommand(Scope scope, int road, int formationId, List<Slot> slots) {}
 
+    /** 带女神的命令按原有回执方式计算摘要，零值仍沿用旧命令形状。 */
+    private record SaveWithGoddess(Scope scope, int road, int formationId, List<Slot> slots, int goddessId) {}
+
     /** 调整请求摘要含目标队伍与一基位置，不能重放成另一种操作。 */
     private record AdjustCommand(Scope scope, String targetRoleId, int road, int sort) {}
 
-    /** 保存的战斗输入为加光环前的引擎单位，后续战斗按所属阵营重编号。 */
-    private record FrozenBattle(int schemaVersion, String units) {}
+    /** 保存的引擎单位及实际选中的女神，旧版存档中女神为空。 */
+    private record FrozenBattle(int schemaVersion, String units, BattleGoddess goddess) {}
+
+    /** 玩家再次编辑使用的英雄站位和女神；旧版只保存站位数组。 */
+    private record PresetFormation(List<Slot> slots, int goddessId) {}
+
+    /** 已通过签名校验的原报名快照，包含普通英雄以及本轮实际选中的女神。 */
+    record BattleFormation(List<Unit> units, BattleGoddess goddess) {}
 
     /** 获取角色、公会和对阵锁之后的有效变更范围。 */
     private record Access(RoleProfile actor, Guild guild, RoundKey key, long revision, Stage stage, long eligibleAt) {}
@@ -98,6 +113,10 @@ public class GuildWarLineupService {
     private final HeroBattleInputService battleInput;
     /** 复用已接入真人守军的阵营单位序列化，保留技能、布局和初始属性。 */
     private final HeroLineupBattleService battles;
+    /** 只在报名角色锁内获取女神的被动属性和冻结参战数据。 */
+    private final GoddessService goddesses;
+    /** 复用同源原始属性评分，报名战力包含已生效的女神属性。 */
+    private final HeroPowerRules powers;
     /** 复用带校验摘要的持久回执格式，写入前校验 JSON。 */
     private final RewardReceiptPayloads payloads;
     /** 个人编辑站位与战斗单位使用应用统一持久序列化。 */
@@ -110,7 +129,8 @@ public class GuildWarLineupService {
                           GuildWarLineupRepository lineups, ServerCatalog servers, GameClock clock,
                           RoleRepository roles, MainFormationStateService formationState, MainFormationRules formations,
                           HeroRepository heroes, HeroBattleInputService battleInput, HeroLineupBattleService battles,
-                          RewardReceiptPayloads payloads, ObjectMapper mapper, ApplicationEventPublisher events) {
+                          GoddessService goddesses, HeroPowerRules powers, RewardReceiptPayloads payloads,
+                          ObjectMapper mapper, ApplicationEventPublisher events) {
         this.guildAccess = guildAccess;
         this.guilds = guilds;
         this.wars = wars;
@@ -123,6 +143,8 @@ public class GuildWarLineupService {
         this.heroes = heroes;
         this.battleInput = battleInput;
         this.battles = battles;
+        this.goddesses = goddesses;
+        this.powers = powers;
         this.payloads = payloads;
         this.mapper = mapper;
         this.events = events;
@@ -135,34 +157,56 @@ public class GuildWarLineupService {
         var own = findMember(members, roleId);
         var preset = lineups.preset(roleId, key.startAt());
         int formationId = preset == null ? 1 : preset.formationId();
-        var slots = preset == null ? List.<Slot>of() : List.of(mapper.readValue(preset.slotsJson(), Slot[].class));
+        var formation = preset == null ? new PresetFormation(List.of(), 0) : readPreset(preset.slotsJson());
         boolean canAdjustOthers = stage == Stage.ADJUST && manager(guild, roleId);
         var positions = formationState.current(roleId).options().stream()
                 .filter(option -> option.formationId() == formationId).findFirst().orElseThrow().openPositions();
         return new Lineup(revision, stage == Stage.PREPARE && eligibleMember, canAdjustOthers, MINIMUM_HERO_LEVEL,
-                own == null ? 0 : own.road(), formationId, slots, members, positions);
+                own == null ? 0 : own.road(), formationId, formation.slots(), members, positions, formation.goddessId());
     }
 
-    /** 验证队伍冻结时的快照及存档版本，开战时不再从当前英雄名册组装。 */
-    List<Unit> battleUnits(String json, String hash) {
+    /** 同时兼容原站位数组及新版含女神的预设，读取时不修改上次报名。 */
+    private PresetFormation readPreset(String json) {
+        if (mapper.readTree(json).isArray()) {
+            return new PresetFormation(List.of(mapper.readValue(json, Slot[].class)), 0);
+        }
+        return mapper.readValue(json, PresetFormation.class);
+    }
+
+    /** 验证原冻结快照，开战时复用当时的英雄、女神和培养结果。 */
+    BattleFormation battleFormation(String json, String hash) {
         var frozen = payloads.read(json, hash, FrozenBattle.class);
         if (frozen.schemaVersion() != 1) {
             throw new IllegalStateException("公会战阵容存档版本无效");
         }
-        return List.of(mapper.readValue(frozen.units(), Unit[].class));
+        return new BattleFormation(List.of(mapper.readValue(frozen.units(), Unit[].class)), frozen.goddess());
     }
 
-    /** 备战阶段保存本人阵容和已解锁助战；换路时追加，原路重编保留出战顺序。 */
+    /** 仅读取摘要首位英雄的调用沿用同一份签名快照。 */
+    List<Unit> battleUnits(String json, String hash) {
+        return battleFormation(json, hash).units();
+    }
+
+    /** 旧调用不选女神，继续使用原有请求编号与快照语义。 */
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public long saveFormation(String roleId, String requestId, String guildId, long roundStartSeconds,
                               long expectedRevision, int road, int formationId, List<Slot> slots) {
+        return saveFormation(roleId, requestId, guildId, roundStartSeconds, expectedRevision, road, formationId, slots, 0);
+    }
+
+    /** 备战阶段冻结英雄及实际已解锁的女神。原路重编保留路序，换路时追加。 */
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public long saveFormation(String roleId, String requestId, String guildId, long roundStartSeconds,
+                              long expectedRevision, int road, int formationId, List<Slot> slots, int goddessId) {
         var scope = scope(requestId, guildId, roundStartSeconds, expectedRevision);
         if (road < 1 || road > LAST_ROAD || formationId < 1 || slots == null || slots.isEmpty()
                 || slots.size() > LAST_POSITION || slots.stream().anyMatch(GuildWarLineupService::invalidSlot)) {
             throw failure(HttpStatus.BAD_REQUEST, "GUILD_WAR_FORMATION_INVALID");
         }
         var ordered = slots.stream().sorted(Comparator.comparingInt(Slot::position)).toList();
-        String commandHash = payloads.freeze(new SaveCommand(scope, road, formationId, ordered)).hash();
+        var command = goddessId == 0 ? new SaveCommand(scope, road, formationId, ordered)
+                : new SaveWithGoddess(scope, road, formationId, ordered, goddessId);
+        String commandHash = payloads.freeze(command).hash();
         roles.lock(roleId);
         var receipt = existingReceipt(roleId, requestId, commandHash);
         if (receipt != null) {
@@ -174,24 +218,51 @@ public class GuildWarLineupService {
         }
         requireEligible(access);
         validateFormation(roleId, formationId, ordered);
-        var input = battleInput.forFormation(roleId, access.revision() + 1, formationId, ordered);
+        var selected = goddesses.battleEntry(roleId, goddessId);
+        var input = withTeamAttributes(battleInput.forFormation(roleId, access.revision() + 1, formationId, ordered),
+                selected.attributes());
         var snapshot = payloads.freeze(new FrozenBattle(1,
-                mapper.writeValueAsString(battles.freezeGuildWarFormation(input))));
+                mapper.writeValueAsString(battles.freezeGuildWarFormation(input)), selected.goddess()));
         var members = lineups.members(access.key(), guildId);
         var existing = findMember(members, roleId);
         int sort = existing != null && existing.road() == road ? existing.sort()
                 : (int) members.stream().filter(member -> member.road() == road).count() + 1;
         var actor = access.actor();
         var first = input.units().getFirst().hero();
-        long power = input.units().stream().mapToLong(unit -> unit.hero().panelStats().power()).sum();
+        long power = input.units().stream().mapToLong(unit -> selected.attributes().isEmpty()
+                ? unit.hero().panelStats().power()
+                : powers.score(withAttributes(unit.hero().panelStats().rawAttributes(), selected.attributes()))).sum();
         var member = new RoadMember(roleId, actor.nickname(), actor.level(), actor.basics().headId(),
                 actor.basics().borderId(), road, sort, power, first.templateId(), first.level(), first.star());
         requireSameStage(access);
         if (existing != null && existing.road() != road) {
             placeRoad(access, existing.road(), othersOnRoad(members, existing.road(), roleId));
         }
-        lineups.save(access.key(), guildId, member, formationId, mapper.writeValueAsString(ordered), snapshot);
+        var preset = goddessId == 0 ? ordered : new PresetFormation(ordered, goddessId);
+        lineups.save(access.key(), guildId, member, formationId, mapper.writeValueAsString(preset), snapshot);
         return finish(access, requestId, commandHash);
+    }
+
+    /** 在围绕报名的角色锁内合并女神被动，重新计算真实入场生命和攻击。 */
+    private static HeroBattleInputService.Input withTeamAttributes(HeroBattleInputService.Input input,
+                                                                    Map<Integer, Long> attributes) {
+        if (attributes.isEmpty()) {
+            return input;
+        }
+        var units = input.units().stream().map(unit -> {
+            var combined = withAttributes(unit.attributes(), attributes);
+            return new HeroBattleInputService.Unit(unit.position(), unit.hero(), combined, unit.skills(),
+                    HeroBattleAttributeUtils.opening(combined), unit.skillSchedule(), unit.element());
+        }).toList();
+        return new HeroBattleInputService.Input(input.assetRevision(), input.lineupVersion(), input.formationId(),
+                units, input.pending());
+    }
+
+    /** 按原属性编号加总，不修改英雄本人面板或当前名册。 */
+    private static Map<Integer, Long> withAttributes(Map<Integer, Long> source, Map<Integer, Long> added) {
+        var combined = new HashMap<>(source);
+        added.forEach((id, value) -> combined.merge(id, value, Math::addExact));
+        return combined;
     }
 
     /** 备战阶段可移动自己，调整阶段会长或副会长可移动任何本会已提交队伍。 */

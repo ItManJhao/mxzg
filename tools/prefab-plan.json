@@ -135,6 +135,18 @@
       ]
     },
     {
+      "directory": "bundles/module/goddess/prefabs",
+      "phases": [
+        "当前已实现"
+      ],
+      "reason": "羁绊女神培养、公会战选将及可复用列表格",
+      "names": [
+        "GoddessSelectCell",
+        "GoddessSelectView",
+        "GoddessView"
+      ]
+    },
+    {
       "directory": "bundles/module/guild/prefabs",
       "phases": [
         "当前已实现"

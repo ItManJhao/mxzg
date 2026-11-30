@@ -1,10 +1,11 @@
 /**
  * 公会战开战后按分钟推进三路、生成真实逐场战报，并按占领道路数结算。
- * 读取已冻结队伍和上场余血，单次事务提交两侧状态，调度重试不会重复计算同一刻。
+ * 读取已冻结队伍和上场生命状态，单次事务提交两侧结果，调度重试不会重复计算同一刻。
  * 实时队列和同公会成员详情按登录角色独立查询，不增加地图轮询数据。
  */
 package com.funsgamex.mxzg.guild;
 
+import com.funsgamex.mxzg.goddess.GoddessService.BattleGoddess;
 import com.funsgamex.mxzg.guild.GuildWarBattleRepository.Candidate;
 import com.funsgamex.mxzg.guild.GuildWarBattleRepository.Count;
 import com.funsgamex.mxzg.guild.GuildWarBattleRepository.Pair;
@@ -13,9 +14,10 @@ import com.funsgamex.mxzg.guild.GuildWarBattleRepository.QueueTeam;
 import com.funsgamex.mxzg.guild.GuildWarBattleRepository.RoadResult;
 import com.funsgamex.mxzg.guild.GuildWarBattleRepository.Team;
 import com.funsgamex.mxzg.guild.GuildWarRepository.RoundKey;
+import com.funsgamex.mxzg.hero.HeroBattleChapterScenario.ContinuedHealth;
+import com.funsgamex.mxzg.hero.HeroBattleChapterScenario.GoddessCombatant;
 import com.funsgamex.mxzg.hero.HeroBattleChapterScenario.Unit;
 import com.funsgamex.mxzg.hero.HeroBattleReplayProtocolUtils;
-import com.funsgamex.mxzg.hero.HeroBattleChapterScenario.Unit;
 import com.funsgamex.mxzg.hero.HeroLineupBattleService;
 import com.funsgamex.mxzg.protocol.GameProtocol.BattleReplay;
 import com.funsgamex.mxzg.reward.RewardReceiptPayloads;
@@ -58,11 +60,24 @@ public class GuildWarBattleService {
     /** 续战剩余生命以原站位为键，非本场单位 ID。 */
     private static final TypeReference<Map<Integer, Long>> HEALTH = new TypeReference<>() {};
 
-    /** 续战生命和换位按冻结的初始格位索引；旧版持久 JSON 只有生命。 */
-    private record TeamHealth(Map<Integer, Long> hp, Map<Integer, Integer> positions) {}
+    /** 续战生命、站位、上限和加成均按初始格位索引，兼容旧存档。 */
+    private record TeamHealth(Map<Integer, Long> hp, Map<Integer, Integer> positions, Map<Integer, Long> maxHp,
+                              Map<Integer, Long> bonusRate) {
+        /** 反序列化旧对象时缺少的上限及加成按空表读取。 */
+        private TeamHealth {
+            hp = Map.copyOf(hp);
+            positions = positions == null ? Map.of() : Map.copyOf(positions);
+            maxHp = maxHp == null ? Map.of() : Map.copyOf(maxHp);
+            bonusRate = bonusRate == null ? Map.of() : Map.copyOf(bonusRate);
+            if (!hp.keySet().containsAll(maxHp.keySet()) || !maxHp.keySet().containsAll(bonusRate.keySet())) {
+                throw new IllegalStateException("公会战续战生命档案缺少对应英雄");
+            }
+        }
+    }
 
-    /** 开战单位、当前格位的余血及回收到原冻结格位的映射。 */
-    private record CombatTeam(List<Unit> units, Map<Integer, Long> hp, Map<Integer, Integer> frozenPositions) {}
+    /** 冻结开战的英雄、继承的生命及选中女神；原格位映射用于连战。 */
+    private record CombatTeam(List<Unit> units, Map<Integer, ContinuedHealth> health, Map<Integer, Integer> frozenPositions,
+                              BattleGoddess goddess) {}
 
     /** 每家从自己一侧看相同结果。settledAtSeconds 为零表示尚未结算。 */
     public record Summary(long roundStartSeconds, String status, String result, long nextBattleSeconds,
@@ -83,8 +98,12 @@ public class GuildWarBattleService {
     public record Duel(String battleId, int order, long foughtAtSeconds, String winnerGuildId,
                        BattleSide attacker, BattleSide defender) {}
 
-    /** 一场开战时冻结的队伍简介，英雄列表用存档而非当前玩家名册。 */
-    public record BattleSide(String guildId, String roleId, String nickname, long power, List<BattleHero> heroes) {}
+    /** 一场开战时冻结的队伍简介，明星英雄和女神均取自原报名。 */
+    public record BattleSide(String guildId, String roleId, String nickname, long power, List<BattleHero> heroes,
+                             GoddessProfile goddess) {}
+
+    /** 女神的冻结展示信息，实际战斗伤害仅使用服务端快照。 */
+    public record GoddessProfile(int type, int level, int skillId, int skillLevel, int breakLevel, int skin) {}
 
     /** 战报中的 alive 表示进本场还有生命；冻结阵容详情展示报名时的英雄。 */
     public record BattleHero(int templateId, int level, int star, int position, boolean alive, int portraitIconId) {}
@@ -103,10 +122,10 @@ public class GuildWarBattleService {
     public record ActiveTeam(String roleId, String nickname, int sort, long power,
                              int templateId, int heroLevel, int star, int portraitIconId) {}
 
-    /** 本公会成员提交的原始阵型和全部站位，当前英雄养成与临时受伤都不改变此明细。 */
+    /** 本公会成员提交的原始阵型、英雄和女神，提交后的养成及伤害都不改变此明细。 */
     public record MemberFormation(String guildId, long roundStartSeconds, String roleId, String nickname, String serverId,
                                   int level, int avatarId, int frameId, int road, int sort, int formationId,
-                                  long power, List<BattleHero> heroes) {
+                                  long power, List<BattleHero> heroes, GoddessProfile goddess) {
         /** 固化报名时的队伍明细。 */
         public MemberFormation {
             heroes = List.copyOf(heroes);
@@ -216,7 +235,7 @@ public class GuildWarBattleService {
                 current == null ? null : duel(current));
     }
 
-    /** 读取当前配对中已报名的本会指定成员，从持久快照交付原英雄而非现有名册。 */
+    /** 读取当前配对中已报名的本会指定成员，交付报名时冻结的英雄和女神。 */
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public MemberFormation memberFormation(String roleId, long roundStartSeconds, String memberRoleId) {
         if (roundStartSeconds <= 0 || !RewardReceiptPayloads.validId(memberRoleId)) {
@@ -236,11 +255,12 @@ public class GuildWarBattleService {
         if (member == null) {
             throw unavailable();
         }
-        var heroes = lineups.battleUnits(member.battleJson(), member.battleHash()).stream()
+        var formation = lineups.battleFormation(member.battleJson(), member.battleHash());
+        var heroes = formation.units().stream()
                 .sorted(Comparator.comparingInt(Unit::position)).map(GuildWarBattleService::submittedHero).toList();
         return new MemberFormation(access.guildId(), roundStartSeconds, member.roleId(), member.nickname(),
                 entry.guild().serverId(), member.level(), member.avatarId(), member.frameId(), member.road(), member.sort(),
-                member.formationId(), member.power(), heroes);
+                member.formationId(), member.power(), heroes, goddessProfile(formation.goddess()));
     }
 
     /** 公开队列只投影首位代表英雄，当前战斗余血及技能保留在独立战报。 */
@@ -352,7 +372,7 @@ public class GuildWarBattleService {
                 && team.defeatedAt() == 0).findFirst().orElse(null);
     }
 
-    /** 使用本场开场站位与余血执行真实对抗；战报编号和随机种子可重试。 */
+    /** 使用继承的英雄生命及冻结女神执行对抗，原战报和新队伍状态同时提交。 */
     private void fight(Pair pair, int road, Team attacker, Team defender) {
         var key = pair.key();
         int order = repository.nextOrder(key, road);
@@ -362,53 +382,64 @@ public class GuildWarBattleService {
         String battleId = identifier.toString();
         var attackTeam = combatTeam(attacker);
         var defenseTeam = combatTeam(defender);
-        var report = HeroBattleReplayProtocolUtils.encode(battles.guildWar("guild-war:" + battleId,
-                attackTeam.units(), defenseTeam.units(), attackTeam.hp(), defenseTeam.hp(),
-                identifier.getMostSignificantBits() ^ identifier.getLeastSignificantBits())).toBuilder()
+        var result = battles.guildWar("guild-war:" + battleId,
+                attackTeam.units(), defenseTeam.units(), attackTeam.health(), defenseTeam.health(),
+                goddessCombatant(attackTeam.goddess()), goddessCombatant(defenseTeam.goddess()),
+                identifier.getMostSignificantBits() ^ identifier.getLeastSignificantBits());
+        var report = HeroBattleReplayProtocolUtils.encode(result).toBuilder()
                 .setAttackerName(attacker.nickname()).setDefenderName(defender.nickname()).build();
         boolean won = report.getOutcome().equals("ATTACKER_WIN");
-        saveTeam(pair, attacker, attackTeam, report, 1, !won);
-        saveTeam(pair, defender, defenseTeam, report, 2, won);
-        var sides = new Sides(side(attacker, report, 1), side(defender, report, 2));
+        saveTeam(pair, attacker, attackTeam, report, result.continuedHealth(), 1, !won);
+        saveTeam(pair, defender, defenseTeam, report, result.continuedHealth(), 2, won);
+        var sides = new Sides(side(attacker, report, 1, attackTeam.goddess()),
+                side(defender, report, 2, defenseTeam.goddess()));
         repository.addDuel(new GuildWarBattleRepository.Duel(key, battleId, road, order, pair.nextAt(),
                 attacker.roleId(), defender.roleId(), won ? attacker.guildId() : defender.guildId(),
                 mapper.writeValueAsString(sides), report.toByteArray()));
     }
 
-    /** 首战满血；可读取旧生命存档与新助战换位，以当前格位送入引擎。 */
+    /** 每场公会对抗的女神从零能量入场，并复用报名时冻结的属性。 */
+    private static GoddessCombatant goddessCombatant(BattleGoddess goddess) {
+        return goddess == null ? null : new GoddessCombatant(goddess, 0);
+    }
+
+    /** 首战满血、女神零能量，后续返回冻结的女神和每个英雄的实际生命。 */
     private CombatTeam combatTeam(Team team) {
         var state = health(team);
-        var hp = new HashMap<Integer, Long>();
+        var continuation = new HashMap<Integer, ContinuedHealth>();
         var origins = new HashMap<Integer, Integer>();
-        var units = lineups.battleUnits(team.battleJson(), team.battleHash()).stream().map(unit -> {
+        var formation = lineups.battleFormation(team.battleJson(), team.battleHash());
+        var units = formation.units().stream().map(unit -> {
             int original = unit.position();
             int current = state.positions().getOrDefault(original, original);
             if (origins.putIfAbsent(current, original) != null) {
                 throw new IllegalStateException("公会战续战格位存档重叠");
             }
             if (state.hp().containsKey(original)) {
-                hp.put(current, state.hp().get(original));
+                continuation.put(current, new ContinuedHealth(state.hp().get(original), state.maxHp().get(original),
+                        state.bonusRate().getOrDefault(original, 0L)));
             }
             return current == original ? unit : new Unit(unit.id(), unit.faction(), unit.template(), unit.level(),
                     unit.star(), unit.stage(), current, unit.attributes(), unit.opening(), unit.skills(), unit.portraitIconId());
         }).toList();
-        return new CombatTeam(units, hp, origins);
+        return new CombatTeam(units, continuation, origins, formation.goddess());
     }
 
-    /** 旧 V92 只保存原位到生命的字典，新存档还保存替换后的真实站位。 */
+    /** 识别旧扁平余血、换位对象及附带生命上限与加成的新存档。 */
     private TeamHealth health(Team team) {
         if (team.hpJson() == null) {
-            return new TeamHealth(Map.of(), Map.of());
+            return new TeamHealth(Map.of(), Map.of(), Map.of(), Map.of());
         }
         var source = mapper.readTree(team.hpJson());
         if (source.has("hp")) {
             return mapper.treeToValue(source, TeamHealth.class);
         }
-        return new TeamHealth(mapper.readValue(team.hpJson(), HEALTH), Map.of());
+        return new TeamHealth(mapper.readValue(team.hpJson(), HEALTH), Map.of(), Map.of(), Map.of());
     }
 
-    /** 从已校验的战报提取双方位置与生命，淘汰败者，胜方保留实际换位和余血。 */
-    private void saveTeam(Pair pair, Team team, CombatTeam begun, BattleReplay report, int faction, boolean defeat) {
+    /** 保存真实血量、上限和换位。按旧公会战规则，后续对局女神从零能量开始。 */
+    private void saveTeam(Pair pair, Team team, CombatTeam begun, BattleReplay report,
+                          Map<Integer, ContinuedHealth> continuation, int faction, boolean defeat) {
         var units = report.getUnitsList().stream().filter(unit -> unit.getFaction() == faction).toList();
         var current = units.stream().collect(Collectors.toMap(unit -> unit.getUnitId(), unit -> unit.getPosition()));
         for (var phase : report.getPhasesList()) {
@@ -421,26 +452,39 @@ public class GuildWarBattleService {
             }
         }
         var hp = new HashMap<Integer, Long>();
+        var maxHp = new HashMap<Integer, Long>();
+        var bonusRate = new HashMap<Integer, Long>();
         var positions = new HashMap<Integer, Integer>();
         for (var unit : units) {
             int original = begun.frozenPositions().get(unit.getPosition());
             int finalPosition = current.get(unit.getUnitId());
-            hp.put(original, unit.getFinalHp());
+            var health = continuation.get(unit.getUnitId());
+            hp.put(original, health.hp());
+            maxHp.put(original, health.maxHp());
+            if (health.bonusRate() != 0) {
+                bonusRate.put(original, health.bonusRate());
+            }
             if (original != finalPosition) {
                 positions.put(original, finalPosition);
             }
         }
         boolean out = defeat || hp.values().stream().noneMatch(value -> value > 0);
-        String json = positions.isEmpty() ? mapper.writeValueAsString(hp) : mapper.writeValueAsString(new TeamHealth(hp, positions));
+        String json = mapper.writeValueAsString(new TeamHealth(hp, positions, maxHp, bonusRate));
         repository.saveTeam(pair.key(), team, json, out ? pair.nextAt() : null);
     }
 
-    /** 战况列表只携带开战摘要，完整技能动作仍由独立回放读取。 */
-    private static BattleSide side(Team team, BattleReplay report, int faction) {
+    /** 战况列表只携带开战摘要，技能由同一场权威战报独立读取。 */
+    private static BattleSide side(Team team, BattleReplay report, int faction, BattleGoddess goddess) {
         var heroes = report.getUnitsList().stream().filter(unit -> unit.getFaction() == faction)
                 .map(unit -> new BattleHero(unit.getTemplateId(), unit.getLevel(), unit.getStar(), unit.getPosition(),
                         unit.getInitialHp() > 0, unit.getPortraitIconId())).toList();
-        return new BattleSide(team.guildId(), team.roleId(), team.nickname(), team.power(), heroes);
+        return new BattleSide(team.guildId(), team.roleId(), team.nickname(), team.power(), heroes, goddessProfile(goddess));
+    }
+
+    /** 从冻结输入投影公开女神外观；没有派上女神的队伍保持空。 */
+    private static GoddessProfile goddessProfile(BattleGoddess value) {
+        return value == null ? null : new GoddessProfile(value.type(), value.level(), value.skillId(), value.skillLevel(),
+                value.breakLevel(), value.skin());
     }
 
     /** 占领道路较多者胜出，相同则双方失败；两家的报名者包含已被击败的队伍。 */

@@ -160,6 +160,10 @@ export class Protocol {
     public static readonly GUILD_WAR_REWARDS = "guild.war.rewards";
     /** 一名出战成员选择一个尚未领取的共享宝箱。 */
     public static readonly GUILD_WAR_REWARD_CLAIM = "guild.war.reward.claim";
+    /** 读取当前角色持有女神及共享培养。 */
+    public static readonly GODDESS_INFO = "goddess.info";
+    /** 提交一次女神培养，按版本和请求编号校验。 */
+    public static readonly GODDESS_TRAIN = "goddess.train";
     /** 主城读取所在区服的活动开放时间，已登录角色无需入会。 */
     public static readonly GUILD_WORLD_BOSS_SCHEDULE = "guild.worldboss.schedule";
     /** 查看世界首领阶段、参赛资格与本人状态。 */
@@ -385,7 +389,7 @@ export type ReadProtocol = typeof Protocol.SESSION_HEARTBEAT | typeof Protocol.G
     | typeof Protocol.GUILD_TECHNOLOGY_INFO | typeof Protocol.GUILD_DUNGEON_INFO | typeof Protocol.GUILD_DUNGEON_LAST
     | typeof Protocol.GUILD_DUNGEON_RANKING | typeof Protocol.GUILD_WAR_INFO
     | typeof Protocol.GUILD_WAR_HISTORY | typeof Protocol.GUILD_WAR_REPLAY | typeof Protocol.GUILD_WAR_REWARDS
-    | typeof Protocol.GUILD_WAR_ROAD_ACTIVE | typeof Protocol.GUILD_WAR_MEMBER_DETAIL
+    | typeof Protocol.GUILD_WAR_ROAD_ACTIVE | typeof Protocol.GUILD_WAR_MEMBER_DETAIL | typeof Protocol.GODDESS_INFO
     | typeof Protocol.GUILD_WORLD_BOSS_SCHEDULE | typeof Protocol.GUILD_WORLD_BOSS_INFO | typeof Protocol.GUILD_WORLD_BOSS_LAST
     | typeof Protocol.GUILD_WORLD_BOSS_RANKING
     | typeof Protocol.GUILD_WORLD_BOSS_OPPONENTS | typeof Protocol.GUILD_WORLD_BOSS_HISTORY | typeof Protocol.GUILD_WORLD_BOSS_REPLAY
@@ -413,7 +417,7 @@ export type RoleOperationProtocol = typeof Protocol.HERO_SUMMON | typeof Protoco
     | typeof Protocol.GUILD_SHOP_BUY | typeof Protocol.GUILD_DONATION_DONATE | typeof Protocol.GUILD_DONATION_CLAIM
     | typeof Protocol.GUILD_TECHNOLOGY_UPGRADE | typeof Protocol.GUILD_TECHNOLOGY_RESET
     | typeof Protocol.GUILD_WAR_FORMATION_SAVE | typeof Protocol.GUILD_WAR_ORDER_ADJUST
-    | typeof Protocol.GUILD_WAR_REWARD_CLAIM
+    | typeof Protocol.GUILD_WAR_REWARD_CLAIM | typeof Protocol.GODDESS_TRAIN
     | typeof Protocol.GUILD_DUNGEON_FORMATION_SAVE | typeof Protocol.GUILD_DUNGEON_CHALLENGE
     | typeof Protocol.GUILD_DUNGEON_BUY
     | typeof Protocol.GUILD_WORLD_BOSS_FORMATION_SAVE | typeof Protocol.GUILD_WORLD_BOSS_CHALLENGE | typeof Protocol.GUILD_WORLD_BOSS_PLUNDER
@@ -714,6 +718,8 @@ export interface GuildWarLineup {
     readonly formationId: number;
     /** 本人的英雄实例站位，供编辑器读入。 */
     readonly slots: readonly { readonly position: number; readonly heroId: string }[];
+    /** 上次保存的女神编号，未选择时缺失或为零。 */
+    readonly goddessId?: number;
     /** 当前阵型开放的战斗位置。 */
     readonly openPositions: readonly number[];
     /** 已报名的成员，通过道路和顺序定位。 */
@@ -796,6 +802,7 @@ export interface GuildWarBattleSide {
     readonly nickname: string;
     readonly power: number;
     readonly heroes: readonly GuildWarBattleHero[];
+    readonly goddess?: GuildWarGoddess;
 }
 
 /** 本场上阵英雄及入场时是否存活。 */
@@ -846,6 +853,57 @@ export interface GuildWarMemberFormation {
     readonly formationId: number;
     readonly power: number;
     readonly heroes: readonly GuildWarBattleHero[];
+    readonly goddess?: GuildWarGoddess;
+}
+
+/** 提交时冻结的女神外观与实际技能，用于当轮阵容和回放。 */
+export interface GuildWarGoddess {
+    readonly type: number;
+    readonly level: number;
+    readonly skillId: number;
+    readonly skillLevel: number;
+    readonly breakLevel: number;
+    readonly skin: number;
+}
+
+/** 与服务端同源培养表对应的动作。 */
+export type GoddessOperation = "LEVEL" | "SKILL" | "BREAK" | "REFINE";
+
+/** 角色的女神持有、共享进度和四种当前消耗报价。 */
+export interface GoddessState {
+    readonly version: number;
+    readonly vipLevel: number;
+    readonly requiredTrainingVip: number;
+    readonly level: number;
+    readonly experience: number;
+    readonly skillLevel: number;
+    readonly breakLevel: number;
+    readonly refineLevel: number;
+    readonly maxHp: number;
+    readonly attack: number;
+    readonly goddesses: readonly {
+        readonly type: number;
+        readonly requiredVip: number;
+        readonly unlocked: boolean;
+        readonly skillId: number;
+        readonly skin: number;
+    }[];
+    readonly training: readonly {
+        readonly operation: GoddessOperation;
+        readonly costs: readonly { readonly itemId: number; readonly quantity: number }[];
+        readonly requiredLevel: number;
+        readonly points: number;
+        readonly targetPoints: number;
+        readonly blocked: "VIP" | "LEVEL" | "MAX" | "";
+    }[];
+}
+
+/** 经统一账号通道核实角色的正式培养回执。 */
+export interface GoddessTrainingReceipt {
+    readonly requestId: string;
+    readonly roleId: string;
+    readonly assetRevision: number;
+    readonly state: GoddessState;
 }
 
 /** 当前本会奖池的可用期、本人资格及已开格子。 */
@@ -1441,6 +1499,8 @@ export const ProtocolDefinitions: readonly ProtocolDefinition[] = Object.freeze(
     { name: Protocol.GUILD_WAR_REPLAY, module: "公会", description: "读取公会战原始战报" },
     { name: Protocol.GUILD_WAR_REWARDS, module: "公会", description: "查看公会战共享宝箱" },
     { name: Protocol.GUILD_WAR_REWARD_CLAIM, module: "公会", description: "领取一个公会战宝箱" },
+    { name: Protocol.GODDESS_INFO, module: "女神", description: "读取女神持有、共享进度及培养消耗" },
+    { name: Protocol.GODDESS_TRAIN, module: "女神", description: "提交一次女神培养" },
     { name: Protocol.GUILD_WORLD_BOSS_SCHEDULE, module: "公会", description: "读取世界首领活动阶段和开放时间" },
     { name: Protocol.GUILD_WORLD_BOSS_INFO, module: "公会", description: "读取世界首领阶段、资格、次数与阵容" },
     { name: Protocol.GUILD_WORLD_BOSS_FORMATION_SAVE, module: "公会", description: "保存世界首领独立阵容" },

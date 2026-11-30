@@ -255,11 +255,11 @@
       "inspector": "仅限布阵窗口本机浏览器预览，未签收真机和 Inspector。"
     },
     "client/assets/bundles/module/hero/prefabs/FormationView.prefab": {
-      "sha256": "e0bb32db30f5a339dd7e73caf99fec350a396b4653fa31a29994f600a1c52d89",
+      "sha256": "f8703aa5ea0b70723aa9b8d83cbb1463533078d059e787e60ee02bcdd384e062",
       "date": "2026-11-30",
       "status": "实际预览通过",
-      "scope": "393×852 预览验证公会战阵容选将、战力、换路两选项、保存及重连恢复。",
-      "inspector": "Creator 浏览器独立服，验收限上述操作与尺寸。"
+      "scope": "393×852 Creator 隔离服核对公会战空槽加号、选择后显示妮可头像、实际保存及重开恢复。",
+      "inspector": "Creator 网页预览，验收限上述尺寸和操作。"
     },
     "client/assets/bundles/module/hero/prefabs/HeroAttributeRow.prefab": {
       "sha256": "e70f1740881c32df1ef28d83dea85e3ab15bb115bacda8532ee9b7b47b45fa59",
@@ -542,11 +542,11 @@
       "inspector": "Creator 浏览器隔离服，对抗期。"
     },
     "client/assets/bundles/module/guild/prefabs/GuildWarMemberDetailView.prefab": {
-      "sha256": "9f90b8449a69fb5fa5113f1e01c8e118f5938c16a18243df693e328e6add2c6e",
+      "sha256": "d7f3fea20179a06c46fddbb27b965789a0b6fdf2243d8d1f4e9beb47cd7040ce",
       "date": "2026-11-30",
       "status": "实际预览通过",
-      "scope": "393×852 依次查看本人和同会队友的冻结出战详情，核对区服、战力、路序与第 9 助阵位。",
-      "inspector": "Creator 浏览器隔离服，调整期。"
+      "scope": "393×852 Creator 隔离服从己方左路队伍读取保存后的真实冻结阵容、战力、女神头像与等级。",
+      "inspector": "Creator 网页预览，验收限上述尺寸和操作。"
     },
     "client/assets/bundles/module/guild/prefabs/GuildWarHistoryCell.prefab": {
       "sha256": "ad84cb9a2d0f536688e6cbfc11f9303ecc2745fdbd535138b0e623f320d1bc69",
@@ -556,11 +556,11 @@
       "inspector": "Creator 浏览器隔离服，范围限上述尺寸和操作。"
     },
     "client/assets/bundles/module/guild/prefabs/GuildWarBattleInfoView.prefab": {
-      "sha256": "91a5d253ce27d6601fe3fdb1ab9095e4888e4b2212f6eb432502d8ee9d6487d8",
+      "sha256": "efae60332ec21eda3f82b41cf8665e1f61cca27591870fa2efc3525d7112a7c8",
       "date": "2026-11-30",
       "status": "实际预览通过",
-      "scope": "393×852 隔离服预览两队冻结阵容、各自战力和回放入口。",
-      "inspector": "Creator 浏览器隔离服，范围限上述尺寸和操作。"
+      "scope": "393×852 Creator 隔离服从左路对局看到双方冻结阵容和妮可头像、等级，打开真实回放。",
+      "inspector": "Creator 网页预览，验收限上述尺寸和操作。"
     },
     "client/assets/bundles/module/guild/prefabs/GuildWarBattleHeroCell.prefab": {
       "sha256": "cf9fcc4bd30426d10a402d36f6c8037bddad0de064799cc0284469921e080c0d",
@@ -582,6 +582,27 @@
       "status": "实际预览通过",
       "scope": "393×852 隔离服查验未开宝箱与已开物品、实际数量、领取者。",
       "inspector": "Creator 浏览器隔离服，范围限上述尺寸和操作。"
+    },
+    "client/assets/bundles/module/goddess/prefabs/GoddessView.prefab": {
+      "sha256": "6769ca1f88e393ac7b39bc8ebf6ae2d05095f432fef5ce19d0a70c3b9e540a0b",
+      "date": "2026-11-30",
+      "status": "实际预览通过",
+      "scope": "393×852 Creator 隔离服从主城 VIP 打开女神契约，核对妮可待机、四个培养栏和实际升级扣费。",
+      "inspector": "Creator 网页预览，验收限上述尺寸和操作。"
+    },
+    "client/assets/bundles/module/goddess/prefabs/GoddessSelectView.prefab": {
+      "sha256": "296e89d96e097b0c87348df32a90817b497d2166cfcfa3081d618a33df9780d4",
+      "date": "2026-11-30",
+      "status": "实际预览通过",
+      "scope": "393×852 Creator 隔离服预览五位女神的横幅和技能说明，选中妮可后关闭列表回到布阵。",
+      "inspector": "Creator 网页预览，验收限上述尺寸和操作。"
+    },
+    "client/assets/bundles/module/goddess/prefabs/GoddessSelectCell.prefab": {
+      "sha256": "96139d6a29618b40b9708906524640b0f33a4210b9363f9e516a75a3e938d3a0",
+      "date": "2026-11-30",
+      "status": "实际预览通过",
+      "scope": "393×852 Creator 隔离服预览有女神时的横幅、等级、技能说明与选中关窗。",
+      "inspector": "Creator 网页预览，验收限上述尺寸和操作。"
     }
   },
   "evidenceDirectories": [
@@ -595,6 +616,42 @@
     "client/temp/project-checks"
   ],
   "supersededEntries": [
+    {
+      "path": "client/assets/bundles/module/guild/prefabs/GuildWarBattleInfoView.prefab",
+      "supersededOn": "2026-11-30",
+      "reason": "对局冻结的双边阵容新增女神头像与等级。",
+      "record": {
+        "sha256": "91a5d253ce27d6601fe3fdb1ab9095e4888e4b2212f6eb432502d8ee9d6487d8",
+        "date": "2026-11-30",
+        "status": "实际预览通过",
+        "scope": "393×852 隔离服预览两队冻结阵容、各自战力和回放入口。",
+        "inspector": "Creator 浏览器隔离服，范围限上述尺寸和操作。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/guild/prefabs/GuildWarMemberDetailView.prefab",
+      "supersededOn": "2026-11-30",
+      "reason": "成员冻结的纸面新增女神头像与等级。",
+      "record": {
+        "sha256": "9f90b8449a69fb5fa5113f1e01c8e118f5938c16a18243df693e328e6add2c6e",
+        "date": "2026-11-30",
+        "status": "实际预览通过",
+        "scope": "393×852 依次查看本人和同会队友的冻结出战详情，核对区服、战力、路序与第 9 助阵位。",
+        "inspector": "Creator 浏览器隔离服，调整期。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/hero/prefabs/FormationView.prefab",
+      "supersededOn": "2026-11-30",
+      "reason": "原阵位绘制增加可选的女神草稿与选择入口。",
+      "record": {
+        "sha256": "e0bb32db30f5a339dd7e73caf99fec350a396b4653fa31a29994f600a1c52d89",
+        "date": "2026-11-30",
+        "status": "实际预览通过",
+        "scope": "393×852 预览验证公会战阵容选将、战力、换路两选项、保存及重连恢复。",
+        "inspector": "Creator 浏览器独立服，验收限上述操作与尺寸。"
+      }
+    },
     {
       "path": "client/assets/bundles/module/guild/prefabs/GuildWarHistoryView.prefab",
       "supersededOn": "2026-11-30",

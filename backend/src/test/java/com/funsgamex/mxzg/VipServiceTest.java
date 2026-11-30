@@ -8,10 +8,13 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.funsgamex.mxzg.auth.DevelopmentLoginService;
+import com.funsgamex.mxzg.goddess.GoddessService;
 import com.funsgamex.mxzg.hero.HeroSummonRules.Pool;
 import com.funsgamex.mxzg.hero.HeroSummonService;
+import com.funsgamex.mxzg.inventory.InventoryService;
 import com.funsgamex.mxzg.reward.RewardFeedbackService;
 import com.funsgamex.mxzg.role.RoleRepository;
+import com.funsgamex.mxzg.smith.SmithService;
 import com.funsgamex.mxzg.vip.VipService;
 import java.util.List;
 import java.util.UUID;
@@ -34,6 +37,8 @@ class VipServiceTest {
     @Autowired private DevelopmentLoginService login;
     /** 当前任务读取和发奖事务的生产入口。 */
     @Autowired private VipService vip;
+    /** 确认原契约领奖升档后即能取得第一位真实女神。 */
+    @Autowired private GoddessService goddesses;
     /** 实际高级召唤累计写入生产领域。 */
     @Autowired private HeroSummonService summons;
     /** 夹具写入隔离角色的通关、拥有英雄和角色等级前置条件。 */
@@ -42,6 +47,10 @@ class VipServiceTest {
     @Autowired private RoleRepository roles;
     /** 构造原发奖事务失败，复验回执和资产不会部分保存。 */
     @Autowired private PlatformTransactionManager transactions;
+    /** 以真实生产动作核对一键合成进度和同号重复。 */
+    @Autowired private SmithService smith;
+    /** 在隔离库准备原铁匠铺配方所需的装备。 */
+    @Autowired private InventoryService inventory;
 
     /** 测试角色的持久身份及访问凭证，均通过开发登录取得。 */
     private record Player(String roleId, String token) {}
@@ -89,6 +98,7 @@ class VipServiceTest {
         String finalRequest = id();
         var last = vip.claim(player.token(), finalRequest, 100100);
         assertEquals(1, vip.current(role).level());
+        assertEquals(10101, goddesses.battleEntry(role, 10101).goddess().type());
         assertEquals(originalBalance + 80, balance(player));
         assertEquals(originalRevision + 4, last.assetRevision());
         assertEquals(last.receiptId(), last.notice().receiptId());
@@ -102,7 +112,7 @@ class VipServiceTest {
         assertEquals(last.assetRevision(), roles.revision(role));
     }
 
-    /** 已接通档位从真实状态计算，VIP4 之后未接通的档位拒绝领取。 */
+    /** 所有档位按各自已实现的真实条件计算，缺玩法的任务仍拒绝领取。 */
     @Test
     void supportedTiersReadActualProgressAndNextTierCannotAdvance() {
         var player = player();
@@ -132,10 +142,35 @@ class VipServiceTest {
         assertEquals(List.of(20, 0, 0, 0), vip.current(role).tasks().stream().map(VipService.Task::progress).toList());
         rejected("VIP_TASK_NOT_REACHED", player, id(), 101300);
         jdbc.update("UPDATE game_role SET goddess_vip=4 WHERE id=?", role);
-        assertNull(task(player, 101700).progress());
-        rejected("VIP_TASK_UNAVAILABLE", player, id(), 101700);
+        assertEquals(20, task(player, 101700).progress());
+        rejected("VIP_TASK_NOT_REACHED", player, id(), 101700);
+        assertNull(task(player, 101800).progress());
+        rejected("VIP_TASK_UNAVAILABLE", player, id(), 101800);
+        jdbc.update("UPDATE game_role SET max_main_power=100000 WHERE id=?", role);
+        assertEquals(100_000, task(player, 101900).progress());
+        vip.claim(player.token(), id(), 101900);
+        assertTrue(task(player, 101900).claimed());
+        assertEquals(4, vip.current(role).level());
         jdbc.update("UPDATE game_role SET goddess_vip=13 WHERE id=?", role);
         assertEquals(new VipService.State(13, List.of()), vip.current(role));
+    }
+
+    /** 两档一键锻造产生的三件中间件与一件成品都计入原契约，重复请求保持计数。 */
+    @Test
+    void vipEquipmentCountUsesActualForgeSteps() {
+        var player = player();
+        String role = player.roleId();
+        jdbc.update("UPDATE game_role SET role_level=25,goddess_vip=10,gold=100000 WHERE id=?", role);
+        new TransactionTemplate(transactions).executeWithoutResult(status -> inventory.credit(role, 1001001, 10));
+        assertEquals(0, task(player, 104200).progress());
+        String request = id();
+        long revision = roles.revision(role);
+        var result = smith.forgeAll(player.token(), request, 1, revision);
+        assertEquals(1, result.rewards().getFirst().quantity());
+        assertEquals(4, task(player, 104200).progress());
+        assertEquals(result, smith.forgeAll(player.token(), request, 1, revision));
+        assertEquals(4, task(player, 104200).progress());
+        rejected("VIP_TASK_NOT_REACHED", player, id(), 104200);
     }
 
     /** 事务回滚同时撤销奖励和领取资格消耗，原操作编号可正常重试。 */

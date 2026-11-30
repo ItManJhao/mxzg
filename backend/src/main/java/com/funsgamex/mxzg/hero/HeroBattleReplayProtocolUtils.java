@@ -7,20 +7,34 @@ public final class HeroBattleReplayProtocolUtils {
     /** 无状态映射工具。 */
     private HeroBattleReplayProtocolUtils() {}
 
-    /** 校验血量过程后编码；保留64位扣血与Buff实例，不转换成浮点或JSON。 */
+    /** 校验生命过程后编码，沿用 64 位生命和状态实例，明确区分开场及结算上限。 */
     public static GameProtocol.BattleReplay encode(HeroBattleChapterScenario.Result report) {
         HeroBattleReplayUtils.validate(report);
         var result = GameProtocol.BattleReplay.newBuilder().setSchemaVersion(1)
             .setScenario(report.scenario()).setOutcome(report.outcome().name()).setRounds(report.rounds());
+        for (var participation : report.goddesses()) {
+            var goddess = participation.goddess();
+            var appearance = GameProtocol.GuildWarGoddess.newBuilder().setType(goddess.type())
+                    .setLevel(goddess.level()).setSkillId(goddess.skillId()).setSkillLevel(goddess.skillLevel())
+                    .setBreakLevel(goddess.breakLevel()).setSkin(goddess.skin());
+            result.addGoddesses(GameProtocol.BattleReplayGoddess.newBuilder().setUnitId(participation.unitId())
+                    .setFaction(participation.faction()).setGoddess(appearance)
+                    .setInitialEnergy(participation.initialEnergy()).setFinalEnergy(participation.finalEnergy()));
+        }
         for (var unit : report.initial()) {
-            result.addUnits(GameProtocol.BattleReplayUnit.newBuilder().setUnitId(unit.id())
+            var wireUnit = GameProtocol.BattleReplayUnit.newBuilder().setUnitId(unit.id())
                 .setFaction(unit.faction()).setMaxHp(unit.opening().maxHp()).setTemplateId(unit.template()).setLevel(unit.level()).setPosition(unit.position()).setInitialHp(unit.opening().hp())
                 .setFinalHp(report.finalHp().get(unit.id()))
                 .setTotalDamage(totalDamage(report.damages(), unit.id()))
                 .setTotalTakenDamage(totalTakenDamage(report, unit.id()))
                 .setTotalRecovery(totalRecovery(report.recoveries(), unit.id()))
                 .setStar(unit.star())
-                .setPortraitIconId(java.util.Objects.requireNonNull(unit.portraitIconId(), "战报历史头像未冻结")));
+                .setPortraitIconId(java.util.Objects.requireNonNull(unit.portraitIconId(), "战报历史头像未冻结"));
+            var health = report.continuedHealth().get(unit.id());
+            if (health != null && health.maxHp() != unit.opening().maxHp()) {
+                wireUnit.setFinalMaxHp(health.maxHp());
+            }
+            result.addUnits(wireUnit);
         }
         for (var frame : report.frames()) {
             var phase = GameProtocol.BattleReplayPhase.newBuilder().setRound(frame.round()).setSourceId(frame.sourceId());
@@ -41,6 +55,12 @@ public final class HeroBattleReplayProtocolUtils {
                 if (trace.buff() != null) {
                     event.setBuffInstanceId(trace.buff().instanceId()).setExpiresAtRound(trace.buff().expiresAt())
                         .setBuffValue(trace.buff().value());
+                }
+                if (trace.maxHp() != null) {
+                    event.setMaxHp(trace.maxHp());
+                }
+                if (trace.goddessEnergy() != null) {
+                    event.setGoddessEnergy(trace.goddessEnergy());
                 }
                 if (!trace.reason().isEmpty()) {
                     event.setRemovalReason(trace.reason());

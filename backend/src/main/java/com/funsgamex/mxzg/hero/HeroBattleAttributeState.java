@@ -23,6 +23,11 @@ public final class HeroBattleAttributeState {
         base.put(type, Math.addExact(base.getOrDefault(type, 0L), amount));
     }
 
+    /** 读取原整数属性，供公会战生命比例计算，不触碰一次性覆盖。 */
+    long baseValue(int type) {
+        return base.getOrDefault(type, 0L);
+    }
+
     /** 保存可变基础属性供根动作回滚。 */
     public Map<Integer, Long> baseSnapshot() { return Map.copyOf(base); }
 

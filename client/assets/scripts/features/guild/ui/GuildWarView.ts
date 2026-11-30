@@ -351,7 +351,7 @@ export class GuildWarView extends BaseView<GuildWarViewArgs> {
         }
     }
 
-    /** 备战时编辑独立阵容；首次选择人数最少的路线，同人数优先从左到右。 */
+    /** 备战时编辑独立英雄及女神阵容，首次选择人数最少的路线。 */
     private openFormation(): void {
         const lineup = GuildWarModel.instance.snapshot?.lineup;
         if (!lineup) {
@@ -376,6 +376,7 @@ export class GuildWarView extends BaseView<GuildWarViewArgs> {
             roadSelection: { initialRoad, requirement: `${lineup.minHeroLevel} 级及以上英雄才可出战` },
             formation: {
                 read: () => this.readFormation(),
+                readGoddessId: () => GuildWarModel.instance.snapshot?.lineup?.goddessId,
                 allowOwnedHero: hero => hero.level >= lineup.minHeroLevel,
                 save: (draft, done, road) => controller.saveFormation(road ?? initialRoad, draft, done),
                 watch: changed => EventDispatcher.instance.on("guild.war.updated", this, changed),

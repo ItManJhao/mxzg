@@ -2963,9 +2963,12 @@ var mxzg = $root.mxzg = (() => {
       Frame.prototype.guildWarActiveRoad = null;
       Frame.prototype.guildWarMemberQuery = null;
       Frame.prototype.guildWarMemberDetail = null;
+      Frame.prototype.goddessState = null;
+      Frame.prototype.goddessTrainingCommand = null;
+      Frame.prototype.goddessTrainingReceipt = null;
       let $oneOfFields;
       Object.defineProperty(Frame.prototype, "payload", {
-        get: $util.oneOfGetter($oneOfFields = ["authenticate", "accepted", "snapshot", "inventory", "heartbeat", "kicked", "empty", "login", "servers", "gmGrant", "gmResult", "gmStatus", "formationSave", "formationSaved", "battlePreview", "battlePreviewed", "chapterChallenge", "chapterBattleId", "chapterReceipt", "chapterReplay", "idleEncounter", "chapterIdleClaim", "chapterIdleClaimStatusRequest", "chapterIdleClaimReceipt", "chapterIdleClaimStatus", "rewardNotice", "chapterMilestoneClaim", "chapterMilestoneReceipt", "chapterMilestoneStatus", "heroFirstSummonRequest", "heroFirstSummonReceipt", "heroFirstSummonStatus", "chapterFirstRewardRequest", "chapterFirstRewardReceipt", "chapterFirstRewardStatus", "heroFragmentCombineRequest", "heroFragmentCombineStatusRequest", "heroFragmentCombineReceipt", "heroFragmentCombineStatus", "heroLevelUpgradeRequest", "heroLevelUpgradeStatusRequest", "heroLevelUpgradeReceipt", "heroLevelUpgradeStatus", "roleName", "heroSummonRequest", "heroSummonReceipt", "heroEquipmentChangeRequest", "heroEquipmentChangeReceipt", "marketState", "marketBuyRequest", "marketRefreshRequest", "marketReceipt", "dailyDungeonState", "dailyDungeonChallengeRequest", "dailyDungeonReceipt", "gmSetRoleLevel", "gmSetChapter", "gmSetTime", "gmTime", "roleImageChange", "roleRename", "roleTitles", "roleImages", "roleDecorations", "roleDecorationId", "rolePeerageDisplay", "heroStageAdvanceRequest", "heroStageAdvanceReceipt", "heroStageAdvanceStatus", "heroStageAdvanceStatusRequest", "heroLockSetRequest", "heroLockSetReceipt", "heroStarUpgradeRequest", "heroStarUpgradeReceipt", "heroJewelChangeRequest", "heroJewelChangeReceipt", "heroGodEquipmentChangeRequest", "heroGodEquipmentChangeReceipt", "heroGodEquipmentDrawRequest", "heroGodEquipmentDrawReceipt", "heroArtifactChangeRequest", "heroArtifactChangeReceipt", "godEquipmentShopBuyRequest", "godEquipmentShopBuyReceipt", "guildListRequest", "guildChangeRequest", "guildState", "vipClaimRequest", "vipClaimReceipt", "towerState", "towerFormationSave", "towerRequest", "towerSettlement", "arenaState", "arenaChallengeRequest", "arenaReplayRequest", "arenaReplay", "arenaSettlement", "arenaTicketBuyRequest", "arenaTicketPurchase", "chapterQuickBattleState", "chapterQuickBattleClaim", "chapterQuickBattleReceipt", "formationPowerRequest", "formationPower", "guildShopBuyRequest", "guildShopState", "guildDonationRequest", "guildDonationState", "guildRankingState", "questClaimRequest", "questSnapshot", "questClaimReceipt", "questChanged", "rankingListRequest", "rankingLikeRequest", "rankingOverview", "rankingDetail", "rankingLikeReceipt", "mailCommand", "mailboxState", "mailboxReceipt", "friendSearchRequest", "friendChangeRequest", "friendState", "friendSearchResult", "friendChangeResult", "arenaRanking", "arenaSeason", "arenaChestRequest", "arenaChestReceipt", "arenaLikeRequest", "arenaLikeReceipt", "arenaDefense", "arenaDefenseSave", "arenaDefenseSaved", "arenaShopState", "arenaShopBuy", "arenaShopReceipt", "chatHistoryRequest", "chatSendRequest", "chatReadRequest", "chatHistory", "chatSendResult", "chatOverview", "blackMarketListRequest", "blackMarketBuyRequest", "blackMarketState", "blackMarketReceipt", "smithPreviewRequest", "smithForgeRequest", "smithForgeAllRequest", "smithPreview", "smithReceipt", "dreamlandState", "dreamlandCommand", "dreamlandSettlement", "dreamlandAssistance", "dreamlandRanking", "dreamlandFormationPowerRequest", "dreamlandFormationPower", "trialState", "trialCommand", "trialSettlement", "trialAssistance", "trialShopState", "trialShopBuy", "trialShopReceipt", "rainbowState", "rainbowChallengeRequest", "rainbowChallengeResponse", "rainbowHistoryRequest", "rainbowHistory", "rainbowReplayRequest", "rainbowLineupSaved", "guildTechnologyState", "guildTechnologyCommand", "guildTechnologyReceipt", "guildDungeonState", "guildDungeonFormationSaved", "guildDungeonChallenge", "guildDungeonReceipt", "guildDungeonLast", "guildDungeonDamageRanking", "guildDungeonPurchase", "guildDungeonPurchaseReceipt", "guildWorldBossState", "guildWorldBossFormationSaved", "guildWorldBossBattleCommand", "guildWorldBossReceipt", "guildWorldBossLast", "guildWorldBossRankQuery", "guildWorldBossRanking", "guildWorldBossOpponents", "guildWorldBossHistory", "guildWorldBossReplayQuery", "guildWorldBossSchedule", "guildWarState", "guildWarFormationCommand", "guildWarOrderCommand", "guildWarWriteReceipt", "guildWarHistoryQuery", "guildWarBattleResults", "guildWarReplayQuery", "guildWarReplay", "guildWarChestState", "guildWarChestCommand", "guildWarChestReceipt", "guildWarActiveRoad", "guildWarMemberQuery", "guildWarMemberDetail"]),
+        get: $util.oneOfGetter($oneOfFields = ["authenticate", "accepted", "snapshot", "inventory", "heartbeat", "kicked", "empty", "login", "servers", "gmGrant", "gmResult", "gmStatus", "formationSave", "formationSaved", "battlePreview", "battlePreviewed", "chapterChallenge", "chapterBattleId", "chapterReceipt", "chapterReplay", "idleEncounter", "chapterIdleClaim", "chapterIdleClaimStatusRequest", "chapterIdleClaimReceipt", "chapterIdleClaimStatus", "rewardNotice", "chapterMilestoneClaim", "chapterMilestoneReceipt", "chapterMilestoneStatus", "heroFirstSummonRequest", "heroFirstSummonReceipt", "heroFirstSummonStatus", "chapterFirstRewardRequest", "chapterFirstRewardReceipt", "chapterFirstRewardStatus", "heroFragmentCombineRequest", "heroFragmentCombineStatusRequest", "heroFragmentCombineReceipt", "heroFragmentCombineStatus", "heroLevelUpgradeRequest", "heroLevelUpgradeStatusRequest", "heroLevelUpgradeReceipt", "heroLevelUpgradeStatus", "roleName", "heroSummonRequest", "heroSummonReceipt", "heroEquipmentChangeRequest", "heroEquipmentChangeReceipt", "marketState", "marketBuyRequest", "marketRefreshRequest", "marketReceipt", "dailyDungeonState", "dailyDungeonChallengeRequest", "dailyDungeonReceipt", "gmSetRoleLevel", "gmSetChapter", "gmSetTime", "gmTime", "roleImageChange", "roleRename", "roleTitles", "roleImages", "roleDecorations", "roleDecorationId", "rolePeerageDisplay", "heroStageAdvanceRequest", "heroStageAdvanceReceipt", "heroStageAdvanceStatus", "heroStageAdvanceStatusRequest", "heroLockSetRequest", "heroLockSetReceipt", "heroStarUpgradeRequest", "heroStarUpgradeReceipt", "heroJewelChangeRequest", "heroJewelChangeReceipt", "heroGodEquipmentChangeRequest", "heroGodEquipmentChangeReceipt", "heroGodEquipmentDrawRequest", "heroGodEquipmentDrawReceipt", "heroArtifactChangeRequest", "heroArtifactChangeReceipt", "godEquipmentShopBuyRequest", "godEquipmentShopBuyReceipt", "guildListRequest", "guildChangeRequest", "guildState", "vipClaimRequest", "vipClaimReceipt", "towerState", "towerFormationSave", "towerRequest", "towerSettlement", "arenaState", "arenaChallengeRequest", "arenaReplayRequest", "arenaReplay", "arenaSettlement", "arenaTicketBuyRequest", "arenaTicketPurchase", "chapterQuickBattleState", "chapterQuickBattleClaim", "chapterQuickBattleReceipt", "formationPowerRequest", "formationPower", "guildShopBuyRequest", "guildShopState", "guildDonationRequest", "guildDonationState", "guildRankingState", "questClaimRequest", "questSnapshot", "questClaimReceipt", "questChanged", "rankingListRequest", "rankingLikeRequest", "rankingOverview", "rankingDetail", "rankingLikeReceipt", "mailCommand", "mailboxState", "mailboxReceipt", "friendSearchRequest", "friendChangeRequest", "friendState", "friendSearchResult", "friendChangeResult", "arenaRanking", "arenaSeason", "arenaChestRequest", "arenaChestReceipt", "arenaLikeRequest", "arenaLikeReceipt", "arenaDefense", "arenaDefenseSave", "arenaDefenseSaved", "arenaShopState", "arenaShopBuy", "arenaShopReceipt", "chatHistoryRequest", "chatSendRequest", "chatReadRequest", "chatHistory", "chatSendResult", "chatOverview", "blackMarketListRequest", "blackMarketBuyRequest", "blackMarketState", "blackMarketReceipt", "smithPreviewRequest", "smithForgeRequest", "smithForgeAllRequest", "smithPreview", "smithReceipt", "dreamlandState", "dreamlandCommand", "dreamlandSettlement", "dreamlandAssistance", "dreamlandRanking", "dreamlandFormationPowerRequest", "dreamlandFormationPower", "trialState", "trialCommand", "trialSettlement", "trialAssistance", "trialShopState", "trialShopBuy", "trialShopReceipt", "rainbowState", "rainbowChallengeRequest", "rainbowChallengeResponse", "rainbowHistoryRequest", "rainbowHistory", "rainbowReplayRequest", "rainbowLineupSaved", "guildTechnologyState", "guildTechnologyCommand", "guildTechnologyReceipt", "guildDungeonState", "guildDungeonFormationSaved", "guildDungeonChallenge", "guildDungeonReceipt", "guildDungeonLast", "guildDungeonDamageRanking", "guildDungeonPurchase", "guildDungeonPurchaseReceipt", "guildWorldBossState", "guildWorldBossFormationSaved", "guildWorldBossBattleCommand", "guildWorldBossReceipt", "guildWorldBossLast", "guildWorldBossRankQuery", "guildWorldBossRanking", "guildWorldBossOpponents", "guildWorldBossHistory", "guildWorldBossReplayQuery", "guildWorldBossSchedule", "guildWarState", "guildWarFormationCommand", "guildWarOrderCommand", "guildWarWriteReceipt", "guildWarHistoryQuery", "guildWarBattleResults", "guildWarReplayQuery", "guildWarReplay", "guildWarChestState", "guildWarChestCommand", "guildWarChestReceipt", "guildWarActiveRoad", "guildWarMemberQuery", "guildWarMemberDetail", "goddessState", "goddessTrainingCommand", "goddessTrainingReceipt"]),
         set: $util.oneOfSetter($oneOfFields)
       });
       Frame.create = function create(properties) {
@@ -4065,6 +4068,21 @@ var mxzg = $root.mxzg = (() => {
             /* id 220, wireType 2 =*/
             1762
           ).fork(), q + 1).ldelim();
+        if (message.goddessState != null && Object.hasOwnProperty.call(message, "goddessState"))
+          $root.mxzg.game.GoddessState.encode(message.goddessState, writer.uint32(
+            /* id 221, wireType 2 =*/
+            1770
+          ).fork(), q + 1).ldelim();
+        if (message.goddessTrainingCommand != null && Object.hasOwnProperty.call(message, "goddessTrainingCommand"))
+          $root.mxzg.game.GoddessTrainingCommand.encode(message.goddessTrainingCommand, writer.uint32(
+            /* id 222, wireType 2 =*/
+            1778
+          ).fork(), q + 1).ldelim();
+        if (message.goddessTrainingReceipt != null && Object.hasOwnProperty.call(message, "goddessTrainingReceipt"))
+          $root.mxzg.game.GoddessTrainingReceipt.encode(message.goddessTrainingReceipt, writer.uint32(
+            /* id 223, wireType 2 =*/
+            1786
+          ).fork(), q + 1).ldelim();
         return writer;
       };
       Frame.decode = function decode(reader, length, error, long) {
@@ -4960,6 +4978,18 @@ var mxzg = $root.mxzg = (() => {
             }
             case 220: {
               message.guildWarMemberDetail = $root.mxzg.game.GuildWarMemberDetail.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 221: {
+              message.goddessState = $root.mxzg.game.GoddessState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 222: {
+              message.goddessTrainingCommand = $root.mxzg.game.GoddessTrainingCommand.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 223: {
+              message.goddessTrainingReceipt = $root.mxzg.game.GoddessTrainingReceipt.decode(reader, reader.uint32(), void 0, long + 1);
               break;
             }
             default:
@@ -7119,6 +7149,36 @@ var mxzg = $root.mxzg = (() => {
               return "guildWarMemberDetail." + error;
           }
         }
+        if (message.goddessState != null && Object.hasOwnProperty.call(message, "goddessState")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.GoddessState.verify(message.goddessState, long + 1);
+            if (error)
+              return "goddessState." + error;
+          }
+        }
+        if (message.goddessTrainingCommand != null && Object.hasOwnProperty.call(message, "goddessTrainingCommand")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.GoddessTrainingCommand.verify(message.goddessTrainingCommand, long + 1);
+            if (error)
+              return "goddessTrainingCommand." + error;
+          }
+        }
+        if (message.goddessTrainingReceipt != null && Object.hasOwnProperty.call(message, "goddessTrainingReceipt")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.GoddessTrainingReceipt.verify(message.goddessTrainingReceipt, long + 1);
+            if (error)
+              return "goddessTrainingReceipt." + error;
+          }
+        }
         return null;
       };
       Frame.fromObject = function fromObject(object, long) {
@@ -8202,6 +8262,21 @@ var mxzg = $root.mxzg = (() => {
           if (!$util.isObject(object.guildWarMemberDetail))
             throw TypeError(".mxzg.game.Frame.guildWarMemberDetail: object expected");
           message.guildWarMemberDetail = $root.mxzg.game.GuildWarMemberDetail.fromObject(object.guildWarMemberDetail, long + 1);
+        }
+        if (object.goddessState != null) {
+          if (!$util.isObject(object.goddessState))
+            throw TypeError(".mxzg.game.Frame.goddessState: object expected");
+          message.goddessState = $root.mxzg.game.GoddessState.fromObject(object.goddessState, long + 1);
+        }
+        if (object.goddessTrainingCommand != null) {
+          if (!$util.isObject(object.goddessTrainingCommand))
+            throw TypeError(".mxzg.game.Frame.goddessTrainingCommand: object expected");
+          message.goddessTrainingCommand = $root.mxzg.game.GoddessTrainingCommand.fromObject(object.goddessTrainingCommand, long + 1);
+        }
+        if (object.goddessTrainingReceipt != null) {
+          if (!$util.isObject(object.goddessTrainingReceipt))
+            throw TypeError(".mxzg.game.Frame.goddessTrainingReceipt: object expected");
+          message.goddessTrainingReceipt = $root.mxzg.game.GoddessTrainingReceipt.fromObject(object.goddessTrainingReceipt, long + 1);
         }
         return message;
       };
@@ -9291,6 +9366,21 @@ var mxzg = $root.mxzg = (() => {
           if (options.oneofs)
             object.payload = "guildWarMemberDetail";
         }
+        if (message.goddessState != null && Object.hasOwnProperty.call(message, "goddessState")) {
+          object.goddessState = $root.mxzg.game.GoddessState.toObject(message.goddessState, options, q + 1);
+          if (options.oneofs)
+            object.payload = "goddessState";
+        }
+        if (message.goddessTrainingCommand != null && Object.hasOwnProperty.call(message, "goddessTrainingCommand")) {
+          object.goddessTrainingCommand = $root.mxzg.game.GoddessTrainingCommand.toObject(message.goddessTrainingCommand, options, q + 1);
+          if (options.oneofs)
+            object.payload = "goddessTrainingCommand";
+        }
+        if (message.goddessTrainingReceipt != null && Object.hasOwnProperty.call(message, "goddessTrainingReceipt")) {
+          object.goddessTrainingReceipt = $root.mxzg.game.GoddessTrainingReceipt.toObject(message.goddessTrainingReceipt, options, q + 1);
+          if (options.oneofs)
+            object.payload = "goddessTrainingReceipt";
+        }
         return object;
       };
       Frame.prototype.toJSON = function toJSON() {
@@ -9303,6 +9393,1368 @@ var mxzg = $root.mxzg = (() => {
         return typeUrlPrefix + "/mxzg.game.Frame";
       };
       return Frame;
+    })();
+    game.GoddessState = (function() {
+      function GoddessState(properties) {
+        this.goddesses = [];
+        this.training = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GoddessState.prototype.version = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GoddessState.prototype.vipLevel = 0;
+      GoddessState.prototype.requiredTrainingVip = 0;
+      GoddessState.prototype.level = 0;
+      GoddessState.prototype.experience = 0;
+      GoddessState.prototype.skillLevel = 0;
+      GoddessState.prototype.breakLevel = 0;
+      GoddessState.prototype.refineLevel = 0;
+      GoddessState.prototype.goddesses = $util.emptyArray;
+      GoddessState.prototype.training = $util.emptyArray;
+      GoddessState.prototype.maxHp = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GoddessState.prototype.attack = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GoddessState.create = function create(properties) {
+        return new GoddessState(properties);
+      };
+      GoddessState.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).int64(message.version);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).int32(message.vipLevel);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).int32(message.requiredTrainingVip);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).int32(message.level);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).int32(message.experience);
+        writer.uint32(
+          /* id 6, wireType 0 =*/
+          48
+        ).int32(message.skillLevel);
+        writer.uint32(
+          /* id 7, wireType 0 =*/
+          56
+        ).int32(message.breakLevel);
+        writer.uint32(
+          /* id 8, wireType 0 =*/
+          64
+        ).int32(message.refineLevel);
+        if (message.goddesses != null && message.goddesses.length)
+          for (let i = 0; i < message.goddesses.length; ++i)
+            $root.mxzg.game.GoddessUnlock.encode(message.goddesses[i], writer.uint32(
+              /* id 9, wireType 2 =*/
+              74
+            ).fork(), q + 1).ldelim();
+        if (message.training != null && message.training.length)
+          for (let i = 0; i < message.training.length; ++i)
+            $root.mxzg.game.GoddessTraining.encode(message.training[i], writer.uint32(
+              /* id 10, wireType 2 =*/
+              82
+            ).fork(), q + 1).ldelim();
+        writer.uint32(
+          /* id 11, wireType 0 =*/
+          88
+        ).int64(message.maxHp);
+        writer.uint32(
+          /* id 12, wireType 0 =*/
+          96
+        ).int64(message.attack);
+        return writer;
+      };
+      GoddessState.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GoddessState();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.version = reader.int64();
+              break;
+            }
+            case 2: {
+              message.vipLevel = reader.int32();
+              break;
+            }
+            case 3: {
+              message.requiredTrainingVip = reader.int32();
+              break;
+            }
+            case 4: {
+              message.level = reader.int32();
+              break;
+            }
+            case 5: {
+              message.experience = reader.int32();
+              break;
+            }
+            case 6: {
+              message.skillLevel = reader.int32();
+              break;
+            }
+            case 7: {
+              message.breakLevel = reader.int32();
+              break;
+            }
+            case 8: {
+              message.refineLevel = reader.int32();
+              break;
+            }
+            case 9: {
+              if (!(message.goddesses && message.goddesses.length))
+                message.goddesses = [];
+              message.goddesses.push($root.mxzg.game.GoddessUnlock.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 10: {
+              if (!(message.training && message.training.length))
+                message.training = [];
+              message.training.push($root.mxzg.game.GoddessTraining.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 11: {
+              message.maxHp = reader.int64();
+              break;
+            }
+            case 12: {
+              message.attack = reader.int64();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "version"))
+          throw $util.ProtocolError("missing required 'version'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "vipLevel"))
+          throw $util.ProtocolError("missing required 'vipLevel'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "requiredTrainingVip"))
+          throw $util.ProtocolError("missing required 'requiredTrainingVip'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "level"))
+          throw $util.ProtocolError("missing required 'level'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "experience"))
+          throw $util.ProtocolError("missing required 'experience'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "skillLevel"))
+          throw $util.ProtocolError("missing required 'skillLevel'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "breakLevel"))
+          throw $util.ProtocolError("missing required 'breakLevel'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "refineLevel"))
+          throw $util.ProtocolError("missing required 'refineLevel'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "maxHp"))
+          throw $util.ProtocolError("missing required 'maxHp'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "attack"))
+          throw $util.ProtocolError("missing required 'attack'", { instance: message });
+        return message;
+      };
+      GoddessState.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.version) && !(message.version && $util.isInteger(message.version.low) && $util.isInteger(message.version.high)))
+          return "version: integer|Long expected";
+        if (!$util.isInteger(message.vipLevel))
+          return "vipLevel: integer expected";
+        if (!$util.isInteger(message.requiredTrainingVip))
+          return "requiredTrainingVip: integer expected";
+        if (!$util.isInteger(message.level))
+          return "level: integer expected";
+        if (!$util.isInteger(message.experience))
+          return "experience: integer expected";
+        if (!$util.isInteger(message.skillLevel))
+          return "skillLevel: integer expected";
+        if (!$util.isInteger(message.breakLevel))
+          return "breakLevel: integer expected";
+        if (!$util.isInteger(message.refineLevel))
+          return "refineLevel: integer expected";
+        if (message.goddesses != null && Object.hasOwnProperty.call(message, "goddesses")) {
+          if (!Array.isArray(message.goddesses))
+            return "goddesses: array expected";
+          for (let i = 0; i < message.goddesses.length; ++i) {
+            let error = $root.mxzg.game.GoddessUnlock.verify(message.goddesses[i], long + 1);
+            if (error)
+              return "goddesses." + error;
+          }
+        }
+        if (message.training != null && Object.hasOwnProperty.call(message, "training")) {
+          if (!Array.isArray(message.training))
+            return "training: array expected";
+          for (let i = 0; i < message.training.length; ++i) {
+            let error = $root.mxzg.game.GoddessTraining.verify(message.training[i], long + 1);
+            if (error)
+              return "training." + error;
+          }
+        }
+        if (!$util.isInteger(message.maxHp) && !(message.maxHp && $util.isInteger(message.maxHp.low) && $util.isInteger(message.maxHp.high)))
+          return "maxHp: integer|Long expected";
+        if (!$util.isInteger(message.attack) && !(message.attack && $util.isInteger(message.attack.low) && $util.isInteger(message.attack.high)))
+          return "attack: integer|Long expected";
+        return null;
+      };
+      GoddessState.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GoddessState)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GoddessState: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GoddessState();
+        if (object.version != null) {
+          if ($util.Long)
+            message.version = $util.Long.fromValue(object.version, false);
+          else if (typeof object.version === "string")
+            message.version = parseInt(object.version, 10);
+          else if (typeof object.version === "number")
+            message.version = object.version;
+          else if (typeof object.version === "object")
+            message.version = new $util.LongBits(object.version.low >>> 0, object.version.high >>> 0).toNumber();
+        }
+        if (object.vipLevel != null)
+          message.vipLevel = object.vipLevel | 0;
+        if (object.requiredTrainingVip != null)
+          message.requiredTrainingVip = object.requiredTrainingVip | 0;
+        if (object.level != null)
+          message.level = object.level | 0;
+        if (object.experience != null)
+          message.experience = object.experience | 0;
+        if (object.skillLevel != null)
+          message.skillLevel = object.skillLevel | 0;
+        if (object.breakLevel != null)
+          message.breakLevel = object.breakLevel | 0;
+        if (object.refineLevel != null)
+          message.refineLevel = object.refineLevel | 0;
+        if (object.goddesses) {
+          if (!Array.isArray(object.goddesses))
+            throw TypeError(".mxzg.game.GoddessState.goddesses: array expected");
+          message.goddesses = [];
+          for (let i = 0; i < object.goddesses.length; ++i) {
+            if (!$util.isObject(object.goddesses[i]))
+              throw TypeError(".mxzg.game.GoddessState.goddesses: object expected");
+            message.goddesses[i] = $root.mxzg.game.GoddessUnlock.fromObject(object.goddesses[i], long + 1);
+          }
+        }
+        if (object.training) {
+          if (!Array.isArray(object.training))
+            throw TypeError(".mxzg.game.GoddessState.training: array expected");
+          message.training = [];
+          for (let i = 0; i < object.training.length; ++i) {
+            if (!$util.isObject(object.training[i]))
+              throw TypeError(".mxzg.game.GoddessState.training: object expected");
+            message.training[i] = $root.mxzg.game.GoddessTraining.fromObject(object.training[i], long + 1);
+          }
+        }
+        if (object.maxHp != null) {
+          if ($util.Long)
+            message.maxHp = $util.Long.fromValue(object.maxHp, false);
+          else if (typeof object.maxHp === "string")
+            message.maxHp = parseInt(object.maxHp, 10);
+          else if (typeof object.maxHp === "number")
+            message.maxHp = object.maxHp;
+          else if (typeof object.maxHp === "object")
+            message.maxHp = new $util.LongBits(object.maxHp.low >>> 0, object.maxHp.high >>> 0).toNumber();
+        }
+        if (object.attack != null) {
+          if ($util.Long)
+            message.attack = $util.Long.fromValue(object.attack, false);
+          else if (typeof object.attack === "string")
+            message.attack = parseInt(object.attack, 10);
+          else if (typeof object.attack === "number")
+            message.attack = object.attack;
+          else if (typeof object.attack === "object")
+            message.attack = new $util.LongBits(object.attack.low >>> 0, object.attack.high >>> 0).toNumber();
+        }
+        return message;
+      };
+      GoddessState.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults) {
+          object.goddesses = [];
+          object.training = [];
+        }
+        if (options.defaults) {
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.version = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.version = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.vipLevel = 0;
+          object.requiredTrainingVip = 0;
+          object.level = 0;
+          object.experience = 0;
+          object.skillLevel = 0;
+          object.breakLevel = 0;
+          object.refineLevel = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.maxHp = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.maxHp = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.attack = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.attack = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+        }
+        if (message.version != null && Object.hasOwnProperty.call(message, "version"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.version = typeof message.version === "number" ? BigInt(message.version) : $util.Long.fromBits(message.version.low >>> 0, message.version.high >>> 0, false).toBigInt();
+          else if (typeof message.version === "number")
+            object.version = options.longs === String ? String(message.version) : message.version;
+          else
+            object.version = options.longs === String ? $util.Long.prototype.toString.call(message.version) : options.longs === Number ? new $util.LongBits(message.version.low >>> 0, message.version.high >>> 0).toNumber() : message.version;
+        if (message.vipLevel != null && Object.hasOwnProperty.call(message, "vipLevel"))
+          object.vipLevel = message.vipLevel;
+        if (message.requiredTrainingVip != null && Object.hasOwnProperty.call(message, "requiredTrainingVip"))
+          object.requiredTrainingVip = message.requiredTrainingVip;
+        if (message.level != null && Object.hasOwnProperty.call(message, "level"))
+          object.level = message.level;
+        if (message.experience != null && Object.hasOwnProperty.call(message, "experience"))
+          object.experience = message.experience;
+        if (message.skillLevel != null && Object.hasOwnProperty.call(message, "skillLevel"))
+          object.skillLevel = message.skillLevel;
+        if (message.breakLevel != null && Object.hasOwnProperty.call(message, "breakLevel"))
+          object.breakLevel = message.breakLevel;
+        if (message.refineLevel != null && Object.hasOwnProperty.call(message, "refineLevel"))
+          object.refineLevel = message.refineLevel;
+        if (message.goddesses && message.goddesses.length) {
+          object.goddesses = [];
+          for (let j = 0; j < message.goddesses.length; ++j)
+            object.goddesses[j] = $root.mxzg.game.GoddessUnlock.toObject(message.goddesses[j], options, q + 1);
+        }
+        if (message.training && message.training.length) {
+          object.training = [];
+          for (let j = 0; j < message.training.length; ++j)
+            object.training[j] = $root.mxzg.game.GoddessTraining.toObject(message.training[j], options, q + 1);
+        }
+        if (message.maxHp != null && Object.hasOwnProperty.call(message, "maxHp"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.maxHp = typeof message.maxHp === "number" ? BigInt(message.maxHp) : $util.Long.fromBits(message.maxHp.low >>> 0, message.maxHp.high >>> 0, false).toBigInt();
+          else if (typeof message.maxHp === "number")
+            object.maxHp = options.longs === String ? String(message.maxHp) : message.maxHp;
+          else
+            object.maxHp = options.longs === String ? $util.Long.prototype.toString.call(message.maxHp) : options.longs === Number ? new $util.LongBits(message.maxHp.low >>> 0, message.maxHp.high >>> 0).toNumber() : message.maxHp;
+        if (message.attack != null && Object.hasOwnProperty.call(message, "attack"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.attack = typeof message.attack === "number" ? BigInt(message.attack) : $util.Long.fromBits(message.attack.low >>> 0, message.attack.high >>> 0, false).toBigInt();
+          else if (typeof message.attack === "number")
+            object.attack = options.longs === String ? String(message.attack) : message.attack;
+          else
+            object.attack = options.longs === String ? $util.Long.prototype.toString.call(message.attack) : options.longs === Number ? new $util.LongBits(message.attack.low >>> 0, message.attack.high >>> 0).toNumber() : message.attack;
+        return object;
+      };
+      GoddessState.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GoddessState.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GoddessState";
+      };
+      return GoddessState;
+    })();
+    game.GoddessUnlock = (function() {
+      function GoddessUnlock(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GoddessUnlock.prototype.type = 0;
+      GoddessUnlock.prototype.requiredVip = 0;
+      GoddessUnlock.prototype.unlocked = false;
+      GoddessUnlock.prototype.skillId = 0;
+      GoddessUnlock.prototype.skin = 0;
+      GoddessUnlock.create = function create(properties) {
+        return new GoddessUnlock(properties);
+      };
+      GoddessUnlock.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).int32(message.type);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).int32(message.requiredVip);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).bool(message.unlocked);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).int32(message.skillId);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).int32(message.skin);
+        return writer;
+      };
+      GoddessUnlock.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GoddessUnlock();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.type = reader.int32();
+              break;
+            }
+            case 2: {
+              message.requiredVip = reader.int32();
+              break;
+            }
+            case 3: {
+              message.unlocked = reader.bool();
+              break;
+            }
+            case 4: {
+              message.skillId = reader.int32();
+              break;
+            }
+            case 5: {
+              message.skin = reader.int32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "type"))
+          throw $util.ProtocolError("missing required 'type'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "requiredVip"))
+          throw $util.ProtocolError("missing required 'requiredVip'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "unlocked"))
+          throw $util.ProtocolError("missing required 'unlocked'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "skillId"))
+          throw $util.ProtocolError("missing required 'skillId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "skin"))
+          throw $util.ProtocolError("missing required 'skin'", { instance: message });
+        return message;
+      };
+      GoddessUnlock.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.type))
+          return "type: integer expected";
+        if (!$util.isInteger(message.requiredVip))
+          return "requiredVip: integer expected";
+        if (typeof message.unlocked !== "boolean")
+          return "unlocked: boolean expected";
+        if (!$util.isInteger(message.skillId))
+          return "skillId: integer expected";
+        if (!$util.isInteger(message.skin))
+          return "skin: integer expected";
+        return null;
+      };
+      GoddessUnlock.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GoddessUnlock)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GoddessUnlock: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GoddessUnlock();
+        if (object.type != null)
+          message.type = object.type | 0;
+        if (object.requiredVip != null)
+          message.requiredVip = object.requiredVip | 0;
+        if (object.unlocked != null)
+          message.unlocked = Boolean(object.unlocked);
+        if (object.skillId != null)
+          message.skillId = object.skillId | 0;
+        if (object.skin != null)
+          message.skin = object.skin | 0;
+        return message;
+      };
+      GoddessUnlock.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.type = 0;
+          object.requiredVip = 0;
+          object.unlocked = false;
+          object.skillId = 0;
+          object.skin = 0;
+        }
+        if (message.type != null && Object.hasOwnProperty.call(message, "type"))
+          object.type = message.type;
+        if (message.requiredVip != null && Object.hasOwnProperty.call(message, "requiredVip"))
+          object.requiredVip = message.requiredVip;
+        if (message.unlocked != null && Object.hasOwnProperty.call(message, "unlocked"))
+          object.unlocked = message.unlocked;
+        if (message.skillId != null && Object.hasOwnProperty.call(message, "skillId"))
+          object.skillId = message.skillId;
+        if (message.skin != null && Object.hasOwnProperty.call(message, "skin"))
+          object.skin = message.skin;
+        return object;
+      };
+      GoddessUnlock.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GoddessUnlock.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GoddessUnlock";
+      };
+      return GoddessUnlock;
+    })();
+    game.GoddessTraining = (function() {
+      function GoddessTraining(properties) {
+        this.costs = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GoddessTraining.prototype.operation = "";
+      GoddessTraining.prototype.costs = $util.emptyArray;
+      GoddessTraining.prototype.requiredLevel = 0;
+      GoddessTraining.prototype.points = 0;
+      GoddessTraining.prototype.targetPoints = 0;
+      GoddessTraining.prototype.blocked = "";
+      GoddessTraining.create = function create(properties) {
+        return new GoddessTraining(properties);
+      };
+      GoddessTraining.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.operation);
+        if (message.costs != null && message.costs.length)
+          for (let i = 0; i < message.costs.length; ++i)
+            $root.mxzg.game.GoddessTrainingCost.encode(message.costs[i], writer.uint32(
+              /* id 2, wireType 2 =*/
+              18
+            ).fork(), q + 1).ldelim();
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).int32(message.requiredLevel);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).int32(message.points);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).int32(message.targetPoints);
+        writer.uint32(
+          /* id 6, wireType 2 =*/
+          50
+        ).string(message.blocked);
+        return writer;
+      };
+      GoddessTraining.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GoddessTraining();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.operation = reader.string();
+              break;
+            }
+            case 2: {
+              if (!(message.costs && message.costs.length))
+                message.costs = [];
+              message.costs.push($root.mxzg.game.GoddessTrainingCost.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 3: {
+              message.requiredLevel = reader.int32();
+              break;
+            }
+            case 4: {
+              message.points = reader.int32();
+              break;
+            }
+            case 5: {
+              message.targetPoints = reader.int32();
+              break;
+            }
+            case 6: {
+              message.blocked = reader.string();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "operation"))
+          throw $util.ProtocolError("missing required 'operation'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "requiredLevel"))
+          throw $util.ProtocolError("missing required 'requiredLevel'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "points"))
+          throw $util.ProtocolError("missing required 'points'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "targetPoints"))
+          throw $util.ProtocolError("missing required 'targetPoints'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "blocked"))
+          throw $util.ProtocolError("missing required 'blocked'", { instance: message });
+        return message;
+      };
+      GoddessTraining.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.operation))
+          return "operation: string expected";
+        if (message.costs != null && Object.hasOwnProperty.call(message, "costs")) {
+          if (!Array.isArray(message.costs))
+            return "costs: array expected";
+          for (let i = 0; i < message.costs.length; ++i) {
+            let error = $root.mxzg.game.GoddessTrainingCost.verify(message.costs[i], long + 1);
+            if (error)
+              return "costs." + error;
+          }
+        }
+        if (!$util.isInteger(message.requiredLevel))
+          return "requiredLevel: integer expected";
+        if (!$util.isInteger(message.points))
+          return "points: integer expected";
+        if (!$util.isInteger(message.targetPoints))
+          return "targetPoints: integer expected";
+        if (!$util.isString(message.blocked))
+          return "blocked: string expected";
+        return null;
+      };
+      GoddessTraining.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GoddessTraining)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GoddessTraining: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GoddessTraining();
+        if (object.operation != null)
+          message.operation = String(object.operation);
+        if (object.costs) {
+          if (!Array.isArray(object.costs))
+            throw TypeError(".mxzg.game.GoddessTraining.costs: array expected");
+          message.costs = [];
+          for (let i = 0; i < object.costs.length; ++i) {
+            if (!$util.isObject(object.costs[i]))
+              throw TypeError(".mxzg.game.GoddessTraining.costs: object expected");
+            message.costs[i] = $root.mxzg.game.GoddessTrainingCost.fromObject(object.costs[i], long + 1);
+          }
+        }
+        if (object.requiredLevel != null)
+          message.requiredLevel = object.requiredLevel | 0;
+        if (object.points != null)
+          message.points = object.points | 0;
+        if (object.targetPoints != null)
+          message.targetPoints = object.targetPoints | 0;
+        if (object.blocked != null)
+          message.blocked = String(object.blocked);
+        return message;
+      };
+      GoddessTraining.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+          object.costs = [];
+        if (options.defaults) {
+          object.operation = "";
+          object.requiredLevel = 0;
+          object.points = 0;
+          object.targetPoints = 0;
+          object.blocked = "";
+        }
+        if (message.operation != null && Object.hasOwnProperty.call(message, "operation"))
+          object.operation = message.operation;
+        if (message.costs && message.costs.length) {
+          object.costs = [];
+          for (let j = 0; j < message.costs.length; ++j)
+            object.costs[j] = $root.mxzg.game.GoddessTrainingCost.toObject(message.costs[j], options, q + 1);
+        }
+        if (message.requiredLevel != null && Object.hasOwnProperty.call(message, "requiredLevel"))
+          object.requiredLevel = message.requiredLevel;
+        if (message.points != null && Object.hasOwnProperty.call(message, "points"))
+          object.points = message.points;
+        if (message.targetPoints != null && Object.hasOwnProperty.call(message, "targetPoints"))
+          object.targetPoints = message.targetPoints;
+        if (message.blocked != null && Object.hasOwnProperty.call(message, "blocked"))
+          object.blocked = message.blocked;
+        return object;
+      };
+      GoddessTraining.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GoddessTraining.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GoddessTraining";
+      };
+      return GoddessTraining;
+    })();
+    game.GoddessTrainingCost = (function() {
+      function GoddessTrainingCost(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GoddessTrainingCost.prototype.itemId = 0;
+      GoddessTrainingCost.prototype.quantity = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GoddessTrainingCost.create = function create(properties) {
+        return new GoddessTrainingCost(properties);
+      };
+      GoddessTrainingCost.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).int32(message.itemId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).int64(message.quantity);
+        return writer;
+      };
+      GoddessTrainingCost.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GoddessTrainingCost();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.itemId = reader.int32();
+              break;
+            }
+            case 2: {
+              message.quantity = reader.int64();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "itemId"))
+          throw $util.ProtocolError("missing required 'itemId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "quantity"))
+          throw $util.ProtocolError("missing required 'quantity'", { instance: message });
+        return message;
+      };
+      GoddessTrainingCost.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.itemId))
+          return "itemId: integer expected";
+        if (!$util.isInteger(message.quantity) && !(message.quantity && $util.isInteger(message.quantity.low) && $util.isInteger(message.quantity.high)))
+          return "quantity: integer|Long expected";
+        return null;
+      };
+      GoddessTrainingCost.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GoddessTrainingCost)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GoddessTrainingCost: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GoddessTrainingCost();
+        if (object.itemId != null)
+          message.itemId = object.itemId | 0;
+        if (object.quantity != null) {
+          if ($util.Long)
+            message.quantity = $util.Long.fromValue(object.quantity, false);
+          else if (typeof object.quantity === "string")
+            message.quantity = parseInt(object.quantity, 10);
+          else if (typeof object.quantity === "number")
+            message.quantity = object.quantity;
+          else if (typeof object.quantity === "object")
+            message.quantity = new $util.LongBits(object.quantity.low >>> 0, object.quantity.high >>> 0).toNumber();
+        }
+        return message;
+      };
+      GoddessTrainingCost.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.itemId = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.quantity = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.quantity = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+        }
+        if (message.itemId != null && Object.hasOwnProperty.call(message, "itemId"))
+          object.itemId = message.itemId;
+        if (message.quantity != null && Object.hasOwnProperty.call(message, "quantity"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.quantity = typeof message.quantity === "number" ? BigInt(message.quantity) : $util.Long.fromBits(message.quantity.low >>> 0, message.quantity.high >>> 0, false).toBigInt();
+          else if (typeof message.quantity === "number")
+            object.quantity = options.longs === String ? String(message.quantity) : message.quantity;
+          else
+            object.quantity = options.longs === String ? $util.Long.prototype.toString.call(message.quantity) : options.longs === Number ? new $util.LongBits(message.quantity.low >>> 0, message.quantity.high >>> 0).toNumber() : message.quantity;
+        return object;
+      };
+      GoddessTrainingCost.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GoddessTrainingCost.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GoddessTrainingCost";
+      };
+      return GoddessTrainingCost;
+    })();
+    game.GoddessTrainingCommand = (function() {
+      function GoddessTrainingCommand(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GoddessTrainingCommand.prototype.requestId = "";
+      GoddessTrainingCommand.prototype.expectedVersion = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GoddessTrainingCommand.prototype.type = 0;
+      GoddessTrainingCommand.prototype.operation = "";
+      GoddessTrainingCommand.create = function create(properties) {
+        return new GoddessTrainingCommand(properties);
+      };
+      GoddessTrainingCommand.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).int64(message.expectedVersion);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).int32(message.type);
+        writer.uint32(
+          /* id 4, wireType 2 =*/
+          34
+        ).string(message.operation);
+        return writer;
+      };
+      GoddessTrainingCommand.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GoddessTrainingCommand();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.expectedVersion = reader.int64();
+              break;
+            }
+            case 3: {
+              message.type = reader.int32();
+              break;
+            }
+            case 4: {
+              message.operation = reader.string();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "expectedVersion"))
+          throw $util.ProtocolError("missing required 'expectedVersion'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "type"))
+          throw $util.ProtocolError("missing required 'type'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "operation"))
+          throw $util.ProtocolError("missing required 'operation'", { instance: message });
+        return message;
+      };
+      GoddessTrainingCommand.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isInteger(message.expectedVersion) && !(message.expectedVersion && $util.isInteger(message.expectedVersion.low) && $util.isInteger(message.expectedVersion.high)))
+          return "expectedVersion: integer|Long expected";
+        if (!$util.isInteger(message.type))
+          return "type: integer expected";
+        if (!$util.isString(message.operation))
+          return "operation: string expected";
+        return null;
+      };
+      GoddessTrainingCommand.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GoddessTrainingCommand)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GoddessTrainingCommand: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GoddessTrainingCommand();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.expectedVersion != null) {
+          if ($util.Long)
+            message.expectedVersion = $util.Long.fromValue(object.expectedVersion, false);
+          else if (typeof object.expectedVersion === "string")
+            message.expectedVersion = parseInt(object.expectedVersion, 10);
+          else if (typeof object.expectedVersion === "number")
+            message.expectedVersion = object.expectedVersion;
+          else if (typeof object.expectedVersion === "object")
+            message.expectedVersion = new $util.LongBits(object.expectedVersion.low >>> 0, object.expectedVersion.high >>> 0).toNumber();
+        }
+        if (object.type != null)
+          message.type = object.type | 0;
+        if (object.operation != null)
+          message.operation = String(object.operation);
+        return message;
+      };
+      GoddessTrainingCommand.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.expectedVersion = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.expectedVersion = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.type = 0;
+          object.operation = "";
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.expectedVersion != null && Object.hasOwnProperty.call(message, "expectedVersion"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.expectedVersion = typeof message.expectedVersion === "number" ? BigInt(message.expectedVersion) : $util.Long.fromBits(message.expectedVersion.low >>> 0, message.expectedVersion.high >>> 0, false).toBigInt();
+          else if (typeof message.expectedVersion === "number")
+            object.expectedVersion = options.longs === String ? String(message.expectedVersion) : message.expectedVersion;
+          else
+            object.expectedVersion = options.longs === String ? $util.Long.prototype.toString.call(message.expectedVersion) : options.longs === Number ? new $util.LongBits(message.expectedVersion.low >>> 0, message.expectedVersion.high >>> 0).toNumber() : message.expectedVersion;
+        if (message.type != null && Object.hasOwnProperty.call(message, "type"))
+          object.type = message.type;
+        if (message.operation != null && Object.hasOwnProperty.call(message, "operation"))
+          object.operation = message.operation;
+        return object;
+      };
+      GoddessTrainingCommand.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GoddessTrainingCommand.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GoddessTrainingCommand";
+      };
+      return GoddessTrainingCommand;
+    })();
+    game.GoddessTrainingReceipt = (function() {
+      function GoddessTrainingReceipt(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GoddessTrainingReceipt.prototype.requestId = "";
+      GoddessTrainingReceipt.prototype.roleId = "";
+      GoddessTrainingReceipt.prototype.assetRevision = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GoddessTrainingReceipt.prototype.state = null;
+      GoddessTrainingReceipt.create = function create(properties) {
+        return new GoddessTrainingReceipt(properties);
+      };
+      GoddessTrainingReceipt.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).int64(message.assetRevision);
+        $root.mxzg.game.GoddessState.encode(message.state, writer.uint32(
+          /* id 4, wireType 2 =*/
+          34
+        ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      GoddessTrainingReceipt.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GoddessTrainingReceipt();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 3: {
+              message.assetRevision = reader.int64();
+              break;
+            }
+            case 4: {
+              message.state = $root.mxzg.game.GoddessState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "assetRevision"))
+          throw $util.ProtocolError("missing required 'assetRevision'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "state"))
+          throw $util.ProtocolError("missing required 'state'", { instance: message });
+        return message;
+      };
+      GoddessTrainingReceipt.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isInteger(message.assetRevision) && !(message.assetRevision && $util.isInteger(message.assetRevision.low) && $util.isInteger(message.assetRevision.high)))
+          return "assetRevision: integer|Long expected";
+        {
+          let error = $root.mxzg.game.GoddessState.verify(message.state, long + 1);
+          if (error)
+            return "state." + error;
+        }
+        return null;
+      };
+      GoddessTrainingReceipt.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GoddessTrainingReceipt)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GoddessTrainingReceipt: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GoddessTrainingReceipt();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.assetRevision != null) {
+          if ($util.Long)
+            message.assetRevision = $util.Long.fromValue(object.assetRevision, false);
+          else if (typeof object.assetRevision === "string")
+            message.assetRevision = parseInt(object.assetRevision, 10);
+          else if (typeof object.assetRevision === "number")
+            message.assetRevision = object.assetRevision;
+          else if (typeof object.assetRevision === "object")
+            message.assetRevision = new $util.LongBits(object.assetRevision.low >>> 0, object.assetRevision.high >>> 0).toNumber();
+        }
+        if (object.state != null) {
+          if (!$util.isObject(object.state))
+            throw TypeError(".mxzg.game.GoddessTrainingReceipt.state: object expected");
+          message.state = $root.mxzg.game.GoddessState.fromObject(object.state, long + 1);
+        }
+        return message;
+      };
+      GoddessTrainingReceipt.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.roleId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.assetRevision = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.assetRevision = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.state = null;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.assetRevision != null && Object.hasOwnProperty.call(message, "assetRevision"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.assetRevision = typeof message.assetRevision === "number" ? BigInt(message.assetRevision) : $util.Long.fromBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0, false).toBigInt();
+          else if (typeof message.assetRevision === "number")
+            object.assetRevision = options.longs === String ? String(message.assetRevision) : message.assetRevision;
+          else
+            object.assetRevision = options.longs === String ? $util.Long.prototype.toString.call(message.assetRevision) : options.longs === Number ? new $util.LongBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0).toNumber() : message.assetRevision;
+        if (message.state != null && Object.hasOwnProperty.call(message, "state"))
+          object.state = $root.mxzg.game.GoddessState.toObject(message.state, options, q + 1);
+        return object;
+      };
+      GoddessTrainingReceipt.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GoddessTrainingReceipt.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GoddessTrainingReceipt";
+      };
+      return GoddessTrainingReceipt;
     })();
     game.QuestClaimRequest = (function() {
       function QuestClaimRequest(properties) {
@@ -27714,6 +29166,7 @@ var mxzg = $root.mxzg = (() => {
       GuildWarLineup.prototype.slots = $util.emptyArray;
       GuildWarLineup.prototype.members = $util.emptyArray;
       GuildWarLineup.prototype.openPositions = $util.emptyArray;
+      GuildWarLineup.prototype.goddessId = 0;
       GuildWarLineup.create = function create(properties) {
         return new GuildWarLineup(properties);
       };
@@ -27766,6 +29219,11 @@ var mxzg = $root.mxzg = (() => {
               /* id 9, wireType 0 =*/
               72
             ).int32(message.openPositions[i]);
+        if (message.goddessId != null && Object.hasOwnProperty.call(message, "goddessId"))
+          writer.uint32(
+            /* id 10, wireType 0 =*/
+            80
+          ).int32(message.goddessId);
         return writer;
       };
       GuildWarLineup.decode = function decode(reader, length, error, long) {
@@ -27844,6 +29302,10 @@ var mxzg = $root.mxzg = (() => {
                 message.openPositions.push(reader.int32());
               break;
             }
+            case 10: {
+              message.goddessId = reader.int32();
+              break;
+            }
             default:
               reader.skipType(tag & 7, long);
               break;
@@ -27912,6 +29374,10 @@ var mxzg = $root.mxzg = (() => {
             if (!$util.isInteger(message.openPositions[i]))
               return "openPositions: integer[] expected";
         }
+        if (message.goddessId != null && Object.hasOwnProperty.call(message, "goddessId")) {
+          if (!$util.isInteger(message.goddessId))
+            return "goddessId: integer expected";
+        }
         return null;
       };
       GuildWarLineup.fromObject = function fromObject(object, long) {
@@ -27971,6 +29437,8 @@ var mxzg = $root.mxzg = (() => {
           for (let i = 0; i < object.openPositions.length; ++i)
             message.openPositions[i] = object.openPositions[i] | 0;
         }
+        if (object.goddessId != null)
+          message.goddessId = object.goddessId | 0;
         return message;
       };
       GuildWarLineup.toObject = function toObject(message, options, q) {
@@ -27997,6 +29465,7 @@ var mxzg = $root.mxzg = (() => {
           object.minHeroLevel = 0;
           object.ownRoad = 0;
           object.formationId = 0;
+          object.goddessId = 0;
         }
         if (message.revision != null && Object.hasOwnProperty.call(message, "revision"))
           if (typeof BigInt !== "undefined" && options.longs === BigInt)
@@ -28030,6 +29499,8 @@ var mxzg = $root.mxzg = (() => {
           for (let j = 0; j < message.openPositions.length; ++j)
             object.openPositions[j] = message.openPositions[j];
         }
+        if (message.goddessId != null && Object.hasOwnProperty.call(message, "goddessId"))
+          object.goddessId = message.goddessId;
         return object;
       };
       GuildWarLineup.prototype.toJSON = function toJSON() {
@@ -28373,6 +29844,7 @@ var mxzg = $root.mxzg = (() => {
       GuildWarFormationCommand.prototype.road = 0;
       GuildWarFormationCommand.prototype.formationId = 0;
       GuildWarFormationCommand.prototype.slots = $util.emptyArray;
+      GuildWarFormationCommand.prototype.goddessId = 0;
       GuildWarFormationCommand.create = function create(properties) {
         return new GuildWarFormationCommand(properties);
       };
@@ -28413,6 +29885,11 @@ var mxzg = $root.mxzg = (() => {
               /* id 7, wireType 2 =*/
               58
             ).fork(), q + 1).ldelim();
+        if (message.goddessId != null && Object.hasOwnProperty.call(message, "goddessId"))
+          writer.uint32(
+            /* id 8, wireType 0 =*/
+            64
+          ).int32(message.goddessId);
         return writer;
       };
       GuildWarFormationCommand.decode = function decode(reader, length, error, long) {
@@ -28468,6 +29945,10 @@ var mxzg = $root.mxzg = (() => {
               message.slots.push($root.mxzg.game.FormationSlot.decode(reader, reader.uint32(), void 0, long + 1));
               break;
             }
+            case 8: {
+              message.goddessId = reader.int32();
+              break;
+            }
             default:
               reader.skipType(tag & 7, long);
               break;
@@ -28520,6 +30001,10 @@ var mxzg = $root.mxzg = (() => {
               return "slots." + error;
           }
         }
+        if (message.goddessId != null && Object.hasOwnProperty.call(message, "goddessId")) {
+          if (!$util.isInteger(message.goddessId))
+            return "goddessId: integer expected";
+        }
         return null;
       };
       GuildWarFormationCommand.fromObject = function fromObject(object, long) {
@@ -28570,6 +30055,8 @@ var mxzg = $root.mxzg = (() => {
             message.slots[i] = $root.mxzg.game.FormationSlot.fromObject(object.slots[i], long + 1);
           }
         }
+        if (object.goddessId != null)
+          message.goddessId = object.goddessId | 0;
         return message;
       };
       GuildWarFormationCommand.toObject = function toObject(message, options, q) {
@@ -28597,6 +30084,7 @@ var mxzg = $root.mxzg = (() => {
             object.expectedRevision = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
           object.road = 0;
           object.formationId = 0;
+          object.goddessId = 0;
         }
         if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
           object.requestId = message.requestId;
@@ -28625,6 +30113,8 @@ var mxzg = $root.mxzg = (() => {
           for (let j = 0; j < message.slots.length; ++j)
             object.slots[j] = $root.mxzg.game.FormationSlot.toObject(message.slots[j], options, q + 1);
         }
+        if (message.goddessId != null && Object.hasOwnProperty.call(message, "goddessId"))
+          object.goddessId = message.goddessId;
         return object;
       };
       GuildWarFormationCommand.prototype.toJSON = function toJSON() {
@@ -30365,6 +31855,7 @@ var mxzg = $root.mxzg = (() => {
       GuildWarBattleSide.prototype.nickname = "";
       GuildWarBattleSide.prototype.power = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
       GuildWarBattleSide.prototype.heroes = $util.emptyArray;
+      GuildWarBattleSide.prototype.goddess = null;
       GuildWarBattleSide.create = function create(properties) {
         return new GuildWarBattleSide(properties);
       };
@@ -30397,6 +31888,11 @@ var mxzg = $root.mxzg = (() => {
               /* id 5, wireType 2 =*/
               42
             ).fork(), q + 1).ldelim();
+        if (message.goddess != null && Object.hasOwnProperty.call(message, "goddess"))
+          $root.mxzg.game.GuildWarGoddess.encode(message.goddess, writer.uint32(
+            /* id 6, wireType 2 =*/
+            50
+          ).fork(), q + 1).ldelim();
         return writer;
       };
       GuildWarBattleSide.decode = function decode(reader, length, error, long) {
@@ -30444,6 +31940,10 @@ var mxzg = $root.mxzg = (() => {
               message.heroes.push($root.mxzg.game.GuildWarBattleHero.decode(reader, reader.uint32(), void 0, long + 1));
               break;
             }
+            case 6: {
+              message.goddess = $root.mxzg.game.GuildWarGoddess.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
             default:
               reader.skipType(tag & 7, long);
               break;
@@ -30488,6 +31988,11 @@ var mxzg = $root.mxzg = (() => {
               return "heroes." + error;
           }
         }
+        if (message.goddess != null && Object.hasOwnProperty.call(message, "goddess")) {
+          let error = $root.mxzg.game.GuildWarGoddess.verify(message.goddess, long + 1);
+          if (error)
+            return "goddess." + error;
+        }
         return null;
       };
       GuildWarBattleSide.fromObject = function fromObject(object, long) {
@@ -30526,6 +32031,11 @@ var mxzg = $root.mxzg = (() => {
             message.heroes[i] = $root.mxzg.game.GuildWarBattleHero.fromObject(object.heroes[i], long + 1);
           }
         }
+        if (object.goddess != null) {
+          if (!$util.isObject(object.goddess))
+            throw TypeError(".mxzg.game.GuildWarBattleSide.goddess: object expected");
+          message.goddess = $root.mxzg.game.GuildWarGoddess.fromObject(object.goddess, long + 1);
+        }
         return message;
       };
       GuildWarBattleSide.toObject = function toObject(message, options, q) {
@@ -30547,6 +32057,7 @@ var mxzg = $root.mxzg = (() => {
             object.power = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
           } else
             object.power = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.goddess = null;
         }
         if (message.guildId != null && Object.hasOwnProperty.call(message, "guildId"))
           object.guildId = message.guildId;
@@ -30566,6 +32077,8 @@ var mxzg = $root.mxzg = (() => {
           for (let j = 0; j < message.heroes.length; ++j)
             object.heroes[j] = $root.mxzg.game.GuildWarBattleHero.toObject(message.heroes[j], options, q + 1);
         }
+        if (message.goddess != null && Object.hasOwnProperty.call(message, "goddess"))
+          object.goddess = $root.mxzg.game.GuildWarGoddess.toObject(message.goddess, options, q + 1);
         return object;
       };
       GuildWarBattleSide.prototype.toJSON = function toJSON() {
@@ -30578,6 +32091,213 @@ var mxzg = $root.mxzg = (() => {
         return typeUrlPrefix + "/mxzg.game.GuildWarBattleSide";
       };
       return GuildWarBattleSide;
+    })();
+    game.GuildWarGoddess = (function() {
+      function GuildWarGoddess(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildWarGoddess.prototype.type = 0;
+      GuildWarGoddess.prototype.level = 0;
+      GuildWarGoddess.prototype.skillId = 0;
+      GuildWarGoddess.prototype.skillLevel = 0;
+      GuildWarGoddess.prototype.breakLevel = 0;
+      GuildWarGoddess.prototype.skin = 0;
+      GuildWarGoddess.create = function create(properties) {
+        return new GuildWarGoddess(properties);
+      };
+      GuildWarGoddess.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).int32(message.type);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).int32(message.level);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).int32(message.skillId);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).int32(message.skillLevel);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).int32(message.breakLevel);
+        writer.uint32(
+          /* id 6, wireType 0 =*/
+          48
+        ).int32(message.skin);
+        return writer;
+      };
+      GuildWarGoddess.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildWarGoddess();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.type = reader.int32();
+              break;
+            }
+            case 2: {
+              message.level = reader.int32();
+              break;
+            }
+            case 3: {
+              message.skillId = reader.int32();
+              break;
+            }
+            case 4: {
+              message.skillLevel = reader.int32();
+              break;
+            }
+            case 5: {
+              message.breakLevel = reader.int32();
+              break;
+            }
+            case 6: {
+              message.skin = reader.int32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "type"))
+          throw $util.ProtocolError("missing required 'type'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "level"))
+          throw $util.ProtocolError("missing required 'level'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "skillId"))
+          throw $util.ProtocolError("missing required 'skillId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "skillLevel"))
+          throw $util.ProtocolError("missing required 'skillLevel'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "breakLevel"))
+          throw $util.ProtocolError("missing required 'breakLevel'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "skin"))
+          throw $util.ProtocolError("missing required 'skin'", { instance: message });
+        return message;
+      };
+      GuildWarGoddess.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.type))
+          return "type: integer expected";
+        if (!$util.isInteger(message.level))
+          return "level: integer expected";
+        if (!$util.isInteger(message.skillId))
+          return "skillId: integer expected";
+        if (!$util.isInteger(message.skillLevel))
+          return "skillLevel: integer expected";
+        if (!$util.isInteger(message.breakLevel))
+          return "breakLevel: integer expected";
+        if (!$util.isInteger(message.skin))
+          return "skin: integer expected";
+        return null;
+      };
+      GuildWarGoddess.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildWarGoddess)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildWarGoddess: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildWarGoddess();
+        if (object.type != null)
+          message.type = object.type | 0;
+        if (object.level != null)
+          message.level = object.level | 0;
+        if (object.skillId != null)
+          message.skillId = object.skillId | 0;
+        if (object.skillLevel != null)
+          message.skillLevel = object.skillLevel | 0;
+        if (object.breakLevel != null)
+          message.breakLevel = object.breakLevel | 0;
+        if (object.skin != null)
+          message.skin = object.skin | 0;
+        return message;
+      };
+      GuildWarGoddess.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.type = 0;
+          object.level = 0;
+          object.skillId = 0;
+          object.skillLevel = 0;
+          object.breakLevel = 0;
+          object.skin = 0;
+        }
+        if (message.type != null && Object.hasOwnProperty.call(message, "type"))
+          object.type = message.type;
+        if (message.level != null && Object.hasOwnProperty.call(message, "level"))
+          object.level = message.level;
+        if (message.skillId != null && Object.hasOwnProperty.call(message, "skillId"))
+          object.skillId = message.skillId;
+        if (message.skillLevel != null && Object.hasOwnProperty.call(message, "skillLevel"))
+          object.skillLevel = message.skillLevel;
+        if (message.breakLevel != null && Object.hasOwnProperty.call(message, "breakLevel"))
+          object.breakLevel = message.breakLevel;
+        if (message.skin != null && Object.hasOwnProperty.call(message, "skin"))
+          object.skin = message.skin;
+        return object;
+      };
+      GuildWarGoddess.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildWarGoddess.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildWarGoddess";
+      };
+      return GuildWarGoddess;
     })();
     game.GuildWarBattleHero = (function() {
       function GuildWarBattleHero(properties) {
@@ -31633,6 +33353,7 @@ var mxzg = $root.mxzg = (() => {
       GuildWarMemberFormation.prototype.power = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
       GuildWarMemberFormation.prototype.heroes = $util.emptyArray;
       GuildWarMemberFormation.prototype.serverId = "";
+      GuildWarMemberFormation.prototype.goddess = null;
       GuildWarMemberFormation.create = function create(properties) {
         return new GuildWarMemberFormation(properties);
       };
@@ -31697,6 +33418,11 @@ var mxzg = $root.mxzg = (() => {
           /* id 13, wireType 2 =*/
           106
         ).string(message.serverId);
+        if (message.goddess != null && Object.hasOwnProperty.call(message, "goddess"))
+          $root.mxzg.game.GuildWarGoddess.encode(message.goddess, writer.uint32(
+            /* id 14, wireType 2 =*/
+            114
+          ).fork(), q + 1).ldelim();
         return writer;
       };
       GuildWarMemberFormation.decode = function decode(reader, length, error, long) {
@@ -31776,6 +33502,10 @@ var mxzg = $root.mxzg = (() => {
               message.serverId = reader.string();
               break;
             }
+            case 14: {
+              message.goddess = $root.mxzg.game.GuildWarGoddess.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
             default:
               reader.skipType(tag & 7, long);
               break;
@@ -31852,6 +33582,11 @@ var mxzg = $root.mxzg = (() => {
         }
         if (!$util.isString(message.serverId))
           return "serverId: string expected";
+        if (message.goddess != null && Object.hasOwnProperty.call(message, "goddess")) {
+          let error = $root.mxzg.game.GuildWarGoddess.verify(message.goddess, long + 1);
+          if (error)
+            return "goddess." + error;
+        }
         return null;
       };
       GuildWarMemberFormation.fromObject = function fromObject(object, long) {
@@ -31914,6 +33649,11 @@ var mxzg = $root.mxzg = (() => {
         }
         if (object.serverId != null)
           message.serverId = String(object.serverId);
+        if (object.goddess != null) {
+          if (!$util.isObject(object.goddess))
+            throw TypeError(".mxzg.game.GuildWarMemberFormation.goddess: object expected");
+          message.goddess = $root.mxzg.game.GuildWarGoddess.fromObject(object.goddess, long + 1);
+        }
         return message;
       };
       GuildWarMemberFormation.toObject = function toObject(message, options, q) {
@@ -31947,6 +33687,7 @@ var mxzg = $root.mxzg = (() => {
           } else
             object.power = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
           object.serverId = "";
+          object.goddess = null;
         }
         if (message.guildId != null && Object.hasOwnProperty.call(message, "guildId"))
           object.guildId = message.guildId;
@@ -31987,6 +33728,8 @@ var mxzg = $root.mxzg = (() => {
         }
         if (message.serverId != null && Object.hasOwnProperty.call(message, "serverId"))
           object.serverId = message.serverId;
+        if (message.goddess != null && Object.hasOwnProperty.call(message, "goddess"))
+          object.goddess = $root.mxzg.game.GuildWarGoddess.toObject(message.goddess, options, q + 1);
         return object;
       };
       GuildWarMemberFormation.prototype.toJSON = function toJSON() {
@@ -68264,6 +70007,7 @@ var mxzg = $root.mxzg = (() => {
       function BattleReplay(properties) {
         this.units = [];
         this.phases = [];
+        this.goddesses = [];
         if (properties) {
           for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
             if (properties[keys[i]] != null && keys[i] !== "__proto__")
@@ -68278,6 +70022,7 @@ var mxzg = $root.mxzg = (() => {
       BattleReplay.prototype.phases = $util.emptyArray;
       BattleReplay.prototype.attackerName = "";
       BattleReplay.prototype.defenderName = "";
+      BattleReplay.prototype.goddesses = $util.emptyArray;
       BattleReplay.create = function create(properties) {
         return new BattleReplay(properties);
       };
@@ -68326,6 +70071,12 @@ var mxzg = $root.mxzg = (() => {
             /* id 8, wireType 2 =*/
             66
           ).string(message.defenderName);
+        if (message.goddesses != null && message.goddesses.length)
+          for (let i = 0; i < message.goddesses.length; ++i)
+            $root.mxzg.game.BattleReplayGoddess.encode(message.goddesses[i], writer.uint32(
+              /* id 9, wireType 2 =*/
+              74
+            ).fork(), q + 1).ldelim();
         return writer;
       };
       BattleReplay.decode = function decode(reader, length, error, long) {
@@ -68385,6 +70136,12 @@ var mxzg = $root.mxzg = (() => {
             }
             case 8: {
               message.defenderName = reader.string();
+              break;
+            }
+            case 9: {
+              if (!(message.goddesses && message.goddesses.length))
+                message.goddesses = [];
+              message.goddesses.push($root.mxzg.game.BattleReplayGoddess.decode(reader, reader.uint32(), void 0, long + 1));
               break;
             }
             default:
@@ -68448,6 +70205,15 @@ var mxzg = $root.mxzg = (() => {
           if (!$util.isString(message.defenderName))
             return "defenderName: string expected";
         }
+        if (message.goddesses != null && Object.hasOwnProperty.call(message, "goddesses")) {
+          if (!Array.isArray(message.goddesses))
+            return "goddesses: array expected";
+          for (let i = 0; i < message.goddesses.length; ++i) {
+            let error = $root.mxzg.game.BattleReplayGoddess.verify(message.goddesses[i], long + 1);
+            if (error)
+              return "goddesses." + error;
+          }
+        }
         return null;
       };
       BattleReplay.fromObject = function fromObject(object, long) {
@@ -68492,6 +70258,16 @@ var mxzg = $root.mxzg = (() => {
           message.attackerName = String(object.attackerName);
         if (object.defenderName != null)
           message.defenderName = String(object.defenderName);
+        if (object.goddesses) {
+          if (!Array.isArray(object.goddesses))
+            throw TypeError(".mxzg.game.BattleReplay.goddesses: array expected");
+          message.goddesses = [];
+          for (let i = 0; i < object.goddesses.length; ++i) {
+            if (!$util.isObject(object.goddesses[i]))
+              throw TypeError(".mxzg.game.BattleReplay.goddesses: object expected");
+            message.goddesses[i] = $root.mxzg.game.BattleReplayGoddess.fromObject(object.goddesses[i], long + 1);
+          }
+        }
         return message;
       };
       BattleReplay.toObject = function toObject(message, options, q) {
@@ -68505,6 +70281,7 @@ var mxzg = $root.mxzg = (() => {
         if (options.arrays || options.defaults) {
           object.units = [];
           object.phases = [];
+          object.goddesses = [];
         }
         if (options.defaults) {
           object.schemaVersion = 0;
@@ -68536,6 +70313,11 @@ var mxzg = $root.mxzg = (() => {
           object.attackerName = message.attackerName;
         if (message.defenderName != null && Object.hasOwnProperty.call(message, "defenderName"))
           object.defenderName = message.defenderName;
+        if (message.goddesses && message.goddesses.length) {
+          object.goddesses = [];
+          for (let j = 0; j < message.goddesses.length; ++j)
+            object.goddesses[j] = $root.mxzg.game.BattleReplayGoddess.toObject(message.goddesses[j], options, q + 1);
+        }
         return object;
       };
       BattleReplay.prototype.toJSON = function toJSON() {
@@ -68548,6 +70330,201 @@ var mxzg = $root.mxzg = (() => {
         return typeUrlPrefix + "/mxzg.game.BattleReplay";
       };
       return BattleReplay;
+    })();
+    game.BattleReplayGoddess = (function() {
+      function BattleReplayGoddess(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      BattleReplayGoddess.prototype.unitId = 0;
+      BattleReplayGoddess.prototype.faction = 0;
+      BattleReplayGoddess.prototype.goddess = null;
+      BattleReplayGoddess.prototype.initialEnergy = 0;
+      BattleReplayGoddess.prototype.finalEnergy = 0;
+      BattleReplayGoddess.create = function create(properties) {
+        return new BattleReplayGoddess(properties);
+      };
+      BattleReplayGoddess.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).uint32(message.unitId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.faction);
+        $root.mxzg.game.GuildWarGoddess.encode(message.goddess, writer.uint32(
+          /* id 3, wireType 2 =*/
+          26
+        ).fork(), q + 1).ldelim();
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).uint32(message.initialEnergy);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).uint32(message.finalEnergy);
+        return writer;
+      };
+      BattleReplayGoddess.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.BattleReplayGoddess();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.unitId = reader.uint32();
+              break;
+            }
+            case 2: {
+              message.faction = reader.uint32();
+              break;
+            }
+            case 3: {
+              message.goddess = $root.mxzg.game.GuildWarGoddess.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 4: {
+              message.initialEnergy = reader.uint32();
+              break;
+            }
+            case 5: {
+              message.finalEnergy = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "unitId"))
+          throw $util.ProtocolError("missing required 'unitId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "faction"))
+          throw $util.ProtocolError("missing required 'faction'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "goddess"))
+          throw $util.ProtocolError("missing required 'goddess'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "initialEnergy"))
+          throw $util.ProtocolError("missing required 'initialEnergy'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "finalEnergy"))
+          throw $util.ProtocolError("missing required 'finalEnergy'", { instance: message });
+        return message;
+      };
+      BattleReplayGoddess.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.unitId))
+          return "unitId: integer expected";
+        if (!$util.isInteger(message.faction))
+          return "faction: integer expected";
+        {
+          let error = $root.mxzg.game.GuildWarGoddess.verify(message.goddess, long + 1);
+          if (error)
+            return "goddess." + error;
+        }
+        if (!$util.isInteger(message.initialEnergy))
+          return "initialEnergy: integer expected";
+        if (!$util.isInteger(message.finalEnergy))
+          return "finalEnergy: integer expected";
+        return null;
+      };
+      BattleReplayGoddess.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.BattleReplayGoddess)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.BattleReplayGoddess: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.BattleReplayGoddess();
+        if (object.unitId != null)
+          message.unitId = object.unitId >>> 0;
+        if (object.faction != null)
+          message.faction = object.faction >>> 0;
+        if (object.goddess != null) {
+          if (!$util.isObject(object.goddess))
+            throw TypeError(".mxzg.game.BattleReplayGoddess.goddess: object expected");
+          message.goddess = $root.mxzg.game.GuildWarGoddess.fromObject(object.goddess, long + 1);
+        }
+        if (object.initialEnergy != null)
+          message.initialEnergy = object.initialEnergy >>> 0;
+        if (object.finalEnergy != null)
+          message.finalEnergy = object.finalEnergy >>> 0;
+        return message;
+      };
+      BattleReplayGoddess.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.unitId = 0;
+          object.faction = 0;
+          object.goddess = null;
+          object.initialEnergy = 0;
+          object.finalEnergy = 0;
+        }
+        if (message.unitId != null && Object.hasOwnProperty.call(message, "unitId"))
+          object.unitId = message.unitId;
+        if (message.faction != null && Object.hasOwnProperty.call(message, "faction"))
+          object.faction = message.faction;
+        if (message.goddess != null && Object.hasOwnProperty.call(message, "goddess"))
+          object.goddess = $root.mxzg.game.GuildWarGoddess.toObject(message.goddess, options, q + 1);
+        if (message.initialEnergy != null && Object.hasOwnProperty.call(message, "initialEnergy"))
+          object.initialEnergy = message.initialEnergy;
+        if (message.finalEnergy != null && Object.hasOwnProperty.call(message, "finalEnergy"))
+          object.finalEnergy = message.finalEnergy;
+        return object;
+      };
+      BattleReplayGoddess.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      BattleReplayGoddess.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.BattleReplayGoddess";
+      };
+      return BattleReplayGoddess;
     })();
     game.BattleReplayUnit = (function() {
       function BattleReplayUnit(properties) {
@@ -68570,6 +70547,7 @@ var mxzg = $root.mxzg = (() => {
       BattleReplayUnit.prototype.totalRecovery = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
       BattleReplayUnit.prototype.star = 0;
       BattleReplayUnit.prototype.portraitIconId = 0;
+      BattleReplayUnit.prototype.finalMaxHp = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
       BattleReplayUnit.create = function create(properties) {
         return new BattleReplayUnit(properties);
       };
@@ -68640,6 +70618,11 @@ var mxzg = $root.mxzg = (() => {
             /* id 13, wireType 0 =*/
             104
           ).uint32(message.portraitIconId);
+        if (message.finalMaxHp != null && Object.hasOwnProperty.call(message, "finalMaxHp"))
+          writer.uint32(
+            /* id 14, wireType 0 =*/
+            112
+          ).int64(message.finalMaxHp);
         return writer;
       };
       BattleReplayUnit.decode = function decode(reader, length, error, long) {
@@ -68717,6 +70700,10 @@ var mxzg = $root.mxzg = (() => {
               message.portraitIconId = reader.uint32();
               break;
             }
+            case 14: {
+              message.finalMaxHp = reader.int64();
+              break;
+            }
             default:
               reader.skipType(tag & 7, long);
               break;
@@ -68787,6 +70774,10 @@ var mxzg = $root.mxzg = (() => {
         if (message.portraitIconId != null && Object.hasOwnProperty.call(message, "portraitIconId")) {
           if (!$util.isInteger(message.portraitIconId))
             return "portraitIconId: integer expected";
+        }
+        if (message.finalMaxHp != null && Object.hasOwnProperty.call(message, "finalMaxHp")) {
+          if (!$util.isInteger(message.finalMaxHp) && !(message.finalMaxHp && $util.isInteger(message.finalMaxHp.low) && $util.isInteger(message.finalMaxHp.high)))
+            return "finalMaxHp: integer|Long expected";
         }
         return null;
       };
@@ -68874,6 +70865,16 @@ var mxzg = $root.mxzg = (() => {
           message.star = object.star >>> 0;
         if (object.portraitIconId != null)
           message.portraitIconId = object.portraitIconId >>> 0;
+        if (object.finalMaxHp != null) {
+          if ($util.Long)
+            message.finalMaxHp = $util.Long.fromValue(object.finalMaxHp, false);
+          else if (typeof object.finalMaxHp === "string")
+            message.finalMaxHp = parseInt(object.finalMaxHp, 10);
+          else if (typeof object.finalMaxHp === "number")
+            message.finalMaxHp = object.finalMaxHp;
+          else if (typeof object.finalMaxHp === "object")
+            message.finalMaxHp = new $util.LongBits(object.finalMaxHp.low >>> 0, object.finalMaxHp.high >>> 0).toNumber();
+        }
         return message;
       };
       BattleReplayUnit.toObject = function toObject(message, options, q) {
@@ -68922,6 +70923,11 @@ var mxzg = $root.mxzg = (() => {
             object.totalRecovery = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
           object.star = 0;
           object.portraitIconId = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.finalMaxHp = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.finalMaxHp = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
         }
         if (message.unitId != null && Object.hasOwnProperty.call(message, "unitId"))
           object.unitId = message.unitId;
@@ -68979,6 +70985,13 @@ var mxzg = $root.mxzg = (() => {
           object.star = message.star;
         if (message.portraitIconId != null && Object.hasOwnProperty.call(message, "portraitIconId"))
           object.portraitIconId = message.portraitIconId;
+        if (message.finalMaxHp != null && Object.hasOwnProperty.call(message, "finalMaxHp"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.finalMaxHp = typeof message.finalMaxHp === "number" ? BigInt(message.finalMaxHp) : $util.Long.fromBits(message.finalMaxHp.low >>> 0, message.finalMaxHp.high >>> 0, false).toBigInt();
+          else if (typeof message.finalMaxHp === "number")
+            object.finalMaxHp = options.longs === String ? String(message.finalMaxHp) : message.finalMaxHp;
+          else
+            object.finalMaxHp = options.longs === String ? $util.Long.prototype.toString.call(message.finalMaxHp) : options.longs === Number ? new $util.LongBits(message.finalMaxHp.low >>> 0, message.finalMaxHp.high >>> 0).toNumber() : message.finalMaxHp;
         return object;
       };
       BattleReplayUnit.prototype.toJSON = function toJSON() {
@@ -69188,6 +71201,8 @@ var mxzg = $root.mxzg = (() => {
       BattleReplayEvent.prototype.expiresAtRound = 0;
       BattleReplayEvent.prototype.buffValue = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
       BattleReplayEvent.prototype.removalReason = "";
+      BattleReplayEvent.prototype.maxHp = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      BattleReplayEvent.prototype.goddessEnergy = 0;
       BattleReplayEvent.create = function create(properties) {
         return new BattleReplayEvent(properties);
       };
@@ -69259,6 +71274,16 @@ var mxzg = $root.mxzg = (() => {
             /* id 13, wireType 2 =*/
             106
           ).string(message.removalReason);
+        if (message.maxHp != null && Object.hasOwnProperty.call(message, "maxHp"))
+          writer.uint32(
+            /* id 14, wireType 0 =*/
+            112
+          ).int64(message.maxHp);
+        if (message.goddessEnergy != null && Object.hasOwnProperty.call(message, "goddessEnergy"))
+          writer.uint32(
+            /* id 15, wireType 0 =*/
+            120
+          ).uint32(message.goddessEnergy);
         return writer;
       };
       BattleReplayEvent.decode = function decode(reader, length, error, long) {
@@ -69336,6 +71361,14 @@ var mxzg = $root.mxzg = (() => {
               message.removalReason = reader.string();
               break;
             }
+            case 14: {
+              message.maxHp = reader.int64();
+              break;
+            }
+            case 15: {
+              message.goddessEnergy = reader.uint32();
+              break;
+            }
             default:
               reader.skipType(tag & 7, long);
               break;
@@ -69407,6 +71440,14 @@ var mxzg = $root.mxzg = (() => {
           if (!$util.isString(message.removalReason))
             return "removalReason: string expected";
         }
+        if (message.maxHp != null && Object.hasOwnProperty.call(message, "maxHp")) {
+          if (!$util.isInteger(message.maxHp) && !(message.maxHp && $util.isInteger(message.maxHp.low) && $util.isInteger(message.maxHp.high)))
+            return "maxHp: integer|Long expected";
+        }
+        if (message.goddessEnergy != null && Object.hasOwnProperty.call(message, "goddessEnergy")) {
+          if (!$util.isInteger(message.goddessEnergy))
+            return "goddessEnergy: integer expected";
+        }
         return null;
       };
       BattleReplayEvent.fromObject = function fromObject(object, long) {
@@ -69477,6 +71518,18 @@ var mxzg = $root.mxzg = (() => {
         }
         if (object.removalReason != null)
           message.removalReason = String(object.removalReason);
+        if (object.maxHp != null) {
+          if ($util.Long)
+            message.maxHp = $util.Long.fromValue(object.maxHp, false);
+          else if (typeof object.maxHp === "string")
+            message.maxHp = parseInt(object.maxHp, 10);
+          else if (typeof object.maxHp === "number")
+            message.maxHp = object.maxHp;
+          else if (typeof object.maxHp === "object")
+            message.maxHp = new $util.LongBits(object.maxHp.low >>> 0, object.maxHp.high >>> 0).toNumber();
+        }
+        if (object.goddessEnergy != null)
+          message.goddessEnergy = object.goddessEnergy >>> 0;
         return message;
       };
       BattleReplayEvent.toObject = function toObject(message, options, q) {
@@ -69517,6 +71570,12 @@ var mxzg = $root.mxzg = (() => {
           } else
             object.buffValue = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
           object.removalReason = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.maxHp = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.maxHp = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.goddessEnergy = 0;
         }
         if (message.kind != null && Object.hasOwnProperty.call(message, "kind"))
           object.kind = message.kind;
@@ -69564,6 +71623,15 @@ var mxzg = $root.mxzg = (() => {
             object.buffValue = options.longs === String ? $util.Long.prototype.toString.call(message.buffValue) : options.longs === Number ? new $util.LongBits(message.buffValue.low >>> 0, message.buffValue.high >>> 0).toNumber() : message.buffValue;
         if (message.removalReason != null && Object.hasOwnProperty.call(message, "removalReason"))
           object.removalReason = message.removalReason;
+        if (message.maxHp != null && Object.hasOwnProperty.call(message, "maxHp"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.maxHp = typeof message.maxHp === "number" ? BigInt(message.maxHp) : $util.Long.fromBits(message.maxHp.low >>> 0, message.maxHp.high >>> 0, false).toBigInt();
+          else if (typeof message.maxHp === "number")
+            object.maxHp = options.longs === String ? String(message.maxHp) : message.maxHp;
+          else
+            object.maxHp = options.longs === String ? $util.Long.prototype.toString.call(message.maxHp) : options.longs === Number ? new $util.LongBits(message.maxHp.low >>> 0, message.maxHp.high >>> 0).toNumber() : message.maxHp;
+        if (message.goddessEnergy != null && Object.hasOwnProperty.call(message, "goddessEnergy"))
+          object.goddessEnergy = message.goddessEnergy;
         return object;
       };
       BattleReplayEvent.prototype.toJSON = function toJSON() {

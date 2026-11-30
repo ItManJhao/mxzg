@@ -495,7 +495,7 @@ public class HeroSkillPanelRules {
             controlAttribute(buffId);
         }
         if (type == 163) {
-            openingHpPenalty(buffId);
+            battleMaximumHealthRate(buffId);
         }
         if (type == 166) {
             battleAttackStealRate(buffId);
@@ -933,6 +933,93 @@ public class HeroSkillPanelRules {
     /** 一个已预检的伤害/控制/属性动作，保留选目标、参数和Buff顺序。 */
     public record DamageArt(HeroBattleTargetUtils.Plan targets, List<Integer> buffs) {}
 
+    /** 读取五位女神的原主动动作和原目标；首位女神一级为 0，仍由女神能量触发。 */
+    List<DamageArt> guildWarGoddessArts(int skillId, int level) {
+        int family = (skillId - 200000001) / 10000;
+        if (family < 1 || family > 5 || skillId != 200000001 + family * 10000 || level < 1 || level > 15) {
+            throw new IllegalArgumentException("无效的公会战女神技能：" + skillId + "/" + level);
+        }
+        var skill = skills.get(skillId + ":" + level);
+        int activeType = family == 1 && level == 1 ? 0 : 1;
+        if (skill == null || skill.path("active_type").asInt() != activeType || skill.path("count_stats").asInt() != 0) {
+            throw new IllegalArgumentException("女神技能定义变化：" + skillId);
+        }
+        var result = new ArrayList<DamageArt>();
+        for (var id : mapper.readTree(skill.path("art_list").asString())) {
+            var art = immediateArt(skillId, id.asInt());
+            var targets = art.targets();
+            if ((!targets.selectors().equals(List.of(3, 4, 8)) && !targets.selectors().equals(List.of(2, 4, 8)))
+                    || targets.count() != 2 || !targets.values().isEmpty() || art.buffs().isEmpty()) {
+                throw new IllegalArgumentException("女神技能目标变化：" + id.asInt());
+            }
+            for (int buffId : art.buffs()) {
+                int type = row("buff", buffId).path("type").asInt();
+                switch (type) {
+                    case 1 -> battleProjectile(buffId);
+                    case 105 -> goddessRealDamageRate(buffId);
+                    case 131 -> attackHealing(buffId);
+                    case 160 -> controlAttribute(buffId);
+                    case 201 -> goddessRoundFollowupChance(buffId);
+                    case 1005 -> battleDizzy(buffId);
+                    default -> throw new IllegalArgumentException("女神技能动作类型变化：" + buffId);
+                }
+            }
+            result.add(art);
+        }
+        if (result.size() != (family == 3 ? 2 : 1)) {
+            throw new IllegalArgumentException("女神技能动作数量变化：" + skillId);
+        }
+        return List.copyOf(result);
+    }
+
+    /** 105 是女神原固定伤害，不做命中暴击、护甲或技能伤害二次折算。 */
+    int goddessRealDamageRate(int buffId) {
+        int family = buffId / 10000 - 901;
+        int level = buffId % 10000 - 1200;
+        if (family < 0 || family >= 5 || level < 1 || level > 15) {
+            return 0;
+        }
+        var buff = row("buff", buffId);
+        if (buff.path("type").asInt() != 105 || !buff.path("value").asString().equals("10000|0|0|0")
+                || buff.path("attach_percent").asInt() != 10000
+                || !mapper.readTree(buff.path("art_list").asString()).isEmpty()) {
+            throw new IllegalArgumentException("女神真实伤害定义变化：" + buffId);
+        }
+        return 10000;
+    }
+
+    /** 第一位女神按附加率给原受击者安装周期效果，下回合对同一目标追加最大生命伤害。 */
+    int goddessRoundFollowupChance(int buffId) {
+        if (!goddessSkillLevels(buffId, 9011301)) {
+            return 0;
+        }
+        var buff = row("buff", buffId);
+        var arts = immediateArts(buffId);
+        int chance = buff.path("attach_percent").asInt();
+        if (buff.path("type").asInt() != 201 || buff.path("round").asInt() != 2 || chance <= 0 || chance > 10000
+                || arts.size() != 1 || !arts.getFirst().targets().selectors().isEmpty()
+                || !arts.getFirst().buffs().equals(List.of(buffId + 100)) || maximumHpDamage(buffId + 100) == null) {
+            throw new IllegalArgumentException("女神周期追击定义变化：" + buffId);
+        }
+        battleBuff(buffId);
+        return chance;
+    }
+
+    /** 匹配原女神技能总表的连续十五档效果配置。 */
+    private static boolean goddessSkillLevels(int buffId, int first) {
+        return buffId >= first && buffId < first + 15;
+    }
+
+    /** 五个女神类型的旧音效标记各自沿用对应的暗屏和声音。 */
+    private static int goddessPresentation(int buffId) {
+        if (goddessSkillLevels(buffId, 9011601)) return 1;
+        if (goddessSkillLevels(buffId, 9021501)) return 2;
+        if (goddessSkillLevels(buffId, 9031501)) return 3;
+        if (goddessSkillLevels(buffId, 9041401)) return 4;
+        if (goddessSkillLevels(buffId, 9051501)) return 5;
+        return 0;
+    }
+
     /** 原 154 的复活攻击倍率与目标仍存活时触发的低血量队友治疗。 */
     public record Resurrection(int attackRate, DamageArt onLiving) {}
 
@@ -1057,6 +1144,16 @@ public class HeroSkillPanelRules {
             || isTowerPassive(skillId)
             || dreamlandReactionListener(skillId) != 0
             || progressionPassiveMaxLevel(skillId) > 0;
+    }
+
+    /** 赫卡忒·幽魂的实际技能含非面板最大生命被动，用于公会战冻结属性。 */
+    static boolean usesGuildWarMaximumHealthPassive(int skillId) {
+        return skillId == 107010032;
+    }
+
+    /** 实际被模板引用的正向 163 配置会产生公会战最大生命变化事件。 */
+    static boolean isGuildWarMaximumHealthIncrease(int buffId) {
+        return buffId == 7032301;
     }
 
     /** 识别同一技能族的连续六档编号。具体效果和下游由调用处预检。 */
@@ -1298,6 +1395,9 @@ public class HeroSkillPanelRules {
 
     /** 解析并预检开场被动的安装及触发动作，保持配置顺序。 */
     public List<DamageArt> openingPassiveArts(int skillId, int level) {
+        if (usesGuildWarMaximumHealthPassive(skillId)) {
+            return guildWarMaximumHealthPassiveArts(skillId, level);
+        }
         if (skillId == 105050104) {
             return soulBinderPassiveArts(level);
         }
@@ -1372,6 +1472,26 @@ public class HeroSkillPanelRules {
             result.add(new DamageArt(battleTargets(artId.asInt()), List.copyOf(ids)));
         }
         return List.copyOf(result);
+    }
+
+    /** 赫卡忒·幽魂按旧技能动作同时装配自身防御、速度和最大生命。 */
+    private List<DamageArt> guildWarMaximumHealthPassiveArts(int skillId, int level) {
+        int artId = 7032101;
+        var skill = skills.get(skillId + ":" + level);
+        var buffs = List.of(7032101, 7032201, 7032301);
+        if (level < 1 || level > 3 || skill == null || skill.path("active_type").asInt() != 0
+                || skill.path("count_stats").asInt() != 0
+                || !mapper.readTree(skill.path("art_list").asString()).equals(mapper.createArrayNode().add(artId))
+                || !openingSelfBuffs(artId).equals(buffs)) {
+            throw new IllegalArgumentException("公会战生命上限被动配置变化：" + skillId + "/" + level);
+        }
+        for (int buffId : buffs) {
+            var spec = battleBuff(buffId);
+            if (spec.duration() != 999 || openingBuffChance(buffId) != 1D) {
+                throw new IllegalArgumentException("公会战生命上限被动的时长或命中率变化：" + buffId);
+            }
+        }
+        return List.of(new DamageArt(battleTargets(artId), buffs));
     }
 
     /** 安装占星师和迦娜的回合首监听，按原配置执行血量和先手分支。 */
@@ -1741,7 +1861,9 @@ public class HeroSkillPanelRules {
                 throw new IllegalArgumentException("入场站位子效果必须永久且必中：" + child);
             }
             if (row.path("type").asInt() == 163) {
-                openingHpPenalty(child);
+                if (battleMaximumHealthRate(child) >= 0) {
+                    throw new IllegalArgumentException("入场站位生命比例只能为负：" + child);
+                }
             } else if (controlAttribute(child).attribute() != 207) {
                 throw new IllegalArgumentException("入场站位子效果只能调整暴击或生命比例：" + child);
             }
@@ -1749,13 +1871,15 @@ public class HeroSkillPanelRules {
         return new PositionPassive(List.copyOf(positions), children);
     }
 
-    /** 已初始化单位的163负比例只改变HP_PERCENT，旧最大生命和当前生命均保留。 */
-    public long openingHpPenalty(int buffId) {
+    /** 读取已经核对的 163 生命比例，负值只调整比例，正值由公会战引擎计算上限。 */
+    long battleMaximumHealthRate(int buffId) {
         var buff = row("buff", buffId);
         var value = buff.path("value").asString().split("\\|", -1);
-        if (buff.path("type").asInt() != 163 || value.length != 4 || !value[0].matches("-[1-9][0-9]*")
+        boolean positive = isGuildWarMaximumHealthIncrease(buffId);
+        if (buff.path("type").asInt() != 163 || value.length != 4
+                || !value[0].matches(positive ? "[1-9][0-9]*" : "-[1-9][0-9]*")
                 || !value[1].equals("0") || !value[2].equals("0") || !value[3].equals("0")) {
-            throw new IllegalArgumentException("开场生命比例仅支持负向固定值：" + buffId);
+            throw new IllegalArgumentException("未核对的战斗生命比例配置：" + buffId);
         }
         return Long.parseLong(value[0]);
     }
@@ -2131,6 +2255,7 @@ public class HeroSkillPanelRules {
                 || (openingLevelVariant(buffId, 1224301) && value.startsWith("227|"))
                 || ((openingLevelVariant(buffId, 2094301) || openingLevelVariant(buffId, 1224401))
                     && value.startsWith("204|"))
+                || (buffId == 7032201 && value.equals("204|1000|0|0"))
                 || (openingLevelVariant(buffId, 5113301) && value.equals("206|-3000|0|0"))
                 || value.startsWith("222|") || value.startsWith("225|") || value.startsWith("226|")
                 || ((openingLevelVariant(buffId, 2093501) || openingLevelVariant(buffId, 2093701))
@@ -2194,7 +2319,8 @@ public class HeroSkillPanelRules {
                 || (!values[3].equals("0") && !helperFlag)
                 || !chance.isIntegralNumber() || !chance.canConvertToInt()
                 || chance.asInt() < (buffId == 5104601 ? 0 : 1) || chance.asInt() > 10000
-                || (chance.asInt() < 10000 && buff.path("copy_target").asInt() != 0) || children == null
+                || (chance.asInt() < 10000 && buff.path("copy_target").asInt() != 0
+                    && !(goddessSkillLevels(buffId, 9021301) && buff.path("copy_target").asInt() == 1)) || children == null
                 || !children.isArray() || (!children.isEmpty() && !battleDirectAttributeFollowup(buffId))
                 || !buff.path("round").isIntegralNumber() || !buff.path("round").canConvertToInt()
                 || buff.path("round").asInt() < 0) {
@@ -3045,12 +3171,15 @@ public class HeroSkillPanelRules {
             var animation = mapper.readTree(buff.path("ani_base").asString());
             var files = mapper.readTree(buff.path("file").asString());
             var sounds = mapper.readTree(buff.path("sound").asString());
+            int goddess = goddessPresentation(buffId);
+            boolean validSound = goddess == 0 ? sounds != null && sounds.isArray() && sounds.isEmpty()
+                    : sounds != null && sounds.equals(mapper.createArrayNode().add("god0" + goddess));
             if (animation == null || !animation.isObject() || !animation.isEmpty()
                     || files == null || !files.isArray() || !files.isEmpty()
-                    || sounds == null || !sounds.isArray() || !sounds.isEmpty()
+                    || !validSound
                     || !buff.path("shake").isIntegralNumber() || buff.path("shake").asInt() != 0
                     || !buff.path("dimly").isIntegralNumber()
-                    || buff.path("dimly").asInt() != (buffId == 1150100 ? 1 : 0)) {
+                    || buff.path("dimly").asInt() != (buffId == 1150100 || goddess != 0 ? 1 : 0)) {
                 throw new IllegalArgumentException("非空1号客户端动画尚未支持：" + buffId);
             }
         } else if (type == 4) {

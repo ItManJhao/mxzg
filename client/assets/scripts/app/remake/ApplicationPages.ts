@@ -35,6 +35,7 @@ import "../../features/guild/ui/GuildView";
 import { GuildWorldBossView } from "../../features/guild/ui/GuildWorldBossView";
 import { GuildWarView } from "../../features/guild/ui/GuildWarView";
 import "../../features/vip/ui/VipView";
+import "../../features/goddess/ui/GoddessView";
 import "../../features/quest/ui/QuestView";
 import "../../features/ranking/ui/RankingView";
 import "../../features/friend/ui/FriendView";

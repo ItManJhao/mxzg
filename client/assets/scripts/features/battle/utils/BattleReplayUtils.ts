@@ -6,6 +6,7 @@ import { GUILD_DUNGEON_REPLAY_ROSTERS } from "../../../config/GuildDungeonReplay
 import { GUILD_WORLD_BOSS_REPLAY_ROSTERS } from "../../../config/GuildWorldBossReplayRoster.generated";
 import { TOWER_REPLAY_ROSTERS } from "../../../config/TowerReplayRoster.generated";
 import { mxzg } from "../../../platform/GameProtocol.generated";
+import type { GuildWarGoddess } from "../../../platform/Protocol";
 import { RAINBOW_REPLAY_ROSTERS } from "../../rainbow/data/RainbowReplayConfig";
 
 /** 生成器运行时64位值；校验时显式转换，实例身份保持字符串。 */
@@ -16,11 +17,17 @@ interface WireEvent {
     skillLevel: number; skillType: number; actualHpChange: WireLong;
     reportedHpChange: WireLong; dead: boolean; buffInstanceId: WireLong;
     expiresAtRound: number; buffValue: WireLong; removalReason: string;
+    /** max-hp 事件记录变更后的上限，旧战报无此字段。 */
+    maxHp?: WireLong;
+    /** 女神独立能量推进后的值，第三点触发技能后归零。 */
+    goddessEnergy?: number;
 }
 /** 协议单位：身份、阵营和生命各自独立，不用模板或ID推断阵营。 */
 interface WireUnit {
     unitId: number; faction: number; templateId: number; level: number; position: number;
     initialHp: WireLong; maxHp: WireLong; finalHp: WireLong;
+    /** 动态生命上限在本场有记录时保存终值，用于校验跨场战报。 */
+    finalMaxHp?: WireLong;
     /** 新战报的旧口径输出总量，须区分字段缺失和0。 */
     totalDamage?: WireLong;
     /** 新战报的实际承伤总量，须独立校验安全整数范围。 */
@@ -43,6 +50,8 @@ export interface BattleReplayUnit {
     readonly initialHp: number;
     readonly maxHp: number;
     readonly finalHp: number;
+    /** 本场最终生命上限，旧战报沿用开场上限。 */
+    readonly finalMaxHp?: number;
     /** 服务端按旧护盾口径冻结的伤害输出；旧战报缺失为null，不能显示成0。 */
     readonly totalDamage?: number | null;
     /** 服务端冻结的实际承伤；与输出伤害口径不同。 */
@@ -63,6 +72,17 @@ interface WireReplay {
     schemaVersion: number; scenario: string; rounds: number; outcome: string;
     units: WireUnit[];
     phases: Array<{ round: number; sourceId: number; events: WireEvent[] }>;
+    /** 只有公会战当前允许独立的女神施法队列。 */
+    goddesses?: BattleReplayGoddess[];
+}
+
+/** 独立战报施法来源，任何英雄的可选目标列表都不含此单位。 */
+export interface BattleReplayGoddess {
+    readonly unitId: number;
+    readonly faction: number;
+    readonly goddess: GuildWarGoddess;
+    readonly initialEnergy: number;
+    readonly finalEnergy: number;
 }
 
 /** 每步保留真实事件及执行后的逐单位血量，供播放器按顺序消费。 */
@@ -88,6 +108,10 @@ export interface BattleReplayStep {
     readonly expiresAtRound: number | null;
     readonly buffValue: string | null;
     readonly removalReason: string | null;
+    /** 生命上限变更后的绝对值，供更新血条分母。 */
+    readonly maxHpAfter?: number;
+    /** 女神回合开始后剩余的能量；零值对应本回合实际施法。 */
+    readonly goddessEnergy?: number;
     /** 按本场unitId索引的冻结生命快照，不固定为攻守双方各一个数。 */
     readonly hpByUnit: Readonly<Record<number, number>>;
 }
@@ -100,6 +124,8 @@ export interface ParsedBattleReplay {
     readonly steps: readonly BattleReplayStep[];
     /** 已校验的本场冻结名册，不依赖玩家现有阵容。 */
     readonly units: readonly BattleReplayUnit[];
+    /** 与存活名册分开冻结的双方女神。 */
+    readonly goddesses: readonly BattleReplayGoddess[];
     /** 开战时保存的双方名称，缺失为null，保留已记录的空串。 */
     readonly names: Readonly<{ attacker: string | null; defender: string | null }>;
     /** 当前战斗类型的最大回合数，用于显示播放进度。 */
@@ -144,7 +170,7 @@ export class BattleReplayUtils {
         return this.parse(bytes).steps;
     }
 
-    /** 校验双方阵容和生命范围，公会战可各带一个第九助阵位。 */
+    /** 校验双方阵容和开场、结束生命，公会战可各带一个第九助阵位。 */
     public static validateUnits(units: readonly WireUnit[], carriesDefeatedAllies = false,
         carriesDefeatedDefenders = false, carriesReserve = false): readonly BattleReplayUnit[] {
         const maxPosition = carriesReserve ? 9 : 8;
@@ -169,6 +195,8 @@ export class BattleReplayUtils {
             const initialHp = this.integer(unit.initialHp);
             const maxHp = this.integer(unit.maxHp);
             const finalHp = this.integer(unit.finalHp);
+            const finalMaxHp = Object.prototype.hasOwnProperty.call(unit, "finalMaxHp")
+                ? this.integer(unit.finalMaxHp!) : maxHp;
             const totalDamage = Object.prototype.hasOwnProperty.call(unit, "totalDamage") ? this.integer(unit.totalDamage!) : null;
             const totalTakenDamage = Object.prototype.hasOwnProperty.call(unit, "totalTakenDamage") ? this.integer(unit.totalTakenDamage!) : null;
             const totalRecovery = Object.prototype.hasOwnProperty.call(unit, "totalRecovery") ? this.integer(unit.totalRecovery!, true) : null;
@@ -181,11 +209,12 @@ export class BattleReplayUtils {
                 throw new Error("战报星级范围无效");
             }
             const lowHpAllowed = unit.faction === 1 ? carriesDefeatedAllies : carriesDefeatedDefenders;
-            if (maxHp <= 0 || (initialHp === 0 && !lowHpAllowed) || initialHp > maxHp || finalHp > maxHp) {
+            if (maxHp <= 0 || finalMaxHp <= 0 || (initialHp === 0 && !lowHpAllowed)
+                || initialHp > maxHp || finalHp > finalMaxHp) {
                 throw new Error("战报单位生命范围无效");
             }
             return Object.freeze({unitId: unit.unitId, faction: unit.faction, templateId: unit.templateId,
-                level: unit.level, position: unit.position, initialHp, maxHp, finalHp, totalDamage, totalTakenDamage,
+                level: unit.level, position: unit.position, initialHp, maxHp, finalHp, finalMaxHp, totalDamage, totalTakenDamage,
                 totalRecovery, star, portraitIconId});
         });
         if (factions.size !== 2) throw new Error("战报缺少对战阵营");
@@ -193,8 +222,8 @@ export class BattleReplayUtils {
     }
 
     /**
-     * 解码并校验各玩法战报及旧具名样本，公会战记录助阵换位及接力时继承的生命。
-     * 死亡到可行动的血量变化只给有技能上下文的同阵营复活事件。
+     * 解码并校验各玩法战报，公会战支持助阵换位、独立女神施法及接力时继承的生命。
+     * 死亡到可行动只接受同阵营复活，单独按事件校验动态生命上限及治疗溢出量。
      * 同阶段保留权威反击顺序，回合伤害先于过期时按死亡移除已登记实例。
      * 校验失败保留原错误，不交付部分结果。成功仅确认战报数据有效，技能表现资源另行核对。
      */
@@ -229,6 +258,9 @@ export class BattleReplayUtils {
             throw new Error("战报版本或场景不支持");
         }
         const roster = this.validateUnits(report.units, dreamland || trial || guildWar, trial || guildWar, guildWar);
+        const goddesses = this.validateGoddesses(report.goddesses ?? [], guildWar);
+        const byGoddessId = new Map(goddesses.map(unit => [unit.unitId, unit]));
+        const goddessEnergy = new Map(goddesses.map(unit => [unit.unitId, unit.initialEnergy]));
         if (configuredRoster) {
             this.validateConfiguredRoster(report.scenario, roster, configuredRoster);
         }
@@ -236,6 +268,7 @@ export class BattleReplayUtils {
             throw new Error("公会副本只继承首领剩余生命");
         }
         const hp = new Map<number, number>();
+        const maximumHp = new Map(roster.map(unit => [unit.unitId, unit.maxHp]));
         const faction = new Map(roster.map(unit => [unit.unitId, unit.faction]));
         const positions = new Map(roster.map(unit => [unit.unitId, unit.position]));
         const expected = report.scenario === "audit:charm-death"
@@ -285,15 +318,28 @@ export class BattleReplayUtils {
                 throw new Error("战报出手阶段无效");
             }
             let skill: WireEvent | null = null;
+            // 回合阶段内每位女神只推进一次，能量归零必须紧随真实技能起止。
+            const goddessTicks = new Set<number>();
+            let castingGoddess: number | null = null;
             const hitByPhaseSource = new Set<number>();
             const deathsInPhase = new Set<number>();
             for (const [eventIndex, event] of phase.events.entries()) {
-                if (!hp.has(event.sourceId) || !hp.has(event.targetId) || event.configId <= 0) {
+                const goddessTick = event.kind === "goddess-energy";
+                const goddess = byGoddessId.get(event.sourceId);
+                if ((!hp.has(event.sourceId) && !goddess) || (!hp.has(event.targetId) && !goddessTick)
+                    || event.configId <= 0 || (castingGoddess !== null && event.kind !== "skill.begin")) {
                     throw new Error("战报事件单位或配置无效");
                 }
                 const isSkill = event.kind === "skill.begin" || event.kind === "skill.end";
                 const isHealthChange = event.kind === "damage" || event.kind === "recovery" || event.kind === "revival";
                 const isBuff = event.kind === "buff.upsert" || event.kind === "buff.remove";
+                const hpLimit = event.kind === "max-hp";
+                if (Object.prototype.hasOwnProperty.call(event, "maxHp") !== hpLimit) {
+                    throw new Error("战报生命上限事件字段无效");
+                }
+                if (Object.prototype.hasOwnProperty.call(event, "goddessEnergy") !== goddessTick) {
+                    throw new Error("战报女神能量字段无效");
+                }
                 if (idleMission && isSkill && event.skillType !== 2) throw new Error("挂机战报只能使用普攻");
                 if (isSkill) {
                     this.required(event, ["skillLevel", "skillType"]);
@@ -330,14 +376,32 @@ export class BattleReplayUtils {
                     }
                 }
                 switch (event.kind) {
+                    case "goddess-energy": {
+                        const energy = (goddessEnergy.get(event.sourceId)! + 1) % 3;
+                        if (!goddess || phase.sourceId !== 0 || skill || goddessTicks.has(event.sourceId)
+                            || event.sourceId !== event.targetId || goddess.goddess.skillId !== event.configId
+                            || event.goddessEnergy !== energy) {
+                            throw new Error("战报女神能量变更无效");
+                        }
+                        goddessTicks.add(event.sourceId);
+                        goddessEnergy.set(event.sourceId, energy);
+                        if (energy === 0) {
+                            castingGoddess = event.sourceId;
+                        }
+                        break;
+                    }
                     case "skill.begin": {
                         // 旧受击反击在原技能结束后出队，只能由刚受击的活敌方单位普攻击回阶段行动者。
                         const counter = event.skillType === 2 && event.targetId === phase.sourceId
                             && hitByPhaseSource.has(event.sourceId) && faction.get(event.sourceId) !== faction.get(phase.sourceId)
                             && hp.get(event.sourceId)! > 0 && hp.get(event.targetId)! > 0;
-                        if (!phase.sourceId || skill || (event.sourceId !== phase.sourceId && !counter)) {
+                        const goddessCasting = goddess && phase.sourceId === 0 && castingGoddess === event.sourceId
+                            && event.configId === goddess.goddess.skillId && event.skillLevel === goddess.goddess.skillLevel
+                            && event.skillType === 1;
+                        if (skill || (!goddessCasting && (!phase.sourceId || (event.sourceId !== phase.sourceId && !counter)))) {
                             throw new Error("技能开始顺序无效");
                         }
+                        castingGoddess = null;
                         skill = event;
                         break;
                     }
@@ -384,17 +448,30 @@ export class BattleReplayUtils {
                         promotedSides.add(side);
                         break;
                     }
+                    case "max-hp": {
+                        const next = this.integer(event.maxHp!);
+                        if (!guildWar || next <= maximumHp.get(event.targetId)! || next < hp.get(event.targetId)!
+                            || ["actualHpChange", "reportedHpChange", "dead"].some(
+                                field => Object.prototype.hasOwnProperty.call(event, field))) {
+                            throw new Error("战报生命上限变更无效");
+                        }
+                        maximumHp.set(event.targetId, next);
+                        break;
+                    }
                     case "recovery":
                     case "revival": {
                         const before = hp.get(event.targetId)!;
                         const target = roster.find(unit => unit.unitId === event.targetId)!;
-                        const maximum = target.maxHp;
+                        const maximum = maximumHp.get(event.targetId)!;
                         const change = this.integer(event.actualHpChange, true);
                         const reported = this.integer(event.reportedHpChange, true);
                         const next = before + change;
                         const reviving = event.kind === "revival";
                         if (reviving) {
-                            const source = roster.find(unit => unit.unitId === event.sourceId)!;
+                            const source = roster.find(unit => unit.unitId === event.sourceId);
+                            if (!source) {
+                                throw new Error("战报复活来源无效");
+                            }
                             // 持续伤害阶段没有技能起止；只允许同阶段刚倒下的单位触发已接入的自体重生。
                             const selfRebirth = this.isSelfRebirthBuff(event.configId);
                             const validSelfRebirth = selfRebirth && source.unitId === target.unitId
@@ -442,12 +519,14 @@ export class BattleReplayUtils {
                     expiresAtRound: isBuff ? event.expiresAtRound : null,
                     buffValue: isBuff ? event.buffValue.toString() : null,
                     removalReason: event.kind === "buff.remove" ? event.removalReason : null,
+                    ...(hpLimit ? { maxHpAfter: maximumHp.get(event.targetId)! } : {}),
+                    ...(goddessTick ? { goddessEnergy: event.goddessEnergy } : {}),
                     hpByUnit: Object.freeze(Array.from(hp).reduce((snapshot, [id, value]) => {
                         snapshot[id] = value;
                         return snapshot;
                     }, {} as Record<number, number>)) }));
             }
-            if (skill) throw new Error("战报技能未结束");
+            if (skill || castingGoddess !== null) throw new Error("战报技能未结束");
             if (phase.sourceId === 0) {
                 // 旧BattleController：回合准备1秒，有回合前Buff再停2秒；控制跳过行动也保留可见状态。
                 steps.push(Object.freeze({
@@ -463,8 +542,13 @@ export class BattleReplayUtils {
             }
         }
         if (round !== report.rounds) throw new Error("战报总回合不匹配");
+        if (goddesses.some(unit => goddessEnergy.get(unit.unitId) !== unit.finalEnergy)) {
+            throw new Error("战报女神最终能量不匹配");
+        }
         for (const unit of roster) {
-            if (hp.get(unit.unitId) !== this.integer(unit.finalHp)) throw new Error("战报最终血量不匹配");
+            if (hp.get(unit.unitId) !== unit.finalHp || maximumHp.get(unit.unitId) !== unit.finalMaxHp) {
+                throw new Error("战报最终血量或上限不匹配");
+            }
         }
         const attackersAlive = roster.some(unit => unit.faction === 1 && hp.get(unit.unitId)! > 0);
         const defendersAlive = roster.some(unit => unit.faction === 2 && hp.get(unit.unitId)! > 0);
@@ -475,6 +559,7 @@ export class BattleReplayUtils {
             scenario: report.scenario,
             steps: Object.freeze(steps),
             units: roster,
+            goddesses,
             maxRounds,
             outcome,
             names: Object.freeze({
@@ -482,6 +567,28 @@ export class BattleReplayUtils {
                 defender: Object.prototype.hasOwnProperty.call(report, "defenderName") ? report.defenderName! : null,
             }),
         });
+    }
+
+    /** 女神固定为双方独立 ID 19、20，校验冻结技能、皮肤和进出场能量。 */
+    private static validateGoddesses(goddesses: readonly BattleReplayGoddess[], guildWar: boolean): readonly BattleReplayGoddess[] {
+        if ((!guildWar && goddesses.length !== 0) || goddesses.length > 2) {
+            throw new Error("战报女神场景无效");
+        }
+        const units = new Set<number>();
+        return Object.freeze(goddesses.map(unit => {
+            const value = unit.goddess;
+            if ((unit.faction !== 1 && unit.faction !== 2) || unit.unitId !== 18 + unit.faction || units.has(unit.unitId)
+                || !value || ![10101, 10201, 10301, 10401, 10501].includes(value.type)
+                || value.skillId !== 200000001 + (value.type - 10001) * 100
+                || !Number.isInteger(value.level) || value.level < 1 || !Number.isInteger(value.skillLevel) || value.skillLevel < 1
+                || !Number.isInteger(value.breakLevel) || value.breakLevel < 0 || !Number.isInteger(value.skin)
+                || value.skin < 1 || value.skin > 3
+                || ![unit.initialEnergy, unit.finalEnergy].every(energy => Number.isInteger(energy) && energy >= 0 && energy < 3)) {
+                throw new Error("战报女神快照无效");
+            }
+            units.add(unit.unitId);
+            return Object.freeze({ ...unit, goddess: Object.freeze({ ...value }) });
+        }));
     }
 
     /** 按战报场景定位同源守军，世界首领使用每日轮换配置，圣殿按实际进化档定位。 */

@@ -4269,6 +4269,180 @@
     }
   },
   {
+    "path": "client/assets/bundles/module/goddess/prefabs/GoddessSelectCell.prefab",
+    "classes": [
+      "GoddessSelectCell"
+    ],
+    "root": {
+      "position": {
+        "__type__": "cc.Vec3",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "__type__": "cc.Vec3",
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "size": {
+        "__type__": "cc.Size",
+        "width": 582,
+        "height": 160
+      },
+      "anchor": {
+        "__type__": "cc.Vec2",
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "components": {
+      "Widget": 0,
+      "Layout": 0,
+      "Mask": 0,
+      "ScrollView": 0,
+      "Animation": 0,
+      "PrefabInstance": 0
+    },
+    "specialAnchors": [],
+    "scrolls": [],
+    "warnings": [],
+    "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
+    "reviewStatus": "实际预览通过",
+    "visual": "393×852 Creator 隔离服预览有女神时的横幅、等级、技能说明与选中关窗。",
+    "sha256": "24567b682d948238b91cf75c7cf9c6cfa54e6d51fc261c67367e8956f6fb8c1d",
+    "acceptanceFingerprintDifference": {
+      "difference": "仅CRLF/LF差异",
+      "recordedSha256": "96139d6a29618b40b9708906524640b0f33a4210b9363f9e516a75a3e938d3a0",
+      "normalizedLfSha256": "24567b682d948238b91cf75c7cf9c6cfa54e6d51fc261c67367e8956f6fb8c1d"
+    },
+    "acceptance": {
+      "sha256": "96139d6a29618b40b9708906524640b0f33a4210b9363f9e516a75a3e938d3a0",
+      "date": "2026-11-30",
+      "status": "实际预览通过",
+      "scope": "393×852 Creator 隔离服预览有女神时的横幅、等级、技能说明与选中关窗。",
+      "inspector": "Creator 网页预览，验收限上述尺寸和操作。"
+    }
+  },
+  {
+    "path": "client/assets/bundles/module/goddess/prefabs/GoddessSelectView.prefab",
+    "classes": [
+      "GoddessSelectView"
+    ],
+    "root": {
+      "position": {
+        "__type__": "cc.Vec3",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "__type__": "cc.Vec3",
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "size": {
+        "__type__": "cc.Size",
+        "width": 640,
+        "height": 1280
+      },
+      "anchor": {
+        "__type__": "cc.Vec2",
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "components": {
+      "Widget": 0,
+      "Layout": 0,
+      "Mask": 1,
+      "ScrollView": 0,
+      "Animation": 0,
+      "PrefabInstance": 0
+    },
+    "specialAnchors": [
+      {
+        "node": "Content",
+        "anchor": [
+          0.5,
+          1
+        ]
+      }
+    ],
+    "scrolls": [],
+    "warnings": [],
+    "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
+    "reviewStatus": "实际预览通过",
+    "visual": "393×852 Creator 隔离服预览五位女神的横幅和技能说明，选中妮可后关闭列表回到布阵。",
+    "sha256": "296e89d96e097b0c87348df32a90817b497d2166cfcfa3081d618a33df9780d4",
+    "acceptance": {
+      "sha256": "296e89d96e097b0c87348df32a90817b497d2166cfcfa3081d618a33df9780d4",
+      "date": "2026-11-30",
+      "status": "实际预览通过",
+      "scope": "393×852 Creator 隔离服预览五位女神的横幅和技能说明，选中妮可后关闭列表回到布阵。",
+      "inspector": "Creator 网页预览，验收限上述尺寸和操作。"
+    }
+  },
+  {
+    "path": "client/assets/bundles/module/goddess/prefabs/GoddessView.prefab",
+    "classes": [
+      "GoddessView"
+    ],
+    "root": {
+      "position": {
+        "__type__": "cc.Vec3",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "__type__": "cc.Vec3",
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "size": {
+        "__type__": "cc.Size",
+        "width": 640,
+        "height": 1280
+      },
+      "anchor": {
+        "__type__": "cc.Vec2",
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "components": {
+      "Widget": 0,
+      "Layout": 0,
+      "Mask": 1,
+      "ScrollView": 0,
+      "Animation": 0,
+      "PrefabInstance": 0
+    },
+    "specialAnchors": [],
+    "scrolls": [],
+    "warnings": [],
+    "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
+    "reviewStatus": "实际预览通过",
+    "visual": "393×852 Creator 隔离服从主城 VIP 打开女神契约，核对妮可待机、四个培养栏和实际升级扣费。",
+    "sha256": "8fd74c1f5efcd34b55a6773ee3c5ee549e3586e0fc72aa7471712d1fa7bb8e15",
+    "acceptanceFingerprintDifference": {
+      "difference": "仅CRLF/LF差异",
+      "recordedSha256": "6769ca1f88e393ac7b39bc8ebf6ae2d05095f432fef5ce19d0a70c3b9e540a0b",
+      "normalizedLfSha256": "8fd74c1f5efcd34b55a6773ee3c5ee549e3586e0fc72aa7471712d1fa7bb8e15"
+    },
+    "acceptance": {
+      "sha256": "6769ca1f88e393ac7b39bc8ebf6ae2d05095f432fef5ce19d0a70c3b9e540a0b",
+      "date": "2026-11-30",
+      "status": "实际预览通过",
+      "scope": "393×852 Creator 隔离服从主城 VIP 打开女神契约，核对妮可待机、四个培养栏和实际升级扣费。",
+      "inspector": "Creator 网页预览，验收限上述尺寸和操作。"
+    }
+  },
+  {
     "path": "client/assets/bundles/module/guild/prefabs/GuildApprovalCell.prefab",
     "classes": [
       "GuildApprovalCell"
@@ -5497,14 +5671,19 @@
     "warnings": [],
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "实际预览通过",
-    "visual": "393×852 隔离服预览两队冻结阵容、各自战力和回放入口。",
-    "sha256": "91a5d253ce27d6601fe3fdb1ab9095e4888e4b2212f6eb432502d8ee9d6487d8",
+    "visual": "393×852 Creator 隔离服从左路对局看到双方冻结阵容和妮可头像、等级，打开真实回放。",
+    "sha256": "e95bb140930b456ef49d3f3f286f2805f539ce686cd00418d8eee49287f95a51",
+    "acceptanceFingerprintDifference": {
+      "difference": "仅CRLF/LF差异",
+      "recordedSha256": "efae60332ec21eda3f82b41cf8665e1f61cca27591870fa2efc3525d7112a7c8",
+      "normalizedLfSha256": "e95bb140930b456ef49d3f3f286f2805f539ce686cd00418d8eee49287f95a51"
+    },
     "acceptance": {
-      "sha256": "91a5d253ce27d6601fe3fdb1ab9095e4888e4b2212f6eb432502d8ee9d6487d8",
+      "sha256": "efae60332ec21eda3f82b41cf8665e1f61cca27591870fa2efc3525d7112a7c8",
       "date": "2026-11-30",
       "status": "实际预览通过",
-      "scope": "393×852 隔离服预览两队冻结阵容、各自战力和回放入口。",
-      "inspector": "Creator 浏览器隔离服，范围限上述尺寸和操作。"
+      "scope": "393×852 Creator 隔离服从左路对局看到双方冻结阵容和妮可头像、等级，打开真实回放。",
+      "inspector": "Creator 网页预览，验收限上述尺寸和操作。"
     }
   },
   {
@@ -5902,14 +6081,19 @@
     "warnings": [],
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "实际预览通过",
-    "visual": "393×852 依次查看本人和同会队友的冻结出战详情，核对区服、战力、路序与第 9 助阵位。",
-    "sha256": "9f90b8449a69fb5fa5113f1e01c8e118f5938c16a18243df693e328e6add2c6e",
+    "visual": "393×852 Creator 隔离服从己方左路队伍读取保存后的真实冻结阵容、战力、女神头像与等级。",
+    "sha256": "5a2811dcde89450c4a2d3beba23027ae4e7869f76e75549a0f96b4a89d604221",
+    "acceptanceFingerprintDifference": {
+      "difference": "仅CRLF/LF差异",
+      "recordedSha256": "d7f3fea20179a06c46fddbb27b965789a0b6fdf2243d8d1f4e9beb47cd7040ce",
+      "normalizedLfSha256": "5a2811dcde89450c4a2d3beba23027ae4e7869f76e75549a0f96b4a89d604221"
+    },
     "acceptance": {
-      "sha256": "9f90b8449a69fb5fa5113f1e01c8e118f5938c16a18243df693e328e6add2c6e",
+      "sha256": "d7f3fea20179a06c46fddbb27b965789a0b6fdf2243d8d1f4e9beb47cd7040ce",
       "date": "2026-11-30",
       "status": "实际预览通过",
-      "scope": "393×852 依次查看本人和同会队友的冻结出战详情，核对区服、战力、路序与第 9 助阵位。",
-      "inspector": "Creator 浏览器隔离服，调整期。"
+      "scope": "393×852 Creator 隔离服从己方左路队伍读取保存后的真实冻结阵容、战力、女神头像与等级。",
+      "inspector": "Creator 网页预览，验收限上述尺寸和操作。"
     }
   },
   {
@@ -6916,14 +7100,14 @@
     "warnings": [],
     "decision": "已按 Bag 挂载约定修正根位置或静态遮罩；子节点锚点保留",
     "reviewStatus": "实际预览通过",
-    "visual": "393×852 预览验证公会战阵容选将、战力、换路两选项、保存及重连恢复。",
-    "sha256": "e0bb32db30f5a339dd7e73caf99fec350a396b4653fa31a29994f600a1c52d89",
+    "visual": "393×852 Creator 隔离服核对公会战空槽加号、选择后显示妮可头像、实际保存及重开恢复。",
+    "sha256": "f8703aa5ea0b70723aa9b8d83cbb1463533078d059e787e60ee02bcdd384e062",
     "acceptance": {
-      "sha256": "e0bb32db30f5a339dd7e73caf99fec350a396b4653fa31a29994f600a1c52d89",
+      "sha256": "f8703aa5ea0b70723aa9b8d83cbb1463533078d059e787e60ee02bcdd384e062",
       "date": "2026-11-30",
       "status": "实际预览通过",
-      "scope": "393×852 预览验证公会战阵容选将、战力、换路两选项、保存及重连恢复。",
-      "inspector": "Creator 浏览器独立服，验收限上述操作与尺寸。"
+      "scope": "393×852 Creator 隔离服核对公会战空槽加号、选择后显示妮可头像、实际保存及重开恢复。",
+      "inspector": "Creator 网页预览，验收限上述尺寸和操作。"
     }
   },
   {

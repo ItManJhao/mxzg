@@ -16,6 +16,10 @@ import { HeroIconCellView } from "./HeroIconCellView";
 import { FormationElementView } from "./FormationElementView";
 import { FormationMatrixView } from "./FormationMatrixView";
 import { FormationSlotView } from "./FormationSlotView";
+import { GoddessController } from "../../goddess/GoddessController";
+import { GoddessModel } from "../../goddess/GoddessModel";
+import { GoddessSelectView } from "../../goddess/ui/GoddessSelectView";
+import { GoddessPresentationUtils } from "../../goddess/utils/GoddessPresentationUtils";
 import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { FormationController } from "../FormationController";
 import { FormationSaveModel } from "../FormationSaveModel";
@@ -65,6 +69,8 @@ export interface FormationRequest {
     formation?: {
         /** 返回当前玩法已同步的阵容和可用格位。 */
         read(): MainFormation | null;
+        /** 开放女神的玩法会提供此入口，返回该玩法已确认的女神编号或空槽。 */
+        readGoddessId?(): number | undefined;
         /** 将独立草稿和可选路线交给所属玩法，收到确认后给出结果。 */
         save(draft: Omit<FormationSaveRequest, "requestId">, done: (success: boolean) => void, road?: number): void;
         /** 独立玩法可提供已核验的借将，普通阵容和拥有名册不读该实例。 */
@@ -137,6 +143,12 @@ export class FormationView extends BaseView<FormationRequest> {
     @property([Label]) private roadOptionLabels: Label[] = [];
     /** 当前所选路线说明，普通出阵窗口隐藏。 */
     @property(Label) private roadLabel: Label | null = null;
+    /** 原阵容女神格的背景，未开放女神出战的玩法保持隐藏。 */
+    @property(Node) private goddessBacking: Node | null = null;
+    /** 阵容女神选择入口和该草稿的已选头像。 */
+    @property(Button) private goddessButton: Button | null = null;
+    /** 空槽边框中心的加号，已选择女神时隐藏。 */
+    @property(Node) private goddessPlus: Node | null = null;
     /** 面板设计尺寸与锚点。 */
     @property(UITransform) panelBounds: UITransform | null = null;
     /** 最大屏宽占比。 */
@@ -178,8 +190,10 @@ export class FormationView extends BaseView<FormationRequest> {
     private submittedForBattle = false;
     /** 当前草稿路线编号 1～3，普通出阵或关闭时为空。 */
     private selectedRoad: number | undefined;
+    /** 当前草稿女神编号，0 表示空槽。确认保存或关闭前没有持久化。 */
+    private selectedGoddess = 0;
 
-    /** 校验静态绑定，从快照建立草稿并监听本轮战力预览。 */
+    /** 从快照建立站位和女神草稿，已保存女神的外观在首次打开时按需补读。 */
     public onOpen(args?: FormationRequest): void {
         this.args = args;
         this.done = false;
@@ -207,6 +221,13 @@ export class FormationView extends BaseView<FormationRequest> {
             this.roadButton.node.active = this.roadLabel.node.active = this.selectedRoad !== undefined;
             this.roadOptions.active = false;
         }
+        if (args?.formation?.readGoddessId) {
+            if (!this.goddessBacking || !this.goddessButton || !this.goddessPlus) {
+                throw new Error("女神出阵格缺少预制体绑定");
+            }
+            this.ownListener(EventDispatcher.instance.on(GoddessModel.Updated, this, this.paintGoddess));
+        }
+        this.selectedGoddess = 0;
         this.slots.forEach(slot => slot.validateBindings());
         this.heroScroll!.validateBindings();
         const cell = (this.heroScroll!.list.cellPrefab!.data as Node).getComponent(HeroIconCellView);
@@ -235,6 +256,9 @@ export class FormationView extends BaseView<FormationRequest> {
         }
         this.confirmText!.string = args?.closeAfterSave ? "出阵" : "保存";
         this.reload();
+        if (this.selectedGoddess > 0 && !GoddessModel.instance.snapshot) {
+            GoddessController.instance.read();
+        }
         if (!args?.formation) {
             EventDispatcher.instance.on(FormationEvent.SaveChanged, this, this.onSaveChanged);
             this.onSaveChanged();
@@ -257,7 +281,7 @@ export class FormationView extends BaseView<FormationRequest> {
         this.saves = saves;
     }
 
-    /** 绑定出阵、阵型、元素抑制、站位与可选路线输入，关闭时清理监听。 */
+    /** 绑定出阵、阵型、元素抑制、站位、可选女神和路线输入，关闭时清理监听。 */
     private bindControls(): void {
         const bind = (button: Button, run: () => void) => {
             const node = button.node;
@@ -272,6 +296,9 @@ export class FormationView extends BaseView<FormationRequest> {
         bind(this.confirmButton!, () => this.saveDraft());
         bind(this.formationButton!, () => this.openMatrix());
         bind(this.elementBonusButton!, () => this.openElementBonus());
+        if (this.args?.formation?.readGoddessId) {
+            bind(this.goddessButton!, () => this.openGoddessPicker());
+        }
         if (this.selectedRoad !== undefined) {
             bind(this.roadButton!, () => this.toggleRoadOptions());
             this.roadOptionButtons.forEach((button, index) => bind(button, () => this.chooseRoad(index)));
@@ -389,7 +416,7 @@ export class FormationView extends BaseView<FormationRequest> {
         }
     }
 
-    /** 只提交本页草稿一次，收到匹配的服务器阵容后再出战。 */
+    /** 只提交本页草稿一次，女神选择与普通站位一起收到服务器确认。 */
     private saveDraft(): void {
         if (this.closed || this.state.busy) return;
         if (!this.state.lineup.slots.length) {
@@ -401,6 +428,7 @@ export class FormationView extends BaseView<FormationRequest> {
             expectedVersion: this.state.lineup.version,
             formationId: this.state.formationId!,
             slots: this.state.lineup.slots.map(slot => ({ ...slot })),
+            ...(this.args?.formation?.readGoddessId ? { goddessId: this.selectedGoddess } : {}),
         };
         const formation = this.args?.formation;
         if (formation) {
@@ -421,12 +449,13 @@ export class FormationView extends BaseView<FormationRequest> {
         void this.module.save(draft);
     }
 
-    /** 重绘草稿、格位加成、元素光环与战力，等待保存时禁用编辑。 */
+    /** 重绘草稿、女神位、格位加成和战力，等待保存时禁用编辑。 */
     public render(state: FormationState): void {
         this.cancelSlotGesture();
         this.state = state;
         this.tipLabel!.string = state.message || this.args?.roadSelection?.requirement || "点击选择英雄，拖动换位";
         this.paintRoad();
+        this.paintGoddess();
         this.countLabel!.string = "已上阵 " + state.lineup.slots.length + " / " + (state.openPositions?.length ?? 0);
         this.refreshDraftPower(state);
         this.paintElementBonus(state);
@@ -546,13 +575,14 @@ export class FormationView extends BaseView<FormationRequest> {
             this.args?.complete(false);
         }
     }
-    /** 从唯一快照复制具备本玩法资格的阵容，未同步允许位置时暂缓编辑。 */
+    /** 从唯一快照复制本玩法的站位与女神，未同步允许位置时暂缓编辑。 */
     private reload(message = ""): void {
         const current = this.currentFormation();
         const option = current?.options?.find(row => row.formationId === current.formationId);
         if (!current || !option) {
             this.state = {...this.state, busy: true, message: "阵型配置尚未同步，请等待连接恢复"};
         } else {
+            this.selectedGoddess = this.args?.formation?.readGoddessId?.() ?? 0;
             const heroes = this.formationHeroes();
             const eligible = this.args?.formation?.allowOwnedHero
                 ? current.slots.filter(slot => heroes.some(hero => hero.id === slot.heroId))
@@ -564,6 +594,39 @@ export class FormationView extends BaseView<FormationRequest> {
             };
         }
         this.paint();
+    }
+
+    /** 切换空槽加号和已选头像；服务器目录迟到时先按已保存类型展示。 */
+    private paintGoddess(): void {
+        const button = this.goddessButton;
+        const backing = this.goddessBacking;
+        const plus = this.goddessPlus;
+        if (this.closed || !button || !backing || !plus) return;
+        button.node.active = backing.active = !!this.args?.formation?.readGoddessId;
+        if (!button.node.active) return;
+        button.interactable = this.editable();
+        const selected = this.selectedGoddess;
+        plus.active = selected === 0;
+        const appearance = GoddessModel.instance.snapshot?.goddesses.find(goddess => goddess.type === selected)?.skin ?? 1;
+        const skin = GoddessPresentationUtils.skinType(selected, appearance);
+        ResManager.setSprite(button.node, ResManager.portrait(skin) ?? "hero/atlas/hero-info_btn-add",
+            () => !this.closed && this.selectedGoddess === selected);
+    }
+
+    /** 打开原布阵女神选择窗，选中结果本次只改草稿。 */
+    private openGoddessPicker(): void {
+        if (!this.editable()) return;
+        void UIManager.instance.openChild(this, GoddessSelectView, {
+            selected: this.selectedGoddess,
+            choose: type => {
+                if (this.editable()) {
+                    this.selectedGoddess = type;
+                    this.paintGoddess();
+                }
+            },
+        }).catch(() => {
+            // 通用窗口管理器负责资源错误反馈。
+        });
     }
 
     /** 从拥有名册筛选符合玩法条件的角色，必要时合并已核验的借将。 */

@@ -22,6 +22,9 @@ import { FormationMatrixView } from "../assets/scripts/features/hero/ui/Formatio
 import { FormationSlotView } from "../assets/scripts/features/hero/ui/FormationSlotView";
 import { HeroIconCellView } from "../assets/scripts/features/hero/ui/HeroIconCellView";
 import { HeroCatalog } from "../assets/scripts/features/hero/utils/HeroCatalog";
+import { GoddessController } from "../assets/scripts/features/goddess/GoddessController";
+import { GoddessSelectView, type GoddessSelectArgs } from "../assets/scripts/features/goddess/ui/GoddessSelectView";
+import { GoddessPresentationUtils } from "../assets/scripts/features/goddess/utils/GoddessPresentationUtils";
 import type { FormationSaveRequest, FormationState } from "../assets/scripts/features/hero/data/FormationData";
 import type { GameFrame } from "../assets/scripts/platform/GameProtocolCodecUtils";
 
@@ -813,6 +816,83 @@ function checkIndependentFormation(heroes: Parameters<FormationView["render"]>[0
     root.destroy();
 }
 
+/** 验证空槽、选号草稿及冷打开时对已报名女神外观的补读。 */
+function checkGoddessFormation(heroes: FormationState["heroes"]): void {
+    const root = instantiateData(read(PAGE));
+    const editor = root.getComponent(FormationView)!;
+    const roster = new HeroRosterModel();
+    const saves = new FormationSaveModel();
+    const module = new FormationController(saves, roster);
+    const formation = {
+        formationId: 1, unlockedIds: [1], assistanceUnlocked: false, version: 8,
+        slots: [{ position: 2, heroId: heroes[0].id }],
+        options: [{ formationId: 1, openPositions: [2, 3, 5, 6, 7, 8] }],
+    };
+    roster.replace({ status: "ready", heroes, error: "", mainFormation: formation });
+    editor.configure(module, roster, saves);
+    const manager = UIManager.instance;
+    const previousOpen = manager.openChild;
+    const previousReadGoddess = GoddessController.instance.read;
+    let appearanceReads = 0;
+    GoddessController.instance.read = () => { appearanceReads++; };
+    const requests: Omit<FormationSaveRequest, "requestId">[] = [];
+    const selections: GoddessSelectArgs[] = [];
+    /** 捕捉已经绑定到原女神槽的选择窗口参数。 */
+    manager.openChild = ((owner: FormationView, view: typeof GoddessSelectView, args: GoddessSelectArgs) => {
+        assert.equal(owner, editor);
+        assert.equal(view, GoddessSelectView);
+        selections.push(args);
+        return Promise.resolve(null);
+    }) as typeof manager.openChild;
+    const button = (Reflect.get(editor, "goddessButton") as Button).node;
+    const plus = button.getChildByName("GoddessEmptyPlus")!;
+    let savedGoddess = 0;
+    const warRequest = {
+        complete: () => {},
+        formation: {
+            read: () => formation,
+            readGoddessId: () => savedGoddess,
+            save: (draft: Omit<FormationSaveRequest, "requestId">) => { requests.push(draft); },
+        },
+    };
+    try {
+        editor.runOpen({ complete: () => {} });
+        assert.equal(button.active, false);
+        editor.runClose();
+        editor.runOpen(warRequest);
+        assert.equal(button.active, true);
+        assert.equal(plus.active, true);
+        assert.equal(appearanceReads, 0, "空槽及普通布阵不需要预读女神");
+        button.emit(Button.EventType.CLICK);
+        assert.equal(selections[0].selected, 0);
+        selections[0].choose(10201);
+        assert.equal(plus.active, false);
+        assert.equal(requests.length, 0);
+        button.emit(Button.EventType.CLICK);
+        assert.equal(selections[1].selected, 10201);
+        editor.runClose();
+        selections[1].choose(10301);
+        savedGoddess = 10101;
+        editor.runOpen(warRequest);
+        assert.equal(plus.active, false);
+        assert.equal(appearanceReads, 1, "冷打开已保存阵容应主动补读当前外观");
+        button.emit(Button.EventType.CLICK);
+        assert.equal(selections[2].selected, 10101);
+        selections[2].choose(10401);
+        editor.confirmButton!.node.emit(Button.EventType.CLICK);
+        assert.deepEqual(requests, [{ expectedVersion: 8, formationId: 1, slots: formation.slots, goddessId: 10401 }]);
+        assert.equal(GoddessPresentationUtils.displayName(10101), "机械纪元·妮可");
+        assert.equal(GoddessPresentationUtils.skill(200010001, 1).name, "绝对领域");
+        assert.equal(GoddessPresentationUtils.skinType(10501, 3), 10503);
+    } finally {
+        editor.runClose();
+        GoddessController.instance.read = previousReadGoddess;
+        manager.openChild = previousOpen;
+        module.dispose();
+        root.destroy();
+    }
+}
+
 /** 梦境借将使用专属战力请求，迟到回包不覆盖新版本，失效助战撤下后立即预估。 */
 function checkDreamlandAssistDraft(): void {
     const root = instantiateData(read(PAGE));
@@ -1067,6 +1147,7 @@ async function main(): Promise<void> {
     await checkFormationMatrix(heroes);
     await checkElementDraft(heroes);
     checkIndependentFormation(heroes);
+    checkGoddessFormation(heroes);
     checkDreamlandAssistDraft();
     console.log("formation-view-check passed: real Prefab bindings, automatic placement, drag, matrix, live draft bonuses and authoritative save confirmation");
 }

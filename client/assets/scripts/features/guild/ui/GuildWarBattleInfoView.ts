@@ -3,6 +3,7 @@
  * 回放启动后关闭详情与战况，由战场宿主统一处理相同的真实战报资源。
  */
 import { _decorator, Button, Label, Node, Sprite, UITransform, tween, Tween, Vec3 } from "cc";
+import { ResManager } from "../../../framework/assets/ResManager";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { SuperContent } from "../../../framework/ui/SuperContent";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
@@ -10,6 +11,7 @@ import { UILayer } from "../../../framework/ui/UILayer";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
 import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import type { GuildWarBattleHero, GuildWarDuel } from "../../../platform/Protocol";
+import { GoddessPresentationUtils } from "../../goddess/utils/GoddessPresentationUtils";
 import { GuildWarController } from "../GuildWarController";
 import { GuildWarBattleHeroCell } from "./GuildWarBattleHeroCell";
 
@@ -46,6 +48,10 @@ export class GuildWarBattleInfoView extends BaseView<GuildWarBattleInfoArgs> {
     @property([Label]) private powers: Label[] = [];
     /** 两方英雄列表，上下各一条横向只读列表。 */
     @property([SuperScroll]) private lineups: SuperScroll[] = [];
+    /** 上下双方实战的冻结女神头像，未配置女神时隐藏。 */
+    @property([Sprite]) private goddessPortraits: Sprite[] = [];
+    /** 双方开战时各自冻结的女神等级。 */
+    @property([Label]) private goddessLevels: Label[] = [];
     /** 原版 VS 下方的旋转法阵。 */
     @property(Node) private magic: Node | null = null;
     /** 中间原版 VS 标志，在双方站定后显示。 */
@@ -55,11 +61,12 @@ export class GuildWarBattleInfoView extends BaseView<GuildWarBattleInfoArgs> {
     /** 点回放或关闭后清除，避免迟到响应重新打开战报。 */
     private opened = false;
 
-    /** 根据当前公会确定上下双方，绑定真实参战阵容和回放入口。 */
+    /** 根据当前公会确定上下双方，绑定真实参战阵容、女神和回放。 */
     public onOpen(args?: GuildWarBattleInfoArgs): void {
         super.onOpen(args);
         if (!args || !this.panel || !this.magic || !this.versus || !this.replayButton
-            || [this.sides, this.names, this.powers, this.lineups].some(entries => entries.length !== 2)) {
+            || [this.sides, this.names, this.powers, this.lineups, this.goddessPortraits, this.goddessLevels]
+                .some(entries => entries.length !== 2)) {
             throw new Error("公会战对局详情预制体或数据缺失");
         }
         this.opened = true;
@@ -70,6 +77,14 @@ export class GuildWarBattleInfoView extends BaseView<GuildWarBattleInfoArgs> {
             const side = sides[index];
             this.names[index].string = side.nickname;
             this.powers[index].string = String(side.power);
+            const goddess = side.goddess;
+            this.goddessPortraits[index].node.active = this.goddessLevels[index].node.active = !!goddess;
+            if (goddess) {
+                this.goddessLevels[index].string = `Lv.${goddess.level}`;
+                const skin = GoddessPresentationUtils.skinType(goddess.type, goddess.skin);
+                ResManager.setSprite(this.goddessPortraits[index].node, ResManager.portrait(skin),
+                    () => this.opened && this.args?.duel === args.duel);
+            }
             const listNode = scroll.list.node;
             listNode.on(SuperContent.RENDER_ITEM, this.renderHero, this);
             this.ownListener(() => {

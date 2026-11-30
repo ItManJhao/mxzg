@@ -1,0 +1,151 @@
+/** 女神养成的认证通信入口。角色资产归共用快照，培养结果只更新本模块。 */
+import { ErrorUtils } from "../../core/ErrorUtils";
+import { BaseController } from "../../framework/BaseController";
+import { UIManager } from "../../framework/ui/UIManager";
+import { Protocol, type GoddessOperation, type GoddessState, type GoddessTrainingReceipt,
+    type ProtocolName } from "../../platform/Protocol";
+import { ProtocolRouter } from "../../platform/ProtocolRouter";
+import { SocketFailure } from "../../platform/GameSocketClient";
+import type { AccountOperations } from "../account/AccountOperations";
+import { ProtocolStateUtils, STATE_PROTOCOLS } from "../../platform/ProtocolStateUtils";
+import { GoddessModel } from "./GoddessModel";
+
+export class GoddessController extends BaseController {
+    /** 唯一女神操作入口，供培养窗和布阵选项使用。 */
+    public static readonly instance = new GoddessController();
+    /** 培养业务的可读失败反馈，网络失败沿用共用错误文字。 */
+    private static readonly trainingMessages: Readonly<Record<string, string>> = Object.freeze({
+        GODDESS_NOT_UNLOCKED: "这位女神尚未解锁",
+        GODDESS_TRAINING_VIP: "女神 VIP 达到 13 级后开放培养",
+        GODDESS_TRAINING_LEVEL: "女神等级未达到技能升级要求",
+        GODDESS_TRAINING_MAX: "已达到培养上限",
+        GODDESS_COST_INSUFFICIENT: "金币或培养材料不足",
+        GODDESS_VERSION_CHANGED: "培养状态已更新，请核对消耗后重试",
+    });
+    /** 应用注入的认证通道，退出应用时解除。 */
+    private operations: AccountOperations | null = null;
+    /** 在途操作共享同一个位置，防止重复点击或查询覆盖更新后的报价。 */
+    private pending: "read" | "train" | null = null;
+    /** 本角色是否打开过女神；重连后恢复已使用的模块，换号清零。 */
+    private opened = false;
+    /** 前一笔操作在途时合并的刷新意图，操作结束后只执行一次。 */
+    private refreshPending = false;
+
+    /** 配置当前应用的唯一账号通道。 */
+    public configure(operations: AccountOperations): void {
+        this.operations = operations;
+    }
+
+    /** 供页面禁用重复的查询和培养操作。 */
+    public get busy(): boolean {
+        return this.pending !== null;
+    }
+
+    /** 从权威持久数据读取当前持有女神和报价。 */
+    public read(): void {
+        if (!this.operations || this.pending === "read") {
+            return;
+        }
+        if (this.pending === "train") {
+            this.refreshPending = true;
+            return;
+        }
+        this.opened = true;
+        this.pending = "read";
+        this.emit(GoddessModel.Updated, undefined);
+        void this.operations.deliver(Protocol.GODDESS_INFO, {},
+            frame => ProtocolRouter.instance.dispatch(this, frame), error => this.fail(error));
+    }
+
+    /** 使用玩家已看到的版本提交一次培养，余额和持有由服务器事务再次核验。 */
+    public train(type: number, operation: GoddessOperation): void {
+        const state = GoddessModel.instance.snapshot;
+        if (!this.operations || this.busy || !state) {
+            return;
+        }
+        this.pending = "train";
+        this.emit(GoddessModel.Updated, undefined);
+        this.operations.send(this, Protocol.GODDESS_TRAIN, { type, operation, expectedVersion: state.version },
+            error => this.fail(error), receipt => {
+                if ((receipt as GoddessTrainingReceipt).state.version <= state.version) {
+                    throw new Error("女神培养回执版本无效");
+                }
+            });
+    }
+
+    /** 回包更新唯一 Model；已打开模块在重连或 VIP 变动后补读。 */
+    public onNotify(name: ProtocolName, payload: unknown): void {
+        switch (name) {
+            case Protocol.GODDESS_INFO:
+            case Protocol.GODDESS_TRAIN:
+                GoddessModel.instance.update(name === Protocol.GODDESS_INFO
+                    ? payload as GoddessState : (payload as GoddessTrainingReceipt).state);
+                if (name === Protocol.GODDESS_TRAIN) {
+                    UIManager.instance.toast("女神培养成功");
+                }
+                this.finish();
+                break;
+            case Protocol.SESSION_AUTHENTICATE:
+                if (this.opened) {
+                    this.read();
+                }
+                break;
+            case Protocol.STATE_CHANGED:
+                this.refreshIfVipChanged(payload);
+                break;
+        }
+    }
+
+    /** 登记当前业务回包和统一状态入口，初次登录使用空模块，恢复鉴权才补读。 */
+    protected onInitialize(): void {
+        this.ownListener(ProtocolRouter.instance.register(this, [Protocol.GODDESS_INFO, Protocol.GODDESS_TRAIN,
+            ...STATE_PROTOCOLS]));
+    }
+
+    /** 清除旧身份的报价、已访问标记和在途状态。 */
+    protected onResetSession(): void {
+        this.pending = null;
+        this.opened = false;
+        this.refreshPending = false;
+        GoddessModel.instance.reset();
+    }
+
+    /** 应用销毁后解除认证通道。 */
+    protected onDispose(): void {
+        this.operations = null;
+    }
+
+    /** VIP 任务推进可能解锁女神，已读取时按统一快照差异补读。 */
+    private refreshIfVipChanged(payload: unknown): void {
+        const vip = ProtocolStateUtils.statePayload(Protocol.STATE_CHANGED, payload).vip as { level?: number } | undefined;
+        const previous = GoddessModel.instance.snapshot;
+        if (previous && vip?.level !== undefined && vip.level !== previous.vipLevel) {
+            if (this.busy) {
+                this.refreshPending = true;
+            } else {
+                this.read();
+            }
+        }
+    }
+
+    /** 释放操作并更新按钮；若操作期间收到新报价意图则合并补读。 */
+    private finish(): void {
+        this.pending = null;
+        const refresh = this.refreshPending;
+        this.refreshPending = false;
+        this.emit(GoddessModel.Updated, undefined);
+        if (refresh) {
+            this.read();
+        }
+    }
+
+    /** 失败使用统一飘字，报价过期时补读当前培养状态。 */
+    private fail(error: unknown): void {
+        const code = error instanceof SocketFailure ? error.code : "";
+        if (code === "GODDESS_VERSION_CHANGED") {
+            this.refreshPending = true;
+        }
+        this.finish();
+        UIManager.instance.toast(GoddessController.trainingMessages[code] ?? ErrorUtils.messageOf(error));
+    }
+}

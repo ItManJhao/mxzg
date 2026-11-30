@@ -17,8 +17,8 @@ import tools.jackson.databind.ObjectMapper;
 
 @Component
 class VipRules {
-    /** 已接通实际进度的最后一个档位，完成该档可升到 VIP4。 */
-    static final int LAST_ACTIVE_LEVEL = 3;
+    /** 旧表最后一组发奖任务，领取完整组后达到 VIP13。 */
+    private static final int LAST_REWARD_LEVEL = 12;
 
     /** 以 VIP 档位为键，每档按原配置顺序保存任务。 */
     private final Map<Integer, List<Entry>> byLevel;
@@ -62,7 +62,7 @@ class VipRules {
         } catch (IOException error) {
             throw new IllegalStateException("VIP 契约任务配置读取失败", error);
         }
-        for (int level = 0; level <= LAST_ACTIVE_LEVEL; level++) {
+        for (int level = 0; level <= LAST_REWARD_LEVEL; level++) {
             if (grouped.getOrDefault(level, List.of()).size() != 4) {
                 throw new IllegalStateException("VIP 契约任务配置不完整：" + level);
             }

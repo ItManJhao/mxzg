@@ -1,5 +1,5 @@
 /** 主线及独立战报播放器：复用BattlePage及真实资源，开始骨骼到70%时并行出场、出场到60%时渐入模型；只展示战报，不请求奖励或修改资产。 */
-import { AudioClip,AudioSource,Button,Color,director,Director,instantiate,Label,Material,Node,sp,Sprite,SpriteFrame,Tween,tween,UIOpacity,UITransform,Vec3 } from "cc";
+import { AudioClip,AudioSource,Button,Color,director,Director,Graphics,instantiate,Label,Material,Node,sp,Sprite,SpriteFrame,Tween,tween,UIOpacity,UITransform,Vec3 } from "cc";
 import { AudioPreferences } from "../../../core/AudioPreferences";
 import { GameLog } from "../../../core/GameLog";
 import { GameConfig } from "../../../config/GameConfig";
@@ -11,9 +11,10 @@ import { UIRegistry } from "../../../framework/ui/UIRegistry";
 import { UiKitUtils } from "../../../framework/ui/UiKitUtils";
 import { BattleReplayPlayer } from "../BattleReplayPlayer";
 import { BattleAttackUtils, type BattleAttackPlan } from "../utils/BattleAttackUtils";
-import { BattleReplayUtils, type BattleReplayStep } from "../utils/BattleReplayUtils";
+import { BattleReplayUtils, type BattleReplayGoddess, type BattleReplayStep } from "../utils/BattleReplayUtils";
 import { BattleInfoUtils } from "../utils/BattleInfoUtils";
 import { BattleNumberKind } from "../utils/BattleNumberUtils";
+import { GoddessPresentationUtils } from "../../goddess/utils/GoddessPresentationUtils";
 import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { BattleNumberPaintUtils } from "./BattleNumberPaintUtils";
 import { BATTLE_PREFAB_PATH, BattlePageUtils } from "./BattlePageUtils";
@@ -98,6 +99,7 @@ export class BattleReplayPreview {
     ): Promise<() => void> {
         const report = BattleReplayUtils.parse(bytes);
         const { steps, units, names, maxRounds } = report;
+        const goddesses = new Map((report.goddesses ?? []).map(unit => [unit.unitId, unit]));
         const guildWar = report.scenario.startsWith("guild-war:");
         const config = GameConfig.instance.getFileByPath("config/buff");
         const rows = new Map((config as { rows: BuffRow[] }).rows.map(row => [row.idx, row]));
@@ -228,6 +230,8 @@ export class BattleReplayPreview {
         const hpRows = new Map<number, Node>();
         // 第九位的英雄和血条先挂到独立的预制体槽副本，替换时才进入战场。
         const positions = new Map(units.map(unit => [unit.unitId, unit.position]));
+        // 入场上限是初值，助战接替不覆盖，按逐条生命上限事件调整血条比例。
+        const maximumHp = new Map(units.map(unit => [unit.unitId, unit.maxHp]));
         // 挂机挂点和模型比例独立保存在Prefab；正式八槽及技能台保持各自布局。
         const idleLayout = shell.root.getChildByName("IdleLayout")!;
         const heroScale = idleEncounter ? idleLayout.getChildByName("ModelScale")!.scale.x : 0.48;
@@ -358,7 +362,7 @@ export class BattleReplayPreview {
             waits.add(finish);
             tween(slot).to(seconds / playbackScale, { position }).call(finish).start();
         });
-        /** 更新在场英雄的血条，席位九保持隐藏，实际血量来自已校验的战报。 */
+        /** 用当前上限与已校验的实际生命更新血条，候补席仍隐藏。 */
         const hp = (id: number, value: number) => {
             const label = hpRows.get(id)?.getChildByName("Label");
             if (!label?.parent) throw new Error("战斗血条挂点缺失");
@@ -366,7 +370,7 @@ export class BattleReplayPreview {
             // 等级来自整包校验后的服务器快照，不按关卡或模板猜测。
             UiKitUtils.setText(label, String(units.find(unit => unit.unitId === id)!.level));
             const fill = label.parent.getChildByName("Fill")!;
-            const max = units.find(unit => unit.unitId === id)!.maxHp;
+            const max = maximumHp.get(id)!;
             fill.active = value > 0;
             fill.getComponent(Sprite)!.fillRange = Math.max(0, Math.min(1, value / max));
         };
@@ -759,11 +763,20 @@ export class BattleReplayPreview {
                 ? Promise.all(Array.from({ length: 11 }, (_, frame) => assets.loadPath(
                     `effects/skill-effect/skill-effect-revive/skill-effect-revive_${frame}/spriteFrame`, "SpriteFrame")))
                 : Promise.resolve([]);
+            const goddessStems = new Set<string>();
+            for (const step of steps) {
+                const source = goddesses.get(step.sourceId);
+                if (step.kind === "goddess-energy" && step.goddessEnergy === 0 && source) {
+                    goddessStems.add("jiban");
+                    goddessStems.add(String(source.goddess.type + Math.max(1, source.goddess.skin) - 1));
+                }
+            }
             if (formalOpening) {
                 prefetchGroup();
             }
             const [[rightFrames, leftFrames], helperFrames] = await whileOpen(Promise.all([
                 entry, helperEffect, unitsReady, openingProgress,
+                Promise.all(Array.from(goddessStems, stem => assets.loadPath(`spine/${stem}`, "SkeletonData"))),
                 formalOpening ? undefined : Promise.all(Array.from(selected.keys(), prepareAction)),
             ]));
             if (closed || isCancelled() || !shell.root.isValid) {
@@ -887,8 +900,11 @@ export class BattleReplayPreview {
                 syncHpRows();
                 return activeSlot;
             };
-            /** 恢复所选技能前已记录的站位、生命和状态，跳过对应演出。 */
+            /** 跳过动画时恢复所选技能前已记录的站位、生命上限和状态。 */
             const restore = (step: typeof steps[number]) => {
+                if (step.maxHpAfter !== undefined) {
+                    maximumHp.set(step.targetId, step.maxHpAfter);
+                }
                 if (step.kind === "helper-enter") {
                     promoteReserve(step);
                 }
@@ -911,6 +927,57 @@ export class BattleReplayPreview {
                 if (process.length > 3) process.shift();
                 UiKitUtils.setText(shell.logLabel, (audit ? audit.name + " Lv." + audit.level + " · " : "") + process.join(" → "));
             };
+            /** 原版羁绊出手为暗屏、背景骨骼和女神入画，动画可与本次伤害同时播放。 */
+            const playGoddess = async (unit: BattleReplayGoddess): Promise<void> => {
+                const epoch = effectEpoch;
+                const effect = new Node("GoddessCastEffect");
+                const field = shell.root.getComponent(UITransform)!;
+                effect.layer = shell.root.layer;
+                effect.parent = shell.root;
+                effects.add(effect);
+                const shade = new Node("GoddessCastDim");
+                shade.layer = effect.layer;
+                shade.parent = effect;
+                shade.addComponent(UITransform).setContentSize(field.width, field.height);
+                const dim = shade.addComponent(Graphics);
+                dim.fillColor = new Color(0, 0, 0, 170);
+                dim.rect(-field.width / 2, -field.height / 2, field.width, field.height);
+                dim.fill();
+                const opacity = shade.addComponent(UIOpacity);
+                opacity.opacity = 0;
+                tween(opacity).to(0.1 / playbackScale, { opacity: 255 })
+                    .delay(1.1 / playbackScale).to(0.1 / playbackScale, { opacity: 0 }).start();
+                const pattern = new Node("GoddessCastPattern");
+                const actor = new Node("GoddessCastActor");
+                pattern.layer = actor.layer = effect.layer;
+                pattern.parent = actor.parent = effect;
+                const side = unit.faction === 1 ? -1 : 1;
+                pattern.setPosition(0, field.height * 0.10, 0);
+                pattern.setScale(field.width / 640, field.width / 640, 1);
+                actor.setScale(1.1, 1.1, 1);
+                actor.setPosition(side * (field.width / 2 + 200), field.height * 0.05, 0);
+                const stem = String(unit.goddess.type + Math.max(1, unit.goddess.skin) - 1);
+                for (const [node, name] of [[pattern, "jiban"], [actor, stem]] as const) {
+                    BattleSpineService.instance.mountNamedSpine(node, name, "stand", {
+                        onReady: () => { node.getComponent(sp.Skeleton)!.timeScale = playbackScale; },
+                    });
+                }
+                effect.once(Node.EventType.NODE_DESTROYED, () => {
+                    Tween.stopAllByTarget(actor);
+                    Tween.stopAllByTarget(opacity);
+                });
+                tween(actor).to(0.3 / playbackScale, { position: new Vec3(side * field.width * 0.2, 0) },
+                    { easing: "expoOut" }).delay(0.8 / playbackScale)
+                    .to(0.3 / playbackScale, { position: new Vec3(side * (field.width / 2 + 400), 0) },
+                        { easing: "expoOut" }).start();
+                await wait(1.4);
+                effects.delete(effect);
+                if (epoch === effectEpoch && effect.isValid) {
+                    effect.destroy();
+                }
+            };
+            // 每轮最多一个进行中的施法表现，技能结束后等它完结再启动下一段。
+            let goddessAction: Promise<void> | null = null;
             /** 按目标站位和伤害类型绘制数字，沿用旧角色挂点 120×0.65 的头顶高度。 */
             const showHealthChange = (step: typeof steps[number], kind: BattleNumberKind) => {
                 const unit = units.find(candidate => candidate.unitId === step.targetId)!;
@@ -997,7 +1064,8 @@ export class BattleReplayPreview {
                  * 伤害、治疗和复活各自使用报告值生成独立数字，血条仍用实际血量；具名状态采用旧版飘字。
                  * 末日使者的同组命中共用一次震屏、暗屏和伤害音效，各目标仍独立扣血及受击。
                  * 骨骼与配置都到收尾时才开始归位；直接伤害同时等原延迟和可见命中。
-                 * 助阵接手阵亡位置时播放原版复活帧。关闭后丢弃迟到回调，活跃帧失败统一取消。
+                 * 助阵接手时播放复活帧，女神按原能量事件施法并播放空动作音效，上限事件只改变血条分母。
+                 * 关闭后丢弃迟到回调，活跃帧失败统一取消。
                  */
                 play: async function play(step, targets = [step]) {
                     const actions = step.kind === "presentation" ? expanded.get(step.configId) : undefined;
@@ -1045,15 +1113,41 @@ export class BattleReplayPreview {
                         }
                         GameLog.shared.classified("MODULE", "debug", "BattleReplayPreview",
                             (empty ? "effect.empty " : "effect.start ") + step.configId + " delay=" + delay);
-                        if (empty) return;
+                        if (step.kind === "presentation") {
+                            for (const sound of attackPlans.get(step.configId)!.sounds) {
+                                audio.clip = sounds.get(sound)!;
+                                AudioPreferences.playEffect(audio);
+                                GameLog.shared.classified("MODULE", "info", "BattleReplayPreview",
+                                    "sound " + sound + " playing=" + audio.playing);
+                            }
+                            if (empty) {
+                                return;
+                            }
+                        }
                     }
                     UiKitUtils.setText(shell.roundLabel, `第${step.round}/${maxRounds}回合`);
                     if (step.kind === "skill.begin") record(step.skillType === 2 ? "普攻" : "释放技能");
                     else if (step.kind === "round.ready") record("第" + step.round + "回合");
                     if (step.kind === "round.ready") {
                         await wait(step.readySeconds!);
+                    } else if (step.kind === "goddess-energy") {
+                        const goddess = goddesses.get(step.sourceId)!;
+                        const name = GoddessPresentationUtils.displayName(goddess.goddess.type);
+                        if (step.goddessEnergy === 0) {
+                            record(name + " 释放羁绊技能");
+                            goddessAction = playGoddess(goddess).catch(failPlayback);
+                        } else {
+                            record(`${name} 能量 ${step.goddessEnergy}/3`);
+                        }
                     } else if (step.kind === "skill.end" && !idleEncounter) {
+                        if (goddessAction) {
+                            await goddessAction;
+                            goddessAction = null;
+                        }
                         await wait(BattleInfoUtils.attackIntervalSeconds);
+                    } else if (step.maxHpAfter !== undefined) {
+                        maximumHp.set(step.targetId, step.maxHpAfter);
+                        hp(step.targetId, step.hpByUnit[step.targetId]);
                     } else if (step.kind === "helper-enter") {
                         const slot = promoteReserve(step);
                         record("单位" + step.sourceId + " 助阵登场");
@@ -1074,11 +1168,6 @@ export class BattleReplayPreview {
                         if (node.isValid) node.destroy();
                     } else if (step.kind === "presentation") {
                         const plan = attackPlans.get(step.configId)!;
-                        for (const sound of plan.sounds) {
-                            audio.clip = sounds.get(sound)!;
-                            AudioPreferences.playEffect(audio);
-                            GameLog.shared.classified("MODULE", "info", "BattleReplayPreview", "sound " + sound + " playing=" + audio.playing);
-                        }
                         const slot = slots.get(step.sourceId)!;
                         const moving = plan.melee || plan.moveOffset !== null;
                         if (moving) {

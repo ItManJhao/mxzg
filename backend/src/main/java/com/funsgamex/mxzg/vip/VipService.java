@@ -69,8 +69,8 @@ public class VipService {
     public record Receipt(String requestId, String receiptId, String roleId, long assetRevision, int taskId,
                           RewardGrantResult actual, RewardFeedbackService.Notice notice) {}
 
-    /** 查询到的角色等级、VIP 档位和历史最高通关关卡。 */
-    private record Progress(int level, int vipLevel, int maxCleared) {}
+    /** 查询到的角色等级、VIP、最高通关以及真实的主阵容历史战力。 */
+    private record Progress(int level, int vipLevel, int maxCleared, int maxFighting) {}
 
     /** 装配鉴权、任务配置、各玩法的持久进度、统一发奖和回执存储。 */
     public VipService(SessionService sessions, RoleRepository roles, VipRules rules, JdbcTemplate jdbc,
@@ -166,40 +166,71 @@ public class VipService {
             .toList());
     }
 
-    /** 主线记录在新号首次读取前可能还未初始化，此时最高通关为零。 */
+    /** 主线或战力在新号首次结算前可能还未初始化，统一按零读取。 */
     private Progress progress(String roleId) {
         return jdbc.queryForObject("""
-            SELECT r.role_level,r.goddess_vip,COALESCE(c.max_cleared,0) AS max_cleared
+            SELECT r.role_level,r.goddess_vip,COALESCE(c.max_cleared,0) AS max_cleared,r.max_main_power
             FROM game_role r LEFT JOIN game_main_chapter c ON r.id=c.role_id WHERE r.id=?
             """, (row, index) -> new Progress(row.getInt("role_level"), row.getInt("goddess_vip"),
-                row.getInt("max_cleared")), roleId);
+                row.getInt("max_cleared"), row.getInt("max_main_power")), roleId);
     }
 
     /** 按原任务定义读取各玩法的实际进度，尚未接通的档位返回空进度。 */
     private Integer taskProgress(String roleId, Progress progress, VipRules.Entry entry) {
-        if (progress.vipLevel() > VipRules.LAST_ACTIVE_LEVEL) {
-            return null;
-        }
         return switch (entry.type()) {
             case "PASS_MAIN_LEVEL" -> progress.maxCleared();
             case "ADVENTURE_LEVEL" -> progress.level();
+            case "ROLE_MAX_FIGHTING" -> progress.maxFighting();
             case "ARENA_CHALLENGE" -> arena.settledChallenges(roleId);
             case "TOWER_LEVEL" -> tower.highestCleared(roleId);
             case "QUICK_BATTLE" -> quickBattles.totalSuccessful(roleId);
             case "DAILY_DUNGEON_CHALLENGE" -> dungeon.participationCount(roleId);
             case "GET_HERO" -> entry.condition() == 5 ? heroes.countFiveStarAcquisitions(roleId) : null;
-            case "HAD_HIGH_LEVEL_HERO" -> boundedCount(jdbc.queryForObject(
-                "SELECT COUNT(*) FROM game_hero WHERE role_id=? AND hero_level>=?", Long.class, roleId, entry.condition()));
+            case "HAD_HIGH_LEVEL_HERO" -> readCount(
+                "SELECT COUNT(*) FROM game_hero WHERE role_id=? AND hero_level>=?", roleId, entry.condition());
             // 首次十连的固定英雄不会增加高级保底计数；任务按旧召唤事件的本次实际次数取值。
-            case "SUMMON" -> entry.condition() == 3 ? boundedCount(jdbc.queryForObject("""
+            case "SUMMON" -> entry.condition() == 3 ? readCount("""
                 SELECT COALESCE(SUM(summon_count),0) FROM game_hero_summon_receipt WHERE role_id=? AND pool='ADVANCED'
-                """, Long.class, roleId)) : null;
+                """, roleId) : null;
+            // 试炼源只在实际胜利或推进时计数，每日分桶永久保留，按原累计条件跨日相加。
+            case "PASS_ADVEN" -> readCount("""
+                SELECT COALESCE(SUM(amount),0) FROM game_quest_counter
+                 WHERE role_id=? AND metric='PASS_ADVEN' AND condition_value=0 AND period_end_seconds>0
+                """, roleId);
+            case "COMBINE_HERO" -> readCount(
+                "SELECT COUNT(*) FROM game_hero_star_request WHERE role_id=? AND to_star=?", roleId, entry.condition());
+            case "SHOP_BUY" -> purchases(roleId, entry.condition());
+            case "CHALLENGE_CLAN_DUNGEON" -> readCount(
+                "SELECT COUNT(*) FROM game_guild_dungeon_attempt WHERE role_id=?", roleId);
+            // 老一键回执的命令数量为 0，仅能计入带逐档实际数量的新回执和老单件命令。
+            case "COMBINE_EQUIP" -> readCount("""
+                SELECT COALESCE(SUM(COALESCE(actual_forge_count,forge_count)),0)
+                 FROM game_smith_request WHERE role_id=?
+                """, roleId);
+            case "CLAN_DONATE" -> readCount(
+                "SELECT COUNT(*) FROM game_guild_donation_receipt WHERE role_id=? AND reward_slot=0", roleId);
+            case "CLAN_SKILL_LEVEL_UP" -> readCount(
+                "SELECT COUNT(*) FROM game_guild_technology_receipt WHERE role_id=? AND action_type='upgrade'", roleId);
             default -> null;
         };
     }
 
-    /** 限制超过协议整型范围的长期计数，仍保留对所有配置目标的达成判断。 */
-    private static int boundedCount(long count) {
+    /** 同原店铺编号区分市集与黑市，成功购买回执才进入累计。 */
+    private Integer purchases(String roleId, int shopType) {
+        return switch (shopType) {
+            case 100100 -> readCount("""
+                SELECT COALESCE(SUM(purchase_count),0) FROM game_market_request WHERE role_id=? AND product_id>0
+                """, roleId);
+            case 100800 -> readCount("""
+                SELECT COALESCE(SUM(purchase_count),0) FROM game_black_market_request WHERE role_id=? AND shop_type=?
+                """, roleId, shopType);
+            default -> null;
+        };
+    }
+
+    /** 读取持久来源的交易或计数，协议整型上限不影响配置达成判断。 */
+    private int readCount(String sql, Object... keys) {
+        long count = jdbc.queryForObject(sql, Long.class, keys);
         return (int) Math.min(count, Integer.MAX_VALUE);
     }
 

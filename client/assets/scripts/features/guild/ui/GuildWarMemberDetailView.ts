@@ -10,6 +10,7 @@ import { UILayer } from "../../../framework/ui/UILayer";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
 import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { RolePortraitUtils } from "../../account/utils/RolePortraitUtils";
+import { GoddessPresentationUtils } from "../../goddess/utils/GoddessPresentationUtils";
 import { FormationSlotView } from "../../hero/ui/FormationSlotView";
 import { HeroCatalog } from "../../hero/utils/HeroCatalog";
 import type { GuildWarMemberFormation } from "../../../platform/Protocol";
@@ -62,16 +63,23 @@ export class GuildWarMemberDetailView extends BaseView<GuildWarMemberDetailArgs>
     @property(Sprite) private matrix: Sprite | null = null;
     /** 对应旧版编号 1～9 的固定站位，九号为助阵。 */
     @property([FormationSlotView]) private slots: FormationSlotView[] = [];
+    /** 只有该队实际提交女神时才显示独立冻结槽。 */
+    @property(Node) private goddessSlot: Node | null = null;
+    /** 对应该次报名冻结的女神外观。 */
+    @property(Sprite) private goddessPortrait: Sprite | null = null;
+    /** 展示报名时的女神名称和等级。 */
+    @property(Label) private goddessCaption: Label | null = null;
     /** 页面关闭后停止对队伍更新的响应。 */
     private opened = false;
     /** 已绘制快照引用，更新或关页时失效。 */
     private painted: GuildWarMemberFormation | null = null;
 
-    /** 校验静态布局，接收唯一模型的阵容更新。 */
+    /** 校验站位和女神槽绑定，接收唯一模型的阵容更新。 */
     public onOpen(args?: GuildWarMemberDetailArgs): void {
         super.onOpen(args);
         if (!args || !this.panel || !this.closeButton || !this.details || !this.status || !this.face || !this.frame
             || !this.level || !this.nickname || !this.guild || !this.road || !this.power || !this.matrix
+            || !this.goddessSlot || !this.goddessPortrait || !this.goddessCaption
             || this.slots.length !== 9 || new Set(this.slots.map(slot => slot.position)).size !== 9) {
             throw new Error("公会战阵容详情预制体或查看参数不完整");
         }
@@ -108,7 +116,7 @@ export class GuildWarMemberDetailView extends BaseView<GuildWarMemberDetailArgs>
         panel.node.setScale(scale, scale, 1);
     }
 
-    /** 已提交信息更新后绘制资料和静态阵位。 */
+    /** 已提交信息更新后绘制资料、静态阵位和冻结女神。 */
     private render(): void {
         if (!this.opened) {
             return;
@@ -131,6 +139,14 @@ export class GuildWarMemberDetailView extends BaseView<GuildWarMemberDetailArgs>
         ResManager.setSprite(this.matrix!.node, ResManager.ui("hero", "hero-select_spr-matrix-2-" + detail.formationId),
             () => this.opened && this.painted === detail);
         const heroes = new Map(detail.heroes.map(hero => [hero.position, hero]));
+        const goddess = detail.goddess;
+        this.goddessSlot!.active = !!goddess;
+        if (goddess) {
+            this.goddessCaption!.string = `${GoddessPresentationUtils.displayName(goddess.type)}\nLv.${goddess.level}`;
+            const skin = GoddessPresentationUtils.skinType(goddess.type, goddess.skin);
+            ResManager.setSprite(this.goddessPortrait!.node, ResManager.portrait(skin),
+                () => this.opened && this.painted === detail);
+        }
         this.slots.forEach(slot => {
             const hero = heroes.get(slot.position);
             slot.show(true, true, hero ? {

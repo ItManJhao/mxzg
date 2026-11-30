@@ -4,10 +4,12 @@ package com.funsgamex.mxzg;
 import java.nio.file.*;
 import java.time.Instant;
 import java.util.*;
+import com.funsgamex.mxzg.goddess.GoddessService;
 import com.funsgamex.mxzg.guild.GuildService;
 import com.funsgamex.mxzg.guild.GuildWarBattleService;
 import com.funsgamex.mxzg.guild.GuildWarLineupService;
 import com.funsgamex.mxzg.guild.GuildWarService;
+import com.funsgamex.mxzg.inventory.InventoryService;
 import com.funsgamex.mxzg.lineup.Lineup;
 import com.funsgamex.mxzg.lineup.MainFormationStateService;
 import com.funsgamex.mxzg.time.GameClock;
@@ -24,10 +26,12 @@ import org.springframework.web.bind.annotation.*;
 public class SocketPreviewServer {
     private static final String RUN = UUID.randomUUID().toString().replace("-", "");
 
-    /** 显式参数优先于外部配置，禁止该预览宿主误连文件库或现有 MySQL。 */
+    /** 只启动隔离内存服，女神实战夹具与既有实时夹具共用可固定的游戏时钟。 */
     public static void main(String[] args) throws Exception {
         var flags = Arrays.asList(args);
-        boolean guildWarFighting = flags.contains("--guild-war-fighting-fixture");
+        boolean guildWarGoddessPrepare = flags.contains("--guild-war-goddess-prepare-fixture");
+        boolean guildWarGoddessFighting = flags.contains("--guild-war-goddess-fighting-fixture");
+        boolean guildWarFighting = flags.contains("--guild-war-fighting-fixture") || guildWarGoddessFighting;
         var sources = guildWarFighting
                 ? new Class<?>[] {GameApplication.class, Identity.class, PinnedPreviewClock.class}
                 : new Class<?>[] {GameApplication.class, Identity.class};
@@ -80,10 +84,12 @@ public class SocketPreviewServer {
         boolean guildWarMatching = flags.contains("--guild-war-matching-fixture");
         boolean guildWarAdjust = flags.contains("--guild-war-adjust-fixture");
         boolean guildWarSettled = flags.contains("--guild-war-settled-fixture");
-        if (guildWarMatching || guildWarAdjust || guildWarFighting || guildWarSettled || flags.contains("--guild-war-rest-fixture")) {
+        if (guildWarMatching || guildWarAdjust || guildWarFighting || guildWarSettled || guildWarGoddessPrepare
+                || flags.contains("--guild-war-rest-fixture")) {
             try {
-                prepareGuildWar(context, guildWarMatching || guildWarAdjust || guildWarFighting || guildWarSettled,
-                        guildWarAdjust, guildWarFighting, guildWarSettled);
+                prepareGuildWar(context, guildWarMatching || guildWarAdjust || guildWarFighting || guildWarSettled
+                                || guildWarGoddessPrepare, guildWarAdjust, guildWarFighting, guildWarSettled,
+                        guildWarGoddessPrepare || guildWarGoddessFighting);
             } catch (RuntimeException | InterruptedException failure) {
                 context.close();
                 throw failure;
@@ -333,9 +339,10 @@ public class SocketPreviewServer {
         }
     }
 
-    /** 准备赛程各状态的隔离公会。匹配、带助战的报名和自动结算均使用真实业务入口。 */
+    /** 准备各隔离赛程。女神备战保留空阵，实战使用已冻结女神的真实对局。 */
     private static void prepareGuildWar(ConfigurableApplicationContext context, boolean matching,
-                                        boolean adjusting, boolean fighting, boolean settled) throws InterruptedException {
+                                        boolean adjusting, boolean fighting, boolean settled, boolean goddess)
+            throws InterruptedException {
         var login = context.getBean(com.funsgamex.mxzg.auth.DevelopmentLoginService.class);
         var jdbc = context.getBean(JdbcTemplate.class);
         var guilds = context.getBean(GuildService.class);
@@ -357,8 +364,18 @@ public class SocketPreviewServer {
                     UUID.randomUUID().toString(), com.funsgamex.mxzg.guild.GuildService.Action.CREATE,
                     null, null, names.get(team), "", team + 1));
             String guildId = created.guild().id();
-            var leaderSlots = team == 0 && (adjusting || simulate) ? prepareGuildWarAssistance(context, jdbc, leader)
-                    : List.of(new Lineup.Slot(2, prepareGuildWarHero(jdbc, leader, 10105008, team == 0 ? 125 : 100)));
+            List<Lineup.Slot> leaderSlots;
+            if (goddess && team < 2) {
+                if (team == 0) {
+                    prepareGuildWarGoddess(context, jdbc, leader, fighting);
+                }
+                // 双方都有真实战中生命上限增益，使用相近强度保证可进入女神第三回合。
+                String hero = prepareGuildWarHero(jdbc, leader, 10701003, team == 0 ? 169 : 170, 9, 1);
+                leaderSlots = List.of(new Lineup.Slot(2, hero));
+            } else {
+                leaderSlots = team == 0 && (adjusting || simulate) ? prepareGuildWarAssistance(context, jdbc, leader)
+                        : List.of(new Lineup.Slot(2, prepareGuildWarHero(jdbc, leader, 10105008, team == 0 ? 125 : 100)));
+            }
             if (team < enrolled.size()) {
                 enrolled.get(team).put(leader, leaderSlots);
             }
@@ -382,7 +399,7 @@ public class SocketPreviewServer {
         if (matching) {
             clock.setEpochSeconds(monday + 86_400L);
         }
-        if (adjusting || simulate) {
+        if (adjusting || simulate || goddess) {
             var wars = context.getBean(GuildWarService.class);
             var lineups = context.getBean(GuildWarLineupService.class);
             var battles = context.getBean(GuildWarBattleService.class);
@@ -395,20 +412,27 @@ public class SocketPreviewServer {
             if (state.lineup() == null) {
                 throw new IllegalStateException("公会战调整预览未完成配对");
             }
+            if (goddess && !fighting) {
+                if (!state.lineup().canSave() || !state.stage().equals("PREPARE")) {
+                    throw new IllegalStateException("女神备战预览未进入可保存阶段");
+                }
+                return;
+            }
             for (var teams : simulate ? enrolled : List.of(enrolled.getFirst())) {
                 int index = 0;
                 int[] roads = simulate ? new int[]{1, 1, 2, 3} : new int[]{1, 2, 3};
                 for (var team : teams.entrySet()) {
                     var own = wars.info(team.getKey());
+                    int goddessType = goddess && team.getKey().equals(leader) ? 10101 : 0;
                     lineups.saveFormation(team.getKey(), UUID.randomUUID().toString(), own.guildId(),
                             own.roundStartSeconds(), own.lineup().revision(), roads[index++], 1,
-                            team.getValue());
+                            team.getValue(), goddessType);
                 }
             }
             long firstBattle = monday + 86_400L + 8 * 3_600L;
             if (fighting) {
                 context.getBean(PinnedPreviewClock.class).pin(firstBattle + 1);
-                awaitLiveGuildWar(wars, battles, leader, state.roundStartSeconds());
+                awaitLiveGuildWar(wars, battles, leader, state.roundStartSeconds(), goddess);
             } else {
                 clock.setEpochSeconds(settled ? firstBattle + 6 * 60L : firstBattle - 59 * 60L);
             }
@@ -425,9 +449,9 @@ public class SocketPreviewServer {
         }
     }
 
-    /** 按当前报名和真实首分钟战报准备候补列表，固定时钟保证运行到 Creator 操作时仍处于该分钟。 */
+    /** 核对真实首分钟队列，女神或助战均须在首场战报确实施放对应动作。 */
     private static void awaitLiveGuildWar(GuildWarService wars, GuildWarBattleService battles,
-                                         String leader, long round) throws InterruptedException {
+                                         String leader, long round, boolean goddess) throws InterruptedException {
         var state = wars.info(leader);
         for (int attempt = 0; state.battle() == null && attempt < 220; attempt++) {
             Thread.sleep(100);
@@ -438,10 +462,36 @@ public class SocketPreviewServer {
             throw new IllegalStateException("公会战实时预览缺少真实双边队列或首场战报");
         }
         var member = battles.memberFormation(leader, round, leader);
+        if (goddess) {
+            var replay = battles.replay(leader, active.currentDuel().battleId());
+            boolean cast = replay.getPhasesList().stream().flatMap(phase -> phase.getEventsList().stream())
+                    .anyMatch(event -> event.getKind().equals("skill.begin") && event.getConfigId() == 200010001);
+            if (member.goddess() == null || member.goddess().type() != 10101 || !cast) {
+                throw new IllegalStateException("女神公会战预览没有生成第三回合原技能战报");
+            }
+            return;
+        }
         if (member.heroes().stream().noneMatch(hero -> hero.position() == 9)) {
             throw new IllegalStateException("公会战实时预览缺少已报名的第九位英雄");
         }
         requireGuildWarAssistanceReplay(battles, leader, active.currentDuel());
+    }
+
+    /** 在隔离库准备满档 VIP 和可花费的原材料，实战用一次已提交的基础培养冻结属性。 */
+    private static void prepareGuildWarGoddess(ConfigurableApplicationContext context, JdbcTemplate jdbc,
+                                               String leader, boolean fighting) {
+        jdbc.update("UPDATE game_role SET goddess_vip=13,gold=4000000 WHERE id=?", leader);
+        var inventory = context.getBean(InventoryService.class);
+        var transactions = new TransactionTemplate(context.getBean(PlatformTransactionManager.class));
+        transactions.executeWithoutResult(status -> {
+            inventory.credit(leader, 901501, 500);
+            inventory.credit(leader, 901502, 10);
+            inventory.credit(leader, 901503, 30);
+            inventory.credit(leader, 901504, 150_000);
+        });
+        if (fighting) {
+            context.getBean(GoddessService.class).train(leader, UUID.randomUUID().toString(), 0, 10101, "LEVEL");
+        }
     }
 
     /** 核对第一场左路战斗由真实引擎产生了助战换位，不能以只提交第九位冒充回放效果。 */

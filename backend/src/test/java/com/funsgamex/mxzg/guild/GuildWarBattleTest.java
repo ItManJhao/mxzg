@@ -112,6 +112,17 @@ class GuildWarBattleTest {
             assertEquals(report, battles.replay(late, first.battleId()));
             assertUnavailable(() -> battles.replay(player("local-1", 0), first.battleId()));
 
+            // V92 早期只存站位到余血字典，升级后应从冻结阵容还原生命上限。
+            boolean attackerWon = first.winnerGuildId().equals(first.attacker().guildId());
+            var winner = attackerWon ? first.attacker() : first.defender();
+            int faction = attackerWon ? 1 : 2;
+            var winnerUnit = report.getUnitsList().stream().filter(unit -> unit.getFaction() == faction)
+                    .findFirst().orElseThrow();
+            String oldHealth = "{\"" + winnerUnit.getPosition() + "\":" + winnerUnit.getFinalHp() + "}";
+            assertEquals(1, jdbc.update("""
+                    UPDATE game_guild_war_battle_team SET hp_json=? WHERE start_at=? AND guild_id=? AND role_id=?
+                    """, oldHealth, ROUND, winner.guildId(), winner.roleId()));
+
             clock.setEpochSeconds(FIRST_BATTLE + 59);
             battles.runDue();
             assertTrue(battles.results(alpha.leader(), ROUND, 1).roads().getFirst().duels().isEmpty());
@@ -122,11 +133,9 @@ class GuildWarBattleTest {
             var second = following.currentDuel();
             assertNotNull(second);
             assertEquals(2, second.order());
-            boolean attackerWon = first.winnerGuildId().equals(first.attacker().guildId());
             String eliminated = (attackerWon ? first.defender() : first.attacker()).roleId();
             assertFalse(following.ownTeams().stream().anyMatch(team -> team.roleId().equals(eliminated)));
             assertFalse(following.opponentTeams().stream().anyMatch(team -> team.roleId().equals(eliminated)));
-            int faction = attackerWon ? 1 : 2;
             assertEquals(attackerWon ? first.attacker() : first.defender(),
                     attackerWon ? second.attacker() : second.defender());
             var secondReplay = battles.replay(alpha.leader(), second.battleId());
@@ -134,6 +143,8 @@ class GuildWarBattleTest {
                     .map(unit -> unit.getFinalHp()).toList();
             assertEquals(previousHp, secondReplay.getUnitsList().stream().filter(unit -> unit.getFaction() == faction)
                     .map(unit -> unit.getInitialHp()).toList());
+            assertEquals(winnerUnit.getMaxHp(), secondReplay.getUnitsList().stream()
+                    .filter(unit -> unit.getFaction() == faction).findFirst().orElseThrow().getMaxHp());
             exportReplays(report, secondReplay);
 
             for (int minute = 2; minute <= 4; minute++) {

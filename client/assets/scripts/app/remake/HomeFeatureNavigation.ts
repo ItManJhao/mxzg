@@ -15,6 +15,7 @@ import type { ChatWorldViewArgs } from "../../features/chat/ui/ChatWorldView";
 import type { FriendEntry } from "../../features/friend/data/FriendData";
 import { GuildModel } from "../../features/guild/GuildModel";
 import type { QuestTab } from "../../features/quest/data/QuestState";
+import { VipModel } from "../../features/vip/VipModel";
 
 /** 导航需要的页面操作；不包含资源获取或业务协议。 */
 interface FeatureUi {
@@ -119,7 +120,7 @@ export class HomeFeatureNavigation {
         return Object.values(routes).find(route => route.page === page)?.tab ?? null;
     }
 
-    /** 转交主城建筑、活动、底栏和任务跳转，副本地图通过同一入口保留返回路径。 */
+    /** 转交主城入口与任务跳转；满女神 VIP 后底栏进入培养，保留原返回路径。 */
     open(id: string): boolean {
         if (id === "quest") {
             return this.openQuest("daily");
@@ -139,8 +140,8 @@ export class HomeFeatureNavigation {
         if (id === "mainline") {
             id = "battle";
         }
-        if (id === "main_fetter") {
-            id = "fetter";
+        if (id === "main_fetter" || (id === "fetter" && (VipModel.instance.state?.level ?? 0) >= 13)) {
+            return this.openGoddess();
         }
         if (id === "main_pvp") {
             id = "arena";
@@ -314,6 +315,19 @@ export class HomeFeatureNavigation {
             void this.ui.openById(page, args).catch(error => {
                 if (!UIManager.isOpenCancelled(error) && !UIManager.isFailureReported(error)) {
                     this.host.notice(page === "mail" ? "邮件加载失败，请重试" : "好友加载失败，请重试");
+                }
+            });
+        }
+        return true;
+    }
+
+    /** 女神档案从当前主城打开，关闭后保留同一个账号和地图。 */
+    private openGoddess(): boolean {
+        const account = this.host.account;
+        if (!this.disposed && this.host.authorized() && account?.snapshot.role) {
+            void this.ui.openById("goddess", { account }).catch(error => {
+                if (!UIManager.isOpenCancelled(error) && !UIManager.isFailureReported(error)) {
+                    this.host.notice("女神界面加载失败，请重试");
                 }
             });
         }

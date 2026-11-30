@@ -7,6 +7,7 @@ package com.funsgamex.mxzg.hero;
 import java.util.*;
 import java.util.function.DoublePredicate;
 import com.funsgamex.mxzg.campaign.MainChapterRules;
+import com.funsgamex.mxzg.goddess.GoddessService.BattleGoddess;
 import com.funsgamex.mxzg.lineup.MainFormationRules;
 import tools.jackson.databind.*;
 
@@ -59,6 +60,34 @@ public final class HeroBattleChapterScenario {
     public record DreamlandResult(Result report, Map<Integer, Map<Integer, Integer>> effectUses) {}
     /** 入场生命策略；梦境延续攻方及技能次数，试炼、公会战延续攻守双方生命。 */
     enum EntryHealth { FRESH, DREAMLAND, TRIAL, GUILD_WAR }
+    /** 公会战结算的实际生命和额外生命比例；旧存档未保存的最大生命为 null，按冻结阵容恢复。 */
+    public record ContinuedHealth(long hp, Long maxHp, long bonusRate) {
+        /** 新存档的实际生命必须在已记录上限内，旧存档只有余血。 */
+        public ContinuedHealth {
+            if (hp < 0 || (maxHp == null ? bonusRate != 0 : maxHp <= 0 || hp > maxHp)) {
+                throw new IllegalArgumentException("公会战续战生命数据无效");
+            }
+        }
+    }
+
+    /** 公会战从冻结女神和零能量开局；女神的能力不属于英雄单位。 */
+    public record GoddessCombatant(BattleGoddess goddess, int energy) {
+        /** 校验冻结资料，禁止从错误技能族或其他玩法续入能量。 */
+        public GoddessCombatant {
+            Objects.requireNonNull(goddess);
+            int family = (goddess.type() - 10001) / 100;
+            if (energy != 0 || family < 1 || family > 5 || goddess.type() != 10001 + family * 100
+                    || goddess.skillId() != 200000001 + family * 10000 || goddess.level() < 1
+                    || goddess.skillLevel() < 1 || goddess.skillLevel() > 15 || goddess.breakLevel() < 0
+                    || goddess.skin() < 1 || goddess.skin() > 3 || goddess.attack() <= 0) {
+                throw new IllegalArgumentException("公会战女神冻结属性无效");
+            }
+        }
+    }
+
+    /** 战报保存女神独立来源、冻结资料和本场起止能量，按攻守阵营排列。 */
+    public record GoddessParticipation(int unitId, int faction, BattleGoddess goddess, int initialEnergy,
+                                       int finalEnergy) {}
     /** 试炼保留原守军匹配，记录当前引擎缺少的技能及原因。 */
     record TrialSkillGap(int skillId, int level, String reason) {}
     /** 一次出手结束后的完整单位生命，包含死亡单位，不按阵营合并。 */
@@ -80,10 +109,18 @@ public final class HeroBattleChapterScenario {
             trace = List.copyOf(trace);
         }
     }
-    /** 本场结果、逐单位最终生命及完整治疗记录；冻结展示统计，不赋予审计来源发奖权限。 */
+    /** 本场结果及单位最终生命；公会战额外输出可续战的生命上限、比例和独立女神记录。 */
     public record Result(String scenario, HeroBattleRoundUtils.Outcome outcome, int rounds, List<Unit> initial,
                          List<Turn> turns, List<HeroBattleHealingExecutor.Damage> damages, List<Frame> frames,
-                         Map<Integer, Long> finalHp, List<HeroBattleHealingExecutor.Recovery> recoveries) {
+                         Map<Integer, Long> finalHp, List<HeroBattleHealingExecutor.Recovery> recoveries,
+                         Map<Integer, ContinuedHealth> continuedHealth, List<GoddessParticipation> goddesses) {
+        /** 普通来源和只读校验样本没有公会战跨场状态。 */
+        public Result(String scenario, HeroBattleRoundUtils.Outcome outcome, int rounds, List<Unit> initial,
+                      List<Turn> turns, List<HeroBattleHealingExecutor.Damage> damages, List<Frame> frames,
+                      Map<Integer, Long> finalHp, List<HeroBattleHealingExecutor.Recovery> recoveries) {
+            this(scenario, outcome, rounds, initial, turns, damages, frames, finalHp, recoveries, Map.of(), List.of());
+        }
+
         /** 冻结完整名册、伤害/治疗轨迹与最终逐单位生命，禁止结束后反写统计。 */
         public Result {
             initial = List.copyOf(initial);
@@ -92,6 +129,8 @@ public final class HeroBattleChapterScenario {
             frames = List.copyOf(frames);
             finalHp = Map.copyOf(finalHp);
             recoveries = List.copyOf(recoveries);
+            continuedHealth = Map.copyOf(continuedHealth);
+            goddesses = List.copyOf(goddesses);
         }
     }
 
@@ -325,15 +364,21 @@ public final class HeroBattleChapterScenario {
         return runBattle("audit:dark-cutter-bleed", applyElementHalo(input), decision);
     }
 
-    /** 只读预检完整技能；先手标志须与原配置一致，未知技能效果和演出仍明确拒绝。 */
+    /** 普通战斗预检技能；先手与原排期一致，未知效果或演出明确拒绝。 */
     public void requireSupportedSkill(HeroBattleSkillUtils.Skill skill) {
+        requireSupportedSkill(skill, false);
+    }
+
+    /** 公会战镜像在普通技能范围上接入自身生命上限变化的被动。 */
+    private void requireSupportedSkill(HeroBattleSkillUtils.Skill skill, boolean guildWar) {
         if (skill.first() && !skills.battleSchedule(List.of(new HeroEvolutionRules.Skill(skill.skillId(), skill.level())))
                 .getFirst().equals(skill)) {
             throw new IllegalArgumentException("先手技能与原排期配置不符：" + skill.skillId());
         }
         if (skill.activeType() == 1 || skill.activeType() == 2) {
             skills.damageSkillArts(skill);
-        } else if (HeroSkillPanelRules.usesOpeningBattlePassive(skill.skillId())) {
+        } else if (HeroSkillPanelRules.usesOpeningBattlePassive(skill.skillId())
+                || (guildWar && HeroSkillPanelRules.usesGuildWarMaximumHealthPassive(skill.skillId()))) {
             skills.openingPassiveArts(skill.skillId(), skill.level());
         } else {
             skills.validateStaticPanelSkill(skill);
@@ -461,22 +506,30 @@ public final class HeroBattleChapterScenario {
         return List.copyOf(savedFormationUnits(input, 2, true));
     }
 
-    /** 公会战使用两支冻结队伍；以当前站位恢复双方余血。 */
+    /** 公会战使用两支冻结队伍；按当前站位恢复实际生命、上限和上一场已生效的比例。 */
     Result runGuildWarFormation(String scenario, List<Unit> attacker, List<Unit> defender,
-                                 Map<Integer, Long> attackerHp, Map<Integer, Long> defenderHp,
+                                 Map<Integer, ContinuedHealth> attackerHealth, Map<Integer, ContinuedHealth> defenderHealth,
                                  Random random) {
-        var units = new ArrayList<Unit>();
-        var remaining = new HashMap<Integer, Long>();
-        addGuildWarTeam(units, remaining, attacker, attackerHp, 1);
-        addGuildWarTeam(units, remaining, defender, defenderHp, 2);
-        var prepared = applyElementHalo(units).stream().map(unit -> withEntryHealth(unit, remaining, 0)).toList();
-        return runBattle(scenario, prepared, probability -> random.nextDouble() < probability, random,
-                HeroBattleRoundUtils.MAX_ROUNDS, Map.of(), EntryHealth.GUILD_WAR, new HashMap<>());
+        return runGuildWarFormation(scenario, attacker, defender, attackerHealth, defenderHealth, null, null, random);
     }
 
-    /** 将存档站位转换为当前阵营的战报编号，再绑定该英雄上一场剩余的生命。 */
-    private static void addGuildWarTeam(List<Unit> units, Map<Integer, Long> remaining, List<Unit> snapshot,
-                                       Map<Integer, Long> health, int faction) {
+    /** 续用英雄生命快照，按阵营登记当前队伍冻结女神。新的一场女神从零能量开始。 */
+    Result runGuildWarFormation(String scenario, List<Unit> attacker, List<Unit> defender,
+                                 Map<Integer, ContinuedHealth> attackerHealth, Map<Integer, ContinuedHealth> defenderHealth,
+                                 GoddessCombatant attackerGoddess, GoddessCombatant defenderGoddess, Random random) {
+        var units = new ArrayList<Unit>();
+        var remaining = new HashMap<Integer, ContinuedHealth>();
+        addGuildWarTeam(units, remaining, attacker, attackerHealth, 1);
+        addGuildWarTeam(units, remaining, defender, defenderHealth, 2);
+        var prepared = applyElementHalo(units).stream().map(unit -> withGuildWarHealth(unit, remaining.get(unit.id()))).toList();
+        return runBattle(scenario, prepared, probability -> random.nextDouble() < probability, random,
+                HeroBattleRoundUtils.MAX_ROUNDS, Map.of(), EntryHealth.GUILD_WAR, new HashMap<>(),
+                attackerGoddess, defenderGoddess);
+    }
+
+    /** 将本场站位转换为阵营唯一的战报编号，再绑定该英雄上一场的生命状态。 */
+    private static void addGuildWarTeam(List<Unit> units, Map<Integer, ContinuedHealth> remaining, List<Unit> snapshot,
+                                       Map<Integer, ContinuedHealth> health, int faction) {
         for (var unit : snapshot) {
             int position = unit.position();
             int id = guildWarUnitId(faction, position);
@@ -486,6 +539,21 @@ public final class HeroBattleChapterScenario {
                 remaining.put(id, health.get(position));
             }
         }
+    }
+
+    /** 应用冻结阵容光环后覆盖继承值，首战使用满血，旧续战只有余血时沿用开场上限。 */
+    private static Unit withGuildWarHealth(Unit unit, ContinuedHealth health) {
+        if (health == null) {
+            return unit;
+        }
+        var opening = unit.opening();
+        long maximum = health.maxHp() == null ? opening.maxHp() : health.maxHp();
+        var carried = new HeroBattleAttributeUtils.Opening(Math.min(maximum, health.hp()), maximum,
+            opening.attack(), opening.defense(), opening.speed());
+        var attributes = new HashMap<>(unit.attributes());
+        attributes.put(104, health.bonusRate());
+        return new Unit(unit.id(), unit.faction(), unit.template(), unit.level(), unit.star(), unit.stage(),
+            unit.position(), attributes, carried, unit.skills(), unit.portraitIconId());
     }
 
     /** 保留普通位原编号，新增两方的第九格使用 17、18 避免冲突。 */
@@ -706,10 +774,19 @@ public final class HeroBattleChapterScenario {
                 new HashMap<>());
     }
 
-    /** 续战恢复阵亡及梦境计数，公会战先完成替补换位再按当前在场英雄排出手顺序。 */
+    /** 按各副本或关卡入口的生命规则执行，普通玩法使用当前无女神的配置。 */
     private Result runBattle(String scenario, List<Unit> input, DoublePredicate decision, Random random,
                              int maxRounds, Map<Integer, Long> attackRates, EntryHealth mode,
                              Map<Integer, Map<Integer, Integer>> effectUses) {
+        return runBattle(scenario, input, decision, random, maxRounds, attackRates, mode, effectUses, null, null);
+    }
+
+    /** 恢复开场生命、助战和女神，按实际结算顺序记录每个编号回合。 */
+    private Result runBattle(String scenario, List<Unit> input, DoublePredicate decision, Random random,
+                             int maxRounds, Map<Integer, Long> attackRates, EntryHealth mode,
+                             Map<Integer, Map<Integer, Integer>> effectUses,
+                             GoddessCombatant attackerGoddess, GoddessCombatant defenderGoddess) {
+        boolean guildWar = mode == EntryHealth.GUILD_WAR;
         // 在战斗开始前冻结资源身份；之后的名册/配置变化不重算已持久战报。
         var initial = roster(input, mode).stream().map(unit -> new Unit(unit.id(), unit.faction(), unit.template(),
             unit.level(), unit.star(), unit.stage(), unit.position(), unit.attributes(), unit.opening(),
@@ -717,14 +794,16 @@ public final class HeroBattleChapterScenario {
                 ? appearance.icon(unit.template(), unit.star(), 0, 0) : unit.portraitIconId())).toList();
         for (var unit : initial) {
             for (var skill : unit.skills()) {
-                requireSupportedSkill(skill);
+                requireSupportedSkill(skill, guildWar);
             }
         }
         var states = initial.stream().map(unit -> new HeroBattleHealingExecutor.State(
             new HeroBattleEventProcessor.Actor(unit.id(), unit.skills()), unit.faction(), unit.position(),
             unit.opening().hp(), unit.opening().maxHp(), unit.opening().attack(), 0, 0, 0)).toList();
-        var engine = new HeroBattleHealingExecutor(skills, states, HeroBattleHealingExecutor.inferredRandom(random));
+        var engine = new HeroBattleHealingExecutor(skills, states, HeroBattleHealingExecutor.inferredRandom(random), guildWar);
         initial.forEach(unit -> engine.bindCombatData(unit.id(), unit.template(), unit.attributes()));
+        engine.bindGuildWarGoddess(1, attackerGoddess);
+        engine.bindGuildWarGoddess(2, defenderGoddess);
         var reserves = new LinkedHashMap<Integer, Unit>();
         for (var unit : initial) {
             var actor = engine.state(unit.id()).actor();
@@ -734,12 +813,13 @@ public final class HeroBattleChapterScenario {
             if (mode == EntryHealth.DREAMLAND && unit.faction() == 1) {
                 actor.restoreEffectUses(effectUses.getOrDefault(unit.id(), Map.of()));
             }
-            if (mode == EntryHealth.GUILD_WAR && unit.position() == RESERVE_POSITION) {
+            if (guildWar && unit.position() == RESERVE_POSITION) {
                 reserves.put(unit.id(), unit);
                 continue;
             }
             for (var skill : unit.skills()) {
-                if (HeroSkillPanelRules.usesOpeningBattlePassive(skill.skillId())) {
+                if (HeroSkillPanelRules.usesOpeningBattlePassive(skill.skillId())
+                        || (guildWar && HeroSkillPanelRules.usesGuildWarMaximumHealthPassive(skill.skillId()))) {
                     engine.initializePassive(unit.id(), skill.skillId(), skill.level());
                 }
             }
@@ -803,8 +883,12 @@ public final class HeroBattleChapterScenario {
                 }
             }
         }
+        var continuation = new HashMap<Integer, ContinuedHealth>();
+        if (guildWar) {
+            initial.forEach(unit -> continuation.put(unit.id(), engine.continuedHealth(unit.id())));
+        }
         return new Result(scenario, outcome, completed, initial, turns, engine.damages(), frames,
-            snapshot(engine, initial), engine.recoveries());
+            snapshot(engine, initial), engine.recoveries(), continuation, engine.goddessResults());
     }
 
     /** 保留名册的同速顺序，按该时点的战斗属性池计算完整候选。 */

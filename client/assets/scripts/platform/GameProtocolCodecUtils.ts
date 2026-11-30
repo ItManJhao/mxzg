@@ -96,6 +96,7 @@ const payloads = [
     "guildWarHistoryQuery", "guildWarBattleResults", "guildWarReplayQuery", "guildWarReplay",
     "guildWarChestState", "guildWarChestCommand", "guildWarChestReceipt",
     "guildWarActiveRoad", "guildWarMemberQuery", "guildWarMemberDetail",
+    "goddessState", "goddessTrainingCommand", "goddessTrainingReceipt",
     "questClaimRequest", "questSnapshot", "questClaimReceipt", "questChanged",
     "rankingListRequest", "rankingLikeRequest", "rankingOverview", "rankingDetail", "rankingLikeReceipt",
     "mailCommand", "mailboxState", "mailboxReceipt", "friendSearchRequest", "friendChangeRequest", "friendState",
@@ -182,6 +183,10 @@ export class GameProtocolCodecUtils {
                     return request ? "empty" : "guildWarChestState";
                 case Protocol.GUILD_WAR_REWARD_CLAIM:
                     return request ? "guildWarChestCommand" : "guildWarChestReceipt";
+                case Protocol.GODDESS_INFO:
+                    return request ? "empty" : "goddessState";
+                case Protocol.GODDESS_TRAIN:
+                    return request ? "goddessTrainingCommand" : "goddessTrainingReceipt";
                 case Protocol.GUILD_WORLD_BOSS_SCHEDULE:
                     return request ? "empty" : "guildWorldBossSchedule";
                 case Protocol.GUILD_WORLD_BOSS_INFO:
@@ -1514,9 +1519,10 @@ export class GameProtocolCodecUtils {
             }
             const saving = frame.name === Protocol.GUILD_WAR_FORMATION_SAVE;
             const common = ["requestId", "guildId", "roundStartSeconds", "expectedRevision", "road"];
-            const allowed = saving ? [...common, "formationId", "slots"] : [...common, "targetRoleId", "sort"];
+            const allowed = saving ? [...common, "formationId", "slots", "goddessId"] : [...common, "targetRoleId", "sort"];
             const validAction = saving
                 ? integer(body.formationId, 1, 0x7fffffff) && this.validLineupSlots(body.slots, 9)
+                    && (body.goddessId === undefined || body.goddessId === 0 || this.isGoddessId(body.goddessId))
                 : this.isUuid(body.targetRoleId) && integer(body.sort, 1, 0x7fffffff);
             if (!validEnvelope || !integer(body.expectedRevision, 0) || !integer(body.road, 1, 3)
                 || !validAction || Object.keys(body).some(key => !allowed.includes(key))) {
@@ -1604,7 +1610,8 @@ export class GameProtocolCodecUtils {
                         || !integer(member.road, 1, 3) || !integer(member.sort, 1, 0x7fffffff)
                         || !integer(member.level, 1, 0x7fffffff) || !integer(member.avatarId, 0, 0x7fffffff)
                         || !integer(member.frameId, 0, 0x7fffffff) || !integer(member.formationId, 1, 0x7fffffff)
-                        || !integer(member.power, 0) || !this.validGuildWarHeroes(member.heroes)) {
+                        || !integer(member.power, 0) || !this.validGuildWarHeroes(member.heroes)
+                        || !this.validOptionalGuildWarGoddess(member.goddess)) {
                         throw new Error("公会战成员冻结阵容无效");
                     }
                 }
@@ -1720,11 +1727,93 @@ export class GameProtocolCodecUtils {
             && [attacker, defender].every(side => {
                 if (!guilds.includes(side.guildId) || !this.isUuid(side.roleId)
                     || typeof side.nickname !== "string" || !side.nickname.trim() || !integer(side.power, 0)
-                    || !this.validGuildWarHeroes(side.heroes)) {
+                    || !this.validGuildWarHeroes(side.heroes) || !this.validOptionalGuildWarGoddess(side.goddess)) {
                     return false;
                 }
                 return true;
             });
+    }
+
+    /** 兼容旧冻结记录，已附带的女神须包含原编号、技能、等级与皮肤。 */
+    private static validOptionalGuildWarGoddess(value: unknown): boolean {
+        if (value === undefined) {
+            return true;
+        }
+        const view = this.messageObject(value);
+        return this.isGoddessId(view.type) && this.goddessSkillMatches(view.type, view.skillId)
+            && this.isIntegerInRange(view.level, 1) && this.isIntegerInRange(view.skillLevel, 1)
+            && this.isIntegerInRange(view.breakLevel, 0) && this.isIntegerInRange(view.skin, 1, 3);
+    }
+
+    /** 确认女神编号属于原配置的五种已实现类型。 */
+    private static isGoddessId(value: unknown): boolean {
+        return typeof value === "number" && [10101, 10201, 10301, 10401, 10501].includes(value);
+    }
+
+    /** 五种女神各自只拥有同一编号系列的主动技能。 */
+    private static goddessSkillMatches(type: unknown, skillId: unknown): boolean {
+        return skillId === 200000001 + (Number(type) - 10001) * 100;
+    }
+
+    /** 检查共享培养报价和扣费回执，拒绝未识别的动作、错误类型及无效数值。 */
+    private static validateGoddess(frame: GameFrame): void {
+        if ((frame.name !== Protocol.GODDESS_INFO && frame.name !== Protocol.GODDESS_TRAIN)
+            || (frame.kind !== "request" && (frame.kind !== "response" || !frame.ok))) {
+            return;
+        }
+        const integer = this.isIntegerInRange;
+        const actions = ["LEVEL", "SKILL", "BREAK", "REFINE"];
+        const body = this.messageObject(frame.body);
+        const writing = frame.name === Protocol.GODDESS_TRAIN;
+        if (frame.kind === "request") {
+            const valid = writing
+                ? Object.keys(body).length === 4 && this.isUuid(body.requestId) && integer(body.expectedVersion, 0)
+                    && this.isGoddessId(body.type) && typeof body.operation === "string" && actions.includes(body.operation)
+                : Object.keys(body).length === 0;
+            if (!valid) {
+                throw new Error("女神请求无效");
+            }
+            return;
+        }
+        if (writing && (!this.isUuid(body.requestId) || !this.isUuid(body.roleId) || !integer(body.assetRevision, 0))) {
+            throw new Error("女神培养回执无效");
+        }
+        const state = writing ? this.messageObject(body.state) : body;
+        if (!integer(state.version, 0) || !integer(state.vipLevel, 0, 13) || state.requiredTrainingVip !== 13
+            || !integer(state.level, 1) || !integer(state.experience, 0) || !integer(state.skillLevel, 1)
+            || !integer(state.breakLevel, 0) || !integer(state.refineLevel, 0) || !integer(state.maxHp, 0)
+            || !integer(state.attack, 0) || !Array.isArray(state.goddesses) || state.goddesses.length !== 5
+            || !Array.isArray(state.training) || state.training.length !== actions.length) {
+            throw new Error("女神培养状态无效");
+        }
+        const requiredVip = [1, 6, 8, 10, 13];
+        for (const [index, value] of state.goddesses.entries()) {
+            const row = this.messageObject(value);
+            if (row.type !== 10101 + index * 100 || !this.goddessSkillMatches(row.type, row.skillId)
+                || row.requiredVip !== requiredVip[index] || row.unlocked !== (Number(state.vipLevel) >= requiredVip[index])
+                || !integer(row.skin, 1, 3)) {
+                throw new Error("女神持有数据无效");
+            }
+        }
+        const operations = new Set<unknown>();
+        for (const value of state.training) {
+            const row = this.messageObject(value);
+            const costs = row.costs;
+            if (typeof row.operation !== "string" || !actions.includes(row.operation) || operations.has(row.operation)
+                || !integer(row.requiredLevel, 0) || !integer(row.points, 0) || !integer(row.targetPoints, 0)
+                || !Array.isArray(costs) || (costs.length !== 0 && costs.length !== 2) || !costs.every(cost => {
+                    const resource = this.messageObject(cost);
+                    return integer(resource.itemId, 1, 0x7fffffff) && integer(resource.quantity, 1);
+                })) {
+                throw new Error("女神培养报价无效");
+            }
+            const blocked = Number(state.vipLevel) < Number(state.requiredTrainingVip) ? "VIP" : costs.length === 0
+                ? "MAX" : Number(state.level) < Number(row.requiredLevel) ? "LEVEL" : "";
+            if (row.blocked !== blocked) {
+                throw new Error("女神培养报价门槛无效");
+            }
+            operations.add(row.operation);
+        }
     }
 
     /** 普通出战英雄和第 9 助战英雄共享冻结头像，单侧站位不可重复。 */
@@ -1787,6 +1876,7 @@ export class GameProtocolCodecUtils {
             || (lineup.canAdjustOthers && state.stage !== "ADJUST")
             || !integer(lineup.minHeroLevel, 1, 0x7fffffff) || !integer(lineup.ownRoad, 0, 3)
             || !integer(lineup.formationId, 1, 0x7fffffff) || !this.validLineupSlots(lineup.slots, 9)
+            || (lineup.goddessId !== undefined && lineup.goddessId !== 0 && !this.isGoddessId(lineup.goddessId))
             || !Array.isArray(positions) || positions.length < 1 || positions.length > 9
             || new Set(positions).size !== positions.length || !positions.every(position => integer(position, 1, 9))
             || !Array.isArray(lineup.members)) {
@@ -3425,6 +3515,7 @@ export class GameProtocolCodecUtils {
         GameProtocolCodecUtils.validateGuildFeature(frame);
         GameProtocolCodecUtils.validateGuildDungeon(frame);
         GameProtocolCodecUtils.validateGuildWar(frame);
+        GameProtocolCodecUtils.validateGoddess(frame);
         GameProtocolCodecUtils.validateWorldBoss(frame);
         GameProtocolCodecUtils.validateQuest(frame);
         GameProtocolCodecUtils.validateRanking(frame);
@@ -3504,6 +3595,7 @@ export class GameProtocolCodecUtils {
         GameProtocolCodecUtils.validateGuildFeature(frame);
         GameProtocolCodecUtils.validateGuildDungeon(frame);
         GameProtocolCodecUtils.validateGuildWar(frame);
+        GameProtocolCodecUtils.validateGoddess(frame);
         GameProtocolCodecUtils.validateWorldBoss(frame);
         GameProtocolCodecUtils.validateQuest(frame);
         GameProtocolCodecUtils.validateRanking(frame);

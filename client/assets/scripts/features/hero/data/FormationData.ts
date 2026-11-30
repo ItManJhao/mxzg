@@ -36,4 +36,6 @@ export interface FormationSaveRequest {
     formationId: number;
     /** 保留原始请求顺序的站位及所属实例UUID。 */
     slots: readonly { position: number; heroId: string }[];
+    /** 仅开放独立女神站位的玩法附带该编号，缺省表示普通布阵。 */
+    goddessId?: number;
 }

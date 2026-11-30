@@ -217,7 +217,7 @@ function approvedEffectsChanges() {
 const actualBundles = bundleEntries().map(entry => entry.name).sort();
 assert.deepEqual(effectsMove.bundleInventory.added.map(row => row.name), ['effects'], '本次仅新增effects素材包');
 const enabledModules = ['market', 'dungeon', 'dreamland', 'trial', 'rainbow', 'guild', 'vip', 'arena', 'tower',
-    'chat', 'friend', 'mail', 'quest', 'ranking', 'reward', 'role', 'blackmarket', 'smith'];
+    'chat', 'friend', 'mail', 'quest', 'ranking', 'reward', 'role', 'blackmarket', 'smith', 'goddess'];
 for (const name of enabledModules) {
     const meta = read(resolveAssetPath(`bundles/module/${name}.meta`));
     assert.deepEqual(meta.userData, { isBundle: true, bundleName: name, priority: 2, bundleConfigID: 'remote-assets' });

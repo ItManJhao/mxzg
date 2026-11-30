@@ -458,6 +458,10 @@ async function checkBottomRedDots(): Promise<void> {
         await new Promise<void>(resolve => setImmediate(resolve));
         await chrome.whenReady();
         assert.equal(normalAnchor.getChildByName("RedDot"), null, "提示资源失败时仍可打开底栏");
+        assert.equal(loads.length, 6, "首个加载失败后自动补读，无需切页或重新提交业务数据");
+        loads[5].resolve(prefab);
+        await new Promise<void>(resolve => setImmediate(resolve));
+        assert(normalAnchor.getChildByName("RedDot")?.active, "留在主城也能恢复真实红点");
     } finally {
         chrome.runDispose();
         manager.set(GameRedDotKey.VIP_TASKS, false);

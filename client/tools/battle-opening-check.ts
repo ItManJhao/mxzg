@@ -168,6 +168,7 @@ class OpeningFixture {
             scenario: "main:1:1:1",
             steps: selectedSteps,
             units: this.roster as any,
+            goddesses: [],
             names: { attacker: "测试甲", defender: "测试乙" },
             maxRounds: 15,
             outcome: "ATTACKER_WIN",
@@ -1031,10 +1032,32 @@ function checkDreamlandGuardActions(): void {
     }
 }
 
+/** 用原配置确认女神空动作可准备音效，且仍拒绝其他空动作的未知音效。 */
+function checkGoddessCastSounds(): void {
+    const { rows } = GameConfig.instance.getFileByPath("config/buff") as {
+        rows: Parameters<typeof BattleAttackUtils.legacyActions>[0][];
+    };
+    const firstIds = [9011601, 9021501, 9031501, 9041401, 9051501];
+    for (const [family, first] of firstIds.entries()) {
+        for (let id = first; id < first + 15; id++) {
+            const row = rows.find(value => value.idx === id);
+            assert(row);
+            const [presentation] = BattleAttackUtils.legacyActions(row);
+            const plan = BattleAttackUtils.plan(presentation);
+            assert.equal(plan.action, "");
+            assert.equal(plan.effect, null);
+            assert.equal(presentation.dimly, 1);
+            assert.deepEqual(plan.sounds, [`god0${family + 1}`]);
+            assert.throws(() => BattleAttackUtils.plan({ ...presentation, idx: 1 }), /空动作包含/);
+        }
+    }
+}
+
 /** 使用真实配置完成出场、施法、持续控制和飘字回归；不运行玩家服务或实际战斗。 */
 async function main(): Promise<void> {
     await ConfigFixtureUtils.installReal();
     checkDreamlandGuardActions();
+    checkGoddessCastSounds();
     await checkOrdering();
     await checkLateActors();
     await checkColdSkill("ready");

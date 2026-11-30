@@ -9,7 +9,7 @@ import {join} from "node:path";
 import { GameProtocolCodecUtils, GAME_FRAME_LIMIT } from "../assets/scripts/platform/GameProtocolCodecUtils";
 import { Protocol, type RainbowHistory, type RainbowSettlement, type RainbowState,
     type GuildDungeonDamageRanking, type GuildDungeonLast, type GuildDungeonPurchaseReceipt, type GuildDungeonReceipt,
-    type GuildDungeonState, type GuildTechnologyReceipt, type GuildTechnologyState, type GuildWarState,
+    type GoddessState, type GuildDungeonState, type GuildTechnologyReceipt, type GuildTechnologyState, type GuildWarState,
     type GuildWorldBossLast, type GuildWorldBossReceipt, type GuildWorldBossState,
     type TrialSettlement, type TrialShopReceipt }
     from "../assets/scripts/platform/Protocol";
@@ -57,7 +57,7 @@ function checkGuildWarWire(): void {
     }), /公会战路序无效/);
     const command = { requestId: id, guildId, roundStartSeconds: matched.roundStartSeconds, expectedRevision: 1, road: 2 };
     const save = {
-        ...request, name: Protocol.GUILD_WAR_FORMATION_SAVE, body: { ...command, formationId: 1, slots },
+        ...request, name: Protocol.GUILD_WAR_FORMATION_SAVE, body: { ...command, formationId: 1, slots, goddessId: 10101 },
     } as const;
     roundTrip(save);
     const order = {
@@ -108,9 +108,10 @@ function checkGuildWarWire(): void {
         body: { roundStartSeconds: summary.roundStartSeconds, memberRoleId: id } } as const;
     roundTrip(detail);
     const { level, avatarId, frameId } = member;
+    const goddess = { type: 10101, level: 1, skillId: 200010001, skillLevel: 1, breakLevel: 0, skin: 1 };
     const frozen = { guildId, roundStartSeconds: summary.roundStartSeconds, roleId, nickname, level,
         avatarId, frameId, road: 2, sort, formationId: 1, power, serverId: "local-1",
-        heroes: [hero, { ...hero, position: 9 }] };
+        heroes: [hero, { ...hero, position: 9 }], goddess };
     roundTrip({ ...reply, name: detail.name, body: { member: frozen } });
     assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...reply, name: detail.name,
         body: { member: { ...frozen, heroes: [hero, hero] } },
@@ -161,6 +162,24 @@ function checkGuildWarWire(): void {
         if (file.endsWith("-continued.pb")) {
             assert.ok(played.units.some(unit => unit.initialHp < unit.maxHp));
         }
+        if (file.endsWith("-max-hp-first.pb")) {
+            const raised = played.steps.find(step => step.kind === "max-hp");
+            assert.ok(raised && raised.maxHpAfter! > raised.hpByUnit[raised.targetId]);
+            assert.equal(played.units.find(unit => unit.unitId === raised.targetId)?.finalMaxHp, raised.maxHpAfter);
+            const tampered = mxzg.game.BattleReplay.toObject(mxzg.game.BattleReplay.decode(readFileSync(file)), {
+                longs: Number, arrays: true,
+            });
+            for (const phase of tampered.phases) {
+                phase.events = phase.events.filter((event: { kind: string }) => event.kind !== "max-hp");
+            }
+            assert.throws(() => BattleReplayUtils.encodeVerified(tampered), /上限不匹配/);
+        }
+        if (file.endsWith("-goddess.pb")) {
+            const cast = played.steps.find(step => step.goddessEnergy === 0);
+            assert.ok(cast);
+            assert.ok(played.goddesses.some(unit => unit.unitId === cast.sourceId && unit.initialEnergy === 0));
+            assert.ok(played.steps.some(step => step.sourceId === cast.sourceId && step.kind === "damage"));
+        }
         if (file.endsWith("-helper.pb")) {
             const joined = played.steps.find(step => step.kind === "helper-enter");
             assert.ok(joined);
@@ -175,6 +194,32 @@ function checkGuildWarWire(): void {
         }
         console.log(`PASS Java/TS Guild war battle ${file}`);
     }
+}
+
+/** 女神持有、四项真实报价和独立培养回执的二进制互通与校验。 */
+function checkGoddessWire(): void {
+    const id = "d2775714-1086-4271-aa41-2178d5b2e14e";
+    const request = { version: 1, kind: "request", id, name: Protocol.GODDESS_INFO, body: {} } as const;
+    roundTrip(request);
+    const state: GoddessState = {
+        version: 0, vipLevel: 13, requiredTrainingVip: 13, maxHp: 1800, attack: 200,
+        level: 1, experience: 0, skillLevel: 1, breakLevel: 0, refineLevel: 0,
+        goddesses: [1, 6, 8, 10, 13].map((requiredVip, index) => ({
+            type: 10101 + index * 100, requiredVip, unlocked: true, skillId: 200010001 + index * 10000, skin: 1,
+        })),
+        training: (["LEVEL", "SKILL", "BREAK", "REFINE"] as const).map(operation => ({
+            operation, costs: [{ itemId: 901501, quantity: 1 }, { itemId: 900001, quantity: 50 }],
+            requiredLevel: 1, points: 0, targetPoints: 0, blocked: "",
+        })),
+    };
+    const response = { ...request, kind: "response", ok: true, body: state } as const;
+    roundTrip(response);
+    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...response, body: { ...state, vipLevel: 2 } }),
+        /女神持有数据无效/);
+    roundTrip({ ...request, name: Protocol.GODDESS_TRAIN,
+        body: { requestId: id, expectedVersion: 0, type: 10101, operation: "LEVEL" } });
+    roundTrip({ ...response, name: Protocol.GODDESS_TRAIN,
+        body: { requestId: id, roleId: id, assetRevision: 1, state: { ...state, version: 1, experience: 10 } } });
 }
 
 /** 覆盖独立布阵、购买报价、榜单和跨语言的持久战报读取。 */
@@ -1376,7 +1421,8 @@ function checkDailyDungeonWire(): void {
         nextCostDiamonds: 0, resetAtSeconds: 1700000000, power: 100, requiredPower: 1,
         // 空 repeated 不发送到线上，解码旧回执时仍返回空数组。
         cleared: false, unlocked: true, canChallenge: true, rewardPreview: preview, stages: [] };
-    const replay = { schemaVersion: 1, scenario: "dungeon:gold:1", outcome: "ATTACKER_WIN", rounds: 1, units: [], phases: [] };
+    const replay = { schemaVersion: 1, scenario: "dungeon:gold:1", outcome: "ATTACKER_WIN", rounds: 1,
+        units: [], phases: [], goddesses: [] };
     const actual = { roleId, items: preview.map(row => ({
         itemId: row.itemId, requested: row.quantity, credited: row.quantity, ignored: 0, reason: "NONE",
     })), wallet: { goldBefore: 0, diamondsBefore: 80, goldAfter: 100_000, diamondsAfter: 80 },
@@ -1705,6 +1751,7 @@ checkRainbowWire();
 checkGuildTechnologyWire();
 checkGuildDungeonWire();
 checkGuildWarWire();
+checkGoddessWire();
 checkGuildDungeonGuardReplays();
 checkWorldBossWire();
 checkDreamlandFormationPowerWire();

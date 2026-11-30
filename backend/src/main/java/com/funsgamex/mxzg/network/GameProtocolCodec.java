@@ -67,6 +67,7 @@ public final class GameProtocolCodec {
         "guildWarHistoryQuery", "guildWarBattleResults", "guildWarReplayQuery", "guildWarReplay",
         "guildWarChestState", "guildWarChestCommand", "guildWarChestReceipt",
         "guildWarActiveRoad", "guildWarMemberQuery", "guildWarMemberDetail",
+        "goddessState", "goddessTrainingCommand", "goddessTrainingReceipt",
         "chapterQuickBattleState", "chapterQuickBattleClaim", "chapterQuickBattleReceipt",
         "questClaimRequest", "questSnapshot", "questClaimReceipt", "questChanged",
         "rankingListRequest", "rankingLikeRequest", "rankingOverview", "rankingDetail", "rankingLikeReceipt",
@@ -164,6 +165,7 @@ public final class GameProtocolCodec {
                 case "guild.war.member.detail" -> "guildWarMemberQuery";
                 case "guild.war.replay" -> "guildWarReplayQuery";
                 case "guild.war.reward.claim" -> "guildWarChestCommand";
+                case "goddess.train" -> "goddessTrainingCommand";
                 case "guild.shop.buy" -> "guildShopBuyRequest";
                 case "guild.donation.donate", "guild.donation.claim" -> "guildDonationRequest";
                 case "guild.technology.upgrade", "guild.technology.reset" -> "guildTechnologyCommand";
@@ -284,6 +286,8 @@ public final class GameProtocolCodec {
             case "guild.war.replay" -> "guildWarReplay";
             case "guild.war.rewards" -> "guildWarChestState";
             case "guild.war.reward.claim" -> "guildWarChestReceipt";
+            case "goddess.info" -> "goddessState";
+            case "goddess.train" -> "goddessTrainingReceipt";
             case "guild.worldboss.info" -> "guildWorldBossState";
             case "guild.worldboss.schedule" -> "guildWorldBossSchedule";
             case "guild.worldboss.formation.save" -> "guildWorldBossFormationSaved";

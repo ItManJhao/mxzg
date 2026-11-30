@@ -2488,8 +2488,18 @@ export class BattleAttackUtils {
         return [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].includes(type);
     }
 
-    /** 解析同源 Buff 动作和已核对的帧格式，拒绝未支持的动画资源或动作参数。 */
-    public static plan(row: { type: number; ani_base: string; file: string; sound: string;
+    /** 从原版女神的纯音效段得到资源名，其他空动作仍按无音效校验。 */
+    private static goddessCastSound(configId: number | undefined): string | undefined {
+        if (configId === undefined) {
+            return undefined;
+        }
+        const firstIds = [9011601, 9021501, 9031501, 9041401, 9051501];
+        const family = firstIds.findIndex(first => configId >= first && configId < first + 15);
+        return family < 0 ? undefined : `god0${family + 1}`;
+    }
+
+    /** 解析同源 Buff 动作和已核对的帧格式，空段保留原版女神音效及公共暗屏。 */
+    public static plan(row: { idx?: number; type: number; ani_base: string; file: string; sound: string;
         shake?: number; dimly?: number }): BattleAttackPlan {
         if (!this.isActionType(row.type)) {
             throw new Error("尚未支持该战斗动作类型");
@@ -2503,11 +2513,15 @@ export class BattleAttackUtils {
             throw new Error("攻击动作配置超出当前支持范围");
         }
         const values = base as Record<string, unknown>;
-        if (row.type === 1 && (Object.keys(values).length || files.length || sounds.length
-            || (row.shake !== undefined && row.shake !== 0)
-            || (row.dimly !== undefined && ![0, 1].includes(row.dimly)))) {
-            // 旧空段允许公共层先执行暗屏，尚未接入带位移、帧或音效的空段。
-            throw new Error("空动作包含尚未恢复的位移、特效、音效或画面副作用");
+        if (row.type === 1) {
+            const goddessSound = this.goddessCastSound(row.idx);
+            const validSounds = goddessSound === undefined
+                ? sounds.length === 0 : sounds.length === 1 && sounds[0] === goddessSound;
+            if (Object.keys(values).length || files.length || !validSounds
+                || (row.shake !== undefined && row.shake !== 0)
+                || (row.dimly !== undefined && ![0, 1].includes(row.dimly))) {
+                throw new Error("空动作包含尚未恢复的位移、特效、音效或画面副作用");
+            }
         }
         const known = ["move_time", "attack_time", "attack_delay", "action_time", "move_back", "action", "format", "duration", "scale_x", "scale_y", "anchor_x", "anchor_y", "flipped"];
         if ([6, 7, 8, 9, 10, 11].includes(row.type)) known.push("offset_x", "offset_y");

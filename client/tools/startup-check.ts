@@ -15,6 +15,10 @@ import { Label } from "cc";
 import { DevelopmentPreview } from "../assets/scripts/app/remake/DevelopmentPreview";
 import { BattleReplayPreview } from "../assets/scripts/features/battle/ui/BattleReplayPreview";
 import { BootChrome } from "../assets/scripts/app/remake/BootChrome";
+import { GameRedDotKey } from "../assets/scripts/features/common/utils/GameRedDotKey";
+import { RedDotBinding } from "../assets/scripts/framework/ui/RedDotBinding";
+import { RedDotManager } from "../assets/scripts/framework/ui/RedDotManager";
+import { RedDotFixture } from "./RedDotFixture";
 
 const deferred = () => {
   let resolve!: () => void;
@@ -44,8 +48,45 @@ async function checkModuleLifecycle(): Promise<void> {
   }
 }
 
+/** 登录快照确认的召唤红点应跟随主城第一次绘制，过期路由不启动角色提醒。 */
+async function checkFirstHomeRedDot(): Promise<void> {
+  const app: any = new RemakeApp();
+  app.alive = true;
+  const host = new Node("HomeRedDotAnchor");
+  const restore = RedDotFixture.stubLoad();
+  const manager = RedDotManager.instance;
+  const binding = RedDotBinding.atAnchor(host, GameRedDotKey.SUMMON);
+  let ready = 0;
+  app.modules = { prepareHomeRedDots: () => {
+    ready++;
+    manager.set(GameRedDotKey.SUMMON_ADVANCED, true);
+  } };
+  const paint = deferred();
+  try {
+    app.afterPaint = async () => {};
+    await app.reveal(-1, true);
+    assert.equal(ready, 0, "过期路由不得启动红点");
+    app.afterPaint = () => paint.promise;
+    const reveal = app.reveal(0, true);
+    assert.equal(ready, 1, "当前主城在第一次等待绘制前提交提醒");
+    await new Promise<void>(resolve => setImmediate(resolve));
+    assert(host.getChildByName("RedDot")?.active, "主城第一次绘制前应已挂载首包确认的红点");
+    paint.resolve();
+    await reveal;
+  } finally {
+    paint.resolve();
+    binding.dispose();
+    manager.reset();
+    restore();
+    host.destroy();
+    app.modules = null;
+    app.onDestroy();
+  }
+}
+
 async function main() {
   await checkModuleLifecycle();
+  await checkFirstHomeRedDot();
   const restore = deferred();
   const events: string[] = []; const ratios: number[] = [];
   let lateProgress!: (done: number, total: number) => void;

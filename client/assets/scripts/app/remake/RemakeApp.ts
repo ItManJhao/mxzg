@@ -7,6 +7,7 @@ import { GameLog } from "../../core/GameLog";
 import { ServerClock } from "../../core/ServerClock";
 import { PrefabLoader } from "../../framework/assets/PrefabLoader";
 import { ResourceAssetsUtils } from "../../framework/assets/ResourceAssetsUtils";
+import { RedDotBinding } from "../../framework/ui/RedDotBinding";
 import { ToastManager } from "../../framework/ui/ToastManager";
 import { UIManager } from "../../framework/ui/UIManager";
 import { AccountComposition, type ApplicationAccount } from "./AccountComposition";
@@ -132,7 +133,7 @@ export class RemakeApp extends Component {
         });
     }
 
-    /** 账号状态变化后同步根页，主城揭开后按本轮角色等级启动底栏及常用详情的后台预载。 */
+    /** 账号状态变化后同步根页，主城首屏初始化提醒，揭开后再预载常用玩法资源。 */
     private syncRootRoute(
         model: ApplicationAccount["model"],
         entry: LoginEntry,
@@ -207,10 +208,13 @@ export class RemakeApp extends Component {
         });
     }
 
-    /** 第二段完成可配置模块准备后才开主城；路由取消时不再打开旧页面或更新进度。 */
+    /** 第二段配置就绪后才开主城，公共红点并行预载，已取消路由不再打开旧页面。 */
     private async openRootPage(route: string, epoch: number): Promise<void> {
         const active = () => this.alive && epoch === this.routeEpoch;
         if (route === "remake-home") {
+            if (active()) {
+                RedDotBinding.preload();
+            }
             await this.resources.prepareStage("enterGame", (label, ratio) => {
                 if (!active()) return;
                 this.chrome?.setStage(label);
@@ -262,8 +266,12 @@ export class RemakeApp extends Component {
         }
     }
 
-    /** 等待实际绘制后淡出加载层，旧路由不得隐藏新路由的进度。 */
+    /** 当前主城先从已同步数据点亮提醒，再等待实际绘制并淡出加载层。旧路由不启动提醒。 */
     private async reveal(epoch: number, home: boolean): Promise<void> {
+        if (!this.alive || epoch !== this.routeEpoch) return;
+        if (home) {
+            this.modules?.prepareHomeRedDots();
+        }
         await this.afterPaint();
         await this.afterPaint();
         if (!this.alive || epoch !== this.routeEpoch) return;

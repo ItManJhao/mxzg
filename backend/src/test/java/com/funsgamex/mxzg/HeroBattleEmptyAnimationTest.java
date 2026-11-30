@@ -46,15 +46,19 @@ class HeroBattleEmptyAnimationTest {
         assertThrows(IllegalArgumentException.class, () -> rules.battleProjectile(2203101));
     }
 
-    /** 四个空占位及金妮原表遮罩可以播放；错配的金妮遮罩与神祇音效仍须被拒绝。 */
+    /** 空占位、金妮遮罩及五位女神的原音效可播放，篡改后的表现仍拒绝。 */
     @Test
-    void acceptsEmptyPlaceholdersAndJinnyMaskWithoutOpeningSoundOnlyTypeOne() throws Exception {
+    void acceptsEmptyPlaceholdersAndKnownJinnyAndGoddessPresentations() throws Exception {
         for (int id : List.of(1130200, 2050100, 2160100, 4130100)) {
             assertTrue(rules.battleProjectile(id));
         }
         assertTrue(rules.battleProjectile(1150100));
         mutableBuff(1150100).put("dimly", 0);
         assertThrows(IllegalArgumentException.class, () -> rules.battleProjectile(1150100));
+        for (int id : List.of(9011601, 9021501, 9031501, 9041401, 9051501)) {
+            assertTrue(rules.battleProjectile(id));
+        }
+        mutableBuff(9011601).put("sound", "[\"god02\"]");
         assertThrows(IllegalArgumentException.class, () -> rules.battleProjectile(9011601));
         var ordinary = rules.battleSchedule(rules.select(10204005, 4, 0)).stream()
             .filter(skill -> skill.activeType() == 2).findFirst().orElseThrow();

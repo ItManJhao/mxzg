@@ -8,7 +8,7 @@ public final class HeroBattleReplayUtils {
     /** 工具类不保存跨场状态。 */
     private HeroBattleReplayUtils() {}
 
-    /** 校验阵容、生命、回合与公会战回合开始的助战换位。 */
+    /** 按顺序核对阵容、回合、当前和最大生命，并验证公会战换位及结算后的续战生命。 */
     public static void validate(HeroBattleChapterScenario.Result report) {
         boolean dailyDungeon = report.scenario().matches("dungeon:(gold|experience|hero|fetter|spirit):[1-9][0-9]{0,9}");
         boolean tower = report.scenario().matches("tower:[1-9][0-9]{0,9}");
@@ -64,10 +64,23 @@ public final class HeroBattleReplayUtils {
             }
         }
         var hp = new LinkedHashMap<Integer, Long>();
+        var maxHp = new LinkedHashMap<Integer, Long>();
+        var goddesses = new HashMap<Integer, HeroBattleChapterScenario.GoddessParticipation>();
+        var goddessEnergy = new HashMap<Integer, Integer>();
+        for (var goddess : report.goddesses()) {
+            new HeroBattleChapterScenario.GoddessCombatant(goddess.goddess(), goddess.initialEnergy());
+            if (!guildWar || goddess.faction() < 1 || goddess.faction() > 2 || goddess.unitId() != 18 + goddess.faction()
+                    || goddess.finalEnergy() < 0 || goddess.finalEnergy() >= 3
+                    || goddesses.putIfAbsent(goddess.unitId(), goddess) != null) {
+                throw new IllegalArgumentException("战报女神来源无效");
+            }
+            goddessEnergy.put(goddess.unitId(), goddess.initialEnergy());
+        }
         var positions = new LinkedHashMap<Integer, Integer>();
         var factions = new LinkedHashMap<Integer, Integer>();
         units.forEach(unit -> {
             hp.put(unit.id(), unit.opening().hp());
+            maxHp.put(unit.id(), unit.opening().maxHp());
             positions.put(unit.id(), unit.position());
             factions.put(unit.id(), unit.faction());
         });
@@ -107,18 +120,58 @@ public final class HeroBattleReplayUtils {
                 .map(HeroBattleHealingExecutor.Trace::damage).toList();
             if (!traced.equals(frame.damages())) throw new IllegalArgumentException("战斗伤害与事件不一致");
             for (var trace : frame.trace()) {
-                if (!hp.containsKey(trace.sourceId()) || !hp.containsKey(trace.targetId())) {
+                boolean energy = trace.kind().equals("goddess-energy");
+                if ((!hp.containsKey(trace.sourceId()) && !goddesses.containsKey(trace.sourceId()))
+                        || (energy ? trace.sourceId() != trace.targetId() : !hp.containsKey(trace.targetId()))) {
                     throw new IllegalArgumentException("战斗事件引用未知单位");
                 }
             }
             // 治疗与伤害必须按原执行顺序重放，分开遍历会丢失同一招的中间血量。
+            var charged = new HashSet<Integer>();
+            int awaitingCast = 0;
+            int casting = 0;
             for (var event : frame.trace()) {
                 updateSpeed(event, units, speeds, speedBuffs);
-                if (event.kind().equals("helper-enter")) {
+                int source = event.sourceId();
+                if (awaitingCast != 0 && (!event.kind().equals("skill.begin") || source != awaitingCast)) {
+                    throw new IllegalArgumentException("女神能量归零后缺少真实施法");
+                }
+                if (event.kind().equals("goddess-energy")) {
+                    var goddess = goddesses.get(source);
+                    if (!roundStart || goddess == null || casting != 0 || !charged.add(source)
+                            || event.configId() != goddess.goddess().skillId() || event.goddessEnergy() == null
+                            || event.goddessEnergy() != (goddessEnergy.get(source) + 1) % 3) {
+                        throw new IllegalArgumentException("女神回合能量事件无效");
+                    }
+                    goddessEnergy.put(source, event.goddessEnergy());
+                    if (event.goddessEnergy() == 0) {
+                        awaitingCast = source;
+                    }
+                } else if ((event.kind().equals("skill.begin") || event.kind().equals("skill.end"))
+                        && goddesses.containsKey(source)) {
+                    var goddess = goddesses.get(source).goddess();
+                    boolean beginning = event.kind().equals("skill.begin");
+                    if (!roundStart || event.configId() != goddess.skillId() || event.skill() == null
+                            || event.skill().activeType() != 1 || event.skill().level() != goddess.skillLevel()
+                            || (beginning ? awaitingCast != source || casting != 0 : casting != source)) {
+                        throw new IllegalArgumentException("女神施法与冻结技能或能量不符");
+                    }
+                    awaitingCast = 0;
+                    casting = beginning ? source : 0;
+                } else if (event.kind().equals("helper-enter")) {
                     if (!guildWar || !roundStart) {
                         throw new IllegalArgumentException("助战英雄必须在公会战回合开始时换位");
                     }
                     verifyHelperEntry(event, hp, positions, factions);
+                } else if (event.kind().equals("max-hp")) {
+                    if (!guildWar || !roundStart || event.sourceId() != event.targetId()
+                            || !HeroSkillPanelRules.isGuildWarMaximumHealthIncrease(event.configId())
+                            || event.maxHp() == null || event.maxHp() <= maxHp.get(event.targetId())
+                            || event.skill() != null || event.damage() != null || event.recovery() != null
+                            || event.buff() != null || !event.reason().isEmpty()) {
+                        throw new IllegalArgumentException("战斗最大生命事件无效");
+                    }
+                    maxHp.put(event.targetId(), event.maxHp());
                 } else if (event.kind().equals("damage")) {
                     var hit = event.damage();
                     if (hit == null || hit.actual() > 0 || !hp.containsKey(hit.targetId())) {
@@ -137,7 +190,7 @@ public final class HeroBattleReplayUtils {
                         throw new IllegalArgumentException("战斗治疗事件身份不一致");
                     }
                     long before = hp.get(heal.targetId());
-                    long maximum = units.stream().filter(unit -> unit.id() == heal.targetId()).findFirst().orElseThrow().opening().maxHp();
+                    long maximum = maxHp.get(heal.targetId());
                     long value = Math.addExact(before, heal.actual());
                     boolean revival = event.kind().equals("revival");
                     if ((revival ? before != 0 : before <= 0) || value <= 0 || value > maximum
@@ -147,6 +200,9 @@ public final class HeroBattleReplayUtils {
                     hp.put(heal.targetId(), value);
                     recoveries.add(heal);
                 }
+            }
+            if (awaitingCast != 0 || casting != 0) {
+                throw new IllegalArgumentException("女神施法没有在本回合完成");
             }
             if (!hp.equals(frame.after())) throw new IllegalArgumentException("战斗阶段结束生命不一致");
             HeroBattleChapterScenario.outcome(units, hp, 0);
@@ -166,6 +222,15 @@ public final class HeroBattleReplayUtils {
         if (HeroBattleChapterScenario.outcome(units, hp, 0) == HeroBattleRoundUtils.Outcome.ONGOING
             && !remaining.isEmpty()) {
             throw new IllegalArgumentException("最终回合仍缺存活单位出手");
+        }
+        var continuation = report.continuedHealth();
+        if (goddesses.values().stream().anyMatch(goddess -> goddess.finalEnergy() != goddessEnergy.get(goddess.unitId()))) {
+            throw new IllegalArgumentException("战报女神最终能量不符");
+        }
+        if (guildWar ? !hp.keySet().equals(continuation.keySet()) || continuation.entrySet().stream().anyMatch(entry ->
+                entry.getValue().hp() != hp.get(entry.getKey())
+                    || !Objects.equals(entry.getValue().maxHp(), maxHp.get(entry.getKey()))) : !continuation.isEmpty()) {
+            throw new IllegalArgumentException("公会战续战生命与战报不符");
         }
         if (!turns.equals(report.turns()) || !hp.equals(report.finalHp()) || lastRound != report.rounds()
             || !all.equals(report.damages()) || !recoveries.equals(report.recoveries())

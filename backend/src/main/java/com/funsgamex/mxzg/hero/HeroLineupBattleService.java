@@ -122,11 +122,23 @@ public class HeroLineupBattleService {
         return validate(attacker, battles.runWorldBossPlunder(scenario, attacker, defender, decision));
     }
 
-    /** 以公会战已选定的两支队伍执行自动对抗；余血使用队伍原站位，随机种子在一次重试中保持稳定。 */
+    /** 执行已冻结的公会战，按当前站位传递两队余血与上限，重试仍用同一随机种子。 */
     public HeroBattleChapterScenario.Result guildWar(String scenario,
             List<HeroBattleChapterScenario.Unit> attacker, List<HeroBattleChapterScenario.Unit> defender,
-            Map<Integer, Long> attackerHp, Map<Integer, Long> defenderHp, long seed) {
-        return battles.runGuildWarFormation(scenario, attacker, defender, attackerHp, defenderHp, new Random(seed));
+            Map<Integer, HeroBattleChapterScenario.ContinuedHealth> attackerHealth,
+            Map<Integer, HeroBattleChapterScenario.ContinuedHealth> defenderHealth, long seed) {
+        return battles.runGuildWarFormation(scenario, attacker, defender, attackerHealth, defenderHealth, new Random(seed));
+    }
+
+    /** 将两侧报名时冻结的女神和战队状态交给公会战引擎，保留同一重试随机种子。 */
+    public HeroBattleChapterScenario.Result guildWar(String scenario,
+            List<HeroBattleChapterScenario.Unit> attacker, List<HeroBattleChapterScenario.Unit> defender,
+            Map<Integer, HeroBattleChapterScenario.ContinuedHealth> attackerHealth,
+            Map<Integer, HeroBattleChapterScenario.ContinuedHealth> defenderHealth,
+            HeroBattleChapterScenario.GoddessCombatant attackerGoddess,
+            HeroBattleChapterScenario.GoddessCombatant defenderGoddess, long seed) {
+        return battles.runGuildWarFormation(scenario, attacker, defender, attackerHealth, defenderHealth,
+                attackerGoddess, defenderGoddess, new Random(seed));
     }
 
     /** 竞技场沿用持久主阵容，并根据旧配置给存活双方追加每回合攻击倍率。 */
