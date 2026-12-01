@@ -2,6 +2,7 @@
  * 根据现有出阵草稿预览元素克制和队伍光环，对齐服务端实战的同源配表。
  * 仅返回展示投影，不写玩家数据，不将对敌克制当成固定队伍加成。
  */
+import { ConfigTextUtils } from "../../../config/ConfigTextUtils";
 import { GameConfig } from "../../../config/GameConfig";
 import type { FormationState } from "../data/FormationData";
 import { FormationConfigUtils, type FormationBonus } from "./FormationConfigUtils";
@@ -197,14 +198,14 @@ export class FormationElementUtils {
         return true;
     }
 
-    /** 单元素文案填入人数和元素名，混合光环使用完整原条件。 */
+    /** 单元素条件依旧版顺序填入人数和元素名，混合光环直接展示配置中的完整条件。 */
     private static condition(config: GameConfig, type: number, rule: ElementTierConfig): string {
         const template = FormationConfigUtils.text(config, rule.language);
         if (type === ALL_ELEMENTS_GROUP) {
             return template;
         }
-        return template.replace("%s", String(rule.elements.length))
-            .replace("%s", FormationConfigUtils.text(config, 51000 + type));
+        const elementName = FormationConfigUtils.text(config, 51000 + type);
+        return ConfigTextUtils.format(template, rule.elements.length, elementName);
     }
 
     /** 复用旧组合图编码，混合光环优先，否则把激活类别按降序拼接。 */

@@ -1,7 +1,16 @@
-/** 验证目标事件去重、批次解除及界面异常清理，不访问网络或玩家数据库。 */
+/** 验证目标事件、异常清理，以及装备和铁匠铺候选窗的同批刷新；使用本地引擎替身和内存数据。 */
 import { strict as assert } from "node:assert";
+import { Button, Label, Node, UITransform } from "cc";
 import { BaseView } from "../assets/scripts/framework/ui/BaseView";
 import { EventDispatcher } from "../assets/scripts/framework/EventDispatcher";
+import { EventScope } from "../assets/scripts/framework/EventScope";
+import { SuperContent } from "../assets/scripts/framework/ui/SuperContent";
+import { SuperScroll } from "../assets/scripts/framework/ui/SuperScroll";
+import { BagEvent } from "../assets/scripts/features/bag/utils/BagEvent";
+import { HeroRosterModel } from "../assets/scripts/features/hero/HeroRosterModel";
+import { HeroRosterEvent } from "../assets/scripts/features/hero/utils/HeroRosterEvent";
+import { HeroEquipmentPickerView } from "../assets/scripts/features/hero/ui/HeroEquipmentPickerView";
+import { SmithPickerView } from "../assets/scripts/features/smith/ui/SmithPickerView";
 declare module "../assets/scripts/framework/EventDispatcher" {
     interface EventPayloads { "check.target": number; }
 }
@@ -72,4 +81,106 @@ const brokenClose = new BrokenClose(); brokenClose.runOpen();
 assert.throws(() => brokenClose.runDispose(), /close failed/);
 assert.equal(brokenClose.disposed, true);
 assert.equal(bus.targetListenerCount(brokenClose), 0);
-console.log("event-target passed: binding, deduplication, isolation, once reentrancy and removal during delivery");
+
+// 已经开始绘制的窗口可能关闭自身并触发业务通知，其余页面要先收到这次通知再绘制。
+const order: string[] = [];
+const paintSecond = () => { order.push("第二页"); };
+bus.once("check.target", () => {
+    order.push("业务通知");
+    EventDispatcher.afterNotifications(paintSecond);
+});
+EventDispatcher.batchNotifications(() => {
+    EventDispatcher.afterNotifications(() => {
+        order.push("第一页");
+        bus.emit("check.target", 1);
+    });
+    EventDispatcher.afterNotifications(paintSecond);
+});
+assert.deepEqual(order, ["第一页", "业务通知", "第二页"]);
+
+/** 装配页面实际访问的滚动组件，只在 setData 入口记录绘制次数，跳过引擎的格子布局。 */
+function countingList(onPaint: () => void): SuperScroll {
+    const scroll = new Node("Scroll").addComponent(SuperScroll);
+    scroll.content = new Node("Content");
+    scroll.content.addComponent(SuperContent).setData = onPaint;
+    scroll.toStart = () => {};
+    return scroll;
+}
+
+/** 通过两处正式页面的打开、关页和 setData 核对多轮通知的绘制次数及显示期隔离。 */
+function checkPickerRefreshes(): void {
+    const baseline = EventScope.snapshot();
+    const heroId = "00000000-0000-4000-8000-000000000001";
+    HeroRosterModel.instance.replace({
+        status: "ready", error: "",
+        heroes: [{ id: heroId, level: 1, templateId: 10101001, star: 1, equipment: { items: [] } }],
+    });
+    const paints = [0, 0];
+    const equipment = new Node("Equipment").addComponent(HeroEquipmentPickerView);
+    equipment.panel = equipment.node.addComponent(UITransform);
+    equipment.titleLabel = new Node().addComponent(Label);
+    equipment.emptyLabel = new Node().addComponent(Label);
+    equipment.closeButton = new Node().addComponent(Button);
+    equipment.list = countingList(() => { paints[0]++; });
+    equipment.equippedRow = new Node("Equipped");
+    const action = new Node("ActionButton");
+    action.addComponent(Button);
+    action.parent = equipment.equippedRow;
+
+    const smith = new Node("Smith").addComponent(SmithPickerView);
+    const pair = <T>(create: () => T): T[] => [create(), create()];
+    Object.assign(smith, {
+        panels: pair(() => new Node().addComponent(UITransform)),
+        titles: pair(() => new Node().addComponent(Label)),
+        categoryBar: countingList(() => {}),
+        itemLists: pair(() => countingList(() => { paints[1]++; })),
+        counts: pair(() => new Node().addComponent(Label)),
+        accepts: pair(() => new Node().addComponent(Button)),
+        cancels: pair(() => new Node().addComponent(Button)),
+    });
+    const open = () => {
+        equipment.runOpen({ heroId, slot: 1 });
+        smith.runOpen({ title: "选择", limit: 1, selected: [], candidates: () => [], confirm: () => {} });
+    };
+    const bagUpdated = () => bus.emit(BagEvent.BagUpdate, {
+        revision: 1, reason: "unknown", initialSync: false, added: [], removed: [], quantityChanged: [],
+    });
+    const rosterUpdated = () => bus.emit(HeroRosterEvent.Updated, { revision: 1 });
+    open();
+    assert.deepEqual(paints, [1, 1], "首屏在打开时立即绘制");
+    EventDispatcher.batchNotifications(() => {
+        bagUpdated();
+        EventDispatcher.publishNotification(rosterUpdated);
+        bagUpdated();
+    });
+    assert.deepEqual(paints, [2, 2], "首轮背包和后续轮名册只重绘一次");
+    bagUpdated();
+    assert.deepEqual(paints, [3, 3], "独立背包通知在返回前绘制");
+    rosterUpdated();
+    assert.deepEqual(paints, [4, 4], "独立名册通知在返回前绘制");
+
+    bus.once(BagEvent.BagUpdate, () => {
+        equipment.runClose();
+        smith.runClose();
+    });
+    bagUpdated();
+    assert.deepEqual(paints, [4, 4], "通知中关页取消两份待绘制列表");
+    open();
+    bus.once(BagEvent.BagUpdate, () => {
+        equipment.runClose();
+        smith.runClose();
+        open();
+    });
+    bagUpdated();
+    assert.deepEqual(paints, [6, 6], "同批重新打开只执行新显示期的首屏绘制");
+    rosterUpdated();
+    assert.deepEqual(paints, [7, 7], "重开后可以继续响应新通知");
+    equipment.runDispose();
+    smith.runDispose();
+    assert.equal(bus.targetListenerCount(equipment), 0);
+    assert.equal(bus.targetListenerCount(smith), 0);
+    assert.equal(EventScope.snapshot(), baseline);
+}
+
+checkPickerRefreshes();
+console.log("event-target passed: scoped events and both inventory pickers across batched delivery, close and reopen");

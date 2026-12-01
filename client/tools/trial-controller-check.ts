@@ -1,8 +1,12 @@
-/** 验证试炼跨日恢复重放原回执后，仍会主动更新今日难度。 */
+/** 验证试炼跨日恢复后的难度更新，以及商店周倒计时的显示和到期重查。 */
 import { strict as assert } from "node:assert";
+import { Label } from "cc";
 import { ServerClock } from "../assets/scripts/core/ServerClock";
 import { TrialController } from "../assets/scripts/features/trial/TrialController";
 import { TrialModel } from "../assets/scripts/features/trial/TrialModel";
+import { TrialShopController } from "../assets/scripts/features/trial/TrialShopController";
+import { TrialShopModel } from "../assets/scripts/features/trial/TrialShopModel";
+import { TrialShopView } from "../assets/scripts/features/trial/ui/TrialShopView";
 import type { AccountOperations } from "../assets/scripts/features/account/AccountOperations";
 import { RewardUtils } from "../assets/scripts/features/reward/utils/RewardUtils";
 import { UIManager } from "../assets/scripts/framework/ui/UIManager";
@@ -116,5 +120,48 @@ function checkPreviousDaySelectionReceipt(): void {
     }
 }
 
+/** 从商店实际倒计时入口检查未校准占位、跨日总小时和过期去重。 */
+function checkShopCountdown(): void {
+    const clock = ServerClock.instance;
+    const readSeconds = clock.nowSeconds;
+    const shop = TrialShopModel.instance;
+    const controller = TrialShopController.instance;
+    const refresh = controller.refreshVisible;
+    const label = new Label();
+    const view = new TrialShopView();
+    const refreshAt = 1800000000;
+    let now: number | null = null;
+    let refreshCount = 0;
+    view["_reset"] = label;
+    clock.nowSeconds = () => now;
+    controller.refreshVisible = () => {
+        refreshCount++;
+    };
+    try {
+        shop.commit({ refreshAt, offers: [] });
+        view["tick"]();
+        assert.equal(label.string, "免费刷新 --:--:--");
+
+        now = refreshAt - 7 * 86400;
+        view["tick"]();
+        assert.equal(label.string, "免费刷新 168:00:00");
+        assert.equal(refreshCount, 0);
+
+        now = refreshAt - 1;
+        view["tick"]();
+        assert.equal(label.string, "免费刷新 00:00:01");
+        now = refreshAt;
+        view["tick"]();
+        view["tick"]();
+        assert.equal(label.string, "免费刷新 00:00:00");
+        assert.equal(refreshCount, 1);
+    } finally {
+        controller.refreshVisible = refresh;
+        shop.reset();
+        clock.nowSeconds = readSeconds;
+    }
+}
+
 checkPreviousDaySelectionReceipt();
-console.log("PASS 试炼跨日原回执重放、补奖反馈与次日难度刷新");
+checkShopCountdown();
+console.log("PASS 试炼跨日原回执重放、补奖反馈、次日难度刷新与商店周倒计时");

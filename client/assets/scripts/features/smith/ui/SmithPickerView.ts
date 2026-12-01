@@ -64,7 +64,10 @@ export class SmithPickerView extends BaseView<SmithPickerArgs> {
     /** 当前套装过滤，0 表示全部类别。 */
     private group = 0;
 
-    /** 打开精灵或神装的对应面板，并绑定本次选择的控件。 */
+    /** 背包和名册共用的刷新入口；批次交付完毕后从最新库存投影更新候选和选中项。 */
+    private readonly refreshFromAssets = this.createRefreshListener(this.refresh);
+
+    /** 立即显示精灵或神装的选择面板，绑定按钮及本次显示期的合并刷新。 */
     public onOpen(args?: SmithPickerArgs): void {
         const groups = [this.panels, this.titles, this.itemLists, this.counts, this.accepts, this.cancels];
         if (!args || !this.categoryBar || groups.some(group => group.length !== 2 || !group[0] || !group[1])) {
@@ -87,8 +90,8 @@ export class SmithPickerView extends BaseView<SmithPickerArgs> {
         }
         this.listen(this.accepts[this.activePanel], this.confirm);
         this.listen(this.cancels[this.activePanel], this.close);
-        this.ownListener(EventDispatcher.instance.on(BagEvent.BagUpdate, this, this.refresh));
-        this.ownListener(EventDispatcher.instance.on(HeroRosterEvent.Updated, this, this.refresh));
+        EventDispatcher.instance.on(BagEvent.BagUpdate, this, this.refreshFromAssets);
+        EventDispatcher.instance.on(HeroRosterEvent.Updated, this, this.refreshFromAssets);
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, this.fitPanel.bind(this)));
         this.refresh();
         this.itemLists[this.activePanel].toStart();

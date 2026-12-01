@@ -1,5 +1,6 @@
 /** 竞技商店使用周报价和权威背包余额，兑换交给 ArenaController 和原数量确认窗。 */
 import { _decorator, Button, Label, Node, UITransform } from "cc";
+import { DurationUtils } from "../../../core/DurationUtils";
 import { ServerClock } from "../../../core/ServerClock";
 import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";
@@ -102,7 +103,7 @@ export class ArenaShopView extends BaseView {
         this._balance!.string = String(BagModel.instance.quantity(CURRENCY));
     }
 
-    /** 周刷新使用校准的服务端时钟，未同步时保留占位。 */
+    /** 用服务端时钟展示周刷新倒计时，未同步时显示占位，到期后查询新货架。 */
     private tick(): void {
         const shop = ArenaModel.instance.shop;
         const now = ServerClock.instance.nowSeconds();
@@ -111,9 +112,7 @@ export class ArenaShopView extends BaseView {
             return;
         }
         const left = Math.max(0, shop.refreshAt - now);
-        const formatted = [Math.floor(left / 3600), Math.floor(left / 60) % 60, left % 60]
-            .map(value => String(value).padStart(2, "0")).join(":");
-        this._reset!.string = `周刷新 ${formatted}`;
+        this._reset!.string = `周刷新 ${DurationUtils.formatHoursMinutesSeconds(left)}`;
         if (!left && shop.refreshAt !== this.requestedReset) {
             this.requestedReset = shop.refreshAt;
             ArenaController.instance.openShop();

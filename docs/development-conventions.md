@@ -148,6 +148,32 @@ Controller 通过统一账号通道发请求，使用 Protocol 登记 → onNoti
 
 Prefab 保存固定布局、资源与控件绑定；业务列表使用 SuperScroll + SuperContent。页面只更新数据和必要的适配/动画，不能用代码另造一套更方便实现的界面来替代原效果。
 
+## 9377 前端框架在本项目的用法
+
+参考客户端位于 `G:/work/FsGame/Demo/9377_client`。`src/game` 包含 Laya 游戏工具，`src/sdk` 按运行宿主分发渠道接口。维护时可以从下列 MXZG 调用入口追踪已经采用的做法。
+
+| 9377 参考实现 | 本项目的入口与使用场景 |
+| --- | --- |
+| `mod/account/view/ServerListView.ts` 把选区和选服分别交给两张列表处理 | [选服弹窗](../client/assets/scripts/features/account/ui/ServerPickerView.ts) 在打开时订阅两张列表的 `SELECT_ITEM`，关窗时解除。格子只画状态。滚动复用或目录更新后，点击取得格子当时绑定的区服。 |
+| `mod/role/RoleEquipView.ts` 将背包和装备事件交给同一绘制回调 | [装备选择](../client/assets/scripts/features/hero/ui/HeroEquipmentPickerView.ts) 和[铁匠铺材料选择](../client/assets/scripts/features/smith/ui/SmithPickerView.ts) 首次打开立即绘制。后续多个 Model 通知共用 `BaseView.createRefreshListener` 返回的同一回调，等本批通知全部交付后读取最新状态。若期间关窗，该次绘制随显示期取消。 |
+| `base/uibase/UISource.ts` 按资源地址查询引用数 | [Creator 预览诊断](../client/assets/scripts/app/remake/DevelopmentPreview.ts) 可在开关窗口前后查询同一张图片，观察通用资源池中有多少个作用域持有它。操作方式见下文的 F8 说明。 |
+| `GDateUtils` 分开处理持续时间和日期 | 竞技场、试炼、公会、英雄神装商店和主城市场的刷新倒计时共用[时长工具](../client/assets/scripts/core/DurationUtils.ts)。到期时各商店仍按自己的规则更新货架，服务器时间取自 `ServerClock`。 |
+| `FormatStr` 按顺序填入策划文案参数 | [配置文案格式化](../client/assets/scripts/config/ConfigTextUtils.ts) 用于布阵阵营光环、铁匠铺精灵技能冷却和 VIP 权益。`%%` 显示一个百分号，插入的名称保留原文。各模块按 MXZG 原有配置决定参数顺序与单位。 |
+| `GameStorage` 区分本地设置的作用域 | 音乐、音效、聊天收听和竞技场跳过战斗使用[设备偏好](../client/assets/scripts/core/DevicePreference.ts)。存储受限时本次运行仍能切换，已有设置沿用旧键与编码。账号凭证由账号模块管理。 |
+| `IDeviceInfo` 从当前宿主读取显示环境 | [设备诊断](../client/assets/scripts/platform/DeviceInfoUtils.ts) 在预览 F8 和登录页、主城打开失败时记录 Cocos 报告的平台、系统、语言和当前窗口物理像素。转屏后重新取值，窗口未就绪时尺寸为 `null`。 |
+
+**渠道 SDK 的接入条件**
+
+| 9377 的实现 | 源码中实际可用的能力 | MXZG 接入条件 |
+| --- | --- | --- |
+| 普通 H5 的 `PCLogin` | 本地测试登录，支付方法为空，分享和广告使用固定成功回调 | 内网 H5 沿用现有账号会话。发行 H5 需要确认渠道提供的网页授权方式，并由服务端校验身份。 |
+| 微信小游戏的 `Wx9377SDK` | 通过微信宿主和 9377 SDK 调用登录、支付、激励视频、分享、客服及订阅 | 准备本游戏的 AppID、测试账号和实际使用的业务配置，如广告位、订阅模板等。在小游戏实包逐项验证成功、取消、失败和不可用状态。 |
+| 原生 App 的 `ConchSDK` | 通过随原应用打包的 `JYGamesSDK` 桥接登录、支付、角色上报等能力 | 确定 Android 或 iOS 的首发渠道和原生 SDK，给 Cocos 包提供对应桥接，并用渠道测试包联调。 |
+
+首个渠道优先打通身份校验、切号和断线恢复，再接支付下单、服务端验单和幂等发货。广告、分享和客服按实际玩法入口及渠道能力接入。设备语言只用于诊断，游戏显示语言和翻译进度见[多语言推进方案](localization-plan.md)。端侧目标和待定的渠道决策见[产品要求](product-requirements.md)。
+
+红点聚合继续使用 `RedDotManager`，界面数字缩写使用 `UiKitUtils`。9377 的 `RedDotMgr` 与现有订阅重叠，`GGameUtils.numberFormat` 的「万」位显示阈值和小数位也与 MXZG 不同。`UrlUtils` 使用 9377 的 FairyGUI 包名、道具表和图标目录，`GColorUtils` 的品质色来自其策划规则。MXZG 的图标继续按自己的资源索引加载，品质色按自己的界面与配置核对。
+
 ## 每个功能的还原流程
 
 1. 在旧源码、配置及正式服中确认入口、前置条件、正常/失败流程、内容和表现；保存来源版本与观察条件。
@@ -682,7 +708,8 @@ SkillAuditUtils不再维护技能演示白名单。Creator项目扩展自动提�
 - 动态图片复用原ResourcePool。ResManager.setSprite只保留当前显示及本轮在途候选作用域；同图/相同在途请求复用，新图赋值后释放旧显示，null、失效与销毁撤回拥有者，失败按候选回退。getSpriteFrame(owner)仍显式持有至owner销毁，不能用setSprite(null)撤回该引用；不直接releaseAll或释放其他页面引用。
 - ResourcePool 成功结果只持有一次引擎引用；最后拥有者退出时 decRef，全部拥有者离开后才完成的加载也须回收。在途 Promise 与已加载缓存分开，失败可重试。
 - UIManager 管理已关闭的页面实例，PrefabLoader 单独管理模板。最后一个实例销毁后，模板开始计算闲置时间。应用定期淘汰闲置模板，应用销毁时清空加载器缓存。登录计划和主城底板各自持有的资源可复用至应用退出。具体上限和维护频率见[缓存参数](staged-resource-loading.md#人工维护入口与缓存边界)。
-- 开发预览 F8 输出 Lifecycle：通用资源池、Prefab 缓存、UI、框架事件、EventScope、已登记原生计时器和引擎资产数。计数不是 JS 堆或 GPU 显存；Home/Hero/Feature 的预热池未逐项汇入通用池计数，Cocos Scheduler/Tween 及未迁移的旧加载器也不在该计时器统计范围内。
+- 开发预览 F8 输出 Lifecycle，包含设备环境、通用资源池、Prefab 缓存、UI、框架事件、EventScope、已登记原生计时器和引擎资产数。`device.windowPixels` 记录引擎取得的当前窗口物理尺寸。资源计数不代表 JS 堆或 GPU 显存；Home/Hero/Feature 的预热池未逐项汇入通用池计数，Cocos Scheduler/Tween 及未迁移的旧加载器也不在该计时器统计范围内。
+- 查单张图片时，在 Creator 预览地址追加 `?inspectSprite=login/ui/choose-server_spot-normal`（地址已有参数时用 `&`），打开选服窗和关窗后各按一次 F8。`SpriteOwnership` 日志的 `owners` 是当前持有该图的作用域数。`pending` 表示加载尚未返回，`retained` 表示已加载且由池持有，`untracked` 表示当前池里没有这张图的记录。
 - 验收先预热页面，再重复打开/返回同一基线页面，比较作用域、监听、在途打开和计时器；资源数首次上涨不算泄漏，持续上涨须查明。模拟测试通过不代替 Creator 真机内存验收。
 - HeroSnapshotUtils 只做有效快照校验；已删除 HeroApi 中无调用的暂停 list 壳。其他暂停模块错误码仍标明兼容用途，不冒充当前 WS 服务端协议。
 

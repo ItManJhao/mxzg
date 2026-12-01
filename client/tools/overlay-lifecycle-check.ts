@@ -606,7 +606,7 @@ async function checkSynchronousCloseBeforeReadyWait(): Promise<void> {
     }
 }
 
-/** 用最小战场挂点和空战报取得真实播放器的关闭函数，测试结算叠窗归属和清理。 */
+/** 用最小战场挂点和主线来源的空战报取得真实播放器的关闭函数，测试结算叠窗归属和清理。 */
 async function mountReplayCleanup(parent: Node, completed?: (won: boolean) => Promise<void>): Promise<() => void> {
     const originalMount = BattlePageUtils.mountBattlePrefab;
     const originalParse = BattleReplayUtils.parse;
@@ -641,7 +641,10 @@ async function mountReplayCleanup(parent: Node, completed?: (won: boolean) => Pr
     shell.logLabel.addComponent(Label);
     shell.roundLabel.addComponent(Label);
     BattlePageUtils.mountBattlePrefab = async () => shell as any;
-    BattleReplayUtils.parse = () => ({ steps: [], units: [], names: { attacker: null, defender: null } });
+    BattleReplayUtils.parse = () => ({
+        scenario: "chapter:lineup:1", steps: [], units: [], goddesses: [],
+        names: { attacker: null, defender: null }, maxRounds: 15, outcome: "ATTACKER_WIN",
+    });
     (AudioSource as any).EventType = { STARTED: "audio-started" };
     try {
         return await BattleReplayPreview.open(parent, new Uint8Array(), false, undefined,

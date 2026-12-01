@@ -37,6 +37,27 @@ export class BaseView<TArgs = unknown> extends Component {
   protected ownListener(stop: () => void): void { this.eventScope.add(stop); }
 
   /**
+   * 为同一绘制方法创建稳定的事件回调，供多个 Model 的更新监听共用。
+   * 本批最后一次通知交付后才读取 Model；期间关页会取消本次绘制，重开可以再次登记。
+   */
+  protected createRefreshListener(refresh: () => void): () => void {
+    let releaseCloseListener: (() => void) | null = null;
+    const repaint = () => {
+      if (releaseCloseListener) {
+        releaseCloseListener();
+        releaseCloseListener = null;
+        refresh.call(this);
+      }
+    };
+    return () => {
+      if (this.shown && !releaseCloseListener) {
+        releaseCloseListener = this.onViewClose(() => { releaseCloseListener = null; });
+        EventDispatcher.afterNotifications(repaint);
+      }
+    };
+  }
+
+  /**
    * 登记当前显示期的关闭清理；已关闭或未显示的页面立即清理，阻止迟到子窗挂载。
    * 返回值只解除本项登记，不执行清理；子窗关闭或归属转移后可提前释放父页引用。
    */

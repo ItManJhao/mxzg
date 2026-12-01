@@ -1,7 +1,9 @@
-/** 资源所有权回归：覆盖共享、迟到取消、预制体实例保护及预加载与闲置淘汰的独立持有。 */
+/** 资源所有权回归：覆盖 F8 的设备环境与单图诊断、共享、迟到取消、预制体实例保护和闲置淘汰。 */
 import { strict as assert } from "node:assert";
 import { ResourcePool, ResourceScopeClosed } from "../assets/scripts/framework/assets/ResourcePool";
-import { assetManager, Prefab, Node } from "cc";
+import { assetManager, Prefab, Node, screen, SpriteFrame } from "cc";
+import { setEditorContext } from "./cc-env";
+import { DevelopmentPreview } from "../assets/scripts/app/remake/DevelopmentPreview";
 import { PrefabLoader, PREFAB_IDLE_MS, MAX_IDLE_PREFABS } from "../assets/scripts/framework/assets/PrefabLoader";
 import { GameLog } from "../assets/scripts/core/GameLog";
 import { ResourceAssetsUtils } from "../assets/scripts/framework/assets/ResourceAssetsUtils";
@@ -13,8 +15,101 @@ function deferred<T>() {
   return { promise, resolve };
 }
 
-/** 验证资源作用域的共享与释放，以及预制体缓存的十分钟期限、容量和实例保护。 */
+/** 从 F8 检查实时窗口尺寸和选服图片的引用变化，并验证关闭及正式构建的入口隔离。 */
+async function checkSpriteOwnershipPreview(): Promise<void> {
+  const path = "login/ui/choose-server_spot-normal";
+  const url = new URL("http://localhost:7456/");
+  const keyboard = new EventTarget();
+  const key = Object.assign(new Event("keydown"), { code: "F8" });
+  const preview = new DevelopmentPreview(null, null, () => true);
+  const first = ResourceAssetsUtils.createAssetScope();
+  const second = ResourceAssetsUtils.createAssetScope();
+  const frame = new SpriteFrame();
+  const originalLoad = assetManager.loadBundle;
+  const windowProperty = Object.getOwnPropertyDescriptor(screen, "windowSize")!;
+  let loads = 0;
+  const messages: Array<{ tag: string; message: string; level: string }> = [];
+  const stop = GameLog.shared.subscribe(line => messages.push(line));
+  Object.assign(globalThis, { window: keyboard, location: url });
+  Object.assign(assetManager, { assets: { count: 0 } });
+  assetManager.loadBundle = (name, done) => {
+    loads++;
+    assert.equal(name, "login");
+    done(null, { load: (address, type, reply) => {
+      assert.equal(address, "ui/choose-server_spot-normal/spriteFrame");
+      assert.equal(type, SpriteFrame);
+      reply(null, frame);
+    } });
+  };
+  /** 每次按键应保留总量日志，并给出同一地址当时的独立作用域数量。 */
+  const checkState = (state: string, owners: number) => {
+    messages.length = 0;
+    keyboard.dispatchEvent(key);
+    assert.deepEqual(messages.map(line => line.tag), ["Lifecycle", "SpriteOwnership"]);
+    assert.deepEqual(JSON.parse(messages[1].message), { path, state, owners });
+  };
+  try {
+    await preview.start();
+    keyboard.dispatchEvent(key);
+    assert.deepEqual(messages.map(line => line.tag), ["Lifecycle"]);
+    assert.deepEqual(JSON.parse(messages[0].message).device, {
+      platform: "native", os: "Android", language: "zh-CN", windowPixels: { width: 720, height: 1280 },
+    });
+    Object.defineProperty(screen, "windowSize", { configurable: true, value: { width: 1280, height: 720 } });
+    messages.length = 0;
+    keyboard.dispatchEvent(key);
+    assert.deepEqual(JSON.parse(messages[0].message).device.windowPixels, { width: 1280, height: 720 });
+    Object.defineProperty(screen, "windowSize", {
+      configurable: true, get() { throw new Error("宿主窗口未就绪"); },
+    });
+    messages.length = 0;
+    keyboard.dispatchEvent(key);
+    assert.equal(JSON.parse(messages[0].message).device.windowPixels, null);
+    url.searchParams.set("inspectSprite", path);
+    checkState("untracked", 0);
+    const descriptor = ResourceAssetsUtils.sprite(path);
+    const one = first.load(descriptor);
+    const two = second.load(descriptor);
+    assert.equal(loads, 0, "单图查询未触发引擎加载");
+    checkState("pending", 2);
+    await Promise.all([one, two]);
+    checkState("retained", 2);
+    first.dispose();
+    checkState("retained", 1);
+    second.dispose();
+    checkState("untracked", 0);
+    assert.equal(loads, 1);
+    assert.equal(frame.refCount, 0);
+    url.searchParams.set("inspectSprite", "../bad");
+    messages.length = 0;
+    keyboard.dispatchEvent(key);
+    assert.equal(messages[1]?.tag, "SpriteOwnership");
+    assert.equal(messages[1].level, "warn");
+    preview.dispose();
+    messages.length = 0;
+    keyboard.dispatchEvent(key);
+    assert.equal(messages.length, 0, "关闭预览后解除监听");
+    setEditorContext(false, false);
+    await preview.start();
+    keyboard.dispatchEvent(key);
+    assert.equal(messages.length, 0, "正式构建不注册 F8");
+  } finally {
+    preview.dispose();
+    first.dispose();
+    second.dispose();
+    stop();
+    setEditorContext(false, true);
+    Object.defineProperty(screen, "windowSize", windowProperty);
+    assetManager.loadBundle = originalLoad;
+    Reflect.deleteProperty(assetManager, "assets");
+    Reflect.deleteProperty(globalThis, "window");
+    Reflect.deleteProperty(globalThis, "location");
+  }
+}
+
+/** 验证预览查询、作用域共享与释放，以及预制体缓存的十分钟期限、容量和实例保护。 */
 async function main() {
+  await checkSpriteOwnershipPreview();
   const pending = deferred<object>(); const asset = {};
   let loads = 0, pins = 0, releases = 0;
   const pool = new ResourcePool({ load: async () => { loads++; return pending.promise; },
@@ -42,7 +137,11 @@ async function main() {
   const latePool = new ResourcePool({ load: () => late.promise, retain: () => { latePins++; }, release: () => {} });
   const closed = latePool.createScope();
   const ignored = assert.rejects(closed.load("music"), ResourceScopeClosed);
-  closed.dispose(); late.resolve(asset); await ignored;
+  closed.dispose();
+  assert.deepEqual(latePool.inspect("music"), { state: "pending", owners: 0 });
+  late.resolve(asset);
+  await ignored;
+  assert.deepEqual(latePool.inspect("music"), { state: "untracked", owners: 0 });
   assert.equal(latePins, 0, "late completion must not pin a closed owner's asset");
 
   const shared = deferred<object>(); let sharedPins = 0, sharedReleases = 0, sharedLoads = 0;

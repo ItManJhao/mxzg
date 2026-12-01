@@ -324,7 +324,7 @@ function checkTaskRedDotAnchor(): void {
     assert.deepEqual([ui._contentSize.width, ui._contentSize.height], [26, 26]);
 }
 
-/** 核对默认预览下一档、原高亮与分隔线、滑入边界、满级和关闭清理。 */
+/** 核对权益翻页、富文本、时长和百分比参数，以及满级和关闭清理。 */
 function checkBenefits(): void {
     const root = new Node("VipBenefits");
     const popup = root.addComponent(VipBenefitsView);
@@ -382,6 +382,8 @@ function checkBenefits(): void {
         assert.equal(bindings.currentLabel.string, "已满级");
         assert.equal(bindings.levelLabel.string, "VIP13");
         assert.equal(bindings.next.node.active, false);
+        assert(list.data().some(item => plain(item.text) === "金币挂机收益 +20%"));
+        assert(list.data().some(item => plain(item.text) === "额外挂机时间收益 +12小时"));
         bindings.previous.node.emit(Button.EventType.CLICK);
         assert.equal(bindings.levelLabel.string, "VIP12");
         assert.equal(bindings.currentLabel.string, "已满级");

@@ -2,6 +2,7 @@
  * 铁匠铺精灵图鉴的技能展示转换。目录中的档位与品质取自旧客户端，
  * 技能名称、说明和冷却沿用现有语言及技能配置，不读取玩家的精灵库存。
  */
+import { ConfigTextUtils } from "../../../config/ConfigTextUtils";
 import { GConfig, type HeroSkillRow } from "../../../config/GConfig";
 import { GameConfig } from "../../../config/GameConfig";
 import { GameLog } from "../../../core/GameLog";
@@ -48,7 +49,7 @@ export class SmithSpiritSkillUtils {
         return result;
     }
 
-    /** 按原技能的首次释放与冷却回合选择规则文案，依序填入原语言占位。 */
+    /** 根据技能首次释放和重复冷却选择语言条目，仅将该条目需要的回合数依序填入。 */
     private static cooldown(config: GameConfig, row: HeroSkillRow): string {
         const first = row.initial_round ?? 0;
         const repeat = row.cool_round ?? 0;
@@ -56,9 +57,9 @@ export class SmithSpiritSkillUtils {
             return this.text(config, 41336);
         }
         if (!repeat) {
-            return this.text(config, 41338).replace("%s", String(first));
+            return ConfigTextUtils.format(this.text(config, 41338), first);
         }
-        return this.text(config, 41337).replace("%s", String(first)).replace("%s", String(repeat));
+        return ConfigTextUtils.format(this.text(config, 41337), first, repeat);
     }
 
     /** 复用配置语言，保留换行并移除普通标签无法展示的旧富文本标记。 */

@@ -3,6 +3,7 @@
  * 旧版货架、页签和价格确认由预制体与现有通用商店组件负责。
  */
 import { _decorator, Button, Label, Node, UITransform } from "cc";
+import { DurationUtils } from "../../../core/DurationUtils";
 import { ServerClock } from "../../../core/ServerClock";
 import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";
@@ -192,16 +193,14 @@ export class HeroGodEquipmentShopView extends BaseView<void> {
         this.updateResetLabel(now);
     }
 
-    /** 没有可信时钟时保留正式服每日刷新说明。 */
+    /** 显示距每日限购刷新还剩多久，缺少校准时间或截止时刻时显示每日刷新说明。 */
     private updateResetLabel(now: number | null): void {
         if (now === null || this.visibleReset === 0) {
             this.resetLabel!.string = "每天0点刷新购买次数";
             return;
         }
         const remain = Math.max(0, this.visibleReset - now);
-        const time = [Math.floor(remain / 3600), Math.floor(remain / 60) % 60, remain % 60]
-            .map(part => String(part).padStart(2, "0")).join(":");
-        this.resetLabel!.string = `${time} 后刷新`;
+        this.resetLabel!.string = `${DurationUtils.formatHoursMinutesSeconds(remain)} 后刷新`;
     }
 
     /** 适应可见区，购买货架和面板仍使用同一静态比例。 */

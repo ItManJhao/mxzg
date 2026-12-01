@@ -1,6 +1,6 @@
 /** 竞技场的认证协议入口。服务器决定选敌、积分及发奖，页面只使用冻结的结算和战报。 */
-import { sys } from "cc";
 import { GameConfig } from "../../config/GameConfig";
+import { DevicePreference } from "../../core/DevicePreference";
 import { RequestIdUtils } from "../../core/RequestIdUtils";
 import { ServerClock } from "../../core/ServerClock";
 import { BaseController } from "../../framework/BaseController";
@@ -109,21 +109,21 @@ export class ArenaController extends BaseController {
         }
     }
 
-    /** 返回本机普通竞技场的跳过演出偏好，历史回放仍可完整观看。 */
+    /** 当前赛季挑战次数满足后读取本机跳过演出的选择，历史回放仍可完整观看。 */
     public get skipBattle(): boolean {
         const required = this.skipUnlockCount();
         return required !== null && (ArenaModel.instance.season?.seasonChallenges ?? 0) >= required
-            && sys.localStorage.getItem("mxzg.arena.skipBattle") === "1";
+            && DevicePreference.arenaSkipBattle.read();
     }
 
-    /** 记住现行设置并刷新勾选状态，服务端仍按真实战报结算。 */
+    /** 满足解锁条件后可开启本机跳过演出，设置生效后刷新勾选状态。 */
     public setSkipBattle(skip: boolean): void {
         const required = this.skipUnlockCount();
         if (skip && (required === null || (ArenaModel.instance.season?.seasonChallenges ?? 0) < required)) {
             UIManager.instance.toast(required === null ? "等待竞技场赛季同步" : `本赛季挑战 ${required} 次后可跳过战斗`);
             return;
         }
-        sys.localStorage.setItem("mxzg.arena.skipBattle", skip ? "1" : "0");
+        DevicePreference.arenaSkipBattle.write(skip);
         this.emit("arena.updated", undefined);
     }
 

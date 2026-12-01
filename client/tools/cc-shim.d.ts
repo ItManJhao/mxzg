@@ -193,6 +193,8 @@ declare module "cc" {
   export const sys: {
     isBrowser: boolean;
     platform: string;
+    os: string;
+    languageCode: string;
     Platform: {
       MOBILE_BROWSER: string;
       DESKTOP_BROWSER: string;

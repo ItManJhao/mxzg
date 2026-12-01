@@ -1,5 +1,6 @@
 /** 公会商店弹窗，展示服务端货架和背包公会币。兑换由 GuildController 发送并通过统一资产同步。 */
 import { _decorator, Button, Label, Node, UITransform } from "cc";
+import { DurationUtils } from "../../../core/DurationUtils";
 import { ServerClock } from "../../../core/ServerClock";
 import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";
@@ -115,7 +116,7 @@ export class GuildShopView extends BaseView<GuildShopArgs> {
         this._balance!.string = String(BagModel.instance.quantity(CURRENCY));
     }
 
-    /** 上海周一零点以服务端时间触发重查，未同步时不伪造刷新时间。 */
+    /** 显示当前公会商店的周刷新倒计时，在服务端给定的上海周一零点重查货架。 */
     private tick(): void {
         const shop = GuildModel.instance.shop;
         const now = ServerClock.instance.nowSeconds();
@@ -124,9 +125,7 @@ export class GuildShopView extends BaseView<GuildShopArgs> {
             return;
         }
         const remaining = Math.max(0, shop.resetAtSeconds - now);
-        const time = [Math.floor(remaining / 3600), Math.floor(remaining / 60) % 60, remaining % 60]
-            .map(part => String(part).padStart(2, "0")).join(":");
-        this._reset!.string = `免费刷新 ${time}`;
+        this._reset!.string = `免费刷新 ${DurationUtils.formatHoursMinutesSeconds(remaining)}`;
         const controller = GuildController.instance;
         if (!remaining && !controller.shopBusy && this.requestedReset !== shop.resetAtSeconds) {
             this.requestedReset = shop.resetAtSeconds;

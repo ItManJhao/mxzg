@@ -1,4 +1,4 @@
-/** 选服列表单元格：由 SuperContent 复用，只显示区服数据和转交点击，不管理列表位置。 */
+/** 选服列表格子由 SuperContent 复用，显示区域或服务器的名称、状态和按钮可用性。 */
 import { _decorator, Button, Component, Label, Node, UITransform } from "cc";
 import type { GameServer } from "../ServerSelectionController";
 import { ResManager } from "../../../framework/assets/ResManager";
@@ -23,8 +23,7 @@ export class ServerCellView extends Component {
     /** 格子内部背景，按两列宽度适配。 */
     @property([Node])
     backgrounds: Node[] = [];
-    /** 当前格子的选择回调，复用前解绑，销毁时释放。 */
-    private tap: (() => void) | null = null;
+
     /** 为区服名称附上首次检测或维护状态，便于玩家辨认不可进入的原因。 */
     public static displayName(server: GameServer): string {
         if (server.enabled) {
@@ -33,12 +32,13 @@ export class ServerCellView extends Component {
         return server.name + (server.checking ? "（检测中）" : "（维护）");
     }
 
-    /** 刷新区服实际状态、名称和点击回调，检测中或维护的格子不能选择。 */
-    show(server: GameServer, chosen: boolean, select: () => void, region = false): void {
-        if (!this.button || !this.caption)
+    /** 绘制区域或服务器；区域始终可以切换，检测中或维护的服务器禁用选择按钮。 */
+    show(server: GameServer, chosen: boolean, region: boolean): void {
+        if (!this.button || !this.caption) {
             throw new Error("ChooseServerCell 未绑定按钮或名称");
-        this.button.interactable = server.enabled;
-        this.caption.string = region ? server.name : ServerCellView.displayName(server);
+        }
+        this.button.interactable = region || server.enabled;
+        this.caption.string = region ? server.regionName : ServerCellView.displayName(server);
         this.caption.fontSize = 24;
         this.caption.lineHeight = 30;
         this.caption.node.setScale(1, 1, 1);
@@ -54,27 +54,14 @@ export class ServerCellView extends Component {
             this.selected.active = chosen && !region;
             this.selected.setPosition(width - 16, 72, 0);
         }
-        if (this.role)
+        if (this.role) {
             this.role.active = false;
+        }
         if (this.status) {
             this.status.active = !region;
-            if (!region)
+            if (!region) {
                 ResManager.setSprite(this.status, ["login/ui/choose-server_spot-" + (server.enabled ? "normal" : "disabled")]);
+            }
         }
-        if (this.tap)
-            this.node.off(Button.EventType.CLICK, this.tap);
-        this.tap = () => {
-            if (server.enabled)
-                select();
-        };
-        this.node.on(Button.EventType.CLICK, this.tap);
-    }
-    /** 清空本格点击回调，格子节点仍存在时解除监听。 */
-    onDestroy(): void {
-        const node = this.node;
-        if (this.tap && node?.isValid) {
-            node.off(Button.EventType.CLICK, this.tap);
-        }
-        this.tap = null;
     }
 }

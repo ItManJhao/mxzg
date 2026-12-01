@@ -9,6 +9,7 @@ import { PrefabLoader } from "../../framework/assets/PrefabLoader";
 import { ResourceAssetsUtils } from "../../framework/assets/ResourceAssetsUtils";
 import { RedDotBinding } from "../../framework/ui/RedDotBinding";
 import { ToastManager } from "../../framework/ui/ToastManager";
+import { DeviceInfoUtils } from "../../platform/DeviceInfoUtils";
 import { UIManager } from "../../framework/ui/UIManager";
 import { AccountComposition, type ApplicationAccount } from "./AccountComposition";
 import { ApplicationPages } from "./ApplicationPages";
@@ -133,7 +134,7 @@ export class RemakeApp extends Component {
         });
     }
 
-    /** 账号状态变化后同步根页，主城首屏初始化提醒，揭开后再预载常用玩法资源。 */
+    /** 账号状态变化后同步根页，首屏揭开后预载玩法资源；打开失败时记录设备环境并保留重试入口。 */
     private syncRootRoute(
         model: ApplicationAccount["model"],
         entry: LoginEntry,
@@ -203,7 +204,8 @@ export class RemakeApp extends Component {
                 return;
             }
             if (this.requestedRoute === route) this.requestedRoute = "";
-            GameLog.shared.classified("APP", "error", "RemakeApp", route + " 打开失败：" + String(error));
+            GameLog.shared.classified("APP", "error", "RemakeApp",
+                route + " 打开失败：" + String(error) + " 设备环境 " + JSON.stringify(DeviceInfoUtils.snapshot()));
             if (await this.chrome?.prompt("界面加载失败，请重试", "重试")) this.syncRootRoute(model, entry);
         });
     }

@@ -1,9 +1,9 @@
-/** 主城与角色详情回归：验证真实资料、头像入口、全局操作反馈和关闭清理，不连接数据库。 */
+/** 主城、角色详情与选服回归：验证资料入口、区服列表交互、全局反馈和关闭清理。 */
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 
-import { Button, EditBox, Label, Node, Prefab, Sprite, UITransform, Vec3 } from "cc";
+import { Button, EditBox, Label, Mask, Node, Prefab, Sprite, UITransform, Vec3 } from "cc";
 import { CityChatDrag } from "../assets/scripts/features/city/ui/CityChatDrag";
 import { RemakeHomeView } from "../assets/scripts/features/home/ui/RemakeHomeView";
 import { RoleProfileView } from "../assets/scripts/features/account/ui/RoleProfileView";
@@ -17,6 +17,8 @@ import { RoleController } from "../assets/scripts/features/account/RoleControlle
 import { UIManager } from "../assets/scripts/framework/ui/UIManager";
 import { UIRegistry } from "../assets/scripts/framework/ui/UIRegistry";
 import { UILayer } from "../assets/scripts/framework/ui/UILayer";
+import { SuperContent, SuperLayout } from "../assets/scripts/framework/ui/SuperContent";
+import { SuperScroll } from "../assets/scripts/framework/ui/SuperScroll";
 import { CityChromeView } from "../assets/scripts/features/city/ui/CityChromeView";
 import { GameRedDotKey } from "../assets/scripts/features/common/utils/GameRedDotKey";
 import { PrefabLoader } from "../assets/scripts/framework/assets/PrefabLoader";
@@ -87,6 +89,89 @@ function fixture() {
   chrome.experienceFill = new Node("ExperienceFill").addComponent(Sprite);
   chrome.avatar=new Node("Avatar");chrome.avatar.addComponent(Button);
   return { home, city, chrome, profile, settings };
+}
+
+/** 使用实际列表和区服格子，在引擎替身中验证重绘与复用后的点击。 */
+function makeServerPickerScroll(): SuperScroll {
+  const host = new Node("Scroll");
+  const port = new Node("view");
+  const content = new Node("content");
+  port.parent = host;
+  content.parent = port;
+  for (const node of [host, port, content]) {
+    const transform = node.addComponent(UITransform);
+    transform.setContentSize(360, 216);
+    transform.setAnchorPoint(0, 1);
+  }
+  port.addComponent(Mask);
+  const makeCell = () => {
+    const cell = new Node("ServerCellView");
+    cell.addComponent(UITransform).setContentSize(360, 72);
+    const view = cell.addComponent(ServerCellView);
+    view.button = cell.addComponent(Button);
+    const caption = new Node("Caption");
+    caption.parent = cell;
+    view.caption = caption.addComponent(Label);
+    return cell;
+  };
+  const list = content.addComponent(SuperContent);
+  list.layoutType = SuperLayout.Vertical;
+  list.cellPrefab = Object.assign(new Prefab(), { data: makeCell(), _instantiate: makeCell });
+  const scroll = host.addComponent(SuperScroll);
+  scroll.content = content;
+  scroll.onEnable();
+  return scroll;
+}
+
+/** 在两列真实控件上点击，覆盖维护服、同格换绑、关窗后输入和再次打开的投递次数。 */
+async function checkServerPicker(): Promise<void> {
+  const servers = [
+    { id: "a1", regionId: "a", regionName: "一区", name: "一服", enabled: true },
+    { id: "b1", regionId: "b", regionName: "二区", name: "二服", enabled: false },
+  ];
+  const saved: string[] = [];
+  const selection = new ServerSelectionController({
+    catalog: async () => servers,
+    probePersonalServer: async () => { throw new Error("同实例区服不需要个人服探测"); },
+  }, id => saved.push(id));
+  await selection.load();
+  const picker = new Node("Picker").addComponent(ServerPickerView);
+  picker.closeButton = new Node("Close").addComponent(Button);
+  const regions = picker.regionScroll = makeServerPickerScroll();
+  const entries = picker.serverScroll = makeServerPickerScroll();
+  let closeRequests = 0;
+  picker.close = () => { closeRequests++; };
+  picker.runOpen(selection);
+  const region = regions.list.node.children.find(node => node.getComponent(ServerCellView)!.caption!.string === "二区")!;
+  const entry = entries.list.node.children[0];
+  const cell = entry.getComponent(ServerCellView)!;
+  assert.equal(cell.caption!.string, "一服");
+  region.emit(Button.EventType.CLICK);
+  assert.equal(entries.list.node.children[0], entry, "切换区域后复用同一节点");
+  assert.equal(cell.caption!.string, "二服（维护）");
+  assert.equal(cell.button!.interactable, false);
+  entry.emit(Button.EventType.CLICK);
+  assert.deepEqual(saved, [], "维护服不能提交选择");
+  assert.equal(closeRequests, 0);
+  servers[1] = { ...servers[1], id: "b2", name: "新二服", enabled: true };
+  await selection.load();
+  assert.equal(cell.caption!.string, "新二服");
+  entry.emit(Button.EventType.CLICK);
+  assert.deepEqual(saved, ["b2"], "格子换绑后只提交一次当前区服");
+  assert.equal(closeRequests, 1);
+  picker.runClose();
+  entry.emit(Button.EventType.CLICK);
+  assert.deepEqual(saved, ["b2"], "关闭后保留下来的格子不再提交选择");
+  servers[1] = { ...servers[1], name: "重开二区" };
+  await selection.load();
+  assert.equal(cell.caption!.string, "新二服", "关闭后停止订阅目录");
+  picker.runOpen(selection);
+  picker.runOpen(selection);
+  assert.equal(cell.caption!.string, "重开二区");
+  entry.emit(Button.EventType.CLICK);
+  assert.deepEqual(saved, ["b2", "b2"], "同一实例再次打开只提交一次选择");
+  assert.equal(closeRequests, 2);
+  picker.runClose();
 }
 
 /** 回归个人空间整块徽章的点击次数、关窗重置和真实挂点。 */
@@ -586,22 +671,7 @@ async function main() {
   model.replace({busy:false,error:"",role:{id:"after-destroy",nickname:"已销毁",level:1,gold:0,diamonds:0}});
   assert.equal(teardown.profile.nickname!.string, beforeDestroy, "直接销毁时也必须退订角色更新");
   controller.dispose();
-  // 选服真实数据分组与选择由页面处理，列表排列留给 SuperContent。
-  const servers=[{id:"a1",regionId:"a",regionName:"一区",name:"一服",enabled:true},{id:"b1",regionId:"b",regionName:"二区",name:"二服",enabled:true}];
-  const selection = new ServerSelectionController({
-    catalog: async () => servers,
-    probePersonalServer: async () => { throw new Error("同实例区服不需要个人服探测"); },
-  }, () => {});
-  await selection.load();
-  const picker=new Node("Picker").addComponent(ServerPickerView);
-  picker.closeButton=new Node("Close").addComponent(Button);
-  const groups: Array<{row:any,tap:()=>void}> = [], entries: Array<{row:any,tap:()=>void}> = [];
-  class CellFixture extends ServerCellView { destination:any[]=[]; show(row:any,_chosen:boolean,tap:()=>void):void{this.destination.push({row,tap});} }
-  const makeList=(destination:any[])=>({validateBindings:()=>{},toStart:()=>{},list:{setData:(rows:any[],render:Function)=>{destination.length=0;for(const row of rows){const n=new Node("Cell");const c=n.addComponent(CellFixture);c.destination=destination;render(n,row);}}}});
-  picker.regionScroll=makeList(groups) as any;picker.serverScroll=makeList(entries) as any;
-  picker.runOpen(selection);assert.equal(groups.length,2);assert.equal(entries[0].row.id,"a1");
-  groups[1].tap();assert.equal(entries[0].row.id,"b1");entries[0].tap();assert.equal(selection.selected?.id,"b1");
-  picker.runClose();const oldRow=entries[0];await selection.load();assert.equal(entries[0],oldRow,"关闭选服后不再渲染");
+  await checkServerPicker();
   const serverPrefab=JSON.parse(readFileSync("client/assets/bundles/module/login/prefabs/ServerPickerView.prefab","utf8"));
   assert(!serverPrefab.some((r:any)=>r.__type__==="cc.ScrollView"),"选服不再使用原生 ScrollView");
   const pickerBinding=serverPrefab.find((r:any)=>r.serverScroll&&r.regionScroll);

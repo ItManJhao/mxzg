@@ -7,6 +7,8 @@ import {GameLog} from "../core/GameLog";
 type Stop = () => void;
 let batchDepth = 0;
 const notifications = new Set<() => void>();
+/** 读取多个 Model 的显示回调；本批所有业务通知交付完后，每个稳定回调执行一次。 */
+const pendingRefreshes = new Set<() => void>();
 let flushing = false;
 
 /** 功能模块通过类型扩展声明事件名和负载，框架不反向导入功能代码。 */
@@ -36,14 +38,28 @@ export class EventDispatcher {
         }
     }
 
-    /** 依次交付已提交通知；监听异常不阻断其他通知，重入通知进入后续批次。 */
+    /** 在当前同步批次的业务通知交付后刷新显示；相同回调合并，独立调用在返回前完成。 */
+    public static afterNotifications(refresh: () => void): void {
+        pendingRefreshes.add(refresh);
+        if (!batchDepth) {
+            EventDispatcher.flush();
+        }
+    }
+
+    /** 先排尽业务通知及其重入交付，再执行本批显示刷新；单项失败仍继续交付其他项。 */
     private static flush(): void {
         if (flushing) {
             return;
         }
         flushing = true;
         try {
-            while (notifications.size) {
+            while (notifications.size || pendingRefreshes.size) {
+                if (!notifications.size) {
+                    // 一次只取一个绘制：它若触发新的业务通知，下一页绘制前先完成这些交付。
+                    const refresh = pendingRefreshes.values().next().value!;
+                    pendingRefreshes.delete(refresh);
+                    notifications.add(refresh);
+                }
                 const pending = Array.from(notifications);
                 notifications.clear();
                 for (const notify of pending) {

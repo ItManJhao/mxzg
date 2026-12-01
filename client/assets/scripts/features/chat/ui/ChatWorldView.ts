@@ -2,9 +2,10 @@
  * 主城六频道聊天窗口。根据 ChatModel 展示当前会话，发言、历史和已读交给 ChatController。
  * Prefab 保存页签、输入栏、表情和三个裁切列表，窗口只保留草稿及好友侧栏的展示选择。
  */
-import { _decorator, Button, Label, Node, RichText, ScrollView, SpriteAtlas, SpriteFrame, sys, UITransform, Vec2 } from "cc";
+import { _decorator, Button, Label, Node, RichText, ScrollView, SpriteAtlas, SpriteFrame, UITransform, Vec2 } from "cc";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
+import { DevicePreference } from "../../../core/DevicePreference";
 import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { RedDotBinding } from "../../../framework/ui/RedDotBinding";
@@ -45,8 +46,6 @@ const BODY_WIDTH = { public: 386, private: 276, system: 424 };
 const EDGE_DISTANCE = 24;
 /** 一组旧表情图。 */
 const EMOJI_COUNT = 24;
-/** 全服开关为本机界面偏好，首次打开默认关闭。 */
-const GLOBAL_PREFERENCE = "mxzg.remake.chat.global.enabled";
 /** 仅原公告配置中已接入的游戏内跳转可以生成链接。 */
 const NOTICE_DESTINATIONS: Readonly<Partial<Record<number, ChatNoticeDestination>>> = { 1: "clan", 171: "battle", 172: "tower" };
 
@@ -143,7 +142,7 @@ export class ChatWorldView extends BaseView<ChatWorldViewArgs> {
     /** 单行编辑允许的 UTF‑16 单元数，打开窗口时读取原策划长度。 */
     private draftLimit = 0;
 
-    /** 校验布局，回到默认频道或导航指定的私聊对象。 */
+    /** 校验布局，恢复本机收听选择并打开默认频道或导航指定的私聊对象。 */
     public onOpen(args: ChatWorldViewArgs): void {
         super.onOpen(args);
         if (!args.account || !this.panel || !this.rows || !this.privateRows || !this.systemRows || !this.friendRows
@@ -157,7 +156,7 @@ export class ChatWorldView extends BaseView<ChatWorldViewArgs> {
         }
         this.readComposerRules();
         this.opened = true;
-        this.globalEnabled = this.readGlobalPreference();
+        this.globalEnabled = DevicePreference.globalChat.read();
         for (const rows of this.lists()) {
             rows.validateBindings();
         }
@@ -604,23 +603,10 @@ export class ChatWorldView extends BaseView<ChatWorldViewArgs> {
         this.emojiPanel!.active = false;
     }
 
-    /** 读取本机收听偏好，存储不可用时仍可以用当前窗口操作开关。 */
-    private readGlobalPreference(): boolean {
-        try {
-            return sys.localStorage.getItem(GLOBAL_PREFERENCE) === "1";
-        } catch {
-            return false;
-        }
-    }
-
-    /** 切换全服本地收听，关闭时停止读取和已读，打开后按既有游标补齐。 */
+    /** 记住本机全服收听选择，关闭时停止读取和已读，打开后按既有游标补齐。 */
     private toggleGlobal = (): void => {
         this.globalEnabled = !this.globalEnabled;
-        try {
-            sys.localStorage.setItem(GLOBAL_PREFERENCE, this.globalEnabled ? "1" : "0");
-        } catch {
-            // 隐私模式限制存储时，本窗的收听开关仍生效。
-        }
+        DevicePreference.globalChat.write(this.globalEnabled);
         this.syncChannel();
         UIManager.instance.toast(this.globalEnabled ? "已开启全服频道" : "已关闭全服频道");
     };

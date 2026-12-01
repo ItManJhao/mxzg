@@ -3,6 +3,7 @@
  * 查看物品及购买份数使用项目通用窗口，兑换只交给试炼商店控制器。
  */
 import { _decorator, Button, Label, Node, UITransform } from "cc";
+import { DurationUtils } from "../../../core/DurationUtils";
 import { ServerClock } from "../../../core/ServerClock";
 import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";
@@ -107,7 +108,7 @@ export class TrialShopView extends BaseView<void> {
         this._balance!.string = String(BagModel.instance.quantity(CURRENCY));
     }
 
-    /** 用校准服务器秒显示剩余总小时，到期且没有订单时读取下一期。 */
+    /** 展示服务端周货架的剩余总小时，到期且商店空闲时读取下一期。 */
     private tick(): void {
         const shop = TrialShopModel.instance.snapshot;
         const now = ServerClock.instance.nowSeconds();
@@ -116,9 +117,7 @@ export class TrialShopView extends BaseView<void> {
             return;
         }
         const remaining = Math.max(0, shop.refreshAt - now);
-        const time = [Math.floor(remaining / 3600), Math.floor(remaining / 60) % 60, remaining % 60]
-            .map(value => String(value).padStart(2, "0")).join(":");
-        this._reset!.string = `免费刷新 ${time}`;
+        this._reset!.string = `免费刷新 ${DurationUtils.formatHoursMinutesSeconds(remaining)}`;
         const controller = TrialShopController.instance;
         if (!remaining && !controller.busy && this.requestedRefresh !== shop.refreshAt) {
             this.requestedRefresh = shop.refreshAt;

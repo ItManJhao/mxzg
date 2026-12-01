@@ -114,19 +114,26 @@ const nodeScopes = new WeakMap<Node, AssetScope>();
 let residentScope: AssetScope | null = null;
 /** 资源生命周期入口：动态旧路径统一转换描述，禁止业务直接调用引擎加载器。 */
 export class ResourceAssetsUtils {
-    /** 创建拥有者作用域；关闭拒绝迟到结果并释放持有，可在同一作用域重试失败请求。 */
+    /** 创建资源拥有者；描述和路径沿同一加载键合并。关闭时释放持有，仍可在开放作用域重试失败请求。 */
     public static createAssetScope(): AssetScope {
         const scope = pool.createScope();
         return {
-            load: <K extends ResourceKind>(descriptor: ResourceDescriptor<K>) => scope.load(JSON.stringify({
-                bundle: descriptor.bundle,
-                loadPath: descriptor.loadPath,
-                type: descriptor.type,
-                ...(!descriptor.loadPath ? { uuid: descriptor.uuid } : {})
-            })) as Promise<ResourceAssetMap[K]>,
-            loadPath: <K extends keyof ResourceAssetMap>(path: string, type: K) => scope.load(JSON.stringify(ResourceAssetsUtils.address(path, type))) as Promise<ResourceAssetMap[K]>,
+            load: <K extends ResourceKind>(descriptor: ResourceDescriptor<K>) =>
+                scope.load(ResourceAssetsUtils.poolKey(descriptor)) as Promise<ResourceAssetMap[K]>,
+            loadPath: <K extends ResourceKind>(path: string, type: K) =>
+                scope.load(ResourceAssetsUtils.poolKey(ResourceAssetsUtils.address(path, type))) as Promise<ResourceAssetMap[K]>,
             dispose: () => scope.dispose(),
         };
+    }
+
+    /** 获取加载与诊断共用的资源池键；有包内路径时按路径归并，只有纯 UUID 地址才计入 UUID。 */
+    private static poolKey(address: Pick<ResourceDescriptor, "bundle" | "loadPath" | "type"> & { uuid?: string }): string {
+        return JSON.stringify({
+            bundle: address.bundle,
+            loadPath: address.loadPath,
+            type: address.type,
+            ...(!address.loadPath ? { uuid: address.uuid } : {}),
+        });
     }
 
     /** 从包名、包内路径和类型创建加载目标，不推测包的物理分组或维护资源清单。
@@ -163,6 +170,11 @@ export class ResourceAssetsUtils {
     /** 返回唯一类型化池统计；不把资源数冒充纹理显存或JS堆大小。 */
     public static snapshot(): ReturnType<typeof pool.snapshot> {
         return pool.snapshot();
+    }
+
+    /** 以赋图时的逻辑地址读取图片作用域持有数和加载状态；地址不含扩展名及 /spriteFrame 后缀。 */
+    public static inspectSprite(path: string): ReturnType<typeof pool.inspect> {
+        return pool.inspect(ResourceAssetsUtils.poolKey(ResourceAssetsUtils.sprite(path)));
     }
 
     /**

@@ -1,5 +1,5 @@
 /**
- * 开发验收入口：管理登录后的 GM 菜单和只读试战，Creator 另外提供热键及本机技能样本。
+ * 开发验收入口：管理登录后的 GM 菜单和只读试战，Creator 另外提供生命周期、单图引用诊断及本机技能样本。
  * 角色切换与应用销毁时统一回收开发浮窗和战报演示。
  */
 import {Node} from "cc";
@@ -18,6 +18,7 @@ import { ConfirmView } from "../../features/common/ui/ConfirmView";
 import { RewardUtils } from "../../features/reward/utils/RewardUtils";
 import type { RewardNotice } from "../../features/reward/data/RewardNoticeData";
 import { GameProtocolCodecUtils } from "../../platform/GameProtocolCodecUtils";
+import { DeviceInfoUtils } from "../../platform/DeviceInfoUtils";
 import { GameConfig } from "../../config/GameConfig";
 import { GConfig } from "../../config/GConfig";
 import { RemakeConfigUtils } from "../../config/RemakeConfigUtils";
@@ -35,10 +36,14 @@ import {TrackedTimers} from "../../framework/TrackedTimers";
 const REPLAY_RESOURCE_ROOT = "http://127.0.0.1:19091/";
 
 export class DevelopmentPreview {
-    /** 开发诊断按键监听，销毁时解除，不在正式构建注册。 */
+    /** 开发按键监听；F8 打印总量，URL 指定图片时另查该图的持有情况，销毁时解除。 */
     private readonly diagnosticKey = (event: KeyboardEvent) => {
         if (event.code === "F8") {
             this.reportLifecycle();
+            const path = typeof location === "undefined" ? null : new URLSearchParams(location.search).get("inspectSprite");
+            if (path !== null) {
+                this.reportSpriteOwnership(path);
+            }
         }
         if (event.code === "F7" && !event.repeat && this.idleChestPreviewEnabled()) {
             event.preventDefault();
@@ -526,14 +531,25 @@ export class DevelopmentPreview {
         this.replayCleanup = null;
     }
 
-    /** 输出本次真实计数；应用缓存、引擎资产、受管监听和原生计时器分别观察。 */
+    /** 在 F8 日志中记录当前显示环境及应用缓存、引擎资产、受管监听和计时器的实时计数。 */
     public reportLifecycle(): void {
         GameLog.shared.classified("DEV", "info", "Lifecycle", JSON.stringify({
+            device: DeviceInfoUtils.snapshot(),
             assets: ResourceAssetsUtils.snapshot(), prefabs: PrefabLoader.prefabCacheSnapshot(),
             ui: UIManager.instance.snapshot(), events: EventDispatcher.instance.snapshot(),
             scopedSubscriptions: EventScope.snapshot(), nativeTimers: TrackedTimers.snapshot(),
             engineAssets: assetManager.assets.count,
         }));
+    }
+
+    /** 从预览 URL 取得的单图地址只用于查询现有资源池，地址格式错误时在开发日志中提示。 */
+    private reportSpriteOwnership(path: string): void {
+        try {
+            const ownership = ResourceAssetsUtils.inspectSprite(path);
+            GameLog.shared.classified("DEV", "info", "SpriteOwnership", JSON.stringify({ path, ...ownership }));
+        } catch (error) {
+            GameLog.shared.classified("DEV", "warn", "SpriteOwnership", String(error));
+        }
     }
 
     /** 先取消演示，再关闭目录、撤销注册，避免迟到窗口污染下一应用。 */

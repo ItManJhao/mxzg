@@ -1,8 +1,9 @@
-/** 选服弹窗：UIManager 管理生命周期，SuperScroll 管理区域和服务器列表；只转交选择，不发登录协议。 */
+/** 选服弹窗由 UIManager 管理，订阅区服目录，并按两张 SuperScroll 列表的当前条目处理选择。 */
 import { _decorator, Button, Node, view as ccView } from "cc";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
+import { SuperContent } from "../../../framework/ui/SuperContent";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import type { ServerSelectionController, GameServer } from "../ServerSelectionController";
@@ -30,7 +31,7 @@ export class ServerPickerView extends BaseView<ServerSelectionController> {
     /** 本次打开的监听注销函数；重复打开前和关闭时成对清理。 */
     private stops: Array<() => void> = [];
 
-    /** 绑定真实选服状态与内容按钮；内容在完整Prefab中，共享模态由UIManager按ViewSpec处理。 */
+    /** 打开或更新本窗参数时，重新订阅区服目录、两张列表的选择事件和窗口尺寸。 */
     onOpen(selection?: ServerSelectionController): void {
         if (!selection || !this.serverScroll || !this.regionScroll || !this.closeButton) {
             throw new Error("选服预制体或数据未绑定");
@@ -40,6 +41,8 @@ export class ServerPickerView extends BaseView<ServerSelectionController> {
         this.region = selection.selected?.regionId || selection.servers[0]?.regionId || "";
         this.serverScroll.validateBindings();
         this.regionScroll.validateBindings();
+        this.bindSelection(this.regionScroll, this.onSelectRegion);
+        this.bindSelection(this.serverScroll, this.onSelectServer);
         const dismiss = () => this.close();
         const closeNode = this.closeButton.node;
         closeNode.on(Button.EventType.CLICK, dismiss);
@@ -55,6 +58,17 @@ export class ServerPickerView extends BaseView<ServerSelectionController> {
         this.paint();
     }
 
+    /** 在列表上接收当前格子的选择，将解绑登记在本次显示期，格子复用时沿用同一个监听。 */
+    private bindSelection(scroll: SuperScroll, listener: (row: GameServer) => void): void {
+        const content = scroll.list.node;
+        content.on(SuperContent.SELECT_ITEM, listener, this);
+        this.stops.push(() => {
+            if (content.isValid) {
+                content.off(SuperContent.SELECT_ITEM, listener, this);
+            }
+        });
+    }
+
     /** 适配窗口整体比例与位置，列表格子交给SuperScroll，共享模态由UIManager独立适配。 */
     private fit(): void {
         const { width, height } = ccView.getVisibleSize();
@@ -63,33 +77,47 @@ export class ServerPickerView extends BaseView<ServerSelectionController> {
         this.node.setPosition(-307 * scale, -399 * scale, 0);
     }
 
-    /** 依据真实列表更新两列，布局和节点复用交给 SuperContent。 */
+    /** 根据区服目录绘制区域和所选区域的服务器；目录刷新时保留仍存在的区域。 */
     private paint(): void {
         const selection = this.args;
-        if (!selection) return;
+        if (!selection) {
+            return;
+        }
         const regions = Array.from(new Map(selection.servers.map(row => [row.regionId, row])).values());
-        if (!regions.some(row => row.regionId === this.region)) this.region = regions[0]?.regionId || "";
+        if (!regions.some(row => row.regionId === this.region)) {
+            this.region = regions[0]?.regionId || "";
+        }
         this.regionScroll!.list.setData(regions, (node, row) => {
-            this.paintCell(node, { ...row, name: row.regionName, enabled: true }, this.region === row.regionId, () => {
-                this.region = row.regionId;
-                this.paint();
-                this.serverScroll!.toStart();
-            }, true);
+            this.paintCell(node, row, this.region === row.regionId, true);
         });
         const servers = selection.servers.filter(row => row.regionId === this.region);
         this.serverScroll!.list.setData(servers, (node, row) => {
-            this.paintCell(node, row, selection.selected?.id === row.id, () => {
-                selection.choose(row.id);
-                this.close();
-            }, false);
+            this.paintCell(node, row, selection.selected?.id === row.id, false);
         });
     }
 
-    /** 向复用格子传递显示内容和选择回调，不设置格子坐标或 content 高度。 */
-    private paintCell(node: Node, server: GameServer, selected: boolean, tap: () => void, region: boolean): void {
+    /** 把当前条目和列类型交给格子绘制。 */
+    private paintCell(node: Node, server: GameServer, selected: boolean, region: boolean): void {
         const cell = node.getComponent(ServerCellView);
-        if (!cell) throw new Error("ServerCellView 预制体缺少格子脚本");
-        cell.show(server, selected, tap, region);
+        if (!cell) {
+            throw new Error("ServerCellView 预制体缺少格子脚本");
+        }
+        cell.show(server, selected, region);
+    }
+
+    /** 切换到点击的区域，并把服务器列表滚回起点。 */
+    private onSelectRegion(row: GameServer): void {
+        this.region = row.regionId;
+        this.paint();
+        this.serverScroll!.toStart();
+    }
+
+    /** 提交本次选择的已开放服务器，成功后关闭选服窗。 */
+    private onSelectServer(row: GameServer): void {
+        if (this.args && row.enabled) {
+            this.args.choose(row.id);
+            this.close();
+        }
     }
 
     /** 清理本窗参数、按钮与列表订阅；共享模态由UIManager转交下层窗口或隐藏复用。 */

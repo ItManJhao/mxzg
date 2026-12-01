@@ -10,6 +10,8 @@ import { spawnSync } from "node:child_process";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const output = resolve(root, "client/temp/project-checks");
 const suites = [
+  ["device-preferences", "ts", "client/tools/device-preferences-check.ts"],
+  ["config-text", "ts", "client/tools/config-text-check.ts"],
   ["gm", "ts", "client/tools/gm-check.ts"],
   ["skill-audit-view", "ts", "client/tools/skill-audit-view-check.ts"],
   ["skill-replay-server", "node", "tools/test_skill_replay_server.cjs"],

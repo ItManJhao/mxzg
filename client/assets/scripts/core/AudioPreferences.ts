@@ -2,14 +2,10 @@
  * 本机音频设置：设置窗读取和更新音乐、音效偏好，场景和演出沿用各自的音源。
  * 音乐开关立即作用于当前背景音乐，音效开关控制后续播放，设置随设备保留。
  */
-import { sys, type AudioSource } from "cc";
-import { GameLog } from "./GameLog";
+import type { AudioSource } from "cc";
+import { DevicePreference } from "./DevicePreference";
 
 export class AudioPreferences {
-    /** 旧版默认开启。首次访问从设备读取，此后直接使用当前进程的选择。 */
-    private static music: boolean | undefined;
-    /** 旧版默认开启。后续请求播放音效时读取，既有短音效按原时长结束。 */
-    private static effects: boolean | undefined;
     /** 当前场景持有的背景音源。关闭音乐时保留音源，离开场景时由播放方解除。 */
     private static currentMusic: AudioSource | null = null;
 
@@ -17,23 +13,22 @@ export class AudioPreferences {
     private constructor() {
     }
 
-    /** 获取本机背景音乐的选择。 */
+    /** 获取本机背景音乐开关，首次读取后复用本次运行的选择。 */
     public static get musicEnabled(): boolean {
-        return this.music ??= this.read("mxzg.audio.music");
+        return DevicePreference.music.current;
     }
 
-    /** 获取本机音效的选择。 */
+    /** 获取本机音效开关，多个短音效共用当前选择。 */
     public static get effectsEnabled(): boolean {
-        return this.effects ??= this.read("mxzg.audio.effects");
+        return DevicePreference.effects.current;
     }
 
-    /** 保存音乐选择，立即启停当前场景的背景音乐。 */
+    /** 应用本机音乐选择，立即启停当前场景的背景音乐。 */
     public static setMusicEnabled(enabled: boolean): void {
         if (this.musicEnabled === enabled) {
             return;
         }
-        this.music = enabled;
-        this.write("mxzg.audio.music", enabled);
+        DevicePreference.music.write(enabled);
         const source = this.currentMusic;
         if (source?.isValid) {
             if (enabled) {
@@ -44,10 +39,9 @@ export class AudioPreferences {
         }
     }
 
-    /** 保存短音效选择，从下一次申请播放起应用。 */
+    /** 更新设备音效偏好，从下一次申请播放起应用。 */
     public static setEffectsEnabled(enabled: boolean): void {
-        this.effects = enabled;
-        this.write("mxzg.audio.effects", enabled);
+        DevicePreference.effects.write(enabled);
     }
 
     /** 接管已经绑定音频的背景音源。关闭设置时仍登记，便于玩家开启后播放。 */
@@ -78,25 +72,6 @@ export class AudioPreferences {
     public static playEffect(source: AudioSource): void {
         if (this.effectsEnabled) {
             source.play();
-        }
-    }
-
-    /** 读取当前设备选项。存储不可用时仍可在本次运行调整音乐和音效。 */
-    private static read(key: string): boolean {
-        try {
-            return sys.localStorage.getItem(key) !== "false";
-        } catch (error) {
-            GameLog.shared.warnOnce("PLATFORM", "AudioPreferences", "READ", String(error));
-            return true;
-        }
-    }
-
-    /** 持久化设备选项，失败不影响已生效的当前选择。 */
-    private static write(key: string, enabled: boolean): void {
-        try {
-            sys.localStorage.setItem(key, String(enabled));
-        } catch (error) {
-            GameLog.shared.warnOnce("PLATFORM", "AudioPreferences", "WRITE", String(error));
         }
     }
 }

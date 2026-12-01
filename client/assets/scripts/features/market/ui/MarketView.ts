@@ -1,5 +1,6 @@
 /** 主城普通市场页面。货架、价格和刷新次数来自市场 Model，物品详情沿用背包只读窗口。 */
 import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
+import { DurationUtils } from "../../../core/DurationUtils";
 import { ServerClock } from "../../../core/ServerClock";
 import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { ResManager } from "../../../framework/assets/ResManager";
@@ -163,14 +164,13 @@ export class MarketView extends BaseView<void> {
             || this.refreshDeadlineReached());
     }
 
-    /** 到期只重新请求一次资格，倒计时不自行增加免费次数。 */
+    /** 展示免费刷新的剩余时长，免费或付费资格到期后只请求一次最新货架。 */
     private tick(): void {
         const state = MarketModel.instance.snapshot;
         const now = ServerClock.instance.nowSeconds();
         const nextFree = state?.nextFreeRefreshAt ?? 0;
         const remaining = now !== null && nextFree ? Math.max(0, nextFree - now) : 0;
-        this._countdownLabel!.string = [Math.floor(remaining / 3600), Math.floor(remaining / 60) % 60, remaining % 60]
-            .map(part => String(part).padStart(2, "0")).join(":");
+        this._countdownLabel!.string = DurationUtils.formatHoursMinutesSeconds(remaining);
         if (!state || now === null || MarketController.instance.busy) {
             return;
         }

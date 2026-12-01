@@ -3,6 +3,7 @@
  * 翻页和滚动仅改变本窗的展示；不发协议，也不激活预览中的权益。
  */
 import { _decorator, Button, Label, Node, UITransform } from "cc";
+import { ConfigTextUtils } from "../../../config/ConfigTextUtils";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
 import { EventDispatcher } from "../../../framework/EventDispatcher";
@@ -118,7 +119,7 @@ export class VipBenefitsView extends BaseView {
         this.slide = null;
     }
 
-    /** 按旧配置分组显示解锁和数值权益，保留高亮，秒数按小时显示。 */
+    /** 解锁类权益原样显示，数值类填入配置值，时长类先换算成小时；保留原文高亮和分组。 */
     private render = (): void => {
         const current = VipModel.instance.state;
         if (!current) {
@@ -136,7 +137,9 @@ export class VipBenefitsView extends BaseView {
             const amount = values[row.key as keyof typeof values]!;
             const value = row.type === 3 ? amount / 3600 : amount;
             const template = config.requireConfig(GConfig.Language, row.text).value ?? "";
-            const text = template.replace(/%[dg]/g, String(value)).replace(/%%/g, "%");
+            const text = row.type === 2 || row.type === 3
+                ? ConfigTextUtils.format(template, value)
+                : template;
             const next = rows[index + 1];
             return {
                 text: ItemDetailUtils.richText(text),

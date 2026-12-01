@@ -1,9 +1,11 @@
-/** 启动、取消、独立提示与资源结束后的行为检查；渲染仍由Creator验收。 */
+/** 启动与取消、根页失败诊断、独立提示和资源结束后的行为检查；渲染由 Creator 验收。 */
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { createdNodes, director, Director, Node, Overflow, UIOpacity, UITransform } from "cc";
 import { StartupFlowUtils, StartupCancelled } from "../assets/scripts/app/remake/StartupFlowUtils";
 import { RemakeApp } from "../assets/scripts/app/remake/RemakeApp";
+import { LoginEntry } from "../assets/scripts/app/remake/LoginEntry";
+import { GameLog } from "../assets/scripts/core/GameLog";
 import { AccountComposition } from "../assets/scripts/app/remake/AccountComposition";
 import { ApplicationModules } from "../assets/scripts/app/remake/ApplicationModules";
 import { UIManager } from "../assets/scripts/framework/ui/UIManager";
@@ -84,9 +86,43 @@ async function checkFirstHomeRedDot(): Promise<void> {
   }
 }
 
+/** 从主城打开失败路径检查日志保留原始错误和设备环境，用户仍能收到重试提示。 */
+async function checkHomeFailureContext(): Promise<void> {
+  const app: any = new RemakeApp();
+  const entry = new LoginEntry();
+  entry.confirm();
+  const messages: string[] = [];
+  const prompts: string[] = [];
+  const stop = GameLog.shared.subscribe(line => {
+    if (line.tag === "RemakeApp" && line.level === "error") {
+      messages.push(line.message);
+    }
+  });
+  try {
+    app.alive = app.started = true;
+    app.openRootPage = async () => { throw new Error("测试主城组件缺失"); };
+    app.chrome = {
+      show() {}, setStage() {}, setRatio() {},
+      prompt: async (_message: string, button: string) => { prompts.push(button); return false; },
+    };
+    app.syncRootRoute({ snapshot: { busy: false, role: { level: 1 } } }, entry);
+    await new Promise<void>(resolve => setImmediate(resolve));
+    assert.equal(messages.length, 1);
+    assert.match(messages[0], /remake-home.*测试主城组件缺失/);
+    assert.match(messages[0], /"windowPixels":\{"width":720,"height":1280\}/);
+    assert.deepEqual(prompts, ["重试"]);
+  } finally {
+    stop();
+    app.chrome = null;
+    app.onDestroy();
+  }
+}
+
+/** 顺序运行启动、路由、资源和生命周期的行为检查。 */
 async function main() {
   await checkModuleLifecycle();
   await checkFirstHomeRedDot();
+  await checkHomeFailureContext();
   const restore = deferred();
   const events: string[] = []; const ratios: number[] = [];
   let lateProgress!: (done: number, total: number) => void;

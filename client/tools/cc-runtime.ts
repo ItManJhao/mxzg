@@ -5,6 +5,8 @@
 export const sys = {
   isBrowser: false,
   platform: "native",
+  os: "Android",
+  languageCode: "zh-CN",
   Platform: {
     MOBILE_BROWSER: "mobile-browser",
     DESKTOP_BROWSER: "desktop-browser",

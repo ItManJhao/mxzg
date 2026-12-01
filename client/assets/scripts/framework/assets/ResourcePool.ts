@@ -1,4 +1,4 @@
-/** 资源作用域共享池：合并在途加载，按拥有者计数；快照只含计数，不持有页面或业务对象。 */
+/** 资源作用域共享池：合并在途加载，按拥有者计数；诊断仅读取现有记录，不持有页面或资源。 */
 export interface ResourceGateway<T> {
     load(key: string): Promise<T>;
 
@@ -46,6 +46,15 @@ export class ResourcePool<T> {
             owners: entries.reduce((sum, entry) => sum + entry.users, 0),
             retained: entries.filter(entry => entry.pinned).length
         };
+    }
+
+    /** 查询单个加载键当下的状态。无记录表示尚未申请或已移除，零拥有者也可能仍在等待引擎回调。 */
+    public inspect(key: string): { state: "untracked" | "pending" | "retained"; owners: number } {
+        const entry = this.entries.get(key);
+        if (!entry) {
+            return { state: "untracked", owners: 0 };
+        }
+        return { state: entry.pinned ? "retained" : "pending", owners: entry.users };
     }
 
     /** 创建独立拥有者；dispose重复调用安全，失败加载可在同一作用域重试。 */

@@ -50,7 +50,10 @@ export class HeroEquipmentPickerView extends BaseView<PickerArgs> {
     /** 没有可选库存时显示的说明。 */
     @property(Label) emptyLabel: Label | null = null;
 
-    /** 监听列表和资产更新；关窗按原节点解绑，子节点销毁后仍关闭资产监听。 */
+    /** 背包和名册共用的刷新入口；当前资产批次完成后重新绘制一次候选列表。 */
+    private readonly refreshFromAssets = this.createRefreshListener(this.refresh);
+
+    /** 立即显示当前装备和库存，同批资产更新只重画一次，关窗解绑并取消待绘制列表。 */
     public onOpen(args: PickerArgs): void {
         if (!args?.heroId || !slotNames[args.slot - 1] || !this.panel || !this.titleLabel
             || !this.closeButton || !this.list || !this.equippedRow || !this.emptyLabel) {
@@ -81,8 +84,8 @@ export class HeroEquipmentPickerView extends BaseView<PickerArgs> {
             EventDispatcher.instance.offTarget(this);
         });
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fitPanel()));
-        EventDispatcher.instance.on(BagEvent.BagUpdate, this, this.refresh);
-        EventDispatcher.instance.on(HeroRosterEvent.Updated, this, this.refresh);
+        EventDispatcher.instance.on(BagEvent.BagUpdate, this, this.refreshFromAssets);
+        EventDispatcher.instance.on(HeroRosterEvent.Updated, this, this.refreshFromAssets);
         EventDispatcher.instance.on("hero-equipment:updated", this, this.onEquipmentChanged);
         this.refresh();
         this.list.toStart();
