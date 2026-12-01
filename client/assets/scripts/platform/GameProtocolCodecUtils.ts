@@ -71,6 +71,7 @@ const payloads = [
     "heroEquipmentChangeRequest", "heroEquipmentChangeReceipt",
     "marketState", "marketBuyRequest", "marketRefreshRequest", "marketReceipt",
     "blackMarketListRequest", "blackMarketState", "blackMarketBuyRequest", "blackMarketReceipt",
+    "tavernDispatchRefresh", "tavernDispatchStart", "tavernDispatchClaim", "tavernDispatchState", "tavernDispatchReceipt",
     "smithPreviewRequest", "smithForgeRequest", "smithForgeAllRequest", "smithPreview", "smithReceipt",
     "dailyDungeonState", "dailyDungeonChallengeRequest", "dailyDungeonReceipt",
     "towerState", "towerFormationSave", "towerRequest", "towerSettlement",
@@ -120,6 +121,14 @@ export class GameProtocolCodecUtils {
                     return request ? "blackMarketListRequest" : "blackMarketState";
                 case Protocol.BLACK_MARKET_BUY:
                     return request ? "blackMarketBuyRequest" : "blackMarketReceipt";
+                case Protocol.TAVERN_DISPATCH_LIST:
+                    return request ? "empty" : "tavernDispatchState";
+                case Protocol.TAVERN_DISPATCH_REFRESH:
+                    return request ? "tavernDispatchRefresh" : "tavernDispatchReceipt";
+                case Protocol.TAVERN_DISPATCH_START:
+                    return request ? "tavernDispatchStart" : "tavernDispatchReceipt";
+                case Protocol.TAVERN_DISPATCH_CLAIM:
+                    return request ? "tavernDispatchClaim" : "tavernDispatchReceipt";
                 case Protocol.SMITH_PREVIEW:
                     return request ? "smithPreviewRequest" : "smithPreview";
                 case Protocol.SMITH_FORGE:
@@ -593,6 +602,90 @@ export class GameProtocolCodecUtils {
             throw new Error("黑市购买回执标识或资产版本无效");
         }
         GameProtocolCodecUtils.validateBlackMarketState(list ? body : body.state, !list);
+    }
+
+    /** 校验派遣指令和角色归属；只有领取回执可携带本次操作的奖励。 */
+    private static validateTavernDispatch(frame: GameFrame): void {
+        const { name } = frame;
+        const list = name === Protocol.TAVERN_DISPATCH_LIST;
+        const refresh = name === Protocol.TAVERN_DISPATCH_REFRESH;
+        const start = name === Protocol.TAVERN_DISPATCH_START;
+        const claim = name === Protocol.TAVERN_DISPATCH_CLAIM;
+        if ((!list && !refresh && !start && !claim) || frame.ok === false) {
+            return;
+        }
+        const body = this.messageObject(frame.body);
+        const integer = this.isIntegerInRange;
+        if (frame.kind === "request") {
+            if (Object.keys(body).length !== (list ? 0 : start ? 3 : 2)
+                || (!list && !this.isUuid(body.requestId))
+                || (refresh && !integer(body.expectedRevision, 0))
+                || ((start || claim) && !this.isUuid(body.taskId))
+                || (start && !this.validTavernHeroes(body.heroIds, 8))) {
+                throw new Error("酒馆派遣指令无效");
+            }
+            return;
+        }
+        const state = this.messageObject(list ? body : body.state);
+        if (!this.isUuid(state.roleId) || !integer(state.assetRevision, 0)
+            || !integer(state.adventurePoints, 0) || !integer(state.adventurePointLimit, 0)
+            || !integer(state.freeRefreshes, 0) || !integer(state.resetAt, 1)
+            || !integer(state.refreshItemId, 1) || !integer(state.refreshGemCost, 0)
+            || !Array.isArray(state.tasks)) {
+            throw new Error("酒馆派遣状态无效");
+        }
+        if (!list) {
+            if (!this.isUuid(body.requestId) || !this.isUuid(body.receiptId)
+                || body.roleId !== state.roleId || body.assetRevision !== state.assetRevision
+                || claim !== (body.rewardNotice !== undefined)) {
+                throw new Error("酒馆派遣回执无效");
+            }
+            if (claim) {
+                const notice = this.validateRewardNotice(body.rewardNotice);
+                if (notice.requestId !== body.requestId || notice.receiptId !== body.receiptId
+                    || notice.roleId !== body.roleId || notice.assetRevision !== body.assetRevision) {
+                    throw new Error("酒馆派奖归属无效");
+                }
+            }
+        }
+        const taskIds = new Set<string>();
+        const heroIds = new Set<string>();
+        for (const value of state.tasks) {
+            const task = this.messageObject(value);
+            if (typeof task.taskId !== "string" || !this.isUuid(task.taskId) || taskIds.has(task.taskId)
+                || !integer(task.configId, 1) || !integer(task.stars, 1, 6) || !integer(task.pointCost, 0)
+                || !integer(task.durationSeconds, 1) || !integer(task.endsAt, 0) || !integer(task.heroLimit, 1, 8)
+                || !Array.isArray(task.requirements) || !Array.isArray(task.rewards) || task.rewards.length === 0
+                || !this.validTavernHeroes(task.heroIds, Number(task.heroLimit), task.endsAt === 0)) {
+                throw new Error("酒馆派遣任务无效");
+            }
+            taskIds.add(task.taskId);
+            for (const heroId of task.heroIds as string[]) {
+                if (heroIds.has(heroId)) {
+                    throw new Error("英雄同时出现在多个派遣任务");
+                }
+                heroIds.add(heroId);
+            }
+            for (const requirement of task.requirements) {
+                const row = this.messageObject(requirement);
+                if (!integer(row.minStar, 0) || !integer(row.element, 0) || !integer(row.profession, 0)) {
+                    throw new Error("酒馆派遣英雄条件无效");
+                }
+            }
+            for (const reward of task.rewards) {
+                const row = this.messageObject(reward);
+                if (!integer(row.itemId, 1) || !integer(row.quantity, 1)) {
+                    throw new Error("酒馆派遣奖励配置无效");
+                }
+            }
+        }
+    }
+
+    /** 核对派遣英雄实例和数量。未派遣的任务要求空队伍，已派遣时至少有一名英雄。 */
+    private static validTavernHeroes(value: unknown, maximum: number, empty = false): boolean {
+        return Array.isArray(value) && (empty ? value.length === 0
+            : value.length > 0 && value.length <= maximum && new Set(value).size === value.length
+                && value.every(id => this.isUuid(id)));
     }
 
     /** 校验装备合成的配方指令、单部位预演及实际结算内容。 */
@@ -3501,6 +3594,7 @@ export class GameProtocolCodecUtils {
         GameProtocolCodecUtils.validateHeroGrowth(frame);
         GameProtocolCodecUtils.validateMarket(frame);
         GameProtocolCodecUtils.validateBlackMarket(frame);
+        GameProtocolCodecUtils.validateTavernDispatch(frame);
         GameProtocolCodecUtils.validateSmith(frame);
         GameProtocolCodecUtils.validateDailyDungeon(frame);
         GameProtocolCodecUtils.validateDreamland(frame);

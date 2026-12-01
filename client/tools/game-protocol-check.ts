@@ -15,6 +15,7 @@ import { CHAT_CHANNEL_IDS, Protocol, type RainbowHistory, type RainbowSettlement
     from "../assets/scripts/platform/Protocol";
 import { BLACK_MARKET_STALL, type BlackMarketReceipt } from "../assets/scripts/features/blackmarket/data/BlackMarketData";
 import { BattleReplayUtils } from "../assets/scripts/features/battle/utils/BattleReplayUtils";
+import { BattleAttackUtils } from "../assets/scripts/features/battle/utils/BattleAttackUtils";
 import { RewardUtils } from "../assets/scripts/features/reward/utils/RewardUtils";
 import {ProtocolRouter} from "../assets/scripts/platform/ProtocolRouter";
 import { GameProtocolLogUtils } from "../assets/scripts/platform/GameProtocolLogUtils";
@@ -591,6 +592,68 @@ function checkTrialSettlementFixture(receipt: TrialSettlement): void {
         ? [[900001, 480000], [901201, 710]] : [[900001, 820000], [901201, 1185]]));
 }
 
+/** 检查第 68 层普攻素材，并从 Java 裸战报逐层验证守军演出或连续胜利。 */
+function checkTowerReplays(): void {
+    const { resolveBundleFile } = require(process.cwd() + "/tools/bundle-paths.cjs");
+    type ActionRow = Parameters<typeof BattleAttackUtils.legacyActions>[0];
+    const rows = JSON.parse(readFileSync(resolveBundleFile("config/buff.json"), "utf8")).rows as ActionRow[];
+    const byId = new Map(rows.map(row => [row.idx, row]));
+    const action = byId.get(1210100);
+    assert(action, "缺少第 68 层普攻配置");
+    const plan = BattleAttackUtils.plan(BattleAttackUtils.legacyActions(action)[0]);
+    assert.equal(plan.effect?.paths.length, 6);
+    for (const path of plan.effect!.paths) {
+        readFileSync(resolveBundleFile(path.replace(/\/spriteFrame$/, ".png")));
+    }
+
+    const guards = process.argv.find(value => value.startsWith("--tower-guards="))?.slice("--tower-guards=".length);
+    if (guards) {
+        const actionIds = new Set<number>();
+        let guardTurns = 0;
+        for (let floor = 31; floor <= 70; floor++) {
+            const replay = BattleReplayUtils.parse(readFileSync(join(guards, `guard-${floor}.pb`)));
+            assert.equal(replay.scenario, `tower:${floor}`);
+            const enemies = new Set(replay.units.filter(unit => unit.faction === 2).map(unit => unit.unitId));
+            const attacks = replay.steps.filter(step => step.kind === "skill.begin" && enemies.has(step.sourceId));
+            assert.equal(enemies.size, 6);
+            assert(attacks.length > 0, `第 ${floor} 层守军必须实际出手`);
+            guardTurns += attacks.length;
+            for (const step of replay.steps) {
+                if (step.kind === "presentation" && enemies.has(step.sourceId)) {
+                    actionIds.add(step.configId);
+                }
+            }
+        }
+        const frames = new Set<string>();
+        const sounds = new Set<string>();
+        for (const id of actionIds) {
+            const row = byId.get(id);
+            assert(row, `缺少守军动作配置 ${id}`);
+            for (const clip of BattleAttackUtils.legacyActions(row)) {
+                const attack = BattleAttackUtils.plan(clip);
+                attack.effect?.paths.forEach(path => frames.add(path));
+                attack.sounds.forEach(sound => sounds.add(sound));
+            }
+        }
+        for (const path of frames) {
+            readFileSync(resolveBundleFile(path.replace(/\/spriteFrame$/, ".png")));
+        }
+        for (const sound of sounds) {
+            readFileSync(resolveBundleFile("audio/" + sound + ".mp3"));
+        }
+        console.log(`PASS Java/TS Tower guards 31–70, ${guardTurns} actions, ${frames.size} frames, ${sounds.size} sounds`);
+    }
+    const clears = process.argv.find(value => value.startsWith("--tower-clears="))?.slice("--tower-clears=".length);
+    if (clears) {
+        for (let floor = 1; floor <= 70; floor++) {
+            const replay = BattleReplayUtils.parse(readFileSync(join(clears, `tower-${floor}.pb`)));
+            assert.equal(replay.scenario, `tower:${floor}`);
+            assert.equal(replay.outcome, "ATTACKER_WIN");
+        }
+        console.log("PASS Java/TS Tower clear replays 1–70");
+    }
+}
+
 /** 校验梦境命令字段，并从同一测试目录验证 Java 连战和守军战报的客户端解析。 */
 function checkDreamlandWire(): void {
     const requestId = "d2775714-1086-4271-aa41-2178d5b2e14e";
@@ -1012,6 +1075,56 @@ function checkQuickBattleWire(): void {
 /** 协议帧往返必须保持结构和整数，不截取 Buffer 池其他字节。 */
 function roundTrip(frame:any){const bytes=GameProtocolCodecUtils.encodeGameFrame(frame);assert(bytes instanceof ArrayBuffer);assert.deepEqual(GameProtocolCodecUtils.decodeGameFrame(bytes),frame);}
 /** 验证统一状态、玩法指令和原奖励往返。显式 wire 参数只读取独立 Java 测试输出。 */
+/** 复验酒馆四个消息的二进制载荷、派遣队伍唯一性及领奖归属。 */
+function checkTavernDispatchWire(): void {
+    const id = "d2775714-1086-4271-aa41-2178d5b2e14e";
+    const taskId = "b23878c2-b570-4f69-a068-41a45777fc51";
+    const heroId = "a0a0b300-84f8-49dc-93ff-c1b6ca0d766d";
+    const request = { version: 1, kind: "request", id } as const;
+    const response = { version: 1, kind: "response", id, ok: true } as const;
+    const state = {
+        roleId: id, assetRevision: 2, adventurePoints: 2000, adventurePointLimit: 4000,
+        freeRefreshes: 3, resetAt: 1796054400, refreshItemId: 900402, refreshGemCost: 30,
+        tasks: [{
+            taskId, configId: 11, stars: 5, durationSeconds: 3600, pointCost: 100, heroLimit: 2,
+            requirements: [{minStar: 4, element: 0, profession: 0}],
+            rewards: [{itemId: 900001, quantity: 100}], heroIds: [], endsAt: 0,
+        }],
+    };
+    roundTrip({ ...request, name: Protocol.TAVERN_DISPATCH_LIST, body: {} });
+    roundTrip({ ...response, name: Protocol.TAVERN_DISPATCH_LIST, body: state });
+    roundTrip({ ...request, name: Protocol.TAVERN_DISPATCH_REFRESH, body: {requestId: id, expectedRevision: 2} });
+    roundTrip({ ...request, name: Protocol.TAVERN_DISPATCH_START, body: {requestId: id, taskId, heroIds: [heroId]} });
+    roundTrip({ ...request, name: Protocol.TAVERN_DISPATCH_CLAIM, body: {requestId: id, taskId} });
+    const receipt = { requestId: id, receiptId: taskId, roleId: id, assetRevision: 2, state };
+    roundTrip({ ...response, name: Protocol.TAVERN_DISPATCH_REFRESH, body: receipt });
+    const claim = {
+        ...response, name: Protocol.TAVERN_DISPATCH_CLAIM, body: {
+            ...receipt, rewardNotice: {
+                schemaVersion: 1, requestId: id, receiptId: taskId, roleId: id, assetRevision: 2,
+                mode: "POPUP", items: [{itemId: 900001, credited: 100}], heroes: [],
+            },
+        },
+    };
+    roundTrip(claim);
+    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({
+        ...request, name: Protocol.TAVERN_DISPATCH_START, body: {requestId: id, taskId, heroIds: [heroId, heroId]},
+    }), /酒馆派遣指令无效/);
+    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({
+        ...claim, body: { ...claim.body, rewardNotice: { ...claim.body.rewardNotice, roleId: heroId } },
+    }), /酒馆派奖归属无效/);
+    const javaFile = process.argv.find(arg => arg.startsWith("--tavern-java="))?.slice("--tavern-java=".length);
+    if (javaFile) {
+        const frame = GameProtocolCodecUtils.decodeGameFrame(readFileSync(javaFile));
+        assert.equal(frame.name, Protocol.TAVERN_DISPATCH_CLAIM);
+        assert.equal(frame.ok, true);
+        const body = frame.body as typeof claim.body;
+        assert.equal(body.receiptId, body.rewardNotice.receiptId);
+        assert.ok(body.rewardNotice.items.length > 0);
+        console.log("PASS Java/TS tavern dispatch claim");
+    }
+}
+
 function main(){
  checkGuildWire();
  checkQuestWire();
@@ -1022,6 +1135,7 @@ function main(){
  checkArenaSeasonWire();
  checkFormationPowerWire();
  checkVipWire();
+ checkTavernDispatchWire();
  checkQuickBattleWire();
  for(const locked of [true,false]) roundTrip({version:1,kind:"event",name:Protocol.STATE_CHANGED,body:{...state,heroes:[{id:"hero",templateId:1,level:1,star:1,locked,deployed:true,stage:0,baseStats:{hp:120,atk:30,def:10,spd:100}}]}});
  const instance="9223372036854775807";
@@ -1771,6 +1885,7 @@ function checkSpiritWire(): void {
     console.log("PASS Java/TS SpiritInventory binary event/reconnect identity and attributes");
 }
 checkDreamlandWire();
+checkTowerReplays();
 checkDreamlandSocialWire();
 checkTrialWire();
 checkRainbowWire();

@@ -331,7 +331,7 @@ public class QuestService {
     /** 保留已接通的玩法目的地，公会副本任务跳转到现有公会入口。 */
     private static String destination(QuestRules.Task task) {
         return switch (task.metric()) {
-            case LOGIN, ACCEPT_TAVERN_TASK,
+            case LOGIN,
                     COMBINE_RUNE, PROPHECY, SACRIFICE -> "";
             case SHOP_BUY -> task.condition() == 100100 || task.condition() == 100800 ? task.destination() : "";
             default -> task.destination();

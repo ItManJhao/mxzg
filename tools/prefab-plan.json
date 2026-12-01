@@ -312,6 +312,19 @@
       ]
     },
     {
+      "directory": "bundles/module/tavern/prefabs",
+      "phases": [
+        "当前已实现"
+      ],
+      "reason": "酒馆的派遣、选择英雄、倒计时与领取",
+      "names": [
+        "TavernDispatchCell",
+        "TavernDispatchHeroCell",
+        "TavernDispatchPickerView",
+        "TavernDispatchView"
+      ]
+    },
+    {
       "directory": "bundles/module/tower/prefabs",
       "phases": [
         "当前已实现"
@@ -319,6 +332,7 @@
       "reason": "主城幻境之塔、守军层卡、正式战场和独立层数奖励",
       "names": [
         "TowerFloorCell",
+        "TowerFloorDetailView",
         "TowerMilestoneCell",
         "TowerMilestoneView",
         "TowerView"

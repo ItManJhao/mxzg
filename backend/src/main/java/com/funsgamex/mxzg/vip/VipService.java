@@ -183,6 +183,14 @@ public class VipService {
             case "ROLE_MAX_FIGHTING" -> progress.maxFighting();
             case "ARENA_CHALLENGE" -> arena.settledChallenges(roleId);
             case "TOWER_LEVEL" -> tower.highestCleared(roleId);
+            case "ACCEPT_TAVERN_TASK" -> readCount("""
+                SELECT COUNT(*) FROM game_tavern_dispatch_receipt
+                 WHERE role_id=? AND operation='START' AND task_stars=?
+                """, roleId, entry.condition());
+            case "ACCEPT_TAVERN_TASK_STAR_HIGH" -> readCount("""
+                SELECT COUNT(*) FROM game_tavern_dispatch_receipt
+                 WHERE role_id=? AND operation='START' AND task_stars>=?
+                """, roleId, entry.condition());
             case "QUICK_BATTLE" -> quickBattles.totalSuccessful(roleId);
             case "DAILY_DUNGEON_CHALLENGE" -> dungeon.participationCount(roleId);
             case "GET_HERO" -> entry.condition() == 5 ? heroes.countFiveStarAcquisitions(roleId) : null;

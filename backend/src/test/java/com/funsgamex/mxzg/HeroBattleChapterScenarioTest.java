@@ -25,12 +25,14 @@ class HeroBattleChapterScenarioTest {
             new HeroBattleSkillUtils.Skill(101040042, 1, 0, 0, 0, false, false)));
     }
 
-    /** 核对旧kind语义和逐步截断，12000表示120%而非额外加120%。 */
+    /** 核对配置守军的属性赋值和万分比计算，第 60 层使用 0 和 3 两种直接赋值。 */
     @Test void initialModifiersFollowOldKindSemantics() {
         assertEquals(67, HeroBattleRoundUtils.initialAttribute(56, 2, 12000));
         assertEquals(142, HeroBattleRoundUtils.initialAttribute(238, 2, 6000));
         assertEquals(99, HeroBattleRoundUtils.initialAttribute(238, 1, 99));
-        assertThrows(IllegalArgumentException.class, () -> HeroBattleRoundUtils.initialAttribute(238, 3, 99));
+        assertEquals(17_000, HeroBattleRoundUtils.initialAttribute(238, 0, 17_000));
+        assertEquals(17_000, HeroBattleRoundUtils.initialAttribute(238, 3, 17_000));
+        assertThrows(IllegalArgumentException.class, () -> HeroBattleRoundUtils.initialAttribute(238, 4, 99));
     }
 
     /** 速度降序且同速保留攻方原始顺序，不按单位ID另排。 */

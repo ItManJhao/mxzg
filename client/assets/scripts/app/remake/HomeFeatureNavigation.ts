@@ -82,6 +82,7 @@ const questDestinations: Readonly<Record<string, string | undefined>> = {
     main_clan: "clan",
     main_shop: "main_shop",
     main_black_market: "main_black_market",
+    main_pub_task: "main_pub_task",
     main_smith_shop: "smith",
     main_mission: "gold-dungeon",
     main_infinite: "dreamland",
@@ -133,6 +134,9 @@ export class HomeFeatureNavigation {
         }
         if (id === "chat") {
             return this.openChat();
+        }
+        if (id === "cafe" || id === "main_cafe" || id === "main_pub_task") {
+            return this.openTavernDispatch();
         }
         if (id === "main_friend" || id === "mail" || id === "main_mail") {
             return this.openSocial(id === "main_friend" ? "friend" : "mail");
@@ -368,7 +372,8 @@ export class HomeFeatureNavigation {
         }
         void this.ui.openById("quest", {
             tab,
-            canNavigate: (destination: string) => !!questDestinations[destination],
+            canNavigate: (destination: string) => !!questDestinations[destination]
+                && (destination !== "main_pub_task" || this.tavernGateOpen(this.host.account?.snapshot.role?.level ?? 0)),
             navigate: (destination: string) => {
                 const route = questDestinations[destination];
                 return route ? this.open(route) : false;
@@ -379,6 +384,31 @@ export class HomeFeatureNavigation {
             }
         });
         return true;
+    }
+
+    /** 从主城、每日或契约打开酒馆弹窗，保留打开前的地图或面板。 */
+    private openTavernDispatch(): boolean {
+        const role = this.host.account?.snapshot.role;
+        if (this.disposed || !this.host.authorized() || !role) {
+            return false;
+        }
+        if (!this.tavernGateOpen(role.level)) {
+            const gate = GameConfig.instance.getConfig(GConfig.OpenCondition, "main_pub_task");
+            this.host.notice(gate ? `角色达到 ${gate.level} 级开启酒馆派遣` : "酒馆开放条件尚未同步");
+            return true;
+        }
+        void this.ui.openById("tavern-dispatch").catch(error => {
+            if (!UIManager.isOpenCancelled(error) && !UIManager.isFailureReported(error)) {
+                this.host.notice("酒馆派遣加载失败，请重试");
+            }
+        });
+        return true;
+    }
+
+    /** 主城和任务入口以同一个酒馆功能门槛判断是否可进入。 */
+    private tavernGateOpen(roleLevel: number): boolean {
+        const gate = GameConfig.instance.getConfig(GConfig.OpenCondition, "main_pub_task");
+        return !!gate && EntryGateUtils.isEntryOpen(gate, roleLevel, 0);
     }
 
     /** 玩法与任务入口共用等级读取，梦境和试炼按副本策划的功能编号准入。 */

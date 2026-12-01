@@ -1,23 +1,29 @@
-/** 幻境之塔入口。页内使用旧版层卡、专用出阵和体力，战斗结果及奖励使用项目共用窗口。 */
-import { _decorator, AudioSource, Button, Label, Node, UITransform } from "cc";
+/** 幻境之塔入口：楼层时间轴、奖励预览和出阵由塔状态驱动，战斗结果使用通用播放。 */
+import { _decorator, AudioSource, Button, Label, Node, UITransform, Vec2 } from "cc";
 import { AudioPreferences } from "../../../core/AudioPreferences";
 import { ServerClock } from "../../../core/ServerClock";
+import { ResManager } from "../../../framework/assets/ResManager";
 import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";
+import { SuperContent } from "../../../framework/ui/SuperContent";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
+import { UiKitUtils } from "../../../framework/ui/UiKitUtils";
 import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
+import { BagInfoView } from "../../bag/ui/BagInfoView";
+import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { SettledBattlePlayback } from "../../battle/ui/SettledBattlePlayback";
 import { ConfirmView } from "../../common/ui/ConfirmView";
+import { RulesView } from "../../common/ui/RulesView";
 import { HeroRosterModel } from "../../hero/HeroRosterModel";
 import type { MainFormation } from "../../hero/data/HeroSnapshotUtils";
 import { FormationView } from "../../hero/ui/FormationView";
-import { HeroCatalog } from "../../hero/utils/HeroCatalog";
 import { TowerController } from "../TowerController";
-import { TowerModel, type TowerFloor, type TowerState } from "../TowerModel";
+import { TowerModel, type TowerFloor, type TowerReward, type TowerState } from "../TowerModel";
 import { TowerFloorCell, type TowerFloorStatus } from "./TowerFloorCell";
+import { TowerFloorDetailView } from "./TowerFloorDetailView";
 import { TowerMilestoneView } from "./TowerMilestoneView";
 
 const { ccclass, property } = _decorator;
@@ -31,7 +37,7 @@ const { ccclass, property } = _decorator;
 })
 @ccclass("TowerView")
 export class TowerView extends BaseView {
-    /** 旧塔窗口的静态坐标和尺寸。 */
+    /** 塔场景的展示容器，战报播放时整体隐藏。 */
     @property(UITransform) private panel: UITransform | null = null;
     /** 旧地图在战斗演出时铺满。 */
     @property(Node) private battleBackground: Node | null = null;
@@ -43,6 +49,8 @@ export class TowerView extends BaseView {
     @property(AudioSource) private battleMusic: AudioSource | null = null;
     /** 返回主城。 */
     @property(Button) private backButton: Button | null = null;
+    /** 查看挑战条件、钥匙恢复和扫荡规则。 */
+    @property(Button) private rulesButton: Button | null = null;
     /** 查询进度以及确定断线中的挑战结果。 */
     @property(Button) private refreshButton: Button | null = null;
     /** 当前塔体力及自然恢复倒计时。 */
@@ -53,6 +61,18 @@ export class TowerView extends BaseView {
     @property(Button) private milestoneButton: Button | null = null;
     /** 里程碑实时状态。 */
     @property(Label) private milestoneLabel: Label | null = null;
+    /** 当前挑战层或最高层的奖励区标题。 */
+    @property(Label) private floorRewardsTitle: Label | null = null;
+    /** 奖励区优先提示一档可领取奖励，其后显示下一档。 */
+    @property(Label) private milestoneTitle: Label | null = null;
+    /** 前 3 个按钮对应本层奖励，后 2 个按钮对应里程碑奖励。 */
+    @property([Button]) private rewardButtons: Button[] = [];
+    /** 奖励预览格的品质框，随当前楼层和里程碑更新。 */
+    @property([Node]) private rewardFrames: Node[] = [];
+    /** 奖励预览格的物品图标，空格在刷新时隐藏。 */
+    @property([Node]) private rewardIcons: Node[] = [];
+    /** 奖励预览格的实际配置数量。 */
+    @property([Label]) private rewardQuantities: Label[] = [];
     /** 独立塔阵容入口。 */
     @property(Button) private formationButton: Button | null = null;
     /** 当前可挑战层及其余层共用列表。 */
@@ -62,21 +82,36 @@ export class TowerView extends BaseView {
     private playback: SettledBattlePlayback | null = null;
     /** 当前打开期最近一次已查询的自然恢复或跨日边界。 */
     private checkedTime = 0;
-    /** 已居中定位的当前层，体力或扫荡次数变化时不打断玩家滚动。 */
-    private centeredFloor = 0;
+    /** 最近自动定位的挑战楼层，普通状态刷新不打断玩家滚动。 */
+    private focusedFloor = 0;
+    /** 各个预览格对应当前奖励，重绘时一起替换。 */
+    private visibleRewards: (TowerReward | undefined)[] = [];
 
     /** 绑定当前显示期的按钮、服务器状态、场景音乐与自然恢复。 */
     public onOpen(): void {
-        if (!this.panel || !this.battleHost || !this.battleBackground || !this.backButton || !this.refreshButton
+        if (!this.panel || !this.battleHost || !this.battleBackground || !this.backButton || !this.rulesButton || !this.refreshButton
             || !this.energyLabel || !this.progressLabel || !this.milestoneButton || !this.milestoneLabel
-            || !this.formationButton || !this.floors || !this.lobbyMusic || !this.battleMusic) {
+            || !this.formationButton || !this.floors || !this.lobbyMusic || !this.battleMusic
+            || !this.floorRewardsTitle || !this.milestoneTitle
+            || [this.rewardButtons, this.rewardFrames, this.rewardIcons, this.rewardQuantities].some(slots => slots.length !== 5)) {
             throw new Error("幻境之塔预制体绑定不完整");
         }
+        this.floors.validateBindings();
         this.playback = new SettledBattlePlayback(this, this.battleHost, "幻境之塔", () => this.finishBattle());
         this.listen(this.backButton, () => this.close());
+        this.listen(this.rulesButton, () => this.showRules());
         this.listen(this.refreshButton, () => TowerController.instance.refreshVisible());
         this.listen(this.milestoneButton, () => this.showMilestone());
         this.listen(this.formationButton, () => this.openFormation());
+        this.rewardButtons.forEach((button, index) => this.listen(button, () => this.inspectReward(index)));
+        const content = this.floors.list.node;
+        content.on(SuperContent.RENDER_ITEM, this.renderFloor, this);
+        content.on(SuperContent.SELECT_ITEM, this.selectFloor, this);
+        this.ownListener(() => {
+            if (content.isValid) {
+                content.targetOff(this);
+            }
+        });
         this.ownListener(EventDispatcher.instance.on("tower.updated", this, this.render));
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
         this.schedule(this.updateTime, 1);
@@ -91,6 +126,8 @@ export class TowerView extends BaseView {
         this.unschedule(this.updateTime);
         this.playback?.close();
         this.playback = null;
+        this.focusedFloor = 0;
+        this.visibleRewards = [];
         if (this.battleMusic) {
             AudioPreferences.stopMusic(this.battleMusic);
         }
@@ -136,31 +173,90 @@ export class TowerView extends BaseView {
             return;
         }
         this.refreshButton!.interactable = !controller.busy;
+        this.rulesButton!.interactable = !!state;
         this.formationButton!.interactable = !!state && !controller.busy;
         this.milestoneButton!.interactable = !!state && !controller.busy;
         const claimableCount = (state?.milestones ?? [])
             .filter(row => !row.claimed && row.floor <= (state?.highestCleared ?? 0)).length;
         this.milestoneLabel!.string = claimableCount ? `层数奖励 (${claimableCount})` : "层数奖励";
         this.progressLabel!.string = state
-            ? `已通关 ${state.highestCleared}/${state.maxFloor} 层　扫荡 ${state.sweeps}/${state.sweepLimit}`
+            ? `最高通关 ${state.highestCleared} / ${state.maxFloor}\n今日扫荡 ${state.sweeps} / ${state.sweepLimit}`
             : controller.busy ? "正在读取幻境进度" : "请刷新幻境进度";
         this.drawEnergy(state);
         const current = state ? Math.min(state.highestCleared + 1, state.maxFloor) : 0;
         const sorted = [...(state?.floors ?? [])].sort((a, b) => b.floor - a.floor);
-        this.floors!.list.setData(sorted, (node, floor) => {
-            const status = this.floorStatus(state!, floor.floor);
-            const sweeping = status === "sweep";
-            node.getComponent(TowerFloorCell)!.render(floor, status, !controller.busy && (status === "current" || sweeping),
-                state!.nextSweepCostDiamonds, () => sweeping ? this.confirmSweep(state!) : this.inspectFloor(floor, status));
-        });
-        if (current && current !== this.centeredFloor) {
-            const index = sorted.findIndex(floor => floor.floor === current);
-            if (index >= 0) {
-                this.floors!.centerItem(index);
-                this.centeredFloor = current;
-            }
+        this.floors!.list.setData(sorted);
+        this.drawRewards(state, current);
+        if (current && current !== this.focusedFloor && this.focusFloor(current)) {
+            this.focusedFloor = current;
         }
     };
+
+    /** 给右侧可复用层卡展示当前进度和服务器扫荡报价。 */
+    private renderFloor(node: Node, floor: TowerFloor): void {
+        const state = TowerModel.instance.state!;
+        node.getComponent(TowerFloorCell)!.render(floor, this.floorStatus(state, floor.floor),
+            !TowerController.instance.busy, state.nextSweepCostDiamonds);
+    }
+
+    /** 当前最高已通关层打开扫荡确认，其余楼层打开守军详情。 */
+    private selectFloor(floor: TowerFloor): void {
+        const state = TowerModel.instance.state;
+        if (!state || TowerController.instance.busy) {
+            return;
+        }
+        if (this.floorStatus(state, floor.floor) === "sweep") {
+            this.confirmSweep(state);
+        } else {
+            this.inspectFloor(floor);
+        }
+    }
+
+    /** 用列表自身定位计算把目标层停在视口下部，显示上方后续楼层。 */
+    private focusFloor(floor: number): boolean {
+        const scroll = this.floors!;
+        const state = TowerModel.instance.state;
+        if (!state || floor < 1 || floor > state.maxFloor) {
+            return false;
+        }
+        const index = state.maxFloor - floor;
+        const offset = scroll.list.centeredOffset(index);
+        const height = scroll.content!.parent!.getComponent(UITransform)!.height;
+        scroll.restorePosition(new Vec2(offset.x, offset.y - height * 0.30));
+        return true;
+    }
+
+    /** 左栏分别展示当前挑战奖励和首个未领取里程碑，空槽清理前一层图标。 */
+    private drawRewards(state: TowerState | null, current: number): void {
+        const floor = state?.floors.find(row => row.floor === current);
+        const sweeping = !!state && state.highestCleared >= state.maxFloor;
+        const rewards = (sweeping ? floor?.sweepRewards : floor?.firstRewards) ?? [];
+        const milestone = state?.milestones.find(row => !row.claimed);
+        this.floorRewardsTitle!.string = floor
+            ? `第 ${floor.floor} 层${sweeping ? "扫荡奖励" : "挑战奖励"}` : "挑战奖励";
+        this.milestoneTitle!.string = milestone
+            ? `通关第 ${milestone.floor} 层` : state?.milestones.length ? "里程碑奖励已领完" : "通关奖励";
+        this.visibleRewards = [rewards[0], rewards[1], rewards[2], milestone?.rewards[0], milestone?.rewards[1]];
+        this.rewardButtons.forEach((button, index) => {
+            const reward = this.visibleRewards[index];
+            const face = reward ? BagItemCatalog.face(reward.itemId, reward.quantity) : null;
+            button.node.active = !!face;
+            ResManager.setSprite(this.rewardFrames[index], face?.frame ?? null);
+            ResManager.setSprite(this.rewardIcons[index], face ? [face.icon, face.fallback] : null);
+            this.rewardQuantities[index].string = reward ? UiKitUtils.formatAmount(reward.quantity) : "";
+        });
+    }
+
+    /** 预览只读取本层静态奖励的物品信息。 */
+    private inspectReward(index: number): void {
+        const reward = this.visibleRewards[index];
+        if (!reward) {
+            return;
+        }
+        const face = BagItemCatalog.face(reward.itemId, reward.quantity);
+        void UIManager.instance.openChild(this, BagInfoView, { source: "description", face })
+            .catch(() => { /* 由页面管理器反馈加载异常。 */ });
+    }
 
     /** 本次开放段只允许从当前层挑战，最高已通关层可扫荡。 */
     private floorStatus(state: TowerState, floor: number): TowerFloorStatus {
@@ -189,31 +285,47 @@ export class TowerView extends BaseView {
         }
     };
 
-    /** 显示最近一次服务端确认的体力和下一点恢复的剩余时间。 */
+    /** 显示最近一次服务端确认的钥匙和下一把自然恢复的剩余时间。 */
     private drawEnergy(state: TowerState | null): void {
         if (!state) {
-            this.energyLabel!.string = "幻境体力 —";
+            this.energyLabel!.string = "幻境钥匙 —";
             return;
         }
         const now = ServerClock.instance.nowSeconds();
         const left = state.nextEnergyAtSeconds > 0 && now !== null ? Math.max(0, state.nextEnergyAtSeconds - now) : null;
         const countdown = left === null ? "" : `　${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")} 恢复`;
-        this.energyLabel!.string = `幻境体力 ${state.energy}/${state.maxEnergy}${countdown}`;
+        this.energyLabel!.string = `幻境钥匙 ${state.energy}/${state.maxEnergy}${countdown}`;
     }
 
-    /** 在通用预览窗展示本层原守军；只有当前层且有体力时能前往出阵。 */
-    private inspectFloor(floor: TowerFloor, status: TowerFloorStatus): void {
-        const enemies = floor.enemies.map(unit => {
-            const name = HeroCatalog.find(unit.templateId)?.name ?? `守军 ${unit.templateId}`;
-            return `${unit.position}号位　${name} Lv.${unit.level}`;
-        }).join("\n");
-        const playable = status === "current" && (TowerModel.instance.state?.energy ?? 0) > 0;
-        const text = status === "current" && !playable ? "\n体力不足，请等待自然恢复" : "";
-        void UIManager.instance.openChild(this, ConfirmView, {
-            title: `第 ${floor.floor} 层守军`, message: enemies + text,
-            showCancel: playable, confirmText: playable ? "出阵" : "确定",
-            onConfirm: () => { if (playable) { this.openFormation(floor.floor); } },
+    /** 在独立详情窗查看守军与奖励，当前可挑战层才能前往出阵。 */
+    private inspectFloor(floor: TowerFloor): void {
+        void UIManager.instance.openChild(this, TowerFloorDetailView, {
+            floor,
+            canChallenge: () => {
+                const state = TowerModel.instance.state;
+                return !!state && !TowerController.instance.busy && state.energy > 0
+                    && this.floorStatus(state, floor.floor) === "current";
+            },
+            challenge: () => this.openFormation(floor.floor),
         }).catch(() => { /* 由页面管理器反馈加载异常。 */ });
+    }
+
+    /** 按当前区服恢复间隔和钥匙上限生成规则说明。 */
+    private showRules(): void {
+        const state = TowerModel.instance.state;
+        if (!state) {
+            return;
+        }
+        const minutes = state.rechargeSeconds / 60;
+        const interval = Number.isInteger(minutes) ? `${minutes} 分钟` : `${state.rechargeSeconds} 秒`;
+        const message = [
+            "1. 首次通关每层时获得挑战奖励。达到对应楼层后可领取里程碑奖励。",
+            "2. 挑战至少需要 1 把幻境钥匙。挑战失败扣除 1 把，挑战成功保留钥匙。",
+            `3. 每 ${interval} 恢复 1 把钥匙，上限 ${state.maxEnergy} 把。`,
+            `4. 可扫荡当前最高已通关层，每日最多 ${state.sweepLimit} 次。`,
+        ].join("\n");
+        void UIManager.instance.openChild(this, RulesView, { title: "幻境之塔", message })
+            .catch(() => { /* 由页面管理器反馈加载异常。 */ });
     }
 
     /** 复用现有出阵交互和阵型配置，保存和读取均使用塔专用阵容。 */
@@ -260,7 +372,7 @@ export class TowerView extends BaseView {
 
     /** 打开塔页所属的层数奖励列表，关闭塔时一起回收。 */
     private showMilestone(): void {
-        void UIManager.instance.openChild(this, TowerMilestoneView)
+        void UIManager.instance.openChild(this, TowerMilestoneView, { jump: target => this.focusFloor(target) })
             .catch(() => { /* 由页面管理器反馈加载异常。 */ });
     }
 

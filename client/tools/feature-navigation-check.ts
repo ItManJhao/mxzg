@@ -391,12 +391,42 @@ async function cityPlays(): Promise<void> {
     }
 }
 
+/** 使用正式等级表确认咖啡馆建筑和任务跳转共用准入。 */
+async function tavernNavigation(): Promise<void> {
+    await ConfigFixtureUtils.installReal();
+    const account = new AccountModel();
+    const role = { id: "player", nickname: "酒馆导航测试", gold: 0, diamonds: 0, level: 11 };
+    const {flow, state, messages} = fixture(account);
+    state.instant = true;
+    try {
+        assert.equal(CityMapLayoutUtils.cityAtomRoute("main_pub_task")?.panel, "cafe");
+        account.replace({ busy: false, error: "", role });
+        assert.equal(flow.open("cafe"), true);
+        assert.equal(state.opens.length, 0);
+        assert.equal(messages().at(-1), "角色达到 12 级开启酒馆派遣");
+        flow.openQuest("daily");
+        assert.equal((state.opens.at(-1)?.args as QuestViewArgs).canNavigate?.("main_pub_task"), false);
+
+        account.replace({ busy: false, error: "", role: { ...role, level: 12 } });
+        flow.openQuest("daily");
+        const daily = state.opens.at(-1)?.args as QuestViewArgs;
+        assert.equal(daily.canNavigate?.("main_pub_task"), true);
+        assert.equal(daily.navigate?.("main_pub_task"), true);
+        assert.equal(state.opens.at(-1)?.id, "tavern-dispatch");
+        assert.equal(flow.open("cafe"), true);
+        assert.equal(state.opens.at(-1)?.id, "tavern-dispatch");
+    } finally {
+        flow.dispose();
+    }
+}
+
 /** 控制计时不改变生产路径，成功和失败退出均恢复全局入口。 */
 async function main(): Promise<void> {
     const clock = controlledClock();
     try {
         await timing(clock);
         await lifecycle(clock);
+        await tavernNavigation();
         await failures(clock);
         await cityPlays();
         assert.equal(clock.pending(), 0, "专项结束没有导航计时器残留");

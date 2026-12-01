@@ -164,6 +164,14 @@ export class Protocol {
     public static readonly GODDESS_INFO = "goddess.info";
     /** 提交一次女神培养，按版本和请求编号校验。 */
     public static readonly GODDESS_TRAIN = "goddess.train";
+    /** 查询角色的酒馆派遣任务、冒险点和刷新资格。 */
+    public static readonly TAVERN_DISPATCH_LIST = "tavern.dispatch.list";
+    /** 按已查看的资产版本刷新当前可派遣任务。 */
+    public static readonly TAVERN_DISPATCH_REFRESH = "tavern.dispatch.refresh";
+    /** 用选中的英雄开始一项酒馆派遣。 */
+    public static readonly TAVERN_DISPATCH_START = "tavern.dispatch.start";
+    /** 领取已到期派遣的真实奖励。 */
+    public static readonly TAVERN_DISPATCH_CLAIM = "tavern.dispatch.claim";
     /** 主城读取所在区服的活动开放时间，已登录角色无需入会。 */
     public static readonly GUILD_WORLD_BOSS_SCHEDULE = "guild.worldboss.schedule";
     /** 查看世界首领阶段、参赛资格与本人状态。 */
@@ -381,6 +389,7 @@ export type ReadProtocol = typeof Protocol.SESSION_HEARTBEAT | typeof Protocol.G
     | typeof Protocol.ROLE_NAME_RANDOM | typeof Protocol.ROLE_TITLES_LIST | typeof Protocol.ROLE_IMAGES_LIST
     | typeof Protocol.ROLE_DECORATIONS_LIST
     | typeof Protocol.MARKET_LIST | typeof Protocol.BLACK_MARKET_LIST | typeof Protocol.SMITH_PREVIEW
+    | typeof Protocol.TAVERN_DISPATCH_LIST
     | DailyDungeonRoutes["list"]
     | typeof Protocol.TOWER_STATE | typeof Protocol.DREAMLAND_STATE | typeof Protocol.ARENA_STATE | typeof Protocol.ARENA_REPLAY
     | typeof Protocol.DREAMLAND_ASSISTANCE | typeof Protocol.DREAMLAND_RANKING | typeof Protocol.DREAMLAND_FORMATION_POWER
@@ -415,6 +424,7 @@ export type RoleOperationProtocol = typeof Protocol.HERO_SUMMON | typeof Protoco
     | typeof Protocol.HERO_GOD_EQUIPMENT_SHOP_BUY
     | typeof Protocol.HERO_EQUIPMENT_CHANGE | typeof Protocol.MARKET_BUY | typeof Protocol.MARKET_REFRESH
     | typeof Protocol.BLACK_MARKET_BUY | typeof Protocol.SMITH_FORGE | typeof Protocol.SMITH_FORGE_ALL
+    | typeof Protocol.TAVERN_DISPATCH_REFRESH | typeof Protocol.TAVERN_DISPATCH_START | typeof Protocol.TAVERN_DISPATCH_CLAIM
     | typeof Protocol.CHAPTER_FIRST_REWARD_CLAIM | typeof Protocol.CHAPTER_FIRST_REWARD_STATUS
     | typeof Protocol.ROLE_WELCOME_CLAIM | DailyDungeonRoutes["challenge"] | typeof Protocol.GUILD_CHANGE
     | typeof Protocol.GUILD_SHOP_BUY | typeof Protocol.GUILD_DONATION_DONATE | typeof Protocol.GUILD_DONATION_CLAIM
@@ -907,6 +917,56 @@ export interface GoddessTrainingReceipt {
     readonly roleId: string;
     readonly assetRevision: number;
     readonly state: GoddessState;
+}
+
+/** 派遣队伍合计需要满足的一组条件；零表示该维度不限。 */
+export interface TavernDispatchRequirement {
+    readonly minStar: number;
+    readonly element: number;
+    readonly profession: number;
+}
+
+/** 派遣奖励配置预览，实际到账由回执通知。 */
+export interface TavernDispatchReward {
+    readonly itemId: number;
+    readonly quantity: number;
+}
+
+/** 当前角色持久任务，未派遣时完成时刻为零。 */
+export interface TavernDispatchTask {
+    readonly taskId: string;
+    readonly configId: number;
+    readonly stars: number;
+    readonly durationSeconds: number;
+    readonly pointCost: number;
+    readonly heroLimit: number;
+    readonly requirements: readonly TavernDispatchRequirement[];
+    readonly rewards: readonly TavernDispatchReward[];
+    readonly heroIds: readonly string[];
+    readonly endsAt: number;
+}
+
+/** 酒馆快照使用服务端资产版本和上海自然日刷新时刻。 */
+export interface TavernDispatchState {
+    readonly roleId: string;
+    readonly assetRevision: number;
+    readonly adventurePoints: number;
+    readonly adventurePointLimit: number;
+    readonly freeRefreshes: number;
+    readonly resetAt: number;
+    readonly refreshItemId: number;
+    readonly refreshGemCost: number;
+    readonly tasks: readonly TavernDispatchTask[];
+}
+
+/** 持久派遣操作结果；领奖回执携带通用奖励通知供应用恢复展示。 */
+export interface TavernDispatchReceipt {
+    readonly requestId: string;
+    readonly receiptId: string;
+    readonly roleId: string;
+    readonly assetRevision: number;
+    readonly state: TavernDispatchState;
+    readonly rewardNotice?: unknown;
 }
 
 /** 当前本会奖池的可用期、本人资格及已开格子。 */
@@ -1504,6 +1564,10 @@ export const ProtocolDefinitions: readonly ProtocolDefinition[] = Object.freeze(
     { name: Protocol.GUILD_WAR_REWARD_CLAIM, module: "公会", description: "领取一个公会战宝箱" },
     { name: Protocol.GODDESS_INFO, module: "女神", description: "读取女神持有、共享进度及培养消耗" },
     { name: Protocol.GODDESS_TRAIN, module: "女神", description: "提交一次女神培养" },
+    { name: Protocol.TAVERN_DISPATCH_LIST, module: "酒馆派遣", description: "读取派遣任务和刷新资格" },
+    { name: Protocol.TAVERN_DISPATCH_REFRESH, module: "酒馆派遣", description: "刷新未派遣的任务" },
+    { name: Protocol.TAVERN_DISPATCH_START, module: "酒馆派遣", description: "为指定任务派出英雄" },
+    { name: Protocol.TAVERN_DISPATCH_CLAIM, module: "酒馆派遣", description: "领取已完成的派遣奖励" },
     { name: Protocol.GUILD_WORLD_BOSS_SCHEDULE, module: "公会", description: "读取世界首领活动阶段和开放时间" },
     { name: Protocol.GUILD_WORLD_BOSS_INFO, module: "公会", description: "读取世界首领阶段、资格、次数与阵容" },
     { name: Protocol.GUILD_WORLD_BOSS_FORMATION_SAVE, module: "公会", description: "保存世界首领独立阵容" },

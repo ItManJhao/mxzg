@@ -2570,6 +2570,7 @@ export class BattleAttackUtils {
             const counts: Record<string, number> = {
                 "skill-101040120-1": 8, "skill-101040120-2": 14,
                 "skill-101050110": 10, "skill-101050111": 10,
+                "skill-101050210-1": 6,
                 "skill-105050051": 19, "skill-105050051-1": 8,
                 "skill-101010011": 9, "skill-101040050": 7, "skill-101040051": 6, "skill-101020021": 11,
                 "skill-102050230": 8, "skill-102050231": 17,

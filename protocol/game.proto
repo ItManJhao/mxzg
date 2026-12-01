@@ -231,6 +231,11 @@ message Frame {
     GoddessState goddess_state = 221;
     GoddessTrainingCommand goddess_training_command = 222;
     GoddessTrainingReceipt goddess_training_receipt = 223;
+    TavernDispatchStart tavern_dispatch_start = 224;
+    TavernDispatchClaim tavern_dispatch_claim = 225;
+    TavernDispatchState tavern_dispatch_state = 226;
+    TavernDispatchReceipt tavern_dispatch_receipt = 227;
+    TavernDispatchRefresh tavern_dispatch_refresh = 228;
   }
 }
 
@@ -538,6 +543,70 @@ message FriendChangeResult {
   optional RewardNotice notice = 3;
 }
 message Empty {}
+
+// 酒馆派遣只提交持久任务及英雄实例身份，消耗、时长及奖励由服务端计算。
+message TavernDispatchStart {
+  required string request_id = 1;
+  required string task_id = 2;
+  repeated string hero_ids = 3;
+}
+
+message TavernDispatchClaim {
+  required string request_id = 1;
+  required string task_id = 2;
+}
+
+// 资产版本固定客户端看到的刷新资格与消耗来源。
+message TavernDispatchRefresh {
+  required string request_id = 1;
+  required uint64 expected_revision = 2;
+}
+
+message TavernDispatchRequirement {
+  required uint32 min_star = 1;
+  required uint32 element = 2;
+  required uint32 profession = 3;
+}
+
+message TavernDispatchReward {
+  required uint32 item_id = 1;
+  required uint64 quantity = 2;
+}
+
+message TavernDispatchTask {
+  required string task_id = 1;
+  required uint32 config_id = 2;
+  required uint32 stars = 3;
+  required uint32 duration_seconds = 4;
+  required uint32 point_cost = 5;
+  repeated TavernDispatchRequirement requirements = 6;
+  repeated TavernDispatchReward rewards = 7;
+  repeated string hero_ids = 8;
+  // 0 表示待派遣，其余为服务端计算的完成时刻，使用 Unix 秒。
+  required uint64 ends_at = 9;
+  required uint32 hero_limit = 10;
+}
+
+message TavernDispatchState {
+  required string role_id = 1;
+  required uint64 asset_revision = 2;
+  required uint64 adventure_points = 3;
+  required uint32 free_refreshes = 4;
+  required uint64 reset_at = 5;
+  repeated TavernDispatchTask tasks = 6;
+  required uint64 adventure_point_limit = 7;
+  required uint32 refresh_item_id = 8;
+  required uint32 refresh_gem_cost = 9;
+}
+
+message TavernDispatchReceipt {
+  required string request_id = 1;
+  required string receipt_id = 2;
+  required string role_id = 3;
+  required uint64 asset_revision = 4;
+  required TavernDispatchState state = 5;
+  optional RewardNotice reward_notice = 6;
+}
 // 普通市场中的单个货架商品。最终售价、限购及已购数量均由服务端返回。
 message MarketOffer {
   required uint32 product_id = 1;

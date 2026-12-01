@@ -59,7 +59,7 @@ class QuestServiceTest {
     /** 返回真实开发会话的角色身份和令牌，用来进入生产领取及召唤路径。 */
     private record Player(String role, String token) {}
 
-    /** 验证登录领奖入库、实际召唤、活跃宝箱达标及自然日跨期防重放。 */
+    /** 验证任务入口、登录领奖入库、实际召唤、活跃宝箱达标及自然日跨期防重放。 */
     @Test
     void dailyRewardsAreRealAndResetAcrossShanghaiMidnight() {
         var player = player(20);
@@ -69,7 +69,8 @@ class QuestServiceTest {
         assertEquals(List.of(20, 40, 60, 80, 100), before.milestones().stream()
                 .map(QuestService.QuestMilestone::points).toList());
         assertEquals(1, task(before.daily(), 1).current());
-        assertEquals("", task(before.daily(), 7).destination());
+        assertEquals("main_clan", task(before.daily(), 7).destination());
+        assertEquals("main_pub_task", task(before.daily(), 11).destination());
         reject("QUEST_NOT_COMPLETE", () -> claim(role, QuestKind.MILESTONE, 1, period, id()));
 
         String dailyLogin = id();

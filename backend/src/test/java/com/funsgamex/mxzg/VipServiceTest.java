@@ -3,7 +3,6 @@ package com.funsgamex.mxzg;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -112,7 +111,7 @@ class VipServiceTest {
         assertEquals(last.assetRevision(), roles.revision(role));
     }
 
-    /** 所有档位按各自已实现的真实条件计算，缺玩法的任务仍拒绝领取。 */
+    /** 已接通条件读取真实记录；未派遣五星酒馆任务的角色读取零并拒绝提前领取。 */
     @Test
     void supportedTiersReadActualProgressAndNextTierCannotAdvance() {
         var player = player();
@@ -144,8 +143,8 @@ class VipServiceTest {
         jdbc.update("UPDATE game_role SET goddess_vip=4 WHERE id=?", role);
         assertEquals(20, task(player, 101700).progress());
         rejected("VIP_TASK_NOT_REACHED", player, id(), 101700);
-        assertNull(task(player, 101800).progress());
-        rejected("VIP_TASK_UNAVAILABLE", player, id(), 101800);
+        assertEquals(0, task(player, 101800).progress());
+        rejected("VIP_TASK_NOT_REACHED", player, id(), 101800);
         jdbc.update("UPDATE game_role SET max_main_power=100000 WHERE id=?", role);
         assertEquals(100_000, task(player, 101900).progress());
         vip.claim(player.token(), id(), 101900);

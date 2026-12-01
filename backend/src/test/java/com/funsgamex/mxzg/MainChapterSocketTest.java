@@ -469,7 +469,7 @@ class MainChapterSocketTest {
         }
     }
 
-    /** 一个隔离角色经真实协议推进主线、塔和竞技场，核对提交后的任务进度、四项奖励及冷登录恢复。 */
+    /** 一个隔离角色经真实协议推进主线、塔和竞技场，核对塔开放范围、任务进度、四项奖励及冷登录恢复。 */
     @Test void advancesVipAfterRealMainTowerAndArenaSettlements() throws Exception {
         String account = "contract_" + UUID.randomUUID().toString().substring(0, 12);
         var player = login.login(account, "local-1");
@@ -523,8 +523,9 @@ class MainChapterSocketTest {
             }
             var state = success(peer, "tower.state", Map.of());
             assertEquals(0, state.path("highestCleared").asInt());
-            assertEquals(30, state.path("floors").size());
-            assertEquals(3, state.path("milestones").size());
+            assertEquals(70, state.path("maxFloor").asInt());
+            assertEquals(70, state.path("floors").size());
+            assertEquals(7, state.path("milestones").size());
             long towerVersion = state.path("formationVersion").asLong();
             var independent = new ArrayList<>(team);
             Collections.swap(independent, 0, 1);
@@ -760,7 +761,7 @@ class MainChapterSocketTest {
                 assertTrue(peer.events.stream().anyMatch(event -> vipProgress(event.path("body"), 101500) == 5));
 
                 var tower = success(peer, "tower.state", Map.of());
-                assertEquals(30, tower.path("maxFloor").asInt());
+                assertEquals(70, tower.path("maxFloor").asInt());
                 success(peer, "tower.formation.save", Map.of("expectedVersion", tower.path("formationVersion").asLong(),
                     "formationId", 1, "slots", team));
             }

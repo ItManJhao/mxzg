@@ -42,6 +42,7 @@ public final class GameProtocolCodec {
         "heroEquipmentChangeRequest", "heroEquipmentChangeReceipt",
         "marketState", "marketBuyRequest", "marketRefreshRequest", "marketReceipt",
         "blackMarketListRequest", "blackMarketBuyRequest", "blackMarketState", "blackMarketReceipt",
+        "tavernDispatchRefresh", "tavernDispatchStart", "tavernDispatchClaim", "tavernDispatchState", "tavernDispatchReceipt",
         "smithPreviewRequest", "smithForgeRequest", "smithForgeAllRequest", "smithPreview", "smithReceipt",
         "dailyDungeonState", "dailyDungeonChallengeRequest", "dailyDungeonReceipt",
         "towerState", "towerFormationSave", "towerRequest", "towerSettlement",
@@ -154,6 +155,9 @@ public final class GameProtocolCodec {
                 case "market.refresh" -> "marketRefreshRequest";
                 case "black-market.list" -> "blackMarketListRequest";
                 case "black-market.buy" -> "blackMarketBuyRequest";
+                case "tavern.dispatch.refresh" -> "tavernDispatchRefresh";
+                case "tavern.dispatch.start" -> "tavernDispatchStart";
+                case "tavern.dispatch.claim" -> "tavernDispatchClaim";
                 case "smith.preview" -> "smithPreviewRequest";
                 case "smith.forge" -> "smithForgeRequest";
                 case "smith.forge.all" -> "smithForgeAllRequest";
@@ -251,6 +255,8 @@ public final class GameProtocolCodec {
             case "market.buy", "market.refresh" -> "marketReceipt";
             case "black-market.list" -> "blackMarketState";
             case "black-market.buy" -> "blackMarketReceipt";
+            case "tavern.dispatch.list" -> "tavernDispatchState";
+            case "tavern.dispatch.refresh", "tavern.dispatch.start", "tavern.dispatch.claim" -> "tavernDispatchReceipt";
             case "smith.preview" -> "smithPreview";
             case "smith.forge", "smith.forge.all" -> "smithReceipt";
             case "guild.list", "guild.change" -> "guildState";

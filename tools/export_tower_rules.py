@@ -7,7 +7,7 @@ from pathlib import Path
 from export_gameconfig import DEFAULT_SRC, ROOT, loose_rows
 
 
-FLOOR_LIMIT = 30
+FLOOR_LIMIT = 70
 RULES_OUTPUT = ROOT / "backend/src/main/resources/gameplay/tower-rules.json"
 REPLAY_OUTPUT = ROOT / "client/assets/scripts/config/TowerReplayRoster.generated.ts"
 

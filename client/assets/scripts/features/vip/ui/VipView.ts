@@ -31,6 +31,7 @@ const destinations: Readonly<Record<string, string>> = {
     main_mission: "gold-dungeon",
     main_pvp: "arena",
     main_fantasy_tower: "tower",
+    main_pub_task: "main_pub_task",
 };
 
 /** 主城导航保持当前账号和底栏状态，VIP 只转交任务前往的入口。 */

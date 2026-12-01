@@ -1,7 +1,7 @@
 /**
  * 冒险点唯一持久入口：在调用方角色锁事务内懒初始化、读取和接纳可信发奖。
- * 登录/恢复快照、共享发奖和开发GM复用同一记录；已有0与超上限余额保留，不回写历史成功回执。
- * 本服务不生成酒馆任务、不注册玩家操作，也不创建独立事务；实际变更统一提交版本和通知。
+ * 登录快照、共享发奖、酒馆派遣扣点与开发GM复用同一记录，已有0与超上限余额原样读取。
+ * 变更随调用方事务统一提交资产版本和通知。
  */
 package com.funsgamex.mxzg.tavern;
 
@@ -92,6 +92,22 @@ public class TavernPointService {
     @Transactional(propagation = Propagation.MANDATORY)
     public Credit creditForDevelopment(String roleId, long requested) {
         return creditInternal(roleId, requested, null);
+    }
+
+    /** 从唯一余额扣除派遣所需正整数点数，余额不足返回 false，整笔交给外层角色事务提交。 */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public boolean debit(String roleId, long amount) {
+        if (amount <= 0 || amount > TavernPointRules.MAX_SAFE_INTEGER) {
+            throw new IllegalArgumentException("冒险点扣除量必须为正安全整数");
+        }
+        lockRole(roleId);
+        var stored = findStored(roleId);
+        long count = stored.orElseGet(rules::initialAdventureCount);
+        if (count < amount) {
+            return false;
+        }
+        save(roleId, count - amount, stored.isPresent());
+        return true;
     }
 
     /** 在写入前计算完整新值，避免调用方捕获溢出后提交时留下半笔初始化或余额。 */

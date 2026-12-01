@@ -44,9 +44,12 @@ public final class HeroBattleRoundUtils {
         return completedRounds >= maxRounds ? Outcome.DEFENDER_WIN : Outcome.ONGOING;
     }
 
-    /** 旧kind1直接赋值；kind2按原值乘万分比而不是增加万分比，逐项向零截断。 */
+    /**
+     * 原守军属性中只有 kind 2 按万分比乘原值并向零截断。
+     * kind 0、1、3 按原战斗初始化规则直接替换数值；其他值尚无配置依据。
+     */
     public static long initialAttribute(long base, int kind, long value) {
-        if (kind == 1) {
+        if (kind == 0 || kind == 1 || kind == 3) {
             return value;
         }
         if (kind != 2) {

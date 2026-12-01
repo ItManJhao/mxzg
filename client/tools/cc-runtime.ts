@@ -359,6 +359,12 @@ export class UITransform extends Component {
   }
 }
 
+/** 启动测试导入咖啡馆预制体脚本时提供进度条组件类型，真实绘制由 Creator 验收。 */
+export class ProgressBar extends Component {
+  /** 当前进度比例，初始值与 Creator 组件一致。 */
+  progress = 0.1;
+}
+
 export class Label extends Component {
   string = "";
   fontSize = 20;

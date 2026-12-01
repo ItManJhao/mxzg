@@ -11586,9 +11586,9 @@
     "sha256": "4df59738133c15b2da3e844a3c44ba62a7ab5c9373aa68a9d68e6144ce708d63"
   },
   {
-    "path": "client/assets/bundles/module/tower/prefabs/TowerFloorCell.prefab",
+    "path": "client/assets/bundles/module/tavern/prefabs/TavernDispatchCell.prefab",
     "classes": [
-      "TowerFloorCell"
+      "TavernDispatchCell"
     ],
     "root": {
       "position": {
@@ -11599,14 +11599,14 @@
       },
       "scale": {
         "__type__": "cc.Vec3",
-        "z": 1,
+        "x": 1,
         "y": 1,
-        "x": 1
+        "z": 1
       },
       "size": {
         "__type__": "cc.Size",
-        "width": 620,
-        "height": 164
+        "width": 536,
+        "height": 128
       },
       "anchor": {
         "__type__": "cc.Vec2",
@@ -11628,7 +11628,255 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "依赖所属页面检查的组合资源",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "36397a9cf29029ec584382631c48a0951348c86a821830e30287f38e830b4cb5"
+    "sha256": "0d60f4b8be137228bcef0bc68bba5358c6cc21aec0da00b8666145172f0b28b4"
+  },
+  {
+    "path": "client/assets/bundles/module/tavern/prefabs/TavernDispatchHeroCell.prefab",
+    "classes": [
+      "TavernDispatchHeroCell"
+    ],
+    "root": {
+      "position": {
+        "__type__": "cc.Vec3",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "__type__": "cc.Vec3",
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "size": {
+        "__type__": "cc.Size",
+        "width": 108,
+        "height": 108
+      },
+      "anchor": {
+        "__type__": "cc.Vec2",
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "components": {
+      "Widget": 0,
+      "Layout": 0,
+      "Mask": 0,
+      "ScrollView": 0,
+      "Animation": 0,
+      "PrefabInstance": 0
+    },
+    "specialAnchors": [],
+    "scrolls": [],
+    "warnings": [],
+    "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
+    "reviewStatus": "依赖所属页面检查的组合资源",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "b760e090b1ebac751cd9b1824a2f0fc7f5e50ef1066c13ad8cca4e3722cdae65"
+  },
+  {
+    "path": "client/assets/bundles/module/tavern/prefabs/TavernDispatchPickerView.prefab",
+    "classes": [
+      "TavernDispatchPickerView"
+    ],
+    "root": {
+      "position": {
+        "__type__": "cc.Vec3",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "__type__": "cc.Vec3",
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "size": {
+        "__type__": "cc.Size",
+        "width": 640,
+        "height": 1280
+      },
+      "anchor": {
+        "__type__": "cc.Vec2",
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "components": {
+      "Widget": 0,
+      "Layout": 2,
+      "Mask": 1,
+      "ScrollView": 0,
+      "Animation": 0,
+      "PrefabInstance": 0
+    },
+    "specialAnchors": [
+      {
+        "node": "content",
+        "anchor": [
+          0.5,
+          1
+        ]
+      }
+    ],
+    "scrolls": [],
+    "warnings": [],
+    "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
+    "reviewStatus": "结构检查通过但视觉待验收",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "f1b2ceec37a329be185071f18da20721f4abc5a9406137c8488ba8c933859026"
+  },
+  {
+    "path": "client/assets/bundles/module/tavern/prefabs/TavernDispatchView.prefab",
+    "classes": [
+      "TavernDispatchView"
+    ],
+    "root": {
+      "position": {
+        "__type__": "cc.Vec3",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "__type__": "cc.Vec3",
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "size": {
+        "__type__": "cc.Size",
+        "width": 640,
+        "height": 1280
+      },
+      "anchor": {
+        "__type__": "cc.Vec2",
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "components": {
+      "Widget": 0,
+      "Layout": 0,
+      "Mask": 1,
+      "ScrollView": 0,
+      "Animation": 0,
+      "PrefabInstance": 0
+    },
+    "specialAnchors": [
+      {
+        "node": "Content",
+        "anchor": [
+          0.5,
+          1
+        ]
+      },
+      {
+        "node": "MeterFill",
+        "anchor": [
+          0,
+          0.5
+        ]
+      }
+    ],
+    "scrolls": [],
+    "warnings": [],
+    "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
+    "reviewStatus": "结构检查通过但视觉待验收",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "9114bdd4338aad081bb29ee05f04f01de990a4d79a210fc45c95978f5ecadce3"
+  },
+  {
+    "path": "client/assets/bundles/module/tower/prefabs/TowerFloorCell.prefab",
+    "classes": [
+      "TowerFloorCell"
+    ],
+    "root": {
+      "position": {
+        "__type__": "cc.Vec3",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "__type__": "cc.Vec3",
+        "z": 1,
+        "y": 1,
+        "x": 1
+      },
+      "size": {
+        "__type__": "cc.Size",
+        "width": 630,
+        "height": 168
+      },
+      "anchor": {
+        "__type__": "cc.Vec2",
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "components": {
+      "Widget": 0,
+      "Layout": 0,
+      "Mask": 0,
+      "ScrollView": 0,
+      "Animation": 0,
+      "PrefabInstance": 0
+    },
+    "specialAnchors": [],
+    "scrolls": [],
+    "warnings": [],
+    "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
+    "reviewStatus": "依赖所属页面检查的组合资源",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "dfcb13d4d4a099eeb2a7d3c7368836c3513f9ae254cbd7db880b35072eabe25f"
+  },
+  {
+    "path": "client/assets/bundles/module/tower/prefabs/TowerFloorDetailView.prefab",
+    "classes": [
+      "TowerFloorDetailView"
+    ],
+    "root": {
+      "position": {
+        "__type__": "cc.Vec3",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "__type__": "cc.Vec3",
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "size": {
+        "__type__": "cc.Size",
+        "width": 640,
+        "height": 1136
+      },
+      "anchor": {
+        "__type__": "cc.Vec2",
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "components": {
+      "Widget": 0,
+      "Layout": 0,
+      "Mask": 0,
+      "ScrollView": 0,
+      "Animation": 0,
+      "PrefabInstance": 0
+    },
+    "specialAnchors": [],
+    "scrolls": [],
+    "warnings": [],
+    "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
+    "reviewStatus": "结构检查通过但视觉待验收",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "3fef732659f0661a63ab5344eeb818e39a577d787231ac166d6f397fb7a21fa9"
   },
   {
     "path": "client/assets/bundles/module/tower/prefabs/TowerMilestoneCell.prefab",
@@ -11650,8 +11898,8 @@
       },
       "size": {
         "__type__": "cc.Size",
-        "width": 500,
-        "height": 136
+        "width": 562,
+        "height": 155
       },
       "anchor": {
         "__type__": "cc.Vec2",
@@ -11673,7 +11921,7 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "依赖所属页面检查的组合资源",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "339a6184de8dabb19361b65ffeb26e1b16c6dbdeb32ab6f37cab0a7a35d19b78"
+    "sha256": "032f7cfec216d2db0a8ed89a857b783d8999177cf3ba187ef1f6ed0d79bf608a"
   },
   {
     "path": "client/assets/bundles/module/tower/prefabs/TowerMilestoneView.prefab",
@@ -11726,7 +11974,7 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "结构检查通过但视觉待验收",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "bafbc102bb8a7a1ea875c060003b90084bb08e0fcbdb450e4017b9db607accad"
+    "sha256": "2e9ad6756f437ad81408d178abfc5780a6614d00b7052dbd751daaeee02e4ca7"
   },
   {
     "path": "client/assets/bundles/module/tower/prefabs/TowerView.prefab",
@@ -11779,7 +12027,7 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "结构检查通过但视觉待验收",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "fd026f5b506aeb33f05677cae0968ab710e2502ca6402448add7256ba1374e83"
+    "sha256": "14c5787db01436edf67dae8e6517765ce4477c586fa48fcb7ea29148dd40b77e"
   },
   {
     "path": "client/assets/bundles/module/trial/prefabs/TrialDifficultyView.prefab",

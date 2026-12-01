@@ -1,5 +1,5 @@
-/** 幻境之塔层数奖励列表格子：显示配置奖励与真实状态，格子复用时替换操作。 */
-import { _decorator, Button, Component, Label, Node } from "cc";
+/** 幻境之塔通关奖励格子：显示逐档进度、奖品及可用操作，虚拟复用时替换奖品和点击目标。 */
+import { _decorator, Button, Component, Label, Node, Sprite, SpriteFrame } from "cc";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import type { TowerMilestone, TowerReward } from "../TowerModel";
@@ -18,32 +18,41 @@ export class TowerMilestoneCell extends Component {
     @property([Node]) private rewardIcons: Node[] = [];
     /** 按奖品位置显示待领数量。 */
     @property([Label]) private quantities: Label[] = [];
-    /** 当前档位的领取按钮。 */
-    @property(Button) private claimButton: Button | null = null;
-    /** 已领、未达成或可领取的操作文案。 */
-    @property(Label) private claimLabel: Label | null = null;
+    /** 当前档位的前往、领取或已领按钮。 */
+    @property(Button) private actionButton: Button | null = null;
+    /** 与当前档位状态对应的按钮文案。 */
+    @property(Label) private actionLabel: Label | null = null;
+    /** 跟随当前操作切换按钮底图和灰态。 */
+    @property(Sprite) private actionBackground: Sprite | null = null;
+    /** 可领取状态下使用的橙色按钮底图。 */
+    @property(SpriteFrame) private claimFrame: SpriteFrame | null = null;
+    /** 未达成且可前往时使用的绿色按钮底图。 */
+    @property(SpriteFrame) private jumpFrame: SpriteFrame | null = null;
 
     /** 格子当前绑定的点击回调，重绘时用新的档位数据覆盖。 */
-    private claim: (() => void) | null = null;
+    private action: (() => void) | null = null;
     /** 本次绑定的奖品及其详情回调，离开格子时释放。 */
     private preview: ((slot: number) => void) | null = null;
 
     /** 只绑定一次按钮，随后由列表设置当前档位。 */
     protected onLoad(): void {
-        this.claimButton!.node.on(Button.EventType.CLICK, this.onClaim, this);
+        this.actionButton!.node.on(Button.EventType.CLICK, this.onAction, this);
         for (const button of this.rewardButtons) {
             button.node.on(Button.EventType.CLICK, this.onReward, this);
         }
     }
 
-    /** 按真实进度绘制档位，从配置读取奖品并收回复用的空槽。 */
-    public render(row: TowerMilestone, highest: number, busy: boolean, claim: () => void,
+    /** 按真实进度绘制档位和操作状态，从配置读取奖品并收回复用的空槽。 */
+    public render(row: TowerMilestone, highest: number, busy: boolean, canJump: boolean, act: () => void,
                   preview: (reward: TowerReward) => void): void {
-        this.title!.string = `通关第 ${row.floor} 层　${Math.min(highest, row.floor)}/${row.floor}`;
+        this.title!.string = `通关第 ${row.floor} 层（${Math.min(highest, row.floor)}/${row.floor}）`;
         const reached = highest >= row.floor;
-        this.claimLabel!.string = row.claimed ? "已领取" : reached ? "领取" : "未达成";
-        this.claimButton!.interactable = reached && !row.claimed && !busy;
-        this.claim = this.claimButton!.interactable ? claim : null;
+        const enabled = !row.claimed && !busy && (reached || canJump);
+        this.actionLabel!.string = row.claimed ? "已领取" : reached ? "领取" : canJump ? "前往" : "未达成";
+        this.actionBackground!.spriteFrame = reached ? this.claimFrame : this.jumpFrame;
+        this.actionBackground!.grayscale = row.claimed || (!reached && !canJump);
+        this.actionButton!.interactable = enabled;
+        this.action = enabled ? act : null;
         this.preview = slot => {
             const reward = row.rewards[slot];
             if (reward) {
@@ -61,9 +70,9 @@ export class TowerMilestoneCell extends Component {
         }
     }
 
-    /** 点击只触发当前绑定且仍可用的领取操作。 */
-    private onClaim(): void {
-        this.claim?.();
+    /** 点击只触发当前绑定且仍可用的档位操作。 */
+    private onAction(): void {
+        this.action?.();
     }
 
     /** 将按钮对应的当前奖品交给奖励窗打开描述。 */
@@ -73,9 +82,9 @@ export class TowerMilestoneCell extends Component {
 
     /** 父节点销毁时只从有效按钮解除监听。 */
     protected onDestroy(): void {
-        const claim = this.claimButton?.node;
-        if (claim?.isValid) {
-            claim.off(Button.EventType.CLICK, this.onClaim, this);
+        const action = this.actionButton?.node;
+        if (action?.isValid) {
+            action.off(Button.EventType.CLICK, this.onAction, this);
         }
         for (const button of this.rewardButtons) {
             const node = button?.node;
@@ -83,7 +92,7 @@ export class TowerMilestoneCell extends Component {
                 node.off(Button.EventType.CLICK, this.onReward, this);
             }
         }
-        this.claim = null;
+        this.action = null;
         this.preview = null;
     }
 }

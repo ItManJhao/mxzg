@@ -2966,9 +2966,14 @@ var mxzg = $root.mxzg = (() => {
       Frame.prototype.goddessState = null;
       Frame.prototype.goddessTrainingCommand = null;
       Frame.prototype.goddessTrainingReceipt = null;
+      Frame.prototype.tavernDispatchStart = null;
+      Frame.prototype.tavernDispatchClaim = null;
+      Frame.prototype.tavernDispatchState = null;
+      Frame.prototype.tavernDispatchReceipt = null;
+      Frame.prototype.tavernDispatchRefresh = null;
       let $oneOfFields;
       Object.defineProperty(Frame.prototype, "payload", {
-        get: $util.oneOfGetter($oneOfFields = ["authenticate", "accepted", "snapshot", "inventory", "heartbeat", "kicked", "empty", "login", "servers", "gmGrant", "gmResult", "gmStatus", "formationSave", "formationSaved", "battlePreview", "battlePreviewed", "chapterChallenge", "chapterBattleId", "chapterReceipt", "chapterReplay", "idleEncounter", "chapterIdleClaim", "chapterIdleClaimStatusRequest", "chapterIdleClaimReceipt", "chapterIdleClaimStatus", "rewardNotice", "chapterMilestoneClaim", "chapterMilestoneReceipt", "chapterMilestoneStatus", "heroFirstSummonRequest", "heroFirstSummonReceipt", "heroFirstSummonStatus", "chapterFirstRewardRequest", "chapterFirstRewardReceipt", "chapterFirstRewardStatus", "heroFragmentCombineRequest", "heroFragmentCombineStatusRequest", "heroFragmentCombineReceipt", "heroFragmentCombineStatus", "heroLevelUpgradeRequest", "heroLevelUpgradeStatusRequest", "heroLevelUpgradeReceipt", "heroLevelUpgradeStatus", "roleName", "heroSummonRequest", "heroSummonReceipt", "heroEquipmentChangeRequest", "heroEquipmentChangeReceipt", "marketState", "marketBuyRequest", "marketRefreshRequest", "marketReceipt", "dailyDungeonState", "dailyDungeonChallengeRequest", "dailyDungeonReceipt", "gmSetRoleLevel", "gmSetChapter", "gmSetTime", "gmTime", "roleImageChange", "roleRename", "roleTitles", "roleImages", "roleDecorations", "roleDecorationId", "rolePeerageDisplay", "heroStageAdvanceRequest", "heroStageAdvanceReceipt", "heroStageAdvanceStatus", "heroStageAdvanceStatusRequest", "heroLockSetRequest", "heroLockSetReceipt", "heroStarUpgradeRequest", "heroStarUpgradeReceipt", "heroJewelChangeRequest", "heroJewelChangeReceipt", "heroGodEquipmentChangeRequest", "heroGodEquipmentChangeReceipt", "heroGodEquipmentDrawRequest", "heroGodEquipmentDrawReceipt", "heroArtifactChangeRequest", "heroArtifactChangeReceipt", "godEquipmentShopBuyRequest", "godEquipmentShopBuyReceipt", "guildListRequest", "guildChangeRequest", "guildState", "vipClaimRequest", "vipClaimReceipt", "towerState", "towerFormationSave", "towerRequest", "towerSettlement", "arenaState", "arenaChallengeRequest", "arenaReplayRequest", "arenaReplay", "arenaSettlement", "arenaTicketBuyRequest", "arenaTicketPurchase", "chapterQuickBattleState", "chapterQuickBattleClaim", "chapterQuickBattleReceipt", "formationPowerRequest", "formationPower", "guildShopBuyRequest", "guildShopState", "guildDonationRequest", "guildDonationState", "guildRankingState", "questClaimRequest", "questSnapshot", "questClaimReceipt", "questChanged", "rankingListRequest", "rankingLikeRequest", "rankingOverview", "rankingDetail", "rankingLikeReceipt", "mailCommand", "mailboxState", "mailboxReceipt", "friendSearchRequest", "friendChangeRequest", "friendState", "friendSearchResult", "friendChangeResult", "arenaRanking", "arenaSeason", "arenaChestRequest", "arenaChestReceipt", "arenaLikeRequest", "arenaLikeReceipt", "arenaDefense", "arenaDefenseSave", "arenaDefenseSaved", "arenaShopState", "arenaShopBuy", "arenaShopReceipt", "chatHistoryRequest", "chatSendRequest", "chatReadRequest", "chatHistory", "chatSendResult", "chatOverview", "blackMarketListRequest", "blackMarketBuyRequest", "blackMarketState", "blackMarketReceipt", "smithPreviewRequest", "smithForgeRequest", "smithForgeAllRequest", "smithPreview", "smithReceipt", "dreamlandState", "dreamlandCommand", "dreamlandSettlement", "dreamlandAssistance", "dreamlandRanking", "dreamlandFormationPowerRequest", "dreamlandFormationPower", "trialState", "trialCommand", "trialSettlement", "trialAssistance", "trialShopState", "trialShopBuy", "trialShopReceipt", "rainbowState", "rainbowChallengeRequest", "rainbowChallengeResponse", "rainbowHistoryRequest", "rainbowHistory", "rainbowReplayRequest", "rainbowLineupSaved", "guildTechnologyState", "guildTechnologyCommand", "guildTechnologyReceipt", "guildDungeonState", "guildDungeonFormationSaved", "guildDungeonChallenge", "guildDungeonReceipt", "guildDungeonLast", "guildDungeonDamageRanking", "guildDungeonPurchase", "guildDungeonPurchaseReceipt", "guildWorldBossState", "guildWorldBossFormationSaved", "guildWorldBossBattleCommand", "guildWorldBossReceipt", "guildWorldBossLast", "guildWorldBossRankQuery", "guildWorldBossRanking", "guildWorldBossOpponents", "guildWorldBossHistory", "guildWorldBossReplayQuery", "guildWorldBossSchedule", "guildWarState", "guildWarFormationCommand", "guildWarOrderCommand", "guildWarWriteReceipt", "guildWarHistoryQuery", "guildWarBattleResults", "guildWarReplayQuery", "guildWarReplay", "guildWarChestState", "guildWarChestCommand", "guildWarChestReceipt", "guildWarActiveRoad", "guildWarMemberQuery", "guildWarMemberDetail", "goddessState", "goddessTrainingCommand", "goddessTrainingReceipt"]),
+        get: $util.oneOfGetter($oneOfFields = ["authenticate", "accepted", "snapshot", "inventory", "heartbeat", "kicked", "empty", "login", "servers", "gmGrant", "gmResult", "gmStatus", "formationSave", "formationSaved", "battlePreview", "battlePreviewed", "chapterChallenge", "chapterBattleId", "chapterReceipt", "chapterReplay", "idleEncounter", "chapterIdleClaim", "chapterIdleClaimStatusRequest", "chapterIdleClaimReceipt", "chapterIdleClaimStatus", "rewardNotice", "chapterMilestoneClaim", "chapterMilestoneReceipt", "chapterMilestoneStatus", "heroFirstSummonRequest", "heroFirstSummonReceipt", "heroFirstSummonStatus", "chapterFirstRewardRequest", "chapterFirstRewardReceipt", "chapterFirstRewardStatus", "heroFragmentCombineRequest", "heroFragmentCombineStatusRequest", "heroFragmentCombineReceipt", "heroFragmentCombineStatus", "heroLevelUpgradeRequest", "heroLevelUpgradeStatusRequest", "heroLevelUpgradeReceipt", "heroLevelUpgradeStatus", "roleName", "heroSummonRequest", "heroSummonReceipt", "heroEquipmentChangeRequest", "heroEquipmentChangeReceipt", "marketState", "marketBuyRequest", "marketRefreshRequest", "marketReceipt", "dailyDungeonState", "dailyDungeonChallengeRequest", "dailyDungeonReceipt", "gmSetRoleLevel", "gmSetChapter", "gmSetTime", "gmTime", "roleImageChange", "roleRename", "roleTitles", "roleImages", "roleDecorations", "roleDecorationId", "rolePeerageDisplay", "heroStageAdvanceRequest", "heroStageAdvanceReceipt", "heroStageAdvanceStatus", "heroStageAdvanceStatusRequest", "heroLockSetRequest", "heroLockSetReceipt", "heroStarUpgradeRequest", "heroStarUpgradeReceipt", "heroJewelChangeRequest", "heroJewelChangeReceipt", "heroGodEquipmentChangeRequest", "heroGodEquipmentChangeReceipt", "heroGodEquipmentDrawRequest", "heroGodEquipmentDrawReceipt", "heroArtifactChangeRequest", "heroArtifactChangeReceipt", "godEquipmentShopBuyRequest", "godEquipmentShopBuyReceipt", "guildListRequest", "guildChangeRequest", "guildState", "vipClaimRequest", "vipClaimReceipt", "towerState", "towerFormationSave", "towerRequest", "towerSettlement", "arenaState", "arenaChallengeRequest", "arenaReplayRequest", "arenaReplay", "arenaSettlement", "arenaTicketBuyRequest", "arenaTicketPurchase", "chapterQuickBattleState", "chapterQuickBattleClaim", "chapterQuickBattleReceipt", "formationPowerRequest", "formationPower", "guildShopBuyRequest", "guildShopState", "guildDonationRequest", "guildDonationState", "guildRankingState", "questClaimRequest", "questSnapshot", "questClaimReceipt", "questChanged", "rankingListRequest", "rankingLikeRequest", "rankingOverview", "rankingDetail", "rankingLikeReceipt", "mailCommand", "mailboxState", "mailboxReceipt", "friendSearchRequest", "friendChangeRequest", "friendState", "friendSearchResult", "friendChangeResult", "arenaRanking", "arenaSeason", "arenaChestRequest", "arenaChestReceipt", "arenaLikeRequest", "arenaLikeReceipt", "arenaDefense", "arenaDefenseSave", "arenaDefenseSaved", "arenaShopState", "arenaShopBuy", "arenaShopReceipt", "chatHistoryRequest", "chatSendRequest", "chatReadRequest", "chatHistory", "chatSendResult", "chatOverview", "blackMarketListRequest", "blackMarketBuyRequest", "blackMarketState", "blackMarketReceipt", "smithPreviewRequest", "smithForgeRequest", "smithForgeAllRequest", "smithPreview", "smithReceipt", "dreamlandState", "dreamlandCommand", "dreamlandSettlement", "dreamlandAssistance", "dreamlandRanking", "dreamlandFormationPowerRequest", "dreamlandFormationPower", "trialState", "trialCommand", "trialSettlement", "trialAssistance", "trialShopState", "trialShopBuy", "trialShopReceipt", "rainbowState", "rainbowChallengeRequest", "rainbowChallengeResponse", "rainbowHistoryRequest", "rainbowHistory", "rainbowReplayRequest", "rainbowLineupSaved", "guildTechnologyState", "guildTechnologyCommand", "guildTechnologyReceipt", "guildDungeonState", "guildDungeonFormationSaved", "guildDungeonChallenge", "guildDungeonReceipt", "guildDungeonLast", "guildDungeonDamageRanking", "guildDungeonPurchase", "guildDungeonPurchaseReceipt", "guildWorldBossState", "guildWorldBossFormationSaved", "guildWorldBossBattleCommand", "guildWorldBossReceipt", "guildWorldBossLast", "guildWorldBossRankQuery", "guildWorldBossRanking", "guildWorldBossOpponents", "guildWorldBossHistory", "guildWorldBossReplayQuery", "guildWorldBossSchedule", "guildWarState", "guildWarFormationCommand", "guildWarOrderCommand", "guildWarWriteReceipt", "guildWarHistoryQuery", "guildWarBattleResults", "guildWarReplayQuery", "guildWarReplay", "guildWarChestState", "guildWarChestCommand", "guildWarChestReceipt", "guildWarActiveRoad", "guildWarMemberQuery", "guildWarMemberDetail", "goddessState", "goddessTrainingCommand", "goddessTrainingReceipt", "tavernDispatchStart", "tavernDispatchClaim", "tavernDispatchState", "tavernDispatchReceipt", "tavernDispatchRefresh"]),
         set: $util.oneOfSetter($oneOfFields)
       });
       Frame.create = function create(properties) {
@@ -4083,6 +4088,31 @@ var mxzg = $root.mxzg = (() => {
             /* id 223, wireType 2 =*/
             1786
           ).fork(), q + 1).ldelim();
+        if (message.tavernDispatchStart != null && Object.hasOwnProperty.call(message, "tavernDispatchStart"))
+          $root.mxzg.game.TavernDispatchStart.encode(message.tavernDispatchStart, writer.uint32(
+            /* id 224, wireType 2 =*/
+            1794
+          ).fork(), q + 1).ldelim();
+        if (message.tavernDispatchClaim != null && Object.hasOwnProperty.call(message, "tavernDispatchClaim"))
+          $root.mxzg.game.TavernDispatchClaim.encode(message.tavernDispatchClaim, writer.uint32(
+            /* id 225, wireType 2 =*/
+            1802
+          ).fork(), q + 1).ldelim();
+        if (message.tavernDispatchState != null && Object.hasOwnProperty.call(message, "tavernDispatchState"))
+          $root.mxzg.game.TavernDispatchState.encode(message.tavernDispatchState, writer.uint32(
+            /* id 226, wireType 2 =*/
+            1810
+          ).fork(), q + 1).ldelim();
+        if (message.tavernDispatchReceipt != null && Object.hasOwnProperty.call(message, "tavernDispatchReceipt"))
+          $root.mxzg.game.TavernDispatchReceipt.encode(message.tavernDispatchReceipt, writer.uint32(
+            /* id 227, wireType 2 =*/
+            1818
+          ).fork(), q + 1).ldelim();
+        if (message.tavernDispatchRefresh != null && Object.hasOwnProperty.call(message, "tavernDispatchRefresh"))
+          $root.mxzg.game.TavernDispatchRefresh.encode(message.tavernDispatchRefresh, writer.uint32(
+            /* id 228, wireType 2 =*/
+            1826
+          ).fork(), q + 1).ldelim();
         return writer;
       };
       Frame.decode = function decode(reader, length, error, long) {
@@ -4990,6 +5020,26 @@ var mxzg = $root.mxzg = (() => {
             }
             case 223: {
               message.goddessTrainingReceipt = $root.mxzg.game.GoddessTrainingReceipt.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 224: {
+              message.tavernDispatchStart = $root.mxzg.game.TavernDispatchStart.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 225: {
+              message.tavernDispatchClaim = $root.mxzg.game.TavernDispatchClaim.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 226: {
+              message.tavernDispatchState = $root.mxzg.game.TavernDispatchState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 227: {
+              message.tavernDispatchReceipt = $root.mxzg.game.TavernDispatchReceipt.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 228: {
+              message.tavernDispatchRefresh = $root.mxzg.game.TavernDispatchRefresh.decode(reader, reader.uint32(), void 0, long + 1);
               break;
             }
             default:
@@ -7179,6 +7229,56 @@ var mxzg = $root.mxzg = (() => {
               return "goddessTrainingReceipt." + error;
           }
         }
+        if (message.tavernDispatchStart != null && Object.hasOwnProperty.call(message, "tavernDispatchStart")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.TavernDispatchStart.verify(message.tavernDispatchStart, long + 1);
+            if (error)
+              return "tavernDispatchStart." + error;
+          }
+        }
+        if (message.tavernDispatchClaim != null && Object.hasOwnProperty.call(message, "tavernDispatchClaim")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.TavernDispatchClaim.verify(message.tavernDispatchClaim, long + 1);
+            if (error)
+              return "tavernDispatchClaim." + error;
+          }
+        }
+        if (message.tavernDispatchState != null && Object.hasOwnProperty.call(message, "tavernDispatchState")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.TavernDispatchState.verify(message.tavernDispatchState, long + 1);
+            if (error)
+              return "tavernDispatchState." + error;
+          }
+        }
+        if (message.tavernDispatchReceipt != null && Object.hasOwnProperty.call(message, "tavernDispatchReceipt")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.TavernDispatchReceipt.verify(message.tavernDispatchReceipt, long + 1);
+            if (error)
+              return "tavernDispatchReceipt." + error;
+          }
+        }
+        if (message.tavernDispatchRefresh != null && Object.hasOwnProperty.call(message, "tavernDispatchRefresh")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.TavernDispatchRefresh.verify(message.tavernDispatchRefresh, long + 1);
+            if (error)
+              return "tavernDispatchRefresh." + error;
+          }
+        }
         return null;
       };
       Frame.fromObject = function fromObject(object, long) {
@@ -8277,6 +8377,31 @@ var mxzg = $root.mxzg = (() => {
           if (!$util.isObject(object.goddessTrainingReceipt))
             throw TypeError(".mxzg.game.Frame.goddessTrainingReceipt: object expected");
           message.goddessTrainingReceipt = $root.mxzg.game.GoddessTrainingReceipt.fromObject(object.goddessTrainingReceipt, long + 1);
+        }
+        if (object.tavernDispatchStart != null) {
+          if (!$util.isObject(object.tavernDispatchStart))
+            throw TypeError(".mxzg.game.Frame.tavernDispatchStart: object expected");
+          message.tavernDispatchStart = $root.mxzg.game.TavernDispatchStart.fromObject(object.tavernDispatchStart, long + 1);
+        }
+        if (object.tavernDispatchClaim != null) {
+          if (!$util.isObject(object.tavernDispatchClaim))
+            throw TypeError(".mxzg.game.Frame.tavernDispatchClaim: object expected");
+          message.tavernDispatchClaim = $root.mxzg.game.TavernDispatchClaim.fromObject(object.tavernDispatchClaim, long + 1);
+        }
+        if (object.tavernDispatchState != null) {
+          if (!$util.isObject(object.tavernDispatchState))
+            throw TypeError(".mxzg.game.Frame.tavernDispatchState: object expected");
+          message.tavernDispatchState = $root.mxzg.game.TavernDispatchState.fromObject(object.tavernDispatchState, long + 1);
+        }
+        if (object.tavernDispatchReceipt != null) {
+          if (!$util.isObject(object.tavernDispatchReceipt))
+            throw TypeError(".mxzg.game.Frame.tavernDispatchReceipt: object expected");
+          message.tavernDispatchReceipt = $root.mxzg.game.TavernDispatchReceipt.fromObject(object.tavernDispatchReceipt, long + 1);
+        }
+        if (object.tavernDispatchRefresh != null) {
+          if (!$util.isObject(object.tavernDispatchRefresh))
+            throw TypeError(".mxzg.game.Frame.tavernDispatchRefresh: object expected");
+          message.tavernDispatchRefresh = $root.mxzg.game.TavernDispatchRefresh.fromObject(object.tavernDispatchRefresh, long + 1);
         }
         return message;
       };
@@ -9380,6 +9505,31 @@ var mxzg = $root.mxzg = (() => {
           object.goddessTrainingReceipt = $root.mxzg.game.GoddessTrainingReceipt.toObject(message.goddessTrainingReceipt, options, q + 1);
           if (options.oneofs)
             object.payload = "goddessTrainingReceipt";
+        }
+        if (message.tavernDispatchStart != null && Object.hasOwnProperty.call(message, "tavernDispatchStart")) {
+          object.tavernDispatchStart = $root.mxzg.game.TavernDispatchStart.toObject(message.tavernDispatchStart, options, q + 1);
+          if (options.oneofs)
+            object.payload = "tavernDispatchStart";
+        }
+        if (message.tavernDispatchClaim != null && Object.hasOwnProperty.call(message, "tavernDispatchClaim")) {
+          object.tavernDispatchClaim = $root.mxzg.game.TavernDispatchClaim.toObject(message.tavernDispatchClaim, options, q + 1);
+          if (options.oneofs)
+            object.payload = "tavernDispatchClaim";
+        }
+        if (message.tavernDispatchState != null && Object.hasOwnProperty.call(message, "tavernDispatchState")) {
+          object.tavernDispatchState = $root.mxzg.game.TavernDispatchState.toObject(message.tavernDispatchState, options, q + 1);
+          if (options.oneofs)
+            object.payload = "tavernDispatchState";
+        }
+        if (message.tavernDispatchReceipt != null && Object.hasOwnProperty.call(message, "tavernDispatchReceipt")) {
+          object.tavernDispatchReceipt = $root.mxzg.game.TavernDispatchReceipt.toObject(message.tavernDispatchReceipt, options, q + 1);
+          if (options.oneofs)
+            object.payload = "tavernDispatchReceipt";
+        }
+        if (message.tavernDispatchRefresh != null && Object.hasOwnProperty.call(message, "tavernDispatchRefresh")) {
+          object.tavernDispatchRefresh = $root.mxzg.game.TavernDispatchRefresh.toObject(message.tavernDispatchRefresh, options, q + 1);
+          if (options.oneofs)
+            object.payload = "tavernDispatchRefresh";
         }
         return object;
       };
@@ -17591,6 +17741,1710 @@ var mxzg = $root.mxzg = (() => {
         return typeUrlPrefix + "/mxzg.game.Empty";
       };
       return Empty;
+    })();
+    game.TavernDispatchStart = (function() {
+      function TavernDispatchStart(properties) {
+        this.heroIds = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      TavernDispatchStart.prototype.requestId = "";
+      TavernDispatchStart.prototype.taskId = "";
+      TavernDispatchStart.prototype.heroIds = $util.emptyArray;
+      TavernDispatchStart.create = function create(properties) {
+        return new TavernDispatchStart(properties);
+      };
+      TavernDispatchStart.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.taskId);
+        if (message.heroIds != null && message.heroIds.length)
+          for (let i = 0; i < message.heroIds.length; ++i)
+            writer.uint32(
+              /* id 3, wireType 2 =*/
+              26
+            ).string(message.heroIds[i]);
+        return writer;
+      };
+      TavernDispatchStart.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.TavernDispatchStart();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.taskId = reader.string();
+              break;
+            }
+            case 3: {
+              if (!(message.heroIds && message.heroIds.length))
+                message.heroIds = [];
+              message.heroIds.push(reader.string());
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "taskId"))
+          throw $util.ProtocolError("missing required 'taskId'", { instance: message });
+        return message;
+      };
+      TavernDispatchStart.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isString(message.taskId))
+          return "taskId: string expected";
+        if (message.heroIds != null && Object.hasOwnProperty.call(message, "heroIds")) {
+          if (!Array.isArray(message.heroIds))
+            return "heroIds: array expected";
+          for (let i = 0; i < message.heroIds.length; ++i)
+            if (!$util.isString(message.heroIds[i]))
+              return "heroIds: string[] expected";
+        }
+        return null;
+      };
+      TavernDispatchStart.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.TavernDispatchStart)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.TavernDispatchStart: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.TavernDispatchStart();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.taskId != null)
+          message.taskId = String(object.taskId);
+        if (object.heroIds) {
+          if (!Array.isArray(object.heroIds))
+            throw TypeError(".mxzg.game.TavernDispatchStart.heroIds: array expected");
+          message.heroIds = [];
+          for (let i = 0; i < object.heroIds.length; ++i)
+            message.heroIds[i] = String(object.heroIds[i]);
+        }
+        return message;
+      };
+      TavernDispatchStart.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+          object.heroIds = [];
+        if (options.defaults) {
+          object.requestId = "";
+          object.taskId = "";
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.taskId != null && Object.hasOwnProperty.call(message, "taskId"))
+          object.taskId = message.taskId;
+        if (message.heroIds && message.heroIds.length) {
+          object.heroIds = [];
+          for (let j = 0; j < message.heroIds.length; ++j)
+            object.heroIds[j] = message.heroIds[j];
+        }
+        return object;
+      };
+      TavernDispatchStart.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      TavernDispatchStart.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.TavernDispatchStart";
+      };
+      return TavernDispatchStart;
+    })();
+    game.TavernDispatchClaim = (function() {
+      function TavernDispatchClaim(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      TavernDispatchClaim.prototype.requestId = "";
+      TavernDispatchClaim.prototype.taskId = "";
+      TavernDispatchClaim.create = function create(properties) {
+        return new TavernDispatchClaim(properties);
+      };
+      TavernDispatchClaim.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.taskId);
+        return writer;
+      };
+      TavernDispatchClaim.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.TavernDispatchClaim();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.taskId = reader.string();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "taskId"))
+          throw $util.ProtocolError("missing required 'taskId'", { instance: message });
+        return message;
+      };
+      TavernDispatchClaim.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isString(message.taskId))
+          return "taskId: string expected";
+        return null;
+      };
+      TavernDispatchClaim.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.TavernDispatchClaim)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.TavernDispatchClaim: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.TavernDispatchClaim();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.taskId != null)
+          message.taskId = String(object.taskId);
+        return message;
+      };
+      TavernDispatchClaim.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.taskId = "";
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.taskId != null && Object.hasOwnProperty.call(message, "taskId"))
+          object.taskId = message.taskId;
+        return object;
+      };
+      TavernDispatchClaim.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      TavernDispatchClaim.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.TavernDispatchClaim";
+      };
+      return TavernDispatchClaim;
+    })();
+    game.TavernDispatchRefresh = (function() {
+      function TavernDispatchRefresh(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      TavernDispatchRefresh.prototype.requestId = "";
+      TavernDispatchRefresh.prototype.expectedRevision = $util.Long ? $util.Long.fromBits(0, 0, true) : 0;
+      TavernDispatchRefresh.create = function create(properties) {
+        return new TavernDispatchRefresh(properties);
+      };
+      TavernDispatchRefresh.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint64(message.expectedRevision);
+        return writer;
+      };
+      TavernDispatchRefresh.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.TavernDispatchRefresh();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.expectedRevision = reader.uint64();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "expectedRevision"))
+          throw $util.ProtocolError("missing required 'expectedRevision'", { instance: message });
+        return message;
+      };
+      TavernDispatchRefresh.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isInteger(message.expectedRevision) && !(message.expectedRevision && $util.isInteger(message.expectedRevision.low) && $util.isInteger(message.expectedRevision.high)))
+          return "expectedRevision: integer|Long expected";
+        return null;
+      };
+      TavernDispatchRefresh.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.TavernDispatchRefresh)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.TavernDispatchRefresh: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.TavernDispatchRefresh();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.expectedRevision != null) {
+          if ($util.Long)
+            message.expectedRevision = $util.Long.fromValue(object.expectedRevision, true);
+          else if (typeof object.expectedRevision === "string")
+            message.expectedRevision = parseInt(object.expectedRevision, 10);
+          else if (typeof object.expectedRevision === "number")
+            message.expectedRevision = object.expectedRevision;
+          else if (typeof object.expectedRevision === "object")
+            message.expectedRevision = new $util.LongBits(object.expectedRevision.low >>> 0, object.expectedRevision.high >>> 0).toNumber(true);
+        }
+        return message;
+      };
+      TavernDispatchRefresh.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, true);
+            object.expectedRevision = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.expectedRevision = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.expectedRevision != null && Object.hasOwnProperty.call(message, "expectedRevision"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.expectedRevision = typeof message.expectedRevision === "number" ? BigInt(message.expectedRevision) : $util.Long.fromBits(message.expectedRevision.low >>> 0, message.expectedRevision.high >>> 0, true).toBigInt();
+          else if (typeof message.expectedRevision === "number")
+            object.expectedRevision = options.longs === String ? String(message.expectedRevision) : message.expectedRevision;
+          else
+            object.expectedRevision = options.longs === String ? $util.Long.prototype.toString.call(message.expectedRevision) : options.longs === Number ? new $util.LongBits(message.expectedRevision.low >>> 0, message.expectedRevision.high >>> 0).toNumber(true) : message.expectedRevision;
+        return object;
+      };
+      TavernDispatchRefresh.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      TavernDispatchRefresh.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.TavernDispatchRefresh";
+      };
+      return TavernDispatchRefresh;
+    })();
+    game.TavernDispatchRequirement = (function() {
+      function TavernDispatchRequirement(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      TavernDispatchRequirement.prototype.minStar = 0;
+      TavernDispatchRequirement.prototype.element = 0;
+      TavernDispatchRequirement.prototype.profession = 0;
+      TavernDispatchRequirement.create = function create(properties) {
+        return new TavernDispatchRequirement(properties);
+      };
+      TavernDispatchRequirement.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).uint32(message.minStar);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.element);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.profession);
+        return writer;
+      };
+      TavernDispatchRequirement.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.TavernDispatchRequirement();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.minStar = reader.uint32();
+              break;
+            }
+            case 2: {
+              message.element = reader.uint32();
+              break;
+            }
+            case 3: {
+              message.profession = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "minStar"))
+          throw $util.ProtocolError("missing required 'minStar'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "element"))
+          throw $util.ProtocolError("missing required 'element'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "profession"))
+          throw $util.ProtocolError("missing required 'profession'", { instance: message });
+        return message;
+      };
+      TavernDispatchRequirement.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.minStar))
+          return "minStar: integer expected";
+        if (!$util.isInteger(message.element))
+          return "element: integer expected";
+        if (!$util.isInteger(message.profession))
+          return "profession: integer expected";
+        return null;
+      };
+      TavernDispatchRequirement.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.TavernDispatchRequirement)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.TavernDispatchRequirement: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.TavernDispatchRequirement();
+        if (object.minStar != null)
+          message.minStar = object.minStar >>> 0;
+        if (object.element != null)
+          message.element = object.element >>> 0;
+        if (object.profession != null)
+          message.profession = object.profession >>> 0;
+        return message;
+      };
+      TavernDispatchRequirement.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.minStar = 0;
+          object.element = 0;
+          object.profession = 0;
+        }
+        if (message.minStar != null && Object.hasOwnProperty.call(message, "minStar"))
+          object.minStar = message.minStar;
+        if (message.element != null && Object.hasOwnProperty.call(message, "element"))
+          object.element = message.element;
+        if (message.profession != null && Object.hasOwnProperty.call(message, "profession"))
+          object.profession = message.profession;
+        return object;
+      };
+      TavernDispatchRequirement.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      TavernDispatchRequirement.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.TavernDispatchRequirement";
+      };
+      return TavernDispatchRequirement;
+    })();
+    game.TavernDispatchReward = (function() {
+      function TavernDispatchReward(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      TavernDispatchReward.prototype.itemId = 0;
+      TavernDispatchReward.prototype.quantity = $util.Long ? $util.Long.fromBits(0, 0, true) : 0;
+      TavernDispatchReward.create = function create(properties) {
+        return new TavernDispatchReward(properties);
+      };
+      TavernDispatchReward.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).uint32(message.itemId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint64(message.quantity);
+        return writer;
+      };
+      TavernDispatchReward.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.TavernDispatchReward();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.itemId = reader.uint32();
+              break;
+            }
+            case 2: {
+              message.quantity = reader.uint64();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "itemId"))
+          throw $util.ProtocolError("missing required 'itemId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "quantity"))
+          throw $util.ProtocolError("missing required 'quantity'", { instance: message });
+        return message;
+      };
+      TavernDispatchReward.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.itemId))
+          return "itemId: integer expected";
+        if (!$util.isInteger(message.quantity) && !(message.quantity && $util.isInteger(message.quantity.low) && $util.isInteger(message.quantity.high)))
+          return "quantity: integer|Long expected";
+        return null;
+      };
+      TavernDispatchReward.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.TavernDispatchReward)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.TavernDispatchReward: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.TavernDispatchReward();
+        if (object.itemId != null)
+          message.itemId = object.itemId >>> 0;
+        if (object.quantity != null) {
+          if ($util.Long)
+            message.quantity = $util.Long.fromValue(object.quantity, true);
+          else if (typeof object.quantity === "string")
+            message.quantity = parseInt(object.quantity, 10);
+          else if (typeof object.quantity === "number")
+            message.quantity = object.quantity;
+          else if (typeof object.quantity === "object")
+            message.quantity = new $util.LongBits(object.quantity.low >>> 0, object.quantity.high >>> 0).toNumber(true);
+        }
+        return message;
+      };
+      TavernDispatchReward.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.itemId = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, true);
+            object.quantity = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.quantity = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+        }
+        if (message.itemId != null && Object.hasOwnProperty.call(message, "itemId"))
+          object.itemId = message.itemId;
+        if (message.quantity != null && Object.hasOwnProperty.call(message, "quantity"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.quantity = typeof message.quantity === "number" ? BigInt(message.quantity) : $util.Long.fromBits(message.quantity.low >>> 0, message.quantity.high >>> 0, true).toBigInt();
+          else if (typeof message.quantity === "number")
+            object.quantity = options.longs === String ? String(message.quantity) : message.quantity;
+          else
+            object.quantity = options.longs === String ? $util.Long.prototype.toString.call(message.quantity) : options.longs === Number ? new $util.LongBits(message.quantity.low >>> 0, message.quantity.high >>> 0).toNumber(true) : message.quantity;
+        return object;
+      };
+      TavernDispatchReward.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      TavernDispatchReward.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.TavernDispatchReward";
+      };
+      return TavernDispatchReward;
+    })();
+    game.TavernDispatchTask = (function() {
+      function TavernDispatchTask(properties) {
+        this.requirements = [];
+        this.rewards = [];
+        this.heroIds = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      TavernDispatchTask.prototype.taskId = "";
+      TavernDispatchTask.prototype.configId = 0;
+      TavernDispatchTask.prototype.stars = 0;
+      TavernDispatchTask.prototype.durationSeconds = 0;
+      TavernDispatchTask.prototype.pointCost = 0;
+      TavernDispatchTask.prototype.requirements = $util.emptyArray;
+      TavernDispatchTask.prototype.rewards = $util.emptyArray;
+      TavernDispatchTask.prototype.heroIds = $util.emptyArray;
+      TavernDispatchTask.prototype.endsAt = $util.Long ? $util.Long.fromBits(0, 0, true) : 0;
+      TavernDispatchTask.prototype.heroLimit = 0;
+      TavernDispatchTask.create = function create(properties) {
+        return new TavernDispatchTask(properties);
+      };
+      TavernDispatchTask.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.taskId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.configId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.stars);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).uint32(message.durationSeconds);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).uint32(message.pointCost);
+        if (message.requirements != null && message.requirements.length)
+          for (let i = 0; i < message.requirements.length; ++i)
+            $root.mxzg.game.TavernDispatchRequirement.encode(message.requirements[i], writer.uint32(
+              /* id 6, wireType 2 =*/
+              50
+            ).fork(), q + 1).ldelim();
+        if (message.rewards != null && message.rewards.length)
+          for (let i = 0; i < message.rewards.length; ++i)
+            $root.mxzg.game.TavernDispatchReward.encode(message.rewards[i], writer.uint32(
+              /* id 7, wireType 2 =*/
+              58
+            ).fork(), q + 1).ldelim();
+        if (message.heroIds != null && message.heroIds.length)
+          for (let i = 0; i < message.heroIds.length; ++i)
+            writer.uint32(
+              /* id 8, wireType 2 =*/
+              66
+            ).string(message.heroIds[i]);
+        writer.uint32(
+          /* id 9, wireType 0 =*/
+          72
+        ).uint64(message.endsAt);
+        writer.uint32(
+          /* id 10, wireType 0 =*/
+          80
+        ).uint32(message.heroLimit);
+        return writer;
+      };
+      TavernDispatchTask.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.TavernDispatchTask();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.taskId = reader.string();
+              break;
+            }
+            case 2: {
+              message.configId = reader.uint32();
+              break;
+            }
+            case 3: {
+              message.stars = reader.uint32();
+              break;
+            }
+            case 4: {
+              message.durationSeconds = reader.uint32();
+              break;
+            }
+            case 5: {
+              message.pointCost = reader.uint32();
+              break;
+            }
+            case 6: {
+              if (!(message.requirements && message.requirements.length))
+                message.requirements = [];
+              message.requirements.push($root.mxzg.game.TavernDispatchRequirement.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 7: {
+              if (!(message.rewards && message.rewards.length))
+                message.rewards = [];
+              message.rewards.push($root.mxzg.game.TavernDispatchReward.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 8: {
+              if (!(message.heroIds && message.heroIds.length))
+                message.heroIds = [];
+              message.heroIds.push(reader.string());
+              break;
+            }
+            case 9: {
+              message.endsAt = reader.uint64();
+              break;
+            }
+            case 10: {
+              message.heroLimit = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "taskId"))
+          throw $util.ProtocolError("missing required 'taskId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "configId"))
+          throw $util.ProtocolError("missing required 'configId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "stars"))
+          throw $util.ProtocolError("missing required 'stars'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "durationSeconds"))
+          throw $util.ProtocolError("missing required 'durationSeconds'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "pointCost"))
+          throw $util.ProtocolError("missing required 'pointCost'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "endsAt"))
+          throw $util.ProtocolError("missing required 'endsAt'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "heroLimit"))
+          throw $util.ProtocolError("missing required 'heroLimit'", { instance: message });
+        return message;
+      };
+      TavernDispatchTask.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.taskId))
+          return "taskId: string expected";
+        if (!$util.isInteger(message.configId))
+          return "configId: integer expected";
+        if (!$util.isInteger(message.stars))
+          return "stars: integer expected";
+        if (!$util.isInteger(message.durationSeconds))
+          return "durationSeconds: integer expected";
+        if (!$util.isInteger(message.pointCost))
+          return "pointCost: integer expected";
+        if (message.requirements != null && Object.hasOwnProperty.call(message, "requirements")) {
+          if (!Array.isArray(message.requirements))
+            return "requirements: array expected";
+          for (let i = 0; i < message.requirements.length; ++i) {
+            let error = $root.mxzg.game.TavernDispatchRequirement.verify(message.requirements[i], long + 1);
+            if (error)
+              return "requirements." + error;
+          }
+        }
+        if (message.rewards != null && Object.hasOwnProperty.call(message, "rewards")) {
+          if (!Array.isArray(message.rewards))
+            return "rewards: array expected";
+          for (let i = 0; i < message.rewards.length; ++i) {
+            let error = $root.mxzg.game.TavernDispatchReward.verify(message.rewards[i], long + 1);
+            if (error)
+              return "rewards." + error;
+          }
+        }
+        if (message.heroIds != null && Object.hasOwnProperty.call(message, "heroIds")) {
+          if (!Array.isArray(message.heroIds))
+            return "heroIds: array expected";
+          for (let i = 0; i < message.heroIds.length; ++i)
+            if (!$util.isString(message.heroIds[i]))
+              return "heroIds: string[] expected";
+        }
+        if (!$util.isInteger(message.endsAt) && !(message.endsAt && $util.isInteger(message.endsAt.low) && $util.isInteger(message.endsAt.high)))
+          return "endsAt: integer|Long expected";
+        if (!$util.isInteger(message.heroLimit))
+          return "heroLimit: integer expected";
+        return null;
+      };
+      TavernDispatchTask.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.TavernDispatchTask)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.TavernDispatchTask: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.TavernDispatchTask();
+        if (object.taskId != null)
+          message.taskId = String(object.taskId);
+        if (object.configId != null)
+          message.configId = object.configId >>> 0;
+        if (object.stars != null)
+          message.stars = object.stars >>> 0;
+        if (object.durationSeconds != null)
+          message.durationSeconds = object.durationSeconds >>> 0;
+        if (object.pointCost != null)
+          message.pointCost = object.pointCost >>> 0;
+        if (object.requirements) {
+          if (!Array.isArray(object.requirements))
+            throw TypeError(".mxzg.game.TavernDispatchTask.requirements: array expected");
+          message.requirements = [];
+          for (let i = 0; i < object.requirements.length; ++i) {
+            if (!$util.isObject(object.requirements[i]))
+              throw TypeError(".mxzg.game.TavernDispatchTask.requirements: object expected");
+            message.requirements[i] = $root.mxzg.game.TavernDispatchRequirement.fromObject(object.requirements[i], long + 1);
+          }
+        }
+        if (object.rewards) {
+          if (!Array.isArray(object.rewards))
+            throw TypeError(".mxzg.game.TavernDispatchTask.rewards: array expected");
+          message.rewards = [];
+          for (let i = 0; i < object.rewards.length; ++i) {
+            if (!$util.isObject(object.rewards[i]))
+              throw TypeError(".mxzg.game.TavernDispatchTask.rewards: object expected");
+            message.rewards[i] = $root.mxzg.game.TavernDispatchReward.fromObject(object.rewards[i], long + 1);
+          }
+        }
+        if (object.heroIds) {
+          if (!Array.isArray(object.heroIds))
+            throw TypeError(".mxzg.game.TavernDispatchTask.heroIds: array expected");
+          message.heroIds = [];
+          for (let i = 0; i < object.heroIds.length; ++i)
+            message.heroIds[i] = String(object.heroIds[i]);
+        }
+        if (object.endsAt != null) {
+          if ($util.Long)
+            message.endsAt = $util.Long.fromValue(object.endsAt, true);
+          else if (typeof object.endsAt === "string")
+            message.endsAt = parseInt(object.endsAt, 10);
+          else if (typeof object.endsAt === "number")
+            message.endsAt = object.endsAt;
+          else if (typeof object.endsAt === "object")
+            message.endsAt = new $util.LongBits(object.endsAt.low >>> 0, object.endsAt.high >>> 0).toNumber(true);
+        }
+        if (object.heroLimit != null)
+          message.heroLimit = object.heroLimit >>> 0;
+        return message;
+      };
+      TavernDispatchTask.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults) {
+          object.requirements = [];
+          object.rewards = [];
+          object.heroIds = [];
+        }
+        if (options.defaults) {
+          object.taskId = "";
+          object.configId = 0;
+          object.stars = 0;
+          object.durationSeconds = 0;
+          object.pointCost = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, true);
+            object.endsAt = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.endsAt = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.heroLimit = 0;
+        }
+        if (message.taskId != null && Object.hasOwnProperty.call(message, "taskId"))
+          object.taskId = message.taskId;
+        if (message.configId != null && Object.hasOwnProperty.call(message, "configId"))
+          object.configId = message.configId;
+        if (message.stars != null && Object.hasOwnProperty.call(message, "stars"))
+          object.stars = message.stars;
+        if (message.durationSeconds != null && Object.hasOwnProperty.call(message, "durationSeconds"))
+          object.durationSeconds = message.durationSeconds;
+        if (message.pointCost != null && Object.hasOwnProperty.call(message, "pointCost"))
+          object.pointCost = message.pointCost;
+        if (message.requirements && message.requirements.length) {
+          object.requirements = [];
+          for (let j = 0; j < message.requirements.length; ++j)
+            object.requirements[j] = $root.mxzg.game.TavernDispatchRequirement.toObject(message.requirements[j], options, q + 1);
+        }
+        if (message.rewards && message.rewards.length) {
+          object.rewards = [];
+          for (let j = 0; j < message.rewards.length; ++j)
+            object.rewards[j] = $root.mxzg.game.TavernDispatchReward.toObject(message.rewards[j], options, q + 1);
+        }
+        if (message.heroIds && message.heroIds.length) {
+          object.heroIds = [];
+          for (let j = 0; j < message.heroIds.length; ++j)
+            object.heroIds[j] = message.heroIds[j];
+        }
+        if (message.endsAt != null && Object.hasOwnProperty.call(message, "endsAt"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.endsAt = typeof message.endsAt === "number" ? BigInt(message.endsAt) : $util.Long.fromBits(message.endsAt.low >>> 0, message.endsAt.high >>> 0, true).toBigInt();
+          else if (typeof message.endsAt === "number")
+            object.endsAt = options.longs === String ? String(message.endsAt) : message.endsAt;
+          else
+            object.endsAt = options.longs === String ? $util.Long.prototype.toString.call(message.endsAt) : options.longs === Number ? new $util.LongBits(message.endsAt.low >>> 0, message.endsAt.high >>> 0).toNumber(true) : message.endsAt;
+        if (message.heroLimit != null && Object.hasOwnProperty.call(message, "heroLimit"))
+          object.heroLimit = message.heroLimit;
+        return object;
+      };
+      TavernDispatchTask.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      TavernDispatchTask.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.TavernDispatchTask";
+      };
+      return TavernDispatchTask;
+    })();
+    game.TavernDispatchState = (function() {
+      function TavernDispatchState(properties) {
+        this.tasks = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      TavernDispatchState.prototype.roleId = "";
+      TavernDispatchState.prototype.assetRevision = $util.Long ? $util.Long.fromBits(0, 0, true) : 0;
+      TavernDispatchState.prototype.adventurePoints = $util.Long ? $util.Long.fromBits(0, 0, true) : 0;
+      TavernDispatchState.prototype.freeRefreshes = 0;
+      TavernDispatchState.prototype.resetAt = $util.Long ? $util.Long.fromBits(0, 0, true) : 0;
+      TavernDispatchState.prototype.tasks = $util.emptyArray;
+      TavernDispatchState.prototype.adventurePointLimit = $util.Long ? $util.Long.fromBits(0, 0, true) : 0;
+      TavernDispatchState.prototype.refreshItemId = 0;
+      TavernDispatchState.prototype.refreshGemCost = 0;
+      TavernDispatchState.create = function create(properties) {
+        return new TavernDispatchState(properties);
+      };
+      TavernDispatchState.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint64(message.assetRevision);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint64(message.adventurePoints);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).uint32(message.freeRefreshes);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).uint64(message.resetAt);
+        if (message.tasks != null && message.tasks.length)
+          for (let i = 0; i < message.tasks.length; ++i)
+            $root.mxzg.game.TavernDispatchTask.encode(message.tasks[i], writer.uint32(
+              /* id 6, wireType 2 =*/
+              50
+            ).fork(), q + 1).ldelim();
+        writer.uint32(
+          /* id 7, wireType 0 =*/
+          56
+        ).uint64(message.adventurePointLimit);
+        writer.uint32(
+          /* id 8, wireType 0 =*/
+          64
+        ).uint32(message.refreshItemId);
+        writer.uint32(
+          /* id 9, wireType 0 =*/
+          72
+        ).uint32(message.refreshGemCost);
+        return writer;
+      };
+      TavernDispatchState.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.TavernDispatchState();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 2: {
+              message.assetRevision = reader.uint64();
+              break;
+            }
+            case 3: {
+              message.adventurePoints = reader.uint64();
+              break;
+            }
+            case 4: {
+              message.freeRefreshes = reader.uint32();
+              break;
+            }
+            case 5: {
+              message.resetAt = reader.uint64();
+              break;
+            }
+            case 6: {
+              if (!(message.tasks && message.tasks.length))
+                message.tasks = [];
+              message.tasks.push($root.mxzg.game.TavernDispatchTask.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 7: {
+              message.adventurePointLimit = reader.uint64();
+              break;
+            }
+            case 8: {
+              message.refreshItemId = reader.uint32();
+              break;
+            }
+            case 9: {
+              message.refreshGemCost = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "assetRevision"))
+          throw $util.ProtocolError("missing required 'assetRevision'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "adventurePoints"))
+          throw $util.ProtocolError("missing required 'adventurePoints'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "freeRefreshes"))
+          throw $util.ProtocolError("missing required 'freeRefreshes'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "resetAt"))
+          throw $util.ProtocolError("missing required 'resetAt'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "adventurePointLimit"))
+          throw $util.ProtocolError("missing required 'adventurePointLimit'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "refreshItemId"))
+          throw $util.ProtocolError("missing required 'refreshItemId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "refreshGemCost"))
+          throw $util.ProtocolError("missing required 'refreshGemCost'", { instance: message });
+        return message;
+      };
+      TavernDispatchState.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isInteger(message.assetRevision) && !(message.assetRevision && $util.isInteger(message.assetRevision.low) && $util.isInteger(message.assetRevision.high)))
+          return "assetRevision: integer|Long expected";
+        if (!$util.isInteger(message.adventurePoints) && !(message.adventurePoints && $util.isInteger(message.adventurePoints.low) && $util.isInteger(message.adventurePoints.high)))
+          return "adventurePoints: integer|Long expected";
+        if (!$util.isInteger(message.freeRefreshes))
+          return "freeRefreshes: integer expected";
+        if (!$util.isInteger(message.resetAt) && !(message.resetAt && $util.isInteger(message.resetAt.low) && $util.isInteger(message.resetAt.high)))
+          return "resetAt: integer|Long expected";
+        if (message.tasks != null && Object.hasOwnProperty.call(message, "tasks")) {
+          if (!Array.isArray(message.tasks))
+            return "tasks: array expected";
+          for (let i = 0; i < message.tasks.length; ++i) {
+            let error = $root.mxzg.game.TavernDispatchTask.verify(message.tasks[i], long + 1);
+            if (error)
+              return "tasks." + error;
+          }
+        }
+        if (!$util.isInteger(message.adventurePointLimit) && !(message.adventurePointLimit && $util.isInteger(message.adventurePointLimit.low) && $util.isInteger(message.adventurePointLimit.high)))
+          return "adventurePointLimit: integer|Long expected";
+        if (!$util.isInteger(message.refreshItemId))
+          return "refreshItemId: integer expected";
+        if (!$util.isInteger(message.refreshGemCost))
+          return "refreshGemCost: integer expected";
+        return null;
+      };
+      TavernDispatchState.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.TavernDispatchState)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.TavernDispatchState: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.TavernDispatchState();
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.assetRevision != null) {
+          if ($util.Long)
+            message.assetRevision = $util.Long.fromValue(object.assetRevision, true);
+          else if (typeof object.assetRevision === "string")
+            message.assetRevision = parseInt(object.assetRevision, 10);
+          else if (typeof object.assetRevision === "number")
+            message.assetRevision = object.assetRevision;
+          else if (typeof object.assetRevision === "object")
+            message.assetRevision = new $util.LongBits(object.assetRevision.low >>> 0, object.assetRevision.high >>> 0).toNumber(true);
+        }
+        if (object.adventurePoints != null) {
+          if ($util.Long)
+            message.adventurePoints = $util.Long.fromValue(object.adventurePoints, true);
+          else if (typeof object.adventurePoints === "string")
+            message.adventurePoints = parseInt(object.adventurePoints, 10);
+          else if (typeof object.adventurePoints === "number")
+            message.adventurePoints = object.adventurePoints;
+          else if (typeof object.adventurePoints === "object")
+            message.adventurePoints = new $util.LongBits(object.adventurePoints.low >>> 0, object.adventurePoints.high >>> 0).toNumber(true);
+        }
+        if (object.freeRefreshes != null)
+          message.freeRefreshes = object.freeRefreshes >>> 0;
+        if (object.resetAt != null) {
+          if ($util.Long)
+            message.resetAt = $util.Long.fromValue(object.resetAt, true);
+          else if (typeof object.resetAt === "string")
+            message.resetAt = parseInt(object.resetAt, 10);
+          else if (typeof object.resetAt === "number")
+            message.resetAt = object.resetAt;
+          else if (typeof object.resetAt === "object")
+            message.resetAt = new $util.LongBits(object.resetAt.low >>> 0, object.resetAt.high >>> 0).toNumber(true);
+        }
+        if (object.tasks) {
+          if (!Array.isArray(object.tasks))
+            throw TypeError(".mxzg.game.TavernDispatchState.tasks: array expected");
+          message.tasks = [];
+          for (let i = 0; i < object.tasks.length; ++i) {
+            if (!$util.isObject(object.tasks[i]))
+              throw TypeError(".mxzg.game.TavernDispatchState.tasks: object expected");
+            message.tasks[i] = $root.mxzg.game.TavernDispatchTask.fromObject(object.tasks[i], long + 1);
+          }
+        }
+        if (object.adventurePointLimit != null) {
+          if ($util.Long)
+            message.adventurePointLimit = $util.Long.fromValue(object.adventurePointLimit, true);
+          else if (typeof object.adventurePointLimit === "string")
+            message.adventurePointLimit = parseInt(object.adventurePointLimit, 10);
+          else if (typeof object.adventurePointLimit === "number")
+            message.adventurePointLimit = object.adventurePointLimit;
+          else if (typeof object.adventurePointLimit === "object")
+            message.adventurePointLimit = new $util.LongBits(object.adventurePointLimit.low >>> 0, object.adventurePointLimit.high >>> 0).toNumber(true);
+        }
+        if (object.refreshItemId != null)
+          message.refreshItemId = object.refreshItemId >>> 0;
+        if (object.refreshGemCost != null)
+          message.refreshGemCost = object.refreshGemCost >>> 0;
+        return message;
+      };
+      TavernDispatchState.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+          object.tasks = [];
+        if (options.defaults) {
+          object.roleId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, true);
+            object.assetRevision = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.assetRevision = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, true);
+            object.adventurePoints = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.adventurePoints = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.freeRefreshes = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, true);
+            object.resetAt = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.resetAt = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, true);
+            object.adventurePointLimit = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.adventurePointLimit = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.refreshItemId = 0;
+          object.refreshGemCost = 0;
+        }
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.assetRevision != null && Object.hasOwnProperty.call(message, "assetRevision"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.assetRevision = typeof message.assetRevision === "number" ? BigInt(message.assetRevision) : $util.Long.fromBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0, true).toBigInt();
+          else if (typeof message.assetRevision === "number")
+            object.assetRevision = options.longs === String ? String(message.assetRevision) : message.assetRevision;
+          else
+            object.assetRevision = options.longs === String ? $util.Long.prototype.toString.call(message.assetRevision) : options.longs === Number ? new $util.LongBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0).toNumber(true) : message.assetRevision;
+        if (message.adventurePoints != null && Object.hasOwnProperty.call(message, "adventurePoints"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.adventurePoints = typeof message.adventurePoints === "number" ? BigInt(message.adventurePoints) : $util.Long.fromBits(message.adventurePoints.low >>> 0, message.adventurePoints.high >>> 0, true).toBigInt();
+          else if (typeof message.adventurePoints === "number")
+            object.adventurePoints = options.longs === String ? String(message.adventurePoints) : message.adventurePoints;
+          else
+            object.adventurePoints = options.longs === String ? $util.Long.prototype.toString.call(message.adventurePoints) : options.longs === Number ? new $util.LongBits(message.adventurePoints.low >>> 0, message.adventurePoints.high >>> 0).toNumber(true) : message.adventurePoints;
+        if (message.freeRefreshes != null && Object.hasOwnProperty.call(message, "freeRefreshes"))
+          object.freeRefreshes = message.freeRefreshes;
+        if (message.resetAt != null && Object.hasOwnProperty.call(message, "resetAt"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.resetAt = typeof message.resetAt === "number" ? BigInt(message.resetAt) : $util.Long.fromBits(message.resetAt.low >>> 0, message.resetAt.high >>> 0, true).toBigInt();
+          else if (typeof message.resetAt === "number")
+            object.resetAt = options.longs === String ? String(message.resetAt) : message.resetAt;
+          else
+            object.resetAt = options.longs === String ? $util.Long.prototype.toString.call(message.resetAt) : options.longs === Number ? new $util.LongBits(message.resetAt.low >>> 0, message.resetAt.high >>> 0).toNumber(true) : message.resetAt;
+        if (message.tasks && message.tasks.length) {
+          object.tasks = [];
+          for (let j = 0; j < message.tasks.length; ++j)
+            object.tasks[j] = $root.mxzg.game.TavernDispatchTask.toObject(message.tasks[j], options, q + 1);
+        }
+        if (message.adventurePointLimit != null && Object.hasOwnProperty.call(message, "adventurePointLimit"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.adventurePointLimit = typeof message.adventurePointLimit === "number" ? BigInt(message.adventurePointLimit) : $util.Long.fromBits(message.adventurePointLimit.low >>> 0, message.adventurePointLimit.high >>> 0, true).toBigInt();
+          else if (typeof message.adventurePointLimit === "number")
+            object.adventurePointLimit = options.longs === String ? String(message.adventurePointLimit) : message.adventurePointLimit;
+          else
+            object.adventurePointLimit = options.longs === String ? $util.Long.prototype.toString.call(message.adventurePointLimit) : options.longs === Number ? new $util.LongBits(message.adventurePointLimit.low >>> 0, message.adventurePointLimit.high >>> 0).toNumber(true) : message.adventurePointLimit;
+        if (message.refreshItemId != null && Object.hasOwnProperty.call(message, "refreshItemId"))
+          object.refreshItemId = message.refreshItemId;
+        if (message.refreshGemCost != null && Object.hasOwnProperty.call(message, "refreshGemCost"))
+          object.refreshGemCost = message.refreshGemCost;
+        return object;
+      };
+      TavernDispatchState.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      TavernDispatchState.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.TavernDispatchState";
+      };
+      return TavernDispatchState;
+    })();
+    game.TavernDispatchReceipt = (function() {
+      function TavernDispatchReceipt(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      TavernDispatchReceipt.prototype.requestId = "";
+      TavernDispatchReceipt.prototype.receiptId = "";
+      TavernDispatchReceipt.prototype.roleId = "";
+      TavernDispatchReceipt.prototype.assetRevision = $util.Long ? $util.Long.fromBits(0, 0, true) : 0;
+      TavernDispatchReceipt.prototype.state = null;
+      TavernDispatchReceipt.prototype.rewardNotice = null;
+      TavernDispatchReceipt.create = function create(properties) {
+        return new TavernDispatchReceipt(properties);
+      };
+      TavernDispatchReceipt.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.receiptId);
+        writer.uint32(
+          /* id 3, wireType 2 =*/
+          26
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).uint64(message.assetRevision);
+        $root.mxzg.game.TavernDispatchState.encode(message.state, writer.uint32(
+          /* id 5, wireType 2 =*/
+          42
+        ).fork(), q + 1).ldelim();
+        if (message.rewardNotice != null && Object.hasOwnProperty.call(message, "rewardNotice"))
+          $root.mxzg.game.RewardNotice.encode(message.rewardNotice, writer.uint32(
+            /* id 6, wireType 2 =*/
+            50
+          ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      TavernDispatchReceipt.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.TavernDispatchReceipt();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.receiptId = reader.string();
+              break;
+            }
+            case 3: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 4: {
+              message.assetRevision = reader.uint64();
+              break;
+            }
+            case 5: {
+              message.state = $root.mxzg.game.TavernDispatchState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 6: {
+              message.rewardNotice = $root.mxzg.game.RewardNotice.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "receiptId"))
+          throw $util.ProtocolError("missing required 'receiptId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "assetRevision"))
+          throw $util.ProtocolError("missing required 'assetRevision'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "state"))
+          throw $util.ProtocolError("missing required 'state'", { instance: message });
+        return message;
+      };
+      TavernDispatchReceipt.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isString(message.receiptId))
+          return "receiptId: string expected";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isInteger(message.assetRevision) && !(message.assetRevision && $util.isInteger(message.assetRevision.low) && $util.isInteger(message.assetRevision.high)))
+          return "assetRevision: integer|Long expected";
+        {
+          let error = $root.mxzg.game.TavernDispatchState.verify(message.state, long + 1);
+          if (error)
+            return "state." + error;
+        }
+        if (message.rewardNotice != null && Object.hasOwnProperty.call(message, "rewardNotice")) {
+          let error = $root.mxzg.game.RewardNotice.verify(message.rewardNotice, long + 1);
+          if (error)
+            return "rewardNotice." + error;
+        }
+        return null;
+      };
+      TavernDispatchReceipt.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.TavernDispatchReceipt)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.TavernDispatchReceipt: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.TavernDispatchReceipt();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.receiptId != null)
+          message.receiptId = String(object.receiptId);
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.assetRevision != null) {
+          if ($util.Long)
+            message.assetRevision = $util.Long.fromValue(object.assetRevision, true);
+          else if (typeof object.assetRevision === "string")
+            message.assetRevision = parseInt(object.assetRevision, 10);
+          else if (typeof object.assetRevision === "number")
+            message.assetRevision = object.assetRevision;
+          else if (typeof object.assetRevision === "object")
+            message.assetRevision = new $util.LongBits(object.assetRevision.low >>> 0, object.assetRevision.high >>> 0).toNumber(true);
+        }
+        if (object.state != null) {
+          if (!$util.isObject(object.state))
+            throw TypeError(".mxzg.game.TavernDispatchReceipt.state: object expected");
+          message.state = $root.mxzg.game.TavernDispatchState.fromObject(object.state, long + 1);
+        }
+        if (object.rewardNotice != null) {
+          if (!$util.isObject(object.rewardNotice))
+            throw TypeError(".mxzg.game.TavernDispatchReceipt.rewardNotice: object expected");
+          message.rewardNotice = $root.mxzg.game.RewardNotice.fromObject(object.rewardNotice, long + 1);
+        }
+        return message;
+      };
+      TavernDispatchReceipt.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.receiptId = "";
+          object.roleId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, true);
+            object.assetRevision = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.assetRevision = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.state = null;
+          object.rewardNotice = null;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.receiptId != null && Object.hasOwnProperty.call(message, "receiptId"))
+          object.receiptId = message.receiptId;
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.assetRevision != null && Object.hasOwnProperty.call(message, "assetRevision"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.assetRevision = typeof message.assetRevision === "number" ? BigInt(message.assetRevision) : $util.Long.fromBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0, true).toBigInt();
+          else if (typeof message.assetRevision === "number")
+            object.assetRevision = options.longs === String ? String(message.assetRevision) : message.assetRevision;
+          else
+            object.assetRevision = options.longs === String ? $util.Long.prototype.toString.call(message.assetRevision) : options.longs === Number ? new $util.LongBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0).toNumber(true) : message.assetRevision;
+        if (message.state != null && Object.hasOwnProperty.call(message, "state"))
+          object.state = $root.mxzg.game.TavernDispatchState.toObject(message.state, options, q + 1);
+        if (message.rewardNotice != null && Object.hasOwnProperty.call(message, "rewardNotice"))
+          object.rewardNotice = $root.mxzg.game.RewardNotice.toObject(message.rewardNotice, options, q + 1);
+        return object;
+      };
+      TavernDispatchReceipt.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      TavernDispatchReceipt.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.TavernDispatchReceipt";
+      };
+      return TavernDispatchReceipt;
     })();
     game.MarketOffer = (function() {
       function MarketOffer(properties) {

@@ -1,0 +1,14 @@
+{
+  "ver": "1.2.0",
+  "importer": "directory",
+  "imported": true,
+  "uuid": "012efe07-c585-42ab-b6b9-cba47768090f",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "isBundle": true,
+    "bundleName": "tavern",
+    "priority": 2,
+    "bundleConfigID": "remote-assets"
+  }
+}

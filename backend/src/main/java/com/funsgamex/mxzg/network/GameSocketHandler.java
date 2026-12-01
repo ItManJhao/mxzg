@@ -50,6 +50,7 @@ import com.funsgamex.mxzg.hero.HeroLockService;
 import com.funsgamex.mxzg.lineup.Lineup;
 import com.funsgamex.mxzg.market.MarketService;
 import com.funsgamex.mxzg.blackmarket.BlackMarketService;
+import com.funsgamex.mxzg.tavern.TavernDispatchService;
 import com.funsgamex.mxzg.smith.SmithService;
 import com.funsgamex.mxzg.role.RoleProfileService;
 import com.funsgamex.mxzg.role.RoleRepository;
@@ -140,6 +141,8 @@ public class GameSocketHandler extends BinaryWebSocketHandler implements SubProt
     private final MarketService market;
     /** 黑市货架和扣款由本模块服务处理，统一资产状态随事务提交后发送。 */
     private final BlackMarketService blackMarket;
+    /** 处理当前连接角色的酒馆任务、派遣和领奖。 */
+    private final TavernDispatchService tavernDispatch;
     /** 装备合成预演与原请求号对应的持久结算。 */
     private final SmithService smith;
     /** 本区的公会列表和成员操作，所有写入都以当前连接的角色为发起人。 */
@@ -257,6 +260,7 @@ public class GameSocketHandler extends BinaryWebSocketHandler implements SubProt
             HeroStarService heroStars, HeroJewelService heroJewels, HeroGodEquipmentService heroGodEquipment,
             HeroArtifactService heroArtifacts, HeroGodEquipmentShopService godEquipmentShop,
             MarketService market, BlackMarketService blackMarket, SmithService smith, GuildService guilds,
+            TavernDispatchService tavernDispatch,
             GuildShopService guildShop,
             GuildDonationService guildDonations, GuildRankingService guildRanking, GuildTechnologyService guildTechnology,
             GuildDungeonService guildDungeon,
@@ -281,6 +285,7 @@ public class GameSocketHandler extends BinaryWebSocketHandler implements SubProt
         this.godEquipmentShop = godEquipmentShop;
         this.market = market;
         this.blackMarket = blackMarket;
+        this.tavernDispatch = tavernDispatch;
         this.smith = smith;
         this.guilds = guilds;
         this.guildShop = guildShop;
@@ -563,6 +568,10 @@ public class GameSocketHandler extends BinaryWebSocketHandler implements SubProt
         switch (name) {
             case "goddess.info", "goddess.train" -> {
                 goddessRequest(connection, request, name);
+                return;
+            }
+            case "tavern.dispatch.list", "tavern.dispatch.refresh", "tavern.dispatch.start", "tavern.dispatch.claim" -> {
+                tavernDispatchRequest(connection, request, name);
                 return;
             }
             case "guild.war.info", "guild.war.formation.save", "guild.war.order.adjust" -> {
@@ -1276,6 +1285,51 @@ public class GameSocketHandler extends BinaryWebSocketHandler implements SubProt
                 default -> throw rejected(code);
             };
             respond(connection, request, result);
+        } catch (org.springframework.dao.PessimisticLockingFailureException
+                | org.springframework.dao.QueryTimeoutException error) {
+            fail(connection, request, "BUSY", "角色数据正忙，请稍后重试", true);
+        }
+    }
+
+    /** 从登录连接取得身份，把经过校验的酒馆操作交给事务服务。 */
+    private void tavernDispatchRequest(Connection connection, JsonNode request, String name) throws IOException {
+        var body = request.path("body");
+        String code = "INVALID_TAVERN_DISPATCH_REQUEST";
+        try {
+            Object response = switch (name) {
+                case "tavern.dispatch.list" -> {
+                    fields(body, Set.of());
+                    yield tavernDispatch.state(connection.token);
+                }
+                case "tavern.dispatch.refresh" -> {
+                    fields(body, Set.of("requestId", "expectedRevision"));
+                    yield tavernDispatch.refresh(connection.token, text(body, "requestId", UUID_PATTERN),
+                            operationAmount(body, "expectedRevision", code));
+                }
+                case "tavern.dispatch.start" -> {
+                    fields(body, Set.of("requestId", "taskId", "heroIds"));
+                    var heroes = body.path("heroIds");
+                    if (!heroes.isArray() || heroes.isEmpty() || heroes.size() > 8) {
+                        throw rejected(code);
+                    }
+                    List<String> ids = new ArrayList<>();
+                    for (var hero : heroes) {
+                        if (!hero.isTextual() || !hero.asString().matches(UUID_PATTERN)) {
+                            throw rejected(code);
+                        }
+                        ids.add(hero.asString());
+                    }
+                    yield tavernDispatch.dispatch(connection.token, text(body, "requestId", UUID_PATTERN),
+                            text(body, "taskId", UUID_PATTERN), ids);
+                }
+                case "tavern.dispatch.claim" -> {
+                    fields(body, Set.of("requestId", "taskId"));
+                    yield tavernDispatch.claim(connection.token, text(body, "requestId", UUID_PATTERN),
+                            text(body, "taskId", UUID_PATTERN));
+                }
+                default -> throw rejected(code);
+            };
+            respond(connection, request, response);
         } catch (org.springframework.dao.PessimisticLockingFailureException
                 | org.springframework.dao.QueryTimeoutException error) {
             fail(connection, request, "BUSY", "角色数据正忙，请稍后重试", true);

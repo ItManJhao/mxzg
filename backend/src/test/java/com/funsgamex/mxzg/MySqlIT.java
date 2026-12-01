@@ -834,7 +834,7 @@ class MySqlIT {
                 UUID.randomUUID().toString(), version, 1, slots));
         var tower = app.getBean(com.funsgamex.mxzg.tower.TowerService.class);
         var arena = app.getBean(com.funsgamex.mxzg.arena.ArenaService.class);
-        assertEquals(30, tower.current(player.token()).maxFloor());
+        assertEquals(70, tower.current(player.token()).maxFloor());
         tower.saveFormation(player.token(), tower.current(player.token()).formationVersion(), 1, slots);
         String climbId = UUID.randomUUID().toString();
         var climb = tower.challenge(player.token(), climbId, 1);

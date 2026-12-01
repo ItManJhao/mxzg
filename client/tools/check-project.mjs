@@ -45,6 +45,7 @@ const suites = [
   ["tower-rules-generated", "python", "tools/export_tower_rules.py"],
   ["arena-rules-generated", "python", "tools/export_arena_rules.py"],
   ["black-market-rules-generated", "python", "tools/export_black_market_rules.py"],
+  ["tavern-dispatch-rules-generated", "python", "tools/export_tavern_rules.py"],
   ["dungeon-reminder", "ts", "client/tools/dungeon-reminder-check.ts"],
   ["dreamland-support", "ts", "client/tools/dreamland-support-check.ts"],
   ["game-protocol", "ts", "client/tools/game-protocol-check.ts"],

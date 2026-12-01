@@ -2710,6 +2710,3606 @@
           "runes": "[]"
         }
       ]
+    },
+    {
+      "floor": 31,
+      "recommendedPower": 52752,
+      "firstRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 10000
+        },
+        {
+          "itemId": 900101,
+          "quantity": 4000
+        },
+        {
+          "itemId": 900102,
+          "quantity": 20
+        }
+      ],
+      "sweepRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 10000
+        },
+        {
+          "itemId": 900101,
+          "quantity": 4000
+        }
+      ],
+      "enemies": [
+        {
+          "configId": 181,
+          "position": 1,
+          "template": 10105014,
+          "level": 51,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":12000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 182,
+          "position": 2,
+          "template": 10205007,
+          "level": 51,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":12000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 183,
+          "position": 3,
+          "template": 10305010,
+          "level": 51,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":12000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 184,
+          "position": 4,
+          "template": 10405009,
+          "level": 51,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":12000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 185,
+          "position": 5,
+          "template": 10505011,
+          "level": 51,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":12000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 186,
+          "position": 8,
+          "template": 10405010,
+          "level": 51,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":12000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        }
+      ]
+    },
+    {
+      "floor": 32,
+      "recommendedPower": 53409,
+      "firstRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 10000
+        },
+        {
+          "itemId": 900101,
+          "quantity": 4000
+        },
+        {
+          "itemId": 900102,
+          "quantity": 20
+        }
+      ],
+      "sweepRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 10000
+        },
+        {
+          "itemId": 900101,
+          "quantity": 4000
+        }
+      ],
+      "enemies": [
+        {
+          "configId": 187,
+          "position": 2,
+          "template": 10305023,
+          "level": 52,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":12000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 188,
+          "position": 3,
+          "template": 10205021,
+          "level": 52,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":12000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 189,
+          "position": 5,
+          "template": 10305022,
+          "level": 52,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":12000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 190,
+          "position": 6,
+          "template": 10305009,
+          "level": 52,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":12000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 191,
+          "position": 7,
+          "template": 10305021,
+          "level": 52,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":12000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 192,
+          "position": 8,
+          "template": 10305010,
+          "level": 52,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":12000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        }
+      ]
+    },
+    {
+      "floor": 33,
+      "recommendedPower": 54074,
+      "firstRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 10500
+        },
+        {
+          "itemId": 900101,
+          "quantity": 4200
+        },
+        {
+          "itemId": 900102,
+          "quantity": 21
+        }
+      ],
+      "sweepRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 10500
+        },
+        {
+          "itemId": 900101,
+          "quantity": 4200
+        }
+      ],
+      "enemies": [
+        {
+          "configId": 193,
+          "position": 2,
+          "template": 10505009,
+          "level": 53,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":12000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 194,
+          "position": 3,
+          "template": 10205021,
+          "level": 53,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":12000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 195,
+          "position": 5,
+          "template": 10505006,
+          "level": 53,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":12000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 196,
+          "position": 6,
+          "template": 10505004,
+          "level": 53,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":12000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 197,
+          "position": 7,
+          "template": 10505011,
+          "level": 53,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":12000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 198,
+          "position": 8,
+          "template": 10504003,
+          "level": 53,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":12000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        }
+      ]
+    },
+    {
+      "floor": 34,
+      "recommendedPower": 54727,
+      "firstRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 10500
+        },
+        {
+          "itemId": 900101,
+          "quantity": 4200
+        },
+        {
+          "itemId": 900102,
+          "quantity": 21
+        }
+      ],
+      "sweepRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 10500
+        },
+        {
+          "itemId": 900101,
+          "quantity": 4200
+        }
+      ],
+      "enemies": [
+        {
+          "configId": 199,
+          "position": 1,
+          "template": 10205009,
+          "level": 54,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":12000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 200,
+          "position": 2,
+          "template": 10204013,
+          "level": 54,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":12000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 201,
+          "position": 3,
+          "template": 10205022,
+          "level": 54,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":12000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 202,
+          "position": 4,
+          "template": 10205020,
+          "level": 54,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":12000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 203,
+          "position": 5,
+          "template": 10205007,
+          "level": 54,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":12000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 204,
+          "position": 8,
+          "template": 10205007,
+          "level": 54,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":12000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        }
+      ]
+    },
+    {
+      "floor": 35,
+      "recommendedPower": 55390,
+      "firstRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 11000
+        },
+        {
+          "itemId": 900101,
+          "quantity": 4400
+        },
+        {
+          "itemId": 900102,
+          "quantity": 22
+        }
+      ],
+      "sweepRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 11000
+        },
+        {
+          "itemId": 900101,
+          "quantity": 4400
+        }
+      ],
+      "enemies": [
+        {
+          "configId": 205,
+          "position": 2,
+          "template": 10105014,
+          "level": 55,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 206,
+          "position": 3,
+          "template": 10405009,
+          "level": 55,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 207,
+          "position": 5,
+          "template": 10205014,
+          "level": 55,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 208,
+          "position": 6,
+          "template": 10305021,
+          "level": 55,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 209,
+          "position": 7,
+          "template": 10405006,
+          "level": 55,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 210,
+          "position": 8,
+          "template": 10505005,
+          "level": 55,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        }
+      ]
+    },
+    {
+      "floor": 36,
+      "recommendedPower": 56055,
+      "firstRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 11000
+        },
+        {
+          "itemId": 900101,
+          "quantity": 4400
+        },
+        {
+          "itemId": 900102,
+          "quantity": 22
+        }
+      ],
+      "sweepRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 11000
+        },
+        {
+          "itemId": 900101,
+          "quantity": 4400
+        }
+      ],
+      "enemies": [
+        {
+          "configId": 211,
+          "position": 2,
+          "template": 10105014,
+          "level": 56,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 212,
+          "position": 3,
+          "template": 10204013,
+          "level": 56,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 213,
+          "position": 5,
+          "template": 10105010,
+          "level": 56,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 214,
+          "position": 6,
+          "template": 10105013,
+          "level": 56,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 215,
+          "position": 7,
+          "template": 10105015,
+          "level": 56,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 216,
+          "position": 8,
+          "template": 10105020,
+          "level": 56,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        }
+      ]
+    },
+    {
+      "floor": 37,
+      "recommendedPower": 56707,
+      "firstRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 11500
+        },
+        {
+          "itemId": 900101,
+          "quantity": 4600
+        },
+        {
+          "itemId": 900102,
+          "quantity": 23
+        }
+      ],
+      "sweepRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 11500
+        },
+        {
+          "itemId": 900101,
+          "quantity": 4600
+        }
+      ],
+      "enemies": [
+        {
+          "configId": 217,
+          "position": 1,
+          "template": 10405008,
+          "level": 57,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 218,
+          "position": 2,
+          "template": 10105020,
+          "level": 57,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 219,
+          "position": 3,
+          "template": 10305010,
+          "level": 57,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 220,
+          "position": 4,
+          "template": 10205010,
+          "level": 57,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 221,
+          "position": 5,
+          "template": 10505006,
+          "level": 57,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 222,
+          "position": 8,
+          "template": 10305007,
+          "level": 57,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        }
+      ]
+    },
+    {
+      "floor": 38,
+      "recommendedPower": 57373,
+      "firstRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 11500
+        },
+        {
+          "itemId": 900101,
+          "quantity": 4600
+        },
+        {
+          "itemId": 900102,
+          "quantity": 23
+        }
+      ],
+      "sweepRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 11500
+        },
+        {
+          "itemId": 900101,
+          "quantity": 4600
+        }
+      ],
+      "enemies": [
+        {
+          "configId": 223,
+          "position": 1,
+          "template": 10405008,
+          "level": 58,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 224,
+          "position": 2,
+          "template": 10405004,
+          "level": 58,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 225,
+          "position": 3,
+          "template": 10405006,
+          "level": 58,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 226,
+          "position": 4,
+          "template": 10405009,
+          "level": 58,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 227,
+          "position": 5,
+          "template": 10405005,
+          "level": 58,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 228,
+          "position": 8,
+          "template": 10405006,
+          "level": 58,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        }
+      ]
+    },
+    {
+      "floor": 39,
+      "recommendedPower": 58030,
+      "firstRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 12000
+        },
+        {
+          "itemId": 900101,
+          "quantity": 4800
+        },
+        {
+          "itemId": 900102,
+          "quantity": 24
+        }
+      ],
+      "sweepRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 12000
+        },
+        {
+          "itemId": 900101,
+          "quantity": 4800
+        }
+      ],
+      "enemies": [
+        {
+          "configId": 229,
+          "position": 2,
+          "template": 10505009,
+          "level": 59,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 230,
+          "position": 3,
+          "template": 10105022,
+          "level": 59,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 231,
+          "position": 5,
+          "template": 10105009,
+          "level": 59,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 232,
+          "position": 6,
+          "template": 10305014,
+          "level": 59,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 233,
+          "position": 7,
+          "template": 10405005,
+          "level": 59,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 234,
+          "position": 8,
+          "template": 10205008,
+          "level": 59,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        }
+      ]
+    },
+    {
+      "floor": 40,
+      "recommendedPower": 60694,
+      "firstRewards": [
+        {
+          "itemId": 900101,
+          "quantity": 4800
+        },
+        {
+          "itemId": 900102,
+          "quantity": 24
+        },
+        {
+          "itemId": 908001,
+          "quantity": 1
+        }
+      ],
+      "sweepRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 12000
+        },
+        {
+          "itemId": 900101,
+          "quantity": 4800
+        }
+      ],
+      "enemies": [
+        {
+          "configId": 235,
+          "position": 2,
+          "template": 10305023,
+          "level": 60,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 236,
+          "position": 3,
+          "template": 10405014,
+          "level": 60,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 237,
+          "position": 5,
+          "template": 10105009,
+          "level": 60,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 238,
+          "position": 6,
+          "template": 10205022,
+          "level": 60,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 239,
+          "position": 7,
+          "template": 10405005,
+          "level": 60,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 240,
+          "position": 8,
+          "template": 10505005,
+          "level": 60,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        }
+      ]
+    },
+    {
+      "floor": 41,
+      "recommendedPower": 68929,
+      "firstRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 12500
+        },
+        {
+          "itemId": 900101,
+          "quantity": 5000
+        },
+        {
+          "itemId": 900102,
+          "quantity": 25
+        }
+      ],
+      "sweepRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 12500
+        },
+        {
+          "itemId": 900101,
+          "quantity": 5000
+        }
+      ],
+      "enemies": [
+        {
+          "configId": 241,
+          "position": 1,
+          "template": 10205009,
+          "level": 62,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 242,
+          "position": 4,
+          "template": 10105008,
+          "level": 62,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 243,
+          "position": 5,
+          "template": 10305014,
+          "level": 62,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 244,
+          "position": 6,
+          "template": 10405004,
+          "level": 62,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 245,
+          "position": 7,
+          "template": 10505014,
+          "level": 62,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 246,
+          "position": 8,
+          "template": 10305006,
+          "level": 62,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        }
+      ]
+    },
+    {
+      "floor": 42,
+      "recommendedPower": 70365,
+      "firstRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 12500
+        },
+        {
+          "itemId": 900101,
+          "quantity": 5000
+        },
+        {
+          "itemId": 900102,
+          "quantity": 25
+        }
+      ],
+      "sweepRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 12500
+        },
+        {
+          "itemId": 900101,
+          "quantity": 5000
+        }
+      ],
+      "enemies": [
+        {
+          "configId": 247,
+          "position": 1,
+          "template": 10105014,
+          "level": 64,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 248,
+          "position": 2,
+          "template": 10105010,
+          "level": 64,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 249,
+          "position": 3,
+          "template": 10105013,
+          "level": 64,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 250,
+          "position": 4,
+          "template": 10105015,
+          "level": 64,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 251,
+          "position": 5,
+          "template": 10105008,
+          "level": 64,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 252,
+          "position": 8,
+          "template": 10305014,
+          "level": 64,
+          "star": 1,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        }
+      ]
+    },
+    {
+      "floor": 43,
+      "recommendedPower": 71802,
+      "firstRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 13000
+        },
+        {
+          "itemId": 900101,
+          "quantity": 5200
+        },
+        {
+          "itemId": 900102,
+          "quantity": 26
+        }
+      ],
+      "sweepRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 13000
+        },
+        {
+          "itemId": 900101,
+          "quantity": 5200
+        }
+      ],
+      "enemies": [
+        {
+          "configId": 253,
+          "position": 1,
+          "template": 10505009,
+          "level": 66,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 254,
+          "position": 2,
+          "template": 10505004,
+          "level": 66,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 255,
+          "position": 3,
+          "template": 10505011,
+          "level": 66,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 256,
+          "position": 4,
+          "template": 10504003,
+          "level": 66,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 257,
+          "position": 5,
+          "template": 10505014,
+          "level": 66,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 258,
+          "position": 8,
+          "template": 10205020,
+          "level": 66,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        }
+      ]
+    },
+    {
+      "floor": 44,
+      "recommendedPower": 73256,
+      "firstRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 13000
+        },
+        {
+          "itemId": 900101,
+          "quantity": 5200
+        },
+        {
+          "itemId": 900102,
+          "quantity": 26
+        }
+      ],
+      "sweepRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 13000
+        },
+        {
+          "itemId": 900101,
+          "quantity": 5200
+        }
+      ],
+      "enemies": [
+        {
+          "configId": 259,
+          "position": 1,
+          "template": 10305023,
+          "level": 68,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 260,
+          "position": 4,
+          "template": 10305022,
+          "level": 68,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 261,
+          "position": 5,
+          "template": 10305009,
+          "level": 68,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 262,
+          "position": 6,
+          "template": 10305010,
+          "level": 68,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 263,
+          "position": 7,
+          "template": 10305014,
+          "level": 68,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 264,
+          "position": 8,
+          "template": 10405004,
+          "level": 68,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        }
+      ]
+    },
+    {
+      "floor": 45,
+      "recommendedPower": 74692,
+      "firstRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 13500
+        },
+        {
+          "itemId": 900101,
+          "quantity": 5400
+        },
+        {
+          "itemId": 900102,
+          "quantity": 27
+        }
+      ],
+      "sweepRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 13500
+        },
+        {
+          "itemId": 900101,
+          "quantity": 5400
+        }
+      ],
+      "enemies": [
+        {
+          "configId": 265,
+          "position": 1,
+          "template": 10405008,
+          "level": 70,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 266,
+          "position": 2,
+          "template": 10105020,
+          "level": 70,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 267,
+          "position": 3,
+          "template": 10305009,
+          "level": 70,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 268,
+          "position": 4,
+          "template": 10205020,
+          "level": 70,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 269,
+          "position": 5,
+          "template": 10505014,
+          "level": 70,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 270,
+          "position": 8,
+          "template": 10205019,
+          "level": 70,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        }
+      ]
+    },
+    {
+      "floor": 46,
+      "recommendedPower": 76129,
+      "firstRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 13500
+        },
+        {
+          "itemId": 900101,
+          "quantity": 5400
+        },
+        {
+          "itemId": 900102,
+          "quantity": 27
+        }
+      ],
+      "sweepRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 13500
+        },
+        {
+          "itemId": 900101,
+          "quantity": 5400
+        }
+      ],
+      "enemies": [
+        {
+          "configId": 271,
+          "position": 1,
+          "template": 10205009,
+          "level": 72,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 272,
+          "position": 2,
+          "template": 10205011,
+          "level": 72,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 273,
+          "position": 3,
+          "template": 10205022,
+          "level": 72,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 274,
+          "position": 4,
+          "template": 10205014,
+          "level": 72,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 275,
+          "position": 5,
+          "template": 10205007,
+          "level": 72,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 276,
+          "position": 8,
+          "template": 10205021,
+          "level": 72,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        }
+      ]
+    },
+    {
+      "floor": 47,
+      "recommendedPower": 77565,
+      "firstRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 14000
+        },
+        {
+          "itemId": 900101,
+          "quantity": 5600
+        },
+        {
+          "itemId": 900102,
+          "quantity": 28
+        }
+      ],
+      "sweepRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 14000
+        },
+        {
+          "itemId": 900101,
+          "quantity": 5600
+        }
+      ],
+      "enemies": [
+        {
+          "configId": 277,
+          "position": 1,
+          "template": 10405008,
+          "level": 74,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 278,
+          "position": 2,
+          "template": 10105020,
+          "level": 74,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 279,
+          "position": 3,
+          "template": 10305021,
+          "level": 74,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 280,
+          "position": 4,
+          "template": 10205022,
+          "level": 74,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 281,
+          "position": 5,
+          "template": 10505006,
+          "level": 74,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 282,
+          "position": 8,
+          "template": 10504003,
+          "level": 74,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        }
+      ]
+    },
+    {
+      "floor": 48,
+      "recommendedPower": 79008,
+      "firstRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 14000
+        },
+        {
+          "itemId": 900101,
+          "quantity": 5600
+        },
+        {
+          "itemId": 900102,
+          "quantity": 28
+        }
+      ],
+      "sweepRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 14000
+        },
+        {
+          "itemId": 900101,
+          "quantity": 5600
+        }
+      ],
+      "enemies": [
+        {
+          "configId": 283,
+          "position": 1,
+          "template": 10405008,
+          "level": 76,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 284,
+          "position": 4,
+          "template": 10405004,
+          "level": 76,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 285,
+          "position": 5,
+          "template": 10405010,
+          "level": 76,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 286,
+          "position": 6,
+          "template": 10405009,
+          "level": 76,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 287,
+          "position": 7,
+          "template": 10405014,
+          "level": 76,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 288,
+          "position": 8,
+          "template": 10205015,
+          "level": 76,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        }
+      ]
+    },
+    {
+      "floor": 49,
+      "recommendedPower": 80444,
+      "firstRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 14500
+        },
+        {
+          "itemId": 900101,
+          "quantity": 5800
+        },
+        {
+          "itemId": 900102,
+          "quantity": 29
+        }
+      ],
+      "sweepRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 14500
+        },
+        {
+          "itemId": 900101,
+          "quantity": 5800
+        }
+      ],
+      "enemies": [
+        {
+          "configId": 289,
+          "position": 2,
+          "template": 10105007,
+          "level": 78,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 290,
+          "position": 3,
+          "template": 10105014,
+          "level": 78,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 291,
+          "position": 5,
+          "template": 10205020,
+          "level": 78,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 292,
+          "position": 6,
+          "template": 10305008,
+          "level": 78,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 293,
+          "position": 7,
+          "template": 10405004,
+          "level": 78,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 294,
+          "position": 8,
+          "template": 10505004,
+          "level": 78,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        }
+      ]
+    },
+    {
+      "floor": 50,
+      "recommendedPower": 84562,
+      "firstRewards": [
+        {
+          "itemId": 900101,
+          "quantity": 5800
+        },
+        {
+          "itemId": 900102,
+          "quantity": 43
+        },
+        {
+          "itemId": 908001,
+          "quantity": 1
+        }
+      ],
+      "sweepRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 14500
+        },
+        {
+          "itemId": 900101,
+          "quantity": 5800
+        }
+      ],
+      "enemies": [
+        {
+          "configId": 295,
+          "position": 1,
+          "template": 10105007,
+          "level": 80,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 296,
+          "position": 2,
+          "template": 10205020,
+          "level": 80,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 297,
+          "position": 3,
+          "template": 10305010,
+          "level": 80,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 298,
+          "position": 4,
+          "template": 10405014,
+          "level": 80,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 299,
+          "position": 5,
+          "template": 10505006,
+          "level": 80,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 300,
+          "position": 8,
+          "template": 10205006,
+          "level": 80,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        }
+      ]
+    },
+    {
+      "floor": 51,
+      "recommendedPower": 100058,
+      "firstRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 15000
+        },
+        {
+          "itemId": 900101,
+          "quantity": 6000
+        },
+        {
+          "itemId": 900102,
+          "quantity": 45
+        }
+      ],
+      "sweepRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 15000
+        },
+        {
+          "itemId": 900101,
+          "quantity": 6000
+        }
+      ],
+      "enemies": [
+        {
+          "configId": 301,
+          "position": 1,
+          "template": 10405008,
+          "level": 82,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 302,
+          "position": 4,
+          "template": 10105010,
+          "level": 82,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 303,
+          "position": 5,
+          "template": 10305008,
+          "level": 82,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 304,
+          "position": 6,
+          "template": 10205008,
+          "level": 82,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 305,
+          "position": 7,
+          "template": 10505006,
+          "level": 82,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 306,
+          "position": 8,
+          "template": 10105006,
+          "level": 82,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        }
+      ]
+    },
+    {
+      "floor": 52,
+      "recommendedPower": 101637,
+      "firstRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 15000
+        },
+        {
+          "itemId": 900101,
+          "quantity": 6000
+        },
+        {
+          "itemId": 900102,
+          "quantity": 45
+        }
+      ],
+      "sweepRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 15000
+        },
+        {
+          "itemId": 900101,
+          "quantity": 6000
+        }
+      ],
+      "enemies": [
+        {
+          "configId": 307,
+          "position": 1,
+          "template": 10205009,
+          "level": 84,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 308,
+          "position": 4,
+          "template": 10204013,
+          "level": 84,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 309,
+          "position": 5,
+          "template": 10205008,
+          "level": 84,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 310,
+          "position": 6,
+          "template": 10205020,
+          "level": 84,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 311,
+          "position": 7,
+          "template": 10205007,
+          "level": 84,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 312,
+          "position": 8,
+          "template": 10105019,
+          "level": 84,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        }
+      ]
+    },
+    {
+      "floor": 53,
+      "recommendedPower": 103218,
+      "firstRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 15500
+        },
+        {
+          "itemId": 900101,
+          "quantity": 6200
+        },
+        {
+          "itemId": 900102,
+          "quantity": 46
+        }
+      ],
+      "sweepRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 15500
+        },
+        {
+          "itemId": 900101,
+          "quantity": 6200
+        }
+      ],
+      "enemies": [
+        {
+          "configId": 313,
+          "position": 1,
+          "template": 10405008,
+          "level": 86,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 314,
+          "position": 4,
+          "template": 10405004,
+          "level": 86,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 315,
+          "position": 5,
+          "template": 10405010,
+          "level": 86,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 316,
+          "position": 6,
+          "template": 10405005,
+          "level": 86,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 317,
+          "position": 7,
+          "template": 10405014,
+          "level": 86,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 318,
+          "position": 8,
+          "template": 10105013,
+          "level": 86,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        }
+      ]
+    },
+    {
+      "floor": 54,
+      "recommendedPower": 104798,
+      "firstRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 15500
+        },
+        {
+          "itemId": 900101,
+          "quantity": 6200
+        },
+        {
+          "itemId": 900102,
+          "quantity": 46
+        }
+      ],
+      "sweepRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 15500
+        },
+        {
+          "itemId": 900101,
+          "quantity": 6200
+        }
+      ],
+      "enemies": [
+        {
+          "configId": 319,
+          "position": 1,
+          "template": 10105014,
+          "level": 88,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 320,
+          "position": 4,
+          "template": 10105007,
+          "level": 88,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 321,
+          "position": 5,
+          "template": 10105010,
+          "level": 88,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 322,
+          "position": 6,
+          "template": 10105009,
+          "level": 88,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 323,
+          "position": 7,
+          "template": 10105015,
+          "level": 88,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 324,
+          "position": 8,
+          "template": 10205010,
+          "level": 88,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        }
+      ]
+    },
+    {
+      "floor": 55,
+      "recommendedPower": 106377,
+      "firstRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 16000
+        },
+        {
+          "itemId": 900101,
+          "quantity": 6400
+        },
+        {
+          "itemId": 900102,
+          "quantity": 48
+        }
+      ],
+      "sweepRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 16000
+        },
+        {
+          "itemId": 900101,
+          "quantity": 6400
+        }
+      ],
+      "enemies": [
+        {
+          "configId": 325,
+          "position": 1,
+          "template": 10405008,
+          "level": 90,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 326,
+          "position": 4,
+          "template": 10105010,
+          "level": 90,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 327,
+          "position": 5,
+          "template": 10305014,
+          "level": 90,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 328,
+          "position": 6,
+          "template": 10205020,
+          "level": 90,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 329,
+          "position": 7,
+          "template": 10505006,
+          "level": 90,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 330,
+          "position": 8,
+          "template": 10105014,
+          "level": 90,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        }
+      ]
+    },
+    {
+      "floor": 56,
+      "recommendedPower": 107958,
+      "firstRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 16000
+        },
+        {
+          "itemId": 900101,
+          "quantity": 6400
+        },
+        {
+          "itemId": 900102,
+          "quantity": 48
+        }
+      ],
+      "sweepRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 16000
+        },
+        {
+          "itemId": 900101,
+          "quantity": 6400
+        }
+      ],
+      "enemies": [
+        {
+          "configId": 331,
+          "position": 1,
+          "template": 10305023,
+          "level": 92,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 332,
+          "position": 2,
+          "template": 10305022,
+          "level": 92,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 333,
+          "position": 3,
+          "template": 10305021,
+          "level": 92,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 334,
+          "position": 4,
+          "template": 10305014,
+          "level": 92,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 335,
+          "position": 5,
+          "template": 10305020,
+          "level": 92,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 336,
+          "position": 8,
+          "template": 10205009,
+          "level": 92,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        }
+      ]
+    },
+    {
+      "floor": 57,
+      "recommendedPower": 109532,
+      "firstRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 16500
+        },
+        {
+          "itemId": 900101,
+          "quantity": 6600
+        },
+        {
+          "itemId": 900102,
+          "quantity": 49
+        }
+      ],
+      "sweepRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 16500
+        },
+        {
+          "itemId": 900101,
+          "quantity": 6600
+        }
+      ],
+      "enemies": [
+        {
+          "configId": 337,
+          "position": 2,
+          "template": 10405008,
+          "level": 94,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 338,
+          "position": 3,
+          "template": 10405007,
+          "level": 94,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 339,
+          "position": 5,
+          "template": 10105009,
+          "level": 94,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 340,
+          "position": 6,
+          "template": 10305009,
+          "level": 94,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 341,
+          "position": 7,
+          "template": 10204013,
+          "level": 94,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 342,
+          "position": 8,
+          "template": 10505004,
+          "level": 94,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        }
+      ]
+    },
+    {
+      "floor": 58,
+      "recommendedPower": 111111,
+      "firstRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 16500
+        },
+        {
+          "itemId": 900101,
+          "quantity": 6600
+        },
+        {
+          "itemId": 900102,
+          "quantity": 49
+        }
+      ],
+      "sweepRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 16500
+        },
+        {
+          "itemId": 900101,
+          "quantity": 6600
+        }
+      ],
+      "enemies": [
+        {
+          "configId": 343,
+          "position": 1,
+          "template": 10505009,
+          "level": 96,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 344,
+          "position": 2,
+          "template": 10505005,
+          "level": 96,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 345,
+          "position": 3,
+          "template": 10505006,
+          "level": 96,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 346,
+          "position": 4,
+          "template": 10505004,
+          "level": 96,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 347,
+          "position": 5,
+          "template": 10505014,
+          "level": 96,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 348,
+          "position": 8,
+          "template": 10105009,
+          "level": 96,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        }
+      ]
+    },
+    {
+      "floor": 59,
+      "recommendedPower": 112692,
+      "firstRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 17000
+        },
+        {
+          "itemId": 900101,
+          "quantity": 6800
+        },
+        {
+          "itemId": 900102,
+          "quantity": 51
+        }
+      ],
+      "sweepRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 17000
+        },
+        {
+          "itemId": 900101,
+          "quantity": 6800
+        }
+      ],
+      "enemies": [
+        {
+          "configId": 349,
+          "position": 1,
+          "template": 10405008,
+          "level": 98,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 350,
+          "position": 4,
+          "template": 10105013,
+          "level": 98,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 351,
+          "position": 5,
+          "template": 10305009,
+          "level": 98,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 352,
+          "position": 6,
+          "template": 10205020,
+          "level": 98,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 353,
+          "position": 7,
+          "template": 10504003,
+          "level": 98,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 354,
+          "position": 8,
+          "template": 10204013,
+          "level": 98,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":15000,\"kind\":2},{\"type\":220,\"value\":20000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        }
+      ]
+    },
+    {
+      "floor": 60,
+      "recommendedPower": 125850,
+      "firstRewards": [
+        {
+          "itemId": 900101,
+          "quantity": 6800
+        },
+        {
+          "itemId": 900102,
+          "quantity": 51
+        },
+        {
+          "itemId": 908001,
+          "quantity": 1
+        }
+      ],
+      "sweepRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 17000
+        },
+        {
+          "itemId": 900101,
+          "quantity": 6800
+        }
+      ],
+      "enemies": [
+        {
+          "configId": 355,
+          "position": 2,
+          "template": 10305023,
+          "level": 99,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":14000,\"kind\":2},{\"type\":220,\"value\":17000,\"kind\":3}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 356,
+          "position": 3,
+          "template": 10305020,
+          "level": 99,
+          "star": 6,
+          "modifiers": "[{\"type\":223,\"value\":14000,\"kind\":2},{\"type\":220,\"value\":17000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 357,
+          "position": 5,
+          "template": 10105008,
+          "level": 99,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":14000,\"kind\":2},{\"type\":220,\"value\":17000,\"kind\":1}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 358,
+          "position": 6,
+          "template": 10205020,
+          "level": 99,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":14000,\"kind\":2},{\"type\":220,\"value\":17000,\"kind\":0}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 359,
+          "position": 7,
+          "template": 10405005,
+          "level": 99,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":14000,\"kind\":2},{\"type\":220,\"value\":17000,\"kind\":1}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 360,
+          "position": 8,
+          "template": 10505005,
+          "level": 99,
+          "star": 6,
+          "modifiers": "[{\"type\":223,\"value\":14000,\"kind\":2},{\"type\":220,\"value\":17000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        }
+      ]
+    },
+    {
+      "floor": 61,
+      "recommendedPower": 137767,
+      "firstRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 17500
+        },
+        {
+          "itemId": 900101,
+          "quantity": 7000
+        },
+        {
+          "itemId": 900102,
+          "quantity": 52
+        }
+      ],
+      "sweepRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 17500
+        },
+        {
+          "itemId": 900101,
+          "quantity": 7000
+        }
+      ],
+      "enemies": [
+        {
+          "configId": 361,
+          "position": 2,
+          "template": 10405008,
+          "level": 100,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 362,
+          "position": 3,
+          "template": 10205014,
+          "level": 100,
+          "star": 6,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 363,
+          "position": 5,
+          "template": 10105013,
+          "level": 100,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 364,
+          "position": 6,
+          "template": 10305021,
+          "level": 100,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 365,
+          "position": 7,
+          "template": 10205010,
+          "level": 100,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 366,
+          "position": 8,
+          "template": 10505005,
+          "level": 100,
+          "star": 6,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        }
+      ]
+    },
+    {
+      "floor": 62,
+      "recommendedPower": 142270,
+      "firstRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 17500
+        },
+        {
+          "itemId": 900101,
+          "quantity": 7000
+        },
+        {
+          "itemId": 900102,
+          "quantity": 52
+        }
+      ],
+      "sweepRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 17500
+        },
+        {
+          "itemId": 900101,
+          "quantity": 7000
+        }
+      ],
+      "enemies": [
+        {
+          "configId": 367,
+          "position": 1,
+          "template": 10105014,
+          "level": 100,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 368,
+          "position": 4,
+          "template": 10105007,
+          "level": 100,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 369,
+          "position": 5,
+          "template": 10105010,
+          "level": 100,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 370,
+          "position": 6,
+          "template": 10105013,
+          "level": 100,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 371,
+          "position": 7,
+          "template": 10105020,
+          "level": 100,
+          "star": 6,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 372,
+          "position": 8,
+          "template": 10105022,
+          "level": 100,
+          "star": 6,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        }
+      ]
+    },
+    {
+      "floor": 63,
+      "recommendedPower": 146773,
+      "firstRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 18000
+        },
+        {
+          "itemId": 900101,
+          "quantity": 7200
+        },
+        {
+          "itemId": 900102,
+          "quantity": 54
+        }
+      ],
+      "sweepRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 18000
+        },
+        {
+          "itemId": 900101,
+          "quantity": 7200
+        }
+      ],
+      "enemies": [
+        {
+          "configId": 373,
+          "position": 1,
+          "template": 10405008,
+          "level": 100,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 374,
+          "position": 2,
+          "template": 10405004,
+          "level": 100,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 375,
+          "position": 3,
+          "template": 10405009,
+          "level": 100,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 376,
+          "position": 4,
+          "template": 10405005,
+          "level": 100,
+          "star": 6,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 377,
+          "position": 5,
+          "template": 10405014,
+          "level": 100,
+          "star": 6,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 378,
+          "position": 8,
+          "template": 10405010,
+          "level": 100,
+          "star": 6,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        }
+      ]
+    },
+    {
+      "floor": 64,
+      "recommendedPower": 149025,
+      "firstRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 18000
+        },
+        {
+          "itemId": 900101,
+          "quantity": 7200
+        },
+        {
+          "itemId": 900102,
+          "quantity": 54
+        }
+      ],
+      "sweepRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 18000
+        },
+        {
+          "itemId": 900101,
+          "quantity": 7200
+        }
+      ],
+      "enemies": [
+        {
+          "configId": 379,
+          "position": 2,
+          "template": 10305023,
+          "level": 100,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 380,
+          "position": 3,
+          "template": 10205022,
+          "level": 100,
+          "star": 6,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 381,
+          "position": 5,
+          "template": 10305022,
+          "level": 100,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 382,
+          "position": 6,
+          "template": 10305021,
+          "level": 100,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 383,
+          "position": 7,
+          "template": 10305014,
+          "level": 100,
+          "star": 6,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 384,
+          "position": 8,
+          "template": 10305008,
+          "level": 100,
+          "star": 6,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        }
+      ]
+    },
+    {
+      "floor": 65,
+      "recommendedPower": 155780,
+      "firstRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 18500
+        },
+        {
+          "itemId": 900101,
+          "quantity": 7400
+        },
+        {
+          "itemId": 900102,
+          "quantity": 55
+        }
+      ],
+      "sweepRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 18500
+        },
+        {
+          "itemId": 900101,
+          "quantity": 7400
+        }
+      ],
+      "enemies": [
+        {
+          "configId": 385,
+          "position": 1,
+          "template": 10305023,
+          "level": 100,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 386,
+          "position": 4,
+          "template": 10105010,
+          "level": 100,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 387,
+          "position": 5,
+          "template": 10204013,
+          "level": 100,
+          "star": 6,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 388,
+          "position": 6,
+          "template": 10405008,
+          "level": 100,
+          "star": 6,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 389,
+          "position": 7,
+          "template": 10505005,
+          "level": 100,
+          "star": 6,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 390,
+          "position": 8,
+          "template": 10305014,
+          "level": 100,
+          "star": 6,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        }
+      ]
+    },
+    {
+      "floor": 66,
+      "recommendedPower": 160282,
+      "firstRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 18500
+        },
+        {
+          "itemId": 900101,
+          "quantity": 7400
+        },
+        {
+          "itemId": 900102,
+          "quantity": 55
+        }
+      ],
+      "sweepRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 18500
+        },
+        {
+          "itemId": 900101,
+          "quantity": 7400
+        }
+      ],
+      "enemies": [
+        {
+          "configId": 391,
+          "position": 1,
+          "template": 10205009,
+          "level": 100,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 392,
+          "position": 4,
+          "template": 10205011,
+          "level": 100,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 393,
+          "position": 5,
+          "template": 10205008,
+          "level": 100,
+          "star": 6,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 394,
+          "position": 6,
+          "template": 10205014,
+          "level": 100,
+          "star": 6,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 395,
+          "position": 7,
+          "template": 10205007,
+          "level": 100,
+          "star": 6,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 396,
+          "position": 8,
+          "template": 10505011,
+          "level": 100,
+          "star": 6,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        }
+      ]
+    },
+    {
+      "floor": 67,
+      "recommendedPower": 164786,
+      "firstRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 19000
+        },
+        {
+          "itemId": 900101,
+          "quantity": 7600
+        },
+        {
+          "itemId": 900102,
+          "quantity": 57
+        }
+      ],
+      "sweepRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 19000
+        },
+        {
+          "itemId": 900101,
+          "quantity": 7600
+        }
+      ],
+      "enemies": [
+        {
+          "configId": 397,
+          "position": 1,
+          "template": 10505009,
+          "level": 100,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 398,
+          "position": 4,
+          "template": 10105010,
+          "level": 100,
+          "star": 6,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 399,
+          "position": 5,
+          "template": 10305009,
+          "level": 100,
+          "star": 6,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 400,
+          "position": 6,
+          "template": 10405005,
+          "level": 100,
+          "star": 6,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 401,
+          "position": 7,
+          "template": 10205014,
+          "level": 100,
+          "star": 6,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 402,
+          "position": 8,
+          "template": 10405006,
+          "level": 100,
+          "star": 6,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        }
+      ]
+    },
+    {
+      "floor": 68,
+      "recommendedPower": 169290,
+      "firstRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 19000
+        },
+        {
+          "itemId": 900101,
+          "quantity": 7600
+        },
+        {
+          "itemId": 900102,
+          "quantity": 57
+        }
+      ],
+      "sweepRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 19000
+        },
+        {
+          "itemId": 900101,
+          "quantity": 7600
+        }
+      ],
+      "enemies": [
+        {
+          "configId": 403,
+          "position": 1,
+          "template": 10505009,
+          "level": 100,
+          "star": 5,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 404,
+          "position": 4,
+          "template": 10505005,
+          "level": 100,
+          "star": 6,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 405,
+          "position": 5,
+          "template": 10505006,
+          "level": 100,
+          "star": 6,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 406,
+          "position": 6,
+          "template": 10504003,
+          "level": 100,
+          "star": 6,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 407,
+          "position": 7,
+          "template": 10505014,
+          "level": 100,
+          "star": 6,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 408,
+          "position": 8,
+          "template": 10105021,
+          "level": 100,
+          "star": 6,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        }
+      ]
+    },
+    {
+      "floor": 69,
+      "recommendedPower": 173793,
+      "firstRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 19500
+        },
+        {
+          "itemId": 900101,
+          "quantity": 7800
+        },
+        {
+          "itemId": 900102,
+          "quantity": 58
+        }
+      ],
+      "sweepRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 19500
+        },
+        {
+          "itemId": 900101,
+          "quantity": 7800
+        }
+      ],
+      "enemies": [
+        {
+          "configId": 409,
+          "position": 1,
+          "template": 10405008,
+          "level": 101,
+          "star": 6,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 410,
+          "position": 4,
+          "template": 10105020,
+          "level": 101,
+          "star": 6,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 411,
+          "position": 5,
+          "template": 10305022,
+          "level": 101,
+          "star": 6,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 412,
+          "position": 6,
+          "template": 10205014,
+          "level": 101,
+          "star": 6,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 413,
+          "position": 7,
+          "template": 10505004,
+          "level": 101,
+          "star": 6,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 414,
+          "position": 8,
+          "template": 10405005,
+          "level": 101,
+          "star": 6,
+          "modifiers": "[{\"type\":223,\"value\":13000,\"kind\":2},{\"type\":220,\"value\":16000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        }
+      ]
+    },
+    {
+      "floor": 70,
+      "recommendedPower": 174032,
+      "firstRewards": [
+        {
+          "itemId": 900101,
+          "quantity": 7800
+        },
+        {
+          "itemId": 900102,
+          "quantity": 58
+        },
+        {
+          "itemId": 908001,
+          "quantity": 1
+        }
+      ],
+      "sweepRewards": [
+        {
+          "itemId": 900001,
+          "quantity": 19500
+        },
+        {
+          "itemId": 900101,
+          "quantity": 7800
+        }
+      ],
+      "enemies": [
+        {
+          "configId": 415,
+          "position": 2,
+          "template": 10405008,
+          "level": 101,
+          "star": 6,
+          "modifiers": "[{\"type\":223,\"value\":14000,\"kind\":2},{\"type\":220,\"value\":18000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 416,
+          "position": 3,
+          "template": 10305022,
+          "level": 101,
+          "star": 6,
+          "modifiers": "[{\"type\":223,\"value\":14000,\"kind\":2},{\"type\":220,\"value\":18000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 417,
+          "position": 5,
+          "template": 10405004,
+          "level": 101,
+          "star": 6,
+          "modifiers": "[{\"type\":223,\"value\":14000,\"kind\":2},{\"type\":220,\"value\":18000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 418,
+          "position": 6,
+          "template": 10405009,
+          "level": 101,
+          "star": 6,
+          "modifiers": "[{\"type\":223,\"value\":14000,\"kind\":2},{\"type\":220,\"value\":18000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 419,
+          "position": 7,
+          "template": 10405005,
+          "level": 101,
+          "star": 6,
+          "modifiers": "[{\"type\":223,\"value\":14000,\"kind\":2},{\"type\":220,\"value\":18000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        },
+        {
+          "configId": 420,
+          "position": 8,
+          "template": 10405014,
+          "level": 101,
+          "star": 6,
+          "modifiers": "[{\"type\":223,\"value\":14000,\"kind\":2},{\"type\":220,\"value\":18000,\"kind\":2}]",
+          "equipment": "[]",
+          "runes": "[]"
+        }
+      ]
     }
   ],
   "milestones": [
@@ -2753,6 +6353,62 @@
         }
       ],
       "announce": true
+    },
+    {
+      "id": 4,
+      "floor": 40,
+      "rewards": [
+        {
+          "itemId": 1001004,
+          "quantity": 1
+        },
+        {
+          "itemId": 1002004,
+          "quantity": 1
+        }
+      ],
+      "announce": false
+    },
+    {
+      "id": 5,
+      "floor": 50,
+      "rewards": [
+        {
+          "itemId": 1003005,
+          "quantity": 1
+        },
+        {
+          "itemId": 1004005,
+          "quantity": 1
+        }
+      ],
+      "announce": false
+    },
+    {
+      "id": 6,
+      "floor": 60,
+      "rewards": [
+        {
+          "itemId": 20405000,
+          "quantity": 50
+        }
+      ],
+      "announce": true
+    },
+    {
+      "id": 7,
+      "floor": 70,
+      "rewards": [
+        {
+          "itemId": 1001005,
+          "quantity": 1
+        },
+        {
+          "itemId": 1002005,
+          "quantity": 1
+        }
+      ],
+      "announce": false
     }
   ]
 }

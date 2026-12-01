@@ -14,6 +14,7 @@ import { TrialController } from "../../features/trial/TrialController";
 import { RainbowController } from "../../features/rainbow/RainbowController";
 import { GuildTechnologyController } from "../../features/guild/GuildTechnologyController";
 import { TrialShopController } from "../../features/trial/TrialShopController";
+import { TavernDispatchController } from "../../features/tavern/TavernDispatchController";
 import { BagController } from "../../features/bag/BagController";
 import { BlackMarketController } from "../../features/blackmarket/BlackMarketController";
 import { DailyDungeonController } from "../../features/dungeon/DailyDungeonController";
@@ -161,6 +162,7 @@ export class ApplicationModules {
                 DreamlandController.instance.refreshVisible();
                 TrialController.instance.refreshVisible();
                 TrialShopController.instance.refreshVisible();
+                TavernDispatchController.instance.refreshVisible();
                 RainbowController.instance.refreshVisible();
                 TowerController.instance.refreshVisible();
                 ArenaController.instance.refreshVisible();

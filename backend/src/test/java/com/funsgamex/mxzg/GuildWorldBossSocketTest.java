@@ -62,6 +62,8 @@ class GuildWorldBossSocketTest {
     private static final int CONTRIBUTION = 901301;
     /** 原策划的称号道具，附在个人榜前三名邮件。 */
     private static final int PERSONAL_TITLE = 905214;
+    /** 测试连接每条消息至少间隔 40 毫秒，低于网关每秒 32 帧的上限。 */
+    private static final long REQUEST_SPACING_NANOS = TimeUnit.MILLISECONDS.toNanos(40);
     /** 查询当前活动及个人次数。 */
     private static final String INFO = "guild.worldboss.info";
     /** 主城图标读取当前角色区服的活动时段。 */
@@ -547,6 +549,8 @@ class GuildWorldBossSocketTest {
         private final WebSocket socket;
         /** 鉴权完成后由服务器签发，后续请求沿用实际值。 */
         private String connectionId;
+        /** 最近一次发送的单调时间，单位纳秒；仅由断言线程更新。 */
+        private long lastRequestAtNanos = System.nanoTime() - REQUEST_SPACING_NANOS;
         /** 已主动断开时跳过资源块再次关闭。 */
         private boolean closed;
 
@@ -603,13 +607,18 @@ class GuildWorldBossSocketTest {
             assertEquals(error, response.getError().getCode());
         }
 
-        /** 发送实际二进制请求并匹配传输号，跳过合法服务器事件。 */
+        /** 按网关允许速率发送二进制请求并匹配传输号，跳过合法服务器事件。 */
         private Frame request(String name, Consumer<Frame.Builder> write) throws Exception {
             var frame = Frame.newBuilder().setVersion(1).setKind("request").setName(name).setId(id());
             if (connectionId != null) {
                 frame.setConnectionId(connectionId);
             }
             write.accept(frame);
+            long delay = REQUEST_SPACING_NANOS - (System.nanoTime() - lastRequestAtNanos);
+            if (delay > 0) {
+                TimeUnit.NANOSECONDS.sleep(delay);
+            }
+            lastRequestAtNanos = System.nanoTime();
             socket.sendBinary(frame.build().toByteString().asReadOnlyByteBuffer(), true).get(5, TimeUnit.SECONDS);
             long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
             Frame response;

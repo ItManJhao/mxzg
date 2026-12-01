@@ -36,6 +36,7 @@ import { SmithController } from "../../features/smith/SmithController";
 import { TowerController } from "../../features/tower/TowerController";
 import { TrialController } from "../../features/trial/TrialController";
 import { TrialShopController } from "../../features/trial/TrialShopController";
+import { TavernDispatchController } from "../../features/tavern/TavernDispatchController";
 import { VipController } from "../../features/vip/VipController";
 import type { BaseController } from "../../framework/BaseController";
 
@@ -68,6 +69,7 @@ export class FeatureSessions {
             start(MarketController.instance, operations, model),
             start(BlackMarketController.instance, operations, model),
             start(SmithController.instance, operations, readRevision),
+            start(TavernDispatchController.instance, operations, rewards),
             start(DailyDungeonController.instance, operations, rewards),
             start(DreamlandController.instance, operations, rewards),
             start(TrialController.instance, operations, rewards),

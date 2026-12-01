@@ -1,6 +1,6 @@
 /**
  * 在隔离数据库中用真实角色阵容和原守军验证幻境之塔。
- * 覆盖前三十层、首次失败后的精力恢复、扫荡、独立里程碑和冻结重试。
+ * 覆盖前七十层、VIP 任务进度、首次失败后的精力恢复、扫荡、独立里程碑和冻结重试。
  */
 package com.funsgamex.mxzg;
 
@@ -18,10 +18,12 @@ import com.funsgamex.mxzg.role.RoleRepository;
 import com.funsgamex.mxzg.time.GameClock;
 import com.funsgamex.mxzg.tower.TowerRepository;
 import com.funsgamex.mxzg.tower.TowerService;
+import com.funsgamex.mxzg.vip.VipService;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -44,6 +46,9 @@ import static org.junit.jupiter.api.Assertions.*;
 })
 @ActiveProfiles("local")
 class TowerServiceTest {
+    /** 当前批次开放的末层，后一层须被正常挑战入口拒绝。 */
+    private static final int MAX_FLOOR = 70;
+
     /** 准备隔离开发角色及重新登录。 */
     @Autowired private DevelopmentLoginService login;
     /** 使用真实幻境事务入口。 */
@@ -52,6 +57,8 @@ class TowerServiceTest {
     @Autowired private ChatService chat;
     /** 读取别的模块所用的最高通关进度。 */
     @Autowired private TowerRepository progress;
+    /** 验证第 50、70 层推进真实契约任务。 */
+    @Autowired private VipService vip;
     /** 复用测试角色的主线阵型保存与持久读取。 */
     @Autowired private MainFormationCommandService mainFormation;
     /** 检查保存幻境阵型不会改变主线。 */
@@ -72,9 +79,9 @@ class TowerServiceTest {
     /** 隔离账号、角色和本次授权。 */
     private record Player(String account, String role, String token) {}
 
-    /** 走真实三十层、发奖、重登、扫荡和三个里程碑，核实公告只发布一次。 */
+    /** 走真实七十层、重登、扫荡和全部七档里程碑，核实 VIP 阈值及公告重试。 */
     @Test
-    void clearThirtyFloorsAndClaimMilestonesWithFrozenRetries() throws Exception {
+    void clearSeventyFloorsAndClaimMilestonesWithFrozenRetries() throws Exception {
         var player = player(15);
         assertFailure("TOWER_LEVEL", () -> tower.current(player.token()));
         jdbc.update("UPDATE game_role SET role_level=16 WHERE id=?", player.role());
@@ -86,9 +93,10 @@ class TowerServiceTest {
         assertEquals(originalMain, firstState.slots());
         assertEquals(0, firstState.formationVersion());
         assertEquals(20, firstState.energy());
-        assertEquals(IntStream.rangeClosed(1, 30).boxed().toList(),
+        assertEquals(MAX_FLOOR, firstState.maxFloor());
+        assertEquals(IntStream.rangeClosed(1, MAX_FLOOR).boxed().toList(),
                 firstState.floors().stream().map(TowerService.FloorState::floor).toList());
-        assertEquals(List.of(10, 20, 30),
+        assertEquals(List.of(10, 20, 30, 40, 50, 60, 70),
                 firstState.milestones().stream().map(TowerService.MilestoneState::floor).toList());
         assertFailure("TOWER_FORMATION_EMPTY", () -> tower.challenge(player.token(), id(), 1));
         assertFailure("TOWER_FLOOR", () -> tower.challenge(player.token(), id(), 2));
@@ -107,43 +115,60 @@ class TowerServiceTest {
         String output = System.getProperty("mxzg.test.tower.replays");
         TowerService.Settlement last = null;
         long revision = roles.revision(player.role());
-        for (int floor = 1; floor <= 30; floor++) {
-            last = tower.challenge(player.token(), floor == 30 ? lastRequest : id(), floor);
+        for (int floor = 1; floor <= MAX_FLOOR; floor++) {
+            last = tower.challenge(player.token(), floor == MAX_FLOOR ? lastRequest : id(), floor);
             assertTrue(last.won(), "第 " + floor + " 层");
             assertEquals("tower:" + floor, last.replay().getScenario());
             assertEquals(6, last.replay().getUnitsList().stream().filter(unit -> unit.getFaction() == 2).count());
             assertEquals(floor, last.state().highestCleared());
             assertEquals(20, last.state().energy());
-            assertEquals(revision + floor, last.assetRevision());
+            assertEquals(++revision, last.assetRevision());
             assertEquals(firstState.floors().get(floor - 1).firstRewards(), actual(last));
             assertTrue(last.state().milestones().stream().noneMatch(TowerService.MilestoneState::claimed));
-            if (floor == 19 || floor == 29) {
+            if (floor % 10 == 9) {
                 int nextMilestone = (floor + 1) / 10;
                 assertFailure("TOWER_MILESTONE_LOCKED",
                         () -> tower.claimMilestone(player.token(), id(), nextMilestone));
+            }
+            if (floor == 49 || floor == 69) {
+                int vipLevel = floor == 49 ? 5 : 10;
+                int taskId = floor == 49 ? 102400 : 104400;
+                // 只准备当前 VIP 档位，塔进度由本次真实连战取得。
+                jdbc.update("UPDATE game_role SET goddess_vip=? WHERE id=?", vipLevel, player.role());
+                assertVipTask(player.role(), taskId, floor + 1, floor);
+                assertFailure("VIP_TASK_NOT_REACHED", () -> vip.claim(player.token(), id(), taskId));
+            }
+            if (floor == 50 || floor == 70) {
+                int taskId = floor == 50 ? 102400 : 104400;
+                assertVipTask(player.role(), taskId, floor, floor);
+                var receipt = vip.claim(player.token(), id(), taskId);
+                assertEquals(++revision, receipt.assetRevision());
+                assertEquals(List.of(new Reward(900002, 50)), receipt.actual().items().stream()
+                        .map(item -> new Reward(item.itemId(), item.credited())).toList());
+                assertEquals(receipt, vip.claim(player.token(), receipt.requestId(), taskId));
             }
             if (output != null) {
                 Files.write(Files.createDirectories(Path.of(output)).resolve("tower-" + floor + ".pb"),
                         last.replay().toByteArray());
             }
         }
-        assertEquals(30, progress.highestCleared(player.role()));
-        assertFailure("TOWER_FLOOR", () -> tower.challenge(player.token(), id(), 31));
+        assertEquals(MAX_FLOOR, progress.highestCleared(player.role()));
+        assertFailure("TOWER_FLOOR", () -> tower.challenge(player.token(), id(), MAX_FLOOR + 1));
 
         var token = relogin(player);
-        assertEquals(last, tower.challenge(token, lastRequest, 30));
+        assertEquals(last, tower.challenge(token, lastRequest, MAX_FLOOR));
         assertEquals(strong, tower.current(token).slots());
-        assertFailure("TOWER_REQUEST_CONFLICT", () -> tower.sweep(token, lastRequest, 30, 0));
-        assertFailure("TOWER_SWEEP_FLOOR", () -> tower.sweep(token, id(), 29, 0));
-        var firstSweep = tower.sweep(token, id(), 30, 0);
+        assertFailure("TOWER_REQUEST_CONFLICT", () -> tower.sweep(token, lastRequest, MAX_FLOOR, 0));
+        assertFailure("TOWER_SWEEP_FLOOR", () -> tower.sweep(token, id(), MAX_FLOOR - 1, 0));
+        var firstSweep = tower.sweep(token, id(), MAX_FLOOR, 0);
         assertEquals(firstState.floors().getLast().sweepRewards(), actual(firstSweep));
         assertNull(firstSweep.replay());
         assertEquals(1, firstSweep.state().sweeps());
-        assertEquals(10, tower.sweep(token, id(), 30, 0).state().nextSweepCostDiamonds());
-        assertFailure("TOWER_COST_CHANGED", () -> tower.sweep(token, id(), 30, 0));
-        var paid = tower.sweep(token, id(), 30, 10);
-        assertEquals(paid, tower.sweep(token, paid.requestId(), 30, 10));
-        assertEquals(90, roles.findById(player.role()).orElseThrow().diamonds());
+        assertEquals(10, tower.sweep(token, id(), MAX_FLOOR, 0).state().nextSweepCostDiamonds());
+        assertFailure("TOWER_COST_CHANGED", () -> tower.sweep(token, id(), MAX_FLOOR, 0));
+        var paid = tower.sweep(token, id(), MAX_FLOOR, 10);
+        assertEquals(paid, tower.sweep(token, paid.requestId(), MAX_FLOOR, 10));
+        assertEquals(190, roles.findById(player.role()).orElseThrow().diamonds());
 
         // 按非层数顺序领取，证明服务端按各自编号而非最高已领奖台阶记账。
         var tenth = tower.claimMilestone(token, id(), 1);
@@ -156,12 +181,23 @@ class TowerServiceTest {
         assertEquals(List.of(new Reward(1003004, 1), new Reward(1004004, 1)), actual(twentieth));
         assertFailure("TOWER_MILESTONE_CLAIMED", () -> tower.claimMilestone(token, id(), 1));
         assertFailure("TOWER_MILESTONE_CLAIMED", () -> tower.claimMilestone(token, id(), 3));
-        assertEquals(30, progress.highestCleared(player.role()));
+        var expectedNewMilestones = Map.of(
+                4, List.of(new Reward(1001004, 1), new Reward(1002004, 1)),
+                5, List.of(new Reward(1003005, 1), new Reward(1004005, 1)),
+                6, List.of(new Reward(20405000, 50)),
+                7, List.of(new Reward(1001005, 1), new Reward(1002005, 1)));
+        for (int milestoneId : List.of(7, 4, 6, 5)) {
+            var receipt = tower.claimMilestone(token, id(), milestoneId);
+            assertEquals(expectedNewMilestones.get(milestoneId), actual(receipt));
+            assertEquals(receipt, tower.claimMilestone(token, receipt.requestId(), milestoneId));
+            assertFailure("TOWER_MILESTONE_CLAIMED", () -> tower.claimMilestone(token, id(), milestoneId));
+        }
+        assertEquals(MAX_FLOOR, progress.highestCleared(player.role()));
         String restored = relogin(player);
         assertEquals(tenth, tower.claimMilestone(restored, tenth.requestId(), 1));
         assertEquals(twentieth, tower.claimMilestone(restored, twentieth.requestId(), 2));
         assertEquals(thirtieth, tower.claimMilestone(restored, thirtieth.requestId(), 3));
-        assertEquals(List.of(172), chat.history(player.role(), ChatChannel.SYSTEM, null, 0, 0).messages().stream()
+        assertEquals(List.of(172, 172), chat.history(player.role(), ChatChannel.SYSTEM, null, 0, 0).messages().stream()
                 .map(ChatService.Message::noticeId).toList());
         assertTrue(tower.current(restored).milestones().stream().allMatch(TowerService.MilestoneState::claimed));
         var restoredItems = inventory.list(player.role());
@@ -170,14 +206,26 @@ class TowerServiceTest {
             assertEquals(reward.quantity(), restoredItems.stream().filter(item -> item.itemId() == reward.itemId())
                     .mapToLong(InventoryService.Item::quantity).sum());
         }
+        for (var reward : expectedNewMilestones.values().stream().flatMap(List::stream).toList()) {
+            assertEquals(reward.quantity(), restoredItems.stream().filter(item -> item.itemId() == reward.itemId())
+                    .mapToLong(InventoryService.Item::quantity).sum());
+        }
 
         clock.setEpochSeconds(paid.state().sweepResetAtSeconds());
         try {
             assertEquals(0, tower.current(restored).sweeps());
-            assertEquals(1, tower.sweep(restored, id(), 30, 0).state().sweeps());
+            assertEquals(1, tower.sweep(restored, id(), MAX_FLOOR, 0).state().sweeps());
         } finally {
             clock.reset();
         }
+    }
+
+    /** 确认契约目标及权威层数来自真实服务，而非前端推荐层或领奖记录。 */
+    private void assertVipTask(String role, int taskId, int expectedTarget, int expectedProgress) {
+        var task = vip.current(role).tasks().stream().filter(row -> row.id() == taskId).findFirst().orElseThrow();
+        assertEquals(expectedTarget, task.target());
+        assertEquals(expectedProgress, task.progress());
+        assertFalse(task.claimed());
     }
 
     /** 同一失败并发重试只扣一次，保留原战报并按原精力间隔恢复。 */
