@@ -4,9 +4,7 @@
  */
 import { EventDispatcher } from "../../framework/EventDispatcher";
 import { BaseModel } from "../../framework/BaseModel";
-import { GameProtocolCodecUtils } from "../../platform/GameProtocolCodecUtils";
-import type { HeroGrantItem, RepeatSummon } from "./data/RewardData";
-import type { RewardNotice, RewardNoticeMode, RewardPhase, RewardProgress } from "./data/RewardNoticeData";
+import type { RewardNotice, RewardPhase, RewardProgress } from "./data/RewardNoticeData";
 
 declare module "../../framework/EventDispatcher" {
     interface EventPayloads {
@@ -29,7 +27,7 @@ export class RewardModel extends BaseModel {
     /** 队首失败说明；非空时阻止自动重试，不影响已经提交的资产。 */
     private failureMessage = "";
 
-    /** 返回冻结的展示快照；队列内容在入队前已经完整校验与冻结。 */
+    /** 返回冻结的展示快照；入队时复制原回执，展示只读取冻结的数据。 */
     public get snapshot(): RewardProgress {
         return Object.freeze({
             phase: this.phase,
@@ -47,9 +45,9 @@ export class RewardModel extends BaseModel {
         EventDispatcher.instance.emit("reward.updated", this.snapshot);
     }
 
-    /** 校验实时通知或历史回执并冻结展示数据；同编号同内容返回false，冲突内容拒绝且不覆盖已有队列。 */
-    public accept(value: unknown): boolean {
-        const notice = this.readNotice(value);
+    /** 冻结实时通知或历史回执的展示数据；同编号同内容返回 false，冲突内容拒绝且不覆盖已有队列。 */
+    public accept(value: RewardNotice): boolean {
+        const notice = this.freezeNotice(value);
         const fingerprint = this.fingerprint(notice);
         const previous = this.accepted.get(notice.receiptId);
         if (previous !== undefined) {
@@ -177,33 +175,26 @@ export class RewardModel extends BaseModel {
         }
     }
 
-    /** 复用协议唯一校验口，再冻结最小展示字段，避免外部后续修改已去重的内容。 */
-    private readNotice(value: unknown): RewardNotice {
-        const notice = GameProtocolCodecUtils.validateRewardNotice(value);
-        const items = notice.items as readonly { itemId: number; credited: number }[];
-        const heroes = (notice.heroes || []) as readonly HeroGrantItem[];
-        const repeat = notice.repeatSummon as RepeatSummon | undefined;
-        if (repeat !== undefined && (!repeat
-            || !["NORMAL", "FRIENDSHIP", "ADVANCED"].includes(repeat.pool)
-            || (repeat.count !== 1 && repeat.count !== 10) || repeat.count !== heroes.length)) {
-            throw new Error("再召唤需要原奖池和对应数量的英雄");
-        }
+    /** 复制并冻结展示字段，避免外部修改已入队或已去重的回执。 */
+    private freezeNotice(notice: RewardNotice): RewardNotice {
+        const heroes = notice.heroes ?? [];
+        const repeat = notice.repeatSummon;
         return Object.freeze({
-            schemaVersion: 1,
-            receiptId: notice.receiptId as string,
-            roleId: notice.roleId as string,
-            assetRevision: notice.assetRevision as number,
-            mode: notice.mode as RewardNoticeMode,
-            items: Object.freeze(items.map(item => Object.freeze({
+            schemaVersion: notice.schemaVersion,
+            receiptId: notice.receiptId,
+            roleId: notice.roleId,
+            assetRevision: notice.assetRevision,
+            mode: notice.mode,
+            items: Object.freeze(notice.items.map(item => Object.freeze({
                 itemId: item.itemId,
                 credited: item.credited,
             }))),
             ...(heroes.length ? { heroes: Object.freeze(heroes.map(hero => Object.freeze({ ...hero }))) } : {}),
-            ...(notice.summonBatch === true && heroes.length > 1 ? { summonBatch: true as const } : {}),
+            ...(notice.summonBatch && heroes.length > 1 ? { summonBatch: true as const } : {}),
             ...(repeat ? { repeatSummon: Object.freeze({ pool: repeat.pool, count: repeat.count }) } : {}),
             ...(notice.roleUpgrade ? { roleUpgrade: Object.freeze({
-                beforeLevel: (notice.roleUpgrade as { beforeLevel: number }).beforeLevel,
-                afterLevel: (notice.roleUpgrade as { afterLevel: number }).afterLevel,
+                beforeLevel: notice.roleUpgrade.beforeLevel,
+                afterLevel: notice.roleUpgrade.afterLevel,
             }) } : {}),
         });
     }

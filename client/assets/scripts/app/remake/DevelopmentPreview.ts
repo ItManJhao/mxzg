@@ -13,11 +13,11 @@ import {SkillAuditView} from "../../features/battle/ui/SkillAuditView";
 import {SkillAuditEntry, SkillAuditEvidence, SkillAuditUtils} from "../../features/battle/utils/SkillAuditUtils";
 import type { BaseView } from "../../framework/ui/BaseView";
 import { OpenCancelled, UIManager } from "../../framework/ui/UIManager";
+import type { IdleClaimReceipt } from "../../features/battle/data/MainChapterIdleClaimData";
 import { MainChapterView } from "../../features/battle/ui/MainChapterView";
 import { ConfirmView } from "../../features/common/ui/ConfirmView";
 import { RewardUtils } from "../../features/reward/utils/RewardUtils";
 import type { RewardNotice } from "../../features/reward/data/RewardNoticeData";
-import { GameProtocolCodecUtils } from "../../platform/GameProtocolCodecUtils";
 import { DeviceInfoUtils } from "../../platform/DeviceInfoUtils";
 import { GameConfig } from "../../config/GameConfig";
 import { GConfig } from "../../config/GConfig";
@@ -465,8 +465,8 @@ export class DevelopmentPreview {
             if (!response.ok) {
                 throw new Error("独立宝箱演示回执不可用");
             }
-            const receipt = GameProtocolCodecUtils.validateIdleReceipt(await response.json());
-            const notice = RewardUtils.fromActual(receipt.receiptId as string, receipt.assetRevision as number, receipt.actual);
+            const receipt = await response.json() as Pick<IdleClaimReceipt, "receiptId" | "assetRevision" | "actual">;
+            const notice = RewardUtils.fromActual(receipt.receiptId, receipt.assetRevision, receipt.actual);
             if (!notice) {
                 throw new Error("宝箱演示回执没有实际到账");
             }

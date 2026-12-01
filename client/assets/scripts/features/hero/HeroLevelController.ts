@@ -5,13 +5,13 @@
 import { BaseController } from "../../framework/BaseController";
 import { UIManager } from "../../framework/ui/UIManager";
 import { SocketFailure } from "../../platform/GameSocketClient";
-import type { HeroLevelReceipt, HeroStageReceipt } from "../../platform/HeroGrowthProtocolUtils";
 import { Protocol, type ProtocolName } from "../../platform/Protocol";
 import { ProtocolRouter } from "../../platform/ProtocolRouter";
 import type { AccountModel } from "../account/AccountModel";
 import type { AccountOperations } from "../account/AccountOperations";
 import { BagModel } from "../bag/BagModel";
 import { HeroRosterModel } from "./HeroRosterModel";
+import type { HeroLevelReceipt, HeroStageReceipt } from "./data/HeroGrowthData";
 import { HeroLevelEvent } from "./utils/HeroLevelEvent";
 import { HeroLevelQuoteUtils, type HeroLevelQuote, type HeroStageQuote } from "./utils/HeroLevelQuoteUtils";
 

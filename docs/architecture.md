@@ -34,7 +34,7 @@
 两条边界可以直接沿调用点检查：
 
 - 主城读取建筑开放条件时使用 [CityNavigationUtils](../client/assets/scripts/config/CityNavigationUtils.ts)。决定何时下载、安装配置的是应用装配层的 [RemakeConfigUtils](../client/assets/scripts/app/remake/RemakeConfigUtils.ts)。
-- 聊天频道的线上编号归 [Protocol](../client/assets/scripts/platform/Protocol.ts)。英雄成长回执的字段校验归 [HeroGrowthProtocolUtils](../client/assets/scripts/platform/HeroGrowthProtocolUtils.ts)，请求动作与回执是否对应由 [HeroLevelController](../client/assets/scripts/features/hero/HeroLevelController.ts) 判断。基础层和玩法层的反向导入由[项目审计](../tools/project_audit.py)检查。
+- 聊天频道的线上编号归 [Protocol](../client/assets/scripts/platform/Protocol.ts)。英雄普通升级的请求及成长回执类型归 [HeroGrowthData](../client/assets/scripts/features/hero/data/HeroGrowthData.ts)，请求动作与回执是否对应由 [HeroLevelController](../client/assets/scripts/features/hero/HeroLevelController.ts) 判断。基础层和玩法层的反向导入由[项目审计](../tools/project_audit.py)检查。
 
 ## 一次资产操作
 

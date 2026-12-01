@@ -6,7 +6,8 @@ import {createRequire} from "node:module";
 import {runInNewContext} from "node:vm";
 import {readFileSync, readdirSync} from "node:fs";
 import {join} from "node:path";
-import { GameProtocolCodecUtils, GAME_FRAME_LIMIT } from "../assets/scripts/platform/GameProtocolCodecUtils";
+import { RemakeSocketOptionsUtils } from "../assets/scripts/app/remake/RemakeSocketOptionsUtils";
+import { GameProtocolCodecUtils, GAME_FRAME_LIMIT, type GameFrame } from "../assets/scripts/platform/GameProtocolCodecUtils";
 import { CHAT_CHANNEL_IDS, Protocol, type RainbowHistory, type RainbowSettlement, type RainbowState,
     type GuildDungeonDamageRanking, type GuildDungeonLast, type GuildDungeonPurchaseReceipt, type GuildDungeonReceipt,
     type GoddessState, type GuildDungeonState, type GuildTechnologyReceipt, type GuildTechnologyState, type GuildWarState,
@@ -28,9 +29,6 @@ function checkGuildWarWire(): void {
     const guildId = "b23878c2-b570-4f69-a068-41a45777fc51";
     const request = { version: 1, kind: "request", id, name: Protocol.GUILD_WAR_INFO, body: {} } as const;
     roundTrip(request);
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({
-        ...request, body: { guildId },
-    }), /公会战查询不接受指定公会或赛程/);
     const reply = { ...request, kind: "response", ok: true } as const;
     const matched: GuildWarState = {
         guildId, stage: "PREPARE", nextStageTime: 1796122800, roundStartSeconds: 1796054400,
@@ -38,23 +36,15 @@ function checkGuildWarWire(): void {
         opponent: { guildId: id, name: "晨曦", serverId: "local-2", badgeId: 3, power: 985120 },
     };
     roundTrip({ ...reply, body: matched });
-    const { opponent, ...withoutOpponent } = matched;
+    const { opponent: _opponent, ...withoutOpponent } = matched;
     roundTrip({ ...reply, body: { ...withoutOpponent, matchStatus: "BYE" } });
     roundTrip({ ...reply, body: { ...withoutOpponent, stage: "REST", matchStatus: "NONE", eligibleMember: false } });
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...reply, body: withoutOpponent }),
-        /公会战赛程或配对无效/);
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({
-        ...reply, body: { ...matched, opponent: { ...opponent, guildId } },
-    }), /公会战对手资料无效/);
     const slots = [{ position: 1, heroId: id }, { position: 9, heroId: guildId }];
     const member = { roleId: id, nickname: "远征者", level: 105, avatarId: 0, frameId: 0,
         road: 2, sort: 1, power: 8790, templateId: 10105008, heroLevel: 120, star: 5 };
     const lineup = { revision: 1, canSave: true, canAdjustOthers: false, minHeroLevel: 80,
         ownRoad: 2, formationId: 1, slots, members: [member], openPositions: [1, 2, 3, 4, 5, 6, 9] };
     roundTrip({ ...reply, body: { ...matched, lineup } });
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({
-        ...reply, body: { ...matched, lineup: { ...lineup, members: [{ ...member, sort: 2 }] } },
-    }), /公会战路序无效/);
     const command = { requestId: id, guildId, roundStartSeconds: matched.roundStartSeconds, expectedRevision: 1, road: 2 };
     const save = {
         ...request, name: Protocol.GUILD_WAR_FORMATION_SAVE, body: { ...command, formationId: 1, slots, goddessId: 10101 },
@@ -64,8 +54,6 @@ function checkGuildWarWire(): void {
         ...request, name: Protocol.GUILD_WAR_ORDER_ADJUST, body: { ...command, targetRoleId: id, sort: 1 },
     } as const;
     roundTrip(order);
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...order, body: { ...order.body, road: 4 } }),
-        /公会战布阵请求无效/);
     for (const name of [save.name, order.name]) {
         roundTrip({ ...reply, name, body: {
             requestId: id, roleId: id, guildId, roundStartSeconds: matched.roundStartSeconds, revision: 2,
@@ -91,9 +79,6 @@ function checkGuildWarWire(): void {
     roundTrip({ ...reply, name: history.name, body: {
         ...summary, guildId, opponentGuildId: id, roads: [{ ...road, duels: [duel] }],
     } });
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...reply, name: history.name, body: {
-        ...summary, guildId, opponentGuildId: id, roads: [{ ...road, duels: [{ ...duel, defender: attacker }] }],
-    } }), /公会战战况无效/);
     const active = { ...history, name: Protocol.GUILD_WAR_ROAD_ACTIVE } as const;
     roundTrip(active);
     const { roleId, nickname, sort, power, templateId, heroLevel, star } = member;
@@ -101,9 +86,6 @@ function checkGuildWarWire(): void {
     const activeBoard = { guildId, opponentGuildId: id, ...history.body, currentDuel: duel,
         ownTeams: [queueEntry, { ...queueEntry, roleId: guildId, sort: 3 }], opponentTeams: [] };
     roundTrip({ ...reply, name: active.name, body: activeBoard });
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...reply, name: active.name,
-        body: { ...activeBoard, ownTeams: [...activeBoard.ownTeams].reverse() },
-    }), /公会战实时/);
     const detail = { ...request, name: Protocol.GUILD_WAR_MEMBER_DETAIL,
         body: { roundStartSeconds: summary.roundStartSeconds, memberRoleId: id } } as const;
     roundTrip(detail);
@@ -113,9 +95,6 @@ function checkGuildWarWire(): void {
         avatarId, frameId, road: 2, sort, formationId: 1, power, serverId: "local-1",
         heroes: [hero, { ...hero, position: 9 }], goddess };
     roundTrip({ ...reply, name: detail.name, body: { member: frozen } });
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...reply, name: detail.name,
-        body: { member: { ...frozen, heroes: [hero, hero] } },
-    }), /公会战成员冻结阵容/);
     roundTrip({ ...request, name: Protocol.GUILD_WAR_REWARDS, body: {} });
     const chest = { position: 1, roleId: id, nickname: "远征者", itemId: 900101, quantity: 10000 };
     const board = { guildId, roundStartSeconds: summary.roundStartSeconds,
@@ -131,10 +110,12 @@ function checkGuildWarWire(): void {
             mode: "SILENT", items: [{ itemId: chest.itemId, credited: chest.quantity }], heroes: [],
         },
     };
-    roundTrip({ ...reply, name: Protocol.GUILD_WAR_REWARD_CLAIM, body: claimReply });
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({
-        ...reply, name: Protocol.GUILD_WAR_REWARD_CLAIM, body: { ...claimReply, roleId: guildId },
-    }), /宝箱领取回执无效/);
+    const chestReply = { ...reply, name: Protocol.GUILD_WAR_REWARD_CLAIM, body: claimReply };
+    roundTrip(chestReply);
+    checkResponseIdentity(chestReply, id, [
+        { ...claimReply, claim: { ...chest, roleId: guildId } },
+        { ...claimReply, notice: { ...claimReply.notice, roleId: guildId } },
+    ]);
     for (const argument of process.argv.filter(value => value.startsWith("--guild-war-java="))) {
         const file = argument.slice("--guild-war-java=".length);
         const frame = GameProtocolCodecUtils.decodeGameFrame(readFileSync(file));
@@ -196,7 +177,7 @@ function checkGuildWarWire(): void {
     }
 }
 
-/** 女神持有、四项真实报价和独立培养回执的二进制互通与校验。 */
+/** 验证女神持有、四项真实报价和独立培养回执的二进制互通。 */
 function checkGoddessWire(): void {
     const id = "d2775714-1086-4271-aa41-2178d5b2e14e";
     const request = { version: 1, kind: "request", id, name: Protocol.GODDESS_INFO, body: {} } as const;
@@ -214,8 +195,6 @@ function checkGoddessWire(): void {
     };
     const response = { ...request, kind: "response", ok: true, body: state } as const;
     roundTrip(response);
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...response, body: { ...state, vipLevel: 2 } }),
-        /女神持有数据无效/);
     roundTrip({ ...request, name: Protocol.GODDESS_TRAIN,
         body: { requestId: id, expectedVersion: 0, type: 10101, operation: "LEVEL" } });
     roundTrip({ ...response, name: Protocol.GODDESS_TRAIN,
@@ -233,17 +212,11 @@ function checkGuildDungeonWire(): void {
     const purchase = { ...request, name: Protocol.GUILD_DUNGEON_BUY,
         body: { requestId, guildId, resetAtSeconds: 1796054400, expectedPurchasedAttempts: 0, maxDiamonds: 20 } };
     roundTrip(purchase);
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({
-        ...purchase, body: { ...purchase.body, maxDiamonds: 0 },
-    }), /公会副本请求参数无效/);
     roundTrip({ ...request, name: Protocol.GUILD_DUNGEON_FORMATION_SAVE,
         body: { requestId, expectedVersion: 0, formationId: 1, slots: [] } });
     const challenge = { ...request, name: Protocol.GUILD_DUNGEON_CHALLENGE,
         body: { requestId, guildId, bossId: 1, expectedVersion: 0, formationVersion: 1 } };
     roundTrip(challenge);
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({
-        ...challenge, body: { ...challenge.body, guildId: "" },
-    }), /公会副本请求参数无效/);
 
     for (const argument of process.argv.filter(value => value.startsWith("--guild-dungeon-java="))) {
         const file = argument.slice("--guild-dungeon-java=".length);
@@ -322,12 +295,6 @@ function checkWorldBossWire(): void {
         nextStageTime: dayStart + 8 * 3600 } as const;
     roundTrip({ ...scheduleReply, body: forecast });
     roundTrip({ ...scheduleReply, body: { ...forecast, eligible: false, eligibleAtSeconds: 0 } });
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({
-        ...scheduleRequest, body: { serverId: "local-2" },
-    }), /世界首领请求参数无效/);
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({
-        ...scheduleReply, body: { ...forecast, eligibleAtSeconds: 0 },
-    }), /世界首领赛程无效/);
     roundTrip({ ...request, name: Protocol.GUILD_WORLD_BOSS_RANKING, body: { kind: "PERSONAL" } });
     roundTrip({ ...request, name: Protocol.GUILD_WORLD_BOSS_REPLAY, body: { recordId: requestId } });
     roundTrip({ ...request, name: Protocol.GUILD_WORLD_BOSS_FORMATION_SAVE,
@@ -335,12 +302,6 @@ function checkWorldBossWire(): void {
     const challenge = { requestId, guildId, roundStartSeconds: 1796054400, formationVersion: 1 };
     roundTrip({ ...request, name: Protocol.GUILD_WORLD_BOSS_CHALLENGE, body: challenge });
     roundTrip({ ...request, name: Protocol.GUILD_WORLD_BOSS_PLUNDER, body: { ...challenge, targetRoleId } });
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({
-        ...request, name: Protocol.GUILD_WORLD_BOSS_CHALLENGE, body: { ...challenge, targetRoleId },
-    }), /世界首领请求参数无效/);
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({
-        ...request, name: Protocol.GUILD_WORLD_BOSS_PLUNDER, body: challenge,
-    }), /世界首领请求参数无效/);
 
     for (const argument of process.argv.filter(value => value.startsWith("--world-boss-java="))) {
         const file = argument.slice("--world-boss-java=".length);
@@ -502,7 +463,6 @@ function checkTrialWire(): void {
     const act = { ...request, name: Protocol.TRIAL_ACT,
         body: { requestId, expectedVersion: 4, action: "fight", choice: 1, slots: [], heroIds: [] } };
     roundTrip(act);
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...act, body: { ...act.body, choice: 21 } }));
 
     const nodes = Array.from({ length: 20 }, (_, index) => {
         const node = index + 1;
@@ -519,13 +479,8 @@ function checkTrialWire(): void {
     const selection = { ...response, name: Protocol.TRIAL_ACT,
         body: { requestId, roleId, assetRevision: 0, action: "selectDifficulty", state: selected } };
     roundTrip(selection);
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({
-        ...selection, body: { ...selection.body,
-            state: { ...selected, nodes: nodes.map(row => row.node === 4 ? { ...row, displayLevel: 4 } : row) } },
-    }), /试炼地图/);
     const buy = { ...request, name: Protocol.TRIAL_SHOP_BUY, body: { requestId, offerId: 1, count: 1, refreshAt: resetAt } };
     roundTrip(buy);
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...buy, body: { ...buy.body, price: 1250 } }));
 
     for (const argument of process.argv.filter(value => value.startsWith("--trial-java="))) {
         const path = argument.slice("--trial-java=".length);
@@ -654,14 +609,12 @@ function checkTowerReplays(): void {
     }
 }
 
-/** 校验梦境命令字段，并从同一测试目录验证 Java 连战和守军战报的客户端解析。 */
+/** 验证梦境命令往返，并从同一测试目录验证 Java 连战和守军战报的客户端解析。 */
 function checkDreamlandWire(): void {
     const requestId = "d2775714-1086-4271-aa41-2178d5b2e14e";
     const request = { version: 1, kind: "request", name: Protocol.DREAMLAND_ACT, id: requestId } as const;
     const body = { requestId, expectedVersion: 0, action: "START" };
     roundTrip({ ...request, body: { ...body, slots: [] } });
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...request, body: { ...body, choice: 1 } }));
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...request, body: { ...body, action: "SELECT_BUFF" } }));
     const javaFixtureArgument = process.argv.find(arg => arg === "--dreamland-java" || arg.startsWith("--dreamland-java="));
     const fixtureFolder = javaFixtureArgument?.split("=", 2)[1] ?? "backend/target";
     if (javaFixtureArgument) {
@@ -699,7 +652,7 @@ function checkDreamlandWire(): void {
     }
 }
 
-/** 核对好友支援、绑定助战和排行独立回包，拒绝跨请求夹带字段与损坏的列表。 */
+/** 核对好友支援、绑定助战和排行独立回包。 */
 function checkDreamlandSocialWire(): void {
     const roleId = "12d69bcd-16c2-418d-986e-f27764156e68";
     const peerId = "b21eb5c2-5d40-47cb-af0c-8ca04f92d513";
@@ -711,8 +664,6 @@ function checkDreamlandSocialWire(): void {
     const rankQuery = { ...request, name: Protocol.DREAMLAND_RANKING, body: {} };
     roundTrip(assistQuery);
     roundTrip(rankQuery);
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...assistQuery, body: { roleId } }), /梦境查询/);
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...rankQuery, body: { floor: 3 } }), /梦境查询/);
 
     const hero = { roleId: peerId, roleName: "好友", heroId, templateId: 10304012, level: 35, star: 4, power: 6000 };
     const resetAtSeconds = 1795708800;
@@ -722,21 +673,12 @@ function checkDreamlandSocialWire(): void {
     const assistReply = { ...response, name: Protocol.DREAMLAND_ASSISTANCE, body: assist };
     roundTrip(assistReply);
     roundTrip({ ...assistReply, body: { ...assist, dispatched: { ...hero, roleId, roleName: "自己" }, available: [] } });
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({
-        ...assistReply, body: { ...assist, available: [hero, hero] },
-    }), /梦境好友支援/);
 
     const operation = { ...request, name: Protocol.DREAMLAND_ACT, body: { requestId, expectedVersion: 3,
         action: "SELECT_ASSIST", targetId: peerId, slots: [] } };
     roundTrip(operation);
     roundTrip({ ...operation, body: { ...operation.body, action: "DISPATCH_ASSIST", targetId: heroId } });
     roundTrip({ ...operation, body: { requestId, expectedVersion: 3, action: "CLEAR_ASSIST", slots: [] } });
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({
-        ...operation, body: { ...operation.body, targetId: "bad-id" },
-    }), /梦境操作参数/);
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({
-        ...operation, body: { ...operation.body, action: "CLEAR_ASSIST" },
-    }), /梦境操作参数/);
 
     const leader = { roleId: peerId, name: "好友", level: 35, headId: 1, headBorderId: 0,
         power: 6020, floor: 8, rank: 1, achievedAtSeconds: 1795698800 };
@@ -745,12 +687,9 @@ function checkDreamlandSocialWire(): void {
         rewardTiers: [{ minRank: 1, maxRank: 1, rewards: [{ itemId: 900202, quantity: 10 }] }] };
     const rankReply = { ...response, name: Protocol.DREAMLAND_RANKING, body: ranking };
     roundTrip(rankReply);
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({
-        ...rankReply, body: { ...ranking, entries: [{ ...leader, rank: 2 }] },
-    }), /梦境榜单/);
 }
 
-/** 梦境预估保留版本及普通站位，禁止额外角色身份、重复站位和负数分值。 */
+/** 梦境预估保留版本、站位与战力。 */
 function checkDreamlandFormationPowerWire(): void {
     const requestId = "b7fa5fe7-6231-42ea-92f5-c140aec03bf1";
     const first = { position: 2, heroId: "65d961c9-ba29-424f-8986-d47a502a5098" };
@@ -761,17 +700,9 @@ function checkDreamlandFormationPowerWire(): void {
     roundTrip(request);
     roundTrip({ ...request, body: { ...body, slots: [] } });
     roundTrip(response);
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...request, body: { ...body, roleId: first.heroId } }));
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({
-        ...request, body: { ...body, slots: [first, { ...second, position: 2 }] },
-    }));
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({
-        ...request, body: { ...body, slots: [{ ...first, position: 9 }] },
-    }));
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...response, body: { requestId, version: 3, power: -1 } }));
 }
 
-/** 升级历史允许版本零；进阶回执必须对应一次真实提交，客户端收发都校验此约束。 */
+/** 升级历史保留版本零，已提交的进阶回执保留提交版本。 */
 function checkHeroGrowthReceipts(): void {
     const requestId = "aad15d1b-be88-4b9e-8c84-075cbb9a52df";
     const identity = {
@@ -788,15 +719,14 @@ function checkHeroGrowthReceipts(): void {
         body: { requestId, found: true, receipt: { ...identity, fromLevel: 1, toLevel: 2 } },
     });
 
-    const stageReply = { ...reply, name: Protocol.HERO_STAGE_ADVANCE_STATUS };
-    const body = { requestId, found: true, receipt: { ...identity, fromStage: 0, toStage: 1 } };
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...stageReply, body }), /进阶回执无效/);
-    const Frame = (mxzg as any).game.Frame;
-    const raw = Frame.encode(Frame.fromObject({ ...stageReply, heroStageAdvanceStatus: body })).finish();
-    assert.throws(() => GameProtocolCodecUtils.decodeGameFrame(raw), /进阶回执无效/);
+    roundTrip({
+        ...reply,
+        name: Protocol.HERO_STAGE_ADVANCE_STATUS,
+        body: { requestId, found: true, receipt: { ...identity, assetRevision: 2, fromStage: 0, toStage: 1 } },
+    });
 }
 
-/** 聊天沿用服务端六个频道号，保留精确游标及范围，拒绝混合范围和乱序消息，日志隐藏正文。 */
+/** 聊天沿用服务端六个频道号，保留精确游标及范围，日志隐藏正文。 */
 function checkChatWire(): void {
     assert.deepEqual(CHAT_CHANNEL_IDS, { system: 1, world: 2, guild: 3, private: 5, cross: 6, global: 7 });
     const requestId = "aad15d1b-be88-4b9e-8c84-075cbb9a52df";
@@ -833,16 +763,6 @@ function checkChatWire(): void {
         messages: [{ ...message, roleId: "", name: "系统", level: 0, avatarId: 0, noticeId: 2, channel: CHAT_CHANNEL_IDS.system }] } });
     roundTrip({ ...response, body: { ...page, scopeId: "local-1",
         messages: [{ ...message, roleId: "", name: "系统", level: 0, avatarId: 0, noticeId: 1 }] } });
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...request, body: { peerRoleId, afterId: id } }), /私聊对象/);
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...response, body: { ...privatePage, messages: [message] } }), /聊天消息/);
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...response, body: { ...page,
-        messages: [{ ...message, noticeId: 1 }] } }), /聊天消息/);
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...response, name: Protocol.CHAT_OVERVIEW,
-        body: { channels, conversations: [...conversations, ...conversations] } }), /私聊摘要/);
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...request, body: { beforeId: id, afterId: id } }), /聊天请求参数/);
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...request, body: { afterId: "9223372036854775808" } }), /聊天请求参数/);
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...response, body: { ...page, messages: [message, message] } }),
-        /聊天记录顺序/);
     assert(!GameProtocolLogUtils.formatServerFrame(response).includes(text));
     if (process.argv.includes("--chat-java")) {
         const frame = GameProtocolCodecUtils.decodeGameFrame(readFileSync("backend/target/world-chat-history.pb"));
@@ -872,15 +792,9 @@ function checkRankingWire(): void {
     roundTrip({ ...response, name: Protocol.RANKING_LIST,
         body: { kind: "CROSS_POWER", entries: [leader], own: { ...leader, rank: 55 } } });
     roundTrip({ ...response, name: Protocol.RANKING_LIKE, body: { requestId, overview, notice } });
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...request, name: Protocol.RANKING_LIKE,
-        body: { ...likeBody, serverId: "other" } }), /排行榜操作参数无效/);
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...response, name: Protocol.RANKING_OVERVIEW,
-        body: { ...overview, crossUnlocked: false } }), /排行总览无效/);
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...response, name: Protocol.RANKING_LIST,
-        body: { kind: "CROSS_POWER", entries: [{ ...leader, rank: 2 }] } }), /榜单名次或条目无效/);
 }
 
-/** 邮件附件和好友礼物随认证信封往返，回执须绑定当前命令。 */
+/** 邮件附件和好友礼物随认证信封往返，保留回执的操作编号。 */
 function checkSocialWire(): void {
     const requestId = "aad15d1b-be88-4b9e-8c84-075cbb9a52df";
     const id = "5f1b01d5-16e4-4dad-9d51-6f7b65a223a3";
@@ -896,10 +810,6 @@ function checkSocialWire(): void {
     roundTrip({ ...response, name: Protocol.MAIL_LIST, body: mailbox });
     roundTrip({ ...response, name: Protocol.MAIL_CHANGE, body: { requestId, state: mailbox, detail } });
     roundTrip({ ...event, name: Protocol.MAIL_CHANGED });
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...request, name: Protocol.MAIL_CHANGE,
-        body: { requestId, action: "CLAIM_ALL", mailId: id } }), /邮件操作参数无效/);
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...response, name: Protocol.MAIL_CHANGE,
-        body: { requestId, state: { entries: [] }, detail } }), /邮件详情无效/);
 
     const friend = { roleId: id, serverId: "local-1", name: "好友验收", level: 18, headId: 0, borderId: 0,
         power: 1200, lastLoginAt: 1795622400, giftState: 0, sentToday: false, requested: false };
@@ -915,8 +825,6 @@ function checkSocialWire(): void {
     roundTrip({ ...response, name: Protocol.FRIEND_SEARCH, body: { query: "", entries: [friend] } });
     roundTrip({ ...response, name: Protocol.FRIEND_CHANGE, body: { requestId, state: friendState, notice } });
     roundTrip({ ...event, name: Protocol.FRIEND_CHANGED });
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...response, name: Protocol.FRIEND_CHANGE,
-        body: { requestId, state: friendState, notice: { ...notice, requestId: id } } }), /奖励与社交操作回执不符/);
 }
 
 /** 已有账号的超额成就、领取期次与提交后通知均能二进制往返。 */
@@ -935,8 +843,6 @@ function checkQuestWire(): void {
         body: { requestId: quote.requestId, snapshot } });
     roundTrip({ ...event, body: { completed: [{ id: achievement.id, title: achievement.title }] } });
     roundTrip({ ...event, body: { completed: [] } });
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...request, body: { ...quote, roleId: "other" } }), /任务领取请求无效/);
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...event, body: { completed: [{ id: 0, title: "加入公会" }] } }), /成就完成通知无效/);
 }
 /** 公会进度、空公告及真实零战力继续走原有二进制协议。 */
 function checkGuildWire(): void {
@@ -964,8 +870,6 @@ function checkGuildWire(): void {
     roundTrip({ version: 1, kind: "response", name: Protocol.GUILD_SHOP_BUY, id: "req", ok: true,
         body: { requestId: quote.requestId, guildId, resetAtSeconds: quote.resetAtSeconds,
             products: [{ productId: 1, itemId: 20104016, quantity: 30, cost: 1500, limit: 2, purchased: 2, purchasable: true }] } });
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ version: 1, kind: "request", name: Protocol.GUILD_SHOP_BUY,
-        body: { ...quote, count: 0 } }), /公会兑换或捐献请求无效/);
     roundTrip({ version: 1, kind: "request", name: Protocol.GUILD_DONATION_CLAIM,
         body: { requestId: command.requestId, guildId, resetAt: 1795622400, optionId: 1 } });
     const ranked = { rank: 1, guildId, serverId: "local-1", name: "远征", badgeId: 4, leaderName: "测试", power: 2294226 };
@@ -975,15 +879,9 @@ function checkGuildWire(): void {
         roundTrip({ version: 1, kind: "event", name: Protocol.STATE_CHANGED,
             body: { ...state, role: { ...state.role, guildName, power: guildName ? 2294226 : 0 } } });
     }
-    const invalid: import("../assets/scripts/platform/GameProtocolCodecUtils").GameFrame = {
-        version: 1, kind: "response", name: Protocol.GUILD_LIST, id: "req", ok: true,
-        body: { levelRequired: 18, createCostDiamonds: 100, nameLimit: 64, guild, page: 1,
-            hasMore: false, rejoinAtSeconds: 0, members: [{ id: "role", nickname: "测试", level: 18, leader: true, power: -1 }] },
-    };
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame(invalid), /成员战力无效/);
 }
 
-/** 草稿战力只允许队员身份随请求交付，空队与资产版本按原值回包。 */
+/** 验证草稿战力的队员身份、空队及资产版本。 */
 function checkFormationPowerWire(): void {
     const requestId = "aad15d1b-be88-4b9e-8c84-075cbb9a52df";
     const request = { version: 1, kind: "request" as const, name: Protocol.FORMATION_POWER,
@@ -991,33 +889,28 @@ function checkFormationPowerWire(): void {
     roundTrip(request);
     roundTrip({ version: 1, kind: "response", name: Protocol.FORMATION_POWER,
         id: request.id, ok: true, body: { ...request.body, power: 0, assetRevision: 20 } });
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...request,
-        body: { requestId, heroIds: ["hero", "hero"] } }), /队员回显无效/);
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...request,
-        body: { requestId, heroIds: ["hero"], power: 123 } }), /队员回显无效/);
 }
-/** VIP 首包保留未同步进度。领取回包中的原奖励只能属于同角色和资产版本。 */
+/** VIP 首包保留未同步进度及领取回执中的实际奖励。 */
 function checkVipWire(): void {
     const roleId = "d5b56852-e92e-42cd-a2c0-c1de31dbf65a";
     const requestId = "c9f13dc0-a332-482c-8b11-caf560f7bf58";
     const command = { requestId, taskId: 100100 };
     const request = { version: 1, kind: "request" as const, name: Protocol.VIP_CLAIM, id: "request-vip", body: command };
     roundTrip(request);
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...request, body: { ...command, level: 13 } }), /请求字段/);
     const vip = { level: 1, tasks: [{ id: 100500, target: 20, progress: 0, claimed: false },
         { id: 100700, target: 3, claimed: false }] };
     const snap = { version: 1, kind: "event" as const, name: Protocol.STATE_CHANGED, body: { ...state, vip } };
     roundTrip(snap);
     roundTrip({ ...snap, body: { ...state, vip: { level: 13, tasks: [] } } });
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...snap, body: { ...state,
-        vip: { ...vip, tasks: [...vip.tasks, vip.tasks[0]] } } }), /进度无效/);
     const notice = { schemaVersion: 1, roleId, receiptId: "20e8c72b-51ac-450e-930b-d5d06eedd153",
         assetRevision: 3, mode: "POPUP", requestId, items: [{ itemId: 900002, credited: 20 }], heroes: [] };
     const response = { ...request, kind: "response" as const, ok: true,
         body: { ...command, roleId, assetRevision: 3, notice } };
     roundTrip(response);
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...response,
-        body: { ...response.body, assetRevision: 4 } }), /回执与奖励不符/);
+    checkResponseIdentity(response, roleId, [
+        { ...response.body, notice: { ...notice, roleId: requestId } },
+        { ...response.body, notice: { ...notice, assetRevision: 4 } },
+    ]);
     if (process.argv.includes("--vip-java")) {
         const javaReceipt = GameProtocolCodecUtils.decodeGameFrame(readFileSync("backend/target/vip-claim-wire.pb"));
         const javaState = GameProtocolCodecUtils.decodeGameFrame(readFileSync("backend/target/vip-state-wire.pb"));
@@ -1032,7 +925,7 @@ function checkVipWire(): void {
     }
 }
 
-/** 快速战斗报价与实际奖励通过同一二进制请求往返，拒绝不一致的回执。 */
+/** 快速战斗报价与实际奖励通过二进制请求和回执往返。 */
 function checkQuickBattleWire(): void {
     const info = { version: 1, kind: "request" as const, name: Protocol.CHAPTER_QUICK_BATTLE_INFO };
     roundTrip({ ...info, body: {} });
@@ -1045,8 +938,6 @@ function checkQuickBattleWire(): void {
     const command = { requestId, resetAt: quote.resetAt, usedCount: quote.usedCount };
     const request = { ...info, name: Protocol.CHAPTER_QUICK_BATTLE_CLAIM, body: command };
     roundTrip(request);
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...request,
-        body: { ...command, resetAt: 0 } }), /报价凭据无效/);
     const receipt = { requestId, receiptId, roleId, assetRevision: 8,
         state: { ...quote, usedCount: 4, costDiamonds: 0 },
         actual: { roleId, items: [{ itemId: 900001, requested: 100, credited: 100, ignored: 0, reason: "NONE" }],
@@ -1057,10 +948,10 @@ function checkQuickBattleWire(): void {
             items: [{ itemId: 900001, credited: 100 }], heroes: [] } };
     const response = { ...request, kind: "response" as const, ok: true, body: receipt };
     roundTrip(response);
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...response,
-        body: { ...receipt, state: { ...receipt.state, usedCount: 5 } } }), /报价无效/);
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...response,
-        body: { ...receipt, notice: { ...receipt.notice, receiptId: requestId } } }), /与回执不一致/);
+    checkResponseIdentity(response, roleId, [
+        { ...receipt, notice: { ...receipt.notice, roleId: requestId } },
+        { ...receipt, notice: { ...receipt.notice, assetRevision: 9 } },
+    ]);
 
     if (process.argv.includes("--quick-battle-java")) {
         const frame = GameProtocolCodecUtils.decodeGameFrame(readFileSync("backend/target/chapter-quick-battle.pb"));
@@ -1074,8 +965,17 @@ function checkQuickBattleWire(): void {
 
 /** 协议帧往返必须保持结构和整数，不截取 Buffer 池其他字节。 */
 function roundTrip(frame:any){const bytes=GameProtocolCodecUtils.encodeGameFrame(frame);assert(bytes instanceof ArrayBuffer);assert.deepEqual(GameProtocolCodecUtils.decodeGameFrame(bytes),frame);}
-/** 验证统一状态、玩法指令和原奖励往返。显式 wire 参数只读取独立 Java 测试输出。 */
-/** 复验酒馆四个消息的二进制载荷、派遣队伍唯一性及领奖归属。 */
+/** 经过二进制转换后，由应用连接入口核对嵌套角色和资产版本。 */
+function checkResponseIdentity(frame: GameFrame, roleId: string, wrongBodies: readonly object[]): void {
+    const read = (value: GameFrame) => GameProtocolCodecUtils.decodeGameFrame(GameProtocolCodecUtils.encodeGameFrame(value));
+    RemakeSocketOptionsUtils.validateResponse(read(frame), roleId);
+    for (const body of wrongBodies) {
+        const decoded = read({ ...frame, body });
+        assert.throws(() => RemakeSocketOptionsUtils.validateResponse(decoded, roleId), /角色|资产版本/);
+    }
+}
+
+/** 复验酒馆四个消息的二进制载荷与领奖归属。 */
 function checkTavernDispatchWire(): void {
     const id = "d2775714-1086-4271-aa41-2178d5b2e14e";
     const taskId = "b23878c2-b570-4f69-a068-41a45777fc51";
@@ -1107,12 +1007,12 @@ function checkTavernDispatchWire(): void {
         },
     };
     roundTrip(claim);
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({
-        ...request, name: Protocol.TAVERN_DISPATCH_START, body: {requestId: id, taskId, heroIds: [heroId, heroId]},
-    }), /酒馆派遣指令无效/);
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({
-        ...claim, body: { ...claim.body, rewardNotice: { ...claim.body.rewardNotice, roleId: heroId } },
-    }), /酒馆派奖归属无效/);
+    checkResponseIdentity(claim, id, [
+        { ...claim.body, state: { ...state, roleId: taskId } },
+        { ...claim.body, state: { ...state, assetRevision: 3 } },
+        { ...claim.body, rewardNotice: { ...claim.body.rewardNotice, roleId: taskId } },
+        { ...claim.body, rewardNotice: { ...claim.body.rewardNotice, assetRevision: 3 } },
+    ]);
     const javaFile = process.argv.find(arg => arg.startsWith("--tavern-java="))?.slice("--tavern-java=".length);
     if (javaFile) {
         const frame = GameProtocolCodecUtils.decodeGameFrame(readFileSync(javaFile));
@@ -1125,7 +1025,46 @@ function checkTavernDispatchWire(): void {
     }
 }
 
+/** 验证信封字段、登记方向和 Protobuf 单一载荷约束。 */
+function checkEnvelope(): void {
+    const request = { version: 1, kind: "request", name: Protocol.SESSION_HEARTBEAT, body: {} };
+    const failure = { ...request, kind: "response", ok: false, body: null,
+        error: { code: "BUSY", message: "BUSY", retryable: true } };
+    for (const frame of [
+        { ...request, version: 2 },
+        { ...request, body: [] },
+        { ...request, kind: "invalid" },
+        { ...request, name: Protocol.STATE_CHANGED },
+        { ...request, ok: true },
+        { ...request, error: failure.error },
+        { ...failure, ok: undefined, error: undefined },
+        { ...failure, error: undefined },
+        { ...failure, error: { code: "BUSY" } },
+        { ...failure, body: {} },
+        { ...failure, ok: true, body: { serverTimeMs: 1 } },
+        { ...failure, name: "unknown.message" },
+    ]) {
+        assert.throws(() => GameProtocolCodecUtils.encodeGameFrame(frame));
+    }
+
+    const { body: _body, ...header } = request;
+    for (const frame of [
+        { ...header, version: 2, empty: {} },
+        { ...header, kind: "invalid", empty: {} },
+        { ...header, kind: "response", empty: {} },
+        { ...header, kind: "response", ok: false, error: failure.error, empty: {} },
+        { ...header, kind: "response", ok: false, error: failure.error, name: "unknown.message" },
+        { ...header, heartbeat: { serverTimeMs: 1 } },
+        { ...header, empty: {}, heartbeat: { serverTimeMs: 1 } },
+    ]) {
+        const bytes = mxzg.game.Frame.encode(frame).finish();
+        assert.throws(() => GameProtocolCodecUtils.decodeGameFrame(bytes));
+    }
+}
+
+/** 执行协议往返、信封边界、浏览器运行时和可选 Java 互通检查。 */
 function main(){
+ checkEnvelope();
  checkGuildWire();
  checkQuestWire();
  checkRankingWire();
@@ -1216,9 +1155,6 @@ function checkArtifactAndGodShopWire(): void {
     roundTrip({ ...artifact, kind: "request", body: activation });
     roundTrip({ ...artifact, kind: "response", ok: true,
         body: { requestId, roleId, heroId, slot: 1, action: "ACTIVATE", instanceId, templateId: 908101, assetRevision: 3 } });
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({
-        ...artifact, kind: "request", body: { ...activation, slot: 3 },
-    }));
 
     const shop = { version: 1, id: "god-shop", name: Protocol.HERO_GOD_EQUIPMENT_SHOP_BUY };
     const order = { requestId, productId: 1, count: 2, resetAt };
@@ -1237,7 +1173,7 @@ function checkArtifactAndGodShopWire(): void {
     } });
 }
 
-/** 验证二进制锁定和解锁保留明确的布尔值，禁止缺失设值或越权字段。 */
+/** 验证二进制锁定和解锁保留明确的布尔值，拒绝缺失必填值。 */
 function checkHeroLockWire(): void {
     const request = { version: 1, id: "hero-lock", kind: "request", name: Protocol.HERO_LOCK_SET };
     const response = { ...request, kind: "response", ok: true };
@@ -1247,7 +1183,6 @@ function checkHeroLockWire(): void {
         const body = { requestId, heroId, locked };
         roundTrip({ ...request, body });
         roundTrip({ ...response, body: { ...body, assetRevision: 5 } });
-        assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...request, body: { ...body, roleId: "other" } }));
     }
     assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...request, body: { requestId, heroId } }));
     assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...response, body: { requestId, heroId, locked: false } }));
@@ -1299,8 +1234,8 @@ function checkRoleNameWire(): void {
         roundTrip({ version: 1, kind: "event", name: Protocol.STATE_CHANGED, body: snapshot });
     }
     assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...setRequest, body: {} }));
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...setRequest, body: { nickname, roleId: "other" } }));
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...setResponse, body: { nickname } }));
+    const bytes = GameProtocolCodecUtils.encodeGameFrame({ ...setRequest, body: { nickname, roleId: "other" } });
+    assert.deepEqual(GameProtocolCodecUtils.decodeGameFrame(bytes).body, { nickname });
     const Frame = (mxzg as any).game.Frame;
     assert.throws(() => GameProtocolCodecUtils.decodeGameFrame(Frame.encode({ ...randomResponse, empty: {} }).finish()));
 }
@@ -1322,13 +1257,8 @@ function checkWelcomeGiftWire(): void {
         roundTrip({ version: 1, kind: "event", name: Protocol.STATE_CHANGED,
             body: { ...state, role: { ...state.role, welcomeGiftAvailable } } });
     }
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...request, body: { roleId: "other" } }));
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...response, body: { ...notice, mode: "TIPS" } }));
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...response, body: { ...notice, assetRevision: 0 } }));
     const Frame = (mxzg as any).game.Frame;
     assert.throws(() => GameProtocolCodecUtils.decodeGameFrame(Frame.encode({ ...response, empty: {} }).finish()));
-    assert.throws(() => GameProtocolCodecUtils.decodeGameFrame(
-        Frame.encode({ ...response, rewardNotice: { ...notice, items: [] } }).finish()));
 }
 
 /** 普通单抽和历史首抽共用请求与到账结构；客户端只能提交操作编号。 */
@@ -1351,30 +1281,10 @@ function checkNormalSummonWire(): void {
     const normal = { ...frame, name: Protocol.HERO_NORMAL_SUMMON };
     const request = { version: 1, kind: "request", name: Protocol.HERO_NORMAL_SUMMON, id: "req" };
     roundTrip({ ...request, body: { requestId } });
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...request, body: { requestId, free: true } }));
     roundTrip({ ...normal, body: receipt });
     roundTrip({ ...frame, body: receipt });
     roundTrip({ ...lookup, body: { requestId, found: true, receipt } });
     roundTrip({ ...lookup, body: { requestId, found: false } });
-    const Frame = (mxzg as any).game.Frame;
-    for (const invalid of [
-        { ...receipt, receiptId: "bad-id" },
-        { ...receipt, assetRevision: 0 },
-        { ...receipt, roleId: "role-B" },
-        { ...receipt, state: { ...receipt.state, firstNormalCompleted: false } },
-        { ...receipt, actual: { ...actual, heroes: [] } },
-        { ...receipt, actual: { ...actual, items: [{ ...actual.items[0], credited: 2 }] } },
-    ]) {
-        assert.throws(() => GameProtocolCodecUtils.decodeGameFrame(
-            Frame.encode({ ...frame, heroFirstSummonReceipt: invalid }).finish()));
-        assert.throws(() => GameProtocolCodecUtils.decodeGameFrame(
-            Frame.encode({ ...normal, heroFirstSummonReceipt: invalid }).finish()));
-        assert.throws(() => GameProtocolCodecUtils.decodeGameFrame(
-            Frame.encode({ ...lookup, heroFirstSummonStatus: { requestId, found: true, receipt: invalid } }).finish()));
-    }
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({
-        ...lookup, body: { requestId: receiptId, found: true, receipt },
-    }));
 }
 
 /** 六种抽取与积分兑换共用强类型协议，回包中重复模板各有真实实例。 */
@@ -1387,7 +1297,6 @@ function checkFullSummonWire(): void {
         advancedFreeAtSeconds: 1700000000, pointsExchangeAvailable: false, pointRechargeRequired: 200000,
         pointsCost: 1000, prayerEndsAtSeconds: 0 };
     roundTrip({ version: 1, kind: "event", name: Protocol.STATE_CHANGED, body: { ...state, heroSummon: summonState } });
-    const Frame = (mxzg as any).game.Frame;
     for (const [pool, count] of [
         ["NORMAL", 1], ["NORMAL", 10], ["FRIENDSHIP", 1], ["FRIENDSHIP", 10],
         ["ADVANCED", 1], ["ADVANCED", 10], ["POINTS", 1],
@@ -1412,28 +1321,12 @@ function checkFullSummonWire(): void {
         if (pool === "ADVANCED") {
             roundTrip({ ...request, body: { ...body, maxDiamonds: 198 } });
         }
-        assert.throws(() => GameProtocolCodecUtils.decodeGameFrame(Frame.encode({
-            ...response, heroSummonReceipt: { ...receipt, actual: { ...actual, heroes: heroes.slice(1) } },
-        }).finish()));
-        assert.throws(() => GameProtocolCodecUtils.decodeGameFrame(Frame.encode({
-            ...response, heroSummonReceipt: { ...receipt, state: { ...summonState, advancedFreeAtSeconds: -1 } },
-        }).finish()));
-    }
-    for (const invalid of [
-        { requestId, pool: "PVP", count: 1 },
-        { requestId, pool: "POINTS", count: 10 },
-        { requestId, pool: "ADVANCED", count: 2 },
-        { requestId, pool: "ADVANCED", count: 1, maxDiamonds: -1 },
-        { requestId, pool: "NORMAL", count: 1, maxDiamonds: 220 },
-        { requestId, pool: "NORMAL", count: 1, roleId: state.role.id },
-    ]) {
-        assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...request, body: invalid }));
     }
     roundTrip({ ...response, body: null, ok: false,
         error: { code: "SUMMON_DIAMOND_CONFIRM_REQUIRED", message: "需重新确认钻石消耗", retryable: false } });
 }
 
-/** 普通市场端到端载荷携带真实售罄和停售标记，拒绝越权字段、重复商品和非法计时。 */
+/** 普通市场端到端载荷携带真实售罄和停售标记。 */
 function checkMarketWire(): void {
     const requestId = "10000000-1111-4111-8111-111111111111";
     const roleId = "20000000-2222-4222-8222-222222222222";
@@ -1455,19 +1348,6 @@ function checkMarketWire(): void {
     roundTrip({ ...response, name: Protocol.MARKET_REFRESH, body: { ...receipt, assetRevision: 0 } });
     roundTrip({ ...response, name: Protocol.MARKET_BUY, ok: false, body: null,
         error: { code: "MARKET_SHELF_CHANGED", message: "货架已更新", retryable: false } });
-    for (const body of [{ ...buy, costQuantity: 1 }, { ...buy, count: 0 }, { ...buy, shelfVersion: 0 }]) {
-        assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...request, name: Protocol.MARKET_BUY, body }));
-    }
-    const Frame = (mxzg as any).game.Frame;
-    for (const invalid of [
-        { ...shelf, freeRefreshes: 6 },
-        { ...shelf, nextFreeRefreshAt: 1700000000 },
-        { ...shelf, offers: [offer, offer] },
-        { ...shelf, offers: [{ ...offer, purchased: 3 }] },
-    ]) {
-        const wire = Frame.encode({ ...response, name: Protocol.MARKET_LIST, marketState: invalid }).finish();
-        assert.throws(() => GameProtocolCodecUtils.decodeGameFrame(wire));
-    }
 }
 
 /** 核对黑市页签、宽整数货架及限购；可附加核对 Java 实际购买回执。 */
@@ -1491,23 +1371,6 @@ function checkBlackMarketWire(): void {
     const preview = { ...shelf, shopType: unknownTab.shopType, nextRefreshAt: 0,
         offers: [{ ...offer, purchaseLimit: 0, purchased: 7, purchasable: false }] };
     roundTrip({ ...response, name: Protocol.BLACK_MARKET_LIST, body: preview });
-    const frame = (mxzg as any).game.Frame;
-    for (const invalid of [
-        { ...shelf, shopType: 555555 },
-        { ...shelf, nextRefreshAt: -1 },
-        { ...shelf, tabs: [tab, tab] },
-        { ...shelf, offers: [offer, offer] },
-        { ...shelf, offers: [{ ...offer, purchased: 3 }] },
-        { ...preview, offers: [offer] },
-    ]) {
-        const binary = frame.encode({ ...response, name: Protocol.BLACK_MARKET_LIST, blackMarketState: invalid }).finish();
-        assert.throws(() => GameProtocolCodecUtils.decodeGameFrame(binary));
-    }
-    for (const body of [{ ...buy, roleId }, { ...buy, count: 0 }, { ...buy, shopType: -1 }]) {
-        assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...request, name: Protocol.BLACK_MARKET_BUY, body }));
-    }
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...response, name: Protocol.BLACK_MARKET_BUY,
-        body: { ...receipt, state: preview } }));
     if (process.argv.includes("--black-market-java")) {
         const javaFrame = GameProtocolCodecUtils.decodeGameFrame(readFileSync("backend/target/black-market-receipt.pb"));
         assert.equal(javaFrame.name, Protocol.BLACK_MARKET_BUY);
@@ -1536,10 +1399,6 @@ function checkSmithWire(): void {
     roundTrip({ ...request, name: Protocol.SMITH_FORGE, body: { requestId, itemId: 1001002, count: 1 } });
     roundTrip({ ...request, name: Protocol.SMITH_FORGE_ALL, body: command });
     roundTrip({ ...response, name: Protocol.SMITH_FORGE_ALL, body: receipt });
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...request, name: Protocol.SMITH_FORGE_ALL,
-        body: { ...command, expectedRevision: -1 } }));
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...response, name: Protocol.SMITH_FORGE_ALL,
-        body: { ...receipt, itemId: 1001003 } }));
     if (process.argv.includes("--smith-java")) {
         const actual = GameProtocolCodecUtils.decodeGameFrame(readFileSync("backend/target/smith-receipt.pb"));
         assert.equal(actual.name, Protocol.SMITH_FORGE_ALL);
@@ -1608,12 +1467,6 @@ function checkDailyDungeonWire(): void {
             wallet: { ...actual.wallet, goldAfter: 0 } },
     };
     roundTrip({ ...response, name: Protocol.EXPERIENCE_DUNGEON_CHALLENGE, body: experienceResult });
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({
-        ...response, name: Protocol.EXPERIENCE_DUNGEON_CHALLENGE, body: { ...experienceResult, replay },
-    }), /战报与结算/);
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({
-        ...response, name: Protocol.DAILY_DUNGEON_CHALLENGE, body: experienceResult,
-    }), /战报与结算/);
     for (const [kind, list, challenge, level, itemId, quantity] of [
         ["hero", Protocol.HERO_DUNGEON_LIST, Protocol.HERO_DUNGEON_CHALLENGE, 18, 20_003_000, 10],
         ["fetter", Protocol.FETTER_DUNGEON_LIST, Protocol.FETTER_DUNGEON_CHALLENGE, 22, 901501, 4],
@@ -1630,35 +1483,10 @@ function checkDailyDungeonWire(): void {
         roundTrip({ ...response, name: list, body: snapshot });
         roundTrip({ ...request, name: challenge, body: { requestId, stageId: 1, sweep: false, maxDiamonds: 0 } });
         roundTrip({ ...response, name: challenge, body: receipt });
-        assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({
-            ...response, name: challenge, body: { ...receipt, replay },
-        }), /战报与结算/);
     }
-    for (const body of [
-        { requestId, sweep: false, maxDiamonds: 0, roleId },
-        { requestId, sweep: true, maxDiamonds: -1 },
-        { requestId, maxDiamonds: 0 },
-        { requestId, stageId: 0, sweep: false, maxDiamonds: 0 },
-        { requestId, stageId: 0x80000000, sweep: false, maxDiamonds: 0 },
-    ]) {
-        assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...request, name: Protocol.DAILY_DUNGEON_CHALLENGE, body }));
-    }
-    const Frame = (mxzg as any).game.Frame;
-    for (const body of [
-        { ...won, won: false }, { ...won, sweep: true },
-        { ...won, replay: { ...replay, outcome: "DEFENDER_WIN" } },
-        { ...won, replay: { ...replay, scenario: "audit:lineup:1" } },
-        { ...won, actual: { ...actual, roleId: battleId } },
-        { ...won, state: { ...state, wins: state.totalLimit + 1 } },
-        { ...secondResult, replay },
-        { ...secondResult, state: { ...second, stages: [] } },
-        { ...secondResult, state: { ...second, stages: [stageOne, stageOne] } },
-        { ...secondResult, state: { ...second, stages: [{ ...stageOne, cleared: false }, second.stages[1]] } },
-        { ...secondResult, state: { ...second, rewardPreview: preview } },
-    ]) {
-        const wire = Frame.encode({ ...response, name: Protocol.DAILY_DUNGEON_CHALLENGE, dailyDungeonReceipt: body }).finish();
-        assert.throws(() => GameProtocolCodecUtils.decodeGameFrame(wire));
-    }
+    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({
+        ...request, name: Protocol.DAILY_DUNGEON_CHALLENGE, body: { requestId, maxDiamonds: 0 },
+    }));
 }
 
 /** 验证爬塔与竞技场的业务请求；支持逐份解码 Java 实战的冻结战报。 */
@@ -1677,12 +1505,6 @@ function checkProgressionBattleWire(): void {
     roundTrip({ ...request, name: Protocol.ARENA_CHALLENGE, body: { requestId, opponentId: 1 } });
     roundTrip({ ...request, name: Protocol.ARENA_REPLAY, body: { battleId: requestId } });
     roundTrip({ ...request, name: Protocol.ARENA_TICKET_BUY, body: { requestId, quantity: 1 } });
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({
-        ...request, name: Protocol.TOWER_CHALLENGE, body: { requestId, floor: 1, milestoneId: 1 },
-    }));
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({
-        ...request, name: Protocol.TOWER_SWEEP, body: { requestId, floor: 1, maxDiamonds: -1 },
-    }));
     if (!process.argv.includes("--progression-battle-java")) {
         return;
     }
@@ -1731,12 +1553,6 @@ function checkArenaSeasonWire(): void {
     roundTrip({ ...response, name: Protocol.ARENA_LIKE, body: { requestId, ranking, notice } });
     roundTrip({ ...response, name: Protocol.ARENA_DEFENSE_SAVE, body: { requestId, defense } });
     roundTrip({ ...response, name: Protocol.ARENA_SHOP_BUY, body: { requestId, state: shop, notice } });
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...request, name: Protocol.ARENA_CHALLENGE,
-        body: { requestId, opponentId: 1, opponentRoleId: target } }), /对手编号无效/);
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...response, name: Protocol.ARENA_DEFENSE,
-        body: { ...defense, slots: [{ position: 9, heroId: target }] } }), /防守阵容无效/);
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...response, name: Protocol.ARENA_SHOP_BUY,
-        body: { requestId, state: shop, notice: { ...notice, requestId: target } } }), /操作回执不符/);
     if (process.argv.includes("--arena-java")) {
         const bytes = readFileSync("backend/target/arena-pvp-settlement.pb");
         const frame = GameProtocolCodecUtils.decodeGameFrame(bytes);
@@ -1752,7 +1568,7 @@ function checkArenaSeasonWire(): void {
     }
 }
 
-/** 四种装备操作保留字符串实例和来源配置，回执版本与实际变更状态自洽。 */
+/** 四种装备操作保留字符串实例、来源配置和回执版本。 */
 function checkEquipmentWire(): void {
     const heroId = "20000000-2222-4222-8222-222222222222";
     const requestId = "10000000-1111-4111-8111-111111111111";
@@ -1772,33 +1588,12 @@ function checkEquipmentWire(): void {
     roundTrip({ ...response, body: { ...unequipAll, slot: 0, expectedTemplateId: 0, ...unchanged } });
     roundTrip({ ...response, ok: false, body: null,
         error: { code: "HERO_EQUIPMENT_CHANGED", message: "装备已变化", retryable: false } });
-    for (const body of [
-        { ...equip, equipmentId: 9223372036854776 },
-        { ...equip, heroId: "hero-A" },
-        { ...equip, roleId: state.role.id },
-        { ...equip, slot: 0 },
-        { ...equipAll, equipmentId },
-        { ...unequipAll, expectedTemplateId: 0 },
-        { ...unequip, equipmentId: " " },
-        { ...unequip, slot: 5 },
-        { ...unequip, expectedTemplateId: 0 },
-        { ...unequip, expectedTemplateId: undefined },
-        { ...unequip, action: "REPLACE" },
-    ]) {
-        assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...request, body }));
-    }
+    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({
+        ...request, body: { ...equip, equipmentId: 1234 },
+    }));
     const Frame = (mxzg as any).game.Frame;
     assert.throws(() => GameProtocolCodecUtils.decodeGameFrame(
         Frame.encode({ ...response, heroEquipmentChangeRequest: equip }).finish()));
-    for (const invalid of [
-        { ...unequip, ...changed, assetRevision: 0 },
-        { ...unequip, ...changed, roleId: "" },
-        { ...unequip, ...changed, expectedTemplateId: 0 },
-        { ...equipAll, ...changed, slot: 1 },
-    ]) {
-        assert.throws(() => GameProtocolCodecUtils.decodeGameFrame(
-            Frame.encode({ ...response, heroEquipmentChangeReceipt: invalid }).finish()));
-    }
     const hero = { id: heroId, templateId: 1, level: 1, star: 1,
         equipment: { items: [{ instanceId: equipmentId, templateId: 1001001, slot: 1, soulLevel: 0 }] },
         panelStats: { values: { hp: 100, atk: 20, def: 8, spd: 12 },

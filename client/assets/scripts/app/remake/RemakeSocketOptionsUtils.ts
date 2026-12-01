@@ -12,6 +12,10 @@ interface ReceiptOwner {
     receipt?: ReceiptOwner;
     actual?: ReceiptOwner;
     notice?: ReceiptOwner;
+    rewardNotice?: ReceiptOwner;
+    state?: ReceiptOwner;
+    claim?: ReceiptOwner;
+    assetRevision?: number;
     own?: ReceiptOwner;
     ranking?: { own: ReceiptOwner };
     personal?: ReceiptOwner;
@@ -53,12 +57,21 @@ export class RemakeSocketOptionsUtils {
         if (receipt.actual !== undefined && receipt.actual.roleId !== roleId) {
             throw new SocketFailure("INVALID_MESSAGE", "奖励明细不属于当前角色");
         }
-        if ((frame.name === Protocol.QUEST_CLAIM || frame.name === Protocol.RANKING_LIKE
-            || frame.name === Protocol.MAIL_CHANGE || frame.name === Protocol.FRIEND_CHANGE
-            || frame.name === Protocol.ARENA_CHEST_CLAIM || frame.name === Protocol.ARENA_LIKE
-            || frame.name === Protocol.ARENA_SHOP_BUY)
-            && body.notice !== undefined && body.notice.roleId !== roleId) {
+        const notice = body.notice ?? body.rewardNotice;
+        if (notice && notice.roleId !== roleId) {
             throw new SocketFailure("INVALID_MESSAGE", "奖励不属于当前角色");
+        }
+        const tavern = frame.name === Protocol.TAVERN_DISPATCH_REFRESH
+            || frame.name === Protocol.TAVERN_DISPATCH_START || frame.name === Protocol.TAVERN_DISPATCH_CLAIM;
+        if (tavern && (body.state!.roleId !== roleId || body.state!.assetRevision !== body.assetRevision)) {
+            throw new SocketFailure("INVALID_MESSAGE", "酒馆状态与当前回执的角色或资产版本不一致");
+        }
+        if (notice && (tavern || frame.name === Protocol.CHAPTER_QUICK_BATTLE_CLAIM || frame.name === Protocol.VIP_CLAIM)
+            && notice.assetRevision !== body.assetRevision) {
+            throw new SocketFailure("INVALID_MESSAGE", "奖励资产版本与回执不一致");
+        }
+        if (frame.name === Protocol.GUILD_WAR_REWARD_CLAIM && body.claim!.roleId !== roleId) {
+            throw new SocketFailure("INVALID_MESSAGE", "公会战宝箱回执不属于当前角色");
         }
         if (frame.name === Protocol.ARENA_RANKING || frame.name === Protocol.ARENA_LIKE) {
             const ranking = frame.name === Protocol.ARENA_LIKE ? body.ranking! : body;

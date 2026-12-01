@@ -1,7 +1,6 @@
 /** 主线结算展示计算：只消费已校验战报统计与历史经验快照，不重算战斗或修改角色资产。 */
 import { BattleReplayUnit } from "./BattleReplayUtils";
 import { MainChapterExperience, MainChapterRewardActual } from "../MainChapterModel";
-import { RewardUtils } from "../../reward/utils/RewardUtils";
 import type { RewardExperienceGain } from "../../reward/data/RewardData";
 
 export class ChapterSettlementUtils {
@@ -85,7 +84,6 @@ export class ChapterSettlementUtils {
                 items.find(row => row.itemId === 900002)?.credited || 0, bonusDiamonds])) {
             throw new Error("主线实际奖励与冻结钱包明细不一致");
         }
-        RewardUtils.roleUpgrade(actual.experience);
         const frozenExperience = gains.map(gain => Object.freeze({
             beforeLevel: gain.beforeLevel,
             beforeExperience: gain.beforeExperience,

@@ -8,7 +8,7 @@ import { AccountModel } from "../assets/scripts/features/account/AccountModel";
 import { BagModel } from "../assets/scripts/features/bag/BagModel";
 import { HeroLevelController } from "../assets/scripts/features/hero/HeroLevelController";
 import { HeroRosterModel } from "../assets/scripts/features/hero/HeroRosterModel";
-import type { HeroLevelRequest, HeroStageReceipt } from "../assets/scripts/platform/HeroGrowthProtocolUtils";
+import type { HeroLevelRequest, HeroStageReceipt } from "../assets/scripts/features/hero/data/HeroGrowthData";
 import { HeroLevelEvent } from "../assets/scripts/features/hero/utils/HeroLevelEvent";
 import { EventDispatcher } from "../assets/scripts/framework/EventDispatcher";
 import { UIManager } from "../assets/scripts/framework/ui/UIManager";
@@ -171,7 +171,7 @@ function rejectsOtherUpgrade(fixture: Fixture): void {
     assert.equal(fixture.sent.length, 3);
 }
 
-/** 进阶只接受匹配回执且只提交一次，成功后等待权威快照更新阶级及库存。 */
+/** 进阶等待期间忽略连点，拒绝不对应的回执，成功后等待权威快照。 */
 function stageUsesAuthoritativeSnapshot(fixture: Fixture): void {
     fixture.account.replace({ busy: false, error: "", role: { ...ROLE, gold: 10000 } });
     fixture.roster.replace({ status: "ready", heroes: [{ ...HERO, level: 30 }], error: "" });
@@ -185,15 +185,20 @@ function stageUsesAuthoritativeSnapshot(fixture: Fixture): void {
     assert.equal(fixture.controller.busy, true);
     assert.equal(fixture.controller.describeStage(HERO.id).status, "ready");
     assert.equal(fixture.controller.describeStage(HERO.id).stone, 50);
-    const { requestId } = fixture.stageSent[0];
     const receipt: HeroStageReceipt = {
-        requestId, heroId: HERO.id, fromStage: 0, toStage: 1, roleId: ROLE.id,
+        requestId: fixture.stageSent[0].requestId, heroId: HERO.id, fromStage: 0, toStage: 1, roleId: ROLE.id,
         configVersion: "hero-growth-test", assetRevision: 8,
     };
-    assert.throws(() => roundTrip("response", { ...receipt, toStage: 2 }, Protocol.HERO_STAGE_ADVANCE));
-    const status = { requestId, found: true, receipt };
+    fixture.reply(roundTrip("response", { ...receipt, fromStage: 1, toStage: 2 }, Protocol.HERO_STAGE_ADVANCE));
+    assert.equal(fixture.controller.busy, false);
+    assert.deepEqual(fixture.completed, []);
+    fixture.controller.advanceStage(HERO.id);
+    assert.equal(fixture.stageSent.length, 2);
+    const { requestId } = fixture.stageSent[1];
+    const retryReceipt = { ...receipt, requestId };
+    const status = { requestId, found: true, receipt: retryReceipt };
     assert.deepEqual(roundTrip("response", status, Protocol.HERO_STAGE_ADVANCE_STATUS).body, status);
-    fixture.reply(roundTrip("response", receipt, Protocol.HERO_STAGE_ADVANCE));
+    fixture.reply(roundTrip("response", retryReceipt, Protocol.HERO_STAGE_ADVANCE));
     assert.equal(fixture.controller.busy, false);
     assert.deepEqual(fixture.completed, [{ heroId: HERO.id, fromStage: 0, toStage: 1 }]);
     assert.equal(fixture.roster.snapshot.heroes[0].stage, 0);
@@ -221,7 +226,7 @@ async function main(): Promise<void> {
             }
         }
         assert.deepEqual(messages, ["英雄经验不足", "升级结果待同步，恢复连接后请查看英雄等级",
-            ...Array(3).fill("升级回执与本次请求不符"), "英雄进阶石不足"]);
+            ...Array(3).fill("升级回执与本次请求不符"), "英雄进阶石不足", "进阶回执与本次请求不符"]);
     } finally {
         UIManager.instance.toast = toast;
     }

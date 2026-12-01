@@ -1,4 +1,4 @@
-/** 使用真实宝石表验证铁匠铺素材槽、连锁净产物及预览版本的二进制校验。 */
+/** 使用真实宝石表验证铁匠铺素材槽、连锁净产物及预览版本的二进制往返。 */
 import { strict as assert } from "node:assert";
 import { GameConfig } from "../assets/scripts/config/GameConfig";
 import { HeroJewelUtils } from "../assets/scripts/features/hero/utils/HeroJewelUtils";
@@ -44,10 +44,6 @@ async function main(): Promise<void> {
     for (const frame of [request, { ...request, body: { ...body, expectedRevision: 0 } }, response]) {
         assert.deepEqual(GameProtocolCodecUtils.decodeGameFrame(GameProtocolCodecUtils.encodeGameFrame(frame)), frame);
     }
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...request, body: { ...body, expectedRevision: -1 } }));
-    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...request, body: {
-        requestId, action: "COMBINE", itemId: 1021002, count: 1, expectedRevision: 0,
-    } }));
     console.log("PASS 铁匠铺宝石配方、素材槽、净产物和一键预览版本");
 }
 

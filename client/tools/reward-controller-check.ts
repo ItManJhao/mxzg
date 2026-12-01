@@ -171,23 +171,15 @@ class RewardControllerChecks {
         }
         {
             const test = this.fixture();
-            for (const invalid of [
-                { ...this.notice(), schemaVersion: 2 },
-                { ...this.notice(), receiptId: "invalid" },
-                { ...this.notice(), roleId: "" },
-                { ...this.notice(), assetRevision: 0 },
-                { ...this.notice(), assetRevision: Number.MAX_SAFE_INTEGER + 1 },
-                { ...this.notice(), mode: "UNKNOWN" },
-                { ...this.notice(), items: [] },
-                { ...this.notice(), items: [{ itemId: 101, credited: 0 }] },
-                { ...this.notice(), items: [{ itemId: 101, credited: 1.5 }] },
-                { ...this.notice(), items: [{ itemId: 0, credited: 1 }] },
-                { ...this.notice(), items: [{ itemId: 101, credited: 1 }, { itemId: 101, credited: 2 }] },
-            ]) {
-                assert.throws(() => test.controller.restore(invalid));
-                assert.equal(test.model.snapshot.acceptedCount, 0);
-                assert.equal(test.model.snapshot.pending.length, 0);
-            }
+            const item = { itemId: 101, credited: 2 };
+            const original = this.notice(1, { items: [item] });
+            assert.equal(test.controller.restore(original), true);
+            item.credited = 20;
+            const snapshot = test.model.snapshot;
+            assert.equal(snapshot.acceptedCount, 1);
+            assert.equal(snapshot.pending.length, 1);
+            assert.deepEqual(snapshot.pending[0].items, [{ itemId: 101, credited: 2 }]);
+            assert(Object.isFrozen(snapshot.pending[0].items[0]));
             test.display.dispose();
             checks++;
         }

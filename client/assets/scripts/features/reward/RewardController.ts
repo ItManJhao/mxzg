@@ -45,7 +45,7 @@ export class RewardController extends BaseController {
     public onNotify(protocol: ProtocolName, value: unknown): void {
         switch (protocol) {
             case Protocol.REWARD_GRANTED:
-                this.restore(value);
+                this.restore(value as RewardNotice);
                 break;
             default:
                 GameLog.shared.warnOnce("MODULE", "RewardController", "UNHANDLED_PROTOCOL:" + protocol,
@@ -55,10 +55,10 @@ export class RewardController extends BaseController {
     }
 
     /**
-     * 应用已验证历史业务回执与原意图匹配后恢复反馈，与实时通知共用格式校验和编号去重。
+     * 应用已验证历史业务回执与原意图匹配后恢复反馈，与实时通知共用编号去重。
      * @returns true表示本次首次接纳；false表示同内容通知已接纳，不会重复展示。
      */
-    public restore(value: unknown): boolean {
+    public restore(value: RewardNotice): boolean {
         if (!this.isInitialized) {
             throw new Error("奖励反馈控制器尚未初始化");
         }

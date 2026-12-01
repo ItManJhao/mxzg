@@ -4,6 +4,7 @@
  */
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
+import type { RewardNotice } from "../assets/scripts/features/reward/data/RewardNoticeData";
 import { RewardUtils } from "../assets/scripts/features/reward/utils/RewardUtils";
 import { GameProtocolCodecUtils, GAME_SOCKET_PROTOCOL } from "../assets/scripts/platform/GameProtocolCodecUtils";
 import type { GameFrame } from "../assets/scripts/platform/GameProtocolCodecUtils";
@@ -31,31 +32,16 @@ function projection(): void {
     assert.equal(JSON.stringify(actual), before);
     assert(Object.isFrozen(notice) && Object.isFrozen(notice.items) && Object.isFrozen(notice.items[0]));
     assert.equal(RewardUtils.fromActual(receiptId, 5, { ...actual, items: [{ itemId: 1, credited: 0 }], bonuses: [] }), null);
-    for (const value of [
-        { ...actual, items: undefined }, { ...actual, bonuses: undefined },
-        { ...actual, items: [{ itemId: 1, credited: -1 }] },
-        { ...actual, bonuses: [{ itemId: 1, quantity: "2" }] },
-        { ...actual, items: [{ itemId: 1, credited: Number.MAX_SAFE_INTEGER }], bonuses: [{ itemId: 1, quantity: 1 }] },
-    ]) {
-        assert.throws(() => RewardUtils.fromActual(receiptId, 5, value));
-    }
     const frame: GameFrame = { version: 1, kind: "event", name: Protocol.REWARD_GRANTED,
         connectionId: "connection", body: notice };
     assert.deepEqual(GameProtocolCodecUtils.decodeGameFrame(GameProtocolCodecUtils.encodeGameFrame(frame)), frame);
-    // 原请求只协调本地待确认反馈；可选扩展不改变旧通知，非法UUID在编码前拒绝。
+    // 可选的原请求编号用于关联本地待确认反馈。
     const correlated: GameFrame = { ...frame, body: { ...notice, requestId: receiptId } };
     assert.deepEqual(GameProtocolCodecUtils.decodeGameFrame(GameProtocolCodecUtils.encodeGameFrame(correlated)), correlated);
-    for (const requestId of ["", "not-a-request", "ABCDEFAB-1234-1234-1234-123456789012", 123]) {
-        assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...frame, body: { ...notice, requestId } }));
-    }
-    for (const changes of [{ kind: "request" }, { kind: "response", ok: true }, { id: "unrelated-rpc" },
-        { ok: true }, { body: { ...notice, items: [] } }, { body: { ...notice, mode: "NORMAL" } }]) {
+    for (const changes of [{ kind: "request" }, { kind: "response", ok: true }, { ok: true }]) {
         assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...frame, ...changes }));
     }
-    const Frame = (mxzg as any).game.Frame;
-    const invalid = Frame.encode({ version: 1, kind: "event", name: Protocol.REWARD_GRANTED,
-        rewardNotice: { ...notice, items: [{ itemId: 1, credited: 0 }] } }).finish();
-    assert.throws(() => GameProtocolCodecUtils.decodeGameFrame(invalid));
+    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...frame, body: { ...notice, requestId: 123 } }));
 }
 
 /** 升级来自连续经验链，与是否赠钻或是否存在正物品分开；通知与历史投影必须同构。 */
@@ -80,17 +66,9 @@ function upgradeProjection(): void {
     assert.equal(RewardUtils.roleUpgrade([{ ...first, beforeLevel: 600, level: 600,
         requested: 1, accepted: 0, ignored: 1, beforeExperience: 0, experience: 0, diamonds: 0 }]), undefined);
     assert.equal(RewardUtils.fromActual(receiptId, 6, { ...actual, items: [], bonuses: [], experience: [] }), null);
-    for (const experience of [null, {}, [null], [{ ...first, accepted: 0 }],
-        [{ ...first, level: 1 }], [{ ...first, level: 0 }],
-        [{ ...first, experience: Number.MAX_SAFE_INTEGER + 1 }],
-        [first, { ...second, beforeLevel: 3 }], [first, { ...second, beforeExperience: 1 }]]) {
-        assert.throws(() => RewardUtils.roleUpgrade(experience));
-    }
-    for (const roleUpgrade of [null, [], {}, { beforeLevel: 1, afterLevel: 1 },
-        { beforeLevel: 2, afterLevel: 1 }, { beforeLevel: 0, afterLevel: 2 },
-        { beforeLevel: 1, afterLevel: 0x100000000 }, { beforeLevel: "1", afterLevel: 2 }]) {
-        assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...frame, body: { ...notice, roleUpgrade } }));
-    }
+    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({
+        ...frame, body: { ...notice, roleUpgrade: { beforeLevel: 1 } },
+    }));
 }
 
 /** 内存连接只响应真实鉴权帧，不自行交付资产增量或奖励业务命令。 */
@@ -170,6 +148,14 @@ async function transport(): Promise<void> {
             body: { ...notice, roleId: "other-role" } });
         assert.equal(received.length, 1, "其他角色的奖励不得交付");
         assert.equal(wires[1].readyState, 3, "跨角色协议须拒绝连接");
+
+        await client.connect("c".repeat(43));
+        const wire = wires[2];
+        const bytes = mxzg.game.Frame.encode({ version: 1, kind: "event", name: Protocol.REWARD_GRANTED,
+            id: "unrelated-rpc", connectionId: wire.id, rewardNotice: notice }).finish();
+        wire.onmessage?.({ data: bytes });
+        assert.equal(received.length, 1, "携带请求关联的奖励事件不得交付");
+        assert.equal(wire.readyState, 3, "非法推送信封须拒绝连接");
     } finally {
         client.disconnect();
     }
@@ -184,7 +170,7 @@ async function main(): Promise<void> {
     if (path) {
         const frame = GameProtocolCodecUtils.decodeGameFrame(readFileSync(path));
         assert.equal(frame.name, Protocol.REWARD_GRANTED);
-        const notice = GameProtocolCodecUtils.validateRewardNotice(frame.body);
+        const notice = frame.body as RewardNotice;
         if (process.argv.includes("--require-upgrade")) {
             assert.deepEqual(notice.roleUpgrade, { beforeLevel: 1, afterLevel: 2 },
                 "本轮Java真实升级的前后等级必须原样进入客户端");

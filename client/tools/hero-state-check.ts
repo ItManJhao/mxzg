@@ -25,7 +25,8 @@ const hero={id:"00000000-0000-4000-8000-000000000001",templateId:410304012,level
 /** 构造应用已接纳的真实统一状态信封，全部资产共享同一个持久版本。 */
 function frame(revision:number, rows:unknown[], name="state.changed"):GameFrame {
  const state={role,heroes:rows,inventory:[],revision,heroRoster:{capacity:300,buySpaceTimes:0}};
- return {version:1,kind:name==="state.changed"?"event":"response",ok:true,name,body:name==="state.changed"?state:{initial:state}};
+ return name === "state.changed" ? {version:1,kind:"event",name,body:state}
+  : {version:1,kind:"response",ok:true,name,body:{initial:state}};
 }
 let updates=0;const target={};const off=EventDispatcher.instance.on(HeroRosterEvent.Updated,target,()=>{
  updates++;if(model.snapshot.status==="ready")assert(bagModel.snapshot.synced,"同批英雄通知前背包已提交");

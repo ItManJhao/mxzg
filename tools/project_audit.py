@@ -29,7 +29,7 @@ SESSION_PROTOCOLS = {
 KERNEL_TRANSPORT = {"platform/GameSocketClient.ts", "platform/SessionProtocol.ts"}
 PROJECT_PROTOCOL_MODULES = {
     "platform/Protocol.ts", "platform/GameProtocol.generated.ts", "platform/GameProtocolCodecUtils.ts",
-    "platform/GameProtocolLogUtils.ts", "platform/HeroGrowthProtocolUtils.ts",
+    "platform/GameProtocolLogUtils.ts",
 }
 FAILURE_KEYS = (
     "new_violations", "stale_exceptions", "unresolved_imports", "source_convention_violations",

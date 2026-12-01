@@ -16,7 +16,6 @@ import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
 import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
-import { GameProtocolCodecUtils } from "../../../platform/GameProtocolCodecUtils";
 import { BattleSpineService } from "../../battle/ui/BattleSpineService";
 import { HeroSkillView } from "../../hero/ui/HeroSkillView";
 import { HeroSkillUtils, HeroSkillFace } from "../../hero/utils/HeroSkillUtils";
@@ -142,9 +141,8 @@ export class HeroRewardView extends BaseView<HeroRewardArgs> {
             || (args.onClosed !== undefined && typeof args.onClosed !== "function")) {
             throw new Error("英雄获得窗口参数无效");
         }
-        const hero = GameProtocolCodecUtils.validateHeroGrants([args.hero],
-            [{ itemId: args.hero?.templateId, credited: 1 }])[0];
-        const signature = JSON.stringify([args.receiptId, hero]);
+        const { hero } = args;
+        const signature = JSON.stringify([args.receiptId, hero.instanceId, hero.templateId, hero.level, hero.star, hero.stage]);
         if (!this.released) {
             if (this.signature !== signature) {
                 throw new Error("当前英雄获得反馈尚未关闭或内容不一致");
@@ -163,7 +161,7 @@ export class HeroRewardView extends BaseView<HeroRewardArgs> {
             throw new Error("英雄获得名称或说明语言缺失：" + hero.templateId);
         }
         this.beginOpen();
-        this.args = { ...args, hero };
+        this.args = { ...args, hero: { ...hero } };
         this.signature = signature;
         this.released = false;
         this.presentationReady = false;

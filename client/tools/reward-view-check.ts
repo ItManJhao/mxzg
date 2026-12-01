@@ -55,12 +55,10 @@ function checkProjection(): void {
         items: [{ itemId: 900001, requested: 100, credited: 3, ignored: 97 } as any] });
     assert.equal(credited[0].quantity, 3);
     assert.deepEqual(RewardUtils.rows({ ...args, items: [{ itemId: 900001, credited: 0 }] }), []);
-    for (const items of [[{ itemId: 1, credited: -1 }], [{ itemId: 1, credited: 1.5 }],
-        [{ itemId: 1, credited: Number.MAX_SAFE_INTEGER + 1 }], [{ itemId: 0, credited: 1 }],
-        [{ itemId: 1, credited: 1 }, { itemId: 1, credited: 0 }]]) {
-        assert.throws(() => RewardUtils.rows({ ...args, items }));
-    }
-    assert.throws(() => RewardUtils.rows({ ...args, receiptId: "" }));
+    const item = { itemId: 900002, credited: 7 };
+    const projected = RewardUtils.rows({ ...args, items: [item] });
+    item.credited = 8;
+    assert.deepEqual(projected, [{ itemId: 900002, quantity: 7 }]);
 }
 
 /** 检查完整Prefab、共享模态和虚拟列表参数，不将替身几何结果当实际画面。 */

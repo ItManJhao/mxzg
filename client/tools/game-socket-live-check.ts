@@ -18,7 +18,7 @@ import { BagItemDataUtils } from "../assets/scripts/features/bag/data/BagItemDat
 import { BattleReplayUtils } from "../assets/scripts/features/battle/utils/BattleReplayUtils";
 import type { DailyDungeonState } from "../assets/scripts/features/dungeon/DailyDungeonModel";
 import {AssetStateBinding} from "../assets/scripts/app/remake/AssetStateBinding";
-import type { HeroLevelReceipt } from "../assets/scripts/platform/HeroGrowthProtocolUtils";
+import type { HeroLevelReceipt } from "../assets/scripts/features/hero/data/HeroGrowthData";
 import type { RewardNotice } from "../assets/scripts/features/reward/data/RewardNoticeData";
 /** 等待真实连接状态，超时明确失败。 */
 async function until(check:()=>boolean):Promise<void>{for(let i=0;i<300;i++){if(check())return;await new Promise(r=>setTimeout(r,10));}assert.fail("真实客户端状态超时");}
