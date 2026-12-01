@@ -3,15 +3,12 @@ import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
 import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperContent } from "../../../framework/ui/SuperContent";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { ItemDetailUtils } from "../../bag/utils/ItemDetailUtils";
@@ -108,24 +105,18 @@ export class VipView extends BaseView<VipViewArgs> {
             throw new Error("契约 VIP 页面预制体绑定不完整");
         }
         this.portraitIndex = 0;
-        const content = this.tasks.list.node;
-        content.on(SuperContent.RENDER_ITEM, this.renderTask, this);
-        this.ownListener(() => {
-            if (content.isValid) {
-                content.off(SuperContent.RENDER_ITEM, this.renderTask, this);
-            }
-        });
-        this.bindButton(this.previousPortrait, () => this.movePortrait(-1));
-        this.bindButton(this.nextPortrait, () => this.movePortrait(1));
-        this.bindButton(this.benefitsButton, () => {
+        this.bindScroll(this.tasks, this.renderTask);
+        this.onClick(this.previousPortrait, () => this.movePortrait(-1));
+        this.onClick(this.nextPortrait, () => this.movePortrait(1));
+        this.onClick(this.benefitsButton, () => {
             void UIManager.instance.openChild(this, VipBenefitsView).catch(() => {
                 // 取消和失败由页面管理器处理。
             });
         });
-        this.bindButton(this.fetterPowerButton, () => UIManager.instance.toast("羁绊之力暂未开放"));
-        this.bindButton(this.backButton, () => this.close());
-        this.ownListener(EventDispatcher.instance.on(VipModel.Updated, this, this.render));
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, this.fit));
+        this.onClick(this.fetterPowerButton, () => UIManager.instance.toast("羁绊之力暂未开放"));
+        this.onClick(this.backButton, () => this.close());
+        this.onEvent(VipModel.Updated, this.render);
+        this.bindPanelScale(this.panel!);
         this.render();
     }
 
@@ -228,22 +219,4 @@ export class VipView extends BaseView<VipViewArgs> {
             BattleSpineService.instance.mountNamedSpine(this.portraitSlots[this.portraitIndex], String(id), "stand");
         }
     }
-
-    /** 绑定按钮时捕获节点，兼容引擎先销毁子组件再清理页面。 */
-    private bindButton(button: Button, action: () => void): void {
-        const node = button.node;
-        node.on(Button.EventType.CLICK, action);
-        this.ownListener(() => {
-            if (node.isValid) {
-                node.off(Button.EventType.CLICK, action);
-            }
-        });
-    }
-
-    /** 页面背景铺满视口，交互区按 640 设计宽度等比缩放。 */
-    private fit = (): void => {
-        const box = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const scale = Math.min(1, box.width / this.panel!.width, box.height / this.panel!.height);
-        this.panel!.node.setScale(scale, scale, 1);
-    };
 }

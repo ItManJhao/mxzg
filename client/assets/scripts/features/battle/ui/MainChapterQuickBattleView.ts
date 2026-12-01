@@ -7,14 +7,12 @@ import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
 import { ServerClock } from "../../../core/ServerClock";
 import { BaseView } from "../../../framework/ui/BaseView";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { RedDotBinding } from "../../../framework/ui/RedDotBinding";
 import { SuperContent } from "../../../framework/ui/SuperContent";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemView } from "../../bag/ui/BagItemView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
@@ -74,33 +72,14 @@ export class MainChapterQuickBattleView extends BaseView {
             }
         });
         this.freeReminder = RedDotBinding.atAnchor(this.freeReminderAnchor);
-        this.bindButton(this.closeButton, () => this.close());
-        this.bindButton(this.infoButton, () => this.showRules());
-        this.bindButton(this.battleButton, () => this.onBattle());
-        this.ownListener(EventDispatcher.instance.on(MainChapterController.Updated, this, this.render));
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
+        this.onClick(this.closeButton, () => this.close());
+        this.onClick(this.infoButton, () => this.showRules());
+        this.onClick(this.battleButton, () => this.onBattle());
+        this.onEvent(MainChapterController.Updated, this.render);
+        this.bindPanelScale(this.panel!, 1, 0.84);
         this.schedule(this.refreshExpiredQuote, 1);
         this.render();
         MainChapterController.instance.refreshQuickBattle();
-    }
-
-    /** 宽屏按设计尺寸展示，窄屏或短屏等比收进可见区域。 */
-    private fit(): void {
-        const box = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this.panel!;
-        const scale = Math.min(1, box.width / panel.width, box.height * 0.84 / panel.height);
-        panel.node.setScale(scale, scale, 1);
-    }
-
-    /** 按现有页面生命周期绑定一次点击监听。 */
-    private bindButton(button: Button, action: () => void): void {
-        const node = button.node;
-        node.on(Button.EventType.CLICK, action);
-        this.ownListener(() => {
-            if (node.isValid) {
-                node.off(Button.EventType.CLICK, action);
-            }
-        });
     }
 
     /** 根据服务器报价刷新可用次数、费用和按钮状态。 */

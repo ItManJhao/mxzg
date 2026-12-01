@@ -3,7 +3,6 @@
  * 用户操作交给 RoleController，资料与阵容读取各自的唯一快照。调试手势由应用按环境启用。
  */
 import { _decorator, Button, Label, Node, view as ccView } from "cc";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { UILayer } from "../../../framework/ui/UILayer";
@@ -108,7 +107,7 @@ export class RoleProfileView extends BaseView<RoleProfileOpenArgs> {
             }
             this.render(state.role);
         }));
-        this.ownListener(EventDispatcher.instance.on(HeroRosterEvent.Updated, this, this.renderShowcase));
+        this.onEvent(HeroRosterEvent.Updated, this.renderShowcase);
         this.render(args.model.snapshot.role);
         this.renderShowcase();
         this.fit();
@@ -123,20 +122,20 @@ export class RoleProfileView extends BaseView<RoleProfileOpenArgs> {
 
     /** 注册个人空间的四个子窗和展示格子。 */
     private bindButtons(args: RoleProfileOpenArgs): void {
-        this.bindButton(this.closeButton, () => this.close());
+        this.bindRequiredButton(this.closeButton, () => this.close());
         const choice = { account: args.model, role: args.controller };
-        this.bindButton(this.portraitButton, () => this.openWindow(RolePersonalChoiceView, { ...choice, mode: "head" }));
-        this.bindButton(this.imageButton, () => this.openWindow(RolePersonalChoiceView, { ...choice, mode: "image" }));
-        this.bindButton(this.titleButton, () => this.openWindow(RolePersonalChoiceView, { ...choice, mode: "title" }));
-        this.bindButton(this.renameButton, () => this.openWindow(RoleRenameView, args));
-        this.bindButton(this.settingsButton, () => this.openWindow(RoleSettingsView, args));
+        this.bindRequiredButton(this.portraitButton, () => this.openWindow(RolePersonalChoiceView, { ...choice, mode: "head" }));
+        this.bindRequiredButton(this.imageButton, () => this.openWindow(RolePersonalChoiceView, { ...choice, mode: "image" }));
+        this.bindRequiredButton(this.titleButton, () => this.openWindow(RolePersonalChoiceView, { ...choice, mode: "title" }));
+        this.bindRequiredButton(this.renameButton, () => this.openWindow(RoleRenameView, args));
+        this.bindRequiredButton(this.settingsButton, () => this.openWindow(RoleSettingsView, args));
         if (!this.emptyShowcase || this.showcaseButtons.length !== 8
             || this.showcaseFaces.length !== 8 || this.showcaseLevels.length !== 8
             || this.showcaseFrames.length !== 8 || this.showcaseStars.length !== 40
             || this.showcaseHighStars.length !== 8) {
             throw new Error("角色资料的英雄展示位未绑定");
         }
-        this.showcaseButtons.forEach((button, index) => this.bindButton(button, () => {
+        this.showcaseButtons.forEach((button, index) => this.bindRequiredButton(button, () => {
             const hero = this.showcased[index];
             if (hero?.panelStats) {
                 this.openWindow(HeroAttributesView, { heroId: hero.id });
@@ -157,17 +156,11 @@ export class RoleProfileView extends BaseView<RoleProfileOpenArgs> {
     }
 
     /** 保存注册时的节点，组件随窗口销毁后仍可安全移除本次点击监听。 */
-    private bindButton(button: Button | null, action: () => void): void {
+    private bindRequiredButton(button: Button | null, action: () => void): void {
         if (!button) {
             throw new Error("角色详情按钮未绑定");
         }
-        const node = button.node;
-        node.on(Button.EventType.CLICK, action);
-        this.ownListener(() => {
-            if (node.isValid) {
-                node.off(Button.EventType.CLICK, action);
-            }
-        });
+        this.onClick(button, action);
     }
 
     /** 开窗时开始对徽章计数，满十次把当前资料页作为调试菜单宿主，关窗时退订。 */
@@ -179,7 +172,7 @@ export class RoleProfileView extends BaseView<RoleProfileOpenArgs> {
             return;
         }
         let taps = 0;
-        this.bindButton(this.gmBadgeButton, () => {
+        this.bindRequiredButton(this.gmBadgeButton, () => {
             taps += 1;
             if (taps === GM_BADGE_TAP_COUNT) {
                 taps = 0;

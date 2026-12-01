@@ -138,19 +138,19 @@ export class GuildWorldBossView extends BaseView<{ guildId: string }> {
         this.opened = true;
         this.rankingList.validateBindings();
         this.settlement = new SettledBattlePlayback(this, this.battleHost, "世界首领", () => this.restoreLayout());
-        this.bind(this.backButton, () => this.close());
-        this.bind(this.rulesButton, () => this.openRules());
-        this.bind(this.rewardsButton, () => this.openDetails("rewards"));
-        this.bind(this.historyButton, () => this.openDetails("history"));
-        this.bind(this.plunderButton, () => {
+        this.onClick(this.backButton, () => this.close());
+        this.onClick(this.rulesButton, () => this.openRules());
+        this.onClick(this.rewardsButton, () => this.openDetails("rewards"));
+        this.onClick(this.historyButton, () => this.openDetails("history"));
+        this.onClick(this.plunderButton, () => {
             if (this.canFight(true)) {
                 this.openDetails("plunder");
             }
         });
-        this.bind(this.challengeButton, () => this.challenge());
-        this.rankTabs.forEach((tab, index) => this.bind(tab, () => this.changeTab(index)));
-        this.ownListener(EventDispatcher.instance.on("guild.worldboss.updated", this, this.render));
-        this.ownListener(EventDispatcher.instance.on("guild.updated", this, this.checkMembership));
+        this.onClick(this.challengeButton, () => this.challenge());
+        this.rankTabs.forEach((tab, index) => this.onClick(tab, () => this.changeTab(index)));
+        this.onEvent("guild.worldboss.updated", this.render);
+        this.onEvent("guild.updated", this.checkMembership);
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
         this.schedule(this.tick, 1);
         GuildWorldBossController.instance.setVisible(args.guildId);
@@ -184,17 +184,6 @@ export class GuildWorldBossView extends BaseView<{ guildId: string }> {
         this.background!.setContentSize(width, height);
         this.battleBackground!.setContentSize(width, height);
         this.layout!.node.setScale(width / this.layout!.width, height / this.layout!.height, 1);
-    }
-
-    /** 将按钮监听归到本次打开的页面生命周期。 */
-    private bind(button: Button, action: () => void): void {
-        const node = button.node;
-        node.on(Button.EventType.CLICK, action);
-        this.ownListener(() => {
-            if (node.isValid) {
-                node.off(Button.EventType.CLICK, action);
-            }
-        });
     }
 
     /** 根据服务器开放状态更新记录入口、标题、待机、排行榜和新战报。 */

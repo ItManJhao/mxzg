@@ -1,6 +1,7 @@
 /** 契约任务的协议入口。只发送当前任务编号，状态交给 Model，实际到账交给通用奖励。 */
 import { ErrorUtils } from "../../core/ErrorUtils";
 import { BaseController } from "../../framework/BaseController";
+import { SerialRequestGate } from "../../framework/SerialRequestGate";
 import { UIManager } from "../../framework/ui/UIManager";
 import { Protocol, type ProtocolName } from "../../platform/Protocol";
 import { ProtocolRouter } from "../../platform/ProtocolRouter";
@@ -19,7 +20,7 @@ export class VipController extends BaseController {
     /** 使用应用共用的通用奖励反馈，按既有回执身份去重。 */
     private rewards: Pick<RewardBinding, "restore"> | null = null;
     /** 领取请求在途时为 true，成功、失败或换号时清除。 */
-    private pending = false;
+    private readonly claimRequest = new SerialRequestGate();
 
     /** 注入认证通道和奖励展示。 */
     public configure(operations: AccountOperations, rewards: Pick<RewardBinding, "restore">): void {
@@ -29,18 +30,17 @@ export class VipController extends BaseController {
 
     /** 当前是否正在领取，供界面控制按钮响应。 */
     public get busy(): boolean {
-        return this.pending;
+        return this.claimRequest.inFlight;
     }
 
     /** 发送一次领取，等待原服务端操作回包。资产和进度由统一快照提交。 */
     public claim(taskId: number): void {
-        if (!this.operations || this.pending) {
+        if (!this.operations || !this.claimRequest.begin()) {
             return;
         }
-        this.pending = true;
         this.emit(VipModel.Updated, undefined);
         this.operations.send(this, Protocol.VIP_CLAIM, { taskId }, error => {
-            this.pending = false;
+            this.claimRequest.fail(false, false);
             this.emit(VipModel.Updated, undefined);
             UIManager.instance.toast(ErrorUtils.messageOf(error));
         }, receipt => {
@@ -63,7 +63,7 @@ export class VipController extends BaseController {
                 break;
             }
             case Protocol.VIP_CLAIM:
-                this.pending = false;
+                this.claimRequest.complete();
                 this.rewards?.restore((payload as { notice: RewardNotice }).notice);
                 this.emit(VipModel.Updated, undefined);
                 break;
@@ -77,7 +77,7 @@ export class VipController extends BaseController {
 
     /** 由应用统一清除旧角色的数据和在途状态。 */
     protected onResetSession(): void {
-        this.pending = false;
+        this.claimRequest.reset();
         VipModel.instance.reset();
     }
 

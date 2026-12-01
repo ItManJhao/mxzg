@@ -1,14 +1,11 @@
 /** 主城好友四页签，读取同一份好友快照，操作和网络交给 FriendController。 */
 import { _decorator, Button, Label, Node, UITransform } from "cc";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { RedDotBinding } from "../../../framework/ui/RedDotBinding";
-import { SuperContent } from "../../../framework/ui/SuperContent";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { BagModel } from "../../bag/BagModel";
 import { BagEvent } from "../../bag/utils/BagEvent";
 import { ConfirmView, type ConfirmArgs } from "../../common/ui/ConfirmView";
@@ -105,43 +102,29 @@ export class FriendView extends BaseView<FriendViewArgs> {
 
     /** 绑定位于预制体中的导航、滚动条及按钮。 */
     private bindControls(): void {
-        this.bindClick(this.closeButton!, () => this.close());
-        this.tabButtons.forEach((button, index) => this.bindClick(button, () => this.selectTab(tabs[index])));
-        this.bindClick(this.removeButton!, () => {
+        this.onClick(this.closeButton!, () => this.close());
+        this.tabButtons.forEach((button, index) => this.onClick(button, () => this.selectTab(tabs[index])));
+        this.onClick(this.removeButton!, () => {
             this.removing = !this.removing;
             this.render();
         });
-        this.bindClick(this.searchButton!, () => this.openSearch());
-        this.bindClick(this.bulkButton!, () => this.bulk());
+        this.onClick(this.searchButton!, () => this.openSearch());
+        this.onClick(this.bulkButton!, () => this.bulk());
         const content = this.rows!.list.node;
-        content.on(SuperContent.RENDER_ITEM, this.renderCell, this);
+        this.bindScroll(this.rows!, this.renderCell);
         content.on(FriendCell.ACTION, this.change, this);
         content.on(FriendCell.PROFILE, this.profile, this);
         content.on(FriendCell.CHAT, this.openChat, this);
         this.ownListener(() => {
             if (content.isValid) {
-                content.targetOff(this);
+                content.off(FriendCell.ACTION, this.change, this);
+                content.off(FriendCell.PROFILE, this.profile, this);
+                content.off(FriendCell.CHAT, this.openChat, this);
             }
         });
-        this.ownListener(EventDispatcher.instance.on("friend.updated", this, this.render));
-        this.ownListener(EventDispatcher.instance.on(BagEvent.BagUpdate, this, this.renderFriendship));
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => {
-            const box = ViewportLayoutUtils.fitVisibleRoot(this.node);
-            const panel = this.panel!;
-            const scale = Math.min(1, box.width * 0.97 / panel.width, box.height * 0.9 / panel.height);
-            panel.node.setScale(scale, scale, 1);
-        }));
-    }
-
-    /** 一个按钮属于本窗当前的显示期。 */
-    private bindClick(button: Button, callback: () => void): void {
-        const node = button.node;
-        node.on(Button.EventType.CLICK, callback);
-        this.ownListener(() => {
-            if (node.isValid) {
-                node.off(Button.EventType.CLICK, callback);
-            }
-        });
+        this.onEvent("friend.updated", this.render);
+        this.onEvent(BagEvent.BagUpdate, this.renderFriendship);
+        this.bindPanelScale(this.panel!, 0.97, 0.9);
     }
 
     /** 搜索窗归当前好友窗口，框架取消打开时无需展示错误。 */

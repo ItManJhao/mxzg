@@ -4,11 +4,9 @@ import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperContent } from "../../../framework/ui/SuperContent";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { BagModel } from "../../bag/BagModel";
 import { BagEvent } from "../../bag/utils/BagEvent";
 import { EquipmentDetailUtils } from "../../bag/utils/EquipmentDetailUtils";
@@ -61,21 +59,15 @@ export class HeroEquipmentPickerView extends BaseView<PickerArgs> {
             throw new Error("装备选择窗缺少参数或预制体绑定");
         }
         this.titleLabel.string = slotNames[args.slot - 1];
-        const list = this.list.list.node;
         const close = this.closeButton.node;
         const remove = this.equippedRow.getChildByName("ActionButton");
         if (!remove?.getComponent(Button)) {
             throw new Error("装备选择窗缺少已穿装备操作");
         }
-        list.on(SuperContent.RENDER_ITEM, this.onRender, this);
-        list.on(SuperContent.SELECT_ITEM, this.onSelect, this);
+        this.bindScroll(this.list, this.onRender, this.onSelect);
         close.on(Button.EventType.CLICK, this.close, this);
         remove.on(Button.EventType.CLICK, this.unequip, this);
         this.ownListener(() => {
-            if (list.isValid) {
-                list.off(SuperContent.RENDER_ITEM, this.onRender, this);
-                list.off(SuperContent.SELECT_ITEM, this.onSelect, this);
-            }
             if (remove.isValid) {
                 remove.off(Button.EventType.CLICK, this.unequip, this);
             }
@@ -84,7 +76,7 @@ export class HeroEquipmentPickerView extends BaseView<PickerArgs> {
             }
             EventDispatcher.instance.offTarget(this);
         });
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fitPanel()));
+        this.bindPanelScale(this.panel!, 0.94, 0.9);
         EventDispatcher.instance.on(BagEvent.BagUpdate, this, this.refreshFromAssets);
         EventDispatcher.instance.on(HeroRosterEvent.Updated, this, this.refreshFromAssets);
         EventDispatcher.instance.on("hero-equipment:updated", this, this.onEquipmentChanged);
@@ -179,13 +171,5 @@ export class HeroEquipmentPickerView extends BaseView<PickerArgs> {
         } else {
             this.refresh();
         }
-    }
-
-    /** 复用共享可见区，保持面板、遮罩和列表按同一比例适配。 */
-    private fitPanel(): void {
-        const box = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this.panel!;
-        const scale = Math.min(1, box.width * 0.94 / panel.width, box.height * 0.90 / panel.height);
-        panel.node.setScale(scale, scale, 1);
     }
 }

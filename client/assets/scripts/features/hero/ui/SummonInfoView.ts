@@ -4,12 +4,10 @@ import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { ServerClock } from "../../../core/ServerClock";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperContent } from "../../../framework/ui/SuperContent";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { BagModel } from "../../bag/BagModel";
 import { FirstSummonData, type SummonDetails } from "../data/FirstSummonData";
 import { SummonReferenceUtils, type SummonReferenceRow } from "../utils/SummonReferenceUtils";
@@ -66,19 +64,13 @@ export class SummonInfoView extends BaseView<SummonInfoArgs> {
             throw new Error("召唤说明预制体绑定不完整");
         }
         this.titleLabel.string = { rates: "召唤概率", lineups: "阵容推荐", prayer: "召唤祈愿" }[args.kind];
-        const content = this.list.list.node;
-        content.on(SuperContent.RENDER_ITEM, this.renderRow, this);
-        this.ownListener(() => {
-            if (content.isValid) {
-                content.off(SuperContent.RENDER_ITEM, this.renderRow, this);
-            }
-        });
-        this.listen(this.closeButton, () => this.close());
+        this.bindScroll(this.list, this.renderRow);
+        this.onClick(this.closeButton, () => this.close());
         this.tabs.forEach((button, index) => {
             button.node.active = args.kind === "rates";
-            this.listen(button, () => this.showRates(index));
+            this.onClick(button, () => this.showRates(index));
         });
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fitPanel()));
+        this.bindPanelScale(this.panel!, 0.94, 0.88);
         if (args.kind === "rates") {
             this.showRates(2);
         } else if (args.kind === "lineups") {
@@ -126,24 +118,5 @@ export class SummonInfoView extends BaseView<SummonInfoArgs> {
         label.string = row.text;
         icon.active = !!row.icon;
         ResManager.setSprite(icon, row.icon ?? null);
-    }
-
-    /** 沿现有可见区规则缩放说明面板。 */
-    private fitPanel(): void {
-        const box = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this.panel!;
-        const scale = Math.min(1, box.width * 0.94 / panel.width, box.height * 0.88 / panel.height);
-        panel.node.setScale(scale, scale, 1);
-    }
-
-    /** 登记本次按钮监听，关闭窗口时仅从仍有效的原节点解绑。 */
-    private listen(button: Button, callback: () => void): void {
-        const node = button.node;
-        node.on(Button.EventType.CLICK, callback);
-        this.ownListener(() => {
-            if (node.isValid) {
-                node.off(Button.EventType.CLICK, callback);
-            }
-        });
     }
 }

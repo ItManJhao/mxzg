@@ -133,15 +133,15 @@ export class HeroIllustrationView extends BaseView<HeroIllustrationArgs> {
         super.onOpen(args);
         this.index = args.index;
         this.branch = 0;
-        this.bind(this.backButton, () => this.close());
-        this.bind(this.previousButton, () => this.step(-1));
-        this.bind(this.nextButton, () => this.step(1));
-        this.skills.forEach((button, index) => this.bind(button, () => this.showSkill(this.preview?.skills[index])));
-        this.evolutionSkills.forEach((button, index) => this.bind(button, () => {
+        this.onClick(this.backButton, () => this.close());
+        this.onClick(this.previousButton, () => this.step(-1));
+        this.onClick(this.nextButton, () => this.step(1));
+        this.skills.forEach((button, index) => this.onClick(button, () => this.showSkill(this.preview?.skills[index])));
+        this.evolutionSkills.forEach((button, index) => this.onClick(button, () => {
             const comparison = this.preview?.evolutionSkills;
             this.showSkill(index === 0 ? comparison?.before : comparison?.after);
         }));
-        this.branchButtons.forEach((button, index) => this.bind(button, () => {
+        this.branchButtons.forEach((button, index) => this.onClick(button, () => {
             if (index !== this.branch) {
                 this.branch = index;
                 this.refresh(false);
@@ -156,17 +156,6 @@ export class HeroIllustrationView extends BaseView<HeroIllustrationArgs> {
         this.paintRevision++;
         this.clearArt();
         this.preview = null;
-    }
-
-    /** 页面销毁或重开均不会残留旧按钮监听。 */
-    private bind(button: Button, action: () => void): void {
-        const target = button.node;
-        target.on(Button.EventType.CLICK, action);
-        this.ownListener(() => {
-            if (target.isValid) {
-                target.off(Button.EventType.CLICK, action);
-            }
-        });
     }
 
     /** 按进入详情时的同元素顺序切换，边界之外不改变状态。 */

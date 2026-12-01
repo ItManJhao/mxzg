@@ -1,12 +1,10 @@
 /** 公会排行子窗，使用公会模型中最新的本服前百、本人排名与前三公会。 */
 import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
 import { ResManager } from "../../../framework/assets/ResManager";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import type { GuildRankEntry } from "../data/GuildRankingData";
 import { GuildController } from "../GuildController";
 import { GuildModel } from "../GuildModel";
@@ -52,15 +50,10 @@ export class GuildRankingView extends BaseView {
             throw new Error("公会排行缺少预制体绑定");
         }
         const close = this._close.node;
-        close.on(Button.EventType.CLICK, this.close, this);
-        this.ownListener(() => {
-            if (close.isValid) {
-                close.off(Button.EventType.CLICK, this.close, this);
-            }
-        });
+        this.onClick(close, this.close);
         this._list.validateBindings();
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
-        this.ownListener(EventDispatcher.instance.on("guild.ranking.updated", this, this.render));
+        this.bindPanelScale(this._panel!, 1, 0.88);
+        this.onEvent("guild.ranking.updated", this.render);
         GuildController.instance.setFeatureVisible("ranking", true);
         this.render();
         this._list.toStart();
@@ -72,14 +65,6 @@ export class GuildRankingView extends BaseView {
         if (this._list?.node?.isValid && this._list.content?.isValid) {
             this._list.list.clear();
         }
-    }
-
-    /** 面板高度适配短屏，Prefab 保存内部榜单和领奖台坐标。 */
-    private fit(): void {
-        const box = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this._panel!;
-        const scale = Math.min(1, box.width / panel.width, box.height * 0.88 / panel.height);
-        panel.node.setScale(scale, scale, 1);
     }
 
     /** 同次榜单状态同时更新前三、列表和本人名次，不使用本地成员战力重算数据。 */

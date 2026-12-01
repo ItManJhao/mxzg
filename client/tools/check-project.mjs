@@ -34,6 +34,8 @@ const suites = [
   ["prefab-review", "python", "tools/audit_prefabs.py", "--check"],
   ["prefab-fingerprints", "python", "tools/test_prefab_audit.py"],
   ["event-target", "ts", "client/tools/event-target-check.ts"],
+  ["base-view-helpers", "ts", "client/tools/base-view-helpers-check.ts"],
+  ["serial-request-gate", "ts", "client/tools/serial-request-gate-check.ts"],
   ["red-dot", "ts", "client/tools/red-dot-check.ts"],
   ["hero-red-dot", "ts", "client/tools/hero-red-dot-check.ts"],
   ["daily-dungeon-rules-generated", "python", "tools/export_daily_gold_rules.py"],

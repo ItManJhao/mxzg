@@ -1,6 +1,7 @@
 /** 女神养成的认证通信入口。角色资产归共用快照，培养结果只更新本模块。 */
 import { ErrorUtils } from "../../core/ErrorUtils";
 import { BaseController } from "../../framework/BaseController";
+import { SerialRequestGate } from "../../framework/SerialRequestGate";
 import { UIManager } from "../../framework/ui/UIManager";
 import { Protocol, type GoddessOperation, type GoddessState, type GoddessTrainingReceipt,
     type ProtocolName } from "../../platform/Protocol";
@@ -24,8 +25,8 @@ export class GoddessController extends BaseController {
     });
     /** 应用注入的认证通道，退出应用时解除。 */
     private operations: AccountOperations | null = null;
-    /** 在途操作共享同一个位置，防止重复点击或查询覆盖更新后的报价。 */
-    private pending: "read" | "train" | null = null;
+    /** 读与培养使用同一通道，培养期间到达的查询延后处理。 */
+    private readonly requests = new SerialRequestGate<"train">();
     /** 本角色是否打开过女神；重连后恢复已使用的模块，换号清零。 */
     private opened = false;
     /** 前一笔操作在途时合并的刷新意图，操作结束后只执行一次。 */
@@ -38,20 +39,22 @@ export class GoddessController extends BaseController {
 
     /** 供页面禁用重复的查询和培养操作。 */
     public get busy(): boolean {
-        return this.pending !== null;
+        return this.requests.inFlight;
     }
 
     /** 从权威持久数据读取当前持有女神和报价。 */
     public read(): void {
-        if (!this.operations || this.pending === "read") {
+        if (!this.operations) {
             return;
         }
-        if (this.pending === "train") {
+        if (this.requests.pending) {
             this.refreshPending = true;
             return;
         }
+        if (!this.requests.begin()) {
+            return;
+        }
         this.opened = true;
-        this.pending = "read";
         this.emit(GoddessModel.Updated, undefined);
         void this.operations.deliver(Protocol.GODDESS_INFO, {},
             frame => ProtocolRouter.instance.dispatch(this, frame), error => this.fail(error));
@@ -60,10 +63,9 @@ export class GoddessController extends BaseController {
     /** 使用玩家已看到的版本提交一次培养，余额和持有由服务器事务再次核验。 */
     public train(type: number, operation: GoddessOperation): void {
         const state = GoddessModel.instance.snapshot;
-        if (!this.operations || this.busy || !state) {
+        if (!this.operations || !state || !this.requests.begin("train")) {
             return;
         }
-        this.pending = "train";
         this.emit(GoddessModel.Updated, undefined);
         this.operations.send(this, Protocol.GODDESS_TRAIN, { type, operation, expectedVersion: state.version },
             error => this.fail(error), receipt => {
@@ -104,7 +106,7 @@ export class GoddessController extends BaseController {
 
     /** 清除旧身份的报价、已访问标记和在途状态。 */
     protected onResetSession(): void {
-        this.pending = null;
+        this.requests.reset();
         this.opened = false;
         this.refreshPending = false;
         GoddessModel.instance.reset();
@@ -130,7 +132,7 @@ export class GoddessController extends BaseController {
 
     /** 释放操作并更新按钮；若操作期间收到新报价意图则合并补读。 */
     private finish(): void {
-        this.pending = null;
+        this.requests.complete();
         const refresh = this.refreshPending;
         this.refreshPending = false;
         this.emit(GoddessModel.Updated, undefined);

@@ -4,7 +4,7 @@
  * 最高伤害、经验动画和统计入口只消费冻结快照；下一目标只展示调用方已校验结果，不查询当前领取状态。
  */
 import {
-    _decorator, AudioSource, Button, Label, Node, RichText, Sprite, SpriteFrame,
+    _decorator, AudioSource, Label, Node, RichText, Sprite, SpriteFrame,
     tween, Tween, UIOpacity, UITransform, Vec3,
 } from "cc";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
@@ -15,7 +15,6 @@ import { UIRegistry } from "../../../framework/ui/UIRegistry";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { SuperContent } from "../../../framework/ui/SuperContent";
 import { UIManager } from "../../../framework/ui/UIManager";
 import { AudioPreferences } from "../../../config/AudioPreferences";
 import { GameLog } from "../../../core/GameLog";
@@ -127,15 +126,7 @@ export class ChapterEndView extends BaseView<ChapterEndArgs> {
             this.bindMainVictory();
         }
         if (this.rewardScroll) {
-            const content = this.rewardScroll.list.node;
-            content.on(SuperContent.RENDER_ITEM, this.onRewardRender, this);
-            content.on(SuperContent.SELECT_ITEM, this.onRewardSelect, this);
-            this.ownListener(() => {
-                if (content.isValid) {
-                    content.off(SuperContent.RENDER_ITEM, this.onRewardRender, this);
-                    content.off(SuperContent.SELECT_ITEM, this.onRewardSelect, this);
-                }
-            });
+            this.bindScroll(this.rewardScroll, this.onRewardRender, this.onRewardSelect);
         }
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fitViewport()));
         this.victoryCountdown = !!args.persistentChapter && args.won && (args.rewards?.length || 0) > 0;
@@ -167,12 +158,7 @@ export class ChapterEndView extends BaseView<ChapterEndArgs> {
             const anchor = this.panel.getChildByName(this.mainVictoryPanel?.active ? "MainVictoryCloseHintAnchor" : "VictoryCloseHintAnchor")!;
             this.closeHint.node.setPosition(anchor.position);
         }
-        confirm.on(Button.EventType.CLICK, close);
-        this.ownListener(() => {
-            if (confirm.isValid) {
-                confirm.off(Button.EventType.CLICK, close);
-            }
-        });
+        this.onClick(confirm, close);
         void this.prepare(args).then(() => {
             if (!this.released) {
                 this.finishOpen();
@@ -191,12 +177,7 @@ export class ChapterEndView extends BaseView<ChapterEndArgs> {
             throw new Error("战斗结算预制体缺少统计入口");
         }
         button.active = !!args.units?.length;
-        button.on(Button.EventType.CLICK, this.openStatistics, this);
-        this.ownListener(() => {
-            if (button.isValid) {
-                button.off(Button.EventType.CLICK, this.openStatistics, this);
-            }
-        });
+        this.onClick(button, this.openStatistics);
     }
 
     /** 切换到旧胜利布局并隐藏加载内容，资源就绪后统一淡入；统计按钮打开独立只读弹层。 */
@@ -214,12 +195,7 @@ export class ChapterEndView extends BaseView<ChapterEndArgs> {
         this.confetti = this.panel.getChildByName("MainVictoryConfetti")!.getComponent(Sprite);
         this.rewardScroll = this.panel.getChildByName("MainVictoryRewards")!.getComponent(SuperScroll);
         const reportButton = this.panel.getChildByPath("VictoryButtons/ReportButton")!;
-        reportButton.on(Button.EventType.CLICK, this.openStatistics, this);
-        this.ownListener(() => {
-            if (reportButton.isValid) {
-                reportButton.off(Button.EventType.CLICK, this.openStatistics, this);
-            }
-        });
+        this.onClick(reportButton, this.openStatistics);
     }
 
     /**

@@ -62,28 +62,28 @@ export class GmToolsView extends BaseView<GmToolsArgs> {
         this.timeInput!.string = "";
         this.message!.string = "正在检查服务端 GM 开关…";
         ViewportLayoutUtils.fitVisibleRoot(this.node);
-        this.bindButton(this.closeButton!, () => this.close());
-        this.bindButton(this.levelButton!, () => void this.perform("设置等级", async () => {
+        this.onClick(this.closeButton!, () => this.close());
+        this.onClick(this.levelButton!, () => void this.perform("设置等级", async () => {
             const level = this.positiveInteger(this.levelInput!.string, "角色等级");
             await args.controller.setLevel(level);
             return "角色等级已设为 " + level;
         }));
-        this.bindButton(this.chapterButton!, () => void this.perform("设置关卡", async () => {
+        this.onClick(this.chapterButton!, () => void this.perform("设置关卡", async () => {
             const mission = this.positiveInteger(this.chapterInput!.string, "关卡");
             await args.controller.setChapter(mission);
             return "下一挑战关卡已设为第 " + mission + " 关";
         }));
-        this.bindButton(this.setTimeButton!, () => void this.perform("设置服务器时间", async () => {
+        this.onClick(this.setTimeButton!, () => void this.perform("设置服务器时间", async () => {
             const unixSeconds = this.shanghaiUnixSeconds(this.timeInput!.string);
             const time = await args.controller.setServerTime(unixSeconds);
             return "服务器时间已更新 " + this.formatTime(time.serverTimeMs);
         }));
-        this.bindButton(this.readTimeButton!, () => void this.perform("获取服务器时间", async () => {
+        this.onClick(this.readTimeButton!, () => void this.perform("获取服务器时间", async () => {
             const time = await args.controller.getServerTime();
             return "当前服务器时间 " + this.formatTime(time.serverTimeMs)
                 + (time.overridden ? "（测试时间）" : "");
         }));
-        this.bindButton(this.resetTimeButton!, () => void this.perform("恢复服务器时间", async () => {
+        this.onClick(this.resetTimeButton!, () => void this.perform("恢复服务器时间", async () => {
             const time = await args.controller.setServerTime(0);
             return "已恢复实际时间 " + this.formatTime(time.serverTimeMs);
         }));
@@ -166,17 +166,6 @@ export class GmToolsView extends BaseView<GmToolsArgs> {
         for (const button of [this.levelButton, this.chapterButton, this.setTimeButton, this.readTimeButton, this.resetTimeButton]) {
             button!.interactable = ready;
         }
-    }
-
-    /** 底层窗口关闭时自动移除本次监听。 */
-    private bindButton(button: Button, action: () => void): void {
-        const node = button.node;
-        node.on(Button.EventType.CLICK, action);
-        this.ownListener(() => {
-            if (node.isValid) {
-                node.off(Button.EventType.CLICK, action);
-            }
-        });
     }
 
     /** 撤销窗口的反馈权，不打断已发送的服务端操作。 */

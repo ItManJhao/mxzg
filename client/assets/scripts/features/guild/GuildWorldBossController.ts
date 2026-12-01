@@ -5,6 +5,7 @@
 import { RequestIdUtils } from "../../core/RequestIdUtils";
 import { ServerClock } from "../../core/ServerClock";
 import { BaseController } from "../../framework/BaseController";
+import { SerialRequestGate } from "../../framework/SerialRequestGate";
 import { UIManager } from "../../framework/ui/UIManager";
 import { SocketFailure } from "../../platform/GameSocketClient";
 import {
@@ -52,12 +53,10 @@ export class GuildWorldBossController extends BaseController {
     private operations: AccountOperations | null = null;
     /** 当前可见的公会，关页后中止新读取。 */
     private visibleGuild: string | null = null;
-    /** 状态或持久写请求正在等待服务器回复时为真。 */
-    private inFlight = false;
+    /** 活动状态和持久写入共用的请求槽，断线时保留原命令。 */
+    private readonly requests = new SerialRequestGate<WorldBossWrite>();
     /** 在途请求结束后再补读的状态刷新。 */
     private refreshQueued = false;
-    /** 原始写命令，明确回执或拒绝后清除。 */
-    private pending: WorldBossWrite | null = null;
     /** 待回应的布阵确认操作，提交或失败后清除。 */
     private formationDone: ((success: boolean) => void) | null = null;
     /** 当前显示的榜类型，页面退出时不再刷新该榜。 */
@@ -76,12 +75,12 @@ export class GuildWorldBossController extends BaseController {
 
     /** 为真时正在等活动状态或写入回执。 */
     public get busy(): boolean {
-        return this.inFlight;
+        return this.requests.inFlight;
     }
 
     /** 写请求产生不确定结果时可用原命令刷新。 */
     public get needsRetry(): boolean {
-        return !this.inFlight && this.pending !== null;
+        return !this.requests.inFlight && this.requests.pending !== null;
     }
 
     /** 进入大厅读取活动状态，关页时失效辅助窗口请求和播放指令。 */
@@ -102,15 +101,11 @@ export class GuildWorldBossController extends BaseController {
         if (!this.visibleGuild || !this.operations) {
             return;
         }
-        if (this.inFlight) {
+        if (this.requests.inFlight) {
             this.refreshQueued = true;
             return;
         }
-        if (this.pending) {
-            this.send(this.pending.protocol, this.pending.body);
-        } else {
-            this.send(Protocol.GUILD_WORLD_BOSS_INFO, {});
-        }
+        this.send();
     }
 
     /** 主城可见时按需读取区服赛程，活动阶段内复用快照，开服不足时等到开放日。 */
@@ -194,11 +189,11 @@ export class GuildWorldBossController extends BaseController {
             return;
         }
         this.formationDone = done;
-        this.pending = {
+        this.requests.enqueue({
             protocol: Protocol.GUILD_WORLD_BOSS_FORMATION_SAVE,
             body: { ...draft, requestId: RequestIdUtils.create() },
-        };
-        this.send(this.pending.protocol, this.pending.body);
+        });
+        this.send();
     }
 
     /** 按当前阶段提交战斗，服务器重新检查次数、冷却、阵容和目标。 */
@@ -209,7 +204,7 @@ export class GuildWorldBossController extends BaseController {
             return;
         }
         const protocol = targetRoleId ? Protocol.GUILD_WORLD_BOSS_PLUNDER : Protocol.GUILD_WORLD_BOSS_CHALLENGE;
-        this.pending = {
+        this.requests.enqueue({
             protocol,
             body: {
                 requestId: RequestIdUtils.create(),
@@ -218,8 +213,8 @@ export class GuildWorldBossController extends BaseController {
                 formationVersion: state.formation.version,
                 ...(targetRoleId ? { targetRoleId } : {}),
             },
-        };
-        this.send(protocol, this.pending.body);
+        });
+        this.send();
     }
 
     /** 认证路由只向本模块交付已校验的业务回包。 */
@@ -274,8 +269,7 @@ export class GuildWorldBossController extends BaseController {
     /** 账号改变后清除等待状态与旧快照，迟到认证回包由账号层丢弃。 */
     protected onResetSession(): void {
         this.visibleGuild = null;
-        this.inFlight = false;
-        this.pending = null;
+        this.requests.reset();
         this.formationDone = null;
         this.refreshQueued = false;
         this.reads.clear();
@@ -291,17 +285,22 @@ export class GuildWorldBossController extends BaseController {
     /** 当前人在同一公会且处于活动期时才可发起新写入。 */
     private canWrite(state: GuildWorldBossState | null): state is GuildWorldBossState {
         const now = ServerClock.instance.nowSeconds();
-        return !!state && !!this.operations && !this.inFlight && !this.pending && state.eligible
+        return !!state && !!this.operations && !this.requests.busy && state.eligible
             && state.guildId === this.visibleGuild && state.guildId === GuildModel.instance.snapshot?.guild?.id
             && now !== null && now >= state.roundStartSeconds && now < state.nextStageTime
             && (state.stage === "CHALLENGE" || state.stage === "PLUNDER");
     }
 
     /** 同时最多发出一个权威状态或持久写入请求，辅助查询使用独立关联。 */
-    private send(protocol: AuthenticatedGameProtocol, body: object): void {
-        this.inFlight = true;
+    private send(): void {
+        const operations = this.operations;
+        if (!operations || !this.requests.begin()) {
+            return;
+        }
+        const pending = this.requests.pending;
         this.notifyViews();
-        void this.operations!.deliver(protocol, body, frame => ProtocolRouter.instance.dispatch(this, frame),
+        void operations.deliver(pending?.protocol ?? Protocol.GUILD_WORLD_BOSS_INFO, pending?.body ?? {},
+            frame => ProtocolRouter.instance.dispatch(this, frame),
             error => this.onFailure(error));
     }
 
@@ -358,7 +357,7 @@ export class GuildWorldBossController extends BaseController {
 
     /** 核对独立阵容、预期版本与本次草稿后交付保存结果。 */
     private acceptFormation(result: GuildWorldBossFormationSaved): void {
-        const pending = this.pending;
+        const pending = this.requests.pending;
         if (pending?.protocol !== Protocol.GUILD_WORLD_BOSS_FORMATION_SAVE || result.requestId !== pending.body.requestId
             || result.formation.version < pending.body.expectedVersion || result.formation.version > pending.body.expectedVersion + 1
             || result.formation.formationId !== pending.body.formationId || result.formation.slots.length !== pending.body.slots.length
@@ -372,7 +371,7 @@ export class GuildWorldBossController extends BaseController {
 
     /** 核对原战斗请求并准备一次播放，即使断线重试也不生成新的业务编号。 */
     private acceptBattle(result: GuildWorldBossReceipt): void {
-        const pending = this.pending;
+        const pending = this.requests.pending;
         const expectedKind = pending?.protocol === Protocol.GUILD_WORLD_BOSS_PLUNDER ? "PLUNDER" : "CHALLENGE";
         if (!pending || pending.protocol === Protocol.GUILD_WORLD_BOSS_FORMATION_SAVE
             || pending.body.requestId !== result.requestId
@@ -401,8 +400,7 @@ export class GuildWorldBossController extends BaseController {
 
     /** 释放在途标记后交付保存，并补读等待期间变化的活动状态。 */
     private finish(success = true): void {
-        this.inFlight = false;
-        this.pending = null;
+        this.requests.complete();
         const done = this.formationDone;
         const refresh = this.refreshQueued;
         this.formationDone = null;
@@ -417,7 +415,7 @@ export class GuildWorldBossController extends BaseController {
     /** 可疑断线保留原命令，明确拒绝则归还交互并提示。 */
     private onFailure(error: unknown): void {
         if (error instanceof SocketFailure && error.interrupted) {
-            this.inFlight = false;
+            this.requests.fail(this.requests.pending !== null, true);
             this.notifyViews();
         } else {
             this.finish(false);

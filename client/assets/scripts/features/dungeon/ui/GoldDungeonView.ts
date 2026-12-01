@@ -5,15 +5,12 @@ import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
 import { GameLog } from "../../../core/GameLog";
 import { ServerClock } from "../../../core/ServerClock";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { RedDotBinding } from "../../../framework/ui/RedDotBinding";
-import { SuperContent } from "../../../framework/ui/SuperContent";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import type { AccountModel } from "../../account/AccountModel";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
@@ -99,24 +96,18 @@ export class GoldDungeonView extends BaseView<GoldDungeonArgs> {
                 .some(bindings => bindings.length !== DAILY_DUNGEON_KINDS.length)) {
             throw new Error("日常副本缺少预制体绑定或返回入口");
         }
-        const content = this._list.list.node;
-        content.on(SuperContent.RENDER_ITEM, this.renderStage, this);
-        this.ownListener(() => {
-            if (content.isValid) {
-                content.off(SuperContent.RENDER_ITEM, this.renderStage, this);
-            }
-        });
+        this.bindScroll(this._list, this.renderStage);
         this.closed = false;
         this.openingWarmScheduled = false;
         this.checkedReset = 0;
-        this.listen(this._backButton, args.backToHall);
-        this.listen(this._rulesButton, this.openRules.bind(this));
-        this.listen(this._retryButton, () => DailyDungeonController.instance.refreshVisible());
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fitViewport()));
-        this.ownListener(EventDispatcher.instance.on("daily-dungeon.updated", this, this.onDungeonUpdated));
+        this.onClick(this._backButton, args.backToHall);
+        this.onClick(this._rulesButton, this.openRules.bind(this));
+        this.onClick(this._retryButton, () => DailyDungeonController.instance.refreshVisible());
+        this.bindPanelScale(this._panel!);
+        this.onEvent("daily-dungeon.updated", this.onDungeonUpdated);
         for (const [index, kind] of DAILY_DUNGEON_KINDS.entries()) {
             const button = this._tabButtons[index];
-            this.listen(button, () => this.selectKind(kind));
+            this.onClick(button, () => this.selectKind(kind));
             const reminder = new RedDotBinding(button.node, DAILY_DUNGEON_ENTRIES[kind].reminder);
             this.ownListener(() => reminder.dispose());
         }
@@ -136,25 +127,6 @@ export class GoldDungeonView extends BaseView<GoldDungeonArgs> {
         this.stopReplay = null;
         this.presenting = false;
         this.settling = false;
-    }
-
-    /** 在可见区域内等比适配关卡面板，背景按照预制体 Widget 铺满。 */
-    private fitViewport(): void {
-        const area = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this._panel!;
-        const scale = Math.min(1, area.width / panel.width, area.height / panel.height);
-        panel.node.setScale(scale, scale, 1);
-    }
-
-    /** 按钮事件跟随显示期，在关页时解除。 */
-    private listen(button: Button, callback: () => void): void {
-        const node = button.node;
-        node.on(Button.EventType.CLICK, callback);
-        this.ownListener(() => {
-            if (node.isValid) {
-                node.off(Button.EventType.CLICK, callback);
-            }
-        });
     }
 
     /** 列表可见时按旧开关切换类型，进入战场后不再响应隐藏页签的点击。 */

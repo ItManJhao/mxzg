@@ -7,7 +7,6 @@ import { GConfig } from "../../../config/GConfig";
 import { GameConfig } from "../../../config/GameConfig";
 import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { ServerClock } from "../../../core/ServerClock";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { SuperContent } from "../../../framework/ui/SuperContent";
@@ -15,7 +14,6 @@ import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import type { AccountModel } from "../../account/AccountModel";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagEvent } from "../../bag/utils/BagEvent";
@@ -99,8 +97,8 @@ export class BlackMarketView extends BaseView<BlackMarketOpenArgs> {
         this.validateBindings();
         this.renderedShop = null;
         this.requestedReset = "";
-        this.listen(this._back!, this.goBack);
-        this._elementButtons.forEach((button, element) => this.listen(button, () => this.chooseElement(element)));
+        this.onClick(this._back!, this.goBack);
+        this._elementButtons.forEach((button, element) => this.onClick(button, () => this.chooseElement(element)));
         this._tabs!.list.node.on(SuperContent.SELECT_ITEM, this.selectTab, this);
         this.ownListener(() => {
             const content = this._tabs?.content;
@@ -108,9 +106,9 @@ export class BlackMarketView extends BaseView<BlackMarketOpenArgs> {
                 content.off(SuperContent.SELECT_ITEM, this.selectTab, this);
             }
         });
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, this.fitPanel.bind(this)));
-        this.ownListener(EventDispatcher.instance.on("blackMarket.updated", this, this.render));
-        this.ownListener(EventDispatcher.instance.on(BagEvent.BagUpdate, this, this.renderBalance));
+        this.bindPanelScale(this._panel!);
+        this.onEvent("blackMarket.updated", this.render);
+        this.onEvent(BagEvent.BagUpdate, this.renderBalance);
         if (args?.account) {
             this.ownListener(args.account.subscribe(() => this.renderBalance()));
         }
@@ -137,25 +135,6 @@ export class BlackMarketView extends BaseView<BlackMarketOpenArgs> {
         for (const scroll of [this._tabs, this._shelf, this._prophetShelf]) {
             scroll.validateBindings();
         }
-    }
-
-    /** 缩放静态构图以适应不同长宽比，维持货架的裁剪和构图。 */
-    private fitPanel(): void {
-        const area = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this._panel!;
-        const scale = Math.min(1, area.width / panel.width, area.height / panel.height);
-        panel.node.setScale(scale, scale, 1);
-    }
-
-    /** 按页面显示期绑定按钮，关页时解除本次监听。 */
-    private listen(button: Button, action: () => void): void {
-        const node = button.node;
-        node.on(Button.EventType.CLICK, action, this);
-        this.ownListener(() => {
-            if (node.isValid) {
-                node.off(Button.EventType.CLICK, action, this);
-            }
-        });
     }
 
     /** 返回由导航层管理，脱离主城导航打开时可单独关页。 */

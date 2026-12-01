@@ -4,12 +4,10 @@
  */
 import { _decorator, Button, Node, UITransform } from "cc";
 import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperContent } from "../../../framework/ui/SuperContent";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { ConfirmView } from "../../common/ui/ConfirmView";
 import { HeroGodEquipmentCatalogUtils, type GodEquipmentCatalogRow } from "../utils/HeroGodEquipmentCatalogUtils";
@@ -45,26 +43,10 @@ export class HeroGodEquipmentCatalogView extends BaseView<void> {
         this.star = 1;
         this.tabs!.validateBindings();
         this.cards!.validateBindings();
-        const close = this.closeButton!.node;
-        const tabs = this.tabs!.list.node;
-        const cards = this.cards!.list.node;
-        close.on(Button.EventType.CLICK, this.close, this);
-        tabs.on(SuperContent.RENDER_ITEM, this.showTab, this);
-        tabs.on(SuperContent.SELECT_ITEM, this.selectStar, this);
-        cards.on(SuperContent.RENDER_ITEM, this.showCard, this);
-        cards.on(SuperContent.SELECT_ITEM, this.showDetail, this);
-        this.ownListener(() => {
-            if (close.isValid) {
-                close.off(Button.EventType.CLICK, this.close, this);
-            }
-            if (tabs.isValid) {
-                tabs.targetOff(this);
-            }
-            if (cards.isValid) {
-                cards.targetOff(this);
-            }
-        });
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.resize()));
+        this.onClick(this.closeButton!, this.close);
+        this.bindScroll(this.tabs!, this.showTab, this.selectStar);
+        this.bindScroll(this.cards!, this.showCard, this.showDetail);
+        this.bindPanelScale(this.panel!, 0.98, 0.95);
         this.selectStar(1);
         this.tabs!.toStart();
     }
@@ -97,13 +79,5 @@ export class HeroGodEquipmentCatalogView extends BaseView<void> {
             showCancel: false,
             onConfirm: () => {},
         }).catch(() => { /* 开窗异常由 UIManager 统一反馈。 */ });
-    }
-
-    /** 适配可见区，同时保留旧版面板的设计比例。 */
-    private resize(): void {
-        const size = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this.panel!;
-        const scale = Math.min(1, size.width * 0.98 / panel.width, size.height * 0.95 / panel.height);
-        panel.node.setScale(scale, scale, 1);
     }
 }

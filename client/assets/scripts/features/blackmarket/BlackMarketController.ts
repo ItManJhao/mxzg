@@ -4,6 +4,7 @@
  */
 import { RequestIdUtils } from "../../core/RequestIdUtils";
 import { BaseController } from "../../framework/BaseController";
+import { SerialRequestGate } from "../../framework/SerialRequestGate";
 import { UIManager } from "../../framework/ui/UIManager";
 import { SocketFailure } from "../../platform/GameSocketClient";
 import { Protocol, type ProtocolName } from "../../platform/Protocol";
@@ -26,10 +27,10 @@ declare module "../../framework/EventDispatcher" {
     }
 }
 
-/** 当前请求的方向、页签及用途。重发原购买回执后重新读取当前货架。 */
-type PendingBlackMarketOperation =
-    | { readonly name: typeof Protocol.BLACK_MARKET_LIST; readonly shopType: number }
-    | { readonly name: typeof Protocol.BLACK_MARKET_BUY; readonly shopType: number; readonly replay: boolean };
+/** 唯一在途请求。购买中断时按原订单重放，之后重新读取当前货架。 */
+type BlackMarketOperation =
+    | { readonly name: typeof Protocol.BLACK_MARKET_LIST; readonly body: { shopType: number } }
+    | { readonly name: typeof Protocol.BLACK_MARKET_BUY; readonly body: BlackMarketPurchase };
 
 export class BlackMarketController extends BaseController {
     /** 主城黑市页面共用的操作入口。 */
@@ -41,10 +42,8 @@ export class BlackMarketController extends BaseController {
     private account: AccountModel | null = null;
     /** 玩家当前选中的策划商店类型；关窗后为空。 */
     private visibleShopType: number | null = null;
-    /** 已发出、尚未交付结果的唯一请求；完成、失败或重置时清空。 */
-    private pending: PendingBlackMarketOperation | null = null;
-    /** 未得到结算的订单，断线恢复时复用请求编号，确定完成或拒绝后清空。 */
-    private command: BlackMarketPurchase | null = null;
+    /** 串行查询与购买，连接中断时只保留未确认订单。 */
+    private readonly request = new SerialRequestGate<BlackMarketOperation>();
 
     /** 注入统一发包和钱包查询。背包货币读取现有 BagModel。 */
     public configure(operations: Pick<AccountOperations, "deliver">, account: AccountModel): void {
@@ -59,7 +58,7 @@ export class BlackMarketController extends BaseController {
 
     /** 查询、购买及结果未知期间禁止下新订单。 */
     public get busy(): boolean {
-        return this.pending !== null || this.command !== null;
+        return this.request.busy;
     }
 
     /** 进入指定页签并读取服务器货架；关闭只停止可见货架更新。 */
@@ -78,7 +77,7 @@ export class BlackMarketController extends BaseController {
             return;
         }
         this.visibleShopType = shopType;
-        if (this.pending) {
+        if (this.request.inFlight) {
             this.emit("blackMarket.updated", undefined);
         }
         this.reloadVisible();
@@ -86,13 +85,13 @@ export class BlackMarketController extends BaseController {
 
     /** 进页、到期或恢复连接时读取真实货架；有未知结算时先恢复原请求。 */
     public reloadVisible(): void {
-        if (!this.operations || this.pending) {
+        if (!this.operations || this.request.inFlight) {
             return;
         }
-        if (this.command) {
-            this.sendPurchase(this.command, true);
+        if (this.request.pending) {
+            this.send();
         } else if (this.visibleShopType !== null) {
-            this.sendList(this.visibleShopType);
+            this.start({ name: Protocol.BLACK_MARKET_LIST, body: { shopType: this.visibleShopType } });
         }
     }
 
@@ -132,19 +131,18 @@ export class BlackMarketController extends BaseController {
         if (!offer || !Number.isInteger(count) || count <= 0 || count > this.maximum(offer)) {
             return;
         }
-        const command: BlackMarketPurchase = { requestId: RequestIdUtils.create(), shopType, shelfVersion, productId, count };
-        this.command = command;
-        this.sendPurchase(command, false);
+        this.start({ name: Protocol.BLACK_MARKET_BUY,
+            body: { requestId: RequestIdUtils.create(), shopType, shelfVersion, productId, count } });
     }
 
     /** 分发已经认证并匹配原请求的回包，回执只更新黑市货架。 */
     public onNotify(protocol: ProtocolName, data: unknown): void {
         switch (protocol) {
             case Protocol.BLACK_MARKET_LIST:
-                this.onList(data as BlackMarketState);
+                this.acceptState(data as BlackMarketState);
                 break;
             case Protocol.BLACK_MARKET_BUY:
-                this.onBuy(data as BlackMarketReceipt);
+                this.acceptState((data as BlackMarketReceipt).state);
                 break;
         }
     }
@@ -157,8 +155,7 @@ export class BlackMarketController extends BaseController {
     /** 角色切换由应用协调，清空选择、未完成操作和货架。 */
     protected onResetSession(): void {
         this.visibleShopType = null;
-        this.pending = null;
-        this.command = null;
+        this.request.reset();
         BlackMarketModel.instance.reset();
     }
 
@@ -168,56 +165,44 @@ export class BlackMarketController extends BaseController {
         this.account = null;
     }
 
-    /** 发出选中页签的查询，验明响应仍属于在途请求的货架。 */
-    private sendList(shopType: number): void {
-        const operation = { name: Protocol.BLACK_MARKET_LIST, shopType } as const;
-        this.pending = operation;
+    /** 登记原操作，确保同一时刻只有一笔货架请求。 */
+    private start(operation: BlackMarketOperation): void {
+        if (this.request.enqueue(operation)) {
+            this.send();
+        }
+    }
+
+    /** 发出首笔请求或重放原订单，按本次操作核对页签与请求号。 */
+    private send(): void {
+        const operation = this.request.pending;
+        const operations = this.operations;
+        if (!operation || !operations || !this.request.begin()) {
+            return;
+        }
         this.emit("blackMarket.updated", undefined);
-        void this.operations!.deliver(operation.name, { shopType }, frame => {
-            if (this.pending !== operation) {
+        void operations.deliver(operation.name, operation.body, frame => {
+            if (this.request.pending !== operation) {
                 return;
             }
-            const state = frame.body as BlackMarketState;
-            if (state.shopType !== shopType) {
-                throw new SocketFailure("INVALID_MESSAGE", "黑市回包页签与请求不符");
+            if (operation.name === Protocol.BLACK_MARKET_LIST) {
+                if ((frame.body as BlackMarketState).shopType !== operation.body.shopType) {
+                    throw new SocketFailure("INVALID_MESSAGE", "黑市回包页签与请求不符");
+                }
+            } else {
+                const receipt = frame.body as BlackMarketReceipt;
+                const command = operation.body;
+                if (receipt.requestId !== command.requestId || receipt.state.shopType !== command.shopType
+                        || receipt.state.shelfVersion !== command.shelfVersion) {
+                    throw new SocketFailure("INVALID_MESSAGE", "黑市购买回包与原订单不符");
+                }
             }
             ProtocolRouter.instance.dispatch(this, frame);
         }, error => this.onFailed(operation, error));
     }
 
-    /** 发送首次或重试购买，只有仍在途订单原编号、原货架的成功回执才可提交。 */
-    private sendPurchase(command: BlackMarketPurchase, replay: boolean): void {
-        const operation = { name: Protocol.BLACK_MARKET_BUY, shopType: command.shopType, replay } as const;
-        this.pending = operation;
-        this.emit("blackMarket.updated", undefined);
-        void this.operations!.deliver(operation.name, command, frame => {
-            if (this.pending !== operation) {
-                return;
-            }
-            const receipt = frame.body as BlackMarketReceipt;
-            if (receipt.requestId !== command.requestId || receipt.state.shopType !== command.shopType
-                    || receipt.state.shelfVersion !== command.shelfVersion) {
-                throw new SocketFailure("INVALID_MESSAGE", "黑市购买回包与原订单不符");
-            }
-            ProtocolRouter.instance.dispatch(this, frame);
-        }, error => this.onFailed(operation, error));
-    }
-
-    /** 查询成功时保持最后一次点击的页签，必要时继续读取所选货架。 */
-    private onList(state: BlackMarketState): void {
-        this.acceptState(state);
-    }
-
-    /** 确认原购买结算；断线重试的回放可能是历史货架，随后补查当前页。 */
-    private onBuy(receipt: BlackMarketReceipt): void {
-        const replay = this.pending?.name === Protocol.BLACK_MARKET_BUY && this.pending.replay;
-        this.command = null;
-        this.acceptState(receipt.state, replay);
-    }
-
-    /** 更新唯一 Model 并发布事件，已切换的页签不短暂回退到旧货架。 */
-    private acceptState(state: BlackMarketState, confirmCurrent = false): void {
-        this.pending = null;
+    /** 按最后一次点击的页签提交；重放的历史货架只用于结算，随后补查当前页。 */
+    private acceptState(state: BlackMarketState): void {
+        const confirmCurrent = this.request.complete();
         const target = this.visibleShopType;
         if (!confirmCurrent && (target === null || target === state.shopType)) {
             BlackMarketModel.instance.replace(state);
@@ -229,22 +214,19 @@ export class BlackMarketController extends BaseController {
     }
 
     /** 确定拒绝时清理订单并补查变化的货架，断线时保留订单等待重新鉴权。 */
-    private onFailed(operation: PendingBlackMarketOperation, error: unknown): void {
-        if (this.pending !== operation) {
+    private onFailed(operation: BlackMarketOperation, error: unknown): void {
+        if (this.request.pending !== operation) {
             return;
         }
         const interrupted = error instanceof SocketFailure && (error.interrupted
             || (operation.name === Protocol.BLACK_MARKET_BUY && error.code === "INVALID_MESSAGE"));
-        this.pending = null;
-        if (!interrupted) {
-            this.command = null;
-        }
+        this.request.fail(operation.name === Protocol.BLACK_MARKET_BUY, interrupted);
         this.emit("blackMarket.updated", undefined);
         if (this.visibleShopType === null) {
             return;
         }
         UIManager.instance.toast(error instanceof Error ? error.message : "黑市请求失败");
-        if (!interrupted && (operation.name === Protocol.BLACK_MARKET_BUY || this.visibleShopType !== operation.shopType)) {
+        if (!interrupted && (operation.name === Protocol.BLACK_MARKET_BUY || this.visibleShopType !== operation.body.shopType)) {
             this.reloadVisible();
         }
     }

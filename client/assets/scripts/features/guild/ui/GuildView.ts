@@ -4,11 +4,9 @@ import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
 import { AudioPreferences } from "../../../config/AudioPreferences";
 import { ServerClock } from "../../../core/ServerClock";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { RedDotBinding } from "../../../framework/ui/RedDotBinding";
-import { SuperContent } from "../../../framework/ui/SuperContent";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
@@ -147,23 +145,23 @@ export class GuildView extends BaseView<GuildViewArgs> {
         create.getComponent(GuildCreateView)!.configure(this, args.account);
         this._createHost.addChild(create);
         this._tabButtons.forEach((button, index) => {
-            this.listen(button, () => this.selectTab((["recommend", "create", "search"] as const)[index]!));
+            this.onClick(button, () => this.selectTab((["recommend", "create", "search"] as const)[index]!));
         });
-        this.listen(this._search!, () => this.search());
-        this.listen(this._editQuery, () => this.editQuery());
-        this.listen(this._refresh!, () => this.showRecommended());
-        this.listen(this._previous!, () => this.turnPage(-1));
-        this.listen(this._next!, () => this.turnPage(1));
-        this.listen(this._members!, () => this.openMembers());
-        this.listen(this._applications!, () => this.openApplications());
-        this.listen(this._shop, () => this.openMemberFeature("shop"));
-        this.listen(this._donation, () => this.openMemberFeature("donation"));
-        this.listen(this._ranking, () => this.openMemberFeature("ranking"));
-        this.listen(this._technology, () => this.openTechnology());
-        this.listen(this._dungeon, () => this.openDungeon());
-        this.listen(this._worldBoss, () => this.openWorldBoss());
-        this.listen(this._war, () => this.openWar());
-        this.listen(this._editNotice, () => this.editNotice());
+        this.onClick(this._search!, () => this.search());
+        this.onClick(this._editQuery, () => this.editQuery());
+        this.onClick(this._refresh!, () => this.showRecommended());
+        this.onClick(this._previous!, () => this.turnPage(-1));
+        this.onClick(this._next!, () => this.turnPage(1));
+        this.onClick(this._members!, () => this.openMembers());
+        this.onClick(this._applications!, () => this.openApplications());
+        this.onClick(this._shop, () => this.openMemberFeature("shop"));
+        this.onClick(this._donation, () => this.openMemberFeature("donation"));
+        this.onClick(this._ranking, () => this.openMemberFeature("ranking"));
+        this.onClick(this._technology, () => this.openTechnology());
+        this.onClick(this._dungeon, () => this.openDungeon());
+        this.onClick(this._worldBoss, () => this.openWorldBoss());
+        this.onClick(this._war, () => this.openWar());
+        this.onClick(this._editNotice, () => this.editNotice());
         const donationDot = RedDotBinding.atAnchor(this._donationDotAnchor, GameRedDotKey.GUILD_DONATION);
         this.ownListener(() => donationDot.dispose());
         if (this._applicationDotAnchor) {
@@ -171,15 +169,9 @@ export class GuildView extends BaseView<GuildViewArgs> {
             this.ownListener(() => binding.dispose());
         }
         for (const list of [this._recommendList!, this._searchList!]) {
-            const content = list.list.node;
-            content.on(SuperContent.RENDER_ITEM, this.renderCell, this);
-            this.ownListener(() => {
-                if (content.isValid) {
-                    content.off(SuperContent.RENDER_ITEM, this.renderCell, this);
-                }
-            });
+            this.bindScroll(list, this.renderCell);
         }
-        this.ownListener(EventDispatcher.instance.on("guild.updated", this, this.render));
+        this.onEvent("guild.updated", this.render);
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
         if (this._music) {
             AudioPreferences.playMusic(this._music);
@@ -203,13 +195,6 @@ export class GuildView extends BaseView<GuildViewArgs> {
         this._backdrop!.setContentSize(box.width + 64, box.height + 96);
         const scale = Math.min(1, box.width / (panel.width + 20), Math.max(1, box.height - 210) / panel.height);
         panel.node.setScale(scale, scale, 1);
-    }
-
-    /** 注册由当前显示生命周期持有的按钮操作。 */
-    private listen(button: Button, action: () => void): void {
-        const node = button.node;
-        node.on(Button.EventType.CLICK, action);
-        this.ownListener(() => node.isValid && node.off(Button.EventType.CLICK, action));
     }
 
     /** 切页关闭关联弹窗，推荐重新读取，查找保留上次已提交条件。 */

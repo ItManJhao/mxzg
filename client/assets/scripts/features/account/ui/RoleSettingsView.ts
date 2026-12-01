@@ -47,16 +47,16 @@ export class RoleSettingsView extends BaseView<RoleSettingsOpenArgs> {
 
     /** 首次挂载注册控件，页面关闭时 BaseView 统一解除。 */
     public onCreate(): void {
-        this.bindButton(this.closeButton, () => this.close());
-        this.bindButton(this.musicButton, () => {
+        this.bindRequiredButton(this.closeButton, () => this.close());
+        this.bindRequiredButton(this.musicButton, () => {
             AudioPreferences.setMusicEnabled(!AudioPreferences.musicEnabled);
             this.paintAudio();
         });
-        this.bindButton(this.effectsButton, () => {
+        this.bindRequiredButton(this.effectsButton, () => {
             AudioPreferences.setEffectsEnabled(!AudioPreferences.effectsEnabled);
             this.paintAudio();
         });
-        this.bindButton(this.logoutButton, () => this.logout());
+        this.bindRequiredButton(this.logoutButton, () => this.logout());
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node,
             () => ViewportLayoutUtils.fitVisibleRoot(this.node)));
     }
@@ -76,17 +76,11 @@ export class RoleSettingsView extends BaseView<RoleSettingsOpenArgs> {
     }
 
     /** 点击只在该窗口生命周期内生效。 */
-    private bindButton(button: Button | null, action: () => void): void {
+    private bindRequiredButton(button: Button | null, action: () => void): void {
         if (!button) {
             throw new Error("系统设置按钮未绑定");
         }
-        const node = button.node;
-        node.on(Button.EventType.CLICK, action);
-        this.ownListener(() => {
-            if (node.isValid) {
-                node.off(Button.EventType.CLICK, action);
-            }
-        });
+        this.onClick(button, action);
     }
 
     /** 更新音乐、音效各自的勾选状态。 */

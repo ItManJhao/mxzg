@@ -5,7 +5,6 @@
 import { _decorator, Button, Color, EditBox, Label, Node, Sprite, UITransform } from "cc";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
@@ -197,39 +196,39 @@ export class SmithView extends BaseView<SmithOpenArgs> {
         this.spiritTarget = null;
         this.spiritMaterials = [];
         this.godIds = [];
-        this.listen(this.backButton!, () => this.args?.backToCity ? this.args.backToCity() : this.close());
-        this.listen(this.helpButton!, this.showHelp);
-        this.tabButtons.forEach((button, index) => this.listen(button, () => this.showTab(index)));
-        this.equipmentSlots.forEach((button, index) => this.listen(button, () => this.chooseEquipmentSlot(index + 1)));
-        this.jewelSlots.forEach((button, index) => this.listen(button, () => this.chooseJewelSlot(index + 1)));
-        this.listen(this.equipmentMinus!, () => this.setEquipmentCount(this.equipmentCount - 1));
-        this.listen(this.equipmentPlus!, () => this.setEquipmentCount(this.equipmentCount + 1));
-        this.listen(this.equipmentForge!, this.forgeEquipment);
-        this.listen(this.equipmentBulk!, this.requestBulkEquipment);
-        this.listen(this.jewelMinus!, () => this.setJewelCount(this.jewelCount - 1));
-        this.listen(this.jewelPlus!, () => this.setJewelCount(this.jewelCount + 1));
-        this.listen(this.jewelForge!, this.forgeJewel);
-        this.listen(this.jewelBulk!, this.previewJewelBulk);
-        this.listen(this.jewelSource!, this.openJewelSource);
-        this.listen(this.spiritPick[0], this.chooseSpirit);
-        this.listen(this.spiritPick[1], this.describeSpiritResult);
-        this.listen(this.spiritAuto!, this.addSpiritMaterials);
-        this.listen(this.spiritGuide!, () => void UIManager.instance.openChild(this, SmithSpiritSkillView).catch(() => {}));
-        this.listen(this.spiritForge!, () => UIManager.instance.toast("精灵合成尚未开放"));
-        this.godPick.forEach(button => this.listen(button, this.chooseGodEquipment));
-        this.listen(this.godAuto!, this.chooseGodEquipment);
-        this.listen(this.godForge!, () => UIManager.instance.toast("神装升星尚未开放"));
-        this.listen(this.godCatalog!, () => void UIManager.instance.openChild(this, HeroGodEquipmentCatalogView).catch(() => {}));
+        this.onClick(this.backButton!, () => this.args?.backToCity ? this.args.backToCity() : this.close());
+        this.onClick(this.helpButton!, this.showHelp);
+        this.tabButtons.forEach((button, index) => this.onClick(button, () => this.showTab(index)));
+        this.equipmentSlots.forEach((button, index) => this.onClick(button, () => this.chooseEquipmentSlot(index + 1)));
+        this.jewelSlots.forEach((button, index) => this.onClick(button, () => this.chooseJewelSlot(index + 1)));
+        this.onClick(this.equipmentMinus!, () => this.setEquipmentCount(this.equipmentCount - 1));
+        this.onClick(this.equipmentPlus!, () => this.setEquipmentCount(this.equipmentCount + 1));
+        this.onClick(this.equipmentForge!, this.forgeEquipment);
+        this.onClick(this.equipmentBulk!, this.requestBulkEquipment);
+        this.onClick(this.jewelMinus!, () => this.setJewelCount(this.jewelCount - 1));
+        this.onClick(this.jewelPlus!, () => this.setJewelCount(this.jewelCount + 1));
+        this.onClick(this.jewelForge!, this.forgeJewel);
+        this.onClick(this.jewelBulk!, this.previewJewelBulk);
+        this.onClick(this.jewelSource!, this.openJewelSource);
+        this.onClick(this.spiritPick[0], this.chooseSpirit);
+        this.onClick(this.spiritPick[1], this.describeSpiritResult);
+        this.onClick(this.spiritAuto!, this.addSpiritMaterials);
+        this.onClick(this.spiritGuide!, () => void UIManager.instance.openChild(this, SmithSpiritSkillView).catch(() => {}));
+        this.onClick(this.spiritForge!, () => UIManager.instance.toast("精灵合成尚未开放"));
+        this.godPick.forEach(button => this.onClick(button, this.chooseGodEquipment));
+        this.onClick(this.godAuto!, this.chooseGodEquipment);
+        this.onClick(this.godForge!, () => UIManager.instance.toast("神装升星尚未开放"));
+        this.onClick(this.godCatalog!, () => void UIManager.instance.openChild(this, HeroGodEquipmentCatalogView).catch(() => {}));
         this.listenInput(this.equipmentInput!, () => this.setEquipmentCount(this.inputValue(this.equipmentInput!)));
         this.listenInput(this.jewelInput!, () => this.setJewelCount(this.inputValue(this.jewelInput!)));
-        this.ownListener(EventDispatcher.instance.on(BagEvent.BagUpdate, this, this.refresh));
-        this.ownListener(EventDispatcher.instance.on(HeroRosterEvent.Updated, this, this.refresh));
-        this.ownListener(EventDispatcher.instance.on("hero-jewel:updated", this, this.refresh));
-        this.ownListener(EventDispatcher.instance.on("smith:updated", this, this.onSmithUpdated));
+        this.onEvent(BagEvent.BagUpdate, this.refresh);
+        this.onEvent(HeroRosterEvent.Updated, this.refresh);
+        this.onEvent("hero-jewel:updated", this.refresh);
+        this.onEvent("smith:updated", this.onSmithUpdated);
         if (args?.account) {
             this.ownListener(args.account.subscribe(() => this.refresh()));
         }
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, this.fitPanel.bind(this)));
+        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, this.fitFullScreenPanel.bind(this)));
         this.chooseEquipmentSlot(1);
         this.chooseJewelSlot(1);
         this.showTab(args?.tab ? tabs.indexOf(args.tab) : 0);
@@ -241,7 +240,7 @@ export class SmithView extends BaseView<SmithOpenArgs> {
     }
 
     /** 对齐根节点并按设计宽高等比缩放页面。 */
-    private fitPanel(): void {
+    private fitFullScreenPanel(): void {
         const area = ViewportLayoutUtils.fitVisibleRoot(this.node);
         const panel = this.panel!;
         const scale = Math.min(area.width / panel.width, area.height / panel.height);
@@ -269,17 +268,6 @@ export class SmithView extends BaseView<SmithOpenArgs> {
             || this.spiritPick.length !== 2 || this.spiritCells.length !== 2 || this.godPick.length !== 3 || this.godCells.length !== 3) {
             throw new Error(`SmithView.prefab 绑定缺失：${missing?.[0] ?? "页签或素材槽"}`);
         }
-    }
-
-    /** 按钮绑定仅在当前窗口可见期间持有。 */
-    private listen(button: Button, callback: () => void): void {
-        const target = button.node;
-        target.on(Button.EventType.CLICK, callback, this);
-        this.ownListener(() => {
-            if (target.isValid) {
-                target.off(Button.EventType.CLICK, callback, this);
-            }
-        });
     }
 
     /** 结束输入后一次应用数量，防止输入半截数字时重绘键盘字段。 */

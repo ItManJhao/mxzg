@@ -1,7 +1,6 @@
 /** 梦境好友支援窗口。按两个页签展示权威的借用、派遣和自有英雄状态，操作交给 DreamlandController。 */
 import { _decorator, Button, Label, Node, Sprite, SpriteFrame, UITransform } from "cc";
 import { ServerClock } from "../../../core/ServerClock";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
@@ -60,10 +59,10 @@ export class DreamlandSupportView extends BaseView {
             throw new Error("梦境好友支援窗口预制体绑定不完整");
         }
         this.rows.validateBindings();
-        this.listen(this.closeButton, () => this.close());
-        this.tabButtons.forEach((button, index) => this.listen(button, () => this.selectTab(index)));
-        this.ownListener(EventDispatcher.instance.on("dreamland.updated", this, this.paint));
-        this.ownListener(EventDispatcher.instance.on(HeroRosterEvent.Updated, this, this.paint));
+        this.onClick(this.closeButton, () => this.close());
+        this.tabButtons.forEach((button, index) => this.onClick(button, () => this.selectTab(index)));
+        this.onEvent("dreamland.updated", this.paint);
+        this.onEvent(HeroRosterEvent.Updated, this.paint);
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
         this.schedule(this.refreshPeriod, 1);
         this.paint();
@@ -82,17 +81,6 @@ export class DreamlandSupportView extends BaseView {
         const panel = this.panel!;
         const scale = Math.min(1, (visible.width - 22) / panel.width, visible.height / panel.height);
         panel.node.setScale(scale, scale, 1);
-    }
-
-    /** 通过页面生命周期绑定静态按钮，关闭后移除监听。 */
-    private listen(button: Button, action: () => void): void {
-        const node = button.node;
-        node.on(Button.EventType.CLICK, action);
-        this.ownListener(() => {
-            if (node.isValid) {
-                node.off(Button.EventType.CLICK, action);
-            }
-        });
     }
 
     /** 两个页签根据原快照立即换页，候选列表回到开头。 */

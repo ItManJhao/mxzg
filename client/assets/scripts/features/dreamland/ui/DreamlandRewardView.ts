@@ -29,8 +29,8 @@ export class DreamlandRewardView extends BaseView {
             throw new Error("永恒梦境奖励详情绑定不完整");
         }
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => ViewportLayoutUtils.fitVisibleRoot(this.node)));
-        this.bindButton(this.closeButton, () => this.close());
-        this.itemButtons.forEach((button, index) => this.bindButton(button, () => this.openItem(rewardItemIds[index])));
+        this.onClick(this.closeButton, () => this.close());
+        this.itemButtons.forEach((button, index) => this.onClick(button, () => this.openItem(rewardItemIds[index])));
     }
 
     /** 按配置打开产物说明，展示数量1只用于生成物品说明，不付款或授奖。 */
@@ -38,16 +38,5 @@ export class DreamlandRewardView extends BaseView {
         void UIManager.instance.openChild(this, BagInfoView, {
             source: "description", face: { ...BagItemCatalog.face(itemId, 1), typeLine: "梦境产物" },
         }).catch(() => { /* 统一开窗入口反馈异常。 */ });
-    }
-
-    /** 在当前显示期绑定按钮，统一随窗关闭解除。 */
-    private bindButton(button: Button, listener: () => void): void {
-        const node = button.node;
-        node.on(Button.EventType.CLICK, listener);
-        this.ownListener(() => {
-            if (node.isValid) {
-                node.off(Button.EventType.CLICK, listener);
-            }
-        });
     }
 }

@@ -4,13 +4,11 @@
  */
 import { _decorator, Button, Label, Sprite, UITransform } from "cc";
 import { ResManager } from "../../../framework/assets/ResManager";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
 import { UiKitUtils } from "../../../framework/ui/UiKitUtils";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { HeroCatalog } from "../../hero/utils/HeroCatalog";
@@ -75,10 +73,10 @@ export class TowerFloorDetailView extends BaseView<TowerFloorDetailArgs> {
             || this.rewardQuantities.length !== this.rewardButtons.length) {
             throw new Error("幻境之塔楼层详情绑定不完整");
         }
-        this.listen(this.closeButton, () => this.close());
-        this.listen(this.challengeButton, () => this.enterBattle());
-        this.ownListener(EventDispatcher.instance.on("tower.updated", this, () => this.drawStatus()));
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
+        this.onClick(this.closeButton, () => this.close());
+        this.onClick(this.challengeButton, () => this.enterBattle());
+        this.onEvent("tower.updated", () => this.drawStatus());
+        this.bindPanelScale(this.panel!);
         this.titleLabel.string = `第 ${args.floor.floor} 层`;
         this.powerLabel.string = `推荐战力 ${UiKitUtils.formatAmount(args.floor.recommendedPower)}`;
         const enemies = [...args.floor.enemies].sort((first, second) => first.position - second.position);
@@ -97,21 +95,10 @@ export class TowerFloorDetailView extends BaseView<TowerFloorDetailArgs> {
                 ResManager.setSprite(this.rewardFrames[index].node, face.frame);
                 ResManager.setSprite(this.rewardIcons[index].node, [face.icon, face.fallback]);
                 this.rewardQuantities[index].string = UiKitUtils.formatAmount(reward.quantity);
-                this.listen(button, () => this.inspectReward(reward));
+                this.onClick(button, () => this.inspectReward(reward));
             }
         });
         this.drawStatus();
-    }
-
-    /** 只监听详情实际使用的按钮，关窗时解除对应监听。 */
-    private listen(button: Button, callback: () => void): void {
-        const node = button.node;
-        node.on(Button.EventType.CLICK, callback);
-        this.ownListener(() => {
-            if (node.isValid) {
-                node.off(Button.EventType.CLICK, callback);
-            }
-        });
     }
 
     /** 体力补充、层数或请求状态变化后重新判定挑战。 */
@@ -145,13 +132,5 @@ export class TowerFloorDetailView extends BaseView<TowerFloorDetailArgs> {
             source: "description",
             face: BagItemCatalog.face(reward.itemId, reward.quantity),
         }).catch(() => { /* 加载失败由页面管理器反馈。 */ });
-    }
-
-    /** 将整个详情纸面等比适配当前视口。 */
-    private fit(): void {
-        const box = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this.panel!;
-        const scale = Math.min(1, box.width / panel.width, box.height / panel.height);
-        panel.node.setScale(scale, scale, 1);
     }
 }

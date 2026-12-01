@@ -5,11 +5,9 @@
 import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
 import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { ResManager } from "../../../framework/assets/ResManager";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { RolePortraitUtils } from "../../account/utils/RolePortraitUtils";
 import { GoddessPresentationUtils } from "../../goddess/utils/GoddessPresentationUtils";
 import { FormationSlotView } from "../../hero/ui/FormationSlotView";
@@ -87,15 +85,10 @@ export class GuildWarMemberDetailView extends BaseView<GuildWarMemberDetailArgs>
         this.slots.forEach(slot => slot.validateBindings());
         this.opened = true;
         const close = this.closeButton.node;
-        close.on(Button.EventType.CLICK, this.close, this);
-        this.ownListener(() => {
-            if (close.isValid) {
-                close.off(Button.EventType.CLICK, this.close, this);
-            }
-        });
-        this.ownListener(EventDispatcher.instance.on("guild.war.updated", this, this.render));
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
-        this.fit();
+        this.onClick(close, this.close);
+        this.onEvent("guild.war.updated", this.render);
+        this.bindPanelScale(this.panel!, 0.94, 0.75);
+        this.fitPanelScale(this.panel!, 0.94, 0.75);
         GuildWarController.instance.readMemberDetail(args.roleId);
         this.render();
     }
@@ -107,14 +100,6 @@ export class GuildWarMemberDetailView extends BaseView<GuildWarMemberDetailArgs>
         if (this.args) {
             GuildWarController.instance.closeMemberDetail(this.args.roleId);
         }
-    }
-
-    /** 维持角色信息栏与两行阵位的等比布局。 */
-    private fit(): void {
-        const visible = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this.panel!;
-        const scale = Math.min(1, visible.width * 0.94 / panel.width, visible.height * 0.75 / panel.height);
-        panel.node.setScale(scale, scale, 1);
     }
 
     /** 已提交信息更新后绘制资料、静态阵位和冻结女神。 */

@@ -9,12 +9,10 @@ import { ServerClock } from "../../../core/ServerClock";
 import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperContent } from "../../../framework/ui/SuperContent";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import type { GuildDungeonReward, GuildDungeonState } from "../../../platform/Protocol";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemView } from "../../bag/ui/BagItemView";
@@ -147,16 +145,18 @@ export class GuildDungeonView extends BaseView<GuildDungeonViewArgs> {
             throw new Error("公会副本成员或界面绑定缺失");
         }
         this.opened = true;
-        this.bindClick(this.closeButton, () => this.close());
-        this.bindClick(this.challengeButton, () => this.challenge());
-        this.bindClick(this.rulesButton, () => this.openRules());
-        this.bindClick(this.rankingButton, () => this.openRanking("damage"));
-        this.bindClick(this.rankRewardsButton, () => this.openRanking("rewards"));
+        this.onClick(this.closeButton, () => this.close());
+        this.onClick(this.challengeButton, () => this.challenge());
+        this.onClick(this.rulesButton, () => this.openRules());
+        this.onClick(this.rankingButton, () => this.openRanking("damage"));
+        this.onClick(this.rankRewardsButton, () => this.openRanking("rewards"));
         this.bindRewards(this.battleRewards);
         this.bindRewards(this.killRewards);
-        this.ownListener(EventDispatcher.instance.on("guild.dungeon.updated", this, this.render));
-        this.ownListener(EventDispatcher.instance.on("guild.updated", this, this.checkMembership));
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
+        this.onEvent("guild.dungeon.updated", this.render);
+        this.onEvent("guild.updated", this.checkMembership);
+        this.bindPanelScale(this.panel!, 1, 0.9, box => {
+            this.battleBackground!.setContentSize(box.width, box.height);
+        });
         this.schedule(this.refreshAfterReset, 1);
         GuildDungeonController.instance.setVisible(args.guildId);
         this.render();
@@ -176,37 +176,10 @@ export class GuildDungeonView extends BaseView<GuildDungeonViewArgs> {
         this.stopBattle();
     }
 
-    /** 将静态窗口按设计比例适配，在战场状态中铺满视口背景。 */
-    private fit(): void {
-        const box = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this.panel!;
-        const scale = Math.min(1, box.width / panel.width, box.height * 0.9 / panel.height);
-        panel.node.setScale(scale, scale, 1);
-        this.battleBackground!.setContentSize(box.width, box.height);
-    }
-
-    /** 挂载按钮事件并随弹窗关闭解除。 */
-    private bindClick(button: Button, action: () => void): void {
-        const node = button.node;
-        node.on(Button.EventType.CLICK, action);
-        this.ownListener(() => {
-            if (node.isValid) {
-                node.off(Button.EventType.CLICK, action);
-            }
-        });
-    }
-
     /** 绑定奖励格点击，查看详情只使用当前奖品资料。 */
     private bindRewards(list: SuperScroll): void {
         list.validateBindings();
-        const content = list.list.node;
-        content.on(SuperContent.RENDER_ITEM, this.renderReward, this);
-        content.on(SuperContent.SELECT_ITEM, this.inspectReward, this);
-        this.ownListener(() => {
-            if (content.isValid) {
-                content.targetOff(this);
-            }
-        });
+        this.bindScroll(list, this.renderReward, this.inspectReward);
     }
 
     /** 上海午夜后按日界标记补读一次，刷新失败时由玩家发起重试。 */

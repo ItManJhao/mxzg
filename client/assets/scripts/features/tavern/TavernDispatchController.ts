@@ -6,6 +6,7 @@ import { ErrorUtils } from "../../core/ErrorUtils";
 import { RequestIdUtils } from "../../core/RequestIdUtils";
 import { ServerClock } from "../../core/ServerClock";
 import { BaseController } from "../../framework/BaseController";
+import { SerialRequestGate } from "../../framework/SerialRequestGate";
 import { UIManager } from "../../framework/ui/UIManager";
 import { SocketFailure } from "../../platform/GameSocketClient";
 import { Protocol, type ProtocolName, type TavernDispatchReceipt, type TavernDispatchState } from "../../platform/Protocol";
@@ -40,21 +41,15 @@ export class TavernDispatchController extends BaseController {
     /** 酒馆窗口打开时主动查询列表，关窗后仍恢复原写入。 */
     private visible = false;
 
-    /** 同一连接只处理一笔酒馆读写，避免列表和派遣结果交错。 */
-    private inFlight = false;
-
-    /** 已送出但尚无明确结果的操作，重连后重放原编号。 */
-    private pending: DispatchCommand | null = null;
-
-    /** 断线后的写回执可能是历史状态，完成后补读当前货架。 */
-    private reloadAfterReplay = false;
+    /** 串行提交酒馆读写，断线时保留原操作并在重放后补读任务。 */
+    private readonly requests = new SerialRequestGate<DispatchCommand>();
 
     /** 一键领取时尚未提交的任务实例；明确失败、换号或领取完毕后清空。 */
     private readonly claimQueue: string[] = [];
 
     /** 读写、等待恢复或批量领奖期间为真，页面禁用新操作。 */
     public get busy(): boolean {
-        return this.inFlight || this.pending !== null || this.claimQueue.length > 0;
+        return this.requests.busy || this.claimQueue.length > 0;
     }
 
     /** 注入共用认证、恢复与发奖展示入口。 */
@@ -73,7 +68,7 @@ export class TavernDispatchController extends BaseController {
 
     /** 重新鉴权、开窗或跨天后补读任务，关窗后也恢复未完成的批量领取。 */
     public refreshVisible(): void {
-        if (this.visible || this.pending || this.claimQueue.length > 0) {
+        if (this.visible || this.requests.pending || this.claimQueue.length > 0) {
             this.send();
         }
     }
@@ -125,9 +120,7 @@ export class TavernDispatchController extends BaseController {
             case Protocol.TAVERN_DISPATCH_CLAIM: {
                 const receipt = data as TavernDispatchReceipt;
                 model.commit(receipt.state);
-                this.pending = null;
-                reload = this.reloadAfterReplay;
-                this.reloadAfterReplay = false;
+                reload = this.requests.reloadAfterReplay;
                 if (receipt.rewardNotice) {
                     this.rewards?.restore(receipt.rewardNotice as RewardNotice);
                 }
@@ -136,7 +129,7 @@ export class TavernDispatchController extends BaseController {
             default:
                 return;
         }
-        this.inFlight = false;
+        this.requests.complete();
         if (reload && (this.visible || this.claimQueue.length > 0)) {
             this.send();
         } else {
@@ -158,9 +151,7 @@ export class TavernDispatchController extends BaseController {
     /** 换号后撤销上个角色的请求、刷新意图和已读取任务。 */
     protected onResetSession(): void {
         this.visible = false;
-        this.inFlight = false;
-        this.pending = null;
-        this.reloadAfterReplay = false;
+        this.requests.reset();
         this.claimQueue.length = 0;
         TavernDispatchModel.instance.reset();
     }
@@ -176,7 +167,7 @@ export class TavernDispatchController extends BaseController {
         if (!this.isInitialized || !this.visible || this.busy || !TavernDispatchModel.instance.snapshot) {
             return;
         }
-        this.pending = command;
+        this.requests.enqueue(command);
         this.send();
     }
 
@@ -190,10 +181,10 @@ export class TavernDispatchController extends BaseController {
         while (this.claimQueue.length > 0) {
             const taskId = this.claimQueue.shift()!;
             if (tasks.some(task => task.taskId === taskId && task.endsAt > 0 && task.endsAt <= now)) {
-                this.pending = {
+                this.requests.enqueue({
                     name: Protocol.TAVERN_DISPATCH_CLAIM,
                     body: { requestId: RequestIdUtils.create(), taskId },
-                };
+                });
                 this.send();
                 return;
             }
@@ -202,11 +193,10 @@ export class TavernDispatchController extends BaseController {
 
     /** 发送读取或原操作，核对写回执编号后经公共分发入口提交。 */
     private send(): void {
-        if (!this.isInitialized || !this.operations || this.inFlight) {
+        if (!this.isInitialized || !this.operations || !this.requests.begin()) {
             return;
         }
-        const command = this.pending;
-        this.inFlight = true;
+        const command = this.requests.pending;
         this.emit("tavern.dispatch.updated", undefined);
         void this.operations.deliver(command?.name ?? Protocol.TAVERN_DISPATCH_LIST, command?.body ?? {}, frame => {
             if (command && (frame.body as TavernDispatchReceipt)?.requestId !== command.body.requestId) {
@@ -218,14 +208,9 @@ export class TavernDispatchController extends BaseController {
 
     /** 中断时保留原操作和其余领奖项，明确拒绝则停止批量并更新可见窗口。 */
     private onFailure(command: DispatchCommand | null, error: unknown): void {
-        this.inFlight = false;
         const interrupted = error instanceof SocketFailure && error.interrupted;
-        if (interrupted && command) {
-            this.reloadAfterReplay = true;
-        }
+        this.requests.fail(command !== null, interrupted);
         if (!interrupted) {
-            this.pending = null;
-            this.reloadAfterReplay = false;
             this.claimQueue.length = 0;
         }
         this.emit("tavern.dispatch.updated", undefined);

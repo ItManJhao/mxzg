@@ -4,6 +4,7 @@ import { GameLog } from "../../core/GameLog";
 import { RequestIdUtils } from "../../core/RequestIdUtils";
 import { ServerClock } from "../../core/ServerClock";
 import { BaseController } from "../../framework/BaseController";
+import { SerialRequestGate } from "../../framework/SerialRequestGate";
 import { UIManager } from "../../framework/ui/UIManager";
 import { Protocol, type ProtocolName } from "../../platform/Protocol";
 import { ProtocolRouter } from "../../platform/ProtocolRouter";
@@ -37,7 +38,7 @@ export class FriendController extends BaseController {
     /** 主窗口可见时允许显示前台读取失败。 */
     private visible = false;
     /** 最近一次刷新尚未完成的请求身份。 */
-    private reading: object | null = null;
+    private readonly stateRequest = new SerialRequestGate<object>();
     /** 多条推送合并成一次补读，完成后清零。 */
     private dirty = false;
     /** 当前显示的搜索查询，null 表示已关窗。 */
@@ -45,7 +46,7 @@ export class FriendController extends BaseController {
     /** 搜索请求的临时引用，换查询、关窗或换号时失效。 */
     private searchRequest: object | null = null;
     /** 当前操作的业务编号，完成、失败或换号时清除。 */
-    private pendingChange: string | null = null;
+    private readonly changeRequest = new SerialRequestGate<string>();
     /** 日界定时刷新，当前会话结束或换快照时清理。 */
     private timer: ReturnType<typeof setTimeout> | null = null;
 
@@ -57,7 +58,7 @@ export class FriendController extends BaseController {
 
     /** 有关系或礼物操作在途时禁用重复动作。 */
     public get busy(): boolean {
-        return this.pendingChange !== null;
+        return this.changeRequest.busy;
     }
 
     /** 仅主城就绪后预读好友和礼物提示。 */
@@ -128,16 +129,16 @@ export class FriendController extends BaseController {
     /** 提交定向或批量好友操作，赠领时携带玩家看到的日界。 */
     public change(action: FriendAction, targetId?: string): void {
         const state = FriendModel.instance.state;
-        if (!this.operations || !this.ready || !state || this.pendingChange) {
+        if (!this.operations || !this.ready || !state || this.changeRequest.busy) {
             return;
         }
         const requestId = RequestIdUtils.create();
         const giftAction = action.startsWith("SEND") || action.startsWith("CLAIM");
-        this.pendingChange = requestId;
+        this.changeRequest.begin(requestId);
         this.emit("friend.updated", undefined);
         const finish = (): void => {
-            if (this.pendingChange === requestId) {
-                this.pendingChange = null;
+            if (this.changeRequest.pending === requestId) {
+                this.changeRequest.complete();
                 this.emit("friend.updated", undefined);
                 this.readIfNeeded();
             }
@@ -145,7 +146,7 @@ export class FriendController extends BaseController {
         void this.operations.deliver(Protocol.FRIEND_CHANGE, {
             action, requestId, ...(targetId ? { targetId } : {}), resetAt: giftAction ? state.resetAt : 0,
         }, frame => {
-            if (this.pendingChange !== requestId) {
+            if (this.changeRequest.pending !== requestId) {
                 return;
             }
             const receipt = frame.body as FriendChangeResult;
@@ -160,7 +161,7 @@ export class FriendController extends BaseController {
                 this.search(this.currentQuery);
             }
         }, error => {
-            if (this.pendingChange === requestId) {
+            if (this.changeRequest.pending === requestId) {
                 this.dirty = true;
                 UIManager.instance.toast(ErrorUtils.messageOf(error));
             }
@@ -200,9 +201,9 @@ export class FriendController extends BaseController {
     /** 离开角色后清空所有好友状态，拒绝迟到的旧操作。 */
     protected onResetSession(): void {
         this.visible = false;
-        this.reading = null;
+        this.stateRequest.reset();
         this.dirty = false;
-        this.pendingChange = null;
+        this.changeRequest.reset();
         this.closeSearch();
         this.clearTimer();
         FriendModel.instance.setState(null);
@@ -224,26 +225,25 @@ export class FriendController extends BaseController {
 
     /** 查询时令旧快照无法覆盖在途好友操作的结果。 */
     private readIfNeeded(): void {
-        if (!this.ready || !this.operations || this.reading || this.pendingChange || !this.dirty) {
+        const operation = {};
+        if (!this.ready || !this.operations || this.changeRequest.busy || !this.dirty || !this.stateRequest.begin(operation)) {
             return;
         }
         this.dirty = false;
-        const operation = {};
-        this.reading = operation;
         const finish = (): void => {
-            if (this.reading === operation) {
-                this.reading = null;
+            if (this.stateRequest.pending === operation) {
+                this.stateRequest.complete();
                 this.readIfNeeded();
             }
         };
         void this.operations.deliver(Protocol.FRIEND_STATE, {}, frame => {
-            if (this.reading === operation && !this.pendingChange) {
+            if (this.stateRequest.pending === operation && !this.changeRequest.busy) {
                 ProtocolRouter.instance.dispatch(this, frame);
             }
         }, error => {
-            if (this.reading === operation && this.visible) {
+            if (this.stateRequest.pending === operation && this.visible) {
                 UIManager.instance.toast(ErrorUtils.messageOf(error));
-            } else if (this.reading === operation) {
+            } else if (this.stateRequest.pending === operation) {
                 GameLog.shared.classified("MODULE", "warn", "FriendController", ErrorUtils.messageOf(error));
             }
         }).then(finish, finish);

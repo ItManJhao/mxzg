@@ -11,7 +11,6 @@ import { BaseView } from "../../../framework/ui/BaseView";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { BagModel } from "../../bag/BagModel";
 import { BagEvent } from "../../bag/utils/BagEvent";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
@@ -69,20 +68,12 @@ export class RoleRenameView extends BaseView<RoleRenameArgs> {
         }
         const confirm = this.confirmButton.node;
         const close = this.closeButton.node;
-        confirm.on(Button.EventType.CLICK, this.submit, this);
-        close.on(Button.EventType.CLICK, this.close, this);
-        this.ownListener(() => {
-            if (confirm.isValid) {
-                confirm.off(Button.EventType.CLICK, this.submit, this);
-            }
-            if (close.isValid) {
-                close.off(Button.EventType.CLICK, this.close, this);
-            }
-        });
+        this.onClick(confirm, this.submit);
+        this.onClick(close, this.close);
         const events = EventDispatcher.instance;
         this.ownListener(events.on(BagEvent.BagUpdate, this, this.renderCost));
         this.ownListener(events.on(RoleProfileEvent.Renamed, this, this.finish));
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fitPanel()));
+        this.bindPanelScale(this.panel!, 0.94, 0.9);
         this.input.string = "";
         this.renderCost();
     }
@@ -153,13 +144,5 @@ export class RoleRenameView extends BaseView<RoleRenameArgs> {
         if (success) {
             this.close();
         }
-    }
-
-    /** 固定内容使用预制体尺寸，小屏等比适配。 */
-    private fitPanel(): void {
-        const box = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this.panel!;
-        const scale = Math.min(1, box.width * 0.94 / panel.width, box.height * 0.9 / panel.height);
-        panel.node.setScale(scale, scale, 1);
     }
 }

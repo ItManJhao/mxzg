@@ -96,13 +96,13 @@ export class FirstSummonView extends BaseView<void> {
             || this.drawCostIcons.length !== actions.length || this.poolBalances.length !== 3) {
             throw new Error("召唤预制体按钮、价格或余额绑定不完整");
         }
-        this.listen(this.closeButton, () => this.close());
-        this.drawButtons.forEach((button, index) => this.listen(button, () => this.draw(actions[index])));
-        this.listen(this.infoButton, () => SummonInfoView.openFor(this, "rates", this.roster.snapshot.summonDetails));
-        this.listen(this.recommendButton, () => SummonInfoView.openFor(this, "lineups"));
-        this.listen(this.prayerButton, () => SummonInfoView.openFor(this, "prayer", this.roster.snapshot.summonDetails));
-        this.listen(this.pointsButton, () => this.openPointExchange());
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fitPanel()));
+        this.bindOptionalClick(this.closeButton, () => this.close());
+        this.drawButtons.forEach((button, index) => this.bindOptionalClick(button, () => this.draw(actions[index])));
+        this.bindOptionalClick(this.infoButton, () => SummonInfoView.openFor(this, "rates", this.roster.snapshot.summonDetails));
+        this.bindOptionalClick(this.recommendButton, () => SummonInfoView.openFor(this, "lineups"));
+        this.bindOptionalClick(this.prayerButton, () => SummonInfoView.openFor(this, "prayer", this.roster.snapshot.summonDetails));
+        this.bindOptionalClick(this.pointsButton, () => this.openPointExchange());
+        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fitSummonLayout()));
         if (this.portraitHost) {
             BattleSpineService.instance.mountNamedSpine(this.portraitHost, "act", "act", { loop: true });
         }
@@ -111,9 +111,9 @@ export class FirstSummonView extends BaseView<void> {
     /** 监听兑换红点和统一状态，按服务器时钟刷新两个免费单抽。 */
     public onOpen(): void {
         this.isSummonShown = true;
-        this.ownListener(EventDispatcher.instance.on(HeroRosterEvent.Updated, this, this.render));
-        this.ownListener(EventDispatcher.instance.on(HeroRosterEvent.SummonProgress, this, this.render));
-        this.ownListener(EventDispatcher.instance.on(BagEvent.BagUpdate, this, this.render));
+        this.onEvent(HeroRosterEvent.Updated, this.render);
+        this.onEvent(HeroRosterEvent.SummonProgress, this.render);
+        this.onEvent(BagEvent.BagUpdate, this.render);
         if (this.pointsDotAnchor) {
             const binding = RedDotBinding.atAnchor(this.pointsDotAnchor, GameRedDotKey.SUMMON_POINTS);
             this.ownListener(() => binding.dispose());
@@ -134,18 +134,14 @@ export class FirstSummonView extends BaseView<void> {
     }
 
     /** 按钮监听随当前页面释放。 */
-    private listen(button: Button | null, action: () => void): void {
-        const node = button?.node;
-        node?.on(Button.EventType.CLICK, action);
-        this.ownListener(() => {
-            if (node?.isValid) {
-                node.off(Button.EventType.CLICK, action);
-            }
-        });
+    private bindOptionalClick(button: Button | null, action: () => void): void {
+        if (button) {
+            this.onClick(button, action);
+        }
     }
 
     /** 保留顶栏和底栏的空间，按实际可见宽高等比缩放三个召唤池。 */
-    private fitPanel(): void {
+    private fitSummonLayout(): void {
         const box = ViewportLayoutUtils.fitVisibleRoot(this.node);
         const panel = this.panel!;
         const contentHeight = Math.max(1, box.height - 210);

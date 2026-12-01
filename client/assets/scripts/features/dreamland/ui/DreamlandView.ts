@@ -158,32 +158,32 @@ export class DreamlandView extends BaseView<DreamlandViewArgs> {
             throw new Error("永恒梦境预制体绑定不完整");
         }
         this.opened = true;
-        this.listen(this.backButton!, args.backToHall);
-        this.listen(this.battleExitButton!, () => this.endRun());
-        this.listen(this.rewardsButton!, () => this.openRewards());
-        this.listen(this.rulesButton!, () => this.openRules());
-        this.listen(this.supportButton!, () => {
+        this.onClick(this.backButton!, args.backToHall);
+        this.onClick(this.battleExitButton!, () => this.endRun());
+        this.onClick(this.rewardsButton!, () => this.openRewards());
+        this.onClick(this.rulesButton!, () => this.openRules());
+        this.onClick(this.supportButton!, () => {
             void UIManager.instance.openChild(this, DreamlandSupportView, undefined)
                 .catch(() => { /* 统一开窗入口反馈异常。 */ });
         });
-        this.listen(this.rankingButton!, () => {
+        this.onClick(this.rankingButton!, () => {
             void UIManager.instance.openChild(this, DreamlandSocialView, undefined)
                 .catch(() => { /* 统一开窗入口反馈异常。 */ });
         });
-        this.listen(this.challengeButton!, () => this.challenge());
-        this.listen(this.claimButton!, () => this.claimMilestone());
-        this.listen(this.stopButton!, () => this.endRun());
-        this.listen(this.buffCloseButton!, () => this.endRun());
-        this.listen(this.refreshButton!, () => DreamlandController.instance.refreshVisible());
-        this.previewButtons.forEach((button, index) => this.listen(button, () => this.showItem(outsideRewards[index], 1)));
-        this.milestoneItems.forEach((button, index) => this.listen(button, () => {
+        this.onClick(this.challengeButton!, () => this.challenge());
+        this.onClick(this.claimButton!, () => this.claimMilestone());
+        this.onClick(this.stopButton!, () => this.endRun());
+        this.onClick(this.buffCloseButton!, () => this.endRun());
+        this.onClick(this.refreshButton!, () => DreamlandController.instance.refreshVisible());
+        this.previewButtons.forEach((button, index) => this.onClick(button, () => this.showItem(outsideRewards[index], 1)));
+        this.milestoneItems.forEach((button, index) => this.onClick(button, () => {
             const item = this.milestone()?.rewards[index];
             if (item) {
                 this.showItem(item.itemId, item.quantity);
             }
         }));
-        this.buffOptions.forEach((button, index) => this.listen(button, () => this.chooseBuff(index)));
-        this.ownListener(EventDispatcher.instance.on("dreamland.updated", this, this.render));
+        this.buffOptions.forEach((button, index) => this.onClick(button, () => this.chooseBuff(index)));
+        this.onEvent("dreamland.updated", this.render);
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
         this.schedule(this.updateClock, 1);
         DreamlandController.instance.setVisible(true);
@@ -210,17 +210,6 @@ export class DreamlandView extends BaseView<DreamlandViewArgs> {
         const panel = this.panel!;
         const scale = Math.min(1, box.width / panel.width, Math.max(1, box.height - 154) / panel.height);
         panel.node.setScale(scale, scale, 1);
-    }
-
-    /** 当前页面关闭时解绑自己的按钮监听。 */
-    private listen(button: Button, callback: () => void): void {
-        const node = button.node;
-        node.on(Button.EventType.CLICK, callback);
-        this.ownListener(() => {
-            if (node.isValid) {
-                node.off(Button.EventType.CLICK, callback);
-            }
-        });
     }
 
     /** 读取新状态。未播放的确凿战报优先进入演出，返回后显示服务器进度。 */

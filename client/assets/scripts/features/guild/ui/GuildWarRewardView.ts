@@ -4,14 +4,11 @@
  */
 import { _decorator, Button, Label, Node, UITransform } from "cc";
 import { ServerClock } from "../../../core/ServerClock";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperContent } from "../../../framework/ui/SuperContent";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { GuildWarController } from "../GuildWarController";
@@ -51,23 +48,12 @@ export class GuildWarRewardView extends BaseView {
         const template = this.board.list.cellPrefab!.data as Node;
         template.getComponent(GuildWarRewardCell)!.validateBindings();
         this.opened = true;
-        const list = this.board.list.node;
         const close = this.closeButton.node;
-        list.on(SuperContent.RENDER_ITEM, this.renderRow, this);
-        list.on(SuperContent.SELECT_ITEM, this.select, this);
-        close.on(Button.EventType.CLICK, this.close, this);
-        this.ownListener(() => {
-            if (list.isValid) {
-                list.off(SuperContent.RENDER_ITEM, this.renderRow, this);
-                list.off(SuperContent.SELECT_ITEM, this.select, this);
-            }
-            if (close.isValid) {
-                close.off(Button.EventType.CLICK, this.close, this);
-            }
-        });
-        this.ownListener(EventDispatcher.instance.on("guild.war.updated", this, this.render));
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
-        this.fit();
+        this.bindScroll(this.board, this.renderRow, this.select);
+        this.onClick(close, this.close);
+        this.onEvent("guild.war.updated", this.render);
+        this.bindPanelScale(this.panel!, 0.96, 0.85);
+        this.fitPanelScale(this.panel!, 0.96, 0.85);
         GuildWarController.instance.readRewards();
         this.render();
     }
@@ -79,14 +65,6 @@ export class GuildWarRewardView extends BaseView {
         if (this.board?.node.isValid && this.board.content?.isValid) {
             this.board.list.clear();
         }
-    }
-
-    /** 保持三列网格等比例入屏。 */
-    private fit(): void {
-        const size = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this.panel!;
-        const scale = Math.min(1, size.width * 0.96 / panel.width, size.height * 0.85 / panel.height);
-        panel.node.setScale(scale, scale, 1);
     }
 
     /** 按连续槽位投影已打开记录及真实可领奖资格。 */

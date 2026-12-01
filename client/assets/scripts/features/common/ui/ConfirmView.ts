@@ -98,21 +98,10 @@ export class ConfirmView extends BaseView<ConfirmArgs> {
         this.finished = false;
         this.confirmButton.interactable = true;
         this.cancelButton.interactable = args.showCancel !== false;
-        this.listen(this.confirmButton, () => this.finish(true));
+        this.onClick(this.confirmButton, () => this.finish(true));
         if (args.showCancel !== false) {
-            this.listen(this.cancelButton, () => this.finish(false));
+            this.onClick(this.cancelButton, () => this.finish(false));
         }
-    }
-
-    /** 按钮监听归BaseView作用域持有，销毁顺序改变时不访问已失效节点。 */
-    private listen(button: Button, action: () => void): void {
-        const node = button.node;
-        node.on(Button.EventType.CLICK, action);
-        this.ownListener(() => {
-            if (node.isValid) {
-                node.off(Button.EventType.CLICK, action);
-            }
-        });
     }
 
     /** 结束当前意图并先关闭窗口，双击、取消和回调重入均不能交付第二次。 */

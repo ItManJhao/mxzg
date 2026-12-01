@@ -4,6 +4,7 @@ import { GameLog } from "../../core/GameLog";
 import { RequestIdUtils } from "../../core/RequestIdUtils";
 import { ServerClock } from "../../core/ServerClock";
 import { BaseController } from "../../framework/BaseController";
+import { SerialRequestGate } from "../../framework/SerialRequestGate";
 import { UIManager } from "../../framework/ui/UIManager";
 import { Protocol, type ProtocolName } from "../../platform/Protocol";
 import { ProtocolRouter } from "../../platform/ProtocolRouter";
@@ -33,13 +34,13 @@ export class RankingController extends BaseController {
     /** 总览打开时弹出读取错误，未打开时只记录日志。 */
     private visible = false;
     /** 唯一在途总览，失效或换号后清空。 */
-    private overviewRequest: object | null = null;
+    private readonly overviewRequest = new SerialRequestGate<object>();
     /** 榜单详情按类型去重，每个榜只保留一个在途查询。 */
     private readonly detailRequests = new Map<RankingBoardKind, object>();
     /** 当前显示的详情榜，关闭时清除，供重连刷新。 */
     private visibleDetail: RankingBoardKind | null = null;
     /** 尚未完成的主动点赞编号，防止连续提交。 */
-    private pendingLike: string | null = null;
+    private readonly likeRequest = new SerialRequestGate<string>();
     /** 最近一次校验过的服务端日界定时器，换号及退出时清理。 */
     private resetTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -51,7 +52,7 @@ export class RankingController extends BaseController {
 
     /** 是否有点赞正在提交，供所有榜单卡片统一禁用按钮。 */
     public get busy(): boolean {
-        return this.pendingLike !== null;
+        return this.likeRequest.busy;
     }
 
     /** 主城进入后读取入口红点；离开时撤销日界刷新。 */
@@ -131,16 +132,16 @@ export class RankingController extends BaseController {
     public like(kind: RankingBoardKind): void {
         const snapshot = RankingModel.instance.state;
         const board = snapshot?.boards.find(entry => entry.kind === kind);
-        if (!this.operations || !this.ready || !this.unlocked || this.pendingLike || !snapshot || !board?.leader || board.liked) {
+        if (!this.operations || !this.ready || !this.unlocked || this.likeRequest.busy || !snapshot || !board?.leader || board.liked) {
             return;
         }
         const requestId = RequestIdUtils.create();
-        this.pendingLike = requestId;
+        this.likeRequest.begin(requestId);
         this.emit("ranking.updated", undefined);
         let refresh = false;
         const finish = (): void => {
-            if (this.pendingLike === requestId) {
-                this.pendingLike = null;
+            if (this.likeRequest.pending === requestId) {
+                this.likeRequest.complete();
                 this.emit("ranking.updated", undefined);
                 if (refresh) {
                     this.refreshOverview();
@@ -149,14 +150,14 @@ export class RankingController extends BaseController {
         };
         void this.operations.deliver(Protocol.RANKING_LIKE,
             { requestId, kind, targetId: board.leader.id, resetAt: snapshot.resetAt }, frame => {
-                if (this.pendingLike === requestId) {
+                if (this.likeRequest.pending === requestId) {
                     if ((frame.body as RankingLikeReceipt).requestId !== requestId) {
                         throw new Error("点赞回执与本次操作不符");
                     }
                     ProtocolRouter.instance.dispatch(this, frame);
                 }
             }, error => {
-                if (this.pendingLike === requestId) {
+                if (this.likeRequest.pending === requestId) {
                     refresh = true;
                     UIManager.instance.toast(ErrorUtils.messageOf(error));
                 }
@@ -204,22 +205,22 @@ export class RankingController extends BaseController {
 
     /** 合并在途总览，请求只携带当前连接身份。 */
     private refreshOverview(): void {
-        if (!this.operations || !this.ready || !this.unlocked || this.overviewRequest || this.pendingLike) {
+        const operation = {};
+        if (!this.operations || !this.ready || !this.unlocked || this.likeRequest.busy
+                || !this.overviewRequest.begin(operation)) {
             return;
         }
-        const operation = {};
-        this.overviewRequest = operation;
         const finish = (): void => {
-            if (this.overviewRequest === operation) {
-                this.overviewRequest = null;
+            if (this.overviewRequest.pending === operation) {
+                this.overviewRequest.complete();
             }
         };
         void this.operations.deliver(Protocol.RANKING_OVERVIEW, {}, frame => {
-            if (this.overviewRequest === operation && !this.pendingLike) {
+            if (this.overviewRequest.pending === operation && !this.likeRequest.busy) {
                 ProtocolRouter.instance.dispatch(this, frame);
             }
         }, error => {
-            if (this.overviewRequest !== operation) {
+            if (this.overviewRequest.pending !== operation) {
                 return;
             }
             if (this.visible) {
@@ -255,10 +256,10 @@ export class RankingController extends BaseController {
     /** 清理旧角色或已失去访问资格时的查询、点赞和快照。 */
     private clearState(): void {
         this.clearTimer();
-        this.overviewRequest = null;
+        this.overviewRequest.reset();
         this.detailRequests.clear();
         this.visibleDetail = null;
-        this.pendingLike = null;
+        this.likeRequest.reset();
         RankingModel.instance.reset();
         this.emit("ranking.updated", undefined);
     }

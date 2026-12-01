@@ -2,14 +2,11 @@
 import { _decorator, Button, Label, Node, UITransform } from "cc";
 import { DurationUtils } from "../../../core/DurationUtils";
 import { ServerClock } from "../../../core/ServerClock";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperContent } from "../../../framework/ui/SuperContent";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { BagModel } from "../../bag/BagModel";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagEvent } from "../../bag/utils/BagEvent";
@@ -54,21 +51,12 @@ export class ArenaShopView extends BaseView {
             throw new Error("ArenaShopView.prefab 缺少竞技商店绑定");
         }
         this._products.validateBindings();
-        const content = this._products.list.node;
         const close = this._close.node;
-        content.on(SuperContent.RENDER_ITEM, this.renderProduct, this);
-        close.on(Button.EventType.CLICK, this.close, this);
-        this.ownListener(() => {
-            if (content.isValid) {
-                content.targetOff(this);
-            }
-            if (close.isValid) {
-                close.targetOff(this);
-            }
-        });
-        this.ownListener(EventDispatcher.instance.on("arena.updated", this, this.render));
-        this.ownListener(EventDispatcher.instance.on(BagEvent.BagUpdate, this, this.renderBalance));
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
+        this.bindScroll(this._products, this.renderProduct);
+        this.onClick(close, this.close);
+        this.onEvent("arena.updated", this.render);
+        this.onEvent(BagEvent.BagUpdate, this.renderBalance);
+        this.bindPanelScale(this._panel!, 0.96, 0.9);
         this.requestedReset = 0;
         this.schedule(this.tick, 1);
         ArenaController.instance.openShop();
@@ -81,14 +69,6 @@ export class ArenaShopView extends BaseView {
         if (this._products?.content?.isValid) {
             this._products.list.clear();
         }
-    }
-
-    /** 窄视口按整体面板等比适配，列距保留预制体定义。 */
-    private fit(): void {
-        const box = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this._panel!;
-        const scale = Math.min(1, box.width * 0.96 / panel.width, box.height * 0.9 / panel.height);
-        panel.node.setScale(scale, scale, 1);
     }
 
     /** 使用本周服务端货架渲染价格和限购。 */

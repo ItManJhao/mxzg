@@ -4,7 +4,6 @@ import { BaseView } from "../../../framework/ui/BaseView";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
 import { UILayer } from "../../../framework/ui/UILayer";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { SmithItemCell, type SmithItemFace } from "./SmithItemCell";
 
 /** 本次预览的独立展示与确认，关闭后不保留报价回调。 */
@@ -50,21 +49,8 @@ export class SmithComposeView extends BaseView<SmithComposeArgs> {
         this.items.list.setData(rewards, (node, item) => node.getComponent(SmithItemCell)!.show(item));
         this.items.toStart();
         const target = this.confirmButton.node;
-        target.on(Button.EventType.CLICK, this.confirm, this);
-        this.ownListener(() => {
-            if (target.isValid) {
-                target.off(Button.EventType.CLICK, this.confirm, this);
-            }
-        });
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, this.fitPanel.bind(this)));
-    }
-
-    /** 适配窗口可见区，固定面板内部布局仍由预制体控制。 */
-    private fitPanel(): void {
-        const area = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this.panel!;
-        const scale = Math.min(1, area.width * 0.98 / panel.width, area.height * 0.9 / panel.height);
-        panel.node.setScale(scale, scale, 1);
+        this.onClick(target, this.confirm);
+        this.bindPanelScale(this.panel!, 0.98, 0.9);
     }
 
     /** 先关闭确认窗，再提交固定报价，连续点击不会触发同一确认。 */

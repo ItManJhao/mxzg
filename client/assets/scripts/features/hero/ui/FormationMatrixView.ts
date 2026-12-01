@@ -1,11 +1,9 @@
 /** 契约阵型选择窗：展示旧版阵型和普通站位配置，确认只向父页交付草稿意图。 */
 import { _decorator, Button, Label, Node, UITransform } from "cc";
 import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperContent } from "../../../framework/ui/SuperContent";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { FormationMatrixUtils, type FormationMatrixEntry } from "../utils/FormationMatrixUtils";
 import { FormationMatrixCellView } from "./FormationMatrixCellView";
 
@@ -64,26 +62,12 @@ export class FormationMatrixView extends BaseView<FormationMatrixArgs> {
             throw new Error("FormationMatrixCellView.prefab 缺少阵型格或按钮组件");
         }
         cell.validateBindings();
-        const listNode = list.node;
         const closeNode = this.closeButton.node;
         const confirmNode = this.confirmButton.node;
-        listNode.on(SuperContent.RENDER_ITEM, this.renderCell, this);
-        listNode.on(SuperContent.SELECT_ITEM, this.select, this);
-        closeNode.on(Button.EventType.CLICK, this.close, this);
-        confirmNode.on(Button.EventType.CLICK, this.confirm, this);
-        this.ownListener(() => {
-            if (listNode.isValid) {
-                listNode.off(SuperContent.RENDER_ITEM, this.renderCell, this);
-                listNode.off(SuperContent.SELECT_ITEM, this.select, this);
-            }
-            if (closeNode.isValid) {
-                closeNode.off(Button.EventType.CLICK, this.close, this);
-            }
-            if (confirmNode.isValid) {
-                confirmNode.off(Button.EventType.CLICK, this.confirm, this);
-            }
-        });
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fitPanel()));
+        this.bindScroll(this.matrices, this.renderCell, this.select);
+        this.onClick(closeNode, this.close);
+        this.onClick(confirmNode, this.confirm);
+        this.bindPanelScale(this.panel!, 0.96, 0.88);
     }
 
     /** 默认预览父页当前阵型，从已加载配置读取完整列表。 */
@@ -110,14 +94,6 @@ export class FormationMatrixView extends BaseView<FormationMatrixArgs> {
         if (this.matrices?.isValid && this.matrices.content?.isValid) {
             this.matrices.list.setData([]);
         }
-    }
-
-    /** 保持预制体布局，只按当前可见区域统一缩放内容面板。 */
-    private fitPanel(): void {
-        const box = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this.panel!;
-        const scale = Math.min(1, box.width * 0.96 / panel.width, box.height * 0.88 / panel.height);
-        panel.node.setScale(scale, scale, 1);
     }
 
     /** 用展开时的服务端解锁状态和当前选择重绘复用格。 */

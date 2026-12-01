@@ -2,14 +2,11 @@
 import { _decorator, Button, Label, Node, UITransform } from "cc";
 import { DurationUtils } from "../../../core/DurationUtils";
 import { ServerClock } from "../../../core/ServerClock";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperContent } from "../../../framework/ui/SuperContent";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { BagModel } from "../../bag/BagModel";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagEvent } from "../../bag/utils/BagEvent";
@@ -60,22 +57,13 @@ export class GuildShopView extends BaseView<GuildShopArgs> {
             throw new Error("GuildShopView.prefab 缺少公会或窗口绑定");
         }
         this._products.validateBindings();
-        const content = this._products.list.node;
         const close = this._close.node;
-        content.on(SuperContent.RENDER_ITEM, this.renderProduct, this);
-        close.on(Button.EventType.CLICK, this.close, this);
-        this.ownListener(() => {
-            if (content.isValid) {
-                content.targetOff(this);
-            }
-            if (close.isValid) {
-                close.targetOff(this);
-            }
-        });
-        this.ownListener(EventDispatcher.instance.on("guild.shop.updated", this, this.render));
-        this.ownListener(EventDispatcher.instance.on("guild.updated", this, this.render));
-        this.ownListener(EventDispatcher.instance.on(BagEvent.BagUpdate, this, this.renderBalance));
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
+        this.bindScroll(this._products, this.renderProduct);
+        this.onClick(close, this.close);
+        this.onEvent("guild.shop.updated", this.render);
+        this.onEvent("guild.updated", this.render);
+        this.onEvent(BagEvent.BagUpdate, this.renderBalance);
+        this.bindPanelScale(this._panel!, 0.96, 1);
         this.requestedReset = 0;
         this.schedule(this.tick, 1);
         GuildController.instance.setFeatureVisible("shop", true);
@@ -89,14 +77,6 @@ export class GuildShopView extends BaseView<GuildShopArgs> {
         if (this._products?.isValid && this._products.content?.isValid) {
             this._products.list.clear();
         }
-    }
-
-    /** 整个静态面板等比适配并保留两侧外框留白，行列与节点位置保持预制体定义。 */
-    private fit(): void {
-        const box = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this._panel!;
-        const scale = Math.min(1, box.width * 0.96 / panel.width, box.height / panel.height);
-        panel.node.setScale(scale, scale, 1);
     }
 
     /** 公会变更后关闭旧商店，当前货架回包仅刷新可见行。 */

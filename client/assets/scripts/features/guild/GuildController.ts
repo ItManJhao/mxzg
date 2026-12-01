@@ -1,5 +1,6 @@
 /** 公会协议入口，提交玩家操作、接收公会状态，并通知当前页面。 */
 import { BaseController } from "../../framework/BaseController";
+import { SerialRequestGate } from "../../framework/SerialRequestGate";
 import { RedDotManager } from "../../framework/ui/RedDotManager";
 import { UIManager } from "../../framework/ui/UIManager";
 import { SocketFailure } from "../../platform/GameSocketClient";
@@ -51,8 +52,8 @@ export class GuildController extends BaseController {
     private homeReady = false;
     /** 公会大厅可见时为 true，允许查看目录和当前搜索。 */
     private visible = false;
-    /** 保存本次在途操作。空值表示界面可操作，申请成功时按原版给出飘字。 */
-    private pending: "LIST" | GuildChange["action"] | null = null;
+    /** 大厅读取和操作共用一个槽，回执反馈取自发起动作。 */
+    private readonly lobbyRequest = new SerialRequestGate<"LIST" | GuildChange["action"]>();
     /** 请求期间收到变化后，在原操作结束时补看服务器一次。 */
     private refreshQueued = false;
     /** 目录当前的查找条件，仅在显示期用于恢复目录。 */
@@ -76,7 +77,7 @@ export class GuildController extends BaseController {
 
     /** 返回按钮与输入当前是否应等待回包。 */
     public get busy(): boolean {
-        return this.pending !== null;
+        return this.lobbyRequest.busy;
     }
 
     /** 商店在查货架或兑换期间锁定操作。 */
@@ -136,7 +137,7 @@ export class GuildController extends BaseController {
 
     /** 提交新搜索或翻页，目录以服务端结果为准。 */
     public list(query: string, page: number): void {
-        if (this.pending) {
+        if (this.lobbyRequest.busy) {
             return;
         }
         this.query = query.trim();
@@ -154,7 +155,7 @@ export class GuildController extends BaseController {
         if (!this.operations || (!this.visible && !this.canRefreshReminder())) {
             return;
         }
-        if (this.pending) {
+        if (this.lobbyRequest.busy) {
             this.refreshQueued = true;
             return;
         }
@@ -166,7 +167,7 @@ export class GuildController extends BaseController {
 
     /** 使用统一认证通道发送创建、编辑公告、申请、审批或退出。 */
     public change(command: GuildChange): void {
-        if (!this.operations || this.pending) {
+        if (!this.operations || this.lobbyRequest.busy) {
             return;
         }
         this.begin(command.action);
@@ -338,9 +339,10 @@ export class GuildController extends BaseController {
                 return;
             }
             case Protocol.GUILD_CHANGE: {
-                const applied = this.pending === "APPLY";
-                const updatedNotice = this.pending === "UPDATE_NOTICE";
-                const updatedDeputy = this.pending === "SET_DEPUTY" || this.pending === "REMOVE_DEPUTY";
+                const action = this.lobbyRequest.pending;
+                const applied = action === "APPLY";
+                const updatedNotice = action === "UPDATE_NOTICE";
+                const updatedDeputy = action === "SET_DEPUTY" || action === "REMOVE_DEPUTY";
                 const state = data as GuildState;
                 this.setMembership(state.guild?.id);
                 const previous = GuildModel.instance.snapshot;
@@ -418,7 +420,7 @@ export class GuildController extends BaseController {
     protected onResetSession(): void {
         this.visible = false;
         this.homeReady = false;
-        this.pending = null;
+        this.lobbyRequest.reset();
         this.refreshQueued = false;
         this.query = "";
         this.page = 1;
@@ -435,14 +437,14 @@ export class GuildController extends BaseController {
     }
 
     /** 记录已发送的操作，然后通知页面暂时阻止重复点击。 */
-    private begin(action: NonNullable<GuildController["pending"]>): void {
-        this.pending = action;
+    private begin(action: "LIST" | GuildChange["action"]): void {
+        this.lobbyRequest.begin(action);
         this.emit("guild.updated", undefined);
     }
 
     /** 恢复可点击状态，合并请求期间的多个刷新触发。 */
     private finish(): void {
-        this.pending = null;
+        this.lobbyRequest.complete();
         this.emit("guild.updated", undefined);
         if (this.refreshQueued) {
             this.refreshQueued = false;

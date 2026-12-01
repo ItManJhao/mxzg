@@ -3,14 +3,12 @@
  * 内容取自控制器已提交的活动 Model，窗口只决定当前页签及用户选择。
  */
 import { _decorator, Button, Label, Node, UITransform } from "cc";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { SuperContent } from "../../../framework/ui/SuperContent";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import type {
     GuildDungeonReward, GuildWorldBossHistoryEntry, GuildWorldBossOpponent, GuildWorldBossRankKind, GuildWorldBossRankReward,
 } from "../../../platform/Protocol";
@@ -101,11 +99,11 @@ export class GuildWorldBossDetailsView extends BaseView<DetailsArgs> {
                 rewardsOwner.off(SuperContent.SELECT_ITEM, this.inspect, this);
             }
         });
-        this.bind(this.closeButton, () => this.close());
-        this.bind(this.lastButton, () => GuildWorldBossController.instance.loadLast());
-        this.rewardTabs.forEach((tab, index) => this.bind(tab, () => this.selectReward(index)));
-        this.ownListener(EventDispatcher.instance.on("guild.worldboss.updated", this, this.render));
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
+        this.onClick(this.closeButton, () => this.close());
+        this.onClick(this.lastButton, () => GuildWorldBossController.instance.loadLast());
+        this.rewardTabs.forEach((tab, index) => this.onClick(tab, () => this.selectReward(index)));
+        this.onEvent("guild.worldboss.updated", this.render);
+        this.bindPanelScale(this.panel!);
         const controller = GuildWorldBossController.instance;
         switch (args.mode) {
             case "plunder":
@@ -128,25 +126,6 @@ export class GuildWorldBossDetailsView extends BaseView<DetailsArgs> {
                 list.list.clear();
             }
         }
-    }
-
-    /** 窄屏保持纸框比例，父活动界面可继续显示遮罩背景。 */
-    private fit(): void {
-        const viewport = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this.panel!;
-        const scale = Math.min(1, viewport.width / panel.width, viewport.height / panel.height);
-        panel.node.setScale(scale, scale, 1);
-    }
-
-    /** 同一交互的退订随本次窗口打开周期管理。 */
-    private bind(button: Button, action: () => void): void {
-        const node = button.node;
-        node.on(Button.EventType.CLICK, action);
-        this.ownListener(() => {
-            if (node.isValid) {
-                node.off(Button.EventType.CLICK, action);
-            }
-        });
     }
 
     /** 按当前窗口用途显示真正存在的内容；两种奖励页签共用列表。 */

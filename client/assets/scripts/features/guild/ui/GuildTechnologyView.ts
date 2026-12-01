@@ -6,13 +6,11 @@ import { _decorator, AudioSource, Button, Color, Label, Node, Sprite, SpriteFram
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
 import { AudioPreferences } from "../../../config/AudioPreferences";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { UiKitUtils } from "../../../framework/ui/UiKitUtils";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import type { GuildTechnologyBranch } from "../../../platform/Protocol";
 import type { AccountModel } from "../../account/AccountModel";
 import { BagModel } from "../../bag/BagModel";
@@ -138,11 +136,11 @@ export class GuildTechnologyView extends BaseView<GuildTechnologyArgs> {
         this.onClick(this.resetButton, () => this.openReset());
         this.professionButtons.forEach((button, index) => this.onClick(button, () => this.select(index)));
         this.costButtons.forEach((button, index) => this.onClick(button, () => this.showItem(COST_IDS[index])));
-        this.ownListener(EventDispatcher.instance.on("guild.technology.updated", this, this.paint));
-        this.ownListener(EventDispatcher.instance.on("guild.updated", this, this.paint));
-        this.ownListener(EventDispatcher.instance.on(BagEvent.BagUpdate, this, this.paint));
+        this.onEvent("guild.technology.updated", this.paint);
+        this.onEvent("guild.updated", this.paint);
+        this.onEvent(BagEvent.BagUpdate, this.paint);
         this.ownListener(args.account.subscribe(() => this.paint()));
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
+        this.bindPanelScale(this.panel!);
         this.startArrows();
         GuildTechnologyController.instance.setVisible(true);
         this.paint();
@@ -156,25 +154,6 @@ export class GuildTechnologyView extends BaseView<GuildTechnologyArgs> {
         }
         this.stopEffects();
         this.displayedBranch = null;
-    }
-
-    /** 原 660 × 880 的纸面缩放后保留边框，内部节点坐标由预制体决定。 */
-    private fit(): void {
-        const box = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this.panel!;
-        const scale = Math.min(1, box.width / panel.width, box.height / panel.height);
-        panel.node.setScale(scale, scale, 1);
-    }
-
-    /** 用窗口生命周期统一撤销该次按钮监听。 */
-    private onClick(button: Button, action: () => void): void {
-        const node = button.node;
-        node.on(Button.EventType.CLICK, action);
-        this.ownListener(() => {
-            if (node.isValid) {
-                node.off(Button.EventType.CLICK, action);
-            }
-        });
     }
 
     /** 让每条边的方向箭头循环移动，与当前职业进度和重置无关。 */

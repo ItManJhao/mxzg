@@ -1,14 +1,11 @@
 /** 独立通关奖励窗口：沿旧目录与服务器资格展示，由主线作为子窗打开，资产变更交应用。 */
 import { _decorator, Button, Node, UITransform } from "cc";
 import { GameConfig } from "../../../config/GameConfig";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperContent } from "../../../framework/ui/SuperContent";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { MainChapterController } from "../MainChapterController";
@@ -49,23 +46,19 @@ export class ChapterClearRewardView extends BaseView {
         this.config = ChapterClearRewardUtils.config(GameConfig.instance.getFileByPath("config/firstrewardchapter"));
         this.chapters.validateBindings();
         const content = this.chapters.list.node;
-        content.on(SuperContent.RENDER_ITEM, this.paint, this);
+        this.bindScroll(this.chapters, this.paint);
         content.on(ChapterClearRewardCell.ACTION, this.perform, this);
         content.on(ChapterClearRewardCell.ITEM, this.inspect, this);
         const close = this.closeButton.node;
-        close.on(Button.EventType.CLICK, this.close, this);
+        this.onClick(close, this.close);
         this.ownListener(() => {
-            if (close.isValid) {
-                close.off(Button.EventType.CLICK, this.close, this);
-            }
             if (content.isValid) {
-                content.off(SuperContent.RENDER_ITEM, this.paint, this);
                 content.off(ChapterClearRewardCell.ACTION, this.perform, this);
                 content.off(ChapterClearRewardCell.ITEM, this.inspect, this);
             }
         });
-        this.ownListener(EventDispatcher.instance.on(MainChapterController.Updated, this, this.render));
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
+        this.onEvent(MainChapterController.Updated, this.render);
+        this.bindPanelScale(this.panel!, 1, 0.84);
         this.render();
         this.chapters.toStart();
     }
@@ -77,14 +70,6 @@ export class ChapterClearRewardView extends BaseView {
         if (this.chapters?.isValid && this.chapters.content?.isValid) {
             this.chapters.list.clear();
         }
-    }
-
-    /** 纸面最多铺满竖屏宽度，短屏维持高度上限；内部几何由预制体维护。 */
-    private fit(): void {
-        const box = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this.panel!;
-        const scale = Math.min(1, box.width / panel.width, box.height * 0.84 / panel.height);
-        panel.node.setScale(scale, scale, 1);
     }
 
     /** 用服务器资格和当前按钮状态刷新可视行，保留纵向滚动位。 */

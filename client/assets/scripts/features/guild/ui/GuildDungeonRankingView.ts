@@ -4,14 +4,12 @@
  */
 import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
 import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import type { GuildDungeonReward } from "../../../platform/Protocol";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
@@ -66,11 +64,11 @@ export class GuildDungeonRankingView extends BaseView<{ mode: GuildDungeonRankin
             || !this.reportButton || [this.podiumSlots, this.podiumAvatars, this.podiumNames].some(rows => rows.length !== 3)) {
             throw new Error("公会副本排名预制体绑定缺失");
         }
-        this.bindClick(this.closeButton, () => this.close());
-        this.bindClick(this.rewardCloseButton, () => this.close());
-        this.bindClick(this.reportButton, () => this.openReport());
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
-        this.ownListener(EventDispatcher.instance.on("guild.dungeon.updated", this, this.render));
+        this.onClick(this.closeButton, () => this.close());
+        this.onClick(this.rewardCloseButton, () => this.close());
+        this.onClick(this.reportButton, () => this.openReport());
+        this.bindPanelScale(this.args?.mode === "damage" ? this.panel! : this.rewardPanel!, 1, 0.88);
+        this.onEvent("guild.dungeon.updated", this.render);
         for (const list of [this.damage, this.own, this.rewardTiers]) {
             list.validateBindings();
             list.toStart();
@@ -91,25 +89,6 @@ export class GuildDungeonRankingView extends BaseView<{ mode: GuildDungeonRankin
                 list.list.clear();
             }
         }
-    }
-
-    /** 子窗按预制体设计比例适配有限高宽。 */
-    private fit(): void {
-        const box = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this.args?.mode === "damage" ? this.panel! : this.rewardPanel!;
-        const scale = Math.min(1, box.width / panel.width, box.height * 0.88 / panel.height);
-        panel.node.setScale(scale, scale, 1);
-    }
-
-    /** 按钮仅在本窗口存续期间接收点击。 */
-    private bindClick(button: Button, click: () => void): void {
-        const node = button.node;
-        node.on(Button.EventType.CLICK, click);
-        this.ownListener(() => {
-            if (node.isValid) {
-                node.off(Button.EventType.CLICK, click);
-            }
-        });
     }
 
     /** 只渲染当前主窗所属首领的数据；普通刷新保留列表位置。 */

@@ -1,13 +1,10 @@
 /** 邮件阅读弹窗，使用原版正文、信封图和附件格。收到权威已读回包后才显示正文。 */
 import { _decorator, Button, Label, Node, ScrollView, Sprite, SpriteFrame, UITransform } from "cc";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperContent } from "../../../framework/ui/SuperContent";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemView } from "../../bag/ui/BagItemView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
@@ -71,19 +68,12 @@ export class MailDetailView extends BaseView<MailDetailArgs> {
         this.attachments!.validateBindings();
         this.currentId = args.id;
         this.renderedBody = null;
-        this.bind(this.closeButton!, this.close);
-        this.bind(this.claimButton!, this.claim);
-        this.bind(this.deleteButton!, this.delete);
-        const content = this.attachments!.list.node;
-        content.on(SuperContent.RENDER_ITEM, this.paintAttachment, this);
-        content.on(SuperContent.SELECT_ITEM, this.inspectAttachment, this);
-        this.ownListener(() => {
-            if (content.isValid) {
-                content.targetOff(this);
-            }
-        });
-        this.ownListener(EventDispatcher.instance.on("mail.updated", this, this.paint));
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
+        this.onClick(this.closeButton!, this.close);
+        this.onClick(this.claimButton!, this.claim);
+        this.onClick(this.deleteButton!, this.delete);
+        this.bindScroll(this.attachments!, this.paintAttachment, this.inspectAttachment);
+        this.onEvent("mail.updated", this.paint);
+        this.bindPanelScale(this.panel!);
         this.paint();
         void MailController.instance.open(args.id).then(loaded => {
             if (!loaded && this.currentId === args.id && !MailModel.instance.detailFor(args.id)) {
@@ -99,25 +89,6 @@ export class MailDetailView extends BaseView<MailDetailArgs> {
         if (this.attachments?.content?.isValid) {
             this.attachments.list.clear();
         }
-    }
-
-    /** 接入预制体按钮并在页面释放时解除监听。 */
-    private bind(button: Button, callback: () => void): void {
-        const node = button.node;
-        node.on(Button.EventType.CLICK, callback, this);
-        this.ownListener(() => {
-            if (node.isValid) {
-                node.off(Button.EventType.CLICK, callback, this);
-            }
-        });
-    }
-
-    /** 详情页保持固定构图，窄屏按视口统一缩放。 */
-    private fit(): void {
-        const viewport = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this.panel!;
-        const scale = Math.min(1, viewport.width / panel.width, viewport.height / panel.height);
-        panel.node.setScale(scale, scale, 1);
     }
 
     /** 同步正文和附件状态，删除后自动离开失效详情。 */

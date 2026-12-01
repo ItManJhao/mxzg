@@ -8,7 +8,6 @@ import { GConfig } from "../../../config/GConfig";
 import { GameLog } from "../../../core/GameLog";
 import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperContent } from "../../../framework/ui/SuperContent";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
@@ -125,15 +124,7 @@ export class HeroListView extends BaseView {
         }
         this.validateBindings();
         this.closed = false;
-        const listNode = this.heroScroll!.list.node;
-        listNode.on(SuperContent.RENDER_ITEM, this.onRender, this);
-        listNode.on(SuperContent.SELECT_ITEM, this.onSelect, this);
-        this.ownListener(() => {
-            if (listNode.isValid) {
-                listNode.off(SuperContent.RENDER_ITEM, this.onRender, this);
-                listNode.off(SuperContent.SELECT_ITEM, this.onSelect, this);
-            }
-        });
+        this.bindScroll(this.heroScroll!, this.onRender, this.onSelect);
         EventDispatcher.instance.on(HeroRosterEvent.Updated, this, this.refresh);
         this.bindButtons();
         this.showCharacter();
@@ -203,12 +194,7 @@ export class HeroListView extends BaseView {
         label.string = action;
         const onClick = () => UIManager.instance.toast(tip.atom === "act_daily_gift" ? "每日礼包暂未开放" : "该入口暂未开放");
         const node = button.node;
-        node.on(Button.EventType.CLICK, onClick);
-        this.ownListener(() => {
-            if (node.isValid) {
-                node.off(Button.EventType.CLICK, onClick);
-            }
-        });
+        this.onClick(node, onClick);
     }
 
     /** 显示当前页签、元素和列表，以真实名册判断图鉴灰态。 */
@@ -335,12 +321,7 @@ export class HeroListView extends BaseView {
                 return;
             }
             const node = button.node;
-            node.on(Button.EventType.CLICK, action);
-            this.ownListener(() => {
-                if (node.isValid) {
-                    node.off(Button.EventType.CLICK, action);
-                }
-            });
+            this.onClick(node, action);
         };
         bind(this.lineupButton, () => {
             void UIManager.instance.openChild(this, FormationView, { complete: () => {} })

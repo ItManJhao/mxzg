@@ -4,12 +4,10 @@ import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
 import { EntryGateUtils } from "../../../config/EntryGateUtils";
 import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperContent } from "../../../framework/ui/SuperContent";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import type { AccountModel, AccountState } from "../../account/AccountModel";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
@@ -75,16 +73,8 @@ export class DungeonHallView extends BaseView<DungeonHallArgs> {
             throw new Error("副本大厅缺少角色快照或预制体绑定");
         }
         this.shownLevel = 0;
-        const content = this._list.list.node;
-        content.on(SuperContent.RENDER_ITEM, this.renderCard, this);
-        content.on(SuperContent.SELECT_ITEM, this.selectCard, this);
-        this.ownListener(() => {
-            if (content.isValid) {
-                content.off(SuperContent.RENDER_ITEM, this.renderCard, this);
-                content.off(SuperContent.SELECT_ITEM, this.selectCard, this);
-            }
-        });
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fitPanel()));
+        this.bindScroll(this._list, this.renderCard, this.selectCard);
+        this.bindPanelScale(this._panel!);
         this.ownListener(model.subscribe(state => this.render(state)));
         this.render(model.snapshot);
     }
@@ -159,13 +149,5 @@ export class DungeonHallView extends BaseView<DungeonHallArgs> {
         }).catch(() => {
             // 失败提示由统一开窗入口处理，切页取消时直接关闭。
         });
-    }
-
-    /** 将背景与根铺满画布，保持入口卡片比例并留出常驻导航位置。 */
-    private fitPanel(): void {
-        const box = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this._panel!;
-        const scale = Math.min(1, box.width / panel.width, box.height / panel.height);
-        panel.node.setScale(scale, scale, 1);
     }
 }

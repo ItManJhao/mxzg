@@ -1,13 +1,10 @@
 /** 主城信箱。保留正式服空列表构图，以真实索引驱动滚动和批量操作。 */
 import { _decorator, Button, Node, UITransform } from "cc";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperContent } from "../../../framework/ui/SuperContent";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { MailController } from "../MailController";
 import { MailModel } from "../MailModel";
 import type { MailEntry } from "../data/MailData";
@@ -51,19 +48,12 @@ export class MailView extends BaseView {
         }
         this.list.validateBindings();
         this.observing = true;
-        this.bind(this.closeButton, this.close);
-        this.bind(this.deleteReadButton, this.deleteRead);
-        this.bind(this.claimAllButton, this.claimAll);
-        const content = this.list.list.node;
-        content.on(SuperContent.RENDER_ITEM, this.paintCell, this);
-        content.on(SuperContent.SELECT_ITEM, this.showDetail, this);
-        this.ownListener(() => {
-            if (content.isValid) {
-                content.targetOff(this);
-            }
-        });
-        this.ownListener(EventDispatcher.instance.on("mail.updated", this, this.paint));
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
+        this.onClick(this.closeButton, this.close);
+        this.onClick(this.deleteReadButton, this.deleteRead);
+        this.onClick(this.claimAllButton, this.claimAll);
+        this.bindScroll(this.list, this.paintCell, this.showDetail);
+        this.onEvent("mail.updated", this.paint);
+        this.bindPanelScale(this.panel!);
         MailController.instance.setVisible(true);
         this.paint();
     }
@@ -77,25 +67,6 @@ export class MailView extends BaseView {
         if (this.list?.content?.isValid) {
             this.list.list.clear();
         }
-    }
-
-    /** 将 Prefab 按钮接到本界面操作，并在父页面关闭后安全解绑。 */
-    private bind(button: Button, callback: () => void): void {
-        const node = button.node;
-        node.on(Button.EventType.CLICK, callback, this);
-        this.ownListener(() => {
-            if (node.isValid) {
-                node.off(Button.EventType.CLICK, callback, this);
-            }
-        });
-    }
-
-    /** 按视口保持窗口原比例。 */
-    private fit(): void {
-        const viewport = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this.panel!;
-        const scale = Math.min(1, viewport.width / panel.width, viewport.height / panel.height);
-        panel.node.setScale(scale, scale, 1);
     }
 
     /** 使用服务器数据重绘信箱，提交期间避免重复点击。 */

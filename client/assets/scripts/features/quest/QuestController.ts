@@ -7,6 +7,7 @@ import { GameLog } from "../../core/GameLog";
 import { RequestIdUtils } from "../../core/RequestIdUtils";
 import { ServerClock } from "../../core/ServerClock";
 import { BaseController } from "../../framework/BaseController";
+import { SerialRequestGate } from "../../framework/SerialRequestGate";
 import { UIManager } from "../../framework/ui/UIManager";
 import { Protocol, type ProtocolName } from "../../platform/Protocol";
 import { ProtocolRouter } from "../../platform/ProtocolRouter";
@@ -36,9 +37,9 @@ export class QuestController extends BaseController {
     /** 查询需要再读一遍时置位，合并同次玩法动作产生的多条失效通知。 */
     private dirty = false;
     /** 当前在途查询，由发起回调持有同一引用，换号时清除。 */
-    private loading: object | null = null;
+    private readonly listRequest = new SerialRequestGate<object>();
     /** 当前在途领取的业务编号，成功、失败或换号后清除。 */
-    private pendingClaim: string | null = null;
+    private readonly claimRequest = new SerialRequestGate<string>();
     /** 当日任务刷新定时器，任务状态变化或离开角色后撤销。 */
     private resetTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -50,7 +51,7 @@ export class QuestController extends BaseController {
 
     /** 当前存在领取请求，供窗口禁用重复点击。 */
     public get busy(): boolean {
-        return this.pendingClaim !== null;
+        return this.claimRequest.busy;
     }
 
     /** 主城准备好后获取红点所需状态；退出时结束当日定时器。 */
@@ -122,8 +123,8 @@ export class QuestController extends BaseController {
     protected onResetSession(): void {
         this.visible = false;
         this.dirty = false;
-        this.loading = null;
-        this.pendingClaim = null;
+        this.listRequest.reset();
+        this.claimRequest.reset();
         this.clearResetTimer();
         QuestModel.instance.update(null);
         this.emit("quest.updated", undefined);
@@ -138,24 +139,23 @@ export class QuestController extends BaseController {
 
     /** 查询回包属于当前操作才提交；领取中收到的较早列表由领取回执覆盖。 */
     private loadIfNeeded(): void {
-        if (!this.ready || !this.dirty || this.loading || this.pendingClaim || !this.operations) {
+        const operation = {};
+        if (!this.ready || !this.dirty || this.claimRequest.busy || !this.operations || !this.listRequest.begin(operation)) {
             return;
         }
         this.dirty = false;
-        const operation = {};
-        this.loading = operation;
         const finish = (): void => {
-            if (this.loading === operation) {
-                this.loading = null;
+            if (this.listRequest.pending === operation) {
+                this.listRequest.complete();
                 this.loadIfNeeded();
             }
         };
         void this.operations.deliver(Protocol.QUEST_LIST, {}, frame => {
-            if (this.loading === operation && !this.pendingClaim) {
+            if (this.listRequest.pending === operation && !this.claimRequest.busy) {
                 ProtocolRouter.instance.dispatch(this, frame);
             }
         }, error => {
-            if (this.loading === operation) {
+            if (this.listRequest.pending === operation) {
                 if (this.visible) {
                     UIManager.instance.toast(ErrorUtils.messageOf(error));
                 } else {
@@ -168,16 +168,16 @@ export class QuestController extends BaseController {
     /** 执行一次服务端领取，回执与本次编号匹配才刷新任务和通用奖励。 */
     private async claim(kind: "DAILY" | "ACHIEVEMENT" | "MILESTONE", id: number): Promise<boolean> {
         const snapshot = QuestModel.instance.snapshot;
-        if (!this.ready || !this.operations || this.pendingClaim || !snapshot) {
+        if (!this.ready || !this.operations || this.claimRequest.busy || !snapshot) {
             return false;
         }
         const requestId = RequestIdUtils.create();
-        this.pendingClaim = requestId;
+        this.claimRequest.begin(requestId);
         this.emit("quest.updated", undefined);
         let completed = false;
         try {
             await this.operations.deliver(Protocol.QUEST_CLAIM, { requestId, kind, id, resetAt: snapshot.resetAt }, frame => {
-                if (this.pendingClaim === requestId) {
+                if (this.claimRequest.pending === requestId) {
                     if ((frame.body as QuestClaimReceipt).requestId !== requestId) {
                         throw new Error("任务领取回执与本次请求不符");
                     }
@@ -185,14 +185,14 @@ export class QuestController extends BaseController {
                     completed = true;
                 }
             }, error => {
-                if (this.pendingClaim === requestId) {
+                if (this.claimRequest.pending === requestId) {
                     UIManager.instance.toast(ErrorUtils.messageOf(error));
                     this.dirty = true;
                 }
             });
         } finally {
-            if (this.pendingClaim === requestId) {
-                this.pendingClaim = null;
+            if (this.claimRequest.pending === requestId) {
+                this.claimRequest.complete();
                 this.emit("quest.updated", undefined);
                 this.loadIfNeeded();
             }

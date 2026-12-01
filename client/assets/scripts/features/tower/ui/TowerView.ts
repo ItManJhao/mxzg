@@ -3,9 +3,7 @@ import { _decorator, AudioSource, Button, Label, Node, UITransform, Vec2 } from 
 import { AudioPreferences } from "../../../config/AudioPreferences";
 import { ServerClock } from "../../../core/ServerClock";
 import { ResManager } from "../../../framework/assets/ResManager";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperContent } from "../../../framework/ui/SuperContent";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
@@ -98,21 +96,14 @@ export class TowerView extends BaseView {
         }
         this.floors.validateBindings();
         this.playback = new SettledBattlePlayback(this, this.battleHost, "幻境之塔", () => this.finishBattle());
-        this.listen(this.backButton, () => this.close());
-        this.listen(this.rulesButton, () => this.showRules());
-        this.listen(this.refreshButton, () => TowerController.instance.refreshVisible());
-        this.listen(this.milestoneButton, () => this.showMilestone());
-        this.listen(this.formationButton, () => this.openFormation());
-        this.rewardButtons.forEach((button, index) => this.listen(button, () => this.inspectReward(index)));
-        const content = this.floors.list.node;
-        content.on(SuperContent.RENDER_ITEM, this.renderFloor, this);
-        content.on(SuperContent.SELECT_ITEM, this.selectFloor, this);
-        this.ownListener(() => {
-            if (content.isValid) {
-                content.targetOff(this);
-            }
-        });
-        this.ownListener(EventDispatcher.instance.on("tower.updated", this, this.render));
+        this.onClick(this.backButton, () => this.close());
+        this.onClick(this.rulesButton, () => this.showRules());
+        this.onClick(this.refreshButton, () => TowerController.instance.refreshVisible());
+        this.onClick(this.milestoneButton, () => this.showMilestone());
+        this.onClick(this.formationButton, () => this.openFormation());
+        this.rewardButtons.forEach((button, index) => this.onClick(button, () => this.inspectReward(index)));
+        this.bindScroll(this.floors, this.renderFloor, this.selectFloor);
+        this.onEvent("tower.updated", this.render);
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
         this.schedule(this.updateTime, 1);
         AudioPreferences.playMusic(this.lobbyMusic);
@@ -142,17 +133,6 @@ export class TowerView extends BaseView {
         const panel = this.panel!;
         const scale = Math.min(1, box.width / panel.width, Math.max(1, box.height - 170) / panel.height);
         panel.node.setScale(scale, scale, 1);
-    }
-
-    /** 当前有效页面绑定按钮，销毁过程只清理仍有效的节点。 */
-    private listen(button: Button, callback: () => void): void {
-        const node = button.node;
-        node.on(Button.EventType.CLICK, callback);
-        this.ownListener(() => {
-            if (node.isValid) {
-                node.off(Button.EventType.CLICK, callback);
-            }
-        });
     }
 
     /** 冻结播放期间保留原战报，其他时间绘制层数、次数和可领档数。 */

@@ -7,11 +7,9 @@ import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperContent } from "../../../framework/ui/SuperContent";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { BagEvent } from "../../bag/utils/BagEvent";
 import { HeroRosterEvent } from "../utils/HeroRosterEvent";
 
@@ -68,29 +66,17 @@ export class HeroGrowthPickerView extends BaseView<PickerArgs> {
             throw new Error("培养选择窗预制体绑定缺失");
         }
         this.titleLabel.string = args.title;
-        const list = this.list.list.node;
         const close = this.closeButton.node;
         const remove = this.equippedRow.getChildByName("ActionButton")!;
-        list.on(SuperContent.RENDER_ITEM, this.paint, this);
-        list.on(SuperContent.SELECT_ITEM, this.onChoice, this);
-        close.on(Button.EventType.CLICK, this.close, this);
-        remove.on(Button.EventType.CLICK, this.onCurrent, this);
+        this.bindScroll(this.list, this.paint, this.onChoice);
+        this.onClick(close, this.close);
+        this.onClick(remove, this.onCurrent);
         EventDispatcher.instance.on(BagEvent.BagUpdate, this, this.refresh);
         EventDispatcher.instance.on(HeroRosterEvent.Updated, this, this.refresh);
         this.ownListener(() => {
-            if (list.isValid) {
-                list.off(SuperContent.RENDER_ITEM, this.paint, this);
-                list.off(SuperContent.SELECT_ITEM, this.onChoice, this);
-            }
-            if (close.isValid) {
-                close.off(Button.EventType.CLICK, this.close, this);
-            }
-            if (remove.isValid) {
-                remove.off(Button.EventType.CLICK, this.onCurrent, this);
-            }
             EventDispatcher.instance.offTarget(this);
         });
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fitPanel()));
+        this.bindPanelScale(this.panel!, 0.94, 0.9);
         this.refresh();
         this.list.toStart();
     }
@@ -144,13 +130,5 @@ export class HeroGrowthPickerView extends BaseView<PickerArgs> {
         if (current) {
             this.onChoice(current);
         }
-    }
-
-    /** 窄屏缩放沿用普通装备选择窗的可见区比例。 */
-    private fitPanel(): void {
-        const box = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this.panel!;
-        const scale = Math.min(1, box.width * 0.94 / panel.width, box.height * 0.90 / panel.height);
-        panel.node.setScale(scale, scale, 1);
     }
 }

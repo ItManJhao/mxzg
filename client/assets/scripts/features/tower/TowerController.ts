@@ -1,6 +1,7 @@
 /** 幻境之塔的认证协议入口。保存专用阵容和结算后提交塔状态，背包与角色仍使用统一资产快照。 */
 import { RequestIdUtils } from "../../core/RequestIdUtils";
 import { BaseController } from "../../framework/BaseController";
+import { SerialRequestGate } from "../../framework/SerialRequestGate";
 import { UIManager } from "../../framework/ui/UIManager";
 import { SocketFailure } from "../../platform/GameSocketClient";
 import { Protocol, type AuthenticatedGameProtocol, type ProtocolName } from "../../platform/Protocol";
@@ -49,12 +50,15 @@ export class TowerController extends BaseController {
     private rewards: Pick<RewardBinding, "restoreActual"> | null = null;
     /** 塔页面显示时可以主动刷新并接管当前挑战结果。 */
     private visible = false;
-    /** 等待当前操作回包时为 true，完成或失败后允许新操作。 */
-    public busy = false;
-    /** 断线未知结果保持不变，收到明确结果或切换身份后清空。 */
-    private command: TowerCommand | null = null;
+    /** 串行读取和写入，断线保留原挑战、扫荡和领奖命令。 */
+    private readonly requests = new SerialRequestGate<TowerCommand>();
     /** 当前编辑窗口的专用阵容保存回调，收到结果后释放。 */
     private saved: ((success: boolean) => void) | null = null;
+
+    /** 等待当前操作回包时为 true，断线后允许尝试恢复。 */
+    public get busy(): boolean {
+        return this.requests.inFlight;
+    }
 
     /** 注入现有的认证通道和奖励展示。 */
     public configure(operations: AccountOperations, rewards: Pick<RewardBinding, "restoreActual">): void {
@@ -75,13 +79,13 @@ export class TowerController extends BaseController {
         if (!this.visible || this.busy) {
             return;
         }
-        const command = this.command;
+        const command = this.requests.pending;
         this.send(command?.protocol ?? Protocol.TOWER_STATE, command?.body ?? {});
     }
 
     /** 向服务端保存独立塔阵容；当前状态随响应一起返回。 */
     public saveFormation(draft: Omit<FormationSaveRequest, "requestId">, saved: (success: boolean) => void): void {
-        if (this.busy || this.command) {
+        if (this.requests.busy) {
             saved(false);
             return;
         }
@@ -114,8 +118,7 @@ export class TowerController extends BaseController {
         }
         const saved = this.saved;
         this.saved = null;
-        this.command = null;
-        this.busy = false;
+        this.requests.complete();
         saved?.(true);
         this.emit("tower.updated", undefined);
     }
@@ -131,8 +134,7 @@ export class TowerController extends BaseController {
     /** 账号切换由应用统一通知，清理旧操作和塔进度。 */
     protected onResetSession(): void {
         this.visible = false;
-        this.busy = false;
-        this.command = null;
+        this.requests.reset();
         this.saved = null;
         TowerModel.instance.reset();
     }
@@ -149,24 +151,23 @@ export class TowerController extends BaseController {
         action: TowerCommand["action"],
         fields: Omit<TowerCommand["body"], "requestId">,
     ): void {
-        if (!this.operations || this.busy || this.command) {
+        if (!this.operations || this.requests.busy) {
             return;
         }
         const body = { ...fields, requestId: RequestIdUtils.create() };
-        this.command = { protocol, action, body };
+        this.requests.enqueue({ protocol, action, body });
         this.send(protocol, body);
     }
 
     /** 认证交付前核对原请求号、动作及目标楼层或领奖档位。 */
     private send(protocol: AuthenticatedGameProtocol, body: object): void {
         const operations = this.operations;
-        if (!operations || this.busy) {
+        if (!operations || !this.requests.begin()) {
             return;
         }
-        this.busy = true;
         this.emit("tower.updated", undefined);
         void operations.deliver(protocol, body, frame => {
-            const command = this.command;
+            const command = this.requests.pending;
             if (command) {
                 const receipt = frame.body as TowerReceipt;
                 if (receipt.requestId !== command.body.requestId || receipt.action !== command.action
@@ -205,10 +206,7 @@ export class TowerController extends BaseController {
     /** 确定失败后重新查询，断线等待统一认证恢复或玩家主动确认结果。 */
     private failed(protocol: AuthenticatedGameProtocol, error: unknown): void {
         const interrupted = error instanceof SocketFailure && error.interrupted;
-        if (!interrupted) {
-            this.command = null;
-        }
-        this.busy = false;
+        this.requests.fail(this.requests.pending !== null, interrupted);
         const saved = this.saved;
         this.saved = null;
         saved?.(false);

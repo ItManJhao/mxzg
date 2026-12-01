@@ -1,6 +1,5 @@
 /** 主城排行榜弹窗，展示本服与跨服榜首，点击卡片打开对应的完整榜单。 */
 import { _decorator, Button, Label, Node, UITransform } from "cc";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { RedDotBinding } from "../../../framework/ui/RedDotBinding";
 import { SuperContent } from "../../../framework/ui/SuperContent";
@@ -8,7 +7,6 @@ import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import type { RankingBoard, RankingBoardKind } from "../data/RankingData";
 import { RankingController } from "../RankingController";
 import { RankingModel } from "../RankingModel";
@@ -62,9 +60,9 @@ export class RankingView extends BaseView {
         }
         this.boards.validateBindings();
         this.scopeDots = this.scopeDotAnchors.map(anchor => RedDotBinding.atAnchor(anchor));
-        this.bindClick(this.closeButton, this.close);
-        this.bindClick(this.scopeButtons[0], () => this.selectScope(false));
-        this.bindClick(this.scopeButtons[1], () => this.selectScope(true));
+        this.onClick(this.closeButton, this.close);
+        this.onClick(this.scopeButtons[0], () => this.selectScope(false));
+        this.onClick(this.scopeButtons[1], () => this.selectScope(true));
         const content = this.boards.list.node;
         content.on(SuperContent.SELECT_ITEM, this.showDetail, this);
         content.on(RankingBoardCell.LIKE, this.like, this);
@@ -73,8 +71,8 @@ export class RankingView extends BaseView {
                 content.targetOff(this);
             }
         });
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
-        this.ownListener(EventDispatcher.instance.on("ranking.updated", this, this.render));
+        this.bindPanelScale(this.panel!, 1, 0.9);
+        this.onEvent("ranking.updated", this.render);
         this.cross = false;
         this.open = true;
         RankingController.instance.setVisible(true);
@@ -94,25 +92,6 @@ export class RankingView extends BaseView {
         }
         this.scopeDots.forEach(dot => dot.dispose());
         this.scopeDots = [];
-    }
-
-    /** 单独解绑本窗口点击监听。 */
-    private bindClick(button: Button, action: () => void): void {
-        const node = button.node;
-        node.on(Button.EventType.CLICK, action, this);
-        this.ownListener(() => {
-            if (node.isValid) {
-                node.off(Button.EventType.CLICK, action, this);
-            }
-        });
-    }
-
-    /** 按可视区域统一缩放面板，卡片及选项位置保留在 Prefab。 */
-    private fit(): void {
-        const box = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this.panel!;
-        const scale = Math.min(1, box.width / panel.width, box.height * 0.9 / panel.height);
-        panel.node.setScale(scale, scale, 1);
     }
 
     /** 切换本服或跨服并回到列表顶部，未达到跨服等级时保留当前选项。 */

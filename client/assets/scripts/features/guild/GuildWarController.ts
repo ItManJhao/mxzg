@@ -5,6 +5,7 @@
 import { RequestIdUtils } from "../../core/RequestIdUtils";
 import { ServerClock } from "../../core/ServerClock";
 import { BaseController } from "../../framework/BaseController";
+import { SerialRequestGate } from "../../framework/SerialRequestGate";
 import { UIManager } from "../../framework/ui/UIManager";
 import { SocketFailure } from "../../platform/GameSocketClient";
 import {
@@ -84,10 +85,8 @@ export class GuildWarController extends BaseController {
     private pending: { guildId: string } | null = null;
     /** 自动查询的最早重试时间，单位为服务器 Unix 秒。 */
     private retryAtSeconds = 0;
-    /** 尚未得到确定结果的写入，断线后一直保留到补交或会籍失效。 */
-    private write: GuildWarWrite | null = null;
-    /** 为真表示写入已交给认证通道，防止重叠发送同一个命令。 */
-    private writing = false;
+    /** 布阵、调序和领取共用的写入槽，断线后保留直到补交或会籍失效。 */
+    private readonly writeRequest = new SerialRequestGate<GuildWarWrite>();
     /** 查询期间收到后续刷新要求，收到当前回复后再查一次。 */
     private refreshQueued = false;
     /** 当前打开的路况窗口所看的路号，关闭时为空。 */
@@ -108,7 +107,7 @@ export class GuildWarController extends BaseController {
 
     /** 正读赛程或等待写回执时阻止重复操作。 */
     public get busy(): boolean {
-        return this.pending !== null || this.write !== null;
+        return this.pending !== null || this.writeRequest.busy;
     }
 
     /** 返回本人标识以高亮对应队伍，未登录时为空。 */
@@ -118,7 +117,8 @@ export class GuildWarController extends BaseController {
 
     /** 宝箱盘面尚未返回或本人已有一次领取命令等待确认。 */
     public get rewardBusy(): boolean {
-        return this.detailReads.has(Protocol.GUILD_WAR_REWARDS) || this.write?.name === Protocol.GUILD_WAR_REWARD_CLAIM;
+        return this.detailReads.has(Protocol.GUILD_WAR_REWARDS)
+            || this.writeRequest.pending?.name === Protocol.GUILD_WAR_REWARD_CLAIM;
     }
 
     /** 地图打开时强制读取，关闭时由仍可见的主城入口延续同一快照。 */
@@ -140,10 +140,11 @@ export class GuildWarController extends BaseController {
 
     /** 对于仍属当前公会的中断命令先完成补交，之后读取权威赛程。 */
     public refreshVisible(): void {
-        if (this.write && this.write.body.guildId !== GuildModel.instance.snapshot?.guild?.id) {
+        const write = this.writeRequest.pending;
+        if (write && write.body.guildId !== GuildModel.instance.snapshot?.guild?.id) {
             this.finishWrite(false, false);
         }
-        if (this.write) {
+        if (this.writeRequest.pending) {
             this.sendWrite();
             return;
         }
@@ -162,7 +163,7 @@ export class GuildWarController extends BaseController {
             done(false);
             return;
         }
-        this.write = {
+        this.writeRequest.enqueue({
             name: Protocol.GUILD_WAR_FORMATION_SAVE,
             body: {
                 requestId: RequestIdUtils.create(),
@@ -175,7 +176,7 @@ export class GuildWarController extends BaseController {
                 ...(draft.goddessId === undefined ? {} : { goddessId: draft.goddessId }),
             },
             done,
-        };
+        });
         this.sendWrite();
     }
 
@@ -189,7 +190,7 @@ export class GuildWarController extends BaseController {
             done?.(false);
             return;
         }
-        this.write = {
+        this.writeRequest.enqueue({
             name: Protocol.GUILD_WAR_ORDER_ADJUST,
             body: {
                 requestId: RequestIdUtils.create(),
@@ -201,7 +202,7 @@ export class GuildWarController extends BaseController {
                 sort,
             },
             done,
-        };
+        });
         this.sendWrite();
     }
 
@@ -261,15 +262,15 @@ export class GuildWarController extends BaseController {
     /** 提交当前表明可领取的一个未开启格子，由服务端在同一事务争抢格子。 */
     public claimReward(position: number): void {
         const board = GuildWarModel.instance.rewardState;
-        if (!board || !board.eligible || board.claimed || this.write || this.rewardBusy
+        if (!board || !board.eligible || board.claimed || this.writeRequest.busy || this.rewardBusy
             || board.guildId !== this.visibleGuild || board.claims.some(claim => claim.position === position)
             || position < 1 || position > board.boxCount) {
             return;
         }
-        this.write = {
+        this.writeRequest.enqueue({
             name: Protocol.GUILD_WAR_REWARD_CLAIM,
             body: { requestId: RequestIdUtils.create(), guildId: board.guildId, roundStartSeconds: board.roundStartSeconds, position },
-        };
+        });
         this.sendWrite();
     }
 
@@ -333,7 +334,7 @@ export class GuildWarController extends BaseController {
 
     /** 核对布阵事务提交的版本与原写命令后读取完整三路。 */
     private acceptLineupWrite(name: GuildWarLineupWrite["name"], receipt: GuildWarWriteReceipt): void {
-        const write = this.write;
+        const write = this.writeRequest.pending;
         if (write?.name !== name || receipt.requestId !== write.body.requestId || receipt.guildId !== write.body.guildId
             || receipt.roundStartSeconds !== write.body.roundStartSeconds || receipt.revision <= write.body.expectedRevision) {
             throw new Error("公会战布阵回执与命令不符");
@@ -343,7 +344,7 @@ export class GuildWarController extends BaseController {
 
     /** 使用实际已领取的格子与通用奖励反馈恢复反馈，过午夜仅显示当前盘面。 */
     private acceptChestWrite(receipt: ChestReceipt): void {
-        const write = this.write;
+        const write = this.writeRequest.pending;
         if (write?.name !== Protocol.GUILD_WAR_REWARD_CLAIM || receipt.requestId !== write.body.requestId
             || receipt.state.guildId !== write.body.guildId || receipt.claim.position !== write.body.position) {
             throw new Error("战果宝箱回执与命令不符");
@@ -393,7 +394,7 @@ export class GuildWarController extends BaseController {
     /** 领取尚未确认时让原写回执先更新宝箱盘面。 */
     private requestRewards(reportFailure: boolean): void {
         const guildId = this.visibleGuild;
-        if (guildId && this.rewardsOpen && this.write?.name !== Protocol.GUILD_WAR_REWARD_CLAIM) {
+        if (guildId && this.rewardsOpen && this.writeRequest.pending?.name !== Protocol.GUILD_WAR_REWARD_CLAIM) {
             this.sendDetail({ name: Protocol.GUILD_WAR_REWARDS, guildId, body: {}, reportFailure });
         }
     }
@@ -484,22 +485,21 @@ export class GuildWarController extends BaseController {
 
     /** 发送已保留的命令；未知结果只等待重连，明确失败后补读当前阵容。 */
     private sendWrite(): void {
-        const write = this.write;
-        if (!write || !this.operations || this.writing) {
+        const write = this.writeRequest.pending;
+        if (!write || !this.operations || !this.writeRequest.begin()) {
             return;
         }
-        this.writing = true;
         this.emit("guild.war.updated", undefined);
         void this.operations.deliver(write.name, write.body, frame => {
-            if (this.write === write) {
+            if (this.writeRequest.pending === write) {
                 ProtocolRouter.instance.dispatch(this, frame);
             }
         }, error => {
-            if (this.write !== write) {
+            if (this.writeRequest.pending !== write) {
                 return;
             }
             if (error instanceof SocketFailure && error.interrupted) {
-                this.writing = false;
+                this.writeRequest.fail(true, true);
                 this.emit("guild.war.updated", undefined);
             } else {
                 this.finishWrite(false, true);
@@ -512,9 +512,8 @@ export class GuildWarController extends BaseController {
 
     /** 结束本次写入，并在地图仍可见时从服务端取回完整三路。 */
     private finishWrite(success: boolean, refresh: boolean): void {
-        const write = this.write;
-        this.write = null;
-        this.writing = false;
+        const write = this.writeRequest.pending;
+        this.writeRequest.complete();
         if (refresh) {
             this.request(false);
         }
@@ -594,8 +593,7 @@ export class GuildWarController extends BaseController {
         this.shortcutGuild = null;
         this.pending = null;
         this.refreshQueued = false;
-        this.write = null;
-        this.writing = false;
+        this.writeRequest.reset();
         this.historyRoad = null;
         this.selectedMember = null;
         this.rewardsOpen = false;

@@ -4,12 +4,10 @@
  */
 import { _decorator, Button, Label, Node, UITransform } from "cc";
 import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperContent } from "../../../framework/ui/SuperContent";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { HeroIllustrationUtils, type HeroIllustrationEntry } from "../utils/HeroIllustrationUtils";
 import { HeroIconCellView } from "./HeroIconCellView";
 import { HeroIllustrationView } from "./HeroIllustrationView";
@@ -51,30 +49,13 @@ export class HeroEvolutionCatalogView extends BaseView {
         }
         this.entries.validateBindings();
         const closeNode = this.closeButton.node;
-        closeNode.on(Button.EventType.CLICK, this.close, this);
-        this.ownListener(() => {
-            if (closeNode.isValid) {
-                closeNode.off(Button.EventType.CLICK, this.close, this);
-            }
-        });
+        this.onClick(closeNode, this.close);
         this.elements.forEach((button, index) => {
             const select = () => this.showElement(index + 1);
-            button.node.on(Button.EventType.CLICK, select);
-            this.ownListener(() => {
-                if (button.node.isValid) {
-                    button.node.off(Button.EventType.CLICK, select);
-                }
-            });
+            this.onClick(button, select);
         });
-        const list = this.entries.list.node;
-        list.on(SuperContent.RENDER_ITEM, this.showCell, this);
-        list.on(SuperContent.SELECT_ITEM, this.openDetail, this);
-        this.ownListener(() => {
-            if (list.isValid) {
-                list.targetOff(this);
-            }
-        });
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.resize()));
+        this.bindScroll(this.entries, this.showCell, this.openDetail);
+        this.bindPanelScale(this.panel!, 0.97, 0.91);
         this.showElement(1);
     }
 
@@ -103,13 +84,5 @@ export class HeroEvolutionCatalogView extends BaseView {
                     }
                 }).catch(() => { /* 开窗失败由框架报告，保留当前目录。 */ });
         }
-    }
-
-    /** 整体缩放原尺寸边框，较窄或较矮的视口仍可操作。 */
-    private resize(): void {
-        const area = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this.panel!;
-        const scale = Math.min(1, area.width * 0.97 / panel.width, area.height * 0.91 / panel.height);
-        panel.node.setScale(scale, scale, 1);
     }
 }

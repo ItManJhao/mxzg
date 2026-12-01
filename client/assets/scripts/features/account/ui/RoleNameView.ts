@@ -8,7 +8,6 @@ import { BaseView } from "../../../framework/ui/BaseView";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import type { AccountModel } from "../AccountModel";
 import { RoleController, RoleNameEvent } from "../RoleController";
 
@@ -74,16 +73,8 @@ export class RoleNameView extends BaseView<RoleNameArgs> {
         }
         const randomNode = randomButton.node;
         const confirmNode = confirmButton.node;
-        randomNode.on(Button.EventType.CLICK, this.randomize, this);
-        confirmNode.on(Button.EventType.CLICK, this.confirm, this);
-        this.ownListener(() => {
-            if (randomNode.isValid) {
-                randomNode.off(Button.EventType.CLICK, this.randomize, this);
-            }
-            if (confirmNode.isValid) {
-                confirmNode.off(Button.EventType.CLICK, this.confirm, this);
-            }
-        });
+        this.onClick(randomNode, this.randomize);
+        this.onClick(confirmNode, this.confirm);
         const events = EventDispatcher.instance;
         this.ownListener(events.on(RoleNameEvent.Suggested, this, this.showSuggestion));
         this.ownListener(events.on(RoleNameEvent.Submitted, this, this.finishSubmission));
@@ -92,7 +83,7 @@ export class RoleNameView extends BaseView<RoleNameArgs> {
                 this.close();
             }
         }));
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fitPanel()));
+        this.bindPanelScale(this.panel!, 0.94, 0.88);
         this.randomize();
     }
 
@@ -100,14 +91,6 @@ export class RoleNameView extends BaseView<RoleNameArgs> {
     public onClose(): void {
         this.inputBeforeSuggestion = null;
         this.submitting = false;
-    }
-
-    /** 适配可见区域，在窄屏保留输入框与两个按钮。 */
-    private fitPanel(): void {
-        const box = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this.panel!;
-        const scale = Math.min(1, box.width * 0.94 / panel.width, box.height * 0.88 / panel.height);
-        panel.node.setScale(scale, scale, 1);
     }
 
     /** 记录当前输入并向服务端申请新建议。 */

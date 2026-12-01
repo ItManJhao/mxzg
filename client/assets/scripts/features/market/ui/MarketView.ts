@@ -3,15 +3,12 @@ import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
 import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { DurationUtils } from "../../../core/DurationUtils";
 import { ServerClock } from "../../../core/ServerClock";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperContent } from "../../../framework/ui/SuperContent";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { BagEvent } from "../../bag/utils/BagEvent";
@@ -56,18 +53,12 @@ export class MarketView extends BaseView<void> {
     /** 进入页面后绑定呈现与点击，向控制器请求当下货架。 */
     public onOpen(): void {
         this.checkedDeadline = 0;
-        this.listen(this._closeButton!, () => this.close());
-        this.listen(this._refreshButton!, this.refreshShelf);
-        const list = this._list!.list.node;
-        list.on(SuperContent.RENDER_ITEM, this.renderCell, this);
-        this.ownListener(() => {
-            if (list.isValid) {
-                list.off(SuperContent.RENDER_ITEM, this.renderCell, this);
-            }
-        });
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fitPanel()));
-        this.ownListener(EventDispatcher.instance.on("market.updated", this, this.render));
-        this.ownListener(EventDispatcher.instance.on(BagEvent.BagUpdate, this, this.renderRefresh));
+        this.onClick(this._closeButton!, () => this.close());
+        this.onClick(this._refreshButton!, this.refreshShelf);
+        this.bindScroll(this._list!, this.renderCell);
+        this.bindPanelScale(this._panel!);
+        this.onEvent("market.updated", this.render);
+        this.onEvent(BagEvent.BagUpdate, this.renderRefresh);
         this.schedule(this.tick, 1);
         this.ownListener(() => this.unschedule(this.tick));
         BattleSpineService.instance.mountNamedSpine(this._portraitHost!, "shangcheng", "act", { loop: true });
@@ -78,25 +69,6 @@ export class MarketView extends BaseView<void> {
     /** 通知控制器停止主动货架更新，已发出的购买仍由会话层交付。 */
     public onClose(): void {
         MarketController.instance.setVisible(false);
-    }
-
-    /** 铺开页面视口并按旧页面面板比例整体适配。 */
-    private fitPanel(): void {
-        const box = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this._panel!;
-        const scale = Math.min(1, box.width / panel.width, box.height / panel.height);
-        panel.node.setScale(scale, scale, 1);
-    }
-
-    /** 绑定本轮显示期间的按钮事件，并随页面关闭统一解除。 */
-    private listen(button: Button, action: () => void): void {
-        const node = button.node;
-        node.on(Button.EventType.CLICK, action, this);
-        this.ownListener(() => {
-            if (node.isValid) {
-                node.off(Button.EventType.CLICK, action, this);
-            }
-        });
     }
 
     /** 服务器货架改变时重新绑定商品格，刷新区独立更新。 */

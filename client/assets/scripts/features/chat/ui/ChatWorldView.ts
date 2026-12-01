@@ -6,10 +6,8 @@ import { _decorator, Button, Label, Node, RichText, ScrollView, SpriteAtlas, Spr
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
 import { GamePreferences } from "../../../config/GamePreferences";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { RedDotBinding } from "../../../framework/ui/RedDotBinding";
-import { SuperContent } from "../../../framework/ui/SuperContent";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
@@ -224,23 +222,22 @@ export class ChatWorldView extends BaseView<ChatWorldViewArgs> {
 
     /** 登记本窗的页签、列表和输入监听。 */
     private bindControls(): void {
-        this.bindClick(this.inputButton!, this.openInput);
-        this.bindClick(this.sendButton!, this.submit);
-        this.bindClick(this.olderButton!, () => ChatController.instance.loadOlder());
-        this.bindClick(this.latestButton!, this.toLatest);
-        this.bindClick(this.emojiToggle!, this.toggleEmoji);
-        this.bindClick(this.globalToggle!, this.toggleGlobal);
-        this.bindClick(this.joinGuildButton!, this.openGuild);
-        this.tabButtons.forEach((button, index) => this.bindClick(button, () => this.selectChannel(CHANNELS[index])));
-        this.emojiButtons.forEach((button, index) => this.bindClick(button, () => this.insertEmoji(index)));
+        this.onClick(this.inputButton!, this.openInput);
+        this.onClick(this.sendButton!, this.submit);
+        this.onClick(this.olderButton!, () => ChatController.instance.loadOlder());
+        this.onClick(this.latestButton!, this.toLatest);
+        this.onClick(this.emojiToggle!, this.toggleEmoji);
+        this.onClick(this.globalToggle!, this.toggleGlobal);
+        this.onClick(this.joinGuildButton!, this.openGuild);
+        this.tabButtons.forEach((button, index) => this.onClick(button, () => this.selectChannel(CHANNELS[index])));
+        this.emojiButtons.forEach((button, index) => this.onClick(button, () => this.insertEmoji(index)));
         for (const rows of [this.rows!, this.privateRows!, this.systemRows!]) {
-            rows.list.node.on(SuperContent.RENDER_ITEM, this.renderCell, this);
+            this.bindScroll(rows, this.renderCell);
             rows.list.node.on(ChatNoticeLink.OPEN, this.followNotice, this);
             rows.node.on(ScrollView.EventType.SCROLL_ENDED, () => this.onScrollEnd(rows), this);
         }
         const friends = this.friendRows!.list.node;
-        friends.on(SuperContent.RENDER_ITEM, this.renderFriend, this);
-        friends.on(SuperContent.SELECT_ITEM, this.selectFriend, this);
+        this.bindScroll(this.friendRows!, this.renderFriend, this.selectFriend);
         friends.on(ChatFriendCell.DISMISS, this.dismissFriend, this);
         this.ownListener(() => {
             for (const rows of this.lists()) {
@@ -252,28 +249,17 @@ export class ChatWorldView extends BaseView<ChatWorldViewArgs> {
                 }
             }
         });
-        this.ownListener(EventDispatcher.instance.on("chat.updated", this, this.render));
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, this.fitPanel));
+        this.onEvent("chat.updated", this.render);
+        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, this.fitChatPanel));
     }
 
     /** 保持主体和顶部页签在窄视口内，设计坐标保留在预制体。 */
-    private fitPanel = (): void => {
+    private fitChatPanel = (): void => {
         const box = ViewportLayoutUtils.fitVisibleRoot(this.node);
         const panel = this.panel!;
         const scale = Math.min(1, box.width * 0.97 / panel.width, box.height * 0.9 / (panel.height + 90));
         panel.node.setScale(scale, scale, 1);
     };
-
-    /** 注册与本次显示期一起清理的预制按钮监听。 */
-    private bindClick(button: Button, listener: () => void): void {
-        const node = button.node;
-        node.on(Button.EventType.CLICK, listener);
-        this.ownListener(() => {
-            if (node.isValid) {
-                node.off(Button.EventType.CLICK, listener);
-            }
-        });
-    }
 
     /** 选择正式服页签。等级不足时保持当前页并反馈开放条件。 */
     private selectChannel(channel: ChatChannel): void {

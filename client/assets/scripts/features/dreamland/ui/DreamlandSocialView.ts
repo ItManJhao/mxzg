@@ -1,12 +1,10 @@
 /** 梦境通关榜和发奖档位。窗口读取梦境权威排名，并显示服务器结算时间。 */
 import { _decorator, Button, Label, Sprite, SpriteFrame, UITransform } from "cc";
 import { ServerClock } from "../../../core/ServerClock";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import type { DreamlandRankEntryData } from "../../../platform/Protocol";
 import { DreamlandController } from "../DreamlandController";
 import { DreamlandModel } from "../DreamlandModel";
@@ -64,17 +62,17 @@ export class DreamlandSocialView extends BaseView {
         this.title.string = "通关排行";
         const labels = ["排行榜", "排行奖励"];
         this.tabLabels.forEach((label, index) => { label.string = labels[index]; });
-        this.listen(this.closeButton, () => this.close());
+        this.onClick(this.closeButton, () => this.close());
         this.clearButton.node.active = false;
-        this.tabButtons.forEach((button, index) => this.listen(button, () => {
+        this.tabButtons.forEach((button, index) => this.onClick(button, () => {
             if (this.tab !== index) {
                 this.tab = index;
                 this.paint();
                 this.rows!.toStart();
             }
         }));
-        this.ownListener(EventDispatcher.instance.on("dreamland.updated", this, this.paint));
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, this.fit.bind(this)));
+        this.onEvent("dreamland.updated", this.paint);
+        this.bindPanelScale(this.panel!);
         this.schedule(this.tick, 1);
         this.paint();
         DreamlandController.instance.loadRanking();
@@ -83,25 +81,6 @@ export class DreamlandSocialView extends BaseView {
     /** 页面关闭时取消期次检查，保留控制器中的已提交请求。 */
     public onClose(): void {
         this.unschedule(this.tick);
-    }
-
-    /** 随当前游戏视口缩放窗框并保持居中。 */
-    private fit(): void {
-        const visible = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this.panel!;
-        const scale = Math.min(1, visible.width / panel.width, visible.height / panel.height);
-        panel.node.setScale(scale, scale, 1);
-    }
-
-    /** 使用框架注册生命周期清理，避免窗口重开时重复触发。 */
-    private listen(button: Button, action: () => void): void {
-        const node = button.node;
-        node.on(Button.EventType.CLICK, action);
-        this.ownListener(() => {
-            if (node.isValid) {
-                node.off(Button.EventType.CLICK, action);
-            }
-        });
     }
 
     /** 跟随服务器自然日更新倒计时并在零点补读一次。 */

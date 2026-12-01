@@ -5,6 +5,7 @@
 import { RequestIdUtils } from "../../core/RequestIdUtils";
 import { ServerClock } from "../../core/ServerClock";
 import { BaseController } from "../../framework/BaseController";
+import { SerialRequestGate } from "../../framework/SerialRequestGate";
 import { UIManager } from "../../framework/ui/UIManager";
 import { SocketFailure } from "../../platform/GameSocketClient";
 import { Protocol, type GuildDungeonChallengeRequest, type GuildDungeonDamageRanking, type GuildDungeonFormationSaved,
@@ -55,8 +56,8 @@ export class GuildDungeonController extends BaseController {
     /** 当前打开公会副本的公会编号，关页后停止主动读取。 */
     private visibleGuild: string | null = null;
 
-    /** 当前正在等待一次认证请求的回包，用于禁止重复发送。 */
-    private inFlight = false;
+    /** 串行读取和写入。中断时保留原命令，资产确认后才结束写入。 */
+    private readonly requests = new SerialRequestGate<GuildDungeonWrite>();
 
     /** 等待共享状态读取完成，写回执结束后补读真实进度。 */
     private refreshQueued = false;
@@ -66,9 +67,6 @@ export class GuildDungeonController extends BaseController {
 
     /** 先读取共享状态，再按最新首领读取详情页。 */
     private rankingQueued = false;
-
-    /** 尚未确认的持久写请求，业务拒绝或确认后清空。 */
-    private pending: GuildDungeonWrite | null = null;
 
     /** 独立阵容页等待保存的回调，回执确认后释放。 */
     private formationSaved: ((success: boolean) => void) | null = null;
@@ -88,12 +86,12 @@ export class GuildDungeonController extends BaseController {
 
     /** 有在途请求或待确认资产时暂时禁止其他交互。 */
     public get busy(): boolean {
-        return this.inFlight || this.awaitingAssets !== null;
+        return this.requests.inFlight || this.awaitingAssets !== null;
     }
 
     /** 断线后的待确认写请求可用原请求编号恢复。 */
     public get needsRetry(): boolean {
-        return !this.busy && this.pending !== null;
+        return !this.busy && this.requests.pending !== null;
     }
 
     /** 首包迟到时开放刷新按钮，期间仍禁止再次挑战。 */
@@ -110,7 +108,7 @@ export class GuildDungeonController extends BaseController {
     public setVisible(guildId: string | null): void {
         this.visibleGuild = guildId;
         if (guildId) {
-            this.refreshQueued = this.pending !== null;
+            this.refreshQueued = this.requests.pending !== null;
             this.refreshVisible();
         } else {
             this.refreshQueued = false;
@@ -128,8 +126,9 @@ export class GuildDungeonController extends BaseController {
             this.refreshQueued = true;
             return;
         }
-        if (this.pending) {
-            this.send(this.pending.protocol, this.pending.body);
+        const pending = this.requests.pending;
+        if (pending) {
+            this.send(pending.protocol, pending.body);
         } else {
             this.rankingQueued = this.rankingVisible;
             this.send(Protocol.GUILD_DUNGEON_INFO, {});
@@ -140,7 +139,7 @@ export class GuildDungeonController extends BaseController {
     public setRankingVisible(visible: boolean): void {
         this.rankingVisible = visible;
         this.rankingQueued = visible;
-        if (visible && this.visibleGuild && !this.busy && !this.pending) {
+        if (visible && this.visibleGuild && !this.busy && !this.requests.pending) {
             this.readRanking();
         }
     }
@@ -163,8 +162,8 @@ export class GuildDungeonController extends BaseController {
             maxDiamonds: state.nextPurchaseDiamonds,
         };
         this.purchased = done;
-        this.pending = { protocol: Protocol.GUILD_DUNGEON_BUY, body };
-        this.send(this.pending.protocol, body);
+        this.requests.enqueue({ protocol: Protocol.GUILD_DUNGEON_BUY, body });
+        this.send(Protocol.GUILD_DUNGEON_BUY, body);
     }
 
     /** 只在编辑基准仍匹配时保存独立阵容，页面完成回调由服务端回执触发。 */
@@ -176,8 +175,8 @@ export class GuildDungeonController extends BaseController {
         }
         this.formationSaved = done;
         const body = { ...draft, requestId: RequestIdUtils.create() };
-        this.pending = { protocol: Protocol.GUILD_DUNGEON_FORMATION_SAVE, body };
-        this.send(this.pending.protocol, body);
+        this.requests.enqueue({ protocol: Protocol.GUILD_DUNGEON_FORMATION_SAVE, body });
+        this.send(Protocol.GUILD_DUNGEON_FORMATION_SAVE, body);
     }
 
     /** 提交所见首领及刚保存的独立阵容版本，服务端检查共享进度与个人资格。 */
@@ -200,13 +199,13 @@ export class GuildDungeonController extends BaseController {
             expectedVersion: state.version,
             formationVersion: state.formation.version,
         };
-        this.pending = { protocol: Protocol.GUILD_DUNGEON_CHALLENGE, body };
-        this.send(this.pending.protocol, body);
+        this.requests.enqueue({ protocol: Protocol.GUILD_DUNGEON_CHALLENGE, body });
+        this.send(Protocol.GUILD_DUNGEON_CHALLENGE, body);
     }
 
     /** 读取成员在当前公会的最近一场真实战报，不改变次数及资产。 */
     public openLastBattle(): void {
-        if (this.visibleGuild && !this.busy && !this.pending) {
+        if (this.visibleGuild && !this.busy && !this.requests.pending) {
             this.send(Protocol.GUILD_DUNGEON_LAST, {});
         }
     }
@@ -247,7 +246,6 @@ export class GuildDungeonController extends BaseController {
 
     /** 公会副本状态提交后，延迟展示至统一资产达到真实回执版本。 */
     private confirmAssets(confirmation: GuildDungeonAssetConfirmation): void {
-        this.inFlight = false;
         this.awaitingAssets = confirmation;
         this.observeAssets(this.assetRevision);
         if (this.awaitingAssets) {
@@ -292,11 +290,10 @@ export class GuildDungeonController extends BaseController {
     /** 应用切换角色时清理请求和快照，旧会话回包由认证通道隔离。 */
     protected onResetSession(): void {
         this.visibleGuild = null;
-        this.inFlight = false;
+        this.requests.reset();
         this.refreshQueued = false;
         this.rankingVisible = false;
         this.rankingQueued = false;
-        this.pending = null;
         this.formationSaved = null;
         this.purchased = null;
         this.awaitingAssets = null;
@@ -313,7 +310,7 @@ export class GuildDungeonController extends BaseController {
     /** 当前窗口、成员归属和自然日匹配后才提交新操作。 */
     private canWrite(state: GuildDungeonState | null): state is GuildDungeonState {
         const now = ServerClock.instance.nowSeconds();
-        return !!state && !this.busy && !this.pending && state.guildId === this.visibleGuild
+        return !!state && !this.requests.busy && !this.awaitingAssets && state.guildId === this.visibleGuild
             && GuildModel.instance.snapshot?.guild?.id === state.guildId
             && now !== null && now < state.resetAtSeconds;
     }
@@ -324,10 +321,9 @@ export class GuildDungeonController extends BaseController {
             | typeof Protocol.GUILD_DUNGEON_LAST | typeof Protocol.GUILD_DUNGEON_RANKING,
         body: object,
     ): void {
-        if (!this.operations || !this.isInitialized) {
+        if (!this.operations || !this.isInitialized || !this.requests.begin()) {
             return;
         }
-        this.inFlight = true;
         this.emit("guild.dungeon.updated", undefined);
         void this.operations.deliver(protocol, body, frame => ProtocolRouter.instance.dispatch(this, frame),
             error => this.onFailure(error));
@@ -354,7 +350,7 @@ export class GuildDungeonController extends BaseController {
 
     /** 确认原阵容草稿，改动版递增一次，原样确认可保持版本。 */
     private acceptFormation(receipt: GuildDungeonFormationSaved): void {
-        const pending = this.pending;
+        const pending = this.requests.pending;
         if (!pending || pending.protocol !== Protocol.GUILD_DUNGEON_FORMATION_SAVE
             || receipt.requestId !== pending.body.requestId
             || receipt.formation.version < pending.body.expectedVersion
@@ -371,7 +367,7 @@ export class GuildDungeonController extends BaseController {
 
     /** 同一操作的冻结战报、实际伤害和奖励一起校验，再等待资产版本。 */
     private acceptBattle(receipt: GuildDungeonReceipt): void {
-        const pending = this.pending;
+        const pending = this.requests.pending;
         if (!pending || pending.protocol !== Protocol.GUILD_DUNGEON_CHALLENGE
             || pending.body.requestId !== receipt.requestId || pending.body.bossId !== receipt.bossId
             || pending.body.guildId !== receipt.state.guildId) {
@@ -388,7 +384,7 @@ export class GuildDungeonController extends BaseController {
 
     /** 校验原购买命令及回执，资产同步后才打开已获次数的布阵。 */
     private acceptPurchase(receipt: GuildDungeonPurchaseReceipt): void {
-        const pending = this.pending;
+        const pending = this.requests.pending;
         if (pending?.protocol !== Protocol.GUILD_DUNGEON_BUY || receipt.requestId !== pending.body.requestId
             || receipt.state.guildId !== pending.body.guildId || receipt.chargedDiamonds > pending.body.maxDiamonds) {
             throw new Error("公会副本购买回执与本次确认不符");
@@ -435,8 +431,7 @@ export class GuildDungeonController extends BaseController {
 
     /** 释放待确认状态，重绘后按需补读在途期间变化的共享数据。 */
     private finish(success = true, display?: () => void): void {
-        this.inFlight = false;
-        this.pending = null;
+        this.requests.complete();
         this.awaitingAssets = null;
         this.clearAssetRecovery();
         const refresh = this.refreshQueued;
@@ -462,11 +457,12 @@ export class GuildDungeonController extends BaseController {
 
     /** 网络中断保留原操作；明确拒绝后解除按钮等待并补读首领进度。 */
     private onFailure(error: unknown): void {
+        const pending = this.requests.pending !== null;
         if (error instanceof SocketFailure && error.interrupted) {
-            this.inFlight = false;
+            this.requests.fail(pending, true);
             this.emit("guild.dungeon.updated", undefined);
         } else {
-            if (this.pending && this.visibleGuild) {
+            if (pending && this.visibleGuild) {
                 this.refreshQueued = true;
             }
             this.finish(false);

@@ -8,7 +8,6 @@ import { UILayer } from "../../../framework/ui/UILayer";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
 import { UIManager } from "../../../framework/ui/UIManager";
 import { RedDotBinding } from "../../../framework/ui/RedDotBinding";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { MainChapterController } from "../MainChapterController";
 import { MainChapterSession } from "../MainChapterSession";
 import { MainChapterModel } from "../MainChapterModel";
@@ -132,7 +131,7 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
     /** 页面关闭后拒绝迟到的画面加载，与网络会话隔离无关。 */
     private closed = false;
     /** 本次显示期的无业务标识引用；打开和关闭均换新，旧请求不能在后来页面补播。 */
-    private idleCollectionToken: object = Object.freeze({});
+    private idleCollectionToken: object = {};
     /** 当前播放器清理口，关闭页面立即释放。 */
     private stopReplay: (() => void) | null = null;
     /** 准备或播放战报期间阻止再次开场。 */
@@ -169,7 +168,7 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
         this.closed = false;
         this.backgroundKey = "";
         this.appliedBackgroundKey = "";
-        this.idleCollectionToken = Object.freeze({});
+        this.idleCollectionToken = {};
         this.lastResultMessage = MainChapterModel.instance.message;
         if (!this.idleProgress || !this.resourceFlightHost || !this.resourceFlightTemplate || !this.resourceFlightTarget) {
             throw new Error("挂机进度或资源飞行绑定缺失");
@@ -189,23 +188,23 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
         this.ownListener(UIManager.instance.setResidentHost("main-chapter-field",
             () => !this.closed && this.battleHost?.isValid ? this.battleHost : null));
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fitViewport()));
-        this.listen(this.challengeButton, () => { void this.prepareChallenge(); });
-        this.listen(this.quickBattleButton, () => this.openQuickBattle());
-        this.listen(this.powerButton, () => UIManager.instance.toast("战力提升建议尚未恢复"));
-        this.listen(this.idleClaimButton, () => this.collectIdleRewards());
+        this.onClick(this.challengeButton, () => { void this.prepareChallenge(); });
+        this.onClick(this.quickBattleButton, () => this.openQuickBattle());
+        this.onClick(this.powerButton, () => UIManager.instance.toast("战力提升建议尚未恢复"));
+        this.onClick(this.idleClaimButton, () => this.collectIdleRewards());
         if (!this.rewardInfoButton || !this.clearRewardButton) {
             throw new Error("主线产物说明或通关奖励入口绑定缺失");
         }
-        this.listen(this.rewardInfoButton, () => {
+        this.onClick(this.rewardInfoButton, () => {
             void UIManager.instance.openChild(this, ChapterRewardInfoView).catch(error => {
                 if (!this.closed && !UIManager.isOpenCancelled(error) && !UIManager.isFailureReported(error)) {
                     UIManager.instance.toast("产物说明暂不可用");
                 }
             });
         });
-        this.listen(this.clearRewardButton, () => this.openClearRewards());
+        this.onClick(this.clearRewardButton, () => this.openClearRewards());
         if (this.dailyTaskButton && args?.openQuest) {
-            this.listen(this.dailyTaskButton, args.openQuest);
+            this.onClick(this.dailyTaskButton, args.openQuest);
         }
         if (this.dailyTaskDotAnchor) {
             const binding = RedDotBinding.atAnchor(this.dailyTaskDotAnchor, GameRedDotKey.QUEST);
@@ -233,24 +232,13 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
                 }
             },
         });
-        this.ownListener(EventDispatcher.instance.on(MainChapterController.Updated, this, this.render));
-        this.ownListener(EventDispatcher.instance.on("main-chapter.idle-collection", this, this.onIdleCollection));
+        this.onEvent(MainChapterController.Updated, this.render);
+        this.onEvent("main-chapter.idle-collection", this.onIdleCollection);
         this.render();
         void MainChapterController.instance.recoverPendingOnEntry().catch(error => {
             if (!this.closed) {
                 GameLog.shared.classified("MODULE", "warn", "MainChapterView", "主线待结算恢复暂停：" + String(error));
                 UIManager.instance.toast("结算待恢复，请点击确认结算重试");
-            }
-        });
-    }
-
-    /** 将原始按钮节点登记到页面清理队列，节点先销毁时跳过解绑。 */
-    private listen(button: Button, callback: () => void): void {
-        const node = button.node;
-        node.on(Button.EventType.CLICK, callback);
-        this.ownListener(() => {
-            if (node.isValid) {
-                node.off(Button.EventType.CLICK, callback);
             }
         });
     }
@@ -848,7 +836,7 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
         this.backgroundScope = null;
         this.backgroundKey = "";
         this.appliedBackgroundKey = "";
-        this.idleCollectionToken = Object.freeze({});
+        this.idleCollectionToken = {};
         this.idleChest?.dispose();
         this.idleChest = null;
         if (this.chestAudio?.isValid) {

@@ -4,7 +4,6 @@ import { ResManager } from "../../../framework/assets/ResManager";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import type { SmithSpiritSkillFace } from "../utils/SmithSpiritSkillUtils";
 
 const { ccclass, property } = _decorator;
@@ -54,26 +53,13 @@ export class SmithSpiritSkillDetailView extends BaseView<SmithSpiritSkillFace> {
         this.cooldown.string = skill.cooldown;
         ResManager.setSprite(this.icon.node, skill.icon);
         const button = this.closeButton.node;
-        button.on(Button.EventType.CLICK, this.close, this);
-        this.ownListener(() => {
-            if (button.isValid) {
-                button.off(Button.EventType.CLICK, this.close, this);
-            }
-        });
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, this.fitPanel.bind(this)));
+        this.onClick(button, this.close);
+        this.bindPanelScale(this.panel!, 0.9, 0.8);
     }
 
     /** 清理所点技能投影和图标，迟到资源不会影响后续窗口。 */
     public onClose(): void {
         ResManager.setSprite(this.icon?.node ?? null, null);
         this.args = undefined;
-    }
-
-    /** 根对齐实际视口，说明框保持预制体宽高比。 */
-    private fitPanel(): void {
-        const visible = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this.panel!;
-        const scale = Math.min(1, visible.width * 0.9 / panel.width, visible.height * 0.8 / panel.height);
-        panel.node.setScale(scale, scale, 1);
     }
 }

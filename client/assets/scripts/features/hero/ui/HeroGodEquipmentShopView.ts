@@ -5,14 +5,11 @@
 import { _decorator, Button, Label, Node, UITransform } from "cc";
 import { DurationUtils } from "../../../core/DurationUtils";
 import { ServerClock } from "../../../core/ServerClock";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperContent } from "../../../framework/ui/SuperContent";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { BagModel } from "../../bag/BagModel";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagEvent } from "../../bag/utils/BagEvent";
@@ -64,28 +61,13 @@ export class HeroGodEquipmentShopView extends BaseView<void> {
         this.visibleReset = 0;
         this.tabs!.validateBindings();
         this.shelf!.validateBindings();
-        const close = this.closeButton!.node;
-        const tabs = this.tabs!.list.node;
-        const shelf = this.shelf!.list.node;
-        close.on(Button.EventType.CLICK, this.close, this);
-        tabs.on(SuperContent.RENDER_ITEM, this.showTab, this);
-        tabs.on(SuperContent.SELECT_ITEM, this.selectSection, this);
-        shelf.on(SuperContent.RENDER_ITEM, this.showOffer, this);
-        this.ownListener(() => {
-            if (close.isValid) {
-                close.off(Button.EventType.CLICK, this.close, this);
-            }
-            if (tabs.isValid) {
-                tabs.targetOff(this);
-            }
-            if (shelf.isValid) {
-                shelf.targetOff(this);
-            }
-        });
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.resize()));
-        this.ownListener(EventDispatcher.instance.on(BagEvent.BagUpdate, this, this.render));
-        this.ownListener(EventDispatcher.instance.on(HeroRosterEvent.Updated, this, this.render));
-        this.ownListener(EventDispatcher.instance.on("hero-god-equipment:updated", this, this.render));
+        this.onClick(this.closeButton!, this.close);
+        this.bindScroll(this.tabs!, this.showTab, this.selectSection);
+        this.bindScroll(this.shelf!, this.showOffer);
+        this.bindPanelScale(this.panel!, 0.98, 0.95);
+        this.onEvent(BagEvent.BagUpdate, this.render);
+        this.onEvent(HeroRosterEvent.Updated, this.render);
+        this.onEvent("hero-god-equipment:updated", this.render);
         this.schedule(this.tick, 1);
         this.ownListener(() => this.unschedule(this.tick));
         this.tabs!.list.setData(sections);
@@ -201,13 +183,5 @@ export class HeroGodEquipmentShopView extends BaseView<void> {
         }
         const remain = Math.max(0, this.visibleReset - now);
         this.resetLabel!.string = `${DurationUtils.formatHoursMinutesSeconds(remain)} 后刷新`;
-    }
-
-    /** 适应可见区，购买货架和面板仍使用同一静态比例。 */
-    private resize(): void {
-        const size = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this.panel!;
-        const scale = Math.min(1, size.width * 0.98 / panel.width, size.height * 0.95 / panel.height);
-        panel.node.setScale(scale, scale, 1);
     }
 }

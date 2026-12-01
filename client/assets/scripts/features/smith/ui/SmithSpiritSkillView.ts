@@ -6,7 +6,6 @@ import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { SmithSpiritSkillUtils, type SmithSpiritSkillFace } from "../utils/SmithSpiritSkillUtils";
 import { SmithSpiritSkillCell } from "./SmithSpiritSkillCell";
 import { SmithSpiritSkillDetailView } from "./SmithSpiritSkillDetailView";
@@ -49,8 +48,8 @@ export class SmithSpiritSkillView extends BaseView {
                 || this.tierHighlights.length !== 4) {
             throw new Error("精灵技能图鉴缺少预制体绑定");
         }
-        this.tierButtons.forEach((button, index) => this.bindButton(button, () => this.selectTier(index + 1)));
-        this.bindButton(this.closeButton, () => this.close());
+        this.tierButtons.forEach((button, index) => this.onClick(button, () => this.selectTier(index + 1)));
+        this.onClick(this.closeButton, () => this.close());
         const content = this.skills.list.node;
         content.on(SuperContent.SELECT_ITEM, this.openDetail, this);
         this.ownListener(() => {
@@ -58,24 +57,13 @@ export class SmithSpiritSkillView extends BaseView {
                 content.off(SuperContent.SELECT_ITEM, this.openDetail, this);
             }
         });
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, this.fitPanel.bind(this)));
+        this.bindPanelScale(this.panel!, 0.96, 0.88);
         this.selectTier(1);
     }
 
     /** 关闭后下次打开从第一档开始，子窗归属及监听由框架清理。 */
     public onClose(): void {
         this.level = 0;
-    }
-
-    /** 绑定本次窗口的固定按钮，销毁后的节点无需解绑。 */
-    private bindButton(button: Button, action: () => void): void {
-        const node = button.node;
-        node.on(Button.EventType.CLICK, action, this);
-        this.ownListener(() => {
-            if (node.isValid) {
-                node.off(Button.EventType.CLICK, action, this);
-            }
-        });
     }
 
     /** 保持当前档点击无副作用，真正换档时重绑四列技能并返回顶部。 */
@@ -95,13 +83,5 @@ export class SmithSpiritSkillView extends BaseView {
         void UIManager.instance.openChild(this, SmithSpiritSkillDetailView, skill).catch(() => {
             // 加载失败反馈由 UIManager 统一处理。
         });
-    }
-
-    /** 适配可见范围，并保留面板内的静态遮罩与关闭按钮布局。 */
-    private fitPanel(): void {
-        const visible = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this.panel!;
-        const scale = Math.min(1, visible.width * 0.96 / panel.width, visible.height * 0.88 / panel.height);
-        panel.node.setScale(scale, scale, 1);
     }
 }

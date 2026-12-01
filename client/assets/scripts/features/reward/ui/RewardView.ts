@@ -13,7 +13,6 @@ import { BaseView } from "../../../framework/ui/BaseView";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { SuperContent } from "../../../framework/ui/SuperContent";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { ResManager } from "../../../framework/assets/ResManager";
@@ -117,15 +116,7 @@ export class RewardView extends BaseView<RewardArgs> {
         }
         const list = this.rewards.list;
         this.rewardRowHeight = list.explicitCellSize.height;
-        const content = list.node;
-        content.on(SuperContent.RENDER_ITEM, this.onRender, this);
-        content.on(SuperContent.SELECT_ITEM, this.onSelect, this);
-        this.ownListener(() => {
-            if (content.isValid) {
-                content.off(SuperContent.RENDER_ITEM, this.onRender, this);
-                content.off(SuperContent.SELECT_ITEM, this.onSelect, this);
-            }
-        });
+        this.bindScroll(this.rewards, this.onRender, this.onSelect);
         this.repeatButton.node.on(Button.EventType.CLICK, this.onRepeat, this);
         this.confirmButton.node.on(Button.EventType.CLICK, this.close, this);
         this.summonIntro.on(Node.EventType.TOUCH_END, this.close, this);

@@ -2,12 +2,16 @@
  * 页面生命周期基类：由 UIManager 调用创建、绑定、打开、关闭和释放钩子。
  * 关闭及异常退出时清理本页监听；业务 Model 和模块请求不随窗口释放。
  */
-import { _decorator, Component } from "cc";
+import { _decorator, Button, Component, Node, UITransform } from "cc";
 import { GameLog } from "../../core/GameLog";
 import { ViewCloseUtils } from "./ViewCloseUtils";
 import type { ViewBinding } from "./UIRegistry";
 import { EventScope } from "../EventScope";
-import { EventDispatcher } from "../EventDispatcher";
+import { EventDispatcher, type EventPayloads } from "../EventDispatcher";
+import { SuperContent } from "./SuperContent";
+import type { SuperScroll } from "./SuperScroll";
+import { ViewportLayoutUtils } from "./ViewportLayoutUtils";
+import type { VisibleBox } from "./ChromeLayoutUtils";
 
 const { ccclass } = _decorator;
 
@@ -33,8 +37,59 @@ export class BaseView<TArgs = unknown> extends Component {
   private binding: ViewBinding | null = null;
   private readonly eventScope = new EventScope(this.constructor.name);
 
-  /** Views register their own event/button disposers; closing never clears another owner's listeners. */
+  /** 登记当前显示期的解除函数，关窗只清理本页拥有的监听。 */
   protected ownListener(stop: () => void): void { this.eventScope.add(stop); }
+
+  /** 监听按钮点击，关窗时只从仍有效的节点解除本页回调。 */
+  protected onClick(target: Button | Node, action: () => void): void {
+    const node = target instanceof Node ? target : target.node;
+    node.on(Button.EventType.CLICK, action, this);
+    this.ownListener(() => {
+      if (node.isValid) {
+        node.off(Button.EventType.CLICK, action, this);
+      }
+    });
+  }
+
+  /** 登记当前显示期的全局事件，由窗口生命周期统一退订。 */
+  protected onEvent<K extends keyof EventPayloads>(event: K, listener: (payload: EventPayloads[K]) => void): void {
+    this.ownListener(EventDispatcher.instance.on(event, this, listener));
+  }
+
+  /** 按可见区域等比缩放面板，关窗后停止转屏适配和补帧。 */
+  protected bindPanelScale(panel: UITransform, widthRatio = 1, heightRatio = 1,
+      afterFit?: (visible: VisibleBox) => void): void {
+    this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => {
+      const visible = this.fitPanelScale(panel, widthRatio, heightRatio);
+      afterFit?.(visible);
+    }));
+  }
+
+  /** 立即适配面板并返回本次尺寸，供同次排版复用。 */
+  protected fitPanelScale(panel: UITransform, widthRatio = 1, heightRatio = 1): VisibleBox {
+    const visible = ViewportLayoutUtils.fitVisibleRoot(this.node);
+    const scale = Math.min(1, visible.width * widthRatio / panel.width, visible.height * heightRatio / panel.height);
+    panel.node.setScale(scale, scale, 1);
+    return visible;
+  }
+
+  /** 绑定列表的渲染和可选选择回调，关窗时从原内容节点退订。 */
+  protected bindScroll<T>(scroll: SuperScroll, onRender: (node: Node, item: T, index: number) => void,
+      onSelect?: (item: T, index: number) => void): void {
+    const content = scroll.list.node;
+    content.on(SuperContent.RENDER_ITEM, onRender, this);
+    if (onSelect) {
+      content.on(SuperContent.SELECT_ITEM, onSelect, this);
+    }
+    this.ownListener(() => {
+      if (content.isValid) {
+        content.off(SuperContent.RENDER_ITEM, onRender, this);
+        if (onSelect) {
+          content.off(SuperContent.SELECT_ITEM, onSelect, this);
+        }
+      }
+    });
+  }
 
   /**
    * 为同一绘制方法创建稳定的事件回调，供多个 Model 的更新监听共用。

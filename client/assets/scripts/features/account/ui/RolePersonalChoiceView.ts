@@ -6,12 +6,10 @@ import { _decorator, Button, Label, Node, ScrollView, UITransform } from "cc";
 import { ServerClock } from "../../../core/ServerClock";
 import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperContent } from "../../../framework/ui/SuperContent";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { BagModel } from "../../bag/BagModel";
 import { BagEvent } from "../../bag/utils/BagEvent";
 import { BattleSpineService } from "../../battle/ui/BattleSpineService";
@@ -144,15 +142,15 @@ export class RolePersonalChoiceView extends BaseView<RolePersonalChoiceArgs> {
         }
         this.listening = true;
         this.titleLabel!.string = "装饰更换";
-        this.bindButton(this.closeButton!, () => this.close());
-        this.bindButton(this.actionButton!, () => this.apply());
-        this.bindButton(this.honorToggle!, () => this.toggleHonor());
-        this.decorationTabs.forEach((button, index) => this.bindButton(button, () => this.switchTo(TABS[index])));
-        this.imageTabs.forEach((button, index) => this.bindButton(button, () => this.switchImageTab(index)));
+        this.onClick(this.closeButton!, () => this.close());
+        this.onClick(this.actionButton!, () => this.apply());
+        this.onClick(this.honorToggle!, () => this.toggleHonor());
+        this.decorationTabs.forEach((button, index) => this.onClick(button, () => this.switchTo(TABS[index])));
+        this.imageTabs.forEach((button, index) => this.onClick(button, () => this.switchImageTab(index)));
         for (const list of [this.portraitList!, this.imageList!, this.honorList!, this.titleList!]) {
             this.bindList(list);
         }
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
+        this.bindPanelScale(this.panel!, 0.99, 0.94);
         this.ownListener(args.account.subscribe(state => {
             if (state.busy || !state.role) {
                 this.close();
@@ -202,37 +200,10 @@ export class RolePersonalChoiceView extends BaseView<RolePersonalChoiceArgs> {
         this.saving = false;
     }
 
-    /** 按钮使用预制体的节点，显示期结束后解除。 */
-    private bindButton(button: Button, action: () => void): void {
-        const node = button.node;
-        node.on(Button.EventType.CLICK, action, this);
-        this.ownListener(() => {
-            if (node.isValid) {
-                node.off(Button.EventType.CLICK, action, this);
-            }
-        });
-    }
-
     /** 所有格子走现有 SuperContent 渲染与选择通知。 */
     private bindList(scroll: SuperScroll): void {
-        const node = scroll.list.node;
         const render = (cell: Node, data: RoleChoiceCellData) => cell.getComponent(RolePersonalChoiceCell)!.render(data);
-        node.on(SuperContent.RENDER_ITEM, render, this);
-        node.on(SuperContent.SELECT_ITEM, this.select, this);
-        this.ownListener(() => {
-            if (node.isValid) {
-                node.off(SuperContent.RENDER_ITEM, render, this);
-                node.off(SuperContent.SELECT_ITEM, this.select, this);
-            }
-        });
-    }
-
-    /** 按可见区域整体缩放，页签和内容尺寸保持预制体布局。 */
-    private fit(): void {
-        const box = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this.panel!;
-        const scale = Math.min(1, box.width * 0.99 / panel.width, box.height * 0.94 / panel.height);
-        panel.node.setScale(scale, scale, 1);
+        this.bindScroll(scroll, render, this.select);
     }
 
     /** 切换当前外层页签，恢复该类装饰的默认选择和列表起点。 */

@@ -6,11 +6,9 @@ import { _decorator, Button, Label, Node, Sprite, UITransform, tween, Tween, Vec
 import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperContent } from "../../../framework/ui/SuperContent";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import type { GuildWarBattleHero, GuildWarDuel } from "../../../platform/Protocol";
 import { GoddessPresentationUtils } from "../../goddess/utils/GoddessPresentationUtils";
 import { GuildWarController } from "../GuildWarController";
@@ -86,25 +84,14 @@ export class GuildWarBattleInfoView extends BaseView<GuildWarBattleInfoArgs> {
                 ResManager.setSprite(this.goddessPortraits[index].node, GameAssetPathUtils.portrait(skin),
                     () => this.opened && this.args?.duel === args.duel);
             }
-            const listNode = scroll.list.node;
-            listNode.on(SuperContent.RENDER_ITEM, this.renderHero, this);
-            this.ownListener(() => {
-                if (listNode.isValid) {
-                    listNode.off(SuperContent.RENDER_ITEM, this.renderHero, this);
-                }
-            });
+            this.bindScroll(scroll, this.renderHero);
             scroll.list.setData(side.heroes);
             scroll.toStart();
         });
         const button = this.replayButton.node;
-        button.on(Button.EventType.CLICK, this.requestReplay, this);
-        this.ownListener(() => {
-            if (button.isValid) {
-                button.off(Button.EventType.CLICK, this.requestReplay, this);
-            }
-        });
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
-        this.fit();
+        this.onClick(button, this.requestReplay);
+        this.bindPanelScale(this.panel!, 0.97, 0.84);
+        this.fitPanelScale(this.panel!, 0.97, 0.84);
         this.animateSides();
     }
 
@@ -116,14 +103,6 @@ export class GuildWarBattleInfoView extends BaseView<GuildWarBattleInfoArgs> {
                 Tween.stopAllByTarget(node);
             }
         }
-    }
-
-    /** 细节窗在横竖向使用同一缩放，保留原上下阵容留白。 */
-    private fit(): void {
-        const visible = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this.panel!;
-        const scale = Math.min(1, visible.width * 0.97 / panel.width, visible.height * 0.84 / panel.height);
-        panel.node.setScale(scale, scale, 1);
     }
 
     /** 双方从内向外推出并略微回弹，居中的 VS 首帧即以预制尺寸显示。 */

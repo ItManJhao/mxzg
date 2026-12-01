@@ -1,11 +1,9 @@
 /** 出阵元素抑制窗，展示草稿对应的克制图和队伍光环，跟随父出阵页关闭。 */
 import { _decorator, Label, Node, UITransform } from "cc";
 import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperContent } from "../../../framework/ui/SuperContent";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import type { FormationElementGroup, FormationElementPreview } from "../utils/FormationElementUtils";
 import { FormationElementCellView } from "./FormationElementCellView";
 
@@ -57,14 +55,8 @@ export class FormationElementView extends BaseView<FormationElementArgs> {
             throw new Error("FormationElementCellView.prefab 缺少档位组组件");
         }
         cell.validateBindings();
-        const listNode = list.node;
-        listNode.on(SuperContent.RENDER_ITEM, this.renderGroup, this);
-        this.ownListener(() => {
-            if (listNode.isValid) {
-                listNode.off(SuperContent.RENDER_ITEM, this.renderGroup, this);
-            }
-        });
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fitPanel()));
+        this.bindScroll(this.groups, this.renderGroup);
+        this.bindPanelScale(this.panel!, 0.96, 0.9);
     }
 
     /** 首次显示时读取当前草稿，列表从第一条激活组开始展示。 */
@@ -99,14 +91,6 @@ export class FormationElementView extends BaseView<FormationElementArgs> {
         if (this.groups?.isValid && this.groups.content?.isValid) {
             this.groups.list.setData([]);
         }
-    }
-
-    /** 保留预制体位置关系，让面板适应窄屏和短屏。 */
-    private fitPanel(): void {
-        const box = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this.panel!;
-        const scale = Math.min(1, box.width * 0.96 / panel.width, box.height * 0.9 / panel.height);
-        panel.node.setScale(scale, scale, 1);
     }
 
     /** 虚拟列表重用一个格子时，完整覆盖该组的标题、档位和激活状态。 */

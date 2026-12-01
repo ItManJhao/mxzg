@@ -3,14 +3,11 @@
  * 领取交给塔控制器，前往挑战交给宿主页。奖励反馈和物品详情与本窗使用同一弹窗层，打开后覆盖本窗。
  */
 import { _decorator, Button, Label, type Node, UITransform } from "cc";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperContent } from "../../../framework/ui/SuperContent";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { TowerController } from "../TowerController";
@@ -53,22 +50,11 @@ export class TowerMilestoneView extends BaseView<TowerMilestoneViewArgs> {
         }
         const button = this.closeButton.node;
         const close = (): void => this.close();
-        button.on(Button.EventType.CLICK, close);
-        this.ownListener(() => {
-            if (button.isValid) {
-                button.off(Button.EventType.CLICK, close);
-            }
-        });
+        this.onClick(button, close);
         this.milestones.validateBindings();
-        const content = this.milestones.list.node;
-        content.on(SuperContent.RENDER_ITEM, this.renderRow, this);
-        this.ownListener(() => {
-            if (content.isValid) {
-                content.off(SuperContent.RENDER_ITEM, this.renderRow, this);
-            }
-        });
-        this.ownListener(EventDispatcher.instance.on("tower.updated", this, this.createRefreshListener(this.render)));
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, this.fit));
+        this.bindScroll(this.milestones, this.renderRow);
+        this.onEvent("tower.updated", this.createRefreshListener(this.render));
+        this.bindPanelScale(this.panel!);
         this.render();
     }
 
@@ -119,12 +105,4 @@ export class TowerMilestoneView extends BaseView<TowerMilestoneViewArgs> {
         void UIManager.instance.openChild(this, BagInfoView, { source: "description", face })
             .catch(() => { /* 由页面管理器反馈加载异常。 */ });
     }
-
-    /** 让奖品列表和按钮整体保持在可见画布内。 */
-    private fit = (): void => {
-        const box = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this.panel!;
-        const scale = Math.min(1, box.width / panel.width, box.height / panel.height);
-        panel.node.setScale(scale, scale, 1);
-    };
 }

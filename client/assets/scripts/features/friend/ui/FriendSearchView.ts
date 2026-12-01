@@ -1,12 +1,9 @@
 /** 好友搜索子窗。输入和虚拟列表由静态预制体提供，查询和申请交给好友控制器。 */
 import { _decorator, Button, EditBox, Label, Node, UITransform } from "cc";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperContent } from "../../../framework/ui/SuperContent";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { FriendController } from "../FriendController";
 import { FriendModel } from "../FriendModel";
 import type { FriendAction, FriendEntry } from "../data/FriendData";
@@ -47,33 +44,28 @@ export class FriendSearchView extends BaseView {
         this.rows.validateBindings();
         this.opened = true;
         this.input.string = "";
-        this.bindClick(this.closeButton, () => this.close());
-        this.bindClick(this.searchButton, () => this.submit());
-        this.bindClick(this.refreshButton, () => {
+        this.onClick(this.closeButton, () => this.close());
+        this.onClick(this.searchButton, () => this.submit());
+        this.onClick(this.refreshButton, () => {
             this.input!.string = "";
             this.submit();
         });
         const field = this.input.node;
         const content = this.rows.list.node;
         field.on(EditBox.EventType.EDITING_RETURN, this.submit, this);
-        content.on(SuperContent.RENDER_ITEM, this.renderCell, this);
+        this.bindScroll(this.rows, this.renderCell);
         content.on(FriendCell.ACTION, this.apply, this);
         this.ownListener(() => {
             if (field.isValid) {
                 field.targetOff(this);
             }
             if (content.isValid) {
-                content.targetOff(this);
+                content.off(FriendCell.ACTION, this.apply, this);
             }
         });
-        this.ownListener(EventDispatcher.instance.on("friend.updated", this, this.render));
-        this.ownListener(EventDispatcher.instance.on("friend.search.updated", this, this.render));
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => {
-            const box = ViewportLayoutUtils.fitVisibleRoot(this.node);
-            const panel = this.panel!;
-            const scale = Math.min(1, box.width * 0.96 / panel.width, box.height * 0.86 / panel.height);
-            panel.node.setScale(scale, scale, 1);
-        }));
+        this.onEvent("friend.updated", this.render);
+        this.onEvent("friend.search.updated", this.render);
+        this.bindPanelScale(this.panel!, 0.96, 0.86);
         FriendController.instance.search("");
         this.render();
     }
@@ -86,17 +78,6 @@ export class FriendSearchView extends BaseView {
         if (this.rows?.content?.isValid) {
             this.rows.list.clear();
         }
-    }
-
-    /** 按钮监听只在当前子窗显示期存在。 */
-    private bindClick(button: Button, action: () => void): void {
-        const node = button.node;
-        node.on(Button.EventType.CLICK, action);
-        this.ownListener(() => {
-            if (node.isValid) {
-                node.off(Button.EventType.CLICK, action);
-            }
-        });
     }
 
     /** 从第一行显示新搜索结果，空查询读取真实在线推荐。 */

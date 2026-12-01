@@ -3,14 +3,11 @@
  * 页面只展示控制器确认的队伍，等待期间不预先交换席位。
  */
 import { _decorator, Button, EventTouch, Label, Node, UITransform, Vec3 } from "cc";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperContent } from "../../../framework/ui/SuperContent";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import type { GuildWarLineup, GuildWarRoadMember } from "../../../platform/Protocol";
 import { GuildWarController } from "../GuildWarController";
 import { GuildWarModel } from "../GuildWarModel";
@@ -75,28 +72,15 @@ export class GuildWarLineupView extends BaseView {
         this.ghost.validateBindings();
         this.ghost.node.active = false;
         const close = this.closeButton.node;
-        close.on(Button.EventType.CLICK, this.close, this);
-        this.ownListener(() => {
-            if (close.isValid) {
-                close.off(Button.EventType.CLICK, this.close, this);
-            }
-        });
+        this.onClick(close, this.close);
         for (const road of this.roads) {
             road.validateBindings();
-            const node = road.list.node;
-            node.on(SuperContent.RENDER_ITEM, this.renderTeam, this);
-            node.on(SuperContent.SELECT_ITEM, this.inspectTeam, this);
-            this.ownListener(() => {
-                if (node.isValid) {
-                    node.off(SuperContent.RENDER_ITEM, this.renderTeam, this);
-                    node.off(SuperContent.SELECT_ITEM, this.inspectTeam, this);
-                }
-            });
+            this.bindScroll(road, this.renderTeam, this.inspectTeam);
         }
         this.bindGestures();
-        this.ownListener(EventDispatcher.instance.on("guild.war.updated", this, this.render));
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
-        this.fit();
+        this.onEvent("guild.war.updated", this.render);
+        this.bindPanelScale(this.panel!, 0.98, 0.88);
+        this.fitPanelScale(this.panel!, 0.98, 0.88);
         this.render();
     }
 
@@ -109,14 +93,6 @@ export class GuildWarLineupView extends BaseView {
                 road.list.clear();
             }
         }
-    }
-
-    /** 固定三列尺寸和边距，等比缩小整个窗口以适配可见区。 */
-    private fit(): void {
-        const size = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this.panel!;
-        const scale = Math.min(1, size.width * 0.98 / panel.width, size.height * 0.88 / panel.height);
-        panel.node.setScale(scale, scale, 1);
     }
 
     /** 收到新的权威队列后更新各列，离开备战及调整阶段时关窗。 */

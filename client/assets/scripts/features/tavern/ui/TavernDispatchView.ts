@@ -7,14 +7,11 @@ import { GConfig } from "../../../config/GConfig";
 import { GameConfig } from "../../../config/GameConfig";
 import { DurationUtils } from "../../../core/DurationUtils";
 import { ServerClock } from "../../../core/ServerClock";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperContent } from "../../../framework/ui/SuperContent";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import type { TavernDispatchState, TavernDispatchTask } from "../../../platform/Protocol";
 import { BagModel } from "../../bag/BagModel";
 import type { BagFace } from "../../bag/data/BagItemDataUtils";
@@ -81,22 +78,16 @@ export class TavernDispatchView extends BaseView {
             throw new Error("咖啡馆总览缺少预制体绑定");
         }
         this.tasks.validateBindings();
-        const content = this.tasks.list.node;
-        content.on(SuperContent.RENDER_ITEM, this.renderRow, this);
-        this.ownListener(() => {
-            if (content.isValid) {
-                content.off(SuperContent.RENDER_ITEM, this.renderRow, this);
-            }
-        });
-        this.bindClick(this.closeButton, () => this.close());
-        this.bindClick(this.rulesButton, () => this.openRules());
-        this.bindClick(this.refreshButton, () => this.refresh());
-        this.bindClick(this.claimAllButton, () => TavernDispatchController.instance.claimAll());
+        this.bindScroll(this.tasks, this.renderRow);
+        this.onClick(this.closeButton, () => this.close());
+        this.onClick(this.rulesButton, () => this.openRules());
+        this.onClick(this.refreshButton, () => this.refresh());
+        this.onClick(this.claimAllButton, () => TavernDispatchController.instance.claimAll());
 
         const repaint = this.createRefreshListener(this.render);
-        this.ownListener(EventDispatcher.instance.on("tavern.dispatch.updated", this, repaint));
-        this.ownListener(EventDispatcher.instance.on(BagEvent.BagUpdate, this, repaint));
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fitPanel()));
+        this.onEvent("tavern.dispatch.updated", repaint);
+        this.onEvent(BagEvent.BagUpdate, repaint);
+        this.bindPanelScale(this.panel!, 0.96, 0.9);
         this.schedule(this.updateTime, 1);
         TavernDispatchController.instance.setVisible(true);
         this.render();
@@ -110,25 +101,6 @@ export class TavernDispatchView extends BaseView {
         if (this.tasks?.content?.isValid) {
             this.tasks.list.clear();
         }
-    }
-
-    /** 为本次显示登记按钮，关闭时解除自己的监听。 */
-    private bindClick(button: Button, action: () => void): void {
-        const node = button.node;
-        node.on(Button.EventType.CLICK, action, this);
-        this.ownListener(() => {
-            if (node.isValid) {
-                node.off(Button.EventType.CLICK, action, this);
-            }
-        });
-    }
-
-    /** 按安全视口缩放整个面板，卡片间距和裁剪范围仍由 Prefab 控制。 */
-    private fitPanel(): void {
-        const visible = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this.panel!;
-        const scale = Math.min(1, visible.width * 0.96 / panel.width, visible.height * 0.9 / panel.height);
-        panel.node.setScale(scale, scale, 1);
     }
 
     /** 每秒更新派遣时间，进入新自然日后按旧截止时间补读一次。 */

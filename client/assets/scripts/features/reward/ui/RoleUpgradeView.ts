@@ -13,7 +13,6 @@ import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { ResourceAssetsUtils } from "../../../framework/assets/ResourceAssetsUtils";
 import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperContent } from "../../../framework/ui/SuperContent";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
@@ -79,15 +78,7 @@ export class RoleUpgradeView extends BaseView<RewardArgs> {
             || !this.featureCondition || !this.rewardAudio) {
             throw new Error("升级窗口静态绑定缺失");
         }
-        const content = this.rewards.list.node;
-        content.on(SuperContent.RENDER_ITEM, this.onRender, this);
-        content.on(SuperContent.SELECT_ITEM, this.onSelect, this);
-        this.ownListener(() => {
-            if (content.isValid) {
-                content.off(SuperContent.RENDER_ITEM, this.onRender, this);
-                content.off(SuperContent.SELECT_ITEM, this.onSelect, this);
-            }
-        });
+        this.bindScroll(this.rewards, this.onRender, this.onSelect);
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node,
             () => ViewportLayoutUtils.fitVisibleRoot(this.node)));
     }

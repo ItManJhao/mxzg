@@ -4,15 +4,12 @@
  */
 import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
 import { ResManager } from "../../../framework/assets/ResManager";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { RedDotBinding } from "../../../framework/ui/RedDotBinding";
-import { SuperContent } from "../../../framework/ui/SuperContent";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { QuestController } from "../QuestController";
@@ -138,46 +135,28 @@ export class QuestView extends BaseView<QuestViewArgs> {
 
     /** 将静态按钮和两个同构列表接入本页关闭时统一释放的监听范围。 */
     private bindControls(): void {
-        this.bindClick(this.closeButton!, this.close);
-        this.bindClick(this.tabs[0], () => this.selectTab("daily"));
-        this.bindClick(this.tabs[1], () => this.selectTab("achievement"));
+        this.onClick(this.closeButton!, this.close);
+        this.onClick(this.tabs[0], () => this.selectTab("daily"));
+        this.onClick(this.tabs[1], () => this.selectTab("achievement"));
         this.tabDots = this.tabDotAnchors.map(anchor => RedDotBinding.atAnchor(anchor));
         this.milestoneDots = this.milestoneDotAnchors.map(anchor => RedDotBinding.atAnchor(anchor));
         for (const [index, button] of this.milestoneButtons.entries()) {
-            this.bindClick(button, () => this.inspectMilestone(index));
+            this.onClick(button, () => this.inspectMilestone(index));
         }
         for (const scroll of [this.dailyList!, this.achievementList!]) {
             const content = scroll.list.node;
-            content.on(SuperContent.RENDER_ITEM, this.renderTask, this);
+            this.bindScroll(scroll, this.renderTask);
             content.on(QuestTaskCell.ACTION, this.perform, this);
             content.on(QuestTaskCell.ITEM, this.inspectReward, this);
             this.ownListener(() => {
                 if (content.isValid) {
-                    content.targetOff(this);
+                    content.off(QuestTaskCell.ACTION, this.perform, this);
+                    content.off(QuestTaskCell.ITEM, this.inspectReward, this);
                 }
             });
         }
-        this.ownListener(EventDispatcher.instance.on("quest.updated", this, this.render));
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
-    }
-
-    /** 将按钮连接到当前显示期，关窗时仅移除本页绑定。 */
-    private bindClick(button: Button, callback: () => void): void {
-        const node = button.node;
-        node.on(Button.EventType.CLICK, callback, this);
-        this.ownListener(() => {
-            if (node.isValid) {
-                node.off(Button.EventType.CLICK, callback, this);
-            }
-        });
-    }
-
-    /** 按可见区域等比缩放整体窗口，任务与奖励位置由预制体维护。 */
-    private fit(): void {
-        const box = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this.panel!;
-        const scale = Math.min(1, box.width * 0.97 / panel.width, box.height * 0.86 / panel.height);
-        panel.node.setScale(scale, scale, 1);
+        this.onEvent("quest.updated", this.render);
+        this.bindPanelScale(this.panel!, 0.97, 0.86);
     }
 
     /** 选择显示区与对应的选中底图，两个列表各保留滚动位置。 */

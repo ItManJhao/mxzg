@@ -5,12 +5,10 @@
 import { _decorator, Button, Color, Label, UITransform } from "cc";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import type { GuildTechnologyBranch } from "../../../platform/Protocol";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
@@ -72,30 +70,11 @@ export class GuildTechnologyResetView extends BaseView<GuildTechnologyResetArgs>
         this.onClick(this.closeButton, () => this.close());
         this.onClick(this.confirmButton, () => this.confirm());
         this.refundButtons.forEach((button, index) => this.onClick(button, () => this.describeRefund(index)));
-        this.ownListener(EventDispatcher.instance.on("guild.technology.updated", this, this.paint));
-        this.ownListener(EventDispatcher.instance.on("guild.updated", this, this.paint));
+        this.onEvent("guild.technology.updated", this.paint);
+        this.onEvent("guild.updated", this.paint);
         this.ownListener(args.account.subscribe(() => this.paint()));
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
+        this.bindPanelScale(this.panel!);
         this.paint();
-    }
-
-    /** 以完整纸面大小适配可见区，保留原窗口构图。 */
-    private fit(): void {
-        const box = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this.panel!;
-        const scale = Math.min(1, box.width / panel.width, box.height / panel.height);
-        panel.node.setScale(scale, scale, 1);
-    }
-
-    /** 开窗绑定的按钮在本次显示结束后解除。 */
-    private onClick(button: Button, action: () => void): void {
-        const node = button.node;
-        node.on(Button.EventType.CLICK, action);
-        this.ownListener(() => {
-            if (node.isValid) {
-                node.off(Button.EventType.CLICK, action);
-            }
-        });
     }
 
     /** 当前公会和原科技版本仍相同且该职业有进度时，返回实际返还。 */

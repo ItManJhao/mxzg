@@ -1,6 +1,7 @@
 /** 使用真实配置及引擎替身检查契约任务、VIP 权益和关闭清理，无需登录或写入角色。 */
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
+import { mock } from "node:test";
 import { Button, Label, Node, RichText, Sprite, UITransform } from "cc";
 import { ApplicationRedDots } from "../assets/scripts/app/remake/ApplicationRedDots";
 import { ResManager } from "../assets/scripts/framework/assets/ResManager";
@@ -115,6 +116,8 @@ async function checkTasks(): Promise<void> {
     const originalToast = UIManager.instance.toast;
     const originalSpine = BattleSpineService.instance.mountNamedSpine;
     const originalClaim = VipController.instance.claim;
+    let busy = false;
+    const busyGetter = mock.getter(VipController.instance, "busy", () => busy);
     const originalSprite = ResManager.setSprite;
     const account = new AccountModel();
     const applicationDots = new ApplicationRedDots(account);
@@ -185,10 +188,10 @@ async function checkTasks(): Promise<void> {
         assert.equal(dot.active, true);
         taskBindings.actionButton.node.emit(Button.EventType.CLICK);
         assert.deepEqual(claims, [100100]);
-        Object.assign(VipController.instance, { pending: true });
+        busy = true;
         list.content.emit(SuperContent.RENDER_ITEM, cellNode, cards[0]);
         assert.equal(taskBindings.actionButton.interactable, false);
-        Object.assign(VipController.instance, { pending: false });
+        busy = false;
         list.content.emit(SuperContent.RENDER_ITEM, cellNode, cards[1]);
         taskBindings.actionButton.node.emit(Button.EventType.CLICK);
         assert.deepEqual(jumps, ["battle"]);
@@ -306,6 +309,7 @@ async function checkTasks(): Promise<void> {
         UIManager.instance.toast = originalToast;
         BattleSpineService.instance.mountNamedSpine = originalSpine;
         VipController.instance.claim = originalClaim;
+        busyGetter.mock.restore();
         ResManager.setSprite = originalSprite;
     }
 }

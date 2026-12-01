@@ -1,13 +1,12 @@
 /** 商店购买确认窗。显示原报价、钱包允许的所选次数，确认后只将购买意图交还来源页面的控制器。 */
 import { _decorator, Button, Label, Slider, Sprite, UITransform } from "cc";
 import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
-import { EventDispatcher, type EventPayloads } from "../../../framework/EventDispatcher";
+import { type EventPayloads } from "../../../framework/EventDispatcher";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
 import { UiKitUtils } from "../../../framework/ui/UiKitUtils";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import type { AccountModel } from "../../account/AccountModel";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { BagEvent } from "../../bag/utils/BagEvent";
@@ -95,12 +94,12 @@ export class MarketBuyView extends BaseView<MarketBuyArgs> {
         ResManager.setSprite(this._frame!.node, face.frame);
         ResManager.setSprite(this._unitCostIcon!.node, currency);
         ResManager.setSprite(this._costIcon!.node, currency);
-        this.listen(this._closeButton!, () => this.close());
-        this.listen(this._cancelButton!, () => this.close());
-        this.listen(this._minusButton!, () => this.select(this.quantity - 1));
-        this.listen(this._plusButton!, () => this.select(this.quantity + 1));
-        this.listen(this._maxButton!, () => this.select(this.maximum));
-        this.listen(this._confirmButton!, this.confirm);
+        this.onClick(this._closeButton!, () => this.close());
+        this.onClick(this._cancelButton!, () => this.close());
+        this.onClick(this._minusButton!, () => this.select(this.quantity - 1));
+        this.onClick(this._plusButton!, () => this.select(this.quantity + 1));
+        this.onClick(this._maxButton!, () => this.select(this.maximum));
+        this.onClick(this._confirmButton!, this.confirm);
         const slider = this._slider!.node;
         slider.on("slide", this.slide, this);
         this.ownListener(() => {
@@ -108,34 +107,15 @@ export class MarketBuyView extends BaseView<MarketBuyArgs> {
                 slider.off("slide", this.slide, this);
             }
         });
-        this.ownListener(EventDispatcher.instance.on(BagEvent.BagUpdate, this, this.render));
+        this.onEvent(BagEvent.BagUpdate, this.render);
         if (args.account) {
             this.ownListener(args.account.subscribe(() => this.render()));
         }
         for (const event of args.refreshOn) {
-            this.ownListener(EventDispatcher.instance.on(event, this, this.render));
+            this.onEvent(event, this.render);
         }
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fitPanel()));
+        this.bindPanelScale(this._panel!, 0.95, 0.9);
         this.render();
-    }
-
-    /** 按窗口作用域监听静态按钮，关窗时统一解除。 */
-    private listen(button: Button, action: () => void): void {
-        const node = button.node;
-        node.on(Button.EventType.CLICK, action, this);
-        this.ownListener(() => {
-            if (node.isValid) {
-                node.off(Button.EventType.CLICK, action, this);
-            }
-        });
-    }
-
-    /** 保留预制体布局，极窄屏幕只缩放整个面板。 */
-    private fitPanel(): void {
-        const box = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this._panel!;
-        const scale = Math.min(1, box.width * 0.95 / panel.width, box.height * 0.9 / panel.height);
-        panel.node.setScale(scale, scale, 1);
     }
 
     /** 滑杆按旧版取整，统一经过次数范围限制。 */

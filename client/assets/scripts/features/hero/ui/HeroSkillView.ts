@@ -1,6 +1,6 @@
 /**
  * 英雄技能只读说明窗口：由 UIManager 打开，读取当前英雄实例与共享配置。
- * 通用获得反馈可传冻结的只读技能，不依赖后来名册；不发送查询或修改资产，关窗释放事件。
+ * 通用获得反馈可传回执中的只读技能，不依赖后来名册；不发送查询或修改资产，关窗释放事件。
  */
 import { _decorator, Button, Label, view as ccView } from "cc";
 import { BaseView } from "../../../framework/ui/BaseView";
@@ -12,9 +12,9 @@ import { HeroRosterEvent } from "../utils/HeroRosterEvent";
 import { HeroRosterModel } from "../HeroRosterModel";
 import { HeroSkillUtils, HeroSkillFace } from "../utils/HeroSkillUtils";
 
-/** 当前实例技能或真实获得回执的冻结技能，二者只能选择一种来源。 */
+/** 当前实例技能或真实获得回执的技能快照，二者只能选择一种来源。 */
 export interface HeroSkillArgs {
-    /** 当前名册的真实持久实例；冻结获得说明不传此值。 */
+    /** 当前名册的真实持久实例；获得回执说明不传此值。 */
     readonly heroId?: string;
     /** 四个技能槽的位置，从0开始。 */
     readonly slot: number;
@@ -46,7 +46,7 @@ export class HeroSkillView extends BaseView<HeroSkillArgs> {
     /** 页面关闭后为true，忽略关闭后迟到的展示刷新；账号变化由应用统一关闭页面。 */
     private closed = true;
 
-    /** 实例说明订阅名册，冻结获得说明复制原技能；不发送查询或反推发放时成长。 */
+    /** 实例说明订阅名册，获得回执说明复制原技能；不发送查询或反推发放时成长。 */
     onOpen(args: HeroSkillArgs): void {
         if (!args || !Number.isInteger(args.slot) || args.slot < 0 || args.slot > 3
             || (!!args.heroId === !!args.readonlyFace)
@@ -54,7 +54,7 @@ export class HeroSkillView extends BaseView<HeroSkillArgs> {
                 || typeof args.readonlyFace.name !== "string" || typeof args.readonlyFace.description !== "string"))) {
             throw new Error("英雄技能说明来源无效");
         }
-        this.args = { ...args, readonlyFace: args.readonlyFace ? Object.freeze({ ...args.readonlyFace }) : undefined };
+        this.args = { ...args, readonlyFace: args.readonlyFace ? { ...args.readonlyFace } : undefined };
         this.closed = false;
         const size = ccView.getVisibleSize();
         const scale = Math.min(1, size.width * .92 / 560, size.height * .85 / 520) / ViewportLayoutUtils.ancestorScale(this.node);
@@ -66,7 +66,7 @@ export class HeroSkillView extends BaseView<HeroSkillArgs> {
         this.refresh();
     }
 
-    /** 冻结说明只读原参数；当前实例则同步读取同一技能，移除或换号立即关闭。 */
+    /** 获得回执说明只读原参数；当前实例则同步读取同一技能，移除或换号立即关闭。 */
     private refresh(): void {
         if (this.closed) {
             return;

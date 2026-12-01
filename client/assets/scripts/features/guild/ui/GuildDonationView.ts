@@ -6,12 +6,10 @@ import { _decorator, Button, Label, Sprite, SpriteFrame, UITransform } from "cc"
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
 import { ServerClock } from "../../../core/ServerClock";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { ConfirmView } from "../../common/ui/ConfirmView";
 import { RulesView } from "../../common/ui/RulesView";
 import { GuildController } from "../GuildController";
@@ -86,12 +84,12 @@ export class GuildDonationView extends BaseView<GuildDonationArgs> {
         if (!args?.guildId) {
             throw new Error("公会捐献缺少公会身份");
         }
-        this.bindClick(this.closeButton!, () => this.close());
-        this.bindClick(this.rulesButton!, () => this.openRules());
-        this.donateButtons.forEach((button, index) => this.bindClick(button, () => this.donate(index)));
-        this.chestButtons.forEach((button, index) => this.bindClick(button, () => this.openChest(index)));
-        this.ownListener(EventDispatcher.instance.on("guild.donation.updated", this, this.render));
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
+        this.onClick(this.closeButton!, () => this.close());
+        this.onClick(this.rulesButton!, () => this.openRules());
+        this.donateButtons.forEach((button, index) => this.onClick(button, () => this.donate(index)));
+        this.chestButtons.forEach((button, index) => this.onClick(button, () => this.openChest(index)));
+        this.onEvent("guild.donation.updated", this.render);
+        this.bindPanelScale(this.panel!, 1, 0.9);
         GuildController.instance.setFeatureVisible("donation", true);
         this.schedule(this.refreshOnReset, 1);
         this.render();
@@ -102,25 +100,6 @@ export class GuildDonationView extends BaseView<GuildDonationArgs> {
         this.unschedule(this.refreshOnReset);
         this.retryAfter = 0;
         GuildController.instance.setFeatureVisible("donation", false);
-    }
-
-    /** 用预制体的尺寸整体贴合视口，不移动内部卡片。 */
-    private fit(): void {
-        const box = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this.panel!;
-        const scale = Math.min(1, box.width / panel.width, box.height * 0.90 / panel.height);
-        panel.node.setScale(scale, scale, 1);
-    }
-
-    /** 可回收窗口通过同一清理入口撤销按钮监听。 */
-    private bindClick(button: Button, action: () => void): void {
-        const buttonNode = button.node;
-        buttonNode.on(Button.EventType.CLICK, action);
-        this.ownListener(() => {
-            if (buttonNode.isValid) {
-                buttonNode.off(Button.EventType.CLICK, action);
-            }
-        });
     }
 
     /** 显示已校验的等级、当前日和配置，查询尚未返回时用占位。 */

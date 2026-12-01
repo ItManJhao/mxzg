@@ -4,6 +4,7 @@
  */
 import { RequestIdUtils } from "../../core/RequestIdUtils";
 import { BaseController } from "../../framework/BaseController";
+import { SerialRequestGate } from "../../framework/SerialRequestGate";
 import { UIManager } from "../../framework/ui/UIManager";
 import { SocketFailure } from "../../platform/GameSocketClient";
 import { Protocol, type GuildTechnologyReceipt, type GuildTechnologyState, type ProtocolName } from "../../platform/Protocol";
@@ -33,10 +34,8 @@ export class GuildTechnologyController extends BaseController {
     private operations: AccountOperations | null = null;
     /** 窗口打开期间才主动请求整树。 */
     private visible = false;
-    /** 等待一次查询或写入回包，避免同一个窗口并发发起交易。 */
-    private inFlight = false;
-    /** 已发送尚未确认的写操作，网络超时或断线时等待重连补读。 */
-    private pending: Pending | null = null;
+    /** 串行处理科技整树查询与写入，断线时保留原操作。 */
+    private readonly requests = new SerialRequestGate<Pending>();
     /** 已收到操作回包，正在等待同版资产整体同步。 */
     private awaitingAssets: GuildTechnologyReceipt | null = null;
     /** 应用确认的最新权威资产版本，随会话重置。 */
@@ -46,12 +45,12 @@ export class GuildTechnologyController extends BaseController {
 
     /** 正在请求或恢复之前的操作时，页面保持等待状态。 */
     public get busy(): boolean {
-        return this.inFlight || this.pending !== null;
+        return this.requests.busy;
     }
 
     /** 网络中断后允许手动恢复同一请求号。 */
     public get needsRetry(): boolean {
-        return !this.inFlight && this.pending !== null && !this.awaitingAssets;
+        return !this.requests.inFlight && this.requests.pending !== null && !this.awaitingAssets;
     }
 
     /** 装配当前应用的认证请求渠道。 */
@@ -74,7 +73,7 @@ export class GuildTechnologyController extends BaseController {
         if (!this.visible) {
             return;
         }
-        if (this.inFlight || this.awaitingAssets) {
+        if (this.requests.inFlight || this.awaitingAssets) {
             this.refreshQueued = true;
             return;
         }
@@ -134,8 +133,7 @@ export class GuildTechnologyController extends BaseController {
     /** 角色身份切换时丢弃旧报价、旧操作和待展示回执。 */
     protected onResetSession(): void {
         this.visible = false;
-        this.inFlight = false;
-        this.pending = null;
+        this.requests.reset();
         this.awaitingAssets = null;
         this.assetRevision = 0;
         this.refreshQueued = false;
@@ -158,25 +156,24 @@ export class GuildTechnologyController extends BaseController {
             this.refreshVisible();
             return;
         }
-        this.pending = { protocol, body: { requestId: RequestIdUtils.create(), profession, expectedVersion: state.version } };
+        this.requests.enqueue({ protocol, body: { requestId: RequestIdUtils.create(), profession, expectedVersion: state.version } });
         this.send();
     }
 
     /** 一次只请求一份整树或操作，回包经公共认证路由交付。 */
     private send(): void {
-        if (!this.operations || !this.isInitialized || this.inFlight) {
+        if (!this.operations || !this.isInitialized || !this.requests.begin()) {
             return;
         }
-        this.inFlight = true;
         this.emit("guild.technology.updated", undefined);
-        const pending = this.pending;
+        const pending = this.requests.pending;
         void this.operations.deliver(pending?.protocol ?? Protocol.GUILD_TECHNOLOGY_INFO, pending?.body ?? {},
             frame => ProtocolRouter.instance.dispatch(this, frame), error => this.onFailure(error));
     }
 
     /** 验证操作身份和原提交版本，把回执留到对应资产快照可读。 */
     private acceptReceipt(name: WriteProtocol, receipt: GuildTechnologyReceipt): void {
-        const pending = this.pending;
+        const pending = this.requests.pending;
         const action = name === Protocol.GUILD_TECHNOLOGY_RESET ? "reset" : "upgrade";
         if (!pending || pending.protocol !== name || pending.body.requestId !== receipt.requestId
             || pending.body.profession !== receipt.profession || receipt.action !== action
@@ -184,15 +181,13 @@ export class GuildTechnologyController extends BaseController {
             || receipt.assetRevision < 1) {
             throw new Error("公会科技回执与本次请求不符");
         }
-        this.inFlight = false;
         this.awaitingAssets = receipt;
         this.observeAssets(this.assetRevision);
     }
 
     /** 结束当前请求并刷新窗口，必要时补查在途期间的成员状态变化。 */
     private finish(): void {
-        this.inFlight = false;
-        this.pending = null;
+        this.requests.complete();
         this.awaitingAssets = null;
         const refresh = this.refreshQueued;
         this.refreshQueued = false;
@@ -205,10 +200,10 @@ export class GuildTechnologyController extends BaseController {
     /** 网络中断保留原操作，明确业务拒绝才结束并允许下一次确认。 */
     private onFailure(error: unknown): void {
         if (error instanceof SocketFailure && error.interrupted) {
-            this.inFlight = false;
+            this.requests.fail(this.requests.pending !== null, true);
             this.emit("guild.technology.updated", undefined);
         } else {
-            if (this.pending && this.visible) {
+            if (this.requests.pending && this.visible) {
                 this.refreshQueued = true;
             }
             this.finish();

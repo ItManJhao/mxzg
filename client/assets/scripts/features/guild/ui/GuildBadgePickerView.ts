@@ -1,11 +1,9 @@
 /** 创建公会时打开的徽章选择窗，选中实际徽章后交回表单。 */
 import { _decorator, Button, Node, UITransform } from "cc";
 import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperContent } from "../../../framework/ui/SuperContent";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { GuildBadgeCell } from "./GuildBadgeCell";
 import { GuildBadgeUtils } from "./GuildBadgeUtils";
 
@@ -38,29 +36,11 @@ export class GuildBadgePickerView extends BaseView<GuildBadgePickerArgs> {
     public onOpen(args?: GuildBadgePickerArgs): void {
         super.onOpen(args);
         this._scroll!.validateBindings();
-        const content = this._scroll!.list.node;
         const close = this._close!.node;
-        content.on(SuperContent.RENDER_ITEM, this.renderBadge, this);
-        content.on(SuperContent.SELECT_ITEM, this.selectBadge, this);
-        close.on(Button.EventType.CLICK, this.close, this);
-        this.ownListener(() => {
-            if (content.isValid) {
-                content.targetOff(this);
-            }
-            if (close.isValid) {
-                close.off(Button.EventType.CLICK, this.close, this);
-            }
-        });
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
+        this.bindScroll(this._scroll!, this.renderBadge, this.selectBadge);
+        this.onClick(close, this.close);
+        this.bindPanelScale(this._panel!);
         this._scroll!.list.setData(Array.from({ length: GuildBadgeUtils.maxId }, (_, index) => index + 1));
-    }
-
-    /** 在小屏幕按整个预制体面板缩放，避免排列被裁切。 */
-    private fit(): void {
-        const box = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this._panel!;
-        const scale = Math.min(1, box.width / panel.width, box.height / panel.height);
-        panel.node.setScale(scale, scale, 1);
     }
 
     /** 交给对应徽章格绘制图片。 */

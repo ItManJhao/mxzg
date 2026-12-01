@@ -4,12 +4,10 @@
  */
 import { _decorator, Button, Color, Label, Node, Sprite, UITransform } from "cc";
 import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import type { GoddessState } from "../../../platform/Protocol";
 import type { AccountModel } from "../../account/AccountModel";
 import { BagModel } from "../../bag/BagModel";
@@ -108,19 +106,19 @@ export class GoddessView extends BaseView<GoddessViewArgs> {
         this.opened = true;
         this.portraitIndex = 0;
         this.tabIndex = 0;
-        this.listen(this.closeButton, () => this.close());
-        this.listen(this.previousButton, () => this.move(-1));
-        this.listen(this.nextButton, () => this.move(1));
-        this.listen(this.trainButton, () => this.train());
-        this.tabs.forEach((button, index) => this.listen(button, () => {
+        this.onClick(this.closeButton, () => this.close());
+        this.onClick(this.previousButton, () => this.move(-1));
+        this.onClick(this.nextButton, () => this.move(1));
+        this.onClick(this.trainButton, () => this.train());
+        this.tabs.forEach((button, index) => this.onClick(button, () => {
             this.tabIndex = index;
             this.render();
         }));
-        this.ownListener(EventDispatcher.instance.on(GoddessModel.Updated, this, this.render));
-        this.ownListener(EventDispatcher.instance.on(BagEvent.BagUpdate, this, this.render));
+        this.onEvent(GoddessModel.Updated, this.render);
+        this.onEvent(BagEvent.BagUpdate, this.render);
         this.ownListener(args.account.subscribe(() => this.render()));
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
-        this.fit();
+        this.bindPanelScale(this.panel!, 0.97, 0.9);
+        this.fitPanelScale(this.panel!, 0.97, 0.9);
         this.render();
         GoddessController.instance.read();
     }
@@ -129,25 +127,6 @@ export class GoddessView extends BaseView<GoddessViewArgs> {
     public onClose(): void {
         this.opened = false;
         this.mounted.clear();
-    }
-
-    /** 按照安全区适配整体殿堂及窗口中的培养面板。 */
-    private fit(): void {
-        const visible = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this.panel!;
-        const scale = Math.min(1, visible.width * 0.97 / panel.width, visible.height * 0.90 / panel.height);
-        panel.node.setScale(scale, scale, 1);
-    }
-
-    /** 只在当前页注册静态按钮监听，关页时解除。 */
-    private listen(button: Button, action: () => void): void {
-        const node = button.node;
-        node.on(Button.EventType.CLICK, action);
-        this.ownListener(() => {
-            if (node.isValid) {
-                node.off(Button.EventType.CLICK, action);
-            }
-        });
     }
 
     /** 按服务器女神目录的顺序切换已拥有或预览的契约。 */

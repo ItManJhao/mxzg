@@ -364,7 +364,7 @@ export class CityChromeView extends BaseView<CityChromeOpenArgs> {
             this.ownListener(() => dot.dispose());
             return dot;
         }) : [];
-        this.bindClick(button, () => onTab(id));
+        this.bindEntryClick(button, () => onTab(id));
         this.tabBindings.set(id, { normal, selected, lock, lockLevel, redDots });
     }
 
@@ -393,46 +393,46 @@ export class CityChromeView extends BaseView<CityChromeOpenArgs> {
     /** 绑定通用活动、专属公会活动和其他工具，加号切换工具组的移动动画。 */
     private bindShortcuts(actions: CityChromeOpenArgs["actions"]): void {
         for (const [index, node] of this.activityButtons.entries()) {
-            this.bindClick(this.requireNode(node, `活动入口 ${index + 1}`), actions.openActivity);
+            this.bindEntryClick(this.requireNode(node, `活动入口 ${index + 1}`), actions.openActivity);
         }
         if (actions.openWorldBoss) {
             const button = this.requireNode(this.worldBossButton, "ActivityWorldBoss");
             if (!this.worldBossCountdown || this.worldBossCountdown.node.parent !== button) {
                 throw new Error("主城世界首领倒计时未绑定");
             }
-            this.bindClick(button, actions.openWorldBoss);
+            this.bindEntryClick(button, actions.openWorldBoss);
         }
         if (actions.openGuildWar) {
             const button = this.requireNode(this.guildWarButton, "ActivityClanWar");
             if (!this.guildWarCountdown || this.guildWarCountdown.node.parent !== button) {
                 throw new Error("主城公会战倒计时未绑定");
             }
-            this.bindClick(button, actions.openGuildWar);
+            this.bindEntryClick(button, actions.openGuildWar);
         }
         for (const [index, node] of this.shortcutButtons.entries()) {
-            this.bindClick(this.requireNode(node, `快捷入口 ${index + 1}`),
+            this.bindEntryClick(this.requireNode(node, `快捷入口 ${index + 1}`),
                 () => UIManager.instance.toast("功能暂未开放"));
         }
-        this.bindClick(this.requireNode(this.btnReplay, "BtnReplay"), actions.openMore);
+        this.bindEntryClick(this.requireNode(this.btnReplay, "BtnReplay"), actions.openMore);
         const friend = this.requireNode(this.btnFriend, "BtnFriend");
-        this.bindClick(friend, actions.openFriend ?? actions.openMore);
+        this.bindEntryClick(friend, actions.openFriend ?? actions.openMore);
         if (actions.openFriend) {
             const dot = new RedDotBinding(friend, GameRedDotKey.FRIEND);
             this.ownListener(() => dot.dispose());
         }
         const rank = this.requireNode(this.btnRank, "BtnRank");
         if (actions.openRanking) {
-            this.bindClick(rank, actions.openRanking);
+            this.bindEntryClick(rank, actions.openRanking);
             const dot = new RedDotBinding(rank, GameRedDotKey.RANKING);
             this.ownListener(() => dot.dispose());
         }
         this.bindUtilityFold(actions.openMore);
         const mail = this.requireNode(this.btnMail, "BtnMail");
-        this.bindClick(mail, actions.openMail);
+        this.bindEntryClick(mail, actions.openMail);
         const mailDot = new RedDotBinding(mail, GameRedDotKey.MAIL);
         this.ownListener(() => mailDot.dispose());
         if (this.btnDailyTask && actions.openQuest) {
-            this.bindClick(this.btnDailyTask, actions.openQuest);
+            this.bindEntryClick(this.btnDailyTask, actions.openQuest);
             const binding = new RedDotBinding(this.btnDailyTask, GameRedDotKey.QUEST);
             this.ownListener(() => binding.dispose());
         }
@@ -444,10 +444,10 @@ export class CityChromeView extends BaseView<CityChromeOpenArgs> {
         if (this.utilityEntries) {
             const anchor = this.requireNode(this.utilityFoldAnchor, "UtilityFoldAnchor");
             const fold = new CityUtilityFold(this.utilityEntries, anchor);
-            this.bindClick(plus, () => fold.toggle());
+            this.bindEntryClick(plus, () => fold.toggle());
             this.ownListener(() => fold.dispose());
         } else {
-            this.bindClick(plus, openMore);
+            this.bindEntryClick(plus, openMore);
         }
     }
 
@@ -478,11 +478,11 @@ export class CityChromeView extends BaseView<CityChromeOpenArgs> {
             const collapsed = this.requireNode(this.collapsedActivityRails[index], `收起活动栏 ${index + 1}`);
             const collapseButton = this.requireNode(expanded.getChildByName("CollapseButton"), "CollapseButton");
             const expandButton = this.requireNode(collapsed.getChildByName("ExpandButton"), "ExpandButton");
-            this.bindClick(collapseButton, () => {
+            this.bindEntryClick(collapseButton, () => {
                 expanded.active = false;
                 collapsed.active = true;
             });
-            this.bindClick(expandButton, () => {
+            this.bindEntryClick(expandButton, () => {
                 collapsed.active = false;
                 expanded.active = true;
             });
@@ -490,16 +490,11 @@ export class CityChromeView extends BaseView<CityChromeOpenArgs> {
     }
 
     /** 仅登记已存在的 Button；同一显示期结束后移除本次监听。 */
-    private bindClick(node: Node, action: () => void): void {
+    private bindEntryClick(node: Node, action: () => void): void {
         if (!node.getComponent(Button)) {
             throw new Error(`CityChromeView ${node.name} 缺少 Button`);
         }
-        node.on(Button.EventType.CLICK, action);
-        this.ownListener(() => {
-            if (node.isValid) {
-                node.off(Button.EventType.CLICK, action);
-            }
-        });
+        this.onClick(node, action);
     }
 
     /** 返回非空的预制体引用；不同入口的缺项保留明确名称。 */

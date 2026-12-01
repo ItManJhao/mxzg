@@ -124,14 +124,14 @@ export class GuildWarView extends BaseView<GuildWarViewArgs> {
         }
         this.opened = true;
         this.fit();
-        this.listen(this.backButton, () => this.back());
-        this.listen(this.rulesButton, () => this.openRules());
-        this.listen(this.chestButton, () => this.openChest());
-        this.listen(this.formationButton, () => this.openFormation());
-        this.ownTowers.forEach((tower, index) => this.listen(tower, () => this.openTower(true, index + 1)));
-        this.enemyTowers.forEach((tower, index) => this.listen(tower, () => this.openTower(false, index + 1)));
-        this.ownListener(EventDispatcher.instance.on("guild.war.updated", this, this.render));
-        this.ownListener(EventDispatcher.instance.on("guild.updated", this, this.checkMembership));
+        this.onClick(this.backButton, () => this.back());
+        this.onClick(this.rulesButton, () => this.openRules());
+        this.onClick(this.chestButton, () => this.openChest());
+        this.onClick(this.formationButton, () => this.openFormation());
+        this.ownTowers.forEach((tower, index) => this.onClick(tower, () => this.openTower(true, index + 1)));
+        this.enemyTowers.forEach((tower, index) => this.onClick(tower, () => this.openTower(false, index + 1)));
+        this.onEvent("guild.war.updated", this.render);
+        this.onEvent("guild.updated", this.checkMembership);
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
         this.schedule(this.tick, 1);
         GuildWarController.instance.setVisible(args.guildId);
@@ -173,17 +173,6 @@ export class GuildWarView extends BaseView<GuildWarViewArgs> {
         this.layout!.node.setScale(size.width / this.layout!.width, size.height / this.layout!.height, 1);
         this.replayBackground!.setContentSize(size.width, size.height);
         this.replayHost!.getComponent(UITransform)!.setContentSize(size.width, size.height);
-    }
-
-    /** 仅保留本次按钮监听，关闭时不移除其他窗口的回调。 */
-    private listen(button: Button, action: () => void): void {
-        const node = button.node;
-        node.on(Button.EventType.CLICK, action, this);
-        this.ownListener(() => {
-            if (node.isValid) {
-                node.off(Button.EventType.CLICK, action, this);
-            }
-        });
     }
 
     /** 当前会籍已变化时关闭此页，避免旧公会的布局继续显示。 */

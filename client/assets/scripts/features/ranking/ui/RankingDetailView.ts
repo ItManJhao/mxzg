@@ -1,11 +1,9 @@
 /** 榜单子窗，显示前三领奖台、排行榜和玩家本人的排名。 */
 import { _decorator, Button, Label, Node, UITransform } from "cc";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import type { RankingBoardKind } from "../data/RankingData";
 import { RankingController } from "../RankingController";
 import { RankingModel } from "../RankingModel";
@@ -71,14 +69,9 @@ export class RankingDetailView extends BaseView<RankingDetailOpenArgs> {
         if (!this.kind) {
             this.entries.validateBindings();
             const closeNode = this.closeButton.node;
-            closeNode.on(Button.EventType.CLICK, this.close, this);
-            this.ownListener(() => {
-                if (closeNode.isValid) {
-                    closeNode.off(Button.EventType.CLICK, this.close, this);
-                }
-            });
-            this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
-            this.ownListener(EventDispatcher.instance.on("ranking.updated", this, this.render));
+            this.onClick(closeNode, this.close);
+            this.bindPanelScale(this.panel!, 1, 0.9);
+            this.onEvent("ranking.updated", this.render);
         } else if (this.kind !== args.kind) {
             RankingController.instance.closeDetail(this.kind);
         }
@@ -100,14 +93,6 @@ export class RankingDetailView extends BaseView<RankingDetailOpenArgs> {
         if (this.entries?.content?.isValid) {
             this.entries.list.clear();
         }
-    }
-
-    /** 兼容窄屏及横向画布，保留预制体内部尺寸比例。 */
-    private fit(): void {
-        const box = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this.panel!;
-        const scale = Math.min(1, box.width / panel.width, box.height * 0.9 / panel.height);
-        panel.node.setScale(scale, scale, 1);
     }
 
     /** 使用详情状态同步领奖台、滚动榜单和本人排行。 */

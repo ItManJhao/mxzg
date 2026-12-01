@@ -5,7 +5,6 @@ import { BaseView } from "../../../framework/ui/BaseView";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { SuperContent } from "../../../framework/ui/SuperContent";
 import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { GameConfig } from "../../../config/GameConfig";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
@@ -61,19 +60,13 @@ export class ChapterRewardInfoView extends BaseView {
         for (const [button, action] of [[this.closeButton, () => this.close()],
             [this.firstTab, () => this.select(false)], [this.idleTab, () => this.select(true)]] as const) {
             const node = button.node;
-            node.on(Button.EventType.CLICK, action);
-            this.ownListener(() => {
-                if (node.isValid) {
-                    node.off(Button.EventType.CLICK, action);
-                }
-            });
+            this.onClick(node, action);
         }
         const content = this.stages.list.node;
-        content.on(SuperContent.RENDER_ITEM, this.onRender, this);
+        this.bindScroll(this.stages, this.onRender);
         content.on(ChapterRewardInfoCell.ITEM_SELECTED, this.showItem, this);
         this.ownListener(() => {
             if (content.isValid) {
-                content.off(SuperContent.RENDER_ITEM, this.onRender, this);
                 content.off(ChapterRewardInfoCell.ITEM_SELECTED, this.showItem, this);
             }
         });

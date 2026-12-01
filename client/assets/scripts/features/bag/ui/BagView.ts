@@ -23,7 +23,6 @@ import { GameRedDotKey } from "../../common/utils/GameRedDotKey";
 import { PrefabLoader } from "../../../framework/assets/PrefabLoader";
 import { BattleSpineService } from "../../battle/ui/BattleSpineService";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { SuperContent } from "../../../framework/ui/SuperContent";
 import { BagItemView } from "./BagItemView";
 import { BagTabView } from "./BagTabView";
 import { BaseView } from "../../../framework/ui/BaseView";
@@ -246,11 +245,8 @@ export class BagView extends BaseView<BagOpenArgs> {
         this.closeBound = true;
         const close = () => this.close();
         const node = this.btnClose.node;
-        node.on(Button.EventType.CLICK, close);
+        this.onClick(node, close);
         this.ownListener(() => {
-            if (node.isValid) {
-                node.off(Button.EventType.CLICK, close);
-            }
             this.closeBound = false;
         });
     }
@@ -261,14 +257,8 @@ export class BagView extends BaseView<BagOpenArgs> {
             return;
         }
         this.listBound = true;
-        const content = this.bagScroll.list.node;
-        content.on(SuperContent.RENDER_ITEM, this.onRender, this);
-        content.on(SuperContent.SELECT_ITEM, this.onSelect, this);
+        this.bindScroll(this.bagScroll, this.onRender, this.onSelect);
         this.ownListener(() => {
-            if (content.isValid) {
-                content.off(SuperContent.RENDER_ITEM, this.onRender, this);
-                content.off(SuperContent.SELECT_ITEM, this.onSelect, this);
-            }
             this.listBound = false;
         });
     }

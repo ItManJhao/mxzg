@@ -3,14 +3,11 @@
  * 当前和历史对局均可查看冻结阵容；结算后只保留历史页签。
  */
 import { _decorator, Button, Label, Node, Sprite, SpriteFrame, UITransform } from "cc";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperContent } from "../../../framework/ui/SuperContent";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import type { GuildWarActiveRoad, GuildWarActiveTeam, GuildWarBattleResults, GuildWarDuel } from "../../../platform/Protocol";
 import { BattleSpineService } from "../../battle/ui/BattleSpineService";
 import { GuildWarController } from "../GuildWarController";
@@ -114,32 +111,20 @@ export class GuildWarHistoryView extends BaseView<GuildWarHistoryArgs> {
         this.latest.validateBindings();
         this.history.validateBindings();
         this.liveQueue.validateBindings();
-        const list = this.history.list.node;
-        const queue = this.liveQueue.list.node;
-        list.on(SuperContent.RENDER_ITEM, this.renderRow, this);
-        list.on(SuperContent.SELECT_ITEM, this.openDetails, this);
-        queue.on(SuperContent.RENDER_ITEM, this.renderWaiting, this);
-        this.ownListener(() => {
-            if (list.isValid) {
-                list.off(SuperContent.RENDER_ITEM, this.renderRow, this);
-                list.off(SuperContent.SELECT_ITEM, this.openDetails, this);
-            }
-            if (queue.isValid) {
-                queue.off(SuperContent.RENDER_ITEM, this.renderWaiting, this);
-            }
-        });
-        this.listen(this.closeButton, () => this.close());
-        this.listen(this.tabs[0], () => this.showTab("live"));
-        this.listen(this.tabs[1], () => this.showTab("history"));
-        this.listen(this.latestButton, () => {
+        this.bindScroll(this.history, this.renderRow, this.openDetails);
+        this.bindScroll(this.liveQueue, this.renderWaiting);
+        this.onClick(this.closeButton, () => this.close());
+        this.onClick(this.tabs[0], () => this.showTab("live"));
+        this.onClick(this.tabs[1], () => this.showTab("history"));
+        this.onClick(this.latestButton, () => {
             const duel = this.liveResult?.currentDuel;
             if (duel) {
                 this.openDetails(duel);
             }
         });
-        this.ownListener(EventDispatcher.instance.on("guild.war.updated", this, this.render));
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
-        this.fit();
+        this.onEvent("guild.war.updated", this.render);
+        this.bindPanelScale(this.panel!, 0.98, 0.88);
+        this.fitPanelScale(this.panel!, 0.98, 0.88);
         if (this.currentTab === "live") {
             BattleSpineService.instance.mountNamedSpine(this.swordEffect, "battle-sword", "stand", {
                 loop: true,
@@ -169,25 +154,6 @@ export class GuildWarHistoryView extends BaseView<GuildWarHistoryArgs> {
                 scroll.list.clear();
             }
         }
-    }
-
-    /** 维持旧版两枚页签与滚动面板的相对尺寸。 */
-    private fit(): void {
-        const size = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this.panel!;
-        const scale = Math.min(1, size.width * 0.98 / panel.width, size.height * 0.88 / panel.height);
-        panel.node.setScale(scale, scale, 1);
-    }
-
-    /** 按钮点击仅在宿主窗口有效，重复打开不会叠加监听。 */
-    private listen(button: Button, action: () => void): void {
-        const node = button.node;
-        node.on(Button.EventType.CLICK, action, this);
-        this.ownListener(() => {
-            if (node.isValid) {
-                node.off(Button.EventType.CLICK, action, this);
-            }
-        });
     }
 
     /** 切换页签时请求当前路况，仍以同一快照维护历史数据。 */

@@ -107,13 +107,13 @@ export class HeroArtifactView extends BaseView<HeroArtifactArgs> {
         }
         this.closeButton!.interactable = true;
         this.activationCloseButton!.interactable = true;
-        this.listen(this.closeButton!, this.close);
-        this.listen(this.activationCloseButton!, this.close);
-        this.listen(this.activateButton!, this.activate);
-        this.listen(this.wearButton!, this.wear);
-        this.listen(this.removeButton!, this.remove);
-        this.listen(this.upgradeButton!, this.upgrade);
-        this.listen(this.transformButton!, this.transform);
+        this.onClick(this.closeButton!, this.close);
+        this.onClick(this.activationCloseButton!, this.close);
+        this.onClick(this.activateButton!, this.activate);
+        this.onClick(this.wearButton!, this.wear);
+        this.onClick(this.removeButton!, this.remove);
+        this.onClick(this.upgradeButton!, this.upgrade);
+        this.onClick(this.transformButton!, this.transform);
         EventDispatcher.instance.on(HeroRosterEvent.Updated, this, this.refresh);
         EventDispatcher.instance.on(BagEvent.BagUpdate, this, this.refresh);
         EventDispatcher.instance.on(HeroArtifactController.Updated, this, this.refresh);
@@ -394,16 +394,5 @@ export class HeroArtifactView extends BaseView<HeroArtifactArgs> {
     private updateButton(button: Button, visible: boolean): void {
         button.node.active = visible;
         button.interactable = visible && !HeroArtifactController.instance.busy;
-    }
-
-    /** 监听归窗口生命周期，销毁后不保留按钮引用。 */
-    private listen(button: Button, callback: () => void): void {
-        const node = button.node;
-        node.on(Button.EventType.CLICK, callback, this);
-        this.ownListener(() => {
-            if (node.isValid) {
-                node.off(Button.EventType.CLICK, callback, this);
-            }
-        });
     }
 }

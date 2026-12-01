@@ -6,7 +6,6 @@ import { SuperContent } from "../../../framework/ui/SuperContent";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { BagEvent } from "../../bag/utils/BagEvent";
 import { HeroRosterEvent } from "../../hero/utils/HeroRosterEvent";
 import { SmithCategoryCell } from "./SmithCategoryCell";
@@ -88,24 +87,13 @@ export class SmithPickerView extends BaseView<SmithPickerArgs> {
                 }
             });
         }
-        this.listen(this.accepts[this.activePanel], this.confirm);
-        this.listen(this.cancels[this.activePanel], this.close);
+        this.onClick(this.accepts[this.activePanel], this.confirm);
+        this.onClick(this.cancels[this.activePanel], this.close);
         EventDispatcher.instance.on(BagEvent.BagUpdate, this, this.refreshFromAssets);
         EventDispatcher.instance.on(HeroRosterEvent.Updated, this, this.refreshFromAssets);
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, this.fitPanel.bind(this)));
+        this.bindPanelScale(this.panels[this.activePanel], 0.96, 0.9);
         this.refresh();
         this.itemLists[this.activePanel].toStart();
-    }
-
-    /** 绑定本次窗口按钮，不接触已销毁节点。 */
-    private listen(button: Button, action: () => void): void {
-        const target = button.node;
-        target.on(Button.EventType.CLICK, action, this);
-        this.ownListener(() => {
-            if (target.isValid) {
-                target.off(Button.EventType.CLICK, action, this);
-            }
-        });
     }
 
     /** 根据当前组返回到列表起始处。 */
@@ -155,13 +143,5 @@ export class SmithPickerView extends BaseView<SmithPickerArgs> {
         const chosen = Array.from(this.ids);
         this.close();
         submit(chosen);
-    }
-
-    /** 分别适配精灵和神装面板，窄屏保留完整框面和底部按钮。 */
-    private fitPanel(): void {
-        const area = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this.panels[this.activePanel];
-        const scale = Math.min(1, area.width * 0.96 / panel.width, area.height * 0.9 / panel.height);
-        panel.node.setScale(scale, scale, 1);
     }
 }

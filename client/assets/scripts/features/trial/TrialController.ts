@@ -4,6 +4,7 @@
  */
 import { RequestIdUtils } from "../../core/RequestIdUtils";
 import { BaseController } from "../../framework/BaseController";
+import { SerialRequestGate } from "../../framework/SerialRequestGate";
 import { UIManager } from "../../framework/ui/UIManager";
 import { SocketFailure } from "../../platform/GameSocketClient";
 import { Protocol, type ProtocolName, type TrialAssistance, type TrialCommand, type TrialSettlement, type TrialState } from "../../platform/Protocol";
@@ -33,26 +34,23 @@ export class TrialController extends BaseController {
     /** 主页面显示时在重连后自动补读，关闭后不额外查询。 */
     private visible = false;
 
-    /** 正在等主进度或写入回包，防止并发提交同一个版本。 */
-    private inFlight = false;
+    /** 串行提交主进度请求，网络中断时保留原命令和请求键。 */
+    private readonly requests = new SerialRequestGate<TrialCommand>();
 
     /** 当前助战列表的查询中标记，和主进度请求互相独立。 */
     private loadingAssistance = false;
-
-    /** 发送后等待结果的原命令，遇到网络中断时按同一个请求键补查。 */
-    private pending: TrialCommand | null = null;
 
     /** 阵容页等待确认的回调，成功、拒绝或切换账号时清理。 */
     private formationSaved: ((success: boolean) => void) | null = null;
 
     /** 等待请求时禁用写操作；断线未确认时允许玩家按原键重试。 */
     public get busy(): boolean {
-        return this.inFlight;
+        return this.requests.inFlight;
     }
 
     /** 存在未确认的写操作时阻止另开新命令。 */
     public get awaitingResult(): boolean {
-        return !!this.pending;
+        return this.requests.pending !== null;
     }
 
     /** 绑定应用认证通道和玩家奖励展示。 */
@@ -72,7 +70,7 @@ export class TrialController extends BaseController {
     /** 跨日、认证恢复和手动刷新优先补读尚未确认的写操作。 */
     public refreshVisible(): void {
         if (this.visible) {
-            this.send(this.pending);
+            this.send();
         }
     }
 
@@ -103,14 +101,14 @@ export class TrialController extends BaseController {
     /** 以当前确认版本提交试炼状态操作；操作结果由服务器校验。 */
     public act(action: TrialCommand["action"], fields: Pick<TrialCommand, "choice" | "targetId" | "heroIds"> = {}): void {
         const state = TrialModel.instance.snapshot?.state;
-        if (state && !this.pending && !this.inFlight) {
+        if (state && !this.requests.busy) {
             this.execute({ ...fields, action, expectedVersion: state.version });
         }
     }
 
     /** 提交阵容页的原版本，只有收到同一请求回执才允许出战。 */
     public saveFormation(draft: Omit<FormationSaveRequest, "requestId">, done: (success: boolean) => void): void {
-        if (!this.operations || this.pending || this.inFlight || !TrialModel.instance.snapshot) {
+        if (!this.operations || this.requests.busy || !TrialModel.instance.snapshot) {
             done(false);
             return;
         }
@@ -150,9 +148,8 @@ export class TrialController extends BaseController {
     /** 由应用层发起换号清理，连接和旧回包隔离仍归账号通道。 */
     protected onResetSession(): void {
         this.visible = false;
-        this.inFlight = false;
+        this.requests.reset();
         this.loadingAssistance = false;
-        this.pending = null;
         this.formationSaved = null;
         TrialModel.instance.reset();
     }
@@ -165,16 +162,16 @@ export class TrialController extends BaseController {
 
     /** 为一次玩家操作生成持久编号，重连沿用全部原字段。 */
     private execute(command: Omit<TrialCommand, "requestId">): void {
-        this.pending = { ...command, requestId: RequestIdUtils.create() };
-        this.send(this.pending);
+        this.requests.enqueue({ ...command, requestId: RequestIdUtils.create() });
+        this.send();
     }
 
     /** 提交或查询，通过编号和动作校验同一个原始回执。 */
-    private send(command: TrialCommand | null): void {
-        if (!this.operations || !this.isInitialized || this.inFlight) {
+    private send(): void {
+        if (!this.operations || !this.isInitialized || !this.requests.begin()) {
             return;
         }
-        this.inFlight = true;
+        const command = this.requests.pending;
         this.emit("trial.updated", undefined);
         void this.operations.deliver(command ? Protocol.TRIAL_ACT : Protocol.TRIAL_STATE, command ?? {}, frame => {
             if (command) {
@@ -217,8 +214,7 @@ export class TrialController extends BaseController {
 
     /** 释放等待中的写请求，同时在需要时更新助战资格和已使用状态。 */
     private finishRequest(): void {
-        this.pending = null;
-        this.inFlight = false;
+        this.requests.complete();
         const done = this.formationSaved;
         this.formationSaved = null;
         done?.(true);
@@ -231,10 +227,9 @@ export class TrialController extends BaseController {
 
     /** 断线保留原请求等补读，明确业务拒绝则回到最新服务器进度。 */
     private onFailure(command: TrialCommand | null, error: unknown): void {
-        this.inFlight = false;
         const interrupted = error instanceof SocketFailure && error.interrupted;
+        this.requests.fail(command !== null, interrupted);
         if (!interrupted) {
-            this.pending = null;
             const done = this.formationSaved;
             this.formationSaved = null;
             done?.(false);

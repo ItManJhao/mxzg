@@ -6,16 +6,13 @@ import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
 import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { RedDotBinding } from "../../../framework/ui/RedDotBinding";
-import { SuperContent } from "../../../framework/ui/SuperContent";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { BagModel } from "../../bag/BagModel";
 import { BagEvent } from "../../bag/utils/BagEvent";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
@@ -159,10 +156,10 @@ export class HeroCreationView extends BaseView<HeroCreationArgs> {
             this.materialReminders = this.materialReminderAnchors.map(anchor => anchor ? RedDotBinding.atAnchor(anchor) : null);
             this.bindList();
             this.bindActions();
-            this.ownListener(EventDispatcher.instance.on(HeroRosterEvent.Updated, this, this.refresh));
-            this.ownListener(EventDispatcher.instance.on(BagEvent.BagUpdate, this, this.refresh));
-            this.ownListener(EventDispatcher.instance.on(HeroStarController.Updated, this, this.onUpgrade));
-            this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
+            this.onEvent(HeroRosterEvent.Updated, this.refresh);
+            this.onEvent(BagEvent.BagUpdate, this.refresh);
+            this.onEvent(HeroStarController.Updated, this.onUpgrade);
+            this.bindPanelScale(this.panel!, 0.98, 0.91);
         }
         this.refresh();
         this.list!.toStart();
@@ -185,36 +182,20 @@ export class HeroCreationView extends BaseView<HeroCreationArgs> {
         this.actorTemplate = 0;
     }
 
-    /** 整体保持原设计比例并缩放到可见范围，格位和列表尺寸来自预制体。 */
-    private fit(): void {
-        const box = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this.panel!;
-        const scale = Math.min(1, box.width * .98 / panel.width, box.height * .91 / panel.height);
-        panel.node.setScale(scale, scale, 1);
-    }
-
     /** 虚拟网格传递所选配方，不修改名册中的英雄。 */
     private bindList(): void {
-        const node = this.list!.list.node;
-        node.on(SuperContent.RENDER_ITEM, this.renderOption, this);
-        node.on(SuperContent.SELECT_ITEM, this.selectOption, this);
-        this.ownListener(() => {
-            if (node.isValid) {
-                node.off(SuperContent.RENDER_ITEM, this.renderOption, this);
-                node.off(SuperContent.SELECT_ITEM, this.selectOption, this);
-            }
-        });
+        this.bindScroll(this.list!, this.renderOption, this.selectOption);
     }
 
     /** 当前显示期只绑定一份按钮监听，关窗后一起释放。 */
     private bindActions(): void {
-        this.listen(this.closeButton!, () => this.goBack());
-        this.listen(this.infoButton!, () => this.openInfo());
-        this.listen(this.skillButton!, () => this.openSkills());
-        this.listen(this.composeButton!, () => this.compose());
-        this.listen(this.heroPose!, () => this.actor?.play("attack"));
-        this.listen(this.resultButton!, () => { this.resultPanel!.active = false; });
-        this.filters.forEach((button, index) => this.listen(button, () => {
+        this.onClick(this.closeButton!, () => this.goBack());
+        this.onClick(this.infoButton!, () => this.openInfo());
+        this.onClick(this.skillButton!, () => this.openSkills());
+        this.onClick(this.composeButton!, () => this.compose());
+        this.onClick(this.heroPose!, () => this.actor?.play("attack"));
+        this.onClick(this.resultButton!, () => { this.resultPanel!.active = false; });
+        this.filters.forEach((button, index) => this.onClick(button, () => {
             if (this.element !== index) {
                 this.element = index;
                 this.templateId = 0;
@@ -223,18 +204,7 @@ export class HeroCreationView extends BaseView<HeroCreationArgs> {
                 this.list!.toStart();
             }
         }));
-        this.materialButtons.forEach((button, index) => this.listen(button, () => this.openMaterials(index)));
-    }
-
-    /** 按按钮节点生命周期解绑，销毁后不访问引擎节点。 */
-    private listen(button: Button, action: () => void): void {
-        const node = button.node;
-        node.on(Button.EventType.CLICK, action);
-        this.ownListener(() => {
-            if (node.isValid) {
-                node.off(Button.EventType.CLICK, action);
-            }
-        });
+        this.materialButtons.forEach((button, index) => this.onClick(button, () => this.openMaterials(index)));
     }
 
     /** 重置选中本体及素材；不触及协议在途状态。 */

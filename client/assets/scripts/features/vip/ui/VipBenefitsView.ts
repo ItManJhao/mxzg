@@ -6,13 +6,10 @@ import { _decorator, Button, Label, Node, UITransform } from "cc";
 import { ConfigTextUtils } from "../../../config/ConfigTextUtils";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperContent } from "../../../framework/ui/SuperContent";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { ItemDetailUtils } from "../../bag/utils/ItemDetailUtils";
 import { VipModel } from "../VipModel";
 import { VipBenefitCell, type VipBenefitDisplay } from "./VipBenefitCell";
@@ -67,17 +64,11 @@ export class VipBenefitsView extends BaseView {
         const lastTier = levels[levels.length - 1].vip_level;
         this.selectedLevel = Math.min(lastTier, current + 1);
         this.benefitList.node.setPosition(0, 0, 0);
-        const content = this.benefitList.list.node;
-        content.on(SuperContent.RENDER_ITEM, this.renderRow, this);
-        this.ownListener(() => {
-            if (content.isValid) {
-                content.off(SuperContent.RENDER_ITEM, this.renderRow, this);
-            }
-        });
-        this.bindButton(this.previous, () => this.flip(-1));
-        this.bindButton(this.next, () => this.flip(1));
-        this.ownListener(EventDispatcher.instance.on(VipModel.Updated, this, this.render));
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, this.fit));
+        this.bindScroll(this.benefitList, this.renderRow);
+        this.onClick(this.previous, () => this.flip(-1));
+        this.onClick(this.next, () => this.flip(1));
+        this.onEvent(VipModel.Updated, this.render);
+        this.bindPanelScale(this.panel!);
         this.render();
         this.benefitList.toStart();
     }
@@ -158,23 +149,4 @@ export class VipBenefitsView extends BaseView {
     private renderRow(node: Node, value: VipBenefitDisplay): void {
         node.getComponent(VipBenefitCell)!.render(value);
     }
-
-    /** 按钮释放时检查原节点，兼容引擎先销毁子节点的顺序。 */
-    private bindButton(button: Button, action: () => void): void {
-        const node = button.node;
-        node.on(Button.EventType.CLICK, action);
-        this.ownListener(() => {
-            if (node.isValid) {
-                node.off(Button.EventType.CLICK, action);
-            }
-        });
-    }
-
-    /** 使弹窗按可见画布等比排列。 */
-    private fit = (): void => {
-        const box = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this.panel!;
-        const scale = Math.min(1, box.width / panel.width, box.height / panel.height);
-        panel.node.setScale(scale, scale, 1);
-    };
 }

@@ -6,11 +6,9 @@ import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperContent } from "../../../framework/ui/SuperContent";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { HeroRosterModel } from "../HeroRosterModel";
 import { HeroRosterEvent } from "../utils/HeroRosterEvent";
 
@@ -49,20 +47,13 @@ export class HeroAttributesView extends BaseView<{ heroId: string }> {
         if (!args?.heroId || !this.panel || !this.closeButton || !this.list || !this.coverageLabel) {
             throw new Error("英雄属性窗缺少参数或预制体绑定");
         }
-        const list = this.list.list.node;
         const close = this.closeButton.node;
-        list.on(SuperContent.RENDER_ITEM, this.renderRow, this);
-        close.on(Button.EventType.CLICK, this.close, this);
+        this.bindScroll(this.list, this.renderRow);
+        this.onClick(close, this.close);
         this.ownListener(() => {
-            if (list.isValid) {
-                list.off(SuperContent.RENDER_ITEM, this.renderRow, this);
-            }
-            if (close.isValid) {
-                close.off(Button.EventType.CLICK, this.close, this);
-            }
             EventDispatcher.instance.offTarget(this);
         });
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fitPanel()));
+        this.bindPanelScale(this.panel!, 0.94, 0.9);
         EventDispatcher.instance.on(HeroRosterEvent.Updated, this, this.refresh);
         this.refresh();
     }
@@ -90,13 +81,5 @@ export class HeroAttributesView extends BaseView<{ heroId: string }> {
         const name = GameConfig.instance.getConfig(GConfig.Language, 2150000 + row.id)?.value;
         label.string = `${name ?? row.id}：${row.value}`;
         ResManager.setSprite(icon, GameAssetPathUtils.ui("hero", `hero-info-2_spr-attribute-${row.id}`));
-    }
-
-    /** 按同一可见区规则适配内容区，保留共享模态的全屏范围。 */
-    private fitPanel(): void {
-        const box = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this.panel!;
-        const scale = Math.min(1, box.width * 0.94 / panel.width, box.height * 0.90 / panel.height);
-        panel.node.setScale(scale, scale, 1);
     }
 }

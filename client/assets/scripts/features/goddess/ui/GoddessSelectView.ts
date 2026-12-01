@@ -3,12 +3,10 @@
  * 选择结果只返回阵容草稿，实际确认仍由公会战阵容的保存流程完成。
  */
 import { _decorator, Button, Label, Node, UITransform } from "cc";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { GoddessController } from "../GoddessController";
 import { GoddessModel } from "../GoddessModel";
 import { GoddessPresentationUtils } from "../utils/GoddessPresentationUtils";
@@ -64,11 +62,11 @@ export class GoddessSelectView extends BaseView<GoddessSelectArgs> {
         this.opened = true;
         this.skillPanel.active = false;
         this.list.validateBindings();
-        this.listen(this.closeButton, () => this.close());
-        this.listen(this.closeSkillButton, () => { this.skillPanel!.active = false; });
-        this.ownListener(EventDispatcher.instance.on(GoddessModel.Updated, this, this.render));
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
-        this.fit();
+        this.onClick(this.closeButton, () => this.close());
+        this.onClick(this.closeSkillButton, () => { this.skillPanel!.active = false; });
+        this.onEvent(GoddessModel.Updated, this.render);
+        this.bindPanelScale(this.panel!, 0.96, 0.83);
+        this.fitPanelScale(this.panel!, 0.96, 0.83);
         this.render();
         GoddessController.instance.read();
     }
@@ -76,25 +74,6 @@ export class GoddessSelectView extends BaseView<GoddessSelectArgs> {
     /** 选择窗关闭后停止绘制和转交行操作。 */
     public onClose(): void {
         this.opened = false;
-    }
-
-    /** 将按钮监听归属页面生命周期。 */
-    private listen(button: Button, action: () => void): void {
-        const node = button.node;
-        node.on(Button.EventType.CLICK, action);
-        this.ownListener(() => {
-            if (node.isValid) {
-                node.off(Button.EventType.CLICK, action);
-            }
-        });
-    }
-
-    /** 适配安全区范围，列表保持原横幅宽高与间距。 */
-    private fit(): void {
-        const visible = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this.panel!;
-        const scale = Math.min(1, visible.width * 0.96 / panel.width, visible.height * 0.83 / panel.height);
-        panel.node.setScale(scale, scale, 1);
     }
 
     /** 将已经确认的女神列表绑定给通用滚动组件。 */

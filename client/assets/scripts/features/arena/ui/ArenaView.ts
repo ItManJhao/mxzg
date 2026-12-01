@@ -2,7 +2,6 @@
 import { _decorator, AudioSource, Button, Label, Node, Sprite, SpriteFrame, UITransform } from "cc";
 import { AudioPreferences } from "../../../config/AudioPreferences";
 import { ServerClock } from "../../../core/ServerClock";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
@@ -130,19 +129,19 @@ export class ArenaView extends BaseView<ArenaViewArgs> {
             list!.validateBindings();
         }
         this.playback = new SettledBattlePlayback(this, this.battleHost!, "竞技场", () => this.finishBattle());
-        this.tabButtons.forEach((button, index) => this.listen(button, () => this.setTab(tabs[index])));
-        this.chestButtons.forEach((button, index) => this.listen(button, () => this.openChest(index)));
-        this.listen(this.backButton!, () => this.close());
-        this.listen(this.championButton!, () => UIManager.instance.toast("冠军赛暂未开放"));
-        this.listen(this.refreshButton!, () => controller.refreshOpponents());
-        this.listen(this.ticketButton!, () => this.confirmTicket());
-        this.listen(this.defenseButton!, () => ArenaDialogs.openDefense(this));
-        this.listen(this.historyButton!, () => this.openHistory());
-        this.listen(this.skipButton!, () => controller.setSkipBattle(!controller.skipBattle));
-        this.listen(this.shopButton!, () => ArenaDialogs.openShop(this));
+        this.tabButtons.forEach((button, index) => this.onClick(button, () => this.setTab(tabs[index])));
+        this.chestButtons.forEach((button, index) => this.onClick(button, () => this.openChest(index)));
+        this.onClick(this.backButton!, () => this.close());
+        this.onClick(this.championButton!, () => UIManager.instance.toast("冠军赛暂未开放"));
+        this.onClick(this.refreshButton!, () => controller.refreshOpponents());
+        this.onClick(this.ticketButton!, () => this.confirmTicket());
+        this.onClick(this.defenseButton!, () => ArenaDialogs.openDefense(this));
+        this.onClick(this.historyButton!, () => this.openHistory());
+        this.onClick(this.skipButton!, () => controller.setSkipBattle(!controller.skipBattle));
+        this.onClick(this.shopButton!, () => ArenaDialogs.openShop(this));
         this.listenReward(this.rewardEntries!.list.node);
         this.listenReward(this.ownRewards!.node.parent!);
-        this.ownListener(EventDispatcher.instance.on("arena.updated", this, this.render));
+        this.onEvent("arena.updated", this.render);
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
         this.schedule(this.checkReset, 1);
         AudioPreferences.playMusic(this.lobbyMusic!);
@@ -173,17 +172,6 @@ export class ArenaView extends BaseView<ArenaViewArgs> {
         const scale = Math.min(1, box.width / panel.width, box.height / 1154);
         panel.node.setScale(scale, scale, 1);
         this.battleBackground!.getComponent(UITransform)!.setContentSize(box.width, box.height);
-    }
-
-    /** 当前显示期管理按钮绑定，关页解除本轮操作引用。 */
-    private listen(button: Button, callback: () => void): void {
-        const node = button.node;
-        node.on(Button.EventType.CLICK, callback);
-        this.ownListener(() => {
-            if (node.isValid) {
-                node.off(Button.EventType.CLICK, callback);
-            }
-        });
     }
 
     /** 赛季奖励内层列表把物品选择交给统一道具说明窗。 */

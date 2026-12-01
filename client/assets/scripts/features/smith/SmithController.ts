@@ -4,6 +4,7 @@
  */
 import { RequestIdUtils } from "../../core/RequestIdUtils";
 import { BaseController } from "../../framework/BaseController";
+import { SerialRequestGate } from "../../framework/SerialRequestGate";
 import { UIManager } from "../../framework/ui/UIManager";
 import { SocketFailure } from "../../platform/GameSocketClient";
 import { Protocol, type ProtocolName } from "../../platform/Protocol";
@@ -35,10 +36,8 @@ export class SmithController extends BaseController {
     private operations: Pick<AccountOperations, "deliver"> | null = null;
     /** 读取统一资产的真实持久版本，未完成初始化时为空。 */
     private readAssetRevision: (() => number) | null = null;
-    /** 当前在途预演或成交，回复、失败或换号后清空。 */
-    private pending: SmithOperation | null = null;
-    /** 尚未收到确定回执的成交，准备在同角色重连时恢复。 */
-    private unconfirmed: SmithCommand | null = null;
+    /** 预演与成交共用一条请求轨，断线时只保留未确认的成交。 */
+    private readonly request = new SerialRequestGate<SmithOperation>();
 
     /** 注入统一认证和当前已接纳的资产版本读口。 */
     public configure(operations: Pick<AccountOperations, "deliver">, readAssetRevision: () => number): void {
@@ -53,7 +52,7 @@ export class SmithController extends BaseController {
 
     /** 有待交付的预演或结算时，等待原操作结束后才接受新的提交。 */
     public get busy(): boolean {
-        return this.pending !== null || this.unconfirmed !== null;
+        return this.request.busy;
     }
 
     /** 请求服务端计算一次已有资产可完成的一键合成。 */
@@ -61,8 +60,7 @@ export class SmithController extends BaseController {
         if (this.busy || !this.operations) {
             return;
         }
-        SmithModel.instance.replacePreview(null);
-        this.send({ name: Protocol.SMITH_PREVIEW, body: { slot } });
+        this.start({ name: Protocol.SMITH_PREVIEW, body: { slot } });
     }
 
     /** 提交选中的目标配置及次数，材料和金币均由服务端按配方重算。 */
@@ -70,7 +68,7 @@ export class SmithController extends BaseController {
         if (this.busy || !this.operations) {
             return;
         }
-        this.submit({ name: Protocol.SMITH_FORGE, body: { requestId: RequestIdUtils.create(), itemId, count } });
+        this.start({ name: Protocol.SMITH_FORGE, body: { requestId: RequestIdUtils.create(), itemId, count } });
     }
 
     /** 按当前确认窗口的原资产版本尝试结算，服务端再次检查时效。 */
@@ -86,7 +84,7 @@ export class SmithController extends BaseController {
             UIManager.instance.toast("库存已变化，请重新预览合成");
             return;
         }
-        this.submit({
+        this.start({
             name: Protocol.SMITH_FORGE_ALL,
             body: { requestId: RequestIdUtils.create(), slot, expectedRevision },
         });
@@ -94,9 +92,7 @@ export class SmithController extends BaseController {
 
     /** 应用重新认证同一角色后，用原编号恢复尚未确定的成交。 */
     public resume(): void {
-        if (this.operations && !this.pending && this.unconfirmed) {
-            this.send(this.unconfirmed);
-        }
+        this.send();
     }
 
     /** 分发已认证且已核对原请求的预演或回执。 */
@@ -121,8 +117,7 @@ export class SmithController extends BaseController {
 
     /** 换号时清理原角色的报价和未结算意图，连接层隔离迟到回包。 */
     protected onResetSession(): void {
-        this.pending = null;
-        this.unconfirmed = null;
+        this.request.reset();
         SmithModel.instance.replacePreview(null);
     }
 
@@ -132,19 +127,24 @@ export class SmithController extends BaseController {
         this.readAssetRevision = null;
     }
 
-    /** 在发出成交前冻结原业务请求，避免断线后重新生成编号。 */
-    private submit(command: SmithCommand): void {
-        SmithModel.instance.replacePreview(null);
-        this.unconfirmed = command;
-        this.send(command);
+    /** 开始新操作时撤回旧预演；原成交编号由守卫保留。 */
+    private start(operation: SmithOperation): void {
+        if (this.request.enqueue(operation)) {
+            SmithModel.instance.replacePreview(null);
+            this.send();
+        }
     }
 
     /** 发出当前操作，只接受仍属于该操作的预演或回执。 */
-    private send(operation: SmithOperation): void {
-        this.pending = operation;
+    private send(): void {
+        const operation = this.request.pending;
+        const operations = this.operations;
+        if (!operation || !operations || !this.request.begin()) {
+            return;
+        }
         this.emit("smith:updated", undefined);
-        void this.operations!.deliver(operation.name, operation.body, frame => {
-            if (this.pending !== operation) {
+        void operations.deliver(operation.name, operation.body, frame => {
+            if (this.request.pending !== operation) {
                 return;
             }
             this.validateReply(operation, frame.body);
@@ -172,27 +172,23 @@ export class SmithController extends BaseController {
 
     /** 存放当前服务端预演，通知界面选择是否打开确认窗口。 */
     private onPreview(preview: SmithPreview): void {
-        this.pending = null;
+        this.request.complete();
         SmithModel.instance.replacePreview(preview);
         this.emit("smith:updated", undefined);
     }
 
     /** 完成操作，资产快照和实际到账奖励由服务端在提交后统一交付。 */
     private onSettled(): void {
-        this.pending = null;
-        this.unconfirmed = null;
+        this.request.complete();
         this.emit("smith:updated", undefined);
     }
 
     /** 确定拒绝后释放原操作，断线导致结果未知时用原编号恢复。 */
     private onFailed(operation: SmithOperation, error: unknown): void {
-        if (this.pending !== operation) {
+        if (this.request.pending !== operation) {
             return;
         }
-        this.pending = null;
-        if (!(error instanceof SocketFailure && error.interrupted)) {
-            this.unconfirmed = null;
-        }
+        this.request.fail(operation.name !== Protocol.SMITH_PREVIEW, error instanceof SocketFailure && error.interrupted);
         this.emit("smith:updated", undefined);
         UIManager.instance.toast(error instanceof Error ? error.message : "装备合成请求失败");
     }

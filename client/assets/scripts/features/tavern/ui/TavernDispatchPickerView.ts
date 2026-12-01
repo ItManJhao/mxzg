@@ -7,14 +7,11 @@ import { GConfig } from "../../../config/GConfig";
 import { GameConfig } from "../../../config/GameConfig";
 import { DurationUtils } from "../../../core/DurationUtils";
 import { ResManager } from "../../../framework/assets/ResManager";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperContent } from "../../../framework/ui/SuperContent";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import type { TavernDispatchRequirement, TavernDispatchState, TavernDispatchTask } from "../../../platform/Protocol";
 import { HeroRosterModel } from "../../hero/HeroRosterModel";
 import type { OwnedHero } from "../../hero/data/HeroSnapshotUtils";
@@ -97,25 +94,17 @@ export class TavernDispatchPickerView extends BaseView<TavernDispatchPickerArgs>
             throw new Error("咖啡馆派遣窗口的预制体绑定或任务参数不完整");
         }
         this.heroList.validateBindings();
-        const content = this.heroList.list.node;
-        content.on(SuperContent.RENDER_ITEM, this.renderHero, this);
-        content.on(SuperContent.SELECT_ITEM, this.toggleHero, this);
-        this.ownListener(() => {
-            if (content.isValid) {
-                content.off(SuperContent.RENDER_ITEM, this.renderHero, this);
-                content.off(SuperContent.SELECT_ITEM, this.toggleHero, this);
-            }
-        });
+        this.bindScroll(this.heroList, this.renderHero, this.toggleHero);
 
-        this.bindClick(this.closeButton, () => this.close());
-        this.bindClick(this.autoButton, () => this.autoSelect());
-        this.bindClick(this.startButton, () => this.startDispatch());
-        this.filterButtons.forEach((button, index) => this.bindClick(button, () => this.selectElement(index)));
-        this.slotButtons.forEach((button, index) => this.bindClick(button, () => this.removeFromSlot(index)));
+        this.onClick(this.closeButton, () => this.close());
+        this.onClick(this.autoButton, () => this.autoSelect());
+        this.onClick(this.startButton, () => this.startDispatch());
+        this.filterButtons.forEach((button, index) => this.onClick(button, () => this.selectElement(index)));
+        this.slotButtons.forEach((button, index) => this.onClick(button, () => this.removeFromSlot(index)));
         const repaint = this.createRefreshListener(this.render);
-        this.ownListener(EventDispatcher.instance.on("tavern.dispatch.updated", this, repaint));
-        this.ownListener(EventDispatcher.instance.on(HeroRosterEvent.Updated, this, repaint));
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fitPanel()));
+        this.onEvent("tavern.dispatch.updated", repaint);
+        this.onEvent(HeroRosterEvent.Updated, repaint);
+        this.bindPanelScale(this.panel!, 0.96, 0.9);
         this.render();
     }
 
@@ -126,25 +115,6 @@ export class TavernDispatchPickerView extends BaseView<TavernDispatchPickerArgs>
         if (this.heroList?.content?.isValid) {
             this.heroList.list.clear();
         }
-    }
-
-    /** 绑定本次打开期的按钮监听，清理时避免操作已销毁节点。 */
-    private bindClick(button: Button, action: () => void): void {
-        const node = button.node;
-        node.on(Button.EventType.CLICK, action, this);
-        this.ownListener(() => {
-            if (node.isValid) {
-                node.off(Button.EventType.CLICK, action, this);
-            }
-        });
-    }
-
-    /** 缩放整窗，滚动格的坐标、间距和裁剪区由资源定义。 */
-    private fitPanel(): void {
-        const visible = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this.panel!;
-        const scale = Math.min(1, visible.width * 0.96 / panel.width, visible.height * 0.9 / panel.height);
-        panel.node.setScale(scale, scale, 1);
     }
 
     /** 从最新任务和名册绘制筛选、槽位、条件以及可以提交的状态。 */

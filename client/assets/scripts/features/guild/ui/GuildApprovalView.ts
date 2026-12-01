@@ -1,8 +1,6 @@
 /** 公会申请审批窗，按服务端待审名单显示申请人，由 GuildController 提交决定。 */
 import { _decorator, Button, Label, Node } from "cc";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperContent } from "../../../framework/ui/SuperContent";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
@@ -43,19 +41,10 @@ export class GuildApprovalView extends BaseView<GuildRosterArgs> {
         if (!args?.guildId || !args.roleId || !this._close || !this._list || !this._empty) {
             throw new Error("公会申请窗缺少参数或预制体绑定");
         }
-        const scroll = this._list.list.node;
         const close = this._close.node;
-        scroll.on(SuperContent.RENDER_ITEM, this.renderRow, this);
-        close.on(Button.EventType.CLICK, this.close, this);
-        this.ownListener(() => {
-            if (scroll.isValid) {
-                scroll.off(SuperContent.RENDER_ITEM, this.renderRow, this);
-            }
-            if (close.isValid) {
-                close.off(Button.EventType.CLICK, this.close, this);
-            }
-        });
-        this.ownListener(EventDispatcher.instance.on("guild.updated", this, this.render));
+        this.bindScroll(this._list, this.renderRow);
+        this.onClick(close, this.close);
+        this.onEvent("guild.updated", this.render);
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node,
             () => ViewportLayoutUtils.fitVisibleRoot(this.node)));
         this.render();

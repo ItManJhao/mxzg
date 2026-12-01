@@ -4,6 +4,7 @@
  */
 import { RequestIdUtils } from "../../core/RequestIdUtils";
 import { BaseController } from "../../framework/BaseController";
+import { SerialRequestGate } from "../../framework/SerialRequestGate";
 import { UIManager } from "../../framework/ui/UIManager";
 import { SocketFailure } from "../../platform/GameSocketClient";
 import { Protocol, type AuthenticatedGameProtocol, type ProtocolName, type RainbowChallengeRequest,
@@ -33,10 +34,8 @@ export class RainbowController extends BaseController {
     private operations: AccountOperations | null = null;
     /** 主场打开才主动同步，关闭后保留在途写请求以备补读。 */
     private visible = false;
-    /** 主进度或写命令正在等待回包时为 true。 */
-    private inFlight = false;
-    /** 尚未确认的写操作和回调，网络中断时复用请求号。 */
-    private pending: Pending | null = null;
+    /** 串行提交主进度和写操作，网络中断时保留原请求号和回调。 */
+    private readonly requests = new SerialRequestGate<Pending>();
     /** 公开记录收到后，只回调仍在等待同次查询的窗口。 */
     private historyReady: ((result: RainbowHistory) => void) | null = null;
     /** 公开回放检查后通知等待窗口。 */
@@ -44,12 +43,12 @@ export class RainbowController extends BaseController {
 
     /** 等待查询或操作期间避免连续提交。 */
     public get busy(): boolean {
-        return this.inFlight || this.pending !== null;
+        return this.requests.busy;
     }
 
     /** 超时等中断后允许页面恢复同一笔操作，即使连接尚未重新鉴权。 */
     public get needsRetry(): boolean {
-        return !this.inFlight && this.pending !== null;
+        return !this.requests.inFlight && this.requests.pending !== null;
     }
 
     /** 装配应用共用的认证协议通道。 */
@@ -76,7 +75,9 @@ export class RainbowController extends BaseController {
             done(false);
             return;
         }
-        this.pending = { name: Protocol.RAINBOW_LINEUP_SAVE, body: { ...draft, requestId: RequestIdUtils.create() }, done };
+        this.requests.enqueue({
+            name: Protocol.RAINBOW_LINEUP_SAVE, body: { ...draft, requestId: RequestIdUtils.create() }, done,
+        });
         this.sendPending();
     }
 
@@ -88,7 +89,7 @@ export class RainbowController extends BaseController {
             return;
         }
         const body = { requestId: RequestIdUtils.create(), seatId, evolution, expectedLineupVersion: lineup.version };
-        this.pending = { name: Protocol.RAINBOW_CHALLENGE, body, done };
+        this.requests.enqueue({ name: Protocol.RAINBOW_CHALLENGE, body, done });
         this.sendPending();
     }
 
@@ -163,8 +164,7 @@ export class RainbowController extends BaseController {
     /** 账号改变时清理当前角色数据和仍在等待的页面回调。 */
     protected onResetSession(): void {
         this.visible = false;
-        this.inFlight = false;
-        this.pending = null;
+        this.requests.reset();
         this.historyReady = null;
         this.replayReady = null;
         RainbowModel.instance.reset();
@@ -177,19 +177,18 @@ export class RainbowController extends BaseController {
 
     /** 同一时刻仅发一个神位状态或写请求，抛给共用路由处理。 */
     private sendPending(): void {
-        if (!this.operations || !this.isInitialized || this.inFlight) {
+        if (!this.operations || !this.isInitialized || !this.requests.begin()) {
             return;
         }
-        this.inFlight = true;
         this.emit("rainbow.updated", undefined);
-        const pending = this.pending;
+        const pending = this.requests.pending;
         void this.operations.deliver(pending?.name ?? Protocol.RAINBOW_STATE, pending?.body ?? {},
             frame => ProtocolRouter.instance.dispatch(this, frame), error => this.onFailure(error));
     }
 
     /** 校验保存回执的请求号后才替换独立阵容，解除出战等待。 */
     private acceptFormation(result: { requestId: string; formation: RainbowLineup }): void {
-        const pending = this.pending;
+        const pending = this.requests.pending;
         if (pending?.name !== Protocol.RAINBOW_LINEUP_SAVE || pending.body.requestId !== result.requestId
             || result.formation.formationId !== pending.body.formationId
             || result.formation.version < pending.body.expectedVersion) {
@@ -202,7 +201,7 @@ export class RainbowController extends BaseController {
 
     /** 确认同一神位、进化档位和真实战斗结果后交付表现。 */
     private acceptChallenge(result: RainbowSettlement): void {
-        const pending = this.pending;
+        const pending = this.requests.pending;
         const replayInfo = result.replay as { scenario?: string; outcome?: string };
         const seat = result.state.seats.find(row => row.id === result.seatId);
         if (pending?.name !== Protocol.RAINBOW_CHALLENGE || pending.body.requestId !== result.requestId
@@ -219,19 +218,17 @@ export class RainbowController extends BaseController {
 
     /** 清理已确认的等待，通知各窗口读取同一次快照。 */
     private finish(): void {
-        this.inFlight = false;
-        this.pending = null;
+        this.requests.complete();
         this.emit("rainbow.updated", undefined);
     }
 
     /** 中断时保留原请求，业务拒绝时解锁并补读可能更新的资格或阵容。 */
     private onFailure(error: unknown): void {
-        const pending = this.pending;
-        if (error instanceof SocketFailure && error.interrupted) {
-            this.inFlight = false;
-            this.emit("rainbow.updated", undefined);
-        } else {
-            this.finish();
+        const pending = this.requests.pending;
+        const interrupted = error instanceof SocketFailure && error.interrupted;
+        this.requests.fail(pending !== null, interrupted);
+        this.emit("rainbow.updated", undefined);
+        if (!interrupted) {
             if (pending?.name === Protocol.RAINBOW_LINEUP_SAVE) {
                 pending.done(false);
             }

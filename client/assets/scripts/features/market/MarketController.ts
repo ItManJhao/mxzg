@@ -1,5 +1,6 @@
 /** 普通市场的协议入口，读取货架、提交购买与刷新，把服务端货架交给唯一 Model。 */
 import { BaseController } from "../../framework/BaseController";
+import { SerialRequestGate } from "../../framework/SerialRequestGate";
 import { UIManager } from "../../framework/ui/UIManager";
 import { SocketFailure } from "../../platform/GameSocketClient";
 import { Protocol, type ProtocolName } from "../../platform/Protocol";
@@ -25,7 +26,7 @@ export class MarketController extends BaseController {
     /** 市场主页面可见时为 true，重连成功后才需要主动补查货架。 */
     private visible = false;
     /** 一次查货架、购买或刷新尚未回包时为 true，防止同页重复提交。 */
-    private pending = false;
+    private readonly request = new SerialRequestGate();
 
     /** 绑定共用发包能力及钱包读取口，市场只保存自己的货架。 */
     public configure(operations: AccountOperations, account: AccountModel): void {
@@ -35,7 +36,7 @@ export class MarketController extends BaseController {
 
     /** 请求期间禁用货架操作，面板仍可返回主城。 */
     public get busy(): boolean {
-        return this.pending;
+        return this.request.inFlight;
     }
 
     /** 进入市场取得服务器货架，返回主城只停止主动更新。 */
@@ -98,7 +99,7 @@ export class MarketController extends BaseController {
             default:
                 return;
         }
-        this.pending = false;
+        this.request.complete();
         MarketModel.instance.replace(state);
         this.emit("market.updated", undefined);
     }
@@ -112,7 +113,7 @@ export class MarketController extends BaseController {
     /** 应用关闭旧角色页面后清空货架及请求状态。 */
     protected onResetSession(): void {
         this.visible = false;
-        this.pending = false;
+        this.request.reset();
         MarketModel.instance.replace(null);
     }
 
@@ -124,17 +125,16 @@ export class MarketController extends BaseController {
 
     /** 让一次操作独占市场请求入口，通知页面禁用重复操作。 */
     private beginRequest(): boolean {
-        if (!this.operations || this.pending) {
+        if (!this.operations || !this.request.begin()) {
             return false;
         }
-        this.pending = true;
         this.emit("market.updated", undefined);
         return true;
     }
 
     /** 失败释放按钮；货架变化时补查服务器，断线时由重连鉴权触发补查。 */
     private readonly onFailed = (error: unknown): void => {
-        this.pending = false;
+        this.request.fail(false, false);
         this.emit("market.updated", undefined);
         if (!this.visible) {
             return;

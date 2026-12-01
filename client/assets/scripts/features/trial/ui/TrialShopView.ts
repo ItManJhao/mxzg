@@ -5,14 +5,11 @@
 import { _decorator, Button, Label, Node, UITransform } from "cc";
 import { DurationUtils } from "../../../core/DurationUtils";
 import { ServerClock } from "../../../core/ServerClock";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperContent } from "../../../framework/ui/SuperContent";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import type { TrialShopOffer } from "../../../platform/Protocol";
 import { BagModel } from "../../bag/BagModel";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
@@ -58,21 +55,12 @@ export class TrialShopView extends BaseView<void> {
             throw new Error("TrialShopView.prefab 缺少试炼商店绑定");
         }
         this._products.validateBindings();
-        const content = this._products.list.node;
         const close = this._close.node;
-        content.on(SuperContent.RENDER_ITEM, this.renderProduct, this);
-        close.on(Button.EventType.CLICK, this.close, this);
-        this.ownListener(() => {
-            if (content.isValid) {
-                content.targetOff(this);
-            }
-            if (close.isValid) {
-                close.targetOff(this);
-            }
-        });
-        this.ownListener(EventDispatcher.instance.on("trial.shop.updated", this, this.render));
-        this.ownListener(EventDispatcher.instance.on(BagEvent.BagUpdate, this, this.renderBalance));
-        this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
+        this.bindScroll(this._products, this.renderProduct);
+        this.onClick(close, this.close);
+        this.onEvent("trial.shop.updated", this.render);
+        this.onEvent(BagEvent.BagUpdate, this.renderBalance);
+        this.bindPanelScale(this._panel!, 0.96, 1);
         this.requestedRefresh = 0;
         this.schedule(this.tick, 1);
         TrialShopController.instance.setVisible(true);
@@ -86,14 +74,6 @@ export class TrialShopView extends BaseView<void> {
         if (this._products?.isValid && this._products.content?.isValid) {
             this._products.list.clear();
         }
-    }
-
-    /** 在可见区域整体缩放窗口，保留预制体固有的栏间距。 */
-    private fit(): void {
-        const box = ViewportLayoutUtils.fitVisibleRoot(this.node);
-        const panel = this._panel!;
-        const scale = Math.min(1, box.width * 0.96 / panel.width, box.height / panel.height);
-        panel.node.setScale(scale, scale, 1);
     }
 
     /** 显示最新服务器货架和额度，不在运行时摆放单个货位。 */

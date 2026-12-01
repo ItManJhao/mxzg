@@ -1,8 +1,6 @@
 /** 公会成员窗，读取真实名册显示人数和职务，通过通用确认框发起退会或会长任免。 */
 import { _decorator, Button, Label, Node } from "cc";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperContent } from "../../../framework/ui/SuperContent";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
@@ -42,24 +40,12 @@ export class GuildMemberView extends BaseView<GuildRosterArgs> {
         if (!args?.guildId || !args.roleId || !this._count || !this._list || !this._leave || !this._close) {
             throw new Error("公会成员窗缺少参数或预制体绑定");
         }
-        const scroll = this._list.list.node;
         const close = this._close.node;
         const leave = this._leave.node;
-        scroll.on(SuperContent.RENDER_ITEM, this.renderRow, this);
-        close.on(Button.EventType.CLICK, this.close, this);
-        leave.on(Button.EventType.CLICK, this.confirmLeave, this);
-        this.ownListener(() => {
-            if (scroll.isValid) {
-                scroll.off(SuperContent.RENDER_ITEM, this.renderRow, this);
-            }
-            if (close.isValid) {
-                close.off(Button.EventType.CLICK, this.close, this);
-            }
-            if (leave.isValid) {
-                leave.off(Button.EventType.CLICK, this.confirmLeave, this);
-            }
-        });
-        this.ownListener(EventDispatcher.instance.on("guild.updated", this, this.render));
+        this.bindScroll(this._list, this.renderRow);
+        this.onClick(close, this.close);
+        this.onClick(leave, this.confirmLeave);
+        this.onEvent("guild.updated", this.render);
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node,
             () => ViewportLayoutUtils.fitVisibleRoot(this.node)));
         this.render();
