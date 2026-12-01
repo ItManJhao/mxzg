@@ -5,13 +5,12 @@
 import { BaseController } from "../../framework/BaseController";
 import { UIManager } from "../../framework/ui/UIManager";
 import { SocketFailure } from "../../platform/GameSocketClient";
+import type { HeroLevelReceipt, HeroStageReceipt } from "../../platform/HeroGrowthProtocolUtils";
 import { Protocol, type ProtocolName } from "../../platform/Protocol";
 import { ProtocolRouter } from "../../platform/ProtocolRouter";
 import type { AccountModel } from "../account/AccountModel";
 import type { AccountOperations } from "../account/AccountOperations";
 import { BagModel } from "../bag/BagModel";
-import { HeroLevelData } from "./data/HeroLevelData";
-import type { HeroLevelReceipt, HeroStageReceipt } from "./data/HeroLevelData";
 import { HeroRosterModel } from "./HeroRosterModel";
 import { HeroLevelEvent } from "./utils/HeroLevelEvent";
 import { HeroLevelQuoteUtils, type HeroLevelQuote, type HeroStageQuote } from "./utils/HeroLevelQuoteUtils";
@@ -73,7 +72,7 @@ export class HeroLevelController extends BaseController {
         return HeroLevelQuoteUtils.describeStage(hero, gold, stone);
     }
 
-    /** 根据当前英雄报价发送一次升级指令，等待回包时忽略连点。 */
+    /** 根据当前报价发送一次升级，等待期间忽略连点，并核对回执的英雄、起始等级与实际升幅。 */
     public upgrade(heroId: string): void {
         if (this.upgrading) {
             return;
@@ -91,8 +90,10 @@ export class HeroLevelController extends BaseController {
         };
         this.upgrading = true;
         this.emit(HeroLevelEvent.Updated, {});
-        operations.send(this, Protocol.HERO_LEVEL_UPGRADE, request, error => this.onUpgradeFailed(error), receipt => {
-            if (!HeroLevelData.matches(request, receipt as HeroLevelReceipt)) {
+        operations.send(this, Protocol.HERO_LEVEL_UPGRADE, request, error => this.onUpgradeFailed(error), body => {
+            const receipt = body as HeroLevelReceipt;
+            if (receipt.heroId !== request.heroId || receipt.fromLevel !== request.expectedLevel
+                || receipt.toLevel - receipt.fromLevel !== request.levels) {
                 throw new Error("升级回执与本次请求不符");
             }
         });

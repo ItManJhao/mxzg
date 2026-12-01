@@ -8,7 +8,7 @@ import { AccountModel } from "../assets/scripts/features/account/AccountModel";
 import { BagModel } from "../assets/scripts/features/bag/BagModel";
 import { HeroLevelController } from "../assets/scripts/features/hero/HeroLevelController";
 import { HeroRosterModel } from "../assets/scripts/features/hero/HeroRosterModel";
-import type { HeroLevelRequest, HeroStageReceipt } from "../assets/scripts/features/hero/data/HeroLevelData";
+import type { HeroLevelRequest, HeroStageReceipt } from "../assets/scripts/platform/HeroGrowthProtocolUtils";
 import { HeroLevelEvent } from "../assets/scripts/features/hero/utils/HeroLevelEvent";
 import { EventDispatcher } from "../assets/scripts/framework/EventDispatcher";
 import { UIManager } from "../assets/scripts/framework/ui/UIManager";

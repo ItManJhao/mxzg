@@ -2,15 +2,13 @@
  * 聊天窗口的数据契约。消息编号和阅读游标使用服务端十进制字符串。
  * Controller 接收历史及操作回包，View 从唯一 Model 读取整理后的消息窗口。
  */
+import type { CHAT_CHANNEL_IDS } from "../../../platform/Protocol";
 
 /** 页签所对应的消息范围。私聊再由一个对方角色 ID 定位。 */
-export type ChatChannel = "world" | "global" | "cross" | "guild" | "private" | "system";
+export type ChatChannel = keyof typeof CHAT_CHANNEL_IDS;
 
 /** 已有玩法入口中可由服务端具名公告跳转的目标。 */
 export type ChatNoticeDestination = "clan" | "battle" | "tower";
-
-/** 沿用旧策划频道编号；省略编号的旧世界请求按 2 解读。 */
-export const CHAT_CHANNEL_IDS = { system: 1, world: 2, guild: 3, private: 5, cross: 6, global: 7 } as const;
 
 /** 独立的历史、已读和发送范围；只有私聊需要对方角色 ID。 */
 export interface ChatScope {

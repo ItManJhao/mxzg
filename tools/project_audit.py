@@ -3,6 +3,8 @@
 只扫描client/assets/scripts中的手写TypeScript；生成文件、声明及第三方源码不套用人工写法。
 静态结果不覆盖Prefab或动态引用，不能单独据此删除资源。
 """
+from __future__ import annotations
+
 import argparse
 import json
 import re
@@ -66,6 +68,21 @@ def source_imports(text):
     return [m[1] or m[2] for m in IMPORTS.finditer(clean)]
 
 
+def boundary_violation(source: str, target: str) -> str | None:
+    """按相对源码目录识别反向导入，返回未通过的职责约束。"""
+    source_layer = source.partition("/")[0]
+    target_layer = target.partition("/")[0]
+    if target_layer == "app" and source_layer in {"features", "framework", "platform", "config", "core"}:
+        return "lower layer depends on application composition"
+    if source_layer in {"framework", "platform", "config", "core"} and target_layer in {"features", "module", "ui"}:
+        return "shared layer depends on business or legacy UI"
+    if source_layer == "config" and target_layer == "framework":
+        return "config depends on framework; compose the resource reader in app"
+    if source_layer == "module" and target_layer in {"ui", "features"}:
+        return "module depends on presentation or features"
+    return None
+
+
 def inventory():
     """生成架构及写法检查报告；规则失败只报告，不修改源码、资源或历史例外。"""
     check_convention_rules()
@@ -91,11 +108,7 @@ def inventory():
             edges.append((name, dest))
     violations = []
     for src, dest in sorted(set(edges)):
-        reason = None
-        if src.startswith("framework/") and dest.startswith(("features/", "module/", "ui/")):
-            reason = "framework depends on business or legacy UI"
-        elif src.startswith("module/") and dest.startswith(("ui/", "features/")):
-            reason = "module depends on presentation or features"
+        reason = boundary_violation(src, dest)
         if reason:
             violations.append({"from": src, "to": dest, "reason": reason})
     accepted = json.loads(BASELINE.read_text(encoding="utf-8"))["exceptions"]

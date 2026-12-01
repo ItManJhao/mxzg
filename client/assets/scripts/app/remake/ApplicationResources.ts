@@ -6,7 +6,7 @@ import { ResourceAssetsUtils } from "../../framework/assets/ResourceAssetsUtils"
 import {ResourceDescriptor} from "../../framework/assets/ResourceTypes";
 import {GameConfig} from "../../config/GameConfig";
 import {ConfigName} from "../../config/GConfig";
-import { RemakeConfigUtils } from "../../config/RemakeConfigUtils";
+import { RemakeConfigUtils } from "./RemakeConfigUtils";
 import { ConfigPackageCancelled } from "../../config/ConfigPackageUtils";
 import {LOADING_PLAN, LoadingAssetGroup, LoadingTarget} from "./LoadingPlan";
 import { StartupCancelled } from "./StartupFlowUtils";

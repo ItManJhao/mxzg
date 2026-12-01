@@ -21,7 +21,7 @@ import { GameProtocolCodecUtils } from "../../platform/GameProtocolCodecUtils";
 import { DeviceInfoUtils } from "../../platform/DeviceInfoUtils";
 import { GameConfig } from "../../config/GameConfig";
 import { GConfig } from "../../config/GConfig";
-import { RemakeConfigUtils } from "../../config/RemakeConfigUtils";
+import { RemakeConfigUtils } from "./RemakeConfigUtils";
 import { LOADING_PLAN } from "./LoadingPlan";
 
 import {assetManager} from "cc";

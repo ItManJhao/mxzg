@@ -4,7 +4,7 @@
 
 ## 回到玩法开发
 
-公会副本已接入原表 220 位首领。公会世界 Boss 已接入每日挑战、掠夺、双榜和结算邮件。下一批推进公会战。[当前进度](docs/development-progress.md#当前可用范围) · [项目总计划](docs/restructuring-plan.md#公会扩展)
+已开放的玩家操作、运行条件和缺口集中在[当前进度](docs/development-progress.md#当前可用范围)。安排下一批工作及确定验收范围时，查[项目总计划](docs/restructuring-plan.md#开发顺序)。
 
 1. 在本机运行 `git status -sb` 核对开发分支和已有修改。用[开发交接](docs/handoff.md#从哪里改)定位玩家入口、控制器和服务端用例。
 2. 日常启动[本机后端](scripts/start-remake-backend.bat)，由负责人在 Creator 打开 [Remake.scene](client/assets/scenes/Remake.scene) 并预览。核对选服目标后登录。验证扣费、发奖、多人争抢和重连时，使用带独立角色的[隔离预览](docs/local-remake-workflow.md#隔离角色验证)。

@@ -17,7 +17,6 @@ import { RolePortraitUtils } from "../../account/utils/RolePortraitUtils";
 import { CityChromeView } from "../../city/ui/CityChromeView";
 import { CityHubView } from "../../city/ui/CityHubView";
 import { CityChromeShell } from "../../city/ui/CityChromeShell";
-import { RemakeConfigUtils } from "../../../config/RemakeConfigUtils";
 import { CityNavigationUtils } from "../../../config/CityNavigationUtils";
 import { EntryGateUtils } from "../../../config/EntryGateUtils";
 import { GameConfig } from "../../../config/GameConfig";
@@ -135,7 +134,7 @@ export class RemakeHomeView extends BaseView implements HomeView {
         void this.openCity();
     }
 
-    /** 加载主城及顶栏，登记仍存活的入口节点；等子页就绪后完成打开。 */
+    /** 加载主城及顶栏并绑定已安装的门槛配置查询；等子页就绪后完成打开。 */
     private async openCity(): Promise<void> {
         try {
             if (!this.cityPrefab || !this.chromePrefab || !this.cityHost || !this.chromeHost) throw new Error("RemakeHome 未绑定主城 Prefab 或宿主");
@@ -153,7 +152,11 @@ export class RemakeHomeView extends BaseView implements HomeView {
             this.city.runOpen({
                 onAtom: id => this.actions?.openFeature(id),
                 onMainline: () => this.actions?.openFeature("mainline"),
-                query: { level: () => this.role?.level || 1, openDay: () => 0, db: RemakeConfigUtils.readCityGates },
+                query: {
+                    level: () => this.role?.level || 1,
+                    openDay: () => 0,
+                    db: CityNavigationUtils.readCityGates,
+                },
             });
             this.chrome.runOpen({
                 onTab: id => this.actions?.openFeature(id),

@@ -81,7 +81,7 @@
 - development、staging、production 独立配置网关、资源地址、渠道与调试能力。线上连接不能依赖浏览器 URL 参数。
 - 服务端是角色、物品、货币、阵容和关卡的最终事实来源。未同步、空列表、零值和失败分别表达。
 - GM、协议探针、Mock 和回放与玩家入口分离。生产构建与服务端均限制调试能力，不能只隐藏按钮。
-- 使用当前 Creator 候选方案时，Prefab 管结构与布局，View 管绑定与展示，模块 Controller 管请求/回包和业务协调，Model 管唯一状态，功能 API 管传输契约；UIManager 统一打开、取消、返回与销毁。职责边界不依赖最终引擎选择。
+- 当前 Creator 工程将结构与布局保存在 Prefab，View 绑定交互，模块 Controller 通过认证操作入口发请求、处理回包并提交 Model。UIManager 管理打开、取消、返回与销毁。前后端共用 `protocol/game.proto` 定义的传输契约。[会话与协议决策](adr/0001-game-session-and-protocol.md)
 - 中文文案、图中文字、策划配置、公告和价格采用大陆基线。日服覆盖层只作参考，不能整套复制商品和渠道行为。
 
 ## 联网与社交基础要求

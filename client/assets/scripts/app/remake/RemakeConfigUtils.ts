@@ -3,11 +3,9 @@
  * 数据、版本与索引只保存在GameConfig；本工具不维护模块分组或第二份配置缓存。
  * 下载使用现有资源池的短期作用域，安装完成后撤回压缩资源持有。
  */
-import { ResourceAssetsUtils } from "../framework/assets/ResourceAssetsUtils";
-import { GameConfig } from "./GameConfig";
-import { GConfig } from "./GConfig";
-import { ConfigPackageCancelled, ConfigPackageUtils } from "./ConfigPackageUtils";
-import type { GateSnapshot } from "./CityNavigationUtils";
+import { ConfigPackageCancelled, ConfigPackageUtils } from "../../config/ConfigPackageUtils";
+import { GameConfig } from "../../config/GameConfig";
+import { ResourceAssetsUtils } from "../../framework/assets/ResourceAssetsUtils";
 
 export class RemakeConfigUtils {
     /** 固定格式生成产物的唯一运行时地址，包中目录由manifest自动生成。 */
@@ -61,18 +59,6 @@ export class RemakeConfigUtils {
         } finally {
             scope.dispose();
         }
-    }
-
-    /** 已就绪时读取主城门槛；登录前缺表返回null，不维护门槛副本或在页面中补加载。 */
-    public static readCityGates(): GateSnapshot | null {
-        if (GameConfig.instance.status(GConfig.OpenCondition).state !== "ready"
-            || GameConfig.instance.status(GConfig.SystemGate).state !== "ready") {
-            return null;
-        }
-        return {
-            opencondition: GameConfig.instance.getConfig(GConfig.OpenCondition),
-            systemGate: GameConfig.instance.getConfig(GConfig.SystemGate),
-        };
     }
 
     /** 只负责启动源读取，游戏配置就绪后直接查询缓存；不接受未实现的外部资源版本。 */

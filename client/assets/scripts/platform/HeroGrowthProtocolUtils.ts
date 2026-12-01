@@ -1,9 +1,9 @@
 /**
- * 英雄升级和进阶的协议结构及回执校验。回执通知界面播放反馈，
- * 英雄成长状态与余额来自统一资产快照。
+ * 英雄升级与进阶的报文结构和字段校验。编解码器收发时检查指令、回执和历史查询。
+ * 控制器另行核对本次操作的英雄与起始等级，角色成长和余额仍由统一快照提交。
  */
-import { Protocol } from "../../../platform/Protocol";
-import type { GameFrame } from "../../../platform/GameProtocolCodecUtils";
+import { Protocol } from "./Protocol";
+import type { GameFrame } from "./GameProtocolCodecUtils";
 
 /** 服务器绑定同一原编号的实例、原等级和升级级数。 */
 export interface HeroLevelRequest {
@@ -36,41 +36,25 @@ export interface HeroStageReceipt {
 }
 
 /** 使用统一格式校验英雄成长消息。 */
-export class HeroLevelData {
+export class HeroGrowthProtocolUtils {
     /** 仅通过静态方法校验，不保存连接或角色状态。 */
     private constructor() {}
 
-    /** 验证升级请求的四个字段和取值范围。 */
-    public static readRequest(value: unknown): HeroLevelRequest {
-        const row = HeroLevelData.readObject(value);
-        if (Object.keys(row).length !== 4 || !HeroLevelData.isId(row.requestId)
-                || !HeroLevelData.isId(row.heroId) || !HeroLevelData.isPositive(row.expectedLevel)
-                || !HeroLevelData.isPositive(row.levels)) {
-            throw new Error("普通升级原参数无效");
-        }
-        return Object.freeze({
-            requestId: row.requestId, heroId: row.heroId, expectedLevel: row.expectedLevel, levels: row.levels,
-        });
-    }
-
-    /** 核对本次选择的英雄、起始等级和实际提升的级数。 */
-    public static matches(request: Omit<HeroLevelRequest, "requestId">, receipt: HeroLevelReceipt): boolean {
-        return request.heroId === receipt.heroId && request.expectedLevel === receipt.fromLevel
-            && request.levels === receipt.toLevel - receipt.fromLevel;
-    }
-
     /** 校验升级 oneof 投影、原键以及历史回执允许的 revision=0。 */
-    public static validateFrame(frame: GameFrame): void {
+    public static validateLevelFrame(frame: GameFrame): void {
         const status = frame.name === Protocol.HERO_LEVEL_UPGRADE_STATUS;
         if ((!status && frame.name !== Protocol.HERO_LEVEL_UPGRADE) || (frame.kind === "response" && frame.ok === false)) {
             return;
         }
+        const body = this.readObject(frame.body);
         if (frame.kind === "request" && !status) {
-            HeroLevelData.readRequest(frame.body);
+            if (Object.keys(body).length !== 4 || !this.isId(body.requestId) || !this.isId(body.heroId)
+                || !this.isPositive(body.expectedLevel) || !this.isPositive(body.levels)) {
+                throw new Error("普通升级原参数无效");
+            }
             return;
         }
-        const body = HeroLevelData.readObject(frame.body);
-        if (!HeroLevelData.isId(body.requestId)) {
+        if (!this.isId(body.requestId)) {
             throw new Error("普通升级请求编号无效");
         }
         if (status && frame.kind === "request") {
@@ -85,14 +69,14 @@ export class HeroLevelData {
         if (status && !body.found) {
             return;
         }
-        const receipt = status ? HeroLevelData.readObject(body.receipt) : body;
-        if (receipt.requestId !== body.requestId || !HeroLevelData.isId(receipt.heroId)
-                || !HeroLevelData.isId(receipt.roleId) || !HeroLevelData.isPositive(receipt.fromLevel)
-                || !HeroLevelData.isPositive(receipt.toLevel) || receipt.toLevel <= receipt.fromLevel
-                || typeof receipt.configVersion !== "string" || receipt.configVersion.length === 0
-                || receipt.configVersion.length > 128
-                || typeof receipt.assetRevision !== "number" || !Number.isSafeInteger(receipt.assetRevision)
-                || receipt.assetRevision < 0) {
+        const receipt = status ? this.readObject(body.receipt) : body;
+        if (receipt.requestId !== body.requestId || !this.isId(receipt.heroId)
+            || !this.isId(receipt.roleId) || !this.isPositive(receipt.fromLevel)
+            || !this.isPositive(receipt.toLevel) || receipt.toLevel <= receipt.fromLevel
+            || typeof receipt.configVersion !== "string" || receipt.configVersion.length === 0
+            || receipt.configVersion.length > 128
+            || typeof receipt.assetRevision !== "number" || !Number.isSafeInteger(receipt.assetRevision)
+            || receipt.assetRevision < 0) {
             throw new Error("普通升级回执无效");
         }
     }
@@ -104,16 +88,16 @@ export class HeroLevelData {
             || (frame.kind === "response" && frame.ok === false)) {
             return;
         }
-        const body = HeroLevelData.readObject(frame.body);
-        if (!HeroLevelData.isId(body.requestId)) {
+        const body = this.readObject(frame.body);
+        if (!this.isId(body.requestId)) {
             throw new Error("进阶请求编号无效");
         }
         if (frame.kind === "request") {
             if (status && Object.keys(body).length !== 1) {
                 throw new Error("进阶查询只接受原请求编号");
             }
-            if (!status && (Object.keys(body).length !== 3 || !HeroLevelData.isId(body.heroId)
-                || !HeroLevelData.isStage(body.expectedStage))) {
+            if (!status && (Object.keys(body).length !== 3 || !this.isId(body.heroId)
+                || !this.isStage(body.expectedStage))) {
                 throw new Error("进阶请求字段无效");
             }
             return;
@@ -124,10 +108,10 @@ export class HeroLevelData {
         if (status && !body.found) {
             return;
         }
-        const receipt = status ? HeroLevelData.readObject(body.receipt) : body;
-        if (receipt.requestId !== body.requestId || !HeroLevelData.isId(receipt.heroId)
-            || !HeroLevelData.isId(receipt.roleId) || !HeroLevelData.isStage(receipt.fromStage)
-            || !HeroLevelData.isStage(receipt.toStage) || receipt.toStage !== receipt.fromStage + 1
+        const receipt = status ? this.readObject(body.receipt) : body;
+        if (receipt.requestId !== body.requestId || !this.isId(receipt.heroId)
+            || !this.isId(receipt.roleId) || !this.isStage(receipt.fromStage)
+            || !this.isStage(receipt.toStage) || receipt.toStage !== receipt.fromStage + 1
             || typeof receipt.configVersion !== "string" || receipt.configVersion.length === 0
             || receipt.configVersion.length > 128 || !Number.isSafeInteger(receipt.assetRevision)
             || (receipt.assetRevision as number) <= 0) {

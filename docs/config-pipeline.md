@@ -108,7 +108,7 @@ herolevel.xlsx → herolevel.json → client-schema 的 HeroLevel（level、exp_
     const file = GameConfig.instance.getFile(GConfig.Item);         // 同一份类型化只读文件，不发请求
     const buff = GameConfig.instance.getFileByPath("config/buff");  // 未类型化的同一包内文件，不发请求
 
-LoadingPlan是唯一人工加载时机入口：login准备2份启动表；enterGame先执行`{configPackage:true}`，由RemakeConfigUtils准备完整配置包，再允许进入主城；background只按现有页面或美术目标继续。原city、hero、heroDetail、inventory四组方法，以及各页面注册中的配置prepare已移除，不再在开页时补下载或扩大模块准备范围。普通资源目标即使类型为JsonAsset，也只加载该资产，不再根据路径隐式提交GameConfig；需要启动配置时显式使用config目标。“文件已下载”与“配置已校验提交”分别记录完成，同地址实际下载仍由原资源池合并；先加载原始JSON也不能跳过后续显式配置解析，已有回归覆盖。游戏页面直接查询同一仓库，缺必需配置明确失败，不用静默空表或另一套缓存兜底。
+LoadingPlan是唯一人工加载时机入口：login准备2份启动表；enterGame先执行`{configPackage:true}`，由应用层的 [RemakeConfigUtils](../client/assets/scripts/app/remake/RemakeConfigUtils.ts) 准备完整配置包，再允许进入主城；background只按现有页面或美术目标继续。原city、hero、heroDetail、inventory四组方法，以及各页面注册中的配置prepare已移除，不再在开页时补下载或扩大模块准备范围。普通资源目标即使类型为JsonAsset，也只加载该资产，不再根据路径隐式提交GameConfig；需要启动配置时显式使用config目标。“文件已下载”与“配置已校验提交”分别记录完成，同地址实际下载仍由原资源池合并；先加载原始JSON也不能跳过后续显式配置解析，已有回归覆盖。游戏页面直接查询同一仓库，缺必需配置明确失败，不用静默空表或另一套缓存兜底。
 
 业务代码优先用现有GConfig类型查询，尚未类型化的表使用getFileByPath读取同一仓库，不新增路径映射或模块加载清单。CityHubView已移除旧loadConfig注入、三表Promise.all及缺表回退null，直接同步读取三张主城表，未安装时由开页就绪状态明确失败；图片、特效和骨骼的真实异步加载仍保留。MainChapterHeroTalk通过纯查询回调复用GameConfig的Language主键索引，不再在每个挂机页复制整张语言表建立Map。
 

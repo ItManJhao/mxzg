@@ -359,6 +359,9 @@ export class Protocol {
     /** 会话：服务端通知当前连接被替换，停止重连并回登录。 */
     public static readonly SESSION_KICKED = "session.kicked";
 }
+/** 聊天协议沿用的频道编号，省略编号的世界频道请求按 2 解读。 */
+export const CHAT_CHANNEL_IDS = { system: 1, world: 2, guild: 3, private: 5, cross: 6, global: 7 } as const;
+
 /** 旧客户端页签顺序及对应的真实协议，列表、挑战和战报共用类型名。 */
 export const DAILY_DUNGEON_PROTOCOLS = {
     gold: { list: Protocol.DAILY_DUNGEON_LIST, challenge: Protocol.DAILY_DUNGEON_CHALLENGE },

@@ -7,13 +7,12 @@ import {runInNewContext} from "node:vm";
 import {readFileSync, readdirSync} from "node:fs";
 import {join} from "node:path";
 import { GameProtocolCodecUtils, GAME_FRAME_LIMIT } from "../assets/scripts/platform/GameProtocolCodecUtils";
-import { Protocol, type RainbowHistory, type RainbowSettlement, type RainbowState,
+import { CHAT_CHANNEL_IDS, Protocol, type RainbowHistory, type RainbowSettlement, type RainbowState,
     type GuildDungeonDamageRanking, type GuildDungeonLast, type GuildDungeonPurchaseReceipt, type GuildDungeonReceipt,
     type GoddessState, type GuildDungeonState, type GuildTechnologyReceipt, type GuildTechnologyState, type GuildWarState,
     type GuildWorldBossLast, type GuildWorldBossReceipt, type GuildWorldBossState,
     type TrialSettlement, type TrialShopReceipt }
     from "../assets/scripts/platform/Protocol";
-import { CHAT_CHANNEL_IDS } from "../assets/scripts/features/chat/data/ChatData";
 import { BLACK_MARKET_STALL, type BlackMarketReceipt } from "../assets/scripts/features/blackmarket/data/BlackMarketData";
 import { BattleReplayUtils } from "../assets/scripts/features/battle/utils/BattleReplayUtils";
 import { RewardUtils } from "../assets/scripts/features/reward/utils/RewardUtils";
@@ -709,8 +708,34 @@ function checkDreamlandFormationPowerWire(): void {
     assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...response, body: { requestId, version: 3, power: -1 } }));
 }
 
-/** 聊天保留精确游标及范围，拒绝混合范围和乱序消息，开发日志隐藏正文。 */
+/** 升级历史允许版本零；进阶回执必须对应一次真实提交，客户端收发都校验此约束。 */
+function checkHeroGrowthReceipts(): void {
+    const requestId = "aad15d1b-be88-4b9e-8c84-075cbb9a52df";
+    const identity = {
+        requestId,
+        roleId: "5f1b01d5-16e4-4dad-9d51-6f7b65a223a3",
+        heroId: "65d961c9-ba29-424f-8986-d47a502a5098",
+        configVersion: "initial",
+        assetRevision: 0,
+    };
+    const reply = { version: 1, kind: "response", ok: true };
+    roundTrip({
+        ...reply,
+        name: Protocol.HERO_LEVEL_UPGRADE_STATUS,
+        body: { requestId, found: true, receipt: { ...identity, fromLevel: 1, toLevel: 2 } },
+    });
+
+    const stageReply = { ...reply, name: Protocol.HERO_STAGE_ADVANCE_STATUS };
+    const body = { requestId, found: true, receipt: { ...identity, fromStage: 0, toStage: 1 } };
+    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...stageReply, body }), /进阶回执无效/);
+    const Frame = (mxzg as any).game.Frame;
+    const raw = Frame.encode(Frame.fromObject({ ...stageReply, heroStageAdvanceStatus: body })).finish();
+    assert.throws(() => GameProtocolCodecUtils.decodeGameFrame(raw), /进阶回执无效/);
+}
+
+/** 聊天沿用服务端六个频道号，保留精确游标及范围，拒绝混合范围和乱序消息，日志隐藏正文。 */
 function checkChatWire(): void {
+    assert.deepEqual(CHAT_CHANNEL_IDS, { system: 1, world: 2, guild: 3, private: 5, cross: 6, global: 7 });
     const requestId = "aad15d1b-be88-4b9e-8c84-075cbb9a52df";
     const roleId = "5f1b01d5-16e4-4dad-9d51-6f7b65a223a3";
     const text = "测试世界消息 🌟 #1#";
@@ -993,6 +1018,7 @@ function main(){
  checkRankingWire();
  checkSocialWire();
  checkChatWire();
+ checkHeroGrowthReceipts();
  checkArenaSeasonWire();
  checkFormationPowerWire();
  checkVipWire();

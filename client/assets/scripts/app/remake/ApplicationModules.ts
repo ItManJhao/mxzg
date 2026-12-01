@@ -1,5 +1,5 @@
 /**
- * 为一场游戏装配唯一的模块实例，共用账号操作、统一资产快照和奖励展示。
+ * 为一场游戏连接账号、资产快照、玩法会话和奖励展示。各玩法的启动清单归 FeatureSessions。
  * 场景向这里交付主城就绪状态。业务请求、恢复规则及页面交互由各模块实现。
  */
 import { AccountOperations } from "../../features/account/AccountOperations";
@@ -16,7 +16,6 @@ import { GuildTechnologyController } from "../../features/guild/GuildTechnologyC
 import { TrialShopController } from "../../features/trial/TrialShopController";
 import { BagController } from "../../features/bag/BagController";
 import { BlackMarketController } from "../../features/blackmarket/BlackMarketController";
-import { MainChapterSession } from "../../features/battle/MainChapterSession";
 import { DailyDungeonController } from "../../features/dungeon/DailyDungeonController";
 import { GuildController } from "../../features/guild/GuildController";
 import { GuildDungeonController } from "../../features/guild/GuildDungeonController";
@@ -26,14 +25,7 @@ import { FriendController } from "../../features/friend/FriendController";
 import { ChatController } from "../../features/chat/ChatController";
 import { MailController } from "../../features/mail/MailController";
 import { FormationController } from "../../features/hero/FormationController";
-import { HeroArtifactController } from "../../features/hero/HeroArtifactController";
-import { HeroEquipmentController } from "../../features/hero/HeroEquipmentController";
-import { HeroLevelController } from "../../features/hero/HeroLevelController";
 import { HeroRosterController } from "../../features/hero/HeroRosterController";
-import { HeroRosterModel } from "../../features/hero/HeroRosterModel";
-import { HeroStarController } from "../../features/hero/HeroStarController";
-import { HeroJewelController } from "../../features/hero/HeroJewelController";
-import { HeroGodEquipmentController } from "../../features/hero/HeroGodEquipmentController";
 import { MarketController } from "../../features/market/MarketController";
 import { QuestController } from "../../features/quest/QuestController";
 import { RankingController } from "../../features/ranking/RankingController";
@@ -50,15 +42,8 @@ import { AccountComposition, type ApplicationAccount } from "./AccountCompositio
 import { AssetStateBinding } from "./AssetStateBinding";
 import { ApplicationRedDots } from "./ApplicationRedDots";
 import { QuestCompletionBinding } from "./QuestCompletionBinding";
+import { FeatureSessions } from "./FeatureSessions";
 import type { DevelopmentPreview } from "./DevelopmentPreview";
-
-/** 含页面操作状态的模块随账号重置，并在场景结束时释放。 */
-interface SessionModule {
-    /** 当前角色离开时结束内存中的操作进度。 */
-    resetSession(): void;
-    /** 场景退出时释放模块监听。 */
-    dispose(): void;
-}
 
 export class ApplicationModules {
     /** 当前应用的角色协议入口，主城首次命名窗口共用。 */
@@ -74,7 +59,7 @@ export class ApplicationModules {
     /** 待显示的成就通知只属于当前场景和角色。 */
     private readonly questCompletion: QuestCompletionBinding;
     /** 需要随账号重置和应用释放的操作模块。 */
-    private readonly sessions: readonly SessionModule[];
+    private readonly sessions: FeatureSessions;
     /** 模块卸载时先结束连接回调，再释放状态订阅。 */
     private readonly unbind: () => void;
 
@@ -103,131 +88,63 @@ export class ApplicationModules {
         const bag = BagController.instance;
         const heroes = HeroRosterController.instance;
         const formation = FormationController.instance;
-        const heroLevel = HeroLevelController.instance;
-        const heroEquipment = HeroEquipmentController.instance;
-        const market = MarketController.instance;
         bag.configure(operations, this.rewards);
         bag.initialize();
         heroes.configure(operations, this.rewards, model);
         heroes.initialize();
         formation.configure(operations);
         formation.initialize();
-        heroLevel.configure(operations, model);
-        heroLevel.initialize();
-        heroEquipment.configure(operations);
-        heroEquipment.initialize();
-        const heroStar = HeroStarController.instance;
-        heroStar.configure(operations, model, this.rewards);
-        heroStar.initialize();
-        const heroJewel = HeroJewelController.instance;
-        heroJewel.configure(operations);
-        heroJewel.initialize();
-        const godEquipment = HeroGodEquipmentController.instance;
-        godEquipment.configure(operations, HeroRosterModel.instance, model);
-        godEquipment.initialize();
-        const heroArtifacts = HeroArtifactController.instance;
-        heroArtifacts.configure(operations, model);
-        heroArtifacts.initialize();
-        market.configure(operations, model);
-        market.initialize();
-        const blackMarket = BlackMarketController.instance;
-        blackMarket.configure(operations, model);
-        blackMarket.initialize();
-        const smith = SmithController.instance;
-        smith.configure(operations, () => this.assets.acceptedRevision);
-        smith.initialize();
-        const dailyDungeon = DailyDungeonController.instance;
-        dailyDungeon.configure(operations, this.rewards);
-        dailyDungeon.initialize();
-        const dreamland = DreamlandController.instance;
-        dreamland.configure(operations, this.rewards);
-        dreamland.initialize();
-        const trial = TrialController.instance;
-        trial.configure(operations, this.rewards);
-        trial.initialize();
-        const trialShop = TrialShopController.instance;
-        trialShop.configure(operations, this.rewards);
-        trialShop.initialize();
-        const rainbow = RainbowController.instance;
-        rainbow.configure(operations);
-        rainbow.initialize();
-        const tower = TowerController.instance;
-        tower.configure(operations, this.rewards);
-        tower.initialize();
-        const arena = ArenaController.instance;
-        arena.configure(operations, this.rewards);
-        arena.initialize();
-        const guild = GuildController.instance;
-        guild.configure(operations, model);
-        guild.initialize();
-        const guildDungeon = GuildDungeonController.instance;
-        guildDungeon.configure(operations);
-        guildDungeon.initialize();
-        const guildWorldBoss = GuildWorldBossController.instance;
-        guildWorldBoss.configure(operations);
-        guildWorldBoss.initialize();
-        const guildWar = GuildWarController.instance;
-        guildWar.configure(operations, model, notice => this.rewards.restore(notice));
-        guildWar.initialize();
-        const guildTechnology = GuildTechnologyController.instance;
-        guildTechnology.configure(operations);
-        guildTechnology.initialize();
-        const vip = VipController.instance;
-        vip.configure(operations, this.rewards);
-        vip.initialize();
-        const goddess = GoddessController.instance;
-        goddess.configure(operations);
-        goddess.initialize();
-        const quests = QuestController.instance;
-        quests.configure(operations, notice => this.rewards.restore(notice));
-        quests.initialize();
-        const rankings = RankingController.instance;
-        rankings.configure(operations, notice => this.rewards.restore(notice));
-        rankings.initialize();
-        const friends = FriendController.instance;
-        friends.configure(operations, notice => this.rewards.restore(notice));
-        friends.initialize();
-        const chat = ChatController.instance;
-        chat.configure(operations);
-        chat.initialize();
-        const mail = MailController.instance;
-        mail.configure(operations, notice => this.rewards.restore(notice));
-        mail.initialize();
-        const chapter = new MainChapterSession(controller, operations, this.rewards);
-        this.sessions = [chapter, heroLevel, heroEquipment, heroStar, heroJewel, godEquipment,
-            heroArtifacts, market, blackMarket, smith, dailyDungeon, dreamland, trial, trialShop,
-            rainbow, tower, arena, guild, guildTechnology, guildDungeon, guildWorldBoss, guildWar,
-            vip, goddess, quests, rankings, friends, mail, chat];
-        this.assets = new AssetStateBinding(model, bag, this.role,
-            heroes, formation, () => {
+        this.sessions = new FeatureSessions(
+            controller, model, operations, this.rewards, () => this.assets.acceptedRevision,
+        );
+        this.assets = new AssetStateBinding(
+            model, bag, this.role, heroes, formation,
+            () => {
                 clearRolePages();
                 this.rewards.resetSession();
                 this.redDots.resetSession();
                 this.questCompletion.resetSession();
-            }, chapter.controller, this.sessions, [vip, goddess]);
-        this.unbind = AccountComposition.bind(account, frame => this.acceptState(frame),
-            frame => this.rewards.controller.receive(frame), showConnectionNotice,
-            frame => {
-                ProtocolRouter.instance.dispatch(guild, frame);
-                guildDungeon.refreshVisible();
-                guildWorldBoss.refreshVisible();
-                guildWar.refreshVisible();
             },
-            frame => ProtocolRouter.instance.dispatch(quests, frame),
-            frame => {
-                switch (frame.name) {
-                    case Protocol.MAIL_CHANGED:
-                        ProtocolRouter.instance.dispatch(mail, frame);
-                        break;
-                    case Protocol.FRIEND_CHANGED:
-                        ProtocolRouter.instance.dispatch(friends, frame);
-                        chat.refreshVisibility();
-                        break;
-                    case Protocol.CHAT_CHANGED:
-                        ProtocolRouter.instance.dispatch(chat, frame);
-                        break;
-                }
-            });
+            this.sessions.chapter.controller, [this.sessions], [VipController.instance, GoddessController.instance],
+        );
+        this.unbind = AccountComposition.bind(
+            account,
+            frame => this.acceptState(frame),
+            frame => this.rewards.controller.receive(frame),
+            showConnectionNotice,
+            frame => this.acceptGuildUpdate(frame),
+            frame => ProtocolRouter.instance.dispatch(QuestController.instance, frame),
+            frame => this.acceptSocialChange(frame),
+        );
+    }
+
+    /** 公会更新先交给公会模块，随后让已打开的团体玩法重新读取对应状态。 */
+    private acceptGuildUpdate(frame: GameFrame): void {
+        ProtocolRouter.instance.dispatch(GuildController.instance, frame);
+        this.refreshGuildActivities();
+    }
+
+    /** 公会变动或恢复鉴权后，请求刷新当前可见的副本、世界首领和公会战。 */
+    private refreshGuildActivities(): void {
+        GuildDungeonController.instance.refreshVisible();
+        GuildWorldBossController.instance.refreshVisible();
+        GuildWarController.instance.refreshVisible();
+    }
+
+    /** 社交通知只交给所属模块，好友变化还需让聊天窗口更新可见会话。 */
+    private acceptSocialChange(frame: GameFrame): void {
+        switch (frame.name) {
+            case Protocol.MAIL_CHANGED:
+                ProtocolRouter.instance.dispatch(MailController.instance, frame);
+                break;
+            case Protocol.FRIEND_CHANGED:
+                ProtocolRouter.instance.dispatch(FriendController.instance, frame);
+                ChatController.instance.refreshVisibility();
+                break;
+            case Protocol.CHAT_CHANGED:
+                ProtocolRouter.instance.dispatch(ChatController.instance, frame);
+                break;
+        }
     }
 
     /** 提交资产整包后更新红点与副本结果，恢复鉴权时重读可见玩法、公会赛程及聊天频道。 */
@@ -264,9 +181,7 @@ export class ApplicationModules {
         GuildController.instance.refreshRoleState(authenticated, guildChanged);
         if (authenticated || guildChanged) {
             GuildTechnologyController.instance.refreshVisible();
-            GuildDungeonController.instance.refreshVisible();
-            GuildWorldBossController.instance.refreshVisible();
-            GuildWarController.instance.refreshVisible();
+            this.refreshGuildActivities();
         }
         this.refreshRankingAccess();
         if (guildChanged) {
@@ -318,9 +233,7 @@ export class ApplicationModules {
         this.assets.dispose();
         this.redDots.dispose();
         this.questCompletion.dispose();
-        for (const module of this.sessions) {
-            module.dispose();
-        }
+        this.sessions.dispose();
         this.rewards.dispose();
         BagController.instance.dispose();
     }

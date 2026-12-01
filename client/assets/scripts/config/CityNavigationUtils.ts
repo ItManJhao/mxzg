@@ -1,6 +1,6 @@
 /**
  * 主城入口定义与门槛查询：底栏读取CITY_BAR，地图按动态路由查询入口。
- * 这里只计算当前配置门槛，不保存页面栈；实际导航与返回归RemakeNavigation。
+ * 入口门槛从已安装的 GameConfig 读取；底栏导航与页面返回由应用层处理。
  */
 import { EntryGateUtils } from "./EntryGateUtils";
 import { GameConfig } from "./GameConfig";
@@ -48,6 +48,18 @@ export const CITY_BAR: NavEntry[] = [
 export class CityNavigationUtils {
     /** 仅通过静态入口使用，禁止创建无意义的工具实例。 */
     private constructor() {
+    }
+
+    /** 返回主城入口共用的两张已安装配置表；任一表尚未就绪时返回 null。 */
+    public static readCityGates(): GateSnapshot | null {
+        if (GameConfig.instance.status(GConfig.OpenCondition).state !== "ready"
+            || GameConfig.instance.status(GConfig.SystemGate).state !== "ready") {
+            return null;
+        }
+        return {
+            opencondition: GameConfig.instance.getConfig(GConfig.OpenCondition),
+            systemGate: GameConfig.instance.getConfig(GConfig.SystemGate),
+        };
     }
 
     /** 从已安装配置取得底栏入口条件，锁标和导航用同一行。 */

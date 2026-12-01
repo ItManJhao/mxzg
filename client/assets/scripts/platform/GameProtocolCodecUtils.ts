@@ -2,9 +2,8 @@
  * Protobuf 信封边界：使用生成的静态代码转换二进制与已约定的消息对象。
  * 不保存会话/资产；解码只返回数据，业务合法性与会话时效仍由传输/API/Controller 校验。
  */
-import { Protocol } from "./Protocol";
-import { CHAT_CHANNEL_IDS } from "../features/chat/data/ChatData";
-import { HeroLevelData } from "../features/hero/data/HeroLevelData";
+import { CHAT_CHANNEL_IDS, Protocol } from "./Protocol";
+import { HeroGrowthProtocolUtils } from "./HeroGrowthProtocolUtils";
 import { mxzg } from "./GameProtocol.generated";
 /** 两端共同声明的 WebSocket 子协议；握手阶段拒绝误连旧 JSON 服务。 */
 export const GAME_SOCKET_PROTOCOL = "mxzg.protobuf.v2";
@@ -3490,9 +3489,8 @@ export class GameProtocolCodecUtils {
         }
     }
 
-    /** 编码完整帧，校验各玩法指令和回执，返回可直接发送的独立 ArrayBuffer。 */
-    public static encodeGameFrame(frame: GameFrame): ArrayBuffer {
-        GameProtocolCodecUtils.validateIntegers(frame);
+    /** 收发两端在消息正文已经还原为 body 后，按同一顺序验证指令、快照及回执。 */
+    private static validateMessageBody(frame: GameFrame): void {
         GameProtocolCodecUtils.validateIdleClaim(frame);
         GameProtocolCodecUtils.validateRewardFrame(frame);
         GameProtocolCodecUtils.validateMilestone(frame);
@@ -3523,8 +3521,14 @@ export class GameProtocolCodecUtils {
         GameProtocolCodecUtils.validateFriend(frame);
         GameProtocolCodecUtils.validateChat(frame);
         GameProtocolCodecUtils.validateArenaPanels(frame);
-        HeroLevelData.validateFrame(frame);
-        HeroLevelData.validateStageFrame(frame);
+        HeroGrowthProtocolUtils.validateLevelFrame(frame);
+        HeroGrowthProtocolUtils.validateStageFrame(frame);
+    }
+
+    /** 编码完整帧，校验各玩法指令和回执，返回可直接发送的独立 ArrayBuffer。 */
+    public static encodeGameFrame(frame: GameFrame): ArrayBuffer {
+        GameProtocolCodecUtils.validateIntegers(frame);
+        GameProtocolCodecUtils.validateMessageBody(frame);
         const { body, ...envelope } = frame;
         const payload = GameProtocolCodecUtils.payloadName(frame);
         GameProtocolCodecUtils.validateRoleName(frame, payload);
@@ -3573,38 +3577,7 @@ export class GameProtocolCodecUtils {
         for (const key of payloads) {
             delete value[key];
         }
-        GameProtocolCodecUtils.validateIdleClaim(frame);
-        GameProtocolCodecUtils.validateRewardFrame(frame);
-        GameProtocolCodecUtils.validateMilestone(frame);
-        GameProtocolCodecUtils.validateProgressReward(frame);
-        GameProtocolCodecUtils.validateSummon(frame);
-        GameProtocolCodecUtils.validateEquipmentChange(frame);
-        GameProtocolCodecUtils.validateHeroLock(frame);
-        GameProtocolCodecUtils.validateHeroGrowth(frame);
-        GameProtocolCodecUtils.validateMarket(frame);
-        GameProtocolCodecUtils.validateBlackMarket(frame);
-        GameProtocolCodecUtils.validateSmith(frame);
-        GameProtocolCodecUtils.validateDailyDungeon(frame);
-        GameProtocolCodecUtils.validateDreamland(frame);
-        GameProtocolCodecUtils.validateTrial(frame);
-        GameProtocolCodecUtils.validateProgressionBattle(frame);
-        GameProtocolCodecUtils.validateQuickBattle(frame);
-        GameProtocolCodecUtils.validateVip(frame);
-        GameProtocolCodecUtils.validateFormationPower(frame);
-        GameProtocolCodecUtils.validateGuildProgress(frame);
-        GameProtocolCodecUtils.validateGuildFeature(frame);
-        GameProtocolCodecUtils.validateGuildDungeon(frame);
-        GameProtocolCodecUtils.validateGuildWar(frame);
-        GameProtocolCodecUtils.validateGoddess(frame);
-        GameProtocolCodecUtils.validateWorldBoss(frame);
-        GameProtocolCodecUtils.validateQuest(frame);
-        GameProtocolCodecUtils.validateRanking(frame);
-        GameProtocolCodecUtils.validateMail(frame);
-        GameProtocolCodecUtils.validateFriend(frame);
-        GameProtocolCodecUtils.validateChat(frame);
-        GameProtocolCodecUtils.validateArenaPanels(frame);
-        HeroLevelData.validateFrame(frame);
-        HeroLevelData.validateStageFrame(frame);
+        GameProtocolCodecUtils.validateMessageBody(frame);
         GameProtocolCodecUtils.validateRoleName(frame, expected);
         GameProtocolCodecUtils.validateRoleProfile(frame, expected);
         return frame;

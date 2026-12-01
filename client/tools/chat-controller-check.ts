@@ -5,11 +5,11 @@
 import { strict as assert } from "node:assert";
 import { ChatController } from "../assets/scripts/features/chat/ChatController";
 import { ChatModel } from "../assets/scripts/features/chat/ChatModel";
-import { CHAT_CHANNEL_IDS, type ChatWireHistory, type ChatWireMessage, type ChatWireOverview } from "../assets/scripts/features/chat/data/ChatData";
+import type { ChatWireHistory, ChatWireMessage, ChatWireOverview } from "../assets/scripts/features/chat/data/ChatData";
 import type { AccountOperations } from "../assets/scripts/features/account/AccountOperations";
 import type { GameFrame } from "../assets/scripts/platform/GameProtocolCodecUtils";
 import { SocketFailure } from "../assets/scripts/platform/GameSocketClient";
-import { Protocol } from "../assets/scripts/platform/Protocol";
+import { CHAT_CHANNEL_IDS, Protocol } from "../assets/scripts/platform/Protocol";
 import { ProtocolRouter } from "../assets/scripts/platform/ProtocolRouter";
 
 /** 待测试用例交付成功或失败的一次认证请求。 */

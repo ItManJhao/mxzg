@@ -6,7 +6,7 @@ import { MainChapterModel } from "../../features/battle/MainChapterModel";
 import type {FormationController} from "../../features/hero/FormationController";
 import type {HeroRosterController} from "../../features/hero/HeroRosterController";
 import { HeroRosterModel } from "../../features/hero/HeroRosterModel";
-import type {AccountModel} from "../../features/account/AccountModel";
+import type { AccountModel, RoleProfile } from "../../features/account/AccountModel";
 import type {BagController} from "../../features/bag/BagController";
 import type {RoleController} from "../../features/account/RoleController";
 import { AccountApi } from "../../features/account/AccountApi";
@@ -20,7 +20,7 @@ import { EventDispatcher } from "../../framework/EventDispatcher";
 export class AssetStateBinding {
     /** 已接纳的区服/角色键；空值表示尚未接收初始化。 */
     private key: string | null = null;
-    /** 当前角色已提交的服务端版本，身份变化时归零，不是页面刷新序号。 */
+    /** 当前角色已提交的服务端版本；身份变化后用 -1 表示尚无已提交的版本。 */
     private revision = -1;
     /** 应用持有账号订阅，销毁时解除。 */
     private readonly stop: () => void;
@@ -59,15 +59,50 @@ export class AssetStateBinding {
         });
     }
 
-    /** 批量交付通过校验的统一快照。重复及低版本不通知，同版本鉴权首包仍校准时间和可选扩展。 */
-    apply(frame: GameFrame): boolean {
+    /** 校验整包后按版本批量交付。等待身份就绪、旧版本及重复推送返回 false；非法包抛错。 */
+    public apply(frame: GameFrame): boolean {
         const current = this.account.snapshot;
-        if (!current.role || current.busy) return false;
-        if (frame.version !== 1 || (frame.kind !== "event" && (frame.kind !== "response" || frame.ok !== true)) || frame.error !== undefined) {
+        if (!current.role || current.busy) {
+            return false;
+        }
+        const { key, revision } = this.validateSnapshot(frame, current.role);
+        if (this.key === key) {
+            // 即使资产版本相同，鉴权首包仍要校准服务器时间并恢复可选模块。
+            const duplicate = revision === this.revision && frame.name !== "session.authenticate";
+            if (revision < this.revision || duplicate) {
+                return false;
+            }
+        }
+        EventDispatcher.batchNotifications(() => {
+            if (this.key !== key) {
+                this.changeIdentity(key);
+            }
+            const router = ProtocolRouter.instance;
+            router.dispatch(this.role, frame);
+            router.dispatch(this.bag, frame);
+            if (this.heroes) {
+                router.dispatch(this.heroes, frame);
+            }
+            if (this.chapter) {
+                router.dispatch(this.chapter, frame);
+            }
+            for (const receiver of this.extraReceivers) {
+                router.dispatch(receiver, frame);
+            }
+            this.revision = revision;
+        });
+        return true;
+    }
+
+    /** 写入任何模块前，核对信封、资产、挂机站位与当前角色，返回可用于比较的身份和版本。 */
+    private validateSnapshot(frame: GameFrame, currentRole: Readonly<RoleProfile>): { key: string; revision: number } {
+        const isSuccessResponse = frame.kind === "response" && frame.ok === true;
+        if (frame.version !== 1 || (frame.kind !== "event" && !isSuccessResponse) || frame.error !== undefined) {
             throw new Error("资产信封无效");
         }
         const state = ProtocolStateUtils.statePayload(frame.name as ProtocolName, frame.body);
-        const chapter = MainChapterModel.readState(state.mainChapter, Number(state.revision));
+        const revision = Number(state.revision);
+        const chapter = MainChapterModel.readState(state.mainChapter, revision);
         const idle = MainChapterModel.readIdle(state.mainChapterIdle, chapter);
         const role = AccountApi.readSnapshotRole(state);
         const formation = HeroRosterModel.readSnapshot(state).mainFormation;
@@ -78,23 +113,10 @@ export class AssetStateBinding {
         BagItemDataUtils.readBagItems(state.inventory);
         BagItemDataUtils.readTimedItems(state.timedInventory);
         BagItemDataUtils.readSpiritItems(state.spiritInventory);
-        if (role.id !== current.role.id || role.serverId !== current.role.serverId) throw new Error("资产不属于当前角色");
-        const key = (role.serverId || "") + "/" + role.id;
-        const revision = Number(state.revision);
-        // 恢复首包即使资产未变化，也要重新校准服务器时间；重复推送则丢弃。
-        if (this.key === key && (revision < this.revision || (revision === this.revision && frame.name !== "session.authenticate"))) return false;
-        EventDispatcher.batchNotifications(() => {
-            if (this.key !== key) this.changeIdentity(key);
-            ProtocolRouter.instance.dispatch(this.role, frame);
-            ProtocolRouter.instance.dispatch(this.bag, frame);
-            if (this.heroes) ProtocolRouter.instance.dispatch(this.heroes, frame);
-            if (this.chapter) ProtocolRouter.instance.dispatch(this.chapter, frame);
-            for (const receiver of this.extraReceivers) {
-                ProtocolRouter.instance.dispatch(receiver, frame);
-            }
-            this.revision = revision;
-        });
-        return true;
+        if (role.id !== currentRole.id || role.serverId !== currentRole.serverId) {
+            throw new Error("资产不属于当前角色");
+        }
+        return { key: (role.serverId || "") + "/" + role.id, revision };
     }
 
     /** 应用先关闭旧角色页面，再清空模块业务状态，不撤销服务端已提交的操作。 */

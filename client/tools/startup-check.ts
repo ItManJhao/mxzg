@@ -1,5 +1,6 @@
 /** 启动与取消、根页失败诊断、独立提示和资源结束后的行为检查；渲染由 Creator 验收。 */
 import { strict as assert } from "node:assert";
+import { mock } from "node:test";
 import { readFileSync } from "node:fs";
 import { createdNodes, director, Director, Node, Overflow, UIOpacity, UITransform } from "cc";
 import { StartupFlowUtils, StartupCancelled } from "../assets/scripts/app/remake/StartupFlowUtils";
@@ -8,6 +9,14 @@ import { LoginEntry } from "../assets/scripts/app/remake/LoginEntry";
 import { GameLog } from "../assets/scripts/core/GameLog";
 import { AccountComposition } from "../assets/scripts/app/remake/AccountComposition";
 import { ApplicationModules } from "../assets/scripts/app/remake/ApplicationModules";
+import { BaseController } from "../assets/scripts/framework/BaseController";
+import { MainChapterSession } from "../assets/scripts/features/battle/MainChapterSession";
+import { GuildDungeonController } from "../assets/scripts/features/guild/GuildDungeonController";
+import { GuildWorldBossController } from "../assets/scripts/features/guild/GuildWorldBossController";
+import { GuildWarController } from "../assets/scripts/features/guild/GuildWarController";
+import { GuildTechnologyController } from "../assets/scripts/features/guild/GuildTechnologyController";
+import { ChatController } from "../assets/scripts/features/chat/ChatController";
+import { MailController } from "../assets/scripts/features/mail/MailController";
 import { UIManager } from "../assets/scripts/framework/ui/UIManager";
 import { LogoSplashUtils, LOGO_BGM } from "../assets/scripts/app/remake/LogoSplashUtils";
 import { resources, AudioClip, AudioSource } from "cc";
@@ -28,22 +37,68 @@ const deferred = () => {
   return { promise, resolve };
 };
 
-/** 使用正式模块装配连续创建两次场景，检查账号与连接回调释放，且第二次可重新登记同一批模块。 */
+/** 观察原有启动与清理顺序不同的玩法，实际调用仍交给控制器，不改监听与协议行为。 */
+function observeSessionOrder(): { started: string[]; reset: string[]; disposed: string[]; restore: () => void } {
+  const recorded = new Map<BaseController, string>([
+    [GuildDungeonController.instance, "公会副本"], [GuildWorldBossController.instance, "世界首领"],
+    [GuildWarController.instance, "公会战"], [GuildTechnologyController.instance, "公会科技"],
+    [ChatController.instance, "聊天"], [MailController.instance, "邮件"],
+  ]);
+  const started: string[] = [];
+  const reset: string[] = [];
+  const disposed: string[] = [];
+  const methods = [["initialize", started], ["resetSession", reset], ["dispose", disposed]] as const;
+  const observers = methods.map(([method, calls]) => {
+    const original = BaseController.prototype[method];
+    return mock.method(BaseController.prototype, method, function(this: BaseController) {
+      const name = recorded.get(this);
+      if (name) {
+        calls.push(name);
+      }
+      original.call(this);
+    });
+  });
+  const chapterReset = MainChapterSession.prototype.resetSession;
+  const chapter = mock.method(MainChapterSession.prototype, "resetSession", function(this: MainChapterSession) {
+    reset.push("主线宝箱");
+    chapterReset.call(this);
+  });
+  return { started, reset, disposed, restore: () => {
+    chapter.mock.restore();
+    for (const observer of observers) {
+      observer.mock.restore();
+    }
+  } };
+}
+
+/** 连续装配两次场景，从登录首包和退出角色检查玩法启动、重置、销毁的顺序与连接回收。 */
 async function checkModuleLifecycle(): Promise<void> {
   for (let launch = 0; launch < 2; launch++) {
     const account = await AccountComposition.create("ws://127.0.0.1:18080/api/v1/game/socket");
     const preview = new DevelopmentPreview(null, null, () => true);
-    const modules = new ApplicationModules(account, preview, () => false, () => {}, () => {});
+    const order = observeSessionOrder();
+    const resetOrder = ["公会科技", "公会副本", "世界首领", "公会战", "邮件", "聊天"];
+    const modules = new ApplicationModules(account, preview, () => false, () => {}, () => {}, () => false);
     try {
       assert.equal(typeof account.controller.onInitialized, "function");
       assert.equal(account.socket.onState, account.controller.onInitialized);
       assert.equal(typeof account.socket.onReward, "function");
       modules.setHomeReady(false);
+      assert.deepEqual(order.started, ["公会副本", "世界首领", "公会战", "公会科技", "聊天", "邮件"]);
+      const role = { id: "lifecycle", serverId: "local-1", nickname: "装配测试", level: 1, gold: 0, diamonds: 0 };
+      account.model.replace({ busy: false, role, error: "" });
+      account.controller.onInitialized!({ version: 1, kind: "response", name: "session.login", ok: true,
+        body: { initial: { revision: 1, role, inventory: [], heroes: [] } } });
+      order.reset.length = 0;
+      account.model.replace({ busy: false, role: null, error: "" });
+      assert.deepEqual(order.reset, ["主线宝箱", ...resetOrder]);
     } finally {
       preview.dispose();
       modules.dispose();
       account.controller.dispose();
+      order.restore();
     }
+    assert.deepEqual(order.disposed, resetOrder);
     assert.equal(account.socket.onState, null);
     assert.equal(account.socket.onReward, null);
     assert.equal(account.controller.onInitialized, null);

@@ -8,13 +8,13 @@ import { RequestIdUtils } from "../../core/RequestIdUtils";
 import { BaseController } from "../../framework/BaseController";
 import { UIManager } from "../../framework/ui/UIManager";
 import { SocketFailure } from "../../platform/GameSocketClient";
-import { Protocol, type ProtocolName } from "../../platform/Protocol";
+import { CHAT_CHANNEL_IDS, Protocol, type ProtocolName } from "../../platform/Protocol";
 import { ProtocolRouter } from "../../platform/ProtocolRouter";
 import type { AccountOperations } from "../account/AccountOperations";
 import { ChatModel } from "./ChatModel";
-import {
-    CHAT_CHANNEL_IDS, type ChatChannel, type ChatScope, type ChatWireHistory,
-    type ChatWireMessage, type ChatWireOverview, type ChatWireSendResult,
+import type {
+    ChatChannel, ChatScope, ChatWireHistory,
+    ChatWireMessage, ChatWireOverview, ChatWireSendResult,
 } from "./data/ChatData";
 
 /** 本服世界仍是主城预读的频道；实际打开页签由 View 选择。 */

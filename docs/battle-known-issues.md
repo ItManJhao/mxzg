@@ -1,10 +1,8 @@
 # 战斗与挂机待复验问题
 
-更新于 2026-11-26。此页记录待解决问题和已关闭问题索引。技能以旧源码、配置和资源为依据，正式服用于界面对照。[历史记录](validation/main-chapter-history-20261109.md)
+本页按编号维护尚待确认的技能、特效、界面与挂机差异，以及已关闭问题的回归证据。当前开放关卡查[项目进度](development-progress.md#当前可用范围)。战斗规则以原项目源码、配置与资源为依据，正式服用于界面对照。
 
-当前开放范围见 [项目进度](development-progress.md#当前可用范围)。第 1～20 关批次恢复了第 15 关里程碑和本机挂机领取，并抽验第 2 关胜利结算、正式出场及缓存切页。[第 20 关批次检查](validation/chapter-player-entry-review-20261117.json) · [本机记录](validation/chapter-player-entry-preview-20261117.json)
-
-本批正式渐入改为FX真实第9/15帧的完整等待结束后开始，0.45秒只是名义值，不用独立墙钟提前触发，保持双方FX/fade并行且等待两路全完成后才露HP和开战；同时修正奖励顶锚/内容偏移与VS、倍数底部Dock。相关专项已通过（含每帧额外0.02秒调度时0.63秒才fade、九阶段取消及gate清理）；本批6项专项和最终strict退出0；新gate已编译并用原真实关2PB只读重放，确认前9完整帧后才fade、FX与半透明模型重叠、两路结束才露HP，七项观察断言通过。最新7项奖励与两种Creator机型选项下VS/Panel间距8的静帧也已核对，期间没有再challenge/claim。运行观察与暂停静帧分开，不能外推全关卡、自然成长、发布或真机；先不提交推送。前批FX结束后淡入证据保留为历史，不作为本批画面结论；跟踪见[本批显示调整记录](validation/battle-display-adjustment-review-20261117.json)。
+早期第 1～20 关、挂机领取和入场渐入时序分别见[玩家入口检查](validation/chapter-player-entry-review-20261117.json)、[本机预览](validation/chapter-player-entry-preview-20261117.json)与[显示调整记录](validation/battle-display-adjustment-review-20261117.json)。各批次的配置、回包与未覆盖环境保存在[历史索引](validation/main-chapter-history-20261109.md)。
 
 ## 当前未解决
 

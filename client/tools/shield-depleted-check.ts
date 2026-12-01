@@ -85,7 +85,7 @@ function parsing(): void {
     assert.equal(roundSteps.find(step => step.kind === "damage")!.hpByUnit[2], 0);
 }
 
-/** 破坏原因、实例、命中归属、生命和数值时必须整包拒绝，不能为展示补猜或跳事件。 */
+/** 分别破坏移除原因、实例、命中归属、最终生命及其上限，验证客户端拒绝整份异常战报。 */
 function rejected(): void {
     const reject = (mutate: (report: any) => void, message: RegExp) => {
         const report = fixture();
@@ -105,7 +105,8 @@ function rejected(): void {
     reject(report => { report.phases[2].events[2].actualHpChange = "-9007199254740992"; }, /整数越界/);
     reject(report => { report.phases[2].events[2].reportedHpChange = "-9007199254740992"; }, /整数越界/);
     reject(report => { report.phases[2].events[2].dead = false; }, /扣血或死亡状态无效/);
-    reject(report => { report.units[1].finalHp = 1; }, /最终血量不匹配/);
+    reject(report => { report.units[1].finalHp = 1; }, /战报最终血量或上限不匹配/);
+    reject(report => { report.units[1].finalMaxHp = 101; }, /战报最终血量或上限不匹配/);
     reject(report => { report.units[0].totalDamage = -1; }, /整数越界/);
     reject(report => { report.units[0].totalDamage = "9007199254740992"; }, /整数越界/);
     reject(report => { report.phases[2].events.splice(2, 0, report.phases[2].events[1]); }, /不存在的Buff/);

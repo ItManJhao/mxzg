@@ -2,6 +2,14 @@
 
 从[当前开发进度](../development-progress.md)查阅各功能的验收结论。这里保留按批次记录的实际操作、环境、范围和结果。需要理解代码或日常操作时，从[项目文档入口](../../README.md)查找维护说明。
 
+## 按批次查阅
+
+- [11 月下旬玩法验收](development-history-20261130.md)包括公会战、世界 Boss、公会副本、女神、主城及副本玩法。梦境专项另有[301～600 层](dreamland-301-600-dependency-audit-20261126.md)和[601～1500 层](dreamland-601-1500-dependency-audit-20261126.md)的守军依赖与连战记录。
+- [11 月 2 日](development-history-20261102.md)、[11 月 4 日](development-history-20261104.md)、[11 月 9 日](development-history-20261109.md)、[11 月 13 日](development-history-20261113.md)分别保留当时的进度。[早期总计划](restructuring-plan-history-20261113.md)记录当时的取舍。
+- [名册与进化](hero-roster-history-20261104.md)、[主线与挂机](main-chapter-history-20261109.md)、[阵容](formation-20261030/README.md)、[列表](super-scroll-20261030/README.md)保留对应专题的样本与操作。
+- [11 月战斗实现与验收笔记](battle-implementation-notes-202611.md)按阵型属性、技能结算与动作表现保留当时的样本和验证条件。
+- 背包早期验收分为[基础 MVC](bag-mvc-20261030/README.md)、[库存事件](bag-events-20261030/README.md)、[标准模块](bag-standard-20261030/README.md)，退役调用见[旧链清理](module-cleanup-20261031/README.md)。
+
 ## 保留哪些材料
 
 - 追查技术选型时看[原项目架构核查](architecture-review-20261102.md)，追查当时的加载问题看[资源加载审查](resource-loading-review-20261110.md)。两份材料保留当时的源码版本和判断。现行做法见[项目架构](../architecture.md)和[分段加载](../staged-resource-loading.md)。
