@@ -5,6 +5,7 @@
 import { _decorator, Button, Label, Node } from "cc";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
+import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { BaseView } from "../../../framework/ui/BaseView";
@@ -155,18 +156,18 @@ export class HeroArtifactView extends BaseView<HeroArtifactArgs> {
         if (data.activated) {
             this.details!.string = data.item && template ? HeroArtifactUtils.description(template, equipped)
                 : "选择同部位的闲置圣器进行佩戴";
-            ResManager.setSprite(this.icon, face?.icon ?? ResManager.ui("common", this.args!.slot === 1
+            ResManager.setSprite(this.icon, face?.icon ?? GameAssetPathUtils.ui("common", this.args!.slot === 1
                 ? "artifacts_jiezhi" : "artifacts_xianglian"));
-            ResManager.setSprite(this.iconFrame, face?.frame ?? ResManager.qualityFrame(0));
+            ResManager.setSprite(this.iconFrame, face?.frame ?? GameAssetPathUtils.qualityFrame(0));
             const quality = templateId ? GameConfig.instance.getConfig(GConfig.Item, templateId)?.rare_mark : undefined;
             ResManager.setSprite(this.itemHeader, `bag/ui/backpack-info_spr-banner-backpack-${quality ?? 1}`);
         } else {
             this.activationName!.string = face?.title ?? name;
             this.costs!.string = HeroArtifactUtils.costText(slot.costs);
             ResManager.setSprite(this.activationIcon, face?.icon ?? null);
-            ResManager.setSprite(this.activationFrame, face?.frame ?? ResManager.qualityFrame(0));
-            ResManager.setSprite(this.activationTitle, ResManager.ui("common", "artifacts_jihuo" + slot.slot));
-            ResManager.setSprite(this.activationTip, ResManager.ui("common", "artifacts_tips" + slot.slot));
+            ResManager.setSprite(this.activationFrame, face?.frame ?? GameAssetPathUtils.qualityFrame(0));
+            ResManager.setSprite(this.activationTitle, GameAssetPathUtils.ui("common", "artifacts_jihuo" + slot.slot));
+            ResManager.setSprite(this.activationTip, GameAssetPathUtils.ui("common", "artifacts_tips" + slot.slot));
         }
         this.updateButton(this.activateButton!, !data.activated && data.hero.level >= slot.level && data.hero.star >= slot.star);
         this.updateButton(this.wearButton!, data.activated);

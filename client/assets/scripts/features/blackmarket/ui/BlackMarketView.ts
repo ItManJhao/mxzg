@@ -5,6 +5,7 @@
 import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
 import { GConfig } from "../../../config/GConfig";
 import { GameConfig } from "../../../config/GameConfig";
+import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { ServerClock } from "../../../core/ServerClock";
 import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { ResManager } from "../../../framework/assets/ResManager";
@@ -264,7 +265,7 @@ export class BlackMarketView extends BaseView<BlackMarketOpenArgs> {
         this._currencyCounter!.active = currency > 0;
         if (currency > 0) {
             this._balance!.string = String(BlackMarketController.instance.balance(currency));
-            ResManager.setSprite(this._currencyIcon!.node, ResManager.item(currency));
+            ResManager.setSprite(this._currencyIcon!.node, GameAssetPathUtils.item(currency));
         }
     }
 

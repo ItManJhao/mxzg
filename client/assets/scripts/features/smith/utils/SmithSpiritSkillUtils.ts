@@ -6,7 +6,7 @@ import { ConfigTextUtils } from "../../../config/ConfigTextUtils";
 import { GConfig, type HeroSkillRow } from "../../../config/GConfig";
 import { GameConfig } from "../../../config/GameConfig";
 import { GameLog } from "../../../core/GameLog";
-import { ResManager } from "../../../framework/assets/ResManager";
+import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { SMITH_SPIRIT_SKILL_CATALOG } from "../data/SmithSpiritSkillCatalog";
 
 /** 图鉴格及详情共用的一档技能，字段来自同一配置等级。 */
@@ -34,7 +34,7 @@ export class SmithSpiritSkillUtils {
                 continue;
             }
             const row = skills.get(skillId);
-            const icon = ResManager.skill(skillId + skillLevel - 1);
+            const icon = GameAssetPathUtils.skill(skillId + skillLevel - 1);
             const name = row ? this.text(config, row.lan_name) : "";
             const description = row ? this.text(config, row.lan_describe) : "";
             if (!row || !name || !description || !icon) {

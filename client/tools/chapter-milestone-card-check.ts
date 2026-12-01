@@ -4,7 +4,7 @@
  */
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
-import { Node, Label, Button, Prefab, RichText, Sprite, SpriteFrame, UITransform } from "cc";
+import { Node, Label, Button, RichText, Sprite, SpriteFrame, UITransform } from "cc";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
 import { MainChapterMilestoneCard } from "../assets/scripts/features/battle/ui/MainChapterMilestoneCard";
 import { MainChapterModel } from "../assets/scripts/features/battle/MainChapterModel";
@@ -16,7 +16,7 @@ import { EventDispatcher } from "../assets/scripts/framework/EventDispatcher";
 import { UIManager } from "../assets/scripts/framework/ui/UIManager";
 import { RedDotManager } from "../assets/scripts/framework/ui/RedDotManager";
 import { ResManager } from "../assets/scripts/framework/assets/ResManager";
-import { PrefabLoader } from "../assets/scripts/framework/assets/PrefabLoader";
+import { RedDotFixture } from "./RedDotFixture";
 import { GameLog } from "../assets/scripts/core/GameLog";
 
 /** 读取正式静态绑定，避免只测工具临时拼接节点而遗漏实际Prefab。 */
@@ -100,13 +100,7 @@ async function main(): Promise<void> {
     const originalPaint = ResManager.setSprite;
     const originalToast = UIManager.instance.toast;
     const originalClaim = MainChapterController.instance.claimMilestone;
-    const originalLoad = PrefabLoader.loadPrefab;
-    const prefab = Object.assign(new Prefab(), { _instantiate: () => {
-        const node = new Node("RedDot");
-        node.addComponent(UITransform).setContentSize(28, 28);
-        return node;
-    } });
-    PrefabLoader.loadPrefab = async () => prefab;
+    const restoreRedDot = RedDotFixture.stubLoad();
     (BattleSpineService.instance as any).mountBattleSpine = (parent: Node, stem: string, _failure: unknown, options: { scale: number }) => {
         const actor = { node: new Node("OriginalHero"), stem, scale: options.scale, gestures: [] as string[],
             gesture(name: string) { this.gestures.push(name); return true; } };
@@ -228,7 +222,7 @@ async function main(): Promise<void> {
         ResManager.setSprite = originalPaint;
         UIManager.instance.toast = originalToast;
         MainChapterController.instance.claimMilestone = originalClaim;
-        PrefabLoader.loadPrefab = originalLoad;
+        restoreRedDot();
         model.reset();
         RedDotManager.instance.reset();
     }

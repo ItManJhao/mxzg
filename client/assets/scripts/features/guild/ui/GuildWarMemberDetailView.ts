@@ -3,6 +3,7 @@
  * 读取公会战控制器核验后的冻结快照，不访问对手阵容或当前英雄库存。
  */
 import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
+import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";
@@ -136,7 +137,7 @@ export class GuildWarMemberDetailView extends BaseView<GuildWarMemberDetailArgs>
         const road = ["左路", "中路", "右路"][detail.road - 1];
         this.road!.string = `${road} · 第 ${detail.sort} 位`;
         this.power!.string = String(detail.power);
-        ResManager.setSprite(this.matrix!.node, ResManager.ui("hero", "hero-select_spr-matrix-2-" + detail.formationId),
+        ResManager.setSprite(this.matrix!.node, GameAssetPathUtils.ui("hero", "hero-select_spr-matrix-2-" + detail.formationId),
             () => this.opened && this.painted === detail);
         const heroes = new Map(detail.heroes.map(hero => [hero.position, hero]));
         const goddess = detail.goddess;
@@ -144,13 +145,13 @@ export class GuildWarMemberDetailView extends BaseView<GuildWarMemberDetailArgs>
         if (goddess) {
             this.goddessCaption!.string = `${GoddessPresentationUtils.displayName(goddess.type)}\nLv.${goddess.level}`;
             const skin = GoddessPresentationUtils.skinType(goddess.type, goddess.skin);
-            ResManager.setSprite(this.goddessPortrait!.node, ResManager.portrait(skin),
+            ResManager.setSprite(this.goddessPortrait!.node, GameAssetPathUtils.portrait(skin),
                 () => this.opened && this.painted === detail);
         }
         this.slots.forEach(slot => {
             const hero = heroes.get(slot.position);
             slot.show(true, true, hero ? {
-                face: ResManager.portrait(hero.portraitIconId) ?? HeroCatalog.find(hero.templateId)?.icon ?? null,
+                face: GameAssetPathUtils.portrait(hero.portraitIconId) ?? HeroCatalog.find(hero.templateId)?.icon ?? null,
                 stars: hero.star,
                 level: hero.level,
             } : null, slot.position === 9 ? "助阵" : "");

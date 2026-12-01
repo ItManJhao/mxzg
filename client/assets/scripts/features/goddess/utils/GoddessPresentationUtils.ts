@@ -5,7 +5,7 @@
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
 import { GameLog } from "../../../core/GameLog";
-import { ResManager } from "../../../framework/assets/ResManager";
+import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 
 export class GoddessPresentationUtils {
     /** 每位女神的原版突破外观编号只有三个连续档。 */
@@ -40,11 +40,11 @@ export class GoddessPresentationUtils {
 
     /** 返回以原编号登记的布阵横幅。 */
     public static banner(type: number): string {
-        return ResManager.ui("goddess", `fetters-lang_${type}`);
+        return GameAssetPathUtils.ui("goddess", `fetters-lang_${type}`);
     }
 
     /** 返回旧版独立女神技能图标，同一技能各等级沿用首图。 */
     public static skillIcon(skillId: number): string {
-        return ResManager.ui("vip", `fetters_skill_${skillId}`);
+        return GameAssetPathUtils.ui("vip", `fetters_skill_${skillId}`);
     }
 }

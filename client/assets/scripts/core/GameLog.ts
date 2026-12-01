@@ -25,13 +25,20 @@ const RANK: Record<LogLevel, number> = {
     error: 40,
 };
 /**
- * 进程内日志。环形缓冲留最近若干条，给主城「日志」看。
- * mirrorConsole 为 true 时同步打到 console，前缀 [mxzg]。
+ * 进程内日志。环形缓冲留最近若干条，供日志面板读取。
+ * mirrorConsole 为 true 时同步输出到控制台，应用可配置前缀。
  * 分类日志分别渲染职责前缀和级别；旧入口保留原有颜色行为。
  * 环形缓冲和 format() 仍是纯文本。
- * 场景切换不新建；Boot 的行进了 Main 还能看见。
+ * 共享日志跨场景保留历史。
  */
 export class GameLog {
+    private static appPrefix = "";
+
+    /** 由应用设置控制台与日志面板共用的前缀；空字符串表示省略应用标签。 */
+    public static configureAppTag(tag: string): void {
+        GameLog.appPrefix = tag ? "[" + tag + "]" : "";
+    }
+
     /** 有 window 或 document 时，带颜色的行才吃 %c。Node 检查进程保持纯文本。 */
     public static consoleUsesCss(host: object = globalThis): boolean {
         const box = host as {
@@ -53,7 +60,7 @@ export class GameLog {
             return null;
         }
         return {
-            text: line.layer ? "%c[mxzg][" + line.layer + "][" + line.tag + "]%c[" + line.level + "] " + GameLog.clock(line.time) + " " + line.message : "%c" + GameLog.formatText(line),
+            text: line.layer ? "%c" + GameLog.appPrefix + "[" + line.layer + "][" + line.tag + "]%c[" + line.level + "] " + GameLog.clock(line.time) + " " + line.message : "%c" + GameLog.formatText(line),
             css: line.layer ? [GameLog.lineCss(line.color), GameLog.lineCss(line.level === "error" ? "#EF5350" : line.level === "warn" ? "#FFB74D" : line.color)] : [GameLog.lineCss(line.color)],
         };
     }
@@ -73,7 +80,7 @@ export class GameLog {
 
     /** 把已完成日志行格式化为纯文本，供控制台和面板共用。 */
     private static formatText(line: LogLine): string {
-        return "[mxzg]" + (line.layer ? "[" + line.layer + "]" : "") + "[" + line.level + "][" + line.tag + "] " + GameLog.clock(line.time) + " " + line.message;
+        return GameLog.appPrefix + (line.layer ? "[" + line.layer + "]" : "") + "[" + line.level + "][" + line.tag + "] " + GameLog.clock(line.time) + " " + line.message;
     }
 
     /** 将日志颜色规范为控制台CSS参数，不创建额外色板。 */

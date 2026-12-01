@@ -26,7 +26,7 @@
 
 统一取图入口为ResManager.getSpriteFrame(owner, source)：source可传包名/包内图片路径（不带/spriteFrame）或完整资源描述，owner决定引用生命周期。已加载直接复用，在途请求合并，失败交给显示层处理。ResManager只负责赋图、回退和刷新代次，不再自建图片作用域。直接使用此Promise时，调用方同样需要检查当前显示代次；背包已通过ResManager统一处理。
 
-物品配置→图片地址由BagItemCatalog.iconSource(row)处理：遵循item.icon共图声明，支持backpack/和hero-icon/，无显式图标时沿用原ID规则。ResManager仅提供目录规则，不维护逐ID映射或缺图例外；按命名规则补图后无需更新可用清单，实际加载失败由ResManager记录路径和原因。品质框通过ResManager.qualityFrame(quality)取得，取消七项重复数组。英雄、技能和历史头像同样通过ResManager路径规则取图。
+物品配置→图片地址由BagItemCatalog.iconSource(row)处理：遵循item.icon共图声明，支持backpack/和hero-icon/，无显式图标时沿用原ID规则。GameAssetPathUtils 提供图标目录规则；按命名规则补图后无需更新可用清单，实际加载失败由ResManager记录路径和原因。品质框通过GameAssetPathUtils.qualityFrame(quality)取得，取消七项重复数组。英雄、技能和历史头像沿用同一套路径规则。
 
 BagView选中最新列表键后按真实实例和物品mode分路：真实精灵调用`UIManager.instance.open(SpiritInfoView, { key: item.key })`，普通mode=1装备调用`UIManager.instance.open(EquipmentInfoView, { key: item.key })`，其余当前支持的普通或期限物品调用`UIManager.instance.open(BagInfoView, { source: "inventory", key: item.key, tab })`。窗口自己按稳定实例键读取Model并监听变化，不由格子传递可过期的属性副本。精灵格子按真实spirit投影隐藏数量并清空旧文字，普通单件物品仍显示数量1；同配置的不同精灵继续各占一格。
 
@@ -190,11 +190,11 @@ Snapshot 新增 timedInventory{items,serverTimeSeconds}；BagModel 将 timedItem
 
 ### 图片入口合并（2026-11-11）
 
-人工入口为client/assets/scripts/framework/assets/ResManager.ts。它是手写的路径与显示逻辑，不再由生成器生成整份图标索引；物品目录规则直接保存在ResManager。旧IconCatalog和SpritePaint文件已删除，无兼容转发。底层ResourceAssetsUtils/ResourcePool继续管理作用域、缓存和请求。
+图标路径由 [GameAssetPathUtils](../client/assets/scripts/config/GameAssetPathUtils.ts) 维护。[ResManager](../client/assets/scripts/framework/assets/ResManager.ts) 负责取图和绑定 Sprite。旧IconCatalog和SpritePaint文件已删除，无兼容转发。底层ResourceAssetsUtils/ResourcePool继续管理作用域、缓存和请求。
 
 ```ts
-ResManager.setSprite(iconNode, ResManager.skill(skillId));
-ResManager.setSprite(faceNode, [ResManager.head(headId) || defaultPath, defaultPath]);
+ResManager.setSprite(iconNode, GameAssetPathUtils.skill(skillId));
+ResManager.setSprite(faceNode, [GameAssetPathUtils.head(headId) || defaultPath, defaultPath]);
 const frame = await ResManager.getSpriteFrame(ownerNode, imagePath);
 ResManager.setSprite(iconNode, null); // 清空并阻止旧请求再次赋图
 ```

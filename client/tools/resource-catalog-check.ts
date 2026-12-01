@@ -7,6 +7,7 @@ import { resources, Node, Sprite, SpriteFrame } from "cc";
 import { ResourceAssetsUtils } from "../assets/scripts/framework/assets/ResourceAssetsUtils";
 import { ResourceScopeClosed } from "../assets/scripts/framework/assets/ResourcePool";
 import { BagItemCatalog } from "../assets/scripts/features/bag/utils/BagItemCatalog";
+import { GameAssetPathUtils } from "../assets/scripts/config/GameAssetPathUtils";
 import { ResManager } from "../assets/scripts/framework/assets/ResManager";
 import { readFileSync, existsSync, readdirSync } from "node:fs";
 
@@ -51,9 +52,9 @@ function checkSharedItemIcons(): void {
     assert.equal(BagItemCatalog.iconSource(undefined), null);
     assert.equal(BagItemCatalog.iconSource({ idx: 1, icon: "../unknown" } as any), null);
     for (let quality = 0; quality <= 6; quality++) {
-        assert.equal(ResManager.qualityFrame(quality), "common/ui/other_rare-" + quality);
+        assert.equal(GameAssetPathUtils.qualityFrame(quality), "common/ui/other_rare-" + quality);
     }
-    assert.equal(ResManager.qualityFrame(NaN), ResManager.qualityFrame(0));
+    assert.equal(GameAssetPathUtils.qualityFrame(NaN), GameAssetPathUtils.qualityFrame(0));
 }
 
 /** 从真实配置验证英雄、四槽技能、全部进化头像和装备路径；未知ID不猜图。 */
@@ -65,49 +66,49 @@ function checkHeroIconSources(): void {
     };
     for (const row of rows("herotype")) {
         if (row.item_id) {
-            verify(ResManager.hero(row.item_id), "hero/ui/hero-icon_" + row.item_id);
+            verify(GameAssetPathUtils.hero(row.item_id), "hero/ui/hero-icon_" + row.item_id);
         }
         for (let slot = 1; slot <= 4; slot++) {
             const id = row["skill_" + slot];
             if (id) {
-                verify(ResManager.skill(id), "hero/ui/skill-icon_" + id);
+                verify(GameAssetPathUtils.skill(id), "hero/ui/skill-icon_" + id);
             }
         }
     }
     for (const row of rows("skin")) {
         for (const skin of JSON.parse(row.skin)) {
-            verify(ResManager.portrait(skin + 10000000), "hero/ui/hero-icon_" + (skin + 10000000));
+            verify(GameAssetPathUtils.portrait(skin + 10000000), "hero/ui/hero-icon_" + (skin + 10000000));
         }
     }
     for (const row of rows("heroevolvelevel")) {
-        verify(ResManager.portrait(row.evolve_icon_id), "hero/ui/hero-icon_" + row.evolve_icon_id);
+        verify(GameAssetPathUtils.portrait(row.evolve_icon_id), "hero/ui/hero-icon_" + row.evolve_icon_id);
     }
     for (const row of rows("equipmenttype")) {
-        verify(ResManager.equipment(row.equipment_type), "icons/item/backpack_" + row.equipment_type);
+        verify(GameAssetPathUtils.equipment(row.equipment_type), "icons/item/backpack_" + row.equipment_type);
     }
     for (const file of readdirSync("client/assets/bundles/module/hero/ui")) {
         const match = /^head-icon_(\d+)\.png$/.exec(file);
         if (match) {
-            verify(ResManager.head(Number(match[1])), "hero/ui/head-icon_" + match[1]);
+            verify(GameAssetPathUtils.head(Number(match[1])), "hero/ui/head-icon_" + match[1]);
         }
     }
     for (const row of rows("border")) {
-        verify(ResManager.border(row.icon), row.icon === 0
+        verify(GameAssetPathUtils.border(row.icon), row.icon === 0
             ? "bag/ui/backpack_border-default" : "icons/item/backpack_" + (1005000 + row.icon));
     }
-    assert.equal(ResManager.head(999999999), "hero/ui/head-icon_999999999");
-    assert.equal(ResManager.portrait(999999999), "hero/ui/hero-icon_999999999");
-    assert.equal(ResManager.head(0), "hero/ui/head-icon_0");
-    assert.equal(ResManager.border(0), "bag/ui/backpack_border-default");
+    assert.equal(GameAssetPathUtils.head(999999999), "hero/ui/head-icon_999999999");
+    assert.equal(GameAssetPathUtils.portrait(999999999), "hero/ui/hero-icon_999999999");
+    assert.equal(GameAssetPathUtils.head(0), "hero/ui/head-icon_0");
+    assert.equal(GameAssetPathUtils.border(0), "bag/ui/backpack_border-default");
     for (const id of [-1, NaN, 1.5]) {
-        assert.equal(ResManager.head(id), null);
-        assert.equal(ResManager.border(id), null);
+        assert.equal(GameAssetPathUtils.head(id), null);
+        assert.equal(GameAssetPathUtils.border(id), null);
     }
     for (const id of [0, -1, NaN, 1.5]) {
-        assert.equal(ResManager.hero(id), null);
-        assert.equal(ResManager.portrait(id), null);
-        assert.equal(ResManager.skill(id), null);
-        assert.equal(ResManager.equipment(id), null);
+        assert.equal(GameAssetPathUtils.hero(id), null);
+        assert.equal(GameAssetPathUtils.portrait(id), null);
+        assert.equal(GameAssetPathUtils.skill(id), null);
+        assert.equal(GameAssetPathUtils.equipment(id), null);
     }
 }
 

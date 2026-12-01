@@ -3,6 +3,7 @@
  * 场景退出时释放这些对象；各模块通过统一连接接收数据并处理自己的玩法。
  */
 import { _decorator, Component, director, Director, game, Game, Label, Node, Prefab } from "cc";
+import { PrefabPlanUtils } from "../../config/PrefabPlanUtils";
 import { GameLog } from "../../core/GameLog";
 import { ServerClock } from "../../core/ServerClock";
 import { PrefabLoader } from "../../framework/assets/PrefabLoader";
@@ -75,6 +76,9 @@ export class RemakeApp extends Component {
 
     /** 编辑器启动应用时装配唯一会话服务和页面注册，并执行新链路启动流程。 */
     async start(): Promise<void> {
+        GameLog.configureAppTag("mxzg");
+        PrefabLoader.configureAccessGuard(PrefabPlanUtils.prefabInPlan);
+        RedDotBinding.configurePrefab("bundles/module/common/prefabs/RedDot");
         this.notices = new ToastManager(this.noticePanel, this.noticeLabel, this.noticeStackLabels);
         this.offNotice = UIManager.instance.bindNotice((text, duration) => this.notices?.show(text, duration));
         try {
@@ -348,6 +352,8 @@ export class RemakeApp extends Component {
         UIManager.instance.releaseUnusedModal();
         ResourceAssetsUtils.releaseResidents();
         PrefabLoader.clearPrefabCache();
+        RedDotBinding.configurePrefab(null);
+        PrefabLoader.configureAccessGuard(null);
     }
 
     /** 距离上次闲置预制体检查的秒数；只随当前应用update推进，销毁后不再运行。 */

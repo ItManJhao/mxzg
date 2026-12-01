@@ -29,12 +29,13 @@ import { HeroGrowthDisplayUtils } from "../utils/HeroGrowthDisplayUtils";
 import { HeroArtifactUtils } from "../utils/HeroArtifactUtils";
 import { HeroPortraitUtils } from "../utils/HeroPortraitUtils";
 import { HeroLevelQuoteUtils } from "../utils/HeroLevelQuoteUtils";
+import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { HeroCatalog } from "../utils/HeroCatalog";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
 import { _decorator, AudioSource, Button, Color, Label, Node, Sprite, SpriteFrame, tween, Tween, UIOpacity, UITransform, Vec3 } from "cc";
-import { AudioPreferences } from "../../../core/AudioPreferences";
+import { AudioPreferences } from "../../../config/AudioPreferences";
 import { GameLog } from "../../../core/GameLog";
 import { BattleSpineService } from "../../battle/ui/BattleSpineService";
 import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
@@ -439,8 +440,8 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
             this.reminderAt(this.artifactReminderAnchors[index])?.setVisible(HeroArtifactUtils.reminder(hero, slot, state,
                 itemId => controller.balance(itemId), roster.heroes));
             this.artifactIcons[index].active = !locked;
-            const emptyIcon = ResManager.ui("common", index === 0 ? "artifacts_jiezhi" : "artifacts_xianglian");
-            ResManager.setSprite(this.artifactIcons[index], locked ? null : item ? ResManager.item(item.templateId) : emptyIcon);
+            const emptyIcon = GameAssetPathUtils.ui("common", index === 0 ? "artifacts_jiezhi" : "artifacts_xianglian");
+            ResManager.setSprite(this.artifactIcons[index], locked ? null : item ? GameAssetPathUtils.item(item.templateId) : emptyIcon);
             const rarity = item && GameConfig.instance.getConfig(GConfig.Item, item.templateId)?.rare_mark;
             this.artifactFrames[index].active = rarity !== undefined;
             ResManager.setSprite(this.artifactFrames[index], rarity === undefined ? null : `bag/ui/backpack_rare-${rarity}`);
@@ -577,7 +578,7 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
             mark.node.active = stage !== undefined && index < hero.star;
             if (mark.node.active && stage !== undefined) {
                 const art = index < stage ? "hero-info_spr-quality-2" : "hero-info_spr-quality-1";
-                ResManager.setSprite(mark.node, ResManager.ui("hero", art));
+                ResManager.setSprite(mark.node, GameAssetPathUtils.ui("hero", art));
             }
         });
     }
@@ -622,7 +623,7 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
         }
         if (this.professionIcon) {
             this.professionIcon.active = !!occupation;
-            ResManager.setSprite(this.professionIcon, occupation ? ResManager.ui("hero", "hero-info_icon-occup-" + occupation) : null);
+            ResManager.setSprite(this.professionIcon, occupation ? GameAssetPathUtils.ui("hero", "hero-info_icon-occup-" + occupation) : null);
         }
         this.refreshStars(hero.star);
         if (this.heroPowerLabel) {
@@ -687,7 +688,7 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
         this.upgradeGold.color = (advancing ? stage.goldEnough : quote.goldEnough) ? Color.WHITE : new Color(255, 0, 0);
         this.upgradeExperience.string = UiKitUtils.formatAmount(advancing ? stage.stone : quote.heroExp);
         this.upgradeExperience.color = (advancing ? stage.stoneEnough : quote.heroExpEnough) ? Color.WHITE : new Color(255, 0, 0);
-        ResManager.setSprite(this.upgradeMaterialIcon, ResManager.item(advancing
+        ResManager.setSprite(this.upgradeMaterialIcon, GameAssetPathUtils.item(advancing
             ? HeroLevelQuoteUtils.STAGE_STONE_ITEM_ID : HeroLevelQuoteUtils.EXPERIENCE_ITEM_ID));
         this.upgradeStatus.node.active = !ready;
         this.upgradeStatus.string = stage?.status === "locked" && stage.requiredStar
@@ -751,7 +752,7 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
         this.upgradeEffectScope = scope;
         try {
             const frames = await Promise.all(Array.from({ length: 30 }, (_, index) =>
-                scope.load(ResourceAssetsUtils.sprite(ResManager.ui("hero",
+                scope.load(ResourceAssetsUtils.sprite(GameAssetPathUtils.ui("hero",
                     "hero-info-effect_upexp-" + String(index).padStart(2, "0"))))));
             if (this.upgradeEffectScope === scope) {
                 this.upgradeFrames = frames;
@@ -800,7 +801,7 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
         }
         const config = GameConfig.instance;
         const items = hero.equipment ? HeroEquipmentUtils.readHeroEquipment(hero.equipment.items, config) : undefined;
-        const empty = [1, 2, 3, 4].map(slot => ResManager.ui("common", "other_spr-equip-" + slot));
+        const empty = [1, 2, 3, 4].map(slot => GameAssetPathUtils.ui("common", "other_spr-equip-" + slot));
         this.equipmentIcons.forEach((icon, index) => {
             const item = items?.find(row => row.slot === index + 1);
             const frame = this.equipmentFrames[index];
@@ -810,7 +811,7 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
             if (item) {
                 const template = config.requireConfig(GConfig.EquipmentType, item.templateId);
                 const itemConfig = config.requireConfig(GConfig.Item, item.templateId);
-                path = ResManager.equipment(item.templateId) || path;
+                path = GameAssetPathUtils.equipment(item.templateId) || path;
                 quality = itemConfig.rare_mark || 0;
                 status = "★" + template.star + (item.soulLevel ? " · 附魂" + item.soulLevel : "");
             }
@@ -818,7 +819,7 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
             ResManager.setSprite(icon, [path], current);
             if (frame) {
                 frame.active = true;
-                ResManager.setSprite(frame, [ResManager.qualityFrame(quality)], current);
+                ResManager.setSprite(frame, [GameAssetPathUtils.qualityFrame(quality)], current);
             }
             if (this.equipmentLabels[index]) {
                 this.equipmentLabels[index].string = status;

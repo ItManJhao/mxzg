@@ -5,7 +5,7 @@
 import { _decorator, AudioSource, Button, Color, Label, Node, Sprite, SpriteFrame, Tween, tween, UITransform } from "cc";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
-import { AudioPreferences } from "../../../core/AudioPreferences";
+import { AudioPreferences } from "../../../config/AudioPreferences";
 import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { UiKitUtils } from "../../../framework/ui/UiKitUtils";

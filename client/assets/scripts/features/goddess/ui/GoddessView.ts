@@ -3,6 +3,7 @@
  * 拥有状态、属性和培养报价由女神模块同步，余额来自统一角色和背包快照。
  */
 import { _decorator, Button, Color, Label, Node, Sprite, UITransform } from "cc";
+import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { BaseView } from "../../../framework/ui/BaseView";
@@ -184,7 +185,7 @@ export class GoddessView extends BaseView<GoddessViewArgs> {
             BattleSpineService.instance.mountNamedSpine(this.portraitSlots[portraitSlot], String(skinType), "stand");
         }
         const current = () => this.opened && GoddessModel.instance.snapshot?.goddesses[this.portraitIndex]?.type === entry.type;
-        ResManager.setSprite(this.nameplate!.node, ResManager.ui("vip", `fetters-lang_fetter-${entry.type}`), current);
+        ResManager.setSprite(this.nameplate!.node, GameAssetPathUtils.ui("vip", `fetters-lang_fetter-${entry.type}`), current);
         ResManager.setSprite(this.skillIcon!.node, GoddessPresentationUtils.skillIcon(entry.skillId), current);
         const skill = GoddessPresentationUtils.skill(entry.skillId, entry.unlocked ? state.skillLevel : 1);
         this.skillName!.string = `${skill.name}　Lv.${entry.unlocked ? state.skillLevel : 1}`;
@@ -203,7 +204,7 @@ export class GoddessView extends BaseView<GoddessViewArgs> {
         const available = !!offer && unlocked && !offer.blocked;
         this.tabs.forEach((button, index) => {
             button.interactable = index !== this.tabIndex;
-            ResManager.setSprite(button.node, ResManager.ui("common",
+            ResManager.setSprite(button.node, GameAssetPathUtils.ui("common",
                 index === this.tabIndex ? "button_btn-tab-3" : "button_btn-tab-30"), () => this.opened);
         });
         const level = state ? { LEVEL: state.level, SKILL: state.skillLevel, BREAK: state.breakLevel, REFINE: state.refineLevel }[operation] : 0;
@@ -224,7 +225,7 @@ export class GoddessView extends BaseView<GoddessViewArgs> {
             icon.node.parent!.active = !!cost;
             if (!cost) continue;
             const quantity = this.quantity(cost.itemId);
-            ResManager.setSprite(icon.node, ResManager.item(cost.itemId), () => this.opened && trainingTabs[this.tabIndex] === operation);
+            ResManager.setSprite(icon.node, GameAssetPathUtils.item(cost.itemId), () => this.opened && trainingTabs[this.tabIndex] === operation);
             amount.string = `${quantity} / ${cost.quantity}`;
             amount.color = quantity >= cost.quantity ? new Color(255, 247, 219) : new Color(242, 118, 87);
         }

@@ -3,6 +3,7 @@
  * 挑战、次数购买与战报经模块控制器交付，关页后停止首领待机和战场演出。
  */
 import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
+import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { GameLog } from "../../../core/GameLog";
 import { ServerClock } from "../../../core/ServerClock";
 import { EventDispatcher } from "../../../framework/EventDispatcher";
@@ -276,7 +277,7 @@ export class GuildDungeonView extends BaseView<GuildDungeonViewArgs> {
         this.releaseBossActor();
         this.portraitTemplate = template;
         this.fallbackPortrait!.active = template > 0;
-        const source = ResManager.head(template) ?? face?.icon ?? null;
+        const source = GameAssetPathUtils.head(template) ?? face?.icon ?? null;
         ResManager.setSprite(this.portrait!.node, source);
         ResManager.setSprite(this.healthPortrait!.node, source);
         if (template > 0) {
@@ -316,7 +317,7 @@ export class GuildDungeonView extends BaseView<GuildDungeonViewArgs> {
             this.stageHighlights[index].active = stage.status === "CURRENT";
             this.stageCurrentMarkers[index].active = stage.status === "CURRENT";
             this.stageClears[index].active = stage.status === "CLEARED";
-            const source = ResManager.head(stage.templateId) ?? HeroCatalog.find(stage.templateId)?.icon ?? null;
+            const source = GameAssetPathUtils.head(stage.templateId) ?? HeroCatalog.find(stage.templateId)?.icon ?? null;
             ResManager.setSprite(this.stagePortraits[index].node, source);
         }
     }

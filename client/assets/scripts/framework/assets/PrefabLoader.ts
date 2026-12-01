@@ -1,15 +1,8 @@
 /**
  * 通用 Prefab 加载和实例化：由 UIManager 与功能资源入口调用。
- * 资源范围和 UUID 由配置目录提供；缓存不保存角色业务状态。
+ * 应用可配置资源准入条件；加载、缓存和实例引用由本类管理。
  */
 import { Button, Color, instantiate, Node, Prefab, Sprite } from "cc";
-import { PrefabPlanUtils } from "../../config/PrefabPlanUtils";
-/**
- * 页面位于 assets/bundles/module/<包名>/prefabs，父分组不是Bundle。
- * 打开页面先检查当前玩法准入；后台预加载资源不代表页面已开放。
- * 路径相对assets，例如bundles/module/login/prefabs/AccountLoginView。
- * 复用ResourceAssets资源池及Bundle依赖元数据；失败保留原始原因，不按UUID绕过远程下载。
- */
 import { ResourceAssetsUtils } from "./ResourceAssetsUtils";
 import { GameLog } from "../../core/GameLog";
 import { ResourceScopeClosed } from "./ResourcePool";
@@ -33,8 +26,15 @@ const prefabLoaded = new Map<string, Prefab>();
 let cacheEpoch = 0;
 /** 统一预制体加载、实例持有与闲置维护入口，继续使用原有唯一资源池和缓存。 */
 export class PrefabLoader {
+    private static accessGuard: ((assetPath: string) => boolean) | null = null;
+
     /** 仅通过静态入口使用，禁止创建无意义的工具实例。 */
     private constructor() {
+    }
+
+    /** 设置预制体加载准入条件；传 null 后允许加载任意合法资源地址。 */
+    public static configureAccessGuard(guard: ((assetPath: string) => boolean) | null): void {
+        PrefabLoader.accessGuard = guard;
     }
 
     /** 应用已关闭页面和资源作用域后调用；不强制释放其他拥有者的引用。 */
@@ -62,7 +62,7 @@ export class PrefabLoader {
 
     /** 同路径合并在途加载，成功结果由应用缓存持有；失败或过期清理后可重试。 */
     public static loadPrefab(assetPath: string): Promise<Prefab> {
-        if (!PrefabPlanUtils.prefabInPlan(assetPath)) {
+        if (PrefabLoader.accessGuard && !PrefabLoader.accessGuard(assetPath)) {
             return Promise.reject(new Error("该界面不在当前重做计划内：" + assetPath));
         }
         const loaded = prefabLoaded.get(assetPath);

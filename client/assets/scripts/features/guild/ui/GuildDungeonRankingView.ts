@@ -3,6 +3,7 @@
  * 伤害排行由副本控制器刷新，排名奖励直接读取当前服务端首领奖表。
  */
 import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
+import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { BaseView } from "../../../framework/ui/BaseView";
@@ -136,7 +137,7 @@ export class GuildDungeonRankingView extends BaseView<{ mode: GuildDungeonRankin
             this.podiumSlots[index].active = !!player;
             if (player) {
                 this.podiumNames[index].string = player.nickname;
-                ResManager.setSprite(this.podiumAvatars[index].node, ResManager.head(player.avatarId) ?? "hero/ui/head-icon_0");
+                ResManager.setSprite(this.podiumAvatars[index].node, GameAssetPathUtils.head(player.avatarId) ?? "hero/ui/head-icon_0");
             }
         }
         this.damage!.list.setData(entries,

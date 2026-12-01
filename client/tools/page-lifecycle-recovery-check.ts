@@ -23,6 +23,7 @@ import { RewardDisplayFixture } from "./RewardDisplayFixture";
 import { GameProtocolCodecUtils, GAME_SOCKET_PROTOCOL } from "../assets/scripts/platform/GameProtocolCodecUtils";
 import type { GameFrame } from "../assets/scripts/platform/GameProtocolCodecUtils";
 import { GameSocketClient } from "../assets/scripts/platform/GameSocketClient";
+import { REMAKE_SOCKET_OPTIONS } from "../assets/scripts/app/remake/RemakeSocketOptionsUtils";
 import type { SocketPort } from "../assets/scripts/platform/GameSocketClient";
 import { Protocol } from "../assets/scripts/platform/Protocol";
 
@@ -227,6 +228,7 @@ class Fixture {
     public readonly retryAttempts: number[] = [];
     /** 实际传输客户端，所有暂停与恢复均调用公开setBackground。 */
     public readonly socket = new GameSocketClient("ws://127.0.0.1:18080/api/v1/game/socket", {
+        ...REMAKE_SOCKET_OPTIONS,
         create: this.server.create, validateSnapshot: () => {}, heartbeatMs: 100000, timeoutMs: 1000,
         retryDelay: attempt => {
             this.retryAttempts.push(attempt);
@@ -263,7 +265,11 @@ class Fixture {
                 this.accept(this.socket.latestState);
             }
         };
-        this.socket.onReward = frame => this.rewards.controller.receive(frame);
+        this.socket.onPush = frame => {
+            if (frame.name === Protocol.REWARD_GRANTED) {
+                this.rewards.controller.receive(frame);
+            }
+        };
         const operations = new AccountOperations(this.service, this.socket);
         this.formation.configure(operations);
         this.chapter.configure(operations);
@@ -312,7 +318,7 @@ class Fixture {
 
     /** 清理计时器、在途窗口及协议监听，失败案例也不留下后台任务。 */
     public dispose(): void {
-        this.socket.onReady = this.socket.onState = this.socket.onReward = null;
+        this.socket.onReady = this.socket.onState = this.socket.onPush = null;
         this.socket.disconnect();
         this.closeFeedback?.();
         this.assets.dispose();

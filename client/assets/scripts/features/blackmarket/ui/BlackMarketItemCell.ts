@@ -5,6 +5,7 @@
 import { _decorator, Button, Component, Label, Node, Sprite } from "cc";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
+import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { BagItemView } from "../../bag/ui/BagItemView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
@@ -84,7 +85,7 @@ export class BlackMarketItemCell extends Component {
         this._promotion!.active = offer.discount > 0 && offer.discount < 100;
         this._soldOut!.active = soldOut;
         this._purchase!.interactable = !busy && offer.purchasable && !soldOut;
-        ResManager.setSprite(this._currency!.node, ResManager.item(offer.costItemId));
+        ResManager.setSprite(this._currency!.node, GameAssetPathUtils.item(offer.costItemId));
     }
 
     /** 物品图标只打开配置说明。 */

@@ -3,6 +3,7 @@
  * 根据页面交付的数据展示成员或奖励档位，奖励点击交回所属页面。
  */
 import { _decorator, Component, Label, Node, Sprite, SpriteFrame, UITransform } from "cc";
+import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { SuperContent } from "../../../framework/ui/SuperContent";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
@@ -63,7 +64,7 @@ export class GuildDungeonRankingCell extends Component {
         this.nickname!.string = row.nickname;
         this.level!.string = `Lv.${row.level}`;
         this.damage!.string = String(row.damage);
-        ResManager.setSprite(this.avatar!.node, [ResManager.head(row.avatarId) ?? "hero/ui/head-icon_0", "hero/ui/head-icon_0"]);
+        ResManager.setSprite(this.avatar!.node, [GameAssetPathUtils.head(row.avatarId) ?? "hero/ui/head-icon_0", "hero/ui/head-icon_0"]);
     }
 
     /** 选用相应玩法奖励底框。世界首领奖品按配置顺序，公会副本从右往左按配置填充。 */

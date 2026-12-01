@@ -1,6 +1,6 @@
 /** 竞技场的认证协议入口。服务器决定选敌、积分及发奖，页面只使用冻结的结算和战报。 */
 import { GameConfig } from "../../config/GameConfig";
-import { DevicePreference } from "../../core/DevicePreference";
+import { GamePreferences } from "../../config/GamePreferences";
 import { RequestIdUtils } from "../../core/RequestIdUtils";
 import { ServerClock } from "../../core/ServerClock";
 import { BaseController } from "../../framework/BaseController";
@@ -113,7 +113,7 @@ export class ArenaController extends BaseController {
     public get skipBattle(): boolean {
         const required = this.skipUnlockCount();
         return required !== null && (ArenaModel.instance.season?.seasonChallenges ?? 0) >= required
-            && DevicePreference.arenaSkipBattle.read();
+            && GamePreferences.arenaSkipBattle.read();
     }
 
     /** 满足解锁条件后可开启本机跳过演出，设置生效后刷新勾选状态。 */
@@ -123,7 +123,7 @@ export class ArenaController extends BaseController {
             UIManager.instance.toast(required === null ? "等待竞技场赛季同步" : `本赛季挑战 ${required} 次后可跳过战斗`);
             return;
         }
-        DevicePreference.arenaSkipBattle.write(skip);
+        GamePreferences.arenaSkipBattle.write(skip);
         this.emit("arena.updated", undefined);
     }
 

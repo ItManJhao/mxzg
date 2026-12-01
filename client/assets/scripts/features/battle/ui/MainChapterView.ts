@@ -20,7 +20,7 @@ import { MainChapterIdleDisplay } from "./MainChapterIdleDisplay";
 import { HeroRosterModel } from "../../hero/HeroRosterModel";
 import { FormationView } from "../../hero/ui/FormationView";
 import { GameRedDotKey } from "../../common/utils/GameRedDotKey";
-import { AudioPreferences } from "../../../core/AudioPreferences";
+import { AudioPreferences } from "../../../config/AudioPreferences";
 import { GameLog } from "../../../core/GameLog";
 import { ServerClock } from "../../../core/ServerClock";
 import { IdleChestUtils } from "../utils/IdleChestUtils";

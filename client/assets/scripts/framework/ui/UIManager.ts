@@ -251,7 +251,7 @@ export class UIManager {
     }
 
     /**
-     * RemakeNavigation.openChild取走已准备的Page宿主，正式登记为活动页面。
+     * 页面栈取走已准备的 Page 宿主，正式登记为活动页面。
      * 没有对应准备记录时返回null，由导航拒绝未准备好的页面。
      */
     createPageHost(id: string): Node | null {
@@ -629,7 +629,7 @@ export class UIManager {
             const cancelled = page.cancelled || UIManager.isOpenCancelled(error);
             this.disposeResident(page);
             if (!cancelled) {
-                this.reportOpenFailed(spec.id, error);
+                this.reportOpenFailed(spec, error);
             }
             throw error;
         }
@@ -723,7 +723,7 @@ export class UIManager {
                 viewNode.destroy();
             }
             if (!cancelled) {
-                this.reportOpenFailed(spec.id, error);
+                this.reportOpenFailed(spec, error);
             }
             if (cancelled && !UIManager.isOpenCancelled(error)) {
                 throw new OpenCancelled();
@@ -1042,7 +1042,7 @@ export class UIManager {
             shell.destroy();
         }
         if (!cancelled) {
-            this.reportOpenFailed(spec.id, err);
+            this.reportOpenFailed(spec, err);
         }
         if (cancelled && !UIManager.isOpenCancelled(err)) {
             GameLog.shared.classified("FRAMEWORK", "info", "UI", "打开已取消 " + spec.id + " " + ErrorUtils.messageOf(err));
@@ -1110,14 +1110,14 @@ export class UIManager {
     }
 
     /** 页面还没进栈。Toast 给玩家看，日志留给排查。取消不走这里。 */
-    private reportOpenFailed(id: string, err: unknown): void {
+    private reportOpenFailed(spec: ViewSpec, err: unknown): void {
         if (UIManager.isFailureReported(err)) {
             return;
         }
         if (typeof err === "object" && err !== null) {
             UIManager.reportedFailures.add(err);
         }
-        const text = id === "bag" ? "背包没有打开" : "页面没有打开";
+        const text = spec.openFailedMessage ?? "页面没有打开";
         GameLog.shared.classified("FRAMEWORK", "error", "UIManager", text + " " + ErrorUtils.messageOf(err));
         this.toast(text);
     }

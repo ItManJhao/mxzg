@@ -5,7 +5,7 @@
 import { _decorator, Button, Label, Node, RichText, ScrollView, SpriteAtlas, SpriteFrame, UITransform, Vec2 } from "cc";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
-import { DevicePreference } from "../../../core/DevicePreference";
+import { GamePreferences } from "../../../config/GamePreferences";
 import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { RedDotBinding } from "../../../framework/ui/RedDotBinding";
@@ -156,7 +156,7 @@ export class ChatWorldView extends BaseView<ChatWorldViewArgs> {
         }
         this.readComposerRules();
         this.opened = true;
-        this.globalEnabled = DevicePreference.globalChat.read();
+        this.globalEnabled = GamePreferences.globalChat.read();
         for (const rows of this.lists()) {
             rows.validateBindings();
         }
@@ -606,7 +606,7 @@ export class ChatWorldView extends BaseView<ChatWorldViewArgs> {
     /** 记住本机全服收听选择，关闭时停止读取和已读，打开后按既有游标补齐。 */
     private toggleGlobal = (): void => {
         this.globalEnabled = !this.globalEnabled;
-        DevicePreference.globalChat.write(this.globalEnabled);
+        GamePreferences.globalChat.write(this.globalEnabled);
         this.syncChannel();
         UIManager.instance.toast(this.globalEnabled ? "已开启全服频道" : "已关闭全服频道");
     };

@@ -3,6 +3,7 @@ import {strict as assert} from "node:assert";
 import {randomUUID} from "node:crypto";
 import { ServerClock } from "../assets/scripts/core/ServerClock";
 import {GameSocketClient} from "../assets/scripts/platform/GameSocketClient";
+import { REMAKE_SOCKET_OPTIONS } from "../assets/scripts/app/remake/RemakeSocketOptionsUtils";
 import { GAME_SOCKET_PROTOCOL } from "../assets/scripts/platform/GameProtocolCodecUtils";
 import { Protocol, type ChapterProtocol, type ProtocolName } from "../assets/scripts/platform/Protocol";
 import { ProtocolStateUtils } from "../assets/scripts/platform/ProtocolStateUtils";
@@ -26,6 +27,7 @@ function fixture(port:string){
  const account=new AccountModel(),model=new BagModel(),bag=new BagController(model),wires:WebSocket[]=[];
  const clock = new ServerClock();
  const socket=new GameSocketClient("ws://127.0.0.1:"+port+"/api/v1/game/socket",{
+  ...REMAKE_SOCKET_OPTIONS,
   clock, heartbeatMs: 150,
   create:url=>{const wire=new WebSocket(url,GAME_SOCKET_PROTOCOL);wires.push(wire);return wire;},retryDelay:()=>20,
   validateSnapshot:value=>{const row=value as any;AccountApi.readRole(row.role);BagItemDataUtils.readBagItems(row.inventory);assert(Number.isSafeInteger(row.revision));},
@@ -36,7 +38,7 @@ function fixture(port:string){
  socket.onReady=()=>{if(account.snapshot.role && socket.latestState)assets.apply(socket.latestState);};
  socket.onRejected=(token,message)=>service.rejectSession(token,message);
  const operations = new AccountOperations(service, socket);
- return {service,account,model,socket,wires,operations,clock,stop:()=>{socket.onReady=socket.onState=socket.onReward=socket.onRejected=null;socket.disconnect();assets.dispose();bag.dispose();}};
+ return {service,account,model,socket,wires,operations,clock,stop:()=>{socket.onReady=socket.onState=socket.onPush=socket.onRejected=null;socket.disconnect();assets.dispose();bag.dispose();}};
 }
 
 /** 登录首包、实际心跳和后台重新鉴权沿同一条连接管理逻辑为公共时钟校准。 */
@@ -355,7 +357,11 @@ async function checkWelcomeGift(client: ReturnType<typeof fixture>): Promise<voi
     const quantity = (itemId: number) => client.model.items.find(item => item.itemId === itemId)?.quantity ?? 0;
     const claim = () => client.operations.request(Protocol.ROLE_WELCOME_CLAIM, {});
     const notices: RewardNotice[] = [];
-    client.socket.onReward = frame => notices.push(frame.body as RewardNotice);
+    client.socket.onPush = frame => {
+        if (frame.name === Protocol.REWARD_GRANTED) {
+            notices.push(frame.body as RewardNotice);
+        }
+    };
     try {
         await login();
         assert.equal(role().welcomeGiftAvailable, false);
@@ -385,7 +391,7 @@ async function checkWelcomeGift(client: ReturnType<typeof fixture>): Promise<voi
         assert.deepEqual((await claim()).body, reward);
         assert.equal(notices.length, 1);
     } finally {
-        client.socket.onReward = null;
+        client.socket.onPush = null;
     }
 }
 
@@ -406,7 +412,11 @@ async function checkMarket(client: ReturnType<typeof fixture>, account: string):
         + client.model.snapshot.spiritItems.filter(item => item.itemId === itemId).length;
     const notices: RewardNotice[] = [];
     await login();
-    client.socket.onReward = frame => notices.push(frame.body as RewardNotice);
+    client.socket.onPush = frame => {
+        if (frame.name === Protocol.REWARD_GRANTED) {
+            notices.push(frame.body as RewardNotice);
+        }
+    };
     try {
         const initial = await list();
         assert.equal(initial.offers.length, 6);
@@ -453,7 +463,7 @@ async function checkMarket(client: ReturnType<typeof fixture>, account: string):
         }), { code: "MARKET_SHELF_CHANGED" });
         assert.equal(notices.length, 1);
     } finally {
-        client.socket.onReward = null;
+        client.socket.onPush = null;
     }
 }
 
@@ -479,7 +489,11 @@ async function checkDailyDungeon(client: ReturnType<typeof fixture>, account: st
     const role = () => client.account.snapshot.role!;
     const quantity = () => client.model.items.find(item => item.itemId === 900102)?.quantity ?? 0;
     const grants: RewardNotice[] = [];
-    client.socket.onReward = frame => grants.push(frame.body as RewardNotice);
+    client.socket.onPush = frame => {
+        if (frame.name === Protocol.REWARD_GRANTED) {
+            grants.push(frame.body as RewardNotice);
+        }
+    };
 
     await login();
     const initial = await state();

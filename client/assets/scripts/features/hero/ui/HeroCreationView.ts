@@ -5,6 +5,7 @@
 import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
+import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { BaseView } from "../../../framework/ui/BaseView";
@@ -301,7 +302,7 @@ export class HeroCreationView extends BaseView<HeroCreationArgs> {
         const preview = HeroCreationUtils.preview(option);
         this.heroName!.string = face.name;
         this.heroLevel!.string = `等级：${preview.level}`;
-        ResManager.setSprite(this.heroElement, ResManager.ui("hero", "hero-icon_elem-" + (face.elem ?? 0)));
+        ResManager.setSprite(this.heroElement, GameAssetPathUtils.ui("hero", "hero-icon_elem-" + (face.elem ?? 0)));
         this.attributes.forEach((label, index) => { label.string = String(preview.attributes?.[index] ?? "—"); });
         const stars = HeroGrowthDisplayUtils.starAppearance(recipe.toStar);
         this.heroStars.forEach((node, index) => {
@@ -342,7 +343,7 @@ export class HeroCreationView extends BaseView<HeroCreationArgs> {
             const replacement = choice.useReplacement && row.replacementItemId !== null
                 ? BagItemCatalog.face(row.replacementItemId, stock).icon : null;
             const icon = chosen ? HeroCatalog.find(chosen.templateId)?.icon
-                : replacement ?? configured?.icon ?? ResManager.item(20_000_000 + 100_000 * element + 1000 * Math.max(3, Math.min(5, row.star)));
+                : replacement ?? configured?.icon ?? GameAssetPathUtils.item(20_000_000 + 100_000 * element + 1000 * Math.max(3, Math.min(5, row.star)));
             const candidates = HeroStarUtils.candidates({ templateId: option.face.templateId, id: this.baseId }, row,
                 roster, this.used(row.row)).length;
             this.renderSlot(index + 1, configured?.name ?? `${row.star}星英雄`, icon ?? null,

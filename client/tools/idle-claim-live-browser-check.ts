@@ -20,6 +20,7 @@ import { EventDispatcher } from "../assets/scripts/framework/EventDispatcher";
 import { GameProtocolCodecUtils, GAME_SOCKET_PROTOCOL } from "../assets/scripts/platform/GameProtocolCodecUtils";
 import type { GameFrame } from "../assets/scripts/platform/GameProtocolCodecUtils";
 import { GameSocketClient } from "../assets/scripts/platform/GameSocketClient";
+import { REMAKE_SOCKET_OPTIONS } from "../assets/scripts/app/remake/RemakeSocketOptionsUtils";
 import type { SocketPort } from "../assets/scripts/platform/GameSocketClient";
 import { Protocol } from "../assets/scripts/platform/Protocol";
 import { RewardDisplayFixture } from "./RewardDisplayFixture";
@@ -207,6 +208,7 @@ class LiveApplication {
         public readonly trace: TransportTrace,
     ) {
         this.socket = new GameSocketClient(target.api.replace(/^http/, "ws") + "/api/v1/game/socket", {
+            ...REMAKE_SOCKET_OPTIONS,
             create: trace.create,
             clock: ServerClock.instance,
             timeoutMs: 1500,
@@ -244,7 +246,11 @@ class LiveApplication {
         };
         this.service.onInitialized = accept;
         this.socket.onState = accept;
-        this.socket.onReward = frame => this.feedback.controller.receive(frame);
+        this.socket.onPush = frame => {
+            if (frame.name === Protocol.REWARD_GRANTED) {
+                this.feedback.controller.receive(frame);
+            }
+        };
         this.socket.onRejected = (token, message) => this.service.rejectSession(token, message);
         this.socket.onReady = () => {
             if (!this.account.snapshot.busy && this.account.snapshot.role && this.socket.latestState) {
@@ -318,7 +324,7 @@ class LiveApplication {
         this.stopCollection();
         this.binding.deactivate();
         this.socket.onReady = this.socket.onState = this.socket.onRejected = null;
-        this.socket.onReward = null;
+        this.socket.onPush = null;
         this.socket.disconnect();
         this.feedback.dispose();
         this.assets.dispose();

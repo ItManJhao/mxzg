@@ -1,6 +1,7 @@
 /** 统一登录与资产同步回归：只使用受控二进制连接和内存 Model，不访问任何数据库。 */
 import {strict as assert} from "node:assert";
 import {GameSocketClient,SocketPort,SocketFailure} from "../assets/scripts/platform/GameSocketClient";
+import { REMAKE_SOCKET_OPTIONS } from "../assets/scripts/app/remake/RemakeSocketOptionsUtils";
 import { GameProtocolCodecUtils, GAME_SOCKET_PROTOCOL, GameFrame } from "../assets/scripts/platform/GameProtocolCodecUtils";
 import { Protocol } from "../assets/scripts/platform/Protocol";
 import { AccountApi, type AccountSession } from "../assets/scripts/features/account/AccountApi";
@@ -105,6 +106,7 @@ async function checkServerClockHeartbeat(): Promise<void> {
  let elapsedMs = 1_000;
  const clock = new ServerClock(() => elapsedMs);
  const socket = new GameSocketClient("ws://127.0.0.1:18080/api/v1/game/socket", {
+  ...REMAKE_SOCKET_OPTIONS,
   create: server.create,
   validateSnapshot: () => {},
   heartbeatMs: 10,
@@ -240,7 +242,7 @@ function checkRoleBasics(){
 async function checkApplicationDelivery(): Promise<void> {
  const server=new Server(), account=new AccountModel(), inventory=new BagModel(), bag=new BagController(inventory);
  const saves=new FormationSaveModel(), formation=new FormationController(saves,new HeroRosterModel());
- const socket=new GameSocketClient("ws://127.0.0.1:18080/api/v1/game/socket",{create:server.create,validateSnapshot:()=>{},heartbeatMs:100000});
+ const socket=new GameSocketClient("ws://127.0.0.1:18080/api/v1/game/socket",{...REMAKE_SOCKET_OPTIONS,create:server.create,validateSnapshot:()=>{},heartbeatMs:100000});
  const service=new AccountController(account,new AccountApi(socket),{read:()=>null,write:()=>{},clear:()=>{}});
  let closePages=0;
  bag.initialize();formation.initialize();
@@ -296,6 +298,7 @@ async function checkApplicationDelivery(): Promise<void> {
 async function checkExplicitSnapshotRefresh(): Promise<void> {
  const server = new Server();
  const socket = new GameSocketClient("ws://127.0.0.1:18080/api/v1/game/socket", {
+  ...REMAKE_SOCKET_OPTIONS,
   create: server.create, validateSnapshot: () => {}, heartbeatMs: 100000,
  });
  let initialized = 0;
@@ -335,6 +338,7 @@ async function checkTavernSnapshotTransport(): Promise<void> {
     const inventory = new BagModel();
     const bag = new BagController(inventory);
     const socket = new GameSocketClient("ws://127.0.0.1:18080/api/v1/game/socket", {
+        ...REMAKE_SOCKET_OPTIONS,
         create: server.create,
         validateSnapshot: value => {
             const state = value as Record<string, unknown>;
@@ -400,6 +404,7 @@ async function checkAuthenticatedReceipts(): Promise<void> {
         "hero.summon.first.status", "role.welcome.claim", Protocol.HERO_EQUIPMENT_CHANGE] as const) {
         const server = new Server();
         const socket = new GameSocketClient("ws://127.0.0.1:18080/api/v1/game/socket", {
+            ...REMAKE_SOCKET_OPTIONS,
             create: server.create, validateSnapshot: () => {}, heartbeatMs: 100000,
         });
         try {
@@ -456,6 +461,7 @@ async function checkLogoutDuringNotification(): Promise<void> {
     const server = new Server();
     let delivered = false;
     const socket = new GameSocketClient("ws://127.0.0.1:18080/api/v1/game/socket", {
+        ...REMAKE_SOCKET_OPTIONS,
         create: server.create,
         validateSnapshot: () => {},
         onReceive: frame => {
@@ -497,6 +503,7 @@ async function checkPersonalServerProbe(): Promise<void> {
     };
     const observed: string[] = [];
     const socket = new GameSocketClient(directory, {
+        ...REMAKE_SOCKET_OPTIONS,
         create: url => (url === directory ? shared : personal).create(),
         onReceive: frame => observed.push(frame.name),
         validateSnapshot() {}, timeoutMs: 100, heartbeatMs: 100000,
@@ -579,6 +586,7 @@ async function checkLanServerRouting(): Promise<void> {
     /** 创建新的应用连接；存储、服务端状态和目录跨页面刷新保留。 */
     function page() {
         const socket = new GameSocketClient(directory, {
+            ...REMAKE_SOCKET_OPTIONS,
             create(url) {
                 attempts.push(url);
                 const server = hosts.get(url);
@@ -755,7 +763,7 @@ async function main(){
  await checkTavernSnapshotTransport();
  await checkExplicitSnapshotRefresh();
  await checkApplicationDelivery();
- const oldServer=new Server(),oldSocket=new GameSocketClient("ws://127.0.0.1:18080/api/v1/game/socket",{create:oldServer.create,validateSnapshot:()=>{},heartbeatMs:100000});
+ const oldServer=new Server(),oldSocket=new GameSocketClient("ws://127.0.0.1:18080/api/v1/game/socket",{...REMAKE_SOCKET_OPTIONS,create:oldServer.create,validateSnapshot:()=>{},heartbeatMs:100000});
  try {
   await oldSocket.login("player","local-1");
   const failures = [
@@ -782,12 +790,15 @@ async function main(){
  await checkPreviewIsolation();
  const server=new Server(),account=new AccountModel(),model=new BagModel(),bag=new BagController(model);
  const clock = new ServerClock(() => 0);
- const socket=new GameSocketClient("ws://127.0.0.1:18080/api/v1/game/socket",{create:server.create,validateSnapshot:value=>{const row=value as any;AccountApi.readSnapshotRole(value);BagItemDataUtils.readBagItems(row.inventory);assert(Number.isSafeInteger(row.revision));},retryDelay:()=>1,heartbeatMs:100000,clock});
+ const socket=new GameSocketClient("ws://127.0.0.1:18080/api/v1/game/socket",{...REMAKE_SOCKET_OPTIONS,create:server.create,validateSnapshot:value=>{const row=value as any;AccountApi.readSnapshotRole(value);BagItemDataUtils.readBagItems(row.inventory);assert(Number.isSafeInteger(row.revision));},retryDelay:()=>1,heartbeatMs:100000,clock});
  const service=new AccountController(account,new AccountApi(socket),{read:()=>null,write:()=>{},clear:()=>{}});bag.initialize();
  const assets=new AssetStateBinding(account,bag,new RoleController(account));
  const connectionNotices: string[] = [];
+ const pushed: string[] = [];
  const unbind = AccountComposition.bind({model: account, socket, controller: service},
-    frame => { assets.apply(frame); }, () => {}, text => connectionNotices.push(text));
+    frame => { assets.apply(frame); }, frame => pushed.push("reward:" + frame.name),
+    text => connectionNotices.push(text), frame => pushed.push("guild:" + frame.name),
+    frame => pushed.push("quest:" + frame.name), frame => pushed.push("social:" + frame.name));
  let events=0;const target={};const stop=EventDispatcher.instance.on(BagEvent.BagUpdate,target,()=>{events++;if(model.snapshot.synced)assert.equal(account.snapshot.role?.gold,server.state.role.gold);});
  try{
   let homeActions:any;const opened:string[]=[];const notices:string[]=[];
@@ -797,6 +808,21 @@ async function main(){
   home.show();homeActions.openFeature("bag");homeActions.openFeature("city");homeActions.openFeature("hero");homeActions.openFeature("battle");assert.deepEqual(opened,["bag","city","hero","battle"]);assert.equal(notices.length,0);home.close();
   const unwatch=account.subscribe(state=>{if(state.role&&!state.busy)assert(model.snapshot.synced,"角色通知前库存已提交");});
   assert(await service.login("player","local-1"));assert.equal(model.snapshot.synced,true);assert.deepEqual(server.requests,["session.login"]);
+  const initial = socket.latestState;
+  for (const name of [Protocol.GUILD_UPDATED, Protocol.MAIL_CHANGED, Protocol.FRIEND_CHANGED, Protocol.CHAT_CHANGED]) {
+   server.wires[0].push({version: 1, kind: "event", name, body: {}});
+  }
+  server.wires[0].push({version: 1, kind: "event", name: Protocol.QUEST_CHANGED, body: {completed: []}});
+  server.wires[0].push({version: 1, kind: "event", name: Protocol.REWARD_GRANTED, body: {
+   schemaVersion: 1, receiptId: "10304012-1111-4111-8111-111111111111", roleId: "role-player",
+   assetRevision: 1, mode: "POPUP", items: [{itemId: 900002, credited: 1}],
+  }});
+  assert.deepEqual(pushed, [
+   "guild:" + Protocol.GUILD_UPDATED, "social:" + Protocol.MAIL_CHANGED,
+   "social:" + Protocol.FRIEND_CHANGED, "social:" + Protocol.CHAT_CHANGED,
+   "quest:" + Protocol.QUEST_CHANGED, "reward:" + Protocol.REWARD_GRANTED,
+  ]);
+  assert.equal(socket.latestState, initial, "项目通知不会提前提交资产快照");
   server.state.role.basics={...server.state.role.basics,experience:66};
   server.push(1,7,5);assert.equal(account.snapshot.role!.basics!.experience,66);assert.equal(account.snapshot.role!.gold,7);assert.equal(model.quantity(900101),5);
   const count=events;server.push(1,7,5);server.push(0,0,0);assert.equal(events,count);assert.equal(model.quantity(900101),5);
@@ -859,7 +885,7 @@ async function main(){
     assert.equal(service.onInitialized, null);
     assert.equal(socket.onState, null);
     assert.equal(socket.onReady, null);
-    assert.equal(socket.onReward, null);
+    assert.equal(socket.onPush, null);
     assert.equal(socket.onRejected, null);
     assert.equal(socket.onDisconnected, null);
     socket.disconnect();

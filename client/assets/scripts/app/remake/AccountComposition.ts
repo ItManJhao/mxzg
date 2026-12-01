@@ -14,7 +14,9 @@ import { GAME_SOCKET_PROTOCOL } from "../../platform/GameProtocolCodecUtils";
 import type { GameFrame } from "../../platform/GameProtocolCodecUtils";
 import { GameProtocolLogUtils } from "../../platform/GameProtocolLogUtils";
 import {GameSocketClient} from "../../platform/GameSocketClient";
+import { Protocol } from "../../platform/Protocol";
 import { IsolatedSocketPreviewUtils } from "./IsolatedSocketPreviewUtils";
+import { REMAKE_SOCKET_OPTIONS } from "./RemakeSocketOptionsUtils";
 
 /** 开发令牌继续使用旧存储键，兼容已保存的会话。 */
 const SESSION_KEY = "mxzg.remake.developmentSession";
@@ -46,6 +48,7 @@ export class AccountComposition {
         const connection = await IsolatedSocketPreviewUtils.isolatedSocketPreview(socketUrl, sys.localStorage);
 
         const socket = new GameSocketClient(connection.socketUrl, {
+            ...REMAKE_SOCKET_OPTIONS,
             create: url => new WebSocket(url, GAME_SOCKET_PROTOCOL),
             clock: ServerClock.instance,
             onReceive: PREVIEW ? frame => {
@@ -142,10 +145,25 @@ export class AccountComposition {
         let disconnected = false;
         controller.onInitialized = acceptState;
         socket.onState = acceptState;
-        socket.onReward = acceptReward;
-        socket.onGuildUpdated = acceptGuildUpdate;
-        socket.onQuestChanged = acceptQuestChange;
-        socket.onSocialChanged = acceptSocialChange;
+        socket.onPush = frame => {
+            switch (frame.name) {
+                case Protocol.REWARD_GRANTED:
+                    // 奖励允许早于快照到达，由奖励模块等待资产版本提交。
+                    acceptReward(frame);
+                    break;
+                case Protocol.GUILD_UPDATED:
+                    acceptGuildUpdate?.(frame);
+                    break;
+                case Protocol.QUEST_CHANGED:
+                    acceptQuestChange?.(frame);
+                    break;
+                case Protocol.MAIL_CHANGED:
+                case Protocol.FRIEND_CHANGED:
+                case Protocol.CHAT_CHANGED:
+                    acceptSocialChange?.(frame);
+                    break;
+            }
+        };
         socket.onRejected = (token, message, code) => controller.rejectSession(token, message, code);
         socket.onReady = () => {
             if (disconnected) {
@@ -165,10 +183,7 @@ export class AccountComposition {
         return () => {
             controller.onInitialized = null;
             socket.onState = null;
-            socket.onReward = null;
-            socket.onGuildUpdated = null;
-            socket.onQuestChanged = null;
-            socket.onSocialChanged = null;
+            socket.onPush = null;
             socket.onRejected = null;
             socket.onReady = null;
             socket.onDisconnected = null;

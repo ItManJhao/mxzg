@@ -3,7 +3,7 @@
  * 正在交战的固定卡也使用同一套布局，避免两处角色或称谓不一致。
  */
 import { _decorator, Button, Component, Label, Node, Sprite, SpriteFrame } from "cc";
-import { ResManager } from "../../../framework/assets/ResManager";
+import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import type { GuildWarActiveTeam, GuildWarBattleHero, GuildWarDuel } from "../../../platform/Protocol";
 import { HeroIconCellView } from "../../hero/ui/HeroIconCellView";
 import { HeroCatalog } from "../../hero/utils/HeroCatalog";
@@ -88,7 +88,7 @@ export class GuildWarHistoryCell extends Component {
                 kind: "catalog",
                 name: entry.name,
                 showName: false,
-                face: ResManager.portrait(representative.portraitIconId) ?? entry.icon,
+                face: GameAssetPathUtils.portrait(representative.portraitIconId) ?? entry.icon,
                 elem: entry.elem,
                 level: representative.level,
                 stars: representative.star,

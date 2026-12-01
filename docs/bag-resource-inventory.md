@@ -83,16 +83,16 @@ BagItemView仍是各类库存共用格子：真实spirit实例隐藏数量并清
 | 资源 | 当前逻辑地址与使用方式 |
 |---|---|
 | 蓝色标题底图 | bag/ui/backpack-info_spr-banner-backpack-2，Prefab静态绑定 |
-| 属性图标 | bag/ui/backpack-info_spr-attr-101、220、223、224，由真实特性的attributeId经ResManager.ui取得 |
+| 属性图标 | bag/ui/backpack-info_spr-attr-101、220、223、224，由真实特性的attributeId经GameAssetPathUtils.ui取得 |
 | 技能圆框 | hero/ui/skill-icon_spr-skill-runes-bg-1，Prefab静态绑定 |
-| 技能图 | hero/ui/skill-icon_原图编号，BagItemCatalog.spiritDetail读取spirit-display中的精确技能等级图标，再经ResManager.skill取得 |
-| 月兔精灵图 | icons/item/backpack_2000002，沿用item.icon与ResManager.item规则 |
+| 技能图 | hero/ui/skill-icon_原图编号，BagItemCatalog.spiritDetail读取spirit-display中的精确技能等级图标，再经GameAssetPathUtils.skill取得 |
+| 月兔精灵图 | icons/item/backpack_2000002，沿用item.icon与GameAssetPathUtils.item规则 |
 
 98项技能图和圆框沿用hero包现有地址与UUID，不把文件另拷到bag包，也不新增逐图加载清单。本轮按旧RunesTipsLayer/RunesTipsCell及PVR/plist取样修正本页原图透明像素，109张图逐像素记录见[资源证据](validation/spirit-detail-assets-20261114.json)；其中106张原图片有像素修正，原有UUID和SpriteFrame子UUID保留。原RGBA恢复时直接复制像素，不能再把自身alpha当蒙版而重复衰减透明度；Creator据修复后的透明边缘更新裁切/UV是允许的导入结果，不代表更换资源身份。此证据只说明源图、布局来源和像素核对，不代替98技能逐项画面或发布包验收。
 
 ## 动态资源
 
-- 库存图由 BagItemCatalog.iconSource 读取 item.icon，通常定位 icons/item；配置指定的英雄图标位于 hero/ui。ResManager 解析路径，不维护逐ID存在性清单。
+- 库存图由 BagItemCatalog.iconSource 读取 item.icon，通常定位 icons/item；配置指定的英雄图标位于 hero/ui。GameAssetPathUtils 按配置生成路径。
 - 品质框 other_rare-0 至 other_rare-6、缺图占位和页签位于 common/ui，按展示需求加载。
 - 精灵属性和技能由BagItemCatalog.spiritDetail从spirit-display同源投影读取；按实例保存的abilityId、skillId和level定位，不由客户端重新随机，也不拿其他等级或实例补图。
 - 店员为 spine/shangcheng，由 BagView.shopkeeperSkeleton 声明；骨骼和附件保持原格式。

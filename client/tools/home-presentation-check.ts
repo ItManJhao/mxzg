@@ -22,6 +22,7 @@ import { SuperScroll } from "../assets/scripts/framework/ui/SuperScroll";
 import { CityChromeView } from "../assets/scripts/features/city/ui/CityChromeView";
 import { GameRedDotKey } from "../assets/scripts/features/common/utils/GameRedDotKey";
 import { PrefabLoader } from "../assets/scripts/framework/assets/PrefabLoader";
+import { RedDotBinding } from "../assets/scripts/framework/ui/RedDotBinding";
 import { RedDotManager } from "../assets/scripts/framework/ui/RedDotManager";
 import { SkillAuditView } from "../assets/scripts/features/battle/ui/SkillAuditView";
 import { SkillAuditUtils } from "../assets/scripts/features/battle/utils/SkillAuditUtils";
@@ -469,6 +470,7 @@ async function checkBottomRedDots(): Promise<void> {
         },
     });
     const loads: Array<{ resolve: (asset: Prefab) => void; reject: (error: Error) => void }> = [];
+    RedDotBinding.configurePrefab("bundles/module/common/prefabs/RedDot");
     const loadPrefab = PrefabLoader.loadPrefab;
     PrefabLoader.loadPrefab = path => {
         assert.equal(path, "bundles/module/common/prefabs/RedDot");
@@ -552,6 +554,7 @@ async function checkBottomRedDots(): Promise<void> {
         manager.set(GameRedDotKey.VIP_TASKS, false);
         root.destroy();
         PrefabLoader.loadPrefab = loadPrefab;
+        RedDotBinding.configurePrefab(null);
     }
 }
 

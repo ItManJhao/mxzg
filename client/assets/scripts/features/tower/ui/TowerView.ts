@@ -1,6 +1,6 @@
 /** 幻境之塔入口：楼层时间轴、奖励预览和出阵由塔状态驱动，战斗结果使用通用播放。 */
 import { _decorator, AudioSource, Button, Label, Node, UITransform, Vec2 } from "cc";
-import { AudioPreferences } from "../../../core/AudioPreferences";
+import { AudioPreferences } from "../../../config/AudioPreferences";
 import { ServerClock } from "../../../core/ServerClock";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { EventDispatcher } from "../../../framework/EventDispatcher";

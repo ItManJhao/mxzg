@@ -82,7 +82,7 @@ async function checkModuleLifecycle(): Promise<void> {
     try {
       assert.equal(typeof account.controller.onInitialized, "function");
       assert.equal(account.socket.onState, account.controller.onInitialized);
-      assert.equal(typeof account.socket.onReward, "function");
+      assert.equal(typeof account.socket.onPush, "function");
       modules.setHomeReady(false);
       assert.deepEqual(order.started, ["公会副本", "世界首领", "公会战", "公会科技", "聊天", "邮件"]);
       const role = { id: "lifecycle", serverId: "local-1", nickname: "装配测试", level: 1, gold: 0, diamonds: 0 };
@@ -100,7 +100,7 @@ async function checkModuleLifecycle(): Promise<void> {
     }
     assert.deepEqual(order.disposed, resetOrder);
     assert.equal(account.socket.onState, null);
-    assert.equal(account.socket.onReward, null);
+    assert.equal(account.socket.onPush, null);
     assert.equal(account.controller.onInitialized, null);
   }
 }
@@ -150,10 +150,12 @@ async function checkHomeFailureContext(): Promise<void> {
   const prompts: string[] = [];
   const stop = GameLog.shared.subscribe(line => {
     if (line.tag === "RemakeApp" && line.level === "error") {
-      messages.push(line.message);
+      messages.push(GameLog.shared.format(line));
     }
   });
   try {
+    app.initialize = async () => {};
+    await app.start();
     app.alive = app.started = true;
     app.openRootPage = async () => { throw new Error("测试主城组件缺失"); };
     app.chrome = {
@@ -163,6 +165,7 @@ async function checkHomeFailureContext(): Promise<void> {
     app.syncRootRoute({ snapshot: { busy: false, role: { level: 1 } } }, entry);
     await new Promise<void>(resolve => setImmediate(resolve));
     assert.equal(messages.length, 1);
+    assert.match(messages[0], /^\[mxzg\]\[APP\]\[error\]\[RemakeApp\]/);
     assert.match(messages[0], /remake-home.*测试主城组件缺失/);
     assert.match(messages[0], /"windowPixels":\{"width":720,"height":1280\}/);
     assert.deepEqual(prompts, ["重试"]);

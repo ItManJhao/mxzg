@@ -2,6 +2,7 @@
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
 import { GameConfig } from "../assets/scripts/config/GameConfig";
 import { GConfig } from "../assets/scripts/config/GConfig";
+import { GameAssetPathUtils } from "../assets/scripts/config/GameAssetPathUtils";
 import { MainChapterHeroTalk } from "../assets/scripts/features/battle/ui/MainChapterHeroTalk";
 
 /** 离线展示帧按Bundle的实际meta目录读取，客户端仍用原包名/包内路径。 */
@@ -1159,7 +1160,7 @@ async function main(): Promise<void> {
     assert.ok(BattleStatisticsUtils.portrait(portraitUnit)?.endsWith("hero-icon_20101001"));
     assert.equal(BattleStatisticsUtils.portrait(oldUnits[0]), null);
     const evolutionRows = JSON.parse(readFileSync("client/assets/bundles/resources/config/heroevolvelevel.json", "utf8")).rows;
-    for (const row of evolutionRows) assert.ok(ResManager.portrait(row.evolve_icon_id), "进化头像必须收录：" + row.evolve_icon_id);
+    for (const row of evolutionRows) assert.ok(GameAssetPathUtils.portrait(row.evolve_icon_id), "进化头像必须收录：" + row.evolve_icon_id);
     assert.equal(BattleStatisticsUtils.stars(6).row, 5);
     assert.equal(BattleStatisticsUtils.stars(9).row, 8);
     assert.equal(BattleStatisticsUtils.stars(10).number, 0);

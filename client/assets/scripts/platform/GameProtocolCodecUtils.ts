@@ -5,29 +5,12 @@
 import { CHAT_CHANNEL_IDS, Protocol } from "./Protocol";
 import { HeroGrowthProtocolUtils } from "./HeroGrowthProtocolUtils";
 import { mxzg } from "./GameProtocol.generated";
+import type { GameFrame } from "./GameSocketClient";
+export type { GameFrame } from "./GameSocketClient";
 /** 两端共同声明的 WebSocket 子协议；握手阶段拒绝误连旧 JSON 服务。 */
 export const GAME_SOCKET_PROTOCOL = "mxzg.protobuf.v2";
 /** 单个完整消息的最大字节数，解码前检查，防止无界输入。 */
 export const GAME_FRAME_LIMIT = 262144;
-/** 内部可读信封；body 保持模块原有 DTO，网络上传输的是明确的 Protobuf 消息。 */
-export interface GameFrame {
-    /** 当前信封版本，与握手子协议共同约束兼容范围。 */
-    version: number;
-    /** 消息方向：request / response / event。 */
-    kind: string;
-    /** 明确的业务消息名；必须与 oneof 载荷对应。 */
-    name: string;
-    /** 单次网络往返关联标识，不是业务幂等键。 */
-    id?: string;
-    /** 服务端分配的连接标识，用于拒绝旧连接消息。 */
-    connectionId?: string;
-    /** 响应是否成功；缺失与 false 不能混淆。 */
-    ok?: boolean;
-    /** 模块读取的 DTO，由强类型 Protobuf 载荷投影，不是网络 JSON。 */
-    body?: unknown;
-    /** 失败响应的稳定原因与重试信息，不与成功载荷共存。 */
-    error?: unknown;
-}
 interface GeneratedType {
     /** 生成器字段类型检查，业务范围校验由手写入口补充。 */
     verify(value: object): string | null;

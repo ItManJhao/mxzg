@@ -4,7 +4,7 @@
  */
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
-import { Button, Label, Node, Prefab, Sprite, UITransform } from "cc";
+import { Button, Label, Node, Sprite, UITransform } from "cc";
 import { AssetStateBinding } from "../assets/scripts/app/remake/AssetStateBinding";
 import { ServerClock } from "../assets/scripts/core/ServerClock";
 import { HeroRosterController } from "../assets/scripts/features/hero/HeroRosterController";
@@ -22,7 +22,7 @@ import { GameRedDotKey } from "../assets/scripts/features/common/utils/GameRedDo
 import type { RewardNotice } from "../assets/scripts/features/reward/data/RewardNoticeData";
 import { UIManager } from "../assets/scripts/framework/ui/UIManager";
 import { UIRegistry } from "../assets/scripts/framework/ui/UIRegistry";
-import { PrefabLoader } from "../assets/scripts/framework/assets/PrefabLoader";
+import { RedDotFixture } from "./RedDotFixture";
 import { RedDotManager } from "../assets/scripts/framework/ui/RedDotManager";
 import { GameProtocolCodecUtils } from "../assets/scripts/platform/GameProtocolCodecUtils";
 import type { GameFrame } from "../assets/scripts/platform/GameProtocolCodecUtils";
@@ -357,13 +357,7 @@ async function rendersOnlyAvailableAction(): Promise<void> {
     pointsAnchor.parent = root;
     pointsAnchor.addComponent(UITransform).setContentSize(16, 16);
     view.pointsDotAnchor = pointsAnchor;
-    const loadPrefab = PrefabLoader.loadPrefab;
-    const prefab = Object.assign(new Prefab(), { _instantiate: () => {
-        const dot = new Node("RedDot");
-        dot.addComponent(UITransform);
-        return dot;
-    } });
-    PrefabLoader.loadPrefab = async () => prefab;
+    const restoreRedDot = RedDotFixture.stubLoad();
     // 离线引擎没有帧调度器，保留原回调和注册周期，通过手动推进一帧核对到期与关闭。
     const timers = new Set<(dt: number) => void>();
     view.schedule = (callback, seconds) => {
@@ -418,7 +412,7 @@ async function rendersOnlyAvailableAction(): Promise<void> {
         view.runClose();
         assert.equal(timers.size, 0);
     } finally {
-        PrefabLoader.loadPrefab = loadPrefab;
+        restoreRedDot();
         RedDotManager.instance.set(GameRedDotKey.SUMMON_POINTS, false);
         root.destroy();
         app.dispose();

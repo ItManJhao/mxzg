@@ -1,5 +1,6 @@
 /** 召唤法阵的概率公示、推荐阵容及祈愿说明，使用同一个只读滚动窗口。 */
 import { _decorator, Button, Label, Node, UITransform } from "cc";
+import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { ServerClock } from "../../../core/ServerClock";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { BaseView } from "../../../framework/ui/BaseView";
@@ -93,7 +94,7 @@ export class SummonInfoView extends BaseView<SummonInfoArgs> {
         const duration = Number(FirstSummonData.system("hero_prayer_duration"));
         const points = BagModel.instance.quantity(900303);
         return [
-            { text: `祈愿点数  ${points}/${required}`, icon: ResManager.ui("hero", "summon-hero-prayer_btn-prayer-1") },
+            { text: `祈愿点数  ${points}/${required}`, icon: GameAssetPathUtils.ui("hero", "summon-hero-prayer_btn-prayer-1") },
             { text: "高级召唤累积祈愿点数" },
             { text: `购买祈愿礼包后解锁，资格有效期 ${duration} 天` },
             { text: "祈愿开放后可选择火、水、木元素" },

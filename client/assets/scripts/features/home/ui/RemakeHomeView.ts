@@ -5,7 +5,7 @@
 import { GameLog } from "../../../core/GameLog";
 import { ServerClock } from "../../../core/ServerClock";
 import { _decorator, AudioSource, Button, instantiate, Node, Prefab } from "cc";
-import { AudioPreferences } from "../../../core/AudioPreferences";
+import { AudioPreferences } from "../../../config/AudioPreferences";
 import { ResourceAssetsUtils } from "../../../framework/assets/ResourceAssetsUtils";
 import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";

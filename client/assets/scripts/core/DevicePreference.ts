@@ -1,23 +1,11 @@
 /**
- * 读写当前设备的音频、聊天收听和竞技场演出开关，沿用已发布的存储键与布尔编码。
- * 设置保存在 Cocos 本地存储中。存储受限时，各项选择在本次运行内继续生效。
+ * 按调用方提供的键和编码保存设备上的布尔偏好。
+ * Cocos 本地存储受限时，当前选择保留在本次运行中。
  */
 import { sys } from "cc";
 import { GameLog } from "./GameLog";
 
 export class DevicePreference {
-    /** 背景音乐默认开启，沿用设置窗写入的布尔文本。 */
-    public static readonly music = new DevicePreference("mxzg.audio.music", true, "true", "false");
-
-    /** 短音效默认开启，沿用设置窗写入的布尔文本。 */
-    public static readonly effects = new DevicePreference("mxzg.audio.effects", true, "true", "false");
-
-    /** 全服聊天默认关闭，以数字字符保存设备的收听选择。 */
-    public static readonly globalChat = new DevicePreference("mxzg.remake.chat.global.enabled", false, "1", "0");
-
-    /** 竞技场默认播放挑战演出，跳过资格另由竞技场模块判断。 */
-    public static readonly arenaSkipBattle = new DevicePreference("mxzg.arena.skipBattle", false, "1", "0");
-
     /** 最近从设备读到或由玩家设置的值，首次访问前为空。 */
     private value: boolean | undefined;
 
@@ -25,13 +13,13 @@ export class DevicePreference {
     private memoryOnly = false;
 
     /**
-     * 定义一个现有的设备设置。
-     * @param key 客户端历史存储键。
-     * @param defaultValue 设置缺失或编码无法识别时使用的原默认值。
+     * 定义一个设备设置。
+     * @param key 调用方分配的存储键。
+     * @param defaultValue 设置缺失或编码无法识别时使用的默认值。
      * @param enabledValue 开启时写入的文本。
      * @param disabledValue 关闭时写入的文本。
      */
-    private constructor(
+    public constructor(
         private readonly key: string,
         private readonly defaultValue: boolean,
         private readonly enabledValue: string,
@@ -39,7 +27,7 @@ export class DevicePreference {
     ) {
     }
 
-    /** 返回当前运行的值，仅首次访问读取设备，供频繁播放的音频入口使用。 */
+    /** 返回当前运行的值，仅首次访问读取设备，供高频读取入口使用。 */
     public get current(): boolean {
         return this.value ?? this.read();
     }

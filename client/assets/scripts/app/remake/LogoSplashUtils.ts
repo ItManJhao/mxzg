@@ -4,7 +4,7 @@
  * 复用加载画面底图，过小的失败抽出logo不显示，不拼造替代图像。
  */
 import { AudioSource, BlockInputEvents, Node, Sprite, SpriteFrame, UIOpacity, UITransform } from "cc";
-import { AudioPreferences } from "../../core/AudioPreferences";
+import { AudioPreferences } from "../../config/AudioPreferences";
 import { GameLog } from "../../core/GameLog";
 import { ResourceAssetsUtils } from "../../framework/assets/ResourceAssetsUtils";
 import { TrackedTimers } from "../../framework/TrackedTimers";

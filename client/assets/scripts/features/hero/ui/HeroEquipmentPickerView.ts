@@ -1,5 +1,6 @@
 /** 英雄装备选择窗，显示当前部位已穿装备及背包中的候选。按钮只交付装备指令，库存由统一快照刷新。 */
 import { _decorator, Button, Label, Node, UITransform, Widget } from "cc";
+import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { BaseView } from "../../../framework/ui/BaseView";
@@ -148,7 +149,7 @@ export class HeroEquipmentPickerView extends BaseView<PickerArgs> {
         button.interactable = !!detail && !HeroEquipmentController.instance.busy;
         label.string = action;
         ResManager.setSprite(icon, detail?.icon ?? null);
-        ResManager.setSprite(frame, detail ? ResManager.qualityFrame(detail.rarity) : null);
+        ResManager.setSprite(frame, detail ? GameAssetPathUtils.qualityFrame(detail.rarity) : null);
     }
 
     /** 列表选择仅提交当前库存记录 ID，由服务端做实际穿戴。 */

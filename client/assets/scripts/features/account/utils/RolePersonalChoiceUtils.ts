@@ -1,7 +1,7 @@
 /** 个人空间五类装饰的展示投影，由装饰窗组合共享配置和服务端资格。 */
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
-import { ResManager } from "../../../framework/assets/ResManager";
+import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { HERO_FACE_FALLBACK } from "../../hero/ui/HeroListPresentation";
 import { HeroCatalog } from "../../hero/utils/HeroCatalog";
 import type { OwnedRoleTitle, RoleDecorations } from "../RoleController";
@@ -78,7 +78,7 @@ export class RolePersonalChoiceUtils {
         return GameConfig.instance.getConfig(GConfig.HeadUnlock).map(row => ({
             id: row.icon,
             name: "",
-            icon: ResManager.head(row.icon)!,
+            icon: GameAssetPathUtils.head(row.icon)!,
             hint: RolePersonalChoiceUtils.lang(row.tips_lang, "该头像尚未解锁").replace(/<[^>]+>/g, ""),
             available: unlocked.has(row.icon),
             canActivate: false,
@@ -100,7 +100,7 @@ export class RolePersonalChoiceUtils {
             return {
                 id: row.icon,
                 name: RolePersonalChoiceUtils.lang(row.name_lang, "头像框 " + row.icon),
-                icon: ResManager.border(row.icon)!,
+                icon: GameAssetPathUtils.border(row.icon)!,
                 hint: RolePersonalChoiceUtils.lang(row.tips_lang, "该头像框尚未激活").replace(/<[^>]+>/g, ""),
                 available,
                 canActivate: !!ownership && !available && row.active_type === 2 && !!cost.length
@@ -129,7 +129,7 @@ export class RolePersonalChoiceUtils {
             return {
                 id: row.level,
                 name: row.nick,
-                icon: ResManager.ui("role", "setting-identification_spr-" + row.level + "-da"),
+                icon: GameAssetPathUtils.ui("role", "setting-identification_spr-" + row.level + "-da"),
                 bonus,
                 progress,
                 unlocked,
@@ -140,17 +140,17 @@ export class RolePersonalChoiceUtils {
     /** 形象和英雄展示复用旧英雄格的星级品质色。 */
     public static heroFrame(star: number): string {
         const quality = star >= 10 ? 5 : star >= 5 ? 4 : star >= 4 ? 3 : star >= 3 ? 2 : star > 0 ? 1 : 0;
-        return ResManager.ui("common", "other_rare-" + quality);
+        return GameAssetPathUtils.ui("common", "other_rare-" + quality);
     }
 
     /** 根据原英雄格星段选择金星、进阶星和高星徽章。 */
     public static heroStarMarkers(star: number): { count: number; icon: string } {
         if (star >= 10) {
-            return { count: 1, icon: ResManager.ui("bag", "backpack_spr-star-bg-2") };
+            return { count: 1, icon: GameAssetPathUtils.ui("bag", "backpack_spr-star-bg-2") };
         }
         return {
             count: star <= 5 ? star : star - 5,
-            icon: ResManager.ui("common", "other_star-" + (star > 5 ? 1 : 0)),
+            icon: GameAssetPathUtils.ui("common", "other_star-" + (star > 5 ? 1 : 0)),
         };
     }
 
@@ -169,7 +169,7 @@ export class RolePersonalChoiceUtils {
                 const name = RolePersonalChoiceUtils.lang(row.fashion_name, row.hero_name || face?.name || String(row.fashion_id));
                 return {
                     id: row.fashion_id, name, star: 0, modelId: row.fashion_id,
-                    icon: [ResManager.portrait(row.fashion_id), face?.icon, HERO_FACE_FALLBACK]
+                    icon: [GameAssetPathUtils.portrait(row.fashion_id), face?.icon, HERO_FACE_FALLBACK]
                         .filter((source): source is string => !!source),
                     condition: "拥有皮肤「" + name + "」", bonus: "",
                 };
@@ -194,7 +194,7 @@ export class RolePersonalChoiceUtils {
                 const modelId = skins[index] || row.type;
                 choices.push({
                     id, name: face?.name || String(row.type), star, modelId,
-                    icon: [modelId === row.type ? null : ResManager.portrait(modelId), face?.icon, HERO_FACE_FALLBACK]
+                    icon: [modelId === row.type ? null : GameAssetPathUtils.portrait(modelId), face?.icon, HERO_FACE_FALLBACK]
                         .filter((source): source is string => !!source),
                     condition: "解锁条件：达到" + star + "星",
                     bonus: RolePersonalChoiceUtils.lang(41273, "无属性加成"),
@@ -217,7 +217,7 @@ export class RolePersonalChoiceUtils {
             return {
                 id: row.idx, name: row.name, status, availability,
                 tag: row.time > 0 ? "限时" : "永久",
-                icon: ResManager.ui("role", "role-title_title" + row.resources_id),
+                icon: GameAssetPathUtils.ui("role", "role-title_title" + row.resources_id),
                 condition: RolePersonalChoiceUtils.lang(row.remark,
                     RolePersonalChoiceUtils.titleCondition(row.idx, row.jump, row.condition)),
                 bonus: RolePersonalChoiceUtils.attributes(row.ability),

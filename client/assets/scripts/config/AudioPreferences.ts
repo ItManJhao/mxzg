@@ -3,7 +3,7 @@
  * 音乐开关立即作用于当前背景音乐，音效开关控制后续播放，设置随设备保留。
  */
 import type { AudioSource } from "cc";
-import { DevicePreference } from "./DevicePreference";
+import { GamePreferences } from "./GamePreferences";
 
 export class AudioPreferences {
     /** 当前场景持有的背景音源。关闭音乐时保留音源，离开场景时由播放方解除。 */
@@ -15,12 +15,12 @@ export class AudioPreferences {
 
     /** 获取本机背景音乐开关，首次读取后复用本次运行的选择。 */
     public static get musicEnabled(): boolean {
-        return DevicePreference.music.current;
+        return GamePreferences.music.current;
     }
 
     /** 获取本机音效开关，多个短音效共用当前选择。 */
     public static get effectsEnabled(): boolean {
-        return DevicePreference.effects.current;
+        return GamePreferences.effects.current;
     }
 
     /** 应用本机音乐选择，立即启停当前场景的背景音乐。 */
@@ -28,7 +28,7 @@ export class AudioPreferences {
         if (this.musicEnabled === enabled) {
             return;
         }
-        DevicePreference.music.write(enabled);
+        GamePreferences.music.write(enabled);
         const source = this.currentMusic;
         if (source?.isValid) {
             if (enabled) {
@@ -41,7 +41,7 @@ export class AudioPreferences {
 
     /** 更新设备音效偏好，从下一次申请播放起应用。 */
     public static setEffectsEnabled(enabled: boolean): void {
-        DevicePreference.effects.write(enabled);
+        GamePreferences.effects.write(enabled);
     }
 
     /** 接管已经绑定音频的背景音源。关闭设置时仍登记，便于玩家开启后播放。 */

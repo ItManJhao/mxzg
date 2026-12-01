@@ -2,6 +2,8 @@
  * 客户端统一协议目录：集中管理现有消息标识、模块归属和读写含义，供发送、路由和日志共同使用。
  * 当前线上使用 Frame.name 字符串作协议标识；不是另造一套数字号，不复制游爱 Sproto 协议。
  */
+import { SessionProtocol } from "./SessionProtocol";
+
 export class Protocol {
     /** 协议目录只提供常量和查询，不创建实例。 */
     private constructor() { }
@@ -329,9 +331,9 @@ export class Protocol {
     /** 设置开发服务器的游戏时间，参数 0 恢复真实时间。 */
     public static readonly GM_TIME_SET = "gm.time.set";
     /** 匿名读取开放区服。 */
-    public static readonly SERVERS_LIST = "servers.list";
+    public static readonly SERVERS_LIST = SessionProtocol.SERVERS_LIST;
     /** 本地登录并统一初始化角色和背包。 */
-    public static readonly SESSION_LOGIN = "session.login";
+    public static readonly SESSION_LOGIN = SessionProtocol.SESSION_LOGIN;
     /** 由服务端为当前角色提供一个随机候选名。 */
     public static readonly ROLE_NAME_RANDOM = "role.name.random";
     /** 保存首次名称，结果通过角色快照同步。 */
@@ -357,15 +359,15 @@ export class Protocol {
     /** 领取当前角色的一次性新手赠礼，已领取时返回原发奖回执。 */
     public static readonly ROLE_WELCOME_CLAIM = "role.welcome.claim";
     /** 事务提交后同步角色与背包。 */
-    public static readonly STATE_CHANGED = "state.changed";
+    public static readonly STATE_CHANGED = SessionProtocol.STATE_CHANGED;
     /** 原发奖事务提交后的通用反馈；不作为角色或背包资产增量。 */
     public static readonly REWARD_GRANTED = "reward.granted";
     /** 会话：建连后鉴权，凭证只出现在请求体，不打印。 */
-    public static readonly SESSION_AUTHENTICATE = "session.authenticate";
+    public static readonly SESSION_AUTHENTICATE = SessionProtocol.SESSION_AUTHENTICATE;
     /** 会话：应用层心跳，不更新玩法数据，默认不打印。 */
-    public static readonly SESSION_HEARTBEAT = "session.heartbeat";
+    public static readonly SESSION_HEARTBEAT = SessionProtocol.SESSION_HEARTBEAT;
     /** 会话：服务端通知当前连接被替换，停止重连并回登录。 */
-    public static readonly SESSION_KICKED = "session.kicked";
+    public static readonly SESSION_KICKED = SessionProtocol.SESSION_KICKED;
 }
 /** 聊天协议沿用的频道编号，省略编号的世界频道请求按 2 解读。 */
 export const CHAT_CHANNEL_IDS = { system: 1, world: 2, guild: 3, private: 5, cross: 6, global: 7 } as const;

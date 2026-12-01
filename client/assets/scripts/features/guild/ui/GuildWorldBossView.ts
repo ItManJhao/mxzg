@@ -3,6 +3,7 @@
  * 页面管理倒计时与演出，出阵、掠夺及记录查询由控制器完成。
  */
 import { _decorator, Button, Label, Node, Sprite, SpriteFrame, UITransform } from "cc";
+import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { GameLog } from "../../../core/GameLog";
 import { ServerClock } from "../../../core/ServerClock";
 import { EventDispatcher } from "../../../framework/EventDispatcher";
@@ -303,7 +304,7 @@ export class GuildWorldBossView extends BaseView<{ guildId: string }> {
         }
         const face = HeroCatalog.find(boss.templateId);
         this.bossName!.string = face?.name ?? "世界首领";
-        ResManager.setSprite(this.bossPortrait!.node, ResManager.head(boss.templateId) ?? face?.icon ?? null);
+        ResManager.setSprite(this.bossPortrait!.node, GameAssetPathUtils.head(boss.templateId) ?? face?.icon ?? null);
         this.actor = BattleSpineService.instance.mountBattleSpine(this.bossActorHost!, String(skin),
             () => { /* 加载失败继续使用头像。 */ }, {
                 scale: 1.1,

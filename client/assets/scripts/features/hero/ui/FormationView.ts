@@ -3,6 +3,7 @@
  * 草稿战力由服务器按队员预览；保存后由所属业务控制器确认，主线继续等待统一角色快照。
  */
 import { _decorator, Button, EventTouch, Label, Node, UITransform, Vec3, view as ccView } from "cc";
+import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { GameLog } from "../../../core/GameLog";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { BaseView } from "../../../framework/ui/BaseView";
@@ -466,7 +467,7 @@ export class FormationView extends BaseView<FormationRequest> {
         const formationId = state.formationId;
         formationButton.interactable = editable && formationId !== undefined && !!state.unlockedIds?.length;
         if (formationId !== undefined) {
-            ResManager.setSprite(formationButton.node, ResManager.ui("hero", "hero-select_spr-matrix-2-" + formationId),
+            ResManager.setSprite(formationButton.node, GameAssetPathUtils.ui("hero", "hero-select_spr-matrix-2-" + formationId),
                 () => !this.closed && this.state.formationId === formationId);
         }
         const selected = this.elementButtons[this.elem].node;
@@ -609,7 +610,7 @@ export class FormationView extends BaseView<FormationRequest> {
         plus.active = selected === 0;
         const appearance = GoddessModel.instance.snapshot?.goddesses.find(goddess => goddess.type === selected)?.skin ?? 1;
         const skin = GoddessPresentationUtils.skinType(selected, appearance);
-        ResManager.setSprite(button.node, ResManager.portrait(skin) ?? "hero/atlas/hero-info_btn-add",
+        ResManager.setSprite(button.node, GameAssetPathUtils.portrait(skin) ?? "hero/atlas/hero-info_btn-add",
             () => !this.closed && this.selectedGoddess === selected);
     }
 
@@ -843,7 +844,7 @@ export class FormationView extends BaseView<FormationRequest> {
         summary.string = preview?.summary ?? (this.lastElementIssue ? "队伍加成暂不可用" : "");
         summary.node.active = !!summary.string;
         const icon = preview?.icon ?? "10000";
-        ResManager.setSprite(button.node, ResManager.ui("hero", "hero-icon_elem-" + icon),
+        ResManager.setSprite(button.node, GameAssetPathUtils.ui("hero", "hero-icon_elem-" + icon),
             () => !this.closed && (this.elementPreview?.icon ?? "10000") === icon);
         if (preview) {
             this.elementDialog?.refresh();

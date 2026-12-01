@@ -49,6 +49,7 @@ export interface BagOpenArgs {
 /** 背包数据与选中态展示；通用 SuperContent 负责列表布局。 */
 @UIRegistry.view({
     id: "bag",
+    openFailedMessage: "背包没有打开",
     prefab: "bundles/module/bag/prefabs/BagView",
     layer: UILayer.Page,
     cache: true,

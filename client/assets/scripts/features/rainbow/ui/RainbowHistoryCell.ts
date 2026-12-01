@@ -3,7 +3,7 @@
  * 绑定由 SuperContent 驱动，回收时解除当前行的回放操作。
  */
 import { _decorator, Button, Component, Label, Node } from "cc";
-import { ResManager } from "../../../framework/assets/ResManager";
+import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import type { RainbowHistoryEntry } from "../../../platform/Protocol";
 import { HeroIconCellView } from "../../hero/ui/HeroIconCellView";
 import { HeroCatalog } from "../../hero/utils/HeroCatalog";
@@ -48,7 +48,7 @@ export class RainbowHistoryCell extends Component {
                 const face = HeroCatalog.find(hero.heroTypeId);
                 cell.show({
                     kind: "catalog", name: face?.name ?? "", showName: false,
-                    face: ResManager.hero(hero.iconId) ?? face?.icon ?? null,
+                    face: GameAssetPathUtils.hero(hero.iconId) ?? face?.icon ?? null,
                     elem: face?.elem ?? null, level: hero.level, stars: hero.star, locked: false, deployed: false,
                 });
                 cell.button!.enabled = false;

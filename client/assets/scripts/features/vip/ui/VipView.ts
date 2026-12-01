@@ -2,6 +2,7 @@
 import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
+import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { BaseView } from "../../../framework/ui/BaseView";
@@ -216,9 +217,9 @@ export class VipView extends BaseView<VipViewArgs> {
         const unlock = GameConfig.instance.requireConfig(GConfig.VipUnlock, id);
         const state = level !== undefined && level >= unlock.vip_level ? "已解锁" : "解锁";
         this.portraitUnlock!.string = `VIP ${unlock.vip_level} ${state}`;
-        ResManager.setSprite(this.portraitArtwork, ResManager.ui("vip", `fetters-lang_fetter-${id}`));
-        ResManager.setSprite(this.skillIcon, ResManager.ui("vip", `fetters_skill_${unlock.skill}`));
-        ResManager.setSprite(this.skillArtwork, ResManager.ui("vip", `fetters-lang_spr-skill-${id}`));
+        ResManager.setSprite(this.portraitArtwork, GameAssetPathUtils.ui("vip", `fetters-lang_fetter-${id}`));
+        ResManager.setSprite(this.skillIcon, GameAssetPathUtils.ui("vip", `fetters_skill_${unlock.skill}`));
+        ResManager.setSprite(this.skillArtwork, GameAssetPathUtils.ui("vip", `fetters-lang_spr-skill-${id}`));
         this.previousPortrait!.node.active = this.portraitIndex > 0;
         this.nextPortrait!.node.active = this.portraitIndex < portraitOrder.length - 1;
         this.portraitSlots.forEach((slot, index) => { slot.active = index === this.portraitIndex; });

@@ -3,6 +3,7 @@
  * 滚动列表复用节点时重设回调，按钮仅把操作交回窗口，不保存阵容或培养状态。
  */
 import { _decorator, Button, Component, Label, Sprite } from "cc";
+import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { ResManager } from "../../../framework/assets/ResManager";
 import type { GoddessState } from "../../../platform/Protocol";
 import { GoddessPresentationUtils } from "../utils/GoddessPresentationUtils";
@@ -78,7 +79,7 @@ export class GoddessSelectCell extends Component {
         const current = () => this.isValid && this.type === entry.type;
         ResManager.setSprite(this.banner!.node, GoddessPresentationUtils.banner(entry.type), current);
         if (entry.unlocked) {
-            ResManager.setSprite(this.selectButton!.node, ResManager.ui("common",
+            ResManager.setSprite(this.selectButton!.node, GameAssetPathUtils.ui("common",
                 selected ? "button_btn-orange-4" : "button_btn-green-3"), current);
         }
     }

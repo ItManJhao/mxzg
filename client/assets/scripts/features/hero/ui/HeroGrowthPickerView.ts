@@ -3,6 +3,7 @@
  * 固定行与虚拟列表由 Prefab 提供，每次刷新由调用方投影当前名册、库存和已选草稿。
  */
 import { _decorator, Button, Label, Node, UITransform, Widget } from "cc";
+import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { BaseView } from "../../../framework/ui/BaseView";
@@ -125,7 +126,7 @@ export class HeroGrowthPickerView extends BaseView<PickerArgs> {
         node.getChildByName("Stars")!.getComponent(Label)!.string = "";
         node.getChildByName("ActionButton")!.getChildByName("Label")!.getComponent(Label)!.string = choice.action;
         ResManager.setSprite(node.getChildByName("Icon"), choice.icon);
-        ResManager.setSprite(node.getChildByName("Frame"), ResManager.qualityFrame(choice.quality ?? 0));
+        ResManager.setSprite(node.getChildByName("Frame"), GameAssetPathUtils.qualityFrame(choice.quality ?? 0));
     }
 
     /** 候选行点击只交回真实实例或配置键。 */

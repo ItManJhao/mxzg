@@ -1,7 +1,6 @@
 /**
- * 把主城顶底栏和地图视口拉到 view.getVisibleSize()。
- * 设计分辨率是 640×1280，只 Fit Height。不要再勾 Fit Width（两个一起是 SHOW_ALL）。
- * 安全区仍可能把整层缩小。这里把主城根抵消那一层缩放，让本地像素等于屏幕像素。
+ * 基于引擎可见区域调整视口、栏位和背景的布局。
+ * 根节点抵消祖先缩放，让本地坐标与可见尺寸一致。
  */
 import { Graphics, Node, Sprite, UITransform, view, Widget } from "cc";
 import { GameLog } from "../../core/GameLog";
@@ -41,7 +40,7 @@ export class ViewportLayoutUtils {
         }
     }
 
-    /** 不含自身。主城根要用它把父层的安全区缩放抵消掉。 */
+    /** 计算祖先累积缩放，供根节点抵消安全区缩放。 */
     public static ancestorScale(node: Node): number {
         let scale = 1;
         let cur = node.parent;
@@ -65,13 +64,8 @@ export class ViewportLayoutUtils {
         return size;
     }
 
-    /**
-     * 地图挂在 CityMapHost 上。Host 铺满可见区域，地图根再用 Widget 四边贴住 Host。
-     * 页面上的 bg 一并拉到同样的宽，避免宽屏两侧露出清屏色。
-     */
-    public static fitCityViewport(root: Node): VisibleBox {
-        const parent = root.parent;
-        const host = parent && parent.name === "CityMapHost" ? parent : root;
+    /** 宿主铺满可见区域，内容根贴住宿主四边，并调整调用方指定的背景。 */
+    public static fitViewport(root: Node, host: Node, background: Node | null): VisibleBox {
         const box = ViewportLayoutUtils.fitVisibleRoot(host);
         if (host !== root) {
             const ui = (root.getComponent(UITransform) || root.addComponent(UITransform)) as UITransform;
@@ -81,15 +75,13 @@ export class ViewportLayoutUtils {
             root.setPosition(0, 0, 0);
             ViewportLayoutUtils.stretchToParent(root);
         }
-        const page = host.parent;
-        const bg = page ? page.getChildByName("bg") : null;
-        if (bg) {
-            const bgUi = bg.getComponent(UITransform) as UITransform | null;
+        if (background) {
+            const bgUi = background.getComponent(UITransform) as UITransform | null;
             const bgSize = ViewportLayoutUtils.uiSize(bgUi);
             if (bgUi && bgSize) {
                 ViewportLayoutUtils.assignContentSize(bgUi, box.width, box.height);
             }
-            ViewportLayoutUtils.redrawGraphics(bg, box.width, bgSize ? bgSize.height : box.height);
+            ViewportLayoutUtils.redrawGraphics(background, box.width, bgSize ? bgSize.height : box.height);
         }
         return box;
     }
@@ -157,7 +149,7 @@ export class ViewportLayoutUtils {
         }
     }
 
-    /** 地图根贴住 CityMapHost 的四边。Host 已经是可见尺寸。 */
+    /** 将节点四边贴紧父节点。 */
     public static stretchToParent(node: Node): void {
         if (!ViewportLayoutUtils.alignReady(node)) {
             return;
@@ -179,26 +171,23 @@ export class ViewportLayoutUtils {
         }
     }
 
-    /**
-     * 窄屏把按 720 预制摆的按钮和挂机顶栏内容往中间收，避免裁出屏幕。
-     * 宽屏不把它们拉开，只拉背景。
-     */
-    public static squeezeWideNode(node: Node, visibleW: number): void {
+    /** 窄屏按设计宽度收拢节点；宽屏保留 Prefab 中的位置和缩放。 */
+    public static squeezeWideNode(node: Node, visibleW: number, designW: number): void {
         const mark = node as Node & {
-            mxzgDesign?: DesignPlace;
+            viewportDesign?: DesignPlace;
         };
-        if (!mark.mxzgDesign) {
+        if (!mark.viewportDesign) {
             const pos = node.position;
             const sc = node.scale;
-            mark.mxzgDesign = {
+            mark.viewportDesign = {
                 x: pos && typeof pos.x === "number" ? pos.x : 0,
                 y: pos && typeof pos.y === "number" ? pos.y : 0,
                 sx: sc && typeof sc.x === "number" && sc.x !== 0 ? sc.x : 1,
                 sy: sc && typeof sc.y === "number" && sc.y !== 0 ? sc.y : 1,
             };
         }
-        const design = mark.mxzgDesign;
-        const squeeze = ChromeLayoutUtils.widthSqueeze(visibleW);
+        const design = mark.viewportDesign;
+        const squeeze = ChromeLayoutUtils.widthSqueeze(visibleW, designW);
         const z = node.position && typeof node.position.z === "number" ? node.position.z : 0;
         node.setPosition(design.x * squeeze, design.y, z);
         node.setScale(design.sx * squeeze, design.sy * squeeze, 1);

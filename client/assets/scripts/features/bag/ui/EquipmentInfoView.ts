@@ -5,6 +5,7 @@
 import { _decorator, Button, Color, Label, Node, Sprite, SpriteFrame } from "cc";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
+import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { HeroEquipmentController } from "../../hero/HeroEquipmentController";
@@ -184,7 +185,7 @@ export class EquipmentInfoView extends BaseView<EquipmentInfoArgs> {
         const version = ++this.paintVersion;
         const current = () => !this.closed && this.node.isValid && version === this.paintVersion;
         ResManager.setSprite(this.icon!.node, detail.icon, current);
-        ResManager.setSprite(this.iconFrame!.node, ResManager.qualityFrame(detail.rarity), current);
+        ResManager.setSprite(this.iconFrame!.node, GameAssetPathUtils.qualityFrame(detail.rarity), current);
     }
 
     /** 核对完整Prefab、六档品质样式和有限静态槽，资源错误交给统一开窗边界。 */

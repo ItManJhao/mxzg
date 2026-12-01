@@ -6,7 +6,7 @@
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig, ItemRow } from "../../../config/GConfig";
 import { GameLog } from "../../../core/GameLog";
-import { ResManager } from "../../../framework/assets/ResManager";
+import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { BagItemCatalog } from "./BagItemCatalog";
 
 /** 一条可读属性；数值格式保留旧基础属性和套装各自口径。 */
@@ -225,7 +225,7 @@ export class EquipmentDetailUtils {
             name: EquipmentDetailUtils.word(config, 2150000 + attribute.id),
             value: formatted ? EquipmentDetailUtils.formatValue(EquipmentDetailUtils.word(config, 2160000 + attribute.id), attribute.value)
                 : String(attribute.value),
-            icon: ResManager.ui("bag", "backpack-info_spr-attr-" + show.icon),
+            icon: GameAssetPathUtils.ui("bag", "backpack-info_spr-attr-" + show.icon),
         };
     }
 

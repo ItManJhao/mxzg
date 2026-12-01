@@ -7,10 +7,14 @@ import { GameLog } from "../../core/GameLog";
 import { PrefabLoader } from "../assets/PrefabLoader";
 import { RedDotManager } from "./RedDotManager";
 
-/** 同一份预制体供各入口实例化，资源和在途加载由 PrefabLoader 共享。 */
-const RED_DOT_PREFAB = "bundles/module/common/prefabs/RedDot";
-
 export class RedDotBinding {
+    private static prefabPath: string | null = null;
+
+    /** 应用提供红点预制体地址；传 null 后停止请求模板。 */
+    public static configurePrefab(assetPath: string | null): void {
+        RedDotBinding.prefabPath = assetPath;
+    }
+
     /** 首次点亮时创建，熄灭时复用，解绑时销毁。 */
     private dot: Node | null = null;
     /** 等待公共预制体时为 true，合并同一绑定的重复刷新。 */
@@ -47,7 +51,10 @@ export class RedDotBinding {
 
     /** 提前请求首屏通用图标，成功后由现有预制体缓存复用，失败时仍可进入主城。 */
     public static preload(): void {
-        void PrefabLoader.loadPrefab(RED_DOT_PREFAB).catch(RedDotBinding.reportLoadFailure);
+        const path = RedDotBinding.prefabPath;
+        if (path) {
+            void PrefabLoader.loadPrefab(path).catch(error => RedDotBinding.reportLoadFailure(path, error));
+        }
     }
 
     /** 读取并订阅当前条目；传 null 清除显隐和订阅，已创建的实例供下次复用。 */
@@ -80,10 +87,11 @@ export class RedDotBinding {
     /** 按树状态和宿主条件刷新，首次可见时才加载红点。 */
     public refresh(): void {
         const visible = this.shouldShow();
+        const path = RedDotBinding.prefabPath;
         if (this.dot?.isValid) {
             this.dot.active = visible;
-        } else if (visible && !this.loading) {
-            void this.loadDot();
+        } else if (path && visible && !this.loading) {
+            void this.loadDot(path);
         }
     }
 
@@ -114,18 +122,18 @@ export class RedDotBinding {
     }
 
     /** 首次资源请求失败时补读一次，关页或条件变化后不为旧提醒重试或挂载。 */
-    private async loadDot(): Promise<void> {
+    private async loadDot(path: string): Promise<void> {
         this.loading = true;
         try {
             let prefab: Prefab;
             try {
-                prefab = await PrefabLoader.loadPrefab(RED_DOT_PREFAB);
+                prefab = await PrefabLoader.loadPrefab(path);
             } catch {
                 if (!this.shouldShow()) {
                     return;
                 }
                 // 共用加载器已撤销失败请求，本轮显示中的绑定仍可合并到同一次重试。
-                prefab = await PrefabLoader.loadPrefab(RED_DOT_PREFAB);
+                prefab = await PrefabLoader.loadPrefab(path);
             }
             if (!this.shouldShow()) {
                 return;
@@ -137,7 +145,7 @@ export class RedDotBinding {
             this.dot.active = true;
         } catch (error) {
             if (!this.disposed && this.host.isValid) {
-                RedDotBinding.reportLoadFailure(error);
+                RedDotBinding.reportLoadFailure(path, error);
             }
         } finally {
             this.loading = false;
@@ -145,9 +153,9 @@ export class RedDotBinding {
     }
 
     /** 公共图标的预载和挂载失败使用同一日志键，避免多个入口重复记录。 */
-    private static reportLoadFailure(error: unknown): void {
+    private static reportLoadFailure(path: string, error: unknown): void {
         GameLog.shared.warnOnce("FRAMEWORK", "RedDotBinding", "PREFAB_LOAD",
-            "公共红点加载失败 " + RED_DOT_PREFAB + "：" + String(error));
+            "公共红点加载失败 " + path + "：" + String(error));
     }
 
     /** 锚点自身保留偏移和缩放，实例只贴合它的矩形和轴心。 */

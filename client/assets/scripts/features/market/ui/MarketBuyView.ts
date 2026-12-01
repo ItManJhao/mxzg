@@ -1,5 +1,6 @@
 /** 商店购买确认窗。显示原报价、钱包允许的所选次数，确认后只将购买意图交还来源页面的控制器。 */
 import { _decorator, Button, Label, Slider, Sprite, UITransform } from "cc";
+import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { EventDispatcher, type EventPayloads } from "../../../framework/EventDispatcher";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { BaseView } from "../../../framework/ui/BaseView";
@@ -89,7 +90,7 @@ export class MarketBuyView extends BaseView<MarketBuyArgs> {
         const face = BagItemCatalog.face(args.offer.itemId, args.offer.quantity);
         this._nameLabel!.string = `${face.title} ×${args.offer.quantity}`;
         this._unitCostLabel!.string = UiKitUtils.formatAmount(args.offer.costQuantity);
-        const currency = ResManager.item(args.offer.costItemId);
+        const currency = GameAssetPathUtils.item(args.offer.costItemId);
         ResManager.setSprite(this._icon!.node, [face.icon, face.fallback]);
         ResManager.setSprite(this._frame!.node, face.frame);
         ResManager.setSprite(this._unitCostIcon!.node, currency);

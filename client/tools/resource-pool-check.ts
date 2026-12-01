@@ -6,6 +6,7 @@ import { setEditorContext } from "./cc-env";
 import { DevelopmentPreview } from "../assets/scripts/app/remake/DevelopmentPreview";
 import { PrefabLoader, PREFAB_IDLE_MS, MAX_IDLE_PREFABS } from "../assets/scripts/framework/assets/PrefabLoader";
 import { GameLog } from "../assets/scripts/core/GameLog";
+import { PrefabPlanUtils } from "../assets/scripts/config/PrefabPlanUtils";
 import { ResourceAssetsUtils } from "../assets/scripts/framework/assets/ResourceAssetsUtils";
 import { readFileSync } from "node:fs";
 
@@ -163,6 +164,7 @@ async function main() {
       assert.equal(path, "prefabs/LoadingLayer"); assert.equal(type, Prefab); callback(null, planned);
     } });
   } });
+  PrefabLoader.configureAccessGuard(PrefabPlanUtils.prefabInPlan);
   const manifest = JSON.parse(readFileSync("docs/prefab-cleanup-manifest.json", "utf8"));
   await assert.rejects(PrefabLoader.loadPrefab(manifest.removed[0].path.slice(0, -7)), /不在当前重做计划/);
   assert.equal(bundleRequests, 0, "retired Prefabs are rejected before any engine request");
@@ -261,6 +263,13 @@ async function main() {
   assert.equal(PrefabLoader.collectPrefabCache(), 1, "实例退出后纳入闲置数量限制");
   PrefabLoader.clearPrefabCache();
   for (const prefab of capacityAssets.values()) assert.equal(prefab.refCount, 0);
+
+  PrefabLoader.configureAccessGuard(null);
+  const unlisted = "fixture/prefabs/Unlisted";
+  assert.equal(PrefabPlanUtils.prefabInPlan(unlisted), false);
+  assert.equal(await PrefabLoader.loadPrefab(unlisted), capacityAssets.get(unlisted),
+    "unconfigured loader accepts an address outside the application plan");
+  PrefabLoader.clearPrefabCache();
   console.log("resource-pool-check passed: shared ownership, retry/cancel/reopen and Prefab plan runtime guard");
 }
 void main().catch(error => { console.error(error); process.exitCode = 1; });

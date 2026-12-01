@@ -3,7 +3,7 @@
  * 由角色资料打开，使用同一模态宿主。音频归 AudioPreferences，退出归账号层。
  */
 import { _decorator, Button, Label, Node } from "cc";
-import { AudioPreferences } from "../../../core/AudioPreferences";
+import { AudioPreferences } from "../../../config/AudioPreferences";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";

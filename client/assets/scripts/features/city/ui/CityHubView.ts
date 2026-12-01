@@ -344,7 +344,10 @@ export class CityHubView extends BaseView<CityHubOpenArgs> {
         if (!this.node || !this.node.isValid || !this.parallax) {
             return;
         }
-        const box = ViewportLayoutUtils.fitCityViewport(this.node);
+        const parent = this.node.parent;
+        const host = parent?.name === "CityMapHost" ? parent : this.node;
+        const background = host.parent?.getChildByName("bg") ?? null;
+        const box = ViewportLayoutUtils.fitViewport(this.node, host, background);
         this.layout = CityMapLayoutUtils.buildCityMapLayout(this.pos, this.btn, this.effect, { viewW: box.width, viewH: box.height });
         const parallaxUi = this.parallax.getComponent(UITransform);
         if (parallaxUi) {
@@ -380,7 +383,7 @@ export class CityHubView extends BaseView<CityHubOpenArgs> {
             this.placeBottomLeft(node, parent, spot.x, spot.y);
         }
         if (this.btnMainline) {
-            ViewportLayoutUtils.squeezeWideNode(this.btnMainline, box.width);
+            ViewportLayoutUtils.squeezeWideNode(this.btnMainline, box.width, 720);
         }
         if (!this.gestureMoved) {
             this.scroll = this.layout.scroll;

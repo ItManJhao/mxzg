@@ -1,6 +1,6 @@
 # 配置与资源维护
 
-运行时入口为 GameConfig 和 ResManager，不保存玩家数据，不因 import 预加载美术。开发约束只维护在 [AGENTS.md](../AGENTS.md)。
+运行时入口为 GameConfig、GameAssetPathUtils 和 ResManager，不保存玩家数据，不因 import 预加载美术。开发约束只维护在 [AGENTS.md](../AGENTS.md)。
 
 ## 配置来源与生成
 
@@ -138,11 +138,11 @@ GameConfig拥有已安装文件和类型化主键索引，但不表示所有业�
 
 ## 类型化资源
 
-图片统一经ResManager按目录和原始文件名获取；不维护资源名或可用ID清单。CommonUiResources、ResourceCatalog和config/resource-catalog.json已删除。ResourceTypes只保存类型契约，ResourceAssetsUtils/ResourcePool负责请求合并与持有释放。
+GameAssetPathUtils 按目录和原始文件名生成图片路径，ResManager 统一加载与赋图。CommonUiResources、ResourceCatalog和config/resource-catalog.json已删除。ResourceTypes只保存类型契约，ResourceAssetsUtils/ResourcePool负责请求合并与持有释放。
 
 ```ts
-ResManager.setSprite(iconNode, ResManager.ui("common", "other_rare-4"));
-const frame = await ResManager.getSpriteFrame(ownerNode, ResManager.ui("hero", "hero-icon_elem-1"));
+ResManager.setSprite(iconNode, GameAssetPathUtils.ui("common", "other_rare-4"));
+const frame = await ResManager.getSpriteFrame(ownerNode, GameAssetPathUtils.ui("hero", "hero-icon_elem-1"));
 const target = ResourceAssetsUtils.describe("spine", "jiemian", "SkeletonData");
 ```
 

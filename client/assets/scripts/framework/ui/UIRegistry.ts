@@ -13,13 +13,15 @@ export interface ViewBinding {
 /** 一个正式界面：视图类、Prefab、页面 id 绑在一起。 */
 export interface ViewSpec {
     id: string;
-    /** 相对 assets，例如 bundles/module/bag/prefabs/BagView。 */
+    /** 相对 assets 的预制体地址。 */
     prefab: string;
     layer: UILayer;
     /** 仅Page启用限时实例缓存；常驻层关闭释放实例，资源缓存仍由共享资源池管理。 */
     cache: boolean;
     /** 同一页面能否叠两份。不能时，进行中的打开共用一次，只压一层。 */
     allowMultiple: boolean;
+    /** 窗口打开失败时给用户的提示；省略则使用框架通用提示。 */
+    openFailedMessage?: string;
     /** 弹窗需要模态拦截时配置；省略表示不拦截窗口外部。 */
     modal?: ModalOptions;
     /**
@@ -85,6 +87,7 @@ export class UIRegistry {
             layer: spec.layer,
             cache: spec.cache === true,
             allowMultiple: spec.allowMultiple === true,
+            openFailedMessage: spec.openFailedMessage,
             modal: spec.modal ? { mask: spec.modal.mask, closeOnOutside: spec.modal.closeOnOutside } : undefined,
             hostId: spec.hostId,
             prepare: spec.prepare,

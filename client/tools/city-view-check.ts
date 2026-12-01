@@ -11,6 +11,7 @@ import { CityHubView } from "../assets/scripts/features/city/ui/CityHubView";
 import { GameRedDotKey } from "../assets/scripts/features/common/utils/GameRedDotKey";
 import { RedDotManager } from "../assets/scripts/framework/ui/RedDotManager";
 import { PrefabLoader } from "../assets/scripts/framework/assets/PrefabLoader";
+import { RedDotBinding } from "../assets/scripts/framework/ui/RedDotBinding";
 import { ResourceAssetsUtils } from "../assets/scripts/framework/assets/ResourceAssetsUtils";
 
 import { CityTabUtils } from "../assets/scripts/features/city/utils/CityTabUtils";
@@ -386,6 +387,7 @@ async function checkRedDotLifecycle(): Promise<void> {
     node.addComponent(UITransform).setContentSize(28, 28);
     return node;
   } });
+  RedDotBinding.configurePrefab("bundles/module/common/prefabs/RedDot");
   const loadPrefab = PrefabLoader.loadPrefab;
   PrefabLoader.loadPrefab = async () => prefab;
 
@@ -430,6 +432,7 @@ async function checkRedDotLifecycle(): Promise<void> {
     hub.runDispose();
     dots.reset();
     PrefabLoader.loadPrefab = loadPrefab;
+    RedDotBinding.configurePrefab(null);
   }
 }
 

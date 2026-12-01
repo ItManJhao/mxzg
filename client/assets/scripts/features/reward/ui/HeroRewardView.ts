@@ -6,7 +6,8 @@
 import { _decorator, AudioSource, Button, Label, Node, Sprite, SpriteFrame, UIOpacity } from "cc";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
-import { AudioPreferences } from "../../../core/AudioPreferences";
+import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
+import { AudioPreferences } from "../../../config/AudioPreferences";
 import { GameLog } from "../../../core/GameLog";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { ResourceAssetsUtils } from "../../../framework/assets/ResourceAssetsUtils";
@@ -208,14 +209,14 @@ export class HeroRewardView extends BaseView<HeroRewardArgs> {
         ] as const;
         const [frames, clip, element, icons, portrait] = await Promise.all([
             Promise.all(sequences.map(([bundle, prefix, count]) => Promise.all(Array.from({ length: count }, (_, index) =>
-                ResManager.getSpriteFrame(this.node, ResManager.ui(bundle, prefix + index)))))),
+                ResManager.getSpriteFrame(this.node, GameAssetPathUtils.ui(bundle, prefix + index)))))),
             resources.loadPath("audio/" + (hero.star === 5 ? "summon5" : hero.star === 4 ? "summon4" : "summonlist"), "AudioClip"),
-            ResManager.getSpriteFrame(this.node, ResManager.ui("hero", "hero-icon_elem-"
+            ResManager.getSpriteFrame(this.node, GameAssetPathUtils.ui("hero", "hero-icon_elem-"
                 + template.elem)),
             Promise.all(this.skills.map(skill => skill.icon
                 ? ResManager.getSpriteFrame(this.node, skill.icon) : Promise.resolve(null))),
             hero.star > 3 ? this.mountModels(hero, preparation) : ResManager.getSpriteFrame(this.node,
-                ResManager.hero(template.item_id)!),
+                GameAssetPathUtils.hero(template.item_id)!),
         ]);
         if (!this.current(preparation)) {
             return;

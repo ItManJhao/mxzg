@@ -8,6 +8,7 @@ import { RewardUtils } from "../assets/scripts/features/reward/utils/RewardUtils
 import { GameProtocolCodecUtils, GAME_SOCKET_PROTOCOL } from "../assets/scripts/platform/GameProtocolCodecUtils";
 import type { GameFrame } from "../assets/scripts/platform/GameProtocolCodecUtils";
 import { GameSocketClient, SocketPort } from "../assets/scripts/platform/GameSocketClient";
+import { REMAKE_SOCKET_OPTIONS } from "../assets/scripts/app/remake/RemakeSocketOptionsUtils";
 import { Protocol } from "../assets/scripts/platform/Protocol";
 import { mxzg } from "../assets/scripts/platform/GameProtocol.generated";
 
@@ -140,6 +141,7 @@ async function transport(): Promise<void> {
     const wires: Wire[] = [];
     const received: GameFrame[] = [];
     const client = new GameSocketClient("ws://127.0.0.1:39999/api/v1/game/socket", {
+        ...REMAKE_SOCKET_OPTIONS,
         create: () => {
             const wire = new Wire("connection-" + wires.length);
             wires.push(wire);
@@ -148,7 +150,11 @@ async function transport(): Promise<void> {
         validateSnapshot: () => undefined,
         heartbeatMs: 100000,
     });
-    client.onReward = frame => received.push(frame);
+    client.onPush = frame => {
+        if (frame.name === Protocol.REWARD_GRANTED) {
+            received.push(frame);
+        }
+    };
     try {
         await client.connect("a".repeat(43));
         const state = client.latestState;

@@ -355,7 +355,7 @@ class MainChapterDependencyAudit {
             return entry;
         };
 
-        /** 物品发放能力来自真实RewardGrantService；图标沿ResManager已实现规则，不按ID段猜类型。 */
+        /** 物品发放能力来自真实RewardGrantService；图标沿 GameAssetPathUtils 路径规则，不按ID段猜类型。 */
         const rewardDetails = id => {
             if (rewardCatalog[id]) return rewardCatalog[id];
             const row = items.get(id);

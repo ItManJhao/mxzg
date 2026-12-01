@@ -20,7 +20,7 @@
 主城与背包的一级页面预制体在进城前准备。主城显示后，后台队列先准备英雄、主线、副本大厅、公会和 VIP 的入口预制体，然后准备背包详情和英雄详情，每项开始前让出一帧。副本大厅、公会沿用底栏配置和本次进城角色等级，锁定入口跳过预载。角色在本次登录内解锁后点击，可立即按正常开页流程加载。预载只涉及这些预制体及其静态依赖，角色骨骼和技能按玩法准备。
 
 - 页面：assets/bundles/module/模块/prefabs。对应View的@UIRegistry.view保存唯一注册地址及缓存/模态配置；修改布局直接编辑Prefab，不到ApplicationPages重复登记地址。配置在进入主城前统一完成，页面不再登记配置prepare；必要的页面装配和美术资源prepare继续保留。
-- 动态图：assets/bundles/module/模块/ui，取图使用ResManager.ui(模块, 文件名)，例如common/ui/other_rare-4。ui只是模块内图片子目录，不是旧顶层目录。
+- 动态图：assets/bundles/module/模块/ui，路径使用 GameAssetPathUtils.ui(模块, 文件名)，例如common/ui/other_rare-4。ui只是模块内图片子目录，不是旧顶层目录。
 - 图集：模块atlas（共用物品选中图位于common/item-atlas），由Creator自动合图。
 - 大图：模块background或共用maps/ui；不为合图强行缩小大图。
 - 动态素材：icons、spine、audio、font、config、chapter、effects各按类别归包，保留原文件名与UUID；effects内的帧图不为拆包重新合图或重编码。
@@ -52,7 +52,7 @@
 
 例如在LoadingPlan导入BagView后，将`{page:BagView}`放入enterGame；改页面Prefab路径只改BagView的@UIRegistry.view，加载计划自动读取同一地址。游戏配置统一由此前的`{configPackage:true}`完成，不在各页旁边重新列出所需表。装饰器只登记已导入的View，不扫描目录。
 
-直接图片仍使用包名/包内路径，例如ResManager.ui("common", "other_rare-4")；ResManager负责SpriteFrame后缀，底层按Bundle加载。没有旧resources别名或运行时文件存在性清单。
+直接图片仍使用包名/包内路径，例如GameAssetPathUtils.ui("common", "other_rare-4")；ResManager负责SpriteFrame后缀，底层按Bundle加载。没有旧resources别名或运行时文件存在性清单。
 
 ## 集中构建
 
@@ -97,7 +97,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File client/tools/build-remak
 | 登录后游戏配置 | LoadingPlan.enterGame的configPackage目标、config/GameConfig.ts | 完整安装后开主城；页面同步读唯一仓库 |
 | 配置包生成与过滤 | tools/generate_config_package.cjs（仓库根） | 默认检查；--write更新包、官方UUID过滤和生成解码器 |
 | 当前应用装配 | UIRegistry.bindViewRuntime、app/remake/ApplicationPages.ts | 仅注入Controller工厂或动态宿主，不覆盖页面静态定义 |
-| 统一取图 | framework/assets/ResManager.ts | 路径规则、获取、赋图及迟到保护 |
+| 图片路径 | config/GameAssetPathUtils.ts | 项目图片地址规则 |
+| 统一取图 | framework/assets/ResManager.ts | 获取、赋图及迟到保护 |
 | 已关闭页面实例 | [UIManager.ts](../client/assets/scripts/framework/ui/UIManager.ts) | `cacheIdleMs = 600_000` 毫秒（10 分钟），`maxCachedPages = 6` |
 | 闲置预制体模板 | [PrefabLoader.ts](../client/assets/scripts/framework/assets/PrefabLoader.ts) | `PREFAB_IDLE_MS = 600_000` 毫秒，`MAX_IDLE_PREFABS = 16` |
 | 预制体维护频率 | [RemakeApp.ts](../client/assets/scripts/app/remake/RemakeApp.ts) | 前台累计每 30 秒检查一次 |

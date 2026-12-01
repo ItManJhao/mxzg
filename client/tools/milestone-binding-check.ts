@@ -16,6 +16,7 @@ import { MainChapterSession } from "../assets/scripts/features/battle/MainChapte
 import { UIManager } from "../assets/scripts/framework/ui/UIManager";
 import { GameProtocolCodecUtils, GAME_SOCKET_PROTOCOL, type GameFrame } from "../assets/scripts/platform/GameProtocolCodecUtils";
 import { GameSocketClient, type SocketPort } from "../assets/scripts/platform/GameSocketClient";
+import { REMAKE_SOCKET_OPTIONS } from "../assets/scripts/app/remake/RemakeSocketOptionsUtils";
 import { Protocol } from "../assets/scripts/platform/Protocol";
 
 const milestoneReceipt = "22345678-1234-4234-8234-123456789abc";
@@ -170,6 +171,7 @@ class Application {
     public readonly model = MainChapterModel.instance;
     /** 负责关联协议、重连及旧通道隔离的生产连接。 */
     public readonly socket = new GameSocketClient("ws://127.0.0.1:18080/api/v1/game/socket", {
+        ...REMAKE_SOCKET_OPTIONS,
         create: this.server.create, validateSnapshot: () => {}, heartbeatMs: 100000, retryDelay: () => 100000,
     });
     /** 登录、认证请求及回包的真实账号边界，存储只用本案例替身。 */

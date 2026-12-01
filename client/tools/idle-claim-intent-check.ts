@@ -24,6 +24,7 @@ import { EventDispatcher } from "../assets/scripts/framework/EventDispatcher";
 import { UIManager } from "../assets/scripts/framework/ui/UIManager";
 import { GameProtocolCodecUtils, GAME_SOCKET_PROTOCOL, type GameFrame } from "../assets/scripts/platform/GameProtocolCodecUtils";
 import { GameSocketClient, type SocketPort } from "../assets/scripts/platform/GameSocketClient";
+import { REMAKE_SOCKET_OPTIONS } from "../assets/scripts/app/remake/RemakeSocketOptionsUtils";
 import { Protocol } from "../assets/scripts/platform/Protocol";
 
 /** 生成合法持久回执；历史钱包与当前权威钱包分别传递，不用历史结果覆盖Model。 */
@@ -328,6 +329,7 @@ class Application {
     public readonly chapterModel = new MainChapterModel();
     /** 真实二进制连接，测试结束解除所有计时器。 */
     public readonly socket = new GameSocketClient("ws://127.0.0.1:18080/api/v1/game/socket", {
+        ...REMAKE_SOCKET_OPTIONS,
         create: this.server.create, validateSnapshot: value => { AccountApi.readSnapshotRole(value); },
         clock: ServerClock.instance,
         heartbeatMs: 100000, retryDelay: () => 100000, timeoutMs: 1000,

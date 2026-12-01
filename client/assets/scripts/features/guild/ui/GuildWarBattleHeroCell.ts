@@ -3,7 +3,7 @@
  * 该格只在战报详情使用，状态由冻结对局提供。
  */
 import { _decorator, Component, Sprite } from "cc";
-import { ResManager } from "../../../framework/assets/ResManager";
+import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import type { GuildWarBattleHero } from "../../../platform/Protocol";
 import { HeroIconCellView } from "../../hero/ui/HeroIconCellView";
 import { HeroCatalog } from "../../hero/utils/HeroCatalog";
@@ -27,7 +27,7 @@ export class GuildWarBattleHeroCell extends Component {
             kind: hero.alive ? "catalog" : "locked",
             name: entry?.name ?? "",
             showName: false,
-            face: ResManager.portrait(hero.portraitIconId) ?? entry?.icon ?? null,
+            face: GameAssetPathUtils.portrait(hero.portraitIconId) ?? entry?.icon ?? null,
             elem: entry?.elem ?? null,
             level: hero.level,
             stars: hero.star,

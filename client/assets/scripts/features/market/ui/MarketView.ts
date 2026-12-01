@@ -1,5 +1,6 @@
 /** 主城普通市场页面。货架、价格和刷新次数来自市场 Model，物品详情沿用背包只读窗口。 */
 import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
+import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { DurationUtils } from "../../../core/DurationUtils";
 import { ServerClock } from "../../../core/ServerClock";
 import { EventDispatcher } from "../../../framework/EventDispatcher";
@@ -159,7 +160,7 @@ export class MarketView extends BaseView<void> {
             : hasCost ? `${state.refreshCostQuantity} 刷新` : "刷新";
         this._refreshCountLabel!.string = state ? `刷新次数：${paid}/${state.paidRefreshLimit}` : "";
         this._refreshIcon!.node.active = hasCost;
-        ResManager.setSprite(this._refreshIcon!.node, hasCost ? ResManager.item(state!.refreshCostItemId) : null);
+        ResManager.setSprite(this._refreshIcon!.node, hasCost ? GameAssetPathUtils.item(state!.refreshCostItemId) : null);
         this._refreshButton!.interactable = !MarketController.instance.busy && (!state || !!(free || paid)
             || this.refreshDeadlineReached());
     }

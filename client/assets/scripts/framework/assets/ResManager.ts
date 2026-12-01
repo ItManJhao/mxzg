@@ -1,4 +1,4 @@
-/** 图片资源统一入口：集中图标路径规则、获取与赋值，供页面和展示工具调用。
+/** 图片资源统一入口：负责获取图片与绑定 Sprite，供页面和展示工具调用。
  * 显式取图沿用节点作用域；赋图只持有当前图片及本次在途候选，复用现有ResourcePool。
  * 不维护图片清单或新增缓存；换图、失效和销毁撤回本次拥有者，旧请求不再赋图。
  */
@@ -44,17 +44,6 @@ interface SpriteBinding {
     pending: SpriteRequest | null;
 }
 export class ResManager {
-    /** 按模块目录和原始文件名取得Bundle内图片路径，不查询名称清单。 */
-    public static ui(module: string, name: string): string {
-        return module + "/ui/" + name;
-    }
-
-    /** 品质0至6对应公共品质框；非法品质回退0，不维护逐项映射。 */
-    public static qualityFrame(quality: number): string {
-        const value = Number.isInteger(quality) && quality >= 0 && quality <= 6 ? quality : 0;
-        return ResManager.ui("common", "other_rare-" + value);
-    }
-
     /** 每个图片节点当前显示及在途拥有者；弱引用不延长节点寿命，不保存历史图片。 */
     private static readonly bindings = new WeakMap<Node, SpriteBinding>();
     /** 统一入口无需创建实例。 */
@@ -221,47 +210,5 @@ export class ResManager {
         const displayed = binding.displayed;
         binding.displayed = null;
         displayed?.scope.dispose();
-    }
-
-    /** 按物品配置图标后缀生成路径，允许配置共图；不检查文件存在性。 */
-    public static item(id: number | string): string | null {
-        if (typeof id === "number" && (!Number.isSafeInteger(id) || id <= 0)) {
-            return null;
-        }
-        const suffix = String(id);
-        return /^[A-Za-z0-9_-]+$/.test(suffix) ? "icons/item/backpack_" + suffix : null;
-    }
-
-    /** 按英雄配置item_id生成基础头像路径；不以模板ID或当前星级替代。 */
-    public static hero(id: number): string | null {
-        return Number.isSafeInteger(id) && id >= 1 ? "hero/ui/hero-icon_" + id : null;
-    }
-
-    /** 按战报冻结portraitIconId生成头像路径，不查询当前英雄外观。 */
-    public static portrait(id: number): string | null {
-        return Number.isSafeInteger(id) && id >= 1 ? "hero/ui/hero-icon_" + id : null;
-    }
-
-    /** 按配置ID生成路径，不检查图片是否存在；非法ID返回null。 */
-    public static head(id: number): string | null {
-        return Number.isSafeInteger(id) && id >= 0 ? "hero/ui/head-icon_" + id : null;
-    }
-
-    /** 按配置ID生成路径，不检查图片是否存在；非法ID返回null。 */
-    public static skill(id: number): string | null {
-        return Number.isSafeInteger(id) && id >= 1 ? "hero/ui/skill-icon_" + id : null;
-    }
-
-    /** 按配置ID生成路径，不检查图片是否存在；非法ID返回null。 */
-    public static equipment(id: number): string | null {
-        return Number.isSafeInteger(id) && id >= 1 ? "icons/item/backpack_" + id : null;
-    }
-
-    /** 0为默认框，其余沿用旧编号偏移；是否缺图由加载结果判断。 */
-    public static border(id: number): string | null {
-        if (!Number.isSafeInteger(id) || id < 0 || !Number.isSafeInteger(id + 1005000)) {
-            return null;
-        }
-        return id === 0 ? "bag/ui/backpack_border-default" : "icons/item/backpack_" + (1005000 + id);
     }
 }

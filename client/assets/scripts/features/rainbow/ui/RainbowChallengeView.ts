@@ -5,6 +5,7 @@
 import { _decorator, Button, Label, Node, Sprite, SpriteFrame, UITransform } from "cc";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
+import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { BaseView } from "../../../framework/ui/BaseView";
@@ -220,7 +221,7 @@ export class RainbowChallengeView extends BaseView<RainbowChallengeArgs> {
             button.node.active = !!skill;
             if (skill) {
                 this.skillLevels[index].string = String(skill.level);
-                ResManager.setSprite(this.iconSprites[index].node, ResManager.skill(skill.id));
+                ResManager.setSprite(this.iconSprites[index].node, GameAssetPathUtils.skill(skill.id));
             }
         });
     }
@@ -241,7 +242,7 @@ export class RainbowChallengeView extends BaseView<RainbowChallengeArgs> {
         }
         const face: HeroSkillFace = {
             slot: 0, id: skill.id, level: skill.level, available: true, unlockStage: null,
-            name, description, icon: ResManager.skill(skill.id),
+            name, description, icon: GameAssetPathUtils.skill(skill.id),
         };
         void UIManager.instance.openChild(this, HeroSkillView, { slot: 0, readonlyFace: face })
             .catch(() => { /* 失败由统一开窗入口反馈。 */ });

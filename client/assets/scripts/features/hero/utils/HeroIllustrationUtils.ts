@@ -5,7 +5,7 @@
 import { GConfig } from "../../../config/GConfig";
 import { ConfigUnavailable, GameConfig } from "../../../config/GameConfig";
 import { GameLog } from "../../../core/GameLog";
-import { ResManager } from "../../../framework/assets/ResManager";
+import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import type { HeroIllustrationProgress, OwnedHero } from "../data/HeroSnapshotUtils";
 import { HeroSkillUtils, type HeroSkillFace } from "./HeroSkillUtils";
 
@@ -262,7 +262,7 @@ export class HeroIllustrationUtils {
         return {
             templateId: template.type, stars, level, elem: template.elem!, occupation: template.occupation ?? 0,
             name: this.language(config, template.type) || template.note || `英雄 ${template.type}`,
-            face: ResManager.hero(faceModel + 10000000), skinId, unlocked,
+            face: GameAssetPathUtils.hero(faceModel + 10000000), skinId, unlocked,
         };
     }
 
@@ -278,7 +278,7 @@ export class HeroIllustrationUtils {
         return {
             type: row.evolve_type, level: row.level, fashionId: row.evolve_fashion_id,
             name: this.language(config, row.evo_name), description: this.language(config, row.evolve_desc),
-            icon: ResManager.hero(row.evolve_icon_id),
+            icon: GameAssetPathUtils.hero(row.evolve_icon_id),
             oldSkillId: row.skill_old_id, newSkillId: row.skill_id, newSkillLevel: row.skill_level, attributes,
         };
     }
@@ -308,7 +308,7 @@ export class HeroIllustrationUtils {
         if (!name || !description) {
             this.warnMissing("PREVIEW_SKILL", `${id}:${level}`);
         }
-        return { slot, id, level, unlockStage: null, available: !!name && !!description, icon: ResManager.skill(id),
+        return { slot, id, level, unlockStage: null, available: !!name && !!description, icon: GameAssetPathUtils.skill(id),
             name: name || "技能配置缺失", description: description || "技能说明暂不可用" };
     }
 

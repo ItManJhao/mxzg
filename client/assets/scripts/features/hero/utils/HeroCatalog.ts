@@ -3,7 +3,7 @@
  */
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
-import { ResManager } from "../../../framework/assets/ResManager";
+import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 export interface HeroTemplateFace {
     readonly templateId: number;
@@ -30,7 +30,7 @@ export class HeroCatalog {
             return null;
         }
         const iconId = row.item_id;
-        let icon = HeroCatalog.positive(iconId) ? ResManager.hero(iconId) : null;
+        let icon = HeroCatalog.positive(iconId) ? GameAssetPathUtils.hero(iconId) : null;
         if (!icon) {
             const item = config.getConfig(GConfig.Item, templateId);
             // 保留原有仅接受hero-icon物品图标的回退，不把其他物品图片当英雄头像。

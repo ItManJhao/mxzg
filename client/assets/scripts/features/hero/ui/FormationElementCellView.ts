@@ -1,5 +1,6 @@
 /** 元素光环说明格，使用预制的五条档位行展示同组所有条件及命中档位。 */
 import { _decorator, Component, Label, Node, RichText, Sprite } from "cc";
+import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { ResManager } from "../../../framework/assets/ResManager";
 import type { FormationElementGroup } from "../utils/FormationElementUtils";
 
@@ -31,7 +32,7 @@ export class FormationElementCellView extends Component {
         }
         this.titleLabel!.string = group.name;
         this.activeGroup!.active = group.active;
-        ResManager.setSprite(this.icon!.node, ResManager.ui("hero", "hero-icon_elem-" + group.type));
+        ResManager.setSprite(this.icon!.node, GameAssetPathUtils.ui("hero", "hero-icon_elem-" + group.type));
         for (const [index, label] of this.tierLabels.entries()) {
             const tier = group.tiers[index];
             label.node.active = !!tier;

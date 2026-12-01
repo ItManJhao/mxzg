@@ -3,7 +3,7 @@
  */
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
-import { ResManager } from "../../../framework/assets/ResManager";
+import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { GameLog } from "../../../core/GameLog";
 import type { ItemRow } from "../../../config/GConfig";
 import type { BagTabKind } from "../data/BagTabKind";
@@ -44,9 +44,9 @@ export class BagItemCatalog {
                 return null;
             }
             return match[1] === "hero-icon" ? "hero/ui/hero-icon_" + match[2]
-                : ResManager.item(match[2]);
+                : GameAssetPathUtils.item(match[2]);
         }
-        return ResManager.item(row.idx);
+        return GameAssetPathUtils.item(row.idx);
     }
 
 
@@ -112,11 +112,11 @@ export class BagItemCatalog {
             face,
             attributeName: ability?.name || "特性配置缺失（" + spirit.abilityId + "）",
             attributeValue: ability ? String(ability.value) : "—",
-            attributeIcon: ability ? ResManager.ui("bag", "backpack-info_spr-attr-" + ability.attributeId) : null,
+            attributeIcon: ability ? GameAssetPathUtils.ui("bag", "backpack-info_spr-attr-" + ability.attributeId) : null,
             skillName: skill?.name || "技能配置缺失",
             skillDescription: skill ? BagItemCatalog.plainText(skill.description)
                 : "技能" + assigned.skillId + "，等级" + assigned.level + "的显示配置尚未恢复",
-            skillIcon: icon ? ResManager.skill(Number(icon[1])) : null,
+            skillIcon: icon ? GameAssetPathUtils.skill(Number(icon[1])) : null,
         };
     }
 
@@ -144,7 +144,7 @@ export class BagItemCatalog {
         const category = this.category(place);
         const name = row?.name === undefined ? "未知道具（" + id + "）"
             : config.getConfig(GConfig.Language, Number(row.name))?.value || "未知道具（" + id + "）";
-        const icon = BagItemCatalog.iconSource(row) || ResManager.ui("common", "backpack_spr-default");
+        const icon = BagItemCatalog.iconSource(row) || GameAssetPathUtils.ui("common", "backpack_spr-default");
         const rare = typeof row?.rare_mark === "number" ? Math.min(6, Math.max(0, row.rare_mark)) : 0;
         const originalDescription = row?.content === undefined ? "道具说明尚未配置"
             : config.getConfig(GConfig.Language, Number(row.content))?.value || "道具说明尚未配置";
@@ -156,8 +156,8 @@ export class BagItemCatalog {
             body: description,
             richBody: ItemDetailUtils.richText(originalDescription),
             icon,
-            fallback: ResManager.ui("common", "backpack_spr-default"),
-            frame: ResManager.qualityFrame(rare),
+            fallback: GameAssetPathUtils.ui("common", "backpack_spr-default"),
+            frame: GameAssetPathUtils.qualityFrame(rare),
             category,
             hiddenInBag: place === 0,
             ...(shard ? { shard } : {})

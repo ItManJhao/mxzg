@@ -5,6 +5,7 @@
 import { _decorator, Button, Component, Label, Node, Sprite } from "cc";
 import { GConfig } from "../../../config/GConfig";
 import { GameConfig } from "../../../config/GameConfig";
+import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { ResManager } from "../../../framework/assets/ResManager";
 import type { BaseView } from "../../../framework/ui/BaseView";
@@ -294,7 +295,7 @@ export class HeroGrowthPanel extends Component {
                     ? BagItemCatalog.face(row.replacementItemId, stock).icon
                     : row.templateId === -1 ? target?.icon
                         : row.templateId > 0 ? HeroCatalog.find(row.templateId)?.icon
-                            : ResManager.item(20_000_000 + 100_000 * element + 1000 * Math.min(5, Math.max(3, row.star)));
+                            : GameAssetPathUtils.item(20_000_000 + 100_000 * element + 1000 * Math.min(5, Math.max(3, row.star)));
             this.starCounts[index].string = `${count}/${row.count}`;
             const occupied = this.materials.reduce<string[]>((ids, other) => {
                 if (other.row !== row.row) {
@@ -305,7 +306,7 @@ export class HeroGrowthPanel extends Component {
             const canChoose = HeroStarUtils.candidates(hero, row, roster, occupied).length + stock >= row.count;
             this.starReminders[index]?.setVisible(count < row.count && canChoose);
             const rarity = row.star >= 10 ? 5 : row.star >= 5 ? 4 : Math.max(1, row.star - 1);
-            ResManager.setSprite(this.starFrames[index], ResManager.qualityFrame(rarity));
+            ResManager.setSprite(this.starFrames[index], GameAssetPathUtils.qualityFrame(rarity));
             this.showRank(row.star, this.materialStars.slice(index * 5, (index + 1) * 5),
                 this.materialBadges[index], this.materialBadgeNumbers[index]);
             return { label: row.label, icon: icon ?? null, click: () => this.chooseStarMaterials(hero, row) };

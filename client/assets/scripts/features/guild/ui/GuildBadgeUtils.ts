@@ -1,5 +1,5 @@
 /** 公会徽章显示规则，供创建、选择和名单格子共用。 */
-import { ResManager } from "../../../framework/assets/ResManager";
+import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 
 export class GuildBadgeUtils {
     /** 旧徽章编号从 0 开始，初次创建时可以随机到最后一个编号。 */
@@ -13,6 +13,6 @@ export class GuildBadgeUtils {
         if (!Number.isInteger(badgeId) || badgeId === undefined || badgeId < 0 || badgeId > this.maxId) {
             return null;
         }
-        return ResManager.ui("guild", "badge-" + String(badgeId).padStart(2, "0"));
+        return GameAssetPathUtils.ui("guild", "badge-" + String(badgeId).padStart(2, "0"));
     }
 }

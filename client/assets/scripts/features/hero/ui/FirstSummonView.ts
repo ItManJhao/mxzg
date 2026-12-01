@@ -1,5 +1,6 @@
 /** 召唤法阵页面。展示各池、余额和冷却，确认消耗后由英雄控制器提交。 */
 import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
+import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { BaseView } from "../../../framework/ui/BaseView";
@@ -175,7 +176,7 @@ export class FirstSummonView extends BaseView<void> {
                 ? `${quote.items}券+${quote.diamonds}钻` : String(quote.diamonds || quote.items);
             icon.node.active = !!quote && !quote.free;
             if (quote) {
-                ResManager.setSprite(icon.node, ResManager.item(quote.diamonds && !quote.items ? 900002 : quote.itemId));
+                ResManager.setSprite(icon.node, GameAssetPathUtils.item(quote.diamonds && !quote.items ? 900002 : quote.itemId));
             }
         }
         const pools = ["NORMAL", "FRIENDSHIP", "ADVANCED"] as const;

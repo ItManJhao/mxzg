@@ -5,6 +5,7 @@
 import { _decorator, Button, Label, Node, Sprite, SpriteFrame, UITransform } from "cc";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
+import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { GameLog } from "../../../core/GameLog";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { ResourceAssetsUtils, type AssetScope } from "../../../framework/assets/ResourceAssetsUtils";
@@ -190,8 +191,8 @@ export class HeroIllustrationView extends BaseView<HeroIllustrationArgs> {
         const profession = GameConfig.instance.getConfig(GConfig.Language, 111000 + entry.occupation)?.value;
         this.profession!.string = profession ? `职业：${profession}` : "";
         this.professionIcon!.active = !!profession;
-        ResManager.setSprite(this.professionIcon, profession ? ResManager.ui("hero", `hero-info_icon-occup-${entry.occupation}`) : null, current);
-        ResManager.setSprite(this.elementIcon, ResManager.ui("hero", `hero-icon_elem-${entry.elem}`), current);
+        ResManager.setSprite(this.professionIcon, profession ? GameAssetPathUtils.ui("hero", `hero-info_icon-occup-${entry.occupation}`) : null, current);
+        ResManager.setSprite(this.elementIcon, GameAssetPathUtils.ui("hero", `hero-icon_elem-${entry.elem}`), current);
         this.paintRank(entry.stars, current);
         const attributes = this.preview;
         const values = [attributes?.attack, attributes?.hp, attributes?.defense, attributes?.speed];

@@ -336,7 +336,6 @@ function checkSources(): void {
   assert(detail.indexOf("320, 480") < 0, "遮罩不再写死 320,480");
   assert(detail.indexOf("720, 1100") < 0, "遮罩不再写死 720×1100");
   const manager = read("client/assets/scripts/framework/ui/UIManager.ts");
-  assert(manager.indexOf("背包没有打开") >= 0, "加载失败要有可见提示");
   assert(manager.indexOf("shell.destroy()") >= 0, "加载失败要销毁还没进栈的壳");
   assert(manager.indexOf("mountBagPage") < 0 && manager.indexOf("backpackMount") < 0, "UIManager 不写死背包挂载");
   assert(manager.indexOf("keepOnly") >= 0, "打开意图可以被后来的页面取消");
@@ -359,6 +358,7 @@ function checkRegistry(): void {
   assert(spec !== null, "BagView 未注册");
   assert(spec.id === "bag", "页面 id 应是 bag");
   assert(spec.prefab === "bundles/module/bag/prefabs/BagView", "预制路径");
+  assert(spec.openFailedMessage === "背包没有打开", "加载失败要有可见提示");
   assert(spec.layer === UILayer.Page, "层应是 Page");
   assert(spec.cache === true, "背包启用有界实例缓存");
   assert(spec.allowMultiple === false, "背包不叠两份");

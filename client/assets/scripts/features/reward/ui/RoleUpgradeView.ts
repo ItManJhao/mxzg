@@ -5,10 +5,11 @@
  * 历史等级和到账明细由调用方提供；本窗不联网、不发奖、不读取当前资产或开放预告功能。
  */
 import { _decorator, AudioSource, Label, Node, RichText, Sprite, SpriteFrame } from "cc";
-import { AudioPreferences } from "../../../core/AudioPreferences";
+import { AudioPreferences } from "../../../config/AudioPreferences";
 import { GameLog } from "../../../core/GameLog";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
+import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { ResourceAssetsUtils } from "../../../framework/assets/ResourceAssetsUtils";
 import { BaseView } from "../../../framework/ui/BaseView";
@@ -171,7 +172,7 @@ export class RoleUpgradeView extends BaseView<RewardArgs> {
         }
         for (const name of ["main-city_up-" + feature.atom, "main-city_icon-" + feature.atom]) {
             try {
-                return await ResManager.getSpriteFrame(this.node, ResManager.ui("home", name));
+                return await ResManager.getSpriteFrame(this.node, GameAssetPathUtils.ui("home", name));
             } catch (error) {
                 if (!this.current(preparation)) {
                     return null;

@@ -5,7 +5,8 @@
 import { _decorator, AudioSource, Button, Label, Node, Sprite, SpriteFrame, Tween, UIOpacity, UITransform, Vec3 } from "cc";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
-import { AudioPreferences } from "../../../core/AudioPreferences";
+import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
+import { AudioPreferences } from "../../../config/AudioPreferences";
 import { GameLog } from "../../../core/GameLog";
 import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";
@@ -220,7 +221,7 @@ export class RewardView extends BaseView<RewardArgs> {
                 {
                     ...face,
                     icon: this.heroIcon(row.hero.templateId) ?? face.icon,
-                    frame: ResManager.qualityFrame(Math.max(1, Math.min(star - 1, 4))),
+                    frame: GameAssetPathUtils.qualityFrame(Math.max(1, Math.min(star - 1, 4))),
                 }, true);
             cell.shardStars.forEach((marker, index) => { marker.active = index < star; });
             this.animateCell(node, instanceId);
@@ -233,7 +234,7 @@ export class RewardView extends BaseView<RewardArgs> {
     /** 召唤英雄先按英雄模板取头像，和英雄获得窗的取图口径一致。 */
     private heroIcon(templateId: number): string | null {
         const template = GameConfig.instance.getConfig(GConfig.HeroType, templateId);
-        return template?.item_id ? ResManager.hero(template.item_id) : null;
+        return template?.item_id ? GameAssetPathUtils.hero(template.item_id) : null;
     }
 
     /** 英雄详情一次打开一位，物品格打开本次数量简介；子窗随本窗关闭。 */
@@ -309,9 +310,9 @@ export class RewardView extends BaseView<RewardArgs> {
         }
         const [title, confetti, clip] = await Promise.all([
             Promise.all(Array.from({ length: 10 }, (_, index) => ResManager.getSpriteFrame(this.node,
-                ResManager.ui("reward", "item-reward_effect-" + index)))),
+                GameAssetPathUtils.ui("reward", "item-reward_effect-" + index)))),
             Promise.all(Array.from({ length: 11 }, (_, index) => ResManager.getSpriteFrame(this.node,
-                ResManager.ui("common", "item-reward-effect-2_effect-bomb-" + index)))),
+                GameAssetPathUtils.ui("common", "item-reward-effect-2_effect-bomb-" + index)))),
             assets.loadPath("audio/item-get", "AudioClip"),
             // 个别图缺失时继续显示到账结果，格子仍由正常赋图入口记录失败并显示占位。
             Promise.all(Array.from(heroIcons, icon => ResManager.getSpriteFrame(this.node, icon).catch(() => null))),

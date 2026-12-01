@@ -1,15 +1,7 @@
 /**
- * Fit Height 下的可见宽度。
- * 设计分辨率是 640×1280。宽屏可见宽可以大于 640，瘦屏可以小于 640。
- * 底栏和挂机顶栏的按钮仍按预制作者宽 720 摆，收拢时用 CHROME_LAYOUT_WIDTH，不用 640。
- * 这里只算边距，不改项目里的 Fit Width / Fit Height。
+ * 可见区域、窄屏收拢比例与横向边距计算，坐标基准由设计分辨率或调用方提供。
  */
 import { DESIGN_HEIGHT, DESIGN_WIDTH } from "./DesignResolution";
-/**
- * CityChrome 等预制按 720 宽摆按钮。设计宽改成 640 之后，9:16 的可视宽仍约 720。
- * 可见宽小于 720 才往中间收（640 的设计预览收成 640/720），避免外格裁出画面。
- */
-export const CHROME_LAYOUT_WIDTH = 720;
 export interface VisibleBox {
     width: number;
     height: number;
@@ -19,7 +11,7 @@ export interface HorizontalFill {
     right: number;
     width: number;
 }
-/** 主城栏宽和边距的纯计算，不保存屏幕或页面实例。 */
+/** 通用视口布局计算，不保留页面实例。 */
 export class ChromeLayoutUtils {
     /** 仅通过静态入口使用，禁止创建无意义的工具实例。 */
     private constructor() {
@@ -33,12 +25,9 @@ export class ChromeLayoutUtils {
         };
     }
 
-    /**
-     * 窄屏把按 720 摆的按钮往中间收。宽屏保持预制位置，多出来的宽度只拉背景。
-     * 不传作者宽时用 CHROME_LAYOUT_WIDTH，不用设计宽 640。返回值不超过 1。
-     */
-    public static widthSqueeze(visibleW: number, designW?: number): number {
-        const design = ChromeLayoutUtils.positive(designW === undefined ? 0 : designW, CHROME_LAYOUT_WIDTH);
+    /** 可见宽小于布局设计宽时等比收拢，最大比例为 1。 */
+    public static widthSqueeze(visibleW: number, designW: number): number {
+        const design = ChromeLayoutUtils.positive(designW, DESIGN_WIDTH);
         const visible = ChromeLayoutUtils.positive(visibleW, design);
         if (visible >= design) {
             return 1;

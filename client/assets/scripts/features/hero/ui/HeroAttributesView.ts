@@ -2,6 +2,7 @@
 import { _decorator, Button, Label, Node, UITransform } from "cc";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
+import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { BaseView } from "../../../framework/ui/BaseView";
@@ -88,7 +89,7 @@ export class HeroAttributesView extends BaseView<{ heroId: string }> {
         }
         const name = GameConfig.instance.getConfig(GConfig.Language, 2150000 + row.id)?.value;
         label.string = `${name ?? row.id}：${row.value}`;
-        ResManager.setSprite(icon, ResManager.ui("hero", `hero-info-2_spr-attribute-${row.id}`));
+        ResManager.setSprite(icon, GameAssetPathUtils.ui("hero", `hero-info-2_spr-attribute-${row.id}`));
     }
 
     /** 按同一可见区规则适配内容区，保留共享模态的全屏范围。 */

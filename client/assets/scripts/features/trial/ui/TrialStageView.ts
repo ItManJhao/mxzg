@@ -3,6 +3,7 @@
  * 出阵转交父页，领宝箱走试炼控制器。
  */
 import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
+import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";
@@ -137,7 +138,7 @@ export class TrialStageView extends BaseView<TrialStageArgs> {
         this.opponentPower!.string = opponent ? String(opponent.power) : "";
         const portrait = ++this.avatarRevision;
         if (opponent) {
-            ResManager.setSprite(this.avatar!.node, [ResManager.head(opponent.avatarId), ResManager.head(0)]
+            ResManager.setSprite(this.avatar!.node, [GameAssetPathUtils.head(opponent.avatarId), GameAssetPathUtils.head(0)]
                 .filter((path): path is string => path !== null), () => portrait === this.avatarRevision && this.node.isValid);
         }
         this.opponentSlots.forEach((slot, index) => {

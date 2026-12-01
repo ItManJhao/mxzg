@@ -3,6 +3,7 @@
  * 回放启动后关闭详情与战况，由战场宿主统一处理相同的真实战报资源。
  */
 import { _decorator, Button, Label, Node, Sprite, UITransform, tween, Tween, Vec3 } from "cc";
+import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { SuperContent } from "../../../framework/ui/SuperContent";
@@ -82,7 +83,7 @@ export class GuildWarBattleInfoView extends BaseView<GuildWarBattleInfoArgs> {
             if (goddess) {
                 this.goddessLevels[index].string = `Lv.${goddess.level}`;
                 const skin = GoddessPresentationUtils.skinType(goddess.type, goddess.skin);
-                ResManager.setSprite(this.goddessPortraits[index].node, ResManager.portrait(skin),
+                ResManager.setSprite(this.goddessPortraits[index].node, GameAssetPathUtils.portrait(skin),
                     () => this.opened && this.args?.duel === args.duel);
             }
             const listNode = scroll.list.node;
