@@ -6,10 +6,11 @@
 
 | 需要确认的事实 | 维护入口 |
 | --- | --- |
+| 架构约束、跨项目内核边界与前端简洁铁律 | [仓库总约束](../AGENTS.md)、[项目架构](architecture.md#跨项目可复用内核边界)、[前端简洁与防护分工](development-conventions.md#前端简洁与防护分工) |
 | 名词如何使用、决策为何成立 | [业务术语](../GLOSSARY.md)、[游戏会话与协议](adr/0001-game-session-and-protocol.md)、[资产快照与版本](adr/0002-versioned-asset-snapshots.md)、[玩法会话生命周期](adr/0003-feature-session-lifecycle.md) |
 | 当前可以玩什么、下一批做什么 | [开发进度](development-progress.md)记录已开放范围与缺口，[总计划](restructuring-plan.md)维护优先级和验收目标 |
 | 从哪个文件改、如何运行 | [代码交接](handoff.md)、[开发机工作流](local-remake-workflow.md)、[内网构建台交接](intranet-build-handoff.md) |
-| 当时在什么代码与环境验过 | [历史验收目录](validation/README.md)，其中的阶段限制和检查数字应连同日期阅读 |
+| 自动化资源/动作检查基线 | [自动化检查基线](validation/README.md)（仅存放测试脚本读取的基线 JSON；历史截图与流水账已归档至 Git 历史） |
 
 ## 按任务查阅
 
@@ -37,6 +38,6 @@
 
 优先级变化时更新项目总计划。功能接通后，在开发进度中写明验证过的操作、环境和已知缺口，并将协议或实现细节更新到对应专题。资产来源、Prefab 审查和检查输入保留在工具读取的路径。
 
-查某次回归的输入、环境、结果或截图，从[验收记录](validation/README.md)进入。早期大附件的恢复方法见[历史关卡报告](validation/README.md#历史关卡报告)。
+**不再往 `docs/images/` 或 `docs/validation/` 写入验收截图、日志或一次性 JSON 报告**，历史证据均可在 Git 提交记录中查考。[自动化基线说明](validation/README.md)
 
 [开服规则研究](day60-open-server.md) 继续作为历史配置核对依据。

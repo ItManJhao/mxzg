@@ -22,7 +22,7 @@
 
 **咖啡馆派遣。** 角色 12 级可从主城咖啡馆进入。每日任务和 VIP 契约可直接跳转。Creator 隔离角色已验证委托列表、元素筛选、自动安排、实派扣点、一键领取和免费刷新，进行中的任务在刷新后继续倒计时。[酒馆派遣](network-contract.md#酒馆派遣)
 
-**主线开放口径。** 850 是配置关数，550 是当前服务端默认挑战上限。11 月 20 日的静态扫描覆盖全部 850 关，前 550 关的守军、技能、资源与发奖依赖齐全。运行离线 Java 审计后可用 `node tools/audit_main_chapter_dependencies.cjs --from-java --write` 复查。实际连续挑战及 Creator 抽验见[分批记录](validation/development-history-20261130.md)。[第 551 关映射分歧](battle-known-issues.md#当前未解决)
+**主线开放口径。** 850 是配置关数，550 是当前服务端默认挑战上限。前 550 关的守军、技能、资源与发奖依赖已齐备，运行离线 Java 审计后可用 `node tools/audit_main_chapter_dependencies.cjs --from-java --write` 复查。[第 551 关映射分歧](battle-known-issues.md#当前未解决)
 
 **挂机和运行环境。** 挂机从创角计时，行军、遇敌、对话与 850 关的产物配置已接入。领取在本机 local 默认启用，通用服务配置默认关闭。其他环境须提供可信开服时间和活动控制。[活动控制](idle-activity-maintenance.md)
 
@@ -30,60 +30,17 @@
 
 ## 当前验证与边界
 
-本页维护玩家可完成的操作与已知缺口。查实测的关卡、账号条件、奖励、数据库和预览结果，请按批次查阅[截至 11 月 30 日的玩法验收记录](validation/development-history-20261130.md)。历史检查的通过数对应各自提交和环境。
-
-<details>
-<summary>按原章节定位验收记录</summary>
-
-- <a id="11-月-30-日公会战最大生命续战与女神"></a>[11 月 30 日公会战最大生命续战与女神](validation/development-history-20261130.md#11-月-30-日公会战最大生命续战与女神)
-- <a id="11-月-30-日公会战实时队列与助战接替"></a>[11 月 30 日公会战实时队列与助战接替](validation/development-history-20261130.md#11-月-30-日公会战实时队列与助战接替)
-- <a id="11-月-30-日公会战自动对战与奖励"></a>[11 月 30 日公会战自动对战与奖励](validation/development-history-20261130.md#11-月-30-日公会战自动对战与奖励)
-- <a id="11-月-30-日公会战三路布阵"></a>[11 月 30 日公会战三路布阵](validation/development-history-20261130.md#11-月-30-日公会战三路布阵)
-- <a id="11-月-30-日公会战首期"></a>[11 月 30 日公会战首期](validation/development-history-20261130.md#11-月-30-日公会战首期)
-- <a id="11-月-30-日世界-boss-主城倒计时"></a>[11 月 30 日世界 Boss 主城倒计时](validation/development-history-20261130.md#11-月-30-日世界-boss-主城倒计时)
-- <a id="11-月-30-日公会副本与世界-boss-界面复验"></a>[11 月 30 日公会副本与世界 Boss 界面复验](validation/development-history-20261130.md#11-月-30-日公会副本与世界-boss-界面复验)
-- <a id="11-月-30-日公会世界-boss"></a>[11 月 30 日公会世界 Boss](validation/development-history-20261130.md#11-月-30-日公会世界-boss)
-- <a id="11-月-30-日公会副本全量"></a>[11 月 30 日公会副本全量](validation/development-history-20261130.md#11-月-30-日公会副本全量)
-- <a id="11-月-30-日公会副本首战"></a>[11 月 30 日公会副本首战](validation/development-history-20261130.md#11-月-30-日公会副本首战)
-- <a id="11-月-27-日内网选服与英雄图鉴"></a>[11 月 27 日内网选服与英雄图鉴](validation/development-history-20261130.md#11-月-27-日内网选服与英雄图鉴)
-- <a id="11-月-26-日公会科技"></a>[11 月 26 日公会科技](validation/development-history-20261130.md#11-月-26-日公会科技)
-- <a id="11-月-26-日彩虹圣殿"></a>[11 月 26 日彩虹圣殿](validation/development-history-20261130.md#11-月-26-日彩虹圣殿)
-- <a id="11-月-26-日勇者试炼精英与噩梦"></a>[11 月 26 日勇者试炼精英与噩梦](validation/development-history-20261130.md#11-月-26-日勇者试炼精英与噩梦)
-- <a id="11-月-26-日永恒梦境第-6011500-层与试炼守军"></a>[11 月 26 日永恒梦境第 601～1500 层与试炼守军](validation/development-history-20261130.md#11-月-26-日永恒梦境第-6011500-层与试炼守军)
-- <a id="11-月-26-日永恒梦境第-466600-层"></a>[11 月 26 日永恒梦境第 466～600 层](validation/development-history-20261130.md#11-月-26-日永恒梦境第-466600-层)
-- <a id="11-月-26-日永恒梦境第-301465-层"></a>[11 月 26 日永恒梦境第 301～465 层](validation/development-history-20261130.md#11-月-26-日永恒梦境第-301465-层)
-- <a id="11-月-26-日勇者试炼与梦境依赖盘点"></a>[11 月 26 日勇者试炼与梦境依赖盘点](validation/development-history-20261130.md#11-月-26-日勇者试炼与梦境依赖盘点)
-- <a id="11-月-26-日永恒梦境好友支援"></a>[11 月 26 日永恒梦境好友支援](validation/development-history-20261130.md#11-月-26-日永恒梦境好友支援)
-- <a id="11-月-26-日永恒梦境第-36300-层"></a>[11 月 26 日永恒梦境第 36～300 层](validation/development-history-20261130.md#11-月-26-日永恒梦境第-36300-层)
-- <a id="11-月-26-日永恒梦境第-2835-层"></a>[11 月 26 日永恒梦境第 28～35 层](validation/development-history-20261130.md#11-月-26-日永恒梦境第-2835-层)
-- <a id="11-月-26-日永恒梦境第-927-层"></a>[11 月 26 日永恒梦境第 9～27 层](validation/development-history-20261130.md#11-月-26-日永恒梦境第-927-层)
-- <a id="11-月-26-日永恒梦境"></a>[11 月 26 日永恒梦境](validation/development-history-20261130.md#11-月-26-日永恒梦境)
-- <a id="11-月-25-日英雄图鉴与首通收益"></a>[11 月 25 日英雄图鉴与首通收益](validation/development-history-20261130.md#11-月-25-日英雄图鉴与首通收益)
-- <a id="11-月-25-日铁匠铺"></a>[11 月 25 日铁匠铺](validation/development-history-20261130.md#11-月-25-日铁匠铺)
-- <a id="11-月-25-日黑市"></a>[11 月 25 日黑市](validation/development-history-20261130.md#11-月-25-日黑市)
-- <a id="11-月-25-日聊天频道"></a>[11 月 25 日聊天频道](validation/development-history-20261130.md#11-月-25-日聊天频道)
-- <a id="11-月-25-日英雄详情与正式服对照"></a>[11 月 25 日英雄详情与正式服对照](validation/development-history-20261130.md#11-月-25-日英雄详情与正式服对照)
-- <a id="11-月-25-日合并前回归"></a>[11 月 25 日合并前回归](validation/development-history-20261130.md#11-月-25-日合并前回归)
-- <a id="11-月-25-日竞技场"></a>[11 月 25 日竞技场](validation/development-history-20261130.md#11-月-25-日竞技场)
-- <a id="11-月-25-日全局飘字邮件与好友"></a>[11 月 25 日全局飘字、邮件与好友](validation/development-history-20261130.md#11-月-25-日全局飘字邮件与好友)
-- <a id="11-月-25-日公会商店捐献与排行"></a>[11 月 25 日公会商店、捐献与排行](validation/development-history-20261130.md#11-月-25-日公会商店捐献与排行)
-- <a id="11-月-24-日的布阵实画复验"></a>[11 月 24 日的布阵实画复验](validation/development-history-20261130.md#11-月-24-日的布阵实画复验)
-- <a id="11-月-24-日快速战斗幻境与-vip4"></a>[11 月 24 日快速战斗、幻境与 VIP4](validation/development-history-20261130.md#11-月-24-日快速战斗幻境与-vip4)
-- <a id="11-月-24-日的体验与性能复验"></a>[11 月 24 日的体验与性能复验](validation/development-history-20261130.md#11-月-24-日的体验与性能复验)
-- <a id="已贯通的玩法"></a>[已贯通的玩法](validation/development-history-20261130.md#已贯通的玩法)
-
-</details>
+本页只维护玩家当前可完成的操作与已知缺口。2026-12-01 之前的逐日截图与验收流水账已清理出工作树（保留于 Git 历史）；自动化资源/动作基线位于[自动化检查基线](validation/README.md)。
 
 ## 框架与维护入口
 
-从玩家操作追踪 View、Controller、服务端和状态更新，可直接查[开发交接](handoff.md#从哪里改)。进入主城、关闭页面和开始战斗各阶段的预载与回收策略见[分段加载](staged-resource-loading.md)。账号、快照和模块之间的职责见[架构](architecture.md)。
+从玩家操作追踪 View、Controller、服务端和状态更新，可直接查[开发交接](handoff.md#从哪里改)。进入主城、关闭页面和开始战斗各阶段的预载与回收策略见[分段加载](staged-resource-loading.md)。账号、快照、跨项目可复用内核边界和模块职责见[架构](architecture.md)，前端简洁红线见[开发约定](development-conventions.md#前端简洁与防护分工)。
 
-## 既有证据索引
+## 现行专题索引
 
 | 范围 | 入口 |
 |---|---|
-| 历史批次和归档规则 | [验收记录索引](validation/README.md)、[11月13日进度快照](validation/development-history-20261113.md) |
-| 断线、关闭与迟到回调 | [恢复说明](reconnect-recovery.md)、[长断线复验](validation/overlay-lifecycle-preview-20261116.json) |
+| 断线、关闭与迟到回调 | [恢复说明](reconnect-recovery.md) |
 | 战斗布局、统计、待审规则 | [布局](battle-prefab-layout.md)、[统计](battle-statistics.md)、[问题表](battle-known-issues.md) |
 | 里程碑与共享获得反馈 | [里程碑](main-chapter-milestone.md)、[共享奖励](reward-feedback.md) |
 | 页面和资源结构 | [Prefab](prefab-layout.md)、[背包MVC](bag-mvc-maintenance.md)、[资源目录](staged-resource-loading.md) |

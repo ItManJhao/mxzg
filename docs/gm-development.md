@@ -53,9 +53,9 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'G:\work\FsGame\Project\
 
 服务端仍检查会话、开关和持久幂等，生产profile排除GM服务；隐藏前端入口只能收起界面，不能阻止直接构造`gm.grant`请求。上线时保持服务端限制，不把本机默认开启配置当成生产授权。
 
-此前负责人断点`enabled=false`对应当时的默认关闭，独立GM开启后的英雄/普通道具实发及统一推送见[先前检查](validation/gm-bag-battle-review-20261114.json)。本机现按负责人要求默认开启；本批进一步恢复 2000002 的真实精灵发放，不再沿用“所有 type8 均拒绝”的旧限制。其他未恢复精灵仍明确拒绝，不生成普通堆叠。
+此前负责人断点`enabled=false`对应当时的默认关闭，独立GM开启后的英雄/普通道具实发及统一推送见先前检查。本机现按负责人要求默认开启；本批进一步恢复 2000002 的真实精灵发放，不再沿用“所有 type8 均拒绝”的旧限制。其他未恢复精灵仍明确拒绝，不生成普通堆叠。
 
-先前默认开关调整的31项回归见[永久默认设置记录](validation/gm-local-default-20261114.json)，只代表该批结果。当前源码还需对应后端进程和 Creator 脚本更新；不能用旧进程或历史截图证明本批已生效。
+先前默认开关调整的31项回归见永久默认设置记录，只代表该批结果。当前源码还需对应后端进程和 Creator 脚本更新；不能用旧进程或历史截图证明本批已生效。
 
 ## 操作与协议
 
@@ -104,10 +104,10 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'G:\work\FsGame\Project\
 
 实际页面验收结果与本批运行标识见 `development-progress.md`。配置存在不代表对应玩法已经开放；GM 用于测试数据准备，不能作为玩法还原完成的证明。
 
-2026-11-14本批后端实际运行 `GmTest`（9）、`SpiritInventoryServiceTest`（10）、`SpiritSocketTest`（3）、`GameSocketTest`（22）及 `GameSocketActivationTest`（4），共48项通过，日志位于本地 `backend/target/gm-hub-tests.log`。全局提示的 startup 专项通过。本机独立预览已验证F9和四入口、真实精灵/英雄发放、1001只拒绝的中文飘字、专用精灵详情、技能提示、只读试战胜利/返回，以及实际第三关结算回到挂机。退出后GM关闭，测试进程已停止；范围和截图见[本轮记录](validation/gm-toast-review-20261114.json)。本批未构建发布包、连接或修改日常玩家数据库，日常后端尚需负责人重启一次。
+2026-11-14本批后端实际运行 `GmTest`（9）、`SpiritInventoryServiceTest`（10）、`SpiritSocketTest`（3）、`GameSocketTest`（22）及 `GameSocketActivationTest`（4），共48项通过，日志位于本地 `backend/target/gm-hub-tests.log`。全局提示的 startup 专项通过。本机独立预览已验证F9和四入口、真实精灵/英雄发放、1001只拒绝的中文飘字、专用精灵详情、技能提示、只读试战胜利/返回，以及实际第三关结算回到挂机。退出后GM关闭，测试进程已停止；范围和截图见本轮记录。本批未构建发布包、连接或修改日常玩家数据库，日常后端尚需负责人重启一次。
 
 ### 历史日常后端版本提示
 
 刷新 Creator 不会替换已运行的 Java 后端。收到 UNKNOWN_MESSAGE 时，前端提示“服务端不支持此协议，请更新并重启后端”；应重启到包含 GM 的代码。2026-11-04 日常后端已以 MXZG_GM_ENABLED=true 启动并通过真实 gm.status 查询；该记录仅代表2026-11-04当时的进程，不代表当前开启；本机现已改为配置默认开启，重启按当前配置读取；历史临时变量说明不能覆盖本页当前设置。
 
-本批实际从F9进入目录，自动识别47个精确技能等级，并播放玛蒙101020021一级原战报、返回及关闭。开发目录排除了13份不符合当前场景约定的历史/规则夹具，按原GameLog去重记录；没有将它们冒充可演示。自动启动、开场与导航证据见[本批记录](validation/skill-audit-opening-navigation-review-20261117.json)。
+本批实际从F9进入目录，自动识别47个精确技能等级，并播放玛蒙101020021一级原战报、返回及关闭。开发目录排除了13份不符合当前场景约定的历史/规则夹具，按原GameLog去重记录；没有将它们冒充可演示。自动启动、开场与导航证据见本批记录。

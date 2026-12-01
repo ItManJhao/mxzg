@@ -11,7 +11,7 @@
 
 聊天、好友、邮件、任务与成就、排行和发奖的预制体及专用图片分别归 `chat`、`friend`、`mail`、`quest`、`ranking`、`reward`。个人资料、设置、改名与装饰选择归 `role`，登录、选服、更新、首次命名和新手礼归 `login`。共用物品格、外框、确认、输入、规则、红点和跨业务图片归 `common`。打开业务入口时按 View 的当前注册地址加载，静态依赖继续用原 UUID。
 
-目录与 UUID 的历史核对分别见[目录分组](validation/bundle-directory-groups-20261111.json)和[特效拆包](validation/battle-effects-move-20261113.json)。2026-11-14 的 [Web 发布产物](validation/config-package-release-review-20261114.json)对应当时的 16 个源 Bundle。近期功能与预览数据见[开发进度](development-progress.md)。
+目录与 UUID 的历史核对分别见目录分组和[特效拆包](validation/battle-effects-move-20261113.json)。2026-11-14 的 Web 发布产物对应当时的 16 个源 Bundle。近期功能与预览数据见[开发进度](development-progress.md)。
 
 ## 人工修改入口
 
@@ -40,11 +40,11 @@
 
 背包、英雄列表与英雄详情均直接加载对应完整页面Prefab，背景、纸面及英雄列表板是静态引用，不再额外加载PagePrefabShell或HeroListBoardView片段。Widget保存布局，ViewportScale只负责一个目标容器的统一比例；弹窗模态由ViewSpec配置，UIManager动态共用一份节点，不再加载各窗蒙版。它们不增加阶段资源清单。
 
-普通装备EquipmentInfoView仍按需打开，配置改为直接读取已安装的GameConfig，不新增背包模块资源清单。完整Prefab静态绑定标题、分区及按钮，动态图标复用ResManager与原资源池；详情关闭只撤回本页引用，不扩大阶段美术常驻。普通装备前批核对24张既有依赖、17张修正原RGBA并保留UUID，证据见[记录](validation/equipment-detail-assets-20261114.json)，当批本机限定复验已完成三档装备、英雄往返及关闭/注销，详情按需打开和共享取图正常，见[最终记录](validation/equipment-detail-review-20261114.json)。设备选项393×852、浏览器1280×720，不扩大为本次配置包、真机或完整三段耗时结论；未新增发布包体量结论。
+普通装备EquipmentInfoView仍按需打开，配置改为直接读取已安装的GameConfig，不新增背包模块资源清单。完整Prefab静态绑定标题、分区及按钮，动态图标复用ResManager与原资源池；详情关闭只撤回本页引用，不扩大阶段美术常驻。普通装备前批核对24张既有依赖、17张修正原RGBA并保留UUID，证据见[记录](validation/equipment-detail-assets-20261114.json)，当批本机限定复验已完成三档装备、英雄往返及关闭/注销，详情按需打开和共享取图正常，见最终记录。设备选项393×852、浏览器1280×720，不扩大为本次配置包、真机或完整三段耗时结论；未新增发布包体量结论。
 
-普通道具/精英碎片复用原BagInfoView和common包的BagItemView，不增加三段目标；打开详情时同步读取已安装配置，不再通过页面prepare准备表。星、角标、进度原图由既有Prefab依赖带入，动态物品图仍由ResManager/原资源池获取，关闭撤回本页引用。只有背包开启碎片库存进度，共享奖励和产物格不因此额外加载库存或合成业务。3张原图RGBA修正保留UUID，见[资源记录](validation/item-shard-assets-20261114.json)；前批本机限定复验见[最终复验](validation/item-shard-review-20261114.json)，不能替代本次配置包检查，没有新构建或下载体量结论。
+普通道具/精英碎片复用原BagInfoView和common包的BagItemView，不增加三段目标；打开详情时同步读取已安装配置，不再通过页面prepare准备表。星、角标、进度原图由既有Prefab依赖带入，动态物品图仍由ResManager/原资源池获取，关闭撤回本页引用。只有背包开启碎片库存进度，共享奖励和产物格不因此额外加载库存或合成业务。3张原图RGBA修正保留UUID，见[资源记录](validation/item-shard-assets-20261114.json)；前批本机限定复验见最终复验，不能替代本次配置包检查，没有新构建或下载体量结论。
 
-正文改为Prefab内既有位置的cc.RichText，普通库存、奖励和产物Face由ItemDetailUtils.richText统一生成richBody，保留旧br/字面量`\n`换行及合法font颜色；不是把礼包内容简单剥成Label。584条纯投影/文字等值专项通过。此变更没有新增配置、模块资源清单、阶段目标或Bundle，仍复用现有资源池；追加本机只重验富文本颜色/换行、长文首末、随机碎片及关闭/注销，不将第一阶段UI矩阵称为全部重跑，完整范围见同一[最终证据](validation/item-shard-review-20261114.json)。
+正文改为Prefab内既有位置的cc.RichText，普通库存、奖励和产物Face由ItemDetailUtils.richText统一生成richBody，保留旧br/字面量`\n`换行及合法font颜色；不是把礼包内容简单剥成Label。584条纯投影/文字等值专项通过。此变更没有新增配置、模块资源清单、阶段目标或Bundle，仍复用现有资源池；追加本机只重验富文本颜色/换行、长文首末、随机碎片及关闭/注销，不将第一阶段UI矩阵称为全部重跑，完整范围见同一最终证据。
 
 实际打开页面时，UIManager按@UIRegistry.view的唯一注册取得Prefab，页面同步查询GameConfig；当前页面注册不再挂配置prepare。阶段预加载同样只读取页面spec.prefab，统一经资源池准备目标，不调用View.load、不创建界面或查询玩家状态。ApplicationResources负责三段调度、任务状态和美术目标持有，配置包使用短期独立作用域。preparedPage/homePage/heroPage等各页取址包装已移除；应用依赖通过bindViewRuntime窄绑定createBinding或动态hostId，不能借此另写页面路径或加载清单。
 
@@ -66,11 +66,11 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File client/tools/build-remak
 
 隔离目录client/temp/remake-h5-project/client保持Creator工程结构，兄弟tools/config保留构建扩展所需相对路径；复制当前源资源、脚本、扩展、依赖和工具，不复制旧profiles覆盖统一选项。仅完成Creator构建和产物检查后才复制到client/build/remake-h5，旧验收目录不在准备阶段清空。日志在client/temp/remake-h5-build，prepared.json记录本次真实输入；产物mxzg-build.json记录源摘要、配置包和资源服务器，不能仅凭旧目录存在判定本次已成功。
 
-当前扩展应打印`config-package-artifact-v1 v1.8.1`及onBeforeBuild、onBeforeCompressSettings、onAfterBuild实际身份。稳定hooks.js每次重读build-hooks.cjs及源目录定位工具；before只读核验配置包、源表过滤与生成解码器，过期即拒绝，不在工作进程内生成尚未导入资源。after对所有Bundle执行配置包产物检查，再核对bootstrap与旧原图清理。包版本号或静态检查通过不能证明真实钩子执行，最终须核对本轮日志与实际输出；1.7.0仅配置前置核验以及更早bootstrap-preload-v1结论均只作历史，见[旧证据](validation/bundles-auto-build-20261111.json)。
+当前扩展应打印`config-package-artifact-v1 v1.8.1`及onBeforeBuild、onBeforeCompressSettings、onAfterBuild实际身份。稳定hooks.js每次重读build-hooks.cjs及源目录定位工具；before只读核验配置包、源表过滤与生成解码器，过期即拒绝，不在工作进程内生成尚未导入资源。after对所有Bundle执行配置包产物检查，再核对bootstrap与旧原图清理。包版本号或静态检查通过不能证明真实钩子执行，最终须核对本轮日志与实际输出；1.7.0仅配置前置核验以及更早bootstrap-preload-v1结论均只作历史，见旧证据。
 
 手动Creator任务继续沿用相同选项。首次使用新增固定钩子入口需完整退出Creator并重新打开工程；扩展重载可能保留旧构建工作进程。手动任务与隔离CLI都运行同一扩展，不能用未带扩展的旧隔离输出替代当前验收。
 
-扩展1.6.2在写settings前将bootstrap加入assets.preloadBundles（只准备元数据，不预载远程整包），构建后复读最终文件并补齐缺失。main有deps不代表引擎会自动预载这些包，不能等RemakeApp启动后再补。19:22初包曾因此失败，详细复验见[记录](validation/bundles-release-20261111.json)。
+扩展1.6.2在写settings前将bootstrap加入assets.preloadBundles（只准备元数据，不预载远程整包），构建后复读最终文件并补齐缺失。main有deps不代表引擎会自动预载这些包，不能等RemakeApp启动后再补。19:22初包曾因此失败，详细复验见记录。
 
 重新打开Creator让它导入迁移并识别所有Bundle。沿用Web手机端、竖屏、Remake场景；“包含的Bundles”选全部，bootstrap本地，其余沿用远程游戏资源配置；主包不要勾远程。资源服务器地址保持http://127.0.0.1:7460/。当前检查按关闭MD5缓存和调试模式的产物验证。
 
@@ -113,6 +113,6 @@ PrefabLoader 在最后一个实例销毁后开始计算预制体的闲置时间�
 
 ## 前批自然回收实测边界
 
-2026-11-11 使用当时的 120 秒策略实测，背包首次打开 10.5 ms，短期重开复用同一实例，耗时 3.7 ms。关闭 120,001 ms 后实例销毁，重开 7.3 ms。未预载的资料页模板约在 141.8 秒后回收，重开耗时 88.5 ms。当前 600 秒策略下的副本重进数据见[本机复验](validation/development-history-20261130.md#11-月-24-日的体验与性能复验)。
+2026-11-11 使用当时的 120 秒策略实测，背包首次打开 10.5 ms，短期重开复用同一实例，耗时 3.7 ms。关闭 120,001 ms 后实例销毁，重开 7.3 ms。未预载的资料页模板约在 141.8 秒后回收，重开耗时 88.5 ms。当前 600 秒策略下的副本重进数据见本机复验。
 
 上述时间是UIManager打开Promise；背包实例到期重开仍有按需角色骨骼等后续请求，英雄/挂机重开也不保证零下载。资源拥有者退出后可撤回引用，缓存条目消失不等于GPU或进程内存已立即降低；不能据此认定长期无泄漏。

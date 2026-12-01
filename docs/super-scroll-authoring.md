@@ -4,7 +4,7 @@
 
 ## 文件与节点
 
-英雄列表也采用同一规范：[HeroListView.prefab](../client/assets/bundles/module/hero/prefabs/HeroListView.prefab)内静态节点`Content/HeroBoard/spr_box/HeroScroll`的SuperScroll绑定`view/content`，view保存Mask，content保存SuperContent与HeroIconCellView Prefab。HeroBoard只保留静态容器和Widget；HeroListView直接读取唯一HeroRosterModel，默认四列、Cell自然尺寸96×104、间距12/8、左右边距60。普通刷新保留位置，元素筛选回到起点。[前批页面入口证据](validation/view-registration-list-review-20261111.json)属于虚拟化前的限定复验；本批51项、类型及三英雄/背包/850关/胜利奖励限定复验见[新证据](validation/virtual-list-resource-review-20261111.json)。
+英雄列表也采用同一规范：[HeroListView.prefab](../client/assets/bundles/module/hero/prefabs/HeroListView.prefab)内静态节点`Content/HeroBoard/spr_box/HeroScroll`的SuperScroll绑定`view/content`，view保存Mask，content保存SuperContent与HeroIconCellView Prefab。HeroBoard只保留静态容器和Widget；HeroListView直接读取唯一HeroRosterModel，默认四列、Cell自然尺寸96×104、间距12/8、左右边距60。普通刷新保留位置，元素筛选回到起点。前批页面入口证据属于虚拟化前的限定复验；本批51项、类型及三英雄/背包/850关/胜利奖励限定复验见新证据。
 
 - 滚动组件：[SuperScroll.ts](../client/assets/scripts/framework/ui/SuperScroll.ts)，磁盘位置 `G:\work\FsGame\Project\mxzg\client\assets\scripts\framework\ui\SuperScroll.ts`。
 - 内容组件：[SuperContent.ts](../client/assets/scripts/framework/ui/SuperContent.ts)，同目录。两个组件分别继承原生ScrollView、Layout；运行时虚拟模式由SuperContent按逻辑索引定位有限节点，手势、惯性和回弹继续用原生ScrollView，编辑器样板沿用原生Layout。
@@ -122,7 +122,7 @@ Cell在有限池内重绑到当前数据索引，换Prefab时重建。BagItemVie
 
 本批1000/10000条六种布局、锚点/Cell缩放、视口resize及滚动不重置惯性的专项和51项全量通过。本机850关首屏5个外层节点，真实纵向拖动、8次大跨度跳转后池保持7；横向拖动不误开，末关复用格选中正确物品，两页签重绑、关页正常；最终资源重载后再次到达850。背包四分类及独立详情、三英雄列表、真实第二关7项胜利奖励返回通过。后续集中验发布包；节点数约束不代表真机帧率或GPU内存结论，不恢复任何玩法。
 
-本节下方截图及[页面事件证据](validation/view-registration-list-review-20261111.json)、[8cb60507共享层证据](validation/shared-modal-widget-20261111.json)均属于本批虚拟化前的实现，保留历史范围，不作新节点池画面验收。当前结果与集中构建安排以[进度](development-progress.md)为准。
+本节下方截图及页面事件证据、8cb60507共享层证据均属于本批虚拟化前的实现，保留历史范围，不作新节点池画面验收。当前结果与集中构建安排以[进度](development-progress.md)为准。
 
 交付后请你亲手修改三列/间距/边距、打开/清理编辑器样例、换兼容 Cell，再保存预览、切页重开，确认字段易找且修改不被恢复。收到你的确认前，“人工维护体验”保持待验收。
 
@@ -130,12 +130,12 @@ Cell在有限池内重绑到当前数据索引，换Prefab时重建。BagItemVie
 
 默认四列、真实新账号库存，页面重开后：
 
-![背包默认四列](images/backpack-super-scroll.png)
+背包默认四列
 
 源 Prefab 临时三列、30/18 间距、24/24/18/26 边距，切页重开后（已恢复默认，仅作维护能力证据）：
 
-![源 Inspector 参数修改验证](images/backpack-super-scroll-probe.png)
+源 Inspector 参数修改验证
 
 独立浏览器的无业务数据夹具：编号卡片在 240×120 的 viewport 中排列，底部被 Mask 裁剪；这是运行技术夹具截图，不冒称为操作用户 Creator 编辑窗口的截图：
 
-![通用编号卡片与裁剪](images/super-content-neutral-grid.png)
+通用编号卡片与裁剪

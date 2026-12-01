@@ -55,8 +55,8 @@
 
 发布包的隔离入口、资源服务和构建要求见[Bundle维护说明](staged-resource-loading.md)。现有18081静态服务可以托管统一输出：携带独立测试参数时先核验前端build及配置产物身份，再核验随机后端kind/run，WS和凭证存储均使用本次独立实例；失败不转向日常账号。IsolatedSocketPreviewUtils与PREVIEW真/假两模式专项已通过，本批真实浏览器运行仍在独立环境继续核验，结论以当前进度最终记录为准。
 
-此前四类背包、英雄、布阵及主线闭环见[11-11运行证据](validation/bundles-final-review-20261111.json)，1.6.2自动钩子见[历史自动构建证据](validation/bundles-auto-build-20261111.json)；这些历史成果完整保留，不代替本轮压缩配置及新构建身份的运行验收。
+此前四类背包、英雄、布阵及主线闭环见11-11运行证据，1.6.2自动钩子见历史自动构建证据；这些历史成果完整保留，不代替本轮压缩配置及新构建身份的运行验收。
 
-2026-11-10曾在普通目录阶段验证2张背包原图、7张common原图的限定副本清理；这些删除口径已停止用于当前 Bundle 目录。原始证据保留在[背包去重](validation/bag-atlas-dedupe-20261110.json)、[旧自动钩子](validation/bag-build-hook-20261110.json)、[common去重](validation/common-dedupe-20261110.json)，不作为当前日常操作步骤。
+2026-11-10曾在普通目录阶段验证2张背包原图、7张common原图的限定副本清理；这些删除口径已停止用于当前 Bundle 目录。原始证据保留在背包去重、旧自动钩子、common去重，不作为当前日常操作步骤。
 
 机制参考：[Creator 3.8 自动图集说明](https://docs.cocos.com/creator/3.8/manual/zh/asset/auto-atlas.html)。

@@ -23,7 +23,7 @@
 
 ### 主线里程碑配置
 
-`GConfig.ChapterExtraReward` 来自 chapterextrareward.xlsx，随统一配置包提供目标、奖励预览与文案。ChapterMilestoneUtils 结合关卡进度和服务端 milestoneProgress 已领集合选择下一目标。领取由服务端核验资格、发奖并更新快照。[里程碑维护](main-chapter-milestone.md) · [原表与旧 Lua 核对](validation/chapter-milestone-legacy-audit-20261116.json)
+`GConfig.ChapterExtraReward` 来自 chapterextrareward.xlsx，随统一配置包提供目标、奖励预览与文案。ChapterMilestoneUtils 结合关卡进度和服务端 milestoneProgress 已领集合选择下一目标。领取由服务端核验资格、发奖并更新快照。[里程碑维护](main-chapter-milestone.md) · 原表与旧 Lua 核对
 
 ### 客户端压缩包与源表保留
 
@@ -48,19 +48,19 @@ node tools/generate_config_package.cjs --check
 
 构建扩展的配置检查入口为`config-package-artifact-v1`。构建后从同一manifest和原meta推导身份并扫描全部本地、远程Bundle，检查两份启动JSON、唯一bin及其内容版本，并拒绝源散表因依赖进入其他包。生成解码器的模块登记和依赖也会静态检查。构建前在普通Node子进程核验，兼容Creator构建线程。[配置包产物检查](../client/tools/config-package-build-check.cjs)
 
-2026-11-14上海19:54的新H5真实构建已通过三阶段钩子及18包检查：两张启动表、一份408,367字节bin、47份源表零副本。独立发布运行也已验证解包、GameConfig的49文件/20类型表，以及背包、英雄和二三关闭环，见[发布证据](validation/config-package-release-review-20261114.json)。静态build记录继续保留codecRuntimeVerified=false，浏览器证明单独记录，不将静态模块字符串检查冒充运行成功。两张启动表和引擎元数据仍分别请求；登录后一份bin不等于全流程只有一次HTTP请求。真实CDN和目标真机另验。
+2026-11-14上海19:54的新H5真实构建已通过三阶段钩子及18包检查：两张启动表、一份408,367字节bin、47份源表零副本。独立发布运行也已验证解包、GameConfig的49文件/20类型表，以及背包、英雄和二三关闭环，见发布证据。静态build记录继续保留codecRuntimeVerified=false，浏览器证明单独记录，不将静态模块字符串检查冒充运行成功。两张启动表和引擎元数据仍分别请求；登录后一份bin不等于全流程只有一次HTTP请求。真实CDN和目标真机另验。
 
-三类挂机活动的未标记gain_chance由tools/export_idle_rules.py定向读取原XLSX，输出backend/src/main/resources/gameplay/idle-activities.json，不恢复客户端活动表、不全局放开未标记列。三表实际sheet均为promotiondragonmarkdrops，按读取结果定位；0概率必须显式存在。工具默认同时检查基础和活动投影，--write统一更新；活动有独立版本，不改变基础idle-rules.json。该活动投影是服务端计算资源，不计入共享目录49份JSON，也不是额外预载清单，见[活动输入记录](validation/idle-activity-review-20261113.json)。
+三类挂机活动的未标记gain_chance由tools/export_idle_rules.py定向读取原XLSX，输出backend/src/main/resources/gameplay/idle-activities.json，不恢复客户端活动表、不全局放开未标记列。三表实际sheet均为promotiondragonmarkdrops，按读取结果定位；0概率必须显式存在。工具默认同时检查基础和活动投影，--write统一更新；活动有独立版本，不改变基础idle-rules.json。该活动投影是服务端计算资源，不计入共享目录49份JSON，也不是额外预载清单，见活动输入记录。
 
-同一服务端活动投影的controls读取016/034首期、持续、清理、间隔、循环及星期参数。016最大轮次取promotiondragonmarkdrops，034取promotionpve真实sheet（promotionpve.csv），不能因同为1就改用pvedrops；034首期保留9999，44无策划循环行。该控制维护增量不增加共享JSON或Maven表，基础idle-rules.json保持；044兑换配置由可信入口存验，不混入客户端清单。见[控制维护记录](validation/idle-activity-maintenance-review-20261113.json)。
+同一服务端活动投影的controls读取016/034首期、持续、清理、间隔、循环及星期参数。016最大轮次取promotiondragonmarkdrops，034取promotionpve真实sheet（promotionpve.csv），不能因同为1就改用pvedrops；034首期保留9999，44无策划循环行。该控制维护增量不增加共享JSON或Maven表，基础idle-rules.json保持；044兑换配置由可信入口存验，不混入客户端清单。见控制维护记录。
 
-普通挂机触发器与权重行在投影前显式按原idx升序，沿旧BaseExcelCache及DropGroupSysCache的构建顺序固定随机调用和累计权重区间，不依赖工作表当前行序。反转两个源rows的回归仍生成相同完整内容及版本；本批没有改变两份现有投影字节。完整纯计算还校验Input冻结的idleRulesVersion，拒绝与传入普通规则混版，见[装配验证](validation/idle-calculation-review-20261113.json)。
+普通挂机触发器与权重行在投影前显式按原idx升序，沿旧BaseExcelCache及DropGroupSysCache的构建顺序固定随机调用和累计权重区间，不依赖工作表当前行序。反转两个源rows的回归仍生成相同完整内容及版本；本批没有改变两份现有投影字节。完整纯计算还校验Input冻结的idleRulesVersion，拒绝与传入普通规则混版，见装配验证。
 
 ### 最小精灵的规则与展示派生
 
 tools/export_spirit_rules.py只恢复2000002闭包：定向读取runestype、runesability、runeskilltype，并引用item、heroskill和language的真实说明，生成后端`gameplay/spirit-rules.json`及共享目录`spirit-display.json`。默认同时检查两份结果，--write统一更新；客户端只得到能力/技能的只读说明，不接收随机权重或重新生成玩家属性。不要手改两份派生结果，也不全量恢复精灵旧表。
 
-SpiritDisplay引入时是第17张类型化表，曾由inventory配置组准备；四组入口已在本批退役，现在随完整配置包安装，不新增模块资源清单。V23实例的随机结果由服务端持久化，通过Snapshot.spirit_inventory传输，前端按实例key读取展示配置；缺展示配置明确提示，不生成假技能或退化成普通库存。32项合并配置/路径/活动/精灵检查及真实WS帧互通见[当批证据](validation/spirit-instance-review-20261113.json)。11-14专用SpiritInfoView批次当时为163份TS/33份Prefab/16包、共享JSON48和Maven32；这些是该批历史快照，不能互相替换或当作当前总数。
+SpiritDisplay引入时是第17张类型化表，曾由inventory配置组准备；四组入口已在本批退役，现在随完整配置包安装，不新增模块资源清单。V23实例的随机结果由服务端持久化，通过Snapshot.spirit_inventory传输，前端按实例key读取展示配置；缺展示配置明确提示，不生成假技能或退化成普通库存。32项合并配置/路径/活动/精灵检查及真实WS帧互通见当批证据。11-14专用SpiritInfoView批次当时为163份TS/33份Prefab/16包、共享JSON48和Maven32；这些是该批历史快照，不能互相替换或当作当前总数。
 
 展示闭包为4种能力、98项技能，392种全文组合检查通过；393×852独立H2本机预览实际检查8实例列表、两只不同属性/技能详情及关闭返回。上述是11-13通用详情的历史范围。11-14专用详情复用同一展示表，不新增映射清单；精确等级技能图及原图修正见[资源证据](validation/spirit-detail-assets-20261114.json)。392组合检查不等于98种技能逐项画面，也不替代发布包/MySQL验证。
 

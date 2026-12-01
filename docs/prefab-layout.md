@@ -9,11 +9,11 @@
 
 创造法阵的配方格复用英雄头像格的绘制，在 HeroCreationCellView 显示备料数量与颜色。修改格位间距时应保留该预制体根节点的 0.78 倍缩放，SuperContent 使用这个尺寸计算虚拟列表的格位。[法阵头像格](../client/assets/scripts/features/hero/ui/HeroCreationCellView.ts) · [列表维护](super-scroll-authoring.md)
 
-修改静态布局直接编辑对应完整Prefab，保留仍用资产UUID与绑定；背包、英雄及详情的背景/纸面/列表容器保存为静态节点，HeroBoard只保留容器和Widget。英雄、背包、产物说明及胜利奖励已统一列表事件；此前已精简未实现按钮及旧资源，不能沿用[更早页面证据](validation/view-registration-list-review-20261111.json)的哈希或截图签收后续实现。
+修改静态布局直接编辑对应完整Prefab，保留仍用资产UUID与绑定；背包、英雄及详情的背景/纸面/列表容器保存为静态节点，HeroBoard只保留容器和Widget。英雄、背包、产物说明及胜利奖励已统一列表事件；此前已精简未实现按钮及旧资源，不能沿用更早页面证据的哈希或截图签收后续实现。
 
 固定布局由Widget维护，ViewportScale按可用宽度统一缩放target，外根fitVisibleRoot只桥接LiveShell视口，不按页面或机型重排。SuperContent默认virtual=true、bufferLines=1，运行时逻辑总量与有限Cell节点池分开，原锚点/Cell正缩放保留；view/content局部缩放须1，祖先适配可用。数据/几何变化完整保位，滚动只换绑且不停止惯性；编辑器样板仍用原生Layout。旧ParchmentLayout、英雄组装链、页面壳及本批旧Campaign四份UI/PrefabLayout/Common*Shell样板链均退役。
 
-弹窗模态只在ViewSpec配置`{mask,closeOnOutside}`：省略不拦截、mask=false透明拦截、mask=true显示蒙版，是否空白关闭由closeOnOutside独立控制。UIManager共用一份动态节点，Prefab只在实际内容背景保留BlockInputEvents；布阵/结算原关闭流程、GM/技能台仅按钮关闭保持。三模式及相关页面的[8cb60507基线证据](validation/shared-modal-widget-20261111.json)保留原限定范围，不作为本批资源精简与虚拟化的画面验收。
+弹窗模态只在ViewSpec配置`{mask,closeOnOutside}`：省略不拦截、mask=false透明拦截、mask=true显示蒙版，是否空白关闭由closeOnOutside独立控制。UIManager共用一份动态节点，Prefab只在实际内容背景保留BlockInputEvents；布阵/结算原关闭流程、GM/技能台仅按钮关闭保持。三模式及相关页面的8cb60507基线证据保留原限定范围，不作为本批资源精简与虚拟化的画面验收。
 
 ## 当前弹窗打开与关闭归属（2026-11-16）
 
@@ -21,7 +21,7 @@
 
 切分类或切详情类型时，父页可调用`UIManager.closeChildren(this)`，只关闭当前仍归本页持有的子窗。父页关闭、子窗关闭和归属转交的登记由`BaseView.onViewClose`复用EventScope，支持提前解除，避免每次开详情积累父页监听；已关父页的迟到调用在接管前拒绝。同id在途打开只挂载一次，末次参数由框架提交，禁止在调用方`open(...).then(...)`里再次`runOpen`。页面只提交当前选择，不另建详情打开/重开链。
 
-需独立保留的弹层仍使用普通`open`。BattleDetailLayer独立于结算倒计时；它的关闭按钮和视口监听仅在`onBind`登记，`onOpen`只展示本场冻结名称、头像及统计，重复打开同实例不重绑静态监听。子节点可能先销毁时，退订检查原节点有效性。具体源码和检查边界见[叠窗生命周期记录](validation/overlay-lifecycle-review-20261116.json)；本机长断线和多次重连尚不能仅由结构检查推定通过，不改变领取等玩法的开放范围。
+需独立保留的弹层仍使用普通`open`。BattleDetailLayer独立于结算倒计时；它的关闭按钮和视口监听仅在`onBind`登记，`onOpen`只展示本场冻结名称、头像及统计，重复打开同实例不重绑静态监听。子节点可能先销毁时，退订检查原节点有效性。具体源码和检查边界见叠窗生命周期记录；本机长断线和多次重连尚不能仅由结构检查推定通过，不改变领取等玩法的开放范围。
 
 ## 历史画面与结构记录
 
@@ -48,7 +48,7 @@ CampaignView 在已有时间背景节点增加静态 Button 并绑定 idleClaimB
 Inspector：待负责人明确认可。已给出底板 X 0→1 保存→0 保存重开步骤，目前收到的仅“已刷新”；不代签。最终文件已核对恢复值。HeroInfoUpgradeLayer 仍是突破展示，不因本次普通升级而开放。
 
 
-2026-11-02 的基线包含 90 份 Prefab，后续目录迁移阶段曾为 100 份。当前准入与验收记录见页首。第 15 关领奖、英雄获得光效和第 16 关背景当时的预览见[阶段记录](validation/chapter-stage10-20-preview-20261117.json)。
+2026-11-02 的基线包含 90 份 Prefab，后续目录迁移阶段曾为 100 份。当前准入与验收记录见页首。第 15 关领奖、英雄获得光效和第 16 关背景当时的预览见阶段记录。
 
 ## 本批收尾范围（2026-11-02）
 

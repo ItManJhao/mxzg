@@ -10,7 +10,7 @@
 | [9004 正式服对照入口](https://meltia-jp-staging.funsgamex.com/jp/9004/index.html) | 使用负责人提供的测试会话核对布局、交互、动画与反馈 | 通用数值规则以源码、策划配置和已确认的决定为准 |
 | G:/游爱/trunk | 模块名称、明确方法、收包→更新数据→通知界面的阅读路径 | 不复制玩法、协议编号、Sproto、Laya 类或全局管理框架 |
 
-参考源码（相对 G:/游爱/trunk）：`src/game/main/model/SGModel.ts`、`src/game/main/controller/SGCtrl.ts`、`src/game/main/view/sg/SpiritGameMainView.ts`。SGModel 的 setData/setRecord、SGCtrl 的 onNotify 分发与明确业务方法、View 的 onShow/onHide 成对监听，是值得借鉴的可读性。mxzg 原源码路径和固定版本见 [架构核查](validation/architecture-review-20261102.md)。
+参考源码（相对 G:/游爱/trunk）：`src/game/main/model/SGModel.ts`、`src/game/main/controller/SGCtrl.ts`、`src/game/main/view/sg/SpiritGameMainView.ts`。SGModel 的 setData/setRecord、SGCtrl 的 onNotify 分发与明确业务方法、View 的 onShow/onHide 成对监听，是值得借鉴的可读性。mxzg 原源码路径和固定版本见 架构核查。
 
 ## 一次操作应当怎样读
 
@@ -41,9 +41,23 @@ MainChapterController 管理挑战、结算、战报、挂机及通关领奖。I
 
 ## 方法、排版与注释
 
-手写代码的文件头、方法、属性和构造依赖说明按[仓库约束](../AGENTS.md#注释与错误处理)执行。配置查询和展示转换可用静态工具。涉及订阅、网络请求、缓存或会话的对象使用实例，由实际拥有者负责初始化与释放。
+手写代码的文件头、方法、属性和构造依赖说明按[仓库约束](../AGENTS.md#注释简洁性与错误处理)执行。配置查询和展示转换可用静态工具。涉及订阅、网络请求、缓存或会话的对象使用实例，由实际拥有者负责初始化与释放。
 
 维护装备和材料选择页时，沿 View → Controller → Model 查找玩家操作。跨模块的通知在同一批次完成后读取最新状态。页面的关闭清理与账号的会话撤销分别验证。
+
+## 前端简洁与防护分工
+
+项目坚持**服务端强防护、客户端简洁可控**的分工，避免前端因过度防御变得冗长难读：
+
+| 维度 | 必须保留的防护底线 | 明确禁止的过度防护 / 样板膨胀 |
+| --- | --- | --- |
+| **服务端（权威边界）** | 参数合法性、数值范围、条件准入、防刷、事务原子性、持久幂等键、角色归属与并发锁全部由服务端严格校验。 | 不得因简化前端而放松任何服务端校验。 |
+| **前端通信与协议层** | 只校验信封版本、帧大小、Protobuf 解码成功、连接 ID 与当前登录角色归属；资产快照校验角色与版本号。 | **禁止**为自家服务端 Protobuf 回包再手写逐字段的范围、UUID、数组去重、业务不变量二次校验（不新增 `GameProtocolCodecUtils.validateXxx` 类业务字段校验）。 |
+| **前端 Controller** | 保持与游爱 `SGCtrl` 一致的直白链路：业务动作发请求 → `onNotify` 提交唯一 Model 并 `emit`；换号重置会话。 | **禁止**在各玩法 Controller 中复制粘贴整套 `inFlight` / `pending` / `reloadAfterReplay` 状态机，也禁止对底层已按 `frame.id` 关联的回包反复核对业务字段一致性；防连点与统一失败提示收口到 `BaseController` / `AccountOperations`。 |
+| **前端 View** | 展示态清晰可读；显示期事件、定时器与异步资源挂载统一纳入 `BaseView` 生命周期在 `onClose` 自动清理。 | **禁止**在每个 View 里手写十几行全字段非空 `throw`、重复实现 `bindClick`/`fitPanel`；优先复用 `BaseView` 公共方法。 |
+| **类型、不可变性与注释** | 用 TypeScript 静态类型与 `readonly` 约束数据结构；注释聚焦意图、状态归属与复杂边界。 | **禁止**在业务事件、局部渲染数据上滥用运行时 `Object.freeze`；**禁止**对 TS 类型已明确的内部数据反复做 `typeof` / `Number.isSafeInteger` / `Array.isArray` 判型；**禁止**为显而易见的一行逻辑写复述代码的冗长注释。 |
+
+既有历史模块按“触碰即顺手收敛、或按专项架构批次清理”推进，不因一条规范一次性大面积改动无关业务文件；**所有新增或重构的前端代码必须严格遵守本节约束。**
 
 ## 9377 前端框架在本项目的用法
 
@@ -163,4 +177,4 @@ UIManager打印“打开HeroInfoView”仍是框架层蓝色；HeroInfoView打�
 
 ## 战斗规则与验收资料
 
-本轮修改按实际涉及的关卡、技能和奖励验收。已确认的规则、现行问题和历次样本分别查[战斗控制](battle-controls.md)、[待复验问题](battle-known-issues.md)和[战斗实现与验收笔记](validation/battle-implementation-notes-202611.md)。
+本轮修改按实际涉及的关卡、技能和奖励验收。已确认的规则、现行问题和历次样本分别查[战斗控制](battle-controls.md)、[待复验问题](battle-known-issues.md)和战斗实现与验收笔记。

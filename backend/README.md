@@ -29,8 +29,8 @@
 - SessionSnapshotService 在角色锁内读取钱包、库存和持久版本，包含已接入的名册、阵容与穿戴状态。已开放的养成写操作和真实资产来源见[英雄维护契约](../docs/hero-lineup-contract.md)。
 - 业务用例在角色锁事务内改资产；RoleRepository/InventoryService 显式接入 AssetSyncService，写入前要求事务，同角色每事务递增一次版本，提交后发送 state.changed。
 - AssetSync自定义去重资源随独立事务挂起/恢复；提交后快照若回收期限物品，使用自己的revision与通知。通知异常不改变已提交结果，不阻断同次其他角色；不是重新发奖入口。
-- 钱包入账在真实角色行锁内分别精确相加金币/钻石，全部校验通过再单条更新；任一溢出不部分入账。当前75项关联及最后16项复验见[前置证据](../docs/validation/idle-settlement-prerequisites-review-20261113.json)，未运行MySQL或日常库。
-- SpiritInventoryService只在可信外层事务内逐件生成2000002；Snapshot统一携带schemaVersion=1的独立实例。普通库存和GM拒type8假堆叠，读取不生成实例，精灵养成未开放；本机 local 的挂机领取可通过可信事务发放该精灵。历史领域/通信证据见[精灵记录](../docs/validation/spirit-instance-review-20261113.json)，不代替本批事务验证。
+- 钱包入账在真实角色行锁内分别精确相加金币/钻石，全部校验通过再单条更新；任一溢出不部分入账。当前75项关联及最后16项复验见前置证据，未运行MySQL或日常库。
+- SpiritInventoryService只在可信外层事务内逐件生成2000002；Snapshot统一携带schemaVersion=1的独立实例。普通库存和GM拒type8假堆叠，读取不生成实例，精灵养成未开放；本机 local 的挂机领取可通过可信事务发放该精灵。历史领域/通信证据见精灵记录，不代替本批事务验证。
 - TavernPointService持有唯一冒险点余额，登录/恢复及state.changed统一提供余额与当前关卡上限；普通库存拒绝type11。共享发奖按冻结关卡上限接纳实际数量，GM走明确无上限的开发入口；初始点数不冒充本次奖励。
 - RewardGrantService只分发外层业务已核实的奖励，不负责领取资格或幂等。RewardFeedbackService在原成功回执保存后登记，事务提交后发送reward.granted；它不修改资产、不增加版本、不保存第二套发奖队列。通知丢失使用原业务回执恢复展示，不能重新发奖，详见[通用奖励反馈](../docs/reward-feedback.md)。
 - 回滚没有新版本/推送；发送失败不重新发奖，重连从数据库恢复完整状态。禁止新增资产 SQL 绕过同步出口。

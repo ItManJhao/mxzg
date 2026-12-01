@@ -64,7 +64,7 @@ BagApi、BagUpdateCoordinator、bindBagSession已删除；不保留背包查询�
 
 按 Protocol → AssetStateBinding → BagController.onNotify → onInventoryState → BagModel.replaceAll → BagEvent → BagView.refreshFromModel 阅读。账号协调在应用层，背包只接收已核验的状态。
 
-本模块手写源码已补齐文件头、函数、类属性、数据字段和界面绑定的中文说明。修改时同时更新作用、取值、设置/清理时机；Prefab 绑定为空的行为按方法说明判断，不以注释代替校验。
+本模块维护与后续新增玩法统一遵守[前端简洁与防护分工](development-conventions.md#前端简洁与防护分工)：保留会话隔离、版本快照和关窗清理底线，不再为自家 Protobuf 回包手写逐字段二次校验，不堆砌复述代码的逐字段注释或无意义 `Object.freeze`。
 
 - 服务端 Snapshot.revision 是持久资产版本；BagState.revision 是本地提交序号；BagItemView.revision 是异步贴图代次，三者不得混用。
 - BagAdd 表示“新增库存种类”，不能代替旧 5002 的获得弹窗/文字提示；首次同步不播放奖励。
@@ -126,7 +126,7 @@ Creator 控制台筛选 WS接收。日志显示协议含义、物品种类和 It
 
 SuperContent默认启用虚拟化、bufferLines=1，按完整库存投影计算content逻辑尺寸，只给视口和缓冲行分配有限Cell；ScrollView仍管理滚动、惯性与回弹。BagView监听RENDER_ITEM/SELECT_ITEM，onRender调用BagItemView.show只绘制，onSelect处理选中与独立详情，Cell不再保存页面回调。分类回起点、同分类保位及至少20槽/按四补齐仍是背包规则，虚拟池不修改库存。
 
-BagInfoView和SpiritInfoView均作为独立BaseView打开，Prefab只在实际面板内容保留BlockInputEvents；共享模态在各自@UIRegistry.view配置，UIManager只用一份节点。SpiritInfoView配置蒙版和空白关闭，不在Prefab另加全屏蒙版。BagView及专用详情布局归Widget与ViewportScale，外根fitVisibleRoot只桥接视口；列表view/content局部缩放须1，原Cell锚点与正缩放保留。refresh(index)只立即刷新可见条目，离屏条目进入视口时再画。前批51项、类型与四分类/独立详情/重开库存记录见[限定复验](validation/virtual-list-resource-review-20261111.json)，不能代替本轮专用精灵详情画面复验；当时20逻辑格少于可见容量，实际20节点，长列表上限另有千/万条夹具及850关配置覆盖，不冒充大库存实测。
+BagInfoView和SpiritInfoView均作为独立BaseView打开，Prefab只在实际面板内容保留BlockInputEvents；共享模态在各自@UIRegistry.view配置，UIManager只用一份节点。SpiritInfoView配置蒙版和空白关闭，不在Prefab另加全屏蒙版。BagView及专用详情布局归Widget与ViewportScale，外根fitVisibleRoot只桥接视口；列表view/content局部缩放须1，原Cell锚点与正缩放保留。refresh(index)只立即刷新可见条目，离屏条目进入视口时再画。前批51项、类型与四分类/独立详情/重开库存记录见限定复验，不能代替本轮专用精灵详情画面复验；当时20逻辑格少于可见容量，实际20节点，长列表上限另有千/万条夹具及850关配置覆盖，不冒充大库存实测。
 
 ## 旧协议还原清单
 

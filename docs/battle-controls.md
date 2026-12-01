@@ -1,6 +1,6 @@
 # 主线播放控制与结算展示
 
-更新：2026-11-09。当前范围见[开发进度](development-progress.md)，本批验证见[验收记录](validation/main-chapter-controls-20261109.json)。
+更新：2026-11-09。当前范围见[开发进度](development-progress.md)，本批验证见验收记录。
 
 ## 旧规则依据
 

@@ -58,7 +58,7 @@ HeroInfoView 以实际英雄实例打开。培养页签与材料、宝石、神�
 
 日服 `HeroListLayer.lua` 使用 `spine/act` 的 `act` 循环与原气泡资源。HeroListView 复用同一骨骼、资源池和颜色标签转换，位置、字号和宽度保存在 Prefab。定位 Widget 置于独立锚点，骨骼加载时改变自身尺寸也可保持原位置。切换元素只刷新列表，看板随页面关闭清理。
 
-对白来自原 `herobagjump.xlsx` 中的唯一当前配置，正文和按钮语言分别为 `3603` 和 `3602`。随登录后的 GameConfig 包加载。旧版点击指向特权面板的每日礼包页，当前入口使用统一飘字提示未开放。[正式服名册画面](images/official-hero-list-20261103.png)
+对白来自原 `herobagjump.xlsx` 中的唯一当前配置，正文和按钮语言分别为 `3603` 和 `3602`。随登录后的 GameConfig 包加载。旧版点击指向特权面板的每日礼包页，当前入口使用统一飘字提示未开放。正式服名册画面
 
 ## 英雄图鉴
 
@@ -72,7 +72,7 @@ HeroInfoView 以实际英雄实例打开。培养页签与材料、宝石、神�
 
 服务端 `HeroEquipmentService` 持有当前角色资产锁。穿戴从已同步的库存记录扣除一件，替换或卸下的装备退回背包。`game_equipment` 保留槽位记录和附魂等级，V37 增加穿戴状态及幂等回执；数据、资产版本、快照推送在同一事务协调。相同请求重放原结果，单件卸下核对槽位及当时的装备模板。面板、个人战力和主线输入共用已恢复的装备及套装来源。[通信契约](network-contract.md) · [后端事务](../backend/src/main/java/com/funsgamex/mxzg/hero/HeroEquipmentService.java)
 
-日服英雄详情依据 `jp-overlay/src/layer/heroinfo/HeroInfoLayer.lua`、`JpHeroPortrait.lua` 和正式服存档截图。当前把正式服映射实际引用的 115 张全身图收录在英雄 Bundle 内，由 `HeroPortraitUtils` 按星级和进化分支选择，缺图时沿用 Spine。培养栏复用旧页签、强化印记和技能角标。属性窗展示当前服务器同步的数值，附魂技能等未接入的面板来源继续由快照标识。[正式服外观](images/official-hero-info-20261103.png) · [立绘导入工具](../client/tools/import_hero_portraits.py)
+日服英雄详情依据 `jp-overlay/src/layer/heroinfo/HeroInfoLayer.lua`、`JpHeroPortrait.lua` 和正式服存档截图。当前把正式服映射实际引用的 115 张全身图收录在英雄 Bundle 内，由 `HeroPortraitUtils` 按星级和进化分支选择，缺图时沿用 Spine。培养栏复用旧页签、强化印记和技能角标。属性窗展示当前服务器同步的数值，附魂技能等未接入的面板来源继续由快照标识。正式服外观 · [立绘导入工具](../client/tools/import_hero_portraits.py)
 
 人工修改从对应 View 的 @UIRegistry.view 进入模块 Controller。英雄普通召唤由 HeroRosterController 收发，布阵由 FormationController 收发，普通升级由 HeroLevelController 收发。会话隔离由 GameSocketClient 与 AccountController 统一负责。
 
@@ -88,4 +88,4 @@ HeroInfoView 以实际英雄实例打开。培养页签与材料、宝石、神�
 
 ## 历史合同与规则核查
 
-早期 HTTP 合同、阵容迁移、战斗规则核对与截图按原日期保存在[历史核查记录](validation/hero-lineup-history.md)。
+早期 HTTP 合同、阵容迁移、战斗规则核对与截图按原日期保存在历史核查记录。

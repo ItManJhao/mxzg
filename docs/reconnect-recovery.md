@@ -78,7 +78,7 @@
 3. 冷登录先到主城。只在首次打开主线页且首包仍有当前待结算编号时，才按该编号结算。其实际基础量和附赠由通用奖励窗展示一次，和正常胜利页的归属互斥。已提交且服务端已清待结算时，冷首包会恢复真实资产，应用没有原编号和历史展示内容。
 4. 通用奖励已排队但未显示时，可以通过原入口重试展示。开窗成功才确认展示，关页清理本页视觉状态，重复快照及通用奖励通知不会再开同一结果。
 
-`ChapterReceipt.actual` 保存新结算的实际发放及升级附赠，老回执缺明细时展示原 `rewards`。第15关里程碑是独立领取，直接用真实回包交付通用奖励。[旧源码审计](validation/chapter-reward-legacy-audit-20261116.json)及[原首次进入验收](validation/chapter-reward-preview-20261116.json)
+`ChapterReceipt.actual` 保存新结算的实际发放及升级附赠，老回执缺明细时展示原 `rewards`。第15关里程碑是独立领取，直接用真实回包交付通用奖励。旧源码审计及原首次进入验收
 
 ## 布阵保存
 
@@ -92,7 +92,7 @@
 
 ## 历史检查记录
 
-以下为2026-11-16各批次的原实现证据。历史记录中的定向故障注入、主动鉴权、重试同步或自动取原回执描述的是当时版本。当前提交和分支以 Git 为准。各批次的真实浏览器、控制台与测试范围分开记录，实际 OS 切后台、小时级离线、真机、MySQL、APP、微信及崩溃断电未在该矩阵验收。[旧方案审计](validation/reconnect-recovery-audit-20261116.json)、[历史首次进入专项](validation/chapter-entry-recovery-review-20261116.json)及[历史双确认专项](validation/battle-settlement-review-20261116.json)
+以下为2026-11-16各批次的原实现证据。历史记录中的定向故障注入、主动鉴权、重试同步或自动取原回执描述的是当时版本。当前提交和分支以 Git 为准。各批次的真实浏览器、控制台与测试范围分开记录，实际 OS 切后台、小时级离线、真机、MySQL、APP、微信及崩溃断电未在该矩阵验收。旧方案审计、历史首次进入专项及历史双确认专项
 
 ### 统计与详情叠窗检查
 
@@ -113,11 +113,11 @@ Creator本机预览连接随机独立内存H2、真实WS＋Protobuf。浏览器C
 | 背包900102详情上叠当前真实战报统计 | BagInfoView为Comp.12435，上层统计为Comp.12511；离线97.5371秒后恢复，再三次Socket重连，两窗实例及内容均不变，共享modalNodes始终1。关上层统计后下层详情保留；用现有UI导航进入英雄，Bag父页关闭后子详情及意图均清空 | 上层统计使用既有UIManager入口传同一真实冻结报表进行调试调用，不代表新增业务按钮或伪造资产 |
 | 英雄详情内打开实际技能说明 | 实际按钮点击后，再重复CLICK两次及三次Socket重连，仍是HeroSkillView Comp.13207。全局事件listeners=3、targets=3不增长；返回英雄列表关闭父页后，resident/opening/pending/意图/modalActive均为0 | 技能内容来自当前真实英雄与既有配置，只检查显示与关闭，不开放升级或其他养成 |
 
-从第一次离线开始计数，鉴权回包共11次，即两次离线后的自然恢复及三组共九次主动重连；该区间challenge、claim、新结算页和通用奖励窗打开均为0，没有重复发奖/结果展示。离线期间记录20条预期挂机遇敌NOT_READY警告，约每6秒一次，没有清理错误；不将其写成全程零告警。对应[统计恢复截图](images/overlay-statistics-reconnected-20261116.jpg)、[详情叠窗截图](images/overlay-stack-reconnected-20261116.jpg)、[技能恢复截图](images/overlay-skill-reconnected-20261116.jpg)，完整实例、计时和计数见[本机证据](validation/overlay-lifecycle-preview-20261116.json)。
+从第一次离线开始计数，鉴权回包共11次，即两次离线后的自然恢复及三组共九次主动重连；该区间challenge、claim、新结算页和通用奖励窗打开均为0，没有重复发奖/结果展示。离线期间记录20条预期挂机遇敌NOT_READY警告，约每6秒一次，没有清理错误；不将其写成全程零告警。对应统计恢复截图、详情叠窗截图、技能恢复截图，完整实例、计时和计数见本机证据。
 
 #### 专项结果、编译范围和未完成项
 
-最终十五套相关专项及严格Creator类型通过；overlay-lifecycle为10/10，page-lifecycle-recovery为9/9，后者新增两组连续三次BUSY鉴权失败后恢复。针对同步onOpen关闭的第十组反例，临时编译输入移除waitResidentReady入口保护后按预期失败，工作区源码没有回退。详情归属转交、同id末次参数、旧失败不清新选择、加载失败后解除父登记、节点先销毁、迟到图片与重复打开等受控分支和实际浏览器主路径分别记录，见[最终检查记录](validation/overlay-lifecycle-review-20261116.json)。
+最终十五套相关专项及严格Creator类型通过；overlay-lifecycle为10/10，page-lifecycle-recovery为9/9，后者新增两组连续三次BUSY鉴权失败后恢复。针对同步onOpen关闭的第十组反例，临时编译输入移除waitResidentReady入口保护后按预期失败，工作区源码没有回退。详情归属转交、同id末次参数、旧失败不清新选择、加载失败后解除父登记、节点先销毁、迟到图片与重复打开等受控分支和实际浏览器主路径分别记录，见最终检查记录。
 
 该叠窗批次唯一一次刷新后的Creator编译包含openChild、closeChildren及“已关闭owner在转交前拒绝”，实际浏览器证明以上主路径。同步onOpen关闭ready保护在该批次写入更晚，最后重载的编译特征仍为false，因此当时仅记录专项通过。这一历史范围不修改；后续主线奖励批次已读到保护为true并完成正常/冷恢复关闭链限定复验，不能将其混写成原长断线矩阵已按新源码全部重跑。
 
@@ -125,7 +125,7 @@ Creator本机预览连接随机独立内存H2、真实WS＋Protobuf。浏览器C
 
 ### 前批页面切换与前后台矩阵
 
-Creator本机预览连接独立内存H2及真实WS＋Protobuf，沿用既有页面、原回执和唯一快照。各组分别记录请求与窗口数，不把第一关的历史结算和第二关冷恢复混为同一次操作。完整原编号、实例标识及计数见[本机记录](validation/page-lifecycle-preview-20261116.json)。
+Creator本机预览连接独立内存H2及真实WS＋Protobuf，沿用既有页面、原回执和唯一快照。各组分别记录请求与窗口数，不把第一关的历史结算和第二关冷恢复混为同一次操作。完整原编号、实例标识及计数见本机记录。
 
 | 本机场景 | 实际结果 | 本组边界 |
 |---|---|---|
@@ -136,9 +136,9 @@ Creator本机预览连接独立内存H2及真实WS＋Protobuf，沿用既有页�
 
 第三组胜利页打开后立即重复hide/show，返回前台仍为同一结果实例；再把该真实鉴权首包经既有onReady回调重复交付三次，没有新claim或第二次开窗。第四组反馈重放使用真实RewardBinding.restore并保留原回执内容；实时reward.granted重复事件另由通信组合专项覆盖，两种证据分开记录。
 
-[草稿保留画面](images/page-recovery-draft-20261116.jpg)、[待确认结算画面](images/page-recovery-settlement-pending-20261116.jpg)及[通用奖励画面](images/page-recovery-reward-20261116.jpg)分别对应本批检查过程，不替代完整计数和实例证据。
+草稿保留画面、待确认结算画面及通用奖励画面分别对应本批检查过程，不替代完整计数和实例证据。
 
-本批新增page-lifecycle-recovery七组通信组合：真实GameSocketClient、AccountService交付、AssetStateBinding与生产Controller共同处理重复hide/show、无ACK保存中断（提交前/已提交）、ACK后鉴权被再次hide、无回执结算中断、结算回执后的鉴权中断和反馈去重。其Socket替身只控制真实Protobuf信封的交付顺序，不复刻业务计算或数据库事务；页面宿主可用性单独控制，不在hide中另改ready。反馈组合只证明原RewardController/Model队列去重，实际RewardBinding归属、onPresented和真实窗口收口由本机第四组及原装配专项证明。新增真实Prefab检查另覆盖未保存草稿的站位、选择和元素筛选在同版本名册提交及重复通知后不变，零保存/鉴权；关闭重开回权威站位，旧submitted不复活。含上述检查在内十套相关专项及严格类型通过，见[本批检查记录](validation/page-lifecycle-review-20261116.json)。
+本批新增page-lifecycle-recovery七组通信组合：真实GameSocketClient、AccountService交付、AssetStateBinding与生产Controller共同处理重复hide/show、无ACK保存中断（提交前/已提交）、ACK后鉴权被再次hide、无回执结算中断、结算回执后的鉴权中断和反馈去重。其Socket替身只控制真实Protobuf信封的交付顺序，不复刻业务计算或数据库事务；页面宿主可用性单独控制，不在hide中另改ready。反馈组合只证明原RewardController/Model队列去重，实际RewardBinding归属、onPresented和真实窗口收口由本机第四组及原装配专项证明。新增真实Prefab检查另覆盖未保存草稿的站位、选择和元素筛选在同版本名册提交及重复通知后不变，零保存/鉴权；关闭重开回权威站位，旧submitted不复活。含上述检查在内十套相关专项及严格类型通过，见本批检查记录。
 
 自有独立测试进程PID5720已核归属停止，故障探针和监听已还原。本批没有修改业务、协议、Prefab或Java，没有重跑Maven、集中构建、提交、推送或合并main；领取入口及日常开关继续关闭。
 
@@ -148,15 +148,15 @@ Creator本机预览连接独立内存H2及真实WS＋Protobuf，沿用既有页�
 
 formation-recovery专项26/26及原formation-state、formation-view专项通过。已覆盖ACK/统一状态两种先后顺序、失败及旧首包、每轮一次鉴权、同步回调重入、重复点击合并、原编号和参数保留、ACK后的同步重试不再保存、页面编辑锁定、关页与刷新在途重开，以及换号、退出、同角色重登后的旧续段隔离。真实Prefab专项还核对“重试同步”可用和真正双确认后只继续一次出战。
 
-Creator本机预览连接独立内存H2及真实WS＋Protobuf，第二轮把原版本2的站位3改至2，在GameSocketClient.onState交付边界仅丢弃一条真实state.changed版本3，不修改请求、权威Model或服务端数据。ACK版本3到达时本地权威阵容仍为2，pending保留；随后一次session.authenticate首包使权威阵容达到3，ACK与pending清空，busy=false。该故障轮仅一条保存回包、一次鉴权、一次战场和一次胜利页打开，warn/error为0；探针已还原。证据见[布阵确认本机记录](validation/formation-confirm-preview-20261116.json)、[恢复后画面](images/formation-confirm-recovered-20261116.jpg)。第一轮版本1→2仅属于准备和正常保存路径，不计作缺推送故障证据。
+Creator本机预览连接独立内存H2及真实WS＋Protobuf，第二轮把原版本2的站位3改至2，在GameSocketClient.onState交付边界仅丢弃一条真实state.changed版本3，不修改请求、权威Model或服务端数据。ACK版本3到达时本地权威阵容仍为2，pending保留；随后一次session.authenticate首包使权威阵容达到3，ACK与pending清空，busy=false。该故障轮仅一条保存回包、一次鉴权、一次战场和一次胜利页打开，warn/error为0；探针已还原。证据见布阵确认本机记录、恢复后画面。第一轮版本1→2仅属于准备和正常保存路径，不计作缺推送故障证据。
 
 本机复验仅覆盖应用交付边界单条推送缺失，不等同于实际网络丢包。鉴权失败、旧首包、并发重试、关页重开及身份切换组合仍仅由专项覆盖，未完成真机、MySQL、实际OS后台、APP/微信或进程崩溃验证。下列首次进入和主线双确认记录保持各自原验收范围。领取入口及日常开关继续关闭，没有集中构建、提交、推送或合并main。
 
 ### 前阶段首次进入验证
 
-新增入口专项22/22，奖励装配专项21/21（新增9组、原12组保留）；相关客户端回归及严格类型见[本批记录](validation/chapter-entry-recovery-review-20261116.json)。已覆盖冷候选、暖状态排除、实际View路由、双确认、反馈入队/真正展示、原队首重试、空结果、投影失败和旧作用域迟到。
+新增入口专项22/22，奖励装配专项21/21（新增9组、原12组保留）；相关客户端回归及严格类型见本批记录。已覆盖冷候选、暖状态排除、实际View路由、双确认、反馈入队/真正展示、原队首重试、空结果、投影失败和旧作用域迟到。
 
-Creator独立内存H2/真实WS中，真实挑战保存battleId后立即重载：首包pending原编号/版本4；登录及主城停留时没有claim，队列为空。首次进入主线页才一次claim，原回执与快照同为5，只打开一个RewardView；该恢复阶段零新挑战、零chapter.replay、零战场/胜利页。空白关闭后回主城再进入，版本5、acceptedCount=1均不变。随后正常第二关仍以battle归属开ChapterEndView，版本7，通用队列仍只接纳前一笔；无新warn/error，独立服已停。见[真实重载记录](validation/chapter-entry-preview-20261116.json)。
+Creator独立内存H2/真实WS中，真实挑战保存battleId后立即重载：首包pending原编号/版本4；登录及主城停留时没有claim，队列为空。首次进入主线页才一次claim，原回执与快照同为5，只打开一个RewardView；该恢复阶段零新挑战、零chapter.replay、零战场/胜利页。空白关闭后回主城再进入，版本5、acceptedCount=1均不变。随后正常第二关仍以battle归属开ChapterEndView，版本7，通用队列仍只接纳前一笔；无新warn/error，独立服已停。见真实重载记录。
 
 本批未修改Java或协议，后端复用前批已编译的独立宿主，未重跑Maven。没有执行或验收新的集中发布包；预览失败重试/换号/单独丢包由专项覆盖，不冒充Creator故障注入。真机、MySQL、实际OS后台、APP/微信、崩溃断电及其他页面恢复仍未完成；领取入口及日常开关继续关闭，未提交推送。
 
