@@ -1,4 +1,7 @@
-/** 账号会话服务：统一登录、恢复和失效处理；失效后仅保留本次应用内的账号提示，不保留授权。 */
+/**
+ * 账号会话服务：统一登录、恢复、失效和退出。
+ * 最近使用的开发账号名只用于登录页预填，令牌仍由服务端校验。
+ */
 import { EventDispatcher } from "../../framework/EventDispatcher";
 import type { GameFrame } from "../../platform/GameProtocolCodecUtils";
 import { SessionChanged } from "../../framework/SessionChanged";
@@ -9,11 +12,21 @@ import type { AccountGateway, AccountSession, LoginResult } from "./AccountApi";
 import { SocketFailure } from "../../platform/GameSocketClient";
 
 export interface SessionStore {
+    /** 读取当前浏览器存储中的登录凭证。 */
     read(): AccountSession | null;
 
-    write(session: AccountSession): void;
+    /** 恢复旧凭证时传原令牌，浏览器已保存其他令牌则跳过本次写入。 */
+    write(session: AccountSession, expectedToken?: string): void;
 
-    clear(): void;
+    /** 自动失效时只清对应令牌。省略令牌表示用户主动清理。 */
+    clear(expectedToken?: string): void;
+
+    /** 读取当前开发入口最近登录的账号名。 */
+    readAccount?(): string | null;
+    /** 保存已验证的账号名，供下次打开登录页预填。 */
+    writeAccount?(account: string): void;
+    /** 用户主动清除本机会话时一并删除账号提示。 */
+    clearAccount?(): void;
 }
 
 
@@ -26,15 +39,29 @@ export class AccountController {
     private disposed = false;
     /** 已接纳的登录凭证，退出或失效时清空。 */
     private session: AccountSession | null = null;
-    private expiredAccount = "";
+    /** 当前页可预填的开发账号名，主动清除本机会话时置空。 */
+    private rememberedAccount = "";
 
+    /**
+     * 初始化本次应用的账号会话和登录页预填。
+     * @param model 持有已同步的角色与登录状态。
+     * @param api 校验登录、恢复和业务调用的账号通道。
+     * @param store 保存当前开发入口的凭证和最近账号。
+     * @param now 返回用于本地检查令牌有效期的 Unix 毫秒。
+     */
     constructor(private readonly model: AccountModel, private readonly api: AccountGateway,
         private readonly store: SessionStore, private readonly now: () => number = Date.now) {
+        this.safely(() => {
+            const account = this.store.readAccount?.();
+            if (account && /^[a-z0-9_-]{3,32}$/.test(account)) {
+                this.rememberedAccount = account;
+            }
+        });
     }
 
-    /** 返回当前身份或失效前的账号，供重建的登录页面预填；该提示不授予访问权限。 */
+    /** 返回实际登录账号或最近使用的账号名，供登录页预填。 */
     get accountName(): string {
-        return this.session?.account || this.model.snapshot.role?.nickname || this.expiredAccount;
+        return this.session?.account || this.rememberedAccount;
     }
 
     /** 当前是否持有登录凭证，角色资料仍可能在恢复中。 */
@@ -114,7 +141,7 @@ export class AccountController {
         }
     }
 
-    /** 恢复签发实例的凭证；旧共享服凭证由首包确认归属后升级，临时网络失败可重试。 */
+    /** 恢复签发实例的凭证；临时失败可重试，失效时仍可预填缓存的开发账号名。 */
     async restore(): Promise<boolean> {
         if (this.disposed) {
             return false;
@@ -125,16 +152,15 @@ export class AccountController {
             session = session || this.store.read();
             if (session) session = AccountApi.readSession(session);
         } catch {
-            this.safely(() => this.store.clear());
             session = null;
         }
         if (!session) {
-            this.logout();
+            this.invalidate("");
             return false;
         }
-        this.expiredAccount = session.account || "";
+        this.rememberAccount(session.account, true);
         if (Date.parse(session.expiresAt) <= this.now()) {
-            this.expire();
+            this.expire(session.accessToken);
             return false;
         }
         this.model.replace({ busy: true, role: null, error: "" });
@@ -148,24 +174,28 @@ export class AccountController {
                 }
                 session = { ...session, route };
             }
-            return this.accept({ session, role }, operation);
+            return this.accept({ session, role }, operation, session.accessToken);
         } catch (error) {
             if (operation !== this.operation) return false;
             if (this.isUnauthorized(error)) {
                 this.session = null;
-                this.api.disconnect?.();
-                this.safely(() => this.store.clear());
+                if (error.code !== "SESSION_REPLACED") {
+                    const rejectedToken = session.accessToken;
+                    this.safely(() => this.store.clear(rejectedToken));
+                }
             }
             return this.fail(operation, error);
         }
     }
 
-    /** 主动退出时清除账号提示，允许用户明确选择其他身份。 */
+    /** 主动退出时清除本机会话和账号提示。 */
     logout(): void {
         if (this.disposed) {
             return;
         }
-        this.expiredAccount = "";
+        this.rememberedAccount = "";
+        this.safely(() => this.store.clear());
+        this.safely(() => this.store.clearAccount?.());
         this.invalidate("");
     }
 
@@ -181,19 +211,20 @@ export class AccountController {
         this.api.disconnect?.();
     }
 
-    /** 顶号事件只撤销其对应的当前令牌，旧连接通知不能影响新账号。 */
-    rejectSession(token: string, message: string): void {
+    /** 结束当前被拒连接。顶号可能由另一个页面使用同一有效令牌恢复，不能删除其缓存。 */
+    rejectSession(token: string, message: string, code = "UNAUTHENTICATED"): void {
         if (this.session?.accessToken !== token) return;
-        this.expiredAccount = this.accountName;
-        this.invalidate(message);
+        this.invalidate(message, code === "SESSION_REPLACED" ? undefined : token);
     }
 
-    /** 结束当前账号及传输任务，先清身份再通知页面与模块。 */
-    private invalidate(error: string): void {
+    /** 结束本页会话；有明确失效的令牌时，再清除浏览器中的对应记录。 */
+    private invalidate(error: string, rejectedToken?: string): void {
         this.operation++;
         this.session = null;
         this.api.disconnect?.();
-        this.safely(() => this.store.clear());
+        if (rejectedToken) {
+            this.safely(() => this.store.clear(rejectedToken));
+        }
         this.model.replace({ busy: false, role: null, error });
     }
 
@@ -205,7 +236,7 @@ export class AccountController {
             throw new SessionChanged();
         }
         if (Date.parse(session.expiresAt) <= this.now()) {
-            this.expire();
+            this.expire(session.accessToken);
             throw new SocketFailure("UNAUTHENTICATED", "登录已失效，请重新登录");
         }
         const current = () => operation === this.operation && session === this.session;
@@ -224,7 +255,13 @@ export class AccountController {
         } catch (error) {
             // 切号期间才返回的鉴权错误只能结束原操作。
             if (!current()) throw new SessionChanged();
-            if (this.isUnauthorized(error)) this.expire();
+            if (this.isUnauthorized(error)) {
+                if (error.code === "SESSION_REPLACED") {
+                    this.invalidate(error.message);
+                } else {
+                    this.expire(session.accessToken);
+                }
+            }
             throw error;
         }
     }
@@ -264,18 +301,30 @@ export class AccountController {
     }
 
     /** 长连接身份失效语义，网络超时不触发账号清理。 */
-    private isUnauthorized(error: unknown): boolean {
+    private isUnauthorized(error: unknown): error is SocketFailure {
         return error instanceof SocketFailure && error.unauthorized;
     }
 
-    /** 清除令牌之前记住账号，避免登录页面重建后误用 Prefab 的默认账号。 */
-    private expire(): void {
-        this.expiredAccount = this.accountName;
-        this.invalidate("登录已失效，请重新登录");
+    /** 已过期的令牌仅从所属会话清除，登录页保留最近成功登录的账号。 */
+    private expire(token: string): void {
+        this.invalidate("登录已失效，请重新登录", token);
     }
 
-    /** 首包和模块数据在同一批次提交。校验失败时先撤销试用中的凭证和角色，再通知订阅者。 */
-    private accept(result: LoginResult, operation: number): boolean {
+    /** 登录成功后保存账号名。冷启动迁移旧缓存时只填尚未保存的账号提示。 */
+    private rememberAccount(account: string | undefined, restoring: boolean): void {
+        if (!account) {
+            return;
+        }
+        this.rememberedAccount = account;
+        this.safely(() => {
+            if (!restoring || !this.store.readAccount?.()) {
+                this.store.writeAccount?.(account);
+            }
+        });
+    }
+
+    /** 首包和模块数据在同一批次提交；恢复时只更新仍为原令牌的持久记录。 */
+    private accept(result: LoginResult, operation: number, restoredToken?: string): boolean {
         EventDispatcher.batchNotifications(() => {
             try {
                 // 各模块提交首包时需要当前角色，订阅者在批次结束后才能看到最终结果。
@@ -286,12 +335,15 @@ export class AccountController {
                     this.onInitialized?.(frame);
                 }
                 if (operation === this.operation) {
-                    this.safely(() => this.store.write(result.session));
+                    this.rememberAccount(result.session.account, restoredToken !== undefined);
+                    this.safely(() => this.store.write(result.session, restoredToken));
                 }
             } catch (error) {
                 if (operation === this.operation) {
                     this.session = null;
-                    this.safely(() => this.store.clear());
+                    if (restoredToken) {
+                        this.safely(() => this.store.clear(restoredToken));
+                    }
                     this.fail(operation, error);
                 }
             }
@@ -312,6 +364,7 @@ export class AccountController {
         return false;
     }
 
+    /** 本地存储不可用时仍保留已接纳的在线状态。 */
     private safely(action: () => void): void {
         try {
             action();

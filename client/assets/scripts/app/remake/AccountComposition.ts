@@ -16,8 +16,11 @@ import { GameProtocolLogUtils } from "../../platform/GameProtocolLogUtils";
 import {GameSocketClient} from "../../platform/GameSocketClient";
 import { IsolatedSocketPreviewUtils } from "./IsolatedSocketPreviewUtils";
 
-/** 开发身份存储键保持原值，不改变现有登录行为。 */
+/** 开发令牌继续使用旧存储键，兼容已保存的会话。 */
 const SESSION_KEY = "mxzg.remake.developmentSession";
+
+/** 最近账号名按当前目录入口隔离，令牌失效时可独立保留。 */
+const ACCOUNT_HINT_PREFIX = "mxzg.remake.lastDevelopmentAccount:";
 
 /** 同一次应用启动共用的账号、连接与选服服务。 */
 export interface ApplicationAccount {
@@ -67,20 +70,43 @@ export class AccountComposition {
         }
         const servers = new ServerSelectionController(socket, id => storage.setItem("mxzg.remake.selectedServer", id), savedServer);
         const api = new AccountApi(socket, id => servers.socketUrlFor(id));
+        const accountKey = ACCOUNT_HINT_PREFIX + socket.directoryUrl;
+        /** 丢弃格式损坏的凭证，仅在存储仍是同一记录时清理。 */
+        const readStoredSession = () => {
+            const saved = storage.getItem(SESSION_KEY);
+            if (!saved) {
+                return null;
+            }
+            try {
+                return AccountApi.readSession(JSON.parse(saved));
+            } catch {
+                if (storage.getItem(SESSION_KEY) === saved) {
+                    storage.removeItem(SESSION_KEY);
+                }
+                return null;
+            }
+        };
         const controller = new AccountController(model, api, {
             read: () => {
-                const saved = storage.getItem(SESSION_KEY);
-                if (!saved) {
-                    return null;
-                }
-                const session = AccountApi.readSession(JSON.parse(saved));
-                if (!session.route && !AccountComposition.canRestoreLegacySession(connection.socketUrl)) {
+                const session = readStoredSession();
+                if (session && !session.route && !AccountComposition.canRestoreLegacySession(connection.socketUrl)) {
                     return null;
                 }
                 return session;
             },
-            write: session => storage.setItem(SESSION_KEY, JSON.stringify(session)),
-            clear: () => storage.removeItem(SESSION_KEY),
+            write: (session, expectedToken) => {
+                if (expectedToken === undefined || readStoredSession()?.accessToken === expectedToken) {
+                    storage.setItem(SESSION_KEY, JSON.stringify(session));
+                }
+            },
+            clear: expectedToken => {
+                if (expectedToken === undefined || readStoredSession()?.accessToken === expectedToken) {
+                    storage.removeItem(SESSION_KEY);
+                }
+            },
+            readAccount: () => storage.getItem(accountKey),
+            writeAccount: name => storage.setItem(accountKey, name),
+            clearAccount: () => storage.removeItem(accountKey),
         });
         return {model, socket, controller, servers, storageNamespace: connection.storageNamespace};
     }
@@ -120,7 +146,7 @@ export class AccountComposition {
         socket.onGuildUpdated = acceptGuildUpdate;
         socket.onQuestChanged = acceptQuestChange;
         socket.onSocialChanged = acceptSocialChange;
-        socket.onRejected = (token, message) => controller.rejectSession(token, message);
+        socket.onRejected = (token, message, code) => controller.rejectSession(token, message, code);
         socket.onReady = () => {
             if (disconnected) {
                 showConnectionNotice("");

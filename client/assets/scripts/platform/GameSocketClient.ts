@@ -55,7 +55,8 @@ export class GameSocketClient {
   /** 当前连接最近的完整帧，供本次登录交付，不另建资产 Model。 */
   latestState: GameFrame | null = null;
   onDisconnected: ((message: string) => void) | null = null;
-  onRejected: ((token: string, message: string) => void) | null = null;
+  /** 当前连接被拒时传出所属令牌、提示和协议错误码，由账号层决定如何处理缓存。 */
+  onRejected: ((token: string, message: string, code: string) => void) | null = null;
   private socket: SocketPort | null = null;
   private token = "";
   private connectionId = "";
@@ -939,12 +940,12 @@ export class GameSocketClient {
     return generation === this.generation;
   }
 
-  /** 仅当前凭证失效时通知账号层；先停止重连，避免回登录后后台抢占会话。 */
+  /** 拒绝当前连接后停止重连，交付具体错误码供账号层区分顶号和凭证失效。 */
   private rejectSession(error: SocketFailure): void {
     const token = this.token;
     this.maintain = false;
     this.drop(error, false);
-    this.onRejected?.(token, error.message);
+    this.onRejected?.(token, error.message, error.code);
   }
 
   /** 清理连接、时钟和待响应请求；旧事件先解绑再关闭，重试只重建鉴权及同步。 */
