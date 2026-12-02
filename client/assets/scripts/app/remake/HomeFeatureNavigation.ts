@@ -2,6 +2,7 @@
  * 主城功能入口协调：把底栏意图交给UIManager，处理真实慢开提示、加载取消、重试和返回主城。
  * 由当前场景的 ApplicationPages 持有，复用账号准入和页面宿主，不复制玩家数据。
  */
+import type { ChatWorldViewArgs } from "../../features/chat/data/ChatViewData";
 import "../../features/hero/ui/HeroCreationView";
 import { UIManager } from "../../framework/ui/UIManager";
 import { GameLog } from "../../core/GameLog";
@@ -11,7 +12,6 @@ import { GameConfig } from "../../config/GameConfig";
 import { GConfig } from "../../config/GConfig";
 import type { AccountModel } from "../../features/account/AccountModel";
 import type { ChatNoticeDestination } from "../../features/chat/data/ChatData";
-import type { ChatWorldViewArgs } from "../../features/chat/ui/ChatWorldView";
 import type { FriendEntry } from "../../features/friend/data/FriendData";
 import { GuildModel } from "../../features/guild/GuildModel";
 import type { QuestTab } from "../../features/quest/data/QuestState";

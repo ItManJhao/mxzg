@@ -2,37 +2,12 @@
  * 登录页显示时订阅账号与区服，向按钮提供登录、恢复和选服操作。
  * 账号服务接收登录结果；页面关闭时解除订阅并取消尚未完成的主城跳转。
  */
+import type { GameServer } from "../data/AccountControllerData";
+import type { AccountState } from "../data/AccountModelData";
+import type { IAccountView } from "../data/AccountViewData";
 import type { AccountModel } from "../AccountModel";
-import type { AccountState } from "../AccountModel";
 import type { AccountController } from "../AccountController";
-import type { ServerSelectionController, GameServer } from "../ServerSelectionController";
-
-export interface AccountActions {
-    login(account: string): void;
-
-    restore(): void;
-
-    logout(): void;
-
-    chooseServer?(): void;
-}
-
-export interface AccountView {
-    bind(actions: AccountActions): () => void;
-
-    /** 展示账号状态，所选区服不可用时单独禁用开始游戏。 */
-    render(state: AccountState, canEnter: boolean): void;
-
-    renderServer?(server: GameServer | null): void;
-
-    /** 打开属于当前登录页的选服窗口。 */
-    openServerPicker?(selection: ServerSelectionController): void;
-
-    /** 展示进入游戏时的页面错误。 */
-    showNotice(message: string): void;
-
-    prepareAccount?(account: string): void;
-}
+import type { ServerSelectionController } from "../ServerSelectionController";
 
 /** 登录页负责绑定交互和显示。登录及切服流程由账号服务完成。 */
 export class AccountLoginBinding {
@@ -53,7 +28,7 @@ export class AccountLoginBinding {
     constructor(
         private readonly model: AccountModel,
         private readonly service: AccountController,
-        private readonly view: AccountView,
+        private readonly view: IAccountView,
         private readonly enterGame: () => void = () => {},
         private readonly selection?: ServerSelectionController,
     ) {}

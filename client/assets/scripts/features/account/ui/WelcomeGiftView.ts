@@ -14,7 +14,8 @@ import { BagItemView } from "../../bag/ui/BagItemView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import type { RewardRow } from "../../reward/data/RewardData";
 import type { AccountModel } from "../AccountModel";
-import { RoleController, WelcomeGiftFinished } from "../RoleController";
+import { RoleController } from "../RoleController";
+import { WelcomeGiftFinished } from "../utils/RoleEvent";
 
 const { ccclass, property } = _decorator;
 

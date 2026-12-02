@@ -2,6 +2,7 @@
  * 试炼地图点开关卡或宝箱的详情。按服务器快照展示关卡守军、继承生命和奖励，
  * 出阵转交父页，领宝箱走试炼控制器。
  */
+import type { TrialStageArgs } from "../data/TrialViewData";
 import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
 import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { ResManager } from "../../../framework/assets/ResManager";
@@ -18,15 +19,9 @@ import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { TrialController } from "../TrialController";
 import { TrialModel } from "../TrialModel";
 import { TrialViewUtils } from "../utils/TrialViewUtils";
+import { TrialEvent } from "../utils/TrialEvent";
 
 const { ccclass, property } = _decorator;
-
-export interface TrialStageArgs {
-    /** 原地图节点编号，宝箱也占一个编号。 */
-    readonly stageId: number;
-    /** 当前详情确认出阵后，由父页管理独立阵容窗口。 */
-    readonly formation: () => void;
-}
 
 @UIRegistry.view({ id: "trial-stage", prefab: "bundles/module/trial/prefabs/TrialStageView",
     layer: UILayer.Popup, hostId: "remake-modal", cache: false, allowMultiple: false,
@@ -88,7 +83,7 @@ export class TrialStageView extends BaseView<TrialStageArgs> {
         this.ownListener(TrialViewUtils.listen(this.chestAction, () => this.confirmChest()));
         this.bindRewards(this.battleRewards);
         this.bindRewards(this.chestRewards);
-        this.ownListener(EventDispatcher.instance.on("trial.updated", this, this.paint));
+        this.ownListener(EventDispatcher.instance.on(TrialEvent.Updated, this, this.paint));
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
         this.paint();
     }

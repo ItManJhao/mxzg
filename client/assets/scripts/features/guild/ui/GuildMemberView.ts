@@ -1,4 +1,6 @@
 /** 公会成员窗，读取真实名册显示人数和职务，通过通用确认框发起退会或会长任免。 */
+import type { GuildMemberData } from "../data/GuildModelData";
+import type { GuildRosterArgs } from "../data/GuildViewData";
 import { _decorator, Button, Label, Node } from "cc";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
@@ -8,9 +10,9 @@ import { UIRegistry } from "../../../framework/ui/UIRegistry";
 import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { ConfirmView } from "../../common/ui/ConfirmView";
 import { GuildController } from "../GuildController";
-import { GuildModel, type GuildMember } from "../GuildModel";
-import type { GuildRosterArgs } from "./GuildApprovalView";
+import { GuildModel } from "../GuildModel";
 import { GuildMemberCell } from "./GuildMemberCell";
+import { GuildEvent } from "../utils/GuildEvent";
 
 const { ccclass, property } = _decorator;
 
@@ -45,7 +47,7 @@ export class GuildMemberView extends BaseView<GuildRosterArgs> {
         this.bindScroll(this._list, this.renderRow);
         this.onClick(close, this.close);
         this.onClick(leave, this.confirmLeave);
-        this.onEvent("guild.updated", this.render);
+        this.onEvent(GuildEvent.Updated, this.render);
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node,
             () => ViewportLayoutUtils.fitVisibleRoot(this.node)));
         this.render();
@@ -65,7 +67,7 @@ export class GuildMemberView extends BaseView<GuildRosterArgs> {
     }
 
     /** 复用行绑定真实成员，仅对现任会长显示其他成员的任免入口。 */
-    private renderRow(node: Node, member: GuildMember): void {
+    private renderRow(node: Node, member: GuildMemberData): void {
         const self = member.id === this.args?.roleId;
         const canChangeDeputy = !member.leader
             && GuildModel.instance.snapshot?.members.some(row => row.id === this.args?.roleId && row.leader);
@@ -74,7 +76,7 @@ export class GuildMemberView extends BaseView<GuildRosterArgs> {
     }
 
     /** 使用当前名单确认目标，对应的实际任免由服务端按公会与成员 ID 提交。 */
-    private confirmDeputyChange(member: GuildMember): void {
+    private confirmDeputyChange(member: GuildMemberData): void {
         const guildId = this.args?.guildId;
         if (!guildId || GuildController.instance.busy) {
             return;

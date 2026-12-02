@@ -1,19 +1,9 @@
 /** 副本大厅的可复用入口卡。大厅提供配置后的文案、解锁与奖励，卡片负责现有预制控件的绑定。 */
+import type { DungeonHallCardData } from "../data/DungeonViewData";
 import { _decorator, Button, Component, Label, Node, Sprite, SpriteFrame } from "cc";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { RedDotBinding } from "../../../framework/ui/RedDotBinding";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
-
-/** 一张已按当前角色等级装配的大厅卡；后续开放横幅没有副本入口。 */
-export interface DungeonHallCard {
-    readonly art: SpriteFrame;
-    readonly title: string;
-    readonly description: string;
-    readonly lockText: string;
-    /** 支持提醒的已开放入口路径；其他卡片及预告均不订阅。 */
-    readonly reminderPath?: string;
-    readonly rewards: readonly { readonly item_type: number; readonly item_num: number }[];
-}
 
 const { ccclass, property } = _decorator;
 
@@ -36,7 +26,7 @@ export class DungeonHallCardView extends Component {
     /** 只打开道具说明的四个交互区，未配置奖励时隐藏。 */
     @property([Button]) private _rewardButtons: Button[] = [];
     /** 格子复用时更新，点击只读本次绑定的奖励。 */
-    private current: DungeonHallCard | null = null;
+    private current: DungeonHallCardData | null = null;
     /** 大厅提供的道具说明入口，预告卡上没有可调用条目。 */
     private showReward: ((itemId: number, quantity: number) => void) | null = null;
     /** 当前卡片可复用的公共红点绑定，停用时暂停订阅，销毁时释放。 */
@@ -55,7 +45,7 @@ export class DungeonHallCardView extends Component {
     }
 
     /** 复用时替换入口图、锁定、奖励和红点来源。 */
-    public render(card: DungeonHallCard, showReward: (itemId: number, quantity: number) => void): void {
+    public render(card: DungeonHallCardData, showReward: (itemId: number, quantity: number) => void): void {
         const reminderChanged = this.current?.reminderPath !== card.reminderPath;
         this.current = card;
         this.showReward = showReward;

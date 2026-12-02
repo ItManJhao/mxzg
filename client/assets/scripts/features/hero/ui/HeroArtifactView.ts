@@ -2,6 +2,9 @@
  * 英雄圣器的激活和详情窗口。只读统一名册和配置，交易请求交给圣器控制器。
  * 使用原圣器框、图标和按钮，换装及升星材料复用英雄虚拟选择列表。
  */
+import type { HeroArtifactRequest } from "../data/HeroControllerData";
+import type { HeroArtifactDefinition, HeroArtifactItem } from "../data/HeroUtilityData";
+import type { HeroGrowthChoice } from "../data/HeroViewData";
 import { _decorator, Button, Label, Node } from "cc";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
@@ -16,13 +19,14 @@ import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { BagEvent } from "../../bag/utils/BagEvent";
 import { ConfirmView } from "../../common/ui/ConfirmView";
-import type { OwnedHero } from "../data/HeroSnapshotUtils";
-import { HeroArtifactController, type HeroArtifactRequest } from "../HeroArtifactController";
+import type { OwnedHeroData } from "../data/HeroSnapshotData";
+import { HeroArtifactController } from "../HeroArtifactController";
 import { HeroRosterModel } from "../HeroRosterModel";
-import { HeroArtifactUtils, type HeroArtifactDefinition, type HeroArtifactItem } from "../utils/HeroArtifactUtils";
+import { HeroArtifactUtils } from "../utils/HeroArtifactUtils";
 import { HeroCatalog } from "../utils/HeroCatalog";
 import { HeroRosterEvent } from "../utils/HeroRosterEvent";
-import { HeroGrowthPickerView, type HeroGrowthChoice } from "./HeroGrowthPickerView";
+import { HeroGrowthPickerView } from "./HeroGrowthPickerView";
+import { HeroEvent } from "../utils/HeroEvent";
 
 /** 弹窗固定服务一个英雄的一个戒指或项链格位。 */
 interface HeroArtifactArgs {
@@ -116,13 +120,13 @@ export class HeroArtifactView extends BaseView<HeroArtifactArgs> {
         this.onClick(this.transformButton!, this.transform);
         EventDispatcher.instance.on(HeroRosterEvent.Updated, this, this.refresh);
         EventDispatcher.instance.on(BagEvent.BagUpdate, this, this.refresh);
-        EventDispatcher.instance.on(HeroArtifactController.Updated, this, this.refresh);
+        EventDispatcher.instance.on(HeroEvent.ArtifactUpdated, this, this.refresh);
         this.ownListener(() => EventDispatcher.instance.offTarget(this));
         this.refresh();
     }
 
     /** 只从权威名册读取当前英雄与佩戴信息，同步后不沿用旧格位。 */
-    private selection(): { hero: OwnedHero; item: HeroArtifactItem | undefined; activated: boolean } | undefined {
+    private selection(): { hero: OwnedHeroData; item: HeroArtifactItem | undefined; activated: boolean } | undefined {
         const args = this.args;
         const state = HeroRosterModel.instance.snapshot;
         const hero = state.heroes.find(row => row.id === args?.heroId);
@@ -232,7 +236,7 @@ export class HeroArtifactView extends BaseView<HeroArtifactArgs> {
     }
 
     /** 逐行列出原配方需求，并排除已经被其他行选中的英雄。 */
-    private materialChoices(hero: OwnedHero, draft: ArtifactUpgradeDraft): readonly HeroGrowthChoice[] {
+    private materialChoices(hero: OwnedHeroData, draft: ArtifactUpgradeDraft): readonly HeroGrowthChoice[] {
         const target = draft.target!;
         const state = HeroRosterModel.instance.snapshot;
         const rows: HeroGrowthChoice[] = [{

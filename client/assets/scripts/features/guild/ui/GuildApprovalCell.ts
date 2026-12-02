@@ -1,8 +1,8 @@
 /** 申请名单的独立虚拟行，显示申请人资料和原版纵向的同意、忽略按钮。 */
+import type { GuildMemberData } from "../data/GuildModelData";
 import { _decorator, Button, Component, Label, Node, Sprite } from "cc";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { RolePortraitUtils } from "../../account/utils/RolePortraitUtils";
-import type { GuildMember } from "../GuildModel";
 
 const { ccclass, property } = _decorator;
 type Decision = "APPROVE" | "REJECT";
@@ -51,7 +51,7 @@ export class GuildApprovalCell extends Component {
     }
 
     /** 一次性绑定昵称、等级、头像以及当前可用的审批操作。 */
-    public render(member: GuildMember, busy: boolean, decide: (decision: Decision) => void): void {
+    public render(member: GuildMemberData, busy: boolean, decide: (decision: Decision) => void): void {
         this._nameLabel!.string = member.nickname;
         this._level!.string = `等级 ${member.level}`;
         const portraitKey = `${member.headId}:${member.borderId}`;

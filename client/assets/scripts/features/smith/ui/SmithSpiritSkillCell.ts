@@ -1,7 +1,7 @@
 /** 精灵图鉴中的虚拟格子。绑定当前技能图案、名称和旧图鉴的品质绶带，不保存点击数据。 */
+import type { SmithSpiritSkillFaceData } from "../data/SmithUtilityData";
 import { _decorator, Component, Label, Node, Sprite } from "cc";
 import { ResManager } from "../../../framework/assets/ResManager";
-import type { SmithSpiritSkillFace } from "../utils/SmithSpiritSkillUtils";
 
 const { ccclass, property } = _decorator;
 
@@ -20,7 +20,7 @@ export class SmithSpiritSkillCell extends Component {
     @property(Node) private epicRibbon: Node | null = null;
 
     /** 更新当前虚拟行，点击由滚动宿主交给图鉴窗口。 */
-    public show(skill: SmithSpiritSkillFace): void {
+    public show(skill: SmithSpiritSkillFaceData): void {
         if (!this.icon || !this.title || !this.rareRibbon || !this.epicRibbon) {
             throw new Error("精灵技能格缺少图标或品质角标绑定");
         }

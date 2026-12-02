@@ -2,6 +2,13 @@
  * 英雄图鉴与进化图鉴的只读预览。布局、导航按钮和技能挂点由 Prefab 提供；
  * 属性从旧配置计算，素材加载和前后翻页不读取或改变已拥有英雄的实例。
  */
+import type { ISpineActor } from "../../battle/data/BattleViewData";
+import type {
+    HeroIllustrationBranchData,
+    HeroIllustrationEntry,
+    HeroIllustrationPreview,
+    HeroSkillFaceData,
+} from "../data/HeroUtilityData";
 import { _decorator, Button, Label, Node, Sprite, SpriteFrame, UITransform } from "cc";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
@@ -14,16 +21,11 @@ import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
 import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
-import { BattleSpineService, type SpineActor } from "../../battle/ui/BattleSpineService";
+import { BattleSpineService } from "../../battle/ui/BattleSpineService";
 import { HeroGrowthDisplayUtils } from "../utils/HeroGrowthDisplayUtils";
-import {
-    HeroIllustrationUtils,
-    type HeroIllustrationBranch,
-    type HeroIllustrationEntry,
-    type HeroIllustrationPreview,
-} from "../utils/HeroIllustrationUtils";
+import { HeroIllustrationUtils } from "../utils/HeroIllustrationUtils";
 import { HeroPortraitUtils } from "../utils/HeroPortraitUtils";
-import { HeroSkillUtils, type HeroSkillFace } from "../utils/HeroSkillUtils";
+import { HeroSkillUtils } from "../utils/HeroSkillUtils";
 import { HeroSkillView } from "./HeroSkillView";
 
 /** 当前图鉴的筛选结果和起始索引均由打开方提供。 */
@@ -115,7 +117,7 @@ export class HeroIllustrationView extends BaseView<HeroIllustrationArgs> {
     /** 当前立绘的单独资源持有域，切换或关页即释放。 */
     private portraitScope: AssetScope | null = null;
     /** 当前的备用或进化骨骼，换页或关闭时销毁。 */
-    private actors: SpineActor[] = [];
+    private actors: ISpineActor[] = [];
 
     /** 验证只读数据及 Prefab，再绑定本次所需的按钮。 */
     public onOpen(args: HeroIllustrationArgs): void {
@@ -213,7 +215,7 @@ export class HeroIllustrationView extends BaseView<HeroIllustrationArgs> {
     }
 
     /** 普通技能展示四槽，进化条目展示旧技能到新技能及分支说明。 */
-    private paintSkills(entry: HeroIllustrationEntry, branch: HeroIllustrationBranch | undefined, current: () => boolean): void {
+    private paintSkills(entry: HeroIllustrationEntry, branch: HeroIllustrationBranchData | undefined, current: () => boolean): void {
         this.skillRow!.active = !this.args!.evolution;
         this.evolutionSkillRow!.active = !!this.args!.evolution;
         this.skills.forEach((button, index) => {
@@ -241,7 +243,7 @@ export class HeroIllustrationView extends BaseView<HeroIllustrationArgs> {
     }
 
     /** 未配置或未解锁槽显示原空图、灰态和真实可用说明。 */
-    private paintSkill(button: Button, label: Label, skill: HeroSkillFace | undefined, current: () => boolean): void {
+    private paintSkill(button: Button, label: Label, skill: HeroSkillFaceData | undefined, current: () => boolean): void {
         button.interactable = !!skill?.id && skill.available;
         const sprite = button.node.getComponent(Sprite)!;
         sprite.grayscale = !!skill?.id && !skill.level;
@@ -250,7 +252,7 @@ export class HeroIllustrationView extends BaseView<HeroIllustrationArgs> {
     }
 
     /** 复用只读技能说明，不传入实例标识或发起培养请求。 */
-    private showSkill(skill: HeroSkillFace | undefined): void {
+    private showSkill(skill: HeroSkillFaceData | undefined): void {
         if (skill?.id && skill.available) {
             void UIManager.instance.openChild(this, HeroSkillView, { slot: skill.slot, readonlyFace: skill })
                 .catch(() => { /* UIManager 负责报告加载异常。 */ });

@@ -2,6 +2,7 @@
  * 角色协议控制器收发命名、个人空间及新手赠礼消息。
  * 角色资料和冒险点由统一快照写入唯一账号 Model，装饰资格和目录由当前窗口读取。
  */
+import type { OwnedRoleTitleData, RoleDecorationsData } from "./data/AccountControllerData";
 import { GameLog } from "../../core/GameLog";
 import { EventDispatcher } from "../../framework/EventDispatcher";
 import { UIManager } from "../../framework/ui/UIManager";
@@ -14,57 +15,7 @@ import { ProtocolRouter } from "../../platform/ProtocolRouter";
 import { ProtocolStateUtils, STATE_PROTOCOLS } from "../../platform/ProtocolStateUtils";
 import type { RewardBinding } from "../reward/RewardBinding";
 import type { RewardNotice } from "../reward/data/RewardNoticeData";
-
-/** 仅通知命名窗口更新随机输入或恢复确认按钮，角色资料仍来自快照。 */
-export const RoleNameEvent = {
-    Suggested: "role-name:suggested",
-    Submitted: "role-name:submitted",
-} as const;
-
-/** 个人空间子窗口的操作确认和只读目录通知。 */
-export const RoleProfileEvent = {
-    AppearanceSaved: "role-profile:appearance-saved",
-    Images: "role-profile:images",
-    Titles: "role-profile:titles",
-    Decorations: "role-profile:decorations",
-    DecorationSaved: "role-profile:decoration-saved",
-    Renamed: "role-profile:renamed",
-} as const;
-
-/** 服务端发放的称号记录，结束时间 -1 为永久、0 为回收、正数为 Unix 秒。 */
-export interface OwnedRoleTitle {
-    readonly idx: number;
-    readonly endTimeSeconds: number;
-}
-
-/** 服务端交付当前角色的装饰资格，个人空间窗口按需显示。 */
-export interface RoleDecorations {
-    /** 已永久解锁的头像 ID。 */
-    readonly headIds: readonly number[];
-    /** 已激活的头像框及期限，-1 表示永久。 */
-    readonly borders: readonly { readonly id: number; readonly expiresAtSeconds: number }[];
-    /** 累计充值，100 单位等于 1 pt。 */
-    readonly totalRecharge: number;
-    /** 聊天是否展示已满足充值条件的贵重标记。 */
-    readonly showPeerage: boolean;
-}
-
-/** 新手赠礼回包处理结束，供领取窗口恢复按钮。 */
-export const WelcomeGiftFinished = "role-welcome-gift:finished";
-
-declare module "../../framework/EventDispatcher" {
-    interface EventPayloads {
-        [RoleNameEvent.Suggested]: string | null;
-        [RoleNameEvent.Submitted]: void;
-        [RoleProfileEvent.AppearanceSaved]: boolean;
-        [RoleProfileEvent.Images]: readonly number[] | null;
-        [RoleProfileEvent.Titles]: readonly OwnedRoleTitle[] | null;
-        [RoleProfileEvent.Decorations]: RoleDecorations | null;
-        [RoleProfileEvent.DecorationSaved]: boolean;
-        [RoleProfileEvent.Renamed]: boolean;
-        [WelcomeGiftFinished]: void;
-    }
-}
+import { RoleNameEvent, RoleProfileEvent, WelcomeGiftFinished } from "./utils/RoleEvent";
 
 export class RoleController {
     /** 模块的协议登记，销毁应用时释放。 */
@@ -192,16 +143,16 @@ export class RoleController {
                 EventDispatcher.instance.emit(RoleProfileEvent.AppearanceSaved, true);
                 break;
             case Protocol.ROLE_TITLES_LIST:
-                EventDispatcher.instance.emit(RoleProfileEvent.Titles, (data as { titles: OwnedRoleTitle[] }).titles);
+                EventDispatcher.instance.emit(RoleProfileEvent.Titles, (data as { titles: OwnedRoleTitleData[] }).titles);
                 break;
             case Protocol.ROLE_DECORATIONS_LIST:
-                EventDispatcher.instance.emit(RoleProfileEvent.Decorations, data as RoleDecorations);
+                EventDispatcher.instance.emit(RoleProfileEvent.Decorations, data as RoleDecorationsData);
                 break;
             case Protocol.ROLE_HEAD_CHANGE:
             case Protocol.ROLE_BORDER_CHANGE:
             case Protocol.ROLE_BORDER_ACTIVATE:
             case Protocol.ROLE_PEERAGE_DISPLAY:
-                EventDispatcher.instance.emit(RoleProfileEvent.Decorations, data as RoleDecorations);
+                EventDispatcher.instance.emit(RoleProfileEvent.Decorations, data as RoleDecorationsData);
                 EventDispatcher.instance.emit(RoleProfileEvent.DecorationSaved, true);
                 if (protocol !== Protocol.ROLE_PEERAGE_DISPLAY) {
                     UIManager.instance.toast(protocol === Protocol.ROLE_BORDER_ACTIVATE ? "头像框已激活" : "装饰已更换");

@@ -3,6 +3,8 @@
  * 验证开场能先播、双边资源就绪后在开始骨骼70%起出场、出场60%渐入，以及技能慢载和关闭清理。
  * 同时执行真实技能、持续控制和飘字回调，核骨骼切换、材质、共享循环帧及关页清理；不能替代Creator渲染验收。
  */
+import type { IBattleReplayPresentation } from "../assets/scripts/features/battle/data/BattleRuntimeData";
+import type { BattleReplayStep } from "../assets/scripts/features/battle/data/BattleUtilityData";
 import { strict as assert } from "node:assert";
 import { BitmapFont, Button, director, Director, Label, Node, sp, Sprite, SpriteFrame, tween, UIOpacity, UITransform, Vec3 } from "cc";
 import { OpeningClockRuntime } from "./OpeningClockRuntime";
@@ -11,14 +13,14 @@ import { GameConfig } from "../assets/scripts/config/GameConfig";
 import { GameLog } from "../assets/scripts/core/GameLog";
 import { ResourceAssetsUtils } from "../assets/scripts/framework/assets/ResourceAssetsUtils";
 import { ViewportLayoutUtils } from "../assets/scripts/framework/ui/ViewportLayoutUtils";
-import { BattleReplayPlayer, BattleReplayPresentation } from "../assets/scripts/features/battle/BattleReplayPlayer";
+import { BattleReplayPlayer } from "../assets/scripts/features/battle/BattleReplayPlayer";
 import { BattlePageUtils } from "../assets/scripts/features/battle/ui/BattlePageUtils";
 import { BattlePresentViewUtils } from "../assets/scripts/features/battle/ui/BattlePresentViewUtils";
 import { BattleReplayPreview } from "../assets/scripts/features/battle/ui/BattleReplayPreview";
 import { BattleSpineService } from "../assets/scripts/features/battle/ui/BattleSpineService";
 import { BattleAttackUtils } from "../assets/scripts/features/battle/utils/BattleAttackUtils";
 import { BattleInfoUtils } from "../assets/scripts/features/battle/utils/BattleInfoUtils";
-import { BattleReplayStep, BattleReplayUtils } from "../assets/scripts/features/battle/utils/BattleReplayUtils";
+import { BattleReplayUtils } from "../assets/scripts/features/battle/utils/BattleReplayUtils";
 
 /** 用例决定某个资源到达或失败的时刻，开场和失败清理均由真实播放器执行。 */
 function deferred(): { promise: Promise<void>; resolve(): void; reject(error: Error): void } {
@@ -93,7 +95,7 @@ class OpeningFixture {
     /** 实际伤害回调播放的音效，群攻用例据此校验与旧共享震屏同一条触发链。 */
     public readonly damageSounds: string[] = [];
     /** 由真实Preview创建的显示能力，仅用来调用生产状态显示，不复制paintBuffs规则。 */
-    public presentation: BattleReplayPresentation | null = null;
+    public presentation: IBattleReplayPresentation | null = null;
     /** 资源门闩是否阻断；用例放行后不重新阻断其他请求。 */
     private blocked: boolean;
     /** 保存被替换的边界方法，用例后按原引用恢复。 */

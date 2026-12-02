@@ -2,6 +2,9 @@
  * 英雄详情的升星、宝石和神装面板。三套布局在 Prefab 中独立编排，素材选择由本面板暂存。
  * 所有消耗、穿戴和探宝交给对应控制器，读取同一版名册与背包快照。
  */
+import type { HeroStarMaterialsData } from "../data/HeroControllerData";
+import type { GodEquipmentDrawPrice, GodEquipmentItem, HeroStarMaterialRow } from "../data/HeroUtilityData";
+import type { HeroGrowthChoice } from "../data/HeroViewData";
 import { _decorator, Button, Component, Label, Node, Sprite } from "cc";
 import { GConfig } from "../../../config/GConfig";
 import { GameConfig } from "../../../config/GameConfig";
@@ -16,20 +19,21 @@ import { BagEvent } from "../../bag/utils/BagEvent";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { ConfirmView } from "../../common/ui/ConfirmView";
 import { GameRedDotKey } from "../../common/utils/GameRedDotKey";
-import type { OwnedHero } from "../data/HeroSnapshotUtils";
-import { HeroStarController, type HeroStarMaterials } from "../HeroStarController";
+import type { OwnedHeroData } from "../data/HeroSnapshotData";
+import { HeroStarController } from "../HeroStarController";
 import { HeroJewelController } from "../HeroJewelController";
 import { HeroGodEquipmentController } from "../HeroGodEquipmentController";
 import { HeroRosterModel } from "../HeroRosterModel";
 import { HeroCatalog } from "../utils/HeroCatalog";
 import { HeroGrowthDisplayUtils } from "../utils/HeroGrowthDisplayUtils";
-import { HeroStarUtils, type HeroStarMaterialRow } from "../utils/HeroStarUtils";
+import { HeroStarUtils } from "../utils/HeroStarUtils";
 import { HeroJewelUtils } from "../utils/HeroJewelUtils";
-import { HeroGodEquipmentUtils, type GodEquipmentDrawPrice, type GodEquipmentItem } from "../utils/HeroGodEquipmentUtils";
-import { HeroGrowthPickerView, type HeroGrowthChoice } from "./HeroGrowthPickerView";
+import { HeroGodEquipmentUtils } from "../utils/HeroGodEquipmentUtils";
+import { HeroGrowthPickerView } from "./HeroGrowthPickerView";
 import { HeroCreationView } from "./HeroCreationView";
 import { HeroGodEquipmentCatalogView } from "./HeroGodEquipmentCatalogView";
 import { HeroGodEquipmentShopView } from "./HeroGodEquipmentShopView";
+import { HeroEvent } from "../utils/HeroEvent";
 
 /** 当前绘制的格位和对应入口，隐藏的格位不保留操作。 */
 interface GrowthSlot {
@@ -122,11 +126,11 @@ export class HeroGrowthPanel extends Component {
     /** 真正拥有各选择窗的英雄详情，父页退出时由 UIManager 一起关闭。 */
     private owner: BaseView | null = null;
     /** 当前已展示的英雄实例，关闭详情或切换对象时丢弃素材草稿。 */
-    private hero: OwnedHero | null = null;
+    private hero: OwnedHeroData | null = null;
     /** 当前显示的培养页签索引，0 表示普通培养。 */
     private tab = 0;
     /** 只保存尚未提交的升星选择，以配方行号索引。 */
-    private materials: HeroStarMaterials[] = [];
+    private materials: HeroStarMaterialsData[] = [];
     /** 每次刷新都替换按钮动作，隐藏的按钮不使用上次页签行为。 */
     private slotActions: readonly GrowthSlot[] = [];
     /** 每次刷新按当前配方或槽位设置真实动作。 */
@@ -151,9 +155,9 @@ export class HeroGrowthPanel extends Component {
             }, this);
         });
         EventDispatcher.instance.on(BagEvent.BagUpdate, this, this.refresh);
-        EventDispatcher.instance.on(HeroStarController.Updated, this, this.refresh);
-        EventDispatcher.instance.on("hero-jewel:updated", this, this.refresh);
-        EventDispatcher.instance.on("hero-god-equipment:updated", this, this.refresh);
+        EventDispatcher.instance.on(HeroEvent.StarUpdated, this, this.refresh);
+        EventDispatcher.instance.on(HeroEvent.JewelUpdated, this, this.refresh);
+        EventDispatcher.instance.on(HeroEvent.GodEquipmentUpdated, this, this.refresh);
     }
 
     /** 重开时读取当前英雄的状态，再绑定被停用的宝石提醒。 */
@@ -180,7 +184,7 @@ export class HeroGrowthPanel extends Component {
     }
 
     /** 进入页签或同步名册；切英雄时重置草稿，离开宝石页时解除槽位提醒。 */
-    public show(owner: BaseView, tab: number, hero: OwnedHero): void {
+    public show(owner: BaseView, tab: number, hero: OwnedHeroData): void {
         if (hero.id !== this.hero?.id || hero.star !== this.hero.star) {
             this.materials = [];
         }
@@ -246,7 +250,7 @@ export class HeroGrowthPanel extends Component {
     }
 
     /** 对照当前和下一星配置，展示等级上限、技能成长、配方与返还。 */
-    private renderStar(hero: OwnedHero): void {
+    private renderStar(hero: OwnedHeroData): void {
         const recipe = HeroStarUtils.recipe(hero);
         this.starProgress!.active = !!recipe;
         this.starMaterials!.active = !!recipe;
@@ -341,7 +345,7 @@ export class HeroGrowthPanel extends Component {
     }
 
     /** 保留已选素材可反选，其他行的选择仍占用，替代道具须由玩家明确选择。 */
-    private chooseStarMaterials(hero: OwnedHero, material: HeroStarMaterialRow): void {
+    private chooseStarMaterials(hero: OwnedHeroData, material: HeroStarMaterialRow): void {
         const current = () => this.materials.find(value => value.row === material.row)
             ?? { row: material.row, heroIds: [], useReplacement: false };
         this.openPicker({
@@ -388,7 +392,7 @@ export class HeroGrowthPanel extends Component {
     }
 
     /** 玩家确认前确认各行已填满，最终扣除、死锁恢复和原回执由服务端处理。 */
-    private submitStar(hero: OwnedHero): void {
+    private submitStar(hero: OwnedHeroData): void {
         const recipe = HeroStarUtils.recipe(hero);
         const stars = HeroStarController.instance;
         if (!recipe || stars.busy) {
@@ -409,13 +413,13 @@ export class HeroGrowthPanel extends Component {
             UIManager.instance.toast("升星材料不足");
             return;
         }
-        const rows = selections.filter((row): row is HeroStarMaterials => row !== undefined);
+        const rows = selections.filter((row): row is HeroStarMaterialsData => row !== undefined);
         this.confirm("英雄升星", `升至 ${recipe.toStar} 星。确认后会消耗所选素材英雄及对应道具。`,
             () => stars.upgrade(hero.id, hero.star, rows));
     }
 
     /** 按实际三槽和套装进度显示宝石，槽位与一键镶嵌共用页签的红点路径。 */
-    private renderJewels(hero: OwnedHero): void {
+    private renderJewels(hero: OwnedHeroData): void {
         const jewels = hero.gems?.items;
         this.bindJewelReminders(jewels ? hero.id : null);
         if (!jewels) {
@@ -470,7 +474,7 @@ export class HeroGrowthPanel extends Component {
     }
 
     /** 当前槽位在同一窗列出卸下和可镶候选，只提交选择的真实配置。 */
-    private chooseJewel(hero: OwnedHero, slot: number): void {
+    private chooseJewel(hero: OwnedHeroData, slot: number): void {
         const need = HeroJewelUtils.requiredStar(slot);
         const equipped = () => HeroRosterModel.instance.snapshot.heroes.find(value => value.id === hero.id)
             ?.gems?.items.find(value => value.slot === slot);
@@ -551,7 +555,7 @@ export class HeroGrowthPanel extends Component {
     }
 
     /** 在原四个格位表现实际实例，门槛与说明各自读取当前快照。 */
-    private renderDivine(hero: OwnedHero): void {
+    private renderDivine(hero: OwnedHeroData): void {
         const state = HeroRosterModel.instance.snapshot.godEquipment;
         const controller = HeroGodEquipmentController.instance;
         if (!state) {
@@ -625,7 +629,7 @@ export class HeroGrowthPanel extends Component {
     }
 
     /** 加成说明来自已穿神装的真实实例，只展示当前已接通的属性。 */
-    private showDivineAttributes(hero: OwnedHero): void {
+    private showDivineAttributes(hero: OwnedHeroData): void {
         const items = HeroRosterModel.instance.snapshot.godEquipment?.items.filter(item => item.heroId === hero.id) ?? [];
         const text = items.map(item => {
             const face = BagItemCatalog.face(item.templateId, 1);
@@ -635,7 +639,7 @@ export class HeroGrowthPanel extends Component {
     }
 
     /** 候选和已穿实例都读同一份独立神装快照。 */
-    private chooseDivine(hero: OwnedHero, slot: number): void {
+    private chooseDivine(hero: OwnedHeroData, slot: number): void {
         const controller = HeroGodEquipmentController.instance;
         const state = () => HeroRosterModel.instance.snapshot.godEquipment;
         const worn = () => HeroGodEquipmentUtils.worn(state(), hero.id, slot);

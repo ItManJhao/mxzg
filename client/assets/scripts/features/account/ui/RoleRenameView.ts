@@ -15,7 +15,8 @@ import { BagModel } from "../../bag/BagModel";
 import { BagEvent } from "../../bag/utils/BagEvent";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import type { AccountModel } from "../AccountModel";
-import { RoleController, RoleProfileEvent } from "../RoleController";
+import { RoleController } from "../RoleController";
+import { RoleProfileEvent } from "../utils/RoleEvent";
 
 const { ccclass, property } = _decorator;
 

@@ -1,6 +1,6 @@
 # 英雄名册与实例
 
-英雄名册归属当前区服的当前角色。同一英雄模板可以有多个持有实例。持久实例编号始终以字符串传输，阵容的站位、锁定和穿戴关系都指向具体实例。进化图鉴另按模板记录历史最高星级，遣散或消耗实例后仍可查已有图鉴进度。[快照类型与校验](../client/assets/scripts/features/hero/data/HeroSnapshotUtils.ts)
+英雄名册归属当前区服的当前角色。同一英雄模板可以有多个持有实例。持久实例编号始终以字符串传输，阵容的站位、锁定和穿戴关系都指向具体实例。进化图鉴另按模板记录历史最高星级，遣散或消耗实例后仍可查已有图鉴进度。[快照类型](../client/assets/scripts/features/hero/data/HeroSnapshotData.ts)、[快照校验](../client/assets/scripts/features/hero/utils/HeroSnapshotUtils.ts)
 
 ## 快照归属
 

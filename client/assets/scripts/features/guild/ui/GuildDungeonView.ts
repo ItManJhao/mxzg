@@ -2,6 +2,8 @@
  * 公会副本弹窗。显示当前六关、首领待机、共享血量、次数、奖表和前三伤害榜。
  * 挑战、次数购买与战报经模块控制器交付，关页后停止首领待机和战场演出。
  */
+import type { GuildDungeonPlaybackData } from "../data/GuildModelData";
+import type { GuildDungeonRankingMode, GuildDungeonViewArgs } from "../data/GuildViewData";
 import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
 import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { GameLog } from "../../../core/GameLog";
@@ -23,21 +25,17 @@ import { ChapterEndView } from "../../battle/ui/ChapterEndView";
 import { BattleReplayUtils } from "../../battle/utils/BattleReplayUtils";
 import { ConfirmView } from "../../common/ui/ConfirmView";
 import { RulesView } from "../../common/ui/RulesView";
-import type { MainFormation } from "../../hero/data/HeroSnapshotUtils";
+import type { MainFormation } from "../../hero/data/HeroSnapshotData";
 import { HeroRosterModel } from "../../hero/HeroRosterModel";
 import { FormationView } from "../../hero/ui/FormationView";
 import { HeroCatalog } from "../../hero/utils/HeroCatalog";
 import { GuildDungeonController } from "../GuildDungeonController";
-import { GuildDungeonModel, type GuildDungeonPlayback } from "../GuildDungeonModel";
+import { GuildDungeonModel } from "../GuildDungeonModel";
 import { GuildModel } from "../GuildModel";
-import { GuildDungeonRankingView, type GuildDungeonRankingMode } from "./GuildDungeonRankingView";
+import { GuildDungeonRankingView } from "./GuildDungeonRankingView";
+import { GuildEvent } from "../utils/GuildEvent";
 
 const { ccclass, property } = _decorator;
-
-/** 大厅确认的公会编号，用于退会等成员变更时管理子窗。 */
-export interface GuildDungeonViewArgs {
-    readonly guildId: string;
-}
 
 @UIRegistry.view({
     id: "guild-dungeon",
@@ -152,8 +150,8 @@ export class GuildDungeonView extends BaseView<GuildDungeonViewArgs> {
         this.onClick(this.rankRewardsButton, () => this.openRanking("rewards"));
         this.bindRewards(this.battleRewards);
         this.bindRewards(this.killRewards);
-        this.onEvent("guild.dungeon.updated", this.render);
-        this.onEvent("guild.updated", this.checkMembership);
+        this.onEvent(GuildEvent.DungeonUpdated, this.render);
+        this.onEvent(GuildEvent.Updated, this.checkMembership);
         this.bindPanelScale(this.panel!, 1, 0.9, box => {
             this.battleBackground!.setContentSize(box.width, box.height);
         });
@@ -389,7 +387,7 @@ export class GuildDungeonView extends BaseView<GuildDungeonViewArgs> {
             formation: {
                 read: () => this.readFormation(),
                 save: (draft, done) => controller.saveFormation(draft, done),
-                watch: changed => EventDispatcher.instance.on("guild.dungeon.updated", this, changed),
+                watch: changed => EventDispatcher.instance.on(GuildEvent.DungeonUpdated, this, changed),
             },
             complete: confirmed => {
                 if (confirmed && this.opened) {
@@ -418,7 +416,7 @@ export class GuildDungeonView extends BaseView<GuildDungeonViewArgs> {
     }
 
     /** 播放服务端冻结战报，关闭弹窗或替换视图时终止迟到挂载。 */
-    private play(playback: GuildDungeonPlayback): void {
+    private play(playback: GuildDungeonPlaybackData): void {
         const { receipt, bytes } = playback;
         this.activeBattleId = receipt.battleId;
         UIManager.instance.closeChildren(this);
@@ -444,7 +442,7 @@ export class GuildDungeonView extends BaseView<GuildDungeonViewArgs> {
     }
 
     /** 展示本场伤害、击杀状态及原回执奖品，回放也只读取这份冻结记录。 */
-    private showResult(playback: GuildDungeonPlayback): void {
+    private showResult(playback: GuildDungeonPlaybackData): void {
         const { receipt, bytes } = playback;
         if (!this.opened || this.activeBattleId !== receipt.battleId || this.showingResult) {
             return;

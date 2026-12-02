@@ -2,6 +2,8 @@
  * 英雄名册与图鉴页面。名册读取 HeroRosterModel，图鉴从配置读取各元素的预览英雄。
  * Prefab 保存看板、页签和列表；持有实例和图鉴模板分别打开培养页和只读预览页。
  */
+import type { HeroIllustrationEntry } from "../data/HeroUtilityData";
+import type { HeroCellModelData } from "../data/HeroViewData";
 import { _decorator, Button, director, Director, Label, Node, RichText, Sprite, SpriteFrame } from "cc";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
@@ -20,13 +22,13 @@ import { GameRedDotKey } from "../../common/utils/GameRedDotKey";
 import { HeroRosterEvent } from "../utils/HeroRosterEvent";
 import { HeroRosterModel } from "../HeroRosterModel";
 import { HeroRosterUtils } from "../utils/HeroRosterUtils";
-import { HeroIllustrationUtils, type HeroIllustrationEntry } from "../utils/HeroIllustrationUtils";
+import { HeroIllustrationUtils } from "../utils/HeroIllustrationUtils";
 import { FormationView } from "./FormationView";
 import { HeroIconCellView } from "./HeroIconCellView";
 import { HeroInfoView } from "./HeroInfoView";
 import { HeroIllustrationView } from "./HeroIllustrationView";
 import { HeroEvolutionCatalogView } from "./HeroEvolutionCatalogView";
-import { HeroListPresentation, type HeroCellModel } from "./HeroListPresentation";
+import { HeroListPresentation } from "./HeroListPresentation";
 
 /** 旧英雄列表提示表，正文与按钮都引用统一语言映射。 */
 interface HeroListTip {
@@ -36,7 +38,7 @@ interface HeroListTip {
 }
 
 /** 滚动格把图鉴配置行交回列表，避免把配置编号当成背包持久实例。 */
-type HeroListCell = HeroCellModel & { readonly illustration?: HeroIllustrationEntry };
+type HeroListCell = HeroCellModelData & { readonly illustration?: HeroIllustrationEntry };
 
 const { ccclass, property } = _decorator;
 
@@ -233,7 +235,7 @@ export class HeroListView extends BaseView {
     }
 
     /** 绘制名册格，仅主线已上阵英雄使用详情汇总红点。 */
-    private onRender(node: Node, hero: HeroCellModel): void {
+    private onRender(node: Node, hero: HeroCellModelData): void {
         const cell = node.getComponent(HeroIconCellView);
         if (!cell) {
             throw new Error("HeroIconCellView Prefab缺少格子组件");

@@ -1,3 +1,4 @@
+import type { BattleSlotSide, BattleVfxRole } from "../data/BattleViewData";
 /**
  * BattlePage 节点路径和血条填充。
  * 坐标对齐 docs/battle-prefab-layout.md。不加载 Prefab，不发协议。
@@ -9,8 +10,6 @@ export const BATTLE_PREFAB_PATH = "bundles/module/battle/prefabs/BattlePage";
 export const HP_FILL_FULL = 112;
 export const HP_FILL_HEIGHT = 14;
 export const HP_FILL_FULL_X = -24;
-export type BattleSlotSide = "ally" | "enemy";
-export type BattleVfxRole = "skill" | "hit" | "screen";
 /** 战斗预制体路径与几何工具：统一站位、血条、等级、状态图标及特效挂点的查询和坐标转换。 */
 export class BattlePrefabLayoutUtils {
     /** 纯展示或数据转换入口，无需创建工具类实例。 */

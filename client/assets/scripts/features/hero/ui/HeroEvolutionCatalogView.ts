@@ -2,16 +2,18 @@
  * 英雄图鉴的进化目录，按旧配置展示五个元素的进化条目。
  * 滚动和选中样式由 Prefab 持有，选中后打开只读预览，不创建英雄实例。
  */
+import type { HeroIllustrationEntry } from "../data/HeroUtilityData";
+import type { HeroIllustrationCellModel } from "../data/HeroViewData";
 import { _decorator, Button, Label, Node, UITransform } from "cc";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { HeroIllustrationUtils, type HeroIllustrationEntry } from "../utils/HeroIllustrationUtils";
+import { HeroIllustrationUtils } from "../utils/HeroIllustrationUtils";
 import { HeroIconCellView } from "./HeroIconCellView";
 import { HeroIllustrationView } from "./HeroIllustrationView";
-import { HeroListPresentation, type HeroIllustrationCellModel } from "./HeroListPresentation";
+import { HeroListPresentation } from "./HeroListPresentation";
 
 const { ccclass, property } = _decorator;
 

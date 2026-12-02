@@ -20,13 +20,7 @@ import type { FormationSaveRequest } from "../hero/data/FormationData";
 import type { RewardNotice } from "../reward/data/RewardNoticeData";
 import { GuildModel } from "./GuildModel";
 import { GuildWarModel } from "./GuildWarModel";
-
-declare module "../../framework/EventDispatcher" {
-    interface EventPayloads {
-        /** 公会战地图、战况或宝箱的权威数据与加载状态已变化。 */
-        "guild.war.updated": void;
-    }
-}
+import { GuildEvent } from "./utils/GuildEvent";
 
 /** 布阵与调序共用的认证请求上下文，重连时原样重发。 */
 type GuildWarLineupWrite = {
@@ -321,7 +315,7 @@ export class GuildWarController extends BaseController {
         if (state.matchStatus !== "MATCHING" && state.stage !== "FIGHTING") {
             this.retryAtSeconds = 0;
         }
-        this.emit("guild.war.updated", undefined);
+        this.emit(GuildEvent.WarUpdated, undefined);
         this.requestHistory(false);
         this.requestActiveRoad();
         this.requestMemberDetail(false);
@@ -407,7 +401,7 @@ export class GuildWarController extends BaseController {
             return;
         }
         this.detailReads.set(query.name, query);
-        this.emit("guild.war.updated", undefined);
+        this.emit(GuildEvent.WarUpdated, undefined);
         void operations.deliver(query.name, query.body, frame => {
             if (this.detailReads.get(query.name) === query && this.visibleGuild === query.guildId) {
                 ProtocolRouter.instance.dispatch(this, frame);
@@ -417,7 +411,7 @@ export class GuildWarController extends BaseController {
                 return;
             }
             this.detailReads.delete(query.name);
-            this.emit("guild.war.updated", undefined);
+            this.emit(GuildEvent.WarUpdated, undefined);
             if (query.name === Protocol.GUILD_WAR_REPLAY) {
                 query.done(null);
             }
@@ -474,7 +468,7 @@ export class GuildWarController extends BaseController {
             query.done(BattleReplayUtils.encodeVerified(replay));
         }
         this.detailReads.delete(name);
-        this.emit("guild.war.updated", undefined);
+        this.emit(GuildEvent.WarUpdated, undefined);
     }
 
     /** 新写入需要当前会籍、地图和最近一版赛程同时有效。 */
@@ -489,7 +483,7 @@ export class GuildWarController extends BaseController {
         if (!write || !this.operations || !this.writeRequest.begin()) {
             return;
         }
-        this.emit("guild.war.updated", undefined);
+        this.emit(GuildEvent.WarUpdated, undefined);
         void this.operations.deliver(write.name, write.body, frame => {
             if (this.writeRequest.pending === write) {
                 ProtocolRouter.instance.dispatch(this, frame);
@@ -500,7 +494,7 @@ export class GuildWarController extends BaseController {
             }
             if (error instanceof SocketFailure && error.interrupted) {
                 this.writeRequest.fail(true, true);
-                this.emit("guild.war.updated", undefined);
+                this.emit(GuildEvent.WarUpdated, undefined);
             } else {
                 this.finishWrite(false, true);
             }
@@ -517,7 +511,7 @@ export class GuildWarController extends BaseController {
         if (refresh) {
             this.request(false);
         }
-        this.emit("guild.war.updated", undefined);
+        this.emit(GuildEvent.WarUpdated, undefined);
         write?.done?.(success);
     }
 
@@ -539,7 +533,7 @@ export class GuildWarController extends BaseController {
         this.rewardsOpen = false;
         this.detailReads.clear();
         GuildWarModel.instance.reset();
-        this.emit("guild.war.updated", undefined);
+        this.emit(GuildEvent.WarUpdated, undefined);
         this.refreshVisible();
     }
 
@@ -554,7 +548,7 @@ export class GuildWarController extends BaseController {
         const request = { guildId };
         this.pending = request;
         this.retryAtSeconds = now + 5;
-        this.emit("guild.war.updated", undefined);
+        this.emit(GuildEvent.WarUpdated, undefined);
         void operations.deliver(Protocol.GUILD_WAR_INFO, {}, frame => {
             if (this.pending !== request) {
                 return;
@@ -563,7 +557,7 @@ export class GuildWarController extends BaseController {
                 ProtocolRouter.instance.dispatch(this, frame);
             } else {
                 this.pending = null;
-                this.emit("guild.war.updated", undefined);
+                this.emit(GuildEvent.WarUpdated, undefined);
             }
         }, error => {
             if (this.pending !== request) {
@@ -571,7 +565,7 @@ export class GuildWarController extends BaseController {
             }
             this.pending = null;
             this.refreshQueued = false;
-            this.emit("guild.war.updated", undefined);
+            this.emit(GuildEvent.WarUpdated, undefined);
             if (reportFailure && this.visibleGuild === request.guildId) {
                 UIManager.instance.toast(error instanceof Error ? error.message : "公会战赛程读取失败");
             }

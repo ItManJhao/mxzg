@@ -38,7 +38,7 @@ export interface QuestSnapshot {
 }
 
 /** 成就首次达成事件，供场景提示队列显示。 */
-export interface QuestCompletion {
+export interface QuestCompletionData {
     readonly id: number;
     readonly title: string;
 }

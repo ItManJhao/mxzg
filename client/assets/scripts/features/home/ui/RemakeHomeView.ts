@@ -2,6 +2,8 @@
  * 主城组合页面：实例化已有地图和导航栏，使用新账号资料显示资产，并管理子 View 生命周期。
  * 操作反馈转交 UIManager 的全局飘字；原主城背景音乐随本页面装配和释放。
  */
+import type { AccountState } from "../../account/data/AccountModelData";
+import type { IHomeActions, IHomeView } from "../data/HomeViewData";
 import { GameLog } from "../../../core/GameLog";
 import { ServerClock } from "../../../core/ServerClock";
 import { _decorator, AudioSource, Button, instantiate, Node, Prefab } from "cc";
@@ -21,7 +23,6 @@ import { CityNavigationUtils } from "../../../config/CityNavigationUtils";
 import { EntryGateUtils } from "../../../config/EntryGateUtils";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
-import type { AccountState } from "../../account/AccountModel";
 import { BagModel } from "../../bag/BagModel";
 import { BagEvent } from "../../bag/utils/BagEvent";
 import { GuildModel } from "../../guild/GuildModel";
@@ -29,7 +30,7 @@ import { GuildWarController } from "../../guild/GuildWarController";
 import { GuildWarModel } from "../../guild/GuildWarModel";
 import { GuildWorldBossController } from "../../guild/GuildWorldBossController";
 import { GuildWorldBossModel } from "../../guild/GuildWorldBossModel";
-import type { HomeActions, HomeView } from "./HomePageBinding";
+import { GuildEvent } from "../../guild/utils/GuildEvent";
 
 const { ccclass, property } = _decorator;
 
@@ -41,7 +42,7 @@ const { ccclass, property } = _decorator;
     allowMultiple: false,
 })
 @ccclass("RemakeHomeView")
-export class RemakeHomeView extends BaseView implements HomeView {
+export class RemakeHomeView extends BaseView implements IHomeView {
     @property(Prefab) cityPrefab: Prefab | null = null;
     @property(Prefab) chromePrefab: Prefab | null = null;
     @property(Node) cityHost: Node | null = null;
@@ -51,7 +52,7 @@ export class RemakeHomeView extends BaseView implements HomeView {
     private city: CityHubView | null = null;
     private chrome: CityChromeView | null = null;
     private role: AccountState["role"] = null;
-    private actions: HomeActions | null = null;
+    private actions: IHomeActions | null = null;
     private closed = false;
     private extraUnbind: Array<() => void> = [];
     /** 主城内容区当前显示的页面，默认显示地图。 */
@@ -119,9 +120,9 @@ export class RemakeHomeView extends BaseView implements HomeView {
                 this.paintCurrencies();
             }
         }));
-        this.ownListener(EventDispatcher.instance.on("guild.worldboss.schedule", this, this.refreshWorldBossShortcut));
-        this.ownListener(EventDispatcher.instance.on("guild.updated", this, this.syncGuildWarShortcut));
-        this.ownListener(EventDispatcher.instance.on("guild.war.updated", this, this.refreshGuildWarShortcut));
+        this.ownListener(EventDispatcher.instance.on(GuildEvent.WorldBossSchedule, this, this.refreshWorldBossShortcut));
+        this.ownListener(EventDispatcher.instance.on(GuildEvent.Updated, this, this.syncGuildWarShortcut));
+        this.ownListener(EventDispatcher.instance.on(GuildEvent.WarUpdated, this, this.refreshGuildWarShortcut));
         const activityTicker = setInterval(() => {
             this.refreshWorldBossShortcut();
             if (this.currentFeature === "city" && this.guildActivities.size === 0) {
@@ -245,7 +246,7 @@ export class RemakeHomeView extends BaseView implements HomeView {
     }
 
     /** 页面绑定提供已开放的功能入口；头像及详情按钮由所属实例统一清理。 */
-    bind(actions: HomeActions): () => void {
+    bind(actions: IHomeActions): () => void {
         this.actions = actions;
         this.paintRole();
         return () => { if (this.actions === actions) this.actions = null; };

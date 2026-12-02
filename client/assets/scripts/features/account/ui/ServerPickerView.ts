@@ -1,4 +1,5 @@
 /** 选服弹窗由 UIManager 管理，订阅区服目录，并按两张 SuperScroll 列表的当前条目处理选择。 */
+import type { GameServer } from "../data/AccountControllerData";
 import { _decorator, Button, Node, view as ccView } from "cc";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { UILayer } from "../../../framework/ui/UILayer";
@@ -6,7 +7,7 @@ import { UIRegistry } from "../../../framework/ui/UIRegistry";
 import { SuperContent } from "../../../framework/ui/SuperContent";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
-import type { ServerSelectionController, GameServer } from "../ServerSelectionController";
+import type { ServerSelectionController } from "../ServerSelectionController";
 import { ServerCellView } from "./ServerCellView";
 const { ccclass, property } = _decorator;
 @UIRegistry.view({

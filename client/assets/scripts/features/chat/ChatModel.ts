@@ -2,19 +2,20 @@
  * 聊天页签与私聊会话的唯一展示状态。按消息范围合并服务端记录和已读状态，
  * 每个列表最多保留 100 行，同步主城红点与会话摘要，换号时由应用重置。
  */
+import type { ChatHistoryMode } from "./data/ChatModelData";
 import { BaseModel } from "../../framework/BaseModel";
-import type { ChatChannel, ChatConversation, ChatHistory, ChatMessage, ChatOverview, ChatScope, ChatState } from "./data/ChatData";
-
-declare module "../../framework/EventDispatcher" {
-    interface EventPayloads {
-        "chat.updated": undefined;
-    }
-}
+import type {
+    ChatChannel,
+    ChatConversationData,
+    ChatHistoryData,
+    ChatMessage,
+    ChatOverviewData,
+    ChatScopeData,
+    ChatState,
+} from "./data/ChatData";
 
 /** 对应服务端保留的单范围消息窗口大小。 */
 const maximumMessages = 100;
-
-export type ChatHistoryMode = "latest" | "newer" | "older" | "read";
 
 export class ChatModel extends BaseModel {
     /** 频道、主城红点与 Controller 共用的实例。 */
@@ -22,15 +23,15 @@ export class ChatModel extends BaseModel {
     /** 键为频道或「私聊:对方 ID」，值为已成功载入的消息窗口；权限变化时失效。 */
     private readonly snapshots = new Map<string, ChatState>();
     /** 按频道组织的权威未读与可用状态，首读成功前为空。 */
-    private overview: ChatOverview | null = null;
+    private overview: ChatOverviewData | null = null;
 
     /** 返回所选频道或会话的展示窗口；尚未加载时返回 null。 */
-    public read(scope: ChatScope): ChatState | null {
+    public read(scope: ChatScopeData): ChatState | null {
         return this.snapshots.get(ChatModel.scopeKey(scope)) ?? null;
     }
 
     /** 返回最近会话，顺序沿用服务端最近消息顺序。 */
-    public get conversations(): readonly ChatConversation[] {
+    public get conversations(): readonly ChatConversationData[] {
         return this.overview?.conversations ?? [];
     }
 
@@ -50,7 +51,7 @@ export class ChatModel extends BaseModel {
     }
 
     /** 生成会话在客户端内的键，私聊对象互相隔离。 */
-    public static scopeKey(scope: ChatScope): string {
+    public static scopeKey(scope: ChatScopeData): string {
         return scope.channel === "private" ? `private:${scope.peerRoleId ?? ""}` : scope.channel;
     }
 
@@ -69,7 +70,7 @@ export class ChatModel extends BaseModel {
      * 提交指定范围的一页或已读回包。已读响应只刷新元数据，
      * 增量补读保留当前列表前端的历史翻页资格。
      */
-    public apply(scope: ChatScope, mode: ChatHistoryMode, page: ChatHistory): void {
+    public apply(scope: ChatScopeData, mode: ChatHistoryMode, page: ChatHistoryData): void {
         const previous = this.read(scope);
         const messages = mode === "latest"
             ? page.messages.slice()
@@ -90,7 +91,7 @@ export class ChatModel extends BaseModel {
     }
 
     /** 提交服务端页签及私聊摘要，并移除失去访问资格的历史窗口。 */
-    public applyOverview(overview: ChatOverview): void {
+    public applyOverview(overview: ChatOverviewData): void {
         const currentPeers = new Set(overview.conversations.map(row => row.roleId));
         for (const previous of this.overview?.conversations ?? []) {
             if (!currentPeers.has(previous.roleId)) {
@@ -107,7 +108,7 @@ export class ChatModel extends BaseModel {
     }
 
     /** 删除单个不可继续复用的历史窗口，保留同页签的其他会话。 */
-    public invalidateScope(scope: ChatScope): void {
+    public invalidateScope(scope: ChatScopeData): void {
         if (this.snapshots.delete(ChatModel.scopeKey(scope))) {
             this.incrementVersion();
         }
@@ -141,7 +142,7 @@ export class ChatModel extends BaseModel {
     }
 
     /** 历史或已读回包更新同一范围的摘要，已选私聊只改变其对应未读。 */
-    private updateUnread(scope: ChatScope, unreadCount: number): void {
+    private updateUnread(scope: ChatScopeData, unreadCount: number): void {
         if (!this.overview) {
             return;
         }

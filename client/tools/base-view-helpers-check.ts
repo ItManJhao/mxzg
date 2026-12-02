@@ -6,12 +6,7 @@ import { BaseView } from "../assets/scripts/framework/ui/BaseView";
 import { SuperContent } from "../assets/scripts/framework/ui/SuperContent";
 import { SuperScroll } from "../assets/scripts/framework/ui/SuperScroll";
 import { ViewportLayoutUtils } from "../assets/scripts/framework/ui/ViewportLayoutUtils";
-
-declare module "../assets/scripts/framework/EventDispatcher" {
-    interface EventPayloads {
-        "test.view.binding": number;
-    }
-}
+import { TestEvent } from "./utils/TestEvent";
 
 class BindingView extends BaseView {
     readonly button = new Node("Button").addComponent(Button);
@@ -26,7 +21,7 @@ class BindingView extends BaseView {
         this.scroll.content = this.content;
         this.onClick(this.button, () => this.calls.push("button"));
         this.onClick(this.nodeButton, () => this.calls.push("node"));
-        this.onEvent("test.view.binding", payload => this.calls.push(payload));
+        this.onEvent(TestEvent.ViewBinding, payload => this.calls.push(payload));
         this.bindPanelScale(this.panel, 0.9, 0.8, visible => this.calls.push(visible));
         this.bindScroll<string>(this.scroll, (_node, item, index) => this.calls.push([item, index]),
             (item, index) => this.calls.push([index, item]));
@@ -40,7 +35,7 @@ view.content.addComponent(SuperContent);
 const emit = (): void => {
     view.button.node.emit(Button.EventType.CLICK);
     view.nodeButton.emit(Button.EventType.CLICK);
-    EventDispatcher.instance.emit("test.view.binding", 10);
+    EventDispatcher.instance.emit(TestEvent.ViewBinding, 10);
     view.content.emit(SuperContent.RENDER_ITEM, view.nodeButton, "row", 2);
     view.content.emit(SuperContent.SELECT_ITEM, "row", 2);
 };
@@ -62,7 +57,7 @@ try {
     view.content.destroy();
     view.nodeButton.destroy();
     view.runDispose();
-    EventDispatcher.instance.emit("test.view.binding", 10);
+    EventDispatcher.instance.emit(TestEvent.ViewBinding, 10);
     assert.deepEqual(view.calls, [...expected, ...expected]);
 } finally {
     view.runDispose();

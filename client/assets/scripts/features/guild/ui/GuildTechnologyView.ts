@@ -2,6 +2,7 @@
  * 公会科技弹窗。预制体保存四个职业、六个节点和费用构图，页面只渲染服务端进度。
  * 角色钱包和勋章从唯一资产快照读取，点亮与重置通过公会科技控制器确认。
  */
+import type { GuildTechnologyArgs } from "../data/GuildViewData";
 import { _decorator, AudioSource, Button, Color, Label, Node, Sprite, SpriteFrame, Tween, tween, UITransform } from "cc";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
@@ -22,14 +23,9 @@ import { GuildModel } from "../GuildModel";
 import { GuildTechnologyController } from "../GuildTechnologyController";
 import { GuildTechnologyModel } from "../GuildTechnologyModel";
 import { GuildTechnologyResetView } from "./GuildTechnologyResetView";
+import { GuildEvent } from "../utils/GuildEvent";
 
 const { ccclass, property } = _decorator;
-
-/** 公会大厅传入当次归属和统一角色余额的读取入口。 */
-export interface GuildTechnologyArgs {
-    readonly guildId: string;
-    readonly account: AccountModel;
-}
 
 /** 六种节点构图共用，每个职业通过属性编号选择实际图标。 */
 const ATTRIBUTE_IDS = [101, 102, 201, 207, 208, 212, 219, 222, 270, 291] as const;
@@ -136,8 +132,8 @@ export class GuildTechnologyView extends BaseView<GuildTechnologyArgs> {
         this.onClick(this.resetButton, () => this.openReset());
         this.professionButtons.forEach((button, index) => this.onClick(button, () => this.select(index)));
         this.costButtons.forEach((button, index) => this.onClick(button, () => this.showItem(COST_IDS[index])));
-        this.onEvent("guild.technology.updated", this.paint);
-        this.onEvent("guild.updated", this.paint);
+        this.onEvent(GuildEvent.TechnologyUpdated, this.paint);
+        this.onEvent(GuildEvent.Updated, this.paint);
         this.onEvent(BagEvent.BagUpdate, this.paint);
         this.ownListener(args.account.subscribe(() => this.paint()));
         this.bindPanelScale(this.panel!);

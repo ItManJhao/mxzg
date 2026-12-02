@@ -1,8 +1,8 @@
 /** 元素光环说明格，使用预制的五条档位行展示同组所有条件及命中档位。 */
+import type { FormationElementGroup } from "../data/HeroUtilityData";
 import { _decorator, Component, Label, Node, RichText, Sprite } from "cc";
 import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { ResManager } from "../../../framework/assets/ResManager";
-import type { FormationElementGroup } from "../utils/FormationElementUtils";
 
 const { ccclass, property } = _decorator;
 

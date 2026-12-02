@@ -2,70 +2,19 @@
  * 圣器快照、激活配置及无状态显示规则。
  * 英雄详情和圣器弹窗共用配置；实际持有、套装和消耗仍以服务端为准。
  */
+import type {
+    HeroArtifactAttribute,
+    HeroArtifactCost,
+    HeroArtifactDefinition,
+    HeroArtifactItem,
+    HeroArtifactMaterial,
+    HeroArtifactSlot,
+    HeroArtifactState,
+} from "../data/HeroUtilityData";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
-import type { OwnedHero } from "../data/HeroSnapshotUtils";
-
-/** 圣器独立身份与佩戴关系；闲置实例没有 heroId。 */
-export interface HeroArtifactItem {
-    readonly instanceId: string;
-    readonly templateId: number;
-    readonly slot: number;
-    readonly heroId?: string;
-}
-
-/** 服务器随名册交付的独立圣器与英雄槽位。 */
-export interface HeroArtifactState {
-    readonly items: readonly HeroArtifactItem[];
-    readonly slots: readonly { heroId: string; slot: number }[];
-}
-
-/** 激活或培养所需的真实普通物品及数量。 */
-export interface HeroArtifactCost {
-    readonly itemId: number;
-    readonly quantity: number;
-}
-
-/** 槽位的英雄等级、星级门槛和激活赠品。 */
-export interface HeroArtifactSlot {
-    readonly slot: number;
-    readonly level: number;
-    readonly star: number;
-    readonly costs: readonly HeroArtifactCost[];
-    readonly rewardTemplateId: number;
-}
-
-/** 只读属性值，百分比仍保留策划的万分数。 */
-interface HeroArtifactAttribute {
-    readonly type: number;
-    readonly value: number;
-}
-
-/** 允许使用的素材英雄条件与明确的傀儡替代道具。 */
-export interface HeroArtifactMaterial {
-    readonly templateId: number;
-    readonly element: number;
-    readonly star: number;
-    readonly count: number;
-    readonly replacementItemId: number;
-}
-
-/** 培养、转换和详情使用原八种模板配置。 */
-export interface HeroArtifactDefinition {
-    readonly templateId: number;
-    readonly slot: number;
-    readonly rarity: number;
-    readonly setId: number;
-    readonly heroMaterials: readonly HeroArtifactMaterial[];
-    readonly upgradeCosts: readonly HeroArtifactCost[];
-    readonly upgradeTargets: readonly number[];
-    readonly transformCosts: readonly HeroArtifactCost[];
-    readonly transformTarget: number;
-    readonly attributes: readonly HeroArtifactAttribute[];
-    readonly specialAttributes: readonly HeroArtifactAttribute[];
-    readonly score: number;
-}
+import type { OwnedHeroData } from "../data/HeroSnapshotData";
 
 /** 旧件数和品质规则显示实际激活的套装。 */
 interface HeroArtifactSet {
@@ -167,8 +116,8 @@ export class HeroArtifactUtils {
     }
 
     /** 检查玩家能否激活、穿戴或按至少一个原配方升级，界面红点只表示可操作。 */
-    public static reminder(hero: OwnedHero, slot: number, state: HeroArtifactState | undefined,
-        balance: (itemId: number) => number = () => 0, roster: readonly OwnedHero[] = []): boolean {
+    public static reminder(hero: OwnedHeroData, slot: number, state: HeroArtifactState | undefined,
+        balance: (itemId: number) => number = () => 0, roster: readonly OwnedHeroData[] = []): boolean {
         const rule = this.slot(slot);
         if (!rule || !state || hero.star < rule.star) {
             return false;
@@ -189,7 +138,7 @@ export class HeroArtifactUtils {
     }
 
     /** 原配方只允许对应星级及符合模板、元素条件的空闲英雄。 */
-    public static candidates(hero: OwnedHero, row: HeroArtifactMaterial, roster: readonly OwnedHero[]): readonly OwnedHero[] {
+    public static candidates(hero: OwnedHeroData, row: HeroArtifactMaterial, roster: readonly OwnedHeroData[]): readonly OwnedHeroData[] {
         return roster.filter(candidate => candidate.id !== hero.id && candidate.locked === false && candidate.deployed === false
             && candidate.star === row.star && (row.templateId === 0 || row.templateId === candidate.templateId)
             && (row.element === 0 || GameConfig.instance.getConfig(GConfig.HeroType, candidate.templateId)?.elem === row.element));

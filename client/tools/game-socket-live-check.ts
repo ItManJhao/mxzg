@@ -1,4 +1,5 @@
 /** 真实 TS→Java 联调，在独立测试后端验证登录、日常玩法和实际资产同步。 */
+import type { DailyDungeonState } from "../assets/scripts/features/dungeon/data/DungeonModelData";
 import {strict as assert} from "node:assert";
 import {randomUUID} from "node:crypto";
 import { ServerClock } from "../assets/scripts/core/ServerClock";
@@ -14,9 +15,8 @@ import {AccountController} from "../assets/scripts/features/account/AccountContr
 import {RoleController} from "../assets/scripts/features/account/RoleController";
 import {BagController} from "../assets/scripts/features/bag/BagController";
 import {BagModel} from "../assets/scripts/features/bag/BagModel";
-import { BagItemDataUtils } from "../assets/scripts/features/bag/data/BagItemDataUtils";
+import { BagItemDataUtils } from "../assets/scripts/features/bag/utils/BagItemDataUtils";
 import { BattleReplayUtils } from "../assets/scripts/features/battle/utils/BattleReplayUtils";
-import type { DailyDungeonState } from "../assets/scripts/features/dungeon/DailyDungeonModel";
 import {AssetStateBinding} from "../assets/scripts/app/remake/AssetStateBinding";
 import type { HeroLevelReceipt } from "../assets/scripts/features/hero/data/HeroGrowthData";
 import type { RewardNotice } from "../assets/scripts/features/reward/data/RewardNoticeData";

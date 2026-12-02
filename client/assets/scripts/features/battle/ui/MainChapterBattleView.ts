@@ -1,4 +1,5 @@
 /** 主线页内战场：由UIManager挂载到MainChapterView的BattleHost，保留共享导航与底部面板，播放完成后转交主线控制器结算，资产仍由服务端统一同步。 */
+import type { MainChapterReceipt, MainChapterReplayData } from "../data/BattleModelData";
 import { _decorator } from "cc";
 import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { GameLog } from "../../../core/GameLog";
@@ -10,19 +11,18 @@ import { MainChapterSession } from "../MainChapterSession";
 import { MainChapterModel } from "../MainChapterModel";
 import { ChapterEndView } from "./ChapterEndView";
 import { UIManager } from "../../../framework/ui/UIManager";
-import { MainChapterReplay } from "../MainChapterModel";
-import type { MainChapterReceipt } from "../MainChapterModel";
 import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BattleReplayPreview } from "./BattleReplayPreview";
 import { BattleReplayUtils } from "../utils/BattleReplayUtils";
 import { ChapterMilestoneUtils } from "../utils/ChapterMilestoneUtils";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
+import { MainChapterEvent } from "../utils/MainChapterEvent";
 const { ccclass } = _decorator;
 /** 已校验战报及调用页面的展示清理通知，不能修改服务器资产。 */
 interface MainChapterBattleArgs {
     /** 服务端冻结战报，恢复确认时也保留原双方统计与外观。 */
-    report: MainChapterReplay;
+    report: MainChapterReplayData;
     /** true仅恢复本应用已结束战斗的结算，不重新播放或生成新挑战。 */
     settlementOnly?: boolean;
     /** 调用页面清理显示占用，收到关卡号时同步准备首通收益提示。 */
@@ -62,7 +62,7 @@ export class MainChapterBattleView extends BaseView<MainChapterBattleArgs> {
         this.awaitingSettlement = false;
         this.resultOpening = false;
         this.firstClearStage = undefined;
-        this.ownListener(EventDispatcher.instance.on(MainChapterController.Updated, this, this.showConfirmedSettlement));
+        this.ownListener(EventDispatcher.instance.on(MainChapterEvent.Updated, this, this.showConfirmedSettlement));
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fitViewport()));
         this.beginOpen();
         if (args.settlementOnly) {

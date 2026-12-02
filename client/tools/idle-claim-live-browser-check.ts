@@ -13,7 +13,7 @@ import { BagModel } from "../assets/scripts/features/bag/BagModel";
 import { MainChapterController } from "../assets/scripts/features/battle/MainChapterController";
 import { MainChapterModel } from "../assets/scripts/features/battle/MainChapterModel";
 import { ServerClock } from "../assets/scripts/core/ServerClock";
-import type { IdleClaimConfirmation } from "../assets/scripts/features/battle/data/MainChapterIdleClaimData";
+import type { IdleClaimConfirmationData } from "../assets/scripts/features/battle/data/MainChapterIdleClaimData";
 import { AssetStateBinding } from "../assets/scripts/app/remake/AssetStateBinding";
 import { IdleClaimBinding } from "../assets/scripts/features/battle/IdleClaimBinding";
 import { EventDispatcher } from "../assets/scripts/framework/EventDispatcher";
@@ -26,6 +26,7 @@ import { Protocol } from "../assets/scripts/platform/Protocol";
 import { RewardDisplayFixture } from "./RewardDisplayFixture";
 import { RewardUtils } from "../assets/scripts/features/reward/utils/RewardUtils";
 import type { RewardArgs } from "../assets/scripts/features/reward/data/RewardData";
+import { MainChapterEvent } from "../assets/scripts/features/battle/utils/MainChapterEvent";
 
 /** 已核实测试宿主，端口可在同run服务端重启后改变。 */
 interface Target {
@@ -190,9 +191,9 @@ class LiveApplication {
     /** 真实单次领取入口。 */
     private readonly binding: IdleClaimBinding;
     /** 即时成功用于原页面的收取。 */
-    public readonly confirmations: IdleClaimConfirmation[] = [];
+    public readonly confirmations: IdleClaimConfirmationData[] = [];
     /** 联调结束时解除原页面收取事件的观察。 */
-    private readonly stopCollection = EventDispatcher.instance.on("main-chapter.idle-collection", confirmation => {
+    private readonly stopCollection = EventDispatcher.instance.on(MainChapterEvent.IdleCollection, confirmation => {
         this.confirmations.push(confirmation);
     });
     /** 统一状态提交入口，销毁时负责解除模块监听。 */

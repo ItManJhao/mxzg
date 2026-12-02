@@ -10,6 +10,7 @@ import { SocketFailure } from "../../platform/GameSocketClient";
 import type { AccountOperations } from "../account/AccountOperations";
 import { ProtocolStateUtils, STATE_PROTOCOLS } from "../../platform/ProtocolStateUtils";
 import { GoddessModel } from "./GoddessModel";
+import { GoddessEvent } from "./utils/GoddessEvent";
 
 export class GoddessController extends BaseController {
     /** 唯一女神操作入口，供培养窗和布阵选项使用。 */
@@ -55,7 +56,7 @@ export class GoddessController extends BaseController {
             return;
         }
         this.opened = true;
-        this.emit(GoddessModel.Updated, undefined);
+        this.emit(GoddessEvent.Updated, undefined);
         void this.operations.deliver(Protocol.GODDESS_INFO, {},
             frame => ProtocolRouter.instance.dispatch(this, frame), error => this.fail(error));
     }
@@ -66,7 +67,7 @@ export class GoddessController extends BaseController {
         if (!this.operations || !state || !this.requests.begin("train")) {
             return;
         }
-        this.emit(GoddessModel.Updated, undefined);
+        this.emit(GoddessEvent.Updated, undefined);
         this.operations.send(this, Protocol.GODDESS_TRAIN, { type, operation, expectedVersion: state.version },
             error => this.fail(error), receipt => {
                 if ((receipt as GoddessTrainingReceipt).state.version <= state.version) {
@@ -135,7 +136,7 @@ export class GoddessController extends BaseController {
         this.requests.complete();
         const refresh = this.refreshPending;
         this.refreshPending = false;
-        this.emit(GoddessModel.Updated, undefined);
+        this.emit(GoddessEvent.Updated, undefined);
         if (refresh) {
             this.read();
         }

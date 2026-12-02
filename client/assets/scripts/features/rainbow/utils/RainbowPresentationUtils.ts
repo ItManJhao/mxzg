@@ -2,14 +2,15 @@
  * 彩虹圣殿的只读展示辅助。由地图、挑战和记录窗口使用，
  * 复用服务端神位数据、共用资源映射和服务器时钟，不保存业务状态。
  */
+import type { ISpineActor } from "../../battle/data/BattleViewData";
 import { Button, Node, UITransform } from "cc";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
 import { ServerClock } from "../../../core/ServerClock";
 import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import type { RainbowSeat } from "../../../platform/Protocol";
-import { BattleSpineService, type SpineActor } from "../../battle/ui/BattleSpineService";
-import { HERO_SKIN_MODELS } from "../../hero/utils/HeroPortraitData";
+import { BattleSpineService } from "../../battle/ui/BattleSpineService";
+import { HERO_SKIN_MODELS } from "../../hero/data/HeroPortraitData";
 
 export class RainbowPresentationUtils {
     /** 展示辅助不持有页面实例和资源。 */
@@ -71,7 +72,7 @@ export class RainbowPresentationUtils {
     }
 
     /** 挂载旧模型的原待机姿态；持有者在关页或换人时销毁挂载节点。 */
-    public static mountStand(host: Node, skin: number, scale: number): SpineActor {
+    public static mountStand(host: Node, skin: number, scale: number): ISpineActor {
         return BattleSpineService.instance.mountBattleSpine(host, String(skin), () => {}, { scale, seatY: 0 });
     }
 }

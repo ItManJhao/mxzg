@@ -2,24 +2,11 @@
  * 主线里程碑的只读目标投影：将最新权威已领集合与同源配置转为旧胜利页提示。
  * Controller用此处校验进度，战场传入配置/语言查询能力；不领取、不修改资产或推测已领记录。
  */
+import type { MainChapterMilestoneProgress, MainChapterState } from "../data/BattleModelData";
+import type { ChapterMilestoneHintData } from "../data/BattleUtilityData";
 import type { ChapterExtraRewardRow } from "../../../config/GConfig";
 import { GameLog } from "../../../core/GameLog";
-import type { MainChapterMilestoneProgress, MainChapterState } from "../MainChapterModel";
 import { HeroTalkUtils } from "./HeroTalkUtils";
-
-/** 结果页消费的不可变提示；未同步和全部领取必须明确区分。 */
-export interface ChapterMilestoneHint {
-    /** target显示旧目标，complete清空目标，unavailable只显示明确不可用状态。 */
-    readonly kind: "target" | "complete" | "unavailable";
-    /** 已转换为Cocos颜色标签的只读文字；complete时为空。 */
-    readonly text: string;
-    /** 最小未领配置ID；没有可信目标时为null，不代表已领取最大ID。 */
-    readonly rewardId: number | null;
-    /** 该配置要求的绝对关卡编号；只读提示不改变服务端控制的挑战范围。 */
-    readonly targetChapter: number | null;
-    /** 距离目标的非负绝对关卡差，已达成未领为0；不是领取资格或请求参数。 */
-    readonly remaining: number | null;
-}
 
 export class ChapterMilestoneUtils {
     /** 无状态投影不保存页面、账号或额外配置索引。 */
@@ -52,7 +39,7 @@ export class ChapterMilestoneUtils {
      * 使用最新已接纳状态，不读历史回执state；配置或语言展示缺失只降为明确不可用，不影响结算。
      */
     public static hint(state: MainChapterState | null, readRows: () => readonly ChapterExtraRewardRow[],
-        readLanguage: (id: number) => string | undefined): ChapterMilestoneHint {
+        readLanguage: (id: number) => string | undefined): ChapterMilestoneHintData {
         if (!state?.milestoneProgress) {
             return this.unavailable("权威里程碑进度尚未同步");
         }
@@ -99,7 +86,7 @@ export class ChapterMilestoneUtils {
     }
 
     /** 展示依赖缺失记录一次并返回固定不可用提示，不把异常当作全领或默认未领。 */
-    public static unavailable(reason: unknown): ChapterMilestoneHint {
+    public static unavailable(reason: unknown): ChapterMilestoneHintData {
         const detail = reason instanceof Error ? reason.stack || reason.message : String(reason);
         GameLog.shared.warnOnce("MODULE", "ChapterMilestoneUtils", "TARGET_UNAVAILABLE:" + String(reason),
             "主线下一目标暂不展示配置内容：" + detail);

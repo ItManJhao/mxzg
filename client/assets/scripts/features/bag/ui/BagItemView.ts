@@ -1,9 +1,9 @@
 /** 背包物品格子：由所属页面传入条目、显示配置和可选状态，不拥有库存或页面点击回调。 */
 import { _decorator, Button, Component, Label, Node, Sprite, SpriteFrame } from "cc";
-import type { BagItemData, BagListItem } from "../data/BagItemDataUtils";
+import type { BagItemData, BagListItem } from "../data/BagItemData";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { RedDotBinding } from "../../../framework/ui/RedDotBinding";
-import type { BagFace } from "../data/BagItemDataUtils";
+import type { BagFaceData } from "../data/BagItemData";
 import { ItemDetailUtils } from "../utils/ItemDetailUtils";
 
 const { ccclass, property } = _decorator;
@@ -101,7 +101,7 @@ export class BagItemView extends Component {
      * @param canComposeShard true表示当前库存碎片已达到合成条件。
      * @param equipmentStars 调用方从装备配置取到的金星数，默认为零，碎片使用自身星级。
      */
-    public show(item: Readonly<BagItemData | BagListItem> | null, selected: boolean, face?: BagFace,
+    public show(item: Readonly<BagItemData | BagListItem> | null, selected: boolean, face?: BagFaceData,
         selectable = item !== null, showShardProgress = false, canComposeShard = false, equipmentStars = 0): void {
         this.validateBindings();
         if (item && !face) {

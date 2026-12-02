@@ -2,6 +2,8 @@
  * 通用奖励的展示入口：按已接纳的快照版本排队，复用共享奖励窗和全局飘字。
  * 实时事务通知与已经双确认的历史回执进入同一队列；不发奖、不查询或保存另一份角色资产。
  */
+import type { ConfirmArgs } from "../common/data/CommonViewData";
+import type { HeroRewardArgs } from "./data/RewardViewData";
 import type { AccountController } from "../account/AccountController";
 import { BagItemCatalog } from "../bag/utils/BagItemCatalog";
 import { ConfirmView } from "../common/ui/ConfirmView";
@@ -12,13 +14,12 @@ import type { RewardNotice } from "./data/RewardNoticeData";
 import { RewardView } from "./ui/RewardView";
 import { RoleUpgradeView } from "./ui/RoleUpgradeView";
 import { HeroRewardView } from "./ui/HeroRewardView";
-import type { HeroRewardArgs } from "./ui/HeroRewardView";
 import { UIManager } from "../../framework/ui/UIManager";
 import { GameLog } from "../../core/GameLog";
 import type { BaseView } from "../../framework/ui/BaseView";
-import type { ConfirmArgs } from "../common/ui/ConfirmView";
 import { RewardUtils } from "./utils/RewardUtils";
 import { EventDispatcher } from "../../framework/EventDispatcher";
+import { RewardEvent } from "./utils/RewardEvent";
 
 /** 本次重试确认的窗口归属；只用于关闭本绑定创建的实例，不保存账号或业务资产。 */
 interface RetryPrompt {
@@ -50,7 +51,7 @@ export class RewardBinding {
      */
     public constructor(private readonly account: Pick<AccountController, "currentRole" | "requireRoleOwner">) {
         this.controller = new RewardController(this.model, account);
-        this.stopProgress = EventDispatcher.instance.on("reward.updated", this, this.showNext);
+        this.stopProgress = EventDispatcher.instance.on(RewardEvent.Updated, this, this.showNext);
         this.controller.initialize();
     }
 

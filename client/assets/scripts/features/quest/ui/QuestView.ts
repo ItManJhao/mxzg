@@ -2,6 +2,7 @@
  * 每日任务及成就共用窗口，从 QuestModel 读取权威任务进度和活跃宝箱。
  * 页面保存当前页签和滚动位置，领取交给 QuestController，功能跳转交给打开方。
  */
+import type { QuestViewArgs } from "../data/QuestViewData";
 import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { BaseView } from "../../../framework/ui/BaseView";
@@ -16,16 +17,7 @@ import { QuestController } from "../QuestController";
 import { QuestModel } from "../QuestModel";
 import type { QuestMilestone, QuestReward, QuestSnapshot, QuestTab, QuestTask } from "../data/QuestState";
 import { QuestTaskCell } from "./QuestTaskCell";
-
-/** 从任务入口打开时默认每日页，完成横幅可直接指定成就页。 */
-export interface QuestViewArgs {
-    /** 显示的初始页签，缺省时显示每日任务。 */
-    readonly tab?: QuestTab;
-    /** 尝试进入已接通的功能，成功受理时返回 true。 */
-    readonly navigate?: (destination: string) => boolean;
-    /** 检查当前入口是否可用，未配置时以可用的导航回调和任务目标为准。 */
-    readonly canNavigate?: (destination: string) => boolean;
-}
+import { QuestEvent } from "../utils/QuestEvent";
 
 const { ccclass, property } = _decorator;
 
@@ -155,7 +147,7 @@ export class QuestView extends BaseView<QuestViewArgs> {
                 }
             });
         }
-        this.onEvent("quest.updated", this.render);
+        this.onEvent(QuestEvent.Updated, this.render);
         this.bindPanelScale(this.panel!, 0.97, 0.86);
     }
 

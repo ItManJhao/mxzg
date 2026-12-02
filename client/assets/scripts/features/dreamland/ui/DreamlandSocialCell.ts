@@ -1,4 +1,5 @@
 /** 梦境社交列表的通用行。头像、奖励与操作使用预制体既有挂点，行复用时解除旧点击意图。 */
+import type { DreamlandSocialRow } from "../data/DreamlandViewData";
 import { _decorator, Button, Component, Label, Node } from "cc";
 import { ResManager } from "../../../framework/assets/ResManager";
 import type { DreamlandRankEntryData, DreamlandRewardAmount } from "../../../platform/Protocol";
@@ -6,18 +7,6 @@ import { RolePortraitUtils } from "../../account/utils/RolePortraitUtils";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 
 const { ccclass, property } = _decorator;
-
-/** 由窗口根据页签准备的一行内容。 */
-export interface DreamlandSocialRow {
-    readonly title: string;
-    readonly detail?: string;
-    readonly portrait?: DreamlandRankEntryData;
-    readonly icon?: string | null;
-    readonly marker?: string;
-    readonly rewards?: readonly DreamlandRewardAmount[];
-    readonly button?: string;
-    readonly action?: () => void;
-}
 
 @ccclass("DreamlandSocialCell")
 export class DreamlandSocialCell extends Component {

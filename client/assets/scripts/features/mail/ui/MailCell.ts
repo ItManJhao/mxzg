@@ -1,7 +1,7 @@
 /** 原版邮件列表的一行，绘制信封、标题、阅读状态和相对时间。 */
 import { _decorator, Color, Component, Label, Sprite, SpriteFrame } from "cc";
 import type { MailEntry } from "../data/MailData";
-import { MailDisplayUtils } from "./MailDisplayUtils";
+import { MailDisplayUtils } from "../utils/MailDisplayUtils";
 
 const { ccclass, property } = _decorator;
 

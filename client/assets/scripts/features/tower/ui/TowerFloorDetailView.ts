@@ -2,6 +2,8 @@
  * 幻境之塔楼层详情。用当前塔状态展示守军、战力与首通奖励，再将挑战交给塔主页出阵。
  * 页内展示的楼层编号在打开时固定，体力或资格变化时重新读取服务端状态。
  */
+import type { TowerFloorData, TowerReward } from "../data/TowerModelData";
+import type { TowerFloorDetailArgs } from "../data/TowerViewData";
 import { _decorator, Button, Label, Sprite, UITransform } from "cc";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { BaseView } from "../../../framework/ui/BaseView";
@@ -13,19 +15,10 @@ import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { HeroCatalog } from "../../hero/utils/HeroCatalog";
 import { TowerController } from "../TowerController";
-import { TowerModel, type TowerFloor, type TowerReward } from "../TowerModel";
+import { TowerModel } from "../TowerModel";
+import { TowerEvent } from "../utils/TowerEvent";
 
 const { ccclass, property } = _decorator;
-
-/** 楼层详情由塔主页提供楼层和继续出阵的操作。 */
-export interface TowerFloorDetailArgs {
-    /** 本次打开对应的楼层，后续从 Model 读取当前进度。 */
-    readonly floor: TowerFloor;
-    /** 主页判断本层仍可挑战，点击出阵前再次核对。 */
-    readonly canChallenge: () => boolean;
-    /** 关闭详情后转给主页打开塔专用布阵。 */
-    readonly challenge: () => void;
-}
 
 @UIRegistry.view({
     id: "tower-floor-detail",
@@ -75,7 +68,7 @@ export class TowerFloorDetailView extends BaseView<TowerFloorDetailArgs> {
         }
         this.onClick(this.closeButton, () => this.close());
         this.onClick(this.challengeButton, () => this.enterBattle());
-        this.onEvent("tower.updated", () => this.drawStatus());
+        this.onEvent(TowerEvent.Updated, () => this.drawStatus());
         this.bindPanelScale(this.panel!);
         this.titleLabel.string = `第 ${args.floor.floor} 层`;
         this.powerLabel.string = `推荐战力 ${UiKitUtils.formatAmount(args.floor.recommendedPower)}`;

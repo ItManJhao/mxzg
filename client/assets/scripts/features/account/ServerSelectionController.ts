@@ -2,19 +2,8 @@
  * 区服选择：从共享目录读取登记信息，并在登录页打开期间检查各实例的匿名 WSS 响应。
  * 玩家可选状态随探测结果刷新；恢复凭证时仍按目录登记的实例地址核对归属。
  */
+import type { GameServer } from "./data/AccountControllerData";
 import { GameSocketClient } from "../../platform/GameSocketClient";
-
-export interface GameServer {
-    readonly id: string;
-    readonly regionId: string;
-    readonly regionName: string;
-    readonly name: string;
-    readonly enabled: boolean;
-    /** 尚未收到此个人服的第一次探测结果时为 true，此时不能选择或进入。 */
-    readonly checking?: boolean;
-    /** 由内网目录登记的个人服地址。省略时由目录所在实例处理登录。 */
-    readonly socketUrl?: string;
-}
 
 export class ServerSelectionController {
     /** 已校验的共享目录，登记开关和地址用于校验会话归属，不随暂时离线失效。 */

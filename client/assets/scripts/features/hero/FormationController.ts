@@ -1,4 +1,5 @@
 /** 阵容协议入口：保存等待权威快照；草稿战力仅处理当前预览回包，不写资产。 */
+import type { FormationSaveState } from "./data/HeroModelData";
 import { BaseController } from "../../framework/BaseController";
 import { EventDispatcher } from "../../framework/EventDispatcher";
 import { RequestIdUtils } from "../../core/RequestIdUtils";
@@ -10,7 +11,7 @@ import type { AccountOperations } from "../account/AccountOperations";
 import { HeroRosterEvent } from "./utils/HeroRosterEvent";
 import { FormationEvent } from "./utils/FormationEvent";
 import { HeroRosterModel } from "./HeroRosterModel";
-import { FormationSaveModel, type FormationSaveState } from "./FormationSaveModel";
+import { FormationSaveModel } from "./FormationSaveModel";
 import type { FormationSaveRequest } from "./data/FormationData";
 
 /** 连接层解码的即时保存结果。 */

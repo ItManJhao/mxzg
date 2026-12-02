@@ -18,18 +18,18 @@ export interface RankingEntry {
 }
 
 /** 总览卡片只携带榜首和本角色当天的点赞状态。 */
-export interface RankingBoard {
+export interface RankingBoardData {
     readonly kind: RankingBoardKind;
     readonly leader?: RankingEntry;
     readonly liked: boolean;
 }
 
 /** 日界以 Unix 秒提供，跨服解锁与是否有上榜者相互独立。 */
-export interface RankingOverview {
+export interface RankingOverviewData {
     readonly crossLevel: number;
     readonly resetAt: number;
     readonly crossUnlocked: boolean;
-    readonly boards: readonly RankingBoard[];
+    readonly boards: readonly RankingBoardData[];
 }
 
 /** 指定榜单的前五十与本人行，未入会时无本人公会行。 */

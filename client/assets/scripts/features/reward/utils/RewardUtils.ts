@@ -3,7 +3,12 @@
  * 奖励窗调用此工具，不查询库存、不合并独立实例、不计算或补发奖励。
  */
 import type {
-    HeroGrantItem, RewardArgs, RewardExperienceGain, RewardItem, RewardRow, RoleUpgradeData,
+    HeroGrantItem,
+    RewardArgs,
+    RewardExperienceGainData,
+    RewardItem,
+    RewardRow,
+    RoleUpgradeData,
 } from "../data/RewardData";
 import type { RewardNotice, RewardNoticeMode } from "../data/RewardNoticeData";
 
@@ -12,7 +17,7 @@ interface RewardActual {
     readonly roleId: string;
     readonly items: readonly RewardItem[];
     readonly bonuses: readonly { readonly itemId: number; readonly quantity: number }[];
-    readonly experience?: readonly RewardExperienceGain[];
+    readonly experience?: readonly RewardExperienceGainData[];
     readonly heroes?: readonly HeroGrantItem[];
 }
 
@@ -76,7 +81,7 @@ export class RewardUtils {
 
     /** 用真实经验明细的首尾记录投影等级变化；无经验记录或未升级时无升级展示。 */
     public static roleUpgrade(value: unknown): RoleUpgradeData | undefined {
-        const gains = value as readonly RewardExperienceGain[] | undefined;
+        const gains = value as readonly RewardExperienceGainData[] | undefined;
         if (!gains?.length) {
             return undefined;
         }

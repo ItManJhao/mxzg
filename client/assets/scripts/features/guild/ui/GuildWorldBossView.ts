@@ -2,6 +2,8 @@
  * 世界首领主界面。从公会大厅打开，显示当期首领、阶段倒计时和跨服双榜。
  * 页面管理倒计时与演出，出阵、掠夺及记录查询由控制器完成。
  */
+import type { GuildWorldBossPlaybackData } from "../data/GuildModelData";
+import type { WorldBossDetailsMode } from "../data/GuildViewData";
 import { _decorator, Button, Label, Node, Sprite, SpriteFrame, UITransform } from "cc";
 import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { GameLog } from "../../../core/GameLog";
@@ -19,16 +21,17 @@ import { BattleReplayPreview } from "../../battle/ui/BattleReplayPreview";
 import { BattleSpineService } from "../../battle/ui/BattleSpineService";
 import { SettledBattlePlayback } from "../../battle/ui/SettledBattlePlayback";
 import { RulesView } from "../../common/ui/RulesView";
-import type { MainFormation } from "../../hero/data/HeroSnapshotUtils";
+import type { MainFormation } from "../../hero/data/HeroSnapshotData";
 import { HeroRosterModel } from "../../hero/HeroRosterModel";
 import { FormationView } from "../../hero/ui/FormationView";
 import { HeroCatalog } from "../../hero/utils/HeroCatalog";
-import { HERO_SKIN_MODELS } from "../../hero/utils/HeroPortraitData";
+import { HERO_SKIN_MODELS } from "../../hero/data/HeroPortraitData";
 import { GuildModel } from "../GuildModel";
 import { GuildWorldBossController } from "../GuildWorldBossController";
-import { GuildWorldBossModel, type GuildWorldBossPlayback } from "../GuildWorldBossModel";
-import { GuildWorldBossDetailsView, type WorldBossDetailsMode } from "./GuildWorldBossDetailsView";
+import { GuildWorldBossModel } from "../GuildWorldBossModel";
+import { GuildWorldBossDetailsView } from "./GuildWorldBossDetailsView";
 import { GuildWorldBossRankCell } from "./GuildWorldBossRankCell";
+import { GuildEvent } from "../utils/GuildEvent";
 
 const { ccclass, property } = _decorator;
 
@@ -149,8 +152,8 @@ export class GuildWorldBossView extends BaseView<{ guildId: string }> {
         });
         this.onClick(this.challengeButton, () => this.challenge());
         this.rankTabs.forEach((tab, index) => this.onClick(tab, () => this.changeTab(index)));
-        this.onEvent("guild.worldboss.updated", this.render);
-        this.onEvent("guild.updated", this.checkMembership);
+        this.onEvent(GuildEvent.WorldBossUpdated, this.render);
+        this.onEvent(GuildEvent.Updated, this.checkMembership);
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
         this.schedule(this.tick, 1);
         GuildWorldBossController.instance.setVisible(args.guildId);
@@ -401,7 +404,7 @@ export class GuildWorldBossView extends BaseView<{ guildId: string }> {
                 read: () => this.readFormation(),
                 allowOwnedHero: hero => hero.level >= state.minHeroLevel,
                 save: (draft, done) => controller.saveFormation(draft, done),
-                watch: changed => EventDispatcher.instance.on("guild.worldboss.updated", this, changed),
+                watch: changed => EventDispatcher.instance.on(GuildEvent.WorldBossUpdated, this, changed),
             },
             complete: confirmed => {
                 if (confirmed && this.opened) {
@@ -431,7 +434,7 @@ export class GuildWorldBossView extends BaseView<{ guildId: string }> {
     }
 
     /** 新战斗显示伤害与积分，历史战报直接回放原始攻防。 */
-    private play(playback: GuildWorldBossPlayback): void {
+    private play(playback: GuildWorldBossPlaybackData): void {
         UIManager.instance.closeChildren(this);
         this.layout!.node.active = false;
         this.background!.node.active = false;

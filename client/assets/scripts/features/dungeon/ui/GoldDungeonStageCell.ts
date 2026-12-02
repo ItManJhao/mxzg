@@ -1,24 +1,12 @@
 /** 五类日常副本关卡列表的共用卡片。使用服务端状态投影更新原关卡牌匾、奖励和操作按钮。 */
+import type { DailyDungeonItem } from "../data/DungeonModelData";
+import type { GoldDungeonStageDisplay } from "../data/DungeonViewData";
 import { _decorator, Button, Component, Label, Sprite, SpriteFrame } from "cc";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { UiKitUtils } from "../../../framework/ui/UiKitUtils";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
-import type { DailyDungeonItem } from "../DailyDungeonModel";
 
 const { ccclass, property } = _decorator;
-
-/** 当前列表条目的服务端状态经过页面投影后用于绘制，回调由页面处理。 */
-export interface GoldDungeonStageDisplay {
-    readonly title: string;
-    readonly ribbon: number;
-    readonly unlocked: boolean;
-    readonly cleared: boolean;
-    readonly canChallenge: boolean;
-    readonly condition: string;
-    readonly action: string;
-    readonly price: number;
-    readonly rewards: readonly DailyDungeonItem[];
-}
 
 @ccclass("GoldDungeonStageCell")
 export class GoldDungeonStageCell extends Component {

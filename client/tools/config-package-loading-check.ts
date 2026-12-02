@@ -3,6 +3,7 @@
  * 引擎替身只提供实际源JSON/二进制包与引用计数，不伪造解码或配置安装结果。
  * 不启动服务、Creator或浏览器，不写配置源文件；纯解码反例不会修改应用唯一GameConfig。
  */
+import type { MainCityEffectFileData } from "../assets/scripts/features/city/data/CityViewData";
 import { strict as assert } from "node:assert";
 import { readFileSync, readdirSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -14,7 +15,8 @@ import { ConfigPackageUtils } from "../assets/scripts/config/ConfigPackageUtils"
 import { CONFIG_SCHEMA, GConfig } from "../assets/scripts/config/GConfig";
 import { GameConfig } from "../assets/scripts/config/GameConfig";
 import { CityEffectPlayUtils } from "../assets/scripts/features/city/ui/CityEffectPlayUtils";
-import { CITY_SPINE_FRAME_FALLBACK, CityMapLayoutUtils, type MainCityEffectFile } from "../assets/scripts/features/city/ui/CityMapLayoutUtils";
+import { CITY_SPINE_FRAME_FALLBACK } from "../assets/scripts/features/city/data/CityViewData";
+import { CityMapLayoutUtils } from "../assets/scripts/features/city/utils/CityMapLayoutUtils";
 import { ResourceAssetsUtils } from "../assets/scripts/framework/assets/ResourceAssetsUtils";
 
 /** 源文件及真实生成包按现有Bundle定位器读取，不新增配置文件清单。 */
@@ -137,7 +139,7 @@ function checkProgress(values: readonly { label: string; ratio: number }[]): voi
 /** 对照实际使用的特效配置和源图，核对完整连续帧、骨骼与回退素材均已列入准备。 */
 function cityEffectPaths(): string[] {
     const sourcePath = CONFIG_SCHEMA[GConfig.CityEffect].path;
-    const config = JSON.parse(readFileSync(resolveBundleFile(sourcePath + ".json"), "utf8")) as MainCityEffectFile;
+    const config = JSON.parse(readFileSync(resolveBundleFile(sourcePath + ".json"), "utf8")) as MainCityEffectFileData;
     const sourceFrames = readdirSync(join(bundleRoot("home"), "ui"));
     const paths: string[] = [];
     const appendFrames = (stem: string) => {

@@ -1,9 +1,10 @@
 /** 战报统计格子：复用旧卡片与英雄头像预制体，绑定冻结名册及三项统计，不访问当前英雄Model。 */
+import type { HeroTemplateFaceData } from "../../hero/data/HeroUtilityData";
+import type { BattleStatisticsRow, BattleStatisticValueData } from "../data/BattleUtilityData";
 import { _decorator, Component, Label, Sprite } from "cc";
 import { BattleHeroStarView } from "./BattleHeroStarView";
 import { HeroIconCellView } from "../../hero/ui/HeroIconCellView";
-import { HeroTemplateFace } from "../../hero/utils/HeroCatalog";
-import { BattleStatisticsRow, BattleStatisticValue, BattleStatisticsUtils } from "../utils/BattleStatisticsUtils";
+import { BattleStatisticsUtils } from "../utils/BattleStatisticsUtils";
 
 const { ccclass, property } = _decorator;
 
@@ -27,7 +28,7 @@ export class BattleDetailCell extends Component {
     @property(Sprite) recoveryFill: Sprite | null = null;
 
     /** 复用格子时读取历史头像；缺失降级为模板头像，由弹层统一标明，不查当前名册或开放养成。 */
-    public show(row: BattleStatisticsRow, template: HeroTemplateFace | null): void {
+    public show(row: BattleStatisticsRow, template: HeroTemplateFaceData | null): void {
         if (!this.starView || !this.hero || !this.damageText || !this.takenText || !this.recoveryText
             || !this.damageFill || !this.takenFill || !this.recoveryFill) {
             throw new Error("战斗统计格子预制体绑定缺失");
@@ -45,7 +46,7 @@ export class BattleDetailCell extends Component {
     }
 
     /** 缺失显示破折号并隐藏条形；真实0保留数字0，负治疗只显示原值。 */
-    private paint(label: Label, fill: Sprite, stat: BattleStatisticValue): void {
+    private paint(label: Label, fill: Sprite, stat: BattleStatisticValueData): void {
         label.string = stat.value === null ? "—" : String(stat.value);
         fill.node.active = stat.value !== null;
         fill.fillRange = stat.ratio;

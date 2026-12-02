@@ -1,19 +1,21 @@
 /** 用真实成长配置和模拟权威快照检查英雄红点资格、汇总及同批次熄灭。 */
+import type { RoleProfile } from "../assets/scripts/features/account/data/AccountModelData";
+import type { HeroRosterState } from "../assets/scripts/features/hero/data/HeroModelData";
+import type { GodEquipmentItem, HeroGodEquipmentState } from "../assets/scripts/features/hero/data/HeroUtilityData";
 import { strict as assert } from "node:assert";
 import { ApplicationRedDots } from "../assets/scripts/app/remake/ApplicationRedDots";
-import { AccountModel, type RoleProfile } from "../assets/scripts/features/account/AccountModel";
+import { AccountModel } from "../assets/scripts/features/account/AccountModel";
 import { BagModel } from "../assets/scripts/features/bag/BagModel";
 import { GameRedDotKey } from "../assets/scripts/features/common/utils/GameRedDotKey";
-import { HeroRosterModel, type HeroRosterState } from "../assets/scripts/features/hero/HeroRosterModel";
-import type { OwnedHero } from "../assets/scripts/features/hero/data/HeroSnapshotUtils";
-import type { GodEquipmentItem, HeroGodEquipmentState } from "../assets/scripts/features/hero/utils/HeroGodEquipmentUtils";
+import { HeroRosterModel } from "../assets/scripts/features/hero/HeroRosterModel";
+import type { OwnedHeroData } from "../assets/scripts/features/hero/data/HeroSnapshotData";
 import { HeroRedDotUtils } from "../assets/scripts/features/hero/utils/HeroRedDotUtils";
 import { HeroStarUtils } from "../assets/scripts/features/hero/utils/HeroStarUtils";
 import { RedDotManager } from "../assets/scripts/framework/ui/RedDotManager";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
 
 /** 构造一个已同步锁定、上阵和宝石状态的英雄。 */
-function hero(id: string, templateId = 10105007, star = 5): OwnedHero {
+function hero(id: string, templateId = 10105007, star = 5): OwnedHeroData {
     return { id, templateId, star, level: 1, deployed: false, locked: false, gems: { items: [] } };
 }
 
@@ -25,7 +27,7 @@ function checkStarMaterials(): void {
     const generic = ["one", "two", "three"].map(id => hero(id, 10105011));
     const recipe = HeroStarUtils.recipe(target)!;
     const available = [target, replica, specific, ...generic];
-    const canPrepare = (heroes: readonly OwnedHero[]) => HeroStarUtils.canPrepareMaterials(target, recipe, heroes, () => 0);
+    const canPrepare = (heroes: readonly OwnedHeroData[]) => HeroStarUtils.canPrepareMaterials(target, recipe, heroes, () => 0);
     assert(canPrepare(available));
     assert(!canPrepare(available.filter(material => material.id !== replica.id)), "目标不能当作指定本体素材");
     for (const invalid of [{ ...specific, star: 4 }, { ...specific, locked: true }, { ...specific, deployed: true },

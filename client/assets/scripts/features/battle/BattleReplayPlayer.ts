@@ -2,25 +2,9 @@
  * 战报播放协调器：技能间顺序执行，同技能不同目标保持并行，Buff按真实实例维护因果顺序。
  * 耗尽移除等待对应命中，格挡等扩展由显示能力显式确认，死亡/重施不被旧回调覆盖；不改业务Model或数值。
  */
-import { BattleReplayStep, BattleReplayUtils, type ParsedBattleReplay } from "./utils/BattleReplayUtils";
-
-/** 页面负责真实资源与动画完成通知；stop必须停止当前动画和释放本次挂点。 */
-export interface BattleReplayPresentation {
-    /** 正式战报在动作组起点等待本组素材，其他步骤同步放行。索引对应完整战报的步骤顺序。 */
-    beforeStep?(index: number): Promise<void> | undefined;
-    /** 开始播放单次技能前关联其中的动作与命中，只准备表现时序。 */
-    prepareSkill?(steps: readonly BattleReplayStep[]): void;
-    /** 同组表现只驱动一次施法；targets保留每个实际目标，不合并伤害或Buff实例。 */
-    play(step: BattleReplayStep, targets?: readonly BattleReplayStep[]): Promise<void>;
-    /** 定位前恢复真实战报快照，不播放动画、不重新计算伤害。 */
-    restore?(step: BattleReplayStep): void;
-    /** 已由显示配置确认需要等待后续同目标命中的状态耗尽；播放器不读取配置或猜Buff编号。 */
-    waitForFollowingHit?(step: BattleReplayStep): boolean;
-    /** 正常结束前等待视图的末次表现，关闭仍通过 stop 立即取消。 */
-    finish?(): Promise<void>;
-    /** 结束本次表现并释放等待；重复结束由页面自身保证安全。 */
-    stop(): void;
-}
+import type { IBattleReplayPresentation } from "./data/BattleRuntimeData";
+import type { BattleReplayStep, ParsedBattleReplayData } from "./data/BattleUtilityData";
+import { BattleReplayUtils } from "./utils/BattleReplayUtils";
 
 export class BattleReplayPlayer {
     /** 仅用于本页动画播放取消；与账号会话/旧协议回包隔离无关。 */
@@ -32,13 +16,13 @@ export class BattleReplayPlayer {
      * 注入页面播放能力，不持有服务器业务状态。
      * @param presentation 由View提供动画、定位和取消能力，不负责重新计算战报。
      */
-    public constructor(private readonly presentation: BattleReplayPresentation) {}
+    public constructor(private readonly presentation: IBattleReplayPresentation) {}
 
     /**
      * 原始字节先校验整包；已由战场解析的报告直接使用同一组步骤。定位时恢复前置状态，再按技能与实例依赖播放。
      * 宿主可在一组动作开始前等待素材；同一技能仍并行，耗尽移除等待对应命中。false 表示播放取消。
      */
-    public async play(report: Uint8Array | ParsedBattleReplay, focus?: { skillId: number; level: number }): Promise<boolean> {
+    public async play(report: Uint8Array | ParsedBattleReplayData, focus?: { skillId: number; level: number }): Promise<boolean> {
         const steps = "steps" in report ? report.steps : BattleReplayUtils.decode(report);
         const start = focus ? steps.findIndex(step => step.kind === "skill.begin"
             && step.configId === focus.skillId && step.skillLevel === focus.level) : 0;

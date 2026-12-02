@@ -1,4 +1,5 @@
 /** 梦境好友支援窗口。按两个页签展示权威的借用、派遣和自有英雄状态，操作交给 DreamlandController。 */
+import type { DreamlandSupportRow } from "../data/DreamlandViewData";
 import { _decorator, Button, Label, Node, Sprite, SpriteFrame, UITransform } from "cc";
 import { ServerClock } from "../../../core/ServerClock";
 import { BaseView } from "../../../framework/ui/BaseView";
@@ -12,7 +13,8 @@ import { HeroRosterModel } from "../../hero/HeroRosterModel";
 import { HeroRosterEvent } from "../../hero/utils/HeroRosterEvent";
 import { DreamlandController } from "../DreamlandController";
 import { DreamlandModel } from "../DreamlandModel";
-import { DreamlandSupportCell, type DreamlandSupportRow } from "./DreamlandSupportCell";
+import { DreamlandSupportCell } from "./DreamlandSupportCell";
+import { DreamlandEvent } from "../utils/DreamlandEvent";
 
 const { ccclass, property } = _decorator;
 
@@ -61,7 +63,7 @@ export class DreamlandSupportView extends BaseView {
         this.rows.validateBindings();
         this.onClick(this.closeButton, () => this.close());
         this.tabButtons.forEach((button, index) => this.onClick(button, () => this.selectTab(index)));
-        this.onEvent("dreamland.updated", this.paint);
+        this.onEvent(DreamlandEvent.Updated, this.paint);
         this.onEvent(HeroRosterEvent.Updated, this.paint);
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
         this.schedule(this.refreshPeriod, 1);

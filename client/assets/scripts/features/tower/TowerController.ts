@@ -1,4 +1,5 @@
 /** 幻境之塔的认证协议入口。保存专用阵容和结算后提交塔状态，背包与角色仍使用统一资产快照。 */
+import type { TowerState } from "./data/TowerModelData";
 import { RequestIdUtils } from "../../core/RequestIdUtils";
 import { BaseController } from "../../framework/BaseController";
 import { SerialRequestGate } from "../../framework/SerialRequestGate";
@@ -11,7 +12,8 @@ import { BattleReplayUtils } from "../battle/utils/BattleReplayUtils";
 import type { FormationSaveRequest } from "../hero/data/FormationData";
 import type { RewardBinding } from "../reward/RewardBinding";
 import { RewardUtils } from "../reward/utils/RewardUtils";
-import { TowerModel, type TowerState } from "./TowerModel";
+import { TowerModel } from "./TowerModel";
+import { TowerEvent } from "./utils/TowerEvent";
 
 /** 在同一次登录内保留结果未知的幂等请求，重连后沿用原编号与预期报价。 */
 interface TowerCommand {
@@ -33,12 +35,6 @@ interface TowerReceipt {
     readonly replay?: object;
     readonly actual?: unknown;
     readonly state: TowerState;
-}
-
-declare module "../../framework/EventDispatcher" {
-    interface EventPayloads {
-        "tower.updated": void;
-    }
 }
 
 export class TowerController extends BaseController {
@@ -120,7 +116,7 @@ export class TowerController extends BaseController {
         this.saved = null;
         this.requests.complete();
         saved?.(true);
-        this.emit("tower.updated", undefined);
+        this.emit(TowerEvent.Updated, undefined);
     }
 
     /** 模块初始化时登记本玩法的状态、保存及结算回包。 */
@@ -165,7 +161,7 @@ export class TowerController extends BaseController {
         if (!operations || !this.requests.begin()) {
             return;
         }
-        this.emit("tower.updated", undefined);
+        this.emit(TowerEvent.Updated, undefined);
         void operations.deliver(protocol, body, frame => {
             const command = this.requests.pending;
             if (command) {
@@ -210,7 +206,7 @@ export class TowerController extends BaseController {
         const saved = this.saved;
         this.saved = null;
         saved?.(false);
-        this.emit("tower.updated", undefined);
+        this.emit(TowerEvent.Updated, undefined);
         if (!this.visible) {
             return;
         }

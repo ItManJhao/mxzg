@@ -1,22 +1,17 @@
 /** 出阵元素抑制窗，展示草稿对应的克制图和队伍光环，跟随父出阵页关闭。 */
+import type { FormationElementGroup, FormationElementPreview } from "../data/HeroUtilityData";
+import type { FormationElementArgs } from "../data/HeroViewData";
 import { _decorator, Label, Node, UITransform } from "cc";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import type { FormationElementGroup, FormationElementPreview } from "../utils/FormationElementUtils";
 import { FormationElementCellView } from "./FormationElementCellView";
 
 const { ccclass, property } = _decorator;
 
 /** 预制体克制箭头依次表示火克木、水克火、木克水、暗克光、光克暗。 */
 const ARROW_RELATIONS = [[1, 3], [2, 1], [3, 2], [5, 4], [4, 5]] as const;
-
-/** 父页每次更新草稿后提供最新的只读展示数据。 */
-export interface FormationElementArgs {
-    /** 读取父页已经计算好的克制、档位及总加成。 */
-    readonly readPreview: () => FormationElementPreview;
-}
 
 @UIRegistry.view({
     id: "formation-element",

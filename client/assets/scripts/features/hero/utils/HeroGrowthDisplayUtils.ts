@@ -4,7 +4,7 @@
  */
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
-import type { OwnedHero } from "../data/HeroSnapshotUtils";
+import type { OwnedHeroData } from "../data/HeroSnapshotData";
 import { HeroStarUtils } from "./HeroStarUtils";
 
 /** 两个符文门槛为 null 时不显示对应格。 */
@@ -56,7 +56,7 @@ export class HeroGrowthDisplayUtils {
     }
 
     /** 升星需要连续下一星配方，宝石和符文入口按英雄可达上限显示。 */
-    public static forHero(hero: OwnedHero, config = GameConfig.instance): HeroGrowthDisplay {
+    public static forHero(hero: OwnedHeroData, config = GameConfig.instance): HeroGrowthDisplay {
         const highestStar = HeroStarUtils.highestStar(hero, config);
         const levelLimit = config.getConfig(GConfig.HeroStar, highestStar)?.level_limit;
         const system = config.getFileByPath("config/system") as { rows?: readonly { key: string; value: unknown }[] } | null;

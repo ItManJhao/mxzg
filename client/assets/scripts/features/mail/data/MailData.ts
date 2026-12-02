@@ -15,7 +15,7 @@ export interface MailEntry {
 }
 
 /** 领取资格由信箱索引提供，附件仍展示原发信数量。 */
-export interface MailAttachment {
+export interface MailAttachmentData {
     readonly itemId: number;
     readonly quantity: number;
 }
@@ -24,7 +24,7 @@ export interface MailAttachment {
 export interface MailDetail {
     readonly id: string;
     readonly content: string;
-    readonly attachments: readonly MailAttachment[];
+    readonly attachments: readonly MailAttachmentData[];
 }
 
 /** 信箱先返回轻量索引，正文不参与预读。 */

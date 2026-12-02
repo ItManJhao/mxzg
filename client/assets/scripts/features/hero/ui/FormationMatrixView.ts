@@ -1,23 +1,15 @@
 /** 契约阵型选择窗：展示旧版阵型和普通站位配置，确认只向父页交付草稿意图。 */
+import type { FormationMatrixEntry } from "../data/HeroUtilityData";
+import type { FormationMatrixArgs } from "../data/HeroViewData";
 import { _decorator, Button, Label, Node, UITransform } from "cc";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { FormationMatrixUtils, type FormationMatrixEntry } from "../utils/FormationMatrixUtils";
+import { FormationMatrixUtils } from "../utils/FormationMatrixUtils";
 import { FormationMatrixCellView } from "./FormationMatrixCellView";
 
 const { ccclass, property } = _decorator;
-
-/** 父页草稿和服务器解锁列表的显示参数，保存意图留给父页。 */
-export interface FormationMatrixArgs {
-    /** 父页当前草稿中的阵型 ID。 */
-    readonly formationId: number;
-    /** 当前角色由服务端确认的已解锁阵型。 */
-    readonly unlockedIds: readonly number[];
-    /** 确认时回传解锁的阵型 ID，由父页再次校验。 */
-    readonly onConfirm: (formationId: number) => void;
-}
 
 @UIRegistry.view({
     id: "formation-matrix",

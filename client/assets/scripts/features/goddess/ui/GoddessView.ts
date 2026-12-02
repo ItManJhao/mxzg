@@ -2,6 +2,7 @@
  * 女神契约培养页。沿用原版殿堂、五名女神、技能及四种培养页签。
  * 拥有状态、属性和培养报价由女神模块同步，余额来自统一角色和背包快照。
  */
+import type { GoddessViewArgs } from "../data/GoddessViewData";
 import { _decorator, Button, Color, Label, Node, Sprite, UITransform } from "cc";
 import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { ResManager } from "../../../framework/assets/ResManager";
@@ -16,6 +17,7 @@ import { BattleSpineService } from "../../battle/ui/BattleSpineService";
 import { GoddessController } from "../GoddessController";
 import { GoddessModel } from "../GoddessModel";
 import { GoddessPresentationUtils } from "../utils/GoddessPresentationUtils";
+import { GoddessEvent } from "../utils/GoddessEvent";
 
 const { ccclass, property } = _decorator;
 
@@ -28,11 +30,6 @@ const actionLabels = { LEVEL: "提升等级", SKILL: "提升技能", BREAK: "突
 /** 统一物品编号中的金币与钻石余额仍由角色快照负责。 */
 const goldItem = 900001;
 const diamondsItem = 900002;
-
-export interface GoddessViewArgs {
-    /** 应用使用的唯一角色模型，用于显示金币等培养花费的实时余额。 */
-    readonly account: AccountModel;
-}
 
 @UIRegistry.view({
     id: "goddess",
@@ -114,7 +111,7 @@ export class GoddessView extends BaseView<GoddessViewArgs> {
             this.tabIndex = index;
             this.render();
         }));
-        this.onEvent(GoddessModel.Updated, this.render);
+        this.onEvent(GoddessEvent.Updated, this.render);
         this.onEvent(BagEvent.BagUpdate, this.render);
         this.ownListener(args.account.subscribe(() => this.render()));
         this.bindPanelScale(this.panel!, 0.97, 0.9);

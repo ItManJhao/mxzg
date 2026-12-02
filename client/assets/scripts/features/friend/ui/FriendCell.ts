@@ -1,13 +1,11 @@
 /** 好友列表的可复用角色卡片，按所在页签显示赠送、领取、申请或关系操作。 */
+import type { FriendCellMode } from "../data/FriendViewData";
 import { _decorator, Button, Component, Label, Node } from "cc";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { RolePortraitUtils } from "../../account/utils/RolePortraitUtils";
 import type { FriendAction, FriendEntry, FriendTab } from "../data/FriendData";
 
 const { ccclass, property } = _decorator;
-
-/** 一个角色卡片的界面上下文，搜索页也复用同一静态布局。 */
-export type FriendCellMode = FriendTab | "search" | "remove";
 
 @ccclass("FriendCell")
 export class FriendCell extends Component {

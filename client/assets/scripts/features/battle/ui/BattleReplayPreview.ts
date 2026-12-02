@@ -1,4 +1,11 @@
 /** 主线及独立战报播放器：复用BattlePage及真实资源，开始骨骼到70%时并行出场、出场到60%时渐入模型；只展示战报，不请求奖励或修改资产。 */
+import type {
+    BattleAttackPlan,
+    BattleNumberKind,
+    BattleReplayGoddessData,
+    BattleReplayStep,
+} from "../data/BattleUtilityData";
+import type { BattleBuffTipStyle, ISpineActor, SkillReplayFocusData } from "../data/BattleViewData";
 import { AudioClip,AudioSource,Button,Color,director,Director,Graphics,instantiate,Label,Material,Node,sp,Sprite,SpriteFrame,Tween,tween,UIOpacity,UITransform,Vec3 } from "cc";
 import { AudioPreferences } from "../../../config/AudioPreferences";
 import { GameLog } from "../../../core/GameLog";
@@ -10,18 +17,17 @@ import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
 import { UiKitUtils } from "../../../framework/ui/UiKitUtils";
 import { BattleReplayPlayer } from "../BattleReplayPlayer";
-import { BattleAttackUtils, type BattleAttackPlan } from "../utils/BattleAttackUtils";
-import { BattleReplayUtils, type BattleReplayGoddess, type BattleReplayStep } from "../utils/BattleReplayUtils";
+import { BattleAttackUtils } from "../utils/BattleAttackUtils";
+import { BattleReplayUtils } from "../utils/BattleReplayUtils";
 import { BattleInfoUtils } from "../utils/BattleInfoUtils";
-import { BattleNumberKind } from "../utils/BattleNumberUtils";
 import { GoddessPresentationUtils } from "../../goddess/utils/GoddessPresentationUtils";
 import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { BattleNumberPaintUtils } from "./BattleNumberPaintUtils";
 import { BATTLE_PREFAB_PATH, BattlePageUtils } from "./BattlePageUtils";
 import { ChapterEndView } from "./ChapterEndView";
 import { MainChapterIdleDisplay } from "./MainChapterIdleDisplay";
-import { BattleBuffTipStyle, BattlePresentViewUtils } from "./BattlePresentViewUtils";
-import { BattleSpineService, SpineActor } from "./BattleSpineService";
+import { BattlePresentViewUtils } from "./BattlePresentViewUtils";
+import { BattleSpineService } from "./BattleSpineService";
 
 /** 同源配置行，只消费已核对的动作、音效、持续状态及飘字字段。 */
 interface BuffRow {
@@ -38,15 +44,6 @@ interface BuffRow {
     delay: number;
     shake: number;
     dimly: number;
-}
-
-/** 技能台展示上下文：主动按真实事件定位，被动保留完整触发过程。 */
-export interface SkillReplayFocus {
-    skillId: number;
-    level: number;
-    name: string;
-    passive: boolean;
-    replay: () => void;
 }
 
 export class BattleReplayPreview {
@@ -86,7 +83,7 @@ export class BattleReplayPreview {
         bytes: Uint8Array,
         defeatPresentation = false,
         onClosed?: () => void,
-        audit?: SkillReplayFocus,
+        audit?: SkillReplayFocusData,
         lineupTitle?: string,
         persistentChapter = false,
         onCompleted?: (won: boolean) => Promise<void>,
@@ -222,7 +219,7 @@ export class BattleReplayPreview {
         const allyTitle = declaredTitle ?? (persistentChapter ? "主线挑战阵容" : lineupTitle ? "当前保存阵容·只读" : "独立测试阵容");
         UiKitUtils.setText(shell.root.getChildByPath("LayerHud/MatchInfo/AllyNameLabel")!, allyTitle);
         UiKitUtils.setText(shell.root.getChildByPath("LayerHud/MatchInfo/EnemyNameLabel")!, names.defender || lineupTitle || (units.some(unit => unit.templateId === 10105011) ? "魅惑之拥·随机目标验收" : units.every(unit => unit.templateId === 10505005) ? "三级流血专项" : units.every(unit => unit.templateId === 10205023) ? "奈奈子技能验收" : units.length === 4 ? "独立多目标验收" : units.length === 3 ? "主线第3关" : units.find(unit => unit.faction === 2)!.templateId === 10505005 ? "主线第2关" : "主线第1关"));
-        const actors = new Map<number, SpineActor>();
+        const actors = new Map<number, ISpineActor>();
         // 借用的我方骨骼在所有退出路径先归还，不能随临时战场销毁。
         const returnActors: (() => void)[] = [];
         const slots = new Map<number, Node>();
@@ -564,7 +561,7 @@ export class BattleReplayPreview {
                 }
                 // 等敌方骨骼和出场帧全部就绪再一次性移交，资源加载期间行军英雄保持可见。
                 const borrowed = idleEncounter && unit.faction === 1 && !!retainedIdle;
-                const actorReady = borrowed ? null : new Promise<SpineActor>((resolve, reject) => {
+                const actorReady = borrowed ? null : new Promise<ISpineActor>((resolve, reject) => {
                     const actor = BattleSpineService.instance.mountBattleSpine(slot, String(unit.templateId),
                         () => reject(new Error("英雄骨骼加载失败")), {
                             face: unit.faction === 1 ? 1 : -1,
@@ -928,7 +925,7 @@ export class BattleReplayPreview {
                 UiKitUtils.setText(shell.logLabel, (audit ? audit.name + " Lv." + audit.level + " · " : "") + process.join(" → "));
             };
             /** 原版羁绊出手为暗屏、背景骨骼和女神入画，动画可与本次伤害同时播放。 */
-            const playGoddess = async (unit: BattleReplayGoddess): Promise<void> => {
+            const playGoddess = async (unit: BattleReplayGoddessData): Promise<void> => {
                 const epoch = effectEpoch;
                 const effect = new Node("GoddessCastEffect");
                 const field = shell.root.getComponent(UITransform)!;

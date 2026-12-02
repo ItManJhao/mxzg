@@ -2,6 +2,9 @@
  * 个人空间统一装饰窗。外层页签决定查询及操作，形象保留原星级内页签。
  * 装备状态读取账号快照，资格按进入的页签由角色控制器查询。
  */
+import type { OwnedRoleTitleData, RoleDecorationsData } from "../data/AccountControllerData";
+import type { DecorationTab, RoleImageChoice, RolePortraitChoice } from "../data/AccountUtilityData";
+import type { RoleChoiceCellData, RolePersonalChoiceArgs } from "../data/AccountViewData";
 import { _decorator, Button, Label, Node, ScrollView, UITransform } from "cc";
 import { ServerClock } from "../../../core/ServerClock";
 import { EventDispatcher } from "../../../framework/EventDispatcher";
@@ -14,11 +17,10 @@ import { BagModel } from "../../bag/BagModel";
 import { BagEvent } from "../../bag/utils/BagEvent";
 import { BattleSpineService } from "../../battle/ui/BattleSpineService";
 import type { AccountModel } from "../AccountModel";
-import { type OwnedRoleTitle, type RoleController, type RoleDecorations, RoleProfileEvent } from "../RoleController";
-import {
-    RolePersonalChoiceUtils, type DecorationTab, type RoleImageChoice, type RolePortraitChoice,
-} from "../utils/RolePersonalChoiceUtils";
-import { RolePersonalChoiceCell, type RoleChoiceCellData } from "./RolePersonalChoiceCell";
+import { type RoleController } from "../RoleController";
+import { RolePersonalChoiceUtils } from "../utils/RolePersonalChoiceUtils";
+import { RolePersonalChoiceCell } from "./RolePersonalChoiceCell";
+import { RoleProfileEvent } from "../utils/RoleEvent";
 
 const { ccclass, property } = _decorator;
 
@@ -26,16 +28,6 @@ const { ccclass, property } = _decorator;
 const TABS: readonly DecorationTab[] = ["head", "border", "image", "honor", "title"];
 /** 三类独立查询；头像、框和贵重标记共用同一份资格结果。 */
 type Catalog = "portraits" | "image" | "title";
-
-/** 由个人空间指定首个页签，切换在同一实例内完成。 */
-export interface RolePersonalChoiceArgs {
-    /** 进窗定位的外层页签。 */
-    readonly mode: DecorationTab;
-    /** 当前资料和已使用装饰的权威快照。 */
-    readonly account: AccountModel;
-    /** 负责装饰资格、使用和激活协议。 */
-    readonly role: RoleController;
-}
 
 @UIRegistry.view({
     id: "role-personal-choice",
@@ -98,11 +90,11 @@ export class RolePersonalChoiceView extends BaseView<RolePersonalChoiceArgs> {
     /** 当前候选，null 表示首次显示时选择使用项或目录首项。 */
     private selected: number | null = null;
     /** 本次开窗的服务端资格，关闭时清空。 */
-    private decorations: RoleDecorations | null = null;
+    private decorations: RoleDecorationsData | null = null;
     /** 本次开窗已解锁的形象，查询之前为空。 */
     private images: ReadonlySet<number> | null = null;
     /** 本次开窗取得称号及有效期，查询之前为空。 */
-    private titles: readonly OwnedRoleTitle[] | null = null;
+    private titles: readonly OwnedRoleTitleData[] | null = null;
     /** 当前星段的形象候选，切换星段时替换。 */
     private choices: readonly RoleImageChoice[] = [];
     /** 收到回复前防止快速切换页签重复查询。 */

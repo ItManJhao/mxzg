@@ -2,13 +2,14 @@
  * 角色操作通道回归。使用真实账号服务和操作通道，将网络回复精确延迟到登录或切页之后，
  * 检查真实账号切换与断线响应的交付行为。
  */
+import type { AccountSession, IAccountGateway } from "../assets/scripts/features/account/data/AccountRuntimeData";
 import { strict as assert } from "node:assert";
 import { mock } from "node:test";
 import { sys } from "cc";
 import { AccountComposition } from "../assets/scripts/app/remake/AccountComposition";
 import { AccountModel } from "../assets/scripts/features/account/AccountModel";
 import { AccountOperations } from "../assets/scripts/features/account/AccountOperations";
-import { AccountApi, type AccountGateway, type AccountSession } from "../assets/scripts/features/account/AccountApi";
+import { AccountApi } from "../assets/scripts/features/account/AccountApi";
 import { AccountController } from "../assets/scripts/features/account/AccountController";
 import { SessionChanged } from "../assets/scripts/framework/SessionChanged";
 import type { GameFrame } from "../assets/scripts/platform/GameProtocolCodecUtils";
@@ -118,7 +119,7 @@ async function requiresAcceptedInitialState(): Promise<void> {
     const session: AccountSession = { accessToken: "a".repeat(43), expiresAt: "2099-01-01T00:00:00Z", account: "alpha" };
     const stored: { session: AccountSession | null; writes: number } = { session: null, writes: 0 };
     let offline = false;
-    const api: AccountGateway = {
+    const api: IAccountGateway = {
         developmentLogin: async () => ({ session, role }),
         currentRole: async () => {
             if (offline) {
@@ -212,7 +213,7 @@ async function remembersAccountAfterExpiration(): Promise<void> {
     const staleSession: AccountSession = { accessToken: "a".repeat(43), expiresAt: "2000-01-01T00:00:00Z" };
     const role = { id: "alpha", serverId: "world-1", nickname: "测试角色", level: 1, gold: 0, diamonds: 0 };
     let attempts = 0;
-    const api: AccountGateway = {
+    const api: IAccountGateway = {
         developmentLogin: async () => {
             attempts++;
             return { session: { ...staleSession, expiresAt: "2099-01-01T00:00:00Z" }, role };
@@ -297,7 +298,7 @@ async function preservesCacheWhenSameTokenMovesToNewTab(): Promise<void> {
     const storage = sharedAccountStorage();
     const session: AccountSession = { accessToken: "a".repeat(43), expiresAt: "2099-01-01T00:00:00Z" };
     const role = { id: "alpha", serverId: "world-1", nickname: "测试角色", level: 1, gold: 0, diamonds: 0 };
-    const api: AccountGateway = {
+    const api: IAccountGateway = {
         developmentLogin: async () => ({ session, role }),
         currentRole: async () => role,
     };

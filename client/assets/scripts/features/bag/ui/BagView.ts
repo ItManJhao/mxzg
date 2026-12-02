@@ -3,18 +3,19 @@
  * Prefab 保存静态布局；页面关闭清理目标事件和按钮，模块库存独立存活。
  * 短期缓存实例由UIManager限时、限量保留；重开重新读取Model，静态资源不随实例淘汰。
  */
+import type { BagOpenArgs } from "../data/BagViewData";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
 
 import { _decorator, Button, director, Director, Label, Layers, Node, Prefab, UITransform } from "cc";
-import { BagTabKind } from "../data/BagTabKind";
+import { BAG_TABS, type BagTabKind } from "../data/BagTabKind";
 import { ErrorUtils } from "../../../core/ErrorUtils";
 import { GameLog } from "../../../core/GameLog";
 import { ServerClock } from "../../../core/ServerClock";
-import { BAG_TABS, BagUtils } from "../utils/BagUtils";
+import { BagUtils } from "../utils/BagUtils";
 import { BagModel } from "../BagModel";
-import type { BagListItem } from "../data/BagItemDataUtils";
+import type { BagListItem } from "../data/BagItemData";
 import { BagEvent } from "../utils/BagEvent";
 import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BagItemCatalog } from "../utils/BagItemCatalog";
@@ -38,12 +39,6 @@ import { UIRegistry } from "../../../framework/ui/UIRegistry";
 
 const { ccclass, property } = _decorator;
 
-
-/** 打开背包时的可选展示参数，不携带角色身份或库存。 */
-export interface BagOpenArgs {
-    /** 显示分类；打开参数可覆盖默认道具分类，点击页签只改变展示。 */
-    tab?: BagTabKind;
-}
 
 /** 背包数据与选中态展示；通用 SuperContent 负责列表布局。 */
 @UIRegistry.view({

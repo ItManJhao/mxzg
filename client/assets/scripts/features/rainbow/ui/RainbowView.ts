@@ -2,6 +2,8 @@
  * 彩虹圣殿地图：显示六个神位，串起规则、挑战确认、独立出阵和战报。
  * 服务端快照及战报存取由圣殿模块负责，页面只拥有当前播放和待机骨骼。
  */
+import type { ISpineActor } from "../../battle/data/BattleViewData";
+import type { RainbowViewArgs } from "../data/RainbowViewData";
 import { _decorator, Button, Color, Label, Node, Sprite, SpriteFrame, UITransform } from "cc";
 import { GameLog } from "../../../core/GameLog";
 import { EventDispatcher } from "../../../framework/EventDispatcher";
@@ -13,11 +15,10 @@ import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import type { RainbowSettlement } from "../../../platform/Protocol";
 import type { AccountModel } from "../../account/AccountModel";
 import { BattleReplayPreview } from "../../battle/ui/BattleReplayPreview";
-import type { SpineActor } from "../../battle/ui/BattleSpineService";
 import { BattleReplayUtils } from "../../battle/utils/BattleReplayUtils";
 import { ConfirmView } from "../../common/ui/ConfirmView";
 import { RulesView } from "../../common/ui/RulesView";
-import type { MainFormation } from "../../hero/data/HeroSnapshotUtils";
+import type { MainFormation } from "../../hero/data/HeroSnapshotData";
 import { HeroRosterModel } from "../../hero/HeroRosterModel";
 import { FormationView } from "../../hero/ui/FormationView";
 import { RainbowController } from "../RainbowController";
@@ -26,18 +27,9 @@ import { RainbowChallengeView } from "./RainbowChallengeView";
 import { RainbowHistoryView } from "./RainbowHistoryView";
 import { RainbowPresentationUtils } from "../utils/RainbowPresentationUtils";
 import { RainbowResultView } from "./RainbowResultView";
+import { RainbowEvent } from "../utils/RainbowEvent";
 
 const { ccclass, property } = _decorator;
-
-/** 应用持有的导航和当前角色身份读取。 */
-export interface RainbowViewArgs {
-    /** 角色 ID 仅用于本人神位标记，资格及隔离由服务器与认证层处理。 */
-    readonly account: AccountModel;
-    /** 返回副本大厅并保持底栏选中。 */
-    readonly backToHall: () => void;
-    /** 打开主城实际竞技场弹窗。 */
-    readonly openArena: () => void;
-}
 
 @UIRegistry.view({
     id: "rainbow", prefab: "bundles/module/rainbow/prefabs/RainbowView",
@@ -72,7 +64,7 @@ export class RainbowView extends BaseView<RainbowViewArgs> {
     /** 打开的地图才可响应父页面操作和迟到回包。 */
     private opened = false;
     /** 当前站位到演员的映射；只在形象变化时替换，对应座次从 1 开始。 */
-    private readonly actors = new Map<number, { skin: number; actor: SpineActor }>();
+    private readonly actors = new Map<number, { skin: number; actor: ISpineActor }>();
     /** 当前战报 ID，用于防止关页后迟到的播放器提交状态。 */
     private activeBattleId: string | null = null;
     /** 战报返回的停止函数，退回地图或关闭时释放。 */
@@ -97,7 +89,7 @@ export class RainbowView extends BaseView<RainbowViewArgs> {
         this.seatButtons.forEach((button, index) => {
             this.ownListener(RainbowPresentationUtils.bindButton(button, () => this.openSeat(index + 1)));
         });
-        this.ownListener(EventDispatcher.instance.on("rainbow.updated", this, this.paint));
+        this.ownListener(EventDispatcher.instance.on(RainbowEvent.Updated, this, this.paint));
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
         this.schedule(this.refreshSeats, 15);
         RainbowController.instance.setVisible(true);
@@ -209,7 +201,7 @@ export class RainbowView extends BaseView<RainbowViewArgs> {
             formation: {
                 read: () => this.readFormation(),
                 save: (draft, done) => controller.saveFormation(draft, done),
-                watch: changed => EventDispatcher.instance.on("rainbow.updated", this, changed),
+                watch: changed => EventDispatcher.instance.on(RainbowEvent.Updated, this, changed),
             },
             complete: confirmed => {
                 if (confirmed && this.opened) {

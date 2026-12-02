@@ -3,11 +3,11 @@
  * 默认只运行独立PB夹具；--java=<文件>额外读取本轮后端导出的真实BattleReplay二进制。
  * 不连接玩家服务器、不重算护盾规则、不修改资产或开放新技能。
  */
+import type { BattleReplayStep } from "../assets/scripts/features/battle/data/BattleUtilityData";
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { BattleReplayPlayer } from "../assets/scripts/features/battle/BattleReplayPlayer";
 import { BattleReplayUtils } from "../assets/scripts/features/battle/utils/BattleReplayUtils";
-import type { BattleReplayStep } from "../assets/scripts/features/battle/utils/BattleReplayUtils";
 import { BattleStatisticsUtils } from "../assets/scripts/features/battle/utils/BattleStatisticsUtils";
 import { mxzg } from "../assets/scripts/platform/GameProtocol.generated";
 

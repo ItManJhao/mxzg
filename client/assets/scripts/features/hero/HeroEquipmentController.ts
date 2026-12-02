@@ -1,28 +1,13 @@
 /** 普通装备的协议入口。提交穿脱操作并通知页面，库存和槽位由统一快照更新。 */
+import type { HeroEquipmentData } from "./data/HeroUtilityData";
 import { BaseController } from "../../framework/BaseController";
 import { EventDispatcher } from "../../framework/EventDispatcher";
 import { UIManager } from "../../framework/ui/UIManager";
 import { Protocol, type ProtocolName } from "../../platform/Protocol";
 import { ProtocolRouter } from "../../platform/ProtocolRouter";
 import type { AccountOperations } from "../account/AccountOperations";
-import type { HeroEquipment } from "./utils/HeroEquipmentUtils";
-
-/** 指令数据中的装备编号取自库存或当前已穿槽位。 */
-type EquipmentChange = { heroId: string } & (
-    { action: "EQUIP"; equipmentId: string }
-    | { action: "UNEQUIP"; equipmentId: string; slot: number; expectedTemplateId: number }
-    | { action: "EQUIP_ALL" | "UNEQUIP_ALL" }
-);
-
-/** 只用于请求结束和反馈，实际资产由原 Model 持有。 */
-type EquipmentReceipt = EquipmentChange & { readonly changed: boolean };
-
-declare module "../../framework/EventDispatcher" {
-    interface EventPayloads {
-        /** 按钮等待状态变化或收到本次装备操作结果。 */
-        "hero-equipment:updated": EquipmentReceipt | undefined;
-    }
-}
+import type { EquipmentChange, EquipmentReceipt } from "./data/HeroControllerData";
+import { HeroEvent } from "./utils/HeroEvent";
 
 export class HeroEquipmentController extends BaseController {
     /** 提供详情页和装备子窗共用的协议入口。 */
@@ -53,7 +38,7 @@ export class HeroEquipmentController extends BaseController {
     }
 
     /** 卸下当前槽位选中的装备，服务端核对槽位和装备配置。 */
-    public unequip(heroId: string, equipment: HeroEquipment): void {
+    public unequip(heroId: string, equipment: HeroEquipmentData): void {
         this.send({ heroId, action: "UNEQUIP", equipmentId: equipment.instanceId,
             slot: equipment.slot, expectedTemplateId: equipment.templateId });
     }
@@ -68,7 +53,7 @@ export class HeroEquipmentController extends BaseController {
         if (name === Protocol.HERO_EQUIPMENT_CHANGE) {
             const receipt = body as EquipmentReceipt;
             this.waiting = false;
-            EventDispatcher.instance.emit("hero-equipment:updated", receipt);
+            EventDispatcher.instance.emit(HeroEvent.EquipmentUpdated, receipt);
             if (!receipt.changed) {
                 UIManager.instance.toast(receipt.action === "EQUIP_ALL" ? "没有可提升的装备" : "装备未发生变化");
             }
@@ -81,10 +66,10 @@ export class HeroEquipmentController extends BaseController {
             return;
         }
         this.waiting = true;
-        EventDispatcher.instance.emit("hero-equipment:updated", undefined);
+        EventDispatcher.instance.emit(HeroEvent.EquipmentUpdated, undefined);
         this.operations.send(this, Protocol.HERO_EQUIPMENT_CHANGE, request, error => {
             this.waiting = false;
-            EventDispatcher.instance.emit("hero-equipment:updated", undefined);
+            EventDispatcher.instance.emit(HeroEvent.EquipmentUpdated, undefined);
             UIManager.instance.toast(error instanceof Error ? error.message : "装备操作失败");
         }, value => {
             const receipt = value as EquipmentReceipt;

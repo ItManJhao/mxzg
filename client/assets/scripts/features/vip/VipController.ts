@@ -11,6 +11,7 @@ import type { RewardBinding } from "../reward/RewardBinding";
 import type { RewardNotice } from "../reward/data/RewardNoticeData";
 import type { VipState } from "./data/VipData";
 import { VipModel } from "./VipModel";
+import { VipEvent } from "./utils/VipEvent";
 
 export class VipController extends BaseController {
     /** 页面转交领取指令时使用的唯一模块实例。 */
@@ -38,10 +39,10 @@ export class VipController extends BaseController {
         if (!this.operations || !this.claimRequest.begin()) {
             return;
         }
-        this.emit(VipModel.Updated, undefined);
+        this.emit(VipEvent.Updated, undefined);
         this.operations.send(this, Protocol.VIP_CLAIM, { taskId }, error => {
             this.claimRequest.fail(false, false);
-            this.emit(VipModel.Updated, undefined);
+            this.emit(VipEvent.Updated, undefined);
             UIManager.instance.toast(ErrorUtils.messageOf(error));
         }, receipt => {
             if ((receipt as { taskId: number }).taskId !== taskId) {
@@ -58,14 +59,14 @@ export class VipController extends BaseController {
             case Protocol.STATE_CHANGED: {
                 const snapshot = ProtocolStateUtils.statePayload(protocol, payload);
                 if (VipModel.instance.update((snapshot.vip as VipState | undefined) ?? null)) {
-                    this.emit(VipModel.Updated, undefined);
+                    this.emit(VipEvent.Updated, undefined);
                 }
                 break;
             }
             case Protocol.VIP_CLAIM:
                 this.claimRequest.complete();
                 this.rewards?.restore((payload as { notice: RewardNotice }).notice);
-                this.emit(VipModel.Updated, undefined);
+                this.emit(VipEvent.Updated, undefined);
                 break;
         }
     }

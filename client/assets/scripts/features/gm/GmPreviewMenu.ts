@@ -2,14 +2,14 @@
  * 登录后的开发 GM 菜单，供个人资料手势和 Creator 预览热键共用。
  * 账号服务交付认证后的网络结果。关窗保留同一发放的重试记录，退出时清理。
  */
+import type { RoleProfile } from "../account/data/AccountModelData";
+import type { BattlePreviewResult } from "../battle/data/BattleModelData";
 import { EventKeyboard, input, Input, KeyCode } from "cc";
 import type { BaseView } from "../../framework/ui/BaseView";
 import { OpenCancelled, UIManager } from "../../framework/ui/UIManager";
-import type { RoleProfile } from "../account/AccountModel";
 import type { AccountOperations } from "../account/AccountOperations";
 import type { AccountController } from "../account/AccountController";
 import { BattlePreviewController } from "../battle/BattlePreviewController";
-import type { BattlePreviewResult } from "../battle/BattlePreviewModel";
 import type { GmOpenArgs } from "./data/GmViewArgs";
 import { GmController } from "./GmController";
 import { GmView } from "./ui/GmView";

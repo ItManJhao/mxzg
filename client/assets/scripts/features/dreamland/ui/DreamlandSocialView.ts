@@ -1,4 +1,5 @@
 /** 梦境通关榜和发奖档位。窗口读取梦境权威排名，并显示服务器结算时间。 */
+import type { DreamlandSocialRow } from "../data/DreamlandViewData";
 import { _decorator, Button, Label, Sprite, SpriteFrame, UITransform } from "cc";
 import { ServerClock } from "../../../core/ServerClock";
 import { BaseView } from "../../../framework/ui/BaseView";
@@ -8,7 +9,8 @@ import { UIRegistry } from "../../../framework/ui/UIRegistry";
 import type { DreamlandRankEntryData } from "../../../platform/Protocol";
 import { DreamlandController } from "../DreamlandController";
 import { DreamlandModel } from "../DreamlandModel";
-import { DreamlandSocialCell, type DreamlandSocialRow } from "./DreamlandSocialCell";
+import { DreamlandSocialCell } from "./DreamlandSocialCell";
+import { DreamlandEvent } from "../utils/DreamlandEvent";
 
 const { ccclass, property } = _decorator;
 
@@ -71,7 +73,7 @@ export class DreamlandSocialView extends BaseView {
                 this.rows!.toStart();
             }
         }));
-        this.onEvent("dreamland.updated", this.paint);
+        this.onEvent(DreamlandEvent.Updated, this.paint);
         this.bindPanelScale(this.panel!);
         this.schedule(this.tick, 1);
         this.paint();

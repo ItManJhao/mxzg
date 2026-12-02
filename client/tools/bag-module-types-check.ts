@@ -1,4 +1,4 @@
-/** Compile-only contracts. This function is never executed and sends no test events. */
+/** 静态验证背包事件和窗口接入类型，由编译器检查接受和拒绝的用法。 */
 import { EventDispatcher } from "../assets/scripts/framework/EventDispatcher";
 import { BagEvent } from "../assets/scripts/features/bag/utils/BagEvent";
 import type { BagUpdateData } from "../assets/scripts/features/bag/data/BagEventData";
@@ -10,8 +10,9 @@ function checkEventAndLifecycleTypes(data: BagUpdateData): void {
     events.emit(BagEvent.BagUpdate, data);
     events.on(BagEvent.BagUpdate, value => { const revision: number = value.revision; return revision; });
     events.once(BagEvent.BagUpdate, value => { const revision: number = value.revision; return revision; });
+    const unknownBagEvent = "bag.typo";
     // @ts-expect-error Event names must be declared by a module.
-    events.emit("bag.typo", data);
+    events.emit(unknownBagEvent, data);
     // @ts-expect-error Wrong event payload cannot compile.
     events.emit(BagEvent.BagUpdate, { revision: "wrong" });
     // @ts-expect-error Change payloads are immutable.

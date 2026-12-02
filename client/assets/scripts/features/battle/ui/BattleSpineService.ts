@@ -6,6 +6,7 @@
  * 这些套是 Spine 3.7.94。播之前在内存里收成 spine-3.8 能读的皮和曲线，不改磁盘上的 json。
  * Creator 3.8.8 仍可能加载失败，失败只回调，攻击照旧。不播 bisha。
  */
+import type { ISpineActor, NamedSpinePlayData, SpineMountOptions } from "../data/BattleViewData";
 import { EffectAsset, Material, Node, sp } from "cc";
 import { GameLog } from "../../../core/GameLog";
 import { ResourceAssetsUtils } from "../../../framework/assets/ResourceAssetsUtils";
@@ -76,7 +77,7 @@ export class BattleSpineService {
     }
 
     /** 单节点特效沿原资源池加载；显式旧PNG预乘保持原slot混合，材质归同一运行副本，失败回调且不假成功。 */
-    public mountNamedSpine(host: Node, stem: string, clip: string, play?: NamedSpinePlay): void {
+    public mountNamedSpine(host: Node, stem: string, clip: string, play?: NamedSpinePlayData): void {
         const loop = !play || play.loop !== false;
         let loading = true;
         host.once(Node.EventType.NODE_DESTROYED, () => {
@@ -167,7 +168,7 @@ export class BattleSpineService {
     }
 
     /** 挂载骨架并持有其播放状态；异步加载完成前暂存播放请求，节点销毁后丢弃结果。 */
-    public mountBattleSpine(parent: Node, stem: string, onFail: () => void, options?: SpineMountOptions): SpineActor {
+    public mountBattleSpine(parent: Node, stem: string, onFail: () => void, options?: SpineMountOptions): ISpineActor {
         const effect = !!(options && options.effect);
         const node = UiKitUtils.uiNode("spine-" + stem);
         const accent = stem === "zhandoujijian" || stem === "battle-sword";
@@ -518,34 +519,6 @@ export class BattleSpineService {
         return null;
     }
 }
-export interface SpineActor {
-    /** 骨架节点。挂机行军不挪父格，父格留在地砖槽上。 */
-    readonly node: Node;
-    /** bundles/spine 下的套名。演武用它找技能帧。 */
-    readonly stem: string;
-    /** 查询已加载骨架是否含指定动作；未加载或已销毁返回 false，不改变当前动作。 */
-    hasGesture(name: string): boolean;
-    play(clip: BattleAnimationClip): void;
-    /** 命名特效。找不到动作时不播，也不当成加载失败。 */
-    burst(name: string): void;
-    /**
-     * 按动作名播，不落到别的剪辑。没有这个名字就打日志并返回 false。
-     * 骨架还在加载时先记下，加载完再播。
-     */
-    gesture(name: string): boolean;
-}
-export interface SpineMountOptions {
-    /** batch2 特效。不要求套里有 stand。 */
-    effect?: boolean;
-    /** 1 面向右（左场的敌方）。-1 面向左（右场的我方）。缺省面向右。 */
-    face?: -1 | 1;
-    /** 骨架已经挂上并且播了开场动作。加载失败不调用。 */
-    onReady?: () => void;
-    /** 相对父节点的竖直座位。缺省：特效和点缀在 0，英雄在地砖 -36。 */
-    seatY?: number;
-    /** 英雄缩放。缺省 0.58。挂机站场传 HANG_ACTOR_SCALE。特效不读这项。 */
-    scale?: number;
-}
 /** 挂机站场骨架。比森林战斗的 0.58 小，对齐日服挂机小人。 */
 export const HANG_ACTOR_SCALE = 0.36;
 const OPENING: {
@@ -571,13 +544,3 @@ const VFX_SCALE: {
     guangzhu: 1.4,
     act: 0.4,
 };
-export interface NamedSpinePlay {
-    /** 仅已核实旧PNG上传预乘的特效显式启用；采样RGB乘纹理A并保留原PMA/slot混合，缺省不改既有行为。 */
-    legacyPmaTexture?: boolean;
-    /** 缺省循环。收起这类动作传 false，播完走 onComplete。 */
-    loop?: boolean;
-    onFail?: () => void;
-    onComplete?: () => void;
-    /** 骨架已经挂上并开始播。加载失败不调用。 */
-    onReady?: () => void;
-}

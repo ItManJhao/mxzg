@@ -12,6 +12,7 @@ import type { AccountOperations } from "../account/AccountOperations";
 import type { RewardNotice } from "../reward/data/RewardNoticeData";
 import { FriendModel } from "./FriendModel";
 import type { FriendAction, FriendSearchResult, FriendState } from "./data/FriendData";
+import { FriendEvent } from "./utils/FriendEvent";
 
 /** 成功状态文案仅用于没有统一到账反馈的主动操作。 */
 const feedback: Partial<Record<FriendAction, string>> = {
@@ -95,7 +96,7 @@ export class FriendController extends BaseController {
         const value = query.trim();
         if (this.currentQuery !== value) {
             FriendModel.instance.setSearch(null);
-            this.emit("friend.search.updated", undefined);
+            this.emit(FriendEvent.SearchUpdated, undefined);
         }
         this.currentQuery = value;
         const operation = {};
@@ -135,11 +136,11 @@ export class FriendController extends BaseController {
         const requestId = RequestIdUtils.create();
         const giftAction = action.startsWith("SEND") || action.startsWith("CLAIM");
         this.changeRequest.begin(requestId);
-        this.emit("friend.updated", undefined);
+        this.emit(FriendEvent.Updated, undefined);
         const finish = (): void => {
             if (this.changeRequest.pending === requestId) {
                 this.changeRequest.complete();
-                this.emit("friend.updated", undefined);
+                this.emit(FriendEvent.Updated, undefined);
                 this.readIfNeeded();
             }
         };
@@ -179,7 +180,7 @@ export class FriendController extends BaseController {
                 break;
             case Protocol.FRIEND_SEARCH:
                 FriendModel.instance.setSearch(payload as FriendSearchResult);
-                this.emit("friend.search.updated", undefined);
+                this.emit(FriendEvent.SearchUpdated, undefined);
                 break;
             case Protocol.FRIEND_CHANGE: {
                 const receipt = payload as FriendChangeResult;
@@ -207,7 +208,7 @@ export class FriendController extends BaseController {
         this.closeSearch();
         this.clearTimer();
         FriendModel.instance.setState(null);
-        this.emit("friend.updated", undefined);
+        this.emit(FriendEvent.Updated, undefined);
     }
 
     /** 场景退出时解除认证和发奖依赖。 */
@@ -252,7 +253,7 @@ export class FriendController extends BaseController {
     /** 提交一次好友状态，并按服务器时钟安排日界更新。 */
     private acceptState(state: FriendState): void {
         FriendModel.instance.setState(state);
-        this.emit("friend.updated", undefined);
+        this.emit(FriendEvent.Updated, undefined);
         this.clearTimer();
         const now = ServerClock.instance.nowSeconds();
         if (this.ready && now !== null && state.resetAt > now) {

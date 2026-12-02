@@ -1,7 +1,8 @@
 /** 幻境之塔楼层格：渲染当前进度、右侧楼层标识与操作提示，点击走 SuperContent。 */
+import type { TowerFloorData } from "../data/TowerModelData";
+import type { TowerFloorStatus } from "../data/TowerViewData";
 import { _decorator, Button, Color, Component, Label, Node, Sprite, SpriteFrame } from "cc";
 import { UiKitUtils } from "../../../framework/ui/UiKitUtils";
-import type { TowerFloor } from "../TowerModel";
 
 const { ccclass, property } = _decorator;
 
@@ -9,9 +10,6 @@ const { ccclass, property } = _decorator;
 const CURRENT_TITLE = new Color(255, 255, 255);
 const REACHED_TITLE = new Color(215, 189, 144);
 const LOCKED_TITLE = new Color(143, 126, 112);
-
-/** 每层与当前进度的关系，由窗口按服务器层数计算。 */
-export type TowerFloorStatus = "locked" | "passed" | "sweep" | "current";
 
 @ccclass("TowerFloorCell")
 export class TowerFloorCell extends Component {
@@ -36,7 +34,7 @@ export class TowerFloorCell extends Component {
     /** 旧版可挑战及已通过的彩色地板。 */
     @property(SpriteFrame) private reachedFloor: SpriteFrame | null = null;
     /** 格子复用时刷新标题、状态与操作，楼层点击由父页的列表事件处理。 */
-    public render(floor: TowerFloor, status: TowerFloorStatus, enabled: boolean, price: number): void {
+    public render(floor: TowerFloorData, status: TowerFloorStatus, enabled: boolean, price: number): void {
         this.background!.spriteFrame = status === "locked" ? this.lockedFloor : this.reachedFloor;
         this.floorTitle!.color = status === "current" ? CURRENT_TITLE : status === "locked" ? LOCKED_TITLE : REACHED_TITLE;
         this.floorLabel!.string = `第 ${floor.floor} 层`;

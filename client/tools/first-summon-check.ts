@@ -16,7 +16,7 @@ import { RoleController } from "../assets/scripts/features/account/RoleControlle
 import { BagController } from "../assets/scripts/features/bag/BagController";
 import { BagModel } from "../assets/scripts/features/bag/BagModel";
 import { FirstSummonView } from "../assets/scripts/features/hero/ui/FirstSummonView";
-import { FirstSummonData } from "../assets/scripts/features/hero/data/FirstSummonData";
+import { FirstSummonUtils } from "../assets/scripts/features/hero/utils/FirstSummonUtils";
 import { SummonReferenceUtils } from "../assets/scripts/features/hero/utils/SummonReferenceUtils";
 import { GameRedDotKey } from "../assets/scripts/features/common/utils/GameRedDotKey";
 import type { RewardNotice } from "../assets/scripts/features/reward/data/RewardNoticeData";
@@ -437,15 +437,15 @@ function checksPointsAnchor(): void {
 
 /** 用真实配置包核对高级钻石预算、积分和概率源。 */
 function checksSummonConfiguration(): void {
-    assert.deepEqual(FirstSummonData.quote("ADVANCED", 1, true, 0),
+    assert.deepEqual(FirstSummonUtils.quote("ADVANCED", 1, true, 0),
         { itemId: 900202, items: 0, diamonds: 0, free: true });
-    assert.equal(FirstSummonData.quote("ADVANCED", 1, false, 0).diamonds, 220);
-    assert.equal(FirstSummonData.quote("ADVANCED", 10, false, 0).diamonds, 1980);
-    assert.deepEqual(FirstSummonData.quote("ADVANCED", 10, false, 3),
+    assert.equal(FirstSummonUtils.quote("ADVANCED", 1, false, 0).diamonds, 220);
+    assert.equal(FirstSummonUtils.quote("ADVANCED", 10, false, 0).diamonds, 1980);
+    assert.deepEqual(FirstSummonUtils.quote("ADVANCED", 10, false, 3),
         { itemId: 900202, items: 3, diamonds: 1386, free: false });
-    assert.equal(FirstSummonData.quote("ADVANCED", 10, false, 10).diamonds, 0);
-    assert.equal(FirstSummonData.cost("FRIENDSHIP", 10).item_num, 1000);
-    assert.equal(FirstSummonData.cost("POINTS", 1).item_num, 1000);
+    assert.equal(FirstSummonUtils.quote("ADVANCED", 10, false, 10).diamonds, 0);
+    assert.equal(FirstSummonUtils.cost("FRIENDSHIP", 10).item_num, 1000);
+    assert.equal(FirstSummonUtils.cost("POINTS", 1).item_num, 1000);
     assert(SummonReferenceUtils.rates("NORMAL").some(row => row.text === "5 星英雄  0.4%"));
     assert(SummonReferenceUtils.rates("ADVANCED").some(row => row.text === "首次高级十连保底"));
     assert(SummonReferenceUtils.lineups().some(row => row.text === "三系平衡队"));

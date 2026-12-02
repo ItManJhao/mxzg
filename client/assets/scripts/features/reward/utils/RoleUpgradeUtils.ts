@@ -2,23 +2,10 @@
  * 升级只读展示投影：校验历史前后等级，并从同源旧客户端候选表选择下一项等级预告。
  * 页面传入同版配置与语言读取能力；本工具不联网、不读取当前角色等级，也不开放或跳转功能。
  */
+import type { RoleUpgradeFeatureData } from "../data/RewardUtilityData";
 import type { RoleUpgradeFeatureRow } from "../../../config/GConfig";
 import { GameLog } from "../../../core/GameLog";
 import type { RewardArgs } from "../data/RewardData";
-
-/** 旧功能预告的纯显示结果；缺少名称或说明时保留明确缺失，不编造配置内容。 */
-export interface RoleUpgradeFeature {
-    /** 原功能原子标识，用于已有home图片路径和缺失日志，不是页面导航命令。 */
-    readonly atom: string;
-    /** 严格高于历史升级后等级的下一个门槛，不代表功能已开放。 */
-    readonly level: number;
-    /** 真实名称语言；null表示配置缺失。 */
-    readonly name: string | null;
-    /** 真实说明语言；null表示配置缺失。 */
-    readonly description: string | null;
-    /** 旧47576的Cocos颜色文本；null表示语言缺失。 */
-    readonly condition: string | null;
-}
 
 export class RoleUpgradeUtils {
     /** 无状态投影仅使用静态入口。 */
@@ -42,7 +29,7 @@ export class RoleUpgradeUtils {
      * @returns null表示不存在更高等级候选；字段null表示候选存在但展示语言缺失。
      */
     public static nextFeature(afterLevel: number, rows: readonly RoleUpgradeFeatureRow[],
-        readLanguage: (id: number | string) => string | undefined): RoleUpgradeFeature | null {
+        readLanguage: (id: number | string) => string | undefined): RoleUpgradeFeatureData | null {
         if (!Number.isSafeInteger(afterLevel) || afterLevel < 1) {
             throw new Error("功能预告等级无效");
         }

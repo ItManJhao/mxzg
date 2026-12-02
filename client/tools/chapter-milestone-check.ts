@@ -2,6 +2,7 @@
  * 主线里程碑只读专项：验证真实配置、权威已领集合、旧提示规则和协议互通。
  * 高关卡仅作为纯规则边界，不打开挑战/领取；不连接日常服务器或修改玩家数据。
  */
+import type { MainChapterState } from "../assets/scripts/features/battle/data/BattleModelData";
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { CONFIG_SCHEMA } from "../assets/scripts/config/GConfig";
@@ -9,7 +10,6 @@ import type { ChapterExtraRewardRow } from "../assets/scripts/config/GConfig";
 import { GameLog } from "../assets/scripts/core/GameLog";
 import { MainChapterController } from "../assets/scripts/features/battle/MainChapterController";
 import { MainChapterModel } from "../assets/scripts/features/battle/MainChapterModel";
-import type { MainChapterState } from "../assets/scripts/features/battle/MainChapterModel";
 import { ChapterMilestoneUtils } from "../assets/scripts/features/battle/utils/ChapterMilestoneUtils";
 import { GameProtocolCodecUtils } from "../assets/scripts/platform/GameProtocolCodecUtils";
 import { Protocol } from "../assets/scripts/platform/Protocol";

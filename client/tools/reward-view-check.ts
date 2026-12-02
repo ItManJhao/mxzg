@@ -20,6 +20,7 @@ import { BagItemView } from "../assets/scripts/features/bag/ui/BagItemView";
 import { BagItemCatalog } from "../assets/scripts/features/bag/utils/BagItemCatalog";
 import { EventDispatcher } from "../assets/scripts/framework/EventDispatcher";
 import { BattleSpineService } from "../assets/scripts/features/battle/ui/BattleSpineService";
+import { RewardEvent } from "../assets/scripts/features/reward/utils/RewardEvent";
 
 /** 本地只读显示夹具，不是领取请求或玩家库存。 */
 const args: RewardArgs = {
@@ -465,7 +466,7 @@ async function checkSummonRepeat(): Promise<void> {
         closed = true;
         return true;
     };
-    const stop = EventDispatcher.instance.on("summon.repeat", value => {
+    const stop = EventDispatcher.instance.on(RewardEvent.SummonRepeat, value => {
         assert.equal(closed, true);
         repeats.push(value);
     });

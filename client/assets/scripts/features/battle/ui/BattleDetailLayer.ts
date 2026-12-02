@@ -2,6 +2,8 @@
  * 只读战斗统计弹层：由结算战报按钮打开，复用旧BattleDetail布局和双方横向SuperScroll。
  * 持有该场冻结展示参数，不联网、不重算战斗、不发奖；独立于结算倒计时，关闭时释放本页监听。
  */
+import type { BattleReplayUnitData } from "../data/BattleUtilityData";
+import type { BattleDetailArgs } from "../data/BattleViewData";
 import { _decorator, Button, Label, Node } from "cc";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { UILayer } from "../../../framework/ui/UILayer";
@@ -9,19 +11,10 @@ import { UIRegistry } from "../../../framework/ui/UIRegistry";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { HeroCatalog } from "../../hero/utils/HeroCatalog";
-import { BattleReplayUnit } from "../utils/BattleReplayUtils";
 import { BattleStatisticsUtils } from "../utils/BattleStatisticsUtils";
 import { BattleDetailCell } from "./BattleDetailCell";
 
 const { ccclass, property } = _decorator;
-
-/** 来自该场已校验战报，不以当前名册或资产替换历史数据。 */
-export interface BattleDetailArgs {
-    /** 已校验的开战名称；缺失时显示明确占位，不能从当前角色或关卡猜历史。 */
-    readonly names?: Readonly<{ attacker: string | null; defender: string | null }>;
-    readonly units: readonly BattleReplayUnit[];
-    readonly won: boolean;
-}
 
 @UIRegistry.view({
     id: "battle-detail",

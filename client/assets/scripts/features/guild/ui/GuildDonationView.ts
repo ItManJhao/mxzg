@@ -2,6 +2,8 @@
  * 公会捐献弹窗。预制体保存静态的三档捐献和宝箱位置，页面只渲染服务端状态并转交操作。
  * 公会归属、日限额和资产都由模块控制器及统一快照管理。
  */
+import type { GuildDonationChestData, GuildDonationState, GuildDonationTier } from "../data/GuildModelData";
+import type { GuildDonationArgs } from "../data/GuildViewData";
 import { _decorator, Button, Label, Sprite, SpriteFrame, UITransform } from "cc";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
@@ -13,14 +15,10 @@ import { UIRegistry } from "../../../framework/ui/UIRegistry";
 import { ConfirmView } from "../../common/ui/ConfirmView";
 import { RulesView } from "../../common/ui/RulesView";
 import { GuildController } from "../GuildController";
-import { GuildModel, type GuildDonationChest, type GuildDonationState, type GuildDonationTier } from "../GuildModel";
+import { GuildModel } from "../GuildModel";
+import { GuildEvent } from "../utils/GuildEvent";
 
 const { ccclass, property } = _decorator;
-
-/** 打开时由公会大厅提供当前实际所属公会。 */
-export interface GuildDonationArgs {
-    readonly guildId: string;
-}
 
 @UIRegistry.view({
     id: "guild-donation",
@@ -88,7 +86,7 @@ export class GuildDonationView extends BaseView<GuildDonationArgs> {
         this.onClick(this.rulesButton!, () => this.openRules());
         this.donateButtons.forEach((button, index) => this.onClick(button, () => this.donate(index)));
         this.chestButtons.forEach((button, index) => this.onClick(button, () => this.openChest(index)));
-        this.onEvent("guild.donation.updated", this.render);
+        this.onEvent(GuildEvent.DonationUpdated, this.render);
         this.bindPanelScale(this.panel!, 1, 0.9);
         GuildController.instance.setFeatureVisible("donation", true);
         this.schedule(this.refreshOnReset, 1);
@@ -188,7 +186,7 @@ export class GuildDonationView extends BaseView<GuildDonationArgs> {
     }
 
     /** 按真实门槛与奖励数量生成同一份宝箱说明。 */
-    private describeChest(state: GuildDonationState, chest: GuildDonationChest): string {
+    private describeChest(state: GuildDonationState, chest: GuildDonationChestData): string {
         const status = chest.claimed ? "今日已领取。" : `公会今日贡献 ${state.dailyPoints}/${chest.points}。`;
         const items = chest.rewards.map(item => `${this.itemName(item.itemId)} ×${item.quantity}`).join("、");
         return `${status}\n奖励：${items}`;

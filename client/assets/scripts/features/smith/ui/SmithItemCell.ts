@@ -1,4 +1,5 @@
 /** 铁匠铺配方、筛选器和预览共用的物品格。格子只绑定当前列表数据，不持有库存。 */
+import type { SmithItemFaceData } from "../data/SmithViewData";
 import { _decorator, Button, Component, Node } from "cc";
 import { GConfig } from "../../../config/GConfig";
 import { GameConfig } from "../../../config/GameConfig";
@@ -7,17 +8,6 @@ import { HeroGrowthDisplayUtils } from "../../hero/utils/HeroGrowthDisplayUtils"
 import { HeroJewelUtils } from "../../hero/utils/HeroJewelUtils";
 import { BagItemView } from "../../bag/ui/BagItemView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
-
-/** 列表行的显示数据，使用配置 ID，独立实例选择另由列表携带。 */
-export interface SmithItemFace {
-    readonly itemId: number;
-    readonly quantity: number;
-    readonly selected?: boolean;
-    readonly ready?: boolean;
-    readonly stars?: number;
-    /** 宝石法阵自带底座时显示裸图标和星级，隐藏通用物品品质边框。 */
-    readonly plainIcon?: boolean;
-}
 
 const { ccclass, property } = _decorator;
 
@@ -35,7 +25,7 @@ export class SmithItemCell extends Component {
     private clicked: (() => void) | null = null;
 
     /** 绑定实际物品和星级。法阵使用独立底座，只有传入回调时才允许点击。 */
-    public show(face: SmithItemFace | null, clicked?: () => void): void {
+    public show(face: SmithItemFaceData | null, clicked?: () => void): void {
         const item = this.itemNode?.getComponent(BagItemView);
         if (!item?.button || !this.highlight || !this.reminder) {
             throw new Error("SmithItemCell.prefab 缺少铁匠铺物品格绑定");

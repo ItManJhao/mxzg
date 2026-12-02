@@ -1,8 +1,8 @@
 /** 公会成员列表的复用格，显示服务端身份、职务和主阵战力，把会长的任免操作交给成员窗。 */
+import type { GuildMemberData } from "../data/GuildModelData";
 import { _decorator, Button, Component, Label, Node, Sprite } from "cc";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { RolePortraitUtils } from "../../account/utils/RolePortraitUtils";
-import type { GuildMember } from "../GuildModel";
 
 const { ccclass, property } = _decorator;
 
@@ -51,7 +51,7 @@ export class GuildMemberCell extends Component {
     }
 
     /** 绑定真实成员与本人标记，只有会长绑定了任免动作时才显示按钮。 */
-    public render(member: GuildMember, self: boolean, busy: boolean, changeDeputy: (() => void) | null): void {
+    public render(member: GuildMemberData, self: boolean, busy: boolean, changeDeputy: (() => void) | null): void {
         this._level!.string = String(member.level);
         this._nameLabel!.string = member.nickname;
         this._position!.string = `职位：${member.leader ? "会长" : member.deputy ? "副会长" : "成员"}`;

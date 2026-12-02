@@ -1,8 +1,8 @@
 /** 背包唯一库存状态：由 Controller 提交服务端快照，View 只读；本地版本仅用于界面通知。 */
 import {BaseModel} from "../../framework/BaseModel";
-import {BagItemDataUtils} from "./data/BagItemDataUtils";
-import type {BagItemData} from "./data/BagItemDataUtils";
-import type {BagChangeSet, BagQuantityChange} from "./data/BagChangeSet";
+import {BagItemDataUtils} from "./utils/BagItemDataUtils";
+import type {BagItemData} from "./data/BagItemData";
+import type { BagChangeSet, BagQuantityChangeData } from "./data/BagChangeSet";
 import type {BagState} from "./data/BagState";
 
 /** Model 内部内容；本地展示版本由 BaseModel 维护，角色归属由应用层校验。 */
@@ -61,7 +61,7 @@ export class BagModel extends BaseModel {
         const timedItems = BagItemDataUtils.readTimedItems(timedInventory);
         const spiritItems = BagItemDataUtils.readSpiritItems(spiritInventory);
         const initialSync = !this.data.synced;
-        const added: BagItemData[] = [], removed: BagItemData[] = [], quantityChanged: BagQuantityChange[] = [];
+        const added: BagItemData[] = [], removed: BagItemData[] = [], quantityChanged: BagQuantityChangeData[] = [];
         if (!initialSync) {
             const previous = new Map(this.items.map(item => [item.itemId, item] as const));
             for (const item of rows) {
@@ -93,7 +93,7 @@ export class BagModel extends BaseModel {
     }
 
     /** 封装已提交状态的只读差异，关联本地版本，不派发事件。 */
-    private changeSet(initialSync: boolean, added: BagItemData[], quantityChanged: BagQuantityChange[], removed: BagItemData[]): BagChangeSet {
+    private changeSet(initialSync: boolean, added: BagItemData[], quantityChanged: BagQuantityChangeData[], removed: BagItemData[]): BagChangeSet {
         return Object.freeze({
             revision: this.version,
             initialSync,

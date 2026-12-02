@@ -2,6 +2,8 @@
  * 个人空间显示当前账号资料及已保存的主线英雄，并打开各独立的设置和编辑窗口。
  * 用户操作交给 RoleController，资料与阵容读取各自的唯一快照。调试手势由应用按环境启用。
  */
+import type { RoleProfile } from "../data/AccountModelData";
+import type { RoleProfileOpenArgs } from "../data/AccountViewData";
 import { _decorator, Button, Label, Node, view as ccView } from "cc";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { BaseView } from "../../../framework/ui/BaseView";
@@ -9,12 +11,11 @@ import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry, type ViewClass } from "../../../framework/ui/UIRegistry";
 import { HeroRosterModel } from "../../hero/HeroRosterModel";
-import type { OwnedHero } from "../../hero/data/HeroSnapshotUtils";
+import type { OwnedHeroData } from "../../hero/data/HeroSnapshotData";
 import { HeroAttributesView } from "../../hero/ui/HeroAttributesView";
 import { HeroCatalog } from "../../hero/utils/HeroCatalog";
 import { HeroRosterEvent } from "../../hero/utils/HeroRosterEvent";
 import type { AccountModel } from "../AccountModel";
-import type { RoleProfile } from "../AccountModel";
 import type { RoleController } from "../RoleController";
 import { RolePortraitUtils } from "../utils/RolePortraitUtils";
 import { RolePersonalChoiceView } from "./RolePersonalChoiceView";
@@ -26,19 +27,6 @@ const { ccclass, property } = _decorator;
 /** 当前资料页的个人空间徽章点击满十次后触发一次调试入口。 */
 const GM_BADGE_TAP_COUNT = 10;
 
-/** 应用层注入唯一账号状态与既有操作，不携带凭证或另存角色快照。 */
-export interface RoleProfileOpenArgs {
-    /** 唯一角色资料来源，打开订阅、关闭退订。 */
-    model: AccountModel;
-    /** 角色的形象、称号与改名操作入口。 */
-    controller: RoleController;
-    /** 区服目录显示名，调用方找不到时传同一角色的区服 ID。 */
-    serverName: string;
-    /** 用户明确点击退出时交回账号服务。 */
-    logout: () => void;
-    /** 应用允许调试入口时注入，资料页检测到徽章手势后调用。 */
-    onOpenGm?: (owner: RoleProfileView) => void;
-}
 @UIRegistry.view({
     id: "role-profile",
     prefab: "bundles/module/role/prefabs/RoleProfileView",
@@ -91,7 +79,7 @@ export class RoleProfileView extends BaseView<RoleProfileOpenArgs> {
     /** 区分尚未同步阵容和保存阵容为空。 */
     @property(Label) emptyShowcase: Label | null = null;
     /** 当前已显示的主线英雄实例，点击从这一轮展示取 ID，关闭时清空。 */
-    private showcased: readonly OwnedHero[] = [];
+    private showcased: readonly OwnedHeroData[] = [];
 
     /** 打开资料窗并订阅当前角色，应用启用时开始本次徽章点击计数。 */
     public onOpen(args?: RoleProfileOpenArgs): void {
@@ -200,7 +188,7 @@ export class RoleProfileView extends BaseView<RoleProfileOpenArgs> {
             .filter(slot => slot.position < 9)
             .sort((left, right) => left.position - right.position)
             .map(slot => heroes.find(hero => hero.id === slot.heroId))
-            .filter((hero): hero is OwnedHero => !!hero);
+            .filter((hero): hero is OwnedHeroData => !!hero);
         const empty = this.emptyShowcase!;
         empty.node.active = this.showcased.length === 0;
         empty.string = mainFormation ? "主线阵容尚未上阵英雄" : "等待主线阵容同步";

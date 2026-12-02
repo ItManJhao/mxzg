@@ -1,11 +1,12 @@
 /** 挂机行军显示：复用BattlePage静态英雄槽与血条，仅读取服务端选人和唯一英雄名册，不生成伤害或发奖。 */
+import type { MainChapterIdleState } from "../data/BattleModelData";
+import type { ISpineActor } from "../data/BattleViewData";
 import { ResourceAssetsUtils } from "../../../framework/assets/ResourceAssetsUtils";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
 import { instantiate, Label, Node, Sprite, UITransform } from "cc";
 import { HeroRosterModel } from "../../hero/HeroRosterModel";
-import { MainChapterIdleState } from "../MainChapterModel";
-import { BattleSpineService, SpineActor } from "./BattleSpineService";
+import { BattleSpineService } from "./BattleSpineService";
 import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { BattleInfoUtils } from "../utils/BattleInfoUtils";
 
@@ -14,13 +15,13 @@ export class MainChapterIdleDisplay {
     private disposed = false;
 
     /** 行军显示的预制体根节点，销毁时释放资源。 */
-    private constructor(public readonly root: Node, private readonly actors: readonly SpineActor[]) {}
+    private constructor(public readonly root: Node, private readonly actors: readonly ISpineActor[]) {}
 
     /** 按当前英雄主键查询GameConfig并依权威顺序映射挂机锚点；不重建模板索引，缺英雄拒绝显示。 */
     public static async open(parent: Node, state: MainChapterIdleState): Promise<MainChapterIdleDisplay> {
         const scope = ResourceAssetsUtils.createAssetScope();
         let root: Node | null = null;
-        const actors: SpineActor[] = [];
+        const actors: ISpineActor[] = [];
         try {
             const prefab = await scope.load(ResourceAssetsUtils.describe("battle", "prefabs/BattlePage", "Prefab"));
             if (!parent.isValid) {
@@ -114,7 +115,7 @@ export class MainChapterIdleDisplay {
     }
 
     /** 临时将指定站位骨骼交给遇敌播放器；归还函数幂等，释放中的行军显示不再接回节点。 */
-    public borrow(position: number, target: Node): { actor: SpineActor; release: () => void } {
+    public borrow(position: number, target: Node): { actor: ISpineActor; release: () => void } {
         const home = this.root.getChildByPath("LayerField/AllySlots/Slot_A" + (position - 1));
         const actor = this.actors.find(value => value.node.parent === home);
         if (!home || !actor) {

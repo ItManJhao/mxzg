@@ -2,6 +2,7 @@
  * 公会战成员布阵详情，显示已提交的角色资料和固定九宫阵位。
  * 读取公会战控制器核验后的冻结快照，不访问对手阵容或当前英雄库存。
  */
+import type { GuildWarMemberDetailArgs } from "../data/GuildViewData";
 import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
 import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { ResManager } from "../../../framework/assets/ResManager";
@@ -16,14 +17,9 @@ import type { GuildWarMemberFormation } from "../../../platform/Protocol";
 import { GuildModel } from "../GuildModel";
 import { GuildWarController } from "../GuildWarController";
 import { GuildWarModel } from "../GuildWarModel";
+import { GuildEvent } from "../utils/GuildEvent";
 
 const { ccclass, property } = _decorator;
-
-/** 己方队列选中的角色，公会和轮次仍由控制器确认。 */
-export interface GuildWarMemberDetailArgs {
-    /** 要查询的队友角色编号，字符串保存精度。 */
-    readonly roleId: string;
-}
 
 @UIRegistry.view({
     id: "guild-war-member-detail",
@@ -86,7 +82,7 @@ export class GuildWarMemberDetailView extends BaseView<GuildWarMemberDetailArgs>
         this.opened = true;
         const close = this.closeButton.node;
         this.onClick(close, this.close);
-        this.onEvent("guild.war.updated", this.render);
+        this.onEvent(GuildEvent.WarUpdated, this.render);
         this.bindPanelScale(this.panel!, 0.94, 0.75);
         this.fitPanelScale(this.panel!, 0.94, 0.75);
         GuildWarController.instance.readMemberDetail(args.roleId);

@@ -2,7 +2,7 @@
 import type { Node } from "cc";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { RolePortraitUtils } from "../../account/utils/RolePortraitUtils";
-import { GuildBadgeUtils } from "../../guild/ui/GuildBadgeUtils";
+import { GuildBadgeUtils } from "../../guild/utils/GuildBadgeUtils";
 import type { RankingBoardKind, RankingEntry } from "../data/RankingData";
 
 /** 将服务端排行资料转换成视图展示，不计算或修改名次。 */

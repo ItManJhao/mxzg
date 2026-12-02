@@ -17,8 +17,10 @@ import { GameRedDotKey } from "../../common/utils/GameRedDotKey";
 import { HeroRosterController } from "../HeroRosterController";
 import { HeroRosterModel } from "../HeroRosterModel";
 import { HeroRosterEvent } from "../utils/HeroRosterEvent";
-import { FirstSummonData, type SummonCount, type SummonPool } from "../data/FirstSummonData";
+import { FirstSummonUtils } from "../utils/FirstSummonUtils";
+import type { SummonCount, SummonPool } from "../data/FirstSummonData";
 import { SummonInfoView } from "./SummonInfoView";
+import { RewardEvent } from "../../reward/utils/RewardEvent";
 
 const { ccclass, property } = _decorator;
 /** 预制体上的排列顺序，先三个池，再分单次和十次。 */
@@ -118,7 +120,7 @@ export class FirstSummonView extends BaseView<void> {
             const binding = RedDotBinding.atAnchor(this.pointsDotAnchor, GameRedDotKey.SUMMON_POINTS);
             this.ownListener(() => binding.dispose());
         }
-        this.ownListener(EventDispatcher.instance.on("summon.repeat", this, selection => {
+        this.ownListener(EventDispatcher.instance.on(RewardEvent.SummonRepeat, this, selection => {
             if (this.isSummonShown) {
                 this.draw(selection);
             }
@@ -177,16 +179,16 @@ export class FirstSummonView extends BaseView<void> {
         }
         const pools = ["NORMAL", "FRIENDSHIP", "ADVANCED"] as const;
         pools.forEach((pool, index) => {
-            this.poolBalances[index].string = String(this.bag.quantity(FirstSummonData.cost(pool, 1).item_type));
+            this.poolBalances[index].string = String(this.bag.quantity(FirstSummonUtils.cost(pool, 1).item_type));
         });
-        const points = this.bag.quantity(FirstSummonData.POINT_ITEM_ID);
-        const required = details?.pointsCost ?? FirstSummonData.cost("POINTS", 1).item_num;
+        const points = this.bag.quantity(FirstSummonUtils.POINT_ITEM_ID);
+        const required = details?.pointsCost ?? FirstSummonUtils.cost("POINTS", 1).item_num;
         this.pointsLabel!.string = `${points}/${required}`;
         if (this.pointsFill) {
             this.pointsFill.fillRange = Math.min(1, points / required);
         }
         if (this.seniorDiscount) {
-            const discount = Number(FirstSummonData.system("adv_summon_discount_show"));
+            const discount = Number(FirstSummonUtils.system("adv_summon_discount_show"));
             this.seniorDiscount.string = discount > 0 && discount < 100 ? `${discount / 10}折` : "";
         }
     }
@@ -220,8 +222,8 @@ export class FirstSummonView extends BaseView<void> {
     /** 显示真实积分和区服资格，满足门槛才提供领取确认。 */
     private openPointExchange(): void {
         const state = this.roster.snapshot.summonDetails;
-        const required = state?.pointsCost ?? FirstSummonData.cost("POINTS", 1).item_num;
-        const points = this.bag.quantity(FirstSummonData.POINT_ITEM_ID);
+        const required = state?.pointsCost ?? FirstSummonUtils.cost("POINTS", 1).item_num;
+        const points = this.bag.quantity(FirstSummonUtils.POINT_ITEM_ID);
         const message = `召唤积分 ${points}/${required}。兑换一次可获得五星英雄。`;
         if (!state?.pointsExchangeAvailable || points < required) {
             const condition = state?.pointsExchangeAvailable ? "召唤积分不足"

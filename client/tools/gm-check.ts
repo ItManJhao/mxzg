@@ -2,6 +2,7 @@
  * GM 请求与独立窗口回归：覆盖发放幂等、角色与时间操作、二进制载荷和全局反馈。
  * 使用轻量引擎替身验证资料页与 F9 开窗、关闭清理和迟到结果，不代替 Creator 画面验收。
  */
+import type { GmGrant } from "../assets/scripts/features/gm/data/GmControllerData";
 import { Button, EditBox, Input, KeyCode, Label, Node, input } from "cc";
 import { setEditorContext } from "./cc-env";
 import { DevelopmentPreview } from "../assets/scripts/app/remake/DevelopmentPreview";
@@ -12,7 +13,6 @@ import { GameConfig } from "../assets/scripts/config/GameConfig";
 import { GConfig } from "../assets/scripts/config/GConfig";
 import { ServerClock } from "../assets/scripts/core/ServerClock";
 import { GmController } from "../assets/scripts/features/gm/GmController";
-import type { GmGrant } from "../assets/scripts/features/gm/GmController";
 import { GmBattleArgs, GmGrantArgs, GmOpenArgs } from "../assets/scripts/features/gm/data/GmViewArgs";
 import { GmBattleView } from "../assets/scripts/features/gm/ui/GmBattleView";
 import { GmGrantView } from "../assets/scripts/features/gm/ui/GmGrantView";

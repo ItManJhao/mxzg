@@ -2,29 +2,12 @@
  * 英雄普通装备的只读数据边界，依据旧 HeroResponse 与 equipmenttype。
  * 统一快照校验实际槽位，选择窗和红点只读同一份背包，穿脱由服务端处理。
  */
+import type { HeroEquipmentData, WearCandidate } from "../data/HeroUtilityData";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
-import type { BagItemData } from "../../bag/data/BagItemDataUtils";
+import type { BagItemData } from "../../bag/data/BagItemData";
 import { EquipmentDetailUtils } from "../../bag/utils/EquipmentDetailUtils";
 
-/** 选择窗中的堆叠装备，已有服务端库存键才可提交穿戴。 */
-export type WearCandidate = BagItemData & { readonly instanceId: string };
-/** 一件已穿装备；ID 是持久实例，不允许转换为数值。 */
-export interface HeroEquipment {
-    /** 持久装备实例 ID。 */
-    readonly instanceId: string;
-    /** equipmenttype 的 equipment_type，与实例 ID 分离。 */
-    readonly templateId: number;
-    /** 普通装备槽位 1 至 4，不包含符文、神器。 */
-    readonly slot: number;
-    /** 旧 soul_lv，非负附魂等级。 */
-    readonly soulLevel: number;
-    /** 服务端判定已生效的附魂技能；缺失表示未生效，不能按等级自行推测。 */
-    readonly soulSkill?: Readonly<{
-        skillId: number;
-        level: number;
-    }>;
-}
 /** 英雄装备快照校验工具：核对四槽实例与可选配置约束，返回冻结只读装备，不执行穿脱或背包写入。 */
 export class HeroEquipmentUtils {
     /** 纯展示或数据转换入口，无需创建工具类实例。 */
@@ -40,7 +23,7 @@ export class HeroEquipmentUtils {
     }
 
     /** 红点只显示有装备可填的空槽或能严格提高原评分的槽，实际择装仍归服务端。 */
-    public static betterSlots(items: readonly BagItemData[], worn: readonly HeroEquipment[]): Set<number> {
+    public static betterSlots(items: readonly BagItemData[], worn: readonly HeroEquipmentData[]): Set<number> {
         return new Set(HeroEquipmentUtils.improvableSlots(HeroEquipmentUtils.bestAvailableScores(items), worn));
     }
 
@@ -62,7 +45,7 @@ export class HeroEquipmentUtils {
     }
 
     /** 返回有装备可填的空槽，或可替换成严格更高评分装备的现有槽位。 */
-    public static improvableSlots(scores: ReadonlyMap<number, number>, worn: readonly HeroEquipment[]): number[] {
+    public static improvableSlots(scores: ReadonlyMap<number, number>, worn: readonly HeroEquipmentData[]): number[] {
         const config = GameConfig.instance;
         const equipped = new Map(worn.map(item => [item.slot, EquipmentDetailUtils.score(item.templateId, config)]));
         const better: number[] = [];
@@ -81,7 +64,7 @@ export class HeroEquipmentUtils {
      * 同一实例不得占多个槽，同槽不得放多件；详情提供已加载配置时额外校验槽位匹配。
      * 快照首包不加载配置，配置一致性由服务端读取时校验。
      */
-    public static readHeroEquipment(value: unknown, config?: GameConfig): readonly HeroEquipment[] {
+    public static readHeroEquipment(value: unknown, config?: GameConfig): readonly HeroEquipmentData[] {
         if (!Array.isArray(value)) {
             throw new Error("英雄装备未同步或格式无效");
         }
@@ -111,7 +94,7 @@ export class HeroEquipmentUtils {
             }
             slots.add(slot);
             instances.add(row.instanceId);
-            let soulSkill: HeroEquipment["soulSkill"];
+            let soulSkill: HeroEquipmentData["soulSkill"];
             if (row.soulSkill !== undefined) {
                 const skill = row.soulSkill as Record<string, unknown>;
                 if (!skill || typeof skill !== "object" || Array.isArray(skill) || !Number.isSafeInteger(skill.skillId) || Number(skill.skillId) <= 0 || !Number.isSafeInteger(skill.level) || Number(skill.level) <= 0 || Number(row.soulLevel) <= 0) {

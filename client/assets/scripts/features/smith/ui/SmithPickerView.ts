@@ -1,4 +1,5 @@
 /** 铁匠铺的精灵和神装选取窗。只选择真实库存实例，确认后将字符串 ID 交回原页的选择草稿。 */
+import type { SmithItemFaceData, SmithPickerChoice } from "../data/SmithViewData";
 import { _decorator, Button, Label, UITransform } from "cc";
 import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";
@@ -9,13 +10,7 @@ import { UIRegistry } from "../../../framework/ui/UIRegistry";
 import { BagEvent } from "../../bag/utils/BagEvent";
 import { HeroRosterEvent } from "../../hero/utils/HeroRosterEvent";
 import { SmithCategoryCell } from "./SmithCategoryCell";
-import { SmithItemCell, type SmithItemFace } from "./SmithItemCell";
-
-/** 选格的字符串键始终保留为持久实例 ID。 */
-export interface SmithPickerChoice extends SmithItemFace {
-    readonly instanceId: string;
-    readonly group?: number;
-}
+import { SmithItemCell } from "./SmithItemCell";
 
 /** 页面提供实时库存投影与确认入口，列表不修改背包或名册。 */
 interface SmithPickerArgs {

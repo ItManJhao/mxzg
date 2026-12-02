@@ -2,6 +2,7 @@
  * 公会战对局详情。上下两块纸面展示服务端冻结阵容，再经控制器请求对应战报。
  * 回放启动后关闭详情与战况，由战场宿主统一处理相同的真实战报资源。
  */
+import type { GuildWarBattleInfoArgs } from "../data/GuildViewData";
 import { _decorator, Button, Label, Node, Sprite, UITransform, tween, Tween, Vec3 } from "cc";
 import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { ResManager } from "../../../framework/assets/ResManager";
@@ -15,16 +16,6 @@ import { GuildWarController } from "../GuildWarController";
 import { GuildWarBattleHeroCell } from "./GuildWarBattleHeroCell";
 
 const { ccclass, property } = _decorator;
-
-/** 窗口正在展示的对局以及通用回放宿主。 */
-export interface GuildWarBattleInfoArgs {
-    /** 战况页选择的冻结对局。 */
-    readonly duel: GuildWarDuel;
-    /** 用于判断己方固定显示在下半部。 */
-    readonly guildId: string;
-    /** 将已核验的回放字节交给战场页面。 */
-    readonly play: (bytes: Uint8Array) => void;
-}
 
 @UIRegistry.view({
     id: "guild-war-battle-info",

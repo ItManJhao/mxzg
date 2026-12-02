@@ -11,13 +11,13 @@ export type ChatChannel = keyof typeof CHAT_CHANNEL_IDS;
 export type ChatNoticeDestination = "clan" | "battle" | "tower";
 
 /** 独立的历史、已读和发送范围；只有私聊需要对方角色 ID。 */
-export interface ChatScope {
+export interface ChatScopeData {
     readonly channel: ChatChannel;
     readonly peerRoleId?: string;
 }
 
 /** 最近会话的对方角色资料与服务端未读计数，不含私聊正文。 */
-export interface ChatConversation {
+export interface ChatConversationData {
     readonly roleId: string;
     readonly name: string;
     readonly avatarId: number;
@@ -35,9 +35,9 @@ export interface ChatChannelSummary {
 }
 
 /** 当前角色可见的频道能力和会话摘要。 */
-export interface ChatOverview {
+export interface ChatOverviewData {
     readonly channels: readonly ChatChannelSummary[];
-    readonly conversations: readonly ChatConversation[];
+    readonly conversations: readonly ChatConversationData[];
 }
 
 /** 冻结发送时身份资料的纯文本消息，服务器公告带通知编号；时间以 Unix 秒表示。 */
@@ -56,7 +56,7 @@ export interface ChatMessage {
 }
 
 /** 服务端的单页记录及当前角色在频道中的阅读状态。 */
-export interface ChatHistory {
+export interface ChatHistoryData {
     readonly messages: readonly ChatMessage[];
     readonly readThroughId: string;
     readonly latestId: string;
@@ -74,13 +74,13 @@ export interface ChatSendResult {
 }
 
 /** 当前角色的展示窗口；hasMore 表示还能向上翻阅更早消息。 */
-export type ChatState = Omit<ChatHistory, "hasNewer">;
+export type ChatState = Omit<ChatHistoryData, "hasNewer">;
 
 /** Protobuf 原始消息投影；控制器将频道编号转换为 View 使用的频道名。 */
 export type ChatWireMessage = Omit<ChatMessage, "channel"> & { readonly channel?: number };
 
 /** 历史回包明确所属频道、私聊对象及当前有效范围。 */
-export type ChatWireHistory = Omit<ChatHistory, "messages"> & {
+export type ChatWireHistory = Omit<ChatHistoryData, "messages"> & {
     readonly messages: readonly ChatWireMessage[];
     readonly channel?: number;
     readonly peerRoleId?: string;
@@ -93,7 +93,7 @@ export type ChatWireSendResult = Omit<ChatSendResult, "message"> & {
 };
 
 /** 线上摘要保留频道编号和服务端的最新消息字段名。 */
-export interface ChatWireOverview {
+export interface ChatWireOverviewData {
     readonly channels: readonly (Omit<ChatChannelSummary, "channel"> & { readonly channel: number })[];
-    readonly conversations: readonly (Omit<ChatConversation, "latestId"> & { readonly latestMessageId: string })[];
+    readonly conversations: readonly (Omit<ChatConversationData, "latestId"> & { readonly latestMessageId: string })[];
 }

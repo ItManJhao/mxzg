@@ -2,17 +2,9 @@
 import { BaseModel } from "../../framework/BaseModel";
 import type { VipState } from "./data/VipData";
 
-declare module "../../framework/EventDispatcher" {
-    interface EventPayloads {
-        "vip.updated": undefined;
-    }
-}
-
 export class VipModel extends BaseModel {
     /** 由应用装配的当前角色数据入口。 */
     public static readonly instance = new VipModel();
-    /** 当前快照或领奖进度变化后通知本模块界面。 */
-    public static readonly Updated = "vip.updated";
     /** 最近接纳的 VIP 快照，登出和旧版服务未提供时为空。 */
     private value: VipState | null = null;
 

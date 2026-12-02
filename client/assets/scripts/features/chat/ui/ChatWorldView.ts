@@ -2,6 +2,7 @@
  * 主城六频道聊天窗口。根据 ChatModel 展示当前会话，发言、历史和已读交给 ChatController。
  * Prefab 保存页签、输入栏、表情和三个裁切列表，窗口只保留草稿及好友侧栏的展示选择。
  */
+import type { ChatFriendItem, ChatMessageLine, ChatWorldViewArgs } from "../data/ChatViewData";
 import { _decorator, Button, Label, Node, RichText, ScrollView, SpriteAtlas, SpriteFrame, UITransform, Vec2 } from "cc";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
@@ -19,19 +20,11 @@ import type { FriendEntry } from "../../friend/data/FriendData";
 import { FriendView } from "../../friend/ui/FriendView";
 import { ChatController } from "../ChatController";
 import { ChatModel } from "../ChatModel";
-import type { ChatChannel, ChatMessage, ChatNoticeDestination, ChatScope } from "../data/ChatData";
-import { ChatFriendCell, type ChatFriendItem } from "./ChatFriendCell";
+import type { ChatChannel, ChatMessage, ChatNoticeDestination, ChatScopeData } from "../data/ChatData";
+import { ChatFriendCell } from "./ChatFriendCell";
 import { ChatNoticeLink } from "./ChatNoticeLink";
-import { ChatWorldCell, type ChatMessageLine } from "./ChatWorldCell";
-
-/** 导航提供当前角色及可选的好友会话或公会入口。 */
-export interface ChatWorldViewArgs {
-    readonly account: AccountModel;
-    readonly initialScope?: ChatScope;
-    readonly initialPeer?: FriendEntry;
-    readonly onJoinGuild?: () => void;
-    readonly onDestination?: (destination: ChatNoticeDestination) => void;
-}
+import { ChatWorldCell } from "./ChatWorldCell";
+import { ChatEvent } from "../utils/ChatEvent";
 
 const { ccclass, property } = _decorator;
 /** 页签布局与正式服一致，阅读顺序从左到右。 */
@@ -249,7 +242,7 @@ export class ChatWorldView extends BaseView<ChatWorldViewArgs> {
                 }
             }
         });
-        this.onEvent("chat.updated", this.render);
+        this.onEvent(ChatEvent.Updated, this.render);
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, this.fitChatPanel));
     }
 
@@ -290,7 +283,7 @@ export class ChatWorldView extends BaseView<ChatWorldViewArgs> {
     }
 
     /** 取得当前选中的可读范围。收听关闭或无私聊对象时没有可拉取范围。 */
-    private activeScope(): ChatScope | null {
+    private activeScope(): ChatScopeData | null {
         if (this.channel === "global" && !this.globalEnabled) {
             return null;
         }

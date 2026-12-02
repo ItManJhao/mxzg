@@ -11,12 +11,7 @@ import { Protocol, type GuildTechnologyReceipt, type GuildTechnologyState, type 
 import { ProtocolRouter } from "../../platform/ProtocolRouter";
 import type { AccountOperations } from "../account/AccountOperations";
 import { GuildTechnologyModel } from "./GuildTechnologyModel";
-
-declare module "../../framework/EventDispatcher" {
-    interface EventPayloads {
-        "guild.technology.updated": undefined;
-    }
-}
+import { GuildEvent } from "./utils/GuildEvent";
 
 type WriteProtocol = typeof Protocol.GUILD_TECHNOLOGY_UPGRADE | typeof Protocol.GUILD_TECHNOLOGY_RESET;
 
@@ -165,7 +160,7 @@ export class GuildTechnologyController extends BaseController {
         if (!this.operations || !this.isInitialized || !this.requests.begin()) {
             return;
         }
-        this.emit("guild.technology.updated", undefined);
+        this.emit(GuildEvent.TechnologyUpdated, undefined);
         const pending = this.requests.pending;
         void this.operations.deliver(pending?.protocol ?? Protocol.GUILD_TECHNOLOGY_INFO, pending?.body ?? {},
             frame => ProtocolRouter.instance.dispatch(this, frame), error => this.onFailure(error));
@@ -191,7 +186,7 @@ export class GuildTechnologyController extends BaseController {
         this.awaitingAssets = null;
         const refresh = this.refreshQueued;
         this.refreshQueued = false;
-        this.emit("guild.technology.updated", undefined);
+        this.emit(GuildEvent.TechnologyUpdated, undefined);
         if (refresh) {
             this.refreshVisible();
         }
@@ -201,7 +196,7 @@ export class GuildTechnologyController extends BaseController {
     private onFailure(error: unknown): void {
         if (error instanceof SocketFailure && error.interrupted) {
             this.requests.fail(this.requests.pending !== null, true);
-            this.emit("guild.technology.updated", undefined);
+            this.emit(GuildEvent.TechnologyUpdated, undefined);
         } else {
             if (this.requests.pending && this.visible) {
                 this.refreshQueued = true;

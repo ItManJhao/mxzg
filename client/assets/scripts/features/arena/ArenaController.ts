@@ -1,4 +1,12 @@
 /** 竞技场的认证协议入口。服务器决定选敌、积分及发奖，页面只使用冻结的结算和战报。 */
+import type {
+    ArenaDefenseData,
+    ArenaHistoryData,
+    ArenaRankings,
+    ArenaSeasonData,
+    ArenaShopState,
+    ArenaState,
+} from "./data/ArenaModelData";
 import { GameConfig } from "../../config/GameConfig";
 import { GamePreferences } from "../../config/GamePreferences";
 import { RequestIdUtils } from "../../core/RequestIdUtils";
@@ -14,10 +22,8 @@ import type { FormationSaveRequest } from "../hero/data/FormationData";
 import type { RewardBinding } from "../reward/RewardBinding";
 import type { RewardNotice } from "../reward/data/RewardNoticeData";
 import { RewardUtils } from "../reward/utils/RewardUtils";
-import {
-    ArenaModel, type ArenaDefense, type ArenaHistory, type ArenaRankings, type ArenaSeason,
-    type ArenaShopState, type ArenaState,
-} from "./ArenaModel";
+import { ArenaModel } from "./ArenaModel";
+import { ArenaEvent } from "./utils/ArenaEvent";
 
 /** 客户端只暂存同角色结果未知的写请求，重连沿用原编号。 */
 interface ArenaCommand {
@@ -38,7 +44,7 @@ interface ArenaRewardReceipt {
 interface ArenaReceipt {
     readonly requestId: string;
     readonly assetRevision: number;
-    readonly record: ArenaHistory;
+    readonly record: ArenaHistoryData;
     readonly replay: object;
     readonly state: ArenaState;
     readonly actual?: unknown;
@@ -50,12 +56,6 @@ interface ArenaTicketReceipt {
     readonly assetRevision: number;
     readonly quantity: number;
     readonly actual: unknown;
-}
-
-declare module "../../framework/EventDispatcher" {
-    interface EventPayloads {
-        "arena.updated": void;
-    }
 }
 
 export class ArenaController extends BaseController {
@@ -72,7 +72,7 @@ export class ArenaController extends BaseController {
     /** 结果未知的原写请求，明确回复或账号重置后清空。 */
     private command: ArenaCommand | null = null;
     /** 本次查看的冻结历史条目，只持续到原战报查询完成。 */
-    private replaying: ArenaHistory | null = null;
+    private replaying: ArenaHistoryData | null = null;
     /** 换对手的旧版界面冷却截止秒；换号重置，不决定服务端对手资格。 */
     private refreshAvailableAt = 0;
     /** 页签切换和战后刷新请求合并，写操作后依序读取。 */
@@ -124,7 +124,7 @@ export class ArenaController extends BaseController {
             return;
         }
         GamePreferences.arenaSkipBattle.write(skip);
-        this.emit("arena.updated", undefined);
+        this.emit(ArenaEvent.Updated, undefined);
     }
 
     /** 进入排行榜或奖励预览时排队刷新真实个人名次。 */
@@ -219,7 +219,7 @@ export class ArenaController extends BaseController {
     }
 
     /** 读取历史中的同一份战报；播放不发生新扣费或领奖。 */
-    public replay(record: ArenaHistory): void {
+    public replay(record: ArenaHistoryData): void {
         if (this.busy || this.command) {
             return;
         }
@@ -257,18 +257,18 @@ export class ArenaController extends BaseController {
                 model.ranking = data as ArenaRankings;
                 break;
             case Protocol.ARENA_SEASON:
-                model.season = data as ArenaSeason;
+                model.season = data as ArenaSeasonData;
                 break;
             case Protocol.ARENA_DEFENSE:
-                model.defense = data as ArenaDefense;
+                model.defense = data as ArenaDefenseData;
                 this.finishDefenseLoad(true);
                 break;
             case Protocol.ARENA_DEFENSE_SAVE:
-                model.defense = (data as { defense: ArenaDefense }).defense;
+                model.defense = (data as { defense: ArenaDefenseData }).defense;
                 this.finishDefenseSave(true);
                 break;
             case Protocol.ARENA_CHEST_CLAIM: {
-                const receipt = data as ArenaRewardReceipt & { state: ArenaSeason };
+                const receipt = data as ArenaRewardReceipt & { state: ArenaSeasonData };
                 model.season = receipt.state;
                 this.rewards?.restore(receipt.notice);
                 break;
@@ -296,7 +296,7 @@ export class ArenaController extends BaseController {
         }
         this.busy = false;
         this.command = null;
-        this.emit("arena.updated", undefined);
+        this.emit(ArenaEvent.Updated, undefined);
         if (protocol === Protocol.ARENA_TICKET_BUY) {
             this.reads.add(Protocol.ARENA_STATE);
         }
@@ -403,7 +403,7 @@ export class ArenaController extends BaseController {
             return;
         }
         this.busy = true;
-        this.emit("arena.updated", undefined);
+        this.emit(ArenaEvent.Updated, undefined);
         void operations.deliver(protocol, body, frame => {
             if (this.command) {
                 this.verifyCommand(this.command, frame.body);
@@ -429,7 +429,7 @@ export class ArenaController extends BaseController {
             throw new Error("竞技场门票回包与本次购买不符");
         }
         if (command.protocol === Protocol.ARENA_DEFENSE_SAVE) {
-            const defense = (value as { defense: ArenaDefense }).defense;
+            const defense = (value as { defense: ArenaDefenseData }).defense;
             const expected = command.body.slots ?? [];
             const version = command.body.expectedVersion ?? 0;
             const returned = new Map(defense.slots.map(slot => [slot.position, slot.heroId]));
@@ -442,7 +442,7 @@ export class ArenaController extends BaseController {
     }
 
     /** 由攻防历史的本人视角核对冻结战报，避免把守方结果按攻方解释。 */
-    private verifyReplay(record: ArenaHistory, value: unknown): void {
+    private verifyReplay(record: ArenaHistoryData, value: unknown): void {
         const replay = value as { scenario: string; outcome: string; attackerName?: string; defenderName?: string };
         const enemy = record.defense ? replay.attackerName : replay.defenderName;
         const attackerWon = record.defense ? !record.won : record.won;
@@ -484,7 +484,7 @@ export class ArenaController extends BaseController {
         }
         this.replaying = null;
         this.busy = false;
-        this.emit("arena.updated", undefined);
+        this.emit(ArenaEvent.Updated, undefined);
         if (!this.visible) {
             return;
         }

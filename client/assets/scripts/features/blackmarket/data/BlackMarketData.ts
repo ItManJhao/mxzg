@@ -1,5 +1,5 @@
+import type { MarketOffer } from "../../market/data/MarketModelData";
 /** 黑市协议的货架、页签及购买回执，由 Controller 校验对应请求，Model 保存当前货架。 */
-import type { MarketOffer } from "../../market/MarketModel";
 
 /** 主城入口和黑市日常任务进入的原摊位类型。 */
 export const BLACK_MARKET_STALL = 100800;
@@ -36,7 +36,7 @@ export interface BlackMarketState {
 }
 
 /** 只提交已看到的货架、商品和选择次数，服务端决定价格及资格。 */
-export interface BlackMarketPurchase {
+export interface BlackMarketPurchaseData {
     /** 单次购买的稳定 UUID，结果未知时复用以免再次扣费。 */
     readonly requestId: string;
     /** 确认时所选的商店类型。 */

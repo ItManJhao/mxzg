@@ -2,6 +2,9 @@
  * 彩虹圣殿神位详情：显示守军模型、原技能、占领者、称号加成和挑战条件。
  * 页面只保存本次进化次数意图，独立出阵和赛果交给圣殿主页。
  */
+import type { ISpineActor } from "../../battle/data/BattleViewData";
+import type { HeroSkillFaceData } from "../../hero/data/HeroUtilityData";
+import type { RainbowChallengeArgs } from "../data/RainbowViewData";
 import { _decorator, Button, Label, Node, Sprite, SpriteFrame, UITransform } from "cc";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
@@ -15,28 +18,13 @@ import { UIRegistry } from "../../../framework/ui/UIRegistry";
 import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import type { RainbowSeat } from "../../../platform/Protocol";
 import { RolePortraitUtils } from "../../account/utils/RolePortraitUtils";
-import type { SpineActor } from "../../battle/ui/BattleSpineService";
 import { HeroSkillView } from "../../hero/ui/HeroSkillView";
-import type { HeroSkillFace } from "../../hero/utils/HeroSkillUtils";
 import { RainbowController } from "../RainbowController";
 import { RainbowModel } from "../RainbowModel";
 import { RainbowPresentationUtils } from "../utils/RainbowPresentationUtils";
+import { RainbowEvent } from "../utils/RainbowEvent";
 
 const { ccclass, property } = _decorator;
-
-/** 由主页提供稳定的挑战目标和子窗导航。 */
-export interface RainbowChallengeArgs {
-    /** 当前详情绑定的神位 ID，刷新时按此 ID 读取最新占位。 */
-    readonly seatId: number;
-    /** 当前登录角色的持久 ID，仅用于判断该座是否由本人占有。 */
-    readonly roleId: string;
-    /** 转交按已选进化次数继续出阵的意图。 */
-    readonly prepareFight: (seatId: number, evolution: number) => void;
-    /** 打开神位的战报列表。 */
-    readonly openHistory: () => void;
-    /** 转交竞技场资格入口。 */
-    readonly openArena: () => void;
-}
 
 @UIRegistry.view({
     id: "rainbow-challenge", prefab: "bundles/module/rainbow/prefabs/RainbowChallengeView",
@@ -100,7 +88,7 @@ export class RainbowChallengeView extends BaseView<RainbowChallengeArgs> {
     /** 当前已经绑定技能栈与占领者的最新神位对象。 */
     private shownSeat: RainbowSeat | null = null;
     /** 当前详情待机演员；换形象或关闭时销毁。 */
-    private actor: SpineActor | null = null;
+    private actor: ISpineActor | null = null;
 
     /** 完成静态绑定和一次状态读取；后续时间流动只刷新资格。 */
     public onOpen(args?: RainbowChallengeArgs): void {
@@ -127,7 +115,7 @@ export class RainbowChallengeView extends BaseView<RainbowChallengeArgs> {
         this.skillButtons.forEach((button, index) => {
             this.ownListener(RainbowPresentationUtils.bindButton(button, () => this.openSkill(index)));
         });
-        this.ownListener(EventDispatcher.instance.on("rainbow.updated", this, this.paint));
+        this.ownListener(EventDispatcher.instance.on(RainbowEvent.Updated, this, this.paint));
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node,
             () => RainbowPresentationUtils.fitPanel(this.node, this.panel!)));
         this.selectEvolution(1);
@@ -240,7 +228,7 @@ export class RainbowChallengeView extends BaseView<RainbowChallengeArgs> {
             UIManager.instance.toast("该技能说明暂不可用");
             return;
         }
-        const face: HeroSkillFace = {
+        const face: HeroSkillFaceData = {
             slot: 0, id: skill.id, level: skill.level, available: true, unlockStage: null,
             name, description, icon: GameAssetPathUtils.skill(skill.id),
         };

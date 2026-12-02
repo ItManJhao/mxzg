@@ -1,4 +1,12 @@
 /** 日常副本的共用关卡页，切换类型后各自读取次数。沿用已有金币页预制体的资源路径和脚本绑定。 */
+import { DAILY_DUNGEON_ENTRIES, DAILY_DUNGEON_KINDS, type DailyDungeonKind } from "../data/DailyDungeonData";
+import type {
+    DailyDungeonBattleData,
+    DailyDungeonItem,
+    DailyDungeonStage,
+    DailyDungeonState,
+} from "../data/DungeonModelData";
+import type { GoldDungeonArgs } from "../data/DungeonViewData";
 import { _decorator, Button, director, Director, Label, Node, Sprite, SpriteFrame, UITransform } from "cc";
 import { EntryGateUtils } from "../../../config/EntryGateUtils";
 import { GameConfig } from "../../../config/GameConfig";
@@ -18,17 +26,10 @@ import { BattleReplayPreview } from "../../battle/ui/BattleReplayPreview";
 import { ChapterEndView } from "../../battle/ui/ChapterEndView";
 import { BattleReplayUtils } from "../../battle/utils/BattleReplayUtils";
 import { RulesView } from "../../common/ui/RulesView";
-import { DAILY_DUNGEON_ENTRIES, DailyDungeonController } from "../DailyDungeonController";
-import { DAILY_DUNGEON_KINDS, DailyDungeonModel, type DailyDungeonBattle, type DailyDungeonItem, type DailyDungeonKind, type DailyDungeonStage,
-    type DailyDungeonState } from "../DailyDungeonModel";
+import { DailyDungeonController } from "../DailyDungeonController";
+import { DailyDungeonModel } from "../DailyDungeonModel";
 import { GoldDungeonStageCell } from "./GoldDungeonStageCell";
-
-/** 主城导航交付返回动作，页面自身不保存页面栈。 */
-export interface GoldDungeonArgs {
-    /** 当前角色等级供已锁关卡显示对应的旧提示。 */
-    readonly account: AccountModel;
-    readonly backToHall: () => void;
-}
+import { DailyDungeonEvent } from "../utils/DailyDungeonEvent";
 
 const { ccclass, property } = _decorator;
 
@@ -104,7 +105,7 @@ export class GoldDungeonView extends BaseView<GoldDungeonArgs> {
         this.onClick(this._rulesButton, this.openRules.bind(this));
         this.onClick(this._retryButton, () => DailyDungeonController.instance.refreshVisible());
         this.bindPanelScale(this._panel!);
-        this.onEvent("daily-dungeon.updated", this.onDungeonUpdated);
+        this.onEvent(DailyDungeonEvent.Updated, this.onDungeonUpdated);
         for (const [index, kind] of DAILY_DUNGEON_KINDS.entries()) {
             const button = this._tabButtons[index];
             this.onClick(button, () => this.selectKind(kind));
@@ -319,7 +320,7 @@ export class GoldDungeonView extends BaseView<GoldDungeonArgs> {
     }
 
     /** 在战场背景已绘制后复用正式开场、战报和结束时序，播放出错仍显示真实结算。 */
-    private playBattle(battle: DailyDungeonBattle): void {
+    private playBattle(battle: DailyDungeonBattleData): void {
         const title = this.dungeonTitle();
         void BattleReplayPreview.open(this._battleHost!, battle.bytes, false, undefined, undefined, title,
             true, () => this.showSettlement(battle), false, () => this.closed, undefined, undefined, `${title}阵容`,
@@ -339,7 +340,7 @@ export class GoldDungeonView extends BaseView<GoldDungeonArgs> {
     }
 
     /** 战报结束显示权威胜负与奖励，关闭后恢复关卡页。 */
-    private async showSettlement(battle: DailyDungeonBattle): Promise<void> {
+    private async showSettlement(battle: DailyDungeonBattleData): Promise<void> {
         if (this.closed || !this.presenting || this.settling) {
             return;
         }

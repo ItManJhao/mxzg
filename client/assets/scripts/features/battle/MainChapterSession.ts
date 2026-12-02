@@ -2,6 +2,7 @@
  * 主线模块装配入口。初始化控制器和宝箱确认，接入通用结算反馈。
  * 页面从这里读取当前角色外观。主线协议统一由控制器处理。
  */
+import type { MainChapterReceipt } from "./data/BattleModelData";
 import { UIManager } from "../../framework/ui/UIManager";
 import type { AccountOperations } from "../account/AccountOperations";
 import type { AccountController } from "../account/AccountController";
@@ -9,7 +10,6 @@ import type { RewardBinding } from "../reward/RewardBinding";
 import { IdleClaimBinding } from "./IdleClaimBinding";
 import { MainChapterController } from "./MainChapterController";
 import { MainChapterModel } from "./MainChapterModel";
-import type { MainChapterReceipt } from "./MainChapterModel";
 
 /** 主线仅需向唯一反馈队列交付实际奖励、重试展示或恢复缺少明细的历史记录。 */
 type ChapterRewards = Pick<RewardBinding, "restoreActual" | "restoreItems" | "retry">;

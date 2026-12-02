@@ -3,14 +3,18 @@
  * 由 UIManager 打开，展示已验证战报结果和控制器确认的奖励；不自行请求结算、不发奖、不开放养成跳转。
  * 最高伤害、经验动画和统计入口只消费冻结快照；下一目标只展示调用方已校验结果，不查询当前领取状态。
  */
+import type { BagInfoArgs } from "../../bag/data/BagViewData";
+import type { MainChapterExperienceData } from "../data/BattleModelData";
+import type { BattleReplayUnitData, ChapterMilestoneHintData } from "../data/BattleUtilityData";
+import type { ChapterEndArgs } from "../data/BattleViewData";
 import {
     _decorator, AudioSource, Label, Node, RichText, Sprite, SpriteFrame,
     tween, Tween, UIOpacity, UITransform, Vec3,
 } from "cc";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
-import type { BagItemData } from "../../bag/data/BagItemDataUtils";
+import type { BagItemData } from "../../bag/data/BagItemData";
 import { BagItemView } from "../../bag/ui/BagItemView";
-import { BagInfoArgs, BagInfoView } from "../../bag/ui/BagInfoView";
+import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
@@ -25,41 +29,10 @@ import { BattleSpineService } from "./BattleSpineService";
 import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { BattleInfoUtils } from "../utils/BattleInfoUtils";
 import { ChapterSettlementUtils } from "../utils/ChapterSettlementUtils";
-import { BattleReplayUnit } from "../utils/BattleReplayUtils";
-import { MainChapterExperience } from "../MainChapterModel";
 import { RolePortraitUtils } from "../../account/utils/RolePortraitUtils";
 import { BattleDetailLayer } from "./BattleDetailLayer";
-import type { ChapterMilestoneHint } from "../utils/ChapterMilestoneUtils";
 
 const { ccclass, property } = _decorator;
-
-/** 展示结果由调用方提供；奖励只允许使用服务端确认回执，关闭通知不修改资产。 */
-export interface ChapterEndArgs {
-    /** 本场冻结的双方名称；旧战报或只读演示可缺失，不用当前昵称补齐。 */
-    names?: Readonly<{ attacker: string | null; defender: string | null }>;
-    /** 经过战报校验的我方胜负；独立失败样式验收须明确标注。 */
-    won: boolean;
-    /** 区分真实主线与只读技能/GM演示。 */
-    persistentChapter?: boolean;
-    /** true 表示仅验收失败样式，不宣称为真实失败战报。 */
-    presentationOnly?: boolean;
-    /** 主线控制器确认的本次奖励；只读试战不传入。 */
-    rewards?: readonly { itemId: number; quantity: number }[];
-    /** 已校验战报名册与服务端统计；不使用当前英雄属性反推历史排名。 */
-    units?: readonly BattleReplayUnit[];
-    /** 此战报对应结算回执的历史经验，缺失时不播放虚构动画。 */
-    experience?: MainChapterExperience;
-    /** 应用唯一角色状态提供的当前头像；不用于历史经验或英雄排名。 */
-    roleAppearance?: { headId: number; borderId: number } | null;
-    /** 已结算或待恢复说明，不以客户端播放结果伪造奖励。 */
-    notice?: string;
-    /** 专用玩法已结算，可展示败场奖励、积分及冻结战报统计。 */
-    settledBattle?: boolean;
-    /** 已校验的里程碑下一目标；缺失明确显示未同步，不从本次奖励或当前关卡猜测。 */
-    readonly nextTarget?: ChapterMilestoneHint;
-    /** 结果窗口关闭后通知主线返回主页；不触发结算。 */
-    onClosed?: () => void;
-}
 
 @UIRegistry.view({
     id: "chapter-end",

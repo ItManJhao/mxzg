@@ -1,12 +1,5 @@
 /** 每日、活跃度和成就的唯一客户端快照。由任务控制器提交，供界面和红点读取。 */
-import type { QuestCompletion, QuestSnapshot } from "./data/QuestState";
-
-declare module "../../framework/EventDispatcher" {
-    interface EventPayloads {
-        "quest.updated": undefined;
-        "quest.completed": readonly QuestCompletion[];
-    }
-}
+import type { QuestSnapshot } from "./data/QuestState";
 
 export class QuestModel {
     /** 应用内唯一任务快照，供多处窗口共享。 */

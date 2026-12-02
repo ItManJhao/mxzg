@@ -2,6 +2,7 @@
  * 英雄培养共用的选择窗，用于素材、宝石和神装。
  * 固定行与虚拟列表由 Prefab 提供，每次刷新由调用方投影当前名册、库存和已选草稿。
  */
+import type { HeroGrowthChoice } from "../data/HeroViewData";
 import { _decorator, Button, Label, Node, UITransform, Widget } from "cc";
 import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { EventDispatcher } from "../../../framework/EventDispatcher";
@@ -12,17 +13,6 @@ import { UILayer } from "../../../framework/ui/UILayer";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
 import { BagEvent } from "../../bag/utils/BagEvent";
 import { HeroRosterEvent } from "../utils/HeroRosterEvent";
-
-/** 列表只绘制传入的当前状态。key 保留精确英雄或神装实例字符串。 */
-export interface HeroGrowthChoice {
-    readonly key: string;
-    readonly title: string;
-    readonly caption: string;
-    readonly details?: string;
-    readonly icon: string | null;
-    readonly quality?: number;
-    readonly action: string;
-}
 
 /** 业务操作仍交给拥有此次选择的英雄详情子面板。 */
 interface PickerArgs {

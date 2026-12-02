@@ -2,6 +2,7 @@
  * 勇者试炼商店弹窗。展示固定货架、真实背包试炼之血和周刷新倒计时。
  * 查看物品及购买份数使用项目通用窗口，兑换只交给试炼商店控制器。
  */
+import type { MarketOffer } from "../../market/data/MarketModelData";
 import { _decorator, Button, Label, Node, UITransform } from "cc";
 import { DurationUtils } from "../../../core/DurationUtils";
 import { ServerClock } from "../../../core/ServerClock";
@@ -15,11 +16,11 @@ import { BagModel } from "../../bag/BagModel";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { BagEvent } from "../../bag/utils/BagEvent";
-import type { MarketOffer } from "../../market/MarketModel";
 import { MarketBuyView } from "../../market/ui/MarketBuyView";
 import { TrialShopController } from "../TrialShopController";
 import { TrialShopModel } from "../TrialShopModel";
 import { TrialShopCell } from "./TrialShopCell";
+import { TrialEvent } from "../utils/TrialEvent";
 
 /** 试炼之血与试炼奖励走同一个背包物品配置号。 */
 const CURRENCY = 901201;
@@ -58,7 +59,7 @@ export class TrialShopView extends BaseView<void> {
         const close = this._close.node;
         this.bindScroll(this._products, this.renderProduct);
         this.onClick(close, this.close);
-        this.onEvent("trial.shop.updated", this.render);
+        this.onEvent(TrialEvent.ShopUpdated, this.render);
         this.onEvent(BagEvent.BagUpdate, this.renderBalance);
         this.bindPanelScale(this._panel!, 0.96, 1);
         this.requestedRefresh = 0;
@@ -128,7 +129,7 @@ export class TrialShopView extends BaseView<void> {
         }
         void UIManager.instance.openChild(this, MarketBuyView, {
             offer,
-            refreshOn: ["trial.shop.updated"],
+            refreshOn: [TrialEvent.ShopUpdated],
             read: () => {
                 const state = TrialShopModel.instance.snapshot;
                 const current = state?.offers.find(row => row.id === offer.productId);

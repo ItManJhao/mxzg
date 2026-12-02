@@ -2,11 +2,12 @@
  * 通用确认窗专项：验证调用方文案、共享模态、原UUID绑定以及确认/取消的单次回调。
  * 使用实际页面生命周期和引擎替身，不发业务请求；实际触摸及缩放仍由Creator预览核实。
  */
+import type { ConfirmArgs } from "../assets/scripts/features/common/data/CommonViewData";
 import { strict as assert } from "node:assert";
 import { existsSync, readFileSync } from "node:fs";
 import { Button, Label, Node } from "cc";
 import { UIRegistry } from "../assets/scripts/framework/ui/UIRegistry";
-import { ConfirmView, type ConfirmArgs } from "../assets/scripts/features/common/ui/ConfirmView";
+import { ConfirmView } from "../assets/scripts/features/common/ui/ConfirmView";
 
 /** 读取真实工作区Prefab和meta，避免复制另一套绑定夹具。 */
 function read(path: string): any {

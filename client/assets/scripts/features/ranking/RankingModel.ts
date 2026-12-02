@@ -1,22 +1,16 @@
 /** 保存当前角色唯一的排行总览及已读详情。数据由 RankingController 提交，换号时清空。 */
-import type { RankingBoardKind, RankingDetail, RankingOverview } from "./data/RankingData";
-
-declare module "../../framework/EventDispatcher" {
-    interface EventPayloads {
-        "ranking.updated": undefined;
-    }
-}
+import type { RankingBoardKind, RankingDetail, RankingOverviewData } from "./data/RankingData";
 
 export class RankingModel {
     /** 同一场景的总览和详情共用该实例。 */
     public static readonly instance = new RankingModel();
     /** 最近一次提交的总览，首次读取前和换号后为 null。 */
-    private overview: RankingOverview | null = null;
+    private overview: RankingOverviewData | null = null;
     /** 当前会话读取过的榜单，按五种榜单类型索引。 */
     private readonly details = new Map<RankingBoardKind, RankingDetail>();
 
     /** 获取已提交的榜首与点赞状态。 */
-    public get state(): RankingOverview | null {
+    public get state(): RankingOverviewData | null {
         return this.overview;
     }
 
@@ -26,7 +20,7 @@ export class RankingModel {
     }
 
     /** 整体替换总览，通知由控制器在提交后发送。 */
-    public setOverview(overview: RankingOverview): void {
+    public setOverview(overview: RankingOverviewData): void {
         this.overview = overview;
     }
 

@@ -2,6 +2,7 @@
  * 公会战战果宝箱面板。按原版三列展示确定的公共宝箱，参战成员可以选择一个。
  * 控制器提交领取，面板依靠服务端确认的占用记录揭示实际获得的物品。
  */
+import type { GuildWarRewardRow } from "../data/GuildViewData";
 import { _decorator, Button, Label, Node, UITransform } from "cc";
 import { ServerClock } from "../../../core/ServerClock";
 import { BaseView } from "../../../framework/ui/BaseView";
@@ -13,7 +14,8 @@ import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { GuildWarController } from "../GuildWarController";
 import { GuildWarModel } from "../GuildWarModel";
-import { GuildWarRewardCell, type GuildWarRewardRow } from "./GuildWarRewardCell";
+import { GuildWarRewardCell } from "./GuildWarRewardCell";
+import { GuildEvent } from "../utils/GuildEvent";
 
 const { ccclass, property } = _decorator;
 
@@ -51,7 +53,7 @@ export class GuildWarRewardView extends BaseView {
         const close = this.closeButton.node;
         this.bindScroll(this.board, this.renderRow, this.select);
         this.onClick(close, this.close);
-        this.onEvent("guild.war.updated", this.render);
+        this.onEvent(GuildEvent.WarUpdated, this.render);
         this.bindPanelScale(this.panel!, 0.96, 0.85);
         this.fitPanelScale(this.panel!, 0.96, 0.85);
         GuildWarController.instance.readRewards();

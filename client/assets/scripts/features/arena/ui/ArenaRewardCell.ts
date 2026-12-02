@@ -1,10 +1,10 @@
 /** 每日与赛季奖励表格，复用背包奖励图、前三排名牌及原版浅色底。 */
+import type { ArenaReward } from "../data/ArenaModelData";
 import { _decorator, Component, Label, Node, Sprite, SpriteFrame } from "cc";
 import { SuperContent } from "../../../framework/ui/SuperContent";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { BagItemView } from "../../bag/ui/BagItemView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
-import type { ArenaReward } from "../ArenaModel";
 
 const { ccclass, property } = _decorator;
 

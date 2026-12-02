@@ -1,12 +1,13 @@
 /** 登录页面：由 UIManager 打开，账号模块按页面生命周期绑定登录与选服操作；静态界面保存在同名预制体。 */
+import type { GameServer } from "../data/AccountControllerData";
+import type { AccountState } from "../data/AccountModelData";
+import type { IAccountActions, IAccountView } from "../data/AccountViewData";
 import { _decorator, Button, EditBox, Label, Node } from "cc";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import type { AccountActions, AccountView } from "./AccountLoginBinding";
-import type { AccountState } from "../AccountModel";
-import type { GameServer, ServerSelectionController } from "../ServerSelectionController";
+import type { ServerSelectionController } from "../ServerSelectionController";
 import { ServerPickerView } from "./ServerPickerView";
 import { ServerCellView } from "./ServerCellView";
 
@@ -20,7 +21,7 @@ const { ccclass, property } = _decorator;
     allowMultiple: false,
 })
 @ccclass("AccountLoginView")
-export class AccountLoginView extends BaseView implements AccountView {
+export class AccountLoginView extends BaseView implements IAccountView {
     /** 本机开发账号输入框，不保存服务器凭证。 */
     @property(EditBox) accountInput: EditBox | null = null;
     /** 进入游戏按钮，提交输入的开发账号。 */
@@ -46,7 +47,7 @@ export class AccountLoginView extends BaseView implements AccountView {
     private lastError = "";
 
     /** 绑定本页操作并返回解绑函数，页面关闭后不保留点击回调。 */
-    bind(actions: AccountActions): () => void {
+    bind(actions: IAccountActions): () => void {
         for (const name of ["accountInput", "loginButton", "restoreButton", "logoutButton", "statusLabel", "profileLabel"]) {
             if (!(this as unknown as Record<string, unknown>)[name]) throw new Error("AccountLogin Prefab 未绑定 " + name);
         }

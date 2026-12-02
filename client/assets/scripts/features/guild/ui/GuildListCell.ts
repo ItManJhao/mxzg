@@ -1,21 +1,10 @@
 /** 推荐与查找共用的公会虚拟格，显示徽章、等级、容量和入会状态。 */
+import type { GuildCellRow } from "../data/GuildViewData";
 import { _decorator, Button, Component, Label, Sprite } from "cc";
 import { ResManager } from "../../../framework/assets/ResManager";
-import { GuildBadgeUtils } from "./GuildBadgeUtils";
+import { GuildBadgeUtils } from "../utils/GuildBadgeUtils";
 
 const { ccclass, property } = _decorator;
-
-/** 目录按服务器数据决定是否可以申请加入。 */
-export interface GuildCellRow {
-    /** 服务器实际公会徽章编号。 */
-    readonly badgeId?: number;
-    /** 目录等级单列展示。 */
-    readonly levelText?: string;
-    readonly title: string;
-    readonly detail: string;
-    readonly actionText?: string;
-    readonly action?: () => void;
-}
 
 @ccclass("GuildListCell")
 export class GuildListCell extends Component {

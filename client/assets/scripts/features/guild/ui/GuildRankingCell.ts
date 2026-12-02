@@ -2,7 +2,7 @@
 import { _decorator, Component, Label, Node, Sprite, SpriteFrame } from "cc";
 import { ResManager } from "../../../framework/assets/ResManager";
 import type { GuildRankEntry } from "../data/GuildRankingData";
-import { GuildBadgeUtils } from "./GuildBadgeUtils";
+import { GuildBadgeUtils } from "../utils/GuildBadgeUtils";
 
 const { ccclass, property } = _decorator;
 

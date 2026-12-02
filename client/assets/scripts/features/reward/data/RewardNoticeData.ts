@@ -2,7 +2,7 @@
  * 通用发奖反馈的数据契约：保存服务端已提交结果及客户端展示进度。
  * 通知与已确认历史回执共用同一编号；这里只描述展示，不代表当前资产或发奖命令。
  */
-import type { HeroGrantItem, RepeatSummon, RewardItem, RoleUpgradeData } from "./RewardData";
+import type { HeroGrantItem, RepeatSummonData, RewardItem, RoleUpgradeData } from "./RewardData";
 
 /** 实时通知按服务端指定模式；已确认历史回执按原业务交互恢复，静默也参与去重，不反推背包变化。 */
 export type RewardNoticeMode = "SILENT" | "POPUP" | "TIPS";
@@ -14,7 +14,7 @@ export interface RewardNotice {
     /** 客户端从召唤回执补入的汇总展示标记，协议通用发奖事件不携带。 */
     readonly summonBatch?: true;
     /** 客户端从召唤回执补入的原奖池及抽数，仅用于结果窗的再次召唤。 */
-    readonly repeatSummon?: RepeatSummon;
+    readonly repeatSummon?: RepeatSummonData;
     /** 当前支持的反馈格式，未知格式由协议边界拒绝。 */
     readonly schemaVersion: 1;
     /** 原业务成功回执的UUID，通知与恢复必须保持一致。 */

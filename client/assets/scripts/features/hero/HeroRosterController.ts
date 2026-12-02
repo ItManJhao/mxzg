@@ -14,7 +14,8 @@ import type { AccountOperations } from "../account/AccountOperations";
 import type { AccountModel } from "../account/AccountModel";
 import { BagModel } from "../bag/BagModel";
 import type { RewardBinding } from "../reward/RewardBinding";
-import { FirstSummonData, type SummonCount, type SummonPool, type SummonQuote } from "./data/FirstSummonData";
+import { FirstSummonUtils } from "./utils/FirstSummonUtils";
+import type { SummonCount, SummonPool, SummonQuote } from "./data/FirstSummonData";
 import { HeroRosterModel } from "./HeroRosterModel";
 import { HeroRosterEvent } from "./utils/HeroRosterEvent";
 
@@ -98,8 +99,8 @@ export class HeroRosterController extends BaseController {
         if (remaining === null) {
             return null;
         }
-        const cost = FirstSummonData.cost(pool, count);
-        const quote = FirstSummonData.quote(pool, count, remaining === 0, this.bag.quantity(cost.item_type));
+        const cost = FirstSummonUtils.cost(pool, count);
+        const quote = FirstSummonUtils.quote(pool, count, remaining === 0, this.bag.quantity(cost.item_type));
         return pool === "POINTS" && state.summonDetails?.pointsCost
             ? { ...quote, items: state.summonDetails.pointsCost } : quote;
     }
@@ -178,7 +179,7 @@ export class HeroRosterController extends BaseController {
 
     /** 把本次实际获得的英雄交给通用获得窗，名册由统一快照更新。 */
     private onSummoned(data: unknown): void {
-        this.rewards?.restore(FirstSummonData.reward(data));
+        this.rewards?.restore(FirstSummonUtils.reward(data));
         this.setSummoning(false);
     }
 

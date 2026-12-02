@@ -1,57 +1,16 @@
 /** 个人空间五类装饰的展示投影，由装饰窗组合共享配置和服务端资格。 */
+import type { OwnedRoleTitleData, RoleDecorationsData } from "../data/AccountControllerData";
+import type {
+    RoleHonorChoice,
+    RoleImageChoice,
+    RolePortraitChoice,
+    RoleTitleChoice,
+} from "../data/AccountUtilityData";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
 import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { HERO_FACE_FALLBACK } from "../../hero/ui/HeroListPresentation";
 import { HeroCatalog } from "../../hero/utils/HeroCatalog";
-import type { OwnedRoleTitle, RoleDecorations } from "../RoleController";
-
-/** 装饰窗导航顺序与原装饰窗一致。 */
-export type DecorationTab = "head" | "border" | "image" | "honor" | "title";
-
-/** 头像或头像框的一格，选中时只保留当前显示操作。 */
-export interface RolePortraitChoice {
-    readonly id: number;
-    readonly name: string;
-    readonly icon: string;
-    readonly hint: string;
-    readonly available: boolean;
-    readonly canActivate: boolean;
-}
-
-/** 贵重标记一行的权威充值进度及原配置属性。 */
-export interface RoleHonorChoice {
-    readonly id: number;
-    readonly name: string;
-    readonly icon: string;
-    readonly bonus: string;
-    readonly progress: string;
-    readonly unlocked: boolean;
-}
-
-/** 形象窗口一条可预览的候选，只有权威解锁列表中的 ID 可以换用。 */
-export interface RoleImageChoice {
-    readonly id: number;
-    readonly name: string;
-    readonly star: number;
-    readonly modelId: number;
-    readonly icon: readonly string[];
-    readonly condition: string;
-    readonly bonus: string;
-}
-
-/** 称号卡的显示内容和来源提示。 */
-export interface RoleTitleChoice {
-    readonly id: number;
-    readonly name: string;
-    readonly icon: string;
-    readonly condition: string;
-    readonly bonus: string;
-    readonly availability: string;
-    readonly tag: string;
-    readonly status: "permanent" | "active" | "locked" | "expired" | "unknown";
-    readonly priority: number;
-}
 
 interface SkinRow {
     readonly type: number;
@@ -73,7 +32,7 @@ export class RolePersonalChoiceUtils {
     private constructor() {}
 
     /** 旧头像先显示使用项，再按已解锁优先和原 ID 排序。 */
-    public static heads(current: number, ownership: RoleDecorations | null): readonly RolePortraitChoice[] {
+    public static heads(current: number, ownership: RoleDecorationsData | null): readonly RolePortraitChoice[] {
         const unlocked = new Set(ownership?.headIds);
         return GameConfig.instance.getConfig(GConfig.HeadUnlock).map(row => ({
             id: row.icon,
@@ -88,7 +47,7 @@ export class RolePersonalChoiceUtils {
     /** 按旧排序显示当前框和有效持有框；可激活状态只用于预览，实际扣费由服务端决定。 */
     public static borders(
         current: number,
-        ownership: RoleDecorations | null,
+        ownership: RoleDecorationsData | null,
         now: number | null,
         quantity: (id: number) => number,
     ): readonly RolePortraitChoice[] {
@@ -116,7 +75,7 @@ export class RolePersonalChoiceUtils {
     }
 
     /** 日服累计充值门槛和展示单位沿原表，资格由服务端提供的累计值决定。 */
-    public static honors(ownership: RoleDecorations | null): readonly RoleHonorChoice[] {
+    public static honors(ownership: RoleDecorationsData | null): readonly RoleHonorChoice[] {
         return GameConfig.instance.getConfig(GConfig.RolePeerage).map(row => {
             const unlocked = ownership !== null && ownership.totalRecharge >= row.recharge;
             const bonus = RolePersonalChoiceUtils.array<Readonly<Record<string, number>>>(row.ability)
@@ -205,7 +164,7 @@ export class RolePersonalChoiceUtils {
     }
 
     /** 以权威期限覆盖称号目录，永久置顶，其后是有效限时称号。 */
-    public static titles(states: readonly OwnedRoleTitle[] | null, now: number | null): readonly RoleTitleChoice[] {
+    public static titles(states: readonly OwnedRoleTitleData[] | null, now: number | null): readonly RoleTitleChoice[] {
         const expires = new Map(states?.map(state => [state.idx, state.endTimeSeconds]));
         return GameConfig.instance.getConfig(GConfig.RoleTitle).map(row => {
             const end = expires.get(row.idx);

@@ -5,13 +5,7 @@
 import { EventDispatcher } from "../../framework/EventDispatcher";
 import { BaseModel } from "../../framework/BaseModel";
 import type { RewardNotice, RewardPhase, RewardProgress } from "./data/RewardNoticeData";
-
-declare module "../../framework/EventDispatcher" {
-    interface EventPayloads {
-        /** 已提交的奖励队列和展示进度，角色资产仍由统一快照更新。 */
-        "reward.updated": RewardProgress;
-    }
-}
+import { RewardEvent } from "./utils/RewardEvent";
 
 export class RewardModel extends BaseModel {
     /** 已接纳回执编号到完整指纹和弹窗展示状态；换号清空，防止同一成功结果重复播放或被冲突内容覆盖。 */
@@ -42,7 +36,7 @@ export class RewardModel extends BaseModel {
 
     /** 协议或展示端完成一次状态变更后发布快照，监听方看到同一份队列。 */
     public notify(): void {
-        EventDispatcher.instance.emit("reward.updated", this.snapshot);
+        EventDispatcher.instance.emit(RewardEvent.Updated, this.snapshot);
     }
 
     /** 冻结实时通知或历史回执的展示数据；同编号同内容返回 false，冲突内容拒绝且不覆盖已有队列。 */

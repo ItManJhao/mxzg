@@ -3,13 +3,13 @@
  * 仅验证本批必要表现与共享资源池，不计算伤害、不开放关卡或写玩家数据。
  * --java=<raw BattleReplay>可检查后端真实第4关完整动作链；像素恢复依据见本批独立资源证据。
  */
+import type { BattleAttackPlan } from "../assets/scripts/features/battle/data/BattleUtilityData";
 import { strict as assert } from "node:assert";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { assetManager, Node, SpriteFrame } from "cc";
 import { BattleAttackUtils } from "../assets/scripts/features/battle/utils/BattleAttackUtils";
-import type { BattleAttackPlan } from "../assets/scripts/features/battle/utils/BattleAttackUtils";
 import { BattleReplayUtils } from "../assets/scripts/features/battle/utils/BattleReplayUtils";
 import { ResourceAssetsUtils } from "../assets/scripts/framework/assets/ResourceAssetsUtils";
 

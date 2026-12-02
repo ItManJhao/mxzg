@@ -11,43 +11,41 @@ import { HeroRosterModel } from "../assets/scripts/features/hero/HeroRosterModel
 import { HeroRosterEvent } from "../assets/scripts/features/hero/utils/HeroRosterEvent";
 import { HeroEquipmentPickerView } from "../assets/scripts/features/hero/ui/HeroEquipmentPickerView";
 import { SmithPickerView } from "../assets/scripts/features/smith/ui/SmithPickerView";
-declare module "../assets/scripts/framework/EventDispatcher" {
-    interface EventPayloads { "check.target": number; }
-}
+import { TestEvent } from "./utils/TestEvent";
 const bus = EventDispatcher.instance;
 const owner = { count: 0, update(value: number) { this.count += value; } };
 const other = { count: 0, update: owner.update };
-bus.on("check.target", owner, owner.update);
-bus.on("check.target", owner, owner.update);
-bus.on("check.target", other, other.update);
+bus.on(TestEvent.Target, owner, owner.update);
+bus.on(TestEvent.Target, owner, owner.update);
+bus.on(TestEvent.Target, other, other.update);
 assert.equal(bus.targetListenerCount(owner), 1);
-bus.emit("check.target", 2);
+bus.emit(TestEvent.Target, 2);
 assert.equal(owner.count, 2);
 assert.equal(other.count, 2);
 bus.offTarget(owner);
-bus.emit("check.target", 3);
+bus.emit(TestEvent.Target, 3);
 assert.equal(owner.count, 2);
 assert.equal(other.count, 5);
-bus.off("check.target", other, other.update);
+bus.off(TestEvent.Target, other, other.update);
 let onceCalls = 0;
-const once = () => { onceCalls++; bus.emit("check.target", 1); };
-bus.once("check.target", owner, once);
-bus.emit("check.target", 1);
+const once = () => { onceCalls++; bus.emit(TestEvent.Target, 1); };
+bus.once(TestEvent.Target, owner, once);
+bus.emit(TestEvent.Target, 1);
 assert.equal(onceCalls, 1);
 assert.equal(bus.targetListenerCount(owner), 0);
-bus.on("check.target", owner, owner.update);
-EventDispatcher.batchNotifications(() => { bus.emit("check.target", 7); bus.offTarget(owner); });
+bus.on(TestEvent.Target, owner, owner.update);
+EventDispatcher.batchNotifications(() => { bus.emit(TestEvent.Target, 7); bus.offTarget(owner); });
 assert.equal(owner.count, 2);
-bus.on("check.target", other, () => bus.offTarget(owner));
-bus.on("check.target", owner, owner.update);
-bus.emit("check.target", 8);
+bus.on(TestEvent.Target, other, () => bus.offTarget(owner));
+bus.on(TestEvent.Target, owner, owner.update);
+bus.emit(TestEvent.Target, 8);
 assert.equal(owner.count, 2);
 bus.offTarget(other);
-assert.equal(bus.listenerCount("check.target"), 0);
+assert.equal(bus.listenerCount(TestEvent.Target), 0);
 class TargetView extends BaseView {
     calls = 0;
     /** 打开时直接登记目标监听，由 BaseView 负责关闭清理。 */
-    onOpen(): void { bus.on("check.target", this, this.update); }
+    onOpen(): void { bus.on(TestEvent.Target, this, this.update); }
     /** 记录交付次数，检查回调的 this 绑定。 */
     update(): void { this.calls++; }
 }
@@ -56,7 +54,7 @@ for (let i = 0; i < 3; i++) {
     view.runOpen();
     view.runOpen();
     assert.equal(bus.targetListenerCount(view), 1);
-    bus.emit("check.target", 1);
+    bus.emit(TestEvent.Target, 1);
     view.runClose();
     assert.equal(bus.targetListenerCount(view), 0);
 }
@@ -65,7 +63,7 @@ view.runOpen(); view.onDestroy();
 assert.equal(bus.targetListenerCount(view), 0);
 class BrokenBind extends TargetView {
     /** 模拟绑定中途失败，验证打开失败也不会遗留目标监听。 */
-    onBind(): void { bus.on("check.target", this, this.update); throw new Error("bind failed"); }
+    onBind(): void { bus.on(TestEvent.Target, this, this.update); throw new Error("bind failed"); }
 }
 const broken = new BrokenBind();
 assert.throws(() => broken.runOpen(), /bind failed/);
@@ -85,14 +83,14 @@ assert.equal(bus.targetListenerCount(brokenClose), 0);
 // 已经开始绘制的窗口可能关闭自身并触发业务通知，其余页面要先收到这次通知再绘制。
 const order: string[] = [];
 const paintSecond = () => { order.push("第二页"); };
-bus.once("check.target", () => {
+bus.once(TestEvent.Target, () => {
     order.push("业务通知");
     EventDispatcher.afterNotifications(paintSecond);
 });
 EventDispatcher.batchNotifications(() => {
     EventDispatcher.afterNotifications(() => {
         order.push("第一页");
-        bus.emit("check.target", 1);
+        bus.emit(TestEvent.Target, 1);
     });
     EventDispatcher.afterNotifications(paintSecond);
 });

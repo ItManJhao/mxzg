@@ -18,6 +18,7 @@ import { RedDotManager } from "../assets/scripts/framework/ui/RedDotManager";
 import { ResManager } from "../assets/scripts/framework/assets/ResManager";
 import { RedDotFixture } from "./RedDotFixture";
 import { GameLog } from "../assets/scripts/core/GameLog";
+import { MainChapterEvent } from "../assets/scripts/features/battle/utils/MainChapterEvent";
 
 /** 读取正式静态绑定，避免只测工具临时拼接节点而遗漏实际Prefab。 */
 function staticBindings(): void {
@@ -59,7 +60,7 @@ function state(cleared: number, claimedIds: number[] = []): void {
     MainChapterModel.instance.state = { maxCleared: cleared, pendingBattleId: null, assetRevision: 9,
         challengeLimit: 20, milestoneProgress: { schemaVersion: 1, claimedIds } };
     RedDotManager.instance.setMany(MainChapterRedDotUtils.project(MainChapterModel.instance.state));
-    EventDispatcher.instance.emit(MainChapterController.Updated, undefined);
+    EventDispatcher.instance.emit(MainChapterEvent.Updated, undefined);
 }
 
 /** 引擎节点替身只提供Prefab中的绑定类型，生命周期逻辑运行真实卡组件。 */
@@ -110,13 +111,13 @@ async function main(): Promise<void> {
     };
     ResManager.setSprite = (_node, source) => { paints.push(source); };
     UIManager.instance.toast = message => { tips.push(message); };
-    const before = EventDispatcher.instance.listenerCount(MainChapterController.Updated);
+    const before = EventDispatcher.instance.listenerCount(MainChapterEvent.Updated);
     const value = card();
     try {
         state(14);
         (value as any).onEnable();
         assert.equal(value.claimDotAnchor!.getChildByName("RedDot"), null);
-        assert.equal(EventDispatcher.instance.listenerCount(MainChapterController.Updated), before + 1);
+        assert.equal(EventDispatcher.instance.listenerCount(MainChapterEvent.Updated), before + 1);
         assert.equal(actors.length, 1);
         assert.equal(actors[0].stem, "10105007");
         assert.equal(actors[0].scale, 0.5 * 0.67 * 0.8 * 1.42);
@@ -170,7 +171,7 @@ async function main(): Promise<void> {
         assert.equal(value.heroHost!.active, false);
         (value as any).onDisable();
         assert.equal(value.claimDotAnchor!.getChildByName("RedDot"), null);
-        assert.equal(EventDispatcher.instance.listenerCount(MainChapterController.Updated), before);
+        assert.equal(EventDispatcher.instance.listenerCount(MainChapterEvent.Updated), before);
         const previous = value.progressTip!.string;
         state(20, [100]);
         assert.equal(value.progressTip!.string, previous, "停用后不能继续收页面刷新");
@@ -213,7 +214,7 @@ async function main(): Promise<void> {
         assert.equal(value.claimButton!.node.active, true, "缺少红点时仍展示可领取状态");
         (value.claimButton as unknown as { node: Node | null }).node = null;
         assert.doesNotThrow(() => (value as any).onDisable());
-        assert.equal(EventDispatcher.instance.listenerCount(MainChapterController.Updated), before);
+        assert.equal(EventDispatcher.instance.listenerCount(MainChapterEvent.Updated), before);
         console.log("PASS milestone card: original frame/model, 15/50/80 rewards, next target and lifecycle");
     } finally {
         (value as any).onDisable();

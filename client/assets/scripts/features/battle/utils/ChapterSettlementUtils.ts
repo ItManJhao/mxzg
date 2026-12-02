@@ -1,7 +1,7 @@
 /** 主线结算展示计算：只消费已校验战报统计与历史经验快照，不重算战斗或修改角色资产。 */
-import { BattleReplayUnit } from "./BattleReplayUtils";
-import { MainChapterExperience, MainChapterRewardActual } from "../MainChapterModel";
-import type { RewardExperienceGain } from "../../reward/data/RewardData";
+import type { MainChapterExperienceData, MainChapterRewardActualData } from "../data/BattleModelData";
+import type { BattleReplayUnitData } from "../data/BattleUtilityData";
+import type { RewardExperienceGainData } from "../../reward/data/RewardData";
 
 export class ChapterSettlementUtils {
     /** 无状态工具，不保存页面或账号状态。 */
@@ -12,7 +12,7 @@ export class ChapterSettlementUtils {
      * 缺失由调用方作为旧记录处理；存在但损坏必须拒绝整包，不能静默退回基础列表。
      */
     public static readActual(value: unknown, rewards: readonly { itemId: number; quantity: number }[],
-        experience: MainChapterExperience | undefined): MainChapterRewardActual {
+        experience: MainChapterExperienceData | undefined): MainChapterRewardActualData {
         const actual = ChapterSettlementUtils.object(value);
         if (typeof actual.roleId !== "string" || !actual.roleId || actual.roleId.length > 128
             || /[\u0000-\u001f\u007f]/.test(actual.roleId)
@@ -36,7 +36,7 @@ export class ChapterSettlementUtils {
             }
             ids.add(itemId);
             return Object.freeze({ itemId, requested, credited, ignored,
-                reason: row.reason as MainChapterRewardActual["items"][number]["reason"] });
+                reason: row.reason as MainChapterRewardActualData["items"][number]["reason"] });
         });
         const positive = items.filter(item => item.credited > 0);
         if (positive.length !== rewards.length || positive.some((item, index) =>
@@ -93,7 +93,7 @@ export class ChapterSettlementUtils {
             level: gain.level,
             experience: gain.experience,
             diamonds: gain.diamonds,
-        } as RewardExperienceGain));
+        } as RewardExperienceGainData));
         return Object.freeze({ roleId: actual.roleId, items: Object.freeze(items),
             bonuses: Object.freeze(bonuses), experience: Object.freeze(frozenExperience) });
     }
@@ -153,7 +153,7 @@ export class ChapterSettlementUtils {
     }
 
     /** 沿旧版只比较攻方且严格大于才替换；全部为0选择首人，任一统计缺失则不伪造排名。 */
-    public static highestDamage(units: readonly BattleReplayUnit[]): BattleReplayUnit | null {
+    public static highestDamage(units: readonly BattleReplayUnitData[]): BattleReplayUnitData | null {
         const allies = units.filter(unit => unit.faction === 1);
         if (!allies.length || allies.some(unit => unit.totalDamage == null)) {
             return null;
@@ -165,7 +165,7 @@ export class ChapterSettlementUtils {
      * 将发奖前后快照映射为1秒经验动画；跨多级时从同源门槛表读取中间等级，不反推当前角色状态。
      * progress为0到1，结束严格使用回执终值；最高级门槛为0时进度显示满。
      */
-    public static experienceFrame(snapshot: MainChapterExperience, progress: number,
+    public static experienceFrame(snapshot: MainChapterExperienceData, progress: number,
         threshold: (level: number) => number): { level: number; exp: number; threshold: number; ratio: number } {
         const frame = (level: number, exp: number, limit: number) => ({
             level, exp, threshold: limit, ratio: limit === 0 ? 1 : Math.min(1, exp / limit),

@@ -1,10 +1,10 @@
 /** 精灵图鉴的只读技能说明。由图鉴持有子窗，显示所点档位的技能效果与冷却，关窗释放赋图。 */
+import type { SmithSpiritSkillFaceData } from "../data/SmithUtilityData";
 import { _decorator, Button, Label, Sprite, UITransform } from "cc";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import type { SmithSpiritSkillFace } from "../utils/SmithSpiritSkillUtils";
 
 const { ccclass, property } = _decorator;
 
@@ -18,7 +18,7 @@ const { ccclass, property } = _decorator;
     modal: { mask: true, closeOnOutside: true },
 })
 @ccclass("SmithSpiritSkillDetailView")
-export class SmithSpiritSkillDetailView extends BaseView<SmithSpiritSkillFace> {
+export class SmithSpiritSkillDetailView extends BaseView<SmithSpiritSkillFaceData> {
     /** 深色技能说明框的固定布局根，用于适配不同大小的可见区。 */
     @property(UITransform) private panel: UITransform | null = null;
 
@@ -41,7 +41,7 @@ export class SmithSpiritSkillDetailView extends BaseView<SmithSpiritSkillFace> {
     @property(Button) private closeButton: Button | null = null;
 
     /** 应用只读技能展示，关闭前按钮和视口更新都归窗口显示期。 */
-    public onOpen(skill?: SmithSpiritSkillFace): void {
+    public onOpen(skill?: SmithSpiritSkillFaceData): void {
         if (!skill || !this.panel || !this.icon || !this.title || !this.skillType || !this.effect || !this.cooldown
                 || !this.closeButton) {
             throw new Error("精灵技能说明缺少技能或预制体绑定");

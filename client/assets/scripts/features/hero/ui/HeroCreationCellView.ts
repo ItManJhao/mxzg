@@ -1,6 +1,6 @@
 /** 创造法阵的配方头像格。复用英雄头像和星级绘制，通过备料进度和红点显示当前配方的可合成状态。 */
+import type { HeroCreationOption } from "../data/HeroUtilityData";
 import { _decorator, Color } from "cc";
-import type { HeroCreationOption } from "../utils/HeroCreationUtils";
 import { HeroIconCellView } from "./HeroIconCellView";
 
 const { ccclass } = _decorator;

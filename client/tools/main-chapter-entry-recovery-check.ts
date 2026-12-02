@@ -3,13 +3,13 @@
  * 驱动实际Controller及最小View路由；重复入口模拟页面关闭重开，不代替Creator页面与弱网验收。
  * 身份迟到由夹具中的应用交付作用域隔离，不让模块保存账号键或另建资产状态。
  */
+import type { ChapterCommand } from "../assets/scripts/features/battle/data/BattleControllerData";
+import type { MainChapterReceipt, MainChapterState } from "../assets/scripts/features/battle/data/BattleModelData";
 import { strict as assert } from "node:assert";
 import { Node } from "cc";
 import { GameLog } from "../assets/scripts/core/GameLog";
 import { MainChapterController } from "../assets/scripts/features/battle/MainChapterController";
-import type { ChapterCommand } from "../assets/scripts/features/battle/MainChapterController";
 import { MainChapterModel } from "../assets/scripts/features/battle/MainChapterModel";
-import type { MainChapterReceipt, MainChapterState } from "../assets/scripts/features/battle/MainChapterModel";
 import { MainChapterBattleView } from "../assets/scripts/features/battle/ui/MainChapterBattleView";
 import { MainChapterView } from "../assets/scripts/features/battle/ui/MainChapterView";
 import { UIManager } from "../assets/scripts/framework/ui/UIManager";

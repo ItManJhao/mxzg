@@ -1,35 +1,4 @@
-/** 按旧 G_BATTLE_ACTIONS 覆盖及 BattleActionUtils 解析近身、场地移动、投掷和独立特效时序，由战报播放器消费。 */
-export interface BattleAttackPlan {
-    /** true 为 type2/11 近身移动；type3/4 原地施法，不移动到目标。 */
-    readonly melee: boolean;
-    /** 1为空动作，6/7/9只播放独立特效，不覆盖施法骨骼；6定位施法者，7定位各目标，9定位战场。 */
-    readonly effectOnly: boolean;
-    readonly onSource: boolean;
-    /** type9按战场宽高比例定位，仅播放一次；左右阵营按旧特效层镜像。 */
-    readonly battlefieldOffset: readonly [number, number] | null;
-    /** type8角色按显式战场宽高比例移动，敌方镜像横坐标；其他类型为null，不与type9特效位置混用。 */
-    readonly moveOffset: readonly [number, number] | null;
-    /** type5和type10投射，按旧帧计数飞行；type3在各目标脚下播放一次。 */
-    readonly projectile: boolean;
-    /** type10按施法者阵营镜像的战场目标比例；type5以各命中目标为终点。 */
-    readonly projectileOffset: readonly [number, number] | null;
-    /** 同源序列帧路径、帧间隔、缩放和锚点；只有无实际帧时为null。 */
-    readonly effect: { paths: readonly string[]; interval: number; flightSeconds: number;
-        scaleX: number; scaleY: number; anchorX: number; anchorY: number } | null;
-    /** 秒；去程与回程分别使用相同移动时间。 */
-    readonly moveSeconds: number;
-    /** 按旧BattleHeroNode.Action映射骨骼动作；真正空type1为空串，skill为attack2，skill2为attack3，transform为skill。 */
-    readonly action: string;
-    /** 攻击开始后到附加效果时点的秒数。 */
-    readonly attackSeconds: number;
-    /** 攻击后、动作后及返回前分别等待的秒数，保持旧序列。 */
-    readonly attackDelaySeconds: number;
-    readonly actionSeconds: number;
-    readonly beforeReturnSeconds: number;
-    /** 原配置音效名，不将空file替换成技能ID特效。 */
-    readonly sounds: readonly string[];
-}
-
+import type { BattleAttackPlan } from "../data/BattleUtilityData";
 /** 已核实旧覆盖子动作；不保存当前关卡、资源缓存或网络状态。 */
 interface LegacyAttackAction {
     /** 旧动作类型，决定角色、投射或独立帧语义。 */

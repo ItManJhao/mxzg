@@ -1,9 +1,10 @@
 /** 挂机对话显示：页面持有计时与气泡，沿用旧配置，跨遇敌/跑步保留冷却；挑战和关页清理。 */
+import type { HeroTalkRow } from "../data/BattleUtilityData";
 import { instantiate, Node, RichText, UITransform } from "cc";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
 import { GameLog } from "../../../core/GameLog";
-import { HeroTalkRow, HeroTalkUtils } from "../utils/HeroTalkUtils";
+import { HeroTalkUtils } from "../utils/HeroTalkUtils";
 
 export class MainChapterHeroTalk {
     /** GameConfig中等级筛选表的只读引用，配置不可用时保持空，不编造台词。 */

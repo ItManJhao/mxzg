@@ -1,11 +1,11 @@
 /** 旧通关奖励可复用行：显示原关卡进度、预览格及领取/前往/已领按钮。 */
+import type { ChapterClearRewardItem, ChapterClearRewardRow } from "../data/BattleUtilityData";
 import { _decorator, Button, Color, Component, Label, Node, Sprite, SpriteFrame } from "cc";
 import { SuperContent } from "../../../framework/ui/SuperContent";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { BagItemView } from "../../bag/ui/BagItemView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { ChapterClearRewardUtils } from "../utils/ChapterClearRewardUtils";
-import type { ChapterClearRewardItem, ChapterClearRewardRow } from "../utils/ChapterClearRewardUtils";
 
 const { ccclass, property } = _decorator;
 

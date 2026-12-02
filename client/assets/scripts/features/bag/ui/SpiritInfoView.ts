@@ -3,6 +3,7 @@
  * 静态结构、样式及竖屏适配保存在Prefab，共享模态由页面参数提供；不查询库存或执行精灵养成。
  * 权威实例归BagModel，关页清理监听、按钮和赋图作用域，避免旧实例图片迟到覆盖。
  */
+import type { SpiritInfoArgs } from "../data/BagViewData";
 import { _decorator, Button, Label, Node, Sprite } from "cc";
 import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { ResManager } from "../../../framework/assets/ResManager";
@@ -14,12 +15,6 @@ import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { BagModel } from "../BagModel";
 import { BagEvent } from "../utils/BagEvent";
 import { BagItemCatalog } from "../utils/BagItemCatalog";
-
-/** 库存入口只传实例投影键；不传角色归属或可过期的属性副本。 */
-export interface SpiritInfoArgs {
-    /** 与背包格子一致的spirit:实例ID键，始终保留字符串精度。 */
-    readonly key: string;
-}
 
 const { ccclass, property } = _decorator;
 

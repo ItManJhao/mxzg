@@ -3,6 +3,7 @@
  * 通过真实Controller/View及生成PB校验全局关卡身份、通用名册和恢复优先，不加载配置或写玩家数据。
  * --java=<文件>可额外读取本轮Java首包、状态或只读试战/战报帧，不启动服务或构建发布包。
  */
+import type { MainChapterState } from "../assets/scripts/features/battle/data/BattleModelData";
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { Node } from "cc";
@@ -10,7 +11,6 @@ import { BattlePreviewController } from "../assets/scripts/features/battle/Battl
 import { MainChapterController } from "../assets/scripts/features/battle/MainChapterController";
 import { MainChapterSession } from "../assets/scripts/features/battle/MainChapterSession";
 import { MainChapterModel } from "../assets/scripts/features/battle/MainChapterModel";
-import type { MainChapterState } from "../assets/scripts/features/battle/MainChapterModel";
 import { MainChapterView } from "../assets/scripts/features/battle/ui/MainChapterView";
 import { BattleReplayUtils } from "../assets/scripts/features/battle/utils/BattleReplayUtils";
 import { FormationView } from "../assets/scripts/features/hero/ui/FormationView";

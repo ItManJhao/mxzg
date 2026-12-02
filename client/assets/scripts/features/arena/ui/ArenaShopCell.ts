@@ -1,8 +1,8 @@
 /** 竞技商店货位复用背包道具格，展示原兑换币报价与当周限购。 */
+import type { MarketOffer } from "../../market/data/MarketModelData";
 import { _decorator, Button, Component, Label, Node, Sprite } from "cc";
 import { BagItemView } from "../../bag/ui/BagItemView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
-import type { MarketOffer } from "../../market/MarketModel";
 
 const { ccclass, property } = _decorator;
 

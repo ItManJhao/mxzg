@@ -4,13 +4,15 @@
  * 登录后准备的资源与播放共用帧范围。页面仅持有实际播放的资产和计时器。
  * dx 播不出来时改播 portrait 光球序列。失败打 GameLog。
  */
+import type { CityEffectSpotData, ICityEffectHandle } from "../data/CityViewData";
 import { TrackedTimers } from "../../../framework/TrackedTimers";
 import { ResourceAssetsUtils, AssetScope } from "../../../framework/assets/ResourceAssetsUtils";
 import type { ResourceDescriptor } from "../../../framework/assets/ResourceTypes";
 import { Node, Sprite, SpriteFrame, UITransform, Vec3 } from "cc";
 import { GameLog } from "../../../core/GameLog";
 import { BattleSpineService } from "../../battle/ui/BattleSpineService";
-import { CITY_SPINE_FRAME_FALLBACK, CityEffectSpot, CityMapLayoutUtils } from "./CityMapLayoutUtils";
+import { CITY_SPINE_FRAME_FALLBACK } from "../data/CityViewData";
+import { CityMapLayoutUtils } from "../utils/CityMapLayoutUtils";
 import { UiKitUtils } from "../../../framework/ui/UiKitUtils";
 import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 const FRAME_MS = 80;
@@ -27,9 +29,6 @@ const CITY_FRAME_COUNTS: Readonly<Record<string, number>> = {
 };
 /** 地图实际使用的两套骨骼，与主城特效配置一致。 */
 const CITY_SPINE_STEMS = ["dx", "chuanghu"] as const;
-export interface CityEffectHandle {
-    stop(): void;
-}
 type PlaceFn = (node: Node, parent: Node, x: number, y: number) => void;
 /** 主城动态特效工具：按布局描述挂载帧动画与骨骼，资源和计时器由返回的停止函数随页面释放。 */
 export class CityEffectPlayUtils {
@@ -56,7 +55,7 @@ export class CityEffectPlayUtils {
     }
 
     /** 在已有 views（按节点名索引）上启动 layout.effects。 */
-    public static startCityEffects(views: Map<string, Node>, effects: CityEffectSpot[], placeBottomLeft: PlaceFn): CityEffectHandle {
+    public static startCityEffects(views: Map<string, Node>, effects: CityEffectSpotData[], placeBottomLeft: PlaceFn): ICityEffectHandle {
         const stops: Array<() => void> = [];
         for (let i = 0; i < effects.length; i++) {
             const spot = effects[i];
@@ -88,7 +87,7 @@ export class CityEffectPlayUtils {
     }
 
     /** 按配置挂载主城帧动画，返回停止函数，缺少资源参数时返回null。 */
-    private static mountAnimEffect(views: Map<string, Node>, parent: Node, spot: CityEffectSpot, placeBottomLeft: PlaceFn): (() => void) | null {
+    private static mountAnimEffect(views: Map<string, Node>, parent: Node, spot: CityEffectSpotData, placeBottomLeft: PlaceFn): (() => void) | null {
         let stem = CityMapLayoutUtils.effectFrameStem(spot.name);
         if (!stem && spot.frame) {
             stem = spot.frame.replace(/-\d+$/, "");
@@ -107,7 +106,7 @@ export class CityEffectPlayUtils {
     }
 
     /** 按配置挂载主城骨骼特效，返回随页面关闭释放资源的停止函数。 */
-    private static mountSpineEffect(views: Map<string, Node>, parent: Node, spot: CityEffectSpot, placeBottomLeft: PlaceFn): (() => void) | null {
+    private static mountSpineEffect(views: Map<string, Node>, parent: Node, spot: CityEffectSpotData, placeBottomLeft: PlaceFn): (() => void) | null {
         const stem = spot.spine as string;
         const node = CityEffectPlayUtils.ensureFxNode(views, parent, spot.name);
         const stopFollow = CityEffectPlayUtils.followLayer(node, parent, spot.x, spot.y, placeBottomLeft);

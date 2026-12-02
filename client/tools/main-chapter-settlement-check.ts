@@ -2,15 +2,15 @@
  * 主线结算恢复专项：以真实Protobuf信封和隔离Model核对原 battleId 回执与统一快照。
  * 受控交付模拟丢包、同步鉴权重入及身份结束；不连接服务器、不读写数据库、不开放挂机领取入口。
  */
+import type { IAccountGateway } from "../assets/scripts/features/account/data/AccountRuntimeData";
+import type { ChapterCommand } from "../assets/scripts/features/battle/data/BattleControllerData";
+import type { MainChapterState } from "../assets/scripts/features/battle/data/BattleModelData";
 import { strict as assert } from "node:assert";
 import { GameLog } from "../assets/scripts/core/GameLog";
 import { AccountModel } from "../assets/scripts/features/account/AccountModel";
 import { AccountController } from "../assets/scripts/features/account/AccountController";
-import type { AccountGateway } from "../assets/scripts/features/account/AccountApi";
 import { MainChapterController } from "../assets/scripts/features/battle/MainChapterController";
-import type { ChapterCommand } from "../assets/scripts/features/battle/MainChapterController";
 import { MainChapterModel } from "../assets/scripts/features/battle/MainChapterModel";
-import type { MainChapterState } from "../assets/scripts/features/battle/MainChapterModel";
 import { GameProtocolCodecUtils } from "../assets/scripts/platform/GameProtocolCodecUtils";
 import type { GameFrame } from "../assets/scripts/platform/GameProtocolCodecUtils";
 import { SocketFailure } from "../assets/scripts/platform/GameSocketClient";
@@ -359,7 +359,7 @@ async function checkChallengePrioritizesPendingSettlement(): Promise<void> {
 async function checkAccountDelivery(sameRole: boolean, failOldRequest: boolean): Promise<void> {
     await withFixture(async fixture => {
         const account = new AccountModel();
-        const gateway: AccountGateway = {
+        const gateway: IAccountGateway = {
             /** 登录只提供可信身份夹具，结算仍通过真实AccountController交付边界。 */
             async developmentLogin(name, serverId = "local-1") {
                 return {

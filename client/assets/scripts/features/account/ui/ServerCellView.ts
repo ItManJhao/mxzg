@@ -1,6 +1,6 @@
 /** 选服列表格子由 SuperContent 复用，显示区域或服务器的名称、状态和按钮可用性。 */
+import type { GameServer } from "../data/AccountControllerData";
 import { _decorator, Button, Component, Label, Node, UITransform } from "cc";
-import type { GameServer } from "../ServerSelectionController";
 import { ResManager } from "../../../framework/assets/ResManager";
 const { ccclass, property } = _decorator;
 @ccclass("ServerCellView")

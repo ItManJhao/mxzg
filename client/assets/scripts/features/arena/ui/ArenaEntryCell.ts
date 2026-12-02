@@ -1,14 +1,12 @@
 /** 竞技场列表格，候选对手及历史回放沿用旧卡片信息，回调交给当前页面。 */
+import type { ArenaHistoryData, ArenaOpponentData } from "../data/ArenaModelData";
+import type { ArenaEntry } from "../data/ArenaViewData";
 import { _decorator, Button, Component, Label, Node } from "cc";
 import { UiKitUtils } from "../../../framework/ui/UiKitUtils";
 import { RolePortraitUtils } from "../../account/utils/RolePortraitUtils";
 import { ArenaController } from "../ArenaController";
-import type { ArenaHistory, ArenaOpponent } from "../ArenaModel";
 
 const { ccclass, property } = _decorator;
-
-/** 新手页签的真实对手或冻结的挑战历史。 */
-export type ArenaEntry = ArenaOpponent | ArenaHistory;
 
 @ccclass("ArenaEntryCell")
 export class ArenaEntryCell extends Component {

@@ -9,7 +9,8 @@ import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
 import type { AccountModel } from "../AccountModel";
-import { RoleController, RoleNameEvent } from "../RoleController";
+import { RoleController } from "../RoleController";
+import { RoleNameEvent } from "../utils/RoleEvent";
 
 const { ccclass, property } = _decorator;
 

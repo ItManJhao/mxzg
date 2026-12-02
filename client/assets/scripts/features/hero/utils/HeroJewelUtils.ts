@@ -2,52 +2,15 @@
  * 宝石统一快照校验与只读展示。槽位选择、套装提示及合成数量统一读取配置包和真实背包。
  * 不写镶嵌、库存或属性，所有变更由服务端提交。
  */
+import type {
+    HeroJewelData,
+    HeroJewelDefinition,
+    HeroJewelSetProgress,
+    JewelAttribute,
+} from "../data/HeroUtilityData";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
-import type { BagItemData } from "../../bag/data/BagItemDataUtils";
-
-/** 服务器最新快照中的已镶宝石。模板 ID 不等于持久槽位记录。 */
-export interface HeroJewel {
-    /** 已镶嵌关系的字符串 ID，换装时保留。 */
-    readonly instanceId: string;
-    /** 道具及宝石配置 ID。 */
-    readonly templateId: number;
-    /** 宝石槽位 1 至 3。 */
-    readonly slot: number;
-}
-
-/** 配置属性的编号和原始值，百分比值按万分数计。 */
-interface JewelAttribute {
-    readonly attr: number;
-    readonly value: number;
-}
-
-/** 合成一枚所需的普通库存类型与正整数个数。 */
-interface JewelIngredient {
-    readonly itemId: number;
-    readonly quantity: number;
-}
-
-/** 宝石定义由同源策划工具生成，客户端只用于界面。 */
-export interface HeroJewelDefinition {
-    readonly itemId: number;
-    readonly slot: number;
-    readonly star: number;
-    readonly rarity: number;
-    readonly recipe: readonly JewelIngredient[];
-    readonly attributes: readonly JewelAttribute[];
-    readonly fighting: readonly JewelAttribute[];
-}
-
-/** 套装说明与同英雄当前已达到该档位的槽位数。 */
-export interface HeroJewelSetProgress {
-    /** 本档要求的最低宝石星级。 */
-    readonly star: number;
-    /** 达到本档的实际镶嵌槽数量。 */
-    readonly count: number;
-    /** 保留原始属性单位，供展示工具格式化。 */
-    readonly attributes: readonly JewelAttribute[];
-}
+import type { BagItemData } from "../../bag/data/BagItemData";
 
 /** 配置包内直接索引的宝石投影。 */
 interface JewelConfig {
@@ -64,7 +27,7 @@ export class HeroJewelUtils {
     private constructor() {}
 
     /** 统一快照安装先于完整配置包，因此这里只校验形状、槽位与身份。 */
-    public static read(value: unknown): readonly HeroJewel[] {
+    public static read(value: unknown): readonly HeroJewelData[] {
         if (!Array.isArray(value) || value.length > 3) {
             throw new Error("英雄宝石槽状态无效");
         }
@@ -121,7 +84,7 @@ export class HeroJewelUtils {
     }
 
     /** 返回已解锁且可填空或严格提升已镶星级的槽位，规则对应旧界面及一键镶嵌。 */
-    public static reminderSlots(heroStar: number, equipped: readonly HeroJewel[], available: ReadonlyMap<number, number>,
+    public static reminderSlots(heroStar: number, equipped: readonly HeroJewelData[], available: ReadonlyMap<number, number>,
         config = GameConfig.instance): readonly number[] {
         return (this.table(config)?.slotStars ?? []).filter(rule => {
             if (heroStar < rule.star) {
@@ -151,7 +114,7 @@ export class HeroJewelUtils {
     }
 
     /** 按实际三槽显示最低星级档位；缺槽时套装仍以真实已达档位的数量展示。 */
-    public static setProgress(items: readonly HeroJewel[], config = GameConfig.instance): HeroJewelSetProgress | undefined {
+    public static setProgress(items: readonly HeroJewelData[], config = GameConfig.instance): HeroJewelSetProgress | undefined {
         const table = this.table(config);
         if (!table?.sets.length) {
             return undefined;

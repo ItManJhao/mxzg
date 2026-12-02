@@ -1,14 +1,7 @@
 /** 铁匠铺普通装备配方的只读投影，供界面列出策划材料、部位与数量上限。实际成交由服务端校验。 */
+import type { SmithEquipmentRecipeData } from "../data/SmithUtilityData";
 import { GConfig } from "../../../config/GConfig";
 import { GameConfig } from "../../../config/GameConfig";
-
-/** 原版一件普通装备对应的单材料和金币消耗。 */
-export interface SmithEquipmentRecipe {
-    readonly itemId: number;
-    readonly materialId: number;
-    readonly materialCount: number;
-    readonly goldCost: number;
-}
 
 /** 普通装备页按部位展示策划表，不保存库存或结算副本。 */
 export class SmithEquipmentUtils {
@@ -17,7 +10,7 @@ export class SmithEquipmentUtils {
     }
 
     /** 读取指定部位的可锻造配方，原本不能合成的一星基础品没有配方。 */
-    public static recipes(slot: number): readonly SmithEquipmentRecipe[] {
+    public static recipes(slot: number): readonly SmithEquipmentRecipeData[] {
         return GameConfig.instance.getConfig(GConfig.EquipmentType)
             .filter(row => row.place === slot && row.need_gold > 0)
             .sort((left, right) => left.equipment_type - right.equipment_type)
@@ -34,7 +27,7 @@ export class SmithEquipmentUtils {
     }
 
     /** 单次可合成数量取普通库存与角色金币两者约束，结果供数量框显示。 */
-    public static maximum(recipe: SmithEquipmentRecipe, materials: number, gold: number): number {
+    public static maximum(recipe: SmithEquipmentRecipeData, materials: number, gold: number): number {
         return Math.min(Math.floor(materials / recipe.materialCount), Math.floor(gold / recipe.goldCost));
     }
 }

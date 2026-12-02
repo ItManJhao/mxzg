@@ -2,6 +2,7 @@
  * 读取英雄和余额快照供详情显示普通升级与强化进阶的条件，每次点击发送一次请求。
  * 成功回包用于光效，实际成长和余额由服务端统一快照更新。
  */
+import type { HeroLevelQuote, HeroStageQuote } from "./data/HeroUtilityData";
 import { BaseController } from "../../framework/BaseController";
 import { UIManager } from "../../framework/ui/UIManager";
 import { SocketFailure } from "../../platform/GameSocketClient";
@@ -13,7 +14,7 @@ import { BagModel } from "../bag/BagModel";
 import { HeroRosterModel } from "./HeroRosterModel";
 import type { HeroLevelReceipt, HeroStageReceipt } from "./data/HeroGrowthData";
 import { HeroLevelEvent } from "./utils/HeroLevelEvent";
-import { HeroLevelQuoteUtils, type HeroLevelQuote, type HeroStageQuote } from "./utils/HeroLevelQuoteUtils";
+import { HeroLevelQuoteUtils } from "./utils/HeroLevelQuoteUtils";
 
 export class HeroLevelController extends BaseController {
     /** 应用的普通升级和强化进阶入口，详情页共用。 */

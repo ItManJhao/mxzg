@@ -1,44 +1,12 @@
 /** 账号边界：WebSocket 交换身份，统一快照校验角色和独立冒险点后交付唯一账号Model。
  * 不持有玩家状态，不从普通库存或历史奖励回执反推当前冒险点。 */
+import type { RoleBasicsData, RoleProfile, TavernPointState } from "./data/AccountModelData";
+import type { AccountRoute, AccountSession, IAccountGateway, LoginResult } from "./data/AccountRuntimeData";
 import type { GameFrame } from "../../platform/GameProtocolCodecUtils";
-import type { RoleProfile, RoleBasics, TavernPointState } from "./AccountModel";
 import { SocketFailure, type GameSocketClient } from "../../platform/GameSocketClient";
 
-/** 本机保存的凭证归属。只有区服目录与游戏地址仍匹配时，才可把凭证发给对应实例。 */
-export interface AccountRoute {
-    /** 登录时获取清单的可信入口。 */
-    readonly directoryUrl: string;
-    /** 签发凭证的具体游戏实例地址。 */
-    readonly socketUrl: string;
-    /** 服务端登录首包确认的区服编号。 */
-    readonly serverId: string;
-}
-
-export interface AccountSession {
-    accessToken: string;
-    expiresAt: string;
-    account?: string;
-    /** 新版凭证记录原始实例；旧版共享服凭证可在受信任的原入口迁移。 */
-    route?: AccountRoute;
-}
-export interface LoginResult {
-    session: AccountSession;
-    role: RoleProfile;
-}
-export interface AccountGateway {
-    developmentLogin(account: string, serverId?: string): Promise<LoginResult>;
-    currentRole(token: string, route?: AccountRoute): Promise<RoleProfile>;
-    /** 核对目录里的区服仍指向会话创建时的地址。 */
-    matchesRoute?(route: AccountRoute): boolean;
-    /** 取得当前目录的地址，用于把旧共享服凭证升级到明确的实例绑定。 */
-    routeFor?(serverId: string): AccountRoute;
-    /** 本次连接完整状态，由应用交给模块 onNotify。 */
-    initialization?(): GameFrame | null;
-    disconnect?(): void;
-    assertReady?(token: string): void;
-}
 /** WebSocket 账号入口：登录回包包含统一初始化，角色与背包由应用协调提交。 */
-export class AccountApi implements AccountGateway {
+export class AccountApi implements IAccountGateway {
     /** @param socket 应用注入的唯一长连接，用于登录、鉴权和首包。
      * @param resolveSocketUrl 从已校验的最新目录取得个人服地址，返回 undefined 表示共享服。 */
     constructor(private readonly socket: GameSocketClient,
@@ -172,7 +140,7 @@ export class AccountApi implements AccountGateway {
     }
 
     /** 严格校验整组角色基础字段；时间单位为秒，不能用缺省零掩盖缺字段。 */
-    private static readBasics(value: unknown): Readonly<RoleBasics> {
+    private static readBasics(value: unknown): Readonly<RoleBasicsData> {
         const row = AccountApi.record(value);
         const keys = ["experience", "cup", "headId", "imageId", "borderId", "language", "createdAtSeconds", "lastLoginAtSeconds", "experienceToNextLevel"] as const;
         for (const key of keys) {

@@ -1,4 +1,5 @@
 /** 契约 VIP 底栏页面。旧任务页、契约预览和权益窗共用服务器等级与任务快照。 */
+import type { VipTaskDisplay, VipViewArgs } from "../data/VipViewData";
 import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
@@ -17,7 +18,8 @@ import type { VipState, VipTask } from "../data/VipData";
 import { VipController } from "../VipController";
 import { VipModel } from "../VipModel";
 import { VipBenefitsView } from "./VipBenefitsView";
-import { VipTaskCell, type VipTaskDisplay } from "./VipTaskCell";
+import { VipTaskCell } from "./VipTaskCell";
+import { VipEvent } from "../utils/VipEvent";
 
 const { ccclass, property } = _decorator;
 
@@ -31,12 +33,6 @@ const destinations: Readonly<Record<string, string>> = {
     main_fantasy_tower: "tower",
     main_pub_task: "main_pub_task",
 };
-
-/** 主城导航保持当前账号和底栏状态，VIP 只转交任务前往的入口。 */
-export interface VipViewArgs {
-    /** 接收已映射的当前主城功能入口。 */
-    readonly openFeature?: (id: string) => boolean;
-}
 
 /** 原契约总览所用的五个女神编号顺序与独立展示锚点。 */
 const portraitOrder = [10101, 10201, 10301, 10401, 10501] as const;
@@ -115,7 +111,7 @@ export class VipView extends BaseView<VipViewArgs> {
         });
         this.onClick(this.fetterPowerButton, () => UIManager.instance.toast("羁绊之力暂未开放"));
         this.onClick(this.backButton, () => this.close());
-        this.onEvent(VipModel.Updated, this.render);
+        this.onEvent(VipEvent.Updated, this.render);
         this.bindPanelScale(this.panel!);
         this.render();
     }

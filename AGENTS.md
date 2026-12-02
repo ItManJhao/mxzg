@@ -21,7 +21,9 @@
 
 - 以背包为轻量 MVC 样板。Model 持有模块状态，Controller 处理请求、回执和 Model 更新，View 管理展示、草稿和显示期交互。应用装配跨模块协作。
 - **跨项目可复用内核边界**：`core/`、`framework/` 与通用通信层必须保持与具体游戏解耦，目标做到删除玩法和资源模块即可复用到其他项目。禁止在内核层硬编码游戏名/前缀、具体玩法协议名、业务资源路径、特定页面 ID 或反向依赖 `config/`、`features/`、`app/`；项目专属能力一律由应用装配层注入。[可复用内核边界](docs/architecture.md#跨项目可复用内核边界)
-- `features/<模块>` 使用小写模块名。模块根目录放 Model、Controller 和有独立生命周期的入口。`data` 放数据定义与交互契约，`ui` 放 View、Cell，`utils` 放事件名和无状态展示计算。按实际职责建目录，保留类名的 PascalCase。
+- `features/<模块>` 使用小写模块名。模块根目录只放 Model、Controller 和有独立生命周期的入口。每个模块固定设 `data/`、`ui/`、`utils/` 三个直属子目录。空目录用 `.gitkeep` 占位，目录均保留 Creator `.meta`。`data/` 放公开类型、数据定义、交互契约和模块静态常量表，`ui/` 放 View、Cell，`utils/` 放事件定义和无状态展示计算。类名和手写 TS 文件名使用 PascalCase。
+- 约定方法或能力的行为接口以 `I` 开头。纯数据与状态类型用有业务含义的名称，按职责使用 `Data`、`State`、`Args`、`Receipt` 等后缀。仅当前文件使用的类型可以紧邻调用处。
+- 业务事件常量与 `EventDispatcher` 类型增补集中在所属模块的 `utils/*Event.ts`，框架事件的类型增补归 `framework/`。`features/` 和 `app/` 的 `this.emit`、`this.onEvent` 与 `EventDispatcher.instance.emit/on/once/off` 引用事件常量。目录和事件约定由[项目审计](tools/project_audit.py)检查。
 - 业务窗口与专用资源归 `bundles/module/<模块>`。common 收跨模块控件，login 收登录、选服与首次入场资源，个人资料和设置归 role。`bundles/resources` 收共享素材包。两个父目录为普通目录。移动脚本、资源及目录时保留原 meta/UUID、人工编辑和包内加载地址，同步动态引用、生成输入及资源索引。
 - 静态布局和样式写入 Prefab。新增或修改节点使用有业务含义的英文名称，调整名称时检查绑定、路径和动画轨道。业务列表采用 SuperScroll + SuperContent，Prefab 保存遮罩、格子、方向及间距，View 用 setData 提交数据。[列表维护](docs/super-scroll-authoring.md)
 - 无状态工具优先命名 XxxUtils/XxxHelper，公开入口用 public static，内部辅助用 private static，私有构造防止实例化。有会话、缓存、请求或订阅的对象保留实例。删除或迁移前检查静态导入、动态路径、配置、工具、UUID 与真实调用方。

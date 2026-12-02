@@ -2,6 +2,7 @@
  * 勇者试炼每日难度窗口。三档横幅及奖励格由预制体提供，资格由服务器确认。
  * 开窗时读取试炼 Model；选定请求由控制器一次提交。
  */
+import type { TrialDifficultyArgs } from "../data/TrialViewData";
 import { _decorator, Button, Label, Node, UITransform } from "cc";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
@@ -18,13 +19,9 @@ import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { TrialController } from "../TrialController";
 import { TrialModel } from "../TrialModel";
 import { TrialViewUtils } from "../utils/TrialViewUtils";
+import { TrialEvent } from "../utils/TrialEvent";
 
 const { ccclass, property } = _decorator;
-
-export interface TrialDifficultyArgs {
-    /** 还未选难度时关闭，返回副本大厅。 */
-    readonly cancel: () => void;
-}
 
 @UIRegistry.view({ id: "trial-difficulty", prefab: "bundles/module/trial/prefabs/TrialDifficultyView",
     layer: UILayer.Popup, hostId: "remake-modal", cache: false, allowMultiple: false,
@@ -67,7 +64,7 @@ export class TrialDifficultyView extends BaseView<TrialDifficultyArgs> {
             const button = node.getComponent(BagItemView)!.button!;
             this.ownListener(TrialViewUtils.listen(button, () => this.openReward(index)));
         });
-        this.ownListener(EventDispatcher.instance.on("trial.updated", this, this.paint));
+        this.ownListener(EventDispatcher.instance.on(TrialEvent.Updated, this, this.paint));
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node,
             () => TrialViewUtils.fit(this.node, this.panel!)));
         this.paint();

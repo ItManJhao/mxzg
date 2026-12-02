@@ -1,21 +1,24 @@
 /** 统一登录与资产同步回归：只使用受控二进制连接和内存 Model，不访问任何数据库。 */
+import type { GameServer } from "../assets/scripts/features/account/data/AccountControllerData";
+import type { AccountSession } from "../assets/scripts/features/account/data/AccountRuntimeData";
+import type { IAccountActions } from "../assets/scripts/features/account/data/AccountViewData";
 import {strict as assert} from "node:assert";
 import {GameSocketClient,SocketPort,SocketFailure} from "../assets/scripts/platform/GameSocketClient";
 import { REMAKE_SOCKET_OPTIONS } from "../assets/scripts/app/remake/RemakeSocketOptionsUtils";
 import { GameProtocolCodecUtils, GAME_SOCKET_PROTOCOL, GameFrame } from "../assets/scripts/platform/GameProtocolCodecUtils";
 import { Protocol } from "../assets/scripts/platform/Protocol";
-import { AccountApi, type AccountSession } from "../assets/scripts/features/account/AccountApi";
-import { ServerSelectionController, type GameServer } from "../assets/scripts/features/account/ServerSelectionController";
+import { AccountApi } from "../assets/scripts/features/account/AccountApi";
+import { ServerSelectionController } from "../assets/scripts/features/account/ServerSelectionController";
 import {AccountModel} from "../assets/scripts/features/account/AccountModel";
 import {AccountController} from "../assets/scripts/features/account/AccountController";
 import {AccountComposition} from "../assets/scripts/app/remake/AccountComposition";
 import {HomePageBinding} from "../assets/scripts/features/home/ui/HomePageBinding";
-import { AccountLoginBinding, type AccountActions } from "../assets/scripts/features/account/ui/AccountLoginBinding";
+import { AccountLoginBinding } from "../assets/scripts/features/account/ui/AccountLoginBinding";
 import {RoleController} from "../assets/scripts/features/account/RoleController";
 import {BagController} from "../assets/scripts/features/bag/BagController";
 import {BagModel} from "../assets/scripts/features/bag/BagModel";
 import {BagEvent} from "../assets/scripts/features/bag/utils/BagEvent";
-import { BagItemDataUtils } from "../assets/scripts/features/bag/data/BagItemDataUtils";
+import { BagItemDataUtils } from "../assets/scripts/features/bag/utils/BagItemDataUtils";
 import { ServerClock } from "../assets/scripts/core/ServerClock";
 import { IsolatedSocketPreviewUtils } from "../assets/scripts/app/remake/IsolatedSocketPreviewUtils";
 import {AssetStateBinding} from "../assets/scripts/app/remake/AssetStateBinding";
@@ -688,7 +691,7 @@ async function checkLanAvailability(): Promise<void> {
     await selection.load();
     const model = new AccountModel();
     const entries: string[] = [];
-    let actions: AccountActions;
+    let actions: IAccountActions;
     let canEnter = false;
     const page = new AccountLoginBinding(model, {
         enterServer: async (_account: string, id: string) => { entries.push(id); },
@@ -829,7 +832,7 @@ async function main(){
   server.state={...server.state,revision:2,role:{...server.state.role,gold:9},inventory:[{itemId:900101,quantity:8}]};
   const oldMessage=server.wires[0].onmessage;server.wires[0].drop();await until(()=>server.wires.length===2&&model.quantity(900101)===8);assert.deepEqual(server.requests,["session.login","session.authenticate"]);
   assert.deepEqual(connectionNotices, ["网络已断开，正在重新连接…", ""], "同一绑定报告断线，重新鉴权时清除提示");
-  let actions!: AccountActions;
+  let actions!: IAccountActions;
   let entered = 0;
   const routeErrors: string[] = [];
   const page = new AccountLoginBinding(account, service, {

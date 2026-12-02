@@ -3,20 +3,9 @@
  * 页面在合法展示上下文中调用collect，逐帧调用update；本类不联网、不读资产，也不修改挂机起点。
  * 骨骼与节点归页面资源作用域持有，关闭时只撤销本类状态和仍归本类使用的轨道。
  */
+import type { IIdleChestAnimation } from "../data/BattleViewData";
 import { GameLog } from "../../../core/GameLog";
 import { IdleChestUtils } from "../utils/IdleChestUtils";
-
-/** 页面提供的已就绪骨骼能力；返回值沿用实际引擎，不要求本类拥有引擎对象。 */
-export interface IdleChestAnimation {
-    /** 查找真实动作，缺失返回空值；不能把不存在的动作报告为已播放。 */
-    findAnimation(name: string): unknown;
-    /** 将指定轨道切换为旧收取或待机动作。 */
-    setAnimation(track: number, name: string, loop: boolean): unknown;
-    /** 保留旧队列延迟参数，不能按资源总时长自行重算。 */
-    addAnimation(track: number, name: string, loop: boolean, delay: number): unknown;
-    /** 关闭时可清理已有轨道；不具备该能力时仍撤销本类状态，不销毁骨骼。 */
-    clearTracks?(): void;
-}
 
 /** 一页一个表现实例，页面关闭即dispose；不跨角色缓存播放意图。 */
 export class MainChapterIdleChest {
@@ -25,11 +14,11 @@ export class MainChapterIdleChest {
     /** 旧collect_time保护区间，单位秒；期间普通render不能覆盖收取轨道。 */
     private static readonly COLLECTION_PROTECTION_SECONDS = 2;
     /** 页面读取当前有效骨骼的入口；null表示本类已释放，避免迟到更新再读页面。 */
-    private readAnimation: (() => IdleChestAnimation | null) | null;
+    private readAnimation: (() => IIdleChestAnimation | null) | null;
     /** 最新一次render得到的待机档；尚未render时为null，collect可提供首个已知档。 */
     private targetStage: number | null = null;
     /** 上次成功使用的骨骼对象，只用于去重和关闭轨道，不承担资源所有权。 */
-    private appliedAnimation: IdleChestAnimation | null = null;
+    private appliedAnimation: IIdleChestAnimation | null = null;
     /** 上次成功应用的待机档；0表示尚未应用或正在收取，需要下次明确恢复。 */
     private appliedStage = 0;
     /** true表示收取保护尚未结束；重复collect直接返回false，不缓存新收取。 */
@@ -40,7 +29,7 @@ export class MainChapterIdleChest {
     private disposed = false;
 
     /** @param readAnimation 仅返回当前仍有效且资源已就绪的骨骼；加载中或节点失效时返回null。 */
-    public constructor(readAnimation: () => IdleChestAnimation | null) {
+    public constructor(readAnimation: () => IIdleChestAnimation | null) {
         this.readAnimation = readAnimation;
     }
 
@@ -136,7 +125,7 @@ export class MainChapterIdleChest {
     }
 
     /** 页面入口可能因引擎销毁时序失效；展示读取失败只停止本次播放并记录，不中断资产流程。 */
-    private currentAnimation(): IdleChestAnimation | null {
+    private currentAnimation(): IIdleChestAnimation | null {
         try {
             return this.readAnimation?.() || null;
         } catch (error) {
@@ -146,7 +135,7 @@ export class MainChapterIdleChest {
     }
 
     /** 播放前检查真实资源，按动作名限频记录；缺失不能返回播放成功。 */
-    private hasAnimation(animation: IdleChestAnimation, action: string): boolean {
+    private hasAnimation(animation: IIdleChestAnimation, action: string): boolean {
         try {
             if (animation.findAnimation(action)) {
                 return true;

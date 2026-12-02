@@ -2,18 +2,13 @@
  * 勇者试炼共用的物品格、头像、弹窗适配和按钮监听辅助。
  * 预制体持有节点与样式；这里只接收调用方提供的展示数据。
  */
+import type { TrialRewardPreview } from "../data/TrialUtilityData";
 import { Button, Node, UITransform } from "cc";
 import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { BagItemView } from "../../bag/ui/BagItemView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { HeroIconCellView } from "../../hero/ui/HeroIconCellView";
 import { HeroCatalog } from "../../hero/utils/HeroCatalog";
-
-/** 奖励预览来自当前难度或关卡的配置回包。 */
-export interface TrialRewardPreview {
-    readonly itemId: number;
-    readonly quantity: number;
-}
 
 export class TrialViewUtils {
     /** 静态方法不持有页面或角色引用。 */

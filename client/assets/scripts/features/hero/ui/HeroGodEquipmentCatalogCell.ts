@@ -1,9 +1,10 @@
 /** 神装图鉴单格，复用旧品质标记、数字星级和套装图标，点击由虚拟列表交给页面。 */
+import type { GodEquipmentCatalogRow } from "../data/HeroUtilityData";
 import { _decorator, Component, Label, Node } from "cc";
 import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
-import { HeroGodEquipmentCatalogUtils, type GodEquipmentCatalogRow } from "../utils/HeroGodEquipmentCatalogUtils";
+import { HeroGodEquipmentCatalogUtils } from "../utils/HeroGodEquipmentCatalogUtils";
 
 const { ccclass, property } = _decorator;
 

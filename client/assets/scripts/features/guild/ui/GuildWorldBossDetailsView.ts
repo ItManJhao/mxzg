@@ -2,6 +2,7 @@
  * 世界首领附属窗口，分别显示两类奖励、可掠夺对手或攻防战报。
  * 内容取自控制器已提交的活动 Model，窗口只决定当前页签及用户选择。
  */
+import type { WorldBossDetailsMode } from "../data/GuildViewData";
 import { _decorator, Button, Label, Node, UITransform } from "cc";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { SuperContent } from "../../../framework/ui/SuperContent";
@@ -19,10 +20,9 @@ import { GuildWorldBossController } from "../GuildWorldBossController";
 import { GuildWorldBossModel } from "../GuildWorldBossModel";
 import { GuildDungeonRankingCell } from "./GuildDungeonRankingCell";
 import { GuildWorldBossDetailsCell } from "./GuildWorldBossDetailsCell";
+import { GuildEvent } from "../utils/GuildEvent";
 
 const { ccclass, property } = _decorator;
-
-export type WorldBossDetailsMode = "rewards" | "history" | "plunder";
 
 interface DetailsArgs {
     /** 本次窗口的内容来源，由主界面选择。 */
@@ -102,7 +102,7 @@ export class GuildWorldBossDetailsView extends BaseView<DetailsArgs> {
         this.onClick(this.closeButton, () => this.close());
         this.onClick(this.lastButton, () => GuildWorldBossController.instance.loadLast());
         this.rewardTabs.forEach((tab, index) => this.onClick(tab, () => this.selectReward(index)));
-        this.onEvent("guild.worldboss.updated", this.render);
+        this.onEvent(GuildEvent.WorldBossUpdated, this.render);
         this.bindPanelScale(this.panel!);
         const controller = GuildWorldBossController.instance;
         switch (args.mode) {

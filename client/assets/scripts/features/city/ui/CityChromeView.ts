@@ -3,6 +3,7 @@
  * 固定结构、位置与大小由 CityChromeView.prefab 保存；代码仅适配外层视口，
  * 顶底栏、主城快捷入口由 Prefab 的 Widget 和 ViewportScale 对齐；浮动聊天只在当前主城记住拖放位置。
  */
+import type { CityChromeOpenArgs, TabState } from "../data/CityViewData";
 import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
 import { CITY_BAR } from "../../../config/CityNavigationUtils";
 import { ResManager } from "../../../framework/assets/ResManager";
@@ -28,40 +29,6 @@ const TAB_RED_DOT_PATHS: Readonly<Record<string, string | undefined>> = {
     clan: GameRedDotKey.GUILD,
     fetter: GameRedDotKey.VIP,
 };
-
-export interface TabState {
-    /** 对应 CITY_BAR 的导航标识。 */
-    readonly id: string;
-    /** 导航文案；固定字图由预制体提供，不从此字段拼装节点。 */
-    readonly text: string;
-    /** 宿主已经计算的选中／开放／锁定状态。 */
-    readonly state: "selected" | "open" | "locked";
-    /** 正整数等级门槛；小于等于 1 或缺失时隐藏门槛文字。 */
-    readonly lockLevel?: number;
-}
-
-export interface CityChromeOpenArgs {
-    /** 把实际按钮选择交给主城宿主。 */
-    readonly onTab: (id: string) => void;
-    /** 把活动、邮件、排行等意图交给主城宿主，不在顶栏开业务窗口。 */
-    readonly actions: {
-        readonly openActivity: () => void;
-        /** 转交主城世界首领活动入口。 */
-        readonly openWorldBoss?: () => void;
-        /** 转交活动日打开公会战的意图。 */
-        readonly openGuildWar?: () => void;
-        readonly openMore: () => void;
-        readonly openMail: () => void;
-        /** 打开好友、礼物、申请和黑名单。 */
-        readonly openFriend?: () => void;
-        /** 打开每日和成就的共用窗口。 */
-        readonly openQuest?: () => void;
-        /** 打开主城的本服和跨服排行榜。 */
-        readonly openRanking?: () => void;
-        /** 轻点聊天浮标时打开当前区服世界频道。 */
-        readonly openChat?: () => void;
-    };
-}
 
 /** 底栏两套立绘共用一个操作入口；点位和层级分开保存于预制体。 */
 interface TabBinding {

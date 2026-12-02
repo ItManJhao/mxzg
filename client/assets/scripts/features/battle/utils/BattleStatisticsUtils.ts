@@ -1,27 +1,13 @@
 /** 战斗统计投影：仅消费冻结战报名册，计算旧版双方共用的三项最大值和条形比例，不查询英雄或资产。 */
+import type { BattleReplayUnitData, BattleStatisticsRow, BattleStatisticValueData } from "../data/BattleUtilityData";
 import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
-import { BattleReplayUnit } from "./BattleReplayUtils";
-
-/** 单项数值与进度；null明确表示旧战报缺失，不能用零替代。 */
-export interface BattleStatisticValue {
-    readonly value: number | null;
-    readonly ratio: number;
-}
-
-/** 每个战场单位独立成格，重复模板也不合并；顺序沿用战报名册。 */
-export interface BattleStatisticsRow {
-    readonly unit: BattleReplayUnit;
-    readonly damage: BattleStatisticValue;
-    readonly taken: BattleStatisticValue;
-    readonly recovery: BattleStatisticValue;
-}
 
 export class BattleStatisticsUtils {
     /** 无状态工具不创建实例。 */
     private constructor() {}
 
     /** 只解析历史头像ID；旧战报缺字段返回null，实际缺图由统一加载记录并回退。 */
-    public static portrait(unit: BattleReplayUnit): string | null {
+    public static portrait(unit: BattleReplayUnitData): string | null {
         const path = unit.portraitIconId == null ? null : GameAssetPathUtils.portrait(unit.portraitIconId);
         return path?.startsWith("hero/ui/hero-icon_") ? path : null;
     }
@@ -48,7 +34,7 @@ export class BattleStatisticsUtils {
     }
 
     /** 每项分别取攻守双方最大值；任一单位缺该项时保留已知文字但不绘制误导性比例。 */
-    public static rows(units: readonly BattleReplayUnit[]): readonly BattleStatisticsRow[] {
+    public static rows(units: readonly BattleReplayUnitData[]): readonly BattleStatisticsRow[] {
         const damage = this.maximum(units.map(unit => unit.totalDamage));
         const taken = this.maximum(units.map(unit => unit.totalTakenDamage));
         const recovery = this.maximum(units.map(unit => unit.totalRecovery));
@@ -66,7 +52,7 @@ export class BattleStatisticsUtils {
     }
 
     /** 数字原样显示（包括负治疗）；仅在完整且最大值大于0时绘制非负比例。 */
-    private static value(value: number | null | undefined, maximum: number | null): BattleStatisticValue {
+    private static value(value: number | null | undefined, maximum: number | null): BattleStatisticValueData {
         return Object.freeze({ value: value ?? null, ratio: value != null && maximum && value > 0 ? value / maximum : 0 });
     }
 }

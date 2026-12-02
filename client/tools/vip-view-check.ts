@@ -1,4 +1,5 @@
 /** 使用真实配置及引擎替身检查契约任务、VIP 权益和关闭清理，无需登录或写入角色。 */
+import type { VipBenefitDisplay, VipTaskDisplay } from "../assets/scripts/features/vip/data/VipViewData";
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { mock } from "node:test";
@@ -15,13 +16,14 @@ import { BattleSpineService } from "../assets/scripts/features/battle/ui/BattleS
 import { GameRedDotKey } from "../assets/scripts/features/common/utils/GameRedDotKey";
 import { VipController } from "../assets/scripts/features/vip/VipController";
 import { VipModel } from "../assets/scripts/features/vip/VipModel";
-import { VipBenefitCell, type VipBenefitDisplay } from "../assets/scripts/features/vip/ui/VipBenefitCell";
+import { VipBenefitCell } from "../assets/scripts/features/vip/ui/VipBenefitCell";
 import { VipBenefitsView } from "../assets/scripts/features/vip/ui/VipBenefitsView";
-import { VipTaskCell, type VipTaskDisplay } from "../assets/scripts/features/vip/ui/VipTaskCell";
+import { VipTaskCell } from "../assets/scripts/features/vip/ui/VipTaskCell";
 import { VipView } from "../assets/scripts/features/vip/ui/VipView";
 import { Protocol } from "../assets/scripts/platform/Protocol";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
 import { RedDotFixture } from "./RedDotFixture";
+import { VipEvent } from "../assets/scripts/features/vip/utils/VipEvent";
 
 /** 隔离窗口的内容节点，保留真实开关与复用事件，只拦截引擎滚动布局。 */
 function scrollFixture<T>(root: Node) {
@@ -288,7 +290,7 @@ async function checkTasks(): Promise<void> {
         assert(!RedDotManager.instance.isVisible(GameRedDotKey.VIP));
 
         VipModel.instance.update({ level: 13, tasks: [] });
-        EventDispatcher.instance.emit(VipModel.Updated, undefined);
+        EventDispatcher.instance.emit(VipEvent.Updated, undefined);
         assert.equal(bindings.taskPanel.active, false);
         assert.equal(bindings.statusLabel.string, "契约已全部解锁");
         assert.equal(bindings.portraitUnlock.string, "VIP 6 已解锁");

@@ -2,20 +2,13 @@
  * 公会战宝箱格。可见格子只展示当前打开记录、获奖物品或原版封闭宝箱。
  * 列表上送整格选择，预制的物品子格不额外提交领取。
  */
+import type { GuildWarRewardRow } from "../data/GuildViewData";
 import { _decorator, Button, Component, Label, Sprite } from "cc";
 import type { GuildWarChestClaim } from "../../../platform/Protocol";
 import { BagItemView } from "../../bag/ui/BagItemView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 
 const { ccclass, property } = _decorator;
-
-/** 展示一个槽位当前的开启结果。 */
-export interface GuildWarRewardRow {
-    /** 宝箱从 1 开始的原始绝对编号。 */
-    readonly position: number;
-    /** 未打开时为空，已打开才显示玩家和获得物品。 */
-    readonly claim: GuildWarChestClaim | undefined;
-}
 
 @ccclass("GuildWarRewardCell")
 export class GuildWarRewardCell extends Component {

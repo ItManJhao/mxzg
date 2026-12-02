@@ -9,7 +9,7 @@ import { AccountApi } from "../../features/account/AccountApi";
 import {AccountModel} from "../../features/account/AccountModel";
 import {AccountController} from "../../features/account/AccountController";
 import {ServerSelectionController} from "../../features/account/ServerSelectionController";
-import { BagItemDataUtils } from "../../features/bag/data/BagItemDataUtils";
+import { BagItemDataUtils } from "../../features/bag/utils/BagItemDataUtils";
 import { GAME_SOCKET_PROTOCOL } from "../../platform/GameProtocolCodecUtils";
 import type { GameFrame } from "../../platform/GameProtocolCodecUtils";
 import { GameProtocolLogUtils } from "../../platform/GameProtocolLogUtils";

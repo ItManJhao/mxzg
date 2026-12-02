@@ -12,6 +12,7 @@ import type { AccountOperations } from "../account/AccountOperations";
 import { BagItemCatalog } from "../bag/utils/BagItemCatalog";
 import type { HeroRosterModel } from "./HeroRosterModel";
 import { HeroGodEquipmentUtils } from "./utils/HeroGodEquipmentUtils";
+import { HeroEvent } from "./utils/HeroEvent";
 
 /** 一次穿戴或卸下的真实选择，换装同时核对已见槽位实例。 */
 interface GodEquipmentChange {
@@ -34,13 +35,6 @@ interface GodEquipmentShopBuy {
     readonly productId: number;
     readonly count: number;
     readonly resetAt: number;
-}
-
-declare module "../../framework/EventDispatcher" {
-    interface EventPayloads {
-        /** 神装操作等待状态变化，页面仍读同一名册快照。 */
-        "hero-god-equipment:updated": undefined;
-    }
 }
 
 export class HeroGodEquipmentController extends BaseController {
@@ -198,7 +192,7 @@ export class HeroGodEquipmentController extends BaseController {
     /** 在途状态交给当前订阅页面，换号时不会留下可交付的旧请求。 */
     private setWaiting(waiting: boolean): void {
         this.waiting = waiting;
-        this.emit("hero-god-equipment:updated", undefined);
+        this.emit(HeroEvent.GodEquipmentUpdated, undefined);
     }
 
     /** 账号会话重置时清理等待标志。 */

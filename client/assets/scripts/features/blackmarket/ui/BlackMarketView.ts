@@ -30,6 +30,7 @@ import {
 } from "../data/BlackMarketData";
 import { BlackMarketItemCell } from "./BlackMarketItemCell";
 import { BlackMarketTabCell } from "./BlackMarketTabCell";
+import { BlackMarketEvent } from "../utils/BlackMarketEvent";
 
 /** 由主城导航注入钱包更新与回城操作。 */
 interface BlackMarketOpenArgs {
@@ -107,7 +108,7 @@ export class BlackMarketView extends BaseView<BlackMarketOpenArgs> {
             }
         });
         this.bindPanelScale(this._panel!);
-        this.onEvent("blackMarket.updated", this.render);
+        this.onEvent(BlackMarketEvent.Updated, this.render);
         this.onEvent(BagEvent.BagUpdate, this.renderBalance);
         if (args?.account) {
             this.ownListener(args.account.subscribe(() => this.renderBalance()));
@@ -281,7 +282,7 @@ export class BlackMarketView extends BaseView<BlackMarketOpenArgs> {
         void UIManager.instance.openChild(this, MarketBuyView, {
             offer,
             account: this.args?.account,
-            refreshOn: ["blackMarket.updated"],
+            refreshOn: [BlackMarketEvent.Updated],
             read: () => this.readPurchase(state, offer.productId),
             buy: count => controller.buy(state.shopType, state.shelfVersion, offer.productId, count),
         }).catch(() => { /* UIManager 统一报告打开失败。 */ });

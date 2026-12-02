@@ -1,5 +1,4 @@
-/** 挂机对话规则：沿用旧 herotalk 的开区间等级筛选，文案读取 language；不改变角色或资产。 */
-export interface HeroTalkRow { level_min: number; level_max: number; lan: number; }
+import type { HeroTalkRow } from "../data/BattleUtilityData";
 export class HeroTalkUtils {
     /** 纯规则工具不持有页面。 */
     private constructor() {}

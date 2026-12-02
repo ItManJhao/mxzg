@@ -8,7 +8,7 @@ import { BlackMarketController } from "../assets/scripts/features/blackmarket/Bl
 import { BlackMarketModel } from "../assets/scripts/features/blackmarket/BlackMarketModel";
 import {
     BLACK_MARKET_STALL,
-    type BlackMarketPurchase,
+    type BlackMarketPurchaseData,
     type BlackMarketState,
 } from "../assets/scripts/features/blackmarket/data/BlackMarketData";
 import type { GameFrame } from "../assets/scripts/platform/GameProtocolCodecUtils";
@@ -133,7 +133,7 @@ function checkPurchaseRecovery(fixture: Fixture, messages: readonly string[]): v
 
     controller.buy(BLACK_MARKET_STALL, 30, 13, 2);
     const first = fixture.next(Protocol.BLACK_MARKET_BUY);
-    const order = first.body as BlackMarketPurchase;
+    const order = first.body as BlackMarketPurchaseData;
     assert.match(order.requestId, /^[a-f0-9-]{36}$/);
     assert.deepEqual(first.body, { requestId: order.requestId, shopType: BLACK_MARKET_STALL,
         shelfVersion: 30, productId: 13, count: 2 });

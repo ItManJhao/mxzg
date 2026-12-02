@@ -1,4 +1,11 @@
 /** 主线控制器接收快照并发送挑战、战报、结算和领取请求。进度与资产采用服务端统一快照。 */
+import type { ChapterCommand } from "./data/BattleControllerData";
+import type {
+    MainChapterExperienceData,
+    MainChapterQuickBattleState,
+    MainChapterReceipt,
+    MainChapterReplayData,
+} from "./data/BattleModelData";
 import { RequestIdUtils } from "../../core/RequestIdUtils";
 import { BaseController } from "../../framework/BaseController";
 import { EventDispatcher } from "../../framework/EventDispatcher";
@@ -10,23 +17,12 @@ import { STATE_PROTOCOLS, ProtocolStateUtils } from "../../platform/ProtocolStat
 import type { GameFrame } from "../../platform/GameProtocolCodecUtils";
 import { GameLog } from "../../core/GameLog";
 import type { RewardBinding } from "../reward/RewardBinding";
-import {
-    MainChapterModel, type MainChapterReplay, type MainChapterExperience, type MainChapterReceipt,
-    type MainChapterQuickBattleState,
-} from "./MainChapterModel";
-import type { IdleClaimConfirmation, IdleClaimReceipt } from "./data/MainChapterIdleClaimData";
+import { MainChapterModel } from "./MainChapterModel";
+import type { IdleClaimReceipt } from "./data/MainChapterIdleClaimData";
 import { BattleReplayUtils } from "./utils/BattleReplayUtils";
 import { ChapterSettlementUtils } from "./utils/ChapterSettlementUtils";
+import { MainChapterEvent } from "./utils/MainChapterEvent";
 
-declare module "../../framework/EventDispatcher" {
-    interface EventPayloads {
-        "main-chapter.updated": undefined;
-        "main-chapter.idle-collection": IdleClaimConfirmation;
-    }
-}
-
-/** 挑战、结算及战报的命令类型。 */
-export type ChapterCommand = typeof Protocol.CHAPTER_CHALLENGE | typeof Protocol.CHAPTER_CLAIM | typeof Protocol.CHAPTER_REPLAY | typeof Protocol.CHAPTER_IDLE_ENCOUNTER;
 /** 独立首通与里程碑按各自配置编号领取。 */
 type ChapterRewardCommand = typeof Protocol.CHAPTER_MILESTONE_CLAIM | typeof Protocol.CHAPTER_FIRST_REWARD_CLAIM;
 /** 快速战斗的服务器报价和实际发奖命令。 */
@@ -57,8 +53,6 @@ interface SettlementTask {
 export class MainChapterController extends BaseController {
     /** 应用装配一次，页面只读Model并调用业务意图。 */
     public static readonly instance = new MainChapterController(MainChapterModel.instance);
-    /** 数据或操作状态变化后刷新页面；监听由页面作用域清理。 */
-    public static readonly Updated = "main-chapter.updated";
     /** 账号层提供的主线请求与快照通道，模块销毁时解除。 */
     private operations: ChapterOperations | null = null;
     /** 应用走通用奖励队列展示即时到账，模块销毁时解除。 */
@@ -270,7 +264,7 @@ export class MainChapterController extends BaseController {
             if (receipt.requestId !== requestId || receipt.expectedOperationVersion !== expectedOperationVersion) {
                 throw new Error("挂机领取回执与请求不符");
             }
-            EventDispatcher.instance.emit("main-chapter.idle-collection", { receipt, presentationContext });
+            EventDispatcher.instance.emit(MainChapterEvent.IdleCollection, { receipt, presentationContext });
             ProtocolRouter.instance.dispatch(this, frame);
         }, error => this.showClaimFailure(error, "挂机"));
     }
@@ -572,7 +566,7 @@ export class MainChapterController extends BaseController {
     }
 
     /** 读取持久战报供玩家继续观看；读取失败不重新挑战。 */
-    public async replay(battleId: string): Promise<MainChapterReplay | null> {
+    public async replay(battleId: string): Promise<MainChapterReplayData | null> {
         if (this.model.busy) {
             return null;
         }
@@ -581,7 +575,7 @@ export class MainChapterController extends BaseController {
         }
         this.model.replay = null;
         const restoredId = await this.execute(Protocol.CHAPTER_REPLAY, { battleId });
-        const result = this.model.replay as MainChapterReplay | null;
+        const result = this.model.replay as MainChapterReplayData | null;
         return result?.battleId === restoredId ? result : null;
     }
 
@@ -615,7 +609,7 @@ export class MainChapterController extends BaseController {
     /** 校验奖励及历史经验整包后提交；仅挑战成功清空挑战编号，结算展示不改变资产Model。 */
     private onReceipt(protocol: ProtocolName, value: unknown): void {
         const v = value as { action: string; battleId: string; state: unknown; rewards: { itemId: number; quantity: number }[];
-            experience?: MainChapterExperience; actual?: unknown };
+            experience?: MainChapterExperienceData; actual?: unknown };
         const state = MainChapterModel.readState(v?.state);
         if (!v || !state || (v.action !== "BATTLE" && v.action !== "SETTLED")
             || (protocol === Protocol.CHAPTER_CLAIM && v.action !== "SETTLED")
@@ -674,5 +668,5 @@ export class MainChapterController extends BaseController {
     }
 
     /** 通知页面读取唯一Model，不把状态副本塞入事件。 */
-    private notify(): void { EventDispatcher.publishNotification(() => EventDispatcher.instance.emit(MainChapterController.Updated, undefined)); }
+    private notify(): void { EventDispatcher.publishNotification(() => EventDispatcher.instance.emit(MainChapterEvent.Updated, undefined)); }
 }

@@ -1,4 +1,5 @@
 /** 召唤法阵的概率公示、推荐阵容及祈愿说明，使用同一个只读滚动窗口。 */
+import type { SummonReferenceRow } from "../data/HeroUtilityData";
 import { _decorator, Button, Label, Node, UITransform } from "cc";
 import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { ServerClock } from "../../../core/ServerClock";
@@ -9,8 +10,9 @@ import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
 import { BagModel } from "../../bag/BagModel";
-import { FirstSummonData, type SummonDetails } from "../data/FirstSummonData";
-import { SummonReferenceUtils, type SummonReferenceRow } from "../utils/SummonReferenceUtils";
+import { FirstSummonUtils } from "../utils/FirstSummonUtils";
+import type { SummonDetails } from "../data/FirstSummonData";
+import { SummonReferenceUtils } from "../utils/SummonReferenceUtils";
 
 const { ccclass, property } = _decorator;
 /** 顺序与预制体页签一致，最后一个页签展示祈愿条件。 */
@@ -82,8 +84,8 @@ export class SummonInfoView extends BaseView<SummonInfoArgs> {
 
     /** 当前角色的祈愿积分和正式解锁方式，支付入口开放后才能购买资格。 */
     private prayerRows(state?: SummonDetails | null): SummonReferenceRow[] {
-        const required = Number(FirstSummonData.system("adv_summon_wish_time"));
-        const duration = Number(FirstSummonData.system("hero_prayer_duration"));
+        const required = Number(FirstSummonUtils.system("adv_summon_wish_time"));
+        const duration = Number(FirstSummonUtils.system("hero_prayer_duration"));
         const points = BagModel.instance.quantity(900303);
         return [
             { text: `祈愿点数  ${points}/${required}`, icon: GameAssetPathUtils.ui("hero", "summon-hero-prayer_btn-prayer-1") },

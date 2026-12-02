@@ -1,4 +1,6 @@
 /** 公会协议入口，提交玩家操作、接收公会状态，并通知当前页面。 */
+import type { GuildChange } from "./data/GuildControllerData";
+import type { GuildDonationState, GuildShopState, GuildState } from "./data/GuildModelData";
 import { BaseController } from "../../framework/BaseController";
 import { SerialRequestGate } from "../../framework/SerialRequestGate";
 import { RedDotManager } from "../../framework/ui/RedDotManager";
@@ -9,35 +11,18 @@ import { ProtocolRouter } from "../../platform/ProtocolRouter";
 import type { AccountModel } from "../account/AccountModel";
 import type { AccountOperations } from "../account/AccountOperations";
 import { GameRedDotKey } from "../common/utils/GameRedDotKey";
-import { GuildModel, type GuildDonationState, type GuildShopState, type GuildState } from "./GuildModel";
+import { GuildModel } from "./GuildModel";
 import type { GuildRankingState } from "./data/GuildRankingData";
-
-declare module "../../framework/EventDispatcher" {
-    interface EventPayloads {
-        "guild.updated": undefined;
-        "guild.shop.updated": undefined;
-        "guild.donation.updated": undefined;
-        "guild.ranking.updated": undefined;
-    }
-}
-
-/** 服务端校验的公会变更意图，模板字段只随实际操作发送。 */
-export type GuildChange =
-    | { readonly action: "CREATE"; readonly name: string; readonly description?: string; readonly badgeId?: number }
-    | { readonly action: "UPDATE_NOTICE"; readonly guildId: string; readonly description: string }
-    | { readonly action: "APPLY"; readonly guildId: string }
-    | { readonly action: "APPROVE" | "REJECT"; readonly guildId: string; readonly applicantId: string }
-    | { readonly action: "SET_DEPUTY" | "REMOVE_DEPUTY"; readonly guildId: string; readonly memberId: string }
-    | { readonly action: "LEAVE"; readonly guildId: string };
+import { GuildEvent } from "./utils/GuildEvent";
 
 /** 入会大厅打开的三个独立窗口。 */
 type GuildFeature = "shop" | "donation" | "ranking";
 
 /** 只读协议与界面通知按公会功能对应，服务端推送仍使用 guild.updated。 */
 const FEATURE = {
-    shop: { read: Protocol.GUILD_SHOP_LIST, event: "guild.shop.updated" },
-    donation: { read: Protocol.GUILD_DONATION_INFO, event: "guild.donation.updated" },
-    ranking: { read: Protocol.GUILD_RANKING, event: "guild.ranking.updated" },
+    shop: { read: Protocol.GUILD_SHOP_LIST, event: GuildEvent.ShopUpdated },
+    donation: { read: Protocol.GUILD_DONATION_INFO, event: GuildEvent.DonationUpdated },
+    ranking: { read: Protocol.GUILD_RANKING, event: GuildEvent.RankingUpdated },
 } as const;
 
 export class GuildController extends BaseController {
@@ -439,13 +424,13 @@ export class GuildController extends BaseController {
     /** 记录已发送的操作，然后通知页面暂时阻止重复点击。 */
     private begin(action: "LIST" | GuildChange["action"]): void {
         this.lobbyRequest.begin(action);
-        this.emit("guild.updated", undefined);
+        this.emit(GuildEvent.Updated, undefined);
     }
 
     /** 恢复可点击状态，合并请求期间的多个刷新触发。 */
     private finish(): void {
         this.lobbyRequest.complete();
-        this.emit("guild.updated", undefined);
+        this.emit(GuildEvent.Updated, undefined);
         if (this.refreshQueued) {
             this.refreshQueued = false;
             this.refreshGuild();

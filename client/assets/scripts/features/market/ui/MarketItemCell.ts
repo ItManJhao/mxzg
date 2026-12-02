@@ -1,10 +1,10 @@
 /** 商店通用货架格。绘制服务器报价，商品说明与购买按钮各自交回所属页面。 */
+import type { MarketOffer } from "../data/MarketModelData";
 import { _decorator, Button, Component, Label, Node, Sprite } from "cc";
 import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { UiKitUtils } from "../../../framework/ui/UiKitUtils";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
-import type { MarketOffer } from "../MarketModel";
 
 const { ccclass, property } = _decorator;
 

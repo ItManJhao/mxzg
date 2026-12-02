@@ -34,7 +34,7 @@ export interface RoleUpgradeData {
 }
 
 /** 已冻结的角色经验实际结果；主线回执投影保留它供通用升级反馈复用。 */
-export interface RewardExperienceGain {
+export interface RewardExperienceGainData {
     /** 本次发放前的等级。 */
     readonly beforeLevel: number;
     /** 发放前等级内经验。 */
@@ -54,7 +54,7 @@ export interface RewardExperienceGain {
 }
 
 /** 召唤结果原入口，用于让召唤页面重新核对同一奖池的消耗。 */
-export interface RepeatSummon {
+export interface RepeatSummonData {
     /** 对应召唤页面的奖池，积分兑换没有再召唤按钮。 */
     readonly pool: "NORMAL" | "FRIENDSHIP" | "ADVANCED";
     /** 原操作是单抽还是十连，重新召唤需由页面按最新快照报价。 */
@@ -68,7 +68,7 @@ export interface RewardArgs {
     /** 多英雄召唤使用四列汇总，每个真实英雄实例独占一格。 */
     readonly summonBatch?: true;
     /** 允许重新执行同模式召唤，仅表示原操作入口，不包含报价和凭证。 */
-    readonly repeatSummon?: RepeatSummon;
+    readonly repeatSummon?: RepeatSummonData;
     /** 奖励队列先播放独立开场，再打开同一笔回执的获得画面。 */
     readonly summonIntro?: true;
     /** 已确认业务成功结果的真实UUID，只用于当前窗口重复展示判断。 */

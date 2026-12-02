@@ -2,12 +2,13 @@
  * 英雄头像格子：按展示数据更新图片、等级、星级和调用方指定的红点。
  * 点击由列表派发给所属页面；本组件不持有选择回调、页面导航或名册状态。
  */
+import type { HeroCellModelData } from "../data/HeroViewData";
 import { ResourceAssetsUtils } from "../../../framework/assets/ResourceAssetsUtils";
 import { _decorator, Button, Component, Label, Node, Sprite, SpriteFrame } from "cc";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { RedDotBinding } from "../../../framework/ui/RedDotBinding";
 import { HeroPortraitDisplayUtils } from "../utils/HeroPortraitDisplayUtils";
-import { HERO_FACE_FALLBACK, HeroCellModel } from "./HeroListPresentation";
+import { HERO_FACE_FALLBACK } from "./HeroListPresentation";
 
 const { ccclass, property } = _decorator;
 
@@ -92,7 +93,7 @@ export class HeroIconCellView extends Component {
      * 更新格子显示和可选状态，并使复用前的头像请求和红点监听失效。
      * @param redDotPath 只由名册传入。省略或传 null 时隐藏红点。
      */
-    show(cell: HeroCellModel, redDotPath: string | null = null): void {
+    show(cell: HeroCellModelData, redDotPath: string | null = null): void {
         this.validateBindings();
         const revision = ++this.revision;
         const empty = cell.kind === "empty";
@@ -145,7 +146,7 @@ export class HeroIconCellView extends Component {
     }
 
     /** 头像仅接受本轮显示请求，空格或后续英雄不能被旧回包覆盖。 */
-    private paintFace(cell: HeroCellModel, empty: boolean, revision: number): void {
+    private paintFace(cell: HeroCellModelData, empty: boolean, revision: number): void {
         if (!this.face) return;
         const image = this.face.getComponent(Sprite);
         if (image) image.grayscale = !empty && cell.kind === "locked";
@@ -158,7 +159,7 @@ export class HeroIconCellView extends Component {
         ResManager.setSprite(this.face, [cell.face, HERO_FACE_FALLBACK], () => this.isValid && revision === this.revision);
     }
 
-    private paintName(cell: HeroCellModel, empty: boolean): void {
+    private paintName(cell: HeroCellModelData, empty: boolean): void {
         if (!this.nameLabel) return;
         const show = !empty && cell.showName && cell.name.length > 0;
         this.nameLabel.node.active = show;
@@ -166,7 +167,7 @@ export class HeroIconCellView extends Component {
     }
 
     /** 按头像预制体设置显示元素；名册沿用独立筛选条。 */
-    private paintElem(cell: HeroCellModel, empty: boolean, revision: number): void {
+    private paintElem(cell: HeroCellModelData, empty: boolean, revision: number): void {
         if (!this.elem) return;
         const show = (!this.rosterFrame || this.showRankedElement) && !empty
             && cell.elem !== null && !!ELEMENT_FRAMES[cell.elem];

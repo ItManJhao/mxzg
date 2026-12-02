@@ -1,0 +1,24 @@
+/** 英雄养成的装备、升星、宝石、神器与神装变更通知。 */
+import type { EquipmentReceipt, HeroStarReceipt, JewelReceipt } from "../data/HeroControllerData";
+
+export const HeroEvent = {
+    ArtifactUpdated: "hero.artifact.updated",
+    EquipmentUpdated: "hero-equipment:updated",
+    GodEquipmentUpdated: "hero-god-equipment:updated",
+    JewelUpdated: "hero-jewel:updated",
+    StarUpdated: "hero.star.updated",
+} as const;
+
+declare module "../../../framework/EventDispatcher" {
+    interface EventPayloads {
+        /** 交易等待状态变化，实际穿戴仍由名册通知更新。 */
+        [HeroEvent.ArtifactUpdated]: undefined;
+        /** 按钮等待状态变化或收到本次装备操作结果。 */
+        [HeroEvent.EquipmentUpdated]: EquipmentReceipt | undefined;
+        /** 神装操作等待状态变化，页面仍读同一名册快照。 */
+        [HeroEvent.GodEquipmentUpdated]: undefined;
+        /** 宝石操作开始或失败时为空，成功时携带本次回执。 */
+        [HeroEvent.JewelUpdated]: JewelReceipt | undefined;
+        [HeroEvent.StarUpdated]: HeroStarReceipt | undefined;
+    }
+}

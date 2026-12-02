@@ -1,4 +1,6 @@
 /** 公会申请审批窗，按服务端待审名单显示申请人，由 GuildController 提交决定。 */
+import type { GuildMemberData } from "../data/GuildModelData";
+import type { GuildRosterArgs } from "../data/GuildViewData";
 import { _decorator, Button, Label, Node } from "cc";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
@@ -6,14 +8,9 @@ import { UILayer } from "../../../framework/ui/UILayer";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
 import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { GuildController } from "../GuildController";
-import { GuildModel, type GuildMember } from "../GuildModel";
+import { GuildModel } from "../GuildModel";
 import { GuildApprovalCell } from "./GuildApprovalCell";
-
-/** 打开窗口时捕获公会和当前角色，归属或审批权限变化后关闭。 */
-export interface GuildRosterArgs {
-    readonly guildId: string;
-    readonly roleId: string;
-}
+import { GuildEvent } from "../utils/GuildEvent";
 
 const { ccclass, property } = _decorator;
 
@@ -44,7 +41,7 @@ export class GuildApprovalView extends BaseView<GuildRosterArgs> {
         const close = this._close.node;
         this.bindScroll(this._list, this.renderRow);
         this.onClick(close, this.close);
-        this.onEvent("guild.updated", this.render);
+        this.onEvent(GuildEvent.Updated, this.render);
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node,
             () => ViewportLayoutUtils.fitVisibleRoot(this.node)));
         this.render();
@@ -63,7 +60,7 @@ export class GuildApprovalView extends BaseView<GuildRosterArgs> {
     }
 
     /** 把指令绑定到当前复用行及其真实申请人，服务器仍会核验审批。 */
-    private renderRow(node: Node, applicant: GuildMember): void {
+    private renderRow(node: Node, applicant: GuildMemberData): void {
         const guildId = this.args!.guildId;
         node.getComponent(GuildApprovalCell)!.render(applicant, GuildController.instance.busy,
             action => GuildController.instance.change({ action, guildId, applicantId: applicant.id }));

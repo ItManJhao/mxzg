@@ -1,4 +1,6 @@
 /** 主城好友四页签，读取同一份好友快照，操作和网络交给 FriendController。 */
+import type { ConfirmArgs } from "../../common/data/CommonViewData";
+import type { FriendViewArgs } from "../data/FriendViewData";
 import { _decorator, Button, Label, Node, UITransform } from "cc";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { RedDotBinding } from "../../../framework/ui/RedDotBinding";
@@ -8,23 +10,19 @@ import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
 import { BagModel } from "../../bag/BagModel";
 import { BagEvent } from "../../bag/utils/BagEvent";
-import { ConfirmView, type ConfirmArgs } from "../../common/ui/ConfirmView";
+import { ConfirmView } from "../../common/ui/ConfirmView";
 import { FriendController } from "../FriendController";
 import { FriendModel } from "../FriendModel";
 import type { FriendAction, FriendEntry, FriendTab } from "../data/FriendData";
 import { FriendCell } from "./FriendCell";
 import { FriendSearchView } from "./FriendSearchView";
+import { FriendEvent } from "../utils/FriendEvent";
 
 const { ccclass, property } = _decorator;
 /** 显示顺序遵循原页签与预制体绑定。 */
 const tabs: readonly FriendTab[] = ["friends", "gifts", "applications", "blocked"];
 /** 原策划表中的友情点物品。 */
 const FRIENDSHIP_ITEM = 900301;
-
-/** 主城快捷栏及聊天加号可以复用好友列表，选中聊天时回到调用方。 */
-export interface FriendViewArgs {
-    readonly onOpenChat?: (peer: FriendEntry) => void;
-}
 
 @UIRegistry.view({ id: "friend", prefab: "bundles/module/friend/prefabs/FriendView", layer: UILayer.Popup,
     hostId: "remake-modal", cache: false, allowMultiple: false, modal: { mask: true, closeOnOutside: true } })
@@ -122,7 +120,7 @@ export class FriendView extends BaseView<FriendViewArgs> {
                 content.off(FriendCell.CHAT, this.openChat, this);
             }
         });
-        this.onEvent("friend.updated", this.render);
+        this.onEvent(FriendEvent.Updated, this.render);
         this.onEvent(BagEvent.BagUpdate, this.renderFriendship);
         this.bindPanelScale(this.panel!, 0.97, 0.9);
     }

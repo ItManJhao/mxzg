@@ -1,47 +1,20 @@
 /** 日常副本协议控制器。查看、挑战与扫荡经认证通道发送，服务器在挑战回包前完成结算。 */
+import { DAILY_DUNGEON_ENTRIES, type DailyDungeonKind } from "./data/DailyDungeonData";
+import type { DailyDungeonState } from "./data/DungeonModelData";
 import { RequestIdUtils } from "../../core/RequestIdUtils";
 import { BaseController } from "../../framework/BaseController";
 import { RedDotManager } from "../../framework/ui/RedDotManager";
 import { UIManager } from "../../framework/ui/UIManager";
 import type { GameFrame } from "../../platform/GameProtocolCodecUtils";
 import { SocketFailure } from "../../platform/GameSocketClient";
-import { DAILY_DUNGEON_PROTOCOLS, Protocol, type ProtocolName } from "../../platform/Protocol";
+import { Protocol, type ProtocolName } from "../../platform/Protocol";
 import { ProtocolRouter } from "../../platform/ProtocolRouter";
 import type { AccountOperations } from "../account/AccountOperations";
 import { BattleReplayUtils } from "../battle/utils/BattleReplayUtils";
-import { GameRedDotKey } from "../common/utils/GameRedDotKey";
 import type { RewardBinding } from "../reward/RewardBinding";
 import { RewardUtils } from "../reward/utils/RewardUtils";
-import { DailyDungeonModel, type DailyDungeonKind, type DailyDungeonState } from "./DailyDungeonModel";
-
-/** 各副本的入口门槛、协议和对应免费次数红点。 */
-export const DAILY_DUNGEON_ENTRIES = {
-    gold: {
-        gate: "main_mission_gold",
-        ...DAILY_DUNGEON_PROTOCOLS.gold,
-        reminder: GameRedDotKey.GOLD_DUNGEON,
-    },
-    experience: {
-        gate: "main_mission_exp",
-        ...DAILY_DUNGEON_PROTOCOLS.experience,
-        reminder: GameRedDotKey.EXPERIENCE_DUNGEON,
-    },
-    hero: {
-        gate: "main_mission_hero",
-        ...DAILY_DUNGEON_PROTOCOLS.hero,
-        reminder: GameRedDotKey.HERO_DUNGEON,
-    },
-    fetter: {
-        gate: "main_mission_fetter",
-        ...DAILY_DUNGEON_PROTOCOLS.fetter,
-        reminder: GameRedDotKey.FETTER_DUNGEON,
-    },
-    spirit: {
-        gate: "main_mission_runes",
-        ...DAILY_DUNGEON_PROTOCOLS.spirit,
-        reminder: GameRedDotKey.SPIRIT_DUNGEON,
-    },
-} as const;
+import { DailyDungeonModel } from "./DailyDungeonModel";
+import { DailyDungeonEvent } from "./utils/DailyDungeonEvent";
 
 /** 一次在途挑战或扫荡意图，重连沿用发送时的编号、关卡、模式和报价。 */
 interface DungeonCommand {
@@ -78,12 +51,6 @@ interface DungeonReceipt {
     readonly state: DailyDungeonState;
     readonly actual?: unknown;
     readonly replay?: object;
-}
-
-declare module "../../framework/EventDispatcher" {
-    interface EventPayloads {
-        "daily-dungeon.updated": DailyDungeonKind;
-    }
 }
 
 export class DailyDungeonController extends BaseController {
@@ -221,7 +188,7 @@ export class DailyDungeonController extends BaseController {
         const state = model.stateFor(kind)!;
         RedDotManager.instance.set(entry.reminder,
             state.wins < state.freeLimit && model.stagesFor(kind).some(stage => stage.canChallenge));
-        this.emit("daily-dungeon.updated", kind);
+        this.emit(DailyDungeonEvent.Updated, kind);
         if (kind === this.visible && operation === "challenge" && !state.stages?.length) {
             this.refreshVisible();
         }
@@ -273,7 +240,7 @@ export class DailyDungeonController extends BaseController {
         request.reminder = null;
         request.pending = true;
         request.command = command ?? null;
-        this.emit("daily-dungeon.updated", kind);
+        this.emit(DailyDungeonEvent.Updated, kind);
         void this.operations!.deliver(command ? entry.challenge : entry.list, command ?? {}, frame => {
             if (command) {
                 const result = frame.body as DungeonReceipt;
@@ -313,7 +280,7 @@ export class DailyDungeonController extends BaseController {
         if (!interrupted) {
             request.command = null;
         }
-        this.emit("daily-dungeon.updated", kind);
+        this.emit(DailyDungeonEvent.Updated, kind);
         if (kind !== this.visible) {
             return;
         }

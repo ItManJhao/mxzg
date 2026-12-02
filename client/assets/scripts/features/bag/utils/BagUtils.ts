@@ -1,26 +1,11 @@
 /**
- * 背包展示工具：提供页签、空槽数量、空列表提示和期限倒计时文案。
+ * 背包展示工具：提供空槽数量、空列表提示和期限倒计时文案。
  * 由 BagView/BagInfoView 调用；库存属于 BagModel，本文件不查询或修改库存。
  */
-import type { BagTabKind } from "../data/BagTabKind";
-
 /** 最少显示20个格子，不代表服务器容量。 */
 const BAG_MIN_SLOTS = 20;
 /** 格子数量按四格一行向上补齐。 */
 const BAG_SLOT_BATCH = 4;
-
-/** 背包分类的固定显示顺序；内容仍由配置和库存筛选得到。 */
-export const BAG_TABS: {
-    /** 配置投影使用的分类键。 */
-    id: BagTabKind;
-    /** 分类的显示标题。 */
-    title: string;
-}[] = [
-    { id: "equip", title: "装备" },
-    { id: "item", title: "道具" },
-    { id: "shard", title: "碎片" },
-    { id: "spirit", title: "精灵" },
-];
 
 /** 无状态的背包显示计算，不持有页面、会话或服务器数据。 */
 export class BagUtils {

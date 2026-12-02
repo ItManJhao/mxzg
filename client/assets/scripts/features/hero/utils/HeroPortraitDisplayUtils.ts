@@ -2,26 +2,17 @@
  * 使用预制体绑定的品质底框、星星和等级，统一英雄名册与出阵阵位的头像外观。
  * 只绘制这一格的数据，无页面状态、阵容规则或协议依赖。
  */
+import type { HeroPortraitRankBindingsData } from "../data/HeroUtilityData";
 import { Label, Node, Sprite, SpriteFrame } from "cc";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { HeroGrowthDisplayUtils } from "./HeroGrowthDisplayUtils";
-
-/** 名册样式所需的预制体引用；各场景可独立设置尺寸和位置。 */
-export interface HeroPortraitRankBindings {
-    readonly rosterFrame: Sprite | null;
-    readonly rosterFrames: readonly SpriteFrame[];
-    readonly rosterStarFrames: readonly SpriteFrame[];
-    readonly stars: readonly Node[];
-    readonly rosterStarBadge: Node | null;
-    readonly rosterStarBadgeNumber: Node | null;
-}
 
 export class HeroPortraitDisplayUtils {
     /** 头像绘制工具不持有实例。 */
     private constructor() {}
 
     /** 核对品质框、普通星与高星翼徽的预制体资源是否完整。 */
-    public static hasRankBindings(view: HeroPortraitRankBindings): boolean {
+    public static hasRankBindings(view: HeroPortraitRankBindingsData): boolean {
         return !!view.rosterFrame
             && view.rosterFrames.length === 6 && view.rosterFrames.every(frame => !!frame)
             && view.rosterStarFrames.length === 2 && view.rosterStarFrames.every(frame => !!frame)
@@ -34,7 +25,7 @@ export class HeroPortraitDisplayUtils {
      * 按名册星级规则更新品质、金紫星和高星翼徽。
      * @param isCurrent 异步翼徽赋图时判断列表格是否仍显示这轮数据；阵位由同节点请求栅栏负责取消旧图。
      */
-    public static paintRank(view: HeroPortraitRankBindings, star: number, isCurrent?: () => boolean): void {
+    public static paintRank(view: HeroPortraitRankBindingsData, star: number, isCurrent?: () => boolean): void {
         const rarity = star <= 0 ? 0 : star >= 10 ? 5 : Math.min(4, Math.max(1, star - 1));
         view.rosterFrame!.spriteFrame = view.rosterFrames[rarity];
         const appearance = HeroGrowthDisplayUtils.starAppearance(star);

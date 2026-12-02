@@ -6,11 +6,6 @@ import { TrackedTimers } from "../../../framework/TrackedTimers";
 import { ResourceAssetsUtils } from "../../../framework/assets/ResourceAssetsUtils";
 import { Node, SpriteFrame } from "cc";
 import { GateSnapshot } from "../../../config/CityNavigationUtils";
-export interface CityMapQuery {
-    level(): number;
-    openDay(): number;
-    db(): GateSnapshot | null;
-}
 /** 主城底板资源服务：唯一实例按路径合并请求、复用就绪帧并通知迟到等待者，应用退出时统一清空索引。 */
 export class CityMapService {
     /** 当前资源服务唯一实例，统一持有节点、请求及清理状态。 */

@@ -1,4 +1,6 @@
 /** 背包界面事件名称表：由 Controller 在 Model 提交后派发，View 按目标订阅和释放。 */
+import type { BagAddData, BagQuantityChangedData, BagRemoveData, BagSyncStateChangedData, BagUpdateData } from "../data/BagEventData";
+
 export const BagEvent = {
     /** 完整提交后的汇总刷新，包括首次同步及会话清空。 */
     BagUpdate: "bag.update",
@@ -11,3 +13,18 @@ export const BagEvent = {
     /** 角色归属或同步状态变化，与数量差异分开通知。 */
     BagSyncStateChanged: "bag.sync-state-changed",
 } as const;
+
+declare module "../../../framework/EventDispatcher" {
+    interface EventPayloads {
+        /** 整批库存提交完成的汇总通知。 */
+        [BagEvent.BagUpdate]: Readonly<BagUpdateData>;
+        /** 新增种类通知，不是服务端奖励演出指令。 */
+        [BagEvent.BagAdd]: Readonly<BagAddData>;
+        /** 库存条目消失通知。 */
+        [BagEvent.BagRemove]: Readonly<BagRemoveData>;
+        /** 已有条目的数量变化通知。 */
+        [BagEvent.BagQuantityChanged]: Readonly<BagQuantityChangedData>;
+        /** 应用清空数据或完成同步后的状态通知。 */
+        [BagEvent.BagSyncStateChanged]: Readonly<BagSyncStateChangedData>;
+    }
+}

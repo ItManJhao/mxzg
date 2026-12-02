@@ -2,6 +2,15 @@
  * 主城地图View：同步读取登录后已安装的GameConfig，装配地图、建筑、入口红点和特效并转交点击。
  * 本页不准备或下载配置；页面只持有仓库中只读表的引用，美术资源仍由现有服务按需提供。
  */
+import type {
+    CityHubOpenArgs,
+    CityMapLayout,
+    ICityEffectHandle,
+    ICityMapQuery,
+    MainCityBtnFileData,
+    MainCityEffectFileData,
+    MainCityPosFileData,
+} from "../data/CityViewData";
 import { _decorator, Button, Color, EventTouch, Node, Sprite, UITransform, Vec3 } from "cc";
 import { GameConfig } from "../../../config/GameConfig";
 import { ErrorUtils } from "../../../core/ErrorUtils";
@@ -9,9 +18,9 @@ import { GameLog } from "../../../core/GameLog";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { RedDotBinding } from "../../../framework/ui/RedDotBinding";
 import { GameRedDotKey } from "../../common/utils/GameRedDotKey";
-import { CityMapQuery, CityMapService } from "./CityMapService";
-import { CityEffectHandle, CityEffectPlayUtils } from "./CityEffectPlayUtils";
-import { CITY_CFG_BTN, CITY_CFG_EFFECT, CITY_CFG_POS, CityMapLayout, MainCityBtnFile, MainCityEffectFile, MainCityPosFile, CityMapLayoutUtils } from "./CityMapLayoutUtils";
+import { CityMapService } from "./CityMapService";
+import { CityEffectPlayUtils } from "./CityEffectPlayUtils";
+import { CITY_CFG_BTN, CITY_CFG_EFFECT, CITY_CFG_POS, CityMapLayoutUtils } from "../utils/CityMapLayoutUtils";
 import { PrefabLoader } from "../../../framework/assets/PrefabLoader";
 import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 const { ccclass, property } = _decorator;
@@ -42,14 +51,6 @@ const CITY_PLATES: {
     { name: "spr_map_bg1_2", layer: 1, piece: 2 },
 ];
 const plateMisses = new Set<string>();
-export interface CityHubOpenArgs {
-    /** 建筑入口点击交回主城宿主处理，不在地图中组织业务请求。 */
-    onAtom: (atom: string) => void;
-    /** 主线入口点击交回主城宿主，沿既有主线页面流程打开。 */
-    onMainline: () => void;
-    /** 宿主提供当前角色等级及开放条件查询，不复制角色状态。 */
-    query: CityMapQuery;
-}
 /**
  * 主城地图。视差和建筑都绑在 CityHub 上。
  * 生命周期仅由RemakeHomeView持有，不独立登记到UIManager。
@@ -74,11 +75,11 @@ export class CityHubView extends BaseView<CityHubOpenArgs> {
     @property(Node)
     btnMainline: Node | null = null;
     /** 已安装位置表的只读引用，地图首次初始化前为null，不另存配置副本。 */
-    private pos: MainCityPosFile | null = null;
+    private pos: MainCityPosFileData | null = null;
     /** 已安装建筑按钮表的只读引用，地图首次初始化前为null。 */
-    private btn: MainCityBtnFile | null = null;
+    private btn: MainCityBtnFileData | null = null;
     /** 已安装主城特效表的只读引用，地图首次初始化前为null。 */
-    private effect: MainCityEffectFile | null = null;
+    private effect: MainCityEffectFileData | null = null;
     /** 当前视口与配置生成的布局描述，配置就绪或视口变化时整体重算。 */
     private layout: CityMapLayout = CityMapLayoutUtils.buildCityMapLayout(null, null, null);
     /** 节点名称到本实例已绑定节点的索引，首次收集时清空后重建。 */
@@ -96,7 +97,7 @@ export class CityHubView extends BaseView<CityHubOpenArgs> {
     /** 当前手势累计的横向移动绝对距离，单位为UI像素，触摸开始或取消时归零。 */
     private movedPx = 0;
     /** 本实例主城特效的停止入口；初始化后设置，清理时停止并置null。 */
-    private fxHandle: CityEffectHandle | null = null;
+    private fxHandle: ICityEffectHandle | null = null;
     /** 首次打开开始初始化后为true，防止同一实例重复装配按钮与特效。 */
     private started = false;
     /** 建筑按钮已开始绑定时为true，同一实例后续刷新不重复登记点击。 */

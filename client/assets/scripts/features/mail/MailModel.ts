@@ -1,12 +1,6 @@
 /** 保存当前角色信箱索引与最后打开的详情，由 MailController 更新。 */
 import type { MailboxState, MailDetail, MailEntry } from "./data/MailData";
 
-declare module "../../framework/EventDispatcher" {
-    interface EventPayloads {
-        "mail.updated": undefined;
-    }
-}
-
 export class MailModel {
     /** 当前角色场景的唯一信箱模型。 */
     public static readonly instance = new MailModel();

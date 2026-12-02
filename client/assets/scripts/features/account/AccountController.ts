@@ -2,32 +2,15 @@
  * 账号会话服务：统一登录、恢复、失效和退出。
  * 最近使用的开发账号名只用于登录页预填，令牌仍由服务端校验。
  */
+import type { ISessionStore } from "./data/AccountControllerData";
+import type { RoleProfile } from "./data/AccountModelData";
+import type { AccountSession, IAccountGateway, LoginResult } from "./data/AccountRuntimeData";
 import { EventDispatcher } from "../../framework/EventDispatcher";
 import type { GameFrame } from "../../platform/GameProtocolCodecUtils";
 import { SessionChanged } from "../../framework/SessionChanged";
 import { AccountModel } from "./AccountModel";
-import type { RoleProfile } from "./AccountModel";
 import { AccountApi } from "./AccountApi";
-import type { AccountGateway, AccountSession, LoginResult } from "./AccountApi";
 import { SocketFailure } from "../../platform/GameSocketClient";
-
-export interface SessionStore {
-    /** 读取当前浏览器存储中的登录凭证。 */
-    read(): AccountSession | null;
-
-    /** 恢复旧凭证时传原令牌，浏览器已保存其他令牌则跳过本次写入。 */
-    write(session: AccountSession, expectedToken?: string): void;
-
-    /** 自动失效时只清对应令牌。省略令牌表示用户主动清理。 */
-    clear(expectedToken?: string): void;
-
-    /** 读取当前开发入口最近登录的账号名。 */
-    readAccount?(): string | null;
-    /** 保存已验证的账号名，供下次打开登录页预填。 */
-    writeAccount?(account: string): void;
-    /** 用户主动清除本机会话时一并删除账号提示。 */
-    clearAccount?(): void;
-}
 
 
 export class AccountController {
@@ -49,8 +32,8 @@ export class AccountController {
      * @param store 保存当前开发入口的凭证和最近账号。
      * @param now 返回用于本地检查令牌有效期的 Unix 毫秒。
      */
-    constructor(private readonly model: AccountModel, private readonly api: AccountGateway,
-        private readonly store: SessionStore, private readonly now: () => number = Date.now) {
+    constructor(private readonly model: AccountModel, private readonly api: IAccountGateway,
+        private readonly store: ISessionStore, private readonly now: () => number = Date.now) {
         this.safely(() => {
             const account = this.store.readAccount?.();
             if (account && /^[a-z0-9_-]{3,32}$/.test(account)) {

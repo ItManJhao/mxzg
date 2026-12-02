@@ -2,6 +2,8 @@
  * 普通装备详情：背包按库存键展示，英雄入口按当前槽位展示实际套装与更换、卸下操作。
  * 两处共用装备配置和预制体，装备写入交给英雄装备控制器，结果由统一快照回填。
  */
+import type { EquipmentDetail } from "../data/BagUtilityData";
+import type { EquipmentInfoArgs } from "../data/BagViewData";
 import { _decorator, Button, Color, Label, Node, Sprite, SpriteFrame } from "cc";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
@@ -18,15 +20,9 @@ import { UIRegistry } from "../../../framework/ui/UIRegistry";
 import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { BagModel } from "../BagModel";
 import { BagEvent } from "../utils/BagEvent";
-import { EquipmentDetail, EquipmentDetailUtils } from "../utils/EquipmentDetailUtils";
+import { EquipmentDetailUtils } from "../utils/EquipmentDetailUtils";
 import { EquipmentAttributeCellView } from "./EquipmentAttributeCellView";
-
-/** 背包以稳定库存键打开，英雄以实例和槽位打开，更换入口由所属英雄页提供。 */
-export type EquipmentInfoArgs = { readonly key: string } | {
-    readonly heroId: string;
-    readonly slot: number;
-    readonly onReplace: () => void;
-};
+import { HeroEvent } from "../../hero/utils/HeroEvent";
 
 const { ccclass, property } = _decorator;
 
@@ -109,7 +105,7 @@ export class EquipmentInfoView extends BaseView<EquipmentInfoArgs> {
                 throw new Error("普通装备详情缺少更换或卸下绑定");
             }
             EventDispatcher.instance.on(HeroRosterEvent.Updated, this, this.refresh);
-            EventDispatcher.instance.on("hero-equipment:updated", this, this.onEquipmentChanged);
+            EventDispatcher.instance.on(HeroEvent.EquipmentUpdated, this, this.onEquipmentChanged);
         } else {
             EventDispatcher.instance.on(BagEvent.BagUpdate, this, this.refresh);
         }

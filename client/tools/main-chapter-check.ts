@@ -1,4 +1,6 @@
 /** 主线客户端回归：初始化、历史回执不倒退资产、未知结果原键重试、身份切换不被旧请求复活。 */
+import type { MainChapterReceipt } from "../assets/scripts/features/battle/data/BattleModelData";
+import type { ChapterEndArgs } from "../assets/scripts/features/battle/data/BattleViewData";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
 import { GameConfig } from "../assets/scripts/config/GameConfig";
 import { GConfig } from "../assets/scripts/config/GConfig";
@@ -21,14 +23,16 @@ import { MainChapterView } from "../assets/scripts/features/battle/ui/MainChapte
 import { FormationView } from "../assets/scripts/features/hero/ui/FormationView";
 import { MainChapterIdleChest } from "../assets/scripts/features/battle/ui/MainChapterIdleChest";
 import { BattleSpineService } from "../assets/scripts/features/battle/ui/BattleSpineService";
-import type { IdleClaimConfirmation, IdleClaimReceipt } from "../assets/scripts/features/battle/data/MainChapterIdleClaimData";
+import type {
+    IdleClaimConfirmationData,
+    IdleClaimReceipt,
+} from "../assets/scripts/features/battle/data/MainChapterIdleClaimData";
 import { ResourceAssetsUtils } from "../assets/scripts/framework/assets/ResourceAssetsUtils";
 import { AudioClip, AudioSource } from "cc";
 import { BagItemView } from "../assets/scripts/features/bag/ui/BagItemView";
 import { MainChapterBattleView } from "../assets/scripts/features/battle/ui/MainChapterBattleView";
 import { BattleReplayPreview } from "../assets/scripts/features/battle/ui/BattleReplayPreview";
 import { ChapterEndView } from "../assets/scripts/features/battle/ui/ChapterEndView";
-import type { ChapterEndArgs } from "../assets/scripts/features/battle/ui/ChapterEndView";
 import { BattleInfoUtils } from "../assets/scripts/features/battle/utils/BattleInfoUtils";
 import { ChapterSettlementUtils } from "../assets/scripts/features/battle/utils/ChapterSettlementUtils";
 import { BattleHeroStarView } from "../assets/scripts/features/battle/ui/BattleHeroStarView";
@@ -40,7 +44,6 @@ import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { MainChapterController } from "../assets/scripts/features/battle/MainChapterController";
 import { MainChapterModel } from "../assets/scripts/features/battle/MainChapterModel";
-import type { MainChapterReceipt } from "../assets/scripts/features/battle/MainChapterModel";
 import { Protocol } from "../assets/scripts/platform/Protocol";
 import { ProtocolRouter } from "../assets/scripts/platform/ProtocolRouter";
 import { GameProtocolCodecUtils, GameFrame } from "../assets/scripts/platform/GameProtocolCodecUtils";
@@ -49,6 +52,7 @@ import { mxzg } from "../assets/scripts/platform/GameProtocol.generated";
 import { GameLog } from "../assets/scripts/core/GameLog";
 import { ServerClock } from "../assets/scripts/core/ServerClock";
 import { EventDispatcher } from "../assets/scripts/framework/EventDispatcher";
+import { MainChapterEvent } from "../assets/scripts/features/battle/utils/MainChapterEvent";
 const battleId = "aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa";
 const original = { maxCleared: 1, pendingBattleId: battleId, assetRevision: 3 };
 const latest = { maxCleared: 2, assetRevision: 8, challengeLimit: 3 };
@@ -513,8 +517,8 @@ function checkIdleCollectionPresentation(): void {
         assetRevision: 4, seconds: 601, maxSeconds: 1000, actual: {},
     };
     const emit = (presentationContext: object | null, value = receipt) => {
-        const confirmation: IdleClaimConfirmation = { receipt: value, presentationContext };
-        EventDispatcher.instance.emit("main-chapter.idle-collection", confirmation);
+        const confirmation: IdleClaimConfirmationData = { receipt: value, presentationContext };
+        EventDispatcher.instance.emit(MainChapterEvent.IdleCollection, confirmation);
     };
     try {
         Tween.stopAllByTarget = () => {};
@@ -531,7 +535,7 @@ function checkIdleCollectionPresentation(): void {
         assert.equal(comparison.active, false, "进入主线时收益提示隐藏，等待本次实际首通");
         const context = page.idleCollectionContext();
         assert.notEqual(context, unopened, "每次onOpen必须生成新的显示期引用");
-        assert.equal(EventDispatcher.instance.listenerCount("main-chapter.idle-collection"), 1);
+        assert.equal(EventDispatcher.instance.listenerCount(MainChapterEvent.IdleCollection), 1);
         page.idleChest = new MainChapterIdleChest(() => skeleton);
         renderIdle();
         const initialActions = actions.length;
@@ -589,7 +593,7 @@ function checkIdleCollectionPresentation(): void {
         assert.equal(actions.length, closedActions, "已关闭页面不接收迟到成功");
         page.clearRewardDotAnchor = null;
         page.runOpen();
-        assert.equal(EventDispatcher.instance.listenerCount("main-chapter.idle-collection"), 1,
+        assert.equal(EventDispatcher.instance.listenerCount(MainChapterEvent.IdleCollection), 1,
             "缺少通关红点时仍正常打开主线");
         page.idleChest = new MainChapterIdleChest(() => skeleton);
         const reopenedActions = actions.length;
@@ -1475,7 +1479,7 @@ async function main(): Promise<void> {
             onClosed: (stage?: number) => { incomeStages.push(stage); },
         };
         current.close = () => current.onClose();
-        EventDispatcher.instance.on(MainChapterController.Updated, current, current.showConfirmedSettlement);
+        EventDispatcher.instance.on(MainChapterEvent.Updated, current, current.showConfirmedSettlement);
         settlementViews.push(current);
         return current;
     }

@@ -1,5 +1,5 @@
 /** 背包只读状态契约，区分未同步与空背包，角色归属由应用层协调。 */
-import type { BagItemData, BagSpiritItem, BagTimedItem } from "./BagItemDataUtils";
+import type { BagItemData, BagSpiritItem, BagTimedItem } from "./BagItemData";
 
 /** 本地展示同步状态；不表示 WebSocket 连接是否在线。 */
 export type BagStatus = "idle" | "ready";

@@ -2,6 +2,7 @@
  * 永恒梦境主页面。大厅、增益三选一和战斗挂点均由预制体提供。
  * 页面读取权威进度、向控制器交付点击，通用战报与布阵窗各自管理演出和编辑草稿。
  */
+import type { DreamlandViewArgs } from "../data/DreamlandViewData";
 import { _decorator, AudioSource, Button, Label, Node, Sprite, SpriteFrame, UITransform } from "cc";
 import { AudioPreferences } from "../../../config/AudioPreferences";
 import { GameLog } from "../../../core/GameLog";
@@ -20,7 +21,7 @@ import { BattleReplayPreview } from "../../battle/ui/BattleReplayPreview";
 import { ConfirmView } from "../../common/ui/ConfirmView";
 import { RulesView } from "../../common/ui/RulesView";
 import { HeroRosterModel } from "../../hero/HeroRosterModel";
-import type { MainFormation } from "../../hero/data/HeroSnapshotUtils";
+import type { MainFormation } from "../../hero/data/HeroSnapshotData";
 import { FormationView } from "../../hero/ui/FormationView";
 import { HeroCatalog } from "../../hero/utils/HeroCatalog";
 import { DreamlandController } from "../DreamlandController";
@@ -28,6 +29,7 @@ import { DreamlandModel } from "../DreamlandModel";
 import { DreamlandRewardView } from "./DreamlandRewardView";
 import { DreamlandSocialView } from "./DreamlandSocialView";
 import { DreamlandSupportView } from "./DreamlandSupportView";
+import { DreamlandEvent } from "../utils/DreamlandEvent";
 
 const { ccclass, property } = _decorator;
 
@@ -36,11 +38,6 @@ const outsideRewards = [901401, 900101, 900001] as const;
 
 /** 旧 infinitebuff 的选择编号与图标序号对应；下标0不使用。 */
 const buffIconOrder = [0, 1, 9, 2, 3, 10, 4, 5, 6, 7, 8] as const;
-
-/** 回到保留常驻顶栏和底栏的副本大厅。 */
-export interface DreamlandViewArgs {
-    readonly backToHall: () => void;
-}
 
 @UIRegistry.view({ id: "dreamland", prefab: "bundles/module/dreamland/prefabs/DreamlandView", layer: UILayer.Page,
     cache: false, allowMultiple: false })
@@ -183,7 +180,7 @@ export class DreamlandView extends BaseView<DreamlandViewArgs> {
             }
         }));
         this.buffOptions.forEach((button, index) => this.onClick(button, () => this.chooseBuff(index)));
-        this.onEvent("dreamland.updated", this.render);
+        this.onEvent(DreamlandEvent.Updated, this.render);
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
         this.schedule(this.updateClock, 1);
         DreamlandController.instance.setVisible(true);
@@ -460,7 +457,7 @@ export class DreamlandView extends BaseView<DreamlandViewArgs> {
                 read,
                 save: (draft, done) => controller.saveFormation(draft, done),
                 previewPower: draft => controller.previewFormationPower(draft),
-                watch: refresh => EventDispatcher.instance.on("dreamland.updated", this, refresh),
+                watch: refresh => EventDispatcher.instance.on(DreamlandEvent.Updated, this, refresh),
                 additionalHero: () => {
                     const hero = DreamlandModel.instance.snapshot?.state.assistance;
                     return hero && { id: hero.heroId, templateId: hero.templateId, level: hero.level, star: hero.star };

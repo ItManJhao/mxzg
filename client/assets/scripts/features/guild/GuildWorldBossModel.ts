@@ -2,18 +2,12 @@
  * 保存公会世界首领的区服赛程、个人快照、当前双榜和窗口资料。
  * 请求由控制器管理，已核验的战报由当前可见页面领取一次。
  */
+import type { GuildWorldBossPlaybackData } from "./data/GuildModelData";
 import { BaseModel } from "../../framework/BaseModel";
 import type {
     GuildWorldBossFormationSaved, GuildWorldBossHistory, GuildWorldBossOpponents,
     GuildWorldBossRanking, GuildWorldBossReceipt, GuildWorldBossSchedule, GuildWorldBossState,
 } from "../../platform/Protocol";
-
-export interface GuildWorldBossPlayback {
-    /** 已核验的战报，客户端播放时不再结算。 */
-    readonly bytes: Uint8Array;
-    /** 当次发起或主动读取最近战报时才携带结算值。 */
-    readonly receipt?: GuildWorldBossReceipt;
-}
 
 export class GuildWorldBossModel extends BaseModel {
     /** 应用内唯一玩法状态，换号时由控制器清除。 */
@@ -30,7 +24,7 @@ export class GuildWorldBossModel extends BaseModel {
     /** 仅供已打开的战报记录窗口使用。 */
     public history: GuildWorldBossHistory | null = null;
     /** 当前窗口尚未消费的播放指令，关页后立即丢弃。 */
-    private playback: GuildWorldBossPlayback | null = null;
+    private playback: GuildWorldBossPlaybackData | null = null;
 
     /** 提交已经校验的区服赛程，传入空值表示等待重连后补读。 */
     public commitSchedule(schedule: GuildWorldBossSchedule | null): void {
@@ -72,12 +66,12 @@ export class GuildWorldBossModel extends BaseModel {
     }
 
     /** 发布一次已验证的战报，空指令用于页面关闭。 */
-    public showPlayback(playback: GuildWorldBossPlayback | null): void {
+    public showPlayback(playback: GuildWorldBossPlaybackData | null): void {
         this.playback = playback;
     }
 
     /** 领取并清除一次战报，避免同一个结果在定时重绘时再次播放。 */
-    public takePlayback(): GuildWorldBossPlayback | null {
+    public takePlayback(): GuildWorldBossPlaybackData | null {
         const playback = this.playback;
         this.playback = null;
         return playback;

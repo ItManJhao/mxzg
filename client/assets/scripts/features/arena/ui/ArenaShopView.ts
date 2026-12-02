@@ -1,4 +1,6 @@
 /** 竞技商店使用周报价和权威背包余额，兑换交给 ArenaController 和原数量确认窗。 */
+import type { MarketOffer } from "../../market/data/MarketModelData";
+import type { ArenaShopOffer } from "../data/ArenaModelData";
 import { _decorator, Button, Label, Node, UITransform } from "cc";
 import { DurationUtils } from "../../../core/DurationUtils";
 import { ServerClock } from "../../../core/ServerClock";
@@ -11,11 +13,11 @@ import { BagModel } from "../../bag/BagModel";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagEvent } from "../../bag/utils/BagEvent";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
-import type { MarketOffer } from "../../market/MarketModel";
 import { MarketBuyView } from "../../market/ui/MarketBuyView";
 import { ArenaController } from "../ArenaController";
-import { ArenaModel, type ArenaShopOffer } from "../ArenaModel";
+import { ArenaModel } from "../ArenaModel";
 import { ArenaShopCell } from "./ArenaShopCell";
+import { ArenaEvent } from "../utils/ArenaEvent";
 
 /** 旧竞技商店的兑换币配置号。 */
 const CURRENCY = 900901;
@@ -54,7 +56,7 @@ export class ArenaShopView extends BaseView {
         const close = this._close.node;
         this.bindScroll(this._products, this.renderProduct);
         this.onClick(close, this.close);
-        this.onEvent("arena.updated", this.render);
+        this.onEvent(ArenaEvent.Updated, this.render);
         this.onEvent(BagEvent.BagUpdate, this.renderBalance);
         this.bindPanelScale(this._panel!, 0.96, 0.9);
         this.requestedReset = 0;
@@ -120,7 +122,7 @@ export class ArenaShopView extends BaseView {
         }
         void UIManager.instance.openChild(this, MarketBuyView, {
             offer,
-            refreshOn: ["arena.updated"],
+            refreshOn: [ArenaEvent.Updated],
             read: () => {
                 const shop = ArenaModel.instance.shop;
                 const now = ServerClock.instance.nowSeconds();

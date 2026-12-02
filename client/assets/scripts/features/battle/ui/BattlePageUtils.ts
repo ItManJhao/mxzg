@@ -3,11 +3,17 @@
  * 当前主线使用宫殿远景、地板和紧凑血条；静态布局由预制体维护。
  * 只装配显示与事件，不发协议。缺失必要挂点时拒绝打开，由调用边界报告错误。
  */
+import type {
+    BattlePresentMountData,
+    BattleSlotSide,
+    BattleVfxRole,
+    IBattlePrefabShell,
+} from "../data/BattleViewData";
 import { Node, Sprite, UITransform, Widget } from "cc";
 import { PrefabLoader } from "../../../framework/assets/PrefabLoader";
 import { UiKitUtils } from "../../../framework/ui/UiKitUtils";
-import { BATTLE_PREFAB_PATH, BattlePrefabLayoutUtils, BattleSlotSide, BattleVfxRole, HP_FILL_HEIGHT } from "./BattlePrefabLayoutUtils";
-import { BattlePresentMount, BattlePresentViewUtils } from "./BattlePresentViewUtils";
+import { BATTLE_PREFAB_PATH, BattlePrefabLayoutUtils, HP_FILL_HEIGHT } from "./BattlePrefabLayoutUtils";
+import { BattlePresentViewUtils } from "./BattlePresentViewUtils";
 export { BATTLE_PREFAB_PATH };
 /** 战斗预制体显示工具：加载完整战斗页并绑定已有英雄槽、血条与特效挂点，不维护业务战报或账号状态。 */
 export class BattlePageUtils {
@@ -15,7 +21,7 @@ export class BattlePageUtils {
     private constructor() { }
 
     /** 加载并绑定完整战斗预制体，父节点失效或绑定缺失时拒绝打开。 */
-    public static async mountBattlePrefab(parent: Node): Promise<BattlePrefabShell> {
+    public static async mountBattlePrefab(parent: Node): Promise<IBattlePrefabShell> {
         const prefab = await PrefabLoader.loadPrefab(BATTLE_PREFAB_PATH);
         if (!parent.isValid) {
             throw new Error("战斗页面已关闭");
@@ -35,7 +41,7 @@ export class BattlePageUtils {
      * 挂点偏移和导航留白由Prefab的Widget保存；target是本战场的可见区域祖先。
      * 页面等比缩放后先更新Widget，再换算回HUD局部坐标，不移动角色、血条或技能特效。
      */
-    public static alignChapterInfo(shell: BattlePrefabShell, target: Node): void {
+    public static alignChapterInfo(shell: IBattlePrefabShell, target: Node): void {
         const hud = PrefabLoader.requireNode(shell.root, "LayerHud");
         const dock = PrefabLoader.requireNode(hud, "ChapterInfoDock");
         const widget = dock.getComponent(Widget);
@@ -55,7 +61,7 @@ export class BattlePageUtils {
     }
 
     /** 核对预制体必需节点并生成显示操作，布局仍由预制体保存。 */
-    private static bindBattlePrefab(root: Node): BattlePrefabShell {
+    private static bindBattlePrefab(root: Node): IBattlePrefabShell {
         const paths = BattlePrefabLayoutUtils.battlePrefabRequiredPaths();
         for (let i = 0; i < paths.length; i++) {
             PrefabLoader.requireNode(root, paths[i]);
@@ -162,22 +168,4 @@ export class BattlePageUtils {
         ui.setContentSize(layout.width, HP_FILL_HEIGHT);
         node.setPosition(layout.x, 0, 0);
     }
-}
-export interface BattlePrefabShell {
-    root: Node;
-    roundLabel: Node;
-    logLabel: Node;
-    layerField: Node;
-    slot(side: BattleSlotSide, index: number): Node;
-    hpLabel(side: BattleSlotSide, index: number): Node | null;
-    setHpFill(side: BattleSlotSide, index: number, hp: number | null, maxHp: number | null): void;
-    clearSkillLabels(): void;
-    setSkillLabel(index: number, text: string): void;
-    vfxAnchor(role: BattleVfxRole): Node;
-    placeVfx(holder: Node, role: "skill" | "hit", pageX: number, pageY: number): void;
-    bindSkip(fn: () => void): void;
-    bindRetreat(fn: () => void): void;
-    bindClose(fn: () => void): void;
-    /** 大伤害数字和中场技能名。等级、buff 挂在站位上，不在这里。 */
-    present: BattlePresentMount;
 }

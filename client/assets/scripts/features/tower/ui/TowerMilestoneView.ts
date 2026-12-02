@@ -2,6 +2,8 @@
  * 幻境之塔通关奖励窗：按服务端状态绘制各档奖励。
  * 领取交给塔控制器，前往挑战交给宿主页。奖励反馈和物品详情与本窗使用同一弹窗层，打开后覆盖本窗。
  */
+import type { TowerMilestone, TowerReward } from "../data/TowerModelData";
+import type { TowerMilestoneViewArgs } from "../data/TowerViewData";
 import { _decorator, Button, Label, type Node, UITransform } from "cc";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
@@ -11,16 +13,11 @@ import { UIRegistry } from "../../../framework/ui/UIRegistry";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { TowerController } from "../TowerController";
-import { TowerModel, type TowerMilestone, type TowerReward } from "../TowerModel";
+import { TowerModel } from "../TowerModel";
 import { TowerMilestoneCell } from "./TowerMilestoneCell";
+import { TowerEvent } from "../utils/TowerEvent";
 
 const { ccclass, property } = _decorator;
-
-/** 收起奖励窗后由宿主定位当前可挑战层。 */
-export interface TowerMilestoneViewArgs {
-    /** 参数为服务端确认的下一层；未提供宿主操作时禁用前往。 */
-    readonly jump?: (floor: number) => void;
-}
 
 @UIRegistry.view({
     id: "tower-milestone",
@@ -53,7 +50,7 @@ export class TowerMilestoneView extends BaseView<TowerMilestoneViewArgs> {
         this.onClick(button, close);
         this.milestones.validateBindings();
         this.bindScroll(this.milestones, this.renderRow);
-        this.onEvent("tower.updated", this.createRefreshListener(this.render));
+        this.onEvent(TowerEvent.Updated, this.createRefreshListener(this.render));
         this.bindPanelScale(this.panel!);
         this.render();
     }

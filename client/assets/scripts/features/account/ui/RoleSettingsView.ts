@@ -2,20 +2,13 @@
  * 角色资料的系统设置窗口：展示当前区服，修改设备音频开关并转交既有账号切换操作。
  * 由角色资料打开，使用同一模态宿主。音频归 AudioPreferences，退出归账号层。
  */
+import type { RoleSettingsOpenArgs } from "../data/AccountViewData";
 import { _decorator, Button, Label, Node } from "cc";
 import { AudioPreferences } from "../../../config/AudioPreferences";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
 import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
-
-/** 由角色资料提供的区服名称和账号切换入口。 */
-export interface RoleSettingsOpenArgs {
-    /** 当前登录角色的区服显示名，目录缺行时可呈现真实区服 ID。 */
-    readonly serverName: string;
-    /** 用户选择切换账号后调用，沿用账号层的退出流程。 */
-    readonly logout: () => void;
-}
 
 const { ccclass, property } = _decorator;
 

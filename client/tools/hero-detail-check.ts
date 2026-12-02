@@ -2,7 +2,7 @@
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
 import {strict as assert} from "node:assert";
 
-import { HeroSnapshotUtils } from "../assets/scripts/features/hero/data/HeroSnapshotUtils";
+import { HeroSnapshotUtils } from "../assets/scripts/features/hero/utils/HeroSnapshotUtils";
 import {GameConfig} from "../assets/scripts/config/GameConfig";
 import {GConfig} from "../assets/scripts/config/GConfig";
 import { HeroSkillUtils } from "../assets/scripts/features/hero/utils/HeroSkillUtils";

@@ -2,6 +2,7 @@
  * 公会科技重置确认。展示打开时的职业、服务器费用及原资源返还。
  * 确认前检查同一个科技版本，操作由公会科技控制器执行并统一同步角色资产。
  */
+import type { GuildTechnologyArgs } from "../data/GuildViewData";
 import { _decorator, Button, Color, Label, UITransform } from "cc";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
@@ -15,7 +16,7 @@ import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { GuildModel } from "../GuildModel";
 import { GuildTechnologyController } from "../GuildTechnologyController";
 import { GuildTechnologyModel } from "../GuildTechnologyModel";
-import type { GuildTechnologyArgs } from "./GuildTechnologyView";
+import { GuildEvent } from "../utils/GuildEvent";
 
 const { ccclass, property } = _decorator;
 
@@ -70,8 +71,8 @@ export class GuildTechnologyResetView extends BaseView<GuildTechnologyResetArgs>
         this.onClick(this.closeButton, () => this.close());
         this.onClick(this.confirmButton, () => this.confirm());
         this.refundButtons.forEach((button, index) => this.onClick(button, () => this.describeRefund(index)));
-        this.onEvent("guild.technology.updated", this.paint);
-        this.onEvent("guild.updated", this.paint);
+        this.onEvent(GuildEvent.TechnologyUpdated, this.paint);
+        this.onEvent(GuildEvent.Updated, this.paint);
         this.ownListener(args.account.subscribe(() => this.paint()));
         this.bindPanelScale(this.panel!);
         this.paint();

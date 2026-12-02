@@ -2,58 +2,15 @@
  * 神装统一快照的只读校验与详情页投影。
  * 实例身份、已穿关系、词条、属性和门槛取服务端，探宝文案使用集中加载的配置。
  */
+import type {
+    GodEquipmentDrawPrice,
+    GodEquipmentItem,
+    GodEquipmentShopState,
+    HeroGodEquipmentState,
+} from "../data/HeroUtilityData";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
-import type { OwnedHero } from "../data/HeroSnapshotUtils";
-
-/** 实例随机词条，仅用于展示已真实生成的编号与等级。 */
-interface GodEquipmentModifier {
-    readonly type: number;
-    readonly level: number;
-}
-
-/** 服务器计算的属性编号及原始数值，百分比为万分数。 */
-interface GodEquipmentAttribute {
-    readonly type: number;
-    readonly value: number;
-}
-
-/** 一件持久神装始终独立，未装配时没有 heroId。 */
-export interface GodEquipmentItem {
-    readonly instanceId: string;
-    readonly templateId: number;
-    readonly slot: number;
-    readonly heroId?: string;
-    readonly modifiers: readonly GodEquipmentModifier[];
-    readonly attributes: readonly GodEquipmentAttribute[];
-    readonly star: number;
-    readonly quality: number;
-}
-
-/** 登录、恢复和 state.changed 含有的完整神装库存与当前门槛。 */
-export interface HeroGodEquipmentState {
-    readonly requiredRoleLevel: number;
-    readonly requiredWorldLevel: number;
-    readonly requiredHeroStar: number;
-    readonly worldLevel: number;
-    readonly items: readonly GodEquipmentItem[];
-    readonly drawCount: number;
-    readonly freeDraw: boolean;
-    readonly shop?: GodEquipmentShopState;
-}
-
-/** 同一神装快照中的日周期和已购买数量。 */
-export interface GodEquipmentShopState {
-    readonly resetAt: number;
-    readonly purchases: readonly { readonly productId: number; readonly purchased: number }[];
-}
-
-/** 点击前展示的券或钻石用量，最终扣费由服务端确定。 */
-export interface GodEquipmentDrawPrice {
-    readonly ticket: number;
-    readonly quantity: number;
-    readonly diamonds: number;
-}
+import type { OwnedHeroData } from "../data/HeroSnapshotData";
 
 export class HeroGodEquipmentUtils {
     /** 神装、英雄身份全部统一使用字符串 UUID。 */
@@ -132,7 +89,7 @@ export class HeroGodEquipmentUtils {
     }
 
     /** 解锁后只提醒有同部位未穿实例的空槽，已穿槽位沿用旧版不提示换装的表现。 */
-    public static reminderSlots(state: HeroGodEquipmentState | undefined, hero: Pick<OwnedHero, "id" | "star">,
+    public static reminderSlots(state: HeroGodEquipmentState | undefined, hero: Pick<OwnedHeroData, "id" | "star">,
         roleLevel: number): readonly number[] {
         if (!state || this.gate(state, roleLevel, hero.star) !== null) {
             return [];

@@ -14,11 +14,12 @@ import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
 import type { TavernDispatchRequirement, TavernDispatchState, TavernDispatchTask } from "../../../platform/Protocol";
 import { HeroRosterModel } from "../../hero/HeroRosterModel";
-import type { OwnedHero } from "../../hero/data/HeroSnapshotUtils";
+import type { OwnedHeroData } from "../../hero/data/HeroSnapshotData";
 import { HeroRosterEvent } from "../../hero/utils/HeroRosterEvent";
 import { TavernDispatchController } from "../TavernDispatchController";
 import { TavernDispatchModel } from "../TavernDispatchModel";
 import { TavernDispatchHeroCell } from "./TavernDispatchHeroCell";
+import { TavernEvent } from "../utils/TavernEvent";
 
 const { ccclass, property } = _decorator;
 
@@ -102,7 +103,7 @@ export class TavernDispatchPickerView extends BaseView<TavernDispatchPickerArgs>
         this.filterButtons.forEach((button, index) => this.onClick(button, () => this.selectElement(index)));
         this.slotButtons.forEach((button, index) => this.onClick(button, () => this.removeFromSlot(index)));
         const repaint = this.createRefreshListener(this.render);
-        this.onEvent("tavern.dispatch.updated", repaint);
+        this.onEvent(TavernEvent.DispatchUpdated, repaint);
         this.onEvent(HeroRosterEvent.Updated, repaint);
         this.bindPanelScale(this.panel!, 0.96, 0.9);
         this.render();
@@ -156,12 +157,12 @@ export class TavernDispatchPickerView extends BaseView<TavernDispatchPickerArgs>
     }
 
     /** 绘制当前虚拟格。勾选态和禁用态都来自当前草稿与请求状态。 */
-    private renderHero(node: Node, hero: OwnedHero): void {
+    private renderHero(node: Node, hero: OwnedHeroData): void {
         node.getComponent(TavernDispatchHeroCell)!.show(hero, this.selected.has(hero.id), !TavernDispatchController.instance.busy);
     }
 
     /** 用实际已选队伍绘制每个槽位，未开放的多余槽不接点击。 */
-    private paintSlots(limit: number, team: readonly OwnedHero[], busy: boolean): void {
+    private paintSlots(limit: number, team: readonly OwnedHeroData[], busy: boolean): void {
         this.slotButtons.forEach((button, index) => {
             button.node.active = index < limit;
             button.interactable = !busy && !!team[index];
@@ -171,7 +172,7 @@ export class TavernDispatchPickerView extends BaseView<TavernDispatchPickerArgs>
     }
 
     /** 显示任务配置的各项要求，并分别标明已达成状态。 */
-    private paintRequirements(requirements: readonly TavernDispatchRequirement[], team: readonly OwnedHero[]): void {
+    private paintRequirements(requirements: readonly TavernDispatchRequirement[], team: readonly OwnedHeroData[]): void {
         this.requirementIcons.forEach((icon, index) => {
             const requirement = requirements[index];
             const label = this.requirementLabels[index];
@@ -202,7 +203,7 @@ export class TavernDispatchPickerView extends BaseView<TavernDispatchPickerArgs>
     }
 
     /** 列表点击切换已选状态，封顶时保留原草稿并显示统一反馈。 */
-    private toggleHero(hero: OwnedHero): void {
+    private toggleHero(hero: OwnedHeroData): void {
         const state = TavernDispatchModel.instance.snapshot;
         const task = state && this.currentTask(state);
         if (!state || !task || TavernDispatchController.instance.busy
@@ -270,7 +271,7 @@ export class TavernDispatchPickerView extends BaseView<TavernDispatchPickerArgs>
     }
 
     /** 只展示未被其他委托占用的真实英雄，低等级优先以便安排。 */
-    private availableHeroes(state: TavernDispatchState): OwnedHero[] {
+    private availableHeroes(state: TavernDispatchState): OwnedHeroData[] {
         const occupied = new Set<string>();
         for (const task of state.tasks) {
             task.heroIds.forEach(id => occupied.add(id));
@@ -280,17 +281,17 @@ export class TavernDispatchPickerView extends BaseView<TavernDispatchPickerArgs>
     }
 
     /** 队伍非空、人数在限额内，且每条要求都至少由一名英雄满足。 */
-    private meetsRequirements(task: TavernDispatchTask, team: readonly OwnedHero[]): boolean {
+    private meetsRequirements(task: TavernDispatchTask, team: readonly OwnedHeroData[]): boolean {
         return team.length > 0 && team.length <= task.heroLimit
             && task.requirements.every(requirement => team.some(hero => this.matches(hero, requirement)));
     }
 
     /** 同一英雄可以满足多项条件，按覆盖集合保留最少人数的候选草稿。 */
-    private findAutoTeam(task: TavernDispatchTask, heroes: readonly OwnedHero[]): readonly OwnedHero[] {
+    private findAutoTeam(task: TavernDispatchTask, heroes: readonly OwnedHeroData[]): readonly OwnedHeroData[] {
         if (task.requirements.length === 0) {
             return heroes.slice(0, 1);
         }
-        const teams = new Map<number, readonly OwnedHero[]>([[0, []]]);
+        const teams = new Map<number, readonly OwnedHeroData[]>([[0, []]]);
         const target = (1 << task.requirements.length) - 1;
         for (const hero of heroes) {
             let coverage = 0;
@@ -312,7 +313,7 @@ export class TavernDispatchPickerView extends BaseView<TavernDispatchPickerArgs>
     }
 
     /** 星级按下限比较，元素和职业按配置精确匹配，零表示不限。 */
-    private matches(hero: OwnedHero, requirement: TavernDispatchRequirement): boolean {
+    private matches(hero: OwnedHeroData, requirement: TavernDispatchRequirement): boolean {
         const info = GameConfig.instance.getConfig(GConfig.HeroType, hero.templateId);
         return hero.star >= requirement.minStar && (!requirement.element || info?.elem === requirement.element)
             && (!requirement.profession || info?.occupation === requirement.profession);

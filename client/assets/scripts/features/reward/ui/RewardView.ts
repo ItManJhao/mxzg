@@ -21,16 +21,10 @@ import { BagItemView } from "../../bag/ui/BagItemView";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { BattleSpineService } from "../../battle/ui/BattleSpineService";
-import type { RepeatSummon, RewardArgs, RewardRow } from "../data/RewardData";
+import type { RewardArgs, RewardRow } from "../data/RewardData";
 import { RewardUtils } from "../utils/RewardUtils";
 import { HeroRewardView } from "./HeroRewardView";
-
-declare module "../../../framework/EventDispatcher" {
-    interface EventPayloads {
-        /** 点再次召唤时交给召唤页面，照常复查消耗和确认。 */
-        "summon.repeat": RepeatSummon;
-    }
-}
+import { RewardEvent } from "../utils/RewardEvent";
 
 const { ccclass, property } = _decorator;
 
@@ -256,7 +250,7 @@ export class RewardView extends BaseView<RewardArgs> {
     private onRepeat(): void {
         const selection = this.args?.summonIntro ? undefined : this.args?.repeatSummon;
         if (selection && UIManager.instance.close(this)) {
-            EventDispatcher.instance.emit("summon.repeat", selection);
+            EventDispatcher.instance.emit(RewardEvent.SummonRepeat, selection);
         }
     }
 

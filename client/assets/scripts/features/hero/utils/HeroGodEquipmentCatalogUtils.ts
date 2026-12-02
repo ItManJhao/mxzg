@@ -2,28 +2,15 @@
  * 神装图鉴和商城的策划数据投影。图鉴只读，固定货架与服务端统一快照的次数对应。
  * 商城每天上海零点更换周期，界面只以统一服务器时钟计算下一次刷新显示。
  */
+import type { MarketOffer } from "../../market/data/MarketModelData";
+import type {
+    GodEquipmentCatalogRow,
+    GodEquipmentShopProduct,
+    GodEquipmentShopState,
+} from "../data/HeroUtilityData";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
-import type { MarketOffer } from "../../market/MarketModel";
-import { HeroGodEquipmentUtils, type GodEquipmentShopState } from "./HeroGodEquipmentUtils";
-
-/** 图鉴中的品质最高装备模板，属性为原模板基础值。 */
-export interface GodEquipmentCatalogRow {
-    readonly templateId: number;
-    readonly star: number;
-    readonly setType: number;
-    readonly attributes: readonly { readonly type: number; readonly value: number }[];
-}
-
-/** 同源固定货架上的商品以及原套装页签。 */
-export interface GodEquipmentShopProduct {
-    readonly productId: number;
-    readonly section: number;
-    readonly itemId: number;
-    readonly quantity: number;
-    readonly costQuantity: number;
-    readonly purchaseLimit: number;
-}
+import { HeroGodEquipmentUtils } from "./HeroGodEquipmentUtils";
 
 /** 每档套装的实际基础属性、所需件数与旧技能编号。 */
 interface GodEquipmentSetRow {

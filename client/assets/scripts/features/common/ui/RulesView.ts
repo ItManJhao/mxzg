@@ -2,19 +2,12 @@
  * 通用规则说明窗：展示父页提供的标题与正文，支持阅读长文并关闭返回。
  * 由 UIManager 管理模态及父子窗口归属，不读取业务配置、不发请求。
  */
+import type { RulesArgs } from "../data/CommonViewData";
 import { _decorator, Button, Label, ScrollView } from "cc";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
 import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
-
-/** 调用方准备好的只读文案。 */
-export interface RulesArgs {
-    /** 窗口标题。 */
-    readonly title: string;
-    /** 左对齐展示的规则正文，换行由调用方准备。 */
-    readonly message: string;
-}
 
 const { ccclass, property } = _decorator;
 

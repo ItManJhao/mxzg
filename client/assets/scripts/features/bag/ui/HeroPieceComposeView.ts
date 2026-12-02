@@ -3,6 +3,7 @@
  * BagView通过UIManager拥有本窗，静态旧面板保存在Prefab；角色与库存仍归唯一Model，不预扣资产。
  * 正数确认交给 BagController，关窗不取消已发送合成，账号重置和数量变化只影响未发送选择。
  */
+import type { HeroPieceComposeArgs } from "../data/BagViewData";
 import { _decorator, Button, EditBox, Label, Node } from "cc";
 import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { ResManager } from "../../../framework/assets/ResManager";
@@ -15,12 +16,6 @@ import { BagController } from "../BagController";
 import { BagEvent } from "../utils/BagEvent";
 import { BagItemCatalog } from "../utils/BagItemCatalog";
 import { HeroPieceComposeUtils } from "../utils/HeroPieceComposeUtils";
-
-/** 只传物品配置 ID，页面根据当前库存计算可选次数。 */
-export interface HeroPieceComposeArgs {
-    /** 精英碎片配置ID，不是英雄模板ID或持久记录ID。 */
-    readonly itemId: number;
-}
 
 const { ccclass, property } = _decorator;
 

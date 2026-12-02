@@ -2,6 +2,7 @@
  * 公会副本的伤害详情与排名奖励窗口。
  * 伤害排行由副本控制器刷新，排名奖励直接读取当前服务端首领奖表。
  */
+import type { GuildDungeonRankingMode } from "../data/GuildViewData";
 import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
 import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { ResManager } from "../../../framework/assets/ResManager";
@@ -16,11 +17,9 @@ import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { GuildDungeonController } from "../GuildDungeonController";
 import { GuildDungeonModel } from "../GuildDungeonModel";
 import { GuildDungeonRankingCell } from "./GuildDungeonRankingCell";
+import { GuildEvent } from "../utils/GuildEvent";
 
 const { ccclass, property } = _decorator;
-
-/** 决定展示权威伤害资料或当前首领奖励，而不是切换公会。 */
-export type GuildDungeonRankingMode = "damage" | "rewards";
 
 @UIRegistry.view({
     id: "guild-dungeon-ranking",
@@ -68,7 +67,7 @@ export class GuildDungeonRankingView extends BaseView<{ mode: GuildDungeonRankin
         this.onClick(this.rewardCloseButton, () => this.close());
         this.onClick(this.reportButton, () => this.openReport());
         this.bindPanelScale(this.args?.mode === "damage" ? this.panel! : this.rewardPanel!, 1, 0.88);
-        this.onEvent("guild.dungeon.updated", this.render);
+        this.onEvent(GuildEvent.DungeonUpdated, this.render);
         for (const list of [this.damage, this.own, this.rewardTiers]) {
             list.validateBindings();
             list.toStart();

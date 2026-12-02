@@ -2,20 +2,9 @@
  * 主城页面适配器。主城打开时绑定功能入口并订阅唯一账号 Model，退出页面时解除绑定。
  * 地图和底栏的功能入口共用应用注入的导航。
  */
-import type { AccountModel, AccountState } from "../../account/AccountModel";
-
-/** 主城地图及底部导航共用的点击入口和页签显示状态。 */
-export interface HomeActions {
-    openFeature(id: string): void;
-    /** 已接通的功能页签，缺省时仅显示主城可用。 */
-    availableFeatures?: readonly string[];
-}
-
-export interface HomeView {
-    bind(actions: HomeActions): () => void;
-    render(state: AccountState): void;
-    showNotice(text: string): void;
-}
+import type { AccountState } from "../../account/data/AccountModelData";
+import type { IHomeView } from "../data/HomeViewData";
+import type { AccountModel } from "../../account/AccountModel";
 
 /** 主城读取导航登记的可用页签，点击也由同一导航判定是否受理。 */
 interface HomeNavigation {
@@ -35,7 +24,7 @@ export class HomePageBinding {
      */
     public constructor(
         private readonly account: AccountModel,
-        private readonly view: HomeView,
+        private readonly view: IHomeView,
         private readonly navigation?: HomeNavigation,
         private readonly openRoleEntry?: (step: "name" | "gift") => void,
     ) {}

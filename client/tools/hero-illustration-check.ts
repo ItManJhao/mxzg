@@ -2,14 +2,15 @@
  * 英雄图鉴专项。使用真实配置验证五系图鉴、历史解锁、列表资源和原版属性参考点。
  * 不启动 Creator，不请求服务器，不向角色名册插入测试数据。
  */
+import type {
+    HeroIllustrationEntry,
+    HeroIllustrationPreview,
+} from "../assets/scripts/features/hero/data/HeroUtilityData";
 import { strict as assert } from "node:assert";
 import { existsSync, readFileSync } from "node:fs";
 import { GConfig } from "../assets/scripts/config/GConfig";
 import { GameConfig } from "../assets/scripts/config/GameConfig";
 import { HeroIllustrationUtils } from "../assets/scripts/features/hero/utils/HeroIllustrationUtils";
-import type {
-    HeroIllustrationEntry, HeroIllustrationPreview,
-} from "../assets/scripts/features/hero/utils/HeroIllustrationUtils";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
 
 /** 使用仓库统一资源地址规则复核动态 Sprite 和 Spine 的依赖。 */

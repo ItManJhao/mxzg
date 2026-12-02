@@ -1,14 +1,10 @@
 /** 将实际召唤池和推荐阵容配置转为公示列表，数据与抽取共享同一份策划来源。 */
+import type { SummonReferenceRow } from "../data/HeroUtilityData";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
-import { FirstSummonData, type SummonPool } from "../data/FirstSummonData";
+import { FirstSummonUtils } from "./FirstSummonUtils";
+import type { SummonPool } from "../data/FirstSummonData";
 import { HeroCatalog } from "./HeroCatalog";
-
-/** 公示列表的一行，图标地址使用现有资源入口。 */
-export interface SummonReferenceRow {
-    readonly text: string;
-    readonly icon?: string | null;
-}
 
 /** 用于计算权重百分比的单条候选英雄。 */
 interface Weight {
@@ -41,13 +37,13 @@ export class SummonReferenceUtils {
         const rows: SummonReferenceRow[] = [];
         if (pool === "NORMAL") {
             rows.push({ text: "首次基础单抽固定获得" },
-                this.hero(Number(FirstSummonData.system("first_ordinary_lottery"))));
+                this.hero(Number(FirstSummonUtils.system("first_ordinary_lottery"))));
         }
         if (pool === "ADVANCED") {
             rows.push({ text: "首次高级单抽固定获得" },
-                this.hero(Number(FirstSummonData.system("first_senior_lottery"))),
+                this.hero(Number(FirstSummonUtils.system("first_senior_lottery"))),
                 { text: "第二次高级单抽固定获得" },
-                this.hero(Number(FirstSummonData.system("second_senior_lottery"))),
+                this.hero(Number(FirstSummonUtils.system("second_senior_lottery"))),
                 { text: "下方为基础权重。高级召唤的保底按服务器累计次数生效。" });
         }
         for (const tier of [...tiers].sort((left, right) => right.star - left.star)) {
@@ -58,10 +54,10 @@ export class SummonReferenceUtils {
         if (pool === "ADVANCED") {
             for (const [key, label] of [
                 ["first_adv_summon_guarantee_reward_group", "首次高级十连保底"],
-                ["adv_summon_guarantee_reward_group", `连续 ${FirstSummonData.system("adv_summon_guarantee_times")} 抽未获五星的保底`],
-                ["adv_summon_t1_guarantee_reward_group", `累计 ${FirstSummonData.system("adv_summon_t1_guarantee_times")} 抽的保底`],
+                ["adv_summon_guarantee_reward_group", `连续 ${FirstSummonUtils.system("adv_summon_guarantee_times")} 抽未获五星的保底`],
+                ["adv_summon_t1_guarantee_reward_group", `累计 ${FirstSummonUtils.system("adv_summon_t1_guarantee_times")} 抽的保底`],
             ]) {
-                const group = data.groups[String(FirstSummonData.system(key))];
+                const group = data.groups[String(FirstSummonUtils.system(key))];
                 if (group?.length) {
                     rows.push({ text: label }, ...this.weighted(group, 1));
                 }

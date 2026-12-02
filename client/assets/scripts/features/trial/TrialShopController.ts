@@ -12,12 +12,7 @@ import { ProtocolRouter } from "../../platform/ProtocolRouter";
 import type { AccountOperations } from "../account/AccountOperations";
 import type { RewardBinding } from "../reward/RewardBinding";
 import { TrialShopModel } from "./TrialShopModel";
-
-declare module "../../framework/EventDispatcher" {
-    interface EventPayloads {
-        "trial.shop.updated": void;
-    }
-}
+import { TrialEvent } from "./utils/TrialEvent";
 
 export class TrialShopController extends BaseController {
     /** 应用统一装配的试炼商店模块实例，独立于地图窗口生命周期。 */
@@ -86,7 +81,7 @@ export class TrialShopController extends BaseController {
                 return;
         }
         this.requests.complete();
-        this.emit("trial.shop.updated", undefined);
+        this.emit(TrialEvent.ShopUpdated, undefined);
         if (reload && this.visible) {
             this.refreshVisible();
         }
@@ -116,7 +111,7 @@ export class TrialShopController extends BaseController {
             return;
         }
         const command = this.requests.pending;
-        this.emit("trial.shop.updated", undefined);
+        this.emit(TrialEvent.ShopUpdated, undefined);
         void this.operations.deliver(command ? Protocol.TRIAL_SHOP_BUY : Protocol.TRIAL_SHOP, command ?? {},
             frame => {
                 if (command) {
@@ -134,7 +129,7 @@ export class TrialShopController extends BaseController {
     private failed(command: TrialShopBuy | null, error: unknown): void {
         const interrupted = error instanceof SocketFailure && error.interrupted;
         this.requests.fail(command !== null, interrupted);
-        this.emit("trial.shop.updated", undefined);
+        this.emit(TrialEvent.ShopUpdated, undefined);
         if (!interrupted && (this.visible || command)) {
             UIManager.instance.toast(error instanceof Error ? error.message : "试炼商店请求失败");
             if (command && this.visible) {

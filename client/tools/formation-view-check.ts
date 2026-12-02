@@ -1,4 +1,6 @@
 /** 出阵真实Prefab专项：核对草稿交互、阵型和元素子窗归属，以及权威状态恢复。 */
+import type { GoddessSelectArgs } from "../assets/scripts/features/goddess/data/GoddessViewData";
+import type { FormationElementArgs } from "../assets/scripts/features/hero/data/HeroViewData";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
@@ -17,13 +19,13 @@ import { Protocol } from "../assets/scripts/platform/Protocol";
 import { FormationSaveModel } from "../assets/scripts/features/hero/FormationSaveModel";
 import { HeroRosterModel } from "../assets/scripts/features/hero/HeroRosterModel";
 import { FormationView } from "../assets/scripts/features/hero/ui/FormationView";
-import { FormationElementView, type FormationElementArgs } from "../assets/scripts/features/hero/ui/FormationElementView";
+import { FormationElementView } from "../assets/scripts/features/hero/ui/FormationElementView";
 import { FormationMatrixView } from "../assets/scripts/features/hero/ui/FormationMatrixView";
 import { FormationSlotView } from "../assets/scripts/features/hero/ui/FormationSlotView";
 import { HeroIconCellView } from "../assets/scripts/features/hero/ui/HeroIconCellView";
 import { HeroCatalog } from "../assets/scripts/features/hero/utils/HeroCatalog";
 import { GoddessController } from "../assets/scripts/features/goddess/GoddessController";
-import { GoddessSelectView, type GoddessSelectArgs } from "../assets/scripts/features/goddess/ui/GoddessSelectView";
+import { GoddessSelectView } from "../assets/scripts/features/goddess/ui/GoddessSelectView";
 import { GoddessPresentationUtils } from "../assets/scripts/features/goddess/utils/GoddessPresentationUtils";
 import type { FormationSaveRequest, FormationState } from "../assets/scripts/features/hero/data/FormationData";
 import type { GameFrame } from "../assets/scripts/platform/GameProtocolCodecUtils";

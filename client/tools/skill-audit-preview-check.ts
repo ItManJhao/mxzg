@@ -3,13 +3,15 @@
  * 真实配置和PB验证下载后精确匹配，外部窗口、网络及渲染只替换为可控边界；不连接玩家库。
  * 检查换身份、并发重播、目录关闭和正文读取超时，不能代替Creator实际技能画面验收。
  */
+import type { SkillAuditEntry } from "../assets/scripts/features/battle/data/BattleUtilityData";
+import type { SkillAuditOpenArgs } from "../assets/scripts/features/battle/data/BattleViewData";
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { Node } from "cc";
 import { DevelopmentPreview } from "../assets/scripts/app/remake/DevelopmentPreview";
 import { BattleReplayPreview } from "../assets/scripts/features/battle/ui/BattleReplayPreview";
-import { SkillAuditOpenArgs, SkillAuditView } from "../assets/scripts/features/battle/ui/SkillAuditView";
-import { SkillAuditEntry, SkillAuditUtils } from "../assets/scripts/features/battle/utils/SkillAuditUtils";
+import { SkillAuditView } from "../assets/scripts/features/battle/ui/SkillAuditView";
+import { SkillAuditUtils } from "../assets/scripts/features/battle/utils/SkillAuditUtils";
 import { GameLog } from "../assets/scripts/core/GameLog";
 import { OpenCancelled, UIManager } from "../assets/scripts/framework/ui/UIManager";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";

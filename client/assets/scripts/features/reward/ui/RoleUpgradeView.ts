@@ -4,6 +4,7 @@
  * 由原奖励队列打开完整common预制体，复用BagItemView、SuperScroll与现有资源池。
  * 历史等级和到账明细由调用方提供；本窗不联网、不发奖、不读取当前资产或开放预告功能。
  */
+import type { RoleUpgradeFeatureData } from "../data/RewardUtilityData";
 import { _decorator, AudioSource, Label, Node, RichText, Sprite, SpriteFrame } from "cc";
 import { AudioPreferences } from "../../../config/AudioPreferences";
 import { GameLog } from "../../../core/GameLog";
@@ -23,7 +24,7 @@ import { BagItemView } from "../../bag/ui/BagItemView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import type { RewardArgs, RewardRow } from "../data/RewardData";
 import { RewardUtils } from "../utils/RewardUtils";
-import { RoleUpgradeUtils, RoleUpgradeFeature } from "../utils/RoleUpgradeUtils";
+import { RoleUpgradeUtils } from "../utils/RoleUpgradeUtils";
 
 const { ccclass, property } = _decorator;
 
@@ -122,13 +123,13 @@ export class RoleUpgradeView extends BaseView<RewardArgs> {
     }
 
     /** 直接读取登录已安装的旧客户端候选与语言映射，不另行准备JSON或改变当前实际入口门槛。 */
-    private nextFeature(afterLevel: number): RoleUpgradeFeature | null {
+    private nextFeature(afterLevel: number): RoleUpgradeFeatureData | null {
         return RoleUpgradeUtils.nextFeature(afterLevel, GameConfig.instance.getConfig(GConfig.RoleUpgradeFeature),
             id => GameConfig.instance.getConfig(GConfig.Language, id)?.value);
     }
 
     /** 只修改Prefab已有显示节点，预告没有按钮，不触发模块打开或玩法状态变化。 */
-    private showFeature(feature: RoleUpgradeFeature | null): void {
+    private showFeature(feature: RoleUpgradeFeatureData | null): void {
         this.featureInfo!.active = feature !== null;
         this.featureIcon!.spriteFrame = null;
         if (!feature) {
@@ -140,7 +141,7 @@ export class RoleUpgradeView extends BaseView<RewardArgs> {
     }
 
     /** 准备原获得音和功能图，音效遵循设备设置，关页后不恢复主体或播放。 */
-    private async prepare(preparation: number, feature: RoleUpgradeFeature | null): Promise<void> {
+    private async prepare(preparation: number, feature: RoleUpgradeFeatureData | null): Promise<void> {
         const [clip, icon] = await Promise.all([
             ResourceAssetsUtils.forNode(this.node).loadPath("audio/item-get", "AudioClip"),
             this.loadFeatureIcon(feature, preparation),
@@ -157,7 +158,7 @@ export class RoleUpgradeView extends BaseView<RewardArgs> {
     }
 
     /** 依旧先读up图再读icon图；都缺失时只记录明确路径，保留等级与文字，不造资源清单。 */
-    private async loadFeatureIcon(feature: RoleUpgradeFeature | null, preparation: number): Promise<SpriteFrame | null> {
+    private async loadFeatureIcon(feature: RoleUpgradeFeatureData | null, preparation: number): Promise<SpriteFrame | null> {
         if (!feature) {
             return null;
         }

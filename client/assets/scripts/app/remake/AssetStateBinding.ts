@@ -1,16 +1,17 @@
 /** 应用层统一资产提交：校验角色归属、冒险点和持久版本，再把真实协议交给角色/背包/英雄 onNotify。
  * 同一通知批次完成全部 Model 更新；不查询库存、不反推玩家资产、不保存第二份资产。
  */
+import type { RoleProfile } from "../../features/account/data/AccountModelData";
 import type { MainChapterController } from "../../features/battle/MainChapterController";
 import { MainChapterModel } from "../../features/battle/MainChapterModel";
 import type {FormationController} from "../../features/hero/FormationController";
 import type {HeroRosterController} from "../../features/hero/HeroRosterController";
 import { HeroRosterModel } from "../../features/hero/HeroRosterModel";
-import type { AccountModel, RoleProfile } from "../../features/account/AccountModel";
+import type { AccountModel } from "../../features/account/AccountModel";
 import type {BagController} from "../../features/bag/BagController";
 import type {RoleController} from "../../features/account/RoleController";
 import { AccountApi } from "../../features/account/AccountApi";
-import { BagItemDataUtils } from "../../features/bag/data/BagItemDataUtils";
+import { BagItemDataUtils } from "../../features/bag/utils/BagItemDataUtils";
 import { ProtocolStateUtils } from "../../platform/ProtocolStateUtils";
 import type { ProtocolName } from "../../platform/Protocol";
 import type { GameFrame } from "../../platform/GameProtocolCodecUtils";

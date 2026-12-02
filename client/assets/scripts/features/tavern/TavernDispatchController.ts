@@ -15,12 +15,7 @@ import type { AccountOperations } from "../account/AccountOperations";
 import type { RewardBinding } from "../reward/RewardBinding";
 import type { RewardNotice } from "../reward/data/RewardNoticeData";
 import { TavernDispatchModel } from "./TavernDispatchModel";
-
-declare module "../../framework/EventDispatcher" {
-    interface EventPayloads {
-        "tavern.dispatch.updated": undefined;
-    }
-}
+import { TavernEvent } from "./utils/TavernEvent";
 
 /** 一笔写入的协议及原业务请求编号，断线重试时原样发送。 */
 type DispatchCommand =
@@ -135,7 +130,7 @@ export class TavernDispatchController extends BaseController {
         } else {
             this.sendNextClaim();
         }
-        this.emit("tavern.dispatch.updated", undefined);
+        this.emit(TavernEvent.DispatchUpdated, undefined);
     }
 
     /** 注册四种只对当前认证角色交付的协议回包。 */
@@ -197,7 +192,7 @@ export class TavernDispatchController extends BaseController {
             return;
         }
         const command = this.requests.pending;
-        this.emit("tavern.dispatch.updated", undefined);
+        this.emit(TavernEvent.DispatchUpdated, undefined);
         void this.operations.deliver(command?.name ?? Protocol.TAVERN_DISPATCH_LIST, command?.body ?? {}, frame => {
             if (command && (frame.body as TavernDispatchReceipt)?.requestId !== command.body.requestId) {
                 throw new Error("酒馆回执与本次操作不符");
@@ -213,7 +208,7 @@ export class TavernDispatchController extends BaseController {
         if (!interrupted) {
             this.claimQueue.length = 0;
         }
-        this.emit("tavern.dispatch.updated", undefined);
+        this.emit(TavernEvent.DispatchUpdated, undefined);
         if (!interrupted && (this.visible || command)) {
             UIManager.instance.toast(ErrorUtils.messageOf(error));
             if (command && this.visible) {

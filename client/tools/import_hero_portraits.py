@@ -19,7 +19,7 @@ from PIL import Image, ImageChops
 
 CLIENT = Path(__file__).resolve().parents[1]
 PORTRAIT_DIR = CLIENT / "assets/bundles/module/hero/portraits"
-UTILS = CLIENT / "assets/scripts/features/hero/utils"
+DATA = CLIENT / "assets/scripts/features/hero/data"
 CONFIG = CLIENT / "assets/bundles/resources/config"
 IMAGE_NAME = re.compile(r"jp_portrait_\d+_\d+_full\.png")
 LUA_ROW = re.compile(r'^\s*\[(\d+)\]\s*=\s*\{\s*file\s*=\s*"(\d+_\d+)",\s*full\s*=\s*\{(.*)\}\s*\},\s*$', re.M)
@@ -185,7 +185,7 @@ def write_catalog(rows, sizes, overlay_hash):
     for key, model in sorted(evolution.items()):
         lines.append(f'    "{key}": {model},')
     lines.extend(["};", ""])
-    output = UTILS / "HeroPortraitData.ts"
+    output = DATA / "HeroPortraitData.ts"
     create_meta(output.with_suffix(".ts.meta"), "typescript")
     write_bytes(output, "\n".join(lines).encode())
 

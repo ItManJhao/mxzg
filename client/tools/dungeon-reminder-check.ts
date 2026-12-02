@@ -2,6 +2,9 @@
  * 验证日常副本的红点资格、类型隔离、后台合并、首次读取恢复及挑战画面切换。
  * 使用真实控制器和路由，替换认证通道以控制交付顺序与连接失败。
  */
+import type { RulesArgs } from "../assets/scripts/features/common/data/CommonViewData";
+import type { DailyDungeonStage, DailyDungeonState } from "../assets/scripts/features/dungeon/data/DungeonModelData";
+import type { DungeonHallCardData } from "../assets/scripts/features/dungeon/data/DungeonViewData";
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { Button, director, Director, Label, Node, Sprite, SpriteFrame, UITransform } from "cc";
@@ -17,11 +20,11 @@ import { Protocol, type AuthenticatedGameProtocol } from "../assets/scripts/plat
 import type { AccountOperations } from "../assets/scripts/features/account/AccountOperations";
 import { AccountModel } from "../assets/scripts/features/account/AccountModel";
 import { BattleReplayPreview } from "../assets/scripts/features/battle/ui/BattleReplayPreview";
-import { RulesView, type RulesArgs } from "../assets/scripts/features/common/ui/RulesView";
+import { RulesView } from "../assets/scripts/features/common/ui/RulesView";
 import { GameRedDotKey } from "../assets/scripts/features/common/utils/GameRedDotKey";
 import { DailyDungeonController } from "../assets/scripts/features/dungeon/DailyDungeonController";
-import { DailyDungeonModel, type DailyDungeonStage, type DailyDungeonState } from "../assets/scripts/features/dungeon/DailyDungeonModel";
-import { DungeonHallCardView, type DungeonHallCard } from "../assets/scripts/features/dungeon/ui/DungeonHallCardView";
+import { DailyDungeonModel } from "../assets/scripts/features/dungeon/DailyDungeonModel";
+import { DungeonHallCardView } from "../assets/scripts/features/dungeon/ui/DungeonHallCardView";
 import { GoldDungeonStageCell } from "../assets/scripts/features/dungeon/ui/GoldDungeonStageCell";
 import { GoldDungeonView } from "../assets/scripts/features/dungeon/ui/GoldDungeonView";
 
@@ -322,7 +325,7 @@ async function checkCardReuse(): Promise<void> {
         _lockLabel: new Node().addComponent(Label),
         _lockOverlay: new Node(),
     });
-    const playable: DungeonHallCard = { art: new SpriteFrame(), title: "日常副本", description: "", lockText: "",
+    const playable: DungeonHallCardData = { art: new SpriteFrame(), title: "日常副本", description: "", lockText: "",
         reminderPath: GameRedDotKey.DAILY_DUNGEON, rewards: [] };
     try {
         manager.set(GameRedDotKey.GOLD_DUNGEON, true);

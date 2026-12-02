@@ -2,6 +2,7 @@
  * 通用英雄获得专项：读取真实静态Prefab与配置，直接执行HeroRewardView及既有技能只读详情。
  * 覆盖真实5星模板、4/低星分支、原帧/音频、同参数重入、资源迟到及单次关闭；引擎替身不代表画面验收。
  */
+import type { HeroRewardArgs } from "../assets/scripts/features/reward/data/RewardViewData";
 import { strict as assert } from "node:assert";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
@@ -16,7 +17,7 @@ import { ViewportLayoutUtils } from "../assets/scripts/framework/ui/ViewportLayo
 import { BattleSpineService } from "../assets/scripts/features/battle/ui/BattleSpineService";
 import { HeroSkillView } from "../assets/scripts/features/hero/ui/HeroSkillView";
 import { HeroSkillUtils } from "../assets/scripts/features/hero/utils/HeroSkillUtils";
-import { HeroRewardView, HeroRewardArgs } from "../assets/scripts/features/reward/ui/HeroRewardView";
+import { HeroRewardView } from "../assets/scripts/features/reward/ui/HeroRewardView";
 
 /** 当前Bundle真实定位，不保存资源存在性清单。 */
 const { resolveBundleFile } = require(process.cwd() + "/tools/bundle-paths.cjs");

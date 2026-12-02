@@ -9,27 +9,8 @@ import { Protocol, type ProtocolName } from "../../platform/Protocol";
 import { ProtocolRouter } from "../../platform/ProtocolRouter";
 import type { AccountOperations } from "../account/AccountOperations";
 import { BagItemCatalog } from "../bag/utils/BagItemCatalog";
-
-/** 发给服务端的实际操作，单槽提交选择时的原宝石配置。 */
-type JewelRequest =
-    { action: "EQUIP"; heroId: string; itemId: number; slot: number; expectedItemId?: number }
-    | { action: "UNEQUIP"; heroId: string; slot: number; expectedItemId: number }
-    | { action: "EQUIP_ALL" | "UNEQUIP_ALL"; heroId: string }
-    | { action: "COMBINE"; itemId: number; count: number }
-    | { action: "COMBINE_ALL"; slot: number; expectedRevision?: number };
-
-/** 本次回执供按钮与提示使用；资产仍由统一快照持有。 */
-type JewelReceipt = JewelRequest & {
-    readonly changed: boolean;
-    readonly rewards: readonly { itemId: number; quantity: number }[];
-};
-
-declare module "../../framework/EventDispatcher" {
-    interface EventPayloads {
-        /** 宝石操作开始或失败时为空，成功时携带本次回执。 */
-        "hero-jewel:updated": JewelReceipt | undefined;
-    }
-}
+import type { JewelRequest, JewelReceipt } from "./data/HeroControllerData";
+import { HeroEvent } from "./utils/HeroEvent";
 
 export class HeroJewelController extends BaseController {
     /** 详情页、宝石选择和合成使用同一个宝石协议入口。 */
@@ -106,10 +87,10 @@ export class HeroJewelController extends BaseController {
             return;
         }
         this.waiting = true;
-        EventDispatcher.instance.emit("hero-jewel:updated", undefined);
+        EventDispatcher.instance.emit(HeroEvent.JewelUpdated, undefined);
         this.operations.send(this, Protocol.HERO_JEWEL_CHANGE, request, error => {
             this.waiting = false;
-            EventDispatcher.instance.emit("hero-jewel:updated", undefined);
+            EventDispatcher.instance.emit(HeroEvent.JewelUpdated, undefined);
             UIManager.instance.toast(error instanceof Error ? error.message : "宝石操作失败");
         }, value => {
             if (Object.entries(request).some(([key, expected]) => Reflect.get(value as object, key) !== expected)) {
@@ -121,7 +102,7 @@ export class HeroJewelController extends BaseController {
     /** 显示实际结果，重复请求或库存变化从新版快照恢复。 */
     private onChanged(receipt: JewelReceipt): void {
         this.waiting = false;
-        EventDispatcher.instance.emit("hero-jewel:updated", receipt);
+        EventDispatcher.instance.emit(HeroEvent.JewelUpdated, receipt);
         const combining = receipt.action === "COMBINE" || receipt.action === "COMBINE_ALL";
         if (!receipt.changed) {
             UIManager.instance.toast(combining ? "没有可合成的宝石" : "当前宝石无需调整");

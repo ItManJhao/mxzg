@@ -15,7 +15,7 @@ import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { HeroRosterEvent } from "../utils/HeroRosterEvent";
 import { HeroRosterModel } from "../HeroRosterModel";
 import { HeroRosterController } from "../HeroRosterController";
-import type { OwnedHero } from "../data/HeroSnapshotUtils";
+import type { OwnedHeroData } from "../data/HeroSnapshotData";
 import { HeroEquipmentController } from "../HeroEquipmentController";
 import { HeroArtifactController } from "../HeroArtifactController";
 import { HeroLevelController } from "../HeroLevelController";
@@ -46,6 +46,7 @@ import { EquipmentInfoView } from "../../bag/ui/EquipmentInfoView";
 import { ConfirmView } from "../../common/ui/ConfirmView";
 import { HeroGrowthPanel } from "./HeroGrowthPanel";
 import { HeroArtifactView } from "./HeroArtifactView";
+import { HeroEvent } from "../utils/HeroEvent";
 
 /** 名称与形态来自当前模板和权威名册，用于切换同一个立绘挂点。 */
 interface HeroPortraitData {
@@ -53,7 +54,7 @@ interface HeroPortraitData {
     readonly name: string;
     readonly level: number;
     readonly star?: number;
-    readonly evolution?: OwnedHero["evolution"];
+    readonly evolution?: OwnedHeroData["evolution"];
 }
 
 /** 当前英雄及进入详情时的筛选顺序，持久数据仍由名册读取。 */
@@ -258,7 +259,7 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
         EventDispatcher.instance.on(HeroLevelEvent.Updated, this, this.onUpgradeChanged);
         EventDispatcher.instance.on(BagEvent.BagUpdate, this, this.refreshEquipmentActions);
         EventDispatcher.instance.on(BagEvent.BagUpdate, this, this.refreshArtifactSlots);
-        EventDispatcher.instance.on("hero-equipment:updated", this, this.onEquipmentChanged);
+        EventDispatcher.instance.on(HeroEvent.EquipmentUpdated, this, this.onEquipmentChanged);
         this.listenDetail(this.previousHeroButton, () => this.moveHero(-1));
         this.listenDetail(this.nextHeroButton, () => this.moveHero(1));
         this.listenDetail(this.equipAllButton, () => HeroEquipmentController.instance.changeAll(this.selectedId, true));
@@ -302,7 +303,7 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
     }
 
     /** 返回当前选中英雄的权威快照条目。 */
-    private currentHero(): OwnedHero | undefined {
+    private currentHero(): OwnedHeroData | undefined {
         return HeroRosterModel.instance.snapshot.heroes.find(row => row.id === this.selectedId);
     }
 
@@ -368,7 +369,7 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
     }
 
     /** 按当前英雄更新页签、权威数据派生的提醒和符文，再填入当前内容。 */
-    private refreshGrowthTabs(hero: OwnedHero): void {
+    private refreshGrowthTabs(hero: OwnedHeroData): void {
         if (!this.growthTabs.length) {
             return;
         }
@@ -569,7 +570,7 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
     }
 
     /** 按旧版星级展示可见强化印记，已达到的阶级使用亮色。 */
-    private refreshStageMarks(hero: OwnedHero): void {
+    private refreshStageMarks(hero: OwnedHeroData): void {
         const stage = hero.stage;
         if (this.stageLabel) {
             this.stageLabel.string = stage === undefined ? "强化待同步" : "强化：";
@@ -584,7 +585,7 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
     }
 
     /** 已学技能展示数字角标，图标沿用当前帧直至新版资源就绪。 */
-    private refreshSkills(hero: OwnedHero, version: number): void {
+    private refreshSkills(hero: OwnedHeroData, version: number): void {
         if (!this.skillIcons.length) {
             return;
         }
@@ -614,7 +615,7 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
     }
 
     /** 显示真实星级、职业、个人战力以及当前名册顺序的翻页状态。 */
-    private refreshHeader(hero: OwnedHero): void {
+    private refreshHeader(hero: OwnedHeroData): void {
         const config = GameConfig.instance;
         const occupation = config.getConfig(GConfig.HeroType, hero.templateId)?.occupation;
         if (this.professionLabel) {
@@ -795,7 +796,7 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
     }
 
     /** 从统一名册绘制装备槽和品质框，由资源管理器在新帧就绪时替换当前帧。 */
-    private refreshEquipment(hero: OwnedHero, version: number): void {
+    private refreshEquipment(hero: OwnedHeroData, version: number): void {
         if (!this.equipmentIcons.length) {
             return;
         }

@@ -1,6 +1,4 @@
-/** 战斗数字字体工具：为战报现有的普攻、技能和治疗选择旧版字体。 */
-export type BattleNumberKind = "dmg" | "skill" | "heal";
-
+import type { BattleNumberKind } from "../data/BattleUtilityData";
 /** 计算字体路径与可绘制文字，不持有加载缓存或动画状态。 */
 export class BattleNumberUtils {
     /** 纯工具类不创建实例。 */

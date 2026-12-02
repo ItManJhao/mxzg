@@ -1,6 +1,8 @@
 /** 主线挂机主页：静态底板保存关卡、四项收益及三个正式入口，挑战交给页内战场。
  * 挂机显示服务器下发的累计与基础收益，首通结算关闭后对比新旧收益。领取成功后本页播放收取效果。
  * 页面关闭取消显示但保留服务端待结算状态，奖励到账与通用反馈由应用处理。 */
+import { chapterIdleIncomeIds, type ChapterBackgroundPlan } from "../data/BattleUtilityData";
+import type { IIdleChestAnimation } from "../data/BattleViewData";
 import { _decorator, AudioClip, AudioSource, Button, Label, Node, Sprite, SpriteFrame, Tween, UIOpacity, UITransform, sp, tween } from "cc";
 import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { BaseView } from "../../../framework/ui/BaseView";
@@ -11,7 +13,7 @@ import { RedDotBinding } from "../../../framework/ui/RedDotBinding";
 import { MainChapterController } from "../MainChapterController";
 import { MainChapterSession } from "../MainChapterSession";
 import { MainChapterModel } from "../MainChapterModel";
-import type { IdleClaimConfirmation, IdleClaimReceipt } from "../data/MainChapterIdleClaimData";
+import type { IdleClaimConfirmationData, IdleClaimReceipt } from "../data/MainChapterIdleClaimData";
 
 import { BattleReplayPreview } from "./BattleReplayPreview";
 import { MainChapterHeroTalk } from "./MainChapterHeroTalk";
@@ -25,7 +27,7 @@ import { ServerClock } from "../../../core/ServerClock";
 import { IdleChestUtils } from "../utils/IdleChestUtils";
 import { BattleSpineService } from "./BattleSpineService";
 import { MainChapterIdleResources } from "./MainChapterIdleResources";
-import { MainChapterIdleChest, IdleChestAnimation } from "./MainChapterIdleChest";
+import { MainChapterIdleChest } from "./MainChapterIdleChest";
 import { MainChapterMilestoneCard } from "./MainChapterMilestoneCard";
 import { ChapterClearRewardView } from "./ChapterClearRewardView";
 import { ChapterRewardInfoView } from "./ChapterRewardInfoView";
@@ -35,8 +37,8 @@ import { ResourceAssetsUtils } from "../../../framework/assets/ResourceAssetsUti
 import type { AssetScope } from "../../../framework/assets/ResourceAssetsUtils";
 import { GameConfig } from "../../../config/GameConfig";
 import { ChapterBackgroundUtils } from "../utils/ChapterBackgroundUtils";
-import type { ChapterBackgroundPlan } from "../utils/ChapterBackgroundUtils";
-import { ChapterRewardInfoUtils, chapterIdleIncomeIds } from "../utils/ChapterRewardInfoUtils";
+import { ChapterRewardInfoUtils } from "../utils/ChapterRewardInfoUtils";
+import { MainChapterEvent } from "../utils/MainChapterEvent";
 
 const { ccclass, property } = _decorator;
 
@@ -223,7 +225,7 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
                 return null;
             }
             const skeleton = this.idleChestHost.getComponent(sp.Skeleton);
-            return skeleton?.skeletonData ? skeleton as IdleChestAnimation : null;
+            return skeleton?.skeletonData ? skeleton as IIdleChestAnimation : null;
         });
         BattleSpineService.instance.mountNamedSpine(this.idleChestHost, "res-block", "normal-1", {
             onReady: () => {
@@ -232,8 +234,8 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
                 }
             },
         });
-        this.onEvent(MainChapterController.Updated, this.render);
-        this.onEvent("main-chapter.idle-collection", this.onIdleCollection);
+        this.onEvent(MainChapterEvent.Updated, this.render);
+        this.onEvent(MainChapterEvent.IdleCollection, this.onIdleCollection);
         this.render();
         void MainChapterController.instance.recoverPendingOnEntry().catch(error => {
             if (!this.closed) {
@@ -551,7 +553,7 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
     }
 
     /** 收到本次领取的即时回包后，只在发起领取的页面显示期内播放。 */
-    private onIdleCollection(confirmation: IdleClaimConfirmation): void {
+    private onIdleCollection(confirmation: IdleClaimConfirmationData): void {
         if (this.closed || confirmation.presentationContext !== this.idleCollectionToken) {
             return;
         }

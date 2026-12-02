@@ -1,3 +1,4 @@
+import type { IdleResourceFlightSpecData } from "../data/BattleUtilityData";
 /** 挂机宝箱显示与收取表现的纯计算，由主线页面传入服务器当前时间。
  * 不发送领取请求、不计算奖励或修改持久起点；取整、四档和显示门槛沿用旧BattlePanelLayer。 */
 export class IdleChestUtils {
@@ -53,7 +54,7 @@ export class IdleChestUtils {
     }
 
     /** 只生成旧版飞行表现参数；随机数取[0,1)，不用于掉落、资产或权威战报。 */
-    public static flights(random: () => number = Math.random): readonly IdleResourceFlightSpec[] {
+    public static flights(random: () => number = Math.random): readonly IdleResourceFlightSpecData[] {
         const integer = (minimum: number, maximum: number) => minimum + Math.floor(random() * (maximum - minimum + 1));
         const count = integer(8, 12);
         return Array.from({ length: count }, () => ({
@@ -76,20 +77,4 @@ export class IdleChestUtils {
     public static showBubble(seconds: number): boolean {
         return seconds > 600;
     }
-}
-
-/** 一个临时资源图标的视觉参数，不包含物品数量或任何奖励结果。 */
-export interface IdleResourceFlightSpec {
-    /** 四种旧资源图片的下标，0至3。 */
-    readonly icon: number;
-    /** 旧随机叠放顺序，1000至10000，仅影响图标遮挡。 */
-    readonly order: number;
-    /** 起始缩放，0.605至0.8，结束时为0.6。 */
-    readonly scale: number;
-    /** 相对死亡点的横向偏移，设计像素。 */
-    readonly x: number;
-    /** 相对死亡点的纵向偏移，设计像素。 */
-    readonly y: number;
-    /** 缩放用时，秒；飞行动作始终为1秒。 */
-    readonly scaleSeconds: number;
 }

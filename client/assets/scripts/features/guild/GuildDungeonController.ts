@@ -17,12 +17,7 @@ import { BattleReplayUtils } from "../battle/utils/BattleReplayUtils";
 import type { FormationSaveRequest } from "../hero/data/FormationData";
 import { GuildDungeonModel } from "./GuildDungeonModel";
 import { GuildModel } from "./GuildModel";
-
-declare module "../../framework/EventDispatcher" {
-    interface EventPayloads {
-        "guild.dungeon.updated": void;
-    }
-}
+import { GuildEvent } from "./utils/GuildEvent";
 
 /** 持久写入命令及发起时的公会上下文，重连重发时沿用原字段。 */
 type GuildDungeonWrite = {
@@ -217,7 +212,7 @@ export class GuildDungeonController extends BaseController {
             return;
         }
         this.assetRecoveryNeeded = false;
-        this.emit("guild.dungeon.updated", undefined);
+        this.emit(GuildEvent.DungeonUpdated, undefined);
         void this.operations.refreshSnapshot().then(() => {
             if (this.awaitingAssets === playback) {
                 this.scheduleAssetRecovery();
@@ -225,7 +220,7 @@ export class GuildDungeonController extends BaseController {
         }, error => {
             if (this.awaitingAssets === playback) {
                 this.assetRecoveryNeeded = true;
-                this.emit("guild.dungeon.updated", undefined);
+                this.emit(GuildEvent.DungeonUpdated, undefined);
                 if (this.visibleGuild) {
                     UIManager.instance.toast(error instanceof Error ? error.message : "公会副本结算同步失败");
                 }
@@ -324,7 +319,7 @@ export class GuildDungeonController extends BaseController {
         if (!this.operations || !this.isInitialized || !this.requests.begin()) {
             return;
         }
-        this.emit("guild.dungeon.updated", undefined);
+        this.emit(GuildEvent.DungeonUpdated, undefined);
         void this.operations.deliver(protocol, body, frame => ProtocolRouter.instance.dispatch(this, frame),
             error => this.onFailure(error));
     }
@@ -416,7 +411,7 @@ export class GuildDungeonController extends BaseController {
         this.assetWaitTimer = setTimeout(() => {
             this.assetWaitTimer = null;
             this.assetRecoveryNeeded = true;
-            this.emit("guild.dungeon.updated", undefined);
+            this.emit(GuildEvent.DungeonUpdated, undefined);
         }, ASSET_RECOVERY_DELAY);
     }
 
@@ -440,7 +435,7 @@ export class GuildDungeonController extends BaseController {
         this.formationSaved = null;
         this.purchased = null;
         display?.();
-        this.emit("guild.dungeon.updated", undefined);
+        this.emit(GuildEvent.DungeonUpdated, undefined);
         done?.(success);
         if (refresh && !this.busy) {
             this.refreshVisible();
@@ -460,7 +455,7 @@ export class GuildDungeonController extends BaseController {
         const pending = this.requests.pending !== null;
         if (error instanceof SocketFailure && error.interrupted) {
             this.requests.fail(pending, true);
-            this.emit("guild.dungeon.updated", undefined);
+            this.emit(GuildEvent.DungeonUpdated, undefined);
         } else {
             if (pending && this.visibleGuild) {
                 this.refreshQueued = true;

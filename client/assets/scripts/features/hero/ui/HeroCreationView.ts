@@ -2,6 +2,10 @@
  * 创造法阵的配方、试览和备料页。沿旧版在这里挑选本体与素材，
  * 实际消耗和结果交给 HeroStarController，名册和库存始终由服务端快照刷新。
  */
+import type { ISpineActor } from "../../battle/data/BattleViewData";
+import type { HeroStarMaterialsData, HeroStarReceipt } from "../data/HeroControllerData";
+import type { HeroCreationOption, HeroStarMaterialRow } from "../data/HeroUtilityData";
+import type { HeroCreationArgs, HeroGrowthChoice } from "../data/HeroViewData";
 import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
@@ -16,25 +20,21 @@ import { UIRegistry } from "../../../framework/ui/UIRegistry";
 import { BagModel } from "../../bag/BagModel";
 import { BagEvent } from "../../bag/utils/BagEvent";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
-import { BattleSpineService, type SpineActor } from "../../battle/ui/BattleSpineService";
+import { BattleSpineService } from "../../battle/ui/BattleSpineService";
 import { ConfirmView } from "../../common/ui/ConfirmView";
-import type { OwnedHero } from "../data/HeroSnapshotUtils";
+import type { OwnedHeroData } from "../data/HeroSnapshotData";
 import { HeroRosterModel } from "../HeroRosterModel";
-import { HeroStarController, type HeroStarMaterials, type HeroStarReceipt } from "../HeroStarController";
+import { HeroStarController } from "../HeroStarController";
 import { HeroCatalog } from "../utils/HeroCatalog";
-import { HeroCreationUtils, type HeroCreationOption } from "../utils/HeroCreationUtils";
+import { HeroCreationUtils } from "../utils/HeroCreationUtils";
 import { HeroGrowthDisplayUtils } from "../utils/HeroGrowthDisplayUtils";
 import { HeroRosterEvent } from "../utils/HeroRosterEvent";
 import { HeroSkillUtils } from "../utils/HeroSkillUtils";
-import { HeroStarUtils, type HeroStarMaterialRow } from "../utils/HeroStarUtils";
-import { HeroGrowthPickerView, type HeroGrowthChoice } from "./HeroGrowthPickerView";
+import { HeroStarUtils } from "../utils/HeroStarUtils";
+import { HeroGrowthPickerView } from "./HeroGrowthPickerView";
 import { HeroCreationCellView } from "./HeroCreationCellView";
 import { HeroSkillView } from "./HeroSkillView";
-
-/** 可从英雄详情预选当前模板，主城入口沿配置列表默认顺序打开。 */
-export interface HeroCreationArgs {
-    readonly templateId?: number;
-}
+import { HeroEvent } from "../utils/HeroEvent";
 
 const { ccclass, property } = _decorator;
 
@@ -115,17 +115,17 @@ export class HeroCreationView extends BaseView<HeroCreationArgs> {
     /** 本次配方选中的真实本体，切换配方和关闭时清空。 */
     private baseId: string | undefined;
     /** 材料行的本地选择，成功、切换配方和关闭时清空。 */
-    private materials: HeroStarMaterials[] = [];
+    private materials: HeroStarMaterialsData[] = [];
     /** 该窗口导出的配方展示，基于当前名册和库存刷新。 */
     private options: readonly HeroCreationOption[] = [];
     /** 当前模型演员，由该窗口独占，切换和关闭时销毁释放。 */
-    private actor: SpineActor | null = null;
+    private actor: ISpineActor | null = null;
     /** 模型当前对应模板，避免名册刷新重复加载骨架。 */
     private actorTemplate = 0;
     /** 当前窗口主动发起的本体编号，匹配升星回执后交给结果区。 */
     private submittedId: string | undefined;
     /** 发送时当前真实本体的基础属性，成功或关窗后释放。 */
-    private beforeStats: OwnedHero["baseStats"];
+    private beforeStats: OwnedHeroData["baseStats"];
     /** 已收真实结果，等待匹配的名册快照再显示，完成后清空。 */
     private result: HeroStarReceipt | undefined;
 
@@ -158,7 +158,7 @@ export class HeroCreationView extends BaseView<HeroCreationArgs> {
             this.bindActions();
             this.onEvent(HeroRosterEvent.Updated, this.refresh);
             this.onEvent(BagEvent.BagUpdate, this.refresh);
-            this.onEvent(HeroStarController.Updated, this.onUpgrade);
+            this.onEvent(HeroEvent.StarUpdated, this.onUpgrade);
             this.bindPanelScale(this.panel!, 0.98, 0.91);
         }
         this.refresh();
@@ -293,7 +293,7 @@ export class HeroCreationView extends BaseView<HeroCreationArgs> {
     }
 
     /** 绘制四个实际配方座位，使用模板、替代或通配图标。 */
-    private renderMaterials(option: HeroCreationOption, roster: readonly OwnedHero[]): void {
+    private renderMaterials(option: HeroCreationOption, roster: readonly OwnedHeroData[]): void {
         const primary = roster.find(hero => hero.id === this.baseId);
         this.renderSlot(0, option.face.name, option.face.icon, primary ? 1 : 0, 1,
             HeroCreationUtils.bases(option.face.templateId, option.recipe.fromStar, roster, this.used()).length > 0);
@@ -340,7 +340,7 @@ export class HeroCreationView extends BaseView<HeroCreationArgs> {
     }
 
     /** 未选择的行按空材料草稿显示，首次选择之后才保存。 */
-    private selection(row: HeroStarMaterialRow): HeroStarMaterials {
+    private selection(row: HeroStarMaterialRow): HeroStarMaterialsData {
         return this.materials.find(choice => choice.row === row.row)
             ?? { row: row.row, heroIds: [], useReplacement: false };
     }
@@ -501,7 +501,7 @@ export class HeroCreationView extends BaseView<HeroCreationArgs> {
     }
 
     /** 回执和同一英雄的新星级同时到达才确认结果，避免把旧快照误作成功。 */
-    private showResult(roster: readonly OwnedHero[]): void {
+    private showResult(roster: readonly OwnedHeroData[]): void {
         const result = this.result;
         const hero = result && roster.find(value => value.id === result.heroId && value.star === result.toStar);
         if (result && hero) {

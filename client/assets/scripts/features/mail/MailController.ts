@@ -11,6 +11,7 @@ import type { AccountOperations } from "../account/AccountOperations";
 import type { RewardNotice } from "../reward/data/RewardNoticeData";
 import type { MailAction, MailboxReceipt, MailboxState } from "./data/MailData";
 import { MailModel } from "./MailModel";
+import { MailEvent } from "./utils/MailEvent";
 
 /** 回包未到时保留领取参数，重连后按原编号恢复奖励。 */
 interface MailRequest {
@@ -106,12 +107,12 @@ export class MailController extends BaseController {
         switch (protocol) {
             case Protocol.MAIL_LIST:
                 MailModel.instance.update(payload as MailboxState);
-                this.emit("mail.updated", undefined);
+                this.emit(MailEvent.Updated, undefined);
                 break;
             case Protocol.MAIL_CHANGE: {
                 const receipt = payload as MailboxReceipt;
                 MailModel.instance.update(receipt.state, receipt.detail);
-                this.emit("mail.updated", undefined);
+                this.emit(MailEvent.Updated, undefined);
                 if (receipt.notice) {
                     this.restoreReward?.(receipt.notice);
                 }
@@ -137,7 +138,7 @@ export class MailController extends BaseController {
         this.active = null;
         this.interruptedClaim = null;
         MailModel.instance.reset();
-        this.emit("mail.updated", undefined);
+        this.emit(MailEvent.Updated, undefined);
     }
 
     /** 场景回收时解除连接和统一奖励引用。 */
@@ -194,7 +195,7 @@ export class MailController extends BaseController {
         }
         this.active = requestId;
         let accepted = false;
-        this.emit("mail.updated", undefined);
+        this.emit(MailEvent.Updated, undefined);
         try {
             await this.operations.deliver(Protocol.MAIL_CHANGE, request, frame => {
                 if (this.active !== requestId) {
@@ -223,7 +224,7 @@ export class MailController extends BaseController {
         } finally {
             if (this.active === requestId) {
                 this.active = null;
-                this.emit("mail.updated", undefined);
+                this.emit(MailEvent.Updated, undefined);
                 this.refreshIfNeeded();
             }
         }

@@ -2,26 +2,13 @@
  * 创造法阵读取原英雄模板的初始升星配方，并投影备料进度和结果属性预览。
  * 英雄和库存均来自既有 Model，实际合成沿用升星协议和服务端事务。
  */
+import type { HeroCreationOption, HeroStarRecipeData, HeroTemplateFaceData } from "../data/HeroUtilityData";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
-import type { OwnedHero } from "../data/HeroSnapshotUtils";
-import { HeroCatalog, type HeroTemplateFace } from "./HeroCatalog";
-import { HeroStarUtils, type HeroStarRecipe } from "./HeroStarUtils";
-
-/** 单个可在法阵选中的初始英雄配方和当前名册的备料进度。 */
-export interface HeroCreationOption {
-    /** 英雄配置标识和展示图标。 */
-    readonly face: HeroTemplateFace;
-    /** 原配方，包含星级及逐行消耗。 */
-    readonly recipe: HeroStarRecipe;
-    /** 能在各行分配到的当前英雄和替代道具总数，包含本体。 */
-    readonly available: number;
-    /** 完成配方所需的英雄总量，包含本体。 */
-    readonly required: number;
-    /** 本体、材料和固定费用都已齐备。 */
-    readonly ready: boolean;
-}
+import type { OwnedHeroData } from "../data/HeroSnapshotData";
+import { HeroCatalog } from "./HeroCatalog";
+import { HeroStarUtils } from "./HeroStarUtils";
 
 /** 旧客户端的下一级模板预览，仅供显示，不交给名册或作为升星结果。 */
 interface HeroCreationPreview {
@@ -42,13 +29,13 @@ export class HeroCreationUtils {
     private constructor() {}
 
     /** 旧法阵允许任意未被其他行选中的同模板、同初始星级实例作为本体，升星后保留其等级和装备。 */
-    public static bases(templateId: number, star: number, roster: readonly OwnedHero[],
-        used: readonly string[]): readonly OwnedHero[] {
+    public static bases(templateId: number, star: number, roster: readonly OwnedHeroData[],
+        used: readonly string[]): readonly OwnedHeroData[] {
         return roster.filter(hero => hero.templateId === templateId && hero.star === star && !used.includes(hero.id));
     }
 
     /** 只列 kind 1 且有基础升星配方的模板，按已齐料、备料数、初始星级和模板编号排列。 */
-    public static options(roster: readonly OwnedHero[], quantity: (itemId: number) => number,
+    public static options(roster: readonly OwnedHeroData[], quantity: (itemId: number) => number,
         config = GameConfig.instance): HeroCreationOption[] {
         const options: HeroCreationOption[] = [];
         for (const template of config.getConfig(GConfig.HeroType)) {
@@ -106,7 +93,7 @@ export class HeroCreationUtils {
     }
 
     /** 显示确认时的真实固定费用和各行替代缺口，同一消耗品合并核算。 */
-    public static payable(recipe: HeroStarRecipe, rows: readonly { row: number; heroIds: readonly string[];
+    public static payable(recipe: HeroStarRecipeData, rows: readonly { row: number; heroIds: readonly string[];
         useReplacement: boolean }[], quantity: (itemId: number) => number): boolean {
         const costs = new Map(recipe.costs.map(cost => [cost.itemId, cost.quantity]));
         for (const requirement of recipe.rows) {
@@ -125,7 +112,7 @@ export class HeroCreationUtils {
     }
 
     /** 固定费用显示原物品名及当前持有量，材料替代道具在对应格显示。 */
-    public static costText(recipe: HeroStarRecipe, quantity: (itemId: number) => number): string {
+    public static costText(recipe: HeroStarRecipeData, quantity: (itemId: number) => number): string {
         return recipe.costs.map(cost => {
             const face = BagItemCatalog.face(cost.itemId, 1);
             return `${face.title} ${quantity(cost.itemId)}/${cost.quantity}`;

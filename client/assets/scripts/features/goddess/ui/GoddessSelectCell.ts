@@ -2,6 +2,7 @@
  * 女神布阵选择列表的一行。复用原版技能横幅，按服务器拥有状态显示可选、已选或解锁门槛。
  * 滚动列表复用节点时重设回调，按钮仅把操作交回窗口，不保存阵容或培养状态。
  */
+import type { GoddessListEntry } from "../data/GoddessViewData";
 import { _decorator, Button, Component, Label, Sprite } from "cc";
 import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { ResManager } from "../../../framework/assets/ResManager";
@@ -9,9 +10,6 @@ import type { GoddessState } from "../../../platform/Protocol";
 import { GoddessPresentationUtils } from "../utils/GoddessPresentationUtils";
 
 const { ccclass, property } = _decorator;
-
-/** 女神列表使用服务器目录条目的完整状态。 */
-export type GoddessListEntry = GoddessState["goddesses"][number];
 
 @ccclass("GoddessSelectCell")
 export class GoddessSelectCell extends Component {

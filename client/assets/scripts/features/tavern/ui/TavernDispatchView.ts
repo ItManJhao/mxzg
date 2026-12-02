@@ -14,7 +14,7 @@ import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
 import type { TavernDispatchState, TavernDispatchTask } from "../../../platform/Protocol";
 import { BagModel } from "../../bag/BagModel";
-import type { BagFace } from "../../bag/data/BagItemDataUtils";
+import type { BagFaceData } from "../../bag/data/BagItemData";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagEvent } from "../../bag/utils/BagEvent";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
@@ -24,6 +24,7 @@ import { TavernDispatchController } from "../TavernDispatchController";
 import { TavernDispatchModel } from "../TavernDispatchModel";
 import { TavernDispatchCell } from "./TavernDispatchCell";
 import { TavernDispatchPickerView } from "./TavernDispatchPickerView";
+import { TavernEvent } from "../utils/TavernEvent";
 
 const { ccclass, property } = _decorator;
 
@@ -85,7 +86,7 @@ export class TavernDispatchView extends BaseView {
         this.onClick(this.claimAllButton, () => TavernDispatchController.instance.claimAll());
 
         const repaint = this.createRefreshListener(this.render);
-        this.onEvent("tavern.dispatch.updated", repaint);
+        this.onEvent(TavernEvent.DispatchUpdated, repaint);
         this.onEvent(BagEvent.BagUpdate, repaint);
         this.bindPanelScale(this.panel!, 0.96, 0.9);
         this.schedule(this.updateTime, 1);
@@ -195,7 +196,7 @@ export class TavernDispatchView extends BaseView {
     }
 
     /** 在原任务卡上查看这项奖励的只读物品说明。 */
-    private inspectReward(face: BagFace): void {
+    private inspectReward(face: BagFaceData): void {
         void UIManager.instance.openChild(this, BagInfoView, { source: "description", face }).catch(() => {
             // 开窗失败由 UIManager 提示。
         });

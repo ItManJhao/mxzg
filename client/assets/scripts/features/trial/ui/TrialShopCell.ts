@@ -2,10 +2,10 @@
  * 试炼商店三列滚动货位，复用背包图标和碎片展示。
  * 价格及限购读本次真实报价，复用时替换查看与购买回调，销毁时解除绑定。
  */
+import type { MarketOffer } from "../../market/data/MarketModelData";
 import { _decorator, Button, Component, Label, Node, Sprite } from "cc";
 import { BagItemView } from "../../bag/ui/BagItemView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
-import type { MarketOffer } from "../../market/MarketModel";
 
 const { ccclass, property } = _decorator;
 

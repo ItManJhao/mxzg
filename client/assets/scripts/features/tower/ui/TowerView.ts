@@ -1,4 +1,6 @@
 /** 幻境之塔入口：楼层时间轴、奖励预览和出阵由塔状态驱动，战斗结果使用通用播放。 */
+import type { TowerFloorData, TowerReward, TowerState } from "../data/TowerModelData";
+import type { TowerFloorStatus } from "../data/TowerViewData";
 import { _decorator, AudioSource, Button, Label, Node, UITransform, Vec2 } from "cc";
 import { AudioPreferences } from "../../../config/AudioPreferences";
 import { ServerClock } from "../../../core/ServerClock";
@@ -16,13 +18,14 @@ import { SettledBattlePlayback } from "../../battle/ui/SettledBattlePlayback";
 import { ConfirmView } from "../../common/ui/ConfirmView";
 import { RulesView } from "../../common/ui/RulesView";
 import { HeroRosterModel } from "../../hero/HeroRosterModel";
-import type { MainFormation } from "../../hero/data/HeroSnapshotUtils";
+import type { MainFormation } from "../../hero/data/HeroSnapshotData";
 import { FormationView } from "../../hero/ui/FormationView";
 import { TowerController } from "../TowerController";
-import { TowerModel, type TowerFloor, type TowerReward, type TowerState } from "../TowerModel";
-import { TowerFloorCell, type TowerFloorStatus } from "./TowerFloorCell";
+import { TowerModel } from "../TowerModel";
+import { TowerFloorCell } from "./TowerFloorCell";
 import { TowerFloorDetailView } from "./TowerFloorDetailView";
 import { TowerMilestoneView } from "./TowerMilestoneView";
+import { TowerEvent } from "../utils/TowerEvent";
 
 const { ccclass, property } = _decorator;
 
@@ -103,7 +106,7 @@ export class TowerView extends BaseView {
         this.onClick(this.formationButton, () => this.openFormation());
         this.rewardButtons.forEach((button, index) => this.onClick(button, () => this.inspectReward(index)));
         this.bindScroll(this.floors, this.renderFloor, this.selectFloor);
-        this.onEvent("tower.updated", this.render);
+        this.onEvent(TowerEvent.Updated, this.render);
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
         this.schedule(this.updateTime, 1);
         AudioPreferences.playMusic(this.lobbyMusic);
@@ -173,14 +176,14 @@ export class TowerView extends BaseView {
     };
 
     /** 给右侧可复用层卡展示当前进度和服务器扫荡报价。 */
-    private renderFloor(node: Node, floor: TowerFloor): void {
+    private renderFloor(node: Node, floor: TowerFloorData): void {
         const state = TowerModel.instance.state!;
         node.getComponent(TowerFloorCell)!.render(floor, this.floorStatus(state, floor.floor),
             !TowerController.instance.busy, state.nextSweepCostDiamonds);
     }
 
     /** 当前最高已通关层打开扫荡确认，其余楼层打开守军详情。 */
-    private selectFloor(floor: TowerFloor): void {
+    private selectFloor(floor: TowerFloorData): void {
         const state = TowerModel.instance.state;
         if (!state || TowerController.instance.busy) {
             return;
@@ -278,7 +281,7 @@ export class TowerView extends BaseView {
     }
 
     /** 在独立详情窗查看守军与奖励，当前可挑战层才能前往出阵。 */
-    private inspectFloor(floor: TowerFloor): void {
+    private inspectFloor(floor: TowerFloorData): void {
         void UIManager.instance.openChild(this, TowerFloorDetailView, {
             floor,
             canChallenge: () => {

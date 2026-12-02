@@ -1,7 +1,7 @@
 /** 竞技场子窗口入口，沿用共享布阵和商店数量选择，业务保存仍由竞技场控制器负责。 */
 import type { BaseView } from "../../../framework/ui/BaseView";
 import { UIManager } from "../../../framework/ui/UIManager";
-import type { MainFormation } from "../../hero/data/HeroSnapshotUtils";
+import type { MainFormation } from "../../hero/data/HeroSnapshotData";
 import { HeroRosterModel } from "../../hero/HeroRosterModel";
 import { FormationView } from "../../hero/ui/FormationView";
 import { ArenaController } from "../ArenaController";

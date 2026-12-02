@@ -10,8 +10,9 @@ import { BagItemView } from "../../bag/ui/BagItemView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { MailController } from "../MailController";
 import { MailModel } from "../MailModel";
-import type { MailAttachment } from "../data/MailData";
-import { MailDisplayUtils } from "./MailDisplayUtils";
+import type { MailAttachmentData } from "../data/MailData";
+import { MailDisplayUtils } from "../utils/MailDisplayUtils";
+import { MailEvent } from "../utils/MailEvent";
 
 const { ccclass, property } = _decorator;
 
@@ -72,7 +73,7 @@ export class MailDetailView extends BaseView<MailDetailArgs> {
         this.onClick(this.claimButton!, this.claim);
         this.onClick(this.deleteButton!, this.delete);
         this.bindScroll(this.attachments!, this.paintAttachment, this.inspectAttachment);
-        this.onEvent("mail.updated", this.paint);
+        this.onEvent(MailEvent.Updated, this.paint);
         this.bindPanelScale(this.panel!);
         this.paint();
         void MailController.instance.open(args.id).then(loaded => {
@@ -121,7 +122,7 @@ export class MailDetailView extends BaseView<MailDetailArgs> {
     }
 
     /** 已领后将附件贴图变灰，同时保留用户可查询物品详情。 */
-    private paintAttachment(node: Node, attachment: MailAttachment): void {
+    private paintAttachment(node: Node, attachment: MailAttachmentData): void {
         const cell = node.getComponent(BagItemView)!;
         cell.show(attachment, false, BagItemCatalog.face(attachment.itemId, attachment.quantity));
         const claimed = this.currentId ? !!MailModel.instance.entryFor(this.currentId)?.claimed : false;
@@ -134,7 +135,7 @@ export class MailDetailView extends BaseView<MailDetailArgs> {
     }
 
     /** 复用通用物品说明窗口，显示原计划附件数量。 */
-    private inspectAttachment(attachment: MailAttachment): void {
+    private inspectAttachment(attachment: MailAttachmentData): void {
         void UIManager.instance.openChild(this, BagInfoView, {
             source: "description",
             face: BagItemCatalog.face(attachment.itemId, attachment.quantity),

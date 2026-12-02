@@ -2,11 +2,12 @@
  * 冒险点权威快照专项：校验角色投影、唯一Model深冻结和角色/背包的原子提交。
  * 全部使用内存状态及受控账号入口，不连接服务器、不从900401库存推断点数，也不打开玩家入口。
  */
+import type { RoleProfile } from "../assets/scripts/features/account/data/AccountModelData";
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { AssetStateBinding } from "../assets/scripts/app/remake/AssetStateBinding";
 import { AccountApi } from "../assets/scripts/features/account/AccountApi";
-import { AccountModel, type RoleProfile } from "../assets/scripts/features/account/AccountModel";
+import { AccountModel } from "../assets/scripts/features/account/AccountModel";
 import { RoleController } from "../assets/scripts/features/account/RoleController";
 import { BagController } from "../assets/scripts/features/bag/BagController";
 import { BagModel } from "../assets/scripts/features/bag/BagModel";

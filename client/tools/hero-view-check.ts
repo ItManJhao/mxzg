@@ -61,7 +61,7 @@ import { HeroRosterModel } from "../assets/scripts/features/hero/HeroRosterModel
 
 
 
-import type { OwnedHero } from "../assets/scripts/features/hero/data/HeroSnapshotUtils";
+import type { OwnedHeroData } from "../assets/scripts/features/hero/data/HeroSnapshotData";
 
 const root = process.cwd();
 
@@ -475,7 +475,7 @@ async function checkRemakeRoster(): Promise<void> {
   const service = new HeroRosterController(model);
   service.initialize();service.resetSession();
   /** 模拟已由应用验收的统一回包，不再模拟已删除的查询接口。 */
-  const sync=(heroes:OwnedHero[])=>service.onNotify(Protocol.STATE_CHANGED,{heroes,role:{},inventory:[],revision:1});
+  const sync=(heroes:OwnedHeroData[])=>service.onNotify(Protocol.STATE_CHANGED,{heroes,role:{},inventory:[],revision:1});
   const samples = [
     {id:"reserve",templateId:10101001,level:99,star:9,deployed:false},
     {id:"lower",templateId:10101001,level:1,star:3,deployed:true},
@@ -994,7 +994,7 @@ async function checkDetailIconContinuity(): Promise<void> {
         soulLevel: 0,
     };
     /** 将当前英雄的真实成长和装备投影交给名册入口。 */
-    const sync = (revision: number, current: OwnedHero): void => {
+    const sync = (revision: number, current: OwnedHeroData): void => {
         roster.onNotify(Protocol.STATE_CHANGED, { revision, heroes: [current, other] });
     };
     const root = new Node("HeroDetailIcons");

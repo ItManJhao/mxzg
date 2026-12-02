@@ -2,78 +2,18 @@
  * 英雄和进化图鉴的配置投影。供英雄列表与只读详情使用，历史解锁来自名册快照。
  * 等级、原始属性、技能和进化分支均按原客户端规则计算，不读写养成状态。
  */
+import type {
+    HeroIllustrationBranchData,
+    HeroIllustrationEntry,
+    HeroIllustrationPreview,
+    HeroSkillFaceData,
+} from "../data/HeroUtilityData";
 import { GConfig } from "../../../config/GConfig";
 import { ConfigUnavailable, GameConfig } from "../../../config/GameConfig";
 import { GameLog } from "../../../core/GameLog";
 import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
-import type { HeroIllustrationProgress, OwnedHero } from "../data/HeroSnapshotUtils";
-import { HeroSkillUtils, type HeroSkillFace } from "./HeroSkillUtils";
-
-/** 每个配置星级独立成格。同一模板可在图鉴出现多次。 */
-export interface HeroIllustrationEntry {
-    /** 英雄模板 ID，与角色拥有的实例无关。 */
-    readonly templateId: number;
-    /** 该格代表的原始星级。 */
-    readonly stars: number;
-    /** 该星级所能达到的等级上限。 */
-    readonly level: number;
-    /** 原五系元素编号，范围 1～5。 */
-    readonly elem: number;
-    /** 当前语言下的英雄名称。 */
-    readonly name: string;
-    /** 当前形态的列表头像资源路径。 */
-    readonly face: string | null;
-    /** 图鉴详情使用的形态模型编号，可用于骨骼回退。 */
-    readonly skinId: number;
-    /** 旧英雄配置职业编号，供详情选择标识。 */
-    readonly occupation: number;
-    /** 当前角色是否曾获得不低于本星级的实例。进化图鉴公开展示。 */
-    readonly unlocked: boolean;
-    /** 原版进化图鉴为每个可进化模板展示两个最高等级分支。 */
-    readonly evolutionBranches?: readonly HeroIllustrationBranch[];
-}
-
-/** 进化图鉴中的一条只读预览分支。 */
-export interface HeroIllustrationBranch {
-    /** 分支编号，1 为左，2 为右。 */
-    readonly type: number;
-    /** 本分支配置中的最高进化等级。 */
-    readonly level: number;
-    /** 进化小人和立绘共用的形态编号。 */
-    readonly fashionId: number;
-    /** 分支说明可使用的本地图标路径。 */
-    readonly icon: string | null;
-    /** 配置语言表给出的流派名。 */
-    readonly name: string;
-    /** 配置语言表给出的流派说明。 */
-    readonly description: string;
-    /** 被该分支强化的原技能 ID。 */
-    readonly oldSkillId: number;
-    /** 进化后技能配置 ID，可能和原 ID 相同。 */
-    readonly newSkillId: number;
-    /** 进化后技能的最高等级。 */
-    readonly newSkillLevel: number;
-    /** 累计属性，键为旧属性编号，值为定值或万分比。 */
-    readonly attributes: ReadonlyMap<number, number>;
-}
-
-/** 两种图鉴共用的四维基础属性和技能详情投影。 */
-export interface HeroIllustrationPreview {
-    /** 图鉴预览使用的最高强化阶段。 */
-    readonly stage: number;
-    /** 无装备、助战或被动叠加的攻击。 */
-    readonly attack: number;
-    /** 无装备、助战或被动叠加的生命。 */
-    readonly hp: number;
-    /** 无装备、助战或被动叠加的防御。 */
-    readonly defense: number;
-    /** 无装备、助战或被动叠加的速度。 */
-    readonly speed: number;
-    /** 当前星级和阶段的四槽普通英雄技能。 */
-    readonly skills: readonly HeroSkillFace[];
-    /** 进化图鉴对比分支生效前后的同一技能。 */
-    readonly evolutionSkills?: Readonly<{ before: HeroSkillFace; after: HeroSkillFace }>;
-}
+import type { HeroIllustrationProgress, OwnedHeroData } from "../data/HeroSnapshotData";
+import { HeroSkillUtils } from "./HeroSkillUtils";
 
 interface SkinRow {
     readonly type: number;
@@ -135,7 +75,7 @@ export class HeroIllustrationUtils {
     /** 使用历史最高星级，旧服务端未带字段时才读取当前名册作为可确认的下限。 */
     public static list(
         elem: number,
-        owned: readonly Pick<OwnedHero, "templateId" | "star">[] = [],
+        owned: readonly Pick<OwnedHeroData, "templateId" | "star">[] = [],
         progress?: readonly HeroIllustrationProgress[],
         config: GameConfig = GameConfig.instance,
     ): readonly HeroIllustrationEntry[] {
@@ -210,7 +150,7 @@ export class HeroIllustrationUtils {
     /** 计算图鉴四维，进化预览按原客户端先加定值再乘万分比的顺序应用分支。 */
     public static preview(
         entry: HeroIllustrationEntry,
-        branch?: HeroIllustrationBranch,
+        branch?: HeroIllustrationBranchData,
         config: GameConfig = GameConfig.instance,
     ): HeroIllustrationPreview | null {
         const legacy = this.legacyData(config);
@@ -267,7 +207,7 @@ export class HeroIllustrationUtils {
     }
 
     /** 从每分支的最高等级行保留原技能、累计属性与具体进化外观。 */
-    private static branch(row: EvolutionRow, config: GameConfig): HeroIllustrationBranch {
+    private static branch(row: EvolutionRow, config: GameConfig): HeroIllustrationBranchData {
         const attributes = new Map<number, number>();
         const values = JSON.parse(row.attr) as readonly Readonly<Record<string, number>>[];
         for (const value of values) {
@@ -286,7 +226,7 @@ export class HeroIllustrationUtils {
     /** 补充英雄的技能同样受强化阶段限制，唯一技能说明来源仍是原语言配置。 */
     private static legacySkills(
         template: PreviewTemplate, stage: number, stars: number, config: GameConfig, rows: readonly SkillRow[],
-    ): readonly HeroSkillFace[] {
+    ): readonly HeroSkillFaceData[] {
         const grade = config.requireConfig(GConfig.HeroUpgrade, stage);
         const rank = config.requireConfig(GConfig.HeroStar, stars);
         const levels = [rank.skill1, rank.skill2, rank.skill3, rank.skill4];
@@ -298,7 +238,7 @@ export class HeroIllustrationUtils {
     /** 用同等级技能行生成图鉴技能说明，缺少行或语言时保留不可点击的明确状态。 */
     private static skill(
         config: GameConfig, rows: readonly SkillRow[], slot: number, id: number, level: number,
-    ): HeroSkillFace {
+    ): HeroSkillFaceData {
         if (!id) {
             return { slot, id, level: 0, unlockStage: null, available: true, icon: null, name: "", description: "" };
         }

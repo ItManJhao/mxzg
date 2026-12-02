@@ -1,12 +1,14 @@
 /** 原竞技场战报弹窗。列表来自当前已认证竞技场状态，重播只读取冻结结果。 */
+import type { ArenaHistoryData } from "../data/ArenaModelData";
 import { _decorator, Button, UITransform } from "cc";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
 import { ArenaController } from "../ArenaController";
-import { ArenaModel, type ArenaHistory } from "../ArenaModel";
+import { ArenaModel } from "../ArenaModel";
 import { ArenaEntryCell } from "./ArenaEntryCell";
+import { ArenaEvent } from "../utils/ArenaEvent";
 
 const { ccclass, property } = _decorator;
 
@@ -33,7 +35,7 @@ export class ArenaHistoryView extends BaseView {
         this.entries!.validateBindings();
         const closeNode = this.closeButton!.node;
         this.onClick(closeNode, this.close);
-        this.onEvent("arena.updated", this.paint);
+        this.onEvent(ArenaEvent.Updated, this.paint);
         this.bindPanelScale(this.panel!);
         this.paint();
     }
@@ -41,7 +43,7 @@ export class ArenaHistoryView extends BaseView {
     /** 历史行选择后关闭此窗，保持下方竞技场负责播放。 */
     private paint(): void {
         const records = ArenaModel.instance.state?.history ?? [];
-        this.entries!.list.setData<ArenaHistory>(records, (node, record) => {
+        this.entries!.list.setData<ArenaHistoryData>(records, (node, record) => {
             node.getComponent(ArenaEntryCell)!.render(record, !ArenaController.instance.busy, () => {
                 if (!ArenaController.instance.busy) {
                     this.close();

@@ -1,10 +1,11 @@
 /**
  * 战斗开始前将原版位图字库持有在页面，命中时立即绘制。字库加载失败时按原色使用系统字。
  */
+import type { BattleNumberKind } from "../data/BattleUtilityData";
 import { BitmapFont, Color, Label, Node } from "cc";
 import { GameLog } from "../../../core/GameLog";
 import { ResourceAssetsUtils } from "../../../framework/assets/ResourceAssetsUtils";
-import { type BattleNumberKind, BattleNumberUtils } from "../utils/BattleNumberUtils";
+import { BattleNumberUtils } from "../utils/BattleNumberUtils";
 
 /** 原版数字字库的字号和行高均为 73 像素，弹跳缩放由飘字节点负责。 */
 const FONT_SIZE = 73;

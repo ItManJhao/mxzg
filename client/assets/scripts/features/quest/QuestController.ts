@@ -14,7 +14,8 @@ import { ProtocolRouter } from "../../platform/ProtocolRouter";
 import type { AccountOperations } from "../account/AccountOperations";
 import type { RewardNotice } from "../reward/data/RewardNoticeData";
 import { QuestModel } from "./QuestModel";
-import type { QuestCompletion, QuestSnapshot, QuestTab } from "./data/QuestState";
+import type { QuestCompletionData, QuestSnapshot, QuestTab } from "./data/QuestState";
+import { QuestEvent } from "./utils/QuestEvent";
 
 /** 领取回执与独立的权威快照，奖励通知依通用回执编号去重。 */
 interface QuestClaimReceipt {
@@ -103,9 +104,9 @@ export class QuestController extends BaseController {
                 break;
             }
             case Protocol.QUEST_CHANGED: {
-                const { completed } = payload as { completed: readonly QuestCompletion[] };
+                const { completed } = payload as { completed: readonly QuestCompletionData[] };
                 if (completed.length) {
-                    this.emit("quest.completed", completed);
+                    this.emit(QuestEvent.Completed, completed);
                 }
                 this.refresh();
                 break;
@@ -127,7 +128,7 @@ export class QuestController extends BaseController {
         this.claimRequest.reset();
         this.clearResetTimer();
         QuestModel.instance.update(null);
-        this.emit("quest.updated", undefined);
+        this.emit(QuestEvent.Updated, undefined);
     }
 
     /** 场景结束后释放通信和奖励依赖。 */
@@ -173,7 +174,7 @@ export class QuestController extends BaseController {
         }
         const requestId = RequestIdUtils.create();
         this.claimRequest.begin(requestId);
-        this.emit("quest.updated", undefined);
+        this.emit(QuestEvent.Updated, undefined);
         let completed = false;
         try {
             await this.operations.deliver(Protocol.QUEST_CLAIM, { requestId, kind, id, resetAt: snapshot.resetAt }, frame => {
@@ -193,7 +194,7 @@ export class QuestController extends BaseController {
         } finally {
             if (this.claimRequest.pending === requestId) {
                 this.claimRequest.complete();
-                this.emit("quest.updated", undefined);
+                this.emit(QuestEvent.Updated, undefined);
                 this.loadIfNeeded();
             }
         }
@@ -203,7 +204,7 @@ export class QuestController extends BaseController {
     /** 提交权威状态并以服务器时钟安排每日重置。 */
     private acceptSnapshot(snapshot: QuestSnapshot): void {
         QuestModel.instance.update(snapshot);
-        this.emit("quest.updated", undefined);
+        this.emit(QuestEvent.Updated, undefined);
         this.clearResetTimer();
         const now = ServerClock.instance.nowSeconds();
         if (this.ready && now !== null && snapshot.resetAt > now) {

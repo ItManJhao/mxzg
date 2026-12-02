@@ -2,10 +2,11 @@
  * 绑定 BattlePage 的技能横幅和飘字模板，显示真实血量变化与已生效的状态名称。
  * 临时飘字随动画结束移除，也由战场现有特效集合在停止播放时清理。
  */
+import type { BattleNumberKind } from "../data/BattleUtilityData";
+import type { BattleBuffTipStyle, BattlePresentMountData } from "../data/BattleViewData";
 import { BitmapFont, Color, instantiate, Label, Node, Sprite, SpriteFrame, TTFFont, tween, UIOpacity, UITransform } from "cc";
 import { PrefabLoader } from "../../../framework/assets/PrefabLoader";
 import { UiKitUtils } from "../../../framework/ui/UiKitUtils";
-import { BattleNumberKind } from "../utils/BattleNumberUtils";
 import { BattleNumberPaintUtils } from "./BattleNumberPaintUtils";
 import {
     BATTLE_FLOAT_ROOT_PATH,
@@ -13,28 +14,7 @@ import {
     BATTLE_SKILL_NAME_BANNER_PATH,
     BATTLE_SKILL_NAME_LABEL_PATH,
 } from "./BattlePrefabLayoutUtils";
-import { BATTLE_FLOAT_SECONDS, BattlePresentationUtils } from "./BattlePresentationUtils";
-
-export interface BattlePresentMount {
-    /** 受击数字的共用显示层，坐标由各目标实际位置换算。 */
-    floatRoot: Node;
-    /** 隐藏模板，每个命中从它独立创建一个数字。 */
-    floatTemplate: Node;
-    /** 本战场预载的字库，缺失项使用同色系统字。 */
-    numberFonts: ReadonlyMap<BattleNumberKind, BitmapFont>;
-    skillBanner: Node;
-    skillLabel: Node;
-}
-
-/** 已预载的旧状态飘字资源；整场共用，离场由战场资源域释放。 */
-export interface BattleBuffTipStyle {
-    /** 旧战斗的状态名称底板。 */
-    readonly background: SpriteFrame;
-    /** 旧状态飘字的中文字体。 */
-    readonly font: TTFFont;
-    /** 从游戏配置取得的一次动效时长，单位为战斗秒。 */
-    readonly seconds: number;
-}
+import { BATTLE_FLOAT_SECONDS, BattlePresentationUtils } from "../utils/BattlePresentationUtils";
 
 /** 战斗显示工具，绑定预制体静态挂点并播放临时飘字。 */
 export class BattlePresentViewUtils {
@@ -42,7 +22,7 @@ export class BattlePresentViewUtils {
     private constructor() {}
 
     /** 绑定预制体挂点，保持技能横幅与数字模板初始隐藏。 */
-    public static bindBattlePresent(root: Node): BattlePresentMount {
+    public static bindBattlePresent(root: Node): BattlePresentMountData {
         const floatRoot = PrefabLoader.requireNode(root, BATTLE_FLOAT_ROOT_PATH);
         const floatTemplate = PrefabLoader.requireNode(root, BATTLE_FLOAT_TEMPLATE_PATH);
         UiKitUtils.setText(floatTemplate, "");
@@ -62,7 +42,7 @@ export class BattlePresentViewUtils {
      * @param effects 本战场登记的临时特效，结束后按节点移除，退出时统一取消。
      */
     public static showHealthChange(
-        mount: BattlePresentMount,
+        mount: BattlePresentMountData,
         target: Node,
         height: number,
         hurt: number,
@@ -109,7 +89,7 @@ export class BattlePresentViewUtils {
      * @param speed 当前战斗播放倍率，临时节点和伤害数字共同由战场清理。
      */
     public static showBuffTip(
-        mount: BattlePresentMount,
+        mount: BattlePresentMountData,
         target: Node,
         text: string,
         color: Color,

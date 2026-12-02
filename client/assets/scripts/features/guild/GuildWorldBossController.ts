@@ -21,14 +21,7 @@ import { BattleReplayUtils } from "../battle/utils/BattleReplayUtils";
 import type { FormationSaveRequest } from "../hero/data/FormationData";
 import { GuildModel } from "./GuildModel";
 import { GuildWorldBossModel } from "./GuildWorldBossModel";
-
-declare module "../../framework/EventDispatcher" {
-    interface EventPayloads {
-        "guild.worldboss.updated": void;
-        /** 区服倒计时的权威窗口更新，主城仅刷新活动入口。 */
-        "guild.worldboss.schedule": void;
-    }
-}
+import { GuildEvent } from "./utils/GuildEvent";
 
 /** 同一次持久操作断线后使用完整原请求恢复。 */
 type WorldBossWrite = {
@@ -223,7 +216,7 @@ export class GuildWorldBossController extends BaseController {
         switch (name) {
             case Protocol.GUILD_WORLD_BOSS_SCHEDULE:
                 model.commitSchedule(data as GuildWorldBossSchedule);
-                this.emit("guild.worldboss.schedule", undefined);
+                this.emit(GuildEvent.WorldBossSchedule, undefined);
                 return;
             case Protocol.GUILD_WORLD_BOSS_INFO:
                 this.acceptState(data as GuildWorldBossState);
@@ -427,6 +420,6 @@ export class GuildWorldBossController extends BaseController {
 
     /** 统一通知当前页面读取已校验状态。 */
     private notifyViews(): void {
-        this.emit("guild.worldboss.updated", undefined);
+        this.emit(GuildEvent.WorldBossUpdated, undefined);
     }
 }

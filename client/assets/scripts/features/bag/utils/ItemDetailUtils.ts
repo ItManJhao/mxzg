@@ -3,69 +3,15 @@
  * 旧mode决定类型和按钮，库存上下文只决定入口是否可见；实际操作由View转交Controller，未恢复能力仍提示未开放。
  * 不保存玩家数量、期限、英雄或配置索引，不发请求；期限倒计时继续使用BagModel的真实服务器时间。
  */
+import type {
+    ItemDetailContext,
+    ItemDetailDisplay,
+    ItemPieceDisplay,
+    ItemPieceProgress,
+} from "../data/BagUtilityData";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig, ItemRow } from "../../../config/GConfig";
 import { GameLog } from "../../../core/GameLog";
-
-/** 旧英雄碎片格子的配置样式；数量和完成度由调用方传入当前库存。 */
-export interface ItemPieceDisplay {
-    /** 同源配置的1至5星，不以所在页签或物品名称猜测。 */
-    readonly star: number;
-    /** 合成所需真实碎片数，来源为item.use_value，不能套到mode9的英雄ID。 */
-    readonly required: number;
-}
-
-/** 页面根据真实打开来源提供的只读上下文，不是额外的玩家状态。 */
-export interface ItemDetailContext {
-    /** true表示当前库存详情；false表示产物或奖励的配置说明，不显示使用或分解。 */
-    readonly inventory: boolean;
-    /** 由现有HeroType检查item.idx减10000000是否命中，不为随机碎片伪造英雄。 */
-    readonly specificHero?: boolean;
-    /** true表示期限独立实例；旧期限详情只传配置ID，因此不能显示分解入口。 */
-    readonly timed?: boolean;
-}
-
-/** 已知范围的只读详情；不包含数量、期限或可执行的资产操作。 */
-export interface ItemDetailDisplay {
-    /** 源物品配置ID，供显示缺失追溯，不是库存实例ID。 */
-    readonly itemId: number;
-    /** 旧getPropType直接读取mode得到的类型全文，不使用place或type字段。 */
-    readonly typeLine: string;
-    /** 配置正文去除旧富文本标签并保留换行；缺失时明确标记，保留其余真实展示。 */
-    readonly description: string;
-    /** 保留旧font合法颜色和逐项换行的Cocos RichText正文，不携带图片、点击或其他可执行标记。 */
-    readonly richDescription: string;
-    /** true表示同源正文确实缺失，不能将缺失占位当作已恢复内容。 */
-    readonly missingDescription: boolean;
-    /** 非碎片为null；详情只显示星和角标，不显示库存完成度或数量。 */
-    readonly piece: ItemPieceDisplay | null;
-    /** 旧底部首按钮：具体英雄碎片显示详情，否则有真实来源时显示来源。 */
-    readonly bottomAction: "detail" | "source" | null;
-    /** 旧顶部来源图标仅在底部已经用于英雄详情且存在来源时显示。 */
-    readonly showSourceIcon: boolean;
-    /** 旧use_type大于0且从库存打开时显示，数量不足和等级不改变此可见条件。 */
-    readonly showUse: boolean;
-    /** 旧非期限库存表参数并且decomposition为1时显示，真实分解仍未开放。 */
-    readonly showDecompose: boolean;
-    /** 旧CCB的语言5327，不按使用类型自行改为合成或前往。 */
-    readonly useLabel: string;
-    /** 底部首按钮对应详情或来源文案；隐藏时保留来源文案不产生操作。 */
-    readonly detailLabel: string;
-    /** 旧CCB的语言3921，不混用其他模块的分解文案。 */
-    readonly decomposeLabel: string;
-}
-
-/** 背包格子的真实完成度；只作当前数量展示，不表示已经执行合成。 */
-export interface ItemPieceProgress {
-    /** 保留真实库存数，可超过合成需求。 */
-    readonly current: number;
-    /** 同源配置中的合成需求数。 */
-    readonly required: number;
-    /** 0至1的进度，超额库存仅将进度条截到1，不截文字。 */
-    readonly ratio: number;
-    /** 旧格子count/need_num文本，没有额外独立数量标签。 */
-    readonly text: string;
-}
 
 /** 无状态展示工具，不维护另一份图标、配置或库存清单。 */
 export class ItemDetailUtils {

@@ -1,5 +1,5 @@
 /** 主线阵容页面草稿与交互类型：不是资产Model，服务器确认状态仍归HeroRosterModel。 */
-import type { OwnedHero } from "./HeroSnapshotUtils";
+import type { OwnedHeroData } from "./HeroSnapshotData";
 
 /** 阵容草稿专用站位集合；保存协议由FormationController处理。 */
 export interface FormationDraft {
@@ -12,7 +12,7 @@ export interface FormationDraft {
 /** 页面草稿不是服务器资产；关闭即丢弃，保存后等待统一状态确认。 */
 export interface FormationState {
     /** 当前角色的真实实例名册。 */
-    heroes: readonly OwnedHero[];
+    heroes: readonly OwnedHeroData[];
     /** 基于服务器版本编辑的站位草稿。 */
     lineup: FormationDraft;
     /** true表示等待同步/保存，阻止修改草稿。 */

@@ -2,11 +2,11 @@
  * 宝箱收取轨道专项：受控骨骼端口检查旧队列参数、两秒保护、最新档恢复和页面关闭。
  * 动作集合读取现有原骨骼，测试不创建游戏页面、不联网、不改资产或玩家入口。
  */
+import type { IIdleChestAnimation } from "../assets/scripts/features/battle/data/BattleViewData";
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { GameLog } from "../assets/scripts/core/GameLog";
 import { MainChapterIdleChest } from "../assets/scripts/features/battle/ui/MainChapterIdleChest";
-import type { IdleChestAnimation } from "../assets/scripts/features/battle/ui/MainChapterIdleChest";
 
 /** 测试端口实际收到的一次轨道调用；没有额外的动画推进或资产副作用。 */
 interface Call {
@@ -23,7 +23,7 @@ interface Call {
 }
 
 /** 用现有动作集合模拟引擎端口，可显式注入失败，不提供第二套表现算法。 */
-class Animation implements IdleChestAnimation {
+class Animation implements IIdleChestAnimation {
     /** 每个实例有自己的真实动作集合，测试缺图不会影响其他案例。 */
     public readonly actions = new Set<string>(Object.keys(JSON.parse(readFileSync(
         "client/assets/bundles/resources/spine/res-block.json", "utf8")).animations));
@@ -352,7 +352,7 @@ try {
 
     check("无clear能力也可释放状态", () => {
         const animation = new Animation();
-        const port: IdleChestAnimation = {
+        const port: IIdleChestAnimation = {
             findAnimation: name => animation.findAnimation(name),
             setAnimation: (track, action, loop) => animation.setAnimation(track, action, loop),
             addAnimation: (track, action, loop, delay) => animation.addAnimation(track, action, loop, delay),

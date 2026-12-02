@@ -2,9 +2,10 @@
  * 铁匠铺宝石展示：将既有宝石配方和已提交背包快照转换成选项、素材槽及一键净产物。
  * 页面用这些数据展示确认窗，真实扣料与产物由英雄宝石服务结算。
  */
+import type { HeroJewelDefinition } from "../../hero/data/HeroUtilityData";
 import { GameConfig } from "../../../config/GameConfig";
-import type { BagItemData } from "../../bag/data/BagItemDataUtils";
-import { HeroJewelUtils, type HeroJewelDefinition } from "../../hero/utils/HeroJewelUtils";
+import type { BagItemData } from "../../bag/data/BagItemData";
+import { HeroJewelUtils } from "../../hero/utils/HeroJewelUtils";
 
 /** 单份配方独立素材槽的配置身份、需求和当前可填数量。 */
 interface SmithJewelMaterial {

@@ -16,21 +16,16 @@ import { BlackMarketModel } from "./BlackMarketModel";
 import {
     BLACK_MARKET_STALL,
     type BlackMarketOffer,
-    type BlackMarketPurchase,
+    type BlackMarketPurchaseData,
     type BlackMarketReceipt,
     type BlackMarketState,
 } from "./data/BlackMarketData";
-
-declare module "../../framework/EventDispatcher" {
-    interface EventPayloads {
-        "blackMarket.updated": undefined;
-    }
-}
+import { BlackMarketEvent } from "./utils/BlackMarketEvent";
 
 /** 唯一在途请求。购买中断时按原订单重放，之后重新读取当前货架。 */
 type BlackMarketOperation =
     | { readonly name: typeof Protocol.BLACK_MARKET_LIST; readonly body: { shopType: number } }
-    | { readonly name: typeof Protocol.BLACK_MARKET_BUY; readonly body: BlackMarketPurchase };
+    | { readonly name: typeof Protocol.BLACK_MARKET_BUY; readonly body: BlackMarketPurchaseData };
 
 export class BlackMarketController extends BaseController {
     /** 主城黑市页面共用的操作入口。 */
@@ -78,7 +73,7 @@ export class BlackMarketController extends BaseController {
         }
         this.visibleShopType = shopType;
         if (this.request.inFlight) {
-            this.emit("blackMarket.updated", undefined);
+            this.emit(BlackMarketEvent.Updated, undefined);
         }
         this.reloadVisible();
     }
@@ -179,7 +174,7 @@ export class BlackMarketController extends BaseController {
         if (!operation || !operations || !this.request.begin()) {
             return;
         }
-        this.emit("blackMarket.updated", undefined);
+        this.emit(BlackMarketEvent.Updated, undefined);
         void operations.deliver(operation.name, operation.body, frame => {
             if (this.request.pending !== operation) {
                 return;
@@ -207,7 +202,7 @@ export class BlackMarketController extends BaseController {
         if (!confirmCurrent && (target === null || target === state.shopType)) {
             BlackMarketModel.instance.replace(state);
         }
-        this.emit("blackMarket.updated", undefined);
+        this.emit(BlackMarketEvent.Updated, undefined);
         if (target !== null && (confirmCurrent || target !== state.shopType)) {
             this.reloadVisible();
         }
@@ -221,7 +216,7 @@ export class BlackMarketController extends BaseController {
         const interrupted = error instanceof SocketFailure && (error.interrupted
             || (operation.name === Protocol.BLACK_MARKET_BUY && error.code === "INVALID_MESSAGE"));
         this.request.fail(operation.name === Protocol.BLACK_MARKET_BUY, interrupted);
-        this.emit("blackMarket.updated", undefined);
+        this.emit(BlackMarketEvent.Updated, undefined);
         if (this.visibleShopType === null) {
             return;
         }

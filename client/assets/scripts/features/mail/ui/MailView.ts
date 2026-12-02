@@ -10,6 +10,7 @@ import { MailModel } from "../MailModel";
 import type { MailEntry } from "../data/MailData";
 import { MailCell } from "./MailCell";
 import { MailDetailView } from "./MailDetailView";
+import { MailEvent } from "../utils/MailEvent";
 
 const { ccclass, property } = _decorator;
 
@@ -52,7 +53,7 @@ export class MailView extends BaseView {
         this.onClick(this.deleteReadButton, this.deleteRead);
         this.onClick(this.claimAllButton, this.claimAll);
         this.bindScroll(this.list, this.paintCell, this.showDetail);
-        this.onEvent("mail.updated", this.paint);
+        this.onEvent(MailEvent.Updated, this.paint);
         this.bindPanelScale(this.panel!);
         MailController.instance.setVisible(true);
         this.paint();

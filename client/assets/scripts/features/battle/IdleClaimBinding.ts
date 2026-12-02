@@ -2,6 +2,7 @@
  * 挂机宝箱的点击和确认窗口。读取当前累计和冒险点展示等待时间或满额确认，
  * 确认后把累计版本和显示期交给主线控制器。
  */
+import type { ConfirmArgs } from "../common/data/CommonViewData";
 import { GameLog } from "../../core/GameLog";
 import { ServerClock } from "../../core/ServerClock";
 import { UIManager } from "../../framework/ui/UIManager";
@@ -10,7 +11,6 @@ import type { AccountController } from "../account/AccountController";
 import { GameConfig } from "../../config/GameConfig";
 import { GConfig } from "../../config/GConfig";
 import { ConfirmView } from "../common/ui/ConfirmView";
-import type { ConfirmArgs } from "../common/ui/ConfirmView";
 import type { MainChapterController } from "./MainChapterController";
 import type { MainChapterModel } from "./MainChapterModel";
 import { IdleChestUtils } from "./utils/IdleChestUtils";

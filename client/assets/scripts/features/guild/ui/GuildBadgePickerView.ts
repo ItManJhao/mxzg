@@ -1,18 +1,14 @@
 /** 创建公会时打开的徽章选择窗，选中实际徽章后交回表单。 */
+import type { GuildBadgePickerArgs } from "../data/GuildViewData";
 import { _decorator, Button, Node, UITransform } from "cc";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
 import { GuildBadgeCell } from "./GuildBadgeCell";
-import { GuildBadgeUtils } from "./GuildBadgeUtils";
+import { GuildBadgeUtils } from "../utils/GuildBadgeUtils";
 
 const { ccclass, property } = _decorator;
-
-/** 确认选择时更新所属创建页的徽章草稿。 */
-export interface GuildBadgePickerArgs {
-    readonly onSelect: (id: number) => void;
-}
 
 @UIRegistry.view({
     id: "guild-badge-picker",

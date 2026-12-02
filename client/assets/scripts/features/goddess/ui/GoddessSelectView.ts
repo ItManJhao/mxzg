@@ -2,6 +2,7 @@
  * 公会战布阵女神选择窗。五张原版横幅由 SuperScroll 绑定服务端已确认的拥有状态。
  * 选择结果只返回阵容草稿，实际确认仍由公会战阵容的保存流程完成。
  */
+import type { GoddessListEntry, GoddessSelectArgs } from "../data/GoddessViewData";
 import { _decorator, Button, Label, Node, UITransform } from "cc";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
@@ -10,17 +11,10 @@ import { UIRegistry } from "../../../framework/ui/UIRegistry";
 import { GoddessController } from "../GoddessController";
 import { GoddessModel } from "../GoddessModel";
 import { GoddessPresentationUtils } from "../utils/GoddessPresentationUtils";
-import { GoddessSelectCell, type GoddessListEntry } from "./GoddessSelectCell";
+import { GoddessSelectCell } from "./GoddessSelectCell";
+import { GoddessEvent } from "../utils/GoddessEvent";
 
 const { ccclass, property } = _decorator;
-
-/** 来自已打开的布阵草稿。 */
-export interface GoddessSelectArgs {
-    /** 本页暂选的女神编号，0 表示空槽。 */
-    readonly selected: number;
-    /** 向父页提交已拥有女神的编号，关闭或重复选择不触发。 */
-    readonly choose: (type: number) => void;
-}
 
 @UIRegistry.view({
     id: "goddess-select",
@@ -64,7 +58,7 @@ export class GoddessSelectView extends BaseView<GoddessSelectArgs> {
         this.list.validateBindings();
         this.onClick(this.closeButton, () => this.close());
         this.onClick(this.closeSkillButton, () => { this.skillPanel!.active = false; });
-        this.onEvent(GoddessModel.Updated, this.render);
+        this.onEvent(GoddessEvent.Updated, this.render);
         this.bindPanelScale(this.panel!, 0.96, 0.83);
         this.fitPanelScale(this.panel!, 0.96, 0.83);
         this.render();

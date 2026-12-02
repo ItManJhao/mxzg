@@ -2,6 +2,7 @@
  * 公会战单路战况，交战时显示实时对局、双方真实候战队列与历史。
  * 当前和历史对局均可查看冻结阵容；结算后只保留历史页签。
  */
+import type { GuildWarHistoryArgs } from "../data/GuildViewData";
 import { _decorator, Button, Label, Node, Sprite, SpriteFrame, UITransform } from "cc";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
@@ -14,6 +15,7 @@ import { GuildWarController } from "../GuildWarController";
 import { GuildWarModel } from "../GuildWarModel";
 import { GuildWarBattleInfoView } from "./GuildWarBattleInfoView";
 import { GuildWarHistoryCell } from "./GuildWarHistoryCell";
+import { GuildEvent } from "../utils/GuildEvent";
 
 const { ccclass, property } = _decorator;
 
@@ -23,20 +25,6 @@ interface GuildWarQueueRow {
     readonly own: GuildWarActiveTeam | undefined;
     /** 当前行对方候战队伍，进度已超过该边队列时为空。 */
     readonly opponent: GuildWarActiveTeam | undefined;
-}
-
-/** 地图传入路号和回放宿主。 */
-export interface GuildWarHistoryArgs {
-    /** 左、中、右对应 1、2、3。 */
-    readonly road: number;
-    /** 当前角色所在公会的显示名。 */
-    readonly ownName: string;
-    /** 对手公会的显示名，缺失时用“对方公会”。 */
-    readonly opponentName: string | undefined;
-    /** 双方的区服标题，供战况卡片显示。 */
-    readonly sides: readonly [string, string];
-    /** 将已确认的战报交还战场播放。 */
-    readonly play: (bytes: Uint8Array) => void;
 }
 
 @UIRegistry.view({
@@ -122,7 +110,7 @@ export class GuildWarHistoryView extends BaseView<GuildWarHistoryArgs> {
                 this.openDetails(duel);
             }
         });
-        this.onEvent("guild.war.updated", this.render);
+        this.onEvent(GuildEvent.WarUpdated, this.render);
         this.bindPanelScale(this.panel!, 0.98, 0.88);
         this.fitPanelScale(this.panel!, 0.98, 0.88);
         if (this.currentTab === "live") {

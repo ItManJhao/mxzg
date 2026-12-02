@@ -1,12 +1,6 @@
 /** 阵容保存按钮状态。服务端的阵容本身统一保存在英雄名册。 */
+import type { FormationSaveState } from "./data/HeroModelData";
 import { BaseModel } from "../../framework/BaseModel";
-
-export interface FormationSaveState {
-    /** 等待回包或服务端阵容推送时禁用确认。 */
-    readonly busy: boolean;
-    /** 服务端回包确认的阵容版本，发送新请求或失败时清空。 */
-    readonly savedVersion: number | null;
-}
 
 export class FormationSaveModel extends BaseModel {
     /** 应用唯一的阵容保存进度。 */

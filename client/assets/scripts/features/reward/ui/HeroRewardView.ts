@@ -3,6 +3,8 @@
  * 由唯一奖励队列按原回执逐个展示，4/5星先播原揭幕帧再将英雄淡入；本窗不召唤、不发奖或修改名册。
  * 等级、星级和强化阶段只读冻结的真实发奖实例，关闭统一释放音效、骨骼及迟到资源，通知原队列一次。
  */
+import type { HeroSkillFaceData } from "../../hero/data/HeroUtilityData";
+import type { HeroRewardArgs } from "../data/RewardViewData";
 import { _decorator, AudioSource, Button, Label, Node, Sprite, SpriteFrame, UIOpacity } from "cc";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
@@ -18,18 +20,8 @@ import { UIRegistry } from "../../../framework/ui/UIRegistry";
 import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { BattleSpineService } from "../../battle/ui/BattleSpineService";
 import { HeroSkillView } from "../../hero/ui/HeroSkillView";
-import { HeroSkillUtils, HeroSkillFace } from "../../hero/utils/HeroSkillUtils";
+import { HeroSkillUtils } from "../../hero/utils/HeroSkillUtils";
 import type { HeroGrantItem } from "../data/RewardData";
-
-/** 原通用队列的一次英雄展示，不携带召唤操作、凭证或当前名册。 */
-export interface HeroRewardArgs {
-    /** 本次真实事务的原UUID，与后续物品反馈共用。 */
-    readonly receiptId: string;
-    /** 本次真实创建并冻结的一个英雄实例；同回执多个英雄由原队列顺序打开。 */
-    readonly hero: HeroGrantItem;
-    /** 实际关闭并清理后单次通知，不能把打开排队当作已展示。 */
-    readonly onClosed?: () => void;
-}
 
 const { ccclass, property } = _decorator;
 
@@ -99,7 +91,7 @@ export class HeroRewardView extends BaseView<HeroRewardArgs> {
     /** 原揭幕帧长度对应的秒数；低星为0，不人为增加召唤等待。 */
     private revealSeconds = 0;
     /** 冻结实例投影的只读技能，不随后来名册成长改变。 */
-    private skills: readonly HeroSkillFace[] = [];
+    private skills: readonly HeroSkillFaceData[] = [];
     /** 本窗动态模型与两路光效，关闭时先销毁再释放原队列。 */
     private ownedNodes: Node[] = [];
     /** 本次参数关闭回调，取走后单次通知，异常不重复推进。 */

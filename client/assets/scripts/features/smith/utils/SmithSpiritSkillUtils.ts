@@ -2,6 +2,7 @@
  * 铁匠铺精灵图鉴的技能展示转换。目录中的档位与品质取自旧客户端，
  * 技能名称、说明和冷却沿用现有语言及技能配置，不读取玩家的精灵库存。
  */
+import type { SmithSpiritSkillFaceData } from "../data/SmithUtilityData";
 import { ConfigTextUtils } from "../../../config/ConfigTextUtils";
 import { GConfig, type HeroSkillRow } from "../../../config/GConfig";
 import { GameConfig } from "../../../config/GameConfig";
@@ -9,26 +10,15 @@ import { GameLog } from "../../../core/GameLog";
 import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { SMITH_SPIRIT_SKILL_CATALOG } from "../data/SmithSpiritSkillCatalog";
 
-/** 图鉴格及详情共用的一档技能，字段来自同一配置等级。 */
-export interface SmithSpiritSkillFace {
-    readonly level: number;
-    readonly tag: number;
-    readonly name: string;
-    readonly type: string;
-    readonly icon: string;
-    readonly description: string;
-    readonly cooldown: string;
-}
-
 export class SmithSpiritSkillUtils {
     /** 只通过静态方法生成图鉴展示。 */
     private constructor() {}
 
     /** 按原品质和目录号顺序交付一档技能。缺配置时跳过失效条目并按技能等级记录一次。 */
-    public static list(level: number, config = GameConfig.instance): readonly SmithSpiritSkillFace[] {
+    public static list(level: number, config = GameConfig.instance): readonly SmithSpiritSkillFaceData[] {
         const skills = new Map(config.getConfig(GConfig.HeroSkill).filter(row => row.level === level)
             .map(row => [row.type, row]));
-        const result: SmithSpiritSkillFace[] = [];
+        const result: SmithSpiritSkillFaceData[] = [];
         for (const [skillId, skillLevel, tag] of SMITH_SPIRIT_SKILL_CATALOG) {
             if (skillLevel !== level) {
                 continue;

@@ -13,32 +13,37 @@ import { ProtocolRouter } from "../../platform/ProtocolRouter";
 import type { AccountOperations } from "../account/AccountOperations";
 import { ChatModel } from "./ChatModel";
 import type {
-    ChatChannel, ChatScope, ChatWireHistory,
-    ChatWireMessage, ChatWireOverview, ChatWireSendResult,
+    ChatChannel,
+    ChatScopeData,
+    ChatWireHistory,
+    ChatWireMessage,
+    ChatWireOverviewData,
+    ChatWireSendResult,
 } from "./data/ChatData";
+import { ChatEvent } from "./utils/ChatEvent";
 
 /** 本服世界仍是主城预读的频道；实际打开页签由 View 选择。 */
-const worldScope: ChatScope = { channel: "world" };
+const worldScope: ChatScopeData = { channel: "world" };
 
 /** 当前同步请求；权限变化时标记过期，等待旧请求结束后再提交下一项。 */
 type ChatSync = { readonly mode: "overview"; obsolete: boolean }
-    | { readonly mode: "latest"; readonly scope: ChatScope; obsolete: boolean }
+    | { readonly mode: "latest"; readonly scope: ChatScopeData; obsolete: boolean }
     | {
         readonly mode: "newer" | "older" | "read";
-        readonly scope: ChatScope;
+        readonly scope: ChatScopeData;
         readonly cursor: string;
         obsolete: boolean;
     };
 
 /** 单个频道的补读意图。权限或有效范围变化后需重新取得最新页。 */
 interface ChatRefresh {
-    readonly scope: ChatScope;
+    readonly scope: ChatScopeData;
     readonly replace: boolean;
 }
 
 /** 等待服务端确认的发言；同一范围重试时沿用业务编号。 */
 interface PendingChatSend {
-    readonly scope: ChatScope;
+    readonly scope: ChatScopeData;
     readonly requestId: string;
     readonly text: string;
 }
@@ -53,7 +58,7 @@ export class ChatController extends BaseController {
     /** 聊天窗打开时允许翻页及发送；关窗仍保留对后台未读的订阅。 */
     private visible = false;
     /** 聊天窗选中的范围；私聊页未选中对象时为空。 */
-    private selection: ChatScope | null = worldScope;
+    private selection: ChatScopeData | null = worldScope;
     /** 摘要、历史和已读共用的在途操作，避免旧摘要覆盖较新的已读结果。 */
     private activeSync: ChatSync | null = null;
     /** 合并等待中的摘要失效通知，开始请求时清除。 */
@@ -61,9 +66,9 @@ export class ChatController extends BaseController {
     /** 每个范围最多保留一次补读，按入队顺序执行。 */
     private readonly refreshes = new Map<string, ChatRefresh>();
     /** 用户可见的向上翻页意图，换页签或关窗时清空。 */
-    private olderPending: ChatScope | null = null;
+    private olderPending: ChatScopeData | null = null;
     /** 键为当前范围，保存该范围已经显示的最大待确认游标。 */
-    private readonly pendingReads = new Map<string, { scope: ChatScope; cursor: string }>();
+    private readonly pendingReads = new Map<string, { scope: ChatScopeData; cursor: string }>();
     /** 发言在途时禁用重复发送，结束或换号时清除。 */
     private sending: PendingChatSend | null = null;
     /** 键为当前范围，缓存未收到确定回执的发言编号，换号或权限变化时清除。 */
@@ -105,7 +110,7 @@ export class ChatController extends BaseController {
     }
 
     /** 切换频道或私聊对象；空范围只展示页签界面，不发历史请求。 */
-    public setScope(scope: ChatScope | null): void {
+    public setScope(scope: ChatScopeData | null): void {
         const selection = scope?.channel === "private" && !scope.peerRoleId ? null : scope;
         if (selection ? this.isSelected(selection) : this.selection === null) {
             return;
@@ -119,7 +124,7 @@ export class ChatController extends BaseController {
             this.queueRefresh(this.selection);
             this.pullNext();
         }
-        this.emit("chat.updated", undefined);
+        this.emit(ChatEvent.Updated, undefined);
     }
 
     /** 主城初始化、重连及提交后通知统一刷新真实摘要，并从可见历史尾部补齐。 */
@@ -141,7 +146,7 @@ export class ChatController extends BaseController {
         this.pendingReads.clear();
         this.olderPending = null;
         ChatModel.instance.reset();
-        this.emit("chat.updated", undefined);
+        this.emit(ChatEvent.Updated, undefined);
         this.refresh();
     }
 
@@ -161,7 +166,7 @@ export class ChatController extends BaseController {
             this.olderPending = null;
         }
         ChatModel.instance.invalidateChannel(key);
-        this.emit("chat.updated", undefined);
+        this.emit(ChatEvent.Updated, undefined);
         this.refresh();
     }
 
@@ -213,7 +218,7 @@ export class ChatController extends BaseController {
         const pending = retry?.text === value ? retry : { scope, requestId: RequestIdUtils.create(), text: value };
         this.sending = pending;
         this.retrySends.set(key, pending);
-        this.emit("chat.updated", undefined);
+        this.emit(ChatEvent.Updated, undefined);
         let accepted = false;
         try {
             const request = { ...this.wireScope(scope), requestId: pending.requestId, text: pending.text };
@@ -233,7 +238,7 @@ export class ChatController extends BaseController {
         } finally {
             if (this.sending === pending) {
                 this.sending = null;
-                this.emit("chat.updated", undefined);
+                this.emit(ChatEvent.Updated, undefined);
             }
         }
         return accepted;
@@ -243,7 +248,7 @@ export class ChatController extends BaseController {
     public onNotify(protocol: ProtocolName, payload: unknown): void {
         switch (protocol) {
             case Protocol.CHAT_OVERVIEW:
-                this.onOverview(payload as ChatWireOverview);
+                this.onOverview(payload as ChatWireOverviewData);
                 break;
             case Protocol.CHAT_HISTORY:
             case Protocol.CHAT_READ:
@@ -277,7 +282,7 @@ export class ChatController extends BaseController {
         this.visible = false;
         this.selection = worldScope;
         ChatModel.instance.reset();
-        this.emit("chat.updated", undefined);
+        this.emit(ChatEvent.Updated, undefined);
     }
 
     /** 应用销毁后释放公共认证操作，禁止启动下一项同步。 */
@@ -287,12 +292,12 @@ export class ChatController extends BaseController {
     }
 
     /** 比较当前选中的频道及私聊对象，用于可见操作与错误反馈。 */
-    private isSelected(scope: ChatScope): boolean {
+    private isSelected(scope: ChatScopeData): boolean {
         return this.selection !== null && ChatModel.scopeKey(this.selection) === ChatModel.scopeKey(scope);
     }
 
     /** 频道首次查询期间尚无资格摘要；确认不可用的频道等待下次资格变化。 */
-    private queueRefresh(scope: ChatScope, replace = false): void {
+    private queueRefresh(scope: ChatScopeData, replace = false): void {
         if (ChatModel.instance.available(scope.channel) === false) {
             return;
         }
@@ -343,7 +348,7 @@ export class ChatController extends BaseController {
         }
         this.activeSync = sync;
         if (sync.mode === "older") {
-            this.emit("chat.updated", undefined);
+            this.emit(ChatEvent.Updated, undefined);
         }
         const protocol = sync.mode === "overview" ? Protocol.CHAT_OVERVIEW
             : sync.mode === "read" ? Protocol.CHAT_READ : Protocol.CHAT_HISTORY;
@@ -351,7 +356,7 @@ export class ChatController extends BaseController {
             if (this.activeSync === sync) {
                 this.activeSync = null;
                 if (sync.mode === "older") {
-                    this.emit("chat.updated", undefined);
+                    this.emit(ChatEvent.Updated, undefined);
                 }
                 this.pullNext();
             }
@@ -364,7 +369,7 @@ export class ChatController extends BaseController {
     }
 
     /** 本服世界兼容旧请求，其他频道携带真实编号，私聊额外携带对方角色 ID。 */
-    private wireScope(scope: ChatScope): { channel?: number; peerRoleId?: string } {
+    private wireScope(scope: ChatScopeData): { channel?: number; peerRoleId?: string } {
         if (scope.channel === "world") {
             return {};
         }
@@ -388,7 +393,7 @@ export class ChatController extends BaseController {
     }
 
     /** 双重核对业务范围，避免旧频道或另一私聊对象的结果进入当前列表。 */
-    private matchesScope(scope: ChatScope, channel: number | undefined, peerRoleId: string | undefined): boolean {
+    private matchesScope(scope: ChatScopeData, channel: number | undefined, peerRoleId: string | undefined): boolean {
         return CHAT_CHANNEL_IDS[scope.channel] === (channel ?? CHAT_CHANNEL_IDS.world)
             && (scope.peerRoleId ?? "") === (peerRoleId ?? "");
     }
@@ -408,7 +413,7 @@ export class ChatController extends BaseController {
     }
 
     /** 保存最新摘要，并在有新访问资格时补读当前页签的历史。 */
-    private onOverview(payload: ChatWireOverview): void {
+    private onOverview(payload: ChatWireOverviewData): void {
         if (this.activeSync?.mode !== "overview" || this.activeSync.obsolete) {
             return;
         }
@@ -421,7 +426,7 @@ export class ChatController extends BaseController {
         if (scope && this.visible && wasUnavailable && ChatModel.instance.available(scope.channel)) {
             this.queueRefresh(scope);
         }
-        this.emit("chat.updated", undefined);
+        this.emit(ChatEvent.Updated, undefined);
     }
 
     /** 合并当前查询，必要时继续补页；服务器范围变化时先清空原窗口。 */
@@ -439,7 +444,7 @@ export class ChatController extends BaseController {
             ChatModel.instance.invalidateScope(scope);
             this.pendingReads.delete(ChatModel.scopeKey(scope));
             this.queueRefresh(scope, true);
-            this.emit("chat.updated", undefined);
+            this.emit(ChatEvent.Updated, undefined);
             return;
         }
         this.checkHistoryCursor(sync, page);
@@ -447,7 +452,7 @@ export class ChatController extends BaseController {
         if (sync.mode === "newer" && page.hasNewer) {
             this.queueRefresh(scope);
         }
-        this.emit("chat.updated", undefined);
+        this.emit(ChatEvent.Updated, undefined);
     }
 
     /** 成功发送后从已有历史尾部补齐，不能用回执消息跳过同时发送的其他记录。 */

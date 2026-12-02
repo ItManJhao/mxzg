@@ -1,27 +1,14 @@
 /** 个人空间装饰格和展示行，滚动复用时由装饰窗提供完整显示数据。 */
+import type { DecorationTab } from "../data/AccountUtilityData";
+import type { RoleChoiceCellData } from "../data/AccountViewData";
 import { _decorator, Color, Component, Label, Node, Sprite, Tween, tween, UIOpacity, UITransform } from "cc";
 import { ResManager } from "../../../framework/assets/ResManager";
-import { RolePersonalChoiceUtils, type DecorationTab } from "../utils/RolePersonalChoiceUtils";
+import { RolePersonalChoiceUtils } from "../utils/RolePersonalChoiceUtils";
 
 const { ccclass, property } = _decorator;
 
 /** 旧版形象选中时头像叠加的半亮度颜色。 */
 const SELECTED_IMAGE_TINT = new Color(127, 127, 127);
-
-/** 预制体复用格的渲染输入，图片与文案均已由父窗口投影。 */
-export interface RoleChoiceCellData {
-    readonly id: number;
-    readonly name: string;
-    readonly icon: string | readonly string[];
-    readonly detail: string;
-    readonly status: string;
-    readonly dim: boolean;
-    readonly selected: boolean;
-    readonly tab: DecorationTab;
-    readonly star?: number;
-    readonly tag?: string;
-    readonly condition?: string;
-}
 
 @ccclass("RolePersonalChoiceCell")
 export class RolePersonalChoiceCell extends Component {

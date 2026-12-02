@@ -1,7 +1,8 @@
-"""只读检查运行源码的本地导入、架构边界、文件命名和自由函数导出。
+"""只读检查运行源码的本地导入、架构边界、模块目录和手写代码约定。
 
-扫描 client/assets/scripts 中的 TypeScript，生成文件、声明及第三方源码跳过人工写法检查。
+扫描 client/assets/scripts 中的 TypeScript，生成文件、声明及第三方源码跳过文件命名和导出写法检查。
 静态结果不覆盖Prefab或运行时计算的引用，不能单独据此删除资源。
+事件检查按静态记号识别直接调用，正则字面量与模板插值中的代码需结合上下文核对。
 """
 from __future__ import annotations
 
@@ -22,6 +23,13 @@ IMPORTS = re.compile(
     + STRING_TOKEN
 )
 PROTOCOL_TOKENS = re.compile(TOKENS.pattern + r"|[A-Za-z_$][\w$]*")
+EVENT_TOKENS = re.compile(TOKENS.pattern + r"|[\w$]+|\?\.|=>|[^\s]", re.DOTALL)
+STATIC_EVENT_TEMPLATE = re.compile(r"`(?:\\.|[^`\\$]|\$(?!\{))*`", re.DOTALL)
+FEATURE_DIRECTORIES = {"data", "ui", "utils"}
+MEMBER_ACCESS = {".", "?."}
+LOCAL_EVENT_METHODS = {"emit", "onEvent"}
+DISPATCHER_EVENT_METHODS = {"emit", "on", "once", "off"}
+DISPATCHER_MODULE_NAMES = {"EventDispatcher", "EventDispatcher.ts", "EventDispatcher.js"}
 PROTOCOL_CONSTANTS = re.compile(r'\bstatic\s+readonly\s+(\w+)\s*=\s*(["\'])([a-z][a-z\d.-]*)\2')
 SESSION_PROTOCOLS = {
     "SERVERS_LIST", "SESSION_LOGIN", "SESSION_AUTHENTICATE", "SESSION_HEARTBEAT", "SESSION_KICKED", "STATE_CHANGED",
@@ -33,7 +41,7 @@ PROJECT_PROTOCOL_MODULES = {
 }
 FAILURE_KEYS = (
     "new_violations", "stale_exceptions", "unresolved_imports", "source_convention_violations",
-    "kernel_protocol_violations",
+    "kernel_protocol_violations", "feature_directory_violations", "event_convention_violations",
 )
 FREE_FUNCTION = re.compile(r"\bexport\s+(?:default\s+)?(?:declare\s+)?(?:async\s+)?function\b")
 EXPORTED_VALUE = re.compile(r"\bexport\s+(?:const|let|var)\s+([A-Za-z_$][\w$]*)(?:\s*:[^;]+?)?\s*=(?!=|>)")
@@ -81,6 +89,131 @@ const text = 'export const oldExample = () => 1';"""
     assert source_convention_issues("framework/example.d.ts", "export function run(): void;") == []
     assert source_convention_issues("platform/GameProtocol.generated.ts", "export function decode() {}") == []
     assert source_convention_issues("config/GConfig.ts", "/** Generated configuration. */\nexport function legacy() {}") == []
+
+
+def feature_directory_issues(features: Path) -> list[dict]:
+    """逐模块核对直属子目录，空目录也参与检查。"""
+    issues = []
+    for module in sorted(path for path in features.iterdir() if path.is_dir()):
+        directories = {path.name for path in module.iterdir() if path.is_dir()}
+        if directories != FEATURE_DIRECTORIES:
+            issues.append({"directory": f"features/{module.name}",
+                           "missing": sorted(FEATURE_DIRECTORIES - directories),
+                           "unexpected": sorted(directories - FEATURE_DIRECTORIES)})
+    return issues
+
+
+def event_member(words: list[str], end: int) -> tuple[str, int]:
+    """由成员名向前读取点访问或字符串下标，返回成员名和接收者末尾位置。"""
+    if end >= 2 and words[end] == "]" and words[end - 2] == "[" and words[end - 1][0] in "\"'`":
+        receiver = end - 3
+        if receiver >= 0 and words[receiver] == "?.":
+            receiver -= 1
+        return words[end - 1][1:-1], receiver
+    if end >= 2 and words[end - 1] in MEMBER_ACCESS:
+        return words[end], end - 2
+    return "", -1
+
+
+def event_argument(words: list[str], argument: int) -> bool:
+    """从首参数向前识别事件调用，跳过分组括号、显式类型参数和可选调用点。"""
+    end = argument - 1
+    while end >= 0 and words[end] == "(":
+        end -= 1
+    if end == argument - 1 or end < 0:
+        return False
+
+    depth = 0
+    while end >= 0 and (depth or words[end] == ">"):
+        if words[end] == ">":
+            depth += 1
+        elif words[end] == "<":
+            depth -= 1
+        end -= 1
+    if end >= 0 and words[end] == "?.":
+        end -= 1
+
+    method, receiver = event_member(words, end)
+    if receiver < 0:
+        return False
+    if method in DISPATCHER_EVENT_METHODS and words[receiver] != "this":
+        instance, receiver = event_member(words, receiver)
+        expected = "EventDispatcher" if instance == "instance" else ""
+    else:
+        expected = "this" if method in LOCAL_EVENT_METHODS else ""
+    return receiver >= 0 and words[receiver] == expected and (receiver == 0 or words[receiver - 1] not in MEMBER_ACCESS)
+
+
+def source_event_issues(relative: str, text: str) -> list[dict]:
+    """定位业务事件的裸字符串和放错目录的派发器类型增补。"""
+    parts = relative.split("/")
+    check_calls = parts[0] in {"features", "app"}
+    allows_augmentation = parts[0] == "framework" or (
+        len(parts) == 4 and parts[0] == "features" and parts[2] == "utils" and parts[3].endswith("Event.ts")
+    )
+    if not check_calls and allows_augmentation:
+        return []
+
+    # 注释跳过，字符串作为完整记号保留，示例文字里的调用与声明不会被当成代码。
+    tokens = [match for match in EVENT_TOKENS.finditer(text) if not match[0].startswith(("//", "/*"))]
+    words = [match[0] for match in tokens]
+    issues = []
+    for index, literal in enumerate(words):
+        is_string = len(literal) >= 2 and literal[0] in {'"', "'"}
+        if not is_string and not STATIC_EVENT_TEMPLATE.fullmatch(literal):
+            continue
+        if check_calls and event_argument(words, index):
+            reason = "事件参数必须引用事件常量：" + literal
+        elif is_string and not allows_augmentation and index >= 2 and words[index - 2:index] == ["declare", "module"]:
+            target = literal[1:-1]
+            if target not in DISPATCHER_MODULE_NAMES and not (
+                target.startswith(("./", "../", "db://assets/")) and target.rsplit("/", 1)[-1] in DISPATCHER_MODULE_NAMES
+            ):
+                continue
+            reason = "EventDispatcher 类型增补应放在 features/<模块>/utils/*Event.ts 或 framework"
+        else:
+            continue
+        issues.append({"file": relative, "line": text.count("\n", 0, tokens[index].start()) + 1, "reason": reason})
+    return issues
+
+
+def check_event_rules() -> None:
+    """自检事件入口、注释、模板字符串和类型增补边界。"""
+    event_calls = '''this.emit("shop.updated", undefined);
+this /* receiver */ . onEvent( /* event */ 'shop.updated', this.refresh);
+EventDispatcher . instance . emit(`shop.updated`, undefined);
+EventDispatcher.instance.on("shop.updated", this.refresh);
+EventDispatcher.instance.once("shop.updated", this.refresh);
+EventDispatcher.instance.off("shop.updated", this.refresh);
+this.emit(("shop.updated"), undefined);
+EventDispatcher.instance.on<Keys<Map<"shop.updated", unknown>>>("shop.updated", this.refresh);
+this.onEvent?.<"shop.updated">("shop.updated", this.refresh);
+EventDispatcher.instance?.on?.("shop.updated", this.refresh);
+EventDispatcher["instance"]?.['off']("shop.updated", this.refresh);
+this[`emit`]("shop.updated", undefined);'''
+    for source in ("features/shop/ShopController.ts", "app/remake/ShopBinding.ts"):
+        assert [issue["line"] for issue in source_event_issues(source, event_calls)] == list(
+            range(1, len(event_calls.splitlines()) + 1)
+        )
+    assert source_event_issues("platform/ShopBinding.ts", event_calls) == []
+    valid = '''this.emit(ShopEvent.Updated, undefined);
+this.onEvent(`shop.${action}`, this.refresh);
+EventDispatcher.instance.offTarget("shop.updated");
+holder.this.emit("shop.updated", undefined);
+declare module "third-party/EventDispatcher" { interface Counter {} }
+// this.emit("example", undefined);
+/* declare module "../../framework/EventDispatcher" {} */
+const example = 'EventDispatcher.instance.emit("shop.updated", undefined)';'''
+    assert source_event_issues("features/shop/ShopController.ts", valid) == []
+
+    augmentation = 'declare /* target */ module "../../framework/EventDispatcher" { interface EventPayloads {} }'
+    for source in ("features/shop/ShopController.ts", "features/shop/data/ShopEvent.ts",
+                   "features/shop/utils/ShopUtils.ts", "features/shop/utils/nested/ShopEvent.ts",
+                   "app/remake/ShopEvent.ts", "platform/ShopEvent.d.ts"):
+        assert source_event_issues(source, augmentation), source
+    for source in ("features/shop/utils/ShopEvent.ts", "framework/ShopEvent.ts"):
+        assert source_event_issues(source, augmentation) == [], source
+    assert source_event_issues("features/shop/ShopController.ts", 'declare module "./Other" {}') == []
 
 
 def strip_comments(text: str) -> str:
@@ -192,14 +325,16 @@ def inventory():
     """生成架构及写法检查报告；规则失败只报告，不修改源码、资源或历史例外。"""
     check_convention_rules()
     check_boundary_rules()
+    check_event_rules()
     business_names = business_protocol_names((SCRIPTS / "platform/Protocol.ts").read_text(encoding="utf-8-sig"))
     files = sorted(SCRIPTS.rglob("*.ts"))
-    edges, unresolved, sizes, conventions, protocol_violations = [], [], [], [], []
+    edges, unresolved, sizes, conventions, protocol_violations, event_violations = [], [], [], [], [], []
     for path in files:
         text = path.read_text(encoding="utf-8-sig")
         name = path.relative_to(SCRIPTS).as_posix()
         sizes.append({"file": name, "lines": len(text.splitlines())})
         conventions.extend({"file": name, "reason": reason} for reason in source_convention_issues(name, text))
+        event_violations.extend(source_event_issues(name, text))
         if is_reusable_kernel(name):
             protocol_violations.extend({"file": name, "protocol": ref}
                                        for ref in protocol_references(text, business_names))
@@ -236,7 +371,8 @@ def inventory():
             resource_bytes += path.stat().st_size
             resource_files += 1
     return {
-        "scope": "runtime TypeScript imports, kernel protocol references and conventions; source assets excluding .meta",
+        "scope": "runtime TypeScript imports, kernel protocol references, feature directories and source conventions; "
+                 "source assets excluding .meta",
         "script_files": len(files), "import_edges": len(edges),
         "largest_files": sorted(sizes, key=lambda v: (-v["lines"], v["file"]))[:12],
         "prefabs": len(list((ROOT / "client/assets/bundles").rglob("*.prefab"))),
@@ -245,6 +381,8 @@ def inventory():
         "boundary_exceptions": violations, "new_violations": new,
         "stale_exceptions": stale, "unresolved_imports": unresolved,
         "source_convention_violations": conventions, "kernel_protocol_violations": protocol_violations,
+        "feature_directory_violations": feature_directory_issues(SCRIPTS / "features"),
+        "event_convention_violations": event_violations,
     }
 
 

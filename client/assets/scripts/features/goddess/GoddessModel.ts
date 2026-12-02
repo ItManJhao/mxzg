@@ -2,17 +2,9 @@
 import { BaseModel } from "../../framework/BaseModel";
 import type { GoddessState } from "../../platform/Protocol";
 
-declare module "../../framework/EventDispatcher" {
-    interface EventPayloads {
-        "goddess.updated": undefined;
-    }
-}
-
 export class GoddessModel extends BaseModel {
     /** 应用装配及各女神窗口共享的唯一快照。 */
     public static readonly instance = new GoddessModel();
-    /** 状态或在途操作变化时刷新养成窗和布阵选择器。 */
-    public static readonly Updated = "goddess.updated";
     /** 最近接纳的服务端状态，首次打开或换号时为空。 */
     private value: GoddessState | null = null;
 

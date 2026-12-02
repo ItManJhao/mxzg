@@ -1,13 +1,6 @@
 /** 当前玩家好友关系及最近查询的唯一客户端状态，换号时随应用清空。 */
 import type { FriendSearchResult, FriendState } from "./data/FriendData";
 
-declare module "../../framework/EventDispatcher" {
-    interface EventPayloads {
-        "friend.updated": undefined;
-        "friend.search.updated": undefined;
-    }
-}
-
 export class FriendModel {
     /** 供主窗口、搜索和主城红点读取的唯一实例。 */
     public static readonly instance = new FriendModel();

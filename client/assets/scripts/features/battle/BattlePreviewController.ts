@@ -1,8 +1,9 @@
 /** 只读试战控制器：发送关卡意图，将本次请求的回包交给结果 Model，不持有账号或View。 */
+import type { BattlePreviewResult } from "./data/BattleModelData";
 import { Protocol, ProtocolName } from "../../platform/Protocol";
 import { ProtocolRouter } from "../../platform/ProtocolRouter";
 import type { AccountOperations } from "../account/AccountOperations";
-import { BattlePreviewModel, BattlePreviewResult } from "./BattlePreviewModel";
+import { BattlePreviewModel } from "./BattlePreviewModel";
 
 export class BattlePreviewController {
     /** 使用账号通道发送试战请求，应用退出时解除本控制器的回包登记。 */

@@ -3,12 +3,12 @@
  * 只读取真实配置、原资源恢复证据和可选Java战报，不计算伤害、不开放关卡或发奖励。
  * --java=<raw BattleReplay>检查本轮三怪六技能完整样本，解码通过不替代Creator画面验收。
  */
+import type { BattleAttackPlan } from "../assets/scripts/features/battle/data/BattleUtilityData";
 import { strict as assert } from "node:assert";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { BattleAttackUtils } from "../assets/scripts/features/battle/utils/BattleAttackUtils";
-import type { BattleAttackPlan } from "../assets/scripts/features/battle/utils/BattleAttackUtils";
 import { BattleReplayUtils } from "../assets/scripts/features/battle/utils/BattleReplayUtils";
 import { ResourceAssetsUtils } from "../assets/scripts/framework/assets/ResourceAssetsUtils";
 

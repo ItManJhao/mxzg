@@ -1,4 +1,5 @@
 /** 商店购买确认窗。显示原报价、钱包允许的所选次数，确认后只将购买意图交还来源页面的控制器。 */
+import type { MarketOffer } from "../data/MarketModelData";
 import { _decorator, Button, Label, Slider, Sprite, UITransform } from "cc";
 import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { type EventPayloads } from "../../../framework/EventDispatcher";
@@ -10,7 +11,6 @@ import { UiKitUtils } from "../../../framework/ui/UiKitUtils";
 import type { AccountModel } from "../../account/AccountModel";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { BagEvent } from "../../bag/utils/BagEvent";
-import type { MarketOffer } from "../MarketModel";
 
 /** 玩家打开的报价与同一货架周期内的最新可购买情况。 */
 interface MarketBuyArgs {

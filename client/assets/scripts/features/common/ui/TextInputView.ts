@@ -2,6 +2,7 @@
  * 跨模块共用的单行输入窗，由需要确认草稿的界面作为子窗打开。
  * 只保留本次输入草稿；确定交回原始文本，取消或父页关闭不改变任何数据。
  */
+import type { TextInputOpenArgs } from "../data/CommonViewData";
 import { _decorator, Button, EditBox, game } from "cc";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { UILayer } from "../../../framework/ui/UILayer";
@@ -9,16 +10,6 @@ import { UIRegistry } from "../../../framework/ui/UIRegistry";
 import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 
 const { ccclass, property } = _decorator;
-
-/** 调用方提供当前草稿、输入长度和确认后的处理方式。 */
-export interface TextInputOpenArgs {
-    /** 打开时原样回填的内容。 */
-    readonly initialValue: string;
-    /** 编辑器允许的 UTF-16 单元数；业务长度与内容规则由调用方及服务器处理。 */
-    readonly maxLength: number;
-    /** 只在明确确认后回传本次草稿；空字符串是否允许由调用方决定。 */
-    readonly onConfirm: (value: string) => void;
-}
 
 @UIRegistry.view({
     id: "text-input",

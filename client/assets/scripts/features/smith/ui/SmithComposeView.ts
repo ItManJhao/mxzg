@@ -1,14 +1,15 @@
 /** 铁匠铺一键合成确认窗。展示一次报价中的产物与总金币，玩家确认后把操作交回所属页。 */
+import type { SmithItemFaceData } from "../data/SmithViewData";
 import { _decorator, Button, Label, UITransform } from "cc";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
 import { UILayer } from "../../../framework/ui/UILayer";
-import { SmithItemCell, type SmithItemFace } from "./SmithItemCell";
+import { SmithItemCell } from "./SmithItemCell";
 
 /** 本次预览的独立展示与确认，关闭后不保留报价回调。 */
 interface SmithComposeArgs {
-    readonly rewards: readonly SmithItemFace[];
+    readonly rewards: readonly SmithItemFaceData[];
     readonly goldCost?: number;
     /** 对应来源页校验当前资产版本或宝石方案，然后提交。 */
     readonly confirm: () => void;

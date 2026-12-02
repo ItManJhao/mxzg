@@ -1,8 +1,8 @@
 /** 幻境之塔通关奖励格子：显示逐档进度、奖品及可用操作，虚拟复用时替换奖品和点击目标。 */
+import type { TowerMilestone, TowerReward } from "../data/TowerModelData";
 import { _decorator, Button, Component, Label, Node, Sprite, SpriteFrame } from "cc";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
-import type { TowerMilestone, TowerReward } from "../TowerModel";
 
 const { ccclass, property } = _decorator;
 

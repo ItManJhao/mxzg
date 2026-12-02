@@ -1,10 +1,10 @@
 /** 英雄名册展示工具：把唯一Model和静态配置投影为列表，不查询服务器、不修改英雄数据。 */
+import type { HeroRosterState } from "../data/HeroModelData";
+import type { HeroCellModelData, HeroListModelData } from "../data/HeroViewData";
 import { GameLog } from "../../../core/GameLog";
 import { GameConfig } from "../../../config/GameConfig";
-import type { HeroCellModel, HeroListModel } from "../ui/HeroListPresentation";
 import { HeroCatalog } from "./HeroCatalog";
-import type { HeroRosterState } from "../HeroRosterModel";
-import type { OwnedHero } from "../data/HeroSnapshotUtils";
+import type { OwnedHeroData } from "../data/HeroSnapshotData";
 
 /** 只负责名册展示规则；实例身份、顺序和服务器容量均从真实数据读取。 */
 export class HeroRosterUtils {
@@ -12,14 +12,14 @@ export class HeroRosterUtils {
     private constructor() {}
 
     /** 已保存的主线上阵英雄优先，再按星级、等级和模板 ID 降序排列。 */
-    public static compareOwned(left: OwnedHero, right: OwnedHero): number {
+    public static compareOwned(left: OwnedHeroData, right: OwnedHeroData): number {
         return Number(right.deployed === true) - Number(left.deployed === true)
             || right.star - left.star || right.level - left.level || right.templateId - left.templateId;
     }
 
     /** 按元素筛选并排序名册；模板按需读取同一配置仓库，只复制当前列表投影，不保存配置索引。 */
-    public static present(state: HeroRosterState, elem: number, config: GameConfig = GameConfig.instance): HeroListModel {
-        const cells: HeroCellModel[] = [];
+    public static present(state: HeroRosterState, elem: number, config: GameConfig = GameConfig.instance): HeroListModelData {
+        const cells: HeroCellModelData[] = [];
         if (state.status === "ready") {
             const sorted = state.heroes.slice().sort(HeroRosterUtils.compareOwned);
             for (const hero of sorted) {

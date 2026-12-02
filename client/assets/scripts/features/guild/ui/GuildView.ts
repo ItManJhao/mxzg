@@ -1,4 +1,6 @@
 /** 公会根页。未入会时管理推荐、创建与查找页签，入会后展示公会大厅和独立弹窗入口。 */
+import type { GuildState, GuildSummary } from "../data/GuildModelData";
+import type { GuildCellRow, GuildViewArgs } from "../data/GuildViewData";
 import { _decorator, AudioSource, Button, Color, instantiate, Label, Node, Prefab, ScrollView, Sprite, UITransform } from "cc";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
@@ -15,13 +17,13 @@ import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import type { AccountModel } from "../../account/AccountModel";
 import { GameRedDotKey } from "../../common/utils/GameRedDotKey";
 import { GuildController } from "../GuildController";
-import { GuildModel, type GuildState, type GuildSummary } from "../GuildModel";
+import { GuildModel } from "../GuildModel";
 import { GuildApprovalView } from "./GuildApprovalView";
-import { GuildBadgeUtils } from "./GuildBadgeUtils";
+import { GuildBadgeUtils } from "../utils/GuildBadgeUtils";
 import { GuildCreateView } from "./GuildCreateView";
 import { GuildDonationView } from "./GuildDonationView";
 import { GuildDungeonView } from "./GuildDungeonView";
-import { GuildListCell, type GuildCellRow } from "./GuildListCell";
+import { GuildListCell } from "./GuildListCell";
 import { GuildMemberView } from "./GuildMemberView";
 import { GuildRankingView } from "./GuildRankingView";
 import { GuildShopView } from "./GuildShopView";
@@ -29,11 +31,7 @@ import { GuildTechnologyView } from "./GuildTechnologyView";
 import { GuildWarView } from "./GuildWarView";
 import { GuildWorldBossView } from "./GuildWorldBossView";
 import { TextInputView } from "../../common/ui/TextInputView";
-
-/** 主城导航提供当前角色，用于大厅的会长入口和建会余额。 */
-export interface GuildViewArgs {
-    readonly account: AccountModel;
-}
+import { GuildEvent } from "../utils/GuildEvent";
 
 /** 与旧版页签顺序一致，未入会首次进入时展示推荐。 */
 type DirectoryTab = "recommend" | "create" | "search";
@@ -171,7 +169,7 @@ export class GuildView extends BaseView<GuildViewArgs> {
         for (const list of [this._recommendList!, this._searchList!]) {
             this.bindScroll(list, this.renderCell);
         }
-        this.onEvent("guild.updated", this.render);
+        this.onEvent(GuildEvent.Updated, this.render);
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
         if (this._music) {
             AudioPreferences.playMusic(this._music);

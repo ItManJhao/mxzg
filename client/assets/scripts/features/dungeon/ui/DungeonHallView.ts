@@ -1,4 +1,6 @@
 /** 旧版 SlzmLayer 的副本大厅。读取当前角色等级和统一配置包，展示四条入口和各自的奖励预览。 */
+import type { AccountState } from "../../account/data/AccountModelData";
+import type { DungeonHallArgs, DungeonHallCardData } from "../data/DungeonViewData";
 import { _decorator, Node, SpriteFrame, UITransform } from "cc";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
@@ -8,11 +10,11 @@ import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import type { AccountModel, AccountState } from "../../account/AccountModel";
+import type { AccountModel } from "../../account/AccountModel";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { GameRedDotKey } from "../../common/utils/GameRedDotKey";
-import { DungeonHallCardView, type DungeonHallCard } from "./DungeonHallCardView";
+import { DungeonHallCardView } from "./DungeonHallCardView";
 
 /** 与旧 SlzmContentLayer 相同的四个入口顺序、条件和原提示语言键。 */
 const entries = [
@@ -27,19 +29,6 @@ interface DungeonRewardPreview {
     readonly game_type: number;
     readonly game_id: number;
     readonly reward_show: string;
-}
-
-/** 当前主城提供的角色快照和已接通玩法入口。 */
-export interface DungeonHallArgs {
-    readonly account: AccountModel;
-    /** 日常副本入口打开共用关卡页，默认展示金币。 */
-    readonly openDailyDungeon: () => void;
-    /** 永恒梦境入口打开独立进度与挑战页。 */
-    readonly openDreamland: () => void;
-    /** 勇者试炼入口请求本日试炼进度，并按服务器状态打开难度窗或地图。 */
-    readonly openTrial: () => void;
-    /** 彩虹圣殿入口打开当前区服实时神位。 */
-    readonly openRainbow: () => void;
 }
 
 const { ccclass, property } = _decorator;
@@ -91,14 +80,14 @@ export class DungeonHallView extends BaseView<DungeonHallArgs> {
         if (!lockTemplate) {
             throw new Error("副本大厅缺少等级开启文案");
         }
-        const cards: DungeonHallCard[] = entries.map((entry, index) => {
+        const cards: DungeonHallCardData[] = entries.map((entry, index) => {
             const gate = config.requireConfig(GConfig.OpenCondition, entry.gate);
             const open = EntryGateUtils.isEntryOpen(gate, level, 0);
             const preview = rows.find(row => row.game_type === 1 && row.game_id === entry.game);
             if (!preview?.reward_show) {
                 throw new Error(`副本大厅缺少奖励展示配置 ${entry.game}`);
             }
-            const rewards = JSON.parse(preview.reward_show) as DungeonHallCard["rewards"];
+            const rewards = JSON.parse(preview.reward_show) as DungeonHallCardData["rewards"];
             if (!Array.isArray(rewards) || rewards.length > 4) {
                 throw new Error(`副本大厅奖励展示配置无效 ${entry.game}`);
             }
@@ -117,12 +106,12 @@ export class DungeonHallView extends BaseView<DungeonHallArgs> {
     }
 
     /** 渲染当前滚动范围内的卡片，奖励点击与卡片主体选择分开。 */
-    private renderCard(node: Node, card: DungeonHallCard): void {
+    private renderCard(node: Node, card: DungeonHallCardData): void {
         node.getComponent(DungeonHallCardView)!.render(card, (id, quantity) => this.openReward(id, quantity));
     }
 
     /** 从大厅打开四条已接通的玩法，最后一张预告横幅没有玩法入口。 */
-    private selectCard(card: DungeonHallCard, index: number): void {
+    private selectCard(card: DungeonHallCardData, index: number): void {
         if (index === 0) {
             this.args?.openDailyDungeon();
             return;

@@ -2,10 +2,11 @@
  * 把旧升星配方投影为材料行、替代品与只读消费文案。
  * 英雄详情用已同步名册筛选素材，最终角色归属与扣费由服务器复核。
  */
+import type { HeroStarMaterialRow, HeroStarRecipeData } from "../data/HeroUtilityData";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig, type HeroTypeRow } from "../../../config/GConfig";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
-import type { OwnedHero } from "../data/HeroSnapshotUtils";
+import type { OwnedHeroData } from "../data/HeroSnapshotData";
 import { HeroCatalog } from "./HeroCatalog";
 
 /** 来自英雄模板原表的单行材料。 */
@@ -17,35 +18,6 @@ interface RawStarMaterial {
     readonly replace_item?: number;
 }
 
-/** 角色背包内的一项实际物品成本。 */
-export interface HeroStarCost {
-    readonly itemId: number;
-    readonly quantity: number;
-}
-
-/** 对应配置原顺序中的一行，0 表示任意类型或元素，-1 表示与目标同类。 */
-export interface HeroStarMaterialRow {
-    readonly row: number;
-    readonly templateId: number;
-    readonly element: number;
-    readonly star: number;
-    readonly count: number;
-    readonly replacementItemId: number | null;
-    readonly label: string;
-}
-
-/** 下一星的完整展示输入，角色等级与世界等级满足其一即可。 */
-export interface HeroStarRecipe {
-    readonly fromStar: number;
-    readonly toStar: number;
-    readonly roleLevel: number;
-    readonly worldLevel: number;
-    readonly minimumOwnedStar: number;
-    readonly minimumOwnedHeroes: number;
-    readonly costs: readonly HeroStarCost[];
-    readonly rows: readonly HeroStarMaterialRow[];
-}
-
 /** 配方与候选均由当前已安装配置和名册计算，切换区服或英雄不保留旧数据。 */
 export class HeroStarUtils {
     /** 元素索引与 HeroType 对应，0 是通配。 */
@@ -55,7 +27,7 @@ export class HeroStarUtils {
     private constructor() {}
 
     /** 遇到第一个空配方时停止，以连续可达星级决定详情页签和符文显示。 */
-    public static highestStar(hero: OwnedHero, config = GameConfig.instance): number {
+    public static highestStar(hero: OwnedHeroData, config = GameConfig.instance): number {
         const template = config.getConfig(GConfig.HeroType, hero.templateId);
         let star = hero.star;
         while (this.materialsAt(template, star + 1).length > 0) {
@@ -71,7 +43,7 @@ export class HeroStarUtils {
     }
 
     /** 按当前实例或图鉴中的模板和星级读取真实配方，没有后续配方则返回 null。 */
-    public static recipe(hero: Pick<OwnedHero, "templateId" | "star">, config = GameConfig.instance): HeroStarRecipe | null {
+    public static recipe(hero: Pick<OwnedHeroData, "templateId" | "star">, config = GameConfig.instance): HeroStarRecipeData | null {
         const template = config.getConfig(GConfig.HeroType, hero.templateId);
         const toStar = hero.star + 1;
         const materials = this.materialsAt(template, toStar);
@@ -115,9 +87,9 @@ export class HeroStarUtils {
     }
 
     /** 按模板和原配方筛选实际素材，主英雄未选时 id 可省略，已选时始终排除本体。 */
-    public static candidates(target: Pick<OwnedHero, "templateId"> & { readonly id?: string },
-        row: HeroStarMaterialRow, owned: readonly OwnedHero[],
-        selectedHeroIds: Iterable<string>, config = GameConfig.instance): readonly OwnedHero[] {
+    public static candidates(target: Pick<OwnedHeroData, "templateId"> & { readonly id?: string },
+        row: HeroStarMaterialRow, owned: readonly OwnedHeroData[],
+        selectedHeroIds: Iterable<string>, config = GameConfig.instance): readonly OwnedHeroData[] {
         const selected = new Set(selectedHeroIds);
         const type = row.templateId === -1 ? target.templateId : row.templateId;
         const element = row.element === -1 ? config.requireConfig(GConfig.HeroType, target.templateId).elem : row.element;
@@ -128,7 +100,7 @@ export class HeroStarUtils {
     }
 
     /** 按服务端规则核对角色或世界等级，以及升 14 星时必须拥有的高星英雄数。 */
-    public static eligible(recipe: HeroStarRecipe, owned: readonly OwnedHero[], roleLevel: number, worldLevel: number): boolean {
+    public static eligible(recipe: HeroStarRecipeData, owned: readonly OwnedHeroData[], roleLevel: number, worldLevel: number): boolean {
         if (roleLevel < recipe.roleLevel && worldLevel < recipe.worldLevel) {
             return false;
         }
@@ -142,7 +114,7 @@ export class HeroStarUtils {
      * @param recipe 当前实例的下一星配方；替代物和固定费用使用同一份库存预算。
      * @returns 是否能备齐所有行，提示不预留或扣除材料。
      */
-    public static canPrepareMaterials(hero: OwnedHero, recipe: HeroStarRecipe, owned: readonly OwnedHero[],
+    public static canPrepareMaterials(hero: OwnedHeroData, recipe: HeroStarRecipeData, owned: readonly OwnedHeroData[],
         quantity: (itemId: number) => number, config = GameConfig.instance): boolean {
         const costs = new Map(recipe.costs.map(cost => [cost.itemId, cost.quantity]));
         if (recipe.costs.some(cost => quantity(cost.itemId) < cost.quantity)) {

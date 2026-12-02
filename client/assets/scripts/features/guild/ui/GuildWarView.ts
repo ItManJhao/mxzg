@@ -2,6 +2,7 @@
  * 公会战地图：展示赛程、匹配、三路推进和战果，提供编队、战报及宝箱入口。
  * 地图资源和回放挂点保存在预制体，赛程、对局及领取交由公会战控制器处理。
  */
+import type { GuildWarViewArgs } from "../data/GuildViewData";
 import { _decorator, Button, Label, Node, Sprite, SpriteFrame, UITransform } from "cc";
 import { GameLog } from "../../../core/GameLog";
 import { ServerClock } from "../../../core/ServerClock";
@@ -15,7 +16,7 @@ import { BattleReplayPreview } from "../../battle/ui/BattleReplayPreview";
 import { RulesView } from "../../common/ui/RulesView";
 import { FormationView } from "../../hero/ui/FormationView";
 import { HeroRosterModel } from "../../hero/HeroRosterModel";
-import type { MainFormation } from "../../hero/data/HeroSnapshotUtils";
+import type { MainFormation } from "../../hero/data/HeroSnapshotData";
 import { GuildModel } from "../GuildModel";
 import { GuildWarController } from "../GuildWarController";
 import { GuildWarModel } from "../GuildWarModel";
@@ -23,14 +24,7 @@ import { GuildWarLineupView } from "./GuildWarLineupView";
 import { GuildWarHistoryView } from "./GuildWarHistoryView";
 import { GuildWarRewardView } from "./GuildWarRewardView";
 import type { GuildWarState } from "../../../platform/Protocol";
-
-/** 两个入口提供当前会籍，主城入口返回时切到公会大厅。 */
-export interface GuildWarViewArgs {
-    /** 发起查询前确认的当前公会编号。 */
-    readonly guildId: string;
-    /** 从公会大厅打开时省略，关闭后自然露出父页。 */
-    readonly backToGuild?: () => void;
-}
+import { GuildEvent } from "../utils/GuildEvent";
 
 const { ccclass, property } = _decorator;
 
@@ -130,8 +124,8 @@ export class GuildWarView extends BaseView<GuildWarViewArgs> {
         this.onClick(this.formationButton, () => this.openFormation());
         this.ownTowers.forEach((tower, index) => this.onClick(tower, () => this.openTower(true, index + 1)));
         this.enemyTowers.forEach((tower, index) => this.onClick(tower, () => this.openTower(false, index + 1)));
-        this.onEvent("guild.war.updated", this.render);
-        this.onEvent("guild.updated", this.checkMembership);
+        this.onEvent(GuildEvent.WarUpdated, this.render);
+        this.onEvent(GuildEvent.Updated, this.checkMembership);
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
         this.schedule(this.tick, 1);
         GuildWarController.instance.setVisible(args.guildId);
@@ -368,7 +362,7 @@ export class GuildWarView extends BaseView<GuildWarViewArgs> {
                 readGoddessId: () => GuildWarModel.instance.snapshot?.lineup?.goddessId,
                 allowOwnedHero: hero => hero.level >= lineup.minHeroLevel,
                 save: (draft, done, road) => controller.saveFormation(road ?? initialRoad, draft, done),
-                watch: changed => EventDispatcher.instance.on("guild.war.updated", this, changed),
+                watch: changed => EventDispatcher.instance.on(GuildEvent.WarUpdated, this, changed),
             },
             complete: () => {},
         }).catch(() => {

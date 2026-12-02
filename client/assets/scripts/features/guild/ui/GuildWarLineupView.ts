@@ -13,6 +13,7 @@ import { GuildWarController } from "../GuildWarController";
 import { GuildWarModel } from "../GuildWarModel";
 import { GuildWarLineupCell } from "./GuildWarLineupCell";
 import { GuildWarMemberDetailView } from "./GuildWarMemberDetailView";
+import { GuildEvent } from "../utils/GuildEvent";
 
 const { ccclass, property } = _decorator;
 
@@ -78,7 +79,7 @@ export class GuildWarLineupView extends BaseView {
             this.bindScroll(road, this.renderTeam, this.inspectTeam);
         }
         this.bindGestures();
-        this.onEvent("guild.war.updated", this.render);
+        this.onEvent(GuildEvent.WarUpdated, this.render);
         this.bindPanelScale(this.panel!, 0.98, 0.88);
         this.fitPanelScale(this.panel!, 0.98, 0.88);
         this.render();

@@ -8,8 +8,9 @@ import { UIRegistry } from "../../../framework/ui/UIRegistry";
 import type { GuildRankEntry } from "../data/GuildRankingData";
 import { GuildController } from "../GuildController";
 import { GuildModel } from "../GuildModel";
-import { GuildBadgeUtils } from "./GuildBadgeUtils";
+import { GuildBadgeUtils } from "../utils/GuildBadgeUtils";
 import { GuildRankingCell } from "./GuildRankingCell";
+import { GuildEvent } from "../utils/GuildEvent";
 
 const { ccclass, property } = _decorator;
 
@@ -53,7 +54,7 @@ export class GuildRankingView extends BaseView {
         this.onClick(close, this.close);
         this._list.validateBindings();
         this.bindPanelScale(this._panel!, 1, 0.88);
-        this.onEvent("guild.ranking.updated", this.render);
+        this.onEvent(GuildEvent.RankingUpdated, this.render);
         GuildController.instance.setFeatureVisible("ranking", true);
         this.render();
         this._list.toStart();

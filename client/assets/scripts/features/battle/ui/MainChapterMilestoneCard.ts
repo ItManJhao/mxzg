@@ -3,6 +3,7 @@
  * 领取按钮提交当前配置编号，服务端快照更新已领取的目标。
  * 结构和样式保存在主线 Prefab，停用时清理本页监听。
  */
+import type { ISpineActor } from "../data/BattleViewData";
 import { _decorator, Button, Component, Label, Node, RichText, Sprite, SpriteFrame } from "cc";
 import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { RedDotBinding } from "../../../framework/ui/RedDotBinding";
@@ -17,7 +18,7 @@ import { MainChapterModel } from "../MainChapterModel";
 import { ChapterMilestoneUtils } from "../utils/ChapterMilestoneUtils";
 import { HeroTalkUtils } from "../utils/HeroTalkUtils";
 import { BattleSpineService } from "./BattleSpineService";
-import type { SpineActor } from "./BattleSpineService";
+import { MainChapterEvent } from "../utils/MainChapterEvent";
 
 const { ccclass, property } = _decorator;
 
@@ -60,7 +61,7 @@ export class MainChapterMilestoneCard extends Component {
     /** 本次显示的奖励ID，避免状态推送反复申请相同图片。 */
     private iconId = 0;
     /** 当前原奖励英雄骨架，目标变化或停用时销毁节点以撤回资源持有。 */
-    private actor: SpineActor | null = null;
+    private actor: ISpineActor | null = null;
 
     /** 全部已领时由主线撤下常显卡；缺同步不等同于完成。 */
     public get completed(): boolean {
@@ -75,7 +76,7 @@ export class MainChapterMilestoneCard extends Component {
             throw new Error("主线常显里程碑卡静态绑定缺失");
         }
         this.claimButton.node.on(Button.EventType.CLICK, this.claim, this);
-        this.stop = EventDispatcher.instance.on(MainChapterController.Updated, () => this.render());
+        this.stop = EventDispatcher.instance.on(MainChapterEvent.Updated, () => this.render());
         if (this.claimDotAnchor) {
             this.claimRedDot = RedDotBinding.atAnchor(this.claimDotAnchor, GameRedDotKey.CHAPTER_MILESTONE);
         }

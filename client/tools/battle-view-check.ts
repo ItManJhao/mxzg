@@ -3,9 +3,9 @@ import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { Node, resources, sp } from "cc";
 import { BattleReplayPlayer } from "../assets/scripts/features/battle/BattleReplayPlayer";
-import { BattlePresentationUtils } from "../assets/scripts/features/battle/ui/BattlePresentationUtils";
+import { BattlePresentationUtils } from "../assets/scripts/features/battle/utils/BattlePresentationUtils";
 import { BattleSpineService } from "../assets/scripts/features/battle/ui/BattleSpineService";
-import { IdleHangSkirmishPlanUtils } from "../assets/scripts/features/battle/ui/IdleHangSkirmishPlanUtils";
+import { IdleHangSkirmishPlanUtils } from "../assets/scripts/features/battle/utils/IdleHangSkirmishPlanUtils";
 import { mxzg } from "../assets/scripts/platform/GameProtocol.generated";
 
 /** 八个站位两侧都必须给等级/血条留足边距，宽屏不放大；非法尺寸不能产生 NaN。 */

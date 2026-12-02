@@ -1,7 +1,7 @@
 /** 排行总览的一张榜首卡片，由排行榜视图绑定数据并处理点击。 */
 import { _decorator, Button, Component, Label, Node, Sprite, SpriteFrame } from "cc";
 import { RedDotBinding } from "../../../framework/ui/RedDotBinding";
-import type { RankingBoard, RankingBoardKind } from "../data/RankingData";
+import type { RankingBoardData, RankingBoardKind } from "../data/RankingData";
 import { RankingDisplayUtils } from "./RankingDisplayUtils";
 
 const { ccclass, property } = _decorator;
@@ -51,7 +51,7 @@ export class RankingBoardCell extends Component {
     }
 
     /** 刷新当前虚拟格，点赞待确认时暂时禁按，保留未赞状态直到收到回包。 */
-    public paint(board: RankingBoard, busy: boolean): void {
+    public paint(board: RankingBoardData, busy: boolean): void {
         const cross = RankingDisplayUtils.isCross(board.kind);
         const leader = board.leader;
         const score = !leader ? "" : `${board.kind === "CHAPTER" ? "关卡" : "战力"} ${leader.score}`;

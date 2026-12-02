@@ -2,6 +2,9 @@
  * 主城铁匠铺全屏页，按正式服组织装备、精灵、宝石和神装的选择及合成界面。
  * 静态构图和滚动位置放在预制体，服务器与统一资产提供实际报价、金币和背包；页面只保存选择草稿。
  */
+import type { GodEquipmentItem, HeroJewelDefinition } from "../../hero/data/HeroUtilityData";
+import type { SmithEquipmentRecipeData } from "../data/SmithUtilityData";
+import type { SmithPickerChoice } from "../data/SmithViewData";
 import { _decorator, Button, Color, EditBox, Label, Node, Sprite, UITransform } from "cc";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
@@ -23,18 +26,20 @@ import { HeroJewelController } from "../../hero/HeroJewelController";
 import { HeroRosterModel } from "../../hero/HeroRosterModel";
 import { HeroGodEquipmentCatalogView } from "../../hero/ui/HeroGodEquipmentCatalogView";
 import { HeroGodEquipmentCatalogUtils } from "../../hero/utils/HeroGodEquipmentCatalogUtils";
-import { HeroGodEquipmentUtils, type GodEquipmentItem } from "../../hero/utils/HeroGodEquipmentUtils";
-import { HeroJewelUtils, type HeroJewelDefinition } from "../../hero/utils/HeroJewelUtils";
+import { HeroGodEquipmentUtils } from "../../hero/utils/HeroGodEquipmentUtils";
+import { HeroJewelUtils } from "../../hero/utils/HeroJewelUtils";
 import { HeroRosterEvent } from "../../hero/utils/HeroRosterEvent";
 import { SmithController } from "../SmithController";
 import { SmithModel } from "../SmithModel";
-import { SmithEquipmentUtils, type SmithEquipmentRecipe } from "../utils/SmithEquipmentUtils";
+import { SmithEquipmentUtils } from "../utils/SmithEquipmentUtils";
 import { SmithJewelUtils } from "../utils/SmithJewelUtils";
 import { SmithComposeView } from "./SmithComposeView";
 import { SmithForgeEffect } from "./SmithForgeEffect";
 import { SmithItemCell } from "./SmithItemCell";
-import { SmithPickerView, type SmithPickerChoice } from "./SmithPickerView";
+import { SmithPickerView } from "./SmithPickerView";
 import { SmithSpiritSkillView } from "./SmithSpiritSkillView";
+import { HeroEvent } from "../../hero/utils/HeroEvent";
+import { SmithEvent } from "../utils/SmithEvent";
 
 /** 导航提供账号投影与回城和材料来源的正式跳转。 */
 interface SmithOpenArgs {
@@ -169,7 +174,7 @@ export class SmithView extends BaseView<SmithOpenArgs> {
     /** 当前宝石策划属性，在此窗口期间保留。 */
     private jewelSlot = 1;
     /** 当前普通装备配方，切换部位后取第一条。 */
-    private equipment: SmithEquipmentRecipe | undefined;
+    private equipment: SmithEquipmentRecipeData | undefined;
     /** 当前宝石配方，切换属性后取第一条。 */
     private jewel: HeroJewelDefinition | undefined;
     /** 当前普通装备的合成次数，切换配方使用新上限。 */
@@ -223,8 +228,8 @@ export class SmithView extends BaseView<SmithOpenArgs> {
         this.listenInput(this.jewelInput!, () => this.setJewelCount(this.inputValue(this.jewelInput!)));
         this.onEvent(BagEvent.BagUpdate, this.refresh);
         this.onEvent(HeroRosterEvent.Updated, this.refresh);
-        this.onEvent("hero-jewel:updated", this.refresh);
-        this.onEvent("smith:updated", this.onSmithUpdated);
+        this.onEvent(HeroEvent.JewelUpdated, this.refresh);
+        this.onEvent(SmithEvent.Updated, this.onSmithUpdated);
         if (args?.account) {
             this.ownListener(args.account.subscribe(() => this.refresh()));
         }
@@ -331,7 +336,7 @@ export class SmithView extends BaseView<SmithOpenArgs> {
     }
 
     /** 记录所选普通配方，初次选择显示现有资源允许的最大份数。 */
-    private selectEquipment(recipe: SmithEquipmentRecipe | undefined): void {
+    private selectEquipment(recipe: SmithEquipmentRecipeData | undefined): void {
         if (this.forgeEffect!.playing) {
             return;
         }
@@ -387,7 +392,7 @@ export class SmithView extends BaseView<SmithOpenArgs> {
     }
 
     /** 同一套数量计算供按钮、列表红点和输入框共用。 */
-    private equipmentMaximum(recipe: SmithEquipmentRecipe): number {
+    private equipmentMaximum(recipe: SmithEquipmentRecipeData): number {
         return SmithEquipmentUtils.maximum(recipe, BagModel.instance.quantity(recipe.materialId), this.gold());
     }
 

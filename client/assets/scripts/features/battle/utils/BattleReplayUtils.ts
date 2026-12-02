@@ -1,4 +1,10 @@
 /** 校验配置关卡、竞技场和历史样本的 Protobuf 战报，整理有序播放步骤；服务端负责伤害和奖励。 */
+import type {
+    BattleReplayGoddessData,
+    BattleReplayStep,
+    BattleReplayUnitData,
+    ParsedBattleReplayData,
+} from "../data/BattleUtilityData";
 import { ARENA_REPLAY_ROSTERS } from "../../../config/ArenaReplayRoster.generated";
 import { DAILY_DUNGEON_REPLAY_ROSTERS } from "../../../config/DailyGoldReplayRoster.generated";
 import { DREAMLAND_REPLAY_ROSTERS } from "../../../config/DreamlandReplayRoster.generated";
@@ -40,30 +46,6 @@ interface WireUnit {
     portraitIconId?: number;
 }
 
-/** 校验后的只读展示单位；生命为可精确显示的安全整数。 */
-export interface BattleReplayUnit {
-    readonly unitId: number;
-    readonly faction: number;
-    readonly templateId: number;
-    readonly level: number;
-    readonly position: number;
-    readonly initialHp: number;
-    readonly maxHp: number;
-    readonly finalHp: number;
-    /** 本场最终生命上限，旧战报沿用开场上限。 */
-    readonly finalMaxHp?: number;
-    /** 服务端按旧护盾口径冻结的伤害输出；旧战报缺失为null，不能显示成0。 */
-    readonly totalDamage?: number | null;
-    /** 服务端冻结的实际承伤；与输出伤害口径不同。 */
-    readonly totalTakenDamage?: number | null;
-    /** 服务端冻结的治疗输出；缺失不补零，负治疗不取绝对值。 */
-    readonly totalRecovery?: number | null;
-    /** 历史星级；缺失时隐藏星级，不读取当前英雄。 */
-    readonly star?: number | null;
-    /** 历史头像资源ID；缺失时不读取当前英雄外观。 */
-    readonly portraitIconId?: number | null;
-}
-
 /** 仅声明本适配器使用的解码字段，不手改生成代码。 */
 interface WireReplay {
     /** 开战名称字段；缺失与空字符串不同，空串保留原战报语义。 */
@@ -73,65 +55,7 @@ interface WireReplay {
     units: WireUnit[];
     phases: Array<{ round: number; sourceId: number; events: WireEvent[] }>;
     /** 只有公会战当前允许独立的女神施法队列。 */
-    goddesses?: BattleReplayGoddess[];
-}
-
-/** 独立战报施法来源，任何英雄的可选目标列表都不含此单位。 */
-export interface BattleReplayGoddess {
-    readonly unitId: number;
-    readonly faction: number;
-    readonly goddess: GuildWarGoddess;
-    readonly initialEnergy: number;
-    readonly finalEnergy: number;
-}
-
-/** 每步保留真实事件及执行后的逐单位血量，供播放器按顺序消费。 */
-export interface BattleReplayStep {
-    /** 本地回合准备步骤的旧版停顿秒数，不属于服务端业务事件。 */
-    readonly readySeconds?: number;
-    readonly round: number;
-    readonly kind: string;
-    readonly sourceId: number;
-    readonly targetId: number;
-    readonly configId: number;
-    /** 技能起止使用真实等级和类型，非技能事件为null。 */
-    readonly skillLevel: number | null;
-    readonly skillType: number | null;
-    /** 扣血、治疗或复活的实际变更用于血条，报告变更用于飘字。 */
-    readonly actualHpChange: number | null;
-    readonly reportedHpChange: number | null;
-    /** 伤害是否来自战报明确的主动技能段，供飘字选用技能字体。 */
-    readonly activeSkillDamage?: boolean;
-    readonly dead: boolean | null;
-    /** Buff身份为字符串，期限为绝对回合；非Buff事件为null。 */
-    readonly buffInstanceId: string | null;
-    readonly expiresAtRound: number | null;
-    readonly buffValue: string | null;
-    readonly removalReason: string | null;
-    /** 生命上限变更后的绝对值，供更新血条分母。 */
-    readonly maxHpAfter?: number;
-    /** 女神回合开始后剩余的能量；零值对应本回合实际施法。 */
-    readonly goddessEnergy?: number;
-    /** 按本场unitId索引的冻结生命快照，不固定为攻守双方各一个数。 */
-    readonly hpByUnit: Readonly<Record<number, number>>;
-}
-
-/** 一次完整解码和校验后交付的只读战报，统一提供播放步骤、名册和双方名称。 */
-export interface ParsedBattleReplay {
-    /** 服务端冻结的来源标签，验证真实关卡后供玩法识别。 */
-    readonly scenario: string;
-    /** 按服务端顺序整理的播放步骤，含本地回合准备步骤。 */
-    readonly steps: readonly BattleReplayStep[];
-    /** 已校验的本场冻结名册，不依赖玩家现有阵容。 */
-    readonly units: readonly BattleReplayUnit[];
-    /** 与存活名册分开冻结的双方女神。 */
-    readonly goddesses: readonly BattleReplayGoddess[];
-    /** 开战时保存的双方名称，缺失为null，保留已记录的空串。 */
-    readonly names: Readonly<{ attacker: string | null; defender: string | null }>;
-    /** 当前战斗类型的最大回合数，用于显示播放进度。 */
-    readonly maxRounds: number;
-    /** 已按最终生命和回合上限验证的胜方。 */
-    readonly outcome: "ATTACKER_WIN" | "DEFENDER_WIN";
+    goddesses?: BattleReplayGoddessData[];
 }
 
 export class BattleReplayUtils {
@@ -157,11 +81,11 @@ export class BattleReplayUtils {
     }
 
     /** 读取已校验战报的冻结名称；缺失返回null，不读取当前角色资料。 */
-    public static names(bytes: Uint8Array): ParsedBattleReplay["names"] {
+    public static names(bytes: Uint8Array): ParsedBattleReplayData["names"] {
         return this.parse(bytes).names;
     }
     /** 校验整包后保留服务器单位身份、模板及站位，展示层不再把所有人塞入首槽。 */
-    public static units(bytes: Uint8Array): readonly BattleReplayUnit[] {
+    public static units(bytes: Uint8Array): readonly BattleReplayUnitData[] {
         return this.parse(bytes).units;
     }
 
@@ -172,7 +96,7 @@ export class BattleReplayUtils {
 
     /** 校验双方阵容和开场、结束生命，公会战可各带一个第九助阵位。 */
     public static validateUnits(units: readonly WireUnit[], carriesDefeatedAllies = false,
-        carriesDefeatedDefenders = false, carriesReserve = false): readonly BattleReplayUnit[] {
+        carriesDefeatedDefenders = false, carriesReserve = false): readonly BattleReplayUnitData[] {
         const maxPosition = carriesReserve ? 9 : 8;
         if (units.length < 2 || units.length > 2 * maxPosition) throw new Error("战报单位数量无效");
         const ids = new Set<number>();
@@ -227,7 +151,7 @@ export class BattleReplayUtils {
      * 同阶段保留权威反击顺序，回合伤害先于过期时按死亡移除已登记实例。
      * 校验失败保留原错误，不交付部分结果。成功仅确认战报数据有效，技能表现资源另行核对。
      */
-    public static parse(bytes: Uint8Array): ParsedBattleReplay {
+    public static parse(bytes: Uint8Array): ParsedBattleReplayData {
         if (!bytes.length || bytes.length > 256 * 1024) {
             throw new Error("战报大小无效");
         }
@@ -570,7 +494,7 @@ export class BattleReplayUtils {
     }
 
     /** 女神固定为双方独立 ID 19、20，校验冻结技能、皮肤和进出场能量。 */
-    private static validateGoddesses(goddesses: readonly BattleReplayGoddess[], guildWar: boolean): readonly BattleReplayGoddess[] {
+    private static validateGoddesses(goddesses: readonly BattleReplayGoddessData[], guildWar: boolean): readonly BattleReplayGoddessData[] {
         if ((!guildWar && goddesses.length !== 0) || goddesses.length > 2) {
             throw new Error("战报女神场景无效");
         }
@@ -631,7 +555,7 @@ export class BattleReplayUtils {
     }
 
     /** 按同源配置核对冻结的守军；我方沿用出战阵容的通用身份校验。 */
-    private static validateConfiguredRoster(scenario: string, roster: readonly BattleReplayUnit[],
+    private static validateConfiguredRoster(scenario: string, roster: readonly BattleReplayUnitData[],
         expected: readonly (readonly [number, number, number, number])[]): void {
         const enemies = roster.filter(unit => unit.faction === 2);
         if (enemies.length !== expected.length || expected.some(([position, template, level, star]) => {

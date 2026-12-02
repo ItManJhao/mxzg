@@ -14,12 +14,7 @@ import { BattleReplayUtils } from "../battle/utils/BattleReplayUtils";
 import type { FormationSaveRequest } from "../hero/data/FormationData";
 import type { RewardBinding } from "../reward/RewardBinding";
 import { TrialModel } from "./TrialModel";
-
-declare module "../../framework/EventDispatcher" {
-    interface EventPayloads {
-        "trial.updated": void;
-    }
-}
+import { TrialEvent } from "./utils/TrialEvent";
 
 export class TrialController extends BaseController {
     /** 由应用装配和管理会话生命周期的试炼控制器。 */
@@ -130,7 +125,7 @@ export class TrialController extends BaseController {
                 break;
             case Protocol.TRIAL_ASSISTANCE:
                 TrialModel.instance.commitAssistance(data as TrialAssistance);
-                this.emit("trial.updated", undefined);
+                this.emit(TrialEvent.Updated, undefined);
                 break;
             case Protocol.TRIAL_ACT:
                 this.acceptSettlement(data as TrialSettlement);
@@ -172,7 +167,7 @@ export class TrialController extends BaseController {
             return;
         }
         const command = this.requests.pending;
-        this.emit("trial.updated", undefined);
+        this.emit(TrialEvent.Updated, undefined);
         void this.operations.deliver(command ? Protocol.TRIAL_ACT : Protocol.TRIAL_STATE, command ?? {}, frame => {
             if (command) {
                 const result = frame.body as TrialSettlement;
@@ -218,7 +213,7 @@ export class TrialController extends BaseController {
         const done = this.formationSaved;
         this.formationSaved = null;
         done?.(true);
-        this.emit("trial.updated", undefined);
+        this.emit(TrialEvent.Updated, undefined);
         const state = TrialModel.instance.snapshot?.state;
         if (this.visible && state?.difficulty && state.version !== TrialModel.instance.assistance?.version) {
             this.loadAssistance();
@@ -234,7 +229,7 @@ export class TrialController extends BaseController {
             this.formationSaved = null;
             done?.(false);
         }
-        this.emit("trial.updated", undefined);
+        this.emit(TrialEvent.Updated, undefined);
         if (this.visible) {
             UIManager.instance.toast(error instanceof Error ? error.message : "试炼请求失败");
             if (command && !interrupted) {

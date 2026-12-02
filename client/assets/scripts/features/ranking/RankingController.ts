@@ -11,12 +11,13 @@ import { ProtocolRouter } from "../../platform/ProtocolRouter";
 import type { AccountOperations } from "../account/AccountOperations";
 import type { RewardNotice } from "../reward/data/RewardNoticeData";
 import { RankingModel } from "./RankingModel";
-import type { RankingBoardKind, RankingDetail, RankingOverview } from "./data/RankingData";
+import type { RankingBoardKind, RankingDetail, RankingOverviewData } from "./data/RankingData";
+import { RankingEvent } from "./utils/RankingEvent";
 
 /** 冻结回执使用相同反馈编号，恢复重试时由通用奖励队列去重。 */
 interface RankingLikeReceipt {
     readonly requestId: string;
-    readonly overview: RankingOverview;
+    readonly overview: RankingOverviewData;
     readonly notice: RewardNotice;
 }
 
@@ -137,12 +138,12 @@ export class RankingController extends BaseController {
         }
         const requestId = RequestIdUtils.create();
         this.likeRequest.begin(requestId);
-        this.emit("ranking.updated", undefined);
+        this.emit(RankingEvent.Updated, undefined);
         let refresh = false;
         const finish = (): void => {
             if (this.likeRequest.pending === requestId) {
                 this.likeRequest.complete();
-                this.emit("ranking.updated", undefined);
+                this.emit(RankingEvent.Updated, undefined);
                 if (refresh) {
                     this.refreshOverview();
                 }
@@ -169,10 +170,10 @@ export class RankingController extends BaseController {
         switch (protocol) {
             case Protocol.RANKING_LIST:
                 RankingModel.instance.setDetail(payload as RankingDetail);
-                this.emit("ranking.updated", undefined);
+                this.emit(RankingEvent.Updated, undefined);
                 break;
             case Protocol.RANKING_OVERVIEW:
-                this.acceptOverview(payload as RankingOverview);
+                this.acceptOverview(payload as RankingOverviewData);
                 break;
             case Protocol.RANKING_LIKE: {
                 const receipt = payload as RankingLikeReceipt;
@@ -232,9 +233,9 @@ export class RankingController extends BaseController {
     }
 
     /** 提交服务端总览，并在次日零点重新读取点赞资格。 */
-    private acceptOverview(overview: RankingOverview): void {
+    private acceptOverview(overview: RankingOverviewData): void {
         RankingModel.instance.setOverview(overview);
-        this.emit("ranking.updated", undefined);
+        this.emit(RankingEvent.Updated, undefined);
         this.clearTimer();
         const now = ServerClock.instance.nowSeconds();
         if (this.ready && now !== null && overview.resetAt > now) {
@@ -261,6 +262,6 @@ export class RankingController extends BaseController {
         this.visibleDetail = null;
         this.likeRequest.reset();
         RankingModel.instance.reset();
-        this.emit("ranking.updated", undefined);
+        this.emit(RankingEvent.Updated, undefined);
     }
 }

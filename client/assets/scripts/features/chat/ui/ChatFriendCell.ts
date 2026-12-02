@@ -2,19 +2,10 @@
  * 好友聊天侧栏的复用格。根据当前列表项绘制头像、等级与未读，或显示新增会话入口。
  * 关闭动作交由聊天窗口处理，格子不更改会话记录。
  */
+import type { ChatFriendItem } from "../data/ChatViewData";
 import { _decorator, Button, Color, Component, Label, Node, Sprite, SpriteFrame } from "cc";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { RolePortraitUtils } from "../../account/utils/RolePortraitUtils";
-
-/** 侧栏已打开会话所需的公开资料。 */
-export interface ChatFriendItem {
-    readonly roleId: string;
-    readonly name: string;
-    readonly level: number;
-    readonly avatarId: number;
-    readonly borderId: number;
-    readonly unreadCount: number;
-}
 
 const { ccclass, property } = _decorator;
 const selectedInk = new Color(117, 71, 43);

@@ -2,6 +2,8 @@
  * 挂机宝箱专项：通过真实账号服务、统一资产入口和 Protobuf 连接检查一次领取。
  * 通过受控传输验证提交、确认和重新鉴权的快照，窗口使用独立夹具。
  */
+import type { TavernPointState } from "../assets/scripts/features/account/data/AccountModelData";
+import type { ConfirmArgs } from "../assets/scripts/features/common/data/CommonViewData";
 import { strict as assert } from "node:assert";
 import { AssetStateBinding } from "../assets/scripts/app/remake/AssetStateBinding";
 import { ServerClock } from "../assets/scripts/core/ServerClock";
@@ -10,15 +12,15 @@ import { GameConfig } from "../assets/scripts/config/GameConfig";
 import { GConfig } from "../assets/scripts/config/GConfig";
 import { AccountApi } from "../assets/scripts/features/account/AccountApi";
 import { AccountOperations } from "../assets/scripts/features/account/AccountOperations";
-import { AccountModel, type TavernPointState } from "../assets/scripts/features/account/AccountModel";
+import { AccountModel } from "../assets/scripts/features/account/AccountModel";
 import { AccountController } from "../assets/scripts/features/account/AccountController";
 import { RoleController } from "../assets/scripts/features/account/RoleController";
 import { BagController } from "../assets/scripts/features/bag/BagController";
 import { BagModel } from "../assets/scripts/features/bag/BagModel";
 import { MainChapterController } from "../assets/scripts/features/battle/MainChapterController";
 import { MainChapterModel } from "../assets/scripts/features/battle/MainChapterModel";
-import type { IdleClaimConfirmation } from "../assets/scripts/features/battle/data/MainChapterIdleClaimData";
-import { ConfirmView, type ConfirmArgs } from "../assets/scripts/features/common/ui/ConfirmView";
+import type { IdleClaimConfirmationData } from "../assets/scripts/features/battle/data/MainChapterIdleClaimData";
+import { ConfirmView } from "../assets/scripts/features/common/ui/ConfirmView";
 import type { RewardNotice } from "../assets/scripts/features/reward/data/RewardNoticeData";
 import { EventDispatcher } from "../assets/scripts/framework/EventDispatcher";
 import { UIManager } from "../assets/scripts/framework/ui/UIManager";
@@ -26,6 +28,7 @@ import { GameProtocolCodecUtils, GAME_SOCKET_PROTOCOL, type GameFrame } from "..
 import { GameSocketClient, type SocketPort } from "../assets/scripts/platform/GameSocketClient";
 import { REMAKE_SOCKET_OPTIONS } from "../assets/scripts/app/remake/RemakeSocketOptionsUtils";
 import { Protocol } from "../assets/scripts/platform/Protocol";
+import { MainChapterEvent } from "../assets/scripts/features/battle/utils/MainChapterEvent";
 
 /** 生成合法持久回执；历史钱包与当前权威钱包分别传递，不用历史结果覆盖Model。 */
 function receipt(roleId: string, request: { requestId: string; expectedOperationVersion: number }, revision: number): Record<string, unknown> {
@@ -341,9 +344,9 @@ class Application {
     /** 真实宝箱入口。 */
     public readonly binding: IdleClaimBinding;
     /** 完整确认信号，核对现场引用只与真正创建的原请求绑定。 */
-    public readonly confirmations: IdleClaimConfirmation[] = [];
+    public readonly confirmations: IdleClaimConfirmationData[] = [];
     /** 测试结束时解除领取演出监听。 */
-    private readonly stopCollection = EventDispatcher.instance.on("main-chapter.idle-collection", confirmation => {
+    private readonly stopCollection = EventDispatcher.instance.on(MainChapterEvent.IdleCollection, confirmation => {
         this.confirmations.push(confirmation);
     });
     /** 背包唯一模块只接受统一状态。 */

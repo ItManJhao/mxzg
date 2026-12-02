@@ -2,13 +2,14 @@
  * 技能演示窗口的离线生命周期专项，使用真实配置和SkillAuditUtils匹配技能等级。
  * 引擎替身只提供节点、输入事件和列表数据边界；不签收画面，不启动测试服或写玩家资产。
  */
+import type { SkillAuditEvidenceData } from "../assets/scripts/features/battle/data/BattleUtilityData";
 import { strict as assert } from "node:assert";
 import { Button, EditBox, Label, Node, Sprite, SpriteFrame } from "cc";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
 import { EventScope } from "../assets/scripts/framework/EventScope";
 import { UIManager } from "../assets/scripts/framework/ui/UIManager";
 import { SkillAuditView } from "../assets/scripts/features/battle/ui/SkillAuditView";
-import { SkillAuditEvidence, SkillAuditUtils } from "../assets/scripts/features/battle/utils/SkillAuditUtils";
+import { SkillAuditUtils } from "../assets/scripts/features/battle/utils/SkillAuditUtils";
 
 /** 使用真实配置中的独眼梦魇一级主动，二级没有本测试的出手证据。 */
 const heroId = 10101001;
@@ -52,7 +53,7 @@ async function flush(): Promise<void> {
 }
 
 /** 为目录返回一条精确出手证据；战报解析及资源预检由其他专项验证。 */
-function evidence(fixture = "audit-current-replay.pb"): readonly SkillAuditEvidence[] {
+function evidence(fixture = "audit-current-replay.pb"): readonly SkillAuditEvidenceData[] {
     return [{ heroId, skillId, level: 1, fixture }];
 }
 
@@ -142,7 +143,7 @@ class AuditFixture {
 /** 自动目录成功后使用精确等级播放，禁止等待期重复点击并验证返回恢复窗口。 */
 async function checkCatalogueSuccess(notices: string[]): Promise<void> {
     const fixture = new AuditFixture();
-    const catalogue = deferred<readonly SkillAuditEvidence[]>();
+    const catalogue = deferred<readonly SkillAuditEvidenceData[]>();
     const playback = deferred<void>();
     let returned!: () => void;
     let loads = 0;
@@ -196,7 +197,7 @@ async function checkCatalogueSuccess(notices: string[]): Promise<void> {
 /** 目录读取失败不能伪装为没有演示；显式重试只重读目录，不直接开始播放。 */
 async function checkCatalogueRetry(notices: string[]): Promise<void> {
     const fixture = new AuditFixture();
-    const retry = deferred<readonly SkillAuditEvidence[]>();
+    const retry = deferred<readonly SkillAuditEvidenceData[]>();
     let loads = 0;
     let plays = 0;
     try {
@@ -236,7 +237,7 @@ async function checkCatalogueRetry(notices: string[]): Promise<void> {
 async function checkClosedCatalogue(notices: string[]): Promise<void> {
     for (const reject of [false, true]) {
         const fixture = new AuditFixture();
-        const catalogue = deferred<readonly SkillAuditEvidence[]>();
+        const catalogue = deferred<readonly SkillAuditEvidenceData[]>();
         try {
             fixture.view.runOpen({ load: () => catalogue.promise, play: async () => {}, cancel: () => {} });
             fixture.view.runClose();
@@ -262,8 +263,8 @@ async function checkClosedCatalogue(notices: string[]): Promise<void> {
 async function checkReopenedCatalogue(notices: string[]): Promise<void> {
     for (const reject of [false, true]) {
         const fixture = new AuditFixture();
-        const oldCatalogue = deferred<readonly SkillAuditEvidence[]>();
-        const currentCatalogue = deferred<readonly SkillAuditEvidence[]>();
+        const oldCatalogue = deferred<readonly SkillAuditEvidenceData[]>();
+        const currentCatalogue = deferred<readonly SkillAuditEvidenceData[]>();
         let oldCancelled = 0;
         let currentCancelled = 0;
         try {
@@ -341,7 +342,7 @@ async function checkReopenedPlayback(notices: string[]): Promise<void> {
     for (const reject of [false, true]) {
         const fixture = new AuditFixture();
         const oldPlayback = deferred<void>();
-        const newCatalogue = deferred<readonly SkillAuditEvidence[]>();
+        const newCatalogue = deferred<readonly SkillAuditEvidenceData[]>();
         const newPlayback = deferred<void>();
         let oldReturned!: () => void;
         let newReturned!: () => void;

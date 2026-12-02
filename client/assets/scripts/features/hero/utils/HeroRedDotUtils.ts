@@ -1,8 +1,8 @@
 /** 从角色、英雄、阵容和背包的同一快照派生红点，详情、名册和底栏据此显示。 */
+import type { RoleProfile } from "../../account/data/AccountModelData";
+import type { HeroRosterState } from "../data/HeroModelData";
 import { GameRedDotKey } from "../../common/utils/GameRedDotKey";
 import type { BagModel } from "../../bag/BagModel";
-import type { RoleProfile } from "../../account/AccountModel";
-import type { HeroRosterState } from "../HeroRosterModel";
 import { HeroEquipmentUtils } from "./HeroEquipmentUtils";
 import { HeroGodEquipmentUtils } from "./HeroGodEquipmentUtils";
 import { HeroJewelUtils } from "./HeroJewelUtils";

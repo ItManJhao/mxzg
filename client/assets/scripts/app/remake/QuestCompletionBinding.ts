@@ -2,12 +2,13 @@
 import { GameLog } from "../../core/GameLog";
 import { EventDispatcher } from "../../framework/EventDispatcher";
 import { UIManager } from "../../framework/ui/UIManager";
-import type { QuestCompletion } from "../../features/quest/data/QuestState";
+import type { QuestCompletionData } from "../../features/quest/data/QuestState";
 import { QuestCompletionView } from "../../features/quest/ui/QuestCompletionView";
+import { QuestEvent } from "../../features/quest/utils/QuestEvent";
 
 export class QuestCompletionBinding {
     /** 未展示的成就，按服务器顺序消费，离开角色时清空。 */
-    private readonly queue: QuestCompletion[] = [];
+    private readonly queue: QuestCompletionData[] = [];
     /** 当前角色本次会话已接纳的成就编号，避免重复消息重播。 */
     private readonly known = new Set<number>();
     /** 绑定只在主城内容准备好后消费队列。 */
@@ -19,7 +20,7 @@ export class QuestCompletionBinding {
 
     /** @param openAchievements 当前应用导航提供的成就页打开入口。 */
     public constructor(private readonly openAchievements: () => boolean) {
-        this.stop = EventDispatcher.instance.on("quest.completed", this, this.enqueue);
+        this.stop = EventDispatcher.instance.on(QuestEvent.Completed, this, this.enqueue);
     }
 
     /** 主城就绪时恢复消费，离开游戏时关闭仍显示的横幅。 */
@@ -48,7 +49,7 @@ export class QuestCompletionBinding {
     }
 
     /** 接纳本会话从未收到过的成就，并唤醒横幅播放。 */
-    private enqueue(entries: readonly QuestCompletion[]): void {
+    private enqueue(entries: readonly QuestCompletionData[]): void {
         for (const entry of entries) {
             if (!this.known.has(entry.id)) {
                 this.known.add(entry.id);

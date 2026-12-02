@@ -2,6 +2,7 @@
  * 勇者试炼好友助战窗口。好友与我的支援各自使用同一个虚拟列表，
  * 权威派遣、借用与已出阵资格由 TrialModel 提供。
  */
+import type { TrialSupportRow } from "../data/TrialViewData";
 import { _decorator, Button, Label, Sprite, SpriteFrame, UITransform } from "cc";
 import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { BaseView } from "../../../framework/ui/BaseView";
@@ -16,7 +17,8 @@ import { HeroRosterEvent } from "../../hero/utils/HeroRosterEvent";
 import { TrialController } from "../TrialController";
 import { TrialModel } from "../TrialModel";
 import { TrialViewUtils } from "../utils/TrialViewUtils";
-import { TrialSupportCell, type TrialSupportRow } from "./TrialSupportCell";
+import { TrialSupportCell } from "./TrialSupportCell";
+import { TrialEvent } from "../utils/TrialEvent";
 
 const { ccclass, property } = _decorator;
 
@@ -50,7 +52,7 @@ export class TrialSupportView extends BaseView {
         this.rows.validateBindings();
         this.ownListener(TrialViewUtils.listen(this.closeButton, () => this.close()));
         this.tabs.forEach((button, index) => this.ownListener(TrialViewUtils.listen(button, () => this.selectTab(index))));
-        this.ownListener(EventDispatcher.instance.on("trial.updated", this, this.paint));
+        this.ownListener(EventDispatcher.instance.on(TrialEvent.Updated, this, this.paint));
         this.ownListener(EventDispatcher.instance.on(HeroRosterEvent.Updated, this, this.paint));
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node,
             () => TrialViewUtils.fit(this.node, this.panel!)));

@@ -2,6 +2,8 @@
  * 提交真实英雄升星，回包仅确认本次结果，英雄与库存由统一快照刷新。
  * 材料选择归页面草稿，本模块由应用持有，页面打开关闭不重建协议监听。
  */
+import type { HeroStarMaterialsData, HeroStarReceipt } from "./data/HeroControllerData";
+import type { HeroStarRecipeData } from "./data/HeroUtilityData";
 import { BaseController } from "../../framework/BaseController";
 import { UIManager } from "../../framework/ui/UIManager";
 import { SocketFailure } from "../../platform/GameSocketClient";
@@ -11,36 +13,12 @@ import type { AccountModel } from "../account/AccountModel";
 import type { AccountOperations } from "../account/AccountOperations";
 import type { RewardBinding } from "../reward/RewardBinding";
 import { HeroRosterModel } from "./HeroRosterModel";
-import { HeroStarUtils, type HeroStarRecipe } from "./utils/HeroStarUtils";
-
-/** 用户提交原配方行与实际材料，替代品成本在服务端按配方计算。 */
-export interface HeroStarMaterials {
-    readonly row: number;
-    readonly heroIds: readonly string[];
-    readonly useReplacement: boolean;
-}
-
-/** 成功回执中的升星步骤，实际英雄数据需等统一快照。 */
-export interface HeroStarReceipt {
-    readonly requestId: string;
-    readonly heroId: string;
-    readonly fromStar: number;
-    readonly toStar: number;
-    readonly refunded: readonly { itemId: number; quantity: number }[];
-    readonly assetRevision: number;
-}
-
-declare module "../../framework/EventDispatcher" {
-    interface EventPayloads {
-        "hero.star.updated": HeroStarReceipt | undefined;
-    }
-}
+import { HeroStarUtils } from "./utils/HeroStarUtils";
+import { HeroEvent } from "./utils/HeroEvent";
 
 export class HeroStarController extends BaseController {
     /** 应用唯一的升星模块，页面复用现有名册和账号。 */
     public static readonly instance = new HeroStarController();
-    /** 状态释放或成功回执时刷新升星按钮，名册变化继续使用现有通知。 */
-    public static readonly Updated = "hero.star.updated";
     /** 会话认证后的公共通信入口，模块销毁时清空。 */
     private operations: Pick<AccountOperations, "send"> | null = null;
     /** 只读角色等级用于提示条件，缺失时不猜测已解锁。 */
@@ -64,20 +42,20 @@ export class HeroStarController extends BaseController {
     }
 
     /** 角色及本区世界等级满足其一，14 星再检查已同步近况中的持有数量。 */
-    public eligible(recipe: HeroStarRecipe): boolean {
+    public eligible(recipe: HeroStarRecipeData): boolean {
         const role = this.account?.snapshot.role;
         const roster = HeroRosterModel.instance.snapshot;
         return !!role && HeroStarUtils.eligible(recipe, roster.heroes, role.level, roster.godEquipment?.worldLevel ?? 0);
     }
 
     /** 提交配方行中的选择，客户端不修改任何英雄或库存。 */
-    public upgrade(heroId: string, expectedStar: number, rows: readonly HeroStarMaterials[]): void {
+    public upgrade(heroId: string, expectedStar: number, rows: readonly HeroStarMaterialsData[]): void {
         const operations = this.operations;
         if (!operations || this.waiting) {
             return;
         }
         this.waiting = true;
-        this.emit(HeroStarController.Updated, undefined);
+        this.emit(HeroEvent.StarUpdated, undefined);
         operations.send(this, Protocol.HERO_STAR_UPGRADE, { heroId, expectedStar, materials: rows },
             error => this.onFailure(error), body => {
                 const receipt = body as HeroStarReceipt;
@@ -104,7 +82,7 @@ export class HeroStarController extends BaseController {
     /** 换号会清除等待状态，旧连接回包由公共账号通道隔离。 */
     protected onResetSession(): void {
         this.waiting = false;
-        this.emit(HeroStarController.Updated, undefined);
+        this.emit(HeroEvent.StarUpdated, undefined);
     }
 
     /** 应用销毁后释放网络、角色和返还展示依赖。 */
@@ -118,14 +96,14 @@ export class HeroStarController extends BaseController {
     private onSuccess(receipt: HeroStarReceipt): void {
         this.waiting = false;
         this.rewards?.restoreItems(receipt.requestId, receipt.assetRevision, receipt.refunded);
-        this.emit(HeroStarController.Updated, receipt);
+        this.emit(HeroEvent.StarUpdated, receipt);
         UIManager.instance.toast(`英雄已升至 ${receipt.toStar} 星`);
     }
 
     /** 发送失败释放按钮，断线后以重连拿到的英雄快照判断结果。 */
     private onFailure(error: unknown): void {
         this.waiting = false;
-        this.emit(HeroStarController.Updated, undefined);
+        this.emit(HeroEvent.StarUpdated, undefined);
         const message = error instanceof SocketFailure && error.interrupted ? "升星结果待同步，恢复连接后请查看英雄信息"
             : error instanceof Error ? error.message : "英雄升星失败";
         UIManager.instance.toast(message);

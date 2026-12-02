@@ -21,6 +21,7 @@ import { RulesView } from "../../common/ui/RulesView";
 import { MainChapterController } from "../MainChapterController";
 import { MainChapterModel } from "../MainChapterModel";
 import { ChapterRewardInfoUtils } from "../utils/ChapterRewardInfoUtils";
+import { MainChapterEvent } from "../utils/MainChapterEvent";
 
 const { ccclass, property } = _decorator;
 
@@ -75,7 +76,7 @@ export class MainChapterQuickBattleView extends BaseView {
         this.onClick(this.closeButton, () => this.close());
         this.onClick(this.infoButton, () => this.showRules());
         this.onClick(this.battleButton, () => this.onBattle());
-        this.onEvent(MainChapterController.Updated, this.render);
+        this.onEvent(MainChapterEvent.Updated, this.render);
         this.bindPanelScale(this.panel!, 1, 0.84);
         this.schedule(this.refreshExpiredQuote, 1);
         this.render();

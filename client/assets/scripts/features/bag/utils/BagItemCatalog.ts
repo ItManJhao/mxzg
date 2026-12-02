@@ -1,32 +1,15 @@
 /** 背包无状态显示投影：按当前条目直接查询GameConfig，生成分类、文案与图标。
  * 配置索引只由GameConfig维护；页面不再创建Catalog或复制整表，不保存角色库存或发起资源加载。
  */
+import type { BagSpiritDetail } from "../data/BagUtilityData";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
 import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { GameLog } from "../../../core/GameLog";
 import type { ItemRow } from "../../../config/GConfig";
 import type { BagTabKind } from "../data/BagTabKind";
-import type { BagItemData, BagItemDisplayData, BagListItem, BagSpiritItem, BagTimedItem } from "../data/BagItemDataUtils";
+import type { BagItemData, BagItemDisplayData, BagListItem, BagSpiritItem, BagTimedItem } from "../data/BagItemData";
 import { ItemDetailUtils } from "./ItemDetailUtils";
-
-/** 精灵详情的只读展示结果；基础属性和技能分区，不混入普通道具数量与用法。 */
-export interface BagSpiritDetail {
-    /** 物品同源的名称、图标及品质信息。 */
-    readonly face: BagItemDisplayData;
-    /** 已生成特性的中文名称；缺配置时明确提示。 */
-    readonly attributeName: string;
-    /** 特性配置中的真实数值；缺配置时为破折号，不填默认属性。 */
-    readonly attributeValue: string;
-    /** 对应旧属性编号的图片地址；缺配置时清空。 */
-    readonly attributeIcon: string | null;
-    /** 精确技能等级的配置名称，不额外拼接普通道具说明。 */
-    readonly skillName: string;
-    /** 同等级技能全文，去除旧富文本标记。 */
-    readonly skillDescription: string;
-    /** 同等级技能图片地址；缺配置时不借用相邻等级图标。 */
-    readonly skillIcon: string | null;
-}
 
 export class BagItemCatalog {
     /** 仅提供静态显示计算，不再创建逐页面配置索引实例。 */

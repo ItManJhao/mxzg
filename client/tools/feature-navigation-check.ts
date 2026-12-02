@@ -2,13 +2,13 @@
  * 主城导航专项：直接调用生产导航，以可控时钟验证350毫秒真实等待和缓存瞬开不提示。
  * 同时检查切页、返回、身份重置、失败去重及黑市任务跳转，不加载资源或连接服务。
  */
+import type { QuestViewArgs } from "../assets/scripts/features/quest/data/QuestViewData";
 import { strict as assert } from "node:assert";
 import { HomeFeatureNavigation } from "../assets/scripts/app/remake/HomeFeatureNavigation";
 import { CityNavigationUtils } from "../assets/scripts/config/CityNavigationUtils";
 import type { OpenConditionRow } from "../assets/scripts/config/GConfig";
 import { AccountModel } from "../assets/scripts/features/account/AccountModel";
-import { CityMapLayoutUtils } from "../assets/scripts/features/city/ui/CityMapLayoutUtils";
-import type { QuestViewArgs } from "../assets/scripts/features/quest/ui/QuestView";
+import { CityMapLayoutUtils } from "../assets/scripts/features/city/utils/CityMapLayoutUtils";
 import { OpenCancelled, UIManager } from "../assets/scripts/framework/ui/UIManager";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
 

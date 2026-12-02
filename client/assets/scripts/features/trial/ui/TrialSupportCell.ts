@@ -2,24 +2,12 @@
  * 勇者试炼助战的列表卡，使用固定的共用英雄头像与原版按钮区域。
  * 每次虚拟列表重绑只替换当前操作，不读取其他玩家数据。
  */
+import type { TrialSupportRow } from "../data/TrialViewData";
 import { _decorator, Button, Component, Label, Node } from "cc";
 import { HeroCatalog } from "../../hero/utils/HeroCatalog";
 import { TrialViewUtils } from "../utils/TrialViewUtils";
 
 const { ccclass, property } = _decorator;
-
-/** 由分页窗口汇总的只读助战行，按钮不可用时 action 为空。 */
-export interface TrialSupportRow {
-    readonly templateId: number;
-    readonly level: number;
-    readonly star: number;
-    readonly power: number | null;
-    readonly roleName?: string;
-    readonly status?: string;
-    readonly exceedsLimit?: boolean;
-    readonly button?: string;
-    readonly action?: () => void;
-}
 
 @ccclass("TrialSupportCell")
 export class TrialSupportCell extends Component {

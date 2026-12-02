@@ -2,36 +2,10 @@
  * 英雄升级和强化进阶的前端报价，供详情和提交入口共用。
  * 配置和统一快照用于展示有效条件与消耗，最终资格、扣费和成长由服务端确认。
  */
+import type { HeroLevelQuote, HeroStageQuote } from "../data/HeroUtilityData";
 import { ConfigUnavailable, GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
-import type { OwnedHero } from "../data/HeroSnapshotUtils";
-
-/** 按钮和消耗栏使用同一份普通升级报价。 */
-export interface HeroLevelQuote {
-    readonly status: "ready" | "max" | "unavailable";
-    readonly levelLimit: number | null;
-    readonly gold: number;
-    readonly heroExp: number;
-    readonly goldEnough: boolean;
-    readonly heroExpEnough: boolean;
-    readonly levels: number;
-    readonly fromLevel: number | null;
-    /** 旧版阈值内且可以升级时，按钮显示“升N级”。 */
-    readonly jumpLabel: boolean;
-}
-
-/** 强化进阶的展示条件；ready 表示等级与星级达标，是否足额由余额标记独立描述。 */
-export interface HeroStageQuote {
-    readonly status: "ready" | "locked" | "max" | "unavailable";
-    readonly stage: number | null;
-    readonly nextStage: number | null;
-    readonly requiredLevel: number | null;
-    readonly requiredStar: number | null;
-    readonly gold: number;
-    readonly stone: number;
-    readonly goldEnough: boolean;
-    readonly stoneEnough: boolean;
-}
+import type { OwnedHeroData } from "../data/HeroSnapshotData";
 
 /** 无状态地计算旧成长面板的显示值。 */
 export class HeroLevelQuoteUtils {
@@ -51,7 +25,7 @@ export class HeroLevelQuoteUtils {
      * @param heroExp 当前角色背包中物品 900101 的数量。
      */
     public static describe(
-        hero: OwnedHero | undefined,
+        hero: OwnedHeroData | undefined,
         gold: number,
         heroExp: number,
         config: GameConfig = GameConfig.instance,
@@ -142,7 +116,7 @@ export class HeroLevelQuoteUtils {
 
     /** 读取当前阶级对应的进阶要求和费用，以及是否拥有足额金币和进阶石。 */
     public static describeStage(
-        hero: OwnedHero | undefined,
+        hero: OwnedHeroData | undefined,
         gold: number,
         stone: number,
         config: GameConfig = GameConfig.instance,

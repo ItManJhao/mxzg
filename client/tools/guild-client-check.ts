@@ -1,18 +1,21 @@
 /** 公会客户端回归，覆盖大厅入口、搜索保留、独立布阵恢复、区服赛程与页面销毁。 */
+import type { TextInputOpenArgs } from "../assets/scripts/features/common/data/CommonViewData";
+import type { GuildChange } from "../assets/scripts/features/guild/data/GuildControllerData";
+import type { GuildState } from "../assets/scripts/features/guild/data/GuildModelData";
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { Button, Label, Node, ScrollView } from "cc";
-import { GuildController, type GuildChange } from "../assets/scripts/features/guild/GuildController";
+import { GuildController } from "../assets/scripts/features/guild/GuildController";
 import { GuildDungeonController } from "../assets/scripts/features/guild/GuildDungeonController";
 import { GuildDungeonModel } from "../assets/scripts/features/guild/GuildDungeonModel";
-import { GuildModel, type GuildState } from "../assets/scripts/features/guild/GuildModel";
+import { GuildModel } from "../assets/scripts/features/guild/GuildModel";
 import { GuildWorldBossController } from "../assets/scripts/features/guild/GuildWorldBossController";
 import { GuildWorldBossModel } from "../assets/scripts/features/guild/GuildWorldBossModel";
 import { GuildApprovalCell } from "../assets/scripts/features/guild/ui/GuildApprovalCell";
 import { GuildCreateView } from "../assets/scripts/features/guild/ui/GuildCreateView";
 import { GuildListCell } from "../assets/scripts/features/guild/ui/GuildListCell";
 import { GuildMemberCell } from "../assets/scripts/features/guild/ui/GuildMemberCell";
-import { TextInputView, type TextInputOpenArgs } from "../assets/scripts/features/common/ui/TextInputView";
+import { TextInputView } from "../assets/scripts/features/common/ui/TextInputView";
 import { GuildView } from "../assets/scripts/features/guild/ui/GuildView";
 import { AccountModel } from "../assets/scripts/features/account/AccountModel";
 import type { AccountOperations } from "../assets/scripts/features/account/AccountOperations";

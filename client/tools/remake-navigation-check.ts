@@ -1,4 +1,5 @@
 /** 应用导航回归：检查替换、缓存复用、注销清空及异步取消，不连接游戏服务器。 */
+import type { IHomeActions } from "../assets/scripts/features/home/data/HomeViewData";
 import { strict as assert } from "node:assert";
 import { Node, Prefab } from "cc";
 import { BaseView } from "../assets/scripts/framework/ui/BaseView";
@@ -9,7 +10,7 @@ import { UILayer } from "../assets/scripts/framework/ui/UILayer";
 import { RemakeNavigation } from "../assets/scripts/app/remake/RemakeNavigation";
 import { HomeFeatureNavigation } from "../assets/scripts/app/remake/HomeFeatureNavigation";
 import { AccountModel } from "../assets/scripts/features/account/AccountModel";
-import { HomePageBinding, HomeActions } from "../assets/scripts/features/home/ui/HomePageBinding";
+import { HomePageBinding } from "../assets/scripts/features/home/ui/HomePageBinding";
 import { FirstSummonView } from "../assets/scripts/features/hero/ui/FirstSummonView";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -395,14 +396,14 @@ async function main() {
   cacheNav.dispose();
 
   const model = new AccountModel();
-  let renders = 0; let actions: HomeActions | null = null;
+  let renders = 0; let actions: IHomeActions | null = null;
   let notice = "";
   const controller = new HomePageBinding(model, { bind: callbacks => { actions = callbacks; return () => { actions = null; }; }, render: () => { renders++; }, showNotice: text => { notice = text; } });
   model.replace({ busy: false, role: { id: "one", nickname: "one", level: 1, gold: 0, diamonds: 0 }, error: "" });
   controller.show(); controller.show(); assert.equal(renders, 1);
   assert(actions);
-  (actions as HomeActions).openFeature("hero"); assert.equal(notice, "该模块暂停，待登录和背包完善后按原项目重做");
-  (actions as HomeActions).openFeature("city"); assert.equal(notice, "");
+  (actions as IHomeActions).openFeature("hero"); assert.equal(notice, "该模块暂停，待登录和背包完善后按原项目重做");
+  (actions as IHomeActions).openFeature("city"); assert.equal(notice, "");
   controller.close(); const closedRenders = renders;
   model.replace({ busy: false, role: null, error: "later" }); assert.equal(renders, closedRenders);
   assert.equal(actions, null);
@@ -414,9 +415,9 @@ async function main() {
       picked.push(id); return true;
     } });
   enabled.show();
-    assert.deepEqual((actions as HomeActions).availableFeatures, ["bag", "hero"]);
-  (actions as HomeActions).openFeature("bag"); assert.deepEqual(picked, ["bag"]);
-  (actions as HomeActions).openFeature("hero"); assert.deepEqual(picked,["bag","hero"]);
+    assert.deepEqual((actions as IHomeActions).availableFeatures, ["bag", "hero"]);
+  (actions as IHomeActions).openFeature("bag"); assert.deepEqual(picked, ["bag"]);
+  (actions as IHomeActions).openFeature("hero"); assert.deepEqual(picked,["bag","hero"]);
   enabled.close();
   const summonPages: string[] = [];
   const navigation = new HomeFeatureNavigation({
@@ -434,7 +435,7 @@ async function main() {
     showNotice: () => {},
   }, { tabs: HomeFeatureNavigation.tabs, open: id => navigation.open(id) });
   map.show();
-  const mapActions = actions as HomeActions;
+  const mapActions = actions as IHomeActions;
   try {
     mapActions.openFeature("main_summon");
     assert.deepEqual(summonPages, [], "缺少角色时点击召唤法阵不打开页面");

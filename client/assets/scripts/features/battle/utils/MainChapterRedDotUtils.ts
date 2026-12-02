@@ -2,10 +2,10 @@
  * 根据当前主线权威快照和已加载配置计算通关奖励红点。
  * 由应用红点接线提交结果，页面只订阅显示。
  */
+import type { MainChapterState } from "../data/BattleModelData";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
 import { GameRedDotKey } from "../../common/utils/GameRedDotKey";
-import type { MainChapterState } from "../MainChapterModel";
 import { ChapterMilestoneUtils } from "./ChapterMilestoneUtils";
 
 export class MainChapterRedDotUtils {

@@ -1,4 +1,6 @@
 /** 公会商店弹窗，展示服务端货架和背包公会币。兑换由 GuildController 发送并通过统一资产同步。 */
+import type { MarketOffer } from "../../market/data/MarketModelData";
+import type { GuildShopProduct } from "../data/GuildModelData";
 import { _decorator, Button, Label, Node, UITransform } from "cc";
 import { DurationUtils } from "../../../core/DurationUtils";
 import { ServerClock } from "../../../core/ServerClock";
@@ -11,11 +13,11 @@ import { BagModel } from "../../bag/BagModel";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagEvent } from "../../bag/utils/BagEvent";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
-import type { MarketOffer } from "../../market/MarketModel";
 import { MarketBuyView } from "../../market/ui/MarketBuyView";
 import { GuildController } from "../GuildController";
-import { GuildModel, type GuildShopProduct } from "../GuildModel";
+import { GuildModel } from "../GuildModel";
 import { GuildShopCell } from "./GuildShopCell";
+import { GuildEvent } from "../utils/GuildEvent";
 
 /** 本次商店弹窗的公会，退会或切换公会后由界面关闭。 */
 interface GuildShopArgs {
@@ -60,8 +62,8 @@ export class GuildShopView extends BaseView<GuildShopArgs> {
         const close = this._close.node;
         this.bindScroll(this._products, this.renderProduct);
         this.onClick(close, this.close);
-        this.onEvent("guild.shop.updated", this.render);
-        this.onEvent("guild.updated", this.render);
+        this.onEvent(GuildEvent.ShopUpdated, this.render);
+        this.onEvent(GuildEvent.Updated, this.render);
         this.onEvent(BagEvent.BagUpdate, this.renderBalance);
         this.bindPanelScale(this._panel!, 0.96, 1);
         this.requestedReset = 0;
@@ -141,7 +143,7 @@ export class GuildShopView extends BaseView<GuildShopArgs> {
         const guildId = this.args?.guildId;
         void UIManager.instance.openChild(this, MarketBuyView, {
             offer: this.marketOffer(product),
-            refreshOn: ["guild.shop.updated", "guild.updated"],
+            refreshOn: [GuildEvent.ShopUpdated, GuildEvent.Updated],
             read: () => {
                 const shop = GuildModel.instance.shop;
                 const current = shop?.products.find(row => row.productId === product.productId);

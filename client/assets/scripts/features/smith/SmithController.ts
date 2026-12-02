@@ -2,6 +2,7 @@
  * 铁匠铺装备请求入口。使用当前会话预演一键合成，提交已确认的配方及原资产版本。
  * 断线时保留未确认的原请求号；货币、库存和奖励结果由应用统一交付。
  */
+import type { SmithPreview, SmithReceipt } from "./data/SmithModelData";
 import { RequestIdUtils } from "../../core/RequestIdUtils";
 import { BaseController } from "../../framework/BaseController";
 import { SerialRequestGate } from "../../framework/SerialRequestGate";
@@ -10,7 +11,8 @@ import { SocketFailure } from "../../platform/GameSocketClient";
 import { Protocol, type ProtocolName } from "../../platform/Protocol";
 import { ProtocolRouter } from "../../platform/ProtocolRouter";
 import type { AccountOperations } from "../account/AccountOperations";
-import { SmithModel, type SmithPreview, type SmithReceipt } from "./SmithModel";
+import { SmithModel } from "./SmithModel";
+import { SmithEvent } from "./utils/SmithEvent";
 
 /** 同一个业务请求号和原字段在重连时原样重发。 */
 type SmithCommand =
@@ -20,13 +22,6 @@ type SmithCommand =
 /** 预演可丢弃，成交需要确认最终回执。 */
 type SmithOperation = SmithCommand
     | { readonly name: typeof Protocol.SMITH_PREVIEW; readonly body: { slot: number } };
-
-declare module "../../framework/EventDispatcher" {
-    interface EventPayloads {
-        /** 预演、提交或重连改变了当前铁匠铺按钮或确认状态。 */
-        "smith:updated": undefined;
-    }
-}
 
 export class SmithController extends BaseController {
     /** 主城铁匠铺已装配的共享入口。 */
@@ -80,7 +75,7 @@ export class SmithController extends BaseController {
         if (!preview || preview.slot !== slot || preview.assetRevision !== expectedRevision
                 || preview.rewards.length === 0 || expectedRevision !== this.assetRevision) {
             SmithModel.instance.replacePreview(null);
-            this.emit("smith:updated", undefined);
+            this.emit(SmithEvent.Updated, undefined);
             UIManager.instance.toast("库存已变化，请重新预览合成");
             return;
         }
@@ -142,7 +137,7 @@ export class SmithController extends BaseController {
         if (!operation || !operations || !this.request.begin()) {
             return;
         }
-        this.emit("smith:updated", undefined);
+        this.emit(SmithEvent.Updated, undefined);
         void operations.deliver(operation.name, operation.body, frame => {
             if (this.request.pending !== operation) {
                 return;
@@ -174,13 +169,13 @@ export class SmithController extends BaseController {
     private onPreview(preview: SmithPreview): void {
         this.request.complete();
         SmithModel.instance.replacePreview(preview);
-        this.emit("smith:updated", undefined);
+        this.emit(SmithEvent.Updated, undefined);
     }
 
     /** 完成操作，资产快照和实际到账奖励由服务端在提交后统一交付。 */
     private onSettled(): void {
         this.request.complete();
-        this.emit("smith:updated", undefined);
+        this.emit(SmithEvent.Updated, undefined);
     }
 
     /** 确定拒绝后释放原操作，断线导致结果未知时用原编号恢复。 */
@@ -189,7 +184,7 @@ export class SmithController extends BaseController {
             return;
         }
         this.request.fail(operation.name !== Protocol.SMITH_PREVIEW, error instanceof SocketFailure && error.interrupted);
-        this.emit("smith:updated", undefined);
+        this.emit(SmithEvent.Updated, undefined);
         UIManager.instance.toast(error instanceof Error ? error.message : "装备合成请求失败");
     }
 }

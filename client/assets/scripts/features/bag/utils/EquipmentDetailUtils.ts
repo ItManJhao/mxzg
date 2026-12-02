@@ -3,69 +3,17 @@
  * 由背包和英雄详情共用，套装件数取调用方提供的服务端已穿装备，不写玩家资产。
  * 配置缺失时按具体物品限频记录并返回null，调用方据此提示不可展示，不用零值补齐。
  */
+import type {
+    EquipmentDetail,
+    EquipmentDetailAttribute,
+    EquipmentDetailSet,
+    EquipmentDetailSetBonusData,
+} from "../data/BagUtilityData";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig, ItemRow } from "../../../config/GConfig";
 import { GameLog } from "../../../core/GameLog";
 import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { BagItemCatalog } from "./BagItemCatalog";
-
-/** 一条可读属性；数值格式保留旧基础属性和套装各自口径。 */
-export interface EquipmentDetailAttribute {
-    /** 旧属性编号，供测试追溯真实配置。 */
-    readonly id: number;
-    /** 语言表2150000加属性编号对应的名称。 */
-    readonly name: string;
-    /** 基础属性为原始数值，套装百分比按旧模板保留一位小数。 */
-    readonly value: string;
-    /** 通过attrshow.icon定位的原属性图片逻辑地址。 */
-    readonly icon: string;
-}
-
-/** 一个套装激活阈值的只读说明。 */
-export interface EquipmentDetailSetBonus {
-    /** 激活所需件数，当前同源配置为2、3、4。 */
-    readonly required: number;
-    /** 旧版“(N件启动)”文案；按同套实际穿戴件数判断激活。 */
-    readonly condition: string;
-    /** 当前配置每档一条，结构保留真实属性数组。 */
-    readonly attributes: readonly EquipmentDetailAttribute[];
-}
-
-/** 背包独立开窗时套装计数为零；从英雄打开时取实际穿戴。 */
-export interface EquipmentDetailSet {
-    /** 套装语言名称，不混入装备数量。 */
-    readonly name: string;
-    /** 该英雄当前已穿的同套装备件数。 */
-    readonly count: number;
-    /** 旧普通装备套装最多四件。 */
-    readonly total: 4;
-    /** 按所需件数排列的真实套装属性。 */
-    readonly bonuses: readonly EquipmentDetailSetBonus[];
-}
-
-/** 只读详情一次生成的完整展示数据，没有玩家能力或资产写状态。 */
-export interface EquipmentDetail {
-    /** 普通装备配置ID，不是持久库存实例ID。 */
-    readonly itemId: number;
-    /** 装备名称按旧equipment_type语言键读取。 */
-    readonly name: string;
-    /** 旧类型前缀及武器/头盔/铠甲/鞋子名称。 */
-    readonly typeLine: string;
-    /** 真实物品配置的动态图标地址。 */
-    readonly icon: string;
-    /** 真实装备品质1至6，标题底图和文字样式由页面选择。 */
-    readonly rarity: number;
-    /** 真实装备星级1至6，不按数量猜测。 */
-    readonly star: number;
-    /** 逐条向上取整后合计的旧装备评分。 */
-    readonly score: number;
-    /** 旧equipment_type加100000语言键对应的说明。 */
-    readonly description: string;
-    /** 按scorecount.idx排序的基础属性，不合并后重新计算评分。 */
-    readonly attributes: readonly EquipmentDetailAttribute[];
-    /** 没有套装时为null，页面隐藏整段而不是展示0值套装。 */
-    readonly set: EquipmentDetailSet | null;
-}
 
 /** 原始属性仅在一次投影期间使用，保留配置数组顺序及逐条评分边界。 */
 interface EquipmentRawAttribute {
@@ -173,7 +121,7 @@ export class EquipmentDetailUtils {
     /** 按旧 2/3/4 件顺序取套装配置，再以已穿装备统计该套激活件数。 */
     private static setDetail(type: number, config: GameConfig, equippedTemplates: readonly number[]): EquipmentDetailSet {
         const rows = config.getConfig(GConfig.EquipmentSetType).filter(row => row.type === String(type));
-        const bonuses: EquipmentDetailSetBonus[] = [];
+        const bonuses: EquipmentDetailSetBonusData[] = [];
         for (let required = 2; required <= 4; required++) {
             const matches = rows.filter(row => row.num === required);
             if (matches.length !== 1) {

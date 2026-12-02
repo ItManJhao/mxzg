@@ -5,7 +5,7 @@
 import { strict as assert } from "node:assert";
 import { ChatController } from "../assets/scripts/features/chat/ChatController";
 import { ChatModel } from "../assets/scripts/features/chat/ChatModel";
-import type { ChatWireHistory, ChatWireMessage, ChatWireOverview } from "../assets/scripts/features/chat/data/ChatData";
+import type { ChatWireHistory, ChatWireMessage, ChatWireOverviewData } from "../assets/scripts/features/chat/data/ChatData";
 import type { AccountOperations } from "../assets/scripts/features/account/AccountOperations";
 import type { GameFrame } from "../assets/scripts/platform/GameProtocolCodecUtils";
 import { SocketFailure } from "../assets/scripts/platform/GameSocketClient";
@@ -76,7 +76,7 @@ class Fixture {
     }
 
     /** 交付聊天摘要。默认频道均可用，单个用例可覆盖未读或最近会话。 */
-    public async overview(extra: Partial<ChatWireOverview> = {}): Promise<void> {
+    public async overview(extra: Partial<ChatWireOverviewData> = {}): Promise<void> {
         this.next(Protocol.CHAT_OVERVIEW, {}).reply({
             channels: Object.values(CHAT_CHANNEL_IDS).map(channel => ({ channel, available: true, unreadCount: 0 })),
             conversations: [],

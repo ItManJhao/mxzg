@@ -2,6 +2,7 @@
  * 英雄详情的神装图鉴。按旧版品质规则和星级页签浏览实际配置，只读说明跟随图鉴关闭。
  * 卡片、页签与滚动区域由预制体绑定。
  */
+import type { GodEquipmentCatalogRow } from "../data/HeroUtilityData";
 import { _decorator, Button, Node, UITransform } from "cc";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
@@ -10,7 +11,7 @@ import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { ConfirmView } from "../../common/ui/ConfirmView";
-import { HeroGodEquipmentCatalogUtils, type GodEquipmentCatalogRow } from "../utils/HeroGodEquipmentCatalogUtils";
+import { HeroGodEquipmentCatalogUtils } from "../utils/HeroGodEquipmentCatalogUtils";
 import { HeroGodEquipmentCatalogCell } from "./HeroGodEquipmentCatalogCell";
 import { HeroGodEquipmentTabCell } from "./HeroGodEquipmentTabCell";
 

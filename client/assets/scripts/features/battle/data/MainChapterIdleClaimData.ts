@@ -19,7 +19,7 @@ export interface IdleClaimReceipt {
 }
 
 /** 当前领取成功后的显示信号，保留原页面显示期。 */
-export interface IdleClaimConfirmation {
+export interface IdleClaimConfirmationData {
     /** 本次领取在服务器提交后的实际结果。 */
     readonly receipt: IdleClaimReceipt;
     /** 接纳点击时的页面显示期，关闭或重开后失效。 */

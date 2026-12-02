@@ -6,7 +6,7 @@ import { readFileSync } from "fs";
 
 import { join } from "path";
 
-import { CityMapLayoutUtils, CITY_EDGE_BLEED } from "../assets/scripts/features/city/ui/CityMapLayoutUtils";
+import { CityMapLayoutUtils, CITY_EDGE_BLEED } from "../assets/scripts/features/city/utils/CityMapLayoutUtils";
 import { CityHubView } from "../assets/scripts/features/city/ui/CityHubView";
 import { GameRedDotKey } from "../assets/scripts/features/common/utils/GameRedDotKey";
 import { RedDotManager } from "../assets/scripts/framework/ui/RedDotManager";

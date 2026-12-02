@@ -1,5 +1,4 @@
-/** 背包本地事件载荷及类型映射，不替代服务端协议。 */
-import { BagEvent } from "../utils/BagEvent";
+/** 背包本地事件载荷，供库存提交和界面刷新使用。 */
 import type { BagChangeSet } from "./BagChangeSet";
 import type { BagState } from "./BagState";
 
@@ -18,18 +17,3 @@ export type BagRemoveData = Pick<BagUpdateData, "revision" | "reason" | "removed
 export type BagQuantityChangedData = Pick<BagUpdateData, "revision" | "reason" | "quantityChanged">;
 /** 不携带库存列表的同步状态通知。 */
 export type BagSyncStateChangedData = Pick<BagState, "revision" | "status" | "synced">;
-
-declare module "../../../framework/EventDispatcher" {
-    interface EventPayloads {
-        /** 整批库存提交完成的汇总通知。 */
-        [BagEvent.BagUpdate]: Readonly<BagUpdateData>;
-        /** 新增种类通知，不是服务端奖励演出指令。 */
-        [BagEvent.BagAdd]: Readonly<BagAddData>;
-        /** 库存条目消失通知。 */
-        [BagEvent.BagRemove]: Readonly<BagRemoveData>;
-        /** 已有条目的数量变化通知。 */
-        [BagEvent.BagQuantityChanged]: Readonly<BagQuantityChangedData>;
-        /** 应用清空数据或完成同步后的状态通知。 */
-        [BagEvent.BagSyncStateChanged]: Readonly<BagSyncStateChangedData>;
-    }
-}

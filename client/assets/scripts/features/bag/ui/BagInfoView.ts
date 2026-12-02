@@ -3,11 +3,13 @@
  * 共享模态由UIManager按ViewSpec配置提供，窗口不持有独立蒙版节点。
  * 库存入口读取唯一 BagModel，精英碎片提交到 BagController；结算与产物说明只读。
  */
+import type { HeroPieceComposeState, ItemDetailDisplay } from "../data/BagUtilityData";
+import type { BagInfoArgs } from "../data/BagViewData";
 import { _decorator, Button, Label, Layout, Node, RichText, ScrollView, Sprite, UITransform, Widget } from "cc";
 import { BagUtils } from "../utils/BagUtils";
 import { GameLog } from "../../../core/GameLog";
 import { ServerClock } from "../../../core/ServerClock";
-import { BagFace } from "../data/BagItemDataUtils";
+import { BagFaceData } from "../data/BagItemData";
 import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { BaseView } from "../../../framework/ui/BaseView";
@@ -21,20 +23,9 @@ import { BagEvent } from "../utils/BagEvent";
 import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
-import { ItemDetailDisplay, ItemDetailUtils } from "../utils/ItemDetailUtils";
+import { ItemDetailUtils } from "../utils/ItemDetailUtils";
 import { BagController } from "../BagController";
-import { HeroPieceComposeUtils, type HeroPieceComposeState } from "../utils/HeroPieceComposeUtils";
-
-/** 库存只传条目键与分类；奖励和产物只传只读内容，不能冒充当前库存。 */
-export type BagInfoArgs =
-    | {
-        source: "inventory";
-        key: string;
-        tab: BagTabKind;
-        /** 背包父页拥有数量窗，详情关闭不取消新窗，切页仍会撤销未发送选择。 */
-        onSelectPieceQuantity?: (itemId: number) => void;
-    }
-    | { source: "description"; face: BagFace };
+import { HeroPieceComposeUtils } from "../utils/HeroPieceComposeUtils";
 
 const { ccclass, property } = _decorator;
 
@@ -239,7 +230,7 @@ export class BagInfoView extends BaseView<BagInfoArgs> {
     }
 
     /** 展示同一基础详情；库存传真实条件投影，奖励/产物保持自己的副标题和唯一确定按钮。 */
-    public show(face: BagFace, onClose: () => void, toast: (text: string) => void,
+    public show(face: BagFaceData, onClose: () => void, toast: (text: string) => void,
         detail: ItemDetailDisplay | null = null): void {
         const version = ++this.paintVersion;
         const current = () => this.node.isValid && version === this.paintVersion;

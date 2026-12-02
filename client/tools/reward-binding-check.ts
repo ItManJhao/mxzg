@@ -2,19 +2,19 @@
  * 通用奖励应用装配专项：以可控UI能力检查归属、历史物品投影、实际展示通知和失败重试。
  * 复用真实反馈控制器、Model与协议；不连接玩家服，不把窗口替身当实际画面验收。
  */
+import type { RoleProfile } from "../assets/scripts/features/account/data/AccountModelData";
+import type { ConfirmArgs } from "../assets/scripts/features/common/data/CommonViewData";
+import type { HeroRewardArgs } from "../assets/scripts/features/reward/data/RewardViewData";
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { GameLog } from "../assets/scripts/core/GameLog";
 import { RewardBinding } from "../assets/scripts/features/reward/RewardBinding";
 import { AccountModel } from "../assets/scripts/features/account/AccountModel";
 import { AccountController } from "../assets/scripts/features/account/AccountController";
-import type { RoleProfile } from "../assets/scripts/features/account/AccountModel";
 import { ConfirmView } from "../assets/scripts/features/common/ui/ConfirmView";
-import type { ConfirmArgs } from "../assets/scripts/features/common/ui/ConfirmView";
 import { RewardView } from "../assets/scripts/features/reward/ui/RewardView";
 import { RoleUpgradeView } from "../assets/scripts/features/reward/ui/RoleUpgradeView";
 import { HeroRewardView } from "../assets/scripts/features/reward/ui/HeroRewardView";
-import type { HeroRewardArgs } from "../assets/scripts/features/reward/ui/HeroRewardView";
 import type { RewardArgs } from "../assets/scripts/features/reward/data/RewardData";
 import type { RewardNotice } from "../assets/scripts/features/reward/data/RewardNoticeData";
 import { RewardUtils } from "../assets/scripts/features/reward/utils/RewardUtils";

@@ -2,27 +2,12 @@
  * 咖啡馆委托卡片。由 SuperContent 复用并绑定当前委托的星级、奖品、冒险点和状态。
  * 物品与操作各自响应点击，将当前卡片的交互交回委托列表。
  */
+import type { TavernDispatchCellFaceData } from "../data/TavernViewData";
 import { _decorator, Button, Component, Label, Node, Sprite, SpriteFrame } from "cc";
 import { ResManager } from "../../../framework/assets/ResManager";
-import type { BagItemDisplayData } from "../../bag/data/BagItemDataUtils";
+import type { BagItemDisplayData } from "../../bag/data/BagItemData";
 
 const { ccclass, property } = _decorator;
-
-/** 单张委托卡片的显示数据与点击回调；委托资格由列表和 Controller 核对。 */
-export interface TavernDispatchCellFace {
-    readonly taskId: string;
-    readonly title: string;
-    readonly stars: number;
-    readonly time: string;
-    readonly cost: string;
-    readonly action: string;
-    readonly state: "ready" | "running" | "claimable";
-    readonly reward: BagItemDisplayData | null;
-    readonly rewardQuantity: string;
-    readonly available: boolean;
-    readonly onAction?: () => void;
-    readonly onReward?: () => void;
-}
 
 @ccclass("TavernDispatchCell")
 export class TavernDispatchCell extends Component {
@@ -72,7 +57,7 @@ export class TavernDispatchCell extends Component {
     @property(Label) private rewardQuantity: Label | null = null;
 
     /** 当前格子绑定的委托和操作，重渲染会替换回调。 */
-    private face: TavernDispatchCellFace | null = null;
+    private face: TavernDispatchCellFaceData | null = null;
 
     /** 当前奖励素材路径的签名，计时刷新复用相同的资源绑定。 */
     private rewardSignature: string | null = null;
@@ -91,7 +76,7 @@ export class TavernDispatchCell extends Component {
     }
 
     /** 将一条委托绑定到静态卡片，派遣中展示计时并禁止提交。 */
-    public show(face: TavernDispatchCellFace): void {
+    public show(face: TavernDispatchCellFaceData): void {
         if (!this.title || !this.qualityPlate || this.qualityFrames.length !== this.stars.length
             || this.stars.length === 0 || !this.time || !this.timeGroup || !this.costGroup || !this.cost
             || !this.action || !this.actionButton || !this.runningStatus

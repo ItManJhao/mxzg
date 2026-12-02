@@ -19,12 +19,7 @@ import type { FormationSaveRequest } from "../hero/data/FormationData";
 import { FormationEvent } from "../hero/utils/FormationEvent";
 import type { RewardBinding } from "../reward/RewardBinding";
 import { DreamlandModel } from "./DreamlandModel";
-
-declare module "../../framework/EventDispatcher" {
-    interface EventPayloads {
-        "dreamland.updated": void;
-    }
-}
+import { DreamlandEvent } from "./utils/DreamlandEvent";
 
 /** 支援命令使用日内公开状态，其目标与战斗的增益或里程碑不同。 */
 type DreamlandAssistAction = "DISPATCH_ASSIST" | "SELECT_ASSIST" | "CLEAR_ASSIST";
@@ -172,12 +167,12 @@ export class DreamlandController extends BaseController {
                 if (this.visible && assistance.version > (model.snapshot?.state.version ?? -1)) {
                     this.send();
                 }
-                this.emit("dreamland.updated", undefined);
+                this.emit(DreamlandEvent.Updated, undefined);
                 return;
             }
             case Protocol.DREAMLAND_RANKING:
                 model.ranking = data as DreamlandRankingData;
-                this.emit("dreamland.updated", undefined);
+                this.emit(DreamlandEvent.Updated, undefined);
                 return;
             case Protocol.DREAMLAND_STATE:
                 this.acceptState(data as DreamlandStateData);
@@ -199,7 +194,7 @@ export class DreamlandController extends BaseController {
         const saved = this.saved;
         this.saved = null;
         saved?.(true);
-        this.emit("dreamland.updated", undefined);
+        this.emit(DreamlandEvent.Updated, undefined);
         if (this.visible && (updateAssistance
             || (model.assistance && model.assistance.version !== model.snapshot?.state.version))) {
             this.loadAssistance();
@@ -252,7 +247,7 @@ export class DreamlandController extends BaseController {
         }
         const command = this.requests.pending;
         const protocol = command ? Protocol.DREAMLAND_ACT : Protocol.DREAMLAND_STATE;
-        this.emit("dreamland.updated", undefined);
+        this.emit(DreamlandEvent.Updated, undefined);
         void this.operations.deliver(protocol, command ?? {}, frame => {
             if (command) {
                 const receipt = frame.body as DreamlandActData;
@@ -287,7 +282,7 @@ export class DreamlandController extends BaseController {
             this.saved = null;
             saved?.(false);
         }
-        this.emit("dreamland.updated", undefined);
+        this.emit(DreamlandEvent.Updated, undefined);
         if (this.visible) {
             UIManager.instance.toast(error instanceof Error ? error.message : "永恒梦境请求失败");
             if (!interrupted && command) {

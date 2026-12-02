@@ -14,12 +14,7 @@ import type { AccountOperations } from "../account/AccountOperations";
 import { BattleReplayUtils } from "../battle/utils/BattleReplayUtils";
 import type { FormationSaveRequest } from "../hero/data/FormationData";
 import { RainbowModel } from "./RainbowModel";
-
-declare module "../../framework/EventDispatcher" {
-    interface EventPayloads {
-        "rainbow.updated": void;
-    }
-}
+import { RainbowEvent } from "./utils/RainbowEvent";
 
 type Pending =
     | { name: typeof Protocol.RAINBOW_LINEUP_SAVE; body: FormationSaveRequest; done: (success: boolean) => void }
@@ -180,7 +175,7 @@ export class RainbowController extends BaseController {
         if (!this.operations || !this.isInitialized || !this.requests.begin()) {
             return;
         }
-        this.emit("rainbow.updated", undefined);
+        this.emit(RainbowEvent.Updated, undefined);
         const pending = this.requests.pending;
         void this.operations.deliver(pending?.name ?? Protocol.RAINBOW_STATE, pending?.body ?? {},
             frame => ProtocolRouter.instance.dispatch(this, frame), error => this.onFailure(error));
@@ -219,7 +214,7 @@ export class RainbowController extends BaseController {
     /** 清理已确认的等待，通知各窗口读取同一次快照。 */
     private finish(): void {
         this.requests.complete();
-        this.emit("rainbow.updated", undefined);
+        this.emit(RainbowEvent.Updated, undefined);
     }
 
     /** 中断时保留原请求，业务拒绝时解锁并补读可能更新的资格或阵容。 */
@@ -227,7 +222,7 @@ export class RainbowController extends BaseController {
         const pending = this.requests.pending;
         const interrupted = error instanceof SocketFailure && error.interrupted;
         this.requests.fail(pending !== null, interrupted);
-        this.emit("rainbow.updated", undefined);
+        this.emit(RainbowEvent.Updated, undefined);
         if (!interrupted) {
             if (pending?.name === Protocol.RAINBOW_LINEUP_SAVE) {
                 pending.done(false);

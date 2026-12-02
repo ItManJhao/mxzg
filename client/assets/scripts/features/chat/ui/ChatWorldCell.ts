@@ -2,20 +2,11 @@
  * 聊天频道共用的复用消息行。公开、私聊的不同宽度以及系统提示底板由 Prefab 控制。
  * 页面传入安全正文和测量结果，格子仅绑定显示内容及冻结的发送者资料。
  */
+import type { ChatMessageLine } from "../data/ChatViewData";
 import { _decorator, Component, Label, Node, RichText, SpriteAtlas, UITransform } from "cc";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { RolePortraitUtils } from "../../account/utils/RolePortraitUtils";
 import type { ChatMessage } from "../data/ChatData";
-
-/** 单个可展示行的测量结果。宽高均为当前预制体上的设计像素。 */
-export interface ChatMessageLine {
-    readonly message: ChatMessage;
-    readonly text: string;
-    readonly width: number;
-    readonly height: number;
-    readonly own: boolean;
-    readonly notice: boolean;
-}
 
 const { ccclass, property } = _decorator;
 /** 原表情图集的第一组共 24 个图标。 */

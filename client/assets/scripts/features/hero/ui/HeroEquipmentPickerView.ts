@@ -1,4 +1,5 @@
 /** 英雄装备选择窗，显示当前部位已穿装备及背包中的候选。按钮只交付装备指令，库存由统一快照刷新。 */
+import type { WearCandidate } from "../data/HeroUtilityData";
 import { _decorator, Button, Label, Node, UITransform, Widget } from "cc";
 import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { EventDispatcher } from "../../../framework/EventDispatcher";
@@ -12,8 +13,9 @@ import { BagEvent } from "../../bag/utils/BagEvent";
 import { EquipmentDetailUtils } from "../../bag/utils/EquipmentDetailUtils";
 import { HeroEquipmentController } from "../HeroEquipmentController";
 import { HeroRosterModel } from "../HeroRosterModel";
-import { HeroEquipmentUtils, type WearCandidate } from "../utils/HeroEquipmentUtils";
+import { HeroEquipmentUtils } from "../utils/HeroEquipmentUtils";
 import { HeroRosterEvent } from "../utils/HeroRosterEvent";
+import { HeroEvent } from "../utils/HeroEvent";
 
 /** 打开时只传当前英雄实例与部位，物品由窗口读取最新 Model。 */
 interface PickerArgs {
@@ -79,7 +81,7 @@ export class HeroEquipmentPickerView extends BaseView<PickerArgs> {
         this.bindPanelScale(this.panel!, 0.94, 0.9);
         EventDispatcher.instance.on(BagEvent.BagUpdate, this, this.refreshFromAssets);
         EventDispatcher.instance.on(HeroRosterEvent.Updated, this, this.refreshFromAssets);
-        EventDispatcher.instance.on("hero-equipment:updated", this, this.onEquipmentChanged);
+        EventDispatcher.instance.on(HeroEvent.EquipmentUpdated, this, this.onEquipmentChanged);
         this.refresh();
         this.list.toStart();
     }

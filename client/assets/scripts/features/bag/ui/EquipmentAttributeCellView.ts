@@ -3,9 +3,9 @@
  * 槽位和尺寸由完整Prefab保存，EquipmentInfoView只传入配置投影，不动态排列节点或保存资产。
  * 重新绘制或关闭时撤回本槽赋图，防止上一件装备的异步图片迟到覆盖。
  */
+import type { EquipmentDetailAttribute } from "../data/BagUtilityData";
 import { _decorator, Component, Label, Sprite } from "cc";
 import { ResManager } from "../../../framework/assets/ResManager";
-import type { EquipmentDetailAttribute } from "../utils/EquipmentDetailUtils";
 
 const { ccclass, property } = _decorator;
 

@@ -1,4 +1,6 @@
 /** 技能验收台：完整Prefab展示配置与开发证据，共享遮罩和操作飘字由UIManager提供；不修改玩家状态。 */
+import type { SkillAuditEntry, SkillAuditEvidenceData } from "../data/BattleUtilityData";
+import type { SkillAuditOpenArgs } from "../data/BattleViewData";
 import { _decorator, Button, EditBox, Label, Sprite, SpriteFrame, view as ccView } from "cc";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { EventScope } from "../../../framework/EventScope";
@@ -9,18 +11,9 @@ import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
-import { SkillAuditEntry, SkillAuditEvidence, SkillAuditUtils } from "../utils/SkillAuditUtils";
+import { SkillAuditUtils } from "../utils/SkillAuditUtils";
 import { SkillAuditCellView } from "./SkillAuditCellView";
 const { ccclass, property } = _decorator;
-/** 应用提供本机目录读取和战报播放能力，不携带角色令牌。 */
-export interface SkillAuditOpenArgs {
-    /** 每次打开重新扫描并校验已有战报，不复用人工完成清单。 */
-    load: () => Promise<readonly SkillAuditEvidence[]>;
-    /** 播放本次目录已校验的原二进制，返回时恢复目录。 */
-    play: (skill: SkillAuditEntry, returned: () => void) => Promise<void>;
-    /** 关闭本窗时撤销本次目录读取及所属演示，不影响其他开发窗口。 */
-    cancel: () => void;
-}
 @UIRegistry.view({
     id: "skill-audit",
     prefab: "bundles/module/battle/prefabs/SkillAuditView",
@@ -61,7 +54,7 @@ export class SkillAuditView extends BaseView<SkillAuditOpenArgs> {
     /** 关闭后不再写入异步播放结果。 */
     private closed = true;
     /** 本次打开检测到的精确出手证据；关闭清空，不代表模块开发完成状态。 */
-    private evidence: readonly SkillAuditEvidence[] = [];
+    private evidence: readonly SkillAuditEvidenceData[] = [];
     /** true表示目录已经读完；失败时可点击播放按钮重试检测。 */
     private catalogueReady = false;
     /** 目录读取的本窗代次，关闭或重新打开后拒绝迟到展示。 */

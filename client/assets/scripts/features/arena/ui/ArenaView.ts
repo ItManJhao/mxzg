@@ -1,4 +1,6 @@
 /** 竞技场四页共用窗口，负责绑定原资源和触发角色行为。榜单、周宝箱和奖励档位均来自竞技场模型。 */
+import type { MarketOffer } from "../../market/data/MarketModelData";
+import type { ArenaOpponentData, ArenaRankingData, ArenaReward, ArenaState } from "../data/ArenaModelData";
 import { _decorator, AudioSource, Button, Label, Node, Sprite, SpriteFrame, UITransform } from "cc";
 import { AudioPreferences } from "../../../config/AudioPreferences";
 import { ServerClock } from "../../../core/ServerClock";
@@ -13,15 +15,15 @@ import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { SettledBattlePlayback } from "../../battle/ui/SettledBattlePlayback";
 import { ConfirmView } from "../../common/ui/ConfirmView";
-import type { MarketOffer } from "../../market/MarketModel";
 import { MarketBuyView } from "../../market/ui/MarketBuyView";
 import { ArenaController } from "../ArenaController";
-import { ArenaModel, type ArenaOpponent, type ArenaRanking, type ArenaReward, type ArenaState } from "../ArenaModel";
+import { ArenaModel } from "../ArenaModel";
 import { ArenaDialogs } from "./ArenaDialogs";
 import { ArenaEntryCell } from "./ArenaEntryCell";
 import { ArenaHistoryView } from "./ArenaHistoryView";
 import { ArenaRankCell } from "./ArenaRankCell";
 import { ArenaRewardCell } from "./ArenaRewardCell";
+import { ArenaEvent } from "../utils/ArenaEvent";
 
 const { ccclass, property } = _decorator;
 const tabs = ["challenge", "ranking", "daily", "season"] as const;
@@ -141,7 +143,7 @@ export class ArenaView extends BaseView<ArenaViewArgs> {
         this.onClick(this.shopButton!, () => ArenaDialogs.openShop(this));
         this.listenReward(this.rewardEntries!.list.node);
         this.listenReward(this.ownRewards!.node.parent!);
-        this.onEvent("arena.updated", this.render);
+        this.onEvent(ArenaEvent.Updated, this.render);
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
         this.schedule(this.checkReset, 1);
         AudioPreferences.playMusic(this.lobbyMusic!);
@@ -238,7 +240,7 @@ export class ArenaView extends BaseView<ArenaViewArgs> {
         const entries = [...(state?.opponents ?? [])].sort((a, b) => a.power - b.power);
         this.phaseLabel!.node.active = entries.length === 0;
         this.phaseLabel!.string = state ? "暂无可挑战对手" : "正在读取竞技场";
-        this.entries!.list.setData<ArenaOpponent>(entries, (node, entry) => {
+        this.entries!.list.setData<ArenaOpponentData>(entries, (node, entry) => {
             node.getComponent(ArenaEntryCell)!.render(entry, !!state && !controller.busy,
                 () => this.challenge(entry, state!), (state?.freeRemaining ?? 0) > 0);
         });
@@ -247,7 +249,7 @@ export class ArenaView extends BaseView<ArenaViewArgs> {
     }
 
     /** 先检查真实次数，不能挑战时复用现有购票确认。 */
-    private challenge(entry: ArenaOpponent, state: ArenaState): void {
+    private challenge(entry: ArenaOpponentData, state: ArenaState): void {
         const controller = ArenaController.instance;
         if (controller.busy) {
             return;
@@ -264,7 +266,7 @@ export class ArenaView extends BaseView<ArenaViewArgs> {
         const ranking = ArenaModel.instance.ranking;
         const controller = ArenaController.instance;
         const own = ranking?.own;
-        this.rankingEntries!.list.setData<ArenaRanking>(ranking?.entries ?? [], (node, row) => {
+        this.rankingEntries!.list.setData<ArenaRankingData>(ranking?.entries ?? [], (node, row) => {
             const isOwn = row.roleId === own?.roleId;
             const canLike = !isOwn && !row.liked && !controller.busy && !!ranking?.likesRemaining;
             node.getComponent(ArenaRankCell)!.paint(row, isOwn, canLike ? () => controller.like(row.roleId) : null);
@@ -353,7 +355,7 @@ export class ArenaView extends BaseView<ArenaViewArgs> {
         const controller = ArenaController.instance;
         void UIManager.instance.openChild(this, MarketBuyView, {
             offer,
-            refreshOn: ["arena.updated"],
+            refreshOn: [ArenaEvent.Updated],
             read: () => {
                 const current = this.ticketOffer();
                 const diamonds = this.args?.account?.snapshot.role?.diamonds;

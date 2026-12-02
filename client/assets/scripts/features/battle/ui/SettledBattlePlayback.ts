@@ -1,4 +1,5 @@
 /** 已结算玩法的共用展示。由玩法页面拥有战场与回收时机，播放不发送协议或授予奖励。 */
+import type { SettledBattleData } from "../data/BattleViewData";
 import type { Node } from "cc";
 import { GameLog } from "../../../core/GameLog";
 import type { BaseView } from "../../../framework/ui/BaseView";
@@ -6,16 +7,6 @@ import { UIManager } from "../../../framework/ui/UIManager";
 import { BattleReplayUtils } from "../utils/BattleReplayUtils";
 import { BattleReplayPreview } from "./BattleReplayPreview";
 import { ChapterEndView } from "./ChapterEndView";
-
-/** 页面只接收服务端确认的胜负、冻结战报和可显示物品。 */
-export interface SettledBattle {
-    readonly bytes: Uint8Array;
-    readonly won: boolean;
-    readonly notice: string;
-    readonly rewards: readonly { itemId: number; quantity: number }[];
-    /** 已结算后直接打开结算窗，只供主动跳过演出的玩法。 */
-    readonly skipPlayback?: boolean;
-}
 
 /** 页面关闭随时退出演出；播放错误仍能交付已确认的胜负。 */
 export class SettledBattlePlayback {
@@ -40,7 +31,7 @@ export class SettledBattlePlayback {
     ) {}
 
     /** 使用真实战报打开播放或直接结算，两个入口共用统计窗口。 */
-    public play(battle: SettledBattle, skip = battle.skipPlayback === true): void {
+    public play(battle: SettledBattleData, skip = battle.skipPlayback === true): void {
         const generation = ++this.generation;
         this.active = true;
         let settling = false;

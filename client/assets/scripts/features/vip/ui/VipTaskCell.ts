@@ -1,28 +1,11 @@
 /** 契约任务列表格子，展示当前任务的条件、奖励和操作，不持有角色状态。 */
+import type { VipTaskDisplay } from "../data/VipViewData";
 import { _decorator, Button, Component, Label, Node, RichText } from "cc";
 import { ResManager } from "../../../framework/assets/ResManager";
 import { RedDotBinding } from "../../../framework/ui/RedDotBinding";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 
 const { ccclass, property } = _decorator;
-
-/** 由 VIP 页面投影给当前格子的任务文案和可用操作。 */
-export interface VipTaskDisplay {
-    /** 当前绑定的策划任务编号。 */
-    readonly id: number;
-    /** 配置任务条件和实际进度，旧配置的条件高亮已转换为 RichText 文字标签。 */
-    readonly description: string;
-    /** 旧任务卡展示的第一项实际奖励配置。 */
-    readonly reward: { readonly itemId: number; readonly quantity: number };
-    /** 已领取或当前没有进度来源时显示的状态。 */
-    readonly status: string;
-    /** 领取或前往，可操作时才显示按钮。 */
-    readonly actionText: string;
-    /** 当前任务满足领取条件时显示红点。 */
-    readonly claimable: boolean;
-    /** 已接通跳转对应的主城功能入口，无法跳转为 null。 */
-    readonly destination: string | null;
-}
 
 @ccclass("VipTaskCell")
 export class VipTaskCell extends Component {

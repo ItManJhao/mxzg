@@ -12,7 +12,7 @@ import { HeroRosterEvent } from "../assets/scripts/features/hero/utils/HeroRoste
 import { AssetStateBinding } from "../assets/scripts/app/remake/AssetStateBinding";
 import { EventDispatcher } from "../assets/scripts/framework/EventDispatcher";
 import { GameProtocolCodecUtils } from "../assets/scripts/platform/GameProtocolCodecUtils";
-import { HeroSnapshotUtils } from "../assets/scripts/features/hero/data/HeroSnapshotUtils";
+import { HeroSnapshotUtils } from "../assets/scripts/features/hero/utils/HeroSnapshotUtils";
 import type { GameFrame } from "../assets/scripts/platform/GameProtocolCodecUtils";
 const account=new AccountModel(), bagModel=new BagModel(), bag=new BagController(bagModel);
 const model=new HeroRosterModel(), heroes=new HeroRosterController(model);

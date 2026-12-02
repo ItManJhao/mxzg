@@ -1,5 +1,7 @@
 /** 主线产物双页说明，展示全部旧配置关卡；由主线收益说明按钮打开。
  * 配置读取统一GameConfig，详情美术仍按资源池加载；不请求资产/领取，不改变挑战开放范围。 */
+import type { BagInfoArgs } from "../../bag/data/BagViewData";
+import type { ChapterRewardInfoRow } from "../data/BattleUtilityData";
 import { _decorator, Button, Node, Sprite, SpriteFrame } from "cc";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { UILayer } from "../../../framework/ui/UILayer";
@@ -8,9 +10,9 @@ import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { GameConfig } from "../../../config/GameConfig";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
-import { BagInfoArgs, BagInfoView } from "../../bag/ui/BagInfoView";
+import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ChapterRewardInfoRow, ChapterRewardInfoUtils } from "../utils/ChapterRewardInfoUtils";
+import { ChapterRewardInfoUtils } from "../utils/ChapterRewardInfoUtils";
 import { ChapterRewardInfoCell } from "./ChapterRewardInfoCell";
 const { ccclass, property } = _decorator;
 

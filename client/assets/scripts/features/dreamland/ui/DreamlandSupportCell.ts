@@ -1,21 +1,10 @@
 /** 好友支援卡片，复用英雄头像格的品质、星级、等级和元素。由窗口绑定数据及当前操作。 */
+import type { DreamlandSupportRow } from "../data/DreamlandViewData";
 import { _decorator, Button, Component, Label, Node } from "cc";
 import { HeroIconCellView } from "../../hero/ui/HeroIconCellView";
 import { HeroCatalog } from "../../hero/utils/HeroCatalog";
 
 const { ccclass, property } = _decorator;
-
-/** 共用选中卡和候选行；战力为空时明确隐藏数值，不把未同步当成零。 */
-export interface DreamlandSupportRow {
-    readonly templateId: number;
-    readonly level: number;
-    readonly star: number;
-    readonly power: number | null;
-    readonly friendName?: string;
-    readonly state?: "selected" | "over-limit";
-    readonly button?: string;
-    readonly action?: () => void;
-}
 
 @ccclass("DreamlandSupportCell")
 export class DreamlandSupportCell extends Component {

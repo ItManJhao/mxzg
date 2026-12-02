@@ -2,6 +2,7 @@
  * 勇者试炼的地图主页面。二十个原版节点、每日收益栏和战场挂点均由预制体提供。
  * 监听已确认进度，串起选难度、守军预览、独立出阵、战报和宝箱。
  */
+import type { TrialViewArgs } from "../data/TrialViewData";
 import { _decorator, AudioSource, Button, Label, Node, Sprite, SpriteFrame, UITransform } from "cc";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
@@ -20,7 +21,7 @@ import { BattleSpineService } from "../../battle/ui/BattleSpineService";
 import { ChapterEndView } from "../../battle/ui/ChapterEndView";
 import { BattleReplayUtils } from "../../battle/utils/BattleReplayUtils";
 import { RulesView } from "../../common/ui/RulesView";
-import type { MainFormation, OwnedHero } from "../../hero/data/HeroSnapshotUtils";
+import type { MainFormation, OwnedHeroData } from "../../hero/data/HeroSnapshotData";
 import { HeroRosterModel } from "../../hero/HeroRosterModel";
 import { FormationView } from "../../hero/ui/FormationView";
 import { TrialController } from "../TrialController";
@@ -29,16 +30,9 @@ import { TrialViewUtils } from "../utils/TrialViewUtils";
 import { TrialDifficultyView } from "./TrialDifficultyView";
 import { TrialStageView } from "./TrialStageView";
 import { TrialSupportView } from "./TrialSupportView";
+import { TrialEvent } from "../utils/TrialEvent";
 
 const { ccclass, property } = _decorator;
-
-/** 应用拥有导航与商店依赖，地图只交付按钮事件。 */
-export interface TrialViewArgs {
-    /** 回到原副本大厅。 */
-    readonly backToHall: () => void;
-    /** 打开已配置的试炼商店。 */
-    readonly openShop: () => void;
-}
 
 @UIRegistry.view({ id: "trial", prefab: "bundles/module/trial/prefabs/TrialView",
     layer: UILayer.Page, cache: false, allowMultiple: false })
@@ -117,7 +111,7 @@ export class TrialView extends BaseView<TrialViewArgs> {
         this.ownListener(TrialViewUtils.listen(this.retryButton, () => TrialController.instance.refreshVisible()));
         this.points.forEach((button, index) => this.ownListener(TrialViewUtils.listen(button,
             () => this.openStage(index + 1))));
-        this.ownListener(EventDispatcher.instance.on("trial.updated", this, this.paint));
+        this.ownListener(EventDispatcher.instance.on(TrialEvent.Updated, this, this.paint));
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
         BattleSpineService.instance.mountNamedSpine(this.swordMarker, "battle-sword", "stand", {
             loop: true,
@@ -253,7 +247,7 @@ export class TrialView extends BaseView<TrialViewArgs> {
             formation: {
                 read: () => this.readFormation(),
                 save: (draft, done) => controller.saveFormation(draft, done),
-                watch: changed => EventDispatcher.instance.on("trial.updated", this, changed),
+                watch: changed => EventDispatcher.instance.on(TrialEvent.Updated, this, changed),
                 additionalHeroes: () => TrialModel.instance.assistance?.selected.map(row => ({
                     id: row.heroId, templateId: row.templateId, level: row.level, star: row.star,
                 })) ?? [],
@@ -282,7 +276,7 @@ export class TrialView extends BaseView<TrialViewArgs> {
     }
 
     /** 显示继承的剩余生命，同时阻止 Lv.40 以下及已败阵英雄加入新阵位。 */
-    private lineupHeroState(hero: OwnedHero): { canDeploy: boolean; caption: string } {
+    private lineupHeroState(hero: OwnedHeroData): { canDeploy: boolean; caption: string } {
         const hp = TrialModel.instance.snapshot?.state.heroHealth.find(row => row.heroId === hero.id);
         if (hero.level < 40) {
             return { canDeploy: false, caption: "Lv.40出阵" };

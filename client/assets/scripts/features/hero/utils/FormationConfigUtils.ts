@@ -1,14 +1,7 @@
 /** 出阵静态配置读取与属性文案，供契约阵型和元素加成复用。 */
+import type { FormationBonusData } from "../data/HeroUtilityData";
 import type { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
-
-/** 旧配置中的一项加成，数值保留原始单位供汇总后统一格式化。 */
-export interface FormationBonus {
-    /** 旧版属性编号，对应语言表的名称和数值模板。 */
-    readonly attribute: number;
-    /** 配置原值，百分比属性使用万分整数。 */
-    readonly value: number;
-}
 
 /** 共享已有 GameConfig 与语言字段，不维护单独的配置表。 */
 export class FormationConfigUtils {
@@ -59,9 +52,9 @@ export class FormationConfigUtils {
     }
 
     /** 读取格位或档位的属性原值，保留配表顺序与重复条目。 */
-    public static bonuses(raw: unknown, source: string): readonly FormationBonus[] {
+    public static bonuses(raw: unknown, source: string): readonly FormationBonusData[] {
         const values = this.array(raw, "出阵加成：" + source);
-        const bonuses: FormationBonus[] = [];
+        const bonuses: FormationBonusData[] = [];
         for (const item of values) {
             if (!item || typeof item !== "object" || Array.isArray(item)) {
                 throw new Error("出阵加成项无效：" + source);
@@ -78,7 +71,7 @@ export class FormationConfigUtils {
     }
 
     /** 按旧名称与数值模板显示属性，百分比原值除 100 后再加后缀。 */
-    public static formatBonus(config: GameConfig, { attribute, value }: FormationBonus): string {
+    public static formatBonus(config: GameConfig, { attribute, value }: FormationBonusData): string {
         const name = this.text(config, 122000 + attribute);
         const format = this.text(config, 2160000 + attribute);
         const amount = format.startsWith("##p##")

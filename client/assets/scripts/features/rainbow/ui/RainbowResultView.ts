@@ -2,6 +2,7 @@
  * 彩虹圣殿夺位成功后的专用结算。
  * 展示冻结的神位称号、其真实属性加成和通用战斗统计，关闭后返回地图。
  */
+import type { BattleDetailArgs } from "../../battle/data/BattleViewData";
 import { _decorator, Button, Label, Sprite, SpriteFrame, UITransform } from "cc";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { UILayer } from "../../../framework/ui/UILayer";
@@ -9,7 +10,7 @@ import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
 import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import type { RainbowSeat } from "../../../platform/Protocol";
-import { BattleDetailLayer, type BattleDetailArgs } from "../../battle/ui/BattleDetailLayer";
+import { BattleDetailLayer } from "../../battle/ui/BattleDetailLayer";
 import { RainbowPresentationUtils } from "../utils/RainbowPresentationUtils";
 
 const { ccclass, property } = _decorator;

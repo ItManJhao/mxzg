@@ -2,6 +2,7 @@
  * 由契约 VIP 页打开的特权预览。默认查看下一档，按旧配置浏览各档权益说明。
  * 翻页和滚动仅改变本窗的展示；不发协议，也不激活预览中的权益。
  */
+import type { VipBenefitDisplay } from "../data/VipViewData";
 import { _decorator, Button, Label, Node, UITransform } from "cc";
 import { ConfigTextUtils } from "../../../config/ConfigTextUtils";
 import { GameConfig } from "../../../config/GameConfig";
@@ -12,7 +13,8 @@ import { UILayer } from "../../../framework/ui/UILayer";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
 import { ItemDetailUtils } from "../../bag/utils/ItemDetailUtils";
 import { VipModel } from "../VipModel";
-import { VipBenefitCell, type VipBenefitDisplay } from "./VipBenefitCell";
+import { VipBenefitCell } from "./VipBenefitCell";
+import { VipEvent } from "../utils/VipEvent";
 
 const { ccclass, property } = _decorator;
 
@@ -67,7 +69,7 @@ export class VipBenefitsView extends BaseView {
         this.bindScroll(this.benefitList, this.renderRow);
         this.onClick(this.previous, () => this.flip(-1));
         this.onClick(this.next, () => this.flip(1));
-        this.onEvent(VipModel.Updated, this.render);
+        this.onEvent(VipEvent.Updated, this.render);
         this.bindPanelScale(this.panel!);
         this.render();
         this.benefitList.toStart();

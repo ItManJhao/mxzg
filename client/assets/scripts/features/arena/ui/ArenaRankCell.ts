@@ -1,7 +1,7 @@
 /** 竞技场排行与我的排名共用原版角色卡，排行和点赞状态由服务器提供。 */
+import type { ArenaRankingData } from "../data/ArenaModelData";
 import { _decorator, Button, Component, Label, Node, Sprite, SpriteFrame } from "cc";
 import { RolePortraitUtils } from "../../account/utils/RolePortraitUtils";
-import type { ArenaRanking } from "../ArenaModel";
 
 const { ccclass, property } = _decorator;
 
@@ -46,7 +46,7 @@ export class ArenaRankCell extends Component {
     }
 
     /** 复用原三色徽记，自己和已点赞的行使用禁用外观。 */
-    public paint(row: ArenaRanking, own: boolean, like: (() => void) | null): void {
+    public paint(row: ArenaRankingData, own: boolean, like: (() => void) | null): void {
         this.like = like;
         const frame = this.badges[row.rank - 1];
         this.badge!.node.active = !!frame;

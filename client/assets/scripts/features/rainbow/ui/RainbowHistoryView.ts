@@ -2,6 +2,7 @@
  * 彩虹圣殿当前神位的历史弹窗。从控制器读取真实记录，
  * SuperScroll 管理滚动与回收，窗口关闭时拒绝迟到展示。
  */
+import type { RainbowHistoryArgs } from "../data/RainbowViewData";
 import { _decorator, Button, UITransform } from "cc";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
@@ -14,14 +15,6 @@ import { RainbowHistoryCell } from "./RainbowHistoryCell";
 import { RainbowPresentationUtils } from "../utils/RainbowPresentationUtils";
 
 const { ccclass, property } = _decorator;
-
-/** 一个神位的只读记录，点击后让页面打开共同的回放宿主。 */
-export interface RainbowHistoryArgs {
-    /** 查询历史时使用的权威座次 ID。 */
-    readonly seatId: number;
-    /** 点击某一条实际场次后转交给主页。 */
-    readonly replay: (battleId: string, stillOpen: () => boolean) => void;
-}
 
 @UIRegistry.view({
     id: "rainbow-history", prefab: "bundles/module/rainbow/prefabs/RainbowHistoryView",

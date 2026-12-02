@@ -1,4 +1,5 @@
 /** 主城普通市场页面。货架、价格和刷新次数来自市场 Model，物品详情沿用背包只读窗口。 */
+import type { MarketOffer } from "../data/MarketModelData";
 import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
 import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
 import { DurationUtils } from "../../../core/DurationUtils";
@@ -14,9 +15,10 @@ import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { BagEvent } from "../../bag/utils/BagEvent";
 import { BattleSpineService } from "../../battle/ui/BattleSpineService";
 import { MarketController } from "../MarketController";
-import { MarketModel, type MarketOffer } from "../MarketModel";
+import { MarketModel } from "../MarketModel";
 import { MarketBuyView } from "./MarketBuyView";
 import { MarketItemCell } from "./MarketItemCell";
+import { MarketEvent } from "../utils/MarketEvent";
 
 const { ccclass, property } = _decorator;
 
@@ -57,7 +59,7 @@ export class MarketView extends BaseView<void> {
         this.onClick(this._refreshButton!, this.refreshShelf);
         this.bindScroll(this._list!, this.renderCell);
         this.bindPanelScale(this._panel!);
-        this.onEvent("market.updated", this.render);
+        this.onEvent(MarketEvent.Updated, this.render);
         this.onEvent(BagEvent.BagUpdate, this.renderRefresh);
         this.schedule(this.tick, 1);
         this.ownListener(() => this.unschedule(this.tick));
@@ -106,7 +108,7 @@ export class MarketView extends BaseView<void> {
         }
         void UIManager.instance.openChild(this, MarketBuyView, {
             offer,
-            refreshOn: ["market.updated"],
+            refreshOn: [MarketEvent.Updated],
             read: () => {
                 const state = MarketModel.instance.snapshot;
                 const current = state?.offers.find(row => row.productId === offer.productId);

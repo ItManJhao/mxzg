@@ -8,6 +8,7 @@ import { FriendController } from "../FriendController";
 import { FriendModel } from "../FriendModel";
 import type { FriendAction, FriendEntry } from "../data/FriendData";
 import { FriendCell } from "./FriendCell";
+import { FriendEvent } from "../utils/FriendEvent";
 
 const { ccclass, property } = _decorator;
 
@@ -63,8 +64,8 @@ export class FriendSearchView extends BaseView {
                 content.off(FriendCell.ACTION, this.apply, this);
             }
         });
-        this.onEvent("friend.updated", this.render);
-        this.onEvent("friend.search.updated", this.render);
+        this.onEvent(FriendEvent.Updated, this.render);
+        this.onEvent(FriendEvent.SearchUpdated, this.render);
         this.bindPanelScale(this.panel!, 0.96, 0.86);
         FriendController.instance.search("");
         this.render();

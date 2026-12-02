@@ -1,4 +1,5 @@
 /** 普通市场的协议入口，读取货架、提交购买与刷新，把服务端货架交给唯一 Model。 */
+import type { MarketOffer, MarketState } from "./data/MarketModelData";
 import { BaseController } from "../../framework/BaseController";
 import { SerialRequestGate } from "../../framework/SerialRequestGate";
 import { UIManager } from "../../framework/ui/UIManager";
@@ -7,13 +8,8 @@ import { Protocol, type ProtocolName } from "../../platform/Protocol";
 import { ProtocolRouter } from "../../platform/ProtocolRouter";
 import type { AccountModel } from "../account/AccountModel";
 import type { AccountOperations } from "../account/AccountOperations";
-import { MarketModel, type MarketOffer, type MarketState } from "./MarketModel";
-
-declare module "../../framework/EventDispatcher" {
-    interface EventPayloads {
-        "market.updated": undefined;
-    }
-}
+import { MarketModel } from "./MarketModel";
+import { MarketEvent } from "./utils/MarketEvent";
 
 export class MarketController extends BaseController {
     /** 页面共用的发包入口，由应用在登录前装配。 */
@@ -101,7 +97,7 @@ export class MarketController extends BaseController {
         }
         this.request.complete();
         MarketModel.instance.replace(state);
-        this.emit("market.updated", undefined);
+        this.emit(MarketEvent.Updated, undefined);
     }
 
     /** 初始化只登记协议，不随登录下载货架。 */
@@ -128,14 +124,14 @@ export class MarketController extends BaseController {
         if (!this.operations || !this.request.begin()) {
             return false;
         }
-        this.emit("market.updated", undefined);
+        this.emit(MarketEvent.Updated, undefined);
         return true;
     }
 
     /** 失败释放按钮；货架变化时补查服务器，断线时由重连鉴权触发补查。 */
     private readonly onFailed = (error: unknown): void => {
         this.request.fail(false, false);
-        this.emit("market.updated", undefined);
+        this.emit(MarketEvent.Updated, undefined);
         if (!this.visible) {
             return;
         }

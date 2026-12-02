@@ -1,7 +1,7 @@
 /** 公会徽章选择格，列表换绑时绘制实际徽章资源。 */
 import { _decorator, Component } from "cc";
 import { ResManager } from "../../../framework/assets/ResManager";
-import { GuildBadgeUtils } from "./GuildBadgeUtils";
+import { GuildBadgeUtils } from "../utils/GuildBadgeUtils";
 
 const { ccclass } = _decorator;
 

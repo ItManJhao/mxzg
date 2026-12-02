@@ -10,8 +10,9 @@ import type { AccountModel } from "../../account/AccountModel";
 import { GuildController } from "../GuildController";
 import { GuildModel } from "../GuildModel";
 import { GuildBadgePickerView } from "./GuildBadgePickerView";
-import { GuildBadgeUtils } from "./GuildBadgeUtils";
+import { GuildBadgeUtils } from "../utils/GuildBadgeUtils";
 import { TextInputView } from "../../common/ui/TextInputView";
+import { GuildEvent } from "../utils/GuildEvent";
 
 const { ccclass, property } = _decorator;
 
@@ -62,7 +63,7 @@ export class GuildCreateView extends Component {
         this.bindButton(this._selectBadge!, () => this.chooseBadge());
         this.bindButton(this._editName!, () => this.editText("name"));
         this.bindButton(this._editDescription!, () => this.editText("description"));
-        this.listeners.push(EventDispatcher.instance.on("guild.updated", this, this.render));
+        this.listeners.push(EventDispatcher.instance.on(GuildEvent.Updated, this, this.render));
         if (this.account) {
             this.listeners.push(this.account.subscribe(() => this.render()));
         }

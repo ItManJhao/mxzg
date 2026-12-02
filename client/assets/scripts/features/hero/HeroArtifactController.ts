@@ -2,6 +2,7 @@
  * 圣器界面唯一的交易协议入口。
  * 回执释放在途操作，背包与佩戴只由同步后的角色快照刷新。
  */
+import type { HeroArtifactAction, HeroArtifactRequest } from "./data/HeroControllerData";
 import { BaseController } from "../../framework/BaseController";
 import { UIManager } from "../../framework/ui/UIManager";
 import { Protocol, type ProtocolName } from "../../platform/Protocol";
@@ -9,22 +10,7 @@ import { ProtocolRouter } from "../../platform/ProtocolRouter";
 import type { AccountModel } from "../account/AccountModel";
 import type { AccountOperations } from "../account/AccountOperations";
 import { BagModel } from "../bag/BagModel";
-
-/** 与服务端圣器操作一一对应。 */
-export type HeroArtifactAction = "ACTIVATE" | "EQUIP" | "UNEQUIP" | "UPGRADE" | "TRANSFORM";
-
-/** 请求只包含界面选择到的英雄、实例和素材，成本由服务端查表。 */
-export interface HeroArtifactRequest {
-    readonly action: HeroArtifactAction;
-    readonly heroId: string;
-    readonly slot: number;
-    readonly instanceId?: string;
-    readonly expectedInstanceId?: string;
-    readonly targetTemplateId?: number;
-    readonly materialInstanceIds?: readonly string[];
-    readonly materialHeroIds?: readonly string[];
-    readonly replacementItemIds?: readonly number[];
-}
+import { HeroEvent } from "./utils/HeroEvent";
 
 /** 每条回包与本次真实圣器动作关联。 */
 interface HeroArtifactReceipt {
@@ -35,18 +21,9 @@ interface HeroArtifactReceipt {
     readonly templateId: number;
 }
 
-declare module "../../framework/EventDispatcher" {
-    interface EventPayloads {
-        /** 交易等待状态变化，实际穿戴仍由名册通知更新。 */
-        "hero.artifact.updated": undefined;
-    }
-}
-
 export class HeroArtifactController extends BaseController {
     /** 应用唯一圣器模块；多个详情窗不会重复注册协议。 */
     public static readonly instance = new HeroArtifactController();
-    /** 暴露给英雄页和圣器窗的在途状态事件名。 */
-    public static readonly Updated = "hero.artifact.updated";
     /** 失败反馈使用前端可读统一提示。 */
     private static readonly feedback: Readonly<Record<HeroArtifactAction, string>> = {
         ACTIVATE: "圣器槽已激活", EQUIP: "已佩戴圣器", UNEQUIP: "已卸下圣器",
@@ -136,6 +113,6 @@ export class HeroArtifactController extends BaseController {
     /** 向当前界面广播操作等待状态。 */
     private setWaiting(waiting: boolean): void {
         this.waiting = waiting;
-        this.emit(HeroArtifactController.Updated, undefined);
+        this.emit(HeroEvent.ArtifactUpdated, undefined);
     }
 }

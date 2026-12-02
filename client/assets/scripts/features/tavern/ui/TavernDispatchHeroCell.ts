@@ -4,7 +4,7 @@
  */
 import { _decorator, Button, Component, Label, Node, Sprite } from "cc";
 import { ResManager } from "../../../framework/assets/ResManager";
-import type { OwnedHero } from "../../hero/data/HeroSnapshotUtils";
+import type { OwnedHeroData } from "../../hero/data/HeroSnapshotData";
 import { HeroCatalog } from "../../hero/utils/HeroCatalog";
 import { HERO_FACE_FALLBACK } from "../../hero/ui/HeroListPresentation";
 
@@ -26,7 +26,7 @@ export class TavernDispatchHeroCell extends Component {
     @property(Node) private check: Node | null = null;
 
     /** 绘制候选英雄，提交期间只读，选择仍由窗口保存。 */
-    public show(hero: OwnedHero, selected: boolean, enabled: boolean): void {
+    public show(hero: OwnedHeroData, selected: boolean, enabled: boolean): void {
         if (!this.button || !this.frame || !this.portrait || !this.level || !this.stars || !this.check) {
             throw new Error("咖啡馆英雄格缺少预制体绑定");
         }
@@ -36,7 +36,7 @@ export class TavernDispatchHeroCell extends Component {
     }
 
     /** 候选格和已选槽共享头像样式，清除选择时隐藏相应图层并释放图标引用。 */
-    public static paintPortrait(frame: Sprite, portrait: Sprite, level: Label, stars: Label, hero: OwnedHero | null): void {
+    public static paintPortrait(frame: Sprite, portrait: Sprite, level: Label, stars: Label, hero: OwnedHeroData | null): void {
         const visible = hero !== null;
         frame.node.active = visible;
         portrait.node.active = visible;

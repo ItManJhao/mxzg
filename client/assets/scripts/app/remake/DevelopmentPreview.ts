@@ -2,15 +2,16 @@
  * 开发验收入口：管理登录后的 GM 菜单和只读试战，Creator 另外提供生命周期、单图引用诊断及本机技能样本。
  * 角色切换与应用销毁时统一回收开发浮窗和战报演示。
  */
+import type { BattlePreviewResult } from "../../features/battle/data/BattleModelData";
+import type { SkillAuditEntry, SkillAuditEvidenceData } from "../../features/battle/data/BattleUtilityData";
 import {Node} from "cc";
-import {BattlePreviewResult} from "../../features/battle/BattlePreviewModel";
 import {PREVIEW} from "cc/env";
 import type { AccountController } from "../../features/account/AccountController";
 import { GmPreviewMenu } from "../../features/gm/GmPreviewMenu";
 import type { AccountOperations } from "../../features/account/AccountOperations";
 import {BattleReplayPreview} from "../../features/battle/ui/BattleReplayPreview";
 import {SkillAuditView} from "../../features/battle/ui/SkillAuditView";
-import {SkillAuditEntry, SkillAuditEvidence, SkillAuditUtils} from "../../features/battle/utils/SkillAuditUtils";
+import { SkillAuditUtils } from "../../features/battle/utils/SkillAuditUtils";
 import type { BaseView } from "../../framework/ui/BaseView";
 import { OpenCancelled, UIManager } from "../../framework/ui/UIManager";
 import type { IdleClaimReceipt } from "../../features/battle/data/MainChapterIdleClaimData";
@@ -308,7 +309,7 @@ export class DevelopmentPreview {
 
     /** 每次打开重新扫描本机PB，逐份沿当前战报与动作解析预检；有问题的整场不进入可播放目录。 */
     private async loadSkillReplays(current: () => boolean, replays: Map<string, Uint8Array>,
-        requests: Set<AbortController>): Promise<readonly SkillAuditEvidence[]> {
+        requests: Set<AbortController>): Promise<readonly SkillAuditEvidenceData[]> {
         if (!current()) {
             throw new OpenCancelled();
         }
@@ -327,7 +328,7 @@ export class DevelopmentPreview {
             || new Set(files).size !== files.length) {
             throw new Error("本机技能演示目录含非法或重复文件名");
         }
-        const evidence: SkillAuditEvidence[] = [];
+        const evidence: SkillAuditEvidenceData[] = [];
         replays.clear();
         // 每批只读八份，避免积累目录后同时下载大量二进制；不保存第二份配置或玩法状态。
         for (let offset = 0; offset < files.length; offset += 8) {

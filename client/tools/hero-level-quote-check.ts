@@ -1,14 +1,14 @@
 /** 使用真实配置核对英雄普通升级和进阶报价，不写入角色状态。 */
 import { strict as assert } from "node:assert";
 import { GameConfig } from "../assets/scripts/config/GameConfig";
-import type { OwnedHero } from "../assets/scripts/features/hero/data/HeroSnapshotUtils";
+import type { OwnedHeroData } from "../assets/scripts/features/hero/data/HeroSnapshotData";
 import { HeroLevelQuoteUtils } from "../assets/scripts/features/hero/utils/HeroLevelQuoteUtils";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
 
 /** 复验首战收入、成长费用、等级和星级条件以及未同步状态。 */
 async function main(): Promise<void> {
     const config = await ConfigFixtureUtils.installReal(new GameConfig());
-    const hero: OwnedHero = {
+    const hero: OwnedHeroData = {
         id: "00000000-0000-4000-8000-000000000001",
         templateId: 10304012,
         level: 1,

@@ -2,6 +2,7 @@
  * 用当前角色已提交的数据驱动游戏红点。启动装配负责订阅和清理，
  * 红点树只保存显隐，模块 Model 仍是玩法数据的唯一来源。
  */
+import { DAILY_DUNGEON_ENTRIES, DAILY_DUNGEON_KINDS, type DailyDungeonKind } from "../../features/dungeon/data/DailyDungeonData";
 import { CityNavigationUtils } from "../../config/CityNavigationUtils";
 import { EntryGateUtils } from "../../config/EntryGateUtils";
 import { GameConfig } from "../../config/GameConfig";
@@ -12,13 +13,12 @@ import { RedDotManager } from "../../framework/ui/RedDotManager";
 import type { AccountModel } from "../../features/account/AccountModel";
 import { BagModel } from "../../features/bag/BagModel";
 import { HeroPieceComposeUtils } from "../../features/bag/utils/HeroPieceComposeUtils";
-import { MainChapterController } from "../../features/battle/MainChapterController";
 import { MainChapterModel } from "../../features/battle/MainChapterModel";
 import { MainChapterRedDotUtils } from "../../features/battle/utils/MainChapterRedDotUtils";
 import { GameRedDotKey } from "../../features/common/utils/GameRedDotKey";
-import { DAILY_DUNGEON_ENTRIES, DailyDungeonController } from "../../features/dungeon/DailyDungeonController";
-import { DAILY_DUNGEON_KINDS, DailyDungeonModel, type DailyDungeonKind } from "../../features/dungeon/DailyDungeonModel";
-import { FirstSummonData } from "../../features/hero/data/FirstSummonData";
+import { DailyDungeonController } from "../../features/dungeon/DailyDungeonController";
+import { DailyDungeonModel } from "../../features/dungeon/DailyDungeonModel";
+import { FirstSummonUtils } from "../../features/hero/utils/FirstSummonUtils";
 import { HeroRosterModel } from "../../features/hero/HeroRosterModel";
 import { HeroCreationUtils } from "../../features/hero/utils/HeroCreationUtils";
 import { HeroRedDotUtils } from "../../features/hero/utils/HeroRedDotUtils";
@@ -28,6 +28,12 @@ import { FriendModel } from "../../features/friend/FriendModel";
 import { ChatModel } from "../../features/chat/ChatModel";
 import { MailModel } from "../../features/mail/MailModel";
 import { VipModel } from "../../features/vip/VipModel";
+import { MainChapterEvent } from "../../features/battle/utils/MainChapterEvent";
+import { ChatEvent } from "../../features/chat/utils/ChatEvent";
+import { FriendEvent } from "../../features/friend/utils/FriendEvent";
+import { MailEvent } from "../../features/mail/utils/MailEvent";
+import { QuestEvent } from "../../features/quest/utils/QuestEvent";
+import { RankingEvent } from "../../features/ranking/utils/RankingEvent";
 
 export class ApplicationRedDots {
     /** 主城就绪且配置可读取时才投影业务状态。 */
@@ -52,13 +58,13 @@ export class ApplicationRedDots {
      * @param account 当前应用的角色快照，用于入口等级和升级金币。
      */
     public constructor(private readonly account: AccountModel) {
-        this.unbindChapter = EventDispatcher.instance.on(MainChapterController.Updated, this, this.refreshChapter);
-        this.unbindQuest = EventDispatcher.instance.on("quest.updated", this, this.refreshQuest);
-        this.unbindRanking = EventDispatcher.instance.on("ranking.updated", this, this.refreshRanking);
+        this.unbindChapter = EventDispatcher.instance.on(MainChapterEvent.Updated, this, this.refreshChapter);
+        this.unbindQuest = EventDispatcher.instance.on(QuestEvent.Updated, this, this.refreshQuest);
+        this.unbindRanking = EventDispatcher.instance.on(RankingEvent.Updated, this, this.refreshRanking);
         this.unbindSocial = [
-            EventDispatcher.instance.on("friend.updated", this, this.refreshSocial),
-            EventDispatcher.instance.on("mail.updated", this, this.refreshSocial),
-            EventDispatcher.instance.on("chat.updated", this, this.refreshSocial),
+            EventDispatcher.instance.on(FriendEvent.Updated, this, this.refreshSocial),
+            EventDispatcher.instance.on(MailEvent.Updated, this, this.refreshSocial),
+            EventDispatcher.instance.on(ChatEvent.Updated, this, this.refreshSocial),
         ];
     }
 
@@ -218,7 +224,7 @@ export class ApplicationRedDots {
             [GameRedDotKey.SUMMON_NORMAL]: summonOpen && roster.summonCooldown("NORMAL") === 0,
             [GameRedDotKey.SUMMON_ADVANCED]: summonOpen && roster.summonCooldown("ADVANCED") === 0,
             [GameRedDotKey.SUMMON_POINTS]: summonOpen && bag.snapshot.synced && !!details?.pointsExchangeAvailable
-                && bag.quantity(FirstSummonData.POINT_ITEM_ID) >= (details.pointsCost ?? FirstSummonData.cost("POINTS", 1).item_num),
+                && bag.quantity(FirstSummonUtils.POINT_ITEM_ID) >= (details.pointsCost ?? FirstSummonUtils.cost("POINTS", 1).item_num),
         });
     }
 

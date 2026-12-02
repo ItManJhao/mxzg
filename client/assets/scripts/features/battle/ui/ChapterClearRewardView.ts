@@ -1,4 +1,9 @@
 /** 独立通关奖励窗口：沿旧目录与服务器资格展示，由主线作为子窗打开，资产变更交应用。 */
+import type {
+    ChapterClearRewardConfig,
+    ChapterClearRewardItem,
+    ChapterClearRewardRow,
+} from "../data/BattleUtilityData";
 import { _decorator, Button, Node, UITransform } from "cc";
 import { GameConfig } from "../../../config/GameConfig";
 import { BaseView } from "../../../framework/ui/BaseView";
@@ -11,8 +16,8 @@ import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { MainChapterController } from "../MainChapterController";
 import { MainChapterModel } from "../MainChapterModel";
 import { ChapterClearRewardUtils } from "../utils/ChapterClearRewardUtils";
-import type { ChapterClearRewardConfig, ChapterClearRewardItem, ChapterClearRewardRow } from "../utils/ChapterClearRewardUtils";
 import { ChapterClearRewardCell } from "./ChapterClearRewardCell";
+import { MainChapterEvent } from "../utils/MainChapterEvent";
 
 const { ccclass, property } = _decorator;
 
@@ -57,7 +62,7 @@ export class ChapterClearRewardView extends BaseView {
                 content.off(ChapterClearRewardCell.ITEM, this.inspect, this);
             }
         });
-        this.onEvent(MainChapterController.Updated, this.render);
+        this.onEvent(MainChapterEvent.Updated, this.render);
         this.bindPanelScale(this.panel!, 1, 0.84);
         this.render();
         this.chapters.toStart();

@@ -2,6 +2,7 @@
  * 英雄详情的神装商城。固定货架按旧套装分组，余额与限购取共享快照，实际购买交给神装控制器。
  * 旧版货架、页签和价格确认由预制体与现有通用商店组件负责。
  */
+import type { MarketOffer } from "../../market/data/MarketModelData";
 import { _decorator, Button, Label, Node, UITransform } from "cc";
 import { DurationUtils } from "../../../core/DurationUtils";
 import { ServerClock } from "../../../core/ServerClock";
@@ -14,7 +15,6 @@ import { BagModel } from "../../bag/BagModel";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagEvent } from "../../bag/utils/BagEvent";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
-import type { MarketOffer } from "../../market/MarketModel";
 import { MarketBuyView } from "../../market/ui/MarketBuyView";
 import { MarketItemCell } from "../../market/ui/MarketItemCell";
 import { HeroGodEquipmentController } from "../HeroGodEquipmentController";
@@ -22,6 +22,7 @@ import { HeroRosterModel } from "../HeroRosterModel";
 import { HeroGodEquipmentCatalogUtils } from "../utils/HeroGodEquipmentCatalogUtils";
 import { HeroRosterEvent } from "../utils/HeroRosterEvent";
 import { HeroGodEquipmentTabCell } from "./HeroGodEquipmentTabCell";
+import { HeroEvent } from "../utils/HeroEvent";
 
 const { ccclass, property } = _decorator;
 
@@ -67,7 +68,7 @@ export class HeroGodEquipmentShopView extends BaseView<void> {
         this.bindPanelScale(this.panel!, 0.98, 0.95);
         this.onEvent(BagEvent.BagUpdate, this.render);
         this.onEvent(HeroRosterEvent.Updated, this.render);
-        this.onEvent("hero-god-equipment:updated", this.render);
+        this.onEvent(HeroEvent.GodEquipmentUpdated, this.render);
         this.schedule(this.tick, 1);
         this.ownListener(() => this.unschedule(this.tick));
         this.tabs!.list.setData(sections);
@@ -148,7 +149,7 @@ export class HeroGodEquipmentShopView extends BaseView<void> {
         const controller = HeroGodEquipmentController.instance;
         void UIManager.instance.openChild(this, MarketBuyView, {
             offer,
-            refreshOn: ["hero-god-equipment:updated", HeroRosterEvent.Updated],
+            refreshOn: [HeroEvent.GodEquipmentUpdated, HeroRosterEvent.Updated],
             read: () => {
                 const latest = this.offer(offer.productId);
                 if (!latest || this.visibleReset !== resetAt) {

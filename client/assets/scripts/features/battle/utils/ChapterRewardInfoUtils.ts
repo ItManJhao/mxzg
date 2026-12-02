@@ -1,29 +1,7 @@
+import type { MainChapterIdleState } from "../data/BattleModelData";
+import { chapterIdleIncomeIds, type ChapterIdleIncomeComparisonData, type ChapterRewardInfoRow } from "../data/BattleUtilityData";
 /** 主线产物说明和结算后收益对比。说明页保留同源配置顺序；对比使用当次首通后的服务器快照。
  * 历史一侧沿原展示读取上关基础产物，不计算实际掉落，也不开放对应关卡或领取。 */
-import type { MainChapterIdleState } from "../MainChapterModel";
-
-/** 收益提示由上至下的资源顺序，和底栏使用相同配置 ID。 */
-export const chapterIdleIncomeIds = [900101, 900003, 900001] as const;
-
-/** 按同一结算周期规范为每分钟的两列，只用于中部展示。 */
-export interface ChapterIdleIncomeComparison {
-    /** 物品配置 ID，可对照预制体上固定的三行图标。 */
-    readonly itemId: number;
-    /** 上一关基础收益，首关前为零。 */
-    readonly previous: number;
-    /** 新通关快照中的当前收益。 */
-    readonly current: number;
-}
-
-/** 一个关卡的两类产物配置；只包含物品种类，不代表已经获得的数量。 */
-export interface ChapterRewardInfoRow {
-    /** 旧配置关卡编号，用于章节标题，不作为挑战开放条件。 */
-    readonly stage: number;
-    /** 首通奖励按配置顺序保留，旧说明页不展示数量。 */
-    readonly firstItems: readonly number[];
-    /** 基础产物优先，再追加随机产物，按物品ID去重。 */
-    readonly idleItems: readonly number[];
-}
 
 export class ChapterRewardInfoUtils {
     /** 无状态配置工具，不允许实例化。 */
@@ -59,7 +37,7 @@ export class ChapterRewardInfoUtils {
     /** 只比较本次首通的收益档位；较新的其他通关、未知快照和缺项无法形成有效对比。 */
     public static idleIncomeComparison(
         table: unknown, stage: number, idle: MainChapterIdleState | null,
-    ): readonly ChapterIdleIncomeComparison[] | null {
+    ): readonly ChapterIdleIncomeComparisonData[] | null {
         if (!idle || idle.rewardStage !== stage) {
             return null;
         }

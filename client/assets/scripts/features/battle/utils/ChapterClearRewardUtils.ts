@@ -1,41 +1,13 @@
 /** 独立通关奖励的配置与状态投影：完整展示旧目录，只有服务器可领集合才能启用领取。 */
+import type { MainChapterState } from "../data/BattleModelData";
+import type {
+    ChapterClearRewardConfig,
+    ChapterClearRewardRow,
+    ChapterClearRewardStatus,
+} from "../data/BattleUtilityData";
 import { GameConfig } from "../../../config/GameConfig";
 import { GConfig } from "../../../config/GConfig";
 import type { MainChapterFirstRewardProgress } from "../data/MainChapterFirstRewardData";
-import type { MainChapterState } from "../MainChapterModel";
-
-/** 一个旧奖励格只保存配置预览，不表示当前库存或实际发奖。 */
-export interface ChapterClearRewardItem {
-    /** 原物品配置ID。 */
-    readonly itemId: number;
-    /** 原奖励面值。 */
-    readonly quantity: number;
-}
-
-/** 原目录一行，列表不根据实际开放关卡截断。 */
-export interface ChapterClearRewardConfig {
-    /** 原配置展示序号，只用于排序。 */
-    readonly idx: number;
-    /** 请求和进度使用的原绝对通关号。 */
-    readonly chapter: number;
-    /** 原配置展示物品及数量。 */
-    readonly items: readonly ChapterClearRewardItem[];
-}
-
-/** 旧领取/前往/已领取的投影；旧快照缺字段或超开放范围时明确不可操作。 */
-export type ChapterClearRewardStatus = "unavailable" | "battle" | "claim" | "claimed";
-
-/** 窗口当前可显示的数据，数量来自配置，领取资格来自服务端快照。 */
-export interface ChapterClearRewardRow extends ChapterClearRewardConfig {
-    /** 该行操作及显示形态。 */
-    readonly status: ChapterClearRewardStatus;
-    /** 当前权威绝对进度，用于旧标题的分子。 */
-    readonly progress: number | null;
-    /** 等待服务端响应时暂停窗口的领奖按钮。 */
-    readonly enabled: boolean;
-    /** 当前行按钮文案由原状态投影统一确定。 */
-    readonly actionText: string;
-}
 
 export class ChapterClearRewardUtils {
     /** 无状态配置与进度转换，不建立第二份状态。 */

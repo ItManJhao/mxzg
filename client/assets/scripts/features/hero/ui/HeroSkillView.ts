@@ -2,6 +2,8 @@
  * 英雄技能只读说明窗口：由 UIManager 打开，读取当前英雄实例与共享配置。
  * 通用获得反馈可传回执中的只读技能，不依赖后来名册；不发送查询或修改资产，关窗释放事件。
  */
+import type { HeroSkillFaceData } from "../data/HeroUtilityData";
+import type { HeroSkillArgs } from "../data/HeroViewData";
 import { _decorator, Button, Label, view as ccView } from "cc";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { UILayer } from "../../../framework/ui/UILayer";
@@ -10,17 +12,7 @@ import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
 import { EventDispatcher } from "../../../framework/EventDispatcher";
 import { HeroRosterEvent } from "../utils/HeroRosterEvent";
 import { HeroRosterModel } from "../HeroRosterModel";
-import { HeroSkillUtils, HeroSkillFace } from "../utils/HeroSkillUtils";
-
-/** 当前实例技能或真实获得回执的技能快照，二者只能选择一种来源。 */
-export interface HeroSkillArgs {
-    /** 当前名册的真实持久实例；获得回执说明不传此值。 */
-    readonly heroId?: string;
-    /** 四个技能槽的位置，从0开始。 */
-    readonly slot: number;
-    /** 已由通用获得窗按真实回执成长字段投影，不跟随当前名册变化。 */
-    readonly readonlyFace?: HeroSkillFace;
-}
+import { HeroSkillUtils } from "../utils/HeroSkillUtils";
 
 const { ccclass, property } = _decorator;
 

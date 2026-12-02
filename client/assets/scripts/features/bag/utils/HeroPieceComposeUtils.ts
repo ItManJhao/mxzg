@@ -2,26 +2,11 @@
  * 精英碎片5008合成的只读数量规则：以item.mode/use_type/use_value核对配置，数量始终表示生成英雄次数。
  * 供碎片详情和数量窗显示可选次数，服务端校验合成资格。
  */
+import type { HeroPieceComposeDefinition, HeroPieceComposeState } from "../data/BagUtilityData";
 import { GameConfig } from "../../../config/GameConfig";
 import { BagModel } from "../BagModel";
 import { GConfig } from "../../../config/GConfig";
 import { ItemDetailUtils } from "./ItemDetailUtils";
-
-/** 精英碎片显示用的单次消耗配置。 */
-export interface HeroPieceComposeDefinition {
-    /** 当前物品配置ID，普通材料及精灵不会进入本规则。 */
-    readonly itemId: number;
-    /** 每合成一次消耗的碎片数，来自item.use_value。 */
-    readonly required: number;
-}
-
-/** 仅含当前唯一库存的派生数量，不能回写Model或视为预先扣除。 */
-export interface HeroPieceComposeState extends HeroPieceComposeDefinition {
-    /** 当前服务端快照中的绝对持有量，不是合成次数。 */
-    readonly owned: number;
-    /** floor(owned/required)，允许为0；不按英雄剩余容量预先裁减。 */
-    readonly maximum: number;
-}
 
 /** 无状态配置与旧数量输入转换，不发请求或维护配置清单。 */
 export class HeroPieceComposeUtils {

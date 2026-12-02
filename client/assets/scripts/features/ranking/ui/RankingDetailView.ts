@@ -1,4 +1,5 @@
 /** 榜单子窗，显示前三领奖台、排行榜和玩家本人的排名。 */
+import type { RankingDetailOpenArgs } from "../data/RankingViewData";
 import { _decorator, Button, Label, Node, UITransform } from "cc";
 import { BaseView } from "../../../framework/ui/BaseView";
 import { SuperScroll } from "../../../framework/ui/SuperScroll";
@@ -9,14 +10,9 @@ import { RankingController } from "../RankingController";
 import { RankingModel } from "../RankingModel";
 import { RankingDisplayUtils } from "./RankingDisplayUtils";
 import { RankingEntryCell } from "./RankingEntryCell";
+import { RankingEvent } from "../utils/RankingEvent";
 
 const { ccclass, property } = _decorator;
-
-/** 指定从哪张榜首卡片进入详情。 */
-export interface RankingDetailOpenArgs {
-    /** 服务端登记的榜单类别。 */
-    readonly kind: RankingBoardKind;
-}
 
 @UIRegistry.view({
     id: "ranking-detail",
@@ -71,7 +67,7 @@ export class RankingDetailView extends BaseView<RankingDetailOpenArgs> {
             const closeNode = this.closeButton.node;
             this.onClick(closeNode, this.close);
             this.bindPanelScale(this.panel!, 1, 0.9);
-            this.onEvent("ranking.updated", this.render);
+            this.onEvent(RankingEvent.Updated, this.render);
         } else if (this.kind !== args.kind) {
             RankingController.instance.closeDetail(this.kind);
         }

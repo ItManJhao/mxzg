@@ -7,12 +7,13 @@ import { SuperScroll } from "../../../framework/ui/SuperScroll";
 import { UILayer } from "../../../framework/ui/UILayer";
 import { UIManager } from "../../../framework/ui/UIManager";
 import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import type { RankingBoard, RankingBoardKind } from "../data/RankingData";
+import type { RankingBoardData, RankingBoardKind } from "../data/RankingData";
 import { RankingController } from "../RankingController";
 import { RankingModel } from "../RankingModel";
 import { RankingBoardCell } from "./RankingBoardCell";
 import { RankingDetailView } from "./RankingDetailView";
 import { RankingDisplayUtils } from "./RankingDisplayUtils";
+import { RankingEvent } from "../utils/RankingEvent";
 
 const { ccclass, property } = _decorator;
 
@@ -72,7 +73,7 @@ export class RankingView extends BaseView {
             }
         });
         this.bindPanelScale(this.panel!, 1, 0.9);
-        this.onEvent("ranking.updated", this.render);
+        this.onEvent(RankingEvent.Updated, this.render);
         this.cross = false;
         this.open = true;
         RankingController.instance.setVisible(true);
@@ -132,7 +133,7 @@ export class RankingView extends BaseView {
     }
 
     /** 由当前卡片开启所属榜单子窗，关掉总览时同时关闭。 */
-    private showDetail(board: RankingBoard): void {
+    private showDetail(board: RankingBoardData): void {
         void UIManager.instance.openChild(this, RankingDetailView, { kind: board.kind }).catch(error => {
             if (this.open && !UIManager.isOpenCancelled(error) && !UIManager.isFailureReported(error)) {
                 UIManager.instance.toast("暂时无法打开榜单");
