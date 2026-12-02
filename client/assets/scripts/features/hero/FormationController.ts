@@ -1,12 +1,12 @@
 /** 阵容协议入口：保存等待权威快照；草稿战力仅处理当前预览回包，不写资产。 */
 import type { FormationSaveState } from "./data/HeroModelData";
-import { BaseController } from "../../framework/BaseController";
-import { EventDispatcher } from "../../framework/EventDispatcher";
-import { RequestIdUtils } from "../../core/RequestIdUtils";
-import { UIManager } from "../../framework/ui/UIManager";
-import { ProtocolRouter } from "../../platform/ProtocolRouter";
-import { Protocol, type ProtocolName } from "../../platform/Protocol";
-import { SocketFailure } from "../../platform/GameSocketClient";
+import { BaseController } from "../../kernel/framework/BaseController";
+import { GlobalEvent } from "../../kernel/framework/GlobalEvent";
+import { RequestIdUtils } from "../../kernel/core/RequestIdUtils";
+import { GlobalUI } from "../../kernel/framework/ui/GlobalUI";
+import { ProtocolRouter } from "../../game/protocol/ProtocolRouter";
+import { Protocol, type ProtocolName } from "../../game/protocol/Protocol";
+import { SocketFailure } from "../../kernel/network/GlobalSocket";
 import type { AccountOperations } from "../account/AccountOperations";
 import { HeroRosterEvent } from "./utils/HeroRosterEvent";
 import { FormationEvent } from "./utils/FormationEvent";
@@ -55,7 +55,7 @@ export class FormationController extends BaseController {
     /** 登记保存、预览回包和权威名册更新。 */
     protected onInitialize(): void {
         this.ownListener(ProtocolRouter.instance.register(this, [Protocol.FORMATION_SAVE, Protocol.FORMATION_POWER]));
-        this.ownListener(EventDispatcher.instance.on(HeroRosterEvent.Updated, this, this.synchronized));
+        this.ownListener(GlobalEvent.instance.on(HeroRosterEvent.Updated, this, this.synchronized));
     }
 
     /** 换号清空保存进度，账号层会撤销旧角色回复。 */
@@ -105,7 +105,7 @@ export class FormationController extends BaseController {
         const { busy, savedVersion } = this.model.snapshot;
         const current = this.heroes.snapshot.mainFormation;
         if (busy && savedVersion !== null && current && current.version >= savedVersion) {
-            UIManager.instance.toast("阵容已保存");
+            GlobalUI.instance.toast("阵容已保存");
             this.update({ busy: false, savedVersion });
             return true;
         }
@@ -137,13 +137,13 @@ export class FormationController extends BaseController {
             }, error => {
                 this.update({ busy: false, savedVersion: null });
                 if (error instanceof SocketFailure && error.interrupted) {
-                    UIManager.instance.toast("保存结果待同步，恢复连接后请查看阵容");
+                    GlobalUI.instance.toast("保存结果待同步，恢复连接后请查看阵容");
                 } else if (error instanceof SocketFailure && error.code === "FORMATION_CHANGED") {
-                    UIManager.instance.toast("阵容版本已变化，请按最新阵容重新选择");
+                    GlobalUI.instance.toast("阵容版本已变化，请按最新阵容重新选择");
                 } else if (error instanceof SocketFailure && error.code.startsWith("FORMATION_")) {
-                    UIManager.instance.toast("服务器拒绝保存，请检查阵型和站位");
+                    GlobalUI.instance.toast("服务器拒绝保存，请检查阵型和站位");
                 } else {
-                    UIManager.instance.toast(error instanceof Error ? error.message : "阵容保存失败");
+                    GlobalUI.instance.toast(error instanceof Error ? error.message : "阵容保存失败");
                 }
             });
         });

@@ -1,17 +1,17 @@
 /** 主线产物双页说明，展示全部旧配置关卡；由主线收益说明按钮打开。
- * 配置读取统一GameConfig，详情美术仍按资源池加载；不请求资产/领取，不改变挑战开放范围。 */
+ * 配置读取统一ProjectConfigStore，详情美术仍按资源池加载；不请求资产/领取，不改变挑战开放范围。 */
 import type { BagInfoArgs } from "../../bag/data/BagViewData";
 import type { ChapterRewardInfoRow } from "../data/BattleUtilityData";
 import { _decorator, Button, Node, Sprite, SpriteFrame } from "cc";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
-import { GameConfig } from "../../../config/GameConfig";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { ChapterRewardInfoUtils } from "../utils/ChapterRewardInfoUtils";
 import { ChapterRewardInfoCell } from "./ChapterRewardInfoCell";
 const { ccclass, property } = _decorator;
@@ -50,7 +50,7 @@ export class ChapterRewardInfoView extends BaseView {
     /** 关闭后拒绝迟到详情操作。 */
     private released = false;
 
-    /** 登记本页按钮、列表和适配监听；配置投影完成后显示主体，失败交UIManager处理。 */
+    /** 登记本页按钮、列表和适配监听；配置投影完成后显示主体，失败交GlobalUI处理。 */
     public onOpen(): void {
         if (!this.panel || !this.closeButton || !this.firstTab || !this.idleTab || !this.stages) {
             throw new Error("产物说明页面绑定缺失");
@@ -83,9 +83,9 @@ export class ChapterRewardInfoView extends BaseView {
         }
     }
 
-    /** 从GameConfig唯一快照投影关卡列表；物品按当前ID直接查询，不建立整表索引。 */
+    /** 从ProjectConfigStore唯一快照投影关卡列表；物品按当前ID直接查询，不建立整表索引。 */
     private readConfig(): void {
-        this.rows = ChapterRewardInfoUtils.rows(GameConfig.instance.getFileByPath("config/chapterreward"));
+        this.rows = ChapterRewardInfoUtils.rows(ProjectConfigStore.instance.getFileByPath("config/chapterreward"));
     }
 
     /** 选中旧页签并按配置顺序绑定所有关卡；不增加任何挑战/领取入口。 */
@@ -121,8 +121,8 @@ export class ChapterRewardInfoView extends BaseView {
             source: "description",
             face: { ...BagItemCatalog.face(id, 0), typeLine: "产物说明（只读）" },
         };
-        void UIManager.instance.openChild(this, BagInfoView, args)
-            .catch(() => { /* 加载失败或取消由 UIManager 统一处理。 */ });
+        void GlobalUI.instance.openChild(this, BagInfoView, args)
+            .catch(() => { /* 加载失败或取消由 GlobalUI 统一处理。 */ });
     }
 
     /** 主体按旧尺寸等比适配；列表自行处理视口变化，遮罩尺寸和空白关闭统一归ModalLayer。 */
@@ -140,7 +140,7 @@ export class ChapterRewardInfoView extends BaseView {
     public onClose(): void {
         this.released = true;
         this.rows = [];
-        UIManager.instance.closeChildren(this);
+        GlobalUI.instance.closeChildren(this);
         this.finishOpen();
     }
 }

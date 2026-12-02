@@ -3,11 +3,11 @@
  * 根据页面交付的数据展示成员或奖励档位，奖励点击交回所属页面。
  */
 import { _decorator, Component, Label, Node, Sprite, SpriteFrame, UITransform } from "cc";
-import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
-import { ResManager } from "../../../framework/assets/ResManager";
-import { SuperContent } from "../../../framework/ui/SuperContent";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import type { GuildDungeonDamageRank, GuildDungeonRankReward, GuildDungeonReward } from "../../../platform/Protocol";
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { SuperContent } from "../../../kernel/framework/ui/SuperContent";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import type { GuildDungeonDamageRank, GuildDungeonRankReward, GuildDungeonReward } from "../../../game/protocol/Protocol";
 import { BagItemView } from "../../bag/ui/BagItemView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 
@@ -64,7 +64,7 @@ export class GuildDungeonRankingCell extends Component {
         this.nickname!.string = row.nickname;
         this.level!.string = `Lv.${row.level}`;
         this.damage!.string = String(row.damage);
-        ResManager.setSprite(this.avatar!.node, [GameAssetPathUtils.head(row.avatarId) ?? "hero/ui/head-icon_0", "hero/ui/head-icon_0"]);
+        GlobalRes.setSprite(this.avatar!.node, [GameAssetPathUtils.head(row.avatarId) ?? "hero/ui/head-icon_0", "hero/ui/head-icon_0"]);
     }
 
     /** 选用相应玩法奖励底框。世界首领奖品按配置顺序，公会副本从右往左按配置填充。 */

@@ -3,9 +3,9 @@
  * 回合样本从同版英雄技能表取值，仅在独立夹具中应用到图鉴条目。
  */
 import { strict as assert } from "node:assert";
-import { ConfigTextUtils } from "../assets/scripts/config/ConfigTextUtils";
-import { GameConfig } from "../assets/scripts/config/GameConfig";
-import { GConfig } from "../assets/scripts/config/GConfig";
+import { ConfigTextUtils } from "../assets/scripts/kernel/config/ConfigTextUtils";
+import { ProjectConfigStore } from "../assets/scripts/game/config/ProjectConfigStore";
+import { GlobalConfig } from "../assets/scripts/game/config/GlobalConfig";
 import { SmithSpiritSkillUtils } from "../assets/scripts/features/smith/utils/SmithSpiritSkillUtils";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
 
@@ -19,13 +19,13 @@ function checkPlaceholders(): void {
 
 /** 以正常图鉴入口读取真实无冷却技能，并把两种已知回合组合装入独立配置核对其余分支。 */
 async function checkSkillCooldown(): Promise<void> {
-    const source = await ConfigFixtureUtils.installReal(new GameConfig());
-    const skills = source.getConfig(GConfig.HeroSkill);
+    const source = await ConfigFixtureUtils.installReal(new ProjectConfigStore());
+    const skills = source.getConfig(GlobalConfig.HeroSkill);
     const examples = new Map([
-        [150010001, source.requireConfig(GConfig.HeroSkill, 940)],
-        [150020001, source.requireConfig(GConfig.HeroSkill, 22)],
+        [150010001, source.requireConfig(GlobalConfig.HeroSkill, 940)],
+        [150020001, source.requireConfig(GlobalConfig.HeroSkill, 22)],
     ]);
-    const fixture = new GameConfig(async path => {
+    const fixture = new ProjectConfigStore(async path => {
         if (path !== "config/heroskill") {
             return source.getFileByPath(path);
         }
@@ -33,9 +33,9 @@ async function checkSkillCooldown(): Promise<void> {
             const sample = row.level === 1 ? examples.get(row.type) : undefined;
             return sample ? { ...row, initial_round: sample.initial_round, cool_round: sample.cool_round } : row;
         });
-        return { ...source.getFile(GConfig.HeroSkill), rows };
+        return { ...source.getFile(GlobalConfig.HeroSkill), rows };
     });
-    await fixture.prepare([GConfig.HeroSkill, GConfig.Language]);
+    await fixture.prepare([GlobalConfig.HeroSkill, GlobalConfig.Language]);
     const descriptions = SmithSpiritSkillUtils.list(1, fixture).slice(0, 3).map(skill => skill.cooldown);
     assert.deepEqual(descriptions, [
         "第 1 回合释放，无冷却时间",

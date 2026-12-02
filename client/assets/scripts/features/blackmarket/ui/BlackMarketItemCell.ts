@@ -3,10 +3,10 @@
  * 详情及购买点击委托给所属页面，列表复用时只更新当前行绑定。
  */
 import { _decorator, Button, Component, Label, Node, Sprite } from "cc";
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig } from "../../../config/GConfig";
-import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
-import { ResManager } from "../../../framework/assets/ResManager";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import { BagItemView } from "../../bag/ui/BagItemView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import type { BlackMarketOffer } from "../data/BlackMarketData";
@@ -69,7 +69,7 @@ export class BlackMarketItemCell extends Component {
         this.describe = describe;
         this.buy = buy;
         const face = BagItemCatalog.face(offer.itemId, offer.quantity);
-        const stars = GameConfig.instance.getConfig(GConfig.EquipmentType, offer.itemId)?.star ?? 0;
+        const stars = ProjectConfigStore.instance.getConfig(GlobalConfig.EquipmentType, offer.itemId)?.star ?? 0;
         const soldOut = offer.purchaseLimit > 0 && offer.purchased >= offer.purchaseLimit;
         item.show(offer, false, face, true, false, false, stars);
         for (const target of [item.frame, item.icon, item.shardIcon]) {
@@ -85,7 +85,7 @@ export class BlackMarketItemCell extends Component {
         this._promotion!.active = offer.discount > 0 && offer.discount < 100;
         this._soldOut!.active = soldOut;
         this._purchase!.interactable = !busy && offer.purchasable && !soldOut;
-        ResManager.setSprite(this._currency!.node, GameAssetPathUtils.item(offer.costItemId));
+        GlobalRes.setSprite(this._currency!.node, GameAssetPathUtils.item(offer.costItemId));
     }
 
     /** 物品图标只打开配置说明。 */

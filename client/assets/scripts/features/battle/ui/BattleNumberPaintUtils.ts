@@ -3,8 +3,8 @@
  */
 import type { BattleNumberKind } from "../data/BattleUtilityData";
 import { BitmapFont, Color, Label, Node } from "cc";
-import { GameLog } from "../../../core/GameLog";
-import { ResourceAssetsUtils } from "../../../framework/assets/ResourceAssetsUtils";
+import { GlobalLog } from "../../../kernel/core/GlobalLog";
+import { ResourceAssetsUtils } from "../../../kernel/framework/assets/ResourceAssetsUtils";
 import { BattleNumberUtils } from "../utils/BattleNumberUtils";
 
 /** 原版数字字库的字号和行高均为 73 像素，弹跳缩放由飘字节点负责。 */
@@ -34,7 +34,7 @@ export class BattleNumberPaintUtils {
                 fonts.set(kind, await scope.loadPath(path, "BitmapFont"));
             } catch (error) {
                 if (owner.isValid) {
-                    GameLog.shared.warnOnce("MODULE", "BattleFx", "NUMBER_FONT_MISSING:" + path,
+                    GlobalLog.shared.warnOnce("MODULE", "BattleFx", "NUMBER_FONT_MISSING:" + path,
                         "飘字字库 " + path + " 加载失败，使用系统字：" + String(error));
                 }
             }

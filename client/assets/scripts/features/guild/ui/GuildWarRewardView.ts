@@ -4,12 +4,12 @@
  */
 import type { GuildWarRewardRow } from "../data/GuildViewData";
 import { _decorator, Button, Label, Node, UITransform } from "cc";
-import { ServerClock } from "../../../core/ServerClock";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
+import { GlobalClock } from "../../../kernel/core/GlobalClock";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { GuildWarController } from "../GuildWarController";
@@ -101,7 +101,7 @@ export class GuildWarRewardView extends BaseView {
     /** 当前校准时间已过宝箱期限时，只允许查阅已领记录。 */
     private expired(): boolean {
         const expires = GuildWarModel.instance.rewardState?.expiresAtSeconds;
-        const now = ServerClock.instance.nowSeconds();
+        const now = GlobalClock.instance.nowSeconds();
         return !!expires && now !== null && now >= expires;
     }
 
@@ -113,7 +113,7 @@ export class GuildWarRewardView extends BaseView {
         }
         const claim = state.claims.find(entry => entry.position === row.position);
         if (claim) {
-            void UIManager.instance.openChild(this, BagInfoView, {
+            void GlobalUI.instance.openChild(this, BagInfoView, {
                 source: "description", face: BagItemCatalog.face(claim.itemId, claim.quantity),
             }).catch(() => {
                 // 背包详情开窗失败沿用框架反馈。
@@ -121,11 +121,11 @@ export class GuildWarRewardView extends BaseView {
             return;
         }
         if (this.expired()) {
-            UIManager.instance.toast("本轮战果已过领取时间");
+            GlobalUI.instance.toast("本轮战果已过领取时间");
         } else if (!state.eligible) {
-            UIManager.instance.toast("参与本轮公会战的成员才可领取");
+            GlobalUI.instance.toast("参与本轮公会战的成员才可领取");
         } else if (state.claimed) {
-            UIManager.instance.toast("本轮已开启一个战果宝箱");
+            GlobalUI.instance.toast("本轮已开启一个战果宝箱");
         } else if (!GuildWarController.instance.rewardBusy) {
             GuildWarController.instance.claimReward(row.position);
         }

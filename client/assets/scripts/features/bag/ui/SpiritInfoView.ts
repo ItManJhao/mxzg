@@ -1,17 +1,17 @@
 /**
- * 精灵实例专用详情：按旧版分区显示名称、真实基础属性和技能图文，由背包格子经UIManager打开。
+ * 精灵实例专用详情：按旧版分区显示名称、真实基础属性和技能图文，由背包格子经GlobalUI打开。
  * 静态结构、样式及竖屏适配保存在Prefab，共享模态由页面参数提供；不查询库存或执行精灵养成。
  * 权威实例归BagModel，关页清理监听、按钮和赋图作用域，避免旧实例图片迟到覆盖。
  */
 import type { SpiritInfoArgs } from "../data/BagViewData";
 import { _decorator, Button, Label, Node, Sprite } from "cc";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
-import { ResManager } from "../../../framework/assets/ResManager";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
+import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
 import { BagModel } from "../BagModel";
 import { BagEvent } from "../utils/BagEvent";
 import { BagItemCatalog } from "../utils/BagItemCatalog";
@@ -77,9 +77,9 @@ export class SpiritInfoView extends BaseView<SpiritInfoArgs> {
             throw new Error("精灵详情缺少实例键");
         }
         this.args = args;
-        EventDispatcher.instance.offTarget(this);
+        GlobalEvent.instance.offTarget(this);
         this.bindButtons();
-        EventDispatcher.instance.on(BagEvent.BagUpdate, this, this.refresh);
+        GlobalEvent.instance.on(BagEvent.BagUpdate, this, this.refresh);
         this.refresh();
     }
 
@@ -112,9 +112,9 @@ export class SpiritInfoView extends BaseView<SpiritInfoArgs> {
         if (this.skillDescription) {
             this.skillDescription.string = detail.skillDescription;
         }
-        ResManager.setSprite(this.icon?.node || null, [detail.face.icon, detail.face.fallback], current);
-        ResManager.setSprite(this.attributeIcon?.node || null, detail.attributeIcon, current);
-        ResManager.setSprite(this.skillIcon?.node || null, detail.skillIcon, current);
+        GlobalRes.setSprite(this.icon?.node || null, [detail.face.icon, detail.face.fallback], current);
+        GlobalRes.setSprite(this.attributeIcon?.node || null, detail.attributeIcon, current);
+        GlobalRes.setSprite(this.skillIcon?.node || null, detail.skillIcon, current);
     }
 
     /** 只登记一次按钮回调；旧操作可点击查看未开放说明，不发起养成或领取请求。 */
@@ -135,29 +135,29 @@ export class SpiritInfoView extends BaseView<SpiritInfoArgs> {
     }
 
     /** 来源规则尚未恢复，只显示范围提示。 */
-    private readonly showSourceNotice = (): void => { UIManager.instance.toast("精灵来源暂未开放"); };
+    private readonly showSourceNotice = (): void => { GlobalUI.instance.toast("精灵来源暂未开放"); };
     /** 合成业务保持关闭。 */
-    private readonly showCombineNotice = (): void => { UIManager.instance.toast("精灵合成暂未开放"); };
+    private readonly showCombineNotice = (): void => { GlobalUI.instance.toast("精灵合成暂未开放"); };
     /** 重生业务保持关闭。 */
-    private readonly showRebirthNotice = (): void => { UIManager.instance.toast("精灵重生暂未开放"); };
+    private readonly showRebirthNotice = (): void => { GlobalUI.instance.toast("精灵重生暂未开放"); };
     /** 分解业务保持关闭。 */
-    private readonly showDecomposeNotice = (): void => { UIManager.instance.toast("精灵分解暂未开放"); };
+    private readonly showDecomposeNotice = (): void => { GlobalUI.instance.toast("精灵分解暂未开放"); };
     /** 穿戴业务保持关闭。 */
-    private readonly showEquipNotice = (): void => { UIManager.instance.toast("精灵装备暂未开放"); };
+    private readonly showEquipNotice = (): void => { GlobalUI.instance.toast("精灵装备暂未开放"); };
 
     /** 关窗解除本窗按钮与库存订阅，并撤回赋图拥有者；Model及共享资源池独立存活。 */
     public onClose(): void {
         this.paintVersion++;
-        EventDispatcher.instance.offTarget(this);
+        GlobalEvent.instance.offTarget(this);
         this.closeButton?.node?.off(Button.EventType.CLICK, this.close, this);
         this.sourceButton?.node?.off(Button.EventType.CLICK, this.showSourceNotice, this);
         this.combineButton?.node?.off(Button.EventType.CLICK, this.showCombineNotice, this);
         this.rebirthButton?.node?.off(Button.EventType.CLICK, this.showRebirthNotice, this);
         this.decomposeButton?.node?.off(Button.EventType.CLICK, this.showDecomposeNotice, this);
         this.equipButton?.node?.off(Button.EventType.CLICK, this.showEquipNotice, this);
-        ResManager.setSprite(this.icon?.node || null, null);
-        ResManager.setSprite(this.attributeIcon?.node || null, null);
-        ResManager.setSprite(this.skillIcon?.node || null, null);
+        GlobalRes.setSprite(this.icon?.node || null, null);
+        GlobalRes.setSprite(this.attributeIcon?.node || null, null);
+        GlobalRes.setSprite(this.skillIcon?.node || null, null);
         this.args = undefined;
     }
 }

@@ -1,7 +1,7 @@
 /** 好友列表的可复用角色卡片，按所在页签显示赠送、领取、申请或关系操作。 */
 import type { FriendCellMode } from "../data/FriendViewData";
 import { _decorator, Button, Component, Label, Node } from "cc";
-import { ResManager } from "../../../framework/assets/ResManager";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import { RolePortraitUtils } from "../../account/utils/RolePortraitUtils";
 import type { FriendAction, FriendEntry, FriendTab } from "../data/FriendData";
 
@@ -150,7 +150,7 @@ export class FriendCell extends Component {
     /** 释放头像持有；节点自带的一次性按钮监听随组件一起销毁。 */
     protected onDestroy(): void {
         this.entry = null;
-        ResManager.setSprite(this.face, null);
-        ResManager.setSprite(this.border, null);
+        GlobalRes.setSprite(this.face, null);
+        GlobalRes.setSprite(this.border, null);
     }
 }

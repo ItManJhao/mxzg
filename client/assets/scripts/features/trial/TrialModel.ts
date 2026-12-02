@@ -2,9 +2,9 @@
  * 勇者试炼的角色状态，保存服务端进度、好友支援和可恢复的末场战报。
  * 控制器原子提交快照，页面只读取展示；账号切换时清空该角色数据。
  */
-import { ServerClock } from "../../core/ServerClock";
-import { BaseModel } from "../../framework/BaseModel";
-import type { TrialAssistance, TrialSettlement, TrialState } from "../../platform/Protocol";
+import { GlobalClock } from "../../kernel/core/GlobalClock";
+import { BaseModel } from "../../kernel/framework/BaseModel";
+import type { TrialAssistance, TrialSettlement, TrialState } from "../../game/protocol/Protocol";
 import { RewardUtils } from "../reward/utils/RewardUtils";
 
 export class TrialModel extends BaseModel {
@@ -97,7 +97,7 @@ export class TrialModel extends BaseModel {
 
     /** 只使用连接校准的当前时间；未校时时保留最近确认的数据。 */
     private isCurrentDay(boundary: number): boolean {
-        const now = ServerClock.instance.nowSeconds();
+        const now = GlobalClock.instance.nowSeconds();
         return now === null || now < boundary;
     }
 }

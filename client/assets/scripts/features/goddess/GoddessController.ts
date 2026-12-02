@@ -1,14 +1,14 @@
 /** 女神养成的认证通信入口。角色资产归共用快照，培养结果只更新本模块。 */
-import { ErrorUtils } from "../../core/ErrorUtils";
-import { BaseController } from "../../framework/BaseController";
-import { SerialRequestGate } from "../../framework/SerialRequestGate";
-import { UIManager } from "../../framework/ui/UIManager";
+import { GlobalErrorUtils } from "../../kernel/core/GlobalErrorUtils";
+import { BaseController } from "../../kernel/framework/BaseController";
+import { SerialRequestGate } from "../../kernel/framework/SerialRequestGate";
+import { GlobalUI } from "../../kernel/framework/ui/GlobalUI";
 import { Protocol, type GoddessOperation, type GoddessState, type GoddessTrainingReceipt,
-    type ProtocolName } from "../../platform/Protocol";
-import { ProtocolRouter } from "../../platform/ProtocolRouter";
-import { SocketFailure } from "../../platform/GameSocketClient";
+    type ProtocolName } from "../../game/protocol/Protocol";
+import { ProtocolRouter } from "../../game/protocol/ProtocolRouter";
+import { SocketFailure } from "../../kernel/network/GlobalSocket";
 import type { AccountOperations } from "../account/AccountOperations";
-import { ProtocolStateUtils, STATE_PROTOCOLS } from "../../platform/ProtocolStateUtils";
+import { ProtocolStateUtils, STATE_PROTOCOLS } from "../../game/protocol/ProtocolStateUtils";
 import { GoddessModel } from "./GoddessModel";
 import { GoddessEvent } from "./utils/GoddessEvent";
 
@@ -84,7 +84,7 @@ export class GoddessController extends BaseController {
                 GoddessModel.instance.update(name === Protocol.GODDESS_INFO
                     ? payload as GoddessState : (payload as GoddessTrainingReceipt).state);
                 if (name === Protocol.GODDESS_TRAIN) {
-                    UIManager.instance.toast("女神培养成功");
+                    GlobalUI.instance.toast("女神培养成功");
                 }
                 this.finish();
                 break;
@@ -149,6 +149,6 @@ export class GoddessController extends BaseController {
             this.refreshPending = true;
         }
         this.finish();
-        UIManager.instance.toast(GoddessController.trainingMessages[code] ?? ErrorUtils.messageOf(error));
+        GlobalUI.instance.toast(GoddessController.trainingMessages[code] ?? GlobalErrorUtils.messageOf(error));
     }
 }

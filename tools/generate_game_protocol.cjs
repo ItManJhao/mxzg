@@ -24,7 +24,7 @@ async function main() {
     fs.readFileSync(path.join(root, "client/node_modules", file), "utf8").replace(/\r\n/g, "\n").replace(/\*\//g, "* /")).join("\n\n");
   const content = "// @ts-nocheck\n/** 自动生成：protocol/game.proto；包含 protobuf.js 最小运行库与许可证，禁止手改。 */\n"
     + "/* Third-party licenses:\n" + licenses + "\n*/\n" + built.outputFiles[0].text;
-  const target = path.join(root, "client/assets/scripts/platform/GameProtocol.generated.ts");
+  const target = path.join(root, "client/assets/scripts/game/protocol/GameProtocol.generated.ts");
   if (check) {
     if (!fs.existsSync(target) || fs.readFileSync(target, "utf8").replace(/\r\n/g, "\n") !== content) throw new Error("Protobuf 生成文件漂移");
   } else fs.writeFileSync(target, content);

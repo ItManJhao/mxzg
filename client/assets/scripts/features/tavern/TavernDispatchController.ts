@@ -2,15 +2,15 @@
  * 酒馆派遣协议入口，管理读任务、刷新、派遣及领赏。
  * 沿账号通道处理真实回包，断线后保留原操作编号，换号由应用清空在途请求。
  */
-import { ErrorUtils } from "../../core/ErrorUtils";
-import { RequestIdUtils } from "../../core/RequestIdUtils";
-import { ServerClock } from "../../core/ServerClock";
-import { BaseController } from "../../framework/BaseController";
-import { SerialRequestGate } from "../../framework/SerialRequestGate";
-import { UIManager } from "../../framework/ui/UIManager";
-import { SocketFailure } from "../../platform/GameSocketClient";
-import { Protocol, type ProtocolName, type TavernDispatchReceipt, type TavernDispatchState } from "../../platform/Protocol";
-import { ProtocolRouter } from "../../platform/ProtocolRouter";
+import { GlobalErrorUtils } from "../../kernel/core/GlobalErrorUtils";
+import { RequestIdUtils } from "../../kernel/core/RequestIdUtils";
+import { GlobalClock } from "../../kernel/core/GlobalClock";
+import { BaseController } from "../../kernel/framework/BaseController";
+import { SerialRequestGate } from "../../kernel/framework/SerialRequestGate";
+import { GlobalUI } from "../../kernel/framework/ui/GlobalUI";
+import { SocketFailure } from "../../kernel/network/GlobalSocket";
+import { Protocol, type ProtocolName, type TavernDispatchReceipt, type TavernDispatchState } from "../../game/protocol/Protocol";
+import { ProtocolRouter } from "../../game/protocol/ProtocolRouter";
 import type { AccountOperations } from "../account/AccountOperations";
 import type { RewardBinding } from "../reward/RewardBinding";
 import type { RewardNotice } from "../reward/data/RewardNoticeData";
@@ -92,7 +92,7 @@ export class TavernDispatchController extends BaseController {
     /** 将已结束的任务逐笔交给现有领取协议；每笔独立使用服务端幂等编号和实际奖品。 */
     public claimAll(): void {
         const state = TavernDispatchModel.instance.snapshot;
-        const now = ServerClock.instance.nowSeconds();
+        const now = GlobalClock.instance.nowSeconds();
         if (!this.isInitialized || !this.visible || this.busy || !state || now === null) {
             return;
         }
@@ -168,7 +168,7 @@ export class TavernDispatchController extends BaseController {
 
     /** 前一任务得到确定回执后领取下一项，重连后按新快照和服务器时钟复核。 */
     private sendNextClaim(): void {
-        const now = ServerClock.instance.nowSeconds();
+        const now = GlobalClock.instance.nowSeconds();
         if (now === null) {
             return;
         }
@@ -210,7 +210,7 @@ export class TavernDispatchController extends BaseController {
         }
         this.emit(TavernEvent.DispatchUpdated, undefined);
         if (!interrupted && (this.visible || command)) {
-            UIManager.instance.toast(ErrorUtils.messageOf(error));
+            GlobalUI.instance.toast(GlobalErrorUtils.messageOf(error));
             if (command && this.visible) {
                 this.refreshVisible();
             }

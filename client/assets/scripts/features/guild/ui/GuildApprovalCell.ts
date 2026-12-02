@@ -1,7 +1,7 @@
 /** 申请名单的独立虚拟行，显示申请人资料和原版纵向的同意、忽略按钮。 */
 import type { GuildMemberData } from "../data/GuildModelData";
 import { _decorator, Button, Component, Label, Node, Sprite } from "cc";
-import { ResManager } from "../../../framework/assets/ResManager";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import { RolePortraitUtils } from "../../account/utils/RolePortraitUtils";
 
 const { ccclass, property } = _decorator;
@@ -59,7 +59,7 @@ export class GuildApprovalCell extends Component {
             this.portraitKey = portraitKey;
             if (member.headId === undefined) {
                 for (const node of [this._face!, this._border!]) {
-                    ResManager.setSprite(node, null);
+                    GlobalRes.setSprite(node, null);
                     node.active = false;
                 }
             } else {

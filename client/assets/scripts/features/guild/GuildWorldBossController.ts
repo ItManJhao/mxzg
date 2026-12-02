@@ -2,20 +2,20 @@
  * 公会世界首领认证请求入口，负责区服赛程、个人活动查询、独立阵容、挑战与掠夺。
  * 请求经统一账号通道，所有权威状态仅写入模块 Model，断线保持原业务编号。
  */
-import { RequestIdUtils } from "../../core/RequestIdUtils";
-import { ServerClock } from "../../core/ServerClock";
-import { BaseController } from "../../framework/BaseController";
-import { SerialRequestGate } from "../../framework/SerialRequestGate";
-import { UIManager } from "../../framework/ui/UIManager";
-import { SocketFailure } from "../../platform/GameSocketClient";
+import { RequestIdUtils } from "../../kernel/core/RequestIdUtils";
+import { GlobalClock } from "../../kernel/core/GlobalClock";
+import { BaseController } from "../../kernel/framework/BaseController";
+import { SerialRequestGate } from "../../kernel/framework/SerialRequestGate";
+import { GlobalUI } from "../../kernel/framework/ui/GlobalUI";
+import { SocketFailure } from "../../kernel/network/GlobalSocket";
 import {
     Protocol, type AuthenticatedGameProtocol, type GuildWorldBossBattleCommand,
     type GuildWorldBossFormationSaved, type GuildWorldBossHistory, type GuildWorldBossLast,
     type GuildWorldBossOpponents, type GuildWorldBossRanking, type GuildWorldBossReceipt,
     type GuildWorldBossSchedule, type GuildWorldBossState, type ProtocolName,
-} from "../../platform/Protocol";
-import type { GameFrame } from "../../platform/GameProtocolCodecUtils";
-import { ProtocolRouter } from "../../platform/ProtocolRouter";
+} from "../../game/protocol/Protocol";
+import type { GameFrame } from "../../game/protocol/GameProtocolCodecUtils";
+import { ProtocolRouter } from "../../game/protocol/ProtocolRouter";
 import type { AccountOperations } from "../account/AccountOperations";
 import { BattleReplayUtils } from "../battle/utils/BattleReplayUtils";
 import type { FormationSaveRequest } from "../hero/data/FormationData";
@@ -104,7 +104,7 @@ export class GuildWorldBossController extends BaseController {
     /** 主城可见时按需读取区服赛程，活动阶段内复用快照，开服不足时等到开放日。 */
     public refreshCitySchedule(): void {
         const operations = this.operations;
-        const now = ServerClock.instance.nowSeconds();
+        const now = GlobalClock.instance.nowSeconds();
         if (!operations || now === null || this.scheduleRequest || now < this.scheduleRetryAtSeconds) {
             return;
         }
@@ -193,7 +193,7 @@ export class GuildWorldBossController extends BaseController {
     public fight(roundStart: number, targetRoleId?: string): void {
         const state = GuildWorldBossModel.instance.state;
         if (!this.canWrite(state) || state.roundStartSeconds !== roundStart || state.formation.slots.length === 0) {
-            UIManager.instance.toast("活动或阵容已变化，请重新确认");
+            GlobalUI.instance.toast("活动或阵容已变化，请重新确认");
             return;
         }
         const protocol = targetRoleId ? Protocol.GUILD_WORLD_BOSS_PLUNDER : Protocol.GUILD_WORLD_BOSS_CHALLENGE;
@@ -277,7 +277,7 @@ export class GuildWorldBossController extends BaseController {
 
     /** 当前人在同一公会且处于活动期时才可发起新写入。 */
     private canWrite(state: GuildWorldBossState | null): state is GuildWorldBossState {
-        const now = ServerClock.instance.nowSeconds();
+        const now = GlobalClock.instance.nowSeconds();
         return !!state && !!this.operations && !this.requests.busy && state.eligible
             && state.guildId === this.visibleGuild && state.guildId === GuildModel.instance.snapshot?.guild?.id
             && now !== null && now >= state.roundStartSeconds && now < state.nextStageTime
@@ -308,7 +308,7 @@ export class GuildWorldBossController extends BaseController {
         void this.operations.deliver(protocol, body, frame => this.acceptRead(protocol, query, frame), error => {
             if (this.reads.get(protocol) === query) {
                 this.reads.delete(protocol);
-                UIManager.instance.toast(error instanceof Error ? error.message : "世界首领读取失败");
+                GlobalUI.instance.toast(error instanceof Error ? error.message : "世界首领读取失败");
             }
         });
     }
@@ -383,7 +383,7 @@ export class GuildWorldBossController extends BaseController {
     /** 主动重播最近的一场，不将旧回执写回当前活动进度。 */
     private acceptLast(result?: GuildWorldBossReceipt): void {
         if (!result) {
-            UIManager.instance.toast("暂无世界首领战斗");
+            GlobalUI.instance.toast("暂无世界首领战斗");
             return;
         }
         if (result.state.guildId === this.visibleGuild) {
@@ -414,7 +414,7 @@ export class GuildWorldBossController extends BaseController {
             this.finish(false);
         }
         if (this.visibleGuild) {
-            UIManager.instance.toast(error instanceof Error ? error.message : "世界首领请求失败");
+            GlobalUI.instance.toast(error instanceof Error ? error.message : "世界首领请求失败");
         }
     }
 

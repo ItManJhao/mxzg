@@ -4,11 +4,11 @@
  */
 import type { HeroStarMaterialsData, HeroStarReceipt } from "./data/HeroControllerData";
 import type { HeroStarRecipeData } from "./data/HeroUtilityData";
-import { BaseController } from "../../framework/BaseController";
-import { UIManager } from "../../framework/ui/UIManager";
-import { SocketFailure } from "../../platform/GameSocketClient";
-import { Protocol, type ProtocolName } from "../../platform/Protocol";
-import { ProtocolRouter } from "../../platform/ProtocolRouter";
+import { BaseController } from "../../kernel/framework/BaseController";
+import { GlobalUI } from "../../kernel/framework/ui/GlobalUI";
+import { SocketFailure } from "../../kernel/network/GlobalSocket";
+import { Protocol, type ProtocolName } from "../../game/protocol/Protocol";
+import { ProtocolRouter } from "../../game/protocol/ProtocolRouter";
 import type { AccountModel } from "../account/AccountModel";
 import type { AccountOperations } from "../account/AccountOperations";
 import type { RewardBinding } from "../reward/RewardBinding";
@@ -97,7 +97,7 @@ export class HeroStarController extends BaseController {
         this.waiting = false;
         this.rewards?.restoreItems(receipt.requestId, receipt.assetRevision, receipt.refunded);
         this.emit(HeroEvent.StarUpdated, receipt);
-        UIManager.instance.toast(`英雄已升至 ${receipt.toStar} 星`);
+        GlobalUI.instance.toast(`英雄已升至 ${receipt.toStar} 星`);
     }
 
     /** 发送失败释放按钮，断线后以重连拿到的英雄快照判断结果。 */
@@ -106,6 +106,6 @@ export class HeroStarController extends BaseController {
         this.emit(HeroEvent.StarUpdated, undefined);
         const message = error instanceof SocketFailure && error.interrupted ? "升星结果待同步，恢复连接后请查看英雄信息"
             : error instanceof Error ? error.message : "英雄升星失败";
-        UIManager.instance.toast(message);
+        GlobalUI.instance.toast(message);
     }
 }

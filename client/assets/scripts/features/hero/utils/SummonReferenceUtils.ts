@@ -1,7 +1,7 @@
 /** 将实际召唤池和推荐阵容配置转为公示列表，数据与抽取共享同一份策划来源。 */
 import type { SummonReferenceRow } from "../data/HeroUtilityData";
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig } from "../../../config/GConfig";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
 import { FirstSummonUtils } from "./FirstSummonUtils";
 import type { SummonPool } from "../data/FirstSummonData";
 import { HeroCatalog } from "./HeroCatalog";
@@ -31,7 +31,7 @@ export class SummonReferenceUtils {
 
     /** 正常权重和保底分开展示，保底组按实际权重计算。 */
     public static rates(pool: SummonPool): SummonReferenceRow[] {
-        const { rows: [data] } = GameConfig.instance.getFileByPath("config/hero-summon-pools") as { rows: [Pools] };
+        const { rows: [data] } = ProjectConfigStore.instance.getFileByPath("config/hero-summon-pools") as { rows: [Pools] };
         const tiers = data.pools[pool];
         const total = tiers.reduce((sum, tier) => sum + tier.weight, 0);
         const rows: SummonReferenceRow[] = [];
@@ -68,15 +68,15 @@ export class SummonReferenceUtils {
 
     /** 展示旧版推荐阵容的队名、实际英雄和配置说明。 */
     public static lineups(): SummonReferenceRow[] {
-        const config = GameConfig.instance;
+        const config = ProjectConfigStore.instance;
         const { rows } = config.getFileByPath("config/herolineupsuggestion") as {
             rows: readonly { line_up: string; name_lang: number; description_lang: number }[];
         };
         const result: SummonReferenceRow[] = [];
         for (const row of rows) {
             const line = JSON.parse(row.line_up) as { hero_type: number; star: number }[];
-            const name = config.getConfig(GConfig.Language, row.name_lang)?.value;
-            const description = config.getConfig(GConfig.Language, row.description_lang)?.value;
+            const name = config.getConfig(GlobalConfig.Language, row.name_lang)?.value;
+            const description = config.getConfig(GlobalConfig.Language, row.description_lang)?.value;
             const choices: SummonReferenceRow[] = line.map(hero => hero.hero_type
                 ? this.hero(hero.hero_type, `${hero.star} 星`) : { text: "自由位" });
             const paragraphs = typeof description === "string"

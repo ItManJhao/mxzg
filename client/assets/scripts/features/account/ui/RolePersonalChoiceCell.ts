@@ -2,7 +2,7 @@
 import type { DecorationTab } from "../data/AccountUtilityData";
 import type { RoleChoiceCellData } from "../data/AccountViewData";
 import { _decorator, Color, Component, Label, Node, Sprite, Tween, tween, UIOpacity, UITransform } from "cc";
-import { ResManager } from "../../../framework/assets/ResManager";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import { RolePersonalChoiceUtils } from "../utils/RolePersonalChoiceUtils";
 
 const { ccclass, property } = _decorator;
@@ -76,7 +76,7 @@ export class RolePersonalChoiceCell extends Component {
             const hiddenIcon = icon === this.icon ? this.borderArtwork : this.icon!;
             if (hiddenIcon.node.active) {
                 hiddenIcon.node.active = false;
-                ResManager.setSprite(hiddenIcon.node, null);
+                GlobalRes.setSprite(hiddenIcon.node, null);
             }
             icon.node.active = true;
         }
@@ -87,7 +87,7 @@ export class RolePersonalChoiceCell extends Component {
             this.artwork = artwork;
             icon.spriteFrame = null;
         }
-        ResManager.setSprite(icon.node, data.icon);
+        GlobalRes.setSprite(icon.node, data.icon);
         if (this.portraitFrame) {
             this.portraitFrame.active = data.tab === "head";
         }
@@ -147,13 +147,13 @@ export class RolePersonalChoiceCell extends Component {
 
     /** 沿用旧星型分段和品质色，十星以上显示实际星数。 */
     private paintStars(star: number): void {
-        ResManager.setSprite(this.frame!.node, RolePersonalChoiceUtils.heroFrame(star));
+        GlobalRes.setSprite(this.frame!.node, RolePersonalChoiceUtils.heroFrame(star));
         const marker = RolePersonalChoiceUtils.heroStarMarkers(star);
         this.detailLabel!.node.active = star >= 10;
         this.stars.forEach((node, index) => {
             node.active = star < 10 && index < marker.count;
             if (node.active) {
-                ResManager.setSprite(node, marker.icon);
+                GlobalRes.setSprite(node, marker.icon);
             }
         });
     }

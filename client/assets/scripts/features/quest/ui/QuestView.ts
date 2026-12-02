@@ -4,13 +4,13 @@
  */
 import type { QuestViewArgs } from "../data/QuestViewData";
 import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
-import { ResManager } from "../../../framework/assets/ResManager";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { RedDotBinding } from "../../../framework/ui/RedDotBinding";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { RedDotBinding } from "../../../kernel/framework/ui/RedDotBinding";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { QuestController } from "../QuestController";
@@ -69,7 +69,7 @@ export class QuestView extends BaseView<QuestViewArgs> {
 
     /** 当前页签；第一次打开及同窗复开时从 args 读取。 */
     private tab: QuestTab = "daily";
-    /** 本次显示期首次绑定后为 true，避免 UIManager 复开叠加事件。 */
+    /** 本次显示期首次绑定后为 true，避免 GlobalUI 复开叠加事件。 */
     private opened = false;
     /** 从预制体锚点托管的两个页签红点，关窗时释放实例。 */
     private tabDots: RedDotBinding[] = [];
@@ -106,7 +106,7 @@ export class QuestView extends BaseView<QuestViewArgs> {
         this.tabDots = [];
         this.milestoneDots = [];
         for (const icon of this.milestoneIcons) {
-            ResManager.setSprite(icon.node, null);
+            GlobalRes.setSprite(icon.node, null);
         }
     }
 
@@ -202,7 +202,7 @@ export class QuestView extends BaseView<QuestViewArgs> {
             this.milestoneQuantities[index].string = item ? `x${item.quantity}` : "";
             this.milestoneDots[index].setVisible(ready);
             const face = item ? BagItemCatalog.face(item.itemId, item.quantity) : null;
-            ResManager.setSprite(icon.node, face ? [face.icon, face.fallback] : null);
+            GlobalRes.setSprite(icon.node, face ? [face.icon, face.fallback] : null);
         }
     }
 
@@ -233,7 +233,7 @@ export class QuestView extends BaseView<QuestViewArgs> {
         if (task.destination && this.args?.navigate?.(task.destination)) {
             this.close();
         } else {
-            UIManager.instance.toast("功能暂未开放");
+            GlobalUI.instance.toast("功能暂未开放");
         }
     }
 
@@ -258,9 +258,9 @@ export class QuestView extends BaseView<QuestViewArgs> {
 
     /** 用共有道具详情展示奖励配置，并在父窗口关闭时清理子窗。 */
     private inspectReward(reward: QuestReward): void {
-        void UIManager.instance.openChild(this, BagInfoView, {
+        void GlobalUI.instance.openChild(this, BagInfoView, {
             source: "description",
             face: BagItemCatalog.face(reward.itemId, reward.quantity),
-        }).catch(() => { /* 加载失败由 UIManager 统一提示。 */ });
+        }).catch(() => { /* 加载失败由 GlobalUI 统一提示。 */ });
     }
 }

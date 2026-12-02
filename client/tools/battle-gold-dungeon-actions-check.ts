@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { BattleAttackUtils } from "../assets/scripts/features/battle/utils/BattleAttackUtils";
 import { BattleReplayUtils } from "../assets/scripts/features/battle/utils/BattleReplayUtils";
-import { mxzg } from "../assets/scripts/platform/GameProtocol.generated";
+import { mxzg } from "../assets/scripts/game/protocol/GameProtocol.generated";
 
 /** 真实Bundle路径由工具统一定位，配置和音效使用项目当前源文件。 */
 const { resolveBundleFile } = require(process.cwd() + "/tools/bundle-paths.cjs");

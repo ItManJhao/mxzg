@@ -1,6 +1,6 @@
 /** 排行总览的一张榜首卡片，由排行榜视图绑定数据并处理点击。 */
 import { _decorator, Button, Component, Label, Node, Sprite, SpriteFrame } from "cc";
-import { RedDotBinding } from "../../../framework/ui/RedDotBinding";
+import { RedDotBinding } from "../../../kernel/framework/ui/RedDotBinding";
 import type { RankingBoardData, RankingBoardKind } from "../data/RankingData";
 import { RankingDisplayUtils } from "./RankingDisplayUtils";
 

@@ -17,7 +17,7 @@
 ```text
 View 的点击方法
   → 本模块 Controller 的明确业务方法
-  → AccountOperations → GameSocketClient.requestFrame
+  → AccountOperations → GlobalSocket.requestFrame
   → 后端处理入口 → 业务用例 / 规则 / 持久化
   → 连接和账号层校验回包、会话及版本
   → 本模块 Controller.onNotify 按协议处理
@@ -32,7 +32,7 @@ MainChapterController 管理挑战、结算、战报、挂机及通关领奖。I
 
 | 遇到的问题 | 在哪里处理 |
 |---|---|
-| 旧连接上的回包、回执或发奖明细属于其他角色 | `GameSocketClient` 核对连接、请求编号和协议声明的角色归属。 |
+| 旧连接上的回包、回执或发奖明细属于其他角色 | `GlobalSocket` 核对连接、请求编号和协议声明的角色归属。 |
 | 在途请求期间退出或重新登录 | AccountController 结束原会话的交付，Controller 继续使用当前账号的 AccountOperations。 |
 | 断线时普通操作可能已成功 | 重新鉴权的首包更新当前角色状态。普通点击只发送一次，用户随后根据服务器数据决定下一步。 |
 | 关闭页面时图片仍在加载、同一个格子已用于另一名英雄、战报仍在播放 | View 或播放器撤销自己的展示任务，在关闭时解除监听。 |
@@ -67,11 +67,11 @@ MainChapterController 管理挑战、结算、战报、挂机及通关领奖。I
 | --- | --- |
 | `mod/account/view/ServerListView.ts` 把选区和选服分别交给两张列表处理 | [选服弹窗](../client/assets/scripts/features/account/ui/ServerPickerView.ts) 在打开时订阅两张列表的 `SELECT_ITEM`，关窗时解除。格子只画状态。滚动复用或目录更新后，点击取得格子当时绑定的区服。 |
 | `mod/role/RoleEquipView.ts` 将背包和装备事件交给同一绘制回调 | [装备选择](../client/assets/scripts/features/hero/ui/HeroEquipmentPickerView.ts) 和[铁匠铺材料选择](../client/assets/scripts/features/smith/ui/SmithPickerView.ts) 首次打开立即绘制。后续多个 Model 通知共用 `BaseView.createRefreshListener` 返回的同一回调，等本批通知全部交付后读取最新状态。若期间关窗，该次绘制随显示期取消。 |
-| `base/uibase/UISource.ts` 按资源地址查询引用数 | [Creator 预览诊断](../client/assets/scripts/app/remake/DevelopmentPreview.ts) 可在开关窗口前后查询同一张图片，观察通用资源池中有多少个作用域持有它。操作方式见下文的 F8 说明。 |
-| `GDateUtils` 分开处理持续时间和日期 | 竞技场、试炼、公会、英雄神装商店和主城市场的刷新倒计时共用[时长工具](../client/assets/scripts/core/DurationUtils.ts)。到期时各商店仍按自己的规则更新货架，服务器时间取自 `ServerClock`。 |
-| `FormatStr` 按顺序填入策划文案参数 | [配置文案格式化](../client/assets/scripts/config/ConfigTextUtils.ts) 用于布阵阵营光环、铁匠铺精灵技能冷却和 VIP 权益。`%%` 显示一个百分号，插入的名称保留原文。各模块按 MXZG 原有配置决定参数顺序与单位。 |
-| `GameStorage` 区分本地设置的作用域 | 音乐、音效、聊天收听和竞技场跳过战斗使用[设备偏好](../client/assets/scripts/core/DevicePreference.ts)。存储受限时本次运行仍能切换，已有设置沿用旧键与编码。账号凭证由账号模块管理。 |
-| `IDeviceInfo` 从当前宿主读取显示环境 | [设备诊断](../client/assets/scripts/platform/DeviceInfoUtils.ts) 在预览 F8 和登录页、主城打开失败时记录 Cocos 报告的平台、系统、语言和当前窗口物理像素。转屏后重新取值，窗口未就绪时尺寸为 `null`。 |
+| `base/uibase/UISource.ts` 按资源地址查询引用数 | [Creator 预览诊断](../client/assets/scripts/game/app/DevelopmentPreview.ts) 可在开关窗口前后查询同一张图片，观察通用资源池中有多少个作用域持有它。操作方式见下文的 F8 说明。 |
+| `GDateUtils` 分开处理持续时间和日期 | 竞技场、试炼、公会、英雄神装商店和主城市场的刷新倒计时共用[时长工具](../client/assets/scripts/kernel/core/GlobalTimeUtils.ts)。到期时各商店仍按自己的规则更新货架，服务器时间取自 `GlobalClock`。 |
+| `FormatStr` 按顺序填入策划文案参数 | [配置文案格式化](../client/assets/scripts/kernel/config/ConfigTextUtils.ts) 用于布阵阵营光环、铁匠铺精灵技能冷却和 VIP 权益。`%%` 显示一个百分号，插入的名称保留原文。各模块按 MXZG 原有配置决定参数顺序与单位。 |
+| `GameStorage` 区分本地设置的作用域 | 音乐、音效、聊天收听和竞技场跳过战斗使用[设备偏好](../client/assets/scripts/kernel/core/DevicePreference.ts)。存储受限时本次运行仍能切换，已有设置沿用旧键与编码。账号凭证由账号模块管理。 |
+| `IDeviceInfo` 从当前宿主读取显示环境 | [设备诊断](../client/assets/scripts/kernel/network/DeviceInfoUtils.ts) 在预览 F8 和登录页、主城打开失败时记录 Cocos 报告的平台、系统、语言和当前窗口物理像素。转屏后重新取值，窗口未就绪时尺寸为 `null`。 |
 
 **渠道 SDK 的接入条件**
 
@@ -83,7 +83,7 @@ MainChapterController 管理挑战、结算、战报、挂机及通关领奖。I
 
 首个渠道优先打通身份校验、切号和断线恢复，再接支付下单、服务端验单和幂等发货。广告、分享和客服按实际玩法入口及渠道能力接入。设备语言只用于诊断，游戏显示语言和翻译进度见[多语言推进方案](localization-plan.md)。端侧目标和待定的渠道决策见[产品要求](product-requirements.md)。
 
-红点聚合继续使用 `RedDotManager`，界面数字缩写使用 `UiKitUtils`。9377 的 `RedDotMgr` 与现有订阅重叠，`GGameUtils.numberFormat` 的「万」位显示阈值和小数位也与 MXZG 不同。`UrlUtils` 使用 9377 的 FairyGUI 包名、道具表和图标目录，`GColorUtils` 的品质色来自其策划规则。MXZG 的图标继续按自己的资源索引加载，品质色按自己的界面与配置核对。
+红点聚合继续使用 `GlobalRedDot`，界面数字缩写使用 `GlobalUiUtils`。9377 的 `RedDotMgr` 与现有订阅重叠，`GGameUtils.numberFormat` 的「万」位显示阈值和小数位也与 MXZG 不同。`UrlUtils` 使用 9377 的 FairyGUI 包名、道具表和图标目录，`GColorUtils` 的品质色来自其策划规则。MXZG 的图标继续按自己的资源索引加载，品质色按自己的界面与配置核对。
 
 ## 每个功能的还原流程
 
@@ -101,13 +101,13 @@ MainChapterController 管理挑战、结算、战报、挂机及通关领奖。I
 
 ## 账号界面与窗口打开规范
 
-- 独立业务窗口必须使用 BaseView、同名 Prefab、UIManager 注册与打开/关闭。不得在主城手动 instantiate 角色弹窗、维护第二套 show/hide 和销毁逻辑。
-- 页面静态参数集中在各View的@UIRegistry.view：id、Prefab地址、层级、缓存、模态及prepare配置前置不在ApplicationPages重复登记。prepare由UIManager实际开页时执行，阶段预加载只准备目标资源，不调用页面前置或实例化页面。UIRegistry.bindViewRuntime仅注入createBinding和确需变化的hostId，撤销后恢复页面定义；ApplicationPages只装配登录和主城的页面交互及宿主，ApplicationResources只调度LoadingPlan，不增加各页取址包装。
-- 模态在页面注册的ViewSpec设置`modal:{mask,closeOnOutside}`，仅用于Popup。省略表示不拦截外部；mask=false使用透明拦截，mask=true显示统一蒙版；closeOnOutside独立控制空白是否关闭。UIManager动态共用一份节点，关窗或隐藏后向下恢复仍显示窗口的模态，禁止在每份Prefab再放独立蒙版或挂ModalLayer。实际面板背景保留BlockInputEvents，避免内容点击触发外部关闭；只承载坐标的大节点不要盲加阻挡。布阵草稿与结算沿既有关闭生命周期处理，GM/技能台使用mask=true、closeOnOutside=false。
+- 独立业务窗口必须使用 BaseView、同名 Prefab、GlobalUI 注册与打开/关闭。不得在主城手动 instantiate 角色弹窗、维护第二套 show/hide 和销毁逻辑。
+- 页面静态参数集中在各View的@UIRegistry.view：id、Prefab地址、层级、缓存、模态及prepare配置前置不在ApplicationPages重复登记。prepare由GlobalUI实际开页时执行，阶段预加载只准备目标资源，不调用页面前置或实例化页面。UIRegistry.bindViewRuntime仅注入createBinding和确需变化的hostId，撤销后恢复页面定义；ApplicationPages只装配登录和主城的页面交互及宿主，ApplicationResources只调度LoadingPlan，不增加各页取址包装。
+- 模态在页面注册的ViewSpec设置`modal:{mask,closeOnOutside}`，仅用于Popup。省略表示不拦截外部；mask=false使用透明拦截，mask=true显示统一蒙版；closeOnOutside独立控制空白是否关闭。GlobalUI动态共用一份节点，关窗或隐藏后向下恢复仍显示窗口的模态，禁止在每份Prefab再放独立蒙版或挂ModalLayer。实际面板背景保留BlockInputEvents，避免内容点击触发外部关闭；只承载坐标的大节点不要盲加阻挡。布阵草稿与结算沿既有关闭生命周期处理，GM/技能台使用mask=true、closeOnOutside=false。
 - RoleProfileView 在类上登记 `role-profile`，Prefab 位于 `bundles/module/role/prefabs`，沿用 SettingLayer 的 UUID。主城点击头像经 HomePageBinding 转给 ApplicationPages 打开资料窗。窗口显示时订阅 AccountModel，关闭时退订，切换角色会取消在途开窗。
-- AccountLoginView 是登录页面，ServerPickerView 是选服弹窗，两者都由 UIManager 管理。ServerCellView 是列表子组件；LoginArtwork 是登录页面适配组件；LoginLayoutUtils 和 RolePortraitUtils 是无状态辅助，不要求一一对应独立窗口。
+- AccountLoginView 是登录页面，ServerPickerView 是选服弹窗，两者都由 GlobalUI 管理。ServerCellView 是列表子组件；LoginArtwork 是登录页面适配组件；LoginLayoutUtils 和 RolePortraitUtils 是无状态辅助，不要求一一对应独立窗口。
 - 服务器和区域两列均为 SuperScroll → view/Mask → content/SuperContent。Prefab 保存 cellPrefab、尺寸、间距和方向；View 只 setData，不销毁重建所有格子、不计算格子坐标或 content 高度。
-- LoadingLayer/BootChrome 是启动加载流程，用于资源准备、进度和提示；AccountLoginView 负责账号、选服与进入。共享背景或尺寸计算不代表同一界面。启动层独立管理不构成业务弹窗绕过 UIManager 的例外。
+- LoadingLayer/BootChrome 是启动加载流程，用于资源准备、进度和提示；AccountLoginView 负责账号、选服与进入。共享背景或尺寸计算不代表同一界面。启动层独立管理不构成业务弹窗绕过 GlobalUI 的例外。
 - 验收分别记录结构/自动检查与 Creator 实际效果；未实际打开不能声称完成视觉验收。
 
 ## 预制体节点命名
@@ -126,7 +126,7 @@ SuperContent默认virtual=true、bufferLines=1，逻辑总量与池节点量分�
 
 ## 日志分层、颜色和失败处理
 
-现状：core/GameLog保留环形缓冲及旧入口，新增LogLayer、classified和warnOnce，集中管理职责层颜色。openView归框架层，默认蓝色#4ea1ff；framework/ui/UIOpenLogUtils由UIManager等调用。业务模块原有GameLog日志已显式分类，应用装配和框架调用也已迁移；少量底层直接console异常入口仍待逐一核对后迁移。
+现状：kernel/core/GlobalLog保留环形缓冲及旧入口，新增LogLayer、classified和warnOnce，集中管理职责层颜色。openView归框架层，默认蓝色#4ea1ff；kernel/framework/ui/UIOpenLogUtils由GlobalUI等调用。业务模块原有GlobalLog日志已显式分类，应用装配和框架调用也已迁移；少量底层直接console异常入口仍待逐一核对后迁移。
 
 ### 分类按职责，不按页面名称
 
@@ -134,16 +134,16 @@ SuperContent默认virtual=true、bufferLines=1，逻辑总量与池节点量分�
 |---|---|---|---|
 | 应用层 | APP | 紫色 #B388FF | 启动装配、登录后协调、AssetStateBinding |
 | 模块层 | MODULE | 绿色 #66BB6A | Hero/Bag/Role等Controller、Model、View及业务Utils |
-| 框架层 | FRAMEWORK | 蓝色 #4EA1FF | UIManager、页面栈、事件派发、通用资源生命周期 |
+| 框架层 | FRAMEWORK | 蓝色 #4EA1FF | GlobalUI、页面栈、事件派发、通用资源生命周期 |
 | 平台通信层 | PLATFORM | 青色 #26C6DA | WebSocket、Protobuf、平台适配、网络收发 |
 | 配置资源层 | CONFIG | 金色 #D4A72C | 配置解析/引用校验、资源目录查找与配置生成结果 |
 | 开发工具层 | DEV | 灰色 #90A4AE | GM开发诊断、测试宿主与编辑器辅助 |
 
-UIManager打印“打开HeroInfoView”仍是框架层蓝色；HeroInfoView打印“英雄技能配置缺失”属于模块层/Hero；配置加载器自身报告同一缺表属于配置资源层。业务调用点明确传所属层与来源，不按路径字符串自动猜测。只在真正负责处理失败的一层记录一次，避免同一错误在两层重复打印。
+GlobalUI打印“打开HeroInfoView”仍是框架层蓝色；HeroInfoView打印“英雄技能配置缺失”属于模块层/Hero；配置加载器自身报告同一缺表属于配置资源层。业务调用点明确传所属层与来源，不按路径字符串自动猜测。只在真正负责处理失败的一层记录一次，避免同一错误在两层重复打印。
 
 分层、来源、级别是三个维度。建议纯文本形态为`[mxzg][MODULE][HeroSkillUtils][error] 时间 内容`。debug/info常规文本沿分类色；warn/error保留分类前缀色，级别可额外使用橙色#FFB74D/红色#EF5350并走相应控制台通道。不能让错误把所属层信息覆盖掉；也不能只靠颜色辨识错误。无CSS控制台（Node/部分小游戏环境）保留完整文本，不输出裸%c或颜色控制字符。
 
-色板/枚举统一放GameLog相关核心，不由每个模块维护。现有UI打开蓝色行为保留；迁移时兼容环形缓冲、纯文本format、订阅和收包脱敏。业务不直接调用console；日志核心、不可依赖核心的启动兜底及独立工具可按边界使用。后端继续使用现有Java日志体系，以分类标签对应上述职责，不要求把浏览器CSS输出搬到Java。
+色板/枚举统一放GlobalLog相关核心，不由每个模块维护。现有UI打开蓝色行为保留；迁移时兼容环形缓冲、纯文本format、订阅和收包脱敏。业务不直接调用console；日志核心、不可依赖核心的启动兜底及独立工具可按边界使用。后端继续使用现有Java日志体系，以分类标签对应上述职责，不要求把浏览器CSS输出搬到Java。
 
 ### 打印与中止不是同一件事
 
@@ -160,14 +160,14 @@ UIManager打印“打开HeroInfoView”仍是框架层蓝色；HeroInfoView打�
 
 ## 应用装配与资源生命周期
 
-- RemakeApp 负责启动、根页面切换和场景生命周期。AccountComposition 建立会话，ApplicationModules 接好各模块的依赖，ApplicationPages 绑定登录、主城页面和宿主。各页通过自身的 @UIRegistry.view 登记。ApplicationResources 调度三段 LoadingPlan 并持有阶段资源，DevelopmentPreview 管理开发入口。
-- RemakeHomeView 唯一持有 CityHubView / CityChromeView 子节点，负责打开、关闭、失败清理；子视图不再单独登记为 Hud。
-- UIManager 在预制体加载完成后复查打开意图。切页取消时释放已挂载但尚未就绪的页面。旧页关闭异常留在框架日志，故障实例直接释放。
+- MainApp 负责启动、根页面切换和场景生命周期。AccountComposition 建立会话，ApplicationModules 接好各模块的依赖，ApplicationPages 绑定登录、主城页面和宿主。各页通过自身的 @UIRegistry.view 登记。ApplicationResources 调度三段 LoadingPlan 并持有阶段资源，DevelopmentPreview 管理开发入口。
+- HomeView 唯一持有 CityHubView / CityChromeView 子节点，负责打开、关闭、失败清理；子视图不再单独登记为 Hud。
+- GlobalUI 在预制体加载完成后复查打开意图。切页取消时释放已挂载但尚未就绪的页面。旧页关闭异常留在框架日志，故障实例直接释放。
 - 页面在 `onClose` 解除显示期监听，依附父页的弹窗使用 `openChild`。Creator 销毁父组件前可能已销毁子节点并清空子组件的 `node` 引用，销毁回调解绑时先判定实际节点是否仍可用。
-- 操作反馈统一调用 UIManager.toast，由 ToastManager 复用 Remake.scene 的三个 ApplicationNotice 提示槽。登录前和独立技能台同样可用。每条反馈独立上浮和消失，满槽后依次播放。业务奖励按已确认的回执编号防重。页面正文保留加载进度、玩法状态和固定说明。换号调用 clear，应用销毁调用 dispose。已由 UIManager 报告的开窗异常无需再次提示。
-- 动态图片复用原ResourcePool。ResManager.setSprite只保留当前显示及本轮在途候选作用域；同图/相同在途请求复用，新图赋值后释放旧显示，null、失效与销毁撤回拥有者，失败按候选回退。getSpriteFrame(owner)仍显式持有至owner销毁，不能用setSprite(null)撤回该引用；不直接releaseAll或释放其他页面引用。
+- 操作反馈统一调用 GlobalUI.toast，由 GlobalToast 复用 MainScene.scene 的三个 ApplicationNotice 提示槽。登录前和独立技能台同样可用。每条反馈独立上浮和消失，满槽后依次播放。业务奖励按已确认的回执编号防重。页面正文保留加载进度、玩法状态和固定说明。换号调用 clear，应用销毁调用 dispose。已由 GlobalUI 报告的开窗异常无需再次提示。
+- 动态图片复用原ResourcePool。GlobalRes.setSprite只保留当前显示及本轮在途候选作用域；同图/相同在途请求复用，新图赋值后释放旧显示，null、失效与销毁撤回拥有者，失败按候选回退。getSpriteFrame(owner)仍显式持有至owner销毁，不能用setSprite(null)撤回该引用；不直接releaseAll或释放其他页面引用。
 - ResourcePool 成功结果只持有一次引擎引用；最后拥有者退出时 decRef，全部拥有者离开后才完成的加载也须回收。在途 Promise 与已加载缓存分开，失败可重试。
-- UIManager 管理已关闭的页面实例，PrefabLoader 单独管理模板。最后一个实例销毁后，模板开始计算闲置时间。应用定期淘汰闲置模板，应用销毁时清空加载器缓存。登录计划和主城底板各自持有的资源可复用至应用退出。具体上限和维护频率见[缓存参数](staged-resource-loading.md#人工维护入口与缓存边界)。
+- GlobalUI 管理已关闭的页面实例，PrefabLoader 单独管理模板。最后一个实例销毁后，模板开始计算闲置时间。应用定期淘汰闲置模板，应用销毁时清空加载器缓存。登录计划和主城底板各自持有的资源可复用至应用退出。具体上限和维护频率见[缓存参数](staged-resource-loading.md#人工维护入口与缓存边界)。
 - 开发预览 F8 输出 Lifecycle，包含设备环境、通用资源池、Prefab 缓存、UI、框架事件、EventScope、已登记原生计时器和引擎资产数。`device.windowPixels` 记录引擎取得的当前窗口物理尺寸。资源计数不代表 JS 堆或 GPU 显存；Home/Hero/Feature 的预热池未逐项汇入通用池计数，Cocos Scheduler/Tween 及未迁移的旧加载器也不在该计时器统计范围内。
 - 查单张图片时，在 Creator 预览地址追加 `?inspectSprite=login/ui/choose-server_spot-normal`（地址已有参数时用 `&`），打开选服窗和关窗后各按一次 F8。`SpriteOwnership` 日志的 `owners` 是当前持有该图的作用域数。`pending` 表示加载尚未返回，`retained` 表示已加载且由池持有，`untracked` 表示当前池里没有这张图的记录。
 - 验收先预热页面，再重复打开/返回同一基线页面，比较作用域、监听、在途打开和计时器；资源数首次上涨不算泄漏，持续上涨须查明。模拟测试通过不代替 Creator 真机内存验收。

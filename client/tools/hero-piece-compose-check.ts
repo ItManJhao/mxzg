@@ -5,12 +5,12 @@
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { Button, EditBox, Label, Node, UITransform } from "cc";
-import { GameConfig } from "../assets/scripts/config/GameConfig";
-import { GConfig } from "../assets/scripts/config/GConfig";
-import { GameLog } from "../assets/scripts/core/GameLog";
-import { EventDispatcher } from "../assets/scripts/framework/EventDispatcher";
-import { UIManager } from "../assets/scripts/framework/ui/UIManager";
-import { UIRegistry } from "../assets/scripts/framework/ui/UIRegistry";
+import { ProjectConfigStore } from "../assets/scripts/game/config/ProjectConfigStore";
+import { GlobalConfig } from "../assets/scripts/game/config/GlobalConfig";
+import { GlobalLog } from "../assets/scripts/kernel/core/GlobalLog";
+import { GlobalEvent } from "../assets/scripts/kernel/framework/GlobalEvent";
+import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../assets/scripts/kernel/framework/ui/UIRegistry";
 import { BagController } from "../assets/scripts/features/bag/BagController";
 import { HeroRosterController } from "../assets/scripts/features/hero/HeroRosterController";
 import { HeroRosterModel } from "../assets/scripts/features/hero/HeroRosterModel";
@@ -24,8 +24,8 @@ import { BagEvent } from "../assets/scripts/features/bag/utils/BagEvent";
 import { BagItemCatalog } from "../assets/scripts/features/bag/utils/BagItemCatalog";
 import { ItemDetailUtils } from "../assets/scripts/features/bag/utils/ItemDetailUtils";
 import { HeroPieceComposeUtils } from "../assets/scripts/features/bag/utils/HeroPieceComposeUtils";
-import { Protocol } from "../assets/scripts/platform/Protocol";
-import { SocketFailure, type GameSocketClient } from "../assets/scripts/platform/GameSocketClient";
+import { Protocol } from "../assets/scripts/game/protocol/Protocol";
+import { SocketFailure, type GlobalSocket } from "../assets/scripts/kernel/network/GlobalSocket";
 
 const { resolveBundleFile } = require(process.cwd() + "/tools/bundle-paths.cjs");
 const itemId = 20204004;
@@ -63,25 +63,25 @@ function detailView(id: number): { view: BagInfoView; closes: () => number; sele
     view.btnEnter = child(node, "UseButton").addComponent(Button);
     const selected: number[] = [];
     let count = 0;
-    const row = GameConfig.instance.requireConfig(GConfig.Item, id);
-    const detail = ItemDetailUtils.read(row, { inventory: true }, GameConfig.instance)!;
+    const row = ProjectConfigStore.instance.requireConfig(GlobalConfig.Item, id);
+    const detail = ItemDetailUtils.read(row, { inventory: true }, ProjectConfigStore.instance)!;
     assert(detail);
     (view as any).args = { source: "inventory", key: "stack:" + id, tab: "shard",
         onSelectPieceQuantity: (selectedId: number) => selected.push(selectedId) };
     view.show(BagItemCatalog.face(id, BagModel.instance.getItem(id)?.quantity || 1),
-        () => { count++; view.onClose(); }, text => UIManager.instance.toast(text), detail);
+        () => { count++; view.onClose(); }, text => GlobalUI.instance.toast(text), detail);
     return { view, closes: () => count, selected };
 }
 
 /** 提交服务端完整库存夹具并发原汇总事件，不在点击处理中改Model。 */
 function inventory(quantity: number): void {
     BagModel.instance.replaceAll(quantity > 0 ? [{ itemId, quantity }] : []);
-    EventDispatcher.instance.emit(BagEvent.BagUpdate);
+    GlobalEvent.instance.emit(BagEvent.BagUpdate);
 }
 
 /** 真配置全部mode8/use_type4都能读取正消耗；普通材料/精灵/道具不能借此入口操作。 */
 function checkDefinitions(): void {
-    const rows = GameConfig.instance.getConfig(GConfig.Item);
+    const rows = ProjectConfigStore.instance.getConfig(GlobalConfig.Item);
     const supported = rows.filter(row => row.mode === 8 && row.use_type === 4);
     assert.equal(supported.length, 136);
     for (const row of supported) {
@@ -99,7 +99,7 @@ function checkDefinitions(): void {
     }
     assert.throws(() => BagModel.instance.replaceAll([{ itemId, quantity: -1 }]));
     const invalidConfig = { getConfig: () => ({ ...rows.find(row => row.idx === itemId), use_value: 0 }) };
-    assert.equal(HeroPieceComposeUtils.definition(itemId, invalidConfig as unknown as GameConfig), null);
+    assert.equal(HeroPieceComposeUtils.definition(itemId, invalidConfig as unknown as ProjectConfigStore), null);
     assert.equal(HeroPieceComposeUtils.normalize("2.9", 3), 2);
     assert.equal(HeroPieceComposeUtils.normalize("999999", 3), 3);
     for (const text of ["", "bad", "Infinity", "-2", "0"]) {
@@ -199,7 +199,7 @@ function checkQuantity(calls: number[][]): void {
     fixture = quantityView(); view = fixture.view;
     view.runOpen({ itemId });
     BagModel.instance.reset();
-    EventDispatcher.instance.emit(BagEvent.BagUpdate);
+    GlobalEvent.instance.emit(BagEvent.BagUpdate);
     assert.equal(fixture.closes(), 1, "账号状态重置立即关闭未发送选择，不比较账号键");
     view.confirmButton!.node.emit(Button.EventType.CLICK);
     assert.equal(calls.length, before + 1);
@@ -247,7 +247,7 @@ async function checkAuthoritativeCompose(notices: string[]): Promise<void> {
         },
     };
     const bag = new BagController(BagModel.instance);
-    bag.configure(new AccountOperations(account, socket as unknown as GameSocketClient), {
+    bag.configure(new AccountOperations(account, socket as unknown as GlobalSocket), {
         restoreActual: (id, revision, value) => {
             displays.push({ id, revision, actual: value });
             return "queued";
@@ -313,12 +313,12 @@ async function checkAuthoritativeCompose(notices: string[]): Promise<void> {
 
 /** 运行真实配置、组件操作及服务端权威同步检查，全程隔离玩家数据。 */
 async function main(): Promise<void> {
-    GameLog.shared.mirrorConsole = false;
-    GameConfig.instance.initialize(async path => JSON.parse(readFileSync(resolveBundleFile(path + ".json"), "utf8")));
-    await GameConfig.instance.prepare([GConfig.Item, GConfig.Language, GConfig.HeroType]);
-    const originalToast = UIManager.instance.toast;
+    GlobalLog.shared.mirrorConsole = false;
+    ProjectConfigStore.instance.initialize(async path => JSON.parse(readFileSync(resolveBundleFile(path + ".json"), "utf8")));
+    await ProjectConfigStore.instance.prepare([GlobalConfig.Item, GlobalConfig.Language, GlobalConfig.HeroType]);
+    const originalToast = GlobalUI.instance.toast;
     const notices: string[] = [];
-    UIManager.instance.toast = text => { notices.push(text); };
+    GlobalUI.instance.toast = text => { notices.push(text); };
     const calls: number[][] = [];
     const operations: Pick<AccountOperations, "send"> = {
         send: (_controller, name, body) => {
@@ -364,7 +364,7 @@ async function main(): Promise<void> {
         bag.dispose();
         BagModel.instance.reset();
         HeroRosterModel.instance.reset();
-        UIManager.instance.toast = originalToast;
+        GlobalUI.instance.toast = originalToast;
     }
 }
 

@@ -3,7 +3,7 @@ export const BlackMarketEvent = {
     Updated: "blackMarket.updated",
 } as const;
 
-declare module "../../../framework/EventDispatcher" {
+declare module "../../../kernel/framework/GlobalEvent" {
     interface EventPayloads {
         [BlackMarketEvent.Updated]: undefined;
     }

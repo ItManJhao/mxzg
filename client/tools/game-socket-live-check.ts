@@ -2,12 +2,12 @@
 import type { DailyDungeonState } from "../assets/scripts/features/dungeon/data/DungeonModelData";
 import {strict as assert} from "node:assert";
 import {randomUUID} from "node:crypto";
-import { ServerClock } from "../assets/scripts/core/ServerClock";
-import {GameSocketClient} from "../assets/scripts/platform/GameSocketClient";
-import { REMAKE_SOCKET_OPTIONS } from "../assets/scripts/app/remake/RemakeSocketOptionsUtils";
-import { GAME_SOCKET_PROTOCOL } from "../assets/scripts/platform/GameProtocolCodecUtils";
-import { Protocol, type ChapterProtocol, type ProtocolName } from "../assets/scripts/platform/Protocol";
-import { ProtocolStateUtils } from "../assets/scripts/platform/ProtocolStateUtils";
+import { GlobalClock } from "../assets/scripts/kernel/core/GlobalClock";
+import {GlobalSocket} from "../assets/scripts/kernel/network/GlobalSocket";
+import { MAIN_SOCKET_OPTIONS } from "../assets/scripts/game/app/MainSocketOptionsUtils";
+import { GAME_SOCKET_PROTOCOL } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
+import { Protocol, type ChapterProtocol, type ProtocolName } from "../assets/scripts/game/protocol/Protocol";
+import { ProtocolStateUtils } from "../assets/scripts/game/protocol/ProtocolStateUtils";
 import { AccountApi } from "../assets/scripts/features/account/AccountApi";
 import { AccountOperations } from "../assets/scripts/features/account/AccountOperations";
 import {AccountModel} from "../assets/scripts/features/account/AccountModel";
@@ -17,7 +17,7 @@ import {BagController} from "../assets/scripts/features/bag/BagController";
 import {BagModel} from "../assets/scripts/features/bag/BagModel";
 import { BagItemDataUtils } from "../assets/scripts/features/bag/utils/BagItemDataUtils";
 import { BattleReplayUtils } from "../assets/scripts/features/battle/utils/BattleReplayUtils";
-import {AssetStateBinding} from "../assets/scripts/app/remake/AssetStateBinding";
+import {AssetStateBinding} from "../assets/scripts/game/app/AssetStateBinding";
 import type { HeroLevelReceipt } from "../assets/scripts/features/hero/data/HeroGrowthData";
 import type { RewardNotice } from "../assets/scripts/features/reward/data/RewardNoticeData";
 /** 等待真实连接状态，超时明确失败。 */
@@ -25,9 +25,9 @@ async function until(check:()=>boolean):Promise<void>{for(let i=0;i<300;i++){if(
 /** 装配真实模块，只有网络适配为 Node 原生 WebSocket。 */
 function fixture(port:string){
  const account=new AccountModel(),model=new BagModel(),bag=new BagController(model),wires:WebSocket[]=[];
- const clock = new ServerClock();
- const socket=new GameSocketClient("ws://127.0.0.1:"+port+"/api/v1/game/socket",{
-  ...REMAKE_SOCKET_OPTIONS,
+ const clock = new GlobalClock();
+ const socket=new GlobalSocket("ws://127.0.0.1:"+port+"/api/v1/game/socket",{
+  ...MAIN_SOCKET_OPTIONS,
   clock, heartbeatMs: 150,
   create:url=>{const wire=new WebSocket(url,GAME_SOCKET_PROTOCOL);wires.push(wire);return wire;},retryDelay:()=>20,
   validateSnapshot:value=>{const row=value as any;AccountApi.readRole(row.role);BagItemDataUtils.readBagItems(row.inventory);assert(Number.isSafeInteger(row.revision));},

@@ -3,8 +3,8 @@
  * 统一快照校验实际槽位，选择窗和红点只读同一份背包，穿脱由服务端处理。
  */
 import type { HeroEquipmentData, WearCandidate } from "../data/HeroUtilityData";
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig } from "../../../config/GConfig";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
 import type { BagItemData } from "../../bag/data/BagItemData";
 import { EquipmentDetailUtils } from "../../bag/utils/EquipmentDetailUtils";
 
@@ -15,10 +15,10 @@ export class HeroEquipmentUtils {
 
     /** 取同部位的库存，排除当前已穿同模板，沿用旧稀有度和模板编号降序。 */
     public static candidates(items: readonly BagItemData[], slot: number, equippedTemplate?: number): WearCandidate[] {
-        const config = GameConfig.instance;
-        const rarity = (id: number) => config.getConfig(GConfig.Item, id)?.rare_mark ?? 0;
+        const config = ProjectConfigStore.instance;
+        const rarity = (id: number) => config.getConfig(GlobalConfig.Item, id)?.rare_mark ?? 0;
         return items.filter((item): item is WearCandidate => !!item.instanceId && item.itemId !== equippedTemplate
-            && config.getConfig(GConfig.EquipmentType, item.itemId)?.place === slot)
+            && config.getConfig(GlobalConfig.EquipmentType, item.itemId)?.place === slot)
             .sort((left, right) => rarity(right.itemId) - rarity(left.itemId) || right.itemId - left.itemId);
     }
 
@@ -29,10 +29,10 @@ export class HeroEquipmentUtils {
 
     /** 一次扫描可穿戴库存，记录每个部位最好的评分，供同名册的英雄共同使用。 */
     public static bestAvailableScores(items: readonly BagItemData[]): ReadonlyMap<number, number> {
-        const config = GameConfig.instance;
+        const config = ProjectConfigStore.instance;
         const best = new Map<number, number>();
         for (const item of items) {
-            const slot = config.getConfig(GConfig.EquipmentType, item.itemId)?.place;
+            const slot = config.getConfig(GlobalConfig.EquipmentType, item.itemId)?.place;
             if (!slot || !item.instanceId) {
                 continue;
             }
@@ -46,7 +46,7 @@ export class HeroEquipmentUtils {
 
     /** 返回有装备可填的空槽，或可替换成严格更高评分装备的现有槽位。 */
     public static improvableSlots(scores: ReadonlyMap<number, number>, worn: readonly HeroEquipmentData[]): number[] {
-        const config = GameConfig.instance;
+        const config = ProjectConfigStore.instance;
         const equipped = new Map(worn.map(item => [item.slot, EquipmentDetailUtils.score(item.templateId, config)]));
         const better: number[] = [];
         for (const [slot, candidate] of scores) {
@@ -64,7 +64,7 @@ export class HeroEquipmentUtils {
      * 同一实例不得占多个槽，同槽不得放多件；详情提供已加载配置时额外校验槽位匹配。
      * 快照首包不加载配置，配置一致性由服务端读取时校验。
      */
-    public static readHeroEquipment(value: unknown, config?: GameConfig): readonly HeroEquipmentData[] {
+    public static readHeroEquipment(value: unknown, config?: ProjectConfigStore): readonly HeroEquipmentData[] {
         if (!Array.isArray(value)) {
             throw new Error("英雄装备未同步或格式无效");
         }
@@ -85,7 +85,7 @@ export class HeroEquipmentUtils {
             }
             const templateId = row.templateId as number;
             const slot = row.slot as number;
-            const template = config?.requireConfig(GConfig.EquipmentType, templateId);
+            const template = config?.requireConfig(GlobalConfig.EquipmentType, templateId);
             if (template && template.place !== slot) {
                 throw new Error("英雄装备槽位与配置不符");
             }

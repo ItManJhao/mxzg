@@ -5,11 +5,11 @@
 import type { TowerMilestone, TowerReward } from "../data/TowerModelData";
 import type { TowerMilestoneViewArgs } from "../data/TowerViewData";
 import { _decorator, Button, Label, type Node, UITransform } from "cc";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { TowerController } from "../TowerController";
@@ -91,7 +91,7 @@ export class TowerMilestoneView extends BaseView<TowerMilestoneViewArgs> {
         }
         const nextFloor = state.highestCleared + 1;
         const jump = this.args?.jump;
-        if (jump && nextFloor <= state.maxFloor && UIManager.instance.close(this)) {
+        if (jump && nextFloor <= state.maxFloor && GlobalUI.instance.close(this)) {
             jump(nextFloor);
         }
     }
@@ -99,7 +99,7 @@ export class TowerMilestoneView extends BaseView<TowerMilestoneViewArgs> {
     /** 物品图标复用背包描述窗，随本奖励窗一起关闭。 */
     private inspectReward(reward: TowerReward): void {
         const face = BagItemCatalog.face(reward.itemId, reward.quantity);
-        void UIManager.instance.openChild(this, BagInfoView, { source: "description", face })
+        void GlobalUI.instance.openChild(this, BagInfoView, { source: "description", face })
             .catch(() => { /* 由页面管理器反馈加载异常。 */ });
     }
 }

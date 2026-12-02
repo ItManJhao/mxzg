@@ -14,11 +14,11 @@ import { MainChapterModel } from "../assets/scripts/features/battle/MainChapterM
 import { MainChapterView } from "../assets/scripts/features/battle/ui/MainChapterView";
 import { BattleReplayUtils } from "../assets/scripts/features/battle/utils/BattleReplayUtils";
 import { FormationView } from "../assets/scripts/features/hero/ui/FormationView";
-import { UIManager } from "../assets/scripts/framework/ui/UIManager";
-import { GameProtocolCodecUtils } from "../assets/scripts/platform/GameProtocolCodecUtils";
-import type { GameFrame } from "../assets/scripts/platform/GameProtocolCodecUtils";
-import { mxzg } from "../assets/scripts/platform/GameProtocol.generated";
-import { Protocol } from "../assets/scripts/platform/Protocol";
+import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
+import { GameProtocolCodecUtils } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
+import type { GameFrame } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
+import { mxzg } from "../assets/scripts/game/protocol/GameProtocol.generated";
+import { Protocol } from "../assets/scripts/game/protocol/Protocol";
 
 /** 独立恢复夹具使用合法原战斗编号，不触碰任何测试服或正式角色。 */
 const BATTLE_ID = "11111111-1111-4111-8111-111111111111";
@@ -129,8 +129,8 @@ async function pageScope(): Promise<void> {
     const model = MainChapterModel.instance;
     const before = { state: model.state, busy: model.busy, requestId: model.requestId,
         settlement: model.settlement, message: model.message, idle: model.idle, receipt: model.receipt };
-    const originalOpen = UIManager.instance.openChild;
-    const originalToast = UIManager.instance.toast;
+    const originalOpen = GlobalUI.instance.openChild;
+    const originalToast = GlobalUI.instance.toast;
     const host = new Node("ChapterScopeFixture");
     const page: any = host.addComponent(MainChapterView);
     const opened: Function[] = [];
@@ -147,13 +147,13 @@ async function pageScope(): Promise<void> {
     }
     page.challenge = async () => { restored++; };
     try {
-        UIManager.instance.openChild = async (owner, ctor, args) => {
+        GlobalUI.instance.openChild = async (owner, ctor, args) => {
             assert.equal(owner, page, "阵容窗应随本次主线页面关闭");
             opened.push(ctor);
             formationArgs.push(args);
             return page;
         };
-        UIManager.instance.toast = text => { notices.push(text); };
+        GlobalUI.instance.toast = text => { notices.push(text); };
         model.busy = false;
         model.requestId = null;
         model.settlement = null;
@@ -224,8 +224,8 @@ async function pageScope(): Promise<void> {
         assert.equal(model.receipt, originalReceipt);
         assert.equal(staleReports, 0, "范围拒绝不能被旧BATTLE回执误触发播放");
     } finally {
-        UIManager.instance.openChild = originalOpen;
-        UIManager.instance.toast = originalToast;
+        GlobalUI.instance.openChild = originalOpen;
+        GlobalUI.instance.toast = originalToast;
         Object.assign(model, before);
         host.destroy();
     }
@@ -234,13 +234,13 @@ async function pageScope(): Promise<void> {
 /** 真实主页把当前显示期交给唯一领取绑定；关闭、战斗或收取中不会再请求，缺注入只给可恢复提示。 */
 async function playerIdleEntry(): Promise<void> {
     const originalSession = MainChapterSession.current;
-    const originalToast = UIManager.instance.toast;
+    const originalToast = GlobalUI.instance.toast;
     const host = new Node("PlayerIdleEntryFixture");
     const page: any = host.addComponent(MainChapterView);
     const calls: object[] = [];
     const notices: string[] = [];
     try {
-        UIManager.instance.toast = text => { notices.push(text); };
+        GlobalUI.instance.toast = text => { notices.push(text); };
         MainChapterSession.current = {
             idleClaim: { async begin(context: object) { calls.push(context); } },
         } as MainChapterSession;
@@ -266,7 +266,7 @@ async function playerIdleEntry(): Promise<void> {
         assert.equal(calls.length, 1);
     } finally {
         MainChapterSession.current = originalSession;
-        UIManager.instance.toast = originalToast;
+        GlobalUI.instance.toast = originalToast;
         host.destroy();
     }
 }

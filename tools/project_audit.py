@@ -25,23 +25,20 @@ IMPORTS = re.compile(
 PROTOCOL_TOKENS = re.compile(TOKENS.pattern + r"|[A-Za-z_$][\w$]*")
 EVENT_TOKENS = re.compile(TOKENS.pattern + r"|[\w$]+|\?\.|=>|[^\s]", re.DOTALL)
 STATIC_EVENT_TEMPLATE = re.compile(r"`(?:\\.|[^`\\$]|\$(?!\{))*`", re.DOTALL)
+SCRIPT_LAYERS = {"kernel", "game", "features"}
 FEATURE_DIRECTORIES = {"data", "ui", "utils"}
 MEMBER_ACCESS = {".", "?."}
 LOCAL_EVENT_METHODS = {"emit", "onEvent"}
 DISPATCHER_EVENT_METHODS = {"emit", "on", "once", "off"}
-DISPATCHER_MODULE_NAMES = {"EventDispatcher", "EventDispatcher.ts", "EventDispatcher.js"}
+DISPATCHER_MODULE_NAMES = {"GlobalEvent", "GlobalEvent.ts", "GlobalEvent.js"}
 PROTOCOL_CONSTANTS = re.compile(r'\bstatic\s+readonly\s+(\w+)\s*=\s*(["\'])([a-z][a-z\d.-]*)\2')
 SESSION_PROTOCOLS = {
     "SERVERS_LIST", "SESSION_LOGIN", "SESSION_AUTHENTICATE", "SESSION_HEARTBEAT", "SESSION_KICKED", "STATE_CHANGED",
 }
-KERNEL_TRANSPORT = {"platform/GameSocketClient.ts", "platform/SessionProtocol.ts"}
-PROJECT_PROTOCOL_MODULES = {
-    "platform/Protocol.ts", "platform/GameProtocol.generated.ts", "platform/GameProtocolCodecUtils.ts",
-    "platform/GameProtocolLogUtils.ts",
-}
 FAILURE_KEYS = (
-    "new_violations", "stale_exceptions", "unresolved_imports", "source_convention_violations",
-    "kernel_protocol_violations", "feature_directory_violations", "event_convention_violations",
+    "script_layout_violations", "new_violations", "boundary_exceptions", "unresolved_imports",
+    "source_convention_violations", "kernel_protocol_violations", "feature_directory_violations",
+    "event_convention_violations",
 )
 FREE_FUNCTION = re.compile(r"\bexport\s+(?:default\s+)?(?:declare\s+)?(?:async\s+)?function\b")
 EXPORTED_VALUE = re.compile(r"\bexport\s+(?:const|let|var)\s+([A-Za-z_$][\w$]*)(?:\s*:[^;]+?)?\s*=(?!=|>)")
@@ -79,20 +76,32 @@ export const CONSTANT = { callback: () => 1 };
 export class SampleUtils { public static run(): number { return 1; } }
 // export function oldExample() {}
 const text = 'export const oldExample = () => 1';"""
-    assert source_convention_issues("framework/SampleUtils.ts", valid) == []
+    assert source_convention_issues("kernel/framework/SampleUtils.ts", valid) == []
     for statement in ("export function run() {}", "export async function run() {}",
                       "export const run = () => 1;", "export const run = value => value;",
                       "export const run = async <T>(value: T): Promise<T> => value;",
                       "export const run: () => number = () => 1;"):
-        assert source_convention_issues("framework/SampleUtils.ts", statement), statement
-    assert source_convention_issues("framework/sampleUtils.ts", valid)
-    assert source_convention_issues("framework/example.d.ts", "export function run(): void;") == []
-    assert source_convention_issues("platform/GameProtocol.generated.ts", "export function decode() {}") == []
-    assert source_convention_issues("config/GConfig.ts", "/** Generated configuration. */\nexport function legacy() {}") == []
+        assert source_convention_issues("kernel/framework/SampleUtils.ts", statement), statement
+    assert source_convention_issues("kernel/framework/sampleUtils.ts", valid)
+    assert source_convention_issues("kernel/framework/example.d.ts", "export function run(): void;") == []
+    assert source_convention_issues("game/protocol/GameProtocol.generated.ts", "export function decode() {}") == []
+    assert source_convention_issues("game/config/GlobalConfig.ts", "/** Generated configuration. */\nexport function legacy() {}") == []
+
+
+def script_layout_issues(scripts: Path) -> list[dict]:
+    """只允许三层直属目录，运行 TS 须归入其中一层。"""
+    directories = {path.name for path in scripts.iterdir() if path.is_dir()}
+    root_scripts = sorted(path.name for path in scripts.glob("*.ts") if path.is_file())
+    if directories == SCRIPT_LAYERS and not root_scripts:
+        return []
+    return [{"directory": scripts.name, "missing": sorted(SCRIPT_LAYERS - directories),
+             "unexpected": sorted(directories - SCRIPT_LAYERS), "root_scripts": root_scripts}]
 
 
 def feature_directory_issues(features: Path) -> list[dict]:
     """逐模块核对直属子目录，空目录也参与检查。"""
+    if not features.is_dir():
+        return []
     issues = []
     for module in sorted(path for path in features.iterdir() if path.is_dir()):
         directories = {path.name for path in module.iterdir() if path.is_dir()}
@@ -138,7 +147,7 @@ def event_argument(words: list[str], argument: int) -> bool:
         return False
     if method in DISPATCHER_EVENT_METHODS and words[receiver] != "this":
         instance, receiver = event_member(words, receiver)
-        expected = "EventDispatcher" if instance == "instance" else ""
+        expected = "GlobalEvent" if instance == "instance" else ""
     else:
         expected = "this" if method in LOCAL_EVENT_METHODS else ""
     return receiver >= 0 and words[receiver] == expected and (receiver == 0 or words[receiver - 1] not in MEMBER_ACCESS)
@@ -147,8 +156,8 @@ def event_argument(words: list[str], argument: int) -> bool:
 def source_event_issues(relative: str, text: str) -> list[dict]:
     """定位业务事件的裸字符串和放错目录的派发器类型增补。"""
     parts = relative.split("/")
-    check_calls = parts[0] in {"features", "app"}
-    allows_augmentation = parts[0] == "framework" or (
+    check_calls = parts[0] == "features" or parts[:2] == ["game", "app"]
+    allows_augmentation = parts[:2] == ["kernel", "framework"] or (
         len(parts) == 4 and parts[0] == "features" and parts[2] == "utils" and parts[3].endswith("Event.ts")
     )
     if not check_calls and allows_augmentation:
@@ -170,7 +179,7 @@ def source_event_issues(relative: str, text: str) -> list[dict]:
                 target.startswith(("./", "../", "db://assets/")) and target.rsplit("/", 1)[-1] in DISPATCHER_MODULE_NAMES
             ):
                 continue
-            reason = "EventDispatcher 类型增补应放在 features/<模块>/utils/*Event.ts 或 framework"
+            reason = "GlobalEvent 类型增补应放在 features/<模块>/utils/*Event.ts 或 kernel/framework"
         else:
             continue
         issues.append({"file": relative, "line": text.count("\n", 0, tokens[index].start()) + 1, "reason": reason})
@@ -181,37 +190,37 @@ def check_event_rules() -> None:
     """自检事件入口、注释、模板字符串和类型增补边界。"""
     event_calls = '''this.emit("shop.updated", undefined);
 this /* receiver */ . onEvent( /* event */ 'shop.updated', this.refresh);
-EventDispatcher . instance . emit(`shop.updated`, undefined);
-EventDispatcher.instance.on("shop.updated", this.refresh);
-EventDispatcher.instance.once("shop.updated", this.refresh);
-EventDispatcher.instance.off("shop.updated", this.refresh);
+GlobalEvent . instance . emit(`shop.updated`, undefined);
+GlobalEvent.instance.on("shop.updated", this.refresh);
+GlobalEvent.instance.once("shop.updated", this.refresh);
+GlobalEvent.instance.off("shop.updated", this.refresh);
 this.emit(("shop.updated"), undefined);
-EventDispatcher.instance.on<Keys<Map<"shop.updated", unknown>>>("shop.updated", this.refresh);
+GlobalEvent.instance.on<Keys<Map<"shop.updated", unknown>>>("shop.updated", this.refresh);
 this.onEvent?.<"shop.updated">("shop.updated", this.refresh);
-EventDispatcher.instance?.on?.("shop.updated", this.refresh);
-EventDispatcher["instance"]?.['off']("shop.updated", this.refresh);
+GlobalEvent.instance?.on?.("shop.updated", this.refresh);
+GlobalEvent["instance"]?.['off']("shop.updated", this.refresh);
 this[`emit`]("shop.updated", undefined);'''
-    for source in ("features/shop/ShopController.ts", "app/remake/ShopBinding.ts"):
+    for source in ("features/shop/ShopController.ts", "game/app/ShopBinding.ts"):
         assert [issue["line"] for issue in source_event_issues(source, event_calls)] == list(
             range(1, len(event_calls.splitlines()) + 1)
         )
-    assert source_event_issues("platform/ShopBinding.ts", event_calls) == []
+    assert source_event_issues("game/protocol/ShopBinding.ts", event_calls) == []
     valid = '''this.emit(ShopEvent.Updated, undefined);
 this.onEvent(`shop.${action}`, this.refresh);
-EventDispatcher.instance.offTarget("shop.updated");
+GlobalEvent.instance.offTarget("shop.updated");
 holder.this.emit("shop.updated", undefined);
-declare module "third-party/EventDispatcher" { interface Counter {} }
+declare module "third-party/GlobalEvent" { interface Counter {} }
 // this.emit("example", undefined);
-/* declare module "../../framework/EventDispatcher" {} */
-const example = 'EventDispatcher.instance.emit("shop.updated", undefined)';'''
+/* declare module "../../kernel/framework/GlobalEvent" {} */
+const example = 'GlobalEvent.instance.emit("shop.updated", undefined)';'''
     assert source_event_issues("features/shop/ShopController.ts", valid) == []
 
-    augmentation = 'declare /* target */ module "../../framework/EventDispatcher" { interface EventPayloads {} }'
+    augmentation = 'declare /* target */ module "../../kernel/framework/GlobalEvent" { interface EventPayloads {} }'
     for source in ("features/shop/ShopController.ts", "features/shop/data/ShopEvent.ts",
                    "features/shop/utils/ShopUtils.ts", "features/shop/utils/nested/ShopEvent.ts",
-                   "app/remake/ShopEvent.ts", "platform/ShopEvent.d.ts"):
+                   "game/app/ShopEvent.ts", "game/protocol/ShopEvent.d.ts"):
         assert source_event_issues(source, augmentation), source
-    for source in ("features/shop/utils/ShopEvent.ts", "framework/ShopEvent.ts"):
+    for source in ("features/shop/utils/ShopEvent.ts", "kernel/framework/ShopEvent.ts"):
         assert source_event_issues(source, augmentation) == [], source
     assert source_event_issues("features/shop/ShopController.ts", 'declare module "./Other" {}') == []
 
@@ -223,10 +232,6 @@ def strip_comments(text: str) -> str:
 def source_imports(text: str) -> list[str]:
     """提取相对路径和 Creator 资源别名，覆盖重导出、类型和字面量动态导入。"""
     return [match["module"] for match in IMPORTS.finditer(strip_comments(text)) if match["module"]]
-
-
-def is_reusable_kernel(source: str) -> bool:
-    return source.partition("/")[0] in {"core", "framework"} or source in KERNEL_TRANSPORT
 
 
 def business_protocol_names(catalog: str) -> set[str]:
@@ -241,73 +246,44 @@ def protocol_references(text: str, business_names: set[str]) -> list[str]:
     return sorted(business_names.intersection(words))
 
 
-def project_dependencies(edges: set[tuple[str, str]]) -> set[str]:
-    """沿导入反向找出依赖项目模块的外层文件，定位内核首次跨越的边。"""
-    layers = {"app", "config", "features"}
-    dependencies = set(PROJECT_PROTOCOL_MODULES)
-    importers: dict[str, set[str]] = {}
-    for source, target in edges:
-        if is_reusable_kernel(source):
-            continue
-        importers.setdefault(target, set()).add(source)
-        if target.partition("/")[0] in layers:
-            dependencies.add(target)
-    pending = list(dependencies)
-    while pending:
-        for source in importers.get(pending.pop(), set()) - dependencies:
-            dependencies.add(source)
-            pending.append(source)
-    return dependencies
-
-
-def boundary_violation(source: str, target: str, dependencies: set[str]) -> str | None:
-    """按相对源码目录识别反向导入，返回未通过的职责约束。"""
+def boundary_violation(source: str, target: str) -> str | None:
+    """内核只依赖内核；玩法可以读取项目配置、协议，应用负责装配。"""
     source_layer = source.partition("/")[0]
     target_layer = target.partition("/")[0]
-    if is_reusable_kernel(source) and target_layer in {"app", "config", "features"}:
-        return "reusable kernel depends on project assembly, configuration or features"
-    if is_reusable_kernel(source) and target in dependencies:
-        return "reusable kernel depends on project protocol or imports a module tied to the project"
-    if target_layer == "app" and source_layer in {"features", "framework", "platform", "config", "core"}:
-        return "lower layer depends on application composition"
-    if source_layer in {"framework", "platform", "config", "core"} and target_layer in {"features", "module", "ui"}:
-        return "shared layer depends on business or legacy UI"
-    if source_layer == "config" and target_layer == "framework":
-        return "config depends on framework; compose the resource reader in app"
-    if source_layer == "module" and target_layer in {"ui", "features"}:
-        return "module depends on presentation or features"
+    if source_layer == "kernel" and target_layer in {"game", "features"}:
+        return "kernel depends on game or features"
+    if source_layer == "features" and target.startswith("game/app/"):
+        return "feature depends on application composition"
     return None
 
 
 def check_boundary_rules() -> None:
-    """自检内核边界、项目路径语法以及协议目录的通用例外。"""
+    """自检静态导入写法和三层边界的允许、禁止方向。"""
     source = """
-import type { Table } from /* comment */ '../config/Table';
-import '../config/Boot';
-export { Compose } from 'db://assets/scripts/app/remake/Compose';
+import type { Table } from /* comment */ '../game/config/Table';
+import '../game/config/Boot';
+export { Compose } from 'db://assets/scripts/game/app/Compose';
 type Hero = import('../features/hero/Hero').Hero;
 const load = () => import(`../features/feature/Feature`);
-const get = () => require('../config/Data');
+const get = () => require('../game/config/Data');
 // import '../features/example';
 const example = "import '../features/example'";
 """
     assert source_imports(source) == [
-        "../config/Table", "../config/Boot", "db://assets/scripts/app/remake/Compose", "../features/hero/Hero",
-        "../features/feature/Feature", "../config/Data",
+        "../game/config/Table", "../game/config/Boot", "db://assets/scripts/game/app/Compose",
+        "../features/hero/Hero", "../features/feature/Feature", "../game/config/Data",
     ]
-    dependencies = project_dependencies({
-        ("platform/Router.ts", "platform/Protocol.ts"),
-        ("platform/Adapter.ts", "platform/Router.ts"),
-        ("platform/TableReader.ts", "config/Table.ts"),
-    })
-    for source in ("framework/Example.ts", "core/Example.ts", *KERNEL_TRANSPORT):
-        for target in ("config/Table.ts", "features/hero/Hero.ts", "app/remake/Compose.ts"):
-            assert boundary_violation(source, target, dependencies), (source, target)
-        for target in (*PROJECT_PROTOCOL_MODULES, "platform/Adapter.ts", "platform/TableReader.ts"):
-            assert boundary_violation(source, target, dependencies), (source, target)
-        assert boundary_violation(source, "core/ServerClock.ts", dependencies) is None
-        assert boundary_violation(source, "platform/SessionProtocol.ts", dependencies) is None
-    assert boundary_violation("app/remake/Compose.ts", "core/ServerClock.ts", dependencies) is None
+    for source in ("kernel/framework/Example.ts", "kernel/core/Example.ts",
+                   "kernel/config/GlobalConfigStore.ts", "kernel/network/GlobalSocket.ts"):
+        for target in ("game/app/Compose.ts", "game/config/Table.ts", "game/protocol/Protocol.ts",
+                       "features/hero/Hero.ts"):
+            assert boundary_violation(source, target), (source, target)
+        assert boundary_violation(source, "kernel/network/SessionProtocol.ts") is None
+    assert boundary_violation("features/hero/HeroModel.ts", "game/app/Compose.ts")
+    for target in ("kernel/core/GlobalClock.ts", "game/config/Table.ts", "game/protocol/Protocol.ts",
+                   "features/hero/HeroModel.ts"):
+        assert boundary_violation("features/hero/HeroController.ts", target) is None
+        assert boundary_violation("game/app/Compose.ts", target) is None
 
     names = business_protocol_names('''
 public static readonly QUEST_CHANGED = "quest.changed";
@@ -322,11 +298,15 @@ public static readonly SESSION_LOGIN = "session.login";
 
 
 def inventory():
-    """生成架构及写法检查报告；规则失败只报告，不修改源码、资源或历史例外。"""
+    """生成只读的架构和写法检查报告。"""
     check_convention_rules()
     check_boundary_rules()
     check_event_rules()
-    business_names = business_protocol_names((SCRIPTS / "platform/Protocol.ts").read_text(encoding="utf-8-sig"))
+    catalog = SCRIPTS / "game/protocol/Protocol.ts"
+    layout = script_layout_issues(SCRIPTS)
+    if not catalog.is_file():
+        layout.append({"missing_protocol_catalog": catalog.relative_to(SCRIPTS).as_posix()})
+    business_names = business_protocol_names(catalog.read_text(encoding="utf-8-sig")) if catalog.is_file() else set()
     files = sorted(SCRIPTS.rglob("*.ts"))
     edges, unresolved, sizes, conventions, protocol_violations, event_violations = [], [], [], [], [], []
     for path in files:
@@ -335,7 +315,7 @@ def inventory():
         sizes.append({"file": name, "lines": len(text.splitlines())})
         conventions.extend({"file": name, "reason": reason} for reason in source_convention_issues(name, text))
         event_violations.extend(source_event_issues(name, text))
-        if is_reusable_kernel(name):
+        if name.startswith("kernel/"):
             protocol_violations.extend({"file": name, "protocol": ref}
                                        for ref in protocol_references(text, business_names))
         for spec in source_imports(text):
@@ -353,17 +333,12 @@ def inventory():
                 continue
             edges.append((name, dest))
     edges = set(edges)
-    dependencies = project_dependencies(edges)
     violations = []
     for src, dest in sorted(edges):
-        reason = boundary_violation(src, dest, dependencies)
+        reason = boundary_violation(src, dest)
         if reason:
             violations.append({"from": src, "to": dest, "reason": reason})
-    accepted = json.loads(BASELINE.read_text(encoding="utf-8"))["exceptions"]
-    allowed = {(v["from"], v["to"]) for v in accepted}
-    current = {(v["from"], v["to"]) for v in violations}
-    new = [v for v in violations if (v["from"], v["to"]) not in allowed]
-    stale = [v for v in accepted if (v["from"], v["to"]) not in current]
+    exceptions = json.loads(BASELINE.read_text(encoding="utf-8"))["exceptions"]
     assets = ROOT / "client/assets/bundles"
     resource_bytes, resource_files = 0, 0
     for path in assets.rglob("*"):
@@ -371,15 +346,15 @@ def inventory():
             resource_bytes += path.stat().st_size
             resource_files += 1
     return {
-        "scope": "runtime TypeScript imports, kernel protocol references, feature directories and source conventions; "
-                 "source assets excluding .meta",
+        "scope": "runtime TypeScript layers, imports, kernel protocol references, feature directories and "
+                 "source conventions; source assets excluding .meta",
         "script_files": len(files), "import_edges": len(edges),
         "largest_files": sorted(sizes, key=lambda v: (-v["lines"], v["file"]))[:12],
         "prefabs": len(list((ROOT / "client/assets/bundles").rglob("*.prefab"))),
         "resources": {"files": resource_files, "bytes": resource_bytes,
                       "mib": round(resource_bytes / 1024 / 1024, 2)},
-        "boundary_exceptions": violations, "new_violations": new,
-        "stale_exceptions": stale, "unresolved_imports": unresolved,
+        "script_layout_violations": layout, "new_violations": violations,
+        "boundary_exceptions": exceptions, "unresolved_imports": unresolved,
         "source_convention_violations": conventions, "kernel_protocol_violations": protocol_violations,
         "feature_directory_violations": feature_directory_issues(SCRIPTS / "features"),
         "event_convention_violations": event_violations,
@@ -399,7 +374,7 @@ def main():
         print("Resources (source, excluding meta): {files} files, {mib} MiB".format(**report["resources"]))
         for row in report["largest_files"][:5]:
             print("  {lines:5} lines  {file}".format(**row))
-        print("Accepted boundary debt: {}".format(len(report["boundary_exceptions"])))
+        print("Boundary exceptions: {}".format(len(report["boundary_exceptions"])))
         for key in FAILURE_KEYS:
             for row in report[key]:
                 print(key + ": " + json.dumps(row, ensure_ascii=True))

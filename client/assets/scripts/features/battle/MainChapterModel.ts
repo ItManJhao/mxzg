@@ -12,8 +12,8 @@ import type {
     MainChapterSettlementData,
     MainChapterState,
 } from "./data/BattleModelData";
-import { BaseModel } from "../../framework/BaseModel";
-import { GameLog } from "../../core/GameLog";
+import { BaseModel } from "../../kernel/framework/BaseModel";
+import { GlobalLog } from "../../kernel/core/GlobalLog";
 import { ChapterMilestoneUtils } from "./utils/ChapterMilestoneUtils";
 import { ChapterClearRewardUtils } from "./utils/ChapterClearRewardUtils";
 import type { RewardExperienceGainData } from "../reward/data/RewardData";
@@ -145,7 +145,7 @@ export class MainChapterModel extends BaseModel {
             throw new Error("主线挂机领取状态格式无效");
         }
         if (claim.schemaVersion !== 1) {
-            GameLog.shared.warnOnce("MODULE", "MainChapterModel", "IDLE_CLAIM_SCHEMA:" + claim.schemaVersion,
+            GlobalLog.shared.warnOnce("MODULE", "MainChapterModel", "IDLE_CLAIM_SCHEMA:" + claim.schemaVersion,
                 "挂机领取状态格式未支持，保持只读；schemaVersion=" + claim.schemaVersion);
             return undefined;
         }

@@ -11,7 +11,7 @@
 | 背包与装备 | 待穿普通装备由背包提供。英雄已穿的槽位、神装和圣器的实例关系随英雄状态更新。 |
 | 召唤及图鉴 | 模块从同一快照读取召唤资格、冷却和图鉴进度；奖励弹窗展示本次所得，玩家重新登录后仍从快照恢复名册。 |
 
-从[应用层资产提交](../client/assets/scripts/app/remake/AssetStateBinding.ts)、[英雄控制器](../client/assets/scripts/features/hero/HeroRosterController.ts)、[名册 Model](../client/assets/scripts/features/hero/HeroRosterModel.ts)可以跟到状态校验、提交和视图刷新。玩法操作与当前范围见[英雄养成与阵容](hero-lineup-contract.md)，传输格式见[通信契约](network-contract.md)。
+从[应用层资产提交](../client/assets/scripts/game/app/AssetStateBinding.ts)、[英雄控制器](../client/assets/scripts/features/hero/HeroRosterController.ts)、[名册 Model](../client/assets/scripts/features/hero/HeroRosterModel.ts)可以跟到状态校验、提交和视图刷新。玩法操作与当前范围见[英雄养成与阵容](hero-lineup-contract.md)，传输格式见[通信契约](network-contract.md)。
 
 ## 原项目依据
 

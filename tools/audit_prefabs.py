@@ -16,25 +16,54 @@ def read(path):
     return json.loads(path.read_text(encoding='utf-8-sig'))
 
 
-def report_fingerprints(source, recorded_sha256, resource):
+def restore_prefab_names(source, resource, previous_name):
+    """仅恢复资源和根节点名称的序列化字节，且拒绝同名的其他字段或节点。"""
+    name = Path(resource).stem
+    current = json.dumps(name, ensure_ascii=False).encode('utf-8')
+    previous = json.dumps(previous_name, ensure_ascii=False).encode('utf-8')
+    field = b'\n    "_name": '
+    restored = source.replace(field + current + b',', field + previous + b',')
+    data = json.loads(source)
+    asset = data[0]
+    root = data[asset['data']['__id__']]
+    assert asset['_name'] == root['_name'] == name, (resource, '资源或根节点名称变化，须重新核对')
+    asset['_name'] = root['_name'] = previous_name
+    assert json.loads(restored) == data, (resource, '包含资源和根节点以外的名称变化，须重新核对')
+    return restored
+
+
+def matches_fingerprint(source, recorded_sha256):
+    """原始字节或纯CRLF/LF转换可命中人工签收；孤立CR须与原签收逐字节一致。"""
+    if hashlib.sha256(source).hexdigest() == recorded_sha256:
+        return True
+    normalized = source.replace(b'\r\n', b'\n')
+    return b'\r' not in normalized and recorded_sha256 in (
+        hashlib.sha256(normalized).hexdigest(),
+        hashlib.sha256(normalized.replace(b'\n', b'\r\n')).hexdigest(),
+    )
+
+
+def report_fingerprints(source, recorded_sha256, resource, previous_name=None):
     """报告按 Git 的 LF 文本记录指纹，另行核对并原样保留人工签收的 SHA。
 
-    未签收的资源只生成来源指纹。有签收时仅接受原始字节或 CRLF/LF 等价，
-    保留 BOM、缩进、结尾空行及独立 CR 的区别。
+    未签收的资源只生成来源指纹。已签收字节可经 CRLF/LF 等价校验。
+    若有明确迁移记录，可还原资源和根节点名称核对旧签收。其他内容仍须匹配。
     """
     normalized = source.replace(b'\r\n', b'\n')
     normalized_sha256 = hashlib.sha256(normalized).hexdigest()
     fields = {'sha256': normalized_sha256}
     if recorded_sha256 is None:
         return fields
-    matches = hashlib.sha256(source).hexdigest() == recorded_sha256
-    # 含独立 CR 时，额外插入的 CR 可能和下一个 LF 拼成 CRLF，必须逐字节核对。
-    if not matches and b'\r' not in normalized:
-        matches = recorded_sha256 in (
-            normalized_sha256,
-            hashlib.sha256(normalized.replace(b'\n', b'\r\n')).hexdigest(),
-        )
-    assert matches, (resource, '人工验收记录对应旧 Prefab，须重新核对')
+    if not matches_fingerprint(source, recorded_sha256):
+        assert previous_name and matches_fingerprint(restore_prefab_names(source, resource, previous_name), recorded_sha256), (
+            resource, '人工验收记录对应旧 Prefab，须重新核对')
+        fields['acceptanceFingerprintDifference'] = {
+            'difference': '仅资源和根节点改名，允许CRLF/LF差异',
+            'recordedPrefabName': previous_name,
+            'recordedSha256': recorded_sha256,
+            'normalizedLfSha256': normalized_sha256,
+        }
+        return fields
     if recorded_sha256 != normalized_sha256:
         fields['acceptanceFingerprintDifference'] = {
             'difference': '仅CRLF/LF差异',
@@ -158,10 +187,12 @@ def audit():
         root_id = data[0]['data']['__id__']
         root = data[root_id]
         rel = file.relative_to(ROOT).as_posix()
+        rename = renames.get(rel, {})
         assert root['_name'] == file.stem, (rel, '根节点名与资源名不同')
-        assert read(Path(str(file) + '.meta'))['uuid'], rel
-        if rel in renames:
-            assert read(Path(str(file) + '.meta'))['uuid'] == renames[rel]['uuid'], (rel, '重命名 UUID 变化')
+        uuid = read(Path(str(file) + '.meta'))['uuid']
+        assert uuid, rel
+        if rename:
+            assert uuid == rename['uuid'], (rel, '重命名 UUID 变化')
         counts = {key: 0 for key in ['Widget', 'Layout', 'Mask', 'ScrollView', 'Animation', 'PrefabInstance']}
         anchors, roots, scrolls, warnings = [], [], [], []
 
@@ -206,9 +237,11 @@ def audit():
         components = [data[c['__id__']] for c in root.get('_components', [])]
         classes = [scripts[c['__type__']] for c in components if c['__type__'] in scripts]
         views = [name for name in classes if name.endswith('View')]
-        if views:
+        serialized_class = rename.get('serializedClass')
+        if views or serialized_class:
             # 进化目录仅缩放头像格，复用名册格的交互及星级绑定。
-            expected_view = 'HeroIconCellView' if file.stem == 'HeroEvolutionCatalogCell' else file.stem
+            expected_view = ('HeroIconCellView' if file.stem == 'HeroEvolutionCatalogCell'
+                             else serialized_class or file.stem)
             assert expected_view in views, (rel, classes, '界面资源与实际类不一致')
         ui = next((c for c in components if c['__type__'] == 'cc.UITransform'), None)
         assert ui is not None, (rel, '根缺少 UITransform')
@@ -258,7 +291,8 @@ def audit():
             assert not any(data[c['__id__']]['__type__'] == 'cc.Mask' for c in host['_components'])
             assert any(data[c['__id__']]['__type__'] == 'cc.Mask' for c in port['_components'])
         evidence = acceptance.get(rel)
-        fingerprints = report_fingerprints(file.read_bytes(), evidence['sha256'] if evidence else None, rel)
+        previous_name = rename['oldName'] if rename.get('resolveEvidence') is True else None
+        fingerprints = report_fingerprints(file.read_bytes(), evidence['sha256'] if evidence else None, rel, previous_name)
         report.append({'path': rel, 'classes': classes, 'root': {'position': root['_lpos'], 'scale': root['_lscale'], 'size': ui['_contentSize'], 'anchor': ui['_anchorPoint']},
                        'components': counts, 'specialAnchors': anchors, 'scrolls': scrolls, 'warnings': warnings,
                        'decision': '已按 Bag 挂载约定修正根位置或静态遮罩；子节点锚点保留' if rel in changes else '保留：组件/组合局部坐标与布局关系不机械转换',

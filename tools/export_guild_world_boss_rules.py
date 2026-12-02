@@ -11,7 +11,7 @@ from export_gameconfig import DEFAULT_SRC, ROOT, json_content, loose_rows
 
 
 TARGET = ROOT / "backend/src/main/resources/gameplay/guild-world-boss-rules.json"
-CLIENT_ROSTERS = ROOT / "client/assets/scripts/config/GuildWorldBossReplayRoster.generated.ts"
+CLIENT_ROSTERS = ROOT / "client/assets/scripts/game/config/GuildWorldBossReplayRoster.generated.ts"
 DAY_SECONDS = 86_400
 
 

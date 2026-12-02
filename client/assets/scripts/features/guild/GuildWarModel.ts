@@ -2,10 +2,10 @@
  * 公会战的客户端快照，供主城入口、地图、战况和宝箱共享。
  * 只有控制器提交服务端回包，失去当前会籍或换号时清空。
  */
-import { BaseModel } from "../../framework/BaseModel";
+import { BaseModel } from "../../kernel/framework/BaseModel";
 import type {
     GuildWarActiveRoad, GuildWarBattleResults, GuildWarChestState, GuildWarMemberFormation, GuildWarState,
-} from "../../platform/Protocol";
+} from "../../game/protocol/Protocol";
 
 export class GuildWarModel extends BaseModel {
     /** 应用内唯一的公会战快照。 */

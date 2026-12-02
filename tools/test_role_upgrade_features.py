@@ -67,7 +67,7 @@ class RoleUpgradeFeatureTests(unittest.TestCase):
         self.assertEqual(stats["unique_count"], 1)
 
     def test_projection_maps_language_ids_without_inventing_empty_values(self):
-        """只映射旧语言ID及说明，空文案省略，供现有GameConfig统一取表取文案。"""
+        """只映射旧语言ID及说明，空文案省略，供现有GlobalConfigStore统一取表取文案。"""
         rows, _ = project_definitions([{**self.row("name", 1), "name": 4308, "desc": 4207, "note": "铁匠铺"},
                                        {**self.row("empty", 2), "name": "", "desc": ""}])
         self.assertEqual(rows[0], {"id": "name", "atom": "name", "condition_value": 5,

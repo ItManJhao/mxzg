@@ -6,18 +6,18 @@
 import type { HeroSkillFaceData } from "../../hero/data/HeroUtilityData";
 import type { HeroRewardArgs } from "../data/RewardViewData";
 import { _decorator, AudioSource, Button, Label, Node, Sprite, SpriteFrame, UIOpacity } from "cc";
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig } from "../../../config/GConfig";
-import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
-import { AudioPreferences } from "../../../config/AudioPreferences";
-import { GameLog } from "../../../core/GameLog";
-import { ResManager } from "../../../framework/assets/ResManager";
-import { ResourceAssetsUtils } from "../../../framework/assets/ResourceAssetsUtils";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
+import { AudioPreferences } from "../../../game/config/AudioPreferences";
+import { GlobalLog } from "../../../kernel/core/GlobalLog";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { ResourceAssetsUtils } from "../../../kernel/framework/assets/ResourceAssetsUtils";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
 import { BattleSpineService } from "../../battle/ui/BattleSpineService";
 import { HeroSkillView } from "../../hero/ui/HeroSkillView";
 import { HeroSkillUtils } from "../../hero/utils/HeroSkillUtils";
@@ -142,13 +142,13 @@ export class HeroRewardView extends BaseView<HeroRewardArgs> {
             this.closedCallback = args.onClosed ?? this.closedCallback;
             return;
         }
-        const config = GameConfig.instance;
-        const template = config.requireConfig(GConfig.HeroType, hero.templateId);
+        const config = ProjectConfigStore.instance;
+        const template = config.requireConfig(GlobalConfig.HeroType, hero.templateId);
         if (template.star !== hero.star || hero.star > 5 || template.describe === undefined) {
             throw new Error("英雄获得星级与原模板不一致");
         }
-        const name = config.requireConfig(GConfig.Language, hero.templateId).value;
-        const description = config.requireConfig(GConfig.Language, template.describe).value;
+        const name = config.requireConfig(GlobalConfig.Language, hero.templateId).value;
+        const description = config.requireConfig(GlobalConfig.Language, template.describe).value;
         if (typeof name !== "string" || !name.trim() || typeof description !== "string" || !description.trim()) {
             throw new Error("英雄获得名称或说明语言缺失：" + hero.templateId);
         }
@@ -183,7 +183,7 @@ export class HeroRewardView extends BaseView<HeroRewardArgs> {
     /** 准备领英雄专用序列、跨模块共享彩带及音效，窗口关闭后撤回迟到资源。 */
     private async prepare(hero: HeroGrantItem, preparation: number): Promise<void> {
         const resources = ResourceAssetsUtils.forNode(this.node);
-        const template = GameConfig.instance.requireConfig(GConfig.HeroType, hero.templateId);
+        const template = ProjectConfigStore.instance.requireConfig(GlobalConfig.HeroType, hero.templateId);
         if (!template.elem || !template.item_id) {
             throw new Error("英雄获得元素或头像配置缺失：" + hero.templateId);
         }
@@ -199,13 +199,13 @@ export class HeroRewardView extends BaseView<HeroRewardArgs> {
         ] as const;
         const [frames, clip, element, icons, portrait] = await Promise.all([
             Promise.all(sequences.map(([bundle, prefix, count]) => Promise.all(Array.from({ length: count }, (_, index) =>
-                ResManager.getSpriteFrame(this.node, GameAssetPathUtils.ui(bundle, prefix + index)))))),
+                GlobalRes.getSpriteFrame(this.node, GameAssetPathUtils.ui(bundle, prefix + index)))))),
             resources.loadPath("audio/" + (hero.star === 5 ? "summon5" : hero.star === 4 ? "summon4" : "summonlist"), "AudioClip"),
-            ResManager.getSpriteFrame(this.node, GameAssetPathUtils.ui("hero", "hero-icon_elem-"
+            GlobalRes.getSpriteFrame(this.node, GameAssetPathUtils.ui("hero", "hero-icon_elem-"
                 + template.elem)),
             Promise.all(this.skills.map(skill => skill.icon
-                ? ResManager.getSpriteFrame(this.node, skill.icon) : Promise.resolve(null))),
-            hero.star > 3 ? this.mountModels(hero, preparation) : ResManager.getSpriteFrame(this.node,
+                ? GlobalRes.getSpriteFrame(this.node, skill.icon) : Promise.resolve(null))),
+            hero.star > 3 ? this.mountModels(hero, preparation) : GlobalRes.getSpriteFrame(this.node,
                 GameAssetPathUtils.hero(template.item_id)!),
         ]);
         if (!this.current(preparation)) {
@@ -287,8 +287,8 @@ export class HeroRewardView extends BaseView<HeroRewardArgs> {
         if (this.released || !this.presentationReady || !skill?.id || !skill.available) {
             return;
         }
-        void UIManager.instance.openChild(this, HeroSkillView, { slot, readonlyFace: skill })
-            .catch(() => { /* 取消与打开失败由UIManager统一反馈。 */ });
+        void GlobalUI.instance.openChild(this, HeroSkillView, { slot, readonlyFace: skill })
+            .catch(() => { /* 取消与打开失败由GlobalUI统一反馈。 */ });
     }
 
     /** 仅当前显示期接纳资源，账号隔离仍归应用与唯一奖励队列。 */
@@ -331,7 +331,7 @@ export class HeroRewardView extends BaseView<HeroRewardArgs> {
             this.closedCallback = undefined;
             if (callback) {
                 void Promise.resolve().then(callback).catch(error => {
-                    GameLog.shared.classified("MODULE", "error", "HeroRewardView", "英雄获得关闭回调失败：" + String(error));
+                    GlobalLog.shared.classified("MODULE", "error", "HeroRewardView", "英雄获得关闭回调失败：" + String(error));
                 });
             }
         }

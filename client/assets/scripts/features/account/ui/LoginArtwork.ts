@@ -2,7 +2,7 @@
  * 登录页美术适配组件：按可见尺寸适配已有控件，静态样式和结构仍由 Prefab 保存。
  */
 import { _decorator, Component, Node, Sprite, UITransform, view } from "cc";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
 
 const { ccclass, property } = _decorator;
 

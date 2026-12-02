@@ -31,7 +31,7 @@
 
 ## 从服务端状态到通知
 
-session.login/session.authenticate 回包内的 initial，或 state.changed 事件 → GameSocketClient → AssetStateBinding 整体校验身份/持久版本/角色/库存 → 批次提交 RoleController 和 BagController → 唯一 Model → BagEvent → View。
+session.login/session.authenticate 回包内的 initial，或 state.changed 事件 → GlobalSocket → AssetStateBinding 整体校验身份/持久版本/角色/库存 → 批次提交 RoleController 和 BagController → 唯一 Model → BagEvent → View。
 
 应用在任何通知发出前完成角色和库存提交；客户端不执行背包查询或资产写请求回调。重复/较低版本和旧连接数据不提交，非法整包不先改钱包。BagModel 的本地 revision 仅供界面通知，服务端 state_revision 才是资产同步版本，两者不能互换。
 
@@ -39,7 +39,7 @@ session.login/session.authenticate 回包内的 initial，或 state.changed 事�
 
 ## 实际界面订阅
 
-[BagView.onOpen](../client/assets/scripts/features/bag/ui/BagView.ts) 先调用 `EventDispatcher.instance.on(BagEvent.BagUpdate, () => this.refreshFromModel())`，把退订交给 BaseView.ownListener，再立即读取 Model 展示。另订阅 BagSyncStateChanged，仅调用 writeTalk 更新加载/错误提示，避免一批变更多次重绘列表；不监听全部细分事件。
+[BagView.onOpen](../client/assets/scripts/features/bag/ui/BagView.ts) 先调用 `GlobalEvent.instance.on(BagEvent.BagUpdate, () => this.refreshFromModel())`，把退订交给 BaseView.ownListener，再立即读取 Model 展示。另订阅 BagSyncStateChanged，仅调用 writeTalk 更新加载/错误提示，避免一批变更多次重绘列表；不监听全部细分事件。
 
 BaseView.runClose 的 EventScope 自动清理这两个本页订阅和按钮监听，其他模块订阅保留。页面关闭不影响 BagController。其他功能可以直接监听全局 BagEvent，然后读 BagModel；只有明确需要局部行为时才选细分事件。Prefab/SuperScroll 配置与节点路径不改，仍见 [维护指南](bag-mvc-maintenance.md)。
 

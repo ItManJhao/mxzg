@@ -1,10 +1,10 @@
 /**
- * 技能演示目录：从唯一GameConfig列出英雄技能，从真实战报的出手事件识别精确等级。
+ * 技能演示目录：从唯一ProjectConfigStore列出英雄技能，从真实战报的出手事件识别精确等级。
  * 由开发技能窗使用，不维护人工完成清单；可解析演示不代表玩法或视觉已经验收。
  */
 import type { SkillAuditEntry, SkillAuditEvidenceData } from "../data/BattleUtilityData";
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig } from "../../../config/GConfig";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
 import { BattleAttackUtils } from "./BattleAttackUtils";
 import { BattleReplayUtils } from "./BattleReplayUtils";
 
@@ -35,7 +35,7 @@ export class SkillAuditUtils {
      * 战报步骤和单位身份取自同一次校验，并按旧类型核对自体重生与队友复活配置。存在不支持的动作时由开发目录记录失败。
      */
     public static inspectReplay(fixture: string, bytes: Uint8Array,
-        config = GameConfig.instance): readonly SkillAuditEvidenceData[] {
+        config = ProjectConfigStore.instance): readonly SkillAuditEvidenceData[] {
         if (!/^[a-z0-9-]+\.pb$/.test(fixture)) {
             throw new Error("演示战报文件名无效");
         }
@@ -78,11 +78,11 @@ export class SkillAuditUtils {
      * 未出现的被动只说明需要触发场景，不从资源存在或其他等级推定完成。
      */
     public static skills(heroId: number, evidence: readonly SkillAuditEvidenceData[] = [],
-        config = GameConfig.instance): readonly SkillAuditEntry[] {
-        const hero = config.requireConfig(GConfig.HeroType, heroId);
+        config = ProjectConfigStore.instance): readonly SkillAuditEntry[] {
+        const hero = config.requireConfig(GlobalConfig.HeroType, heroId);
         const ids = [hero.skill_5, hero.skill_1, hero.skill_2, hero.skill_3, hero.skill_4];
-        const rows = config.getConfig(GConfig.HeroSkill);
-        const text = (id: number) => String(config.getConfig(GConfig.Language, id)?.value || "");
+        const rows = config.getConfig(GlobalConfig.HeroSkill);
+        const text = (id: number) => String(config.getConfig(GlobalConfig.Language, id)?.value || "");
         return ids.filter((id): id is number => typeof id === "number" && id > 0)
             .reduce<SkillAuditEntry[]>((result, id) => result.concat(rows.filter(row => row.type === id)
                 .sort((a, b) => a.level - b.level).map(row => {

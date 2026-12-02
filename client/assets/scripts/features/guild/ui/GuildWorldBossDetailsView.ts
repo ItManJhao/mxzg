@@ -4,15 +4,15 @@
  */
 import type { WorldBossDetailsMode } from "../data/GuildViewData";
 import { _decorator, Button, Label, Node, UITransform } from "cc";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperContent } from "../../../framework/ui/SuperContent";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { SuperContent } from "../../../kernel/framework/ui/SuperContent";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import type {
     GuildDungeonReward, GuildWorldBossHistoryEntry, GuildWorldBossOpponent, GuildWorldBossRankKind, GuildWorldBossRankReward,
-} from "../../../platform/Protocol";
+} from "../../../game/protocol/Protocol";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemView } from "../../bag/ui/BagItemView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
@@ -208,7 +208,7 @@ export class GuildWorldBossDetailsView extends BaseView<DetailsArgs> {
 
     /** 打开奖励物品的常规只读详情。 */
     private inspect(reward: GuildDungeonReward): void {
-        void UIManager.instance.openChild(this, BagInfoView, {
+        void GlobalUI.instance.openChild(this, BagInfoView, {
             source: "description", face: BagItemCatalog.face(reward.itemId, reward.quantity),
         }).catch(() => { /* 通用开窗入口提示。 */ });
     }

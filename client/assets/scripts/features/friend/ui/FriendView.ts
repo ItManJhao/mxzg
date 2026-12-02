@@ -2,12 +2,12 @@
 import type { ConfirmArgs } from "../../common/data/CommonViewData";
 import type { FriendViewArgs } from "../data/FriendViewData";
 import { _decorator, Button, Label, Node, UITransform } from "cc";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { RedDotBinding } from "../../../framework/ui/RedDotBinding";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { RedDotBinding } from "../../../kernel/framework/ui/RedDotBinding";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { BagModel } from "../../bag/BagModel";
 import { BagEvent } from "../../bag/utils/BagEvent";
 import { ConfirmView } from "../../common/ui/ConfirmView";
@@ -127,9 +127,9 @@ export class FriendView extends BaseView<FriendViewArgs> {
 
     /** 搜索窗归当前好友窗口，框架取消打开时无需展示错误。 */
     private openSearch(): void {
-        void UIManager.instance.openChild(this, FriendSearchView).catch(error => {
-            if (!UIManager.isOpenCancelled(error) && !UIManager.isFailureReported(error)) {
-                UIManager.instance.toast("好友搜索打开失败");
+        void GlobalUI.instance.openChild(this, FriendSearchView).catch(error => {
+            if (!GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) {
+                GlobalUI.instance.toast("好友搜索打开失败");
             }
         });
     }
@@ -213,9 +213,9 @@ export class FriendView extends BaseView<FriendViewArgs> {
 
     /** 确认窗跟随好友窗口释放，切换角色时不会提交旧意图。 */
     private confirm(args: ConfirmArgs): void {
-        void UIManager.instance.openChild(this, ConfirmView, args).catch(error => {
-            if (!UIManager.isOpenCancelled(error) && !UIManager.isFailureReported(error)) {
-                UIManager.instance.toast("好友操作窗口打开失败");
+        void GlobalUI.instance.openChild(this, ConfirmView, args).catch(error => {
+            if (!GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) {
+                GlobalUI.instance.toast("好友操作窗口打开失败");
             }
         });
     }

@@ -3,7 +3,7 @@ export const TavernEvent = {
     DispatchUpdated: "tavern.dispatch.updated",
 } as const;
 
-declare module "../../../framework/EventDispatcher" {
+declare module "../../../kernel/framework/GlobalEvent" {
     interface EventPayloads {
         [TavernEvent.DispatchUpdated]: undefined;
     }

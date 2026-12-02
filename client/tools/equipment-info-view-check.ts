@@ -7,14 +7,14 @@ import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { BlockInputEvents, Button, Color, Label, Layout, Node, Prefab, Sprite, SpriteFrame, UITransform, Widget } from "cc";
-import { GameConfig } from "../assets/scripts/config/GameConfig";
-import { GConfig } from "../assets/scripts/config/GConfig";
-import { EventDispatcher } from "../assets/scripts/framework/EventDispatcher";
-import { ResManager } from "../assets/scripts/framework/assets/ResManager";
-import { UIManager } from "../assets/scripts/framework/ui/UIManager";
-import { UIRegistry } from "../assets/scripts/framework/ui/UIRegistry";
-import { SuperScroll } from "../assets/scripts/framework/ui/SuperScroll";
-import { SuperContent } from "../assets/scripts/framework/ui/SuperContent";
+import { ProjectConfigStore } from "../assets/scripts/game/config/ProjectConfigStore";
+import { GlobalConfig } from "../assets/scripts/game/config/GlobalConfig";
+import { GlobalEvent } from "../assets/scripts/kernel/framework/GlobalEvent";
+import { GlobalRes } from "../assets/scripts/kernel/framework/assets/GlobalRes";
+import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../assets/scripts/kernel/framework/ui/UIRegistry";
+import { SuperScroll } from "../assets/scripts/kernel/framework/ui/SuperScroll";
+import { SuperContent } from "../assets/scripts/kernel/framework/ui/SuperContent";
 import { BagModel } from "../assets/scripts/features/bag/BagModel";
 import { BagEvent } from "../assets/scripts/features/bag/utils/BagEvent";
 import { BagItemCatalog } from "../assets/scripts/features/bag/utils/BagItemCatalog";
@@ -157,7 +157,7 @@ function checkSerializedBindings(): void {
     assert.deepEqual(spec.modal, { mask: true, closeOnOutside: true });
 }
 
-/** 创建UIManager需要的完整实际Prefab夹具，不复制第二份页面布局。 */
+/** 创建GlobalUI需要的完整实际Prefab夹具，不复制第二份页面布局。 */
 function equipmentPrefab(): Prefab {
     return Object.assign(new Prefab(), { _instantiate: () => instantiateEquipment() });
 }
@@ -171,18 +171,18 @@ async function settle(): Promise<void> {
 
 /** 检查旧六星和只读操作，验证关窗与子节点先销毁时的订阅和图片清理。 */
 async function checkViewLifecycle(): Promise<void> {
-    const db = GameConfig.instance;
+    const db = ProjectConfigStore.instance;
     const spec = UIRegistry.viewSpecOf(EquipmentInfoView)!;
     const host = new Node("EquipmentReviewHost");
     host.addComponent(UITransform).setContentSize(640, 1280);
-    const offHost = UIManager.instance.setResidentHost(spec.hostId!, () => host);
+    const offHost = GlobalUI.instance.setResidentHost(spec.hostId!, () => host);
     const prefab = equipmentPrefab();
     UIRegistry.registerView(EquipmentInfoView, { ...spec, load: async () => prefab });
     const notices: string[] = [];
-    const offNotice = UIManager.instance.bindNotice(text => notices.push(text));
-    const originalSetSprite = ResManager.setSprite;
+    const offNotice = GlobalUI.instance.bindNotice(text => notices.push(text));
+    const originalSetSprite = GlobalRes.setSprite;
     const paints: { node: Node | null; source: unknown; current: () => boolean }[] = [];
-    ResManager.setSprite = (node, source, current = () => true) => { paints.push({ node, source, current }); };
+    GlobalRes.setSprite = (node, source, current = () => true) => { paints.push({ node, source, current }); };
     const model = BagModel.instance;
     model.reset();
     model.replaceAll([
@@ -190,9 +190,9 @@ async function checkViewLifecycle(): Promise<void> {
         { itemId: 1001007, quantity: 1, instanceId: "set-equip" },
         { itemId: 1001017, quantity: 1, instanceId: "red-equip" },
     ]);
-    const beforeListeners = EventDispatcher.instance.listenerCount(BagEvent.BagUpdate);
+    const beforeListeners = GlobalEvent.instance.listenerCount(BagEvent.BagUpdate);
     try {
-        const view = await UIManager.instance.open(EquipmentInfoView, { key: "stack:9223372036854775807" });
+        const view = await GlobalUI.instance.open(EquipmentInfoView, { key: "stack:9223372036854775807" });
         assert.equal(view.scoreLabel!.string, "33");
         assert.equal(view.nameLabel!.string, "银制利剑");
         assert(view.typeLabel!.string.includes("武器"));
@@ -200,18 +200,18 @@ async function checkViewLifecycle(): Promise<void> {
         assert.equal(view.attributeRows.filter(row => row.node.active).length, 1);
         assert.equal(view.attributeRows[0].valueLabel!.string, "33");
         assert(view.description!.string.startsWith("       "), "书本图标前保留旧7空格缩进");
-        assert.equal(EventDispatcher.instance.listenerCount(BagEvent.BagUpdate), beforeListeners + 1);
+        assert.equal(GlobalEvent.instance.listenerCount(BagEvent.BagUpdate), beforeListeners + 1);
         const firstPaint = paints.find(row => row.node === view.icon!.node && row.source !== null)!;
         view.runOpen({ key: "stack:set-equip" });
         assert(!firstPaint.current(), "切换装备使旧图片候选失效");
-        assert.equal(EventDispatcher.instance.listenerCount(BagEvent.BagUpdate), beforeListeners + 1, "重复onOpen不能累计订阅");
+        assert.equal(GlobalEvent.instance.listenerCount(BagEvent.BagUpdate), beforeListeners + 1, "重复onOpen不能累计订阅");
         assert(view.setPanel!.active && view.setName!.string.includes("0/4"));
         assert.equal(view.setRows.filter(row => row.node.active).length, 3);
         assert(view.setRows.every(row => row.conditionLabel!.string.length > 0));
         view.runOpen({ key: "stack:red-equip" });
         assert.equal(view.attributeRows.filter(row => row.node.active).length, 2);
         assert.deepEqual(view.stars.map(star => star.active), [false, false, false, false, false, true], "旧6星只显示一颗红星");
-        const redQuality = db.getConfig(GConfig.EquipmentType, 1001017)!.rare;
+        const redQuality = db.getConfig(GlobalConfig.EquipmentType, 1001017)!.rare;
         assert.deepEqual(view.nameLabel!.color, view.nameColors[redQuality - 1], "名字色按真实品质读取Prefab，不按星级猜颜色");
         const snapshot = model.snapshot;
         view.sourceButton!.node.emit(Button.EventType.CLICK);
@@ -225,33 +225,33 @@ async function checkViewLifecycle(): Promise<void> {
             Object.assign(action, { node: null });
         }
         view.closeButton!.node.emit(Button.EventType.CLICK);
-        assert(!UIManager.instance.isOpen(EquipmentInfoView));
+        assert(!GlobalUI.instance.isOpen(EquipmentInfoView));
         assert(!lastPaint.current(), "关闭使迟到图片候选失效");
-        assert.equal(EventDispatcher.instance.listenerCount(BagEvent.BagUpdate), beforeListeners);
+        assert.equal(GlobalEvent.instance.listenerCount(BagEvent.BagUpdate), beforeListeners);
         assert(paints.some(row => row.node === view.icon!.node && row.source === null), "操作子节点先销毁时仍撤回动态赋图");
 
-        const reopened = await UIManager.instance.open(EquipmentInfoView, { key: "stack:9223372036854775807" });
+        const reopened = await GlobalUI.instance.open(EquipmentInfoView, { key: "stack:9223372036854775807" });
         assert.notEqual(reopened, view, "详情cache=false，重开重建并读取最新Model");
         model.replaceAll([{ itemId: 1001001, quantity: 9, instanceId: "9223372036854775807" }]);
-        EventDispatcher.instance.emit(BagEvent.BagUpdate);
-        assert(UIManager.instance.isOpen(reopened), "同一记录数量变化仍保留当前只读详情");
+        GlobalEvent.instance.emit(BagEvent.BagUpdate);
+        assert(GlobalUI.instance.isOpen(reopened), "同一记录数量变化仍保留当前只读详情");
         assert.equal(reopened.scoreLabel!.string, "33", "持有数量不乘入单件装备评分");
         model.replaceAll([{ itemId: 1001001, quantity: 1, instanceId: "replacement-record" }]);
-        EventDispatcher.instance.emit(BagEvent.BagUpdate);
-        assert(!UIManager.instance.isOpen(EquipmentInfoView), "同配置不同记录不能替代选中的原库存键");
+        GlobalEvent.instance.emit(BagEvent.BagUpdate);
+        assert(!GlobalUI.instance.isOpen(EquipmentInfoView), "同配置不同记录不能替代选中的原库存键");
 
-        await UIManager.instance.open(EquipmentInfoView, { key: "stack:replacement-record" });
+        await GlobalUI.instance.open(EquipmentInfoView, { key: "stack:replacement-record" });
         model.reset();
-        EventDispatcher.instance.emit(BagEvent.BagUpdate);
-        assert(!UIManager.instance.isOpen(EquipmentInfoView), "换号/库存重置后关窗，不保存角色比较状态");
-        assert.equal(EventDispatcher.instance.listenerCount(BagEvent.BagUpdate), beforeListeners);
+        GlobalEvent.instance.emit(BagEvent.BagUpdate);
+        assert(!GlobalUI.instance.isOpen(EquipmentInfoView), "换号/库存重置后关窗，不保存角色比较状态");
+        assert.equal(GlobalEvent.instance.listenerCount(BagEvent.BagUpdate), beforeListeners);
 
         model.replaceAll([{ itemId: 1001001, quantity: 1, instanceId: "missing-config" }]);
         const getConfig = db.getConfig;
-        (db as any).getConfig = (name: string, key?: unknown) => name === GConfig.EquipmentType
+        (db as any).getConfig = (name: string, key?: unknown) => name === GlobalConfig.EquipmentType
             ? key === undefined ? [] : undefined : (getConfig as any).call(db, name, key);
         try {
-            await assert.rejects(UIManager.instance.open(EquipmentInfoView, { key: "stack:missing-config" }), UIManager.isOpenCancelled);
+            await assert.rejects(GlobalUI.instance.open(EquipmentInfoView, { key: "stack:missing-config" }), GlobalUI.isOpenCancelled);
             assert(notices.some(text => text.includes("装备详情暂不可用")), "配置缺失明确反馈并关窗，不能假造0评分");
         } finally {
             db.getConfig = getConfig;
@@ -264,18 +264,18 @@ async function checkViewLifecycle(): Promise<void> {
                 return prefab;
             },
         });
-        const pending = UIManager.instance.open(EquipmentInfoView, { key: "stack:missing-config" });
+        const pending = GlobalUI.instance.open(EquipmentInfoView, { key: "stack:missing-config" });
         await settle();
-        UIManager.instance.closeById(spec.id);
+        GlobalUI.instance.closeById(spec.id);
         release();
-        await assert.rejects(pending, UIManager.isOpenCancelled);
-        assert(!UIManager.instance.isOpen(EquipmentInfoView), "关闭后迟到加载不能弹出旧详情");
+        await assert.rejects(pending, GlobalUI.isOpenCancelled);
+        assert(!GlobalUI.instance.isOpen(EquipmentInfoView), "关闭后迟到加载不能弹出旧详情");
     } finally {
-        UIManager.instance.closeById(spec.id);
+        GlobalUI.instance.closeById(spec.id);
         UIRegistry.registerView(EquipmentInfoView, spec);
         offNotice();
         offHost();
-        ResManager.setSprite = originalSetSprite;
+        GlobalRes.setSprite = originalSetSprite;
         model.reset();
         host.destroy();
     }
@@ -283,10 +283,10 @@ async function checkViewLifecycle(): Promise<void> {
 
 /** 列表选择按mode交本页子窗，灵器不进普通装备；验证不重复runOpen及旧A→B→A失败不清新选择。 */
 async function checkSelectionRouting(): Promise<void> {
-    const db = GameConfig.instance;
-    assert.equal(db.getConfig(GConfig.Item, 1001001)?.mode, 1);
-    assert.equal(db.getConfig(GConfig.Item, 908101)?.mode, 18);
-    assert.equal(db.getConfig(GConfig.Item, -1)?.mode, undefined);
+    const db = ProjectConfigStore.instance;
+    assert.equal(db.getConfig(GlobalConfig.Item, 1001001)?.mode, 1);
+    assert.equal(db.getConfig(GlobalConfig.Item, 908101)?.mode, 18);
+    assert.equal(db.getConfig(GlobalConfig.Item, -1)?.mode, undefined);
     const root = new Node("BagRoutingReview");
     const page = root.addComponent(BagView) as any;
     // 此专项只驱动既有列表事件，不装配完整背包美术；显式还原onOpen已进入的生命周期状态。
@@ -305,18 +305,18 @@ async function checkSelectionRouting(): Promise<void> {
         { itemId: 908101, quantity: 1, instanceId: "artifact-routing" },
     ]);
     const before = model.snapshot;
-    const originalOpenChild = UIManager.instance.openChild;
+    const originalOpenChild = GlobalUI.instance.openChild;
     const calls: { owner: unknown; ctor: Function; args: any; reject?: (error: Error) => void }[] = [];
     let hold = false;
     let duplicateRunOpen = 0;
-    UIManager.instance.openChild = ((owner: unknown, ctor: Function, args: any) => {
+    GlobalUI.instance.openChild = ((owner: unknown, ctor: Function, args: any) => {
         const call: (typeof calls)[number] = { owner, ctor, args };
         calls.push(call);
         if (hold) {
             return new Promise((_resolve, reject) => { call.reject = reject; });
         }
         return Promise.resolve({ runOpen: () => { duplicateRunOpen++; } });
-    }) as typeof UIManager.instance.openChild;
+    }) as typeof GlobalUI.instance.openChild;
     try {
         const rows = page.visibleItems();
         content.emit(SuperContent.SELECT_ITEM, rows.find((row: any) => row.itemId === 1001001));
@@ -350,7 +350,7 @@ async function checkSelectionRouting(): Promise<void> {
         await settle();
         assert.equal(calls.length, 5, "关页后列表迟到选择不能重新开窗");
     } finally {
-        UIManager.instance.openChild = originalOpenChild;
+        GlobalUI.instance.openChild = originalOpenChild;
         page.runDispose();
         root.destroy();
         model.reset();

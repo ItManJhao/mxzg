@@ -9,10 +9,10 @@ import { strict as assert } from "node:assert";
 import { BitmapFont, Button, director, Director, Label, Node, sp, Sprite, SpriteFrame, tween, UIOpacity, UITransform, Vec3 } from "cc";
 import { OpeningClockRuntime } from "./OpeningClockRuntime";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
-import { GameConfig } from "../assets/scripts/config/GameConfig";
-import { GameLog } from "../assets/scripts/core/GameLog";
-import { ResourceAssetsUtils } from "../assets/scripts/framework/assets/ResourceAssetsUtils";
-import { ViewportLayoutUtils } from "../assets/scripts/framework/ui/ViewportLayoutUtils";
+import { ProjectConfigStore } from "../assets/scripts/game/config/ProjectConfigStore";
+import { GlobalLog } from "../assets/scripts/kernel/core/GlobalLog";
+import { ResourceAssetsUtils } from "../assets/scripts/kernel/framework/assets/ResourceAssetsUtils";
+import { ViewportLayoutUtils } from "../assets/scripts/kernel/framework/ui/ViewportLayoutUtils";
 import { BattleReplayPlayer } from "../assets/scripts/features/battle/BattleReplayPlayer";
 import { BattlePageUtils } from "../assets/scripts/features/battle/ui/BattlePageUtils";
 import { BattlePresentViewUtils } from "../assets/scripts/features/battle/ui/BattlePresentViewUtils";
@@ -107,7 +107,7 @@ class OpeningFixture {
         namedSpine: BattleSpineService.instance.mountNamedSpine,
         viewport: ViewportLayoutUtils.bindVisibleRefresh,
         play: BattleReplayPlayer.prototype.play,
-        log: GameLog.shared.classified,
+        log: GlobalLog.shared.classified,
     };
 
     /** 构造静态挂点与外部资源门闩；可选择挂机一对单位或指定战报步骤。 */
@@ -231,7 +231,7 @@ class OpeningFixture {
             fixture.presentation = (this as any).presentation;
             return false;
         };
-        GameLog.shared.classified = (_layer, severity, _source, message) => {
+        GlobalLog.shared.classified = (_layer, severity, _source, message) => {
             if (severity === "error") {
                 this.errors.push(String(message));
             }
@@ -313,7 +313,7 @@ class OpeningFixture {
         BattleSpineService.instance.mountNamedSpine = this.originals.namedSpine;
         ViewportLayoutUtils.bindVisibleRefresh = this.originals.viewport;
         BattleReplayPlayer.prototype.play = this.originals.play;
-        GameLog.shared.classified = this.originals.log;
+        GlobalLog.shared.classified = this.originals.log;
     }
 }
 
@@ -671,7 +671,7 @@ async function checkControlLifecycle(): Promise<void> {
         const row = hpRow.getChildByName("BuffRow")!;
         const skeleton = fixture.models[0].getComponent(sp.Skeleton) as any;
         const original = skeleton.customMaterial;
-        const { rows } = GameConfig.instance.getFileByPath("config/buff") as { rows: { idx: number; delay: number }[] };
+        const { rows } = ProjectConfigStore.instance.getFileByPath("config/buff") as { rows: { idx: number; delay: number }[] };
         /** 推进到真实配置的触发时点，再检查对应节点；移除没有额外延迟。 */
         const apply = async (configId: number, instance: string, remove = false) => {
             const pending = fixture.presentation!.play(step(configId, instance, remove ? "buff.remove" : "buff.upsert"));
@@ -983,7 +983,7 @@ async function checkDreamlandEffects(): Promise<void> {
 
 /** 检查梦境守军的旧覆盖，包括原地施法、独立命中特效和柯莱不同技能的动作顺序。 */
 function checkDreamlandGuardActions(): void {
-    const { rows } = GameConfig.instance.getFileByPath("config/buff") as {
+    const { rows } = ProjectConfigStore.instance.getFileByPath("config/buff") as {
         rows: Parameters<typeof BattleAttackUtils.legacyActions>[0][];
     };
     const guards = [
@@ -1036,7 +1036,7 @@ function checkDreamlandGuardActions(): void {
 
 /** 用原配置确认女神空动作可准备音效，且仍拒绝其他空动作的未知音效。 */
 function checkGoddessCastSounds(): void {
-    const { rows } = GameConfig.instance.getFileByPath("config/buff") as {
+    const { rows } = ProjectConfigStore.instance.getFileByPath("config/buff") as {
         rows: Parameters<typeof BattleAttackUtils.legacyActions>[0][];
     };
     const firstIds = [9011601, 9021501, 9031501, 9041401, 9051501];

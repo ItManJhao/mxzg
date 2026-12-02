@@ -33,10 +33,10 @@ for (const file of files(assets).filter(file => file.endsWith('.prefab'))) {
     prefabIds[relative] = JSON.parse(fs.readFileSync(file + '.meta', 'utf8')).uuid;
 }
 // UUID 索引随 Prefab 改名重建，其他导出的入口常量由既有文件保留。
-const catalogFile = path.join(root, 'client/assets/scripts/config/PrefabCatalog.ts');
+const catalogFile = path.join(root, 'client/assets/scripts/game/config/PrefabCatalog.ts');
 let catalog = fs.readFileSync(catalogFile, 'utf8');
 catalog = catalog.replace(/export const PREFAB_UUID[^=]*=\s*\{[\s\S]*?\n\};/, 'export const PREFAB_UUID: Readonly<Record<string, string>> = ' + JSON.stringify(Object.fromEntries(Object.entries(prefabIds).sort()), null, 2) + ';');
-write('client/assets/scripts/config/PrefabCatalog.ts', catalog);
+write('client/assets/scripts/game/config/PrefabCatalog.ts', catalog);
 console.log("预制体索引验证：" + Object.keys(prefabIds).length + " Prefab；不生成资源名称清单");
 
 // GM 等新增资源登记后同步运行时准入清单；只生成索引，不删除资源。
@@ -45,4 +45,4 @@ const plannedPaths = [...new Set(prefabPlan.groups.flatMap(group => group.names.
     const file = resolveAssetPath(group.directory + '/' + name + '.prefab', { current: true });
     return path.relative(assets, file).split(path.sep).join('/').replace(/\.prefab$/, '');
 })))].sort();
-write('client/assets/scripts/config/PrefabPlanUtils.ts', '/** 由tools/prefab-plan.json和generate_resources.cjs生成的Prefab准入查询，不手工修改。 */\nconst paths = new Set<string>([\n' + plannedPaths.map(value => '    ' + JSON.stringify(value)).join(',\n') + '\n]);\n\n/** 当前阶段允许加载的Prefab地址查询，不表示玩法全部开放。 */\nexport class PrefabPlanUtils {\n    private constructor() { }\n\n    /** 地址存在于当前生成计划时返回true，供统一加载器拒绝退役页面。 */\n    public static prefabInPlan(assetPath: string): boolean {\n        return paths.has(assetPath);\n    }\n}\n');
+write('client/assets/scripts/game/config/PrefabPlanUtils.ts', '/** 由tools/prefab-plan.json和generate_resources.cjs生成的Prefab准入查询，不手工修改。 */\nconst paths = new Set<string>([\n' + plannedPaths.map(value => '    ' + JSON.stringify(value)).join(',\n') + '\n]);\n\n/** 当前阶段允许加载的Prefab地址查询，不表示玩法全部开放。 */\nexport class PrefabPlanUtils {\n    private constructor() { }\n\n    /** 地址存在于当前生成计划时返回true，供统一加载器拒绝退役页面。 */\n    public static prefabInPlan(assetPath: string): boolean {\n        return paths.has(assetPath);\n    }\n}\n');

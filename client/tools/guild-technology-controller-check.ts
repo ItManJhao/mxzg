@@ -3,9 +3,9 @@ import { strict as assert } from "node:assert";
 import type { AccountOperations } from "../assets/scripts/features/account/AccountOperations";
 import { GuildTechnologyController } from "../assets/scripts/features/guild/GuildTechnologyController";
 import { GuildTechnologyModel } from "../assets/scripts/features/guild/GuildTechnologyModel";
-import { UIManager } from "../assets/scripts/framework/ui/UIManager";
-import { SocketFailure } from "../assets/scripts/platform/GameSocketClient";
-import { Protocol, type AuthenticatedGameProtocol, type GuildTechnologyState } from "../assets/scripts/platform/Protocol";
+import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
+import { SocketFailure } from "../assets/scripts/kernel/network/GlobalSocket";
+import { Protocol, type AuthenticatedGameProtocol, type GuildTechnologyState } from "../assets/scripts/game/protocol/Protocol";
 
 /** 构造首次战士点亮前后的四职业整树。 */
 function snapshot(step: number): GuildTechnologyState {
@@ -38,8 +38,8 @@ function run(): void {
         },
     };
     const toasts: string[] = [];
-    const originalToast = UIManager.instance.toast;
-    UIManager.instance.toast = text => { toasts.push(text); };
+    const originalToast = GlobalUI.instance.toast;
+    GlobalUI.instance.toast = text => { toasts.push(text); };
     try {
         controller.configure(operations as AccountOperations);
         controller.initialize();
@@ -68,7 +68,7 @@ function run(): void {
         assert.equal(requests.shift()?.name, Protocol.GUILD_TECHNOLOGY_INFO);
     } finally {
         controller.dispose();
-        UIManager.instance.toast = originalToast;
+        GlobalUI.instance.toast = originalToast;
     }
 }
 

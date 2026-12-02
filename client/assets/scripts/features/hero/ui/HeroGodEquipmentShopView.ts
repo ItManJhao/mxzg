@@ -4,13 +4,13 @@
  */
 import type { MarketOffer } from "../../market/data/MarketModelData";
 import { _decorator, Button, Label, Node, UITransform } from "cc";
-import { DurationUtils } from "../../../core/DurationUtils";
-import { ServerClock } from "../../../core/ServerClock";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
+import { GlobalTimeUtils } from "../../../kernel/core/GlobalTimeUtils";
+import { GlobalClock } from "../../../kernel/core/GlobalClock";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { BagModel } from "../../bag/BagModel";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagEvent } from "../../bag/utils/BagEvent";
@@ -98,7 +98,7 @@ export class HeroGodEquipmentShopView extends BaseView<void> {
         if (!state || !config || !product) {
             return null;
         }
-        const reset = HeroGodEquipmentCatalogUtils.resetAt(state, ServerClock.instance.nowSeconds());
+        const reset = HeroGodEquipmentCatalogUtils.resetAt(state, GlobalClock.instance.nowSeconds());
         const purchased = reset === state.resetAt ? state.purchases.find(item => item.productId === productId)?.purchased : 0;
         return HeroGodEquipmentCatalogUtils.offer(product, config.currency, purchased ?? 0);
     }
@@ -111,7 +111,7 @@ export class HeroGodEquipmentShopView extends BaseView<void> {
             this.shelf!.list.clear();
             return;
         }
-        const now = ServerClock.instance.nowSeconds();
+        const now = GlobalClock.instance.nowSeconds();
         this.visibleReset = HeroGodEquipmentCatalogUtils.resetAt(state, now);
         this.currencyLabel!.string = String(BagModel.instance.quantity(config.currency));
         const current: MarketOffer[] = [];
@@ -135,19 +135,19 @@ export class HeroGodEquipmentShopView extends BaseView<void> {
     /** 打开商品配置说明，兑换结果所得品质仍由服务器独立抽取。 */
     private showItem(offer: MarketOffer): void {
         const face = BagItemCatalog.face(offer.itemId, offer.quantity);
-        void UIManager.instance.openChild(this, BagInfoView, { source: "description", face })
-            .catch(() => { /* 开窗异常由 UIManager 统一反馈。 */ });
+        void GlobalUI.instance.openChild(this, BagInfoView, { source: "description", face })
+            .catch(() => { /* 开窗异常由 GlobalUI 统一反馈。 */ });
     }
 
     /** 购买确认复用旧商品数量弹窗，报价过期或余额变化时重新校验。 */
     private confirmPurchase(offer: MarketOffer): void {
         const resetAt = this.visibleReset;
         if (HeroGodEquipmentCatalogUtils.maximum(offer, BagModel.instance.quantity(offer.costItemId)) <= 0) {
-            UIManager.instance.toast("神装碎片不足");
+            GlobalUI.instance.toast("神装碎片不足");
             return;
         }
         const controller = HeroGodEquipmentController.instance;
-        void UIManager.instance.openChild(this, MarketBuyView, {
+        void GlobalUI.instance.openChild(this, MarketBuyView, {
             offer,
             refreshOn: [HeroEvent.GodEquipmentUpdated, HeroRosterEvent.Updated],
             read: () => {
@@ -162,13 +162,13 @@ export class HeroGodEquipmentShopView extends BaseView<void> {
                 };
             },
             buy: quantity => controller.buy(offer.productId, quantity, resetAt),
-        }).catch(() => { /* 开窗异常由 UIManager 统一反馈。 */ });
+        }).catch(() => { /* 开窗异常由 GlobalUI 统一反馈。 */ });
     }
 
     /** 通过统一服务器时钟更新每日限购倒计时，跨日当秒重绘。 */
     private tick(): void {
         const state = HeroRosterModel.instance.snapshot.godEquipment?.shop;
-        const now = ServerClock.instance.nowSeconds();
+        const now = GlobalClock.instance.nowSeconds();
         if (state && HeroGodEquipmentCatalogUtils.resetAt(state, now) !== this.visibleReset) {
             this.render();
             return;
@@ -183,6 +183,6 @@ export class HeroGodEquipmentShopView extends BaseView<void> {
             return;
         }
         const remain = Math.max(0, this.visibleReset - now);
-        this.resetLabel!.string = `${DurationUtils.formatHoursMinutesSeconds(remain)} 后刷新`;
+        this.resetLabel!.string = `${GlobalTimeUtils.formatHoursMinutesSeconds(remain)} 后刷新`;
     }
 }

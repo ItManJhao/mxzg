@@ -2,11 +2,11 @@
  * 英雄宝石的认证请求和完成提示。提交后由现有英雄名册和背包快照刷新已镶状态。
  * 只持有待回包按钮状态，账号通道负责连接隔离和已有回包关联。
  */
-import { BaseController } from "../../framework/BaseController";
-import { EventDispatcher } from "../../framework/EventDispatcher";
-import { UIManager } from "../../framework/ui/UIManager";
-import { Protocol, type ProtocolName } from "../../platform/Protocol";
-import { ProtocolRouter } from "../../platform/ProtocolRouter";
+import { BaseController } from "../../kernel/framework/BaseController";
+import { GlobalEvent } from "../../kernel/framework/GlobalEvent";
+import { GlobalUI } from "../../kernel/framework/ui/GlobalUI";
+import { Protocol, type ProtocolName } from "../../game/protocol/Protocol";
+import { ProtocolRouter } from "../../game/protocol/ProtocolRouter";
 import type { AccountOperations } from "../account/AccountOperations";
 import { BagItemCatalog } from "../bag/utils/BagItemCatalog";
 import type { JewelRequest, JewelReceipt } from "./data/HeroControllerData";
@@ -87,11 +87,11 @@ export class HeroJewelController extends BaseController {
             return;
         }
         this.waiting = true;
-        EventDispatcher.instance.emit(HeroEvent.JewelUpdated, undefined);
+        GlobalEvent.instance.emit(HeroEvent.JewelUpdated, undefined);
         this.operations.send(this, Protocol.HERO_JEWEL_CHANGE, request, error => {
             this.waiting = false;
-            EventDispatcher.instance.emit(HeroEvent.JewelUpdated, undefined);
-            UIManager.instance.toast(error instanceof Error ? error.message : "宝石操作失败");
+            GlobalEvent.instance.emit(HeroEvent.JewelUpdated, undefined);
+            GlobalUI.instance.toast(error instanceof Error ? error.message : "宝石操作失败");
         }, value => {
             if (Object.entries(request).some(([key, expected]) => Reflect.get(value as object, key) !== expected)) {
                 throw new Error("宝石回包与本次操作不符");
@@ -102,18 +102,18 @@ export class HeroJewelController extends BaseController {
     /** 显示实际结果，重复请求或库存变化从新版快照恢复。 */
     private onChanged(receipt: JewelReceipt): void {
         this.waiting = false;
-        EventDispatcher.instance.emit(HeroEvent.JewelUpdated, receipt);
+        GlobalEvent.instance.emit(HeroEvent.JewelUpdated, receipt);
         const combining = receipt.action === "COMBINE" || receipt.action === "COMBINE_ALL";
         if (!receipt.changed) {
-            UIManager.instance.toast(combining ? "没有可合成的宝石" : "当前宝石无需调整");
+            GlobalUI.instance.toast(combining ? "没有可合成的宝石" : "当前宝石无需调整");
             return;
         }
         if (combining) {
             const summary = receipt.rewards.map(item =>
                 `${BagItemCatalog.face(item.itemId, item.quantity).title}×${item.quantity}`).join("、");
-            UIManager.instance.toast(`合成获得 ${summary}`);
+            GlobalUI.instance.toast(`合成获得 ${summary}`);
             return;
         }
-        UIManager.instance.toast(receipt.action === "EQUIP" || receipt.action === "EQUIP_ALL" ? "宝石已镶嵌" : "宝石已卸下");
+        GlobalUI.instance.toast(receipt.action === "EQUIP" || receipt.action === "EQUIP_ALL" ? "宝石已镶嵌" : "宝石已卸下");
     }
 }

@@ -1,12 +1,12 @@
-/** 背包无状态显示投影：按当前条目直接查询GameConfig，生成分类、文案与图标。
- * 配置索引只由GameConfig维护；页面不再创建Catalog或复制整表，不保存角色库存或发起资源加载。
+/** 背包无状态显示投影：按当前条目直接查询ProjectConfigStore，生成分类、文案与图标。
+ * 配置索引只由ProjectConfigStore维护；页面不再创建Catalog或复制整表，不保存角色库存或发起资源加载。
  */
 import type { BagSpiritDetail } from "../data/BagUtilityData";
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig } from "../../../config/GConfig";
-import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
-import { GameLog } from "../../../core/GameLog";
-import type { ItemRow } from "../../../config/GConfig";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
+import { GlobalLog } from "../../../kernel/core/GlobalLog";
+import type { ItemRow } from "../../../game/config/GlobalConfig";
 import type { BagTabKind } from "../data/BagTabKind";
 import type { BagItemData, BagItemDisplayData, BagListItem, BagSpiritItem, BagTimedItem } from "../data/BagItemData";
 import { ItemDetailUtils } from "./ItemDetailUtils";
@@ -39,27 +39,27 @@ export class BagItemCatalog {
      * 其他分类需要各自的实例/装备数据，暂保留原顺序，不能套用道具规则。
      */
     public static sortForTab<T extends BagItemData>(items: readonly T[], tab: BagTabKind,
-        config = GameConfig.instance): readonly T[] {
+        config = ProjectConfigStore.instance): readonly T[] {
         if (tab !== "item") {
             return items;
         }
-        return items.map((item, index) => ({ item, index, weight: config.getConfig(GConfig.Item, item.itemId)?.sort ?? 0 }))
+        return items.map((item, index) => ({ item, index, weight: config.getConfig(GlobalConfig.Item, item.itemId)?.sort ?? 0 }))
             .sort((a, b) => b.weight - a.weight || a.index - b.index)
             .map(entry => entry.item);
     }
 
     /** 合并显示投影而非库存：期限与精灵每件一格，精灵只放精灵页，已过期只隐藏不删除Model。 */
     public static list(items: readonly BagItemData[], timedItems: readonly BagTimedItem[], tab: BagTabKind, now: number | null,
-        spiritItems: readonly BagSpiritItem[] = [], config = GameConfig.instance): readonly BagListItem[] {
+        spiritItems: readonly BagSpiritItem[] = [], config = ProjectConfigStore.instance): readonly BagListItem[] {
         const rows: BagListItem[] = items.filter(item => {
-            const row = config.getConfig(GConfig.Item, item.itemId);
+            const row = config.getConfig(GlobalConfig.Item, item.itemId);
             return row?.place !== 0 && this.category(row?.place) === tab;
         }).map(item => ({ ...item, key: "stack:" + (item.instanceId || item.itemId) }));
         if (tab === "item" && now !== null) {
             for (const item of timedItems) {
-                const rule = config.getConfig(GConfig.TimeLimitItem, item.itemId);
+                const rule = config.getConfig(GlobalConfig.TimeLimitItem, item.itemId);
                 if (!rule || !Number.isSafeInteger(rule.valid_time) || rule.valid_time <= 0
-                    || !config.getConfig(GConfig.Item, item.itemId)) {
+                    || !config.getConfig(GlobalConfig.Item, item.itemId)) {
                     throw new Error("期限道具缺少有效配置：" + item.itemId);
                 }
                 if (item.expiresAtSeconds > now) {
@@ -78,14 +78,14 @@ export class BagItemCatalog {
     }
 
     /** 从真实实例定位同源特性和精确等级技能，供专用详情分区展示；缺配置保留实例并明确提示。 */
-    public static spiritDetail(spirit: BagSpiritItem, config = GameConfig.instance): BagSpiritDetail {
+    public static spiritDetail(spirit: BagSpiritItem, config = ProjectConfigStore.instance): BagSpiritDetail {
         const face = this.face(spirit.itemId, 1, config);
-        const display = config.getConfig(GConfig.SpiritDisplay, spirit.itemId);
+        const display = config.getConfig(GlobalConfig.SpiritDisplay, spirit.itemId);
         const ability = display?.abilities.find(row => row.id === spirit.abilityId);
         const assigned = spirit.skills[0];
         const skill = display?.skills.find(row => row.skillId === assigned.skillId && row.level === assigned.level);
         if (!ability || !skill) {
-            GameLog.shared.warnOnce("MODULE", "BagItemCatalog", "SPIRIT_DISPLAY_MISSING:" + spirit.itemId + ":"
+            GlobalLog.shared.warnOnce("MODULE", "BagItemCatalog", "SPIRIT_DISPLAY_MISSING:" + spirit.itemId + ":"
                 + spirit.abilityId + ":" + assigned.skillId + ":" + assigned.level,
             "精灵显示配置缺失：itemId=" + spirit.itemId + "，abilityId=" + spirit.abilityId
                 + "，skillId=" + assigned.skillId + "，level=" + assigned.level + "；保留真实实例，只显示缺失提示");
@@ -104,7 +104,7 @@ export class BagItemCatalog {
     }
 
     /** 为只读文本用途复用同一精灵投影；实际库存入口由SpiritInfoView展示，不另维护技能映射。 */
-    public static spiritFace(spirit: BagSpiritItem, config = GameConfig.instance): BagItemDisplayData {
+    public static spiritFace(spirit: BagSpiritItem, config = ProjectConfigStore.instance): BagItemDisplayData {
         const detail = this.spiritDetail(spirit, config);
         const body = "特性：" + detail.attributeName + "+" + detail.attributeValue + "\n"
             + detail.skillName + " Lv." + spirit.skills[0].level + "：" + detail.skillDescription;
@@ -121,16 +121,16 @@ export class BagItemCatalog {
     }
 
     /** 按place决定分类、按mode附加碎片外观；数量语义由格子所属入口控制，缺图使用已有占位图。 */
-    public static face(id: number, quantity: number, config = GameConfig.instance): BagItemDisplayData {
-        const row = config.getConfig(GConfig.Item, id);
+    public static face(id: number, quantity: number, config = ProjectConfigStore.instance): BagItemDisplayData {
+        const row = config.getConfig(GlobalConfig.Item, id);
         const place = row?.place;
         const category = this.category(place);
         const name = row?.name === undefined ? "未知道具（" + id + "）"
-            : config.getConfig(GConfig.Language, Number(row.name))?.value || "未知道具（" + id + "）";
+            : config.getConfig(GlobalConfig.Language, Number(row.name))?.value || "未知道具（" + id + "）";
         const icon = BagItemCatalog.iconSource(row) || GameAssetPathUtils.ui("common", "backpack_spr-default");
         const rare = typeof row?.rare_mark === "number" ? Math.min(6, Math.max(0, row.rare_mark)) : 0;
         const originalDescription = row?.content === undefined ? "道具说明尚未配置"
-            : config.getConfig(GConfig.Language, Number(row.content))?.value || "道具说明尚未配置";
+            : config.getConfig(GlobalConfig.Language, Number(row.content))?.value || "道具说明尚未配置";
         const description = BagItemCatalog.plainText(originalDescription);
         const shard = row ? ItemDetailUtils.piece(row) : null;
         return {

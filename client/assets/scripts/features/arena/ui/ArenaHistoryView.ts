@@ -1,10 +1,10 @@
 /** 原竞技场战报弹窗。列表来自当前已认证竞技场状态，重播只读取冻结结果。 */
 import type { ArenaHistoryData } from "../data/ArenaModelData";
 import { _decorator, Button, UITransform } from "cc";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { ArenaController } from "../ArenaController";
 import { ArenaModel } from "../ArenaModel";
 import { ArenaEntryCell } from "./ArenaEntryCell";

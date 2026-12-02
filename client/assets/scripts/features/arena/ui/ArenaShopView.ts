@@ -2,13 +2,13 @@
 import type { MarketOffer } from "../../market/data/MarketModelData";
 import type { ArenaShopOffer } from "../data/ArenaModelData";
 import { _decorator, Button, Label, Node, UITransform } from "cc";
-import { DurationUtils } from "../../../core/DurationUtils";
-import { ServerClock } from "../../../core/ServerClock";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
+import { GlobalTimeUtils } from "../../../kernel/core/GlobalTimeUtils";
+import { GlobalClock } from "../../../kernel/core/GlobalClock";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { BagModel } from "../../bag/BagModel";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagEvent } from "../../bag/utils/BagEvent";
@@ -88,13 +88,13 @@ export class ArenaShopView extends BaseView {
     /** 用服务端时钟展示周刷新倒计时，未同步时显示占位，到期后查询新货架。 */
     private tick(): void {
         const shop = ArenaModel.instance.shop;
-        const now = ServerClock.instance.nowSeconds();
+        const now = GlobalClock.instance.nowSeconds();
         if (!shop || now === null) {
             this._reset!.string = "周刷新 --:--:--";
             return;
         }
         const left = Math.max(0, shop.refreshAt - now);
-        this._reset!.string = `周刷新 ${DurationUtils.formatHoursMinutesSeconds(left)}`;
+        this._reset!.string = `周刷新 ${GlobalTimeUtils.formatHoursMinutesSeconds(left)}`;
         if (!left && shop.refreshAt !== this.requestedReset) {
             this.requestedReset = shop.refreshAt;
             ArenaController.instance.openShop();
@@ -107,7 +107,7 @@ export class ArenaShopView extends BaseView {
         const offer = this.toMarketOffer(row);
         if (shop) {
             node.getComponent(ArenaShopCell)?.render(offer, ArenaController.instance.busy, () => {
-                void UIManager.instance.openChild(this, BagInfoView, {
+                void GlobalUI.instance.openChild(this, BagInfoView, {
                     source: "description", face: BagItemCatalog.face(offer.itemId, offer.quantity),
                 }).catch(error => this.reportOpen(error));
             }, () => this.confirm(row.id, offer, shop.refreshAt));
@@ -117,15 +117,15 @@ export class ArenaShopView extends BaseView {
     /** 数量窗核对同一自然周的商品、余额和购买限额。 */
     private confirm(offerId: number, offer: MarketOffer, refreshAt: number): void {
         if (this.maximum(offer) < 1) {
-            UIManager.instance.toast("竞技币不足或已达到限购");
+            GlobalUI.instance.toast("竞技币不足或已达到限购");
             return;
         }
-        void UIManager.instance.openChild(this, MarketBuyView, {
+        void GlobalUI.instance.openChild(this, MarketBuyView, {
             offer,
             refreshOn: [ArenaEvent.Updated],
             read: () => {
                 const shop = ArenaModel.instance.shop;
-                const now = ServerClock.instance.nowSeconds();
+                const now = GlobalClock.instance.nowSeconds();
                 const current = shop?.offers.find(row => row.id === offerId);
                 if (!current || shop?.refreshAt !== refreshAt || (now !== null && now >= refreshAt)) {
                     return null;
@@ -152,8 +152,8 @@ export class ArenaShopView extends BaseView {
 
     /** 子窗被取消或已由框架报告时不重复提示。 */
     private reportOpen(error: unknown): void {
-        if (!UIManager.isOpenCancelled(error) && !UIManager.isFailureReported(error)) {
-            UIManager.instance.toast("竞技商店操作窗口打开失败");
+        if (!GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) {
+            GlobalUI.instance.toast("竞技商店操作窗口打开失败");
         }
     }
 }

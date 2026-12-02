@@ -3,7 +3,7 @@ export const GoddessEvent = {
     Updated: "goddess.updated",
 } as const;
 
-declare module "../../../framework/EventDispatcher" {
+declare module "../../../kernel/framework/GlobalEvent" {
     interface EventPayloads {
         [GoddessEvent.Updated]: undefined;
     }

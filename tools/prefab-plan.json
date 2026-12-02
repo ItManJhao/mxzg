@@ -6,7 +6,7 @@
       "phases": [
         "当前已实现"
       ],
-      "reason": "当前已实现View、Remake场景及动态启动/战场入口的序列化依赖闭包",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
       "names": [
         "BagInfoView",
         "BagTabView",
@@ -21,7 +21,7 @@
       "phases": [
         "当前已实现"
       ],
-      "reason": "当前已实现View、Remake场景及动态启动/战场入口的序列化依赖闭包",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
       "names": [
         "BattleDetailCell",
         "BattleDetailLayer",
@@ -43,7 +43,7 @@
       "phases": [
         "当前已实现"
       ],
-      "reason": "当前已实现View、Remake场景及动态启动/战场入口的序列化依赖闭包",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
       "names": [
         "LoadingLayer"
       ]
@@ -193,7 +193,7 @@
       "phases": [
         "当前已实现"
       ],
-      "reason": "当前已实现View、Remake场景及动态启动/战场入口的序列化依赖闭包",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
       "names": [
         "GmBattleView",
         "GmGrantView",
@@ -207,7 +207,7 @@
       "phases": [
         "当前已实现"
       ],
-      "reason": "当前已实现View、Remake场景及动态启动/战场入口的序列化依赖闭包",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
       "names": [
         "FirstSummonView",
         "FormationElementCellView",
@@ -245,11 +245,11 @@
       "phases": [
         "当前已实现"
       ],
-      "reason": "当前已实现View、Remake场景及动态启动/战场入口的序列化依赖闭包",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
       "names": [
         "CityChromeView",
         "CityHubView",
-        "RemakeHomeView"
+        "HomeView"
       ]
     },
     {

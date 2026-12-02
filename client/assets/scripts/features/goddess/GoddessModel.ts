@@ -1,6 +1,6 @@
 /** 当前角色的持有女神和培养报价，由协议控制器更新，换号时失效。 */
-import { BaseModel } from "../../framework/BaseModel";
-import type { GoddessState } from "../../platform/Protocol";
+import { BaseModel } from "../../kernel/framework/BaseModel";
+import type { GoddessState } from "../../game/protocol/Protocol";
 
 export class GoddessModel extends BaseModel {
     /** 应用装配及各女神窗口共享的唯一快照。 */

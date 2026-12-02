@@ -2,17 +2,17 @@
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { Asset, JsonAsset, Prefab, assetManager, resources } from "cc";
-import { ApplicationResources } from "../assets/scripts/app/remake/ApplicationResources";
-import { LOADING_PLAN } from "../assets/scripts/app/remake/LoadingPlan";
-import { ResourceDescriptor } from "../assets/scripts/framework/assets/ResourceTypes";
-import { ResourceAssetsUtils } from "../assets/scripts/framework/assets/ResourceAssetsUtils";
-import { PrefabLoader } from "../assets/scripts/framework/assets/PrefabLoader";
-import { GConfig } from "../assets/scripts/config/GConfig";
-import { GameConfig } from "../assets/scripts/config/GameConfig";
-import { CityNavigationUtils } from "../assets/scripts/config/CityNavigationUtils";
-import { BaseView } from "../assets/scripts/framework/ui/BaseView";
-import { UIRegistry } from "../assets/scripts/framework/ui/UIRegistry";
-import { UILayer } from "../assets/scripts/framework/ui/UILayer";
+import { ApplicationResources } from "../assets/scripts/game/app/ApplicationResources";
+import { LOADING_PLAN } from "../assets/scripts/game/app/LoadingPlan";
+import { ResourceDescriptor } from "../assets/scripts/kernel/framework/assets/ResourceTypes";
+import { ResourceAssetsUtils } from "../assets/scripts/kernel/framework/assets/ResourceAssetsUtils";
+import { PrefabLoader } from "../assets/scripts/kernel/framework/assets/PrefabLoader";
+import { GlobalConfig } from "../assets/scripts/game/config/GlobalConfig";
+import { ProjectConfigStore } from "../assets/scripts/game/config/ProjectConfigStore";
+import { CityNavigationUtils } from "../assets/scripts/game/config/CityNavigationUtils";
+import { BaseView } from "../assets/scripts/kernel/framework/ui/BaseView";
+import { UIRegistry } from "../assets/scripts/kernel/framework/ui/UIRegistry";
+import { UILayer } from "../assets/scripts/kernel/framework/ui/UILayer";
 
 /** 仅离线测试解析源文件位置，运行时始终按原Bundle名加载。 */
 const { resolveBundleFile } = require(process.cwd() + "/tools/bundle-paths.cjs") as {
@@ -81,20 +81,20 @@ async function main(): Promise<void> {
         nativeMissing = false;
         await scope.load(raw);
         const rawLanguage = ResourceAssetsUtils.describe("config", "language", "JsonAsset");
-        assert.equal(GameConfig.instance.status(GConfig.Language).state, "unloaded");
+        assert.equal(ProjectConfigStore.instance.status(GlobalConfig.Language).state, "unloaded");
         LOADING_PLAN.login = [rawLanguage];
         await app.prepareStage("login", () => {}, () => true);
-        assert.equal(GameConfig.instance.status(GConfig.Language).state, "unloaded",
+        assert.equal(ProjectConfigStore.instance.status(GlobalConfig.Language).state, "unloaded",
             "原始JSON资源准备不隐式安装配置");
-        LOADING_PLAN.login = [{ config: GConfig.Language }];
+        LOADING_PLAN.login = [{ config: GlobalConfig.Language }];
         await app.prepareStage("login", () => {}, () => true);
-        assert.equal(GameConfig.instance.status(GConfig.Language).state, "ready",
+        assert.equal(ProjectConfigStore.instance.status(GlobalConfig.Language).state, "ready",
             "先准备同路径JsonAsset不能让后续配置提交被提前跳过");
-        assert(GameConfig.instance.getConfig(GConfig.Language).length > 0);
+        assert(ProjectConfigStore.instance.getConfig(GlobalConfig.Language).length > 0);
         assert.equal(requests.filter(value => value === "config:language").length, 1,
             "完成语义分开仍复用资源池，只下载同一张启动源一次");
         LOADING_PLAN.enterGame = [{ page: PlannedPage }, { bundle: spine.bundle, path: spine.loadPath, type: spine.type }];
-        LOADING_PLAN.background = [bag, detail, icon, uuid, { config: GConfig.Language }];
+        LOADING_PLAN.background = [bag, detail, icon, uuid, { config: GlobalConfig.Language }];
         const ratios: number[] = [];
         const pending = app.prepareStage("enterGame", (_label, ratio) => ratios.push(ratio), () => true);
         for (let i = 0; i < 20; i++) { await Promise.resolve(); }
@@ -152,7 +152,7 @@ async function main(): Promise<void> {
     await demand.load(deferredImage);
     assert(requests.includes(deferredImage.bundle + ":" + deferredImage.loadPath), "未配置资源仍可在实际使用时加载");
     demand.dispose();
-    await GameConfig.instance.prepare([GConfig.OpenCondition]);
+    await ProjectConfigStore.instance.prepare([GlobalConfig.OpenCondition]);
     const dungeonLevel = CityNavigationUtils.bottomGate("dungeon")!.level;
     const guildLevel = CityNavigationUtils.bottomGate("clan")!.level;
     const beforeBasePages = requests.length;

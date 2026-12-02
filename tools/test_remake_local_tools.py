@@ -32,7 +32,7 @@ class StaticPreviewTest(unittest.TestCase):
         self.parent = Path(self.temp.name)
         self.directory = self.parent / "build"
         self.directory.mkdir()
-        self.build = {"application": "mxzg-remake-h5", "entryScene": "db://assets/scenes/Remake.scene",
+        self.build = {"application": "mxzg-remake-h5", "entryScene": "db://assets/scenes/MainScene.scene",
                       "builtAt": "test"}
         (self.directory / "mxzg-build.json").write_text(json.dumps(self.build))
         (self.directory / "index.html").write_text("<html>Remake</html>")
@@ -40,7 +40,7 @@ class StaticPreviewTest(unittest.TestCase):
         (self.directory / "src").mkdir()
         bundles = ["main", "bootstrap", "home"]
         (self.directory / "src/settings.json").write_text(json.dumps({
-            "launch": {"launchScene": "db://assets/scenes/Remake.scene"},
+            "launch": {"launchScene": "db://assets/scenes/MainScene.scene"},
             "assets": {"projectBundles": bundles, "remoteBundles": ["home"],
                        "preloadBundles": [{"bundle": "main"}, {"bundle": "bootstrap"}]}}))
         for name in bundles:
@@ -77,10 +77,12 @@ class StaticPreviewTest(unittest.TestCase):
 
     def test_latest_entry_is_required(self):
         self.assertEqual(read_build(self.directory), self.build)
-        self.build["entryScene"] = "db://assets/scenes/legacy/Boot.scene"
-        (self.directory / "mxzg-build.json").write_text(json.dumps(self.build))
-        with self.assertRaises(ValueError):
-            read_build(self.directory)
+        for retired in ("Remake.scene", "legacy/Boot.scene"):
+            with self.subTest(retired=retired):
+                self.build["entryScene"] = "db://assets/scenes/" + retired
+                (self.directory / "mxzg-build.json").write_text(json.dumps(self.build))
+                with self.assertRaises(ValueError):
+                    read_build(self.directory)
 
     def test_index_and_identity_have_no_cache(self):
         with urlopen(self.base + "/") as response:

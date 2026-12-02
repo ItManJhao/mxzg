@@ -1,9 +1,9 @@
 /** 共用账号认证通道，发送当前角色的游戏请求并隔离旧会话回包。 */
-import { RequestIdUtils } from "../../core/RequestIdUtils";
-import type { GameFrame } from "../../platform/GameProtocolCodecUtils";
-import type { GameSocketClient } from "../../platform/GameSocketClient";
-import type { AuthenticatedGameProtocol } from "../../platform/Protocol";
-import { ProtocolRouter, type ProtocolReceiver } from "../../platform/ProtocolRouter";
+import { RequestIdUtils } from "../../kernel/core/RequestIdUtils";
+import type { GameFrame } from "../../game/protocol/GameProtocolCodecUtils";
+import type { GlobalSocket } from "../../kernel/network/GlobalSocket";
+import type { AuthenticatedGameProtocol } from "../../game/protocol/Protocol";
+import { ProtocolRouter, type IProtocolReceiver } from "../../game/protocol/ProtocolRouter";
 import type { AccountController } from "./AccountController";
 
 export class AccountOperations {
@@ -13,7 +13,7 @@ export class AccountOperations {
      */
     public constructor(
         private readonly service: AccountController,
-        private readonly socket: GameSocketClient,
+        private readonly socket: GlobalSocket,
     ) {
     }
 
@@ -32,7 +32,7 @@ export class AccountOperations {
      * @param validate 有额外对应字段的协议可核对本次选择，例如升级的英雄实例。
      */
     public send(
-        receiver: ProtocolReceiver,
+        receiver: IProtocolReceiver,
         name: AuthenticatedGameProtocol,
         fields: object,
         failed: (error: unknown) => void,

@@ -1,13 +1,13 @@
 /** 公会协议入口，提交玩家操作、接收公会状态，并通知当前页面。 */
 import type { GuildChange } from "./data/GuildControllerData";
 import type { GuildDonationState, GuildShopState, GuildState } from "./data/GuildModelData";
-import { BaseController } from "../../framework/BaseController";
-import { SerialRequestGate } from "../../framework/SerialRequestGate";
-import { RedDotManager } from "../../framework/ui/RedDotManager";
-import { UIManager } from "../../framework/ui/UIManager";
-import { SocketFailure } from "../../platform/GameSocketClient";
-import { Protocol, type ProtocolName } from "../../platform/Protocol";
-import { ProtocolRouter } from "../../platform/ProtocolRouter";
+import { BaseController } from "../../kernel/framework/BaseController";
+import { SerialRequestGate } from "../../kernel/framework/SerialRequestGate";
+import { GlobalRedDot } from "../../kernel/framework/ui/GlobalRedDot";
+import { GlobalUI } from "../../kernel/framework/ui/GlobalUI";
+import { SocketFailure } from "../../kernel/network/GlobalSocket";
+import { Protocol, type ProtocolName } from "../../game/protocol/Protocol";
+import { ProtocolRouter } from "../../game/protocol/ProtocolRouter";
 import type { AccountModel } from "../account/AccountModel";
 import type { AccountOperations } from "../account/AccountOperations";
 import { GameRedDotKey } from "../common/utils/GameRedDotKey";
@@ -274,7 +274,7 @@ export class GuildController extends BaseController {
         }
         this.finishFeature(feature);
         if (this.visibleFeatures.has(feature)) {
-            UIManager.instance.toast(error instanceof Error ? error.message : "公会请求失败，请重试");
+            GlobalUI.instance.toast(error instanceof Error ? error.message : "公会请求失败，请重试");
             if (error instanceof SocketFailure && /_RESET$/.test(error.code)) {
                 this.readFeature(feature);
             }
@@ -292,7 +292,7 @@ export class GuildController extends BaseController {
         GuildModel.instance.replaceShop(null);
         GuildModel.instance.replaceDonation(null);
         GuildModel.instance.replaceRanking(null);
-        RedDotManager.instance.set(GameRedDotKey.GUILD_DONATION, false);
+        GlobalRedDot.instance.set(GameRedDotKey.GUILD_DONATION, false);
     }
 
     /** 提交服务端公会状态并反馈已完成的申请、公告编辑或任免，推送只触发刷新。 */
@@ -350,13 +350,13 @@ export class GuildController extends BaseController {
                 this.updateApplicationDot(state);
                 this.finish();
                 if (applied && this.visible) {
-                    UIManager.instance.toast("入会申请已发送");
+                    GlobalUI.instance.toast("入会申请已发送");
                 }
                 if (updatedNotice && this.visible) {
-                    UIManager.instance.toast("公会公告已更新");
+                    GlobalUI.instance.toast("公会公告已更新");
                 }
                 if (updatedDeputy && this.visible) {
-                    UIManager.instance.toast("公会职务已更新");
+                    GlobalUI.instance.toast("公会职务已更新");
                 }
                 if (state.guild && this.visible && !GuildModel.instance.donation) {
                     this.refreshDonation();
@@ -373,7 +373,7 @@ export class GuildController extends BaseController {
             case Protocol.GUILD_DONATION_CLAIM: {
                 const state = data as GuildDonationState;
                 GuildModel.instance.replaceDonation(state);
-                RedDotManager.instance.set(GameRedDotKey.GUILD_DONATION, state.donatedTier === 0
+                GlobalRedDot.instance.set(GameRedDotKey.GUILD_DONATION, state.donatedTier === 0
                     || state.chests.some(chest => !chest.claimed && chest.points <= state.dailyPoints));
                 this.finishFeature("donation");
                 return;
@@ -389,7 +389,7 @@ export class GuildController extends BaseController {
     private updateApplicationDot(state: GuildState | null): void {
         const role = this.account?.snapshot.role;
         const sameGuild = !!state?.guild && role?.guildName === state.guild.name;
-        RedDotManager.instance.set(GameRedDotKey.GUILD_APPLICATIONS,
+        GlobalRedDot.instance.set(GameRedDotKey.GUILD_APPLICATIONS,
             sameGuild && GuildModel.canApprove(state, role?.id) && state.applications.length > 0);
     }
 
@@ -441,7 +441,7 @@ export class GuildController extends BaseController {
     private readonly onFailed = (error: unknown): void => {
         this.finish();
         if (this.visible) {
-            UIManager.instance.toast(error instanceof Error ? error.message : "公会请求失败，请重试");
+            GlobalUI.instance.toast(error instanceof Error ? error.message : "公会请求失败，请重试");
         }
     };
 }

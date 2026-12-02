@@ -1,11 +1,11 @@
 /** 公会目录的创建页签。显式确认输入后更新表单草稿，点击创建才交给公会控制器。 */
 import { _decorator, Button, Color, Component, Label, Sprite } from "cc";
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig } from "../../../config/GConfig";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
-import { ResManager } from "../../../framework/assets/ResManager";
-import type { BaseView } from "../../../framework/ui/BaseView";
-import { UIManager } from "../../../framework/ui/UIManager";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
+import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import type { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
 import type { AccountModel } from "../../account/AccountModel";
 import { GuildController } from "../GuildController";
 import { GuildModel } from "../GuildModel";
@@ -63,7 +63,7 @@ export class GuildCreateView extends Component {
         this.bindButton(this._selectBadge!, () => this.chooseBadge());
         this.bindButton(this._editName!, () => this.editText("name"));
         this.bindButton(this._editDescription!, () => this.editText("description"));
-        this.listeners.push(EventDispatcher.instance.on(GuildEvent.Updated, this, this.render));
+        this.listeners.push(GlobalEvent.instance.on(GuildEvent.Updated, this, this.render));
         if (this.account) {
             this.listeners.push(this.account.subscribe(() => this.render()));
         }
@@ -75,12 +75,12 @@ export class GuildCreateView extends Component {
         for (const stop of this.listeners.splice(0)) {
             stop();
         }
-        ResManager.setSprite(this._badge?.node ?? null, null);
+        GlobalRes.setSprite(this._badge?.node ?? null, null);
     }
 
     /** 刷新建会草稿、旧版提示、报价和徽章，不从回包重置正在填写的内容。 */
     private render(): void {
-        const placeholder = GameConfig.instance.requireConfig(GConfig.Language, 41342).value ?? "";
+        const placeholder = ProjectConfigStore.instance.requireConfig(GlobalConfig.Language, 41342).value ?? "";
         this._nameLabel!.string = this.nameDraft || placeholder;
         this._nameLabel!.color = this.nameDraft ? new Color(122, 71, 45) : new Color(156, 155, 151);
         this._descriptionLabel!.string = this.descriptionDraft ?? this.defaultDescription();
@@ -96,12 +96,12 @@ export class GuildCreateView extends Component {
         this._cost!.color = diamonds !== undefined && diamonds < state.createCostDiamonds
             ? new Color(255, 73, 64) : Color.WHITE;
         this._confirm!.interactable = !GuildController.instance.busy;
-        ResManager.setSprite(this._badge!.node, GuildBadgeUtils.source(this.badgeId));
+        GlobalRes.setSprite(this._badge!.node, GuildBadgeUtils.source(this.badgeId));
     }
 
     /** 返回正式服创建页未编辑时所展示的公会宣言。 */
     private defaultDescription(): string {
-        return GameConfig.instance.requireConfig(GConfig.Language, 41343).value ?? "";
+        return ProjectConfigStore.instance.requireConfig(GlobalConfig.Language, 41343).value ?? "";
     }
 
     /** 由共享输入窗确认名称或宣言；取消不回填，确认也不发公会协议。 */
@@ -112,7 +112,7 @@ export class GuildCreateView extends Component {
         }
         const form = this.node;
         const isName = field === "name";
-        void UIManager.instance.openChild(this.owner, TextInputView, {
+        void GlobalUI.instance.openChild(this.owner, TextInputView, {
             initialValue: isName ? this.nameDraft : this.descriptionDraft ?? this.defaultDescription(),
             maxLength: isName ? state.nameLimit : GuildModel.noticeLimit,
             onConfirm: value => {
@@ -127,7 +127,7 @@ export class GuildCreateView extends Component {
                 this.render();
             },
         }).catch(() => {
-            // 开窗失败已由 UIManager 提示。
+            // 开窗失败已由 GlobalUI 提示。
         });
     }
 
@@ -148,7 +148,7 @@ export class GuildCreateView extends Component {
             return;
         }
         const form = this.node;
-        void UIManager.instance.openChild(this.owner, GuildBadgePickerView, {
+        void GlobalUI.instance.openChild(this.owner, GuildBadgePickerView, {
             onSelect: id => {
                 if (form.isValid && form.activeInHierarchy) {
                     this.badgeId = id;
@@ -156,7 +156,7 @@ export class GuildCreateView extends Component {
                 }
             },
         }).catch(() => {
-            // 开窗失败已由 UIManager 提示。
+            // 开窗失败已由 GlobalUI 提示。
         });
     }
 
@@ -167,12 +167,12 @@ export class GuildCreateView extends Component {
             return;
         }
         if ((this.account?.snapshot.role?.diamonds ?? 0) < state.createCostDiamonds) {
-            UIManager.instance.toast("钻石不足");
+            GlobalUI.instance.toast("钻石不足");
             return;
         }
         const name = this.nameDraft;
         if (!name) {
-            UIManager.instance.toast("请输入公会名称");
+            GlobalUI.instance.toast("请输入公会名称");
             return;
         }
         const limit = state.nameLimit;
@@ -181,7 +181,7 @@ export class GuildCreateView extends Component {
             width += name.charCodeAt(index) <= 255 ? 1 : 2;
         }
         if (width > limit) {
-            UIManager.instance.toast(`公会名称长度上限为 ${limit}，汉字按 2 计`);
+            GlobalUI.instance.toast(`公会名称长度上限为 ${limit}，汉字按 2 计`);
             return;
         }
         const description = this.descriptionDraft ?? "";

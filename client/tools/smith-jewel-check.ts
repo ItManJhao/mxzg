@@ -1,15 +1,15 @@
 /** 使用真实宝石表验证铁匠铺素材槽、连锁净产物及预览版本的二进制往返。 */
 import { strict as assert } from "node:assert";
-import { GameConfig } from "../assets/scripts/config/GameConfig";
+import { ProjectConfigStore } from "../assets/scripts/game/config/ProjectConfigStore";
 import { HeroJewelUtils } from "../assets/scripts/features/hero/utils/HeroJewelUtils";
 import { SmithJewelUtils } from "../assets/scripts/features/smith/utils/SmithJewelUtils";
-import { GameProtocolCodecUtils, type GameFrame } from "../assets/scripts/platform/GameProtocolCodecUtils";
-import { Protocol } from "../assets/scripts/platform/Protocol";
+import { GameProtocolCodecUtils, type GameFrame } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
+import { Protocol } from "../assets/scripts/game/protocol/Protocol";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
 
 /** 校验一键预览与 Java 的同槽递增顺序，并核对旧客户端仍能省略预览版本。 */
 async function main(): Promise<void> {
-    const config = await ConfigFixtureUtils.installReal(new GameConfig());
+    const config = await ConfigFixtureUtils.installReal(new ProjectConfigStore());
     const recipes = SmithJewelUtils.recipes(2, config);
     assert.equal(recipes.length, 8);
     assert.equal(recipes[0].itemId, 1021002);

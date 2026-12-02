@@ -8,7 +8,7 @@
 
 ## 页面和资源：人工修改入口
 
-页面地址、层级、缓存和模态在BagView、BagInfoView、EquipmentInfoView、SpiritInfoView各自@UIRegistry.view定义，UIManager通过统一加载器取得Prefab，不在ApplicationPages再登记地址或注入资源包装。配置包由应用登录后统一安装，页面不再声明配置prepare；确有美术资源或装配前置仍按原生命周期处理。LoadingPlan仅决定提前准备哪些资源；预载Prefab不执行页面prepare、不创建页面。BagDefinition、BagPagesUtils、BagResourcesUtils均已移除。
+页面地址、层级、缓存和模态在BagView、BagInfoView、EquipmentInfoView、SpiritInfoView各自@UIRegistry.view定义，GlobalUI通过统一加载器取得Prefab，不在ApplicationPages再登记地址或注入资源包装。配置包由应用登录后统一安装，页面不再声明配置prepare；确有美术资源或装配前置仍按原生命周期处理。LoadingPlan仅决定提前准备哪些资源；预载Prefab不执行页面prepare、不创建页面。BagDefinition、BagPagesUtils、BagResourcesUtils均已移除。
 
 | 修改内容 | 人工入口 |
 |---|---|
@@ -19,32 +19,32 @@
 | 精灵详情分区、技能圆框与操作按钮外观 | 同目录SpiritInfoView.prefab；共享模态参数在SpiritInfoView的@UIRegistry.view，按钮只提示未开放 |
 | 店员外观 | BagView.shopkeeperSkeleton |
 | 物品到图标/品质的显示规则 | features/bag/utils/BagItemCatalog.ts |
-| 第一、二阶段准备什么 | app/remake/LoadingPlan.ts：页面写{page:BagView}等类引用，其他资源/配置显式列目标 |
+| 第一、二阶段准备什么 | game/app/LoadingPlan.ts：页面写{page:BagView}等类引用，其他资源/配置显式列目标 |
 | 新增资源纳入后台 | 在LoadingPlan.background中列目标，不维护模块清单 |
 
-打开BagView只取得自身预制体及美术依赖，配置同步读取已安装GameConfig，不在此加载或重建索引。BagInfoView是独立窗口，当前在LoadingPlan.background准备，也可以在LoadingPlan中明确提前加载。SpiritInfoView未加入三段目标，在点击精灵时按需加载其完整Prefab；技能图和属性图通过ResManager按实际实例取得，不额外维护模块资源清单。加载同一个bag包的元数据不等于提前下载专用详情。动态显示继续使用原节点作用域和迟到回调保护；后台与前台共享缓存。详细策略见[分阶段加载](staged-resource-loading.md)。
+打开BagView只取得自身预制体及美术依赖，配置同步读取已安装ProjectConfigStore，不在此加载或重建索引。BagInfoView是独立窗口，当前在LoadingPlan.background准备，也可以在LoadingPlan中明确提前加载。SpiritInfoView未加入三段目标，在点击精灵时按需加载其完整Prefab；技能图和属性图通过GlobalRes按实际实例取得，不额外维护模块资源清单。加载同一个bag包的元数据不等于提前下载专用详情。动态显示继续使用原节点作用域和迟到回调保护；后台与前台共享缓存。详细策略见[分阶段加载](staged-resource-loading.md)。
 
-统一取图入口为ResManager.getSpriteFrame(owner, source)：source可传包名/包内图片路径（不带/spriteFrame）或完整资源描述，owner决定引用生命周期。已加载直接复用，在途请求合并，失败交给显示层处理。ResManager只负责赋图、回退和刷新代次，不再自建图片作用域。直接使用此Promise时，调用方同样需要检查当前显示代次；背包已通过ResManager统一处理。
+统一取图入口为GlobalRes.getSpriteFrame(owner, source)：source可传包名/包内图片路径（不带/spriteFrame）或完整资源描述，owner决定引用生命周期。已加载直接复用，在途请求合并，失败交给显示层处理。GlobalRes只负责赋图、回退和刷新代次，不再自建图片作用域。直接使用此Promise时，调用方同样需要检查当前显示代次；背包已通过GlobalRes统一处理。
 
-物品配置→图片地址由BagItemCatalog.iconSource(row)处理：遵循item.icon共图声明，支持backpack/和hero-icon/，无显式图标时沿用原ID规则。GameAssetPathUtils 提供图标目录规则；按命名规则补图后无需更新可用清单，实际加载失败由ResManager记录路径和原因。品质框通过GameAssetPathUtils.qualityFrame(quality)取得，取消七项重复数组。英雄、技能和历史头像沿用同一套路径规则。
+物品配置→图片地址由BagItemCatalog.iconSource(row)处理：遵循item.icon共图声明，支持backpack/和hero-icon/，无显式图标时沿用原ID规则。GameAssetPathUtils 提供图标目录规则；按命名规则补图后无需更新可用清单，实际加载失败由GlobalRes记录路径和原因。品质框通过GameAssetPathUtils.qualityFrame(quality)取得，取消七项重复数组。英雄、技能和历史头像沿用同一套路径规则。
 
-BagView选中最新列表键后按真实实例和物品mode分路：真实精灵调用`UIManager.instance.open(SpiritInfoView, { key: item.key })`，普通mode=1装备调用`UIManager.instance.open(EquipmentInfoView, { key: item.key })`，其余当前支持的普通或期限物品调用`UIManager.instance.open(BagInfoView, { source: "inventory", key: item.key, tab })`。窗口自己按稳定实例键读取Model并监听变化，不由格子传递可过期的属性副本。精灵格子按真实spirit投影隐藏数量并清空旧文字，普通单件物品仍显示数量1；同配置的不同精灵继续各占一格。
+BagView选中最新列表键后按真实实例和物品mode分路：真实精灵调用`GlobalUI.instance.open(SpiritInfoView, { key: item.key })`，普通mode=1装备调用`GlobalUI.instance.open(EquipmentInfoView, { key: item.key })`，其余当前支持的普通或期限物品调用`GlobalUI.instance.open(BagInfoView, { source: "inventory", key: item.key, tab })`。窗口自己按稳定实例键读取Model并监听变化，不由格子传递可过期的属性副本。精灵格子按真实spirit投影隐藏数量并清空旧文字，普通单件物品仍显示数量1；同配置的不同精灵继续各占一格。
 
-SpiritInfoView通过BagItemCatalog.spiritDetail读取精确特性、技能ID及等级，分区显示基础属性、技能名、全文和原技能图；缺配置明确提示，不借用其他实例或相邻等级。来源、合成、重生、分解和装备按钮保留旧位置，当前只显示未开放说明，不发请求。普通BagInfoView继续用于库存普通道具及结算/产物说明的description参数，保留“本次获得”或“产物说明（只读）”，不冒充库存。父页面关闭或切换详情类型时通过UIManager关闭旧详情，也取消尚未完成的打开；实例删除或账号重置后详情关闭。
+SpiritInfoView通过BagItemCatalog.spiritDetail读取精确特性、技能ID及等级，分区显示基础属性、技能名、全文和原技能图；缺配置明确提示，不借用其他实例或相邻等级。来源、合成、重生、分解和装备按钮保留旧位置，当前只显示未开放说明，不发请求。普通BagInfoView继续用于库存普通道具及结算/产物说明的description参数，保留“本次获得”或“产物说明（只读）”，不冒充库存。父页面关闭或切换详情类型时通过GlobalUI关闭旧详情，也取消尚未完成的打开；实例删除或账号重置后详情关闭。
 
 ## 已安装配置：直接查询与显示计算
 
-GameConfig是配置文件和类型化主键索引的唯一所有者。BagItemCatalog保留原文件名与meta，但已改为静态无缓存工具：页面不new、不保存catalog字段，不把四张整表传给构造函数。只取item.mode、语言正文等字段时直接getConfig；需要列表排序、期限显示、精灵属性/技能组合、图标回退等规则时再使用静态显示计算。
+ProjectConfigStore是配置文件和类型化主键索引的唯一所有者。BagItemCatalog保留原文件名与meta，但已改为静态无缓存工具：页面不new、不保存catalog字段，不把四张整表传给构造函数。只取item.mode、语言正文等字段时直接getConfig；需要列表排序、期限显示、精灵属性/技能组合、图标回退等规则时再使用静态显示计算。
 
 ```ts
-const item = GameConfig.instance.getConfig(GConfig.Item, itemId);
+const item = ProjectConfigStore.instance.getConfig(GlobalConfig.Item, itemId);
 const face = BagItemCatalog.face(itemId, quantity);
 const spiritDetail = BagItemCatalog.spiritDetail(spirit);
 const equipmentDetail = EquipmentDetailUtils.read(itemId);
 const itemDetail = item ? ItemDetailUtils.read(item, { inventory: true }) : null;
 ```
 
-SpiritInfoView打开时只记录实例key和监听；刷新时从BagModel取得该实例，再生成显示结果，不加载表或持有第二份配置索引。EquipmentDetailSource已经删除，EquipmentInfoView不再保存六表source；ItemDetailUtils.read直接从GameConfig查询Language，不接语言整表。评分逐条取整、碎片库存进度、富文本、条件按钮及缺失反馈仍保留，真实库存始终归Model。
+SpiritInfoView打开时只记录实例key和监听；刷新时从BagModel取得该实例，再生成显示结果，不加载表或持有第二份配置索引。EquipmentDetailSource已经删除，EquipmentInfoView不再保存六表source；ItemDetailUtils.read直接从ProjectConfigStore查询Language，不接语言整表。评分逐条取整、碎片库存进度、富文本、条件按钮及缺失反馈仍保留，真实库存始终归Model。
 
 ScoreCount.mapping不是其主键idx，套装需要type/num组合；当前按唯一仓库中的只读行匹配，不把属性编号当主键，也不另存页面Map。等价地，结算mainlevel门槛按只读level行查询。搜索列表、当前库存列表、选择和排序结果属于页面投影，战斗单位/血量/Buff映射属于本场运行状态，不能因出现Map或数组就删除。静态查询与加载范围见[配置管线](config-pipeline.md#加载与查询)，本轮画面和发布范围以[开发进度](development-progress.md)为准。
 
@@ -55,8 +55,8 @@ ScoreCount.mapping不是其主键idx，套装需要type/num组合；当前按唯
 - features/bag/utils/BagEvent.ts、data/：界面事件、状态、变更集和物品类型。
 - features/bag/ui/：BagView、BagItemView、BagInfoView、SpiritInfoView、BagTabView 和页面登记；BagMount 已退役。
 - features/account/RoleController.ts：角色协议入口，提交 AccountModel 中唯一角色资料，不处理登录。
-- app/remake/AssetStateBinding.ts：应用协调身份、持久版本、角色与背包原子通知。
-- platform/Protocol.ts / ProtocolRouter.ts：统一消息目录与真实消息定向分发，不保存玩家资产。
+- game/app/AssetStateBinding.ts：应用协调身份、持久版本、角色与背包原子通知。
+- game/protocol/Protocol.ts / ProtocolRouter.ts：统一消息目录与真实消息定向分发，不保存玩家资产。
 
 BagApi、BagUpdateCoordinator、bindBagSession已删除；不保留背包查询、其他玩法回包写库存或无版本资产增量入口。2026-11-13将无入口的旧Campaign/Idle/HeroLevel客户端链和PausedFeatures一并退役，后续恢复以真实WS协议与权威状态为准，不能复活旧资产回调。
 
@@ -82,13 +82,13 @@ BagApi、BagUpdateCoordinator、bindBagSession已删除；不保留背包查询�
 
 ### 1. 登录统一初始化
 
-AccountApi → GameSocketClient.login/connect → 服务端会话验证与一致读 → 单条 Accepted.initial → AccountController.onInitialized → AssetStateBinding → 两个模块 onNotify → 唯一 Model → 事件 → View。
+AccountApi → GlobalSocket.login/connect → 服务端会话验证与一致读 → 单条 Accepted.initial → AccountController.onInitialized → AssetStateBinding → 两个模块 onNotify → 唯一 Model → 事件 → View。
 
 账号服务管理凭证和登录，账号通道为 Controller 交付当前连接的请求结果。服务端从有效会话决定角色，AssetStateBinding 负责整包归属检查。
 
 ### 2. 数据变化由服务端同步
 
-领域事务 → 钱包/库存持久写入 → AssetSyncService.changed（同事务版本）→ 提交成功 → GameSocketHandler.assetsChanged → state.changed → GameSocketClient.onState → AssetStateBinding.apply → RoleController/BagController.onNotify → Model → 事件。
+领域事务 → 钱包/库存持久写入 → AssetSyncService.changed（同事务版本）→ 提交成功 → GameSocketHandler.assetsChanged → state.changed → GlobalSocket.onState → AssetStateBinding.apply → RoleController/BagController.onNotify → Model → 事件。
 
 先校验整包，再批量更新角色和库存，最后交付通知；非法库存不能先更新钱包。回滚不发事件，重复/较低持久版本不提交。完整状态代替当前无版本增量，不能从收到的消息盲目累加物品。
 
@@ -126,7 +126,7 @@ Creator 控制台筛选 WS接收。日志显示协议含义、物品种类和 It
 
 SuperContent默认启用虚拟化、bufferLines=1，按完整库存投影计算content逻辑尺寸，只给视口和缓冲行分配有限Cell；ScrollView仍管理滚动、惯性与回弹。BagView监听RENDER_ITEM/SELECT_ITEM，onRender调用BagItemView.show只绘制，onSelect处理选中与独立详情，Cell不再保存页面回调。分类回起点、同分类保位及至少20槽/按四补齐仍是背包规则，虚拟池不修改库存。
 
-BagInfoView和SpiritInfoView均作为独立BaseView打开，Prefab只在实际面板内容保留BlockInputEvents；共享模态在各自@UIRegistry.view配置，UIManager只用一份节点。SpiritInfoView配置蒙版和空白关闭，不在Prefab另加全屏蒙版。BagView及专用详情布局归Widget与ViewportScale，外根fitVisibleRoot只桥接视口；列表view/content局部缩放须1，原Cell锚点与正缩放保留。refresh(index)只立即刷新可见条目，离屏条目进入视口时再画。前批51项、类型与四分类/独立详情/重开库存记录见限定复验，不能代替本轮专用精灵详情画面复验；当时20逻辑格少于可见容量，实际20节点，长列表上限另有千/万条夹具及850关配置覆盖，不冒充大库存实测。
+BagInfoView和SpiritInfoView均作为独立BaseView打开，Prefab只在实际面板内容保留BlockInputEvents；共享模态在各自@UIRegistry.view配置，GlobalUI只用一份节点。SpiritInfoView配置蒙版和空白关闭，不在Prefab另加全屏蒙版。BagView及专用详情布局归Widget与ViewportScale，外根fitVisibleRoot只桥接视口；列表view/content局部缩放须1，原Cell锚点与正缩放保留。refresh(index)只立即刷新可见条目，离屏条目进入视口时再画。前批51项、类型与四分类/独立详情/重开库存记录见限定复验，不能代替本轮专用精灵详情画面复验；当时20逻辑格少于可见容量，实际20节点，长列表上限另有千/万条夹具及850关配置覆盖，不冒充大库存实测。
 
 ## 旧协议还原清单
 
@@ -167,7 +167,7 @@ Snapshot 新增 timedInventory{items,serverTimeSeconds}；BagModel 将 timedItem
 
 ### 期限展示边界
 
-期限规则使用 GConfig.TimeLimitItem 与服务端打包的同源 timelimititem.json。BagModel 保存逐件期限快照，库存包的服务器秒用于校验该包的到期时间。期限格子和详情按字符串 instanceId 区分，同配置的两件物品分别显示。BagView 和 BagInfoView 读取公共 ServerClock 到达时间后隐藏格子、关闭详情，服务端快照负责更新真实库存。[公共服务器时间](network-contract.md#公共服务器时间)
+期限规则使用 GlobalConfig.TimeLimitItem 与服务端打包的同源 timelimititem.json。BagModel 保存逐件期限快照，库存包的服务器秒用于校验该包的到期时间。期限格子和详情按字符串 instanceId 区分，同配置的两件物品分别显示。BagView 和 BagInfoView 读取公共 GlobalClock 到达时间后隐藏格子、关闭详情，服务端快照负责更新真实库存。[公共服务器时间](network-contract.md#公共服务器时间)
 
 ### 后台恢复与同版本首包
 
@@ -190,13 +190,13 @@ Snapshot 新增 timedInventory{items,serverTimeSeconds}；BagModel 将 timedItem
 
 ### 图片入口合并（2026-11-11）
 
-图标路径由 [GameAssetPathUtils](../client/assets/scripts/config/GameAssetPathUtils.ts) 维护。[ResManager](../client/assets/scripts/framework/assets/ResManager.ts) 负责取图和绑定 Sprite。旧IconCatalog和SpritePaint文件已删除，无兼容转发。底层ResourceAssetsUtils/ResourcePool继续管理作用域、缓存和请求。
+图标路径由 [GameAssetPathUtils](../client/assets/scripts/game/config/GameAssetPathUtils.ts) 维护。[GlobalRes](../client/assets/scripts/kernel/framework/assets/GlobalRes.ts) 负责取图和绑定 Sprite。旧IconCatalog和SpritePaint文件已删除，无兼容转发。底层ResourceAssetsUtils/ResourcePool继续管理作用域、缓存和请求。
 
 ```ts
-ResManager.setSprite(iconNode, GameAssetPathUtils.skill(skillId));
-ResManager.setSprite(faceNode, [GameAssetPathUtils.head(headId) || defaultPath, defaultPath]);
-const frame = await ResManager.getSpriteFrame(ownerNode, imagePath);
-ResManager.setSprite(iconNode, null); // 清空并阻止旧请求再次赋图
+GlobalRes.setSprite(iconNode, GameAssetPathUtils.skill(skillId));
+GlobalRes.setSprite(faceNode, [GameAssetPathUtils.head(headId) || defaultPath, defaultPath]);
+const frame = await GlobalRes.getSpriteFrame(ownerNode, imagePath);
+GlobalRes.setSprite(iconNode, null); // 清空并阻止旧请求再次赋图
 ```
 
-setSprite支持单路径/描述或有序候选，第三参数可传页面有效性判断；每个图片节点只持有当前显示与本次在途候选，旧图受保护至新图接替，同图和相同在途请求复用，不累积滚动过的历史图片。null/失效/销毁清理赋图拥有者；getSpriteFrame(owner)显式节点持有语义不变。缺图仍按路径记录并回退；TTL、UIManager实例缓存、PrefabLoader及三段配置均未改变，参数及实测边界见[Bundle维护](staged-resource-loading.md)。
+setSprite支持单路径/描述或有序候选，第三参数可传页面有效性判断；每个图片节点只持有当前显示与本次在途候选，旧图受保护至新图接替，同图和相同在途请求复用，不累积滚动过的历史图片。null/失效/销毁清理赋图拥有者；getSpriteFrame(owner)显式节点持有语义不变。缺图仍按路径记录并回退；TTL、GlobalUI实例缓存、PrefabLoader及三段配置均未改变，参数及实测边界见[Bundle维护](staged-resource-loading.md)。

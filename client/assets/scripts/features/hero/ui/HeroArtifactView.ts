@@ -6,16 +6,16 @@ import type { HeroArtifactRequest } from "../data/HeroControllerData";
 import type { HeroArtifactDefinition, HeroArtifactItem } from "../data/HeroUtilityData";
 import type { HeroGrowthChoice } from "../data/HeroViewData";
 import { _decorator, Button, Label, Node } from "cc";
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig } from "../../../config/GConfig";
-import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
-import { ResManager } from "../../../framework/assets/ResManager";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
+import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { BagEvent } from "../../bag/utils/BagEvent";
 import { ConfirmView } from "../../common/ui/ConfirmView";
@@ -118,10 +118,10 @@ export class HeroArtifactView extends BaseView<HeroArtifactArgs> {
         this.onClick(this.removeButton!, this.remove);
         this.onClick(this.upgradeButton!, this.upgrade);
         this.onClick(this.transformButton!, this.transform);
-        EventDispatcher.instance.on(HeroRosterEvent.Updated, this, this.refresh);
-        EventDispatcher.instance.on(BagEvent.BagUpdate, this, this.refresh);
-        EventDispatcher.instance.on(HeroEvent.ArtifactUpdated, this, this.refresh);
-        this.ownListener(() => EventDispatcher.instance.offTarget(this));
+        GlobalEvent.instance.on(HeroRosterEvent.Updated, this, this.refresh);
+        GlobalEvent.instance.on(BagEvent.BagUpdate, this, this.refresh);
+        GlobalEvent.instance.on(HeroEvent.ArtifactUpdated, this, this.refresh);
+        this.ownListener(() => GlobalEvent.instance.offTarget(this));
         this.refresh();
     }
 
@@ -160,18 +160,18 @@ export class HeroArtifactView extends BaseView<HeroArtifactArgs> {
         if (data.activated) {
             this.details!.string = data.item && template ? HeroArtifactUtils.description(template, equipped)
                 : "选择同部位的闲置圣器进行佩戴";
-            ResManager.setSprite(this.icon, face?.icon ?? GameAssetPathUtils.ui("common", this.args!.slot === 1
+            GlobalRes.setSprite(this.icon, face?.icon ?? GameAssetPathUtils.ui("common", this.args!.slot === 1
                 ? "artifacts_jiezhi" : "artifacts_xianglian"));
-            ResManager.setSprite(this.iconFrame, face?.frame ?? GameAssetPathUtils.qualityFrame(0));
-            const quality = templateId ? GameConfig.instance.getConfig(GConfig.Item, templateId)?.rare_mark : undefined;
-            ResManager.setSprite(this.itemHeader, `bag/ui/backpack-info_spr-banner-backpack-${quality ?? 1}`);
+            GlobalRes.setSprite(this.iconFrame, face?.frame ?? GameAssetPathUtils.qualityFrame(0));
+            const quality = templateId ? ProjectConfigStore.instance.getConfig(GlobalConfig.Item, templateId)?.rare_mark : undefined;
+            GlobalRes.setSprite(this.itemHeader, `bag/ui/backpack-info_spr-banner-backpack-${quality ?? 1}`);
         } else {
             this.activationName!.string = face?.title ?? name;
             this.costs!.string = HeroArtifactUtils.costText(slot.costs);
-            ResManager.setSprite(this.activationIcon, face?.icon ?? null);
-            ResManager.setSprite(this.activationFrame, face?.frame ?? GameAssetPathUtils.qualityFrame(0));
-            ResManager.setSprite(this.activationTitle, GameAssetPathUtils.ui("common", "artifacts_jihuo" + slot.slot));
-            ResManager.setSprite(this.activationTip, GameAssetPathUtils.ui("common", "artifacts_tips" + slot.slot));
+            GlobalRes.setSprite(this.activationIcon, face?.icon ?? null);
+            GlobalRes.setSprite(this.activationFrame, face?.frame ?? GameAssetPathUtils.qualityFrame(0));
+            GlobalRes.setSprite(this.activationTitle, GameAssetPathUtils.ui("common", "artifacts_jihuo" + slot.slot));
+            GlobalRes.setSprite(this.activationTip, GameAssetPathUtils.ui("common", "artifacts_tips" + slot.slot));
         }
         this.updateButton(this.activateButton!, !data.activated && data.hero.level >= slot.level && data.hero.star >= slot.star);
         this.updateButton(this.wearButton!, data.activated);
@@ -185,7 +185,7 @@ export class HeroArtifactView extends BaseView<HeroArtifactArgs> {
         const slot = HeroArtifactUtils.slot(this.args!.slot)!;
         const controller = HeroArtifactController.instance;
         if (slot.costs.some(cost => controller.balance(cost.itemId) < cost.quantity)) {
-            UIManager.instance.toast("圣器激活材料不足");
+            GlobalUI.instance.toast("圣器激活材料不足");
             return;
         }
         this.change({ action: "ACTIVATE" });
@@ -333,7 +333,7 @@ export class HeroArtifactView extends BaseView<HeroArtifactArgs> {
         const materials = target.heroMaterials.every((rule, index) =>
             (draft.heroes.get(index)?.size ?? 0) + (draft.dummies.get(index) ?? 0) === rule.count);
         if (!covered || !materials) {
-            UIManager.instance.toast("圣器升星材料不足");
+            GlobalUI.instance.toast("圣器升星材料不足");
             return false;
         }
         const materialHeroIds = [...draft.heroes.values()].reduce<string[]>((ids, row) => ids.concat([...row]), []);
@@ -365,7 +365,7 @@ export class HeroArtifactView extends BaseView<HeroArtifactArgs> {
     private itemChoice(templateId: number, key: string, action: string): HeroGrowthChoice {
         const face = BagItemCatalog.face(templateId, 1);
         const definition = HeroArtifactUtils.definition(templateId);
-        const quality = GameConfig.instance.getConfig(GConfig.Item, templateId)?.rare_mark;
+        const quality = ProjectConfigStore.instance.getConfig(GlobalConfig.Item, templateId)?.rare_mark;
         return {
             key, title: face.title, caption: definition ? `评分 ${definition.score}` : "",
             icon: face.icon, quality, action,
@@ -382,14 +382,14 @@ export class HeroArtifactView extends BaseView<HeroArtifactArgs> {
 
     /** 资产操作确认用通用弹窗，取消只返回当前圣器。 */
     private confirm(title: string, message: string, onConfirm: () => void): void {
-        void UIManager.instance.openChild(this, ConfirmView, { title, message, onConfirm }).catch(() => {
+        void GlobalUI.instance.openChild(this, ConfirmView, { title, message, onConfirm }).catch(() => {
             /* 统一窗口入口会反馈加载失败。 */
         });
     }
 
     /** 圣器、目标和素材使用已有虚拟滚动窗口。 */
     private openPicker(args: Parameters<HeroGrowthPickerView["onOpen"]>[0]): void {
-        void UIManager.instance.openChild(this, HeroGrowthPickerView, args).catch(() => {
+        void GlobalUI.instance.openChild(this, HeroGrowthPickerView, args).catch(() => {
             /* 统一窗口入口会反馈加载失败。 */
         });
     }

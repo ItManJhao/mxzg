@@ -6,10 +6,11 @@
 import { strict as assert } from "node:assert";
 import { readFileSync, readdirSync } from "node:fs";
 import { join, relative } from "node:path";
-import { CONFIG_SCHEMA, ConfigName, GConfig } from "../assets/scripts/config/GConfig";
-import { ConfigPackageCancelled, ConfigPackageUtils } from "../assets/scripts/config/ConfigPackageUtils";
-import { ConfigUnavailable, ConfigVersionSuperseded, GameConfig } from "../assets/scripts/config/GameConfig";
-import { LOADING_PLAN } from "../assets/scripts/app/remake/LoadingPlan";
+import { CONFIG_SCHEMA, ConfigName, GlobalConfig } from "../assets/scripts/game/config/GlobalConfig";
+import { ConfigPackageCancelled } from "../assets/scripts/kernel/config/ConfigPackageUtils";
+import { ProjectConfigStore, projectConfigPackage } from "../assets/scripts/game/config/ProjectConfigStore";
+import { ConfigUnavailable, ConfigVersionSuperseded } from "../assets/scripts/kernel/config/GlobalConfigStore";
+import { LOADING_PLAN } from "../assets/scripts/game/app/LoadingPlan";
 
 /** 逻辑包名定位唯一源目录，避免工具维护第二份物理路径清单。 */
 const { bundleRoot, resolveBundleFile } = require(process.cwd() + "/tools/bundle-paths.cjs");
@@ -35,10 +36,10 @@ function createFiles(marker = "first"): Record<string, unknown> {
 }
 
 /** 创建有可核对说明行的启动源；它应被复制且源校验和必须包含说明行。 */
-async function createStore(): Promise<{ store: GameConfig; calls: string[]; language: unknown }> {
+async function createStore(): Promise<{ store: ProjectConfigStore; calls: string[]; language: unknown }> {
     const calls: string[] = [];
     const language = { rows: [{ key: "#", value: "源说明" }, { key: 11, value: "确定" }] };
-    const store = new GameConfig(async path => {
+    const store = new ProjectConfigStore(async path => {
         calls.push(path);
         return path === "config/language" ? language : { rows: [{ idx: 1, tips: 11 }] };
     });
@@ -47,10 +48,10 @@ async function createStore(): Promise<{ store: GameConfig; calls: string[]; lang
 }
 
 /** 成功快照应持续持有原启动表，失败或取消都不能改变任何旧查询引用与版本。 */
-function assertSnapshot(store: GameConfig, marker: string, version: string, language: unknown, raw: unknown): void {
+function assertSnapshot(store: ProjectConfigStore, marker: string, version: string, language: unknown, raw: unknown): void {
     assert.equal(store.getPackageVersion(), version);
-    assert.equal(store.status(GConfig.HeroType).version, version);
-    assert.equal(store.getFile(GConfig.Language), language);
+    assert.equal(store.status(GlobalConfig.HeroType).version, version);
+    assert.equal(store.getFile(GlobalConfig.Language), language);
     assert.equal(store.getFileByPath("config/untyped-check"), raw);
     assert.equal((raw as { rows: { marker: string }[] }).rows[0].marker, marker);
 }
@@ -58,12 +59,12 @@ function assertSnapshot(store: GameConfig, marker: string, version: string, lang
 /** 验证一次成功安装、同版复用、启动隔离，以及坏表/缺表失败后的完整重试。 */
 async function checkAtomicAndReferences(): Promise<void> {
     const { store, calls, language: source } = await createStore();
-    const language = store.getFile(GConfig.Language);
+    const language = store.getFile(GlobalConfig.Language);
     assert.notEqual(language, source, "启动表继续复制隔离读取器对象");
     assert.equal((source as { rows: unknown[] }).rows.length, 2, "过滤说明行不修改资源原对象");
-    assert.equal(store.getConfig(GConfig.Language).length, 1);
-    assert.equal(store.getSourceChecksum("config/language"), ConfigPackageUtils.sourceChecksum(source));
-    assert.notEqual(store.getSourceChecksum("config/language"), ConfigPackageUtils.sourceChecksum(language));
+    assert.equal(store.getConfig(GlobalConfig.Language).length, 1);
+    assert.equal(store.getSourceChecksum("config/language"), projectConfigPackage.sourceChecksum(source));
+    assert.notEqual(store.getSourceChecksum("config/language"), projectConfigPackage.sourceChecksum(language));
     assert.equal(store.getSourceChecksum("config/missing"), undefined);
     assert.equal(store.getPackageVersion(), null);
 
@@ -78,9 +79,9 @@ async function checkAtomicAndReferences(): Promise<void> {
         assert.throws(() => store.getFileByPath("config/untyped-check"), ConfigUnavailable);
     });
     assert.deepEqual(progress, Array.from({ length: Object.keys(files).length + 1 }, (_, i) => i));
-    assert.equal(store.getFile(GConfig.HeroType), heroFile, "包对象直接移交，不深复制大表");
+    assert.equal(store.getFile(GlobalConfig.HeroType), heroFile, "包对象直接移交，不深复制大表");
     assert.equal(store.getFileByPath("config/herotype"), heroFile, "typed/raw 共用唯一源文件");
-    assert.equal(store.getConfig(GConfig.HeroType), heroFile.rows, "无说明行时索引共用原行数组");
+    assert.equal(store.getConfig(GlobalConfig.HeroType), heroFile.rows, "无说明行时索引共用原行数组");
     const raw = store.getFileByPath("config/untyped-check");
     assert.equal(raw, files["config/untyped-check"]);
     const nested = raw as { rows: { nested: { values: number[] } }[] };
@@ -88,7 +89,7 @@ async function checkAtomicAndReferences(): Promise<void> {
     assert.throws(() => nested.rows[0].nested.values.push(3), TypeError);
     assertSnapshot(store, "first", "v1", language, raw);
 
-    await store.prepare([...startupNames, GConfig.HeroType]);
+    await store.prepare([...startupNames, GlobalConfig.HeroType]);
     assert.equal(calls.length, 2, "成功清除请求 Promise 后通过 ready 复用，不再次 fetch");
     await store.installPackage("v1", createFiles("same-version"), startupPaths);
     assertSnapshot(store, "first", "v1", language, raw);
@@ -127,30 +128,30 @@ async function checkAtomicAndReferences(): Promise<void> {
     next["config/herolevel"] = { rows: [{ level: 1, exp_need: 2, gold_need: 3 }] };
     await store.installPackage("v2", next, startupPaths);
     assert.equal(store.getPackageVersion(), "v2");
-    assert.equal(store.getFile(GConfig.Language), language, "整包换版不清启动表");
-    assert.equal(store.getFileByPath("config/herolevel"), store.getFile(GConfig.HeroLevel));
-    assert.equal(store.requireConfig(GConfig.HeroLevel, 1).gold_need, 3);
+    assert.equal(store.getFile(GlobalConfig.Language), language, "整包换版不清启动表");
+    assert.equal(store.getFileByPath("config/herolevel"), store.getFile(GlobalConfig.HeroLevel));
+    assert.equal(store.requireConfig(GlobalConfig.HeroLevel, 1).gold_need, 3);
     assert.notEqual(store.getFileByPath("config/untyped-check"), raw);
 
-    await store.prepare([GConfig.LoadingTips], undefined, "framework-next");
+    await store.prepare([GlobalConfig.LoadingTips], undefined, "framework-next");
     assert.equal(store.getPackageVersion(), null, "独立 prepare 成功切换版本后不能冒充整包就绪");
     assert.throws(() => store.getFileByPath("config/untyped-check"), ConfigUnavailable);
-    const empty = new GameConfig();
+    const empty = new ProjectConfigStore();
     await assert.rejects(empty.installPackage("v1", createFiles(), startupPaths), /安装配置包前必须完成启动表加载/);
     assert.equal(empty.getPackageVersion(), null);
 }
 
 /** 启动路径完全由安装参数决定，新增启动表无需修改仓库且异常路径拒绝整包。 */
 async function checkManifestStartupPaths(): Promise<void> {
-    const store = new GameConfig(async () => ({ rows: [] }));
-    await store.prepare([...startupNames, GConfig.HeroType]);
-    const hero = store.getFile(GConfig.HeroType);
+    const store = new ProjectConfigStore(async () => ({ rows: [] }));
+    await store.prepare([...startupNames, GlobalConfig.HeroType]);
+    const hero = store.getFile(GlobalConfig.HeroType);
     const files = createFiles();
     const heroPath = CONFIG_SCHEMA.HeroType.path;
     delete files[heroPath];
     const expandedStartup = [...startupPaths, heroPath];
     await store.installPackage("expanded-startup", files, expandedStartup);
-    assert.equal(store.getFile(GConfig.HeroType), hero, "调用方声明的额外启动表必须复用原引用");
+    assert.equal(store.getFile(GlobalConfig.HeroType), hero, "调用方声明的额外启动表必须复用原引用");
     await assert.rejects(
         store.installPackage("duplicate-startup", createFiles(), [...startupPaths, startupPaths[0]]),
         /启动表路径重复/,
@@ -160,14 +161,14 @@ async function checkManifestStartupPaths(): Promise<void> {
         /启动表缺少类型规范/,
     );
     assert.equal(store.getPackageVersion(), "expanded-startup");
-    assert.equal(store.getFile(GConfig.HeroType), hero);
+    assert.equal(store.getFile(GlobalConfig.HeroType), hero);
 }
 
 /** 验证取消、最后一表回调取消、旧版本迟到，以及同版本并发的取消互不传播。 */
 async function checkCancellationAndRaces(): Promise<void> {
     const { store } = await createStore();
     await store.installPackage("v1", createFiles(), startupPaths);
-    const language = store.getFile(GConfig.Language);
+    const language = store.getFile(GlobalConfig.Language);
     const raw = store.getFileByPath("config/untyped-check");
     let active = true;
     let reports = 0;
@@ -254,8 +255,8 @@ async function checkCurrentSourcePackage(): Promise<{ packed: number; startup: n
     const expectedPackagePaths = sourcePaths.filter(path => !startupSet.has(path));
     assert(expectedPackagePaths.length > 0, "真实源目录必须包含游戏配置，不能用微型空包替代");
     const bytes = Uint8Array.from(readFileSync(resolveBundleFile("config/game-config.bin")));
-    const decoded = await ConfigPackageUtils.decode(bytes, path => source[path] === undefined
-        ? undefined : ConfigPackageUtils.sourceChecksum(source[path]));
+    const decoded = await projectConfigPackage.decode(bytes, path => source[path] === undefined
+        ? undefined : projectConfigPackage.sourceChecksum(source[path]));
     assert.deepEqual([...decoded.startupPaths].sort(), [...startupPaths].sort(),
         "实际ZIP启动集合必须与唯一加载计划一致");
     assert.deepEqual(Object.keys(decoded.files).sort(), expectedPackagePaths,
@@ -263,7 +264,7 @@ async function checkCurrentSourcePackage(): Promise<{ packed: number; startup: n
     for (const path of expectedPackagePaths) {
         assert.deepEqual(decoded.files[path], source[path], path + " 必须与真实源JSON一致");
     }
-    const store = new GameConfig(async path => source[path]);
+    const store = new ProjectConfigStore(async path => source[path]);
     await store.prepare(startupNames);
     const packageFiles = decoded.files;
     await store.installPackage(decoded.version, packageFiles, decoded.startupPaths);
@@ -276,9 +277,9 @@ async function checkCurrentSourcePackage(): Promise<{ packed: number; startup: n
         assert.equal(store.getFileByPath(path), packageFiles[path], path + " 不复制第二份原表");
         assert(Object.isFrozen(store.getFileByPath(path)), path + " 必须冻结");
     }
-    assert(store.getConfig(GConfig.HeroType).length > 0);
-    assert.equal(store.requireConfig(GConfig.Language, 11).value, "确 定");
-    assert(Object.isFrozen(store.requireConfig(GConfig.SpiritDisplay, 2000002).skills[0]));
+    assert(store.getConfig(GlobalConfig.HeroType).length > 0);
+    assert.equal(store.requireConfig(GlobalConfig.Language, 11).value, "确 定");
+    assert(Object.isFrozen(store.requireConfig(GlobalConfig.SpiritDisplay, 2000002).skills[0]));
     return { packed: expectedPackagePaths.length, startup: startupPaths.length };
 }
 

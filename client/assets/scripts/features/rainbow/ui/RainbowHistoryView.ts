@@ -4,12 +4,12 @@
  */
 import type { RainbowHistoryArgs } from "../data/RainbowViewData";
 import { _decorator, Button, UITransform } from "cc";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
-import type { RainbowHistory } from "../../../platform/Protocol";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
+import type { RainbowHistory } from "../../../game/protocol/Protocol";
 import { RainbowController } from "../RainbowController";
 import { RainbowHistoryCell } from "./RainbowHistoryCell";
 import { RainbowPresentationUtils } from "../utils/RainbowPresentationUtils";

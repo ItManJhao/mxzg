@@ -3,7 +3,7 @@
  * 只读取配置。实际解锁和可用位置由服务器快照提供，阵容写入仍由出阵确认处理。
  */
 import type { FormationMatrixEntry, FormationMatrixSlot } from "../data/HeroUtilityData";
-import { GameConfig } from "../../../config/GameConfig";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
 import { FormationConfigUtils } from "./FormationConfigUtils";
 
 /** 普通阵位最后一个编号，其后的 9 号由出阵的助战逻辑处理。 */
@@ -18,7 +18,7 @@ export class FormationMatrixUtils {
      * 按旧表顺序返回完整阵型说明，包括尚未解锁的阵型。
      * @throws 任一配置表、普通格位或必要语言缺失时抛出可定位错误。
      */
-    public static list(config: GameConfig = GameConfig.instance): readonly FormationMatrixEntry[] {
+    public static list(config: ProjectConfigStore = ProjectConfigStore.instance): readonly FormationMatrixEntry[] {
         const matrices = new Map<number, { row: Record<string, unknown>; slots: Map<number, FormationMatrixSlot> }>();
         for (const row of FormationConfigUtils.rows(config, "config/battlematrix")) {
             const id = FormationConfigUtils.id(row.idx, "battlematrix.idx");

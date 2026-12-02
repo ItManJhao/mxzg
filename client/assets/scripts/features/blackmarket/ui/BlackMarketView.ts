@@ -3,17 +3,17 @@
  * 裁剪、横向页签、三列货架和元素栏均由预制体配置；页面关闭时停止轮询时钟并解除监听。
  */
 import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
-import { GConfig } from "../../../config/GConfig";
-import { GameConfig } from "../../../config/GameConfig";
-import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
-import { ServerClock } from "../../../core/ServerClock";
-import { ResManager } from "../../../framework/assets/ResManager";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperContent } from "../../../framework/ui/SuperContent";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
+import { GlobalClock } from "../../../kernel/core/GlobalClock";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { SuperContent } from "../../../kernel/framework/ui/SuperContent";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import type { AccountModel } from "../../account/AccountModel";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagEvent } from "../../bag/utils/BagEvent";
@@ -151,7 +151,7 @@ export class BlackMarketView extends BaseView<BlackMarketOpenArgs> {
     private selectTab(tab: BlackMarketTab): void {
         const level = this.args?.account?.snapshot.role?.level;
         if (level !== undefined && level < tab.minimumLevel) {
-            UIManager.instance.toast(`${tab.minimumLevel}级解锁`);
+            GlobalUI.instance.toast(`${tab.minimumLevel}级解锁`);
             return;
         }
         BlackMarketController.instance.selectShop(tab.shopType);
@@ -226,7 +226,7 @@ export class BlackMarketView extends BaseView<BlackMarketOpenArgs> {
 
     /** 先知筛选使用碎片对应的英雄配置，其他货架和全部筛选保留所有商品。 */
     private matchesElement(offer: BlackMarketOffer): boolean {
-        return this.element === 0 || GameConfig.instance.getConfig(GConfig.HeroType,
+        return this.element === 0 || ProjectConfigStore.instance.getConfig(GlobalConfig.HeroType,
             offer.itemId - 10000000)?.elem === this.element;
     }
 
@@ -245,14 +245,14 @@ export class BlackMarketView extends BaseView<BlackMarketOpenArgs> {
         this._currencyCounter!.active = currency > 0;
         if (currency > 0) {
             this._balance!.string = String(BlackMarketController.instance.balance(currency));
-            ResManager.setSprite(this._currencyIcon!.node, GameAssetPathUtils.item(currency));
+            GlobalRes.setSprite(this._currencyIcon!.node, GameAssetPathUtils.item(currency));
         }
     }
 
     /** 到服务器给出的刷新边界后重新读货架，页面不自行补限购次数。 */
     private tick(): void {
         const state = this.currentState();
-        const now = ServerClock.instance.nowSeconds();
+        const now = GlobalClock.instance.nowSeconds();
         const controller = BlackMarketController.instance;
         if (!state?.nextRefreshAt || now === null || now < state.nextRefreshAt || controller.busy) {
             return;
@@ -266,9 +266,9 @@ export class BlackMarketView extends BaseView<BlackMarketOpenArgs> {
 
     /** 物品图标只打开已有配置说明窗，不变更真实库存或询价。 */
     private openItem(offer: BlackMarketOffer): void {
-        void UIManager.instance.openChild(this, BagInfoView, {
+        void GlobalUI.instance.openChild(this, BagInfoView, {
             source: "description", face: BagItemCatalog.face(offer.itemId, offer.quantity),
-        }).catch(() => { /* UIManager 统一报告打开失败。 */ });
+        }).catch(() => { /* GlobalUI 统一报告打开失败。 */ });
     }
 
     /** 打开通用数量窗，确认和活动刷新时始终重复读取原货架的最新报价。 */
@@ -276,16 +276,16 @@ export class BlackMarketView extends BaseView<BlackMarketOpenArgs> {
         const controller = BlackMarketController.instance;
         const maximum = controller.maximum(offer);
         if (maximum < 1) {
-            UIManager.instance.toast(`${BagItemCatalog.face(offer.costItemId, 0).title}不足`);
+            GlobalUI.instance.toast(`${BagItemCatalog.face(offer.costItemId, 0).title}不足`);
             return;
         }
-        void UIManager.instance.openChild(this, MarketBuyView, {
+        void GlobalUI.instance.openChild(this, MarketBuyView, {
             offer,
             account: this.args?.account,
             refreshOn: [BlackMarketEvent.Updated],
             read: () => this.readPurchase(state, offer.productId),
             buy: count => controller.buy(state.shopType, state.shelfVersion, offer.productId, count),
-        }).catch(() => { /* UIManager 统一报告打开失败。 */ });
+        }).catch(() => { /* GlobalUI 统一报告打开失败。 */ });
     }
 
     /** 关页、切页、货架换期或商品移除后返回空，禁止提交旧确认。 */
@@ -295,7 +295,7 @@ export class BlackMarketView extends BaseView<BlackMarketOpenArgs> {
         readonly busy: boolean;
     } | null {
         const state = this.currentState();
-        const now = ServerClock.instance.nowSeconds();
+        const now = GlobalClock.instance.nowSeconds();
         if (!state || state.shopType !== original.shopType || state.shelfVersion !== original.shelfVersion
                 || (state.nextRefreshAt > 0 && now !== null && now >= state.nextRefreshAt)) {
             return null;

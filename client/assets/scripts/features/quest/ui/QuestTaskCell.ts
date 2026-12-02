@@ -3,10 +3,10 @@
  * 行负责展示及转发点击；外层页面负责导航和发起领取。
  */
 import { _decorator, Button, Component, Label, Node, RichText, Sprite } from "cc";
-import { RedDotBinding } from "../../../framework/ui/RedDotBinding";
-import { SuperContent } from "../../../framework/ui/SuperContent";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UiKitUtils } from "../../../framework/ui/UiKitUtils";
+import { RedDotBinding } from "../../../kernel/framework/ui/RedDotBinding";
+import { SuperContent } from "../../../kernel/framework/ui/SuperContent";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { GlobalUiUtils } from "../../../kernel/framework/ui/GlobalUiUtils";
 import { BagItemView } from "../../bag/ui/BagItemView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import type { QuestReward, QuestTask } from "../data/QuestState";
@@ -120,7 +120,7 @@ export class QuestTaskCell extends Component {
             throw new Error("任务奖励列表缺少共用物品格");
         }
         cell.show(reward, false, BagItemCatalog.face(reward.itemId, reward.quantity));
-        cell.count!.string = UiKitUtils.formatAmount(reward.quantity);
+        cell.count!.string = GlobalUiUtils.formatAmount(reward.quantity);
     }
 
     /** 通知所属列表显示奖励详情，不持有其他页面引用。 */

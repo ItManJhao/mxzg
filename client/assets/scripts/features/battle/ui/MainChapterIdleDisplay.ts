@@ -1,13 +1,13 @@
 /** 挂机行军显示：复用BattlePage静态英雄槽与血条，仅读取服务端选人和唯一英雄名册，不生成伤害或发奖。 */
 import type { MainChapterIdleState } from "../data/BattleModelData";
 import type { ISpineActor } from "../data/BattleViewData";
-import { ResourceAssetsUtils } from "../../../framework/assets/ResourceAssetsUtils";
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig } from "../../../config/GConfig";
+import { ResourceAssetsUtils } from "../../../kernel/framework/assets/ResourceAssetsUtils";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
 import { instantiate, Label, Node, Sprite, UITransform } from "cc";
 import { HeroRosterModel } from "../../hero/HeroRosterModel";
 import { BattleSpineService } from "./BattleSpineService";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
 import { BattleInfoUtils } from "../utils/BattleInfoUtils";
 
 export class MainChapterIdleDisplay {
@@ -17,7 +17,7 @@ export class MainChapterIdleDisplay {
     /** 行军显示的预制体根节点，销毁时释放资源。 */
     private constructor(public readonly root: Node, private readonly actors: readonly ISpineActor[]) {}
 
-    /** 按当前英雄主键查询GameConfig并依权威顺序映射挂机锚点；不重建模板索引，缺英雄拒绝显示。 */
+    /** 按当前英雄主键查询ProjectConfigStore并依权威顺序映射挂机锚点；不重建模板索引，缺英雄拒绝显示。 */
     public static async open(parent: Node, state: MainChapterIdleState): Promise<MainChapterIdleDisplay> {
         const scope = ResourceAssetsUtils.createAssetScope();
         let root: Node | null = null;
@@ -73,7 +73,7 @@ export class MainChapterIdleDisplay {
                 const world = slot.worldPosition;
                 const point = hp.parent!.getComponent(UITransform)!.convertToNodeSpaceAR(world);
                 hp.setPosition(point.x, point.y + hpOffset, 0);
-                const elem = GameConfig.instance.getConfig(GConfig.HeroType, hero.templateId)?.elem;
+                const elem = ProjectConfigStore.instance.getConfig(GlobalConfig.HeroType, hero.templateId)?.elem;
                 const descriptor = elem ? elements[elem - 1] : undefined;
                 const icon = hp.getChildByName("ElementIcon")!;
                 icon.active = !!descriptor;

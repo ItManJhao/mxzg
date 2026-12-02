@@ -5,8 +5,8 @@ import { HeroSnapshotUtils } from "./utils/HeroSnapshotUtils";
 import type { HeroIllustrationProgress, OwnedHeroData, HeroRosterInfo, MainFormation } from "./data/HeroSnapshotData";
 import { FirstSummonUtils } from "./utils/FirstSummonUtils";
 import type { SummonDetails } from "./data/FirstSummonData";
-import { BaseModel } from "../../framework/BaseModel";
-import { ServerClock } from "../../core/ServerClock";
+import { BaseModel } from "../../kernel/framework/BaseModel";
+import { GlobalClock } from "../../kernel/core/GlobalClock";
 import { HeroGodEquipmentUtils } from "./utils/HeroGodEquipmentUtils";
 import { HeroArtifactUtils } from "./utils/HeroArtifactUtils";
 
@@ -31,7 +31,7 @@ export class HeroRosterModel extends BaseModel {
         if (freeAt == null || freeAt === 0) {
             return freeAt ?? null;
         }
-        const now = ServerClock.instance.nowSeconds();
+        const now = GlobalClock.instance.nowSeconds();
         return now === null ? null : Math.max(0, freeAt - now);
     }
 

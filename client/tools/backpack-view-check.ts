@@ -9,45 +9,45 @@ import { existsSync, readFileSync } from "fs";
 /** 夹具按Bundle真实源目录读取配置，游戏加载键仍保持config/物品等原值。 */
 const { resolveBundleFile } = require(process.cwd() + "/tools/bundle-paths.cjs");
 import { _decorator, assetManager, Button, createdNodes, director, Director, Label, Layers, Mask, Node, Prefab, RichText, ScrollView, Sprite, SpriteFrame, UITransform } from "cc";
-import { PrefabLoader } from "../assets/scripts/framework/assets/PrefabLoader";
-import { ResourceAssetsUtils } from "../assets/scripts/framework/assets/ResourceAssetsUtils";
-import { GameLog } from "../assets/scripts/core/GameLog";
-import { ServerClock } from "../assets/scripts/core/ServerClock";
-import { GameConfig } from "../assets/scripts/config/GameConfig";
+import { PrefabLoader } from "../assets/scripts/kernel/framework/assets/PrefabLoader";
+import { ResourceAssetsUtils } from "../assets/scripts/kernel/framework/assets/ResourceAssetsUtils";
+import { GlobalLog } from "../assets/scripts/kernel/core/GlobalLog";
+import { GlobalClock } from "../assets/scripts/kernel/core/GlobalClock";
+import { ProjectConfigStore } from "../assets/scripts/game/config/ProjectConfigStore";
 import { BagItemCatalog } from "../assets/scripts/features/bag/utils/BagItemCatalog";
-import { ViewportLayoutUtils } from "../assets/scripts/framework/ui/ViewportLayoutUtils";
-import { CONFIG_SCHEMA, ConfigName, GConfig, SpiritDisplayRow } from "../assets/scripts/config/GConfig";
+import { ViewportLayoutUtils } from "../assets/scripts/kernel/framework/ui/ViewportLayoutUtils";
+import { CONFIG_SCHEMA, ConfigName, GlobalConfig, SpiritDisplayRow } from "../assets/scripts/game/config/GlobalConfig";
 import { BagModel } from "../assets/scripts/features/bag/BagModel";
-import { EventDispatcher } from "../assets/scripts/framework/EventDispatcher";
+import { GlobalEvent } from "../assets/scripts/kernel/framework/GlobalEvent";
 import { BagController } from "../assets/scripts/features/bag/BagController";
 import { BagEvent } from "../assets/scripts/features/bag/utils/BagEvent";
-import { BaseView } from "../assets/scripts/framework/ui/BaseView";
+import { BaseView } from "../assets/scripts/kernel/framework/ui/BaseView";
 import { BagInfoView } from "../assets/scripts/features/bag/ui/BagInfoView";
 import { SpiritInfoView } from "../assets/scripts/features/bag/ui/SpiritInfoView";
 import { BagItemView } from "../assets/scripts/features/bag/ui/BagItemView";
 import { BagTabView } from "../assets/scripts/features/bag/ui/BagTabView";
 import { GameRedDotKey } from "../assets/scripts/features/common/utils/GameRedDotKey";
-import { SuperScroll } from "../assets/scripts/framework/ui/SuperScroll";
-import { SuperContent } from "../assets/scripts/framework/ui/SuperContent";
+import { SuperScroll } from "../assets/scripts/kernel/framework/ui/SuperScroll";
+import { SuperContent } from "../assets/scripts/kernel/framework/ui/SuperContent";
 import { BagView } from "../assets/scripts/features/bag/ui/BagView";
-import { UILayer } from "../assets/scripts/framework/ui/UILayer";
-import { UIManager } from "../assets/scripts/framework/ui/UIManager";
-import { RedDotManager } from "../assets/scripts/framework/ui/RedDotManager";
-import { UIRegistry } from "../assets/scripts/framework/ui/UIRegistry";
+import { UILayer } from "../assets/scripts/kernel/framework/ui/UILayer";
+import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
+import { GlobalRedDot } from "../assets/scripts/kernel/framework/ui/GlobalRedDot";
+import { UIRegistry } from "../assets/scripts/kernel/framework/ui/UIRegistry";
 
-/** 背包配置夹具的可写源容器，仅用于构造测试JSON；生产查询类型由GConfig生成。 */
+/** 背包配置夹具的可写源容器，仅用于构造测试JSON；生产查询类型由GlobalConfig生成。 */
 interface ConfigTableFile<T> {
   /** 夹具原表名，仅用于标识输入，不参与运行时取表。 */
   table: string;
   /** 可选的源数据说明。 */
   note?: string;
-  /** 本测试构造的行集合，加载后由GameConfig复制校验并冻结。 */
+  /** 本测试构造的行集合，加载后由ProjectConfigStore复制校验并冻结。 */
   rows: T[];
 }
 
 const { ccclass } = _decorator;
 /** 保留统一配置的原始查行入口，旧页面几何夹具只替换自身使用的表，不污染其他配置。 */
-const originalConfigLookup = GameConfig.instance.getConfig.bind(GameConfig.instance);
+const originalConfigLookup = ProjectConfigStore.instance.getConfig.bind(ProjectConfigStore.instance);
 
 @UIRegistry.view({
   id: "life",
@@ -145,7 +145,7 @@ function assert(cond: unknown, message: string): void {
 }
 
 function openLineCount(): number {
-  const recent = GameLog.shared.recent();
+  const recent = GlobalLog.shared.recent();
   let n = 0;
   for (let i = 0; i < recent.length; i++) {
     if (recent[i].message.indexOf("打开界面 ") === 0) n += 1;
@@ -154,10 +154,10 @@ function openLineCount(): number {
 }
 
 function assertOpenLine(viewName: string, prefab: string): void {
-  const recent = GameLog.shared.recent();
+  const recent = GlobalLog.shared.recent();
   const line = recent[recent.length - 1];
   const head = "打开界面 " + viewName + " ui " + prefab + " 耗时 ";
-  assert(line.tag === "UIManager" && line.level === "info" && line.message.indexOf(head) === 0, "UIManager open log " + (line ? line.tag + " " + line.message : "(none)"));
+  assert(line.tag === "GlobalUI" && line.level === "info" && line.message.indexOf(head) === 0, "GlobalUI open log " + (line ? line.tag + " " + line.message : "(none)"));
   assert(line.message.lastIndexOf("ms") === line.message.length - 2, "open log ends with milliseconds");
 }
 
@@ -328,20 +328,20 @@ function checkSources(): void {
   assert(cellSrc.indexOf("backpack_spr-rare-") < 0, "运行时不再把稀有文字图刷进 spr_frame");
   assert(cellSrc.indexOf("other_spr-null") < 0, "空槽不再换成菱形空图");
   assert(!existsSync("client/assets/scripts/features/bag/ui/BagMount.ts"), "删除运行时背包组装入口");
-  assert(read("client/assets/scripts/framework/ui/UIManager.ts").includes("noteOpened("), "UIManager records page readiness");
+  assert(read("client/assets/scripts/kernel/framework/ui/GlobalUI.ts").includes("noteOpened("), "GlobalUI records page readiness");
   const detail =
     read("client/assets/scripts/features/bag/ui/BagInfoView.ts");
   assert(detail.indexOf("195, 148") < 0, "详情底不再写死 195,148");
   assert(detail.indexOf("125, 330") < 0, "详情卡不再写死 125,330");
   assert(detail.indexOf("320, 480") < 0, "遮罩不再写死 320,480");
   assert(detail.indexOf("720, 1100") < 0, "遮罩不再写死 720×1100");
-  const manager = read("client/assets/scripts/framework/ui/UIManager.ts");
+  const manager = read("client/assets/scripts/kernel/framework/ui/GlobalUI.ts");
   assert(manager.indexOf("shell.destroy()") >= 0, "加载失败要销毁还没进栈的壳");
-  assert(manager.indexOf("mountBagPage") < 0 && manager.indexOf("backpackMount") < 0, "UIManager 不写死背包挂载");
+  assert(manager.indexOf("mountBagPage") < 0 && manager.indexOf("backpackMount") < 0, "GlobalUI 不写死背包挂载");
   assert(manager.indexOf("keepOnly") >= 0, "打开意图可以被后来的页面取消");
   assert(manager.indexOf("onPageOpened") >= 0, "入栈成功才通知底栏");
   assert(manager.indexOf("OpenCancelled") >= 0, "取消和失败分开");
-  const base = read("client/assets/scripts/framework/ui/BaseView.ts");
+  const base = read("client/assets/scripts/kernel/framework/ui/BaseView.ts");
   assert(base.indexOf("onCreate") >= 0 && base.indexOf("onBind") >= 0, "BaseView 有 onCreate/onBind");
   assert(base.indexOf("onUnbind") >= 0 && base.indexOf("dispose") >= 0, "BaseView 有 onUnbind/dispose");
   assert(base.indexOf("failOpen") >= 0, "BaseView 能拒绝 whenReady");
@@ -364,8 +364,8 @@ function checkRegistry(): void {
   assert(spec.allowMultiple === false, "背包不叠两份");
   assert(UIRegistry.viewSpecOf(BagInfoView)?.layer === UILayer.Popup, "详情登记为独立弹窗");
   assert(UIRegistry.viewCtorById("bag") === BagView, "id bag 应对回 BagView");
-  assert(UIManager.instance.createPageHost("bag") === null, "没 open 时 presentPage 继续走旧壳");
-  assert(UIManager.instance.createPageHost("hero") === null, "未迁移页面不进 UIManager");
+  assert(GlobalUI.instance.createPageHost("bag") === null, "没 open 时 presentPage 继续走旧壳");
+  assert(GlobalUI.instance.createPageHost("hero") === null, "未迁移页面不进 GlobalUI");
 }
 
 function sized(name: string, width: number, height: number): Node {
@@ -535,7 +535,7 @@ function makeView(): BagView {
     }
   });
   UIRegistry.registerView(SpiritInfoView, { ...UIRegistry.viewSpecOf(SpiritInfoView)!, load: async () => spiritPrefab });
-  UIManager.instance.setResidentHost(UIRegistry.viewSpecOf(BagInfoView)!.hostId!, () => detailHost);
+  GlobalUI.instance.setResidentHost(UIRegistry.viewSpecOf(BagInfoView)!.hostId!, () => detailHost);
   view.bagScroll.onEnable();
   return view;
 }
@@ -585,7 +585,7 @@ function infoCard(view: BagView): BagInfoView {
 function spiritCard(): SpiritInfoView {
   const info = detailHost.children.filter(node => node.isValid).map(node => node.getComponent(SpiritInfoView)).find(Boolean);
   assert(info, "精灵专用详情应已打开");
-  assert(!UIManager.instance.isOpen(BagInfoView), "精灵详情与普通详情不能重叠");
+  assert(!GlobalUI.instance.isOpen(BagInfoView), "精灵详情与普通详情不能重叠");
   return info!;
 }
 
@@ -645,24 +645,24 @@ async function checkIndependentDetails(): Promise<void> {
   assert(card.propType!.string.includes(String(selected.quantity)), "加载完成展示最后点击的条目");
   const items = BagModel.instance.items.map(item => ({ ...item, quantity: 11 }));
   BagModel.instance.replaceAll(items);
-  EventDispatcher.instance.emit(BagEvent.BagUpdate);
+  GlobalEvent.instance.emit(BagEvent.BagUpdate);
   assert(infoCard(page) === card && card.propType!.string.includes("11"), "数量变化刷新同一独立窗口");
   card.btnClose!.node.emit(Button.EventType.CLICK);
-  assert(!UIManager.instance.isOpen(BagInfoView), "关闭按钮只关闭详情；遮罩交互由modal-layer专项验证");
+  assert(!GlobalUI.instance.isOpen(BagInfoView), "关闭按钮只关闭详情；遮罩交互由modal-layer专项验证");
   assert(page.node.isValid, "关闭详情保留背包");
   cells(page)[0].node.emit(Button.EventType.CLICK);
   page.runClose();
   release();
   await flushDetail();
-  assert(!UIManager.instance.isOpen(BagInfoView), "背包关闭后迟到加载不能弹出详情");
+  assert(!GlobalUI.instance.isOpen(BagInfoView), "背包关闭后迟到加载不能弹出详情");
   UIRegistry.registerView(BagInfoView, spec);
   page.runOpen();
   cells(page)[0].node.emit(Button.EventType.CLICK);
   await flushDetail();
-  assert(UIManager.instance.isOpen(BagInfoView), "取消后重新进入可以正常打开详情");
+  assert(GlobalUI.instance.isOpen(BagInfoView), "取消后重新进入可以正常打开详情");
   BagModel.instance.replaceAll([]);
-  EventDispatcher.instance.emit(BagEvent.BagUpdate);
-  assert(!UIManager.instance.isOpen(BagInfoView), "库存删除关闭详情");
+  GlobalEvent.instance.emit(BagEvent.BagUpdate);
+  assert(!GlobalUI.instance.isOpen(BagInfoView), "库存删除关闭详情");
   page.runDispose();
   page.node.destroy();
 }
@@ -720,15 +720,15 @@ function bindTables(): void {
       {skillId:302,level:2,name:"攻击祝福",description:"增加攻击",icon:"skill-icon/test-303"},
     ],
   }]});
-  GameConfig.instance.getFile = ((name: ConfigName) => tables.get(CONFIG_SCHEMA[name].path.replace("config/", ""))) as typeof GameConfig.instance.getFile;
-  GameConfig.instance.getConfig = ((name: ConfigName, key?: number | string) => {
+  ProjectConfigStore.instance.getFile = ((name: ConfigName) => tables.get(CONFIG_SCHEMA[name].path.replace("config/", ""))) as typeof ProjectConfigStore.instance.getFile;
+  ProjectConfigStore.instance.getConfig = ((name: ConfigName, key?: number | string) => {
     const schema = CONFIG_SCHEMA[name];
     const table = tables.get(schema.path.replace("config/", ""));
     if (table) {
       return key === undefined ? table.rows : table.rows.find(row => String(row[schema.key]) === String(key));
     }
     return originalConfigLookup(name, key as never);
-  }) as typeof GameConfig.instance.getConfig;
+  }) as typeof ProjectConfigStore.instance.getConfig;
 }
 
 const toasts: string[] = [];
@@ -736,7 +736,7 @@ const toasts: string[] = [];
 function installNav(): { backs: { n: number }; current: { id: string | null } } {
   const backs = { n: 0 };
   const current = { id: "city" as string | null };
-  UIManager.instance.install(
+  GlobalUI.instance.install(
     {
       get current() {
         return current.id;
@@ -774,11 +774,11 @@ async function checkBehavior(): Promise<void> {
   assert(cells(unsynced).length===20&&activeIcons(cells(unsynced)).length===0,"idle inventory is distinct from ready empty");
   assert(unsynced.talk.string==="背包尚未同步","unsynced message");unsynced.runDispose();unsynced.node.destroy();
   noteBag([{itemId:14,quantity:1},{itemId:20,quantity:3},{itemId:7,quantity:2},{itemId:8,quantity:5},{itemId:1,quantity:99}]);
-  const before=EventDispatcher.instance.listenerCount(BagEvent.BagUpdate);
-  const beforeSync=EventDispatcher.instance.listenerCount(BagEvent.BagSyncStateChanged);
+  const before=GlobalEvent.instance.listenerCount(BagEvent.BagUpdate);
+  const beforeSync=GlobalEvent.instance.listenerCount(BagEvent.BagSyncStateChanged);
   const view=await openView();
-  assert(EventDispatcher.instance.listenerCount(BagEvent.BagUpdate)===before+1,"one event subscription per opened View");
-  assert(EventDispatcher.instance.listenerCount(BagEvent.BagSyncStateChanged)===beforeSync+1,"one separate status subscription per opened View");
+  assert(GlobalEvent.instance.listenerCount(BagEvent.BagUpdate)===before+1,"one event subscription per opened View");
+  assert(GlobalEvent.instance.listenerCount(BagEvent.BagSyncStateChanged)===beforeSync+1,"one separate status subscription per opened View");
   const slots=cells(view);assert(slots.length===20&&activeIcons(slots).length===1,"ready item category reads BagModel immediately");
   assert(view.bagScroll.content.parent.getComponent(Mask).enabled,"authored viewport Mask remains enabled");
   assert(slots[0].node.position.x===83&&slots[0].node.position.y===-56,"Inspector layout survives module migration");
@@ -796,16 +796,16 @@ async function checkBehavior(): Promise<void> {
   assert(cell.selectMark.active,"selection preserved");
   view.bagScroll.restorePosition(new (require("cc").Vec2)(0,45));
   view.refreshFromModel();assert(view.bagScroll.readPosition().y===45,"same category keeps scroll offset");
-  const external=EventDispatcher.instance.on(BagEvent.BagUpdate,()=>{});
-  view.runClose();assert(EventDispatcher.instance.listenerCount(BagEvent.BagSyncStateChanged)===beforeSync,"close releases status subscription too");assert(EventDispatcher.instance.listenerCount(BagEvent.BagUpdate)===before+1,"closing removes only own subscription");
+  const external=GlobalEvent.instance.on(BagEvent.BagUpdate,()=>{});
+  view.runClose();assert(GlobalEvent.instance.listenerCount(BagEvent.BagSyncStateChanged)===beforeSync,"close releases status subscription too");assert(GlobalEvent.instance.listenerCount(BagEvent.BagUpdate)===before+1,"closing removes only own subscription");
   noteBag([{itemId:20,quantity:9}]);view.runOpen();await view.whenReady();pump(1);
   assert(activeIcons(cells(view))[0].count.string==="9","reopen immediately reads latest Model");
-  assert(EventDispatcher.instance.listenerCount(BagEvent.BagUpdate)===before+2,"reopen has no duplicate subscription");
-  view.runOpen();assert(EventDispatcher.instance.listenerCount(BagEvent.BagUpdate)===before+2,"reopening the current View does not duplicate listeners");
-  nav.current.id="bag";view.close();assert(nav.backs.n===1,"existing UIManager navigation retained");
+  assert(GlobalEvent.instance.listenerCount(BagEvent.BagUpdate)===before+2,"reopen has no duplicate subscription");
+  view.runOpen();assert(GlobalEvent.instance.listenerCount(BagEvent.BagUpdate)===before+2,"reopening the current View does not duplicate listeners");
+  nav.current.id="bag";view.close();assert(nav.backs.n===1,"existing GlobalUI navigation retained");
   view.runDispose();view.node.destroy();external();external();
-  assert(EventDispatcher.instance.listenerCount(BagEvent.BagUpdate)===before,"all page-owned listeners are released");
-  assert(EventDispatcher.instance.listenerCount(BagEvent.BagSyncStateChanged)===beforeSync,"reopen/dispose has no remaining status listener");
+  assert(GlobalEvent.instance.listenerCount(BagEvent.BagUpdate)===before,"all page-owned listeners are released");
+  assert(GlobalEvent.instance.listenerCount(BagEvent.BagSyncStateChanged)===beforeSync,"reopen/dispose has no remaining status listener");
   noteBag([]);const empty=await openView();
   assert(cells(empty).length===20&&empty.talk.string==="背包为空","ready empty retains authored empty slots");
   empty.runDispose();empty.node.destroy();
@@ -820,14 +820,14 @@ async function checkOpenFailure(): Promise<void> {
   let backs = 0;
   const highlights: string[] = [];
   const root = new Node("pageLayer");
-  UIManager.instance.install(
+  GlobalUI.instance.install(
     {
       get current() {
         return stack[stack.length - 1] || null;
       },
       openChild(id: string) {
         opens += 1;
-        const host = UIManager.instance.createPageHost(id);
+        const host = GlobalUI.instance.createPageHost(id);
         assert(host !== null && host.isValid, "进栈的壳必须已经装好");
         host.parent = root;
         stack.push(id);
@@ -838,7 +838,7 @@ async function checkOpenFailure(): Promise<void> {
         const id = stack.pop() || "";
         const host = root.getChildByName("LiveShell");
         if (host) host.destroy();
-        if (id) UIManager.instance.noteClosed(id);
+        if (id) GlobalUI.instance.noteClosed(id);
         return true;
       },
     },
@@ -867,7 +867,7 @@ async function checkOpenFailure(): Promise<void> {
   const openLinesAt = openLineCount();
   let failed = false;
   try {
-    await UIManager.instance.open(BagView);
+    await GlobalUI.instance.open(BagView);
   } catch (_err) {
     failed = true;
   }
@@ -882,7 +882,7 @@ async function checkOpenFailure(): Promise<void> {
   const shells = createdNodes.slice(mark).filter((node) => node.name === "LiveShell");
   assert(shells.length === 1, "失败路径会先建壳再拆掉");
   assert(shells[0].isValid === false && shells[0].parent === null, "失败的 LiveShell 不能留在场景里挡点击");
-  assert(UIManager.instance.createPageHost("bag") === null, "失败后不能再交出空壳");
+  assert(GlobalUI.instance.createPageHost("bag") === null, "失败后不能再交出空壳");
 
   PrefabLoader.clearPrefabCache();
   const bare = new Prefab() as Prefab & { _instantiate: () => Node };
@@ -898,7 +898,7 @@ async function checkOpenFailure(): Promise<void> {
   const toastBare = toasts.length;
   let missing = false;
   try {
-    await UIManager.instance.open(BagView);
+    await GlobalUI.instance.open(BagView);
   } catch (_err) {
     missing = true;
   }
@@ -924,14 +924,14 @@ async function checkOpenFailure(): Promise<void> {
       },
     });
   };
-  const opened = await UIManager.instance.open(BagView);
+  const opened = await GlobalUI.instance.open(BagView);
   assertOpenLine("BagView", "BagView");
   assert(opens === 1 && stack[stack.length - 1] === "bag", "装好之后才进栈");
   assert(highlights.length === 1 && highlights[0] === "bag", "进栈之后才通知底栏");
   assert(opened.node.isValid && opened.node.parent !== null, "装好的视图留在页面上");
   const live = root.getChildByName("LiveShell");
   assert(live !== null && live.isValid && live.parent === root, "进栈的是装好的壳");
-  assert(UIManager.instance.close(opened) === true, "装好的背包可以关");
+  assert(GlobalUI.instance.close(opened) === true, "装好的背包可以关");
   assert(backs === 1 && stack[stack.length - 1] === "city", "关闭后回到原来的页");
   assert(root.getChildByName("LiveShell") === null, "关闭后壳不留在页面层");
   PrefabLoader.clearPrefabCache();
@@ -948,14 +948,14 @@ interface Harness {
 function installHarness(cacheClose: boolean): Harness {
   const stack = ["city"];
   const box: Harness = { stack, opens: 0, backs: 0, highlights: [], root: new Node("pageLayer") };
-  UIManager.instance.install(
+  GlobalUI.instance.install(
     {
       get current() {
         return stack[stack.length - 1] || null;
       },
       openChild(id: string) {
         box.opens += 1;
-        const host = UIManager.instance.createPageHost(id);
+        const host = GlobalUI.instance.createPageHost(id);
         assert(host !== null && host.isValid, "进栈的壳必须已经装好");
         host.parent = box.root;
         stack.push(id);
@@ -966,11 +966,11 @@ function installHarness(cacheClose: boolean): Harness {
         const id = stack.pop() || "";
         const host = box.root.children[box.root.children.length - 1] || null;
         if (cacheClose) {
-          if (id) UIManager.instance.noteClosed(id);
+          if (id) GlobalUI.instance.noteClosed(id);
           if (host && host.isValid && host.parent) host.destroy();
         } else {
           if (host) host.destroy();
-          if (id) UIManager.instance.noteClosed(id);
+          if (id) GlobalUI.instance.noteClosed(id);
         }
         return true;
       },
@@ -1062,12 +1062,12 @@ async function checkOpenRaces(): Promise<void> {
   const toastAt = toasts.length;
   const mark = createdNodes.length;
   let switched = false;
-  const switching = UIManager.instance.open(BagView).then(
+  const switching = GlobalUI.instance.open(BagView).then(
     () => {
       throw new Error("切走之后不应打开成功");
     },
     (err) => {
-      switched = UIManager.isOpenCancelled(err);
+      switched = GlobalUI.isOpenCancelled(err);
       if (!switched) throw err;
     }
   );
@@ -1087,16 +1087,16 @@ async function checkOpenRaces(): Promise<void> {
   const gateOnly = holdLoads((inner) => bagNode(inner, true));
   const toastOnly = toasts.length;
   let dropped = false;
-  const dropping = UIManager.instance.open(BagView).then(
+  const dropping = GlobalUI.instance.open(BagView).then(
     () => {
       throw new Error("意图作废后不应打开成功");
     },
     (err) => {
-      dropped = UIManager.isOpenCancelled(err);
+      dropped = GlobalUI.isOpenCancelled(err);
       if (!dropped) throw err;
     }
   );
-  UIManager.instance.keepOnly("hero");
+  GlobalUI.instance.keepOnly("hero");
   gateOnly.release();
   await dropping;
   assert(dropped, "切页意图要取消旧打开");
@@ -1106,13 +1106,13 @@ async function checkOpenRaces(): Promise<void> {
 
   PrefabLoader.clearPrefabCache();
   const gateSame = holdLoads((inner) => bagNode(inner, true));
-  const kept = UIManager.instance.open(BagView);
-  UIManager.instance.keepOnly("bag");
+  const kept = GlobalUI.instance.open(BagView);
+  GlobalUI.instance.keepOnly("bag");
   gateSame.release();
   const keptView = await kept;
   assert(nav.opens === 1 && nav.stack[nav.stack.length - 1] === "bag", "同一页的意图还要进栈");
   assert(nav.highlights.length === 1 && nav.highlights[0] === "bag", "进栈后通知一次底栏");
-  assert(UIManager.instance.close(keptView) === true, "打开成功的背包能关");
+  assert(GlobalUI.instance.close(keptView) === true, "打开成功的背包能关");
   assert(nav.stack[nav.stack.length - 1] === "city", "关掉后回到原来的页");
 
   PrefabLoader.clearPrefabCache();
@@ -1127,15 +1127,15 @@ async function checkOpenRaces(): Promise<void> {
   try {
     const opensBeforeDup = nav.opens;
     const highlightsBeforeDup = nav.highlights.length;
-    const first = UIManager.instance.open(BagView);
-    const second = UIManager.instance.open(BagView);
+    const first = GlobalUI.instance.open(BagView);
+    const second = GlobalUI.instance.open(BagView);
     gateDup.release();
     const pair = await Promise.all([first, second]);
     assert(pair[0] === pair[1], "不允许叠两份时共用同一个实例");
     assert(openCount === 1, "进行中的第二次打开不再 onOpen");
     assert(nav.opens === opensBeforeDup + 1, "重复打开只压一层");
     assert(nav.highlights.length === highlightsBeforeDup + 1, "重复打开只通知一次底栏");
-    assert(UIManager.instance.close(pair[0]) === true, "重复打开的那一层能关");
+    assert(GlobalUI.instance.close(pair[0]) === true, "重复打开的那一层能关");
   } finally {
     proto.onOpen = origOpen;
   }
@@ -1159,9 +1159,9 @@ async function checkOpenRaces(): Promise<void> {
   const highlightsBeforeCell = nav.highlights.length;
   let cellFailed = false;
   try {
-    await UIManager.instance.open(BagView);
+    await GlobalUI.instance.open(BagView);
   } catch (err) {
-    cellFailed = !UIManager.isOpenCancelled(err);
+    cellFailed = !GlobalUI.isOpenCancelled(err);
   }
   assert(cellFailed, "start 失败要拒绝 whenReady");
   assert(nav.opens === opensBeforeCell, "start 失败不能压栈");
@@ -1176,15 +1176,15 @@ async function checkOpenRaces(): Promise<void> {
     if (inner.indexOf("test/Multi") >= 0) made.addComponent(MultiView);
     return made;
   });
-  const multiA = UIManager.instance.open(MultiView);
-  const multiB = UIManager.instance.open(MultiView);
+  const multiA = GlobalUI.instance.open(MultiView);
+  const multiB = GlobalUI.instance.open(MultiView);
   gateMulti.release();
   const multis = await Promise.all([multiA, multiB]);
   assert(multis[0] !== multis[1], "allowMultiple 各开一份");
   assert(MultiView.opens === 2, "allowMultiple 两份各 onOpen 一次");
   assert(nav.opens === opensBeforeCell + 2, "allowMultiple 压两层");
-  assert(UIManager.instance.close() === true, "先关上面一份");
-  assert(UIManager.instance.close() === true, "再关下面一份");
+  assert(GlobalUI.instance.close() === true, "先关上面一份");
+  assert(GlobalUI.instance.close() === true, "再关下面一份");
 
   PrefabLoader.clearPrefabCache();
   resetLife();
@@ -1195,27 +1195,27 @@ async function checkOpenRaces(): Promise<void> {
     return made;
   });
   gateLife.release();
-  const lifeOpen = await UIManager.instance.open(LifeView);
+  const lifeOpen = await GlobalUI.instance.open(LifeView);
   assertOpenLine("LifeView", "Life");
   assert(cachedNav.opens === 1, "缓存页第一次要进栈");
   assert(LifeView.creates === 1 && LifeView.binds === 1 && LifeView.opens === 1, "第一次打开走 create/bind/open");
-  assert(UIManager.instance.close(lifeOpen) === true, "缓存页可以关");
+  assert(GlobalUI.instance.close(lifeOpen) === true, "缓存页可以关");
   assert(lifeOpen.node.isValid, "cache 关掉后节点还在");
-  assert(UIManager.instance.snapshot().cached === 1, "关闭后登记一个闲置页面");
+  assert(GlobalUI.instance.snapshot().cached === 1, "关闭后登记一个闲置页面");
   assert(LifeView.closes === 1 && LifeView.unbinds === 0 && LifeView.disposes === 0, "cache 只 onClose，不 unbind/dispose");
   const loadsAfter = gateLife.loads.n;
   PrefabLoader.clearPrefabCache();
-  const lifeAgain = await UIManager.instance.open(LifeView);
+  const lifeAgain = await GlobalUI.instance.open(LifeView);
   assert(lifeAgain === lifeOpen, "cache 第二次还是同一个实例");
   assert(gateLife.loads.n === loadsAfter, "cache 第二次不再加载");
   assert(LifeView.creates === 1 && LifeView.binds === 1 && LifeView.opens === 2, "cache 再次打开只再 onOpen");
   assert(cachedNav.highlights.length === 2, "cache 再次进栈也通知底栏");
-  assert(UIManager.instance.close(lifeAgain) === true, "缓存页第二次也能关");
-  UIManager.instance.clearCached();
+  assert(GlobalUI.instance.close(lifeAgain) === true, "缓存页第二次也能关");
+  GlobalUI.instance.clearCached();
   assert(!lifeAgain.node.isValid, "清空缓存销毁实际节点");
   assert(LifeView.disposes === 1 && LifeView.unbinds === 1, "清空只解绑和释放一次");
-  UIManager.instance.clearCached();
-  assert(UIManager.instance.snapshot().cached === 0, "重复清空安全");
+  GlobalUI.instance.clearCached();
+  assert(GlobalUI.instance.snapshot().cached === 0, "重复清空安全");
   PrefabLoader.clearPrefabCache();
 }
 
@@ -1256,25 +1256,25 @@ function checkInfoLifecycle(): void {
   assert((info as any).closeAction === null, "失效操作节点不再调用off且重复清理安全");
 }
 
-/** 显示只按主键查询当前GameConfig，不读取整表或保留语言副本；重复调用必须看到当前行。 */
+/** 显示只按主键查询当前ProjectConfigStore，不读取整表或保留语言副本；重复调用必须看到当前行。 */
 async function checkDirectConfigProjection(): Promise<void> {
-  const config = await ConfigFixtureUtils.installReal(new GameConfig());
+  const config = await ConfigFixtureUtils.installReal(new ProjectConfigStore());
   const query = config.getConfig.bind(config);
-  const item = config.requireConfig(GConfig.Item, 900102);
-  const originalTitle = config.requireConfig(GConfig.Language, Number(item.name)).value;
+  const item = config.requireConfig(GlobalConfig.Item, 900102);
+  const originalTitle = config.requireConfig(GlobalConfig.Language, Number(item.name)).value;
   let revised = false;
   config.getFile = (() => { throw new Error("背包显示不能重新取得整张配置表"); }) as typeof config.getFile;
   config.getConfig = ((name: ConfigName, key?: number | string) => {
     assert(key !== undefined, "当前物品显示必须按主键获取配置，不遍历或重建整表索引");
     const row = query(name, key as never);
-    return revised && name === GConfig.Language && String(key) === String(item.name)
+    return revised && name === GlobalConfig.Language && String(key) === String(item.name)
       ? { ...row, value: "当前映射名称" } : row;
   }) as typeof config.getConfig;
   assert(BagItemCatalog.face(900102, 2, config).title === originalTitle, "名称来自唯一配置仓库");
   revised = true;
   assert(BagItemCatalog.face(900102, 2, config).title === "当前映射名称", "不读取旧Catalog快照");
-  assert(config.getConfig(GConfig.Item, 1001001)?.mode === 1, "普通装备模式直接来自物品主键");
-  const display = query(GConfig.SpiritDisplay, 2000002)!;
+  assert(config.getConfig(GlobalConfig.Item, 1001001)?.mode === 1, "普通装备模式直接来自物品主键");
+  const display = query(GlobalConfig.SpiritDisplay, 2000002)!;
   const skill = display.skills[0];
   const detail = BagItemCatalog.spiritDetail({ instanceId: "direct-config", itemId: 2000002,
     abilityId: display.abilities[0].id, skills: [{ sort: 1, skillId: skill.skillId, level: skill.level }] }, config);
@@ -1305,7 +1305,7 @@ function checkRealItemCategories(): void {
 /** 碎片分类和虚拟格显示同一来源，换分类、领取及缓存重开时不残留红点。 */
 async function checkShardRedDot(): Promise<void> {
   installNav();
-  const manager = RedDotManager.instance;
+  const manager = GlobalRedDot.instance;
   const itemId = 20204004;
   const path = GameRedDotKey.bagPiece(itemId);
   noteBag([{ itemId, quantity: 30 }, { itemId: 900102, quantity: 1 }]);
@@ -1383,7 +1383,7 @@ async function checkTimedItems(): Promise<void> {
   bindTables();installNav();noteBag([]);
   let now: number | null = 1000;
   const model = BagModel.instance;
-  const clock = ServerClock.instance;
+  const clock = GlobalClock.instance;
   const original = clock.nowSeconds;
   clock.nowSeconds = () => now;
   model.replaceAll([], {serverTimeSeconds:1000,items:[
@@ -1406,7 +1406,7 @@ async function checkTimedItems(): Promise<void> {
     assert(info.countdown!.string === "剩余：0小时0分1秒", "恢复到同一秒也清除校时提示");
     now=1002;page.update(1);assert(page.visibleItems().length===1,"到期实例从格子隐藏");
     assert(model.snapshot.timedItems.length===2,"本地到期不删服务器库存");
-    assert(!UIManager.instance.isOpen(BagInfoView),"到期详情随对应实例关闭");
+    assert(!GlobalUI.instance.isOpen(BagInfoView),"到期详情随对应实例关闭");
     cells(page)[0].node.emit(Button.EventType.CLICK);await flushDetail();pump(1);assert(infoCard(page).countdown!.string==="剩余：0小时0分3秒","另一个实例仍可独立查看");
     page.runDispose();page.node.destroy();page=null;now=1004;
     page=await openView();cells(page)[0].node.emit(Button.EventType.CLICK);await flushDetail();pump(1);
@@ -1483,11 +1483,11 @@ async function checkSpiritItems(): Promise<void> {
     detail=spiritCard();
     assert(detail.attributeName!.string==="攻击："&&detail.attributeValue!.string==="200"&&detail.skillName!.string==="攻击祝福","相同物品配置的第二件不会借用第一件属性");
     model.replaceAll([],undefined,{schemaVersion:1,items:[first,{...second,abilityId:1}]});
-    EventDispatcher.instance.emit(BagEvent.BagUpdate);
+    GlobalEvent.instance.emit(BagEvent.BagUpdate);
     assert(spiritCard().attributeName!.string==="生命："&&spiritCard().attributeValue!.string==="1476","实例属性变化刷新同一详情");
     model.replaceAll([],undefined,{schemaVersion:1,items:[first]});
-    EventDispatcher.instance.emit(BagEvent.BagUpdate);
-    assert(page.visibleItems().length===1&&!UIManager.instance.isOpen(SpiritInfoView),"选中实例删除即关详情，不按物品ID选中剩余件");
+    GlobalEvent.instance.emit(BagEvent.BagUpdate);
+    assert(page.visibleItems().length===1&&!GlobalUI.instance.isOpen(SpiritInfoView),"选中实例删除即关详情，不按物品ID选中剩余件");
     const spec=UIRegistry.viewSpecOf(SpiritInfoView)!, prefab=await spec.load!();
     let release!:()=>void;
     UIRegistry.registerView(SpiritInfoView,{...spec,load:async()=>{
@@ -1495,14 +1495,14 @@ async function checkSpiritItems(): Promise<void> {
     }});
     try {
       cells(page)[0].node.emit(Button.EventType.CLICK);await flushDetail();
-      model.reset();EventDispatcher.instance.emit(BagEvent.BagUpdate);
+      model.reset();GlobalEvent.instance.emit(BagEvent.BagUpdate);
       release();await flushDetail();
-      assert(!UIManager.instance.isOpen(SpiritInfoView),"换号重置后迟到详情不能重建旧精灵");
+      assert(!GlobalUI.instance.isOpen(SpiritInfoView),"换号重置后迟到详情不能重建旧精灵");
     } finally {UIRegistry.registerView(SpiritInfoView,spec);}
     assert(page.visibleItems().length===0,"重置清空精灵投影");
-    model.replaceAll([]);EventDispatcher.instance.emit(BagEvent.BagUpdate);
+    model.replaceAll([]);GlobalEvent.instance.emit(BagEvent.BagUpdate);
     assert(page.talk!.string==="精灵库存尚未同步","旧快照缺字段明确显示能力未提供");
-    model.replaceAll([],undefined,{schemaVersion:1,items:[]});EventDispatcher.instance.emit(BagEvent.BagUpdate);
+    model.replaceAll([],undefined,{schemaVersion:1,items:[]});GlobalEvent.instance.emit(BagEvent.BagUpdate);
     assert(page.talk!.string==="背包为空","完整空精灵列表与未知分开显示");
   } finally {page?.runDispose();page?.node.destroy();noteBag(null);}
 }
@@ -1542,7 +1542,7 @@ function checkAllSpiritDescriptions(): void {
 /** 执行绑定、真实配置、页面行为与关闭/迟到加载回归；不连接服务器。 */
 async function main(): Promise<void> {
   await ConfigFixtureUtils.installReal();
-  GameLog.shared.mirrorConsole = false;
+  GlobalLog.shared.mirrorConsole = false;
   checkPrefabBindings();
   checkSpiritPrefabBindings();
   checkSources();

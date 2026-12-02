@@ -3,17 +3,17 @@ import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
 import { strict as assert } from "node:assert";
 
 import { HeroSnapshotUtils } from "../assets/scripts/features/hero/utils/HeroSnapshotUtils";
-import { GameProtocolCodecUtils } from "../assets/scripts/platform/GameProtocolCodecUtils";
-import { GameConfig } from "../assets/scripts/config/GameConfig";
-import { GConfig } from "../assets/scripts/config/GConfig";
+import { GameProtocolCodecUtils } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
+import { ProjectConfigStore } from "../assets/scripts/game/config/ProjectConfigStore";
+import { GlobalConfig } from "../assets/scripts/game/config/GlobalConfig";
 import { HeroEquipmentUtils } from "../assets/scripts/features/hero/utils/HeroEquipmentUtils";
 import { HeroArtifactUtils } from "../assets/scripts/features/hero/utils/HeroArtifactUtils";
 
 /** 检查装备槽位、英雄面板和圣器归属，并复验通过协议往返后的实例身份。 */
 async function main(): Promise<void> {
-    const config = await ConfigFixtureUtils.installReal(new GameConfig());
-    assert.deepEqual([...new Set(config.getConfig(GConfig.EquipmentType).map(row => row.place))].sort(), [1, 2, 3, 4]);
-    const rows = [1, 2, 3, 4].map(slot => ({ instanceId: "922337203685477580" + slot, templateId: config.getConfig(GConfig.EquipmentType).find(row => row.place === slot)!.equipment_type, slot, soulLevel: 0 }));
+    const config = await ConfigFixtureUtils.installReal(new ProjectConfigStore());
+    assert.deepEqual([...new Set(config.getConfig(GlobalConfig.EquipmentType).map(row => row.place))].sort(), [1, 2, 3, 4]);
+    const rows = [1, 2, 3, 4].map(slot => ({ instanceId: "922337203685477580" + slot, templateId: config.getConfig(GlobalConfig.EquipmentType).find(row => row.place === slot)!.equipment_type, slot, soulLevel: 0 }));
     const result = HeroEquipmentUtils.readHeroEquipment(rows, config);
     assert.equal(result[0].instanceId, "9223372036854775801");
     assert(Object.isFrozen(result) && Object.isFrozen(result[0]));

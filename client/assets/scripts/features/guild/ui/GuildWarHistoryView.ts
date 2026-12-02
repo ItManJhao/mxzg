@@ -4,12 +4,12 @@
  */
 import type { GuildWarHistoryArgs } from "../data/GuildViewData";
 import { _decorator, Button, Label, Node, Sprite, SpriteFrame, UITransform } from "cc";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import type { GuildWarActiveRoad, GuildWarActiveTeam, GuildWarBattleResults, GuildWarDuel } from "../../../platform/Protocol";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import type { GuildWarActiveRoad, GuildWarActiveTeam, GuildWarBattleResults, GuildWarDuel } from "../../../game/protocol/Protocol";
 import { BattleSpineService } from "../../battle/ui/BattleSpineService";
 import { GuildWarController } from "../GuildWarController";
 import { GuildWarModel } from "../GuildWarModel";
@@ -233,7 +233,7 @@ export class GuildWarHistoryView extends BaseView<GuildWarHistoryArgs> {
         if (!duel.battleId || !guildId) {
             return;
         }
-        void UIManager.instance.openChild(this, GuildWarBattleInfoView, {
+        void GlobalUI.instance.openChild(this, GuildWarBattleInfoView, {
             duel,
             guildId,
             play: this.args!.play,

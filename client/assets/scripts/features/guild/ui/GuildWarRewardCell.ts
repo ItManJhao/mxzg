@@ -4,7 +4,7 @@
  */
 import type { GuildWarRewardRow } from "../data/GuildViewData";
 import { _decorator, Button, Component, Label, Sprite } from "cc";
-import type { GuildWarChestClaim } from "../../../platform/Protocol";
+import type { GuildWarChestClaim } from "../../../game/protocol/Protocol";
 import { BagItemView } from "../../bag/ui/BagItemView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 

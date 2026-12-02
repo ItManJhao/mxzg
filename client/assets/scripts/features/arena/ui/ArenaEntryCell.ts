@@ -2,7 +2,7 @@
 import type { ArenaHistoryData, ArenaOpponentData } from "../data/ArenaModelData";
 import type { ArenaEntry } from "../data/ArenaViewData";
 import { _decorator, Button, Component, Label, Node } from "cc";
-import { UiKitUtils } from "../../../framework/ui/UiKitUtils";
+import { GlobalUiUtils } from "../../../kernel/framework/ui/GlobalUiUtils";
 import { RolePortraitUtils } from "../../account/utils/RolePortraitUtils";
 import { ArenaController } from "../ArenaController";
 
@@ -63,7 +63,7 @@ export class ArenaEntryCell extends Component {
             this.nameLabel!.string = entry.name;
             this.levelLabel!.string = String(entry.level);
             this.scoreLabel!.string = `竞技积分 ${entry.score}`;
-            this.detailLabel!.string = `战力 ${UiKitUtils.formatAmount(entry.power)}`;
+            this.detailLabel!.string = `战力 ${GlobalUiUtils.formatAmount(entry.power)}`;
             this.actionLabel!.string = free ? "免费挑战" : "挑战";
         }
     }

@@ -1,8 +1,8 @@
 /** 神装图鉴单格，复用旧品质标记、数字星级和套装图标，点击由虚拟列表交给页面。 */
 import type { GodEquipmentCatalogRow } from "../data/HeroUtilityData";
 import { _decorator, Component, Label, Node } from "cc";
-import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
-import { ResManager } from "../../../framework/assets/ResManager";
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { HeroGodEquipmentCatalogUtils } from "../utils/HeroGodEquipmentCatalogUtils";
 
@@ -26,8 +26,8 @@ export class HeroGodEquipmentCatalogCell extends Component {
         const face = BagItemCatalog.face(row.templateId, 1);
         this.itemName!.string = face.title;
         this.setName!.string = HeroGodEquipmentCatalogUtils.setName(row.setType);
-        ResManager.setSprite(this.itemIcon, [face.icon, face.fallback]);
-        ResManager.setSprite(this.starNumber, GameAssetPathUtils.ui("bag", "backpack_lbl-star-" + row.star));
-        ResManager.setSprite(this.setIcon, GameAssetPathUtils.ui("common", "artifact_spr-suit-type-" + row.setType));
+        GlobalRes.setSprite(this.itemIcon, [face.icon, face.fallback]);
+        GlobalRes.setSprite(this.starNumber, GameAssetPathUtils.ui("bag", "backpack_lbl-star-" + row.star));
+        GlobalRes.setSprite(this.setIcon, GameAssetPathUtils.ui("common", "artifact_spr-suit-type-" + row.setType));
     }
 }

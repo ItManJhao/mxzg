@@ -1,15 +1,15 @@
 /** 契约 VIP 底栏页面。旧任务页、契约预览和权益窗共用服务器等级与任务快照。 */
 import type { VipTaskDisplay, VipViewArgs } from "../data/VipViewData";
 import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig } from "../../../config/GConfig";
-import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
-import { ResManager } from "../../../framework/assets/ResManager";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { ItemDetailUtils } from "../../bag/utils/ItemDetailUtils";
@@ -105,11 +105,11 @@ export class VipView extends BaseView<VipViewArgs> {
         this.onClick(this.previousPortrait, () => this.movePortrait(-1));
         this.onClick(this.nextPortrait, () => this.movePortrait(1));
         this.onClick(this.benefitsButton, () => {
-            void UIManager.instance.openChild(this, VipBenefitsView).catch(() => {
+            void GlobalUI.instance.openChild(this, VipBenefitsView).catch(() => {
                 // 取消和失败由页面管理器处理。
             });
         });
-        this.onClick(this.fetterPowerButton, () => UIManager.instance.toast("羁绊之力暂未开放"));
+        this.onClick(this.fetterPowerButton, () => GlobalUI.instance.toast("羁绊之力暂未开放"));
         this.onClick(this.backButton, () => this.close());
         this.onEvent(VipEvent.Updated, this.render);
         this.bindPanelScale(this.panel!);
@@ -121,7 +121,7 @@ export class VipView extends BaseView<VipViewArgs> {
         const state = VipModel.instance.state;
         this.benefitsButton!.interactable = state !== null;
         this.levelLabel!.string = state ? `VIP ${state.level}` : "VIP";
-        const unlocks = GameConfig.instance.getConfig(GConfig.VipUnlock);
+        const unlocks = ProjectConfigStore.instance.getConfig(GlobalConfig.VipUnlock);
         const allUnlocked = state !== null && unlocks.every(row => state.level >= row.vip_level);
         this.statusLabel!.string = !state ? "契约进度尚未同步" : allUnlocked ? "契约已全部解锁" : "";
         this.statusLabel!.node.active = this.statusLabel!.string.length > 0;
@@ -135,9 +135,9 @@ export class VipView extends BaseView<VipViewArgs> {
 
     /** 旧版以当前 VIP 档位的公告键显示特权提示；没有公告不展示 New。 */
     private renderPrivilegeHint(level?: number): void {
-        const config = GameConfig.instance;
-        const announceId = level === undefined ? undefined : config.getConfig(GConfig.VipLevel, level)?.announce_lang;
-        const text = announceId ? config.getConfig(GConfig.Language, announceId)?.value?.replace(/<[^>]*>/g, "") : "";
+        const config = ProjectConfigStore.instance;
+        const announceId = level === undefined ? undefined : config.getConfig(GlobalConfig.VipLevel, level)?.announce_lang;
+        const text = announceId ? config.getConfig(GlobalConfig.Language, announceId)?.value?.replace(/<[^>]*>/g, "") : "";
         this.privilegeHint!.string = text ? `预览：${text}` : "";
         this.privilegeHint!.node.active = !!text;
         this.privilegeBadge!.active = !!text;
@@ -153,14 +153,14 @@ export class VipView extends BaseView<VipViewArgs> {
 
     /** 保留旧配置的条件高亮；进度只取服务端，不把未接通的任务显示为 0。 */
     private taskDisplay(task: VipTask): VipTaskDisplay {
-        const cfg = GameConfig.instance;
-        const row = cfg.requireConfig(GConfig.VipMission, task.id);
+        const cfg = ProjectConfigStore.instance;
+        const row = cfg.requireConfig(GlobalConfig.VipMission, task.id);
         const conditions = JSON.parse(row.task) as { condition?: number; subCondition?: number };
         const rewards = JSON.parse(row.reward) as { item_type: number; item_num: number }[];
         const jump = JSON.parse(row.jump_info) as { event_arg: string };
         const condition = String(conditions.condition ?? "");
         const subCondition = String(conditions.subCondition ?? "");
-        const title = (cfg.requireConfig(GConfig.Language, row.lang).value ?? "")
+        const title = (cfg.requireConfig(GlobalConfig.Language, row.lang).value ?? "")
             .replace(/\[1\]/g, String(task.target)).replace(/\[2\]/g, condition).replace(/\[3\]/g, subCondition);
         const progress = task.claimed ? task.target : task.progress;
         const claimable = !task.claimed && progress !== undefined && progress >= task.target;
@@ -186,7 +186,7 @@ export class VipView extends BaseView<VipViewArgs> {
             }
         }, () => {
             const face = BagItemCatalog.face(task.reward.itemId, task.reward.quantity);
-            void UIManager.instance.openChild(this, BagInfoView, { source: "description", face }).catch(() => {
+            void GlobalUI.instance.openChild(this, BagInfoView, { source: "description", face }).catch(() => {
                 // 页面管理器处理打开失败，切页自动关闭奖励预览。
             });
         });
@@ -201,12 +201,12 @@ export class VipView extends BaseView<VipViewArgs> {
     /** 切换女神的解锁门槛、原名牌、技能字图和骨骼，不更改出战状态。 */
     private renderPortrait(level?: number): void {
         const id = portraitOrder[this.portraitIndex];
-        const unlock = GameConfig.instance.requireConfig(GConfig.VipUnlock, id);
+        const unlock = ProjectConfigStore.instance.requireConfig(GlobalConfig.VipUnlock, id);
         const state = level !== undefined && level >= unlock.vip_level ? "已解锁" : "解锁";
         this.portraitUnlock!.string = `VIP ${unlock.vip_level} ${state}`;
-        ResManager.setSprite(this.portraitArtwork, GameAssetPathUtils.ui("vip", `fetters-lang_fetter-${id}`));
-        ResManager.setSprite(this.skillIcon, GameAssetPathUtils.ui("vip", `fetters_skill_${unlock.skill}`));
-        ResManager.setSprite(this.skillArtwork, GameAssetPathUtils.ui("vip", `fetters-lang_spr-skill-${id}`));
+        GlobalRes.setSprite(this.portraitArtwork, GameAssetPathUtils.ui("vip", `fetters-lang_fetter-${id}`));
+        GlobalRes.setSprite(this.skillIcon, GameAssetPathUtils.ui("vip", `fetters_skill_${unlock.skill}`));
+        GlobalRes.setSprite(this.skillArtwork, GameAssetPathUtils.ui("vip", `fetters-lang_spr-skill-${id}`));
         this.previousPortrait!.node.active = this.portraitIndex > 0;
         this.nextPortrait!.node.active = this.portraitIndex < portraitOrder.length - 1;
         this.portraitSlots.forEach((slot, index) => { slot.active = index === this.portraitIndex; });

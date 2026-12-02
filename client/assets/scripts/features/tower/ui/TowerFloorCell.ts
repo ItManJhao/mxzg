@@ -2,7 +2,7 @@
 import type { TowerFloorData } from "../data/TowerModelData";
 import type { TowerFloorStatus } from "../data/TowerViewData";
 import { _decorator, Button, Color, Component, Label, Node, Sprite, SpriteFrame } from "cc";
-import { UiKitUtils } from "../../../framework/ui/UiKitUtils";
+import { GlobalUiUtils } from "../../../kernel/framework/ui/GlobalUiUtils";
 
 const { ccclass, property } = _decorator;
 
@@ -39,7 +39,7 @@ export class TowerFloorCell extends Component {
         this.floorTitle!.color = status === "current" ? CURRENT_TITLE : status === "locked" ? LOCKED_TITLE : REACHED_TITLE;
         this.floorLabel!.string = `第 ${floor.floor} 层`;
         this.statusLabel!.string = status === "locked" ? "未解锁" : status === "current"
-            ? `推荐战力 ${UiKitUtils.formatAmount(floor.recommendedPower)}` : "已通关";
+            ? `推荐战力 ${GlobalUiUtils.formatAmount(floor.recommendedPower)}` : "已通关";
         this.actionArtwork!.active = status === "sweep" || status === "current";
         this.inspectHint!.active = status === "locked" || status === "passed";
         this.actionLabel!.string = status === "sweep" && price > 0 ? `扫荡 · ${price}钻`

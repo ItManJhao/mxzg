@@ -1,6 +1,6 @@
 /**
  * 主线结算展示：正式胜利复用旧BattleEnd布局，失败与只读演示保留ChapterEnd底板。
- * 由 UIManager 打开，展示已验证战报结果和控制器确认的奖励；不自行请求结算、不发奖、不开放养成跳转。
+ * 由 GlobalUI 打开，展示已验证战报结果和控制器确认的奖励；不自行请求结算、不发奖、不开放养成跳转。
  * 最高伤害、经验动画和统计入口只消费冻结快照；下一目标只展示调用方已校验结果，不查询当前领取状态。
  */
 import type { BagInfoArgs } from "../../bag/data/BagViewData";
@@ -15,18 +15,18 @@ import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import type { BagItemData } from "../../bag/data/BagItemData";
 import { BagItemView } from "../../bag/ui/BagItemView";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig } from "../../../config/GConfig";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { AudioPreferences } from "../../../config/AudioPreferences";
-import { GameLog } from "../../../core/GameLog";
-import { ResourceAssetsUtils } from "../../../framework/assets/ResourceAssetsUtils";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { UILayer } from "../../../framework/ui/UILayer";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { AudioPreferences } from "../../../game/config/AudioPreferences";
+import { GlobalLog } from "../../../kernel/core/GlobalLog";
+import { ResourceAssetsUtils } from "../../../kernel/framework/assets/ResourceAssetsUtils";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { BattleSpineService } from "./BattleSpineService";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
 import { BattleInfoUtils } from "../utils/BattleInfoUtils";
 import { ChapterSettlementUtils } from "../utils/ChapterSettlementUtils";
 import { RolePortraitUtils } from "../../account/utils/RolePortraitUtils";
@@ -202,15 +202,15 @@ export class ChapterEndView extends BaseView<ChapterEndArgs> {
         if (this.released || !this.args?.units?.length) {
             return;
         }
-        const ui = UIManager.instance;
+        const ui = GlobalUI.instance;
         const result = { units: this.args.units, won: this.args.won, names: this.args.names };
         const opening = this.args.settledBattle ? ui.openChild(this, BattleDetailLayer, result) : ui.open(BattleDetailLayer, result);
         void opening.catch(() => {
-            // UIManager已统一记录打开失败及玩家提示，不重复打印或伪装打开成功。
+            // GlobalUI已统一记录打开失败及玩家提示，不重复打印或伪装打开成功。
         });
     }
 
-    /** 主体按视口等比收窄，不累计缩放；全屏遮罩由UIManager统一持有。 */
+    /** 主体按视口等比收窄，不累计缩放；全屏遮罩由GlobalUI统一持有。 */
     private fitViewport(): void {
         if (this.released || !this.panel) {
             return;
@@ -249,7 +249,7 @@ export class ChapterEndView extends BaseView<ChapterEndArgs> {
         cell.show(reward, false, BagItemCatalog.face(reward.itemId, reward.quantity));
     }
 
-    /** 选择本次奖励打开随本结算关闭的只读说明；归属转移及末次参数由UIManager处理，不手动重开。 */
+    /** 选择本次奖励打开随本结算关闭的只读说明；归属转移及末次参数由GlobalUI处理，不手动重开。 */
     private onRewardSelect(reward: Readonly<BagItemData>): void {
         if (this.released) {
             return;
@@ -258,8 +258,8 @@ export class ChapterEndView extends BaseView<ChapterEndArgs> {
             source: "description",
             face: { ...BagItemCatalog.face(reward.itemId, reward.quantity), typeLine: "本次获得：" + reward.quantity },
         };
-        void UIManager.instance.openChild(this, BagInfoView, args)
-            .catch(() => { /* 加载失败或取消由UIManager统一处理。 */ });
+        void GlobalUI.instance.openChild(this, BagInfoView, args)
+            .catch(() => { /* 加载失败或取消由GlobalUI统一处理。 */ });
     }
 
     /** 预载胜负音频；真实主线胜利使用旧14帧光效与双音源，播放遵循本机音效开关。 */
@@ -306,7 +306,7 @@ export class ChapterEndView extends BaseView<ChapterEndArgs> {
         tween(opacity).to(0.08, { opacity: 255 }).start();
         this.audio = this.node.getComponent(AudioSource) || this.node.addComponent(AudioSource);
         this.audio.clip = clip;
-        const onAudioStarted = () => GameLog.shared.classified("MODULE", "info", "ChapterEndView", "audio.started " + clip.name);
+        const onAudioStarted = () => GlobalLog.shared.classified("MODULE", "info", "ChapterEndView", "audio.started " + clip.name);
         this.node.on(AudioSource.EventType.STARTED, onAudioStarted);
         this.ownListener(() => {
             if (this.node?.isValid) {
@@ -322,14 +322,14 @@ export class ChapterEndView extends BaseView<ChapterEndArgs> {
         if ((!args.won && !args.settledBattle) || this.victoryCountdown) {
             this.schedule(this.tickClose, 1);
         }
-        GameLog.shared.classified("MODULE", "info", "ChapterEndView",
+        GlobalLog.shared.classified("MODULE", "info", "ChapterEndView",
             "结算展示 " + (args.won ? "胜利" : "失败") + " sound=" + clip.name
             + " mainSound=" + (mainClip?.name || "none") + " presentationOnly=" + !!args.presentationOnly);
     }
 
-    /** 从GameConfig读取已安装配置并按冻结头像加载最高伤害英雄骨骼；历史外观缺失标注基础外观，不查当前名册或资产。 */
+    /** 从ProjectConfigStore读取已安装配置并按冻结头像加载最高伤害英雄骨骼；历史外观缺失标注基础外观，不查当前名册或资产。 */
     private async prepareMainVictory(args: ChapterEndArgs): Promise<void> {
-        const config = GameConfig.instance;
+        const config = ProjectConfigStore.instance;
         const skins = config.getFileByPath("config/skin");
         const evolutions = config.getFileByPath("config/heroevolvelevel");
         if (this.released || !this.node.isValid) {
@@ -346,7 +346,7 @@ export class ChapterEndView extends BaseView<ChapterEndArgs> {
         const host = panel.getChildByName("HighestHero")!;
         host.active = !!best;
         if (best) {
-            const template = config.getConfig(GConfig.HeroType, best.templateId);
+            const template = config.getConfig(GlobalConfig.HeroType, best.templateId);
             const historicalSpine = ChapterSettlementUtils.historicalSpine(best.portraitIconId ?? null,
                 (skins as { rows: { skin: string }[] }).rows,
                 (evolutions as { rows: { evolve_icon_id: number; evolve_fashion_id: number }[] }).rows);
@@ -392,7 +392,7 @@ export class ChapterEndView extends BaseView<ChapterEndArgs> {
             text.string = "—";
             return;
         }
-        const levels = GameConfig.instance.getFileByPath("config/mainlevel") as {
+        const levels = ProjectConfigStore.instance.getFileByPath("config/mainlevel") as {
             readonly rows: readonly { readonly level: number; readonly exp: number }[];
         };
         const frame = ChapterSettlementUtils.experienceFrame(snapshot, progress,
@@ -429,7 +429,7 @@ export class ChapterEndView extends BaseView<ChapterEndArgs> {
             return;
         }
         this.released = true;
-        UIManager.instance.closeChildren(this);
+        GlobalUI.instance.closeChildren(this);
         this.unscheduleAllCallbacks();
         if (this.audio?.isValid) {
             this.audio.stop();

@@ -3,13 +3,13 @@
  * 领取资格和实际到账由服务器确认，到账反馈使用通用奖励窗。
  */
 import { _decorator, Button, Node, UITransform } from "cc";
-import { GameConfig } from "../../../config/GameConfig";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { BagItemView } from "../../bag/ui/BagItemView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import type { RewardRow } from "../../reward/data/RewardData";
@@ -47,13 +47,13 @@ export class WelcomeGiftView extends BaseView<WelcomeGiftArgs> {
 
     /** 主城收到可领状态时打开子窗口，随主城关闭。 */
     public static openFor(owner: BaseView<unknown>, model: AccountModel, controller: RoleController): void {
-        const ui = UIManager.instance;
+        const ui = GlobalUI.instance;
         void ui.openChild(owner, WelcomeGiftView, { model, controller }).then(view => {
             if (ui.ownsChild(owner, view) && model.snapshot.role?.welcomeGiftAvailable !== true) {
                 view.close();
             }
         }).catch(error => {
-            if (!UIManager.isOpenCancelled(error) && !UIManager.isFailureReported(error)) {
+            if (!GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) {
                 ui.toast("新手赠礼窗口打开失败");
             }
         });
@@ -72,7 +72,7 @@ export class WelcomeGiftView extends BaseView<WelcomeGiftArgs> {
         const claimNode = claimButton.node;
         this.bindScroll(rewards, this.renderReward);
         this.onClick(claimNode, this.claim);
-        this.ownListener(EventDispatcher.instance.on(WelcomeGiftFinished, this, () => {
+        this.ownListener(GlobalEvent.instance.on(WelcomeGiftFinished, this, () => {
             claimButton.interactable = true;
         }));
         this.ownListener(args.model.subscribe(state => {
@@ -88,7 +88,7 @@ export class WelcomeGiftView extends BaseView<WelcomeGiftArgs> {
 
     /** 同一份配置保留四笔钻石的原始显示顺序，实际到账由服务器汇总。 */
     private readRewards(): RewardRow[] {
-        const { rows } = GameConfig.instance.getFileByPath("config/system") as {
+        const { rows } = ProjectConfigStore.instance.getFileByPath("config/system") as {
             rows: readonly { key: string; value: unknown }[];
         };
         const value = rows.find(row => row.key === "guide_initial_reward")?.value;

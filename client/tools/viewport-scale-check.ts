@@ -4,7 +4,7 @@
  */
 import assert from "node:assert/strict";
 import { Node, UITransform, Widget } from "cc";
-import { ViewportScale } from "../assets/scripts/framework/ui/ViewportScale";
+import { ViewportScale } from "../assets/scripts/kernel/framework/ui/ViewportScale";
 
 /** 创建明确的根视口与设计内容，不使用业务名或机型清单。 */
 function fixture(): { root: Node; bounds: UITransform; content: Node; adapter: ViewportScale; order: string[] } {

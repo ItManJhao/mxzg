@@ -10,7 +10,7 @@ function frontendIdentity() {
     return {
         application: 'mxzg-remake-preview',
         build: {
-            application: 'mxzg-remake-h5', entryScene: 'db://assets/scenes/Remake.scene',
+            application: 'mxzg-remake-h5', entryScene: 'db://assets/scenes/MainScene.scene',
             configPackage: { format: 1, version, startup: 2, packed: 3, packageBytes: 100 },
             configArtifact: { version, startup: 2, excluded: 3, packageBytes: 100,
                 binaryFiles: 1, packedSourceCopies: 0, codecStaticRegistration: true, codecStaticDependency: true },
@@ -21,7 +21,7 @@ function frontendIdentity() {
 /** 编译真实入口并验证允许地址、拒绝边界和跨运行存储隔离。 */
 async function check(preview) {
     const built = await esbuild.build({
-        entryPoints: [path.resolve(__dirname, '../assets/scripts/app/remake/IsolatedSocketPreviewUtils.ts')],
+        entryPoints: [path.resolve(__dirname, '../assets/scripts/game/app/IsolatedSocketPreviewUtils.ts')],
         bundle: true, write: false, platform: 'node', format: 'cjs',
         plugins: [{
             name: 'creator-environment',
@@ -91,6 +91,7 @@ async function check(preview) {
     for (const mutate of [
         value => { value.build.application = 'other'; },
         value => { value.build.entryScene = 'db://assets/other.scene'; },
+        value => { value.build.entryScene = 'db://assets/scenes/Remake.scene'; },
         value => { delete value.build.configPackage; },
         value => { delete value.build.configArtifact; },
         value => { value.build.configPackage.version = 'unversioned'; },

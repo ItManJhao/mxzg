@@ -11,7 +11,7 @@ export const GuildEvent = {
     WorldBossSchedule: "guild.worldboss.schedule",
 } as const;
 
-declare module "../../../framework/EventDispatcher" {
+declare module "../../../kernel/framework/GlobalEvent" {
     interface EventPayloads {
         [GuildEvent.Updated]: undefined;
         [GuildEvent.ShopUpdated]: undefined;

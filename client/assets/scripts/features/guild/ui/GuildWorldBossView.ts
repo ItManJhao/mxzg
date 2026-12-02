@@ -5,18 +5,18 @@
 import type { GuildWorldBossPlaybackData } from "../data/GuildModelData";
 import type { WorldBossDetailsMode } from "../data/GuildViewData";
 import { _decorator, Button, Label, Node, Sprite, SpriteFrame, UITransform } from "cc";
-import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
-import { GameLog } from "../../../core/GameLog";
-import { ServerClock } from "../../../core/ServerClock";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
-import { ResManager } from "../../../framework/assets/ResManager";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
-import type { GuildWorldBossRankKind, GuildWorldBossState } from "../../../platform/Protocol";
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
+import { GlobalLog } from "../../../kernel/core/GlobalLog";
+import { GlobalClock } from "../../../kernel/core/GlobalClock";
+import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
+import type { GuildWorldBossRankKind, GuildWorldBossState } from "../../../game/protocol/Protocol";
 import { BattleReplayPreview } from "../../battle/ui/BattleReplayPreview";
 import { BattleSpineService } from "../../battle/ui/BattleSpineService";
 import { SettledBattlePlayback } from "../../battle/ui/SettledBattlePlayback";
@@ -227,7 +227,7 @@ export class GuildWorldBossView extends BaseView<{ guildId: string }> {
         const model = GuildWorldBossModel.instance;
         const current = model.state;
         const state = current?.guildId === this.args?.guildId ? current : null;
-        const now = ServerClock.instance.nowSeconds();
+        const now = GlobalClock.instance.nowSeconds();
         const canRecover = controller.needsRetry || !state;
         const challengePhase = state?.eligible === true && state.stage === "CHALLENGE";
         const plunderPhase = state?.eligible === true && state.stage === "PLUNDER";
@@ -296,7 +296,7 @@ export class GuildWorldBossView extends BaseView<{ guildId: string }> {
         }
         const face = HeroCatalog.find(boss.templateId);
         this.bossName!.string = face?.name ?? "世界首领";
-        ResManager.setSprite(this.bossPortrait!.node, GameAssetPathUtils.head(boss.templateId) ?? face?.icon ?? null);
+        GlobalRes.setSprite(this.bossPortrait!.node, GameAssetPathUtils.head(boss.templateId) ?? face?.icon ?? null);
         this.actor = BattleSpineService.instance.mountBattleSpine(this.bossActorHost!, String(skin),
             () => { /* 加载失败继续使用头像。 */ }, {
                 scale: 1.1,
@@ -329,7 +329,7 @@ export class GuildWorldBossView extends BaseView<{ guildId: string }> {
     /** 使用已对照的日服时段和当前服务端次数规则，展示参与和邮件说明。 */
     private openRules(): void {
         const level = GuildWorldBossModel.instance.state?.minHeroLevel ?? 80;
-        void UIManager.instance.openChild(this, RulesView, {
+        void GlobalUI.instance.openChild(this, RulesView, {
             title: "世界首领",
             message: [
                 "1、开服第三天 08:00 开启世界首领。",
@@ -344,7 +344,7 @@ export class GuildWorldBossView extends BaseView<{ guildId: string }> {
 
     /** 打开奖励、掠夺候选或掠夺记录弹窗。 */
     private openDetails(mode: WorldBossDetailsMode): void {
-        void UIManager.instance.openChild(this, GuildWorldBossDetailsView, {
+        void GlobalUI.instance.openChild(this, GuildWorldBossDetailsView, {
             mode,
             openFormation: (target, owner) => this.openFormation(target, owner),
         }).catch(() => { /* 通用开窗入口提示。 */ });
@@ -363,24 +363,24 @@ export class GuildWorldBossView extends BaseView<{ guildId: string }> {
     /** 提前解释当前窗口的资格不足、冷却和次数，最终由服务器检查。 */
     private canFight(plunder: boolean): boolean {
         const state = GuildWorldBossModel.instance.state;
-        const now = ServerClock.instance.nowSeconds();
+        const now = GlobalClock.instance.nowSeconds();
         if (!state || now === null || now >= state.nextStageTime) {
             GuildWorldBossController.instance.refreshVisible();
             return false;
         }
         if (!state.eligible) {
-            UIManager.instance.toast(state.eligibleAtSeconds > now ? "开服第三天 08:00 开启" : "活动尚未开放");
+            GlobalUI.instance.toast(state.eligibleAtSeconds > now ? "开服第三天 08:00 开启" : "活动尚未开放");
             return false;
         }
         if (state.stage !== (plunder ? "PLUNDER" : "CHALLENGE")) {
-            UIManager.instance.toast(plunder ? "14:00–20:00 为掠夺阶段" : "08:00–14:00 为挑战阶段");
+            GlobalUI.instance.toast(plunder ? "14:00–20:00 为掠夺阶段" : "08:00–14:00 为挑战阶段");
             return false;
         }
         const used = plunder ? state.usedPlunders : state.usedChallenges;
         const maximum = plunder ? state.maxPlunders : state.maxChallenges;
         const ready = plunder ? state.plunderAvailableAtSeconds : state.challengeAvailableAtSeconds;
         if (used >= maximum || now < ready) {
-            UIManager.instance.toast(used >= maximum ? "本阶段次数已用完" : "冷却中，请稍后再试");
+            GlobalUI.instance.toast(used >= maximum ? "本阶段次数已用完" : "冷却中，请稍后再试");
             return false;
         }
         return true;
@@ -393,18 +393,18 @@ export class GuildWorldBossView extends BaseView<{ guildId: string }> {
             return;
         }
         if (!HeroRosterModel.instance.snapshot.heroes.some(hero => hero.level >= state.minHeroLevel)) {
-            UIManager.instance.toast("没有达到 " + state.minHeroLevel + " 级的可出战英雄");
+            GlobalUI.instance.toast("没有达到 " + state.minHeroLevel + " 级的可出战英雄");
             return;
         }
         const controller = GuildWorldBossController.instance;
-        void UIManager.instance.openChild(candidates ?? this, FormationView, {
+        void GlobalUI.instance.openChild(candidates ?? this, FormationView, {
             title: "世界首领布阵",
             closeAfterSave: true,
             formation: {
                 read: () => this.readFormation(),
                 allowOwnedHero: hero => hero.level >= state.minHeroLevel,
                 save: (draft, done) => controller.saveFormation(draft, done),
-                watch: changed => EventDispatcher.instance.on(GuildEvent.WorldBossUpdated, this, changed),
+                watch: changed => GlobalEvent.instance.on(GuildEvent.WorldBossUpdated, this, changed),
             },
             complete: confirmed => {
                 if (confirmed && this.opened) {
@@ -435,7 +435,7 @@ export class GuildWorldBossView extends BaseView<{ guildId: string }> {
 
     /** 新战斗显示伤害与积分，历史战报直接回放原始攻防。 */
     private play(playback: GuildWorldBossPlaybackData): void {
-        UIManager.instance.closeChildren(this);
+        GlobalUI.instance.closeChildren(this);
         this.layout!.node.active = false;
         this.background!.node.active = false;
         this.battleBackground!.node.active = true;
@@ -458,7 +458,7 @@ export class GuildWorldBossView extends BaseView<{ guildId: string }> {
         const stale = () => !this.opened || generation !== this.replayGeneration;
         const failed = (error: unknown) => {
             if (!stale()) {
-                GameLog.shared.classified("MODULE", "warn", "GuildWorldBossView", "世界首领回放失败：" + String(error));
+                GlobalLog.shared.classified("MODULE", "warn", "GuildWorldBossView", "世界首领回放失败：" + String(error));
                 this.restoreLayout();
             }
         };

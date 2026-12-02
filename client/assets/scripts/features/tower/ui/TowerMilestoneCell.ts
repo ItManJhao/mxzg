@@ -1,7 +1,7 @@
 /** 幻境之塔通关奖励格子：显示逐档进度、奖品及可用操作，虚拟复用时替换奖品和点击目标。 */
 import type { TowerMilestone, TowerReward } from "../data/TowerModelData";
 import { _decorator, Button, Component, Label, Node, Sprite, SpriteFrame } from "cc";
-import { ResManager } from "../../../framework/assets/ResManager";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 
 const { ccclass, property } = _decorator;
@@ -64,8 +64,8 @@ export class TowerMilestoneCell extends Component {
             const reward = row.rewards[index];
             const face = reward ? BagItemCatalog.face(reward.itemId, reward.quantity) : null;
             button.node.active = !!reward;
-            ResManager.setSprite(this.rewardFrames[index], face?.frame ?? null);
-            ResManager.setSprite(this.rewardIcons[index], face ? [face.icon, face.fallback] : null);
+            GlobalRes.setSprite(this.rewardFrames[index], face?.frame ?? null);
+            GlobalRes.setSprite(this.rewardIcons[index], face ? [face.icon, face.fallback] : null);
             this.quantities[index].string = reward ? String(reward.quantity) : "";
         }
     }

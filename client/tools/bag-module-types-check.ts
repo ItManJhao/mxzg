@@ -1,12 +1,12 @@
 /** 静态验证背包事件和窗口接入类型，由编译器检查接受和拒绝的用法。 */
-import { EventDispatcher } from "../assets/scripts/framework/EventDispatcher";
+import { GlobalEvent } from "../assets/scripts/kernel/framework/GlobalEvent";
 import { BagEvent } from "../assets/scripts/features/bag/utils/BagEvent";
 import type { BagUpdateData } from "../assets/scripts/features/bag/data/BagEventData";
 import { BagController } from "../assets/scripts/features/bag/BagController";
-import type { ViewBinding } from "../assets/scripts/framework/ui/UIRegistry";
+import type { IViewBinding } from "../assets/scripts/kernel/framework/ui/UIRegistry";
 
 function checkEventAndLifecycleTypes(data: BagUpdateData): void {
-    const events = EventDispatcher.instance;
+    const events = GlobalEvent.instance;
     events.emit(BagEvent.BagUpdate, data);
     events.on(BagEvent.BagUpdate, value => { const revision: number = value.revision; return revision; });
     events.once(BagEvent.BagUpdate, value => { const revision: number = value.revision; return revision; });
@@ -20,7 +20,7 @@ function checkEventAndLifecycleTypes(data: BagUpdateData): void {
     // @ts-expect-error Snapshot item quantities are immutable.
     if (data.removed[0]) data.removed[0].quantity = 2;
     // @ts-expect-error A module Controller is not a window's show/close adapter.
-    const pageBinding: ViewBinding = BagController.instance;
+    const pageBinding: IViewBinding = BagController.instance;
     void pageBinding;
 }
 void checkEventAndLifecycleTypes;

@@ -6,8 +6,8 @@
 
 英雄列表也采用同一规范：[HeroListView.prefab](../client/assets/bundles/module/hero/prefabs/HeroListView.prefab)内静态节点`Content/HeroBoard/spr_box/HeroScroll`的SuperScroll绑定`view/content`，view保存Mask，content保存SuperContent与HeroIconCellView Prefab。HeroBoard只保留静态容器和Widget；HeroListView直接读取唯一HeroRosterModel，默认四列、Cell自然尺寸96×104、间距12/8、左右边距60。普通刷新保留位置，元素筛选回到起点。前批页面入口证据属于虚拟化前的限定复验；本批51项、类型及三英雄/背包/850关/胜利奖励限定复验见新证据。
 
-- 滚动组件：[SuperScroll.ts](../client/assets/scripts/framework/ui/SuperScroll.ts)，磁盘位置 `G:\work\FsGame\Project\mxzg\client\assets\scripts\framework\ui\SuperScroll.ts`。
-- 内容组件：[SuperContent.ts](../client/assets/scripts/framework/ui/SuperContent.ts)，同目录。两个组件分别继承原生ScrollView、Layout；运行时虚拟模式由SuperContent按逻辑索引定位有限节点，手势、惯性和回弹继续用原生ScrollView，编辑器样板沿用原生Layout。
+- 滚动组件：[SuperScroll.ts](../client/assets/scripts/kernel/framework/ui/SuperScroll.ts)，磁盘位置 `G:\work\FsGame\Project\mxzg\client\assets\scripts\kernel\framework\ui\SuperScroll.ts`。
+- 内容组件：[SuperContent.ts](../client/assets/scripts/kernel/framework/ui/SuperContent.ts)，同目录。两个组件分别继承原生ScrollView、Layout；运行时虚拟模式由SuperContent按逻辑索引定位有限节点，手势、惯性和回弹继续用原生ScrollView，编辑器样板沿用原生Layout。
 - 页面：[BagView.prefab](../client/assets/bundles/module/bag/prefabs/BagView.prefab)，磁盘位置 `G:\work\FsGame\Project\mxzg\client\assets\bundles\module\bag\prefabs\BagView.prefab`。
 - Cell：[BagItemView.prefab](../client/assets/bundles/module/common/prefabs/BagItemView.prefab)，磁盘位置 `G:\work\FsGame\Project\mxzg\client\assets\bundles\module\common\prefabs\BagItemView.prefab`。
 - 背包业务展示：[BagView.ts](../client/assets/scripts/features/bag/ui/BagView.ts)；格子展示：[BagItemView.ts](../client/assets/scripts/features/bag/ui/BagItemView.ts)；真实库存同步：[BagController.ts](../client/assets/scripts/features/bag/BagController.ts)、[BagModel.ts](../client/assets/scripts/features/bag/BagModel.ts)。当前通信模板见背包维护指南。
@@ -100,7 +100,7 @@ this.bagScroll.restorePosition(position);
 
 背包分类切换回到起点，同分类刷新保留位置。库存请求期间保留上次已接受的真实数据；失败时明确提示显示上次库存，换号/退出/关闭立即清空，迟到回包不会恢复前一角色的数据。
 
-Cell在有限池内重绑到当前数据索引，换Prefab时重建。BagItemView.show只更新物品、选中态、图片和可选状态，选择由列表转交页面；异步图片保留展示代次，旧请求不得盖回新条目或亮起空槽。ResManager.setSprite只持有当前图与本次在途候选，新图赋值后撤回旧拥有者；同图和相同在途请求复用，不随Cell滚动积累历史图片。
+Cell在有限池内重绑到当前数据索引，换Prefab时重建。BagItemView.show只更新物品、选中态、图片和可选状态，选择由列表转交页面；异步图片保留展示代次，旧请求不得盖回新条目或亮起空槽。GlobalRes.setSprite只持有当前图与本次在途候选，新图赋值后撤回旧拥有者；同图和相同在途请求复用，不随Cell滚动积累历史图片。
 
 ## 换一个兼容的 Cell
 
@@ -112,7 +112,7 @@ Cell在有限池内重绑到当前数据索引，换Prefab时重建。BagItemVie
 
 ## 本机验收与边界
 
-启动本机后端，在 Creator 打开 `assets/scenes/Remake.scene` 预览；加载 → 登录/选服 → 明确开始 → 底栏背包。编辑源 Prefab 后 Ctrl+S，等待导入再刷新预览。外部工具修改源码时，Creator 尚未导入会继续显示旧资源，本批曾因此读到旧列数，不能据此声称新配置已运行。
+启动本机后端，在 Creator 打开 `assets/scenes/MainScene.scene` 预览；加载 → 登录/选服 → 明确开始 → 底栏背包。编辑源 Prefab 后 Ctrl+S，等待导入再刷新预览。外部工具修改源码时，Creator 尚未导入会继续显示旧资源，本批曾因此读到旧列数，不能据此声称新配置已运行。
 
 各批结果统一见[开发进度](development-progress.md)，原生引擎、Node专项与浏览器分开记录。早期分类/库存/拖动/详情/切页及0/1/3/18条夹具属于虚拟化前证据；本批千/万条有限池专项与850关真实配置另记。数据准备仅使用独立内存测试服，不写日常数据库或项目资产。
 

@@ -4,14 +4,14 @@
 
 ## 从哪里改
 
-查一个玩家操作，先从按钮所在 View 找到 Controller 的请求方法，再沿协议名查服务端处理。数据返回后跟到 Controller 的 `onNotify`、Model 提交和 View 事件刷新。需要跨模块查依赖时，再看[模块装配](../client/assets/scripts/app/remake/ApplicationModules.ts)和[架构](architecture.md)。
+查一个玩家操作，先从按钮所在 View 找到 Controller 的请求方法，再沿协议名查服务端处理。数据返回后跟到 Controller 的 `onNotify`、Model 提交和 View 事件刷新。需要跨模块查依赖时，再看[模块装配](../client/assets/scripts/game/app/ApplicationModules.ts)和[架构](architecture.md)。
 
 ### 主城与基础功能
 
 | 工作 | 代码入口与边界 |
 |---|---|
 | 聊天频道 | 主城浮标 → [ChatWorldView](../client/assets/scripts/features/chat/ui/ChatWorldView.ts) → [ChatController](../client/assets/scripts/features/chat/ChatController.ts) → [ChatService](../backend/src/main/java/com/funsgamex/mxzg/chat/ChatService.java)。读写、分组、隔离与重连见[聊天协议](network-contract.md#聊天频道) |
-| 黑市 | 主城建筑 `main_black_market` 和每日任务经[主城导航](../client/assets/scripts/app/remake/HomeFeatureNavigation.ts)打开[黑市页](../client/assets/scripts/features/blackmarket/ui/BlackMarketView.ts)，交易由[黑市服务](../backend/src/main/java/com/funsgamex/mxzg/blackmarket/BlackMarketService.java)处理。[交易和刷新规则](network-contract.md#黑市) |
+| 黑市 | 主城建筑 `main_black_market` 和每日任务经[主城导航](../client/assets/scripts/game/app/HomeFeatureNavigation.ts)打开[黑市页](../client/assets/scripts/features/blackmarket/ui/BlackMarketView.ts)，交易由[黑市服务](../backend/src/main/java/com/funsgamex/mxzg/blackmarket/BlackMarketService.java)处理。[交易和刷新规则](network-contract.md#黑市) |
 | 铁匠铺 | 主城建筑 `main_smith_shop` 和装备品质成就打开[铁匠铺](../client/assets/scripts/features/smith/ui/SmithView.ts)。[装备合成服务](../backend/src/main/java/com/funsgamex/mxzg/smith/SmithService.java)处理一键预演与资产结算。[配置及开放范围](network-contract.md#铁匠铺) |
 | 邮件与好友 | [MailController](../client/assets/scripts/features/mail/MailController.ts) 处理列表、读信和领取，[MailService](../backend/src/main/java/com/funsgamex/mxzg/mail/MailService.java) 持久化邮件及附件领取。[FriendController](../client/assets/scripts/features/friend/FriendController.ts) 和 [FriendService](../backend/src/main/java/com/funsgamex/mxzg/friend/FriendService.java) 处理申请、好友、赠领与屏蔽 |
 | 排行与主城加号 | [CityUtilityFold](../client/assets/scripts/features/city/ui/CityUtilityFold.ts) 管理快捷入口的收展。[RankingController](../client/assets/scripts/features/ranking/RankingController.ts) 查询本服与跨服榜、提交点赞，服务端入口为 [RankService](../backend/src/main/java/com/funsgamex/mxzg/rank/RankService.java) |
@@ -21,13 +21,13 @@
 
 | 工作 | 首先查看 |
 |---|---|
-| 页面布局、模态和列表 | 功能 View 的 UIRegistry.view 与同名 Prefab，框架 UIManager / BaseView / SuperScroll |
-| 关闭页面和闲置预制体的回收 | 打开了 `cache` 的页面关闭后，由 [UIManager](../client/assets/scripts/framework/ui/UIManager.ts) 保留最多 6 个实例、最长 600 秒。无实例持有的预制体由 [PrefabLoader](../client/assets/scripts/framework/assets/PrefabLoader.ts) 单独维护，最多 16 份、闲置 600 秒。动态素材的持有与释放查 [ResourcePool](../client/assets/scripts/framework/assets/ResourcePool.ts) |
-| 底栏导航 | [HomeFeatureNavigation](../client/assets/scripts/app/remake/HomeFeatureNavigation.ts) 准备页面，[RemakeNavigation](../client/assets/scripts/app/remake/RemakeNavigation.ts) 切换已就绪的页面 |
-| 配置、资源与预载 | 登录阶段与主城后的预载顺序查 [LoadingPlan](../client/assets/scripts/app/remake/LoadingPlan.ts)，实际调度查 [ApplicationResources](../client/assets/scripts/app/remake/ApplicationResources.ts)。业务读取 GameConfig 的配置映射。[分段加载](staged-resource-loading.md) |
-| 登录、换号、迟到响应 | [AccountController](../client/assets/scripts/features/account/AccountController.ts)、[AccountOperations](../client/assets/scripts/features/account/AccountOperations.ts) 和 [GameSocketClient](../client/assets/scripts/platform/GameSocketClient.ts) 管理认证与连接交付。Controller 通过现有账号通道发送当前角色的请求 |
+| 页面布局、模态和列表 | 功能 View 的 UIRegistry.view 与同名 Prefab，框架 GlobalUI / BaseView / SuperScroll |
+| 关闭页面和闲置预制体的回收 | 打开了 `cache` 的页面关闭后，由 [GlobalUI](../client/assets/scripts/kernel/framework/ui/GlobalUI.ts) 保留最多 6 个实例、最长 600 秒。无实例持有的预制体由 [PrefabLoader](../client/assets/scripts/kernel/framework/assets/PrefabLoader.ts) 单独维护，最多 16 份、闲置 600 秒。动态素材的持有与释放查 [ResourcePool](../client/assets/scripts/kernel/framework/assets/ResourcePool.ts) |
+| 底栏导航 | [HomeFeatureNavigation](../client/assets/scripts/game/app/HomeFeatureNavigation.ts) 准备页面，[MainNavigation](../client/assets/scripts/game/app/MainNavigation.ts) 切换已就绪的页面 |
+| 配置、资源与预载 | 登录阶段与主城后的预载顺序查 [LoadingPlan](../client/assets/scripts/game/app/LoadingPlan.ts)，实际调度查 [ApplicationResources](../client/assets/scripts/game/app/ApplicationResources.ts)。业务读取 ProjectConfigStore 的配置映射。[分段加载](staged-resource-loading.md) |
+| 登录、换号、迟到响应 | [AccountController](../client/assets/scripts/features/account/AccountController.ts)、[AccountOperations](../client/assets/scripts/features/account/AccountOperations.ts) 和 [GlobalSocket](../client/assets/scripts/kernel/network/GlobalSocket.ts) 管理认证与连接交付。Controller 通过现有账号通道发送当前角色的请求 |
 | 区服列表与选服 | [ServerSelectionController](../client/assets/scripts/features/account/ServerSelectionController.ts) 负责请求区服列表并保存当前选择 |
-| 统一资产快照 | [AssetStateBinding](../client/assets/scripts/app/remake/AssetStateBinding.ts) 核对区服、角色和版本，批量提交各模块，再通知视图。服务端入口为 SessionSnapshotService |
+| 统一资产快照 | [AssetStateBinding](../client/assets/scripts/game/app/AssetStateBinding.ts) 核对区服、角色和版本，批量提交各模块，再通知视图。服务端入口为 SessionSnapshotService |
 
 ### 玩法与资产
 
@@ -56,7 +56,7 @@
 
 ## 本机运行与独立验证
 
-- 日常登录使用[本机启停脚本](../scripts/README.md)和 Creator 的 Remake.scene 预览。修改服务端后核对项目端口与进程。需要更新预览资源时通知负责人刷新并点击「预览」，在独立会话验证。
+- 日常登录使用[本机启停脚本](../scripts/README.md)和 Creator 的 MainScene.scene 预览。修改服务端后核对项目端口与进程。需要更新预览资源时通知负责人刷新并点击「预览」，在独立会话验证。
 - 写资产验证使用 [独立测试环境](local-remake-workflow.md)。测试地址和 run 必须对应该次实例，关闭时仅清理当次拥有的宿主。
 - 本机挂机异常先核实际 local 启动配置、开服资料和活动控制。忽略提交的外部配置由各机器管理。见 [活动控制维护](idle-activity-maintenance.md)。
 - 技能验收台从真实开发战报匹配演示。安装了新增扩展主入口的版本后首次完整重开 Creator，后续随项目启动。清理 backend/target 后需重跑相应样本测试。见 [技能演示维护](gm-development.md#技能演示的自动目录)。

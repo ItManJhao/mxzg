@@ -14,7 +14,7 @@ export const BagEvent = {
     BagSyncStateChanged: "bag.sync-state-changed",
 } as const;
 
-declare module "../../../framework/EventDispatcher" {
+declare module "../../../kernel/framework/GlobalEvent" {
     interface EventPayloads {
         /** 整批库存提交完成的汇总通知。 */
         [BagEvent.BagUpdate]: Readonly<BagUpdateData>;

@@ -10,8 +10,8 @@ import type {
     IBattlePrefabShell,
 } from "../data/BattleViewData";
 import { Node, Sprite, UITransform, Widget } from "cc";
-import { PrefabLoader } from "../../../framework/assets/PrefabLoader";
-import { UiKitUtils } from "../../../framework/ui/UiKitUtils";
+import { PrefabLoader } from "../../../kernel/framework/assets/PrefabLoader";
+import { GlobalUiUtils } from "../../../kernel/framework/ui/GlobalUiUtils";
 import { BATTLE_PREFAB_PATH, BattlePrefabLayoutUtils, HP_FILL_HEIGHT } from "./BattlePrefabLayoutUtils";
 import { BattlePresentViewUtils } from "./BattlePresentViewUtils";
 export { BATTLE_PREFAB_PATH };
@@ -108,7 +108,7 @@ export class BattlePageUtils {
             /** 清空三条技能横幅文本，不销毁预制体节点或改变技能数据。 */
             clearSkillLabels(): void {
                 for (let i = 0; i < 3; i++) {
-                    UiKitUtils.setText(PrefabLoader.requireNode(root, "LayerHud/SkillBars/SkillBar_" + i + "/Label"), "");
+                    GlobalUiUtils.setText(PrefabLoader.requireNode(root, "LayerHud/SkillBars/SkillBar_" + i + "/Label"), "");
                 }
             },
             /** 更新指定技能横幅；没有对应横幅索引时不写入其他节点。 */
@@ -117,7 +117,7 @@ export class BattlePageUtils {
                 if (!path) {
                     return;
                 }
-                UiKitUtils.setText(PrefabLoader.requireNode(root, path), text);
+                GlobalUiUtils.setText(PrefabLoader.requireNode(root, path), text);
             },
             /** 返回本页已有的技能、受击或全屏特效挂点。 */
             vfxAnchor(role: BattleVfxRole): Node {

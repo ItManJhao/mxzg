@@ -3,7 +3,7 @@ export const RainbowEvent = {
     Updated: "rainbow.updated",
 } as const;
 
-declare module "../../../framework/EventDispatcher" {
+declare module "../../../kernel/framework/GlobalEvent" {
     interface EventPayloads {
         [RainbowEvent.Updated]: void;
     }

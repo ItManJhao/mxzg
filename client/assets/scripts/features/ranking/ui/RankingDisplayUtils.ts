@@ -1,6 +1,6 @@
 /** 排行榜渲染辅助，统一卡片、榜单项和前三领奖台的头像与文案。 */
 import type { Node } from "cc";
-import { ResManager } from "../../../framework/assets/ResManager";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import { RolePortraitUtils } from "../../account/utils/RolePortraitUtils";
 import { GuildBadgeUtils } from "../../guild/utils/GuildBadgeUtils";
 import type { RankingBoardKind, RankingEntry } from "../data/RankingData";
@@ -39,8 +39,8 @@ export class RankingDisplayUtils {
     /** 应用服务端的角色头像或公会徽章，空项释放图片持有。 */
     public static paintPortrait(face: Node, border: Node, kind: RankingBoardKind, entry?: RankingEntry): void {
         if (!entry) {
-            ResManager.setSprite(face, null);
-            ResManager.setSprite(border, null);
+            GlobalRes.setSprite(face, null);
+            GlobalRes.setSprite(border, null);
             face.active = false;
             border.active = false;
             return;
@@ -48,8 +48,8 @@ export class RankingDisplayUtils {
         if (this.isGuild(kind)) {
             face.active = true;
             border.active = false;
-            ResManager.setSprite(face, GuildBadgeUtils.source(entry.badgeId));
-            ResManager.setSprite(border, null);
+            GlobalRes.setSprite(face, GuildBadgeUtils.source(entry.badgeId));
+            GlobalRes.setSprite(border, null);
             return;
         }
         RolePortraitUtils.paint(face, border, entry.headId, entry.borderId);

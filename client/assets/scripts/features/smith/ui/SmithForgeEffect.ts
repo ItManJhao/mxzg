@@ -3,8 +3,8 @@
  * 页面只在演出结束时提交原操作，切页或关闭时撤销未提交的演出。
  */
 import { _decorator, Component, Sprite, SpriteFrame } from "cc";
-import { GameLog } from "../../../core/GameLog";
-import { ResourceAssetsUtils } from "../../../framework/assets/ResourceAssetsUtils";
+import { GlobalLog } from "../../../kernel/core/GlobalLog";
+import { ResourceAssetsUtils } from "../../../kernel/framework/assets/ResourceAssetsUtils";
 
 const { ccclass, property } = _decorator;
 /** 原 eff_runes_compose 各段完整帧数，帧号从零开始。 */
@@ -53,7 +53,7 @@ export class SmithForgeEffect extends Component {
                 this.frames = null;
             }
             if (this.finish === done) {
-                GameLog.shared.warnOnce("MODULE", "SmithForgeEffect", "SMITH_FRAME", String(error));
+                GlobalLog.shared.warnOnce("MODULE", "SmithForgeEffect", "SMITH_FRAME", String(error));
                 this.complete();
             }
         });

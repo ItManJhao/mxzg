@@ -1,12 +1,12 @@
-/** 选服弹窗由 UIManager 管理，订阅区服目录，并按两张 SuperScroll 列表的当前条目处理选择。 */
+/** 选服弹窗由 GlobalUI 管理，订阅区服目录，并按两张 SuperScroll 列表的当前条目处理选择。 */
 import type { GameServer } from "../data/AccountControllerData";
 import { _decorator, Button, Node, view as ccView } from "cc";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { SuperContent } from "../../../framework/ui/SuperContent";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { SuperContent } from "../../../kernel/framework/ui/SuperContent";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
 import type { ServerSelectionController } from "../ServerSelectionController";
 import { ServerCellView } from "./ServerCellView";
 const { ccclass, property } = _decorator;
@@ -70,7 +70,7 @@ export class ServerPickerView extends BaseView<ServerSelectionController> {
         });
     }
 
-    /** 适配窗口整体比例与位置，列表格子交给SuperScroll，共享模态由UIManager独立适配。 */
+    /** 适配窗口整体比例与位置，列表格子交给SuperScroll，共享模态由GlobalUI独立适配。 */
     private fit(): void {
         const { width, height } = ccView.getVisibleSize();
         const scale = Math.min(width * 0.94 / 614, height * 0.86 / 798);
@@ -121,7 +121,7 @@ export class ServerPickerView extends BaseView<ServerSelectionController> {
         }
     }
 
-    /** 清理本窗参数、按钮与列表订阅；共享模态由UIManager转交下层窗口或隐藏复用。 */
+    /** 清理本窗参数、按钮与列表订阅；共享模态由GlobalUI转交下层窗口或隐藏复用。 */
     onClose(): void {
         for (const stop of this.stops.splice(0)) stop();
         this.args = undefined;

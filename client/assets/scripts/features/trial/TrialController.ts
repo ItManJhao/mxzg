@@ -2,13 +2,13 @@
  * 勇者试炼的认证模块入口。提交服务端状态、冻结战报和实际发奖回执，
  * 断线时保留原请求编号以补读，窗口关闭不影响已提交的操作。
  */
-import { RequestIdUtils } from "../../core/RequestIdUtils";
-import { BaseController } from "../../framework/BaseController";
-import { SerialRequestGate } from "../../framework/SerialRequestGate";
-import { UIManager } from "../../framework/ui/UIManager";
-import { SocketFailure } from "../../platform/GameSocketClient";
-import { Protocol, type ProtocolName, type TrialAssistance, type TrialCommand, type TrialSettlement, type TrialState } from "../../platform/Protocol";
-import { ProtocolRouter } from "../../platform/ProtocolRouter";
+import { RequestIdUtils } from "../../kernel/core/RequestIdUtils";
+import { BaseController } from "../../kernel/framework/BaseController";
+import { SerialRequestGate } from "../../kernel/framework/SerialRequestGate";
+import { GlobalUI } from "../../kernel/framework/ui/GlobalUI";
+import { SocketFailure } from "../../kernel/network/GlobalSocket";
+import { Protocol, type ProtocolName, type TrialAssistance, type TrialCommand, type TrialSettlement, type TrialState } from "../../game/protocol/Protocol";
+import { ProtocolRouter } from "../../game/protocol/ProtocolRouter";
 import type { AccountOperations } from "../account/AccountOperations";
 import { BattleReplayUtils } from "../battle/utils/BattleReplayUtils";
 import type { FormationSaveRequest } from "../hero/data/FormationData";
@@ -88,7 +88,7 @@ export class TrialController extends BaseController {
         }, error => {
             this.loadingAssistance = false;
             if (this.visible && !(error instanceof SocketFailure && error.interrupted)) {
-                UIManager.instance.toast(error instanceof Error ? error.message : "试炼助战读取失败");
+                GlobalUI.instance.toast(error instanceof Error ? error.message : "试炼助战读取失败");
             }
         });
     }
@@ -231,7 +231,7 @@ export class TrialController extends BaseController {
         }
         this.emit(TrialEvent.Updated, undefined);
         if (this.visible) {
-            UIManager.instance.toast(error instanceof Error ? error.message : "试炼请求失败");
+            GlobalUI.instance.toast(error instanceof Error ? error.message : "试炼请求失败");
             if (command && !interrupted) {
                 this.refreshVisible();
             }

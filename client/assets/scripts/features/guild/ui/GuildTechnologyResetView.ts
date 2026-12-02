@@ -4,13 +4,13 @@
  */
 import type { GuildTechnologyArgs } from "../data/GuildViewData";
 import { _decorator, Button, Color, Label, UITransform } from "cc";
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig } from "../../../config/GConfig";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import type { GuildTechnologyBranch } from "../../../platform/Protocol";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import type { GuildTechnologyBranch } from "../../../game/protocol/Protocol";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { GuildModel } from "../GuildModel";
@@ -66,7 +66,7 @@ export class GuildTechnologyResetView extends BaseView<GuildTechnologyResetArgs>
             || !this.description || !this.diamondLabel || this.refundButtons.length !== 2 || this.refundLabels.length !== 2) {
             throw new Error("公会科技重置缺少报价或窗口绑定");
         }
-        const profession = GameConfig.instance.getConfig(GConfig.Language, 111000 + args.profession)?.value ?? "该职业";
+        const profession = ProjectConfigStore.instance.getConfig(GlobalConfig.Language, 111000 + args.profession)?.value ?? "该职业";
         this.description.string = `重置${profession}科技，所有技能将恢复至未点亮状态。\n消耗钻石，并返还以下资源。`;
         this.onClick(this.closeButton, () => this.close());
         this.onClick(this.confirmButton, () => this.confirm());
@@ -122,7 +122,7 @@ export class GuildTechnologyResetView extends BaseView<GuildTechnologyResetArgs>
             return;
         }
         if ((this.args?.account.snapshot.role?.diamonds ?? 0) < state.resetDiamonds) {
-            UIManager.instance.toast("钻石不足");
+            GlobalUI.instance.toast("钻石不足");
             return;
         }
         controller.reset(branch.profession, state.version);
@@ -135,8 +135,8 @@ export class GuildTechnologyResetView extends BaseView<GuildTechnologyResetArgs>
             return;
         }
         const quantity = index === 0 ? branch.refundMedals : branch.refundGold;
-        void UIManager.instance.openChild(this, BagInfoView, {
+        void GlobalUI.instance.openChild(this, BagInfoView, {
             source: "description", face: BagItemCatalog.face(REFUND_IDS[index], quantity),
-        }).catch(() => { /* UIManager 负责反馈开窗失败。 */ });
+        }).catch(() => { /* GlobalUI 负责反馈开窗失败。 */ });
     }
 }

@@ -4,14 +4,14 @@
  */
 import type { GuildWarViewArgs } from "../data/GuildViewData";
 import { _decorator, Button, Label, Node, Sprite, SpriteFrame, UITransform } from "cc";
-import { GameLog } from "../../../core/GameLog";
-import { ServerClock } from "../../../core/ServerClock";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
+import { GlobalLog } from "../../../kernel/core/GlobalLog";
+import { GlobalClock } from "../../../kernel/core/GlobalClock";
+import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
 import { BattleReplayPreview } from "../../battle/ui/BattleReplayPreview";
 import { RulesView } from "../../common/ui/RulesView";
 import { FormationView } from "../../hero/ui/FormationView";
@@ -23,7 +23,7 @@ import { GuildWarModel } from "../GuildWarModel";
 import { GuildWarLineupView } from "./GuildWarLineupView";
 import { GuildWarHistoryView } from "./GuildWarHistoryView";
 import { GuildWarRewardView } from "./GuildWarRewardView";
-import type { GuildWarState } from "../../../platform/Protocol";
+import type { GuildWarState } from "../../../game/protocol/Protocol";
 import { GuildEvent } from "../utils/GuildEvent";
 
 const { ccclass, property } = _decorator;
@@ -259,7 +259,7 @@ export class GuildWarView extends BaseView<GuildWarViewArgs> {
         }
         if (state.battle && ["FIGHTING", "REST"].includes(state.stage)) {
             const ownName = GuildModel.instance.snapshot?.guild?.name ?? "己方公会";
-            void UIManager.instance.openChild(this, GuildWarHistoryView, {
+            void GlobalUI.instance.openChild(this, GuildWarHistoryView, {
                 road, ownName, opponentName: state.opponent?.name,
                 sides: ["己方", state.opponent ? `[${state.opponent.serverId}]` : "对方"],
                 play: (bytes: Uint8Array) => this.startReplay(bytes),
@@ -272,14 +272,14 @@ export class GuildWarView extends BaseView<GuildWarViewArgs> {
             return;
         }
         if (!own) {
-            UIManager.instance.toast("对方的布阵信息是机密");
+            GlobalUI.instance.toast("对方的布阵信息是机密");
             return;
         }
         if (!state.lineup) {
-            UIManager.instance.toast("正在同步公会战队列");
+            GlobalUI.instance.toast("正在同步公会战队列");
             return;
         }
-        void UIManager.instance.openChild(this, GuildWarLineupView).catch(() => {
+        void GlobalUI.instance.openChild(this, GuildWarLineupView).catch(() => {
             // 加载失败由通用框架反馈。
         });
     }
@@ -291,7 +291,7 @@ export class GuildWarView extends BaseView<GuildWarViewArgs> {
         }
         this.finishReplay();
         const generation = this.replayGeneration;
-        UIManager.instance.closeChildren(this);
+        GlobalUI.instance.closeChildren(this);
         this.layout!.node.active = false;
         this.background!.node.active = false;
         this.replayBackground!.node.active = true;
@@ -304,8 +304,8 @@ export class GuildWarView extends BaseView<GuildWarViewArgs> {
         };
         const failed = (error: unknown) => {
             if (!stale()) {
-                GameLog.shared.classified("MODULE", "warn", "GuildWarView", "公会战战报播放失败：" + String(error));
-                UIManager.instance.toast("公会战战报播放失败");
+                GlobalLog.shared.classified("MODULE", "warn", "GuildWarView", "公会战战报播放失败：" + String(error));
+                GlobalUI.instance.toast("公会战战报播放失败");
                 this.finishReplay();
             }
         };
@@ -338,23 +338,23 @@ export class GuildWarView extends BaseView<GuildWarViewArgs> {
     private openFormation(): void {
         const lineup = GuildWarModel.instance.snapshot?.lineup;
         if (!lineup) {
-            UIManager.instance.toast("正在同步公会战阵容");
+            GlobalUI.instance.toast("正在同步公会战阵容");
             return;
         }
         if (!lineup.canSave) {
-            UIManager.instance.toast("当前没有本轮编队资格");
+            GlobalUI.instance.toast("当前没有本轮编队资格");
             return;
         }
         const heroes = HeroRosterModel.instance.snapshot.heroes;
         if (!heroes.some(hero => hero.level >= lineup.minHeroLevel)) {
-            UIManager.instance.toast(`没有达到 ${lineup.minHeroLevel} 级的可出战英雄`);
+            GlobalUI.instance.toast(`没有达到 ${lineup.minHeroLevel} 级的可出战英雄`);
             return;
         }
         const controller = GuildWarController.instance;
         const counts = [0, 0, 0];
         lineup.members.forEach(member => counts[member.road - 1]++);
         const initialRoad = lineup.ownRoad || counts.indexOf(Math.min(...counts)) + 1;
-        void UIManager.instance.openChild(this, FormationView, {
+        void GlobalUI.instance.openChild(this, FormationView, {
             title: "公会战布阵",
             roadSelection: { initialRoad, requirement: `${lineup.minHeroLevel} 级及以上英雄才可出战` },
             formation: {
@@ -362,7 +362,7 @@ export class GuildWarView extends BaseView<GuildWarViewArgs> {
                 readGoddessId: () => GuildWarModel.instance.snapshot?.lineup?.goddessId,
                 allowOwnedHero: hero => hero.level >= lineup.minHeroLevel,
                 save: (draft, done, road) => controller.saveFormation(road ?? initialRoad, draft, done),
-                watch: changed => EventDispatcher.instance.on(GuildEvent.WarUpdated, this, changed),
+                watch: changed => GlobalEvent.instance.on(GuildEvent.WarUpdated, this, changed),
             },
             complete: () => {},
         }).catch(() => {
@@ -396,7 +396,7 @@ export class GuildWarView extends BaseView<GuildWarViewArgs> {
 
     /** 仅显示已确认的匹配结果，秒数取服务端校准时钟。 */
     private stageCaption(state: GuildWarState): string {
-        const now = ServerClock.instance.nowSeconds();
+        const now = GlobalClock.instance.nowSeconds();
         const remaining = now === null ? 0 : Math.max(0, state.nextStageTime - now);
         const countdown = remaining > 0
             ? [Math.floor(remaining / 3600), Math.floor(remaining / 60) % 60, remaining % 60]
@@ -437,7 +437,7 @@ export class GuildWarView extends BaseView<GuildWarViewArgs> {
 
     /** 打开原公会战赛程、路战和发奖规则。 */
     private openRules(): void {
-        void UIManager.instance.openChild(this, RulesView, {
+        void GlobalUI.instance.openChild(this, RulesView, {
             title: "公会战",
             message: [
                 "1、公会战每周二、四、六举行，新服开服满三个自然日后解锁。",
@@ -452,19 +452,19 @@ export class GuildWarView extends BaseView<GuildWarViewArgs> {
     private openChest(): void {
         const state = GuildWarModel.instance.snapshot;
         if (!state || state.guildId !== this.args?.guildId) {
-            UIManager.instance.toast("正在同步公会战状态");
+            GlobalUI.instance.toast("正在同步公会战状态");
         } else if (state.rewardAvailable) {
-            void UIManager.instance.openChild(this, GuildWarRewardView).catch(() => {
+            void GlobalUI.instance.openChild(this, GuildWarRewardView).catch(() => {
                 // 预制体加载失败使用框架反馈。
             });
         } else if (state.stage === "LOCKED") {
-            UIManager.instance.toast("区服尚未开放公会战");
+            GlobalUI.instance.toast("区服尚未开放公会战");
         } else if (state.stage === "REST") {
-            UIManager.instance.toast("今天没有公会战");
+            GlobalUI.instance.toast("今天没有公会战");
         } else if (state.matchStatus !== "MATCHED") {
-            UIManager.instance.toast("本轮暂无战果宝箱");
+            GlobalUI.instance.toast("本轮暂无战果宝箱");
         } else {
-            UIManager.instance.toast("本轮公会战结算后可领取战果宝箱");
+            GlobalUI.instance.toast("本轮公会战结算后可领取战果宝箱");
         }
     }
 }

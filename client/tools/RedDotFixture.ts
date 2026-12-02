@@ -1,7 +1,7 @@
 /** 为列表回归提供公共红点预制体替身，生产绑定和实例持有逻辑照常执行。 */
 import { Node, Prefab, UITransform } from "cc";
-import { PrefabLoader } from "../assets/scripts/framework/assets/PrefabLoader";
-import { RedDotBinding } from "../assets/scripts/framework/ui/RedDotBinding";
+import { PrefabLoader } from "../assets/scripts/kernel/framework/assets/PrefabLoader";
+import { RedDotBinding } from "../assets/scripts/kernel/framework/ui/RedDotBinding";
 
 export class RedDotFixture {
     /** 测试工具仅使用静态入口。 */

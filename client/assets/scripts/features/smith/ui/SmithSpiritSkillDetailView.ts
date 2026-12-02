@@ -1,10 +1,10 @@
 /** 精灵图鉴的只读技能说明。由图鉴持有子窗，显示所点档位的技能效果与冷却，关窗释放赋图。 */
 import type { SmithSpiritSkillFaceData } from "../data/SmithUtilityData";
 import { _decorator, Button, Label, Sprite, UITransform } from "cc";
-import { ResManager } from "../../../framework/assets/ResManager";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 
 const { ccclass, property } = _decorator;
 
@@ -51,7 +51,7 @@ export class SmithSpiritSkillDetailView extends BaseView<SmithSpiritSkillFaceDat
         this.skillType.string = skill.type;
         this.effect.string = skill.description;
         this.cooldown.string = skill.cooldown;
-        ResManager.setSprite(this.icon.node, skill.icon);
+        GlobalRes.setSprite(this.icon.node, skill.icon);
         const button = this.closeButton.node;
         this.onClick(button, this.close);
         this.bindPanelScale(this.panel!, 0.9, 0.8);
@@ -59,7 +59,7 @@ export class SmithSpiritSkillDetailView extends BaseView<SmithSpiritSkillFaceDat
 
     /** 清理所点技能投影和图标，迟到资源不会影响后续窗口。 */
     public onClose(): void {
-        ResManager.setSprite(this.icon?.node ?? null, null);
+        GlobalRes.setSprite(this.icon?.node ?? null, null);
         this.args = undefined;
     }
 }

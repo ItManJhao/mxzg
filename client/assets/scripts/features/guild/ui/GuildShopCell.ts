@@ -1,8 +1,8 @@
 /** 公会商店的复用货位。道具展示走背包通用格，查看和购买都交给所属窗口。 */
 import type { GuildShopProduct } from "../data/GuildModelData";
 import { _decorator, Button, Component, Label, Node, Sprite } from "cc";
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig } from "../../../config/GConfig";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
 import { BagItemView } from "../../bag/ui/BagItemView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 
@@ -44,7 +44,7 @@ export class GuildShopCell extends Component {
         this.describe = describe;
         this.buy = buy;
         const face = BagItemCatalog.face(product.itemId, product.quantity);
-        const stars = GameConfig.instance.getConfig(GConfig.EquipmentType, product.itemId)?.star ?? 0;
+        const stars = ProjectConfigStore.instance.getConfig(GlobalConfig.EquipmentType, product.itemId)?.star ?? 0;
         const item = this.item ?? this._itemNode?.getComponent(BagItemView);
         if (!item) {
             throw new Error("GuildShopCell.prefab 缺少内嵌物品格");

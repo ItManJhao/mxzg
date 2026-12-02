@@ -3,8 +3,8 @@
  * 正在交战的固定卡也使用同一套布局，避免两处角色或称谓不一致。
  */
 import { _decorator, Button, Component, Label, Node, Sprite, SpriteFrame } from "cc";
-import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
-import type { GuildWarActiveTeam, GuildWarBattleHero, GuildWarDuel } from "../../../platform/Protocol";
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
+import type { GuildWarActiveTeam, GuildWarBattleHero, GuildWarDuel } from "../../../game/protocol/Protocol";
 import { HeroIconCellView } from "../../hero/ui/HeroIconCellView";
 import { HeroCatalog } from "../../hero/utils/HeroCatalog";
 

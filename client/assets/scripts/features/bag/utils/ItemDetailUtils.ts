@@ -1,5 +1,5 @@
 /**
- * 普通道具、精英碎片及英雄材料的只读详情投影，语言直接查询唯一GameConfig。
+ * 普通道具、精英碎片及英雄材料的只读详情投影，语言直接查询唯一ProjectConfigStore。
  * 旧mode决定类型和按钮，库存上下文只决定入口是否可见；实际操作由View转交Controller，未恢复能力仍提示未开放。
  * 不保存玩家数量、期限、英雄或配置索引，不发请求；期限倒计时继续使用BagModel的真实服务器时间。
  */
@@ -9,9 +9,9 @@ import type {
     ItemPieceDisplay,
     ItemPieceProgress,
 } from "../data/BagUtilityData";
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig, ItemRow } from "../../../config/GConfig";
-import { GameLog } from "../../../core/GameLog";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig, ItemRow } from "../../../game/config/GlobalConfig";
+import { GlobalLog } from "../../../kernel/core/GlobalLog";
 
 /** 无状态展示工具，不维护另一份图标、配置或库存清单。 */
 export class ItemDetailUtils {
@@ -54,7 +54,7 @@ export class ItemDetailUtils {
      * 缺正文允许显示明确占位，其余决定操作可见性的配置损坏则拒绝投影并记录一次。
      */
     public static read(row: ItemRow, context: ItemDetailContext,
-        config = GameConfig.instance): ItemDetailDisplay | null {
+        config = ProjectConfigStore.instance): ItemDetailDisplay | null {
         if (row.mode !== 2 && row.mode !== 8 && row.mode !== 9 && row.mode !== 17) {
             return null;
         }
@@ -114,16 +114,16 @@ export class ItemDetailUtils {
     }
 
     /** 通过统一主键索引读取语言，不扫描整表，不把缺失键自身当作正文。 */
-    private static findWord(config: GameConfig, key: number | string | undefined): string | null {
+    private static findWord(config: ProjectConfigStore, key: number | string | undefined): string | null {
         if (key === undefined) {
             return null;
         }
-        const row = config.getConfig(GConfig.Language, key);
+        const row = config.getConfig(GlobalConfig.Language, key);
         return typeof row?.value === "string" && row.value.length > 0 ? row.value : null;
     }
 
     /** 类型及操作语言缺失会使展示语义不明，拒绝整次详情，不填任意名称。 */
-    private static word(config: GameConfig, key: number): string {
+    private static word(config: ProjectConfigStore, key: number): string {
         const value = ItemDetailUtils.findWord(config, key);
         if (value === null || value.trim() === "") {
             throw new Error("详情语言缺失：" + key);
@@ -163,7 +163,7 @@ export class ItemDetailUtils {
 
     /** 配置缺失按物品和原因限频，不在本工具创建日志缓存或玩家提示。 */
     private static warn(itemId: number, reason: string, message: string): void {
-        GameLog.shared.warnOnce("MODULE", "ItemDetailUtils", "ITEM_DISPLAY_MISSING:" + itemId + ":" + reason,
+        GlobalLog.shared.warnOnce("MODULE", "ItemDetailUtils", "ITEM_DISPLAY_MISSING:" + itemId + ":" + reason,
             "物品详情未完整展示：itemId=" + itemId + "；" + message);
     }
 }

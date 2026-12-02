@@ -1,6 +1,6 @@
 /** 战斗统计投影：仅消费冻结战报名册，计算旧版双方共用的三项最大值和条形比例，不查询英雄或资产。 */
 import type { BattleReplayUnitData, BattleStatisticsRow, BattleStatisticValueData } from "../data/BattleUtilityData";
-import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
 
 export class BattleStatisticsUtils {
     /** 无状态工具不创建实例。 */

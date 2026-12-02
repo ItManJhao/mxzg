@@ -4,13 +4,13 @@ import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { mock } from "node:test";
 import { Button, Label, Node, RichText, Sprite, UITransform } from "cc";
-import { ApplicationRedDots } from "../assets/scripts/app/remake/ApplicationRedDots";
-import { ResManager } from "../assets/scripts/framework/assets/ResManager";
-import { EventDispatcher } from "../assets/scripts/framework/EventDispatcher";
-import { RedDotManager } from "../assets/scripts/framework/ui/RedDotManager";
-import { SuperContent } from "../assets/scripts/framework/ui/SuperContent";
-import { SuperScroll } from "../assets/scripts/framework/ui/SuperScroll";
-import { UIManager } from "../assets/scripts/framework/ui/UIManager";
+import { ApplicationRedDots } from "../assets/scripts/game/app/ApplicationRedDots";
+import { GlobalRes } from "../assets/scripts/kernel/framework/assets/GlobalRes";
+import { GlobalEvent } from "../assets/scripts/kernel/framework/GlobalEvent";
+import { GlobalRedDot } from "../assets/scripts/kernel/framework/ui/GlobalRedDot";
+import { SuperContent } from "../assets/scripts/kernel/framework/ui/SuperContent";
+import { SuperScroll } from "../assets/scripts/kernel/framework/ui/SuperScroll";
+import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
 import { AccountModel } from "../assets/scripts/features/account/AccountModel";
 import { BattleSpineService } from "../assets/scripts/features/battle/ui/BattleSpineService";
 import { GameRedDotKey } from "../assets/scripts/features/common/utils/GameRedDotKey";
@@ -20,7 +20,7 @@ import { VipBenefitCell } from "../assets/scripts/features/vip/ui/VipBenefitCell
 import { VipBenefitsView } from "../assets/scripts/features/vip/ui/VipBenefitsView";
 import { VipTaskCell } from "../assets/scripts/features/vip/ui/VipTaskCell";
 import { VipView } from "../assets/scripts/features/vip/ui/VipView";
-import { Protocol } from "../assets/scripts/platform/Protocol";
+import { Protocol } from "../assets/scripts/game/protocol/Protocol";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
 import { RedDotFixture } from "./RedDotFixture";
 import { VipEvent } from "../assets/scripts/features/vip/utils/VipEvent";
@@ -114,16 +114,16 @@ async function checkTasks(): Promise<void> {
     const hints: string[] = [];
     const portraits: string[] = [];
     const artwork = new Map<Node, unknown>();
-    const originalOpen = UIManager.instance.openChild;
-    const originalToast = UIManager.instance.toast;
+    const originalOpen = GlobalUI.instance.openChild;
+    const originalToast = GlobalUI.instance.toast;
     const originalSpine = BattleSpineService.instance.mountNamedSpine;
     const originalClaim = VipController.instance.claim;
     let busy = false;
     const busyGetter = mock.getter(VipController.instance, "busy", () => busy);
-    const originalSprite = ResManager.setSprite;
+    const originalSprite = GlobalRes.setSprite;
     const account = new AccountModel();
     const applicationDots = new ApplicationRedDots(account);
-    UIManager.instance.openChild = async (owner, view) => {
+    GlobalUI.instance.openChild = async (owner, view) => {
         shown.push({ owner, view });
         return null!;
     };
@@ -132,8 +132,8 @@ async function checkTasks(): Promise<void> {
         portraits.push(name);
     };
     VipController.instance.claim = id => { claims.push(id); };
-    UIManager.instance.toast = message => { hints.push(message); };
-    ResManager.setSprite = (node, source) => {
+    GlobalUI.instance.toast = message => { hints.push(message); };
+    GlobalRes.setSprite = (node, source) => {
         if (node) {
             artwork.set(node, source);
         }
@@ -230,13 +230,13 @@ async function checkTasks(): Promise<void> {
             taskBindings.actionButton.node.emit(Button.EventType.CLICK);
         }
         assert.deepEqual(jumps, ["battle", "gold-dungeon", "main_summon"]);
-        assert(!RedDotManager.instance.isVisible(GameRedDotKey.VIP), "全部尚未达标时底栏 VIP 不亮");
+        assert(!GlobalRedDot.instance.isVisible(GameRedDotKey.VIP), "全部尚未达标时底栏 VIP 不亮");
 
         const complete = unfinished.map(task => ({ ...task, progress: task.target }));
         account.replace({ busy: false, error: "", role: { ...role, level: 25 } });
         VipController.instance.onNotify(Protocol.STATE_CHANGED, { revision: 2, vip: { level: 2, tasks: complete } });
         applicationDots.refreshSnapshot();
-        assert(RedDotManager.instance.isVisible(GameRedDotKey.VIP), "服务端同步达标后点亮底栏 VIP");
+        assert(GlobalRedDot.instance.isVisible(GameRedDotKey.VIP), "服务端同步达标后点亮底栏 VIP");
         for (const card of list.data()) {
             assert.equal(card.actionText, "领 取");
             assert.deepEqual(card.reward, { itemId: 900002, quantity: 30 });
@@ -250,7 +250,7 @@ async function checkTasks(): Promise<void> {
         applicationDots.refreshSnapshot();
         assert.equal(list.data()[0].status, "已领取");
         assert.equal(bindings.progressLabel.string, "1/4");
-        assert(RedDotManager.instance.isVisible(GameRedDotKey.VIP), "其他任务依然可领取时底栏 VIP 保持亮起");
+        assert(GlobalRedDot.instance.isVisible(GameRedDotKey.VIP), "其他任务依然可领取时底栏 VIP 保持亮起");
 
         const nextTier = [
             { id: 101300, target: 100, progress: 99, claimed: false },
@@ -271,12 +271,12 @@ async function checkTasks(): Promise<void> {
         assert.match(vipThreeCards[3].description, /29\/30/);
         list.content.emit(SuperContent.RENDER_ITEM, cellNode, list.data()[0]);
         assert.equal(dot.active, false, "升档后复用的任务格不保留上一档红点");
-        assert(!RedDotManager.instance.isVisible(GameRedDotKey.VIP), "恢复 VIP3 后底栏不保留上一档红点");
+        assert(!GlobalRedDot.instance.isVisible(GameRedDotKey.VIP), "恢复 VIP3 后底栏不保留上一档红点");
 
         const vipFourReady = nextTier.map(task => ({ ...task, progress: task.target }));
         VipController.instance.onNotify(Protocol.STATE_CHANGED, { revision: 7, vip: { level: 3, tasks: vipFourReady } });
         applicationDots.refreshSnapshot();
-        assert(RedDotManager.instance.isVisible(GameRedDotKey.VIP));
+        assert(GlobalRedDot.instance.isVisible(GameRedDotKey.VIP));
         assert(list.data().every(card => card.claimable && card.reward.itemId === 900002 && card.reward.quantity === 40));
         list.content.emit(SuperContent.RENDER_ITEM, cellNode, list.data()[3]);
         taskBindings.actionButton.node.emit(Button.EventType.CLICK);
@@ -287,10 +287,10 @@ async function checkTasks(): Promise<void> {
         });
         applicationDots.refreshSnapshot();
         assert.equal(bindings.levelLabel.string, "VIP 4");
-        assert(!RedDotManager.instance.isVisible(GameRedDotKey.VIP));
+        assert(!GlobalRedDot.instance.isVisible(GameRedDotKey.VIP));
 
         VipModel.instance.update({ level: 13, tasks: [] });
-        EventDispatcher.instance.emit(VipEvent.Updated, undefined);
+        GlobalEvent.instance.emit(VipEvent.Updated, undefined);
         assert.equal(bindings.taskPanel.active, false);
         assert.equal(bindings.statusLabel.string, "契约已全部解锁");
         assert.equal(bindings.portraitUnlock.string, "VIP 6 已解锁");
@@ -307,12 +307,12 @@ async function checkTasks(): Promise<void> {
         Reflect.get(missing.cell, "onDestroy").call(missing.cell);
         page.runDispose();
         VipModel.instance.reset();
-        UIManager.instance.openChild = originalOpen;
-        UIManager.instance.toast = originalToast;
+        GlobalUI.instance.openChild = originalOpen;
+        GlobalUI.instance.toast = originalToast;
         BattleSpineService.instance.mountNamedSpine = originalSpine;
         VipController.instance.claim = originalClaim;
         busyGetter.mock.restore();
-        ResManager.setSprite = originalSprite;
+        GlobalRes.setSprite = originalSprite;
     }
 }
 

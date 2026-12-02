@@ -2,8 +2,8 @@
 import type { DailyDungeonItem } from "../data/DungeonModelData";
 import type { GoldDungeonStageDisplay } from "../data/DungeonViewData";
 import { _decorator, Button, Component, Label, Sprite, SpriteFrame } from "cc";
-import { ResManager } from "../../../framework/assets/ResManager";
-import { UiKitUtils } from "../../../framework/ui/UiKitUtils";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { GlobalUiUtils } from "../../../kernel/framework/ui/GlobalUiUtils";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 
 const { ccclass, property } = _decorator;
@@ -79,9 +79,9 @@ export class GoldDungeonStageCell extends Component {
             const item = stage.rewards[index];
             const face = item && BagItemCatalog.face(item.itemId, item.quantity);
             button.node.active = !!item;
-            this._rewardCounts[index].string = item ? UiKitUtils.formatAmount(item.quantity) : "";
-            ResManager.setSprite(this._rewardIcons[index].node, face ? [face.icon, face.fallback] : null);
-            ResManager.setSprite(this._rewardFrames[index].node, face ? face.frame : null);
+            this._rewardCounts[index].string = item ? GlobalUiUtils.formatAmount(item.quantity) : "";
+            GlobalRes.setSprite(this._rewardIcons[index].node, face ? [face.icon, face.fallback] : null);
+            GlobalRes.setSprite(this._rewardFrames[index].node, face ? face.frame : null);
         });
     }
 }

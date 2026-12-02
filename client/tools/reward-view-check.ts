@@ -5,20 +5,20 @@
 import { strict as assert } from "node:assert";
 import { readFileSync, existsSync } from "node:fs";
 import { AudioClip, AudioSource, Button, Label, Node, Size, Sprite, SpriteFrame, Tween, UIOpacity, UITransform, view as screenView } from "cc";
-import { GameConfig } from "../assets/scripts/config/GameConfig";
-import { GameLog } from "../assets/scripts/core/GameLog";
-import { ResManager } from "../assets/scripts/framework/assets/ResManager";
-import { ResourceAssetsUtils } from "../assets/scripts/framework/assets/ResourceAssetsUtils";
-import { UIRegistry } from "../assets/scripts/framework/ui/UIRegistry";
-import { UIManager } from "../assets/scripts/framework/ui/UIManager";
-import { SuperContent } from "../assets/scripts/framework/ui/SuperContent";
+import { ProjectConfigStore } from "../assets/scripts/game/config/ProjectConfigStore";
+import { GlobalLog } from "../assets/scripts/kernel/core/GlobalLog";
+import { GlobalRes } from "../assets/scripts/kernel/framework/assets/GlobalRes";
+import { ResourceAssetsUtils } from "../assets/scripts/kernel/framework/assets/ResourceAssetsUtils";
+import { UIRegistry } from "../assets/scripts/kernel/framework/ui/UIRegistry";
+import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
+import { SuperContent } from "../assets/scripts/kernel/framework/ui/SuperContent";
 import { RewardView } from "../assets/scripts/features/reward/ui/RewardView";
 import { HeroRewardView } from "../assets/scripts/features/reward/ui/HeroRewardView";
 import { RewardUtils } from "../assets/scripts/features/reward/utils/RewardUtils";
 import type { RewardArgs, RewardRow } from "../assets/scripts/features/reward/data/RewardData";
 import { BagItemView } from "../assets/scripts/features/bag/ui/BagItemView";
 import { BagItemCatalog } from "../assets/scripts/features/bag/utils/BagItemCatalog";
-import { EventDispatcher } from "../assets/scripts/framework/EventDispatcher";
+import { GlobalEvent } from "../assets/scripts/kernel/framework/GlobalEvent";
 import { BattleSpineService } from "../assets/scripts/features/battle/ui/BattleSpineService";
 import { RewardEvent } from "../assets/scripts/features/reward/utils/RewardEvent";
 
@@ -203,10 +203,10 @@ function recordTweens(): {
 
 /** 主体和格子的入场参数沿用旧时长；提前绑定须等主体显示，虚拟复用同一物品不重播。 */
 async function checkEntranceAnimations(tweens: ReturnType<typeof recordTweens>): Promise<void> {
-    const getFrame = ResManager.getSpriteFrame;
+    const getFrame = GlobalRes.getSpriteFrame;
     const forNode = ResourceAssetsUtils.forNode;
     const face = BagItemCatalog.face;
-    ResManager.getSpriteFrame = async () => new SpriteFrame();
+    GlobalRes.getSpriteFrame = async () => new SpriteFrame();
     ResourceAssetsUtils.forNode = (() => ({ loadPath: async () => new AudioClip() })) as any;
     BagItemCatalog.face = (() => ({})) as any;
     const fixture = windowFixture();
@@ -250,7 +250,7 @@ async function checkEntranceAnimations(tweens: ReturnType<typeof recordTweens>):
     } finally {
         fixture.view.runDispose();
         fixture.root.destroy();
-        ResManager.getSpriteFrame = getFrame;
+        GlobalRes.getSpriteFrame = getFrame;
         ResourceAssetsUtils.forNode = forNode;
         BagItemCatalog.face = face;
     }
@@ -258,14 +258,14 @@ async function checkEntranceAnimations(tweens: ReturnType<typeof recordTweens>):
 
 /** 可见区域绑定返回的清理句柄应在关闭时撤销，而非等节点最终销毁才撤销。 */
 async function checkViewportCleanup(): Promise<void> {
-    const getFrame = ResManager.getSpriteFrame;
+    const getFrame = GlobalRes.getSpriteFrame;
     const forNode = ResourceAssetsUtils.forNode;
     const on = screenView.on;
     const off = screenView.off;
     const listeners = new Set<unknown>();
     screenView.on = (_type: string, listener: unknown) => { listeners.add(listener); };
     screenView.off = (_type: string, listener: unknown) => { listeners.delete(listener); };
-    ResManager.getSpriteFrame = async () => new SpriteFrame();
+    GlobalRes.getSpriteFrame = async () => new SpriteFrame();
     ResourceAssetsUtils.forNode = (() => ({ loadPath: async () => new AudioClip() })) as any;
     const fixture = windowFixture();
     try {
@@ -278,7 +278,7 @@ async function checkViewportCleanup(): Promise<void> {
     } finally {
         fixture.view.runDispose();
         fixture.root.destroy();
-        ResManager.getSpriteFrame = getFrame;
+        GlobalRes.getSpriteFrame = getFrame;
         ResourceAssetsUtils.forNode = forNode;
         screenView.on = on;
         screenView.off = off;
@@ -287,10 +287,10 @@ async function checkViewportCleanup(): Promise<void> {
 
 /** 同一回执只展示一次，检查标题对齐、标题和彩带的原帧间隔及关闭清理。 */
 async function checkLifecycle(): Promise<void> {
-    const getFrame = ResManager.getSpriteFrame;
+    const getFrame = GlobalRes.getSpriteFrame;
     const forNode = ResourceAssetsUtils.forNode;
     const loaded: SpriteFrame[] = [];
-    ResManager.getSpriteFrame = async (_node, path) => {
+    GlobalRes.getSpriteFrame = async (_node, path) => {
         const frame = new SpriteFrame();
         assert(typeof path === "string" && existsSync(`client/assets/bundles/module/${path}.png`));
         if (path.startsWith("reward/ui/item-reward_effect-")) {
@@ -367,17 +367,17 @@ async function checkLifecycle(): Promise<void> {
         assert(fixture.audio.stops > 0);
     } finally {
         fixture.root.destroy();
-        ResManager.getSpriteFrame = getFrame;
+        GlobalRes.getSpriteFrame = getFrame;
         ResourceAssetsUtils.forNode = forNode;
     }
 }
 
 /** 页面关掉后才到达的资源只能结束等待，不能重新显示、播音效或提交资产。 */
 async function checkLateResources(): Promise<void> {
-    const getFrame = ResManager.getSpriteFrame;
+    const getFrame = GlobalRes.getSpriteFrame;
     const forNode = ResourceAssetsUtils.forNode;
     const waiters: ((frame: SpriteFrame) => void)[] = [];
-    ResManager.getSpriteFrame = () => new Promise(resolve => waiters.push(resolve));
+    GlobalRes.getSpriteFrame = () => new Promise(resolve => waiters.push(resolve));
     ResourceAssetsUtils.forNode = (() => ({ loadPath: async () => new AudioClip() })) as any;
     const fixture = windowFixture();
     let closed = 0;
@@ -396,16 +396,16 @@ async function checkLateResources(): Promise<void> {
         assert.equal(closed, 1, "资源迟到不改变已交付的单次关闭通知");
     } finally {
         fixture.root.destroy();
-        ResManager.getSpriteFrame = getFrame;
+        GlobalRes.getSpriteFrame = getFrame;
         ResourceAssetsUtils.forNode = forNode;
     }
 }
 
 /** 引擎直接销毁和音源清理异常也不能遗留关闭等待，且其余显示引用仍清空。 */
 async function checkAbnormalClose(): Promise<void> {
-    const getFrame = ResManager.getSpriteFrame;
+    const getFrame = GlobalRes.getSpriteFrame;
     const forNode = ResourceAssetsUtils.forNode;
-    ResManager.getSpriteFrame = async () => new SpriteFrame();
+    GlobalRes.getSpriteFrame = async () => new SpriteFrame();
     ResourceAssetsUtils.forNode = (() => ({ loadPath: async () => new AudioClip() })) as any;
     try {
         for (const brokenAudio of [false, true]) {
@@ -426,7 +426,7 @@ async function checkAbnormalClose(): Promise<void> {
             fixture.view.onDestroy();
             await Promise.resolve();
             assert.equal(closed, 1);
-            assert.equal(GameLog.shared.recent().filter(line => line.tag === "BaseView" && line.level === "error"
+            assert.equal(GlobalLog.shared.recent().filter(line => line.tag === "BaseView" && line.level === "error"
                 && line.message.includes("audio teardown fixture")).length, brokenAudio ? 1 : 0);
             assert.equal(fixture.view.rewardAudio!.clip, null);
             assert.equal(fixture.view.titleEffect!.spriteFrame, null);
@@ -434,21 +434,21 @@ async function checkAbnormalClose(): Promise<void> {
             fixture.root.destroy();
         }
     } finally {
-        ResManager.getSpriteFrame = getFrame;
+        GlobalRes.getSpriteFrame = getFrame;
         ResourceAssetsUtils.forNode = forNode;
     }
 }
 
 /** 再召唤先关闭结果再发出原奖池与抽数，重复点击和普通奖励不会重新发出。 */
 async function checkSummonRepeat(): Promise<void> {
-    const getFrame = ResManager.getSpriteFrame;
+    const getFrame = GlobalRes.getSpriteFrame;
     const forNode = ResourceAssetsUtils.forNode;
-    const close = UIManager.instance.close;
-    const getConfig = GameConfig.instance.getConfig;
+    const close = GlobalUI.instance.close;
+    const getConfig = ProjectConfigStore.instance.getConfig;
     let heroLoad: ((frame: SpriteFrame) => void) | undefined;
     let heroRequests = 0;
-    GameConfig.instance.getConfig = (() => ({ item_id: 20104004 })) as typeof getConfig;
-    ResManager.getSpriteFrame = async (_owner, source) => {
+    ProjectConfigStore.instance.getConfig = (() => ({ item_id: 20104004 })) as typeof getConfig;
+    GlobalRes.getSpriteFrame = async (_owner, source) => {
         if (source === "hero/ui/hero-icon_20104004") {
             heroRequests++;
             return new Promise<SpriteFrame>(resolve => { heroLoad = resolve; });
@@ -460,13 +460,13 @@ async function checkSummonRepeat(): Promise<void> {
     const ordinary = windowFixture();
     let closed = false;
     const repeats: unknown[] = [];
-    UIManager.instance.close = view => {
+    GlobalUI.instance.close = view => {
         assert.equal(view, fixture.view);
         fixture.view.runClose();
         closed = true;
         return true;
     };
-    const stop = EventDispatcher.instance.on(RewardEvent.SummonRepeat, value => {
+    const stop = GlobalEvent.instance.on(RewardEvent.SummonRepeat, value => {
         assert.equal(closed, true);
         repeats.push(value);
     });
@@ -503,21 +503,21 @@ async function checkSummonRepeat(): Promise<void> {
         stop();
         fixture.root.destroy();
         ordinary.root.destroy();
-        UIManager.instance.close = close;
-        GameConfig.instance.getConfig = getConfig;
-        ResManager.getSpriteFrame = getFrame;
+        GlobalUI.instance.close = close;
+        ProjectConfigStore.instance.getConfig = getConfig;
+        GlobalRes.getSpriteFrame = getFrame;
         ResourceAssetsUtils.forNode = forNode;
     }
 }
 
 /** 开场两路骨骼一起开始，正常三秒关闭，也可直接点按跳过。 */
 async function checkSummonIntro(): Promise<void> {
-    const getFrame = ResManager.getSpriteFrame;
+    const getFrame = GlobalRes.getSpriteFrame;
     const forNode = ResourceAssetsUtils.forNode;
-    const close = UIManager.instance.close;
+    const close = GlobalUI.instance.close;
     const mount = BattleSpineService.instance.mountNamedSpine;
     const mounted: string[] = [];
-    ResManager.getSpriteFrame = async () => new SpriteFrame();
+    GlobalRes.getSpriteFrame = async () => new SpriteFrame();
     ResourceAssetsUtils.forNode = (() => ({ loadPath: async () => new AudioClip() })) as any;
     BattleSpineService.instance.mountNamedSpine = (_host, stem, clip, play) => {
         mounted.push(stem + "/" + clip);
@@ -526,7 +526,7 @@ async function checkSummonIntro(): Promise<void> {
     try {
         for (const skip of [true, false]) {
             const fixture = windowFixture();
-            UIManager.instance.close = view => {
+            GlobalUI.instance.close = view => {
                 assert.equal(view, fixture.view);
                 fixture.view.runClose();
                 return true;
@@ -549,24 +549,24 @@ async function checkSummonIntro(): Promise<void> {
         }
         assert.deepEqual(mounted, ["lizi/stand", "shangcheng/act2", "lizi/stand", "shangcheng/act2"]);
     } finally {
-        ResManager.getSpriteFrame = getFrame;
+        GlobalRes.getSpriteFrame = getFrame;
         ResourceAssetsUtils.forNode = forNode;
         BattleSpineService.instance.mountNamedSpine = mount;
-        UIManager.instance.close = close;
+        GlobalUI.instance.close = close;
     }
 }
 
 /** 连点不同格子不会替换准备中或已打开的英雄，详情关闭后可看下一位。 */
 async function checkSummonDetails(): Promise<void> {
-    const getFrame = ResManager.getSpriteFrame;
+    const getFrame = GlobalRes.getSpriteFrame;
     const forNode = ResourceAssetsUtils.forNode;
-    const ui = UIManager.instance;
+    const ui = GlobalUI.instance;
     const { openChild, isOpen } = ui;
     const fixture = windowFixture();
     const calls: string[] = [];
     let opened = false;
     let finish: () => void;
-    ResManager.getSpriteFrame = async () => new SpriteFrame();
+    GlobalRes.getSpriteFrame = async () => new SpriteFrame();
     ResourceAssetsUtils.forNode = (() => ({ loadPath: async () => new AudioClip() })) as any;
     ui.isOpen = ctor => ctor === HeroRewardView && opened;
     ui.openChild = ((_owner, ctor, detail) => {
@@ -604,7 +604,7 @@ async function checkSummonDetails(): Promise<void> {
         assert.equal(calls.length, 2);
     } finally {
         fixture.root.destroy();
-        ResManager.getSpriteFrame = getFrame;
+        GlobalRes.getSpriteFrame = getFrame;
         ResourceAssetsUtils.forNode = forNode;
         ui.openChild = openChild;
         ui.isOpen = isOpen;

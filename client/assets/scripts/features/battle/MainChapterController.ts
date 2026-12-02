@@ -6,16 +6,16 @@ import type {
     MainChapterReceipt,
     MainChapterReplayData,
 } from "./data/BattleModelData";
-import { RequestIdUtils } from "../../core/RequestIdUtils";
-import { BaseController } from "../../framework/BaseController";
-import { EventDispatcher } from "../../framework/EventDispatcher";
-import { UIManager } from "../../framework/ui/UIManager";
-import { SocketFailure } from "../../platform/GameSocketClient";
-import { Protocol, ProtocolName } from "../../platform/Protocol";
-import { ProtocolRouter } from "../../platform/ProtocolRouter";
-import { STATE_PROTOCOLS, ProtocolStateUtils } from "../../platform/ProtocolStateUtils";
-import type { GameFrame } from "../../platform/GameProtocolCodecUtils";
-import { GameLog } from "../../core/GameLog";
+import { RequestIdUtils } from "../../kernel/core/RequestIdUtils";
+import { BaseController } from "../../kernel/framework/BaseController";
+import { GlobalEvent } from "../../kernel/framework/GlobalEvent";
+import { GlobalUI } from "../../kernel/framework/ui/GlobalUI";
+import { SocketFailure } from "../../kernel/network/GlobalSocket";
+import { Protocol, ProtocolName } from "../../game/protocol/Protocol";
+import { ProtocolRouter } from "../../game/protocol/ProtocolRouter";
+import { STATE_PROTOCOLS, ProtocolStateUtils } from "../../game/protocol/ProtocolStateUtils";
+import type { GameFrame } from "../../game/protocol/GameProtocolCodecUtils";
+import { GlobalLog } from "../../kernel/core/GlobalLog";
 import type { RewardBinding } from "../reward/RewardBinding";
 import { MainChapterModel } from "./MainChapterModel";
 import type { IdleClaimReceipt } from "./data/MainChapterIdleClaimData";
@@ -156,7 +156,7 @@ export class MainChapterController extends BaseController {
             this.model.quickBattleBusy = false;
             this.model.quickBattle = null;
             this.notify();
-            UIManager.instance.toast(error instanceof Error ? error.message : "暂时无法读取快速战斗次数");
+            GlobalUI.instance.toast(error instanceof Error ? error.message : "暂时无法读取快速战斗次数");
         });
     }
 
@@ -215,10 +215,10 @@ export class MainChapterController extends BaseController {
     private onQuickBattleFailure(error: unknown): void {
         this.model.quickBattleBusy = false;
         if (error instanceof SocketFailure && error.interrupted) {
-            UIManager.instance.toast("快速战斗结果待确认，重连后可重试原操作");
+            GlobalUI.instance.toast("快速战斗结果待确认，重连后可重试原操作");
         } else {
             this.model.quickBattleRequest = null;
-            UIManager.instance.toast(error instanceof Error ? error.message : "快速战斗失败");
+            GlobalUI.instance.toast(error instanceof Error ? error.message : "快速战斗失败");
             if (error instanceof SocketFailure && error.code === "QUICK_BATTLE_QUOTE_CHANGED") {
                 this.refreshQuickBattle();
             }
@@ -239,7 +239,7 @@ export class MainChapterController extends BaseController {
     /** 提交通关奖励领取，校验回包对应本次操作后交给主线协议入口。 */
     private claimReward(protocol: ChapterRewardCommand, body: { rewardId: number } | { chapter: number }): Promise<void> {
         if (!this.operations) {
-            UIManager.instance.toast("通关奖励尚未准备好，请稍后重试");
+            GlobalUI.instance.toast("通关奖励尚未准备好，请稍后重试");
             return Promise.resolve();
         }
         return this.operations.deliver(protocol, body, frame => {
@@ -255,7 +255,7 @@ export class MainChapterController extends BaseController {
     /** 将确认后的累计操作版本发送给服务器。即时成功关联原页面演出，到账沿用通用奖励。 */
     public claimIdle(expectedOperationVersion: number, presentationContext: object | null): Promise<void> {
         if (!this.operations) {
-            UIManager.instance.toast("挂机领取正在准备，请稍后重试");
+            GlobalUI.instance.toast("挂机领取正在准备，请稍后重试");
             return Promise.resolve();
         }
         const requestId = RequestIdUtils.create();
@@ -264,7 +264,7 @@ export class MainChapterController extends BaseController {
             if (receipt.requestId !== requestId || receipt.expectedOperationVersion !== expectedOperationVersion) {
                 throw new Error("挂机领取回执与请求不符");
             }
-            EventDispatcher.instance.emit(MainChapterEvent.IdleCollection, { receipt, presentationContext });
+            GlobalEvent.instance.emit(MainChapterEvent.IdleCollection, { receipt, presentationContext });
             ProtocolRouter.instance.dispatch(this, frame);
         }, error => this.showClaimFailure(error, "挂机"));
     }
@@ -279,7 +279,7 @@ export class MainChapterController extends BaseController {
         const message = error instanceof SocketFailure && error.interrupted
             ? "领取结果待同步，恢复连接后请查看" + (source === "挂机" ? "挂机状态" : source)
             : error instanceof Error ? error.message : source + "领取失败";
-        UIManager.instance.toast(message);
+        GlobalUI.instance.toast(message);
     }
 
     /** 进入遇敌点后读取本次请求的演出战报；请求未交付或阵容、进度已改变时返回 null。 */
@@ -562,7 +562,7 @@ export class MainChapterController extends BaseController {
 
     /** 统一记录恢复失败，玩家反馈仍由页面消费Model后交全局飘字。 */
     private reportSettlement(error: unknown): void {
-        GameLog.shared.classified("MODULE", "warn", "MainChapterController", "主线结算待恢复：" + String(error));
+        GlobalLog.shared.classified("MODULE", "warn", "MainChapterController", "主线结算待恢复：" + String(error));
     }
 
     /** 读取持久战报供玩家继续观看；读取失败不重新挑战。 */
@@ -668,5 +668,5 @@ export class MainChapterController extends BaseController {
     }
 
     /** 通知页面读取唯一Model，不把状态副本塞入事件。 */
-    private notify(): void { EventDispatcher.publishNotification(() => EventDispatcher.instance.emit(MainChapterEvent.Updated, undefined)); }
+    private notify(): void { GlobalEvent.publishNotification(() => GlobalEvent.instance.emit(MainChapterEvent.Updated, undefined)); }
 }

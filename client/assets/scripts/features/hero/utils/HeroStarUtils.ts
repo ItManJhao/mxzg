@@ -3,8 +3,8 @@
  * 英雄详情用已同步名册筛选素材，最终角色归属与扣费由服务器复核。
  */
 import type { HeroStarMaterialRow, HeroStarRecipeData } from "../data/HeroUtilityData";
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig, type HeroTypeRow } from "../../../config/GConfig";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig, type HeroTypeRow } from "../../../game/config/GlobalConfig";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import type { OwnedHeroData } from "../data/HeroSnapshotData";
 import { HeroCatalog } from "./HeroCatalog";
@@ -27,8 +27,8 @@ export class HeroStarUtils {
     private constructor() {}
 
     /** 遇到第一个空配方时停止，以连续可达星级决定详情页签和符文显示。 */
-    public static highestStar(hero: OwnedHeroData, config = GameConfig.instance): number {
-        const template = config.getConfig(GConfig.HeroType, hero.templateId);
+    public static highestStar(hero: OwnedHeroData, config = ProjectConfigStore.instance): number {
+        const template = config.getConfig(GlobalConfig.HeroType, hero.templateId);
         let star = hero.star;
         while (this.materialsAt(template, star + 1).length > 0) {
             star++;
@@ -43,14 +43,14 @@ export class HeroStarUtils {
     }
 
     /** 按当前实例或图鉴中的模板和星级读取真实配方，没有后续配方则返回 null。 */
-    public static recipe(hero: Pick<OwnedHeroData, "templateId" | "star">, config = GameConfig.instance): HeroStarRecipeData | null {
-        const template = config.getConfig(GConfig.HeroType, hero.templateId);
+    public static recipe(hero: Pick<OwnedHeroData, "templateId" | "star">, config = ProjectConfigStore.instance): HeroStarRecipeData | null {
+        const template = config.getConfig(GlobalConfig.HeroType, hero.templateId);
         const toStar = hero.star + 1;
         const materials = this.materialsAt(template, toStar);
         if (!materials.length) {
             return null;
         }
-        const rank = config.requireConfig(GConfig.HeroStar, hero.star);
+        const rank = config.requireConfig(GlobalConfig.HeroStar, hero.star);
         const costs = new Map<number, number>();
         for (const items of [rank.upstar_cost, rank.need_item]) {
             const rows: Array<{ item_type: number; item_num: number }> = JSON.parse(items || "[]");
@@ -89,14 +89,14 @@ export class HeroStarUtils {
     /** 按模板和原配方筛选实际素材，主英雄未选时 id 可省略，已选时始终排除本体。 */
     public static candidates(target: Pick<OwnedHeroData, "templateId"> & { readonly id?: string },
         row: HeroStarMaterialRow, owned: readonly OwnedHeroData[],
-        selectedHeroIds: Iterable<string>, config = GameConfig.instance): readonly OwnedHeroData[] {
+        selectedHeroIds: Iterable<string>, config = ProjectConfigStore.instance): readonly OwnedHeroData[] {
         const selected = new Set(selectedHeroIds);
         const type = row.templateId === -1 ? target.templateId : row.templateId;
-        const element = row.element === -1 ? config.requireConfig(GConfig.HeroType, target.templateId).elem : row.element;
+        const element = row.element === -1 ? config.requireConfig(GlobalConfig.HeroType, target.templateId).elem : row.element;
         return owned.filter(hero => hero.id !== target.id && hero.locked === false && hero.deployed === false
             && !selected.has(hero.id) && hero.star === row.star
             && (type === 0 || hero.templateId === type)
-            && (element === 0 || config.requireConfig(GConfig.HeroType, hero.templateId).elem === element));
+            && (element === 0 || config.requireConfig(GlobalConfig.HeroType, hero.templateId).elem === element));
     }
 
     /** 按服务端规则核对角色或世界等级，以及升 14 星时必须拥有的高星英雄数。 */
@@ -115,7 +115,7 @@ export class HeroStarUtils {
      * @returns 是否能备齐所有行，提示不预留或扣除材料。
      */
     public static canPrepareMaterials(hero: OwnedHeroData, recipe: HeroStarRecipeData, owned: readonly OwnedHeroData[],
-        quantity: (itemId: number) => number, config = GameConfig.instance): boolean {
+        quantity: (itemId: number) => number, config = ProjectConfigStore.instance): boolean {
         const costs = new Map(recipe.costs.map(cost => [cost.itemId, cost.quantity]));
         if (recipe.costs.some(cost => quantity(cost.itemId) < cost.quantity)) {
             return false;
@@ -160,7 +160,7 @@ export class HeroStarUtils {
     }
 
     /** 与旧 14 星条件共用系统策划规则，值依次是最低星级及要求数量。 */
-    private static ownedRequirement(config: GameConfig): readonly [number, number] {
+    private static ownedRequirement(config: ProjectConfigStore): readonly [number, number] {
         const table = config.getFileByPath("config/system") as { rows: readonly { key: string; value: unknown }[] } | null;
         const value = table?.rows.find(row => row.key === "need_star_num")?.value;
         if (typeof value !== "string") {

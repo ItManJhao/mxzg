@@ -3,11 +3,11 @@
  * 请求由控制器管理，已核验的战报由当前可见页面领取一次。
  */
 import type { GuildWorldBossPlaybackData } from "./data/GuildModelData";
-import { BaseModel } from "../../framework/BaseModel";
+import { BaseModel } from "../../kernel/framework/BaseModel";
 import type {
     GuildWorldBossFormationSaved, GuildWorldBossHistory, GuildWorldBossOpponents,
     GuildWorldBossRanking, GuildWorldBossReceipt, GuildWorldBossSchedule, GuildWorldBossState,
-} from "../../platform/Protocol";
+} from "../../game/protocol/Protocol";
 
 export class GuildWorldBossModel extends BaseModel {
     /** 应用内唯一玩法状态，换号时由控制器清除。 */

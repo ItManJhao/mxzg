@@ -1,14 +1,14 @@
 /** 日常副本协议控制器。查看、挑战与扫荡经认证通道发送，服务器在挑战回包前完成结算。 */
 import { DAILY_DUNGEON_ENTRIES, type DailyDungeonKind } from "./data/DailyDungeonData";
 import type { DailyDungeonState } from "./data/DungeonModelData";
-import { RequestIdUtils } from "../../core/RequestIdUtils";
-import { BaseController } from "../../framework/BaseController";
-import { RedDotManager } from "../../framework/ui/RedDotManager";
-import { UIManager } from "../../framework/ui/UIManager";
-import type { GameFrame } from "../../platform/GameProtocolCodecUtils";
-import { SocketFailure } from "../../platform/GameSocketClient";
-import { Protocol, type ProtocolName } from "../../platform/Protocol";
-import { ProtocolRouter } from "../../platform/ProtocolRouter";
+import { RequestIdUtils } from "../../kernel/core/RequestIdUtils";
+import { BaseController } from "../../kernel/framework/BaseController";
+import { GlobalRedDot } from "../../kernel/framework/ui/GlobalRedDot";
+import { GlobalUI } from "../../kernel/framework/ui/GlobalUI";
+import type { GameFrame } from "../../game/protocol/GameProtocolCodecUtils";
+import { SocketFailure } from "../../kernel/network/GlobalSocket";
+import { Protocol, type ProtocolName } from "../../game/protocol/Protocol";
+import { ProtocolRouter } from "../../game/protocol/ProtocolRouter";
 import type { AccountOperations } from "../account/AccountOperations";
 import { BattleReplayUtils } from "../battle/utils/BattleReplayUtils";
 import type { RewardBinding } from "../reward/RewardBinding";
@@ -186,7 +186,7 @@ export class DailyDungeonController extends BaseController {
         }
         request.pending = false;
         const state = model.stateFor(kind)!;
-        RedDotManager.instance.set(entry.reminder,
+        GlobalRedDot.instance.set(entry.reminder,
             state.wins < state.freeLimit && model.stagesFor(kind).some(stage => stage.canChallenge));
         this.emit(DailyDungeonEvent.Updated, kind);
         if (kind === this.visible && operation === "challenge" && !state.stages?.length) {
@@ -284,7 +284,7 @@ export class DailyDungeonController extends BaseController {
         if (kind !== this.visible) {
             return;
         }
-        UIManager.instance.toast(error instanceof Error ? error.message : "副本请求失败");
+        GlobalUI.instance.toast(error instanceof Error ? error.message : "副本请求失败");
         if (!interrupted && challenge) {
             this.refreshVisible();
         }

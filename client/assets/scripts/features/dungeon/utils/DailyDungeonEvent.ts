@@ -5,7 +5,7 @@ export const DailyDungeonEvent = {
     Updated: "daily-dungeon.updated",
 } as const;
 
-declare module "../../../framework/EventDispatcher" {
+declare module "../../../kernel/framework/GlobalEvent" {
     interface EventPayloads {
         [DailyDungeonEvent.Updated]: DailyDungeonKind;
     }

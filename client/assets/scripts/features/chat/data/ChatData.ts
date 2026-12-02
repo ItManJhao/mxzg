@@ -2,7 +2,7 @@
  * 聊天窗口的数据契约。消息编号和阅读游标使用服务端十进制字符串。
  * Controller 接收历史及操作回包，View 从唯一 Model 读取整理后的消息窗口。
  */
-import type { CHAT_CHANNEL_IDS } from "../../../platform/Protocol";
+import type { CHAT_CHANNEL_IDS } from "../../../game/protocol/Protocol";
 
 /** 页签所对应的消息范围。私聊再由一个对方角色 ID 定位。 */
 export type ChatChannel = keyof typeof CHAT_CHANNEL_IDS;

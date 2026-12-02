@@ -1,6 +1,6 @@
 /** 公会排行复用行，显示真实徽章、会长、名次和公会总战力。 */
 import { _decorator, Component, Label, Node, Sprite, SpriteFrame } from "cc";
-import { ResManager } from "../../../framework/assets/ResManager";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import type { GuildRankEntry } from "../data/GuildRankingData";
 import { GuildBadgeUtils } from "../utils/GuildBadgeUtils";
 
@@ -46,7 +46,7 @@ export class GuildRankingCell extends Component {
         if (row.badgeId !== this.badgeId) {
             this.badgeId = row.badgeId;
             this._badge!.getComponent(Sprite)!.spriteFrame = null;
-            ResManager.setSprite(this._badge, GuildBadgeUtils.source(row.badgeId));
+            GlobalRes.setSprite(this._badge, GuildBadgeUtils.source(row.badgeId));
         }
     }
 }

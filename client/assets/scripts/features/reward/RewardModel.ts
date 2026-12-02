@@ -2,8 +2,8 @@
  * 通用发奖反馈状态：保存当前会话的展示队列、编号去重和已同步资产版本。
  * RewardController 提交回执，RewardBinding 记录展示进度。实时通知和历史恢复共用编号去重。
  */
-import { EventDispatcher } from "../../framework/EventDispatcher";
-import { BaseModel } from "../../framework/BaseModel";
+import { GlobalEvent } from "../../kernel/framework/GlobalEvent";
+import { BaseModel } from "../../kernel/framework/BaseModel";
 import type { RewardNotice, RewardPhase, RewardProgress } from "./data/RewardNoticeData";
 import { RewardEvent } from "./utils/RewardEvent";
 
@@ -36,7 +36,7 @@ export class RewardModel extends BaseModel {
 
     /** 协议或展示端完成一次状态变更后发布快照，监听方看到同一份队列。 */
     public notify(): void {
-        EventDispatcher.instance.emit(RewardEvent.Updated, this.snapshot);
+        GlobalEvent.instance.emit(RewardEvent.Updated, this.snapshot);
     }
 
     /** 冻结实时通知或历史回执的展示数据；同编号同内容返回 false，冲突内容拒绝且不覆盖已有队列。 */

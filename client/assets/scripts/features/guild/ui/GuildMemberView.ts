@@ -2,12 +2,12 @@
 import type { GuildMemberData } from "../data/GuildModelData";
 import type { GuildRosterArgs } from "../data/GuildViewData";
 import { _decorator, Button, Label, Node } from "cc";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
 import { ConfirmView } from "../../common/ui/ConfirmView";
 import { GuildController } from "../GuildController";
 import { GuildModel } from "../GuildModel";
@@ -82,7 +82,7 @@ export class GuildMemberView extends BaseView<GuildRosterArgs> {
             return;
         }
         const title = member.deputy ? "降为成员" : "升为副会长";
-        void UIManager.instance.openChild(this, ConfirmView, {
+        void GlobalUI.instance.openChild(this, ConfirmView, {
             title,
             message: `确定将「${member.nickname}」${title}？`,
             onConfirm: () => GuildController.instance.change({
@@ -91,7 +91,7 @@ export class GuildMemberView extends BaseView<GuildRosterArgs> {
                 memberId: member.id,
             }),
         }).catch(() => {
-            // UIManager 统一提示打开失败。
+            // GlobalUI 统一提示打开失败。
         });
     }
 
@@ -104,13 +104,13 @@ export class GuildMemberView extends BaseView<GuildRosterArgs> {
         }
         const disband = guild.memberCount === 1
             && snapshot.members.some(member => member.id === this.args?.roleId && member.leader);
-        void UIManager.instance.openChild(this, ConfirmView, {
+        void GlobalUI.instance.openChild(this, ConfirmView, {
             title: disband ? "解散公会" : "退出公会",
             message: disband ? `离开将解散「${guild.name}」，确定继续？`
                 : `确定退出「${guild.name}」？退出后需等待冷却才能加入公会。`,
             onConfirm: () => GuildController.instance.change({ action: "LEAVE", guildId: guild.id }),
         }).catch(() => {
-            // UIManager 统一提示打开失败。
+            // GlobalUI 统一提示打开失败。
         });
     }
 }

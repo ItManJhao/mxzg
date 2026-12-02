@@ -2,10 +2,10 @@
  * 主城底板资源服务：按资源路径复用共享池中的图片与在途请求，供CityHubView补齐地图底板。
  * 超时只放行等待，迟到帧仍通知等待者，页面负责检查目标节点；应用退出时清空索引，实际资源由既有资源池管理。
  */
-import { TrackedTimers } from "../../../framework/TrackedTimers";
-import { ResourceAssetsUtils } from "../../../framework/assets/ResourceAssetsUtils";
+import { TrackedTimers } from "../../../kernel/framework/TrackedTimers";
+import { ResourceAssetsUtils } from "../../../kernel/framework/assets/ResourceAssetsUtils";
 import { Node, SpriteFrame } from "cc";
-import { GateSnapshot } from "../../../config/CityNavigationUtils";
+import { GateSnapshot } from "../../../game/config/CityNavigationUtils";
 /** 主城底板资源服务：唯一实例按路径合并请求、复用就绪帧并通知迟到等待者，应用退出时统一清空索引。 */
 export class CityMapService {
     /** 当前资源服务唯一实例，统一持有节点、请求及清理状态。 */

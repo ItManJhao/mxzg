@@ -171,7 +171,7 @@ def build_projection(source=DEFAULT_SRC):
 
 
 def build_display(projection):
-    """从同一规则投影派生现有 GameConfig 可读取的单行展示表，不复制维护映射。"""
+    """从同一规则投影派生现有 GlobalConfigStore 可读取的单行展示表，不复制维护映射。"""
     skills = [dict(skillId=row["id"], level=row["level"], name=row["name"],
                    description=row["description"], icon=row["icon"]) for row in projection["skills"]]
     return dict(schema=1, rows=[dict(idx=projection["item"]["itemId"],

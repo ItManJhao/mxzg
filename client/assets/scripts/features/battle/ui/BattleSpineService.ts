@@ -8,11 +8,11 @@
  */
 import type { ISpineActor, NamedSpinePlayData, SpineMountOptions } from "../data/BattleViewData";
 import { EffectAsset, Material, Node, sp } from "cc";
-import { GameLog } from "../../../core/GameLog";
-import { ResourceAssetsUtils } from "../../../framework/assets/ResourceAssetsUtils";
-import { TrackedTimers } from "../../../framework/TrackedTimers";
-import { SpineJsonUtils } from "../../../framework/assets/SpineJsonUtils";
-import { UiKitUtils } from "../../../framework/ui/UiKitUtils";
+import { GlobalLog } from "../../../kernel/core/GlobalLog";
+import { ResourceAssetsUtils } from "../../../kernel/framework/assets/ResourceAssetsUtils";
+import { TrackedTimers } from "../../../kernel/framework/TrackedTimers";
+import { SpineJsonUtils } from "../../../kernel/framework/assets/SpineJsonUtils";
+import { GlobalUiUtils } from "../../../kernel/framework/ui/GlobalUiUtils";
 import type { BattleAnimationClip } from "../data/BattleAnimationData";
 /** 挂机行走中应固定身体根位移的旧动作名；不影响攻击、技能和待机。 */
 const PLANTED_CLIPS = ["run", "walk", "run2"];
@@ -92,7 +92,7 @@ export class BattleSpineService {
                 return;
             }
             loading = false;
-            GameLog.shared.classified("MODULE", "warn", "BattleSpine", "named miss spine/" + stem + " clip=" + clip);
+            GlobalLog.shared.classified("MODULE", "warn", "BattleSpine", "named miss spine/" + stem + " clip=" + clip);
             if (play && play.onFail) {
                 play.onFail();
             }
@@ -170,7 +170,7 @@ export class BattleSpineService {
     /** 挂载骨架并持有其播放状态；异步加载完成前暂存播放请求，节点销毁后丢弃结果。 */
     public mountBattleSpine(parent: Node, stem: string, onFail: () => void, options?: SpineMountOptions): ISpineActor {
         const effect = !!(options && options.effect);
-        const node = UiKitUtils.uiNode("spine-" + stem);
+        const node = GlobalUiUtils.uiNode("spine-" + stem);
         const accent = stem === "zhandoujijian" || stem === "battle-sword";
         const namedScale = VFX_SCALE[stem];
         const asked = options && typeof options.scale === "number" && options.scale > 0 ? options.scale : 0;
@@ -178,7 +178,7 @@ export class BattleSpineService {
         const face = options && options.face === -1 ? -1 : 1;
         node.setScale(scale * face, scale, 1);
         const seatY = options && typeof options.seatY === "number" ? options.seatY : effect || accent ? 0 : -36;
-        UiKitUtils.place(node, parent, 0, seatY);
+        GlobalUiUtils.place(node, parent, 0, seatY);
         let skel: sp.Skeleton | null = null;
         let dead = false;
         let loading = true;
@@ -199,7 +199,7 @@ export class BattleSpineService {
                 return;
             }
             dead = true;
-            GameLog.shared.classified("MODULE", "warn", "BattleSpine", "hero/vfx miss spine/" + stem);
+            GlobalLog.shared.classified("MODULE", "warn", "BattleSpine", "hero/vfx miss spine/" + stem);
             onFail();
         };
         const playNamed = (name: string, hero: boolean): void => {
@@ -243,7 +243,7 @@ export class BattleSpineService {
                 return false;
             }
             if (!found) {
-                GameLog.shared.classified("MODULE", "warn", "BattleSpine", "clip miss spine/" + stem + " " + name);
+                GlobalLog.shared.classified("MODULE", "warn", "BattleSpine", "clip miss spine/" + stem + " " + name);
                 return false;
             }
             const loop = name === "run" || name === "walk" || name === "stand" || name === "idle";

@@ -1,6 +1,6 @@
 /** 永恒梦境当前角色的权威进度和冻结原战报。控制器提交快照，页面只读取展示。 */
-import { BaseModel } from "../../framework/BaseModel";
-import type { DreamlandAssistanceData, DreamlandRankingData, DreamlandStateData } from "../../platform/Protocol";
+import { BaseModel } from "../../kernel/framework/BaseModel";
+import type { DreamlandAssistanceData, DreamlandRankingData, DreamlandStateData } from "../../game/protocol/Protocol";
 
 export class DreamlandModel extends BaseModel {
     /** 同一个应用和账号会话内的唯一梦境进度。 */

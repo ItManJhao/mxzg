@@ -1,10 +1,10 @@
 /** 榜单子窗，显示前三领奖台、排行榜和玩家本人的排名。 */
 import type { RankingDetailOpenArgs } from "../data/RankingViewData";
 import { _decorator, Button, Label, Node, UITransform } from "cc";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import type { RankingBoardKind } from "../data/RankingData";
 import { RankingController } from "../RankingController";
 import { RankingModel } from "../RankingModel";

@@ -1,14 +1,14 @@
 /** 验证资源路径及统一取图：复用原池请求，单图换绑释放旧拥有者，取消/销毁拒绝迟到结果。
  * 仅使用可控引擎替身检查引用与异步顺序，不代表实际GPU内存或浏览器画面验收。
  */
-import { GameLog } from "../assets/scripts/core/GameLog";
+import { GlobalLog } from "../assets/scripts/kernel/core/GlobalLog";
 import { strict as assert } from "node:assert";
 import { resources, Node, Sprite, SpriteFrame } from "cc";
-import { ResourceAssetsUtils } from "../assets/scripts/framework/assets/ResourceAssetsUtils";
-import { ResourceScopeClosed } from "../assets/scripts/framework/assets/ResourcePool";
+import { ResourceAssetsUtils } from "../assets/scripts/kernel/framework/assets/ResourceAssetsUtils";
+import { ResourceScopeClosed } from "../assets/scripts/kernel/framework/assets/ResourcePool";
 import { BagItemCatalog } from "../assets/scripts/features/bag/utils/BagItemCatalog";
-import { GameAssetPathUtils } from "../assets/scripts/config/GameAssetPathUtils";
-import { ResManager } from "../assets/scripts/framework/assets/ResManager";
+import { GameAssetPathUtils } from "../assets/scripts/game/config/GameAssetPathUtils";
+import { GlobalRes } from "../assets/scripts/kernel/framework/assets/GlobalRes";
 import { readFileSync, existsSync, readdirSync } from "node:fs";
 
 /** 离线检查按原Bundle名定位真实源目录，不让测试再次维护资源/模块分组名单。 */
@@ -133,7 +133,7 @@ async function checkUnifiedSpriteEntry(): Promise<void> {
     const physical = ResourceAssetsUtils.createAssetScope();
     const descriptor = ResourceAssetsUtils.describe("common", "ui/other_rare-4", "SpriteFrame");
     const preload = prepared.load(descriptor);
-    const displayed = ResManager.getSpriteFrame(owner, "bundles/module/common/" + descriptor.path);
+    const displayed = GlobalRes.getSpriteFrame(owner, "bundles/module/common/" + descriptor.path);
     const physicalLoad = physical.loadPath("bundles/module/common/" + descriptor.loadPath, "SpriteFrame");
     await flush();
     assert.equal(count, 1, "阶段描述与统一路径取图共用一次请求");
@@ -141,9 +141,9 @@ async function checkUnifiedSpriteEntry(): Promise<void> {
     waiting.get(descriptor.bundle + "/" + descriptor.loadPath)!(null, shared);
     assert.equal(await preload, await displayed);
     assert.equal(await physicalLoad, shared, "源物理路径与逻辑描述共享同一资源记录");
-    ResManager.setSprite(owner, ["fixture/old"]);
+    GlobalRes.setSprite(owner, ["fixture/old"]);
     await flush();
-    ResManager.setSprite(owner, ["fixture/new"]);
+    GlobalRes.setSprite(owner, ["fixture/new"]);
     await flush();
     const newer = new SpriteFrame();
     waiting.get("fixture/new/spriteFrame")!(null, newer);
@@ -152,15 +152,15 @@ async function checkUnifiedSpriteEntry(): Promise<void> {
     await flush();
     assert.equal(image.spriteFrame, newer, "列表复用后旧结果不能覆盖新图");
     let open = true;
-    ResManager.setSprite(owner, ["fixture/closed"], () => open);
+    GlobalRes.setSprite(owner, ["fixture/closed"], () => open);
     await flush();
     open = false;
     waiting.get("fixture/closed/spriteFrame")!(null, new SpriteFrame());
     await flush();
     assert.equal(image.spriteFrame, newer, "关页后不赋图");
     const warnings: string[] = [];
-    const stopWarnings = GameLog.shared.subscribe(line => warnings.push(line.message));
-    ResManager.setSprite(owner, ["fixture/missing", "fixture/fallback"]);
+    const stopWarnings = GlobalLog.shared.subscribe(line => warnings.push(line.message));
+    GlobalRes.setSprite(owner, ["fixture/missing", "fixture/fallback"]);
     await flush();
     waiting.get("fixture/missing/spriteFrame")!(new Error("missing"));
     await flush();
@@ -169,16 +169,16 @@ async function checkUnifiedSpriteEntry(): Promise<void> {
     await flush();
     assert.equal(image.spriteFrame, fallback);
     assert.equal(warnings.filter(text => text.includes("fixture/missing") && text.includes("missing")).length, 1);
-    ResManager.setSprite(owner, ["bundles/module/fixture/missing", "fixture/fallback"]);
+    GlobalRes.setSprite(owner, ["bundles/module/fixture/missing", "fixture/fallback"]);
     await flush();
     waiting.get("fixture/missing/spriteFrame")!(new Error("missing"));
     await flush();
     assert.equal(warnings.filter(text => text.includes("fixture/missing")).length, 1,
         "源路径与逻辑键的同一资源失败只记录一次，即使回退成功也保留原因");
     stopWarnings();
-    ResManager.setSprite(owner, "fixture/single");
+    GlobalRes.setSprite(owner, "fixture/single");
     await flush();
-    ResManager.setSprite(owner, null);
+    GlobalRes.setSprite(owner, null);
     waiting.get("fixture/single/spriteFrame")!(null, new SpriteFrame());
     await flush();
     assert.equal(image.spriteFrame, null, "清空图片后旧请求不得再次赋图");
@@ -199,44 +199,44 @@ async function checkSpriteOwnership(): Promise<void> {
     }) as any;
     const owner = new Node("ReusedCellImage");
     const image = owner.addComponent(Sprite);
-    const explicit = ResManager.getSpriteFrame(owner, "fixture-owner/explicit");
+    const explicit = GlobalRes.getSpriteFrame(owner, "fixture-owner/explicit");
     await flush();
     const explicitFrame = new SpriteFrame();
     waiting.get("fixture-owner/explicit/spriteFrame")!(null, explicitFrame);
     await explicit;
-    ResManager.setSprite(owner, "fixture-owner/explicit");
+    GlobalRes.setSprite(owner, "fixture-owner/explicit");
     await flush();
     assert.equal(requests.get("fixture-owner/explicit/spriteFrame"), 1, "显式持有与赋图继续共享资源池");
-    ResManager.setSprite(owner, null);
+    GlobalRes.setSprite(owner, null);
     assert.equal(explicitFrame.refCount, 1, "清空赋图不撤回getSpriteFrame的节点持有");
 
     let oldDisplayValid = true;
-    ResManager.setSprite(owner, "fixture-owner/a", () => oldDisplayValid);
+    GlobalRes.setSprite(owner, "fixture-owner/a", () => oldDisplayValid);
     await flush();
     oldDisplayValid = false;
-    ResManager.setSprite(owner, ResourceAssetsUtils.describe("fixture-owner", "a", "SpriteFrame"));
+    GlobalRes.setSprite(owner, ResourceAssetsUtils.describe("fixture-owner", "a", "SpriteFrame"));
     await flush();
     assert.equal(requests.get("fixture-owner/a/spriteFrame"), 1, "相同在途地址合并并更新有效性判断");
     const a = new SpriteFrame();
     waiting.get("fixture-owner/a/spriteFrame")!(null, a);
     await flush();
     assert.equal(image.spriteFrame, a, "相同在途请求采用最新有效性判断");
-    ResManager.setSprite(owner, ["fixture-owner/a"]);
+    GlobalRes.setSprite(owner, ["fixture-owner/a"]);
     await flush();
     assert.equal(requests.get("fixture-owner/a/spriteFrame"), 1, "当前同图重复赋值不重新请求");
     assert.equal(a.refCount, 1);
     const sameImageOwners = ResourceAssetsUtils.snapshot();
     image.spriteFrame = null;
-    ResManager.setSprite(owner, "fixture-owner/a");
+    GlobalRes.setSprite(owner, "fixture-owner/a");
     assert.equal(image.spriteFrame, a, "调用方先清空时，同key图片同步恢复，不等待微任务闪空");
     assert.equal(requests.get("fixture-owner/a/spriteFrame"), 1, "同key恢复不新增请求");
     assert.deepEqual(ResourceAssetsUtils.snapshot(), sameImageOwners, "同key同步恢复不新增作用域或拥有者");
 
-    ResManager.setSprite(owner, "fixture-owner/b");
+    GlobalRes.setSprite(owner, "fixture-owner/b");
     await flush();
     assert.equal(image.spriteFrame, a, "新图加载时继续显示旧图");
     assert.equal(a.refCount, 1, "新图接替前旧图仍有持有保护");
-    ResManager.setSprite(owner, "fixture-owner/c");
+    GlobalRes.setSprite(owner, "fixture-owner/c");
     await flush();
     const b = new SpriteFrame();
     waiting.get("fixture-owner/b/spriteFrame")!(null, b);
@@ -250,25 +250,25 @@ async function checkSpriteOwnership(): Promise<void> {
     assert.equal(a.refCount, 0, "新图赋值后立即释放旧显示作用域");
 
     let displayed = true;
-    ResManager.setSprite(owner, "fixture-owner/d", () => displayed);
+    GlobalRes.setSprite(owner, "fixture-owner/d", () => displayed);
     await flush();
     const d = new SpriteFrame();
     waiting.get("fixture-owner/d/spriteFrame")!(null, d);
     await flush();
     assert.equal(c.refCount, 0);
     displayed = false;
-    ResManager.setSprite(owner, "fixture-owner/ignored", () => displayed);
+    GlobalRes.setSprite(owner, "fixture-owner/ignored", () => displayed);
     await flush();
     assert.equal(requests.get("fixture-owner/ignored/spriteFrame"), undefined, "失效条目不发新请求");
     assert.equal(image.spriteFrame, null);
     assert.equal(d.refCount, 0, "已失效显示及时清空并释放拥有者");
 
-    ResManager.setSprite(owner, "fixture-owner/e");
+    GlobalRes.setSprite(owner, "fixture-owner/e");
     await flush();
     const e = new SpriteFrame();
     waiting.get("fixture-owner/e/spriteFrame")!(null, e);
     await flush();
-    ResManager.setSprite(owner, ["fixture-owner/missing", "fixture-owner/e"]);
+    GlobalRes.setSprite(owner, ["fixture-owner/missing", "fixture-owner/e"]);
     await flush();
     waiting.get("fixture-owner/missing/spriteFrame")!(new Error("fixture missing"));
     await flush();
@@ -280,7 +280,7 @@ async function checkSpriteOwnership(): Promise<void> {
     let currentPath = "fixture-owner/e";
     for (let index = 0; index < 64; index++) {
         currentPath = "fixture-owner/rebind-" + index;
-        ResManager.setSprite(owner, currentPath);
+        GlobalRes.setSprite(owner, currentPath);
         await flush();
         assert.equal(currentFrame.refCount, 1, "每轮加载期间旧显示仍受保护");
         assert.equal(ResourceAssetsUtils.snapshot().owners, 3, "在途期间只有显式、当前与在途三份持有");
@@ -294,21 +294,21 @@ async function checkSpriteOwnership(): Promise<void> {
     }
     const other = new Node("OtherCellImage");
     const otherImage = other.addComponent(Sprite);
-    ResManager.setSprite(other, currentPath);
+    GlobalRes.setSprite(other, currentPath);
     await flush();
     assert.equal(otherImage.spriteFrame, currentFrame);
     assert.equal(requests.get(currentPath + "/spriteFrame"), 1, "不同图片节点仍共享资源池请求");
-    ResManager.setSprite(owner, null);
+    GlobalRes.setSprite(owner, null);
     assert.equal(currentFrame.refCount, 1, "一份赋图释放不影响其他节点显示");
     other.destroy();
     assert.equal(currentFrame.refCount, 0);
 
-    ResManager.setSprite(owner, "fixture-owner/visible-before-destroy");
+    GlobalRes.setSprite(owner, "fixture-owner/visible-before-destroy");
     await flush();
     const visible = new SpriteFrame();
     waiting.get("fixture-owner/visible-before-destroy/spriteFrame")!(null, visible);
     await flush();
-    ResManager.setSprite(owner, "fixture-owner/destroyed");
+    GlobalRes.setSprite(owner, "fixture-owner/destroyed");
     await flush();
     owner.destroy();
     assert.equal(visible.refCount, 0, "销毁节点释放当前显示");

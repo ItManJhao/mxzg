@@ -7,16 +7,16 @@ import type { HeroStarMaterialsData, HeroStarReceipt } from "../data/HeroControl
 import type { HeroCreationOption, HeroStarMaterialRow } from "../data/HeroUtilityData";
 import type { HeroCreationArgs, HeroGrowthChoice } from "../data/HeroViewData";
 import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig } from "../../../config/GConfig";
-import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
-import { ResManager } from "../../../framework/assets/ResManager";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { RedDotBinding } from "../../../framework/ui/RedDotBinding";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { RedDotBinding } from "../../../kernel/framework/ui/RedDotBinding";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { BagModel } from "../../bag/BagModel";
 import { BagEvent } from "../../bag/utils/BagEvent";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
@@ -218,7 +218,7 @@ export class HeroCreationView extends BaseView<HeroCreationArgs> {
         const fromDetail = !!this.args?.templateId;
         this.close();
         if (fromDetail) {
-            UIManager.instance.back();
+            GlobalUI.instance.back();
         }
     }
 
@@ -272,12 +272,12 @@ export class HeroCreationView extends BaseView<HeroCreationArgs> {
         const preview = HeroCreationUtils.preview(option);
         this.heroName!.string = face.name;
         this.heroLevel!.string = `等级：${preview.level}`;
-        ResManager.setSprite(this.heroElement, GameAssetPathUtils.ui("hero", "hero-icon_elem-" + (face.elem ?? 0)));
+        GlobalRes.setSprite(this.heroElement, GameAssetPathUtils.ui("hero", "hero-icon_elem-" + (face.elem ?? 0)));
         this.attributes.forEach((label, index) => { label.string = String(preview.attributes?.[index] ?? "—"); });
         const stars = HeroGrowthDisplayUtils.starAppearance(recipe.toStar);
         this.heroStars.forEach((node, index) => {
             node.active = index < stars.count;
-            ResManager.setSprite(node, node.active ? stars.frame : null);
+            GlobalRes.setSprite(node, node.active ? stars.frame : null);
         });
         if (this.actorTemplate !== face.templateId) {
             this.actor?.node.destroy();
@@ -286,7 +286,7 @@ export class HeroCreationView extends BaseView<HeroCreationArgs> {
             this.actor = BattleSpineService.instance.mountBattleSpine(this.heroPose!.node, String(face.templateId), () => {
                 if (this.opened && this.actorTemplate === face.templateId) {
                     this.heroFallback!.active = true;
-                    ResManager.setSprite(this.heroFallback, face.icon);
+                    GlobalRes.setSprite(this.heroFallback, face.icon);
                 }
             }, { seatY: -56, scale: 1.16 });
         }
@@ -327,7 +327,7 @@ export class HeroCreationView extends BaseView<HeroCreationArgs> {
     private renderSlot(index: number, title: string, icon: string | null, count: number, need: number, available: boolean): void {
         const node = this.materialIcons[index];
         node.active = !!icon;
-        ResManager.setSprite(node, icon);
+        GlobalRes.setSprite(node, icon);
         node.getComponent(Sprite)!.grayscale = count === need;
         this.materialNames[index].string = title;
         this.materialCounts[index].string = `${count}/${need}`;
@@ -363,12 +363,12 @@ export class HeroCreationView extends BaseView<HeroCreationArgs> {
             return;
         }
         const row = index > 0 ? option.recipe.rows[index - 1] : undefined;
-        void UIManager.instance.openChild(this, HeroGrowthPickerView, {
+        void GlobalUI.instance.openChild(this, HeroGrowthPickerView, {
             title: row?.label ?? `选择 ${option.recipe.fromStar} 星${option.face.name}作为本体`,
             empty: "没有符合条件的英雄",
             choices: () => this.materialChoices(option, row),
             choose: key => this.chooseMaterial(option, key, row),
-        }).catch(() => { /* 界面打开异常由 UIManager 统一反馈。 */ });
+        }).catch(() => { /* 界面打开异常由 GlobalUI 统一反馈。 */ });
     }
 
     /** 列出现有本体与可消耗英雄，替代物只对应明示的配方行。 */
@@ -424,16 +424,16 @@ export class HeroCreationView extends BaseView<HeroCreationArgs> {
 
     /** 旧玩法说明保存在统一语言配置，通用说明窗关闭后回原法阵。 */
     private openInfo(): void {
-        const config = GameConfig.instance;
-        const title = config.getConfig(GConfig.Language, 42018)?.value ?? "创造法阵";
-        const message = config.getConfig(GConfig.Language, 42019)?.value?.replace(/\\n/g, "\n");
+        const config = ProjectConfigStore.instance;
+        const title = config.getConfig(GlobalConfig.Language, 42018)?.value ?? "创造法阵";
+        const message = config.getConfig(GlobalConfig.Language, 42019)?.value?.replace(/\\n/g, "\n");
         if (!message) {
-            UIManager.instance.toast("玩法说明暂不可用");
+            GlobalUI.instance.toast("玩法说明暂不可用");
             return;
         }
-        void UIManager.instance.openChild(this, ConfirmView, {
+        void GlobalUI.instance.openChild(this, ConfirmView, {
             title, message, showCancel: false, confirmText: "知道了", onConfirm: () => {},
-        }).catch(() => { /* 界面打开异常由 UIManager 统一反馈。 */ });
+        }).catch(() => { /* 界面打开异常由 GlobalUI 统一反馈。 */ });
     }
 
     /** 按下一星满级投影只读技能，引导玩家查看现有技能说明。 */
@@ -446,7 +446,7 @@ export class HeroCreationView extends BaseView<HeroCreationArgs> {
         const skills = HeroSkillUtils.present({
             templateId: option.face.templateId, star: option.recipe.toStar, stage,
         }).filter(skill => skill.available && skill.id > 0);
-        void UIManager.instance.openChild(this, HeroGrowthPickerView, {
+        void GlobalUI.instance.openChild(this, HeroGrowthPickerView, {
             title: option.face.name + "技能预览",
             empty: "没有可展示的技能说明",
             choices: () => skills.map(skill => ({
@@ -456,12 +456,12 @@ export class HeroCreationView extends BaseView<HeroCreationArgs> {
             choose: key => {
                 const skill = skills.find(value => String(value.slot) === key);
                 if (skill) {
-                    void UIManager.instance.openChild(this, HeroSkillView, { slot: skill.slot, readonlyFace: skill })
-                        .catch(() => { /* 界面打开异常由 UIManager 统一反馈。 */ });
+                    void GlobalUI.instance.openChild(this, HeroSkillView, { slot: skill.slot, readonlyFace: skill })
+                        .catch(() => { /* 界面打开异常由 GlobalUI 统一反馈。 */ });
                 }
                 return true;
             },
-        }).catch(() => { /* 界面打开异常由 UIManager 统一反馈。 */ });
+        }).catch(() => { /* 界面打开异常由 GlobalUI 统一反馈。 */ });
     }
 
     /** 按原版点击合成后提交已选配方，实际消耗和资格由 Controller 与服务端处理。 */
@@ -473,11 +473,11 @@ export class HeroCreationView extends BaseView<HeroCreationArgs> {
             return;
         }
         if (!hero || hero.templateId !== option.face.templateId || hero.star !== option.recipe.fromStar) {
-            UIManager.instance.toast("请选择要升星的英雄本体");
+            GlobalUI.instance.toast("请选择要升星的英雄本体");
             return;
         }
         if (!controller.eligible(option.recipe) || !HeroCreationUtils.payable(option.recipe, this.materials, this.quantity)) {
-            UIManager.instance.toast("升星条件或材料不足");
+            GlobalUI.instance.toast("升星条件或材料不足");
             return;
         }
         this.submittedId = hero.id;
@@ -508,7 +508,7 @@ export class HeroCreationView extends BaseView<HeroCreationArgs> {
             const face = HeroCatalog.find(hero.templateId);
             this.result = undefined;
             this.resultText!.string = `${face?.name ?? "英雄"} · Lv.${hero.level} · ${result.fromStar} 星 → ${result.toStar} 星`;
-            this.resultIcons.forEach(node => ResManager.setSprite(node, face?.icon ?? null));
+            this.resultIcons.forEach(node => GlobalRes.setSprite(node, face?.icon ?? null));
             const keys = ["atk", "hp", "def", "spd"] as const;
             this.resultAttributes.forEach((label, index) => {
                 const key = keys[index];

@@ -8,10 +8,11 @@ import type {
     HeroIllustrationPreview,
     HeroSkillFaceData,
 } from "../data/HeroUtilityData";
-import { GConfig } from "../../../config/GConfig";
-import { ConfigUnavailable, GameConfig } from "../../../config/GameConfig";
-import { GameLog } from "../../../core/GameLog";
-import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { ConfigUnavailable } from "../../../kernel/config/GlobalConfigStore";
+import { GlobalLog } from "../../../kernel/core/GlobalLog";
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
 import type { HeroIllustrationProgress, OwnedHeroData } from "../data/HeroSnapshotData";
 import { HeroSkillUtils } from "./HeroSkillUtils";
 
@@ -77,7 +78,7 @@ export class HeroIllustrationUtils {
         elem: number,
         owned: readonly Pick<OwnedHeroData, "templateId" | "star">[] = [],
         progress?: readonly HeroIllustrationProgress[],
-        config: GameConfig = GameConfig.instance,
+        config: ProjectConfigStore = ProjectConfigStore.instance,
     ): readonly HeroIllustrationEntry[] {
         const maxStars = new Map<number, number>();
         const history = progress ?? owned.map(hero => ({ templateId: hero.templateId, maxStar: hero.star }));
@@ -95,7 +96,7 @@ export class HeroIllustrationUtils {
             const limits = this.numbers(skin.star_limit);
             const models = this.numbers(skin.skin);
             for (const [index, stars] of handbook.entries()) {
-                const level = config.getConfig(GConfig.HeroStar, stars)?.level_limit;
+                const level = config.getConfig(GlobalConfig.HeroStar, stars)?.level_limit;
                 const iconIndex = limits.findIndex(limit => limit >= stars);
                 const faceModel = models[iconIndex < 0 ? models.length - 1 : iconIndex];
                 const skinId = models[index];
@@ -110,7 +111,7 @@ export class HeroIllustrationUtils {
     }
 
     /** 按原表首条记录的顺序浏览已配置进化的英雄，每个分支使用自己的最高等级。 */
-    public static evolutions(elem: number, config: GameConfig = GameConfig.instance): readonly HeroIllustrationEntry[] {
+    public static evolutions(elem: number, config: ProjectConfigStore = ProjectConfigStore.instance): readonly HeroIllustrationEntry[] {
         const legacy = this.legacyData(config);
         const skins = new Map(this.skinRows(config, legacy).map(skin => [skin.type, skin]));
         const rows = (config.getFileByPath("config/heroevolvelevel") as { rows: readonly EvolutionRow[] }).rows;
@@ -134,7 +135,7 @@ export class HeroIllustrationUtils {
             const models = this.numbers(skin.skin);
             const stars = limits[limits.length - 1];
             const skinId = models[models.length - 1];
-            const level = config.getConfig(GConfig.HeroStar, stars)?.level_limit;
+            const level = config.getConfig(GlobalConfig.HeroStar, stars)?.level_limit;
             const left = branches.get(1);
             const right = branches.get(2);
             if (!level || !skinId || !left || !right) {
@@ -151,13 +152,13 @@ export class HeroIllustrationUtils {
     public static preview(
         entry: HeroIllustrationEntry,
         branch?: HeroIllustrationBranchData,
-        config: GameConfig = GameConfig.instance,
+        config: ProjectConfigStore = ProjectConfigStore.instance,
     ): HeroIllustrationPreview | null {
         const legacy = this.legacyData(config);
         const template = this.template(config, legacy, entry.templateId);
-        const ranks = config.getConfig(GConfig.HeroUpgrade);
+        const ranks = config.getConfig(GlobalConfig.HeroUpgrade);
         const stage = Math.min(entry.stars, Math.max(...ranks.map(row => row.grade)));
-        const stageStart = config.getConfig(GConfig.HeroUpgrade, stage - 1)?.level ?? 1;
+        const stageStart = config.getConfig(GlobalConfig.HeroUpgrade, stage - 1)?.level ?? 1;
         const baseRows = (config.getFileByPath("config/herobase") as { rows: readonly BaseRow[] }).rows;
         const rateRows = (config.getFileByPath("config/heroupgraderate") as { rows: readonly RateRow[] }).rows;
         const base = baseRows.find(row => row.type === entry.templateId && row.star === entry.stars)
@@ -174,13 +175,13 @@ export class HeroIllustrationUtils {
         const hp = this.attribute(base, rate, "hp", delta, attrs?.get(223), attrs?.get(102));
         const defense = this.attribute(base, rate, "def", delta, attrs?.get(224), attrs?.get(202));
         const speed = this.attribute(base, rate, "spd", delta, attrs?.get(101), attrs?.get(204));
-        const skills = config.getConfig(GConfig.HeroType, entry.templateId)
+        const skills = config.getConfig(GlobalConfig.HeroType, entry.templateId)
             ? HeroSkillUtils.present({ templateId: entry.templateId, stage, star: entry.stars }, config)
             : this.legacySkills(template, stage, entry.stars, config, legacy?.skills ?? []);
         const before = branch && skills.find(skill => skill.id === branch.oldSkillId);
         const evolutionSkills = branch && before ? {
             before,
-            after: this.skill(config, config.getConfig(GConfig.HeroSkill), before.slot, branch.newSkillId, branch.newSkillLevel),
+            after: this.skill(config, config.getConfig(GlobalConfig.HeroSkill), before.slot, branch.newSkillId, branch.newSkillLevel),
         } : undefined;
         return { stage, attack, hp, defense, speed, skills, evolutionSkills };
     }
@@ -197,7 +198,7 @@ export class HeroIllustrationUtils {
     /** 将模板、编排星级与两个不同用途的原版外观编号组成一个图鉴格。 */
     private static entry(
         template: PreviewTemplate, stars: number, level: number, skinId: number, faceModel: number,
-        unlocked: boolean, config: GameConfig,
+        unlocked: boolean, config: ProjectConfigStore,
     ): HeroIllustrationEntry {
         return {
             templateId: template.type, stars, level, elem: template.elem!, occupation: template.occupation ?? 0,
@@ -207,7 +208,7 @@ export class HeroIllustrationUtils {
     }
 
     /** 从每分支的最高等级行保留原技能、累计属性与具体进化外观。 */
-    private static branch(row: EvolutionRow, config: GameConfig): HeroIllustrationBranchData {
+    private static branch(row: EvolutionRow, config: ProjectConfigStore): HeroIllustrationBranchData {
         const attributes = new Map<number, number>();
         const values = JSON.parse(row.attr) as readonly Readonly<Record<string, number>>[];
         for (const value of values) {
@@ -225,10 +226,10 @@ export class HeroIllustrationUtils {
 
     /** 补充英雄的技能同样受强化阶段限制，唯一技能说明来源仍是原语言配置。 */
     private static legacySkills(
-        template: PreviewTemplate, stage: number, stars: number, config: GameConfig, rows: readonly SkillRow[],
+        template: PreviewTemplate, stage: number, stars: number, config: ProjectConfigStore, rows: readonly SkillRow[],
     ): readonly HeroSkillFaceData[] {
-        const grade = config.requireConfig(GConfig.HeroUpgrade, stage);
-        const rank = config.requireConfig(GConfig.HeroStar, stars);
+        const grade = config.requireConfig(GlobalConfig.HeroUpgrade, stage);
+        const rank = config.requireConfig(GlobalConfig.HeroStar, stars);
         const levels = [rank.skill1, rank.skill2, rank.skill3, rank.skill4];
         const enabled = [grade.skill1, grade.skill2, grade.skill3, grade.skill4];
         const ids = [template.skill_1, template.skill_2, template.skill_3, template.skill_4];
@@ -237,7 +238,7 @@ export class HeroIllustrationUtils {
 
     /** 用同等级技能行生成图鉴技能说明，缺少行或语言时保留不可点击的明确状态。 */
     private static skill(
-        config: GameConfig, rows: readonly SkillRow[], slot: number, id: number, level: number,
+        config: ProjectConfigStore, rows: readonly SkillRow[], slot: number, id: number, level: number,
     ): HeroSkillFaceData {
         if (!id) {
             return { slot, id, level: 0, unlockStage: null, available: true, icon: null, name: "", description: "" };
@@ -253,19 +254,19 @@ export class HeroIllustrationUtils {
     }
 
     /** 从现行模板读取公共数据。原版专属补充只在图鉴内可见。 */
-    private static template(config: GameConfig, legacy: LegacyIllustration | null, id: number): PreviewTemplate | undefined {
-        return config.getConfig(GConfig.HeroType, id) ?? legacy?.templates.find(row => row.type === id);
+    private static template(config: ProjectConfigStore, legacy: LegacyIllustration | null, id: number): PreviewTemplate | undefined {
+        return config.getConfig(GlobalConfig.HeroType, id) ?? legacy?.templates.find(row => row.type === id);
     }
 
     /** 优先使用现行策划表，再补齐其缺少的原版图鉴皮肤行。 */
-    private static skinRows(config: GameConfig, legacy: LegacyIllustration | null): readonly SkinRow[] {
+    private static skinRows(config: ProjectConfigStore, legacy: LegacyIllustration | null): readonly SkinRow[] {
         const active = (config.getFileByPath("config/skin") as { rows: readonly SkinRow[] }).rows;
         const types = new Set(active.map(row => row.type));
         return active.concat(legacy?.rows.filter(row => !types.has(row.type)) ?? []);
     }
 
     /** 旧包兼容时使用已有策划行，刷新完整包后恢复原版补充。 */
-    private static legacyData(config: GameConfig): LegacyIllustration | null {
+    private static legacyData(config: ProjectConfigStore): LegacyIllustration | null {
         try {
             return config.getFileByPath("config/hero-illustration") as LegacyIllustration;
         } catch (error) {
@@ -283,12 +284,12 @@ export class HeroIllustrationUtils {
     }
 
     /** 读取配置包中的当前语言值，拒绝把缺失字段显示为 undefined。 */
-    private static language(config: GameConfig, key: number): string {
-        return config.getConfig(GConfig.Language, key)?.value?.trim() ?? "";
+    private static language(config: ProjectConfigStore, key: number): string {
+        return config.getConfig(GlobalConfig.Language, key)?.value?.trim() ?? "";
     }
 
     /** 同一缺失配置只报告一次，避免反复切页重刷模块日志。 */
     private static warnMissing(code: string, key: string): void {
-        GameLog.shared.warnOnce("MODULE", "HeroIllustrationUtils", `${code}:${key}`, `图鉴缺少配置 ${key}`);
+        GlobalLog.shared.warnOnce("MODULE", "HeroIllustrationUtils", `${code}:${key}`, `图鉴缺少配置 ${key}`);
     }
 }

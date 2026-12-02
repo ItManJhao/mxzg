@@ -1,10 +1,10 @@
 /** 邮件阅读弹窗，使用原版正文、信封图和附件格。收到权威已读回包后才显示正文。 */
 import { _decorator, Button, Label, Node, ScrollView, Sprite, SpriteFrame, UITransform } from "cc";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemView } from "../../bag/ui/BagItemView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
@@ -136,11 +136,11 @@ export class MailDetailView extends BaseView<MailDetailArgs> {
 
     /** 复用通用物品说明窗口，显示原计划附件数量。 */
     private inspectAttachment(attachment: MailAttachmentData): void {
-        void UIManager.instance.openChild(this, BagInfoView, {
+        void GlobalUI.instance.openChild(this, BagInfoView, {
             source: "description",
             face: BagItemCatalog.face(attachment.itemId, attachment.quantity),
         }).catch(() => {
-            // 加载异常由 UIManager 提示。
+            // 加载异常由 GlobalUI 提示。
         });
     }
 

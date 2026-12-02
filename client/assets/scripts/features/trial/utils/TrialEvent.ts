@@ -4,7 +4,7 @@ export const TrialEvent = {
     ShopUpdated: "trial.shop.updated",
 } as const;
 
-declare module "../../../framework/EventDispatcher" {
+declare module "../../../kernel/framework/GlobalEvent" {
     interface EventPayloads {
         [TrialEvent.Updated]: void;
         [TrialEvent.ShopUpdated]: void;

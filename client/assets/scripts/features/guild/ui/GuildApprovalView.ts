@@ -2,11 +2,11 @@
 import type { GuildMemberData } from "../data/GuildModelData";
 import type { GuildRosterArgs } from "../data/GuildViewData";
 import { _decorator, Button, Label, Node } from "cc";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
 import { GuildController } from "../GuildController";
 import { GuildModel } from "../GuildModel";
 import { GuildApprovalCell } from "./GuildApprovalCell";

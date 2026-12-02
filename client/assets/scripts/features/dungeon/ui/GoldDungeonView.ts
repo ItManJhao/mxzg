@@ -8,17 +8,17 @@ import type {
 } from "../data/DungeonModelData";
 import type { GoldDungeonArgs } from "../data/DungeonViewData";
 import { _decorator, Button, director, Director, Label, Node, Sprite, SpriteFrame, UITransform } from "cc";
-import { EntryGateUtils } from "../../../config/EntryGateUtils";
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig } from "../../../config/GConfig";
-import { GameLog } from "../../../core/GameLog";
-import { ServerClock } from "../../../core/ServerClock";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { RedDotBinding } from "../../../framework/ui/RedDotBinding";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
+import { EntryGateUtils } from "../../../game/config/EntryGateUtils";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
+import { GlobalLog } from "../../../kernel/core/GlobalLog";
+import { GlobalClock } from "../../../kernel/core/GlobalClock";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { RedDotBinding } from "../../../kernel/framework/ui/RedDotBinding";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import type { AccountModel } from "../../account/AccountModel";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
@@ -135,10 +135,10 @@ export class GoldDungeonView extends BaseView<GoldDungeonArgs> {
         if (this.kind === kind || this.presenting || DailyDungeonController.instance.awaitingBattle(this.kind)) {
             return;
         }
-        const gate = GameConfig.instance.requireConfig(GConfig.OpenCondition, DAILY_DUNGEON_ENTRIES[kind].gate);
+        const gate = ProjectConfigStore.instance.requireConfig(GlobalConfig.OpenCondition, DAILY_DUNGEON_ENTRIES[kind].gate);
         const level = this.args?.account.snapshot.role?.level ?? 0;
         if (!EntryGateUtils.isEntryOpen(gate, level, 0)) {
-            UIManager.instance.toast(`角色达到 ${gate.level} 级开启${gate.name}`);
+            GlobalUI.instance.toast(`角色达到 ${gate.level} 级开启${gate.name}`);
             return;
         }
         this.kind = kind;
@@ -155,7 +155,7 @@ export class GoldDungeonView extends BaseView<GoldDungeonArgs> {
         const level = this.args?.account.snapshot.role?.level ?? 0;
         for (const [position, kind] of DAILY_DUNGEON_KINDS.entries()) {
             const selected = position === index;
-            const gate = GameConfig.instance.requireConfig(GConfig.OpenCondition, DAILY_DUNGEON_ENTRIES[kind].gate);
+            const gate = ProjectConfigStore.instance.requireConfig(GlobalConfig.OpenCondition, DAILY_DUNGEON_ENTRIES[kind].gate);
             this._tabSelection[position].active = selected;
             this._tabLocks[position].active = !EntryGateUtils.isEntryOpen(gate, level, 0);
             const scale = selected ? 1 : 0.8;
@@ -209,7 +209,7 @@ export class GoldDungeonView extends BaseView<GoldDungeonArgs> {
 
     /** 沿用旧版“今日剩余次数”措辞，只展示服务端总上限扣除当日用量后的结果。 */
     private remainingText(state: DailyDungeonState): string {
-        const format = GameConfig.instance.getConfig(GConfig.Language, 41246)?.value ?? "今日剩余次数：%s";
+        const format = ProjectConfigStore.instance.getConfig(GlobalConfig.Language, 41246)?.value ?? "今日剩余次数：%s";
         return format.replace(/%[sd]/, String(Math.max(0, state.totalLimit - state.wins)));
     }
 
@@ -231,7 +231,7 @@ export class GoldDungeonView extends BaseView<GoldDungeonArgs> {
             return;
         }
         const controller = DailyDungeonController.instance;
-        const title = GameConfig.instance.getConfig(GConfig.Language, stage.titleLanguageId)?.value;
+        const title = ProjectConfigStore.instance.getConfig(GlobalConfig.Language, stage.titleLanguageId)?.value;
         const pendingStage = controller.pendingStageId(this.kind);
         const canConfirm = pendingStage === stage.stageId;
         const unlocked = stage.unlocked && state.power > stage.requiredPower;
@@ -280,7 +280,7 @@ export class GoldDungeonView extends BaseView<GoldDungeonArgs> {
     /** 已到重置时刻时返回应查询的服务器秒，未知或未到时刻则返回 null。 */
     private expiredReset(): number | null {
         const deadline = DailyDungeonModel.instance.stateFor(this.kind)?.resetAtSeconds;
-        const now = ServerClock.instance.nowSeconds();
+        const now = GlobalClock.instance.nowSeconds();
         return deadline && now !== null && now > deadline ? deadline : null;
     }
 
@@ -299,23 +299,23 @@ export class GoldDungeonView extends BaseView<GoldDungeonArgs> {
 
     /** 沿用旧版语言配置和通用说明窗；关闭后保留当前副本页签与滚动位置。 */
     private openRules(): void {
-        const config = GameConfig.instance;
-        const title = config.getConfig(GConfig.Language, 42028)?.value ?? "日常副本";
-        const message = config.getConfig(GConfig.Language, 42029)?.value?.replace(/\\n/g, "\n");
+        const config = ProjectConfigStore.instance;
+        const title = config.getConfig(GlobalConfig.Language, 42028)?.value ?? "日常副本";
+        const message = config.getConfig(GlobalConfig.Language, 42029)?.value?.replace(/\\n/g, "\n");
         if (!message) {
-            UIManager.instance.toast("副本说明暂不可用");
+            GlobalUI.instance.toast("副本说明暂不可用");
             return;
         }
-        void UIManager.instance.openChild(this, RulesView, { title, message }).catch(() => {
-            // 开窗错误由 UIManager 统一处理。
+        void GlobalUI.instance.openChild(this, RulesView, { title, message }).catch(() => {
+            // 开窗错误由 GlobalUI 统一处理。
         });
     }
 
     /** 点击预览奖励只说明物品与配置数量，不写库存。 */
     private showReward(item: DailyDungeonItem): void {
         const face = BagItemCatalog.face(item.itemId, item.quantity);
-        void UIManager.instance.openChild(this, BagInfoView, { source: "description", face }).catch(() => {
-            // 开窗错误由 UIManager 统一处理。
+        void GlobalUI.instance.openChild(this, BagInfoView, { source: "description", face }).catch(() => {
+            // 开窗错误由 GlobalUI 统一处理。
         });
     }
 
@@ -333,7 +333,7 @@ export class GoldDungeonView extends BaseView<GoldDungeonArgs> {
                 }
             }).catch(error => {
                 if (!this.closed) {
-                    GameLog.shared.classified("MODULE", "warn", "GoldDungeonView", `${title}战报播放失败：${String(error)}`);
+                    GlobalLog.shared.classified("MODULE", "warn", "GoldDungeonView", `${title}战报播放失败：${String(error)}`);
                     void this.showSettlement(battle);
                 }
             });
@@ -347,7 +347,7 @@ export class GoldDungeonView extends BaseView<GoldDungeonArgs> {
         this.settling = true;
         try {
             const { units, names } = BattleReplayUtils.parse(battle.bytes);
-            await UIManager.instance.openChild(this, ChapterEndView, {
+            await GlobalUI.instance.openChild(this, ChapterEndView, {
                 won: battle.won,
                 rewards: battle.rewards,
                 notice: "本次获得",
@@ -374,6 +374,6 @@ export class GoldDungeonView extends BaseView<GoldDungeonArgs> {
 
     /** 从当前配置读取副本名，用于关卡缺省标题与战报双方名称。 */
     private dungeonTitle(): string {
-        return GameConfig.instance.requireConfig(GConfig.OpenCondition, DAILY_DUNGEON_ENTRIES[this.kind].gate).name;
+        return ProjectConfigStore.instance.requireConfig(GlobalConfig.OpenCondition, DAILY_DUNGEON_ENTRIES[this.kind].gate).name;
     }
 }

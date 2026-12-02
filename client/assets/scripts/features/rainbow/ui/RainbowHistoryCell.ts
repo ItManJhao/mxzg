@@ -3,8 +3,8 @@
  * 绑定由 SuperContent 驱动，回收时解除当前行的回放操作。
  */
 import { _decorator, Button, Component, Label, Node } from "cc";
-import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
-import type { RainbowHistoryEntry } from "../../../platform/Protocol";
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
+import type { RainbowHistoryEntry } from "../../../game/protocol/Protocol";
 import { HeroIconCellView } from "../../hero/ui/HeroIconCellView";
 import { HeroCatalog } from "../../hero/utils/HeroCatalog";
 import { RainbowPresentationUtils } from "../utils/RainbowPresentationUtils";

@@ -1,7 +1,7 @@
 /** 精灵图鉴中的虚拟格子。绑定当前技能图案、名称和旧图鉴的品质绶带，不保存点击数据。 */
 import type { SmithSpiritSkillFaceData } from "../data/SmithUtilityData";
 import { _decorator, Component, Label, Node, Sprite } from "cc";
-import { ResManager } from "../../../framework/assets/ResManager";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 
 const { ccclass, property } = _decorator;
 
@@ -28,6 +28,6 @@ export class SmithSpiritSkillCell extends Component {
         this.rareRibbon.active = skill.tag === 1;
         this.epicRibbon.active = skill.tag === 2;
         this.icon.spriteFrame = null;
-        ResManager.setSprite(this.icon.node, skill.icon);
+        GlobalRes.setSprite(this.icon.node, skill.icon);
     }
 }

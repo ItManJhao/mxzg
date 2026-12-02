@@ -8824,7 +8824,7 @@
     }
   },
   {
-    "path": "client/assets/bundles/module/home/prefabs/RemakeHomeView.prefab",
+    "path": "client/assets/bundles/module/home/prefabs/HomeView.prefab",
     "classes": [
       "RemakeHomeView"
     ],
@@ -8866,7 +8866,13 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "实际预览通过",
     "visual": "仅本轮Creator浏览器竖屏预览（设备选项393×852、浏览器1280×720）。移除旧Notice，导航与全局反馈正常，资料页与GM打开不依赖旧主城提示层。 详见docs/validation/gm-toast-review-20261114.json；不代表真机或新发布包。",
-    "sha256": "a519a0b81a21c0ccdd0c7a0f0a2366dacef2316f34326726abcc24f9d4be978f",
+    "sha256": "96ae80511ed4c860ca1773efa6ad9b78f860b8bce18b890481f5938d6c5fb3c5",
+    "acceptanceFingerprintDifference": {
+      "difference": "仅资源和根节点改名，允许CRLF/LF差异",
+      "recordedPrefabName": "RemakeHomeView",
+      "recordedSha256": "a519a0b81a21c0ccdd0c7a0f0a2366dacef2316f34326726abcc24f9d4be978f",
+      "normalizedLfSha256": "96ae80511ed4c860ca1773efa6ad9b78f860b8bce18b890481f5938d6c5fb3c5"
+    },
     "acceptance": {
       "sha256": "a519a0b81a21c0ccdd0c7a0f0a2366dacef2316f34326726abcc24f9d4be978f",
       "date": "2026-11-14",

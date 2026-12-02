@@ -4,8 +4,8 @@
  * View草稿、RewardBinding实际开窗与真实画面由其他专项和Creator复验承担；本文件不是完整应用装配验收。
  */
 import { strict as assert } from "node:assert";
-import { GameLog } from "../assets/scripts/core/GameLog";
-import { AssetStateBinding } from "../assets/scripts/app/remake/AssetStateBinding";
+import { GlobalLog } from "../assets/scripts/kernel/core/GlobalLog";
+import { AssetStateBinding } from "../assets/scripts/game/app/AssetStateBinding";
 import { AccountApi } from "../assets/scripts/features/account/AccountApi";
 import { AccountModel } from "../assets/scripts/features/account/AccountModel";
 import { AccountOperations } from "../assets/scripts/features/account/AccountOperations";
@@ -20,12 +20,12 @@ import { FormationSaveModel } from "../assets/scripts/features/hero/FormationSav
 import { HeroRosterController } from "../assets/scripts/features/hero/HeroRosterController";
 import { HeroRosterModel } from "../assets/scripts/features/hero/HeroRosterModel";
 import { RewardDisplayFixture } from "./RewardDisplayFixture";
-import { GameProtocolCodecUtils, GAME_SOCKET_PROTOCOL } from "../assets/scripts/platform/GameProtocolCodecUtils";
-import type { GameFrame } from "../assets/scripts/platform/GameProtocolCodecUtils";
-import { GameSocketClient } from "../assets/scripts/platform/GameSocketClient";
-import { REMAKE_SOCKET_OPTIONS } from "../assets/scripts/app/remake/RemakeSocketOptionsUtils";
-import type { SocketPort } from "../assets/scripts/platform/GameSocketClient";
-import { Protocol } from "../assets/scripts/platform/Protocol";
+import { GameProtocolCodecUtils, GAME_SOCKET_PROTOCOL } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
+import type { GameFrame } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
+import { GlobalSocket } from "../assets/scripts/kernel/network/GlobalSocket";
+import { MAIN_SOCKET_OPTIONS } from "../assets/scripts/game/app/MainSocketOptionsUtils";
+import type { ISocketPort } from "../assets/scripts/kernel/network/GlobalSocket";
+import { Protocol } from "../assets/scripts/game/protocol/Protocol";
 
 /** 合法实例、战斗和反馈标识；只用于受控通信，不创建玩家数据。 */
 const HERO_ID = "11111111-1111-4111-8111-111111111111";
@@ -119,11 +119,11 @@ class ControlledServer {
         mainChapter: { maxCleared: 1, pendingBattleId: BATTLE_ID, assetRevision: 3 },
     };
 
-    /** 创建一个新通道；生产GameSocketClient独立决定是否创建。 */
-    public create = (): SocketPort => {
+    /** 创建一个新通道；生产GlobalSocket独立决定是否创建。 */
+    public create = (): ISocketPort => {
         const wire = new Wire(this, "lifecycle-connection-" + this.wires.length);
         this.wires.push(wire);
-        return wire as unknown as SocketPort;
+        return wire as unknown as ISocketPort;
     };
 
     /** 自动完成身份首包或按案例拒绝鉴权，业务帧仍由案例明确控制交付。 */
@@ -227,8 +227,8 @@ class Fixture {
     /** 普通断线与鉴权失败触发的生产退避尝试编号；测试只把等待缩为1毫秒，不替代调度。 */
     public readonly retryAttempts: number[] = [];
     /** 实际传输客户端，所有暂停与恢复均调用公开setBackground。 */
-    public readonly socket = new GameSocketClient("ws://127.0.0.1:18080/api/v1/game/socket", {
-        ...REMAKE_SOCKET_OPTIONS,
+    public readonly socket = new GlobalSocket("ws://127.0.0.1:18080/api/v1/game/socket", {
+        ...MAIN_SOCKET_OPTIONS,
         create: this.server.create, validateSnapshot: () => {}, heartbeatMs: 100000, timeoutMs: 1000,
         retryDelay: attempt => {
             this.retryAttempts.push(attempt);
@@ -609,7 +609,7 @@ async function checkClaimAfterRepeatedAuthenticationFailures(): Promise<void> {
 
 /** 只执行本文件的组合边界；既有View草稿和真实画面检查不在此重复实现。 */
 async function main(): Promise<void> {
-    GameLog.shared.mirrorConsole = false;
+    GlobalLog.shared.mirrorConsole = false;
     const checks: [string, () => Promise<void>][] = [
         ["repeated hide/show keeps identity and authenticates once", checkRepeatedLifecycle],
         ["interrupted save before commit uses current server state", () => checkSaveInterrupted(false)],

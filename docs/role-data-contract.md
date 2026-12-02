@@ -83,7 +83,7 @@ V8 为 game_role 增加基础列。已有新版记录保持原 ID、等级和钱
 详情使用原 SettingLayer 的背景和图标，保留 UUID `1aedb5a3-4e33-552f-843c-c419fd8174a4`。资料、设置、改名和装饰选择放在 `role` Bundle，首次命名与新手赠礼在 `login`。界面可对照用户提供的顶部栏与自身资料页。[RoleProfileView](../client/assets/bundles/module/role/prefabs/RoleProfileView.prefab)
 
 - 顶部头像和头像框使用 `headId`、`borderId`；旧资源 head-icon_0 是真实默认头像，不能把 0 理解为不显示。头像资源与英雄图标分开登记，形象仍由 imageId 表达，不混用。
-- 头像点击打开资料页，关闭回到原页面；主城和背包共用同一入口。资料由 HomePageBinding 的唯一账号订阅经 RemakeHomeView.render 注入，不新增角色查询，也不复制 Model。
+- 头像点击打开资料页，关闭回到原页面；主城和背包共用同一入口。资料由 HomePageBinding 的唯一账号订阅经 HomeView.render 注入，不新增角色查询，也不复制 Model。主城界面入口见 [HomeView](../client/assets/scripts/features/home/ui/HomeView.ts) 和 [HomeView.prefab](../client/assets/bundles/module/home/prefabs/HomeView.prefab)。
 - 详情显示真实昵称、完整字符串角色 ID、等级、头像与头像框。公会写“暂未同步”，英雄区写“英雄展示暂未开放”，不伪造未加入公会或三名英雄。
 - 头像选择、改名、形象和称号按钮只显示未开放提示。原有退出登录保留在“设置 → 退出登录”，点击设置本身不会退出，也未接入新设置模块。
 - 删除临时 AccountButton/AccountPanel 和对应 Home 绑定。预制体静态保存头像 Face/Border、遮罩、详情布局与设置面板；运行时只更新资料、适配整体大小和绑定事件。
@@ -91,7 +91,7 @@ V8 为 game_role 增加基础列。已有新版记录保持原 ID、等级和钱
 
 ## 2026-11-03：主城经验条
 
-旧源码 MainSceneCtr.lua 166–179 创建 progress-role-exp-bg/progress-role-exp，位于顶部战力节点上方 25/26 单位，水平从左向右填充；1698–1708 的 setExp 使用等级内经验除以 mainlevel[level].exp，无配置时为 0。新版在 CityChromeView.prefab 静态保存两个原资源 Sprite，填充 Sprite 使用水平 FILLED；RemakeHomeView 从唯一角色 basics.experience / experienceToNextLevel 刷新，不新增协议或查询。最高级门槛为 0 时显示空条，资料缺失清零，不伪造满条或自行升级。
+旧源码 MainSceneCtr.lua 166–179 创建 progress-role-exp-bg/progress-role-exp，位于顶部战力节点上方 25/26 单位，水平从左向右填充；1698–1708 的 setExp 使用等级内经验除以 mainlevel[level].exp，无配置时为 0。新版在 CityChromeView.prefab 静态保存两个原资源 Sprite，填充 Sprite 使用水平 FILLED；HomeView 从唯一角色 basics.experience / experienceToNextLevel 刷新，不新增协议或查询。最高级门槛为 0 时显示空条，资料缺失清零，不伪造满条或自行升级。
 
 自动回归覆盖 66/120=55%、升级清零、零门槛、缺失和越界裁切；主城与首页回归、strict/Creator 类型检查通过。Creator 刷新后实际画面位置与填充效果尚待复验。角色修改、公会、英雄等其他模块未开放。
 最终验收：Creator 再次导入后，独立测试角色 66/120 的顶部经验条实际显示约 55%，退出登录无清理异常。截图见 images/role-experience-bar-20261103.png。

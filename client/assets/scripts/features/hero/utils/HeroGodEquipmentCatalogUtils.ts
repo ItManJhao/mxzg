@@ -8,8 +8,8 @@ import type {
     GodEquipmentShopProduct,
     GodEquipmentShopState,
 } from "../data/HeroUtilityData";
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig } from "../../../config/GConfig";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
 import { HeroGodEquipmentUtils } from "./HeroGodEquipmentUtils";
 
 /** 每档套装的实际基础属性、所需件数与旧技能编号。 */
@@ -38,12 +38,12 @@ export class HeroGodEquipmentCatalogUtils {
 
     /** 打开两页前加载过登录配置包，读同一个入口。 */
     public static read(): GodEquipmentCatalog | null {
-        return GameConfig.instance.getFileByPath("config/hero-god-equipment-catalog") as GodEquipmentCatalog | null;
+        return ProjectConfigStore.instance.getFileByPath("config/hero-god-equipment-catalog") as GodEquipmentCatalog | null;
     }
 
     /** 原版按套装类型查语言值，图鉴和商店显示同一名称。 */
     public static setName(type: number): string {
-        return GameConfig.instance.getConfig(GConfig.Language, 72400 + type)?.value ?? String(type);
+        return ProjectConfigStore.instance.getConfig(GlobalConfig.Language, 72400 + type)?.value ?? String(type);
     }
 
     /** 用已同步的上海零点锚定同日窗口。真正下单时服务端再次核对周期和购买次数。 */
@@ -72,9 +72,9 @@ export class HeroGodEquipmentCatalogUtils {
         const base = HeroGodEquipmentUtils.attributeText(row);
         const bonuses = set.map(value => {
             if (value.skillId > 0) {
-                const skill = GameConfig.instance.getConfig(GConfig.HeroSkill)
+                const skill = ProjectConfigStore.instance.getConfig(GlobalConfig.HeroSkill)
                     .find(entry => entry.type === value.skillId && entry.level === value.star);
-                const name = skill ? GameConfig.instance.getConfig(GConfig.Language, skill.lan_name)?.value : undefined;
+                const name = skill ? ProjectConfigStore.instance.getConfig(GlobalConfig.Language, skill.lan_name)?.value : undefined;
                 if (name) {
                     return `${value.count}件：${name} Lv.${value.star}`;
                 }

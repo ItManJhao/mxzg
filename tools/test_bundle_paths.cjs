@@ -85,15 +85,24 @@ fixture(project => {
     addBundle(project, 'module/login', 'login');
     const role = addBundle(project, 'module/profile-source', 'role');
     const prefab = path.join(role, 'prefabs/RoleProfileView.prefab');
+    const renamed = path.join(role, 'prefabs/NewView.prefab');
     fs.mkdirSync(path.dirname(prefab));
     fs.writeFileSync(prefab, 'original profile prefab');
     fs.writeFileSync(prefab + '.meta', 'original profile meta');
+    fs.writeFileSync(renamed, 'renamed prefab');
+    fs.writeFileSync(renamed + '.meta', 'renamed prefab meta');
     fs.mkdirSync(path.join(project, 'config'));
     fs.writeFileSync(path.join(project, 'config/prefab-renames.json'), JSON.stringify([{
         from: 'client/assets/bundles/module/login/prefabs/RoleProfileView.prefab',
         to: 'client/assets/bundles/module/role/prefabs/RoleProfileView.prefab',
         oldName: 'RoleProfileView',
         name: 'RoleProfileView',
+    }, {
+        from: 'client/assets/bundles/module/role/prefabs/OldView.prefab',
+        to: 'client/assets/bundles/module/role/prefabs/NewView.prefab',
+        oldName: 'OldView',
+        name: 'NewView',
+        resolveEvidence: true,
     }]));
     const paths = createBundlePaths(project);
     assert.equal(paths.resolveAssetPath('bundles/login/prefabs/RoleProfileView.prefab'), prefab);
@@ -101,6 +110,10 @@ fixture(project => {
     assert.equal(paths.resolveBundleFile('role/prefabs/RoleProfileView.prefab'), prefab);
     assert.throws(() => paths.resolveBundleFile('login/prefabs/RoleProfileView.prefab'), /不存在/);
     assert.throws(() => paths.resolveAssetPath('bundles/module/login/prefabs/RoleProfileView.prefab', { current: true }), /不存在/);
+    assert.equal(paths.resolveAssetPath('bundles/role/prefabs/OldView.prefab'), renamed);
+    assert.equal(paths.resolveAssetPath('bundles/module/role/prefabs/OldView.prefab.meta'), renamed + '.meta');
+    assert.throws(() => paths.resolveBundleFile('role/prefabs/OldView.prefab'), /不存在/);
+    assert.throws(() => paths.resolveAssetPath('bundles/module/role/prefabs/OldView.prefab', { current: true }), /不存在/);
 });
 
 fixture(project => {

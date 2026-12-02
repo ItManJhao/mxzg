@@ -2,8 +2,8 @@
  * 试炼商店展示数据，只保存当前周的服务端报价与成交计数。
  * 商店控制器提交回包，界面另从唯一背包读取试炼之血余额。
  */
-import { BaseModel } from "../../framework/BaseModel";
-import type { TrialShopState } from "../../platform/Protocol";
+import { BaseModel } from "../../kernel/framework/BaseModel";
+import type { TrialShopState } from "../../game/protocol/Protocol";
 
 export class TrialShopModel extends BaseModel {
     /** 试炼商店模块唯一报价来源，随角色会话一起重置。 */

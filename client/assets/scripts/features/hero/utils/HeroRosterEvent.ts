@@ -3,7 +3,7 @@ export const HeroRosterEvent = {
     Updated: "hero-roster:updated",
     SummonProgress: "hero-roster:summon-progress",
 } as const;
-declare module "../../../framework/EventDispatcher" {
+declare module "../../../kernel/framework/GlobalEvent" {
     interface EventPayloads {
         [HeroRosterEvent.Updated]: { readonly revision: number };
         [HeroRosterEvent.SummonProgress]: void;

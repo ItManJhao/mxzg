@@ -1,7 +1,7 @@
 /** 公会成员列表的复用格，显示服务端身份、职务和主阵战力，把会长的任免操作交给成员窗。 */
 import type { GuildMemberData } from "../data/GuildModelData";
 import { _decorator, Button, Component, Label, Node, Sprite } from "cc";
-import { ResManager } from "../../../framework/assets/ResManager";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import { RolePortraitUtils } from "../../account/utils/RolePortraitUtils";
 
 const { ccclass, property } = _decorator;
@@ -67,7 +67,7 @@ export class GuildMemberCell extends Component {
             this.portraitKey = portraitKey;
             if (member.headId === undefined) {
                 for (const node of [this._face!, this._border!]) {
-                    ResManager.setSprite(node, null);
+                    GlobalRes.setSprite(node, null);
                     node.active = false;
                 }
             } else {

@@ -163,7 +163,7 @@ try {
         throw 'Cannot identify the copied build extension; Creator was not started.'
     }
     $buildIdentity = $identityJson | ConvertFrom-Json
-    Write-Host "[BUILD] Creator 3.8.8 / web-mobile / Remake.scene. Logs: $logs"
+    Write-Host "[BUILD] Creator 3.8.8 / web-mobile / MainScene.scene. Logs: $logs"
     $arguments = @('--disable-gpu', '--project', ('"' + $workspace + '"'), '--build', ('"configPath=' + $buildConfig + '"'))
     $process = Start-Process -FilePath $CreatorPath -ArgumentList $arguments -PassThru -WindowStyle Hidden -RedirectStandardOutput $stdout -RedirectStandardError $stderr
     # 只等待主构建进程，避免 Electron 崩溃收集子进程导致脚本无法结束。
@@ -195,7 +195,7 @@ try {
         application = 'mxzg-remake-h5'
         creator = '3.8.8'
         builtAt = [DateTime]::UtcNow.ToString('o')
-        entryScene = 'db://assets/scenes/Remake.scene'
+        entryScene = 'db://assets/scenes/MainScene.scene'
         sourceCommit = $sourceCommit
         sourceDirty = $sourceDirty
         sourceSha256 = $sourceSha256

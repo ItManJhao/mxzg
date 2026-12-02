@@ -3,13 +3,13 @@
  * 断线时保留未确认的原请求号；货币、库存和奖励结果由应用统一交付。
  */
 import type { SmithPreview, SmithReceipt } from "./data/SmithModelData";
-import { RequestIdUtils } from "../../core/RequestIdUtils";
-import { BaseController } from "../../framework/BaseController";
-import { SerialRequestGate } from "../../framework/SerialRequestGate";
-import { UIManager } from "../../framework/ui/UIManager";
-import { SocketFailure } from "../../platform/GameSocketClient";
-import { Protocol, type ProtocolName } from "../../platform/Protocol";
-import { ProtocolRouter } from "../../platform/ProtocolRouter";
+import { RequestIdUtils } from "../../kernel/core/RequestIdUtils";
+import { BaseController } from "../../kernel/framework/BaseController";
+import { SerialRequestGate } from "../../kernel/framework/SerialRequestGate";
+import { GlobalUI } from "../../kernel/framework/ui/GlobalUI";
+import { SocketFailure } from "../../kernel/network/GlobalSocket";
+import { Protocol, type ProtocolName } from "../../game/protocol/Protocol";
+import { ProtocolRouter } from "../../game/protocol/ProtocolRouter";
 import type { AccountOperations } from "../account/AccountOperations";
 import { SmithModel } from "./SmithModel";
 import { SmithEvent } from "./utils/SmithEvent";
@@ -76,7 +76,7 @@ export class SmithController extends BaseController {
                 || preview.rewards.length === 0 || expectedRevision !== this.assetRevision) {
             SmithModel.instance.replacePreview(null);
             this.emit(SmithEvent.Updated, undefined);
-            UIManager.instance.toast("库存已变化，请重新预览合成");
+            GlobalUI.instance.toast("库存已变化，请重新预览合成");
             return;
         }
         this.start({
@@ -185,6 +185,6 @@ export class SmithController extends BaseController {
         }
         this.request.fail(operation.name !== Protocol.SMITH_PREVIEW, error instanceof SocketFailure && error.interrupted);
         this.emit(SmithEvent.Updated, undefined);
-        UIManager.instance.toast(error instanceof Error ? error.message : "装备合成请求失败");
+        GlobalUI.instance.toast(error instanceof Error ? error.message : "装备合成请求失败");
     }
 }

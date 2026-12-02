@@ -7,15 +7,15 @@ import type {
     ArenaShopState,
     ArenaState,
 } from "./data/ArenaModelData";
-import { GameConfig } from "../../config/GameConfig";
-import { GamePreferences } from "../../config/GamePreferences";
-import { RequestIdUtils } from "../../core/RequestIdUtils";
-import { ServerClock } from "../../core/ServerClock";
-import { BaseController } from "../../framework/BaseController";
-import { UIManager } from "../../framework/ui/UIManager";
-import { SocketFailure } from "../../platform/GameSocketClient";
-import { Protocol, type AuthenticatedGameProtocol, type ProtocolName } from "../../platform/Protocol";
-import { ProtocolRouter } from "../../platform/ProtocolRouter";
+import { ProjectConfigStore } from "../../game/config/ProjectConfigStore";
+import { GamePreferences } from "../../game/config/GamePreferences";
+import { RequestIdUtils } from "../../kernel/core/RequestIdUtils";
+import { GlobalClock } from "../../kernel/core/GlobalClock";
+import { BaseController } from "../../kernel/framework/BaseController";
+import { GlobalUI } from "../../kernel/framework/ui/GlobalUI";
+import { SocketFailure } from "../../kernel/network/GlobalSocket";
+import { Protocol, type AuthenticatedGameProtocol, type ProtocolName } from "../../game/protocol/Protocol";
+import { ProtocolRouter } from "../../game/protocol/ProtocolRouter";
 import type { AccountOperations } from "../account/AccountOperations";
 import { BattleReplayUtils } from "../battle/utils/BattleReplayUtils";
 import type { FormationSaveRequest } from "../hero/data/FormationData";
@@ -120,7 +120,7 @@ export class ArenaController extends BaseController {
     public setSkipBattle(skip: boolean): void {
         const required = this.skipUnlockCount();
         if (skip && (required === null || (ArenaModel.instance.season?.seasonChallenges ?? 0) < required)) {
-            UIManager.instance.toast(required === null ? "等待竞技场赛季同步" : `本赛季挑战 ${required} 次后可跳过战斗`);
+            GlobalUI.instance.toast(required === null ? "等待竞技场赛季同步" : `本赛季挑战 ${required} 次后可跳过战斗`);
             return;
         }
         GamePreferences.arenaSkipBattle.write(skip);
@@ -192,8 +192,8 @@ export class ArenaController extends BaseController {
         if (this.command) {
             this.refreshVisible();
         } else if (!this.busy && this.refreshCooldown() === 0) {
-            const now = ServerClock.instance.nowSeconds();
-            const system = GameConfig.instance.getFileByPath("config/system") as { rows: readonly { key: string; value: unknown }[] };
+            const now = GlobalClock.instance.nowSeconds();
+            const system = ProjectConfigStore.instance.getFileByPath("config/system") as { rows: readonly { key: string; value: unknown }[] };
             const seconds = system.rows.find(row => row.key === "pvp_refresh_time")?.value;
             if (now !== null && typeof seconds === "number") {
                 this.refreshAvailableAt = now + seconds;
@@ -204,7 +204,7 @@ export class ArenaController extends BaseController {
 
     /** 返回旧版界面换对手的剩余冷却秒，连接尚未校准时等待状态查询。 */
     public refreshCooldown(): number {
-        const now = ServerClock.instance.nowSeconds();
+        const now = GlobalClock.instance.nowSeconds();
         return this.command || now === null ? 0 : Math.max(0, this.refreshAvailableAt - now);
     }
 
@@ -390,7 +390,7 @@ export class ArenaController extends BaseController {
 
     /** 跳过演出门槛从原配置读取，随赛季计数变化即时生效。 */
     private skipUnlockCount(): number | null {
-        const config = GameConfig.instance.getFileByPath("config/system") as
+        const config = ProjectConfigStore.instance.getFileByPath("config/system") as
             { rows: readonly { key: string; value: unknown }[] } | undefined;
         const required = config?.rows.find(row => row.key === "pvp_jump_times_season")?.value;
         return typeof required === "number" && Number.isSafeInteger(required) && required >= 0 ? required : null;
@@ -488,7 +488,7 @@ export class ArenaController extends BaseController {
         if (!this.visible) {
             return;
         }
-        UIManager.instance.toast(error instanceof Error ? error.message : "竞技场请求失败");
+        GlobalUI.instance.toast(error instanceof Error ? error.message : "竞技场请求失败");
         if (!interrupted) {
             this.pump();
         }

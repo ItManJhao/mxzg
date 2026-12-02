@@ -3,8 +3,8 @@
  * 行移出虚拟窗口时解除内部监听并清空格子；选择只向所属外层列表报告物品ID，不保存页面回调。
  */
 import { _decorator, Component, Label, Node } from "cc";
-import { SuperContent } from "../../../framework/ui/SuperContent";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
+import { SuperContent } from "../../../kernel/framework/ui/SuperContent";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { BagItemView } from "../../bag/ui/BagItemView";
 

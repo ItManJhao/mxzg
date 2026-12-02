@@ -5,7 +5,7 @@
 import { strict as assert } from "node:assert";
 import { BattleReplayPlayer } from "../assets/scripts/features/battle/BattleReplayPlayer";
 import { BattleReplayUtils } from "../assets/scripts/features/battle/utils/BattleReplayUtils";
-import { mxzg } from "../assets/scripts/platform/GameProtocol.generated";
+import { mxzg } from "../assets/scripts/game/protocol/GameProtocol.generated";
 
 /** 生成同技能受击、清除两个状态和复活的独立夹具；报告值超过实际可恢复量。 */
 function fixture() {

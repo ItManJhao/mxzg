@@ -3,9 +3,9 @@
  * 供碎片详情和数量窗显示可选次数，服务端校验合成资格。
  */
 import type { HeroPieceComposeDefinition, HeroPieceComposeState } from "../data/BagUtilityData";
-import { GameConfig } from "../../../config/GameConfig";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
 import { BagModel } from "../BagModel";
-import { GConfig } from "../../../config/GConfig";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
 import { ItemDetailUtils } from "./ItemDetailUtils";
 
 /** 无状态配置与旧数量输入转换，不发请求或维护配置清单。 */
@@ -14,11 +14,11 @@ export class HeroPieceComposeUtils {
     private constructor() { }
 
     /** 仅接受旧精英碎片mode8/use_type4及正整数消耗；配置未知或损坏返回null，不套普通道具使用。 */
-    public static definition(itemId: number, config = GameConfig.instance): HeroPieceComposeDefinition | null {
+    public static definition(itemId: number, config = ProjectConfigStore.instance): HeroPieceComposeDefinition | null {
         if (!Number.isSafeInteger(itemId) || itemId <= 0) {
             return null;
         }
-        const row = config.getConfig(GConfig.Item, itemId);
+        const row = config.getConfig(GlobalConfig.Item, itemId);
         if (!row || row.mode !== 8 || row.use_type !== 4 || !ItemDetailUtils.piece(row) || !Number.isSafeInteger(row.use_value)
             || row.use_value! <= 0) {
             return null;

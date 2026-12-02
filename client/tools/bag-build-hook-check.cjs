@@ -39,8 +39,8 @@ async function checkRestrictedBuildHost() {
         fs.cpSync(configDirectory, copiedConfig, { recursive: true });
         fs.copyFileSync(configDirectory + '.meta', copiedConfig + '.meta');
         for (const relative of [
-            'config/client-schema.json', 'client/assets/scripts/app/remake/LoadingPlan.ts',
-            'client/assets/scripts/config/ConfigZip.generated.ts', 'client/assets/scripts/config/ConfigZip.generated.ts.meta',
+            'config/client-schema.json', 'client/assets/scripts/game/app/LoadingPlan.ts',
+            'client/assets/scripts/game/config/ConfigZip.generated.ts', 'client/assets/scripts/game/config/ConfigZip.generated.ts.meta',
         ]) {
             write(path.join(directory, relative), fs.readFileSync(path.join(root, relative)));
         }

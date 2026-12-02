@@ -3,10 +3,10 @@
  * 未确认的发放保留原幂等键；角色和资产由统一推送更新，时间回包直接校准公共时钟。
  */
 import type { GmGrant } from "./data/GmControllerData";
-import { RequestIdUtils } from "../../core/RequestIdUtils";
-import { ServerClock } from "../../core/ServerClock";
-import { SerialRequestGate } from "../../framework/SerialRequestGate";
-import { Protocol } from "../../platform/Protocol";
+import { RequestIdUtils } from "../../kernel/core/RequestIdUtils";
+import { GlobalClock } from "../../kernel/core/GlobalClock";
+import { SerialRequestGate } from "../../kernel/framework/SerialRequestGate";
+import { Protocol } from "../../game/protocol/Protocol";
 import type { AccountOperations } from "../account/AccountOperations";
 
 /** 服务端返回的当前游戏时间。 */
@@ -120,7 +120,7 @@ export class GmController {
             || typeof overridden !== "boolean") {
             throw new Error("GM 时间回包无效");
         }
-        ServerClock.instance.synchronize(serverTimeMs);
+        GlobalClock.instance.synchronize(serverTimeMs);
         return { serverTimeMs, overridden };
     }
 }

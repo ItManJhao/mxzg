@@ -5,14 +5,14 @@
 import type { MainChapterState } from "../assets/scripts/features/battle/data/BattleModelData";
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
-import { CONFIG_SCHEMA } from "../assets/scripts/config/GConfig";
-import type { ChapterExtraRewardRow } from "../assets/scripts/config/GConfig";
-import { GameLog } from "../assets/scripts/core/GameLog";
+import { CONFIG_SCHEMA } from "../assets/scripts/game/config/GlobalConfig";
+import type { ChapterExtraRewardRow } from "../assets/scripts/game/config/GlobalConfig";
+import { GlobalLog } from "../assets/scripts/kernel/core/GlobalLog";
 import { MainChapterController } from "../assets/scripts/features/battle/MainChapterController";
 import { MainChapterModel } from "../assets/scripts/features/battle/MainChapterModel";
 import { ChapterMilestoneUtils } from "../assets/scripts/features/battle/utils/ChapterMilestoneUtils";
-import { GameProtocolCodecUtils } from "../assets/scripts/platform/GameProtocolCodecUtils";
-import { Protocol } from "../assets/scripts/platform/Protocol";
+import { GameProtocolCodecUtils } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
+import { Protocol } from "../assets/scripts/game/protocol/Protocol";
 
 /** 测试只读取实际配置Bundle目录，不复制第二份源表。 */
 const { resolveBundleFile } = require(process.cwd() + "/tools/bundle-paths.cjs");
@@ -129,16 +129,16 @@ function interop(): void {
 
 /** 只读配置缺口用预期日志覆盖，不污染其他专项的全局日志。 */
 function main(): void {
-    const previous = GameLog.shared;
-    GameLog.shared = new GameLog();
-    GameLog.shared.mirrorConsole = false;
+    const previous = GlobalLog.shared;
+    GlobalLog.shared = new GlobalLog();
+    GlobalLog.shared.mirrorConsole = false;
     try {
         progress();
         targets();
         interop();
         console.log("PASS chapter milestone authoritative set, six-source config, old target rules and missing-state boundaries");
     } finally {
-        GameLog.shared = previous;
+        GlobalLog.shared = previous;
     }
 }
 

@@ -1,7 +1,7 @@
 /** 验证试炼跨日恢复后的难度更新，以及商店周倒计时的显示和到期重查。 */
 import { strict as assert } from "node:assert";
 import { Label } from "cc";
-import { ServerClock } from "../assets/scripts/core/ServerClock";
+import { GlobalClock } from "../assets/scripts/kernel/core/GlobalClock";
 import { TrialController } from "../assets/scripts/features/trial/TrialController";
 import { TrialModel } from "../assets/scripts/features/trial/TrialModel";
 import { TrialShopController } from "../assets/scripts/features/trial/TrialShopController";
@@ -9,10 +9,10 @@ import { TrialShopModel } from "../assets/scripts/features/trial/TrialShopModel"
 import { TrialShopView } from "../assets/scripts/features/trial/ui/TrialShopView";
 import type { AccountOperations } from "../assets/scripts/features/account/AccountOperations";
 import { RewardUtils } from "../assets/scripts/features/reward/utils/RewardUtils";
-import { UIManager } from "../assets/scripts/framework/ui/UIManager";
-import type { GameFrame } from "../assets/scripts/platform/GameProtocolCodecUtils";
-import { SocketFailure } from "../assets/scripts/platform/GameSocketClient";
-import { Protocol, type TrialCommand, type TrialState } from "../assets/scripts/platform/Protocol";
+import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
+import type { GameFrame } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
+import { SocketFailure } from "../assets/scripts/kernel/network/GlobalSocket";
+import { Protocol, type TrialCommand, type TrialState } from "../assets/scripts/game/protocol/Protocol";
 
 /** 等待测试交付结果的一条认证请求。 */
 interface PendingRequest {
@@ -45,7 +45,7 @@ function trialState(version: number, resetAtSeconds: number, difficulty: number)
 function checkPreviousDaySelectionReceipt(): void {
     const controller = new TrialController();
     const model = TrialModel.instance;
-    const clock = ServerClock.instance;
+    const clock = GlobalClock.instance;
     const pending: PendingRequest[] = [];
     const restoredRewards: string[] = [];
     const operations: Pick<AccountOperations, "deliver"> = {
@@ -72,8 +72,8 @@ function checkPreviousDaySelectionReceipt(): void {
             return "queued";
         },
     });
-    const originalToast = UIManager.instance.toast;
-    UIManager.instance.toast = () => {};
+    const originalToast = GlobalUI.instance.toast;
+    GlobalUI.instance.toast = () => {};
     try {
         controller.initialize();
         clock.synchronize((previousBoundary - 60) * 1000);
@@ -116,13 +116,13 @@ function checkPreviousDaySelectionReceipt(): void {
     } finally {
         controller.dispose();
         clock.invalidate();
-        UIManager.instance.toast = originalToast;
+        GlobalUI.instance.toast = originalToast;
     }
 }
 
 /** 从商店实际倒计时入口检查未校准占位、跨日总小时和过期去重。 */
 function checkShopCountdown(): void {
-    const clock = ServerClock.instance;
+    const clock = GlobalClock.instance;
     const readSeconds = clock.nowSeconds;
     const shop = TrialShopModel.instance;
     const controller = TrialShopController.instance;

@@ -2,16 +2,16 @@
  * 公会副本的认证控制器，负责读取进度和排名、保存独立阵容、购买次数与挑战。
  * 在途写请求跨断线保留原编号，回执和统一资产均获确认后才交付购买或挑战结果。
  */
-import { RequestIdUtils } from "../../core/RequestIdUtils";
-import { ServerClock } from "../../core/ServerClock";
-import { BaseController } from "../../framework/BaseController";
-import { SerialRequestGate } from "../../framework/SerialRequestGate";
-import { UIManager } from "../../framework/ui/UIManager";
-import { SocketFailure } from "../../platform/GameSocketClient";
+import { RequestIdUtils } from "../../kernel/core/RequestIdUtils";
+import { GlobalClock } from "../../kernel/core/GlobalClock";
+import { BaseController } from "../../kernel/framework/BaseController";
+import { SerialRequestGate } from "../../kernel/framework/SerialRequestGate";
+import { GlobalUI } from "../../kernel/framework/ui/GlobalUI";
+import { SocketFailure } from "../../kernel/network/GlobalSocket";
 import { Protocol, type GuildDungeonChallengeRequest, type GuildDungeonDamageRanking, type GuildDungeonFormationSaved,
     type GuildDungeonLast, type GuildDungeonPurchaseReceipt, type GuildDungeonPurchaseRequest, type GuildDungeonReceipt,
-    type GuildDungeonState, type ProtocolName } from "../../platform/Protocol";
-import { ProtocolRouter } from "../../platform/ProtocolRouter";
+    type GuildDungeonState, type ProtocolName } from "../../game/protocol/Protocol";
+import { ProtocolRouter } from "../../game/protocol/ProtocolRouter";
 import type { AccountOperations } from "../account/AccountOperations";
 import { BattleReplayUtils } from "../battle/utils/BattleReplayUtils";
 import type { FormationSaveRequest } from "../hero/data/FormationData";
@@ -146,7 +146,7 @@ export class GuildDungeonController extends BaseController {
             || state.purchasedAttempts !== quote.purchasedAttempts || state.nextPurchaseDiamonds !== quote.nextPurchaseDiamonds
             || !state.challengeOpen || state.remainingAttempts > 0
             || state.remainingPurchases < 1 || state.nextPurchaseDiamonds < 1) {
-            UIManager.instance.toast("购买条件已变化，请重新确认");
+            GlobalUI.instance.toast("购买条件已变化，请重新确认");
             return;
         }
         const body: GuildDungeonPurchaseRequest = {
@@ -181,7 +181,7 @@ export class GuildDungeonController extends BaseController {
             return;
         }
         if (state.boss.id !== bossId) {
-            UIManager.instance.toast("当前首领已变化，请重新确认");
+            GlobalUI.instance.toast("当前首领已变化，请重新确认");
             return;
         }
         if (!state.challengeOpen || state.remainingAttempts === 0 || state.formation.slots.length === 0) {
@@ -222,7 +222,7 @@ export class GuildDungeonController extends BaseController {
                 this.assetRecoveryNeeded = true;
                 this.emit(GuildEvent.DungeonUpdated, undefined);
                 if (this.visibleGuild) {
-                    UIManager.instance.toast(error instanceof Error ? error.message : "公会副本结算同步失败");
+                    GlobalUI.instance.toast(error instanceof Error ? error.message : "公会副本结算同步失败");
                 }
             }
         });
@@ -304,7 +304,7 @@ export class GuildDungeonController extends BaseController {
 
     /** 当前窗口、成员归属和自然日匹配后才提交新操作。 */
     private canWrite(state: GuildDungeonState | null): state is GuildDungeonState {
-        const now = ServerClock.instance.nowSeconds();
+        const now = GlobalClock.instance.nowSeconds();
         return !!state && !this.requests.busy && !this.awaitingAssets && state.guildId === this.visibleGuild
             && GuildModel.instance.snapshot?.guild?.id === state.guildId
             && now !== null && now < state.resetAtSeconds;
@@ -399,7 +399,7 @@ export class GuildDungeonController extends BaseController {
             if (receipt?.state.guildId === this.visibleGuild) {
                 GuildDungeonModel.instance.showPlayback({ receipt, bytes: BattleReplayUtils.encodeVerified(receipt.replay) });
             } else if (!receipt) {
-                UIManager.instance.toast("暂无公会副本挑战记录");
+                GlobalUI.instance.toast("暂无公会副本挑战记录");
             }
         }
         this.finish();
@@ -463,7 +463,7 @@ export class GuildDungeonController extends BaseController {
             this.finish(false);
         }
         if (this.visibleGuild) {
-            UIManager.instance.toast(error instanceof Error ? error.message : "公会副本请求失败");
+            GlobalUI.instance.toast(error instanceof Error ? error.message : "公会副本请求失败");
         }
     }
 }

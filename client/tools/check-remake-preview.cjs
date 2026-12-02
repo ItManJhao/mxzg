@@ -50,7 +50,7 @@ const standalone = new URL(previewUrl).port === '18081';
                 let ready = false;
                 function walk(node) {
                     if (!node?.activeInHierarchy) return;
-                    if ((node._components || []).some(c => ['AccountLoginView', 'RemakeHomeView'].includes(c.constructor?.name))) ready = true;
+                    if ((node._components || []).some(c => ['AccountLoginView', 'HomeView'].includes(c.constructor?.name))) ready = true;
                     for (const child of node.children) walk(child);
                 }
                 walk(window.cc?.director?.getScene());
@@ -168,8 +168,8 @@ const standalone = new URL(previewUrl).port === '18081';
         await input.press('Tab');
         await clickTarget('AccountLoginView', 'developerButton');
         await clickTarget('AccountLoginView', 'loginButton');
-        await waitForView('RemakeHomeView');
-        if (!(await state()).some(v => v.view === 'RemakeHomeView'))
+        await waitForView('HomeView');
+        if (!(await state()).some(v => v.view === 'HomeView'))
             throw Error('home absent');
         await snap('home');
         if (process.argv.includes('--bag-mvc')) {

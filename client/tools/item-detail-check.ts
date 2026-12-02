@@ -4,9 +4,9 @@
  */
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
-import { GConfig, ItemRow, LanguageRow } from "../assets/scripts/config/GConfig";
-import { GameConfig } from "../assets/scripts/config/GameConfig";
-import { GameLog } from "../assets/scripts/core/GameLog";
+import { GlobalConfig, ItemRow, LanguageRow } from "../assets/scripts/game/config/GlobalConfig";
+import { ProjectConfigStore } from "../assets/scripts/game/config/ProjectConfigStore";
+import { GlobalLog } from "../assets/scripts/kernel/core/GlobalLog";
 import { ItemDetailUtils } from "../assets/scripts/features/bag/utils/ItemDetailUtils";
 
 const { resolveBundleFile } = require(process.cwd() + "/tools/bundle-paths.cjs");
@@ -28,12 +28,12 @@ function item(id: number): ItemRow {
 }
 
 /** 用真实仓库校验独立语言副本，缺语反例不污染业务单例或其他用例。 */
-async function languageConfig(source: { rows: readonly LanguageRow[] }): Promise<GameConfig> {
-    const config = new GameConfig(async path => {
+async function languageConfig(source: { rows: readonly LanguageRow[] }): Promise<ProjectConfigStore> {
+    const config = new ProjectConfigStore(async path => {
         assert.equal(path, "config/language");
         return source;
     });
-    await config.prepare([GConfig.Language]);
+    await config.prepare([GlobalConfig.Language]);
     return config;
 }
 
@@ -150,7 +150,7 @@ async function main(): Promise<void> {
     assert.equal("expiresAtSeconds" in timed, false, "期限来自真实库存实例，不从配置天数或本机时刻造到期时间");
     assert.equal(ItemDetailUtils.read({ ...item(901819), mode: 17 }, { inventory: true, timed: true }, config)!.showDecompose, false);
 
-    GameLog.shared.clear();
+    GlobalLog.shared.clear();
     const material = ItemDetailUtils.read(item(30104004), { inventory: true, specificHero: true }, config)!;
     assert(material);
     assert.equal(material.typeLine, "类型:特殊");
@@ -163,7 +163,7 @@ async function main(): Promise<void> {
     assert.equal(material.showUse, false);
     assert.equal(material.showDecompose, false);
     ItemDetailUtils.read(item(30104004), { inventory: true }, config);
-    const missingLogs = GameLog.shared.recent().filter(row => row.tag === "ItemDetailUtils");
+    const missingLogs = GlobalLog.shared.recent().filter(row => row.tag === "ItemDetailUtils");
     assert.equal(missingLogs.length, 1, "同物品正文缺失限频，不能每次刷新重复告警");
     assert(missingLogs[0].message.includes("itemId=30104004"));
     assert.equal(missingLogs[0].level, "warn");

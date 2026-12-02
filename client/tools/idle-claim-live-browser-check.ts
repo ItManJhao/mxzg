@@ -12,17 +12,17 @@ import { BagController } from "../assets/scripts/features/bag/BagController";
 import { BagModel } from "../assets/scripts/features/bag/BagModel";
 import { MainChapterController } from "../assets/scripts/features/battle/MainChapterController";
 import { MainChapterModel } from "../assets/scripts/features/battle/MainChapterModel";
-import { ServerClock } from "../assets/scripts/core/ServerClock";
+import { GlobalClock } from "../assets/scripts/kernel/core/GlobalClock";
 import type { IdleClaimConfirmationData } from "../assets/scripts/features/battle/data/MainChapterIdleClaimData";
-import { AssetStateBinding } from "../assets/scripts/app/remake/AssetStateBinding";
+import { AssetStateBinding } from "../assets/scripts/game/app/AssetStateBinding";
 import { IdleClaimBinding } from "../assets/scripts/features/battle/IdleClaimBinding";
-import { EventDispatcher } from "../assets/scripts/framework/EventDispatcher";
-import { GameProtocolCodecUtils, GAME_SOCKET_PROTOCOL } from "../assets/scripts/platform/GameProtocolCodecUtils";
-import type { GameFrame } from "../assets/scripts/platform/GameProtocolCodecUtils";
-import { GameSocketClient } from "../assets/scripts/platform/GameSocketClient";
-import { REMAKE_SOCKET_OPTIONS } from "../assets/scripts/app/remake/RemakeSocketOptionsUtils";
-import type { SocketPort } from "../assets/scripts/platform/GameSocketClient";
-import { Protocol } from "../assets/scripts/platform/Protocol";
+import { GlobalEvent } from "../assets/scripts/kernel/framework/GlobalEvent";
+import { GameProtocolCodecUtils, GAME_SOCKET_PROTOCOL } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
+import type { GameFrame } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
+import { GlobalSocket } from "../assets/scripts/kernel/network/GlobalSocket";
+import { MAIN_SOCKET_OPTIONS } from "../assets/scripts/game/app/MainSocketOptionsUtils";
+import type { ISocketPort } from "../assets/scripts/kernel/network/GlobalSocket";
+import { Protocol } from "../assets/scripts/game/protocol/Protocol";
 import { RewardDisplayFixture } from "./RewardDisplayFixture";
 import { RewardUtils } from "../assets/scripts/features/reward/utils/RewardUtils";
 import type { RewardArgs } from "../assets/scripts/features/reward/data/RewardData";
@@ -99,7 +99,7 @@ class TransportTrace {
     }
 
     /** 返回原生WebSocket的薄观察包装，所有传输字节保持原样。 */
-    public create = (url: string): SocketPort => {
+    public create = (url: string): ISocketPort => {
         this.connections++;
         const native = new WebSocket(url, GAME_SOCKET_PROTOCOL);
         const trace = this;
@@ -164,7 +164,7 @@ class TransportTrace {
             }
             port.onmessage?.(event);
         };
-        return port as unknown as SocketPort;
+        return port as unknown as ISocketPort;
     };
 }
 
@@ -179,7 +179,7 @@ class LiveApplication {
     /** 本场景唯一主线数据，不使用页面或全局单例中的旧状态。 */
     public readonly model = new MainChapterModel();
     /** 真实WS连接，消息均经过现行PB编解码。 */
-    public readonly socket: GameSocketClient;
+    public readonly socket: GlobalSocket;
     /** 认证交付会过滤换号后的成功与失败。 */
     public readonly service: AccountController;
     /** 本测试应用的唯一背包数据，所有变化来自统一服务端状态。 */
@@ -193,7 +193,7 @@ class LiveApplication {
     /** 即时成功用于原页面的收取。 */
     public readonly confirmations: IdleClaimConfirmationData[] = [];
     /** 联调结束时解除原页面收取事件的观察。 */
-    private readonly stopCollection = EventDispatcher.instance.on(MainChapterEvent.IdleCollection, confirmation => {
+    private readonly stopCollection = GlobalEvent.instance.on(MainChapterEvent.IdleCollection, confirmation => {
         this.confirmations.push(confirmation);
     });
     /** 统一状态提交入口，销毁时负责解除模块监听。 */
@@ -208,10 +208,10 @@ class LiveApplication {
         /** 仅保存真实字节的观察摘要，不成为任何Model数据源。 */
         public readonly trace: TransportTrace,
     ) {
-        this.socket = new GameSocketClient(target.api.replace(/^http/, "ws") + "/api/v1/game/socket", {
-            ...REMAKE_SOCKET_OPTIONS,
+        this.socket = new GlobalSocket(target.api.replace(/^http/, "ws") + "/api/v1/game/socket", {
+            ...MAIN_SOCKET_OPTIONS,
             create: trace.create,
-            clock: ServerClock.instance,
+            clock: GlobalClock.instance,
             timeoutMs: 1500,
             retryDelay: () => 100,
             heartbeatMs: 5000,

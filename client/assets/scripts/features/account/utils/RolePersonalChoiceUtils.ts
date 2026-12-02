@@ -6,9 +6,9 @@ import type {
     RolePortraitChoice,
     RoleTitleChoice,
 } from "../data/AccountUtilityData";
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig } from "../../../config/GConfig";
-import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
 import { HERO_FACE_FALLBACK } from "../../hero/ui/HeroListPresentation";
 import { HeroCatalog } from "../../hero/utils/HeroCatalog";
 
@@ -34,7 +34,7 @@ export class RolePersonalChoiceUtils {
     /** 旧头像先显示使用项，再按已解锁优先和原 ID 排序。 */
     public static heads(current: number, ownership: RoleDecorationsData | null): readonly RolePortraitChoice[] {
         const unlocked = new Set(ownership?.headIds);
-        return GameConfig.instance.getConfig(GConfig.HeadUnlock).map(row => ({
+        return ProjectConfigStore.instance.getConfig(GlobalConfig.HeadUnlock).map(row => ({
             id: row.icon,
             name: "",
             icon: GameAssetPathUtils.head(row.icon)!,
@@ -52,7 +52,7 @@ export class RolePersonalChoiceUtils {
         quantity: (id: number) => number,
     ): readonly RolePortraitChoice[] {
         const expiration = new Map(ownership?.borders.map(row => [row.id, row.expiresAtSeconds]));
-        return GameConfig.instance.getConfig(GConfig.RoleBorder).map(row => {
+        return ProjectConfigStore.instance.getConfig(GlobalConfig.RoleBorder).map(row => {
             const ends = expiration.get(row.icon);
             const available = ends === -1 || (ends !== undefined && now !== null && ends >= now);
             const cost = RolePersonalChoiceUtils.array<{ item_type: number; item_num: number }>(row.condition);
@@ -76,7 +76,7 @@ export class RolePersonalChoiceUtils {
 
     /** 日服累计充值门槛和展示单位沿原表，资格由服务端提供的累计值决定。 */
     public static honors(ownership: RoleDecorationsData | null): readonly RoleHonorChoice[] {
-        return GameConfig.instance.getConfig(GConfig.RolePeerage).map(row => {
+        return ProjectConfigStore.instance.getConfig(GlobalConfig.RolePeerage).map(row => {
             const unlocked = ownership !== null && ownership.totalRecharge >= row.recharge;
             const bonus = RolePersonalChoiceUtils.array<Readonly<Record<string, number>>>(row.ability)
                 .map(entry => Object.entries(entry).map(([key, value]) => {
@@ -121,9 +121,9 @@ export class RolePersonalChoiceUtils {
 
     /** 读取旧皮肤图鉴的星段，按星级及模板号倒序，当前形象放到本页首格。 */
     public static images(tab: number, currentId: number): readonly RoleImageChoice[] {
-        const config = GameConfig.instance;
+        const config = ProjectConfigStore.instance;
         if (tab === 3) {
-            return config.getConfig(GConfig.HeroFashion).map(row => {
+            return config.getConfig(GlobalConfig.HeroFashion).map(row => {
                 const face = HeroCatalog.find(row.hero_type);
                 const name = RolePersonalChoiceUtils.lang(row.fashion_name, row.hero_name || face?.name || String(row.fashion_id));
                 return {
@@ -136,7 +136,7 @@ export class RolePersonalChoiceUtils {
         }
         const choices: RoleImageChoice[] = [];
         for (const row of RolePersonalChoiceUtils.rows<SkinRow>("skin")) {
-            if (config.getConfig(GConfig.HeroType, row.type)?.kind !== 1) {
+            if (config.getConfig(GlobalConfig.HeroType, row.type)?.kind !== 1) {
                 continue;
             }
             const limits = RolePersonalChoiceUtils.array<number>(row.star_limit);
@@ -166,7 +166,7 @@ export class RolePersonalChoiceUtils {
     /** 以权威期限覆盖称号目录，永久置顶，其后是有效限时称号。 */
     public static titles(states: readonly OwnedRoleTitleData[] | null, now: number | null): readonly RoleTitleChoice[] {
         const expires = new Map(states?.map(state => [state.idx, state.endTimeSeconds]));
-        return GameConfig.instance.getConfig(GConfig.RoleTitle).map(row => {
+        return ProjectConfigStore.instance.getConfig(GlobalConfig.RoleTitle).map(row => {
             const end = expires.get(row.idx);
             const status = states === null ? "unknown" : end === -1 ? "permanent" : end === undefined ? "locked"
                 : end === 0 ? "expired" : now === null ? "unknown" : now < end ? "active" : "expired";
@@ -198,7 +198,7 @@ export class RolePersonalChoiceUtils {
 
     /** 使用当前语言表读取旧称号和形象的原文案。 */
     private static lang(key: number, fallback: string): string {
-        const text = GameConfig.instance.getConfig(GConfig.Language, key)?.value;
+        const text = ProjectConfigStore.instance.getConfig(GlobalConfig.Language, key)?.value;
         return typeof text === "string" && text.length ? text : fallback;
     }
 
@@ -231,7 +231,7 @@ export class RolePersonalChoiceUtils {
 
     /** 读取整包内旧表数据；内容不随窗口重复请求。 */
     private static rows<T>(name: string): readonly T[] {
-        return (GameConfig.instance.getFileByPath("config/" + name) as { readonly rows: readonly T[] }).rows;
+        return (ProjectConfigStore.instance.getFileByPath("config/" + name) as { readonly rows: readonly T[] }).rows;
     }
 
 }

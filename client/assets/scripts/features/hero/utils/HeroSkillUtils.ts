@@ -3,10 +3,10 @@
  * 由英雄详情及技能窗口调用；不请求网络、不修改资产。缺少展示行时返回明确缺失状态。
  */
 import type { HeroSkillFaceData } from "../data/HeroUtilityData";
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig } from "../../../config/GConfig";
-import { GameLog } from "../../../core/GameLog";
-import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
+import { GlobalLog } from "../../../kernel/core/GlobalLog";
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
 import type { OwnedHeroData } from "../data/HeroSnapshotData";
 
 
@@ -17,11 +17,11 @@ export class HeroSkillUtils {
 
     /** 读取实例或法阵预览的四个技能槽；展示配置缺失时返回不可打开的占位。 */
     public static present<T extends Pick<OwnedHeroData, "templateId" | "star" | "stage" | "evolution">>(hero: T,
-        config: GameConfig = GameConfig.instance): readonly HeroSkillFaceData[] {
-        const template = config.requireConfig(GConfig.HeroType, hero.templateId);
-        const stage = hero.stage === undefined ? null : config.requireConfig(GConfig.HeroUpgrade, hero.stage);
+        config: ProjectConfigStore = ProjectConfigStore.instance): readonly HeroSkillFaceData[] {
+        const template = config.requireConfig(GlobalConfig.HeroType, hero.templateId);
+        const stage = hero.stage === undefined ? null : config.requireConfig(GlobalConfig.HeroUpgrade, hero.stage);
         const star = hero.stage !== undefined && hero.stage < hero.star && hero.star <= 5 ? hero.stage + 1 : hero.star;
-        const rank = config.requireConfig(GConfig.HeroStar, star);
+        const rank = config.requireConfig(GlobalConfig.HeroStar, star);
         const levels = [rank.skill1, rank.skill2, rank.skill3, rank.skill4];
         const enabled = stage ? [stage.skill1, stage.skill2, stage.skill3, stage.skill4] : null;
         const ids = [template.skill_1, template.skill_2, template.skill_3, template.skill_4];
@@ -35,15 +35,15 @@ export class HeroSkillUtils {
                 level = Math.max(level, evolved.level);
             }
             const previewLevel = Math.max(1, level ?? 1);
-            const row = config.getConfig(GConfig.HeroSkill).find(row => row.type === id && row.level === previewLevel);
+            const row = config.getConfig(GlobalConfig.HeroSkill).find(row => row.type === id && row.level === previewLevel);
             const name = row ? this.skillText(config, row.lan_name) : null;
             const description = row ? this.skillText(config, row.lan_describe) : null;
             const available = name !== null && description !== null;
             if (!available) {
-                GameLog.shared.warnOnce("MODULE", "HeroSkillUtils", "SKILL_DISPLAY_MISSING:" + id + ":" + previewLevel,
+                GlobalLog.shared.warnOnce("MODULE", "HeroSkillUtils", "SKILL_DISPLAY_MISSING:" + id + ":" + previewLevel,
                     "缺少英雄技能展示配置：技能=" + id + "，等级=" + previewLevel + "；已禁用技能说明入口");
             }
-            const unlock = config.getConfig(GConfig.HeroUpgrade)
+            const unlock = config.getConfig(GlobalConfig.HeroUpgrade)
                 .filter(row => [row.skill1, row.skill2, row.skill3, row.skill4][slot] > 0)
                 .reduce((min, row) => Math.min(min, row.grade), Infinity);
             return Object.freeze({
@@ -63,8 +63,8 @@ export class HeroSkillUtils {
     }
 
     /** 展示语言允许明确缺失；不伪造有效配置或将 undefined 输出到界面。 */
-    private static skillText(config: GameConfig, id: number): string | null {
-        const value = config.getConfig(GConfig.Language, id)?.value;
+    private static skillText(config: ProjectConfigStore, id: number): string | null {
+        const value = config.getConfig(GlobalConfig.Language, id)?.value;
         return typeof value === "string" && value.trim() ? value : null;
     }
 }

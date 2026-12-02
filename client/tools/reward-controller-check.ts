@@ -3,17 +3,17 @@
  * 窗口与飘字仅以可控能力替身观察生命周期，不连接玩家服务，不模拟资产写入。
  */
 import { strict as assert } from "node:assert";
-import { GameLog } from "../assets/scripts/core/GameLog";
+import { GlobalLog } from "../assets/scripts/kernel/core/GlobalLog";
 import { RewardController } from "../assets/scripts/features/reward/RewardController";
 import { RewardDisplayFixture } from "./RewardDisplayFixture";
 import type { RewardArgs } from "../assets/scripts/features/reward/data/RewardData";
 import type { RewardNotice } from "../assets/scripts/features/reward/data/RewardNoticeData";
-import { GameProtocolCodecUtils } from "../assets/scripts/platform/GameProtocolCodecUtils";
-import { Protocol } from "../assets/scripts/platform/Protocol";
-import { ProtocolRouter } from "../assets/scripts/platform/ProtocolRouter";
+import { GameProtocolCodecUtils } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
+import { Protocol } from "../assets/scripts/game/protocol/Protocol";
+import { ProtocolRouter } from "../assets/scripts/game/protocol/ProtocolRouter";
 
 /** 本机检查隐藏正常日志，失败仍以断言和进程状态交付。 */
-GameLog.shared.mirrorConsole = false;
+GlobalLog.shared.mirrorConsole = false;
 
 class RewardControllerChecks {
     /** 完整有效通知；编号尾段随用例变化，仍使用真实UUID格式。 */

@@ -5,11 +5,11 @@
 import type { BattleReplayUnitData } from "../data/BattleUtilityData";
 import type { BattleDetailArgs } from "../data/BattleViewData";
 import { _decorator, Button, Label, Node } from "cc";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
 import { HeroCatalog } from "../../hero/utils/HeroCatalog";
 import { BattleStatisticsUtils } from "../utils/BattleStatisticsUtils";
 import { BattleDetailCell } from "./BattleDetailCell";
@@ -66,7 +66,7 @@ export class BattleDetailLayer extends BaseView<BattleDetailArgs> {
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fitViewport()));
     }
 
-    /** 只更新当前冻结战报的展示参数；遮罩和打开失败由UIManager统一处理，不重绑静态监听。 */
+    /** 只更新当前冻结战报的展示参数；遮罩和打开失败由GlobalUI统一处理，不重绑静态监听。 */
     public onOpen(args?: BattleDetailArgs): void {
         super.onOpen(args);
         if (!args) {

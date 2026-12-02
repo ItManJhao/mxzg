@@ -3,7 +3,7 @@
  * 页面用这些数据展示确认窗，真实扣料与产物由英雄宝石服务结算。
  */
 import type { HeroJewelDefinition } from "../../hero/data/HeroUtilityData";
-import { GameConfig } from "../../../config/GameConfig";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
 import type { BagItemData } from "../../bag/data/BagItemData";
 import { HeroJewelUtils } from "../../hero/utils/HeroJewelUtils";
 
@@ -25,7 +25,7 @@ export class SmithJewelUtils {
     private constructor() {}
 
     /** 按原稀有度和配置编号排列可以通过合成获得的宝石。 */
-    public static recipes(slot: number, config = GameConfig.instance): readonly HeroJewelDefinition[] {
+    public static recipes(slot: number, config = ProjectConfigStore.instance): readonly HeroJewelDefinition[] {
         return HeroJewelUtils.forSlot(slot, config).filter(jewel => jewel.recipe.length > 0)
             .sort((left, right) => left.rarity - right.rarity || left.itemId - right.itemId);
     }
@@ -45,7 +45,7 @@ export class SmithJewelUtils {
     }
 
     /** 逐级模拟同槽合成并返回净增产物，同次继续消耗的中间宝石从预览中扣除。 */
-    public static preview(slot: number, items: readonly BagItemData[], config = GameConfig.instance): readonly SmithJewelReward[] {
+    public static preview(slot: number, items: readonly BagItemData[], config = ProjectConfigStore.instance): readonly SmithJewelReward[] {
         const starting = new Map(items.map(item => [item.itemId, item.quantity]));
         const net = new Map<number, number>();
         for (const jewel of HeroJewelUtils.forSlot(slot, config)) {

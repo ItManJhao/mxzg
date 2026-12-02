@@ -2,14 +2,14 @@
  * 英雄名册控制器接收统一资产快照，提交英雄、阵容和召唤资格。
  * 发送和接收召唤、英雄锁定协议；获得反馈与名册快照各自使用服务端结果。
  */
-import { GameLog } from "../../core/GameLog";
-import { BaseController } from "../../framework/BaseController";
-import { EventDispatcher } from "../../framework/EventDispatcher";
-import { UIManager } from "../../framework/ui/UIManager";
-import { SocketFailure } from "../../platform/GameSocketClient";
-import { Protocol, ProtocolName } from "../../platform/Protocol";
-import { ProtocolRouter } from "../../platform/ProtocolRouter";
-import { ProtocolStateUtils, STATE_PROTOCOLS } from "../../platform/ProtocolStateUtils";
+import { GlobalLog } from "../../kernel/core/GlobalLog";
+import { BaseController } from "../../kernel/framework/BaseController";
+import { GlobalEvent } from "../../kernel/framework/GlobalEvent";
+import { GlobalUI } from "../../kernel/framework/ui/GlobalUI";
+import { SocketFailure } from "../../kernel/network/GlobalSocket";
+import { Protocol, ProtocolName } from "../../game/protocol/Protocol";
+import { ProtocolRouter } from "../../game/protocol/ProtocolRouter";
+import { ProtocolStateUtils, STATE_PROTOCOLS } from "../../game/protocol/ProtocolStateUtils";
 import type { AccountOperations } from "../account/AccountOperations";
 import type { AccountModel } from "../account/AccountModel";
 import { BagModel } from "../bag/BagModel";
@@ -113,25 +113,25 @@ export class HeroRosterController extends BaseController {
         }
         const quote = this.quote(pool, count);
         if (!quote) {
-            UIManager.instance.toast("召唤数据同步中");
+            GlobalUI.instance.toast("召唤数据同步中");
             return;
         }
         if (pool === "POINTS" && !this.model.snapshot.summonDetails?.pointsExchangeAvailable) {
-            UIManager.instance.toast("尚未满足积分召唤的累计充值条件");
+            GlobalUI.instance.toast("尚未满足积分召唤的累计充值条件");
             return;
         }
         if (this.bag.quantity(quote.itemId) < quote.items) {
-            UIManager.instance.toast({
+            GlobalUI.instance.toast({
                 NORMAL: "普通召唤券不足", FRIENDSHIP: "友情点不足", ADVANCED: "高级召唤券不足", POINTS: "召唤积分不足",
             }[pool]);
             return;
         }
         if (quote.diamonds > (this.account?.snapshot.role?.diamonds ?? 0)) {
-            UIManager.instance.toast("钻石不足");
+            GlobalUI.instance.toast("钻石不足");
             return;
         }
         if (quote.diamonds > maxDiamonds) {
-            UIManager.instance.toast("召唤价格已变化，请重试");
+            GlobalUI.instance.toast("召唤价格已变化，请重试");
             return;
         }
         this.setSummoning(true);
@@ -164,7 +164,7 @@ export class HeroRosterController extends BaseController {
                 break;
             default:
                 // 路由会拒绝非法回包；模块仅忽略不属于自身的通知，不触碰Model。
-                GameLog.shared.warnOnce("MODULE", "HeroRosterController", "UNHANDLED_PROTOCOL:" + protocol,
+                GlobalLog.shared.warnOnce("MODULE", "HeroRosterController", "UNHANDLED_PROTOCOL:" + protocol,
                     "英雄名册未登记协议：" + protocol + "；已忽略，未更新数据");
                 return;
         }
@@ -186,7 +186,7 @@ export class HeroRosterController extends BaseController {
     /** 成功回包仅释放按钮并反馈结果，锁定标记由统一快照刷新。 */
     private onLockSet(receipt: { locked: boolean }): void {
         this.waitingForLock = false;
-        UIManager.instance.toast(receipt.locked ? "已锁定英雄" : "已解锁英雄");
+        GlobalUI.instance.toast(receipt.locked ? "已锁定英雄" : "已解锁英雄");
     }
 
     /** 释放本次设值请求，恢复连接后由快照读取已提交状态。 */
@@ -195,7 +195,7 @@ export class HeroRosterController extends BaseController {
         const message = error instanceof SocketFailure && error.interrupted
             ? "英雄锁定结果待同步，恢复连接后请查看英雄信息"
             : error instanceof Error ? error.message : "英雄锁定操作失败";
-        UIManager.instance.toast(message);
+        GlobalUI.instance.toast(message);
     }
 
     /** 释放按钮并飘字说明失败；断线后的资产由服务端快照同步。 */
@@ -204,12 +204,12 @@ export class HeroRosterController extends BaseController {
         const message = error instanceof SocketFailure && error.interrupted
             ? "召唤结果待同步，恢复连接后请查看英雄名册"
             : error instanceof Error ? error.message : "召唤失败";
-        UIManager.instance.toast(message);
+        GlobalUI.instance.toast(message);
     }
 
     /** 延后通知，确保同一快照的角色、背包和名册已全部提交。 */
     private notify(): void {
-        EventDispatcher.publishNotification(() => this.emit(HeroRosterEvent.Updated, {
+        GlobalEvent.publishNotification(() => this.emit(HeroRosterEvent.Updated, {
             revision: this.model.version,
         }));
     }
@@ -217,7 +217,7 @@ export class HeroRosterController extends BaseController {
     /** 更新召唤等待状态，操作结束后刷新所有按钮。 */
     private setSummoning(waiting: boolean): void {
         this.waitingForSummon = waiting;
-        EventDispatcher.publishNotification(() => this.emit(HeroRosterEvent.SummonProgress, undefined));
+        GlobalEvent.publishNotification(() => this.emit(HeroRosterEvent.SummonProgress, undefined));
     }
 
     /** 应用结束时释放账号通道和获得反馈。 */

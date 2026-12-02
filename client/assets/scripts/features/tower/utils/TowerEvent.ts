@@ -3,7 +3,7 @@ export const TowerEvent = {
     Updated: "tower.updated",
 } as const;
 
-declare module "../../../framework/EventDispatcher" {
+declare module "../../../kernel/framework/GlobalEvent" {
     interface EventPayloads {
         [TowerEvent.Updated]: void;
     }

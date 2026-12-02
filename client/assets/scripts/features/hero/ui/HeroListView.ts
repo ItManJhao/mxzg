@@ -5,17 +5,17 @@
 import type { HeroIllustrationEntry } from "../data/HeroUtilityData";
 import type { HeroCellModelData } from "../data/HeroViewData";
 import { _decorator, Button, director, Director, Label, Node, RichText, Sprite, SpriteFrame } from "cc";
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig } from "../../../config/GConfig";
-import { GameLog } from "../../../core/GameLog";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
-import { ErrorUtils } from "../../../core/ErrorUtils";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
+import { GlobalLog } from "../../../kernel/core/GlobalLog";
+import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
+import { GlobalErrorUtils } from "../../../kernel/core/GlobalErrorUtils";
 import { ItemDetailUtils } from "../../bag/utils/ItemDetailUtils";
 import { BattleSpineService } from "../../battle/ui/BattleSpineService";
 import { GameRedDotKey } from "../../common/utils/GameRedDotKey";
@@ -110,7 +110,7 @@ export class HeroListView extends BaseView {
         ViewportLayoutUtils.bindVisibleRefresh(this.node, () => ViewportLayoutUtils.fitVisibleRoot(this.node));
     }
 
-    /** 开页前注入只读名册；配置由显示工具直接查询GameConfig，不保存页面副本。 */
+    /** 开页前注入只读名册；配置由显示工具直接查询ProjectConfigStore，不保存页面副本。 */
     public configure(roster: HeroRosterModel): void {
         if (!this.closed) {
             throw new Error("英雄名册依赖必须在开页前注入");
@@ -127,7 +127,7 @@ export class HeroListView extends BaseView {
         this.validateBindings();
         this.closed = false;
         this.bindScroll(this.heroScroll!, this.onRender, this.onSelect);
-        EventDispatcher.instance.on(HeroRosterEvent.Updated, this, this.refresh);
+        GlobalEvent.instance.on(HeroRosterEvent.Updated, this, this.refresh);
         this.bindButtons();
         this.showCharacter();
         this.showDialogue();
@@ -183,18 +183,18 @@ export class HeroListView extends BaseView {
         if (!body || !bubble || !button || !label) {
             return;
         }
-        const config = GameConfig.instance;
+        const config = ProjectConfigStore.instance;
         const { rows: [tip] } = config.getFileByPath("config/herobagjump") as { rows: readonly HeroListTip[] };
-        const content = tip && config.getConfig(GConfig.Language, tip.lang)?.value;
-        const action = tip && config.getConfig(GConfig.Language, tip.go_lang)?.value;
+        const content = tip && config.getConfig(GlobalConfig.Language, tip.lang)?.value;
+        const action = tip && config.getConfig(GlobalConfig.Language, tip.go_lang)?.value;
         bubble.active = !!content && !!action;
         if (!bubble.active || !content || !action) {
-            GameLog.shared.warnOnce("MODULE", "HeroListView", "HERO_LIST_DIALOGUE", "英雄列表对白缺少提示或语言配置");
+            GlobalLog.shared.warnOnce("MODULE", "HeroListView", "HERO_LIST_DIALOGUE", "英雄列表对白缺少提示或语言配置");
             return;
         }
         body.string = ItemDetailUtils.richText(content);
         label.string = action;
-        const onClick = () => UIManager.instance.toast(tip.atom === "act_daily_gift" ? "每日礼包暂未开放" : "该入口暂未开放");
+        const onClick = () => GlobalUI.instance.toast(tip.atom === "act_daily_gift" ? "每日礼包暂未开放" : "该入口暂未开放");
         const node = button.node;
         this.onClick(node, onClick);
     }
@@ -253,8 +253,8 @@ export class HeroListView extends BaseView {
         if (this.catalogOpen && hero.illustration) {
             const index = this.catalogRows.indexOf(hero.illustration);
             if (index >= 0) {
-                void UIManager.instance.open(HeroIllustrationView, { entries: this.catalogRows, index })
-                    .catch(() => { /* UIManager 负责报告加载异常。 */ });
+                void GlobalUI.instance.open(HeroIllustrationView, { entries: this.catalogRows, index })
+                    .catch(() => { /* GlobalUI 负责报告加载异常。 */ });
             }
             return;
         }
@@ -263,8 +263,8 @@ export class HeroListView extends BaseView {
         }
         const heroIds = HeroRosterUtils.present(this.roster.snapshot, this.elem).cells
             .map(cell => cell.instanceId).filter((id): id is string => !!id);
-        void UIManager.instance.open(HeroInfoView, { heroId: hero.instanceId, heroIds })
-            .catch(error => UIManager.instance.toast(ErrorUtils.messageOf(error)));
+        void GlobalUI.instance.open(HeroInfoView, { heroId: hero.instanceId, heroIds })
+            .catch(error => GlobalUI.instance.toast(GlobalErrorUtils.messageOf(error)));
     }
 
     /** 只保留一份等待激活的帧回调，实际显示后立即解除并绘制。 */
@@ -326,20 +326,20 @@ export class HeroListView extends BaseView {
             this.onClick(node, action);
         };
         bind(this.lineupButton, () => {
-            void UIManager.instance.openChild(this, FormationView, { complete: () => {} })
+            void GlobalUI.instance.openChild(this, FormationView, { complete: () => {} })
                 .catch(error => {
-                    if (!this.closed && !UIManager.isOpenCancelled(error) && !UIManager.isFailureReported(error)) {
-                        UIManager.instance.toast(ErrorUtils.messageOf(error));
+                    if (!this.closed && !GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) {
+                        GlobalUI.instance.toast(GlobalErrorUtils.messageOf(error));
                     }
                 });
         });
         bind(this.btnHero, () => this.selectTab(false));
         bind(this.catalogTab, () => this.selectTab(true));
-        bind(this.dragonTab, () => UIManager.instance.toast("圣龙暂未开放"));
-        bind(this.astrolabeButton, () => UIManager.instance.toast("星盘暂未开放"));
+        bind(this.dragonTab, () => GlobalUI.instance.toast("圣龙暂未开放"));
+        bind(this.astrolabeButton, () => GlobalUI.instance.toast("星盘暂未开放"));
         bind(this.evolutionCatalogButton, () => {
-            void UIManager.instance.openChild(this, HeroEvolutionCatalogView)
-                .catch(() => { /* UIManager 负责报告加载异常。 */ });
+            void GlobalUI.instance.openChild(this, HeroEvolutionCatalogView)
+                .catch(() => { /* GlobalUI 负责报告加载异常。 */ });
         });
         this.elemButtons.forEach((button, index) => bind(button, () => this.pickElem(index)));
         this.catalogElements.forEach((button, index) => bind(button, () => this.pickElem(index + 1)));

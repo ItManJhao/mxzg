@@ -5,12 +5,12 @@
 import type { ISessionStore } from "./data/AccountControllerData";
 import type { RoleProfile } from "./data/AccountModelData";
 import type { AccountSession, IAccountGateway, LoginResult } from "./data/AccountRuntimeData";
-import { EventDispatcher } from "../../framework/EventDispatcher";
-import type { GameFrame } from "../../platform/GameProtocolCodecUtils";
-import { SessionChanged } from "../../framework/SessionChanged";
+import { GlobalEvent } from "../../kernel/framework/GlobalEvent";
+import type { GameFrame } from "../../game/protocol/GameProtocolCodecUtils";
+import { SessionChanged } from "../../kernel/framework/SessionChanged";
 import { AccountModel } from "./AccountModel";
 import { AccountApi } from "./AccountApi";
-import { SocketFailure } from "../../platform/GameSocketClient";
+import { SocketFailure } from "../../kernel/network/GlobalSocket";
 
 
 export class AccountController {
@@ -308,7 +308,7 @@ export class AccountController {
 
     /** 首包和模块数据在同一批次提交；恢复时只更新仍为原令牌的持久记录。 */
     private accept(result: LoginResult, operation: number, restoredToken?: string): boolean {
-        EventDispatcher.batchNotifications(() => {
+        GlobalEvent.batchNotifications(() => {
             try {
                 // 各模块提交首包时需要当前角色，订阅者在批次结束后才能看到最终结果。
                 this.session = result.session;

@@ -1,14 +1,14 @@
 /** 召唤法阵页面。展示各池、余额和冷却，确认消耗后由英雄控制器提交。 */
 import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
-import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
-import { ResManager } from "../../../framework/assets/ResManager";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { RedDotBinding } from "../../../framework/ui/RedDotBinding";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
+import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { RedDotBinding } from "../../../kernel/framework/ui/RedDotBinding";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
 import { BattleSpineService } from "../../battle/ui/BattleSpineService";
 import { BagModel } from "../../bag/BagModel";
 import { BagEvent } from "../../bag/utils/BagEvent";
@@ -120,7 +120,7 @@ export class FirstSummonView extends BaseView<void> {
             const binding = RedDotBinding.atAnchor(this.pointsDotAnchor, GameRedDotKey.SUMMON_POINTS);
             this.ownListener(() => binding.dispose());
         }
-        this.ownListener(EventDispatcher.instance.on(RewardEvent.SummonRepeat, this, selection => {
+        this.ownListener(GlobalEvent.instance.on(RewardEvent.SummonRepeat, this, selection => {
             if (this.isSummonShown) {
                 this.draw(selection);
             }
@@ -174,7 +174,7 @@ export class FirstSummonView extends BaseView<void> {
                 ? `${quote.items}券+${quote.diamonds}钻` : String(quote.diamonds || quote.items);
             icon.node.active = !!quote && !quote.free;
             if (quote) {
-                ResManager.setSprite(icon.node, GameAssetPathUtils.item(quote.diamonds && !quote.items ? 900002 : quote.itemId));
+                GlobalRes.setSprite(icon.node, GameAssetPathUtils.item(quote.diamonds && !quote.items ? 900002 : quote.itemId));
             }
         }
         const pools = ["NORMAL", "FRIENDSHIP", "ADVANCED"] as const;
@@ -236,13 +236,13 @@ export class FirstSummonView extends BaseView<void> {
 
     /** 确认框归本页，返回或换号后不会再提交。 */
     private confirm(title: string, message: string, action?: () => void): void {
-        void UIManager.instance.openChild(this, ConfirmView, {
+        void GlobalUI.instance.openChild(this, ConfirmView, {
             title, message, showCancel: !!action,
             onConfirm: () => {
                 if (this.isSummonShown) {
                     action?.();
                 }
             },
-        }).catch(() => { /* UIManager 统一报告开窗失败。 */ });
+        }).catch(() => { /* GlobalUI 统一报告开窗失败。 */ });
     }
 }

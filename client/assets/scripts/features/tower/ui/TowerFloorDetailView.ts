@@ -5,12 +5,12 @@
 import type { TowerFloorData, TowerReward } from "../data/TowerModelData";
 import type { TowerFloorDetailArgs } from "../data/TowerViewData";
 import { _decorator, Button, Label, Sprite, UITransform } from "cc";
-import { ResManager } from "../../../framework/assets/ResManager";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { UiKitUtils } from "../../../framework/ui/UiKitUtils";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { GlobalUiUtils } from "../../../kernel/framework/ui/GlobalUiUtils";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { HeroCatalog } from "../../hero/utils/HeroCatalog";
@@ -71,13 +71,13 @@ export class TowerFloorDetailView extends BaseView<TowerFloorDetailArgs> {
         this.onEvent(TowerEvent.Updated, () => this.drawStatus());
         this.bindPanelScale(this.panel!);
         this.titleLabel.string = `第 ${args.floor.floor} 层`;
-        this.powerLabel.string = `推荐战力 ${UiKitUtils.formatAmount(args.floor.recommendedPower)}`;
+        this.powerLabel.string = `推荐战力 ${GlobalUiUtils.formatAmount(args.floor.recommendedPower)}`;
         const enemies = [...args.floor.enemies].sort((first, second) => first.position - second.position);
         this.enemyIcons.forEach((sprite, index) => {
             const enemy = enemies[index];
             const face = enemy && HeroCatalog.find(enemy.templateId);
             sprite.node.parent!.active = !!enemy;
-            ResManager.setSprite(sprite.node, face?.icon ?? null);
+            GlobalRes.setSprite(sprite.node, face?.icon ?? null);
             this.enemyLabels[index].string = enemy ? `${face?.name ?? "塔层守军"}\nLv.${enemy.level}` : "";
         });
         this.rewardButtons.forEach((button, index) => {
@@ -85,9 +85,9 @@ export class TowerFloorDetailView extends BaseView<TowerFloorDetailArgs> {
             button.node.active = !!reward;
             if (reward) {
                 const face = BagItemCatalog.face(reward.itemId, reward.quantity);
-                ResManager.setSprite(this.rewardFrames[index].node, face.frame);
-                ResManager.setSprite(this.rewardIcons[index].node, [face.icon, face.fallback]);
-                this.rewardQuantities[index].string = UiKitUtils.formatAmount(reward.quantity);
+                GlobalRes.setSprite(this.rewardFrames[index].node, face.frame);
+                GlobalRes.setSprite(this.rewardIcons[index].node, [face.icon, face.fallback]);
+                this.rewardQuantities[index].string = GlobalUiUtils.formatAmount(reward.quantity);
                 this.onClick(button, () => this.inspectReward(reward));
             }
         });
@@ -121,7 +121,7 @@ export class TowerFloorDetailView extends BaseView<TowerFloorDetailArgs> {
 
     /** 从原服务端奖励预览打开同样的物品说明。 */
     private inspectReward(reward: TowerReward): void {
-        void UIManager.instance.openChild(this, BagInfoView, {
+        void GlobalUI.instance.openChild(this, BagInfoView, {
             source: "description",
             face: BagItemCatalog.face(reward.itemId, reward.quantity),
         }).catch(() => { /* 加载失败由页面管理器反馈。 */ });

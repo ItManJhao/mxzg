@@ -3,7 +3,7 @@ export const ArenaEvent = {
     Updated: "arena.updated",
 } as const;
 
-declare module "../../../framework/EventDispatcher" {
+declare module "../../../kernel/framework/GlobalEvent" {
     interface EventPayloads {
         [ArenaEvent.Updated]: void;
     }

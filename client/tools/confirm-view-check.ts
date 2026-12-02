@@ -6,7 +6,7 @@ import type { ConfirmArgs } from "../assets/scripts/features/common/data/CommonV
 import { strict as assert } from "node:assert";
 import { existsSync, readFileSync } from "node:fs";
 import { Button, Label, Node } from "cc";
-import { UIRegistry } from "../assets/scripts/framework/ui/UIRegistry";
+import { UIRegistry } from "../assets/scripts/kernel/framework/ui/UIRegistry";
 import { ConfirmView } from "../assets/scripts/features/common/ui/ConfirmView";
 
 /** 读取真实工作区Prefab和meta，避免复制另一套绑定夹具。 */
@@ -50,10 +50,10 @@ function checkPrefab(): void {
     assert(!existsSync("client/assets/scripts/features/battle/ui/MainChapterIdleConfirmView.ts"));
     assert(!existsSync("client/assets/bundles/module/battle/prefabs/MainChapterIdleConfirmView.prefab"));
     const source = readFileSync("client/assets/scripts/features/common/ui/ConfirmView.ts", "utf8");
-    assert(!source.includes("GameConfig") && !source.includes("3500") && !source.includes("2220"));
+    assert(!source.includes("GlobalConfigStore") && !source.includes("3500") && !source.includes("2220"));
 }
 
-/** 只替身节点和UIManager的关闭请求，按钮及BaseView作用域使用真实代码。 */
+/** 只替身节点和GlobalUI的关闭请求，按钮及BaseView作用域使用真实代码。 */
 function fixture(): { view: ConfirmView; root: Node } {
     const root = new Node("ConfirmRoot");
     const view = root.addComponent(ConfirmView);
@@ -121,7 +121,7 @@ async function checkLifecycle(): Promise<void> {
     }
 }
 
-/** UIManager重入打开被拒绝时，只取消先前已确认的意图，不执行未被接受的新回调。 */
+/** GlobalUI重入打开被拒绝时，只取消先前已确认的意图，不执行未被接受的新回调。 */
 async function checkRejectedReopen(): Promise<void> {
     const { view, root } = fixture();
     let originalCancelled = 0;

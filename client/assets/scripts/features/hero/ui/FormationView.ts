@@ -5,16 +5,16 @@
 import type { FormationElementPreview, FormationMatrixEntry } from "../data/HeroUtilityData";
 import type { FormationRequest } from "../data/HeroViewData";
 import { _decorator, Button, EventTouch, Label, Node, UITransform, Vec3, view as ccView } from "cc";
-import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
-import { GameLog } from "../../../core/GameLog";
-import { ResManager } from "../../../framework/assets/ResManager";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { SuperContent } from "../../../framework/ui/SuperContent";
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
+import { GlobalLog } from "../../../kernel/core/GlobalLog";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { SuperContent } from "../../../kernel/framework/ui/SuperContent";
 import { HeroIconCellView } from "./HeroIconCellView";
 import { FormationElementView } from "./FormationElementView";
 import { FormationMatrixView } from "./FormationMatrixView";
@@ -23,7 +23,7 @@ import { GoddessController } from "../../goddess/GoddessController";
 import { GoddessModel } from "../../goddess/GoddessModel";
 import { GoddessSelectView } from "../../goddess/ui/GoddessSelectView";
 import { GoddessPresentationUtils } from "../../goddess/utils/GoddessPresentationUtils";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
+import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
 import { FormationController } from "../FormationController";
 import { FormationSaveModel } from "../FormationSaveModel";
 import { HeroRosterModel } from "../HeroRosterModel";
@@ -194,7 +194,7 @@ export class FormationView extends BaseView<FormationRequest> {
             if (!this.goddessBacking || !this.goddessButton || !this.goddessPlus) {
                 throw new Error("女神出阵格缺少预制体绑定");
             }
-            this.ownListener(EventDispatcher.instance.on(GoddessEvent.Updated, this, this.paintGoddess));
+            this.ownListener(GlobalEvent.instance.on(GoddessEvent.Updated, this, this.paintGoddess));
         }
         this.selectedGoddess = 0;
         this.slots.forEach(slot => slot.validateBindings());
@@ -213,8 +213,8 @@ export class FormationView extends BaseView<FormationRequest> {
                 listNode.off(SuperContent.SELECT_ITEM, this.onSelect, this);
             }
         });
-        EventDispatcher.instance.on(HeroRosterEvent.Updated, this, this.onAssetsChanged);
-        this.ownListener(EventDispatcher.instance.on(FormationEvent.PowerPreviewed, this, this.onPowerPreviewed));
+        GlobalEvent.instance.on(HeroRosterEvent.Updated, this, this.onAssetsChanged);
+        this.ownListener(GlobalEvent.instance.on(FormationEvent.PowerPreviewed, this, this.onPowerPreviewed));
         if (args?.formation?.watch) {
             this.ownListener(args.formation.watch(() => this.onAssetsChanged()));
         }
@@ -229,12 +229,12 @@ export class FormationView extends BaseView<FormationRequest> {
             GoddessController.instance.read();
         }
         if (!args?.formation) {
-            EventDispatcher.instance.on(FormationEvent.SaveChanged, this, this.onSaveChanged);
+            GlobalEvent.instance.on(FormationEvent.SaveChanged, this, this.onSaveChanged);
             this.onSaveChanged();
         }
     }
 
-    /** 只适配根窗口，列表尺寸归静态布局；共享遮罩由UIManager提供。 */
+    /** 只适配根窗口，列表尺寸归静态布局；共享遮罩由GlobalUI提供。 */
     private fit(): void {
         const visible = ccView.getVisibleSize(), panel = this.panelBounds!;
         const scale = Math.min(visible.width * this.maxWidthRatio / panel.width, visible.height * this.maxHeightRatio / panel.height);
@@ -243,7 +243,7 @@ export class FormationView extends BaseView<FormationRequest> {
         this.node.setPosition((panel.anchorX - 0.5) * panel.width * local, (panel.anchorY - 0.5) * panel.height * local, 0);
     }
 
-    /** 注入可测试模块与Model；模板显示直接查询唯一GameConfig，不保存配置索引。 */
+    /** 注入可测试模块与Model；模板显示直接查询唯一GlobalConfigStore，不保存配置索引。 */
     public configure(module: FormationController, roster: HeroRosterModel, saves: FormationSaveModel): void {
         this.module = module;
         this.roster = roster;
@@ -333,7 +333,7 @@ export class FormationView extends BaseView<FormationRequest> {
         const current = this.currentFormation();
         const draftReplaced = !current || current.version !== this.state.lineup.version;
         if (draftReplaced) {
-            UIManager.instance.closeChildren(this);
+            GlobalUI.instance.closeChildren(this);
         }
         if (this.args?.formation ? this.state.busy && !!current : this.saves.snapshot.busy) {
             return;
@@ -389,10 +389,10 @@ export class FormationView extends BaseView<FormationRequest> {
     private saveDraft(): void {
         if (this.closed || this.state.busy) return;
         if (!this.state.lineup.slots.length) {
-            UIManager.instance.toast("至少上阵一名英雄");
+            GlobalUI.instance.toast("至少上阵一名英雄");
             return;
         }
-        UIManager.instance.closeChildren(this);
+        GlobalUI.instance.closeChildren(this);
         const draft = {
             expectedVersion: this.state.lineup.version,
             formationId: this.state.formationId!,
@@ -435,7 +435,7 @@ export class FormationView extends BaseView<FormationRequest> {
         const formationId = state.formationId;
         formationButton.interactable = editable && formationId !== undefined && !!state.unlockedIds?.length;
         if (formationId !== undefined) {
-            ResManager.setSprite(formationButton.node, GameAssetPathUtils.ui("hero", "hero-select_spr-matrix-2-" + formationId),
+            GlobalRes.setSprite(formationButton.node, GameAssetPathUtils.ui("hero", "hero-select_spr-matrix-2-" + formationId),
                 () => !this.closed && this.state.formationId === formationId);
         }
         const selected = this.elementButtons[this.elem].node;
@@ -538,7 +538,7 @@ export class FormationView extends BaseView<FormationRequest> {
         this.lastElementIssue = "";
         this.submittedForBattle = false;
         this.selectedRoad = undefined;
-        EventDispatcher.instance.offTarget(this);
+        GlobalEvent.instance.offTarget(this);
         if (!this.done) {
             this.done = true;
             this.args?.complete(false);
@@ -578,14 +578,14 @@ export class FormationView extends BaseView<FormationRequest> {
         plus.active = selected === 0;
         const appearance = GoddessModel.instance.snapshot?.goddesses.find(goddess => goddess.type === selected)?.skin ?? 1;
         const skin = GoddessPresentationUtils.skinType(selected, appearance);
-        ResManager.setSprite(button.node, GameAssetPathUtils.portrait(skin) ?? "hero/atlas/hero-info_btn-add",
+        GlobalRes.setSprite(button.node, GameAssetPathUtils.portrait(skin) ?? "hero/atlas/hero-info_btn-add",
             () => !this.closed && this.selectedGoddess === selected);
     }
 
     /** 打开原布阵女神选择窗，选中结果本次只改草稿。 */
     private openGoddessPicker(): void {
         if (!this.editable()) return;
-        void UIManager.instance.openChild(this, GoddessSelectView, {
+        void GlobalUI.instance.openChild(this, GoddessSelectView, {
             selected: this.selectedGoddess,
             choose: type => {
                 if (this.editable()) {
@@ -645,17 +645,17 @@ export class FormationView extends BaseView<FormationRequest> {
         const limit = source?.maxAdditionalHeroes;
         if (limit !== undefined && loaned.some(row => row.id === id)
             && loaned.filter(row => deployedIds.has(row.id)).length >= limit) {
-            UIManager.instance.toast(`最多同时出战 ${limit} 名助战英雄`);
+            GlobalUI.instance.toast(`最多同时出战 ${limit} 名助战英雄`);
             return;
         }
         if (this.state.heroes.some(row => row.templateId === hero.templateId && deployedIds.has(row.id))) {
-            UIManager.instance.toast("相同英雄不能重复上阵");
+            GlobalUI.instance.toast("相同英雄不能重复上阵");
             return;
         }
         const openPositions = [...(this.state.openPositions ?? [])].sort((left, right) => left - right);
         const position = openPositions.find(candidate => slots.every(slot => slot.position !== candidate));
         if (position === undefined) {
-            UIManager.instance.toast("没有空闲阵位");
+            GlobalUI.instance.toast("没有空闲阵位");
             return;
         }
         this.updateDraftSlots([...slots, { position, heroId: id }]);
@@ -800,7 +800,7 @@ export class FormationView extends BaseView<FormationRequest> {
             } catch (error) {
                 const issue = String(error);
                 if (this.lastElementIssue !== issue) {
-                    GameLog.shared.classified("MODULE", "warn", "Hero", "元素加成配置无法读取：" + issue);
+                    GlobalLog.shared.classified("MODULE", "warn", "Hero", "元素加成配置无法读取：" + issue);
                     this.lastElementIssue = issue;
                 }
             }
@@ -812,7 +812,7 @@ export class FormationView extends BaseView<FormationRequest> {
         summary.string = preview?.summary ?? (this.lastElementIssue ? "队伍加成暂不可用" : "");
         summary.node.active = !!summary.string;
         const icon = preview?.icon ?? "10000";
-        ResManager.setSprite(button.node, GameAssetPathUtils.ui("hero", "hero-icon_elem-" + icon),
+        GlobalRes.setSprite(button.node, GameAssetPathUtils.ui("hero", "hero-icon_elem-" + icon),
             () => !this.closed && (this.elementPreview?.icon ?? "10000") === icon);
         if (preview) {
             this.elementDialog?.refresh();
@@ -827,7 +827,7 @@ export class FormationView extends BaseView<FormationRequest> {
         if (this.closed || this.state.busy || !initial) {
             return;
         }
-        const ui = UIManager.instance;
+        const ui = GlobalUI.instance;
         void ui.openChild(this, FormationElementView, { readPreview: () => this.elementPreview ?? initial })
             .then(opened => {
                 const dialog = opened as FormationElementView;
@@ -846,8 +846,8 @@ export class FormationView extends BaseView<FormationRequest> {
                 });
                 dialog.refresh();
             }).catch(error => {
-                if (!this.closed && !UIManager.isOpenCancelled(error) && !UIManager.isFailureReported(error)) {
-                    GameLog.shared.classified("MODULE", "warn", "Hero", "元素抑制未能打开：" + String(error));
+                if (!this.closed && !GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) {
+                    GlobalLog.shared.classified("MODULE", "warn", "Hero", "元素抑制未能打开：" + String(error));
                     ui.toast("元素抑制没有打开");
                 }
             });
@@ -859,7 +859,7 @@ export class FormationView extends BaseView<FormationRequest> {
         if (!this.editable() || formationId === undefined || !unlockedIds?.length) {
             return;
         }
-        void UIManager.instance.openChild(this, FormationMatrixView, {
+        void GlobalUI.instance.openChild(this, FormationMatrixView, {
             formationId,
             unlockedIds,
             onConfirm: nextFormationId => {
@@ -868,9 +868,9 @@ export class FormationView extends BaseView<FormationRequest> {
                 }
             },
         }).catch(error => {
-            if (!this.closed && !UIManager.isOpenCancelled(error) && !UIManager.isFailureReported(error)) {
-                GameLog.shared.classified("MODULE", "warn", "Hero", "契约阵型未能打开：" + String(error));
-                UIManager.instance.toast("契约阵型没有打开");
+            if (!this.closed && !GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) {
+                GlobalLog.shared.classified("MODULE", "warn", "Hero", "契约阵型未能打开：" + String(error));
+                GlobalUI.instance.toast("契约阵型没有打开");
             }
         });
     }

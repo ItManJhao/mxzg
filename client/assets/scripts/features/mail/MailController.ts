@@ -1,12 +1,12 @@
 /** 邮件业务入口，沿角色认证通道读取索引、标记阅读、领取和删除。 */
-import { ErrorUtils } from "../../core/ErrorUtils";
-import { GameLog } from "../../core/GameLog";
-import { RequestIdUtils } from "../../core/RequestIdUtils";
-import { BaseController } from "../../framework/BaseController";
-import { UIManager } from "../../framework/ui/UIManager";
-import { SocketFailure } from "../../platform/GameSocketClient";
-import { Protocol, type ProtocolName } from "../../platform/Protocol";
-import { ProtocolRouter } from "../../platform/ProtocolRouter";
+import { GlobalErrorUtils } from "../../kernel/core/GlobalErrorUtils";
+import { GlobalLog } from "../../kernel/core/GlobalLog";
+import { RequestIdUtils } from "../../kernel/core/RequestIdUtils";
+import { BaseController } from "../../kernel/framework/BaseController";
+import { GlobalUI } from "../../kernel/framework/ui/GlobalUI";
+import { SocketFailure } from "../../kernel/network/GlobalSocket";
+import { Protocol, type ProtocolName } from "../../game/protocol/Protocol";
+import { ProtocolRouter } from "../../game/protocol/ProtocolRouter";
 import type { AccountOperations } from "../account/AccountOperations";
 import type { RewardNotice } from "../reward/data/RewardNoticeData";
 import type { MailAction, MailboxReceipt, MailboxState } from "./data/MailData";
@@ -168,9 +168,9 @@ export class MailController extends BaseController {
         }, error => {
             if (this.querying === operation) {
                 if (this.visible) {
-                    UIManager.instance.toast(ErrorUtils.messageOf(error));
+                    GlobalUI.instance.toast(GlobalErrorUtils.messageOf(error));
                 } else {
-                    GameLog.shared.classified("MODULE", "warn", "MailController", ErrorUtils.messageOf(error));
+                    GlobalLog.shared.classified("MODULE", "warn", "MailController", GlobalErrorUtils.messageOf(error));
                 }
             }
         }).then(finish, finish);
@@ -217,7 +217,7 @@ export class MailController extends BaseController {
                     this.interruptedClaim = claim && error instanceof SocketFailure && error.interrupted ? request : null;
                     this.refreshPending = true;
                     if (this.visible && !previous) {
-                        UIManager.instance.toast(ErrorUtils.messageOf(error));
+                        GlobalUI.instance.toast(GlobalErrorUtils.messageOf(error));
                     }
                 }
             });

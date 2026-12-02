@@ -5,19 +5,19 @@
 import type { EquipmentDetail } from "../data/BagUtilityData";
 import type { EquipmentInfoArgs } from "../data/BagViewData";
 import { _decorator, Button, Color, Label, Node, Sprite, SpriteFrame } from "cc";
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig } from "../../../config/GConfig";
-import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
-import { ResManager } from "../../../framework/assets/ResManager";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
+import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import { HeroEquipmentController } from "../../hero/HeroEquipmentController";
 import { HeroRosterModel } from "../../hero/HeroRosterModel";
 import { HeroRosterEvent } from "../../hero/utils/HeroRosterEvent";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
 import { BagModel } from "../BagModel";
 import { BagEvent } from "../utils/BagEvent";
 import { EquipmentDetailUtils } from "../utils/EquipmentDetailUtils";
@@ -104,10 +104,10 @@ export class EquipmentInfoView extends BaseView<EquipmentInfoArgs> {
             if (!this.wearActions || !this.replaceButton || !this.removeButton) {
                 throw new Error("普通装备详情缺少更换或卸下绑定");
             }
-            EventDispatcher.instance.on(HeroRosterEvent.Updated, this, this.refresh);
-            EventDispatcher.instance.on(HeroEvent.EquipmentUpdated, this, this.onEquipmentChanged);
+            GlobalEvent.instance.on(HeroRosterEvent.Updated, this, this.refresh);
+            GlobalEvent.instance.on(HeroEvent.EquipmentUpdated, this, this.onEquipmentChanged);
         } else {
-            EventDispatcher.instance.on(BagEvent.BagUpdate, this, this.refresh);
+            GlobalEvent.instance.on(BagEvent.BagUpdate, this, this.refresh);
         }
         this.refresh();
     }
@@ -118,19 +118,19 @@ export class EquipmentInfoView extends BaseView<EquipmentInfoArgs> {
         if (this.closed || !args) {
             return;
         }
-        const config = GameConfig.instance;
+        const config = ProjectConfigStore.instance;
         const worn = "heroId" in args;
         const pieces = worn ? HeroRosterModel.instance.snapshot.heroes.find(row => row.id === args.heroId)?.equipment?.items : undefined;
         const itemId = worn ? pieces?.find(piece => piece.slot === args.slot)?.templateId
             : BagModel.instance.snapshot.items.find(row => "stack:" + (row.instanceId || row.itemId) === args.key)?.itemId;
-        const definition = itemId ? config.getConfig(GConfig.Item, itemId) : undefined;
+        const definition = itemId ? config.getConfig(GlobalConfig.Item, itemId) : undefined;
         if (!itemId || definition?.place !== 1 || definition.mode !== 1) {
             this.close();
             return;
         }
         const detail = EquipmentDetailUtils.read(itemId, config, pieces?.map(piece => piece.templateId));
         if (!detail) {
-            UIManager.instance.toast("装备详情暂不可用，请检查显示配置");
+            GlobalUI.instance.toast("装备详情暂不可用，请检查显示配置");
             this.close();
             return;
         }
@@ -180,8 +180,8 @@ export class EquipmentInfoView extends BaseView<EquipmentInfoArgs> {
         });
         const version = ++this.paintVersion;
         const current = () => !this.closed && this.node.isValid && version === this.paintVersion;
-        ResManager.setSprite(this.icon!.node, detail.icon, current);
-        ResManager.setSprite(this.iconFrame!.node, GameAssetPathUtils.qualityFrame(detail.rarity), current);
+        GlobalRes.setSprite(this.icon!.node, detail.icon, current);
+        GlobalRes.setSprite(this.iconFrame!.node, GameAssetPathUtils.qualityFrame(detail.rarity), current);
     }
 
     /** 核对完整Prefab、六档品质样式和有限静态槽，资源错误交给统一开窗边界。 */
@@ -217,12 +217,12 @@ export class EquipmentInfoView extends BaseView<EquipmentInfoArgs> {
 
     /** 来源写路由尚未恢复，只经全局飘字说明，不打开暂停模块。 */
     private showSourceNotice(): void {
-        UIManager.instance.toast("装备来源暂未开放");
+        GlobalUI.instance.toast("装备来源暂未开放");
     }
 
     /** 背包没有目标英雄，提示从实际英雄槽位操作。 */
     private showEquipNotice(): void {
-        UIManager.instance.toast("请在英雄详情选择装备部位");
+        GlobalUI.instance.toast("请在英雄详情选择装备部位");
     }
 
     /** 回到所属英雄页打开选择窗，避免原装备说明垫在候选列表下。 */
@@ -266,7 +266,7 @@ export class EquipmentInfoView extends BaseView<EquipmentInfoArgs> {
 
     /** 解除本窗库存订阅和仍有效的按钮监听。 */
     private releaseBindings(): void {
-        EventDispatcher.instance.offTarget(this);
+        GlobalEvent.instance.offTarget(this);
         if (this.closeButton?.node?.isValid) {
             this.closeButton.node.off(Button.EventType.CLICK, this.close, this);
         }
@@ -289,8 +289,8 @@ export class EquipmentInfoView extends BaseView<EquipmentInfoArgs> {
         this.closed = true;
         this.paintVersion++;
         this.releaseBindings();
-        ResManager.setSprite(this.icon?.node || null, null);
-        ResManager.setSprite(this.iconFrame?.node || null, null);
+        GlobalRes.setSprite(this.icon?.node || null, null);
+        GlobalRes.setSprite(this.iconFrame?.node || null, null);
         for (const row of [...this.attributeRows, ...this.setRows]) {
             row.clear();
         }

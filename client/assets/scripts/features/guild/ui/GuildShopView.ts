@@ -2,13 +2,13 @@
 import type { MarketOffer } from "../../market/data/MarketModelData";
 import type { GuildShopProduct } from "../data/GuildModelData";
 import { _decorator, Button, Label, Node, UITransform } from "cc";
-import { DurationUtils } from "../../../core/DurationUtils";
-import { ServerClock } from "../../../core/ServerClock";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
+import { GlobalTimeUtils } from "../../../kernel/core/GlobalTimeUtils";
+import { GlobalClock } from "../../../kernel/core/GlobalClock";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { BagModel } from "../../bag/BagModel";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagEvent } from "../../bag/utils/BagEvent";
@@ -101,13 +101,13 @@ export class GuildShopView extends BaseView<GuildShopArgs> {
     /** 显示当前公会商店的周刷新倒计时，在服务端给定的上海周一零点重查货架。 */
     private tick(): void {
         const shop = GuildModel.instance.shop;
-        const now = ServerClock.instance.nowSeconds();
+        const now = GlobalClock.instance.nowSeconds();
         if (!shop || shop.guildId !== this.args?.guildId || now === null) {
             this._reset!.string = "免费刷新 --:--:--";
             return;
         }
         const remaining = Math.max(0, shop.resetAtSeconds - now);
-        this._reset!.string = `免费刷新 ${DurationUtils.formatHoursMinutesSeconds(remaining)}`;
+        this._reset!.string = `免费刷新 ${GlobalTimeUtils.formatHoursMinutesSeconds(remaining)}`;
         const controller = GuildController.instance;
         if (!remaining && !controller.shopBusy && this.requestedReset !== shop.resetAtSeconds) {
             this.requestedReset = shop.resetAtSeconds;
@@ -128,26 +128,26 @@ export class GuildShopView extends BaseView<GuildShopArgs> {
 
     /** 走已有的背包说明窗口，只描述商品配置。 */
     private describe(product: GuildShopProduct): void {
-        void UIManager.instance.openChild(this, BagInfoView, {
+        void GlobalUI.instance.openChild(this, BagInfoView, {
             source: "description", face: BagItemCatalog.face(product.itemId, product.quantity),
-        }).catch(() => { /* UIManager 统一展示加载失败。 */ });
+        }).catch(() => { /* GlobalUI 统一展示加载失败。 */ });
     }
 
     /** 复用商店数量确认窗，并在同一报价期间持续校验余额与周限购。 */
     private confirm(product: GuildShopProduct, resetAtSeconds: number): void {
         const maximum = this.maximum(product);
         if (maximum < 1) {
-            UIManager.instance.toast("公会币不足");
+            GlobalUI.instance.toast("公会币不足");
             return;
         }
         const guildId = this.args?.guildId;
-        void UIManager.instance.openChild(this, MarketBuyView, {
+        void GlobalUI.instance.openChild(this, MarketBuyView, {
             offer: this.marketOffer(product),
             refreshOn: [GuildEvent.ShopUpdated, GuildEvent.Updated],
             read: () => {
                 const shop = GuildModel.instance.shop;
                 const current = shop?.products.find(row => row.productId === product.productId);
-                const now = ServerClock.instance.nowSeconds();
+                const now = GlobalClock.instance.nowSeconds();
                 if (!shop || !current || shop.guildId !== guildId || shop.resetAtSeconds !== resetAtSeconds
                         || (now !== null && now >= resetAtSeconds)) {
                     return null;
@@ -155,7 +155,7 @@ export class GuildShopView extends BaseView<GuildShopArgs> {
                 return { offer: this.marketOffer(current), maximum: this.maximum(current), busy: GuildController.instance.shopBusy };
             },
             buy: count => GuildController.instance.buyShop(product.productId, count, resetAtSeconds),
-        }).catch(() => { /* UIManager 统一展示加载失败。 */ });
+        }).catch(() => { /* GlobalUI 统一展示加载失败。 */ });
     }
 
     /** 把公会报价交给通用数量窗，仍用相同商品和公会币配置。 */

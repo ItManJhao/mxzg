@@ -2,17 +2,17 @@
  * 永恒梦境认证协议入口。接收最新进度与已冻结战报，提交 DreamlandModel 后通知页面。
  * 断线操作使用同一请求键补读。实际奖励交应用统一展示，库存和角色由统一资产快照维护。
  */
-import { RequestIdUtils } from "../../core/RequestIdUtils";
-import { BaseController } from "../../framework/BaseController";
-import { SerialRequestGate } from "../../framework/SerialRequestGate";
-import { UIManager } from "../../framework/ui/UIManager";
-import { SocketFailure } from "../../platform/GameSocketClient";
+import { RequestIdUtils } from "../../kernel/core/RequestIdUtils";
+import { BaseController } from "../../kernel/framework/BaseController";
+import { SerialRequestGate } from "../../kernel/framework/SerialRequestGate";
+import { GlobalUI } from "../../kernel/framework/ui/GlobalUI";
+import { SocketFailure } from "../../kernel/network/GlobalSocket";
 import {
     Protocol, type DreamlandAction, type DreamlandActData, type DreamlandActRequest, type DreamlandAssistanceData,
     type DreamlandFormationPowerData, type DreamlandFormationPowerRequest,
     type DreamlandRankingData, type DreamlandStateData, type ProtocolName,
-} from "../../platform/Protocol";
-import { ProtocolRouter } from "../../platform/ProtocolRouter";
+} from "../../game/protocol/Protocol";
+import { ProtocolRouter } from "../../game/protocol/ProtocolRouter";
 import type { AccountOperations } from "../account/AccountOperations";
 import { BattleReplayUtils } from "../battle/utils/BattleReplayUtils";
 import type { FormationSaveRequest } from "../hero/data/FormationData";
@@ -235,7 +235,7 @@ export class DreamlandController extends BaseController {
     private readPanel(name: typeof Protocol.DREAMLAND_ASSISTANCE | typeof Protocol.DREAMLAND_RANKING): void {
         void this.operations?.deliver(name, {}, frame => ProtocolRouter.instance.dispatch(this, frame), error => {
             if (this.visible && !(error instanceof SocketFailure && error.interrupted)) {
-                UIManager.instance.toast(error instanceof Error ? error.message : "梦境信息读取失败");
+                GlobalUI.instance.toast(error instanceof Error ? error.message : "梦境信息读取失败");
             }
         });
     }
@@ -284,7 +284,7 @@ export class DreamlandController extends BaseController {
         }
         this.emit(DreamlandEvent.Updated, undefined);
         if (this.visible) {
-            UIManager.instance.toast(error instanceof Error ? error.message : "永恒梦境请求失败");
+            GlobalUI.instance.toast(error instanceof Error ? error.message : "永恒梦境请求失败");
             if (!interrupted && command) {
                 this.refreshVisible();
             }

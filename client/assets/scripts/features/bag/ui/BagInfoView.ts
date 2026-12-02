@@ -1,28 +1,28 @@
 /**
- * 独立物品详情窗口，由UIManager打开完整预制体；背景、内容布局及面板内输入阻挡保存在Prefab。
- * 共享模态由UIManager按ViewSpec配置提供，窗口不持有独立蒙版节点。
+ * 独立物品详情窗口，由GlobalUI打开完整预制体；背景、内容布局及面板内输入阻挡保存在Prefab。
+ * 共享模态由GlobalUI按ViewSpec配置提供，窗口不持有独立蒙版节点。
  * 库存入口读取唯一 BagModel，精英碎片提交到 BagController；结算与产物说明只读。
  */
 import type { HeroPieceComposeState, ItemDetailDisplay } from "../data/BagUtilityData";
 import type { BagInfoArgs } from "../data/BagViewData";
 import { _decorator, Button, Label, Layout, Node, RichText, ScrollView, Sprite, UITransform, Widget } from "cc";
 import { BagUtils } from "../utils/BagUtils";
-import { GameLog } from "../../../core/GameLog";
-import { ServerClock } from "../../../core/ServerClock";
+import { GlobalLog } from "../../../kernel/core/GlobalLog";
+import { GlobalClock } from "../../../kernel/core/GlobalClock";
 import { BagFaceData } from "../data/BagItemData";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
-import { ResManager } from "../../../framework/assets/ResManager";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { UILayer } from "../../../framework/ui/UILayer";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { BagTabKind } from "../data/BagTabKind";
 import { BagModel } from "../BagModel";
 import { BagItemCatalog } from "../utils/BagItemCatalog";
 import { BagEvent } from "../utils/BagEvent";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig } from "../../../config/GConfig";
+import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
 import { ItemDetailUtils } from "../utils/ItemDetailUtils";
 import { BagController } from "../BagController";
 import { HeroPieceComposeUtils } from "../utils/HeroPieceComposeUtils";
@@ -172,12 +172,12 @@ export class BagInfoView extends BaseView<BagInfoArgs> {
         }
         this.validateBindings();
         this.args = args;
-        EventDispatcher.instance.offTarget(this);
+        GlobalEvent.instance.offTarget(this);
         if (args.source === "inventory") {
-            EventDispatcher.instance.on(BagEvent.BagUpdate, this, this.refreshInventory);
+            GlobalEvent.instance.on(BagEvent.BagUpdate, this, this.refreshInventory);
             this.refreshInventory();
         } else {
-            this.show(args.face, () => this.close(), text => UIManager.instance.toast(text));
+            this.show(args.face, () => this.close(), text => GlobalUI.instance.toast(text));
             if (this.btnSrc) {
                 this.btnSrc.node.active = false;
             }
@@ -192,28 +192,28 @@ export class BagInfoView extends BaseView<BagInfoArgs> {
         }
         const state = BagModel.instance.snapshot;
         const item = BagItemCatalog.list(
-            state.items, state.timedItems, args.tab, ServerClock.instance.nowSeconds(), state.spiritItems,
+            state.items, state.timedItems, args.tab, GlobalClock.instance.nowSeconds(), state.spiritItems,
         ).find(row => row.key === args.key);
         if (!item) {
             this.close();
             return;
         }
-        const db = GameConfig.instance;
-        const row = db.getConfig(GConfig.Item, item.itemId);
+        const db = ProjectConfigStore.instance;
+        const row = db.getConfig(GlobalConfig.Item, item.itemId);
         const supported = row && [2, 8, 9, 17].includes(row.mode!);
         const detail = supported ? ItemDetailUtils.read(row, {
             inventory: true,
             timed: item.expiresAtSeconds !== undefined,
-            specificHero: !!db.getConfig(GConfig.HeroType, item.itemId - 10000000),
+            specificHero: !!db.getConfig(GlobalConfig.HeroType, item.itemId - 10000000),
         }) : null;
         if (supported && !detail) {
-            UIManager.instance.toast("物品详情暂不可用，请检查显示配置");
+            GlobalUI.instance.toast("物品详情暂不可用，请检查显示配置");
             this.close();
             return;
         }
         const face = item.spirit ? BagItemCatalog.spiritFace(item.spirit) : BagItemCatalog.face(item.itemId, item.quantity);
         this.show(detail ? { ...face, typeLine: detail.typeLine, body: detail.description, richBody: detail.richDescription } : face,
-            () => this.close(), text => UIManager.instance.toast(text), detail);
+            () => this.close(), text => GlobalUI.instance.toast(text), detail);
         this.setCountdown(item.expiresAtSeconds);
     }
 
@@ -223,9 +223,9 @@ export class BagInfoView extends BaseView<BagInfoArgs> {
         this.releaseBindings();
         this.detail = null;
         this.lastBody = "";
-        ResManager.setSprite(this.icon, null);
-        ResManager.setSprite(this.shardIcon, null);
-        ResManager.setSprite(this.rare, null);
+        GlobalRes.setSprite(this.icon, null);
+        GlobalRes.setSprite(this.shardIcon, null);
+        GlobalRes.setSprite(this.rare, null);
         this.args = undefined;
     }
 
@@ -259,12 +259,12 @@ export class BagInfoView extends BaseView<BagInfoArgs> {
         if (this.shardIcon) {
             this.shardIcon.active = !!shard;
         }
-        ResManager.setSprite(shard ? this.icon : this.shardIcon, null);
-        ResManager.setSprite(shard ? this.shardIcon : this.icon, [face.icon, face.fallback], current);
+        GlobalRes.setSprite(shard ? this.icon : this.shardIcon, null);
+        GlobalRes.setSprite(shard ? this.shardIcon : this.icon, [face.icon, face.fallback], current);
         if (this.rare) {
-            ResManager.setSprite(this.rare, [face.frame], current);
+            GlobalRes.setSprite(this.rare, [face.frame], current);
         } else {
-            GameLog.shared.classified("MODULE", "warn", "Bag", "BagInfoView 下没有 spr_rare");
+            GlobalLog.shared.classified("MODULE", "warn", "Bag", "BagInfoView 下没有 spr_rare");
         }
         if (this.btnDetail) {
             this.btnDetail.active = !!detail?.bottomAction;
@@ -388,7 +388,7 @@ export class BagInfoView extends BaseView<BagInfoArgs> {
         if (this.expiresAtSeconds === null || !this.countdown) {
             return;
         }
-        const now = ServerClock.instance.nowSeconds();
+        const now = GlobalClock.instance.nowSeconds();
         if (now === null) {
             if (this.countdown.string !== "等待服务器时间") {
                 this.countdown.string = "等待服务器时间";
@@ -475,7 +475,7 @@ export class BagInfoView extends BaseView<BagInfoArgs> {
         }
     };
 
-    /** 每个详情实例只登记内容按钮；外部点击由UIManager共享模态按ViewSpec处理。 */
+    /** 每个详情实例只登记内容按钮；外部点击由GlobalUI共享模态按ViewSpec处理。 */
     private wire(): void {
         if (this.wired) {
             return;
@@ -498,7 +498,7 @@ export class BagInfoView extends BaseView<BagInfoArgs> {
 
     /** 解除仍存活按钮与计时引用；子节点可能已销毁内部输入处理器，此时不再调用Node.off。 */
     private releaseBindings(): void {
-        EventDispatcher.instance.offTarget(this);
+        GlobalEvent.instance.offTarget(this);
         const bindings: readonly (readonly [Node | null | undefined, () => void])[] = [
             [this.btnClose?.node, this.closeInfo],
             [this.btnEnter?.node, this.onUseItem],

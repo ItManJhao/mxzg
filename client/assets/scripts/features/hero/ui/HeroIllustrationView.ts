@@ -10,17 +10,17 @@ import type {
     HeroSkillFaceData,
 } from "../data/HeroUtilityData";
 import { _decorator, Button, Label, Node, Sprite, SpriteFrame, UITransform } from "cc";
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig } from "../../../config/GConfig";
-import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
-import { GameLog } from "../../../core/GameLog";
-import { ResManager } from "../../../framework/assets/ResManager";
-import { ResourceAssetsUtils, type AssetScope } from "../../../framework/assets/ResourceAssetsUtils";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
+import { GlobalLog } from "../../../kernel/core/GlobalLog";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { ResourceAssetsUtils, type IAssetScope } from "../../../kernel/framework/assets/ResourceAssetsUtils";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
 import { BattleSpineService } from "../../battle/ui/BattleSpineService";
 import { HeroGrowthDisplayUtils } from "../utils/HeroGrowthDisplayUtils";
 import { HeroIllustrationUtils } from "../utils/HeroIllustrationUtils";
@@ -115,7 +115,7 @@ export class HeroIllustrationView extends BaseView<HeroIllustrationArgs> {
     /** 切换序号用于使迟到的图标绘制失效，关页时递增。 */
     private paintRevision = 0;
     /** 当前立绘的单独资源持有域，切换或关页即释放。 */
-    private portraitScope: AssetScope | null = null;
+    private portraitScope: IAssetScope | null = null;
     /** 当前的备用或进化骨骼，换页或关闭时销毁。 */
     private actors: ISpineActor[] = [];
 
@@ -179,11 +179,11 @@ export class HeroIllustrationView extends BaseView<HeroIllustrationArgs> {
         this.preview = HeroIllustrationUtils.preview(entry, branch);
         this.nameLabel!.string = entry.name;
         this.level!.string = `等级：${entry.level}/${entry.level}`;
-        const profession = GameConfig.instance.getConfig(GConfig.Language, 111000 + entry.occupation)?.value;
+        const profession = ProjectConfigStore.instance.getConfig(GlobalConfig.Language, 111000 + entry.occupation)?.value;
         this.profession!.string = profession ? `职业：${profession}` : "";
         this.professionIcon!.active = !!profession;
-        ResManager.setSprite(this.professionIcon, profession ? GameAssetPathUtils.ui("hero", `hero-info_icon-occup-${entry.occupation}`) : null, current);
-        ResManager.setSprite(this.elementIcon, GameAssetPathUtils.ui("hero", `hero-icon_elem-${entry.elem}`), current);
+        GlobalRes.setSprite(this.professionIcon, profession ? GameAssetPathUtils.ui("hero", `hero-info_icon-occup-${entry.occupation}`) : null, current);
+        GlobalRes.setSprite(this.elementIcon, GameAssetPathUtils.ui("hero", `hero-icon_elem-${entry.elem}`), current);
         this.paintRank(entry.stars, current);
         const attributes = this.preview;
         const values = [attributes?.attack, attributes?.hp, attributes?.defense, attributes?.speed];
@@ -205,13 +205,13 @@ export class HeroIllustrationView extends BaseView<HeroIllustrationArgs> {
         this.stars.forEach((star, index) => {
             star.active = index < shape.count;
             if (star.active) {
-                ResManager.setSprite(star, shape.frame, current);
+                GlobalRes.setSprite(star, shape.frame, current);
             }
         });
         this.starBadge!.active = !!shape.badge;
         this.starNumber!.active = !!shape.number;
-        ResManager.setSprite(this.starBadge, shape.badge, current);
-        ResManager.setSprite(this.starNumber, shape.number, current);
+        GlobalRes.setSprite(this.starBadge, shape.badge, current);
+        GlobalRes.setSprite(this.starNumber, shape.number, current);
     }
 
     /** 普通技能展示四槽，进化条目展示旧技能到新技能及分支说明。 */
@@ -248,14 +248,14 @@ export class HeroIllustrationView extends BaseView<HeroIllustrationArgs> {
         const sprite = button.node.getComponent(Sprite)!;
         sprite.grayscale = !!skill?.id && !skill.level;
         label.string = skill?.name ?? "";
-        ResManager.setSprite(button.node, skill?.icon ?? "hero/ui/hero-info_spr-new-9", current);
+        GlobalRes.setSprite(button.node, skill?.icon ?? "hero/ui/hero-info_spr-new-9", current);
     }
 
     /** 复用只读技能说明，不传入实例标识或发起培养请求。 */
     private showSkill(skill: HeroSkillFaceData | undefined): void {
         if (skill?.id && skill.available) {
-            void UIManager.instance.openChild(this, HeroSkillView, { slot: skill.slot, readonlyFace: skill })
-                .catch(() => { /* UIManager 负责报告加载异常。 */ });
+            void GlobalUI.instance.openChild(this, HeroSkillView, { slot: skill.slot, readonlyFace: skill })
+                .catch(() => { /* GlobalUI 负责报告加载异常。 */ });
         }
     }
 
@@ -293,7 +293,7 @@ export class HeroIllustrationView extends BaseView<HeroIllustrationArgs> {
             if (current() && this.portraitScope === scope) {
                 scope.dispose();
                 this.portraitScope = null;
-                GameLog.shared.warnOnce("MODULE", "HeroIllustrationView", "PORTRAIT:" + art.path, String(error));
+                GlobalLog.shared.warnOnce("MODULE", "HeroIllustrationView", "PORTRAIT:" + art.path, String(error));
                 this.mountActor(this.portraitFallback!, entry.skinId, 2.05);
             }
         });

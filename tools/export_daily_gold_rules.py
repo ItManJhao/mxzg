@@ -8,7 +8,7 @@ from typing import NamedTuple
 from export_gameconfig import DEFAULT_SRC, ROOT, loose_rows
 
 RULES_DIR = ROOT / "backend/src/main/resources/gameplay"
-CLIENT_ENEMIES = ROOT / "client/assets/scripts/config/DailyGoldReplayRoster.generated.ts"
+CLIENT_ENEMIES = ROOT / "client/assets/scripts/game/config/DailyGoldReplayRoster.generated.ts"
 
 
 class DungeonSource(NamedTuple):

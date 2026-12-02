@@ -18,7 +18,7 @@ const ALLOWED_ORIGINS = new Set(["http://localhost:7456", "http://127.0.0.1:7456
 function loadReplayCodec(projectRoot) {
     const esbuild = require(path.join(projectRoot, "client/node_modules/esbuild"));
     const source = fs.readFileSync(path.join(projectRoot,
-        "client/assets/scripts/platform/GameProtocol.generated.ts"), "utf8");
+        "client/assets/scripts/game/protocol/GameProtocol.generated.ts"), "utf8");
     const compiled = esbuild.transformSync(source, { loader: "ts", format: "cjs" }).code;
     const loaded = { exports: {} };
     new Function("module", "exports", "require", compiled)(loaded, loaded.exports, require);

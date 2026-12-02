@@ -1,18 +1,18 @@
 /** 验证目标事件、异常清理，以及装备和铁匠铺候选窗的同批刷新；使用本地引擎替身和内存数据。 */
 import { strict as assert } from "node:assert";
 import { Button, Label, Node, UITransform } from "cc";
-import { BaseView } from "../assets/scripts/framework/ui/BaseView";
-import { EventDispatcher } from "../assets/scripts/framework/EventDispatcher";
-import { EventScope } from "../assets/scripts/framework/EventScope";
-import { SuperContent } from "../assets/scripts/framework/ui/SuperContent";
-import { SuperScroll } from "../assets/scripts/framework/ui/SuperScroll";
+import { BaseView } from "../assets/scripts/kernel/framework/ui/BaseView";
+import { GlobalEvent } from "../assets/scripts/kernel/framework/GlobalEvent";
+import { EventScope } from "../assets/scripts/kernel/framework/EventScope";
+import { SuperContent } from "../assets/scripts/kernel/framework/ui/SuperContent";
+import { SuperScroll } from "../assets/scripts/kernel/framework/ui/SuperScroll";
 import { BagEvent } from "../assets/scripts/features/bag/utils/BagEvent";
 import { HeroRosterModel } from "../assets/scripts/features/hero/HeroRosterModel";
 import { HeroRosterEvent } from "../assets/scripts/features/hero/utils/HeroRosterEvent";
 import { HeroEquipmentPickerView } from "../assets/scripts/features/hero/ui/HeroEquipmentPickerView";
 import { SmithPickerView } from "../assets/scripts/features/smith/ui/SmithPickerView";
 import { TestEvent } from "./utils/TestEvent";
-const bus = EventDispatcher.instance;
+const bus = GlobalEvent.instance;
 const owner = { count: 0, update(value: number) { this.count += value; } };
 const other = { count: 0, update: owner.update };
 bus.on(TestEvent.Target, owner, owner.update);
@@ -34,7 +34,7 @@ bus.emit(TestEvent.Target, 1);
 assert.equal(onceCalls, 1);
 assert.equal(bus.targetListenerCount(owner), 0);
 bus.on(TestEvent.Target, owner, owner.update);
-EventDispatcher.batchNotifications(() => { bus.emit(TestEvent.Target, 7); bus.offTarget(owner); });
+GlobalEvent.batchNotifications(() => { bus.emit(TestEvent.Target, 7); bus.offTarget(owner); });
 assert.equal(owner.count, 2);
 bus.on(TestEvent.Target, other, () => bus.offTarget(owner));
 bus.on(TestEvent.Target, owner, owner.update);
@@ -85,14 +85,14 @@ const order: string[] = [];
 const paintSecond = () => { order.push("第二页"); };
 bus.once(TestEvent.Target, () => {
     order.push("业务通知");
-    EventDispatcher.afterNotifications(paintSecond);
+    GlobalEvent.afterNotifications(paintSecond);
 });
-EventDispatcher.batchNotifications(() => {
-    EventDispatcher.afterNotifications(() => {
+GlobalEvent.batchNotifications(() => {
+    GlobalEvent.afterNotifications(() => {
         order.push("第一页");
         bus.emit(TestEvent.Target, 1);
     });
-    EventDispatcher.afterNotifications(paintSecond);
+    GlobalEvent.afterNotifications(paintSecond);
 });
 assert.deepEqual(order, ["第一页", "业务通知", "第二页"]);
 
@@ -146,9 +146,9 @@ function checkPickerRefreshes(): void {
     const rosterUpdated = () => bus.emit(HeroRosterEvent.Updated, { revision: 1 });
     open();
     assert.deepEqual(paints, [1, 1], "首屏在打开时立即绘制");
-    EventDispatcher.batchNotifications(() => {
+    GlobalEvent.batchNotifications(() => {
         bagUpdated();
-        EventDispatcher.publishNotification(rosterUpdated);
+        GlobalEvent.publishNotification(rosterUpdated);
         bagUpdated();
     });
     assert.deepEqual(paints, [2, 2], "首轮背包和后续轮名册只重绘一次");

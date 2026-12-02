@@ -1,19 +1,13 @@
 # 客户端代码入口
 
-唯一有效启动链：`app/remake/RemakeApp.ts`。场景为 `assets/scenes/Remake.scene`。
+Creator 预览打开 [MainScene.scene](../scenes/MainScene.scene)，由 [MainApp](game/app/MainApp.ts) 启动账号连接、资源准备、模块装配和页面流程。
 
-- `app`：启动资源、登录/主城流程、页面注册和模块服务生命周期。
-- `features/account`：开发登录、服务器选择、会话与鉴权。
-- `features/home`、`features/city`：主城组合和主城显示。
-- `features/hero`：真实名册、筛选、阵容版本保存和出阵 UI。
-- `features/bag` 保存库存 Model、模块 Controller、库存事件与页面。
-- `features/battle`：主线请求、战报播放、领奖及战斗显示素材规则。
-- `framework`：全局事件、作用域、资源加载、UIManager、通用显示适配。
-- `platform`：WebSocket、Protobuf 与平台能力；`config`：策划配置读取和资源目录。
-- `core` 提供日志、错误说明、服务器时钟和设备偏好等公共能力。角色资产由所属玩法模块持有。
+| 目录 | 职责 |
+| --- | --- |
+| `kernel` | `core` 提供日志、时钟和通用工具，`framework` 管理事件、资源与 UI，`network` 提供通用连接和会话契约，`config` 提供通用配置加载和存储。 |
+| `game` | `app` 装配启动、登录、页面和模块生命周期。`config` 保存项目配置和资源定义，`protocol` 保存玩法消息与编解码。 |
+| `features` | 按玩法保存 Model、Controller、界面、公开契约和显示工具。`account` 管理认证会话，`home` 和 `city` 负责主城，`hero`、`bag` 与 `battle` 各自管理本玩法数据。 |
 
-`module` 和旧 `net` 已删除；没有兼容转发或旧数据源回退。通用框架不反向导入功能 UI。
+`kernel` 只依赖同层代码和外部库。`features` 通过 `game/config` 和 `game/protocol` 使用项目契约，跨模块装配由 `game/app` 负责。[依赖方向](../../../docs/architecture.md#跨项目可复用内核边界)
 
-事件示例：`EventDispatcher.instance.on(BagEvent.BagUpdate, this, this.refreshFromModel)`。BaseView 在关闭、绑定失败和销毁时解除该目标的全部事件；其他资源订阅使用 EventScope。模块服务不随窗口关闭释放。
-
-从[开发交接](../../../docs/handoff.md#从哪里改)按玩家操作找模块，从[当前进度](../../../docs/development-progress.md#当前可用范围)核对开放范围。
+业务事件以 `GlobalEvent.instance.on(BagEvent.BagUpdate, this, this.refreshFromModel)` 订阅。BaseView 在关闭、绑定失败和销毁时解除显示期订阅，模块服务随应用会话管理。具体玩家入口和当前开放范围见[开发交接](../../../docs/handoff.md#从哪里改)与[开发进度](../../../docs/development-progress.md#当前可用范围)。

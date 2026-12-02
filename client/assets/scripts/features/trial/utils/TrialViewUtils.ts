@@ -4,7 +4,7 @@
  */
 import type { TrialRewardPreview } from "../data/TrialUtilityData";
 import { Button, Node, UITransform } from "cc";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
 import { BagItemView } from "../../bag/ui/BagItemView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { HeroIconCellView } from "../../hero/ui/HeroIconCellView";

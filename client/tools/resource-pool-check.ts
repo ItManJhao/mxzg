@@ -1,13 +1,13 @@
 /** 资源所有权回归：覆盖 F8 的设备环境与单图诊断、共享、迟到取消、预制体实例保护和闲置淘汰。 */
 import { strict as assert } from "node:assert";
-import { ResourcePool, ResourceScopeClosed } from "../assets/scripts/framework/assets/ResourcePool";
+import { ResourcePool, ResourceScopeClosed } from "../assets/scripts/kernel/framework/assets/ResourcePool";
 import { assetManager, Prefab, Node, screen, SpriteFrame } from "cc";
 import { setEditorContext } from "./cc-env";
-import { DevelopmentPreview } from "../assets/scripts/app/remake/DevelopmentPreview";
-import { PrefabLoader, PREFAB_IDLE_MS, MAX_IDLE_PREFABS } from "../assets/scripts/framework/assets/PrefabLoader";
-import { GameLog } from "../assets/scripts/core/GameLog";
-import { PrefabPlanUtils } from "../assets/scripts/config/PrefabPlanUtils";
-import { ResourceAssetsUtils } from "../assets/scripts/framework/assets/ResourceAssetsUtils";
+import { DevelopmentPreview } from "../assets/scripts/game/app/DevelopmentPreview";
+import { PrefabLoader, PREFAB_IDLE_MS, MAX_IDLE_PREFABS } from "../assets/scripts/kernel/framework/assets/PrefabLoader";
+import { GlobalLog } from "../assets/scripts/kernel/core/GlobalLog";
+import { PrefabPlanUtils } from "../assets/scripts/game/config/PrefabPlanUtils";
+import { ResourceAssetsUtils } from "../assets/scripts/kernel/framework/assets/ResourceAssetsUtils";
 import { readFileSync } from "node:fs";
 
 function deferred<T>() {
@@ -30,7 +30,7 @@ async function checkSpriteOwnershipPreview(): Promise<void> {
   const windowProperty = Object.getOwnPropertyDescriptor(screen, "windowSize")!;
   let loads = 0;
   const messages: Array<{ tag: string; message: string; level: string }> = [];
-  const stop = GameLog.shared.subscribe(line => messages.push(line));
+  const stop = GlobalLog.shared.subscribe(line => messages.push(line));
   Object.assign(globalThis, { window: keyboard, location: url });
   Object.assign(assetManager, { assets: { count: 0 } });
   assetManager.loadBundle = (name, done) => {
@@ -176,16 +176,16 @@ async function main() {
   PrefabLoader.retainPrefabForNode(planned, instance);
   PrefabLoader.retainPrefabForNode(planned, instance);
   assert.equal(planned.refCount, 3, "同节点重复保护不重复引用");
-  assert.equal(PrefabLoader.collectPrefabCache(GameLog.monoNow() + PREFAB_IDLE_MS), 0, "活动/缓存实例仍持有时不得淘汰");
+  assert.equal(PrefabLoader.collectPrefabCache(GlobalLog.monoNow() + PREFAB_IDLE_MS), 0, "活动/缓存实例仍持有时不得淘汰");
   assert.equal(PREFAB_IDLE_MS, 600_000);
   assert.equal(MAX_IDLE_PREFABS, 16);
-  const beforeLastInstanceClosed = GameLog.monoNow();
+  const beforeLastInstanceClosed = GlobalLog.monoNow();
   instance.destroy();
   assert.equal(planned.refCount, 2);
   const preload = ResourceAssetsUtils.createAssetScope();
   await preload.load(ResourceAssetsUtils.describe("bootstrap", "prefabs/LoadingLayer", "Prefab"));
   assert.equal(PrefabLoader.collectPrefabCache(beforeLastInstanceClosed + PREFAB_IDLE_MS - 1), 0);
-  assert.equal(PrefabLoader.collectPrefabCache(GameLog.monoNow() + PREFAB_IDLE_MS), 1);
+  assert.equal(PrefabLoader.collectPrefabCache(GlobalLog.monoNow() + PREFAB_IDLE_MS), 1);
   assert.deepEqual(PrefabLoader.prefabCacheSnapshot(), { pending: 0, cached: 0 });
   assert.equal(planned.refCount, 1, "预加载仍通过共享池持有，闲置淘汰不得释放它");
   assert.equal(await PrefabLoader.loadPrefab("bundles/module/bootstrap/prefabs/LoadingLayer"), planned);
@@ -195,7 +195,7 @@ async function main() {
   assert.equal(planned.refCount, 0);
   assert.equal(await PrefabLoader.loadPrefab("bundles/module/bootstrap/prefabs/LoadingLayer"), planned);
   assert.equal(bundleRequests, 2, "全部拥有者释放后允许重新加载");
-  assert.equal(PrefabLoader.collectPrefabCache(GameLog.monoNow() + PREFAB_IDLE_MS), 1);
+  assert.equal(PrefabLoader.collectPrefabCache(GlobalLog.monoNow() + PREFAB_IDLE_MS), 1);
   assert.equal(planned.refCount, 0, "未预加载资源在到期后真正撤回全部加载器持有");
 
   await PrefabLoader.loadPrefab("bundles/module/bootstrap/prefabs/LoadingLayer");
@@ -212,7 +212,7 @@ async function main() {
   const obsolete = assert.rejects(PrefabLoader.loadPrefab("bundles/module/bootstrap/prefabs/LoadingLayer"), /应用已关闭/);
   // 统一资源池和Bundle依赖查询是异步流程，等待请求进入引擎后再模拟迟到。
   for (let i = 0; i < 20; i++) { await Promise.resolve(); }
-  assert.equal(PrefabLoader.collectPrefabCache(GameLog.monoNow() + PREFAB_IDLE_MS), 0, "在途加载不能被闲置淘汰");
+  assert.equal(PrefabLoader.collectPrefabCache(GlobalLog.monoNow() + PREFAB_IDLE_MS), 0, "在途加载不能被闲置淘汰");
   PrefabLoader.clearPrefabCache();
   const latePrefab = new Prefab(); lateCallback(null, latePrefab); await obsolete;
   assert.equal(latePrefab.refCount, 0, "关闭应用后的迟到预制体不重新占用缓存");
@@ -241,7 +241,7 @@ async function main() {
       callback(null, prefab);
     },
   }) });
-  const capacityPaths = Array.from(readFileSync("client/assets/scripts/config/PrefabPlanUtils.ts", "utf8")
+  const capacityPaths = Array.from(readFileSync("client/assets/scripts/game/config/PrefabPlanUtils.ts", "utf8")
     .matchAll(/"([^"]+)"/g), match => match[1])
     .filter(path => path.startsWith("bundles/")).slice(0, MAX_IDLE_PREFABS + 3);
   for (const path of capacityPaths) await PrefabLoader.loadPrefab(path);

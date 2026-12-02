@@ -6,13 +6,13 @@ import type { OwnedRoleTitleData, RoleDecorationsData } from "../data/AccountCon
 import type { DecorationTab, RoleImageChoice, RolePortraitChoice } from "../data/AccountUtilityData";
 import type { RoleChoiceCellData, RolePersonalChoiceArgs } from "../data/AccountViewData";
 import { _decorator, Button, Label, Node, ScrollView, UITransform } from "cc";
-import { ServerClock } from "../../../core/ServerClock";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
+import { GlobalClock } from "../../../kernel/core/GlobalClock";
+import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { BagModel } from "../../bag/BagModel";
 import { BagEvent } from "../../bag/utils/BagEvent";
 import { BattleSpineService } from "../../battle/ui/BattleSpineService";
@@ -150,7 +150,7 @@ export class RolePersonalChoiceView extends BaseView<RolePersonalChoiceArgs> {
                 this.render();
             }
         }));
-        const events = EventDispatcher.instance;
+        const events = GlobalEvent.instance;
         this.ownListener(events.on(BagEvent.BagUpdate, this, () => {
             if (this.mode === "border") {
                 this.render();
@@ -298,7 +298,7 @@ export class RolePersonalChoiceView extends BaseView<RolePersonalChoiceArgs> {
         if (this.mode === "head" || this.mode === "border") {
             const entry = this.portraits().find(item => item.id === data.id);
             if (!entry?.available && !entry?.canActivate) {
-                UIManager.instance.toast(entry?.hint ?? "装饰尚未解锁");
+                GlobalUI.instance.toast(entry?.hint ?? "装饰尚未解锁");
                 return;
             }
         }
@@ -338,7 +338,7 @@ export class RolePersonalChoiceView extends BaseView<RolePersonalChoiceArgs> {
     private portraits(): readonly RolePortraitChoice[] {
         const id = this.portraitId();
         return this.mode === "head" ? RolePersonalChoiceUtils.heads(id, this.decorations)
-            : RolePersonalChoiceUtils.borders(id, this.decorations, ServerClock.instance.nowSeconds(),
+            : RolePersonalChoiceUtils.borders(id, this.decorations, GlobalClock.instance.nowSeconds(),
                 item => BagModel.instance.quantity(item));
     }
 
@@ -390,7 +390,7 @@ export class RolePersonalChoiceView extends BaseView<RolePersonalChoiceArgs> {
 
     /** 使用权威期限展示称号当前状态及来源。 */
     private renderTitles(): void {
-        const choices = RolePersonalChoiceUtils.titles(this.titles, ServerClock.instance.nowSeconds());
+        const choices = RolePersonalChoiceUtils.titles(this.titles, GlobalClock.instance.nowSeconds());
         const picked = choices.find(choice => choice.id === this.selected) ?? choices[0];
         this.selected = picked?.id ?? null;
         this.titleList!.list.setData<RoleChoiceCellData>(choices.map(choice => ({
@@ -474,7 +474,7 @@ export class RolePersonalChoiceView extends BaseView<RolePersonalChoiceArgs> {
             case "border": {
                 const picked = this.portraits().find(choice => choice.id === selected);
                 if (!picked || (!picked.available && !picked.canActivate)) {
-                    UIManager.instance.toast(picked?.hint ?? "装饰尚未解锁");
+                    GlobalUI.instance.toast(picked?.hint ?? "装饰尚未解锁");
                     return;
                 }
                 this.saving = true;
@@ -489,17 +489,17 @@ export class RolePersonalChoiceView extends BaseView<RolePersonalChoiceArgs> {
             }
             case "image":
                 if (!this.images?.has(selected)) {
-                    UIManager.instance.toast("该形象尚未解锁");
+                    GlobalUI.instance.toast("该形象尚未解锁");
                     return;
                 }
                 this.saving = true;
                 role.changeImage(selected);
                 break;
             case "honor":
-                UIManager.instance.toast("累计充值入口暂未开放");
+                GlobalUI.instance.toast("累计充值入口暂未开放");
                 break;
             case "title":
-                UIManager.instance.toast("该称号的获取玩法暂未开放");
+                GlobalUI.instance.toast("该称号的获取玩法暂未开放");
                 break;
         }
         this.render();

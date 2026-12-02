@@ -3,13 +3,13 @@ import { strict as assert } from "node:assert";
 import { mock } from "node:test";
 import { readFileSync } from "node:fs";
 import { createdNodes, director, Director, Node, Overflow, UIOpacity, UITransform } from "cc";
-import { StartupFlowUtils, StartupCancelled } from "../assets/scripts/app/remake/StartupFlowUtils";
-import { RemakeApp } from "../assets/scripts/app/remake/RemakeApp";
-import { LoginEntry } from "../assets/scripts/app/remake/LoginEntry";
-import { GameLog } from "../assets/scripts/core/GameLog";
-import { AccountComposition } from "../assets/scripts/app/remake/AccountComposition";
-import { ApplicationModules } from "../assets/scripts/app/remake/ApplicationModules";
-import { BaseController } from "../assets/scripts/framework/BaseController";
+import { StartupFlowUtils, StartupCancelled } from "../assets/scripts/game/app/StartupFlowUtils";
+import { MainApp } from "../assets/scripts/game/app/MainApp";
+import { LoginEntry } from "../assets/scripts/game/app/LoginEntry";
+import { GlobalLog } from "../assets/scripts/kernel/core/GlobalLog";
+import { AccountComposition } from "../assets/scripts/game/app/AccountComposition";
+import { ApplicationModules } from "../assets/scripts/game/app/ApplicationModules";
+import { BaseController } from "../assets/scripts/kernel/framework/BaseController";
 import { MainChapterSession } from "../assets/scripts/features/battle/MainChapterSession";
 import { GuildDungeonController } from "../assets/scripts/features/guild/GuildDungeonController";
 import { GuildWorldBossController } from "../assets/scripts/features/guild/GuildWorldBossController";
@@ -17,18 +17,18 @@ import { GuildWarController } from "../assets/scripts/features/guild/GuildWarCon
 import { GuildTechnologyController } from "../assets/scripts/features/guild/GuildTechnologyController";
 import { ChatController } from "../assets/scripts/features/chat/ChatController";
 import { MailController } from "../assets/scripts/features/mail/MailController";
-import { UIManager } from "../assets/scripts/framework/ui/UIManager";
-import { LogoSplashUtils, LOGO_BGM } from "../assets/scripts/app/remake/LogoSplashUtils";
+import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
+import { LogoSplashUtils, LOGO_BGM } from "../assets/scripts/game/app/LogoSplashUtils";
 import { resources, AudioClip, AudioSource } from "cc";
-import { ToastManager } from "../assets/scripts/framework/ui/ToastManager";
-import { TrackedTimers } from "../assets/scripts/framework/TrackedTimers";
+import { GlobalToast } from "../assets/scripts/kernel/framework/ui/GlobalToast";
+import { TrackedTimers } from "../assets/scripts/kernel/framework/TrackedTimers";
 import { Label } from "cc";
-import { DevelopmentPreview } from "../assets/scripts/app/remake/DevelopmentPreview";
+import { DevelopmentPreview } from "../assets/scripts/game/app/DevelopmentPreview";
 import { BattleReplayPreview } from "../assets/scripts/features/battle/ui/BattleReplayPreview";
-import { BootChrome } from "../assets/scripts/app/remake/BootChrome";
+import { BootChrome } from "../assets/scripts/game/app/BootChrome";
 import { GameRedDotKey } from "../assets/scripts/features/common/utils/GameRedDotKey";
-import { RedDotBinding } from "../assets/scripts/framework/ui/RedDotBinding";
-import { RedDotManager } from "../assets/scripts/framework/ui/RedDotManager";
+import { RedDotBinding } from "../assets/scripts/kernel/framework/ui/RedDotBinding";
+import { GlobalRedDot } from "../assets/scripts/kernel/framework/ui/GlobalRedDot";
 import { RedDotFixture } from "./RedDotFixture";
 
 const deferred = () => {
@@ -107,11 +107,11 @@ async function checkModuleLifecycle(): Promise<void> {
 
 /** 登录快照确认的召唤红点应跟随主城第一次绘制，过期路由不启动角色提醒。 */
 async function checkFirstHomeRedDot(): Promise<void> {
-  const app: any = new RemakeApp();
+  const app: any = new MainApp();
   app.alive = true;
   const host = new Node("HomeRedDotAnchor");
   const restore = RedDotFixture.stubLoad();
-  const manager = RedDotManager.instance;
+  const manager = GlobalRedDot.instance;
   const binding = RedDotBinding.atAnchor(host, GameRedDotKey.SUMMON);
   let ready = 0;
   app.modules = { prepareHomeRedDots: () => {
@@ -143,14 +143,14 @@ async function checkFirstHomeRedDot(): Promise<void> {
 
 /** 从主城打开失败路径检查日志保留原始错误和设备环境，用户仍能收到重试提示。 */
 async function checkHomeFailureContext(): Promise<void> {
-  const app: any = new RemakeApp();
+  const app: any = new MainApp();
   const entry = new LoginEntry();
   entry.confirm();
   const messages: string[] = [];
   const prompts: string[] = [];
-  const stop = GameLog.shared.subscribe(line => {
-    if (line.tag === "RemakeApp" && line.level === "error") {
-      messages.push(GameLog.shared.format(line));
+  const stop = GlobalLog.shared.subscribe(line => {
+    if (line.tag === "MainApp" && line.level === "error") {
+      messages.push(GlobalLog.shared.format(line));
     }
   });
   try {
@@ -165,7 +165,7 @@ async function checkHomeFailureContext(): Promise<void> {
     app.syncRootRoute({ snapshot: { busy: false, role: { level: 1 } } }, entry);
     await new Promise<void>(resolve => setImmediate(resolve));
     assert.equal(messages.length, 1);
-    assert.match(messages[0], /^\[mxzg\]\[APP\]\[error\]\[RemakeApp\]/);
+    assert.match(messages[0], /^\[mxzg\]\[APP\]\[error\]\[MainApp\]/);
     assert.match(messages[0], /remake-home.*测试主城组件缺失/);
     assert.match(messages[0], /"windowPixels":\{"width":720,"height":1280\}/);
     assert.deepEqual(prompts, ["重试"]);
@@ -224,7 +224,7 @@ async function main() {
   assert.equal(overlay.getComponent(UIOpacity)!.opacity, 255);
   chrome.destroy();
 
-  const app: any = new RemakeApp(); app.alive = true;
+  const app: any = new MainApp(); app.alive = true;
   const fade = deferred(); let fades = 0; let hides = 0;
   app.chrome = { fadeOut: () => { fades++; return fade.promise; }, hide: () => { hides++; }, destroy: () => {} };
   const reveal = app.reveal(0, false);
@@ -237,7 +237,7 @@ async function main() {
   const waiting = app.afterPaint(); app.onDestroy(); await waiting;
   assert.equal(app.paintWaiters.size, 0, "shutdown settles frame waiters");
 
-  const ui = UIManager.instance;
+  const ui = GlobalUI.instance;
   let delivered = "";
   const oldNotice = ui.bindNotice(() => { throw new Error("旧绑定应被替换"); });
   const newNotice = ui.bindNotice(text => { delivered = text; });
@@ -270,7 +270,7 @@ async function main() {
   const slots = [primary, makeToastSlot("ApplicationNoticeSlot2"), makeToastSlot("ApplicationNoticeSlot3")];
   const { node: noticeNode, box: noticeBox, label: noticeLabel } = primary;
   const nodesBeforeToast = createdNodes.length;
-  const notices = new ToastManager(noticeNode, noticeLabel, slots.slice(1).map(slot => slot.label));
+  const notices = new GlobalToast(noticeNode, noticeLabel, slots.slice(1).map(slot => slot.label));
   const opacity = noticeNode.getComponent(UIOpacity)!;
   const visible = () => slots.filter(slot => slot.node.active).sort((a, b) => b.node.position.y - a.node.position.y);
 
@@ -365,7 +365,7 @@ async function main() {
   assert.equal(createdNodes.length, nodesBeforeToast, "全部提示仅用已有场景槽");
   slots.forEach(slot => slot.node.destroy());
   const destroyedNotice = new Node("DestroyedNotice");
-  const destroyedToast = new ToastManager(destroyedNotice, destroyedNotice.addComponent(Label));
+  const destroyedToast = new GlobalToast(destroyedNotice, destroyedNotice.addComponent(Label));
   destroyedToast.show("宿主销毁前提示");
   destroyedNotice.destroy();
   assert.doesNotThrow(() => {
@@ -413,7 +413,7 @@ async function main() {
     assert.equal(home.active, true); assert.equal(disposed, 1);
   } finally { BattleReplayPreview.open = originalOpen; battleHost.destroy(); }
 
-  const scene = JSON.parse(readFileSync("client/assets/scenes/Remake.scene", "utf8"));
+  const scene = JSON.parse(readFileSync("client/assets/scenes/MainScene.scene", "utf8"));
   for (const group of ["module", "resources"]) {
     const meta = JSON.parse(readFileSync("client/assets/bundles/" + group + ".meta", "utf8"));
     assert.equal(meta.userData.isBundle, false, "两个物理分组只组织源文件，不能新增Bundle：" + group);

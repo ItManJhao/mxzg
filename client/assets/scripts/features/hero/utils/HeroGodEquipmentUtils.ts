@@ -8,8 +8,8 @@ import type {
     GodEquipmentShopState,
     HeroGodEquipmentState,
 } from "../data/HeroUtilityData";
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig } from "../../../config/GConfig";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
 import type { OwnedHeroData } from "../data/HeroSnapshotData";
 
 export class HeroGodEquipmentUtils {
@@ -119,7 +119,7 @@ export class HeroGodEquipmentUtils {
 
     /** 使用集中加载的旧 system 表计算支付提示，免费仅适用于本次单抽。 */
     public static drawPrice(count: 1 | 10, tickets: number, state: HeroGodEquipmentState,
-                            config = GameConfig.instance): GodEquipmentDrawPrice | null {
+                            config = ProjectConfigStore.instance): GodEquipmentDrawPrice | null {
         const system = config.getFileByPath("config/system") as {
             rows?: readonly { key: string; value: unknown }[];
         } | null;
@@ -138,10 +138,10 @@ export class HeroGodEquipmentUtils {
     }
 
     /** 生成旧版语言属性行，供真实实例、图鉴模板和套装展示。 */
-    public static attributeText(item: Pick<GodEquipmentItem, "attributes">, config = GameConfig.instance): string {
+    public static attributeText(item: Pick<GodEquipmentItem, "attributes">, config = ProjectConfigStore.instance): string {
         return item.attributes.map(attribute => {
-            const name = config.getConfig(GConfig.Language, 2150000 + attribute.type)?.value ?? String(attribute.type);
-            const template = config.getConfig(GConfig.Language, 2160000 + attribute.type)?.value;
+            const name = config.getConfig(GlobalConfig.Language, 2150000 + attribute.type)?.value ?? String(attribute.type);
+            const template = config.getConfig(GlobalConfig.Language, 2160000 + attribute.type)?.value;
             const value = template?.includes("##p##")
                 ? template.replace("##p##", (attribute.value / 100).toFixed(1))
                 : String(attribute.value);

@@ -1,14 +1,14 @@
 /** 英雄属性明细，读取唯一名册快照并沿用旧属性图标。未接入的加成只记录范围。 */
 import { _decorator, Button, Label, Node, UITransform } from "cc";
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig } from "../../../config/GConfig";
-import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
-import { ResManager } from "../../../framework/assets/ResManager";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
+import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { HeroRosterModel } from "../HeroRosterModel";
 import { HeroRosterEvent } from "../utils/HeroRosterEvent";
 
@@ -51,10 +51,10 @@ export class HeroAttributesView extends BaseView<{ heroId: string }> {
         this.bindScroll(this.list, this.renderRow);
         this.onClick(close, this.close);
         this.ownListener(() => {
-            EventDispatcher.instance.offTarget(this);
+            GlobalEvent.instance.offTarget(this);
         });
         this.bindPanelScale(this.panel!, 0.94, 0.9);
-        EventDispatcher.instance.on(HeroRosterEvent.Updated, this, this.refresh);
+        GlobalEvent.instance.on(HeroRosterEvent.Updated, this, this.refresh);
         this.refresh();
     }
 
@@ -78,8 +78,8 @@ export class HeroAttributesView extends BaseView<{ heroId: string }> {
         if (!label || !icon) {
             throw new Error("英雄属性行缺少图标和文字");
         }
-        const name = GameConfig.instance.getConfig(GConfig.Language, 2150000 + row.id)?.value;
+        const name = ProjectConfigStore.instance.getConfig(GlobalConfig.Language, 2150000 + row.id)?.value;
         label.string = `${name ?? row.id}：${row.value}`;
-        ResManager.setSprite(icon, GameAssetPathUtils.ui("hero", `hero-info-2_spr-attribute-${row.id}`));
+        GlobalRes.setSprite(icon, GameAssetPathUtils.ui("hero", `hero-info-2_spr-attribute-${row.id}`));
     }
 }

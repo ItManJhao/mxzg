@@ -4,18 +4,18 @@
  */
 import type { TrialViewArgs } from "../data/TrialViewData";
 import { _decorator, AudioSource, Button, Label, Node, Sprite, SpriteFrame, UITransform } from "cc";
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig } from "../../../config/GConfig";
-import { AudioPreferences } from "../../../config/AudioPreferences";
-import { GameLog } from "../../../core/GameLog";
-import { ServerClock } from "../../../core/ServerClock";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
-import type { TrialBattle, TrialState } from "../../../platform/Protocol";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
+import { AudioPreferences } from "../../../game/config/AudioPreferences";
+import { GlobalLog } from "../../../kernel/core/GlobalLog";
+import { GlobalClock } from "../../../kernel/core/GlobalClock";
+import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
+import type { TrialBattle, TrialState } from "../../../game/protocol/Protocol";
 import { BattleReplayPreview } from "../../battle/ui/BattleReplayPreview";
 import { BattleSpineService } from "../../battle/ui/BattleSpineService";
 import { ChapterEndView } from "../../battle/ui/ChapterEndView";
@@ -78,7 +78,7 @@ export class TrialView extends BaseView<TrialViewArgs> {
     @property([SpriteFrame]) private pointFrames: SpriteFrame[] = [];
     /** true 代表当前页仍拥有战报和所有子窗。 */
     private opened = false;
-    /** 防止读取中重复向 UIManager 打开难度窗。 */
+    /** 防止读取中重复向 GlobalUI 打开难度窗。 */
     private choosing = false;
     /** 正在显示的战报 ID，换场或关页后异步回调失效。 */
     private activeBattleId: string | null = null;
@@ -111,7 +111,7 @@ export class TrialView extends BaseView<TrialViewArgs> {
         this.ownListener(TrialViewUtils.listen(this.retryButton, () => TrialController.instance.refreshVisible()));
         this.points.forEach((button, index) => this.ownListener(TrialViewUtils.listen(button,
             () => this.openStage(index + 1))));
-        this.ownListener(EventDispatcher.instance.on(TrialEvent.Updated, this, this.paint));
+        this.ownListener(GlobalEvent.instance.on(TrialEvent.Updated, this, this.paint));
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
         BattleSpineService.instance.mountNamedSpine(this.swordMarker, "battle-sword", "stand", {
             loop: true,
@@ -148,7 +148,7 @@ export class TrialView extends BaseView<TrialViewArgs> {
     /** 自然日到达后暂停旧节点交互，请求新难度和进度。 */
     private refreshPeriod(): void {
         const boundary = TrialModel.instance.resetAtSeconds;
-        const now = ServerClock.instance.nowSeconds();
+        const now = GlobalClock.instance.nowSeconds();
         if (boundary && now !== null && now >= boundary && this.refreshedBoundary !== boundary
             && !TrialController.instance.busy) {
             this.refreshedBoundary = boundary;
@@ -181,7 +181,7 @@ export class TrialView extends BaseView<TrialViewArgs> {
             this.choosing = false;
         }
         this.title!.string = ready
-            ? GameConfig.instance.requireConfig(GConfig.Language, 41251 + state.difficulty).value ?? "勇者试炼"
+            ? ProjectConfigStore.instance.requireConfig(GlobalConfig.Language, 41251 + state.difficulty).value ?? "勇者试炼"
             : "勇者试炼";
         this.supportButton!.interactable = ready && free;
         this.shopButton!.interactable = ready;
@@ -222,7 +222,7 @@ export class TrialView extends BaseView<TrialViewArgs> {
     /** 初次进入先显示三个难度；取消后仍通过应用路由返回副本大厅。 */
     private chooseDifficulty(): void {
         this.choosing = true;
-        void UIManager.instance.openChild(this, TrialDifficultyView, {
+        void GlobalUI.instance.openChild(this, TrialDifficultyView, {
             cancel: () => this.args?.backToHall(),
         }).catch(() => {
             this.choosing = false;
@@ -231,23 +231,23 @@ export class TrialView extends BaseView<TrialViewArgs> {
 
     /** 根据服务器节点显示守军或宝箱，未遇见的敌人不能参与预览。 */
     private openStage(stageId: number): void {
-        void UIManager.instance.openChild(this, TrialStageView, {
+        void GlobalUI.instance.openChild(this, TrialStageView, {
             stageId,
             formation: () => this.openFormation(stageId),
-        }).catch(() => { /* UIManager 负责开窗错误反馈。 */ });
+        }).catch(() => { /* GlobalUI 负责开窗错误反馈。 */ });
     }
 
     /** 复用正式阵容窗，保存试炼独立阵型并以同一个可战节点发起挑战。 */
     private openFormation(stageId: number): void {
         const controller = TrialController.instance;
         controller.loadAssistance();
-        void UIManager.instance.openChild(this, FormationView, {
+        void GlobalUI.instance.openChild(this, FormationView, {
             title: "勇者试炼出阵",
             closeAfterSave: true,
             formation: {
                 read: () => this.readFormation(),
                 save: (draft, done) => controller.saveFormation(draft, done),
-                watch: changed => EventDispatcher.instance.on(TrialEvent.Updated, this, changed),
+                watch: changed => GlobalEvent.instance.on(TrialEvent.Updated, this, changed),
                 additionalHeroes: () => TrialModel.instance.assistance?.selected.map(row => ({
                     id: row.heroId, templateId: row.templateId, level: row.level, star: row.star,
                 })) ?? [],
@@ -259,7 +259,7 @@ export class TrialView extends BaseView<TrialViewArgs> {
                     controller.act("fight", { choice: stageId });
                 }
             },
-        }).catch(() => { /* UIManager 负责开窗错误反馈。 */ });
+        }).catch(() => { /* GlobalUI 负责开窗错误反馈。 */ });
     }
 
     /** 使用角色已解锁的阵型定义，站位和版本只从试炼服务器进度读取。 */
@@ -290,22 +290,22 @@ export class TrialView extends BaseView<TrialViewArgs> {
 
     /** 显示旧版正式帮助；缺少语言配置时沿用该玩法已验证规则。 */
     private rules(): void {
-        const config = GameConfig.instance;
-        const title = config.getConfig(GConfig.Language, 42022)?.value ?? "勇者试炼";
-        const message = config.getConfig(GConfig.Language, 42023)?.value
+        const config = ProjectConfigStore.instance;
+        const title = config.getConfig(GlobalConfig.Language, 42022)?.value ?? "勇者试炼";
+        const message = config.getConfig(GlobalConfig.Language, 42023)?.value
             ?? "每日 0 点刷新。每天可选一次难度，逐关挑战并领取宝箱。双方英雄的剩余生命带入下一场。";
-        void UIManager.instance.openChild(this, RulesView, { title, message: message.replace(/\\n/g, "\n") })
+        void GlobalUI.instance.openChild(this, RulesView, { title, message: message.replace(/\\n/g, "\n") })
             .catch(() => { /* 统一反馈。 */ });
     }
 
     /** 打开独立好友助战弹窗。 */
     private support(): void {
-        void UIManager.instance.openChild(this, TrialSupportView, undefined).catch(() => { /* 统一反馈。 */ });
+        void GlobalUI.instance.openChild(this, TrialSupportView, undefined).catch(() => { /* 统一反馈。 */ });
     }
 
     /** 进入已结算的正式战场，战报失败时仍以冻结胜负展示结果。 */
     private playBattle(battle: TrialBattle, bytes: Uint8Array): void {
-        UIManager.instance.closeChildren(this);
+        GlobalUI.instance.closeChildren(this);
         this.activeBattleId = battle.battleId;
         this.displayedBattleId = battle.battleId;
         this.map!.node.active = false;
@@ -323,7 +323,7 @@ export class TrialView extends BaseView<TrialViewArgs> {
             }
         }, error => {
             if (current()) {
-                GameLog.shared.classified("MODULE", "warn", "TrialView", `试炼关卡 ${battle.node} 战报播放失败：${String(error)}`);
+                GlobalLog.shared.classified("MODULE", "warn", "TrialView", `试炼关卡 ${battle.node} 战报播放失败：${String(error)}`);
                 void this.settle(battle, bytes);
             }
         });
@@ -339,7 +339,7 @@ export class TrialView extends BaseView<TrialViewArgs> {
         try {
             const { units, names } = BattleReplayUtils.parse(bytes);
             const rewards = TrialModel.instance.battleRewards(battle.battleId);
-            await UIManager.instance.openChild(this, ChapterEndView, {
+            await GlobalUI.instance.openChild(this, ChapterEndView, {
                 units, names, rewards, won: battle.won, settledBattle: true,
                 notice: rewards.length ? "本次获得" : "战报已保存",
                 onClosed: close,

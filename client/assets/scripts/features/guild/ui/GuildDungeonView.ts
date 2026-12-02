@@ -5,17 +5,17 @@
 import type { GuildDungeonPlaybackData } from "../data/GuildModelData";
 import type { GuildDungeonRankingMode, GuildDungeonViewArgs } from "../data/GuildViewData";
 import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
-import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
-import { GameLog } from "../../../core/GameLog";
-import { ServerClock } from "../../../core/ServerClock";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
-import { ResManager } from "../../../framework/assets/ResManager";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import type { GuildDungeonReward, GuildDungeonState } from "../../../platform/Protocol";
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
+import { GlobalLog } from "../../../kernel/core/GlobalLog";
+import { GlobalClock } from "../../../kernel/core/GlobalClock";
+import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import type { GuildDungeonReward, GuildDungeonState } from "../../../game/protocol/Protocol";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemView } from "../../bag/ui/BagItemView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
@@ -183,7 +183,7 @@ export class GuildDungeonView extends BaseView<GuildDungeonViewArgs> {
     /** 上海午夜后按日界标记补读一次，刷新失败时由玩家发起重试。 */
     private refreshAfterReset(): void {
         const boundary = GuildDungeonModel.instance.state?.resetAtSeconds;
-        const now = ServerClock.instance.nowSeconds();
+        const now = GlobalClock.instance.nowSeconds();
         if (boundary && now !== null && now >= boundary && this.refreshedBoundary !== boundary
             && !GuildDungeonController.instance.busy) {
             this.refreshedBoundary = boundary;
@@ -213,7 +213,7 @@ export class GuildDungeonView extends BaseView<GuildDungeonViewArgs> {
         const controller = GuildDungeonController.instance;
         const snapshot = model.state;
         const state = snapshot?.guildId === this.args?.guildId ? snapshot : null;
-        const now = ServerClock.instance.nowSeconds();
+        const now = GlobalClock.instance.nowSeconds();
         const valid = !!state && now !== null && now < state.resetAtSeconds;
         this.renderBoss(state?.boss);
         this.renderStages(state?.stages ?? []);
@@ -249,8 +249,8 @@ export class GuildDungeonView extends BaseView<GuildDungeonViewArgs> {
         this.portraitTemplate = template;
         this.fallbackPortrait!.active = template > 0;
         const source = GameAssetPathUtils.head(template) ?? face?.icon ?? null;
-        ResManager.setSprite(this.portrait!.node, source);
-        ResManager.setSprite(this.healthPortrait!.node, source);
+        GlobalRes.setSprite(this.portrait!.node, source);
+        GlobalRes.setSprite(this.healthPortrait!.node, source);
         if (template > 0) {
             this.bossActor = BattleSpineService.instance.mountBattleSpine(this.bossActorHost!, String(template),
                 () => { /* 保留已加载的首领头像，骨骼缺失由共用服务记录。 */ }, {
@@ -289,7 +289,7 @@ export class GuildDungeonView extends BaseView<GuildDungeonViewArgs> {
             this.stageCurrentMarkers[index].active = stage.status === "CURRENT";
             this.stageClears[index].active = stage.status === "CLEARED";
             const source = GameAssetPathUtils.head(stage.templateId) ?? HeroCatalog.find(stage.templateId)?.icon ?? null;
-            ResManager.setSprite(this.stagePortraits[index].node, source);
+            GlobalRes.setSprite(this.stagePortraits[index].node, source);
         }
     }
 
@@ -310,20 +310,20 @@ export class GuildDungeonView extends BaseView<GuildDungeonViewArgs> {
 
     /** 物品图标点击转到共用描述窗口。 */
     private inspectReward(reward: GuildDungeonReward): void {
-        void UIManager.instance.openChild(this, BagInfoView, {
+        void GlobalUI.instance.openChild(this, BagInfoView, {
             source: "description", face: BagItemCatalog.face(reward.itemId, reward.quantity),
-        }).catch(() => { /* 由 UIManager 统一反馈开窗异常。 */ });
+        }).catch(() => { /* 由 GlobalUI 统一反馈开窗异常。 */ });
     }
 
     /** 打开当前首领奖励表或伤害详细榜。 */
     private openRanking(mode: GuildDungeonRankingMode): void {
-        void UIManager.instance.openChild(this, GuildDungeonRankingView, { mode })
-            .catch(() => { /* 由 UIManager 统一反馈开窗异常。 */ });
+        void GlobalUI.instance.openChild(this, GuildDungeonRankingView, { mode })
+            .catch(() => { /* 由 GlobalUI 统一反馈开窗异常。 */ });
     }
 
     /** 展示每日次数和击杀奖励的玩法规则。 */
     private openRules(): void {
-        void UIManager.instance.openChild(this, RulesView, {
+        void GlobalUI.instance.openChild(this, RulesView, {
             title: "公会副本规则",
             message: [
                 "1. 每次挑战可获得公会贡献和金币。",
@@ -331,7 +331,7 @@ export class GuildDungeonView extends BaseView<GuildDungeonViewArgs> {
                 "3. 击杀首领可获得击杀奖励。",
                 "4. 首领击杀后，按公会成员实际伤害排名发放奖励。重复击杀同一首领时，击杀和排名奖励只发一次。",
             ].join("\n"),
-        }).catch(() => { /* 由 UIManager 统一反馈开窗异常。 */ });
+        }).catch(() => { /* 由 GlobalUI 统一反馈开窗异常。 */ });
     }
 
     /** 有次数时每次都先确认独立阵容，免费用完后才询问是否购买。 */
@@ -349,7 +349,7 @@ export class GuildDungeonView extends BaseView<GuildDungeonViewArgs> {
         if (state.guildId !== this.args?.guildId || !state.challengeOpen) {
             return;
         }
-        const now = ServerClock.instance.nowSeconds();
+        const now = GlobalClock.instance.nowSeconds();
         if (now === null || now >= state.resetAtSeconds) {
             controller.refreshVisible();
             return;
@@ -364,10 +364,10 @@ export class GuildDungeonView extends BaseView<GuildDungeonViewArgs> {
     /** 只使用本次服务端报价，扣费确认后才打开布阵。 */
     private confirmPurchase(state: GuildDungeonState): void {
         if (!state.remainingPurchases || !state.nextPurchaseDiamonds) {
-            UIManager.instance.toast("今天挑战次数已达到上限");
+            GlobalUI.instance.toast("今天挑战次数已达到上限");
             return;
         }
-        void UIManager.instance.openChild(this, ConfirmView, {
+        void GlobalUI.instance.openChild(this, ConfirmView, {
             title: "购买次数",
             message: `是否使用 ${state.nextPurchaseDiamonds} 钻石购买 1 次挑战机会？`,
             onConfirm: () => GuildDungeonController.instance.purchaseAttempt(state, current => {
@@ -375,26 +375,26 @@ export class GuildDungeonView extends BaseView<GuildDungeonViewArgs> {
                     this.editFormation(current.boss.id);
                 }
             }),
-        }).catch(() => { /* 由 UIManager 统一反馈开窗异常。 */ });
+        }).catch(() => { /* 由 GlobalUI 统一反馈开窗异常。 */ });
     }
 
     /** 复用独立阵容编辑器，保存后的首领由控制器再次校验。 */
     private editFormation(bossId: number): void {
         const controller = GuildDungeonController.instance;
-        void UIManager.instance.openChild(this, FormationView, {
+        void GlobalUI.instance.openChild(this, FormationView, {
             title: "公会副本布阵",
             closeAfterSave: true,
             formation: {
                 read: () => this.readFormation(),
                 save: (draft, done) => controller.saveFormation(draft, done),
-                watch: changed => EventDispatcher.instance.on(GuildEvent.DungeonUpdated, this, changed),
+                watch: changed => GlobalEvent.instance.on(GuildEvent.DungeonUpdated, this, changed),
             },
             complete: confirmed => {
                 if (confirmed && this.opened) {
                     controller.challenge(bossId);
                 }
             },
-        }).catch(() => { /* 开窗失败由 UIManager 统一反馈。 */ });
+        }).catch(() => { /* 开窗失败由 GlobalUI 统一反馈。 */ });
     }
 
     /** 阵型开放和名册来自统一快照，版本和站位始终取自公会副本。 */
@@ -419,7 +419,7 @@ export class GuildDungeonView extends BaseView<GuildDungeonViewArgs> {
     private play(playback: GuildDungeonPlaybackData): void {
         const { receipt, bytes } = playback;
         this.activeBattleId = receipt.battleId;
-        UIManager.instance.closeChildren(this);
+        GlobalUI.instance.closeChildren(this);
         this.panel!.node.active = false;
         this.battleBackground!.node.active = true;
         this.battleHost!.active = true;
@@ -427,7 +427,7 @@ export class GuildDungeonView extends BaseView<GuildDungeonViewArgs> {
         const completed = async () => this.showResult(playback);
         const playbackFailed = (error: unknown) => {
             if (isCurrent()) {
-                GameLog.shared.classified("MODULE", "warn", "GuildDungeonView", "战报播放失败：" + String(error));
+                GlobalLog.shared.classified("MODULE", "warn", "GuildDungeonView", "战报播放失败：" + String(error));
                 void completed();
             }
         };
@@ -455,7 +455,7 @@ export class GuildDungeonView extends BaseView<GuildDungeonViewArgs> {
                 this.render();
             }
         };
-        void UIManager.instance.openChild(this, ChapterEndView, {
+        void GlobalUI.instance.openChild(this, ChapterEndView, {
             units,
             names,
             rewards: receipt.rewards,

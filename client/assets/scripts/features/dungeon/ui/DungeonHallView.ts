@@ -2,14 +2,14 @@
 import type { AccountState } from "../../account/data/AccountModelData";
 import type { DungeonHallArgs, DungeonHallCardData } from "../data/DungeonViewData";
 import { _decorator, Node, SpriteFrame, UITransform } from "cc";
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig } from "../../../config/GConfig";
-import { EntryGateUtils } from "../../../config/EntryGateUtils";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
+import { EntryGateUtils } from "../../../game/config/EntryGateUtils";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import type { AccountModel } from "../../account/AccountModel";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
@@ -74,14 +74,14 @@ export class DungeonHallView extends BaseView<DungeonHallArgs> {
         if (!level || level === this.shownLevel) {
             return;
         }
-        const config = GameConfig.instance;
+        const config = ProjectConfigStore.instance;
         const { rows } = config.getFileByPath("config/gamerewardshow") as { rows: readonly DungeonRewardPreview[] };
-        const lockTemplate = config.requireConfig(GConfig.Language, 47032).value;
+        const lockTemplate = config.requireConfig(GlobalConfig.Language, 47032).value;
         if (!lockTemplate) {
             throw new Error("副本大厅缺少等级开启文案");
         }
         const cards: DungeonHallCardData[] = entries.map((entry, index) => {
-            const gate = config.requireConfig(GConfig.OpenCondition, entry.gate);
+            const gate = config.requireConfig(GlobalConfig.OpenCondition, entry.gate);
             const open = EntryGateUtils.isEntryOpen(gate, level, 0);
             const preview = rows.find(row => row.game_type === 1 && row.game_id === entry.game);
             if (!preview?.reward_show) {
@@ -94,7 +94,7 @@ export class DungeonHallView extends BaseView<DungeonHallArgs> {
             return {
                 art: (open ? this._openArts : this._lockedArts)[index],
                 title: gate.name,
-                description: config.requireConfig(GConfig.Language, entry.description).value ?? "",
+                description: config.requireConfig(GlobalConfig.Language, entry.description).value ?? "",
                 lockText: open ? "" : lockTemplate.replace("%s", String(gate.level)),
                 reminderPath: open && entry.gate === "main_mission" ? GameRedDotKey.DAILY_DUNGEON : undefined,
                 rewards,
@@ -132,7 +132,7 @@ export class DungeonHallView extends BaseView<DungeonHallArgs> {
     /** 打开配置产物说明；旧表填 0 表示只预览种类，不能当作实际发放数量。 */
     private openReward(itemId: number, quantity: number): void {
         const face = BagItemCatalog.face(itemId, quantity);
-        void UIManager.instance.openChild(this, BagInfoView, {
+        void GlobalUI.instance.openChild(this, BagInfoView, {
             source: "description",
             face: quantity > 0 ? face : { ...face, typeLine: "副本产物" },
         }).catch(() => {

@@ -29,7 +29,7 @@ class PreviewServer(ThreadingHTTPServer):
 def read_build(directory):
     try:
         build = json.loads((directory / "mxzg-build.json").read_text(encoding="utf-8-sig"))
-        if not isinstance(build, dict) or build["application"] != "mxzg-remake-h5" or build["entryScene"] != "db://assets/scenes/Remake.scene":
+        if not isinstance(build, dict) or build["application"] != "mxzg-remake-h5" or build["entryScene"] != "db://assets/scenes/MainScene.scene":
             raise ValueError("Unexpected build identity or entry scene")
         if not (directory / "index.html").is_file():
             raise ValueError("index.html is missing")

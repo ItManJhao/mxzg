@@ -2,13 +2,13 @@
  * 勇者试炼兑换协议入口。维护一次在途报价或购买、恢复原购买编号并通知界面。
  * 物品与余额由统一资产快照更新，实发资料交应用奖励绑定。
  */
-import { RequestIdUtils } from "../../core/RequestIdUtils";
-import { BaseController } from "../../framework/BaseController";
-import { SerialRequestGate } from "../../framework/SerialRequestGate";
-import { UIManager } from "../../framework/ui/UIManager";
-import { SocketFailure } from "../../platform/GameSocketClient";
-import { Protocol, type ProtocolName, type TrialShopBuy, type TrialShopReceipt, type TrialShopState } from "../../platform/Protocol";
-import { ProtocolRouter } from "../../platform/ProtocolRouter";
+import { RequestIdUtils } from "../../kernel/core/RequestIdUtils";
+import { BaseController } from "../../kernel/framework/BaseController";
+import { SerialRequestGate } from "../../kernel/framework/SerialRequestGate";
+import { GlobalUI } from "../../kernel/framework/ui/GlobalUI";
+import { SocketFailure } from "../../kernel/network/GlobalSocket";
+import { Protocol, type ProtocolName, type TrialShopBuy, type TrialShopReceipt, type TrialShopState } from "../../game/protocol/Protocol";
+import { ProtocolRouter } from "../../game/protocol/ProtocolRouter";
 import type { AccountOperations } from "../account/AccountOperations";
 import type { RewardBinding } from "../reward/RewardBinding";
 import { TrialShopModel } from "./TrialShopModel";
@@ -131,7 +131,7 @@ export class TrialShopController extends BaseController {
         this.requests.fail(command !== null, interrupted);
         this.emit(TrialEvent.ShopUpdated, undefined);
         if (!interrupted && (this.visible || command)) {
-            UIManager.instance.toast(error instanceof Error ? error.message : "试炼商店请求失败");
+            GlobalUI.instance.toast(error instanceof Error ? error.message : "试炼商店请求失败");
             if (command && this.visible) {
                 this.refreshVisible();
             }

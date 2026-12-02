@@ -2,16 +2,16 @@
 import type { TowerFloorData, TowerReward, TowerState } from "../data/TowerModelData";
 import type { TowerFloorStatus } from "../data/TowerViewData";
 import { _decorator, AudioSource, Button, Label, Node, UITransform, Vec2 } from "cc";
-import { AudioPreferences } from "../../../config/AudioPreferences";
-import { ServerClock } from "../../../core/ServerClock";
-import { ResManager } from "../../../framework/assets/ResManager";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { UiKitUtils } from "../../../framework/ui/UiKitUtils";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
+import { AudioPreferences } from "../../../game/config/AudioPreferences";
+import { GlobalClock } from "../../../kernel/core/GlobalClock";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { GlobalUiUtils } from "../../../kernel/framework/ui/GlobalUiUtils";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { SettledBattlePlayback } from "../../battle/ui/SettledBattlePlayback";
@@ -224,9 +224,9 @@ export class TowerView extends BaseView {
             const reward = this.visibleRewards[index];
             const face = reward ? BagItemCatalog.face(reward.itemId, reward.quantity) : null;
             button.node.active = !!face;
-            ResManager.setSprite(this.rewardFrames[index], face?.frame ?? null);
-            ResManager.setSprite(this.rewardIcons[index], face ? [face.icon, face.fallback] : null);
-            this.rewardQuantities[index].string = reward ? UiKitUtils.formatAmount(reward.quantity) : "";
+            GlobalRes.setSprite(this.rewardFrames[index], face?.frame ?? null);
+            GlobalRes.setSprite(this.rewardIcons[index], face ? [face.icon, face.fallback] : null);
+            this.rewardQuantities[index].string = reward ? GlobalUiUtils.formatAmount(reward.quantity) : "";
         });
     }
 
@@ -237,7 +237,7 @@ export class TowerView extends BaseView {
             return;
         }
         const face = BagItemCatalog.face(reward.itemId, reward.quantity);
-        void UIManager.instance.openChild(this, BagInfoView, { source: "description", face })
+        void GlobalUI.instance.openChild(this, BagInfoView, { source: "description", face })
             .catch(() => { /* 由页面管理器反馈加载异常。 */ });
     }
 
@@ -259,7 +259,7 @@ export class TowerView extends BaseView {
         if (!state || TowerController.instance.busy || this.playback?.active) {
             return;
         }
-        const now = ServerClock.instance.nowSeconds();
+        const now = GlobalClock.instance.nowSeconds();
         const due = [state.nextEnergyAtSeconds, state.sweepResetAtSeconds]
             .find(time => time > 0 && now !== null && time <= now && time !== this.checkedTime);
         if (due !== undefined) {
@@ -274,7 +274,7 @@ export class TowerView extends BaseView {
             this.energyLabel!.string = "幻境钥匙 —";
             return;
         }
-        const now = ServerClock.instance.nowSeconds();
+        const now = GlobalClock.instance.nowSeconds();
         const left = state.nextEnergyAtSeconds > 0 && now !== null ? Math.max(0, state.nextEnergyAtSeconds - now) : null;
         const countdown = left === null ? "" : `　${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")} 恢复`;
         this.energyLabel!.string = `幻境钥匙 ${state.energy}/${state.maxEnergy}${countdown}`;
@@ -282,7 +282,7 @@ export class TowerView extends BaseView {
 
     /** 在独立详情窗查看守军与奖励，当前可挑战层才能前往出阵。 */
     private inspectFloor(floor: TowerFloorData): void {
-        void UIManager.instance.openChild(this, TowerFloorDetailView, {
+        void GlobalUI.instance.openChild(this, TowerFloorDetailView, {
             floor,
             canChallenge: () => {
                 const state = TowerModel.instance.state;
@@ -307,7 +307,7 @@ export class TowerView extends BaseView {
             `3. 每 ${interval} 恢复 1 把钥匙，上限 ${state.maxEnergy} 把。`,
             `4. 可扫荡当前最高已通关层，每日最多 ${state.sweepLimit} 次。`,
         ].join("\n");
-        void UIManager.instance.openChild(this, RulesView, { title: "幻境之塔", message })
+        void GlobalUI.instance.openChild(this, RulesView, { title: "幻境之塔", message })
             .catch(() => { /* 由页面管理器反馈加载异常。 */ });
     }
 
@@ -328,7 +328,7 @@ export class TowerView extends BaseView {
                 version: state.formationVersion, formationId: state.formationId, slots: state.slots,
             };
         };
-        void UIManager.instance.openChild(this, FormationView, {
+        void GlobalUI.instance.openChild(this, FormationView, {
             title: "幻境之塔出阵",
             formation: { read: source, save: (draft, done) => controller.saveFormation(draft, done) },
             complete: confirmed => {
@@ -342,11 +342,11 @@ export class TowerView extends BaseView {
     /** 明示扫荡的最高通关层和服务端报价，确认后带原报价提交。 */
     private confirmSweep(state: TowerState): void {
         if (state.sweeps >= state.sweepLimit) {
-            UIManager.instance.toast("今日扫荡次数已用完");
+            GlobalUI.instance.toast("今日扫荡次数已用完");
             return;
         }
         const quote = state.nextSweepCostDiamonds;
-        void UIManager.instance.openChild(this, ConfirmView, {
+        void GlobalUI.instance.openChild(this, ConfirmView, {
             title: "幻境扫荡",
             message: `${quote > 0 ? `消耗 ${quote} 钻石` : "使用一次免费次数"}扫荡第 ${state.highestCleared} 层？`,
             onConfirm: () => TowerController.instance.sweep(state.highestCleared, quote),
@@ -355,7 +355,7 @@ export class TowerView extends BaseView {
 
     /** 打开塔页所属的层数奖励列表，关闭塔时一起回收。 */
     private showMilestone(): void {
-        void UIManager.instance.openChild(this, TowerMilestoneView, { jump: target => this.focusFloor(target) })
+        void GlobalUI.instance.openChild(this, TowerMilestoneView, { jump: target => this.focusFloor(target) })
             .catch(() => { /* 由页面管理器反馈加载异常。 */ });
     }
 

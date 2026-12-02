@@ -5,7 +5,7 @@
 import { _decorator, Component, Label, Node, Sprite, SpriteFrame } from "cc";
 import { HeroIconCellView } from "../../hero/ui/HeroIconCellView";
 import { HeroCatalog } from "../../hero/utils/HeroCatalog";
-import type { GuildWarRoadMember } from "../../../platform/Protocol";
+import type { GuildWarRoadMember } from "../../../game/protocol/Protocol";
 
 const { ccclass, property } = _decorator;
 

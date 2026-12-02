@@ -1,6 +1,6 @@
 /** 账号与角色唯一只读状态：凭证由 AccountController 持有，RoleController 提交权威角色，订阅者刷新界面。 */
 import type { AccountState } from "./data/AccountModelData";
-import { EventDispatcher } from "../../framework/EventDispatcher";
+import { GlobalEvent } from "../../kernel/framework/GlobalEvent";
 
 /** The account feature's single source of UI data. Tokens never enter view state. */
 export class AccountModel {
@@ -30,7 +30,7 @@ export class AccountModel {
                 } : {}),
             }) : null,
         });
-        EventDispatcher.publishNotification(this.notify);
+        GlobalEvent.publishNotification(this.notify);
     }
 
     private notify = (): void => {

@@ -6,17 +6,17 @@ import type { ISpineActor } from "../../battle/data/BattleViewData";
 import type { HeroSkillFaceData } from "../../hero/data/HeroUtilityData";
 import type { RainbowChallengeArgs } from "../data/RainbowViewData";
 import { _decorator, Button, Label, Node, Sprite, SpriteFrame, UITransform } from "cc";
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig } from "../../../config/GConfig";
-import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
-import { ResManager } from "../../../framework/assets/ResManager";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
-import type { RainbowSeat } from "../../../platform/Protocol";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
+import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
+import type { RainbowSeat } from "../../../game/protocol/Protocol";
 import { RolePortraitUtils } from "../../account/utils/RolePortraitUtils";
 import { HeroSkillView } from "../../hero/ui/HeroSkillView";
 import { RainbowController } from "../RainbowController";
@@ -115,7 +115,7 @@ export class RainbowChallengeView extends BaseView<RainbowChallengeArgs> {
         this.skillButtons.forEach((button, index) => {
             this.ownListener(RainbowPresentationUtils.bindButton(button, () => this.openSkill(index)));
         });
-        this.ownListener(EventDispatcher.instance.on(RainbowEvent.Updated, this, this.paint));
+        this.ownListener(GlobalEvent.instance.on(RainbowEvent.Updated, this, this.paint));
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node,
             () => RainbowPresentationUtils.fitPanel(this.node, this.panel!)));
         this.selectEvolution(1);
@@ -209,7 +209,7 @@ export class RainbowChallengeView extends BaseView<RainbowChallengeArgs> {
             button.node.active = !!skill;
             if (skill) {
                 this.skillLevels[index].string = String(skill.level);
-                ResManager.setSprite(this.iconSprites[index].node, GameAssetPathUtils.skill(skill.id));
+                GlobalRes.setSprite(this.iconSprites[index].node, GameAssetPathUtils.skill(skill.id));
             }
         });
     }
@@ -220,19 +220,19 @@ export class RainbowChallengeView extends BaseView<RainbowChallengeArgs> {
         if (!skill) {
             return;
         }
-        const config = GameConfig.instance;
-        const row = config.getConfig(GConfig.HeroSkill).find(item => item.type === skill.id && item.level === skill.level);
-        const name = row && config.getConfig(GConfig.Language, row.lan_name)?.value;
-        const description = row && config.getConfig(GConfig.Language, row.lan_describe)?.value;
+        const config = ProjectConfigStore.instance;
+        const row = config.getConfig(GlobalConfig.HeroSkill).find(item => item.type === skill.id && item.level === skill.level);
+        const name = row && config.getConfig(GlobalConfig.Language, row.lan_name)?.value;
+        const description = row && config.getConfig(GlobalConfig.Language, row.lan_describe)?.value;
         if (!name || !description) {
-            UIManager.instance.toast("该技能说明暂不可用");
+            GlobalUI.instance.toast("该技能说明暂不可用");
             return;
         }
         const face: HeroSkillFaceData = {
             slot: 0, id: skill.id, level: skill.level, available: true, unlockStage: null,
             name, description, icon: GameAssetPathUtils.skill(skill.id),
         };
-        void UIManager.instance.openChild(this, HeroSkillView, { slot: 0, readonlyFace: face })
+        void GlobalUI.instance.openChild(this, HeroSkillView, { slot: 0, readonlyFace: face })
             .catch(() => { /* 失败由统一开窗入口反馈。 */ });
     }
 
@@ -249,16 +249,16 @@ export class RainbowChallengeView extends BaseView<RainbowChallengeArgs> {
             return;
         }
         if (!state.arenaRank || state.arenaRank > seat.requiredRank) {
-            UIManager.instance.toast(RainbowPresentationUtils.language(54305).replace("%s", String(seat.requiredRank)));
+            GlobalUI.instance.toast(RainbowPresentationUtils.language(54305).replace("%s", String(seat.requiredRank)));
             return;
         }
         const remaining = RainbowPresentationUtils.remaining(state.cooldownUntil);
         if (remaining === null) {
-            UIManager.instance.toast("正在同步圣殿状态");
+            GlobalUI.instance.toast("正在同步圣殿状态");
             return;
         }
         if (remaining > 0) {
-            UIManager.instance.toast(RainbowPresentationUtils.language(54306)
+            GlobalUI.instance.toast(RainbowPresentationUtils.language(54306)
                 .replace("%s", RainbowPresentationUtils.countdown(remaining)));
             return;
         }

@@ -12,11 +12,11 @@
 | 战斗测试 | `GmBattleView` 选择前三关，使用当前保存阵容，只试战、不推进主线或发奖 |
 | 角色与时间 | `GmToolsView` 设置当前角色等级和主线挑战关卡，读取、设置或恢复开发服务器时间 |
 
-英雄和道具共用一份发放表单 Prefab，通过类别参数区分，不在总菜单拼装列表。`GmOptionCellView` 由 SuperScroll 复用。各窗口使用现有美术与 UIManager 共享模态，关闭子窗返回菜单；关闭总入口会清理发放、试战子窗和正在加载的窗口。节点使用英文名，展示文字及手写代码注释使用中文。
+英雄和道具共用一份发放表单 Prefab，通过类别参数区分，不在总菜单拼装列表。`GmOptionCellView` 由 SuperScroll 复用。各窗口使用现有美术与 GlobalUI 共享模态，关闭子窗返回菜单；关闭总入口会清理发放、试战子窗和正在加载的窗口。节点使用英文名，展示文字及手写代码注释使用中文。
 
 ## 技能演示的自动目录
 
-技能台仍从F9总菜单进入，英雄和技能列表直接读取登录后已安装的GameConfig。页面不再登记“哪些英雄完成了”的手工映射：每次打开，Creator项目扩展自动扫描backend/target中的真实BattleReplay二进制，按实际skill.begin匹配英雄、技能与精确等级，客户端再完整校验战报与当前动作。相关开发测试生成新的PB后，下次打开即自动纳入；不用修改技能台。被动没有真实出手记录时明确显示“需触发场景”，不伪造施法动画。“有演示”表示存在当前可解析样本，不表示完整规则、全部资源或视觉已验收。
+技能台仍从F9总菜单进入，英雄和技能列表直接读取登录后已安装的ProjectConfigStore。页面不再登记“哪些英雄完成了”的手工映射：每次打开，Creator项目扩展自动扫描backend/target中的真实BattleReplay二进制，按实际skill.begin匹配英雄、技能与精确等级，客户端再完整校验战报与当前动作。相关开发测试生成新的PB后，下次打开即自动纳入；不用修改技能台。被动没有真实出手记录时明确显示“需触发场景”，不伪造施法动画。“有演示”表示存在当前可解析样本，不表示完整规则、全部资源或视觉已验收。
 
 从旧版首次更新到扩展1.8.1后需完整退出并重开Creator一次：其扩展重载会复用原Package对象，不能保证读取这次新增的main入口。此后资源宿主随项目启用自动监听127.0.0.1:19091，卸载时只关闭自己的server；不再要求手动运行临时服务。端口已被其他进程占用时只提示原因，不抢占进程。目录未就绪可点播放按钮重新检测；单份坏战报会在开发日志说明并排除，不导致全部技能窗打不开。
 
@@ -60,7 +60,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'G:\work\FsGame\Project\
 ## 操作与协议
 
 1. 用「个人空间」挂牌手势或 Creator F9 打开总菜单。进入英雄或道具窗口后，可按名称或配置 ID 搜索，列表最多显示 100 条。点选后填写数量。
-2. `GmGrantView` 转交 `GmController`，应用注入当前会话的调用能力，经 `GameSocketClient` 发送 `Protocol.GM_GRANT`。
+2. `GmGrantView` 转交 `GmController`，应用注入当前会话的调用能力，经 `GlobalSocket` 发送 `Protocol.GM_GRANT`。
 3. `protocol/game.proto` 定义 `gm.status` 的 `GmStatus`，及 `gm.grant` 的 `GmGrant` / `GmResult`。全程 WebSocket + Protobuf，不增加业务 HTTP。
 4. 服务端核验身份、开关、配置及数量，在当前角色行锁下写资产与 `game_gm_grant` 回执（V11），提交后通过 `state.changed` 同步。
 5. 应用校验整包版本，角色、英雄、背包 Controller 更新唯一 Model，View 收事件刷新。GM 不直接改客户端资产。
@@ -88,9 +88,9 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'G:\work\FsGame\Project\
 
 ### 统一操作反馈
 
-发放成功、服务端拒绝、开关查询失败和试战失败均走 `UIManager.toast → ToastManager`，窗口底部只保留使用限制与当前准备状态。错误提示保留具体原因，不能把服务端拒绝显示成“连接请求失败”或假成功。
+发放成功、服务端拒绝、开关查询失败和试战失败均走 `GlobalUI.toast → GlobalToast`，窗口底部只保留使用限制与当前准备状态。错误提示保留具体原因，不能把服务端拒绝显示成“连接请求失败”或假成功。
 
-`ToastManager` 复用 `Remake.scene` 已有的 ApplicationNotice 面板与 Label，不动态创建另一套提示节点。提示按顺序淡入、上浮、淡出；含当前最多八条，当前和队列同文去重，满时保留当前与最新七条。长中文保留场景宽度并换行撑高背景；应用每帧 `update(dt)` 推进，不额外创建定时器。换号 `clear()` 清除旧提示后仍可继续显示，应用结束 `dispose()` 终止并忽略迟到结果。
+`GlobalToast` 复用 `MainScene.scene` 的三个 ApplicationNotice 提示槽。每条反馈独立淡入、上浮并淡出，三个槽同时播放，满槽后按到达顺序排队，同文案分别播放。长中文保留场景宽度并换行撑高背景；应用每帧 `update(dt)` 推进，不额外创建定时器。换号 `clear()` 清除旧提示后仍可继续显示，应用结束 `dispose()` 终止并忽略迟到结果。
 
 ## 验证入口
 
@@ -110,4 +110,4 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'G:\work\FsGame\Project\
 
 刷新 Creator 不会替换已运行的 Java 后端。收到 UNKNOWN_MESSAGE 时，前端提示“服务端不支持此协议，请更新并重启后端”；应重启到包含 GM 的代码。2026-11-04 日常后端已以 MXZG_GM_ENABLED=true 启动并通过真实 gm.status 查询；该记录仅代表2026-11-04当时的进程，不代表当前开启；本机现已改为配置默认开启，重启按当前配置读取；历史临时变量说明不能覆盖本页当前设置。
 
-本批实际从F9进入目录，自动识别47个精确技能等级，并播放玛蒙101020021一级原战报、返回及关闭。开发目录排除了13份不符合当前场景约定的历史/规则夹具，按原GameLog去重记录；没有将它们冒充可演示。自动启动、开场与导航证据见本批记录。
+本批实际从F9进入目录，自动识别47个精确技能等级，并播放玛蒙101020021一级原战报、返回及关闭。开发目录排除了13份不符合当前场景约定的历史/规则夹具，按原GlobalLog去重记录；没有将它们冒充可演示。自动启动、开场与导航证据见本批记录。

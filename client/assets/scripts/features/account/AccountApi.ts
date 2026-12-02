@@ -2,14 +2,14 @@
  * 不持有玩家状态，不从普通库存或历史奖励回执反推当前冒险点。 */
 import type { RoleBasicsData, RoleProfile, TavernPointState } from "./data/AccountModelData";
 import type { AccountRoute, AccountSession, IAccountGateway, LoginResult } from "./data/AccountRuntimeData";
-import type { GameFrame } from "../../platform/GameProtocolCodecUtils";
-import { SocketFailure, type GameSocketClient } from "../../platform/GameSocketClient";
+import type { GameFrame } from "../../game/protocol/GameProtocolCodecUtils";
+import { SocketFailure, type GlobalSocket } from "../../kernel/network/GlobalSocket";
 
 /** WebSocket 账号入口：登录回包包含统一初始化，角色与背包由应用协调提交。 */
 export class AccountApi implements IAccountGateway {
     /** @param socket 应用注入的唯一长连接，用于登录、鉴权和首包。
      * @param resolveSocketUrl 从已校验的最新目录取得个人服地址，返回 undefined 表示共享服。 */
-    constructor(private readonly socket: GameSocketClient,
+    constructor(private readonly socket: GlobalSocket,
         private readonly resolveSocketUrl?: (serverId: string) => string | undefined) {
     }
 

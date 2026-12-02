@@ -4,17 +4,17 @@
  */
 import type { DreamlandViewArgs } from "../data/DreamlandViewData";
 import { _decorator, AudioSource, Button, Label, Node, Sprite, SpriteFrame, UITransform } from "cc";
-import { AudioPreferences } from "../../../config/AudioPreferences";
-import { GameLog } from "../../../core/GameLog";
-import { ServerClock } from "../../../core/ServerClock";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
-import { ResManager } from "../../../framework/assets/ResManager";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
-import type { DreamlandStateData } from "../../../platform/Protocol";
+import { AudioPreferences } from "../../../game/config/AudioPreferences";
+import { GlobalLog } from "../../../kernel/core/GlobalLog";
+import { GlobalClock } from "../../../kernel/core/GlobalClock";
+import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
+import type { DreamlandStateData } from "../../../game/protocol/Protocol";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { BattleReplayPreview } from "../../battle/ui/BattleReplayPreview";
@@ -160,11 +160,11 @@ export class DreamlandView extends BaseView<DreamlandViewArgs> {
         this.onClick(this.rewardsButton!, () => this.openRewards());
         this.onClick(this.rulesButton!, () => this.openRules());
         this.onClick(this.supportButton!, () => {
-            void UIManager.instance.openChild(this, DreamlandSupportView, undefined)
+            void GlobalUI.instance.openChild(this, DreamlandSupportView, undefined)
                 .catch(() => { /* 统一开窗入口反馈异常。 */ });
         });
         this.onClick(this.rankingButton!, () => {
-            void UIManager.instance.openChild(this, DreamlandSocialView, undefined)
+            void GlobalUI.instance.openChild(this, DreamlandSocialView, undefined)
                 .catch(() => { /* 统一开窗入口反馈异常。 */ });
         });
         this.onClick(this.challengeButton!, () => this.challenge());
@@ -291,8 +291,8 @@ export class DreamlandView extends BaseView<DreamlandViewArgs> {
             if (item) {
                 const face = BagItemCatalog.face(item.itemId, item.quantity);
                 const current = () => this.opened && this.shownMilestoneId === nextId;
-                ResManager.setSprite(this.milestoneIcons[index].node, face.icon, current);
-                ResManager.setSprite(this.milestoneFrames[index].node, face.frame, current);
+                GlobalRes.setSprite(this.milestoneIcons[index].node, face.icon, current);
+                GlobalRes.setSprite(this.milestoneFrames[index].node, face.frame, current);
                 this.milestoneCounts[index].string = String(item.quantity);
             }
         });
@@ -322,16 +322,16 @@ export class DreamlandView extends BaseView<DreamlandViewArgs> {
                     ?? (state.assistance?.heroId === slot.heroId ? state.assistance : undefined));
                 const face = hero ? HeroCatalog.find(hero.templateId) : null;
                 sprite.node.parent!.active = !!face;
-                ResManager.setSprite(sprite.node, face?.icon ?? null, () => this.opened && this.lineupVersion === state.version);
+                GlobalRes.setSprite(sprite.node, face?.icon ?? null, () => this.opened && this.lineupVersion === state.version);
             });
         }
-        this.drawCountdown(state, ServerClock.instance.nowSeconds());
+        this.drawCountdown(state, GlobalClock.instance.nowSeconds());
     }
 
     /** 从服务器持续时间投影倒计时，并在期限或跨日边界到来后补读。 */
     private updateClock = (): void => {
         const state = DreamlandModel.instance.snapshot?.state;
-        const now = ServerClock.instance.nowSeconds();
+        const now = GlobalClock.instance.nowSeconds();
         if (!state || now === null) {
             return;
         }
@@ -378,7 +378,7 @@ export class DreamlandView extends BaseView<DreamlandViewArgs> {
         };
         const failed = (error: unknown) => {
             if (current()) {
-                GameLog.shared.classified("MODULE", "warn", "DreamlandView", `梦境第 ${battle.floor} 层战报播放失败：${String(error)}`);
+                GlobalLog.shared.classified("MODULE", "warn", "DreamlandView", `梦境第 ${battle.floor} 层战报播放失败：${String(error)}`);
                 settle();
             }
         };
@@ -420,7 +420,7 @@ export class DreamlandView extends BaseView<DreamlandViewArgs> {
         if (state.phase === "RESULT" || state.phase === "NEXT_BATTLE") {
             controller.act("NEXT");
         } else if (state.phase === "READY" && state.challengeCount > 0) {
-            void UIManager.instance.openChild(this, ConfirmView, {
+            void GlobalUI.instance.openChild(this, ConfirmView, {
                 title: "重新挑战",
                 message: "今日已经挑战过，已结算的楼层不会重复发放奖励。仍可刷新个人纪录和领取首通奖励。确认再次挑战？",
                 onConfirm: () => this.openFormation(),
@@ -450,14 +450,14 @@ export class DreamlandView extends BaseView<DreamlandViewArgs> {
                 })),
             };
         };
-        void UIManager.instance.openChild(this, FormationView, {
+        void GlobalUI.instance.openChild(this, FormationView, {
             title: "永恒梦境出阵",
             closeAfterSave: true,
             formation: {
                 read,
                 save: (draft, done) => controller.saveFormation(draft, done),
                 previewPower: draft => controller.previewFormationPower(draft),
-                watch: refresh => EventDispatcher.instance.on(DreamlandEvent.Updated, this, refresh),
+                watch: refresh => GlobalEvent.instance.on(DreamlandEvent.Updated, this, refresh),
                 additionalHero: () => {
                     const hero = DreamlandModel.instance.snapshot?.state.assistance;
                     return hero && { id: hero.heroId, templateId: hero.templateId, level: hero.level, star: hero.star };
@@ -494,7 +494,7 @@ export class DreamlandView extends BaseView<DreamlandViewArgs> {
             }
             this.render();
         };
-        void UIManager.instance.openChild(this, ConfirmView, {
+        void GlobalUI.instance.openChild(this, ConfirmView, {
             title: "退出挑战",
             message: "结束本次永恒梦境挑战，结算本次已累积的奖励？",
             onConfirm: () => {
@@ -520,12 +520,12 @@ export class DreamlandView extends BaseView<DreamlandViewArgs> {
 
     /** 打开配置奖励详情。 */
     private openRewards(): void {
-        void UIManager.instance.openChild(this, DreamlandRewardView).catch(() => { /* 统一开窗入口反馈异常。 */ });
+        void GlobalUI.instance.openChild(this, DreamlandRewardView).catch(() => { /* 统一开窗入口反馈异常。 */ });
     }
 
     /** 介绍新版已开放的连续战斗、首通与跨日规则。 */
     private openRules(): void {
-        void UIManager.instance.openChild(this, RulesView, {
+        void GlobalUI.instance.openChild(this, RulesView, {
             title: "永恒梦境规则",
             message: "1、用同一队伍连续战斗，战斗后继承生命和技能使用状态。挑战失败或主动退出时按已通关层数结算。\n\n"
                 + "2、开始时选择一种增益，每通关五层重新选择。超时后系统自动选择。\n\n"
@@ -535,7 +535,7 @@ export class DreamlandView extends BaseView<DreamlandViewArgs> {
 
     /** 背包详情以同源物品配置展示预览，无资产写入。 */
     private showItem(itemId: number, quantity: number): void {
-        void UIManager.instance.openChild(this, BagInfoView, {
+        void GlobalUI.instance.openChild(this, BagInfoView, {
             source: "description", face: BagItemCatalog.face(itemId, quantity),
         }).catch(() => { /* 统一开窗入口反馈异常。 */ });
     }

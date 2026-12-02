@@ -3,16 +3,16 @@
  * 用户确认后由主线控制器领取。奖励、钻石及契约进度随服务端事务更新。
  */
 import { _decorator, Button, Label, Node, UITransform } from "cc";
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig } from "../../../config/GConfig";
-import { ServerClock } from "../../../core/ServerClock";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { RedDotBinding } from "../../../framework/ui/RedDotBinding";
-import { SuperContent } from "../../../framework/ui/SuperContent";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
+import { GlobalClock } from "../../../kernel/core/GlobalClock";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { RedDotBinding } from "../../../kernel/framework/ui/RedDotBinding";
+import { SuperContent } from "../../../kernel/framework/ui/SuperContent";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemView } from "../../bag/ui/BagItemView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
@@ -88,7 +88,7 @@ export class MainChapterQuickBattleView extends BaseView {
         const model = MainChapterModel.instance;
         const stage = Math.max(1, model.state?.maxCleared ?? 0);
         if (this.rewardStage !== stage) {
-            const table = GameConfig.instance.getFileByPath("config/chapterreward");
+            const table = ProjectConfigStore.instance.getFileByPath("config/chapterreward");
             const items = ChapterRewardInfoUtils.idleItemsForStage(table, stage);
             this.rewards.list.setData(items, (node, itemId) => this.paintReward(node, itemId));
             this.rewards.toStart();
@@ -118,14 +118,14 @@ export class MainChapterQuickBattleView extends BaseView {
         if (!cell) {
             throw new Error("快速战斗掉落列表缺少共用物品格");
         }
-        const stars = GameConfig.instance.getConfig(GConfig.EquipmentType, itemId)?.star ?? 0;
+        const stars = ProjectConfigStore.instance.getConfig(GlobalConfig.EquipmentType, itemId)?.star ?? 0;
         cell.show({ itemId, quantity: 0 }, false, BagItemCatalog.face(itemId, 0), true, false, false, stars);
     }
 
     /** 打开期间跨日时刷新报价，避免继续展示昨天的计数。 */
     private refreshExpiredQuote(): void {
         const quote = MainChapterModel.instance.quickBattle;
-        const now = ServerClock.instance.nowSeconds();
+        const now = GlobalClock.instance.nowSeconds();
         if (quote && now !== null && now >= quote.resetAt) {
             MainChapterController.instance.refreshQuickBattle();
         }
@@ -153,35 +153,35 @@ export class MainChapterQuickBattleView extends BaseView {
         }
         const price = quote.costDiamonds > 0 ? "消耗 " + quote.costDiamonds + " 钻石，" : "";
         const warning = quote.tavernFull ? "\n冒险点已满，超出上限的部分无法领取。" : "";
-        void UIManager.instance.openChild(this, ConfirmView, {
+        void GlobalUI.instance.openChild(this, ConfirmView, {
             title: "快速战斗",
             message: price + "领取 2 小时挂机收益？" + warning,
             onConfirm: () => controller.claimQuickBattle(quote),
-        }).catch(() => { /* 由 UIManager 统一处理开窗失败。 */ });
+        }).catch(() => { /* 由 GlobalUI 统一处理开窗失败。 */ });
     }
 
     /** 查看产物配置，不附加背包数量或领取能力。 */
     private showItem(itemId: number): void {
-        void UIManager.instance.openChild(this, BagInfoView, {
+        void GlobalUI.instance.openChild(this, BagInfoView, {
             source: "description",
             face: BagItemCatalog.face(itemId, 0),
-        }).catch(() => { /* 由 UIManager 统一处理开窗失败。 */ });
+        }).catch(() => { /* 由 GlobalUI 统一处理开窗失败。 */ });
     }
 
     /** 显示普通快速战斗的结算、收费和每日重置说明。 */
     private showRules(): void {
-        void UIManager.instance.openChild(this, RulesView, {
+        void GlobalUI.instance.openChild(this, RulesView, {
             title: "快速战斗规则",
             message: "1. 每次快速战斗可获得当前挂机关卡 120 分钟的收益。\n"
                 + "2. 每天首次普通快速战斗免费，后续以按钮显示的钻石费用为准。\n"
                 + "3. 每天北京时间 0 点重置次数。",
-        }).catch(() => { /* 由 UIManager 统一处理开窗失败。 */ });
+        }).catch(() => { /* 由 GlobalUI 统一处理开窗失败。 */ });
     }
 
     /** 关窗清理显示监听、定时刷新与详情子窗。 */
     public onClose(): void {
         this.unschedule(this.refreshExpiredQuote);
-        UIManager.instance.closeChildren(this);
+        GlobalUI.instance.closeChildren(this);
         this.freeReminder?.dispose();
         this.freeReminder = null;
         if (this.rewards?.isValid && this.rewards.content?.isValid) {

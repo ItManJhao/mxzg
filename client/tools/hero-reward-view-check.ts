@@ -8,12 +8,12 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { AudioClip, AudioSource, Button, Label, Node, Sprite, SpriteFrame, UIOpacity, UITransform } from "cc";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
-import { GameLog } from "../assets/scripts/core/GameLog";
-import { ResourceAssetsUtils } from "../assets/scripts/framework/assets/ResourceAssetsUtils";
-import { ResManager } from "../assets/scripts/framework/assets/ResManager";
-import { UIManager } from "../assets/scripts/framework/ui/UIManager";
-import { UIRegistry } from "../assets/scripts/framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../assets/scripts/framework/ui/ViewportLayoutUtils";
+import { GlobalLog } from "../assets/scripts/kernel/core/GlobalLog";
+import { ResourceAssetsUtils } from "../assets/scripts/kernel/framework/assets/ResourceAssetsUtils";
+import { GlobalRes } from "../assets/scripts/kernel/framework/assets/GlobalRes";
+import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../assets/scripts/kernel/framework/ui/UIRegistry";
+import { ViewportLayoutUtils } from "../assets/scripts/kernel/framework/ui/ViewportLayoutUtils";
 import { BattleSpineService } from "../assets/scripts/features/battle/ui/BattleSpineService";
 import { HeroSkillView } from "../assets/scripts/features/hero/ui/HeroSkillView";
 import { HeroSkillUtils } from "../assets/scripts/features/hero/utils/HeroSkillUtils";
@@ -155,14 +155,14 @@ function checkFrozenSkill(): void {
 
 /** 检查不同星级的演出、重入、子节点先销毁和迟到资源清理。 */
 async function checkLifecycle(): Promise<void> {
-    const original = { frame: ResManager.getSpriteFrame, resources: ResourceAssetsUtils.forNode,
+    const original = { frame: GlobalRes.getSpriteFrame, resources: ResourceAssetsUtils.forNode,
         spine: BattleSpineService.instance.mountBattleSpine, named: BattleSpineService.instance.mountNamedSpine,
-        viewport: ViewportLayoutUtils.bindVisibleRefresh, child: UIManager.instance.openChild };
+        viewport: ViewportLayoutUtils.bindVisibleRefresh, child: GlobalUI.instance.openChild };
     const models: Node[] = [];
     const loads: string[] = [];
     const children: any[] = [];
     let gate: Promise<void> | null = null;
-    ResManager.getSpriteFrame = async (_node, path) => {
+    GlobalRes.getSpriteFrame = async (_node, path) => {
         loads.push(String(path));
         assert(existsSync(resolveBundleFile(String(path).replace("/spriteFrame", "") + ".png")), "实际帧未存在：" + path);
         if (gate) await gate;
@@ -186,7 +186,7 @@ async function checkLifecycle(): Promise<void> {
         queueMicrotask(() => options?.onReady?.());
     };
     ViewportLayoutUtils.bindVisibleRefresh = () => () => {};
-    UIManager.instance.openChild = (async (...values: any[]) => { children.push(values); }) as any;
+    GlobalUI.instance.openChild = (async (...values: any[]) => { children.push(values); }) as any;
     try {
         for (const [templateId, star] of [[10105007, 5], [10104005, 4], [10101001, 1]]) {
             const page = fixture();
@@ -256,9 +256,9 @@ async function checkLifecycle(): Promise<void> {
             }
             off(...args);
         };
-        const cleanupErrors = GameLog.shared.recent().filter(entry => entry.message.includes("HeroRewardView 清理失败")).length;
+        const cleanupErrors = GlobalLog.shared.recent().filter(entry => entry.message.includes("HeroRewardView 清理失败")).length;
         interrupted.view.runDispose();
-        assert.equal(GameLog.shared.recent().filter(entry => entry.message.includes("HeroRewardView 清理失败")).length,
+        assert.equal(GlobalLog.shared.recent().filter(entry => entry.message.includes("HeroRewardView 清理失败")).length,
             cleanupErrors, "确认和技能节点已销毁时，清理路径不能抛错");
         assert.equal(survivingUnbind, 1, "关闭后存活的按钮只解绑一次");
         interrupted.root.destroy();
@@ -277,12 +277,12 @@ async function checkLifecycle(): Promise<void> {
         late.root.destroy();
         assert(models.every(model => !model.isValid), "正常/迟到关闭均销毁本窗模型");
     } finally {
-        ResManager.getSpriteFrame = original.frame;
+        GlobalRes.getSpriteFrame = original.frame;
         ResourceAssetsUtils.forNode = original.resources;
         BattleSpineService.instance.mountBattleSpine = original.spine;
         BattleSpineService.instance.mountNamedSpine = original.named;
         ViewportLayoutUtils.bindVisibleRefresh = original.viewport;
-        UIManager.instance.openChild = original.child;
+        GlobalUI.instance.openChild = original.child;
     }
 }
 

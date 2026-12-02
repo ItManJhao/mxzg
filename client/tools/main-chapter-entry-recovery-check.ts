@@ -7,17 +7,17 @@ import type { ChapterCommand } from "../assets/scripts/features/battle/data/Batt
 import type { MainChapterReceipt, MainChapterState } from "../assets/scripts/features/battle/data/BattleModelData";
 import { strict as assert } from "node:assert";
 import { Node } from "cc";
-import { GameLog } from "../assets/scripts/core/GameLog";
+import { GlobalLog } from "../assets/scripts/kernel/core/GlobalLog";
 import { MainChapterController } from "../assets/scripts/features/battle/MainChapterController";
 import { MainChapterModel } from "../assets/scripts/features/battle/MainChapterModel";
 import { MainChapterBattleView } from "../assets/scripts/features/battle/ui/MainChapterBattleView";
 import { MainChapterView } from "../assets/scripts/features/battle/ui/MainChapterView";
-import { UIManager } from "../assets/scripts/framework/ui/UIManager";
-import { GameProtocolCodecUtils } from "../assets/scripts/platform/GameProtocolCodecUtils";
-import type { GameFrame } from "../assets/scripts/platform/GameProtocolCodecUtils";
-import { Protocol } from "../assets/scripts/platform/Protocol";
-import type { ProtocolName } from "../assets/scripts/platform/Protocol";
-import { ProtocolRouter } from "../assets/scripts/platform/ProtocolRouter";
+import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
+import { GameProtocolCodecUtils } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
+import type { GameFrame } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
+import { Protocol } from "../assets/scripts/game/protocol/Protocol";
+import type { ProtocolName } from "../assets/scripts/game/protocol/Protocol";
+import { ProtocolRouter } from "../assets/scripts/game/protocol/ProtocolRouter";
 
 /** 冷首包定位的服务器战斗编号；不使用新挑战编号替代。 */
 const BATTLE_A = "aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa";
@@ -526,7 +526,7 @@ async function checkMainViewRecoveryRoute(): Promise<void> {
         const node = new Node("EntryRecoveryMainView");
         const page: any = node.addComponent(MainChapterView);
         const controller = MainChapterController.instance;
-        const ui = UIManager.instance;
+        const ui = GlobalUI.instance;
         const originalRetry = controller.retrySettlementFeedback;
         const originalChallenge = controller.challenge;
         const originalClaim = controller.claim;
@@ -586,7 +586,7 @@ async function checkBattleViewRecoveryRoute(): Promise<void> {
         const node = new Node("EntryRecoveryBattleView");
         const battle: any = node.addComponent(MainChapterBattleView);
         const controller = MainChapterController.instance;
-        const ui = UIManager.instance;
+        const ui = GlobalUI.instance;
         const originalClaim = controller.claim;
         const originalOpen = ui.open;
         const originalOpenById = ui.openById;
@@ -653,10 +653,10 @@ async function main(): Promise<void> {
         ["main view recovery button never opens a battle result", checkMainViewRecoveryRoute],
         ["battle view closes when recovery owns the same id", checkBattleViewRecoveryRoute],
     ];
-    const previousLog = GameLog.shared;
-    const log = new GameLog();
+    const previousLog = GlobalLog.shared;
+    const log = new GlobalLog();
     log.mirrorConsole = false;
-    GameLog.shared = log;
+    GlobalLog.shared = log;
     let passed = 0;
     try {
         for (const [name, check] of cases) {
@@ -669,7 +669,7 @@ async function main(): Promise<void> {
             }
         }
     } finally {
-        GameLog.shared = previousLog;
+        GlobalLog.shared = previousLog;
     }
     console.log("主线首次进入恢复专项：" + passed + "/" + cases.length + " passed");
     assert.equal(passed, cases.length, "主线首次进入恢复反例矩阵未全部通过");

@@ -2,8 +2,8 @@
  * 英雄详情的培养页签、符文入口和星级表现。
  * 按目前名册和集中配置读取连续可达星级，详情顶部与升星面板共用原版星级图案。
  */
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig } from "../../../config/GConfig";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
 import type { OwnedHeroData } from "../data/HeroSnapshotData";
 import { HeroStarUtils } from "./HeroStarUtils";
 
@@ -56,9 +56,9 @@ export class HeroGrowthDisplayUtils {
     }
 
     /** 升星需要连续下一星配方，宝石和符文入口按英雄可达上限显示。 */
-    public static forHero(hero: OwnedHeroData, config = GameConfig.instance): HeroGrowthDisplay {
+    public static forHero(hero: OwnedHeroData, config = ProjectConfigStore.instance): HeroGrowthDisplay {
         const highestStar = HeroStarUtils.highestStar(hero, config);
-        const levelLimit = config.getConfig(GConfig.HeroStar, highestStar)?.level_limit;
+        const levelLimit = config.getConfig(GlobalConfig.HeroStar, highestStar)?.level_limit;
         const system = config.getFileByPath("config/system") as { rows?: readonly { key: string; value: unknown }[] } | null;
         const runeLevel = system?.rows?.find(row => row.key === "elf_1_unlock_level")?.value;
         const runeStar = system?.rows?.find(row => row.key === "elf_2_unlock_star")?.value;

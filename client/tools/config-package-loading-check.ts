@@ -1,7 +1,7 @@
 /**
  * 配置压缩包与应用加载链专项：读取真实生成产物，核对ZIP目录、源CRC、两阶段安装和主城特效。
  * 引擎替身只提供实际源JSON/二进制包与引用计数，不伪造解码或配置安装结果。
- * 不启动服务、Creator或浏览器，不写配置源文件；纯解码反例不会修改应用唯一GameConfig。
+ * 不启动服务、Creator或浏览器，不写配置源文件；纯解码反例不会修改应用唯一ProjectConfigStore。
  */
 import type { MainCityEffectFileData } from "../assets/scripts/features/city/data/CityViewData";
 import { strict as assert } from "node:assert";
@@ -9,15 +9,14 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join, relative } from "node:path";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { Asset, BufferAsset, JsonAsset, Node, Sprite, assetManager } from "cc";
-import { ApplicationResources } from "../assets/scripts/app/remake/ApplicationResources";
-import { LOADING_PLAN } from "../assets/scripts/app/remake/LoadingPlan";
-import { ConfigPackageUtils } from "../assets/scripts/config/ConfigPackageUtils";
-import { CONFIG_SCHEMA, GConfig } from "../assets/scripts/config/GConfig";
-import { GameConfig } from "../assets/scripts/config/GameConfig";
+import { ApplicationResources } from "../assets/scripts/game/app/ApplicationResources";
+import { LOADING_PLAN } from "../assets/scripts/game/app/LoadingPlan";
+import { CONFIG_SCHEMA, GlobalConfig } from "../assets/scripts/game/config/GlobalConfig";
+import { ProjectConfigStore, projectConfigPackage } from "../assets/scripts/game/config/ProjectConfigStore";
 import { CityEffectPlayUtils } from "../assets/scripts/features/city/ui/CityEffectPlayUtils";
 import { CITY_SPINE_FRAME_FALLBACK } from "../assets/scripts/features/city/data/CityViewData";
 import { CityMapLayoutUtils } from "../assets/scripts/features/city/utils/CityMapLayoutUtils";
-import { ResourceAssetsUtils } from "../assets/scripts/framework/assets/ResourceAssetsUtils";
+import { ResourceAssetsUtils } from "../assets/scripts/kernel/framework/assets/ResourceAssetsUtils";
 
 /** 源文件及真实生成包按现有Bundle定位器读取，不新增配置文件清单。 */
 const { bundleRoot, resolveBundleFile } = require(process.cwd() + "/tools/bundle-paths.cjs") as {
@@ -90,10 +89,10 @@ async function checkDecode(bytes: Uint8Array, manifest: TestManifest): Promise<U
     assert.deepEqual(manifest.files.map(entry => entry.path).sort(), expectedPackagePaths,
         "实际ZIP必须覆盖真实源JSON集合的全部非启动项，空包或微型夹具不能代替真实产物");
     const startup = new Map(manifest.startup.map(entry => [entry.path,
-        ConfigPackageUtils.sourceChecksum(JSON.parse(readFileSync(resolveBundleFile(entry.path + ".json"), "utf8")))]));
+        projectConfigPackage.sourceChecksum(JSON.parse(readFileSync(resolveBundleFile(entry.path + ".json"), "utf8")))]));
     const readStartup = (path: string) => startup.get(path);
     const progress: { done: number; total: number }[] = [];
-    const decoded = await ConfigPackageUtils.decode(bytes, readStartup, (done, total) => progress.push({ done, total }));
+    const decoded = await projectConfigPackage.decode(bytes, readStartup, (done, total) => progress.push({ done, total }));
     assert.equal(decoded.version, manifest.version);
     assert.deepEqual(decoded.startupPaths, manifest.startup.map(entry => entry.path), "安装边界使用已校验目录中的启动路径");
     assert.deepEqual(Object.keys(decoded.files).sort(), expectedPackagePaths);
@@ -106,23 +105,23 @@ async function checkDecode(bytes: Uint8Array, manifest: TestManifest): Promise<U
     }
 
     const missingManifest = changedPackage(bytes, files => { delete files["manifest.json"]; });
-    await assert.rejects(ConfigPackageUtils.decode(missingManifest, readStartup), /缺少manifest/);
+    await assert.rejects(projectConfigPackage.decode(missingManifest, readStartup), /缺少manifest/);
     const badContent = changedPackage(bytes, (files, directory) => {
         // ZIP重新压缩会更新其自身CRC；保留源CRC，确保独立内容校验能发现损坏。
         const file = directory.files[0].file;
         files[file][0] ^= 1;
     });
-    await assert.rejects(ConfigPackageUtils.decode(badContent, readStartup), /内容校验失败/);
+    await assert.rejects(projectConfigPackage.decode(badContent, readStartup), /内容校验失败/);
     const duplicatePath = changedPackage(bytes, (_files, directory) => {
         directory.files[1].path = directory.files[0].path;
     });
-    await assert.rejects(ConfigPackageUtils.decode(duplicatePath, readStartup), /源信息无效/);
+    await assert.rejects(projectConfigPackage.decode(duplicatePath, readStartup), /源信息无效/);
     const undeclaredFile = changedPackage(bytes, files => {
         files["undeclared.json"] = strToU8('{"rows":[]}');
     });
-    await assert.rejects(ConfigPackageUtils.decode(undeclaredFile, readStartup), /文件数量不一致|未声明文件/);
+    await assert.rejects(projectConfigPackage.decode(undeclaredFile, readStartup), /文件数量不一致|未声明文件/);
     const firstStartup = manifest.startup[0].path;
-    await assert.rejects(ConfigPackageUtils.decode(bytes, path => path === firstStartup
+    await assert.rejects(projectConfigPackage.decode(bytes, path => path === firstStartup
         ? (startup.get(path) === "00000000" ? "ffffffff" : "00000000") : startup.get(path)), /启动配置与游戏配置包不同版/);
     return badContent;
 }
@@ -138,7 +137,7 @@ function checkProgress(values: readonly { label: string; ratio: number }[]): voi
 
 /** 对照实际使用的特效配置和源图，核对完整连续帧、骨骼与回退素材均已列入准备。 */
 function cityEffectPaths(): string[] {
-    const sourcePath = CONFIG_SCHEMA[GConfig.CityEffect].path;
+    const sourcePath = CONFIG_SCHEMA[GlobalConfig.CityEffect].path;
     const config = JSON.parse(readFileSync(resolveBundleFile(sourcePath + ".json"), "utf8")) as MainCityEffectFileData;
     const sourceFrames = readdirSync(join(bundleRoot("home"), "ui"));
     const paths: string[] = [];
@@ -174,7 +173,7 @@ function cityEffectPaths(): string[] {
 
 /** 使用真实主城播放器挂载首帧，验证登录阶段的缓存能直接供显示复用。 */
 async function checkCityEffectPlayback(): Promise<void> {
-    const effects = CityMapLayoutUtils.buildCityMapLayout(null, null, GameConfig.instance.getFile(GConfig.CityEffect)).effects;
+    const effects = CityMapLayoutUtils.buildCityMapLayout(null, null, ProjectConfigStore.instance.getFile(GlobalConfig.CityEffect)).effects;
     const parent = new Node("CityEffectCheck");
     const views = new Map(effects.map(spot => [spot.parent, parent]));
     const handle = CityEffectPlayUtils.startCityEffects(views, effects, () => {});
@@ -191,14 +190,14 @@ async function checkCityEffectPlayback(): Promise<void> {
 }
 
 /**
- * 保持同一应用和GameConfig单例，依次取消、接收坏包、重试完整两阶段，再核对重登复用与引用释放。
+ * 保持同一应用和ProjectConfigStore单例，依次取消、接收坏包、重试完整两阶段，再核对重登复用与引用释放。
  * 观察生产decode计数和真实首表完成点以触发取消，所有字节校验、解析和安装仍执行真实实现。
  */
 async function checkApplication(bytes: Uint8Array, badContent: Uint8Array, manifest: TestManifest): Promise<void> {
     const plannedCityEffects = cityEffectPaths();
     const cityEffectSet = new Set(plannedCityEffects);
     const originalBundle = assetManager.getBundle;
-    const originalDecode = ConfigPackageUtils.decode;
+    const originalDecode = projectConfigPackage.decode;
     const requests: { bundle: string; path: string; type: unknown }[] = [];
     const binaryAssets: BufferAsset[] = [];
     const loadedAssets: { refCount: number }[] = [];
@@ -230,10 +229,10 @@ async function checkApplication(bytes: Uint8Array, badContent: Uint8Array, manif
             }
         },
     });
-    ConfigPackageUtils.decode = async (...args: Parameters<typeof originalDecode>) => {
+    projectConfigPackage.decode = async (...args: Parameters<typeof originalDecode>) => {
         decodeCount++;
         const originalProgress = args[2];
-        return originalDecode.call(ConfigPackageUtils, args[0], args[1], (done, total) => {
+        return originalDecode.call(projectConfigPackage, args[0], args[1], (done, total) => {
             originalProgress?.(done, total);
             if (cancelAfterFirstParsed && done === 1) {
                 active = false;
@@ -241,7 +240,7 @@ async function checkApplication(bytes: Uint8Array, badContent: Uint8Array, manif
         }, args[3]);
     };
     const app = new ApplicationResources();
-    const config = GameConfig.instance;
+    const config = ProjectConfigStore.instance;
     try {
         const startupNames = LOADING_PLAN.login.flatMap(target => "config" in target ? [target.config] : []);
         assert(startupNames.length > 0, "完整应用登录阶段读取唯一计划声明的启动表");
@@ -254,7 +253,7 @@ async function checkApplication(bytes: Uint8Array, badContent: Uint8Array, manif
         assert.deepEqual(requests.filter(request => request.type === JsonAsset).map(request => "config/" + request.path),
             startupNames.map(name => CONFIG_SCHEMA[name].path));
         assert.equal(config.getPackageVersion(), null);
-        assert.equal(config.status(GConfig.HeroType).state, "unloaded");
+        assert.equal(config.status(GlobalConfig.HeroType).state, "unloaded");
 
         cancelAfterFirstParsed = true;
         await assert.rejects(app.prepareStage("enterGame", () => {}, () => active), /取消/);
@@ -269,7 +268,7 @@ async function checkApplication(bytes: Uint8Array, badContent: Uint8Array, manif
         assert.equal(binaryAssets.length, 2, "失败没有被登记成已完成，重新加载坏包");
         assert.equal(binaryAssets[1].refCount, 0, "坏包失败撤回短期二进制持有");
         assert.equal(config.getPackageVersion(), null);
-        assert.equal(config.status(GConfig.Item).state, "unloaded");
+        assert.equal(config.status(GlobalConfig.Item).state, "unloaded");
         assert.deepEqual(cityRequests(), [], "配置安装失败时不开始准备主城特效");
 
         badPackage = false;
@@ -291,23 +290,23 @@ async function checkApplication(bytes: Uint8Array, badContent: Uint8Array, manif
         const beforeRead = requests.length;
         await checkCityEffectPlayback();
         assert.equal(requests.length, beforeRead, "主城播放复用已准备的帧和骨骼，无新增缺帧探测或资源加载");
-        assert(config.getConfig(GConfig.HeroType).length > 0);
-        assert(config.getConfig(GConfig.Item).length > 0);
+        assert(config.getConfig(GlobalConfig.HeroType).length > 0);
+        assert(config.getConfig(GlobalConfig.Item).length > 0);
         assert((config.getFileByPath("config/buff") as { rows: unknown[] }).rows.length > 0);
         assert((config.getFileByPath("config/chapterreward") as { rows: unknown[] }).rows.length > 0);
-        assert.strictEqual(config.getFileByPath("config/herotype"), config.getFile(GConfig.HeroType));
+        assert.strictEqual(config.getFileByPath("config/herotype"), config.getFile(GlobalConfig.HeroType));
         assert.equal(requests.length, beforeRead, "英雄、背包、战斗与关卡查询直接读取同一已安装快照");
         const jsonRequests = requests.filter(request => request.type === JsonAsset);
         assert.equal(jsonRequests.length, startupNames.length, "游戏包安装及页面配置读取不补发逐张JSON请求");
-        const stableHero = config.getFile(GConfig.HeroType);
+        const stableHero = config.getFile(GlobalConfig.HeroType);
         await app.prepareStage("login", () => {}, () => true);
         await app.prepareStage("enterGame", () => {}, () => true);
         assert.equal(requests.length, beforeRead, "重登复用应用已完成的资源目标");
         assert.equal(decodeCount, 3, "重登不重新解压已安装版本");
-        assert.strictEqual(config.getFile(GConfig.HeroType), stableHero);
+        assert.strictEqual(config.getFile(GlobalConfig.HeroType), stableHero);
     } finally {
         app.dispose();
-        ConfigPackageUtils.decode = originalDecode;
+        projectConfigPackage.decode = originalDecode;
         assetManager.getBundle = originalBundle;
     }
     assert(loadedAssets.every(asset => asset.refCount === 0), "应用结束后启动源、压缩包和计划美术持有全部释放");

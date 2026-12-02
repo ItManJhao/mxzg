@@ -1,10 +1,10 @@
 /** 公会排行子窗，使用公会模型中最新的本服前百、本人排名与前三公会。 */
 import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
-import { ResManager } from "../../../framework/assets/ResManager";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import type { GuildRankEntry } from "../data/GuildRankingData";
 import { GuildController } from "../GuildController";
 import { GuildModel } from "../GuildModel";
@@ -96,11 +96,11 @@ export class GuildRankingView extends BaseView {
         this._podiumSlots[index].active = entry !== undefined;
         const badge = this._podiumBadges[index];
         if (!entry) {
-            ResManager.setSprite(badge, null);
+            GlobalRes.setSprite(badge, null);
             return;
         }
         badge.getComponent(Sprite)!.spriteFrame = null;
-        ResManager.setSprite(badge, GuildBadgeUtils.source(entry.badgeId));
+        GlobalRes.setSprite(badge, GuildBadgeUtils.source(entry.badgeId));
         this._podiumNames[index].string = entry.name;
     }
 }

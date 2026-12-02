@@ -23,7 +23,7 @@
 - **创角即开始挂机。** 2026-11-19 按负责人观察到的正式服新号流程调整。计时起点取服务端角色创建时间减去旧配置的初始 60 秒。首次挑战、首胜、结算和重登均保留这段累计。
 - 保留两个门槛：**客户端65秒才允许点击，服务端60秒起接受**。客户端门槛不能代替服务端校验，也不把65秒写进收益公式。
 
-角色尚未首胜时，统一快照下发累计起点和 VIP 时长上限，收益关卡为 0，速率和遇敌阵容为空。首胜后按已通关关卡计算收益并下发领取能力。客户端使用公共 ServerClock 的当前时间减去累计起点，并按上限截断。新领取需要当前时钟有效，服务端仍在受理事务中核算真实时长。[公共服务器时间](network-contract.md#公共服务器时间)
+角色尚未首胜时，统一快照下发累计起点和 VIP 时长上限，收益关卡为 0，速率和遇敌阵容为空。首胜后按已通关关卡计算收益并下发领取能力。客户端使用公共 GlobalClock 的当前时间减去累计起点，并按上限截断。新领取需要当前时钟有效，服务端仍在受理事务中核算真实时长。[公共服务器时间](network-contract.md#公共服务器时间)
 
 ## 当前实现入口与开放边界
 
@@ -116,7 +116,7 @@
 
 `Snapshot`和`state.changed`已包含`main_chapter_idle`，继续复用。收到receipt只更新命令确认/历史展示，不能拿历史余额、旧起点、旧等级覆盖当前Model。统一快照仍经`AssetStateBinding`校验整包，再由模块Controller.onNotify提交唯一Model、最后通知View。
 
-成功消耗挂机状态时，无论资产最终是否有正增量，都调用同事务`AssetSyncService.changed`一次；现实现同事务同角色去重递增统一revision。否则新的起点/operation_version会被GameSocketClient与AssetStateBinding的旧/同版过滤丢弃。回执重放/status查询不增加revision。
+成功消耗挂机状态时，无论资产最终是否有正增量，都调用同事务`AssetSyncService.changed`一次；现实现同事务同角色去重递增统一revision。否则新的起点/operation_version会被GlobalSocket与AssetStateBinding的旧/同版过滤丢弃。回执重放/status查询不增加revision。
 
 权威状态通过正常 `state.changed` 或重连鉴权首包提交。即时成功回包触发收取演出。通用奖励队列仍以 `assetRevision` 等待对应资产版本。
 
@@ -271,7 +271,7 @@ MainChapterIdleClaimService 首次提交后发布 `reward.granted`，历史回�
 | 发放/经验 | [MainChapterRewardService](../backend/src/main/java/com/funsgamex/mxzg/campaign/MainChapterRewardService.java)、[RoleExperienceService](../backend/src/main/java/com/funsgamex/mxzg/role/RoleExperienceService.java) |
 | 精灵真实实例 | [SpiritRules](../backend/src/main/java/com/funsgamex/mxzg/spirit/SpiritRules.java)、[SpiritInventoryService](../backend/src/main/java/com/funsgamex/mxzg/spirit/SpiritInventoryService.java)、[V23](../backend/src/main/resources/db/migration/V23__spirit_instances.sql)、[同源导出](../tools/export_spirit_rules.py) |
 | 版本与最新状态 | [AssetSyncService](../backend/src/main/java/com/funsgamex/mxzg/network/AssetSyncService.java)、[SessionSnapshotService](../backend/src/main/java/com/funsgamex/mxzg/network/SessionSnapshotService.java)、[GameSocketHandler](../backend/src/main/java/com/funsgamex/mxzg/network/GameSocketHandler.java) |
-| 客户端边界 | [Protocol](../client/assets/scripts/platform/Protocol.ts)、[GameSocketClient](../client/assets/scripts/platform/GameSocketClient.ts)、[AssetStateBinding](../client/assets/scripts/app/remake/AssetStateBinding.ts)、[MainChapterController](../client/assets/scripts/features/battle/MainChapterController.ts) |
+| 客户端边界 | [Protocol](../client/assets/scripts/game/protocol/Protocol.ts)、[GlobalSocket](../client/assets/scripts/kernel/network/GlobalSocket.ts)、[AssetStateBinding](../client/assets/scripts/game/app/AssetStateBinding.ts)、[MainChapterController](../client/assets/scripts/features/battle/MainChapterController.ts) |
 | 唯一协议 | [game.proto](../protocol/game.proto)：Frame、Snapshot、MainChapterIdleState，本批已实现本方案两条领取消息 |
 | 旧服务端 | `server/mxzg-server/mxzg-gameserver/src/main/java/com/ayjs/mxzg/gameserver/module/battle/handler/BattleHandler.java:253–280、328–387`；同模块`service/RoleMissionService.java:90–103、155–188、238–257、277–294` |
 | 旧按钮/计时 | `client/cocos_mxzg/client/idle/src/layer/battle/BattlePanelLayer.lua:110–115`；同客户端goCoffeeCtr的挂机配置判断 |

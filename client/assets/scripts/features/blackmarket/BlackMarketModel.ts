@@ -1,5 +1,5 @@
 /** 黑市唯一的货架状态，由黑市 Controller 在认证回包校验后保存；不缓存钱包与库存。 */
-import { BaseModel } from "../../framework/BaseModel";
+import { BaseModel } from "../../kernel/framework/BaseModel";
 import type { BlackMarketState } from "./data/BlackMarketData";
 
 export class BlackMarketModel extends BaseModel {

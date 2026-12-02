@@ -6,12 +6,12 @@ import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import type { RewardNotice } from "../assets/scripts/features/reward/data/RewardNoticeData";
 import { RewardUtils } from "../assets/scripts/features/reward/utils/RewardUtils";
-import { GameProtocolCodecUtils, GAME_SOCKET_PROTOCOL } from "../assets/scripts/platform/GameProtocolCodecUtils";
-import type { GameFrame } from "../assets/scripts/platform/GameProtocolCodecUtils";
-import { GameSocketClient, SocketPort } from "../assets/scripts/platform/GameSocketClient";
-import { REMAKE_SOCKET_OPTIONS } from "../assets/scripts/app/remake/RemakeSocketOptionsUtils";
-import { Protocol } from "../assets/scripts/platform/Protocol";
-import { mxzg } from "../assets/scripts/platform/GameProtocol.generated";
+import { GameProtocolCodecUtils, GAME_SOCKET_PROTOCOL } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
+import type { GameFrame } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
+import { GlobalSocket, ISocketPort } from "../assets/scripts/kernel/network/GlobalSocket";
+import { MAIN_SOCKET_OPTIONS } from "../assets/scripts/game/app/MainSocketOptionsUtils";
+import { Protocol } from "../assets/scripts/game/protocol/Protocol";
+import { mxzg } from "../assets/scripts/game/protocol/GameProtocol.generated";
 
 /** 无资产写入的合法实际回执；历史钱包故意与明细不等，防止使用钱包差。 */
 const actual = {
@@ -77,7 +77,7 @@ class Wire {
     public onopen: any = null;
     /** 真实客户端接收入口，push必须经过Protobuf。 */
     public onmessage: any = null;
-    /** 没有额外错误模拟，符合SocketPort形状。 */
+    /** 没有额外错误模拟，符合ISocketPort形状。 */
     public onerror: any = null;
     /** 由断开路径使用的回调，不启动自动重连计时。 */
     public onclose: any = null;
@@ -118,12 +118,12 @@ class Wire {
 async function transport(): Promise<void> {
     const wires: Wire[] = [];
     const received: GameFrame[] = [];
-    const client = new GameSocketClient("ws://127.0.0.1:39999/api/v1/game/socket", {
-        ...REMAKE_SOCKET_OPTIONS,
+    const client = new GlobalSocket("ws://127.0.0.1:39999/api/v1/game/socket", {
+        ...MAIN_SOCKET_OPTIONS,
         create: () => {
             const wire = new Wire("connection-" + wires.length);
             wires.push(wire);
-            return wire as unknown as SocketPort;
+            return wire as unknown as ISocketPort;
         },
         validateSnapshot: () => undefined,
         heartbeatMs: 100000,

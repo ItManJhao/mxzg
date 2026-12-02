@@ -4,7 +4,7 @@
  */
 import type { HeroPortraitRankBindingsData } from "../data/HeroUtilityData";
 import { Label, Node, Sprite, SpriteFrame } from "cc";
-import { ResManager } from "../../../framework/assets/ResManager";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import { HeroGrowthDisplayUtils } from "./HeroGrowthDisplayUtils";
 
 export class HeroPortraitDisplayUtils {
@@ -52,10 +52,10 @@ export class HeroPortraitDisplayUtils {
         label.string = level === null ? "" : String(level);
     }
 
-    /** 先清除旧翼徽图，再交给 ResManager 复用同图或加载当前星级的资源。 */
+    /** 先清除旧翼徽图，再交给 GlobalRes 复用同图或加载当前星级的资源。 */
     private static paintBadge(node: Node, source: string | null, isCurrent?: () => boolean): void {
         node.active = source !== null;
         node.getComponent(Sprite)!.spriteFrame = null;
-        ResManager.setSprite(node, source, isCurrent);
+        GlobalRes.setSprite(node, source, isCurrent);
     }
 }

@@ -1,11 +1,11 @@
 /** 普通市场的协议入口，读取货架、提交购买与刷新，把服务端货架交给唯一 Model。 */
 import type { MarketOffer, MarketState } from "./data/MarketModelData";
-import { BaseController } from "../../framework/BaseController";
-import { SerialRequestGate } from "../../framework/SerialRequestGate";
-import { UIManager } from "../../framework/ui/UIManager";
-import { SocketFailure } from "../../platform/GameSocketClient";
-import { Protocol, type ProtocolName } from "../../platform/Protocol";
-import { ProtocolRouter } from "../../platform/ProtocolRouter";
+import { BaseController } from "../../kernel/framework/BaseController";
+import { SerialRequestGate } from "../../kernel/framework/SerialRequestGate";
+import { GlobalUI } from "../../kernel/framework/ui/GlobalUI";
+import { SocketFailure } from "../../kernel/network/GlobalSocket";
+import { Protocol, type ProtocolName } from "../../game/protocol/Protocol";
+import { ProtocolRouter } from "../../game/protocol/ProtocolRouter";
 import type { AccountModel } from "../account/AccountModel";
 import type { AccountOperations } from "../account/AccountOperations";
 import { MarketModel } from "./MarketModel";
@@ -135,7 +135,7 @@ export class MarketController extends BaseController {
         if (!this.visible) {
             return;
         }
-        UIManager.instance.toast(error instanceof Error ? error.message : "市场请求失败");
+        GlobalUI.instance.toast(error instanceof Error ? error.message : "市场请求失败");
         if (error instanceof SocketFailure && error.code === "MARKET_SHELF_CHANGED") {
             this.reloadVisible();
         }

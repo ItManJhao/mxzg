@@ -3,11 +3,11 @@
  * 成功回包用于光效，实际成长和余额由服务端统一快照更新。
  */
 import type { HeroLevelQuote, HeroStageQuote } from "./data/HeroUtilityData";
-import { BaseController } from "../../framework/BaseController";
-import { UIManager } from "../../framework/ui/UIManager";
-import { SocketFailure } from "../../platform/GameSocketClient";
-import { Protocol, type ProtocolName } from "../../platform/Protocol";
-import { ProtocolRouter } from "../../platform/ProtocolRouter";
+import { BaseController } from "../../kernel/framework/BaseController";
+import { GlobalUI } from "../../kernel/framework/ui/GlobalUI";
+import { SocketFailure } from "../../kernel/network/GlobalSocket";
+import { Protocol, type ProtocolName } from "../../game/protocol/Protocol";
+import { ProtocolRouter } from "../../game/protocol/ProtocolRouter";
 import type { AccountModel } from "../account/AccountModel";
 import type { AccountOperations } from "../account/AccountOperations";
 import { BagModel } from "../bag/BagModel";
@@ -81,7 +81,7 @@ export class HeroLevelController extends BaseController {
         const operations = this.operations;
         const quote = this.describe(heroId);
         if (!operations || quote.status === "unavailable" || quote.fromLevel === null) {
-            UIManager.instance.toast("升级条件待同步");
+            GlobalUI.instance.toast("升级条件待同步");
             return;
         }
         const request = {
@@ -108,15 +108,15 @@ export class HeroLevelController extends BaseController {
         const quote = this.describeStage(heroId);
         const operations = this.operations;
         if (!operations || quote.stage === null || quote.status === "unavailable") {
-            UIManager.instance.toast("进阶条件待同步");
+            GlobalUI.instance.toast("进阶条件待同步");
             return;
         }
         if (quote.status !== "ready") {
-            UIManager.instance.toast(quote.status === "max" ? "已达最高强化阶级" : "未达到进阶要求");
+            GlobalUI.instance.toast(quote.status === "max" ? "已达最高强化阶级" : "未达到进阶要求");
             return;
         }
         if (!quote.goldEnough || !quote.stoneEnough) {
-            UIManager.instance.toast(!quote.goldEnough ? "金币不足" : "英雄进阶石不足");
+            GlobalUI.instance.toast(!quote.goldEnough ? "金币不足" : "英雄进阶石不足");
             return;
         }
         const request = { heroId, expectedStage: quote.stage };
@@ -157,7 +157,7 @@ export class HeroLevelController extends BaseController {
         const message = error instanceof SocketFailure && error.interrupted
             ? `${action}结果待同步，恢复连接后请查看英雄${stage ? "阶级" : "等级"}`
             : error instanceof Error ? error.message : `英雄${action}失败`;
-        UIManager.instance.toast(message);
+        GlobalUI.instance.toast(message);
     }
 
     /** 角色数据重置时清除成长按钮的等待状态。 */

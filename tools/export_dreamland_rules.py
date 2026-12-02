@@ -11,7 +11,7 @@ from export_gameconfig import DEFAULT_SRC, ROOT, loose_rows
 
 
 RULES_OUTPUT = ROOT / "backend/src/main/resources/gameplay/dreamland-rules.json"
-REPLAY_OUTPUT = ROOT / "client/assets/scripts/config/DreamlandReplayRoster.generated.ts"
+REPLAY_OUTPUT = ROOT / "client/assets/scripts/game/config/DreamlandReplayRoster.generated.ts"
 FLOOR_COUNT = 1500
 ENEMY_POSITIONS = (2, 3, 5, 6, 7, 8)
 

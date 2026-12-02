@@ -3,9 +3,9 @@
  * 复用时更新文字、候选阵容和单个动作，关窗销毁后释放回调。
  */
 import { _decorator, Button, Component, Label, Sprite, SpriteFrame } from "cc";
-import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
-import { ResManager } from "../../../framework/assets/ResManager";
-import type { GuildWorldBossHistoryEntry, GuildWorldBossOpponent } from "../../../platform/Protocol";
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import type { GuildWorldBossHistoryEntry, GuildWorldBossOpponent } from "../../../game/protocol/Protocol";
 import { RolePortraitUtils } from "../../account/utils/RolePortraitUtils";
 
 const { ccclass, property } = _decorator;
@@ -73,7 +73,7 @@ export class GuildWorldBossDetailsCell extends Component {
             const hero = heroes[index];
             icon.node.active = !!hero;
             if (hero) {
-                ResManager.setSprite(icon.node, GameAssetPathUtils.head(hero.templateId) ?? "hero/ui/head-icon_0");
+                GlobalRes.setSprite(icon.node, GameAssetPathUtils.head(hero.templateId) ?? "hero/ui/head-icon_0");
             }
         });
     }

@@ -5,8 +5,8 @@
 import type { BattleNumberKind } from "../data/BattleUtilityData";
 import type { BattleBuffTipStyle, BattlePresentMountData } from "../data/BattleViewData";
 import { BitmapFont, Color, instantiate, Label, Node, Sprite, SpriteFrame, TTFFont, tween, UIOpacity, UITransform } from "cc";
-import { PrefabLoader } from "../../../framework/assets/PrefabLoader";
-import { UiKitUtils } from "../../../framework/ui/UiKitUtils";
+import { PrefabLoader } from "../../../kernel/framework/assets/PrefabLoader";
+import { GlobalUiUtils } from "../../../kernel/framework/ui/GlobalUiUtils";
 import { BattleNumberPaintUtils } from "./BattleNumberPaintUtils";
 import {
     BATTLE_FLOAT_ROOT_PATH,
@@ -25,11 +25,11 @@ export class BattlePresentViewUtils {
     public static bindBattlePresent(root: Node): BattlePresentMountData {
         const floatRoot = PrefabLoader.requireNode(root, BATTLE_FLOAT_ROOT_PATH);
         const floatTemplate = PrefabLoader.requireNode(root, BATTLE_FLOAT_TEMPLATE_PATH);
-        UiKitUtils.setText(floatTemplate, "");
+        GlobalUiUtils.setText(floatTemplate, "");
         floatTemplate.active = false;
         const skillBanner = PrefabLoader.requireNode(root, BATTLE_SKILL_NAME_BANNER_PATH);
         const skillLabel = PrefabLoader.requireNode(root, BATTLE_SKILL_NAME_LABEL_PATH);
-        UiKitUtils.setText(skillLabel, "");
+        GlobalUiUtils.setText(skillLabel, "");
         skillBanner.active = false;
         return { floatRoot, floatTemplate, numberFonts: new Map(), skillBanner, skillLabel };
     }

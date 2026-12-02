@@ -3,16 +3,16 @@
  * 服务器快照决定可用英雄与条件，正式派遣交给模块 Controller 发送。
  */
 import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
-import { GConfig } from "../../../config/GConfig";
-import { GameConfig } from "../../../config/GameConfig";
-import { DurationUtils } from "../../../core/DurationUtils";
-import { ResManager } from "../../../framework/assets/ResManager";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import type { TavernDispatchRequirement, TavernDispatchState, TavernDispatchTask } from "../../../platform/Protocol";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalTimeUtils } from "../../../kernel/core/GlobalTimeUtils";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import type { TavernDispatchRequirement, TavernDispatchState, TavernDispatchTask } from "../../../game/protocol/Protocol";
 import { HeroRosterModel } from "../../hero/HeroRosterModel";
 import type { OwnedHeroData } from "../../hero/data/HeroSnapshotData";
 import { HeroRosterEvent } from "../../hero/utils/HeroRosterEvent";
@@ -137,7 +137,7 @@ export class TavernDispatchPickerView extends BaseView<TavernDispatchPickerArgs>
         }
         const team = [...this.selected].map(id => candidatesById.get(id)!);
         const visible = candidates.filter(hero => this.element === 0
-            || GameConfig.instance.getConfig(GConfig.HeroType, hero.templateId)?.elem === this.element);
+            || ProjectConfigStore.instance.getConfig(GlobalConfig.HeroType, hero.templateId)?.elem === this.element);
         this.filterHighlights.forEach((highlight, index) => {
             highlight.active = index === this.element;
         });
@@ -147,7 +147,7 @@ export class TavernDispatchPickerView extends BaseView<TavernDispatchPickerArgs>
         this.paintSlots(task.heroLimit, team, busy);
         this.paintRequirements(task.requirements, team);
         this.costLabel!.string = `${task.pointCost}/${state.adventurePoints}`;
-        this.durationLabel!.string = DurationUtils.formatHoursMinutesSeconds(task.durationSeconds);
+        this.durationLabel!.string = GlobalTimeUtils.formatHoursMinutesSeconds(task.durationSeconds);
         const enoughPoints = state.adventurePoints >= task.pointCost;
         this.noticeLabel!.string = busy ? "正在提交…" : enoughPoints
             ? `已选 ${team.length}/${task.heroLimit}`
@@ -178,18 +178,18 @@ export class TavernDispatchPickerView extends BaseView<TavernDispatchPickerArgs>
             const label = this.requirementLabels[index];
             icon.node.parent!.active = !!requirement;
             if (!requirement) {
-                ResManager.setSprite(icon.node, null);
+                GlobalRes.setSprite(icon.node, null);
                 return;
             }
             const { minStar, element, profession } = requirement;
             const elementName = element > 0 ? ELEMENT_NAMES[element] ?? `元素${element}` : "";
             const jobName = profession > 0
-                ? GameConfig.instance.getConfig(GConfig.Language, 111000 + profession)?.value ?? `职业${profession}` : "";
+                ? ProjectConfigStore.instance.getConfig(GlobalConfig.Language, 111000 + profession)?.value ?? `职业${profession}` : "";
             label.string = [minStar > 0 ? `${minStar}星` : "", elementName, jobName].filter(Boolean).join(" · ") || "任意";
             const source = profession > 0 ? `hero/ui/hero-info_spr-occup-${profession}`
                 : element > 0 ? `hero/ui/hero-icon_elem-${element}` : "hero/ui/hero-info_spr-star-3";
             icon.grayscale = !team.some(hero => this.matches(hero, requirement));
-            ResManager.setSprite(icon.node, source);
+            GlobalRes.setSprite(icon.node, source);
         });
     }
 
@@ -212,7 +212,7 @@ export class TavernDispatchPickerView extends BaseView<TavernDispatchPickerArgs>
         }
         if (!this.selected.delete(hero.id)) {
             if (this.selected.size >= task.heroLimit) {
-                UIManager.instance.toast(`最多选择 ${task.heroLimit} 名英雄`);
+                GlobalUI.instance.toast(`最多选择 ${task.heroLimit} 名英雄`);
                 return;
             }
             this.selected.add(hero.id);
@@ -241,7 +241,7 @@ export class TavernDispatchPickerView extends BaseView<TavernDispatchPickerArgs>
         }
         const team = this.findAutoTeam(task, this.availableHeroes(state));
         if (!team.length) {
-            UIManager.instance.toast("当前空闲英雄无法满足派遣要求");
+            GlobalUI.instance.toast("当前空闲英雄无法满足派遣要求");
             return;
         }
         this.selected.clear();
@@ -314,7 +314,7 @@ export class TavernDispatchPickerView extends BaseView<TavernDispatchPickerArgs>
 
     /** 星级按下限比较，元素和职业按配置精确匹配，零表示不限。 */
     private matches(hero: OwnedHeroData, requirement: TavernDispatchRequirement): boolean {
-        const info = GameConfig.instance.getConfig(GConfig.HeroType, hero.templateId);
+        const info = ProjectConfigStore.instance.getConfig(GlobalConfig.HeroType, hero.templateId);
         return hero.star >= requirement.minStar && (!requirement.element || info?.elem === requirement.element)
             && (!requirement.profession || info?.occupation === requirement.profession);
     }

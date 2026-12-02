@@ -1,13 +1,13 @@
 /**
- * 普通装备详情纯投影回归：通过真实GameConfig读取同源配置，核对旧评分、属性顺序、套装与缺失边界。
+ * 普通装备详情纯投影回归：通过真实ProjectConfigStore读取同源配置，核对旧评分、属性顺序、套装与缺失边界。
  * 不打开页面、不连接玩家服务器；界面生命周期与正式服视觉由独立专项负责。
  */
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { EquipmentDetailUtils } from "../assets/scripts/features/bag/utils/EquipmentDetailUtils";
-import { GameConfig } from "../assets/scripts/config/GameConfig";
-import { CONFIG_SCHEMA, ConfigName, GConfig } from "../assets/scripts/config/GConfig";
-import { GameLog } from "../assets/scripts/core/GameLog";
+import { ProjectConfigStore } from "../assets/scripts/game/config/ProjectConfigStore";
+import { CONFIG_SCHEMA, ConfigName, GlobalConfig } from "../assets/scripts/game/config/GlobalConfig";
+import { GlobalLog } from "../assets/scripts/kernel/core/GlobalLog";
 
 const { resolveBundleFile } = require(process.cwd() + "/tools/bundle-paths.cjs");
 
@@ -18,7 +18,7 @@ function file(name: string): any {
 
 /** 仅离线反例使用的可修改输入；生产页面不再传递这些整表。 */
 interface EquipmentTestSource {
-    /** 真实物品输入，准备时交给GameConfig校验。 */
+    /** 真实物品输入，准备时交给ProjectConfigStore校验。 */
     items: { rows: any[] };
     /** 真实语言输入，测试不建立语言Map。 */
     language: { rows: any[] };
@@ -41,17 +41,17 @@ function source(): EquipmentTestSource {
 }
 
 /** 每个规则反例在独立仓库中走同一schema校验与主键索引，不注入页面或另建生产缓存。 */
-async function prepare(input: EquipmentTestSource): Promise<GameConfig> {
+async function prepare(input: EquipmentTestSource): Promise<ProjectConfigStore> {
     const files: Partial<Record<ConfigName, unknown>> = {
-        [GConfig.Item]: input.items,
-        [GConfig.Language]: input.language,
-        [GConfig.EquipmentType]: input.equipment,
-        [GConfig.ScoreCount]: input.scores,
-        [GConfig.EquipmentSetType]: input.sets,
-        [GConfig.AttributeShow]: input.attributeIcons,
+        [GlobalConfig.Item]: input.items,
+        [GlobalConfig.Language]: input.language,
+        [GlobalConfig.EquipmentType]: input.equipment,
+        [GlobalConfig.ScoreCount]: input.scores,
+        [GlobalConfig.EquipmentSetType]: input.sets,
+        [GlobalConfig.AttributeShow]: input.attributeIcons,
     };
     const names = Object.keys(files) as ConfigName[];
-    const config = new GameConfig(async path => {
+    const config = new ProjectConfigStore(async path => {
         const name = names.find(name => CONFIG_SCHEMA[name].path === path);
         assert(name, "测试不读取六张装备显示配置以外的源文件");
         return files[name];
@@ -60,7 +60,7 @@ async function prepare(input: EquipmentTestSource): Promise<GameConfig> {
     return config;
 }
 
-/** 把修改过的真实输入安装到隔离GameConfig，再执行同一生产投影入口。 */
+/** 把修改过的真实输入安装到隔离ProjectConfigStore，再执行同一生产投影入口。 */
 async function project(itemId: number, input: EquipmentTestSource) {
     return EquipmentDetailUtils.read(itemId, await prepare(input));
 }
@@ -70,12 +70,12 @@ async function main(): Promise<void> {
     const input = source();
     const before = JSON.stringify(input);
     const db = await prepare(input);
-    const sharedLanguage = db.getConfig(GConfig.Language);
+    const sharedLanguage = db.getConfig(GlobalConfig.Language);
     const originalGetConfig = db.getConfig.bind(db);
     db.getConfig = ((name: ConfigName, key?: unknown) => {
-        assert(name !== GConfig.Language || key !== undefined, "语言只按键读取，不再拉整表重建Map");
+        assert(name !== GlobalConfig.Language || key !== undefined, "语言只按键读取，不再拉整表重建Map");
         return (originalGetConfig as any)(name, key);
-    }) as GameConfig["getConfig"];
+    }) as ProjectConfigStore["getConfig"];
     const sword = EquipmentDetailUtils.read(1001001, db)!;
     assert(sword);
     assert.equal(sword.name, "银制利剑");
@@ -163,8 +163,8 @@ async function main(): Promise<void> {
     assert.deepEqual((await project(1001017, { ...input, equipment: { rows: unsorted } }))!.attributes.map(row => row.id), [220, 222]);
 
     const warnings: string[] = [];
-    const warnBefore = GameLog.shared.warnOnce;
-    GameLog.shared.warnOnce = (_layer, _source, _code, message) => { warnings.push(message); };
+    const warnBefore = GlobalLog.shared.warnOnce;
+    GlobalLog.shared.warnOnce = (_layer, _source, _code, message) => { warnings.push(message); };
     try {
         assert.equal(await project(1001001, { ...input, equipment: { rows: [] } }), null);
         assert.equal(await project(1001001, { ...input, attributeIcons: { rows: [] } }), null);
@@ -180,9 +180,9 @@ async function main(): Promise<void> {
         assert.equal(warnings.length, 8, "每处不可安全展示缺口均有具体来源，而非伪造零值成功");
         assert(warnings.every(message => message.includes("itemId=") && message.includes("普通装备详情不可展示")));
     } finally {
-        GameLog.shared.warnOnce = warnBefore;
+        GlobalLog.shared.warnOnce = warnBefore;
     }
-    assert.equal(originalGetConfig(GConfig.Language), sharedLanguage, "投影直接查询原配置，未替换或复制语言索引");
+    assert.equal(originalGetConfig(GlobalConfig.Language), sharedLanguage, "投影直接查询原配置，未替换或复制语言索引");
     console.log("PASS Equipment detail: 68 configurations, legacy per-attribute ceil/sort/icons, empty-wear sets, raw values and missing-data refusal");
 }
 

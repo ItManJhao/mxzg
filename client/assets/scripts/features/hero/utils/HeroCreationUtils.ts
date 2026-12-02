@@ -3,8 +3,8 @@
  * 英雄和库存均来自既有 Model，实际合成沿用升星协议和服务端事务。
  */
 import type { HeroCreationOption, HeroStarRecipeData, HeroTemplateFaceData } from "../data/HeroUtilityData";
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig } from "../../../config/GConfig";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import type { OwnedHeroData } from "../data/HeroSnapshotData";
 import { HeroCatalog } from "./HeroCatalog";
@@ -36,9 +36,9 @@ export class HeroCreationUtils {
 
     /** 只列 kind 1 且有基础升星配方的模板，按已齐料、备料数、初始星级和模板编号排列。 */
     public static options(roster: readonly OwnedHeroData[], quantity: (itemId: number) => number,
-        config = GameConfig.instance): HeroCreationOption[] {
+        config = ProjectConfigStore.instance): HeroCreationOption[] {
         const options: HeroCreationOption[] = [];
-        for (const template of config.getConfig(GConfig.HeroType)) {
+        for (const template of config.getConfig(GlobalConfig.HeroType)) {
             if (template.kind !== 1 || !template.star) {
                 continue;
             }
@@ -77,11 +77,11 @@ export class HeroCreationUtils {
     }
 
     /** 用旧版公式显示下一星满级的攻击、生命、防御和速度，缺成长配置时留空。 */
-    public static preview(option: HeroCreationOption, config = GameConfig.instance): HeroCreationPreview {
-        const level = config.requireConfig(GConfig.HeroStar, option.recipe.toStar).level_limit;
-        const grade = config.getConfig(GConfig.HeroUpgrade).filter(row => row.level <= level)
+    public static preview(option: HeroCreationOption, config = ProjectConfigStore.instance): HeroCreationPreview {
+        const level = config.requireConfig(GlobalConfig.HeroStar, option.recipe.toStar).level_limit;
+        const grade = config.getConfig(GlobalConfig.HeroUpgrade).filter(row => row.level <= level)
             .reduce((latest, row) => Math.max(latest, row.grade), 0);
-        const earlier = config.getConfig(GConfig.HeroUpgrade, grade - 1)?.level ?? 1;
+        const earlier = config.getConfig(GlobalConfig.HeroUpgrade, grade - 1)?.level ?? 1;
         const base = (config.getFileByPath("config/herobase") as { rows: readonly HeroPreviewBase[] } | null)?.rows
             .find(row => row.type === option.face.templateId && row.star === option.recipe.toStar);
         const rates = (config.getFileByPath("config/heroupgraderate") as { rows: readonly HeroPreviewRate[] } | null)?.rows

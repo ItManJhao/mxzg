@@ -11,8 +11,8 @@ import type {
     HeroArtifactSlot,
     HeroArtifactState,
 } from "../data/HeroUtilityData";
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig } from "../../../config/GConfig";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import type { OwnedHeroData } from "../data/HeroSnapshotData";
 
@@ -141,13 +141,13 @@ export class HeroArtifactUtils {
     public static candidates(hero: OwnedHeroData, row: HeroArtifactMaterial, roster: readonly OwnedHeroData[]): readonly OwnedHeroData[] {
         return roster.filter(candidate => candidate.id !== hero.id && candidate.locked === false && candidate.deployed === false
             && candidate.star === row.star && (row.templateId === 0 || row.templateId === candidate.templateId)
-            && (row.element === 0 || GameConfig.instance.getConfig(GConfig.HeroType, candidate.templateId)?.elem === row.element));
+            && (row.element === 0 || ProjectConfigStore.instance.getConfig(GlobalConfig.HeroType, candidate.templateId)?.elem === row.element));
     }
 
     /** 显示基础、特殊属性及当前混搭/同组套装的件数和数值。 */
     public static description(template: HeroArtifactDefinition, equipped: readonly HeroArtifactItem[]): string {
         const set = this.config()?.sets.find(entry => entry.setId === template.setId);
-        const names = GameConfig.instance;
+        const names = ProjectConfigStore.instance;
         const count = equipped.filter(item => {
             const definition = this.definition(item.templateId);
             return definition && (definition.setId === template.setId || definition.rarity > template.rarity);
@@ -156,7 +156,7 @@ export class HeroArtifactUtils {
             `评分 ${template.score}`,
             `基础属性　${this.attributeText(template.attributes)}`,
             `特殊属性　${this.attributeText(template.specialAttributes)}`,
-            set ? `${names.getConfig(GConfig.Language, set.name)?.value ?? "套装"} ${count}/${set.count}　${this.attributeText(set.attributes)}` : "",
+            set ? `${names.getConfig(GlobalConfig.Language, set.name)?.value ?? "套装"} ${count}/${set.count}　${this.attributeText(set.attributes)}` : "",
             set?.skillId ? this.skillText(set.skillId, set.skillLevel) : "",
         ].filter(Boolean).join("\n");
     }
@@ -169,9 +169,9 @@ export class HeroArtifactUtils {
     /** 沿用已有属性文案及单位，缺描述时保留真实原始值。 */
     private static attributeText(attributes: readonly HeroArtifactAttribute[]): string {
         return attributes.map(attribute => {
-            const config = GameConfig.instance;
-            const name = config.getConfig(GConfig.Language, 2150000 + attribute.type)?.value ?? String(attribute.type);
-            const template = config.getConfig(GConfig.Language, 2160000 + attribute.type)?.value;
+            const config = ProjectConfigStore.instance;
+            const name = config.getConfig(GlobalConfig.Language, 2150000 + attribute.type)?.value ?? String(attribute.type);
+            const template = config.getConfig(GlobalConfig.Language, 2160000 + attribute.type)?.value;
             const value = template?.includes("##p##") ? `${attribute.value / 100}%` : String(attribute.value);
             return name + " +" + value;
         }).join("　");
@@ -179,16 +179,16 @@ export class HeroArtifactUtils {
 
     /** 高阶套装技能使用原四阶同源技能配置与中文语言项。 */
     private static skillText(id: number, level: number): string {
-        const config = GameConfig.instance;
-        const skill = config.getConfig(GConfig.HeroSkill).find(row => row.type === id && row.level === level);
-        const name = skill && config.getConfig(GConfig.Language, skill.lan_name)?.value;
-        const description = skill && config.getConfig(GConfig.Language, skill.lan_describe)?.value;
+        const config = ProjectConfigStore.instance;
+        const skill = config.getConfig(GlobalConfig.HeroSkill).find(row => row.type === id && row.level === level);
+        const name = skill && config.getConfig(GlobalConfig.Language, skill.lan_name)?.value;
+        const description = skill && config.getConfig(GlobalConfig.Language, skill.lan_describe)?.value;
         return [name, description].filter(Boolean).join("：");
     }
 
     /** 当前配置包中的原始圣器表，不维护第二份配置副本。 */
     private static config(): HeroArtifactConfig | null {
-        return GameConfig.instance.getFileByPath(this.configPath) as HeroArtifactConfig | null;
+        return ProjectConfigStore.instance.getFileByPath(this.configPath) as HeroArtifactConfig | null;
     }
 
     /** 只接受已经实现的戒指 1 和项链 2。 */

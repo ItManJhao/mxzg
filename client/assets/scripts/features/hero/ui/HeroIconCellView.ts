@@ -3,10 +3,10 @@
  * 点击由列表派发给所属页面；本组件不持有选择回调、页面导航或名册状态。
  */
 import type { HeroCellModelData } from "../data/HeroViewData";
-import { ResourceAssetsUtils } from "../../../framework/assets/ResourceAssetsUtils";
+import { ResourceAssetsUtils } from "../../../kernel/framework/assets/ResourceAssetsUtils";
 import { _decorator, Button, Component, Label, Node, Sprite, SpriteFrame } from "cc";
-import { ResManager } from "../../../framework/assets/ResManager";
-import { RedDotBinding } from "../../../framework/ui/RedDotBinding";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { RedDotBinding } from "../../../kernel/framework/ui/RedDotBinding";
 import { HeroPortraitDisplayUtils } from "../utils/HeroPortraitDisplayUtils";
 import { HERO_FACE_FALLBACK } from "./HeroListPresentation";
 
@@ -156,7 +156,7 @@ export class HeroIconCellView extends Component {
         }
         this.face.active = true;
         if (image) image.spriteFrame = null;
-        ResManager.setSprite(this.face, [cell.face, HERO_FACE_FALLBACK], () => this.isValid && revision === this.revision);
+        GlobalRes.setSprite(this.face, [cell.face, HERO_FACE_FALLBACK], () => this.isValid && revision === this.revision);
     }
 
     private paintName(cell: HeroCellModelData, empty: boolean): void {
@@ -173,7 +173,7 @@ export class HeroIconCellView extends Component {
             && cell.elem !== null && !!ELEMENT_FRAMES[cell.elem];
         this.elem.active = show;
         if (show && cell.elem !== null) {
-            ResManager.setSprite(this.elem, ELEMENT_FRAMES[cell.elem], () => this.isValid && revision === this.revision);
+            GlobalRes.setSprite(this.elem, ELEMENT_FRAMES[cell.elem], () => this.isValid && revision === this.revision);
         }
     }
 

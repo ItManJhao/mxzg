@@ -5,7 +5,7 @@
 import type { IIdleChestAnimation } from "../assets/scripts/features/battle/data/BattleViewData";
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
-import { GameLog } from "../assets/scripts/core/GameLog";
+import { GlobalLog } from "../assets/scripts/kernel/core/GlobalLog";
 import { MainChapterIdleChest } from "../assets/scripts/features/battle/ui/MainChapterIdleChest";
 
 /** 测试端口实际收到的一次轨道调用；没有额外的动画推进或资产副作用。 */
@@ -78,7 +78,7 @@ let checks = 0;
 
 /** 每组独立清理日志去重，失败时补上场景名以便人工定位。 */
 function check(name: string, action: () => void): void {
-    GameLog.shared.clear();
+    GlobalLog.shared.clear();
     try {
         action();
     } catch (error) {
@@ -88,8 +88,8 @@ function check(name: string, action: () => void): void {
 }
 
 /** 仅测试进程暂时关闭控制台镜像，日志内容仍真实保存并逐项断言。 */
-const mirrorBefore = GameLog.shared.mirrorConsole;
-GameLog.shared.mirrorConsole = false;
+const mirrorBefore = GlobalLog.shared.mirrorConsole;
+GlobalLog.shared.mirrorConsole = false;
 try {
     check("同档去重及跨档", () => {
         const animation = new Animation();
@@ -192,7 +192,7 @@ try {
         chest.render(110, 1000);
         assert.equal(chest.collect(4), false);
         assert.equal(chest.collect(4), false);
-        assert.equal(GameLog.shared.recent().length, 1);
+        assert.equal(GlobalLog.shared.recent().length, 1);
         current = new Animation();
         chest.render(110, 1000);
         chest.update(10);
@@ -233,7 +233,7 @@ try {
             assert.equal(chest.collect(3), false);
             assert.equal(chest.collect(3), false);
             assert.equal(animation.calls.length, 0);
-            const warnings = GameLog.shared.recent();
+            const warnings = GlobalLog.shared.recent();
             assert.equal(warnings.length, 1);
             assert.equal(warnings[0].layer, "MODULE");
             assert.equal(warnings[0].tag, "MainChapterIdleChest");
@@ -251,7 +251,7 @@ try {
             chest.render(110, 1000);
         }
         assert.equal(animation.calls.length, 0);
-        assert.equal(GameLog.shared.recent().length, 1);
+        assert.equal(GlobalLog.shared.recent().length, 1);
         animation.actions.add("normal-4");
         chest.render(110, 1000);
         assert.equal(animation.calls[0].action, "normal-4");
@@ -307,7 +307,7 @@ try {
         chest.render(0, 1000);
         chest.render(0, 1000);
         assert.equal(chest.collect(1), false);
-        assert.equal(GameLog.shared.recent().filter(line => line.message.includes("读取失败")).length, 1);
+        assert.equal(GlobalLog.shared.recent().filter(line => line.message.includes("读取失败")).length, 1);
         chest.dispose();
     });
 
@@ -346,7 +346,7 @@ try {
         chest.render(0, 1000);
         assert.doesNotThrow(() => chest.dispose());
         assert.doesNotThrow(() => chest.dispose());
-        assert.equal(GameLog.shared.recent().filter(line => line.message.includes("清理失败")).length, 1);
+        assert.equal(GlobalLog.shared.recent().filter(line => line.message.includes("清理失败")).length, 1);
         assert.equal(chest.collect(1), false);
     });
 
@@ -374,6 +374,6 @@ try {
         assert.equal(animation.calls.length, 0);
     });
 } finally {
-    GameLog.shared.mirrorConsole = mirrorBefore;
+    GlobalLog.shared.mirrorConsole = mirrorBefore;
 }
 console.log("PASS " + checks + " idle chest presentation cases: legacy queue, protected collection, latest idle and disposal");

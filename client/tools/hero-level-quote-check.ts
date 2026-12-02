@@ -1,13 +1,13 @@
 /** 使用真实配置核对英雄普通升级和进阶报价，不写入角色状态。 */
 import { strict as assert } from "node:assert";
-import { GameConfig } from "../assets/scripts/config/GameConfig";
+import { ProjectConfigStore } from "../assets/scripts/game/config/ProjectConfigStore";
 import type { OwnedHeroData } from "../assets/scripts/features/hero/data/HeroSnapshotData";
 import { HeroLevelQuoteUtils } from "../assets/scripts/features/hero/utils/HeroLevelQuoteUtils";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
 
 /** 复验首战收入、成长费用、等级和星级条件以及未同步状态。 */
 async function main(): Promise<void> {
-    const config = await ConfigFixtureUtils.installReal(new GameConfig());
+    const config = await ConfigFixtureUtils.installReal(new ProjectConfigStore());
     const hero: OwnedHeroData = {
         id: "00000000-0000-4000-8000-000000000001",
         templateId: 10304012,
@@ -38,7 +38,7 @@ async function main(): Promise<void> {
     const afterJump = HeroLevelQuoteUtils.describe({ ...hero, level: 60, stage: 4 }, 999999, 999999, config);
     assert.equal(afterJump.levels, 1);
     assert.equal(afterJump.jumpLabel, false);
-    assert.equal(HeroLevelQuoteUtils.describe(hero, 4000, 500, new GameConfig()).status, "unavailable");
+    assert.equal(HeroLevelQuoteUtils.describe(hero, 4000, 500, new ProjectConfigStore()).status, "unavailable");
     assert.equal(HeroLevelQuoteUtils.describe({ ...hero, stage: undefined }, 4000, 500, config).status, "unavailable");
     assert.equal(HeroLevelQuoteUtils.describe(hero, -1, 500, config).status, "unavailable");
     assert.equal(HeroLevelQuoteUtils.describeStage({ ...hero, level: 29 }, 20000, 50, config).status, "locked");

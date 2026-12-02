@@ -6,17 +6,17 @@ import type { IAccountGateway } from "../assets/scripts/features/account/data/Ac
 import type { ChapterCommand } from "../assets/scripts/features/battle/data/BattleControllerData";
 import type { MainChapterState } from "../assets/scripts/features/battle/data/BattleModelData";
 import { strict as assert } from "node:assert";
-import { GameLog } from "../assets/scripts/core/GameLog";
+import { GlobalLog } from "../assets/scripts/kernel/core/GlobalLog";
 import { AccountModel } from "../assets/scripts/features/account/AccountModel";
 import { AccountController } from "../assets/scripts/features/account/AccountController";
 import { MainChapterController } from "../assets/scripts/features/battle/MainChapterController";
 import { MainChapterModel } from "../assets/scripts/features/battle/MainChapterModel";
-import { GameProtocolCodecUtils } from "../assets/scripts/platform/GameProtocolCodecUtils";
-import type { GameFrame } from "../assets/scripts/platform/GameProtocolCodecUtils";
-import { SocketFailure } from "../assets/scripts/platform/GameSocketClient";
-import { Protocol } from "../assets/scripts/platform/Protocol";
-import type { ProtocolName } from "../assets/scripts/platform/Protocol";
-import { ProtocolRouter } from "../assets/scripts/platform/ProtocolRouter";
+import { GameProtocolCodecUtils } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
+import type { GameFrame } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
+import { SocketFailure } from "../assets/scripts/kernel/network/GlobalSocket";
+import { Protocol } from "../assets/scripts/game/protocol/Protocol";
+import type { ProtocolName } from "../assets/scripts/game/protocol/Protocol";
+import { ProtocolRouter } from "../assets/scripts/game/protocol/ProtocolRouter";
 
 /** 同一应用内需要恢复的服务器战斗编号，不与请求信封id混用。 */
 const BATTLE_A = "aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa";
@@ -446,10 +446,10 @@ async function main(): Promise<void> {
         ["same role relogin old success", () => checkAccountDelivery(true, false)],
         ["same role relogin old failure", () => checkAccountDelivery(true, true)],
     ];
-    const previousLog = GameLog.shared;
-    const log = new GameLog();
+    const previousLog = GlobalLog.shared;
+    const log = new GlobalLog();
     log.mirrorConsole = false;
-    GameLog.shared = log;
+    GlobalLog.shared = log;
     let passed = 0;
     try {
         for (const [name, check] of cases) {
@@ -462,7 +462,7 @@ async function main(): Promise<void> {
             }
         }
     } finally {
-        GameLog.shared = previousLog;
+        GlobalLog.shared = previousLog;
     }
     console.log("主线结算双确认专项：" + passed + "/" + cases.length + " passed");
     assert.equal(passed, cases.length, "主线结算反例矩阵未全部通过");

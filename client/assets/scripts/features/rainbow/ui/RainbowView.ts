@@ -5,14 +5,14 @@
 import type { ISpineActor } from "../../battle/data/BattleViewData";
 import type { RainbowViewArgs } from "../data/RainbowViewData";
 import { _decorator, Button, Color, Label, Node, Sprite, SpriteFrame, UITransform } from "cc";
-import { GameLog } from "../../../core/GameLog";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
-import type { RainbowSettlement } from "../../../platform/Protocol";
+import { GlobalLog } from "../../../kernel/core/GlobalLog";
+import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
+import type { RainbowSettlement } from "../../../game/protocol/Protocol";
 import type { AccountModel } from "../../account/AccountModel";
 import { BattleReplayPreview } from "../../battle/ui/BattleReplayPreview";
 import { BattleReplayUtils } from "../../battle/utils/BattleReplayUtils";
@@ -89,7 +89,7 @@ export class RainbowView extends BaseView<RainbowViewArgs> {
         this.seatButtons.forEach((button, index) => {
             this.ownListener(RainbowPresentationUtils.bindButton(button, () => this.openSeat(index + 1)));
         });
-        this.ownListener(EventDispatcher.instance.on(RainbowEvent.Updated, this, this.paint));
+        this.ownListener(GlobalEvent.instance.on(RainbowEvent.Updated, this, this.paint));
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
         this.schedule(this.refreshSeats, 15);
         RainbowController.instance.setVisible(true);
@@ -110,7 +110,7 @@ export class RainbowView extends BaseView<RainbowViewArgs> {
 
     /** 吸收其他玩家的占位变化，战斗播放中无需刷新不可见地图。 */
     private refreshSeats(): void {
-        if (!this.activeBattleId && !UIManager.instance.isOpen(FormationView)
+        if (!this.activeBattleId && !GlobalUI.instance.isOpen(FormationView)
             && !RainbowController.instance.busy && RainbowModel.instance.state) {
             RainbowController.instance.refreshVisible();
         }
@@ -153,7 +153,7 @@ export class RainbowView extends BaseView<RainbowViewArgs> {
 
     /** 展示服务器排名限制、称号加成以及被其他玩家取代的旧规则。 */
     private showRules(): void {
-        void UIManager.instance.openChild(this, RulesView, {
+        void GlobalUI.instance.openChild(this, RulesView, {
             title: RainbowPresentationUtils.language(42054),
             message: RainbowPresentationUtils.language(42055).replace(/\\n/g, "\n"),
         }).catch(() => { /* 统一开窗入口反馈。 */ });
@@ -165,7 +165,7 @@ export class RainbowView extends BaseView<RainbowViewArgs> {
         if (!roleId || !RainbowModel.instance.state?.seats.some(row => row.id === seatId)) {
             return;
         }
-        void UIManager.instance.openChild(this, RainbowChallengeView, {
+        void GlobalUI.instance.openChild(this, RainbowChallengeView, {
             seatId,
             roleId,
             prepareFight: (id, count) => this.prepareFight(id, count),
@@ -179,7 +179,7 @@ export class RainbowView extends BaseView<RainbowViewArgs> {
         const roleId = this.args?.account.snapshot.role?.id;
         if (RainbowModel.instance.state?.seats.some(row => row.owner?.roleId === roleId
             && row.owner && row.id !== seatId)) {
-            void UIManager.instance.openChild(this, ConfirmView, {
+            void GlobalUI.instance.openChild(this, ConfirmView, {
                 title: "",
                 message: RainbowPresentationUtils.language(54264),
                 onConfirm: () => this.openFormation(seatId, evolution),
@@ -195,13 +195,13 @@ export class RainbowView extends BaseView<RainbowViewArgs> {
             return;
         }
         const controller = RainbowController.instance;
-        void UIManager.instance.openChild(this, FormationView, {
+        void GlobalUI.instance.openChild(this, FormationView, {
             title: "阵容调整",
             closeAfterSave: true,
             formation: {
                 read: () => this.readFormation(),
                 save: (draft, done) => controller.saveFormation(draft, done),
-                watch: changed => EventDispatcher.instance.on(RainbowEvent.Updated, this, changed),
+                watch: changed => GlobalEvent.instance.on(RainbowEvent.Updated, this, changed),
             },
             complete: confirmed => {
                 if (confirmed && this.opened) {
@@ -232,7 +232,7 @@ export class RainbowView extends BaseView<RainbowViewArgs> {
 
     /** 通过神位读取冻结记录，旧战报回放不会进入挑战结算。 */
     private openHistory(seatId: number): void {
-        void UIManager.instance.openChild(this, RainbowHistoryView, {
+        void GlobalUI.instance.openChild(this, RainbowHistoryView, {
             seatId,
             replay: (battleId, stillOpen) => RainbowController.instance.loadReplay(seatId, battleId, bytes => {
                 if (stillOpen()) {
@@ -247,7 +247,7 @@ export class RainbowView extends BaseView<RainbowViewArgs> {
         if (!this.opened || this.activeBattleId) {
             return;
         }
-        UIManager.instance.closeChildren(this);
+        GlobalUI.instance.closeChildren(this);
         this.activeBattleId = battleId;
         this.layout!.node.active = false;
         this.battleBackground!.node.active = true;
@@ -263,7 +263,7 @@ export class RainbowView extends BaseView<RainbowViewArgs> {
             }
         }, error => {
             if (current()) {
-                GameLog.shared.classified("MODULE", "warn", "RainbowView", "彩虹圣殿战报播放失败：" + String(error));
+                GlobalLog.shared.classified("MODULE", "warn", "RainbowView", "彩虹圣殿战报播放失败：" + String(error));
                 void complete();
             }
         });
@@ -276,7 +276,7 @@ export class RainbowView extends BaseView<RainbowViewArgs> {
         }
         if (!result?.won) {
             if (result) {
-                UIManager.instance.toast("挑战失败");
+                GlobalUI.instance.toast("挑战失败");
             }
             this.stopBattle();
             return;
@@ -289,11 +289,11 @@ export class RainbowView extends BaseView<RainbowViewArgs> {
         this.showingResult = true;
         try {
             const detail = BattleReplayUtils.parse(bytes);
-            void UIManager.instance.openChild(this, RainbowResultView, {
+            void GlobalUI.instance.openChild(this, RainbowResultView, {
                 seat, units: detail.units, names: detail.names, backToTemple: () => this.stopBattle(),
             }).catch(() => this.stopBattle());
         } catch (error) {
-            GameLog.shared.classified("MODULE", "warn", "RainbowView", "彩虹圣殿结果读取失败：" + String(error));
+            GlobalLog.shared.classified("MODULE", "warn", "RainbowView", "彩虹圣殿结果读取失败：" + String(error));
             this.stopBattle();
         }
     }

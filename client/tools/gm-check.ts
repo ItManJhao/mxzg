@@ -5,13 +5,13 @@
 import type { GmGrant } from "../assets/scripts/features/gm/data/GmControllerData";
 import { Button, EditBox, Input, KeyCode, Label, Node, input } from "cc";
 import { setEditorContext } from "./cc-env";
-import { DevelopmentPreview } from "../assets/scripts/app/remake/DevelopmentPreview";
+import { DevelopmentPreview } from "../assets/scripts/game/app/DevelopmentPreview";
 import { AccountModel } from "../assets/scripts/features/account/AccountModel";
 import type { AccountOperations } from "../assets/scripts/features/account/AccountOperations";
 import { BattleReplayPreview } from "../assets/scripts/features/battle/ui/BattleReplayPreview";
-import { GameConfig } from "../assets/scripts/config/GameConfig";
-import { GConfig } from "../assets/scripts/config/GConfig";
-import { ServerClock } from "../assets/scripts/core/ServerClock";
+import { ProjectConfigStore } from "../assets/scripts/game/config/ProjectConfigStore";
+import { GlobalConfig } from "../assets/scripts/game/config/GlobalConfig";
+import { GlobalClock } from "../assets/scripts/kernel/core/GlobalClock";
 import { GmController } from "../assets/scripts/features/gm/GmController";
 import { GmBattleArgs, GmGrantArgs, GmOpenArgs } from "../assets/scripts/features/gm/data/GmViewArgs";
 import { GmBattleView } from "../assets/scripts/features/gm/ui/GmBattleView";
@@ -19,12 +19,12 @@ import { GmGrantView } from "../assets/scripts/features/gm/ui/GmGrantView";
 import { GmOptionCellView } from "../assets/scripts/features/gm/ui/GmOptionCellView";
 import { GmToolsView } from "../assets/scripts/features/gm/ui/GmToolsView";
 import { GmView } from "../assets/scripts/features/gm/ui/GmView";
-import { BaseView } from "../assets/scripts/framework/ui/BaseView";
-import { SuperScroll } from "../assets/scripts/framework/ui/SuperScroll";
-import { UIManager } from "../assets/scripts/framework/ui/UIManager";
-import { UIRegistry } from "../assets/scripts/framework/ui/UIRegistry";
-import { GameProtocolCodecUtils } from "../assets/scripts/platform/GameProtocolCodecUtils";
-import { Protocol } from "../assets/scripts/platform/Protocol";
+import { BaseView } from "../assets/scripts/kernel/framework/ui/BaseView";
+import { SuperScroll } from "../assets/scripts/kernel/framework/ui/SuperScroll";
+import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../assets/scripts/kernel/framework/ui/UIRegistry";
+import { GameProtocolCodecUtils } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
+import { Protocol } from "../assets/scripts/game/protocol/Protocol";
 
 /** 失败即终止本次专项，保留可读断言原因。 */
 function assert(ok: unknown, text: string): asserts ok {
@@ -121,7 +121,7 @@ function createGrantFixture(): { view: GmGrantView; chooseFirst(): void; destroy
     };
 }
 
-/** 构造总菜单静态绑定，子窗加载由测试替换 UIManager 外部边界。 */
+/** 构造总菜单静态绑定，子窗加载由测试替换 GlobalUI 外部边界。 */
 function createMenuFixture(): GmView {
     const node = new Node("GmView");
     const view = node.addComponent(GmView);
@@ -274,7 +274,7 @@ async function checkTools(notices: string[]): Promise<void> {
         await flushView();
         const timeRequest = requests.find(row => row.name === Protocol.GM_TIME_SET);
         assert(timeRequest?.body.unixSeconds === testTime / 1000, "北京时间输入按 +08:00 转成正确 Unix 秒");
-        assert(ServerClock.instance.nowSeconds() === testTime / 1000, "GM 时间回包校准公共时钟");
+        assert(GlobalClock.instance.nowSeconds() === testTime / 1000, "GM 时间回包校准公共时钟");
         view.readTimeButton.node.emit(Button.EventType.CLICK);
         await flushView();
         assert(notices.at(-1)?.includes("当前服务器时间 2026-11-19 12:30:00"), "查询以全局飘字显示实际服务端时间");
@@ -292,7 +292,7 @@ async function checkTools(notices: string[]): Promise<void> {
     } finally {
         view.runDispose();
         view.node.destroy();
-        ServerClock.instance.invalidate();
+        GlobalClock.instance.invalidate();
     }
 }
 
@@ -427,7 +427,7 @@ async function checkGrantLateResults(notices: string[]): Promise<void> {
 /** 总菜单分流到各子窗，共用控制器并在关闭时清理所属窗口。 */
 async function checkMenu(notices: string[]): Promise<void> {
     const view = createMenuFixture();
-    const manager = UIManager.instance;
+    const manager = GlobalUI.instance;
     const originalOpen = manager.open;
     const originalClose = manager.closeById;
     const opened: { ctor: unknown; args: any }[] = [];
@@ -570,7 +570,7 @@ async function checkBattlePresentationLifetime(): Promise<void> {
         visible = false;
         assert(cancelled?.(), "原试战窗关闭后战场准备应当取消");
         loading.resolve();
-        const didCancel = await pending.then(() => false, error => UIManager.isOpenCancelled(error));
+        const didCancel = await pending.then(() => false, error => GlobalUI.isOpenCancelled(error));
         assert(didCancel && released === 1 && home.active, "中途取消时归还主城并释放原场景");
         visible = true;
         loading = deferred<void>();
@@ -592,7 +592,7 @@ async function checkBattlePresentationLifetime(): Promise<void> {
 async function checkShortcut(): Promise<void> {
     const originalOn = input.on;
     const originalOff = input.off;
-    const ui = UIManager.instance;
+    const ui = GlobalUI.instance;
     const originalOpen = ui.open;
     const originalOpenChild = ui.openChild;
     const originalIsOpen = ui.isOpen;
@@ -658,7 +658,7 @@ async function checkShortcut(): Promise<void> {
         assert(opened.length === 1 && opened[0].roleId === "gm-menu-role", "主城 F9 把测试角色交给 GM");
         const skill = deferred<void>();
         preview.openSkillAudit = () => skill.promise;
-        const outcome = opened[0].openSkillAudit!().then(() => false, error => UIManager.isOpenCancelled(error));
+        const outcome = opened[0].openSkillAudit!().then(() => false, error => GlobalUI.isOpenCancelled(error));
         release(KeyCode.F9);
         assert(!active.has("gm") && closed.includes("skill-audit"), "第二次 F9 关闭菜单和在途技能目录");
         skill.resolve();
@@ -667,7 +667,7 @@ async function checkShortcut(): Promise<void> {
         await flushView();
         const dismissedSkill = deferred<void>();
         preview.openSkillAudit = () => dismissedSkill.promise;
-        const dismissedOutcome = opened[1].openSkillAudit!().then(() => false, error => UIManager.isOpenCancelled(error));
+        const dismissedOutcome = opened[1].openSkillAudit!().then(() => false, error => GlobalUI.isOpenCancelled(error));
         const closedCount = closed.filter(id => id === "skill-audit").length;
         ui.closeById("gm");
         release(KeyCode.F9);
@@ -713,16 +713,16 @@ async function main(): Promise<void> {
     prepareViewRuntime();
     await checkRequests();
     await checkGrantReset();
-    const original = GameConfig.instance.getConfig;
+    const original = ProjectConfigStore.instance.getConfig;
     const languageKeys: unknown[] = [];
-    GameConfig.instance.getConfig = ((name: string, key?: unknown) => {
-        if (name === GConfig.HeroType) {
+    ProjectConfigStore.instance.getConfig = ((name: string, key?: unknown) => {
+        if (name === GlobalConfig.HeroType) {
             return [{ type: 10101001, note: "测试英雄" }];
         }
-        if (name === GConfig.Item) {
+        if (name === GlobalConfig.Item) {
             return [{ idx: 900101, name: 100 }];
         }
-        if (name === GConfig.Language) {
+        if (name === GlobalConfig.Language) {
             languageKeys.push(key);
             assert(key === 100, "GM只查询当前物品的语言行，不能读取或复制完整语言表");
             return { key: 100, value: "测试道具" };
@@ -730,7 +730,7 @@ async function main(): Promise<void> {
         throw new Error("夹具未声明配置：" + name);
     }) as typeof original;
     const notices: string[] = [];
-    const off = UIManager.instance.bindNotice(text => notices.push(text));
+    const off = GlobalUI.instance.bindNotice(text => notices.push(text));
     try {
         for (const ctor of [GmView, GmGrantView, GmBattleView, GmToolsView]) {
             const spec = UIRegistry.viewSpecOf(ctor);
@@ -747,7 +747,7 @@ async function main(): Promise<void> {
         console.log("PASS GM: Protobuf, wallet grants, level, chapter, server clock, split windows and F9 cleanup");
     } finally {
         off();
-        GameConfig.instance.getConfig = original;
+        ProjectConfigStore.instance.getConfig = original;
     }
 }
 

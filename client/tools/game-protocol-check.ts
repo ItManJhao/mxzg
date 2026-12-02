@@ -6,21 +6,21 @@ import {createRequire} from "node:module";
 import {runInNewContext} from "node:vm";
 import {readFileSync, readdirSync} from "node:fs";
 import {join} from "node:path";
-import { RemakeSocketOptionsUtils } from "../assets/scripts/app/remake/RemakeSocketOptionsUtils";
-import { GameProtocolCodecUtils, GAME_FRAME_LIMIT, type GameFrame } from "../assets/scripts/platform/GameProtocolCodecUtils";
+import { MainSocketOptionsUtils } from "../assets/scripts/game/app/MainSocketOptionsUtils";
+import { GameProtocolCodecUtils, GAME_FRAME_LIMIT, type GameFrame } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
 import { CHAT_CHANNEL_IDS, Protocol, type RainbowHistory, type RainbowSettlement, type RainbowState,
     type GuildDungeonDamageRanking, type GuildDungeonLast, type GuildDungeonPurchaseReceipt, type GuildDungeonReceipt,
     type GoddessState, type GuildDungeonState, type GuildTechnologyReceipt, type GuildTechnologyState, type GuildWarState,
     type GuildWorldBossLast, type GuildWorldBossReceipt, type GuildWorldBossState,
     type TrialSettlement, type TrialShopReceipt }
-    from "../assets/scripts/platform/Protocol";
+    from "../assets/scripts/game/protocol/Protocol";
 import { BLACK_MARKET_STALL, type BlackMarketReceipt } from "../assets/scripts/features/blackmarket/data/BlackMarketData";
 import { BattleReplayUtils } from "../assets/scripts/features/battle/utils/BattleReplayUtils";
 import { BattleAttackUtils } from "../assets/scripts/features/battle/utils/BattleAttackUtils";
 import { RewardUtils } from "../assets/scripts/features/reward/utils/RewardUtils";
-import {ProtocolRouter} from "../assets/scripts/platform/ProtocolRouter";
-import { GameProtocolLogUtils } from "../assets/scripts/platform/GameProtocolLogUtils";
-import {mxzg} from "../assets/scripts/platform/GameProtocol.generated";
+import {ProtocolRouter} from "../assets/scripts/game/protocol/ProtocolRouter";
+import { GameProtocolLogUtils } from "../assets/scripts/game/protocol/GameProtocolLogUtils";
+import {mxzg} from "../assets/scripts/game/protocol/GameProtocol.generated";
 const state={revision:2,role:{id:"role",nickname:"测试😀",level:1,gold:0,diamonds:0,serverId:"local-1"},heroes:[],heroRoster:{capacity:325,buySpaceTimes:1},inventory:[{itemId:900101,quantity:4}]};
 
 /** 验证公会战快照、实时队列、冻结阵容、宝箱和跨语言助阵战报。 */
@@ -624,7 +624,7 @@ function checkDreamlandWire(): void {
         for (let floor = 1; floor <= lastFloor; floor++) {
             const frame = GameProtocolCodecUtils.decodeGameFrame(readFileSync(`${fixtureFolder}/chapter-dreamland-floor-${floor}.pb`));
             assert.equal(frame.name, Protocol.DREAMLAND_ACT);
-            const receipt = frame.body as import("../assets/scripts/platform/Protocol").DreamlandActData;
+            const receipt = frame.body as import("../assets/scripts/game/protocol/Protocol").DreamlandActData;
             assert.equal(receipt.state.maxFloor, lastFloor);
             assert.equal(receipt.state.highestFloor, floor - 1);
             assert.equal(receipt.state.battle?.floor, floor);
@@ -968,10 +968,10 @@ function roundTrip(frame:any){const bytes=GameProtocolCodecUtils.encodeGameFrame
 /** 经过二进制转换后，由应用连接入口核对嵌套角色和资产版本。 */
 function checkResponseIdentity(frame: GameFrame, roleId: string, wrongBodies: readonly object[]): void {
     const read = (value: GameFrame) => GameProtocolCodecUtils.decodeGameFrame(GameProtocolCodecUtils.encodeGameFrame(value));
-    RemakeSocketOptionsUtils.validateResponse(read(frame), roleId);
+    MainSocketOptionsUtils.validateResponse(read(frame), roleId);
     for (const body of wrongBodies) {
         const decoded = read({ ...frame, body });
-        assert.throws(() => RemakeSocketOptionsUtils.validateResponse(decoded, roleId), /角色|资产版本/);
+        assert.throws(() => MainSocketOptionsUtils.validateResponse(decoded, roleId), /角色|资产版本/);
     }
 }
 
@@ -1116,7 +1116,7 @@ function main(){
  const log=GameProtocolLogUtils.formatServerFrame(accepted);assert(log.includes("物品种类数：1")&&log.includes('"quantity": 4')&&log.includes("role"));assert(!log.includes("a".repeat(43)));assert.equal((accepted.body.session as any).accessToken,"a".repeat(43));
  assert.equal(GameProtocolLogUtils.formatServerFrame({version:1,kind:"response",name:Protocol.SESSION_HEARTBEAT,body:{serverTimeMs:1}}),"");
  const router=new ProtocolRouter(),handled:any[]=[];const receiver={onNotify:(name:any,data:any)=>handled.push({name,data})},stop=router.register(receiver,[Protocol.STATE_CHANGED]);router.dispatch(receiver,change);assert.equal(handled[0].name,Protocol.STATE_CHANGED);assert.throws(()=>router.dispatch(receiver,accepted));stop();assert.throws(()=>router.dispatch(receiver,change));
- const {buildSync}=createRequire(process.cwd()+"/client/package.json")("esbuild");const browser=buildSync({entryPoints:["client/assets/scripts/platform/GameProtocolCodecUtils.ts"],bundle:true,platform:"browser",format:"iife",globalName:"Codec",write:false,target:"es2017"}).outputFiles[0].text;
+ const {buildSync}=createRequire(process.cwd()+"/client/package.json")("esbuild");const browser=buildSync({entryPoints:["client/assets/scripts/game/protocol/GameProtocolCodecUtils.ts"],bundle:true,platform:"browser",format:"iife",globalName:"Codec",write:false,target:"es2017"}).outputFiles[0].text;
  const sandbox:any={};runInNewContext(browser,sandbox);const codec=sandbox.Codec.GameProtocolCodecUtils;const value=codec.decodeGameFrame(codec.encodeGameFrame(change));assert.equal(value.body.role.nickname,"测试😀");assert.equal(value.body.role.gold,0);
  assert.throws(()=>GameProtocolCodecUtils.decodeGameFrame(new Uint8Array(GAME_FRAME_LIMIT+1)));
  assert.throws(()=>GameProtocolCodecUtils.encodeGameFrame({version:1,kind:"request",name:"session.login",body:{account:"x".repeat(GAME_FRAME_LIMIT+1),serverId:"local-1"}}));
@@ -1626,7 +1626,7 @@ function checkChapterRewardWire(): void {
     const { actual: _actual, ...legacy } = receipt;
     roundTrip({ ...frame, body: legacy });
     const { buildSync } = createRequire(process.cwd() + "/client/package.json")("esbuild");
-    const source = buildSync({ entryPoints: ["client/assets/scripts/platform/GameProtocolCodecUtils.ts"],
+    const source = buildSync({ entryPoints: ["client/assets/scripts/game/protocol/GameProtocolCodecUtils.ts"],
         bundle: true, platform: "browser", format: "iife", globalName: "ChapterCodec", write: false,
         target: "es2017" }).outputFiles[0].text;
     const sandbox: any = {};

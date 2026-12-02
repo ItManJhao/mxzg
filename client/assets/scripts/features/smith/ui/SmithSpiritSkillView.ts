@@ -1,12 +1,12 @@
 /** 精灵技能图鉴。铁匠铺按原四档浏览配置技能，列表和说明窗口都从同一只读目录读取。 */
 import type { SmithSpiritSkillFaceData } from "../data/SmithUtilityData";
 import { _decorator, Button, Node, UITransform } from "cc";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperContent } from "../../../framework/ui/SuperContent";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { SuperContent } from "../../../kernel/framework/ui/SuperContent";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { SmithSpiritSkillUtils } from "../utils/SmithSpiritSkillUtils";
 import { SmithSpiritSkillCell } from "./SmithSpiritSkillCell";
 import { SmithSpiritSkillDetailView } from "./SmithSpiritSkillDetailView";
@@ -81,8 +81,8 @@ export class SmithSpiritSkillView extends BaseView {
 
     /** 通用子窗生命周期保证关图鉴后迟到的技能详情不会再上屏。 */
     private openDetail(skill: SmithSpiritSkillFaceData): void {
-        void UIManager.instance.openChild(this, SmithSpiritSkillDetailView, skill).catch(() => {
-            // 加载失败反馈由 UIManager 统一处理。
+        void GlobalUI.instance.openChild(this, SmithSpiritSkillDetailView, skill).catch(() => {
+            // 加载失败反馈由 GlobalUI 统一处理。
         });
     }
 }

@@ -1,12 +1,12 @@
 /** 主城排行榜弹窗，展示本服与跨服榜首，点击卡片打开对应的完整榜单。 */
 import { _decorator, Button, Label, Node, UITransform } from "cc";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { RedDotBinding } from "../../../framework/ui/RedDotBinding";
-import { SuperContent } from "../../../framework/ui/SuperContent";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { RedDotBinding } from "../../../kernel/framework/ui/RedDotBinding";
+import { SuperContent } from "../../../kernel/framework/ui/SuperContent";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import type { RankingBoardData, RankingBoardKind } from "../data/RankingData";
 import { RankingController } from "../RankingController";
 import { RankingModel } from "../RankingModel";
@@ -103,7 +103,7 @@ export class RankingView extends BaseView {
         const state = RankingModel.instance.state;
         if (cross && !state?.crossUnlocked) {
             if (state) {
-                UIManager.instance.toast(`角色达到 ${state.crossLevel} 级开启跨服排行`);
+                GlobalUI.instance.toast(`角色达到 ${state.crossLevel} 级开启跨服排行`);
             }
             return;
         }
@@ -134,9 +134,9 @@ export class RankingView extends BaseView {
 
     /** 由当前卡片开启所属榜单子窗，关掉总览时同时关闭。 */
     private showDetail(board: RankingBoardData): void {
-        void UIManager.instance.openChild(this, RankingDetailView, { kind: board.kind }).catch(error => {
-            if (this.open && !UIManager.isOpenCancelled(error) && !UIManager.isFailureReported(error)) {
-                UIManager.instance.toast("暂时无法打开榜单");
+        void GlobalUI.instance.openChild(this, RankingDetailView, { kind: board.kind }).catch(error => {
+            if (this.open && !GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) {
+                GlobalUI.instance.toast("暂时无法打开榜单");
             }
         });
     }

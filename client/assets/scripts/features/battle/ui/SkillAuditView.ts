@@ -1,16 +1,16 @@
-/** 技能验收台：完整Prefab展示配置与开发证据，共享遮罩和操作飘字由UIManager提供；不修改玩家状态。 */
+/** 技能验收台：完整Prefab展示配置与开发证据，共享遮罩和操作飘字由GlobalUI提供；不修改玩家状态。 */
 import type { SkillAuditEntry, SkillAuditEvidenceData } from "../data/BattleUtilityData";
 import type { SkillAuditOpenArgs } from "../data/BattleViewData";
 import { _decorator, Button, EditBox, Label, Sprite, SpriteFrame, view as ccView } from "cc";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { EventScope } from "../../../framework/EventScope";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig } from "../../../config/GConfig";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { EventScope } from "../../../kernel/framework/EventScope";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
 import { SkillAuditUtils } from "../utils/SkillAuditUtils";
 import { SkillAuditCellView } from "./SkillAuditCellView";
 const { ccclass, property } = _decorator;
@@ -62,7 +62,7 @@ export class SkillAuditView extends BaseView<SkillAuditOpenArgs> {
     /** 当前显示期由应用提供的撤销函数；BaseView提前更新args时仍能正确撤销上一期。 */
     private cancelSession: (() => void) | null = null;
 
-    /** 打开配置目录并自动检测真实战报，绑定本页事件；遮罩归UIManager，默认展示全部英雄。 */
+    /** 打开配置目录并自动检测真实战报，绑定本页事件；遮罩归GlobalUI，默认展示全部英雄。 */
     onOpen(args: SkillAuditOpenArgs): void {
         this.catalogueEpoch++;
         this.bindings.clear();
@@ -133,7 +133,7 @@ export class SkillAuditView extends BaseView<SkillAuditOpenArgs> {
         } catch (error) {
             if (!this.closed && epoch === this.catalogueEpoch) {
                 this.owner!.string = "只读技能演示 · 不修改玩家数据\n目录未就绪，点击播放按钮重新检测";
-                if (!UIManager.isOpenCancelled(error) && !UIManager.isFailureReported(error)) {
+                if (!GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) {
                     this.showNotice(error instanceof Error ? error.message : String(error));
                 }
             }
@@ -166,7 +166,7 @@ export class SkillAuditView extends BaseView<SkillAuditOpenArgs> {
         const word = this.search!.string.trim().toLowerCase();
         let rows: Array<{ caption: string; tap: () => void }>;
         if (this.heroes) {
-            rows = GameConfig.instance.getConfig(GConfig.HeroType).map(hero => {
+            rows = ProjectConfigStore.instance.getConfig(GlobalConfig.HeroType).map(hero => {
                 const skills = SkillAuditUtils.skills(hero.type, this.evidence);
                 const count = skills.filter(skill => skill.fixture).length;
                 return {
@@ -204,7 +204,7 @@ export class SkillAuditView extends BaseView<SkillAuditOpenArgs> {
     /** 操作原因转交全局飘字；关闭后的迟到结果和空串不覆盖其他页面的提示。 */
     private showNotice(text: string): void {
         if (!this.closed && text.trim()) {
-            UIManager.instance.toast(text);
+            GlobalUI.instance.toast(text);
         }
     }
 
@@ -239,7 +239,7 @@ export class SkillAuditView extends BaseView<SkillAuditOpenArgs> {
         } catch (error) {
             if (!this.closed && epoch === this.catalogueEpoch) {
                 this.node.active = true;
-                if (!UIManager.isOpenCancelled(error) && !UIManager.isFailureReported(error)) {
+                if (!GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) {
                     this.showNotice("演示打开失败：" + (error instanceof Error ? error.message : String(error)));
                 }
             }

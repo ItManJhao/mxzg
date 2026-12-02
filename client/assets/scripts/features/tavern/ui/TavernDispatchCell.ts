@@ -4,7 +4,7 @@
  */
 import type { TavernDispatchCellFaceData } from "../data/TavernViewData";
 import { _decorator, Button, Component, Label, Node, Sprite, SpriteFrame } from "cc";
-import { ResManager } from "../../../framework/assets/ResManager";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import type { BagItemDisplayData } from "../../bag/data/BagItemData";
 
 const { ccclass, property } = _decorator;
@@ -121,8 +121,8 @@ export class TavernDispatchCell extends Component {
         const isCurrent = (): boolean => this.isValid && this.rewardSignature === signature;
         frame.spriteFrame = null;
         icon.spriteFrame = null;
-        ResManager.setSprite(frame.node, reward?.frame ?? null, isCurrent);
-        ResManager.setSprite(icon.node, reward ? [reward.icon, reward.fallback] : null, isCurrent);
+        GlobalRes.setSprite(frame.node, reward?.frame ?? null, isCurrent);
+        GlobalRes.setSprite(icon.node, reward ? [reward.icon, reward.fallback] : null, isCurrent);
     }
 
     /** 触发当前可操作任务的派遣或领赏。 */

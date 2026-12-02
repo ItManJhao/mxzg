@@ -1,13 +1,13 @@
 /** 商店购买确认窗。显示原报价、钱包允许的所选次数，确认后只将购买意图交还来源页面的控制器。 */
 import type { MarketOffer } from "../data/MarketModelData";
 import { _decorator, Button, Label, Slider, Sprite, UITransform } from "cc";
-import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
-import { type EventPayloads } from "../../../framework/EventDispatcher";
-import { ResManager } from "../../../framework/assets/ResManager";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { UiKitUtils } from "../../../framework/ui/UiKitUtils";
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
+import { type EventPayloads } from "../../../kernel/framework/GlobalEvent";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { GlobalUiUtils } from "../../../kernel/framework/ui/GlobalUiUtils";
 import type { AccountModel } from "../../account/AccountModel";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { BagEvent } from "../../bag/utils/BagEvent";
@@ -88,12 +88,12 @@ export class MarketBuyView extends BaseView<MarketBuyArgs> {
         this.quantity = 1;
         const face = BagItemCatalog.face(args.offer.itemId, args.offer.quantity);
         this._nameLabel!.string = `${face.title} ×${args.offer.quantity}`;
-        this._unitCostLabel!.string = UiKitUtils.formatAmount(args.offer.costQuantity);
+        this._unitCostLabel!.string = GlobalUiUtils.formatAmount(args.offer.costQuantity);
         const currency = GameAssetPathUtils.item(args.offer.costItemId);
-        ResManager.setSprite(this._icon!.node, [face.icon, face.fallback]);
-        ResManager.setSprite(this._frame!.node, face.frame);
-        ResManager.setSprite(this._unitCostIcon!.node, currency);
-        ResManager.setSprite(this._costIcon!.node, currency);
+        GlobalRes.setSprite(this._icon!.node, [face.icon, face.fallback]);
+        GlobalRes.setSprite(this._frame!.node, face.frame);
+        GlobalRes.setSprite(this._unitCostIcon!.node, currency);
+        GlobalRes.setSprite(this._costIcon!.node, currency);
         this.onClick(this._closeButton!, () => this.close());
         this.onClick(this._cancelButton!, () => this.close());
         this.onClick(this._minusButton!, () => this.select(this.quantity - 1));
@@ -144,7 +144,7 @@ export class MarketBuyView extends BaseView<MarketBuyArgs> {
         this._slider!.enabled = this.maximum > 1;
         this._sliderFill!.fillRange = fraction;
         this._quantityLabel!.string = String(this.quantity);
-        this._costLabel!.string = UiKitUtils.formatAmount(this.quantity * current.costQuantity);
+        this._costLabel!.string = GlobalUiUtils.formatAmount(this.quantity * current.costQuantity);
         this._limitLabel!.string = current.purchaseLimit ? `已购 ${current.purchased}/${current.purchaseLimit}` : "";
         this._minusButton!.interactable = this.quantity > 1;
         this._plusButton!.interactable = this.quantity < this.maximum;

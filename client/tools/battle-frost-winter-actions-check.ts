@@ -10,11 +10,11 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { BattleAttackUtils } from "../assets/scripts/features/battle/utils/BattleAttackUtils";
 import { BattleReplayUtils } from "../assets/scripts/features/battle/utils/BattleReplayUtils";
-import { ResourceAssetsUtils } from "../assets/scripts/framework/assets/ResourceAssetsUtils";
+import { ResourceAssetsUtils } from "../assets/scripts/kernel/framework/assets/ResourceAssetsUtils";
 
 /** 从真实Bundle定位表与帧；不维护另一份运行时资源清单。 */
 const { resolveBundleFile } = require(process.cwd() + "/tools/bundle-paths.cjs");
-/** 同源Buff用于检查旧覆盖优先级和原始声明，游戏页面仍直接读GameConfig。 */
+/** 同源Buff用于检查旧覆盖优先级和原始声明，游戏页面仍直接读GlobalConfigStore。 */
 const buffs: any[] = JSON.parse(readFileSync(resolveBundleFile("config/buff.json"), "utf8")).rows;
 
 /** 真实配置缺失即失败，不在测试中补一份假动作或默认参数。 */

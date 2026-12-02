@@ -1,5 +1,5 @@
 /**
- * 主城地图View：同步读取登录后已安装的GameConfig，装配地图、建筑、入口红点和特效并转交点击。
+ * 主城地图View：同步读取登录后已安装的ProjectConfigStore，装配地图、建筑、入口红点和特效并转交点击。
  * 本页不准备或下载配置；页面只持有仓库中只读表的引用，美术资源仍由现有服务按需提供。
  */
 import type {
@@ -12,17 +12,17 @@ import type {
     MainCityPosFileData,
 } from "../data/CityViewData";
 import { _decorator, Button, Color, EventTouch, Node, Sprite, UITransform, Vec3 } from "cc";
-import { GameConfig } from "../../../config/GameConfig";
-import { ErrorUtils } from "../../../core/ErrorUtils";
-import { GameLog } from "../../../core/GameLog";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { RedDotBinding } from "../../../framework/ui/RedDotBinding";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalErrorUtils } from "../../../kernel/core/GlobalErrorUtils";
+import { GlobalLog } from "../../../kernel/core/GlobalLog";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { RedDotBinding } from "../../../kernel/framework/ui/RedDotBinding";
 import { GameRedDotKey } from "../../common/utils/GameRedDotKey";
 import { CityMapService } from "./CityMapService";
 import { CityEffectPlayUtils } from "./CityEffectPlayUtils";
 import { CITY_CFG_BTN, CITY_CFG_EFFECT, CITY_CFG_POS, CityMapLayoutUtils } from "../utils/CityMapLayoutUtils";
-import { PrefabLoader } from "../../../framework/assets/PrefabLoader";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
+import { PrefabLoader } from "../../../kernel/framework/assets/PrefabLoader";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
 const { ccclass, property } = _decorator;
 const LOCKED_COLOR = new Color(150, 150, 150, 255);
 const OPEN_COLOR = new Color(255, 255, 255, 255);
@@ -53,7 +53,7 @@ const CITY_PLATES: {
 const plateMisses = new Set<string>();
 /**
  * 主城地图。视差和建筑都绑在 CityHub 上。
- * 生命周期仅由RemakeHomeView持有，不独立登记到UIManager。
+ * 生命周期仅由HomeView持有，不独立登记到GlobalUI。
  * 点击交给打开参数里的 onAtom，主线按钮交给原来的主线页。
  * 锁态只问 query，这里不读协议。
  */
@@ -106,7 +106,7 @@ export class CityHubView extends BaseView<CityHubOpenArgs> {
     private readonly buildingRedDots: RedDotBinding[] = [];
     /** 关闭或释放后为true，重复清理直接返回，动态显示由各自资源作用域结束迟到交付。 */
     private cleaned = false;
-    /** 返回主城地图根节点，由RemakeHomeView统一持有其显示和生命周期。 */
+    /** 返回主城地图根节点，由HomeView统一持有其显示和生命周期。 */
     get root(): Node {
         return this.node;
     }
@@ -142,7 +142,7 @@ export class CityHubView extends BaseView<CityHubOpenArgs> {
     refreshLocks(): void {
         const query = this.args ? this.args.query : null;
         if (!query) {
-            GameLog.shared.classified("MODULE", "warn", "CityHubView", "没有等级数据，不改建筑锁");
+            GlobalLog.shared.classified("MODULE", "warn", "CityHubView", "没有等级数据，不改建筑锁");
             return;
         }
         this.spotViews.forEach((spot, atom) => {
@@ -189,9 +189,9 @@ export class CityHubView extends BaseView<CityHubOpenArgs> {
             }
             this.collect();
             this.requireBound();
-            this.pos = GameConfig.instance.getFile(CITY_CFG_POS);
-            this.btn = GameConfig.instance.getFile(CITY_CFG_BTN);
-            this.effect = GameConfig.instance.getFile(CITY_CFG_EFFECT);
+            this.pos = ProjectConfigStore.instance.getFile(CITY_CFG_POS);
+            this.btn = ProjectConfigStore.instance.getFile(CITY_CFG_BTN);
+            this.effect = ProjectConfigStore.instance.getFile(CITY_CFG_EFFECT);
             this.layout = CityMapLayoutUtils.buildCityMapLayout(this.pos, this.btn, this.effect);
             ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.applyVisible());
             this.ensurePlates();
@@ -207,8 +207,8 @@ export class CityHubView extends BaseView<CityHubOpenArgs> {
             this.finishOpen();
         }
         catch (err) {
-            const error = err instanceof Error ? err : new Error(ErrorUtils.messageOf(err));
-            GameLog.shared.classified("MODULE", "warn", "CityHubView", "没有挂上 " + error.message);
+            const error = err instanceof Error ? err : new Error(GlobalErrorUtils.messageOf(err));
+            GlobalLog.shared.classified("MODULE", "warn", "CityHubView", "没有挂上 " + error.message);
             this.failOpen(error);
         }
     }
@@ -482,7 +482,7 @@ export class CityHubView extends BaseView<CityHubOpenArgs> {
                 return;
             }
             plateMisses.add(path);
-            GameLog.shared.classified("MODULE", "warn", "CityHubView", "plate miss " + path);
+            GlobalLog.shared.classified("MODULE", "warn", "CityHubView", "plate miss " + path);
         });
     }
 

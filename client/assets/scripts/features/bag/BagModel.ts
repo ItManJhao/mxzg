@@ -1,5 +1,5 @@
 /** 背包唯一库存状态：由 Controller 提交服务端快照，View 只读；本地版本仅用于界面通知。 */
-import {BaseModel} from "../../framework/BaseModel";
+import {BaseModel} from "../../kernel/framework/BaseModel";
 import {BagItemDataUtils} from "./utils/BagItemDataUtils";
 import type {BagItemData} from "./data/BagItemData";
 import type { BagChangeSet, BagQuantityChangeData } from "./data/BagChangeSet";

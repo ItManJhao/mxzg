@@ -3,12 +3,12 @@
  * 页面只展示控制器确认的队伍，等待期间不预先交换席位。
  */
 import { _decorator, Button, EventTouch, Label, Node, UITransform, Vec3 } from "cc";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import type { GuildWarLineup, GuildWarRoadMember } from "../../../platform/Protocol";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import type { GuildWarLineup, GuildWarRoadMember } from "../../../game/protocol/Protocol";
 import { GuildWarController } from "../GuildWarController";
 import { GuildWarModel } from "../GuildWarModel";
 import { GuildWarLineupCell } from "./GuildWarLineupCell";
@@ -133,7 +133,7 @@ export class GuildWarLineupView extends BaseView {
         if (this.gesture?.moving || !this.lineup?.members.includes(team)) {
             return;
         }
-        void UIManager.instance.openChild(this, GuildWarMemberDetailView, {
+        void GlobalUI.instance.openChild(this, GuildWarMemberDetailView, {
             roleId: team.roleId,
         }).catch(() => {
             // 加载失败由通用框架反馈。

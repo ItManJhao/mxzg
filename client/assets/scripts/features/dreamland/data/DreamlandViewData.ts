@@ -1,5 +1,5 @@
 /** 界面参数与展示数据，供模块逻辑和装配入口共享。 */
-import type { DreamlandRankEntryData, DreamlandRewardAmount } from "../../../platform/Protocol";
+import type { DreamlandRankEntryData, DreamlandRewardAmount } from "../../../game/protocol/Protocol";
 
 /** 由窗口根据页签准备的一行内容。 */
 export interface DreamlandSocialRow {

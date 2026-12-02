@@ -29,7 +29,7 @@ for script in (ASSETS / 'scripts').rglob('*.ts'):
     for _, path in asset_literal.findall(script.read_text(encoding='utf-8-sig')):
         if path in retired_paths:
             raise SystemExit(f'Retired prefab still referenced in {script.relative_to(ASSETS)}: {path}')
-runtime=(ASSETS/'scripts/config/PrefabPlanUtils.ts').read_text(encoding='utf-8-sig')
+runtime=(ASSETS/'scripts/game/config/PrefabPlanUtils.ts').read_text(encoding='utf-8-sig')
 for path in keep:
     if json.dumps(path) not in runtime:raise SystemExit('Runtime plan missing '+path)
 print(f'Prefab plan passed: {len(keep)} retained; deleted UUID references/registrations absent.')

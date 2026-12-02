@@ -27,7 +27,7 @@ function partsOf(value) {
     return parts;
 }
 
-/** 读取同名Prefab的跨Bundle迁移证据；历史改名和已退役资源不作为别名。 */
+/** 读取同名Prefab的迁移和明确登记的改名证据；仅供历史物理地址解析。 */
 function movedEvidencePrefabs(workspace) {
     const manifest = path.join(workspace, 'config/prefab-renames.json');
     const prefix = 'client/assets/bundles/module/';
@@ -35,8 +35,8 @@ function movedEvidencePrefabs(workspace) {
     if (!fs.existsSync(manifest)) {
         return moved;
     }
-    for (const { from, to, oldName, name } of readMeta(manifest)) {
-        if (oldName !== name || !from.startsWith(prefix) || !to.startsWith(prefix)) {
+    for (const { from, to, oldName, name, resolveEvidence } of readMeta(manifest)) {
+        if ((oldName !== name && resolveEvidence !== true) || !from.startsWith(prefix) || !to.startsWith(prefix)) {
             continue;
         }
         const source = from.slice(prefix.length);

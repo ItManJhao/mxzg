@@ -1,41 +1,41 @@
 /**
  * 背包页面：展示BagModel当前角色库存，处理分类、详情与合成数量选择；库存由BagController接收协议更新。
  * Prefab 保存静态布局；页面关闭清理目标事件和按钮，模块库存独立存活。
- * 短期缓存实例由UIManager限时、限量保留；重开重新读取Model，静态资源不随实例淘汰。
+ * 短期缓存实例由GlobalUI限时、限量保留；重开重新读取Model，静态资源不随实例淘汰。
  */
 import type { BagOpenArgs } from "../data/BagViewData";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig } from "../../../config/GConfig";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
 
 import { _decorator, Button, director, Director, Label, Layers, Node, Prefab, UITransform } from "cc";
 import { BAG_TABS, type BagTabKind } from "../data/BagTabKind";
-import { ErrorUtils } from "../../../core/ErrorUtils";
-import { GameLog } from "../../../core/GameLog";
-import { ServerClock } from "../../../core/ServerClock";
+import { GlobalErrorUtils } from "../../../kernel/core/GlobalErrorUtils";
+import { GlobalLog } from "../../../kernel/core/GlobalLog";
+import { GlobalClock } from "../../../kernel/core/GlobalClock";
 import { BagUtils } from "../utils/BagUtils";
 import { BagModel } from "../BagModel";
 import type { BagListItem } from "../data/BagItemData";
 import { BagEvent } from "../utils/BagEvent";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
+import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
 import { BagItemCatalog } from "../utils/BagItemCatalog";
 import { GameRedDotKey } from "../../common/utils/GameRedDotKey";
 
-import { PrefabLoader } from "../../../framework/assets/PrefabLoader";
+import { PrefabLoader } from "../../../kernel/framework/assets/PrefabLoader";
 import { BattleSpineService } from "../../battle/ui/BattleSpineService";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
 import { BagItemView } from "./BagItemView";
 import { BagTabView } from "./BagTabView";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { RedDotManager } from "../../../framework/ui/RedDotManager";
-import { RedDotBinding } from "../../../framework/ui/RedDotBinding";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { GlobalRedDot } from "../../../kernel/framework/ui/GlobalRedDot";
+import { RedDotBinding } from "../../../kernel/framework/ui/RedDotBinding";
 import { BagInfoView } from "./BagInfoView";
 import { SpiritInfoView } from "./SpiritInfoView";
 import { EquipmentInfoView } from "./EquipmentInfoView";
 import { HeroPieceComposeView } from "./HeroPieceComposeView";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 
 const { ccclass, property } = _decorator;
 
@@ -133,8 +133,8 @@ export class BagView extends BaseView<BagOpenArgs> {
     onOpen(args?: BagOpenArgs): void {
         this.closed = false;
         this.args = args;
-        EventDispatcher.instance.on(BagEvent.BagUpdate, this, this.refreshFromModel);
-        EventDispatcher.instance.on(BagEvent.BagSyncStateChanged, this, this.onSyncStateChanged);
+        GlobalEvent.instance.on(BagEvent.BagUpdate, this, this.refreshFromModel);
+        GlobalEvent.instance.on(BagEvent.BagSyncStateChanged, this, this.onSyncStateChanged);
         this.bindClose();
         this.bindList();
         this.tab = args?.tab || "item";
@@ -176,8 +176,8 @@ export class BagView extends BaseView<BagOpenArgs> {
             this.refreshGrid();
             this.finishOpen();
         } catch (err) {
-            GameLog.shared.classified("MODULE", "warn", "Bag", "背包没有挂上 " + ErrorUtils.messageOf(err));
-            this.failOpen(err instanceof Error ? err : new Error(ErrorUtils.messageOf(err)));
+            GlobalLog.shared.classified("MODULE", "warn", "Bag", "背包没有挂上 " + GlobalErrorUtils.messageOf(err));
+            this.failOpen(err instanceof Error ? err : new Error(GlobalErrorUtils.messageOf(err)));
         }
     }
 
@@ -261,7 +261,7 @@ export class BagView extends BaseView<BagOpenArgs> {
     /** 在既有立绘节点装配背包动画，每个页面实例只装配一次。 */
     private dressPortrait(): void {
         if (!this.portrait) {
-            GameLog.shared.classified("MODULE", "warn", "Bag", "BagView 没有 node_portrait");
+            GlobalLog.shared.classified("MODULE", "warn", "Bag", "BagView 没有 node_portrait");
             return;
         }
         if (this.portraitOn) return;
@@ -279,7 +279,7 @@ export class BagView extends BaseView<BagOpenArgs> {
         this.talk.string = state.status === "idle" ? "背包尚未同步"
             : this.tab === "spirit" && !state.spiritSynced ? "精灵库存尚未同步"
             : state.items.length || state.timedItems.length || state.spiritItems.length
-                ? GameConfig.instance.getConfig(GConfig.Language, 5788)?.value || "欢迎光临～" : "背包为空";
+                ? ProjectConfigStore.instance.getConfig(GlobalConfig.Language, 5788)?.value || "欢迎光临～" : "背包为空";
     }
 
     /** 根据分类生成页签，碎片页签接入公共红点，点击只切换展示。 */
@@ -291,7 +291,7 @@ export class BagView extends BaseView<BagOpenArgs> {
             const node = PrefabLoader.spawnPrefab(this.tabPrefab, this.tabContent);
             const tab = node.getComponent(BagTabView);
             if (!tab) {
-                GameLog.shared.classified("MODULE", "warn", "Bag", "BagTabButton 上没有 BagTabView");
+                GlobalLog.shared.classified("MODULE", "warn", "Bag", "BagTabButton 上没有 BagTabView");
                 continue;
             }
             node.setPosition(64 + i * 120, -24, 0);
@@ -357,7 +357,7 @@ export class BagView extends BaseView<BagOpenArgs> {
         }
         const selected = item !== null && item.key === this.pickedId;
         const canCompose = this.tab === "shard" && item !== null
-            && RedDotManager.instance.isVisible(GameRedDotKey.bagPiece(item.itemId));
+            && GlobalRedDot.instance.isVisible(GameRedDotKey.bagPiece(item.itemId));
         cell.show(item, selected, item ? BagItemCatalog.face(item.itemId, item.quantity) : undefined,
             item !== null || this.emptyTab, true, canCompose);
     }
@@ -371,7 +371,7 @@ export class BagView extends BaseView<BagOpenArgs> {
         if (!item) {
             if (!rows.length) {
                 const state = BagModel.instance.snapshot;
-                UIManager.instance.toast(state.status !== "ready" ? "背包尚未同步"
+                GlobalUI.instance.toast(state.status !== "ready" ? "背包尚未同步"
                     : this.tab === "spirit" && !state.spiritSynced ? "精灵库存尚未同步" : BagUtils.emptyToast());
             }
             return;
@@ -392,21 +392,21 @@ export class BagView extends BaseView<BagOpenArgs> {
         }
         const state = BagModel.instance.snapshot;
         return BagItemCatalog.list(
-            state.items, state.timedItems, this.tab, ServerClock.instance.nowSeconds(), state.spiritItems,
+            state.items, state.timedItems, this.tab, GlobalClock.instance.nowSeconds(), state.spiritItems,
         );
     }
 
     /** 按实例及物品mode选择本页所属的详情；同类参数交框架更新，换类型只取消本页旧孩子。 */
     private showInfo(item: Readonly<BagListItem>): void {
         const kind = item.spirit ? "spirit"
-            : GameConfig.instance.getConfig(GConfig.Item, item.itemId)?.mode === 1 ? "equip" : "item";
+            : ProjectConfigStore.instance.getConfig(GlobalConfig.Item, item.itemId)?.mode === 1 ? "equip" : "item";
         if (this.infoKind !== kind) {
             this.dismissInfo();
             this.infoKind = kind;
         }
         const intent = {};
         this.infoIntent = intent;
-        const ui = UIManager.instance;
+        const ui = GlobalUI.instance;
         const opening = kind === "spirit" ? ui.openChild(this, SpiritInfoView, { key: item.key })
             : kind === "equip" ? ui.openChild(this, EquipmentInfoView, { key: item.key })
                 : ui.openChild(this, BagInfoView, {
@@ -426,14 +426,14 @@ export class BagView extends BaseView<BagOpenArgs> {
         this.infoKind = "piece-compose";
         const intent = {};
         this.infoIntent = intent;
-        void UIManager.instance.openChild(this, HeroPieceComposeView, { itemId })
+        void GlobalUI.instance.openChild(this, HeroPieceComposeView, { itemId })
             .catch(error => this.onInfoFailed(error, intent, key || ""));
     }
 
-    /** 只清理当前选择的真实打开失败；取消及旧意图不影响后来选中项，统一提示仍由UIManager负责。 */
+    /** 只清理当前选择的真实打开失败；取消及旧意图不影响后来选中项，统一提示仍由GlobalUI负责。 */
     private onInfoFailed(error: unknown, intent: object, key: string): void {
         if (!this.closed && this.infoIntent === intent && this.pickedId === key
-            && !UIManager.isOpenCancelled(error)) {
+            && !GlobalUI.isOpenCancelled(error)) {
             this.pickedId = null;
             this.infoKind = null;
             this.infoIntent = null;
@@ -445,7 +445,7 @@ export class BagView extends BaseView<BagOpenArgs> {
         if (this.closed) {
             return;
         }
-        const now = ServerClock.instance.nowSeconds();
+        const now = GlobalClock.instance.nowSeconds();
         if (now !== null && now >= this.nextExpiry) {
             this.refreshGrid();
         }
@@ -455,7 +455,7 @@ export class BagView extends BaseView<BagOpenArgs> {
     private dismissInfo(): void {
         this.infoKind = null;
         this.infoIntent = null;
-        UIManager.instance.closeChildren(this);
+        GlobalUI.instance.closeChildren(this);
     }
 
     /** 格子和页签的子节点也要留在 UI 层，只改根节点时图标不会画出来。 */

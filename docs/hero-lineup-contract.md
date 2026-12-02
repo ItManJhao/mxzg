@@ -58,7 +58,7 @@ HeroInfoView 以实际英雄实例打开。培养页签与材料、宝石、神�
 
 日服 `HeroListLayer.lua` 使用 `spine/act` 的 `act` 循环与原气泡资源。HeroListView 复用同一骨骼、资源池和颜色标签转换，位置、字号和宽度保存在 Prefab。定位 Widget 置于独立锚点，骨骼加载时改变自身尺寸也可保持原位置。切换元素只刷新列表，看板随页面关闭清理。
 
-对白来自原 `herobagjump.xlsx` 中的唯一当前配置，正文和按钮语言分别为 `3603` 和 `3602`。随登录后的 GameConfig 包加载。旧版点击指向特权面板的每日礼包页，当前入口使用统一飘字提示未开放。正式服名册画面
+对白来自原 `herobagjump.xlsx` 中的唯一当前配置，正文和按钮语言分别为 `3603` 和 `3602`。随登录后的 ProjectConfigStore 包加载。旧版点击指向特权面板的每日礼包页，当前入口使用统一飘字提示未开放。正式服名册画面
 
 ## 英雄图鉴
 
@@ -74,7 +74,7 @@ HeroInfoView 以实际英雄实例打开。培养页签与材料、宝石、神�
 
 日服英雄详情依据 `jp-overlay/src/layer/heroinfo/HeroInfoLayer.lua`、`JpHeroPortrait.lua` 和正式服存档截图。当前把正式服映射实际引用的 115 张全身图收录在英雄 Bundle 内，由 `HeroPortraitUtils` 按星级和进化分支选择，缺图时沿用 Spine。培养栏复用旧页签、强化印记和技能角标。属性窗展示当前服务器同步的数值，附魂技能等未接入的面板来源继续由快照标识。正式服外观 · [立绘导入工具](../client/tools/import_hero_portraits.py)
 
-人工修改从对应 View 的 @UIRegistry.view 进入模块 Controller。英雄普通召唤由 HeroRosterController 收发，布阵由 FormationController 收发，普通升级由 HeroLevelController 收发。会话隔离由 GameSocketClient 与 AccountController 统一负责。
+人工修改从对应 View 的 @UIRegistry.view 进入模块 Controller。英雄普通召唤由 HeroRosterController 收发，布阵由 FormationController 收发，普通升级由 HeroLevelController 收发。会话隔离由 GlobalSocket 与 AccountController 统一负责。
 
 布阵保存回包记录服务器阵容版本。HeroRosterModel 更新至该版本后，仍打开的原提交页面才继续出战。保存期间禁用重复提交，结束页面撤销出战回调。正常推送或重连鉴权提供当前阵容。见 [页面维护](formation-ui-authoring.md)。
 

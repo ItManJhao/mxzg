@@ -5,13 +5,13 @@
  */
 import type { CityChromeOpenArgs, TabState } from "../data/CityViewData";
 import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
-import { CITY_BAR } from "../../../config/CityNavigationUtils";
-import { ResManager } from "../../../framework/assets/ResManager";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { RedDotBinding } from "../../../framework/ui/RedDotBinding";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UiKitUtils } from "../../../framework/ui/UiKitUtils";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
+import { CITY_BAR } from "../../../game/config/CityNavigationUtils";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { RedDotBinding } from "../../../kernel/framework/ui/RedDotBinding";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { GlobalUiUtils } from "../../../kernel/framework/ui/GlobalUiUtils";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
 import { GameRedDotKey } from "../../common/utils/GameRedDotKey";
 import { CityTabUtils } from "../utils/CityTabUtils";
 import { CityChatDrag } from "./CityChatDrag";
@@ -194,22 +194,22 @@ export class CityChromeView extends BaseView<CityChromeOpenArgs> {
     /** 更新角色姓名和可用副标题，不把开发身份说明绘制在顶栏。 */
     public setIdentity(nameLine: string, subLine: string): void {
         if (this.lblName) {
-            UiKitUtils.setText(this.lblName, nameLine);
+            GlobalUiUtils.setText(this.lblName, nameLine);
         }
         if (this.lblSub) {
             const developer = subLine.startsWith("真服 ·");
             this.lblSub.active = !developer && subLine.length > 0;
-            UiKitUtils.setText(this.lblSub, developer ? "" : subLine);
+            GlobalUiUtils.setText(this.lblSub, developer ? "" : subLine);
         }
     }
 
     /** 显示实际金币和次要资源，英雄培养状态仅切换两枚预制体图标。 */
     public setCurrencies(goldLine: string, secondaryLine: string, showHeroExperience = false): void {
         if (this.goldValue) {
-            UiKitUtils.setText(this.goldValue, goldLine);
+            GlobalUiUtils.setText(this.goldValue, goldLine);
         }
         if (this.gemValue) {
-            UiKitUtils.setText(this.gemValue, secondaryLine);
+            GlobalUiUtils.setText(this.gemValue, secondaryLine);
             const group = this.gemValue.parent;
             const diamond = group?.getChildByName("Icon");
             const experience = group?.getChildByName("HeroExperienceIcon");
@@ -223,7 +223,7 @@ export class CityChromeView extends BaseView<CityChromeOpenArgs> {
     /** 只写入权威战力；文字溢出和宽度由预制体设置。 */
     public setPower(text: string): void {
         if (this.powerValue) {
-            UiKitUtils.setText(this.powerValue, text);
+            GlobalUiUtils.setText(this.powerValue, text);
         }
     }
 
@@ -232,7 +232,7 @@ export class CityChromeView extends BaseView<CityChromeOpenArgs> {
         const show = text.length > 0;
         if (this.lblLevel) {
             this.lblLevel.active = show;
-            UiKitUtils.setText(this.lblLevel, text);
+            GlobalUiUtils.setText(this.lblLevel, text);
         }
         if (this.levelBg) {
             this.levelBg.active = show;
@@ -252,7 +252,7 @@ export class CityChromeView extends BaseView<CityChromeOpenArgs> {
     public setAvatar(icon: string | null): void {
         if (this.avatar) {
             this.avatar.active = icon !== null;
-            ResManager.setSprite(this.avatarFace, icon);
+            GlobalRes.setSprite(this.avatarFace, icon);
         }
     }
 
@@ -271,7 +271,7 @@ export class CityChromeView extends BaseView<CityChromeOpenArgs> {
             binding.selected.active = selected;
             binding.lock.active = locked;
             binding.lockLevel.active = level.length > 0;
-            UiKitUtils.setText(binding.lockLevel, level);
+            GlobalUiUtils.setText(binding.lockLevel, level);
             const icon = binding.normal.getChildByName("Icon")?.getComponent(Sprite);
             if (icon) {
                 icon.grayscale = locked;
@@ -378,7 +378,7 @@ export class CityChromeView extends BaseView<CityChromeOpenArgs> {
         }
         for (const [index, node] of this.shortcutButtons.entries()) {
             this.bindEntryClick(this.requireNode(node, `快捷入口 ${index + 1}`),
-                () => UIManager.instance.toast("功能暂未开放"));
+                () => GlobalUI.instance.toast("功能暂未开放"));
         }
         this.bindEntryClick(this.requireNode(this.btnReplay, "BtnReplay"), actions.openMore);
         const friend = this.requireNode(this.btnFriend, "BtnFriend");

@@ -5,12 +5,12 @@
  */
 import type { ISpineActor } from "../data/BattleViewData";
 import { _decorator, Button, Component, Label, Node, RichText, Sprite, SpriteFrame } from "cc";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
-import { RedDotBinding } from "../../../framework/ui/RedDotBinding";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig } from "../../../config/GConfig";
-import { ResManager } from "../../../framework/assets/ResManager";
+import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
+import { RedDotBinding } from "../../../kernel/framework/ui/RedDotBinding";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { GameRedDotKey } from "../../common/utils/GameRedDotKey";
 import { MainChapterController } from "../MainChapterController";
@@ -76,7 +76,7 @@ export class MainChapterMilestoneCard extends Component {
             throw new Error("主线常显里程碑卡静态绑定缺失");
         }
         this.claimButton.node.on(Button.EventType.CLICK, this.claim, this);
-        this.stop = EventDispatcher.instance.on(MainChapterEvent.Updated, () => this.render());
+        this.stop = GlobalEvent.instance.on(MainChapterEvent.Updated, () => this.render());
         if (this.claimDotAnchor) {
             this.claimRedDot = RedDotBinding.atAnchor(this.claimDotAnchor, GameRedDotKey.CHAPTER_MILESTONE);
         }
@@ -102,8 +102,8 @@ export class MainChapterMilestoneCard extends Component {
         const model = MainChapterModel.instance;
         const state = model.state;
         const hint = ChapterMilestoneUtils.hint(state,
-            () => GameConfig.instance.getConfig(GConfig.ChapterExtraReward),
-            id => GameConfig.instance.getConfig(GConfig.Language, id)?.value);
+            () => ProjectConfigStore.instance.getConfig(GlobalConfig.ChapterExtraReward),
+            id => ProjectConfigStore.instance.getConfig(GlobalConfig.Language, id)?.value);
         this.rewardId = hint.kind === "complete" ? null
             : hint.kind === "unavailable" ? undefined : hint.rewardId;
         if (hint.kind !== "target" || this.rewardId == null) {
@@ -122,7 +122,7 @@ export class MainChapterMilestoneCard extends Component {
             }
             return;
         }
-        const row = GameConfig.instance.requireConfig(GConfig.ChapterExtraReward, this.rewardId);
+        const row = ProjectConfigStore.instance.requireConfig(GlobalConfig.ChapterExtraReward, this.rewardId);
         const tipFrame = this.tipFrames[row.tip_img - 1];
         this.tipArtwork!.spriteFrame = tipFrame ?? null;
         this.tipArtwork!.node.active = !!tipFrame;
@@ -136,7 +136,7 @@ export class MainChapterMilestoneCard extends Component {
         this.progressFill!.fillRange = Math.min(1, cleared / row.chapter);
         this.progressFill!.node.parent!.active = !reached;
         // 胜利页文案以剩余关数填占位，常显卡使用原目标关卡。
-        const template = GameConfig.instance.getConfig(GConfig.Language, row.tips_lang)?.value;
+        const template = ProjectConfigStore.instance.getConfig(GlobalConfig.Language, row.tips_lang)?.value;
         this.progressTip!.string = reached || !template ? ""
             : `<outline color=#41290a width=1>${HeroTalkUtils.richText(template.replace(/%[sd]/, String(row.chapter)))}</outline>`;
         this.tipBackdrop!.active = !reached;
@@ -151,7 +151,7 @@ export class MainChapterMilestoneCard extends Component {
     private showRewardDisplay(modelId: number): void {
         this.clearRewardDisplay();
         this.iconId = modelId;
-        const hero = GameConfig.instance.requireConfig(GConfig.Item, modelId).type === 7;
+        const hero = ProjectConfigStore.instance.requireConfig(GlobalConfig.Item, modelId).type === 7;
         this.rewardIcon!.node.active = !hero;
         this.heroHost!.active = hero;
         if (hero) {
@@ -161,7 +161,7 @@ export class MainChapterMilestoneCard extends Component {
             this.actor.gesture("stand");
         } else {
             const face = BagItemCatalog.face(modelId, 1);
-            ResManager.setSprite(this.rewardIcon!.node, [face.icon, face.fallback], () => this.isValid && this.iconId === modelId);
+            GlobalRes.setSprite(this.rewardIcon!.node, [face.icon, face.fallback], () => this.isValid && this.iconId === modelId);
         }
     }
 
@@ -184,9 +184,9 @@ export class MainChapterMilestoneCard extends Component {
         if (this.intent || this.rewardId == null) { return; }
         const id = this.rewardId;
         const cleared = MainChapterModel.instance.state?.maxCleared ?? 0;
-        const row = GameConfig.instance.requireConfig(GConfig.ChapterExtraReward, id);
+        const row = ProjectConfigStore.instance.requireConfig(GlobalConfig.ChapterExtraReward, id);
         if (cleared < row.chapter) {
-            UIManager.instance.toast("再通关" + (row.chapter - cleared) + "关可领取奖励");
+            GlobalUI.instance.toast("再通关" + (row.chapter - cleared) + "关可领取奖励");
             return;
         }
         const intent = {};

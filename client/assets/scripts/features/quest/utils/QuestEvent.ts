@@ -6,7 +6,7 @@ export const QuestEvent = {
     Completed: "quest.completed",
 } as const;
 
-declare module "../../../framework/EventDispatcher" {
+declare module "../../../kernel/framework/GlobalEvent" {
     interface EventPayloads {
         [QuestEvent.Updated]: undefined;
         [QuestEvent.Completed]: readonly QuestCompletionData[];

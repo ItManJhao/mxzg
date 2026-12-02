@@ -1,10 +1,10 @@
 /** 普通装备的协议入口。提交穿脱操作并通知页面，库存和槽位由统一快照更新。 */
 import type { HeroEquipmentData } from "./data/HeroUtilityData";
-import { BaseController } from "../../framework/BaseController";
-import { EventDispatcher } from "../../framework/EventDispatcher";
-import { UIManager } from "../../framework/ui/UIManager";
-import { Protocol, type ProtocolName } from "../../platform/Protocol";
-import { ProtocolRouter } from "../../platform/ProtocolRouter";
+import { BaseController } from "../../kernel/framework/BaseController";
+import { GlobalEvent } from "../../kernel/framework/GlobalEvent";
+import { GlobalUI } from "../../kernel/framework/ui/GlobalUI";
+import { Protocol, type ProtocolName } from "../../game/protocol/Protocol";
+import { ProtocolRouter } from "../../game/protocol/ProtocolRouter";
 import type { AccountOperations } from "../account/AccountOperations";
 import type { EquipmentChange, EquipmentReceipt } from "./data/HeroControllerData";
 import { HeroEvent } from "./utils/HeroEvent";
@@ -53,9 +53,9 @@ export class HeroEquipmentController extends BaseController {
         if (name === Protocol.HERO_EQUIPMENT_CHANGE) {
             const receipt = body as EquipmentReceipt;
             this.waiting = false;
-            EventDispatcher.instance.emit(HeroEvent.EquipmentUpdated, receipt);
+            GlobalEvent.instance.emit(HeroEvent.EquipmentUpdated, receipt);
             if (!receipt.changed) {
-                UIManager.instance.toast(receipt.action === "EQUIP_ALL" ? "没有可提升的装备" : "装备未发生变化");
+                GlobalUI.instance.toast(receipt.action === "EQUIP_ALL" ? "没有可提升的装备" : "装备未发生变化");
             }
         }
     }
@@ -66,11 +66,11 @@ export class HeroEquipmentController extends BaseController {
             return;
         }
         this.waiting = true;
-        EventDispatcher.instance.emit(HeroEvent.EquipmentUpdated, undefined);
+        GlobalEvent.instance.emit(HeroEvent.EquipmentUpdated, undefined);
         this.operations.send(this, Protocol.HERO_EQUIPMENT_CHANGE, request, error => {
             this.waiting = false;
-            EventDispatcher.instance.emit(HeroEvent.EquipmentUpdated, undefined);
-            UIManager.instance.toast(error instanceof Error ? error.message : "装备操作失败");
+            GlobalEvent.instance.emit(HeroEvent.EquipmentUpdated, undefined);
+            GlobalUI.instance.toast(error instanceof Error ? error.message : "装备操作失败");
         }, value => {
             const receipt = value as EquipmentReceipt;
             if (Object.entries(request).some(([key, expected]) => Reflect.get(receipt, key) !== expected)) {

@@ -1,13 +1,13 @@
 /** 排行榜的认证业务入口。只提交服务端总览、榜单和点赞回执，资产同步由统一账号状态处理。 */
-import { ErrorUtils } from "../../core/ErrorUtils";
-import { GameLog } from "../../core/GameLog";
-import { RequestIdUtils } from "../../core/RequestIdUtils";
-import { ServerClock } from "../../core/ServerClock";
-import { BaseController } from "../../framework/BaseController";
-import { SerialRequestGate } from "../../framework/SerialRequestGate";
-import { UIManager } from "../../framework/ui/UIManager";
-import { Protocol, type ProtocolName } from "../../platform/Protocol";
-import { ProtocolRouter } from "../../platform/ProtocolRouter";
+import { GlobalErrorUtils } from "../../kernel/core/GlobalErrorUtils";
+import { GlobalLog } from "../../kernel/core/GlobalLog";
+import { RequestIdUtils } from "../../kernel/core/RequestIdUtils";
+import { GlobalClock } from "../../kernel/core/GlobalClock";
+import { BaseController } from "../../kernel/framework/BaseController";
+import { SerialRequestGate } from "../../kernel/framework/SerialRequestGate";
+import { GlobalUI } from "../../kernel/framework/ui/GlobalUI";
+import { Protocol, type ProtocolName } from "../../game/protocol/Protocol";
+import { ProtocolRouter } from "../../game/protocol/ProtocolRouter";
 import type { AccountOperations } from "../account/AccountOperations";
 import type { RewardNotice } from "../reward/data/RewardNoticeData";
 import { RankingModel } from "./RankingModel";
@@ -117,7 +117,7 @@ export class RankingController extends BaseController {
             }
         }, error => {
             if (this.detailRequests.get(kind) === operation && this.visibleDetail === kind) {
-                UIManager.instance.toast(ErrorUtils.messageOf(error));
+                GlobalUI.instance.toast(GlobalErrorUtils.messageOf(error));
             }
         }).then(finish, finish);
     }
@@ -160,7 +160,7 @@ export class RankingController extends BaseController {
             }, error => {
                 if (this.likeRequest.pending === requestId) {
                     refresh = true;
-                    UIManager.instance.toast(ErrorUtils.messageOf(error));
+                    GlobalUI.instance.toast(GlobalErrorUtils.messageOf(error));
                 }
             }).then(finish, finish);
     }
@@ -225,9 +225,9 @@ export class RankingController extends BaseController {
                 return;
             }
             if (this.visible) {
-                UIManager.instance.toast(ErrorUtils.messageOf(error));
+                GlobalUI.instance.toast(GlobalErrorUtils.messageOf(error));
             } else {
-                GameLog.shared.classified("MODULE", "warn", "RankingController", ErrorUtils.messageOf(error));
+                GlobalLog.shared.classified("MODULE", "warn", "RankingController", GlobalErrorUtils.messageOf(error));
             }
         }).then(finish, finish);
     }
@@ -237,7 +237,7 @@ export class RankingController extends BaseController {
         RankingModel.instance.setOverview(overview);
         this.emit(RankingEvent.Updated, undefined);
         this.clearTimer();
-        const now = ServerClock.instance.nowSeconds();
+        const now = GlobalClock.instance.nowSeconds();
         if (this.ready && now !== null && overview.resetAt > now) {
             this.resetTimer = setTimeout(() => {
                 this.resetTimer = null;

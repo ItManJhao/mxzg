@@ -2,10 +2,10 @@
 import type { FormationElementGroup, FormationElementPreview } from "../data/HeroUtilityData";
 import type { FormationElementArgs } from "../data/HeroViewData";
 import { _decorator, Label, Node, UITransform } from "cc";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { FormationElementCellView } from "./FormationElementCellView";
 
 const { ccclass, property } = _decorator;

@@ -52,7 +52,7 @@ V28表`game_main_chapter_milestone_receipt`以`role_id/reward_id`为主键，原
 | `chapter.milestone.claim` | `ChapterMilestoneClaim { rewardId }` | `ChapterMilestoneReceipt`，重复同键返回原结果 |
 | `chapter.milestone.claim.status` | 同一个`ChapterMilestoneClaim { rewardId }` | `{ rewardId, found, receipt? }`，found=false不写资产或集合 |
 
-Frame字段36/37/38分别承载请求、成功回执和查询结果。成功回执格式1包含`rewardId/receiptId/roleId/assetRevision/state/actual/targetChapter/rulesVersion`。`actual`复用原`RewardGrantResult`，不新造奖励计划或第二份资产。锁等待失败为`MILESTONE_BUSY`，资格/未知配置/历史已领分别为明确业务原因，不能把异常当found=false。协议登记与收包入口为[Protocol](../client/assets/scripts/platform/Protocol.ts)、[GameProtocolCodecUtils](../client/assets/scripts/platform/GameProtocolCodecUtils.ts)及[GameSocketHandler](../backend/src/main/java/com/funsgamex/mxzg/network/GameSocketHandler.java)。
+Frame字段36/37/38分别承载请求、成功回执和查询结果。成功回执格式1包含`rewardId/receiptId/roleId/assetRevision/state/actual/targetChapter/rulesVersion`。`actual`复用原`RewardGrantResult`，不新造奖励计划或第二份资产。锁等待失败为`MILESTONE_BUSY`，资格/未知配置/历史已领分别为明确业务原因，不能把异常当found=false。协议登记与收包入口为[Protocol](../client/assets/scripts/game/protocol/Protocol.ts)、[GameProtocolCodecUtils](../client/assets/scripts/game/protocol/GameProtocolCodecUtils.ts)及[GameSocketHandler](../backend/src/main/java/com/funsgamex/mxzg/network/GameSocketHandler.java)。
 
 V27的`MainChapterState.milestoneProgress`继续是唯一权威已领集合：显式空claimedIds表示真实未领，字段缺失/旧回执null表示未同步。历史receipt.state只用于说明当次提交，不回写最新MainChapterModel，也不用maxCleared补造集合。
 

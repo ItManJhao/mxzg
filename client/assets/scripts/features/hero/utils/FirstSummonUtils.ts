@@ -1,7 +1,7 @@
 /** 读取召唤配置和服务器状态，并把真实抽取结果交给通用奖励反馈。 */
 import type { SummonCount, SummonDetails, SummonPool, SummonQuote } from "../data/FirstSummonData";
 import type { RewardNotice } from "../../reward/data/RewardNoticeData";
-import { GameConfig } from "../../../config/GameConfig";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
 import { RewardUtils } from "../../reward/utils/RewardUtils";
 
 /** 召唤配置的只读投影。 */
@@ -15,7 +15,7 @@ export class FirstSummonUtils {
 
     /** 从同源表读取对应池和次数的消耗。 */
     public static cost(pool: SummonPool, count: SummonCount): { item_type: number; item_num: number } {
-        const table = GameConfig.instance.getFileByPath("config/lotterypoint") as {
+        const table = ProjectConfigStore.instance.getFileByPath("config/lotterypoint") as {
             rows: { type: number; summon_times: number; need_item: string }[];
         };
         const type = { NORMAL: 1, FRIENDSHIP: 2, ADVANCED: 3, POINTS: 4 }[pool];
@@ -30,7 +30,7 @@ export class FirstSummonUtils {
 
     /** 读取系统表原字段。召唤各窗口共用同一份已加载的表。 */
     public static system(key: string): unknown {
-        const table = GameConfig.instance.getFileByPath("config/system") as {
+        const table = ProjectConfigStore.instance.getFileByPath("config/system") as {
             rows: { key: string; value: unknown }[];
         };
         return table.rows.find(row => row.key === key)?.value;
@@ -46,7 +46,7 @@ export class FirstSummonUtils {
         if (pool !== "ADVANCED" || available >= cost.item_num) {
             return { itemId, items: cost.item_num, diamonds: 0, free };
         }
-        const table = GameConfig.instance.getFileByPath("config/shopseniorticket") as {
+        const table = ProjectConfigStore.instance.getFileByPath("config/shopseniorticket") as {
             rows: { item_num: number; need_gem: number }[];
         };
         const price = table.rows.find(row => row.item_num === count)?.need_gem;

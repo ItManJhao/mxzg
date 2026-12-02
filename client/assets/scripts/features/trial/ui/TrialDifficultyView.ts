@@ -4,15 +4,15 @@
  */
 import type { TrialDifficultyArgs } from "../data/TrialViewData";
 import { _decorator, Button, Label, Node, UITransform } from "cc";
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig } from "../../../config/GConfig";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
-import type { TrialDifficulty } from "../../../platform/Protocol";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
+import type { TrialDifficulty } from "../../../game/protocol/Protocol";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemView } from "../../bag/ui/BagItemView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
@@ -64,7 +64,7 @@ export class TrialDifficultyView extends BaseView<TrialDifficultyArgs> {
             const button = node.getComponent(BagItemView)!.button!;
             this.ownListener(TrialViewUtils.listen(button, () => this.openReward(index)));
         });
-        this.ownListener(EventDispatcher.instance.on(TrialEvent.Updated, this, this.paint));
+        this.ownListener(GlobalEvent.instance.on(TrialEvent.Updated, this, this.paint));
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node,
             () => TrialViewUtils.fit(this.node, this.panel!)));
         this.paint();
@@ -99,13 +99,13 @@ export class TrialDifficultyView extends BaseView<TrialDifficultyArgs> {
         if (!tier.combatReady) {
             return "战斗规则待接入";
         }
-        const config = GameConfig.instance;
-        const powerText = (config.requireConfig(GConfig.Language, 41245).value ?? "战力%s开启")
+        const config = ProjectConfigStore.instance;
+        const powerText = (config.requireConfig(GlobalConfig.Language, 41245).value ?? "战力%s开启")
             .replace("%s", String(tier.minimumPower));
         if (tier.id <= completedDifficulty + 1) {
             return powerText;
         }
-        const clearText = config.requireConfig(GConfig.Language, 41246 + tier.id).value ?? "通关上一难度后开启";
+        const clearText = config.requireConfig(GlobalConfig.Language, 41246 + tier.id).value ?? "通关上一难度后开启";
         return `${clearText}\n${powerText}`;
     }
 
@@ -114,10 +114,10 @@ export class TrialDifficultyView extends BaseView<TrialDifficultyArgs> {
         const tier = TrialModel.instance.snapshot?.state.difficulties.find(row => row.id === Math.floor(index / 2) + 1);
         const reward = this.displayRewards(tier)[index % 2];
         if (reward) {
-            void UIManager.instance.openChild(this, BagInfoView, {
+            void GlobalUI.instance.openChild(this, BagInfoView, {
                 source: "description",
                 face: BagItemCatalog.face(reward.itemId, reward.quantity),
-            }).catch(() => { /* UIManager 负责开窗错误反馈。 */ });
+            }).catch(() => { /* GlobalUI 负责开窗错误反馈。 */ });
         }
     }
 

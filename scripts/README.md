@@ -11,7 +11,7 @@
 | 使用独立角色复验 | [start-socket-preview.ps1](start-socket-preview.ps1) | 执行客户端登录与背包联调检查，随后启动随机回环端口的内存 H2 测试宿主 |
 | 按需构建、运行本机 H5 | [build-remake-h5.bat](build-remake-h5.bat)、[start-remake-h5.bat](start-remake-h5.bat) | 用于明确需要 H5 产物的测试 |
 
-Creator 预览地址为 `http://localhost:7456/`。场景的 `socketUrl` 决定从哪台服务器读取选服目录。仓库默认地址是 `ws://127.0.0.1:18080/api/v1/game/socket`。本机联调共享目录可用 `wss://192.168.0.38:18082/api/v1/game/socket`，提交玩法改动时将这个地址覆盖留在工作区。[Remake.scene](../client/assets/scenes/Remake.scene)
+Creator 预览地址为 `http://localhost:7456/`。场景的 `socketUrl` 决定从哪台服务器读取选服目录。仓库默认地址是 `ws://127.0.0.1:18080/api/v1/game/socket`。本机联调共享目录可用 `wss://192.168.0.38:18082/api/v1/game/socket`，提交玩法改动时将这个地址覆盖留在工作区。[MainScene.scene](../client/assets/scenes/MainScene.scene)
 
 ## Hao 个人开发服
 

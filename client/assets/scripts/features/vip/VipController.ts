@@ -1,11 +1,11 @@
 /** 契约任务的协议入口。只发送当前任务编号，状态交给 Model，实际到账交给通用奖励。 */
-import { ErrorUtils } from "../../core/ErrorUtils";
-import { BaseController } from "../../framework/BaseController";
-import { SerialRequestGate } from "../../framework/SerialRequestGate";
-import { UIManager } from "../../framework/ui/UIManager";
-import { Protocol, type ProtocolName } from "../../platform/Protocol";
-import { ProtocolRouter } from "../../platform/ProtocolRouter";
-import { ProtocolStateUtils, STATE_PROTOCOLS } from "../../platform/ProtocolStateUtils";
+import { GlobalErrorUtils } from "../../kernel/core/GlobalErrorUtils";
+import { BaseController } from "../../kernel/framework/BaseController";
+import { SerialRequestGate } from "../../kernel/framework/SerialRequestGate";
+import { GlobalUI } from "../../kernel/framework/ui/GlobalUI";
+import { Protocol, type ProtocolName } from "../../game/protocol/Protocol";
+import { ProtocolRouter } from "../../game/protocol/ProtocolRouter";
+import { ProtocolStateUtils, STATE_PROTOCOLS } from "../../game/protocol/ProtocolStateUtils";
 import type { AccountOperations } from "../account/AccountOperations";
 import type { RewardBinding } from "../reward/RewardBinding";
 import type { RewardNotice } from "../reward/data/RewardNoticeData";
@@ -43,7 +43,7 @@ export class VipController extends BaseController {
         this.operations.send(this, Protocol.VIP_CLAIM, { taskId }, error => {
             this.claimRequest.fail(false, false);
             this.emit(VipEvent.Updated, undefined);
-            UIManager.instance.toast(ErrorUtils.messageOf(error));
+            GlobalUI.instance.toast(GlobalErrorUtils.messageOf(error));
         }, receipt => {
             if ((receipt as { taskId: number }).taskId !== taskId) {
                 throw new Error("VIP 任务回包与当前操作不符");

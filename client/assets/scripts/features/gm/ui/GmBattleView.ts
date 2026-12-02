@@ -3,12 +3,12 @@
  * 应用负责通信和战斗生命周期，本窗仅处理选择、防重复和飘字，不推进关卡或发放奖励。
  */
 import { _decorator, Button, Label } from "cc";
-import { ErrorUtils } from "../../../core/ErrorUtils";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
+import { GlobalErrorUtils } from "../../../kernel/core/GlobalErrorUtils";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
 import { GmBattleArgs } from "../data/GmViewArgs";
 
 const { ccclass, property } = _decorator;
@@ -65,12 +65,12 @@ export class GmBattleView extends BaseView<GmBattleArgs> {
         try {
             await args.openLineupBattle(mission, stillOpen);
             if (stillOpen()) {
-                UIManager.instance.toast("阵容试战已开始");
+                GlobalUI.instance.toast("阵容试战已开始");
             }
         } catch (error) {
-            if (stillOpen() && !UIManager.isOpenCancelled(error)
-                && !UIManager.isFailureReported(error)) {
-                UIManager.instance.toast("阵容试战失败：" + ErrorUtils.messageOf(error));
+            if (stillOpen() && !GlobalUI.isOpenCancelled(error)
+                && !GlobalUI.isFailureReported(error)) {
+                GlobalUI.instance.toast("阵容试战失败：" + GlobalErrorUtils.messageOf(error));
             }
         } finally {
             if (stillOpen()) {

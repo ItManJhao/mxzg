@@ -3,16 +3,16 @@
  * 角色资料和冒险点由统一快照写入唯一账号 Model，装饰资格和目录由当前窗口读取。
  */
 import type { OwnedRoleTitleData, RoleDecorationsData } from "./data/AccountControllerData";
-import { GameLog } from "../../core/GameLog";
-import { EventDispatcher } from "../../framework/EventDispatcher";
-import { UIManager } from "../../framework/ui/UIManager";
+import { GlobalLog } from "../../kernel/core/GlobalLog";
+import { GlobalEvent } from "../../kernel/framework/GlobalEvent";
+import { GlobalUI } from "../../kernel/framework/ui/GlobalUI";
 import { AccountApi } from "./AccountApi";
 import type { AccountModel } from "./AccountModel";
 import type { AccountOperations } from "./AccountOperations";
-import type { AuthenticatedGameProtocol, ProtocolName } from "../../platform/Protocol";
-import { Protocol } from "../../platform/Protocol";
-import { ProtocolRouter } from "../../platform/ProtocolRouter";
-import { ProtocolStateUtils, STATE_PROTOCOLS } from "../../platform/ProtocolStateUtils";
+import type { AuthenticatedGameProtocol, ProtocolName } from "../../game/protocol/Protocol";
+import { Protocol } from "../../game/protocol/Protocol";
+import { ProtocolRouter } from "../../game/protocol/ProtocolRouter";
+import { ProtocolStateUtils, STATE_PROTOCOLS } from "../../game/protocol/ProtocolStateUtils";
 import type { RewardBinding } from "../reward/RewardBinding";
 import type { RewardNotice } from "../reward/data/RewardNoticeData";
 import { RoleNameEvent, RoleProfileEvent, WelcomeGiftFinished } from "./utils/RoleEvent";
@@ -41,42 +41,42 @@ export class RoleController {
 
     /** 向当前区服请求一个可用的随机昵称，结果由命名窗口处理。 */
     public randomName(): void {
-        this.send(Protocol.ROLE_NAME_RANDOM, {}, () => EventDispatcher.instance.emit(RoleNameEvent.Suggested, null));
+        this.send(Protocol.ROLE_NAME_RANDOM, {}, () => GlobalEvent.instance.emit(RoleNameEvent.Suggested, null));
     }
 
     /** 提交玩家确认的第一次命名，顶栏随下一份权威快照刷新。 */
     public setFirstName(nickname: string): void {
-        this.send(Protocol.ROLE_NAME_SET, { nickname }, () => EventDispatcher.instance.emit(RoleNameEvent.Submitted, undefined));
+        this.send(Protocol.ROLE_NAME_SET, { nickname }, () => GlobalEvent.instance.emit(RoleNameEvent.Submitted, undefined));
     }
 
     /** 申请二次改名，费用类型是确认时展示给玩家的选择。 */
     public rename(nickname: string, paymentType: 1 | 2): void {
         this.send(Protocol.ROLE_RENAME, { nickname, paymentType },
-            () => EventDispatcher.instance.emit(RoleProfileEvent.Renamed, false));
+            () => GlobalEvent.instance.emit(RoleProfileEvent.Renamed, false));
     }
 
     /** 查询当前角色图鉴已解锁的形象，不改写角色和英雄快照。 */
     public requestImages(): void {
         this.send(Protocol.ROLE_IMAGES_LIST, {},
-            () => EventDispatcher.instance.emit(RoleProfileEvent.Images, null));
+            () => GlobalEvent.instance.emit(RoleProfileEvent.Images, null));
     }
 
     /** 变更形象，实际选择和解锁校验交给服务端。 */
     public changeImage(imageId: number): void {
         this.send(Protocol.ROLE_IMAGE_CHANGE, { imageId },
-            () => EventDispatcher.instance.emit(RoleProfileEvent.AppearanceSaved, false));
+            () => GlobalEvent.instance.emit(RoleProfileEvent.AppearanceSaved, false));
     }
 
     /** 查询该角色已获得称号和期限，结果供当前称号窗显示。 */
     public requestTitles(): void {
         this.send(Protocol.ROLE_TITLES_LIST, {},
-            () => EventDispatcher.instance.emit(RoleProfileEvent.Titles, null));
+            () => GlobalEvent.instance.emit(RoleProfileEvent.Titles, null));
     }
 
     /** 查询当前头像、头像框和贵重标记的权威资格。 */
     public requestDecorations(): void {
         this.send(Protocol.ROLE_DECORATIONS_LIST, {},
-            () => EventDispatcher.instance.emit(RoleProfileEvent.Decorations, null));
+            () => GlobalEvent.instance.emit(RoleProfileEvent.Decorations, null));
     }
 
     /** 更换已获得的头像，装备资料从统一快照更新。 */
@@ -101,19 +101,19 @@ export class RoleController {
 
     /** 提交个人装饰变更，失败时只结束当前操作并保留已同步的资格数据。 */
     private updateDecoration(name: AuthenticatedGameProtocol, body: object): void {
-        this.send(name, body, () => EventDispatcher.instance.emit(RoleProfileEvent.DecorationSaved, false));
+        this.send(name, body, () => GlobalEvent.instance.emit(RoleProfileEvent.DecorationSaved, false));
     }
 
     /** 申请领取当前角色的新手赠礼，奖励内容和领取状态由服务端决定。 */
     public claimWelcomeGift(): void {
-        this.send(Protocol.ROLE_WELCOME_CLAIM, {}, () => EventDispatcher.instance.emit(WelcomeGiftFinished, undefined));
+        this.send(Protocol.ROLE_WELCOME_CLAIM, {}, () => GlobalEvent.instance.emit(WelcomeGiftFinished, undefined));
     }
 
     /** 通过账号通道交付本次回包，失败时恢复对应窗口按钮并显示原因。 */
     private send(name: AuthenticatedGameProtocol, body: object, onFailure: () => void): void {
         void this.operations?.deliver(name, body, frame => ProtocolRouter.instance.dispatch(this, frame), error => {
             onFailure();
-            UIManager.instance.toast(error instanceof Error ? error.message : "操作失败，请重试");
+            GlobalUI.instance.toast(error instanceof Error ? error.message : "操作失败，请重试");
         });
     }
 
@@ -126,45 +126,45 @@ export class RoleController {
                 this.onRoleState(protocol, data);
                 break;
             case Protocol.ROLE_NAME_RANDOM:
-                EventDispatcher.instance.emit(RoleNameEvent.Suggested, (data as { nickname: string }).nickname);
+                GlobalEvent.instance.emit(RoleNameEvent.Suggested, (data as { nickname: string }).nickname);
                 break;
             case Protocol.ROLE_NAME_SET:
-                EventDispatcher.instance.emit(RoleNameEvent.Submitted, undefined);
+                GlobalEvent.instance.emit(RoleNameEvent.Submitted, undefined);
                 break;
             case Protocol.ROLE_RENAME:
-                UIManager.instance.toast("改名成功");
-                EventDispatcher.instance.emit(RoleProfileEvent.Renamed, true);
+                GlobalUI.instance.toast("改名成功");
+                GlobalEvent.instance.emit(RoleProfileEvent.Renamed, true);
                 break;
             case Protocol.ROLE_IMAGES_LIST:
-                EventDispatcher.instance.emit(RoleProfileEvent.Images, (data as { imageIds: number[] }).imageIds);
+                GlobalEvent.instance.emit(RoleProfileEvent.Images, (data as { imageIds: number[] }).imageIds);
                 break;
             case Protocol.ROLE_IMAGE_CHANGE:
-                UIManager.instance.toast("形象已更换");
-                EventDispatcher.instance.emit(RoleProfileEvent.AppearanceSaved, true);
+                GlobalUI.instance.toast("形象已更换");
+                GlobalEvent.instance.emit(RoleProfileEvent.AppearanceSaved, true);
                 break;
             case Protocol.ROLE_TITLES_LIST:
-                EventDispatcher.instance.emit(RoleProfileEvent.Titles, (data as { titles: OwnedRoleTitleData[] }).titles);
+                GlobalEvent.instance.emit(RoleProfileEvent.Titles, (data as { titles: OwnedRoleTitleData[] }).titles);
                 break;
             case Protocol.ROLE_DECORATIONS_LIST:
-                EventDispatcher.instance.emit(RoleProfileEvent.Decorations, data as RoleDecorationsData);
+                GlobalEvent.instance.emit(RoleProfileEvent.Decorations, data as RoleDecorationsData);
                 break;
             case Protocol.ROLE_HEAD_CHANGE:
             case Protocol.ROLE_BORDER_CHANGE:
             case Protocol.ROLE_BORDER_ACTIVATE:
             case Protocol.ROLE_PEERAGE_DISPLAY:
-                EventDispatcher.instance.emit(RoleProfileEvent.Decorations, data as RoleDecorationsData);
-                EventDispatcher.instance.emit(RoleProfileEvent.DecorationSaved, true);
+                GlobalEvent.instance.emit(RoleProfileEvent.Decorations, data as RoleDecorationsData);
+                GlobalEvent.instance.emit(RoleProfileEvent.DecorationSaved, true);
                 if (protocol !== Protocol.ROLE_PEERAGE_DISPLAY) {
-                    UIManager.instance.toast(protocol === Protocol.ROLE_BORDER_ACTIVATE ? "头像框已激活" : "装饰已更换");
+                    GlobalUI.instance.toast(protocol === Protocol.ROLE_BORDER_ACTIVATE ? "头像框已激活" : "装饰已更换");
                 }
                 break;
             case Protocol.ROLE_WELCOME_CLAIM:
                 this.rewards?.restore(data as RewardNotice);
-                EventDispatcher.instance.emit(WelcomeGiftFinished, undefined);
+                GlobalEvent.instance.emit(WelcomeGiftFinished, undefined);
                 break;
             default:
                 // 路由会拒绝非法回包；模块仅忽略不属于自身的通知，不触碰Model。
-                GameLog.shared.warnOnce("MODULE", "RoleController", "UNHANDLED_PROTOCOL:" + protocol,
+                GlobalLog.shared.warnOnce("MODULE", "RoleController", "UNHANDLED_PROTOCOL:" + protocol,
                     "角色未登记协议：" + protocol + "；已忽略，未更新数据");
                 return;
         }

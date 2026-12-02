@@ -48,18 +48,18 @@ function removeComments(source) {
 }
 
 /**
- * 从唯一三阶段入口提取 login 数组中的静态 GConfig 目标，再由 schema 解析真实路径。
+ * 从唯一三阶段入口提取 login 数组中的静态 GlobalConfig 目标，再由 schema 解析真实路径。
  * 不执行页面模块；动态启动配置或未知表名拒绝生成，避免静默漏表。
  */
 function startupPaths(projectRoot, schema) {
-    const file = path.join(projectRoot, 'client/assets/scripts/app/remake/LoadingPlan.ts');
+    const file = path.join(projectRoot, 'client/assets/scripts/game/app/LoadingPlan.ts');
     const source = removeComments(fs.readFileSync(file, 'utf8'));
     const matches = [...source.matchAll(/\blogin\s*:\s*\[([\s\S]*?)\]\s*[,}]/g)];
     assert.equal(matches.length, 1, 'LoadingPlan.login 必须是唯一静态数组');
     const login = matches[0][1];
-    const configs = [...login.matchAll(/\{\s*config\s*:\s*GConfig\.([A-Za-z_][A-Za-z0-9_]*)\s*\}/g)];
+    const configs = [...login.matchAll(/\{\s*config\s*:\s*GlobalConfig\.([A-Za-z_][A-Za-z0-9_]*)\s*\}/g)];
     assert.equal(configs.length, [...login.matchAll(/\bconfig\s*:/g)].length,
-        'LoadingPlan.login 配置必须使用 { config: GConfig.X }');
+        'LoadingPlan.login 配置必须使用 { config: GlobalConfig.X }');
     const result = configs.map(match => {
         const spec = schema.tables[match[1]];
         assert(spec && /^config\/[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*$/.test(spec.path),
@@ -239,7 +239,7 @@ function buildConfigCodec(projectRoot = PROJECT_ROOT) {
         + 'const configZipEncodeUtf8: typeof import("fflate").strToU8 = ConfigZipImplementation.strToU8;\n'
         + 'const configZipUnzip: typeof import("fflate").unzipSync = ConfigZipImplementation.unzipSync;\n'
         + 'export { configZipDecodeUtf8 as strFromU8, configZipEncodeUtf8 as strToU8, configZipUnzip as unzipSync };\n';
-    return { file: path.join(projectRoot, 'client/assets/scripts/config/ConfigZip.generated.ts'), text };
+    return { file: path.join(projectRoot, 'client/assets/scripts/game/config/ConfigZip.generated.ts'), text };
 }
 
 /** 核验生成脚本身份；首次创建沿用本项目 TypeScript meta 版本，已有 UUID 不重造。 */

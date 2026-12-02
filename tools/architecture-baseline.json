@@ -1,4 +1,4 @@
 {
-  "description": "Existing dependency debt only. Remove exceptions when resolved; do not add entries merely to pass checks.",
+  "description": "No architecture boundary exceptions are allowed. The project audit fails if this list is nonempty.",
   "exceptions": []
 }

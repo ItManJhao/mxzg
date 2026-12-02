@@ -4,8 +4,8 @@
  */
 import type { MainChapterMilestoneProgress, MainChapterState } from "../data/BattleModelData";
 import type { ChapterMilestoneHintData } from "../data/BattleUtilityData";
-import type { ChapterExtraRewardRow } from "../../../config/GConfig";
-import { GameLog } from "../../../core/GameLog";
+import type { ChapterExtraRewardRow } from "../../../game/config/GlobalConfig";
+import { GlobalLog } from "../../../kernel/core/GlobalLog";
 import { HeroTalkUtils } from "./HeroTalkUtils";
 
 export class ChapterMilestoneUtils {
@@ -88,7 +88,7 @@ export class ChapterMilestoneUtils {
     /** 展示依赖缺失记录一次并返回固定不可用提示，不把异常当作全领或默认未领。 */
     public static unavailable(reason: unknown): ChapterMilestoneHintData {
         const detail = reason instanceof Error ? reason.stack || reason.message : String(reason);
-        GameLog.shared.warnOnce("MODULE", "ChapterMilestoneUtils", "TARGET_UNAVAILABLE:" + String(reason),
+        GlobalLog.shared.warnOnce("MODULE", "ChapterMilestoneUtils", "TARGET_UNAVAILABLE:" + String(reason),
             "主线下一目标暂不展示配置内容：" + detail);
         return Object.freeze({ kind: "unavailable", text: "目标信息暂不可用", rewardId: null,
             targetChapter: null, remaining: null });

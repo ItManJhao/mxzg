@@ -1,7 +1,7 @@
 /** 黑市客户端回归。通过真实 Controller、Model 和协议路由模拟切页、换号和购买断线重试。 */
 import { strict as assert } from "node:assert";
 import { webcrypto } from "node:crypto";
-import { UIManager } from "../assets/scripts/framework/ui/UIManager";
+import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
 import { AccountModel } from "../assets/scripts/features/account/AccountModel";
 import type { AccountOperations } from "../assets/scripts/features/account/AccountOperations";
 import { BlackMarketController } from "../assets/scripts/features/blackmarket/BlackMarketController";
@@ -11,9 +11,9 @@ import {
     type BlackMarketPurchaseData,
     type BlackMarketState,
 } from "../assets/scripts/features/blackmarket/data/BlackMarketData";
-import type { GameFrame } from "../assets/scripts/platform/GameProtocolCodecUtils";
-import { SocketFailure } from "../assets/scripts/platform/GameSocketClient";
-import { Protocol } from "../assets/scripts/platform/Protocol";
+import type { GameFrame } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
+import { SocketFailure } from "../assets/scripts/kernel/network/GlobalSocket";
+import { Protocol } from "../assets/scripts/game/protocol/Protocol";
 
 /** 测试认证通道中等待交付的请求。 */
 interface Pending {
@@ -162,13 +162,13 @@ if (!globalThis.crypto) {
 }
 const fixture = new Fixture();
 const messages: string[] = [];
-const originalToast = UIManager.instance.toast;
-UIManager.instance.toast = message => messages.push(message);
+const originalToast = GlobalUI.instance.toast;
+GlobalUI.instance.toast = message => messages.push(message);
 try {
     checkTabSelection(fixture);
     checkPurchaseRecovery(fixture, messages);
     console.log("PASS 黑市客户端切页、换号、过期报价、重复购买及重连恢复");
 } finally {
     fixture.controller.dispose();
-    UIManager.instance.toast = originalToast;
+    GlobalUI.instance.toast = originalToast;
 }

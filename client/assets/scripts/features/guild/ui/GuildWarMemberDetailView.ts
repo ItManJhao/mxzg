@@ -4,16 +4,16 @@
  */
 import type { GuildWarMemberDetailArgs } from "../data/GuildViewData";
 import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
-import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
-import { ResManager } from "../../../framework/assets/ResManager";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { RolePortraitUtils } from "../../account/utils/RolePortraitUtils";
 import { GoddessPresentationUtils } from "../../goddess/utils/GoddessPresentationUtils";
 import { FormationSlotView } from "../../hero/ui/FormationSlotView";
 import { HeroCatalog } from "../../hero/utils/HeroCatalog";
-import type { GuildWarMemberFormation } from "../../../platform/Protocol";
+import type { GuildWarMemberFormation } from "../../../game/protocol/Protocol";
 import { GuildModel } from "../GuildModel";
 import { GuildWarController } from "../GuildWarController";
 import { GuildWarModel } from "../GuildWarModel";
@@ -118,7 +118,7 @@ export class GuildWarMemberDetailView extends BaseView<GuildWarMemberDetailArgs>
         const road = ["左路", "中路", "右路"][detail.road - 1];
         this.road!.string = `${road} · 第 ${detail.sort} 位`;
         this.power!.string = String(detail.power);
-        ResManager.setSprite(this.matrix!.node, GameAssetPathUtils.ui("hero", "hero-select_spr-matrix-2-" + detail.formationId),
+        GlobalRes.setSprite(this.matrix!.node, GameAssetPathUtils.ui("hero", "hero-select_spr-matrix-2-" + detail.formationId),
             () => this.opened && this.painted === detail);
         const heroes = new Map(detail.heroes.map(hero => [hero.position, hero]));
         const goddess = detail.goddess;
@@ -126,7 +126,7 @@ export class GuildWarMemberDetailView extends BaseView<GuildWarMemberDetailArgs>
         if (goddess) {
             this.goddessCaption!.string = `${GoddessPresentationUtils.displayName(goddess.type)}\nLv.${goddess.level}`;
             const skin = GoddessPresentationUtils.skinType(goddess.type, goddess.skin);
-            ResManager.setSprite(this.goddessPortrait!.node, GameAssetPathUtils.portrait(skin),
+            GlobalRes.setSprite(this.goddessPortrait!.node, GameAssetPathUtils.portrait(skin),
                 () => this.opened && this.painted === detail);
         }
         this.slots.forEach(slot => {

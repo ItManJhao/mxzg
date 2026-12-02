@@ -1,5 +1,5 @@
 /** 计算、查询和展示数据契约，供模块逻辑和装配入口共享。 */
-import type { GuildWarGoddess } from "../../../platform/Protocol";
+import type { GuildWarGoddess } from "../../../game/protocol/Protocol";
 
 /** 按旧 G_BATTLE_ACTIONS 覆盖及 BattleActionUtils 解析近身、场地移动、投掷和独立特效时序，由战报播放器消费。 */
 export interface BattleAttackPlan {

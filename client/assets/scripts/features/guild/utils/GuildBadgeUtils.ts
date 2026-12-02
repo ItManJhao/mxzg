@@ -1,5 +1,5 @@
 /** 公会徽章显示规则，供创建、选择和名单格子共用。 */
-import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
 
 export class GuildBadgeUtils {
     /** 旧徽章编号从 0 开始，初次创建时可以随机到最后一个编号。 */

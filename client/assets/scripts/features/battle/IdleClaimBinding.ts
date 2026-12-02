@@ -3,13 +3,13 @@
  * 确认后把累计版本和显示期交给主线控制器。
  */
 import type { ConfirmArgs } from "../common/data/CommonViewData";
-import { GameLog } from "../../core/GameLog";
-import { ServerClock } from "../../core/ServerClock";
-import { UIManager } from "../../framework/ui/UIManager";
-import type { BaseView } from "../../framework/ui/BaseView";
+import { GlobalLog } from "../../kernel/core/GlobalLog";
+import { GlobalClock } from "../../kernel/core/GlobalClock";
+import { GlobalUI } from "../../kernel/framework/ui/GlobalUI";
+import type { BaseView } from "../../kernel/framework/ui/BaseView";
 import type { AccountController } from "../account/AccountController";
-import { GameConfig } from "../../config/GameConfig";
-import { GConfig } from "../../config/GConfig";
+import { ProjectConfigStore } from "../../game/config/ProjectConfigStore";
+import { GlobalConfig } from "../../game/config/GlobalConfig";
 import { ConfirmView } from "../common/ui/ConfirmView";
 import type { MainChapterController } from "./MainChapterController";
 import type { MainChapterModel } from "./MainChapterModel";
@@ -60,10 +60,10 @@ export class IdleClaimBinding {
         };
         this.intent = intent;
         intent.promise = this.submit(intent).catch(error => {
-            if (this.intent === intent && !UIManager.isOpenCancelled(error)) {
-                GameLog.shared.classified("MODULE", "warn", "IdleClaimBinding", String(error));
-                if (!UIManager.isFailureReported(error)) {
-                    UIManager.instance.toast("挂机领取未开始，请稍后重试");
+            if (this.intent === intent && !GlobalUI.isOpenCancelled(error)) {
+                GlobalLog.shared.classified("MODULE", "warn", "IdleClaimBinding", String(error));
+                if (!GlobalUI.isFailureReported(error)) {
+                    GlobalUI.instance.toast("挂机领取未开始，请稍后重试");
                 }
             }
         }).then(() => {
@@ -78,20 +78,20 @@ export class IdleClaimBinding {
     private async submit(intent: IdleClaimIntent): Promise<void> {
         const idle = this.model.idle;
         if (!idle?.claimState || idle.claimState.requestMode !== "ENABLED") {
-            UIManager.instance.toast(idle?.rewardStage === 0 ? "通关第1关后可领取挂机奖励" : "挂机领取暂未开放");
+            GlobalUI.instance.toast(idle?.rewardStage === 0 ? "通关第1关后可领取挂机奖励" : "挂机领取暂未开放");
             return;
         }
         const points = this.service.currentRole?.tavernPoints;
-        const now = ServerClock.instance.nowSeconds();
+        const now = GlobalClock.instance.nowSeconds();
         if (!points || now === null) {
-            UIManager.instance.toast("挂机状态尚未就绪");
+            GlobalUI.instance.toast("挂机状态尚未就绪");
             return;
         }
         const wait = IdleChestUtils.claimWaitSeconds(
             IdleChestUtils.elapsed(now, idle.startedAt, idle.maxSeconds), idle.frequency, idle.maxSeconds,
         );
         if (wait !== 0) {
-            UIManager.instance.toast(wait === null ? "挂机状态尚未就绪" : "请再等待" + wait + "秒");
+            GlobalUI.instance.toast(wait === null ? "挂机状态尚未就绪" : "请再等待" + wait + "秒");
             return;
         }
 
@@ -107,13 +107,13 @@ export class IdleClaimBinding {
 
     /** 冒险点达到上限时询问玩家，取消时结束当前点击。 */
     private confirmCapacity(intent: IdleClaimIntent): Promise<boolean> {
-        const ui = UIManager.instance;
+        const ui = GlobalUI.instance;
         if (ui.isOpen("confirm") || ui.snapshot().opening > 0) {
             ui.toast("请先完成当前操作");
             return Promise.resolve(false);
         }
         const text = (id: number): string => {
-            const value = GameConfig.instance.getConfig(GConfig.Language, id)?.value;
+            const value = ProjectConfigStore.instance.getConfig(GlobalConfig.Language, id)?.value;
             if (!value) {
                 throw new Error("挂机满额确认缺少语言配置：" + id);
             }
@@ -159,9 +159,9 @@ export class IdleClaimBinding {
         }
         this.resolveIntent(intent, false);
         if (intent.view) {
-            UIManager.instance.close(intent.view);
+            GlobalUI.instance.close(intent.view);
         } else if (intent.opening) {
-            UIManager.instance.closeById("confirm");
+            GlobalUI.instance.closeById("confirm");
         }
     }
 }

@@ -1,6 +1,6 @@
 /** 验证单通道守卫的发送、断线重放及换号接口。 */
 import { strict as assert } from "node:assert";
-import { SerialRequestGate } from "../assets/scripts/framework/SerialRequestGate";
+import { SerialRequestGate } from "../assets/scripts/kernel/framework/SerialRequestGate";
 
 const gate = new SerialRequestGate<{ requestId: string }>();
 const command = { requestId: "original" };

@@ -9,10 +9,10 @@ import { join } from "path";
 import { CityMapLayoutUtils, CITY_EDGE_BLEED } from "../assets/scripts/features/city/utils/CityMapLayoutUtils";
 import { CityHubView } from "../assets/scripts/features/city/ui/CityHubView";
 import { GameRedDotKey } from "../assets/scripts/features/common/utils/GameRedDotKey";
-import { RedDotManager } from "../assets/scripts/framework/ui/RedDotManager";
-import { PrefabLoader } from "../assets/scripts/framework/assets/PrefabLoader";
-import { RedDotBinding } from "../assets/scripts/framework/ui/RedDotBinding";
-import { ResourceAssetsUtils } from "../assets/scripts/framework/assets/ResourceAssetsUtils";
+import { GlobalRedDot } from "../assets/scripts/kernel/framework/ui/GlobalRedDot";
+import { PrefabLoader } from "../assets/scripts/kernel/framework/assets/PrefabLoader";
+import { RedDotBinding } from "../assets/scripts/kernel/framework/ui/RedDotBinding";
+import { ResourceAssetsUtils } from "../assets/scripts/kernel/framework/assets/ResourceAssetsUtils";
 
 import { CityTabUtils } from "../assets/scripts/features/city/utils/CityTabUtils";
 
@@ -104,11 +104,11 @@ function checkRedDotAnchor(data: PrefabObj[], target: PrefabObj, x: number): voi
 
 function checkFramework(): void {
   const files = [
-    "client/assets/scripts/framework/ui/UIManager.ts",
-    "client/assets/scripts/framework/ui/UIRegistry.ts",
-    "client/assets/scripts/framework/ui/UILayer.ts",
-    "client/assets/scripts/framework/ui/BaseView.ts",
-    "client/assets/scripts/framework/ui/ViewCloseUtils.ts",
+    "client/assets/scripts/kernel/framework/ui/GlobalUI.ts",
+    "client/assets/scripts/kernel/framework/ui/UIRegistry.ts",
+    "client/assets/scripts/kernel/framework/ui/UILayer.ts",
+    "client/assets/scripts/kernel/framework/ui/BaseView.ts",
+    "client/assets/scripts/kernel/framework/ui/ViewCloseUtils.ts",
   ];
   const banned = ["CityHubView", "CityChromeView", "features/city", "BackpackView"];
   for (let i = 0; i < files.length; i++) {
@@ -117,11 +117,11 @@ function checkFramework(): void {
       assert(text.indexOf(banned[j]) < 0, files[i] + " mentions " + banned[j]);
     }
   }
-  const manager = read("client/assets/scripts/framework/ui/UIManager.ts");
-  assert(manager.indexOf("setResidentHost") >= 0, "UIManager can host a resident view");
-  assert(manager.indexOf("openById") >= 0 && manager.indexOf("closeById") >= 0, "UIManager opens and closes by id");
-  assert(manager.indexOf("back()") >= 0, "UIManager can go back");
-  const layer = read("client/assets/scripts/framework/ui/UILayer.ts");
+  const manager = read("client/assets/scripts/kernel/framework/ui/GlobalUI.ts");
+  assert(manager.indexOf("setResidentHost") >= 0, "GlobalUI can host a resident view");
+  assert(manager.indexOf("openById") >= 0 && manager.indexOf("closeById") >= 0, "GlobalUI opens and closes by id");
+  assert(manager.indexOf("back()") >= 0, "GlobalUI can go back");
+  const layer = read("client/assets/scripts/kernel/framework/ui/UILayer.ts");
   assert(layer.indexOf("Hud") >= 0, "HUD layer exists");
 }
 
@@ -278,7 +278,7 @@ function checkChromePrefab(): void {
   assert(flags(topDock) === (1 | 16) && flags(bottomDock) === (4 | 16) && flags(floatingDock) === (4 | 16),
     "顶底栏和聊天默认位置通过 Widget 贴住实际屏幕边缘");
   assert(nodeAt(data, rootNode._children!.at(-1)!) === floatingDock, "浮动聊天在顶底栏上方绘制并可重新抓取");
-  const scaleType = classId(metaUuid("client/assets/scripts/framework/ui/ViewportScale.ts.meta"));
+  const scaleType = classId(metaUuid("client/assets/scripts/kernel/framework/ui/ViewportScale.ts.meta"));
   const scales = rootNode._components?.map(ref => data[ref.__id__!]).filter(row => row.__type__ === scaleType) as
     Array<PrefabObj & { target: { __id__: number }; designWidth: number; maxScale: number }>;
   assert(scales?.length === 3 && scales.every(row => row.designWidth === 640 && row.maxScale === 1)
@@ -410,7 +410,7 @@ async function checkRedDotLifecycle(): Promise<void> {
     onMainline: () => {},
     query: { level: () => 1, openDay: () => 0, db: () => open ? { opencondition: [], systemGate: [] } : null },
   });
-  const dots = RedDotManager.instance;
+  const dots = GlobalRedDot.instance;
   try {
     dots.set(GameRedDotKey.SUMMON + ".test", true);
     await new Promise<void>(resolve => setImmediate(resolve));

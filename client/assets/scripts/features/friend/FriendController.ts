@@ -1,13 +1,13 @@
 /** 好友请求与服务器回包入口。社交快照、搜索结果和到账反馈分别交给既有状态所有者。 */
-import { ErrorUtils } from "../../core/ErrorUtils";
-import { GameLog } from "../../core/GameLog";
-import { RequestIdUtils } from "../../core/RequestIdUtils";
-import { ServerClock } from "../../core/ServerClock";
-import { BaseController } from "../../framework/BaseController";
-import { SerialRequestGate } from "../../framework/SerialRequestGate";
-import { UIManager } from "../../framework/ui/UIManager";
-import { Protocol, type ProtocolName } from "../../platform/Protocol";
-import { ProtocolRouter } from "../../platform/ProtocolRouter";
+import { GlobalErrorUtils } from "../../kernel/core/GlobalErrorUtils";
+import { GlobalLog } from "../../kernel/core/GlobalLog";
+import { RequestIdUtils } from "../../kernel/core/RequestIdUtils";
+import { GlobalClock } from "../../kernel/core/GlobalClock";
+import { BaseController } from "../../kernel/framework/BaseController";
+import { SerialRequestGate } from "../../kernel/framework/SerialRequestGate";
+import { GlobalUI } from "../../kernel/framework/ui/GlobalUI";
+import { Protocol, type ProtocolName } from "../../game/protocol/Protocol";
+import { ProtocolRouter } from "../../game/protocol/ProtocolRouter";
 import type { AccountOperations } from "../account/AccountOperations";
 import type { RewardNotice } from "../reward/data/RewardNoticeData";
 import { FriendModel } from "./FriendModel";
@@ -115,7 +115,7 @@ export class FriendController extends BaseController {
             }
         }, error => {
             if (this.searchRequest === operation) {
-                UIManager.instance.toast(ErrorUtils.messageOf(error));
+                GlobalUI.instance.toast(GlobalErrorUtils.messageOf(error));
             }
         }).then(finish, finish);
     }
@@ -156,7 +156,7 @@ export class FriendController extends BaseController {
             }
             ProtocolRouter.instance.dispatch(this, frame);
             if (!receipt.notice && feedback[action]) {
-                UIManager.instance.toast(feedback[action]!);
+                GlobalUI.instance.toast(feedback[action]!);
             }
             if (this.currentQuery !== null) {
                 this.search(this.currentQuery);
@@ -164,7 +164,7 @@ export class FriendController extends BaseController {
         }, error => {
             if (this.changeRequest.pending === requestId) {
                 this.dirty = true;
-                UIManager.instance.toast(ErrorUtils.messageOf(error));
+                GlobalUI.instance.toast(GlobalErrorUtils.messageOf(error));
             }
         }).then(finish, finish);
     }
@@ -243,9 +243,9 @@ export class FriendController extends BaseController {
             }
         }, error => {
             if (this.stateRequest.pending === operation && this.visible) {
-                UIManager.instance.toast(ErrorUtils.messageOf(error));
+                GlobalUI.instance.toast(GlobalErrorUtils.messageOf(error));
             } else if (this.stateRequest.pending === operation) {
-                GameLog.shared.classified("MODULE", "warn", "FriendController", ErrorUtils.messageOf(error));
+                GlobalLog.shared.classified("MODULE", "warn", "FriendController", GlobalErrorUtils.messageOf(error));
             }
         }).then(finish, finish);
     }
@@ -255,7 +255,7 @@ export class FriendController extends BaseController {
         FriendModel.instance.setState(state);
         this.emit(FriendEvent.Updated, undefined);
         this.clearTimer();
-        const now = ServerClock.instance.nowSeconds();
+        const now = GlobalClock.instance.nowSeconds();
         if (this.ready && now !== null && state.resetAt > now) {
             this.timer = setTimeout(() => {
                 this.timer = null;

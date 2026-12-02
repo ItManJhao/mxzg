@@ -4,9 +4,9 @@
  */
 import type { GoddessListEntry } from "../data/GoddessViewData";
 import { _decorator, Button, Component, Label, Sprite } from "cc";
-import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
-import { ResManager } from "../../../framework/assets/ResManager";
-import type { GoddessState } from "../../../platform/Protocol";
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import type { GoddessState } from "../../../game/protocol/Protocol";
 import { GoddessPresentationUtils } from "../utils/GoddessPresentationUtils";
 
 const { ccclass, property } = _decorator;
@@ -75,9 +75,9 @@ export class GoddessSelectCell extends Component {
         this.selectButton!.node.active = entry.unlocked;
         this.selectLabel!.string = selected ? "已出阵" : "出阵";
         const current = () => this.isValid && this.type === entry.type;
-        ResManager.setSprite(this.banner!.node, GoddessPresentationUtils.banner(entry.type), current);
+        GlobalRes.setSprite(this.banner!.node, GoddessPresentationUtils.banner(entry.type), current);
         if (entry.unlocked) {
-            ResManager.setSprite(this.selectButton!.node, GameAssetPathUtils.ui("common",
+            GlobalRes.setSprite(this.selectButton!.node, GameAssetPathUtils.ui("common",
                 selected ? "button_btn-orange-4" : "button_btn-green-3"), current);
         }
     }

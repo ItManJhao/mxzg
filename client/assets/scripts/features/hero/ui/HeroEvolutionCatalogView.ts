@@ -5,11 +5,11 @@
 import type { HeroIllustrationEntry } from "../data/HeroUtilityData";
 import type { HeroIllustrationCellModel } from "../data/HeroViewData";
 import { _decorator, Button, Label, Node, UITransform } from "cc";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { HeroIllustrationUtils } from "../utils/HeroIllustrationUtils";
 import { HeroIconCellView } from "./HeroIconCellView";
 import { HeroIllustrationView } from "./HeroIllustrationView";
@@ -79,7 +79,7 @@ export class HeroEvolutionCatalogView extends BaseView {
     private openDetail(cell: HeroIllustrationCellModel): void {
         const index = this.rows.indexOf(cell.illustration);
         if (index >= 0) {
-            void UIManager.instance.open(HeroIllustrationView, { entries: this.rows, index, evolution: true })
+            void GlobalUI.instance.open(HeroIllustrationView, { entries: this.rows, index, evolution: true })
                 .then(() => {
                     if (this.node.isValid) {
                         this.close();

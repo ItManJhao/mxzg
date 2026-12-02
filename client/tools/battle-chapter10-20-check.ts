@@ -9,9 +9,9 @@ import { readFileSync } from "node:fs";
 import { BattleAttackUtils } from "../assets/scripts/features/battle/utils/BattleAttackUtils";
 import { BattleReplayUtils } from "../assets/scripts/features/battle/utils/BattleReplayUtils";
 import { BattleReplayPlayer } from "../assets/scripts/features/battle/BattleReplayPlayer";
-import { mxzg } from "../assets/scripts/platform/GameProtocol.generated";
+import { mxzg } from "../assets/scripts/game/protocol/GameProtocol.generated";
 
-/** 测试从源目录读取真实输入，运行时继续用已有GameConfig和Bundle资源池。 */
+/** 测试从源目录读取真实输入，运行时继续用已有GlobalConfigStore和Bundle资源池。 */
 const { resolveBundleFile } = require(process.cwd() + "/tools/bundle-paths.cjs");
 /** 原配置表只用于测试比较，不建立运行时加载清单。 */
 const buffs: any[] = JSON.parse(readFileSync(resolveBundleFile("config/buff.json"), "utf8")).rows;

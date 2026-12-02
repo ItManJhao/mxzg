@@ -3,7 +3,7 @@ import type { RoleProfile } from "../assets/scripts/features/account/data/Accoun
 import type { HeroRosterState } from "../assets/scripts/features/hero/data/HeroModelData";
 import type { GodEquipmentItem, HeroGodEquipmentState } from "../assets/scripts/features/hero/data/HeroUtilityData";
 import { strict as assert } from "node:assert";
-import { ApplicationRedDots } from "../assets/scripts/app/remake/ApplicationRedDots";
+import { ApplicationRedDots } from "../assets/scripts/game/app/ApplicationRedDots";
 import { AccountModel } from "../assets/scripts/features/account/AccountModel";
 import { BagModel } from "../assets/scripts/features/bag/BagModel";
 import { GameRedDotKey } from "../assets/scripts/features/common/utils/GameRedDotKey";
@@ -11,7 +11,7 @@ import { HeroRosterModel } from "../assets/scripts/features/hero/HeroRosterModel
 import type { OwnedHeroData } from "../assets/scripts/features/hero/data/HeroSnapshotData";
 import { HeroRedDotUtils } from "../assets/scripts/features/hero/utils/HeroRedDotUtils";
 import { HeroStarUtils } from "../assets/scripts/features/hero/utils/HeroStarUtils";
-import { RedDotManager } from "../assets/scripts/framework/ui/RedDotManager";
+import { GlobalRedDot } from "../assets/scripts/kernel/framework/ui/GlobalRedDot";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
 
 /** 构造一个已同步锁定、上阵和宝石状态的英雄。 */
@@ -72,7 +72,7 @@ function checkSnapshot(): void {
     const roster = HeroRosterModel.instance;
     const account = new AccountModel();
     const application = new ApplicationRedDots(account);
-    const manager = RedDotManager.instance;
+    const manager = GlobalRedDot.instance;
     const role: RoleProfile = { id: "role", nickname: "玩家", level: 70, gold: 0, diamonds: 0 };
     const base = { ...hero("star-target"), deployed: true };
     const jewel = { ...hero("jewel-target", 10105007, 8), gems: { items: [

@@ -5,12 +5,12 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { Node, Sprite, SpriteFrame, UITransform } from "cc";
-import { GameConfig } from "../assets/scripts/config/GameConfig";
+import { ProjectConfigStore } from "../assets/scripts/game/config/ProjectConfigStore";
 import { MainChapterModel } from "../assets/scripts/features/battle/MainChapterModel";
 import { MainChapterView } from "../assets/scripts/features/battle/ui/MainChapterView";
 import { ChapterBackgroundUtils } from "../assets/scripts/features/battle/utils/ChapterBackgroundUtils";
-import { ResourceAssetsUtils } from "../assets/scripts/framework/assets/ResourceAssetsUtils";
-import { UIManager } from "../assets/scripts/framework/ui/UIManager";
+import { ResourceAssetsUtils } from "../assets/scripts/kernel/framework/assets/ResourceAssetsUtils";
+import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
 
 /** 独立完成口，用于控制两张真实路径图片的到达先后。 */
 interface PendingImage {
@@ -86,8 +86,8 @@ function checkCatalog(): void {
 async function checkOwnership(): Promise<void> {
     const previousState = MainChapterModel.instance.state;
     const originalScope = ResourceAssetsUtils.createAssetScope;
-    const originalConfig = GameConfig.instance.getFileByPath;
-    const originalToast = UIManager.instance.toast;
+    const originalConfig = ProjectConfigStore.instance.getFileByPath;
+    const originalToast = GlobalUI.instance.toast;
     const scopes: ScopeRecord[] = [];
     const toasts: string[] = [];
     const view = new MainChapterView();
@@ -107,8 +107,8 @@ async function checkOwnership(): Promise<void> {
             dispose: () => { record.disposed = true; },
         } as any;
     };
-    GameConfig.instance.getFileByPath = (() => table) as typeof originalConfig;
-    UIManager.instance.toast = text => { toasts.push(text); };
+    ProjectConfigStore.instance.getFileByPath = (() => table) as typeof originalConfig;
+    GlobalUI.instance.toast = text => { toasts.push(text); };
     const refresh = () => (view as any).refreshChapterBackground();
     const paint = (record: ScopeRecord) => record.images.forEach(image => image.resolve(
         Object.assign(new SpriteFrame(), { name: image.path })));
@@ -162,8 +162,8 @@ async function checkOwnership(): Promise<void> {
         view.node.destroy();
         MainChapterModel.instance.state = previousState;
         ResourceAssetsUtils.createAssetScope = originalScope;
-        GameConfig.instance.getFileByPath = originalConfig;
-        UIManager.instance.toast = originalToast;
+        ProjectConfigStore.instance.getFileByPath = originalConfig;
+        GlobalUI.instance.toast = originalToast;
     }
 }
 

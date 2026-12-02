@@ -8,12 +8,12 @@ import type { SkillAuditOpenArgs } from "../assets/scripts/features/battle/data/
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { Node } from "cc";
-import { DevelopmentPreview } from "../assets/scripts/app/remake/DevelopmentPreview";
+import { DevelopmentPreview } from "../assets/scripts/game/app/DevelopmentPreview";
 import { BattleReplayPreview } from "../assets/scripts/features/battle/ui/BattleReplayPreview";
 import { SkillAuditView } from "../assets/scripts/features/battle/ui/SkillAuditView";
 import { SkillAuditUtils } from "../assets/scripts/features/battle/utils/SkillAuditUtils";
-import { GameLog } from "../assets/scripts/core/GameLog";
-import { OpenCancelled, UIManager } from "../assets/scripts/framework/ui/UIManager";
+import { GlobalLog } from "../assets/scripts/kernel/core/GlobalLog";
+import { OpenCancelled, GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
 
 /** 只控制外部结果到达顺序，不在测试中复制目录或播放算法。 */
@@ -53,7 +53,7 @@ class PreviewFixture {
     public readonly host = new Node("SkillAuditPreviewHost");
     /** 真实应用装配器，被测方法仅通过公开入口调用。 */
     public readonly preview = new DevelopmentPreview(this.host, null, () => true);
-    /** UIManager收到的真实窗口参数，测试按目录生命周期调用它们。 */
+    /** GlobalUI收到的真实窗口参数，测试按目录生命周期调用它们。 */
     public readonly catalogues: SkillAuditOpenArgs[] = [];
     /** 实际请求URL和选项，检查凭证及取消信号，不复制网络策略。 */
     public readonly requests: Array<{ url: string; options: RequestInit }> = [];
@@ -75,11 +75,11 @@ class PreviewFixture {
         location: Object.getOwnPropertyDescriptor(globalThis, "location"),
         setTimeout: globalThis.setTimeout,
         clearTimeout: globalThis.clearTimeout,
-        open: UIManager.instance.open,
-        closeById: UIManager.instance.closeById,
-        toast: UIManager.instance.toast,
+        open: GlobalUI.instance.open,
+        closeById: GlobalUI.instance.closeById,
+        toast: GlobalUI.instance.toast,
         battle: BattleReplayPreview.open,
-        log: GameLog.shared.classified,
+        log: GlobalLog.shared.classified,
     };
 
     /** 替换本机请求和外部开窗边界，保持真实目录检验、闭包代次与清理实现。 */
@@ -102,13 +102,13 @@ class PreviewFixture {
             }
             return this.response(url);
         }) as typeof fetch;
-        UIManager.instance.open = (async (ctor: unknown, args: SkillAuditOpenArgs) => {
+        GlobalUI.instance.open = (async (ctor: unknown, args: SkillAuditOpenArgs) => {
             assert.equal(ctor, SkillAuditView);
             this.catalogues.push(args);
             return {};
-        }) as typeof UIManager.instance.open;
-        UIManager.instance.closeById = () => {};
-        UIManager.instance.toast = text => { this.notices.push(String(text)); };
+        }) as typeof GlobalUI.instance.open;
+        GlobalUI.instance.closeById = () => {};
+        GlobalUI.instance.toast = text => { this.notices.push(String(text)); };
         BattleReplayPreview.open = (...args) => {
             const job = deferred<() => void>();
             const attempt: OpenAttempt = {
@@ -121,7 +121,7 @@ class PreviewFixture {
             this.attempts.push(attempt);
             return job.promise;
         };
-        GameLog.shared.classified = () => {};
+        GlobalLog.shared.classified = () => {};
     }
 
     /** 仅返回目录声明或原PB，正文由真实应用fetch读取并交真实解析器。 */
@@ -131,7 +131,7 @@ class PreviewFixture {
             : this.bytes);
     }
 
-    /** 打开真实应用目录，返回UIManager实际收到的参数，不直接访问私有状态。 */
+    /** 打开真实应用目录，返回GlobalUI实际收到的参数，不直接访问私有状态。 */
     public async openCatalogue(): Promise<SkillAuditOpenArgs> {
         await this.preview.openSkillAudit();
         return this.catalogues[this.catalogues.length - 1];
@@ -183,11 +183,11 @@ class PreviewFixture {
         } else {
             delete (globalThis as { location?: unknown }).location;
         }
-        UIManager.instance.open = this.originals.open;
-        UIManager.instance.closeById = this.originals.closeById;
-        UIManager.instance.toast = this.originals.toast;
+        GlobalUI.instance.open = this.originals.open;
+        GlobalUI.instance.closeById = this.originals.closeById;
+        GlobalUI.instance.toast = this.originals.toast;
         BattleReplayPreview.open = this.originals.battle;
-        GameLog.shared.classified = this.originals.log;
+        GlobalLog.shared.classified = this.originals.log;
     }
 }
 

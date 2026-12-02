@@ -1,7 +1,7 @@
 /** 推荐与查找共用的公会虚拟格，显示徽章、等级、容量和入会状态。 */
 import type { GuildCellRow } from "../data/GuildViewData";
 import { _decorator, Button, Component, Label, Sprite } from "cc";
-import { ResManager } from "../../../framework/assets/ResManager";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import { GuildBadgeUtils } from "../utils/GuildBadgeUtils";
 
 const { ccclass, property } = _decorator;
@@ -46,7 +46,7 @@ export class GuildListCell extends Component {
         this._level!.string = row.levelText ?? "";
         const badge = GuildBadgeUtils.source(row.badgeId);
         this._badge!.node.active = badge !== null;
-        ResManager.setSprite(this._badge!.node, badge);
+        GlobalRes.setSprite(this._badge!.node, badge);
         this._action!.node.active = !!row.actionText;
         this._action!.interactable = !!row.action;
         this._actionText!.string = row.actionText ?? "";

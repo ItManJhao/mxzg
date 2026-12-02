@@ -6,7 +6,7 @@ const root = path.resolve(__dirname, "..");
 const esbuild = require(path.join(root, "client/node_modules/esbuild"));
 /** 在同一打包模块中加载通信边界与业务控制器，保持协议路由唯一。 */
 const code = esbuild.buildSync({stdin:{contents:`
-export { GameProtocolCodecUtils } from './client/assets/scripts/platform/GameProtocolCodecUtils';
+export { GameProtocolCodecUtils } from './client/assets/scripts/game/protocol/GameProtocolCodecUtils';
 export { BattlePreviewController } from './client/assets/scripts/features/battle/BattlePreviewController';
 export { BattleReplayPlayer } from './client/assets/scripts/features/battle/BattleReplayPlayer';
 `,resolveDir:root,loader:"ts"},bundle:true,platform:"node",format:"cjs",write:false}).outputFiles[0].text;

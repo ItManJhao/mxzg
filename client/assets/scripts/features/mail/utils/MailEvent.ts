@@ -3,7 +3,7 @@ export const MailEvent = {
     Updated: "mail.updated",
 } as const;
 
-declare module "../../../framework/EventDispatcher" {
+declare module "../../../kernel/framework/GlobalEvent" {
     interface EventPayloads {
         [MailEvent.Updated]: undefined;
     }

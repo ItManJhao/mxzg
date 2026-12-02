@@ -3,8 +3,8 @@ import { strict as assert } from "node:assert";
 import { readFileSync, writeFileSync } from "node:fs";
 import { Button, Label, Mask, Node, Prefab, resources, Sprite, SpriteFrame, UITransform, Vec2 } from "cc";
 import { setEditorContext } from "./cc-env";
-import { SuperAxis, SuperContent, SuperLayout } from "../assets/scripts/framework/ui/SuperContent";
-import { SuperScroll } from "../assets/scripts/framework/ui/SuperScroll";
+import { SuperAxis, SuperContent, SuperLayout } from "../assets/scripts/kernel/framework/ui/SuperContent";
+import { SuperScroll } from "../assets/scripts/kernel/framework/ui/SuperScroll";
 import { BagItemView } from "../assets/scripts/features/bag/ui/BagItemView";
 
 /** 本轮通用夹具的实际节点统计，供验收记录区分逻辑量和池量，不代表真机内存。 */

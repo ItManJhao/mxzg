@@ -5,14 +5,14 @@ import type {
     BattleReplayUnitData,
     ParsedBattleReplayData,
 } from "../data/BattleUtilityData";
-import { ARENA_REPLAY_ROSTERS } from "../../../config/ArenaReplayRoster.generated";
-import { DAILY_DUNGEON_REPLAY_ROSTERS } from "../../../config/DailyGoldReplayRoster.generated";
-import { DREAMLAND_REPLAY_ROSTERS } from "../../../config/DreamlandReplayRoster.generated";
-import { GUILD_DUNGEON_REPLAY_ROSTERS } from "../../../config/GuildDungeonReplayRoster.generated";
-import { GUILD_WORLD_BOSS_REPLAY_ROSTERS } from "../../../config/GuildWorldBossReplayRoster.generated";
-import { TOWER_REPLAY_ROSTERS } from "../../../config/TowerReplayRoster.generated";
-import { mxzg } from "../../../platform/GameProtocol.generated";
-import type { GuildWarGoddess } from "../../../platform/Protocol";
+import { ARENA_REPLAY_ROSTERS } from "../../../game/config/ArenaReplayRoster.generated";
+import { DAILY_DUNGEON_REPLAY_ROSTERS } from "../../../game/config/DailyGoldReplayRoster.generated";
+import { DREAMLAND_REPLAY_ROSTERS } from "../../../game/config/DreamlandReplayRoster.generated";
+import { GUILD_DUNGEON_REPLAY_ROSTERS } from "../../../game/config/GuildDungeonReplayRoster.generated";
+import { GUILD_WORLD_BOSS_REPLAY_ROSTERS } from "../../../game/config/GuildWorldBossReplayRoster.generated";
+import { TOWER_REPLAY_ROSTERS } from "../../../game/config/TowerReplayRoster.generated";
+import { mxzg } from "../../../game/protocol/GameProtocol.generated";
+import type { GuildWarGoddess } from "../../../game/protocol/Protocol";
 import { RAINBOW_REPLAY_ROSTERS } from "../../rainbow/data/RainbowReplayConfig";
 
 /** 生成器运行时64位值；校验时显式转换，实例身份保持字符串。 */
@@ -568,7 +568,7 @@ export class BattleReplayUtils {
 
     /**
      * 通用主线身份使用同源表全局idx；只接受规范正uint32十进制，不把章节内序号或含糊后缀当关卡。
-     * 此处不读GameConfig，登录首包和历史回放不依赖页面配置准备，也不据战报身份开放新挑战。
+     * 此处不读GlobalConfigStore，登录首包和历史回放不依赖页面配置准备，也不据战报身份开放新挑战。
      */
     private static chapterScenario(scenario: string): Readonly<{ index: number; idle: boolean }> | null {
         const match = /^(idle:chapter|(?:audit|chapter):lineup):([1-9][0-9]*)$/.exec(scenario);

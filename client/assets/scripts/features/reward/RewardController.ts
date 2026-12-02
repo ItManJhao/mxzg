@@ -2,12 +2,12 @@
  * 通用发奖反馈控制器：接纳实时通知和已确认的历史回执，向唯一 Model 提交奖励和快照版本。
  * Model 更新后通知展示端；实际开窗、关闭及重试由 RewardBinding 负责。
  */
-import { GameLog } from "../../core/GameLog";
-import { BaseController } from "../../framework/BaseController";
-import { Protocol } from "../../platform/Protocol";
-import type { ProtocolName } from "../../platform/Protocol";
-import type { GameFrame } from "../../platform/GameProtocolCodecUtils";
-import { ProtocolRouter } from "../../platform/ProtocolRouter";
+import { GlobalLog } from "../../kernel/core/GlobalLog";
+import { BaseController } from "../../kernel/framework/BaseController";
+import { Protocol } from "../../game/protocol/Protocol";
+import type { ProtocolName } from "../../game/protocol/Protocol";
+import type { GameFrame } from "../../game/protocol/GameProtocolCodecUtils";
+import { ProtocolRouter } from "../../game/protocol/ProtocolRouter";
 import type { AccountController } from "../account/AccountController";
 import type { RewardNotice } from "./data/RewardNoticeData";
 import type { RewardModel } from "./RewardModel";
@@ -48,7 +48,7 @@ export class RewardController extends BaseController {
                 this.restore(value as RewardNotice);
                 break;
             default:
-                GameLog.shared.warnOnce("MODULE", "RewardController", "UNHANDLED_PROTOCOL:" + protocol,
+                GlobalLog.shared.warnOnce("MODULE", "RewardController", "UNHANDLED_PROTOCOL:" + protocol,
                     "奖励反馈未登记协议：" + protocol + "；已忽略，未更新数据");
                 break;
         }

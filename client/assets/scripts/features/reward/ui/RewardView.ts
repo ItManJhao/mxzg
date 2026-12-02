@@ -3,20 +3,20 @@
  * 静态结构保存在完整Prefab，列表使用SuperScroll；召唤汇总可转交再次召唤操作，本窗不发包或修改资产。
  */
 import { _decorator, AudioSource, Button, Label, Node, Sprite, SpriteFrame, Tween, UIOpacity, UITransform, Vec3 } from "cc";
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig } from "../../../config/GConfig";
-import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
-import { AudioPreferences } from "../../../config/AudioPreferences";
-import { GameLog } from "../../../core/GameLog";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
-import { ResManager } from "../../../framework/assets/ResManager";
-import { ResourceAssetsUtils } from "../../../framework/assets/ResourceAssetsUtils";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
+import { AudioPreferences } from "../../../game/config/AudioPreferences";
+import { GlobalLog } from "../../../kernel/core/GlobalLog";
+import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { ResourceAssetsUtils } from "../../../kernel/framework/assets/ResourceAssetsUtils";
 import { BagItemView } from "../../bag/ui/BagItemView";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
@@ -169,7 +169,7 @@ export class RewardView extends BaseView<RewardArgs> {
             void this.prepareSummonIntro(preparation).catch(error => {
                 if (!this.released && preparation === this.preparation) {
                     // 可选开场资源出错时继续已提交奖励，不阻断真实结算。
-                    GameLog.shared.classified("MODULE", "warn", "RewardView", "召唤开场资源加载失败：" + String(error));
+                    GlobalLog.shared.classified("MODULE", "warn", "RewardView", "召唤开场资源加载失败：" + String(error));
                     this.close();
                 }
             });
@@ -218,7 +218,7 @@ export class RewardView extends BaseView<RewardArgs> {
 
     /** 召唤英雄先按英雄模板取头像，和英雄获得窗的取图口径一致。 */
     private heroIcon(templateId: number): string | null {
-        const template = GameConfig.instance.getConfig(GConfig.HeroType, templateId);
+        const template = ProjectConfigStore.instance.getConfig(GlobalConfig.HeroType, templateId);
         return template?.item_id ? GameAssetPathUtils.hero(template.item_id) : null;
     }
 
@@ -228,7 +228,7 @@ export class RewardView extends BaseView<RewardArgs> {
             return;
         }
         if (row.hero) {
-            const ui = UIManager.instance;
+            const ui = GlobalUI.instance;
             if (this.openingHeroDetails || ui.isOpen(HeroRewardView)) {
                 return;
             }
@@ -240,17 +240,17 @@ export class RewardView extends BaseView<RewardArgs> {
             }).then(release, release);
             return;
         }
-        void UIManager.instance.openChild(this, BagInfoView, {
+        void GlobalUI.instance.openChild(this, BagInfoView, {
             source: "description",
             face: { ...BagItemCatalog.face(row.itemId, row.quantity), typeLine: "本次获得：" + row.quantity },
-        }).catch(() => { /* 开窗失败和取消由UIManager统一反馈。 */ });
+        }).catch(() => { /* 开窗失败和取消由GlobalUI统一反馈。 */ });
     }
 
     /** 当前结果关闭成功后交还原奖池和抽数，召唤主界面按新的资产和冷却重新核价。 */
     private onRepeat(): void {
         const selection = this.args?.summonIntro ? undefined : this.args?.repeatSummon;
-        if (selection && UIManager.instance.close(this)) {
-            EventDispatcher.instance.emit(RewardEvent.SummonRepeat, selection);
+        if (selection && GlobalUI.instance.close(this)) {
+            GlobalEvent.instance.emit(RewardEvent.SummonRepeat, selection);
         }
     }
 
@@ -258,7 +258,7 @@ export class RewardView extends BaseView<RewardArgs> {
     private async prepareSummonIntro(preparation: number): Promise<void> {
         const [lizi, shangcheng] = this.summonEffects!.children;
         const [frame, clip] = await Promise.all([
-            ResManager.getSpriteFrame(this.node, "maps/ui/map-bg-summon-1"),
+            GlobalRes.getSpriteFrame(this.node, "maps/ui/map-bg-summon-1"),
             ResourceAssetsUtils.forNode(this.node).loadPath("audio/summon-anime", "AudioClip"),
             new Promise<void>((resolve, reject) => {
                 BattleSpineService.instance.mountNamedSpine(lizi, "lizi", "stand", {
@@ -294,13 +294,13 @@ export class RewardView extends BaseView<RewardArgs> {
             }
         }
         const [title, confetti, clip] = await Promise.all([
-            Promise.all(Array.from({ length: 10 }, (_, index) => ResManager.getSpriteFrame(this.node,
+            Promise.all(Array.from({ length: 10 }, (_, index) => GlobalRes.getSpriteFrame(this.node,
                 GameAssetPathUtils.ui("reward", "item-reward_effect-" + index)))),
-            Promise.all(Array.from({ length: 11 }, (_, index) => ResManager.getSpriteFrame(this.node,
+            Promise.all(Array.from({ length: 11 }, (_, index) => GlobalRes.getSpriteFrame(this.node,
                 GameAssetPathUtils.ui("common", "item-reward-effect-2_effect-bomb-" + index)))),
             assets.loadPath("audio/item-get", "AudioClip"),
             // 个别图缺失时继续显示到账结果，格子仍由正常赋图入口记录失败并显示占位。
-            Promise.all(Array.from(heroIcons, icon => ResManager.getSpriteFrame(this.node, icon).catch(() => null))),
+            Promise.all(Array.from(heroIcons, icon => GlobalRes.getSpriteFrame(this.node, icon).catch(() => null))),
         ]);
         if (this.released || preparation !== this.preparation || !this.node.isValid) {
             return;
@@ -450,7 +450,7 @@ export class RewardView extends BaseView<RewardArgs> {
                     Tween.stopAllByTarget(opacity);
                 }
             } catch (error) {
-                GameLog.shared.classified("MODULE", "error", "RewardView", "停止奖励动画失败：" + String(error));
+                GlobalLog.shared.classified("MODULE", "error", "RewardView", "停止奖励动画失败：" + String(error));
             }
         }
     }
@@ -510,7 +510,7 @@ export class RewardView extends BaseView<RewardArgs> {
             return;
         }
         void Promise.resolve().then(callback).catch(error => {
-            GameLog.shared.classified("MODULE", "error", "RewardView", "奖励窗口关闭回调失败：" + String(error));
+            GlobalLog.shared.classified("MODULE", "error", "RewardView", "奖励窗口关闭回调失败：" + String(error));
         });
     }
 }

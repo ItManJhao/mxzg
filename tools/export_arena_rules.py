@@ -8,7 +8,7 @@ from export_gameconfig import DEFAULT_SRC, ROOT, loose_rows
 
 
 RULES = ROOT / "backend/src/main/resources/gameplay/arena-rules.json"
-REPLAY_ROSTERS = ROOT / "client/assets/scripts/config/ArenaReplayRoster.generated.ts"
+REPLAY_ROSTERS = ROOT / "client/assets/scripts/game/config/ArenaReplayRoster.generated.ts"
 
 
 def project(source):

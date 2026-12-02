@@ -6,14 +6,14 @@ import type { HeroStarMaterialsData } from "../data/HeroControllerData";
 import type { GodEquipmentDrawPrice, GodEquipmentItem, HeroStarMaterialRow } from "../data/HeroUtilityData";
 import type { HeroGrowthChoice } from "../data/HeroViewData";
 import { _decorator, Button, Component, Label, Node, Sprite } from "cc";
-import { GConfig } from "../../../config/GConfig";
-import { GameConfig } from "../../../config/GameConfig";
-import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
-import { ResManager } from "../../../framework/assets/ResManager";
-import type { BaseView } from "../../../framework/ui/BaseView";
-import { RedDotBinding } from "../../../framework/ui/RedDotBinding";
-import { UIManager } from "../../../framework/ui/UIManager";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
+import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import type { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { RedDotBinding } from "../../../kernel/framework/ui/RedDotBinding";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
 import { BagModel } from "../../bag/BagModel";
 import { BagEvent } from "../../bag/utils/BagEvent";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
@@ -123,7 +123,7 @@ export class HeroGrowthPanel extends Component {
     /** 圆盘中央套装纹章，达到三槽门槛时点亮。 */
     @property(Node) jewelSeal: Node | null = null;
 
-    /** 真正拥有各选择窗的英雄详情，父页退出时由 UIManager 一起关闭。 */
+    /** 真正拥有各选择窗的英雄详情，父页退出时由 GlobalUI 一起关闭。 */
     private owner: BaseView | null = null;
     /** 当前已展示的英雄实例，关闭详情或切换对象时丢弃素材草稿。 */
     private hero: OwnedHeroData | null = null;
@@ -154,10 +154,10 @@ export class HeroGrowthPanel extends Component {
                 this.commands[index - actionOffsets[this.tab - 1]]?.click();
             }, this);
         });
-        EventDispatcher.instance.on(BagEvent.BagUpdate, this, this.refresh);
-        EventDispatcher.instance.on(HeroEvent.StarUpdated, this, this.refresh);
-        EventDispatcher.instance.on(HeroEvent.JewelUpdated, this, this.refresh);
-        EventDispatcher.instance.on(HeroEvent.GodEquipmentUpdated, this, this.refresh);
+        GlobalEvent.instance.on(BagEvent.BagUpdate, this, this.refresh);
+        GlobalEvent.instance.on(HeroEvent.StarUpdated, this, this.refresh);
+        GlobalEvent.instance.on(HeroEvent.JewelUpdated, this, this.refresh);
+        GlobalEvent.instance.on(HeroEvent.GodEquipmentUpdated, this, this.refresh);
     }
 
     /** 重开时读取当前英雄的状态，再绑定被停用的宝石提醒。 */
@@ -173,7 +173,7 @@ export class HeroGrowthPanel extends Component {
 
     /** 随详情销毁释放当前选择和红点，避免旧英雄窗口继续更新。 */
     protected onDestroy(): void {
-        EventDispatcher.instance.offTarget(this);
+        GlobalEvent.instance.offTarget(this);
         this.starReminders.forEach(binding => binding?.dispose());
         this.jewelReminders.forEach(binding => binding?.dispose());
         this.starReminders = [];
@@ -235,7 +235,7 @@ export class HeroGrowthPanel extends Component {
                 this.slotsText[index].string = slot.label;
                 const icon = this.icons[index];
                 icon.active = !!slot.icon;
-                ResManager.setSprite(icon, slot.icon);
+                GlobalRes.setSprite(icon, slot.icon);
             }
         }
         for (let index = actionOffsets[section]; index < actionOffsets[section + 1]; index++) {
@@ -261,9 +261,9 @@ export class HeroGrowthPanel extends Component {
             this.render([], [], "这名英雄已达最高星级");
             return;
         }
-        const config = GameConfig.instance;
-        const before = config.requireConfig(GConfig.HeroStar, recipe.fromStar);
-        const after = config.requireConfig(GConfig.HeroStar, recipe.toStar);
+        const config = ProjectConfigStore.instance;
+        const before = config.requireConfig(GlobalConfig.HeroStar, recipe.fromStar);
+        const after = config.requireConfig(GlobalConfig.HeroStar, recipe.toStar);
         this.showRank(recipe.fromStar, this.fromStars, this.fromBadge!, this.fromBadgeNumber!);
         this.showRank(recipe.toStar, this.toStars, this.toBadge!, this.toBadgeNumber!);
         this.starLevel!.string = `等级上限 ${before.level_limit} → ${after.level_limit}`;
@@ -310,7 +310,7 @@ export class HeroGrowthPanel extends Component {
             const canChoose = HeroStarUtils.candidates(hero, row, roster, occupied).length + stock >= row.count;
             this.starReminders[index]?.setVisible(count < row.count && canChoose);
             const rarity = row.star >= 10 ? 5 : row.star >= 5 ? 4 : Math.max(1, row.star - 1);
-            ResManager.setSprite(this.starFrames[index], GameAssetPathUtils.qualityFrame(rarity));
+            GlobalRes.setSprite(this.starFrames[index], GameAssetPathUtils.qualityFrame(rarity));
             this.showRank(row.star, this.materialStars.slice(index * 5, (index + 1) * 5),
                 this.materialBadges[index], this.materialBadgeNumbers[index]);
             return { label: row.label, icon: icon ?? null, click: () => this.chooseStarMaterials(hero, row) };
@@ -324,7 +324,7 @@ export class HeroGrowthPanel extends Component {
     /** 从升星页进入创造法阵，预选当前英雄模板。 */
     private openCreation(templateId: number): void {
         if (this.owner) {
-            void UIManager.instance.openChild(this.owner, HeroCreationView, { templateId })
+            void GlobalUI.instance.openChild(this.owner, HeroCreationView, { templateId })
                 .catch(() => { /* 框架统一处理开窗失败。 */ });
         }
     }
@@ -335,13 +335,13 @@ export class HeroGrowthPanel extends Component {
         stars.forEach((star, index) => {
             star.active = index < count;
             if (star.active) {
-                ResManager.setSprite(star, frame);
+                GlobalRes.setSprite(star, frame);
             }
         });
         badge.active = !!badgeFrame;
         badgeNumber.active = !!numberFrame;
-        ResManager.setSprite(badge, badgeFrame);
-        ResManager.setSprite(badgeNumber, numberFrame);
+        GlobalRes.setSprite(badge, badgeFrame);
+        GlobalRes.setSprite(badgeNumber, numberFrame);
     }
 
     /** 保留已选素材可反选，其他行的选择仍占用，替代道具须由玩家明确选择。 */
@@ -399,7 +399,7 @@ export class HeroGrowthPanel extends Component {
             return;
         }
         if (!stars.eligible(recipe)) {
-            UIManager.instance.toast("尚未达到升星等级或名册条件");
+            GlobalUI.instance.toast("尚未达到升星等级或名册条件");
             return;
         }
         const selections = recipe.rows.map(row => this.materials.find(value => value.row === row.row));
@@ -410,7 +410,7 @@ export class HeroGrowthPanel extends Component {
                 && BagModel.instance.quantity(row.replacementItemId) >= missing);
         });
         if (!complete || recipe.costs.some(cost => BagModel.instance.quantity(cost.itemId) < cost.quantity)) {
-            UIManager.instance.toast("升星材料不足");
+            GlobalUI.instance.toast("升星材料不足");
             return;
         }
         const rows = selections.filter((row): row is HeroStarMaterialsData => row !== undefined);
@@ -441,7 +441,7 @@ export class HeroGrowthPanel extends Component {
             this.jewelArcs[index].active = !!set && !!definition && definition.star >= set.star;
             const attributeIcon = this.jewelAttributeIcons[index];
             attributeIcon.active = !!face?.icon;
-            ResManager.setSprite(attributeIcon, face?.icon ?? null);
+            GlobalRes.setSprite(attributeIcon, face?.icon ?? null);
             this.jewelDetails[index].string = definition ? HeroJewelUtils.attributesText(definition.attributes)
                 : locked ? `英雄达到 ${need} 星解锁` : `镶嵌后提高${name}`;
             return {
@@ -479,7 +479,7 @@ export class HeroGrowthPanel extends Component {
         const equipped = () => HeroRosterModel.instance.snapshot.heroes.find(value => value.id === hero.id)
             ?.gems?.items.find(value => value.slot === slot);
         if (need === undefined || (hero.star < need && !equipped())) {
-            UIManager.instance.toast(need === undefined ? "宝石条件待同步" : `英雄达到 ${need} 星可镶嵌`);
+            GlobalUI.instance.toast(need === undefined ? "宝石条件待同步" : `英雄达到 ${need} 星可镶嵌`);
             return;
         }
         this.openPicker({
@@ -587,10 +587,10 @@ export class HeroGrowthPanel extends Component {
     private openGodEquipmentView(page: "catalog" | "shop"): void {
         const gate = HeroGodEquipmentController.instance.gate();
         if (gate) {
-            UIManager.instance.toast(gate);
+            GlobalUI.instance.toast(gate);
         } else if (this.owner) {
             const target = page === "catalog" ? HeroGodEquipmentCatalogView : HeroGodEquipmentShopView;
-            void UIManager.instance.openChild(this.owner, target)
+            void GlobalUI.instance.openChild(this.owner, target)
                 .catch(() => { /* 框架统一处理开窗失败。 */ });
         }
     }
@@ -599,7 +599,7 @@ export class HeroGrowthPanel extends Component {
     private chooseDivineDraw(): void {
         const gate = HeroGodEquipmentController.instance.gate();
         if (gate) {
-            UIManager.instance.toast(gate);
+            GlobalUI.instance.toast(gate);
             return;
         }
         this.openPicker({
@@ -645,7 +645,7 @@ export class HeroGrowthPanel extends Component {
         const worn = () => HeroGodEquipmentUtils.worn(state(), hero.id, slot);
         const gate = controller.gate(hero.star);
         if (gate && !worn()) {
-            UIManager.instance.toast(gate);
+            GlobalUI.instance.toast(gate);
             return;
         }
         this.openPicker({
@@ -680,7 +680,7 @@ export class HeroGrowthPanel extends Component {
         const controller = HeroGodEquipmentController.instance;
         const gate = controller.gate();
         if (gate) {
-            UIManager.instance.toast(gate);
+            GlobalUI.instance.toast(gate);
             return;
         }
         if (controller.busy) {
@@ -688,7 +688,7 @@ export class HeroGrowthPanel extends Component {
         }
         const price = this.divineDrawPrice(count);
         if (!price) {
-            UIManager.instance.toast("探宝价格待同步");
+            GlobalUI.instance.toast("探宝价格待同步");
             return;
         }
         if (price.quantity === 0 && price.diamonds === 0) {
@@ -719,7 +719,7 @@ export class HeroGrowthPanel extends Component {
     /** 子窗归当前详情，重复打开或关页由共享 UI 生命周期处理。 */
     private openPicker(args: Parameters<HeroGrowthPickerView["onOpen"]>[0]): void {
         if (this.owner) {
-            void UIManager.instance.openChild(this.owner, HeroGrowthPickerView, args)
+            void GlobalUI.instance.openChild(this.owner, HeroGrowthPickerView, args)
                 .catch(() => { /* 框架统一处理开窗失败。 */ });
         }
     }
@@ -727,7 +727,7 @@ export class HeroGrowthPanel extends Component {
     /** 只读说明沿用通用单按钮窗，关闭后回到当前英雄页签。 */
     private notice(title: string, message: string): void {
         if (this.owner) {
-            void UIManager.instance.openChild(this.owner, ConfirmView, {
+            void GlobalUI.instance.openChild(this.owner, ConfirmView, {
                 title, message, showCancel: false, confirmText: "知道了", onConfirm: () => {},
             }).catch(() => { /* 框架统一处理开窗失败。 */ });
         }
@@ -737,7 +737,7 @@ export class HeroGrowthPanel extends Component {
     private confirm(title: string, message: string, submit: () => void): void {
         const hero = this.hero;
         if (this.owner && hero) {
-            void UIManager.instance.openChild(this.owner, ConfirmView, {
+            void GlobalUI.instance.openChild(this.owner, ConfirmView, {
                 title, message,
                 onConfirm: () => {
                     if (this.isValid && this.hero?.id === hero.id && this.hero.star === hero.star) {

@@ -4,12 +4,12 @@
  */
 import type { BattleDetailArgs } from "../../battle/data/BattleViewData";
 import { _decorator, Button, Label, Sprite, SpriteFrame, UITransform } from "cc";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
-import type { RainbowSeat } from "../../../platform/Protocol";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
+import type { RainbowSeat } from "../../../game/protocol/Protocol";
 import { BattleDetailLayer } from "../../battle/ui/BattleDetailLayer";
 import { RainbowPresentationUtils } from "../utils/RainbowPresentationUtils";
 
@@ -57,7 +57,7 @@ export class RainbowResultView extends BaseView<RainbowResultArgs> {
         this.healthBonus.string = "生命值：+" + RainbowPresentationUtils.bonus(args.seat.healthBonus);
         this.ownListener(RainbowPresentationUtils.bindButton(this.closeButton, () => this.close()));
         this.ownListener(RainbowPresentationUtils.bindButton(this.detailsButton, () => {
-            void UIManager.instance.openChild(this, BattleDetailLayer, {
+            void GlobalUI.instance.openChild(this, BattleDetailLayer, {
                 units: args.units, names: args.names, won: true,
             }).catch(() => { /* 统一开窗入口反馈。 */ });
         }));

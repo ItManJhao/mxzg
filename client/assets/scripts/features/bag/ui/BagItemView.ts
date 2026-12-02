@@ -1,8 +1,8 @@
 /** 背包物品格子：由所属页面传入条目、显示配置和可选状态，不拥有库存或页面点击回调。 */
 import { _decorator, Button, Component, Label, Node, Sprite, SpriteFrame } from "cc";
 import type { BagItemData, BagListItem } from "../data/BagItemData";
-import { ResManager } from "../../../framework/assets/ResManager";
-import { RedDotBinding } from "../../../framework/ui/RedDotBinding";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { RedDotBinding } from "../../../kernel/framework/ui/RedDotBinding";
 import type { BagFaceData } from "../data/BagItemData";
 import { ItemDetailUtils } from "../utils/ItemDetailUtils";
 
@@ -129,21 +129,21 @@ export class BagItemView extends Component {
         this.shardProgressFill!.fillRange = progress?.ratio || 0;
         this.shardProgressLabel!.string = progress?.text || "";
         this.shardIcon!.active = !!shard;
-        ResManager.setSprite(shard ? this.icon : this.shardIcon, null);
+        GlobalRes.setSprite(shard ? this.icon : this.shardIcon, null);
         if (!item) {
-            ResManager.setSprite(this.frame, null);
-            ResManager.setSprite(this.icon, null);
+            GlobalRes.setSprite(this.frame, null);
+            GlobalRes.setSprite(this.icon, null);
             this.frame!.active = true;
             this.frame!.getComponent(Sprite)!.spriteFrame = this.emptyFrame;
             this.icon!.active = false;
             this.count!.node.active = false;
             this.count!.string = "";
         } else {
-            ResManager.setSprite(this.frame, [face!.frame], current);
+            GlobalRes.setSprite(this.frame, [face!.frame], current);
             this.icon!.active = !shard;
             const target = shard ? this.shardIcon! : this.icon!;
             target.getComponent(Sprite)!.spriteFrame = null;
-            ResManager.setSprite(target, [face!.icon, face!.fallback], current);
+            GlobalRes.setSprite(target, [face!.icon, face!.fallback], current);
             const text = ("spirit" in item && item.spirit) || progress || item.quantity <= 0 ? "" : String(item.quantity);
             this.count!.string = text;
             this.count!.node.active = text.length > 0;
@@ -172,8 +172,8 @@ export class BagItemView extends Component {
     public onDestroy(): void {
         this.revision++;
         this.shardReminder?.dispose();
-        ResManager.setSprite(this.frame, null);
-        ResManager.setSprite(this.icon, null);
-        ResManager.setSprite(this.shardIcon, null);
+        GlobalRes.setSprite(this.frame, null);
+        GlobalRes.setSprite(this.icon, null);
+        GlobalRes.setSprite(this.shardIcon, null);
     }
 }

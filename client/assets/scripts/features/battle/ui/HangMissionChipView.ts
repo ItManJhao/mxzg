@@ -1,6 +1,6 @@
 /** 主线关卡标签组件：绑定既有 Prefab 文本与贴图，按传入数据展示，不查询或修改关卡状态。 */
 import { _decorator, Component, Label, Node } from "cc";
-import { ResManager } from "../../../framework/assets/ResManager";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 
 const { ccclass, property } = _decorator;
 
@@ -23,7 +23,7 @@ export class HangMissionChipView extends Component {
     show(text: string): void {
         if (!this.painted) {
             this.painted = true;
-            ResManager.setSprite(this.icon, [CHIP_ICON]);
+            GlobalRes.setSprite(this.icon, [CHIP_ICON]);
         }
         if (this.caption) this.caption.string = text;
     }

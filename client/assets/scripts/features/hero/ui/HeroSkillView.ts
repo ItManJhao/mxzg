@@ -1,15 +1,15 @@
 /**
- * 英雄技能只读说明窗口：由 UIManager 打开，读取当前英雄实例与共享配置。
+ * 英雄技能只读说明窗口：由 GlobalUI 打开，读取当前英雄实例与共享配置。
  * 通用获得反馈可传回执中的只读技能，不依赖后来名册；不发送查询或修改资产，关窗释放事件。
  */
 import type { HeroSkillFaceData } from "../data/HeroUtilityData";
 import type { HeroSkillArgs } from "../data/HeroViewData";
 import { _decorator, Button, Label, view as ccView } from "cc";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
+import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
 import { HeroRosterEvent } from "../utils/HeroRosterEvent";
 import { HeroRosterModel } from "../HeroRosterModel";
 import { HeroSkillUtils } from "../utils/HeroSkillUtils";
@@ -53,7 +53,7 @@ export class HeroSkillView extends BaseView<HeroSkillArgs> {
         this.node.setScale(scale, scale, 1);
         this.closeButton?.node.on(Button.EventType.CLICK, this.close, this);
         if (!args.readonlyFace) {
-            EventDispatcher.instance.on(HeroRosterEvent.Updated, this, this.refresh);
+            GlobalEvent.instance.on(HeroRosterEvent.Updated, this, this.refresh);
         }
         this.refresh();
     }
@@ -82,7 +82,7 @@ export class HeroSkillView extends BaseView<HeroSkillArgs> {
     /** 关窗清理订阅与参数，按钮仍存在时同时解除点击监听。 */
     onClose(): void {
         this.closed = true;
-        EventDispatcher.instance.offTarget(this);
+        GlobalEvent.instance.offTarget(this);
         const closeNode = this.closeButton?.node;
         if (closeNode?.isValid) {
             closeNode.off(Button.EventType.CLICK, this.close, this);

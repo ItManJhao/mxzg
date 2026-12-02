@@ -2,7 +2,7 @@
 
 目录更新：2026-11-14。当前入口包括BagView、普通道具/碎片共用BagInfoView、普通装备EquipmentInfoView、精灵专用SpiritInfoView、BagTabView和共用BagItemView。前批普通道具/碎片复用两个既有Prefab，新增ItemDetailUtils，不新增View或Bundle；只读表现专项通过、本机限定复验已完成。下表18张直接图片绑定来自原BagView、BagInfoView、BagTabView、BagItemView扫描，不是后续详情和碎片样式调整后的全部绑定统计。表中“归属”使用Bundle名/包内路径，物理目录另见下方resources/module树；两者不混用。同名资源不能据文件名直接替换或删除。“其他预制体”来自原始引用扫描，部分已退役，仅供追溯；旧构建证据不能充当新路径与源码的构建验收。精灵专用详情的前批独立本机限定复验见11-14专用详情复验，未据此宣称98技能逐项画面。
 
-本轮仅整理配置使用：GameConfig保存唯一文件与类型化主键索引，BagItemCatalog/HeroCatalog改为静态无缓存显示计算，View不再构造或持有Catalog、传入整表建立重复Map。简单字段直接getConfig，实际美术仍按Prefab绑定或ResManager作用域加载。本轮没有移动图片、Prefab或meta；保留现有文件名和UUID。此前配置包20:14发布属于前一批，本轮源码与预览结果统一见[开发进度](development-progress.md)，不以旧包代替当前验收。
+本轮仅整理配置使用：ProjectConfigStore保存唯一文件与类型化主键索引，BagItemCatalog/HeroCatalog改为静态无缓存显示计算，View不再构造或持有Catalog、传入整表建立重复Map。简单字段直接getConfig，实际美术仍按Prefab绑定或GlobalRes作用域加载。本轮没有移动图片、Prefab或meta；保留现有文件名和UUID。此前配置包20:14发布属于前一批，本轮源码与预览结果统一见[开发进度](development-progress.md)，不以旧包代替当前验收。
 
 ## 原扫描的静态绑定（18张）
 
@@ -18,7 +18,7 @@
 | button_btn-src.png | BagInfoView | common/atlas | AbilityInfoLayer |
 | button_btn-tab-23.png | BagTabView | common/ui | SkillAuditView、ChapterStageChip、GmView |
 | button_btn-tab-24.png | BagTabView | common/ui | SkillAuditView、GmView、HeroListView |
-| loading_bg-white.png | BagInfoView | bootstrap/images | RemakeHomeView、AccountLoginView、RoleProfileView |
+| loading_bg-white.png | BagInfoView | bootstrap/images | HomeView、AccountLoginView、RoleProfileView |
 | other_kuang.png | BagView | common/atlas | ChapterExtraRewardCell、HeroListView |
 | other_rare-0.png | BagItemView | common/ui | BattleDetailCell |
 | win-bg_block-bg-24.png | BagInfoView | common/atlas | AbilityInfoLayer、InfoCard、HeroSkillInfoLayer |
@@ -52,17 +52,17 @@
 
 ## 普通道具与碎片共用详情
 
-ItemDetailUtils只做同源配置投影，mode2/8/9/17共584条纯投影及文字等值专项已通过，不持有库存、资源缓存或请求。当前read(item, context)直接查询GameConfig的Language主键，不再由BagInfoView传整张语言表；富文本、类型和条件按钮的真实计算继续保留。BagInfoView从稳定库存key重读BagModel，按真实mode与source/use_type/decomposition决定只读按钮；期限实例继续保留真实倒计时。来源、使用、分解及具体英雄图鉴目前只全局飘字，不能把按钮外观恢复记为相应玩法开放。description上下文继续保留“产物说明（只读）”或“本次获得”副标题和唯一确定按钮。
+ItemDetailUtils只做同源配置投影，mode2/8/9/17共584条纯投影及文字等值专项已通过，不持有库存、资源缓存或请求。当前read(item, context)直接查询ProjectConfigStore的Language主键，不再由BagInfoView传整张语言表；富文本、类型和条件按钮的真实计算继续保留。BagInfoView从稳定库存key重读BagModel，按真实mode与source/use_type/decomposition决定只读按钮；期限实例继续保留真实倒计时。来源、使用、分解及具体英雄图鉴目前只全局飘字，不能把按钮外观恢复记为相应玩法开放。description上下文继续保留“产物说明（只读）”或“本次获得”副标题和唯一确定按钮。
 
 正文组件使用cc.RichText，ItemDetailUtils.richText作为唯一转换入口，保留旧br与字面量`\n`换行、合法font颜色；普通库存和奖励/产物Face共用richBody，不再把礼包颜色/换行直接剥除，也不增加逐物品清单。追加独立预览已核900504的11行/10橙色项、900505的3行/2橙色项、553字长文末行、随机3星28/20和关闭/注销，相关最终截图为RichText画面；其余UI矩阵保留第一阶段结果，不标为全场景重新验收。版本及范围见最终证据。
 
 BagItemView由调用方明确是否显示碎片库存进度：只有BagView传true，实际数量超过需求仍完整显示，进度条最多填满；ChapterEndView奖励格显示本次数量，ChapterRewardInfoCell产物候选quantity=0隐藏数量，二者不读取当前库存。详情图标只显示星级/拼图角标，不附数量和进度。mode9、普通装备、灵器及精灵不继承碎片样式，复用空槽清除旧状态。
 
-BagInfoView.prefab保留静态结构、Layout/Widget、RichText正文及单段长说明ScrollView；共享模态仍归ViewSpec/UIManager，不放入Prefab。说明高度参数为60～300，同源最长553字可滚动，不另建业务列表或运行时界面。新增样式复用原包中图片：bag/ui/backpack_shop-sp为拼图角标，hero/ui/hero-icon_spr-bg-1和spr-bg-2为进度底/填充，三张均恢复旧RGBA并保留原UUID，见[资源证据](validation/item-shard-assets-20261114.json)。未新增View、Prefab或Bundle，未加模块资源清单；当前本机限定复验已完成，最终记录见本批复验。
+BagInfoView.prefab保留静态结构、Layout/Widget、RichText正文及单段长说明ScrollView；共享模态仍归ViewSpec/GlobalUI，不放入Prefab。说明高度参数为60～300，同源最长553字可滚动，不另建业务列表或运行时界面。新增样式复用原包中图片：bag/ui/backpack_shop-sp为拼图角标，hero/ui/hero-icon_spr-bg-1和spr-bg-2为进度底/填充，三张均恢复旧RGBA并保留原UUID，见[资源证据](validation/item-shard-assets-20261114.json)。未新增View、Prefab或Bundle，未加模块资源清单；当前本机限定复验已完成，最终记录见本批复验。
 
 ## 普通装备专用详情
 
-EquipmentDetailUtils.read(itemId)直接读取唯一GameConfig，原EquipmentDetailSource六表包装和窗口配置字段已删除；不在开窗时复制Language或ScoreCount Map。ScoreCount按非主键mapping匹配属性，套装按type/num匹配档位，均使用同一只读行，不改变评分取整或套装条件。需要整表遍历不等于要在页面建立另一份缓存。
+EquipmentDetailUtils.read(itemId)直接读取唯一ProjectConfigStore，原EquipmentDetailSource六表包装和窗口配置字段已删除；不在开窗时复制Language或ScoreCount Map。ScoreCount按非主键mapping匹配属性，套装按type/num匹配档位，均使用同一只读行，不改变评分取整或套装条件。需要整表遍历不等于要在页面建立另一份缓存。
 
 EquipmentInfoView保存完整只读面板，品质标题与名字颜色在Prefab选择；旧1～5星为黄星，6星为一颗红星。当前68条普通装备最多两条基础属性，套装固定2/3/4件三档，使用有限静态槽；Layout随隐藏分区收缩，不运行时拼节点或手排坐标。无套装隐藏整个分区，有套装按旧背包空穿戴上下文显示0/4；缺配置明确拒绝，不补默认属性、评分或伪造套装激活。
 
@@ -72,11 +72,11 @@ EquipmentInfoView保存完整只读面板，品质标题与名字颜色在Prefab
 
 ## 精灵专用详情
 
-SpiritInfoView.onOpen仅保存当前实例key和登记监听；refresh从BagModel取得该精灵后调用静态BagItemCatalog.spiritDetail(spirit)。它按GameConfig中的Item/SpiritDisplay及语言主键生成当前显示，不再传四张整表new Catalog；真实属性和技能仍来自服务器保存的实例，配置加载完成不意味着可以脱离实例生成玩家数据。
+SpiritInfoView.onOpen仅保存当前实例key和登记监听；refresh从BagModel取得该精灵后调用静态BagItemCatalog.spiritDetail(spirit)。它按ProjectConfigStore中的Item/SpiritDisplay及语言主键生成当前显示，不再传四张整表new Catalog；真实属性和技能仍来自服务器保存的实例，配置加载完成不意味着可以脱离实例生成玩家数据。
 
 SpiritInfoView.prefab保存完整面板：蓝色标题、精灵名称与类型、基础属性、技能圆框、技能文字区，以及来源和两行操作按钮。背景、圆框、按钮等静态图片由Prefab直接引用；动态精灵图标、属性图和技能图由真实实例决定。布局、文字区域和Widget/ViewportScale均在Prefab维护，不运行时组装另一套面板。
 
-BagItemView仍是各类库存共用格子：真实spirit实例隐藏数量并清除上件文字，普通道具数量不受影响；mode8库存碎片改用独立完成度区域，奖励/产物数量另按上节上下文处理。点击精灵后由BagView打开SpiritInfoView，按`spirit:instanceId`读取BagModel；普通道具及只读产物说明继续使用BagInfoView。专用详情沿用UIManager共享模态，面板外可关闭，不额外叠加Prefab蒙版。来源、合成、重生、分解和装备按钮当前仅提示未开放。
+BagItemView仍是各类库存共用格子：真实spirit实例隐藏数量并清除上件文字，普通道具数量不受影响；mode8库存碎片改用独立完成度区域，奖励/产物数量另按上节上下文处理。点击精灵后由BagView打开SpiritInfoView，按`spirit:instanceId`读取BagModel；普通道具及只读产物说明继续使用BagInfoView。专用详情沿用GlobalUI共享模态，面板外可关闭，不额外叠加Prefab蒙版。来源、合成、重生、分解和装备按钮当前仅提示未开放。
 
 本页复用原有图片而非另造一份资源：
 

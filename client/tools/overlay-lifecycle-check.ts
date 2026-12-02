@@ -1,17 +1,17 @@
 /**
- * 战报统计和只读详情的叠窗生命周期检查：生产UIManager、父View交互和子View关闭链共同运行。
+ * 战报统计和只读详情的叠窗生命周期检查：生产GlobalUI、父View交互和子View关闭链共同运行。
  * 资源完成时机由夹具控制，检查迟到加载、单实例接管、监听及原资源池计数；不连接玩家服务。
  * 节点仅提供生产方法依赖的绑定，列表数据口不模拟几何；长等待由受控Promise表示，不冒称真实断线时长。
  */
 import { strict as assert } from "node:assert";
 import { assetManager, AudioSource, Button, Label, Node, Prefab, ScrollView, Sprite, SpriteFrame, Tween, UITransform, UIOpacity, Vec3 } from "cc";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
-import { EventDispatcher } from "../assets/scripts/framework/EventDispatcher";
-import { UIManager } from "../assets/scripts/framework/ui/UIManager";
-import { UIRegistry } from "../assets/scripts/framework/ui/UIRegistry";
-import { BaseView } from "../assets/scripts/framework/ui/BaseView";
-import { ResourceAssetsUtils } from "../assets/scripts/framework/assets/ResourceAssetsUtils";
-import { ResourcePool } from "../assets/scripts/framework/assets/ResourcePool";
+import { GlobalEvent } from "../assets/scripts/kernel/framework/GlobalEvent";
+import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../assets/scripts/kernel/framework/ui/UIRegistry";
+import { BaseView } from "../assets/scripts/kernel/framework/ui/BaseView";
+import { ResourceAssetsUtils } from "../assets/scripts/kernel/framework/assets/ResourceAssetsUtils";
+import { ResourcePool } from "../assets/scripts/kernel/framework/assets/ResourcePool";
 import { ChapterEndView } from "../assets/scripts/features/battle/ui/ChapterEndView";
 import { MainChapterBattleView } from "../assets/scripts/features/battle/ui/MainChapterBattleView";
 import { BattleReplayUtils } from "../assets/scripts/features/battle/utils/BattleReplayUtils";
@@ -177,7 +177,7 @@ const diamond = Object.freeze({ itemId: 900002, quantity: 5 });
 /** 组合真实UI管理器与View；只控制Prefab加载口，不模拟开窗/关闭归属算法。 */
 class OverlayFixture {
     /** 应用唯一UI管理器，测试进程单独安装和卸载。 */
-    public readonly ui = UIManager.instance;
+    public readonly ui = GlobalUI.instance;
     /** 模态宿主；卸载后必须全部销毁。 */
     public readonly root = node("Canvas");
     /** 仅用于匹配卸载的导航身份，本专项不切Page。 */
@@ -211,7 +211,7 @@ class OverlayFixture {
         this.register(BattleDetailLayer, statisticsFixture);
     }
 
-    /** 沿实际ViewSpec和Prefab实例化流程创建页面，仍由生产UIManager处理合并与取消。 */
+    /** 沿实际ViewSpec和Prefab实例化流程创建页面，仍由生产GlobalUI处理合并与取消。 */
     private register(ctor: any, create: () => any, wait: () => Promise<void> = async () => {}): void {
         const original = UIRegistry.viewSpecOf(ctor)!;
         this.originalSpecs.set(ctor, original);
@@ -408,7 +408,7 @@ async function checkClosedOwnerRejectsLateOpen(): Promise<void> {
         test.ui.close(chapter);
         await assert.rejects((test.ui as any).openChild(chapter, BagInfoView, {
             source: "description", face: BagItemCatalog.face(gold.itemId, gold.quantity),
-        }), UIManager.isOpenCancelled);
+        }), GlobalUI.isOpenCancelled);
         assert.equal(test.infoLoads, 0, "关闭父的迟到调用不下载子窗");
         assert.equal(test.infos.length, 0);
         const reward = await test.reward();
@@ -418,14 +418,14 @@ async function checkClosedOwnerRejectsLateOpen(): Promise<void> {
         await until(() => test.infoLoads === 1, "当前父的详情准备未开始");
         await assert.rejects((test.ui as any).openChild(chapter, BagInfoView, {
             source: "description", face: BagItemCatalog.face(gold.itemId, gold.quantity),
-        }), UIManager.isOpenCancelled);
+        }), GlobalUI.isOpenCancelled);
         assert.equal(test.infoLoads, 1, "已关旧父不能夺走后来父的在途意图");
         pending.resolve();
         await until(() => test.infos.length === 1 && test.ui.snapshot().opening === 0, "当前父详情未打开");
         const info = test.infos[0];
         await assert.rejects((test.ui as any).openChild(chapter, BagInfoView, {
             source: "description", face: BagItemCatalog.face(gold.itemId, gold.quantity),
-        }), UIManager.isOpenCancelled);
+        }), GlobalUI.isOpenCancelled);
         assert.equal(test.ui.isOpen(info), true, "已关旧父不能关闭后来父仍显示的详情");
         assert.equal(info.propName!.string, BagItemCatalog.face(diamond.itemId, diamond.quantity).title);
         test.ui.close(reward);
@@ -467,8 +467,8 @@ async function checkStatisticsPendingCancellation(): Promise<void> {
         } });
         const old = test.ui.open(BattleDetailLayer, report);
         const duplicate = test.ui.open(BattleDetailLayer, report);
-        const oldResult = assert.rejects(old, UIManager.isOpenCancelled);
-        const duplicateResult = assert.rejects(duplicate, UIManager.isOpenCancelled);
+        const oldResult = assert.rejects(old, GlobalUI.isOpenCancelled);
+        const duplicateResult = assert.rejects(duplicate, GlobalUI.isOpenCancelled);
         await until(() => loads === 1, "统计准备未开始");
         test.ui.closeById("battle-detail");
         const next = test.ui.open(BattleDetailLayer, report);
@@ -552,7 +552,7 @@ class SynchronousCloseView extends BaseView<{ owner?: BaseView<unknown> }> {
         super.onOpen(args);
         this.beginOpen();
         if (args?.owner) {
-            UIManager.instance.close(args.owner);
+            GlobalUI.instance.close(args.owner);
         } else {
             this.close();
         }
@@ -591,7 +591,7 @@ async function checkSynchronousCloseBeforeReadyWait(): Promise<void> {
                 const observed = opening.then(() => { result = "opened"; }, error => { result = error; });
                 await until(() => result !== "waiting", "onOpen内同步关闭后仍被未兑现ready挂住");
                 await observed;
-                assert(UIManager.isOpenCancelled(result), "同步关闭应返回明确取消，不能假称开窗成功");
+                assert(GlobalUI.isOpenCancelled(result), "同步关闭应返回明确取消，不能假称开窗成功");
                 assert.equal(mounted.length, 1);
                 assert.equal(mounted[0].closes, 1, "真实关闭只执行一次");
                 assert.equal(test.ui.isOpen(id), false);
@@ -769,7 +769,7 @@ async function main(): Promise<void> {
             await check();
             console.log("PASS " + check.name);
         }
-        assert.equal(EventDispatcher.instance.snapshot().listeners, 0);
+        assert.equal(GlobalEvent.instance.snapshot().listeners, 0);
         assert.deepEqual(ResourceAssetsUtils.snapshot(), { scopes: 0, entries: 0, pending: 0, owners: 0, retained: 0 });
         console.log("叠窗生命周期专项：" + selected.length + "/" + selected.length + " passed");
     } finally {

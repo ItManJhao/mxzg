@@ -1,8 +1,8 @@
 /** 契约任务列表格子，展示当前任务的条件、奖励和操作，不持有角色状态。 */
 import type { VipTaskDisplay } from "../data/VipViewData";
 import { _decorator, Button, Component, Label, Node, RichText } from "cc";
-import { ResManager } from "../../../framework/assets/ResManager";
-import { RedDotBinding } from "../../../framework/ui/RedDotBinding";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { RedDotBinding } from "../../../kernel/framework/ui/RedDotBinding";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 
 const { ccclass, property } = _decorator;
@@ -56,8 +56,8 @@ export class VipTaskCell extends Component {
             this.refreshReminder();
         }
         const face = BagItemCatalog.face(task.reward.itemId, task.reward.quantity);
-        ResManager.setSprite(this.rewardFrame, face.frame);
-        ResManager.setSprite(this.rewardIcon, [face.icon, face.fallback]);
+        GlobalRes.setSprite(this.rewardFrame, face.frame);
+        GlobalRes.setSprite(this.rewardIcon, [face.icon, face.fallback]);
         this.runAction = action;
         this.showReward = reward;
     }
@@ -97,8 +97,8 @@ export class VipTaskCell extends Component {
         if (reward?.isValid) {
             reward.off(Button.EventType.CLICK, this.onReward, this);
         }
-        ResManager.setSprite(this.rewardFrame, null);
-        ResManager.setSprite(this.rewardIcon, null);
+        GlobalRes.setSprite(this.rewardFrame, null);
+        GlobalRes.setSprite(this.rewardIcon, null);
         this.runAction = null;
         this.showReward = null;
     }

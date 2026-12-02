@@ -4,10 +4,10 @@
  */
 import assert from "node:assert/strict";
 import { BlockInputEvents, Button, createdNodes, director, Director, Graphics, Node, Prefab, UITransform } from "cc";
-import { BaseView } from "../assets/scripts/framework/ui/BaseView";
-import { UIManager, PageNav } from "../assets/scripts/framework/ui/UIManager";
-import { UIRegistry, ModalOptions, ViewClass } from "../assets/scripts/framework/ui/UIRegistry";
-import { UILayer } from "../assets/scripts/framework/ui/UILayer";
+import { BaseView } from "../assets/scripts/kernel/framework/ui/BaseView";
+import { GlobalUI, IPageNav } from "../assets/scripts/kernel/framework/ui/GlobalUI";
+import { UIRegistry, ModalOptions, ViewClass } from "../assets/scripts/kernel/framework/ui/UIRegistry";
+import { UILayer } from "../assets/scripts/kernel/framework/ui/UILayer";
 
 /** 记录关闭次数，不发业务请求。 */
 class DialogFixture extends BaseView {
@@ -53,15 +53,15 @@ async function flush(): Promise<void> {
 
 /** 单管理器测试全部模式；同一实例的共享节点必须一直复用，卸载后才销毁。 */
 async function main(): Promise<void> {
-    const ui = new UIManager();
+    const ui = new GlobalUI();
     const root = new Node("Canvas");
     root.addComponent(UITransform);
-    const nav: PageNav = { current: "root", openChild: () => {}, back: () => false };
+    const nav: IPageNav = { current: "root", openChild: () => {}, back: () => false };
     ui.install(nav, { showToast: () => {} });
     ui.setResidentHost("popup", () => root);
     const createdAt = createdNodes.length;
     const mounted: DialogFixture[] = [];
-    /** 注入可实例化的Prefab，沿用UIManager的统一实例化与拥有者生命周期。 */
+    /** 注入可实例化的Prefab，沿用GlobalUI的统一实例化与拥有者生命周期。 */
     function register(ctor: ViewClass<unknown>, id: string, modal?: ModalOptions,
         multiple = false, load: () => Promise<Prefab> = async () => new Prefab(), hostId = "popup",
         prepare?: () => Promise<void>, layer = UILayer.Popup): void {
@@ -132,7 +132,7 @@ async function main(): Promise<void> {
         return new Prefab();
     }, "popup", () => new Promise(resolve => { finishConfiguration = resolve; }));
     const configurationPending = ui.open(ConfigCancelledDialog);
-    const configurationCancelled = assert.rejects(configurationPending, UIManager.isOpenCancelled);
+    const configurationCancelled = assert.rejects(configurationPending, GlobalUI.isOpenCancelled);
     // 弹窗先登记可取消的打开任务，再在微任务中准备配置；等真实准备进入后再模拟中途取消。
     await flush();
     ui.closeById("config-cancelled");
@@ -228,7 +228,7 @@ async function main(): Promise<void> {
     ui.close(guidedDialog);
 
     const cancelled = ui.open(WaitingDialog);
-    const cancelledResult = assert.rejects(cancelled, UIManager.isOpenCancelled);
+    const cancelledResult = assert.rejects(cancelled, GlobalUI.isOpenCancelled);
     await flush();
     assert.equal(ui.snapshot().pendingResident, 1);
     ui.closeById("shared-waiting");
@@ -245,7 +245,7 @@ async function main(): Promise<void> {
     register(DelayedDialog, "shared-delayed", { mask: true, closeOnOutside: true }, false,
         () => new Promise(resolve => { finishLoad = resolve; }));
     const delayed = ui.open(DelayedDialog);
-    const delayedResult = assert.rejects(delayed, UIManager.isOpenCancelled);
+    const delayedResult = assert.rejects(delayed, GlobalUI.isOpenCancelled);
     await flush();
     ui.closeById("shared-delayed");
     finishLoad(new Prefab());
@@ -280,7 +280,7 @@ async function main(): Promise<void> {
     assert.equal(shade.parent, root, "外部销毁也向下恢复");
 
     const pendingAtUnload = ui.open(WaitingDialog);
-    const pendingAtUnloadResult = assert.rejects(pendingAtUnload, UIManager.isOpenCancelled);
+    const pendingAtUnloadResult = assert.rejects(pendingAtUnload, GlobalUI.isOpenCancelled);
     await flush();
     ui.uninstall(nav);
     await pendingAtUnloadResult;
@@ -294,7 +294,7 @@ async function main(): Promise<void> {
         "整个堆叠与恢复过程只创建过一份节点");
     assert.throws(() => UIRegistry.registerView(PlainDialog, { id: "bad-modal", prefab: "test", layer: UILayer.Page,
         cache: false, allowMultiple: false, modal: { mask: true, closeOnOutside: true } }), /只用于窗口层/);
-    const standalone = new UIManager();
+    const standalone = new GlobalUI();
     standalone.setResidentHost("popup", () => root);
     const independent = await standalone.open(MaskedDialog);
     assert.equal(standalone.releaseUnusedModal(), false);

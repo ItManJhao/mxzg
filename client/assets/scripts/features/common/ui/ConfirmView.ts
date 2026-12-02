@@ -1,14 +1,14 @@
 /**
  * 通用确认窗口：只展示调用方提供的标题、正文和按钮文案，确定/取消后交回一次操作意图。
- * 由UIManager打开完整Prefab并使用共享模态；本页不查询配置、判断业务资格或发起网络请求。
+ * 由GlobalUI打开完整Prefab并使用共享模态；本页不查询配置、判断业务资格或发起网络请求。
  */
 import type { ConfirmArgs } from "../data/CommonViewData";
 import { _decorator, Button, Label, Layout, Node, Widget } from "cc";
-import { GameLog } from "../../../core/GameLog";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
+import { GlobalLog } from "../../../kernel/core/GlobalLog";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
 
 const { ccclass, property } = _decorator;
 
@@ -130,7 +130,7 @@ export class ConfirmView extends BaseView<ConfirmArgs> {
             return;
         }
         void Promise.resolve().then(callback).catch(error => {
-            GameLog.shared.classified("MODULE", "error", "ConfirmView", "确认回调失败：" + String(error));
+            GlobalLog.shared.classified("MODULE", "error", "ConfirmView", "确认回调失败：" + String(error));
         });
     }
 }

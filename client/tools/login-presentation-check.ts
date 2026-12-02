@@ -1,11 +1,11 @@
 /** 登录展示回归：验证静态背景、已移除组件无残留、登录控件和预制体引用；独立保留骨骼转换回归。 */
 import { Button, EditBox, Label, Node } from "cc";
 import { AccountLoginView } from "../assets/scripts/features/account/ui/AccountLoginView";
-import { UIManager } from "../assets/scripts/framework/ui/UIManager";
+import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
 import { strict as assert } from "node:assert";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { SpineJsonUtils, SPINE_RUNTIME_VERSION } from "../assets/scripts/framework/assets/SpineJsonUtils";
+import { SpineJsonUtils, SPINE_RUNTIME_VERSION } from "../assets/scripts/kernel/framework/assets/SpineJsonUtils";
 
 const assets = join(process.cwd(), "client/assets");
 const read = (path: string): any => JSON.parse(readFileSync(join(assets, path), "utf8"));
@@ -112,7 +112,7 @@ loginView.accountInput = new Node("AccountInput").addComponent(EditBox);
 loginView.statusLabel = new Node("StatusLabel").addComponent(Label);
 loginView.profileLabel = new Node("ProfileLabel").addComponent(Label);
 const feedback: string[] = [];
-const stopFeedback = UIManager.instance.bindNotice(text => feedback.push(text));
+const stopFeedback = GlobalUI.instance.bindNotice(text => feedback.push(text));
 try {
   const state: any = { role: null, busy: false, error: "服务器暂未开放，请重新选择" };
   loginView.render(state);

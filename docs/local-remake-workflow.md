@@ -17,7 +17,7 @@
 
 1. 在本机仓库运行 `git status -sb`，确认 `hao` 跟踪 `origin/hao` 并识别已有改动。
 2. 双击 [start-remake-backend.bat](../scripts/start-remake-backend.bat) 启动或复用本机后端。修改 Java 后用 [restart-remake-backend.bat](../scripts/restart-remake-backend.bat) 重新编译并启动。[status-remake-backend.bat](../scripts/status-remake-backend.bat) 可核对服务归属。
-3. 打开 [client](../client/) 和 [Remake.scene](../client/assets/scenes/Remake.scene)。需要画面复验时通知负责人刷新资源并点「预览」，从实际玩家入口验证。
+3. 打开 [client](../client/) 和 [MainScene.scene](../client/assets/scenes/MainScene.scene)。需要画面复验时通知负责人刷新资源并点「预览」，从实际玩家入口验证。
 4. 结束时用 [stop-remake-backend.bat](../scripts/stop-remake-backend.bat) 停止该项目的日常后端。个人服有单独的启停脚本。
 
 本机挂机依赖 `backend/.local/idle-activity.yml` 中的开服资料与活动控制。该配置只属于对应本机区服。排查领取时先核对实际目标库和服务配置，再查[活动维护](idle-activity-maintenance.md)与[挂机领取规则](main-chapter-idle-settlement.md)。

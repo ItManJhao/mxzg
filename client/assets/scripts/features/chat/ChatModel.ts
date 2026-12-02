@@ -3,7 +3,7 @@
  * 每个列表最多保留 100 行，同步主城红点与会话摘要，换号时由应用重置。
  */
 import type { ChatHistoryMode } from "./data/ChatModelData";
-import { BaseModel } from "../../framework/BaseModel";
+import { BaseModel } from "../../kernel/framework/BaseModel";
 import type {
     ChatChannel,
     ChatConversationData,

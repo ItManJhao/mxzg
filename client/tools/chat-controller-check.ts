@@ -7,10 +7,10 @@ import { ChatController } from "../assets/scripts/features/chat/ChatController";
 import { ChatModel } from "../assets/scripts/features/chat/ChatModel";
 import type { ChatWireHistory, ChatWireMessage, ChatWireOverviewData } from "../assets/scripts/features/chat/data/ChatData";
 import type { AccountOperations } from "../assets/scripts/features/account/AccountOperations";
-import type { GameFrame } from "../assets/scripts/platform/GameProtocolCodecUtils";
-import { SocketFailure } from "../assets/scripts/platform/GameSocketClient";
-import { CHAT_CHANNEL_IDS, Protocol } from "../assets/scripts/platform/Protocol";
-import { ProtocolRouter } from "../assets/scripts/platform/ProtocolRouter";
+import type { GameFrame } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
+import { SocketFailure } from "../assets/scripts/kernel/network/GlobalSocket";
+import { CHAT_CHANNEL_IDS, Protocol } from "../assets/scripts/game/protocol/Protocol";
+import { ProtocolRouter } from "../assets/scripts/game/protocol/ProtocolRouter";
 
 /** 待测试用例交付成功或失败的一次认证请求。 */
 interface Pending {

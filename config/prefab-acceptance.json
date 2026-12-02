@@ -359,7 +359,7 @@
       "scope": "隐藏挡在左下英雄推荐上方的重复主线图标；主线入口仍由底栏战斗按钮提供，地图、特效和其他建筑位置不变。",
       "inspector": "Creator 竖屏核对重复图标不再显示，实际点击底栏战斗打开主线并返回。地图手势仍通过专项检查。"
     },
-    "client/assets/bundles/module/home/prefabs/RemakeHomeView.prefab": {
+    "client/assets/bundles/module/home/prefabs/HomeView.prefab": {
       "sha256": "a519a0b81a21c0ccdd0c7a0f0a2366dacef2316f34326726abcc24f9d4be978f",
       "date": "2026-11-14",
       "status": "实际预览通过",

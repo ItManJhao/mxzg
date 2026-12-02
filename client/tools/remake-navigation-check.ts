@@ -2,13 +2,13 @@
 import type { IHomeActions } from "../assets/scripts/features/home/data/HomeViewData";
 import { strict as assert } from "node:assert";
 import { Node, Prefab } from "cc";
-import { BaseView } from "../assets/scripts/framework/ui/BaseView";
-import { UIManager } from "../assets/scripts/framework/ui/UIManager";
-import { UIRegistry } from "../assets/scripts/framework/ui/UIRegistry";
-import { GameLog } from "../assets/scripts/core/GameLog";
-import { UILayer } from "../assets/scripts/framework/ui/UILayer";
-import { RemakeNavigation } from "../assets/scripts/app/remake/RemakeNavigation";
-import { HomeFeatureNavigation } from "../assets/scripts/app/remake/HomeFeatureNavigation";
+import { BaseView } from "../assets/scripts/kernel/framework/ui/BaseView";
+import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../assets/scripts/kernel/framework/ui/UIRegistry";
+import { GlobalLog } from "../assets/scripts/kernel/core/GlobalLog";
+import { UILayer } from "../assets/scripts/kernel/framework/ui/UILayer";
+import { MainNavigation } from "../assets/scripts/game/app/MainNavigation";
+import { HomeFeatureNavigation } from "../assets/scripts/game/app/HomeFeatureNavigation";
 import { AccountModel } from "../assets/scripts/features/account/AccountModel";
 import { HomePageBinding } from "../assets/scripts/features/home/ui/HomePageBinding";
 import { FirstSummonView } from "../assets/scripts/features/hero/ui/FirstSummonView";
@@ -34,7 +34,7 @@ class PreparingFixture extends BaseView {}
 
 /** 换号先关页的真实导航回归：功能页同步退订，缓存及迟到开窗不得保留旧页面。 */
 async function checkIdentityCleanup(): Promise<void> {
-  const ui = new UIManager();
+  const ui = new GlobalUI();
   const root = new Node("IdentityCanvas");
   const content = new Node("HomeContent");
   let listening = false;
@@ -46,7 +46,7 @@ async function checkIdentityCleanup(): Promise<void> {
     onClose(): void { listening = false; }
   }
   class IdentityPopup extends BaseView {}
-  const nav = new RemakeNavigation(ui, root, {
+  const nav = new MainNavigation(ui, root, {
     parent: id => id === "identity-feature" ? root : null,
     changed: id => { content.active = id === null; },
   });
@@ -76,7 +76,7 @@ async function checkIdentityCleanup(): Promise<void> {
     hostId: "identity-modal", cache: false, allowMultiple: false,
     load: () => new Promise(resolve => { finishPopup = resolve; }) }));
   const opening = ui.open(IdentityPopup);
-  const openingCancelled = assert.rejects(opening, UIManager.isOpenCancelled);
+  const openingCancelled = assert.rejects(opening, GlobalUI.isOpenCancelled);
   // 弹窗任务先登记再进入加载；等真实加载口被调用，才模拟旧身份在准备期间退出。
   for (let turn = 0; turn < 20 && !finishPopup; turn++) {
     await Promise.resolve();
@@ -94,9 +94,9 @@ async function checkIdentityCleanup(): Promise<void> {
 
 /** 取消等待时无须业务发出就绪事件。旧页关闭钩子异常也不能带走新页面。 */
 async function checkPageCleanup(): Promise<void> {
-  const ui = new UIManager();
+  const ui = new GlobalUI();
   const root = new Node("CleanupCanvas");
-  const nav = new RemakeNavigation(ui, root);
+  const nav = new MainNavigation(ui, root);
   const notices: string[] = [];
   let opened!: () => void;
   const started = new Promise<void>(resolve => { opened = resolve; });
@@ -135,7 +135,7 @@ async function checkPageCleanup(): Promise<void> {
   try {
     const initial = await ui.open(ReadyPage);
     const opening = ui.open(WaitingPage);
-    const cancelled = assert.rejects(opening, UIManager.isOpenCancelled);
+    const cancelled = assert.rejects(opening, GlobalUI.isOpenCancelled);
     const timeout = new Promise<never>((_resolve, reject) => {
       deadline = setTimeout(() => reject(new Error("未就绪的页面没有取消")), 1000);
     });
@@ -176,9 +176,9 @@ async function checkPageCleanup(): Promise<void> {
 async function main() {
   await checkIdentityCleanup();
   await checkPageCleanup();
-  const ui = new UIManager();
+  const ui = new GlobalUI();
   const parent = new Node("Canvas");
-  const nav = new RemakeNavigation(ui, parent);
+  const nav = new MainNavigation(ui, parent);
   ui.install(nav, { showToast: () => {} });
   const counters = new Map<string, { created: number; shown: number; closed: number }>();
   const hosts = new Map<string, Node>();
@@ -238,7 +238,7 @@ async function main() {
   register(PreparingFixture, "test-config-cancelled", async () => { preparedLoads++; return new Prefab(); },
     false, false, false, () => new Promise(resolve => { finishConfiguration = resolve; }));
   const preparing = ui.open(PreparingFixture);
-  const cancelledPreparation = assert.rejects(preparing, UIManager.isOpenCancelled);
+  const cancelledPreparation = assert.rejects(preparing, GlobalUI.isOpenCancelled);
   ui.keepOnly("test-remake-home");
   finishConfiguration();
   await cancelledPreparation;
@@ -251,7 +251,7 @@ async function main() {
   const pending = ui.open(SlowFixture);
   ui.keepOnly("test-remake-home");
   finish(new Prefab());
-  await assert.rejects(pending, UIManager.isOpenCancelled);
+  await assert.rejects(pending, GlobalUI.isOpenCancelled);
   assert.equal(counters.get("test-remake-slow")!.created, 0, "取消后迟到的预制体不能创建页面");
   assert.equal(hosts.has("test-remake-slow"), false);
   assert.equal(nav.current, "test-remake-home");
@@ -290,7 +290,7 @@ async function main() {
 
   let slot: Node | null = null;
   const changes: Array<string | null> = [];
-  const featureNav = new RemakeNavigation(ui, parent, {
+  const featureNav = new MainNavigation(ui, parent, {
     parent: id => id === "test-remake-feature" || id === "test-remake-feature-alt" ? slot : null,
     changed: id => { changes.push(id); },
   });
@@ -338,16 +338,16 @@ async function main() {
   const slowFeature = register(FeatureFixture, "test-remake-feature", () => new Promise(resolve => { finishFeature = resolve; }));
   const cancelledFeature = ui.open(FeatureFixture);
   ui.keepOnly("test-remake-home"); finishFeature(new Prefab());
-  await assert.rejects(cancelledFeature, UIManager.isOpenCancelled);
+  await assert.rejects(cancelledFeature, GlobalUI.isOpenCancelled);
   assert.equal(featureNav.current, "test-remake-home"); assert.equal(slowFeature.created, 0);
   register(FeatureFixture, "test-remake-feature");
   await ui.open(FeatureFixture); featureNav.dispose();
   assert.equal(parent.children.length, 0, "application disposal removes feature and root hosts");
 
   // 用维护入口的时间参数验证关闭实例的十分钟闲置期和六页容量。
-  const cacheUi = new UIManager();
+  const cacheUi = new GlobalUI();
   const cacheRoot = new Node("CacheRoot");
-  const cacheNav = new RemakeNavigation(cacheUi, cacheRoot, {
+  const cacheNav = new MainNavigation(cacheUi, cacheRoot, {
     parent: id => id.startsWith("cache-") ? cacheRoot : null,
     changed: () => {},
   });
@@ -365,10 +365,10 @@ async function main() {
   });
   await cacheUi.open(CacheRootView);
   const instances: BaseView[] = [];
-  assert.equal(UIManager.maxCachedPages, 6);
-  assert.equal(UIManager.cacheIdleMs, 600_000);
-  const beforeFirstClose = GameLog.monoNow();
-  for (let i = 0; i <= UIManager.maxCachedPages; i++) {
+  assert.equal(GlobalUI.maxCachedPages, 6);
+  assert.equal(GlobalUI.cacheIdleMs, 600_000);
+  const beforeFirstClose = GlobalLog.monoNow();
+  for (let i = 0; i <= GlobalUI.maxCachedPages; i++) {
     class CachedView extends BaseView {}
     UIRegistry.registerView(CachedView, { id: "cache-" + i, prefab: "test", layer: UILayer.Page,
       cache: true, allowMultiple: false,
@@ -382,15 +382,15 @@ async function main() {
     });
     const instance = await cacheUi.open(CachedView);
     instances.push(instance);
-    if (i === 0) assert.equal(cacheUi.collectCached(GameLog.monoNow() + UIManager.cacheIdleMs), 0);
+    if (i === 0) assert.equal(cacheUi.collectCached(GlobalLog.monoNow() + GlobalUI.cacheIdleMs), 0);
     assert(instance.node.isValid, "在屏幕上的实例不受闲置清理影响");
     cacheNav.back();
   }
-  assert.equal(cacheUi.snapshot().cached, UIManager.maxCachedPages, "闲置页面不超过数量上限");
+  assert.equal(cacheUi.snapshot().cached, GlobalUI.maxCachedPages, "闲置页面不超过数量上限");
   assert(!instances[0].node.isValid, "超过上限先淘汰最早关闭的页面");
   assert(instances.slice(1).every(instance => instance.node.isValid), "后关闭的六个页面仍可重用");
-  assert.equal(cacheUi.collectCached(beforeFirstClose + UIManager.cacheIdleMs - 1), 0);
-  assert.equal(cacheUi.collectCached(GameLog.monoNow() + UIManager.cacheIdleMs), UIManager.maxCachedPages);
+  assert.equal(cacheUi.collectCached(beforeFirstClose + GlobalUI.cacheIdleMs - 1), 0);
+  assert.equal(cacheUi.collectCached(GlobalLog.monoNow() + GlobalUI.cacheIdleMs), GlobalUI.maxCachedPages);
   assert.equal(cacheUi.snapshot().cached, 0);
   for (const instance of instances) assert(!instance.node.isValid, "过期界面节点被销毁");
   cacheNav.dispose();
@@ -459,13 +459,13 @@ async function main() {
   }
 
   const assets = join(process.cwd(), "client/assets");
-  const prefab = JSON.parse(readFileSync(join(assets, "bundles/module/home/prefabs/RemakeHomeView.prefab"), "utf8"));
+  const prefab = JSON.parse(readFileSync(join(assets, "bundles/module/home/prefabs/HomeView.prefab"), "utf8"));
   const view = prefab.find((row: Record<string, unknown>) => row.cityHost && row.chromeHost);
   assert.equal(view.noticeLabel, undefined, "主城操作反馈统一使用全局飘字");
   assert.equal(view.noticePanel, undefined, "主城不再保留独立提示面板");
   assert.equal(prefab[view.cityHost.__id__].__type__, "cc.Node");
-  const scene = JSON.parse(readFileSync(join(assets, "scenes/Remake.scene"), "utf8"));
+  const scene = JSON.parse(readFileSync(join(assets, "scenes/MainScene.scene"), "utf8"));
   assert(scene.some((row: Record<string, unknown>) => row.loadingPrefab && row.socketUrl));
-  console.log("remake-navigation-check passed: explicit registration, shared UIManager, controller cleanup, replacement, failure/cancellation, logout and Prefab bindings");
+  console.log("remake-navigation-check passed: explicit registration, shared GlobalUI, controller cleanup, replacement, failure/cancellation, logout and Prefab bindings");
 }
 void main().catch(error => { console.error(error); process.exitCode = 1; });

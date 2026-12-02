@@ -1,8 +1,8 @@
 /** 梦境社交列表的通用行。头像、奖励与操作使用预制体既有挂点，行复用时解除旧点击意图。 */
 import type { DreamlandSocialRow } from "../data/DreamlandViewData";
 import { _decorator, Button, Component, Label, Node } from "cc";
-import { ResManager } from "../../../framework/assets/ResManager";
-import type { DreamlandRankEntryData, DreamlandRewardAmount } from "../../../platform/Protocol";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import type { DreamlandRankEntryData, DreamlandRewardAmount } from "../../../game/protocol/Protocol";
 import { RolePortraitUtils } from "../../account/utils/RolePortraitUtils";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 
@@ -55,7 +55,7 @@ export class DreamlandSocialCell extends Component {
             RolePortraitUtils.paint(this.face, this.border, row.portrait.headId, row.portrait.headBorderId);
         }
         this.heroIcon!.active = !!row.icon;
-        ResManager.setSprite(this.heroIcon!, row.icon ?? null, stillBound);
+        GlobalRes.setSprite(this.heroIcon!, row.icon ?? null, stillBound);
         this.marker!.string = row.marker ?? "";
         this.actionButton!.node.active = !!row.button;
         this.actionButton!.interactable = !!row.action;
@@ -66,8 +66,8 @@ export class DreamlandSocialCell extends Component {
             if (reward) {
                 const face = BagItemCatalog.face(reward.itemId, reward.quantity);
                 this.rewardCounts[index].string = String(reward.quantity);
-                ResManager.setSprite(this.rewardFrames[index], face.frame ?? null, stillBound);
-                ResManager.setSprite(this.rewardIcons[index], face.icon ?? null, stillBound);
+                GlobalRes.setSprite(this.rewardFrames[index], face.frame ?? null, stillBound);
+                GlobalRes.setSprite(this.rewardIcons[index], face.icon ?? null, stillBound);
             }
         });
     }

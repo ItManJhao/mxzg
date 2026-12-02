@@ -2,8 +2,8 @@
  * 彩虹圣殿当前角色的服务端状态。Controller 确认回执后提交，
  * 预制体只读取神位、独立阵容和公开挑战记录，切换角色统一清空。
  */
-import { BaseModel } from "../../framework/BaseModel";
-import type { RainbowHistory, RainbowLineup, RainbowState } from "../../platform/Protocol";
+import { BaseModel } from "../../kernel/framework/BaseModel";
+import type { RainbowHistory, RainbowLineup, RainbowState } from "../../game/protocol/Protocol";
 
 export class RainbowModel extends BaseModel {
     /** 应用拥有的当前会话唯一圣殿状态。 */

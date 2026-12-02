@@ -4,7 +4,7 @@
  */
 import type { FormationSlotHeroData } from "../data/HeroViewData";
 import { _decorator, Button, Component, Label, Node, Sprite, SpriteFrame } from "cc";
-import { ResManager } from "../../../framework/assets/ResManager";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import { HeroPortraitDisplayUtils } from "../utils/HeroPortraitDisplayUtils";
 import { HERO_FACE_FALLBACK } from "./HeroListPresentation";
 
@@ -94,7 +94,7 @@ export class FormationSlotView extends Component {
         this.portrait!.active = hero !== null;
         face.getComponent(Sprite)!.spriteFrame = null;
         const source = hero?.face ? [hero.face, HERO_FACE_FALLBACK] : HERO_FACE_FALLBACK;
-        ResManager.setSprite(face, hero ? source : null);
+        GlobalRes.setSprite(face, hero ? source : null);
         HeroPortraitDisplayUtils.paintRank(this, hero?.stars ?? 0);
         HeroPortraitDisplayUtils.paintLevel(this.levelLabel!, hero?.level ?? null);
     }

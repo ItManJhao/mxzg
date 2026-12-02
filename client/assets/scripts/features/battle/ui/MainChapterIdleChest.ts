@@ -4,7 +4,7 @@
  * 骨骼与节点归页面资源作用域持有，关闭时只撤销本类状态和仍归本类使用的轨道。
  */
 import type { IIdleChestAnimation } from "../data/BattleViewData";
-import { GameLog } from "../../../core/GameLog";
+import { GlobalLog } from "../../../kernel/core/GlobalLog";
 import { IdleChestUtils } from "../utils/IdleChestUtils";
 
 /** 一页一个表现实例，页面关闭即dispose；不跨角色缓存播放意图。 */
@@ -151,7 +151,7 @@ export class MainChapterIdleChest {
     private warn(code: string, message: string, error?: unknown): void {
         const detail = error instanceof Error ? error.stack || error.message
             : error === undefined ? "" : String(error);
-        GameLog.shared.warnOnce("MODULE", "MainChapterIdleChest", code,
+        GlobalLog.shared.warnOnce("MODULE", "MainChapterIdleChest", code,
             detail ? message + "\n" + detail : message);
     }
 

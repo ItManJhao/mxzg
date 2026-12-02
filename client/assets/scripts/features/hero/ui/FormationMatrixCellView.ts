@@ -1,8 +1,8 @@
 /** 契约阵型列表格：由 SuperContent 复用，展示阵型名称、解锁条件和标记。 */
 import type { FormationMatrixEntry } from "../data/HeroUtilityData";
 import { _decorator, Component, Label, Node, Sprite } from "cc";
-import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
-import { ResManager } from "../../../framework/assets/ResManager";
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 
 const { ccclass, property } = _decorator;
 
@@ -39,6 +39,6 @@ export class FormationMatrixCellView extends Component {
         this.lock!.active = !unlocked;
         this.current!.active = current;
         this.selected!.active = selected;
-        ResManager.setSprite(this.icon!.node, GameAssetPathUtils.ui("hero", "hero-select_spr-matrix-1-" + entry.id));
+        GlobalRes.setSprite(this.icon!.node, GameAssetPathUtils.ui("hero", "hero-select_spr-matrix-1-" + entry.id));
     }
 }

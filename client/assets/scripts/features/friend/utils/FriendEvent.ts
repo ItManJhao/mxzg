@@ -4,7 +4,7 @@ export const FriendEvent = {
     SearchUpdated: "friend.search.updated",
 } as const;
 
-declare module "../../../framework/EventDispatcher" {
+declare module "../../../kernel/framework/GlobalEvent" {
     interface EventPayloads {
         [FriendEvent.Updated]: undefined;
         [FriendEvent.SearchUpdated]: undefined;

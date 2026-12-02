@@ -1,5 +1,5 @@
 /** 模块运行入口和协作契约，供模块逻辑和装配入口共享。 */
-import type { GameFrame } from "../../../platform/GameProtocolCodecUtils";
+import type { GameFrame } from "../../../game/protocol/GameProtocolCodecUtils";
 import type { RoleProfile } from "./AccountModelData";
 
 /** 本机保存的凭证归属。只有区服目录与游戏地址仍匹配时，才可把凭证发给对应实例。 */

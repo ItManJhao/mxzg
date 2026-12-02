@@ -6,7 +6,7 @@ import { BattleReplayPlayer } from "../assets/scripts/features/battle/BattleRepl
 import { BattlePresentationUtils } from "../assets/scripts/features/battle/utils/BattlePresentationUtils";
 import { BattleSpineService } from "../assets/scripts/features/battle/ui/BattleSpineService";
 import { IdleHangSkirmishPlanUtils } from "../assets/scripts/features/battle/utils/IdleHangSkirmishPlanUtils";
-import { mxzg } from "../assets/scripts/platform/GameProtocol.generated";
+import { mxzg } from "../assets/scripts/game/protocol/GameProtocol.generated";
 
 /** 八个站位两侧都必须给等级/血条留足边距，宽屏不放大；非法尺寸不能产生 NaN。 */
 function checkCombatBounds(): void {

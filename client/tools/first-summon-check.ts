@@ -5,8 +5,8 @@
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { Button, Label, Node, Sprite, UITransform } from "cc";
-import { AssetStateBinding } from "../assets/scripts/app/remake/AssetStateBinding";
-import { ServerClock } from "../assets/scripts/core/ServerClock";
+import { AssetStateBinding } from "../assets/scripts/game/app/AssetStateBinding";
+import { GlobalClock } from "../assets/scripts/kernel/core/GlobalClock";
 import { HeroRosterController } from "../assets/scripts/features/hero/HeroRosterController";
 import { HeroRosterModel } from "../assets/scripts/features/hero/HeroRosterModel";
 import { AccountModel } from "../assets/scripts/features/account/AccountModel";
@@ -20,15 +20,15 @@ import { FirstSummonUtils } from "../assets/scripts/features/hero/utils/FirstSum
 import { SummonReferenceUtils } from "../assets/scripts/features/hero/utils/SummonReferenceUtils";
 import { GameRedDotKey } from "../assets/scripts/features/common/utils/GameRedDotKey";
 import type { RewardNotice } from "../assets/scripts/features/reward/data/RewardNoticeData";
-import { UIManager } from "../assets/scripts/framework/ui/UIManager";
-import { UIRegistry } from "../assets/scripts/framework/ui/UIRegistry";
+import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../assets/scripts/kernel/framework/ui/UIRegistry";
 import { RedDotFixture } from "./RedDotFixture";
-import { RedDotManager } from "../assets/scripts/framework/ui/RedDotManager";
-import { GameProtocolCodecUtils } from "../assets/scripts/platform/GameProtocolCodecUtils";
-import type { GameFrame } from "../assets/scripts/platform/GameProtocolCodecUtils";
-import { SocketFailure } from "../assets/scripts/platform/GameSocketClient";
-import type { GameSocketClient } from "../assets/scripts/platform/GameSocketClient";
-import { Protocol } from "../assets/scripts/platform/Protocol";
+import { GlobalRedDot } from "../assets/scripts/kernel/framework/ui/GlobalRedDot";
+import { GameProtocolCodecUtils } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
+import type { GameFrame } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
+import { SocketFailure } from "../assets/scripts/kernel/network/GlobalSocket";
+import type { GlobalSocket } from "../assets/scripts/kernel/network/GlobalSocket";
+import { Protocol } from "../assets/scripts/game/protocol/Protocol";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
 
 const role = Object.freeze({ id: "role-A", nickname: "独立首抽", serverId: "local-1", level: 1, gold: 0, diamonds: 0 });
@@ -116,7 +116,7 @@ class Harness {
             },
             refreshSnapshot: () => assert.fail("普通召唤不主动请求快照"),
         };
-        const operations = new AccountOperations(this.service, socket as unknown as GameSocketClient);
+        const operations = new AccountOperations(this.service, socket as unknown as GlobalSocket);
         this.summons.configure(operations, {
             restore: notice => { this.queued.push(notice); },
         });
@@ -125,7 +125,7 @@ class Harness {
         const roleController = new RoleController(this.account);
         bagController.initialize();
         this.assets = new AssetStateBinding(this.account, bagController, roleController, this.summons, undefined,
-            () => UIManager.instance.invalidatePending());
+            () => GlobalUI.instance.invalidatePending());
     }
 
     /** 投递已认证角色的资产快照，鉴权样本按线上连接的处理方式校准公共时钟。 */
@@ -148,7 +148,7 @@ class Harness {
             body: { connectionId: "wire", roleId, serverTimeMs: serverNow * 1000, initial } })
             : encoded({ version: 1, kind: "event", name: Protocol.STATE_CHANGED, body: initial });
         if (authenticate) {
-            ServerClock.instance.synchronize(serverNow * 1000);
+            GlobalClock.instance.synchronize(serverNow * 1000);
         }
         this.assets.apply(frame);
     }
@@ -157,7 +157,7 @@ class Harness {
     public dispose(): void {
         this.assets.dispose();
         this.service.dispose();
-        ServerClock.instance.invalidate();
+        GlobalClock.instance.invalidate();
     }
 }
 
@@ -269,11 +269,11 @@ async function followsServerResult(): Promise<void> {
 async function drawsAfterFirst(secondsUntilFree: number, tickets: number): Promise<void> {
     const app = new Harness();
     const notices: string[] = [];
-    const stopNotice = UIManager.instance.bindNotice(text => notices.push(text));
+    const stopNotice = GlobalUI.instance.bindNotice(text => notices.push(text));
     const inventory = tickets ? [{ itemId: 900201, quantity: tickets }] : [];
     try {
         await app.snapshot(true, true, role.id, hero.templateId, inventory);
-        ServerClock.instance.synchronize((state.normalFreeAtSeconds - secondsUntilFree) * 1000);
+        GlobalClock.instance.synchronize((state.normalFreeAtSeconds - secondsUntilFree) * 1000);
         assert.equal(app.roster.normalSummonFree, secondsUntilFree <= 0);
         assert.equal(app.summons.summon(), undefined);
         if (secondsUntilFree > 0 && tickets === 0) {
@@ -299,7 +299,7 @@ async function drawsAfterFirst(secondsUntilFree: number, tickets: number): Promi
 /** 切换角色时取消在途召唤页，迟到失败不提示下一角色；本角色的失败由页面管理器报告。 */
 async function cancelsPendingWindow(): Promise<void> {
     const app = new Harness();
-    const ui = UIManager.instance;
+    const ui = GlobalUI.instance;
     const root = new Node("Canvas");
     const navigation = { current: "home", openChild: () => {}, back: () => false };
     const notices: string[] = [];
@@ -322,12 +322,12 @@ async function cancelsPendingWindow(): Promise<void> {
         await waitFor(() => !!fail, "旧角色首抽窗口尚未开始加载");
         await app.snapshot(false, true, "role-B");
         await rejectLoad();
-        assert(UIManager.isOpenCancelled(await oldOpen));
+        assert(GlobalUI.isOpenCancelled(await oldOpen));
         assert.deepEqual(notices, []);
         assert.equal(ui.isOpen(FirstSummonView), false);
         const currentOpen = ui.open(FirstSummonView).catch(error => error);
         await rejectLoad();
-        assert(UIManager.isFailureReported(await currentOpen));
+        assert(GlobalUI.isFailureReported(await currentOpen));
         assert.equal(notices.length, 1, "当前角色的失败由框架提示一次");
     } finally {
         app.dispose();
@@ -373,7 +373,7 @@ async function rendersOnlyAvailableAction(): Promise<void> {
         assert.equal(normalDraw.interactable, false, "尚未同步召唤时间时不可点击");
         assert.equal(timers.size, 1);
         assert.equal(pointsAnchor.getChildByName("RedDot"), null);
-        RedDotManager.instance.set(GameRedDotKey.SUMMON_POINTS, true);
+        GlobalRedDot.instance.set(GameRedDotKey.SUMMON_POINTS, true);
         await new Promise<void>(resolve => setImmediate(resolve));
         assert.equal(pointsAnchor.getChildByName("RedDot")?.getComponent(UITransform)?.width, 16);
         await app.snapshot(false);
@@ -402,9 +402,9 @@ async function rendersOnlyAvailableAction(): Promise<void> {
         assert.equal(view.pointsLabel.string, "3/1000");
         await new Promise<void>(resolve => setImmediate(resolve));
         assert.equal(pointsAnchor.getChildByName("RedDot")?.active, true, "重开可按当前资格恢复积分提醒");
-        RedDotManager.instance.set(GameRedDotKey.SUMMON_POINTS, false);
+        GlobalRedDot.instance.set(GameRedDotKey.SUMMON_POINTS, false);
         assert.equal(pointsAnchor.getChildByName("RedDot")?.active, false);
-        ServerClock.instance.synchronize(state.normalFreeAtSeconds * 1000);
+        GlobalClock.instance.synchronize(state.normalFreeAtSeconds * 1000);
         for (const callback of timers) {
             callback.call(view, 1);
         }
@@ -413,7 +413,7 @@ async function rendersOnlyAvailableAction(): Promise<void> {
         assert.equal(timers.size, 0);
     } finally {
         restoreRedDot();
-        RedDotManager.instance.set(GameRedDotKey.SUMMON_POINTS, false);
+        GlobalRedDot.instance.set(GameRedDotKey.SUMMON_POINTS, false);
         root.destroy();
         app.dispose();
     }

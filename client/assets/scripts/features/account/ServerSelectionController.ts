@@ -3,7 +3,7 @@
  * 玩家可选状态随探测结果刷新；恢复凭证时仍按目录登记的实例地址核对归属。
  */
 import type { GameServer } from "./data/AccountControllerData";
-import { GameSocketClient } from "../../platform/GameSocketClient";
+import { GlobalSocket } from "../../kernel/network/GlobalSocket";
 
 export class ServerSelectionController {
     /** 已校验的共享目录，登记开关和地址用于校验会话归属，不随暂时离线失效。 */
@@ -31,7 +31,7 @@ export class ServerSelectionController {
      * @param saved 上次在本机选择的区服编号，首次启动可省略。
      */
     constructor(
-        private readonly socket: Pick<GameSocketClient, "catalog" | "probePersonalServer">,
+        private readonly socket: Pick<GlobalSocket, "catalog" | "probePersonalServer">,
         private readonly save: (id: string) => void,
         saved?: string | null,
     ) {
@@ -87,7 +87,7 @@ export class ServerSelectionController {
                 regionName: row.regionName as string,
                 name: row.name as string,
                 enabled: row.enabled,
-                ...(row.socketUrl === undefined ? {} : { socketUrl: GameSocketClient.readPersonalSocketUrl(row.socketUrl) }),
+                ...(row.socketUrl === undefined ? {} : { socketUrl: GlobalSocket.readPersonalSocketUrl(row.socketUrl) }),
             });
         });
         for (const [id, status] of this.health) {

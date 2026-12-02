@@ -6,16 +6,16 @@ import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { AudioClip, AudioSource, Label, Mask, Node, Prefab, RichText, Sprite, SpriteFrame, UITransform } from "cc";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
-import { GameConfig } from "../assets/scripts/config/GameConfig";
-import { GameLog } from "../assets/scripts/core/GameLog";
-import { GConfig } from "../assets/scripts/config/GConfig";
-import type { RoleUpgradeFeatureRow } from "../assets/scripts/config/GConfig";
-import { ResourceAssetsUtils } from "../assets/scripts/framework/assets/ResourceAssetsUtils";
-import { ResManager } from "../assets/scripts/framework/assets/ResManager";
-import { UIManager } from "../assets/scripts/framework/ui/UIManager";
-import { UIRegistry } from "../assets/scripts/framework/ui/UIRegistry";
-import { SuperContent } from "../assets/scripts/framework/ui/SuperContent";
-import { SuperScroll } from "../assets/scripts/framework/ui/SuperScroll";
+import { ProjectConfigStore } from "../assets/scripts/game/config/ProjectConfigStore";
+import { GlobalLog } from "../assets/scripts/kernel/core/GlobalLog";
+import { GlobalConfig } from "../assets/scripts/game/config/GlobalConfig";
+import type { RoleUpgradeFeatureRow } from "../assets/scripts/game/config/GlobalConfig";
+import { ResourceAssetsUtils } from "../assets/scripts/kernel/framework/assets/ResourceAssetsUtils";
+import { GlobalRes } from "../assets/scripts/kernel/framework/assets/GlobalRes";
+import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../assets/scripts/kernel/framework/ui/UIRegistry";
+import { SuperContent } from "../assets/scripts/kernel/framework/ui/SuperContent";
+import { SuperScroll } from "../assets/scripts/kernel/framework/ui/SuperScroll";
 import { BagInfoView } from "../assets/scripts/features/bag/ui/BagInfoView";
 import { BagItemView } from "../assets/scripts/features/bag/ui/BagItemView";
 import type { RewardArgs } from "../assets/scripts/features/reward/data/RewardData";
@@ -48,9 +48,9 @@ function classId(path: string): string {
 
 /** 已生成候选按严格大于门槛查询，同值只检查最小门槛和候选集合，不伪称旧pairs固定顺序。 */
 function checkNextFeature(): void {
-    const config = GameConfig.instance;
-    const rows = config.getConfig(GConfig.RoleUpgradeFeature);
-    const language = (id: number | string) => config.getConfig(GConfig.Language, id)?.value;
+    const config = ProjectConfigStore.instance;
+    const rows = config.getConfig(GlobalConfig.RoleUpgradeFeature);
+    const language = (id: number | string) => config.getConfig(GlobalConfig.Language, id)?.value;
     assert.equal(rows.length, 34, "旧客户端筛选集合不得被当前XLSX或已实现模块替换");
     for (const [level, atom] of [[2, "main_smith_shop"], [5, "main_pvp"], [8, "main_blessingpool"],
         [10, "main_pub_task"], [12, "main_mission"], [15, "main_fantasy_tower"]] as const) {
@@ -113,7 +113,7 @@ function checkPrefab(): void {
     assert(layout.virtual && layout.centerShortLine && layout.overrideCellSize);
     assert.equal(layout.cellPrefab.__uuid__, read("client/assets/bundles/module/common/prefabs/BagItemView.prefab.meta").uuid);
     assert.equal(objects.filter((row: any) => row.__type__ === "cc.Mask").length, 1, "只有列表裁剪，不在Prefab堆模态蒙版");
-    const scaleType = classId("client/assets/scripts/framework/ui/ViewportScale.ts.meta");
+    const scaleType = classId("client/assets/scripts/kernel/framework/ui/ViewportScale.ts.meta");
     assert(objects.some((row: any) => row.__type__ === scaleType && row.target.__id__ === component.panel.__id__ && row.designWidth === 640));
     assert.deepEqual(UIRegistry.viewSpecOf(RoleUpgradeView)!.modal, { mask: true, closeOnOutside: true });
     assert.equal(UIRegistry.viewSpecOf(RoleUpgradeView)!.hostId, "remake-modal");
@@ -224,16 +224,16 @@ function fixture(): { view: RoleUpgradeView; root: Node; content: Node; paints: 
 
 /** 等级、空奖励、同回执参数、子详情与单次关闭共用既有展示队列契约，不发网络请求。 */
 async function checkLifecycle(): Promise<void> {
-    const getFrame = ResManager.getSpriteFrame;
+    const getFrame = GlobalRes.getSpriteFrame;
     const forNode = ResourceAssetsUtils.forNode;
-    const prepare = GameConfig.instance.prepare;
-    const openChild = UIManager.instance.openChild;
+    const prepare = ProjectConfigStore.instance.prepare;
+    const openChild = GlobalUI.instance.openChild;
     const loaded: string[] = [];
     const selected: any[] = [];
-    ResManager.getSpriteFrame = async (_node, source) => { loaded.push(String(source)); return new SpriteFrame(); };
+    GlobalRes.getSpriteFrame = async (_node, source) => { loaded.push(String(source)); return new SpriteFrame(); };
     ResourceAssetsUtils.forNode = (() => ({ loadPath: async () => new AudioClip() })) as any;
-    GameConfig.instance.prepare = async () => { throw new Error("页面不能另行准备配置"); };
-    UIManager.instance.openChild = (async (...values: unknown[]) => { selected.push(values); }) as any;
+    ProjectConfigStore.instance.prepare = async () => { throw new Error("页面不能另行准备配置"); };
+    GlobalUI.instance.openChild = (async (...values: unknown[]) => { selected.push(values); }) as any;
     const page = fixture();
     let firstClosed = 0;
     let finalClosed = 0;
@@ -296,21 +296,21 @@ async function checkLifecycle(): Promise<void> {
     } finally {
         page.view.runDispose();
         page.root.destroy();
-        ResManager.getSpriteFrame = getFrame;
+        GlobalRes.getSpriteFrame = getFrame;
         ResourceAssetsUtils.forNode = forNode;
-        GameConfig.instance.prepare = prepare;
-        UIManager.instance.openChild = openChild;
+        ProjectConfigStore.instance.prepare = prepare;
+        GlobalUI.instance.openChild = openChild;
     }
 }
 
 /** 图标缺失沿旧候选回退，关闭后的加载完成和音源异常都不能遗留奖励队列等待。 */
 async function checkResourcesAndTeardown(): Promise<void> {
-    const getFrame = ResManager.getSpriteFrame;
+    const getFrame = GlobalRes.getSpriteFrame;
     const forNode = ResourceAssetsUtils.forNode;
     const sources: string[] = [];
     ResourceAssetsUtils.forNode = (() => ({ loadPath: async () => new AudioClip() })) as any;
     try {
-        ResManager.getSpriteFrame = async (_node, source) => {
+        GlobalRes.getSpriteFrame = async (_node, source) => {
             sources.push(String(source));
             if (String(source).includes("_up-")) {
                 throw new Error("up图缺失夹具");
@@ -328,7 +328,7 @@ async function checkResourcesAndTeardown(): Promise<void> {
             fallback.root.destroy();
         }
         let release: ((value: SpriteFrame) => void) | null = null;
-        ResManager.getSpriteFrame = () => new Promise(resolve => { release = resolve; });
+        GlobalRes.getSpriteFrame = () => new Promise(resolve => { release = resolve; });
         const late = fixture();
         let closed = 0;
         late.view.runOpen({ ...args, onClosed: () => { closed++; } });
@@ -343,7 +343,7 @@ async function checkResourcesAndTeardown(): Promise<void> {
         assert.equal(late.view.featureIcon!.spriteFrame, null);
         late.view.runDispose();
         late.root.destroy();
-        ResManager.getSpriteFrame = async () => new SpriteFrame();
+        GlobalRes.getSpriteFrame = async () => new SpriteFrame();
         for (const brokenAudio of [false, true]) {
             const destroying = fixture();
             let notified = 0;
@@ -359,7 +359,7 @@ async function checkResourcesAndTeardown(): Promise<void> {
             await Promise.resolve();
             destroying.view.onDestroy();
             assert.equal(notified, 1);
-            assert.equal(GameLog.shared.recent().filter(line => line.tag === "BaseView" && line.level === "error"
+            assert.equal(GlobalLog.shared.recent().filter(line => line.tag === "BaseView" && line.level === "error"
                 && line.message.includes("音源销毁夹具")).length, brokenAudio ? 1 : 0);
             if (brokenAudio) {
                 assert.equal(destroying.view.rewardAudio!.clip, null);
@@ -368,7 +368,7 @@ async function checkResourcesAndTeardown(): Promise<void> {
             destroying.root.destroy();
         }
     } finally {
-        ResManager.getSpriteFrame = getFrame;
+        GlobalRes.getSpriteFrame = getFrame;
         ResourceAssetsUtils.forNode = forNode;
     }
 }

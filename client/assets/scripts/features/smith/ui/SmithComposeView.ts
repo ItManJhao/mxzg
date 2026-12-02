@@ -1,10 +1,10 @@
 /** 铁匠铺一键合成确认窗。展示一次报价中的产物与总金币，玩家确认后把操作交回所属页。 */
 import type { SmithItemFaceData } from "../data/SmithViewData";
 import { _decorator, Button, Label, UITransform } from "cc";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { UILayer } from "../../../framework/ui/UILayer";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { SmithItemCell } from "./SmithItemCell";
 
 /** 本次预览的独立展示与确认，关闭后不保留报价回调。 */

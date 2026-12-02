@@ -4,13 +4,13 @@
  */
 import type { HeroGrowthChoice } from "../data/HeroViewData";
 import { _decorator, Button, Label, Node, UITransform, Widget } from "cc";
-import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
-import { ResManager } from "../../../framework/assets/ResManager";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
+import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { BagEvent } from "../../bag/utils/BagEvent";
 import { HeroRosterEvent } from "../utils/HeroRosterEvent";
 
@@ -61,10 +61,10 @@ export class HeroGrowthPickerView extends BaseView<PickerArgs> {
         this.bindScroll(this.list, this.paint, this.onChoice);
         this.onClick(close, this.close);
         this.onClick(remove, this.onCurrent);
-        EventDispatcher.instance.on(BagEvent.BagUpdate, this, this.refresh);
-        EventDispatcher.instance.on(HeroRosterEvent.Updated, this, this.refresh);
+        GlobalEvent.instance.on(BagEvent.BagUpdate, this, this.refresh);
+        GlobalEvent.instance.on(HeroRosterEvent.Updated, this, this.refresh);
         this.ownListener(() => {
-            EventDispatcher.instance.offTarget(this);
+            GlobalEvent.instance.offTarget(this);
         });
         this.bindPanelScale(this.panel!, 0.94, 0.9);
         this.refresh();
@@ -101,8 +101,8 @@ export class HeroGrowthPickerView extends BaseView<PickerArgs> {
         node.getChildByName("Attributes")!.getComponent(Label)!.string = choice.details ?? "";
         node.getChildByName("Stars")!.getComponent(Label)!.string = "";
         node.getChildByName("ActionButton")!.getChildByName("Label")!.getComponent(Label)!.string = choice.action;
-        ResManager.setSprite(node.getChildByName("Icon"), choice.icon);
-        ResManager.setSprite(node.getChildByName("Frame"), GameAssetPathUtils.qualityFrame(choice.quality ?? 0));
+        GlobalRes.setSprite(node.getChildByName("Icon"), choice.icon);
+        GlobalRes.setSprite(node.getChildByName("Frame"), GameAssetPathUtils.qualityFrame(choice.quality ?? 0));
     }
 
     /** 候选行点击只交回真实实例或配置键。 */

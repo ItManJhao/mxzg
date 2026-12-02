@@ -1,13 +1,13 @@
 /**
  * 通用规则说明窗：展示父页提供的标题与正文，支持阅读长文并关闭返回。
- * 由 UIManager 管理模态及父子窗口归属，不读取业务配置、不发请求。
+ * 由 GlobalUI 管理模态及父子窗口归属，不读取业务配置、不发请求。
  */
 import type { RulesArgs } from "../data/CommonViewData";
 import { _decorator, Button, Label, ScrollView } from "cc";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
 
 const { ccclass, property } = _decorator;
 

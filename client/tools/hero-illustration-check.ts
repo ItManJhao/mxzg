@@ -8,8 +8,8 @@ import type {
 } from "../assets/scripts/features/hero/data/HeroUtilityData";
 import { strict as assert } from "node:assert";
 import { existsSync, readFileSync } from "node:fs";
-import { GConfig } from "../assets/scripts/config/GConfig";
-import { GameConfig } from "../assets/scripts/config/GameConfig";
+import { GlobalConfig } from "../assets/scripts/game/config/GlobalConfig";
+import { ProjectConfigStore } from "../assets/scripts/game/config/ProjectConfigStore";
 import { HeroIllustrationUtils } from "../assets/scripts/features/hero/utils/HeroIllustrationUtils";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
 
@@ -23,7 +23,7 @@ function stats(preview: HeroIllustrationPreview | null): readonly number[] {
 }
 
 /** 核对图鉴全部格子有静态头像、动态骨骼与可展示的技能文本。 */
-function checkEntry(entry: HeroIllustrationEntry, config: GameConfig): void {
+function checkEntry(entry: HeroIllustrationEntry, config: ProjectConfigStore): void {
     assert(entry.face && existsSync(resolveBundleFile(entry.face + ".png.meta")), `图鉴头像缺失 ${entry.templateId}:${entry.stars}`);
     assert(existsSync(resolveBundleFile(`spine/${entry.skinId}.json.meta`)), `图鉴小人资源缺失 ${entry.skinId}`);
     const preview = HeroIllustrationUtils.preview(entry, undefined, config);
@@ -34,7 +34,7 @@ function checkEntry(entry: HeroIllustrationEntry, config: GameConfig): void {
 
 /** 安装完整真实配置，再检查正式服火、光及两路进化参考点。 */
 async function main(): Promise<void> {
-    const config = await ConfigFixtureUtils.installReal(new GameConfig());
+    const config = await ConfigFixtureUtils.installReal(new ProjectConfigStore());
     const legacySource = readFileSync("config/legacy-client/hero-illustration.json", "utf8");
     const resource = readFileSync(resolveBundleFile("config/hero-illustration.json"), "utf8");
     assert.equal(resource, legacySource, "正式服图鉴补充必须从原版快照导出");
@@ -66,7 +66,7 @@ async function main(): Promise<void> {
 
     const light = catalogs[3][0];
     assert.equal(light.templateId, 10405021);
-    assert(!config.getConfig(GConfig.HeroType, light.templateId), "旧版补充只能用于客户端只读图鉴");
+    assert(!config.getConfig(GlobalConfig.HeroType, light.templateId), "旧版补充只能用于客户端只读图鉴");
     const lightPreview = HeroIllustrationUtils.preview(light, undefined, config);
     assert.deepEqual(stats(lightPreview), [46686, 274159, 1866, 1549]);
     assert.deepEqual(lightPreview!.skills.map(skill => skill.level), [3, 3, 3, 3]);

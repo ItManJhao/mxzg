@@ -3,7 +3,7 @@ export const VipEvent = {
     Updated: "vip.updated",
 } as const;
 
-declare module "../../../framework/EventDispatcher" {
+declare module "../../../kernel/framework/GlobalEvent" {
     interface EventPayloads {
         [VipEvent.Updated]: undefined;
     }

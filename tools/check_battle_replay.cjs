@@ -5,7 +5,7 @@ const assert = require("node:assert/strict");
 const root = path.resolve(__dirname, "..");
 const { resolveBundleFile } = require("./bundle-paths.cjs");
 const esbuild = require(path.join(root, "client/node_modules/esbuild"));
-const source = fs.readFileSync(path.join(root, "client/assets/scripts/platform/GameProtocol.generated.ts"), "utf8");
+const source = fs.readFileSync(path.join(root, "client/assets/scripts/game/protocol/GameProtocol.generated.ts"), "utf8");
 const code = esbuild.transformSync(source, { loader: "ts", format: "cjs" }).code;
 const generated = { exports: {} };
 new Function("module", "exports", "require", code)(generated, generated.exports, require);

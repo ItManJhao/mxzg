@@ -5,8 +5,8 @@
 import type { RoleProfile } from "../account/data/AccountModelData";
 import type { BattlePreviewResult } from "../battle/data/BattleModelData";
 import { EventKeyboard, input, Input, KeyCode } from "cc";
-import type { BaseView } from "../../framework/ui/BaseView";
-import { OpenCancelled, UIManager } from "../../framework/ui/UIManager";
+import type { BaseView } from "../../kernel/framework/ui/BaseView";
+import { OpenCancelled, GlobalUI } from "../../kernel/framework/ui/GlobalUI";
 import type { AccountOperations } from "../account/AccountOperations";
 import type { AccountController } from "../account/AccountController";
 import { BattlePreviewController } from "../battle/BattlePreviewController";
@@ -90,7 +90,7 @@ export class GmPreviewMenu {
 
     /** 总菜单及其子窗共享一组打开状态，保证两个入口不会并发创建同一窗口。 */
     private hasOpenWindows(): boolean {
-        const ui = UIManager.instance;
+        const ui = GlobalUI.instance;
         return this.opening || ui.isOpen("gm") || ui.isOpen("gm-grant") || ui.isOpen("gm-battle") || ui.isOpen("gm-tools");
     }
 
@@ -119,15 +119,15 @@ export class GmPreviewMenu {
                 openLineupBattle: (mission, stillOpen) => this.openBattle(mission, generation, stillOpen),
                 openSkillAudit: this.showSkills ? () => this.openSkills(generation) : undefined,
             };
-            const ui = UIManager.instance;
+            const ui = GlobalUI.instance;
             if (owner) {
                 await ui.openChild(owner, GmView, args);
             } else {
                 await ui.open(GmView, args);
             }
         } catch (error) {
-            if (generation === this.generation && !UIManager.isOpenCancelled(error) && !UIManager.isFailureReported(error)) {
-                UIManager.instance.toast("GM 打开失败：" + String(error));
+            if (generation === this.generation && !GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) {
+                GlobalUI.instance.toast("GM 打开失败：" + String(error));
             }
         } finally {
             if (generation === this.generation) {
@@ -142,7 +142,7 @@ export class GmPreviewMenu {
         if (!canOpen()) {
             throw new OpenCancelled();
         }
-        UIManager.instance.toast("正在读取保存阵容，仅试战、不发奖…");
+        GlobalUI.instance.toast("正在读取保存阵容，仅试战、不发奖…");
         const result = await this.battle.preview(mission);
         if (!result || !canOpen()) {
             throw new OpenCancelled();
@@ -156,7 +156,7 @@ export class GmPreviewMenu {
     /** 技能目录成功后关闭 GM；用户中途关闭总菜单时收回这次尚未展示的技能目录。 */
     private async openSkills(generation: number): Promise<void> {
         const showSkills = this.showSkills;
-        if (!showSkills || generation !== this.generation || !UIManager.instance.isOpen("gm")) {
+        if (!showSkills || generation !== this.generation || !GlobalUI.instance.isOpen("gm")) {
             throw new OpenCancelled();
         }
         this.openingSkills = true;
@@ -170,8 +170,8 @@ export class GmPreviewMenu {
         if (generation !== this.generation) {
             throw new OpenCancelled();
         }
-        if (!UIManager.instance.isOpen("gm")) {
-            UIManager.instance.closeById("skill-audit");
+        if (!GlobalUI.instance.isOpen("gm")) {
+            GlobalUI.instance.closeById("skill-audit");
             throw new OpenCancelled();
         }
         this.closeWindows();
@@ -181,7 +181,7 @@ export class GmPreviewMenu {
     private closeWindows(): void {
         this.generation++;
         this.opening = false;
-        const ui = UIManager.instance;
+        const ui = GlobalUI.instance;
         if (this.openingSkills) {
             this.openingSkills = false;
             ui.closeById("skill-audit");

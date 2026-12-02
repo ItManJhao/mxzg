@@ -4,12 +4,12 @@
 import { chapterIdleIncomeIds, type ChapterBackgroundPlan } from "../data/BattleUtilityData";
 import type { IIdleChestAnimation } from "../data/BattleViewData";
 import { _decorator, AudioClip, AudioSource, Button, Label, Node, Sprite, SpriteFrame, Tween, UIOpacity, UITransform, sp, tween } from "cc";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { RedDotBinding } from "../../../framework/ui/RedDotBinding";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { RedDotBinding } from "../../../kernel/framework/ui/RedDotBinding";
 import { MainChapterController } from "../MainChapterController";
 import { MainChapterSession } from "../MainChapterSession";
 import { MainChapterModel } from "../MainChapterModel";
@@ -21,9 +21,9 @@ import { MainChapterIdleDisplay } from "./MainChapterIdleDisplay";
 import { HeroRosterModel } from "../../hero/HeroRosterModel";
 import { FormationView } from "../../hero/ui/FormationView";
 import { GameRedDotKey } from "../../common/utils/GameRedDotKey";
-import { AudioPreferences } from "../../../config/AudioPreferences";
-import { GameLog } from "../../../core/GameLog";
-import { ServerClock } from "../../../core/ServerClock";
+import { AudioPreferences } from "../../../game/config/AudioPreferences";
+import { GlobalLog } from "../../../kernel/core/GlobalLog";
+import { GlobalClock } from "../../../kernel/core/GlobalClock";
 import { IdleChestUtils } from "../utils/IdleChestUtils";
 import { BattleSpineService } from "./BattleSpineService";
 import { MainChapterIdleResources } from "./MainChapterIdleResources";
@@ -33,9 +33,9 @@ import { ChapterClearRewardView } from "./ChapterClearRewardView";
 import { ChapterRewardInfoView } from "./ChapterRewardInfoView";
 import { MainChapterQuickBattleView } from "./MainChapterQuickBattleView";
 import { PREVIEW } from "cc/env";
-import { ResourceAssetsUtils } from "../../../framework/assets/ResourceAssetsUtils";
-import type { AssetScope } from "../../../framework/assets/ResourceAssetsUtils";
-import { GameConfig } from "../../../config/GameConfig";
+import { ResourceAssetsUtils } from "../../../kernel/framework/assets/ResourceAssetsUtils";
+import type { IAssetScope } from "../../../kernel/framework/assets/ResourceAssetsUtils";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
 import { ChapterBackgroundUtils } from "../utils/ChapterBackgroundUtils";
 import { ChapterRewardInfoUtils } from "../utils/ChapterRewardInfoUtils";
 import { MainChapterEvent } from "../utils/MainChapterEvent";
@@ -158,9 +158,9 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
     /** 本页背景切换代次；新地图和关闭时递增，迟到图片不能覆盖当前地图。 */
     private backgroundEpoch = 0;
     /** 当前四张显示节点共用的图片作用域，切换全部成功后才撤回旧图持有。 */
-    private backgroundScope: AssetScope | null = null;
+    private backgroundScope: IAssetScope | null = null;
     /** 正在准备的候选图片作用域；被新地图替代或关页时立即释放，不另造资源池。 */
-    private pendingBackgroundScope: AssetScope | null = null;
+    private pendingBackgroundScope: IAssetScope | null = null;
 
     /** 绑定主线入口、收益提示和适配，有红点挂点时订阅，首次进入转交待结算恢复。 */
     public onOpen(args?: MainChapterOpenArgs): void {
@@ -187,20 +187,20 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
             this.heroTalk = new MainChapterHeroTalk(talkTemplate, this.battleHost,
                 () => MainChapterSession.current?.currentRole?.level ?? 0);
         }
-        this.ownListener(UIManager.instance.setResidentHost("main-chapter-field",
+        this.ownListener(GlobalUI.instance.setResidentHost("main-chapter-field",
             () => !this.closed && this.battleHost?.isValid ? this.battleHost : null));
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fitViewport()));
         this.onClick(this.challengeButton, () => { void this.prepareChallenge(); });
         this.onClick(this.quickBattleButton, () => this.openQuickBattle());
-        this.onClick(this.powerButton, () => UIManager.instance.toast("战力提升建议尚未恢复"));
+        this.onClick(this.powerButton, () => GlobalUI.instance.toast("战力提升建议尚未恢复"));
         this.onClick(this.idleClaimButton, () => this.collectIdleRewards());
         if (!this.rewardInfoButton || !this.clearRewardButton) {
             throw new Error("主线产物说明或通关奖励入口绑定缺失");
         }
         this.onClick(this.rewardInfoButton, () => {
-            void UIManager.instance.openChild(this, ChapterRewardInfoView).catch(error => {
-                if (!this.closed && !UIManager.isOpenCancelled(error) && !UIManager.isFailureReported(error)) {
-                    UIManager.instance.toast("产物说明暂不可用");
+            void GlobalUI.instance.openChild(this, ChapterRewardInfoView).catch(error => {
+                if (!this.closed && !GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) {
+                    GlobalUI.instance.toast("产物说明暂不可用");
                 }
             });
         });
@@ -239,8 +239,8 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
         this.render();
         void MainChapterController.instance.recoverPendingOnEntry().catch(error => {
             if (!this.closed) {
-                GameLog.shared.classified("MODULE", "warn", "MainChapterView", "主线待结算恢复暂停：" + String(error));
-                UIManager.instance.toast("结算待恢复，请点击确认结算重试");
+                GlobalLog.shared.classified("MODULE", "warn", "MainChapterView", "主线待结算恢复暂停：" + String(error));
+                GlobalUI.instance.toast("结算待恢复，请点击确认结算重试");
             }
         });
     }
@@ -248,17 +248,17 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
     /** 从主线或契约任务的跳转打开快速战斗，切页时关闭随附的子窗。 */
     public openQuickBattle(): void {
         if (!this.closed && !this.playing) {
-            void UIManager.instance.openChild(this, MainChapterQuickBattleView)
-                .catch(() => { /* 由 UIManager 统一处理开窗失败。 */ });
+            void GlobalUI.instance.openChild(this, MainChapterQuickBattleView)
+                .catch(() => { /* 由 GlobalUI 统一处理开窗失败。 */ });
         }
     }
 
     /** 只读列表直接由父页打开，切页或账号失效时一并关闭。 */
     private openClearRewards(): void {
         if (!this.closed && !this.playing) {
-            void UIManager.instance.openChild(this, ChapterClearRewardView).catch(error => {
-                if (!this.closed && !UIManager.isOpenCancelled(error) && !UIManager.isFailureReported(error)) {
-                    UIManager.instance.toast("通关奖励暂不可用");
+            void GlobalUI.instance.openChild(this, ChapterClearRewardView).catch(error => {
+                if (!this.closed && !GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) {
+                    GlobalUI.instance.toast("通关奖励暂不可用");
                 }
             });
         }
@@ -271,7 +271,7 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
         }
         const session = MainChapterSession.current;
         if (!session) {
-            UIManager.instance.toast("挂机领取正在准备，请稍后重试");
+            GlobalUI.instance.toast("挂机领取正在准备，请稍后重试");
             return;
         }
         void session.idleClaim.begin(this.idleCollectionToken);
@@ -289,15 +289,15 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
             return;
         }
         if (model.state.challengeLimit === undefined) {
-            UIManager.instance.toast("挑战范围尚未同步");
+            GlobalUI.instance.toast("挑战范围尚未同步");
             return;
         }
         if (this.isChapterRangeComplete()) {
-            UIManager.instance.toast("当前开放的" + model.state.challengeLimit + "关已全部通关");
+            GlobalUI.instance.toast("当前开放的" + model.state.challengeLimit + "关已全部通关");
             return;
         }
         try {
-            await UIManager.instance.openChild(this, FormationView, {
+            await GlobalUI.instance.openChild(this, FormationView, {
                 closeAfterSave: true,
                 complete: (confirmed: boolean) => {
                     if (confirmed && !this.closed) {
@@ -306,8 +306,8 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
                 },
             });
         } catch (error) {
-            if (!this.closed && !UIManager.isOpenCancelled(error) && !UIManager.isFailureReported(error)) {
-                UIManager.instance.toast(String(error));
+            if (!this.closed && !GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) {
+                GlobalUI.instance.toast(String(error));
             }
         }
     }
@@ -342,7 +342,7 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
                 }
             }
         } catch (error) {
-            if (!this.closed && !UIManager.isOpenCancelled(error) && !UIManager.isFailureReported(error)) UIManager.instance.toast(String(error));
+            if (!this.closed && !GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) GlobalUI.instance.toast(String(error));
         }
     }
 
@@ -361,8 +361,8 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
                 : await MainChapterController.instance.replay(battleId);
             if (this.closed || !report) return;
             // 战场在主页内部播放，底部面板与共享导航继续显示。
-            this.stopReplay = () => UIManager.instance.closeById("main-chapter-battle");
-            await UIManager.instance.openById("main-chapter-battle", { report, settlementOnly, onClosed: (firstClearStage?: number) => {
+            this.stopReplay = () => GlobalUI.instance.closeById("main-chapter-battle");
+            await GlobalUI.instance.openById("main-chapter-battle", { report, settlementOnly, onClosed: (firstClearStage?: number) => {
                 this.stopReplay = null;
                 this.playing = false;
                 if (!this.closed) {
@@ -376,7 +376,7 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
             }});
         } catch (error) {
             this.stopReplay = null;
-            if (!this.closed && !UIManager.isOpenCancelled(error) && !UIManager.isFailureReported(error)) UIManager.instance.toast("战报恢复失败：" + String(error));
+            if (!this.closed && !GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) GlobalUI.instance.toast("战报恢复失败：" + String(error));
         } finally {
             if (!this.stopReplay) {
                 this.playing = false;
@@ -387,7 +387,7 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
 
     /** 每半秒等候升级窗关闭，匹配本次首通的最新收益快照后播放 4.5 秒淡入淡出。 */
     private showPendingIdleIncome = (): void => {
-        const windows = UIManager.instance;
+        const windows = GlobalUI.instance;
         if (this.closed || this.playing || windows.isOpen("role-upgrade") || windows.isOpen("chapter-end")) {
             return;
         }
@@ -400,7 +400,7 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
         }
         try {
             const comparison = ChapterRewardInfoUtils.idleIncomeComparison(
-                GameConfig.instance.getFileByPath("config/chapterreward"), stage, model.idle,
+                ProjectConfigStore.instance.getFileByPath("config/chapterreward"), stage, model.idle,
             );
             if (!comparison) {
                 return;
@@ -415,7 +415,7 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
             tween(opacity).to(1, { opacity: 255 }, { easing: "expoOut" }).delay(0.5)
                 .to(3, { opacity: 0 }).call(() => { opacity.node.active = false; }).start();
         } catch (error) {
-            GameLog.shared.warnOnce("MODULE", "MainChapterView", "chapter-idle-income:" + stage, String(error));
+            GlobalLog.shared.warnOnce("MODULE", "MainChapterView", "chapter-idle-income:" + stage, String(error));
         }
     };
 
@@ -454,7 +454,7 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
         if (model.busy) {
             this.lastResultMessage = "";
         } else if (model.message && model.message !== this.lastResultMessage) {
-            UIManager.instance.toast(model.message);
+            GlobalUI.instance.toast(model.message);
             this.lastResultMessage = model.message;
         }
         const settlementPending = !!model.settlement && (!model.settlement.presented || model.settlement.feedbackReady);
@@ -501,7 +501,7 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
         if (!this.idleTimeLabel) {
             return;
         }
-        const now = state ? ServerClock.instance.nowSeconds() : null;
+        const now = state ? GlobalClock.instance.nowSeconds() : null;
         if (state && now !== null) {
             const seconds = IdleChestUtils.elapsed(now, state.startedAt, state.maxSeconds);
             if (!this.idleChest?.collecting) {
@@ -589,7 +589,7 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
     /** 公共时钟就绪后，允许 Creator 演示入口按指定档位播放宝箱并记录显示时间。 */
     public previewIdleChest(stage: number): boolean {
         const state = MainChapterModel.instance.idle;
-        const now = ServerClock.instance.nowSeconds();
+        const now = GlobalClock.instance.nowSeconds();
         if (!PREVIEW || this.closed || this.playing || !state || now === null) {
             return false;
         }
@@ -597,7 +597,7 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
         if (played) {
             this.playChestClick();
             const seconds = IdleChestUtils.elapsed(now, state.startedAt, state.maxSeconds);
-            GameLog.shared.classified("DEV", "info", "IdleChestPreview", JSON.stringify({
+            GlobalLog.shared.classified("DEV", "info", "IdleChestPreview", JSON.stringify({
                 stage, collect: IdleChestUtils.collectAnimation(stage), queued: "normal-0",
                 queuedDelaySeconds: 1.5, displayGuardSeconds: 2,
                 claimWaitSeconds: IdleChestUtils.claimWaitSeconds(seconds, state.frequency, state.maxSeconds),
@@ -615,7 +615,7 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
                 return;
             }
             if (error || !asset) {
-                GameLog.shared.warnOnce("MODULE", "MainChapterView", "idle-chest-click-audio", "挂机收取点击音暂不可用");
+                GlobalLog.shared.warnOnce("MODULE", "MainChapterView", "idle-chest-click-audio", "挂机收取点击音暂不可用");
                 return;
             }
             this.chestAudio = this.node.getComponent(AudioSource) || this.node.addComponent(AudioSource);
@@ -649,7 +649,7 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
             this.idleDisplay = display;
         }).catch(error => {
             if (!this.closed && epoch === this.idleDisplayEpoch) {
-                GameLog.shared.classified("MODULE", "warn", "MainChapter", "挂机显示加载失败：" + String(error));
+                GlobalLog.shared.classified("MODULE", "warn", "MainChapter", "挂机显示加载失败：" + String(error));
             }
         });
     }
@@ -700,7 +700,7 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
             }
         } catch (error) {
             if (!this.closed && epoch === this.idleDisplayEpoch) {
-                GameLog.shared.classified("MODULE", "warn", "MainChapter", "挂机遇敌暂不可用：" + String(error));
+                GlobalLog.shared.classified("MODULE", "warn", "MainChapter", "挂机遇敌暂不可用：" + String(error));
                 this.finishIdleEncounter();
             }
         }
@@ -747,10 +747,10 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
     private refreshChapterBackground(): void {
         let plan: ChapterBackgroundPlan;
         try {
-            plan = ChapterBackgroundUtils.resolve(GameConfig.instance.getFileByPath("config/chapterreward"),
+            plan = ChapterBackgroundUtils.resolve(ProjectConfigStore.instance.getFileByPath("config/chapterreward"),
                 MainChapterModel.instance.state, this.playing);
         } catch (error) {
-            GameLog.shared.warnOnce("MODULE", "MainChapterView", "chapter-background-config", String(error));
+            GlobalLog.shared.warnOnce("MODULE", "MainChapterView", "chapter-background-config", String(error));
             return;
         }
         if (plan.key === this.backgroundKey) {
@@ -796,9 +796,9 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
             if (this.pendingBackgroundScope === scope) {
                 this.pendingBackgroundScope = null;
             }
-            GameLog.shared.warnOnce("MODULE", "MainChapterView", "chapter-background:" + target.key,
+            GlobalLog.shared.warnOnce("MODULE", "MainChapterView", "chapter-background:" + target.key,
                 "主线背景未切换：" + target.background + "；" + String(error));
-            UIManager.instance.toast("主线背景加载失败，请重新打开战斗界面");
+            GlobalUI.instance.toast("主线背景加载失败，请重新打开战斗界面");
         });
     }
 

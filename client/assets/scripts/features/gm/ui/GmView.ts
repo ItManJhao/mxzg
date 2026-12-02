@@ -1,14 +1,14 @@
 /**
  * 开发 GM 总入口：从完整 Prefab 打开资产发放、技能与阵容试战、角色与时间窗口。
- * 子窗复用应用提供的唯一控制器，模态由 UIManager 共享；关窗取消迟到的子窗加载。
+ * 子窗复用应用提供的唯一控制器，模态由 GlobalUI 共享；关窗取消迟到的子窗加载。
  */
 import {_decorator, Button, Label} from "cc";
-import {ErrorUtils} from "../../../core/ErrorUtils";
-import {BaseView} from "../../../framework/ui/BaseView";
-import {UILayer} from "../../../framework/ui/UILayer";
-import {UIManager} from "../../../framework/ui/UIManager";
-import {UIRegistry} from "../../../framework/ui/UIRegistry";
-import {ViewportLayoutUtils} from "../../../framework/ui/ViewportLayoutUtils";
+import {GlobalErrorUtils} from "../../../kernel/core/GlobalErrorUtils";
+import {BaseView} from "../../../kernel/framework/ui/BaseView";
+import {UILayer} from "../../../kernel/framework/ui/UILayer";
+import {GlobalUI} from "../../../kernel/framework/ui/GlobalUI";
+import {UIRegistry} from "../../../kernel/framework/ui/UIRegistry";
+import {ViewportLayoutUtils} from "../../../kernel/framework/ui/ViewportLayoutUtils";
 import {GmOpenArgs} from "../data/GmViewArgs";
 import {GmGrantView} from "./GmGrantView";
 import {GmBattleView} from "./GmBattleView";
@@ -78,13 +78,13 @@ export class GmView extends BaseView<GmOpenArgs> {
         this.openingChild = true;
         this.refreshButtons();
         try {
-            await UIManager.instance.open(GmToolsView, {
+            await GlobalUI.instance.open(GmToolsView, {
                 controller: args.controller,
                 nickname: args.nickname,
                 readRoleLevel: args.readRoleLevel,
             });
         } catch (_error) {
-            // UIManager 负责开窗失败的统一提示。
+            // GlobalUI 负责开窗失败的统一提示。
         } finally {
             this.finishChildOpening(args);
         }
@@ -102,12 +102,12 @@ export class GmView extends BaseView<GmOpenArgs> {
         } catch (error) {
             if (!this.closed && this.args === args) {
                 this.message!.string = "服务端 GM 状态暂不可用，请重新打开检查。";
-                UIManager.instance.toast("GM 状态检查失败：" + ErrorUtils.messageOf(error));
+                GlobalUI.instance.toast("GM 状态检查失败：" + GlobalErrorUtils.messageOf(error));
             }
         }
     }
 
-    /** 按固定类别打开独立发放窗，实际加载失败已由 UIManager 报告，不重复飘字。 */
+    /** 按固定类别打开独立发放窗，实际加载失败已由 GlobalUI 报告，不重复飘字。 */
     private async openGrant(kind: "hero" | "item"): Promise<void> {
         const args = this.args;
         if (this.closed || this.openingChild || !args) {
@@ -116,14 +116,14 @@ export class GmView extends BaseView<GmOpenArgs> {
         this.openingChild = true;
         this.refreshButtons();
         try {
-            await UIManager.instance.open(GmGrantView, {
+            await GlobalUI.instance.open(GmGrantView, {
                 controller: args.controller,
                 roleId: args.roleId,
                 nickname: args.nickname,
                 kind,
             });
         } catch (_error) {
-            // UIManager 已报告实际加载失败；取消打开不提示。
+            // GlobalUI 已报告实际加载失败；取消打开不提示。
         } finally {
             this.finishChildOpening(args);
         }
@@ -140,9 +140,9 @@ export class GmView extends BaseView<GmOpenArgs> {
         try {
             await args.openSkillAudit();
         } catch (error) {
-            if (!this.closed && this.args === args && !UIManager.isOpenCancelled(error)
-                && !UIManager.isFailureReported(error)) {
-                UIManager.instance.toast("技能测试没有打开：" + ErrorUtils.messageOf(error));
+            if (!this.closed && this.args === args && !GlobalUI.isOpenCancelled(error)
+                && !GlobalUI.isFailureReported(error)) {
+                GlobalUI.instance.toast("技能测试没有打开：" + GlobalErrorUtils.messageOf(error));
             }
         } finally {
             this.finishChildOpening(args);
@@ -158,12 +158,12 @@ export class GmView extends BaseView<GmOpenArgs> {
         this.openingChild = true;
         this.refreshButtons();
         try {
-            await UIManager.instance.open(GmBattleView, {
+            await GlobalUI.instance.open(GmBattleView, {
                 nickname: args.nickname,
                 openLineupBattle: args.openLineupBattle,
             });
         } catch (_error) {
-            // 窗口加载失败由 UIManager 统一提示，菜单保留重试入口。
+            // 窗口加载失败由 GlobalUI 统一提示，菜单保留重试入口。
         } finally {
             this.finishChildOpening(args);
         }
@@ -204,9 +204,9 @@ export class GmView extends BaseView<GmOpenArgs> {
         this.openingChild = false;
         this.releaseBindings();
         this.args = undefined;
-        UIManager.instance.closeById("gm-grant");
-        UIManager.instance.closeById("gm-battle");
-        UIManager.instance.closeById("gm-tools");
+        GlobalUI.instance.closeById("gm-grant");
+        GlobalUI.instance.closeById("gm-battle");
+        GlobalUI.instance.closeById("gm-tools");
     }
 
     /** 解除本次登记的监听，不影响其他窗口。 */

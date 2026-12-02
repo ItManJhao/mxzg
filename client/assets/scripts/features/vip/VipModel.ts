@@ -1,5 +1,5 @@
 /** 契约任务模块的唯一数据。保存当前角色的权威快照，供 VIP 页面和底栏红点读取。 */
-import { BaseModel } from "../../framework/BaseModel";
+import { BaseModel } from "../../kernel/framework/BaseModel";
 import type { VipState } from "./data/VipData";
 
 export class VipModel extends BaseModel {

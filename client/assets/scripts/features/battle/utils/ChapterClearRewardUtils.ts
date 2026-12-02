@@ -5,8 +5,8 @@ import type {
     ChapterClearRewardRow,
     ChapterClearRewardStatus,
 } from "../data/BattleUtilityData";
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig } from "../../../config/GConfig";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
 import type { MainChapterFirstRewardProgress } from "../data/MainChapterFirstRewardData";
 
 export class ChapterClearRewardUtils {
@@ -100,8 +100,8 @@ export class ChapterClearRewardUtils {
     }
 
     /** 读取此窗口装备图标的金星数；当前奖励目录只含一至四星，缺行或超出金星组时隐藏。 */
-    public static equipmentStars(itemId: number, config = GameConfig.instance): number {
-        const stars = config.getConfig(GConfig.EquipmentType, itemId)?.star ?? 0;
+    public static equipmentStars(itemId: number, config = ProjectConfigStore.instance): number {
+        const stars = config.getConfig(GlobalConfig.EquipmentType, itemId)?.star ?? 0;
         return Number.isSafeInteger(stars) && stars > 0 && stars <= 5 ? stars : 0;
     }
 

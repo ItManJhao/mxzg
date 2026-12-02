@@ -3,7 +3,7 @@ export const RankingEvent = {
     Updated: "ranking.updated",
 } as const;
 
-declare module "../../../framework/EventDispatcher" {
+declare module "../../../kernel/framework/GlobalEvent" {
     interface EventPayloads {
         [RankingEvent.Updated]: undefined;
     }

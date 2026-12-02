@@ -1,6 +1,6 @@
 /** 出阵元素专项：用实际配置验证克制方向、光环门槛、加成叠加和草稿边界。 */
 import { strict as assert } from "node:assert";
-import { GameConfig } from "../assets/scripts/config/GameConfig";
+import { ProjectConfigStore } from "../assets/scripts/game/config/ProjectConfigStore";
 import type { FormationState } from "../assets/scripts/features/hero/data/FormationData";
 import { FormationElementUtils } from "../assets/scripts/features/hero/utils/FormationElementUtils";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
@@ -30,7 +30,7 @@ function draft(templateIds: readonly number[], positions: readonly number[] = OR
 
 /** 对照旧表核对克制和每组最高命中档，随后模拟用户编辑草稿。 */
 async function main(): Promise<void> {
-    const config = await ConfigFixtureUtils.installReal(new GameConfig());
+    const config = await ConfigFixtureUtils.installReal(new ProjectConfigStore());
     const project = (state: FormationState) => FormationElementUtils.forDraft(state, config);
     const empty = project(draft([]));
     assert.equal(empty.icon, "10000", "空队伍使用旧版无光环图标");

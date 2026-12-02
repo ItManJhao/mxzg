@@ -2,14 +2,14 @@
  * 彩虹圣殿协议入口。通过认证通道请求同服状态、独立阵容与战报，
  * 将匹配回执交唯一模型，断线按原请求编号补读且不重复挑战。
  */
-import { RequestIdUtils } from "../../core/RequestIdUtils";
-import { BaseController } from "../../framework/BaseController";
-import { SerialRequestGate } from "../../framework/SerialRequestGate";
-import { UIManager } from "../../framework/ui/UIManager";
-import { SocketFailure } from "../../platform/GameSocketClient";
+import { RequestIdUtils } from "../../kernel/core/RequestIdUtils";
+import { BaseController } from "../../kernel/framework/BaseController";
+import { SerialRequestGate } from "../../kernel/framework/SerialRequestGate";
+import { GlobalUI } from "../../kernel/framework/ui/GlobalUI";
+import { SocketFailure } from "../../kernel/network/GlobalSocket";
 import { Protocol, type AuthenticatedGameProtocol, type ProtocolName, type RainbowChallengeRequest,
-    type RainbowHistory, type RainbowLineup, type RainbowSettlement, type RainbowState } from "../../platform/Protocol";
-import { ProtocolRouter } from "../../platform/ProtocolRouter";
+    type RainbowHistory, type RainbowLineup, type RainbowSettlement, type RainbowState } from "../../game/protocol/Protocol";
+import { ProtocolRouter } from "../../game/protocol/ProtocolRouter";
 import type { AccountOperations } from "../account/AccountOperations";
 import { BattleReplayUtils } from "../battle/utils/BattleReplayUtils";
 import type { FormationSaveRequest } from "../hero/data/FormationData";
@@ -232,7 +232,7 @@ export class RainbowController extends BaseController {
             }
         }
         if (this.visible) {
-            UIManager.instance.toast(error instanceof Error ? error.message : "彩虹圣殿请求失败");
+            GlobalUI.instance.toast(error instanceof Error ? error.message : "彩虹圣殿请求失败");
         }
     }
 
@@ -246,7 +246,7 @@ export class RainbowController extends BaseController {
             return;
         }
         if (this.visible) {
-            UIManager.instance.toast(error instanceof Error ? error.message : "彩虹圣殿记录读取失败");
+            GlobalUI.instance.toast(error instanceof Error ? error.message : "彩虹圣殿记录读取失败");
         }
     }
 }

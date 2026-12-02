@@ -1,5 +1,5 @@
 /** 界面参数与展示数据，供模块逻辑和装配入口共享。 */
-import type { GateSnapshot } from "../../../config/CityNavigationUtils";
+import type { GateSnapshot } from "../../../game/config/CityNavigationUtils";
 
 export interface TabState {
     /** 对应 CITY_BAR 的导航标识。 */

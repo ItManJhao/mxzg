@@ -2,7 +2,7 @@
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { Button, Node } from "cc";
-import { GameConfig } from "../assets/scripts/config/GameConfig";
+import { ProjectConfigStore } from "../assets/scripts/game/config/ProjectConfigStore";
 import { MainChapterModel } from "../assets/scripts/features/battle/MainChapterModel";
 import { ChapterClearRewardCell } from "../assets/scripts/features/battle/ui/ChapterClearRewardCell";
 import { ChapterClearRewardUtils } from "../assets/scripts/features/battle/utils/ChapterClearRewardUtils";
@@ -19,7 +19,7 @@ function state(maxCleared: number, claimedChapters: number[], eligibleChapters: 
 
 /** 用真实配置校验进度、领取文案、装备金星及开发回退关卡后的已领展示。 */
 async function verifyList(): Promise<void> {
-    const config = await ConfigFixtureUtils.installReal(new GameConfig());
+    const config = await ConfigFixtureUtils.installReal(new ProjectConfigStore());
     const entries = ChapterClearRewardUtils.config(config.getFileByPath("config/firstrewardchapter"));
     assert.deepEqual(entries.slice(0, 5).map(row => row.chapter), [1, 5, 10, 15, 20]);
     assert.deepEqual(entries[0].items, [{ itemId: 1001001, quantity: 1 }, { itemId: 1002001, quantity: 1 }]);

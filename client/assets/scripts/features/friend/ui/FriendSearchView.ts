@@ -1,9 +1,9 @@
 /** 好友搜索子窗。输入和虚拟列表由静态预制体提供，查询和申请交给好友控制器。 */
 import { _decorator, Button, EditBox, Label, Node, UITransform } from "cc";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { FriendController } from "../FriendController";
 import { FriendModel } from "../FriendModel";
 import type { FriendAction, FriendEntry } from "../data/FriendData";

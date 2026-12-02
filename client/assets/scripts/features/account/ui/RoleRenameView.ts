@@ -3,14 +3,14 @@
  * 将玩家确认的名字与支付类型交给 RoleController，昵称随服务器快照更新。
  */
 import { _decorator, Button, EditBox, Label, Node, UITransform } from "cc";
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig } from "../../../config/GConfig";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
-import { ResManager } from "../../../framework/assets/ResManager";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
+import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { BagModel } from "../../bag/BagModel";
 import { BagEvent } from "../../bag/utils/BagEvent";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
@@ -71,7 +71,7 @@ export class RoleRenameView extends BaseView<RoleRenameArgs> {
         const close = this.closeButton.node;
         this.onClick(confirm, this.submit);
         this.onClick(close, this.close);
-        const events = EventDispatcher.instance;
+        const events = GlobalEvent.instance;
         this.ownListener(events.on(BagEvent.BagUpdate, this, this.renderCost));
         this.ownListener(events.on(RoleProfileEvent.Renamed, this, this.finish));
         this.bindPanelScale(this.panel!, 0.94, 0.9);
@@ -87,7 +87,7 @@ export class RoleRenameView extends BaseView<RoleRenameArgs> {
 
     /** 读取同源 system 配置的单条费用，缺失时阻止提交，避免显示错误价格。 */
     private readCost(key: string, paymentType: 1 | 2): RenameCost {
-        const table = GameConfig.instance.getFileByPath("config/system") as
+        const table = ProjectConfigStore.instance.getFileByPath("config/system") as
             { readonly rows: readonly { readonly key: string; readonly value: unknown }[] };
         const value = table.rows.find(row => row.key === key)?.value;
         if (typeof value !== "string") {
@@ -108,10 +108,10 @@ export class RoleRenameView extends BaseView<RoleRenameArgs> {
             ? card
             : this.readCost("nick_change_cost", 1);
         this.cost = cost;
-        const item = GameConfig.instance.requireConfig(GConfig.Item, cost.item_type);
+        const item = ProjectConfigStore.instance.requireConfig(GlobalConfig.Item, cost.item_type);
         const icon = BagItemCatalog.iconSource(item);
         if (icon) {
-            ResManager.setSprite(this.costIcon!, icon, () => this.cost === cost);
+            GlobalRes.setSprite(this.costIcon!, icon, () => this.cost === cost);
         }
         this.costLabel!.string = (cost.paymentType === 2 ? "改名卡" : "钻石") + " ×" + cost.item_num;
     }
@@ -123,11 +123,11 @@ export class RoleRenameView extends BaseView<RoleRenameArgs> {
         }
         const nickname = this.input!.string.trim();
         if (!nickname) {
-            UIManager.instance.toast("请输入新名字");
+            GlobalUI.instance.toast("请输入新名字");
             return;
         }
         if (nickname === this.args.model.snapshot.role?.nickname) {
-            UIManager.instance.toast("新名字与当前名字相同");
+            GlobalUI.instance.toast("新名字与当前名字相同");
             return;
         }
         this.submitting = true;

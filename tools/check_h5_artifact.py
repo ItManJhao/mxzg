@@ -46,8 +46,8 @@ def validate_build(directory):
     if len(files) != 1:
         raise ValueError("Expected one build settings JSON")
     settings = json.loads(files[0].read_text(encoding="utf-8-sig"))
-    if settings.get("launch", {}).get("launchScene") != "db://assets/scenes/Remake.scene":
-        raise ValueError("Entry scene must be Remake.scene")
+    if settings.get("launch", {}).get("launchScene") != "db://assets/scenes/MainScene.scene":
+        raise ValueError("Entry scene must be MainScene.scene")
     assets = settings.get("assets", {})
     bundles = assets.get("projectBundles", [])
     if not isinstance(bundles, list) or not {"main", "bootstrap"}.issubset(bundles):

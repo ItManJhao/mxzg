@@ -1,13 +1,13 @@
 /** 英雄装备选择窗，显示当前部位已穿装备及背包中的候选。按钮只交付装备指令，库存由统一快照刷新。 */
 import type { WearCandidate } from "../data/HeroUtilityData";
 import { _decorator, Button, Label, Node, UITransform, Widget } from "cc";
-import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
-import { ResManager } from "../../../framework/assets/ResManager";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
+import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { BagModel } from "../../bag/BagModel";
 import { BagEvent } from "../../bag/utils/BagEvent";
 import { EquipmentDetailUtils } from "../../bag/utils/EquipmentDetailUtils";
@@ -76,12 +76,12 @@ export class HeroEquipmentPickerView extends BaseView<PickerArgs> {
             if (close.isValid) {
                 close.off(Button.EventType.CLICK, this.close, this);
             }
-            EventDispatcher.instance.offTarget(this);
+            GlobalEvent.instance.offTarget(this);
         });
         this.bindPanelScale(this.panel!, 0.94, 0.9);
-        EventDispatcher.instance.on(BagEvent.BagUpdate, this, this.refreshFromAssets);
-        EventDispatcher.instance.on(HeroRosterEvent.Updated, this, this.refreshFromAssets);
-        EventDispatcher.instance.on(HeroEvent.EquipmentUpdated, this, this.onEquipmentChanged);
+        GlobalEvent.instance.on(BagEvent.BagUpdate, this, this.refreshFromAssets);
+        GlobalEvent.instance.on(HeroRosterEvent.Updated, this, this.refreshFromAssets);
+        GlobalEvent.instance.on(HeroEvent.EquipmentUpdated, this, this.onEquipmentChanged);
         this.refresh();
         this.list.toStart();
     }
@@ -142,8 +142,8 @@ export class HeroEquipmentPickerView extends BaseView<PickerArgs> {
         attrs.string = detail?.attributes.map(attr => `${attr.name} +${attr.value}`).join("  ") ?? "";
         button.interactable = !!detail && !HeroEquipmentController.instance.busy;
         label.string = action;
-        ResManager.setSprite(icon, detail?.icon ?? null);
-        ResManager.setSprite(frame, detail ? GameAssetPathUtils.qualityFrame(detail.rarity) : null);
+        GlobalRes.setSprite(icon, detail?.icon ?? null);
+        GlobalRes.setSprite(frame, detail ? GameAssetPathUtils.qualityFrame(detail.rarity) : null);
     }
 
     /** 列表选择仅提交当前库存记录 ID，由服务端做实际穿戴。 */

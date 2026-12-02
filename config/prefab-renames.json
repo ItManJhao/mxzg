@@ -7,6 +7,15 @@
     "uuid": "bd1203e8-e72a-5d44-bc5c-ab68a868898a"
   },
   {
+    "from": "client/assets/bundles/module/home/prefabs/RemakeHomeView.prefab",
+    "to": "client/assets/bundles/module/home/prefabs/HomeView.prefab",
+    "oldName": "RemakeHomeView",
+    "name": "HomeView",
+    "uuid": "bd1203e8-e72a-5d44-bc5c-ab68a868898a",
+    "serializedClass": "RemakeHomeView",
+    "resolveEvidence": true
+  },
+  {
     "from": "client/assets/bundles/module/login/prefabs/AccountLogin.prefab",
     "to": "client/assets/bundles/module/login/prefabs/AccountLoginView.prefab",
     "oldName": "AccountLogin",

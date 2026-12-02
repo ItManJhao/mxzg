@@ -4,12 +4,12 @@
  */
 import type { QuestViewArgs } from "../assets/scripts/features/quest/data/QuestViewData";
 import { strict as assert } from "node:assert";
-import { HomeFeatureNavigation } from "../assets/scripts/app/remake/HomeFeatureNavigation";
-import { CityNavigationUtils } from "../assets/scripts/config/CityNavigationUtils";
-import type { OpenConditionRow } from "../assets/scripts/config/GConfig";
+import { HomeFeatureNavigation } from "../assets/scripts/game/app/HomeFeatureNavigation";
+import { CityNavigationUtils } from "../assets/scripts/game/config/CityNavigationUtils";
+import type { OpenConditionRow } from "../assets/scripts/game/config/GlobalConfig";
 import { AccountModel } from "../assets/scripts/features/account/AccountModel";
 import { CityMapLayoutUtils } from "../assets/scripts/features/city/utils/CityMapLayoutUtils";
-import { OpenCancelled, UIManager } from "../assets/scripts/framework/ui/UIManager";
+import { OpenCancelled, GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
 
 /** 创建可控Promise，测试只决定真实then/catch何时运行，不伪造导航结果。 */
@@ -69,7 +69,7 @@ function controlledClock() {
     };
 }
 
-/** 页面宿主只提供当前页面和原Promise，不复制UIManager或资源缓存实现。 */
+/** 页面宿主只提供当前页面和原Promise，不复制GlobalUI或资源缓存实现。 */
 function fixture(account?: AccountModel) {
     const state = {
         current: "remake-home", authorized: true, instant: false, backs: 0,
@@ -278,18 +278,18 @@ async function failures(clock: ReturnType<typeof controlledClock>): Promise<void
     failed.flow.dispose();
 
     const report = new Error("框架已反馈的受控错误");
-    const original = UIManager.isFailureReported;
-    UIManager.isFailureReported = error => error === report || original(error);
+    const original = GlobalUI.isFailureReported;
+    GlobalUI.isFailureReported = error => error === report || original(error);
     const reported = fixture();
     try {
         reported.flow.open("bag");
         reported.state.opens[0].job.reject(report);
         await settle();
         clock.advance(1000);
-        assert.deepEqual(reported.messages(), [], "原UIManager报告后不再重复提示");
+        assert.deepEqual(reported.messages(), [], "原GlobalUI报告后不再重复提示");
         assert.equal(clock.pending(), 0);
     } finally {
-        UIManager.isFailureReported = original;
+        GlobalUI.isFailureReported = original;
         reported.flow.dispose();
     }
 }

@@ -2,15 +2,15 @@
  * 每日任务、活跃奖励和成就的协议入口。服务器持有进度和领取状态，
  * 本模块合并任务刷新、接收成就完成事件，并由应用统一管理换号和重连。
  */
-import { ErrorUtils } from "../../core/ErrorUtils";
-import { GameLog } from "../../core/GameLog";
-import { RequestIdUtils } from "../../core/RequestIdUtils";
-import { ServerClock } from "../../core/ServerClock";
-import { BaseController } from "../../framework/BaseController";
-import { SerialRequestGate } from "../../framework/SerialRequestGate";
-import { UIManager } from "../../framework/ui/UIManager";
-import { Protocol, type ProtocolName } from "../../platform/Protocol";
-import { ProtocolRouter } from "../../platform/ProtocolRouter";
+import { GlobalErrorUtils } from "../../kernel/core/GlobalErrorUtils";
+import { GlobalLog } from "../../kernel/core/GlobalLog";
+import { RequestIdUtils } from "../../kernel/core/RequestIdUtils";
+import { GlobalClock } from "../../kernel/core/GlobalClock";
+import { BaseController } from "../../kernel/framework/BaseController";
+import { SerialRequestGate } from "../../kernel/framework/SerialRequestGate";
+import { GlobalUI } from "../../kernel/framework/ui/GlobalUI";
+import { Protocol, type ProtocolName } from "../../game/protocol/Protocol";
+import { ProtocolRouter } from "../../game/protocol/ProtocolRouter";
 import type { AccountOperations } from "../account/AccountOperations";
 import type { RewardNotice } from "../reward/data/RewardNoticeData";
 import { QuestModel } from "./QuestModel";
@@ -158,9 +158,9 @@ export class QuestController extends BaseController {
         }, error => {
             if (this.listRequest.pending === operation) {
                 if (this.visible) {
-                    UIManager.instance.toast(ErrorUtils.messageOf(error));
+                    GlobalUI.instance.toast(GlobalErrorUtils.messageOf(error));
                 } else {
-                    GameLog.shared.classified("MODULE", "warn", "QuestController", ErrorUtils.messageOf(error));
+                    GlobalLog.shared.classified("MODULE", "warn", "QuestController", GlobalErrorUtils.messageOf(error));
                 }
             }
         }).then(finish, finish);
@@ -187,7 +187,7 @@ export class QuestController extends BaseController {
                 }
             }, error => {
                 if (this.claimRequest.pending === requestId) {
-                    UIManager.instance.toast(ErrorUtils.messageOf(error));
+                    GlobalUI.instance.toast(GlobalErrorUtils.messageOf(error));
                     this.dirty = true;
                 }
             });
@@ -206,7 +206,7 @@ export class QuestController extends BaseController {
         QuestModel.instance.update(snapshot);
         this.emit(QuestEvent.Updated, undefined);
         this.clearResetTimer();
-        const now = ServerClock.instance.nowSeconds();
+        const now = GlobalClock.instance.nowSeconds();
         if (this.ready && now !== null && snapshot.resetAt > now) {
             this.resetTimer = setTimeout(() => {
                 this.resetTimer = null;

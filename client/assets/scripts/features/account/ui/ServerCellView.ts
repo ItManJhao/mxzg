@@ -1,7 +1,7 @@
 /** 选服列表格子由 SuperContent 复用，显示区域或服务器的名称、状态和按钮可用性。 */
 import type { GameServer } from "../data/AccountControllerData";
 import { _decorator, Button, Component, Label, Node, UITransform } from "cc";
-import { ResManager } from "../../../framework/assets/ResManager";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 const { ccclass, property } = _decorator;
 @ccclass("ServerCellView")
 export class ServerCellView extends Component {
@@ -60,7 +60,7 @@ export class ServerCellView extends Component {
         if (this.status) {
             this.status.active = !region;
             if (!region) {
-                ResManager.setSprite(this.status, ["login/ui/choose-server_spot-" + (server.enabled ? "normal" : "disabled")]);
+                GlobalRes.setSprite(this.status, ["login/ui/choose-server_spot-" + (server.enabled ? "normal" : "disabled")]);
             }
         }
     }

@@ -2,8 +2,8 @@
  * 公会科技的唯一客户端快照。由 Controller 提交整棵服务端科技树，
  * 钱包和贡献仍由现有统一角色及背包模型负责。
  */
-import { BaseModel } from "../../framework/BaseModel";
-import type { GuildTechnologyState } from "../../platform/Protocol";
+import { BaseModel } from "../../kernel/framework/BaseModel";
+import type { GuildTechnologyState } from "../../game/protocol/Protocol";
 
 export class GuildTechnologyModel extends BaseModel {
     /** 当前登录角色的个人公会科技模型。 */

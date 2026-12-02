@@ -3,8 +3,8 @@
  * 该格只在战报详情使用，状态由冻结对局提供。
  */
 import { _decorator, Component, Sprite } from "cc";
-import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
-import type { GuildWarBattleHero } from "../../../platform/Protocol";
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
+import type { GuildWarBattleHero } from "../../../game/protocol/Protocol";
 import { HeroIconCellView } from "../../hero/ui/HeroIconCellView";
 import { HeroCatalog } from "../../hero/utils/HeroCatalog";
 

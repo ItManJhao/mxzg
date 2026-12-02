@@ -60,7 +60,7 @@
 
 | 能力 | 职责 |
 |---|---|
-| 连接与重新鉴权 | `GameSocketClient` 负责正常重连、前后台和连接代次 |
+| 连接与重新鉴权 | `GlobalSocket` 负责正常重连、前后台和连接代次 |
 | 身份 | `AccountController` 与账号连接通道向当前登录交付响应，退出和换号后撤销旧结果 |
 | 权威角色、背包、主线和阵容 | `AssetStateBinding` 校验并批量提交统一登录首包、重新鉴权首包和 `state.changed`。各 Controller 更新自己的 Model |
 | 主线协议与奖励 | `MainChapterController` 处理挑战、结算、战报、挂机和独立通关奖励。`MainChapterSession` 负责装配，`IdleClaimBinding` 负责宝箱点击和满额确认 |
@@ -69,7 +69,7 @@
 
 开发入口在本机保存登录令牌、有效期和签发区服路由。服务端令牌有效期为一小时。凭证仍有效时，普通重连和冷启动可恢复同一角色。令牌失效后，登录页继续预填最近使用的开发账号，玩家点「开始游戏」重新登录。显式清除本机会话会删除凭证与预填记录。
 
-同一浏览器的标签页共享凭证缓存。旧页被同令牌接管时停止重连并返回登录页，新页可继续使用该凭证。旧凭证过期或被拒时按原令牌清理，已经写入的新凭证继续保留。[会话装配](../client/assets/scripts/app/remake/AccountComposition.ts) · [账号服务](../client/assets/scripts/features/account/AccountController.ts)
+同一浏览器的标签页共享凭证缓存。旧页被同令牌接管时停止重连并返回登录页，新页可继续使用该凭证。旧凭证过期或被拒时按原令牌清理，已经写入的新凭证继续保留。[会话装配](../client/assets/scripts/game/app/AccountComposition.ts) · [账号服务](../client/assets/scripts/features/account/AccountController.ts)
 
 ## 主线结算
 
@@ -98,7 +98,7 @@
 
 #### 已修正的关闭与迟到边界
 
-- ChapterEndView原先在关闭时无条件按bag-info全局id清理，会误关其他来源持有的详情；奖励、背包和英雄详情的父关闭也缺少统一的在途子窗取消。本批用现有UIManager.openChild/closeChildren收敛归属，父页只清自己仍持有的意图或实例。普通open或其他父页后来接管后，旧父页不能误关；已关父页的迟到调用在接管前拒绝。
+- ChapterEndView原先在关闭时无条件按bag-info全局id清理，会误关其他来源持有的详情；奖励、背包和英雄详情的父关闭也缺少统一的在途子窗取消。本批用现有GlobalUI.openChild/closeChildren收敛归属，父页只清自己仍持有的意图或实例。普通open或其他父页后来接管后，旧父页不能误关；已关父页的迟到调用在接管前拒绝。
 - 同id在途打开共用一次加载，但原来只保留最早参数；调用方open.then(runOpen)又让旧续段覆盖后来选择。现在末次参数由框架提交，结算/奖励、背包三类详情及英雄技能入口去掉重复runOpen和全局按id误关，旧成功、失败及finally均按意图或任务身份收口。
 - BaseView.onViewClose复用EventScope，子窗关闭或转交时提前解除父页登记，不因反复打开积累监听。统计仍使用独立open，不随结算倒计时关闭；BattleDetailLayer静态按钮和视口绑定仅onBind一次，子节点已销毁时不再访问其输入处理器。
 - onOpen内部beginOpen后同步关闭时，业务可能不会兑现ready；waitResidentReady在登记等待前检查已关闭状态，避免错过取消出口而一直挂起。该叠窗批次只有反例覆盖；后续主线奖励本机批次已确认这一保护编译为true，验证范围仍按各自记录区分。
@@ -110,7 +110,7 @@ Creator本机预览连接随机独立内存H2、真实WS＋Protobuf。浏览器C
 | 场景 | 已观察结果 | 打开与验证边界 |
 |---|---|---|
 | 首关真实结算后，现有ReportButton派发两次CLICK | 只保留统计Comp.4888；父结算倒计时关闭后统计仍在。离线118.0458秒后自然恢复，再三次Socket关闭/自动鉴权，始终同实例、同冻结units/names，资产版本5不变；主动关闭后resident和打开意图为0 | 通过现有报告按钮处理函数触发，没有另建统计入口，不重算或重新挑战 |
-| 背包900102详情上叠当前真实战报统计 | BagInfoView为Comp.12435，上层统计为Comp.12511；离线97.5371秒后恢复，再三次Socket重连，两窗实例及内容均不变，共享modalNodes始终1。关上层统计后下层详情保留；用现有UI导航进入英雄，Bag父页关闭后子详情及意图均清空 | 上层统计使用既有UIManager入口传同一真实冻结报表进行调试调用，不代表新增业务按钮或伪造资产 |
+| 背包900102详情上叠当前真实战报统计 | BagInfoView为Comp.12435，上层统计为Comp.12511；离线97.5371秒后恢复，再三次Socket重连，两窗实例及内容均不变，共享modalNodes始终1。关上层统计后下层详情保留；用现有UI导航进入英雄，Bag父页关闭后子详情及意图均清空 | 上层统计使用既有GlobalUI入口传同一真实冻结报表进行调试调用，不代表新增业务按钮或伪造资产 |
 | 英雄详情内打开实际技能说明 | 实际按钮点击后，再重复CLICK两次及三次Socket重连，仍是HeroSkillView Comp.13207。全局事件listeners=3、targets=3不增长；返回英雄列表关闭父页后，resident/opening/pending/意图/modalActive均为0 | 技能内容来自当前真实英雄与既有配置，只检查显示与关闭，不开放升级或其他养成 |
 
 从第一次离线开始计数，鉴权回包共11次，即两次离线后的自然恢复及三组共九次主动重连；该区间challenge、claim、新结算页和通用奖励窗打开均为0，没有重复发奖/结果展示。离线期间记录20条预期挂机遇敌NOT_READY警告，约每6秒一次，没有清理错误；不将其写成全程零告警。对应统计恢复截图、详情叠窗截图、技能恢复截图，完整实例、计时和计数见本机证据。
@@ -138,7 +138,7 @@ Creator本机预览连接独立内存H2及真实WS＋Protobuf，沿用既有页�
 
 草稿保留画面、待确认结算画面及通用奖励画面分别对应本批检查过程，不替代完整计数和实例证据。
 
-本批新增page-lifecycle-recovery七组通信组合：真实GameSocketClient、AccountService交付、AssetStateBinding与生产Controller共同处理重复hide/show、无ACK保存中断（提交前/已提交）、ACK后鉴权被再次hide、无回执结算中断、结算回执后的鉴权中断和反馈去重。其Socket替身只控制真实Protobuf信封的交付顺序，不复刻业务计算或数据库事务；页面宿主可用性单独控制，不在hide中另改ready。反馈组合只证明原RewardController/Model队列去重，实际RewardBinding归属、onPresented和真实窗口收口由本机第四组及原装配专项证明。新增真实Prefab检查另覆盖未保存草稿的站位、选择和元素筛选在同版本名册提交及重复通知后不变，零保存/鉴权；关闭重开回权威站位，旧submitted不复活。含上述检查在内十套相关专项及严格类型通过，见本批检查记录。
+本批新增page-lifecycle-recovery七组通信组合：真实GlobalSocket、AccountService交付、AssetStateBinding与生产Controller共同处理重复hide/show、无ACK保存中断（提交前/已提交）、ACK后鉴权被再次hide、无回执结算中断、结算回执后的鉴权中断和反馈去重。其Socket替身只控制真实Protobuf信封的交付顺序，不复刻业务计算或数据库事务；页面宿主可用性单独控制，不在hide中另改ready。反馈组合只证明原RewardController/Model队列去重，实际RewardBinding归属、onPresented和真实窗口收口由本机第四组及原装配专项证明。新增真实Prefab检查另覆盖未保存草稿的站位、选择和元素筛选在同版本名册提交及重复通知后不变，零保存/鉴权；关闭重开回权威站位，旧submitted不复活。含上述检查在内十套相关专项及严格类型通过，见本批检查记录。
 
 自有独立测试进程PID5720已核归属停止，故障探针和监听已还原。本批没有修改业务、协议、Prefab或Java，没有重跑Maven、集中构建、提交、推送或合并main；领取入口及日常开关继续关闭。
 
@@ -148,7 +148,7 @@ Creator本机预览连接独立内存H2及真实WS＋Protobuf，沿用既有页�
 
 formation-recovery专项26/26及原formation-state、formation-view专项通过。已覆盖ACK/统一状态两种先后顺序、失败及旧首包、每轮一次鉴权、同步回调重入、重复点击合并、原编号和参数保留、ACK后的同步重试不再保存、页面编辑锁定、关页与刷新在途重开，以及换号、退出、同角色重登后的旧续段隔离。真实Prefab专项还核对“重试同步”可用和真正双确认后只继续一次出战。
 
-Creator本机预览连接独立内存H2及真实WS＋Protobuf，第二轮把原版本2的站位3改至2，在GameSocketClient.onState交付边界仅丢弃一条真实state.changed版本3，不修改请求、权威Model或服务端数据。ACK版本3到达时本地权威阵容仍为2，pending保留；随后一次session.authenticate首包使权威阵容达到3，ACK与pending清空，busy=false。该故障轮仅一条保存回包、一次鉴权、一次战场和一次胜利页打开，warn/error为0；探针已还原。证据见布阵确认本机记录、恢复后画面。第一轮版本1→2仅属于准备和正常保存路径，不计作缺推送故障证据。
+Creator本机预览连接独立内存H2及真实WS＋Protobuf，第二轮把原版本2的站位3改至2，在GlobalSocket.onState交付边界仅丢弃一条真实state.changed版本3，不修改请求、权威Model或服务端数据。ACK版本3到达时本地权威阵容仍为2，pending保留；随后一次session.authenticate首包使权威阵容达到3，ACK与pending清空，busy=false。该故障轮仅一条保存回包、一次鉴权、一次战场和一次胜利页打开，warn/error为0；探针已还原。证据见布阵确认本机记录、恢复后画面。第一轮版本1→2仅属于准备和正常保存路径，不计作缺推送故障证据。
 
 本机复验仅覆盖应用交付边界单条推送缺失，不等同于实际网络丢包。鉴权失败、旧首包、并发重试、关页重开及身份切换组合仍仅由专项覆盖，未完成真机、MySQL、实际OS后台、APP/微信或进程崩溃验证。下列首次进入和主线双确认记录保持各自原验收范围。领取入口及日常开关继续关闭，没有集中构建、提交、推送或合并main。
 

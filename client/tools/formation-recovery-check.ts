@@ -9,11 +9,11 @@ import { HeroRosterModel } from "../assets/scripts/features/hero/HeroRosterModel
 import type { FormationSaveRequest } from "../assets/scripts/features/hero/data/FormationData";
 import { FormationEvent } from "../assets/scripts/features/hero/utils/FormationEvent";
 import { HeroRosterEvent } from "../assets/scripts/features/hero/utils/HeroRosterEvent";
-import { EventDispatcher } from "../assets/scripts/framework/EventDispatcher";
-import { GameProtocolCodecUtils } from "../assets/scripts/platform/GameProtocolCodecUtils";
-import type { GameFrame } from "../assets/scripts/platform/GameProtocolCodecUtils";
-import { SocketFailure } from "../assets/scripts/platform/GameSocketClient";
-import { Protocol } from "../assets/scripts/platform/Protocol";
+import { GlobalEvent } from "../assets/scripts/kernel/framework/GlobalEvent";
+import { GameProtocolCodecUtils } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
+import type { GameFrame } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
+import { SocketFailure } from "../assets/scripts/kernel/network/GlobalSocket";
+import { Protocol } from "../assets/scripts/game/protocol/Protocol";
 
 const HERO = { id: "11111111-1111-4111-8111-111111111111", templateId: 10105008, level: 1, star: 5 };
 const DRAFT = { expectedVersion: 3, formationId: 1, slots: [{ position: 3, heroId: HERO.id }] };
@@ -34,7 +34,7 @@ function applyRoster(heroes: HeroRosterModel, version: number): void {
             options: [{ formationId: 1, openPositions: [2, 3, 5, 6, 7, 8] }],
         },
     });
-    EventDispatcher.instance.emit(HeroRosterEvent.Updated, { revision: heroes.version });
+    GlobalEvent.instance.emit(HeroRosterEvent.Updated, { revision: heroes.version });
 }
 
 /** 通过真实协议编解码交付服务器成功回包。 */
@@ -90,7 +90,7 @@ async function main(): Promise<void> {
         const test = fixture(result);
         try {
             const statuses: boolean[] = [];
-            const stop = EventDispatcher.instance.on(FormationEvent.SaveChanged, statuses, () => {
+            const stop = GlobalEvent.instance.on(FormationEvent.SaveChanged, statuses, () => {
                 statuses.push(test.saves.snapshot.busy);
             });
             try {

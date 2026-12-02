@@ -3,7 +3,7 @@ export const ChatEvent = {
     Updated: "chat.updated",
 } as const;
 
-declare module "../../../framework/EventDispatcher" {
+declare module "../../../kernel/framework/GlobalEvent" {
     interface EventPayloads {
         [ChatEvent.Updated]: undefined;
     }

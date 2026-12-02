@@ -57,6 +57,20 @@ def bundle_asset_path(name: str, relative: str | Path, assets_root: Path = ASSET
     return bundle_directory(name, assets_root).joinpath(*path.parts)
 
 
+@lru_cache(maxsize=8)
+def _renamed_evidence_prefabs(assets_root: Path) -> dict[str, str]:
+    """读取明确授权历史证据解析的Prefab改名记录，目标仍按Bundle声明定位。"""
+    manifest = assets_root.parent.parent / "config/prefab-renames.json"
+    if not manifest.is_file():
+        return {}
+    prefix = "client/assets/bundles/module/"
+    return {
+        row["from"][len(prefix):]: row["to"][len(prefix):]
+        for row in json.loads(manifest.read_text(encoding="utf-8-sig"))
+        if row.get("resolveEvidence") is True and row["from"].startswith(prefix) and row["to"].startswith(prefix)
+    }
+
+
 def resolve_asset_path(value: str | Path, assets_root: Path = ASSETS) -> Path:
     """只读解析当前或历史资源地址，旧bundles/包名路径按当前meta定位；缺失文件仍保持缺失。
 
@@ -81,6 +95,12 @@ def resolve_asset_path(value: str | Path, assets_root: Path = ASSETS) -> Path:
         parts = parts[1:]
     if not parts:
         return path
+    recorded = "/".join(parts)
+    metadata = recorded.endswith(".meta")
+    renamed = _renamed_evidence_prefabs(base).get(recorded.removesuffix(".meta"))
+    if renamed:
+        bundle, target = renamed.split("/", 1)
+        return bundle_asset_path(bundle, target + (".meta" if metadata else ""), base)
     # 旧战斗特效的物理证据按独立effects身份重定位；运行时逻辑加载键不经过本入口。
     if parts[0] == "battle" and len(parts) > 1 and (parts[1] == "effects" or parts[1:] == ["effects.meta"]):
         effects = bundles.get("effects")

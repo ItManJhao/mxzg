@@ -3,15 +3,15 @@ import type { GameServer } from "../assets/scripts/features/account/data/Account
 import type { AccountSession } from "../assets/scripts/features/account/data/AccountRuntimeData";
 import type { IAccountActions } from "../assets/scripts/features/account/data/AccountViewData";
 import {strict as assert} from "node:assert";
-import {GameSocketClient,SocketPort,SocketFailure} from "../assets/scripts/platform/GameSocketClient";
-import { REMAKE_SOCKET_OPTIONS } from "../assets/scripts/app/remake/RemakeSocketOptionsUtils";
-import { GameProtocolCodecUtils, GAME_SOCKET_PROTOCOL, GameFrame } from "../assets/scripts/platform/GameProtocolCodecUtils";
-import { Protocol } from "../assets/scripts/platform/Protocol";
+import {GlobalSocket,ISocketPort,SocketFailure} from "../assets/scripts/kernel/network/GlobalSocket";
+import { MAIN_SOCKET_OPTIONS } from "../assets/scripts/game/app/MainSocketOptionsUtils";
+import { GameProtocolCodecUtils, GAME_SOCKET_PROTOCOL, GameFrame } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
+import { Protocol } from "../assets/scripts/game/protocol/Protocol";
 import { AccountApi } from "../assets/scripts/features/account/AccountApi";
 import { ServerSelectionController } from "../assets/scripts/features/account/ServerSelectionController";
 import {AccountModel} from "../assets/scripts/features/account/AccountModel";
 import {AccountController} from "../assets/scripts/features/account/AccountController";
-import {AccountComposition} from "../assets/scripts/app/remake/AccountComposition";
+import {AccountComposition} from "../assets/scripts/game/app/AccountComposition";
 import {HomePageBinding} from "../assets/scripts/features/home/ui/HomePageBinding";
 import { AccountLoginBinding } from "../assets/scripts/features/account/ui/AccountLoginBinding";
 import {RoleController} from "../assets/scripts/features/account/RoleController";
@@ -19,10 +19,10 @@ import {BagController} from "../assets/scripts/features/bag/BagController";
 import {BagModel} from "../assets/scripts/features/bag/BagModel";
 import {BagEvent} from "../assets/scripts/features/bag/utils/BagEvent";
 import { BagItemDataUtils } from "../assets/scripts/features/bag/utils/BagItemDataUtils";
-import { ServerClock } from "../assets/scripts/core/ServerClock";
-import { IsolatedSocketPreviewUtils } from "../assets/scripts/app/remake/IsolatedSocketPreviewUtils";
-import {AssetStateBinding} from "../assets/scripts/app/remake/AssetStateBinding";
-import { EventDispatcher } from "../assets/scripts/framework/EventDispatcher";
+import { GlobalClock } from "../assets/scripts/kernel/core/GlobalClock";
+import { IsolatedSocketPreviewUtils } from "../assets/scripts/game/app/IsolatedSocketPreviewUtils";
+import {AssetStateBinding} from "../assets/scripts/game/app/AssetStateBinding";
+import { GlobalEvent } from "../assets/scripts/kernel/framework/GlobalEvent";
 import {FormationController} from "../assets/scripts/features/hero/FormationController";
 import {FormationSaveModel} from "../assets/scripts/features/hero/FormationSaveModel";
 import {HeroRosterModel} from "../assets/scripts/features/hero/HeroRosterModel";
@@ -46,7 +46,7 @@ class Server {
  /** 捕获待投递的心跳回包，模拟客户端关闭连接时已排队的消息。 */
  delayHeartbeat: ((deliver: () => void) => void) | null = null;
  readonly wires:Wire[]=[];readonly requests:string[]=[];state:any=null;
- create=()=>{const wire=new Wire(this,"connection-"+this.wires.length);this.wires.push(wire);return wire as unknown as SocketPort;};
+ create=()=>{const wire=new Wire(this,"connection-"+this.wires.length);this.wires.push(wire);return wire as unknown as ISocketPort;};
  receive(wire:Wire,frame:GameFrame){
   this.requests.push(frame.name);const data=frame.body as any;
   if(frame.name==="gm.status"){queueMicrotask(()=>wire.push({version:1,kind:"response",name:frame.name,id:frame.id,ok:false,body:null,error:{code:this.gmFailure,message:this.gmFailure,retryable:false}}));return;}
@@ -107,9 +107,9 @@ async function checkServerClockHeartbeat(): Promise<void> {
  const heartbeats: Array<() => void> = [];
  server.delayHeartbeat = deliver => { heartbeats.push(deliver); };
  let elapsedMs = 1_000;
- const clock = new ServerClock(() => elapsedMs);
- const socket = new GameSocketClient("ws://127.0.0.1:18080/api/v1/game/socket", {
-  ...REMAKE_SOCKET_OPTIONS,
+ const clock = new GlobalClock(() => elapsedMs);
+ const socket = new GlobalSocket("ws://127.0.0.1:18080/api/v1/game/socket", {
+  ...MAIN_SOCKET_OPTIONS,
   create: server.create,
   validateSnapshot: () => {},
   heartbeatMs: 10,
@@ -144,7 +144,7 @@ async function checkServerClockHeartbeat(): Promise<void> {
 
 /** 无单调计时器时，以前台帧时间续算最近一次服务器回包的毫秒。 */
 function checkServerClockFrameTime(): void {
- const clock = new ServerClock(null);
+ const clock = new GlobalClock(null);
  clock.synchronize(100_250);
  clock.advance(1.75);
  assert.equal(clock.nowSeconds(), 102);
@@ -202,7 +202,7 @@ function checkSpiritAssetDelivery(): void {
  let roleCommits=0, updates=0;
  const stopRole=account.subscribe(()=>{roleCommits++;});
  const assets=new AssetStateBinding(account,bag,new RoleController(account));
- const target={}, stop=EventDispatcher.instance.on(BagEvent.BagUpdate,target,()=>{
+ const target={}, stop=GlobalEvent.instance.on(BagEvent.BagUpdate,target,()=>{
   updates++;
   if(model.snapshot.synced){
    assert.equal(account.snapshot.role!.gold,model.quantity(900102),"事件可见时角色与背包已同批提交");
@@ -229,7 +229,7 @@ function checkSpiritAssetDelivery(): void {
   account.replace({busy:false,role:{...role,id:"other-owner"},error:""});
   assert.throws(()=>assets.apply(changed({...initial,revision:999})));
   assert.equal(model.snapshot.spiritItems.length,0,"旧角色迟到资产不能重建精灵实例");
- } finally {stopRole();stop();assets.dispose();bag.dispose();EventDispatcher.instance.offTarget(target);}
+ } finally {stopRole();stop();assets.dispose();bag.dispose();GlobalEvent.instance.offTarget(target);}
 }
 /** 基础角色资料不可缺字段、取负数或混淆时间顺序；唯一 Model 深层只读。 */
 function checkRoleBasics(){
@@ -245,7 +245,7 @@ function checkRoleBasics(){
 async function checkApplicationDelivery(): Promise<void> {
  const server=new Server(), account=new AccountModel(), inventory=new BagModel(), bag=new BagController(inventory);
  const saves=new FormationSaveModel(), formation=new FormationController(saves,new HeroRosterModel());
- const socket=new GameSocketClient("ws://127.0.0.1:18080/api/v1/game/socket",{...REMAKE_SOCKET_OPTIONS,create:server.create,validateSnapshot:()=>{},heartbeatMs:100000});
+ const socket=new GlobalSocket("ws://127.0.0.1:18080/api/v1/game/socket",{...MAIN_SOCKET_OPTIONS,create:server.create,validateSnapshot:()=>{},heartbeatMs:100000});
  const service=new AccountController(account,new AccountApi(socket),{read:()=>null,write:()=>{},clear:()=>{}});
  let closePages=0;
  bag.initialize();formation.initialize();
@@ -300,8 +300,8 @@ async function checkApplicationDelivery(): Promise<void> {
 /** 就绪连接显式刷新必须重新鉴权交付首包，不能沿用connect的就绪短路或发起资产查询。 */
 async function checkExplicitSnapshotRefresh(): Promise<void> {
  const server = new Server();
- const socket = new GameSocketClient("ws://127.0.0.1:18080/api/v1/game/socket", {
-  ...REMAKE_SOCKET_OPTIONS,
+ const socket = new GlobalSocket("ws://127.0.0.1:18080/api/v1/game/socket", {
+  ...MAIN_SOCKET_OPTIONS,
   create: server.create, validateSnapshot: () => {}, heartbeatMs: 100000,
  });
  let initialized = 0;
@@ -340,8 +340,8 @@ async function checkTavernSnapshotTransport(): Promise<void> {
     const account = new AccountModel();
     const inventory = new BagModel();
     const bag = new BagController(inventory);
-    const socket = new GameSocketClient("ws://127.0.0.1:18080/api/v1/game/socket", {
-        ...REMAKE_SOCKET_OPTIONS,
+    const socket = new GlobalSocket("ws://127.0.0.1:18080/api/v1/game/socket", {
+        ...MAIN_SOCKET_OPTIONS,
         create: server.create,
         validateSnapshot: value => {
             const state = value as Record<string, unknown>;
@@ -406,8 +406,8 @@ async function checkAuthenticatedReceipts(): Promise<void> {
     for (const name of [Protocol.HERO_SUMMON, "hero.summon.normal", "hero.summon.first",
         "hero.summon.first.status", "role.welcome.claim", Protocol.HERO_EQUIPMENT_CHANGE] as const) {
         const server = new Server();
-        const socket = new GameSocketClient("ws://127.0.0.1:18080/api/v1/game/socket", {
-            ...REMAKE_SOCKET_OPTIONS,
+        const socket = new GlobalSocket("ws://127.0.0.1:18080/api/v1/game/socket", {
+            ...MAIN_SOCKET_OPTIONS,
             create: server.create, validateSnapshot: () => {}, heartbeatMs: 100000,
         });
         try {
@@ -463,8 +463,8 @@ async function checkAuthenticatedReceipts(): Promise<void> {
 async function checkLogoutDuringNotification(): Promise<void> {
     const server = new Server();
     let delivered = false;
-    const socket = new GameSocketClient("ws://127.0.0.1:18080/api/v1/game/socket", {
-        ...REMAKE_SOCKET_OPTIONS,
+    const socket = new GlobalSocket("ws://127.0.0.1:18080/api/v1/game/socket", {
+        ...MAIN_SOCKET_OPTIONS,
         create: server.create,
         validateSnapshot: () => {},
         onReceive: frame => {
@@ -505,8 +505,8 @@ async function checkPersonalServerProbe(): Promise<void> {
         }
     };
     const observed: string[] = [];
-    const socket = new GameSocketClient(directory, {
-        ...REMAKE_SOCKET_OPTIONS,
+    const socket = new GlobalSocket(directory, {
+        ...MAIN_SOCKET_OPTIONS,
         create: url => (url === directory ? shared : personal).create(),
         onReceive: frame => observed.push(frame.name),
         validateSnapshot() {}, timeoutMs: 100, heartbeatMs: 100000,
@@ -588,8 +588,8 @@ async function checkLanServerRouting(): Promise<void> {
     const attempts: string[] = [];
     /** 创建新的应用连接；存储、服务端状态和目录跨页面刷新保留。 */
     function page() {
-        const socket = new GameSocketClient(directory, {
-            ...REMAKE_SOCKET_OPTIONS,
+        const socket = new GlobalSocket(directory, {
+            ...MAIN_SOCKET_OPTIONS,
             create(url) {
                 attempts.push(url);
                 const server = hosts.get(url);
@@ -766,7 +766,7 @@ async function main(){
  await checkTavernSnapshotTransport();
  await checkExplicitSnapshotRefresh();
  await checkApplicationDelivery();
- const oldServer=new Server(),oldSocket=new GameSocketClient("ws://127.0.0.1:18080/api/v1/game/socket",{...REMAKE_SOCKET_OPTIONS,create:oldServer.create,validateSnapshot:()=>{},heartbeatMs:100000});
+ const oldServer=new Server(),oldSocket=new GlobalSocket("ws://127.0.0.1:18080/api/v1/game/socket",{...MAIN_SOCKET_OPTIONS,create:oldServer.create,validateSnapshot:()=>{},heartbeatMs:100000});
  try {
   await oldSocket.login("player","local-1");
   const failures = [
@@ -792,8 +792,8 @@ async function main(){
  checkSpiritAssetDelivery();
  await checkPreviewIsolation();
  const server=new Server(),account=new AccountModel(),model=new BagModel(),bag=new BagController(model);
- const clock = new ServerClock(() => 0);
- const socket=new GameSocketClient("ws://127.0.0.1:18080/api/v1/game/socket",{...REMAKE_SOCKET_OPTIONS,create:server.create,validateSnapshot:value=>{const row=value as any;AccountApi.readSnapshotRole(value);BagItemDataUtils.readBagItems(row.inventory);assert(Number.isSafeInteger(row.revision));},retryDelay:()=>1,heartbeatMs:100000,clock});
+ const clock = new GlobalClock(() => 0);
+ const socket=new GlobalSocket("ws://127.0.0.1:18080/api/v1/game/socket",{...MAIN_SOCKET_OPTIONS,create:server.create,validateSnapshot:value=>{const row=value as any;AccountApi.readSnapshotRole(value);BagItemDataUtils.readBagItems(row.inventory);assert(Number.isSafeInteger(row.revision));},retryDelay:()=>1,heartbeatMs:100000,clock});
  const service=new AccountController(account,new AccountApi(socket),{read:()=>null,write:()=>{},clear:()=>{}});bag.initialize();
  const assets=new AssetStateBinding(account,bag,new RoleController(account));
  const connectionNotices: string[] = [];
@@ -802,7 +802,7 @@ async function main(){
     frame => { assets.apply(frame); }, frame => pushed.push("reward:" + frame.name),
     text => connectionNotices.push(text), frame => pushed.push("guild:" + frame.name),
     frame => pushed.push("quest:" + frame.name), frame => pushed.push("social:" + frame.name));
- let events=0;const target={};const stop=EventDispatcher.instance.on(BagEvent.BagUpdate,target,()=>{events++;if(model.snapshot.synced)assert.equal(account.snapshot.role?.gold,server.state.role.gold);});
+ let events=0;const target={};const stop=GlobalEvent.instance.on(BagEvent.BagUpdate,target,()=>{events++;if(model.snapshot.synced)assert.equal(account.snapshot.role?.gold,server.state.role.gold);});
  try{
   let homeActions:any;const opened:string[]=[];const notices:string[]=[];
   const home=new HomePageBinding(account,{bind:value=>{homeActions=value;return()=>{};},render:()=>{},showNotice:value=>notices.push(value)},{
@@ -894,7 +894,7 @@ async function main(){
     socket.disconnect();
     assets.dispose();
     bag.dispose();
-    EventDispatcher.instance.offTarget(target);
+    GlobalEvent.instance.offTarget(target);
  }
 }
 void main().catch(error=>{console.error(error);process.exitCode=1;});

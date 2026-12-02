@@ -14,7 +14,7 @@ class BundlePathTests(unittest.TestCase):
         """创建任意层级的测试包与普通父目录，包身份只来自meta。"""
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
-        self.assets = Path(self.temporary.name) / "assets"
+        self.assets = Path(self.temporary.name) / "client/assets"
         self.directory = self.assets / "bundles/arbitrary/deeper/art"
         self.directory.mkdir(parents=True)
         Path(str(self.directory) + ".meta").write_text(json.dumps({
@@ -66,6 +66,22 @@ class BundlePathTests(unittest.TestCase):
         self.assertFalse(resolve_asset_path("bundles/module/battle/effects/missing.png", self.assets).exists())
         self.assertEqual(bundle_asset_path("effects", "skill/frame.png", self.assets), frame.resolve())
         self.assertFalse(bundle_asset_path("battle", "effects/skill/frame.png", self.assets).exists())
+
+    def test_prefab_rename_resolves_only_registered_evidence(self):
+        """改名前的Prefab及meta只通过历史物理地址定位，包内运行地址仍要求现名。"""
+        manifest = Path(self.temporary.name) / "config/prefab-renames.json"
+        manifest.parent.mkdir()
+        prefix = "client/assets/bundles/module/fixture/prefabs/"
+        manifest.write_text(json.dumps([{
+            "from": prefix + "OldView.prefab", "to": prefix + "NewView.prefab", "resolveEvidence": True,
+        }]), encoding="utf-8")
+        current = self.directory / "prefabs/NewView.prefab"
+        absolute = self.assets / "bundles/module/fixture/prefabs/OldView.prefab"
+        self.assertEqual(resolve_asset_path(absolute, self.assets), current)
+        self.assertEqual(resolve_asset_path("bundles/fixture/prefabs/OldView.prefab.meta", self.assets),
+                         current.with_suffix(".prefab.meta"))
+        self.assertEqual(bundle_asset_path("fixture", "prefabs/OldView.prefab", self.assets),
+                         self.directory / "prefabs/OldView.prefab")
 
     def test_duplicate_names_fail(self):
         """同一次发现中的重名包必须失败，不能任取一个目录遮盖问题。"""

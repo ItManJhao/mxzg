@@ -3,8 +3,8 @@
  * 行组件只渲染当前传入的排名数据。
  */
 import { _decorator, Component, Label } from "cc";
-import { UiKitUtils } from "../../../framework/ui/UiKitUtils";
-import type { GuildWorldBossRankEntry } from "../../../platform/Protocol";
+import { GlobalUiUtils } from "../../../kernel/framework/ui/GlobalUiUtils";
+import type { GuildWorldBossRankEntry } from "../../../game/protocol/Protocol";
 
 const { ccclass, property } = _decorator;
 
@@ -25,6 +25,6 @@ export class GuildWorldBossRankCell extends Component {
         }
         this.rankLabel!.string = row.rank ? String(row.rank) : "未上榜";
         this.nameLabel!.string = row.serverId && !pinned ? "[" + row.serverId + "] " + row.name : row.name;
-        this.pointsLabel!.string = UiKitUtils.formatAmount(row.points);
+        this.pointsLabel!.string = GlobalUiUtils.formatAmount(row.points);
     }
 }

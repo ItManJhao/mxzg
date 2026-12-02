@@ -30,7 +30,7 @@
 
 页面地址和属性在View的@UIRegistry.view注册中定义。LoadingPlan只决定三个阶段的准备时机；Prefab的直接依赖由引擎加载。代码不加载pac，不按自动生成的图集文件名取帧。
 
-动态图统一通过 ResManager。新增 icons/item/backpack_编号.png 后遵循物品配置的共图/命名规则即可；不生成 IconCatalog 或 ResourceCatalog，也不添加图片存在性清单。只有新增/移动 Prefab 等实际索引输入变化时，才运行 node tools/generate_resources.cjs。
+动态图统一通过 GlobalRes。新增 icons/item/backpack_编号.png 后遵循物品配置的共图/命名规则即可；不生成 IconCatalog 或 ResourceCatalog，也不添加图片存在性清单。只有新增/移动 Prefab 等实际索引输入变化时，才运行 node tools/generate_resources.cjs。
 
 ## 构建检查
 

@@ -18,7 +18,7 @@
 2. 确认提交已进入远端 `main` 后，在构建台选 MXZG（有项目选择器时），点「一键全量更新」。打包机收到任务后同步 `origin/main`、导出共享配置、用 Creator 打包 H5、用 Maven 编译 Java 并部署内网验收服。
 3. 在「任务记录」查看执行结果，在「已部署版本」核对前端、后端的提交号，然后打开 H5 验收。「拉取最新」只更新打包机的源码镜像。「后端重启」使用已部署的 JAR 和现有测试库。
 
-本地用 Creator 3.8.8 预览时，可临时将 [Remake.scene](../client/assets/scenes/Remake.scene) 的 `socketUrl` 设为 `wss://<打包机IP>:18082/api/v1/game/socket`，在 `http://localhost:7456` 打开预览。提交前恢复场景默认地址。修改 Java 后端或 [Protobuf 契约](../protocol/game.proto) 时，先在[本地隔离实例](local-remake-workflow.md#隔离角色验证)联调对应版本。
+本地用 Creator 3.8.8 预览时，可临时将 [MainScene.scene](../client/assets/scenes/MainScene.scene) 的 `socketUrl` 设为 `wss://<打包机IP>:18082/api/v1/game/socket`，在 `http://localhost:7456` 打开预览。提交前恢复场景默认地址。修改 Java 后端或 [Protobuf 契约](../protocol/game.proto) 时，先在[本地隔离实例](local-remake-workflow.md#隔离角色验证)联调对应版本。
 
 ## 在游戏里选择共享服或个人服
 

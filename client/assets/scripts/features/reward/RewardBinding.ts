@@ -14,11 +14,11 @@ import type { RewardNotice } from "./data/RewardNoticeData";
 import { RewardView } from "./ui/RewardView";
 import { RoleUpgradeView } from "./ui/RoleUpgradeView";
 import { HeroRewardView } from "./ui/HeroRewardView";
-import { UIManager } from "../../framework/ui/UIManager";
-import { GameLog } from "../../core/GameLog";
-import type { BaseView } from "../../framework/ui/BaseView";
+import { GlobalUI } from "../../kernel/framework/ui/GlobalUI";
+import { GlobalLog } from "../../kernel/core/GlobalLog";
+import type { BaseView } from "../../kernel/framework/ui/BaseView";
 import { RewardUtils } from "./utils/RewardUtils";
-import { EventDispatcher } from "../../framework/EventDispatcher";
+import { GlobalEvent } from "../../kernel/framework/GlobalEvent";
 import { RewardEvent } from "./utils/RewardEvent";
 
 /** 本次重试确认的窗口归属；只用于关闭本绑定创建的实例，不保存账号或业务资产。 */
@@ -51,7 +51,7 @@ export class RewardBinding {
      */
     public constructor(private readonly account: Pick<AccountController, "currentRole" | "requireRoleOwner">) {
         this.controller = new RewardController(this.model, account);
-        this.stopProgress = EventDispatcher.instance.on(RewardEvent.Updated, this, this.showNext);
+        this.stopProgress = GlobalEvent.instance.on(RewardEvent.Updated, this, this.showNext);
         this.controller.initialize();
     }
 
@@ -149,9 +149,9 @@ export class RewardBinding {
         this.displayScope = {};
         this.waiting.clear();
         this.controller.resetSession();
-        UIManager.instance.closeById("reward");
-        UIManager.instance.closeById("role-upgrade");
-        UIManager.instance.closeById("hero-reward");
+        GlobalUI.instance.closeById("reward");
+        GlobalUI.instance.closeById("role-upgrade");
+        GlobalUI.instance.closeById("hero-reward");
         this.closeRetryPrompt();
     }
 
@@ -206,7 +206,7 @@ export class RewardBinding {
                 this.model.failDisplay(notice.receiptId, reason);
                 this.model.notify();
                 const detail = error instanceof Error ? error.stack || error.message : String(error);
-                GameLog.shared.classified("MODULE", "warn", "RewardBinding",
+                GlobalLog.shared.classified("MODULE", "warn", "RewardBinding",
                     "奖励反馈展示失败，已保留原批次等待显式重试：" + notice.receiptId + "\n" + detail);
                 this.offerRetry(scope);
             }
@@ -258,7 +258,7 @@ export class RewardBinding {
         return new Promise<void>((resolve, reject) => {
             let opened = false;
             let closed = false;
-            void UIManager.instance.open<RewardArgs | HeroRewardArgs>(ctor, {
+            void GlobalUI.instance.open<RewardArgs | HeroRewardArgs>(ctor, {
                 ...args,
                 onClosed: () => {
                     closed = true;
@@ -268,7 +268,7 @@ export class RewardBinding {
                 },
             }).then(view => {
                 if (!this.isCurrentScope(scope)) {
-                    UIManager.instance.close(view);
+                    GlobalUI.instance.close(view);
                     resolve();
                     return;
                 }
@@ -298,7 +298,7 @@ export class RewardBinding {
         try {
             callback(receiptId);
         } catch (error) {
-            GameLog.shared.warnOnce("MODULE", "RewardBinding", "PRESENTED_CALLBACK:" + receiptId,
+            GlobalLog.shared.warnOnce("MODULE", "RewardBinding", "PRESENTED_CALLBACK:" + receiptId,
                 "奖励窗口已显示，展示通知处理失败：" + receiptId + "；" + String(error));
         }
     }
@@ -306,7 +306,7 @@ export class RewardBinding {
     /** 失败只询问一次；已有确认或其他窗口正在准备时保留失败，不替换其他业务操作意图。 */
     private offerRetry(scope: object): void {
         const progress = this.model.snapshot;
-        const ui = UIManager.instance;
+        const ui = GlobalUI.instance;
         if (!this.isCurrentScope(scope) || !progress.ready || progress.phase !== "failed"
             || this.retryPrompt || ui.isOpen("confirm") || ui.snapshot().opening > 0) {
             return;
@@ -330,10 +330,10 @@ export class RewardBinding {
             if (this.retryPrompt === prompt) {
                 this.retryPrompt = null;
             }
-            if (this.isCurrentScope(scope) && !UIManager.isOpenCancelled(error)
-                && !UIManager.isFailureReported(error)) {
+            if (this.isCurrentScope(scope) && !GlobalUI.isOpenCancelled(error)
+                && !GlobalUI.isFailureReported(error)) {
                 const detail = error instanceof Error ? error.stack || error.message : String(error);
-                GameLog.shared.classified("MODULE", "warn", "RewardBinding",
+                GlobalLog.shared.classified("MODULE", "warn", "RewardBinding",
                     "奖励重试确认未能打开，原反馈仍保留，可显式重试：\n" + detail);
             }
         });
@@ -355,9 +355,9 @@ export class RewardBinding {
         const prompt = this.retryPrompt;
         this.retryPrompt = null;
         if (prompt?.view) {
-            UIManager.instance.close(prompt.view);
+            GlobalUI.instance.close(prompt.view);
         } else if (prompt) {
-            UIManager.instance.closeById("confirm");
+            GlobalUI.instance.closeById("confirm");
         }
     }
 
@@ -366,14 +366,14 @@ export class RewardBinding {
         return !this.disposed && this.displayScope === scope;
     }
 
-    /** 旧TIPS模式复用全局飘字，按实际到账逐条提示；名称只从已安装的GameConfig投影。 */
+    /** 旧TIPS模式复用全局飘字，按实际到账逐条提示；名称只从已安装的GlobalConfigStore投影。 */
     protected showTips(notice: RewardNotice): void {
         if (notice.roleUpgrade) {
-            UIManager.instance.toast("角色等级 " + notice.roleUpgrade.beforeLevel + " → " + notice.roleUpgrade.afterLevel);
+            GlobalUI.instance.toast("角色等级 " + notice.roleUpgrade.beforeLevel + " → " + notice.roleUpgrade.afterLevel);
         }
         for (const item of notice.items) {
             const title = BagItemCatalog.face(item.itemId, item.credited).title;
-            UIManager.instance.toast("获得 " + title + " ×" + item.credited);
+            GlobalUI.instance.toast("获得 " + title + " ×" + item.credited);
         }
     }
 
@@ -387,9 +387,9 @@ export class RewardBinding {
         this.waiting.clear();
         this.stopProgress();
         this.controller.dispose();
-        UIManager.instance.closeById("reward");
-        UIManager.instance.closeById("role-upgrade");
-        UIManager.instance.closeById("hero-reward");
+        GlobalUI.instance.closeById("reward");
+        GlobalUI.instance.closeById("role-upgrade");
+        GlobalUI.instance.closeById("hero-reward");
         this.closeRetryPrompt();
     }
 }

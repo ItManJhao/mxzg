@@ -10,7 +10,7 @@ from export_gameconfig import DEFAULT_SRC, ROOT, json_content, loose_rows
 
 
 TARGET = ROOT / "backend/src/main/resources/gameplay/guild-dungeon-rules.json"
-CLIENT_ROSTERS = ROOT / "client/assets/scripts/config/GuildDungeonReplayRoster.generated.ts"
+CLIENT_ROSTERS = ROOT / "client/assets/scripts/game/config/GuildDungeonReplayRoster.generated.ts"
 LAST_CHALLENGE = 220
 
 

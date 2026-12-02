@@ -26,7 +26,7 @@ function fixture(projectRoot) {
     const directory = path.join(projectRoot, 'client/assets/bundles/arbitrary/deeper/tables');
     const metaFile = directory + '.meta';
     const schemaFile = path.join(projectRoot, 'config/client-schema.json');
-    const planFile = path.join(projectRoot, 'client/assets/scripts/app/remake/LoadingPlan.ts');
+    const planFile = path.join(projectRoot, 'client/assets/scripts/game/app/LoadingPlan.ts');
     const names = ['language', 'loadingtips', 'maincity/example'];
     const schema = { version: 1, tables: {
         Language: { path: 'config/language' },
@@ -46,8 +46,8 @@ function fixture(projectRoot) {
     } });
     write(schemaFile, schema);
     write(planFile, 'const LOADING_PLAN = { login: [\n'
-        + '// { config: GConfig.Example },\n'
-        + '{ config: GConfig.Language }, { config: GConfig.LoadingTips },\n'
+        + '// { config: GlobalConfig.Example },\n'
+        + '{ config: GlobalConfig.Language }, { config: GlobalConfig.LoadingTips },\n'
         + 'Resource.describe("maps", "https://example/a//b", "SpriteFrame"),\n'
         + '], enterGame: [{configPackage:true}], background: [] };');
     return { directory, metaFile, schemaFile, planFile, schema, names };
@@ -175,7 +175,7 @@ async function main() {
         assert.notEqual(buildConfigPackage(projectRoot).manifest.version, afterStartupChange, 'schema 变化必须改变版本');
 
         // 改启动归属后，上一轮托管规则替换为新集合，用户规则仍保持同一内容。
-        write(input.planFile, 'const LOADING_PLAN = {login:[{config:GConfig.Language}],enterGame:[{configPackage:true}]};');
+        write(input.planFile, 'const LOADING_PLAN = {login:[{config:GlobalConfig.Language}],enterGame:[{configPackage:true}]};');
         generateConfigPackage({ projectRoot });
         const moved = verifyArchive(projectRoot, 1, 2);
         const movedMeta = JSON.parse(fs.readFileSync(input.metaFile));

@@ -5,17 +5,17 @@
 import type { RoleProfile } from "../assets/scripts/features/account/data/AccountModelData";
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
-import { AssetStateBinding } from "../assets/scripts/app/remake/AssetStateBinding";
+import { AssetStateBinding } from "../assets/scripts/game/app/AssetStateBinding";
 import { AccountApi } from "../assets/scripts/features/account/AccountApi";
 import { AccountModel } from "../assets/scripts/features/account/AccountModel";
 import { RoleController } from "../assets/scripts/features/account/RoleController";
 import { BagController } from "../assets/scripts/features/bag/BagController";
 import { BagModel } from "../assets/scripts/features/bag/BagModel";
 import { BagEvent } from "../assets/scripts/features/bag/utils/BagEvent";
-import { EventDispatcher } from "../assets/scripts/framework/EventDispatcher";
-import type { GameFrame } from "../assets/scripts/platform/GameProtocolCodecUtils";
-import { GameProtocolCodecUtils } from "../assets/scripts/platform/GameProtocolCodecUtils";
-import type { GameSocketClient } from "../assets/scripts/platform/GameSocketClient";
+import { GlobalEvent } from "../assets/scripts/kernel/framework/GlobalEvent";
+import type { GameFrame } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
+import { GameProtocolCodecUtils } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
+import type { GlobalSocket } from "../assets/scripts/kernel/network/GlobalSocket";
 
 /** 提供合法角色身份；冒险点只在统一快照顶层出现，不混入基础角色或钱包。 */
 function role(id = "tavern-owner", gold = 1): RoleProfile {
@@ -114,7 +114,7 @@ function checkAtomicDelivery(): void {
         }
     };
     const target = {};
-    const stopBag = EventDispatcher.instance.on(BagEvent.BagUpdate, target, verify);
+    const stopBag = GlobalEvent.instance.on(BagEvent.BagUpdate, target, verify);
     const stopAccount = account.subscribe(() => {
         commits++;
         verify();
@@ -160,7 +160,7 @@ function checkAtomicDelivery(): void {
         account.replace({ busy: false, role: null, error: "" });
         assert.equal(inventory.snapshot.synced, false);
         expectedPoints = 0;
-        EventDispatcher.batchNotifications(() => {
+        GlobalEvent.batchNotifications(() => {
             account.replace({ busy: false, role: role("other-owner", 0), error: "" });
             assert(assets.apply({ version: 1, kind: "response", name: "session.login", ok: true,
                 body: { initial: snapshot(0, 0, { schemaVersion: 1, adventureCount: 0, limit: 0 }, "other-owner") } }));
@@ -174,7 +174,7 @@ function checkAtomicDelivery(): void {
         stopAccount();
         assets.dispose();
         bag.dispose();
-        EventDispatcher.instance.offTarget(target);
+        GlobalEvent.instance.offTarget(target);
     }
 }
 
@@ -189,7 +189,7 @@ async function checkAccountGateway(): Promise<void> {
         login: async () => { calls.push("session.login"); return current; },
         connect: async () => { calls.push("connect"); },
         get latestState(): GameFrame { return current; },
-    } as unknown as GameSocketClient;
+    } as unknown as GlobalSocket;
     const api = new AccountApi(socket);
     const login = await api.developmentLogin("player", "local-1");
     assert.deepEqual(login.role.tavernPoints, points);

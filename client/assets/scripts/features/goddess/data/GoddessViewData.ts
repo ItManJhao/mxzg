@@ -1,5 +1,5 @@
 /** 界面参数与展示数据，供模块逻辑和装配入口共享。 */
-import type { GoddessState } from "../../../platform/Protocol";
+import type { GoddessState } from "../../../game/protocol/Protocol";
 import type { AccountModel } from "../../account/AccountModel";
 
 /** 女神列表使用服务器目录条目的完整状态。 */

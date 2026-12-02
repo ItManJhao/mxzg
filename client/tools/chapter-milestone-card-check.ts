@@ -12,12 +12,12 @@ import { MainChapterController } from "../assets/scripts/features/battle/MainCha
 import { MainChapterRedDotUtils } from "../assets/scripts/features/battle/utils/MainChapterRedDotUtils";
 import { GameRedDotKey } from "../assets/scripts/features/common/utils/GameRedDotKey";
 import { BattleSpineService } from "../assets/scripts/features/battle/ui/BattleSpineService";
-import { EventDispatcher } from "../assets/scripts/framework/EventDispatcher";
-import { UIManager } from "../assets/scripts/framework/ui/UIManager";
-import { RedDotManager } from "../assets/scripts/framework/ui/RedDotManager";
-import { ResManager } from "../assets/scripts/framework/assets/ResManager";
+import { GlobalEvent } from "../assets/scripts/kernel/framework/GlobalEvent";
+import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
+import { GlobalRedDot } from "../assets/scripts/kernel/framework/ui/GlobalRedDot";
+import { GlobalRes } from "../assets/scripts/kernel/framework/assets/GlobalRes";
 import { RedDotFixture } from "./RedDotFixture";
-import { GameLog } from "../assets/scripts/core/GameLog";
+import { GlobalLog } from "../assets/scripts/kernel/core/GlobalLog";
 import { MainChapterEvent } from "../assets/scripts/features/battle/utils/MainChapterEvent";
 
 /** 读取正式静态绑定，避免只测工具临时拼接节点而遗漏实际Prefab。 */
@@ -59,8 +59,8 @@ function staticBindings(): void {
 function state(cleared: number, claimedIds: number[] = []): void {
     MainChapterModel.instance.state = { maxCleared: cleared, pendingBattleId: null, assetRevision: 9,
         challengeLimit: 20, milestoneProgress: { schemaVersion: 1, claimedIds } };
-    RedDotManager.instance.setMany(MainChapterRedDotUtils.project(MainChapterModel.instance.state));
-    EventDispatcher.instance.emit(MainChapterEvent.Updated, undefined);
+    GlobalRedDot.instance.setMany(MainChapterRedDotUtils.project(MainChapterModel.instance.state));
+    GlobalEvent.instance.emit(MainChapterEvent.Updated, undefined);
 }
 
 /** 引擎节点替身只提供Prefab中的绑定类型，生命周期逻辑运行真实卡组件。 */
@@ -90,7 +90,7 @@ function card(): MainChapterMilestoneCard {
 /** 运行显示与交互边界，最后恢复全局替身，避免影响其他工具。 */
 async function main(): Promise<void> {
     await ConfigFixtureUtils.installReal();
-    GameLog.shared.mirrorConsole = false;
+    GlobalLog.shared.mirrorConsole = false;
     staticBindings();
     const model = MainChapterModel.instance;
     model.reset();
@@ -98,8 +98,8 @@ async function main(): Promise<void> {
     const paints: unknown[] = [];
     const tips: string[] = [];
     const originalMount = BattleSpineService.instance.mountBattleSpine;
-    const originalPaint = ResManager.setSprite;
-    const originalToast = UIManager.instance.toast;
+    const originalPaint = GlobalRes.setSprite;
+    const originalToast = GlobalUI.instance.toast;
     const originalClaim = MainChapterController.instance.claimMilestone;
     const restoreRedDot = RedDotFixture.stubLoad();
     (BattleSpineService.instance as any).mountBattleSpine = (parent: Node, stem: string, _failure: unknown, options: { scale: number }) => {
@@ -109,15 +109,15 @@ async function main(): Promise<void> {
         actors.push(actor);
         return actor;
     };
-    ResManager.setSprite = (_node, source) => { paints.push(source); };
-    UIManager.instance.toast = message => { tips.push(message); };
-    const before = EventDispatcher.instance.listenerCount(MainChapterEvent.Updated);
+    GlobalRes.setSprite = (_node, source) => { paints.push(source); };
+    GlobalUI.instance.toast = message => { tips.push(message); };
+    const before = GlobalEvent.instance.listenerCount(MainChapterEvent.Updated);
     const value = card();
     try {
         state(14);
         (value as any).onEnable();
         assert.equal(value.claimDotAnchor!.getChildByName("RedDot"), null);
-        assert.equal(EventDispatcher.instance.listenerCount(MainChapterEvent.Updated), before + 1);
+        assert.equal(GlobalEvent.instance.listenerCount(MainChapterEvent.Updated), before + 1);
         assert.equal(actors.length, 1);
         assert.equal(actors[0].stem, "10105007");
         assert.equal(actors[0].scale, 0.5 * 0.67 * 0.8 * 1.42);
@@ -140,7 +140,7 @@ async function main(): Promise<void> {
         const dot = value.claimDotAnchor!.getChildByName("RedDot");
         assert.equal(dot?.active, true);
         assert.equal(dot?.getComponent(UITransform)?.width, 23);
-        assert.equal(RedDotManager.instance.isVisible(GameRedDotKey.BATTLE), true);
+        assert.equal(GlobalRedDot.instance.isVisible(GameRedDotKey.BATTLE), true);
         assert.equal(actors.length, 1, "同目标快照不重复创建模型");
         assert.equal(value.rewardIcon!.node.active, false);
         assert.equal(value.claimButton!.node.active, true);
@@ -161,7 +161,7 @@ async function main(): Promise<void> {
         assert.equal(value.claimLabel!.node.active, true);
         state(15, [100]);
         assert.equal(dot?.active, false);
-        assert.equal(RedDotManager.instance.isVisible(GameRedDotKey.BATTLE), false);
+        assert.equal(GlobalRedDot.instance.isVisible(GameRedDotKey.BATTLE), false);
         finish(); await click;
         assert.equal(actors[0].node.isValid, false, "切到物品目标须释放旧英雄节点");
         assert(value.progressTip!.string.includes("海量进阶石"));
@@ -171,7 +171,7 @@ async function main(): Promise<void> {
         assert.equal(value.heroHost!.active, false);
         (value as any).onDisable();
         assert.equal(value.claimDotAnchor!.getChildByName("RedDot"), null);
-        assert.equal(EventDispatcher.instance.listenerCount(MainChapterEvent.Updated), before);
+        assert.equal(GlobalEvent.instance.listenerCount(MainChapterEvent.Updated), before);
         const previous = value.progressTip!.string;
         state(20, [100]);
         assert.equal(value.progressTip!.string, previous, "停用后不能继续收页面刷新");
@@ -214,18 +214,18 @@ async function main(): Promise<void> {
         assert.equal(value.claimButton!.node.active, true, "缺少红点时仍展示可领取状态");
         (value.claimButton as unknown as { node: Node | null }).node = null;
         assert.doesNotThrow(() => (value as any).onDisable());
-        assert.equal(EventDispatcher.instance.listenerCount(MainChapterEvent.Updated), before);
+        assert.equal(GlobalEvent.instance.listenerCount(MainChapterEvent.Updated), before);
         console.log("PASS milestone card: original frame/model, 15/50/80 rewards, next target and lifecycle");
     } finally {
         (value as any).onDisable();
         value.node.destroy();
         BattleSpineService.instance.mountBattleSpine = originalMount;
-        ResManager.setSprite = originalPaint;
-        UIManager.instance.toast = originalToast;
+        GlobalRes.setSprite = originalPaint;
+        GlobalUI.instance.toast = originalToast;
         MainChapterController.instance.claimMilestone = originalClaim;
         restoreRedDot();
         model.reset();
-        RedDotManager.instance.reset();
+        GlobalRedDot.instance.reset();
     }
 }
 void main().catch(error => { console.error(error); process.exitCode = 1; });

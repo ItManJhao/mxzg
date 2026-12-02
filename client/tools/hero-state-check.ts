@@ -9,11 +9,11 @@ import { BagModel } from "../assets/scripts/features/bag/BagModel";
 import { HeroRosterController } from "../assets/scripts/features/hero/HeroRosterController";
 import { HeroRosterModel } from "../assets/scripts/features/hero/HeroRosterModel";
 import { HeroRosterEvent } from "../assets/scripts/features/hero/utils/HeroRosterEvent";
-import { AssetStateBinding } from "../assets/scripts/app/remake/AssetStateBinding";
-import { EventDispatcher } from "../assets/scripts/framework/EventDispatcher";
-import { GameProtocolCodecUtils } from "../assets/scripts/platform/GameProtocolCodecUtils";
+import { AssetStateBinding } from "../assets/scripts/game/app/AssetStateBinding";
+import { GlobalEvent } from "../assets/scripts/kernel/framework/GlobalEvent";
+import { GameProtocolCodecUtils } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
 import { HeroSnapshotUtils } from "../assets/scripts/features/hero/utils/HeroSnapshotUtils";
-import type { GameFrame } from "../assets/scripts/platform/GameProtocolCodecUtils";
+import type { GameFrame } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
 const account=new AccountModel(), bagModel=new BagModel(), bag=new BagController(bagModel);
 const model=new HeroRosterModel(), heroes=new HeroRosterController(model);
 const role={id:"role-one",nickname:"测试",serverId:"local-1",level:1,gold:0,diamonds:0};
@@ -28,7 +28,7 @@ function frame(revision:number, rows:unknown[], name="state.changed"):GameFrame 
  return name === "state.changed" ? {version:1,kind:"event",name,body:state}
   : {version:1,kind:"response",ok:true,name,body:{initial:state}};
 }
-let updates=0;const target={};const off=EventDispatcher.instance.on(HeroRosterEvent.Updated,target,()=>{
+let updates=0;const target={};const off=GlobalEvent.instance.on(HeroRosterEvent.Updated,target,()=>{
  updates++;if(model.snapshot.status==="ready")assert(bagModel.snapshot.synced,"同批英雄通知前背包已提交");
 });
 try {

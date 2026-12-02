@@ -3,8 +3,8 @@
  * 控制器一次提交校验后的回包，页面读取状态并接收一次战报展示指令。
  */
 import type { GuildDungeonPlaybackData } from "./data/GuildModelData";
-import { BaseModel } from "../../framework/BaseModel";
-import type { GuildDungeonDamageRanking, GuildDungeonFormationSaved, GuildDungeonReceipt, GuildDungeonState } from "../../platform/Protocol";
+import { BaseModel } from "../../kernel/framework/BaseModel";
+import type { GuildDungeonDamageRanking, GuildDungeonFormationSaved, GuildDungeonReceipt, GuildDungeonState } from "../../game/protocol/Protocol";
 
 export class GuildDungeonModel extends BaseModel {
     /** 当前应用唯一的公会副本状态。 */

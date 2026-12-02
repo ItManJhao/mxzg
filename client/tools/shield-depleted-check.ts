@@ -9,7 +9,7 @@ import { readFileSync } from "node:fs";
 import { BattleReplayPlayer } from "../assets/scripts/features/battle/BattleReplayPlayer";
 import { BattleReplayUtils } from "../assets/scripts/features/battle/utils/BattleReplayUtils";
 import { BattleStatisticsUtils } from "../assets/scripts/features/battle/utils/BattleStatisticsUtils";
-import { mxzg } from "../assets/scripts/platform/GameProtocol.generated";
+import { mxzg } from "../assets/scripts/game/protocol/GameProtocol.generated";
 
 /** 独立实例使用超出JS安全整数的合法int64，确保全链保留十进制身份。 */
 const INSTANCE = "9007199254740993";

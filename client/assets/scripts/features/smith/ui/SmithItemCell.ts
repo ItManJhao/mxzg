@@ -1,9 +1,9 @@
 /** 铁匠铺配方、筛选器和预览共用的物品格。格子只绑定当前列表数据，不持有库存。 */
 import type { SmithItemFaceData } from "../data/SmithViewData";
 import { _decorator, Button, Component, Node } from "cc";
-import { GConfig } from "../../../config/GConfig";
-import { GameConfig } from "../../../config/GameConfig";
-import { ResManager } from "../../../framework/assets/ResManager";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import { HeroGrowthDisplayUtils } from "../../hero/utils/HeroGrowthDisplayUtils";
 import { HeroJewelUtils } from "../../hero/utils/HeroJewelUtils";
 import { BagItemView } from "../../bag/ui/BagItemView";
@@ -40,12 +40,12 @@ export class SmithItemCell extends Component {
         const jewel = HeroJewelUtils.definition(face.itemId);
         const jewelStars = jewel ? HeroGrowthDisplayUtils.starAppearance(jewel.star) : null;
         const stars = jewelStars?.count ?? face.stars
-            ?? GameConfig.instance.getConfig(GConfig.EquipmentType, face.itemId)?.star ?? 0;
+            ?? ProjectConfigStore.instance.getConfig(GlobalConfig.EquipmentType, face.itemId)?.star ?? 0;
         item.show(face, false, BagItemCatalog.face(face.itemId, face.quantity), !!clicked, false, false, stars);
         item.frame!.active = face.plainIcon !== true;
         for (const star of item.shardStars) {
             if (star.active) {
-                ResManager.setSprite(star, jewelStars?.frame ?? "common/ui/other_star-0");
+                GlobalRes.setSprite(star, jewelStars?.frame ?? "common/ui/other_star-0");
             }
         }
     }

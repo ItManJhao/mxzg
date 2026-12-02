@@ -2,18 +2,18 @@
 import type { GuildState, GuildSummary } from "../data/GuildModelData";
 import type { GuildCellRow, GuildViewArgs } from "../data/GuildViewData";
 import { _decorator, AudioSource, Button, Color, instantiate, Label, Node, Prefab, ScrollView, Sprite, UITransform } from "cc";
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig } from "../../../config/GConfig";
-import { AudioPreferences } from "../../../config/AudioPreferences";
-import { ServerClock } from "../../../core/ServerClock";
-import { ResManager } from "../../../framework/assets/ResManager";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { RedDotBinding } from "../../../framework/ui/RedDotBinding";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
+import { AudioPreferences } from "../../../game/config/AudioPreferences";
+import { GlobalClock } from "../../../kernel/core/GlobalClock";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { RedDotBinding } from "../../../kernel/framework/ui/RedDotBinding";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
 import type { AccountModel } from "../../account/AccountModel";
 import { GameRedDotKey } from "../../common/utils/GameRedDotKey";
 import { GuildController } from "../GuildController";
@@ -197,7 +197,7 @@ export class GuildView extends BaseView<GuildViewArgs> {
 
     /** 切页关闭关联弹窗，推荐重新读取，查找保留上次已提交条件。 */
     private selectTab(tab: DirectoryTab): void {
-        UIManager.instance.closeChildren(this);
+        GlobalUI.instance.closeChildren(this);
         this.tab = tab;
         if (tab === "recommend") {
             this.showRecommended();
@@ -220,7 +220,7 @@ export class GuildView extends BaseView<GuildViewArgs> {
             return;
         }
         const panel = this._searchPanel!;
-        void UIManager.instance.openChild(this, TextInputView, {
+        void GlobalUI.instance.openChild(this, TextInputView, {
             initialValue: this.queryDraft,
             maxLength: state.nameLimit,
             onConfirm: value => {
@@ -230,13 +230,13 @@ export class GuildView extends BaseView<GuildViewArgs> {
                 }
             },
         }).catch(() => {
-            // 开窗失败已由 UIManager 提示。
+            // 开窗失败已由 GlobalUI 提示。
         });
     }
 
     /** 名称为空时在原输入框内显示提示，不另在页底重复。 */
     private renderQuery(): void {
-        const placeholder = GameConfig.instance.requireConfig(GConfig.Language, 41344).value ?? "";
+        const placeholder = ProjectConfigStore.instance.requireConfig(GlobalConfig.Language, 41344).value ?? "";
         this._query!.string = this.queryDraft || placeholder;
         this._query!.color = this.queryDraft ? new Color(122, 71, 45) : new Color(156, 155, 151);
     }
@@ -248,7 +248,7 @@ export class GuildView extends BaseView<GuildViewArgs> {
         }
         const query = this.queryDraft;
         if (!query) {
-            UIManager.instance.toast("请输入公会名称");
+            GlobalUI.instance.toast("请输入公会名称");
             return;
         }
         this.submittedQuery = query;
@@ -272,7 +272,7 @@ export class GuildView extends BaseView<GuildViewArgs> {
         const role = this.args?.account.snapshot.role;
         if (guild && role) {
             GuildController.instance.list("", 1);
-            void UIManager.instance.openChild(this, GuildMemberView, { guildId: guild.id, roleId: role.id }).catch(() => {});
+            void GlobalUI.instance.openChild(this, GuildMemberView, { guildId: guild.id, roleId: role.id }).catch(() => {});
         }
     }
 
@@ -281,7 +281,7 @@ export class GuildView extends BaseView<GuildViewArgs> {
         const guild = GuildModel.instance.snapshot?.guild;
         const role = this.args?.account.snapshot.role;
         if (guild && role) {
-            void UIManager.instance.openChild(this, GuildApprovalView, { guildId: guild.id, roleId: role.id }).catch(() => {});
+            void GlobalUI.instance.openChild(this, GuildApprovalView, { guildId: guild.id, roleId: role.id }).catch(() => {});
         }
     }
 
@@ -291,12 +291,12 @@ export class GuildView extends BaseView<GuildViewArgs> {
         if (!guildId) {
             return;
         }
-        const ui = UIManager.instance;
+        const ui = GlobalUI.instance;
         const opening = feature === "shop" ? ui.openChild(this, GuildShopView, { guildId })
             : feature === "donation" ? ui.openChild(this, GuildDonationView, { guildId })
             : ui.openChild(this, GuildRankingView);
         void opening.catch(() => {
-            // UIManager 统一反馈资源或绑定失败。
+            // GlobalUI 统一反馈资源或绑定失败。
         });
     }
 
@@ -307,8 +307,8 @@ export class GuildView extends BaseView<GuildViewArgs> {
         if (!guildId || !account) {
             return;
         }
-        void UIManager.instance.openChild(this, GuildTechnologyView, { guildId, account }).catch(() => {
-            // UIManager 统一反馈资源或绑定失败。
+        void GlobalUI.instance.openChild(this, GuildTechnologyView, { guildId, account }).catch(() => {
+            // GlobalUI 统一反馈资源或绑定失败。
         });
     }
 
@@ -316,8 +316,8 @@ export class GuildView extends BaseView<GuildViewArgs> {
     private openDungeon(): void {
         const guildId = GuildModel.instance.snapshot?.guild?.id;
         if (guildId) {
-            void UIManager.instance.openChild(this, GuildDungeonView, { guildId }).catch(() => {
-                // UIManager 统一反馈资源或绑定失败。
+            void GlobalUI.instance.openChild(this, GuildDungeonView, { guildId }).catch(() => {
+                // GlobalUI 统一反馈资源或绑定失败。
             });
         }
     }
@@ -326,8 +326,8 @@ export class GuildView extends BaseView<GuildViewArgs> {
     private openWorldBoss(): void {
         const guildId = GuildModel.instance.snapshot?.guild?.id;
         if (guildId) {
-            void UIManager.instance.openChild(this, GuildWorldBossView, { guildId }).catch(() => {
-                // UIManager 统一反馈资源或绑定失败。
+            void GlobalUI.instance.openChild(this, GuildWorldBossView, { guildId }).catch(() => {
+                // GlobalUI 统一反馈资源或绑定失败。
             });
         }
     }
@@ -336,8 +336,8 @@ export class GuildView extends BaseView<GuildViewArgs> {
     private openWar(): void {
         const guildId = GuildModel.instance.snapshot?.guild?.id;
         if (guildId) {
-            void UIManager.instance.openChild(this, GuildWarView, { guildId }).catch(() => {
-                // UIManager 统一反馈资源或绑定失败。
+            void GlobalUI.instance.openChild(this, GuildWarView, { guildId }).catch(() => {
+                // GlobalUI 统一反馈资源或绑定失败。
             });
         }
     }
@@ -350,10 +350,10 @@ export class GuildView extends BaseView<GuildViewArgs> {
             return;
         }
         if (!GuildModel.canApprove(state, this.args?.account.snapshot.role?.id)) {
-            UIManager.instance.toast("只有会长可以编辑公告");
+            GlobalUI.instance.toast("只有会长可以编辑公告");
             return;
         }
-        void UIManager.instance.openChild(this, TextInputView, {
+        void GlobalUI.instance.openChild(this, TextInputView, {
             initialValue: guild.description ?? "",
             maxLength: GuildModel.noticeLimit,
             onConfirm: value => {
@@ -364,7 +364,7 @@ export class GuildView extends BaseView<GuildViewArgs> {
                 }
             },
         }).catch(() => {
-            // UIManager 负责开窗失败提示。
+            // GlobalUI 负责开窗失败提示。
         });
     }
 
@@ -374,7 +374,7 @@ export class GuildView extends BaseView<GuildViewArgs> {
         const state = GuildModel.instance.snapshot;
         const guild = state?.guild;
         if ((guild && this._tabs!.active) || (state && !guild && this._hall!.active)) {
-            UIManager.instance.closeChildren(this);
+            GlobalUI.instance.closeChildren(this);
         }
         this._tabs!.active = !guild;
         this._hall!.active = !!guild;
@@ -403,7 +403,7 @@ export class GuildView extends BaseView<GuildViewArgs> {
         const badge = guild.badgeId ?? 0;
         if (badge !== this.shownBadge) {
             this.shownBadge = badge;
-            ResManager.setSprite(this._badge?.node ?? null, GuildBadgeUtils.source(badge));
+            GlobalRes.setSprite(this._badge?.node ?? null, GuildBadgeUtils.source(badge));
         }
         const notice = guild.description ?? "";
         if (notice !== this.shownNotice) {
@@ -427,7 +427,7 @@ export class GuildView extends BaseView<GuildViewArgs> {
         const searching = this.tab === "search";
         const directory = this.tab !== "create";
         const queried = !searching || this.submittedQuery !== null;
-        const now = ServerClock.instance.nowSeconds();
+        const now = GlobalClock.instance.nowSeconds();
         const rejoinAt = state?.rejoinAtSeconds ?? 0;
         const remaining = now === null || rejoinAt <= 0 ? 0 : rejoinAt - now + 1;
         if (remaining > 0) {
@@ -472,9 +472,9 @@ export class GuildView extends BaseView<GuildViewArgs> {
     /** 冷却期间点击加入时显示剩余时间；其余情况直接交给服务端判定。 */
     private joinGuild(guildId: string): void {
         const rejoinAt = GuildModel.instance.snapshot?.rejoinAtSeconds ?? 0;
-        const now = ServerClock.instance.nowSeconds();
+        const now = GlobalClock.instance.nowSeconds();
         if (rejoinAt > 0 && now !== null && rejoinAt >= now) {
-            UIManager.instance.toast(`离开公会后还需等待 ${Math.ceil((rejoinAt - now + 1) / 60)} 分钟`);
+            GlobalUI.instance.toast(`离开公会后还需等待 ${Math.ceil((rejoinAt - now + 1) / 60)} 分钟`);
             return;
         }
         GuildController.instance.change({ action: "APPLY", guildId });

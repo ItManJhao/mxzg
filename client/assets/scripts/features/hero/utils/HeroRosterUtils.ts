@@ -1,8 +1,8 @@
 /** 英雄名册展示工具：把唯一Model和静态配置投影为列表，不查询服务器、不修改英雄数据。 */
 import type { HeroRosterState } from "../data/HeroModelData";
 import type { HeroCellModelData, HeroListModelData } from "../data/HeroViewData";
-import { GameLog } from "../../../core/GameLog";
-import { GameConfig } from "../../../config/GameConfig";
+import { GlobalLog } from "../../../kernel/core/GlobalLog";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
 import { HeroCatalog } from "./HeroCatalog";
 import type { OwnedHeroData } from "../data/HeroSnapshotData";
 
@@ -18,14 +18,14 @@ export class HeroRosterUtils {
     }
 
     /** 按元素筛选并排序名册；模板按需读取同一配置仓库，只复制当前列表投影，不保存配置索引。 */
-    public static present(state: HeroRosterState, elem: number, config: GameConfig = GameConfig.instance): HeroListModelData {
+    public static present(state: HeroRosterState, elem: number, config: ProjectConfigStore = ProjectConfigStore.instance): HeroListModelData {
         const cells: HeroCellModelData[] = [];
         if (state.status === "ready") {
             const sorted = state.heroes.slice().sort(HeroRosterUtils.compareOwned);
             for (const hero of sorted) {
                 const template = HeroCatalog.find(hero.templateId, config);
                 if (!template) {
-                    GameLog.shared.warnOnce("MODULE", "HeroRosterUtils", "TEMPLATE_MISSING:" + hero.templateId,
+                    GlobalLog.shared.warnOnce("MODULE", "HeroRosterUtils", "TEMPLATE_MISSING:" + hero.templateId,
                         "英雄列表缺少展示模板：" + hero.templateId + "；保留实例并显示缺失占位");
                 }
                 if (elem && template?.elem !== elem) {

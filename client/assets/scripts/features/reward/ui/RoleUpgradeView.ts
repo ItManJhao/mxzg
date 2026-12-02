@@ -6,19 +6,19 @@
  */
 import type { RoleUpgradeFeatureData } from "../data/RewardUtilityData";
 import { _decorator, AudioSource, Label, Node, RichText, Sprite, SpriteFrame } from "cc";
-import { AudioPreferences } from "../../../config/AudioPreferences";
-import { GameLog } from "../../../core/GameLog";
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig } from "../../../config/GConfig";
-import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
-import { ResManager } from "../../../framework/assets/ResManager";
-import { ResourceAssetsUtils } from "../../../framework/assets/ResourceAssetsUtils";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
+import { AudioPreferences } from "../../../game/config/AudioPreferences";
+import { GlobalLog } from "../../../kernel/core/GlobalLog";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { ResourceAssetsUtils } from "../../../kernel/framework/assets/ResourceAssetsUtils";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemView } from "../../bag/ui/BagItemView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
@@ -124,8 +124,8 @@ export class RoleUpgradeView extends BaseView<RewardArgs> {
 
     /** 直接读取登录已安装的旧客户端候选与语言映射，不另行准备JSON或改变当前实际入口门槛。 */
     private nextFeature(afterLevel: number): RoleUpgradeFeatureData | null {
-        return RoleUpgradeUtils.nextFeature(afterLevel, GameConfig.instance.getConfig(GConfig.RoleUpgradeFeature),
-            id => GameConfig.instance.getConfig(GConfig.Language, id)?.value);
+        return RoleUpgradeUtils.nextFeature(afterLevel, ProjectConfigStore.instance.getConfig(GlobalConfig.RoleUpgradeFeature),
+            id => ProjectConfigStore.instance.getConfig(GlobalConfig.Language, id)?.value);
     }
 
     /** 只修改Prefab已有显示节点，预告没有按钮，不触发模块打开或玩法状态变化。 */
@@ -164,12 +164,12 @@ export class RoleUpgradeView extends BaseView<RewardArgs> {
         }
         for (const name of ["main-city_up-" + feature.atom, "main-city_icon-" + feature.atom]) {
             try {
-                return await ResManager.getSpriteFrame(this.node, GameAssetPathUtils.ui("home", name));
+                return await GlobalRes.getSpriteFrame(this.node, GameAssetPathUtils.ui("home", name));
             } catch (error) {
                 if (!this.current(preparation)) {
                     return null;
                 }
-                GameLog.shared.warnOnce("MODULE", "RoleUpgradeView", "FEATURE_ICON:" + name,
+                GlobalLog.shared.warnOnce("MODULE", "RoleUpgradeView", "FEATURE_ICON:" + name,
                     "升级功能预告图片未加载：home/ui/" + name + "；" + String(error));
             }
         }
@@ -198,10 +198,10 @@ export class RoleUpgradeView extends BaseView<RewardArgs> {
         if (this.released) {
             return;
         }
-        void UIManager.instance.openChild(this, BagInfoView, {
+        void GlobalUI.instance.openChild(this, BagInfoView, {
             source: "description",
             face: { ...BagItemCatalog.face(row.itemId, row.quantity), typeLine: "本次获得：" + row.quantity },
-        }).catch(() => { /* 打开失败与取消由UIManager统一反馈。 */ });
+        }).catch(() => { /* 打开失败与取消由GlobalUI统一反馈。 */ });
     }
 
     /** 先结束本页资源和音效再单次通知原队列；销毁时子节点已失效也不解引用它们。 */
@@ -244,7 +244,7 @@ export class RoleUpgradeView extends BaseView<RewardArgs> {
         this.closedCallback = undefined;
         if (callback) {
             void Promise.resolve().then(callback).catch(error => {
-                GameLog.shared.classified("MODULE", "error", "RoleUpgradeView", "升级窗口关闭回调失败：" + String(error));
+                GlobalLog.shared.classified("MODULE", "error", "RoleUpgradeView", "升级窗口关闭回调失败：" + String(error));
             });
         }
     }

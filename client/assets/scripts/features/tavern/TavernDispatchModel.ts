@@ -2,8 +2,8 @@
  * 酒馆派遣当前角色的任务快照。Controller 提交服务端结果，窗口读取任务与派遣占用。
  * 余额、结束时间和奖励显示来自同一快照，换号时一并清空。
  */
-import { BaseModel } from "../../framework/BaseModel";
-import type { TavernDispatchState } from "../../platform/Protocol";
+import { BaseModel } from "../../kernel/framework/BaseModel";
+import type { TavernDispatchState } from "../../game/protocol/Protocol";
 
 export class TavernDispatchModel extends BaseModel {
     /** 应用唯一酒馆派遣快照，跨打开窗口复用。 */

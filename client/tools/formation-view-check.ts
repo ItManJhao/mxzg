@@ -5,17 +5,17 @@ import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { Button, Color, Label, Mask, Node, Prefab, ScrollView, Sprite, SpriteFrame, UITransform, Vec2, Vec3 } from "cc";
-import { PrefabLoader } from "../assets/scripts/framework/assets/PrefabLoader";
-import { UIManager } from "../assets/scripts/framework/ui/UIManager";
-import { UIRegistry } from "../assets/scripts/framework/ui/UIRegistry";
-import { SuperScroll } from "../assets/scripts/framework/ui/SuperScroll";
-import { SuperContent } from "../assets/scripts/framework/ui/SuperContent";
+import { PrefabLoader } from "../assets/scripts/kernel/framework/assets/PrefabLoader";
+import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../assets/scripts/kernel/framework/ui/UIRegistry";
+import { SuperScroll } from "../assets/scripts/kernel/framework/ui/SuperScroll";
+import { SuperContent } from "../assets/scripts/kernel/framework/ui/SuperContent";
 import { FormationHeroCellView } from "../assets/scripts/features/hero/ui/FormationHeroCellView";
 import { FormationController } from "../assets/scripts/features/hero/FormationController";
-import { EventDispatcher } from "../assets/scripts/framework/EventDispatcher";
+import { GlobalEvent } from "../assets/scripts/kernel/framework/GlobalEvent";
 import { HeroRosterEvent } from "../assets/scripts/features/hero/utils/HeroRosterEvent";
 import { FormationEvent } from "../assets/scripts/features/hero/utils/FormationEvent";
-import { Protocol } from "../assets/scripts/platform/Protocol";
+import { Protocol } from "../assets/scripts/game/protocol/Protocol";
 import { FormationSaveModel } from "../assets/scripts/features/hero/FormationSaveModel";
 import { HeroRosterModel } from "../assets/scripts/features/hero/HeroRosterModel";
 import { FormationView } from "../assets/scripts/features/hero/ui/FormationView";
@@ -28,7 +28,7 @@ import { GoddessController } from "../assets/scripts/features/goddess/GoddessCon
 import { GoddessSelectView } from "../assets/scripts/features/goddess/ui/GoddessSelectView";
 import { GoddessPresentationUtils } from "../assets/scripts/features/goddess/utils/GoddessPresentationUtils";
 import type { FormationSaveRequest, FormationState } from "../assets/scripts/features/hero/data/FormationData";
-import type { GameFrame } from "../assets/scripts/platform/GameProtocolCodecUtils";
+import type { GameFrame } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
 
 const PAGE = "client/assets/bundles/module/hero/prefabs/FormationView.prefab";
 const CELL = "client/assets/bundles/module/hero/prefabs/FormationHeroCellView.prefab";
@@ -43,8 +43,8 @@ function classId(path: string): string {
     for (let i = 5; i < hex.length; i += 3) { const value = parseInt(hex.slice(i, i + 3), 16); id += alphabet[value >> 6] + alphabet[value & 63]; }
     return id;
 }
-const scrollType = classId("client/assets/scripts/framework/ui/SuperScroll.ts.meta");
-const contentType = classId("client/assets/scripts/framework/ui/SuperContent.ts.meta");
+const scrollType = classId("client/assets/scripts/kernel/framework/ui/SuperScroll.ts.meta");
+const contentType = classId("client/assets/scripts/kernel/framework/ui/SuperContent.ts.meta");
 const viewType = classId("client/assets/scripts/features/hero/ui/FormationView.ts.meta");
 const slotType = classId("client/assets/scripts/features/hero/ui/FormationSlotView.ts.meta");
 const cellType = classId("client/assets/scripts/features/hero/ui/FormationHeroCellView.ts.meta");
@@ -434,10 +434,10 @@ async function checkUnsavedDraftRecovery(heroes: Parameters<FormationView["rende
 
         // 模拟统一鉴权首包已接纳后的同版名册提交，其他展示字段更新不能冲掉本页未保存输入。
         roster.replace({ status: "ready", heroes: [{ ...hero, level: hero.level + 1 }], error: "", mainFormation: asset });
-        EventDispatcher.instance.emit(HeroRosterEvent.Updated, { revision: roster.version });
+        GlobalEvent.instance.emit(HeroRosterEvent.Updated, { revision: roster.version });
         assertDraft();
         for (let index = 0; index < 3; index++) {
-            EventDispatcher.instance.emit(HeroRosterEvent.Updated, { revision: roster.version });
+            GlobalEvent.instance.emit(HeroRosterEvent.Updated, { revision: roster.version });
             assertDraft();
         }
         clickHero(editor, 0);
@@ -451,8 +451,8 @@ async function checkUnsavedDraftRecovery(heroes: Parameters<FormationView["rende
 
         editor.runClose();
         assert.equal(cancelled, 1);
-        assert.equal(EventDispatcher.instance.targetListenerCount(editor), 0);
-        EventDispatcher.instance.emit(HeroRosterEvent.Updated, { revision: roster.version });
+        assert.equal(GlobalEvent.instance.targetListenerCount(editor), 0);
+        GlobalEvent.instance.emit(HeroRosterEvent.Updated, { revision: roster.version });
         editor.runOpen({ closeAfterSave: true, complete });
         assert.equal(slotAt(editor, 3).portrait!.active, true,
             "关页重开只读服务器站位，不恢复未保存草稿");
@@ -460,7 +460,7 @@ async function checkUnsavedDraftRecovery(heroes: Parameters<FormationView["rende
         assert.equal(editor.filterMark!.position.x, editor.elementButtons[0].node.position.x,
             "重开回到全部筛选，不复活旧筛选交互");
         assert.equal(Reflect.get(editor, "submittedForBattle"), false, "未保存草稿不恢复出战操作");
-        EventDispatcher.instance.emit(HeroRosterEvent.Updated, { revision: roster.version });
+        GlobalEvent.instance.emit(HeroRosterEvent.Updated, { revision: roster.version });
         await settleTasks();
         assert.equal(confirmed, 0, "重开及同版通知不自动出战");
         assert.equal(saveCalls, 0);
@@ -540,7 +540,7 @@ async function checkDragDraft(heroes: Parameters<FormationView["render"]>[0]["he
         roster.replace({ status: "ready", heroes: rosterHeroes, error: "", mainFormation: {
             ...asset, version: asset.version + 1, slots: request.slots,
         } });
-        EventDispatcher.instance.emit(HeroRosterEvent.Updated, { revision: roster.version });
+        GlobalEvent.instance.emit(HeroRosterEvent.Updated, { revision: roster.version });
         assert.equal(confirmed, 1);
     } finally {
         editor.runClose();
@@ -572,7 +572,7 @@ async function checkFormationMatrix(heroes: Parameters<FormationView["render"]>[
     const saves = new FormationSaveModel();
     const controller = new FormationController(saves, roster);
     const submissions: FormationSaveRequest[] = [];
-    const ui = UIManager.instance;
+    const ui = GlobalUI.instance;
     const host = new Node("FormationMatrixTestHost");
     host.addComponent(UITransform);
     const matrixSpec = UIRegistry.viewSpecOf(FormationMatrixView)!;
@@ -580,7 +580,7 @@ async function checkFormationMatrix(heroes: Parameters<FormationView["render"]>[
     const loadPrefab = PrefabLoader.loadPrefab;
     type Selection = { view: FormationMatrixView; args: NonNullable<Parameters<FormationMatrixView["onOpen"]>[0]> };
     const opened: Selection[] = [];
-    // 只替换子窗展示，实际 UIManager 负责挂载、父窗归属与关闭。
+    // 只替换子窗展示，实际 GlobalUI 负责挂载、父窗归属与关闭。
     PrefabLoader.loadPrefab = async path => {
         assert.equal(path, matrixSpec.prefab);
         return Object.assign(new Prefab(), {
@@ -642,7 +642,7 @@ async function checkFormationMatrix(heroes: Parameters<FormationView["render"]>[
 
         const unlocked = { ...asset, unlockedIds: [1, 2], options };
         roster.replace({ status: "ready", heroes: rosterHeroes, error: "", mainFormation: unlocked });
-        EventDispatcher.instance.emit(HeroRosterEvent.Updated, { revision: roster.version });
+        GlobalEvent.instance.emit(HeroRosterEvent.Updated, { revision: roster.version });
         confirmSelection(await openSelection(), 2);
         assert.equal(editor.formationLabel!.string, "阵型 2 ▼");
         assert.equal(draftHeroAt(editor, 7), first.id, "旧第六个开放普通位对应新第六个开放普通位");
@@ -668,7 +668,7 @@ async function checkFormationMatrix(heroes: Parameters<FormationView["render"]>[
         const updated = { ...unlocked, version: 6, options: [options[0],
             { ...options[1], openPositions: options[1].openPositions.filter(pos => pos !== 7 && pos !== 9) }] };
         roster.replace({ status: "ready", heroes: rosterHeroes, error: "", mainFormation: updated });
-        EventDispatcher.instance.emit(HeroRosterEvent.Updated, { revision: roster.version });
+        GlobalEvent.instance.emit(HeroRosterEvent.Updated, { revision: roster.version });
         assert(!ui.isOpen(outdated.view), "权威快照换版取消旧选择窗");
         outdated.args.onConfirm(2);
         assert.equal(editor.formationLabel!.string, "阵型 1 ▼", "忽略旧草稿的迟到确认");
@@ -718,7 +718,7 @@ async function checkElementDraft(heroes: Parameters<FormationView["render"]>[0][
         options: [{ formationId: 1, openPositions: [2, 3, 5, 6, 7, 8] }],
     } });
 
-    const ui = UIManager.instance;
+    const ui = GlobalUI.instance;
     const host = new Node("FormationElementTestHost");
     host.addComponent(UITransform);
     const spec = UIRegistry.viewSpecOf(FormationElementView)!;
@@ -832,7 +832,7 @@ function checkGoddessFormation(heroes: FormationState["heroes"]): void {
     };
     roster.replace({ status: "ready", heroes, error: "", mainFormation: formation });
     editor.configure(module, roster, saves);
-    const manager = UIManager.instance;
+    const manager = GlobalUI.instance;
     const previousOpen = manager.openChild;
     const previousReadGoddess = GoddessController.instance.read;
     let appearanceReads = 0;
@@ -942,7 +942,7 @@ function checkDreamlandAssistDraft(): void {
         assert(slotAt(editor, 3).portrait!.active);
         flush();
         assert.deepEqual(calls[0], { expectedVersion: 7, formationId: 1, slots: authority.slots });
-        EventDispatcher.instance.emit(FormationEvent.PowerPreviewed, { requestId: "1", power: 17_451 });
+        GlobalEvent.instance.emit(FormationEvent.PowerPreviewed, { requestId: "1", power: 17_451 });
         assert.equal(editor.powerLabel!.string, "17451");
         assistValid = false;
         authority = { ...authority, slots: main.slots };
@@ -951,9 +951,9 @@ function checkDreamlandAssistDraft(): void {
         assert.equal(editor.powerLabel!.string, "-");
         flush();
         assert.deepEqual(calls[1], { expectedVersion: 7, formationId: 1, slots: main.slots });
-        EventDispatcher.instance.emit(FormationEvent.PowerPreviewed, { requestId: "1", power: 17_451 });
+        GlobalEvent.instance.emit(FormationEvent.PowerPreviewed, { requestId: "1", power: 17_451 });
         assert.equal(editor.powerLabel!.string, "-");
-        EventDispatcher.instance.emit(FormationEvent.PowerPreviewed, { requestId: "2", power: 12_087 });
+        GlobalEvent.instance.emit(FormationEvent.PowerPreviewed, { requestId: "2", power: 12_087 });
         assert.equal(editor.powerLabel!.string, "12087");
         assert.deepEqual(roster.snapshot.heroes, [own]);
     } finally {
@@ -1055,7 +1055,7 @@ async function main(): Promise<void> {
     assert.equal(cancels,3);
     // 用真实按钮事件验证草稿属于View；模块回执只经事件刷新，关闭不销毁模块。
     const feedback: string[] = [];
-    const offFeedback = UIManager.instance.bindNotice(text => feedback.push(text));
+    const offFeedback = GlobalUI.instance.bindNotice(text => feedback.push(text));
     const editRoot=instantiateData(read(PAGE)), editor=editRoot.getComponent(FormationView) as FormationView;
     const roster=new HeroRosterModel(), saves=new FormationSaveModel(); roster.reset();
     const asset={formationId:1,unlockedIds:[1,2],assistanceUnlocked:false,version:0,slots:[],
@@ -1087,12 +1087,12 @@ async function main(): Promise<void> {
     editor.confirmButton!.node.emit(Button.EventType.CLICK);assert(saves.snapshot.busy);
     await settleTasks();
     assert.deepEqual(request.slots, [{position: 2, heroId: heroes[0].id}], "同模板点击不能替换已上阵的原实例");
-    editor.runClose();assert.equal(EventDispatcher.instance.targetListenerCount(editor),0);
+    editor.runClose();assert.equal(GlobalEvent.instance.targetListenerCount(editor),0);
     resolveSave({version:1,kind:"response",name:Protocol.FORMATION_SAVE,ok:true,body:{requestId:request.requestId,version:1}});
     await settleTasks();
     assert.deepEqual(saves.snapshot, { busy: true, savedVersion: 1 }, "关闭窗口不销毁等待权威阵容的模块");
     roster.replace({status:"ready",heroes,error:"",mainFormation:{...asset,version:1,slots:request.slots}});
-    EventDispatcher.instance.emit(HeroRosterEvent.Updated,{revision:roster.version});
+    GlobalEvent.instance.emit(HeroRosterEvent.Updated,{revision:roster.version});
     const priorFeedbackCount = feedback.length;
     editor.runOpen({complete:()=>{}});
     assert.equal(feedback.length, priorFeedbackCount, "重开页面不重播历史保存结果");
@@ -1114,10 +1114,10 @@ async function main(): Promise<void> {
     await settleTasks();
     assert.equal(confirmed,0,"仅回执未同步权威阵容不能开始挑战");
     roster.replace({status:"ready",heroes,error:"",mainFormation:{...asset,version:2,slots:request.slots}});
-    EventDispatcher.instance.emit(HeroRosterEvent.Updated,{revision:roster.version});
+    GlobalEvent.instance.emit(HeroRosterEvent.Updated,{revision:roster.version});
     assert.equal(confirmed,1,"回执与权威阵容都确认后只通知一次出战");
     assert(feedback.some(text => text.includes("已保存")), "本次实际保存结果通过全局飘字反馈");
-    EventDispatcher.instance.emit(HeroRosterEvent.Updated,{revision:roster.version});
+    GlobalEvent.instance.emit(HeroRosterEvent.Updated,{revision:roster.version});
     assert.equal(confirmed,1);
     editor.runClose();
     editor.runOpen({closeAfterSave:true, complete:ok=>{if(ok)confirmed++;}});

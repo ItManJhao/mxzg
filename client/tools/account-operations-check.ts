@@ -6,15 +6,15 @@ import type { AccountSession, IAccountGateway } from "../assets/scripts/features
 import { strict as assert } from "node:assert";
 import { mock } from "node:test";
 import { sys } from "cc";
-import { AccountComposition } from "../assets/scripts/app/remake/AccountComposition";
+import { AccountComposition } from "../assets/scripts/game/app/AccountComposition";
 import { AccountModel } from "../assets/scripts/features/account/AccountModel";
 import { AccountOperations } from "../assets/scripts/features/account/AccountOperations";
 import { AccountApi } from "../assets/scripts/features/account/AccountApi";
 import { AccountController } from "../assets/scripts/features/account/AccountController";
-import { SessionChanged } from "../assets/scripts/framework/SessionChanged";
-import type { GameFrame } from "../assets/scripts/platform/GameProtocolCodecUtils";
-import { SocketFailure, type GameSocketClient } from "../assets/scripts/platform/GameSocketClient";
-import { Protocol, type RoleOperationProtocol } from "../assets/scripts/platform/Protocol";
+import { SessionChanged } from "../assets/scripts/kernel/framework/SessionChanged";
+import type { GameFrame } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
+import { SocketFailure, type GlobalSocket } from "../assets/scripts/kernel/network/GlobalSocket";
+import { Protocol, type RoleOperationProtocol } from "../assets/scripts/game/protocol/Protocol";
 
 /** 明确控制发包和解锁时机，避免按毫秒等待猜测并发次序。 */
 function gate(): { wait: Promise<void>; open: () => void } {
@@ -45,7 +45,7 @@ function fixture() {
             return success(name, { found: false });
         },
     };
-    const ops = new AccountOperations(service, socket as unknown as GameSocketClient);
+    const ops = new AccountOperations(service, socket as unknown as GlobalSocket);
     return { model, service, sent, ops, socket };
 }
 

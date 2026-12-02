@@ -3,7 +3,7 @@
  * 已选槽位复用相同的头像、品质和星级样式。
  */
 import { _decorator, Button, Component, Label, Node, Sprite } from "cc";
-import { ResManager } from "../../../framework/assets/ResManager";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import type { OwnedHeroData } from "../../hero/data/HeroSnapshotData";
 import { HeroCatalog } from "../../hero/utils/HeroCatalog";
 import { HERO_FACE_FALLBACK } from "../../hero/ui/HeroListPresentation";
@@ -45,13 +45,13 @@ export class TavernDispatchHeroCell extends Component {
         level.string = hero ? String(hero.level) : "";
         stars.string = hero ? `★${hero.star}` : "";
         if (!hero) {
-            ResManager.setSprite(frame.node, null);
-            ResManager.setSprite(portrait.node, null);
+            GlobalRes.setSprite(frame.node, null);
+            GlobalRes.setSprite(portrait.node, null);
             return;
         }
         const rarity = hero.star >= 10 ? 5 : Math.min(4, Math.max(1, hero.star - 1));
-        ResManager.setSprite(frame.node, `common/ui/other_rare-${rarity}`);
+        GlobalRes.setSprite(frame.node, `common/ui/other_rare-${rarity}`);
         const face = HeroCatalog.find(hero.templateId)?.icon;
-        ResManager.setSprite(portrait.node, face ? [face, HERO_FACE_FALLBACK] : HERO_FACE_FALLBACK);
+        GlobalRes.setSprite(portrait.node, face ? [face, HERO_FACE_FALLBACK] : HERO_FACE_FALLBACK);
     }
 }

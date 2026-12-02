@@ -3,7 +3,7 @@ export const SmithEvent = {
     Updated: "smith:updated",
 } as const;
 
-declare module "../../../framework/EventDispatcher" {
+declare module "../../../kernel/framework/GlobalEvent" {
     interface EventPayloads {
         /** 预演、提交或重连改变了当前铁匠铺按钮或确认状态。 */
         [SmithEvent.Updated]: undefined;

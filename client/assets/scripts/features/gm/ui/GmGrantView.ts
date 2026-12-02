@@ -4,15 +4,15 @@
  * 关闭或重开后忽略旧异步结果，不在 View 中创建实例或写 Model。
  */
 import { _decorator, Button, EditBox, Label, Node } from "cc";
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig } from "../../../config/GConfig";
-import { ErrorUtils } from "../../../core/ErrorUtils";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
+import { GlobalErrorUtils } from "../../../kernel/core/GlobalErrorUtils";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
 import { GmGrantArgs } from "../data/GmViewArgs";
 import { GmOptionCellView } from "./GmOptionCellView";
 
@@ -103,18 +103,18 @@ export class GmGrantView extends BaseView<GmGrantArgs> {
 
     /** 搜索列表只投影本类别的ID与名称；语言直接读统一索引，不复制全语言表。 */
     private readOptions(kind: "hero" | "item"): void {
-        const db = GameConfig.instance;
+        const db = ProjectConfigStore.instance;
         if (kind === "hero") {
-            this.rows = db.getConfig(GConfig.HeroType)
+            this.rows = db.getConfig(GlobalConfig.HeroType)
                 .filter(row => typeof row.type === "number" && row.type > 0)
                 .map(row => ({ id: row.type as number, name: String(row.note || row.type) }));
             return;
         }
-        this.rows = db.getConfig(GConfig.Item)
+        this.rows = db.getConfig(GlobalConfig.Item)
             .filter(row => typeof row.idx === "number" && row.idx > 0)
             .map(row => ({
                 id: row.idx as number,
-                name: db.getConfig(GConfig.Language, row.name ?? "")?.value || String(row.idx),
+                name: db.getConfig(GlobalConfig.Language, row.name ?? "")?.value || String(row.idx),
             }));
     }
 
@@ -129,7 +129,7 @@ export class GmGrantView extends BaseView<GmGrantArgs> {
         } catch (error) {
             if (!this.closed && this.args === args) {
                 this.message!.string = "服务端 GM 状态暂不可用，请重新打开检查。";
-                UIManager.instance.toast("GM 状态检查失败：" + ErrorUtils.messageOf(error));
+                GlobalUI.instance.toast("GM 状态检查失败：" + GlobalErrorUtils.messageOf(error));
             }
         }
     }
@@ -165,7 +165,7 @@ export class GmGrantView extends BaseView<GmGrantArgs> {
         const selected = this.selected;
         const quantity = this.quantity!.string.trim();
         if (!selected || !/^\d+$/.test(quantity)) {
-            UIManager.instance.toast("请先选择配置并输入整数数量");
+            GlobalUI.instance.toast("请先选择配置并输入整数数量");
             return;
         }
         this.grantButton!.interactable = false;
@@ -174,12 +174,12 @@ export class GmGrantView extends BaseView<GmGrantArgs> {
         try {
             await args.controller.grant(args.kind, selected.id, Number(quantity));
             if (!this.closed && this.args === args) {
-                UIManager.instance.toast("发放成功，资产由服务端同步");
+                GlobalUI.instance.toast("发放成功，资产由服务端同步");
             }
         } catch (error) {
             allowRetry = (error as { code?: string })?.code !== "GM_DISABLED";
             if (!this.closed && this.args === args) {
-                UIManager.instance.toast("发放失败：" + ErrorUtils.messageOf(error));
+                GlobalUI.instance.toast("发放失败：" + GlobalErrorUtils.messageOf(error));
             }
         } finally {
             if (!this.closed && this.args === args) {

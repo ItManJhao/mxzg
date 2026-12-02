@@ -11,11 +11,11 @@ import { dirname } from "node:path";
 import { assetManager, Node, SpriteFrame } from "cc";
 import { BattleAttackUtils } from "../assets/scripts/features/battle/utils/BattleAttackUtils";
 import { BattleReplayUtils } from "../assets/scripts/features/battle/utils/BattleReplayUtils";
-import { ResourceAssetsUtils } from "../assets/scripts/framework/assets/ResourceAssetsUtils";
+import { ResourceAssetsUtils } from "../assets/scripts/kernel/framework/assets/ResourceAssetsUtils";
 
 /** 工具读取真实Bundle地址，不维护另一份运行时资源路径表。 */
 const { resolveBundleFile } = require(process.cwd() + "/tools/bundle-paths.cjs");
-/** 当前登录包同源Buff表，业务仍从GameConfig直接读取。 */
+/** 当前登录包同源Buff表，业务仍从GlobalConfigStore直接读取。 */
 const buffs: any[] = JSON.parse(readFileSync(resolveBundleFile("config/buff.json"), "utf8")).rows;
 
 /** 读取已有动作配置；缺行失败，不能构造同名替代动作掩盖源缺口。 */

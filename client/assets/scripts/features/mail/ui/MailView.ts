@@ -1,10 +1,10 @@
 /** 主城信箱。保留正式服空列表构图，以真实索引驱动滚动和批量操作。 */
 import { _decorator, Button, Node, UITransform } from "cc";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { MailController } from "../MailController";
 import { MailModel } from "../MailModel";
 import type { MailEntry } from "../data/MailData";
@@ -87,8 +87,8 @@ export class MailView extends BaseView {
     /** 从当前索引打开一个独立的详情层，详情负责请求已读回执。 */
     private showDetail(entry: MailEntry): void {
         if (!MailController.instance.busy && MailModel.instance.entryFor(entry.id)) {
-            void UIManager.instance.openChild(this, MailDetailView, { id: entry.id }).catch(() => {
-                // 预制体加载失败交由 UIManager 提示。
+            void GlobalUI.instance.openChild(this, MailDetailView, { id: entry.id }).catch(() => {
+                // 预制体加载失败交由 GlobalUI 提示。
             });
         }
     }
@@ -96,7 +96,7 @@ export class MailView extends BaseView {
     /** 把批量删除交给领域条件，未处理附件的邮件会保留。 */
     private deleteRead(): void {
         if (!MailModel.instance.state?.entries.some(entry => entry.read && entry.claimed)) {
-            UIManager.instance.toast("没有可删除的已读邮件");
+            GlobalUI.instance.toast("没有可删除的已读邮件");
             return;
         }
         void MailController.instance.deleteRead();
@@ -105,7 +105,7 @@ export class MailView extends BaseView {
     /** 批量结清待收邮件，服务端统一合并其中实际存在的附件。 */
     private claimAll(): void {
         if (!MailModel.instance.state?.entries.some(entry => !entry.claimed)) {
-            UIManager.instance.toast("没有可领取的邮件");
+            GlobalUI.instance.toast("没有可领取的邮件");
             return;
         }
         void MailController.instance.claimAll();

@@ -4,11 +4,11 @@
  */
 import type { RoleSettingsOpenArgs } from "../data/AccountViewData";
 import { _decorator, Button, Label, Node } from "cc";
-import { AudioPreferences } from "../../../config/AudioPreferences";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
+import { AudioPreferences } from "../../../game/config/AudioPreferences";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
 
 const { ccclass, property } = _decorator;
 

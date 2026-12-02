@@ -5,7 +5,7 @@
  */
 import type { EquipmentDetailAttribute } from "../data/BagUtilityData";
 import { _decorator, Component, Label, Sprite } from "cc";
-import { ResManager } from "../../../framework/assets/ResManager";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 
 const { ccclass, property } = _decorator;
 
@@ -45,14 +45,14 @@ export class EquipmentAttributeCellView extends Component {
         this.conditionLabel!.string = condition;
         this.conditionLabel!.node.active = condition.length > 0;
         const version = ++this.paintVersion;
-        ResManager.setSprite(this.icon!.node, attribute.icon,
+        GlobalRes.setSprite(this.icon!.node, attribute.icon,
             () => this.node.isValid && version === this.paintVersion);
     }
 
     /** 结束当前属性显示并撤回赋图；由所属窗口关闭或下一次绘制复用时调用。 */
     public clear(): void {
         this.paintVersion++;
-        ResManager.setSprite(this.icon?.node || null, null);
+        GlobalRes.setSprite(this.icon?.node || null, null);
         if (this.nameLabel?.isValid) {
             this.nameLabel.string = "";
         }

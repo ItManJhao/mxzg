@@ -7,7 +7,7 @@ export const RewardEvent = {
     SummonRepeat: "summon.repeat",
 } as const;
 
-declare module "../../../framework/EventDispatcher" {
+declare module "../../../kernel/framework/GlobalEvent" {
     interface EventPayloads {
         /** 已提交的奖励队列和展示进度，角色资产仍由统一快照更新。 */
         [RewardEvent.Updated]: RewardProgress;

@@ -6,8 +6,8 @@ import type { SkillAuditEvidenceData } from "../assets/scripts/features/battle/d
 import { strict as assert } from "node:assert";
 import { Button, EditBox, Label, Node, Sprite, SpriteFrame } from "cc";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
-import { EventScope } from "../assets/scripts/framework/EventScope";
-import { UIManager } from "../assets/scripts/framework/ui/UIManager";
+import { EventScope } from "../assets/scripts/kernel/framework/EventScope";
+import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
 import { SkillAuditView } from "../assets/scripts/features/battle/ui/SkillAuditView";
 import { SkillAuditUtils } from "../assets/scripts/features/battle/utils/SkillAuditUtils";
 
@@ -433,7 +433,7 @@ async function main(): Promise<void> {
     (EditBox as any).EventType ||= { TEXT_CHANGED: "text-changed" };
     const notices: string[] = [];
     const initialSubscriptions = EventScope.snapshot();
-    const unbindNotice = UIManager.instance.bindNotice(text => notices.push(text));
+    const unbindNotice = GlobalUI.instance.bindNotice(text => notices.push(text));
     try {
         await checkCatalogueSuccess(notices);
         await checkCatalogueRetry(notices);

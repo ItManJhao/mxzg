@@ -2,19 +2,19 @@
  * 主城地图特效：序列帧轮播 + spine（dx / chuanghu）。
  * 特效绘制在地图底板上方，建筑入口由地图外的预制体层单独绘制。
  * 登录后准备的资源与播放共用帧范围。页面仅持有实际播放的资产和计时器。
- * dx 播不出来时改播 portrait 光球序列。失败打 GameLog。
+ * dx 播不出来时改播 portrait 光球序列。失败打 GlobalLog。
  */
 import type { CityEffectSpotData, ICityEffectHandle } from "../data/CityViewData";
-import { TrackedTimers } from "../../../framework/TrackedTimers";
-import { ResourceAssetsUtils, AssetScope } from "../../../framework/assets/ResourceAssetsUtils";
-import type { ResourceDescriptor } from "../../../framework/assets/ResourceTypes";
+import { TrackedTimers } from "../../../kernel/framework/TrackedTimers";
+import { ResourceAssetsUtils, IAssetScope } from "../../../kernel/framework/assets/ResourceAssetsUtils";
+import type { ResourceDescriptor } from "../../../kernel/framework/assets/ResourceTypes";
 import { Node, Sprite, SpriteFrame, UITransform, Vec3 } from "cc";
-import { GameLog } from "../../../core/GameLog";
+import { GlobalLog } from "../../../kernel/core/GlobalLog";
 import { BattleSpineService } from "../../battle/ui/BattleSpineService";
 import { CITY_SPINE_FRAME_FALLBACK } from "../data/CityViewData";
 import { CityMapLayoutUtils } from "../utils/CityMapLayoutUtils";
-import { UiKitUtils } from "../../../framework/ui/UiKitUtils";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
+import { GlobalUiUtils } from "../../../kernel/framework/ui/GlobalUiUtils";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
 const FRAME_MS = 80;
 const FOLLOW_MS = 32;
 const FRAME_WAIT_MS = 1200;
@@ -61,7 +61,7 @@ export class CityEffectPlayUtils {
             const spot = effects[i];
             const parent = views.get(spot.parent);
             if (!parent) {
-                GameLog.shared.classified("MODULE", "warn", "CityFx", "missing parent " + spot.parent + " for " + spot.name);
+                GlobalLog.shared.classified("MODULE", "warn", "CityFx", "missing parent " + spot.parent + " for " + spot.name);
                 continue;
             }
             if (spot.kind === "spine" && spot.spine) {
@@ -93,7 +93,7 @@ export class CityEffectPlayUtils {
             stem = spot.frame.replace(/-\d+$/, "");
         }
         if (!stem) {
-            GameLog.shared.classified("MODULE", "warn", "CityFx", "no frame stem for " + spot.name);
+            GlobalLog.shared.classified("MODULE", "warn", "CityFx", "no frame stem for " + spot.name);
             return null;
         }
         const node = CityEffectPlayUtils.ensureFxNode(views, parent, spot.name);
@@ -117,7 +117,7 @@ export class CityEffectPlayUtils {
                 if (!fallback) {
                     return;
                 }
-                GameLog.shared.classified("MODULE", "warn", "CityFx", "spine miss " + stem + " → " + fallback);
+                GlobalLog.shared.classified("MODULE", "warn", "CityFx", "spine miss " + stem + " → " + fallback);
                 stopFrames = CityEffectPlayUtils.playFrameStem(node, fallback);
             },
         });
@@ -136,7 +136,7 @@ export class CityEffectPlayUtils {
     private static ensureFxNode(views: Map<string, Node>, parent: Node, name: string): Node {
         let node = views.get("fx-" + name) || parent.getChildByName("fx-" + name);
         if (!node) {
-            node = UiKitUtils.uiNode("fx-" + name);
+            node = GlobalUiUtils.uiNode("fx-" + name);
             const ui = node.addComponent(UITransform);
             ui.setContentSize(64, 64);
             ui.setAnchorPoint(0.5, 0.5);
@@ -217,7 +217,7 @@ export class CityEffectPlayUtils {
                 return;
             }
             if (frames.length === 0) {
-                GameLog.shared.classified("MODULE", "warn", "CityFx", "anim frames empty " + stem);
+                GlobalLog.shared.classified("MODULE", "warn", "CityFx", "anim frames empty " + stem);
                 return;
             }
             CityEffectPlayUtils.applyFrame(node, sprite, frames[0]);
@@ -268,14 +268,14 @@ export class CityEffectPlayUtils {
     }
 
     /** 取得计划中的完整帧组。资源仍由节点持有，单帧失败时保留可播放的连续部分。 */
-    private static async loadFrameSequence(stem: string, scope: AssetScope): Promise<SpriteFrame[]> {
+    private static async loadFrameSequence(stem: string, scope: IAssetScope): Promise<SpriteFrame[]> {
         const frames = await Promise.all(CityEffectPlayUtils.framePaths(stem)
             .map(path => CityEffectPlayUtils.loadOne(path, scope)));
         return CityMapLayoutUtils.takeFrameRun(frames);
     }
 
     /** 在给定资源作用域加载一帧，超时或缺失返回null，不取消其它资源。 */
-    private static loadOne(path: string, scope: AssetScope): Promise<SpriteFrame | null> {
+    private static loadOne(path: string, scope: IAssetScope): Promise<SpriteFrame | null> {
         return new Promise((resolve) => {
             let settled = false;
             const finish = (frame: SpriteFrame | null) => {

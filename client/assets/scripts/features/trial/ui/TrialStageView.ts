@@ -4,15 +4,15 @@
  */
 import type { TrialStageArgs } from "../data/TrialViewData";
 import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
-import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
-import { ResManager } from "../../../framework/assets/ResManager";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
-import type { TrialNode } from "../../../platform/Protocol";
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
+import type { TrialNode } from "../../../game/protocol/Protocol";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemView } from "../../bag/ui/BagItemView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
@@ -83,7 +83,7 @@ export class TrialStageView extends BaseView<TrialStageArgs> {
         this.ownListener(TrialViewUtils.listen(this.chestAction, () => this.confirmChest()));
         this.bindRewards(this.battleRewards);
         this.bindRewards(this.chestRewards);
-        this.ownListener(EventDispatcher.instance.on(TrialEvent.Updated, this, this.paint));
+        this.ownListener(GlobalEvent.instance.on(TrialEvent.Updated, this, this.paint));
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
         this.paint();
     }
@@ -133,7 +133,7 @@ export class TrialStageView extends BaseView<TrialStageArgs> {
         this.opponentPower!.string = opponent ? String(opponent.power) : "";
         const portrait = ++this.avatarRevision;
         if (opponent) {
-            ResManager.setSprite(this.avatar!.node, [GameAssetPathUtils.head(opponent.avatarId), GameAssetPathUtils.head(0)]
+            GlobalRes.setSprite(this.avatar!.node, [GameAssetPathUtils.head(opponent.avatarId), GameAssetPathUtils.head(0)]
                 .filter((path): path is string => path !== null), () => portrait === this.avatarRevision && this.node.isValid);
         }
         this.opponentSlots.forEach((slot, index) => {
@@ -172,9 +172,9 @@ export class TrialStageView extends BaseView<TrialStageArgs> {
             this.ownListener(TrialViewUtils.listen(node.getComponent(BagItemView)!.button!, () => {
                 const item = this.stage?.rewards[index];
                 if (item) {
-                    void UIManager.instance.openChild(this, BagInfoView, {
+                    void GlobalUI.instance.openChild(this, BagInfoView, {
                         source: "description", face: BagItemCatalog.face(item.itemId, item.quantity),
-                    }).catch(() => { /* UIManager 负责开窗错误反馈。 */ });
+                    }).catch(() => { /* GlobalUI 负责开窗错误反馈。 */ });
                 }
             }));
         });

@@ -6,7 +6,7 @@ export const MainChapterEvent = {
     IdleCollection: "main-chapter.idle-collection",
 } as const;
 
-declare module "../../../framework/EventDispatcher" {
+declare module "../../../kernel/framework/GlobalEvent" {
     interface EventPayloads {
         [MainChapterEvent.Updated]: undefined;
         [MainChapterEvent.IdleCollection]: IdleClaimConfirmationData;

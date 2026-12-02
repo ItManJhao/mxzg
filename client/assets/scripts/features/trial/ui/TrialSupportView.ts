@@ -4,14 +4,14 @@
  */
 import type { TrialSupportRow } from "../data/TrialViewData";
 import { _decorator, Button, Label, Sprite, SpriteFrame, UITransform } from "cc";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
-import type { TrialAssistance } from "../../../platform/Protocol";
+import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
+import type { TrialAssistance } from "../../../game/protocol/Protocol";
 import { HeroRosterModel } from "../../hero/HeroRosterModel";
 import { HeroRosterEvent } from "../../hero/utils/HeroRosterEvent";
 import { TrialController } from "../TrialController";
@@ -52,8 +52,8 @@ export class TrialSupportView extends BaseView {
         this.rows.validateBindings();
         this.ownListener(TrialViewUtils.listen(this.closeButton, () => this.close()));
         this.tabs.forEach((button, index) => this.ownListener(TrialViewUtils.listen(button, () => this.selectTab(index))));
-        this.ownListener(EventDispatcher.instance.on(TrialEvent.Updated, this, this.paint));
-        this.ownListener(EventDispatcher.instance.on(HeroRosterEvent.Updated, this, this.paint));
+        this.ownListener(GlobalEvent.instance.on(TrialEvent.Updated, this, this.paint));
+        this.ownListener(GlobalEvent.instance.on(HeroRosterEvent.Updated, this, this.paint));
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node,
             () => TrialViewUtils.fit(this.node, this.panel!)));
         this.paint();
@@ -94,7 +94,7 @@ export class TrialSupportView extends BaseView {
             const exceedsLimit = !selected && hero.power > data.maxAssistPower;
             const action = () => {
                 if (!selected && data.selected.length >= 3) {
-                    UIManager.instance.toast("今日最多选择 3 名助战英雄");
+                    GlobalUI.instance.toast("今日最多选择 3 名助战英雄");
                 } else {
                     TrialController.instance.act(selected ? "cancelAssist" : "selectAssist", { targetId: hero.heroId });
                 }

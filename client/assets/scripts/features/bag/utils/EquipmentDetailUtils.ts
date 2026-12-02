@@ -1,5 +1,5 @@
 /**
- * 普通装备只读详情投影：直接查询唯一GameConfig中的装备、评分、套装、属性图标及语言配置。
+ * 普通装备只读详情投影：直接查询唯一ProjectConfigStore中的装备、评分、套装、属性图标及语言配置。
  * 由背包和英雄详情共用，套装件数取调用方提供的服务端已穿装备，不写玩家资产。
  * 配置缺失时按具体物品限频记录并返回null，调用方据此提示不可展示，不用零值补齐。
  */
@@ -9,10 +9,10 @@ import type {
     EquipmentDetailSet,
     EquipmentDetailSetBonusData,
 } from "../data/BagUtilityData";
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig, ItemRow } from "../../../config/GConfig";
-import { GameLog } from "../../../core/GameLog";
-import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig, ItemRow } from "../../../game/config/GlobalConfig";
+import { GlobalLog } from "../../../kernel/core/GlobalLog";
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
 import { BagItemCatalog } from "./BagItemCatalog";
 
 /** 原始属性仅在一次投影期间使用，保留配置数组顺序及逐条评分边界。 */
@@ -35,9 +35,9 @@ export class EquipmentDetailUtils {
      * @param config 已安装的唯一配置仓库；独立规则检查可传隔离仓库，不传整表副本。
      * @param equippedTemplates 当前英雄已穿四槽中的装备配置编号；背包入口不传。
      */
-    public static read(itemId: number, config: GameConfig = GameConfig.instance,
+    public static read(itemId: number, config: ProjectConfigStore = ProjectConfigStore.instance,
         equippedTemplates: readonly number[] = []): EquipmentDetail | null {
-        const item = config.getConfig(GConfig.Item, itemId);
+        const item = config.getConfig(GlobalConfig.Item, itemId);
         if (item?.mode !== 1) {
             return null;
         }
@@ -45,15 +45,15 @@ export class EquipmentDetailUtils {
             return EquipmentDetailUtils.build(item, config, equippedTemplates);
         } catch (error) {
             const reason = error instanceof Error ? error.message : String(error);
-            GameLog.shared.warnOnce("MODULE", "EquipmentDetailUtils", "EQUIPMENT_DISPLAY_MISSING:" + itemId + ":" + reason,
+            GlobalLog.shared.warnOnce("MODULE", "EquipmentDetailUtils", "EQUIPMENT_DISPLAY_MISSING:" + itemId + ":" + reason,
                 "普通装备详情不可展示：itemId=" + itemId + "；" + reason);
             return null;
         }
     }
 
     /** 只读取原装备评分，供一键穿装红点比较，无需准备名称、属性图标或套装说明。 */
-    public static score(itemId: number, config: GameConfig = GameConfig.instance): number {
-        const equipment = config.getConfig(GConfig.EquipmentType, itemId);
+    public static score(itemId: number, config: ProjectConfigStore = ProjectConfigStore.instance): number {
+        const equipment = config.getConfig(GlobalConfig.EquipmentType, itemId);
         if (!equipment) {
             throw new Error("装备评分缺少配置：" + itemId);
         }
@@ -61,8 +61,8 @@ export class EquipmentDetailUtils {
     }
 
     /** 原版逐条向上取整；沿 Lua 先除比例再乘属性的求值次序。 */
-    private static attributeScore(attributes: readonly EquipmentRawAttribute[], config: GameConfig): number {
-        const scores = config.getConfig(GConfig.ScoreCount);
+    private static attributeScore(attributes: readonly EquipmentRawAttribute[], config: ProjectConfigStore): number {
+        const scores = config.getConfig(GlobalConfig.ScoreCount);
         return attributes.reduce((sum, attribute) => {
             const ratio = scores.find(row => row.mapping === attribute.id)?.ratio;
             return sum + (ratio === undefined ? 0 : Math.ceil(attribute.value * (ratio / 10000)));
@@ -70,8 +70,8 @@ export class EquipmentDetailUtils {
     }
 
     /** 核对完整配置后一次构造投影；任何缺口都中止，不生成部分属性或默认评分。 */
-    private static build(item: ItemRow, config: GameConfig, equippedTemplates: readonly number[]): EquipmentDetail {
-        const equipment = config.getConfig(GConfig.EquipmentType, item.idx);
+    private static build(item: ItemRow, config: ProjectConfigStore, equippedTemplates: readonly number[]): EquipmentDetail {
+        const equipment = config.getConfig(GlobalConfig.EquipmentType, item.idx);
         if (!equipment || !Number.isSafeInteger(equipment.rare) || equipment.rare < 1 || equipment.rare > 6
             || !Number.isSafeInteger(equipment.star) || equipment.star < 1 || equipment.star > 6
             || !Number.isSafeInteger(equipment.place) || equipment.place < 1 || equipment.place > 4
@@ -82,7 +82,7 @@ export class EquipmentDetailUtils {
         if (!raw.length) {
             throw new Error("equipmenttype.ability缺少基础属性");
         }
-        const scores = config.getConfig(GConfig.ScoreCount);
+        const scores = config.getConfig(GlobalConfig.ScoreCount);
         if (!scores.length) {
             throw new Error("scorecount整表未准备或为空");
         }
@@ -119,8 +119,8 @@ export class EquipmentDetailUtils {
     }
 
     /** 按旧 2/3/4 件顺序取套装配置，再以已穿装备统计该套激活件数。 */
-    private static setDetail(type: number, config: GameConfig, equippedTemplates: readonly number[]): EquipmentDetailSet {
-        const rows = config.getConfig(GConfig.EquipmentSetType).filter(row => row.type === String(type));
+    private static setDetail(type: number, config: ProjectConfigStore, equippedTemplates: readonly number[]): EquipmentDetailSet {
+        const rows = config.getConfig(GlobalConfig.EquipmentSetType).filter(row => row.type === String(type));
         const bonuses: EquipmentDetailSetBonusData[] = [];
         for (let required = 2; required <= 4; required++) {
             const matches = rows.filter(row => row.num === required);
@@ -137,7 +137,7 @@ export class EquipmentDetailUtils {
                 attributes: raw.map(row => EquipmentDetailUtils.displayAttribute(row, config, true)),
             });
         }
-        const count = equippedTemplates.filter(id => Number(config.getConfig(GConfig.EquipmentType, id)?.set_type) === type).length;
+        const count = equippedTemplates.filter(id => Number(config.getConfig(GlobalConfig.EquipmentType, id)?.set_type) === type).length;
         return { name: EquipmentDetailUtils.word(config, type), count, total: 4, bonuses };
     }
 
@@ -162,9 +162,9 @@ export class EquipmentDetailUtils {
     }
 
     /** 使用真实属性名称和attrshow图标；套装数值按2160000语言模板，基础数值保持旧原值。 */
-    private static displayAttribute(attribute: EquipmentRawAttribute, config: GameConfig,
+    private static displayAttribute(attribute: EquipmentRawAttribute, config: ProjectConfigStore,
         formatted: boolean): EquipmentDetailAttribute {
-        const show = config.getConfig(GConfig.AttributeShow, attribute.id);
+        const show = config.getConfig(GlobalConfig.AttributeShow, attribute.id);
         if (!show || !Number.isSafeInteger(show.icon) || show.icon <= 0) {
             throw new Error("attrshow图标配置缺失：" + attribute.id);
         }
@@ -195,8 +195,8 @@ export class EquipmentDetailUtils {
     }
 
     /** 必需语言行不存在时中止展示，不拿物品ID或零值冒充已恢复文案。 */
-    private static word(config: GameConfig, key: number): string {
-        const text = config.getConfig(GConfig.Language, key)?.value;
+    private static word(config: ProjectConfigStore, key: number): string {
+        const text = config.getConfig(GlobalConfig.Language, key)?.value;
         if (typeof text !== "string" || !text.trim()) {
             throw new Error("语言配置缺失：" + key);
         }

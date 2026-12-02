@@ -1,5 +1,6 @@
-"""人工Prefab指纹的换行专项：仅允许CRLF/LF等价，不修改源资源、人工签收或生成报告。"""
+"""校验人工Prefab签收在换行及明确改名后的字节边界，不修改源资源、签收或生成报告。"""
 import hashlib
+import json
 import unittest
 
 from audit_prefabs import report_fingerprints
@@ -43,6 +44,24 @@ class AcceptanceFingerprintTest(unittest.TestCase):
             for source in changed:
                 with self.subTest(signed=signed, source=source), self.assertRaisesRegex(AssertionError, '须重新核对'):
                     report_fingerprints(source, recorded, 'Fixture.prefab')
+
+    def test_registered_rename_preserves_signature_for_asset_and_root_only(self):
+        """有记录的名称迁移可还原原签收，额外的节点名称或显示内容变化必须报错。"""
+        records = [
+            {'_name': 'OldView', 'data': {'__id__': 1}},
+            {'_name': 'OldView', 'opacity': 255},
+            {'_name': 'Child', 'active': True},
+        ]
+        original = json.dumps(records, indent=2).encode()
+        recorded = hashlib.sha256(original).hexdigest()
+        current = original.replace(b'OldView', b'NewView')
+        fields = report_fingerprints(current.replace(b'\n', b'\r\n'), recorded, 'NewView.prefab', 'OldView')
+        self.assertEqual(fields['sha256'], hashlib.sha256(current).hexdigest())
+        self.assertEqual(fields['acceptanceFingerprintDifference']['recordedSha256'], recorded)
+        self.assertEqual(fields['acceptanceFingerprintDifference']['recordedPrefabName'], 'OldView')
+        for changed in (current.replace(b'Child', b'NewView'), current.replace(b'255', b'254')):
+            with self.subTest(changed=changed), self.assertRaisesRegex(AssertionError, '须重新核对'):
+                report_fingerprints(changed, recorded, 'NewView.prefab', 'OldView')
 
 
 if __name__ == '__main__':

@@ -7,7 +7,7 @@ import type { ConfirmArgs } from "../assets/scripts/features/common/data/CommonV
 import type { HeroRewardArgs } from "../assets/scripts/features/reward/data/RewardViewData";
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
-import { GameLog } from "../assets/scripts/core/GameLog";
+import { GlobalLog } from "../assets/scripts/kernel/core/GlobalLog";
 import { RewardBinding } from "../assets/scripts/features/reward/RewardBinding";
 import { AccountModel } from "../assets/scripts/features/account/AccountModel";
 import { AccountController } from "../assets/scripts/features/account/AccountController";
@@ -18,12 +18,12 @@ import { HeroRewardView } from "../assets/scripts/features/reward/ui/HeroRewardV
 import type { RewardArgs } from "../assets/scripts/features/reward/data/RewardData";
 import type { RewardNotice } from "../assets/scripts/features/reward/data/RewardNoticeData";
 import { RewardUtils } from "../assets/scripts/features/reward/utils/RewardUtils";
-import { UIManager } from "../assets/scripts/framework/ui/UIManager";
-import { GameProtocolCodecUtils } from "../assets/scripts/platform/GameProtocolCodecUtils";
-import { Protocol } from "../assets/scripts/platform/Protocol";
+import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
+import { GameProtocolCodecUtils } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
+import { Protocol } from "../assets/scripts/game/protocol/Protocol";
 
 /** 正常检查不镜像预期失败日志；断言仍以进程失败交付。 */
-GameLog.shared.mirrorConsole = false;
+GlobalLog.shared.mirrorConsole = false;
 
 /** 可控窗口记录；真实onClosed与确认回调仍由RewardBinding提供。 */
 interface TestWindow {
@@ -72,12 +72,12 @@ class BindingFixture {
     public otherConfirmCloses = 0;
     /** 装配前保存真实UI能力，结束时恢复，避免影响其他专项。 */
     private readonly original = {
-        open: UIManager.instance.open,
-        close: UIManager.instance.close,
-        closeById: UIManager.instance.closeById,
-        isOpen: UIManager.instance.isOpen,
-        snapshot: UIManager.instance.snapshot,
-        toast: UIManager.instance.toast,
+        open: GlobalUI.instance.open,
+        close: GlobalUI.instance.close,
+        closeById: GlobalUI.instance.closeById,
+        isOpen: GlobalUI.instance.isOpen,
+        snapshot: GlobalUI.instance.snapshot,
+        toast: GlobalUI.instance.toast,
     };
     /** 应用真实奖励装配，使用受控UI但不替换反馈去重和队列。 */
     public readonly binding: RewardBinding;
@@ -88,7 +88,7 @@ class BindingFixture {
      */
     public constructor(private readonly observePresented = false) {
         this.changeOwner("isolated-role");
-        const ui = UIManager.instance;
+        const ui = GlobalUI.instance;
         ui.open = ((ctor: TestWindow["ctor"], args: TestWindow["args"]) => {
             const row: TestWindow = { ctor, args, view: {}, reject: null, resolve: null };
             const reward = ctor === RewardView || ctor === RoleUpgradeView || ctor === HeroRewardView;
@@ -231,7 +231,7 @@ class BindingFixture {
     /** 应用退出后恢复真实UI能力，避免全局替身泄漏。 */
     public dispose(): void {
         this.binding.dispose();
-        Object.assign(UIManager.instance, this.original);
+        Object.assign(GlobalUI.instance, this.original);
     }
 }
 
@@ -913,7 +913,7 @@ class RewardBindingChecks {
                 test.binding.retry();
                 await this.settle();
                 assert.equal(test.rewards.length, 2);
-                assert.equal(UIManager.instance.isOpen("confirm"), false);
+                assert.equal(GlobalUI.instance.isOpen("confirm"), false);
                 oldArgs.onConfirm();
                 await this.settle();
                 assert.equal(test.rewards.length, 2, "显式重试已关闭的旧确认不得再次推进队列");

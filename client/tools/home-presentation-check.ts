@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 
 import { Button, EditBox, Label, Mask, Node, Prefab, Sprite, UITransform, Vec3 } from "cc";
 import { CityChatDrag } from "../assets/scripts/features/city/ui/CityChatDrag";
-import { RemakeHomeView } from "../assets/scripts/features/home/ui/RemakeHomeView";
+import { HomeView } from "../assets/scripts/features/home/ui/HomeView";
 import { RoleProfileView } from "../assets/scripts/features/account/ui/RoleProfileView";
 import { RoleSettingsView } from "../assets/scripts/features/account/ui/RoleSettingsView";
 import { CityHubView } from "../assets/scripts/features/city/ui/CityHubView";
@@ -14,20 +14,21 @@ import { ServerCellView } from "../assets/scripts/features/account/ui/ServerCell
 import { ServerSelectionController } from "../assets/scripts/features/account/ServerSelectionController";
 import { AccountModel } from "../assets/scripts/features/account/AccountModel";
 import { RoleController } from "../assets/scripts/features/account/RoleController";
-import { UIManager } from "../assets/scripts/framework/ui/UIManager";
-import { UIRegistry } from "../assets/scripts/framework/ui/UIRegistry";
-import { UILayer } from "../assets/scripts/framework/ui/UILayer";
-import { SuperContent, SuperLayout } from "../assets/scripts/framework/ui/SuperContent";
-import { SuperScroll } from "../assets/scripts/framework/ui/SuperScroll";
+import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../assets/scripts/kernel/framework/ui/UIRegistry";
+import { UILayer } from "../assets/scripts/kernel/framework/ui/UILayer";
+import { SuperContent, SuperLayout } from "../assets/scripts/kernel/framework/ui/SuperContent";
+import { SuperScroll } from "../assets/scripts/kernel/framework/ui/SuperScroll";
 import { CityChromeView } from "../assets/scripts/features/city/ui/CityChromeView";
 import { GameRedDotKey } from "../assets/scripts/features/common/utils/GameRedDotKey";
-import { PrefabLoader } from "../assets/scripts/framework/assets/PrefabLoader";
-import { RedDotBinding } from "../assets/scripts/framework/ui/RedDotBinding";
-import { RedDotManager } from "../assets/scripts/framework/ui/RedDotManager";
+import { PrefabLoader } from "../assets/scripts/kernel/framework/assets/PrefabLoader";
+import { RedDotBinding } from "../assets/scripts/kernel/framework/ui/RedDotBinding";
+import { GlobalRedDot } from "../assets/scripts/kernel/framework/ui/GlobalRedDot";
 import { SkillAuditView } from "../assets/scripts/features/battle/ui/SkillAuditView";
 import { SkillAuditUtils } from "../assets/scripts/features/battle/utils/SkillAuditUtils";
-import { ConfigUnavailable, GameConfig } from "../assets/scripts/config/GameConfig";
-import { GConfig } from "../assets/scripts/config/GConfig";
+import { ProjectConfigStore } from "../assets/scripts/game/config/ProjectConfigStore";
+import { ConfigUnavailable } from "../assets/scripts/kernel/config/GlobalConfigStore";
+import { GlobalConfig } from "../assets/scripts/game/config/GlobalConfig";
 
 class CityFixture extends CityHubView {
   closedCount = 0; disposedCount = 0; refreshCount = 0;
@@ -53,7 +54,7 @@ class ChromeFixture extends CityChromeView {
 }
 /** 装配主城及当前个人空间与独立设置窗的序列化控件替身。 */
 function fixture() {
-  const home = new Node("Home").addComponent(RemakeHomeView);
+  const home = new Node("Home").addComponent(HomeView);
   const cityNode = new Node("CityHubView"); const city = cityNode.addComponent(CityFixture);
   const chromeNode = new Node("CityChromeView"); const chrome = chromeNode.addComponent(ChromeFixture);
   home.cityPrefab = { _instantiate: () => cityNode } as unknown as Prefab;
@@ -236,8 +237,8 @@ function checkRoleProfileGmGesture(): void {
 /** 两种入口共用全局反馈；技能条目由真实配置和精确等级证据生成，迟到失败不能覆盖其他窗口。 */
 async function checkGlobalFeedback(): Promise<void> {
     const notices: string[] = [];
-    const releaseNotice = UIManager.instance.bindNotice(text => notices.push(text));
-    const home = new Node("FeedbackHome").addComponent(RemakeHomeView);
+    const releaseNotice = GlobalUI.instance.bindNotice(text => notices.push(text));
+    const home = new Node("FeedbackHome").addComponent(HomeView);
     const audit = new Node("FeedbackAudit").addComponent(SkillAuditView);
     try {
         home.showNotice("该模块暂未开放");
@@ -264,7 +265,7 @@ async function checkGlobalFeedback(): Promise<void> {
             list: { setData: (values: typeof rows) => { rows = values; } },
             toStart: () => {},
         } as any;
-        const hero = GameConfig.instance.requireConfig(GConfig.HeroType, 10101001);
+        const hero = ProjectConfigStore.instance.requireConfig(GlobalConfig.HeroType, 10101001);
         const skill = SkillAuditUtils.skills(hero.type).find(value => value.id === hero.skill_1 && value.level === 1)!;
         assert(skill, "反馈回归使用实际存在的一级主动技能");
         const evidence = [{ heroId: hero.type, skillId: skill.id, level: skill.level, fixture: "feedback-fixture-replay.pb" }];
@@ -305,7 +306,7 @@ async function checkGlobalFeedback(): Promise<void> {
         await late;
         assert.equal(notices.length, noticeCount, "关闭不清全局队列，迟到失败不追加提示");
 
-        for (const file of ["module/home/prefabs/RemakeHomeView", "module/battle/prefabs/SkillAuditView"]) {
+        for (const file of ["module/home/prefabs/HomeView", "module/battle/prefabs/SkillAuditView"]) {
             const prefab = JSON.parse(readFileSync("client/assets/bundles/" + file + ".prefab", "utf8"));
             assert(!prefab.some((row: any) => row.noticeLabel || row.noticePanel), "页面不残留旧提示属性绑定");
             assert(!prefab.some((row: any) => ["Notice", "NoticePanel", "NoticeLabel"].includes(row._name)), "页面不另存旧提示节点");
@@ -476,7 +477,7 @@ async function checkBottomRedDots(): Promise<void> {
         assert.equal(path, "bundles/module/common/prefabs/RedDot");
         return new Promise((resolve, reject) => { loads.push({ resolve, reject }); });
     };
-    const manager = RedDotManager.instance;
+    const manager = GlobalRedDot.instance;
     const openTab = { id: "fetter", text: "", state: "open" } as const;
     const lockedTab = { ...openTab, state: "locked" } as const;
     try {
@@ -607,7 +608,7 @@ async function main() {
   featureUnbind();
   const model = new AccountModel();
   model.replace({busy:false,error:"",role:{id:"role-id",nickname:"玩家甲",level:7,gold:0,diamonds:123}});
-  const ui = UIManager.instance;
+  const ui = GlobalUI.instance;
   const releaseHost = ui.setResidentHost("test-role-modal",()=>new Node("ModalHost"));
   const unregister = UIRegistry.registerView(RoleProfileView,{id:"role-profile",prefab:"bundles/module/role/prefabs/RoleProfileView",layer:UILayer.Popup,cache:false,allowMultiple:false,hostId:"test-role-modal",load:async()=>Object.assign(new Prefab(), {_instantiate:()=>profile.node})});
   const unregisterSettings = UIRegistry.registerView(RoleSettingsView, {
@@ -692,7 +693,7 @@ async function main() {
   const order = top._children.map((ref:any)=>hud[ref.__id__]._name);
   assert(order.indexOf("ExperienceBg")>order.indexOf("Bg"),"经验条不能被背景盖住");
   assert(order.indexOf("ExperienceFill")>order.indexOf("ExperienceBg"),"填充绘制在经验底图之上");
-  const prefab = JSON.parse(readFileSync("client/assets/bundles/module/home/prefabs/RemakeHomeView.prefab", "utf8"));
+  const prefab = JSON.parse(readFileSync("client/assets/bundles/module/home/prefabs/HomeView.prefab", "utf8"));
   const binding = prefab.find((row: any) => row.cityPrefab && row.chromePrefab);
   assert(binding, "existing city Prefabs are serialized references, not copied layouts");
   for (const [key, name] of [["cityPrefab", "CityHubView"], ["chromePrefab", "CityChromeView"]]) {

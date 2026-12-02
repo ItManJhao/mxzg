@@ -9,7 +9,7 @@ export const HeroEvent = {
     StarUpdated: "hero.star.updated",
 } as const;
 
-declare module "../../../framework/EventDispatcher" {
+declare module "../../../kernel/framework/GlobalEvent" {
     interface EventPayloads {
         /** 交易等待状态变化，实际穿戴仍由名册通知更新。 */
         [HeroEvent.ArtifactUpdated]: undefined;

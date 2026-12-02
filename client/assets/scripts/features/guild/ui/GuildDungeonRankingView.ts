@@ -4,14 +4,14 @@
  */
 import type { GuildDungeonRankingMode } from "../data/GuildViewData";
 import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
-import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
-import { ResManager } from "../../../framework/assets/ResManager";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import type { GuildDungeonReward } from "../../../platform/Protocol";
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import type { GuildDungeonReward } from "../../../game/protocol/Protocol";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { GuildDungeonController } from "../GuildDungeonController";
@@ -115,7 +115,7 @@ export class GuildDungeonRankingView extends BaseView<{ mode: GuildDungeonRankin
             this.podiumSlots[index].active = !!player;
             if (player) {
                 this.podiumNames[index].string = player.nickname;
-                ResManager.setSprite(this.podiumAvatars[index].node, GameAssetPathUtils.head(player.avatarId) ?? "hero/ui/head-icon_0");
+                GlobalRes.setSprite(this.podiumAvatars[index].node, GameAssetPathUtils.head(player.avatarId) ?? "hero/ui/head-icon_0");
             }
         }
         this.damage!.list.setData(entries,
@@ -132,8 +132,8 @@ export class GuildDungeonRankingView extends BaseView<{ mode: GuildDungeonRankin
 
     /** 奖励图标使用已有道具资料。 */
     private inspectReward(reward: GuildDungeonReward): void {
-        void UIManager.instance.openChild(this, BagInfoView, {
+        void GlobalUI.instance.openChild(this, BagInfoView, {
             source: "description", face: BagItemCatalog.face(reward.itemId, reward.quantity),
-        }).catch(() => { /* 由 UIManager 处理开窗结果。 */ });
+        }).catch(() => { /* 由 GlobalUI 处理开窗结果。 */ });
     }
 }

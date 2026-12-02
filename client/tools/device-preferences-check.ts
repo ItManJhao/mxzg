@@ -5,12 +5,12 @@
 import { strict as assert } from "node:assert";
 import { mock } from "node:test";
 import { sys } from "cc";
-import { GameConfig } from "../assets/scripts/config/GameConfig";
-import { AudioPreferences } from "../assets/scripts/config/AudioPreferences";
-import { GamePreferences } from "../assets/scripts/config/GamePreferences";
+import { ProjectConfigStore } from "../assets/scripts/game/config/ProjectConfigStore";
+import { AudioPreferences } from "../assets/scripts/game/config/AudioPreferences";
+import { GamePreferences } from "../assets/scripts/game/config/GamePreferences";
 import { ArenaController } from "../assets/scripts/features/arena/ArenaController";
 import { ArenaModel } from "../assets/scripts/features/arena/ArenaModel";
-import { UIManager } from "../assets/scripts/framework/ui/UIManager";
+import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
 
 /** 模拟设备可读写、部分受限和拒绝访问时的设置操作。 */
 function checkPreferences(): void {
@@ -67,10 +67,10 @@ function checkPreferences(): void {
 
     const arena = ArenaController.instance;
     const required = 5;
-    mock.method(GameConfig.instance, "getFileByPath", () => ({
+    mock.method(ProjectConfigStore.instance, "getFileByPath", () => ({
         rows: [{ key: "pvp_jump_times_season", value: required }],
     }));
-    const toast = mock.method(UIManager.instance, "toast", () => {});
+    const toast = mock.method(GlobalUI.instance, "toast", () => {});
     const season = { seasonEndsAt: 0, dailyEndsAt: 0, chests: [], dailyTiers: [], seasonTiers: [] };
     ArenaModel.instance.season = { ...season, seasonChallenges: required - 1 };
     arena.setSkipBattle(true);

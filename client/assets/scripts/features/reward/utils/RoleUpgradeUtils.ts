@@ -3,8 +3,8 @@
  * 页面传入同版配置与语言读取能力；本工具不联网、不读取当前角色等级，也不开放或跳转功能。
  */
 import type { RoleUpgradeFeatureData } from "../data/RewardUtilityData";
-import type { RoleUpgradeFeatureRow } from "../../../config/GConfig";
-import { GameLog } from "../../../core/GameLog";
+import type { RoleUpgradeFeatureRow } from "../../../game/config/GlobalConfig";
+import { GlobalLog } from "../../../kernel/core/GlobalLog";
 import type { RewardArgs } from "../data/RewardData";
 
 export class RoleUpgradeUtils {
@@ -25,7 +25,7 @@ export class RoleUpgradeUtils {
      * 从生成器已按旧根原子、父键、type/open筛好的候选中取严格大于afterLevel的最小门槛。
      * 旧pairs在同门槛未规定顺序，这里仅保持源表顺序，不新增业务优先级或重复筛选规则。
      * @param rows 登录配置包已安装的旧客户端候选表，不使用当前OpenCondition实际门槛表替代。
-     * @param readLanguage 同一份GameConfig语言映射，缺行返回undefined。
+     * @param readLanguage 同一份GlobalConfigStore语言映射，缺行返回undefined。
      * @returns null表示不存在更高等级候选；字段null表示候选存在但展示语言缺失。
      */
     public static nextFeature(afterLevel: number, rows: readonly RoleUpgradeFeatureRow[],
@@ -74,7 +74,7 @@ export class RoleUpgradeUtils {
         if (typeof value === "string" && value.length > 0) {
             return value;
         }
-        GameLog.shared.warnOnce("MODULE", "RoleUpgradeUtils", "LANGUAGE:" + atom + ":" + field + ":" + id,
+        GlobalLog.shared.warnOnce("MODULE", "RoleUpgradeUtils", "LANGUAGE:" + atom + ":" + field + ":" + id,
             "升级功能预告语言缺失：atom=" + atom + "，字段=" + field + "，语言=" + id);
         return null;
     }

@@ -4,7 +4,7 @@
  */
 import type { ChatMessageLine } from "../data/ChatViewData";
 import { _decorator, Component, Label, Node, RichText, SpriteAtlas, UITransform } from "cc";
-import { ResManager } from "../../../framework/assets/ResManager";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import { RolePortraitUtils } from "../../account/utils/RolePortraitUtils";
 import type { ChatMessage } from "../data/ChatData";
 
@@ -88,8 +88,8 @@ export class ChatWorldCell extends Component {
 
     /** 隐藏的一侧释放原头像和框，避免复用时保留其他行的图。 */
     private clearPortraits(side: number): void {
-        ResManager.setSprite(this.faces[side], null);
-        ResManager.setSprite(this.borders[side], null);
+        GlobalRes.setSprite(this.faces[side], null);
+        GlobalRes.setSprite(this.borders[side], null);
     }
 
     /** 虚拟格销毁时交还头像和边框的资源持有。 */

@@ -2,14 +2,14 @@
  * 聊天业务入口。按频道和私聊对象组织分页、发送与已读，公共账号通道负责隔离旧会话。
  * 账号层统一调度重连和权限变更，各窗口及主城红点共用 ChatModel。
  */
-import { ErrorUtils } from "../../core/ErrorUtils";
-import { GameLog } from "../../core/GameLog";
-import { RequestIdUtils } from "../../core/RequestIdUtils";
-import { BaseController } from "../../framework/BaseController";
-import { UIManager } from "../../framework/ui/UIManager";
-import { SocketFailure } from "../../platform/GameSocketClient";
-import { CHAT_CHANNEL_IDS, Protocol, type ProtocolName } from "../../platform/Protocol";
-import { ProtocolRouter } from "../../platform/ProtocolRouter";
+import { GlobalErrorUtils } from "../../kernel/core/GlobalErrorUtils";
+import { GlobalLog } from "../../kernel/core/GlobalLog";
+import { RequestIdUtils } from "../../kernel/core/RequestIdUtils";
+import { BaseController } from "../../kernel/framework/BaseController";
+import { GlobalUI } from "../../kernel/framework/ui/GlobalUI";
+import { SocketFailure } from "../../kernel/network/GlobalSocket";
+import { CHAT_CHANNEL_IDS, Protocol, type ProtocolName } from "../../game/protocol/Protocol";
+import { ProtocolRouter } from "../../game/protocol/ProtocolRouter";
 import type { AccountOperations } from "../account/AccountOperations";
 import { ChatModel } from "./ChatModel";
 import type {
@@ -210,7 +210,7 @@ export class ChatController extends BaseController {
             return false;
         }
         if (!state.canSend) {
-            UIManager.instance.toast("当前频道不可发言");
+            GlobalUI.instance.toast("当前频道不可发言");
             return false;
         }
         const key = ChatModel.scopeKey(scope);
@@ -494,9 +494,9 @@ export class ChatController extends BaseController {
             return;
         }
         if (this.visible && sync.mode !== "overview" && this.isSelected(sync.scope)) {
-            UIManager.instance.toast(ErrorUtils.messageOf(error));
+            GlobalUI.instance.toast(GlobalErrorUtils.messageOf(error));
         } else {
-            GameLog.shared.classified("MODULE", "warn", "ChatController", ErrorUtils.messageOf(error));
+            GlobalLog.shared.classified("MODULE", "warn", "ChatController", GlobalErrorUtils.messageOf(error));
         }
     }
 
@@ -513,7 +513,7 @@ export class ChatController extends BaseController {
             }
         }
         if (this.visible && this.isSelected(pending.scope)) {
-            UIManager.instance.toast(ErrorUtils.messageOf(error));
+            GlobalUI.instance.toast(GlobalErrorUtils.messageOf(error));
         }
     }
 }

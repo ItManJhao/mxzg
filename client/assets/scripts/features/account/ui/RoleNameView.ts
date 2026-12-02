@@ -3,11 +3,11 @@
  * 角色名与命名完成状态由服务器快照刷新。
  */
 import { _decorator, Button, EditBox, UITransform } from "cc";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
+import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import type { AccountModel } from "../AccountModel";
 import { RoleController } from "../RoleController";
 import { RoleNameEvent } from "../utils/RoleEvent";
@@ -51,13 +51,13 @@ export class RoleNameView extends BaseView<RoleNameArgs> {
         if (model.snapshot.role?.firstNamed !== false) {
             return;
         }
-        const ui = UIManager.instance;
+        const ui = GlobalUI.instance;
         void ui.openChild(owner, RoleNameView, { model, controller }).then(view => {
             if (ui.ownsChild(owner, view) && model.snapshot.role?.firstNamed !== false) {
                 view.close();
             }
         }).catch(error => {
-            if (!UIManager.isOpenCancelled(error) && !UIManager.isFailureReported(error)) {
+            if (!GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) {
                 ui.toast("命名窗口打开失败，请重试");
             }
         });
@@ -76,7 +76,7 @@ export class RoleNameView extends BaseView<RoleNameArgs> {
         const confirmNode = confirmButton.node;
         this.onClick(randomNode, this.randomize);
         this.onClick(confirmNode, this.confirm);
-        const events = EventDispatcher.instance;
+        const events = GlobalEvent.instance;
         this.ownListener(events.on(RoleNameEvent.Suggested, this, this.showSuggestion));
         this.ownListener(events.on(RoleNameEvent.Submitted, this, this.finishSubmission));
         this.ownListener(args.model.subscribe(state => {
@@ -120,7 +120,7 @@ export class RoleNameView extends BaseView<RoleNameArgs> {
         }
         const nickname = this.nameInput!.string.trim();
         if (!nickname) {
-            UIManager.instance.toast("请输入角色名");
+            GlobalUI.instance.toast("请输入角色名");
             return;
         }
         this.submitting = true;

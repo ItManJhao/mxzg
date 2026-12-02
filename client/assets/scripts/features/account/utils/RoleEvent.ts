@@ -20,7 +20,7 @@ export const RoleProfileEvent = {
 /** 新手赠礼回包处理结束，供领取窗口恢复按钮。 */
 export const WelcomeGiftFinished = "role-welcome-gift:finished";
 
-declare module "../../../framework/EventDispatcher" {
+declare module "../../../kernel/framework/GlobalEvent" {
     interface EventPayloads {
         [RoleNameEvent.Suggested]: string | null;
         [RoleNameEvent.Submitted]: void;

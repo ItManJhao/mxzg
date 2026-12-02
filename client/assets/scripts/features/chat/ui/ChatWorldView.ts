@@ -4,16 +4,16 @@
  */
 import type { ChatFriendItem, ChatMessageLine, ChatWorldViewArgs } from "../data/ChatViewData";
 import { _decorator, Button, Label, Node, RichText, ScrollView, SpriteAtlas, SpriteFrame, UITransform, Vec2 } from "cc";
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig } from "../../../config/GConfig";
-import { GamePreferences } from "../../../config/GamePreferences";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { RedDotBinding } from "../../../framework/ui/RedDotBinding";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
+import { GamePreferences } from "../../../game/config/GamePreferences";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { RedDotBinding } from "../../../kernel/framework/ui/RedDotBinding";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
 import type { AccountModel } from "../../account/AccountModel";
 import { TextInputView } from "../../common/ui/TextInputView";
 import type { FriendEntry } from "../../friend/data/FriendData";
@@ -169,7 +169,7 @@ export class ChatWorldView extends BaseView<ChatWorldViewArgs> {
 
     /** 发言门槛与输入长度从共用系统表读取，缺失的策划规则在开窗边界报错。 */
     private readComposerRules(): void {
-        const system = GameConfig.instance.getFileByPath("config/system") as {
+        const system = ProjectConfigStore.instance.getFileByPath("config/system") as {
             readonly rows: readonly { readonly key: string; readonly value: unknown }[];
         };
         const level = system.rows.find(row => row.key === "chat_unlock_main_level")?.value;
@@ -257,9 +257,9 @@ export class ChatWorldView extends BaseView<ChatWorldViewArgs> {
     /** 选择正式服页签。等级不足时保持当前页并反馈开放条件。 */
     private selectChannel(channel: ChatChannel): void {
         const atom = CHANNEL_GATES[channel];
-        const level = atom ? GameConfig.instance.getConfig(GConfig.OpenCondition, atom)?.level : undefined;
+        const level = atom ? ProjectConfigStore.instance.getConfig(GlobalConfig.OpenCondition, atom)?.level : undefined;
         if (level && this.roleLevel() < level) {
-            UIManager.instance.toast(`角色达到${level}级后开放该频道`);
+            GlobalUI.instance.toast(`角色达到${level}级后开放该频道`);
             return;
         }
         if (this.channel !== channel) {
@@ -429,7 +429,7 @@ export class ChatWorldView extends BaseView<ChatWorldViewArgs> {
             this.syncChannel();
             return;
         }
-        void UIManager.instance.openChild(this, FriendView, { onOpenChat: entry => {
+        void GlobalUI.instance.openChild(this, FriendView, { onOpenChat: entry => {
             if (this.opened) {
                 this.rememberPeer(entry);
                 this.selectedPeer = entry.roleId;
@@ -545,7 +545,7 @@ export class ChatWorldView extends BaseView<ChatWorldViewArgs> {
     private openInput = (): void => {
         this.hideEmoji();
         const key = this.scopeKey();
-        void UIManager.instance.openChild(this, TextInputView, { initialValue: this.drafts.get(key) ?? "",
+        void GlobalUI.instance.openChild(this, TextInputView, { initialValue: this.drafts.get(key) ?? "",
             maxLength: this.draftLimit, onConfirm: value => {
                 if (this.opened && this.scopeKey() === key) {
                     this.drafts.set(key, value);
@@ -556,8 +556,8 @@ export class ChatWorldView extends BaseView<ChatWorldViewArgs> {
 
     /** 已由框架报告或关窗取消的开窗不再重复提示。 */
     private showOpenFailure(error: unknown, feedback: string): void {
-        if (!UIManager.isOpenCancelled(error) && !UIManager.isFailureReported(error)) {
-            UIManager.instance.toast(feedback);
+        if (!GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) {
+            GlobalUI.instance.toast(feedback);
         }
     }
 
@@ -587,7 +587,7 @@ export class ChatWorldView extends BaseView<ChatWorldViewArgs> {
         this.globalEnabled = !this.globalEnabled;
         GamePreferences.globalChat.write(this.globalEnabled);
         this.syncChannel();
-        UIManager.instance.toast(this.globalEnabled ? "已开启全服频道" : "已关闭全服频道");
+        GlobalUI.instance.toast(this.globalEnabled ? "已开启全服频道" : "已关闭全服频道");
     };
 
     /** 通过应用传入的公会入口导航，当前聊天先关闭。 */
@@ -608,20 +608,20 @@ export class ChatWorldView extends BaseView<ChatWorldViewArgs> {
             return;
         }
         if (!scope) {
-            UIManager.instance.toast("请先开启全服频道");
+            GlobalUI.instance.toast("请先开启全服频道");
             return;
         }
         if (this.roleLevel() < this.sendLevel) {
-            UIManager.instance.toast(`角色达到${this.sendLevel}级后可发言`);
+            GlobalUI.instance.toast(`角色达到${this.sendLevel}级后可发言`);
             return;
         }
         const state = ChatModel.instance.read(scope);
         if (ChatModel.instance.available(this.channel) === false || state?.canSend === false) {
-            UIManager.instance.toast("当前频道暂时无法发言");
+            GlobalUI.instance.toast("当前频道暂时无法发言");
             return;
         }
         if (!state) {
-            UIManager.instance.toast("正在加载聊天记录");
+            GlobalUI.instance.toast("正在加载聊天记录");
             return;
         }
         this.hideEmoji();

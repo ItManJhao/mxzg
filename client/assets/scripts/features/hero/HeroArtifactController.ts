@@ -3,10 +3,10 @@
  * 回执释放在途操作，背包与佩戴只由同步后的角色快照刷新。
  */
 import type { HeroArtifactAction, HeroArtifactRequest } from "./data/HeroControllerData";
-import { BaseController } from "../../framework/BaseController";
-import { UIManager } from "../../framework/ui/UIManager";
-import { Protocol, type ProtocolName } from "../../platform/Protocol";
-import { ProtocolRouter } from "../../platform/ProtocolRouter";
+import { BaseController } from "../../kernel/framework/BaseController";
+import { GlobalUI } from "../../kernel/framework/ui/GlobalUI";
+import { Protocol, type ProtocolName } from "../../game/protocol/Protocol";
+import { ProtocolRouter } from "../../game/protocol/ProtocolRouter";
 import type { AccountModel } from "../account/AccountModel";
 import type { AccountOperations } from "../account/AccountOperations";
 import { BagModel } from "../bag/BagModel";
@@ -101,13 +101,13 @@ export class HeroArtifactController extends BaseController {
     /** 交易真实成功后交付操作结果文案。 */
     private onChanged(receipt: HeroArtifactReceipt): void {
         this.setWaiting(false);
-        UIManager.instance.toast(HeroArtifactController.feedback[receipt.action]);
+        GlobalUI.instance.toast(HeroArtifactController.feedback[receipt.action]);
     }
 
     /** 失败释放重复点击保护，保留服务端反馈，不预写资产状态。 */
     private onFailure(error: unknown): void {
         this.setWaiting(false);
-        UIManager.instance.toast(error instanceof Error ? error.message : "圣器操作失败");
+        GlobalUI.instance.toast(error instanceof Error ? error.message : "圣器操作失败");
     }
 
     /** 向当前界面广播操作等待状态。 */

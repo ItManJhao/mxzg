@@ -1,12 +1,12 @@
 /** 主城共享Bundle回归：以构建依赖元数据准备资源，不维护模块预加载清单。 */
-import { ResourceAssetsUtils } from "../assets/scripts/framework/assets/ResourceAssetsUtils";
+import { ResourceAssetsUtils } from "../assets/scripts/kernel/framework/assets/ResourceAssetsUtils";
 import { strict as assert } from "node:assert";
 import { assetManager, Prefab } from "cc";
-import { PrefabLoader } from "../assets/scripts/framework/assets/PrefabLoader";
+import { PrefabLoader } from "../assets/scripts/kernel/framework/assets/PrefabLoader";
 
 /** 验证依赖先加载、失败重试及作用域引用释放。 */
 async function main(): Promise<void> {
-    const descriptor = ResourceAssetsUtils.describe("home", "prefabs/RemakeHomeView", "Prefab", "bundles/module/home/prefabs/RemakeHomeView");
+    const descriptor = ResourceAssetsUtils.describe("home", "prefabs/HomeView", "Prefab", "bundles/module/home/prefabs/HomeView");
     const ready = new Map<string, object>();
     const order: string[] = [];
     const prefab = new Prefab();

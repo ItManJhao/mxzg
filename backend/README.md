@@ -21,7 +21,7 @@
 
 活动控制维护默认关闭，需由可信外部配置给出真实开服时间及可选044发布；使用标准`SPRING_CONFIG_ADDITIONAL_LOCATION`加载忽略提交的本地配置，不增加玩家协议或HTTP管理接口。步骤与精确边界见[活动控制维护](../docs/idle-activity-maintenance.md)。
 
-浏览器根地址不是游戏登录页面；请在 Creator 打开 client/assets/scenes/Remake.scene 并预览。启动入口、故障排查见[本机工作流](../docs/local-remake-workflow.md)。
+浏览器根地址不是游戏登录页面；请在 Creator 打开 client/assets/scenes/MainScene.scene 并预览。启动入口、故障排查见[本机工作流](../docs/local-remake-workflow.md)。
 
 ## 状态与持久化
 

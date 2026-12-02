@@ -4,14 +4,14 @@
  */
 import type { MarketOffer } from "../../market/data/MarketModelData";
 import { _decorator, Button, Label, Node, UITransform } from "cc";
-import { DurationUtils } from "../../../core/DurationUtils";
-import { ServerClock } from "../../../core/ServerClock";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import type { TrialShopOffer } from "../../../platform/Protocol";
+import { GlobalTimeUtils } from "../../../kernel/core/GlobalTimeUtils";
+import { GlobalClock } from "../../../kernel/core/GlobalClock";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import type { TrialShopOffer } from "../../../game/protocol/Protocol";
 import { BagModel } from "../../bag/BagModel";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
@@ -92,13 +92,13 @@ export class TrialShopView extends BaseView<void> {
     /** 展示服务端周货架的剩余总小时，到期且商店空闲时读取下一期。 */
     private tick(): void {
         const shop = TrialShopModel.instance.snapshot;
-        const now = ServerClock.instance.nowSeconds();
+        const now = GlobalClock.instance.nowSeconds();
         if (!shop || now === null) {
             this._reset!.string = "免费刷新 --:--:--";
             return;
         }
         const remaining = Math.max(0, shop.refreshAt - now);
-        this._reset!.string = `免费刷新 ${DurationUtils.formatHoursMinutesSeconds(remaining)}`;
+        this._reset!.string = `免费刷新 ${GlobalTimeUtils.formatHoursMinutesSeconds(remaining)}`;
         const controller = TrialShopController.instance;
         if (!remaining && !controller.busy && this.requestedRefresh !== shop.refreshAt) {
             this.requestedRefresh = shop.refreshAt;
@@ -115,25 +115,25 @@ export class TrialShopView extends BaseView<void> {
         }
         const offer = this.marketOffer(row);
         cell.render(offer, TrialShopController.instance.busy, () => {
-            void UIManager.instance.openChild(this, BagInfoView, {
+            void GlobalUI.instance.openChild(this, BagInfoView, {
                 source: "description", face: BagItemCatalog.face(offer.itemId, offer.quantity),
-            }).catch(() => { /* UIManager 已处理加载失败。 */ });
+            }).catch(() => { /* GlobalUI 已处理加载失败。 */ });
         }, () => this.confirm(offer, state.refreshAt));
     }
 
     /** 在同一周期内用最新成交数和背包余额限制可选数量。 */
     private confirm(offer: MarketOffer, refreshAt: number): void {
         if (this.maximum(offer) < 1) {
-            UIManager.instance.toast("试炼之血不足或已达到限购");
+            GlobalUI.instance.toast("试炼之血不足或已达到限购");
             return;
         }
-        void UIManager.instance.openChild(this, MarketBuyView, {
+        void GlobalUI.instance.openChild(this, MarketBuyView, {
             offer,
             refreshOn: [TrialEvent.ShopUpdated],
             read: () => {
                 const state = TrialShopModel.instance.snapshot;
                 const current = state?.offers.find(row => row.id === offer.productId);
-                const now = ServerClock.instance.nowSeconds();
+                const now = GlobalClock.instance.nowSeconds();
                 if (!current || state?.refreshAt !== refreshAt || (now !== null && now >= refreshAt)) {
                     return null;
                 }
@@ -141,7 +141,7 @@ export class TrialShopView extends BaseView<void> {
                 return { offer: quote, maximum: this.maximum(quote), busy: TrialShopController.instance.busy };
             },
             buy: count => TrialShopController.instance.buy(offer.productId, count, refreshAt),
-        }).catch(() => { /* UIManager 已处理加载失败。 */ });
+        }).catch(() => { /* GlobalUI 已处理加载失败。 */ });
     }
 
     /** 将服务端单件报价投影成既有数量窗的输入格式。 */

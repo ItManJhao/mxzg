@@ -44,7 +44,7 @@ for (const { metaFile: file, meta } of bundles) {
         remoteNames.push(name);
     }
 }
-const scene = JSON.parse(fs.readFileSync(path.join(root, 'client/assets/scenes/Remake.scene')));
+const scene = JSON.parse(fs.readFileSync(path.join(root, 'client/assets/scenes/MainScene.scene')));
 const app = scene.find(row => row.loadingPrefab && row.socketUrl);
 assert(app && !app.loginPrefab, '启动场景不得绑定完整登录页');
 const bootMeta = JSON.parse(fs.readFileSync(resolveBundleFile('bootstrap/prefabs/LoadingLayer.prefab.meta')));

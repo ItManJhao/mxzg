@@ -1,10 +1,10 @@
 /** 创建公会时打开的徽章选择窗，选中实际徽章后交回表单。 */
 import type { GuildBadgePickerArgs } from "../data/GuildViewData";
 import { _decorator, Button, Node, UITransform } from "cc";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { GuildBadgeCell } from "./GuildBadgeCell";
 import { GuildBadgeUtils } from "../utils/GuildBadgeUtils";
 

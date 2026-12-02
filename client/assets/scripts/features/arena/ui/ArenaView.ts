@@ -2,14 +2,14 @@
 import type { MarketOffer } from "../../market/data/MarketModelData";
 import type { ArenaOpponentData, ArenaRankingData, ArenaReward, ArenaState } from "../data/ArenaModelData";
 import { _decorator, AudioSource, Button, Label, Node, Sprite, SpriteFrame, UITransform } from "cc";
-import { AudioPreferences } from "../../../config/AudioPreferences";
-import { ServerClock } from "../../../core/ServerClock";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
+import { AudioPreferences } from "../../../game/config/AudioPreferences";
+import { GlobalClock } from "../../../kernel/core/GlobalClock";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
 import type { AccountModel } from "../../account/AccountModel";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
@@ -134,7 +134,7 @@ export class ArenaView extends BaseView<ArenaViewArgs> {
         this.tabButtons.forEach((button, index) => this.onClick(button, () => this.setTab(tabs[index])));
         this.chestButtons.forEach((button, index) => this.onClick(button, () => this.openChest(index)));
         this.onClick(this.backButton!, () => this.close());
-        this.onClick(this.championButton!, () => UIManager.instance.toast("冠军赛暂未开放"));
+        this.onClick(this.championButton!, () => GlobalUI.instance.toast("冠军赛暂未开放"));
         this.onClick(this.refreshButton!, () => controller.refreshOpponents());
         this.onClick(this.ticketButton!, () => this.confirmTicket());
         this.onClick(this.defenseButton!, () => ArenaDialogs.openDefense(this));
@@ -323,7 +323,7 @@ export class ArenaView extends BaseView<ArenaViewArgs> {
         const eligible = season.seasonChallenges >= chest.requiredChallenges && !chest.claimed;
         const rewards = chest.rewards.map(prize => `${BagItemCatalog.face(prize.itemId, prize.quantity).title} ×${prize.quantity}`);
         const status = chest.claimed ? "已领取" : `本周挑战 ${season.seasonChallenges}/${chest.requiredChallenges} 次`;
-        void UIManager.instance.openChild(this, ConfirmView, {
+        void GlobalUI.instance.openChild(this, ConfirmView, {
             title: "每周宝箱", message: [status, ...rewards].join("\n"), showCancel: eligible,
             confirmText: eligible ? "领取" : "确定", onConfirm: () => {
                 if (eligible) {
@@ -335,7 +335,7 @@ export class ArenaView extends BaseView<ArenaViewArgs> {
 
     /** 通过共用道具资料展示奖励的真实数量、品质与说明。 */
     private inspectReward(prize: ArenaReward): void {
-        void UIManager.instance.openChild(this, BagInfoView, {
+        void GlobalUI.instance.openChild(this, BagInfoView, {
             source: "description", face: BagItemCatalog.face(prize.itemId, prize.quantity),
         }).catch(() => { /* 由页面管理器反馈加载异常。 */ });
     }
@@ -343,7 +343,7 @@ export class ArenaView extends BaseView<ArenaViewArgs> {
     /** 挑战记录保留独立弹窗，回放按照钮来源保持不跳过。 */
     private openHistory(): void {
         ArenaController.instance.refreshHistory();
-        void UIManager.instance.openChild(this, ArenaHistoryView).catch(() => { /* 由页面管理器反馈加载异常。 */ });
+        void GlobalUI.instance.openChild(this, ArenaHistoryView).catch(() => { /* 由页面管理器反馈加载异常。 */ });
     }
 
     /** 沿用原数量购买窗口，服务端仍负责扣钻、出票和幂等回执。 */
@@ -353,7 +353,7 @@ export class ArenaView extends BaseView<ArenaViewArgs> {
             return;
         }
         const controller = ArenaController.instance;
-        void UIManager.instance.openChild(this, MarketBuyView, {
+        void GlobalUI.instance.openChild(this, MarketBuyView, {
             offer,
             refreshOn: [ArenaEvent.Updated],
             read: () => {
@@ -389,7 +389,7 @@ export class ArenaView extends BaseView<ArenaViewArgs> {
         const cooldown = ArenaController.instance.refreshCooldown();
         this.refreshLabel!.string = cooldown > 0 ? this.timeText(cooldown) : "刷新对手";
         this.refreshButton!.interactable = !ArenaController.instance.busy && cooldown === 0;
-        const now = ServerClock.instance.nowSeconds();
+        const now = GlobalClock.instance.nowSeconds();
         const challengeEnd = season?.challengeEndsAt ?? season?.seasonEndsAt;
         const rewardEnd = this.tab === "daily" ? season?.dailyEndsAt : season?.seasonEndsAt;
         this.challengeClock!.string = challengeEnd && now !== null ? `结束前 ${this.timeText(challengeEnd - now)}` : "";
@@ -409,7 +409,7 @@ export class ArenaView extends BaseView<ArenaViewArgs> {
     private checkReset = (): void => {
         this.drawClocks();
         const resetAt = ArenaModel.instance.state?.resetAtSeconds;
-        const now = ServerClock.instance.nowSeconds();
+        const now = GlobalClock.instance.nowSeconds();
         const controller = ArenaController.instance;
         if (resetAt && now !== null && resetAt < now && resetAt !== this.checkedReset && !controller.busy && !this.playback?.active) {
             this.checkedReset = resetAt;

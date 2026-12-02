@@ -8,8 +8,8 @@ import type {
     FormationElementPreview,
     FormationElementRelationData,
 } from "../data/HeroUtilityData";
-import { ConfigTextUtils } from "../../../config/ConfigTextUtils";
-import { GameConfig } from "../../../config/GameConfig";
+import { ConfigTextUtils } from "../../../kernel/config/ConfigTextUtils";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
 import type { FormationState } from "../data/FormationData";
 import { FormationConfigUtils } from "./FormationConfigUtils";
 import { HeroCatalog } from "./HeroCatalog";
@@ -46,7 +46,7 @@ export class FormationElementUtils {
      */
     public static forDraft(
         state: Pick<FormationState, "heroes" | "lineup" | "openPositions">,
-        config: GameConfig = GameConfig.instance,
+        config: ProjectConfigStore = ProjectConfigStore.instance,
     ): FormationElementPreview {
         const counts = this.countDraftElements(state, config);
         const totals = new Map<number, number>();
@@ -94,7 +94,7 @@ export class FormationElementUtils {
     /** 只统计草稿中有效参战的已持有实例，和现有战斗输入一样排除助战与敌方。 */
     private static countDraftElements(
         state: Pick<FormationState, "heroes" | "lineup" | "openPositions">,
-        config: GameConfig,
+        config: ProjectConfigStore,
     ): ReadonlyMap<number, number> {
         const openPositions = new Set(state.openPositions ?? []);
         const occupied = new Set(state.lineup.slots.filter(slot =>
@@ -115,7 +115,7 @@ export class FormationElementUtils {
     }
 
     /** 按表序分组解析各元素和混合光环，不补造缺失门槛。 */
-    private static readTiers(config: GameConfig): ReadonlyMap<number, readonly ElementTierConfig[]> {
+    private static readTiers(config: ProjectConfigStore): ReadonlyMap<number, readonly ElementTierConfig[]> {
         const groups = new Map<number, ElementTierConfig[]>();
         const ids = new Set<number>();
         for (const row of FormationConfigUtils.rows(config, "config/elementaddition")) {
@@ -153,7 +153,7 @@ export class FormationElementUtils {
     }
 
     /** 单元素条件依旧版顺序填入人数和元素名，混合光环直接展示配置中的完整条件。 */
-    private static condition(config: GameConfig, type: number, rule: ElementTierConfig): string {
+    private static condition(config: ProjectConfigStore, type: number, rule: ElementTierConfig): string {
         const template = FormationConfigUtils.text(config, rule.language);
         if (type === ALL_ELEMENTS_GROUP) {
             return template;
@@ -172,7 +172,7 @@ export class FormationElementUtils {
     }
 
     /** 读取五元素攻守完整配对，只将有实际优势的方向交给界面。 */
-    private static readRelations(config: GameConfig): readonly FormationElementRelationData[] {
+    private static readRelations(config: ProjectConfigStore): readonly FormationElementRelationData[] {
         const seen = new Set<number>();
         const relations: FormationElementRelationData[] = [];
         for (const row of FormationConfigUtils.rows(config, "config/heroelemmul")) {
@@ -200,7 +200,7 @@ export class FormationElementUtils {
     }
 
     /** 五向优势一致时沿用一行提升说明，有差异时逐对标明对应数值。 */
-    private static describeRestraint(config: GameConfig, relations: readonly FormationElementRelationData[]): string {
+    private static describeRestraint(config: ProjectConfigStore, relations: readonly FormationElementRelationData[]): string {
         const values = relations.map(({ damage, hit }) => [
             FormationConfigUtils.formatBonus(config, { attribute: 221, value: damage - NEUTRAL_MULTIPLIER }),
             FormationConfigUtils.formatBonus(config, { attribute: 226, value: hit - NEUTRAL_MULTIPLIER }),

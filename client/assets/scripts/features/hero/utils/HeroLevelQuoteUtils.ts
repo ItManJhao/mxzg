@@ -3,8 +3,9 @@
  * 配置和统一快照用于展示有效条件与消耗，最终资格、扣费和成长由服务端确认。
  */
 import type { HeroLevelQuote, HeroStageQuote } from "../data/HeroUtilityData";
-import { ConfigUnavailable, GameConfig } from "../../../config/GameConfig";
-import { GConfig } from "../../../config/GConfig";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { ConfigUnavailable } from "../../../kernel/config/GlobalConfigStore";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
 import type { OwnedHeroData } from "../data/HeroSnapshotData";
 
 /** 无状态地计算旧成长面板的显示值。 */
@@ -28,7 +29,7 @@ export class HeroLevelQuoteUtils {
         hero: OwnedHeroData | undefined,
         gold: number,
         heroExp: number,
-        config: GameConfig = GameConfig.instance,
+        config: ProjectConfigStore = ProjectConfigStore.instance,
     ): HeroLevelQuote {
         const unavailable: HeroLevelQuote = {
             status: "unavailable",
@@ -46,9 +47,9 @@ export class HeroLevelQuoteUtils {
             return unavailable;
         }
         try {
-            const stageLimit = config.getConfig(GConfig.HeroUpgrade, hero.stage)?.level;
-            const starLimit = config.getConfig(GConfig.HeroStar, hero.star)?.level_limit;
-            const lastStageLimit = config.getConfig(GConfig.HeroUpgrade)
+            const stageLimit = config.getConfig(GlobalConfig.HeroUpgrade, hero.stage)?.level;
+            const starLimit = config.getConfig(GlobalConfig.HeroStar, hero.star)?.level_limit;
+            const lastStageLimit = config.getConfig(GlobalConfig.HeroUpgrade)
                 .reduce((highest, row) => Math.max(highest, row.level), 0);
             if (!this.positive(stageLimit) || !this.positive(starLimit) || !this.positive(lastStageLimit)) {
                 return unavailable;
@@ -74,7 +75,7 @@ export class HeroLevelQuoteUtils {
             let totalExp = 0;
             let levels = 0;
             for (let offset = 0; offset < maximumLevels; offset++) {
-                const cost = config.getConfig(GConfig.HeroLevel, hero.level + offset);
+                const cost = config.getConfig(GlobalConfig.HeroLevel, hero.level + offset);
                 if (!cost || !this.positive(cost.gold_need) || !this.positive(cost.exp_need)) {
                     return unavailable;
                 }
@@ -119,7 +120,7 @@ export class HeroLevelQuoteUtils {
         hero: OwnedHeroData | undefined,
         gold: number,
         stone: number,
-        config: GameConfig = GameConfig.instance,
+        config: ProjectConfigStore = ProjectConfigStore.instance,
     ): HeroStageQuote {
         const unavailable: HeroStageQuote = {
             status: "unavailable",
@@ -138,8 +139,8 @@ export class HeroLevelQuoteUtils {
         }
         try {
             const stage = hero.stage;
-            const rows = config.getConfig(GConfig.HeroUpgrade);
-            const row = config.getConfig(GConfig.HeroUpgrade, stage);
+            const rows = config.getConfig(GlobalConfig.HeroUpgrade);
+            const row = config.getConfig(GlobalConfig.HeroUpgrade, stage);
             if (!row || !this.positive(row.level)) {
                 return unavailable;
             }
@@ -148,7 +149,7 @@ export class HeroLevelQuoteUtils {
                 return { ...unavailable, status: "max" };
             }
             const nextStage = stage + 1;
-            if (!config.getConfig(GConfig.HeroUpgrade, nextStage) || !this.positive(row.gold)
+            if (!config.getConfig(GlobalConfig.HeroUpgrade, nextStage) || !this.positive(row.gold)
                 || !this.positive(row.soul)) {
                 return unavailable;
             }

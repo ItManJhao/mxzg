@@ -7,7 +7,7 @@ export class HeroLevelEvent {
     private constructor() {}
 }
 
-declare module "../../../framework/EventDispatcher" {
+declare module "../../../kernel/framework/GlobalEvent" {
     interface EventPayloads {
         [HeroLevelEvent.Updated]: {
             heroId?: string;

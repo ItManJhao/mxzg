@@ -4,7 +4,7 @@
  */
 import type { ChatFriendItem } from "../data/ChatViewData";
 import { _decorator, Button, Color, Component, Label, Node, Sprite, SpriteFrame } from "cc";
-import { ResManager } from "../../../framework/assets/ResManager";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import { RolePortraitUtils } from "../../account/utils/RolePortraitUtils";
 
 const { ccclass, property } = _decorator;
@@ -61,8 +61,8 @@ export class ChatFriendCell extends Component {
             this.level!.string = String(peer.level);
             RolePortraitUtils.paint(this.portrait, this.border, peer.avatarId, peer.borderId);
         } else {
-            ResManager.setSprite(this.portrait, null);
-            ResManager.setSprite(this.border, null);
+            GlobalRes.setSprite(this.portrait, null);
+            GlobalRes.setSprite(this.border, null);
         }
     }
 
@@ -76,7 +76,7 @@ export class ChatFriendCell extends Component {
     /** 回收侧栏节点时释放头像持有；按钮组件可能已先随子节点销毁。 */
     protected onDestroy(): void {
         this.closeButton?.node?.off(Button.EventType.CLICK, this.dismiss, this);
-        ResManager.setSprite(this.portrait, null);
-        ResManager.setSprite(this.border, null);
+        GlobalRes.setSprite(this.portrait, null);
+        GlobalRes.setSprite(this.border, null);
     }
 }

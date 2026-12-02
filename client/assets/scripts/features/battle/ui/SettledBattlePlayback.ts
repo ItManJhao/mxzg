@@ -1,9 +1,9 @@
 /** 已结算玩法的共用展示。由玩法页面拥有战场与回收时机，播放不发送协议或授予奖励。 */
 import type { SettledBattleData } from "../data/BattleViewData";
 import type { Node } from "cc";
-import { GameLog } from "../../../core/GameLog";
-import type { BaseView } from "../../../framework/ui/BaseView";
-import { UIManager } from "../../../framework/ui/UIManager";
+import { GlobalLog } from "../../../kernel/core/GlobalLog";
+import type { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
 import { BattleReplayUtils } from "../utils/BattleReplayUtils";
 import { BattleReplayPreview } from "./BattleReplayPreview";
 import { ChapterEndView } from "./ChapterEndView";
@@ -49,7 +49,7 @@ export class SettledBattlePlayback {
             };
             try {
                 const { units, names } = BattleReplayUtils.parse(battle.bytes);
-                await UIManager.instance.openChild(this.page, ChapterEndView, {
+                await GlobalUI.instance.openChild(this.page, ChapterEndView, {
                     won: battle.won, rewards: battle.rewards, notice: battle.notice, units, names,
                     settledBattle: true, onClosed: finish,
                 });
@@ -63,7 +63,7 @@ export class SettledBattlePlayback {
         }
         const failed = (error: unknown) => {
             if (!stale()) {
-                GameLog.shared.classified("MODULE", "warn", "SettledBattlePlayback", `${this.title}战报播放失败：${String(error)}`);
+                GlobalLog.shared.classified("MODULE", "warn", "SettledBattlePlayback", `${this.title}战报播放失败：${String(error)}`);
                 void settle();
             }
         };

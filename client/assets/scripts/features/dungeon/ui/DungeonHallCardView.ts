@@ -1,8 +1,8 @@
 /** 副本大厅的可复用入口卡。大厅提供配置后的文案、解锁与奖励，卡片负责现有预制控件的绑定。 */
 import type { DungeonHallCardData } from "../data/DungeonViewData";
 import { _decorator, Button, Component, Label, Node, Sprite, SpriteFrame } from "cc";
-import { ResManager } from "../../../framework/assets/ResManager";
-import { RedDotBinding } from "../../../framework/ui/RedDotBinding";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { RedDotBinding } from "../../../kernel/framework/ui/RedDotBinding";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 
 const { ccclass, property } = _decorator;
@@ -65,8 +65,8 @@ export class DungeonHallCardView extends Component {
             const frame = this._rewardFrames[index];
             button.node.active = !!face;
             icon.grayscale = frame.grayscale = !!card.lockText;
-            ResManager.setSprite(icon.node, face ? [face.icon, face.fallback] : null);
-            ResManager.setSprite(frame.node, face ? face.frame : null);
+            GlobalRes.setSprite(icon.node, face ? [face.icon, face.fallback] : null);
+            GlobalRes.setSprite(frame.node, face ? face.frame : null);
         });
     }
 

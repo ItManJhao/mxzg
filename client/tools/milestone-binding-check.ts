@@ -3,7 +3,7 @@
  * 只替换网络对端和奖励窗，区分即时回执、服务端推送和重连首包。
  */
 import { strict as assert } from "node:assert";
-import { AssetStateBinding } from "../assets/scripts/app/remake/AssetStateBinding";
+import { AssetStateBinding } from "../assets/scripts/game/app/AssetStateBinding";
 import { AccountApi } from "../assets/scripts/features/account/AccountApi";
 import { AccountModel } from "../assets/scripts/features/account/AccountModel";
 import { AccountOperations } from "../assets/scripts/features/account/AccountOperations";
@@ -13,11 +13,11 @@ import { BagController } from "../assets/scripts/features/bag/BagController";
 import { BagModel } from "../assets/scripts/features/bag/BagModel";
 import { MainChapterModel } from "../assets/scripts/features/battle/MainChapterModel";
 import { MainChapterSession } from "../assets/scripts/features/battle/MainChapterSession";
-import { UIManager } from "../assets/scripts/framework/ui/UIManager";
-import { GameProtocolCodecUtils, GAME_SOCKET_PROTOCOL, type GameFrame } from "../assets/scripts/platform/GameProtocolCodecUtils";
-import { GameSocketClient, type SocketPort } from "../assets/scripts/platform/GameSocketClient";
-import { REMAKE_SOCKET_OPTIONS } from "../assets/scripts/app/remake/RemakeSocketOptionsUtils";
-import { Protocol } from "../assets/scripts/platform/Protocol";
+import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
+import { GameProtocolCodecUtils, GAME_SOCKET_PROTOCOL, type GameFrame } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
+import { GlobalSocket, type ISocketPort } from "../assets/scripts/kernel/network/GlobalSocket";
+import { MAIN_SOCKET_OPTIONS } from "../assets/scripts/game/app/MainSocketOptionsUtils";
+import { Protocol } from "../assets/scripts/game/protocol/Protocol";
 
 const milestoneReceipt = "22345678-1234-4234-8234-123456789abc";
 const chapterReceipt = "32345678-1234-4234-8234-123456789abc";
@@ -92,11 +92,11 @@ class Server {
     /** 测试指定该次领取如何返回，允许延迟成功应答。 */
     public next: "success" | "reject" | "hold" = "success";
 
-    /** 提供真实 GameSocketClient 的平台创建入口。 */
-    public readonly create = (): SocketPort => {
+    /** 提供真实 GlobalSocket 的平台创建入口。 */
+    public readonly create = (): ISocketPort => {
         const wire = new Wire(this, "chapter-reward-" + this.wires.length);
         this.wires.push(wire);
-        return wire as unknown as SocketPort;
+        return wire as unknown as ISocketPort;
     };
 
     /** 处理真实请求，并从测试对端的状态给出合法回包。 */
@@ -170,8 +170,8 @@ class Application {
     /** 从实际资产入口接收的主线状态。 */
     public readonly model = MainChapterModel.instance;
     /** 负责关联协议、重连及旧通道隔离的生产连接。 */
-    public readonly socket = new GameSocketClient("ws://127.0.0.1:18080/api/v1/game/socket", {
-        ...REMAKE_SOCKET_OPTIONS,
+    public readonly socket = new GlobalSocket("ws://127.0.0.1:18080/api/v1/game/socket", {
+        ...MAIN_SOCKET_OPTIONS,
         create: this.server.create, validateSnapshot: () => {}, heartbeatMs: 100000, retryDelay: () => 100000,
     });
     /** 登录、认证请求及回包的真实账号边界，存储只用本案例替身。 */
@@ -228,9 +228,9 @@ async function until(check: () => boolean): Promise<void> {
 
 /** 覆盖每次提交、拒绝提示、推送顺序及无回包重连。 */
 async function main(): Promise<void> {
-    const toast = UIManager.instance.toast;
+    const toast = GlobalUI.instance.toast;
     const notes: string[] = [];
-    UIManager.instance.toast = message => { notes.push(message); };
+    GlobalUI.instance.toast = message => { notes.push(message); };
     const app = new Application();
     try {
         assert(await app.service.login("player", "local-1"));
@@ -271,7 +271,7 @@ async function main(): Promise<void> {
         console.log("首通与里程碑单次请求、拒绝提示、即时奖励和断线快照通过");
     } finally {
         app.dispose();
-        UIManager.instance.toast = toast;
+        GlobalUI.instance.toast = toast;
     }
 }
 

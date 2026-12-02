@@ -1,13 +1,13 @@
 /** 挂机对话显示：页面持有计时与气泡，沿用旧配置，跨遇敌/跑步保留冷却；挑战和关页清理。 */
 import type { HeroTalkRow } from "../data/BattleUtilityData";
 import { instantiate, Node, RichText, UITransform } from "cc";
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig } from "../../../config/GConfig";
-import { GameLog } from "../../../core/GameLog";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
+import { GlobalLog } from "../../../kernel/core/GlobalLog";
 import { HeroTalkUtils } from "../utils/HeroTalkUtils";
 
 export class MainChapterHeroTalk {
-    /** GameConfig中等级筛选表的只读引用，配置不可用时保持空，不编造台词。 */
+    /** ProjectConfigStore中等级筛选表的只读引用，配置不可用时保持空，不编造台词。 */
     private rows: readonly HeroTalkRow[] = [];
     /** 冷却和停留时长，单位秒，由 system 配置赋值。 */
     private cooldown = 0;
@@ -31,17 +31,17 @@ export class MainChapterHeroTalk {
     /** 读取登录后已安装的对话和计时配置；不复制语言索引，失败仅停用对话，不阻断战斗。 */
     private readConfig(): void {
         try {
-            const system = GameConfig.instance.getFileByPath("config/system");
-            this.rows = GameConfig.instance.getConfig(GConfig.HeroTalk);
+            const system = ProjectConfigStore.instance.getFileByPath("config/system");
+            this.rows = ProjectConfigStore.instance.getConfig(GlobalConfig.HeroTalk);
             const values = (system as { rows: { key: string; value: number }[] }).rows;
             this.cooldown = Number(values.find(row => row.key === "hero_talk_cd")?.value) || 0;
             this.duration = Number(values.find(row => row.key === "hero_talk_last")?.value) || 0;
         } catch (error) {
-            if (!this.closed) GameLog.shared.classified("MODULE", "warn", "MainChapterHeroTalk", "对话配置不可用：" + String(error));
+            if (!this.closed) GlobalLog.shared.classified("MODULE", "warn", "MainChapterHeroTalk", "对话配置不可用：" + String(error));
         }
     }
 
-    /** 只在挂机更新并复用GameConfig的语言主键索引；气泡跟随活动英雄槽，遇敌换宿主时保留冷却。 */
+    /** 只在挂机更新并复用ProjectConfigStore的语言主键索引；气泡跟随活动英雄槽，遇敌换宿主时保留冷却。 */
     public update(dt: number, enabled: boolean): void {
         if (this.closed) return;
         if (!enabled) { this.clear(); return; }
@@ -70,7 +70,7 @@ export class MainChapterHeroTalk {
         }
         if (this.bubble || this.elapsed < this.cooldown || this.cooldown <= 0 || this.duration <= 0) return;
         const candidates = HeroTalkUtils.candidates(this.level(), this.rows,
-            id => GameConfig.instance.getConfig(GConfig.Language, id)?.value);
+            id => ProjectConfigStore.instance.getConfig(GlobalConfig.Language, id)?.value);
         if (!heroes.length || !candidates.length) return;
         this.speaker = heroes[Math.floor(Math.random() * heroes.length)];
         this.bubble = instantiate(this.template);
@@ -102,7 +102,7 @@ export class MainChapterHeroTalk {
         this.speaker = null;
     }
 
-    /** 页面关闭释放气泡并结束更新；共享配置由GameConfig持有。 */
+    /** 页面关闭释放气泡并结束更新；共享配置由ProjectConfigStore持有。 */
     public dispose(): void {
         this.closed = true;
         this.clear();

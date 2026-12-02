@@ -5,10 +5,10 @@
  */
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
-import { GameProtocolCodecUtils } from "../assets/scripts/platform/GameProtocolCodecUtils";
-import type { GameFrame } from "../assets/scripts/platform/GameProtocolCodecUtils";
-import { Protocol } from "../assets/scripts/platform/Protocol";
-import { mxzg } from "../assets/scripts/platform/GameProtocol.generated";
+import { GameProtocolCodecUtils } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
+import type { GameFrame } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
+import { Protocol } from "../assets/scripts/game/protocol/Protocol";
+import { mxzg } from "../assets/scripts/game/protocol/GameProtocol.generated";
 
 /** 同一业务意图键在claim、status及历史回执中保持一致。 */
 const requestId = "12345678-1234-1234-1234-123456789abc";

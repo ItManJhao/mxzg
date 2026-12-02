@@ -1,17 +1,17 @@
 /**
  * 精英碎片旧5008数量选择窗：初始选当前最大合成次数，支持加减和输入，数量0确认只关闭。
- * BagView通过UIManager拥有本窗，静态旧面板保存在Prefab；角色与库存仍归唯一Model，不预扣资产。
+ * BagView通过GlobalUI拥有本窗，静态旧面板保存在Prefab；角色与库存仍归唯一Model，不预扣资产。
  * 正数确认交给 BagController，关窗不取消已发送合成，账号重置和数量变化只影响未发送选择。
  */
 import type { HeroPieceComposeArgs } from "../data/BagViewData";
 import { _decorator, Button, EditBox, Label, Node } from "cc";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
-import { ResManager } from "../../../framework/assets/ResManager";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
+import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
 import { BagController } from "../BagController";
 import { BagEvent } from "../utils/BagEvent";
 import { BagItemCatalog } from "../utils/BagItemCatalog";
@@ -34,7 +34,7 @@ export class HeroPieceComposeView extends BaseView<HeroPieceComposeArgs> {
     @property(Label) nameLabel: Label | null = null;
     /** 当前碎片内容图标，尺寸与布局由Prefab保存。 */
     @property(Node) itemIcon: Node | null = null;
-    /** 物品品质底框，复用现有ResManager与资源池。 */
+    /** 物品品质底框，复用现有GlobalRes与资源池。 */
     @property(Node) itemFrame: Node | null = null;
     /** 原碎片格的五颗静态黄星，实际可见数来自物品配置，不显示库存进度。 */
     @property([Node]) shardStars: Node[] = [];
@@ -72,7 +72,7 @@ export class HeroPieceComposeView extends BaseView<HeroPieceComposeArgs> {
         this.args = args;
         this.submitted = false;
         this.wire();
-        EventDispatcher.instance.on(BagEvent.BagUpdate, this, this.refresh);
+        GlobalEvent.instance.on(BagEvent.BagUpdate, this, this.refresh);
         const state = HeroPieceComposeUtils.stock(args.itemId);
         this.quantity = state?.maximum || 0;
         this.refresh();
@@ -109,8 +109,8 @@ export class HeroPieceComposeView extends BaseView<HeroPieceComposeArgs> {
         const current = () => this.node.isValid && version === this.paintVersion;
         this.nameLabel!.string = face.title;
         this.shardStars.forEach((star, index) => { star.active = !!face.shard && index < face.shard.star; });
-        ResManager.setSprite(this.itemIcon, [face.icon, face.fallback], current);
-        ResManager.setSprite(this.itemFrame, face.frame, current);
+        GlobalRes.setSprite(this.itemIcon, [face.icon, face.fallback], current);
+        GlobalRes.setSprite(this.itemFrame, face.frame, current);
         this.renderQuantity();
     };
 
@@ -130,7 +130,7 @@ export class HeroPieceComposeView extends BaseView<HeroPieceComposeArgs> {
         this.quantity = HeroPieceComposeUtils.normalize(text, this.maximum);
         this.renderQuantity();
         if (text.trim() === "" || !Number.isFinite(value)) {
-            UIManager.instance.toast("请输入整数");
+            GlobalUI.instance.toast("请输入整数");
         }
     };
 
@@ -173,7 +173,7 @@ export class HeroPieceComposeView extends BaseView<HeroPieceComposeArgs> {
 
     /** 解除仍存活控件及库存监听，允许Creator先销毁子节点的关闭顺序。 */
     private releaseListeners(): void {
-        EventDispatcher.instance.offTarget(this);
+        GlobalEvent.instance.offTarget(this);
         const buttons: readonly (readonly [Node | null | undefined, () => void])[] = [
             [this.subtractButton?.node, this.subtract],
             [this.addButton?.node, this.add],
@@ -196,8 +196,8 @@ export class HeroPieceComposeView extends BaseView<HeroPieceComposeArgs> {
     public onClose(): void {
         this.paintVersion++;
         this.releaseListeners();
-        ResManager.setSprite(this.itemIcon, null);
-        ResManager.setSprite(this.itemFrame, null);
+        GlobalRes.setSprite(this.itemIcon, null);
+        GlobalRes.setSprite(this.itemFrame, null);
         this.args = undefined;
         this.quantity = 0;
         this.maximum = 0;

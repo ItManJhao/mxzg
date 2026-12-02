@@ -1,6 +1,6 @@
 # 配置与资源维护
 
-运行时入口为 GameConfig、GameAssetPathUtils 和 ResManager，不保存玩家数据，不因 import 预加载美术。开发约束只维护在 [AGENTS.md](../AGENTS.md)。
+运行时入口为 ProjectConfigStore、GameAssetPathUtils 和 GlobalRes，不保存玩家数据，不因 import 预加载美术。开发约束只维护在 [AGENTS.md](../AGENTS.md)。
 
 ## 配置来源与生成
 
@@ -9,7 +9,7 @@
 1. python tools/export_gameconfig.py 导出原表JSON，保留已有meta UUID；默认共享目录导出成功后自动运行配置包生成器。
 2. 涉及当前精灵时，python tools/export_spirit_rules.py --write同步生成服务端规则和唯一客户端派生展示；默认不带--write只检查漂移。
 3. [client-schema.json](../config/client-schema.json)维护明确字段、主键、必需性与结构规范。
-4. python tools/generate_config.py生成GConfig.ts；--check只核验，不写入。
+4. python tools/generate_config.py生成GlobalConfig.ts；--check只核验，不写入。
 
 召唤奖池的星级、英雄权重与保底组改变后，运行 `python tools/export_normal_summon.py --write` 生成服务端规则，再运行 `python tools/export_gameconfig.py` 刷新客户端公示和配置包。概率公示复用同一奖池投影，价格读取 `lotterypoint` 和高级召唤相关配置。省略 `--write` 可检查服务端产物漂移。[奖池导出工具](../tools/export_normal_summon.py)
 
@@ -17,17 +17,17 @@
 
 ### 角色升级的旧客户端预告投影
 
-负责人2026-11-16确认：升级页下一功能提示按旧客户端Lua；当前XLSX门槛与它有差异，不能直接替代。原样输入保存在[opencondition.lua](../config/legacy-client/opencondition.lua)，来源、SHA及覆盖规则由相邻source.json记录。正常`tools/export_gameconfig.py`会自动调用`export_role_upgrade_features.py`的投影能力，按旧重复键最后覆盖、JumpManager父系统集合及type/open规则生成roleupgradefeature.json，随后沿原流程生成配置包。修改输入后仍使用正常导出和`generate_config.py`，不手改生成JSON/GConfig/bin，也不手写34项候选。
+负责人2026-11-16确认：升级页下一功能提示按旧客户端Lua；当前XLSX门槛与它有差异，不能直接替代。原样输入保存在[opencondition.lua](../config/legacy-client/opencondition.lua)，来源、SHA及覆盖规则由相邻source.json记录。正常`tools/export_gameconfig.py`会自动调用`export_role_upgrade_features.py`的投影能力，按旧重复键最后覆盖、JumpManager父系统集合及type/open规则生成roleupgradefeature.json，随后沿原流程生成配置包。修改输入后仍使用正常导出和`generate_config.py`，不手改生成JSON/GlobalConfig/bin，也不手写34项候选。
 
 此投影只供RoleUpgradeUtils/RoleUpgradeView读取历史afterLevel的下一提示。OpenCondition仍服务当前导航/实际门槛，本批没有改它；预告没有跳转或开放行为。相同等级的旧pairs/sort未定义次序，新版保持源定义顺序，不能解释成新增idx业务优先级。统一检查已接`role-upgrade-config`和`role-upgrade-config-rules`；包集合专项从真实目录与LoadingPlan推导，不再硬编码包内表数。
 
 ### 主线里程碑配置
 
-`GConfig.ChapterExtraReward` 来自 chapterextrareward.xlsx，随统一配置包提供目标、奖励预览与文案。ChapterMilestoneUtils 结合关卡进度和服务端 milestoneProgress 已领集合选择下一目标。领取由服务端核验资格、发奖并更新快照。[里程碑维护](main-chapter-milestone.md) · 原表与旧 Lua 核对
+`GlobalConfig.ChapterExtraReward` 来自 chapterextrareward.xlsx，随统一配置包提供目标、奖励预览与文案。ChapterMilestoneUtils 结合关卡进度和服务端 milestoneProgress 已领集合选择下一目标。领取由服务端核验资格、发奖并更新快照。[里程碑维护](main-chapter-milestone.md) · 原表与旧 Lua 核对
 
 ### 客户端压缩包与源表保留
 
-tools/generate_config_package.cjs从LoadingPlan.login现有`{config:GConfig.X}`自动推导启动表，当前为2份；其余共享JSON生成config Bundle内的`game-config.bin`，以ZIP字节交给Creator的BufferAsset导入器。源JSON及各自meta继续供Excel导出核对和Maven读取，不能删除，也不能以包内文件反向替换策划源；启动表不重复放入ZIP。不维护另一份启动表、模块分组或包内表人工清单。
+tools/generate_config_package.cjs从LoadingPlan.login现有`{config:GlobalConfig.X}`自动推导启动表，当前为2份；其余共享JSON生成config Bundle内的`game-config.bin`，以ZIP字节交给Creator的BufferAsset导入器。源JSON及各自meta继续供Excel导出核对和Maven读取，不能删除，也不能以包内文件反向替换策划源；启动表不重复放入ZIP。不维护另一份启动表、模块分组或包内表人工清单。
 
 登录后配置正文只请求这一份bin，随后在内存中解压、解析包内表并建立索引。历史画面的“整理游戏数据9/47”“准备游戏数据20/47”指当时的包内任务数。现在玩家文案统一为“加载游戏数据”“整理游戏数据”“准备游戏数据”，进度条由实际任务完成量推进。Bundle元数据、启动脚本及BufferAsset元数据的请求与配置正文分开统计。
 
@@ -48,7 +48,7 @@ node tools/generate_config_package.cjs --check
 
 构建扩展的配置检查入口为`config-package-artifact-v1`。构建后从同一manifest和原meta推导身份并扫描全部本地、远程Bundle，检查两份启动JSON、唯一bin及其内容版本，并拒绝源散表因依赖进入其他包。生成解码器的模块登记和依赖也会静态检查。构建前在普通Node子进程核验，兼容Creator构建线程。[配置包产物检查](../client/tools/config-package-build-check.cjs)
 
-2026-11-14上海19:54的新H5真实构建已通过三阶段钩子及18包检查：两张启动表、一份408,367字节bin、47份源表零副本。独立发布运行也已验证解包、GameConfig的49文件/20类型表，以及背包、英雄和二三关闭环，见发布证据。静态build记录继续保留codecRuntimeVerified=false，浏览器证明单独记录，不将静态模块字符串检查冒充运行成功。两张启动表和引擎元数据仍分别请求；登录后一份bin不等于全流程只有一次HTTP请求。真实CDN和目标真机另验。
+2026-11-14上海19:54的新H5真实构建已通过三阶段钩子及18包检查：两张启动表、一份408,367字节bin、47份源表零副本。独立发布运行也已验证解包、ProjectConfigStore的49文件/20类型表，以及背包、英雄和二三关闭环，见发布证据。静态build记录继续保留codecRuntimeVerified=false，浏览器证明单独记录，不将静态模块字符串检查冒充运行成功。两张启动表和引擎元数据仍分别请求；登录后一份bin不等于全流程只有一次HTTP请求。真实CDN和目标真机另验。
 
 三类挂机活动的未标记gain_chance由tools/export_idle_rules.py定向读取原XLSX，输出backend/src/main/resources/gameplay/idle-activities.json，不恢复客户端活动表、不全局放开未标记列。三表实际sheet均为promotiondragonmarkdrops，按读取结果定位；0概率必须显式存在。工具默认同时检查基础和活动投影，--write统一更新；活动有独立版本，不改变基础idle-rules.json。该活动投影是服务端计算资源，不计入共享目录49份JSON，也不是额外预载清单，见活动输入记录。
 
@@ -64,7 +64,7 @@ SpiritDisplay引入时是第17张类型化表，曾由inventory配置组准备�
 
 展示闭包为4种能力、98项技能，392种全文组合检查通过；393×852独立H2本机预览实际检查8实例列表、两只不同属性/技能详情及关闭返回。上述是11-13通用详情的历史范围。11-14专用详情复用同一展示表，不新增映射清单；精确等级技能图及原图修正见[资源证据](validation/spirit-detail-assets-20261114.json)。392组合检查不等于98种技能逐项画面，也不替代发布包/MySQL验证。
 
-语言表 key=# 为注释行，规范显式排除；数字文本语言键可用数字查询。所有有效配置主键均必须唯一；生成器和 GameConfig 同时拒绝重复键，失败不提交整组。
+语言表 key=# 为注释行，规范显式排除；数字文本语言键可用数字查询。所有有效配置主键均必须唯一；生成器和 ProjectConfigStore 同时拒绝重复键，失败不提交整组。
 
 2026-11-02 负责人确认两项功能分开，已在 opencondition.xlsx 的 opencondition 工作表完成标识拆分：
 
@@ -101,18 +101,18 @@ herolevel.xlsx → herolevel.json → client-schema 的 HeroLevel（level、exp_
 ## 加载与查询
 
     // 登录后配置包已安装，页面同步读取唯一配置仓库。
-    const item = GameConfig.instance.getConfig(GConfig.Item, itemId); // ItemRow | undefined
-    const rows = GameConfig.instance.getConfig(GConfig.Item);        // 稳定只读数组
-    const required = GameConfig.instance.requireConfig(GConfig.Item, itemId);
-    const state = GameConfig.instance.status(GConfig.Item);
-    const file = GameConfig.instance.getFile(GConfig.Item);         // 同一份类型化只读文件，不发请求
-    const buff = GameConfig.instance.getFileByPath("config/buff");  // 未类型化的同一包内文件，不发请求
+    const item = ProjectConfigStore.instance.getConfig(GlobalConfig.Item, itemId); // ItemRow | undefined
+    const rows = ProjectConfigStore.instance.getConfig(GlobalConfig.Item);        // 稳定只读数组
+    const required = ProjectConfigStore.instance.requireConfig(GlobalConfig.Item, itemId);
+    const state = ProjectConfigStore.instance.status(GlobalConfig.Item);
+    const file = ProjectConfigStore.instance.getFile(GlobalConfig.Item);         // 同一份类型化只读文件，不发请求
+    const buff = ProjectConfigStore.instance.getFileByPath("config/buff");  // 未类型化的同一包内文件，不发请求
 
-LoadingPlan是唯一人工加载时机入口：login准备2份启动表；enterGame先执行`{configPackage:true}`，由应用层的 [RemakeConfigUtils](../client/assets/scripts/app/remake/RemakeConfigUtils.ts) 准备完整配置包，再允许进入主城；background只按现有页面或美术目标继续。原city、hero、heroDetail、inventory四组方法，以及各页面注册中的配置prepare已移除，不再在开页时补下载或扩大模块准备范围。普通资源目标即使类型为JsonAsset，也只加载该资产，不再根据路径隐式提交GameConfig；需要启动配置时显式使用config目标。“文件已下载”与“配置已校验提交”分别记录完成，同地址实际下载仍由原资源池合并；先加载原始JSON也不能跳过后续显式配置解析，已有回归覆盖。游戏页面直接查询同一仓库，缺必需配置明确失败，不用静默空表或另一套缓存兜底。
+LoadingPlan是唯一人工加载时机入口：login准备2份启动表；enterGame先执行`{configPackage:true}`，由应用层的 [MainConfigUtils](../client/assets/scripts/game/app/MainConfigUtils.ts) 准备完整配置包，再允许进入主城；background只按现有页面或美术目标继续。原city、hero、heroDetail、inventory四组方法，以及各页面注册中的配置prepare已移除，不再在开页时补下载或扩大模块准备范围。普通资源目标即使类型为JsonAsset，也只加载该资产，不再根据路径隐式提交ProjectConfigStore；需要启动配置时显式使用config目标。“文件已下载”与“配置已校验提交”分别记录完成，同地址实际下载仍由原资源池合并；先加载原始JSON也不能跳过后续显式配置解析，已有回归覆盖。游戏页面直接查询同一仓库，缺必需配置明确失败，不用静默空表或另一套缓存兜底。
 
-业务代码优先用现有GConfig类型查询，尚未类型化的表使用getFileByPath读取同一仓库，不新增路径映射或模块加载清单。CityHubView已移除旧loadConfig注入、三表Promise.all及缺表回退null，直接同步读取三张主城表，未安装时由开页就绪状态明确失败；图片、特效和骨骼的真实异步加载仍保留。MainChapterHeroTalk通过纯查询回调复用GameConfig的Language主键索引，不再在每个挂机页复制整张语言表建立Map。
+业务代码优先用现有GlobalConfig类型查询，尚未类型化的表使用getFileByPath读取同一仓库，不新增路径映射或模块加载清单。CityHubView已移除旧loadConfig注入、三表Promise.all及缺表回退null，直接同步读取三张主城表，未安装时由开页就绪状态明确失败；图片、特效和骨骼的真实异步加载仍保留。MainChapterHeroTalk通过纯查询回调复用ProjectConfigStore的Language主键索引，不再在每个挂机页复制整张语言表建立Map。
 
-GameConfig是业务配置唯一驻留仓库：启动源复制隔离；解包后的对象直接移交仓库，类型化表逐字段校验、建立唯一主键索引并深冻结，其余包内源表也深冻结并支持按路径同步查询。类型化查询、路径查询和索引共享同一份行对象，不再建立另一套解析结果缓存；临时ZIP字节和解包容器不保存在静态工具中。安装全部校验完成后原子提交，失败、取消或迟到结果保留原先可用快照，成功前不更新包版本。BufferAsset使用现有资源池的临时作用域，成功、失败或取消均在finally撤回持有，不作为应用长期预载目标；撤回引用不等于进程内存立即下降。
+ProjectConfigStore是业务配置唯一驻留仓库：启动源复制隔离；解包后的对象直接移交仓库，类型化表逐字段校验、建立唯一主键索引并深冻结，其余包内源表也深冻结并支持按路径同步查询。类型化查询、路径查询和索引共享同一份行对象，不再建立另一套解析结果缓存；临时ZIP字节和解包容器不保存在静态工具中。安装全部校验完成后原子提交，失败、取消或迟到结果保留原先可用快照，成功前不更新包版本。BufferAsset使用现有资源池的临时作用域，成功、失败或取消均在finally撤回持有，不作为应用长期预载目标；撤回引用不等于进程内存立即下降。
 
 getConfig未就绪抛ConfigUnavailable；status区分unloaded/failed，有有效旧表时仍为ready并保留最近错误；已加载空表返回空数组，缺行返回undefined，requireConfig缺行抛ConfigRowMissing。getFileByPath只读已提交路径，不存在时抛ConfigUnavailable，不补发资源请求。启动prepare的version仍隔离迟到请求，应用启动读取器只接受initial；完整包使用manifest内容版本，同版成功安装后重登复用。配置进度来自真实加载、逐表解码和索引准备任务，不是下载字节百分比，也不表示签名验证完成。
 
@@ -120,8 +120,8 @@ getConfig未就绪抛ConfigUnavailable；status区分unloaded/failed，有有效
 
 ```ts
 // 已安装配置直接查主键；没有当前行时按该页面的缺失语义处理，不触发下载。
-const item = GameConfig.instance.getConfig(GConfig.Item, itemId);
-const typePrefix = GameConfig.instance.getConfig(GConfig.Language, 47086)?.value;
+const item = ProjectConfigStore.instance.getConfig(GlobalConfig.Item, itemId);
+const typePrefix = ProjectConfigStore.instance.getConfig(GlobalConfig.Language, 47086)?.value;
 
 // 需要组合真实实例与配置才能得到显示结果时，复用无状态计算。
 const spiritDetail = BagItemCatalog.spiritDetail(spirit);
@@ -130,19 +130,19 @@ const equipmentDetail = EquipmentDetailUtils.read(itemId);
 const itemDetail = item ? ItemDetailUtils.read(item, { inventory: true }) : null;
 ```
 
-SpiritInfoView.onOpen只登记当前实例键、按钮和库存监听；refresh从BagModel重读该精灵后调用静态spiritDetail，不再每次打开传四张表建Catalog。EquipmentDetailSource已删除，装备详情不再组装六表参数，EquipmentDetailUtils直接查询同一GameConfig；ItemDetailUtils.read直接查Language主键，不再传语言整表。仍保留旧评分逐条ceil、套装阈值、富文本和按钮条件等规则，不能将这些计算误删为重复映射。
+SpiritInfoView.onOpen只登记当前实例键、按钮和库存监听；refresh从BagModel重读该精灵后调用静态spiritDetail，不再每次打开传四张表建Catalog。EquipmentDetailSource已删除，装备详情不再组装六表参数，EquipmentDetailUtils直接查询同一ProjectConfigStore；ItemDetailUtils.read直接查Language主键，不再传语言整表。仍保留旧评分逐条ceil、套装阈值、富文本和按钮条件等规则，不能将这些计算误删为重复映射。
 
-GameConfig拥有已安装文件和类型化主键索引，但不表示所有业务字段都是主键：ScoreCount的主键为idx，装备按mapping匹配属性；套装按type/num组合筛选；未类型化mainlevel仍从同一只读文件按level匹配。当前这些查询直接匹配只读行，不在页面重建Map，也不将属性编号当成ScoreCount主键。页面搜索/筛选列表、库存投影、布阵草稿、战斗单位/血量/Buff及本场表现资源Map有各自运行职责，继续保留。
+ProjectConfigStore拥有已安装文件和类型化主键索引，但不表示所有业务字段都是主键：ScoreCount的主键为idx，装备按mapping匹配属性；套装按type/num组合筛选；未类型化mainlevel仍从同一只读文件按level匹配。当前这些查询直接匹配只读行，不在页面重建Map，也不将属性编号当成ScoreCount主键。页面搜索/筛选列表、库存投影、布阵草稿、战斗单位/血量/Buff及本场表现资源Map有各自运行职责，继续保留。
 
 本轮沿用BagItemCatalog/HeroCatalog现有路径、类名和meta UUID，不为统一命名再加一层工具或兼容转发。前述19:54/20:14发布记录属于配置包接入批次，不能覆盖本轮无状态查询改造；当前源码、画面和发布验证范围以[开发进度](development-progress.md)为准。
 
 ## 类型化资源
 
-GameAssetPathUtils 按目录和原始文件名生成图片路径，ResManager 统一加载与赋图。CommonUiResources、ResourceCatalog和config/resource-catalog.json已删除。ResourceTypes只保存类型契约，ResourceAssetsUtils/ResourcePool负责请求合并与持有释放。
+GameAssetPathUtils 按目录和原始文件名生成图片路径，GlobalRes 统一加载与赋图。CommonUiResources、ResourceCatalog和config/resource-catalog.json已删除。ResourceTypes只保存类型契约，ResourceAssetsUtils/ResourcePool负责请求合并与持有释放。
 
 ```ts
-ResManager.setSprite(iconNode, GameAssetPathUtils.ui("common", "other_rare-4"));
-const frame = await ResManager.getSpriteFrame(ownerNode, GameAssetPathUtils.ui("hero", "hero-icon_elem-1"));
+GlobalRes.setSprite(iconNode, GameAssetPathUtils.ui("common", "other_rare-4"));
+const frame = await GlobalRes.getSpriteFrame(ownerNode, GameAssetPathUtils.ui("hero", "hero-icon_elem-1"));
 const target = ResourceAssetsUtils.describe("spine", "jiemian", "SkeletonData");
 ```
 
@@ -173,7 +173,7 @@ ResourceAssetsUtils复用ResourcePool的请求去重、失败重试、持有计�
 
 三张源图按 plist 的 frame/sourceColorRect/sourceSize 从 RGBA8888 PVR 无损还原为 102×102 PNG，未改像素风格、未导入整套图集。906411/906431 源提交 `1d0ea5dc5b28201963cfb007305d5e80fb16faeb`（bucket/TW/日本），目录 `client/idle/res/jpn/ccbi-res/`；3010001 源提交 `71902442d3e832417892f2ac607ee930de3b2f37`（bucket/TW/魔兽梦境），目录 `client/idle/res/hd/ccbi-res/`。源配置分别确认相同 icon、物品类型和使用规则；完整来源条目已合入 asset-provenance.json。
 
-重新生成后剩 **4 个引用 / 4 张图**，均保留为待补美术，未判为可删除历史引用。异空间碎片另核对日本/多语言/魔兽梦境配置使用 backpack/1300004（名称键 710404、说明键 870004、用途一致），当前中国简体来源遗留的 1100507 在已查图集无对应帧。只改源表 J1493 并通过现有导出器重新生成 item.json；未改变用途或活动规则。当前 1300004 原图与日本同名图集帧美术一致，但像素版本不同，保留现有图片与 UUID，不用另一分支像素覆盖。三张新图未由本批正常首胜发放，不把资源加载验证算作对应皮肤/充值玩法验收。三张新增图片已通过真实 Creator 的既有资源作用域加载，尺寸 102×102，共享礼包 ID 指向同一 UUID。异空间碎片运行时复核已于 2026-11-02 后续独立验证批完成：当前 Creator 预览的 GameConfig 返回 backpack/1300004，ItemIconById[1300004] 指向 resources/ui/bag/backpack_1300004，既有资源作用域加载为 102×102 SpriteFrame，UUID 为 ad66e79b-695c-4c69-8a0a-18ae4e7adf8b@f9941。实际加载的原生 PNG 与仓库图片 SHA256 同为 5ac2f5035672f3fc7bf64e94d0a85ba5c34b14698f92ea4ddede624597c8d6a8，目视为蓝色晶体碎片，未回退旧地址或通用占位图。源表 item!J1493、导出、目录与 meta 再次一致；作用域已释放。证据保留在忽略目录 client/temp/mysql-phase-20261102。此次仅验证配置与资源加载，未写库存、伪造领奖或验收未开放玩法。全部保留 Prefab 序列化 UUID 另由结构审查验证。
+重新生成后剩 **4 个引用 / 4 张图**，均保留为待补美术，未判为可删除历史引用。异空间碎片另核对日本/多语言/魔兽梦境配置使用 backpack/1300004（名称键 710404、说明键 870004、用途一致），当前中国简体来源遗留的 1100507 在已查图集无对应帧。只改源表 J1493 并通过现有导出器重新生成 item.json；未改变用途或活动规则。当前 1300004 原图与日本同名图集帧美术一致，但像素版本不同，保留现有图片与 UUID，不用另一分支像素覆盖。三张新图未由本批正常首胜发放，不把资源加载验证算作对应皮肤/充值玩法验收。三张新增图片已通过真实 Creator 的既有资源作用域加载，尺寸 102×102，共享礼包 ID 指向同一 UUID。异空间碎片运行时复核已于 2026-11-02 后续独立验证批完成：当前 Creator 预览的 ProjectConfigStore 返回 backpack/1300004，ItemIconById[1300004] 指向 resources/ui/bag/backpack_1300004，既有资源作用域加载为 102×102 SpriteFrame，UUID 为 ad66e79b-695c-4c69-8a0a-18ae4e7adf8b@f9941。实际加载的原生 PNG 与仓库图片 SHA256 同为 5ac2f5035672f3fc7bf64e94d0a85ba5c34b14698f92ea4ddede624597c8d6a8，目视为蓝色晶体碎片，未回退旧地址或通用占位图。源表 item!J1493、导出、目录与 meta 再次一致；作用域已释放。证据保留在忽略目录 client/temp/mysql-phase-20261102。此次仅验证配置与资源加载，未写库存、伪造领奖或验收未开放玩法。全部保留 Prefab 序列化 UUID 另由结构审查验证。
 
 ## 美术追溯
 

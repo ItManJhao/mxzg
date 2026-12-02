@@ -118,9 +118,9 @@ def current_client_tables() -> dict[str, list[str]]:
             if not name.endswith(".json"):
                 raise ValueError("共享配置POM必须明确引用JSON表：" + name)
             add(name[:-5], "backend/pom.xml:gameplay")
-    # GConfig由schema生成，不能用旧生成结果反过来保活已经从schema删除的表。
+    # GlobalConfig由schema生成，不能用旧生成结果反过来保活已经从schema删除的表。
     for source in sorted((ROOT / "client/assets/scripts").rglob("*.ts")):
-        if source.name == "GConfig.ts":
+        if source.name == "GlobalConfig.ts":
             continue
         text = source.read_text(encoding="utf-8-sig")
         for name in re.findall(r'''["']config/([A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*)["']''', text):

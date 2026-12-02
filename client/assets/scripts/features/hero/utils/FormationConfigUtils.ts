@@ -1,15 +1,15 @@
 /** 出阵静态配置读取与属性文案，供契约阵型和元素加成复用。 */
 import type { FormationBonusData } from "../data/HeroUtilityData";
-import type { GameConfig } from "../../../config/GameConfig";
-import { GConfig } from "../../../config/GConfig";
+import type { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
 
-/** 共享已有 GameConfig 与语言字段，不维护单独的配置表。 */
+/** 共享已有 ProjectConfigStore 与语言字段，不维护单独的配置表。 */
 export class FormationConfigUtils {
     /** 纯配置工具不创建实例。 */
     private constructor() { }
 
     /** 取得已安装的非空对象数组，配置缺失时保留文件标识。 */
-    public static rows(config: GameConfig, path: string): readonly Record<string, unknown>[] {
+    public static rows(config: ProjectConfigStore, path: string): readonly Record<string, unknown>[] {
         const file = config.getFileByPath(path) as { rows?: unknown[] } | null;
         const rows = file?.rows;
         if (!Array.isArray(rows) || !rows.length || rows.some(row => !row || typeof row !== "object" || Array.isArray(row))) {
@@ -27,9 +27,9 @@ export class FormationConfigUtils {
     }
 
     /** 读取旧文案并去色标签，普通 Label 仍显示原文字内容。 */
-    public static text(config: GameConfig, id: unknown): string {
+    public static text(config: ProjectConfigStore, id: unknown): string {
         const key = this.id(id, "language");
-        const text = config.requireConfig(GConfig.Language, key).value;
+        const text = config.requireConfig(GlobalConfig.Language, key).value;
         const value = text?.replace(/<\/?font\b[^>]*>/gi, "").trim();
         if (!value) {
             throw new Error("出阵语言内容为空：" + key);
@@ -71,7 +71,7 @@ export class FormationConfigUtils {
     }
 
     /** 按旧名称与数值模板显示属性，百分比原值除 100 后再加后缀。 */
-    public static formatBonus(config: GameConfig, { attribute, value }: FormationBonusData): string {
+    public static formatBonus(config: ProjectConfigStore, { attribute, value }: FormationBonusData): string {
         const name = this.text(config, 122000 + attribute);
         const format = this.text(config, 2160000 + attribute);
         const amount = format.startsWith("##p##")

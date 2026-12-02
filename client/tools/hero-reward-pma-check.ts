@@ -6,7 +6,7 @@ import { strict as assert } from "node:assert";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { EffectAsset, Material, Node, sp } from "cc";
-import { ResourceAssetsUtils } from "../assets/scripts/framework/assets/ResourceAssetsUtils";
+import { ResourceAssetsUtils } from "../assets/scripts/kernel/framework/assets/ResourceAssetsUtils";
 import { BattleSpineService } from "../assets/scripts/features/battle/ui/BattleSpineService";
 
 /** 当前同源PNG/slot与旧引擎输入证据，不引入运行时资源清单。 */

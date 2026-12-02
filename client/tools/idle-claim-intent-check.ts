@@ -5,11 +5,11 @@
 import type { TavernPointState } from "../assets/scripts/features/account/data/AccountModelData";
 import type { ConfirmArgs } from "../assets/scripts/features/common/data/CommonViewData";
 import { strict as assert } from "node:assert";
-import { AssetStateBinding } from "../assets/scripts/app/remake/AssetStateBinding";
-import { ServerClock } from "../assets/scripts/core/ServerClock";
+import { AssetStateBinding } from "../assets/scripts/game/app/AssetStateBinding";
+import { GlobalClock } from "../assets/scripts/kernel/core/GlobalClock";
 import { IdleClaimBinding } from "../assets/scripts/features/battle/IdleClaimBinding";
-import { GameConfig } from "../assets/scripts/config/GameConfig";
-import { GConfig } from "../assets/scripts/config/GConfig";
+import { ProjectConfigStore } from "../assets/scripts/game/config/ProjectConfigStore";
+import { GlobalConfig } from "../assets/scripts/game/config/GlobalConfig";
 import { AccountApi } from "../assets/scripts/features/account/AccountApi";
 import { AccountOperations } from "../assets/scripts/features/account/AccountOperations";
 import { AccountModel } from "../assets/scripts/features/account/AccountModel";
@@ -22,12 +22,12 @@ import { MainChapterModel } from "../assets/scripts/features/battle/MainChapterM
 import type { IdleClaimConfirmationData } from "../assets/scripts/features/battle/data/MainChapterIdleClaimData";
 import { ConfirmView } from "../assets/scripts/features/common/ui/ConfirmView";
 import type { RewardNotice } from "../assets/scripts/features/reward/data/RewardNoticeData";
-import { EventDispatcher } from "../assets/scripts/framework/EventDispatcher";
-import { UIManager } from "../assets/scripts/framework/ui/UIManager";
-import { GameProtocolCodecUtils, GAME_SOCKET_PROTOCOL, type GameFrame } from "../assets/scripts/platform/GameProtocolCodecUtils";
-import { GameSocketClient, type SocketPort } from "../assets/scripts/platform/GameSocketClient";
-import { REMAKE_SOCKET_OPTIONS } from "../assets/scripts/app/remake/RemakeSocketOptionsUtils";
-import { Protocol } from "../assets/scripts/platform/Protocol";
+import { GlobalEvent } from "../assets/scripts/kernel/framework/GlobalEvent";
+import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
+import { GameProtocolCodecUtils, GAME_SOCKET_PROTOCOL, type GameFrame } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
+import { GlobalSocket, type ISocketPort } from "../assets/scripts/kernel/network/GlobalSocket";
+import { MAIN_SOCKET_OPTIONS } from "../assets/scripts/game/app/MainSocketOptionsUtils";
+import { Protocol } from "../assets/scripts/game/protocol/Protocol";
 import { MainChapterEvent } from "../assets/scripts/features/battle/utils/MainChapterEvent";
 
 /** 生成合法持久回执；历史钱包与当前权威钱包分别传递，不用历史结果覆盖Model。 */
@@ -53,7 +53,7 @@ function receipt(roleId: string, request: { requestId: string; expectedOperation
 
 /** 受控平台连接仍对所有请求和响应执行真实Protobuf编解码。 */
 class Wire {
-    /** 由真实GameSocketClient安装的平台打开回调。 */
+    /** 由真实GlobalSocket安装的平台打开回调。 */
     public onopen: any = null;
     /** 服务端二进制推送口，失效连接由通信层解除。 */
     public onmessage: any = null;
@@ -117,10 +117,10 @@ class Server {
     public holdState = false;
 
     /** 创建受控传输端口，由真实Socket完成连接和鉴权。 */
-    public create = (): SocketPort => {
+    public create = (): ISocketPort => {
         const wire = new Wire(this, "idle-intent-connection-" + this.wires.length);
         this.wires.push(wire);
-        return wire as unknown as SocketPort;
+        return wire as unknown as ISocketPort;
     };
 
     /** 处理真实帧；新领取先提交完整状态，再将同一回执和提交后事件发送到当前连接。 */
@@ -239,15 +239,15 @@ class Windows {
     public deferOpen = false;
     /** 退出时恢复真实全局能力，防止专项之间共享替身。 */
     private readonly original = {
-        open: UIManager.instance.open, close: UIManager.instance.close,
-        closeById: UIManager.instance.closeById, isOpen: UIManager.instance.isOpen,
-        snapshot: UIManager.instance.snapshot, toast: UIManager.instance.toast,
-        getConfig: GameConfig.instance.getConfig,
+        open: GlobalUI.instance.open, close: GlobalUI.instance.close,
+        closeById: GlobalUI.instance.closeById, isOpen: GlobalUI.instance.isOpen,
+        snapshot: GlobalUI.instance.snapshot, toast: GlobalUI.instance.toast,
+        getConfig: ProjectConfigStore.instance.getConfig,
     };
 
     /** 安装只处理通用确认的窗口替身，旧四项文案仍由真实调用方按语言ID读取。 */
     public constructor() {
-        const ui = UIManager.instance;
+        const ui = GlobalUI.instance;
         ui.open = ((ctor: unknown, args: ConfirmArgs) => {
             assert.equal(ctor, ConfirmView);
             const row: WindowIntent = { args, view: {}, releaseOpen: null };
@@ -292,11 +292,11 @@ class Windows {
         }) as typeof ui.closeById;
         const language: Record<number, string> = { 3500: "提示", 2220: "冒险点已满，继续领取？",
             47589: "确定", 47703: "取消" };
-        GameConfig.instance.getConfig = ((table: unknown, id: number) => {
-            assert.equal(table, GConfig.Language);
+        ProjectConfigStore.instance.getConfig = ((table: unknown, id: number) => {
+            assert.equal(table, GlobalConfig.Language);
             assert(language[id], "只允许读取旧确认四项文案");
             return { value: language[id] };
-        }) as typeof GameConfig.instance.getConfig;
+        }) as typeof ProjectConfigStore.instance.getConfig;
     }
 
     /** 模拟通用确认先关闭，再单次交付明确确认；案例可另行调用旧回调检查重复和迟到。 */
@@ -315,8 +315,8 @@ class Windows {
     /** 释放真实应用后恢复UI与配置能力，不影响其他专项。 */
     public dispose(): void {
         const { getConfig, ...ui } = this.original;
-        Object.assign(UIManager.instance, ui);
-        GameConfig.instance.getConfig = getConfig;
+        Object.assign(GlobalUI.instance, ui);
+        ProjectConfigStore.instance.getConfig = getConfig;
     }
 }
 
@@ -331,10 +331,10 @@ class Application {
     /** 主线 Model 保存服务端快照。 */
     public readonly chapterModel = new MainChapterModel();
     /** 真实二进制连接，测试结束解除所有计时器。 */
-    public readonly socket = new GameSocketClient("ws://127.0.0.1:18080/api/v1/game/socket", {
-        ...REMAKE_SOCKET_OPTIONS,
+    public readonly socket = new GlobalSocket("ws://127.0.0.1:18080/api/v1/game/socket", {
+        ...MAIN_SOCKET_OPTIONS,
         create: this.server.create, validateSnapshot: value => { AccountApi.readSnapshotRole(value); },
-        clock: ServerClock.instance,
+        clock: GlobalClock.instance,
         heartbeatMs: 100000, retryDelay: () => 100000, timeoutMs: 1000,
     });
     /** 账号服务负责凭证及旧身份的成功、失败隔离。 */
@@ -346,7 +346,7 @@ class Application {
     /** 完整确认信号，核对现场引用只与真正创建的原请求绑定。 */
     public readonly confirmations: IdleClaimConfirmationData[] = [];
     /** 测试结束时解除领取演出监听。 */
-    private readonly stopCollection = EventDispatcher.instance.on(MainChapterEvent.IdleCollection, confirmation => {
+    private readonly stopCollection = GlobalEvent.instance.on(MainChapterEvent.IdleCollection, confirmation => {
         this.confirmations.push(confirmation);
     });
     /** 背包唯一模块只接受统一状态。 */
@@ -421,7 +421,7 @@ async function checkUnavailable(): Promise<void> {
             }
             await app.login();
             if (reason === "no-clock") {
-                ServerClock.instance.invalidate();
+                GlobalClock.instance.invalidate();
             }
             await app.binding.begin();
             assert.equal(app.server.claims().length, 0);
@@ -561,10 +561,10 @@ async function checkReconnectedClock(): Promise<void> {
         assert(app.windows.toasts.includes("请再等待1秒"));
 
         app.socket.setBackground(true);
-        assert.equal(ServerClock.instance.nowSeconds(), null);
+        assert.equal(GlobalClock.instance.nowSeconds(), null);
         app.server.elapsed = 65;
         app.socket.setBackground(false);
-        await until(() => ServerClock.instance.nowSeconds() === 165, "前台鉴权没有更新公共时钟");
+        await until(() => GlobalClock.instance.nowSeconds() === 165, "前台鉴权没有更新公共时钟");
         await app.binding.begin();
         assert.equal(app.server.claims().length, 1);
     } finally {

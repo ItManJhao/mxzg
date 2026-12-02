@@ -3,7 +3,7 @@ export const FormationEvent = {
     SaveChanged: "formation:save-changed",
     PowerPreviewed: "formation:power-previewed",
 } as const;
-declare module "../../../framework/EventDispatcher" {
+declare module "../../../kernel/framework/GlobalEvent" {
     interface EventPayloads {
         [FormationEvent.SaveChanged]: { readonly revision: number };
         [FormationEvent.PowerPreviewed]: {

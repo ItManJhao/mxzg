@@ -4,10 +4,10 @@
  */
 import type { GoddessListEntry, GoddessSelectArgs } from "../data/GoddessViewData";
 import { _decorator, Button, Label, Node, UITransform } from "cc";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { GoddessController } from "../GoddessController";
 import { GoddessModel } from "../GoddessModel";
 import { GoddessPresentationUtils } from "../utils/GoddessPresentationUtils";

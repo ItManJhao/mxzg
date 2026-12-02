@@ -5,11 +5,11 @@
 import type { RoleProfile } from "../data/AccountModelData";
 import type { RoleProfileOpenArgs } from "../data/AccountViewData";
 import { _decorator, Button, Label, Node, view as ccView } from "cc";
-import { ResManager } from "../../../framework/assets/ResManager";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry, type ViewClass } from "../../../framework/ui/UIRegistry";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry, type ViewClass } from "../../../kernel/framework/ui/UIRegistry";
 import { HeroRosterModel } from "../../hero/HeroRosterModel";
 import type { OwnedHeroData } from "../../hero/data/HeroSnapshotData";
 import { HeroAttributesView } from "../../hero/ui/HeroAttributesView";
@@ -128,16 +128,16 @@ export class RoleProfileView extends BaseView<RoleProfileOpenArgs> {
             if (hero?.panelStats) {
                 this.openWindow(HeroAttributesView, { heroId: hero.id });
             } else if (hero) {
-                UIManager.instance.toast("英雄属性尚未同步");
+                GlobalUI.instance.toast("英雄属性尚未同步");
             }
         }));
     }
 
     /** 子窗归当前资料页所有，打开失败通过全局飘字反馈。 */
     private openWindow<T>(view: ViewClass<T>, args: T): void {
-        const ui = UIManager.instance;
+        const ui = GlobalUI.instance;
         void ui.openChild(this, view, args).catch(error => {
-            if (!UIManager.isOpenCancelled(error) && !UIManager.isFailureReported(error)) {
+            if (!GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) {
                 ui.toast("窗口打开失败，请重试");
             }
         });
@@ -199,8 +199,8 @@ export class RoleProfileView extends BaseView<RoleProfileOpenArgs> {
                 return;
             }
             const face = HeroCatalog.find(hero.templateId)?.icon ?? "hero/ui/hero-icon_spr-default";
-            ResManager.setSprite(this.showcaseFaces[index], face, () => this.showcased[index] === hero);
-            ResManager.setSprite(this.showcaseFrames[index], RolePersonalChoiceUtils.heroFrame(hero.star),
+            GlobalRes.setSprite(this.showcaseFaces[index], face, () => this.showcased[index] === hero);
+            GlobalRes.setSprite(this.showcaseFrames[index], RolePersonalChoiceUtils.heroFrame(hero.star),
                 () => this.showcased[index] === hero);
             this.showcaseLevels[index].string = String(hero.level);
             const marker = RolePersonalChoiceUtils.heroStarMarkers(hero.star);
@@ -210,7 +210,7 @@ export class RoleProfileView extends BaseView<RoleProfileOpenArgs> {
             this.showcaseStars.slice(index * 5, (index + 1) * 5).forEach((star, starIndex) => {
                 star.active = hero.star < 10 && starIndex < marker.count;
                 if (star.active) {
-                    ResManager.setSprite(star, marker.icon, () => this.showcased[index] === hero);
+                    GlobalRes.setSprite(star, marker.icon, () => this.showcased[index] === hero);
                 }
             });
         });

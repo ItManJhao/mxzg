@@ -2,15 +2,15 @@
  * 背包协议控制器，接收统一快照并交给 BagModel 提交库存，通知背包和详情页刷新。
  * 精英碎片合成由这里提交，成功回执交给通用奖励队列，库存始终由快照更新。
  */
-import { GameLog } from "../../core/GameLog";
-import { BaseController } from "../../framework/BaseController";
-import { EventDispatcher } from "../../framework/EventDispatcher";
-import { UIManager } from "../../framework/ui/UIManager";
-import { SocketFailure } from "../../platform/GameSocketClient";
-import { Protocol } from "../../platform/Protocol";
-import type { ProtocolName } from "../../platform/Protocol";
-import { ProtocolRouter } from "../../platform/ProtocolRouter";
-import { ProtocolStateUtils, STATE_PROTOCOLS } from "../../platform/ProtocolStateUtils";
+import { GlobalLog } from "../../kernel/core/GlobalLog";
+import { BaseController } from "../../kernel/framework/BaseController";
+import { GlobalEvent } from "../../kernel/framework/GlobalEvent";
+import { GlobalUI } from "../../kernel/framework/ui/GlobalUI";
+import { SocketFailure } from "../../kernel/network/GlobalSocket";
+import { Protocol } from "../../game/protocol/Protocol";
+import type { ProtocolName } from "../../game/protocol/Protocol";
+import { ProtocolRouter } from "../../game/protocol/ProtocolRouter";
+import { ProtocolStateUtils, STATE_PROTOCOLS } from "../../game/protocol/ProtocolStateUtils";
 import type { AccountOperations } from "../account/AccountOperations";
 import type { RewardBinding } from "../reward/RewardBinding";
 import { BagModel } from "./BagModel";
@@ -57,7 +57,7 @@ export class BagController extends BaseController {
     /** 发送玩家选定的碎片和合成次数，回包与本次选择一致时才交给奖励窗。 */
     public composeHeroPieces(itemId: number, quantity: number): void {
         if (!this.operations || !this.isInitialized) {
-            UIManager.instance.toast("该碎片合成暂未开放");
+            GlobalUI.instance.toast("该碎片合成暂未开放");
             return;
         }
         this.operations.send(this, Protocol.HERO_FRAGMENT_COMBINE, { itemId, quantity }, this.onComposeFailed, data => {
@@ -73,7 +73,7 @@ export class BagController extends BaseController {
         const message = error instanceof SocketFailure && error.interrupted
             ? "合成结果待同步，恢复连接后请查看背包"
             : error instanceof Error ? error.message : "碎片合成请求失败";
-        UIManager.instance.toast(message);
+        GlobalUI.instance.toast(message);
     }
 
     /** 只声明模块处理的真实消息；网络身份与版本由应用统一检查。 */
@@ -104,7 +104,7 @@ export class BagController extends BaseController {
             }
             default:
                 // 路由会拒绝非法回包；模块仅忽略不属于自身的通知，不触碰Model。
-                GameLog.shared.warnOnce("MODULE", "BagController", "UNHANDLED_PROTOCOL:" + protocol,
+                GlobalLog.shared.warnOnce("MODULE", "BagController", "UNHANDLED_PROTOCOL:" + protocol,
                     "背包未登记协议：" + protocol + "；已忽略，未更新数据");
                 return;
         }
@@ -126,7 +126,7 @@ export class BagController extends BaseController {
 
     /** Model 完成提交后通知状态/增删改及汇总；首次同步不触发获得物品演出。 */
     private notify(changes: BagChangeSet | null, reason: BagChangeReason, previous: BagState): void {
-        EventDispatcher.batchNotifications(() => {
+        GlobalEvent.batchNotifications(() => {
             const state = this.model.snapshot;
             if (reason === "session-reset" || previous.status !== state.status || previous.synced !== state.synced) {
                 this.emit(BagEvent.BagSyncStateChanged, Object.freeze({

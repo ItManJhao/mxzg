@@ -4,13 +4,13 @@
  */
 import type { VipBenefitDisplay } from "../data/VipViewData";
 import { _decorator, Button, Label, Node, UITransform } from "cc";
-import { ConfigTextUtils } from "../../../config/ConfigTextUtils";
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig } from "../../../config/GConfig";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
+import { ConfigTextUtils } from "../../../kernel/config/ConfigTextUtils";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { ItemDetailUtils } from "../../bag/utils/ItemDetailUtils";
 import { VipModel } from "../VipModel";
 import { VipBenefitCell } from "./VipBenefitCell";
@@ -58,8 +58,8 @@ export class VipBenefitsView extends BaseView {
             throw new Error("VIP 权益窗缺少角色状态或预制体绑定");
         }
 
-        const config = GameConfig.instance;
-        const levels = config.getConfig(GConfig.VipLevel);
+        const config = ProjectConfigStore.instance;
+        const levels = config.getConfig(GlobalConfig.VipLevel);
         if (!levels.length) {
             throw new Error("VIP 权益档位配置为空");
         }
@@ -78,7 +78,7 @@ export class VipBenefitsView extends BaseView {
     /** 只允许在档位范围内翻页，换档后从头浏览并从固定裁剪区边缘滑入。 */
     private flip(direction: -1 | 1): void {
         const level = this.selectedLevel + direction;
-        if (this.slide || !GameConfig.instance.getConfig(GConfig.VipLevel, level) || level < 1) {
+        if (this.slide || !ProjectConfigStore.instance.getConfig(GlobalConfig.VipLevel, level) || level < 1) {
             return;
         }
 
@@ -120,16 +120,16 @@ export class VipBenefitsView extends BaseView {
             return;
         }
 
-        const config = GameConfig.instance;
-        const levels = config.getConfig(GConfig.VipLevel);
-        const values = config.requireConfig(GConfig.VipLevel, this.selectedLevel);
-        const rows = config.getConfig(GConfig.VipBenefitText)
+        const config = ProjectConfigStore.instance;
+        const levels = config.getConfig(GlobalConfig.VipLevel);
+        const values = config.requireConfig(GlobalConfig.VipLevel, this.selectedLevel);
+        const rows = config.getConfig(GlobalConfig.VipBenefitText)
             .filter(row => (values[row.key as keyof typeof values] ?? 0) > 0)
             .sort((a, b) => Number(a.type !== 1) - Number(b.type !== 1) || a.index - b.index);
         const descriptions: VipBenefitDisplay[] = rows.map((row, index) => {
             const amount = values[row.key as keyof typeof values]!;
             const value = row.type === 3 ? amount / 3600 : amount;
-            const template = config.requireConfig(GConfig.Language, row.text).value ?? "";
+            const template = config.requireConfig(GlobalConfig.Language, row.text).value ?? "";
             const text = row.type === 2 || row.type === 3
                 ? ConfigTextUtils.format(template, value)
                 : template;
@@ -140,7 +140,7 @@ export class VipBenefitsView extends BaseView {
             };
         });
         const maxLevel = levels[levels.length - 1].vip_level;
-        this.currentLabel!.string = config.requireConfig(GConfig.Language, current.level >= maxLevel ? 47635 : 47058).value ?? "";
+        this.currentLabel!.string = config.requireConfig(GlobalConfig.Language, current.level >= maxLevel ? 47635 : 47058).value ?? "";
         this.levelLabel!.string = `VIP${this.selectedLevel}`;
         this.previous!.node.active = this.selectedLevel > 1;
         this.next!.node.active = this.selectedLevel < maxLevel;

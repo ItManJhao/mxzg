@@ -10,13 +10,13 @@ import { HeroLevelController } from "../assets/scripts/features/hero/HeroLevelCo
 import { HeroRosterModel } from "../assets/scripts/features/hero/HeroRosterModel";
 import type { HeroLevelRequest, HeroStageReceipt } from "../assets/scripts/features/hero/data/HeroGrowthData";
 import { HeroLevelEvent } from "../assets/scripts/features/hero/utils/HeroLevelEvent";
-import { EventDispatcher } from "../assets/scripts/framework/EventDispatcher";
-import { UIManager } from "../assets/scripts/framework/ui/UIManager";
-import { GameProtocolCodecUtils } from "../assets/scripts/platform/GameProtocolCodecUtils";
-import type { GameFrame } from "../assets/scripts/platform/GameProtocolCodecUtils";
-import { SocketFailure } from "../assets/scripts/platform/GameSocketClient";
-import { Protocol } from "../assets/scripts/platform/Protocol";
-import { ProtocolRouter } from "../assets/scripts/platform/ProtocolRouter";
+import { GlobalEvent } from "../assets/scripts/kernel/framework/GlobalEvent";
+import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
+import { GameProtocolCodecUtils } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
+import type { GameFrame } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
+import { SocketFailure } from "../assets/scripts/kernel/network/GlobalSocket";
+import { Protocol } from "../assets/scripts/game/protocol/Protocol";
+import { ProtocolRouter } from "../assets/scripts/game/protocol/ProtocolRouter";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
 
 const HERO = { id: "11111111-1111-4111-8111-111111111111", templateId: 10304012, level: 1, star: 4, stage: 0 };
@@ -89,7 +89,7 @@ class Fixture {
             },
         }, this.account);
         this.controller.initialize();
-        EventDispatcher.instance.on(HeroLevelEvent.Updated, this, event => {
+        GlobalEvent.instance.on(HeroLevelEvent.Updated, this, event => {
             if (event.heroId) {
                 this.completed.push(event);
             }
@@ -105,7 +105,7 @@ class Fixture {
     /** 释放本场景的协议和事件监听。 */
     public dispose(): void {
         this.controller.dispose();
-        EventDispatcher.instance.offTarget(this);
+        GlobalEvent.instance.offTarget(this);
     }
 }
 
@@ -212,9 +212,9 @@ function stageUsesAuthoritativeSnapshot(fixture: Fixture): void {
 /** 隔离运行成长场景，核对失败提示和成功展示。 */
 async function main(): Promise<void> {
     await ConfigFixtureUtils.installReal();
-    const toast = UIManager.instance.toast;
+    const toast = GlobalUI.instance.toast;
     const messages: string[] = [];
-    UIManager.instance.toast = text => { messages.push(text); };
+    GlobalUI.instance.toast = text => { messages.push(text); };
     try {
         for (const check of [quotesAndSubmits, updatesOnlyFromSnapshot, acceptsReconnectSnapshot,
             rejectsOtherUpgrade, stageUsesAuthoritativeSnapshot]) {
@@ -228,7 +228,7 @@ async function main(): Promise<void> {
         assert.deepEqual(messages, ["英雄经验不足", "升级结果待同步，恢复连接后请查看英雄等级",
             ...Array(3).fill("升级回执与本次请求不符"), "英雄进阶石不足", "进阶回执与本次请求不符"]);
     } finally {
-        UIManager.instance.toast = toast;
+        GlobalUI.instance.toast = toast;
     }
     console.log("PASS hero growth: request validation, single submission, receipt and authoritative snapshot");
 }

@@ -1,14 +1,14 @@
 /** 契约阵型专项：检查旧表显示规则和 Creator 实际窗口、列表格的绑定。 */
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
-import { GameConfig } from "../assets/scripts/config/GameConfig";
-import { PREFAB_UUID } from "../assets/scripts/config/PrefabCatalog";
-import { PrefabPlanUtils } from "../assets/scripts/config/PrefabPlanUtils";
+import { ProjectConfigStore } from "../assets/scripts/game/config/ProjectConfigStore";
+import { PREFAB_UUID } from "../assets/scripts/game/config/PrefabCatalog";
+import { PrefabPlanUtils } from "../assets/scripts/game/config/PrefabPlanUtils";
 import { FormationMatrixView } from "../assets/scripts/features/hero/ui/FormationMatrixView";
 import { FormationMatrixUtils } from "../assets/scripts/features/hero/utils/FormationMatrixUtils";
-import { SuperLayout } from "../assets/scripts/framework/ui/SuperContent";
-import { UILayer } from "../assets/scripts/framework/ui/UILayer";
-import { UIRegistry } from "../assets/scripts/framework/ui/UIRegistry";
+import { SuperLayout } from "../assets/scripts/kernel/framework/ui/SuperContent";
+import { UILayer } from "../assets/scripts/kernel/framework/ui/UILayer";
+import { UIRegistry } from "../assets/scripts/kernel/framework/ui/UIRegistry";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
 
 /** Creator 预制体内部指针，编号指向同一资源的序列化对象。 */
@@ -98,12 +98,12 @@ function checkPrefabs(): void {
     bound(page, view.confirmButton, "cc.Button", "ConfirmButton");
     bound(page, view.requirementLabel, "cc.Label", "RequirementLabel");
 
-    const scroll = bound(page, view.matrices, componentId("framework/ui/SuperScroll"), "Matrices");
+    const scroll = bound(page, view.matrices, componentId("kernel/framework/ui/SuperScroll"), "Matrices");
     const content = bound(page, scroll._content, "cc.Node", "Scroll.content");
     const clip = bound(page, content._parent, "cc.Node", "Scroll.view");
     assert.equal(clip._parent?.__id__, (scroll.node as PrefabReference).__id__);
     assert(clip._components?.some(ref => page[ref.__id__].__type__ === "cc.Mask" && page[ref.__id__]._enabled === true));
-    const list = content._components?.map(ref => page[ref.__id__]).find(row => row.__type__ === componentId("framework/ui/SuperContent"));
+    const list = content._components?.map(ref => page[ref.__id__]).find(row => row.__type__ === componentId("kernel/framework/ui/SuperContent"));
     assert(list && list.layoutType === SuperLayout.Horizontal && scroll.horizontal === true && scroll.vertical === false);
     assert.equal((list.cellPrefab as { __uuid__: string }).__uuid__, cellUuid);
     const card = bound(cell, cellView.node, "cc.Node", "Cell.node");
@@ -132,8 +132,8 @@ function checkPrefabs(): void {
 }
 
 /** 在专项中替换一张说明表，仍使用真实语言查询，不修改已安装配置。 */
-function withTable(config: GameConfig, path: string, table: unknown): GameConfig {
-    return Object.assign(new GameConfig(), {
+function withTable(config: ProjectConfigStore, path: string, table: unknown): ProjectConfigStore {
+    return Object.assign(new ProjectConfigStore(), {
         getFileByPath(key: string): unknown {
             return key === path ? table : config.getFileByPath(key);
         },
@@ -144,8 +144,8 @@ function withTable(config: GameConfig, path: string, table: unknown): GameConfig
 /** 检查正常投影，再模拟真实表缺失、普通格缺失以及无效加成。 */
 async function main(): Promise<void> {
     checkPrefabs();
-    assert.throws(() => FormationMatrixUtils.list(new GameConfig()), /battlematrix.*尚未加载/);
-    const config = await ConfigFixtureUtils.installReal(new GameConfig());
+    assert.throws(() => FormationMatrixUtils.list(new ProjectConfigStore()), /battlematrix.*尚未加载/);
+    const config = await ConfigFixtureUtils.installReal(new ProjectConfigStore());
     const matrices = FormationMatrixUtils.list(config);
     assert.deepEqual(matrices.map(matrix => matrix.id), [1, 2, 3, 4, 5, 6, 7, 8]);
     assert(matrices.every(matrix => matrix.slots.length === 8 && matrix.slots.every((slot, index) => slot.position === index + 1)));

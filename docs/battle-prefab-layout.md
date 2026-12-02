@@ -32,7 +32,7 @@ BattlePage的IdleLayout保存Ally1至3、Enemy1至3静态锚点，以及ModelSca
 | MainChapterView | 正式主线唯一入口，重构为挂机主页；当前挑战/重播/奖励操作布局只是临时实现，不能签署正式还原。 |
 | CampaignView | 暂停旧链路，保留底部面板的资源来源；迁完资源和调用后退役，不再恢复第二套主线业务。 |
 | BattlePage | 保留真实播放器资源；逐步拆清战场、头顶信息、特效与开发控件，正式挑战嵌入主页中央。 |
-| MainChapterBattleView | 已改为主页BattleHost内的战场组件，UIManager管理开关；删除全屏背景和输入遮挡，仍保留播放器与结算生命周期。等待Creator实际验收。 |
+| MainChapterBattleView | 已改为主页BattleHost内的战场组件，GlobalUI管理开关；删除全屏背景和输入遮挡，仍保留播放器与结算生命周期。等待Creator实际验收。 |
 | BattleInfoLayer | 旧双方信息栏模板，恢复名称、回合、光环/契约、跳过与倍速时复用，不能当无引用垃圾删除。 |
 | BattleEndLayer | 旧主线胜利模板。BattleResponse.chapterEnd实际调用BattleEndCtr，先前“仅通用结算”的判断错误。 |
 | ChapterEndView / ChapterEndLayer / ChapterEndLoseCell | 当前结算与旧失败来源；胜败分支分别恢复，不将通用胜负壳当作完整旧胜利页。 |
@@ -144,7 +144,7 @@ https://ai.google.dev/gemini-api/docs/video-understanding
 
 ## ChapterEnd 主线只读结算（2026-11-05）
 
-- 新 ChapterEndView.prefab 从旧 ChapterEndLayer/ChapterEndLoseCell 的资源与坐标恢复；旧两份预制体及 UUID 保留。新 View 与预制体同名，经 UIManager 的 Popup 宿主打开，预制体保存静态布局与组件绑定，节点使用英文名。
+- 新 ChapterEndView.prefab 从旧 ChapterEndLayer/ChapterEndLoseCell 的资源与坐标恢复；旧两份预制体及 UUID 保留。新 View 与预制体同名，经 GlobalUI 的 Popup 宿主打开，预制体保存静态布局与组件绑定，节点使用英文名。
 - 胜利播放 chibang/idle 循环并隐藏静态翅膀标题；失败使用 spr-wing-0 与 lbl-result-0、四个只读养成图标，修复旧导入乱码。音效分别使用 battle-end-1/0。
 - Tools.layerEnterAction：主体 1.01→1，0.15 秒 backOut；透明度 0→255，0.08 秒；effect2[73] 彩带 0..10 帧、scale=2。anim/EffectFactory 将 speed=8 除以100，因此是每帧0.08秒，不是每秒8帧。
 - 失败沿用 ChapterEndLoseCell 的5秒倒计时；胜利不自动关闭。点击遮罩关闭，暂停时引擎倒计时暂停；关场时关闭弹窗、音效、动画和定时器。播放动画结束与整个战场销毁分开，不能提前注销结算注册。
@@ -155,7 +155,7 @@ https://ai.google.dev/gemini-api/docs/video-understanding
 ## 页内挑战迁移（2026-11-06，本批画面待验收）
 
 - MainChapterView序列化BattleHost位于背景之上、Panel之下，注册main-chapter-field宿主。正式挑战不再挂到全屏remake-modal，不隐藏底部面板。
-- MainChapterBattleView移除重复宫殿背景和BlockInputEvents，保留原UUID与UIManager关闭清理。BattleReplayPreview的正式分支隐藏背景、测试日志、撤退和关闭按钮；技能验收台不受影响。
+- MainChapterBattleView移除重复宫殿背景和BlockInputEvents，保留原UUID与GlobalUI关闭清理。BattleReplayPreview的正式分支隐藏背景、测试日志、撤退和关闭按钮；技能验收台不受影响。
 - 保留持久战报、正常结束结算、历史重播不发奖、提前退出不发奖和迟到清理，未改服务端资产逻辑。
 - 客户端类型、main-chapter与bindings检查通过；实际预览尚未包含main-chapter-field代码，等待Creator刷新，不能算视觉验收。
 - 旧BattleIdleLayer证据：挂机使用GReqChapterReport(firstPos,chapterIdx)与缓存；开启英雄对话，保留我方角色循环行进；近景速度120、远景20。当前WS契约尚无挂机同步，不能将旧暂停CampaignApi.current接回或用客户端假收益填充。

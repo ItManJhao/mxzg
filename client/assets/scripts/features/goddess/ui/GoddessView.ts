@@ -4,12 +4,12 @@
  */
 import type { GoddessViewArgs } from "../data/GoddessViewData";
 import { _decorator, Button, Color, Label, Node, Sprite, UITransform } from "cc";
-import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
-import { ResManager } from "../../../framework/assets/ResManager";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import type { GoddessState } from "../../../platform/Protocol";
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import type { GoddessState } from "../../../game/protocol/Protocol";
 import type { AccountModel } from "../../account/AccountModel";
 import { BagModel } from "../../bag/BagModel";
 import { BagEvent } from "../../bag/utils/BagEvent";
@@ -161,8 +161,8 @@ export class GoddessView extends BaseView<GoddessViewArgs> {
             BattleSpineService.instance.mountNamedSpine(this.portraitSlots[portraitSlot], String(skinType), "stand");
         }
         const current = () => this.opened && GoddessModel.instance.snapshot?.goddesses[this.portraitIndex]?.type === entry.type;
-        ResManager.setSprite(this.nameplate!.node, GameAssetPathUtils.ui("vip", `fetters-lang_fetter-${entry.type}`), current);
-        ResManager.setSprite(this.skillIcon!.node, GoddessPresentationUtils.skillIcon(entry.skillId), current);
+        GlobalRes.setSprite(this.nameplate!.node, GameAssetPathUtils.ui("vip", `fetters-lang_fetter-${entry.type}`), current);
+        GlobalRes.setSprite(this.skillIcon!.node, GoddessPresentationUtils.skillIcon(entry.skillId), current);
         const skill = GoddessPresentationUtils.skill(entry.skillId, entry.unlocked ? state.skillLevel : 1);
         this.skillName!.string = `${skill.name}　Lv.${entry.unlocked ? state.skillLevel : 1}`;
         this.skillDescription!.string = skill.description;
@@ -180,7 +180,7 @@ export class GoddessView extends BaseView<GoddessViewArgs> {
         const available = !!offer && unlocked && !offer.blocked;
         this.tabs.forEach((button, index) => {
             button.interactable = index !== this.tabIndex;
-            ResManager.setSprite(button.node, GameAssetPathUtils.ui("common",
+            GlobalRes.setSprite(button.node, GameAssetPathUtils.ui("common",
                 index === this.tabIndex ? "button_btn-tab-3" : "button_btn-tab-30"), () => this.opened);
         });
         const level = state ? { LEVEL: state.level, SKILL: state.skillLevel, BREAK: state.breakLevel, REFINE: state.refineLevel }[operation] : 0;
@@ -201,7 +201,7 @@ export class GoddessView extends BaseView<GoddessViewArgs> {
             icon.node.parent!.active = !!cost;
             if (!cost) continue;
             const quantity = this.quantity(cost.itemId);
-            ResManager.setSprite(icon.node, GameAssetPathUtils.item(cost.itemId), () => this.opened && trainingTabs[this.tabIndex] === operation);
+            GlobalRes.setSprite(icon.node, GameAssetPathUtils.item(cost.itemId), () => this.opened && trainingTabs[this.tabIndex] === operation);
             amount.string = `${quantity} / ${cost.quantity}`;
             amount.color = quantity >= cost.quantity ? new Color(255, 247, 219) : new Color(242, 118, 87);
         }

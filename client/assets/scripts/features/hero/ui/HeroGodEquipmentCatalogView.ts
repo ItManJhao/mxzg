@@ -4,11 +4,11 @@
  */
 import type { GodEquipmentCatalogRow } from "../data/HeroUtilityData";
 import { _decorator, Button, Node, UITransform } from "cc";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { ConfirmView } from "../../common/ui/ConfirmView";
 import { HeroGodEquipmentCatalogUtils } from "../utils/HeroGodEquipmentCatalogUtils";
@@ -73,12 +73,12 @@ export class HeroGodEquipmentCatalogView extends BaseView<void> {
 
     /** 点开模板基础属性与套装档位，展示不生成装备实例。 */
     private showDetail(item: GodEquipmentCatalogRow): void {
-        void UIManager.instance.openChild(this, ConfirmView, {
+        void GlobalUI.instance.openChild(this, ConfirmView, {
             title: BagItemCatalog.face(item.templateId, 1).title,
             message: HeroGodEquipmentCatalogUtils.describe(item),
             confirmText: "关闭",
             showCancel: false,
             onConfirm: () => {},
-        }).catch(() => { /* 开窗异常由 UIManager 统一反馈。 */ });
+        }).catch(() => { /* 开窗异常由 GlobalUI 统一反馈。 */ });
     }
 }

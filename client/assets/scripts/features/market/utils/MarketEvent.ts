@@ -3,7 +3,7 @@ export const MarketEvent = {
     Updated: "market.updated",
 } as const;
 
-declare module "../../../framework/EventDispatcher" {
+declare module "../../../kernel/framework/GlobalEvent" {
     interface EventPayloads {
         [MarketEvent.Updated]: undefined;
     }

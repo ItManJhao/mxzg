@@ -1,14 +1,14 @@
 /** 召唤法阵的概率公示、推荐阵容及祈愿说明，使用同一个只读滚动窗口。 */
 import type { SummonReferenceRow } from "../data/HeroUtilityData";
 import { _decorator, Button, Label, Node, UITransform } from "cc";
-import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
-import { ServerClock } from "../../../core/ServerClock";
-import { ResManager } from "../../../framework/assets/ResManager";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
+import { GlobalClock } from "../../../kernel/core/GlobalClock";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { BagModel } from "../../bag/BagModel";
 import { FirstSummonUtils } from "../utils/FirstSummonUtils";
 import type { SummonDetails } from "../data/FirstSummonData";
@@ -55,8 +55,8 @@ export class SummonInfoView extends BaseView<SummonInfoArgs> {
 
     /** 打开任一说明，召唤页面关闭时一并回收窗口。 */
     public static openFor(owner: BaseView<unknown>, kind: SummonInfoKind, state?: SummonDetails | null): void {
-        void UIManager.instance.openChild(owner, SummonInfoView, { kind, state })
-            .catch(() => { /* 开窗失败由 UIManager 统一报告。 */ });
+        void GlobalUI.instance.openChild(owner, SummonInfoView, { kind, state })
+            .catch(() => { /* 开窗失败由 GlobalUI 统一报告。 */ });
     }
 
     /** 注册当前列表节点和页签，公示默认展示高级召唤。 */
@@ -92,7 +92,7 @@ export class SummonInfoView extends BaseView<SummonInfoArgs> {
             { text: "高级召唤累积祈愿点数" },
             { text: `购买祈愿礼包后解锁，资格有效期 ${duration} 天` },
             { text: "祈愿开放后可选择火、水、木元素" },
-            { text: (state?.prayerEndsAtSeconds ?? 0) > (ServerClock.instance.nowSeconds() ?? 0)
+            { text: (state?.prayerEndsAtSeconds ?? 0) > (GlobalClock.instance.nowSeconds() ?? 0)
                 ? "当前账号有祈愿资格" : "本服支付尚未开放" },
         ];
     }
@@ -119,6 +119,6 @@ export class SummonInfoView extends BaseView<SummonInfoArgs> {
         }
         label.string = row.text;
         icon.active = !!row.icon;
-        ResManager.setSprite(icon, row.icon ?? null);
+        GlobalRes.setSprite(icon, row.icon ?? null);
     }
 }

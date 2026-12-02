@@ -10,13 +10,13 @@ import { readFileSync } from "node:fs";
 import { Button, director, Director, Label, Node, Sprite, SpriteFrame, UITransform } from "cc";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
 import { RedDotFixture } from "./RedDotFixture";
-import { ApplicationRedDots } from "../assets/scripts/app/remake/ApplicationRedDots";
-import { ServerClock } from "../assets/scripts/core/ServerClock";
-import { RedDotManager } from "../assets/scripts/framework/ui/RedDotManager";
-import { UIManager } from "../assets/scripts/framework/ui/UIManager";
-import type { GameFrame } from "../assets/scripts/platform/GameProtocolCodecUtils";
-import { SocketFailure } from "../assets/scripts/platform/GameSocketClient";
-import { Protocol, type AuthenticatedGameProtocol } from "../assets/scripts/platform/Protocol";
+import { ApplicationRedDots } from "../assets/scripts/game/app/ApplicationRedDots";
+import { GlobalClock } from "../assets/scripts/kernel/core/GlobalClock";
+import { GlobalRedDot } from "../assets/scripts/kernel/framework/ui/GlobalRedDot";
+import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
+import type { GameFrame } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
+import { SocketFailure } from "../assets/scripts/kernel/network/GlobalSocket";
+import { Protocol, type AuthenticatedGameProtocol } from "../assets/scripts/game/protocol/Protocol";
 import type { AccountOperations } from "../assets/scripts/features/account/AccountOperations";
 import { AccountModel } from "../assets/scripts/features/account/AccountModel";
 import { BattleReplayPreview } from "../assets/scripts/features/battle/ui/BattleReplayPreview";
@@ -46,7 +46,7 @@ const operations = {
 };
 const controller = DailyDungeonController.instance;
 const model = DailyDungeonModel.instance;
-const manager = RedDotManager.instance;
+const manager = GlobalRedDot.instance;
 const canPlay: DailyDungeonState = {
     stageId: 1, titleLanguageId: 10, wins: 0, freeLimit: 2, totalLimit: 5, nextCostDiamonds: 0,
     resetAtSeconds: 600, power: 5000, requiredPower: 3000, cleared: false, unlocked: true,
@@ -196,7 +196,7 @@ async function checkFirstReadRecovery(): Promise<void> {
     const account = new AccountModel();
     const role = { id: "dungeon-reminder-role", nickname: "副本红点检查", level: 1, gold: 0, diamonds: 0 };
     account.replace({ busy: false, role, error: "" });
-    const clock = ServerClock.instance;
+    const clock = GlobalClock.instance;
     const redDots = new ApplicationRedDots(account);
     const timer = redDots as unknown as { refreshDungeonIfNeeded(): void };
     const tick = (seconds: number): void => {
@@ -499,7 +499,7 @@ function checkBattleEntry(): void {
     });
     const click = () => Reflect.get(page, "challenge").call(page, 1);
     const draw = () => director.emit(Director.EVENT_AFTER_DRAW);
-    const ui = UIManager.instance;
+    const ui = GlobalUI.instance;
     const openChild = ui.openChild;
     const openedRules: RulesArgs[] = [];
     ui.openChild = ((owner, view, args) => {
@@ -510,7 +510,7 @@ function checkBattleEntry(): void {
     }) as typeof ui.openChild;
     controller.configure(operations as unknown as AccountOperations, { restoreActual() {} });
     controller.initialize();
-    ServerClock.instance.synchronize(100_000);
+    GlobalClock.instance.synchronize(100_000);
     requests.length = 0;
     try {
         page.runOpen({ account, backToHall() {} });

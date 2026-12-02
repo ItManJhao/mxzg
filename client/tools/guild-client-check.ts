@@ -19,18 +19,18 @@ import { TextInputView } from "../assets/scripts/features/common/ui/TextInputVie
 import { GuildView } from "../assets/scripts/features/guild/ui/GuildView";
 import { AccountModel } from "../assets/scripts/features/account/AccountModel";
 import type { AccountOperations } from "../assets/scripts/features/account/AccountOperations";
-import { ServerClock } from "../assets/scripts/core/ServerClock";
+import { GlobalClock } from "../assets/scripts/kernel/core/GlobalClock";
 import type { FormationSaveRequest } from "../assets/scripts/features/hero/data/FormationData";
 import { GameRedDotKey } from "../assets/scripts/features/common/utils/GameRedDotKey";
-import { ResManager } from "../assets/scripts/framework/assets/ResManager";
-import { RedDotManager } from "../assets/scripts/framework/ui/RedDotManager";
-import { UIManager } from "../assets/scripts/framework/ui/UIManager";
-import type { GameFrame } from "../assets/scripts/platform/GameProtocolCodecUtils";
-import { SocketFailure } from "../assets/scripts/platform/GameSocketClient";
+import { GlobalRes } from "../assets/scripts/kernel/framework/assets/GlobalRes";
+import { GlobalRedDot } from "../assets/scripts/kernel/framework/ui/GlobalRedDot";
+import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
+import type { GameFrame } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
+import { SocketFailure } from "../assets/scripts/kernel/network/GlobalSocket";
 import {
     Protocol, type AuthenticatedGameProtocol, type GuildDungeonState, type GuildWorldBossSchedule,
-} from "../assets/scripts/platform/Protocol";
-import { ProtocolRouter, type ProtocolReceiver } from "../assets/scripts/platform/ProtocolRouter";
+} from "../assets/scripts/game/protocol/Protocol";
+import { ProtocolRouter, type IProtocolReceiver } from "../assets/scripts/game/protocol/ProtocolRouter";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
 
 interface Request {
@@ -46,7 +46,7 @@ const fixture = {
         requests.push({ name, body, receive });
     },
     /** 模拟账号层校验请求 ID 后向生产路由交付。 */
-    send(owner: ProtocolReceiver, name: AuthenticatedGameProtocol, body: unknown): void {
+    send(owner: IProtocolReceiver, name: AuthenticatedGameProtocol, body: unknown): void {
         requests.push({ name, body, receive: frame => ProtocolRouter.instance.dispatch(owner, frame) });
     },
 };
@@ -79,7 +79,7 @@ function accept(
 function checkWorldBossCitySchedule(): void {
     const controller = new GuildWorldBossController();
     const model = GuildWorldBossModel.instance;
-    const clock = ServerClock.instance;
+    const clock = GlobalClock.instance;
     const protocol = Protocol.GUILD_WORLD_BOSS_SCHEDULE;
     const initialRequests = requests.length;
     const roundStartSeconds = 1_800_028_800;
@@ -256,7 +256,7 @@ function checkDungeonFormationRecovery(): void {
     const dungeon = GuildDungeonModel.instance;
     const guild = GuildModel.instance;
     const previousGuild = guild.snapshot;
-    const originalToast = UIManager.instance.toast;
+    const originalToast = GlobalUI.instance.toast;
     const queued: { request: Request; fail: (error: unknown) => void }[] = [];
     const operations: Pick<AccountOperations, "deliver"> = {
         async deliver(name, body, receive, fail): Promise<void> {
@@ -272,10 +272,10 @@ function checkDungeonFormationRecovery(): void {
         battleRewards: [], killRewards: [], topDamage: [], rankRewards: [],
         formation: { version: 2, formationId: 1, slots: [{ position: 1, heroId: "same-hero" }] },
     };
-    UIManager.instance.toast = () => {};
+    GlobalUI.instance.toast = () => {};
     try {
         guild.replace({ ...state, guild: state.guilds[0] });
-        ServerClock.instance.synchronize((snapshot.resetAtSeconds - 60) * 1000);
+        GlobalClock.instance.synchronize((snapshot.resetAtSeconds - 60) * 1000);
         controller.configure(operations as AccountOperations);
         controller.initialize();
         controller.setVisible(snapshot.guildId);
@@ -305,8 +305,8 @@ function checkDungeonFormationRecovery(): void {
     } finally {
         controller.dispose();
         guild.replace(previousGuild);
-        ServerClock.instance.invalidate();
-        UIManager.instance.toast = originalToast;
+        GlobalClock.instance.invalidate();
+        GlobalUI.instance.toast = originalToast;
     }
 }
 
@@ -364,13 +364,13 @@ async function checkTextDrafts(): Promise<void> {
     const descriptionLabel = new Node().addComponent(Label);
     const query = new Node().addComponent(Label);
     const controller = GuildController.instance;
-    const ui = UIManager.instance;
+    const ui = GlobalUI.instance;
     const opened: TextInputOpenArgs[] = [];
     const creates: Array<Extract<GuildChange, { action: "CREATE" }>> = [];
     const searches: Array<[string, number]> = [];
     const originals = {
         child: ui.openChild,
-        sprite: ResManager.setSprite,
+        sprite: GlobalRes.setSprite,
         change: controller.change,
         list: controller.list,
     };
@@ -390,7 +390,7 @@ async function checkTextDrafts(): Promise<void> {
         opened.push(args);
         return Promise.resolve();
     }) as typeof ui.openChild;
-    ResManager.setSprite = () => {};
+    GlobalRes.setSprite = () => {};
     controller.change = command => {
         assert(command.action === "CREATE");
         creates.push(command);
@@ -434,7 +434,7 @@ async function checkTextDrafts(): Promise<void> {
         assert.equal(query.string, "星火");
     } finally {
         ui.openChild = originals.child;
-        ResManager.setSprite = originals.sprite;
+        GlobalRes.setSprite = originals.sprite;
         controller.change = originals.change;
         controller.list = originals.list;
         GuildModel.instance.replace(null);
@@ -498,7 +498,7 @@ try {
         ...memberState,
         applications: [{ id: "requester", nickname: "申请人", level: 20, leader: false }],
     };
-    const dots = RedDotManager.instance;
+    const dots = GlobalRedDot.instance;
     accept(6, Protocol.GUILD_LIST, guildQuery, memberState);
     assert.equal(dots.isVisible(GameRedDotKey.GUILD), false);
     controller.onNotify(Protocol.GUILD_UPDATED, {});

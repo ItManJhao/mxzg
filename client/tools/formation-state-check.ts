@@ -3,11 +3,11 @@ import { strict as assert } from "node:assert";
 import { FormationController } from "../assets/scripts/features/hero/FormationController";
 import { FormationSaveModel } from "../assets/scripts/features/hero/FormationSaveModel";
 import { HeroRosterModel } from "../assets/scripts/features/hero/HeroRosterModel";
-import { EventDispatcher } from "../assets/scripts/framework/EventDispatcher";
+import { GlobalEvent } from "../assets/scripts/kernel/framework/GlobalEvent";
 import { HeroRosterEvent } from "../assets/scripts/features/hero/utils/HeroRosterEvent";
 import { FormationEvent } from "../assets/scripts/features/hero/utils/FormationEvent";
-import { Protocol } from "../assets/scripts/platform/Protocol";
-import { GameProtocolCodecUtils, GameFrame } from "../assets/scripts/platform/GameProtocolCodecUtils";
+import { Protocol } from "../assets/scripts/game/protocol/Protocol";
+import { GameProtocolCodecUtils, GameFrame } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
 import type { FormationSaveRequest } from "../assets/scripts/features/hero/data/FormationData";
 
 const hero = { id: "00000000-0000-4000-8000-000000000001", templateId: 10105008, level: 1, star: 5 };
@@ -18,7 +18,7 @@ function sync(model: HeroRosterModel, version: number): void {
         slots: version ? draft.slots : [], formationId: 1, unlockedIds: [1], assistanceUnlocked: false,
         options: [{ formationId: 1, openPositions: [2, 3, 5, 6, 7, 8] }],
     } });
-    EventDispatcher.instance.emit(HeroRosterEvent.Updated, { revision: model.version });
+    GlobalEvent.instance.emit(HeroRosterEvent.Updated, { revision: model.version });
 }
 /** 通过真实二进制编码生成回执，模块仍须校验关联。 */
 function receipt(body: FormationSaveRequest): GameFrame {
@@ -75,7 +75,7 @@ async function main(): Promise<void> {
     } finally {
         pending.controller.dispose();
     }
-    assert.equal(EventDispatcher.instance.targetListenerCount(pending.controller), 0);
+    assert.equal(GlobalEvent.instance.targetListenerCount(pending.controller), 0);
     assert.equal("view" in pending.controller, false);
 
     let fail = true;
@@ -92,8 +92,8 @@ async function main(): Promise<void> {
         assert.deepEqual(disconnected.saves.snapshot, { busy: false, savedVersion: null });
         const owner = {};
         let notices = 0;
-        EventDispatcher.instance.on(FormationEvent.SaveChanged, owner, () => notices++);
-        EventDispatcher.instance.offTarget(owner);
+        GlobalEvent.instance.on(FormationEvent.SaveChanged, owner, () => notices++);
+        GlobalEvent.instance.offTarget(owner);
         fail = false;
         await disconnected.controller.save({ ...draft, slots: [{ ...draft.slots[0], position: 3 }] });
         assert.notEqual(later[1].requestId, later[0].requestId);

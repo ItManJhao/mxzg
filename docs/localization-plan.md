@@ -9,8 +9,8 @@
 | 核查对象 | 本次发现 | 对工作量的影响 |
 |---|---|---|
 | 策划语言表 | 按数值业务键去重并排除注释行和表尾，源表共 21,947 键。简中有 21,777 个非空值，日语 21,786 个，英语 21,758 个，繁中 21,774 个。另有越南语、泰语、印尼语等列，未发现韩语列 | 可提取相同键的旧译，用当前可达页面的键与占位符核对，再由母语人员审校。非空数量包含同文、旧术语和可能失效的文案。[策划源表](../config/gameconfig/language.xlsx) |
-| 运行时语言与加载 | 导出的 22,180 行只带 `key/value`，含 232 行 `#` 标记与一行表尾。语言类型表列出 8 个旧资源目录；登录前已有语言和加载提示两张启动表 | 可保留现有数字键与加载阶段，新增每种语言的展示包、版本和缓存校验。旧目录、字体名和配置记录仍需逐项核实资产。[语言表](../client/assets/bundles/resources/config/language.json) · [语言类型](../client/assets/bundles/resources/config/languagetype.json) · [加载计划](../client/assets/scripts/app/remake/LoadingPlan.ts) |
-| 界面与资源 | 对本批待交付的 126 份 Prefab 统计，93 份在 Label 或 RichText 的初始值中含汉字，共 471 处、365 种原串。另有脚本飘字、网络错误、字体图集和带字活动横幅 | 从玩家实际看到的节点开始建清单，区分静态文案、运行时覆盖的示例值、可共用图片及需换字的图片。上述计数未含脚本和贴图，也不能直接当作翻译条数。[错误提示](../client/assets/scripts/platform/GameSocketClient.ts) · [竞技场横幅](../client/assets/bundles/module/arena/ui/pvp-lang_spr-banner.png) · [字体目录](../client/assets/bundles/resources/font) |
+| 运行时语言与加载 | 导出的 22,180 行只带 `key/value`，含 232 行 `#` 标记与一行表尾。语言类型表列出 8 个旧资源目录；登录前已有语言和加载提示两张启动表 | 可保留现有数字键与加载阶段，新增每种语言的展示包、版本和缓存校验。旧目录、字体名和配置记录仍需逐项核实资产。[语言表](../client/assets/bundles/resources/config/language.json) · [语言类型](../client/assets/bundles/resources/config/languagetype.json) · [加载计划](../client/assets/scripts/game/app/LoadingPlan.ts) |
+| 界面与资源 | 对本批待交付的 126 份 Prefab 统计，93 份在 Label 或 RichText 的初始值中含汉字，共 471 处、365 种原串。另有脚本飘字、网络错误、字体图集和带字活动横幅 | 从玩家实际看到的节点开始建清单，区分静态文案、运行时覆盖的示例值、可共用图片及需换字的图片。上述计数未含脚本和贴图，也不能直接当作翻译条数。[错误提示](../client/assets/scripts/kernel/network/GlobalSocket.ts) · [竞技场横幅](../client/assets/bundles/module/arena/ui/pvp-lang_spr-banner.png) · [字体目录](../client/assets/bundles/resources/font) |
 | 服务端系统文本 | 竞技场结算目前先把名次填入正文，再把标题、正文和附件落入邮箱。两名玩家可以查看同一份战报，奖励通过持久回执领取 | 新的系统邮件和广播可保存模板键、类型化参数和文案版本。旧信继续显示已存原文，附件和领取回执沿用原记录。玩家昵称、发言、公会公告保留输入原文。[竞技场投递](../backend/src/main/java/com/funsgamex/mxzg/arena/ArenaSeasonService.java) · [邮箱](../backend/src/main/java/com/funsgamex/mxzg/mail/MailService.java) |
 
 旧客户端的 `LanguageSelectCtr.lua` 保存语言选择后重新载入界面。旧工程的 `client/idle/res` 实存 `hd` 和 `cn-trad`；独立日服工程另有 `jp-overlay/src/config/language.lua`、`res/jpn` 和日文字体，可用于画面对照。是否能随海外包分发，需要分别核对素材来源和授权。

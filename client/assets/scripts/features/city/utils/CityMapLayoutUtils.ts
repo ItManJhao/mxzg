@@ -18,11 +18,11 @@ import type {
     MainCityEffectFileData,
     MainCityPosFileData,
 } from "../data/CityViewData";
-import { CityNavigationUtils, GateSnapshot } from "../../../config/CityNavigationUtils";
-import { GConfig } from "../../../config/GConfig";
-export const CITY_CFG_POS = GConfig.CityPosition;
-export const CITY_CFG_BTN = GConfig.CityButton;
-export const CITY_CFG_EFFECT = GConfig.CityEffect;
+import { CityNavigationUtils, GateSnapshot } from "../../../game/config/CityNavigationUtils";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
+export const CITY_CFG_POS = GlobalConfig.CityPosition;
+export const CITY_CFG_BTN = GlobalConfig.CityButton;
+export const CITY_CFG_EFFECT = GlobalConfig.CityEffect;
 export const CITY_VIEW_W = 640;
 export const CITY_VIEW_H = 1280;
 export const CITY_MAP_W = 1500;

@@ -5,13 +5,13 @@
 import type { GuildDonationChestData, GuildDonationState, GuildDonationTier } from "../data/GuildModelData";
 import type { GuildDonationArgs } from "../data/GuildViewData";
 import { _decorator, Button, Label, Sprite, SpriteFrame, UITransform } from "cc";
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig } from "../../../config/GConfig";
-import { ServerClock } from "../../../core/ServerClock";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
+import { GlobalClock } from "../../../kernel/core/GlobalClock";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { ConfirmView } from "../../common/ui/ConfirmView";
 import { RulesView } from "../../common/ui/RulesView";
 import { GuildController } from "../GuildController";
@@ -140,7 +140,7 @@ export class GuildDonationView extends BaseView<GuildDonationArgs> {
     /** 服务器时钟已跨过截止秒时暂停操作，最多十秒补读一次。 */
     private refreshOnReset(): void {
         const state = GuildModel.instance.donation;
-        const now = ServerClock.instance.nowSeconds();
+        const now = GlobalClock.instance.nowSeconds();
         if (state && now !== null && now >= state.resetAt && now >= this.retryAfter) {
             this.retryAfter = now + 10;
             this.render();
@@ -150,7 +150,7 @@ export class GuildDonationView extends BaseView<GuildDonationArgs> {
 
     /** 比较服务器报价的截止时刻，时钟尚未初始化时由服务端兜底校验。 */
     private today(state: GuildDonationState): boolean {
-        const now = ServerClock.instance.nowSeconds();
+        const now = GlobalClock.instance.nowSeconds();
         return now === null || now < state.resetAt;
     }
 
@@ -173,16 +173,16 @@ export class GuildDonationView extends BaseView<GuildDonationArgs> {
         }
         const message = this.describeChest(state, chest);
         if (chest.claimed || state.dailyPoints < chest.points) {
-            void UIManager.instance.openChild(this, RulesView, { title: "贡献宝箱", message })
-                .catch(() => { /* 窗口错误由 UIManager 处理。 */ });
+            void GlobalUI.instance.openChild(this, RulesView, { title: "贡献宝箱", message })
+                .catch(() => { /* 窗口错误由 GlobalUI 处理。 */ });
             return;
         }
-        void UIManager.instance.openChild(this, ConfirmView, {
+        void GlobalUI.instance.openChild(this, ConfirmView, {
             title: "贡献宝箱",
             message,
             confirmText: "领取",
             onConfirm: () => this.commit(state, () => GuildController.instance.claimDonation(chest.id)),
-        }).catch(() => { /* 窗口错误由 UIManager 处理。 */ });
+        }).catch(() => { /* 窗口错误由 GlobalUI 处理。 */ });
     }
 
     /** 按真实门槛与奖励数量生成同一份宝箱说明。 */
@@ -196,7 +196,7 @@ export class GuildDonationView extends BaseView<GuildDonationArgs> {
     private commit(before: GuildDonationState, action: () => void): void {
         const current = GuildModel.instance.donation;
         if (!current || current.guildId !== before.guildId || current.resetAt !== before.resetAt || !this.today(current)) {
-            UIManager.instance.toast("捐献状态已刷新，请重新操作");
+            GlobalUI.instance.toast("捐献状态已刷新，请重新操作");
             return;
         }
         action();
@@ -204,17 +204,17 @@ export class GuildDonationView extends BaseView<GuildDonationArgs> {
 
     /** 展示实际物品名，语言配置暂缺时仍能识别具体奖励。 */
     private itemName(itemId: number): string {
-        const item = GameConfig.instance.getConfig(GConfig.Item, itemId);
-        return (item?.name != null && GameConfig.instance.getConfig(GConfig.Language, item.name)?.value) || String(itemId);
+        const item = ProjectConfigStore.instance.getConfig(GlobalConfig.Item, itemId);
+        return (item?.name != null && ProjectConfigStore.instance.getConfig(GlobalConfig.Language, item.name)?.value) || String(itemId);
     }
 
     /** 复用原捐献说明的三项规则，包括零点刷新和宝箱需要手动领取。 */
     private openRules(): void {
-        void UIManager.instance.openChild(this, RulesView, {
+        void GlobalUI.instance.openChild(this, RulesView, {
             title: "公会捐献",
             message: "1. 捐献可获得公会勋章，并为公会增加经验。\n"
                 + "2. 每名成员每天只能选择一种捐献，北京时间 0 点刷新。\n"
                 + "3. 全公会每日贡献达到门槛后，成员可在刷新前手动领取相应宝箱。",
-        }).catch(() => { /* 窗口错误由 UIManager 处理。 */ });
+        }).catch(() => { /* 窗口错误由 GlobalUI 处理。 */ });
     }
 }

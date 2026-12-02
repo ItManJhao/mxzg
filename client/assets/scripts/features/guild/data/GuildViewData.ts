@@ -1,5 +1,5 @@
 /** 界面参数与展示数据，供模块逻辑和装配入口共享。 */
-import type { GuildWarChestClaim, GuildWarDuel } from "../../../platform/Protocol";
+import type { GuildWarChestClaim, GuildWarDuel } from "../../../game/protocol/Protocol";
 import type { AccountModel } from "../../account/AccountModel";
 
 /** 打开窗口时捕获公会和当前角色，归属或审批权限变化后关闭。 */

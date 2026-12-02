@@ -8,8 +8,8 @@ import type {
     HeroJewelSetProgress,
     JewelAttribute,
 } from "../data/HeroUtilityData";
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig } from "../../../config/GConfig";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
 import type { BagItemData } from "../../bag/data/BagItemData";
 
 /** 配置包内直接索引的宝石投影。 */
@@ -47,24 +47,24 @@ export class HeroJewelUtils {
     }
 
     /** 读取实际宝石规则，普通物品和未开放宝石返回 undefined。 */
-    public static definition(itemId: number, config = GameConfig.instance): HeroJewelDefinition | undefined {
+    public static definition(itemId: number, config = ProjectConfigStore.instance): HeroJewelDefinition | undefined {
         return this.table(config)?.jewels.find(row => row.itemId === itemId);
     }
 
     /** 返回一个槽位从低到高的完整配方链，包含无法再向下合成的首档材料。 */
-    public static forSlot(slot: number, config = GameConfig.instance): readonly HeroJewelDefinition[] {
+    public static forSlot(slot: number, config = ProjectConfigStore.instance): readonly HeroJewelDefinition[] {
         const jewels = this.table(config)?.jewels ?? [];
         return jewels.filter(jewel => jewel.slot === slot).sort((left, right) => left.star - right.star);
     }
 
     /** 返回实际英雄星级门槛，配置未同步或槽非法时返回 undefined。 */
-    public static requiredStar(slot: number, config = GameConfig.instance): number | undefined {
+    public static requiredStar(slot: number, config = ProjectConfigStore.instance): number | undefined {
         return this.table(config)?.slotStars.find(row => row.slot === slot)?.star;
     }
 
     /** 候选只来自同槽正余额，已镶同模板由面板独立展示。按宝石星级从高到低排序。 */
     public static candidates(items: readonly BagItemData[], slot: number, currentTemplate?: number,
-        config = GameConfig.instance): BagItemData[] {
+        config = ProjectConfigStore.instance): BagItemData[] {
         const definitions = new Map(this.table(config)?.jewels.filter(row => row.slot === slot)
             .map(row => [row.itemId, row.star]));
         return items.filter(item => item.quantity > 0 && item.itemId !== currentTemplate && definitions.has(item.itemId))
@@ -72,7 +72,7 @@ export class HeroJewelUtils {
     }
 
     /** 从背包正余额中统计每个槽位可用宝石的最高星级，供同一名册的英雄共用。 */
-    public static bestAvailableStars(items: readonly BagItemData[], config = GameConfig.instance): ReadonlyMap<number, number> {
+    public static bestAvailableStars(items: readonly BagItemData[], config = ProjectConfigStore.instance): ReadonlyMap<number, number> {
         const stock = new Set(items.filter(item => item.quantity > 0).map(item => item.itemId));
         const best = new Map<number, number>();
         for (const jewel of this.table(config)?.jewels ?? []) {
@@ -85,7 +85,7 @@ export class HeroJewelUtils {
 
     /** 返回已解锁且可填空或严格提升已镶星级的槽位，规则对应旧界面及一键镶嵌。 */
     public static reminderSlots(heroStar: number, equipped: readonly HeroJewelData[], available: ReadonlyMap<number, number>,
-        config = GameConfig.instance): readonly number[] {
+        config = ProjectConfigStore.instance): readonly number[] {
         return (this.table(config)?.slotStars ?? []).filter(rule => {
             if (heroStar < rule.star) {
                 return false;
@@ -97,12 +97,12 @@ export class HeroJewelUtils {
     }
 
     /** 由目标现有权威配方反查下一档。攻击9星没有有效目标，生命1星的可合成目标仍生效。 */
-    public static combineTarget(itemId: number, config = GameConfig.instance): HeroJewelDefinition | undefined {
+    public static combineTarget(itemId: number, config = ProjectConfigStore.instance): HeroJewelDefinition | undefined {
         return this.table(config)?.jewels.find(row => row.recipe.some(material => material.itemId === itemId));
     }
 
     /** 以真实库存投影最多可合成数量，服务器仍按提交时可用库存校验。 */
-    public static combineLimit(itemId: number, items: readonly BagItemData[], config = GameConfig.instance): number {
+    public static combineLimit(itemId: number, items: readonly BagItemData[], config = ProjectConfigStore.instance): number {
         const recipe = this.definition(itemId, config)?.recipe;
         if (!recipe?.length) {
             return 0;
@@ -114,7 +114,7 @@ export class HeroJewelUtils {
     }
 
     /** 按实际三槽显示最低星级档位；缺槽时套装仍以真实已达档位的数量展示。 */
-    public static setProgress(items: readonly HeroJewelData[], config = GameConfig.instance): HeroJewelSetProgress | undefined {
+    public static setProgress(items: readonly HeroJewelData[], config = ProjectConfigStore.instance): HeroJewelSetProgress | undefined {
         const table = this.table(config);
         if (!table?.sets.length) {
             return undefined;
@@ -127,11 +127,11 @@ export class HeroJewelUtils {
     }
 
     /** 沿用原语言模板的宝石属性格式；缺语言行时保留实际配置编号和数值。 */
-    public static attributesText(attributes: readonly JewelAttribute[], config = GameConfig.instance): string {
+    public static attributesText(attributes: readonly JewelAttribute[], config = ProjectConfigStore.instance): string {
         return attributes.map(({ attr, value }) => {
-            const original = config.getConfig(GConfig.Language, 2141000 + attr)?.value;
+            const original = config.getConfig(GlobalConfig.Language, 2141000 + attr)?.value;
             if (typeof original !== "string" || !original.includes("##")) {
-                const label = config.getConfig(GConfig.Language, 2150000 + attr)?.value;
+                const label = config.getConfig(GlobalConfig.Language, 2150000 + attr)?.value;
                 return `${typeof label === "string" ? label : attr} +${value}`;
             }
             return original.replace(/##([^#]+)##/g, (_match, key: string) =>
@@ -140,7 +140,7 @@ export class HeroJewelUtils {
     }
 
     /** 读取唯一配置快照，无第二份表缓存或网络请求。 */
-    private static table(config: GameConfig): JewelConfig | null {
+    private static table(config: ProjectConfigStore): JewelConfig | null {
         return config.getFileByPath(this.configPath) as JewelConfig | null;
     }
 }

@@ -1,12 +1,12 @@
 /** 铁匠铺的精灵和神装选取窗。只选择真实库存实例，确认后将字符串 ID 交回原页的选择草稿。 */
 import type { SmithItemFaceData, SmithPickerChoice } from "../data/SmithViewData";
 import { _decorator, Button, Label, UITransform } from "cc";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperContent } from "../../../framework/ui/SuperContent";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
+import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { SuperContent } from "../../../kernel/framework/ui/SuperContent";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { BagEvent } from "../../bag/utils/BagEvent";
 import { HeroRosterEvent } from "../../hero/utils/HeroRosterEvent";
 import { SmithCategoryCell } from "./SmithCategoryCell";
@@ -84,8 +84,8 @@ export class SmithPickerView extends BaseView<SmithPickerArgs> {
         }
         this.onClick(this.accepts[this.activePanel], this.confirm);
         this.onClick(this.cancels[this.activePanel], this.close);
-        EventDispatcher.instance.on(BagEvent.BagUpdate, this, this.refreshFromAssets);
-        EventDispatcher.instance.on(HeroRosterEvent.Updated, this, this.refreshFromAssets);
+        GlobalEvent.instance.on(BagEvent.BagUpdate, this, this.refreshFromAssets);
+        GlobalEvent.instance.on(HeroRosterEvent.Updated, this, this.refreshFromAssets);
         this.bindPanelScale(this.panels[this.activePanel], 0.96, 0.9);
         this.refresh();
         this.itemLists[this.activePanel].toStart();

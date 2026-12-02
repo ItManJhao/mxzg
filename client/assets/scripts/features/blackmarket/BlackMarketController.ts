@@ -2,13 +2,13 @@
  * 黑市协议入口。管理当前页签和待确认的购买，按原请求号恢复断线操作。
  * 货架由本模块的 Model 持有，资产与通用发奖由应用统一同步。
  */
-import { RequestIdUtils } from "../../core/RequestIdUtils";
-import { BaseController } from "../../framework/BaseController";
-import { SerialRequestGate } from "../../framework/SerialRequestGate";
-import { UIManager } from "../../framework/ui/UIManager";
-import { SocketFailure } from "../../platform/GameSocketClient";
-import { Protocol, type ProtocolName } from "../../platform/Protocol";
-import { ProtocolRouter } from "../../platform/ProtocolRouter";
+import { RequestIdUtils } from "../../kernel/core/RequestIdUtils";
+import { BaseController } from "../../kernel/framework/BaseController";
+import { SerialRequestGate } from "../../kernel/framework/SerialRequestGate";
+import { GlobalUI } from "../../kernel/framework/ui/GlobalUI";
+import { SocketFailure } from "../../kernel/network/GlobalSocket";
+import { Protocol, type ProtocolName } from "../../game/protocol/Protocol";
+import { ProtocolRouter } from "../../game/protocol/ProtocolRouter";
 import type { AccountModel } from "../account/AccountModel";
 import type { AccountOperations } from "../account/AccountOperations";
 import { BagModel } from "../bag/BagModel";
@@ -220,7 +220,7 @@ export class BlackMarketController extends BaseController {
         if (this.visibleShopType === null) {
             return;
         }
-        UIManager.instance.toast(error instanceof Error ? error.message : "黑市请求失败");
+        GlobalUI.instance.toast(error instanceof Error ? error.message : "黑市请求失败");
         if (!interrupted && (operation.name === Protocol.BLACK_MARKET_BUY || this.visibleShopType !== operation.body.shopType)) {
             this.reloadVisible();
         }

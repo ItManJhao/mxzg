@@ -1,22 +1,22 @@
-/** 主线页内战场：由UIManager挂载到MainChapterView的BattleHost，保留共享导航与底部面板，播放完成后转交主线控制器结算，资产仍由服务端统一同步。 */
+/** 主线页内战场：由GlobalUI挂载到MainChapterView的BattleHost，保留共享导航与底部面板，播放完成后转交主线控制器结算，资产仍由服务端统一同步。 */
 import type { MainChapterReceipt, MainChapterReplayData } from "../data/BattleModelData";
 import { _decorator } from "cc";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
-import { GameLog } from "../../../core/GameLog";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
+import { GlobalLog } from "../../../kernel/core/GlobalLog";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { MainChapterController } from "../MainChapterController";
 import { MainChapterSession } from "../MainChapterSession";
 import { MainChapterModel } from "../MainChapterModel";
 import { ChapterEndView } from "./ChapterEndView";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
 import { BattleReplayPreview } from "./BattleReplayPreview";
 import { BattleReplayUtils } from "../utils/BattleReplayUtils";
 import { ChapterMilestoneUtils } from "../utils/ChapterMilestoneUtils";
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig } from "../../../config/GConfig";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
 import { MainChapterEvent } from "../utils/MainChapterEvent";
 const { ccclass } = _decorator;
 /** 已校验战报及调用页面的展示清理通知，不能修改服务器资产。 */
@@ -62,7 +62,7 @@ export class MainChapterBattleView extends BaseView<MainChapterBattleArgs> {
         this.awaitingSettlement = false;
         this.resultOpening = false;
         this.firstClearStage = undefined;
-        this.ownListener(EventDispatcher.instance.on(MainChapterEvent.Updated, this, this.showConfirmedSettlement));
+        this.ownListener(GlobalEvent.instance.on(MainChapterEvent.Updated, this, this.showConfirmedSettlement));
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fitViewport()));
         this.beginOpen();
         if (args.settlementOnly) {
@@ -109,7 +109,7 @@ export class MainChapterBattleView extends BaseView<MainChapterBattleArgs> {
             try {
                 await MainChapterController.instance.claim(battleId);
             } catch (error) {
-                GameLog.shared.classified("MODULE", "warn", "MainChapterBattleView", "主线结算确认失败：" + String(error));
+                GlobalLog.shared.classified("MODULE", "warn", "MainChapterBattleView", "主线结算确认失败：" + String(error));
             }
             this.showConfirmedSettlement();
             return;
@@ -138,7 +138,7 @@ export class MainChapterBattleView extends BaseView<MainChapterBattleArgs> {
         this.resultOpening = true;
         try {
             const { units, names } = BattleReplayUtils.parse(this.args.report.bytes);
-            const result = await UIManager.instance.openChild(this, ChapterEndView, {
+            const result = await GlobalUI.instance.openChild(this, ChapterEndView, {
                 won: this.finishedWon === true, persistentChapter: true, rewards: receipt?.rewards || [], notice,
                 roleAppearance: MainChapterSession.current?.currentRole?.basics ?? null,
                 units,
@@ -146,18 +146,18 @@ export class MainChapterBattleView extends BaseView<MainChapterBattleArgs> {
                 experience: receipt?.experience,
                 nextTarget: this.finishedWon === true ? ChapterMilestoneUtils.hint(
                     MainChapterModel.instance.state,
-                    () => GameConfig.instance.getConfig(GConfig.ChapterExtraReward),
-                    id => GameConfig.instance.getConfig(GConfig.Language, id)?.value,
+                    () => ProjectConfigStore.instance.getConfig(GlobalConfig.ChapterExtraReward),
+                    id => ProjectConfigStore.instance.getConfig(GlobalConfig.Language, id)?.value,
                 ) : undefined,
                 onClosed: () => this.finishResult(receipt),
             });
-            if (!this.closed && receipt && UIManager.instance.ownsChild(this, result)) {
+            if (!this.closed && receipt && GlobalUI.instance.ownsChild(this, result)) {
                 MainChapterController.instance.markSettlementPresented(receipt.battleId);
             }
         } catch (error) {
-            if (!this.closed && !UIManager.isOpenCancelled(error) && !UIManager.isFailureReported(error)) {
-                UIManager.instance.toast("结算界面打开失败，请返回主线重试");
-                GameLog.shared.classified("MODULE", "warn", "MainChapterBattleView", String(error));
+            if (!this.closed && !GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) {
+                GlobalUI.instance.toast("结算界面打开失败，请返回主线重试");
+                GlobalLog.shared.classified("MODULE", "warn", "MainChapterBattleView", String(error));
             }
         }
     }
@@ -191,7 +191,7 @@ export class MainChapterBattleView extends BaseView<MainChapterBattleArgs> {
             return;
         }
         this.closed = true;
-        EventDispatcher.instance.offTarget(this);
+        GlobalEvent.instance.offTarget(this);
         this.failOpen(new Error("主线战报窗口已关闭"));
         this.stopReplay?.();
         this.stopReplay = null;

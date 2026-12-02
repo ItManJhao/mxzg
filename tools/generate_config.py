@@ -83,7 +83,7 @@ def generate(check):
             out.append(f'  /** {note} */')
             out.append('  readonly ' + field + ('' if rule.get('required') else '?') + ': ' + type_text(rule) + ';')
         out.append('}')
-    out.append('export const GConfig = {')
+    out.append('export const GlobalConfig = {')
     out.extend(f'  {name}: "{name}",' for name in sorted(schema))
     out.extend(['} as const;', 'export interface ConfigRowMap {'])
     out.extend(f'  {name}: {name}Row;' for name in sorted(schema))
@@ -94,10 +94,10 @@ def generate(check):
         value = f'Readonly<Record<string, {name}Row>>' if spec['container'] == 'act' else f'readonly {name}Row[]'
         out.append(f'  {name}: {{ readonly {spec["container"]}: {value} }};')
     out.extend(['}', 'export type ConfigName = keyof ConfigRowMap;', 'export const CONFIG_SCHEMA = ' + json.dumps(schema, ensure_ascii=False, sort_keys=True, indent=2) + ' as const;', ''])
-    target = ROOT / 'client/assets/scripts/config/GConfig.ts'
+    target = ROOT / 'client/assets/scripts/game/config/GlobalConfig.ts'
     text = '\n'.join(out)
     if check:
-        assert target.read_text(encoding='utf-8') == text, 'GConfig.ts 已过期，请重新生成'
+        assert target.read_text(encoding='utf-8') == text, 'GlobalConfig.ts 已过期，请重新生成'
     else:
         target.write_text(text, encoding='utf-8')
     print(f'配置规范与生成类型验证通过：{len(schema)} 张当前有效表')

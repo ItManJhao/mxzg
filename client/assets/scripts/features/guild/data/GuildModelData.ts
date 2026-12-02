@@ -1,5 +1,5 @@
 /** 状态、快照和展示数据，供模块逻辑和装配入口共享。 */
-import type { GuildDungeonReceipt, GuildWorldBossReceipt } from "../../../platform/Protocol";
+import type { GuildDungeonReceipt, GuildWorldBossReceipt } from "../../../game/protocol/Protocol";
 
 /** 已校验的原战报与实际结算，可在关闭前被页面领取一次。 */
 export interface GuildDungeonPlaybackData {

@@ -3,10 +3,10 @@
  * 直接使用生产事件派发器，不依赖 Creator 或服务器。
  */
 import { strict as assert } from "node:assert";
-import { EventDispatcher } from "../assets/scripts/framework/EventDispatcher";
-import { RedDotManager } from "../assets/scripts/framework/ui/RedDotManager";
+import { GlobalEvent } from "../assets/scripts/kernel/framework/GlobalEvent";
+import { GlobalRedDot } from "../assets/scripts/kernel/framework/ui/GlobalRedDot";
 
-const manager = RedDotManager.instance;
+const manager = GlobalRedDot.instance;
 
 /** 模拟页面绑定已有红点状态，记录后续更新次数和顺序。 */
 function observe(path: string): { updates: boolean[]; stop: () => void } {
@@ -67,7 +67,7 @@ function checkReplacement(): void {
 /** 与资产事件同批合并，已解绑的页面不收到队列中的更新。 */
 function checkLifecycle(): void {
     const oldPage = observe("battle");
-    EventDispatcher.batchNotifications(() => {
+    GlobalEvent.batchNotifications(() => {
         manager.set("battle.reward.clear", true);
         oldPage.stop();
         oldPage.stop();
@@ -76,7 +76,7 @@ function checkLifecycle(): void {
     const newPage = observe("battle");
     assert.deepEqual(newPage.updates, [true]);
 
-    EventDispatcher.batchNotifications(() => {
+    GlobalEvent.batchNotifications(() => {
         manager.reset();
         assert.equal(manager.isVisible("battle"), false);
         manager.set("battle.reward.milestone", true);

@@ -87,7 +87,7 @@ inventory.list、session.sync 已删除业务处理，鉴权后请求返回 UNKN
 
 `HeroEquipmentChangeReceipt` 保留原选择、`roleId`、`assetRevision` 和 `changed`。无变化时保留当时的版本。最新槽位与已恢复面板属性随 `Hero.equipment` 和 `Hero.panelStats` 下发。可选 `HeroPanelStats.power` 使用服务端针对当前面板的个人战力，旧快照缺字段时保留未同步状态。普通穿脱无须补查库存。
 
-通用奖励事件为 Frame 字段35 reward_notice，携带 schemaVersion、receiptId、roleId、assetRevision、mode 和实际到账量。可选 request_id=7 关联原请求，role_upgrade=8 携带升级前后等级。GameSocketClient 校验认证连接，RewardController 接收通知，按已提交资产版本和 receiptId 交付共享队列。回执重放或 status 查询不重复发送奖励事件。见 [通用发奖反馈](reward-feedback.md)。
+通用奖励事件为 Frame 字段35 reward_notice，携带 schemaVersion、receiptId、roleId、assetRevision、mode 和实际到账量。可选 request_id=7 关联原请求，role_upgrade=8 携带升级前后等级。GlobalSocket 校验认证连接，RewardController 接收通知，按已提交资产版本和 receiptId 交付共享队列。回执重放或 status 查询不重复发送奖励事件。见 [通用发奖反馈](reward-feedback.md)。
 
 Frame 的 version=1，kind=request/response/event，name 是 Protocol.ts 统一登记的消息标识。id 关联单次请求，不是持久幂等键。成功响应含 ok=true/body，无 error；失败 ok=false/body=null/error。connectionId 标识当前连接，不是资产版本。令牌只在消息体，不放 URL、不打印。
 
@@ -99,15 +99,15 @@ role 包含身份、区服、等级、金币、钻石，以及基础资料 basic
 
 ## 初始化与同步调用链
 
-1. ServerSelectionController 在客户端配置的入口匿名请求 `servers.list`。共享服的条目省略 `Server.socket_url`，个人服的条目携带管理员登记的 WSS 地址。选服后，GameSocketClient 向对应实例发送带有该区服 ID 的 `session.login`；断线后在签发凭证的实例发送 `session.authenticate`。个人服接入与证书配置见[内网打包机交接](intranet-build-handoff.md)。
+1. ServerSelectionController 在客户端配置的入口匿名请求 `servers.list`。共享服的条目省略 `Server.socket_url`，个人服的条目携带管理员登记的 WSS 地址。选服后，GlobalSocket 向对应实例发送带有该区服 ID 的 `session.login`；断线后在签发凭证的实例发送 `session.authenticate`。个人服接入与证书配置见[内网打包机交接](intranet-build-handoff.md)。
 2. 服务端解析身份，持有角色串行锁完成接管；旧凭证撤销，旧连接收到 kicked。读取数据库一致快照，随成功响应一次返回。
-3. GameSocketClient 校验请求、连接、角色与完整数据。AccountController 接纳账号时在同一通知批次调用 AssetStateBinding。
+3. GlobalSocket 校验请求、连接、角色与完整数据。AccountController 接纳账号时在同一通知批次调用 AssetStateBinding。
 4. AssetStateBinding 在任何模块提交前校验完整角色、普通/期限库存、英雄、阵型、主线/挂机状态、持久版本与当前身份。通过后在同一通知批次把原始帧定向交给 RoleController、BagController、HeroRosterController、MainChapterController 的 onNotify；模块更新唯一 Model 后通知界面，非法整包不得先提交部分资产。
 5. 背包打开、切页签、再次开始游戏均不查库存。断线保留已同步数据，重连鉴权首包整体恢复；登出或切服清理旧状态。重复/较旧版本被应用丢弃。
 
 ## 公共服务器时间
 
-游戏应用向 GameSocketClient 注入 [ServerClock](../client/assets/scripts/core/ServerClock.ts)。连接校验通过后，登录、鉴权和心跳回包的 `serverTimeMs` 校准同一份时钟。两次回包之间用单调时钟计算经过的毫秒，缺少单调计时器的平台累积引擎帧时间。连接结束后，`nowSeconds()` 返回 `null`，直到新连接完成鉴权。连接代次和请求编号校验同样适用于心跳。
+游戏应用向 GlobalSocket 注入 [GlobalClock](../client/assets/scripts/kernel/core/GlobalClock.ts)。连接校验通过后，登录、鉴权和心跳回包的 `serverTimeMs` 校准同一份时钟。两次回包之间用单调时钟计算经过的毫秒，缺少单调计时器的平台累积引擎帧时间。连接结束后，`nowSeconds()` 返回 `null`，直到新连接完成鉴权。连接代次和请求编号校验同样适用于心跳。
 
 背包期限展示与挂机累计读取 `nowSeconds()`，统一使用 Unix 秒。快照自己的时间字段用于校验同包的期限和累计起点，业务结算以服务端事务时间为准。
 
@@ -344,7 +344,7 @@ CREATE 可传 0 至 43 的 `badgeId`。旧请求省略该字段时沿用原版 0
 
 ## 酒馆派遣
 
-角色 12 级开放。主城咖啡馆、每日任务 11 和 VIP 契约共用入口。客户端打开时发送 `tavern.dispatch.list`，取得任务、余额、刷新次数、刷新报价与次日零点。未派遣任务的结束时刻为 0。进行中的任务使用服务器计算的 Unix 秒结束时间，重登和刷新继续保留。[主城导航](../client/assets/scripts/app/remake/HomeFeatureNavigation.ts) · [咖啡馆总览](../client/assets/scripts/features/tavern/ui/TavernDispatchView.ts)
+角色 12 级开放。主城咖啡馆、每日任务 11 和 VIP 契约共用入口。客户端打开时发送 `tavern.dispatch.list`，取得任务、余额、刷新次数、刷新报价与次日零点。未派遣任务的结束时刻为 0。进行中的任务使用服务器计算的 Unix 秒结束时间，重登和刷新继续保留。[主城导航](../client/assets/scripts/game/app/HomeFeatureNavigation.ts) · [咖啡馆总览](../client/assets/scripts/features/tavern/ui/TavernDispatchView.ts)
 
 刷新带 `requestId` 与展示时的 `expectedRevision`，依次使用免费次数、刷新券和钻石。派遣传任务与英雄实例，领奖传任务实例。服务端在角色锁内检查资格和报价、扣冒险点、保存派遣与任务计数。领取到期任务时发奖并释放占用英雄，重试恢复原回执。资产通过统一快照交付。[酒馆服务](../backend/src/main/java/com/funsgamex/mxzg/tavern/TavernDispatchService.java) · [协议定义](../protocol/game.proto)
 

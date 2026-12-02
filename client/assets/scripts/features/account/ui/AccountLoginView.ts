@@ -1,12 +1,12 @@
-/** 登录页面：由 UIManager 打开，账号模块按页面生命周期绑定登录与选服操作；静态界面保存在同名预制体。 */
+/** 登录页面：由 GlobalUI 打开，账号模块按页面生命周期绑定登录与选服操作；静态界面保存在同名预制体。 */
 import type { GameServer } from "../data/AccountControllerData";
 import type { AccountState } from "../data/AccountModelData";
 import type { IAccountActions, IAccountView } from "../data/AccountViewData";
 import { _decorator, Button, EditBox, Label, Node } from "cc";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import type { ServerSelectionController } from "../ServerSelectionController";
 import { ServerPickerView } from "./ServerPickerView";
 import { ServerCellView } from "./ServerCellView";
@@ -90,10 +90,10 @@ export class AccountLoginView extends BaseView implements IAccountView {
         this.profileLabel!.string = state.role ? `当前角色：${state.role.nickname}` : "仅供本机联调 · 暂未接入正式渠道账号";
     }
 
-    /** 打开本页的选服弹窗，页面关闭时由 UIManager 一并取消或关闭。 */
+    /** 打开本页的选服弹窗，页面关闭时由 GlobalUI 一并取消或关闭。 */
     public openServerPicker(selection: ServerSelectionController): void {
-        void UIManager.instance.openChild(this, ServerPickerView, selection).catch(error => {
-            if (!UIManager.isOpenCancelled(error) && !UIManager.isFailureReported(error)) {
+        void GlobalUI.instance.openChild(this, ServerPickerView, selection).catch(error => {
+            if (!GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) {
                 this.showNotice(error instanceof Error ? error.message : "选服界面加载失败");
             }
         });
@@ -101,7 +101,7 @@ export class AccountLoginView extends BaseView implements IAccountView {
 
     /** 登录页显示操作或跳转错误时复用全局提示。 */
     public showNotice(message: string): void {
-        UIManager.instance.toast(message);
+        GlobalUI.instance.toast(message);
     }
 
     /** 展示当前所选服务器及维护、检测状态，玩家可从同一入口切换其他区服。 */

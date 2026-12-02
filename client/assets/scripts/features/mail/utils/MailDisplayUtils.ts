@@ -1,5 +1,5 @@
 /** 邮件相对时间和信封状态图，供列表与详情使用同一规则。 */
-import { ServerClock } from "../../../core/ServerClock";
+import { GlobalClock } from "../../../kernel/core/GlobalClock";
 import type { MailEntry } from "../data/MailData";
 
 export class MailDisplayUtils {
@@ -14,7 +14,7 @@ export class MailDisplayUtils {
 
     /** 按服务端相对时间显示来信时间；同步前不猜测客户端时间。 */
     public static age(createdAt: number): string {
-        const now = ServerClock.instance.nowSeconds();
+        const now = GlobalClock.instance.nowSeconds();
         if (now === null) {
             return "";
         }

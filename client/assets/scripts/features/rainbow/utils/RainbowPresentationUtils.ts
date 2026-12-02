@@ -4,11 +4,11 @@
  */
 import type { ISpineActor } from "../../battle/data/BattleViewData";
 import { Button, Node, UITransform } from "cc";
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig } from "../../../config/GConfig";
-import { ServerClock } from "../../../core/ServerClock";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
-import type { RainbowSeat } from "../../../platform/Protocol";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
+import { GlobalClock } from "../../../kernel/core/GlobalClock";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
+import type { RainbowSeat } from "../../../game/protocol/Protocol";
 import { BattleSpineService } from "../../battle/ui/BattleSpineService";
 import { HERO_SKIN_MODELS } from "../../hero/data/HeroPortraitData";
 
@@ -36,7 +36,7 @@ export class RainbowPresentationUtils {
 
     /** 从原语言表读取圣殿标题、规则和各动作提示。 */
     public static language(key: number): string {
-        return GameConfig.instance.requireConfig(GConfig.Language, key).value ?? "";
+        return ProjectConfigStore.instance.requireConfig(GlobalConfig.Language, key).value ?? "";
     }
 
     /** 将旧表以万为单位的百分比投影为客户端文案，例如 300 显示为 3%。 */
@@ -46,7 +46,7 @@ export class RainbowPresentationUtils {
 
     /** 冷却结束时间由服务器给出，单位是 Unix 毫秒。 */
     public static remaining(until: number): number | null {
-        const now = ServerClock.instance.nowSeconds();
+        const now = GlobalClock.instance.nowSeconds();
         return now === null ? null : Math.max(0, Math.ceil(until / 1000) - now);
     }
 

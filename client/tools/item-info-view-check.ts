@@ -6,12 +6,12 @@ import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { BlockInputEvents, Button, Color, Label, Layout, Mask, Node, Prefab, RichText, ScrollView, Sprite, SpriteFrame, UITransform, Widget } from "cc";
-import { GameConfig } from "../assets/scripts/config/GameConfig";
-import { GConfig } from "../assets/scripts/config/GConfig";
-import { EventDispatcher } from "../assets/scripts/framework/EventDispatcher";
-import { ResManager } from "../assets/scripts/framework/assets/ResManager";
-import { UIManager } from "../assets/scripts/framework/ui/UIManager";
-import { UIRegistry } from "../assets/scripts/framework/ui/UIRegistry";
+import { ProjectConfigStore } from "../assets/scripts/game/config/ProjectConfigStore";
+import { GlobalConfig } from "../assets/scripts/game/config/GlobalConfig";
+import { GlobalEvent } from "../assets/scripts/kernel/framework/GlobalEvent";
+import { GlobalRes } from "../assets/scripts/kernel/framework/assets/GlobalRes";
+import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../assets/scripts/kernel/framework/ui/UIRegistry";
 import { BagModel } from "../assets/scripts/features/bag/BagModel";
 import { BagEvent } from "../assets/scripts/features/bag/utils/BagEvent";
 import { BagItemCatalog } from "../assets/scripts/features/bag/utils/BagItemCatalog";
@@ -161,7 +161,7 @@ function checkSerializedBindings(): void {
     assert(scroll.vertical && !scroll.horizontal, "长说明只允许纵向滚动");
     const viewport = info[definition.descriptionViewport.__id__];
     assert(viewport._components.some((ref: any) => info[ref.__id__].__type__ === "cc.Mask"), "说明视口必须有真实Mask");
-    assert(!info.some((row: any) => row._name === "ModalMask"), "弹窗使用UIManager唯一共享蒙版");
+    assert(!info.some((row: any) => row._name === "ModalMask"), "弹窗使用GlobalUI唯一共享蒙版");
     const spec = UIRegistry.viewSpecOf(BagInfoView)!;
     assert.equal(spec.cache, false);
     assert.deepEqual(spec.modal, { mask: true, closeOnOutside: true });
@@ -203,9 +203,9 @@ function checkSharedCell(): void {
     const root = instantiate(cellPath);
     const cell = root.getComponent(BagItemView)! as any;
     const display = BagItemCatalog;
-    const originalSetSprite = ResManager.setSprite;
+    const originalSetSprite = GlobalRes.setSprite;
     const paints: { node: Node | null; sources: unknown; current: () => boolean }[] = [];
-    ResManager.setSprite = (node, sources, current = () => true) => { paints.push({ node, sources, current }); };
+    GlobalRes.setSprite = (node, sources, current = () => true) => { paints.push({ node, sources, current }); };
     try {
         cell.show({ itemId: 950001, quantity: 7 }, false, display.face(950001, 7), true, true);
         assert(cell.shardIcon.active && cell.shardCorner.active && cell.shardProgress.active);
@@ -251,7 +251,7 @@ function checkSharedCell(): void {
         root.destroy();
         assert(!last.current(), "格子销毁后迟到图片不再生效");
     } finally {
-        ResManager.setSprite = originalSetSprite;
+        GlobalRes.setSprite = originalSetSprite;
         if (root.isValid) {
             root.destroy();
         }
@@ -263,30 +263,30 @@ async function checkInfoLifecycle(): Promise<void> {
     const spec = UIRegistry.viewSpecOf(BagInfoView)!;
     const host = new Node("ItemInfoReviewHost");
     host.addComponent(UITransform).setContentSize(640, 1280);
-    const offHost = UIManager.instance.setResidentHost(spec.hostId!, () => host);
+    const offHost = GlobalUI.instance.setResidentHost(spec.hostId!, () => host);
     const prefab = Object.assign(new Prefab(), { _instantiate: () => instantiate(infoPath) });
     UIRegistry.registerView(BagInfoView, { ...spec, load: async () => prefab });
     const notices: string[] = [];
-    const offNotice = UIManager.instance.bindNotice(text => notices.push(text));
-    const originalSetSprite = ResManager.setSprite;
+    const offNotice = GlobalUI.instance.bindNotice(text => notices.push(text));
+    const originalSetSprite = GlobalRes.setSprite;
     const paints: { node: Node | null; sources: unknown; current: () => boolean }[] = [];
-    ResManager.setSprite = (node, sources, current = () => true) => { paints.push({ node, sources, current }); };
+    GlobalRes.setSprite = (node, sources, current = () => true) => { paints.push({ node, sources, current }); };
     const model = BagModel.instance;
     model.reset();
     const seed = [900102, 900504, 900505, 901819, 901820, 900402, 950001, 20101001, 30104004]
         .map(itemId => ({ itemId, quantity: 7, instanceId: "record-" + itemId }));
     model.replaceAll(seed);
-    const listeners = EventDispatcher.instance.listenerCount(BagEvent.BagUpdate);
+    const listeners = GlobalEvent.instance.listenerCount(BagEvent.BagUpdate);
     const inventoryArgs = (itemId: number) => ({
         source: "inventory" as const,
         key: "stack:record-" + itemId,
         tab: itemId === 950001 || itemId > 20000000 ? "shard" as const : "item" as const,
     });
     try {
-        const view = await UIManager.instance.open(BagInfoView, inventoryArgs(900102)) as any;
+        const view = await GlobalUI.instance.open(BagInfoView, inventoryArgs(900102)) as any;
         assert(view.propType.string.includes("道具"), "普通详情副标题恢复物品类型，不把数量当类型");
         assert(view.btnDetail.active && !view.btnEnter.node.active && !view.btnDecompose.active, "900102只有来源按钮");
-        assert.equal(EventDispatcher.instance.listenerCount(BagEvent.BagUpdate), listeners + 1);
+        assert.equal(GlobalEvent.instance.listenerCount(BagEvent.BagUpdate), listeners + 1);
         const firstPaint = paints.find(row => row.node === view.icon && row.sources !== null)!;
         const snapshot = model.snapshot;
         view.btnDetail.emit(Button.EventType.CLICK);
@@ -316,7 +316,7 @@ async function checkInfoLifecycle(): Promise<void> {
             if (use) {
                 const beforeNotice = notices.length;
                 view.btnEnter.node.emit(Button.EventType.CLICK);
-                assert(UIManager.instance.isOpen(view), "使用未开放只飘字，不发协议或按确定误关窗");
+                assert(GlobalUI.instance.isOpen(view), "使用未开放只飘字，不发协议或按确定误关窗");
                 assert.equal(notices.length, beforeNotice + 1, "只读使用必须向玩家反馈");
                 assert(notices[notices.length - 1].includes("未开放"));
             }
@@ -330,7 +330,7 @@ async function checkInfoLifecycle(): Promise<void> {
             assert(!view.shardIcon.active && !view.shardCorner.active);
         }
         assert(!firstPaint.current(), "详情切物品使上一个异步图标失效");
-        assert.equal(EventDispatcher.instance.listenerCount(BagEvent.BagUpdate), listeners + 1, "重复开同窗不累积订阅");
+        assert.equal(GlobalEvent.instance.listenerCount(BagEvent.BagUpdate), listeners + 1, "重复开同窗不累积订阅");
 
         view.runOpen(inventoryArgs(950001));
         assert(view.shardIcon.active && view.shardCorner.active);
@@ -340,13 +340,13 @@ async function checkInfoLifecycle(): Promise<void> {
         assert.equal(view.shardStars.filter((star: Node) => star.active).length, 1);
         assert(view.btnDetail.active && view.btnSrc.node.active, "指定碎片可保留详情及来源外观");
         assert.equal(model.snapshot, snapshot);
-        const originalOpen = UIManager.instance.open;
+        const originalOpen = GlobalUI.instance.open;
         const opened: unknown[] = [];
-        UIManager.instance.open = (async (...args: unknown[]) => { opened.push(args); throw new Error("不应打开其他界面"); }) as any;
+        GlobalUI.instance.open = (async (...args: unknown[]) => { opened.push(args); throw new Error("不应打开其他界面"); }) as any;
         try {
             view.btnDetail.emit(Button.EventType.CLICK);
         } finally {
-            UIManager.instance.open = originalOpen;
+            GlobalUI.instance.open = originalOpen;
         }
         assert.deepEqual(opened, [], "碎片英雄详情尚未恢复，不以持有英雄入口顶替图鉴详情");
         assert.equal(notices[notices.length - 1], "英雄图鉴暂未开放");
@@ -358,7 +358,7 @@ async function checkInfoLifecycle(): Promise<void> {
         assert.equal(view.propType.string, "产物说明（只读）");
         assert(view.btnEnter.node.active && view.enterLabel.string === "确定");
         assert(!view.btnDetail.active && !view.btnDecompose.active && !view.btnSrc.node.active, "产物说明不继承库存操作按钮");
-        assert.equal(EventDispatcher.instance.listenerCount(BagEvent.BagUpdate), listeners);
+        assert.equal(GlobalEvent.instance.listenerCount(BagEvent.BagUpdate), listeners);
         const richBody = "<color=#ef6b00>只读奖励说明</color>\n第二行保留换行";
         view.runOpen({ source: "description", face: { ...face, body: "不应覆盖富文本的普通备用正文", richBody } });
         assert.equal(view.desc.string, richBody, "description上下文优先显示调用方richBody而非剥色备用正文");
@@ -368,37 +368,37 @@ async function checkInfoLifecycle(): Promise<void> {
         view.runOpen({ source: "description", face: { ...face, typeLine: "本次获得：3" } });
         assert.equal(view.propType.string, "本次获得：3", "结算说明保留回执数量上下文");
         view.btnEnter.node.emit(Button.EventType.CLICK);
-        assert(!UIManager.instance.isOpen(BagInfoView), "说明上下文确定继续关闭弹窗");
+        assert(!GlobalUI.instance.isOpen(BagInfoView), "说明上下文确定继续关闭弹窗");
         assert(paints.filter(row => row.sources !== null).every(row => !row.current()), "关窗使所有迟到贴图失效");
         for (const target of [view.icon, view.shardIcon, view.rare]) {
             assert(paints.some(row => row.node === target && row.sources === null), "关窗撤回动态图片并交还原资源池");
         }
 
-        const reopened = await UIManager.instance.open(BagInfoView, inventoryArgs(950001)) as any;
+        const reopened = await GlobalUI.instance.open(BagInfoView, inventoryArgs(950001)) as any;
         assert.notEqual(reopened, view, "cache=false的详情重开读取当前库存");
         model.replaceAll(seed.map(item => item.itemId === 950001 ? { ...item, quantity: 49 } : item));
-        EventDispatcher.instance.emit(BagEvent.BagUpdate);
-        assert(UIManager.instance.isOpen(reopened), "同记录数量更新保持详情且只增加一份订阅");
+        GlobalEvent.instance.emit(BagEvent.BagUpdate);
+        assert(GlobalUI.instance.isOpen(reopened), "同记录数量更新保持详情且只增加一份订阅");
         model.replaceAll(seed.map(item => item.itemId === 950001 ? { ...item, instanceId: "replaced-shard" } : item));
-        EventDispatcher.instance.emit(BagEvent.BagUpdate);
-        assert(!UIManager.instance.isOpen(BagInfoView), "同配置的新记录不能替换旧库存主键");
-        await UIManager.instance.open(BagInfoView, inventoryArgs(900102));
+        GlobalEvent.instance.emit(BagEvent.BagUpdate);
+        assert(!GlobalUI.instance.isOpen(BagInfoView), "同配置的新记录不能替换旧库存主键");
+        await GlobalUI.instance.open(BagInfoView, inventoryArgs(900102));
         model.reset();
-        EventDispatcher.instance.emit(BagEvent.BagUpdate);
-        assert(!UIManager.instance.isOpen(BagInfoView), "角色重置或换号后关闭旧详情");
-        assert.equal(EventDispatcher.instance.listenerCount(BagEvent.BagUpdate), listeners);
+        GlobalEvent.instance.emit(BagEvent.BagUpdate);
+        assert(!GlobalUI.instance.isOpen(BagInfoView), "角色重置或换号后关闭旧详情");
+        assert.equal(GlobalEvent.instance.listenerCount(BagEvent.BagUpdate), listeners);
 
         model.replaceAll([{ itemId: 900102, quantity: 1, instanceId: "record-900102" }]);
-        const db = GameConfig.instance;
+        const db = ProjectConfigStore.instance;
         const query = db.getConfig.bind(db);
         const getConfig = db.getConfig;
-        db.getConfig = ((name: typeof GConfig[keyof typeof GConfig], key?: number | string) =>
-            name === GConfig.Language && String(key) === "47215" ? undefined : query(name, key as never)
+        db.getConfig = ((name: typeof GlobalConfig[keyof typeof GlobalConfig], key?: number | string) =>
+            name === GlobalConfig.Language && String(key) === "47215" ? undefined : query(name, key as never)
         ) as typeof db.getConfig;
         try {
-            await assert.rejects(UIManager.instance.open(BagInfoView, inventoryArgs(900102)), UIManager.isOpenCancelled);
+            await assert.rejects(GlobalUI.instance.open(BagInfoView, inventoryArgs(900102)), GlobalUI.isOpenCancelled);
             assert(notices.some(text => text.includes("物品详情暂不可用")), "必需类型配置缺失要明确反馈并关窗，不能伪造成功");
-            assert.equal(EventDispatcher.instance.listenerCount(BagEvent.BagUpdate), listeners, "拒绝开窗仍清理库存订阅");
+            assert.equal(GlobalEvent.instance.listenerCount(BagEvent.BagUpdate), listeners, "拒绝开窗仍清理库存订阅");
         } finally {
             db.getConfig = getConfig;
         }
@@ -408,18 +408,18 @@ async function checkInfoLifecycle(): Promise<void> {
             await new Promise<void>(resolve => { release = resolve; });
             return prefab;
         } });
-        const pending = UIManager.instance.open(BagInfoView, { source: "description", face });
+        const pending = GlobalUI.instance.open(BagInfoView, { source: "description", face });
         await settle();
-        UIManager.instance.closeById(spec.id);
+        GlobalUI.instance.closeById(spec.id);
         release();
-        await assert.rejects(pending, UIManager.isOpenCancelled);
-        assert(!UIManager.instance.isOpen(BagInfoView), "在途窗口关闭后迟到预制体不重新弹出");
+        await assert.rejects(pending, GlobalUI.isOpenCancelled);
+        assert(!GlobalUI.instance.isOpen(BagInfoView), "在途窗口关闭后迟到预制体不重新弹出");
     } finally {
-        UIManager.instance.closeById(spec.id);
+        GlobalUI.instance.closeById(spec.id);
         UIRegistry.registerView(BagInfoView, spec);
         offNotice();
         offHost();
-        ResManager.setSprite = originalSetSprite;
+        GlobalRes.setSprite = originalSetSprite;
         model.reset();
         host.destroy();
     }

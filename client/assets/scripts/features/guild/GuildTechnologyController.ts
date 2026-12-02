@@ -2,13 +2,13 @@
  * 公会科技的协议入口，通过认证通道收发服务端整树与操作回执。
  * 中断时保留原请求号，确认钱包、背包和战力版本到达后再展示操作结果。
  */
-import { RequestIdUtils } from "../../core/RequestIdUtils";
-import { BaseController } from "../../framework/BaseController";
-import { SerialRequestGate } from "../../framework/SerialRequestGate";
-import { UIManager } from "../../framework/ui/UIManager";
-import { SocketFailure } from "../../platform/GameSocketClient";
-import { Protocol, type GuildTechnologyReceipt, type GuildTechnologyState, type ProtocolName } from "../../platform/Protocol";
-import { ProtocolRouter } from "../../platform/ProtocolRouter";
+import { RequestIdUtils } from "../../kernel/core/RequestIdUtils";
+import { BaseController } from "../../kernel/framework/BaseController";
+import { SerialRequestGate } from "../../kernel/framework/SerialRequestGate";
+import { GlobalUI } from "../../kernel/framework/ui/GlobalUI";
+import { SocketFailure } from "../../kernel/network/GlobalSocket";
+import { Protocol, type GuildTechnologyReceipt, type GuildTechnologyState, type ProtocolName } from "../../game/protocol/Protocol";
+import { ProtocolRouter } from "../../game/protocol/ProtocolRouter";
 import type { AccountOperations } from "../account/AccountOperations";
 import { GuildTechnologyModel } from "./GuildTechnologyModel";
 import { GuildEvent } from "./utils/GuildEvent";
@@ -101,7 +101,7 @@ export class GuildTechnologyController extends BaseController {
         }
         this.finish();
         if (this.visible) {
-            UIManager.instance.toast(receipt.action === "reset" ? "科技已重置，材料已返还" : "科技已点亮");
+            GlobalUI.instance.toast(receipt.action === "reset" ? "科技已重置，材料已返还" : "科技已点亮");
         }
     }
 
@@ -147,7 +147,7 @@ export class GuildTechnologyController extends BaseController {
             return;
         }
         if (expected !== undefined && expected !== state.version) {
-            UIManager.instance.toast("科技进度已变化，请重新确认重置");
+            GlobalUI.instance.toast("科技进度已变化，请重新确认重置");
             this.refreshVisible();
             return;
         }
@@ -204,7 +204,7 @@ export class GuildTechnologyController extends BaseController {
             this.finish();
         }
         if (this.visible) {
-            UIManager.instance.toast(error instanceof Error ? error.message : "公会科技请求失败");
+            GlobalUI.instance.toast(error instanceof Error ? error.message : "公会科技请求失败");
         }
     }
 }

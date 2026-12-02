@@ -1,9 +1,9 @@
 /** 商店通用货架格。绘制服务器报价，商品说明与购买按钮各自交回所属页面。 */
 import type { MarketOffer } from "../data/MarketModelData";
 import { _decorator, Button, Component, Label, Node, Sprite } from "cc";
-import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
-import { ResManager } from "../../../framework/assets/ResManager";
-import { UiKitUtils } from "../../../framework/ui/UiKitUtils";
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { GlobalUiUtils } from "../../../kernel/framework/ui/GlobalUiUtils";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 
 const { ccclass, property } = _decorator;
@@ -48,11 +48,11 @@ export class MarketItemCell extends Component {
         this.describe = describe;
         this.buy = buy;
         const face = BagItemCatalog.face(offer.itemId, offer.quantity);
-        ResManager.setSprite(this._itemIcon!.node, [face.icon, face.fallback]);
-        ResManager.setSprite(this._qualityFrame!.node, face.frame);
-        ResManager.setSprite(this._currencyIcon!.node, GameAssetPathUtils.item(offer.costItemId));
+        GlobalRes.setSprite(this._itemIcon!.node, [face.icon, face.fallback]);
+        GlobalRes.setSprite(this._qualityFrame!.node, face.frame);
+        GlobalRes.setSprite(this._currencyIcon!.node, GameAssetPathUtils.item(offer.costItemId));
         this._quantityLabel!.string = String(offer.quantity);
-        this._priceLabel!.string = UiKitUtils.formatAmount(offer.costQuantity);
+        this._priceLabel!.string = GlobalUiUtils.formatAmount(offer.costQuantity);
         if (this._nameLabel) {
             this._nameLabel.string = face.title;
         }

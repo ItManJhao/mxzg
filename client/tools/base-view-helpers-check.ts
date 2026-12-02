@@ -1,11 +1,11 @@
 /** 用离线引擎验证窗口公共绑定和关闭、重开的完整生命周期。 */
 import { strict as assert } from "node:assert";
 import { Button, Node, UITransform } from "cc";
-import { EventDispatcher } from "../assets/scripts/framework/EventDispatcher";
-import { BaseView } from "../assets/scripts/framework/ui/BaseView";
-import { SuperContent } from "../assets/scripts/framework/ui/SuperContent";
-import { SuperScroll } from "../assets/scripts/framework/ui/SuperScroll";
-import { ViewportLayoutUtils } from "../assets/scripts/framework/ui/ViewportLayoutUtils";
+import { GlobalEvent } from "../assets/scripts/kernel/framework/GlobalEvent";
+import { BaseView } from "../assets/scripts/kernel/framework/ui/BaseView";
+import { SuperContent } from "../assets/scripts/kernel/framework/ui/SuperContent";
+import { SuperScroll } from "../assets/scripts/kernel/framework/ui/SuperScroll";
+import { ViewportLayoutUtils } from "../assets/scripts/kernel/framework/ui/ViewportLayoutUtils";
 import { TestEvent } from "./utils/TestEvent";
 
 class BindingView extends BaseView {
@@ -21,7 +21,7 @@ class BindingView extends BaseView {
         this.scroll.content = this.content;
         this.onClick(this.button, () => this.calls.push("button"));
         this.onClick(this.nodeButton, () => this.calls.push("node"));
-        this.onEvent(TestEvent.ViewBinding, payload => this.calls.push(payload));
+        this.onEvent(TestEvent.IViewBinding, payload => this.calls.push(payload));
         this.bindPanelScale(this.panel, 0.9, 0.8, visible => this.calls.push(visible));
         this.bindScroll<string>(this.scroll, (_node, item, index) => this.calls.push([item, index]),
             (item, index) => this.calls.push([index, item]));
@@ -35,7 +35,7 @@ view.content.addComponent(SuperContent);
 const emit = (): void => {
     view.button.node.emit(Button.EventType.CLICK);
     view.nodeButton.emit(Button.EventType.CLICK);
-    EventDispatcher.instance.emit(TestEvent.ViewBinding, 10);
+    GlobalEvent.instance.emit(TestEvent.IViewBinding, 10);
     view.content.emit(SuperContent.RENDER_ITEM, view.nodeButton, "row", 2);
     view.content.emit(SuperContent.SELECT_ITEM, "row", 2);
 };
@@ -57,7 +57,7 @@ try {
     view.content.destroy();
     view.nodeButton.destroy();
     view.runDispose();
-    EventDispatcher.instance.emit(TestEvent.ViewBinding, 10);
+    GlobalEvent.instance.emit(TestEvent.IViewBinding, 10);
     assert.deepEqual(view.calls, [...expected, ...expected]);
 } finally {
     view.runDispose();

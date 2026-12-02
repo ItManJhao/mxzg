@@ -1,12 +1,12 @@
 /** 梦境通关榜和发奖档位。窗口读取梦境权威排名，并显示服务器结算时间。 */
 import type { DreamlandSocialRow } from "../data/DreamlandViewData";
 import { _decorator, Button, Label, Sprite, SpriteFrame, UITransform } from "cc";
-import { ServerClock } from "../../../core/ServerClock";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import type { DreamlandRankEntryData } from "../../../platform/Protocol";
+import { GlobalClock } from "../../../kernel/core/GlobalClock";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import type { DreamlandRankEntryData } from "../../../game/protocol/Protocol";
 import { DreamlandController } from "../DreamlandController";
 import { DreamlandModel } from "../DreamlandModel";
 import { DreamlandSocialCell } from "./DreamlandSocialCell";
@@ -88,7 +88,7 @@ export class DreamlandSocialView extends BaseView {
     /** 跟随服务器自然日更新倒计时并在零点补读一次。 */
     private readonly tick = (): void => {
         const boundary = DreamlandModel.instance.ranking?.resetAtSeconds;
-        const now = ServerClock.instance.nowSeconds();
+        const now = GlobalClock.instance.nowSeconds();
         if (boundary && now !== null && now >= boundary && this.refreshedBoundary !== boundary) {
             this.refreshedBoundary = boundary;
             DreamlandController.instance.loadRanking();
@@ -130,7 +130,7 @@ export class DreamlandSocialView extends BaseView {
     /** 使用服务器时间显示下次排行结算及奖励发送方式。 */
     private updateHint(): void {
         const model = DreamlandModel.instance;
-        const now = ServerClock.instance.nowSeconds();
+        const now = GlobalClock.instance.nowSeconds();
         const end = model.ranking?.resetAtSeconds;
         if (!end || now === null) {
             this.hint!.string = "每日零点通过邮件发放排行奖励";

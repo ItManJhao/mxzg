@@ -5,12 +5,12 @@ import type {
     ChapterClearRewardRow,
 } from "../data/BattleUtilityData";
 import { _decorator, Button, Node, UITransform } from "cc";
-import { GameConfig } from "../../../config/GameConfig";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { MainChapterController } from "../MainChapterController";
@@ -48,7 +48,7 @@ export class ChapterClearRewardView extends BaseView {
         if (!this.panel || !this.closeButton || !this.chapters) {
             throw new Error("ChapterClearRewardView.prefab 缺少面板或列表绑定");
         }
-        this.config = ChapterClearRewardUtils.config(GameConfig.instance.getFileByPath("config/firstrewardchapter"));
+        this.config = ChapterClearRewardUtils.config(ProjectConfigStore.instance.getFileByPath("config/firstrewardchapter"));
         this.chapters.validateBindings();
         const content = this.chapters.list.node;
         this.bindScroll(this.chapters, this.paint);
@@ -116,10 +116,10 @@ export class ChapterClearRewardView extends BaseView {
     /** 物品格只读详情属于当前窗口，关父窗自动清理子窗。 */
     private inspect(item: ChapterClearRewardItem): void {
         if (this.config.length) {
-            void UIManager.instance.openChild(this, BagInfoView, {
+            void GlobalUI.instance.openChild(this, BagInfoView, {
                 source: "description",
                 face: BagItemCatalog.face(item.itemId, item.quantity),
-            }).catch(() => { /* UIManager 统一处理准备失败和取消。 */ });
+            }).catch(() => { /* GlobalUI 统一处理准备失败和取消。 */ });
         }
     }
 }

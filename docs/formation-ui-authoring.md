@@ -2,7 +2,7 @@
 
 更新于 2026-11-24。当前玩法范围见 [开发进度](development-progress.md)。
 
-入口：英雄列表阵容按钮或主线出战按钮 → UIManager的remake-formation弹窗。页面参数在features/hero/ui/FormationView.ts的@UIRegistry.view定义；完整资源为client/assets/bundles/module/hero/prefabs/FormationView.prefab，列表格子为同目录FormationHeroCellView.prefab，复用HeroIconCellView与原美术。静态布局归Prefab，根窗口适配复用现有ViewportLayoutUtils。
+入口：英雄列表阵容按钮或主线出战按钮 → GlobalUI的remake-formation弹窗。页面参数在features/hero/ui/FormationView.ts的@UIRegistry.view定义；完整资源为client/assets/bundles/module/hero/prefabs/FormationView.prefab，列表格子为同目录FormationHeroCellView.prefab，复用HeroIconCellView与原美术。静态布局归Prefab，根窗口适配复用现有ViewportLayoutUtils。
 
 页面从 `HeroRosterModel` 的统一快照建立草稿。点击未上阵英雄时按格号填入首个开放空位，点击已上阵英雄或短按占用的阵位可以撤下。拖到开放空位会移动，拖到已占用的开放位置会交换，拖到无效位置、手势取消、关闭或重绘时头像回原位。九槽由预制体中的 `SlotInput` 统一接收触摸，同时覆盖前后排的有效格。进行中只移动原头像，更新草稿后才重新绘制。确认发送 `formation.save`，关闭放弃草稿。
 
@@ -12,11 +12,11 @@
 
 阵位开放及助战条件由服务端options投影。客户端只能编辑允许位置，不自行重算永久解锁。保存仍由服务端按旧版归一化；空阵拒绝，同模板后续条目跳过。阵型与站位同事务持久化并递增阵容版本，通过state.changed统一下发。
 
-阵型按钮通过 `UIManager.openChild` 打开 `FormationMatrixView`，使用 `Dialog` 层及共享模态，随出阵页关闭。窗口展示登录配置包中的 `battlematrix`、`battlematrixaddition` 和原语言标签。锁定阵型可以查看开放格、格位加成和解锁条件。只有统一快照已解锁的阵型可以确认，父页在应用选择时复核当前允许站位。
+阵型按钮通过 `GlobalUI.openChild` 打开 `FormationMatrixView`，使用 `Dialog` 层及共享模态，随出阵页关闭。窗口展示登录配置包中的 `battlematrix`、`battlematrixaddition` 和原语言标签。锁定阵型可以查看开放格、格位加成和解锁条件。只有统一快照已解锁的阵型可以确认，父页在应用选择时复核当前允许站位。
 
 阵型窗确认只更新出阵草稿。切换时按新旧开放普通格的相同序号迁移英雄，空格也占一个序号。基础阵型的第 5 格切换到阵型 2 后对应第 3 格。第 9 格助战在前后阵型都允许时留在原位，阵型窗只预览八个普通格。点击出阵才发起保存。
 
-出阵右上方的元素图标通过 `UIManager.openChild` 打开 `FormationElementView`，使用 `Dialog` 和共享模态。`FormationElementUtils` 从 `heroelemmul` 读取对敌克制倍率，从 `elementaddition` 读取同元素和五元素混合光环。光环按与主线战斗相同的表顺序取各组最后达标档，不同组的同属性相加。只统计当前草稿开放的普通参战位。对敌克制单列在图上，队伍汇总只显示已激活光环。
+出阵右上方的元素图标通过 `GlobalUI.openChild` 打开 `FormationElementView`，使用 `Dialog` 和共享模态。`FormationElementUtils` 从 `heroelemmul` 读取对敌克制倍率，从 `elementaddition` 读取同元素和五元素混合光环。光环按与主线战斗相同的表顺序取各组最后达标档，不同组的同属性相加。只统计当前草稿开放的普通参战位。对敌克制单列在图上，队伍汇总只显示已激活光环。
 
 上阵、撤下、拖动或切换阵型后，出阵页的汇总与元素图标使用同一次草稿投影。普通开放格在头像下方显示当前阵型的配置属性，空位也显示。切换草稿阵型时即时更新，关闭格隐藏，助阵位保留原标识。元素说明已打开时刷新同一实例，关闭出阵页时一并释放。
 

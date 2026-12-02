@@ -140,7 +140,7 @@ class MainChapterDependencyAudit {
         };
         return {
             attack: load('client/assets/scripts/features/battle/utils/BattleAttackUtils.ts').BattleAttackUtils,
-            spine: load('client/assets/scripts/framework/assets/SpineJsonUtils.ts').SpineJsonUtils,
+            spine: load('client/assets/scripts/kernel/framework/assets/SpineJsonUtils.ts').SpineJsonUtils,
         };
     }
 
@@ -223,7 +223,7 @@ class MainChapterDependencyAudit {
         const sources = {};
         for (const relative of ['tools/audit_main_chapter_dependencies.cjs', 'tools/bundle-paths.cjs',
             'client/assets/scripts/features/battle/utils/BattleAttackUtils.ts',
-            'client/assets/scripts/framework/assets/SpineJsonUtils.ts']) {
+            'client/assets/scripts/kernel/framework/assets/SpineJsonUtils.ts']) {
             sources[relative] = this.hash(fs.readFileSync(path.join(root, relative)));
         }
         sources['backend/pom.xml'] = evidence.pomHash;

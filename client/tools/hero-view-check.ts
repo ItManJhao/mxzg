@@ -1,7 +1,7 @@
 /** 英雄页面专项：验证真实名册、页面生命周期、资源Bundle路由与异步格子复用，不连接游戏服务器。 */
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
 import { RedDotFixture } from "./RedDotFixture";
-import { UIManager } from "../assets/scripts/framework/ui/UIManager";
+import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
 
 import { FormationView } from "../assets/scripts/features/hero/ui/FormationView";
 import { HeroInfoView } from "../assets/scripts/features/hero/ui/HeroInfoView";
@@ -9,7 +9,7 @@ import { HeroIllustrationView } from "../assets/scripts/features/hero/ui/HeroIll
 import { HeroEvolutionCatalogView } from "../assets/scripts/features/hero/ui/HeroEvolutionCatalogView";
 import { HeroLevelController } from "../assets/scripts/features/hero/HeroLevelController";
 import { HeroLevelEvent } from "../assets/scripts/features/hero/utils/HeroLevelEvent";
-import { ResourceAssetsUtils } from "../assets/scripts/framework/assets/ResourceAssetsUtils";
+import { ResourceAssetsUtils } from "../assets/scripts/kernel/framework/assets/ResourceAssetsUtils";
 import { HeroSkillView } from "../assets/scripts/features/hero/ui/HeroSkillView";
 import { HeroRosterUtils } from "../assets/scripts/features/hero/utils/HeroRosterUtils";
 import { HeroGrowthDisplayUtils } from "../assets/scripts/features/hero/utils/HeroGrowthDisplayUtils";
@@ -17,19 +17,19 @@ import { HeroCreationUtils } from "../assets/scripts/features/hero/utils/HeroCre
 import { HeroStarUtils } from "../assets/scripts/features/hero/utils/HeroStarUtils";
 import { HeroJewelUtils } from "../assets/scripts/features/hero/utils/HeroJewelUtils";
 import { HeroPortraitUtils } from "../assets/scripts/features/hero/utils/HeroPortraitUtils";
-import { Protocol } from "../assets/scripts/platform/Protocol";
-import { SuperScroll } from "../assets/scripts/framework/ui/SuperScroll";
-import { SuperContent } from "../assets/scripts/framework/ui/SuperContent";
-import { EventDispatcher } from "../assets/scripts/framework/EventDispatcher";
+import { Protocol } from "../assets/scripts/game/protocol/Protocol";
+import { SuperScroll } from "../assets/scripts/kernel/framework/ui/SuperScroll";
+import { SuperContent } from "../assets/scripts/kernel/framework/ui/SuperContent";
+import { GlobalEvent } from "../assets/scripts/kernel/framework/GlobalEvent";
 import { HeroRosterEvent } from "../assets/scripts/features/hero/utils/HeroRosterEvent";
-import { RedDotManager } from "../assets/scripts/framework/ui/RedDotManager";
+import { GlobalRedDot } from "../assets/scripts/kernel/framework/ui/GlobalRedDot";
 import { GameRedDotKey } from "../assets/scripts/features/common/utils/GameRedDotKey";
 /** 英雄模块回归：核对显式初始化、唯一状态、事件清理和异步会话隔离。 */
 import { HeroRosterController } from "../assets/scripts/features/hero/HeroRosterController";
 /** Display-only helpers retained for the Remake flow. */
 /**
  * 英雄列表竖切的检查。不启动 Creator。
- * 核对开关、预制绑定、名册数据，以及经 UIManager 打开和关掉。
+ * 核对开关、预制绑定、名册数据，以及经 GlobalUI 打开和关掉。
  *
  * npx --yes esbuild client/tools/hero-view-check.ts --bundle --platform=node --format=cjs --tsconfig=client/tools/tsconfig.check.json --outfile=/tmp/mxzg-hero-view-check.js && node /tmp/mxzg-hero-view-check.js
  */
@@ -54,8 +54,8 @@ import { AccountModel } from "../assets/scripts/features/account/AccountModel";
 import { AccountController } from "../assets/scripts/features/account/AccountController";
 
 import { HeroCatalog } from "../assets/scripts/features/hero/utils/HeroCatalog";
-import { GameConfig } from "../assets/scripts/config/GameConfig";
-import { GConfig } from "../assets/scripts/config/GConfig";
+import { ProjectConfigStore } from "../assets/scripts/game/config/ProjectConfigStore";
+import { GlobalConfig } from "../assets/scripts/game/config/GlobalConfig";
 
 import { HeroRosterModel } from "../assets/scripts/features/hero/HeroRosterModel";
 
@@ -168,7 +168,7 @@ function checkPrefab(): void {
   const listConfig=boardData.find((row:any)=>row.columns!==undefined) as any;
   assert(listConfig.columns===4 && listConfig.cellPrefab.__uuid__==="e7c1a4b0-6d28-4f53-9c11-2a8b7e6d5c40","SuperContent 四列及格子资源绑定");
   const board = view;
-  assertComp(boardData, board.comp, "heroScroll", 119, classId(metaUuid("client/assets/scripts/framework/ui/SuperScroll.ts.meta")));
+  assertComp(boardData, board.comp, "heroScroll", 119, classId(metaUuid("client/assets/scripts/kernel/framework/ui/SuperScroll.ts.meta")));
   const scroll = boardData[idOf(board.comp.heroScroll)];
   const content = boardData[idOf(scroll._content)];
   assert(content._name === "content" && boardData[idOf(content._parent)]._name === "view", "滚动内容与Mask视口保留静态层级");
@@ -490,7 +490,7 @@ async function checkRemakeRoster(): Promise<void> {
   const view = makeView();
   let notice = "";
   view.configure(model);
-  const ui = UIManager.instance, originalOpen = ui.open, originalOpenChild = ui.openChild, originalToast = ui.toast;
+  const ui = GlobalUI.instance, originalOpen = ui.open, originalOpenChild = ui.openChild, originalToast = ui.toast;
   const selectedIds: string[] = [];
   const selectedTemplates: number[] = [];
   let formationOpens = 0;
@@ -516,16 +516,16 @@ async function checkRemakeRoster(): Promise<void> {
     }
     return view;
   }) as typeof ui.openChild;
-  const baseline=EventDispatcher.instance.listenerCount(HeroRosterEvent.Updated);
+  const baseline=GlobalEvent.instance.listenerCount(HeroRosterEvent.Updated);
   try {
     // Deliberately contaminate the legacy store; the injected source must ignore it.
     const sourceText = read("client/assets/scripts/features/hero/ui/HeroListView.ts");
     assert(!sourceText.includes("WireSession"), "no retired network source");
     assert(!/loadPrefab|spawnPrefab|fitCityMiddle|seatHeroParchment/.test(sourceText), "完整页面不保留壳装配或纸面布局补丁");
     view.runOpen(); await view.whenReady(); pump(2);
-    assert(EventDispatcher.instance.listenerCount(HeroRosterEvent.Updated)===baseline+1,"开页只增加一个名册监听");
+    assert(GlobalEvent.instance.listenerCount(HeroRosterEvent.Updated)===baseline+1,"开页只增加一个名册监听");
     view.runOpen();
-    assert(EventDispatcher.instance.listenerCount(HeroRosterEvent.Updated)===baseline+1,"重复开页不叠加监听");
+    assert(GlobalEvent.instance.listenerCount(HeroRosterEvent.Updated)===baseline+1,"重复开页不叠加监听");
     const board = boardOf(view);
 
     assert(cellsOf(view).length === 0, "加载时不读旧名册或图鉴");
@@ -559,7 +559,7 @@ async function checkRemakeRoster(): Promise<void> {
     sync([deployed, reserve]);
     pump(1);
     const [deployedCell, reserveCell] = cellsOf(view);
-    const redDots = RedDotManager.instance;
+    const redDots = GlobalRedDot.instance;
     redDots.set(GameRedDotKey.heroUpgrade(deployed.id), true);
     redDots.set(GameRedDotKey.heroEquipment(reserve.id, 1), true);
     await Promise.resolve();
@@ -607,12 +607,12 @@ async function checkRemakeRoster(): Promise<void> {
     view.heroScroll!.list.node.emit(SuperContent.SELECT_ITEM, {kind:"owned",instanceId:"closed"});
     assert(selectedIds.length === closedCount + 1, "释放后列表选择不再导航");
   } finally {
-    RedDotManager.instance.reset();
+    GlobalRedDot.instance.reset();
     ui.open = originalOpen;
     ui.openChild = originalOpenChild;
     ui.toast = originalToast;
     view.runDispose();
-    assert(EventDispatcher.instance.listenerCount(HeroRosterEvent.Updated)===baseline,"关页只清理本页名册监听");
+    assert(GlobalEvent.instance.listenerCount(HeroRosterEvent.Updated)===baseline,"关页只清理本页名册监听");
     service.dispose(); view.node.destroy();
 
   }
@@ -625,7 +625,7 @@ async function checkHeroReminderReuse(): Promise<void> {
   const cell = root.getComponent(HeroIconCellView)!;
   const model = { kind: "owned" as const, name: "测试英雄", showName: false, face: null,
     elem: null, stars: 1, level: 1, locked: false, deployed: true };
-  const dots = RedDotManager.instance;
+  const dots = GlobalRedDot.instance;
   const heroA = "first";
   const heroB = "second";
   try {
@@ -753,7 +753,7 @@ async function checkReadonlyInfo(): Promise<void> {
     page.summary = new Node("summary").addComponent(Label);
     page.attributes = Array.from({ length: 4 }, () => new Node("attr").addComponent(Label));
     (page as any).mountPortrait = () => {};
-    const ui = UIManager.instance, originalOpen = ui.openById;
+    const ui = GlobalUI.instance, originalOpen = ui.openById;
     let lists = 0, closes = 0;
     ui.openById = (async (id: string) => {
         assert(id === "hero", "详情明确返回英雄列表");
@@ -764,7 +764,7 @@ async function checkReadonlyInfo(): Promise<void> {
         closes++;
         page.onClose();
     };
-    const before = EventDispatcher.instance.listenerCount(HeroRosterEvent.Updated);
+    const before = GlobalEvent.instance.listenerCount(HeroRosterEvent.Updated);
     try {
         page.onOpen({ heroId: hero.id });
         assert(page.attributes[0].string === "攻击：30", "展示服务器面板属性");
@@ -781,9 +781,9 @@ async function checkReadonlyInfo(): Promise<void> {
         assert(lists === 2, "关闭后同实例ID同步和迟到导航均无效");
         page.onOpen({ heroId: hero.id });
         page.onOpen({ heroId: hero.id });
-        assert(EventDispatcher.instance.listenerCount(HeroRosterEvent.Updated) === before + 1, "重复打开只保留一份详情订阅");
+        assert(GlobalEvent.instance.listenerCount(HeroRosterEvent.Updated) === before + 1, "重复打开只保留一份详情订阅");
         page.onClose();
-        assert(EventDispatcher.instance.listenerCount(HeroRosterEvent.Updated) === before, "关页释放详情监听");
+        assert(GlobalEvent.instance.listenerCount(HeroRosterEvent.Updated) === before, "关页释放详情监听");
         controller.resetSession();
         assert(lists === 2, "应用先关闭页面后重置Model，不触发列表导航");
     } finally {
@@ -914,12 +914,12 @@ async function checkLevelPresentation(): Promise<void> {
     page.upgradeEffect = child("OrdinaryUpgradeEffect").addComponent(Sprite);
     page.upgradeEffectOpacity = page.upgradeEffect.node.addComponent(UIOpacity);
     (page as any).mountPortrait = () => {};
-    const events = EventDispatcher.instance;
+    const events = GlobalEvent.instance;
     const before = events.listenerCount(HeroLevelEvent.Updated);
     const reminder = GameRedDotKey.heroUpgrade(heroId);
     const restoreRedDot = RedDotFixture.stubLoad();
     try {
-        RedDotManager.instance.set(reminder, true);
+        GlobalRedDot.instance.set(reminder, true);
         page.onOpen({ heroId });
         await Promise.resolve();
         const dot = page.upgradeReminderAnchor.getChildByName("RedDot");
@@ -929,7 +929,7 @@ async function checkLevelPresentation(): Promise<void> {
         assert(page.upgradeGold.string === "410" && page.upgradeExperience.string === "105", "显示两项累计消耗");
 
         quote = { ...quote, jumpLabel: false, goldEnough: false, levels: 0 };
-        RedDotManager.instance.set(reminder, false);
+        GlobalRedDot.instance.set(reminder, false);
         events.emit(HeroLevelEvent.Updated, {});
         assert(page.upgradeGold.color.g < 255 && page.upgradeLabel.string === "升级" && !dot!.active,
             "费用不足时标红，仍可按旧版点击查看缺项");
@@ -970,7 +970,7 @@ async function checkLevelPresentation(): Promise<void> {
             "关闭在途光效会撤回持有，晚到的帧不重新显示");
     } finally {
         restoreRedDot();
-        RedDotManager.instance.set(reminder, false);
+        GlobalRedDot.instance.set(reminder, false);
         page.onClose();
         level.describe = originalDescribe;
         level.upgrade = originalUpgrade;
@@ -1070,7 +1070,7 @@ async function checkReadonlySkillLifecycle(): Promise<void> {
         closes++;
         page.onClose();
     };
-    const before = EventDispatcher.instance.listenerCount(HeroRosterEvent.Updated);
+    const before = GlobalEvent.instance.listenerCount(HeroRosterEvent.Updated);
     try {
         page.onOpen({ heroId: hero.id, slot: 0 });
         assert(page.title.string.length > 0, "技能窗口读取已同步实例");
@@ -1083,7 +1083,7 @@ async function checkReadonlySkillLifecycle(): Promise<void> {
         page.onOpen({ heroId: hero.id, slot: 0 });
         controller.resetSession();
         assert(closes === 1, "打开状态下数据重置关闭技能窗口");
-        assert(EventDispatcher.instance.listenerCount(HeroRosterEvent.Updated) === before, "技能关闭释放自己的订阅");
+        assert(GlobalEvent.instance.listenerCount(HeroRosterEvent.Updated) === before, "技能关闭释放自己的订阅");
     } finally {
         page.onClose();
         controller.dispose();
@@ -1162,8 +1162,8 @@ async function checkElementBundleRoutes(): Promise<void> {
 
 /** 证明模板显示只按需查询当前主键，既不读取整表，也不保留上次显示副本。 */
 async function checkDirectTemplateLookup(): Promise<void> {
-    const config = await ConfigFixtureUtils.installReal(new GameConfig());
-    const direct = Object.create(config) as GameConfig;
+    const config = await ConfigFixtureUtils.installReal(new ProjectConfigStore());
+    const direct = Object.create(config) as ProjectConfigStore;
     const get = config.getConfig.bind(config);
     let title = "首次模板名称";
     let fallback = false;
@@ -1173,11 +1173,11 @@ async function checkDirectTemplateLookup(): Promise<void> {
     direct.getFile = (() => {
         throw new Error("模板查询不应读取整张配置表");
     }) as typeof direct.getFile;
-    direct.getConfig = ((name: typeof GConfig.HeroType | typeof GConfig.Item, key: number) => {
+    direct.getConfig = ((name: typeof GlobalConfig.HeroType | typeof GlobalConfig.Item, key: number) => {
         assert(key !== undefined, "模板投影必须使用主键，不取整表");
         calls.push({ name, key });
         const row = get(name, key);
-        return row && name === GConfig.HeroType ? {
+        return row && name === GlobalConfig.HeroType ? {
             ...row,
             note: title,
             item_id: omittedIcon ? undefined : fallback ? 0 : (row as any).item_id,
@@ -1190,12 +1190,12 @@ async function checkDirectTemplateLookup(): Promise<void> {
     title = "更新后的模板名称";
     assert(HeroCatalog.find(10101001, direct)?.name === title && first.name === "首次模板名称",
         "再次查询取得当前行，不读页面旧索引；返回值不修改以前的投影");
-    assert(calls.length === 2 && calls.every(call => call.name === GConfig.HeroType && call.key === 10101001),
+    assert(calls.length === 2 && calls.every(call => call.name === GlobalConfig.HeroType && call.key === 10101001),
         "正常头像只查询所需英雄行，不扫描全英雄或物品表");
     fallback = true;
     assert(HeroCatalog.find(10101001, direct)?.icon === "hero/ui/hero-icon_20101001",
         "缺item_id时保留原有同模板物品hero-icon回退");
-    assert(calls[calls.length - 1].name === GConfig.Item && calls[calls.length - 1].key === 10101001,
+    assert(calls[calls.length - 1].name === GlobalConfig.Item && calls[calls.length - 1].key === 10101001,
         "物品回退也只查询目标主键");
     omittedIcon = true;
     omittedElement = true;
@@ -1208,8 +1208,8 @@ async function checkDirectTemplateLookup(): Promise<void> {
 
 /** 按当前英雄配置核对头像，确保名册和出阵共用图标，不保留单独的名册副本。 */
 async function checkSharedHeroPortraitAssets(): Promise<void> {
-    const config = await ConfigFixtureUtils.installReal(new GameConfig());
-    const iconIds = new Set(config.getConfig(GConfig.HeroType).map(row => row.item_id).filter(id => id > 0));
+    const config = await ConfigFixtureUtils.installReal(new ProjectConfigStore());
+    const iconIds = new Set(config.getConfig(GlobalConfig.HeroType).map(row => row.item_id).filter(id => id > 0));
     const dir = join(root, "client/assets/bundles/module/hero/ui");
     for (const id of iconIds) {
         const file = join(dir, `hero-icon_${id}.png`);
@@ -1251,7 +1251,7 @@ async function checkGrowthReminderTabs(): Promise<void> {
         anchor.addComponent(UITransform).setContentSize(28, 28);
         view.growthReminderAnchors.push(anchor);
     }
-    const dots = RedDotManager.instance;
+    const dots = GlobalRedDot.instance;
     const paths = [GameRedDotKey.heroUpgrade(hero.id), GameRedDotKey.heroStar(hero.id),
         GameRedDotKey.heroJewel(hero.id, 2), GameRedDotKey.heroGodEquipment(hero.id, 4)];
     try {

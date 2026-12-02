@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { BattleReplayPlayer } from "../assets/scripts/features/battle/BattleReplayPlayer";
 import { BattleAttackUtils } from "../assets/scripts/features/battle/utils/BattleAttackUtils";
 import { BattleReplayUtils } from "../assets/scripts/features/battle/utils/BattleReplayUtils";
-import { mxzg } from "../assets/scripts/platform/GameProtocol.generated";
+import { mxzg } from "../assets/scripts/game/protocol/GameProtocol.generated";
 
 /** 通过当前 Bundle 配置解析检查用的源文件路径，运行时仍走现有资源池。 */
 const { resolveBundleFile } = require(process.cwd() + "/tools/bundle-paths.cjs");

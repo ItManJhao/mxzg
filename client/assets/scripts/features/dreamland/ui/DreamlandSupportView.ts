@@ -1,14 +1,14 @@
 /** 梦境好友支援窗口。按两个页签展示权威的借用、派遣和自有英雄状态，操作交给 DreamlandController。 */
 import type { DreamlandSupportRow } from "../data/DreamlandViewData";
 import { _decorator, Button, Label, Node, Sprite, SpriteFrame, UITransform } from "cc";
-import { ServerClock } from "../../../core/ServerClock";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
-import type { DreamlandAssistanceData } from "../../../platform/Protocol";
+import { GlobalClock } from "../../../kernel/core/GlobalClock";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
+import type { DreamlandAssistanceData } from "../../../game/protocol/Protocol";
 import { HeroRosterModel } from "../../hero/HeroRosterModel";
 import { HeroRosterEvent } from "../../hero/utils/HeroRosterEvent";
 import { DreamlandController } from "../DreamlandController";
@@ -97,7 +97,7 @@ export class DreamlandSupportView extends BaseView {
     /** 自然日切换时隐藏过期派遣并补读，期间不会以旧版本提交写操作。 */
     private readonly refreshPeriod = (): void => {
         const boundary = DreamlandModel.instance.assistance?.resetAtSeconds;
-        const now = ServerClock.instance.nowSeconds();
+        const now = GlobalClock.instance.nowSeconds();
         if (boundary && now !== null && now >= boundary && this.refreshedBoundary !== boundary) {
             this.refreshedBoundary = boundary;
             this.paint();
@@ -109,7 +109,7 @@ export class DreamlandSupportView extends BaseView {
     private paint(): void {
         const model = DreamlandModel.instance;
         const cached = model.assistance;
-        const now = ServerClock.instance.nowSeconds();
+        const now = GlobalClock.instance.nowSeconds();
         const data = cached && (now === null || now < cached.resetAtSeconds) ? cached : null;
         const controller = DreamlandController.instance;
         const canAct = !!data && data.version === model.snapshot?.state.version && !controller.busy && !controller.awaitingResult;
@@ -171,7 +171,7 @@ export class DreamlandSupportView extends BaseView {
     /** 同日只允许派遣一次，其他行通过通用提示说明，发奖仍由服务器和通用奖励队列处理。 */
     private dispatchHero(data: DreamlandAssistanceData, heroId: string): void {
         if (data.dispatched) {
-            UIManager.instance.toast("今天已经派遣过，请明天再来吧！");
+            GlobalUI.instance.toast("今天已经派遣过，请明天再来吧！");
         } else {
             DreamlandController.instance.actAssistance("DISPATCH_ASSIST", heroId);
         }

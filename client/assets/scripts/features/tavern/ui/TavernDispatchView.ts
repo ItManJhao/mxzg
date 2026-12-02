@@ -3,16 +3,16 @@
  * 派遣草稿由独立英雄窗口持有，刷新和领奖由 Controller 处理。
  */
 import { _decorator, Button, Label, Node, ProgressBar, UITransform } from "cc";
-import { GConfig } from "../../../config/GConfig";
-import { GameConfig } from "../../../config/GameConfig";
-import { DurationUtils } from "../../../core/DurationUtils";
-import { ServerClock } from "../../../core/ServerClock";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { SuperScroll } from "../../../framework/ui/SuperScroll";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import type { TavernDispatchState, TavernDispatchTask } from "../../../platform/Protocol";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalTimeUtils } from "../../../kernel/core/GlobalTimeUtils";
+import { GlobalClock } from "../../../kernel/core/GlobalClock";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import type { TavernDispatchState, TavernDispatchTask } from "../../../game/protocol/Protocol";
 import { BagModel } from "../../bag/BagModel";
 import type { BagFaceData } from "../../bag/data/BagItemData";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
@@ -107,7 +107,7 @@ export class TavernDispatchView extends BaseView {
     /** 每秒更新派遣时间，进入新自然日后按旧截止时间补读一次。 */
     private updateTime = (): void => {
         const state = TavernDispatchModel.instance.snapshot;
-        const now = ServerClock.instance.nowSeconds();
+        const now = GlobalClock.instance.nowSeconds();
         if (state && now !== null && state.resetAt <= now && this.resetReadAt !== state.resetAt
             && !TavernDispatchController.instance.busy) {
             this.resetReadAt = state.resetAt;
@@ -122,7 +122,7 @@ export class TavernDispatchView extends BaseView {
     private render(): void {
         const state = TavernDispatchModel.instance.snapshot;
         const busy = TavernDispatchController.instance.busy;
-        const now = ServerClock.instance.nowSeconds();
+        const now = GlobalClock.instance.nowSeconds();
         const order = { claimable: 0, ready: 1, running: 2 };
         const rows = state ? [...state.tasks].sort((left, right) =>
             order[this.taskStatus(left, now)] - order[this.taskStatus(right, now)]
@@ -141,7 +141,7 @@ export class TavernDispatchView extends BaseView {
         this.pointsProgress!.progress = limit > 0 ? Math.min(1, points / limit) : 0;
         this.refreshTicketLabel!.string = state ? String(this.refreshTickets(state)) : "—";
         this.resetLabel!.string = state && now !== null
-            ? `更新 ${DurationUtils.formatHoursMinutesSeconds(state.resetAt - now)}` : "";
+            ? `更新 ${GlobalTimeUtils.formatHoursMinutesSeconds(state.resetAt - now)}` : "";
     }
 
     /** 用真实开始/结束时刻判定卡片，未同步服务器时钟时暂停领奖。 */
@@ -154,20 +154,20 @@ export class TavernDispatchView extends BaseView {
 
     /** 委托名查策划语言表，奖品和消耗取当前任务快照。 */
     private renderRow(node: Node, task: TavernDispatchTask): void {
-        const now = ServerClock.instance.nowSeconds();
+        const now = GlobalClock.instance.nowSeconds();
         const status = this.taskStatus(task, now);
         const reward = task.rewards[0];
         const face = reward ? BagItemCatalog.face(reward.itemId, reward.quantity) : null;
         const cell = node.getComponent(TavernDispatchCell)!;
         cell.show({
             taskId: task.taskId,
-            title: GameConfig.instance.getConfig(GConfig.Language, 44000 + task.configId)?.value
+            title: ProjectConfigStore.instance.getConfig(GlobalConfig.Language, 44000 + task.configId)?.value
                 || `${task.stars} 星委托`,
             stars: task.stars,
             cost: String(task.pointCost),
             time: status === "running"
-                ? (now === null ? "时间同步中" : DurationUtils.formatHoursMinutesSeconds(task.endsAt - now))
-                : DurationUtils.formatHoursMinutesSeconds(task.durationSeconds),
+                ? (now === null ? "时间同步中" : GlobalTimeUtils.formatHoursMinutesSeconds(task.endsAt - now))
+                : GlobalTimeUtils.formatHoursMinutesSeconds(task.durationSeconds),
             action: status === "ready" ? "派遣" : status === "claimable" ? "领取" : "派遣中",
             state: status,
             reward: face,
@@ -185,26 +185,26 @@ export class TavernDispatchView extends BaseView {
         if (controller.busy || !task) {
             return;
         }
-        const status = this.taskStatus(task, ServerClock.instance.nowSeconds());
+        const status = this.taskStatus(task, GlobalClock.instance.nowSeconds());
         if (status === "claimable") {
             controller.claim(taskId);
         } else if (status === "ready") {
-            void UIManager.instance.openChild(this, TavernDispatchPickerView, { taskId }).catch(() => {
-                // 开窗失败由 UIManager 提示。
+            void GlobalUI.instance.openChild(this, TavernDispatchPickerView, { taskId }).catch(() => {
+                // 开窗失败由 GlobalUI 提示。
             });
         }
     }
 
     /** 在原任务卡上查看这项奖励的只读物品说明。 */
     private inspectReward(face: BagFaceData): void {
-        void UIManager.instance.openChild(this, BagInfoView, { source: "description", face }).catch(() => {
-            // 开窗失败由 UIManager 提示。
+        void GlobalUI.instance.openChild(this, BagInfoView, { source: "description", face }).catch(() => {
+            // 开窗失败由 GlobalUI 提示。
         });
     }
 
     /** 显示已接通的玩法规则，关闭说明后回到原列表位置。 */
     private openRules(): void {
-        void UIManager.instance.openChild(this, RulesView, {
+        void GlobalUI.instance.openChild(this, RulesView, {
             title: "咖啡馆",
             message: [
                 "1. 刷新可获得新委托，品质越高，奖励越丰厚。已派遣的委托会保留。",
@@ -213,7 +213,7 @@ export class TavernDispatchView extends BaseView {
                 "4. 派遣完成后可单独领取，也可在列表底部一键领取。",
             ].join("\n\n"),
         }).catch(() => {
-            // 开窗失败由 UIManager 提示。
+            // 开窗失败由 GlobalUI 提示。
         });
     }
 
@@ -233,20 +233,20 @@ export class TavernDispatchView extends BaseView {
             return;
         }
         const quotedPrice = this.refreshText(state);
-        void UIManager.instance.openChild(this, ConfirmView, {
+        void GlobalUI.instance.openChild(this, ConfirmView, {
             title: "刷新委托",
             message: `确认按「${quotedPrice}」刷新当前委托？`,
             onConfirm: () => {
                 const current = TavernDispatchModel.instance.snapshot;
                 if (!current || this.refreshText(current) !== quotedPrice || current.assetRevision !== state.assetRevision) {
-                    UIManager.instance.toast("刷新费用已变化，请重新确认。");
+                    GlobalUI.instance.toast("刷新费用已变化，请重新确认。");
                     controller.refreshVisible();
                     return;
                 }
                 controller.refreshTasks(state.assetRevision);
             },
         }).catch(() => {
-            // 开窗失败由 UIManager 提示。
+            // 开窗失败由 GlobalUI 提示。
         });
     }
 

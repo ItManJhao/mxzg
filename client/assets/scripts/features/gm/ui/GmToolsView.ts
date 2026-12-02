@@ -3,12 +3,12 @@
  * 预制体管理布局，操作结果统一飘字。关闭后不再展示本次窗口的迟到结果。
  */
 import { _decorator, Button, EditBox, Label } from "cc";
-import { ErrorUtils } from "../../../core/ErrorUtils";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
+import { GlobalErrorUtils } from "../../../kernel/core/GlobalErrorUtils";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
 import { MainChapterModel } from "../../battle/MainChapterModel";
 import type { GmToolsArgs } from "../data/GmViewArgs";
 
@@ -103,7 +103,7 @@ export class GmToolsView extends BaseView<GmToolsArgs> {
         } catch (error) {
             if (this.args === args) {
                 this.message!.string = "服务端 GM 状态暂不可用。";
-                UIManager.instance.toast("GM 状态检查失败：" + ErrorUtils.messageOf(error));
+                GlobalUI.instance.toast("GM 状态检查失败：" + GlobalErrorUtils.messageOf(error));
             }
         }
     }
@@ -119,12 +119,12 @@ export class GmToolsView extends BaseView<GmToolsArgs> {
         try {
             const message = await run();
             if (this.args === args) {
-                UIManager.instance.toast(message);
+                GlobalUI.instance.toast(message);
             }
         } catch (error) {
             enabled = (error as { code?: string } | null)?.code !== "GM_DISABLED";
             if (this.args === args) {
-                UIManager.instance.toast(action + "失败：" + ErrorUtils.messageOf(error));
+                GlobalUI.instance.toast(action + "失败：" + GlobalErrorUtils.messageOf(error));
             }
         } finally {
             if (this.args === args) {

@@ -18,7 +18,7 @@
   "startScene": "9fb72e33-d89f-5156-93fb-f8de2a47f16e",
   "scenes": [
     {
-      "url": "db://assets/scenes/Remake.scene",
+      "url": "db://assets/scenes/MainScene.scene",
       "uuid": "9fb72e33-d89f-5156-93fb-f8de2a47f16e"
     }
   ],

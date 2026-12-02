@@ -4,15 +4,15 @@
  */
 import type { GuildTechnologyArgs } from "../data/GuildViewData";
 import { _decorator, AudioSource, Button, Color, Label, Node, Sprite, SpriteFrame, Tween, tween, UITransform } from "cc";
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig } from "../../../config/GConfig";
-import { AudioPreferences } from "../../../config/AudioPreferences";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { UiKitUtils } from "../../../framework/ui/UiKitUtils";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import type { GuildTechnologyBranch } from "../../../platform/Protocol";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
+import { AudioPreferences } from "../../../game/config/AudioPreferences";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { GlobalUiUtils } from "../../../kernel/framework/ui/GlobalUiUtils";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import type { GuildTechnologyBranch } from "../../../game/protocol/Protocol";
 import type { AccountModel } from "../../account/AccountModel";
 import { BagModel } from "../../bag/BagModel";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
@@ -235,14 +235,14 @@ export class GuildTechnologyView extends BaseView<GuildTechnologyArgs> {
             const needed = costs[index];
             const balance = amounts[index];
             label.string = needed === undefined ? (branch ? "已满级" : "—")
-                : `${UiKitUtils.formatAmount(balance)}/${UiKitUtils.formatAmount(needed)}`;
+                : `${GlobalUiUtils.formatAmount(balance)}/${GlobalUiUtils.formatAmount(needed)}`;
             label.color = needed !== undefined && balance < needed ? INSUFFICIENT : INK;
         });
     }
 
     /** 沿用原属性文案及万分比数值，速度使用整数更新。 */
     private attributeText(node: GuildTechnologyBranch["nodes"][number], amount = node.increment): string {
-        const format = GameConfig.instance.getConfig(GConfig.Language, 2140000 + node.attributeId)?.value;
+        const format = ProjectConfigStore.instance.getConfig(GlobalConfig.Language, 2140000 + node.attributeId)?.value;
         return format?.replace("##p##", String(amount / 100)).replace("%d", String(amount)) ?? "—";
     }
 
@@ -299,9 +299,9 @@ export class GuildTechnologyView extends BaseView<GuildTechnologyArgs> {
             return;
         }
         if (next.blocked) {
-            UIManager.instance.toast(`请先将其他职业科技提升至${next.stage - state.stageGap}级`);
+            GlobalUI.instance.toast(`请先将其他职业科技提升至${next.stage - state.stageGap}级`);
         } else if (this.medals() < next.medals || this.gold() < next.gold) {
-            UIManager.instance.toast("材料不足");
+            GlobalUI.instance.toast("材料不足");
         } else {
             controller.upgrade(branch.profession);
         }
@@ -315,33 +315,33 @@ export class GuildTechnologyView extends BaseView<GuildTechnologyArgs> {
             return;
         }
         if (!branch.step) {
-            UIManager.instance.toast("该职业科技尚未点亮");
+            GlobalUI.instance.toast("该职业科技尚未点亮");
             return;
         }
-        void UIManager.instance.openChild(this, GuildTechnologyResetView, {
+        void GlobalUI.instance.openChild(this, GuildTechnologyResetView, {
             guildId: this.args!.guildId,
             account: this.args!.account,
             profession: branch.profession,
             version: state.version,
-        }).catch(() => { /* UIManager 负责反馈开窗失败。 */ });
+        }).catch(() => { /* GlobalUI 负责反馈开窗失败。 */ });
     }
 
     /** 查看旧职业科技规则，离会时失效且再次入会后恢复原进度。 */
     private openRules(): void {
-        const config = GameConfig.instance;
-        void UIManager.instance.openChild(this, RulesView, {
-            title: config.getConfig(GConfig.Language, 42024)?.value ?? "公会技能",
-            message: config.getConfig(GConfig.Language, 42025)?.value?.replace(/\\n/g, "\n")
+        const config = ProjectConfigStore.instance;
+        void GlobalUI.instance.openChild(this, RulesView, {
+            title: config.getConfig(GlobalConfig.Language, 42024)?.value ?? "公会技能",
+            message: config.getConfig(GlobalConfig.Language, 42025)?.value?.replace(/\\n/g, "\n")
                 ?? "点亮科技可提高对应职业英雄的属性。离会后加成暂时失效，重新加入公会后恢复。",
-        }).catch(() => { /* UIManager 负责反馈开窗失败。 */ });
+        }).catch(() => { /* GlobalUI 负责反馈开窗失败。 */ });
     }
 
     /** 原费用图标打开同源物品说明。 */
     private showItem(itemId: number): void {
-        void UIManager.instance.openChild(this, BagInfoView, {
+        void GlobalUI.instance.openChild(this, BagInfoView, {
             source: "description",
             face: BagItemCatalog.face(itemId, itemId === COST_IDS[0] ? this.medals() : this.gold()),
-        }).catch(() => { /* UIManager 负责反馈开窗失败。 */ });
+        }).catch(() => { /* GlobalUI 负责反馈开窗失败。 */ });
     }
 
     /** 从唯一背包模型读取勋章的实际库存。 */

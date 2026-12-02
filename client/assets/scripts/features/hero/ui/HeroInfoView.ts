@@ -2,16 +2,16 @@
  * 英雄详情页读取名册与背包，显示正式服立绘、培养条件和服务端属性。
  * Prefab 保存培养页签、装备槽和音画挂点。穿脱和培养交给各控制器，关页释放立绘和特效。
  */
-import { ResourceAssetsUtils } from "../../../framework/assets/ResourceAssetsUtils";
-import type { AssetScope } from "../../../framework/assets/ResourceAssetsUtils";
-import { BaseView } from "../../../framework/ui/BaseView";
-import { RedDotBinding } from "../../../framework/ui/RedDotBinding";
-import { RedDotManager } from "../../../framework/ui/RedDotManager";
-import { UILayer } from "../../../framework/ui/UILayer";
-import { UIRegistry } from "../../../framework/ui/UIRegistry";
-import { UIManager } from "../../../framework/ui/UIManager";
-import { UiKitUtils } from "../../../framework/ui/UiKitUtils";
-import { EventDispatcher } from "../../../framework/EventDispatcher";
+import { ResourceAssetsUtils } from "../../../kernel/framework/assets/ResourceAssetsUtils";
+import type { IAssetScope } from "../../../kernel/framework/assets/ResourceAssetsUtils";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { RedDotBinding } from "../../../kernel/framework/ui/RedDotBinding";
+import { GlobalRedDot } from "../../../kernel/framework/ui/GlobalRedDot";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { GlobalUiUtils } from "../../../kernel/framework/ui/GlobalUiUtils";
+import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
 import { HeroRosterEvent } from "../utils/HeroRosterEvent";
 import { HeroRosterModel } from "../HeroRosterModel";
 import { HeroRosterController } from "../HeroRosterController";
@@ -29,16 +29,16 @@ import { HeroGrowthDisplayUtils } from "../utils/HeroGrowthDisplayUtils";
 import { HeroArtifactUtils } from "../utils/HeroArtifactUtils";
 import { HeroPortraitUtils } from "../utils/HeroPortraitUtils";
 import { HeroLevelQuoteUtils } from "../utils/HeroLevelQuoteUtils";
-import { GameAssetPathUtils } from "../../../config/GameAssetPathUtils";
-import { ResManager } from "../../../framework/assets/ResManager";
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import { HeroCatalog } from "../utils/HeroCatalog";
-import { GameConfig } from "../../../config/GameConfig";
-import { GConfig } from "../../../config/GConfig";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
 import { _decorator, AudioSource, Button, Color, Label, Node, Sprite, SpriteFrame, tween, Tween, UIOpacity, UITransform, Vec3 } from "cc";
-import { AudioPreferences } from "../../../config/AudioPreferences";
-import { GameLog } from "../../../core/GameLog";
+import { AudioPreferences } from "../../../game/config/AudioPreferences";
+import { GlobalLog } from "../../../kernel/core/GlobalLog";
 import { BattleSpineService } from "../../battle/ui/BattleSpineService";
-import { ViewportLayoutUtils } from "../../../framework/ui/ViewportLayoutUtils";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
 import { BagModel } from "../../bag/BagModel";
 import { GameRedDotKey } from "../../common/utils/GameRedDotKey";
 import { BagEvent } from "../../bag/utils/BagEvent";
@@ -225,11 +225,11 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
     /** 当前立绘或回退骨骼的形态键，避免资产快照刷掉正在展示的立绘。 */
     private portraitKey = "";
     /** 当前全身立绘的资源范围，翻页或关闭时释放并防止迟到图片覆盖。 */
-    private portraitScope: AssetScope | null = null;
+    private portraitScope: IAssetScope | null = null;
     /** 全身立绘的原版轻微呼吸，切换英雄时停止。 */
     private portraitMotion: Tween<Node> | null = null;
     /** 此次动画的资源持有，关闭或下一轮动画开始时释放。 */
-    private upgradeEffectScope: AssetScope | null = null;
+    private upgradeEffectScope: IAssetScope | null = null;
     /** 已准备的有序升级帧；播放结束后清空。 */
     private upgradeFrames: readonly SpriteFrame[] = [];
     /** 从动画开始累计的显示秒数，保持原淡入时序。 */
@@ -255,11 +255,11 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
         this.growthTab = 0;
         this.backButton?.node.on(Button.EventType.CLICK, this.goBack, this);
         this.upgradeButton?.node.on(Button.EventType.CLICK, this.upgrade, this);
-        EventDispatcher.instance.on(HeroRosterEvent.Updated, this, this.refresh);
-        EventDispatcher.instance.on(HeroLevelEvent.Updated, this, this.onUpgradeChanged);
-        EventDispatcher.instance.on(BagEvent.BagUpdate, this, this.refreshEquipmentActions);
-        EventDispatcher.instance.on(BagEvent.BagUpdate, this, this.refreshArtifactSlots);
-        EventDispatcher.instance.on(HeroEvent.EquipmentUpdated, this, this.onEquipmentChanged);
+        GlobalEvent.instance.on(HeroRosterEvent.Updated, this, this.refresh);
+        GlobalEvent.instance.on(HeroLevelEvent.Updated, this, this.onUpgradeChanged);
+        GlobalEvent.instance.on(BagEvent.BagUpdate, this, this.refreshEquipmentActions);
+        GlobalEvent.instance.on(BagEvent.BagUpdate, this, this.refreshArtifactSlots);
+        GlobalEvent.instance.on(HeroEvent.EquipmentUpdated, this, this.onEquipmentChanged);
         this.listenDetail(this.previousHeroButton, () => this.moveHero(-1));
         this.listenDetail(this.nextHeroButton, () => this.moveHero(1));
         this.listenDetail(this.equipAllButton, () => HeroEquipmentController.instance.changeAll(this.selectedId, true));
@@ -277,10 +277,10 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
                 if (this.closed) {
                     return;
                 }
-                void UIManager.instance.openChild(this, HeroSkillView, { heroId: this.selectedId, slot })
+                void GlobalUI.instance.openChild(this, HeroSkillView, { heroId: this.selectedId, slot })
                     .catch(error => {
-                        if (!this.closed && !UIManager.isOpenCancelled(error) && !UIManager.isFailureReported(error)) {
-                            GameLog.shared.classified("MODULE", "warn", "Hero", "技能详情未能打开：" + String(error));
+                        if (!this.closed && !GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) {
+                            GlobalLog.shared.classified("MODULE", "warn", "Hero", "技能详情未能打开：" + String(error));
                         }
                     });
             };
@@ -323,8 +323,8 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
 
     /** 打开权威属性明细，跟随本页关闭。 */
     private openAttributes(): void {
-        void UIManager.instance.openChild(this, HeroAttributesView, { heroId: this.selectedId })
-            .catch(() => { /* UIManager 报告开窗失败。 */ });
+        void GlobalUI.instance.openChild(this, HeroAttributesView, { heroId: this.selectedId })
+            .catch(() => { /* GlobalUI 报告开窗失败。 */ });
     }
 
     /** 切换已对当前英雄显示的页签，不发请求或修改资产。 */
@@ -341,7 +341,7 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
         const hero = this.currentHero();
         if (hero) {
             const locked = hero.locked;
-            void UIManager.instance.openChild(this, ConfirmView, {
+            void GlobalUI.instance.openChild(this, ConfirmView, {
                 title: "英雄设置",
                 message: locked === undefined ? "锁定状态待同步" : locked ? "当前英雄已锁定" : "锁定后可保护此英雄",
                 confirmText: locked === undefined ? "确定" : locked ? "解锁" : "锁定",
@@ -351,7 +351,7 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
                         HeroRosterController.instance.setLocked(hero.id, !locked);
                     }
                 },
-            }).catch(() => { /* UIManager 报告开窗失败。 */ });
+            }).catch(() => { /* GlobalUI 报告开窗失败。 */ });
         }
     }
 
@@ -364,7 +364,7 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
         const required = HeroGrowthDisplayUtils.forHero(hero).runeLevels[index];
         if (required !== null) {
             const current = index === 0 ? hero.level : hero.star;
-            UIManager.instance.toast(current >= required ? "符文佩戴暂未开放" : `英雄达到 ${required}${index === 0 ? " 级" : " 星"}解锁`);
+            GlobalUI.instance.toast(current >= required ? "符文佩戴暂未开放" : `英雄达到 ${required}${index === 0 ? " 级" : " 星"}解锁`);
         }
     }
 
@@ -442,10 +442,10 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
                 itemId => controller.balance(itemId), roster.heroes));
             this.artifactIcons[index].active = !locked;
             const emptyIcon = GameAssetPathUtils.ui("common", index === 0 ? "artifacts_jiezhi" : "artifacts_xianglian");
-            ResManager.setSprite(this.artifactIcons[index], locked ? null : item ? GameAssetPathUtils.item(item.templateId) : emptyIcon);
-            const rarity = item && GameConfig.instance.getConfig(GConfig.Item, item.templateId)?.rare_mark;
+            GlobalRes.setSprite(this.artifactIcons[index], locked ? null : item ? GameAssetPathUtils.item(item.templateId) : emptyIcon);
+            const rarity = item && ProjectConfigStore.instance.getConfig(GlobalConfig.Item, item.templateId)?.rare_mark;
             this.artifactFrames[index].active = rarity !== undefined;
-            ResManager.setSprite(this.artifactFrames[index], rarity === undefined ? null : `bag/ui/backpack_rare-${rarity}`);
+            GlobalRes.setSprite(this.artifactFrames[index], rarity === undefined ? null : `bag/ui/backpack_rare-${rarity}`);
         });
     }
 
@@ -457,10 +457,10 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
             return;
         }
         if (hero.level < rule.level && !HeroArtifactUtils.active(HeroRosterModel.instance.snapshot.artifacts, hero.id, slot)) {
-            UIManager.instance.toast(`英雄达到 ${rule.level} 级可激活圣器`);
+            GlobalUI.instance.toast(`英雄达到 ${rule.level} 级可激活圣器`);
             return;
         }
-        void UIManager.instance.openChild(this, HeroArtifactView, { heroId: hero.id, slot })
+        void GlobalUI.instance.openChild(this, HeroArtifactView, { heroId: hero.id, slot })
             .catch(() => { /* 框架统一处理开窗失败。 */ });
     }
 
@@ -474,16 +474,16 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
             this.openEquipmentPicker(slot);
             return;
         }
-        void UIManager.instance.openChild(this, EquipmentInfoView, {
+        void GlobalUI.instance.openChild(this, EquipmentInfoView, {
             heroId: this.selectedId, slot, onReplace: () => this.openEquipmentPicker(slot),
-        }).catch(() => { /* UIManager 报告开窗失败。 */ });
+        }).catch(() => { /* GlobalUI 报告开窗失败。 */ });
     }
 
     /** 由空槽或更换入口打开同一部位选择窗。 */
     private openEquipmentPicker(slot: number): void {
         if (!this.closed) {
-            void UIManager.instance.openChild(this, HeroEquipmentPickerView, { heroId: this.selectedId, slot })
-                .catch(() => { /* UIManager 报告开窗失败。 */ });
+            void GlobalUI.instance.openChild(this, HeroEquipmentPickerView, { heroId: this.selectedId, slot })
+                .catch(() => { /* GlobalUI 报告开窗失败。 */ });
         }
     }
 
@@ -494,7 +494,7 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
         }
         const worn = this.currentHero()?.equipment?.items;
         const ready = !!worn && BagModel.instance.snapshot.synced;
-        const dots = RedDotManager.instance;
+        const dots = GlobalRedDot.instance;
         const better = ready && dots.isVisible(GameRedDotKey.heroEquipment(this.selectedId));
         const busy = HeroEquipmentController.instance.busy;
         this.equipmentButtons.forEach(button => { button.interactable = ready && !busy; });
@@ -524,7 +524,7 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
                 source.clip = clip;
                 AudioPreferences.playEffect(source);
             }
-        }).catch(error => GameLog.shared.warnOnce("MODULE", "HeroInfoView", "EQUIP_SOUND", String(error)));
+        }).catch(error => GlobalLog.shared.warnOnce("MODULE", "HeroInfoView", "EQUIP_SOUND", String(error)));
     }
     /** 读取最新实例、服务器属性和当前模板行；不为刷新建立配置索引，实例移除时关闭或返回。 */
     private refresh(): void {
@@ -547,7 +547,7 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
         if (this.elementIcon) {
             this.elementIcon.active = !!elem;
             if (elem) {
-                ResManager.setSprite(this.elementIcon, icons[elem]);
+                GlobalRes.setSprite(this.elementIcon, icons[elem]);
             }
         }
         this.show({ templateId: hero.templateId, name: template?.name || "未知英雄", level: hero.level,
@@ -579,7 +579,7 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
             mark.node.active = stage !== undefined && index < hero.star;
             if (mark.node.active && stage !== undefined) {
                 const art = index < stage ? "hero-info_spr-quality-2" : "hero-info_spr-quality-1";
-                ResManager.setSprite(mark.node, GameAssetPathUtils.ui("hero", art));
+                GlobalRes.setSprite(mark.node, GameAssetPathUtils.ui("hero", art));
             }
         });
     }
@@ -597,7 +597,7 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
             }
             const learned = skill.available && (skill.level ?? 0) > 0;
             const current = () => this.paintVersion === version && this.selectedId === hero.id;
-            ResManager.setSprite(icon, skill.icon || "hero/ui/hero-info_spr-new-9", current);
+            GlobalRes.setSprite(icon, skill.icon || "hero/ui/hero-info_spr-new-9", current);
             if (this.skillNames[index]) {
                 this.skillNames[index].string = skill.name;
             }
@@ -616,15 +616,15 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
 
     /** 显示真实星级、职业、个人战力以及当前名册顺序的翻页状态。 */
     private refreshHeader(hero: OwnedHeroData): void {
-        const config = GameConfig.instance;
-        const occupation = config.getConfig(GConfig.HeroType, hero.templateId)?.occupation;
+        const config = ProjectConfigStore.instance;
+        const occupation = config.getConfig(GlobalConfig.HeroType, hero.templateId)?.occupation;
         if (this.professionLabel) {
-            const job = occupation && config.getConfig(GConfig.Language, 111000 + occupation)?.value;
+            const job = occupation && config.getConfig(GlobalConfig.Language, 111000 + occupation)?.value;
             this.professionLabel.string = job ? `职业：${job}` : "";
         }
         if (this.professionIcon) {
             this.professionIcon.active = !!occupation;
-            ResManager.setSprite(this.professionIcon, occupation ? GameAssetPathUtils.ui("hero", "hero-info_icon-occup-" + occupation) : null);
+            GlobalRes.setSprite(this.professionIcon, occupation ? GameAssetPathUtils.ui("hero", "hero-info_icon-occup-" + occupation) : null);
         }
         this.refreshStars(hero.star);
         if (this.heroPowerLabel) {
@@ -653,7 +653,7 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
         this.heroStars.forEach((star, index) => {
             star.active = index < appearance.count;
             if (star.active) {
-                ResManager.setSprite(star, appearance.frame);
+                GlobalRes.setSprite(star, appearance.frame);
             }
         });
         if (this.heroRankBadge) {
@@ -683,13 +683,13 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
         this.upgradeButton.interactable = ready && !pending;
         this.upgradeLabel.string = pending ? (advancing ? "强化中…" : "升级中…")
             : advancing ? "强化" : quote.jumpLabel ? `升${quote.levels}级` : "升级";
-        this.reminderAt(this.upgradeReminderAnchor)?.setVisible(ready && RedDotManager.instance.isVisible(GameRedDotKey.heroUpgrade(this.selectedId)));
+        this.reminderAt(this.upgradeReminderAnchor)?.setVisible(ready && GlobalRedDot.instance.isVisible(GameRedDotKey.heroUpgrade(this.selectedId)));
         this.upgradeCosts.active = ready;
-        this.upgradeGold.string = UiKitUtils.formatAmount(advancing ? stage.gold : quote.gold);
+        this.upgradeGold.string = GlobalUiUtils.formatAmount(advancing ? stage.gold : quote.gold);
         this.upgradeGold.color = (advancing ? stage.goldEnough : quote.goldEnough) ? Color.WHITE : new Color(255, 0, 0);
-        this.upgradeExperience.string = UiKitUtils.formatAmount(advancing ? stage.stone : quote.heroExp);
+        this.upgradeExperience.string = GlobalUiUtils.formatAmount(advancing ? stage.stone : quote.heroExp);
         this.upgradeExperience.color = (advancing ? stage.stoneEnough : quote.heroExpEnough) ? Color.WHITE : new Color(255, 0, 0);
-        ResManager.setSprite(this.upgradeMaterialIcon, GameAssetPathUtils.item(advancing
+        GlobalRes.setSprite(this.upgradeMaterialIcon, GameAssetPathUtils.item(advancing
             ? HeroLevelQuoteUtils.STAGE_STONE_ITEM_ID : HeroLevelQuoteUtils.EXPERIENCE_ITEM_ID));
         this.upgradeStatus.node.active = !ready;
         this.upgradeStatus.string = stage?.status === "locked" && stage.requiredStar
@@ -712,16 +712,16 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
                 controller.advanceStage(heroId);
                 return;
             }
-            void UIManager.instance.openChild(this, ConfirmView, {
+            void GlobalUI.instance.openChild(this, ConfirmView, {
                 title: "英雄强化",
-                message: `强化至 ${quote.nextStage} 阶\n消耗 ${UiKitUtils.formatAmount(quote.gold)} 金币及 ${quote.stone} 进阶石`,
+                message: `强化至 ${quote.nextStage} 阶\n消耗 ${GlobalUiUtils.formatAmount(quote.gold)} 金币及 ${quote.stone} 进阶石`,
                 confirmText: "强化",
                 onConfirm: () => {
                     if (!this.closed && this.selectedId === heroId) {
                         controller.advanceStage(heroId);
                     }
                 },
-            }).catch(() => { /* UIManager 报告开窗失败。 */ });
+            }).catch(() => { /* GlobalUI 报告开窗失败。 */ });
         }
     }
 
@@ -736,7 +736,7 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
         }
         const advanced = (event.toStage ?? 0) > (event.fromStage ?? 0);
         if (advanced) {
-            UIManager.instance.toast(`强化至 ${event.toStage} 阶`);
+            GlobalUI.instance.toast(`强化至 ${event.toStage} 阶`);
         }
         if (advanced || (event.toLevel ?? 0) > (event.fromLevel ?? 0)) {
             void this.playUpgradeEffect();
@@ -763,7 +763,7 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
         } catch (error) {
             if (this.upgradeEffectScope === scope) {
                 this.stopUpgradeEffect();
-                GameLog.shared.classified("MODULE", "warn", "Hero", "升级光效加载失败：" + String(error));
+                GlobalLog.shared.classified("MODULE", "warn", "Hero", "升级光效加载失败：" + String(error));
             }
         }
     }
@@ -800,7 +800,7 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
         if (!this.equipmentIcons.length) {
             return;
         }
-        const config = GameConfig.instance;
+        const config = ProjectConfigStore.instance;
         const items = hero.equipment ? HeroEquipmentUtils.readHeroEquipment(hero.equipment.items, config) : undefined;
         const empty = [1, 2, 3, 4].map(slot => GameAssetPathUtils.ui("common", "other_spr-equip-" + slot));
         this.equipmentIcons.forEach((icon, index) => {
@@ -810,17 +810,17 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
             let quality = 0;
             let status = items ? "" : "待同步";
             if (item) {
-                const template = config.requireConfig(GConfig.EquipmentType, item.templateId);
-                const itemConfig = config.requireConfig(GConfig.Item, item.templateId);
+                const template = config.requireConfig(GlobalConfig.EquipmentType, item.templateId);
+                const itemConfig = config.requireConfig(GlobalConfig.Item, item.templateId);
                 path = GameAssetPathUtils.equipment(item.templateId) || path;
                 quality = itemConfig.rare_mark || 0;
                 status = "★" + template.star + (item.soulLevel ? " · 附魂" + item.soulLevel : "");
             }
             const current = () => this.paintVersion === version && this.selectedId === hero.id;
-            ResManager.setSprite(icon, [path], current);
+            GlobalRes.setSprite(icon, [path], current);
             if (frame) {
                 frame.active = true;
-                ResManager.setSprite(frame, [GameAssetPathUtils.qualityFrame(quality)], current);
+                GlobalRes.setSprite(frame, [GameAssetPathUtils.qualityFrame(quality)], current);
             }
             if (this.equipmentLabels[index]) {
                 this.equipmentLabels[index].string = status;
@@ -831,7 +831,7 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
     /** 切换或离开英雄时清除上一实例的技能、装备与品质框，并取消它们的在途赋图。 */
     private releaseDetailIcons(): void {
         for (const icon of [...this.skillIcons, ...this.equipmentIcons, ...this.equipmentFrames]) {
-            ResManager.setSprite(icon, null);
+            GlobalRes.setSprite(icon, null);
         }
     }
     /** 返回已有列表，不触发升级、穿戴或扩容。 */
@@ -840,7 +840,7 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
             return;
         }
         // 当前导航只保留主城根页面，详情必须显式打开列表，不能直接调用 back 回主城。
-        void UIManager.instance.openById("hero").catch(error => GameLog.shared.classified("MODULE", "warn", "Hero", "返回英雄列表失败：" + String(error)));
+        void GlobalUI.instance.openById("hero").catch(error => GlobalLog.shared.classified("MODULE", "warn", "Hero", "返回英雄列表失败：" + String(error)));
     }
     /** 关页释放订阅、详情图标、立绘和升级光效，升级确认由控制器继续。 */
     onClose(): void {
@@ -858,7 +858,7 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
 
     /** 清理本次打开绑定的事件、按钮和红点，重复打开不叠加回调。 */
     private clearListeners(): void {
-        EventDispatcher.instance.offTarget(this);
+        GlobalEvent.instance.offTarget(this);
         this.backButton?.node?.off(Button.EventType.CLICK, this.goBack, this);
         this.upgradeButton?.node?.off(Button.EventType.CLICK, this.upgrade, this);
         for (const stop of this.skillStops.splice(0)) {
@@ -888,7 +888,7 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
     private mountPortrait(hero: HeroPortraitData): void {
         const host = this.portrait;
         if (!host) {
-            GameLog.shared.classified("MODULE", "warn", "Hero", "HeroInfoLayer 没有 node_equip");
+            GlobalLog.shared.classified("MODULE", "warn", "Hero", "HeroInfoLayer 没有 node_equip");
             return;
         }
         host.active = true;
@@ -931,7 +931,7 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
                 scope.dispose();
                 this.portraitScope = null;
                 this.mountSpine(host, hero.templateId);
-                GameLog.shared.warnOnce("MODULE", "HeroInfoView", "PORTRAIT:" + art.path, "立绘加载失败：" + String(error));
+                GlobalLog.shared.warnOnce("MODULE", "HeroInfoView", "PORTRAIT:" + art.path, "立绘加载失败：" + String(error));
             }
         });
     }

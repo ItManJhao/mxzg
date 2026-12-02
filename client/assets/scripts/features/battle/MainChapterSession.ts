@@ -3,7 +3,7 @@
  * 页面从这里读取当前角色外观。主线协议统一由控制器处理。
  */
 import type { MainChapterReceipt } from "./data/BattleModelData";
-import { UIManager } from "../../framework/ui/UIManager";
+import { GlobalUI } from "../../kernel/framework/ui/GlobalUI";
 import type { AccountOperations } from "../account/AccountOperations";
 import type { AccountController } from "../account/AccountController";
 import type { RewardBinding } from "../reward/RewardBinding";
@@ -69,7 +69,7 @@ export class MainChapterSession {
                 presentation === "battle" ? "bonuses" : "all", shown,
             );
         }
-        UIManager.instance.toast("历史结算未记录附赠明细，仅展示已保存奖励");
+        GlobalUI.instance.toast("历史结算未记录附赠明细，仅展示已保存奖励");
         return presentation === "reward"
             ? rewards.restoreItems(receipt.battleId, receipt.state.assetRevision, receipt.rewards, shown)
             : "empty";
