@@ -57,6 +57,7 @@ interface PrefabObj {
   _lpos?: { x: number; y: number; z: number };
   _contentSize?: { width: number; height: number };
   _anchorPoint?: { x: number; y: number };
+  _target?: { __id__?: number };
   data?: { __id__?: number };
   node?: { __id__?: number };
 }
@@ -197,6 +198,19 @@ function checkHubPrefab(): void {
     checkRedDotAnchor(data, nodeAt(data, button), x);
   }
   assert(spots.indexOf("spot-main_smith_shop") >= 0, "smith building is bound");
+  const altar = nodeAt(data, comp.spots?.find(ref => nodeName(data, ref) === "spot-main_altar"));
+  const artworkRef = altar._children?.find(ref => nodeName(data, ref) === "BuildingArtwork");
+  const artwork = nodeAt(data, artworkRef);
+  const altarParts = altar._components?.map(ref => data[ref.__id__!]) ?? [];
+  const button = altarParts.find(part => part.__type__ === "cc.Button");
+  const touch = altarParts.find(part => part.__type__ === "cc.UITransform")?._contentSize;
+  const art = artwork._components?.map(ref => data[ref.__id__!])
+    .find(part => part.__type__ === "cc.UITransform")?._contentSize;
+  assert(art?.width === 158 && art.height === 92, "祭坛图标和铭牌沿用原图比例");
+  assert(artwork._lpos?.x === 0 && artwork._lpos.y === 0
+    && touch && art && touch.width >= art.width + 16 && touch.height >= art.height + 16,
+    "祭坛入口热区覆盖整个图标和下方铭牌，四周保留点击余量");
+  assert(button && button._target?.__id__ === artworkRef?.__id__, "祭坛按钮仅缩放美术节点");
   for (const ref of comp.spots || []) {
     assert(parentName(data, ref) === "BuildingEntries", "building is rendered in the entrance layer: " + nodeName(data, ref));
   }

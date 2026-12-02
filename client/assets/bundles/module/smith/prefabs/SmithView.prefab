@@ -10485,8 +10485,8 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 64,
-      "height": 50
+      "width": 81,
+      "height": 24
     },
     "_objFlags": 0,
     "__type__": "cc.UITransform",

@@ -443,6 +443,13 @@ class MainChapterSocketTest {
             var restored = peer.authenticate(token).path("body").path("initial").path("mainChapter");
             assertEquals(2, restored.path("maxCleared").asInt());
             assertFalse(restored.has("pendingBattleId"));
+            // 重鉴权可能跨秒刷新最近在线时间，主线重放只应保留重鉴权后的角色状态。
+            var reauthenticated = jdbc.queryForMap("SELECT * FROM game_role WHERE id=?", role);
+            var expectedAfterAuth = new LinkedHashMap<>(before);
+            var lastActive = (Number) reauthenticated.get("last_active_at_seconds");
+            assertTrue(lastActive.longValue() >= ((Number) before.get("last_active_at_seconds")).longValue());
+            expectedAfterAuth.put("last_active_at_seconds", lastActive);
+            assertEquals(expectedAfterAuth, reauthenticated);
             assertEquals(original.path("body"), peer.request("chapter.challenge", Map.of("requestId", command)).path("body"));
             String battle = original.path("body").path("battleId").asString();
             assertEquals(replay.path("body"), peer.request("chapter.replay", Map.of("battleId", battle)).path("body"));
@@ -452,7 +459,7 @@ class MainChapterSocketTest {
             var retried = peer.request("chapter.challenge", Map.of("requestId", UUID.randomUUID().toString()));
             assertTrue(retried.path("ok").asBoolean(), retried.toString());
             assertNotEquals(battle, retried.path("body").path("battleId").asString());
-            assertEquals(before, jdbc.queryForMap("SELECT * FROM game_role WHERE id=?", role));
+            assertEquals(reauthenticated, jdbc.queryForMap("SELECT * FROM game_role WHERE id=?", role));
             assertEquals(2, jdbc.queryForObject("SELECT COUNT(*) FROM game_main_chapter_battle WHERE role_id=?", Integer.class, role));
             // 此测试验证协议胜利闭环，不验证一级混合队伍胜率；明确强化隔离夹具，避免随机命中造成偶发失败。
             jdbc.update("UPDATE game_hero SET hero_level=100 WHERE role_id=?", role);

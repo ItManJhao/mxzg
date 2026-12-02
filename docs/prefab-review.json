@@ -1,5 +1,404 @@
 [
   {
+    "path": "client/assets/bundles/module/altar/prefabs/AltarConfirmView.prefab",
+    "classes": [
+      "AltarConfirmView"
+    ],
+    "root": {
+      "position": {
+        "__type__": "cc.Vec3",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "__type__": "cc.Vec3",
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "size": {
+        "__type__": "cc.Size",
+        "width": 640,
+        "height": 1280
+      },
+      "anchor": {
+        "__type__": "cc.Vec2",
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "components": {
+      "Widget": 0,
+      "Layout": 0,
+      "Mask": 1,
+      "ScrollView": 0,
+      "Animation": 0,
+      "PrefabInstance": 0
+    },
+    "specialAnchors": [
+      {
+        "node": "Content",
+        "anchor": [
+          0,
+          1
+        ]
+      }
+    ],
+    "scrolls": [],
+    "warnings": [],
+    "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
+    "reviewStatus": "结构检查通过但视觉待验收",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "aaa00dd262c26e78465e42b67c1af0a5bc2f75410d57e719db8e6cf3a1401b49"
+  },
+  {
+    "path": "client/assets/bundles/module/altar/prefabs/AltarHeroCell.prefab",
+    "classes": [
+      "AltarHeroCell"
+    ],
+    "root": {
+      "position": {
+        "__type__": "cc.Vec3",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "__type__": "cc.Vec3",
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "size": {
+        "__type__": "cc.Size",
+        "width": 112,
+        "height": 112
+      },
+      "anchor": {
+        "__type__": "cc.Vec2",
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "components": {
+      "Widget": 0,
+      "Layout": 0,
+      "Mask": 0,
+      "ScrollView": 0,
+      "Animation": 0,
+      "PrefabInstance": 0
+    },
+    "specialAnchors": [],
+    "scrolls": [],
+    "warnings": [],
+    "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
+    "reviewStatus": "依赖所属页面检查的组合资源",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "46265f81c8472e219ceeaa29cb92fe5cb4ed4db75773630a2432449fc957be05"
+  },
+  {
+    "path": "client/assets/bundles/module/altar/prefabs/AltarItemCell.prefab",
+    "classes": [
+      "AltarItemCell"
+    ],
+    "root": {
+      "position": {
+        "__type__": "cc.Vec3",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "__type__": "cc.Vec3",
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "size": {
+        "__type__": "cc.Size",
+        "width": 145,
+        "height": 110
+      },
+      "anchor": {
+        "__type__": "cc.Vec2",
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "components": {
+      "Widget": 0,
+      "Layout": 0,
+      "Mask": 0,
+      "ScrollView": 0,
+      "Animation": 0,
+      "PrefabInstance": 0
+    },
+    "specialAnchors": [],
+    "scrolls": [],
+    "warnings": [],
+    "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
+    "reviewStatus": "依赖所属页面检查的组合资源",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "144b7f3552c9304e00ff97ca9170773aee175b88b6d017d6df1a0ff1a1000a58"
+  },
+  {
+    "path": "client/assets/bundles/module/altar/prefabs/AltarRebornPickerView.prefab",
+    "classes": [
+      "AltarRebornPickerView"
+    ],
+    "root": {
+      "position": {
+        "__type__": "cc.Vec3",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "__type__": "cc.Vec3",
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "size": {
+        "__type__": "cc.Size",
+        "width": 640,
+        "height": 1280
+      },
+      "anchor": {
+        "__type__": "cc.Vec2",
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "components": {
+      "Widget": 0,
+      "Layout": 0,
+      "Mask": 1,
+      "ScrollView": 0,
+      "Animation": 0,
+      "PrefabInstance": 0
+    },
+    "specialAnchors": [
+      {
+        "node": "Content",
+        "anchor": [
+          0,
+          1
+        ]
+      }
+    ],
+    "scrolls": [],
+    "warnings": [],
+    "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
+    "reviewStatus": "结构检查通过但视觉待验收",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "7cb8df880d42f7de751837bd358e2e5699e552ad6ef70ffe21458a6c12be66a0"
+  },
+  {
+    "path": "client/assets/bundles/module/altar/prefabs/AltarShopCell.prefab",
+    "classes": [
+      "AltarShopCell"
+    ],
+    "root": {
+      "position": {
+        "__type__": "cc.Vec3",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "__type__": "cc.Vec3",
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "size": {
+        "__type__": "cc.Size",
+        "width": 174,
+        "height": 188
+      },
+      "anchor": {
+        "__type__": "cc.Vec2",
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "components": {
+      "Widget": 0,
+      "Layout": 0,
+      "Mask": 0,
+      "ScrollView": 0,
+      "Animation": 0,
+      "PrefabInstance": 0
+    },
+    "specialAnchors": [],
+    "scrolls": [],
+    "warnings": [],
+    "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
+    "reviewStatus": "依赖所属页面检查的组合资源",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "c0abedd15a7a48dd9865c72b1cea30b3039b5bcfe66b3e7a741074664fc1b751"
+  },
+  {
+    "path": "client/assets/bundles/module/altar/prefabs/AltarShopView.prefab",
+    "classes": [
+      "AltarShopView"
+    ],
+    "root": {
+      "position": {
+        "__type__": "cc.Vec3",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "__type__": "cc.Vec3",
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "size": {
+        "__type__": "cc.Size",
+        "width": 640,
+        "height": 1280
+      },
+      "anchor": {
+        "__type__": "cc.Vec2",
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "components": {
+      "Widget": 0,
+      "Layout": 0,
+      "Mask": 1,
+      "ScrollView": 0,
+      "Animation": 0,
+      "PrefabInstance": 0
+    },
+    "specialAnchors": [
+      {
+        "node": "Content",
+        "anchor": [
+          0,
+          1
+        ]
+      },
+      {
+        "node": "CurrencyBalance",
+        "anchor": [
+          0,
+          0.5
+        ]
+      }
+    ],
+    "scrolls": [],
+    "warnings": [],
+    "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
+    "reviewStatus": "结构检查通过但视觉待验收",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "fc45ec00a9e0b6f1b70a8041238cd4f8798ef543759d5462e3b1708c0b24ccb6"
+  },
+  {
+    "path": "client/assets/bundles/module/altar/prefabs/AltarSourceGuideView.prefab",
+    "classes": [
+      "AltarSourceGuideView"
+    ],
+    "root": {
+      "position": {
+        "__type__": "cc.Vec3",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "__type__": "cc.Vec3",
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "size": {
+        "__type__": "cc.Size",
+        "width": 640,
+        "height": 1280
+      },
+      "anchor": {
+        "__type__": "cc.Vec2",
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "components": {
+      "Widget": 0,
+      "Layout": 0,
+      "Mask": 0,
+      "ScrollView": 0,
+      "Animation": 0,
+      "PrefabInstance": 0
+    },
+    "specialAnchors": [],
+    "scrolls": [],
+    "warnings": [],
+    "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
+    "reviewStatus": "结构检查通过但视觉待验收",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "faa4eec170381afed20b262e71ca6dc73bc1f8ce0094f899cf728e37d7aa9d3b"
+  },
+  {
+    "path": "client/assets/bundles/module/altar/prefabs/AltarView.prefab",
+    "classes": [
+      "AltarView"
+    ],
+    "root": {
+      "position": {
+        "__type__": "cc.Vec3",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "__type__": "cc.Vec3",
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "size": {
+        "__type__": "cc.Size",
+        "width": 640,
+        "height": 1280
+      },
+      "anchor": {
+        "__type__": "cc.Vec2",
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "components": {
+      "Widget": 0,
+      "Layout": 1,
+      "Mask": 1,
+      "ScrollView": 0,
+      "Animation": 0,
+      "PrefabInstance": 0
+    },
+    "specialAnchors": [
+      {
+        "node": "Content",
+        "anchor": [
+          0,
+          1
+        ]
+      }
+    ],
+    "scrolls": [],
+    "warnings": [],
+    "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
+    "reviewStatus": "结构检查通过但视觉待验收",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "c8626f162a3794e53c8295763e2201ff7f08806e3f9395c36217a7afe066948c"
+  },
+  {
     "path": "client/assets/bundles/module/arena/prefabs/ArenaEntryCell.prefab",
     "classes": [
       "ArenaEntryCell"
@@ -2265,16 +2664,9 @@
     "scrolls": [],
     "warnings": [],
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
-    "reviewStatus": "实际预览通过",
-    "visual": "仅本轮Creator浏览器竖屏预览（设备选项393×852、浏览器1280×720）。移除旧Notice，目录正常，未选技能的播放操作由全局飘字反馈；未逐技能演示。 详见docs/validation/gm-toast-review-20261114.json；不代表真机或新发布包。",
-    "sha256": "27248211cd95f5e4b417e9a2f9fc93f02308545f3b5dad6891ceb6bee74632ed",
-    "acceptance": {
-      "sha256": "27248211cd95f5e4b417e9a2f9fc93f02308545f3b5dad6891ceb6bee74632ed",
-      "date": "2026-11-14",
-      "status": "实际预览通过",
-      "scope": "仅本轮Creator浏览器竖屏预览（设备选项393×852、浏览器1280×720）。移除旧Notice，目录正常，未选技能的播放操作由全局飘字反馈；未逐技能演示。 详见docs/validation/gm-toast-review-20261114.json；不代表真机或新发布包。",
-      "inspector": "未操作Creator原生窗口；非负责人Inspector签收。"
-    }
+    "reviewStatus": "结构检查通过但视觉待验收",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "9e4272a55b487161fd7287f4d27f7d71af38c732b92a661a977e3934c0ad473a"
   },
   {
     "path": "client/assets/bundles/module/blackmarket/prefabs/BlackMarketItemCell.prefab",
@@ -3517,7 +3909,7 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "结构检查通过但视觉待验收",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "d21e4f9429a41b4e3194670ffab31abac423b949e5369d7598a241c15862c677"
+    "sha256": "a9159b2e301a562b5fe87a15a0216dbfc9ccfd041d67f2eab8528456dc426a5c"
   },
   {
     "path": "client/assets/bundles/module/dungeon/prefabs/DungeonHallCardView.prefab",
@@ -3737,16 +4129,9 @@
     "scrolls": [],
     "warnings": [],
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
-    "reviewStatus": "实际预览通过",
-    "visual": "Creator 独立会话核对五类页签独占光效、选中缩放、横幅切换和右侧权威次数；已覆盖 0、1、2 次及打开规则窗后保留当前页签。",
-    "sha256": "1e16d906d8a91c555598591d90d2e1871a53a890d4f179c0cf6c3828d1c8fa2a",
-    "acceptance": {
-      "sha256": "1e16d906d8a91c555598591d90d2e1871a53a890d4f179c0cf6c3828d1c8fa2a",
-      "date": "2026-11-24",
-      "status": "实际预览通过",
-      "scope": "Creator 独立会话核对五类页签独占光效、选中缩放、横幅切换和右侧权威次数；已覆盖 0、1、2 次及打开规则窗后保留当前页签。",
-      "inspector": "393×852 竖屏使用隔离后端和真实鼠标操作，未操作 Creator Inspector。"
-    }
+    "reviewStatus": "结构检查通过但视觉待验收",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "9afc68f028dfb173de670b6bcd470a118dbb455f870c8a74897a6ca893b7ff2f"
   },
   {
     "path": "client/assets/bundles/module/friend/prefabs/FriendCell.prefab",
@@ -3955,16 +4340,9 @@
     "scrolls": [],
     "warnings": [],
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
-    "reviewStatus": "实际预览通过",
-    "visual": "仅本轮Creator浏览器竖屏预览（设备选项393×852、浏览器1280×720）。三关按钮显示、第一关真实阵容只读试战至胜利并返回。 详见docs/validation/gm-toast-review-20261114.json；不代表真机或新发布包。",
-    "sha256": "6a8cc9f5242539ca2b5e2bd9560bbd91f9b1fa33a1ef505d619b89c845b2f616",
-    "acceptance": {
-      "sha256": "6a8cc9f5242539ca2b5e2bd9560bbd91f9b1fa33a1ef505d619b89c845b2f616",
-      "date": "2026-11-14",
-      "status": "实际预览通过",
-      "scope": "仅本轮Creator浏览器竖屏预览（设备选项393×852、浏览器1280×720）。三关按钮显示、第一关真实阵容只读试战至胜利并返回。 详见docs/validation/gm-toast-review-20261114.json；不代表真机或新发布包。",
-      "inspector": "未操作Creator原生窗口；非负责人Inspector签收。"
-    }
+    "reviewStatus": "结构检查通过但视觉待验收",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "7e6dd2940fd6824700c8e3c458ce83d06047924cefdcef35cb2b106cc6479fae"
   },
   {
     "path": "client/assets/bundles/module/gm/prefabs/GmGrantView.prefab",
@@ -4058,21 +4436,9 @@
     "scrolls": [],
     "warnings": [],
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
-    "reviewStatus": "实际预览通过",
-    "visual": "Creator 浏览器独立 H2 角色预览。道具窗选中金币、输入八位数量、发放 1000 万并看到飘字及顶栏到账。见 docs/gm-development.md。",
-    "sha256": "408d5d027967fdbbee71f032942ac4c79bd88d0f9c7dec4065b764e5a8c0e509",
-    "acceptanceFingerprintDifference": {
-      "difference": "仅CRLF/LF差异",
-      "recordedSha256": "8ffb329bf5119a9c15333d6e86f5b92e434df30ca53a5b63665b13649f46be8f",
-      "normalizedLfSha256": "408d5d027967fdbbee71f032942ac4c79bd88d0f9c7dec4065b764e5a8c0e509"
-    },
-    "acceptance": {
-      "sha256": "8ffb329bf5119a9c15333d6e86f5b92e434df30ca53a5b63665b13649f46be8f",
-      "date": "2026-11-19",
-      "status": "实际预览通过",
-      "scope": "Creator 浏览器独立 H2 角色预览。道具窗选中金币、输入八位数量、发放 1000 万并看到飘字及顶栏到账。见 docs/gm-development.md。",
-      "inspector": "本轮核对浏览器预览，负责人 Inspector 检查待安排。"
-    }
+    "reviewStatus": "结构检查通过但视觉待验收",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "e1e89e9a3d9e5625237b85b7ee09294a4249fc3203aac937f3deceb12e9a992f"
   },
   {
     "path": "client/assets/bundles/module/gm/prefabs/GmOptionCellView.prefab",
@@ -4204,16 +4570,9 @@
     "scrolls": [],
     "warnings": [],
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
-    "reviewStatus": "实际预览通过",
-    "visual": "Creator 浏览器独立 H2 角色预览。等级设为 15 后顶栏更新，主线下一挑战设为第 10 关。北京时间可输入设置、查询飘字和恢复，关闭返回 GM 菜单。见 docs/gm-development.md。",
-    "sha256": "61cc10075b428709447d3e549f0ae55173cadb0cfa943f312b9e12938b14ff32",
-    "acceptance": {
-      "sha256": "61cc10075b428709447d3e549f0ae55173cadb0cfa943f312b9e12938b14ff32",
-      "date": "2026-11-19",
-      "status": "实际预览通过",
-      "scope": "Creator 浏览器独立 H2 角色预览。等级设为 15 后顶栏更新，主线下一挑战设为第 10 关。北京时间可输入设置、查询飘字和恢复，关闭返回 GM 菜单。见 docs/gm-development.md。",
-      "inspector": "本轮核对浏览器预览，负责人 Inspector 检查待安排。"
-    }
+    "reviewStatus": "结构检查通过但视觉待验收",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "7df975c4289b7e11a4daf3c98c44ba0dba48fe5ae8c42902fefaaceac11a4bf8"
   },
   {
     "path": "client/assets/bundles/module/gm/prefabs/GmView.prefab",
@@ -4257,16 +4616,9 @@
     "scrolls": [],
     "warnings": [],
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
-    "reviewStatus": "实际预览通过",
-    "visual": "Creator 浏览器独立 H2 角色预览。F9 显示五项入口，角色与时间、道具可打开，关闭子窗返回总菜单，F9 正常关闭菜单和子窗。见 docs/gm-development.md。",
-    "sha256": "d248fb264b250a0884888c3bb1857702a2716d91851afc57b8832f27d8cef3f8",
-    "acceptance": {
-      "sha256": "d248fb264b250a0884888c3bb1857702a2716d91851afc57b8832f27d8cef3f8",
-      "date": "2026-11-19",
-      "status": "实际预览通过",
-      "scope": "Creator 浏览器独立 H2 角色预览。F9 显示五项入口，角色与时间、道具可打开，关闭子窗返回总菜单，F9 正常关闭菜单和子窗。见 docs/gm-development.md。",
-      "inspector": "本轮核对浏览器预览，负责人 Inspector 检查待安排。"
-    }
+    "reviewStatus": "结构检查通过但视觉待验收",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "869e7abbc625ac316bdf3420de17c4fa5411ee89f24bd8362b656172b7262c6e"
   },
   {
     "path": "client/assets/bundles/module/goddess/prefabs/GoddessSelectCell.prefab",
@@ -6249,16 +6601,9 @@
     "scrolls": [],
     "warnings": [],
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
-    "reviewStatus": "实际预览通过",
-    "visual": "393×852 隔离服复核结算胜利、双方三路人数与城池损毁。可进入战况，播放完成后返回地图。",
-    "sha256": "4794c6a992ce7864e58b44c462a333575968bde862ea1a04aa5f8e0bab86614c",
-    "acceptance": {
-      "sha256": "4794c6a992ce7864e58b44c462a333575968bde862ea1a04aa5f8e0bab86614c",
-      "date": "2026-11-30",
-      "status": "实际预览通过",
-      "scope": "393×852 隔离服复核结算胜利、双方三路人数与城池损毁。可进入战况，播放完成后返回地图。",
-      "inspector": "Creator 浏览器隔离服，范围限上述尺寸和操作。"
-    }
+    "reviewStatus": "结构检查通过但视觉待验收",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "75d8f9d0474ceaf94f16ffc74eea8bdb09b3f8527531cfed01f49575c51d0891"
   },
   {
     "path": "client/assets/bundles/module/guild/prefabs/GuildWorldBossDetailsCell.prefab",
@@ -6468,7 +6813,7 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "结构检查通过但视觉待验收",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "63a7bbb4d029a7a16cb4ee27465a089bc300da6b529dd94a302d55ce06fdd5ba"
+    "sha256": "9df789d3ea7bf3833449b2e06b40e04205dabe8f92bd93ae3afc8bf6f51d7217"
   },
   {
     "path": "client/assets/bundles/module/hero/prefabs/FirstSummonView.prefab",
@@ -7373,20 +7718,8 @@
     "warnings": [],
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "结构检查通过但视觉待验收",
-    "visual": "共用红点预制体，专用位置由原尺寸和偏移的布局锚点承载。",
-    "sha256": "77b2560400e2627fafe9fd05e63a3936972ad48254397a55a18837e86becf2bf",
-    "acceptanceFingerprintDifference": {
-      "difference": "仅CRLF/LF差异",
-      "recordedSha256": "f25b733c9822123bd577d09ed9623ed176d26651af35a9efb34d969a26d76995",
-      "normalizedLfSha256": "77b2560400e2627fafe9fd05e63a3936972ad48254397a55a18837e86becf2bf"
-    },
-    "acceptance": {
-      "sha256": "f25b733c9822123bd577d09ed9623ed176d26651af35a9efb34d969a26d76995",
-      "date": "2026-11-23",
-      "status": "结构检查通过但视觉待验收",
-      "scope": "共用红点预制体，专用位置由原尺寸和偏移的布局锚点承载。",
-      "inspector": "未操作Creator Inspector"
-    }
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "9d2b2cd6c45499d2ef3b66bab59fd4d04bb054c040b2145cc357dcacf4520596"
   },
   {
     "path": "client/assets/bundles/module/hero/prefabs/HeroEquipmentPickerRow.prefab",
@@ -8427,16 +8760,9 @@
     "scrolls": [],
     "warnings": [],
     "decision": "已按 Bag 挂载约定修正根位置或静态遮罩；子节点锚点保留",
-    "reviewStatus": "实际预览通过",
-    "visual": "本次视觉验收覆盖进化图鉴入口。名册页签隐藏按钮，图鉴页签的按钮与列表底框留有间距，点击打开进化目录。翼徽微调仍待专项复验。",
-    "sha256": "c8343fe7b3c60b5841e7e4f87841f087b2c1883040c7c736aebce7b8ea3ef0a3",
-    "acceptance": {
-      "sha256": "c8343fe7b3c60b5841e7e4f87841f087b2c1883040c7c736aebce7b8ea3ef0a3",
-      "date": "2026-11-27",
-      "status": "实际预览通过",
-      "scope": "本次视觉验收覆盖进化图鉴入口。名册页签隐藏按钮，图鉴页签的按钮与列表底框留有间距，点击打开进化目录。翼徽微调仍待专项复验。",
-      "inspector": "Creator iPhone 14 Pro 竖屏预设与隔离角色实际点击。"
-    }
+    "reviewStatus": "结构检查通过但视觉待验收",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "27e0b7cda9c8a5f911e9f33f856bece15d8e524fd462a647f4872d208e76e589"
   },
   {
     "path": "client/assets/bundles/module/hero/prefabs/HeroSkillView.prefab",
@@ -8807,21 +9133,9 @@
     "scrolls": [],
     "warnings": [],
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
-    "reviewStatus": "实际预览通过",
-    "visual": "隐藏挡在左下英雄推荐上方的重复主线图标；主线入口仍由底栏战斗按钮提供，地图、特效和其他建筑位置不变。",
-    "sha256": "b591212d8a3cbb669e573fdf7f3247b8e63889bb0ad13e40f621fc036ba43fc6",
-    "acceptanceFingerprintDifference": {
-      "difference": "仅CRLF/LF差异",
-      "recordedSha256": "c0ec7d6d876592f6ad11c22a4a01b57d02e9ff813fdc27e7a67077168bd75883",
-      "normalizedLfSha256": "b591212d8a3cbb669e573fdf7f3247b8e63889bb0ad13e40f621fc036ba43fc6"
-    },
-    "acceptance": {
-      "sha256": "c0ec7d6d876592f6ad11c22a4a01b57d02e9ff813fdc27e7a67077168bd75883",
-      "date": "2026-11-24",
-      "status": "实际预览通过",
-      "scope": "隐藏挡在左下英雄推荐上方的重复主线图标；主线入口仍由底栏战斗按钮提供，地图、特效和其他建筑位置不变。",
-      "inspector": "Creator 竖屏核对重复图标不再显示，实际点击底栏战斗打开主线并返回。地图手势仍通过专项检查。"
-    }
+    "reviewStatus": "结构检查通过但视觉待验收",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "b5e5bd7af6add16f354b4a95a574e0151efe339c18d013f208bfa9c61aff6016"
   },
   {
     "path": "client/assets/bundles/module/home/prefabs/HomeView.prefab",
@@ -9657,21 +9971,9 @@
     "scrolls": [],
     "warnings": [],
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
-    "reviewStatus": "实际预览通过",
-    "visual": "Creator 独立 H2 本机预览，角色 1 级从主城进入市场，旧看板、六件货架、金币万位缩写、免费和付费刷新、冷重登与返回均通过。截图 client/temp/project-checks/market-shelf.png。",
-    "sha256": "2b09f43cd9c4b794e57226d99c43dd446bc5d7be7db2f80a4dbbfd35ab6f3072",
-    "acceptanceFingerprintDifference": {
-      "difference": "仅CRLF/LF差异",
-      "recordedSha256": "c70771c8b32a1e64c9ab43415e08036f9451d927c33619dbab7bb488ab6f910e",
-      "normalizedLfSha256": "2b09f43cd9c4b794e57226d99c43dd446bc5d7be7db2f80a4dbbfd35ab6f3072"
-    },
-    "acceptance": {
-      "sha256": "c70771c8b32a1e64c9ab43415e08036f9451d927c33619dbab7bb488ab6f910e",
-      "date": "2026-11-19",
-      "status": "实际预览通过",
-      "scope": "Creator 独立 H2 本机预览，角色 1 级从主城进入市场，旧看板、六件货架、金币万位缩写、免费和付费刷新、冷重登与返回均通过。截图 client/temp/project-checks/market-shelf.png。",
-      "inspector": "Creator 浏览器真实交互与序列化绑定检查。"
-    }
+    "reviewStatus": "结构检查通过但视觉待验收",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "cd282f04134722ca9367d02a45181f27e8ee494f0bc5078f57ebf435dcc896de"
   },
   {
     "path": "client/assets/bundles/module/quest/prefabs/QuestCompletionView.prefab",
@@ -10083,7 +10385,7 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "结构检查通过但视觉待验收",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "73a48a953e1057c01971b0196c363fc38a2af73ad82a3d3e7d3403bc64fe18e5"
+    "sha256": "48356e82afd545a9a49611143eedebaf71710ab8e1757c87034142685a245ac2"
   },
   {
     "path": "client/assets/bundles/module/ranking/prefabs/RankingBoardCell.prefab",
@@ -10810,16 +11112,9 @@
     "scrolls": [],
     "warnings": [],
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
-    "reviewStatus": "实际预览通过",
-    "visual": "独立角色进入个人空间，在金色挂牌的多个位置点击。第 9 次仍显示个人空间，第 10 次打开开发 GM 并读到启用状态。",
-    "sha256": "d99682f1a6609231f21f60e4ec9616898c0293f6090b32e91cf6023724ee9842",
-    "acceptance": {
-      "sha256": "d99682f1a6609231f21f60e4ec9616898c0293f6090b32e91cf6023724ee9842",
-      "date": "2026-11-26",
-      "status": "实际预览通过",
-      "scope": "独立角色进入个人空间，在金色挂牌的多个位置点击。第 9 次仍显示个人空间，第 10 次打开开发 GM 并读到启用状态。",
-      "inspector": "手机 H5 构建包在本机浏览器以 360×720 竖屏画面连接隔离 H2，使用坐标点击验收。"
-    }
+    "reviewStatus": "结构检查通过但视觉待验收",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "4db5e907d2cafcd23e85a71c0315fa108c6f1332002a67f4aac0ccb48eb73db6"
   },
   {
     "path": "client/assets/bundles/module/role/prefabs/RoleRenameView.prefab",
@@ -11589,7 +11884,7 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "结构检查通过但视觉待验收",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "4df59738133c15b2da3e844a3c44ba62a7ab5c9373aa68a9d68e6144ce708d63"
+    "sha256": "11f6231649427ca0fd47501d72b3a471e5b1987a74674d7cb066569730d056e0"
   },
   {
     "path": "client/assets/bundles/module/tavern/prefabs/TavernDispatchCell.prefab",
@@ -12033,7 +12328,7 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "结构检查通过但视觉待验收",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "14c5787db01436edf67dae8e6517765ce4477c586fa48fcb7ea29148dd40b77e"
+    "sha256": "9d6041cbf2c222912f574a04e0b6ed7cdf1e921e4ce8108aedb4eeeb132ec7c6"
   },
   {
     "path": "client/assets/bundles/module/trial/prefabs/TrialDifficultyView.prefab",
@@ -12386,7 +12681,7 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "结构检查通过但视觉待验收",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "9621ecd45da5b65459da32ec7e4ae6a09dd2bb9908b40a08a4b6d3b3e1e1fd46"
+    "sha256": "89158e2838c33513401a17fc4b25af8e58c6543405b871c9474f24b6a5f2505c"
   },
   {
     "path": "client/assets/bundles/module/vip/prefabs/VipBenefitCell.prefab",
@@ -12617,15 +12912,8 @@
     "scrolls": [],
     "warnings": [],
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
-    "reviewStatus": "实际预览通过",
-    "visual": "按日服重排女神解锁绶带、模型、技能图、特权入口及本档任务区。羁绊养成只保留入口外观和未开放提示。",
-    "sha256": "7462b4e652c495c815fe94fe24859145380f17fd644dee30be9bff3056a798e1",
-    "acceptance": {
-      "sha256": "7462b4e652c495c815fe94fe24859145380f17fd644dee30be9bff3056a798e1",
-      "date": "2026-11-24",
-      "status": "实际预览通过",
-      "scope": "按日服重排女神解锁绶带、模型、技能图、特权入口及本档任务区。羁绊养成只保留入口外观和未开放提示。",
-      "inspector": "Creator 393×852 独立浏览器检查 VIP1／VIP6 女神切换、VIP0 不变、特权弹窗和任务进度 0/4→1/4；未验收发布包。"
-    }
+    "reviewStatus": "结构检查通过但视觉待验收",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "eb294ed365fbde089f55924089fcf06edfdf6d1a570ce37a054603f58aec585b"
   }
 ]

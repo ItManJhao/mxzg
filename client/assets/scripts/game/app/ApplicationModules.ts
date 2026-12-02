@@ -16,6 +16,7 @@ import { GuildTechnologyController } from "../../features/guild/GuildTechnologyC
 import { TrialShopController } from "../../features/trial/TrialShopController";
 import { TavernDispatchController } from "../../features/tavern/TavernDispatchController";
 import { BagController } from "../../features/bag/BagController";
+import { AltarController } from "../../features/altar/AltarController";
 import { BlackMarketController } from "../../features/blackmarket/BlackMarketController";
 import { DailyDungeonController } from "../../features/dungeon/DailyDungeonController";
 import { GuildController } from "../../features/guild/GuildController";
@@ -174,6 +175,7 @@ export class ApplicationModules {
             return;
         }
         this.rewards.controller.observeRevision(this.assets.acceptedRevision);
+        AltarController.instance.observeAssets(this.assets.acceptedRevision);
         GuildTechnologyController.instance.observeAssets(this.assets.acceptedRevision);
         GuildDungeonController.instance.observeAssets(this.assets.acceptedRevision);
         const guildChanged = previousGuild !== this.accountModel.snapshot.role?.guildName;
@@ -194,6 +196,7 @@ export class ApplicationModules {
         if (authenticated) {
             MarketController.instance.reloadVisible();
             BlackMarketController.instance.reloadVisible();
+            AltarController.instance.reloadVisible();
             SmithController.instance.resume();
             QuestController.instance.refresh();
             RankingController.instance.refreshVisible();

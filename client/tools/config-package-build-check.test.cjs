@@ -5,6 +5,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { transformSync } = require('esbuild');
 const { buildConfigPackage } = require('../../tools/generate_config_package.cjs');
 const { checkConfigPackageBuild } = require('./config-package-build-check.cjs');
 
@@ -62,7 +63,7 @@ function createConfigBuildFixture(directory, { packed = false } = {}) {
     write(binary, source.bytes);
     write(path.join(directory, 'src/chunks/config-fixture.js'),
         'System.register("chunks:///_virtual/ConfigZip.generated.ts", [], function () { return {}; });\n'
-        + 'System.register("chunks:///_virtual/ConfigPackageUtils.ts", ["./ConfigZip.generated.ts"], function () { return {}; });');
+        + 'System.register("chunks:///_virtual/ProjectConfigStore.ts", ["./ConfigZip.generated.ts"], function () { return {}; });');
     const settingsFile = path.join(directory, 'src/settings.json');
     const settings = fs.existsSync(settingsFile) ? JSON.parse(fs.readFileSync(settingsFile, 'utf8')) : { assets: {} };
     settings.scripting = { scriptPackages: ['../src/chunks/config-fixture.js'] };
@@ -92,6 +93,13 @@ function scenario(run, options) {
 
 /** 检查真实源投影、唯一bin、pack元数据与全部输出Bundle中的反例。 */
 function main() {
+    const generatedImport = /^[ \t]*import\b\s*(?:[^"';]+?\bfrom\s+)?["'](?:[^"']*\/)?ConfigZip\.generated(?:\.ts)?["']/m;
+    const readSource = file => fs.readFileSync(path.join(ROOT, 'client/assets/scripts', file), 'utf8');
+    const storeRuntime = transformSync(readSource('game/config/ProjectConfigStore.ts'), { loader: 'ts', format: 'esm' }).code;
+    const kernel = readSource('kernel/config/ConfigPackageUtils.ts').replace(/\/\*[\s\S]*?\*\//g, '');
+    assert.match(storeRuntime, generatedImport, '项目配置仓库必须在运行时从生成模块装配解码器');
+    assert.doesNotMatch(kernel, generatedImport, '内核配置工具必须由项目注入解码器');
+
     fs.mkdirSync(BUILD_ROOT, { recursive: true });
     for (const packed of [false, true]) {
         scenario((directory, fixture) => {
@@ -159,14 +167,15 @@ function main() {
     scenario(directory => {
         write(path.join(directory, 'src/chunks/config-fixture.js'),
             'System.register("chunks:///_virtual/ConfigZip.generated.ts", [], function () { return {}; });\n'
-            + 'System.register("chunks:///_virtual/ConfigPackageUtils.ts", ["./old.js"], function () { return {}; });');
+            + 'System.register("chunks:///_virtual/ConfigPackageUtils.ts", ["./ConfigZip.generated.ts"], function () { return {}; });\n'
+            + 'System.register("chunks:///_virtual/ProjectConfigStore.ts", ["./old.js"], function () { return {}; });');
         assert.throws(() => checkConfigPackageBuild(directory), /调用者未依赖/);
     });
     scenario(directory => {
         fs.appendFileSync(path.join(directory, 'src/chunks/config-fixture.js'), 'throw new Error("Unexpected export statement in CJS module");');
         assert.throws(() => checkConfigPackageBuild(directory), /错误占位/);
     });
-    console.log('配置包发布产物专项通过：真实源版本/UUID/两种import、只读、跨Bundle散表/引用/落盘、损坏/重复bin、启动混版、类型/路径及解码器静态证据边界。');
+    console.log('配置包发布产物专项通过：真实源版本/UUID/两种import、只读、跨Bundle散表/引用/落盘、损坏/重复bin、启动混版、类型/路径及解码器源码依赖和静态登记。');
 }
 
 module.exports = { createConfigBuildFixture };

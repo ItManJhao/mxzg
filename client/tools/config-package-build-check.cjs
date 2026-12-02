@@ -191,8 +191,8 @@ function checkConfigPackageBuild(buildDirectory, { projectRoot = ROOT } = {}) {
     const scriptCode = scriptFiles.map(file => fs.readFileSync(file, 'utf8')).join('\n');
     assert(/System\.register\(["'][^"']*ConfigZip\.generated\.ts["']/.test(scriptCode),
         '启动脚本包未包含生成解码器的模块登记');
-    const consumer = scriptCode.match(/System\.register\(["'][^"']*ConfigPackageUtils\.ts["'],\s*(\[[^\]]*\])/);
-    assert(consumer && consumer[1].includes('ConfigZip.generated.ts'), '发布解码调用者未依赖生成模块');
+    const consumer = scriptCode.match(/System\.register\(["'](?:[^"']*\/)?ProjectConfigStore\.ts["'],\s*(\[[^\]]*\])/);
+    assert(consumer && /["'](?:[^"']*\/)?ConfigZip\.generated\.ts["']/.test(consumer[1]), '发布解码调用者未依赖生成模块');
     assert(!scriptCode.includes('Unexpected export statement in CJS module')
         && !/找不到模块[^\n]{0,100}ConfigZip/.test(scriptCode), '发布脚本包含已知解压模块错误占位');
     return {

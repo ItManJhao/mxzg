@@ -282,7 +282,7 @@ export class CityHubView extends BaseView<CityHubOpenArgs> {
                 continue;
             }
             node.setScale(spot.scale, spot.scale, 1);
-            const sprite = node.getComponent(Sprite);
+            const sprite = node.getComponent(Sprite) ?? node.getChildByName("BuildingArtwork")?.getComponent(Sprite) ?? null;
             if (sprite) {
                 sprite.sizeMode = Sprite.SizeMode.CUSTOM;
                 sprite.color = OPEN_COLOR;

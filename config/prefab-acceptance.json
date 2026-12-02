@@ -93,13 +93,6 @@
       "scope": "Creator iPhone 14 Pro 隔离服实际通关第 7 关，胜利窗关闭后核对三项每分钟新旧收益和底栏。",
       "inspector": "浏览器预览复验正常挑战与结算；先前任务入口的单独验收见 supersededEntries。"
     },
-    "client/assets/bundles/module/battle/prefabs/SkillAuditView.prefab": {
-      "sha256": "27248211cd95f5e4b417e9a2f9fc93f02308545f3b5dad6891ceb6bee74632ed",
-      "date": "2026-11-14",
-      "status": "实际预览通过",
-      "scope": "仅本轮Creator浏览器竖屏预览（设备选项393×852、浏览器1280×720）。移除旧Notice，目录正常，未选技能的播放操作由全局飘字反馈；未逐技能演示。 详见docs/validation/gm-toast-review-20261114.json；不代表真机或新发布包。",
-      "inspector": "未操作Creator原生窗口；非负责人Inspector签收。"
-    },
     "client/assets/bundles/module/bootstrap/prefabs/LoadingLayer.prefab": {
       "sha256": "aa7e7d4d239c76cec2df2c7bf9836b671f0387c131c97889d4e1beb2c4bc9096",
       "date": "2026-11-02",
@@ -148,34 +141,6 @@
       "status": "结构检查通过但视觉待验收",
       "scope": "共用红点预制体，专用位置由原尺寸和偏移的布局锚点承载。",
       "inspector": "未操作Creator Inspector"
-    },
-    "client/assets/bundles/module/gm/prefabs/GmBattleView.prefab": {
-      "sha256": "6a8cc9f5242539ca2b5e2bd9560bbd91f9b1fa33a1ef505d619b89c845b2f616",
-      "date": "2026-11-14",
-      "status": "实际预览通过",
-      "scope": "仅本轮Creator浏览器竖屏预览（设备选项393×852、浏览器1280×720）。三关按钮显示、第一关真实阵容只读试战至胜利并返回。 详见docs/validation/gm-toast-review-20261114.json；不代表真机或新发布包。",
-      "inspector": "未操作Creator原生窗口；非负责人Inspector签收。"
-    },
-    "client/assets/bundles/module/gm/prefabs/GmGrantView.prefab": {
-      "sha256": "8ffb329bf5119a9c15333d6e86f5b92e434df30ca53a5b63665b13649f46be8f",
-      "date": "2026-11-19",
-      "status": "实际预览通过",
-      "scope": "Creator 浏览器独立 H2 角色预览。道具窗选中金币、输入八位数量、发放 1000 万并看到飘字及顶栏到账。见 docs/gm-development.md。",
-      "inspector": "本轮核对浏览器预览，负责人 Inspector 检查待安排。"
-    },
-    "client/assets/bundles/module/gm/prefabs/GmToolsView.prefab": {
-      "sha256": "61cc10075b428709447d3e549f0ae55173cadb0cfa943f312b9e12938b14ff32",
-      "date": "2026-11-19",
-      "status": "实际预览通过",
-      "scope": "Creator 浏览器独立 H2 角色预览。等级设为 15 后顶栏更新，主线下一挑战设为第 10 关。北京时间可输入设置、查询飘字和恢复，关闭返回 GM 菜单。见 docs/gm-development.md。",
-      "inspector": "本轮核对浏览器预览，负责人 Inspector 检查待安排。"
-    },
-    "client/assets/bundles/module/gm/prefabs/GmView.prefab": {
-      "sha256": "d248fb264b250a0884888c3bb1857702a2716d91851afc57b8832f27d8cef3f8",
-      "date": "2026-11-19",
-      "status": "实际预览通过",
-      "scope": "Creator 浏览器独立 H2 角色预览。F9 显示五项入口，角色与时间、道具可打开，关闭子窗返回总菜单，F9 正常关闭菜单和子窗。见 docs/gm-development.md。",
-      "inspector": "本轮核对浏览器预览，负责人 Inspector 检查待安排。"
     },
     "client/assets/bundles/module/guild/prefabs/GuildCreateView.prefab": {
       "sha256": "3961ec10eef9f650c8aae8cb7e52a92afac039d920d539de1adac77bab09e7a4",
@@ -282,13 +247,6 @@
       "scope": "共用红点预制体，专用位置由原尺寸和偏移的布局锚点承载。",
       "inspector": "未操作Creator Inspector"
     },
-    "client/assets/bundles/module/hero/prefabs/HeroCreationView.prefab": {
-      "sha256": "f25b733c9822123bd577d09ed9623ed176d26651af35a9efb34d969a26d76995",
-      "date": "2026-11-23",
-      "status": "结构检查通过但视觉待验收",
-      "scope": "共用红点预制体，专用位置由原尺寸和偏移的布局锚点承载。",
-      "inspector": "未操作Creator Inspector"
-    },
     "client/assets/bundles/module/hero/prefabs/HeroEquipmentPickerRow.prefab": {
       "sha256": "4003f2e922d79462e783bae578afad4aca103d1c49a19f011c507ad7af4649ea",
       "date": "2026-11-19",
@@ -316,13 +274,6 @@
       "status": "结构检查通过但视觉待验收",
       "scope": "Creator 已导入该指纹。结构、脚本字段、资源引用、英雄详情与装备专项通过，最新布局和翻页按钮待实画复验。",
       "inspector": "保留此版本的 Creator 序列化数据，上一版实际预览证据见 supersededEntries。"
-    },
-    "client/assets/bundles/module/hero/prefabs/HeroListView.prefab": {
-      "sha256": "c8343fe7b3c60b5841e7e4f87841f087b2c1883040c7c736aebce7b8ea3ef0a3",
-      "date": "2026-11-27",
-      "status": "实际预览通过",
-      "scope": "本次视觉验收覆盖进化图鉴入口。名册页签隐藏按钮，图鉴页签的按钮与列表底框留有间距，点击打开进化目录。翼徽微调仍待专项复验。",
-      "inspector": "Creator iPhone 14 Pro 竖屏预设与隔离角色实际点击。"
     },
     "client/assets/bundles/module/hero/prefabs/HeroSkillView.prefab": {
       "sha256": "f69af1436e0ba75da28c8a4dddcc671e3775236c50c279068ebb91866ceceacd",
@@ -352,13 +303,6 @@
       "scope": "Creator 393×852 竖屏复验活动日主城公会战图标及编队时段倒计时。点击从主城进入地图，休赛时图标隐藏。",
       "inspector": "Creator 浏览器隔离服，范围限主城公会战活动入口。"
     },
-    "client/assets/bundles/module/home/prefabs/CityHubView.prefab": {
-      "sha256": "c0ec7d6d876592f6ad11c22a4a01b57d02e9ff813fdc27e7a67077168bd75883",
-      "date": "2026-11-24",
-      "status": "实际预览通过",
-      "scope": "隐藏挡在左下英雄推荐上方的重复主线图标；主线入口仍由底栏战斗按钮提供，地图、特效和其他建筑位置不变。",
-      "inspector": "Creator 竖屏核对重复图标不再显示，实际点击底栏战斗打开主线并返回。地图手势仍通过专项检查。"
-    },
     "client/assets/bundles/module/home/prefabs/HomeView.prefab": {
       "sha256": "a519a0b81a21c0ccdd0c7a0f0a2366dacef2316f34326726abcc24f9d4be978f",
       "date": "2026-11-14",
@@ -372,13 +316,6 @@
       "status": "实际预览通过",
       "scope": "Creator 本机 393×852 竖屏。五页签在同一窗切换、头像更换、框激活后佩戴、图鉴预览及更换、贵重标记进度及开关、称号美术与条件。详见 docs/role-data-contract.md。",
       "inspector": "脚本绑定及 Creator 浏览器检查，范围为本机独立测试环境。"
-    },
-    "client/assets/bundles/module/role/prefabs/RoleProfileView.prefab": {
-      "sha256": "d99682f1a6609231f21f60e4ec9616898c0293f6090b32e91cf6023724ee9842",
-      "date": "2026-11-26",
-      "status": "实际预览通过",
-      "scope": "独立角色进入个人空间，在金色挂牌的多个位置点击。第 9 次仍显示个人空间，第 10 次打开开发 GM 并读到启用状态。",
-      "inspector": "手机 H5 构建包在本机浏览器以 360×720 竖屏画面连接隔离 H2，使用坐标点击验收。"
     },
     "client/assets/bundles/module/role/prefabs/RoleRenameView.prefab": {
       "sha256": "7f19d8f1f9d6270b90ac7314694162ea555fe048068403fdd40722e7bd4bb2fc",
@@ -422,13 +359,6 @@
       "scope": "Creator 本机检查货架物品图标、10万与25万的原报价、原折扣和售罄灰态；物品说明、购买及到账由独立 H2 验证。",
       "inspector": "Creator 浏览器真实交互与序列化绑定检查。"
     },
-    "client/assets/bundles/module/market/prefabs/MarketView.prefab": {
-      "sha256": "c70771c8b32a1e64c9ab43415e08036f9451d927c33619dbab7bb488ab6f910e",
-      "date": "2026-11-19",
-      "status": "实际预览通过",
-      "scope": "Creator 独立 H2 本机预览，角色 1 级从主城进入市场，旧看板、六件货架、金币万位缩写、免费和付费刷新、冷重登与返回均通过。截图 client/temp/project-checks/market-shelf.png。",
-      "inspector": "Creator 浏览器真实交互与序列化绑定检查。"
-    },
     "client/assets/bundles/module/vip/prefabs/VipBenefitCell.prefab": {
       "sha256": "b028467cf2070802f39b4855e372b146093b013b1b8978b01dc6b04eee1a4b10",
       "date": "2026-11-24",
@@ -449,20 +379,6 @@
       "status": "实际预览通过",
       "scope": "任务条件保留原配置的绿色高亮，奖励图和数值在左、领取按钮及公共红点在右。",
       "inspector": "Creator 393×852 独立浏览器检查 VIP0 两列四卡、四个领取红点、20 钻奖励文字和真实领取后的进度。"
-    },
-    "client/assets/bundles/module/vip/prefabs/VipView.prefab": {
-      "sha256": "7462b4e652c495c815fe94fe24859145380f17fd644dee30be9bff3056a798e1",
-      "date": "2026-11-24",
-      "status": "实际预览通过",
-      "scope": "按日服重排女神解锁绶带、模型、技能图、特权入口及本档任务区。羁绊养成只保留入口外观和未开放提示。",
-      "inspector": "Creator 393×852 独立浏览器检查 VIP1／VIP6 女神切换、VIP0 不变、特权弹窗和任务进度 0/4→1/4；未验收发布包。"
-    },
-    "client/assets/bundles/module/dungeon/prefabs/GoldDungeonView.prefab": {
-      "sha256": "1e16d906d8a91c555598591d90d2e1871a53a890d4f179c0cf6c3828d1c8fa2a",
-      "date": "2026-11-24",
-      "status": "实际预览通过",
-      "scope": "Creator 独立会话核对五类页签独占光效、选中缩放、横幅切换和右侧权威次数；已覆盖 0、1、2 次及打开规则窗后保留当前页签。",
-      "inspector": "393×852 竖屏使用隔离后端和真实鼠标操作，未操作 Creator Inspector。"
     },
     "client/assets/bundles/module/common/prefabs/RulesView.prefab": {
       "sha256": "b9f2ee1d8e89b6066955cba3cea26745701b66400f10a701f09c154484efe662",
@@ -512,13 +428,6 @@
       "status": "实际预览通过",
       "scope": "Creator 393×852 竖屏复验公会大厅中的公会战卡片，休赛时仍可进入并查看规则。",
       "inspector": "Creator 浏览器隔离服，范围限公会战大厅入口。"
-    },
-    "client/assets/bundles/module/guild/prefabs/GuildWarView.prefab": {
-      "sha256": "4794c6a992ce7864e58b44c462a333575968bde862ea1a04aa5f8e0bab86614c",
-      "date": "2026-11-30",
-      "status": "实际预览通过",
-      "scope": "393×852 隔离服复核结算胜利、双方三路人数与城池损毁。可进入战况，播放完成后返回地图。",
-      "inspector": "Creator 浏览器隔离服，范围限上述尺寸和操作。"
     },
     "client/assets/bundles/module/guild/prefabs/GuildWarLineupView.prefab": {
       "sha256": "11fd441f96ab56e1bad221a77e0e0a1f8a7ed69e3f0ef96380783a63b8cc2054",
@@ -1778,6 +1687,162 @@
         "status": "实际预览通过",
         "scope": "393×852 预览对照备战、调整两阶段的地图，确认己方队伍数、本人路线、按钮和完整提示。",
         "inspector": "Creator 浏览器独立服，验收限上述操作与尺寸。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/battle/prefabs/SkillAuditView.prefab",
+      "supersededOn": "2026-12-02",
+      "reason": "移除与底图艺术文字或关闭标识重叠的标签。",
+      "record": {
+        "sha256": "27248211cd95f5e4b417e9a2f9fc93f02308545f3b5dad6891ceb6bee74632ed",
+        "date": "2026-11-14",
+        "status": "实际预览通过",
+        "scope": "仅本轮Creator浏览器竖屏预览（设备选项393×852、浏览器1280×720）。移除旧Notice，目录正常，未选技能的播放操作由全局飘字反馈；未逐技能演示。 详见docs/validation/gm-toast-review-20261114.json；不代表真机或新发布包。",
+        "inspector": "未操作Creator原生窗口；非负责人Inspector签收。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/dungeon/prefabs/GoldDungeonView.prefab",
+      "supersededOn": "2026-12-02",
+      "reason": "移除与底图艺术文字或关闭标识重叠的标签。",
+      "record": {
+        "sha256": "1e16d906d8a91c555598591d90d2e1871a53a890d4f179c0cf6c3828d1c8fa2a",
+        "date": "2026-11-24",
+        "status": "实际预览通过",
+        "scope": "Creator 独立会话核对五类页签独占光效、选中缩放、横幅切换和右侧权威次数；已覆盖 0、1、2 次及打开规则窗后保留当前页签。",
+        "inspector": "393×852 竖屏使用隔离后端和真实鼠标操作，未操作 Creator Inspector。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/guild/prefabs/GuildWarView.prefab",
+      "supersededOn": "2026-12-02",
+      "reason": "移除与底图艺术文字或关闭标识重叠的标签。",
+      "record": {
+        "sha256": "4794c6a992ce7864e58b44c462a333575968bde862ea1a04aa5f8e0bab86614c",
+        "date": "2026-11-30",
+        "status": "实际预览通过",
+        "scope": "393×852 隔离服复核结算胜利、双方三路人数与城池损毁。可进入战况，播放完成后返回地图。",
+        "inspector": "Creator 浏览器隔离服，范围限上述尺寸和操作。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/hero/prefabs/HeroCreationView.prefab",
+      "supersededOn": "2026-12-02",
+      "reason": "移除与底图艺术文字或关闭标识重叠的标签。",
+      "record": {
+        "sha256": "f25b733c9822123bd577d09ed9623ed176d26651af35a9efb34d969a26d76995",
+        "date": "2026-11-23",
+        "status": "结构检查通过但视觉待验收",
+        "scope": "共用红点预制体，专用位置由原尺寸和偏移的布局锚点承载。",
+        "inspector": "未操作Creator Inspector"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/hero/prefabs/HeroListView.prefab",
+      "supersededOn": "2026-12-02",
+      "reason": "移除与底图艺术文字或关闭标识重叠的标签。",
+      "record": {
+        "sha256": "c8343fe7b3c60b5841e7e4f87841f087b2c1883040c7c736aebce7b8ea3ef0a3",
+        "date": "2026-11-27",
+        "status": "实际预览通过",
+        "scope": "本次视觉验收覆盖进化图鉴入口。名册页签隐藏按钮，图鉴页签的按钮与列表底框留有间距，点击打开进化目录。翼徽微调仍待专项复验。",
+        "inspector": "Creator iPhone 14 Pro 竖屏预设与隔离角色实际点击。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/market/prefabs/MarketView.prefab",
+      "supersededOn": "2026-12-02",
+      "reason": "移除与底图艺术文字或关闭标识重叠的标签。",
+      "record": {
+        "sha256": "c70771c8b32a1e64c9ab43415e08036f9451d927c33619dbab7bb488ab6f910e",
+        "date": "2026-11-19",
+        "status": "实际预览通过",
+        "scope": "Creator 独立 H2 本机预览，角色 1 级从主城进入市场，旧看板、六件货架、金币万位缩写、免费和付费刷新、冷重登与返回均通过。截图 client/temp/project-checks/market-shelf.png。",
+        "inspector": "Creator 浏览器真实交互与序列化绑定检查。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/vip/prefabs/VipView.prefab",
+      "supersededOn": "2026-12-02",
+      "reason": "移除与底图艺术文字或关闭标识重叠的标签。",
+      "record": {
+        "sha256": "7462b4e652c495c815fe94fe24859145380f17fd644dee30be9bff3056a798e1",
+        "date": "2026-11-24",
+        "status": "实际预览通过",
+        "scope": "按日服重排女神解锁绶带、模型、技能图、特权入口及本档任务区。羁绊养成只保留入口外观和未开放提示。",
+        "inspector": "Creator 393×852 独立浏览器检查 VIP1／VIP6 女神切换、VIP0 不变、特权弹窗和任务进度 0/4→1/4；未验收发布包。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/gm/prefabs/GmView.prefab",
+      "supersededOn": "2026-12-02",
+      "reason": "移除与底图艺术文字或关闭标识重叠的标签。",
+      "record": {
+        "sha256": "d248fb264b250a0884888c3bb1857702a2716d91851afc57b8832f27d8cef3f8",
+        "date": "2026-11-19",
+        "status": "实际预览通过",
+        "scope": "Creator 浏览器独立 H2 角色预览。F9 显示五项入口，角色与时间、道具可打开，关闭子窗返回总菜单，F9 正常关闭菜单和子窗。见 docs/gm-development.md。",
+        "inspector": "本轮核对浏览器预览，负责人 Inspector 检查待安排。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/gm/prefabs/GmGrantView.prefab",
+      "supersededOn": "2026-12-02",
+      "reason": "移除与底图艺术文字或关闭标识重叠的标签。",
+      "record": {
+        "sha256": "8ffb329bf5119a9c15333d6e86f5b92e434df30ca53a5b63665b13649f46be8f",
+        "date": "2026-11-19",
+        "status": "实际预览通过",
+        "scope": "Creator 浏览器独立 H2 角色预览。道具窗选中金币、输入八位数量、发放 1000 万并看到飘字及顶栏到账。见 docs/gm-development.md。",
+        "inspector": "本轮核对浏览器预览，负责人 Inspector 检查待安排。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/gm/prefabs/GmBattleView.prefab",
+      "supersededOn": "2026-12-02",
+      "reason": "移除与底图艺术文字或关闭标识重叠的标签。",
+      "record": {
+        "sha256": "6a8cc9f5242539ca2b5e2bd9560bbd91f9b1fa33a1ef505d619b89c845b2f616",
+        "date": "2026-11-14",
+        "status": "实际预览通过",
+        "scope": "仅本轮Creator浏览器竖屏预览（设备选项393×852、浏览器1280×720）。三关按钮显示、第一关真实阵容只读试战至胜利并返回。 详见docs/validation/gm-toast-review-20261114.json；不代表真机或新发布包。",
+        "inspector": "未操作Creator原生窗口；非负责人Inspector签收。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/gm/prefabs/GmToolsView.prefab",
+      "supersededOn": "2026-12-02",
+      "reason": "移除与底图艺术文字或关闭标识重叠的标签。",
+      "record": {
+        "sha256": "61cc10075b428709447d3e549f0ae55173cadb0cfa943f312b9e12938b14ff32",
+        "date": "2026-11-19",
+        "status": "实际预览通过",
+        "scope": "Creator 浏览器独立 H2 角色预览。等级设为 15 后顶栏更新，主线下一挑战设为第 10 关。北京时间可输入设置、查询飘字和恢复，关闭返回 GM 菜单。见 docs/gm-development.md。",
+        "inspector": "本轮核对浏览器预览，负责人 Inspector 检查待安排。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/role/prefabs/RoleProfileView.prefab",
+      "supersededOn": "2026-12-02",
+      "reason": "移除与底图艺术文字或关闭标识重叠的标签。",
+      "record": {
+        "sha256": "d99682f1a6609231f21f60e4ec9616898c0293f6090b32e91cf6023724ee9842",
+        "date": "2026-11-26",
+        "status": "实际预览通过",
+        "scope": "独立角色进入个人空间，在金色挂牌的多个位置点击。第 9 次仍显示个人空间，第 10 次打开开发 GM 并读到启用状态。",
+        "inspector": "手机 H5 构建包在本机浏览器以 360×720 竖屏画面连接隔离 H2，使用坐标点击验收。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/home/prefabs/CityHubView.prefab",
+      "supersededOn": "2026-12-02",
+      "reason": "祭坛入口增加覆盖铭牌的独立点击热区。",
+      "record": {
+        "sha256": "c0ec7d6d876592f6ad11c22a4a01b57d02e9ff813fdc27e7a67077168bd75883",
+        "date": "2026-11-24",
+        "status": "实际预览通过",
+        "scope": "隐藏挡在左下英雄推荐上方的重复主线图标；主线入口仍由底栏战斗按钮提供，地图、特效和其他建筑位置不变。",
+        "inspector": "Creator 竖屏核对重复图标不再显示，实际点击底栏战斗打开主线并返回。地图手势仍通过专项检查。"
       }
     }
   ]

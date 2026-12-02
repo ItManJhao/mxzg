@@ -16,6 +16,9 @@ class GuildWarLineupRepository {
     /** 玩家下一次编辑时复用的独立阵型和原站位。 */
     record Preset(int formationId, String slotsJson) {}
 
+    /** 编辑预设和已报名的冻结队伍共行保存，使用轮次主键精确修改预设。 */
+    record SavedPreset(String groupId, long startAt, String guildId, String slotsJson) {}
+
     /** 对阵元数据查询获得的当前版本与是否配对。 */
     record Entry(long revision, String status) {}
 
@@ -60,6 +63,22 @@ class GuildWarLineupRepository {
                 WHERE role_id=? AND start_at<=? ORDER BY start_at DESC LIMIT 1
                 """, row -> row.next() ? new Preset(row.getInt(1), row.getString(2)) : null,
                 roleId, roundStartSeconds);
+    }
+
+    /** 查询该角色保存过的所有编辑预设，供消费英雄时逐次清除其站位。 */
+    List<SavedPreset> savedPresets(String roleId) {
+        return jdbc.query("""
+                SELECT group_id,start_at,guild_id,slots_json FROM game_guild_war_lineup WHERE role_id=?
+                """, (row, index) -> new SavedPreset(row.getString(1), row.getLong(2),
+                        row.getString(3), row.getString(4)), roleId);
+    }
+
+    /** 仅更新编辑预设，轮次报名快照继续作为已成立对阵的历史输入。 */
+    void savePreset(String roleId, SavedPreset previous, String slotsJson) {
+        jdbc.update("""
+                UPDATE game_guild_war_lineup SET slots_json=?
+                WHERE group_id=? AND start_at=? AND guild_id=? AND role_id=?
+                """, slotsJson, previous.groupId(), previous.startAt(), previous.guildId(), roleId);
     }
 
     /** 在已冻结参赛成员行下插入或覆盖阵容及其可执行战斗快照。 */

@@ -114,6 +114,7 @@ const ROUTES: {
     main_hero_palace: { panel: "hero", via: "tab" },
     main_shop: { panel: "shop", via: "open" },
     main_black_market: { panel: "main_black_market", via: "open" },
+    main_altar: { panel: "main_altar", via: "open" },
     main_pub_task: { panel: "cafe", via: "open" },
     main_blessingpool: { panel: "wish", via: "open" },
     main_pvp: { panel: "arena", via: "open" },

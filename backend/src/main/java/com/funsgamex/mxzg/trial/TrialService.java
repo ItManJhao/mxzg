@@ -42,6 +42,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -198,6 +199,23 @@ public class TrialService {
         grants.requireSupported(rules.config().stages().stream().flatMap(stage -> stage.rewards().stream())
                 .map(Reward::itemId).distinct().toList());
         grants.requireSupported(rules.config().assistRewards().stream().map(Reward::itemId).toList());
+    }
+
+    /** 祭坛持有角色锁，清理已消费英雄的预设槽位和本人的出战血量。 */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void removeAltarHeroes(String roleId, Set<String> heroIds) {
+        var stored = repository.find(roleId);
+        if (stored == null) {
+            return;
+        }
+        var progress = stored.progress();
+        var remaining = progress.slots.stream().filter(slot -> !heroIds.contains(slot.heroId())).toList();
+        boolean healthChanged = progress.heroHealth.keySet().removeAll(heroIds);
+        if (healthChanged || remaining.size() != progress.slots.size()) {
+            progress.slots = remaining;
+            progress.version = Math.incrementExact(progress.version);
+            repository.save(roleId, true, progress, stored.replay());
+        }
     }
 
     /** 读取当前试炼，可在同一事务内处理跨日清理，重连恢复最近战报。 */

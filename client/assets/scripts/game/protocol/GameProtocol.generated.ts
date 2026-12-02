@@ -2971,9 +2971,17 @@ var mxzg = $root.mxzg = (() => {
       Frame.prototype.tavernDispatchState = null;
       Frame.prototype.tavernDispatchReceipt = null;
       Frame.prototype.tavernDispatchRefresh = null;
+      Frame.prototype.altarSacrificeRequest = null;
+      Frame.prototype.altarSacrificeReceipt = null;
+      Frame.prototype.altarRebornRequest = null;
+      Frame.prototype.altarRebornReceipt = null;
+      Frame.prototype.altarShopState = null;
+      Frame.prototype.altarShopBuyRequest = null;
+      Frame.prototype.altarShopRefreshRequest = null;
+      Frame.prototype.altarShopReceipt = null;
       let $oneOfFields;
       Object.defineProperty(Frame.prototype, "payload", {
-        get: $util.oneOfGetter($oneOfFields = ["authenticate", "accepted", "snapshot", "inventory", "heartbeat", "kicked", "empty", "login", "servers", "gmGrant", "gmResult", "gmStatus", "formationSave", "formationSaved", "battlePreview", "battlePreviewed", "chapterChallenge", "chapterBattleId", "chapterReceipt", "chapterReplay", "idleEncounter", "chapterIdleClaim", "chapterIdleClaimStatusRequest", "chapterIdleClaimReceipt", "chapterIdleClaimStatus", "rewardNotice", "chapterMilestoneClaim", "chapterMilestoneReceipt", "chapterMilestoneStatus", "heroFirstSummonRequest", "heroFirstSummonReceipt", "heroFirstSummonStatus", "chapterFirstRewardRequest", "chapterFirstRewardReceipt", "chapterFirstRewardStatus", "heroFragmentCombineRequest", "heroFragmentCombineStatusRequest", "heroFragmentCombineReceipt", "heroFragmentCombineStatus", "heroLevelUpgradeRequest", "heroLevelUpgradeStatusRequest", "heroLevelUpgradeReceipt", "heroLevelUpgradeStatus", "roleName", "heroSummonRequest", "heroSummonReceipt", "heroEquipmentChangeRequest", "heroEquipmentChangeReceipt", "marketState", "marketBuyRequest", "marketRefreshRequest", "marketReceipt", "dailyDungeonState", "dailyDungeonChallengeRequest", "dailyDungeonReceipt", "gmSetRoleLevel", "gmSetChapter", "gmSetTime", "gmTime", "roleImageChange", "roleRename", "roleTitles", "roleImages", "roleDecorations", "roleDecorationId", "rolePeerageDisplay", "heroStageAdvanceRequest", "heroStageAdvanceReceipt", "heroStageAdvanceStatus", "heroStageAdvanceStatusRequest", "heroLockSetRequest", "heroLockSetReceipt", "heroStarUpgradeRequest", "heroStarUpgradeReceipt", "heroJewelChangeRequest", "heroJewelChangeReceipt", "heroGodEquipmentChangeRequest", "heroGodEquipmentChangeReceipt", "heroGodEquipmentDrawRequest", "heroGodEquipmentDrawReceipt", "heroArtifactChangeRequest", "heroArtifactChangeReceipt", "godEquipmentShopBuyRequest", "godEquipmentShopBuyReceipt", "guildListRequest", "guildChangeRequest", "guildState", "vipClaimRequest", "vipClaimReceipt", "towerState", "towerFormationSave", "towerRequest", "towerSettlement", "arenaState", "arenaChallengeRequest", "arenaReplayRequest", "arenaReplay", "arenaSettlement", "arenaTicketBuyRequest", "arenaTicketPurchase", "chapterQuickBattleState", "chapterQuickBattleClaim", "chapterQuickBattleReceipt", "formationPowerRequest", "formationPower", "guildShopBuyRequest", "guildShopState", "guildDonationRequest", "guildDonationState", "guildRankingState", "questClaimRequest", "questSnapshot", "questClaimReceipt", "questChanged", "rankingListRequest", "rankingLikeRequest", "rankingOverview", "rankingDetail", "rankingLikeReceipt", "mailCommand", "mailboxState", "mailboxReceipt", "friendSearchRequest", "friendChangeRequest", "friendState", "friendSearchResult", "friendChangeResult", "arenaRanking", "arenaSeason", "arenaChestRequest", "arenaChestReceipt", "arenaLikeRequest", "arenaLikeReceipt", "arenaDefense", "arenaDefenseSave", "arenaDefenseSaved", "arenaShopState", "arenaShopBuy", "arenaShopReceipt", "chatHistoryRequest", "chatSendRequest", "chatReadRequest", "chatHistory", "chatSendResult", "chatOverview", "blackMarketListRequest", "blackMarketBuyRequest", "blackMarketState", "blackMarketReceipt", "smithPreviewRequest", "smithForgeRequest", "smithForgeAllRequest", "smithPreview", "smithReceipt", "dreamlandState", "dreamlandCommand", "dreamlandSettlement", "dreamlandAssistance", "dreamlandRanking", "dreamlandFormationPowerRequest", "dreamlandFormationPower", "trialState", "trialCommand", "trialSettlement", "trialAssistance", "trialShopState", "trialShopBuy", "trialShopReceipt", "rainbowState", "rainbowChallengeRequest", "rainbowChallengeResponse", "rainbowHistoryRequest", "rainbowHistory", "rainbowReplayRequest", "rainbowLineupSaved", "guildTechnologyState", "guildTechnologyCommand", "guildTechnologyReceipt", "guildDungeonState", "guildDungeonFormationSaved", "guildDungeonChallenge", "guildDungeonReceipt", "guildDungeonLast", "guildDungeonDamageRanking", "guildDungeonPurchase", "guildDungeonPurchaseReceipt", "guildWorldBossState", "guildWorldBossFormationSaved", "guildWorldBossBattleCommand", "guildWorldBossReceipt", "guildWorldBossLast", "guildWorldBossRankQuery", "guildWorldBossRanking", "guildWorldBossOpponents", "guildWorldBossHistory", "guildWorldBossReplayQuery", "guildWorldBossSchedule", "guildWarState", "guildWarFormationCommand", "guildWarOrderCommand", "guildWarWriteReceipt", "guildWarHistoryQuery", "guildWarBattleResults", "guildWarReplayQuery", "guildWarReplay", "guildWarChestState", "guildWarChestCommand", "guildWarChestReceipt", "guildWarActiveRoad", "guildWarMemberQuery", "guildWarMemberDetail", "goddessState", "goddessTrainingCommand", "goddessTrainingReceipt", "tavernDispatchStart", "tavernDispatchClaim", "tavernDispatchState", "tavernDispatchReceipt", "tavernDispatchRefresh"]),
+        get: $util.oneOfGetter($oneOfFields = ["authenticate", "accepted", "snapshot", "inventory", "heartbeat", "kicked", "empty", "login", "servers", "gmGrant", "gmResult", "gmStatus", "formationSave", "formationSaved", "battlePreview", "battlePreviewed", "chapterChallenge", "chapterBattleId", "chapterReceipt", "chapterReplay", "idleEncounter", "chapterIdleClaim", "chapterIdleClaimStatusRequest", "chapterIdleClaimReceipt", "chapterIdleClaimStatus", "rewardNotice", "chapterMilestoneClaim", "chapterMilestoneReceipt", "chapterMilestoneStatus", "heroFirstSummonRequest", "heroFirstSummonReceipt", "heroFirstSummonStatus", "chapterFirstRewardRequest", "chapterFirstRewardReceipt", "chapterFirstRewardStatus", "heroFragmentCombineRequest", "heroFragmentCombineStatusRequest", "heroFragmentCombineReceipt", "heroFragmentCombineStatus", "heroLevelUpgradeRequest", "heroLevelUpgradeStatusRequest", "heroLevelUpgradeReceipt", "heroLevelUpgradeStatus", "roleName", "heroSummonRequest", "heroSummonReceipt", "heroEquipmentChangeRequest", "heroEquipmentChangeReceipt", "marketState", "marketBuyRequest", "marketRefreshRequest", "marketReceipt", "dailyDungeonState", "dailyDungeonChallengeRequest", "dailyDungeonReceipt", "gmSetRoleLevel", "gmSetChapter", "gmSetTime", "gmTime", "roleImageChange", "roleRename", "roleTitles", "roleImages", "roleDecorations", "roleDecorationId", "rolePeerageDisplay", "heroStageAdvanceRequest", "heroStageAdvanceReceipt", "heroStageAdvanceStatus", "heroStageAdvanceStatusRequest", "heroLockSetRequest", "heroLockSetReceipt", "heroStarUpgradeRequest", "heroStarUpgradeReceipt", "heroJewelChangeRequest", "heroJewelChangeReceipt", "heroGodEquipmentChangeRequest", "heroGodEquipmentChangeReceipt", "heroGodEquipmentDrawRequest", "heroGodEquipmentDrawReceipt", "heroArtifactChangeRequest", "heroArtifactChangeReceipt", "godEquipmentShopBuyRequest", "godEquipmentShopBuyReceipt", "guildListRequest", "guildChangeRequest", "guildState", "vipClaimRequest", "vipClaimReceipt", "towerState", "towerFormationSave", "towerRequest", "towerSettlement", "arenaState", "arenaChallengeRequest", "arenaReplayRequest", "arenaReplay", "arenaSettlement", "arenaTicketBuyRequest", "arenaTicketPurchase", "chapterQuickBattleState", "chapterQuickBattleClaim", "chapterQuickBattleReceipt", "formationPowerRequest", "formationPower", "guildShopBuyRequest", "guildShopState", "guildDonationRequest", "guildDonationState", "guildRankingState", "questClaimRequest", "questSnapshot", "questClaimReceipt", "questChanged", "rankingListRequest", "rankingLikeRequest", "rankingOverview", "rankingDetail", "rankingLikeReceipt", "mailCommand", "mailboxState", "mailboxReceipt", "friendSearchRequest", "friendChangeRequest", "friendState", "friendSearchResult", "friendChangeResult", "arenaRanking", "arenaSeason", "arenaChestRequest", "arenaChestReceipt", "arenaLikeRequest", "arenaLikeReceipt", "arenaDefense", "arenaDefenseSave", "arenaDefenseSaved", "arenaShopState", "arenaShopBuy", "arenaShopReceipt", "chatHistoryRequest", "chatSendRequest", "chatReadRequest", "chatHistory", "chatSendResult", "chatOverview", "blackMarketListRequest", "blackMarketBuyRequest", "blackMarketState", "blackMarketReceipt", "smithPreviewRequest", "smithForgeRequest", "smithForgeAllRequest", "smithPreview", "smithReceipt", "dreamlandState", "dreamlandCommand", "dreamlandSettlement", "dreamlandAssistance", "dreamlandRanking", "dreamlandFormationPowerRequest", "dreamlandFormationPower", "trialState", "trialCommand", "trialSettlement", "trialAssistance", "trialShopState", "trialShopBuy", "trialShopReceipt", "rainbowState", "rainbowChallengeRequest", "rainbowChallengeResponse", "rainbowHistoryRequest", "rainbowHistory", "rainbowReplayRequest", "rainbowLineupSaved", "guildTechnologyState", "guildTechnologyCommand", "guildTechnologyReceipt", "guildDungeonState", "guildDungeonFormationSaved", "guildDungeonChallenge", "guildDungeonReceipt", "guildDungeonLast", "guildDungeonDamageRanking", "guildDungeonPurchase", "guildDungeonPurchaseReceipt", "guildWorldBossState", "guildWorldBossFormationSaved", "guildWorldBossBattleCommand", "guildWorldBossReceipt", "guildWorldBossLast", "guildWorldBossRankQuery", "guildWorldBossRanking", "guildWorldBossOpponents", "guildWorldBossHistory", "guildWorldBossReplayQuery", "guildWorldBossSchedule", "guildWarState", "guildWarFormationCommand", "guildWarOrderCommand", "guildWarWriteReceipt", "guildWarHistoryQuery", "guildWarBattleResults", "guildWarReplayQuery", "guildWarReplay", "guildWarChestState", "guildWarChestCommand", "guildWarChestReceipt", "guildWarActiveRoad", "guildWarMemberQuery", "guildWarMemberDetail", "goddessState", "goddessTrainingCommand", "goddessTrainingReceipt", "tavernDispatchStart", "tavernDispatchClaim", "tavernDispatchState", "tavernDispatchReceipt", "tavernDispatchRefresh", "altarSacrificeRequest", "altarSacrificeReceipt", "altarRebornRequest", "altarRebornReceipt", "altarShopState", "altarShopBuyRequest", "altarShopRefreshRequest", "altarShopReceipt"]),
         set: $util.oneOfSetter($oneOfFields)
       });
       Frame.create = function create(properties) {
@@ -4113,6 +4121,46 @@ var mxzg = $root.mxzg = (() => {
             /* id 228, wireType 2 =*/
             1826
           ).fork(), q + 1).ldelim();
+        if (message.altarSacrificeRequest != null && Object.hasOwnProperty.call(message, "altarSacrificeRequest"))
+          $root.mxzg.game.AltarSacrificeRequest.encode(message.altarSacrificeRequest, writer.uint32(
+            /* id 229, wireType 2 =*/
+            1834
+          ).fork(), q + 1).ldelim();
+        if (message.altarSacrificeReceipt != null && Object.hasOwnProperty.call(message, "altarSacrificeReceipt"))
+          $root.mxzg.game.AltarSacrificeReceipt.encode(message.altarSacrificeReceipt, writer.uint32(
+            /* id 230, wireType 2 =*/
+            1842
+          ).fork(), q + 1).ldelim();
+        if (message.altarRebornRequest != null && Object.hasOwnProperty.call(message, "altarRebornRequest"))
+          $root.mxzg.game.AltarRebornRequest.encode(message.altarRebornRequest, writer.uint32(
+            /* id 231, wireType 2 =*/
+            1850
+          ).fork(), q + 1).ldelim();
+        if (message.altarRebornReceipt != null && Object.hasOwnProperty.call(message, "altarRebornReceipt"))
+          $root.mxzg.game.AltarRebornReceipt.encode(message.altarRebornReceipt, writer.uint32(
+            /* id 232, wireType 2 =*/
+            1858
+          ).fork(), q + 1).ldelim();
+        if (message.altarShopState != null && Object.hasOwnProperty.call(message, "altarShopState"))
+          $root.mxzg.game.AltarShopState.encode(message.altarShopState, writer.uint32(
+            /* id 233, wireType 2 =*/
+            1866
+          ).fork(), q + 1).ldelim();
+        if (message.altarShopBuyRequest != null && Object.hasOwnProperty.call(message, "altarShopBuyRequest"))
+          $root.mxzg.game.AltarShopBuyRequest.encode(message.altarShopBuyRequest, writer.uint32(
+            /* id 234, wireType 2 =*/
+            1874
+          ).fork(), q + 1).ldelim();
+        if (message.altarShopRefreshRequest != null && Object.hasOwnProperty.call(message, "altarShopRefreshRequest"))
+          $root.mxzg.game.AltarShopRefreshRequest.encode(message.altarShopRefreshRequest, writer.uint32(
+            /* id 235, wireType 2 =*/
+            1882
+          ).fork(), q + 1).ldelim();
+        if (message.altarShopReceipt != null && Object.hasOwnProperty.call(message, "altarShopReceipt"))
+          $root.mxzg.game.AltarShopReceipt.encode(message.altarShopReceipt, writer.uint32(
+            /* id 236, wireType 2 =*/
+            1890
+          ).fork(), q + 1).ldelim();
         return writer;
       };
       Frame.decode = function decode(reader, length, error, long) {
@@ -5040,6 +5088,38 @@ var mxzg = $root.mxzg = (() => {
             }
             case 228: {
               message.tavernDispatchRefresh = $root.mxzg.game.TavernDispatchRefresh.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 229: {
+              message.altarSacrificeRequest = $root.mxzg.game.AltarSacrificeRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 230: {
+              message.altarSacrificeReceipt = $root.mxzg.game.AltarSacrificeReceipt.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 231: {
+              message.altarRebornRequest = $root.mxzg.game.AltarRebornRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 232: {
+              message.altarRebornReceipt = $root.mxzg.game.AltarRebornReceipt.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 233: {
+              message.altarShopState = $root.mxzg.game.AltarShopState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 234: {
+              message.altarShopBuyRequest = $root.mxzg.game.AltarShopBuyRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 235: {
+              message.altarShopRefreshRequest = $root.mxzg.game.AltarShopRefreshRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 236: {
+              message.altarShopReceipt = $root.mxzg.game.AltarShopReceipt.decode(reader, reader.uint32(), void 0, long + 1);
               break;
             }
             default:
@@ -7279,6 +7359,86 @@ var mxzg = $root.mxzg = (() => {
               return "tavernDispatchRefresh." + error;
           }
         }
+        if (message.altarSacrificeRequest != null && Object.hasOwnProperty.call(message, "altarSacrificeRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.AltarSacrificeRequest.verify(message.altarSacrificeRequest, long + 1);
+            if (error)
+              return "altarSacrificeRequest." + error;
+          }
+        }
+        if (message.altarSacrificeReceipt != null && Object.hasOwnProperty.call(message, "altarSacrificeReceipt")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.AltarSacrificeReceipt.verify(message.altarSacrificeReceipt, long + 1);
+            if (error)
+              return "altarSacrificeReceipt." + error;
+          }
+        }
+        if (message.altarRebornRequest != null && Object.hasOwnProperty.call(message, "altarRebornRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.AltarRebornRequest.verify(message.altarRebornRequest, long + 1);
+            if (error)
+              return "altarRebornRequest." + error;
+          }
+        }
+        if (message.altarRebornReceipt != null && Object.hasOwnProperty.call(message, "altarRebornReceipt")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.AltarRebornReceipt.verify(message.altarRebornReceipt, long + 1);
+            if (error)
+              return "altarRebornReceipt." + error;
+          }
+        }
+        if (message.altarShopState != null && Object.hasOwnProperty.call(message, "altarShopState")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.AltarShopState.verify(message.altarShopState, long + 1);
+            if (error)
+              return "altarShopState." + error;
+          }
+        }
+        if (message.altarShopBuyRequest != null && Object.hasOwnProperty.call(message, "altarShopBuyRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.AltarShopBuyRequest.verify(message.altarShopBuyRequest, long + 1);
+            if (error)
+              return "altarShopBuyRequest." + error;
+          }
+        }
+        if (message.altarShopRefreshRequest != null && Object.hasOwnProperty.call(message, "altarShopRefreshRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.AltarShopRefreshRequest.verify(message.altarShopRefreshRequest, long + 1);
+            if (error)
+              return "altarShopRefreshRequest." + error;
+          }
+        }
+        if (message.altarShopReceipt != null && Object.hasOwnProperty.call(message, "altarShopReceipt")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.AltarShopReceipt.verify(message.altarShopReceipt, long + 1);
+            if (error)
+              return "altarShopReceipt." + error;
+          }
+        }
         return null;
       };
       Frame.fromObject = function fromObject(object, long) {
@@ -8402,6 +8562,46 @@ var mxzg = $root.mxzg = (() => {
           if (!$util.isObject(object.tavernDispatchRefresh))
             throw TypeError(".mxzg.game.Frame.tavernDispatchRefresh: object expected");
           message.tavernDispatchRefresh = $root.mxzg.game.TavernDispatchRefresh.fromObject(object.tavernDispatchRefresh, long + 1);
+        }
+        if (object.altarSacrificeRequest != null) {
+          if (!$util.isObject(object.altarSacrificeRequest))
+            throw TypeError(".mxzg.game.Frame.altarSacrificeRequest: object expected");
+          message.altarSacrificeRequest = $root.mxzg.game.AltarSacrificeRequest.fromObject(object.altarSacrificeRequest, long + 1);
+        }
+        if (object.altarSacrificeReceipt != null) {
+          if (!$util.isObject(object.altarSacrificeReceipt))
+            throw TypeError(".mxzg.game.Frame.altarSacrificeReceipt: object expected");
+          message.altarSacrificeReceipt = $root.mxzg.game.AltarSacrificeReceipt.fromObject(object.altarSacrificeReceipt, long + 1);
+        }
+        if (object.altarRebornRequest != null) {
+          if (!$util.isObject(object.altarRebornRequest))
+            throw TypeError(".mxzg.game.Frame.altarRebornRequest: object expected");
+          message.altarRebornRequest = $root.mxzg.game.AltarRebornRequest.fromObject(object.altarRebornRequest, long + 1);
+        }
+        if (object.altarRebornReceipt != null) {
+          if (!$util.isObject(object.altarRebornReceipt))
+            throw TypeError(".mxzg.game.Frame.altarRebornReceipt: object expected");
+          message.altarRebornReceipt = $root.mxzg.game.AltarRebornReceipt.fromObject(object.altarRebornReceipt, long + 1);
+        }
+        if (object.altarShopState != null) {
+          if (!$util.isObject(object.altarShopState))
+            throw TypeError(".mxzg.game.Frame.altarShopState: object expected");
+          message.altarShopState = $root.mxzg.game.AltarShopState.fromObject(object.altarShopState, long + 1);
+        }
+        if (object.altarShopBuyRequest != null) {
+          if (!$util.isObject(object.altarShopBuyRequest))
+            throw TypeError(".mxzg.game.Frame.altarShopBuyRequest: object expected");
+          message.altarShopBuyRequest = $root.mxzg.game.AltarShopBuyRequest.fromObject(object.altarShopBuyRequest, long + 1);
+        }
+        if (object.altarShopRefreshRequest != null) {
+          if (!$util.isObject(object.altarShopRefreshRequest))
+            throw TypeError(".mxzg.game.Frame.altarShopRefreshRequest: object expected");
+          message.altarShopRefreshRequest = $root.mxzg.game.AltarShopRefreshRequest.fromObject(object.altarShopRefreshRequest, long + 1);
+        }
+        if (object.altarShopReceipt != null) {
+          if (!$util.isObject(object.altarShopReceipt))
+            throw TypeError(".mxzg.game.Frame.altarShopReceipt: object expected");
+          message.altarShopReceipt = $root.mxzg.game.AltarShopReceipt.fromObject(object.altarShopReceipt, long + 1);
         }
         return message;
       };
@@ -9530,6 +9730,46 @@ var mxzg = $root.mxzg = (() => {
           object.tavernDispatchRefresh = $root.mxzg.game.TavernDispatchRefresh.toObject(message.tavernDispatchRefresh, options, q + 1);
           if (options.oneofs)
             object.payload = "tavernDispatchRefresh";
+        }
+        if (message.altarSacrificeRequest != null && Object.hasOwnProperty.call(message, "altarSacrificeRequest")) {
+          object.altarSacrificeRequest = $root.mxzg.game.AltarSacrificeRequest.toObject(message.altarSacrificeRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "altarSacrificeRequest";
+        }
+        if (message.altarSacrificeReceipt != null && Object.hasOwnProperty.call(message, "altarSacrificeReceipt")) {
+          object.altarSacrificeReceipt = $root.mxzg.game.AltarSacrificeReceipt.toObject(message.altarSacrificeReceipt, options, q + 1);
+          if (options.oneofs)
+            object.payload = "altarSacrificeReceipt";
+        }
+        if (message.altarRebornRequest != null && Object.hasOwnProperty.call(message, "altarRebornRequest")) {
+          object.altarRebornRequest = $root.mxzg.game.AltarRebornRequest.toObject(message.altarRebornRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "altarRebornRequest";
+        }
+        if (message.altarRebornReceipt != null && Object.hasOwnProperty.call(message, "altarRebornReceipt")) {
+          object.altarRebornReceipt = $root.mxzg.game.AltarRebornReceipt.toObject(message.altarRebornReceipt, options, q + 1);
+          if (options.oneofs)
+            object.payload = "altarRebornReceipt";
+        }
+        if (message.altarShopState != null && Object.hasOwnProperty.call(message, "altarShopState")) {
+          object.altarShopState = $root.mxzg.game.AltarShopState.toObject(message.altarShopState, options, q + 1);
+          if (options.oneofs)
+            object.payload = "altarShopState";
+        }
+        if (message.altarShopBuyRequest != null && Object.hasOwnProperty.call(message, "altarShopBuyRequest")) {
+          object.altarShopBuyRequest = $root.mxzg.game.AltarShopBuyRequest.toObject(message.altarShopBuyRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "altarShopBuyRequest";
+        }
+        if (message.altarShopRefreshRequest != null && Object.hasOwnProperty.call(message, "altarShopRefreshRequest")) {
+          object.altarShopRefreshRequest = $root.mxzg.game.AltarShopRefreshRequest.toObject(message.altarShopRefreshRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "altarShopRefreshRequest";
+        }
+        if (message.altarShopReceipt != null && Object.hasOwnProperty.call(message, "altarShopReceipt")) {
+          object.altarShopReceipt = $root.mxzg.game.AltarShopReceipt.toObject(message.altarShopReceipt, options, q + 1);
+          if (options.oneofs)
+            object.payload = "altarShopReceipt";
         }
         return object;
       };
@@ -20643,6 +20883,1779 @@ var mxzg = $root.mxzg = (() => {
         return typeUrlPrefix + "/mxzg.game.MarketReceipt";
       };
       return MarketReceipt;
+    })();
+    game.AltarSacrificeRequest = (function() {
+      function AltarSacrificeRequest(properties) {
+        this.heroIds = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      AltarSacrificeRequest.prototype.requestId = "";
+      AltarSacrificeRequest.prototype.heroIds = $util.emptyArray;
+      AltarSacrificeRequest.create = function create(properties) {
+        return new AltarSacrificeRequest(properties);
+      };
+      AltarSacrificeRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        if (message.heroIds != null && message.heroIds.length)
+          for (let i = 0; i < message.heroIds.length; ++i)
+            writer.uint32(
+              /* id 2, wireType 2 =*/
+              18
+            ).string(message.heroIds[i]);
+        return writer;
+      };
+      AltarSacrificeRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.AltarSacrificeRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              if (!(message.heroIds && message.heroIds.length))
+                message.heroIds = [];
+              message.heroIds.push(reader.string());
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        return message;
+      };
+      AltarSacrificeRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (message.heroIds != null && Object.hasOwnProperty.call(message, "heroIds")) {
+          if (!Array.isArray(message.heroIds))
+            return "heroIds: array expected";
+          for (let i = 0; i < message.heroIds.length; ++i)
+            if (!$util.isString(message.heroIds[i]))
+              return "heroIds: string[] expected";
+        }
+        return null;
+      };
+      AltarSacrificeRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.AltarSacrificeRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.AltarSacrificeRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.AltarSacrificeRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.heroIds) {
+          if (!Array.isArray(object.heroIds))
+            throw TypeError(".mxzg.game.AltarSacrificeRequest.heroIds: array expected");
+          message.heroIds = [];
+          for (let i = 0; i < object.heroIds.length; ++i)
+            message.heroIds[i] = String(object.heroIds[i]);
+        }
+        return message;
+      };
+      AltarSacrificeRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+          object.heroIds = [];
+        if (options.defaults)
+          object.requestId = "";
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.heroIds && message.heroIds.length) {
+          object.heroIds = [];
+          for (let j = 0; j < message.heroIds.length; ++j)
+            object.heroIds[j] = message.heroIds[j];
+        }
+        return object;
+      };
+      AltarSacrificeRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      AltarSacrificeRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.AltarSacrificeRequest";
+      };
+      return AltarSacrificeRequest;
+    })();
+    game.AltarSacrificeReceipt = (function() {
+      function AltarSacrificeReceipt(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      AltarSacrificeReceipt.prototype.roleId = "";
+      AltarSacrificeReceipt.prototype.requestId = "";
+      AltarSacrificeReceipt.prototype.receiptId = "";
+      AltarSacrificeReceipt.prototype.assetRevision = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      AltarSacrificeReceipt.prototype.sacrificedCount = 0;
+      AltarSacrificeReceipt.prototype.rewardNotice = null;
+      AltarSacrificeReceipt.create = function create(properties) {
+        return new AltarSacrificeReceipt(properties);
+      };
+      AltarSacrificeReceipt.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 3, wireType 2 =*/
+          26
+        ).string(message.receiptId);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).int64(message.assetRevision);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).uint32(message.sacrificedCount);
+        $root.mxzg.game.RewardNotice.encode(message.rewardNotice, writer.uint32(
+          /* id 6, wireType 2 =*/
+          50
+        ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      AltarSacrificeReceipt.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.AltarSacrificeReceipt();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 2: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 3: {
+              message.receiptId = reader.string();
+              break;
+            }
+            case 4: {
+              message.assetRevision = reader.int64();
+              break;
+            }
+            case 5: {
+              message.sacrificedCount = reader.uint32();
+              break;
+            }
+            case 6: {
+              message.rewardNotice = $root.mxzg.game.RewardNotice.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "receiptId"))
+          throw $util.ProtocolError("missing required 'receiptId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "assetRevision"))
+          throw $util.ProtocolError("missing required 'assetRevision'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "sacrificedCount"))
+          throw $util.ProtocolError("missing required 'sacrificedCount'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "rewardNotice"))
+          throw $util.ProtocolError("missing required 'rewardNotice'", { instance: message });
+        return message;
+      };
+      AltarSacrificeReceipt.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isString(message.receiptId))
+          return "receiptId: string expected";
+        if (!$util.isInteger(message.assetRevision) && !(message.assetRevision && $util.isInteger(message.assetRevision.low) && $util.isInteger(message.assetRevision.high)))
+          return "assetRevision: integer|Long expected";
+        if (!$util.isInteger(message.sacrificedCount))
+          return "sacrificedCount: integer expected";
+        {
+          let error = $root.mxzg.game.RewardNotice.verify(message.rewardNotice, long + 1);
+          if (error)
+            return "rewardNotice." + error;
+        }
+        return null;
+      };
+      AltarSacrificeReceipt.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.AltarSacrificeReceipt)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.AltarSacrificeReceipt: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.AltarSacrificeReceipt();
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.receiptId != null)
+          message.receiptId = String(object.receiptId);
+        if (object.assetRevision != null) {
+          if ($util.Long)
+            message.assetRevision = $util.Long.fromValue(object.assetRevision, false);
+          else if (typeof object.assetRevision === "string")
+            message.assetRevision = parseInt(object.assetRevision, 10);
+          else if (typeof object.assetRevision === "number")
+            message.assetRevision = object.assetRevision;
+          else if (typeof object.assetRevision === "object")
+            message.assetRevision = new $util.LongBits(object.assetRevision.low >>> 0, object.assetRevision.high >>> 0).toNumber();
+        }
+        if (object.sacrificedCount != null)
+          message.sacrificedCount = object.sacrificedCount >>> 0;
+        if (object.rewardNotice != null) {
+          if (!$util.isObject(object.rewardNotice))
+            throw TypeError(".mxzg.game.AltarSacrificeReceipt.rewardNotice: object expected");
+          message.rewardNotice = $root.mxzg.game.RewardNotice.fromObject(object.rewardNotice, long + 1);
+        }
+        return message;
+      };
+      AltarSacrificeReceipt.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.roleId = "";
+          object.requestId = "";
+          object.receiptId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.assetRevision = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.assetRevision = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.sacrificedCount = 0;
+          object.rewardNotice = null;
+        }
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.receiptId != null && Object.hasOwnProperty.call(message, "receiptId"))
+          object.receiptId = message.receiptId;
+        if (message.assetRevision != null && Object.hasOwnProperty.call(message, "assetRevision"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.assetRevision = typeof message.assetRevision === "number" ? BigInt(message.assetRevision) : $util.Long.fromBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0, false).toBigInt();
+          else if (typeof message.assetRevision === "number")
+            object.assetRevision = options.longs === String ? String(message.assetRevision) : message.assetRevision;
+          else
+            object.assetRevision = options.longs === String ? $util.Long.prototype.toString.call(message.assetRevision) : options.longs === Number ? new $util.LongBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0).toNumber() : message.assetRevision;
+        if (message.sacrificedCount != null && Object.hasOwnProperty.call(message, "sacrificedCount"))
+          object.sacrificedCount = message.sacrificedCount;
+        if (message.rewardNotice != null && Object.hasOwnProperty.call(message, "rewardNotice"))
+          object.rewardNotice = $root.mxzg.game.RewardNotice.toObject(message.rewardNotice, options, q + 1);
+        return object;
+      };
+      AltarSacrificeReceipt.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      AltarSacrificeReceipt.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.AltarSacrificeReceipt";
+      };
+      return AltarSacrificeReceipt;
+    })();
+    game.AltarRebornRequest = (function() {
+      function AltarRebornRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      AltarRebornRequest.prototype.requestId = "";
+      AltarRebornRequest.prototype.heroId = "";
+      AltarRebornRequest.create = function create(properties) {
+        return new AltarRebornRequest(properties);
+      };
+      AltarRebornRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.heroId);
+        return writer;
+      };
+      AltarRebornRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.AltarRebornRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.heroId = reader.string();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "heroId"))
+          throw $util.ProtocolError("missing required 'heroId'", { instance: message });
+        return message;
+      };
+      AltarRebornRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isString(message.heroId))
+          return "heroId: string expected";
+        return null;
+      };
+      AltarRebornRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.AltarRebornRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.AltarRebornRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.AltarRebornRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.heroId != null)
+          message.heroId = String(object.heroId);
+        return message;
+      };
+      AltarRebornRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.heroId = "";
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.heroId != null && Object.hasOwnProperty.call(message, "heroId"))
+          object.heroId = message.heroId;
+        return object;
+      };
+      AltarRebornRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      AltarRebornRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.AltarRebornRequest";
+      };
+      return AltarRebornRequest;
+    })();
+    game.AltarRebornReceipt = (function() {
+      function AltarRebornReceipt(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      AltarRebornReceipt.prototype.roleId = "";
+      AltarRebornReceipt.prototype.requestId = "";
+      AltarRebornReceipt.prototype.receiptId = "";
+      AltarRebornReceipt.prototype.assetRevision = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      AltarRebornReceipt.prototype.rewardNotice = null;
+      AltarRebornReceipt.create = function create(properties) {
+        return new AltarRebornReceipt(properties);
+      };
+      AltarRebornReceipt.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 3, wireType 2 =*/
+          26
+        ).string(message.receiptId);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).int64(message.assetRevision);
+        $root.mxzg.game.RewardNotice.encode(message.rewardNotice, writer.uint32(
+          /* id 5, wireType 2 =*/
+          42
+        ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      AltarRebornReceipt.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.AltarRebornReceipt();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 2: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 3: {
+              message.receiptId = reader.string();
+              break;
+            }
+            case 4: {
+              message.assetRevision = reader.int64();
+              break;
+            }
+            case 5: {
+              message.rewardNotice = $root.mxzg.game.RewardNotice.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "receiptId"))
+          throw $util.ProtocolError("missing required 'receiptId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "assetRevision"))
+          throw $util.ProtocolError("missing required 'assetRevision'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "rewardNotice"))
+          throw $util.ProtocolError("missing required 'rewardNotice'", { instance: message });
+        return message;
+      };
+      AltarRebornReceipt.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isString(message.receiptId))
+          return "receiptId: string expected";
+        if (!$util.isInteger(message.assetRevision) && !(message.assetRevision && $util.isInteger(message.assetRevision.low) && $util.isInteger(message.assetRevision.high)))
+          return "assetRevision: integer|Long expected";
+        {
+          let error = $root.mxzg.game.RewardNotice.verify(message.rewardNotice, long + 1);
+          if (error)
+            return "rewardNotice." + error;
+        }
+        return null;
+      };
+      AltarRebornReceipt.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.AltarRebornReceipt)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.AltarRebornReceipt: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.AltarRebornReceipt();
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.receiptId != null)
+          message.receiptId = String(object.receiptId);
+        if (object.assetRevision != null) {
+          if ($util.Long)
+            message.assetRevision = $util.Long.fromValue(object.assetRevision, false);
+          else if (typeof object.assetRevision === "string")
+            message.assetRevision = parseInt(object.assetRevision, 10);
+          else if (typeof object.assetRevision === "number")
+            message.assetRevision = object.assetRevision;
+          else if (typeof object.assetRevision === "object")
+            message.assetRevision = new $util.LongBits(object.assetRevision.low >>> 0, object.assetRevision.high >>> 0).toNumber();
+        }
+        if (object.rewardNotice != null) {
+          if (!$util.isObject(object.rewardNotice))
+            throw TypeError(".mxzg.game.AltarRebornReceipt.rewardNotice: object expected");
+          message.rewardNotice = $root.mxzg.game.RewardNotice.fromObject(object.rewardNotice, long + 1);
+        }
+        return message;
+      };
+      AltarRebornReceipt.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.roleId = "";
+          object.requestId = "";
+          object.receiptId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.assetRevision = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.assetRevision = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.rewardNotice = null;
+        }
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.receiptId != null && Object.hasOwnProperty.call(message, "receiptId"))
+          object.receiptId = message.receiptId;
+        if (message.assetRevision != null && Object.hasOwnProperty.call(message, "assetRevision"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.assetRevision = typeof message.assetRevision === "number" ? BigInt(message.assetRevision) : $util.Long.fromBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0, false).toBigInt();
+          else if (typeof message.assetRevision === "number")
+            object.assetRevision = options.longs === String ? String(message.assetRevision) : message.assetRevision;
+          else
+            object.assetRevision = options.longs === String ? $util.Long.prototype.toString.call(message.assetRevision) : options.longs === Number ? new $util.LongBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0).toNumber() : message.assetRevision;
+        if (message.rewardNotice != null && Object.hasOwnProperty.call(message, "rewardNotice"))
+          object.rewardNotice = $root.mxzg.game.RewardNotice.toObject(message.rewardNotice, options, q + 1);
+        return object;
+      };
+      AltarRebornReceipt.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      AltarRebornReceipt.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.AltarRebornReceipt";
+      };
+      return AltarRebornReceipt;
+    })();
+    game.AltarShopProduct = (function() {
+      function AltarShopProduct(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      AltarShopProduct.prototype.productId = 0;
+      AltarShopProduct.prototype.itemId = 0;
+      AltarShopProduct.prototype.quantity = 0;
+      AltarShopProduct.prototype.price = 0;
+      AltarShopProduct.prototype.bought = 0;
+      AltarShopProduct.prototype.limit = 0;
+      AltarShopProduct.create = function create(properties) {
+        return new AltarShopProduct(properties);
+      };
+      AltarShopProduct.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).uint32(message.productId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.itemId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.quantity);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).uint32(message.price);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).uint32(message.bought);
+        writer.uint32(
+          /* id 6, wireType 0 =*/
+          48
+        ).uint32(message.limit);
+        return writer;
+      };
+      AltarShopProduct.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.AltarShopProduct();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.productId = reader.uint32();
+              break;
+            }
+            case 2: {
+              message.itemId = reader.uint32();
+              break;
+            }
+            case 3: {
+              message.quantity = reader.uint32();
+              break;
+            }
+            case 4: {
+              message.price = reader.uint32();
+              break;
+            }
+            case 5: {
+              message.bought = reader.uint32();
+              break;
+            }
+            case 6: {
+              message.limit = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "productId"))
+          throw $util.ProtocolError("missing required 'productId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "itemId"))
+          throw $util.ProtocolError("missing required 'itemId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "quantity"))
+          throw $util.ProtocolError("missing required 'quantity'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "price"))
+          throw $util.ProtocolError("missing required 'price'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "bought"))
+          throw $util.ProtocolError("missing required 'bought'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "limit"))
+          throw $util.ProtocolError("missing required 'limit'", { instance: message });
+        return message;
+      };
+      AltarShopProduct.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.productId))
+          return "productId: integer expected";
+        if (!$util.isInteger(message.itemId))
+          return "itemId: integer expected";
+        if (!$util.isInteger(message.quantity))
+          return "quantity: integer expected";
+        if (!$util.isInteger(message.price))
+          return "price: integer expected";
+        if (!$util.isInteger(message.bought))
+          return "bought: integer expected";
+        if (!$util.isInteger(message.limit))
+          return "limit: integer expected";
+        return null;
+      };
+      AltarShopProduct.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.AltarShopProduct)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.AltarShopProduct: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.AltarShopProduct();
+        if (object.productId != null)
+          message.productId = object.productId >>> 0;
+        if (object.itemId != null)
+          message.itemId = object.itemId >>> 0;
+        if (object.quantity != null)
+          message.quantity = object.quantity >>> 0;
+        if (object.price != null)
+          message.price = object.price >>> 0;
+        if (object.bought != null)
+          message.bought = object.bought >>> 0;
+        if (object.limit != null)
+          message.limit = object.limit >>> 0;
+        return message;
+      };
+      AltarShopProduct.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.productId = 0;
+          object.itemId = 0;
+          object.quantity = 0;
+          object.price = 0;
+          object.bought = 0;
+          object.limit = 0;
+        }
+        if (message.productId != null && Object.hasOwnProperty.call(message, "productId"))
+          object.productId = message.productId;
+        if (message.itemId != null && Object.hasOwnProperty.call(message, "itemId"))
+          object.itemId = message.itemId;
+        if (message.quantity != null && Object.hasOwnProperty.call(message, "quantity"))
+          object.quantity = message.quantity;
+        if (message.price != null && Object.hasOwnProperty.call(message, "price"))
+          object.price = message.price;
+        if (message.bought != null && Object.hasOwnProperty.call(message, "bought"))
+          object.bought = message.bought;
+        if (message.limit != null && Object.hasOwnProperty.call(message, "limit"))
+          object.limit = message.limit;
+        return object;
+      };
+      AltarShopProduct.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      AltarShopProduct.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.AltarShopProduct";
+      };
+      return AltarShopProduct;
+    })();
+    game.AltarShopState = (function() {
+      function AltarShopState(properties) {
+        this.products = [];
+        this.blockedHeroIds = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      AltarShopState.prototype.roleId = "";
+      AltarShopState.prototype.shelfVersion = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      AltarShopState.prototype.currencyItemId = 0;
+      AltarShopState.prototype.refreshCost = 0;
+      AltarShopState.prototype.products = $util.emptyArray;
+      AltarShopState.prototype.blockedHeroIds = $util.emptyArray;
+      AltarShopState.create = function create(properties) {
+        return new AltarShopState(properties);
+      };
+      AltarShopState.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).int64(message.shelfVersion);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.currencyItemId);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).uint32(message.refreshCost);
+        if (message.products != null && message.products.length)
+          for (let i = 0; i < message.products.length; ++i)
+            $root.mxzg.game.AltarShopProduct.encode(message.products[i], writer.uint32(
+              /* id 5, wireType 2 =*/
+              42
+            ).fork(), q + 1).ldelim();
+        if (message.blockedHeroIds != null && message.blockedHeroIds.length)
+          for (let i = 0; i < message.blockedHeroIds.length; ++i)
+            writer.uint32(
+              /* id 6, wireType 2 =*/
+              50
+            ).string(message.blockedHeroIds[i]);
+        return writer;
+      };
+      AltarShopState.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.AltarShopState();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 2: {
+              message.shelfVersion = reader.int64();
+              break;
+            }
+            case 3: {
+              message.currencyItemId = reader.uint32();
+              break;
+            }
+            case 4: {
+              message.refreshCost = reader.uint32();
+              break;
+            }
+            case 5: {
+              if (!(message.products && message.products.length))
+                message.products = [];
+              message.products.push($root.mxzg.game.AltarShopProduct.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 6: {
+              if (!(message.blockedHeroIds && message.blockedHeroIds.length))
+                message.blockedHeroIds = [];
+              message.blockedHeroIds.push(reader.string());
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "shelfVersion"))
+          throw $util.ProtocolError("missing required 'shelfVersion'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "currencyItemId"))
+          throw $util.ProtocolError("missing required 'currencyItemId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "refreshCost"))
+          throw $util.ProtocolError("missing required 'refreshCost'", { instance: message });
+        return message;
+      };
+      AltarShopState.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isInteger(message.shelfVersion) && !(message.shelfVersion && $util.isInteger(message.shelfVersion.low) && $util.isInteger(message.shelfVersion.high)))
+          return "shelfVersion: integer|Long expected";
+        if (!$util.isInteger(message.currencyItemId))
+          return "currencyItemId: integer expected";
+        if (!$util.isInteger(message.refreshCost))
+          return "refreshCost: integer expected";
+        if (message.products != null && Object.hasOwnProperty.call(message, "products")) {
+          if (!Array.isArray(message.products))
+            return "products: array expected";
+          for (let i = 0; i < message.products.length; ++i) {
+            let error = $root.mxzg.game.AltarShopProduct.verify(message.products[i], long + 1);
+            if (error)
+              return "products." + error;
+          }
+        }
+        if (message.blockedHeroIds != null && Object.hasOwnProperty.call(message, "blockedHeroIds")) {
+          if (!Array.isArray(message.blockedHeroIds))
+            return "blockedHeroIds: array expected";
+          for (let i = 0; i < message.blockedHeroIds.length; ++i)
+            if (!$util.isString(message.blockedHeroIds[i]))
+              return "blockedHeroIds: string[] expected";
+        }
+        return null;
+      };
+      AltarShopState.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.AltarShopState)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.AltarShopState: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.AltarShopState();
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.shelfVersion != null) {
+          if ($util.Long)
+            message.shelfVersion = $util.Long.fromValue(object.shelfVersion, false);
+          else if (typeof object.shelfVersion === "string")
+            message.shelfVersion = parseInt(object.shelfVersion, 10);
+          else if (typeof object.shelfVersion === "number")
+            message.shelfVersion = object.shelfVersion;
+          else if (typeof object.shelfVersion === "object")
+            message.shelfVersion = new $util.LongBits(object.shelfVersion.low >>> 0, object.shelfVersion.high >>> 0).toNumber();
+        }
+        if (object.currencyItemId != null)
+          message.currencyItemId = object.currencyItemId >>> 0;
+        if (object.refreshCost != null)
+          message.refreshCost = object.refreshCost >>> 0;
+        if (object.products) {
+          if (!Array.isArray(object.products))
+            throw TypeError(".mxzg.game.AltarShopState.products: array expected");
+          message.products = [];
+          for (let i = 0; i < object.products.length; ++i) {
+            if (!$util.isObject(object.products[i]))
+              throw TypeError(".mxzg.game.AltarShopState.products: object expected");
+            message.products[i] = $root.mxzg.game.AltarShopProduct.fromObject(object.products[i], long + 1);
+          }
+        }
+        if (object.blockedHeroIds) {
+          if (!Array.isArray(object.blockedHeroIds))
+            throw TypeError(".mxzg.game.AltarShopState.blockedHeroIds: array expected");
+          message.blockedHeroIds = [];
+          for (let i = 0; i < object.blockedHeroIds.length; ++i)
+            message.blockedHeroIds[i] = String(object.blockedHeroIds[i]);
+        }
+        return message;
+      };
+      AltarShopState.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults) {
+          object.products = [];
+          object.blockedHeroIds = [];
+        }
+        if (options.defaults) {
+          object.roleId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.shelfVersion = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.shelfVersion = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.currencyItemId = 0;
+          object.refreshCost = 0;
+        }
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.shelfVersion != null && Object.hasOwnProperty.call(message, "shelfVersion"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.shelfVersion = typeof message.shelfVersion === "number" ? BigInt(message.shelfVersion) : $util.Long.fromBits(message.shelfVersion.low >>> 0, message.shelfVersion.high >>> 0, false).toBigInt();
+          else if (typeof message.shelfVersion === "number")
+            object.shelfVersion = options.longs === String ? String(message.shelfVersion) : message.shelfVersion;
+          else
+            object.shelfVersion = options.longs === String ? $util.Long.prototype.toString.call(message.shelfVersion) : options.longs === Number ? new $util.LongBits(message.shelfVersion.low >>> 0, message.shelfVersion.high >>> 0).toNumber() : message.shelfVersion;
+        if (message.currencyItemId != null && Object.hasOwnProperty.call(message, "currencyItemId"))
+          object.currencyItemId = message.currencyItemId;
+        if (message.refreshCost != null && Object.hasOwnProperty.call(message, "refreshCost"))
+          object.refreshCost = message.refreshCost;
+        if (message.products && message.products.length) {
+          object.products = [];
+          for (let j = 0; j < message.products.length; ++j)
+            object.products[j] = $root.mxzg.game.AltarShopProduct.toObject(message.products[j], options, q + 1);
+        }
+        if (message.blockedHeroIds && message.blockedHeroIds.length) {
+          object.blockedHeroIds = [];
+          for (let j = 0; j < message.blockedHeroIds.length; ++j)
+            object.blockedHeroIds[j] = message.blockedHeroIds[j];
+        }
+        return object;
+      };
+      AltarShopState.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      AltarShopState.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.AltarShopState";
+      };
+      return AltarShopState;
+    })();
+    game.AltarShopBuyRequest = (function() {
+      function AltarShopBuyRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      AltarShopBuyRequest.prototype.requestId = "";
+      AltarShopBuyRequest.prototype.shelfVersion = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      AltarShopBuyRequest.prototype.productId = 0;
+      AltarShopBuyRequest.prototype.count = 0;
+      AltarShopBuyRequest.create = function create(properties) {
+        return new AltarShopBuyRequest(properties);
+      };
+      AltarShopBuyRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).int64(message.shelfVersion);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.productId);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).uint32(message.count);
+        return writer;
+      };
+      AltarShopBuyRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.AltarShopBuyRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.shelfVersion = reader.int64();
+              break;
+            }
+            case 3: {
+              message.productId = reader.uint32();
+              break;
+            }
+            case 4: {
+              message.count = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "shelfVersion"))
+          throw $util.ProtocolError("missing required 'shelfVersion'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "productId"))
+          throw $util.ProtocolError("missing required 'productId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "count"))
+          throw $util.ProtocolError("missing required 'count'", { instance: message });
+        return message;
+      };
+      AltarShopBuyRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isInteger(message.shelfVersion) && !(message.shelfVersion && $util.isInteger(message.shelfVersion.low) && $util.isInteger(message.shelfVersion.high)))
+          return "shelfVersion: integer|Long expected";
+        if (!$util.isInteger(message.productId))
+          return "productId: integer expected";
+        if (!$util.isInteger(message.count))
+          return "count: integer expected";
+        return null;
+      };
+      AltarShopBuyRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.AltarShopBuyRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.AltarShopBuyRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.AltarShopBuyRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.shelfVersion != null) {
+          if ($util.Long)
+            message.shelfVersion = $util.Long.fromValue(object.shelfVersion, false);
+          else if (typeof object.shelfVersion === "string")
+            message.shelfVersion = parseInt(object.shelfVersion, 10);
+          else if (typeof object.shelfVersion === "number")
+            message.shelfVersion = object.shelfVersion;
+          else if (typeof object.shelfVersion === "object")
+            message.shelfVersion = new $util.LongBits(object.shelfVersion.low >>> 0, object.shelfVersion.high >>> 0).toNumber();
+        }
+        if (object.productId != null)
+          message.productId = object.productId >>> 0;
+        if (object.count != null)
+          message.count = object.count >>> 0;
+        return message;
+      };
+      AltarShopBuyRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.shelfVersion = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.shelfVersion = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.productId = 0;
+          object.count = 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.shelfVersion != null && Object.hasOwnProperty.call(message, "shelfVersion"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.shelfVersion = typeof message.shelfVersion === "number" ? BigInt(message.shelfVersion) : $util.Long.fromBits(message.shelfVersion.low >>> 0, message.shelfVersion.high >>> 0, false).toBigInt();
+          else if (typeof message.shelfVersion === "number")
+            object.shelfVersion = options.longs === String ? String(message.shelfVersion) : message.shelfVersion;
+          else
+            object.shelfVersion = options.longs === String ? $util.Long.prototype.toString.call(message.shelfVersion) : options.longs === Number ? new $util.LongBits(message.shelfVersion.low >>> 0, message.shelfVersion.high >>> 0).toNumber() : message.shelfVersion;
+        if (message.productId != null && Object.hasOwnProperty.call(message, "productId"))
+          object.productId = message.productId;
+        if (message.count != null && Object.hasOwnProperty.call(message, "count"))
+          object.count = message.count;
+        return object;
+      };
+      AltarShopBuyRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      AltarShopBuyRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.AltarShopBuyRequest";
+      };
+      return AltarShopBuyRequest;
+    })();
+    game.AltarShopRefreshRequest = (function() {
+      function AltarShopRefreshRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      AltarShopRefreshRequest.prototype.requestId = "";
+      AltarShopRefreshRequest.prototype.shelfVersion = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      AltarShopRefreshRequest.create = function create(properties) {
+        return new AltarShopRefreshRequest(properties);
+      };
+      AltarShopRefreshRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).int64(message.shelfVersion);
+        return writer;
+      };
+      AltarShopRefreshRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.AltarShopRefreshRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.shelfVersion = reader.int64();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "shelfVersion"))
+          throw $util.ProtocolError("missing required 'shelfVersion'", { instance: message });
+        return message;
+      };
+      AltarShopRefreshRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isInteger(message.shelfVersion) && !(message.shelfVersion && $util.isInteger(message.shelfVersion.low) && $util.isInteger(message.shelfVersion.high)))
+          return "shelfVersion: integer|Long expected";
+        return null;
+      };
+      AltarShopRefreshRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.AltarShopRefreshRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.AltarShopRefreshRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.AltarShopRefreshRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.shelfVersion != null) {
+          if ($util.Long)
+            message.shelfVersion = $util.Long.fromValue(object.shelfVersion, false);
+          else if (typeof object.shelfVersion === "string")
+            message.shelfVersion = parseInt(object.shelfVersion, 10);
+          else if (typeof object.shelfVersion === "number")
+            message.shelfVersion = object.shelfVersion;
+          else if (typeof object.shelfVersion === "object")
+            message.shelfVersion = new $util.LongBits(object.shelfVersion.low >>> 0, object.shelfVersion.high >>> 0).toNumber();
+        }
+        return message;
+      };
+      AltarShopRefreshRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.shelfVersion = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.shelfVersion = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.shelfVersion != null && Object.hasOwnProperty.call(message, "shelfVersion"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.shelfVersion = typeof message.shelfVersion === "number" ? BigInt(message.shelfVersion) : $util.Long.fromBits(message.shelfVersion.low >>> 0, message.shelfVersion.high >>> 0, false).toBigInt();
+          else if (typeof message.shelfVersion === "number")
+            object.shelfVersion = options.longs === String ? String(message.shelfVersion) : message.shelfVersion;
+          else
+            object.shelfVersion = options.longs === String ? $util.Long.prototype.toString.call(message.shelfVersion) : options.longs === Number ? new $util.LongBits(message.shelfVersion.low >>> 0, message.shelfVersion.high >>> 0).toNumber() : message.shelfVersion;
+        return object;
+      };
+      AltarShopRefreshRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      AltarShopRefreshRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.AltarShopRefreshRequest";
+      };
+      return AltarShopRefreshRequest;
+    })();
+    game.AltarShopReceipt = (function() {
+      function AltarShopReceipt(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      AltarShopReceipt.prototype.roleId = "";
+      AltarShopReceipt.prototype.requestId = "";
+      AltarShopReceipt.prototype.receiptId = "";
+      AltarShopReceipt.prototype.assetRevision = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      AltarShopReceipt.prototype.state = null;
+      AltarShopReceipt.prototype.rewardNotice = null;
+      AltarShopReceipt.create = function create(properties) {
+        return new AltarShopReceipt(properties);
+      };
+      AltarShopReceipt.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 3, wireType 2 =*/
+          26
+        ).string(message.receiptId);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).int64(message.assetRevision);
+        $root.mxzg.game.AltarShopState.encode(message.state, writer.uint32(
+          /* id 5, wireType 2 =*/
+          42
+        ).fork(), q + 1).ldelim();
+        if (message.rewardNotice != null && Object.hasOwnProperty.call(message, "rewardNotice"))
+          $root.mxzg.game.RewardNotice.encode(message.rewardNotice, writer.uint32(
+            /* id 6, wireType 2 =*/
+            50
+          ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      AltarShopReceipt.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.AltarShopReceipt();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 2: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 3: {
+              message.receiptId = reader.string();
+              break;
+            }
+            case 4: {
+              message.assetRevision = reader.int64();
+              break;
+            }
+            case 5: {
+              message.state = $root.mxzg.game.AltarShopState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 6: {
+              message.rewardNotice = $root.mxzg.game.RewardNotice.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "receiptId"))
+          throw $util.ProtocolError("missing required 'receiptId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "assetRevision"))
+          throw $util.ProtocolError("missing required 'assetRevision'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "state"))
+          throw $util.ProtocolError("missing required 'state'", { instance: message });
+        return message;
+      };
+      AltarShopReceipt.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isString(message.receiptId))
+          return "receiptId: string expected";
+        if (!$util.isInteger(message.assetRevision) && !(message.assetRevision && $util.isInteger(message.assetRevision.low) && $util.isInteger(message.assetRevision.high)))
+          return "assetRevision: integer|Long expected";
+        {
+          let error = $root.mxzg.game.AltarShopState.verify(message.state, long + 1);
+          if (error)
+            return "state." + error;
+        }
+        if (message.rewardNotice != null && Object.hasOwnProperty.call(message, "rewardNotice")) {
+          let error = $root.mxzg.game.RewardNotice.verify(message.rewardNotice, long + 1);
+          if (error)
+            return "rewardNotice." + error;
+        }
+        return null;
+      };
+      AltarShopReceipt.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.AltarShopReceipt)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.AltarShopReceipt: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.AltarShopReceipt();
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.receiptId != null)
+          message.receiptId = String(object.receiptId);
+        if (object.assetRevision != null) {
+          if ($util.Long)
+            message.assetRevision = $util.Long.fromValue(object.assetRevision, false);
+          else if (typeof object.assetRevision === "string")
+            message.assetRevision = parseInt(object.assetRevision, 10);
+          else if (typeof object.assetRevision === "number")
+            message.assetRevision = object.assetRevision;
+          else if (typeof object.assetRevision === "object")
+            message.assetRevision = new $util.LongBits(object.assetRevision.low >>> 0, object.assetRevision.high >>> 0).toNumber();
+        }
+        if (object.state != null) {
+          if (!$util.isObject(object.state))
+            throw TypeError(".mxzg.game.AltarShopReceipt.state: object expected");
+          message.state = $root.mxzg.game.AltarShopState.fromObject(object.state, long + 1);
+        }
+        if (object.rewardNotice != null) {
+          if (!$util.isObject(object.rewardNotice))
+            throw TypeError(".mxzg.game.AltarShopReceipt.rewardNotice: object expected");
+          message.rewardNotice = $root.mxzg.game.RewardNotice.fromObject(object.rewardNotice, long + 1);
+        }
+        return message;
+      };
+      AltarShopReceipt.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.roleId = "";
+          object.requestId = "";
+          object.receiptId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.assetRevision = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.assetRevision = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.state = null;
+          object.rewardNotice = null;
+        }
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.receiptId != null && Object.hasOwnProperty.call(message, "receiptId"))
+          object.receiptId = message.receiptId;
+        if (message.assetRevision != null && Object.hasOwnProperty.call(message, "assetRevision"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.assetRevision = typeof message.assetRevision === "number" ? BigInt(message.assetRevision) : $util.Long.fromBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0, false).toBigInt();
+          else if (typeof message.assetRevision === "number")
+            object.assetRevision = options.longs === String ? String(message.assetRevision) : message.assetRevision;
+          else
+            object.assetRevision = options.longs === String ? $util.Long.prototype.toString.call(message.assetRevision) : options.longs === Number ? new $util.LongBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0).toNumber() : message.assetRevision;
+        if (message.state != null && Object.hasOwnProperty.call(message, "state"))
+          object.state = $root.mxzg.game.AltarShopState.toObject(message.state, options, q + 1);
+        if (message.rewardNotice != null && Object.hasOwnProperty.call(message, "rewardNotice"))
+          object.rewardNotice = $root.mxzg.game.RewardNotice.toObject(message.rewardNotice, options, q + 1);
+        return object;
+      };
+      AltarShopReceipt.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      AltarShopReceipt.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.AltarShopReceipt";
+      };
+      return AltarShopReceipt;
     })();
     game.BlackMarketListRequest = (function() {
       function BlackMarketListRequest(properties) {

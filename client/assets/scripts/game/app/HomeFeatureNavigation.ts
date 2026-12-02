@@ -59,6 +59,7 @@ const routes: Readonly<Record<string, { page: string; title: string; tab: Featur
     main_hero_make: {page: "hero-creation", title: "创造法阵", tab: "summon"},
     main_shop: {page: "market", title: "市场", tab: "market"},
     main_black_market: {page: "black-market", title: "黑市", tab: "market"},
+    main_altar: {page: "altar", title: "祭坛", tab: "hero"},
     smith: {page: "smith", title: "铁匠铺", tab: "market"},
     dungeon: {page: "dungeon-hall", title: "副本大厅", tab: "dungeon"},
     "gold-dungeon": {page: "gold-dungeon", title: "日常副本", tab: "dungeon"},
@@ -82,6 +83,7 @@ const questDestinations: Readonly<Record<string, string | undefined>> = {
     main_clan: "clan",
     main_shop: "main_shop",
     main_black_market: "main_black_market",
+    main_altar: "main_altar",
     main_pub_task: "main_pub_task",
     main_smith_shop: "smith",
     main_mission: "gold-dungeon",
@@ -170,7 +172,7 @@ export class HomeFeatureNavigation {
             return true;
         }
         if ((id === "gold-dungeon" || id === "dreamland" || id === "trial" || id === "rainbow" || id === "arena" || id === "tower"
-            || id === "main_black_market" || id === "smith")
+            || id === "main_black_market" || id === "main_altar" || id === "smith")
             && !this.canOpenPlay(id)) {
             return true;
         }
@@ -412,7 +414,8 @@ export class HomeFeatureNavigation {
     }
 
     /** 玩法与任务入口共用等级读取，梦境和试炼按副本策划的功能编号准入。 */
-    private canOpenPlay(id: "gold-dungeon" | "dreamland" | "trial" | "rainbow" | "arena" | "tower" | "main_black_market" | "smith"): boolean {
+    private canOpenPlay(id: "gold-dungeon" | "dreamland" | "trial" | "rainbow" | "arena" | "tower"
+        | "main_black_market" | "main_altar" | "smith"): boolean {
         const entry = CityNavigationUtils.findNavEntry(id === "gold-dungeon" ? "daily" : id);
         const role = this.host.account?.snapshot.role;
         const dungeonGates: Readonly<Record<string, string | undefined>> = {

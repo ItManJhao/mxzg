@@ -332,7 +332,7 @@ public class QuestService {
     private static String destination(QuestRules.Task task) {
         return switch (task.metric()) {
             case LOGIN,
-                    COMBINE_RUNE, PROPHECY, SACRIFICE -> "";
+                    COMBINE_RUNE, PROPHECY -> "";
             case SHOP_BUY -> task.condition() == 100100 || task.condition() == 100800 ? task.destination() : "";
             default -> task.destination();
         };

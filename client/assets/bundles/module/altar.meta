@@ -1,0 +1,14 @@
+{
+  "ver": "1.2.0",
+  "importer": "directory",
+  "imported": true,
+  "uuid": "7e50567f-2319-5c68-8336-10bdcb31e00a",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "isBundle": true,
+    "bundleName": "altar",
+    "priority": 2,
+    "bundleConfigID": "remote-assets"
+  }
+}

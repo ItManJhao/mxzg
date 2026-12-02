@@ -289,6 +289,17 @@ async function checkTasks(): Promise<void> {
         assert.equal(bindings.levelLabel.string, "VIP 4");
         assert(!GlobalRedDot.instance.isVisible(GameRedDotKey.VIP));
 
+        VipController.instance.onNotify(Protocol.STATE_CHANGED, {
+            revision: 9, vip: { level: 6, tasks: [{ id: 102800, target: 5, progress: 3, claimed: false }] },
+        });
+        const altar = list.data()[0];
+        assert.equal(altar.destination, "main_altar");
+        assert.equal(altar.actionText, "前 往");
+        assert.deepEqual(altar.reward, { itemId: 900002, quantity: 50 });
+        list.content.emit(SuperContent.RENDER_ITEM, cellNode, altar);
+        taskBindings.actionButton.node.emit(Button.EventType.CLICK);
+        assert.equal(jumps.at(-1), "main_altar");
+
         VipModel.instance.update({ level: 13, tasks: [] });
         GlobalEvent.instance.emit(VipEvent.Updated, undefined);
         assert.equal(bindings.taskPanel.active, false);

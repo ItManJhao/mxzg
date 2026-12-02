@@ -420,6 +420,31 @@ async function tavernNavigation(): Promise<void> {
     }
 }
 
+/** 使用正式开放条件核对主城建筑和祭坛成就的跳转。 */
+async function altarNavigation(): Promise<void> {
+    await ConfigFixtureUtils.installReal();
+    const account = new AccountModel();
+    const role = { id: "player", nickname: "祭坛导航测试", gold: 0, diamonds: 0, level: 19 };
+    const { flow, state, messages } = fixture(account);
+    state.instant = true;
+    try {
+        assert.equal(CityMapLayoutUtils.cityAtomRoute("main_altar")?.panel, "main_altar");
+        account.replace({ busy: false, error: "", role });
+        assert.equal(flow.open("main_altar"), true);
+        assert.equal(state.opens.length, 0);
+        assert.equal(messages().at(-1), "角色达到 20 级开启祭坛");
+        account.replace({ busy: false, error: "", role: { ...role, level: 20 } });
+        flow.openQuest("achievement");
+        const achievement = state.opens.at(-1)?.args as QuestViewArgs;
+        assert.equal(achievement.canNavigate?.("main_altar"), true);
+        assert.equal(achievement.navigate?.("main_altar"), true);
+        assert.equal(state.opens.at(-1)?.id, "altar");
+        await settle();
+    } finally {
+        flow.dispose();
+    }
+}
+
 /** 控制计时不改变生产路径，成功和失败退出均恢复全局入口。 */
 async function main(): Promise<void> {
     const clock = controlledClock();
@@ -427,6 +452,7 @@ async function main(): Promise<void> {
         await timing(clock);
         await lifecycle(clock);
         await tavernNavigation();
+        await altarNavigation();
         await failures(clock);
         await cityPlays();
         assert.equal(clock.pending(), 0, "专项结束没有导航计时器残留");

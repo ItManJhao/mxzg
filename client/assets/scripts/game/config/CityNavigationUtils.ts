@@ -189,6 +189,7 @@ const PLAY_ENTRIES: NavEntry[] = [
     { id: "mail", title: "邮件", gateId: "mail", blurb: "系统欢迎、开服补给和公告。主城按钮也能进" },
     { id: "arena", title: "竞技场", gateId: "main_pvp", blurb: "积分、固定对手、一键挑战。主线 Lv8" },
     { id: "main_black_market", title: "黑市", gateId: "main_black_market", blurb: "购买道具和兑换商品，限购按货架周期更新" },
+    { id: "main_altar", title: "祭坛", gateId: "main_altar", blurb: "遣散英雄、兑换灵魂石碎片商品与英雄重生" },
     { id: "wish", title: "许愿池", gateId: "main_blessingpool", blurb: "低级许愿。花金币、许愿符或钻石抽一次，主线 Lv10" },
     { id: "cafe", title: "咖啡馆", gateId: "main_pub_task", blurb: "派遣英雄完成酒馆任务，领取任务奖励。" },
     { id: "daily", title: "日常副本", gateId: "main_mission", blurb: "金币副本。看剩余次数和奖励预览，主线 Lv15 开启" },

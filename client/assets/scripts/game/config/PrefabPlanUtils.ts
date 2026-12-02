@@ -1,5 +1,13 @@
 /** 由tools/prefab-plan.json和generate_resources.cjs生成的Prefab准入查询，不手工修改。 */
 const paths = new Set<string>([
+    "bundles/module/altar/prefabs/AltarConfirmView",
+    "bundles/module/altar/prefabs/AltarHeroCell",
+    "bundles/module/altar/prefabs/AltarItemCell",
+    "bundles/module/altar/prefabs/AltarRebornPickerView",
+    "bundles/module/altar/prefabs/AltarShopCell",
+    "bundles/module/altar/prefabs/AltarShopView",
+    "bundles/module/altar/prefabs/AltarSourceGuideView",
+    "bundles/module/altar/prefabs/AltarView",
     "bundles/module/arena/prefabs/ArenaEntryCell",
     "bundles/module/arena/prefabs/ArenaHistoryView",
     "bundles/module/arena/prefabs/ArenaRankCell",

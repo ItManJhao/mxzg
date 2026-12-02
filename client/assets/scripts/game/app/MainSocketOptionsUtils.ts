@@ -66,7 +66,12 @@ export class MainSocketOptionsUtils {
         if (tavern && (body.state!.roleId !== roleId || body.state!.assetRevision !== body.assetRevision)) {
             throw new SocketFailure("INVALID_MESSAGE", "酒馆状态与当前回执的角色或资产版本不一致");
         }
-        if (notice && (tavern || frame.name === Protocol.CHAPTER_QUICK_BATTLE_CLAIM || frame.name === Protocol.VIP_CLAIM)
+        const altarShop = frame.name === Protocol.ALTAR_SHOP_BUY || frame.name === Protocol.ALTAR_SHOP_REFRESH;
+        if (altarShop && body.state!.roleId !== roleId) {
+            throw new SocketFailure("INVALID_MESSAGE", "祭坛货架不属于当前角色");
+        }
+        const altar = altarShop || frame.name === Protocol.ALTAR_SACRIFICE || frame.name === Protocol.ALTAR_REBORN;
+        if (notice && (altar || tavern || frame.name === Protocol.CHAPTER_QUICK_BATTLE_CLAIM || frame.name === Protocol.VIP_CLAIM)
             && notice.assetRevision !== body.assetRevision) {
             throw new SocketFailure("INVALID_MESSAGE", "奖励资产版本与回执不一致");
         }
@@ -210,6 +215,18 @@ export class MainSocketOptionsUtils {
             case "MARKET_LIMIT": return "已达到该商品的购买上限";
             case "MARKET_REFRESH_LIMIT": return "今日付费刷新次数已用完";
             case "MARKET_INSUFFICIENT": return "购买或刷新所需的货币不足";
+            case "ALTAR_LOCKED": return "角色等级未达到祭坛开放条件";
+            case "ALTAR_INVALID_HERO": return "请选择当前角色的有效英雄";
+            case "ALTAR_HERO_PROTECTED": return "锁定或占用中的英雄不可操作";
+            case "ALTAR_LAST_HERO": return "至少保留一名英雄";
+            case "ALTAR_REBORN_UNAVAILABLE": return "该英雄无法重生";
+            case "ALTAR_INSUFFICIENT_CURRENCY": return "灵魂石碎片不足";
+            case "ALTAR_INSUFFICIENT_LEAVES": return "重生之叶不足";
+            case "ALTAR_STALE_SHELF": return "祭坛货架已更新，请重新选择";
+            case "ALTAR_PRODUCT_UNAVAILABLE": return "该商品不在当前祭坛货架";
+            case "ALTAR_PURCHASE_LIMIT": return "已达到祭坛商品的购买上限";
+            case "ALTAR_REFRESH_LIMIT": return "祭坛商店刷新次数已达上限";
+            case "ALTAR_REQUEST_CONFLICT": return "操作请求与原参数冲突，请重新确认";
             case "INVALID_MARKET_REQUEST": return "市场操作参数无效，请重新选择";
             case "INVALID_BLACK_MARKET_REQUEST": return "商店操作参数无效，请重新选择";
             case "BLACK_MARKET_LOCKED": return "该商店尚未解锁";

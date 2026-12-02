@@ -7,6 +7,8 @@ import com.funsgamex.mxzg.server.ServerCatalog;
 import com.funsgamex.mxzg.time.GameClock;
 import java.io.IOException;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -176,9 +178,28 @@ public class GameSocketHandler extends BinaryWebSocketHandler implements SubProt
                 fail(connection, request, rejection.code(), error.getMessage(), rejection.retryable());
                 return;
             }
-            // 不记录原始帧或异常消息，防止鉴权令牌进入日志；未知结果由客户端恢复同步。
+            logUnexpectedFailure(request, error);
+            // 未知结果由客户端恢复同步。
             fail(connection, request, "INTERNAL_ERROR"); close(connection, CloseStatus.SERVER_ERROR);
         } finally { connection.lock.unlock(); }
+    }
+
+    /** 仅记录已登记的协议名及根因的类名和栈帧，避免异常消息带出请求数据。 */
+    private void logUnexpectedFailure(JsonNode request, Exception error) {
+        try {
+            String name = request == null ? "" : request.path("name").asString("");
+            String protocol = SESSION_PROTOCOLS.contains(name) || routes.containsKey(name) ? name : "unknown";
+            var seen = Collections.newSetFromMap(new IdentityHashMap<Throwable, Boolean>());
+            Throwable root = error;
+            seen.add(root);
+            for (Throwable cause = root.getCause(); cause != null && seen.add(cause); cause = root.getCause()) {
+                root = cause;
+            }
+            LOG.error("长连接请求异常 name={}, exception={}, stack={}",
+                protocol, root.getClass().getName(), Arrays.toString(root.getStackTrace()));
+        } catch (RuntimeException ignored) {
+            // 日志故障不能影响错误回包和连接关闭。
+        }
     }
 
     /** 首帧登录或恢复接管角色，核对区服后记录已鉴权活动。 */

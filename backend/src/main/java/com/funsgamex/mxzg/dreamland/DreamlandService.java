@@ -37,6 +37,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.LongSupplier;
@@ -46,6 +47,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -144,6 +146,16 @@ public class DreamlandService {
                     challengeCount, resetAt, formationId, remaining, claimedMilestone, run);
         }
 
+        /** 清理本人预设中的已消费实例，进行中的战斗继续沿用冻结快照。 */
+        Progress withoutHeroes(Set<String> heroIds) {
+            var remaining = slots.stream().filter(slot -> !heroIds.contains(slot.heroId())).toList();
+            if (remaining.size() == slots.size()) {
+                return this;
+            }
+            return new Progress(Math.incrementExact(version), startFloor, highestFloor, todayHighestFloor,
+                    todayRewardFloor, challengeCount, resetAt, formationId, remaining, claimedMilestone, run);
+        }
+
         /** 只在已接受的业务命令或定时变化时递增持久版本。 */
         Progress bump() {
             return new Progress(Math.incrementExact(version), startFloor, highestFloor, todayHighestFloor,
@@ -197,6 +209,16 @@ public class DreamlandService {
     private final GameClock clock;
     /** 仅实际交战时增加旧「永恒梦境战斗」任务进度。 */
     private final ApplicationEventPublisher events;
+
+    /** 祭坛持有角色锁并将消费与预设清槽一起提交，保留挑战进度和战报。 */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void removeAltarHeroes(String roleId, Set<String> heroIds) {
+        var before = repository.find(roleId);
+        if (before != null) {
+            repository.save(roleId, before, new DreamlandRepository.Stored(
+                    before.progress().withoutHeroes(heroIds), before.replay()));
+        }
+    }
 
     /** 注入现有领域入口和梦境持久化，不读取当前会话或修改资产。 */
     public DreamlandService(SessionService sessions, RoleRepository roles, DreamlandRepository repository,

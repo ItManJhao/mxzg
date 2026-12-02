@@ -1,6 +1,6 @@
 /**
  * 公会战三路布阵。备战成员保存和调整自己的队伍，调整时段由本会管理者安排已提交队伍。
- * 队伍信息、战斗快照、路线版本和请求回执由同一事务冻结，名册变化不回写已提交的阵容。
+ * 队伍信息、战斗快照、路线版本和请求回执由同一事务冻结，祭坛消费会清理可编辑的预设。
  */
 package com.funsgamex.mxzg.guild;
 
@@ -34,6 +34,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.ObjectMapper;
@@ -163,6 +164,19 @@ public class GuildWarLineupService {
                 .filter(option -> option.formationId() == formationId).findFirst().orElseThrow().openPositions();
         return new Lineup(revision, stage == Stage.PREPARE && eligibleMember, canAdjustOthers, MINIMUM_HERO_LEVEL,
                 own == null ? 0 : own.road(), formationId, formation.slots(), members, positions, formation.goddessId());
+    }
+
+    /** 祭坛持有角色锁，清理可编辑预设，保留已提交的战斗快照、报名与路线。 */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void removeAltarHeroes(String roleId, Set<String> heroIds) {
+        for (var saved : lineups.savedPresets(roleId)) {
+            var before = readPreset(saved.slotsJson());
+            var remaining = before.slots().stream().filter(slot -> !heroIds.contains(slot.heroId())).toList();
+            if (remaining.size() != before.slots().size()) {
+                lineups.savePreset(roleId, saved, mapper.writeValueAsString(new PresetFormation(
+                        remaining, before.goddessId())));
+            }
+        }
     }
 
     /** 同时兼容原站位数组及新版含女神的预设，读取时不修改上次报名。 */

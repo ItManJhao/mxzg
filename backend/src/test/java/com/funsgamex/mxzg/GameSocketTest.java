@@ -1372,6 +1372,37 @@ class GameSocketTest {
         } finally { if (process.isAlive()) process.destroyForcibly(); }
     }
 
+    /** 从真实 TS 连接验证祭坛四种写入、快照及重登后的持久原回执。 */
+    @Test void altarTypescriptRoundTrip() throws Exception {
+        String account = "altar_" + UUID.randomUUID().toString().substring(0, 8);
+        String role = login.login(account, "local-1").role().id();
+        new org.springframework.transaction.support.TransactionTemplate(transactions).executeWithoutResult(status -> {
+            roles.lock(role);
+            jdbc.update("UPDATE game_role SET role_level=30 WHERE id=?", role);
+            int[] templates = {10101001, 10104004, 10105008};
+            int[] stars = {1, 4, 7};
+            for (int i = 0; i < templates.length; i++) {
+                jdbc.update("INSERT INTO game_hero(id,role_id,template_id,hero_level,star) VALUES (?,?,?,1,?)",
+                        UUID.randomUUID().toString(), role, templates[i], stars[i]);
+            }
+            inventory.credit(role, 900801, 20_000);
+            inventory.credit(role, 901804, 20);
+        });
+        var script = java.nio.file.Path.of("..", "client", "tools", "run-game-socket-live.cjs").toAbsolutePath().normalize();
+        var process = new ProcessBuilder("node", script.toString(), Integer.toString(port), RUN_ID, account)
+                .redirectErrorStream(true).start();
+        try {
+            assertTrue(process.waitFor(40, TimeUnit.SECONDS), "祭坛客户端联调进程超时");
+            String output = new String(process.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            assertEquals(0, process.exitValue(), output);
+            assertTrue(output.contains("PASS real TS altar"), output);
+        } finally {
+            if (process.isAlive()) {
+                process.destroyForcibly();
+            }
+        }
+    }
+
     /** 真实 TypeScript 连接覆盖金币副本战斗、清扫、资产快照和同请求重登恢复。 */
     @Test void dailyDungeonChallengeAndSweepRoundTrip() throws Exception {
         runDailyDungeonRoundTrip(DailyDungeonType.GOLD, false);

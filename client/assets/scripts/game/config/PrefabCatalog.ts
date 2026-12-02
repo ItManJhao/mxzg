@@ -8,6 +8,14 @@ export const CITY_HUB_PREFAB_PATH = "bundles/module/home/prefabs/CityHubView";
 
 /** 与 .prefab.meta 的 uuid 一致。供离线绑定检查使用；运行时按Bundle路径加载，不按UUID回退。 */
 export const PREFAB_UUID: Readonly<Record<string, string>> = {
+  "bundles/module/altar/prefabs/AltarConfirmView": "c2e3ea9d-6af0-522e-bbd1-0bf8821b99e4",
+  "bundles/module/altar/prefabs/AltarHeroCell": "584fcb33-1b6d-581e-a411-3eaa29e8d597",
+  "bundles/module/altar/prefabs/AltarItemCell": "2350de6e-2910-5b00-8e91-91a19aca53de",
+  "bundles/module/altar/prefabs/AltarRebornPickerView": "03300c2d-f08f-5b1f-a682-9c6445241395",
+  "bundles/module/altar/prefabs/AltarShopCell": "9099b22c-f6c0-54b6-b74f-e146a0002602",
+  "bundles/module/altar/prefabs/AltarShopView": "00d5ec73-cfbb-5d78-9e4e-424ca16ba3bd",
+  "bundles/module/altar/prefabs/AltarSourceGuideView": "6bdf314b-99ad-5517-a33a-9cf8f1f338d6",
+  "bundles/module/altar/prefabs/AltarView": "cd12a44f-5818-57f1-92df-b451ad5995f3",
   "bundles/module/arena/prefabs/ArenaEntryCell": "a7ab45ca-4c0b-4819-b452-00789fba94ed",
   "bundles/module/arena/prefabs/ArenaHistoryView": "96e26ef0-d3d2-43ec-8d24-ff9f87ec2008",
   "bundles/module/arena/prefabs/ArenaRankCell": "9d268c73-a7d6-45c6-8edb-bdb13190fb8e",

@@ -41,6 +41,8 @@ public final class GameProtocolCodec {
         "roleDecorations", "roleDecorationId", "rolePeerageDisplay",
         "heroEquipmentChangeRequest", "heroEquipmentChangeReceipt",
         "marketState", "marketBuyRequest", "marketRefreshRequest", "marketReceipt",
+        "altarSacrificeRequest", "altarSacrificeReceipt", "altarRebornRequest", "altarRebornReceipt",
+        "altarShopState", "altarShopBuyRequest", "altarShopRefreshRequest", "altarShopReceipt",
         "blackMarketListRequest", "blackMarketBuyRequest", "blackMarketState", "blackMarketReceipt",
         "tavernDispatchRefresh", "tavernDispatchStart", "tavernDispatchClaim", "tavernDispatchState", "tavernDispatchReceipt",
         "smithPreviewRequest", "smithForgeRequest", "smithForgeAllRequest", "smithPreview", "smithReceipt",
@@ -153,6 +155,10 @@ public final class GameProtocolCodec {
                 case "hero.equipment.change" -> "heroEquipmentChangeRequest";
                 case "market.buy" -> "marketBuyRequest";
                 case "market.refresh" -> "marketRefreshRequest";
+                case "altar.sacrifice" -> "altarSacrificeRequest";
+                case "altar.reborn" -> "altarRebornRequest";
+                case "altar.shop.buy" -> "altarShopBuyRequest";
+                case "altar.shop.refresh" -> "altarShopRefreshRequest";
                 case "black-market.list" -> "blackMarketListRequest";
                 case "black-market.buy" -> "blackMarketBuyRequest";
                 case "tavern.dispatch.refresh" -> "tavernDispatchRefresh";
@@ -253,6 +259,10 @@ public final class GameProtocolCodec {
             case "hero.equipment.change" -> "heroEquipmentChangeReceipt";
             case "market.list" -> "marketState";
             case "market.buy", "market.refresh" -> "marketReceipt";
+            case "altar.sacrifice" -> "altarSacrificeReceipt";
+            case "altar.reborn" -> "altarRebornReceipt";
+            case "altar.shop.list" -> "altarShopState";
+            case "altar.shop.buy", "altar.shop.refresh" -> "altarShopReceipt";
             case "black-market.list" -> "blackMarketState";
             case "black-market.buy" -> "blackMarketReceipt";
             case "tavern.dispatch.list" -> "tavernDispatchState";

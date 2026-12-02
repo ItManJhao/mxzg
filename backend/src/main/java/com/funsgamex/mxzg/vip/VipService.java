@@ -192,6 +192,10 @@ public class VipService {
                  WHERE role_id=? AND operation='START' AND task_stars>=?
                 """, roleId, entry.condition());
             case "QUICK_BATTLE" -> quickBattles.totalSuccessful(roleId);
+            case "SACRIFICE" -> readCount("""
+                SELECT COALESCE(SUM(amount),0) FROM game_quest_counter
+                 WHERE role_id=? AND metric='SACRIFICE' AND condition_value=0 AND period_end_seconds=0
+                """, roleId);
             case "DAILY_DUNGEON_CHALLENGE" -> dungeon.participationCount(roleId);
             case "GET_HERO" -> entry.condition() == 5 ? heroes.countFiveStarAcquisitions(roleId) : null;
             case "HAD_HIGH_LEVEL_HERO" -> readCount(

@@ -20,6 +20,7 @@ import { BattleReplayUtils } from "../assets/scripts/features/battle/utils/Battl
 import {AssetStateBinding} from "../assets/scripts/game/app/AssetStateBinding";
 import type { HeroLevelReceipt } from "../assets/scripts/features/hero/data/HeroGrowthData";
 import type { RewardNotice } from "../assets/scripts/features/reward/data/RewardNoticeData";
+import { ALTAR_REBORN_RULES } from "../assets/scripts/game/config/AltarRules.generated";
 /** 等待真实连接状态，超时明确失败。 */
 async function until(check:()=>boolean):Promise<void>{for(let i=0;i<300;i++){if(check())return;await new Promise(r=>setTimeout(r,10));}assert.fail("真实客户端状态超时");}
 /** 装配真实模块，只有网络适配为 Node 原生 WebSocket。 */
@@ -734,12 +735,92 @@ async function checkExperienceDungeon(client: ReturnType<typeof fixture>, accoun
     console.log("PASS real TS experience dungeon: roster, independent quota, experience awards, paid sweep and reconnect");
 }
 
+/** 真实 TS 自己编码和解码祭坛消息，隔离 H2 保证资产回执能端到端复核。 */
+async function checkAltar(client: ReturnType<typeof fixture>, account: string): Promise<void> {
+    const { socket, service, operations, model } = client;
+    const state = () => {
+        const frame = socket.latestState!;
+        return ProtocolStateUtils.statePayload(frame.name as ProtocolName, frame.body);
+    };
+    const heroes = () => state().heroes as { id: string; templateId: number; star: number }[];
+    type Shelf = { shelfVersion: number; currencyItemId: number; refreshCost: number;
+        products: { productId: number; itemId: number; price: number; bought: number; limit: number }[] };
+    type Receipt = { assetRevision: number; rewardNotice: RewardNotice };
+    type ShopReceipt = Receipt & { state: Shelf };
+    const list = async () => (await operations.request(Protocol.ALTAR_SHOP_LIST, {})).body as Shelf;
+    const waitForCommit = (receipt: { assetRevision: number }) =>
+        until(() => state().revision === receipt.assetRevision);
+    const credit = (notice: RewardNotice, itemId: number) =>
+        notice.items.find(item => item.itemId === itemId)?.credited;
+
+    assert(await service.login(account, "local-1"), client.account.snapshot.error);
+    assert.equal(heroes().length, 3);
+    assert.equal(model.quantity(900801), 20_000);
+    const four = heroes().find(hero => hero.star === 4)!;
+    const seven = heroes().find(hero => hero.star === 7)!;
+    const sacrifice = { requestId: randomUUID(), heroIds: [four.id] };
+    const first = (await operations.request(Protocol.ALTAR_SACRIFICE, sacrifice)).body as Receipt & { sacrificedCount: number };
+    assert.equal(first.sacrificedCount, 1);
+    assert.equal(credit(first.rewardNotice, 900801), 25);
+    await waitForCommit(first);
+    assert.equal(heroes().some(hero => hero.id === four.id), false);
+    assert.equal(model.quantity(900801), 20_025);
+
+    const shelf = await list();
+    assert.equal(shelf.products.length, 11);
+    assert.equal(shelf.currencyItemId, 900801);
+    assert.equal(shelf.refreshCost, 4500);
+    const product = shelf.products[0];
+    const buy = { requestId: randomUUID(), shelfVersion: shelf.shelfVersion, productId: product.productId, count: 1 };
+    const bought = (await operations.request(Protocol.ALTAR_SHOP_BUY, buy)).body as ShopReceipt;
+    assert.equal(bought.state.products[0].bought, 1);
+    assert.equal(credit(bought.rewardNotice, product.itemId), 50);
+    await waitForCommit(bought);
+    assert.equal(model.quantity(product.itemId), 50);
+    assert.equal(model.quantity(900801), 20_025 - product.price);
+    const refresh = { requestId: randomUUID(), shelfVersion: bought.state.shelfVersion };
+    const refreshed = (await operations.request(Protocol.ALTAR_SHOP_REFRESH, refresh)).body as ShopReceipt;
+    assert(refreshed.state.shelfVersion > shelf.shelfVersion);
+    assert(refreshed.state.products.every(item => item.bought === 0 && item.limit === 1));
+    await waitForCommit(refreshed);
+    assert.equal(model.quantity(900801), 20_025 - product.price - shelf.refreshCost);
+    await assert.rejects(operations.request(Protocol.ALTAR_SHOP_BUY, { ...buy, requestId: randomUUID() }),
+        { code: "ALTAR_STALE_SHELF" });
+
+    const rule = ALTAR_REBORN_RULES.find(row => row.templateId === seven.templateId && row.star === seven.star)!;
+    const reborn = { requestId: randomUUID(), heroId: seven.id };
+    const returned = (await operations.request(Protocol.ALTAR_REBORN, reborn)).body as Receipt;
+    for (const item of rule.rewards) {
+        assert.equal(credit(returned.rewardNotice, item.itemId), item.quantity);
+    }
+    assert.equal(credit(returned.rewardNotice, 900102), 1000);
+    await waitForCommit(returned);
+    assert.equal(heroes().length, 1);
+    assert.equal(model.quantity(901804), 20 - rule.cost[0].quantity);
+
+    service.logout();
+    assert(await service.login(account, "local-1"), client.account.snapshot.error);
+    assert.deepEqual((await operations.request(Protocol.ALTAR_SACRIFICE, sacrifice)).body, first);
+    assert.deepEqual((await operations.request(Protocol.ALTAR_SHOP_BUY, buy)).body, bought);
+    assert.deepEqual((await operations.request(Protocol.ALTAR_SHOP_REFRESH, refresh)).body, refreshed);
+    assert.deepEqual((await operations.request(Protocol.ALTAR_REBORN, reborn)).body, returned);
+    assert.equal((await list()).shelfVersion, refreshed.state.shelfVersion);
+    assert.equal(model.quantity(900801), 20_025 - product.price - shelf.refreshCost);
+    console.log("PASS real TS altar: sacrifice, fixed shelf, buy, refresh, reborn, snapshots and 4 persisted replays");
+}
+
 /** 登录首包、断线、顶号、换服、命名、赠礼、市场及首战成长均使用独立测试账号。 */
 async function main(){
- const [port,run,fixtureAccount]=process.argv.slice(2);assert(/^\d{4,5}$/.test(port)&&![18080,18081,3306].includes(Number(port)));assert(/^[0-9a-f-]{36}$/.test(run));assert(/^(?:market|gold_dungeon(?:_progress)?|experience_dungeon)_[0-9a-f]{8}$/.test(fixtureAccount));
+ const [port,run,fixtureAccount]=process.argv.slice(2);assert(/^\d{4,5}$/.test(port)&&![18080,18081,3306].includes(Number(port)));assert(/^[0-9a-f-]{36}$/.test(run));assert(/^(?:market|gold_dungeon(?:_progress)?|experience_dungeon|altar)_[0-9a-f]{8}$/.test(fixtureAccount));
  // 测试身份探针不是游戏业务接口，只有测试上下文存在。
  const identity=await(await fetch("http://127.0.0.1:"+port+"/api/v1/socket-test-identity")).json() as any;
  assert.equal(identity.kind,"mxzg-owned-socket-it");assert.equal(identity.run,run);
+ if (fixtureAccount.startsWith("altar_")) {
+  const client = fixture(port);
+  try { await checkAltar(client, fixtureAccount); }
+  finally { client.stop(); }
+  return;
+ }
  if (fixtureAccount.startsWith("gold_dungeon_") || fixtureAccount.startsWith("experience_dungeon_")) {
   const client = fixture(port);
   try {
