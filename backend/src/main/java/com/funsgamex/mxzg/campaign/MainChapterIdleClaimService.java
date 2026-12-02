@@ -7,6 +7,7 @@ package com.funsgamex.mxzg.campaign;
 
 import com.funsgamex.mxzg.auth.SessionService;
 import com.funsgamex.mxzg.network.AssetSyncService;
+import com.funsgamex.mxzg.network.SocketRejection;
 import com.funsgamex.mxzg.reward.RewardFeedbackService;
 import com.funsgamex.mxzg.reward.RewardGrantResult;
 import com.funsgamex.mxzg.reward.RewardGrantService;
@@ -133,7 +134,7 @@ public class MainChapterIdleClaimService {
                           IdleRewardUtils.Result calculation) {}
 
     /** 可恢复业务拒绝，协议边界保留稳定错误码和原因，不能误报连接失败或假成功。 */
-    public static final class Rejected extends RuntimeException {
+    public static final class Rejected extends RuntimeException implements SocketRejection {
         /** 业务错误码，协议边界原样映射，不依赖错误文字判断。 */
         private final String code;
         /** true表示前置或时间变化后可重试原意图；版本/指纹冲突不能自动换参数。 */
@@ -147,11 +148,13 @@ public class MainChapterIdleClaimService {
         }
 
         /** 返回交给Failure信封的稳定业务码。 */
+        @Override
         public String code() {
             return code;
         }
 
         /** 返回是否可在前置变化后继续原请求，不能据此丢弃已发送意图。 */
+        @Override
         public boolean retryable() {
             return retryable;
         }

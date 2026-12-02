@@ -19,7 +19,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.*;
 
 @Service
-public class SessionSnapshotService {
+public class SessionSnapshotService implements GameSocketPresence {
     /** 图鉴按模板同步历史最高星级，列表为空时表示当前角色尚无图鉴记录。 */
     public record HeroIllustrationState(List<HeroRepository.Illustration> entries) {}
 
@@ -117,6 +117,7 @@ public class SessionSnapshotService {
 
     /** 锁内再次校验，撤销同角色其他令牌；并发接管中已失效的令牌不能复活。 */
     @Transactional(isolation = Isolation.READ_COMMITTED)
+    @Override
     public String claim(String token) {
         String role = sessions.requireRole(token);
         roles.lock(role);
@@ -151,4 +152,19 @@ public class SessionSnapshotService {
                 pointState, heroSummons.current(role), godEquipment.state(role), artifacts.state(role), vip.current(role),
                 new HeroIllustrationState(List.copyOf(heroes.illustrations(role))));
     }
+
+    /** 将项目快照作为不透明载荷交给连接层，区服标识单独用于推送范围。 */
+    @Transactional(isolation = Isolation.READ_COMMITTED, propagation = Propagation.REQUIRES_NEW)
+    @Override
+    public GameSocketPresence.Snapshot readSocketSnapshot(String token) {
+        Snapshot state = snapshot(token);
+        return new GameSocketPresence.Snapshot(state.role().serverId(), state);
+    }
+
+    /** 将在线活动交给角色仓储持久化，连接层负责采样频率与失败后的恢复。 */
+    @Override
+    public void recordActivity(String roleId, long nowSeconds) {
+        roles.recordActivity(roleId, nowSeconds);
+    }
+
 }

@@ -1657,6 +1657,7 @@ class GameSocketTest {
                 var reply = peer.request(command.getKey(), command.getValue());
                 assertEquals("GM_DISABLED", reply.path("error").path("code").asString(), command.getKey());
             }
+            assertEquals("GM_DISABLED", peer.request("gm.unregistered", Map.of()).path("error").path("code").asString());
             assertTrue(peer.request("session.heartbeat", Map.of()).path("ok").asBoolean());
         }
     }
