@@ -1,5 +1,5 @@
 /**
- * 月兔精灵纯规则回归：验证真实随机消费顺序、等级边界、非均匀技能权重及持久输入校验。
+ * 精灵纯规则回归：验证真实随机消费顺序、等级边界、非均匀技能权重及持久输入校验。
  * 读取隔离规则或当前生成资源，不启动Spring、不访问数据库，也不开放精灵操作或挂机领取。
  */
 package com.funsgamex.mxzg.spirit;
@@ -50,14 +50,22 @@ class SpiritRulesTest {
     /** 构造当前范围的最小隔离投影，两个技能等级各保留两个非均匀候选。 */
     private byte[] content() {
         return """
-                {"schema":1,"item":{"itemId":2000002,"rare":2,"skillMaximum":1,
+                {"schema":2,"items":[{"itemId":2000002,"rare":2,"skillMaximum":1,
                   "skillCounts":[{"count":1,"weight":10000}],
-                  "skillLevels":[{"level":1,"weight":8000},{"level":2,"weight":2000}]},
+                  "skillLevels":[{"level":1,"weight":8000},{"level":2,"weight":2000}],
                  "abilities":[
                   {"id":1,"attributeId":223,"value":1476,"name":"生命","description":"生命+1476"},
                   {"id":2,"attributeId":220,"value":146,"name":"攻击","description":"攻击+146"},
                   {"id":3,"attributeId":224,"value":21,"name":"护甲","description":"护甲+21"},
-                  {"id":4,"attributeId":101,"value":5,"name":"速度","description":"速度+5"}],
+                  {"id":4,"attributeId":101,"value":5,"name":"速度","description":"速度+5"}]},
+                 {"itemId":2000003,"rare":3,"skillMaximum":1,
+                  "skillCounts":[{"count":1,"weight":10000}],
+                  "skillLevels":[{"level":1,"weight":2000},{"level":2,"weight":8000}],
+                  "abilities":[
+                  {"id":1,"attributeId":223,"value":2952,"name":"生命","description":"生命+2952"},
+                  {"id":2,"attributeId":220,"value":292,"name":"攻击","description":"攻击+292"},
+                  {"id":3,"attributeId":224,"value":42,"name":"护甲","description":"护甲+42"},
+                  {"id":4,"attributeId":101,"value":10,"name":"速度","description":"速度+10"}]}],
                  "skills":[
                   {"index":20,"id":150020001,"level":1,"weight":3,"name":"低级神赦","description":"说明2","icon":"skill-icon/150020001"},
                   {"index":10,"id":150010001,"level":1,"weight":1,"name":"低级迅捷","description":"说明1","icon":"skill-icon/150010001"},
@@ -80,10 +88,23 @@ class SpiritRulesTest {
         assertEquals(new SpiritRules.Generation(2000002, 4,
                 List.of(new SpiritRules.Skill(1, 150020001, 2))), second);
         assertEquals(List.of(4, 10000, 10000, 233), high.bounds);
-        assertEquals("生命+1476", rules.ability(1).description());
+        assertEquals("生命+1476", rules.ability(2000002, 1).description());
         assertEquals("低级迅捷", rules.skill(150010001, 1).name());
         rules.validate(first);
         rules.validate(second);
+    }
+
+    /** 紫色精灵使用稀有度3的能力数值，技能等级在2000分界。 */
+    @Test
+    void purpleSpiritUsesItsOwnAbilityAndSkillLevelWeights() {
+        var rules = new SpiritRules(new ObjectMapper());
+        var lower = rules.create(2000003, new ScriptedRandom(0, 0, 1999, 0));
+        var higher = rules.create(2000003, new ScriptedRandom(0, 0, 2000, 0));
+        assertEquals(1, lower.skills().getFirst().level());
+        assertEquals(2, higher.skills().getFirst().level());
+        assertEquals("生命+2952", rules.ability(2000003, 1).description());
+        rules.validate(lower);
+        rules.validate(higher);
     }
 
     /** 候选源行乱序时仍按旧idx排区间，权重3不是均匀的第二个半区。 */
@@ -103,12 +124,12 @@ class SpiritRulesTest {
     void unsupportedItemsAndInvalidStoredFieldsAreRejected() {
         var rules = new SpiritRules(new ObjectMapper(), content());
         var random = new ScriptedRandom();
-        assertThrows(IllegalArgumentException.class, () -> rules.create(2000003, random));
+        assertThrows(IllegalArgumentException.class, () -> rules.create(2000004, random));
         assertTrue(random.bounds.isEmpty());
         assertThrows(IllegalArgumentException.class, () -> rules.create(2000002, null));
         assertThrows(IllegalArgumentException.class, () -> rules.validate(null));
         assertThrows(IllegalArgumentException.class, () -> rules.validate(new SpiritRules.Generation(
-                2000003, 1, List.of(new SpiritRules.Skill(1, 150010001, 1)))));
+                2000004, 1, List.of(new SpiritRules.Skill(1, 150010001, 1)))));
         assertThrows(IllegalArgumentException.class, () -> rules.validate(new SpiritRules.Generation(
                 2000002, 5, List.of(new SpiritRules.Skill(1, 150010001, 1)))));
         assertThrows(IllegalArgumentException.class, () -> rules.validate(new SpiritRules.Generation(
@@ -130,7 +151,7 @@ class SpiritRulesTest {
         skills.clear();
         assertEquals(1, generation.skills().size());
         assertThrows(UnsupportedOperationException.class, () -> generation.skills().clear());
-        assertEquals("spirit-rules-v1:" + HexFormat.of().formatHex(
+        assertEquals("spirit-rules-v2:" + HexFormat.of().formatHex(
                 MessageDigest.getInstance("SHA-256").digest(bytes)), rules.version());
         assertThrows(IllegalArgumentException.class, () -> new SpiritRules.Skill(0, 150010001, 1));
         assertThrows(IllegalArgumentException.class, () -> new SpiritRules.Generation(2000002, 1, List.of()));

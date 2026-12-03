@@ -116,7 +116,7 @@ const ROUTES: {
     main_black_market: { panel: "main_black_market", via: "open" },
     main_altar: { panel: "main_altar", via: "open" },
     main_pub_task: { panel: "cafe", via: "open" },
-    main_blessingpool: { panel: "wish", via: "open" },
+    main_blessingpool: { panel: "main_blessingpool", via: "open" },
     main_pvp: { panel: "arena", via: "open" },
     main_fantasy_tower: { panel: "tower", via: "open" },
     main_prophet_tree: { panel: "prophet", via: "open" },

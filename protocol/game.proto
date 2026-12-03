@@ -244,6 +244,15 @@ message Frame {
     AltarShopBuyRequest altar_shop_buy_request = 234;
     AltarShopRefreshRequest altar_shop_refresh_request = 235;
     AltarShopReceipt altar_shop_receipt = 236;
+    BlessingState blessing_state = 237;
+    BlessingRefreshRequest blessing_refresh_request = 238;
+    BlessingDrawRequest blessing_draw_request = 239;
+    BlessingLuckyClaimRequest blessing_lucky_claim_request = 240;
+    BlessingPoolReceipt blessing_pool_receipt = 241;
+    BlessingShopState blessing_shop_state = 242;
+    BlessingShopBuyRequest blessing_shop_buy_request = 243;
+    BlessingShopRefreshRequest blessing_shop_refresh_request = 244;
+    BlessingShopReceipt blessing_shop_receipt = 245;
   }
 }
 
@@ -729,6 +738,110 @@ message AltarShopReceipt {
   required int64 asset_revision = 4;
   required AltarShopState state = 5;
   optional RewardNotice reward_notice = 6;
+}
+
+// 祈福盘状态及各操作的持久回执。
+message BlessingSlot {
+  required uint32 slot_index = 1;
+  required uint32 row_idx = 2;
+  required uint32 item_id = 3;
+  required uint32 quantity = 4;
+  required uint32 weight = 5;
+  required uint32 gain_limit = 6;
+  required uint32 drawn_count = 7;
+  required bool rare = 8;
+}
+
+message BlessingLuckyItem {
+  required uint32 item_id = 1;
+  required uint32 quantity = 2;
+}
+
+message BlessingLuckyReward {
+  required uint32 reward_id = 1;
+  required uint32 threshold = 2;
+  repeated BlessingLuckyItem items = 3;
+}
+
+message BlessingPoolState {
+  required uint32 pool_type = 1;
+  required int64 pool_version = 2;
+  required int64 next_free_at = 3;
+  required int64 lucky_value = 4;
+  repeated uint32 claimed_lucky_ids = 5;
+  repeated BlessingSlot slots = 6;
+  repeated BlessingLuckyReward lucky_rewards = 7;
+}
+
+message BlessingState {
+  required string role_id = 1;
+  repeated BlessingPoolState pools = 2;
+}
+
+message BlessingRefreshRequest {
+  required string request_id = 1;
+  required uint32 pool_type = 2;
+  required int64 pool_version = 3;
+}
+
+message BlessingDrawRequest {
+  required string request_id = 1;
+  required uint32 pool_type = 2;
+  required int64 pool_version = 3;
+  required uint32 count = 4;
+}
+
+message BlessingLuckyClaimRequest {
+  required string request_id = 1;
+  required uint32 reward_id = 2;
+}
+
+message BlessingPoolReceipt {
+  required string role_id = 1;
+  required string request_id = 2;
+  required int64 asset_revision = 3;
+  required BlessingPoolState pool = 4;
+  optional uint32 first_hit_slot = 5;
+  optional uint32 draw_count = 6;
+  optional RewardNotice reward_notice = 7;
+}
+
+message BlessingShopProduct {
+  required uint32 product_id = 1;
+  required uint32 item_id = 2;
+  required uint32 quantity = 3;
+  required uint32 price = 4;
+  required uint32 bought = 5;
+  required uint32 limit = 6;
+}
+
+message BlessingShopState {
+  required string role_id = 1;
+  required int64 shelf_version = 2;
+  required int64 next_refresh_at = 3;
+  required uint32 currency_item_id = 4;
+  required uint32 refresh_cost = 5;
+  repeated BlessingShopProduct products = 6;
+}
+
+message BlessingShopBuyRequest {
+  required string request_id = 1;
+  required int64 shelf_version = 2;
+  required uint32 product_id = 3;
+  required uint32 count = 4;
+}
+
+message BlessingShopRefreshRequest {
+  required string request_id = 1;
+  required int64 shelf_version = 2;
+}
+
+message BlessingShopReceipt {
+  required string role_id = 1;
+  required string request_id = 2;
+  required int64 asset_revision = 3;
+  required BlessingShopState state = 4;
+  optional RewardNotice reward_notice = 5;
 }
 
 // 以实际商店类型选择黑市货架，未实现兑换的页签仍可查看策划商品。
@@ -2456,7 +2569,7 @@ message TimedInventory {
  required int64 server_time_seconds = 2;
 }
 
-// 当前只恢复2000002的真实实例和只读背包展示，不开放养成或穿脱协议。
+// 独立精灵实例用于背包展示，包含挂机月兔与祈福紫色精灵。
 message SpiritInventory {
   required uint32 schema_version = 1;
   repeated SpiritItem items = 2;

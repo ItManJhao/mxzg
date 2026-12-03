@@ -46,7 +46,7 @@ interface FeatureHost {
 }
 
 /** 功能页占用主城的内容区域；地图进入的玩法仍点亮主城导航。 */
-type FeatureTab = "hero" | "bag" | "battle" | "summon" | "market" | "dungeon" | "clan" | "fetter" | "arena" | "tower";
+type FeatureTab = "hero" | "bag" | "battle" | "summon" | "market" | "dungeon" | "clan" | "fetter" | "arena" | "tower" | "blessing";
 
 /** 主城点击目标、页面和内容区域对应关系。 */
 const routes: Readonly<Record<string, { page: string; title: string; tab: FeatureTab }>> = {
@@ -60,6 +60,7 @@ const routes: Readonly<Record<string, { page: string; title: string; tab: Featur
     main_shop: {page: "market", title: "市场", tab: "market"},
     main_black_market: {page: "black-market", title: "黑市", tab: "market"},
     main_altar: {page: "altar", title: "祭坛", tab: "hero"},
+    main_blessingpool: {page: "blessing-pool", title: "许愿所", tab: "blessing"},
     smith: {page: "smith", title: "铁匠铺", tab: "market"},
     dungeon: {page: "dungeon-hall", title: "副本大厅", tab: "dungeon"},
     "gold-dungeon": {page: "gold-dungeon", title: "日常副本", tab: "dungeon"},
@@ -84,6 +85,7 @@ const questDestinations: Readonly<Record<string, string | undefined>> = {
     main_shop: "main_shop",
     main_black_market: "main_black_market",
     main_altar: "main_altar",
+    main_blessingpool: "main_blessingpool",
     main_pub_task: "main_pub_task",
     main_smith_shop: "smith",
     main_mission: "gold-dungeon",
@@ -98,7 +100,7 @@ export class HomeFeatureNavigation {
     /** 从已登记的页面导出底栏开放状态；英雄详情与英雄列表只点亮同一个页签。 */
     public static readonly tabs = Object.freeze(
         Array.from(new Set(Object.values(routes).map(route => route.tab)))
-            .filter(tab => tab !== "summon" && tab !== "market" && tab !== "arena" && tab !== "tower"),
+            .filter(tab => tab !== "summon" && tab !== "market" && tab !== "arena" && tab !== "tower" && tab !== "blessing"),
     );
 
     /** 同次打开仍在等待350毫秒后才提示；缓存瞬开不把资源复用误报成重新准备。 */
@@ -172,7 +174,7 @@ export class HomeFeatureNavigation {
             return true;
         }
         if ((id === "gold-dungeon" || id === "dreamland" || id === "trial" || id === "rainbow" || id === "arena" || id === "tower"
-            || id === "main_black_market" || id === "main_altar" || id === "smith")
+            || id === "main_black_market" || id === "main_altar" || id === "main_blessingpool" || id === "smith")
             && !this.canOpenPlay(id)) {
             return true;
         }
@@ -415,7 +417,7 @@ export class HomeFeatureNavigation {
 
     /** 玩法与任务入口共用等级读取，梦境和试炼按副本策划的功能编号准入。 */
     private canOpenPlay(id: "gold-dungeon" | "dreamland" | "trial" | "rainbow" | "arena" | "tower"
-        | "main_black_market" | "main_altar" | "smith"): boolean {
+        | "main_black_market" | "main_altar" | "main_blessingpool" | "smith"): boolean {
         const entry = CityNavigationUtils.findNavEntry(id === "gold-dungeon" ? "daily" : id);
         const role = this.host.account?.snapshot.role;
         const dungeonGates: Readonly<Record<string, string | undefined>> = {

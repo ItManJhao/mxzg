@@ -67,11 +67,16 @@ export class MainSocketOptionsUtils {
             throw new SocketFailure("INVALID_MESSAGE", "酒馆状态与当前回执的角色或资产版本不一致");
         }
         const altarShop = frame.name === Protocol.ALTAR_SHOP_BUY || frame.name === Protocol.ALTAR_SHOP_REFRESH;
+        const blessingShop = frame.name === Protocol.BLESSING_SHOP_BUY || frame.name === Protocol.BLESSING_SHOP_REFRESH;
+        if (blessingShop && body.state!.roleId !== roleId) {
+            throw new SocketFailure("INVALID_MESSAGE", "四叶草商店货架不属于当前角色");
+        }
         if (altarShop && body.state!.roleId !== roleId) {
             throw new SocketFailure("INVALID_MESSAGE", "祭坛货架不属于当前角色");
         }
         const altar = altarShop || frame.name === Protocol.ALTAR_SACRIFICE || frame.name === Protocol.ALTAR_REBORN;
-        if (notice && (altar || tavern || frame.name === Protocol.CHAPTER_QUICK_BATTLE_CLAIM || frame.name === Protocol.VIP_CLAIM)
+        const blessing = blessingShop || frame.name === Protocol.BLESSING_DRAW || frame.name === Protocol.BLESSING_LUCKY_CLAIM;
+        if (notice && (altar || blessing || tavern || frame.name === Protocol.CHAPTER_QUICK_BATTLE_CLAIM || frame.name === Protocol.VIP_CLAIM)
             && notice.assetRevision !== body.assetRevision) {
             throw new SocketFailure("INVALID_MESSAGE", "奖励资产版本与回执不一致");
         }
@@ -215,6 +220,19 @@ export class MainSocketOptionsUtils {
             case "MARKET_LIMIT": return "已达到该商品的购买上限";
             case "MARKET_REFRESH_LIMIT": return "今日付费刷新次数已用完";
             case "MARKET_INSUFFICIENT": return "购买或刷新所需的货币不足";
+            case "BLESSING_LOCKED": return "角色等级未达到祈福池开放条件";
+            case "BLESSING_VIP_REQUIRED": return "常规十连祈福需女神 VIP 3";
+            case "BLESSING_INVALID_POOL": return "请选择当前开放的祈福池";
+            case "BLESSING_INVALID_DRAW_COUNT": return "请选择单抽或十连";
+            case "BLESSING_STALE_POOL": return "祈福盘面已更新，请重新操作";
+            case "BLESSING_INSUFFICIENT_CURRENCY": return "祈福操作所需货币不足";
+            case "BLESSING_LUCKY_UNAVAILABLE": return "该幸运档奖励暂不可领取";
+            case "BLESSING_LUCKY_NOT_REACHED": return "幸运值尚未达标";
+            case "BLESSING_LUCKY_CLAIMED": return "本轮幸运奖励已领取";
+            case "BLESSING_STALE_SHELF": return "四叶草商店货架已更新，请重新选择";
+            case "BLESSING_PRODUCT_UNAVAILABLE": return "该商品不在当前四叶草商店货架";
+            case "BLESSING_PURCHASE_LIMIT": return "已达到该商品的购买上限";
+            case "BLESSING_REQUEST_CONFLICT": return "祈福操作与原请求冲突，请重新确认";
             case "ALTAR_LOCKED": return "角色等级未达到祭坛开放条件";
             case "ALTAR_INVALID_HERO": return "请选择当前角色的有效英雄";
             case "ALTAR_HERO_PROTECTED": return "锁定或占用中的英雄不可操作";

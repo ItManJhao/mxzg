@@ -28,6 +28,7 @@ public enum QuestMetric {
     COMBINE_RUNE,
     PROPHECY,
     SACRIFICE,
+    WISH,
     BEAT_CLAN_DUNGEON,
     ROLE_MAX_FIGHTING,
     ARENA_SCORE,

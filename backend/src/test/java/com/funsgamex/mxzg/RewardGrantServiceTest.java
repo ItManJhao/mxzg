@@ -336,7 +336,7 @@ class RewardGrantServiceTest {
         service.requireSupported(List.of(900001, 900002, 900003, 900101, 900102, 900401, 900502,
                 901701, 901702, 1001001, 1002001, 1003001, 1004001, SPIRIT, 20003000, 902025));
         assertThrows(IllegalArgumentException.class, () -> service.requireSupported(List.of(900001, Integer.MAX_VALUE)));
-        assertThrows(IllegalArgumentException.class, () -> service.requireSupported(List.of(2_000_003)));
+        assertThrows(IllegalArgumentException.class, () -> service.requireSupported(List.of(2_000_004)));
         assertThrows(IllegalArgumentException.class, () -> service.requireSupported(Arrays.asList(900001, null)));
         String role = role(1, 0, 0, 0);
         var random = new LowestDraws();

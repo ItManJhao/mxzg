@@ -1,4 +1,4 @@
-"""定向导出当前月兔精灵的生成规则和只读展示闭包，默认检查，--write 更新。
+"""定向导出挂机及祈福精灵的生成规则和只读展示闭包，默认检查，--write 更新。
 
 由服务端规则和客户端现有配置流水线共用同一投影；只读取策划 XLSX，
 不开放领取、穿脱或养成，不将服务端随机字段混入全表客户端导出。
@@ -14,8 +14,8 @@ from export_gameconfig import DEFAULT_SRC, ensure_meta, loose_rows, pick_primary
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "backend/src/main/resources/gameplay/spirit-rules.json"
 DISPLAY_OUTPUT = bundle_directory("config") / "spirit-display.json"
-# 本批仅恢复真实挂机可能产出的月兔精灵，不借生成工具开放其他稀有度。
-ITEM_ID = 2000002
+# 仅投影挂机与祈福真实奖励涉及的单技能精灵。
+ITEM_RARITIES = {2000002: 2, 2000003: 3}
 
 
 def source_rows(source, name):
@@ -72,23 +72,59 @@ def distribution(row, field, key, location):
     return result
 
 
-def build_projection(source=DEFAULT_SRC):
-    """生成2000002的真实单能力、单技能规则及其语言闭包，不写文件或抽随机数。"""
-    item = only_row(source_rows(source, "item"), "idx", ITEM_ID, "item")
+def item_rule(item_id, rare, item_rows, rune_rows):
+    """保留单技能精灵的自身稀有度和技能等级权重。"""
+    item = only_row(item_rows, "idx", item_id, "item")
     if integer(item, "type", "item") != 8 or integer(item, "place", "item") != 4:
-        raise ValueError("月兔精灵物品类型或背包分类不符合已核实范围")
-    runes = only_row(source_rows(source, "runestype"), "type", ITEM_ID, "runestype")
-    rare = integer(runes, "rare", "runestype")
+        raise ValueError(f"精灵物品类型或背包分类无效：{item_id}")
+    runes = only_row(rune_rows, "type", item_id, "runestype")
     maximum = integer(runes, "skill_max", "runestype")
-    if rare != 2 or maximum != 1:
-        raise ValueError("月兔精灵稀有度或技能数超出本批范围")
+    if integer(runes, "rare", "runestype") != rare or maximum != 1:
+        raise ValueError(f"精灵稀有度或技能数超出本批范围：{item_id}")
     counts = distribution(runes, "skill_num_chance", "num", "runestype")
     if len(counts) != 1 or counts[0]["num"] != 1:
-        raise ValueError("月兔精灵必须明确生成一个技能")
+        raise ValueError(f"精灵必须明确生成一个技能：{item_id}")
     levels = distribution(runes, "skill1_level", "level", "runestype")
     if {value["level"] for value in levels} != {1, 2}:
-        raise ValueError("月兔精灵技能等级超出已核实范围")
+        raise ValueError(f"精灵技能等级超出已核实范围：{item_id}")
+    return dict(itemId=item_id, rare=rare, skillMaximum=maximum,
+                skillCounts=[dict(count=row["num"], weight=row["weight"]) for row in counts], skillLevels=levels)
 
+
+def abilities_for(rare, all_abilities, text):
+    """按稀有度读取独立的四种平值属性。"""
+    abilities = []
+    # 旧随机先从全表能力类型取均匀候选，再按稀有度查数值，不能仅过滤本稀有度后忽略新类型。
+    if {integer(row, "type", "runesability") for row in all_abilities} != {1, 2, 3, 4}:
+        raise ValueError("精灵全表能力候选超出已核实范围")
+    ability_rows = [row for row in all_abilities if row.get("rare") == rare]
+    if len(ability_rows) != 4 or {row.get("type") for row in ability_rows} != {1, 2, 3, 4}:
+        raise ValueError("精灵能力类型缺失、重复或超出范围")
+    for row in sorted(ability_rows, key=lambda value: value["type"]):
+        ability_id = integer(row, "type", "runesability")
+        try:
+            attributes = json.loads(row["ability"])
+        except (KeyError, TypeError, json.JSONDecodeError) as error:
+            raise ValueError("精灵基础能力配置非法") from error
+        if (not isinstance(attributes, list) or len(attributes) != 1
+                or not isinstance(attributes[0], dict) or len(attributes[0]) != 1):
+            raise ValueError("精灵必须只有一个基础属性")
+        attribute_text, value = next(iter(attributes[0].items()))
+        if not str(attribute_text).isdigit():
+            raise ValueError("精灵属性编号非法")
+        attribute = int(attribute_text)
+        # 本批四项是旧详情直接显示数值的平值属性，不扩展百分比格式规则。
+        if attribute not in {101, 220, 223, 224} or type(value) is not int or value <= 0:
+            raise ValueError("精灵基础属性超出已核实范围")
+        name = text(2150000 + attribute)
+        abilities.append(dict(id=ability_id, attributeId=attribute, value=value,
+                              name=name, description=f"{name}+{value}"))
+
+    return abilities
+
+
+def build_projection(source=DEFAULT_SRC):
+    """生成两种单技能精灵各自的属性和权重，以及共用的技能语言表。"""
     languages = {}
     for row in source_rows(source, "language"):
         key = str(row.get("key", ""))
@@ -105,33 +141,13 @@ def build_projection(source=DEFAULT_SRC):
             raise ValueError("精灵显示语言缺失：" + str(key))
         return value
 
-    abilities = []
     all_abilities = source_rows(source, "runesability")
-    # 旧随机先从全表能力类型取均匀候选，再按稀有度查数值，不能仅过滤本稀有度后忽略新类型。
-    if {integer(row, "type", "runesability") for row in all_abilities} != {1, 2, 3, 4}:
-        raise ValueError("精灵全表能力候选超出已核实范围")
-    ability_rows = [row for row in all_abilities if row.get("rare") == rare]
-    if len(ability_rows) != 4 or {row.get("type") for row in ability_rows} != {1, 2, 3, 4}:
-        raise ValueError("月兔精灵能力类型缺失、重复或超出范围")
-    for row in sorted(ability_rows, key=lambda value: value["type"]):
-        ability_id = integer(row, "type", "runesability")
-        try:
-            attributes = json.loads(row["ability"])
-        except (KeyError, TypeError, json.JSONDecodeError) as error:
-            raise ValueError("精灵基础能力配置非法") from error
-        if (not isinstance(attributes, list) or len(attributes) != 1
-                or not isinstance(attributes[0], dict) or len(attributes[0]) != 1):
-            raise ValueError("月兔精灵必须只有一个基础属性")
-        attribute_text, value = next(iter(attributes[0].items()))
-        if not str(attribute_text).isdigit():
-            raise ValueError("精灵属性编号非法")
-        attribute = int(attribute_text)
-        # 本批四项是旧详情直接显示数值的平值属性，不扩展百分比格式规则。
-        if attribute not in {101, 220, 223, 224} or type(value) is not int or value <= 0:
-            raise ValueError("精灵基础属性超出已核实范围")
-        name = text(2150000 + attribute)
-        abilities.append(dict(id=ability_id, attributeId=attribute, value=value,
-                              name=name, description=f"{name}+{value}"))
+    item_rows = source_rows(source, "item")
+    rune_rows = source_rows(source, "runestype")
+    items = []
+    for item_id, rare in ITEM_RARITIES.items():
+        rule = item_rule(item_id, rare, item_rows, rune_rows)
+        items.append({**rule, "abilities": abilities_for(rare, all_abilities, text)})
 
     hero_skills = {}
     for row in source_rows(source, "heroskill"):
@@ -165,17 +181,15 @@ def build_projection(source=DEFAULT_SRC):
         total = sum(row["weight"] for row in skills if row["level"] == level)
         if not 1 <= total <= 2147483647:
             raise ValueError("精灵技能等级缺行或总权重溢出：" + str(level))
-    return dict(schema=1, item=dict(itemId=ITEM_ID, rare=rare, skillMaximum=maximum,
-                                   skillCounts=[dict(count=row["num"], weight=row["weight"]) for row in counts],
-                                   skillLevels=levels), abilities=abilities, skills=skills)
+    return dict(schema=2, items=items, skills=skills)
 
 
 def build_display(projection):
-    """从同一规则投影派生现有 GlobalConfigStore 可读取的单行展示表，不复制维护映射。"""
+    """从同一规则投影派生各物品只读展示，技能保持原等级与说明。"""
     skills = [dict(skillId=row["id"], level=row["level"], name=row["name"],
                    description=row["description"], icon=row["icon"]) for row in projection["skills"]]
-    return dict(schema=1, rows=[dict(idx=projection["item"]["itemId"],
-                                    abilities=projection["abilities"], skills=skills)])
+    return dict(schema=1, rows=[dict(idx=item["itemId"], abilities=item["abilities"], skills=skills)
+                                for item in projection["items"]])
 
 
 def encode(document):

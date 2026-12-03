@@ -1,0 +1,14 @@
+{
+  "ver": "1.2.0",
+  "importer": "directory",
+  "imported": true,
+  "uuid": "9609ad04-9c40-5e8b-9847-35af706049ba",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "isBundle": true,
+    "bundleName": "blessingpool",
+    "priority": 2,
+    "bundleConfigID": "remote-assets"
+  }
+}

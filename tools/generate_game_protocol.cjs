@@ -8,8 +8,11 @@ const pbjs = require(path.join(root, "client/node_modules/protobufjs-cli/pbjs"))
 const esbuild = require(path.join(root, "client/node_modules/esbuild"));
 /** 生成器只在构建时解析 .proto；运行时使用已生成静态代码，不加载协议文本或动态反射。 */
 async function main() {
-  const check = process.argv.includes("--check");
-  if (process.argv.slice(2).some(arg => arg !== "--check")) throw new Error("只支持 --check");
+  const [mode, ...extra] = process.argv.slice(2);
+  if (extra.length || (mode && mode !== "--check" && mode !== "--write")) {
+    throw new Error("只支持 --check 或 --write");
+  }
+  const check = mode === "--check";
   const source = await new Promise((resolve, reject) => pbjs.main([
     "-t", "static-module", "-w", "es6", "--no-service", "--no-delimited",
     path.join(root, "protocol/game.proto"),

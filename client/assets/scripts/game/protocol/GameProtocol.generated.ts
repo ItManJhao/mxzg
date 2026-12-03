@@ -2979,9 +2979,18 @@ var mxzg = $root.mxzg = (() => {
       Frame.prototype.altarShopBuyRequest = null;
       Frame.prototype.altarShopRefreshRequest = null;
       Frame.prototype.altarShopReceipt = null;
+      Frame.prototype.blessingState = null;
+      Frame.prototype.blessingRefreshRequest = null;
+      Frame.prototype.blessingDrawRequest = null;
+      Frame.prototype.blessingLuckyClaimRequest = null;
+      Frame.prototype.blessingPoolReceipt = null;
+      Frame.prototype.blessingShopState = null;
+      Frame.prototype.blessingShopBuyRequest = null;
+      Frame.prototype.blessingShopRefreshRequest = null;
+      Frame.prototype.blessingShopReceipt = null;
       let $oneOfFields;
       Object.defineProperty(Frame.prototype, "payload", {
-        get: $util.oneOfGetter($oneOfFields = ["authenticate", "accepted", "snapshot", "inventory", "heartbeat", "kicked", "empty", "login", "servers", "gmGrant", "gmResult", "gmStatus", "formationSave", "formationSaved", "battlePreview", "battlePreviewed", "chapterChallenge", "chapterBattleId", "chapterReceipt", "chapterReplay", "idleEncounter", "chapterIdleClaim", "chapterIdleClaimStatusRequest", "chapterIdleClaimReceipt", "chapterIdleClaimStatus", "rewardNotice", "chapterMilestoneClaim", "chapterMilestoneReceipt", "chapterMilestoneStatus", "heroFirstSummonRequest", "heroFirstSummonReceipt", "heroFirstSummonStatus", "chapterFirstRewardRequest", "chapterFirstRewardReceipt", "chapterFirstRewardStatus", "heroFragmentCombineRequest", "heroFragmentCombineStatusRequest", "heroFragmentCombineReceipt", "heroFragmentCombineStatus", "heroLevelUpgradeRequest", "heroLevelUpgradeStatusRequest", "heroLevelUpgradeReceipt", "heroLevelUpgradeStatus", "roleName", "heroSummonRequest", "heroSummonReceipt", "heroEquipmentChangeRequest", "heroEquipmentChangeReceipt", "marketState", "marketBuyRequest", "marketRefreshRequest", "marketReceipt", "dailyDungeonState", "dailyDungeonChallengeRequest", "dailyDungeonReceipt", "gmSetRoleLevel", "gmSetChapter", "gmSetTime", "gmTime", "roleImageChange", "roleRename", "roleTitles", "roleImages", "roleDecorations", "roleDecorationId", "rolePeerageDisplay", "heroStageAdvanceRequest", "heroStageAdvanceReceipt", "heroStageAdvanceStatus", "heroStageAdvanceStatusRequest", "heroLockSetRequest", "heroLockSetReceipt", "heroStarUpgradeRequest", "heroStarUpgradeReceipt", "heroJewelChangeRequest", "heroJewelChangeReceipt", "heroGodEquipmentChangeRequest", "heroGodEquipmentChangeReceipt", "heroGodEquipmentDrawRequest", "heroGodEquipmentDrawReceipt", "heroArtifactChangeRequest", "heroArtifactChangeReceipt", "godEquipmentShopBuyRequest", "godEquipmentShopBuyReceipt", "guildListRequest", "guildChangeRequest", "guildState", "vipClaimRequest", "vipClaimReceipt", "towerState", "towerFormationSave", "towerRequest", "towerSettlement", "arenaState", "arenaChallengeRequest", "arenaReplayRequest", "arenaReplay", "arenaSettlement", "arenaTicketBuyRequest", "arenaTicketPurchase", "chapterQuickBattleState", "chapterQuickBattleClaim", "chapterQuickBattleReceipt", "formationPowerRequest", "formationPower", "guildShopBuyRequest", "guildShopState", "guildDonationRequest", "guildDonationState", "guildRankingState", "questClaimRequest", "questSnapshot", "questClaimReceipt", "questChanged", "rankingListRequest", "rankingLikeRequest", "rankingOverview", "rankingDetail", "rankingLikeReceipt", "mailCommand", "mailboxState", "mailboxReceipt", "friendSearchRequest", "friendChangeRequest", "friendState", "friendSearchResult", "friendChangeResult", "arenaRanking", "arenaSeason", "arenaChestRequest", "arenaChestReceipt", "arenaLikeRequest", "arenaLikeReceipt", "arenaDefense", "arenaDefenseSave", "arenaDefenseSaved", "arenaShopState", "arenaShopBuy", "arenaShopReceipt", "chatHistoryRequest", "chatSendRequest", "chatReadRequest", "chatHistory", "chatSendResult", "chatOverview", "blackMarketListRequest", "blackMarketBuyRequest", "blackMarketState", "blackMarketReceipt", "smithPreviewRequest", "smithForgeRequest", "smithForgeAllRequest", "smithPreview", "smithReceipt", "dreamlandState", "dreamlandCommand", "dreamlandSettlement", "dreamlandAssistance", "dreamlandRanking", "dreamlandFormationPowerRequest", "dreamlandFormationPower", "trialState", "trialCommand", "trialSettlement", "trialAssistance", "trialShopState", "trialShopBuy", "trialShopReceipt", "rainbowState", "rainbowChallengeRequest", "rainbowChallengeResponse", "rainbowHistoryRequest", "rainbowHistory", "rainbowReplayRequest", "rainbowLineupSaved", "guildTechnologyState", "guildTechnologyCommand", "guildTechnologyReceipt", "guildDungeonState", "guildDungeonFormationSaved", "guildDungeonChallenge", "guildDungeonReceipt", "guildDungeonLast", "guildDungeonDamageRanking", "guildDungeonPurchase", "guildDungeonPurchaseReceipt", "guildWorldBossState", "guildWorldBossFormationSaved", "guildWorldBossBattleCommand", "guildWorldBossReceipt", "guildWorldBossLast", "guildWorldBossRankQuery", "guildWorldBossRanking", "guildWorldBossOpponents", "guildWorldBossHistory", "guildWorldBossReplayQuery", "guildWorldBossSchedule", "guildWarState", "guildWarFormationCommand", "guildWarOrderCommand", "guildWarWriteReceipt", "guildWarHistoryQuery", "guildWarBattleResults", "guildWarReplayQuery", "guildWarReplay", "guildWarChestState", "guildWarChestCommand", "guildWarChestReceipt", "guildWarActiveRoad", "guildWarMemberQuery", "guildWarMemberDetail", "goddessState", "goddessTrainingCommand", "goddessTrainingReceipt", "tavernDispatchStart", "tavernDispatchClaim", "tavernDispatchState", "tavernDispatchReceipt", "tavernDispatchRefresh", "altarSacrificeRequest", "altarSacrificeReceipt", "altarRebornRequest", "altarRebornReceipt", "altarShopState", "altarShopBuyRequest", "altarShopRefreshRequest", "altarShopReceipt"]),
+        get: $util.oneOfGetter($oneOfFields = ["authenticate", "accepted", "snapshot", "inventory", "heartbeat", "kicked", "empty", "login", "servers", "gmGrant", "gmResult", "gmStatus", "formationSave", "formationSaved", "battlePreview", "battlePreviewed", "chapterChallenge", "chapterBattleId", "chapterReceipt", "chapterReplay", "idleEncounter", "chapterIdleClaim", "chapterIdleClaimStatusRequest", "chapterIdleClaimReceipt", "chapterIdleClaimStatus", "rewardNotice", "chapterMilestoneClaim", "chapterMilestoneReceipt", "chapterMilestoneStatus", "heroFirstSummonRequest", "heroFirstSummonReceipt", "heroFirstSummonStatus", "chapterFirstRewardRequest", "chapterFirstRewardReceipt", "chapterFirstRewardStatus", "heroFragmentCombineRequest", "heroFragmentCombineStatusRequest", "heroFragmentCombineReceipt", "heroFragmentCombineStatus", "heroLevelUpgradeRequest", "heroLevelUpgradeStatusRequest", "heroLevelUpgradeReceipt", "heroLevelUpgradeStatus", "roleName", "heroSummonRequest", "heroSummonReceipt", "heroEquipmentChangeRequest", "heroEquipmentChangeReceipt", "marketState", "marketBuyRequest", "marketRefreshRequest", "marketReceipt", "dailyDungeonState", "dailyDungeonChallengeRequest", "dailyDungeonReceipt", "gmSetRoleLevel", "gmSetChapter", "gmSetTime", "gmTime", "roleImageChange", "roleRename", "roleTitles", "roleImages", "roleDecorations", "roleDecorationId", "rolePeerageDisplay", "heroStageAdvanceRequest", "heroStageAdvanceReceipt", "heroStageAdvanceStatus", "heroStageAdvanceStatusRequest", "heroLockSetRequest", "heroLockSetReceipt", "heroStarUpgradeRequest", "heroStarUpgradeReceipt", "heroJewelChangeRequest", "heroJewelChangeReceipt", "heroGodEquipmentChangeRequest", "heroGodEquipmentChangeReceipt", "heroGodEquipmentDrawRequest", "heroGodEquipmentDrawReceipt", "heroArtifactChangeRequest", "heroArtifactChangeReceipt", "godEquipmentShopBuyRequest", "godEquipmentShopBuyReceipt", "guildListRequest", "guildChangeRequest", "guildState", "vipClaimRequest", "vipClaimReceipt", "towerState", "towerFormationSave", "towerRequest", "towerSettlement", "arenaState", "arenaChallengeRequest", "arenaReplayRequest", "arenaReplay", "arenaSettlement", "arenaTicketBuyRequest", "arenaTicketPurchase", "chapterQuickBattleState", "chapterQuickBattleClaim", "chapterQuickBattleReceipt", "formationPowerRequest", "formationPower", "guildShopBuyRequest", "guildShopState", "guildDonationRequest", "guildDonationState", "guildRankingState", "questClaimRequest", "questSnapshot", "questClaimReceipt", "questChanged", "rankingListRequest", "rankingLikeRequest", "rankingOverview", "rankingDetail", "rankingLikeReceipt", "mailCommand", "mailboxState", "mailboxReceipt", "friendSearchRequest", "friendChangeRequest", "friendState", "friendSearchResult", "friendChangeResult", "arenaRanking", "arenaSeason", "arenaChestRequest", "arenaChestReceipt", "arenaLikeRequest", "arenaLikeReceipt", "arenaDefense", "arenaDefenseSave", "arenaDefenseSaved", "arenaShopState", "arenaShopBuy", "arenaShopReceipt", "chatHistoryRequest", "chatSendRequest", "chatReadRequest", "chatHistory", "chatSendResult", "chatOverview", "blackMarketListRequest", "blackMarketBuyRequest", "blackMarketState", "blackMarketReceipt", "smithPreviewRequest", "smithForgeRequest", "smithForgeAllRequest", "smithPreview", "smithReceipt", "dreamlandState", "dreamlandCommand", "dreamlandSettlement", "dreamlandAssistance", "dreamlandRanking", "dreamlandFormationPowerRequest", "dreamlandFormationPower", "trialState", "trialCommand", "trialSettlement", "trialAssistance", "trialShopState", "trialShopBuy", "trialShopReceipt", "rainbowState", "rainbowChallengeRequest", "rainbowChallengeResponse", "rainbowHistoryRequest", "rainbowHistory", "rainbowReplayRequest", "rainbowLineupSaved", "guildTechnologyState", "guildTechnologyCommand", "guildTechnologyReceipt", "guildDungeonState", "guildDungeonFormationSaved", "guildDungeonChallenge", "guildDungeonReceipt", "guildDungeonLast", "guildDungeonDamageRanking", "guildDungeonPurchase", "guildDungeonPurchaseReceipt", "guildWorldBossState", "guildWorldBossFormationSaved", "guildWorldBossBattleCommand", "guildWorldBossReceipt", "guildWorldBossLast", "guildWorldBossRankQuery", "guildWorldBossRanking", "guildWorldBossOpponents", "guildWorldBossHistory", "guildWorldBossReplayQuery", "guildWorldBossSchedule", "guildWarState", "guildWarFormationCommand", "guildWarOrderCommand", "guildWarWriteReceipt", "guildWarHistoryQuery", "guildWarBattleResults", "guildWarReplayQuery", "guildWarReplay", "guildWarChestState", "guildWarChestCommand", "guildWarChestReceipt", "guildWarActiveRoad", "guildWarMemberQuery", "guildWarMemberDetail", "goddessState", "goddessTrainingCommand", "goddessTrainingReceipt", "tavernDispatchStart", "tavernDispatchClaim", "tavernDispatchState", "tavernDispatchReceipt", "tavernDispatchRefresh", "altarSacrificeRequest", "altarSacrificeReceipt", "altarRebornRequest", "altarRebornReceipt", "altarShopState", "altarShopBuyRequest", "altarShopRefreshRequest", "altarShopReceipt", "blessingState", "blessingRefreshRequest", "blessingDrawRequest", "blessingLuckyClaimRequest", "blessingPoolReceipt", "blessingShopState", "blessingShopBuyRequest", "blessingShopRefreshRequest", "blessingShopReceipt"]),
         set: $util.oneOfSetter($oneOfFields)
       });
       Frame.create = function create(properties) {
@@ -4161,6 +4170,51 @@ var mxzg = $root.mxzg = (() => {
             /* id 236, wireType 2 =*/
             1890
           ).fork(), q + 1).ldelim();
+        if (message.blessingState != null && Object.hasOwnProperty.call(message, "blessingState"))
+          $root.mxzg.game.BlessingState.encode(message.blessingState, writer.uint32(
+            /* id 237, wireType 2 =*/
+            1898
+          ).fork(), q + 1).ldelim();
+        if (message.blessingRefreshRequest != null && Object.hasOwnProperty.call(message, "blessingRefreshRequest"))
+          $root.mxzg.game.BlessingRefreshRequest.encode(message.blessingRefreshRequest, writer.uint32(
+            /* id 238, wireType 2 =*/
+            1906
+          ).fork(), q + 1).ldelim();
+        if (message.blessingDrawRequest != null && Object.hasOwnProperty.call(message, "blessingDrawRequest"))
+          $root.mxzg.game.BlessingDrawRequest.encode(message.blessingDrawRequest, writer.uint32(
+            /* id 239, wireType 2 =*/
+            1914
+          ).fork(), q + 1).ldelim();
+        if (message.blessingLuckyClaimRequest != null && Object.hasOwnProperty.call(message, "blessingLuckyClaimRequest"))
+          $root.mxzg.game.BlessingLuckyClaimRequest.encode(message.blessingLuckyClaimRequest, writer.uint32(
+            /* id 240, wireType 2 =*/
+            1922
+          ).fork(), q + 1).ldelim();
+        if (message.blessingPoolReceipt != null && Object.hasOwnProperty.call(message, "blessingPoolReceipt"))
+          $root.mxzg.game.BlessingPoolReceipt.encode(message.blessingPoolReceipt, writer.uint32(
+            /* id 241, wireType 2 =*/
+            1930
+          ).fork(), q + 1).ldelim();
+        if (message.blessingShopState != null && Object.hasOwnProperty.call(message, "blessingShopState"))
+          $root.mxzg.game.BlessingShopState.encode(message.blessingShopState, writer.uint32(
+            /* id 242, wireType 2 =*/
+            1938
+          ).fork(), q + 1).ldelim();
+        if (message.blessingShopBuyRequest != null && Object.hasOwnProperty.call(message, "blessingShopBuyRequest"))
+          $root.mxzg.game.BlessingShopBuyRequest.encode(message.blessingShopBuyRequest, writer.uint32(
+            /* id 243, wireType 2 =*/
+            1946
+          ).fork(), q + 1).ldelim();
+        if (message.blessingShopRefreshRequest != null && Object.hasOwnProperty.call(message, "blessingShopRefreshRequest"))
+          $root.mxzg.game.BlessingShopRefreshRequest.encode(message.blessingShopRefreshRequest, writer.uint32(
+            /* id 244, wireType 2 =*/
+            1954
+          ).fork(), q + 1).ldelim();
+        if (message.blessingShopReceipt != null && Object.hasOwnProperty.call(message, "blessingShopReceipt"))
+          $root.mxzg.game.BlessingShopReceipt.encode(message.blessingShopReceipt, writer.uint32(
+            /* id 245, wireType 2 =*/
+            1962
+          ).fork(), q + 1).ldelim();
         return writer;
       };
       Frame.decode = function decode(reader, length, error, long) {
@@ -5120,6 +5174,42 @@ var mxzg = $root.mxzg = (() => {
             }
             case 236: {
               message.altarShopReceipt = $root.mxzg.game.AltarShopReceipt.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 237: {
+              message.blessingState = $root.mxzg.game.BlessingState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 238: {
+              message.blessingRefreshRequest = $root.mxzg.game.BlessingRefreshRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 239: {
+              message.blessingDrawRequest = $root.mxzg.game.BlessingDrawRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 240: {
+              message.blessingLuckyClaimRequest = $root.mxzg.game.BlessingLuckyClaimRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 241: {
+              message.blessingPoolReceipt = $root.mxzg.game.BlessingPoolReceipt.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 242: {
+              message.blessingShopState = $root.mxzg.game.BlessingShopState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 243: {
+              message.blessingShopBuyRequest = $root.mxzg.game.BlessingShopBuyRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 244: {
+              message.blessingShopRefreshRequest = $root.mxzg.game.BlessingShopRefreshRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 245: {
+              message.blessingShopReceipt = $root.mxzg.game.BlessingShopReceipt.decode(reader, reader.uint32(), void 0, long + 1);
               break;
             }
             default:
@@ -7439,6 +7529,96 @@ var mxzg = $root.mxzg = (() => {
               return "altarShopReceipt." + error;
           }
         }
+        if (message.blessingState != null && Object.hasOwnProperty.call(message, "blessingState")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.BlessingState.verify(message.blessingState, long + 1);
+            if (error)
+              return "blessingState." + error;
+          }
+        }
+        if (message.blessingRefreshRequest != null && Object.hasOwnProperty.call(message, "blessingRefreshRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.BlessingRefreshRequest.verify(message.blessingRefreshRequest, long + 1);
+            if (error)
+              return "blessingRefreshRequest." + error;
+          }
+        }
+        if (message.blessingDrawRequest != null && Object.hasOwnProperty.call(message, "blessingDrawRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.BlessingDrawRequest.verify(message.blessingDrawRequest, long + 1);
+            if (error)
+              return "blessingDrawRequest." + error;
+          }
+        }
+        if (message.blessingLuckyClaimRequest != null && Object.hasOwnProperty.call(message, "blessingLuckyClaimRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.BlessingLuckyClaimRequest.verify(message.blessingLuckyClaimRequest, long + 1);
+            if (error)
+              return "blessingLuckyClaimRequest." + error;
+          }
+        }
+        if (message.blessingPoolReceipt != null && Object.hasOwnProperty.call(message, "blessingPoolReceipt")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.BlessingPoolReceipt.verify(message.blessingPoolReceipt, long + 1);
+            if (error)
+              return "blessingPoolReceipt." + error;
+          }
+        }
+        if (message.blessingShopState != null && Object.hasOwnProperty.call(message, "blessingShopState")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.BlessingShopState.verify(message.blessingShopState, long + 1);
+            if (error)
+              return "blessingShopState." + error;
+          }
+        }
+        if (message.blessingShopBuyRequest != null && Object.hasOwnProperty.call(message, "blessingShopBuyRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.BlessingShopBuyRequest.verify(message.blessingShopBuyRequest, long + 1);
+            if (error)
+              return "blessingShopBuyRequest." + error;
+          }
+        }
+        if (message.blessingShopRefreshRequest != null && Object.hasOwnProperty.call(message, "blessingShopRefreshRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.BlessingShopRefreshRequest.verify(message.blessingShopRefreshRequest, long + 1);
+            if (error)
+              return "blessingShopRefreshRequest." + error;
+          }
+        }
+        if (message.blessingShopReceipt != null && Object.hasOwnProperty.call(message, "blessingShopReceipt")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.BlessingShopReceipt.verify(message.blessingShopReceipt, long + 1);
+            if (error)
+              return "blessingShopReceipt." + error;
+          }
+        }
         return null;
       };
       Frame.fromObject = function fromObject(object, long) {
@@ -8602,6 +8782,51 @@ var mxzg = $root.mxzg = (() => {
           if (!$util.isObject(object.altarShopReceipt))
             throw TypeError(".mxzg.game.Frame.altarShopReceipt: object expected");
           message.altarShopReceipt = $root.mxzg.game.AltarShopReceipt.fromObject(object.altarShopReceipt, long + 1);
+        }
+        if (object.blessingState != null) {
+          if (!$util.isObject(object.blessingState))
+            throw TypeError(".mxzg.game.Frame.blessingState: object expected");
+          message.blessingState = $root.mxzg.game.BlessingState.fromObject(object.blessingState, long + 1);
+        }
+        if (object.blessingRefreshRequest != null) {
+          if (!$util.isObject(object.blessingRefreshRequest))
+            throw TypeError(".mxzg.game.Frame.blessingRefreshRequest: object expected");
+          message.blessingRefreshRequest = $root.mxzg.game.BlessingRefreshRequest.fromObject(object.blessingRefreshRequest, long + 1);
+        }
+        if (object.blessingDrawRequest != null) {
+          if (!$util.isObject(object.blessingDrawRequest))
+            throw TypeError(".mxzg.game.Frame.blessingDrawRequest: object expected");
+          message.blessingDrawRequest = $root.mxzg.game.BlessingDrawRequest.fromObject(object.blessingDrawRequest, long + 1);
+        }
+        if (object.blessingLuckyClaimRequest != null) {
+          if (!$util.isObject(object.blessingLuckyClaimRequest))
+            throw TypeError(".mxzg.game.Frame.blessingLuckyClaimRequest: object expected");
+          message.blessingLuckyClaimRequest = $root.mxzg.game.BlessingLuckyClaimRequest.fromObject(object.blessingLuckyClaimRequest, long + 1);
+        }
+        if (object.blessingPoolReceipt != null) {
+          if (!$util.isObject(object.blessingPoolReceipt))
+            throw TypeError(".mxzg.game.Frame.blessingPoolReceipt: object expected");
+          message.blessingPoolReceipt = $root.mxzg.game.BlessingPoolReceipt.fromObject(object.blessingPoolReceipt, long + 1);
+        }
+        if (object.blessingShopState != null) {
+          if (!$util.isObject(object.blessingShopState))
+            throw TypeError(".mxzg.game.Frame.blessingShopState: object expected");
+          message.blessingShopState = $root.mxzg.game.BlessingShopState.fromObject(object.blessingShopState, long + 1);
+        }
+        if (object.blessingShopBuyRequest != null) {
+          if (!$util.isObject(object.blessingShopBuyRequest))
+            throw TypeError(".mxzg.game.Frame.blessingShopBuyRequest: object expected");
+          message.blessingShopBuyRequest = $root.mxzg.game.BlessingShopBuyRequest.fromObject(object.blessingShopBuyRequest, long + 1);
+        }
+        if (object.blessingShopRefreshRequest != null) {
+          if (!$util.isObject(object.blessingShopRefreshRequest))
+            throw TypeError(".mxzg.game.Frame.blessingShopRefreshRequest: object expected");
+          message.blessingShopRefreshRequest = $root.mxzg.game.BlessingShopRefreshRequest.fromObject(object.blessingShopRefreshRequest, long + 1);
+        }
+        if (object.blessingShopReceipt != null) {
+          if (!$util.isObject(object.blessingShopReceipt))
+            throw TypeError(".mxzg.game.Frame.blessingShopReceipt: object expected");
+          message.blessingShopReceipt = $root.mxzg.game.BlessingShopReceipt.fromObject(object.blessingShopReceipt, long + 1);
         }
         return message;
       };
@@ -9770,6 +9995,51 @@ var mxzg = $root.mxzg = (() => {
           object.altarShopReceipt = $root.mxzg.game.AltarShopReceipt.toObject(message.altarShopReceipt, options, q + 1);
           if (options.oneofs)
             object.payload = "altarShopReceipt";
+        }
+        if (message.blessingState != null && Object.hasOwnProperty.call(message, "blessingState")) {
+          object.blessingState = $root.mxzg.game.BlessingState.toObject(message.blessingState, options, q + 1);
+          if (options.oneofs)
+            object.payload = "blessingState";
+        }
+        if (message.blessingRefreshRequest != null && Object.hasOwnProperty.call(message, "blessingRefreshRequest")) {
+          object.blessingRefreshRequest = $root.mxzg.game.BlessingRefreshRequest.toObject(message.blessingRefreshRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "blessingRefreshRequest";
+        }
+        if (message.blessingDrawRequest != null && Object.hasOwnProperty.call(message, "blessingDrawRequest")) {
+          object.blessingDrawRequest = $root.mxzg.game.BlessingDrawRequest.toObject(message.blessingDrawRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "blessingDrawRequest";
+        }
+        if (message.blessingLuckyClaimRequest != null && Object.hasOwnProperty.call(message, "blessingLuckyClaimRequest")) {
+          object.blessingLuckyClaimRequest = $root.mxzg.game.BlessingLuckyClaimRequest.toObject(message.blessingLuckyClaimRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "blessingLuckyClaimRequest";
+        }
+        if (message.blessingPoolReceipt != null && Object.hasOwnProperty.call(message, "blessingPoolReceipt")) {
+          object.blessingPoolReceipt = $root.mxzg.game.BlessingPoolReceipt.toObject(message.blessingPoolReceipt, options, q + 1);
+          if (options.oneofs)
+            object.payload = "blessingPoolReceipt";
+        }
+        if (message.blessingShopState != null && Object.hasOwnProperty.call(message, "blessingShopState")) {
+          object.blessingShopState = $root.mxzg.game.BlessingShopState.toObject(message.blessingShopState, options, q + 1);
+          if (options.oneofs)
+            object.payload = "blessingShopState";
+        }
+        if (message.blessingShopBuyRequest != null && Object.hasOwnProperty.call(message, "blessingShopBuyRequest")) {
+          object.blessingShopBuyRequest = $root.mxzg.game.BlessingShopBuyRequest.toObject(message.blessingShopBuyRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "blessingShopBuyRequest";
+        }
+        if (message.blessingShopRefreshRequest != null && Object.hasOwnProperty.call(message, "blessingShopRefreshRequest")) {
+          object.blessingShopRefreshRequest = $root.mxzg.game.BlessingShopRefreshRequest.toObject(message.blessingShopRefreshRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "blessingShopRefreshRequest";
+        }
+        if (message.blessingShopReceipt != null && Object.hasOwnProperty.call(message, "blessingShopReceipt")) {
+          object.blessingShopReceipt = $root.mxzg.game.BlessingShopReceipt.toObject(message.blessingShopReceipt, options, q + 1);
+          if (options.oneofs)
+            object.payload = "blessingShopReceipt";
         }
         return object;
       };
@@ -22656,6 +22926,2837 @@ var mxzg = $root.mxzg = (() => {
         return typeUrlPrefix + "/mxzg.game.AltarShopReceipt";
       };
       return AltarShopReceipt;
+    })();
+    game.BlessingSlot = (function() {
+      function BlessingSlot(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      BlessingSlot.prototype.slotIndex = 0;
+      BlessingSlot.prototype.rowIdx = 0;
+      BlessingSlot.prototype.itemId = 0;
+      BlessingSlot.prototype.quantity = 0;
+      BlessingSlot.prototype.weight = 0;
+      BlessingSlot.prototype.gainLimit = 0;
+      BlessingSlot.prototype.drawnCount = 0;
+      BlessingSlot.prototype.rare = false;
+      BlessingSlot.create = function create(properties) {
+        return new BlessingSlot(properties);
+      };
+      BlessingSlot.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).uint32(message.slotIndex);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.rowIdx);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.itemId);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).uint32(message.quantity);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).uint32(message.weight);
+        writer.uint32(
+          /* id 6, wireType 0 =*/
+          48
+        ).uint32(message.gainLimit);
+        writer.uint32(
+          /* id 7, wireType 0 =*/
+          56
+        ).uint32(message.drawnCount);
+        writer.uint32(
+          /* id 8, wireType 0 =*/
+          64
+        ).bool(message.rare);
+        return writer;
+      };
+      BlessingSlot.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.BlessingSlot();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.slotIndex = reader.uint32();
+              break;
+            }
+            case 2: {
+              message.rowIdx = reader.uint32();
+              break;
+            }
+            case 3: {
+              message.itemId = reader.uint32();
+              break;
+            }
+            case 4: {
+              message.quantity = reader.uint32();
+              break;
+            }
+            case 5: {
+              message.weight = reader.uint32();
+              break;
+            }
+            case 6: {
+              message.gainLimit = reader.uint32();
+              break;
+            }
+            case 7: {
+              message.drawnCount = reader.uint32();
+              break;
+            }
+            case 8: {
+              message.rare = reader.bool();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "slotIndex"))
+          throw $util.ProtocolError("missing required 'slotIndex'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "rowIdx"))
+          throw $util.ProtocolError("missing required 'rowIdx'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "itemId"))
+          throw $util.ProtocolError("missing required 'itemId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "quantity"))
+          throw $util.ProtocolError("missing required 'quantity'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "weight"))
+          throw $util.ProtocolError("missing required 'weight'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "gainLimit"))
+          throw $util.ProtocolError("missing required 'gainLimit'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "drawnCount"))
+          throw $util.ProtocolError("missing required 'drawnCount'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "rare"))
+          throw $util.ProtocolError("missing required 'rare'", { instance: message });
+        return message;
+      };
+      BlessingSlot.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.slotIndex))
+          return "slotIndex: integer expected";
+        if (!$util.isInteger(message.rowIdx))
+          return "rowIdx: integer expected";
+        if (!$util.isInteger(message.itemId))
+          return "itemId: integer expected";
+        if (!$util.isInteger(message.quantity))
+          return "quantity: integer expected";
+        if (!$util.isInteger(message.weight))
+          return "weight: integer expected";
+        if (!$util.isInteger(message.gainLimit))
+          return "gainLimit: integer expected";
+        if (!$util.isInteger(message.drawnCount))
+          return "drawnCount: integer expected";
+        if (typeof message.rare !== "boolean")
+          return "rare: boolean expected";
+        return null;
+      };
+      BlessingSlot.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.BlessingSlot)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.BlessingSlot: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.BlessingSlot();
+        if (object.slotIndex != null)
+          message.slotIndex = object.slotIndex >>> 0;
+        if (object.rowIdx != null)
+          message.rowIdx = object.rowIdx >>> 0;
+        if (object.itemId != null)
+          message.itemId = object.itemId >>> 0;
+        if (object.quantity != null)
+          message.quantity = object.quantity >>> 0;
+        if (object.weight != null)
+          message.weight = object.weight >>> 0;
+        if (object.gainLimit != null)
+          message.gainLimit = object.gainLimit >>> 0;
+        if (object.drawnCount != null)
+          message.drawnCount = object.drawnCount >>> 0;
+        if (object.rare != null)
+          message.rare = Boolean(object.rare);
+        return message;
+      };
+      BlessingSlot.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.slotIndex = 0;
+          object.rowIdx = 0;
+          object.itemId = 0;
+          object.quantity = 0;
+          object.weight = 0;
+          object.gainLimit = 0;
+          object.drawnCount = 0;
+          object.rare = false;
+        }
+        if (message.slotIndex != null && Object.hasOwnProperty.call(message, "slotIndex"))
+          object.slotIndex = message.slotIndex;
+        if (message.rowIdx != null && Object.hasOwnProperty.call(message, "rowIdx"))
+          object.rowIdx = message.rowIdx;
+        if (message.itemId != null && Object.hasOwnProperty.call(message, "itemId"))
+          object.itemId = message.itemId;
+        if (message.quantity != null && Object.hasOwnProperty.call(message, "quantity"))
+          object.quantity = message.quantity;
+        if (message.weight != null && Object.hasOwnProperty.call(message, "weight"))
+          object.weight = message.weight;
+        if (message.gainLimit != null && Object.hasOwnProperty.call(message, "gainLimit"))
+          object.gainLimit = message.gainLimit;
+        if (message.drawnCount != null && Object.hasOwnProperty.call(message, "drawnCount"))
+          object.drawnCount = message.drawnCount;
+        if (message.rare != null && Object.hasOwnProperty.call(message, "rare"))
+          object.rare = message.rare;
+        return object;
+      };
+      BlessingSlot.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      BlessingSlot.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.BlessingSlot";
+      };
+      return BlessingSlot;
+    })();
+    game.BlessingLuckyItem = (function() {
+      function BlessingLuckyItem(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      BlessingLuckyItem.prototype.itemId = 0;
+      BlessingLuckyItem.prototype.quantity = 0;
+      BlessingLuckyItem.create = function create(properties) {
+        return new BlessingLuckyItem(properties);
+      };
+      BlessingLuckyItem.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).uint32(message.itemId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.quantity);
+        return writer;
+      };
+      BlessingLuckyItem.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.BlessingLuckyItem();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.itemId = reader.uint32();
+              break;
+            }
+            case 2: {
+              message.quantity = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "itemId"))
+          throw $util.ProtocolError("missing required 'itemId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "quantity"))
+          throw $util.ProtocolError("missing required 'quantity'", { instance: message });
+        return message;
+      };
+      BlessingLuckyItem.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.itemId))
+          return "itemId: integer expected";
+        if (!$util.isInteger(message.quantity))
+          return "quantity: integer expected";
+        return null;
+      };
+      BlessingLuckyItem.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.BlessingLuckyItem)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.BlessingLuckyItem: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.BlessingLuckyItem();
+        if (object.itemId != null)
+          message.itemId = object.itemId >>> 0;
+        if (object.quantity != null)
+          message.quantity = object.quantity >>> 0;
+        return message;
+      };
+      BlessingLuckyItem.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.itemId = 0;
+          object.quantity = 0;
+        }
+        if (message.itemId != null && Object.hasOwnProperty.call(message, "itemId"))
+          object.itemId = message.itemId;
+        if (message.quantity != null && Object.hasOwnProperty.call(message, "quantity"))
+          object.quantity = message.quantity;
+        return object;
+      };
+      BlessingLuckyItem.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      BlessingLuckyItem.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.BlessingLuckyItem";
+      };
+      return BlessingLuckyItem;
+    })();
+    game.BlessingLuckyReward = (function() {
+      function BlessingLuckyReward(properties) {
+        this.items = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      BlessingLuckyReward.prototype.rewardId = 0;
+      BlessingLuckyReward.prototype.threshold = 0;
+      BlessingLuckyReward.prototype.items = $util.emptyArray;
+      BlessingLuckyReward.create = function create(properties) {
+        return new BlessingLuckyReward(properties);
+      };
+      BlessingLuckyReward.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).uint32(message.rewardId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.threshold);
+        if (message.items != null && message.items.length)
+          for (let i = 0; i < message.items.length; ++i)
+            $root.mxzg.game.BlessingLuckyItem.encode(message.items[i], writer.uint32(
+              /* id 3, wireType 2 =*/
+              26
+            ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      BlessingLuckyReward.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.BlessingLuckyReward();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.rewardId = reader.uint32();
+              break;
+            }
+            case 2: {
+              message.threshold = reader.uint32();
+              break;
+            }
+            case 3: {
+              if (!(message.items && message.items.length))
+                message.items = [];
+              message.items.push($root.mxzg.game.BlessingLuckyItem.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "rewardId"))
+          throw $util.ProtocolError("missing required 'rewardId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "threshold"))
+          throw $util.ProtocolError("missing required 'threshold'", { instance: message });
+        return message;
+      };
+      BlessingLuckyReward.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.rewardId))
+          return "rewardId: integer expected";
+        if (!$util.isInteger(message.threshold))
+          return "threshold: integer expected";
+        if (message.items != null && Object.hasOwnProperty.call(message, "items")) {
+          if (!Array.isArray(message.items))
+            return "items: array expected";
+          for (let i = 0; i < message.items.length; ++i) {
+            let error = $root.mxzg.game.BlessingLuckyItem.verify(message.items[i], long + 1);
+            if (error)
+              return "items." + error;
+          }
+        }
+        return null;
+      };
+      BlessingLuckyReward.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.BlessingLuckyReward)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.BlessingLuckyReward: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.BlessingLuckyReward();
+        if (object.rewardId != null)
+          message.rewardId = object.rewardId >>> 0;
+        if (object.threshold != null)
+          message.threshold = object.threshold >>> 0;
+        if (object.items) {
+          if (!Array.isArray(object.items))
+            throw TypeError(".mxzg.game.BlessingLuckyReward.items: array expected");
+          message.items = [];
+          for (let i = 0; i < object.items.length; ++i) {
+            if (!$util.isObject(object.items[i]))
+              throw TypeError(".mxzg.game.BlessingLuckyReward.items: object expected");
+            message.items[i] = $root.mxzg.game.BlessingLuckyItem.fromObject(object.items[i], long + 1);
+          }
+        }
+        return message;
+      };
+      BlessingLuckyReward.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+          object.items = [];
+        if (options.defaults) {
+          object.rewardId = 0;
+          object.threshold = 0;
+        }
+        if (message.rewardId != null && Object.hasOwnProperty.call(message, "rewardId"))
+          object.rewardId = message.rewardId;
+        if (message.threshold != null && Object.hasOwnProperty.call(message, "threshold"))
+          object.threshold = message.threshold;
+        if (message.items && message.items.length) {
+          object.items = [];
+          for (let j = 0; j < message.items.length; ++j)
+            object.items[j] = $root.mxzg.game.BlessingLuckyItem.toObject(message.items[j], options, q + 1);
+        }
+        return object;
+      };
+      BlessingLuckyReward.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      BlessingLuckyReward.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.BlessingLuckyReward";
+      };
+      return BlessingLuckyReward;
+    })();
+    game.BlessingPoolState = (function() {
+      function BlessingPoolState(properties) {
+        this.claimedLuckyIds = [];
+        this.slots = [];
+        this.luckyRewards = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      BlessingPoolState.prototype.poolType = 0;
+      BlessingPoolState.prototype.poolVersion = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      BlessingPoolState.prototype.nextFreeAt = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      BlessingPoolState.prototype.luckyValue = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      BlessingPoolState.prototype.claimedLuckyIds = $util.emptyArray;
+      BlessingPoolState.prototype.slots = $util.emptyArray;
+      BlessingPoolState.prototype.luckyRewards = $util.emptyArray;
+      BlessingPoolState.create = function create(properties) {
+        return new BlessingPoolState(properties);
+      };
+      BlessingPoolState.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).uint32(message.poolType);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).int64(message.poolVersion);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).int64(message.nextFreeAt);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).int64(message.luckyValue);
+        if (message.claimedLuckyIds != null && message.claimedLuckyIds.length)
+          for (let i = 0; i < message.claimedLuckyIds.length; ++i)
+            writer.uint32(
+              /* id 5, wireType 0 =*/
+              40
+            ).uint32(message.claimedLuckyIds[i]);
+        if (message.slots != null && message.slots.length)
+          for (let i = 0; i < message.slots.length; ++i)
+            $root.mxzg.game.BlessingSlot.encode(message.slots[i], writer.uint32(
+              /* id 6, wireType 2 =*/
+              50
+            ).fork(), q + 1).ldelim();
+        if (message.luckyRewards != null && message.luckyRewards.length)
+          for (let i = 0; i < message.luckyRewards.length; ++i)
+            $root.mxzg.game.BlessingLuckyReward.encode(message.luckyRewards[i], writer.uint32(
+              /* id 7, wireType 2 =*/
+              58
+            ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      BlessingPoolState.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.BlessingPoolState();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.poolType = reader.uint32();
+              break;
+            }
+            case 2: {
+              message.poolVersion = reader.int64();
+              break;
+            }
+            case 3: {
+              message.nextFreeAt = reader.int64();
+              break;
+            }
+            case 4: {
+              message.luckyValue = reader.int64();
+              break;
+            }
+            case 5: {
+              if (!(message.claimedLuckyIds && message.claimedLuckyIds.length))
+                message.claimedLuckyIds = [];
+              if ((tag & 7) === 2) {
+                let end2 = reader.uint32() + reader.pos;
+                if (end2 > reader.len)
+                  throw RangeError("index out of range");
+                reader.len = end2;
+                while (reader.pos < end2)
+                  message.claimedLuckyIds.push(reader.uint32());
+                if (reader.pos !== end2)
+                  throw RangeError("index out of range");
+                reader.len = end;
+              } else
+                message.claimedLuckyIds.push(reader.uint32());
+              break;
+            }
+            case 6: {
+              if (!(message.slots && message.slots.length))
+                message.slots = [];
+              message.slots.push($root.mxzg.game.BlessingSlot.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 7: {
+              if (!(message.luckyRewards && message.luckyRewards.length))
+                message.luckyRewards = [];
+              message.luckyRewards.push($root.mxzg.game.BlessingLuckyReward.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "poolType"))
+          throw $util.ProtocolError("missing required 'poolType'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "poolVersion"))
+          throw $util.ProtocolError("missing required 'poolVersion'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "nextFreeAt"))
+          throw $util.ProtocolError("missing required 'nextFreeAt'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "luckyValue"))
+          throw $util.ProtocolError("missing required 'luckyValue'", { instance: message });
+        return message;
+      };
+      BlessingPoolState.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.poolType))
+          return "poolType: integer expected";
+        if (!$util.isInteger(message.poolVersion) && !(message.poolVersion && $util.isInteger(message.poolVersion.low) && $util.isInteger(message.poolVersion.high)))
+          return "poolVersion: integer|Long expected";
+        if (!$util.isInteger(message.nextFreeAt) && !(message.nextFreeAt && $util.isInteger(message.nextFreeAt.low) && $util.isInteger(message.nextFreeAt.high)))
+          return "nextFreeAt: integer|Long expected";
+        if (!$util.isInteger(message.luckyValue) && !(message.luckyValue && $util.isInteger(message.luckyValue.low) && $util.isInteger(message.luckyValue.high)))
+          return "luckyValue: integer|Long expected";
+        if (message.claimedLuckyIds != null && Object.hasOwnProperty.call(message, "claimedLuckyIds")) {
+          if (!Array.isArray(message.claimedLuckyIds))
+            return "claimedLuckyIds: array expected";
+          for (let i = 0; i < message.claimedLuckyIds.length; ++i)
+            if (!$util.isInteger(message.claimedLuckyIds[i]))
+              return "claimedLuckyIds: integer[] expected";
+        }
+        if (message.slots != null && Object.hasOwnProperty.call(message, "slots")) {
+          if (!Array.isArray(message.slots))
+            return "slots: array expected";
+          for (let i = 0; i < message.slots.length; ++i) {
+            let error = $root.mxzg.game.BlessingSlot.verify(message.slots[i], long + 1);
+            if (error)
+              return "slots." + error;
+          }
+        }
+        if (message.luckyRewards != null && Object.hasOwnProperty.call(message, "luckyRewards")) {
+          if (!Array.isArray(message.luckyRewards))
+            return "luckyRewards: array expected";
+          for (let i = 0; i < message.luckyRewards.length; ++i) {
+            let error = $root.mxzg.game.BlessingLuckyReward.verify(message.luckyRewards[i], long + 1);
+            if (error)
+              return "luckyRewards." + error;
+          }
+        }
+        return null;
+      };
+      BlessingPoolState.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.BlessingPoolState)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.BlessingPoolState: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.BlessingPoolState();
+        if (object.poolType != null)
+          message.poolType = object.poolType >>> 0;
+        if (object.poolVersion != null) {
+          if ($util.Long)
+            message.poolVersion = $util.Long.fromValue(object.poolVersion, false);
+          else if (typeof object.poolVersion === "string")
+            message.poolVersion = parseInt(object.poolVersion, 10);
+          else if (typeof object.poolVersion === "number")
+            message.poolVersion = object.poolVersion;
+          else if (typeof object.poolVersion === "object")
+            message.poolVersion = new $util.LongBits(object.poolVersion.low >>> 0, object.poolVersion.high >>> 0).toNumber();
+        }
+        if (object.nextFreeAt != null) {
+          if ($util.Long)
+            message.nextFreeAt = $util.Long.fromValue(object.nextFreeAt, false);
+          else if (typeof object.nextFreeAt === "string")
+            message.nextFreeAt = parseInt(object.nextFreeAt, 10);
+          else if (typeof object.nextFreeAt === "number")
+            message.nextFreeAt = object.nextFreeAt;
+          else if (typeof object.nextFreeAt === "object")
+            message.nextFreeAt = new $util.LongBits(object.nextFreeAt.low >>> 0, object.nextFreeAt.high >>> 0).toNumber();
+        }
+        if (object.luckyValue != null) {
+          if ($util.Long)
+            message.luckyValue = $util.Long.fromValue(object.luckyValue, false);
+          else if (typeof object.luckyValue === "string")
+            message.luckyValue = parseInt(object.luckyValue, 10);
+          else if (typeof object.luckyValue === "number")
+            message.luckyValue = object.luckyValue;
+          else if (typeof object.luckyValue === "object")
+            message.luckyValue = new $util.LongBits(object.luckyValue.low >>> 0, object.luckyValue.high >>> 0).toNumber();
+        }
+        if (object.claimedLuckyIds) {
+          if (!Array.isArray(object.claimedLuckyIds))
+            throw TypeError(".mxzg.game.BlessingPoolState.claimedLuckyIds: array expected");
+          message.claimedLuckyIds = [];
+          for (let i = 0; i < object.claimedLuckyIds.length; ++i)
+            message.claimedLuckyIds[i] = object.claimedLuckyIds[i] >>> 0;
+        }
+        if (object.slots) {
+          if (!Array.isArray(object.slots))
+            throw TypeError(".mxzg.game.BlessingPoolState.slots: array expected");
+          message.slots = [];
+          for (let i = 0; i < object.slots.length; ++i) {
+            if (!$util.isObject(object.slots[i]))
+              throw TypeError(".mxzg.game.BlessingPoolState.slots: object expected");
+            message.slots[i] = $root.mxzg.game.BlessingSlot.fromObject(object.slots[i], long + 1);
+          }
+        }
+        if (object.luckyRewards) {
+          if (!Array.isArray(object.luckyRewards))
+            throw TypeError(".mxzg.game.BlessingPoolState.luckyRewards: array expected");
+          message.luckyRewards = [];
+          for (let i = 0; i < object.luckyRewards.length; ++i) {
+            if (!$util.isObject(object.luckyRewards[i]))
+              throw TypeError(".mxzg.game.BlessingPoolState.luckyRewards: object expected");
+            message.luckyRewards[i] = $root.mxzg.game.BlessingLuckyReward.fromObject(object.luckyRewards[i], long + 1);
+          }
+        }
+        return message;
+      };
+      BlessingPoolState.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults) {
+          object.claimedLuckyIds = [];
+          object.slots = [];
+          object.luckyRewards = [];
+        }
+        if (options.defaults) {
+          object.poolType = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.poolVersion = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.poolVersion = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.nextFreeAt = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.nextFreeAt = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.luckyValue = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.luckyValue = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+        }
+        if (message.poolType != null && Object.hasOwnProperty.call(message, "poolType"))
+          object.poolType = message.poolType;
+        if (message.poolVersion != null && Object.hasOwnProperty.call(message, "poolVersion"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.poolVersion = typeof message.poolVersion === "number" ? BigInt(message.poolVersion) : $util.Long.fromBits(message.poolVersion.low >>> 0, message.poolVersion.high >>> 0, false).toBigInt();
+          else if (typeof message.poolVersion === "number")
+            object.poolVersion = options.longs === String ? String(message.poolVersion) : message.poolVersion;
+          else
+            object.poolVersion = options.longs === String ? $util.Long.prototype.toString.call(message.poolVersion) : options.longs === Number ? new $util.LongBits(message.poolVersion.low >>> 0, message.poolVersion.high >>> 0).toNumber() : message.poolVersion;
+        if (message.nextFreeAt != null && Object.hasOwnProperty.call(message, "nextFreeAt"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.nextFreeAt = typeof message.nextFreeAt === "number" ? BigInt(message.nextFreeAt) : $util.Long.fromBits(message.nextFreeAt.low >>> 0, message.nextFreeAt.high >>> 0, false).toBigInt();
+          else if (typeof message.nextFreeAt === "number")
+            object.nextFreeAt = options.longs === String ? String(message.nextFreeAt) : message.nextFreeAt;
+          else
+            object.nextFreeAt = options.longs === String ? $util.Long.prototype.toString.call(message.nextFreeAt) : options.longs === Number ? new $util.LongBits(message.nextFreeAt.low >>> 0, message.nextFreeAt.high >>> 0).toNumber() : message.nextFreeAt;
+        if (message.luckyValue != null && Object.hasOwnProperty.call(message, "luckyValue"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.luckyValue = typeof message.luckyValue === "number" ? BigInt(message.luckyValue) : $util.Long.fromBits(message.luckyValue.low >>> 0, message.luckyValue.high >>> 0, false).toBigInt();
+          else if (typeof message.luckyValue === "number")
+            object.luckyValue = options.longs === String ? String(message.luckyValue) : message.luckyValue;
+          else
+            object.luckyValue = options.longs === String ? $util.Long.prototype.toString.call(message.luckyValue) : options.longs === Number ? new $util.LongBits(message.luckyValue.low >>> 0, message.luckyValue.high >>> 0).toNumber() : message.luckyValue;
+        if (message.claimedLuckyIds && message.claimedLuckyIds.length) {
+          object.claimedLuckyIds = [];
+          for (let j = 0; j < message.claimedLuckyIds.length; ++j)
+            object.claimedLuckyIds[j] = message.claimedLuckyIds[j];
+        }
+        if (message.slots && message.slots.length) {
+          object.slots = [];
+          for (let j = 0; j < message.slots.length; ++j)
+            object.slots[j] = $root.mxzg.game.BlessingSlot.toObject(message.slots[j], options, q + 1);
+        }
+        if (message.luckyRewards && message.luckyRewards.length) {
+          object.luckyRewards = [];
+          for (let j = 0; j < message.luckyRewards.length; ++j)
+            object.luckyRewards[j] = $root.mxzg.game.BlessingLuckyReward.toObject(message.luckyRewards[j], options, q + 1);
+        }
+        return object;
+      };
+      BlessingPoolState.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      BlessingPoolState.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.BlessingPoolState";
+      };
+      return BlessingPoolState;
+    })();
+    game.BlessingState = (function() {
+      function BlessingState(properties) {
+        this.pools = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      BlessingState.prototype.roleId = "";
+      BlessingState.prototype.pools = $util.emptyArray;
+      BlessingState.create = function create(properties) {
+        return new BlessingState(properties);
+      };
+      BlessingState.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.roleId);
+        if (message.pools != null && message.pools.length)
+          for (let i = 0; i < message.pools.length; ++i)
+            $root.mxzg.game.BlessingPoolState.encode(message.pools[i], writer.uint32(
+              /* id 2, wireType 2 =*/
+              18
+            ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      BlessingState.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.BlessingState();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 2: {
+              if (!(message.pools && message.pools.length))
+                message.pools = [];
+              message.pools.push($root.mxzg.game.BlessingPoolState.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        return message;
+      };
+      BlessingState.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (message.pools != null && Object.hasOwnProperty.call(message, "pools")) {
+          if (!Array.isArray(message.pools))
+            return "pools: array expected";
+          for (let i = 0; i < message.pools.length; ++i) {
+            let error = $root.mxzg.game.BlessingPoolState.verify(message.pools[i], long + 1);
+            if (error)
+              return "pools." + error;
+          }
+        }
+        return null;
+      };
+      BlessingState.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.BlessingState)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.BlessingState: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.BlessingState();
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.pools) {
+          if (!Array.isArray(object.pools))
+            throw TypeError(".mxzg.game.BlessingState.pools: array expected");
+          message.pools = [];
+          for (let i = 0; i < object.pools.length; ++i) {
+            if (!$util.isObject(object.pools[i]))
+              throw TypeError(".mxzg.game.BlessingState.pools: object expected");
+            message.pools[i] = $root.mxzg.game.BlessingPoolState.fromObject(object.pools[i], long + 1);
+          }
+        }
+        return message;
+      };
+      BlessingState.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+          object.pools = [];
+        if (options.defaults)
+          object.roleId = "";
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.pools && message.pools.length) {
+          object.pools = [];
+          for (let j = 0; j < message.pools.length; ++j)
+            object.pools[j] = $root.mxzg.game.BlessingPoolState.toObject(message.pools[j], options, q + 1);
+        }
+        return object;
+      };
+      BlessingState.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      BlessingState.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.BlessingState";
+      };
+      return BlessingState;
+    })();
+    game.BlessingRefreshRequest = (function() {
+      function BlessingRefreshRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      BlessingRefreshRequest.prototype.requestId = "";
+      BlessingRefreshRequest.prototype.poolType = 0;
+      BlessingRefreshRequest.prototype.poolVersion = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      BlessingRefreshRequest.create = function create(properties) {
+        return new BlessingRefreshRequest(properties);
+      };
+      BlessingRefreshRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.poolType);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).int64(message.poolVersion);
+        return writer;
+      };
+      BlessingRefreshRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.BlessingRefreshRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.poolType = reader.uint32();
+              break;
+            }
+            case 3: {
+              message.poolVersion = reader.int64();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "poolType"))
+          throw $util.ProtocolError("missing required 'poolType'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "poolVersion"))
+          throw $util.ProtocolError("missing required 'poolVersion'", { instance: message });
+        return message;
+      };
+      BlessingRefreshRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isInteger(message.poolType))
+          return "poolType: integer expected";
+        if (!$util.isInteger(message.poolVersion) && !(message.poolVersion && $util.isInteger(message.poolVersion.low) && $util.isInteger(message.poolVersion.high)))
+          return "poolVersion: integer|Long expected";
+        return null;
+      };
+      BlessingRefreshRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.BlessingRefreshRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.BlessingRefreshRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.BlessingRefreshRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.poolType != null)
+          message.poolType = object.poolType >>> 0;
+        if (object.poolVersion != null) {
+          if ($util.Long)
+            message.poolVersion = $util.Long.fromValue(object.poolVersion, false);
+          else if (typeof object.poolVersion === "string")
+            message.poolVersion = parseInt(object.poolVersion, 10);
+          else if (typeof object.poolVersion === "number")
+            message.poolVersion = object.poolVersion;
+          else if (typeof object.poolVersion === "object")
+            message.poolVersion = new $util.LongBits(object.poolVersion.low >>> 0, object.poolVersion.high >>> 0).toNumber();
+        }
+        return message;
+      };
+      BlessingRefreshRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.poolType = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.poolVersion = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.poolVersion = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.poolType != null && Object.hasOwnProperty.call(message, "poolType"))
+          object.poolType = message.poolType;
+        if (message.poolVersion != null && Object.hasOwnProperty.call(message, "poolVersion"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.poolVersion = typeof message.poolVersion === "number" ? BigInt(message.poolVersion) : $util.Long.fromBits(message.poolVersion.low >>> 0, message.poolVersion.high >>> 0, false).toBigInt();
+          else if (typeof message.poolVersion === "number")
+            object.poolVersion = options.longs === String ? String(message.poolVersion) : message.poolVersion;
+          else
+            object.poolVersion = options.longs === String ? $util.Long.prototype.toString.call(message.poolVersion) : options.longs === Number ? new $util.LongBits(message.poolVersion.low >>> 0, message.poolVersion.high >>> 0).toNumber() : message.poolVersion;
+        return object;
+      };
+      BlessingRefreshRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      BlessingRefreshRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.BlessingRefreshRequest";
+      };
+      return BlessingRefreshRequest;
+    })();
+    game.BlessingDrawRequest = (function() {
+      function BlessingDrawRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      BlessingDrawRequest.prototype.requestId = "";
+      BlessingDrawRequest.prototype.poolType = 0;
+      BlessingDrawRequest.prototype.poolVersion = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      BlessingDrawRequest.prototype.count = 0;
+      BlessingDrawRequest.create = function create(properties) {
+        return new BlessingDrawRequest(properties);
+      };
+      BlessingDrawRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.poolType);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).int64(message.poolVersion);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).uint32(message.count);
+        return writer;
+      };
+      BlessingDrawRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.BlessingDrawRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.poolType = reader.uint32();
+              break;
+            }
+            case 3: {
+              message.poolVersion = reader.int64();
+              break;
+            }
+            case 4: {
+              message.count = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "poolType"))
+          throw $util.ProtocolError("missing required 'poolType'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "poolVersion"))
+          throw $util.ProtocolError("missing required 'poolVersion'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "count"))
+          throw $util.ProtocolError("missing required 'count'", { instance: message });
+        return message;
+      };
+      BlessingDrawRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isInteger(message.poolType))
+          return "poolType: integer expected";
+        if (!$util.isInteger(message.poolVersion) && !(message.poolVersion && $util.isInteger(message.poolVersion.low) && $util.isInteger(message.poolVersion.high)))
+          return "poolVersion: integer|Long expected";
+        if (!$util.isInteger(message.count))
+          return "count: integer expected";
+        return null;
+      };
+      BlessingDrawRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.BlessingDrawRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.BlessingDrawRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.BlessingDrawRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.poolType != null)
+          message.poolType = object.poolType >>> 0;
+        if (object.poolVersion != null) {
+          if ($util.Long)
+            message.poolVersion = $util.Long.fromValue(object.poolVersion, false);
+          else if (typeof object.poolVersion === "string")
+            message.poolVersion = parseInt(object.poolVersion, 10);
+          else if (typeof object.poolVersion === "number")
+            message.poolVersion = object.poolVersion;
+          else if (typeof object.poolVersion === "object")
+            message.poolVersion = new $util.LongBits(object.poolVersion.low >>> 0, object.poolVersion.high >>> 0).toNumber();
+        }
+        if (object.count != null)
+          message.count = object.count >>> 0;
+        return message;
+      };
+      BlessingDrawRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.poolType = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.poolVersion = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.poolVersion = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.count = 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.poolType != null && Object.hasOwnProperty.call(message, "poolType"))
+          object.poolType = message.poolType;
+        if (message.poolVersion != null && Object.hasOwnProperty.call(message, "poolVersion"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.poolVersion = typeof message.poolVersion === "number" ? BigInt(message.poolVersion) : $util.Long.fromBits(message.poolVersion.low >>> 0, message.poolVersion.high >>> 0, false).toBigInt();
+          else if (typeof message.poolVersion === "number")
+            object.poolVersion = options.longs === String ? String(message.poolVersion) : message.poolVersion;
+          else
+            object.poolVersion = options.longs === String ? $util.Long.prototype.toString.call(message.poolVersion) : options.longs === Number ? new $util.LongBits(message.poolVersion.low >>> 0, message.poolVersion.high >>> 0).toNumber() : message.poolVersion;
+        if (message.count != null && Object.hasOwnProperty.call(message, "count"))
+          object.count = message.count;
+        return object;
+      };
+      BlessingDrawRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      BlessingDrawRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.BlessingDrawRequest";
+      };
+      return BlessingDrawRequest;
+    })();
+    game.BlessingLuckyClaimRequest = (function() {
+      function BlessingLuckyClaimRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      BlessingLuckyClaimRequest.prototype.requestId = "";
+      BlessingLuckyClaimRequest.prototype.rewardId = 0;
+      BlessingLuckyClaimRequest.create = function create(properties) {
+        return new BlessingLuckyClaimRequest(properties);
+      };
+      BlessingLuckyClaimRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.rewardId);
+        return writer;
+      };
+      BlessingLuckyClaimRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.BlessingLuckyClaimRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.rewardId = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "rewardId"))
+          throw $util.ProtocolError("missing required 'rewardId'", { instance: message });
+        return message;
+      };
+      BlessingLuckyClaimRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isInteger(message.rewardId))
+          return "rewardId: integer expected";
+        return null;
+      };
+      BlessingLuckyClaimRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.BlessingLuckyClaimRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.BlessingLuckyClaimRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.BlessingLuckyClaimRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.rewardId != null)
+          message.rewardId = object.rewardId >>> 0;
+        return message;
+      };
+      BlessingLuckyClaimRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.rewardId = 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.rewardId != null && Object.hasOwnProperty.call(message, "rewardId"))
+          object.rewardId = message.rewardId;
+        return object;
+      };
+      BlessingLuckyClaimRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      BlessingLuckyClaimRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.BlessingLuckyClaimRequest";
+      };
+      return BlessingLuckyClaimRequest;
+    })();
+    game.BlessingPoolReceipt = (function() {
+      function BlessingPoolReceipt(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      BlessingPoolReceipt.prototype.roleId = "";
+      BlessingPoolReceipt.prototype.requestId = "";
+      BlessingPoolReceipt.prototype.assetRevision = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      BlessingPoolReceipt.prototype.pool = null;
+      BlessingPoolReceipt.prototype.firstHitSlot = 0;
+      BlessingPoolReceipt.prototype.drawCount = 0;
+      BlessingPoolReceipt.prototype.rewardNotice = null;
+      BlessingPoolReceipt.create = function create(properties) {
+        return new BlessingPoolReceipt(properties);
+      };
+      BlessingPoolReceipt.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).int64(message.assetRevision);
+        $root.mxzg.game.BlessingPoolState.encode(message.pool, writer.uint32(
+          /* id 4, wireType 2 =*/
+          34
+        ).fork(), q + 1).ldelim();
+        if (message.firstHitSlot != null && Object.hasOwnProperty.call(message, "firstHitSlot"))
+          writer.uint32(
+            /* id 5, wireType 0 =*/
+            40
+          ).uint32(message.firstHitSlot);
+        if (message.drawCount != null && Object.hasOwnProperty.call(message, "drawCount"))
+          writer.uint32(
+            /* id 6, wireType 0 =*/
+            48
+          ).uint32(message.drawCount);
+        if (message.rewardNotice != null && Object.hasOwnProperty.call(message, "rewardNotice"))
+          $root.mxzg.game.RewardNotice.encode(message.rewardNotice, writer.uint32(
+            /* id 7, wireType 2 =*/
+            58
+          ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      BlessingPoolReceipt.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.BlessingPoolReceipt();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 2: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 3: {
+              message.assetRevision = reader.int64();
+              break;
+            }
+            case 4: {
+              message.pool = $root.mxzg.game.BlessingPoolState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 5: {
+              message.firstHitSlot = reader.uint32();
+              break;
+            }
+            case 6: {
+              message.drawCount = reader.uint32();
+              break;
+            }
+            case 7: {
+              message.rewardNotice = $root.mxzg.game.RewardNotice.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "assetRevision"))
+          throw $util.ProtocolError("missing required 'assetRevision'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "pool"))
+          throw $util.ProtocolError("missing required 'pool'", { instance: message });
+        return message;
+      };
+      BlessingPoolReceipt.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isInteger(message.assetRevision) && !(message.assetRevision && $util.isInteger(message.assetRevision.low) && $util.isInteger(message.assetRevision.high)))
+          return "assetRevision: integer|Long expected";
+        {
+          let error = $root.mxzg.game.BlessingPoolState.verify(message.pool, long + 1);
+          if (error)
+            return "pool." + error;
+        }
+        if (message.firstHitSlot != null && Object.hasOwnProperty.call(message, "firstHitSlot")) {
+          if (!$util.isInteger(message.firstHitSlot))
+            return "firstHitSlot: integer expected";
+        }
+        if (message.drawCount != null && Object.hasOwnProperty.call(message, "drawCount")) {
+          if (!$util.isInteger(message.drawCount))
+            return "drawCount: integer expected";
+        }
+        if (message.rewardNotice != null && Object.hasOwnProperty.call(message, "rewardNotice")) {
+          let error = $root.mxzg.game.RewardNotice.verify(message.rewardNotice, long + 1);
+          if (error)
+            return "rewardNotice." + error;
+        }
+        return null;
+      };
+      BlessingPoolReceipt.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.BlessingPoolReceipt)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.BlessingPoolReceipt: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.BlessingPoolReceipt();
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.assetRevision != null) {
+          if ($util.Long)
+            message.assetRevision = $util.Long.fromValue(object.assetRevision, false);
+          else if (typeof object.assetRevision === "string")
+            message.assetRevision = parseInt(object.assetRevision, 10);
+          else if (typeof object.assetRevision === "number")
+            message.assetRevision = object.assetRevision;
+          else if (typeof object.assetRevision === "object")
+            message.assetRevision = new $util.LongBits(object.assetRevision.low >>> 0, object.assetRevision.high >>> 0).toNumber();
+        }
+        if (object.pool != null) {
+          if (!$util.isObject(object.pool))
+            throw TypeError(".mxzg.game.BlessingPoolReceipt.pool: object expected");
+          message.pool = $root.mxzg.game.BlessingPoolState.fromObject(object.pool, long + 1);
+        }
+        if (object.firstHitSlot != null)
+          message.firstHitSlot = object.firstHitSlot >>> 0;
+        if (object.drawCount != null)
+          message.drawCount = object.drawCount >>> 0;
+        if (object.rewardNotice != null) {
+          if (!$util.isObject(object.rewardNotice))
+            throw TypeError(".mxzg.game.BlessingPoolReceipt.rewardNotice: object expected");
+          message.rewardNotice = $root.mxzg.game.RewardNotice.fromObject(object.rewardNotice, long + 1);
+        }
+        return message;
+      };
+      BlessingPoolReceipt.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.roleId = "";
+          object.requestId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.assetRevision = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.assetRevision = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.pool = null;
+          object.firstHitSlot = 0;
+          object.drawCount = 0;
+          object.rewardNotice = null;
+        }
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.assetRevision != null && Object.hasOwnProperty.call(message, "assetRevision"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.assetRevision = typeof message.assetRevision === "number" ? BigInt(message.assetRevision) : $util.Long.fromBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0, false).toBigInt();
+          else if (typeof message.assetRevision === "number")
+            object.assetRevision = options.longs === String ? String(message.assetRevision) : message.assetRevision;
+          else
+            object.assetRevision = options.longs === String ? $util.Long.prototype.toString.call(message.assetRevision) : options.longs === Number ? new $util.LongBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0).toNumber() : message.assetRevision;
+        if (message.pool != null && Object.hasOwnProperty.call(message, "pool"))
+          object.pool = $root.mxzg.game.BlessingPoolState.toObject(message.pool, options, q + 1);
+        if (message.firstHitSlot != null && Object.hasOwnProperty.call(message, "firstHitSlot"))
+          object.firstHitSlot = message.firstHitSlot;
+        if (message.drawCount != null && Object.hasOwnProperty.call(message, "drawCount"))
+          object.drawCount = message.drawCount;
+        if (message.rewardNotice != null && Object.hasOwnProperty.call(message, "rewardNotice"))
+          object.rewardNotice = $root.mxzg.game.RewardNotice.toObject(message.rewardNotice, options, q + 1);
+        return object;
+      };
+      BlessingPoolReceipt.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      BlessingPoolReceipt.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.BlessingPoolReceipt";
+      };
+      return BlessingPoolReceipt;
+    })();
+    game.BlessingShopProduct = (function() {
+      function BlessingShopProduct(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      BlessingShopProduct.prototype.productId = 0;
+      BlessingShopProduct.prototype.itemId = 0;
+      BlessingShopProduct.prototype.quantity = 0;
+      BlessingShopProduct.prototype.price = 0;
+      BlessingShopProduct.prototype.bought = 0;
+      BlessingShopProduct.prototype.limit = 0;
+      BlessingShopProduct.create = function create(properties) {
+        return new BlessingShopProduct(properties);
+      };
+      BlessingShopProduct.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).uint32(message.productId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.itemId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.quantity);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).uint32(message.price);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).uint32(message.bought);
+        writer.uint32(
+          /* id 6, wireType 0 =*/
+          48
+        ).uint32(message.limit);
+        return writer;
+      };
+      BlessingShopProduct.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.BlessingShopProduct();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.productId = reader.uint32();
+              break;
+            }
+            case 2: {
+              message.itemId = reader.uint32();
+              break;
+            }
+            case 3: {
+              message.quantity = reader.uint32();
+              break;
+            }
+            case 4: {
+              message.price = reader.uint32();
+              break;
+            }
+            case 5: {
+              message.bought = reader.uint32();
+              break;
+            }
+            case 6: {
+              message.limit = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "productId"))
+          throw $util.ProtocolError("missing required 'productId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "itemId"))
+          throw $util.ProtocolError("missing required 'itemId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "quantity"))
+          throw $util.ProtocolError("missing required 'quantity'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "price"))
+          throw $util.ProtocolError("missing required 'price'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "bought"))
+          throw $util.ProtocolError("missing required 'bought'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "limit"))
+          throw $util.ProtocolError("missing required 'limit'", { instance: message });
+        return message;
+      };
+      BlessingShopProduct.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.productId))
+          return "productId: integer expected";
+        if (!$util.isInteger(message.itemId))
+          return "itemId: integer expected";
+        if (!$util.isInteger(message.quantity))
+          return "quantity: integer expected";
+        if (!$util.isInteger(message.price))
+          return "price: integer expected";
+        if (!$util.isInteger(message.bought))
+          return "bought: integer expected";
+        if (!$util.isInteger(message.limit))
+          return "limit: integer expected";
+        return null;
+      };
+      BlessingShopProduct.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.BlessingShopProduct)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.BlessingShopProduct: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.BlessingShopProduct();
+        if (object.productId != null)
+          message.productId = object.productId >>> 0;
+        if (object.itemId != null)
+          message.itemId = object.itemId >>> 0;
+        if (object.quantity != null)
+          message.quantity = object.quantity >>> 0;
+        if (object.price != null)
+          message.price = object.price >>> 0;
+        if (object.bought != null)
+          message.bought = object.bought >>> 0;
+        if (object.limit != null)
+          message.limit = object.limit >>> 0;
+        return message;
+      };
+      BlessingShopProduct.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.productId = 0;
+          object.itemId = 0;
+          object.quantity = 0;
+          object.price = 0;
+          object.bought = 0;
+          object.limit = 0;
+        }
+        if (message.productId != null && Object.hasOwnProperty.call(message, "productId"))
+          object.productId = message.productId;
+        if (message.itemId != null && Object.hasOwnProperty.call(message, "itemId"))
+          object.itemId = message.itemId;
+        if (message.quantity != null && Object.hasOwnProperty.call(message, "quantity"))
+          object.quantity = message.quantity;
+        if (message.price != null && Object.hasOwnProperty.call(message, "price"))
+          object.price = message.price;
+        if (message.bought != null && Object.hasOwnProperty.call(message, "bought"))
+          object.bought = message.bought;
+        if (message.limit != null && Object.hasOwnProperty.call(message, "limit"))
+          object.limit = message.limit;
+        return object;
+      };
+      BlessingShopProduct.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      BlessingShopProduct.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.BlessingShopProduct";
+      };
+      return BlessingShopProduct;
+    })();
+    game.BlessingShopState = (function() {
+      function BlessingShopState(properties) {
+        this.products = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      BlessingShopState.prototype.roleId = "";
+      BlessingShopState.prototype.shelfVersion = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      BlessingShopState.prototype.nextRefreshAt = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      BlessingShopState.prototype.currencyItemId = 0;
+      BlessingShopState.prototype.refreshCost = 0;
+      BlessingShopState.prototype.products = $util.emptyArray;
+      BlessingShopState.create = function create(properties) {
+        return new BlessingShopState(properties);
+      };
+      BlessingShopState.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).int64(message.shelfVersion);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).int64(message.nextRefreshAt);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).uint32(message.currencyItemId);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).uint32(message.refreshCost);
+        if (message.products != null && message.products.length)
+          for (let i = 0; i < message.products.length; ++i)
+            $root.mxzg.game.BlessingShopProduct.encode(message.products[i], writer.uint32(
+              /* id 6, wireType 2 =*/
+              50
+            ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      BlessingShopState.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.BlessingShopState();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 2: {
+              message.shelfVersion = reader.int64();
+              break;
+            }
+            case 3: {
+              message.nextRefreshAt = reader.int64();
+              break;
+            }
+            case 4: {
+              message.currencyItemId = reader.uint32();
+              break;
+            }
+            case 5: {
+              message.refreshCost = reader.uint32();
+              break;
+            }
+            case 6: {
+              if (!(message.products && message.products.length))
+                message.products = [];
+              message.products.push($root.mxzg.game.BlessingShopProduct.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "shelfVersion"))
+          throw $util.ProtocolError("missing required 'shelfVersion'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "nextRefreshAt"))
+          throw $util.ProtocolError("missing required 'nextRefreshAt'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "currencyItemId"))
+          throw $util.ProtocolError("missing required 'currencyItemId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "refreshCost"))
+          throw $util.ProtocolError("missing required 'refreshCost'", { instance: message });
+        return message;
+      };
+      BlessingShopState.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isInteger(message.shelfVersion) && !(message.shelfVersion && $util.isInteger(message.shelfVersion.low) && $util.isInteger(message.shelfVersion.high)))
+          return "shelfVersion: integer|Long expected";
+        if (!$util.isInteger(message.nextRefreshAt) && !(message.nextRefreshAt && $util.isInteger(message.nextRefreshAt.low) && $util.isInteger(message.nextRefreshAt.high)))
+          return "nextRefreshAt: integer|Long expected";
+        if (!$util.isInteger(message.currencyItemId))
+          return "currencyItemId: integer expected";
+        if (!$util.isInteger(message.refreshCost))
+          return "refreshCost: integer expected";
+        if (message.products != null && Object.hasOwnProperty.call(message, "products")) {
+          if (!Array.isArray(message.products))
+            return "products: array expected";
+          for (let i = 0; i < message.products.length; ++i) {
+            let error = $root.mxzg.game.BlessingShopProduct.verify(message.products[i], long + 1);
+            if (error)
+              return "products." + error;
+          }
+        }
+        return null;
+      };
+      BlessingShopState.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.BlessingShopState)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.BlessingShopState: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.BlessingShopState();
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.shelfVersion != null) {
+          if ($util.Long)
+            message.shelfVersion = $util.Long.fromValue(object.shelfVersion, false);
+          else if (typeof object.shelfVersion === "string")
+            message.shelfVersion = parseInt(object.shelfVersion, 10);
+          else if (typeof object.shelfVersion === "number")
+            message.shelfVersion = object.shelfVersion;
+          else if (typeof object.shelfVersion === "object")
+            message.shelfVersion = new $util.LongBits(object.shelfVersion.low >>> 0, object.shelfVersion.high >>> 0).toNumber();
+        }
+        if (object.nextRefreshAt != null) {
+          if ($util.Long)
+            message.nextRefreshAt = $util.Long.fromValue(object.nextRefreshAt, false);
+          else if (typeof object.nextRefreshAt === "string")
+            message.nextRefreshAt = parseInt(object.nextRefreshAt, 10);
+          else if (typeof object.nextRefreshAt === "number")
+            message.nextRefreshAt = object.nextRefreshAt;
+          else if (typeof object.nextRefreshAt === "object")
+            message.nextRefreshAt = new $util.LongBits(object.nextRefreshAt.low >>> 0, object.nextRefreshAt.high >>> 0).toNumber();
+        }
+        if (object.currencyItemId != null)
+          message.currencyItemId = object.currencyItemId >>> 0;
+        if (object.refreshCost != null)
+          message.refreshCost = object.refreshCost >>> 0;
+        if (object.products) {
+          if (!Array.isArray(object.products))
+            throw TypeError(".mxzg.game.BlessingShopState.products: array expected");
+          message.products = [];
+          for (let i = 0; i < object.products.length; ++i) {
+            if (!$util.isObject(object.products[i]))
+              throw TypeError(".mxzg.game.BlessingShopState.products: object expected");
+            message.products[i] = $root.mxzg.game.BlessingShopProduct.fromObject(object.products[i], long + 1);
+          }
+        }
+        return message;
+      };
+      BlessingShopState.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+          object.products = [];
+        if (options.defaults) {
+          object.roleId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.shelfVersion = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.shelfVersion = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.nextRefreshAt = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.nextRefreshAt = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.currencyItemId = 0;
+          object.refreshCost = 0;
+        }
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.shelfVersion != null && Object.hasOwnProperty.call(message, "shelfVersion"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.shelfVersion = typeof message.shelfVersion === "number" ? BigInt(message.shelfVersion) : $util.Long.fromBits(message.shelfVersion.low >>> 0, message.shelfVersion.high >>> 0, false).toBigInt();
+          else if (typeof message.shelfVersion === "number")
+            object.shelfVersion = options.longs === String ? String(message.shelfVersion) : message.shelfVersion;
+          else
+            object.shelfVersion = options.longs === String ? $util.Long.prototype.toString.call(message.shelfVersion) : options.longs === Number ? new $util.LongBits(message.shelfVersion.low >>> 0, message.shelfVersion.high >>> 0).toNumber() : message.shelfVersion;
+        if (message.nextRefreshAt != null && Object.hasOwnProperty.call(message, "nextRefreshAt"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.nextRefreshAt = typeof message.nextRefreshAt === "number" ? BigInt(message.nextRefreshAt) : $util.Long.fromBits(message.nextRefreshAt.low >>> 0, message.nextRefreshAt.high >>> 0, false).toBigInt();
+          else if (typeof message.nextRefreshAt === "number")
+            object.nextRefreshAt = options.longs === String ? String(message.nextRefreshAt) : message.nextRefreshAt;
+          else
+            object.nextRefreshAt = options.longs === String ? $util.Long.prototype.toString.call(message.nextRefreshAt) : options.longs === Number ? new $util.LongBits(message.nextRefreshAt.low >>> 0, message.nextRefreshAt.high >>> 0).toNumber() : message.nextRefreshAt;
+        if (message.currencyItemId != null && Object.hasOwnProperty.call(message, "currencyItemId"))
+          object.currencyItemId = message.currencyItemId;
+        if (message.refreshCost != null && Object.hasOwnProperty.call(message, "refreshCost"))
+          object.refreshCost = message.refreshCost;
+        if (message.products && message.products.length) {
+          object.products = [];
+          for (let j = 0; j < message.products.length; ++j)
+            object.products[j] = $root.mxzg.game.BlessingShopProduct.toObject(message.products[j], options, q + 1);
+        }
+        return object;
+      };
+      BlessingShopState.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      BlessingShopState.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.BlessingShopState";
+      };
+      return BlessingShopState;
+    })();
+    game.BlessingShopBuyRequest = (function() {
+      function BlessingShopBuyRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      BlessingShopBuyRequest.prototype.requestId = "";
+      BlessingShopBuyRequest.prototype.shelfVersion = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      BlessingShopBuyRequest.prototype.productId = 0;
+      BlessingShopBuyRequest.prototype.count = 0;
+      BlessingShopBuyRequest.create = function create(properties) {
+        return new BlessingShopBuyRequest(properties);
+      };
+      BlessingShopBuyRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).int64(message.shelfVersion);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.productId);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).uint32(message.count);
+        return writer;
+      };
+      BlessingShopBuyRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.BlessingShopBuyRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.shelfVersion = reader.int64();
+              break;
+            }
+            case 3: {
+              message.productId = reader.uint32();
+              break;
+            }
+            case 4: {
+              message.count = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "shelfVersion"))
+          throw $util.ProtocolError("missing required 'shelfVersion'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "productId"))
+          throw $util.ProtocolError("missing required 'productId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "count"))
+          throw $util.ProtocolError("missing required 'count'", { instance: message });
+        return message;
+      };
+      BlessingShopBuyRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isInteger(message.shelfVersion) && !(message.shelfVersion && $util.isInteger(message.shelfVersion.low) && $util.isInteger(message.shelfVersion.high)))
+          return "shelfVersion: integer|Long expected";
+        if (!$util.isInteger(message.productId))
+          return "productId: integer expected";
+        if (!$util.isInteger(message.count))
+          return "count: integer expected";
+        return null;
+      };
+      BlessingShopBuyRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.BlessingShopBuyRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.BlessingShopBuyRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.BlessingShopBuyRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.shelfVersion != null) {
+          if ($util.Long)
+            message.shelfVersion = $util.Long.fromValue(object.shelfVersion, false);
+          else if (typeof object.shelfVersion === "string")
+            message.shelfVersion = parseInt(object.shelfVersion, 10);
+          else if (typeof object.shelfVersion === "number")
+            message.shelfVersion = object.shelfVersion;
+          else if (typeof object.shelfVersion === "object")
+            message.shelfVersion = new $util.LongBits(object.shelfVersion.low >>> 0, object.shelfVersion.high >>> 0).toNumber();
+        }
+        if (object.productId != null)
+          message.productId = object.productId >>> 0;
+        if (object.count != null)
+          message.count = object.count >>> 0;
+        return message;
+      };
+      BlessingShopBuyRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.shelfVersion = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.shelfVersion = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.productId = 0;
+          object.count = 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.shelfVersion != null && Object.hasOwnProperty.call(message, "shelfVersion"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.shelfVersion = typeof message.shelfVersion === "number" ? BigInt(message.shelfVersion) : $util.Long.fromBits(message.shelfVersion.low >>> 0, message.shelfVersion.high >>> 0, false).toBigInt();
+          else if (typeof message.shelfVersion === "number")
+            object.shelfVersion = options.longs === String ? String(message.shelfVersion) : message.shelfVersion;
+          else
+            object.shelfVersion = options.longs === String ? $util.Long.prototype.toString.call(message.shelfVersion) : options.longs === Number ? new $util.LongBits(message.shelfVersion.low >>> 0, message.shelfVersion.high >>> 0).toNumber() : message.shelfVersion;
+        if (message.productId != null && Object.hasOwnProperty.call(message, "productId"))
+          object.productId = message.productId;
+        if (message.count != null && Object.hasOwnProperty.call(message, "count"))
+          object.count = message.count;
+        return object;
+      };
+      BlessingShopBuyRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      BlessingShopBuyRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.BlessingShopBuyRequest";
+      };
+      return BlessingShopBuyRequest;
+    })();
+    game.BlessingShopRefreshRequest = (function() {
+      function BlessingShopRefreshRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      BlessingShopRefreshRequest.prototype.requestId = "";
+      BlessingShopRefreshRequest.prototype.shelfVersion = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      BlessingShopRefreshRequest.create = function create(properties) {
+        return new BlessingShopRefreshRequest(properties);
+      };
+      BlessingShopRefreshRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).int64(message.shelfVersion);
+        return writer;
+      };
+      BlessingShopRefreshRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.BlessingShopRefreshRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.shelfVersion = reader.int64();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "shelfVersion"))
+          throw $util.ProtocolError("missing required 'shelfVersion'", { instance: message });
+        return message;
+      };
+      BlessingShopRefreshRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isInteger(message.shelfVersion) && !(message.shelfVersion && $util.isInteger(message.shelfVersion.low) && $util.isInteger(message.shelfVersion.high)))
+          return "shelfVersion: integer|Long expected";
+        return null;
+      };
+      BlessingShopRefreshRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.BlessingShopRefreshRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.BlessingShopRefreshRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.BlessingShopRefreshRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.shelfVersion != null) {
+          if ($util.Long)
+            message.shelfVersion = $util.Long.fromValue(object.shelfVersion, false);
+          else if (typeof object.shelfVersion === "string")
+            message.shelfVersion = parseInt(object.shelfVersion, 10);
+          else if (typeof object.shelfVersion === "number")
+            message.shelfVersion = object.shelfVersion;
+          else if (typeof object.shelfVersion === "object")
+            message.shelfVersion = new $util.LongBits(object.shelfVersion.low >>> 0, object.shelfVersion.high >>> 0).toNumber();
+        }
+        return message;
+      };
+      BlessingShopRefreshRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.shelfVersion = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.shelfVersion = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.shelfVersion != null && Object.hasOwnProperty.call(message, "shelfVersion"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.shelfVersion = typeof message.shelfVersion === "number" ? BigInt(message.shelfVersion) : $util.Long.fromBits(message.shelfVersion.low >>> 0, message.shelfVersion.high >>> 0, false).toBigInt();
+          else if (typeof message.shelfVersion === "number")
+            object.shelfVersion = options.longs === String ? String(message.shelfVersion) : message.shelfVersion;
+          else
+            object.shelfVersion = options.longs === String ? $util.Long.prototype.toString.call(message.shelfVersion) : options.longs === Number ? new $util.LongBits(message.shelfVersion.low >>> 0, message.shelfVersion.high >>> 0).toNumber() : message.shelfVersion;
+        return object;
+      };
+      BlessingShopRefreshRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      BlessingShopRefreshRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.BlessingShopRefreshRequest";
+      };
+      return BlessingShopRefreshRequest;
+    })();
+    game.BlessingShopReceipt = (function() {
+      function BlessingShopReceipt(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      BlessingShopReceipt.prototype.roleId = "";
+      BlessingShopReceipt.prototype.requestId = "";
+      BlessingShopReceipt.prototype.assetRevision = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      BlessingShopReceipt.prototype.state = null;
+      BlessingShopReceipt.prototype.rewardNotice = null;
+      BlessingShopReceipt.create = function create(properties) {
+        return new BlessingShopReceipt(properties);
+      };
+      BlessingShopReceipt.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).int64(message.assetRevision);
+        $root.mxzg.game.BlessingShopState.encode(message.state, writer.uint32(
+          /* id 4, wireType 2 =*/
+          34
+        ).fork(), q + 1).ldelim();
+        if (message.rewardNotice != null && Object.hasOwnProperty.call(message, "rewardNotice"))
+          $root.mxzg.game.RewardNotice.encode(message.rewardNotice, writer.uint32(
+            /* id 5, wireType 2 =*/
+            42
+          ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      BlessingShopReceipt.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.BlessingShopReceipt();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 2: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 3: {
+              message.assetRevision = reader.int64();
+              break;
+            }
+            case 4: {
+              message.state = $root.mxzg.game.BlessingShopState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 5: {
+              message.rewardNotice = $root.mxzg.game.RewardNotice.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "assetRevision"))
+          throw $util.ProtocolError("missing required 'assetRevision'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "state"))
+          throw $util.ProtocolError("missing required 'state'", { instance: message });
+        return message;
+      };
+      BlessingShopReceipt.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isInteger(message.assetRevision) && !(message.assetRevision && $util.isInteger(message.assetRevision.low) && $util.isInteger(message.assetRevision.high)))
+          return "assetRevision: integer|Long expected";
+        {
+          let error = $root.mxzg.game.BlessingShopState.verify(message.state, long + 1);
+          if (error)
+            return "state." + error;
+        }
+        if (message.rewardNotice != null && Object.hasOwnProperty.call(message, "rewardNotice")) {
+          let error = $root.mxzg.game.RewardNotice.verify(message.rewardNotice, long + 1);
+          if (error)
+            return "rewardNotice." + error;
+        }
+        return null;
+      };
+      BlessingShopReceipt.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.BlessingShopReceipt)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.BlessingShopReceipt: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.BlessingShopReceipt();
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.assetRevision != null) {
+          if ($util.Long)
+            message.assetRevision = $util.Long.fromValue(object.assetRevision, false);
+          else if (typeof object.assetRevision === "string")
+            message.assetRevision = parseInt(object.assetRevision, 10);
+          else if (typeof object.assetRevision === "number")
+            message.assetRevision = object.assetRevision;
+          else if (typeof object.assetRevision === "object")
+            message.assetRevision = new $util.LongBits(object.assetRevision.low >>> 0, object.assetRevision.high >>> 0).toNumber();
+        }
+        if (object.state != null) {
+          if (!$util.isObject(object.state))
+            throw TypeError(".mxzg.game.BlessingShopReceipt.state: object expected");
+          message.state = $root.mxzg.game.BlessingShopState.fromObject(object.state, long + 1);
+        }
+        if (object.rewardNotice != null) {
+          if (!$util.isObject(object.rewardNotice))
+            throw TypeError(".mxzg.game.BlessingShopReceipt.rewardNotice: object expected");
+          message.rewardNotice = $root.mxzg.game.RewardNotice.fromObject(object.rewardNotice, long + 1);
+        }
+        return message;
+      };
+      BlessingShopReceipt.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.roleId = "";
+          object.requestId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.assetRevision = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.assetRevision = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.state = null;
+          object.rewardNotice = null;
+        }
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.assetRevision != null && Object.hasOwnProperty.call(message, "assetRevision"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.assetRevision = typeof message.assetRevision === "number" ? BigInt(message.assetRevision) : $util.Long.fromBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0, false).toBigInt();
+          else if (typeof message.assetRevision === "number")
+            object.assetRevision = options.longs === String ? String(message.assetRevision) : message.assetRevision;
+          else
+            object.assetRevision = options.longs === String ? $util.Long.prototype.toString.call(message.assetRevision) : options.longs === Number ? new $util.LongBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0).toNumber() : message.assetRevision;
+        if (message.state != null && Object.hasOwnProperty.call(message, "state"))
+          object.state = $root.mxzg.game.BlessingShopState.toObject(message.state, options, q + 1);
+        if (message.rewardNotice != null && Object.hasOwnProperty.call(message, "rewardNotice"))
+          object.rewardNotice = $root.mxzg.game.RewardNotice.toObject(message.rewardNotice, options, q + 1);
+        return object;
+      };
+      BlessingShopReceipt.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      BlessingShopReceipt.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.BlessingShopReceipt";
+      };
+      return BlessingShopReceipt;
     })();
     game.BlackMarketListRequest = (function() {
       function BlackMarketListRequest(properties) {

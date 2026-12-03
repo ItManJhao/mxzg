@@ -160,6 +160,7 @@ function checkSpiritInventory(): void {
  const items = [
   {instanceId:"9223372036854775807",itemId:2000002,abilityId:1,skills:[{sort:1,skillId:301,level:1}]},
   {instanceId:"spirit-second",itemId:2000002,abilityId:2,skills:[{sort:1,skillId:302,level:2}]},
+  {instanceId:"spirit-purple",itemId:2000003,abilityId:3,skills:[{sort:1,skillId:303,level:2}]},
  ];
  const inventory={schemaVersion:1,items}, model=new BagModel();
  model.replaceAll([]);
@@ -168,7 +169,7 @@ function checkSpiritInventory(): void {
  assert.equal(model.snapshot.spiritSynced,true);assert.equal(model.snapshot.spiritItems.length,0);
  model.replaceAll([{itemId:900102,quantity:2}],undefined,inventory);
  const before=model.snapshot;
- assert.equal(before.spiritItems.length,2,"同物品ID精灵不合并");
+ assert.deepEqual(before.spiritItems.map(item=>item.itemId),[2000002,2000002,2000003],"蓝色与紫色精灵均按实例交付");
  assert.equal(before.spiritItems[0].instanceId,"9223372036854775807","实例字符串保留全部精度");
  assert(Object.isFrozen(before.spiritItems)&&Object.isFrozen(before.spiritItems[0])
   &&Object.isFrozen(before.spiritItems[0].skills)&&Object.isFrozen(before.spiritItems[0].skills[0]));
@@ -178,7 +179,7 @@ function checkSpiritInventory(): void {
  const invalid:unknown[]=[null,{items:[]},{schemaVersion:0,items:[]},{schemaVersion:2,items:[]},
   {schemaVersion:1,items:[valid,valid]},
   ...[
-   {instanceId:""},{instanceId:123},{itemId:2000003},{abilityId:0},{abilityId:5},{abilityId:0x100000000},
+   {instanceId:""},{instanceId:123},{itemId:2000004},{abilityId:0},{abilityId:5},{abilityId:0x100000000},
    {skills:[]},{skills:[valid.skills[0],valid.skills[0]]},{skills:[{sort:0,skillId:301,level:1}]},
    {skills:[{sort:1,skillId:0,level:1}]},{skills:[{sort:1,skillId:301,level:0}]},
    {skills:[{sort:1,skillId:301,level:1.5}]},{skills:[{sort:2,skillId:301,level:1}]},
@@ -189,6 +190,7 @@ function checkSpiritInventory(): void {
   assert.equal(model.snapshot,before,"精灵非法时整批保持原状态");
  }
  assert.throws(()=>model.replaceAll([{itemId:2000002,quantity:1}],undefined,inventory),/独立精灵/);
+ assert.throws(()=>model.replaceAll([{itemId:2000003,quantity:1}],undefined,inventory),/独立精灵/);
  assert.equal(model.snapshot,before);
  model.reset();assert.equal(model.snapshot.spiritItems.length,0);assert.equal(model.snapshot.spiritSynced,false);
 }

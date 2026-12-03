@@ -187,6 +187,11 @@ public class QuestService {
         boolean daily = dailyKeys.contains(key);
         boolean achievement = event.amount() == 0
                 ? achievementMetrics.contains(event.metric()) : achievementKeys.contains(key);
+        // 女神契约按池型读取实际抽数，当前任务配置没有祈福的每日或成就任务。
+        boolean lifetimeFact = event.metric() == QuestMetric.WISH && event.amount() > 0;
+        if (lifetimeFact) {
+            repository.increase(event.roleId(), 0, event.metric(), event.condition(), event.amount());
+        }
         if (!daily && !achievement) {
             return;
         }
@@ -198,7 +203,7 @@ public class QuestService {
             if (daily) {
                 repository.increase(roleId, period, metric, event.condition(), event.amount());
             }
-            if (achievement && metric != QuestMetric.DAILY_DUNGEON_CHALLENGE) {
+            if (achievement && !lifetimeFact && metric != QuestMetric.DAILY_DUNGEON_CHALLENGE) {
                 repository.increase(roleId, 0, metric, event.condition(), event.amount());
             }
         }

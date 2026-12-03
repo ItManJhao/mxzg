@@ -1403,6 +1403,32 @@ class GameSocketTest {
         }
     }
 
+    /** 通过真实 TS 编解码复核双池祈福、商店、资产快照和重登回执。 */
+    @Test void blessingPoolTypescriptRoundTrip() throws Exception {
+        String account = "blessing_" + UUID.randomUUID().toString().substring(0, 8);
+        String role = login.login(account, "local-1").role().id();
+        new org.springframework.transaction.support.TransactionTemplate(transactions).executeWithoutResult(status -> {
+            roles.lock(role);
+            jdbc.update("UPDATE game_role SET role_level=30,goddess_vip=3,diamonds=100 WHERE id=?", role);
+            inventory.credit(role, 900701, 20);
+            inventory.credit(role, 900702, 20);
+            inventory.credit(role, 900703, 100_000);
+        });
+        var script = java.nio.file.Path.of("..", "client", "tools", "run-game-socket-live.cjs").toAbsolutePath().normalize();
+        var process = new ProcessBuilder("node", script.toString(), Integer.toString(port), RUN_ID, account)
+                .redirectErrorStream(true).start();
+        try {
+            assertTrue(process.waitFor(40, TimeUnit.SECONDS), "祈福客户端联调进程超时");
+            String output = new String(process.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            assertEquals(0, process.exitValue(), output);
+            assertTrue(output.contains("PASS real TS blessing pool"), output);
+        } finally {
+            if (process.isAlive()) {
+                process.destroyForcibly();
+            }
+        }
+    }
+
     /** 真实 TypeScript 连接覆盖金币副本战斗、清扫、资产快照和同请求重登恢复。 */
     @Test void dailyDungeonChallengeAndSweepRoundTrip() throws Exception {
         runDailyDungeonRoundTrip(DailyDungeonType.GOLD, false);

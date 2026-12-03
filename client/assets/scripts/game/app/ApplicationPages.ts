@@ -23,6 +23,7 @@ import "../../features/hero/ui/HeroSkillView";
 import "../../features/market/ui/MarketView";
 import "../../features/blackmarket/ui/BlackMarketView";
 import "../../features/altar/ui/AltarView";
+import "../../features/blessingpool/ui/BlessingPoolView";
 import "../../features/tavern/ui/TavernDispatchView";
 import "../../features/smith/ui/SmithView";
 import "../../features/dungeon/ui/DungeonHallView";

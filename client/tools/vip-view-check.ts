@@ -300,6 +300,18 @@ async function checkTasks(): Promise<void> {
         taskBindings.actionButton.node.emit(Button.EventType.CLICK);
         assert.equal(jumps.at(-1), "main_altar");
 
+        const wishTasks = [{ level: 7, id: 103000, target: 10 }, { level: 12, id: 105000, target: 40 }];
+        for (const { level, id, target } of wishTasks) {
+            VipModel.instance.update({ level, tasks: [{ id, target, progress: 3, claimed: false }] });
+            GlobalEvent.instance.emit(VipEvent.Updated, undefined);
+            const wish = list.data()[0];
+            assert.equal(wish.destination, "main_blessingpool");
+            assert.equal(wish.actionText, "前 往");
+            list.content.emit(SuperContent.RENDER_ITEM, cellNode, wish);
+            taskBindings.actionButton.node.emit(Button.EventType.CLICK);
+            assert.equal(jumps.at(-1), "main_blessingpool");
+        }
+
         VipModel.instance.update({ level: 13, tasks: [] });
         GlobalEvent.instance.emit(VipEvent.Updated, undefined);
         assert.equal(bindings.taskPanel.active, false);

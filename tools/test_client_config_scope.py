@@ -42,7 +42,9 @@ class ClientConfigScopeTests(unittest.TestCase):
         self.assertEqual(counts["chapterreward"], 850)
         self.assertGreater(counts["item"], 100)
         self.assertGreater(counts["language"], 1000)
-        self.assertEqual(counts["spirit-display"], 1)
+        self.assertEqual(counts["spirit-display"], 2)
+        spirit_display = json.loads((DEFAULT_OUT / "spirit-display.json").read_text(encoding="utf-8"))
+        self.assertEqual([row["idx"] for row in spirit_display["rows"]], [2000002, 2000003])
         self.assertEqual(counts["attrshow"], 50)
 
     def test_missing_and_empty_table_fail(self):

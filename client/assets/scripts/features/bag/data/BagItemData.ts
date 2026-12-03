@@ -70,7 +70,7 @@ export interface BagSpiritSkillData {
 export interface BagSpiritItem {
     /** 持久实例ID，始终按字符串传递，同配置的不同实例不得合并。 */
     readonly instanceId: string;
-    /** 本批仅恢复2000002，对应物品显示配置。 */
+    /** 对应各自的精灵物品及详情显示配置。 */
     readonly itemId: number;
     /** 已生成的单个特性配置ID，本批为1至4，不由客户端推断属性值。 */
     readonly abilityId: number;

@@ -1,7 +1,6 @@
 /**
- * 最小精灵实例持久入口：为2000002逐件生成真实随机属性和独立UUID，恢复当前角色完整持有状态。
+ * 最小精灵实例持久入口：为已开放精灵物品逐件生成真实随机属性和独立UUID，恢复当前角色完整持有状态。
  * 由可信奖励/开发GM事务与统一快照调用，加入调用方事务并锁角色；幂等回执由外层业务保存。
- * GM仅为当前测试角色准备已恢复的2000002；不开放领取、穿戴、升级、洗练或重置。
  * 持久状态损坏时明确拒绝，不降格为堆叠库存或空列表。
  */
 package com.funsgamex.mxzg.spirit;
@@ -29,8 +28,6 @@ import tools.jackson.databind.SerializationFeature;
 public class SpiritInventoryService {
     /** 本批状态格式，后续技能结构变化必须显式迁移或升级，不以默认值猜旧格式。 */
     public static final int SCHEMA_VERSION = 1;
-    /** 当前唯一已授权的精灵物品配置ID，不是实例ID或英雄模板ID。 */
-    private static final int SUPPORTED_ITEM = 2_000_002;
     /**
      * 单次可信内部调用的技术批量上限，避免非法大数导致无界抽样/内存分配。
      * 不是玩家持有容量或玩法发放封顶；超限整次拒绝，不能裁剪，未来合法配置扩大时须显式复核。
@@ -52,14 +49,14 @@ public class SpiritInventoryService {
     /**
      * 一件真实精灵实例；未开放的穿戴/经验/洗练状态只保存在固定默认值，不进入此只读展示。
      * @param instanceId 持久独立UUID字符串，同属性实例也不得合并
-     * @param itemId 当前只支持2000002
+     * @param itemId 已恢复的单技能精灵物品配置 ID
      * @param abilityId 已按真实规则生成或校验的能力ID
      * @param skills 原始技能次序及等级，保持独立实例属性
      */
     public record Item(String instanceId, int itemId, int abilityId, List<SpiritRules.Skill> skills) {
         /** 校验实例基本身份并冻结技能集合，调用方不能改写历史发放结果。 */
         public Item {
-            if (!canonicalUuid(instanceId) || itemId != SUPPORTED_ITEM || abilityId <= 0
+            if (!canonicalUuid(instanceId) || !SpiritRules.ITEM_RARITIES.containsKey(itemId) || abilityId <= 0
                     || skills == null || skills.isEmpty()) {
                 throw new IllegalArgumentException("精灵实例身份或属性非法");
             }
@@ -94,7 +91,7 @@ public class SpiritInventoryService {
     /**
      * 在调用方角色奖励事务中逐件创建实例；所有随机候选先生成成功，再保存并登记一次资产变更。
      * @param role 已鉴权的真实角色，不创建角色或更改归属
-     * @param itemId 本批必须为2000002，其他物品不走本领域
+     * @param itemId 由奖励来源验证的已恢复精灵物品配置 ID
      * @param quantity 正整数且至多1000，为技术批量保护，超限拒绝而非截取奖励
      * @param random 由外层可信奖励流程提供的随机源，不从玩家接收种子或属性
      * @return 本次真实创建的不可变实例列表，外层须与奖励回执一同提交，重放不得再次调用
@@ -131,7 +128,7 @@ public class SpiritInventoryService {
 
     /** 在任何随机消费前校验合并后的发放量；1000是技术批量保护，不是持有容量或截奖规则。 */
     public static void requireSupportedGrant(int itemId, long quantity) {
-        if (itemId != SUPPORTED_ITEM || quantity < 1 || quantity > MAX_GRANT_QUANTITY) {
+        if (!SpiritRules.ITEM_RARITIES.containsKey(itemId) || quantity < 1 || quantity > MAX_GRANT_QUANTITY) {
             throw new IllegalArgumentException("精灵发放物品或数量非法");
         }
     }

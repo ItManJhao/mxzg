@@ -6,6 +6,7 @@ import type { AccountController } from "../../features/account/AccountController
 import type { AccountModel } from "../../features/account/AccountModel";
 import type { AccountOperations } from "../../features/account/AccountOperations";
 import { AltarController } from "../../features/altar/AltarController";
+import { BlessingPoolController } from "../../features/blessingpool/BlessingPoolController";
 import { ArenaController } from "../../features/arena/ArenaController";
 import { MainChapterSession } from "../../features/battle/MainChapterSession";
 import { BlackMarketController } from "../../features/blackmarket/BlackMarketController";
@@ -70,6 +71,7 @@ export class FeatureSessions {
             start(MarketController.instance, operations, model),
             start(BlackMarketController.instance, operations, model),
             start(AltarController.instance, operations, model, restore, readRevision),
+            start(BlessingPoolController.instance, operations, model, restore, readRevision),
             start(SmithController.instance, operations, readRevision),
             start(TavernDispatchController.instance, operations, rewards),
             start(DailyDungeonController.instance, operations, rewards),

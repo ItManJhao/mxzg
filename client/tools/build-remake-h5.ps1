@@ -75,13 +75,26 @@ function Sync-BuildDirectory([string]$source, [string]$destination) {
 
 <#
 核对本次新日志包含同一实现身份的全部构建阶段，返回实际证据。
+Creator 退出后辅助进程仍可能持有写句柄，读取时允许共享访问。
 身份由隔离扩展的常量导出，不能仅凭包版本或旧日志把未执行的扩展当作通过。
 #>
 function Get-BuildHookEvidence([string]$logFile, [object]$identity) {
     if (-not $identity.id -or -not $identity.version) {
         throw 'Build extension implementation identity is missing.'
     }
-    $content = [IO.File]::ReadAllText($logFile)
+    $stream = [IO.File]::Open($logFile, [IO.FileMode]::Open, [IO.FileAccess]::Read,
+        ([IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete))
+    $reader = $null
+    try {
+        $reader = [IO.StreamReader]::new($stream)
+        $content = $reader.ReadToEnd()
+    } finally {
+        if ($reader) {
+            $reader.Dispose()
+        } else {
+            $stream.Dispose()
+        }
+    }
     $stages = @('onBeforeBuild', 'onBeforeCompressSettings', 'onAfterBuild')
     foreach ($stage in $stages) {
         $expected = $identity.id + ' v' + $identity.version + '] ' + $stage

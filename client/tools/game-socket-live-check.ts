@@ -6,7 +6,7 @@ import { GlobalClock } from "../assets/scripts/kernel/core/GlobalClock";
 import {GlobalSocket} from "../assets/scripts/kernel/network/GlobalSocket";
 import { MAIN_SOCKET_OPTIONS } from "../assets/scripts/game/app/MainSocketOptionsUtils";
 import { GAME_SOCKET_PROTOCOL } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
-import { Protocol, type ChapterProtocol, type ProtocolName } from "../assets/scripts/game/protocol/Protocol";
+import { Protocol, type AuthenticatedGameProtocol, type ChapterProtocol, type ProtocolName } from "../assets/scripts/game/protocol/Protocol";
 import { ProtocolStateUtils } from "../assets/scripts/game/protocol/ProtocolStateUtils";
 import { AccountApi } from "../assets/scripts/features/account/AccountApi";
 import { AccountOperations } from "../assets/scripts/features/account/AccountOperations";
@@ -809,12 +809,110 @@ async function checkAltar(client: ReturnType<typeof fixture>, account: string): 
     console.log("PASS real TS altar: sacrifice, fixed shelf, buy, refresh, reborn, snapshots and 4 persisted replays");
 }
 
+/** 用同一条正式 Protobuf 通道核对两池、商店、快照和重登持久回执。 */
+async function checkBlessingPool(client: ReturnType<typeof fixture>, account: string): Promise<void> {
+    const { socket, service, operations, model } = client;
+    type Pool = { poolType: number; poolVersion: number; luckyValue: number; nextFreeAt: number;
+        claimedLuckyIds: number[]; slots: { slotIndex: number; drawnCount: number }[] };
+    type Shelf = { shelfVersion: number; nextRefreshAt: number; currencyItemId: number; refreshCost: number;
+        products: { productId: number; price: number; bought: number; limit: number }[] };
+    type Receipt = { assetRevision: number; rewardNotice?: RewardNotice };
+    type PoolReceipt = Receipt & { pool: Pool; firstHitSlot?: number; drawCount?: number };
+    type ShopReceipt = Receipt & { state: Shelf };
+    const request = async <T>(name: AuthenticatedGameProtocol, body: Record<string, unknown> = {}) =>
+        (await operations.request(name, body)).body as T;
+    const readPools = async () => (await request<{ pools: Pool[] }>(Protocol.BLESSING_STATE)).pools;
+    const readShelf = () => request<Shelf>(Protocol.BLESSING_SHOP_LIST);
+    const waitForCommit = (receipt: Receipt) => until(() => {
+        const frame = socket.latestState!;
+        return ProtocolStateUtils.statePayload(frame.name as ProtocolName, frame.body).revision === receipt.assetRevision;
+    });
+    const command = (pool: Pool) => ({ requestId: randomUUID(), poolType: pool.poolType, poolVersion: pool.poolVersion });
+
+    assert(await service.login(account, "local-1"), client.account.snapshot.error);
+    const [normal, advanced] = await readPools();
+    assert.deepEqual([normal.poolType, advanced.poolType], [1, 2]);
+    assert.equal(normal.slots.length, 8);
+    assert.equal(advanced.slots.length, 8);
+    assert.equal(model.quantity(900701), 20);
+    assert.equal(model.quantity(900702), 20);
+    assert.equal(model.quantity(900703), 100_000);
+    assert.equal(normal.nextFreeAt, 0);
+
+    const refresh = command(normal);
+    const refreshed = await request<PoolReceipt>(Protocol.BLESSING_REFRESH, refresh);
+    assert(refreshed.pool.poolVersion > normal.poolVersion);
+    assert(refreshed.pool.nextFreeAt > 0);
+    await waitForCommit(refreshed);
+    const draw = { ...command(refreshed.pool), count: 10 };
+    const drawn = await request<PoolReceipt>(Protocol.BLESSING_DRAW, draw);
+    assert.equal(drawn.drawCount, 10);
+    assert(drawn.firstHitSlot! >= 1 && drawn.firstHitSlot! <= 8);
+    assert.equal(drawn.pool.luckyValue, 100);
+    assert.equal(drawn.rewardNotice!.items.find(item => item.itemId === 900703)?.credited, 100);
+    assert(drawn.pool.slots.every(slot => slot.slotIndex % 2 === 0 || slot.drawnCount <= 1));
+    await waitForCommit(drawn);
+    assert.equal(model.quantity(900701), 12);
+    assert.equal(model.quantity(900703), 100_100);
+
+    const claim = { requestId: randomUUID(), rewardId: 1 };
+    const claimed = await request<PoolReceipt>(Protocol.BLESSING_LUCKY_CLAIM, claim);
+    assert.deepEqual(claimed.pool.claimedLuckyIds, [1]);
+    assert(claimed.rewardNotice);
+    await waitForCommit(claimed);
+
+    const advancedDraw = { ...command(advanced), count: 1 };
+    const advancedDrawn = await request<PoolReceipt>(Protocol.BLESSING_DRAW, advancedDraw);
+    assert.equal(advancedDrawn.pool.luckyValue, 10);
+    await waitForCommit(advancedDrawn);
+    const clovers = model.quantity(900703);
+    assert.equal(model.quantity(900702), 19);
+
+    const shelf = await readShelf();
+    assert.equal(shelf.currencyItemId, 900703);
+    assert.equal(shelf.refreshCost, 50);
+    assert(shelf.nextRefreshAt > 0);
+    assert.equal(new Set(shelf.products.map(product => product.productId)).size, 8);
+    const product = shelf.products[0];
+    const buy = { requestId: randomUUID(), shelfVersion: shelf.shelfVersion, productId: product.productId, count: 1 };
+    const bought = await request<ShopReceipt>(Protocol.BLESSING_SHOP_BUY, buy);
+    assert.equal(bought.state.products[0].bought, 1);
+    await waitForCommit(bought);
+    const shopRefresh = { requestId: randomUUID(), shelfVersion: bought.state.shelfVersion };
+    const shopRefreshed = await request<ShopReceipt>(Protocol.BLESSING_SHOP_REFRESH, shopRefresh);
+    assert(shopRefreshed.state.shelfVersion > shelf.shelfVersion);
+    assert(shopRefreshed.state.products.every(item => item.bought === 0 && item.limit === 1));
+    await waitForCommit(shopRefreshed);
+    assert.equal(model.quantity(900703), clovers - product.price - 50);
+    await assert.rejects(request(Protocol.BLESSING_SHOP_BUY, { ...buy, requestId: randomUUID() }),
+        { code: "BLESSING_STALE_SHELF" });
+
+    service.logout();
+    assert(await service.login(account, "local-1"), client.account.snapshot.error);
+    assert.deepEqual(await request(Protocol.BLESSING_REFRESH, refresh), refreshed);
+    assert.deepEqual(await request(Protocol.BLESSING_DRAW, draw), drawn);
+    assert.deepEqual(await request(Protocol.BLESSING_DRAW, advancedDraw), advancedDrawn);
+    assert.deepEqual(await request(Protocol.BLESSING_LUCKY_CLAIM, claim), claimed);
+    assert.deepEqual(await request(Protocol.BLESSING_SHOP_BUY, buy), bought);
+    assert.deepEqual(await request(Protocol.BLESSING_SHOP_REFRESH, shopRefresh), shopRefreshed);
+    assert.deepEqual(await readPools(), [claimed.pool, advancedDrawn.pool]);
+    assert.deepEqual(await readShelf(), shopRefreshed.state);
+    assert.equal(model.quantity(900703), clovers - product.price - 50);
+    console.log("PASS real TS blessing pool: 7 protocols, 6 persisted replays, snapshots and balances");
+}
+
 /** 登录首包、断线、顶号、换服、命名、赠礼、市场及首战成长均使用独立测试账号。 */
 async function main(){
- const [port,run,fixtureAccount]=process.argv.slice(2);assert(/^\d{4,5}$/.test(port)&&![18080,18081,3306].includes(Number(port)));assert(/^[0-9a-f-]{36}$/.test(run));assert(/^(?:market|gold_dungeon(?:_progress)?|experience_dungeon|altar)_[0-9a-f]{8}$/.test(fixtureAccount));
+ const [port,run,fixtureAccount]=process.argv.slice(2);assert(/^\d{4,5}$/.test(port)&&![18080,18081,3306].includes(Number(port)));assert(/^[0-9a-f-]{36}$/.test(run));assert(/^(?:market|gold_dungeon(?:_progress)?|experience_dungeon|altar|blessing)_[0-9a-f]{8}$/.test(fixtureAccount));
  // 测试身份探针不是游戏业务接口，只有测试上下文存在。
  const identity=await(await fetch("http://127.0.0.1:"+port+"/api/v1/socket-test-identity")).json() as any;
  assert.equal(identity.kind,"mxzg-owned-socket-it");assert.equal(identity.run,run);
+ if (fixtureAccount.startsWith("blessing_")) {
+  const client = fixture(port);
+  try { await checkBlessingPool(client, fixtureAccount); }
+  finally { client.stop(); }
+  return;
+ }
  if (fixtureAccount.startsWith("altar_")) {
   const client = fixture(port);
   try { await checkAltar(client, fixtureAccount); }

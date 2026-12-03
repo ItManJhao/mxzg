@@ -17,6 +17,8 @@ import { TrialShopController } from "../../features/trial/TrialShopController";
 import { TavernDispatchController } from "../../features/tavern/TavernDispatchController";
 import { BagController } from "../../features/bag/BagController";
 import { AltarController } from "../../features/altar/AltarController";
+import { BlessingPoolController } from "../../features/blessingpool/BlessingPoolController";
+import type { RewardNotice } from "../../features/reward/data/RewardNoticeData";
 import { BlackMarketController } from "../../features/blackmarket/BlackMarketController";
 import { DailyDungeonController } from "../../features/dungeon/DailyDungeonController";
 import { GuildController } from "../../features/guild/GuildController";
@@ -112,12 +114,19 @@ export class ApplicationModules {
         this.unbind = AccountComposition.bind(
             account,
             frame => this.acceptState(frame),
-            frame => this.rewards.controller.receive(frame),
+            frame => this.acceptReward(frame),
             showConnectionNotice,
             frame => this.acceptGuildUpdate(frame),
             frame => ProtocolRouter.instance.dispatch(QuestController.instance, frame),
             frame => this.acceptSocialChange(frame),
         );
+    }
+
+    /** 本机转盘抽奖先播放停轮，其他奖励保持通用队列的展示时机。 */
+    private acceptReward(frame: GameFrame): void {
+        if (!BlessingPoolController.instance.interceptDrawReward(frame.body as RewardNotice)) {
+            this.rewards.controller.receive(frame);
+        }
     }
 
     /** 公会更新先交给公会模块，随后让已打开的团体玩法重新读取对应状态。 */
@@ -176,6 +185,7 @@ export class ApplicationModules {
         }
         this.rewards.controller.observeRevision(this.assets.acceptedRevision);
         AltarController.instance.observeAssets(this.assets.acceptedRevision);
+        BlessingPoolController.instance.observeAssets(this.assets.acceptedRevision);
         GuildTechnologyController.instance.observeAssets(this.assets.acceptedRevision);
         GuildDungeonController.instance.observeAssets(this.assets.acceptedRevision);
         const guildChanged = previousGuild !== this.accountModel.snapshot.role?.guildName;
@@ -197,11 +207,14 @@ export class ApplicationModules {
             MarketController.instance.reloadVisible();
             BlackMarketController.instance.reloadVisible();
             AltarController.instance.reloadVisible();
+            BlessingPoolController.instance.resume();
             SmithController.instance.resume();
             QuestController.instance.refresh();
             RankingController.instance.refreshVisible();
             FriendController.instance.refreshVisible();
             MailController.instance.refreshVisible();
+        } else if (previousLevel !== this.accountModel.snapshot.role?.level) {
+            BlessingPoolController.instance.refreshAccess(previousLevel ?? 0);
         }
     }
 
@@ -214,6 +227,7 @@ export class ApplicationModules {
     public setHomeReady(ready: boolean): void {
         this.rewards.setReady(ready);
         this.redDots.setReady(ready);
+        BlessingPoolController.instance.setHomeReady(ready);
         GuildController.instance.setHomeReady(ready);
         QuestController.instance.setHomeReady(ready);
         this.refreshRankingAccess();

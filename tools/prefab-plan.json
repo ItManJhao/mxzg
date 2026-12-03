@@ -34,6 +34,19 @@
       ]
     },
     {
+      "directory": "bundles/module/blessingpool/prefabs",
+      "phases": [
+        "当前已实现"
+      ],
+      "reason": "双池祈福盘、抽奖结算和独立四叶草商店",
+      "names": [
+        "BlessingPoolView",
+        "BlessingRewardView",
+        "BlessingShopCell",
+        "BlessingShopView"
+      ]
+    },
+    {
       "directory": "bundles/module/battle/prefabs",
       "phases": [
         "当前已实现"

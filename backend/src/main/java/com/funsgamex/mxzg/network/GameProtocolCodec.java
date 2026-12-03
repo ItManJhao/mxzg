@@ -43,6 +43,8 @@ public final class GameProtocolCodec {
         "marketState", "marketBuyRequest", "marketRefreshRequest", "marketReceipt",
         "altarSacrificeRequest", "altarSacrificeReceipt", "altarRebornRequest", "altarRebornReceipt",
         "altarShopState", "altarShopBuyRequest", "altarShopRefreshRequest", "altarShopReceipt",
+        "blessingState", "blessingRefreshRequest", "blessingDrawRequest", "blessingLuckyClaimRequest", "blessingPoolReceipt",
+        "blessingShopState", "blessingShopBuyRequest", "blessingShopRefreshRequest", "blessingShopReceipt",
         "blackMarketListRequest", "blackMarketBuyRequest", "blackMarketState", "blackMarketReceipt",
         "tavernDispatchRefresh", "tavernDispatchStart", "tavernDispatchClaim", "tavernDispatchState", "tavernDispatchReceipt",
         "smithPreviewRequest", "smithForgeRequest", "smithForgeAllRequest", "smithPreview", "smithReceipt",
@@ -159,6 +161,11 @@ public final class GameProtocolCodec {
                 case "altar.reborn" -> "altarRebornRequest";
                 case "altar.shop.buy" -> "altarShopBuyRequest";
                 case "altar.shop.refresh" -> "altarShopRefreshRequest";
+                case "blessing.refresh" -> "blessingRefreshRequest";
+                case "blessing.draw" -> "blessingDrawRequest";
+                case "blessing.lucky.claim" -> "blessingLuckyClaimRequest";
+                case "blessing.shop.buy" -> "blessingShopBuyRequest";
+                case "blessing.shop.refresh" -> "blessingShopRefreshRequest";
                 case "black-market.list" -> "blackMarketListRequest";
                 case "black-market.buy" -> "blackMarketBuyRequest";
                 case "tavern.dispatch.refresh" -> "tavernDispatchRefresh";
@@ -263,6 +270,10 @@ public final class GameProtocolCodec {
             case "altar.reborn" -> "altarRebornReceipt";
             case "altar.shop.list" -> "altarShopState";
             case "altar.shop.buy", "altar.shop.refresh" -> "altarShopReceipt";
+            case "blessing.state" -> "blessingState";
+            case "blessing.refresh", "blessing.draw", "blessing.lucky.claim" -> "blessingPoolReceipt";
+            case "blessing.shop.list" -> "blessingShopState";
+            case "blessing.shop.buy", "blessing.shop.refresh" -> "blessingShopReceipt";
             case "black-market.list" -> "blackMarketState";
             case "black-market.buy" -> "blackMarketReceipt";
             case "tavern.dispatch.list" -> "tavernDispatchState";

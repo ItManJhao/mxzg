@@ -1082,8 +1082,8 @@ function main(){
  inventory:[{itemId:900102,quantity:2,instanceId:instance}],
  timedInventory:{serverTimeSeconds:100,items:[{instanceId:instance,itemId:123,activeAtSeconds:50,expiresAtSeconds:200},{instanceId:"other-instance",itemId:123,activeAtSeconds:60,expiresAtSeconds:300}]}}});
 
- const spirits = {schemaVersion: 1, items: [instance, "another-spirit"].map(instanceId => ({
-     instanceId, itemId: 2000002, abilityId: 1, skills: [{sort: 1, skillId: 1, level: 1}]
+ const spirits = {schemaVersion: 1, items: [instance, "another-spirit"].map((instanceId, index) => ({
+     instanceId, itemId: 2000002 + index, abilityId: 1, skills: [{sort: 1, skillId: 1, level: 1}]
  }))};
  roundTrip({version: 1, kind: "event", name: Protocol.STATE_CHANGED,
      body: {...state, spiritInventory: spirits}});

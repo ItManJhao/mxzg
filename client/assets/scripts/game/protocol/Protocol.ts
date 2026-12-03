@@ -104,6 +104,13 @@ export class Protocol {
     public static readonly ALTAR_SHOP_LIST = "altar.shop.list";
     public static readonly ALTAR_SHOP_BUY = "altar.shop.buy";
     public static readonly ALTAR_SHOP_REFRESH = "altar.shop.refresh";
+    public static readonly BLESSING_STATE = "blessing.state";
+    public static readonly BLESSING_REFRESH = "blessing.refresh";
+    public static readonly BLESSING_DRAW = "blessing.draw";
+    public static readonly BLESSING_LUCKY_CLAIM = "blessing.lucky.claim";
+    public static readonly BLESSING_SHOP_LIST = "blessing.shop.list";
+    public static readonly BLESSING_SHOP_BUY = "blessing.shop.buy";
+    public static readonly BLESSING_SHOP_REFRESH = "blessing.shop.refresh";
     /** 获取指定黑市页签的商品、限购和自动刷新时间。 */
     public static readonly BLACK_MARKET_LIST = "black-market.list";
     /** 购买指定黑市货架上的商品，服务端原子结算与计数。 */
@@ -398,6 +405,7 @@ export type ReadProtocol = typeof Protocol.SESSION_HEARTBEAT | typeof Protocol.G
     | typeof Protocol.ROLE_DECORATIONS_LIST
     | typeof Protocol.MARKET_LIST | typeof Protocol.BLACK_MARKET_LIST | typeof Protocol.SMITH_PREVIEW
     | typeof Protocol.ALTAR_SHOP_LIST
+    | typeof Protocol.BLESSING_STATE | typeof Protocol.BLESSING_SHOP_LIST
     | typeof Protocol.TAVERN_DISPATCH_LIST
     | DailyDungeonRoutes["list"]
     | typeof Protocol.TOWER_STATE | typeof Protocol.DREAMLAND_STATE | typeof Protocol.ARENA_STATE | typeof Protocol.ARENA_REPLAY
@@ -434,6 +442,8 @@ export type RoleOperationProtocol = typeof Protocol.HERO_SUMMON | typeof Protoco
     | typeof Protocol.HERO_EQUIPMENT_CHANGE | typeof Protocol.MARKET_BUY | typeof Protocol.MARKET_REFRESH
     | typeof Protocol.ALTAR_SACRIFICE | typeof Protocol.ALTAR_REBORN
     | typeof Protocol.ALTAR_SHOP_BUY | typeof Protocol.ALTAR_SHOP_REFRESH
+    | typeof Protocol.BLESSING_REFRESH | typeof Protocol.BLESSING_DRAW | typeof Protocol.BLESSING_LUCKY_CLAIM
+    | typeof Protocol.BLESSING_SHOP_BUY | typeof Protocol.BLESSING_SHOP_REFRESH
     | typeof Protocol.BLACK_MARKET_BUY | typeof Protocol.SMITH_FORGE | typeof Protocol.SMITH_FORGE_ALL
     | typeof Protocol.TAVERN_DISPATCH_REFRESH | typeof Protocol.TAVERN_DISPATCH_START | typeof Protocol.TAVERN_DISPATCH_CLAIM
     | typeof Protocol.CHAPTER_FIRST_REWARD_CLAIM | typeof Protocol.CHAPTER_FIRST_REWARD_STATUS
@@ -1546,6 +1556,13 @@ export const ProtocolDefinitions: readonly ProtocolDefinition[] = Object.freeze(
     { name: Protocol.ALTAR_SHOP_LIST, module: "祭坛", description: "查询祭坛货架和当前英雄保护名单" },
     { name: Protocol.ALTAR_SHOP_BUY, module: "祭坛", description: "兑换祭坛当前货架商品" },
     { name: Protocol.ALTAR_SHOP_REFRESH, module: "祭坛", description: "付费补货并重置该货架限购" },
+    { name: Protocol.BLESSING_STATE, module: "祈福", description: "查询已开放的祈福盘及幸运进度" },
+    { name: Protocol.BLESSING_REFRESH, module: "祈福", description: "刷新祈福盘并返回免费冷却" },
+    { name: Protocol.BLESSING_DRAW, module: "祈福", description: "祈福并返回首抽落点及奖励回执" },
+    { name: Protocol.BLESSING_LUCKY_CLAIM, module: "祈福", description: "领取幸运进度奖励" },
+    { name: Protocol.BLESSING_SHOP_LIST, module: "祈福", description: "查询祈福商店货架与限购" },
+    { name: Protocol.BLESSING_SHOP_BUY, module: "祈福", description: "兑换祈福商店货架商品" },
+    { name: Protocol.BLESSING_SHOP_REFRESH, module: "祈福", description: "刷新祈福商店货架并重置限购" },
     { name: Protocol.BLACK_MARKET_LIST, module: "黑市", description: "查询页签货架、已购数量和自动刷新时间" },
     { name: Protocol.BLACK_MARKET_BUY, module: "黑市", description: "购买指定页签和货架的商品" },
     { name: Protocol.SMITH_PREVIEW, module: "铁匠铺", description: "预演一个部位的金币消耗和净产物" },

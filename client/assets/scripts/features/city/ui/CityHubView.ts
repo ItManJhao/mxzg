@@ -164,6 +164,7 @@ export class CityHubView extends BaseView<CityHubOpenArgs> {
         const entries = [
             ["main_summon", GameRedDotKey.SUMMON],
             ["main_hero_make", GameRedDotKey.HERO_CREATION],
+            ["main_blessingpool", GameRedDotKey.BLESSING_POOL],
         ] as const;
         for (const [atom, path] of entries) {
             const anchor = this.views.get("spot-" + atom)?.getChildByName("RedDotAnchor");

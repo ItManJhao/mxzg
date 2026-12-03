@@ -52,7 +52,7 @@ public class RewardGrantService {
     private final TimedItemRules timedRules;
     /** 期限实例的唯一写入口，不调用会清理过期物品的current方法。 */
     private final TimedInventoryService timed;
-    /** 已授权的2000002精灵真实生成及持久化入口。 */
+    /** 已开放精灵的真实生成及持久化入口。 */
     private final SpiritInventoryService spirits;
     /** 要求外层事务，并复用所有领域共同的版本/提交后推送。 */
     private final AssetSyncService sync;

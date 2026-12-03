@@ -30,6 +30,8 @@ export class GameRedDotKey {
     public static readonly CHAT = "chat.world";
     /** 召唤法阵入口。 */
     public static readonly SUMMON = "city.summon";
+    /** 任一已开放的祈福池可免费刷新或领取幸运档。 */
+    public static readonly BLESSING_POOL = "city.blessingPool";
     /** 创造法阵至少有一项配方的本体、素材和费用准备齐全。 */
     public static readonly HERO_CREATION = "city.heroCreation";
     /** 普通单抽免费。 */

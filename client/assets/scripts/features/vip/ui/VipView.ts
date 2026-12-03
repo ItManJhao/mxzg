@@ -33,6 +33,7 @@ const destinations: Readonly<Record<string, string>> = {
     main_fantasy_tower: "tower",
     main_pub_task: "main_pub_task",
     main_altar: "main_altar",
+    main_blessingpool: "main_blessingpool",
 };
 
 /** 原契约总览所用的五个女神编号顺序与独立展示锚点。 */

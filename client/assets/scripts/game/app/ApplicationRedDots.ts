@@ -12,6 +12,8 @@ import { GlobalEvent } from "../../kernel/framework/GlobalEvent";
 import { GlobalRedDot } from "../../kernel/framework/ui/GlobalRedDot";
 import type { AccountModel } from "../../features/account/AccountModel";
 import { BagModel } from "../../features/bag/BagModel";
+import { BlessingPoolModel } from "../../features/blessingpool/BlessingPoolModel";
+import { BlessingPoolEvent } from "../../features/blessingpool/utils/BlessingPoolEvent";
 import { HeroPieceComposeUtils } from "../../features/bag/utils/HeroPieceComposeUtils";
 import { MainChapterModel } from "../../features/battle/MainChapterModel";
 import { MainChapterRedDotUtils } from "../../features/battle/utils/MainChapterRedDotUtils";
@@ -50,6 +52,8 @@ export class ApplicationRedDots {
     private readonly unbindQuest: () => void;
     /** 排行总览变化后重算主城入口的点赞红点。 */
     private readonly unbindRanking: () => void;
+    /** 祈福状态变化后重算许愿所建筑提示。 */
+    private readonly unbindBlessing: () => void;
     /** 好友通知和收件箱通知各有独立的解绑。 */
     private readonly unbindSocial: readonly (() => void)[];
 
@@ -61,6 +65,7 @@ export class ApplicationRedDots {
         this.unbindChapter = GlobalEvent.instance.on(MainChapterEvent.Updated, this, this.refreshChapter);
         this.unbindQuest = GlobalEvent.instance.on(QuestEvent.Updated, this, this.refreshQuest);
         this.unbindRanking = GlobalEvent.instance.on(RankingEvent.Updated, this, this.refreshRanking);
+        this.unbindBlessing = GlobalEvent.instance.on(BlessingPoolEvent.Updated, this, this.refreshBlessing);
         this.unbindSocial = [
             GlobalEvent.instance.on(FriendEvent.Updated, this, this.refreshSocial),
             GlobalEvent.instance.on(MailEvent.Updated, this, this.refreshSocial),
@@ -82,6 +87,7 @@ export class ApplicationRedDots {
             this.refreshSocial();
             this.clockTask = setInterval(() => {
                 this.refreshSummon();
+                this.refreshBlessing();
                 this.refreshDungeonIfNeeded();
             }, 1_000);
         } else if (this.clockTask !== null) {
@@ -124,6 +130,7 @@ export class ApplicationRedDots {
             manager.set(GameRedDotKey.VIP_TASKS, VipModel.instance.state?.tasks.some(task =>
                 !task.claimed && task.progress !== undefined && task.progress >= task.target) ?? false);
             this.refreshSummon();
+            this.refreshBlessing();
         });
         const gate = CityNavigationUtils.bottomGate("dungeon");
         const dailyGate = ProjectConfigStore.instance.getConfig(GlobalConfig.OpenCondition, "main_mission");
@@ -163,6 +170,7 @@ export class ApplicationRedDots {
         this.unbindChapter();
         this.unbindQuest();
         this.unbindRanking();
+        this.unbindBlessing();
         this.unbindSocial.forEach(stop => stop());
         this.resetSession();
     }
@@ -206,6 +214,18 @@ export class ApplicationRedDots {
             [GameRedDotKey.FRIEND]: !!friends && (friends.applications.length > 0
                 || friends.gifts.some(gift => gift.giftState === 1)),
         });
+    }
+
+    /** 仅汇总已开放祈福池，冷却到点后无需再次进页面便点亮建筑提示。 */
+    private refreshBlessing(): void {
+        const role = this.account.snapshot.role;
+        if (!this.ready || !role || !ProjectConfigStore.instance.getPackageVersion()) {
+            return;
+        }
+        const gate = ProjectConfigStore.instance.getConfig(GlobalConfig.OpenCondition, "main_blessingpool");
+        const ready = !!gate && EntryGateUtils.isEntryOpen(gate, role.level, 0)
+            && BlessingPoolModel.instance.hasAttention(GlobalClock.instance.nowSeconds());
+        GlobalRedDot.instance.set(GameRedDotKey.BLESSING_POOL, ready);
     }
 
     /** 免费召唤冷却读取公共服务器时钟，积分提醒读取已同步库存。 */

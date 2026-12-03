@@ -56,7 +56,7 @@ if (require.main === module) {
 `);
 }
 
-/** 单独执行真实日志验证函数；缺阶段或旧身份不能通过，避免只检查CLI退出码。 */
+/** 单独执行真实日志验证函数，覆盖残留写句柄与阶段、身份校验。 */
 function checkHookEvidence(project) {
     const entrySource = fs.readFileSync(path.join(ROOT, 'client/tools/build-remake-h5.ps1'), 'utf8');
     const body = entrySource.match(/^function Get-BuildHookEvidence[\s\S]*?^\}/m);
@@ -64,8 +64,20 @@ function checkHookEvidence(project) {
     const identity = require('../extensions/mxzg-bag-build/build-hooks.cjs').implementationIdentity;
     const harness = path.join(project, 'hook-evidence.ps1');
     const logFile = path.join(project, 'hook.stdout.log');
-    write(harness, '\uFEFF' + body[0] + `\n$ErrorActionPreference = 'Stop'\nGet-BuildHookEvidence $args[0] ([pscustomobject]@{ id='${identity.id}'; version='${identity.version}' }) | ConvertTo-Json\n`);
-    const invoke = () => spawnSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', harness, logFile], {
+    write(harness, '\uFEFF' + body[0] + `\n$ErrorActionPreference = 'Stop'
+$writer = $null
+if ($args[1] -eq 'live-writer') {
+    $writer = [IO.File]::Open($args[0], [IO.FileMode]::Append, [IO.FileAccess]::Write, [IO.FileShare]::Read)
+}
+try {
+    Get-BuildHookEvidence $args[0] ([pscustomobject]@{ id='${identity.id}'; version='${identity.version}' }) | ConvertTo-Json
+} finally {
+    if ($writer) {
+        $writer.Dispose()
+    }
+}
+`);
+    const invoke = (...extra) => spawnSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', harness, logFile, ...extra], {
         encoding: 'utf8', timeout: 10000, windowsHide: true,
     });
     const stages = ['onBeforeBuild', 'onBeforeCompressSettings', 'onAfterBuild'];
@@ -74,6 +86,9 @@ function checkHookEvidence(project) {
     const valid = invoke();
     assert.equal(valid.status, 0, valid.stdout + valid.stderr);
     assert.deepEqual(JSON.parse(valid.stdout).stages, stages);
+    const shared = invoke('live-writer');
+    assert.equal(shared.status, 0, shared.stdout + shared.stderr);
+    assert.deepEqual(JSON.parse(shared.stdout).stages, stages);
     write(logFile, lines.slice(0, 2).join('\n'));
     assert.notEqual(invoke().status, 0, '缺after阶段不能发布');
     write(logFile, lines.map(line => line.replace('v' + identity.version + ']', 'vprevious]')).join('\n'));
@@ -137,7 +152,7 @@ function main() {
         assert.notEqual(rejectedLink.status, 0);
         assert.equal(fs.readFileSync(path.join(escaped, 'sentinel.txt'), 'utf8'), 'must remain');
         fs.unlinkSync(link);
-        console.log('统一构建入口专项通过：真实PrepareOnly、仓库布局、同版选项、远程根覆盖、原meta/依赖复制、钩子定位及日志缺失/旧身份拒绝、镜像过期清理、失败拒绝与联接保护。');
+        console.log('统一构建入口专项通过：真实PrepareOnly、仓库布局、同版选项、远程根覆盖、原meta/依赖复制、钩子定位、日志共享读与缺失/旧身份拒绝、镜像过期清理、失败拒绝与联接保护。');
     } finally {
         assert(project.startsWith(TEMP + path.sep + 'build-entry-check-'));
         assert.equal(fs.realpathSync(project), project);

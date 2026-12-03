@@ -14,8 +14,8 @@ export class BagItemDataUtils {
         const seen = new Set<number>();
         const instances = new Set<string>();
         const rows = value.map(item => {
-            if (item?.itemId === 2000002) {
-                throw new Error("独立精灵不能放入普通堆叠库存：2000002");
+            if (this.isIndependentSpirit(item?.itemId)) {
+                throw new Error("独立精灵不能放入普通堆叠库存：" + item.itemId);
             }
             if (!item || typeof item !== "object" || !Number.isSafeInteger(item.itemId) || item.itemId <= 0 ||
                 !Number.isSafeInteger(item.quantity) || item.quantity <= 0 || seen.has(item.itemId)) {
@@ -76,7 +76,7 @@ export class BagItemDataUtils {
             }
             const item = value as Record<string, unknown>;
             if (typeof item.instanceId !== "string" || !item.instanceId.length || item.instanceId.length > 96
-                || instances.has(item.instanceId) || item.itemId !== 2000002
+                || instances.has(item.instanceId) || !this.isIndependentSpirit(item.itemId)
                 || !this.positiveUint32(item.abilityId) || item.abilityId > 4 || !Array.isArray(item.skills) || item.skills.length !== 1) {
                 throw new Error("精灵实例、物品或特性无效");
             }
@@ -98,6 +98,10 @@ export class BagItemDataUtils {
                 skills: Object.freeze(skills),
             });
         }));
+    }
+
+    private static isIndependentSpirit(itemId: unknown): itemId is number {
+        return itemId === 2000002 || itemId === 2000003;
     }
 
     /** 对齐协议的正uint32字段，拒绝小数、不安全整数和零，不能用缺省零冒充已生成属性。 */

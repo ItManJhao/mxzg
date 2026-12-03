@@ -56,7 +56,7 @@ export class HomeView extends BaseView implements IHomeView {
     private closed = false;
     private extraUnbind: Array<() => void> = [];
     /** 主城内容区当前显示的页面，默认显示地图。 */
-    private currentFeature: "city" | "hero" | "bag" | "battle" | "summon" | "market" | "dungeon" | "clan" | "fetter" | "arena" | "tower" = "city";
+    private currentFeature: "city" | "hero" | "bag" | "battle" | "summon" | "market" | "dungeon" | "clan" | "fetter" | "arena" | "tower" | "blessing" = "city";
     /** 当前覆盖主城地图的公会全屏页，分别开关，最后一个关闭后再恢复地图。 */
     private readonly guildActivities = new Set<"world-boss" | "guild-war">();
     /** 英雄详情将顶栏右侧资源切到英雄经验，离开时立即复原为钻石。 */
@@ -75,7 +75,7 @@ export class HomeView extends BaseView implements IHomeView {
 
     /** 切换底栏内容页，刷新主城地图、活动入口、音乐与顶栏。英雄详情显示英雄经验。 */
     showFeature(
-        id: "city" | "hero" | "bag" | "battle" | "summon" | "market" | "dungeon" | "clan" | "fetter" | "arena" | "tower",
+        id: "city" | "hero" | "bag" | "battle" | "summon" | "market" | "dungeon" | "clan" | "fetter" | "arena" | "tower" | "blessing",
         showHeroExperience = false,
     ): void {
         if (this.closed) return;
@@ -277,7 +277,7 @@ export class HomeView extends BaseView implements IHomeView {
         this.chrome.setPower(role.power === undefined ? "" : String(role.power));
         RolePortraitUtils.paint(this.chrome.avatarFace, this.chrome.avatarBorder, role.basics?.headId, role.basics?.borderId);
         this.refreshWorldBossShortcut();
-        const selectedTab = ["summon", "market", "arena", "tower"].includes(this.currentFeature) ? "city" : this.currentFeature;
+        const selectedTab = ["summon", "market", "arena", "tower", "blessing"].includes(this.currentFeature) ? "city" : this.currentFeature;
         this.chrome.setTabs(["city", "hero", "bag", "battle", "dungeon", "clan", "fetter"].map(id => {
             const gated = id === "dungeon" || id === "clan";
             const gate = gated ? CityNavigationUtils.bottomGate(id) : undefined;

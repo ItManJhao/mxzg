@@ -1,0 +1,134 @@
+{
+  "ver": "1.0.27",
+  "importer": "image",
+  "imported": true,
+  "uuid": "8ec2f11d-6639-576c-b053-f63d907e7cef",
+  "files": [
+    ".json",
+    ".png"
+  ],
+  "subMetas": {
+    "6c48a": {
+      "importer": "texture",
+      "uuid": "8ec2f11d-6639-576c-b053-f63d907e7cef@6c48a",
+      "displayName": "blessing-pool-effect_2-2",
+      "id": "6c48a",
+      "name": "texture",
+      "userData": {
+        "wrapModeS": "clamp-to-edge",
+        "wrapModeT": "clamp-to-edge",
+        "imageUuidOrDatabaseUri": "8ec2f11d-6639-576c-b053-f63d907e7cef",
+        "isUuid": true,
+        "visible": false,
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "none",
+        "anisotropy": 0
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "f9941": {
+      "importer": "sprite-frame",
+      "uuid": "8ec2f11d-6639-576c-b053-f63d907e7cef@f9941",
+      "displayName": "blessing-pool-effect_2-2",
+      "id": "f9941",
+      "name": "spriteFrame",
+      "userData": {
+        "trimThreshold": 1,
+        "rotated": false,
+        "offsetX": 1.5,
+        "offsetY": 27,
+        "trimX": 144,
+        "trimY": 120,
+        "width": 242,
+        "height": 231,
+        "rawWidth": 527,
+        "rawHeight": 525,
+        "borderTop": 0,
+        "borderBottom": 0,
+        "borderLeft": 0,
+        "borderRight": 0,
+        "packable": true,
+        "pixelsToUnit": 100,
+        "pivotX": 0.5,
+        "pivotY": 0.5,
+        "meshType": 0,
+        "vertices": {
+          "rawPosition": [
+            -121,
+            -115.5,
+            0,
+            121,
+            -115.5,
+            0,
+            -121,
+            115.5,
+            0,
+            121,
+            115.5,
+            0
+          ],
+          "indexes": [
+            0,
+            1,
+            2,
+            2,
+            1,
+            3
+          ],
+          "uv": [
+            144,
+            405,
+            386,
+            405,
+            144,
+            174,
+            386,
+            174
+          ],
+          "nuv": [
+            0.2732447817836812,
+            0.3314285714285714,
+            0.7324478178368121,
+            0.3314285714285714,
+            0.2732447817836812,
+            0.7714285714285715,
+            0.7324478178368121,
+            0.7714285714285715
+          ],
+          "minPos": [
+            -121,
+            -115.5,
+            0
+          ],
+          "maxPos": [
+            121,
+            115.5,
+            0
+          ]
+        },
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "8ec2f11d-6639-576c-b053-f63d907e7cef@6c48a",
+        "atlasUuid": "",
+        "trimType": "auto"
+      },
+      "ver": "1.0.12",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    }
+  },
+  "userData": {
+    "type": "sprite-frame",
+    "fixAlphaTransparencyArtifacts": false,
+    "hasAlpha": true,
+    "redirect": "8ec2f11d-6639-576c-b053-f63d907e7cef@6c48a"
+  }
+}
