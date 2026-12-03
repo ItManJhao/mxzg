@@ -2,6 +2,7 @@
  * 通用奖励的展示入口：按已接纳的快照版本排队，复用共享奖励窗和全局飘字。
  * 实时事务通知与已经双确认的历史回执进入同一队列；不发奖、不查询或保存另一份角色资产。
  */
+import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import type { ConfirmArgs } from "../common/data/CommonViewData";
 import type { HeroRewardArgs } from "./data/RewardViewData";
 import type { AccountController } from "../account/AccountController";
@@ -314,10 +315,10 @@ export class RewardBinding {
         const prompt: RetryPrompt = { scope, view: null };
         this.retryPrompt = prompt;
         void ui.open(ConfirmView, {
-            title: "奖励提示",
-            message: "奖励已到账，显示未完成。是否重试？",
-            confirmText: "重试",
-            cancelText: "暂不重试",
+            title: GlobalI18n.instance.t("reward.notice"),
+            message: GlobalI18n.instance.t("reward.retryPrompt"),
+            confirmText: GlobalI18n.instance.t("boot.retry"),
+            cancelText: GlobalI18n.instance.t("reward.defer"),
             onConfirm: () => this.finishRetryPrompt(prompt, true),
             onCancel: () => this.finishRetryPrompt(prompt, false),
         }).then(view => {
@@ -369,11 +370,11 @@ export class RewardBinding {
     /** 旧TIPS模式复用全局飘字，按实际到账逐条提示；名称只从已安装的GlobalConfigStore投影。 */
     protected showTips(notice: RewardNotice): void {
         if (notice.roleUpgrade) {
-            GlobalUI.instance.toast("角色等级 " + notice.roleUpgrade.beforeLevel + " → " + notice.roleUpgrade.afterLevel);
+            GlobalUI.instance.toast(GlobalI18n.instance.t("reward.levelChange", notice.roleUpgrade.beforeLevel, notice.roleUpgrade.afterLevel));
         }
         for (const item of notice.items) {
             const title = BagItemCatalog.face(item.itemId, item.credited).title;
-            GlobalUI.instance.toast("获得 " + title + " ×" + item.credited);
+            GlobalUI.instance.toast(GlobalI18n.instance.t("reward.itemReceived", title, item.credited));
         }
     }
 

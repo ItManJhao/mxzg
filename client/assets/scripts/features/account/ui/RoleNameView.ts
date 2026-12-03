@@ -2,6 +2,7 @@
  * 新角色进入主城后的首次命名窗口。输入和按钮状态归本页，
  * 角色名与命名完成状态由服务器快照刷新。
  */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { _decorator, Button, EditBox, UITransform } from "cc";
 import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
@@ -58,7 +59,7 @@ export class RoleNameView extends BaseView<RoleNameArgs> {
             }
         }).catch(error => {
             if (!GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) {
-                ui.toast("命名窗口打开失败，请重试");
+                ui.toast(GlobalI18n.instance.t("account.name.openFailed"));
             }
         });
     }
@@ -120,7 +121,7 @@ export class RoleNameView extends BaseView<RoleNameArgs> {
         }
         const nickname = this.nameInput!.string.trim();
         if (!nickname) {
-            GlobalUI.instance.toast("请输入角色名");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("account.name.prompt"));
             return;
         }
         this.submitting = true;

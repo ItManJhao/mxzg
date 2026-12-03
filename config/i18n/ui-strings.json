@@ -526,5 +526,2789 @@
     "zh-Hant": "伺服器通訊版本不相容，請重新開啟遊戲",
     "en": "The server uses an incompatible version. Reopen the game.",
     "ja": "対応していないバージョンです。ゲームを開き直してください。"
+  },
+  "city.city": {
+    "zh-Hans": "主城",
+    "zh-Hant": "主城",
+    "en": "City",
+    "ja": "ホーム"
+  },
+  "city.hero": {
+    "zh-Hans": "英雄",
+    "zh-Hant": "英雄",
+    "en": "Heroes",
+    "ja": "ヒーロー"
+  },
+  "city.bag": {
+    "zh-Hans": "背包",
+    "zh-Hant": "背包",
+    "en": "Bag",
+    "ja": "バッグ"
+  },
+  "city.battle": {
+    "zh-Hans": "战斗",
+    "zh-Hant": "戰鬥",
+    "en": "Battle",
+    "ja": "バトル"
+  },
+  "city.dungeon": {
+    "zh-Hans": "副本",
+    "zh-Hant": "副本",
+    "en": "Dungeons",
+    "ja": "ダンジョン"
+  },
+  "city.clan": {
+    "zh-Hans": "公会",
+    "zh-Hant": "公會",
+    "en": "Guild",
+    "ja": "ギルド"
+  },
+  "city.fetter": {
+    "zh-Hans": "VIP",
+    "zh-Hant": "VIP",
+    "en": "VIP",
+    "ja": "VIP"
+  },
+  "city.ancient": {
+    "zh-Hans": "远古遗迹",
+    "zh-Hant": "遠古遺跡",
+    "en": "Ancient Ruins",
+    "ja": "古代遺跡"
+  },
+  "city.pool": {
+    "zh-Hans": "祈福池",
+    "zh-Hant": "祈福池",
+    "en": "Wishing Pool",
+    "ja": "祈願の池"
+  },
+  "city.phantom": {
+    "zh-Hans": "幻境之地",
+    "zh-Hant": "幻境之地",
+    "en": "Phantom Realm",
+    "ja": "幻境の地"
+  },
+  "city.exotic": {
+    "zh-Hans": "异域冒险",
+    "zh-Hant": "異域冒險",
+    "en": "Otherworld Adventure",
+    "ja": "異境の冒険"
+  },
+  "city.cube": {
+    "zh-Hans": "魔方",
+    "zh-Hant": "魔方",
+    "en": "Mystic Cube",
+    "ja": "魔法のキューブ"
+  },
+  "city.crusade": {
+    "zh-Hans": "远征团",
+    "zh-Hant": "遠征團",
+    "en": "Expedition",
+    "ja": "遠征隊"
+  },
+  "city.nation": {
+    "zh-Hans": "国战",
+    "zh-Hant": "國戰",
+    "en": "Nation War",
+    "ja": "国家戦"
+  },
+  "city.privilege": {
+    "zh-Hans": "特权",
+    "zh-Hant": "特權",
+    "en": "Privileges",
+    "ja": "特典"
+  },
+  "city.limited": {
+    "zh-Hans": "限时活动",
+    "zh-Hant": "限時活動",
+    "en": "Limited Events",
+    "ja": "期間限定イベント"
+  },
+  "city.invest": {
+    "zh-Hans": "月投资",
+    "zh-Hant": "月投資",
+    "en": "Monthly Investment",
+    "ja": "月間投資"
+  },
+  "city.firstPay": {
+    "zh-Hans": "首充",
+    "zh-Hant": "首儲",
+    "en": "First Top-up",
+    "ja": "初回チャージ"
+  },
+  "city.sevenGoals": {
+    "zh-Hans": "七日目标",
+    "zh-Hant": "七日目標",
+    "en": "Seven-Day Goals",
+    "ja": "7日間目標"
+  },
+  "city.sevenGifts": {
+    "zh-Hans": "七日礼包",
+    "zh-Hant": "七日禮包",
+    "en": "Seven-Day Packs",
+    "ja": "7日間パック"
+  },
+  "city.newServer": {
+    "zh-Hans": "新服限时",
+    "zh-Hant": "新服限時",
+    "en": "New Server Specials",
+    "ja": "新サーバー限定"
+  },
+  "city.pack": {
+    "zh-Hans": "限时礼包",
+    "zh-Hant": "限時禮包",
+    "en": "Limited Packs",
+    "ja": "期間限定パック"
+  },
+  "city.autumn": {
+    "zh-Hans": "中秋",
+    "zh-Hant": "中秋",
+    "en": "Mid-Autumn Festival",
+    "ja": "中秋祭"
+  },
+  "city.happyMonth": {
+    "zh-Hans": "欢乐月",
+    "zh-Hant": "歡樂月",
+    "en": "Festival Month",
+    "ja": "お楽しみ月間"
+  },
+  "city.guildBoss": {
+    "zh-Hans": "公会首领",
+    "zh-Hant": "公會首領",
+    "en": "Guild Boss",
+    "ja": "ギルドボス"
+  },
+  "city.festive": {
+    "zh-Hans": "节日礼包",
+    "zh-Hant": "節日禮包",
+    "en": "Festival Packs",
+    "ja": "祝祭パック"
+  },
+  "city.christmasWeek": {
+    "zh-Hans": "圣诞七日",
+    "zh-Hant": "聖誕七日",
+    "en": "Christmas Week",
+    "ja": "クリスマスの7日間"
+  },
+  "city.growthPack": {
+    "zh-Hans": "养成礼包",
+    "zh-Hant": "養成禮包",
+    "en": "Growth Packs",
+    "ja": "育成パック"
+  },
+  "city.newYear": {
+    "zh-Hans": "新年",
+    "zh-Hant": "新年",
+    "en": "New Year",
+    "ja": "新年"
+  },
+  "city.launch": {
+    "zh-Hans": "限时开服",
+    "zh-Hant": "限時開服",
+    "en": "Server Launch Event",
+    "ja": "サーバー開設イベント"
+  },
+  "city.crossChamp": {
+    "zh-Hans": "跨服冠军",
+    "zh-Hant": "跨服冠軍",
+    "en": "Cross-Server Champions",
+    "ja": "サーバー対抗王者戦"
+  },
+  "city.mystery": {
+    "zh-Hans": "神秘宝箱",
+    "zh-Hant": "神秘寶箱",
+    "en": "Mystery Chest",
+    "ja": "謎の宝箱"
+  },
+  "city.journal": {
+    "zh-Hans": "冒险笔记",
+    "zh-Hant": "冒險筆記",
+    "en": "Adventure Journal",
+    "ja": "冒険手帳"
+  },
+  "city.treasure": {
+    "zh-Hans": "秘宝",
+    "zh-Hant": "祕寶",
+    "en": "Hidden Treasures",
+    "ja": "秘宝"
+  },
+  "city.supreme": {
+    "zh-Hans": "至尊礼包",
+    "zh-Hant": "至尊禮包",
+    "en": "Deluxe Packs",
+    "ja": "豪華パック"
+  },
+  "city.moon": {
+    "zh-Hans": "赏月",
+    "zh-Hant": "賞月",
+    "en": "Moon Viewing",
+    "ja": "お月見"
+  },
+  "city.halloween": {
+    "zh-Hans": "万圣节",
+    "zh-Hant": "萬聖節",
+    "en": "Halloween",
+    "ja": "ハロウィン"
+  },
+  "city.blackFriday": {
+    "zh-Hans": "黑五",
+    "zh-Hant": "黑五",
+    "en": "Black Friday",
+    "ja": "ブラックフライデー"
+  },
+  "city.christmas": {
+    "zh-Hans": "圣诞",
+    "zh-Hant": "聖誕",
+    "en": "Christmas",
+    "ja": "クリスマス"
+  },
+  "city.pass": {
+    "zh-Hans": "战令",
+    "zh-Hant": "戰令",
+    "en": "Battle Pass",
+    "ja": "バトルパス"
+  },
+  "city.spring": {
+    "zh-Hans": "春节",
+    "zh-Hant": "春節",
+    "en": "Spring Festival",
+    "ja": "春節"
+  },
+  "city.mainline": {
+    "zh-Hans": "主线",
+    "zh-Hant": "主線",
+    "en": "Campaign",
+    "ja": "メインクエスト"
+  },
+  "city.plays": {
+    "zh-Hans": "玩法",
+    "zh-Hant": "玩法",
+    "en": "Activities",
+    "ja": "コンテンツ"
+  },
+  "city.heroInfo": {
+    "zh-Hans": "英雄详情",
+    "zh-Hant": "英雄詳情",
+    "en": "Hero Details",
+    "ja": "ヒーロー詳細"
+  },
+  "city.heroGuide": {
+    "zh-Hans": "英雄图鉴",
+    "zh-Hant": "英雄圖鑑",
+    "en": "Hero Collection",
+    "ja": "ヒーロー図鑑"
+  },
+  "city.blessing": {
+    "zh-Hans": "许愿所",
+    "zh-Hant": "許願所",
+    "en": "Wishing Shrine",
+    "ja": "祈願所"
+  },
+  "city.daily": {
+    "zh-Hans": "日常副本",
+    "zh-Hant": "日常副本",
+    "en": "Daily Dungeons",
+    "ja": "デイリーダンジョン"
+  },
+  "city.hall": {
+    "zh-Hans": "副本大厅",
+    "zh-Hant": "副本大廳",
+    "en": "Dungeon Hall",
+    "ja": "ダンジョン一覧"
+  },
+  "city.market": {
+    "zh-Hans": "市场",
+    "zh-Hant": "市場",
+    "en": "Market",
+    "ja": "市場"
+  },
+  "city.dream": {
+    "zh-Hans": "永恒梦境",
+    "zh-Hant": "永恆夢境",
+    "en": "Eternal Dreamland",
+    "ja": "永遠の夢境"
+  },
+  "city.trial": {
+    "zh-Hans": "勇者试炼",
+    "zh-Hant": "勇者試煉",
+    "en": "Brave Trial",
+    "ja": "勇者の試練"
+  },
+  "city.rainbow": {
+    "zh-Hans": "彩虹圣殿",
+    "zh-Hant": "彩虹聖殿",
+    "en": "Rainbow Sanctuary",
+    "ja": "虹の聖殿"
+  },
+  "city.idle": {
+    "zh-Hans": "挂机",
+    "zh-Hant": "掛機",
+    "en": "Idle Rewards",
+    "ja": "放置報酬"
+  },
+  "city.login7": {
+    "zh-Hans": "七日登录",
+    "zh-Hant": "七日登入",
+    "en": "Seven-Day Login",
+    "ja": "7日間ログイン"
+  },
+  "city.gifts": {
+    "zh-Hans": "礼包",
+    "zh-Hant": "禮包",
+    "en": "Packs",
+    "ja": "パック"
+  },
+  "city.mail": {
+    "zh-Hans": "邮件",
+    "zh-Hant": "郵件",
+    "en": "Mail",
+    "ja": "メール"
+  },
+  "city.demonTower": {
+    "zh-Hans": "幻魔塔",
+    "zh-Hant": "幻魔塔",
+    "en": "Demon Tower",
+    "ja": "幻魔の塔"
+  },
+  "city.goddess": {
+    "zh-Hans": "女神",
+    "zh-Hant": "女神",
+    "en": "Goddess",
+    "ja": "女神"
+  },
+  "city.ranking": {
+    "zh-Hans": "排行榜",
+    "zh-Hant": "排行榜",
+    "en": "Rankings",
+    "ja": "ランキング"
+  },
+  "city.tavern": {
+    "zh-Hans": "酒馆派遣",
+    "zh-Hant": "酒館派遣",
+    "en": "Tavern Dispatch",
+    "ja": "酒場派遣"
+  },
+  "city.dailyTask": {
+    "zh-Hans": "每日任务",
+    "zh-Hant": "每日任務",
+    "en": "Daily Tasks",
+    "ja": "デイリー任務"
+  },
+  "city.worldBoss": {
+    "zh-Hans": "世界首领",
+    "zh-Hant": "世界首領",
+    "en": "World Boss",
+    "ja": "ワールドボス"
+  },
+  "city.friend": {
+    "zh-Hans": "好友",
+    "zh-Hant": "好友",
+    "en": "Friends",
+    "ja": "フレンド"
+  },
+  "city.chat": {
+    "zh-Hans": "聊天",
+    "zh-Hant": "聊天",
+    "en": "Chat",
+    "ja": "チャット"
+  },
+  "city.task": {
+    "zh-Hans": "任务",
+    "zh-Hant": "任務",
+    "en": "Quests",
+    "ja": "任務"
+  },
+  "city.trialShop": {
+    "zh-Hans": "试炼商店",
+    "zh-Hant": "試煉商店",
+    "en": "Trial Shop",
+    "ja": "試練ショップ"
+  },
+  "city.unavailable": {
+    "zh-Hans": "功能暂未开放",
+    "zh-Hant": "功能暫未開放",
+    "en": "This feature is not available yet.",
+    "ja": "この機能はまだ開放されていません"
+  },
+  "city.paused": {
+    "zh-Hans": "该模块暂停，待登录和背包完善后按原项目重做",
+    "zh-Hant": "此模組暫停，待登入和背包完善後再依原版重製",
+    "en": "This feature is being rebuilt and is currently unavailable.",
+    "ja": "この機能は改修のため現在ご利用いただけません"
+  },
+  "city.ends": {
+    "zh-Hans": "已结束",
+    "zh-Hant": "已結束",
+    "en": "Ended",
+    "ja": "終了"
+  },
+  "city.matching": {
+    "zh-Hans": "匹配中",
+    "zh-Hant": "配對中",
+    "en": "Matching",
+    "ja": "マッチング中"
+  },
+  "city.startIn": {
+    "zh-Hans": "[1]后开启",
+    "zh-Hant": "[1]後開啟",
+    "en": "Opens in [1]",
+    "ja": "開始まで [1]"
+  },
+  "city.fightEnds": {
+    "zh-Hans": "挑战 [1]后结束",
+    "zh-Hant": "挑戰 [1]後結束",
+    "en": "Challenge ends in [1]",
+    "ja": "挑戦終了まで [1]"
+  },
+  "city.raidEnds": {
+    "zh-Hans": "掠夺 [1]后结束",
+    "zh-Hant": "掠奪 [1]後結束",
+    "en": "Raid ends in [1]",
+    "ja": "略奪終了まで [1]"
+  },
+  "city.formationTime": {
+    "zh-Hans": "编队 [1]",
+    "zh-Hant": "編隊 [1]",
+    "en": "Formation [1]",
+    "ja": "編成 [1]"
+  },
+  "city.adjustTime": {
+    "zh-Hans": "调整 [1]",
+    "zh-Hant": "調整 [1]",
+    "en": "Adjustment [1]",
+    "ja": "調整 [1]"
+  },
+  "city.pending": {
+    "zh-Hans": "[1]条件尚未同步",
+    "zh-Hant": "[1]條件尚未同步",
+    "en": "[1] requirements are still syncing.",
+    "ja": "[1]の開放条件を同期中です"
+  },
+  "city.levelGate": {
+    "zh-Hans": "角色达到 [1] 级开启[2]",
+    "zh-Hant": "角色達到 [1] 級開啟[2]",
+    "en": "Reach Lv. [1] to unlock [2].",
+    "ja": "レベル[1]で[2]が開放されます"
+  },
+  "city.preparePage": {
+    "zh-Hans": "正在准备[1]界面…",
+    "zh-Hant": "正在準備[1]介面…",
+    "en": "Loading [1]…",
+    "ja": "[1]を読み込んでいます…"
+  },
+  "city.retryPage": {
+    "zh-Hans": "[1]界面加载失败，请再次点击重试",
+    "zh-Hant": "[1]介面載入失敗，請再次點擊重試",
+    "en": "Could not load [1]. Tap to retry.",
+    "ja": "[1]を読み込めませんでした。タップして再試行してください"
+  },
+  "city.retry": {
+    "zh-Hans": "[1]加载失败，请重试",
+    "zh-Hant": "[1]載入失敗，請重試",
+    "en": "Could not load [1]. Please try again.",
+    "ja": "[1]を読み込めませんでした。もう一度お試しください"
+  },
+  "city.retryTap": {
+    "zh-Hans": "[1]加载失败，请再次点击重试",
+    "zh-Hant": "[1]載入失敗，請再次點擊重試",
+    "en": "Could not load [1]. Tap to retry.",
+    "ja": "[1]を読み込めませんでした。タップして再試行してください"
+  },
+  "city.joinGuild": {
+    "zh-Hans": "加入公会后才能参加[1]活动",
+    "zh-Hant": "加入公會後才能參加[1]活動",
+    "en": "Join a guild to take part in [1].",
+    "ja": "ギルドに加入すると[1]に参加できます"
+  },
+  "city.guildSync": {
+    "zh-Hans": "公会信息正在同步，请稍后重试",
+    "zh-Hant": "公會資訊正在同步，請稍後重試",
+    "en": "Guild information is syncing. Try again shortly.",
+    "ja": "ギルド情報を同期中です。しばらくしてから再試行してください"
+  },
+  "city.gateConfig": {
+    "zh-Hans": "[1]未开启，配置未加载",
+    "zh-Hant": "[1]未開啟，設定尚未載入",
+    "en": "[1] is locked while its settings load.",
+    "ja": "設定の読み込み中は[1]を開けません"
+  },
+  "city.needLevel": {
+    "zh-Hans": "主线达到 Lv[1]",
+    "zh-Hant": "主線達到 Lv[1]",
+    "en": "Campaign Lv. [1]",
+    "ja": "メインクエストLv.[1]に到達"
+  },
+  "city.needDay": {
+    "zh-Hans": "开服第[1]天",
+    "zh-Hant": "開服第[1]天",
+    "en": "Server day [1]",
+    "ja": "サーバー開設[1]日目"
+  },
+  "city.needCondition": {
+    "zh-Hans": "尚未达到开启条件",
+    "zh-Hant": "尚未達到開啟條件",
+    "en": "Unlock conditions not met",
+    "ja": "開放条件が未達成"
+  },
+  "city.locked": {
+    "zh-Hans": "[1]未开启，需要[2]",
+    "zh-Hant": "[1]未開啟，需要[2]",
+    "en": "[1] is locked. Requires [2].",
+    "ja": "[1]は未開放です。条件：[2]"
+  },
+  "city.listSeparator": {
+    "zh-Hans": "、",
+    "zh-Hant": "、",
+    "en": ", ",
+    "ja": "、"
+  },
+  "city.description.hero": {
+    "zh-Hans": "英雄列表、详情与升级",
+    "zh-Hant": "英雄列表、詳情與升級",
+    "en": "Browse heroes, inspect their details and level them up.",
+    "ja": "ヒーローの一覧、詳細、レベルアップ。"
+  },
+  "city.description.summon": {
+    "zh-Hans": "普通免费首抽",
+    "zh-Hant": "普通召喚的首次免費抽取",
+    "en": "The first normal summon is free.",
+    "ja": "通常召喚の初回は無料。"
+  },
+  "city.description.smith": {
+    "zh-Hans": "合成装备与宝石，查看精灵和神装",
+    "zh-Hant": "合成裝備與寶石，查看精靈和神裝",
+    "en": "Craft equipment and gems, and inspect spirits and divine gear.",
+    "ja": "装備や宝石の合成、精霊と神装の確認。"
+  },
+  "city.description.plays": {
+    "zh-Hans": "按主线等级或开服天开启",
+    "zh-Hant": "依主線等級或開服天數開放",
+    "en": "Unlocked by campaign level or server age.",
+    "ja": "メインクエストのレベルまたは開設日数で開放。"
+  },
+  "city.description.bag": {
+    "zh-Hans": "强化石、英雄碎片，以及可使用的金币袋和经验药水",
+    "zh-Hant": "強化石、英雄碎片，以及可使用的金幣袋和經驗藥水",
+    "en": "View enhancement stones and hero shards, or use gold bags and EXP potions.",
+    "ja": "強化石とヒーローの欠片の確認、金貨袋と経験薬の使用。"
+  },
+  "city.description.battle": {
+    "zh-Hans": "主线战斗",
+    "zh-Hant": "主線戰鬥",
+    "en": "Campaign battles.",
+    "ja": "メインクエストのバトル。"
+  },
+  "city.description.clan": {
+    "zh-Hans": "查找、创建与加入公会",
+    "zh-Hant": "尋找、建立與加入公會",
+    "en": "Find, create or join a guild.",
+    "ja": "ギルドの検索、設立、加入。"
+  },
+  "city.description.idle": {
+    "zh-Hans": "时长、收益预览、快速作战。主城按钮也能进",
+    "zh-Hant": "時長、收益預覽、快速作戰。也可從主城進入",
+    "en": "Preview idle time and rewards or start a quick battle. Also accessible from the city.",
+    "ja": "放置時間と報酬の確認、クイックバトル。ホームからも入れます。"
+  },
+  "city.description.login7": {
+    "zh-Hans": "按角色登录天领七日奖励。新号第1天可进，主城按钮也能进",
+    "zh-Hant": "依角色登入天數領取七日獎勵。新帳號第1天即可從主城進入",
+    "en": "Collect seven days of login rewards. Available from the city on day one.",
+    "ja": "ログイン日数に応じて7日分の報酬を受け取れます。初日からホームで開けます。"
+  },
+  "city.description.goal7": {
+    "zh-Hans": "任务进度、前往和领奖。第7日通关第70关仍锁着，主城按钮也能进",
+    "zh-Hant": "任務進度、前往與領獎。第7日通過第70關仍鎖定，也可從主城進入",
+    "en": "Check goals and rewards. Clearing stage 70 on day seven alone does not unlock this activity.",
+    "ja": "任務の確認と報酬受取。7日目にステージ70をクリアしただけでは開放されません。"
+  },
+  "city.description.shop": {
+    "zh-Hans": "用金币或钻石买强化石、小金币袋和经验药水。新号可进，主城按钮也能进",
+    "zh-Hant": "用金幣或鑽石買強化石、小金幣袋和經驗藥水。新帳號可從主城進入",
+    "en": "Buy enhancement stones, small gold bags and EXP potions with gold or diamonds. Available from the city to new players.",
+    "ja": "金貨やダイヤで強化石、金貨袋、経験薬を購入。新規プレイヤーもホームから利用できます。"
+  },
+  "city.description.gift": {
+    "zh-Hans": "升级有礼、每日礼包、首充和累充。模拟充值，不走真实支付。主城按钮也能进",
+    "zh-Hant": "升級好禮、每日禮包、首儲和累儲。模擬儲值，不進行真實付款。可從主城進入",
+    "en": "Level-up rewards, daily packs and top-up offers. Test payments only. Accessible from the city.",
+    "ja": "レベル報酬、デイリーパック、初回・累計チャージ。テスト決済のみ。ホームから利用できます。"
+  },
+  "city.description.limited": {
+    "zh-Hans": "限时兑换、点石成金和限时礼包。主城按钮也能进",
+    "zh-Hant": "限時兌換、點石成金與限時禮包。可從主城進入",
+    "en": "Limited exchanges, alchemy and packs. Accessible from the city.",
+    "ja": "期間限定交換、錬金、限定パック。ホームから利用できます。"
+  },
+  "city.description.mail": {
+    "zh-Hans": "系统欢迎、开服补给和公告。主城按钮也能进",
+    "zh-Hant": "系統歡迎信、開服補給與公告。可從主城進入",
+    "en": "Welcome mail, launch supplies and notices. Accessible from the city.",
+    "ja": "歓迎メール、開設時の補給、お知らせ。ホームから確認できます。"
+  },
+  "city.description.arena": {
+    "zh-Hans": "积分、固定对手、一键挑战。主线 Lv8",
+    "zh-Hant": "積分、固定對手、一鍵挑戰。主線 Lv8",
+    "en": "Points, opponents and quick challenges. Campaign Lv. 8.",
+    "ja": "ポイント、対戦相手、一括挑戦。メインクエストLv.8。"
+  },
+  "city.description.blackmarket": {
+    "zh-Hans": "购买道具和兑换商品，限购按货架周期更新",
+    "zh-Hant": "購買道具及兌換商品，限購隨貨架週期更新",
+    "en": "Buy and exchange items. Purchase limits reset with the shelf.",
+    "ja": "アイテムの購入と交換。購入制限は商品更新時にリセットされます。"
+  },
+  "city.description.altar": {
+    "zh-Hans": "遣散英雄、兑换灵魂石碎片商品与英雄重生",
+    "zh-Hant": "遣散英雄、兌換靈魂石碎片商品與英雄重生",
+    "en": "Dismiss or rebirth heroes and exchange soul stone shards.",
+    "ja": "ヒーローの献呈・蘇生と魂石の欠片の交換。"
+  },
+  "city.description.blessingpool": {
+    "zh-Hans": "参与常规与高级祈福，领取幸运值奖励并兑换四叶草商品",
+    "zh-Hant": "參加普通與高級祈福，領取幸運值獎勵及兌換四葉草商品",
+    "en": "Make regular or advanced wishes, claim luck rewards and exchange clovers.",
+    "ja": "通常・高級祈願、幸運値報酬、クローバー交換。"
+  },
+  "city.description.tavern": {
+    "zh-Hans": "派遣英雄完成酒馆任务，领取任务奖励。",
+    "zh-Hant": "派遣英雄完成酒館任務並領取獎勵。",
+    "en": "Send heroes on tavern missions to earn rewards.",
+    "ja": "ヒーローを酒場の任務に派遣して報酬を受け取れます。"
+  },
+  "city.description.daily": {
+    "zh-Hans": "金币副本。看剩余次数和奖励预览，主线 Lv15 开启",
+    "zh-Hant": "金幣副本。查看剩餘次數與獎勵，主線 Lv15 開放",
+    "en": "View remaining Gold Dungeon attempts and rewards. Unlocks at campaign Lv. 15.",
+    "ja": "金貨ダンジョンの残り回数と報酬。メインクエストLv.15で開放。"
+  },
+  "city.description.tower": {
+    "zh-Hans": "当前层与挑战。胜利给金币和强化石，主线 Lv16 开启",
+    "zh-Hant": "目前層數與挑戰。勝利可獲金幣和強化石，主線 Lv16 開放",
+    "en": "Challenge the current floor for gold and enhancement stones. Unlocks at campaign Lv. 16.",
+    "ja": "現在の階層に挑戦し金貨と強化石を獲得。メインクエストLv.16で開放。"
+  },
+  "city.description.demonTower": {
+    "zh-Hans": "幻魔塔按开服天开启",
+    "zh-Hant": "幻魔塔依開服天數開放",
+    "en": "The Demon Tower unlocks according to server age.",
+    "ja": "幻魔の塔はサーバー開設日数に応じて開放されます。"
+  },
+  "city.serverPrefix": {
+    "zh-Hans": "真服 ·",
+    "zh-Hant": "正式服 ·",
+    "en": "Live ·",
+    "ja": "本番 ·"
+  },
+  "login.account.title": {
+    "zh-Hans": "本机开发登录设置",
+    "zh-Hant": "本機開發登入設定",
+    "en": "Local Login Settings",
+    "ja": "開発用ログイン設定"
+  },
+  "login.account.hint": {
+    "zh-Hans": "账号：3–32 位英文、数字、下划线或连字符",
+    "zh-Hant": "帳號：3–32 位英文字母、數字、底線或連字號",
+    "en": "Account: 3–32 letters, digits, underscores or hyphens",
+    "ja": "アカウント：英数字・アンダースコア・ハイフンで3～32文字"
+  },
+  "login.account.invalid": {
+    "zh-Hans": "账号需为 3–32 位英文、数字、下划线或连字符",
+    "zh-Hant": "帳號須為 3–32 位英文字母、數字、底線或連字號",
+    "en": "Use 3–32 letters, digits, underscores or hyphens for your account.",
+    "ja": "アカウントは英数字・アンダースコア・ハイフンで3～32文字にしてください"
+  },
+  "login.server.full": {
+    "zh-Hans": "爆满",
+    "zh-Hant": "爆滿",
+    "en": "Full",
+    "ja": "満員"
+  },
+  "login.server.normal": {
+    "zh-Hans": "流畅",
+    "zh-Hant": "順暢",
+    "en": "Available",
+    "ja": "快適"
+  },
+  "login.server.offline": {
+    "zh-Hans": "维护",
+    "zh-Hant": "維護",
+    "en": "Maintenance",
+    "ja": "メンテナンス中"
+  },
+  "login.server.regionPersonal": {
+    "zh-Hans": "个人开发服",
+    "zh-Hant": "個人開發服",
+    "en": "Personal test servers",
+    "ja": "個人開発サーバー"
+  },
+  "login.server.regionLocal": {
+    "zh-Hans": "本地开发区",
+    "zh-Hant": "本機開發區",
+    "en": "Local test servers",
+    "ja": "ローカル開発サーバー"
+  },
+  "login.failure.migrated": {
+    "zh-Hans": "原共享区服已迁移，请重新登录",
+    "zh-Hant": "原共用伺服器已遷移，請重新登入",
+    "en": "Your previous server has moved. Please sign in again.",
+    "ja": "サーバーが移行しました。もう一度ログインしてください"
+  },
+  "account.name.title": {
+    "zh-Hans": "角色命名",
+    "zh-Hant": "角色命名",
+    "en": "Name Your Character",
+    "ja": "キャラクター名の設定"
+  },
+  "account.name.prompt": {
+    "zh-Hans": "请输入角色名",
+    "zh-Hant": "請輸入角色名稱",
+    "en": "Enter a character name",
+    "ja": "キャラクター名を入力してください"
+  },
+  "account.name.placeholder": {
+    "zh-Hans": "角色名",
+    "zh-Hant": "角色名稱",
+    "en": "Character name",
+    "ja": "キャラクター名"
+  },
+  "account.name.random": {
+    "zh-Hans": "随机名",
+    "zh-Hant": "隨機名稱",
+    "en": "Random name",
+    "ja": "ランダム"
+  },
+  "account.name.openFailed": {
+    "zh-Hans": "命名窗口打开失败，请重试",
+    "zh-Hant": "命名視窗開啟失敗，請重試",
+    "en": "Could not open the naming window. Please try again.",
+    "ja": "名前設定画面を開けませんでした。もう一度お試しください"
+  },
+  "account.gift.title": {
+    "zh-Hans": "新手赠礼",
+    "zh-Hant": "新手贈禮",
+    "en": "Welcome Gift",
+    "ja": "初心者プレゼント"
+  },
+  "account.gift.claim": {
+    "zh-Hans": "领取",
+    "zh-Hant": "領取",
+    "en": "Claim",
+    "ja": "受け取る"
+  },
+  "account.gift.openFailed": {
+    "zh-Hans": "新手赠礼窗口打开失败",
+    "zh-Hant": "新手贈禮視窗開啟失敗",
+    "en": "Could not open the welcome gift.",
+    "ja": "初心者プレゼントを開けませんでした"
+  },
+  "account.profile.level": {
+    "zh-Hans": "等级：",
+    "zh-Hant": "等級：",
+    "en": "Level:",
+    "ja": "レベル："
+  },
+  "account.profile.guild": {
+    "zh-Hans": "公会：",
+    "zh-Hant": "公會：",
+    "en": "Guild:",
+    "ja": "ギルド："
+  },
+  "account.profile.province": {
+    "zh-Hans": "省市：",
+    "zh-Hant": "省市：",
+    "en": "Province:",
+    "ja": "都道府県："
+  },
+  "account.profile.city": {
+    "zh-Hans": "地区：",
+    "zh-Hant": "地區：",
+    "en": "Region:",
+    "ja": "地域："
+  },
+  "account.profile.heroes": {
+    "zh-Hans": "英雄展示",
+    "zh-Hant": "英雄展示",
+    "en": "Featured Heroes",
+    "ja": "展示英雄"
+  },
+  "account.profile.id": {
+    "zh-Hans": "角色 ID：[1]",
+    "zh-Hant": "角色 ID：[1]",
+    "en": "Character ID: [1]",
+    "ja": "キャラクターID：[1]"
+  },
+  "account.profile.unknown": {
+    "zh-Hans": "未同步",
+    "zh-Hant": "未同步",
+    "en": "Not synced",
+    "ja": "未同期"
+  },
+  "account.profile.pending": {
+    "zh-Hans": "暂未同步",
+    "zh-Hant": "尚未同步",
+    "en": "Awaiting sync",
+    "ja": "同期待ち"
+  },
+  "account.profile.noGuild": {
+    "zh-Hans": "未加入",
+    "zh-Hant": "未加入",
+    "en": "No guild",
+    "ja": "未所属"
+  },
+  "account.profile.noHeroes": {
+    "zh-Hans": "主线阵容尚未上阵英雄",
+    "zh-Hant": "主線陣容尚未配置英雄",
+    "en": "No heroes in the campaign formation.",
+    "ja": "メイン編成に英雄がいません"
+  },
+  "account.profile.waitHeroes": {
+    "zh-Hans": "等待主线阵容同步",
+    "zh-Hant": "等待主線陣容同步",
+    "en": "Waiting for the campaign formation…",
+    "ja": "メイン編成を同期中…"
+  },
+  "account.profile.waitStats": {
+    "zh-Hans": "英雄属性尚未同步",
+    "zh-Hant": "英雄屬性尚未同步",
+    "en": "Hero stats have not synced yet.",
+    "ja": "英雄の能力はまだ同期されていません"
+  },
+  "account.profile.openFailed": {
+    "zh-Hans": "窗口打开失败，请重试",
+    "zh-Hant": "視窗開啟失敗，請重試",
+    "en": "Could not open the window. Please try again.",
+    "ja": "画面を開けませんでした。もう一度お試しください"
+  },
+  "account.profile.settings": {
+    "zh-Hans": "设置",
+    "zh-Hant": "設定",
+    "en": "Settings",
+    "ja": "設定"
+  },
+  "account.settings.redeem": {
+    "zh-Hans": "礼包兑换",
+    "zh-Hant": "禮包兌換",
+    "en": "Redeem",
+    "ja": "ギフトコード"
+  },
+  "account.settings.switch": {
+    "zh-Hans": "切换账号",
+    "zh-Hant": "切換帳號",
+    "en": "Switch account",
+    "ja": "アカウント切替"
+  },
+  "account.rename.title": {
+    "zh-Hans": "修改昵称",
+    "zh-Hant": "修改暱稱",
+    "en": "Change Nickname",
+    "ja": "名前の変更"
+  },
+  "account.rename.prompt": {
+    "zh-Hans": "请输入新名字",
+    "zh-Hant": "請輸入新名字",
+    "en": "Enter a new name",
+    "ja": "新しい名前を入力してください"
+  },
+  "account.rename.unchanged": {
+    "zh-Hans": "新名字与当前名字相同",
+    "zh-Hant": "新名字與目前名字相同",
+    "en": "Choose a different name.",
+    "ja": "現在の名前とは異なる名前を入力してください"
+  },
+  "account.rename.success": {
+    "zh-Hans": "改名成功",
+    "zh-Hant": "改名成功",
+    "en": "Name changed.",
+    "ja": "名前を変更しました"
+  },
+  "account.decor.title": {
+    "zh-Hans": "装饰更换",
+    "zh-Hant": "裝飾更換",
+    "en": "Change Appearance",
+    "ja": "装飾変更"
+  },
+  "account.decor.basic": {
+    "zh-Hans": "1～5星",
+    "zh-Hant": "1～5星",
+    "en": "1–5★",
+    "ja": "★1～5"
+  },
+  "account.decor.advanced": {
+    "zh-Hans": "6～9星",
+    "zh-Hant": "6～9星",
+    "en": "6–9★",
+    "ja": "★6～9"
+  },
+  "account.decor.high": {
+    "zh-Hans": "10星以上",
+    "zh-Hant": "10星以上",
+    "en": "10★ and up",
+    "ja": "★10以上"
+  },
+  "account.decor.skin": {
+    "zh-Hans": "皮肤",
+    "zh-Hant": "造型",
+    "en": "Skins",
+    "ja": "スキン"
+  },
+  "account.decor.head": {
+    "zh-Hans": "头像",
+    "zh-Hant": "頭像",
+    "en": "Avatar",
+    "ja": "アイコン"
+  },
+  "account.decor.border": {
+    "zh-Hans": "头像框",
+    "zh-Hant": "頭像框",
+    "en": "Frame",
+    "ja": "フレーム"
+  },
+  "account.decor.image": {
+    "zh-Hans": "形象",
+    "zh-Hant": "形象",
+    "en": "Appearance",
+    "ja": "外見"
+  },
+  "account.decor.honor": {
+    "zh-Hans": "贵重标记",
+    "zh-Hant": "貴重標記",
+    "en": "Insignia",
+    "ja": "紋章"
+  },
+  "account.decor.titles": {
+    "zh-Hans": "称号",
+    "zh-Hant": "稱號",
+    "en": "Titles",
+    "ja": "称号"
+  },
+  "account.decor.stats": {
+    "zh-Hans": "形象属性",
+    "zh-Hant": "形象屬性",
+    "en": "Appearance stats",
+    "ja": "外見の能力"
+  },
+  "account.decor.conditions": {
+    "zh-Hans": "开放条件",
+    "zh-Hant": "開放條件",
+    "en": "Unlock conditions",
+    "ja": "解放条件"
+  },
+  "account.decor.showInChat": {
+    "zh-Hans": "显示聊天标记",
+    "zh-Hant": "顯示聊天標記",
+    "en": "Show insignia in chat",
+    "ja": "チャットに紋章を表示"
+  },
+  "account.decor.selected": {
+    "zh-Hans": "选中",
+    "zh-Hant": "已選取",
+    "en": "Selected",
+    "ja": "選択中"
+  },
+  "account.decor.locked": {
+    "zh-Hans": "装饰尚未解锁",
+    "zh-Hant": "裝飾尚未解鎖",
+    "en": "This decoration is locked.",
+    "ja": "この装飾は未解放です"
+  },
+  "account.decor.sync": {
+    "zh-Hans": "正在同步…",
+    "zh-Hant": "正在同步…",
+    "en": "Syncing…",
+    "ja": "同期中…"
+  },
+  "account.decor.retry": {
+    "zh-Hans": "同步失败，点击页签重试",
+    "zh-Hant": "同步失敗，點選頁籤重試",
+    "en": "Sync failed. Tap the tab to retry.",
+    "ja": "同期に失敗しました。タブを押して再試行してください"
+  },
+  "account.decor.equipped": {
+    "zh-Hans": "使用中",
+    "zh-Hant": "使用中",
+    "en": "Equipped",
+    "ja": "使用中"
+  },
+  "account.decor.activate": {
+    "zh-Hans": "激活",
+    "zh-Hant": "啟用",
+    "en": "Activate",
+    "ja": "有効化"
+  },
+  "account.decor.change": {
+    "zh-Hans": "更换",
+    "zh-Hant": "更換",
+    "en": "Change",
+    "ja": "変更"
+  },
+  "account.decor.stars": {
+    "zh-Hans": "[1]星",
+    "zh-Hant": "[1]星",
+    "en": "[1]★",
+    "ja": "★[1]"
+  },
+  "account.decor.active": {
+    "zh-Hans": "已激活",
+    "zh-Hant": "已啟用",
+    "en": "Active",
+    "ja": "有効"
+  },
+  "account.decor.inactive": {
+    "zh-Hans": "未激活",
+    "zh-Hant": "未啟用",
+    "en": "Inactive",
+    "ja": "未解放"
+  },
+  "account.decor.go": {
+    "zh-Hans": "前往",
+    "zh-Hant": "前往",
+    "en": "Go",
+    "ja": "移動"
+  },
+  "account.decor.noImageStats": {
+    "zh-Hans": "当前形象无属性加成",
+    "zh-Hant": "目前形象無屬性加成",
+    "en": "This appearance grants no stat bonus.",
+    "ja": "この外見に能力ボーナスはありません"
+  },
+  "account.decor.previewMissing": {
+    "zh-Hans": "预览资源暂缺",
+    "zh-Hant": "預覽資源暫缺",
+    "en": "Preview unavailable.",
+    "ja": "プレビューを表示できません"
+  },
+  "account.decor.imageLocked": {
+    "zh-Hans": "该形象尚未解锁",
+    "zh-Hant": "此形象尚未解鎖",
+    "en": "This appearance is locked.",
+    "ja": "この外見は未解放です"
+  },
+  "account.decor.rechargeClosed": {
+    "zh-Hans": "累计充值入口暂未开放",
+    "zh-Hant": "累計儲值入口尚未開放",
+    "en": "Cumulative top-up is not available yet.",
+    "ja": "累計チャージはまだ利用できません"
+  },
+  "account.decor.titleClosed": {
+    "zh-Hans": "该称号的获取玩法暂未开放",
+    "zh-Hant": "此稱號的取得玩法尚未開放",
+    "en": "The activity that awards this title is not available yet.",
+    "ja": "この称号を獲得できるコンテンツはまだ利用できません"
+  },
+  "account.decor.imageChanged": {
+    "zh-Hans": "形象已更换",
+    "zh-Hant": "形象已更換",
+    "en": "Appearance changed.",
+    "ja": "外見を変更しました"
+  },
+  "account.decor.borderActivated": {
+    "zh-Hans": "头像框已激活",
+    "zh-Hant": "頭像框已啟用",
+    "en": "Avatar frame activated.",
+    "ja": "アイコンフレームを有効にしました"
+  },
+  "account.decor.changed": {
+    "zh-Hans": "装饰已更换",
+    "zh-Hant": "裝飾已更換",
+    "en": "Decoration changed.",
+    "ja": "装飾を変更しました"
+  },
+  "account.decor.championship": {
+    "zh-Hans": "冠军赛",
+    "zh-Hant": "冠軍賽",
+    "en": "Championship",
+    "ja": "チャンピオン戦"
+  },
+  "account.decor.ladder": {
+    "zh-Hans": "天梯争霸",
+    "zh-Hant": "天梯爭霸",
+    "en": "Ranked ladder",
+    "ja": "ランク戦"
+  },
+  "account.decor.teamArena": {
+    "zh-Hans": "组队竞技场",
+    "zh-Hant": "組隊競技場",
+    "en": "Team arena",
+    "ja": "チーム競技場"
+  },
+  "account.decor.supreme": {
+    "zh-Hans": "至尊段位赛",
+    "zh-Hant": "至尊段位賽",
+    "en": "Supreme ranked match",
+    "ja": "至尊ランク戦"
+  },
+  "account.decor.finals": {
+    "zh-Hans": "巅峰赛决赛",
+    "zh-Hant": "巔峰賽決賽",
+    "en": "Summit finals",
+    "ja": "頂上戦決勝"
+  },
+  "account.decor.headLocked": {
+    "zh-Hans": "该头像尚未解锁",
+    "zh-Hant": "此頭像尚未解鎖",
+    "en": "This avatar is locked.",
+    "ja": "このアイコンは未解放です"
+  },
+  "account.decor.frameId": {
+    "zh-Hans": "头像框 [1]",
+    "zh-Hant": "頭像框 [1]",
+    "en": "Frame [1]",
+    "ja": "フレーム [1]"
+  },
+  "account.decor.frameLocked": {
+    "zh-Hans": "该头像框尚未激活",
+    "zh-Hant": "此頭像框尚未啟用",
+    "en": "This avatar frame is inactive.",
+    "ja": "このアイコンフレームは未解放です"
+  },
+  "account.decor.stat": {
+    "zh-Hans": "属性 [1]",
+    "zh-Hant": "屬性 [1]",
+    "en": "Stat [1]",
+    "ja": "能力 [1]"
+  },
+  "account.decor.rechargeSync": {
+    "zh-Hans": "等待累计充值同步",
+    "zh-Hant": "等待累計儲值同步",
+    "en": "Waiting for top-up data…",
+    "ja": "累計チャージの同期待ち…"
+  },
+  "account.decor.recharge": {
+    "zh-Hans": "累计充值：[1]/[2]pt",
+    "zh-Hant": "累計儲值：[1]/[2]pt",
+    "en": "Total top-up: [1]/[2] pt",
+    "ja": "累計チャージ：[1]/[2]pt"
+  },
+  "account.decor.ownSkin": {
+    "zh-Hans": "拥有皮肤「[1]」",
+    "zh-Hant": "擁有造型「[1]」",
+    "en": "Own the [1] skin",
+    "ja": "スキン「[1]」を所持"
+  },
+  "account.decor.unlockStars": {
+    "zh-Hans": "解锁条件：达到[1]星",
+    "zh-Hant": "解鎖條件：達到[1]星",
+    "en": "Unlock at [1]★",
+    "ja": "★[1]で解放"
+  },
+  "account.decor.noStats": {
+    "zh-Hans": "无属性加成",
+    "zh-Hant": "無屬性加成",
+    "en": "No stat bonus",
+    "ja": "能力ボーナスなし"
+  },
+  "account.decor.permanent": {
+    "zh-Hans": "永久",
+    "zh-Hant": "永久",
+    "en": "Permanent",
+    "ja": "無期限"
+  },
+  "account.decor.timed": {
+    "zh-Hans": "限时",
+    "zh-Hant": "限時",
+    "en": "Limited time",
+    "ja": "期間限定"
+  },
+  "account.decor.remaining": {
+    "zh-Hans": "剩余 [1]",
+    "zh-Hant": "剩餘 [1]",
+    "en": "[1] remaining",
+    "ja": "残り[1]"
+  },
+  "account.decor.expired": {
+    "zh-Hans": "已失效",
+    "zh-Hant": "已失效",
+    "en": "Expired",
+    "ja": "期限切れ"
+  },
+  "account.decor.missingTimed": {
+    "zh-Hans": "未获得 · 限时",
+    "zh-Hant": "未獲得 · 限時",
+    "en": "Not owned · Limited time",
+    "ja": "未所持・期間限定"
+  },
+  "account.decor.missingPermanent": {
+    "zh-Hans": "未获得 · 永久",
+    "zh-Hant": "未獲得 · 永久",
+    "en": "Not owned · Permanent",
+    "ja": "未所持・無期限"
+  },
+  "account.decor.waitStatus": {
+    "zh-Hans": "等待状态同步",
+    "zh-Hant": "等待狀態同步",
+    "en": "Awaiting status sync",
+    "ja": "状態の同期待ち"
+  },
+  "account.decor.missingCondition": {
+    "zh-Hans": "获取条件配置缺失",
+    "zh-Hant": "取得條件設定缺失",
+    "en": "Acquisition details unavailable.",
+    "ja": "獲得条件が設定されていません"
+  },
+  "account.decor.rank": {
+    "zh-Hans": "[1]第[2]名",
+    "zh-Hant": "[1]第[2]名",
+    "en": "[1], rank [2]",
+    "ja": "[1]で[2]位"
+  },
+  "account.decor.daysHours": {
+    "zh-Hans": "[1]天[2]小时",
+    "zh-Hant": "[1]天[2]小時",
+    "en": "[1]d [2]h",
+    "ja": "[1]日[2]時間"
+  },
+  "account.decor.hoursMinutes": {
+    "zh-Hans": "[1]小时[2]分",
+    "zh-Hant": "[1]小時[2]分",
+    "en": "[1]h [2]m",
+    "ja": "[1]時間[2]分"
+  },
+  "account.decor.minutesSeconds": {
+    "zh-Hans": "[1]分[2]秒",
+    "zh-Hant": "[1]分[2]秒",
+    "en": "[1]m [2]s",
+    "ja": "[1]分[2]秒"
+  },
+  "account.decor.seconds": {
+    "zh-Hans": "[1]秒",
+    "zh-Hant": "[1]秒",
+    "en": "[1]s",
+    "ja": "[1]秒"
+  },
+  "account.operation.failed": {
+    "zh-Hans": "操作失败，请重试",
+    "zh-Hant": "操作失敗，請重試",
+    "en": "The action failed. Please try again.",
+    "ja": "操作に失敗しました。もう一度お試しください"
+  },
+  "account.decor.titleName.1": {
+    "zh-Hans": "最强王者",
+    "zh-Hant": "最強王者",
+    "en": "Supreme Champion",
+    "ja": "最強の王者"
+  },
+  "account.decor.titleName.2": {
+    "zh-Hans": "星辰勇士",
+    "zh-Hant": "星辰勇士",
+    "en": "Starlight Warrior",
+    "ja": "星辰の勇者"
+  },
+  "account.decor.titleName.3": {
+    "zh-Hans": "苍蓝斗士",
+    "zh-Hant": "蒼藍鬥士",
+    "en": "Azure Fighter",
+    "ja": "蒼藍の闘士"
+  },
+  "account.decor.titleName.4": {
+    "zh-Hans": "登峰造极",
+    "zh-Hant": "登峰造極",
+    "en": "At the Summit",
+    "ja": "頂点に立つ者"
+  },
+  "account.decor.titleName.5": {
+    "zh-Hans": "名列前茅",
+    "zh-Hant": "名列前茅",
+    "en": "Top Contender",
+    "ja": "上位の実力者"
+  },
+  "account.decor.titleName.6": {
+    "zh-Hans": "天梯达人",
+    "zh-Hant": "天梯達人",
+    "en": "Ladder Master",
+    "ja": "天梯の達人"
+  },
+  "account.decor.titleName.7": {
+    "zh-Hans": "闪耀群星",
+    "zh-Hant": "閃耀群星",
+    "en": "Shining Stars",
+    "ja": "輝く星々"
+  },
+  "account.decor.titleName.8": {
+    "zh-Hans": "天选组合",
+    "zh-Hant": "天選組合",
+    "en": "Chosen Team",
+    "ja": "選ばれしチーム"
+  },
+  "account.decor.titleName.9": {
+    "zh-Hans": "荣耀拍档",
+    "zh-Hant": "榮耀拍檔",
+    "en": "Glorious Partners",
+    "ja": "栄光の相棒"
+  },
+  "account.decor.titleName.10": {
+    "zh-Hans": "至尊萌主",
+    "zh-Hant": "至尊萌主",
+    "en": "Supreme Adorable Ruler",
+    "ja": "至高の萌え盟主"
+  },
+  "account.decor.titleName.11": {
+    "zh-Hans": "闪耀萌王",
+    "zh-Hant": "閃耀萌王",
+    "en": "Shining Adorable Monarch",
+    "ja": "輝ける萌え王"
+  },
+  "account.decor.titleName.12": {
+    "zh-Hans": "永恒宗师",
+    "zh-Hant": "永恆宗師",
+    "en": "Eternal Grandmaster",
+    "ja": "永遠の宗師"
+  },
+  "account.decor.titleName.13": {
+    "zh-Hans": "巅峰战神",
+    "zh-Hant": "巔峰戰神",
+    "en": "Summit War God",
+    "ja": "頂の戦神"
+  },
+  "account.decor.titleName.14": {
+    "zh-Hans": "巅峰战王",
+    "zh-Hant": "巔峰戰王",
+    "en": "Summit Warlord",
+    "ja": "頂の戦王"
+  },
+  "account.decor.titleName.15": {
+    "zh-Hans": "巅峰领主",
+    "zh-Hant": "巔峰領主",
+    "en": "Summit Sovereign",
+    "ja": "頂の領主"
+  },
+  "account.decor.honorName.1": {
+    "zh-Hans": "尊贵1",
+    "zh-Hant": "尊貴1",
+    "en": "Noble 1",
+    "ja": "貴族1"
+  },
+  "account.decor.honorName.2": {
+    "zh-Hans": "尊贵2",
+    "zh-Hant": "尊貴2",
+    "en": "Noble 2",
+    "ja": "貴族2"
+  },
+  "account.decor.honorName.3": {
+    "zh-Hans": "尊贵3",
+    "zh-Hant": "尊貴3",
+    "en": "Noble 3",
+    "ja": "貴族3"
+  },
+  "account.decor.honorName.4": {
+    "zh-Hans": "王族1",
+    "zh-Hant": "王族1",
+    "en": "Royal 1",
+    "ja": "王族1"
+  },
+  "account.decor.honorName.5": {
+    "zh-Hans": "王族2",
+    "zh-Hant": "王族2",
+    "en": "Royal 2",
+    "ja": "王族2"
+  },
+  "account.decor.honorName.6": {
+    "zh-Hans": "王族3",
+    "zh-Hant": "王族3",
+    "en": "Royal 3",
+    "ja": "王族3"
+  },
+  "account.decor.honorName.7": {
+    "zh-Hans": "皇",
+    "zh-Hant": "皇",
+    "en": "Emperor",
+    "ja": "皇帝"
+  },
+  "login.failure.roleOwner": {
+    "zh-Hans": "业务结果不属于当前角色",
+    "zh-Hant": "操作結果不屬於目前角色",
+    "en": "This result belongs to another character.",
+    "ja": "この操作結果は別のキャラクターのものです"
+  },
+  "bag.title": {
+    "zh-Hans": "背包",
+    "zh-Hant": "背包",
+    "en": "Bag",
+    "ja": "バッグ"
+  },
+  "bag.openFailed": {
+    "zh-Hans": "背包没有打开",
+    "zh-Hant": "背包開啟失敗",
+    "en": "Couldn’t open the bag.",
+    "ja": "バッグを開けませんでした"
+  },
+  "bag.tab.equip": {
+    "zh-Hans": "装备",
+    "zh-Hant": "裝備",
+    "en": "Gear",
+    "ja": "装備"
+  },
+  "bag.tab.item": {
+    "zh-Hans": "道具",
+    "zh-Hant": "道具",
+    "en": "Items",
+    "ja": "アイテム"
+  },
+  "bag.tab.shard": {
+    "zh-Hans": "碎片",
+    "zh-Hant": "碎片",
+    "en": "Shards",
+    "ja": "欠片"
+  },
+  "bag.tab.spirit": {
+    "zh-Hans": "精灵",
+    "zh-Hant": "精靈",
+    "en": "Spirits",
+    "ja": "精霊"
+  },
+  "bag.empty": {
+    "zh-Hans": "背包为空",
+    "zh-Hant": "背包為空",
+    "en": "Your bag is empty.",
+    "ja": "バッグは空です"
+  },
+  "bag.emptyTab": {
+    "zh-Hans": "此分类暂无物品",
+    "zh-Hant": "此分類暫無物品",
+    "en": "No items in this category.",
+    "ja": "この分類にはアイテムがありません"
+  },
+  "bag.emptyToast": {
+    "zh-Hans": "背包是空的",
+    "zh-Hant": "背包是空的",
+    "en": "Your bag is empty.",
+    "ja": "バッグは空です"
+  },
+  "bag.unsynced": {
+    "zh-Hans": "背包尚未同步",
+    "zh-Hant": "背包尚未同步",
+    "en": "Syncing your bag…",
+    "ja": "バッグを同期しています…"
+  },
+  "bag.spiritsUnsynced": {
+    "zh-Hans": "精灵库存尚未同步",
+    "zh-Hant": "精靈庫存尚未同步",
+    "en": "Syncing your spirits…",
+    "ja": "精霊を同期しています…"
+  },
+  "bag.welcome": {
+    "zh-Hans": "欢迎光临～",
+    "zh-Hant": "歡迎光臨～",
+    "en": "Welcome!",
+    "ja": "いらっしゃいませ！"
+  },
+  "bag.findItems": {
+    "zh-Hans": "前往获取",
+    "zh-Hant": "前往獲取",
+    "en": "Find items",
+    "ja": "入手先へ"
+  },
+  "bag.sellAll": {
+    "zh-Hans": "一键出售",
+    "zh-Hant": "一鍵出售",
+    "en": "Sell all",
+    "ja": "一括売却"
+  },
+  "bag.score": {
+    "zh-Hans": "评分：",
+    "zh-Hant": "評分：",
+    "en": "Score:",
+    "ja": "評価："
+  },
+  "bag.attributes": {
+    "zh-Hans": "基本属性",
+    "zh-Hant": "基本屬性",
+    "en": "Base stats",
+    "ja": "基本ステータス"
+  },
+  "bag.source": {
+    "zh-Hans": "获得途径",
+    "zh-Hant": "獲得途徑",
+    "en": "Sources",
+    "ja": "入手方法"
+  },
+  "bag.equip": {
+    "zh-Hans": "装备",
+    "zh-Hant": "裝備",
+    "en": "Equip",
+    "ja": "装備"
+  },
+  "bag.wear": {
+    "zh-Hans": "穿戴",
+    "zh-Hant": "穿戴",
+    "en": "Equip",
+    "ja": "装備"
+  },
+  "bag.remove": {
+    "zh-Hans": "卸下",
+    "zh-Hant": "卸下",
+    "en": "Unequip",
+    "ja": "外す"
+  },
+  "bag.replace": {
+    "zh-Hans": "更换",
+    "zh-Hant": "更換",
+    "en": "Replace",
+    "ja": "変更"
+  },
+  "bag.combine": {
+    "zh-Hans": "合成",
+    "zh-Hant": "合成",
+    "en": "Combine",
+    "ja": "合成"
+  },
+  "bag.rebirth": {
+    "zh-Hans": "重生",
+    "zh-Hant": "重生",
+    "en": "Rebirth",
+    "ja": "転生"
+  },
+  "bag.decompose": {
+    "zh-Hans": "分解",
+    "zh-Hant": "分解",
+    "en": "Dismantle",
+    "ja": "分解"
+  },
+  "bag.spiritType": {
+    "zh-Hans": "类型：精灵",
+    "zh-Hant": "類型：精靈",
+    "en": "Type: Spirit",
+    "ja": "種類：精霊"
+  },
+  "bag.skills": {
+    "zh-Hans": "精灵技能",
+    "zh-Hant": "精靈技能",
+    "en": "Spirit skills",
+    "ja": "精霊スキル"
+  },
+  "bag.enterInteger": {
+    "zh-Hans": "请输入整数",
+    "zh-Hant": "請輸入整數",
+    "en": "Enter a whole number",
+    "ja": "整数を入力してください"
+  },
+  "bag.activated": {
+    "zh-Hans": "（已激活）",
+    "zh-Hant": "（已啟用）",
+    "en": "(Active)",
+    "ja": "（発動中）"
+  },
+  "bag.timeLeft": {
+    "zh-Hans": "剩余：",
+    "zh-Hant": "剩餘：",
+    "en": "Time left:",
+    "ja": "残り時間："
+  },
+  "bag.expired": {
+    "zh-Hans": "已到期",
+    "zh-Hant": "已到期",
+    "en": "Expired",
+    "ja": "期限切れ"
+  },
+  "bag.noItemDetail": {
+    "zh-Hans": "物品详情暂不可用，请检查显示配置",
+    "zh-Hant": "物品詳情暫不可用，請檢查顯示設定",
+    "en": "Item details are unavailable.",
+    "ja": "アイテムの詳細を表示できません"
+  },
+  "bag.noEquipmentDetail": {
+    "zh-Hans": "装备详情暂不可用，请检查显示配置",
+    "zh-Hant": "裝備詳情暫不可用，請檢查顯示設定",
+    "en": "Equipment details are unavailable.",
+    "ja": "装備の詳細を表示できません"
+  },
+  "bag.noItemSource": {
+    "zh-Hans": "物品来源暂未开放",
+    "zh-Hant": "物品來源暫未開放",
+    "en": "Item sources are not available yet.",
+    "ja": "入手方法は未開放です"
+  },
+  "bag.noItemUse": {
+    "zh-Hans": "物品使用暂未开放",
+    "zh-Hant": "物品使用暫未開放",
+    "en": "This item cannot be used yet.",
+    "ja": "このアイテムはまだ使用できません"
+  },
+  "bag.noShardCombine": {
+    "zh-Hans": "该碎片合成暂未开放",
+    "zh-Hant": "該碎片合成暫未開放",
+    "en": "These shards cannot be combined yet.",
+    "ja": "この欠片の合成は未開放です"
+  },
+  "bag.noComposeWindow": {
+    "zh-Hans": "合成数量窗口尚未准备好",
+    "zh-Hant": "合成數量視窗尚未準備好",
+    "en": "The quantity selector is not ready.",
+    "ja": "合成数をまだ選択できません"
+  },
+  "bag.noHeroIndex": {
+    "zh-Hans": "英雄图鉴暂未开放",
+    "zh-Hant": "英雄圖鑑暫未開放",
+    "en": "The hero collection is not available yet.",
+    "ja": "英雄図鑑は未開放です"
+  },
+  "bag.noDismantle": {
+    "zh-Hans": "物品分解暂未开放",
+    "zh-Hant": "物品分解暫未開放",
+    "en": "Item dismantling is not available yet.",
+    "ja": "アイテム分解は未開放です"
+  },
+  "bag.noGearSource": {
+    "zh-Hans": "装备来源暂未开放",
+    "zh-Hant": "裝備來源暫未開放",
+    "en": "Equipment sources are not available yet.",
+    "ja": "装備の入手方法は未開放です"
+  },
+  "bag.pickSlot": {
+    "zh-Hans": "请在英雄详情选择装备部位",
+    "zh-Hant": "請在英雄詳情選擇裝備部位",
+    "en": "Select a gear slot in the hero details.",
+    "ja": "英雄詳細で装備部位を選択してください"
+  },
+  "bag.noSpiritSource": {
+    "zh-Hans": "精灵来源暂未开放",
+    "zh-Hant": "精靈來源暫未開放",
+    "en": "Spirit sources are not available yet.",
+    "ja": "精霊の入手方法は未開放です"
+  },
+  "bag.noSpiritCombine": {
+    "zh-Hans": "精灵合成暂未开放",
+    "zh-Hant": "精靈合成暫未開放",
+    "en": "Spirit fusion is not available yet.",
+    "ja": "精霊合成は未開放です"
+  },
+  "bag.noSpiritRebirth": {
+    "zh-Hans": "精灵重生暂未开放",
+    "zh-Hant": "精靈重生暫未開放",
+    "en": "Spirit rebirth is not available yet.",
+    "ja": "精霊転生は未開放です"
+  },
+  "bag.noSpiritDismantle": {
+    "zh-Hans": "精灵分解暂未开放",
+    "zh-Hant": "精靈分解暫未開放",
+    "en": "Spirit dismantling is not available yet.",
+    "ja": "精霊分解は未開放です"
+  },
+  "bag.noSpiritEquip": {
+    "zh-Hans": "精灵装备暂未开放",
+    "zh-Hant": "精靈裝備暫未開放",
+    "en": "Spirits cannot be equipped yet.",
+    "ja": "精霊の装備は未開放です"
+  },
+  "bag.composePending": {
+    "zh-Hans": "合成结果待同步，恢复连接后请查看背包",
+    "zh-Hant": "合成結果待同步，恢復連線後請查看背包",
+    "en": "Check your bag after reconnecting for the fusion result.",
+    "ja": "再接続後、バッグで合成結果をご確認ください"
+  },
+  "bag.composeFailed": {
+    "zh-Hans": "碎片合成请求失败",
+    "zh-Hant": "碎片合成請求失敗",
+    "en": "Shard fusion failed.",
+    "ja": "欠片の合成に失敗しました"
+  },
+  "bag.noDescription": {
+    "zh-Hans": "物品说明缺失",
+    "zh-Hant": "物品說明缺失",
+    "en": "Item description unavailable.",
+    "ja": "アイテムの説明がありません"
+  },
+  "bag.noConfiguredDescription": {
+    "zh-Hans": "道具说明尚未配置",
+    "zh-Hant": "道具說明尚未設定",
+    "en": "No item description available.",
+    "ja": "アイテムの説明がありません"
+  },
+  "bag.unknownItem": {
+    "zh-Hans": "未知道具（[1]）",
+    "zh-Hant": "未知道具（[1]）",
+    "en": "Unknown item ([1])",
+    "ja": "不明なアイテム（[1]）"
+  },
+  "bag.quantity": {
+    "zh-Hans": "数量：[1]",
+    "zh-Hant": "數量：[1]",
+    "en": "Quantity: [1]",
+    "ja": "数量：[1]"
+  },
+  "bag.attributeMissing": {
+    "zh-Hans": "特性配置缺失（[1]）",
+    "zh-Hant": "特性設定缺失（[1]）",
+    "en": "Unknown trait ([1])",
+    "ja": "不明な特性（[1]）"
+  },
+  "bag.skillMissing": {
+    "zh-Hans": "技能配置缺失",
+    "zh-Hant": "技能設定缺失",
+    "en": "Unknown skill",
+    "ja": "不明なスキル"
+  },
+  "bag.noSkillDescription": {
+    "zh-Hans": "技能[1]，等级[2]的显示配置尚未恢复",
+    "zh-Hant": "技能[1]，等級[2]的顯示設定尚未恢復",
+    "en": "No details for skill [1] at level [2].",
+    "ja": "スキル[1]のレベル[2]の詳細がありません"
+  },
+  "bag.trait": {
+    "zh-Hans": "特性：[1]+[2]",
+    "zh-Hant": "特性：[1]+[2]",
+    "en": "Trait: [1] +[2]",
+    "ja": "特性：[1]＋[2]"
+  },
+  "reward.closeHint": {
+    "zh-Hans": "点击空白处关闭页面",
+    "zh-Hant": "點擊空白處關閉頁面",
+    "en": "Tap outside to close",
+    "ja": "空白部分をタップして閉じる"
+  },
+  "reward.empty": {
+    "zh-Hans": "本次没有实际入库的奖励",
+    "zh-Hant": "本次沒有實際入庫的獎勵",
+    "en": "No rewards were added to your bag.",
+    "ja": "今回獲得した報酬はありません"
+  },
+  "reward.repeat": {
+    "zh-Hans": "再召唤",
+    "zh-Hant": "再召喚",
+    "en": "Summon again",
+    "ja": "もう一度召喚"
+  },
+  "reward.level": {
+    "zh-Hans": "冒险者等级",
+    "zh-Hant": "冒險者等級",
+    "en": "Adventurer level",
+    "ja": "冒険者レベル"
+  },
+  "reward.received": {
+    "zh-Hans": "本次获得",
+    "zh-Hant": "本次獲得",
+    "en": "Rewards received",
+    "ja": "今回の獲得報酬"
+  },
+  "reward.emptyUpgrade": {
+    "zh-Hans": "本次没有实际到账的升级奖励",
+    "zh-Hant": "本次沒有實際到帳的升級獎勵",
+    "en": "No level-up rewards were received.",
+    "ja": "今回のレベルアップ報酬はありません"
+  },
+  "reward.nextFeature": {
+    "zh-Hans": "功能预告",
+    "zh-Hant": "功能預告",
+    "en": "Coming up",
+    "ja": "次の機能"
+  },
+  "reward.noFeatureName": {
+    "zh-Hans": "功能名称缺失",
+    "zh-Hant": "功能名稱缺失",
+    "en": "Feature name unavailable",
+    "ja": "機能名がありません"
+  },
+  "reward.noFeatureDescription": {
+    "zh-Hans": "功能说明缺失",
+    "zh-Hant": "功能說明缺失",
+    "en": "Feature description unavailable",
+    "ja": "機能の説明がありません"
+  },
+  "reward.noFeatureCondition": {
+    "zh-Hans": "开放条件缺失",
+    "zh-Hant": "開放條件缺失",
+    "en": "Unlock condition unavailable",
+    "ja": "開放条件がありません"
+  },
+  "reward.quantity": {
+    "zh-Hans": "本次获得：[1]",
+    "zh-Hant": "本次獲得：[1]",
+    "en": "Received: [1]",
+    "ja": "今回の獲得数：[1]"
+  },
+  "reward.notice": {
+    "zh-Hans": "奖励提示",
+    "zh-Hant": "獎勵提示",
+    "en": "Reward notice",
+    "ja": "報酬のお知らせ"
+  },
+  "reward.retryPrompt": {
+    "zh-Hans": "奖励已到账，显示未完成。是否重试？",
+    "zh-Hant": "獎勵已到帳，顯示未完成。是否重試？",
+    "en": "Your rewards were credited. Show them again?",
+    "ja": "報酬を獲得しました。もう一度表示しますか？"
+  },
+  "reward.defer": {
+    "zh-Hans": "暂不重试",
+    "zh-Hant": "暫不重試",
+    "en": "Not now",
+    "ja": "あとで"
+  },
+  "reward.levelChange": {
+    "zh-Hans": "角色等级 [1] → [2]",
+    "zh-Hant": "角色等級 [1] → [2]",
+    "en": "Character level [1] → [2]",
+    "ja": "キャラレベル [1] → [2]"
+  },
+  "reward.itemReceived": {
+    "zh-Hans": "获得 [1] ×[2]",
+    "zh-Hant": "獲得 [1] ×[2]",
+    "en": "Received [1] ×[2]",
+    "ja": "[1] ×[2] を獲得"
+  },
+  "reward.failed": {
+    "zh-Hans": "奖励反馈展示失败",
+    "zh-Hant": "獎勵回饋顯示失敗",
+    "en": "Couldn’t display the rewards.",
+    "ja": "報酬を表示できませんでした"
+  },
+  "mail.title": {
+    "zh-Hans": "邮件",
+    "zh-Hant": "郵件",
+    "en": "Mail",
+    "ja": "メール"
+  },
+  "mail.deleteRead": {
+    "zh-Hans": "已读删除",
+    "zh-Hant": "刪除已讀",
+    "en": "Delete read",
+    "ja": "既読を削除"
+  },
+  "mail.claimAll": {
+    "zh-Hans": "一键领取",
+    "zh-Hant": "一鍵領取",
+    "en": "Claim all",
+    "ja": "一括受取"
+  },
+  "mail.claim": {
+    "zh-Hans": "领取",
+    "zh-Hant": "領取",
+    "en": "Claim",
+    "ja": "受取"
+  },
+  "mail.delete": {
+    "zh-Hans": "删除",
+    "zh-Hant": "刪除",
+    "en": "Delete",
+    "ja": "削除"
+  },
+  "mail.claimed": {
+    "zh-Hans": "已领取",
+    "zh-Hant": "已領取",
+    "en": "Claimed",
+    "ja": "受取済み"
+  },
+  "mail.empty": {
+    "zh-Hans": "暂无邮件",
+    "zh-Hant": "暫無郵件",
+    "en": "Your inbox is empty.",
+    "ja": "メールはありません"
+  },
+  "mail.emptyDelete": {
+    "zh-Hans": "没有可删除的已读邮件",
+    "zh-Hant": "沒有可刪除的已讀郵件",
+    "en": "No read mail to delete.",
+    "ja": "削除できる既読メールはありません"
+  },
+  "mail.emptyClaim": {
+    "zh-Hans": "没有可领取的邮件",
+    "zh-Hant": "沒有可領取的郵件",
+    "en": "No mail to claim.",
+    "ja": "受け取れるメールはありません"
+  },
+  "friend.title": {
+    "zh-Hans": "好友",
+    "zh-Hant": "好友",
+    "en": "Friends",
+    "ja": "フレンド"
+  },
+  "friend.gifts": {
+    "zh-Hans": "礼物领取",
+    "zh-Hant": "禮物領取",
+    "en": "Gifts",
+    "ja": "ギフト"
+  },
+  "friend.applications": {
+    "zh-Hans": "申请列表",
+    "zh-Hant": "申請清單",
+    "en": "Requests",
+    "ja": "申請一覧"
+  },
+  "friend.blocked": {
+    "zh-Hans": "黑名单",
+    "zh-Hant": "黑名單",
+    "en": "Blocked",
+    "ja": "ブロック"
+  },
+  "friend.remove": {
+    "zh-Hans": "删除好友",
+    "zh-Hant": "刪除好友",
+    "en": "Remove friend",
+    "ja": "フレンド削除"
+  },
+  "friend.add": {
+    "zh-Hans": "添加",
+    "zh-Hant": "新增",
+    "en": "Add",
+    "ja": "追加"
+  },
+  "friend.addTitle": {
+    "zh-Hans": "添加好友",
+    "zh-Hant": "新增好友",
+    "en": "Add friends",
+    "ja": "フレンド追加"
+  },
+  "friend.sendAll": {
+    "zh-Hans": "一键赠送",
+    "zh-Hant": "一鍵贈送",
+    "en": "Send all",
+    "ja": "一括贈呈"
+  },
+  "friend.claimAll": {
+    "zh-Hans": "一键领取",
+    "zh-Hant": "一鍵領取",
+    "en": "Claim all",
+    "ja": "一括受取"
+  },
+  "friend.searchHint": {
+    "zh-Hans": "输入角色名称或编号",
+    "zh-Hant": "輸入角色名稱或編號",
+    "en": "Enter a name or player ID",
+    "ja": "プレイヤー名またはIDを入力"
+  },
+  "friend.search": {
+    "zh-Hans": "搜索",
+    "zh-Hant": "搜尋",
+    "en": "Search",
+    "ja": "検索"
+  },
+  "friend.refresh": {
+    "zh-Hans": "刷新",
+    "zh-Hant": "重新整理",
+    "en": "Refresh",
+    "ja": "更新"
+  },
+  "friend.done": {
+    "zh-Hans": "完成",
+    "zh-Hant": "完成",
+    "en": "Done",
+    "ja": "完了"
+  },
+  "friend.loading": {
+    "zh-Hans": "正在加载…",
+    "zh-Hant": "正在載入…",
+    "en": "Loading…",
+    "ja": "読み込み中…"
+  },
+  "friend.unavailable": {
+    "zh-Hans": "暂时无法加载",
+    "zh-Hant": "暫時無法載入",
+    "en": "Unable to load right now.",
+    "ja": "現在読み込めません"
+  },
+  "friend.empty.friends": {
+    "zh-Hans": "暂无好友",
+    "zh-Hant": "暫無好友",
+    "en": "No friends yet.",
+    "ja": "フレンドはいません"
+  },
+  "friend.empty.gifts": {
+    "zh-Hans": "暂无礼物",
+    "zh-Hant": "暫無禮物",
+    "en": "No gifts yet.",
+    "ja": "ギフトはありません"
+  },
+  "friend.empty.applications": {
+    "zh-Hans": "暂无好友申请",
+    "zh-Hant": "暫無好友申請",
+    "en": "No friend requests.",
+    "ja": "フレンド申請はありません"
+  },
+  "friend.empty.blocked": {
+    "zh-Hans": "黑名单为空",
+    "zh-Hant": "黑名單是空的",
+    "en": "Your block list is empty.",
+    "ja": "ブロックしたプレイヤーはいません"
+  },
+  "friend.emptySearch": {
+    "zh-Hans": "没有搜索到匹配的角色",
+    "zh-Hant": "沒有搜尋到符合的角色",
+    "en": "No matching players.",
+    "ja": "該当するプレイヤーはいません"
+  },
+  "friend.emptyRecommend": {
+    "zh-Hans": "暂无推荐好友",
+    "zh-Hant": "暫無推薦好友",
+    "en": "No suggested friends right now.",
+    "ja": "おすすめのフレンドはいません"
+  },
+  "friend.count.friends": {
+    "zh-Hans": "好友数 [1]/[2]",
+    "zh-Hant": "好友數 [1]/[2]",
+    "en": "Friends [1]/[2]",
+    "ja": "フレンド [1]/[2]"
+  },
+  "friend.count.gifts": {
+    "zh-Hans": "礼物数 [1]",
+    "zh-Hant": "禮物數 [1]",
+    "en": "Gifts [1]",
+    "ja": "ギフト [1]"
+  },
+  "friend.count.applications": {
+    "zh-Hans": "申请数 [1]",
+    "zh-Hant": "申請數 [1]",
+    "en": "Requests [1]",
+    "ja": "申請 [1]"
+  },
+  "friend.count.blocked": {
+    "zh-Hans": "黑名单 [1]/[2]",
+    "zh-Hant": "黑名單 [1]/[2]",
+    "en": "Blocked [1]/[2]",
+    "ja": "ブロック [1]/[2]"
+  },
+  "friend.stats": {
+    "zh-Hans": "Lv.[1]    战力 [2]",
+    "zh-Hant": "Lv.[1]    戰力 [2]",
+    "en": "Lv. [1]    Power [2]",
+    "ja": "Lv.[1]    戦力 [2]"
+  },
+  "friend.lastLogin": {
+    "zh-Hans": "最近登录 [1]",
+    "zh-Hant": "最近登入 [1]",
+    "en": "Last login [1]",
+    "ja": "最終ログイン [1]"
+  },
+  "friend.sent": {
+    "zh-Hans": "已赠送",
+    "zh-Hant": "已贈送",
+    "en": "Sent",
+    "ja": "贈呈済み"
+  },
+  "friend.send": {
+    "zh-Hans": "赠送",
+    "zh-Hant": "贈送",
+    "en": "Send gift",
+    "ja": "贈呈"
+  },
+  "friend.chat": {
+    "zh-Hans": "聊天",
+    "zh-Hant": "聊天",
+    "en": "Chat",
+    "ja": "チャット"
+  },
+  "friend.delete": {
+    "zh-Hans": "删除",
+    "zh-Hant": "刪除",
+    "en": "Remove",
+    "ja": "削除"
+  },
+  "friend.claim": {
+    "zh-Hans": "领取",
+    "zh-Hant": "領取",
+    "en": "Claim",
+    "ja": "受取"
+  },
+  "friend.claimed": {
+    "zh-Hans": "已领取",
+    "zh-Hant": "已領取",
+    "en": "Claimed",
+    "ja": "受取済み"
+  },
+  "friend.sendBack": {
+    "zh-Hans": "回赠",
+    "zh-Hant": "回贈",
+    "en": "Send back",
+    "ja": "お返し"
+  },
+  "friend.accept": {
+    "zh-Hans": "同意",
+    "zh-Hant": "同意",
+    "en": "Accept",
+    "ja": "承認"
+  },
+  "friend.reject": {
+    "zh-Hans": "拒绝",
+    "zh-Hant": "拒絕",
+    "en": "Decline",
+    "ja": "拒否"
+  },
+  "friend.unblock": {
+    "zh-Hans": "解除",
+    "zh-Hant": "解除",
+    "en": "Unblock",
+    "ja": "解除"
+  },
+  "friend.applied": {
+    "zh-Hans": "已申请",
+    "zh-Hant": "已申請",
+    "en": "Requested",
+    "ja": "申請済み"
+  },
+  "friend.confirmRemove": {
+    "zh-Hans": "确认删除好友 [1]？",
+    "zh-Hant": "確定刪除好友 [1]？",
+    "en": "Remove [1] from your friends?",
+    "ja": "[1]をフレンドから削除しますか？"
+  },
+  "friend.profile": {
+    "zh-Hans": "等级 [1]\n战力 [2]\n将对方加入黑名单？",
+    "zh-Hant": "等級 [1]\n戰力 [2]\n將對方加入黑名單？",
+    "en": "Level [1]\nPower [2]\nBlock this player?",
+    "ja": "レベル [1]\n戦力 [2]\nブロックしますか？"
+  },
+  "friend.block": {
+    "zh-Hans": "拉黑",
+    "zh-Hant": "封鎖",
+    "en": "Block",
+    "ja": "ブロック"
+  },
+  "friend.openSearchFailed": {
+    "zh-Hans": "好友搜索打开失败",
+    "zh-Hant": "好友搜尋開啟失敗",
+    "en": "Could not open friend search.",
+    "ja": "フレンド検索を開けませんでした"
+  },
+  "friend.openActionFailed": {
+    "zh-Hans": "好友操作窗口打开失败",
+    "zh-Hant": "好友操作視窗開啟失敗",
+    "en": "Could not open the friend action.",
+    "ja": "フレンド操作画面を開けませんでした"
+  },
+  "friend.feedback.apply": {
+    "zh-Hans": "好友申请已发送",
+    "zh-Hant": "好友申請已送出",
+    "en": "Friend request sent.",
+    "ja": "フレンド申請を送りました"
+  },
+  "friend.feedback.accept": {
+    "zh-Hans": "已添加好友",
+    "zh-Hant": "已新增好友",
+    "en": "Friend added.",
+    "ja": "フレンドに追加しました"
+  },
+  "friend.feedback.reject": {
+    "zh-Hans": "已拒绝申请",
+    "zh-Hant": "已拒絕申請",
+    "en": "Request declined.",
+    "ja": "申請を拒否しました"
+  },
+  "friend.feedback.remove": {
+    "zh-Hans": "已删除好友",
+    "zh-Hant": "已刪除好友",
+    "en": "Friend removed.",
+    "ja": "フレンドを削除しました"
+  },
+  "friend.feedback.block": {
+    "zh-Hans": "已加入黑名单",
+    "zh-Hant": "已加入黑名單",
+    "en": "Player blocked.",
+    "ja": "ブロックしました"
+  },
+  "friend.feedback.unblock": {
+    "zh-Hans": "已解除拉黑",
+    "zh-Hant": "已解除封鎖",
+    "en": "Player unblocked.",
+    "ja": "ブロックを解除しました"
+  },
+  "friend.feedback.send": {
+    "zh-Hans": "已赠送友情点",
+    "zh-Hant": "已贈送友情點",
+    "en": "Friendship points sent.",
+    "ja": "友情ポイントを贈りました"
+  },
+  "chat.global": {
+    "zh-Hans": "全服",
+    "zh-Hant": "全服",
+    "en": "Global",
+    "ja": "全サーバー"
+  },
+  "chat.cross": {
+    "zh-Hans": "跨服",
+    "zh-Hant": "跨服",
+    "en": "Cross-server",
+    "ja": "サーバー間"
+  },
+  "chat.world": {
+    "zh-Hans": "世界",
+    "zh-Hant": "世界",
+    "en": "World",
+    "ja": "ワールド"
+  },
+  "chat.guild": {
+    "zh-Hans": "公会",
+    "zh-Hant": "公會",
+    "en": "Guild",
+    "ja": "ギルド"
+  },
+  "chat.private": {
+    "zh-Hans": "好友",
+    "zh-Hant": "好友",
+    "en": "Friends",
+    "ja": "フレンド"
+  },
+  "chat.system": {
+    "zh-Hans": "系统",
+    "zh-Hant": "系統",
+    "en": "System",
+    "ja": "システム"
+  },
+  "chat.older": {
+    "zh-Hans": "查看更早消息",
+    "zh-Hant": "查看更早訊息",
+    "en": "Older messages",
+    "ja": "過去のメッセージ"
+  },
+  "chat.latest": {
+    "zh-Hans": "回到最新",
+    "zh-Hant": "回到最新",
+    "en": "Jump to latest",
+    "ja": "最新へ"
+  },
+  "chat.placeholder": {
+    "zh-Hans": "请勿输入个人信息",
+    "zh-Hant": "請勿輸入個人資料",
+    "en": "Do not share personal information",
+    "ja": "個人情報を入力しないでください"
+  },
+  "chat.send": {
+    "zh-Hans": "发送",
+    "zh-Hant": "傳送",
+    "en": "Send",
+    "ja": "送信"
+  },
+  "chat.globalOff": {
+    "zh-Hans": "当前频道：关闭",
+    "zh-Hant": "目前頻道：關閉",
+    "en": "Channel off",
+    "ja": "チャンネル：オフ"
+  },
+  "chat.listenOn": {
+    "zh-Hans": "开启",
+    "zh-Hant": "開啟",
+    "en": "On",
+    "ja": "オン"
+  },
+  "chat.listenOff": {
+    "zh-Hans": "关闭",
+    "zh-Hant": "關閉",
+    "en": "Off",
+    "ja": "オフ"
+  },
+  "chat.join": {
+    "zh-Hans": "前往公会",
+    "zh-Hant": "前往公會",
+    "en": "Go to guild",
+    "ja": "ギルドへ"
+  },
+  "chat.go": {
+    "zh-Hans": "立即前往",
+    "zh-Hant": "立即前往",
+    "en": "Go now",
+    "ja": "移動する"
+  },
+  "chat.senderSystem": {
+    "zh-Hans": "系统消息",
+    "zh-Hant": "系統訊息",
+    "en": "System message",
+    "ja": "システムメッセージ"
+  },
+  "chat.openLevel": {
+    "zh-Hans": "角色达到[1]级后开放该频道",
+    "zh-Hant": "角色達到[1]級後開放此頻道",
+    "en": "This channel unlocks at level [1].",
+    "ja": "このチャンネルはレベル[1]で解放されます"
+  },
+  "chat.sendLevel": {
+    "zh-Hans": "角色达到[1]级后可发言",
+    "zh-Hant": "角色達到[1]級後可發言",
+    "en": "Reach level [1] to send messages.",
+    "ja": "レベル[1]で発言できます"
+  },
+  "chat.openFriendFailed": {
+    "zh-Hans": "好友窗口打开失败",
+    "zh-Hant": "好友視窗開啟失敗",
+    "en": "Could not open friends.",
+    "ja": "フレンド画面を開けませんでした"
+  },
+  "chat.openInputFailed": {
+    "zh-Hans": "输入窗口打开失败",
+    "zh-Hant": "輸入視窗開啟失敗",
+    "en": "Could not open the message editor.",
+    "ja": "入力画面を開けませんでした"
+  },
+  "chat.unread": {
+    "zh-Hans": "[1] 条未读",
+    "zh-Hant": "[1] 則未讀",
+    "en": "[1] unread",
+    "ja": "未読 [1] 件"
+  },
+  "chat.systemInfo": {
+    "zh-Hans": "系统频道仅展示公告",
+    "zh-Hant": "系統頻道僅顯示公告",
+    "en": "This channel only shows announcements.",
+    "ja": "システムチャンネルにはお知らせが表示されます"
+  },
+  "chat.guildInfo": {
+    "zh-Hans": "加入公会后可使用公会频道",
+    "zh-Hant": "加入公會後可使用公會頻道",
+    "en": "Join a guild to use this channel.",
+    "ja": "ギルドに加入すると利用できます"
+  },
+  "chat.unavailable": {
+    "zh-Hans": "当前频道未开放",
+    "zh-Hant": "目前頻道未開放",
+    "en": "This channel is unavailable.",
+    "ja": "このチャンネルは利用できません"
+  },
+  "chat.loadingOlder": {
+    "zh-Hans": "加载较早消息…",
+    "zh-Hant": "載入先前訊息…",
+    "en": "Loading older messages…",
+    "ja": "過去のメッセージを読み込み中…"
+  },
+  "chat.loading": {
+    "zh-Hans": "加载聊天记录…",
+    "zh-Hant": "載入聊天記錄…",
+    "en": "Loading chat history…",
+    "ja": "履歴を読み込み中…"
+  },
+  "chat.empty": {
+    "zh-Hans": "暂无聊天记录",
+    "zh-Hant": "暫無聊天記錄",
+    "en": "No messages yet.",
+    "ja": "メッセージはありません"
+  },
+  "chat.selectFriend": {
+    "zh-Hans": "请选择私聊好友",
+    "zh-Hant": "請選擇私聊好友",
+    "en": "Select a friend to chat.",
+    "ja": "フレンドを選んでください"
+  },
+  "chat.enabled": {
+    "zh-Hans": "已开启全服频道",
+    "zh-Hant": "已開啟全服頻道",
+    "en": "Global channel enabled.",
+    "ja": "全サーバーチャンネルをオンにしました"
+  },
+  "chat.disabled": {
+    "zh-Hans": "已关闭全服频道",
+    "zh-Hant": "已關閉全服頻道",
+    "en": "Global channel disabled.",
+    "ja": "全サーバーチャンネルをオフにしました"
+  },
+  "chat.enableFirst": {
+    "zh-Hans": "请先开启全服频道",
+    "zh-Hant": "請先開啟全服頻道",
+    "en": "Enable the global channel first.",
+    "ja": "全サーバーチャンネルをオンにしてください"
+  },
+  "chat.cannotSend": {
+    "zh-Hans": "当前频道暂时无法发言",
+    "zh-Hant": "目前頻道暫時無法發言",
+    "en": "You cannot send messages in this channel right now.",
+    "ja": "現在、このチャンネルでは発言できません"
+  },
+  "gm.menu": {
+    "zh-Hans": "开发 GM",
+    "zh-Hant": "開發 GM",
+    "en": "Developer GM",
+    "ja": "開発GM"
+  },
+  "gm.hero": {
+    "zh-Hans": "英雄",
+    "zh-Hant": "英雄",
+    "en": "Heroes",
+    "ja": "英雄"
+  },
+  "gm.item": {
+    "zh-Hans": "道具",
+    "zh-Hant": "道具",
+    "en": "Items",
+    "ja": "アイテム"
+  },
+  "gm.skill": {
+    "zh-Hans": "技能",
+    "zh-Hant": "技能",
+    "en": "Skills",
+    "ja": "スキル"
+  },
+  "gm.battle": {
+    "zh-Hans": "战斗测试",
+    "zh-Hant": "戰鬥測試",
+    "en": "Battle test",
+    "ja": "戦闘テスト"
+  },
+  "gm.tools": {
+    "zh-Hans": "角色与时间",
+    "zh-Hant": "角色與時間",
+    "en": "Character & time",
+    "ja": "キャラクターと時刻"
+  },
+  "gm.owner": {
+    "zh-Hans": "当前角色：[1]",
+    "zh-Hant": "目前角色：[1]",
+    "en": "Current character: [1]",
+    "ja": "現在のキャラクター：[1]"
+  },
+  "gm.checking": {
+    "zh-Hans": "正在检查服务端 GM 开关…",
+    "zh-Hant": "正在檢查伺服器 GM 開關…",
+    "en": "Checking GM availability…",
+    "ja": "GMの利用可否を確認中…"
+  },
+  "gm.menuReady": {
+    "zh-Hans": "仅用于当前测试角色。选择功能进入对应 GM 窗口。",
+    "zh-Hant": "僅供目前測試角色使用。選擇功能以開啟 GM 視窗。",
+    "en": "Choose a GM tool for the current test character.",
+    "ja": "現在のテストキャラクター用のGM機能を選んでください。"
+  },
+  "gm.menuDisabled": {
+    "zh-Hans": "服务端 GM 已关闭，发放不可用；只读测试仍可打开。",
+    "zh-Hant": "伺服器 GM 已關閉，無法發放。仍可開啟唯讀測試。",
+    "en": "GM grants are disabled. Read-only tests are available.",
+    "ja": "GM配布は無効です。閲覧専用テストは利用できます。"
+  },
+  "gm.retryStatus": {
+    "zh-Hans": "服务端 GM 状态暂不可用，请重新打开检查。",
+    "zh-Hant": "暫時無法取得伺服器 GM 狀態，請重新開啟確認。",
+    "en": "GM status is unavailable. Reopen this window to check again.",
+    "ja": "GMの状態を取得できません。画面を開き直してください。"
+  },
+  "gm.statusFailed": {
+    "zh-Hans": "GM 状态检查失败：[1]",
+    "zh-Hant": "GM 狀態檢查失敗：[1]",
+    "en": "GM status check failed: [1]",
+    "ja": "GM状態の確認に失敗しました：[1]"
+  },
+  "gm.skillFailed": {
+    "zh-Hans": "技能测试没有打开：[1]",
+    "zh-Hant": "技能測試未能開啟：[1]",
+    "en": "Could not open the skill test: [1]",
+    "ja": "スキルテストを開けませんでした：[1]"
+  },
+  "gm.battleInfo": {
+    "zh-Hans": "仅演示当前阵容，不推进关卡、不发放奖励。",
+    "zh-Hant": "僅展示目前陣容，不會推進關卡或發放獎勵。",
+    "en": "Preview your current lineup. Stage progress and rewards are unaffected.",
+    "ja": "現在の編成で模擬戦を行います。ステージ進行と報酬に影響はありません。"
+  },
+  "gm.battleStage1": {
+    "zh-Hans": "第一关阵容试战",
+    "zh-Hant": "第一關陣容試戰",
+    "en": "Test lineup · Stage 1",
+    "ja": "第1ステージ模擬戦"
+  },
+  "gm.battleStage2": {
+    "zh-Hans": "第二关阵容试战",
+    "zh-Hant": "第二關陣容試戰",
+    "en": "Test lineup · Stage 2",
+    "ja": "第2ステージ模擬戦"
+  },
+  "gm.battleStage3": {
+    "zh-Hans": "第三关阵容试战",
+    "zh-Hant": "第三關陣容試戰",
+    "en": "Test lineup · Stage 3",
+    "ja": "第3ステージ模擬戦"
+  },
+  "gm.preparing": {
+    "zh-Hans": "正在准备阵容试战…",
+    "zh-Hant": "正在準備陣容試戰…",
+    "en": "Preparing the test battle…",
+    "ja": "模擬戦を準備中…"
+  },
+  "gm.started": {
+    "zh-Hans": "阵容试战已开始",
+    "zh-Hant": "陣容試戰已開始",
+    "en": "Test battle started.",
+    "ja": "模擬戦を開始しました"
+  },
+  "gm.battleFailed": {
+    "zh-Hans": "阵容试战失败：[1]",
+    "zh-Hant": "陣容試戰失敗：[1]",
+    "en": "Test battle failed: [1]",
+    "ja": "模擬戦に失敗しました：[1]"
+  },
+  "gm.heroGrant": {
+    "zh-Hans": "英雄 GM",
+    "zh-Hant": "英雄 GM",
+    "en": "Grant heroes",
+    "ja": "英雄配布"
+  },
+  "gm.itemGrant": {
+    "zh-Hans": "道具 GM",
+    "zh-Hant": "道具 GM",
+    "en": "Grant items",
+    "ja": "アイテム配布"
+  },
+  "gm.selectHero": {
+    "zh-Hans": "英雄：请选择 ▼",
+    "zh-Hant": "英雄：請選擇 ▼",
+    "en": "Select a hero ▼",
+    "ja": "英雄を選択 ▼"
+  },
+  "gm.selectItem": {
+    "zh-Hans": "道具：请选择 ▼",
+    "zh-Hant": "道具：請選擇 ▼",
+    "en": "Select an item ▼",
+    "ja": "アイテムを選択 ▼"
+  },
+  "gm.quantity": {
+    "zh-Hans": "数量",
+    "zh-Hant": "數量",
+    "en": "Quantity",
+    "ja": "数量"
+  },
+  "gm.grant": {
+    "zh-Hans": "确认发放",
+    "zh-Hant": "確認發放",
+    "en": "Confirm grant",
+    "ja": "配布する"
+  },
+  "gm.search": {
+    "zh-Hans": "输入名称或配置 ID 搜索",
+    "zh-Hant": "輸入名稱或設定 ID 搜尋",
+    "en": "Search by name or config ID",
+    "ja": "名前または設定IDで検索"
+  },
+  "gm.grantsOff": {
+    "zh-Hans": "服务端 GM 已关闭，当前不能发放。",
+    "zh-Hant": "伺服器 GM 已關閉，目前無法發放。",
+    "en": "GM grants are disabled on this server.",
+    "ja": "このサーバーではGM配布が無効です。"
+  },
+  "gm.heroLimit": {
+    "zh-Hans": "仅用于测试。英雄每次最多 20 个，发放后等待服务端同步。",
+    "zh-Hant": "僅供測試。每次最多發放 20 名英雄，發放後請等待伺服器同步。",
+    "en": "For testing only. Grant up to 20 heroes at once, then wait for server sync.",
+    "ja": "テスト専用です。英雄は1回20体まで。配布後は同期をお待ちください。"
+  },
+  "gm.itemLimit": {
+    "zh-Hans": "金币、钻石和英雄经验可超过 9999，其余按原上限。",
+    "zh-Hant": "金幣、鑽石與英雄經驗可超過 9999，其餘維持原上限。",
+    "en": "Gold, diamonds and hero EXP can exceed 9,999. Other limits still apply.",
+    "ja": "金貨・ダイヤ・英雄経験値は9,999を超えて配布できます。他の上限は従来どおりです。"
+  },
+  "gm.selectAndEnter": {
+    "zh-Hans": "请先选择配置并输入整数数量",
+    "zh-Hant": "請先選擇設定並輸入整數數量",
+    "en": "Select an entry and enter a whole quantity.",
+    "ja": "項目を選び、数量を整数で入力してください"
+  },
+  "gm.grantPending": {
+    "zh-Hans": "正在发放，等待服务端确认…",
+    "zh-Hant": "正在發放，等待伺服器確認…",
+    "en": "Grant submitted. Waiting for confirmation…",
+    "ja": "配布中です。サーバーの確認を待っています…"
+  },
+  "gm.grantSuccess": {
+    "zh-Hans": "发放成功，资产由服务端同步",
+    "zh-Hant": "發放成功，資產由伺服器同步",
+    "en": "Grant successful. Your inventory will sync shortly.",
+    "ja": "配布しました。所持品はサーバーから同期されます。"
+  },
+  "gm.grantFailed": {
+    "zh-Hans": "发放失败：[1]",
+    "zh-Hant": "發放失敗：[1]",
+    "en": "Grant failed: [1]",
+    "ja": "配布に失敗しました：[1]"
+  },
+  "gm.level": {
+    "zh-Hans": "角色等级",
+    "zh-Hant": "角色等級",
+    "en": "Character level",
+    "ja": "キャラクターレベル"
+  },
+  "gm.levelHint": {
+    "zh-Hans": "输入目标等级",
+    "zh-Hant": "輸入目標等級",
+    "en": "Enter target level",
+    "ja": "目標レベルを入力"
+  },
+  "gm.setLevel": {
+    "zh-Hans": "设置等级",
+    "zh-Hant": "設定等級",
+    "en": "Set level",
+    "ja": "レベル設定"
+  },
+  "gm.chapterHeading": {
+    "zh-Hans": "主线下一挑战关卡",
+    "zh-Hant": "主線下一挑戰關卡",
+    "en": "Next campaign stage",
+    "ja": "次のメインステージ"
+  },
+  "gm.chapter": {
+    "zh-Hans": "关卡",
+    "zh-Hant": "關卡",
+    "en": "Stage",
+    "ja": "ステージ"
+  },
+  "gm.chapterHint": {
+    "zh-Hans": "输入目标关卡",
+    "zh-Hant": "輸入目標關卡",
+    "en": "Enter target stage",
+    "ja": "目標ステージを入力"
+  },
+  "gm.setChapter": {
+    "zh-Hans": "设置关卡",
+    "zh-Hant": "設定關卡",
+    "en": "Set stage",
+    "ja": "ステージ設定"
+  },
+  "gm.timeHeading": {
+    "zh-Hans": "服务器时间（北京时间）",
+    "zh-Hant": "伺服器時間（北京時間）",
+    "en": "Server time (Beijing)",
+    "ja": "サーバー時刻（北京時間）"
+  },
+  "gm.timeHint": {
+    "zh-Hans": "例如 2026-11-19 12:30:00",
+    "zh-Hant": "例如 2026-11-19 12:30:00",
+    "en": "e.g. 2026-11-19 12:30:00",
+    "ja": "例：2026-11-19 12:30:00"
+  },
+  "gm.setTime": {
+    "zh-Hans": "设置服务器时间",
+    "zh-Hant": "設定伺服器時間",
+    "en": "Set server time",
+    "ja": "サーバー時刻を設定"
+  },
+  "gm.readTime": {
+    "zh-Hans": "获取当前服务器时间",
+    "zh-Hant": "取得目前伺服器時間",
+    "en": "Read server time",
+    "ja": "サーバー時刻を取得"
+  },
+  "gm.resetTime": {
+    "zh-Hans": "恢复系统时间",
+    "zh-Hant": "恢復系統時間",
+    "en": "Restore system time",
+    "ja": "システム時刻に戻す"
+  },
+  "gm.timeEffect": {
+    "zh-Hans": "时间调整影响当前测试服实例。",
+    "zh-Hant": "時間調整會影響目前測試服執行個體。",
+    "en": "Time changes affect this test server instance.",
+    "ja": "時刻の変更はこのテストサーバーに反映されます。"
+  },
+  "gm.off": {
+    "zh-Hans": "服务端 GM 已关闭。",
+    "zh-Hant": "伺服器 GM 已關閉。",
+    "en": "GM is disabled on this server.",
+    "ja": "サーバーのGM機能は無効です。"
+  },
+  "gm.unavailable": {
+    "zh-Hans": "服务端 GM 状态暂不可用。",
+    "zh-Hant": "暫時無法取得伺服器 GM 狀態。",
+    "en": "GM status is unavailable.",
+    "ja": "GMの状態を取得できません。"
+  },
+  "gm.levelChanged": {
+    "zh-Hans": "角色等级已设为 [1]",
+    "zh-Hant": "角色等級已設為 [1]",
+    "en": "Character level set to [1].",
+    "ja": "キャラクターレベルを[1]に設定しました"
+  },
+  "gm.chapterChanged": {
+    "zh-Hans": "下一挑战关卡已设为第 [1] 关",
+    "zh-Hant": "下一挑戰關卡已設為第 [1] 關",
+    "en": "Next campaign stage set to [1].",
+    "ja": "次の挑戦ステージを[1]に設定しました"
+  },
+  "gm.timeChanged": {
+    "zh-Hans": "服务器时间已更新 [1]",
+    "zh-Hant": "伺服器時間已更新 [1]",
+    "en": "Server time updated to [1].",
+    "ja": "サーバー時刻を[1]に設定しました"
+  },
+  "gm.currentTime": {
+    "zh-Hans": "当前服务器时间 [1]",
+    "zh-Hant": "目前伺服器時間 [1]",
+    "en": "Server time: [1]",
+    "ja": "現在のサーバー時刻：[1]"
+  },
+  "gm.testTime": {
+    "zh-Hans": "当前服务器时间 [1]（测试时间）",
+    "zh-Hant": "目前伺服器時間 [1]（測試時間）",
+    "en": "Server time: [1] (test time)",
+    "ja": "現在のサーバー時刻：[1]（テスト時刻）"
+  },
+  "gm.timeRestored": {
+    "zh-Hans": "已恢复实际时间 [1]",
+    "zh-Hant": "已恢復實際時間 [1]",
+    "en": "Restored real time: [1]",
+    "ja": "実時刻[1]に戻しました"
+  },
+  "gm.actionFailed": {
+    "zh-Hans": "[1]失败：[2]",
+    "zh-Hant": "[1]失敗：[2]",
+    "en": "[1] failed: [2]",
+    "ja": "[1]に失敗しました：[2]"
+  },
+  "gm.invalidNumber": {
+    "zh-Hans": "请输入有效的[1]整数",
+    "zh-Hant": "請輸入有效的[1]整數",
+    "en": "Enter a valid whole number for [1].",
+    "ja": "[1]を有効な整数で入力してください"
+  },
+  "gm.timeFormat": {
+    "zh-Hans": "请按 年-月-日 时:分:秒 输入北京时间",
+    "zh-Hant": "請以 年-月-日 時:分:秒 格式輸入北京時間",
+    "en": "Enter Beijing time as YYYY-MM-DD HH:mm:ss.",
+    "ja": "北京時間をYYYY-MM-DD HH:mm:ss形式で入力してください"
+  },
+  "gm.invalidTime": {
+    "zh-Hans": "请输入有效的北京时间",
+    "zh-Hant": "請輸入有效的北京時間",
+    "en": "Enter a valid Beijing date and time.",
+    "ja": "有効な北京日時を入力してください"
+  },
+  "gm.openFailed": {
+    "zh-Hans": "GM 打开失败：[1]",
+    "zh-Hant": "GM 開啟失敗：[1]",
+    "en": "Could not open GM: [1]",
+    "ja": "GMを開けませんでした：[1]"
+  },
+  "gm.readLineup": {
+    "zh-Hans": "正在读取保存阵容，仅试战、不发奖…",
+    "zh-Hant": "正在讀取已儲存陣容，僅試戰、不發獎…",
+    "en": "Loading saved lineup for a test battle without rewards…",
+    "ja": "保存済み編成を読み込み中。模擬戦の報酬はありません…"
+  },
+  "gm.busy": {
+    "zh-Hans": "正在发放，请等待",
+    "zh-Hant": "正在發放，請稍候",
+    "en": "Grant in progress. Please wait.",
+    "ja": "配布中です。お待ちください"
+  },
+  "gm.invalidQuantity": {
+    "zh-Hans": "请选择配置并输入 1～[1] 的整数数量",
+    "zh-Hant": "請選擇設定並輸入 1～[1] 的整數數量",
+    "en": "Select an entry and enter a whole number from 1 to [1].",
+    "ja": "項目を選び、1～[1]の整数を入力してください"
+  },
+  "gm.retrySameGrant": {
+    "zh-Hans": "上次发放结果未确认，请用原选择和数量重试",
+    "zh-Hant": "上次發放結果未確認，請用原選擇與數量重試",
+    "en": "The last grant is unconfirmed. Retry with the same selection and quantity.",
+    "ja": "前回の配布結果が未確認です。同じ項目と数量で再試行してください"
+  },
+  "city.activity.monthlyFund": {
+    "zh-Hans": "月度基金",
+    "zh-Hant": "月度基金",
+    "en": "Monthly Fund",
+    "ja": "月間基金"
+  },
+  "city.activity.loginGift": {
+    "zh-Hans": "登录赠礼",
+    "zh-Hant": "登入贈禮",
+    "en": "Login Gifts",
+    "ja": "ログインギフト"
+  },
+  "city.activity.firstTopUp": {
+    "zh-Hans": "超值首储",
+    "zh-Hant": "超值首儲",
+    "en": "First Top-up",
+    "ja": "初回チャージ"
+  },
+  "city.activity.eventCenter": {
+    "zh-Hans": "活动中心",
+    "zh-Hant": "活動中心",
+    "en": "Events",
+    "ja": "イベント"
+  },
+  "city.building.sharedCube": {
+    "zh-Hans": "共享魔方",
+    "zh-Hant": "共享魔方",
+    "en": "Resonance Cube",
+    "ja": "共鳴キューブ"
   }
 }

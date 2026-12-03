@@ -3,6 +3,7 @@
  * BagView通过GlobalUI拥有本窗，静态旧面板保存在Prefab；角色与库存仍归唯一Model，不预扣资产。
  * 正数确认交给 BagController，关窗不取消已发送合成，账号重置和数量变化只影响未发送选择。
  */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { HeroPieceComposeArgs } from "../data/BagViewData";
 import { _decorator, Button, EditBox, Label, Node } from "cc";
 import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
@@ -71,7 +72,6 @@ export class HeroPieceComposeView extends BaseView<HeroPieceComposeArgs> {
         this.releaseListeners();
         this.args = args;
         this.submitted = false;
-        this.wire();
         GlobalEvent.instance.on(BagEvent.BagUpdate, this, this.refresh);
         const state = HeroPieceComposeUtils.stock(args.itemId);
         this.quantity = state?.maximum || 0;
@@ -130,7 +130,7 @@ export class HeroPieceComposeView extends BaseView<HeroPieceComposeArgs> {
         this.quantity = HeroPieceComposeUtils.normalize(text, this.maximum);
         this.renderQuantity();
         if (text.trim() === "" || !Number.isFinite(value)) {
-            GlobalUI.instance.toast("请输入整数");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("bag.enterInteger"));
         }
     };
 
@@ -162,34 +162,24 @@ export class HeroPieceComposeView extends BaseView<HeroPieceComposeArgs> {
         this.close();
     };
 
-    /** 登记本窗实际控件；重复打开先解除旧监听，避免同次点击创建多份请求。 */
-    private wire(): void {
-        this.subtractButton!.node.on(Button.EventType.CLICK, this.subtract);
-        this.addButton!.node.on(Button.EventType.CLICK, this.add);
-        this.confirmButton!.node.on(Button.EventType.CLICK, this.confirm);
-        this.closeButton!.node.on(Button.EventType.CLICK, this.close, this);
-        this.quantityInput!.node.on(EditBox.EventType.EDITING_DID_ENDED, this.finishInput);
+    /** 实例首次绑定数量与确认按钮，重复更新参数仍只保留一份监听。 */
+    public onBind(): void {
+        this.onClick(this.subtractButton!, this.subtract);
+        this.onClick(this.addButton!, this.add);
+        this.onClick(this.confirmButton!, this.confirm);
+        this.onClick(this.closeButton!, this.close);
+        const input = this.quantityInput!.node;
+        input.on(EditBox.EventType.EDITING_DID_ENDED, this.finishInput);
+        this.ownListener(() => {
+            if (input.isValid) {
+                input.off(EditBox.EventType.EDITING_DID_ENDED, this.finishInput);
+            }
+        });
     }
 
-    /** 解除仍存活控件及库存监听，允许Creator先销毁子节点的关闭顺序。 */
+    /** 刷新本次打开参数前或关窗时解除库存监听。 */
     private releaseListeners(): void {
         GlobalEvent.instance.offTarget(this);
-        const buttons: readonly (readonly [Node | null | undefined, () => void])[] = [
-            [this.subtractButton?.node, this.subtract],
-            [this.addButton?.node, this.add],
-            [this.confirmButton?.node, this.confirm],
-        ];
-        for (const [node, callback] of buttons) {
-            if (node?.isValid) {
-                node.off(Button.EventType.CLICK, callback);
-            }
-        }
-        if (this.closeButton?.node?.isValid) {
-            this.closeButton.node.off(Button.EventType.CLICK, this.close, this);
-        }
-        if (this.quantityInput?.node?.isValid) {
-            this.quantityInput.node.off(EditBox.EventType.EDITING_DID_ENDED, this.finishInput);
-        }
     }
 
     /** 关闭不取消已发送动作，清空选择与图片拥有者，账号重置后旧参数不能重开。 */

@@ -1,9 +1,11 @@
 /** 好友列表的可复用角色卡片，按所在页签显示赠送、领取、申请或关系操作。 */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { UIButton } from "../../../kernel/framework/ui/UIButton";
 import type { FriendCellMode } from "../data/FriendViewData";
 import { _decorator, Button, Component, Label, Node } from "cc";
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import { RolePortraitUtils } from "../../account/utils/RolePortraitUtils";
-import type { FriendAction, FriendEntry, FriendTab } from "../data/FriendData";
+import type { FriendAction, FriendEntry } from "../data/FriendData";
 
 const { ccclass, property } = _decorator;
 
@@ -48,9 +50,9 @@ export class FriendCell extends Component {
 
     /** 卡片初始化时绑定按钮，后续只替换当前行的业务数据。 */
     protected onLoad(): void {
-        this.mainButton?.node.on(Button.EventType.CLICK, this.actMain, this);
-        this.extraButton?.node.on(Button.EventType.CLICK, this.actExtra, this);
-        this.portraitButton?.node.on(Button.EventType.CLICK, this.openProfile, this);
+        UIButton.bind(this.mainButton!.node, this.actMain, this);
+        UIButton.bind(this.extraButton!.node, this.actExtra, this);
+        UIButton.bind(this.portraitButton!.node, this.openProfile, this);
     }
 
     /** 将公开资料、礼物状态以及该页可用动作渲染到静态卡片。 */
@@ -58,9 +60,9 @@ export class FriendCell extends Component {
         this.entry = entry;
         RolePortraitUtils.paint(this.face, this.border, entry.headId, entry.borderId);
         this.displayName!.string = entry.name;
-        this.stats!.string = `Lv.${entry.level}    战力 ${entry.power}`;
-        this.lastLogin!.string = entry.lastLoginAt > 0 ? `最近登录 ${new Date(entry.lastLoginAt * 1000)
-            .toLocaleDateString("zh-CN", { timeZone: "Asia/Shanghai" })}` : "";
+        this.stats!.string = GlobalI18n.instance.t("friend.stats", entry.level, entry.power);
+        this.lastLogin!.string = entry.lastLoginAt > 0 ? GlobalI18n.instance.t("friend.lastLogin",
+            new Date(entry.lastLoginAt * 1000).toLocaleDateString(GlobalI18n.instance.locale || undefined, { timeZone: "Asia/Shanghai" })) : "";
         this.portraitButton!.interactable = mode !== "search" && mode !== "blocked";
         this.extraAction = null;
         this.chatAction = false;
@@ -69,35 +71,35 @@ export class FriendCell extends Component {
         switch (mode) {
             case "friends":
                 this.mainAction = entry.sentToday ? null : "SEND";
-                label = entry.sentToday ? "已赠送" : "赠送";
+                label = GlobalI18n.instance.t(entry.sentToday ? "friend.sent" : "friend.send");
                 if (canOpenChat) {
                     this.chatAction = !busy;
-                    this.extraText!.string = "聊天";
+                    this.extraText!.string = GlobalI18n.instance.t("friend.chat");
                     this.extraButton!.node.active = true;
                     this.extraButton!.interactable = !busy;
                 }
                 break;
             case "remove":
                 this.mainAction = "REMOVE";
-                label = "删除";
+                label = GlobalI18n.instance.t("friend.delete");
                 break;
             case "gifts":
                 this.mainAction = entry.giftState === 1 ? "CLAIM" : null;
-                label = entry.giftState === 1 ? "领取" : "已领取";
-                this.setExtra("回赠", entry.sentToday ? null : "SEND", busy);
+                label = GlobalI18n.instance.t(entry.giftState === 1 ? "friend.claim" : "friend.claimed");
+                this.setExtra(GlobalI18n.instance.t("friend.sendBack"), entry.sentToday ? null : "SEND", busy);
                 break;
             case "applications":
                 this.mainAction = "ACCEPT";
-                label = "同意";
-                this.setExtra("拒绝", "REJECT", busy);
+                label = GlobalI18n.instance.t("friend.accept");
+                this.setExtra(GlobalI18n.instance.t("friend.reject"), "REJECT", busy);
                 break;
             case "blocked":
                 this.mainAction = "UNBLOCK";
-                label = "解除";
+                label = GlobalI18n.instance.t("friend.unblock");
                 break;
             case "search":
                 this.mainAction = entry.requested ? null : "APPLY";
-                label = entry.requested ? "已申请" : "添加";
+                label = GlobalI18n.instance.t(entry.requested ? "friend.applied" : "friend.add");
                 break;
         }
         this.mainText!.string = label;

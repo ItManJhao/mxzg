@@ -44,7 +44,7 @@ export class UIStateSwitch extends Component {
     }
 
     protected onLoad(): void {
-        this.configure(this.states, this.initialState || this.states[0]?.state);
+        this.configure(this.states, this.state || this.initialState || this.states[0]?.state);
     }
 
     private refresh(): void {

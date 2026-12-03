@@ -60,7 +60,11 @@ export class AccountLoginBinding {
                         });
                     }
                 },
-                logout: () => this.service.logout(),
+                logout: () => {
+                    this.entryAttempt = null;
+                    this.service.logout();
+                    this.view.prepareAccount?.("");
+                },
                 chooseServer: () => {
                     if (this.selection && !this.model.snapshot.busy && !this.entryAttempt) {
                         this.view.openServerPicker?.(this.selection);
@@ -106,7 +110,7 @@ export class AccountLoginBinding {
             const id = this.selection?.selected?.id;
             if (this.selection && (!id || !await this.selection.confirmEntry(id))) {
                 if (this.entryAttempt === attempt) {
-                    this.view.showNotice(GlobalI18n.instance.text("login.server.entryUnavailable") ?? "所选区服暂时无法进入，请查看选服状态");
+                    this.view.showNotice(GlobalI18n.instance.t("login.server.entryUnavailable"));
                 }
                 return;
             }
@@ -120,7 +124,8 @@ export class AccountLoginBinding {
             });
         } catch (error) {
             if (this.entryAttempt === attempt && this.service.currentRole) {
-                this.view.showNotice(GlobalI18n.instance.text("login.failure.enter") ?? (error instanceof Error ? error.message : "进入主城失败，请重试"));
+                this.view.showNotice(GlobalI18n.instance.text("login.failure.enter")
+                    ?? (error instanceof Error ? error.message : GlobalI18n.instance.t("login.failure.enter")));
             }
         } finally {
             if (this.entryAttempt === attempt) {
@@ -132,6 +137,8 @@ export class AccountLoginBinding {
 
     /** 将角色资料、连接进度和选服可达性分别交给页面，维护时仍允许打开选服。 */
     private paint(state: AccountState): void {
-        this.view.render({ ...state, busy: state.busy || !!this.entryAttempt }, !this.selection || !!this.selection.selected?.enabled);
+        const selected = this.selection?.selected;
+        const role = selected && state.role && (state.role.serverId || "local-1") !== selected.id ? null : state.role;
+        this.view.render({ ...state, role, busy: state.busy || !!this.entryAttempt }, !this.selection || !!selected?.enabled);
     }
 }

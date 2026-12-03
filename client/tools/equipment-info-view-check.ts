@@ -3,6 +3,9 @@
  * 引擎替身不模拟垂直Layout的最终高度，真实尺寸、换行和画面由Creator浏览器预览另行验证。
  * 不连接业务服务器、不写数据库，Model数据只用于本测试的独立内存夹具。
  */
+import { UITabGroup } from "../assets/scripts/kernel/framework/ui/UITabGroup";
+import { UIButton } from "../assets/scripts/kernel/framework/ui/UIButton";
+import { UIStateSwitch } from "../assets/scripts/kernel/framework/ui/UIStateSwitch";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
@@ -44,7 +47,10 @@ function classId(path: string): string {
 
 const viewType = classId("client/assets/scripts/features/bag/ui/EquipmentInfoView.ts.meta");
 const cellType = classId("client/assets/scripts/features/bag/ui/EquipmentAttributeCellView.ts.meta");
+const uiType = (name: string) => classId("client/assets/scripts/kernel/framework/ui/" + name + ".ts.meta");
 const classes: Record<string, any> = {
+    [uiType("UIStateSwitch")]: UIStateSwitch,
+    [uiType("UIButton")]: UIButton,
     "cc.UITransform": UITransform,
     "cc.Label": Label,
     "cc.Sprite": Sprite,
@@ -99,6 +105,11 @@ function instantiateEquipment(rows = read(prefabPath)): Node {
         }
         if (row.__type__ === "cc.Node") {
             value.parent = resolve(row._parent) || null;
+        } else if (value instanceof UIStateSwitch) {
+            value.configure(row.states.map((entry: any) => ({ state: entry.state, nodes: entry.nodes.map(resolve) })), row.initialState);
+        } else if (value instanceof UIButton) {
+            value.throttleMs = 0;
+            (value as any).onEnable();
         } else if (row.__type__ === "cc.UITransform") {
             value.setContentSize(row._contentSize.width, row._contentSize.height);
             value.setAnchorPoint(row._anchorPoint.x, row._anchorPoint.y);
@@ -289,6 +300,7 @@ async function checkSelectionRouting(): Promise<void> {
     assert.equal(db.getConfig(GlobalConfig.Item, -1)?.mode, undefined);
     const root = new Node("BagRoutingReview");
     const page = root.addComponent(BagView) as any;
+    page.tabGroup = root.addComponent(UITabGroup);
     // 此专项只驱动既有列表事件，不装配完整背包美术；显式还原onOpen已进入的生命周期状态。
     page.opened = true;
     page.closed = false;

@@ -67,24 +67,16 @@ export class TextInputView extends BaseView<TextInputOpenArgs> {
         }
         this.listening = true;
         const editNode = editBox.node;
-        const cancelNode = cancel.node;
-        const confirmNode = confirm.node;
         const document = game.canvas?.ownerDocument;
         editNode.on(EditBox.EventType.EDITING_RETURN, this.onEditingReturn, this);
-        cancelNode.on(Button.EventType.CLICK, this.close, this);
-        confirmNode.on(Button.EventType.CLICK, this.confirmInput, this);
+        this.onClick(cancel, this.close);
+        this.onClick(confirm, this.confirmInput);
         document?.addEventListener("keydown", this.onWebKeyDown, true);
         this.ownListener(() => {
             this.listening = false;
             document?.removeEventListener("keydown", this.onWebKeyDown, true);
             if (editNode.isValid) {
                 editNode.off(EditBox.EventType.EDITING_RETURN, this.onEditingReturn, this);
-            }
-            if (cancelNode.isValid) {
-                cancelNode.off(Button.EventType.CLICK, this.close, this);
-            }
-            if (confirmNode.isValid) {
-                confirmNode.off(Button.EventType.CLICK, this.confirmInput, this);
             }
         });
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node,

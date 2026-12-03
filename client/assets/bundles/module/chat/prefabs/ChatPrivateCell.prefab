@@ -52,6 +52,9 @@
       },
       {
         "__id__": 74
+      },
+      {
+        "__id__": 76
       }
     ],
     "_prefab": {
@@ -578,9 +581,7 @@
     "_isItalic": false,
     "_spacingX": 0,
     "_string": "",
-    "_font": {
-      "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
-    },
+    "_font": null,
     "_srcBlendFactor": 2,
     "__type__": "cc.Label",
     "_color": {
@@ -619,7 +620,7 @@
       "b": 13,
       "a": 255
     },
-    "_isSystemFontUsed": false,
+    "_isSystemFontUsed": true,
     "_enableShadow": false,
     "_dstBlendFactor": 4,
     "_enabled": true,
@@ -885,15 +886,12 @@
     "_horizontalAlign": 0,
     "_fontSize": 20,
     "_fontFamily": "Arial",
-    "_font": {
-      "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9",
-      "__expectedType__": "cc.TTFFont"
-    },
+    "_font": null,
     "_maxWidth": 386,
     "_lineHeight": 25,
     "_imageAtlas": null,
     "_handleTouchEvent": false,
-    "_useSystemFont": false,
+    "_useSystemFont": true,
     "_cacheMode": 0,
     "_id": "",
     "_fontColor": {
@@ -1376,9 +1374,7 @@
     "_isItalic": false,
     "_spacingX": 0,
     "_string": "",
-    "_font": {
-      "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
-    },
+    "_font": null,
     "_srcBlendFactor": 2,
     "__type__": "cc.Label",
     "_color": {
@@ -1417,7 +1413,7 @@
       "b": 13,
       "a": 255
     },
-    "_isSystemFontUsed": false,
+    "_isSystemFontUsed": true,
     "_enableShadow": false,
     "_dstBlendFactor": 4,
     "_enabled": true,
@@ -1683,15 +1679,12 @@
     "_horizontalAlign": 2,
     "_fontSize": 20,
     "_fontFamily": "Arial",
-    "_font": {
-      "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9",
-      "__expectedType__": "cc.TTFFont"
-    },
+    "_font": null,
     "_maxWidth": 386,
     "_lineHeight": 25,
     "_imageAtlas": null,
     "_handleTouchEvent": false,
-    "_useSystemFont": false,
+    "_useSystemFont": true,
     "_cacheMode": 0,
     "_id": "",
     "_fontColor": {
@@ -1714,12 +1707,6 @@
     "_enabled": true,
     "_id": "",
     "__type__": "c967aXv2fNM3qLJfUGlydTl",
-    "incoming": {
-      "__id__": 5
-    },
-    "outgoing": {
-      "__id__": 39
-    },
     "faces": [
       {
         "__id__": 9
@@ -1765,6 +1752,48 @@
     },
     "__prefab": {
       "__id__": 73
+    },
+    "messageState": {
+      "__id__": 76
     }
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "6bbbc745-fcae-4759-9135-8d3b3fef6c3b"
+  },
+  {
+    "__type__": "21d6dYoXohP5qvxJ7TfjAwp",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 1
+    },
+    "_enabled": true,
+    "_id": "",
+    "__prefab": {
+      "__id__": 75
+    },
+    "states": [
+      {
+        "__type__": "UIStateItem",
+        "state": "incoming",
+        "nodes": [
+          {
+            "__id__": 5
+          }
+        ]
+      },
+      {
+        "__type__": "UIStateItem",
+        "state": "outgoing",
+        "nodes": [
+          {
+            "__id__": 39
+          }
+        ]
+      }
+    ],
+    "initialState": "incoming"
   }
 ]

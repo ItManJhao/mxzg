@@ -1,7 +1,11 @@
 /**
  * 普通道具与英雄碎片详情专项：读取实际Prefab及同源配置，检查共享格子上下文、只读按钮和库存生命周期。
- * 不连接服务器、不修改业务资产；引擎替身只验证绑定与行为，文字换行和真实几何另由Creator预览确认。
+ * 不连接服务器、不修改业务资产；读取真实头部尺寸、文字与四角命中范围；平台渲染和触摸分发由 Creator 预览复验。
  */
+import { GlobalI18n } from "../assets/scripts/kernel/config/GlobalI18n";
+import { installUiLocale } from "./LocalizedUiFixture";
+import { UIButton } from "../assets/scripts/kernel/framework/ui/UIButton";
+import { UIStateSwitch } from "../assets/scripts/kernel/framework/ui/UIStateSwitch";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
@@ -15,6 +19,7 @@ import { UIRegistry } from "../assets/scripts/kernel/framework/ui/UIRegistry";
 import { BagModel } from "../assets/scripts/features/bag/BagModel";
 import { BagEvent } from "../assets/scripts/features/bag/utils/BagEvent";
 import { BagItemCatalog } from "../assets/scripts/features/bag/utils/BagItemCatalog";
+import { ItemDetailUtils } from "../assets/scripts/features/bag/utils/ItemDetailUtils";
 import { BagInfoView } from "../assets/scripts/features/bag/ui/BagInfoView";
 import { BagItemView } from "../assets/scripts/features/bag/ui/BagItemView";
 
@@ -43,7 +48,10 @@ function classId(path: string): string {
 const infoType = classId("client/assets/scripts/features/bag/ui/BagInfoView.ts.meta");
 const cellType = classId("client/assets/scripts/features/bag/ui/BagItemView.ts.meta");
 /** 只恢复被测Prefab实际使用的引擎组件，不额外模拟业务框架。 */
+const uiType = (name: string) => classId("client/assets/scripts/kernel/framework/ui/" + name + ".ts.meta");
 const classes: Record<string, any> = {
+    [uiType("UIStateSwitch")]: UIStateSwitch,
+    [uiType("UIButton")]: UIButton,
     "cc.UITransform": UITransform,
     "cc.Label": Label,
     "cc.RichText": RichText,
@@ -101,6 +109,11 @@ function instantiate(path: string): Node {
         }
         if (row.__type__ === "cc.Node") {
             value.parent = resolve(row._parent) || null;
+        } else if (value instanceof UIStateSwitch) {
+            value.configure(row.states.map((entry: any) => ({ state: entry.state, nodes: entry.nodes.map(resolve) })), row.initialState);
+        } else if (value instanceof UIButton) {
+            value.throttleMs = 0;
+            (value as any).onEnable();
         } else if (row.__type__ === "cc.UITransform") {
             value.setContentSize(row._contentSize.width, row._contentSize.height);
             value.setAnchorPoint(row._anchorPoint.x, row._anchorPoint.y);
@@ -425,12 +438,110 @@ async function checkInfoLifecycle(): Promise<void> {
     }
 }
 
+
+/** 在真实 Prefab 头部坐标中按引擎反向兄弟顺序命中可接收输入的按钮。 */
+function headerHitSamples(rows: any[], titleNode: any, closeNode: any, sourceNode: any): number[][] {
+    const part = (node: any, type: string) => node._components.map((ref: any) => rows[ref.__id__])
+        .find((value: any) => value.__type__ === type);
+    const rect = (node: any) => {
+        const transform = part(node, "cc.UITransform");
+        const w = transform._contentSize.width * node._lscale.x;
+        const h = transform._contentSize.height * node._lscale.y;
+        const x = node._lpos.x - transform._anchorPoint.x * w;
+        const y = node._lpos.y - transform._anchorPoint.y * h;
+        return { x, y, right: x + w, top: y + h, w, h };
+    };
+    const close = rect(closeNode), name = rect(titleNode), source = rect(sourceNode);
+    const title = part(titleNode, "cc.Label");
+    assert(close.w >= 48 && close.h >= 48 && close.right <= 195, "关闭热区完整位于面板内");
+    assert(name.right + 6 <= close.x, "标题与关闭键留独立间距");
+    assert(name.h >= 2 * title._lineHeight && title._enableWrapText && title._overflow === 2,
+        "两行名称有足够高度，超长时按框缩字");
+    assert.equal(part(closeNode, "cc.Button")._transition, 0, "按下边角不能缩小触摸目标");
+    assert.equal(part(closeNode, "cc.Button")._target.__id__, rows.indexOf(closeNode));
+    const buttons = [sourceNode, closeNode];
+    const points = [[(close.x + close.right) / 2, (close.y + close.top) / 2],
+        [close.x + 0.5, close.y + 0.5], [close.right - 0.5, close.y + 0.5],
+        [close.x + 0.5, close.top - 0.5], [close.right - 0.5, close.top - 0.5]];
+    for (const [x, y] of points) {
+        const hit = buttons.filter(node => {
+            const box = node === closeNode ? close : source;
+            return x >= box.x && x <= box.right && y >= box.y && y <= box.top;
+        });
+        assert.deepEqual(hit, [closeNode], "中心与四角不会被来源按钮截获");
+    }
+    return points;
+}
+
+/** 读取同一套真实语言包和三个详情壳体，分别验证命中几何及详情关闭回调。 */
+async function checkLocalizedHeaders(): Promise<void> {
+    const spec = UIRegistry.viewSpecOf(BagInfoView)!;
+    const host = new Node("BagDetailHitHost");
+    host.addComponent(UITransform).setContentSize(640, 1280);
+    const stop = GlobalUI.instance.setResidentHost(spec.hostId!, () => host);
+    const prefab = Object.assign(new Prefab(), { _instantiate: () => instantiate(infoPath) });
+    UIRegistry.registerView(BagInfoView, { ...spec, load: async () => prefab });
+    const paint = GlobalRes.setSprite;
+    GlobalRes.setSprite = () => {};
+    try {
+        for (const file of ["BagInfoView", "EquipmentInfoView", "SpiritInfoView"]) {
+            const rows = read(infoPath.replace("BagInfoView.prefab", file + ".prefab"));
+            const view = rows.find((row: any) => row.btnClose || row.closeButton);
+            const name = rows[rows[(view.propName ?? view.nameLabel).__id__].node.__id__];
+            const close = rows[rows[(view.btnClose ?? view.closeButton).__id__].node.__id__];
+            const source = rows[rows[(view.btnSrc ?? view.sourceButton).__id__].node.__id__];
+            const points = headerHitSamples(rows, name, close, source);
+            if (file !== "BagInfoView") {
+                continue;
+            }
+            for (const [locale, id, expected] of [["en", 905322, "Rare Light & Dark Hero Choosable Technique"],
+                ["ja", 910071, "悪霊少女·リリアンボックス(貴重)"]] as const) {
+                await installUiLocale(locale);
+                const config = ProjectConfigStore.instance;
+                const display = config.requireConfig(GlobalConfig.SpiritDisplay, 2000002);
+                const assigned = display.skills[0];
+                const spirit = BagItemCatalog.spiritDetail({ itemId: display.idx, instanceId: "locale-check",
+                    abilityId: display.abilities[0].id, skills: [{ sort: 1, skillId: assigned.skillId, level: assigned.level }] });
+                const skill = config.getConfig(GlobalConfig.HeroSkill).find(row => row.type === assigned.skillId && row.level === assigned.level)!;
+                assert.equal(spirit.skillName, GlobalI18n.instance.t(skill.lan_name));
+                assert.equal(spirit.attributeName, GlobalI18n.instance.t(2150000 + display.abilities[0].attributeId));
+                const item = config.requireConfig(GlobalConfig.Item, id);
+                const title = GlobalI18n.instance.t(item.name!);
+                assert.equal(title, expected);
+                if (locale === "en") {
+                    const localized = new ProjectConfigStore(async () => ({ rows: GlobalI18n.instance.rows() }));
+                    await localized.prepare([GlobalConfig.Language]);
+                    const sample = config.getConfig(GlobalConfig.Item).find(row => row.mode === 2)!;
+                    const detail = ItemDetailUtils.read(sample, { inventory: true }, localized);
+                    assert.equal(detail?.typeLine, "Type: Item");
+                }
+                for (const point of points) {
+                    const face = { ...BagItemCatalog.face(id, 1), title };
+                    const page = await GlobalUI.instance.open(BagInfoView, { source: "description", face });
+                    assert.equal(page.propName!.string, expected);
+                    page.btnClose!.node.emit(Button.EventType.CLICK);
+                    assert(!GlobalUI.instance.isOpen(page), "坐标 " + point.join(",") + " 对应的按钮关闭详情");
+                    assert(host.isValid, "详情关闭后保留宿主");
+                }
+            }
+        }
+    } finally {
+        GlobalUI.instance.closeById(spec.id);
+        UIRegistry.registerView(BagInfoView, spec);
+        stop();
+        host.destroy();
+        GlobalRes.setSprite = paint;
+        await installUiLocale();
+    }
+}
+
 /** 用真实配置依次执行序列化、共享格子和窗口生命周期专项。 */
 async function main(): Promise<void> {
     await ConfigFixtureUtils.installReal();
     checkSerializedBindings();
     checkSharedCell();
     await checkInfoLifecycle();
+    await checkLocalizedHeaders();
     console.log("PASS item-info-view: real Prefab fields, readonly actions, inventory/reward shard context, mode9 isolation, stable keys and late cleanup");
 }
 

@@ -2,6 +2,7 @@
  * 通用确认窗口：只展示调用方提供的标题、正文和按钮文案，确定/取消后交回一次操作意图。
  * 由GlobalUI打开完整Prefab并使用共享模态；本页不查询配置、判断业务资格或发起网络请求。
  */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { ConfirmArgs } from "../data/CommonViewData";
 import { _decorator, Button, Label, Layout, Node, Widget } from "cc";
 import { GameLocalizedLabels } from "../../../game/config/GameLocalizedLabels";
@@ -53,7 +54,7 @@ export class ConfirmView extends BaseView<ConfirmArgs> {
             () => ViewportLayoutUtils.fitVisibleRoot(this.node)));
     }
 
-    /** 校验调用方内容并绑定本次按钮，不读取语言配置或推导业务状态。 */
+    /** 使用调用方提供的操作文案，缺省按钮文字取自当前语种。 */
     public onOpen(args?: ConfirmArgs): void {
         if (!args || typeof args.title !== "string"
             || typeof args.message !== "string" || !args.message || typeof args.onConfirm !== "function"
@@ -72,8 +73,8 @@ export class ConfirmView extends BaseView<ConfirmArgs> {
         this.title.node.active = args.title.length > 0;
         this.titleBackground.active = args.title.length > 0;
         this.content.string = args.message;
-        this.confirmLabel.string = args.confirmText ?? "确定";
-        this.cancelLabel.string = args.cancelText ?? "取消";
+        this.confirmLabel.string = args.confirmText ?? GlobalI18n.instance.t("ui.confirm");
+        this.cancelLabel.string = args.cancelText ?? GlobalI18n.instance.t("ui.cancel");
         for (const label of [this.title, this.content, this.confirmLabel, this.cancelLabel]) {
             GameLocalizedLabels.font(label);
         }

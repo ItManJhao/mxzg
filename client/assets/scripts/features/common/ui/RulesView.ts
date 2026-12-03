@@ -34,10 +34,13 @@ export class RulesView extends BaseView<RulesArgs> {
     /** 右上角关闭钮，仅关闭说明窗，不向父页派发业务操作。 */
     @property(Button) private _closeButton: Button | null = null;
 
-    /** 更新外层视口；窗口比例与居中约束由 Prefab 中的组件维护。 */
+    /** 首次创建时绑定视口和关闭按钮，在位更新正文时复用。 */
     public onCreate(): void {
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node,
             () => ViewportLayoutUtils.fitVisibleRoot(this.node)));
+        if (this._closeButton) {
+            this.onClick(this._closeButton, this.close);
+        }
     }
 
     /** 应用当次文案并回到正文起始位置，关窗时解除按钮绑定。 */
@@ -49,13 +52,5 @@ export class RulesView extends BaseView<RulesArgs> {
         this._message.string = args.message;
         this._message.updateRenderData(true);
         this._scroll.scrollToTop(0);
-
-        const button = this._closeButton.node;
-        button.on(Button.EventType.CLICK, this.close, this);
-        this.ownListener(() => {
-            if (button.isValid) {
-                button.off(Button.EventType.CLICK, this.close, this);
-            }
-        });
     }
 }

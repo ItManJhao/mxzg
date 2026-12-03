@@ -2,18 +2,19 @@
  * 个人空间的二次改名窗口。读取同源改名费用和当前库存，
  * 将玩家确认的名字与支付类型交给 RoleController，昵称随服务器快照更新。
  */
-import { _decorator, Button, EditBox, Label, Node, UITransform } from "cc";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { _decorator, Button, EditBox, Node, Prefab, UITransform } from "cc";
 import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
-import { GlobalConfig } from "../../../game/config/GlobalConfig";
+import { PriceButton } from "../../common/ui/PriceButton";
 import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
-import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { PrefabLoader } from "../../../kernel/framework/assets/PrefabLoader";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { BagModel } from "../../bag/BagModel";
 import { BagEvent } from "../../bag/utils/BagEvent";
-import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
+import { UIButton } from "../../../kernel/framework/ui/UIButton";
 import type { AccountModel } from "../AccountModel";
 import { RoleController } from "../RoleController";
 import { RoleProfileEvent } from "../utils/RoleEvent";
@@ -48,12 +49,10 @@ export class RoleRenameView extends BaseView<RoleRenameArgs> {
     @property(UITransform) panel: UITransform | null = null;
     /** 二次改名的单行输入。 */
     @property(EditBox) input: EditBox | null = null;
-    /** 当前选定支付项的道具图标。 */
-    @property(Node) costIcon: Node | null = null;
-    /** 当前支付项名称及数量。 */
-    @property(Label) costLabel: Label | null = null;
-    /** 确认显示的费用并提交。 */
-    @property(Button) confirmButton: Button | null = null;
+    /** 通用费用确认按钮及旧确认按钮的固定挂点。 */
+    @property(Prefab) pricePrefab: Prefab | null = null;
+    @property(Node) priceHost: Node | null = null;
+    private price: PriceButton | null = null;
     /** 取消改名，返回个人空间。 */
     @property(Button) closeButton: Button | null = null;
     /** 当前已显示并供确认的费用，显示期随库存更新。 */
@@ -63,13 +62,11 @@ export class RoleRenameView extends BaseView<RoleRenameArgs> {
 
     /** 初始化费用和输入，绑定本次窗口的操作节点、库存更新及回包。 */
     public onOpen(args?: RoleRenameArgs): void {
-        if (!args?.model.snapshot.role || !this.panel || !this.input || !this.costIcon
-            || !this.costLabel || !this.confirmButton || !this.closeButton) {
+        if (!args?.model.snapshot.role || !this.panel || !this.input || !this.priceHost || !this.pricePrefab || !this.closeButton) {
             throw new Error("改名窗口缺少角色资料或预制体绑定");
         }
-        const confirm = this.confirmButton.node;
+        this.price ??= PrefabLoader.spawnPrefab(this.pricePrefab, this.priceHost).getComponent(PriceButton);
         const close = this.closeButton.node;
-        this.onClick(confirm, this.submit);
         this.onClick(close, this.close);
         const events = GlobalEvent.instance;
         this.ownListener(events.on(BagEvent.BagUpdate, this, this.renderCost));
@@ -108,12 +105,11 @@ export class RoleRenameView extends BaseView<RoleRenameArgs> {
             ? card
             : this.readCost("nick_change_cost", 1);
         this.cost = cost;
-        const item = ProjectConfigStore.instance.requireConfig(GlobalConfig.Item, cost.item_type);
-        const icon = BagItemCatalog.iconSource(item);
-        if (icon) {
-            GlobalRes.setSprite(this.costIcon!, icon, () => this.cost === cost);
-        }
-        this.costLabel!.string = (cost.paymentType === 2 ? "改名卡" : "钻石") + " ×" + cost.item_num;
+        const balance = cost.paymentType === 2 ? BagModel.instance.quantity(cost.item_type)
+            : this.args?.model.snapshot.role?.diamonds ?? 0;
+        this.price!.configure({ kind: "currency", itemId: cost.item_type, amount: cost.item_num,
+            affordable: balance >= cost.item_num }, () => this.submit());
+        this.price!.node.getComponent(UIButton)!.setDisabled(this.submitting);
     }
 
     /** 交付本次已展示的费用类型，最终扣除、重名和长度由服务端判断。 */
@@ -123,15 +119,15 @@ export class RoleRenameView extends BaseView<RoleRenameArgs> {
         }
         const nickname = this.input!.string.trim();
         if (!nickname) {
-            GlobalUI.instance.toast("请输入新名字");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("account.rename.prompt"));
             return;
         }
         if (nickname === this.args.model.snapshot.role?.nickname) {
-            GlobalUI.instance.toast("新名字与当前名字相同");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("account.rename.unchanged"));
             return;
         }
         this.submitting = true;
-        this.confirmButton!.interactable = false;
+        this.price!.node.getComponent(UIButton)!.setDisabled(true);
         this.args.controller.rename(nickname, this.cost.paymentType);
     }
 
@@ -141,7 +137,7 @@ export class RoleRenameView extends BaseView<RoleRenameArgs> {
             return;
         }
         this.submitting = false;
-        this.confirmButton!.interactable = true;
+        this.price!.node.getComponent(UIButton)!.setDisabled(false);
         if (success) {
             this.close();
         }

@@ -25,12 +25,7 @@ export class MailCell extends Component {
         this.envelope!.spriteFrame = this.envelopes[MailDisplayUtils.frameIndex(entry)];
         this.subject!.string = MailDisplayUtils.title(entry);
         this.age!.string = MailDisplayUtils.age(entry.createdAt);
-        this.readStatus!.string = i18n.text(entry.read ? "mail.read" : "mail.unread") ?? (entry.read ? "已读" : "未读");
-        if (i18n.locale && i18n.locale !== "zh-Hans") {
-            this.subject!.useSystemFont = true;
-            this.age!.useSystemFont = true;
-            this.readStatus!.useSystemFont = true;
-        }
+        this.readStatus!.string = i18n.t(entry.read ? "mail.read" : "mail.unread");
         this.readStatus!.color = entry.read ? new Color(26, 94, 16) : new Color(158, 28, 14);
     }
 }

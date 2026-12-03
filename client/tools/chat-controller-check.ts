@@ -2,6 +2,7 @@
  * 聊天客户端专项。使用真实 Controller、Model 和协议路由，
  * 覆盖世界频道补页、私聊范围隔离、公会范围失效和换号后的迟到结果。
  */
+import { checkSocialUi } from "./SocialUiCheck";
 import { strict as assert } from "node:assert";
 import { ChatController } from "../assets/scripts/features/chat/ChatController";
 import { ChatModel } from "../assets/scripts/features/chat/ChatModel";
@@ -253,6 +254,7 @@ async function guildScopeReplacement(fixture: Fixture): Promise<void> {
 
 /** 运行客户端场景并释放模块，全程使用测试通道。 */
 async function check(): Promise<void> {
+    await checkSocialUi();
     const fixture = new Fixture();
     try {
         await syncAndRead(fixture);

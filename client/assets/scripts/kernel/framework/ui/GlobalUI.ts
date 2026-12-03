@@ -1,6 +1,7 @@
 /**
  * 统一界面管理：协调异步加载、打开取消、返回、缓存和释放，具体业务由应用注册的页面适配器提供。
  */
+import { GlobalI18n } from "../../config/GlobalI18n";
 import { director, Director, Node, Prefab } from "cc";
 import { GlobalErrorUtils } from "../../core/GlobalErrorUtils";
 import { GlobalLog } from "../../core/GlobalLog";
@@ -1117,7 +1118,9 @@ export class GlobalUI {
         if (typeof err === "object" && err !== null) {
             GlobalUI.reportedFailures.add(err);
         }
-        const text = spec.openFailedMessage ?? "页面没有打开";
+        const language = GlobalI18n.instance;
+        const text = (spec.openFailedKey && language.text(spec.openFailedKey))
+            || spec.openFailedMessage || language.text("boot.pageFailed") || "页面没有打开";
         GlobalLog.shared.classified("FRAMEWORK", "error", "GlobalUI", text + " " + GlobalErrorUtils.messageOf(err));
         this.toast(text);
     }

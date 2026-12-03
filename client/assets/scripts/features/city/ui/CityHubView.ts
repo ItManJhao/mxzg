@@ -11,7 +11,7 @@ import type {
     MainCityEffectFileData,
     MainCityPosFileData,
 } from "../data/CityViewData";
-import { _decorator, Button, Color, EventTouch, Node, Sprite, UITransform, Vec3 } from "cc";
+import { _decorator, Button, Color, EventTouch, Label, Node, Sprite, UITransform, Vec3 } from "cc";
 import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
 import { GlobalErrorUtils } from "../../../kernel/core/GlobalErrorUtils";
 import { GlobalLog } from "../../../kernel/core/GlobalLog";
@@ -21,11 +21,13 @@ import { GameRedDotKey } from "../../common/utils/GameRedDotKey";
 import { CityMapService } from "./CityMapService";
 import { CityEffectPlayUtils } from "./CityEffectPlayUtils";
 import { CITY_CFG_BTN, CITY_CFG_EFFECT, CITY_CFG_POS, CityMapLayoutUtils } from "../utils/CityMapLayoutUtils";
-import { PrefabLoader } from "../../../kernel/framework/assets/PrefabLoader";
 import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
 const { ccclass, property } = _decorator;
 const LOCKED_COLOR = new Color(150, 150, 150, 255);
 const OPEN_COLOR = new Color(255, 255, 255, 255);
+/** 首次绑定时保存预制颜色与对应的锁态灰阶；Label 赋色会原地修改引擎内部颜色。 */
+type LockColors = { open: Color; locked: Color };
+
 const DRAG_PX = 12;
 const MAP_NODES = [
     "CityParallax",
@@ -84,9 +86,10 @@ export class CityHubView extends BaseView<CityHubOpenArgs> {
     private layout: CityMapLayout = CityMapLayoutUtils.buildCityMapLayout(null, null, null);
     /** 节点名称到本实例已绑定节点的索引，首次收集时清空后重建。 */
     private views = new Map<string, Node>();
-    /** 建筑atom配置键到已绑定Sprite的索引，用于刷新锁定颜色，不保存开放规则副本。 */
+    /** 按建筑缓存图标、铭牌和标题的两套颜色，红点由各自挂点管理。 */
     private spotViews = new Map<string, {
-        sprite: Sprite | null;
+        sprites: Sprite[];
+        title: { label: Label; fill: LockColors; outline: LockColors | null } | null;
     }>();
     /** 当前地图横向滚动位置，单位为UI像素，更新时限制在布局允许区间。 */
     private scroll = 0;
@@ -147,11 +150,18 @@ export class CityHubView extends BaseView<CityHubOpenArgs> {
         }
         this.spotViews.forEach((spot, atom) => {
             const locked = CityMapLayoutUtils.cityAtomLocked(atom, query.level(), query.openDay(), query.db());
-            if (!spot.sprite) {
-                return;
+            for (const sprite of spot.sprites) {
+                sprite.grayscale = locked;
+                sprite.color = locked ? LOCKED_COLOR : OPEN_COLOR;
             }
-            spot.sprite.grayscale = locked;
-            spot.sprite.color = locked ? LOCKED_COLOR : OPEN_COLOR;
+            if (spot.title) {
+                const { label, fill, outline } = spot.title;
+                const state = locked ? "locked" : "open";
+                label.color = fill[state];
+                if (outline) {
+                    label.outlineColor = outline[state];
+                }
+            }
         });
         this.buildingRedDots.forEach(binding => binding.refresh());
     }
@@ -283,7 +293,11 @@ export class CityHubView extends BaseView<CityHubOpenArgs> {
                 continue;
             }
             node.setScale(spot.scale, spot.scale, 1);
-            const sprite = node.getComponent(Sprite) ?? node.getChildByName("BuildingArtwork")?.getComponent(Sprite) ?? null;
+            const artwork = node.getChildByName("BuildingArtwork") ?? node;
+            const sprite = artwork.getComponent(Sprite);
+            const plate = artwork.getChildByName("NamePlate");
+            const plateSprite = plate?.getComponent(Sprite);
+            const label = plate?.getChildByName("BuildingTitle")?.getComponent(Label);
             if (sprite) {
                 sprite.sizeMode = Sprite.SizeMode.CUSTOM;
                 sprite.color = OPEN_COLOR;
@@ -291,14 +305,28 @@ export class CityHubView extends BaseView<CityHubOpenArgs> {
             if (!node.getComponent(Button)) {
                 throw new Error(node.name + " 缺少 Button");
             }
-            PrefabLoader.bindClick(node, () => {
+            this.onClick(node, () => {
                 if (this.dragged) {
                     return;
                 }
                 onAtom(spot.atom);
             });
-            this.spotViews.set(spot.atom, { sprite });
+            this.spotViews.set(spot.atom, {
+                sprites: [sprite, plateSprite].filter((part): part is Sprite => !!part),
+                title: label ? {
+                    label,
+                    fill: CityHubView.lockColors(label.color),
+                    outline: label.enableOutline ? CityHubView.lockColors(label.outlineColor) : null,
+                } : null,
+            });
         }
+    }
+
+    /** 将文字亮度换成与锁定建筑相同的灰阶和亮度，并保留原透明度。 */
+    private static lockColors(color: Color): LockColors {
+        const { r, g, b, a } = color;
+        const gray = Math.round((r * 0.299 + g * 0.587 + b * 0.114) * LOCKED_COLOR.r / 255);
+        return { open: new Color(r, g, b, a), locked: new Color(gray, gray, gray, a) };
     }
 
     /** 绑定已有主线按钮并转交宿主操作；缺少按钮或回调时拒绝初始化。 */
@@ -308,7 +336,7 @@ export class CityHubView extends BaseView<CityHubOpenArgs> {
         if (!button || !onMainline) {
             throw new Error("主城没有主线按钮");
         }
-        PrefabLoader.bindClick(button, () => {
+        this.onClick(button, () => {
             if (this.dragged) {
                 return;
             }

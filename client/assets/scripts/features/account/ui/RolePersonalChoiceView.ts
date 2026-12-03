@@ -2,6 +2,9 @@
  * 个人空间统一装饰窗。外层页签决定查询及操作，形象保留原星级内页签。
  * 装备状态读取账号快照，资格按进入的页签由角色控制器查询。
  */
+import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
+import { UITabGroup } from "../../../kernel/framework/ui/UITabGroup";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { OwnedRoleTitleData, RoleDecorationsData } from "../data/AccountControllerData";
 import type { DecorationTab, RoleImageChoice, RolePortraitChoice } from "../data/AccountUtilityData";
 import type { RoleChoiceCellData, RolePersonalChoiceArgs } from "../data/AccountViewData";
@@ -24,8 +27,6 @@ import { RoleProfileEvent } from "../utils/RoleEvent";
 
 const { ccclass, property } = _decorator;
 
-/** 对应预制体横向按钮的显示顺序。 */
-const TABS: readonly DecorationTab[] = ["head", "border", "image", "honor", "title"];
 /** 三类独立查询；头像、框和贵重标记共用同一份资格结果。 */
 type Catalog = "portraits" | "image" | "title";
 
@@ -46,10 +47,10 @@ export class RolePersonalChoiceView extends BaseView<RolePersonalChoiceArgs> {
     @property(Label) titleLabel: Label | null = null;
     /** 原可横向滑动的装饰导航。 */
     @property(ScrollView) decorationTabScroll: ScrollView | null = null;
-    /** 头像、头像框、形象、贵重标记、称号按照原顺序绑定。 */
-    @property([Button]) decorationTabs: Button[] = [];
-    /** 对应外层导航的选中图层。 */
-    @property([Node]) selectedDecorationTabs: Node[] = [];
+    /** 外层装饰页签管理点击与选中图层。 */
+    @property(UITabGroup) decorationGroup: UITabGroup | null = null;
+    /** 统一显示当前类型的列表、预览与勾选入口。 */
+    @property(UIStateSwitch) sections: UIStateSwitch | null = null;
     /** 只在形象页显示的预览和星段。 */
     @property(Node) imagePreview: Node | null = null;
     /** 形象 Spine 挂点，离开页签即释放模型。 */
@@ -58,10 +59,8 @@ export class RolePersonalChoiceView extends BaseView<RolePersonalChoiceArgs> {
     @property(Label) previewLabel: Label | null = null;
     /** 形象开放条件正文。 */
     @property(Label) previewCondition: Label | null = null;
-    /** 原四个星段与皮肤内页签。 */
-    @property([Button]) imageTabs: Button[] = [];
-    /** 对应形象内页签的选中图层。 */
-    @property([Node]) selectedTabs: Node[] = [];
+    /** 形象星段与皮肤的独立页签组。 */
+    @property(UITabGroup) imageGroup: UITabGroup | null = null;
     /** 头像和头像框共用四列列表，切换重新绑定格子。 */
     @property(SuperScroll) portraitList: SuperScroll | null = null;
     /** 形象四列列表。 */
@@ -114,8 +113,7 @@ export class RolePersonalChoiceView extends BaseView<RolePersonalChoiceArgs> {
             || !this.previewLabel || !this.previewCondition || !this.portraitList || !this.imageList
             || !this.honorList || !this.titleList || !this.honorToggle || !this.honorCheck
             || !this.stateLabel || !this.actionButton || !this.actionLabel || !this.closeButton
-            || this.imageTabs.length !== 4 || this.selectedTabs.length !== 4
-            || this.decorationTabs.length !== TABS.length || this.selectedDecorationTabs.length !== TABS.length) {
+            || !this.sections || this.imageGroup?.tabs.length !== 4 || this.decorationGroup?.tabs.length !== 5) {
             throw new Error("装饰窗缺少预制体绑定");
         }
         for (const list of [this.portraitList, this.imageList, this.honorList, this.titleList]) {
@@ -133,12 +131,14 @@ export class RolePersonalChoiceView extends BaseView<RolePersonalChoiceArgs> {
             return;
         }
         this.listening = true;
-        this.titleLabel!.string = "装饰更换";
         this.onClick(this.closeButton!, () => this.close());
         this.onClick(this.actionButton!, () => this.apply());
         this.onClick(this.honorToggle!, () => this.toggleHonor());
-        this.decorationTabs.forEach((button, index) => this.onClick(button, () => this.switchTo(TABS[index])));
-        this.imageTabs.forEach((button, index) => this.onClick(button, () => this.switchImageTab(index)));
+        const group = this.decorationGroup!;
+        this.ownListener(group.onChange(key => this.switchTo(key as DecorationTab)));
+        group.onReselect = key => this.switchTo(key as DecorationTab);
+        this.ownListener(() => { group.onReselect = undefined; });
+        this.ownListener(this.imageGroup!.onChange(key => this.switchImageTab(Number(key))));
         for (const list of [this.portraitList!, this.imageList!, this.honorList!, this.titleList!]) {
             this.bindList(list);
         }
@@ -209,13 +209,8 @@ export class RolePersonalChoiceView extends BaseView<RolePersonalChoiceArgs> {
         this.mode = mode;
         this.selected = null;
         const image = mode === "image";
-        this.imagePreview!.active = image;
-        this.imageList!.node.active = image;
-        this.portraitList!.node.active = mode === "head" || mode === "border";
-        this.honorList!.node.active = mode === "honor";
-        this.honorToggle!.node.active = mode === "honor";
-        this.titleList!.node.active = mode === "title";
-        this.selectedDecorationTabs.forEach((node, index) => node.active = TABS[index] === mode);
+        this.decorationGroup!.select(mode, false);
+        this.sections!.setState(mode);
         if (image) {
             const current = this.args!.account.snapshot.role?.basics?.imageId ?? 0;
             this.selected = current;
@@ -298,7 +293,7 @@ export class RolePersonalChoiceView extends BaseView<RolePersonalChoiceArgs> {
         if (this.mode === "head" || this.mode === "border") {
             const entry = this.portraits().find(item => item.id === data.id);
             if (!entry?.available && !entry?.canActivate) {
-                GlobalUI.instance.toast(entry?.hint ?? "装饰尚未解锁");
+                GlobalUI.instance.toast(entry?.hint ?? GlobalI18n.instance.t("account.decor.locked"));
                 return;
             }
         }
@@ -309,8 +304,8 @@ export class RolePersonalChoiceView extends BaseView<RolePersonalChoiceArgs> {
     /** 刷新当前页签和查询提示。 */
     private render(): void {
         const catalog = this.catalog();
-        this.stateLabel!.string = this.pending.has(catalog) ? "正在同步…"
-            : this.failed.has(catalog) ? "同步失败，点击页签重试" : "";
+        this.stateLabel!.string = this.pending.has(catalog) ? GlobalI18n.instance.t("account.decor.sync")
+            : this.failed.has(catalog) ? GlobalI18n.instance.t("account.decor.retry") : "";
         switch (this.mode) {
             case "head":
             case "border":
@@ -350,11 +345,11 @@ export class RolePersonalChoiceView extends BaseView<RolePersonalChoiceArgs> {
         this.selected = picked?.id ?? null;
         this.portraitList!.list.setData<RoleChoiceCellData>(choices.map(choice => ({
             tab: this.mode, id: choice.id, name: choice.name, icon: choice.icon, detail: "",
-            status: current === choice.id ? "使用中" : "", selected: this.selected === choice.id,
+            status: current === choice.id ? GlobalI18n.instance.t("account.decor.equipped") : "", selected: this.selected === choice.id,
             dim: this.decorations !== null && !choice.available && !choice.canActivate,
         })));
         const selectable = !!picked && (picked.available || picked.canActivate) && picked.id !== current;
-        this.showAction(picked?.canActivate ? "激活" : "更换", true, selectable);
+        this.showAction(picked?.canActivate ? GlobalI18n.instance.t("account.decor.activate") : GlobalI18n.instance.t("account.decor.change"), true, selectable);
     }
 
     /** 显示旧图鉴候选和当前模型，未解锁仍可浏览预览。 */
@@ -362,13 +357,13 @@ export class RolePersonalChoiceView extends BaseView<RolePersonalChoiceArgs> {
         const current = this.args!.account.snapshot.role?.basics?.imageId ?? 0;
         const picked = this.choices.find(choice => choice.id === this.selected) ?? this.choices[0];
         this.selected = picked?.id ?? null;
-        this.selectedTabs.forEach((tab, index) => tab.active = index === this.imageTab);
+        this.imageGroup!.select(String(this.imageTab), false);
         this.imageList!.list.setData<RoleChoiceCellData>(this.choices.map(choice => ({
             tab: "image", id: choice.id, name: choice.name, icon: choice.icon, star: choice.star,
-            detail: choice.star ? choice.star + "星" : "", selected: this.selected === choice.id,
+            detail: choice.star ? GlobalI18n.instance.t("account.decor.stars", choice.star) : "", selected: this.selected === choice.id,
             status: "", dim: this.images !== null && !this.images.has(choice.id),
         })));
-        this.showAction("更换", !!picked, !!this.images && this.selected !== current);
+        this.showAction(GlobalI18n.instance.t("account.decor.change"), !!picked, !!this.images && this.selected !== current);
         this.showPreview(picked);
     }
 
@@ -380,12 +375,12 @@ export class RolePersonalChoiceView extends BaseView<RolePersonalChoiceArgs> {
         this.selected = picked?.id ?? null;
         this.honorList!.list.setData<RoleChoiceCellData>(rows.map(row => ({
             tab: "honor", id: row.id, name: row.name, icon: row.icon, detail: row.bonus,
-            condition: row.progress, status: row.unlocked ? "已激活" : this.decorations ? "未激活" : "",
+            condition: row.progress, status: row.unlocked ? GlobalI18n.instance.t("account.decor.active") : this.decorations ? GlobalI18n.instance.t("account.decor.inactive") : "",
             selected: row.id === this.selected, dim: this.decorations !== null && !row.unlocked,
         })));
         this.honorCheck!.active = this.decorations?.showPeerage === true;
         this.honorToggle!.interactable = this.decorations !== null && !this.saving;
-        this.showAction("前往", !!picked && !picked.unlocked, this.decorations !== null);
+        this.showAction(GlobalI18n.instance.t("account.decor.go"), !!picked && !picked.unlocked, this.decorations !== null);
     }
 
     /** 使用权威期限展示称号当前状态及来源。 */
@@ -396,11 +391,11 @@ export class RolePersonalChoiceView extends BaseView<RolePersonalChoiceArgs> {
         this.titleList!.list.setData<RoleChoiceCellData>(choices.map(choice => ({
             tab: "title", id: choice.id, name: choice.name, icon: choice.icon, detail: choice.bonus,
             condition: choice.condition, tag: choice.tag,
-            status: choice.status === "locked" ? "未激活" : choice.availability,
+            status: choice.status === "locked" ? GlobalI18n.instance.t("account.decor.inactive") : choice.availability,
             selected: choice.id === this.selected, dim: choice.status === "locked" || choice.status === "expired",
         })));
         const showsSource = picked?.status === "locked" || picked?.status === "expired";
-        this.showAction("前往", showsSource, showsSource);
+        this.showAction(GlobalI18n.instance.t("account.decor.go"), showsSource, showsSource);
     }
 
     /** 仅在称号页可见时更新限时称号剩余时间。 */
@@ -419,7 +414,7 @@ export class RolePersonalChoiceView extends BaseView<RolePersonalChoiceArgs> {
 
     /** 显示固定形象属性和开放条件，模型只在内容改变时重建。 */
     private showPreview(choice?: RoleImageChoice): void {
-        this.previewLabel!.string = choice ? choice.bonus || "当前形象无属性加成" : "";
+        this.previewLabel!.string = choice ? choice.bonus || GlobalI18n.instance.t("account.decor.noImageStats") : "";
         this.previewCondition!.string = choice?.condition ?? "";
         if (!choice) {
             this.releaseActor();
@@ -427,7 +422,7 @@ export class RolePersonalChoiceView extends BaseView<RolePersonalChoiceArgs> {
         }
         if (this.actor?.modelId === choice.modelId) {
             if (this.actor.failed) {
-                this.previewLabel!.string = "预览资源暂缺";
+                this.previewLabel!.string = GlobalI18n.instance.t("account.decor.previewMissing");
             }
             return;
         }
@@ -437,7 +432,7 @@ export class RolePersonalChoiceView extends BaseView<RolePersonalChoiceArgs> {
         const mounted = BattleSpineService.instance.mountBattleSpine(this.previewHost!, String(choice.modelId), () => {
             if (this.actor === actor) {
                 actor.failed = true;
-                this.previewLabel!.string = "预览资源暂缺";
+                this.previewLabel!.string = GlobalI18n.instance.t("account.decor.previewMissing");
             }
         }, { seatY: 0, scale: 0.88 });
         actor.node = mounted.node;
@@ -474,7 +469,7 @@ export class RolePersonalChoiceView extends BaseView<RolePersonalChoiceArgs> {
             case "border": {
                 const picked = this.portraits().find(choice => choice.id === selected);
                 if (!picked || (!picked.available && !picked.canActivate)) {
-                    GlobalUI.instance.toast(picked?.hint ?? "装饰尚未解锁");
+                    GlobalUI.instance.toast(picked?.hint ?? GlobalI18n.instance.t("account.decor.locked"));
                     return;
                 }
                 this.saving = true;
@@ -489,17 +484,17 @@ export class RolePersonalChoiceView extends BaseView<RolePersonalChoiceArgs> {
             }
             case "image":
                 if (!this.images?.has(selected)) {
-                    GlobalUI.instance.toast("该形象尚未解锁");
+                    GlobalUI.instance.toast(GlobalI18n.instance.t("account.decor.imageLocked"));
                     return;
                 }
                 this.saving = true;
                 role.changeImage(selected);
                 break;
             case "honor":
-                GlobalUI.instance.toast("累计充值入口暂未开放");
+                GlobalUI.instance.toast(GlobalI18n.instance.t("account.decor.rechargeClosed"));
                 break;
             case "title":
-                GlobalUI.instance.toast("该称号的获取玩法暂未开放");
+                GlobalUI.instance.toast(GlobalI18n.instance.t("account.decor.titleClosed"));
                 break;
         }
         this.render();

@@ -7,7 +7,6 @@ import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
 import { ConfirmView } from "../../common/ui/ConfirmView";
-import { GameLocalizedLabels } from "../../../game/config/GameLocalizedLabels";
 
 const { ccclass, property } = _decorator;
 const SELECTED_TEXT = new Color(67, 22, 17);
@@ -46,7 +45,6 @@ export class LanguagePickerView extends BaseView<(locale: string) => void> {
             throw new Error("LanguagePickerView 缺少语种变更入口");
         }
         const i18n = GlobalI18n.instance;
-        GameLocalizedLabels.paint(this.title, "ui.language");
         this.onClick(this.closeButton!, this.close);
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node,
             () => ViewportLayoutUtils.fitVisibleRoot(this.node)));

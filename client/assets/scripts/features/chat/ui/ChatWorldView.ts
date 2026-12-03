@@ -2,6 +2,8 @@
  * 主城六频道聊天窗口。根据 ChatModel 展示当前会话，发言、历史和已读交给 ChatController。
  * Prefab 保存页签、输入栏、表情和三个裁切列表，窗口只保留草稿及好友侧栏的展示选择。
  */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { UITabGroup } from "../../../kernel/framework/ui/UITabGroup";
 import type { ChatFriendItem, ChatMessageLine, ChatWorldViewArgs } from "../data/ChatViewData";
 import { _decorator, Button, Label, Node, RichText, ScrollView, SpriteAtlas, SpriteFrame, UITransform, Vec2 } from "cc";
 import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
@@ -79,16 +81,14 @@ export class ChatWorldView extends BaseView<ChatWorldViewArgs> {
     @property([Button]) private emojiButtons: Button[] = [];
     /** 与表情按钮同序的 SpriteFrame，供 RichText 使用。 */
     @property([SpriteFrame]) private emojiFrames: SpriteFrame[] = [];
-    /** 六个频道按钮，顺序固定为全服、跨服、世界、公会、好友、系统。 */
-    @property([Button]) private tabButtons: Button[] = [];
-    /** 与频道按钮同序的浅色高亮。 */
-    @property([Node]) private tabHighlights: Node[] = [];
+    /** 频道组件持有已选页签、锁定图标和按钮监听。 */
+    @property(UITabGroup) private tabs!: UITabGroup;
     /** 非活动频道的未读锚点，与频道按钮同序。 */
     @property([Node]) private unreadAnchors: Node[] = [];
     /** 全服频道显示的本地收听开关。 */
     @property(Button) private globalToggle: Button | null = null;
-    /** 开关图标高亮层，关闭状态使用已经绑定的旧底图。 */
-    @property(Node) private globalEnabledFrame: Node | null = null;
+    /** 收听切换按钮上的简短状态说明。 */
+    @property(Node) private listeningLabel: Label | null = null;
     /** 全服关闭状态显示的短说明。 */
     @property(Node) private globalStatus: Node | null = null;
     /** 记录顶部的历史入口，列表过短时也能手动请求。 */
@@ -136,12 +136,16 @@ export class ChatWorldView extends BaseView<ChatWorldViewArgs> {
     /** 校验布局，恢复本机收听选择并打开默认频道或导航指定的私聊对象。 */
     public onOpen(args: ChatWorldViewArgs): void {
         super.onOpen(args);
+        if (this.opened) {
+            this.openScope(args);
+            return;
+        }
         if (!args.account || !this.panel || !this.rows || !this.privateRows || !this.systemRows || !this.friendRows
             || !this.inputButton || !this.draftText || !this.placeholder || !this.composer || !this.sendButton || !this.emojiToggle
-            || !this.emojiPanel || !this.globalToggle || !this.globalEnabledFrame || !this.globalStatus || !this.olderButton
+            || !this.emojiPanel || !this.globalToggle || !this.listeningLabel || !this.globalStatus || !this.olderButton
             || !this.latestButton || !this.latestText || !this.statusText || !this.joinGuildButton || !this.measureText
-            || this.messageAreas.length !== 3 || this.tabButtons.length !== CHANNELS.length
-            || this.tabHighlights.length !== CHANNELS.length || this.unreadAnchors.length !== CHANNELS.length
+            || this.messageAreas.length !== 3 || !this.tabs
+            || this.unreadAnchors.length !== CHANNELS.length
             || this.emojiButtons.length !== EMOJI_COUNT || this.emojiFrames.length !== EMOJI_COUNT) {
             throw new Error("ChatWorldView.prefab 缺少频道控件绑定");
         }
@@ -157,14 +161,25 @@ export class ChatWorldView extends BaseView<ChatWorldViewArgs> {
         });
         this.measureText.imageAtlas = this.emojiAtlas;
         this.dots = this.unreadAnchors.map(anchor => RedDotBinding.atAnchor(anchor));
+        this.refreshLocks();
         this.bindControls();
+        this.openScope(args);
+        ChatController.instance.setVisible(true);
+    }
+
+    /** 在位重开只切换到新的导航对象，沿用原窗口的列表、草稿和监听。 */
+    private openScope(args: ChatWorldViewArgs): void {
         if (args.initialPeer) {
             this.rememberPeer(args.initialPeer);
         }
-        this.channel = args.initialScope?.channel ?? "global";
+        this.tabs.select(args.initialScope?.channel ?? (args.initialPeer ? "private" : "global"), false);
+        const next = this.tabs.selectedKey as ChatChannel;
+        if (this.channel !== next) {
+            this.currentRows().list.clear();
+        }
+        this.channel = next;
         this.selectedPeer = args.initialScope?.peerRoleId ?? args.initialPeer?.roleId;
         this.syncChannel();
-        ChatController.instance.setVisible(true);
     }
 
     /** 发言门槛与输入长度从共用系统表读取，缺失的策划规则在开窗边界报错。 */
@@ -222,7 +237,13 @@ export class ChatWorldView extends BaseView<ChatWorldViewArgs> {
         this.onClick(this.emojiToggle!, this.toggleEmoji);
         this.onClick(this.globalToggle!, this.toggleGlobal);
         this.onClick(this.joinGuildButton!, this.openGuild);
-        this.tabButtons.forEach((button, index) => this.onClick(button, () => this.selectChannel(CHANNELS[index])));
+        this.ownListener(this.tabs.onChange(key => this.selectChannel(key as ChatChannel)));
+        this.tabs.onLockedClick = key => GlobalUI.instance.toast(GlobalI18n.instance.t("chat.openLevel", this.unlockLevel(key as ChatChannel)));
+        this.ownListener(() => { this.tabs.onLockedClick = undefined; });
+        this.ownListener(GlobalI18n.instance.subscribe(() => {
+            this.renderedKey = "";
+            this.render();
+        }));
         this.emojiButtons.forEach((button, index) => this.onClick(button, () => this.insertEmoji(index)));
         for (const rows of [this.rows!, this.privateRows!, this.systemRows!]) {
             this.bindScroll(rows, this.renderCell);
@@ -254,14 +275,21 @@ export class ChatWorldView extends BaseView<ChatWorldViewArgs> {
         panel.node.setScale(scale, scale, 1);
     };
 
-    /** 选择正式服页签。等级不足时保持当前页并反馈开放条件。 */
-    private selectChannel(channel: ChatChannel): void {
+    /** 频道开放等级随角色快照刷新，锁定页签不能接管当前会话。 */
+    private unlockLevel(channel: ChatChannel): number {
         const atom = CHANNEL_GATES[channel];
-        const level = atom ? ProjectConfigStore.instance.getConfig(GlobalConfig.OpenCondition, atom)?.level : undefined;
-        if (level && this.roleLevel() < level) {
-            GlobalUI.instance.toast(`角色达到${level}级后开放该频道`);
-            return;
+        return atom ? ProjectConfigStore.instance.getConfig(GlobalConfig.OpenCondition, atom)?.level ?? 0 : 0;
+    }
+
+    /** 角色可用等级变化时同步所有页签的锁定展示。 */
+    private refreshLocks(): void {
+        for (const channel of CHANNELS) {
+            this.tabs.setLocked(channel, this.roleLevel() < this.unlockLevel(channel));
         }
+    }
+
+    /** 已选页签通过唯一监听切换当前会话。 */
+    private selectChannel(channel: ChatChannel): void {
         if (this.channel !== channel) {
             this.currentRows().list.clear();
             this.channel = channel;
@@ -317,6 +345,7 @@ export class ChatWorldView extends BaseView<ChatWorldViewArgs> {
         if (!this.opened) {
             return;
         }
+        this.refreshLocks();
         if (this.channel === "private") {
             const firstPeer = this.selectedPeer ? undefined : this.visiblePeers()[0]?.roleId;
             if (firstPeer) {
@@ -380,7 +409,7 @@ export class ChatWorldView extends BaseView<ChatWorldViewArgs> {
         if (message.roleId || !NOTICE_DESTINATIONS[id] || !this.args?.onDestination) {
             return text;
         }
-        return `${text} <color=#489318><on click="openNotice" param="${id}">立即前往</on></color>`;
+        return `${text} <color=#489318><on click="openNotice" param="${id}">${GlobalI18n.instance.t("chat.go")}</on></color>`;
     }
 
     /** 链接只在仍显示该公告且目标已注册时生效。 */
@@ -435,7 +464,7 @@ export class ChatWorldView extends BaseView<ChatWorldViewArgs> {
                 this.selectedPeer = entry.roleId;
                 this.syncChannel();
             }
-        } }).catch(error => this.showOpenFailure(error, "好友窗口打开失败"));
+        } }).catch(error => this.showOpenFailure(error, GlobalI18n.instance.t("chat.openFriendFailed")));
     }
 
     /** 基于好友公开快照登记新打开的会话，真实历史仍由服务端确认。 */
@@ -503,10 +532,9 @@ export class ChatWorldView extends BaseView<ChatWorldViewArgs> {
         const global = this.channel === "global";
         const privateEmpty = this.channel === "private" && !this.selectedPeer;
         const guildClosed = this.channel === "guild" && model.available("guild") === false;
-        this.tabHighlights.forEach((node, index) => { node.active = this.channel === CHANNELS[index]; });
         this.dots.forEach((dot, index) => dot.setVisible((index !== 0 || this.globalEnabled) && model.unread(CHANNELS[index]) > 0));
         this.globalToggle!.node.active = global;
-        this.globalEnabledFrame!.active = this.globalEnabled;
+        this.listeningLabel!.string = GlobalI18n.instance.t(this.globalEnabled ? "chat.listenOn" : "chat.listenOff");
         this.globalStatus!.active = global && !this.globalEnabled;
         this.composer!.active = this.channel !== "system" && !privateEmpty && !guildClosed;
         this.joinGuildButton!.node.active = guildClosed && !!this.args?.onJoinGuild;
@@ -518,27 +546,30 @@ export class ChatWorldView extends BaseView<ChatWorldViewArgs> {
         const atTop = this.currentRows().readPosition().y < EDGE_DISTANCE;
         this.olderButton!.node.active = !!state?.hasMore && atTop && !controller.loadingOlder;
         this.latestButton!.node.active = !this.nearEnd();
-        this.latestText!.string = state?.unreadCount ? `${state.unreadCount} 条未读` : "回到最新";
+        this.latestText!.string = state?.unreadCount ? GlobalI18n.instance.t("chat.unread", state.unreadCount) : GlobalI18n.instance.t("chat.latest");
     };
 
     /** 为只读、未开放或正在读取的频道给出预制说明，正常历史只显示消息。 */
     private statusLine(loaded: boolean, guildClosed: boolean, loadingOlder: boolean): string {
         if (this.channel === "system") {
-            return "系统频道仅展示公告";
+            return GlobalI18n.instance.t("chat.systemInfo");
         }
         if (guildClosed) {
-            return "加入公会后可使用公会频道";
+            return GlobalI18n.instance.t("chat.guildInfo");
         }
         if (!this.activeScope()) {
-            return "";
+            return this.channel === "private" ? GlobalI18n.instance.t("chat.selectFriend") : "";
         }
         if (ChatModel.instance.available(this.channel) === false) {
-            return "当前频道未开放";
+            return GlobalI18n.instance.t("chat.unavailable");
         }
         if (loadingOlder) {
-            return "加载较早消息…";
+            return GlobalI18n.instance.t("chat.loadingOlder");
         }
-        return loaded ? "" : "加载聊天记录…";
+        if (!loaded) {
+            return GlobalI18n.instance.t("chat.loading");
+        }
+        return this.rendered.length ? "" : GlobalI18n.instance.t("chat.empty");
     }
 
     /** 通过原弹窗编辑文本。确定只写当前会话草稿，发送由底部按钮处理。 */
@@ -551,7 +582,7 @@ export class ChatWorldView extends BaseView<ChatWorldViewArgs> {
                     this.drafts.set(key, value);
                     this.refreshControls();
                 }
-            } }).catch(error => this.showOpenFailure(error, "输入窗口打开失败"));
+            } }).catch(error => this.showOpenFailure(error, GlobalI18n.instance.t("chat.openInputFailed")));
     };
 
     /** 已由框架报告或关窗取消的开窗不再重复提示。 */
@@ -587,7 +618,7 @@ export class ChatWorldView extends BaseView<ChatWorldViewArgs> {
         this.globalEnabled = !this.globalEnabled;
         GamePreferences.globalChat.write(this.globalEnabled);
         this.syncChannel();
-        GlobalUI.instance.toast(this.globalEnabled ? "已开启全服频道" : "已关闭全服频道");
+        GlobalUI.instance.toast(this.globalEnabled ? GlobalI18n.instance.t("chat.enabled") : GlobalI18n.instance.t("chat.disabled"));
     };
 
     /** 通过应用传入的公会入口导航，当前聊天先关闭。 */
@@ -608,20 +639,20 @@ export class ChatWorldView extends BaseView<ChatWorldViewArgs> {
             return;
         }
         if (!scope) {
-            GlobalUI.instance.toast("请先开启全服频道");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("chat.enableFirst"));
             return;
         }
         if (this.roleLevel() < this.sendLevel) {
-            GlobalUI.instance.toast(`角色达到${this.sendLevel}级后可发言`);
+            GlobalUI.instance.toast(GlobalI18n.instance.t("chat.sendLevel", this.sendLevel));
             return;
         }
         const state = ChatModel.instance.read(scope);
         if (ChatModel.instance.available(this.channel) === false || state?.canSend === false) {
-            GlobalUI.instance.toast("当前频道暂时无法发言");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("chat.cannotSend"));
             return;
         }
         if (!state) {
-            GlobalUI.instance.toast("正在加载聊天记录");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("chat.loading"));
             return;
         }
         this.hideEmoji();

@@ -1,11 +1,14 @@
 /**
  * 通用升级只读窗口：保留旧RoleUpgradeLayer的等级对比、奖励区域和下一功能预告布局。
  * 奖励标题统一为“本次获得”，同时准确覆盖正常附赠和冷恢复的基础奖励加附赠，不把整笔实际量说成升级赠送。
- * 由原奖励队列打开完整common预制体，复用BagItemView、SuperScroll与现有资源池。
+ * 由奖励队列打开，单行预览使用 RewardStrip，多行沿用原四列 SuperScroll。
  * 历史等级和到账明细由调用方提供；本窗不联网、不发奖、不读取当前资产或开放预告功能。
  */
+import { PrefabLoader } from "../../../kernel/framework/assets/PrefabLoader";
+import { RewardStrip } from "../../common/ui/RewardStrip";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { RoleUpgradeFeatureData } from "../data/RewardUtilityData";
-import { _decorator, AudioSource, Label, Node, RichText, Sprite, SpriteFrame } from "cc";
+import { _decorator, AudioSource, Label, Node, Prefab, RichText, Sprite, SpriteFrame } from "cc";
 import { AudioPreferences } from "../../../game/config/AudioPreferences";
 import { GlobalLog } from "../../../kernel/core/GlobalLog";
 import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
@@ -47,6 +50,9 @@ export class RoleUpgradeView extends BaseView<RewardArgs> {
     @property(Label) afterLevel: Label | null = null;
     /** 原物品格的四列虚拟列表；冷恢复含基础与附赠时可纵滚，Prefab限制一行视口避免遮挡预告。 */
     @property(SuperScroll) rewards: SuperScroll | null = null;
+    /** 不超过一行时使用公共预览条；多行回执保留原虚拟滚动。 */
+    @property(Prefab) compactRewardPrefab: Prefab | null = null;
+    private compactRewards: RewardStrip | null = null;
     /** 真实升级零到账时的只读说明，仍可显示前后等级。 */
     @property(Label) emptyLabel: Label | null = null;
     /** 下一功能的信息容器；没有更高候选时只隐藏信息，不改变任何入口。 */
@@ -75,7 +81,7 @@ export class RoleUpgradeView extends BaseView<RewardArgs> {
     /** 校验静态绑定，登记列表与可见区域监听；本窗口关闭后由BaseView统一解除。 */
     public onBind(): void {
         if (!this.panel || !this.beforeLevel || !this.afterLevel || !this.rewards || !this.emptyLabel
-            || !this.featureInfo || !this.featureIcon || !this.featureName || !this.featureDescription
+            || !this.compactRewardPrefab || !this.featureInfo || !this.featureIcon || !this.featureName || !this.featureDescription
             || !this.featureCondition || !this.rewardAudio) {
             throw new Error("升级窗口静态绑定缺失");
         }
@@ -109,8 +115,17 @@ export class RoleUpgradeView extends BaseView<RewardArgs> {
         this.panel!.active = false;
         this.beforeLevel!.string = String(levels.beforeLevel);
         this.afterLevel!.string = String(levels.afterLevel);
-        this.rewards!.list.setData(rows);
-        this.rewards!.toStart();
+        const compact = rows.length > 0 && rows.length <= 4;
+        this.rewards!.node.active = rows.length > 4;
+        if (compact) {
+            const node = PrefabLoader.spawnPrefab(this.compactRewardPrefab!, this.panel!);
+            node.setPosition(this.rewards!.node.position);
+            this.compactRewards = node.getComponent(RewardStrip)!;
+            this.compactRewards.configure(rows, row => this.onSelect(row));
+        } else if (rows.length > 4) {
+            this.rewards!.list.setData(rows);
+            this.rewards!.toStart();
+        }
         this.emptyLabel!.node.active = rows.length === 0;
         const feature = this.nextFeature(levels.afterLevel);
         this.showFeature(feature);
@@ -135,9 +150,9 @@ export class RoleUpgradeView extends BaseView<RewardArgs> {
         if (!feature) {
             return;
         }
-        this.featureName!.string = feature.name ?? "功能名称缺失";
-        this.featureDescription!.string = feature.description ?? "功能说明缺失";
-        this.featureCondition!.string = feature.condition ?? "开放条件缺失";
+        this.featureName!.string = feature.name ?? GlobalI18n.instance.t("reward.noFeatureName");
+        this.featureDescription!.string = feature.description ?? GlobalI18n.instance.t("reward.noFeatureDescription");
+        this.featureCondition!.string = feature.condition ?? GlobalI18n.instance.t("reward.noFeatureCondition");
     }
 
     /** 准备原获得音和功能图，音效遵循设备设置，关页后不恢复主体或播放。 */
@@ -200,7 +215,7 @@ export class RoleUpgradeView extends BaseView<RewardArgs> {
         }
         void GlobalUI.instance.openChild(this, BagInfoView, {
             source: "description",
-            face: { ...BagItemCatalog.face(row.itemId, row.quantity), typeLine: "本次获得：" + row.quantity },
+            face: { ...BagItemCatalog.face(row.itemId, row.quantity), typeLine: GlobalI18n.instance.t("reward.quantity", row.quantity) },
         }).catch(() => { /* 打开失败与取消由GlobalUI统一反馈。 */ });
     }
 
@@ -210,6 +225,10 @@ export class RoleUpgradeView extends BaseView<RewardArgs> {
         this.preparation++;
         this.rows = [];
         this.signature = "";
+        if (this.compactRewards?.node?.isValid) {
+            this.compactRewards.node.destroy();
+        }
+        this.compactRewards = null;
         this.args = undefined;
         try {
             if (this.rewardAudio?.isValid) {

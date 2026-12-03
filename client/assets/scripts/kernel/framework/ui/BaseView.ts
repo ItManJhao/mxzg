@@ -5,6 +5,7 @@
 import { _decorator, Button, Component, Node, UITransform } from "cc";
 import { GlobalLog } from "../../core/GlobalLog";
 import { ViewCloseUtils } from "./ViewCloseUtils";
+import { UIButton } from "./UIButton";
 import type { IViewBinding } from "./UIRegistry";
 import { EventScope } from "../EventScope";
 import { GlobalEvent, type EventPayloads } from "../GlobalEvent";
@@ -43,12 +44,7 @@ export class BaseView<TArgs = unknown> extends Component {
   /** 监听按钮点击，关窗时只从仍有效的节点解除本页回调。 */
   protected onClick(target: Button | Node, action: () => void): void {
     const node = target instanceof Node ? target : target.node;
-    node.on(Button.EventType.CLICK, action, this);
-    this.ownListener(() => {
-      if (node.isValid) {
-        node.off(Button.EventType.CLICK, action, this);
-      }
-    });
+    this.ownListener(UIButton.bind(node, action, this));
   }
 
   /** 登记当前显示期的全局事件，由窗口生命周期统一退订。 */
@@ -117,7 +113,7 @@ export class BaseView<TArgs = unknown> extends Component {
    * 返回值只解除本项登记，不执行清理；子窗关闭或归属转移后可提前释放父页引用。
    */
   public onViewClose(cleanup: () => void): () => void {
-    if (!this.shown || this.disposed || this.unbound) {
+    if (!this.eventScope || !this.shown || this.disposed || this.unbound) {
       cleanup();
       return () => {};
     }
@@ -239,7 +235,7 @@ export class BaseView<TArgs = unknown> extends Component {
 
   /** 关闭一次当前页面；业务关闭钩子失败时仍清理全局目标事件和其他订阅。 */
   runClose(): void {
-    if (!this.shown) return;
+    if (!this.eventScope || !this.shown) return;
     this.shown = false;
     try { this.binding?.close(); }
     finally {
@@ -260,7 +256,7 @@ export class BaseView<TArgs = unknown> extends Component {
 
   /** 释放界面；任一关闭钩子失败时仍执行后续解绑、销毁和监听清理。 */
   runDispose(): void {
-    if (this.disposed) return;
+    if (!this.eventScope || this.disposed) return;
     try {
       try { this.runClose(); }
       finally {

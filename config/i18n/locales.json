@@ -1,19 +1,52 @@
 {
   "format": 1,
-  "fallback": ["en", "zh-Hans"],
-  "fullOnlyAppPrefixes": ["common.", "commonUi.", "showcase."],
-  "v2SourceDirectories": [],
+  "fallback": [
+    "en",
+    "zh-Hans"
+  ],
+  "fullOnlyAppPrefixes": [
+    "common.",
+    "commonUi.",
+    "showcase.",
+    "account.",
+    "bag.",
+    "city.",
+    "reward.",
+    "chat.",
+    "friend.",
+    "mail.",
+    "gm."
+  ],
+  "v2SourceDirectories": [
+    "features/common/ui",
+    "features/account/ui",
+    "features/city/ui",
+    "features/home/ui",
+    "features/bag",
+    "features/reward",
+    "features/gm/ui",
+    "features/mail/ui",
+    "features/chat/ui",
+    "features/friend/ui"
+  ],
   "v2SourceFiles": [
     "kernel/framework/ui/UIButton.ts",
     "kernel/framework/ui/UITabGroup.ts",
     "kernel/framework/ui/CountdownLabel.ts",
     "kernel/framework/ui/UIStateSwitch.ts",
-    "features/common/ui/CommonDialogShell.ts",
-    "features/common/ui/CurrencyBar.ts",
-    "features/common/ui/PriceButton.ts",
-    "features/common/ui/RewardStrip.ts",
     "features/common/utils/LocalizedNumberUtils.ts",
-    "features/gm/ui/ComponentShowcaseView.ts"
+    "game/app/HomeFeatureNavigation.ts",
+    "game/config/CityNavigationUtils.ts",
+    "features/city/utils/CityMapLayoutUtils.ts",
+    "features/account/utils/RolePersonalChoiceUtils.ts",
+    "features/account/AccountController.ts",
+    "features/account/RoleController.ts",
+    "features/chat/ChatController.ts",
+    "features/friend/FriendController.ts",
+    "features/gm/GmController.ts",
+    "features/gm/GmPreviewMenu.ts",
+    "features/mail/utils/MailDisplayUtils.ts",
+    "game/app/BootChrome.ts"
   ],
   "locales": [
     {
@@ -21,16 +54,28 @@
       "languageId": 1,
       "column": "value",
       "label": "简体中文",
-      "aliases": ["zh", "zh-CN", "zh-SG"],
-      "font": { "useSystemFont": false }
+      "aliases": [
+        "zh",
+        "zh-CN",
+        "zh-SG"
+      ],
+      "font": {
+        "useSystemFont": false
+      }
     },
     {
       "locale": "zh-Hant",
       "languageId": 2,
       "column": "cn_trad",
       "label": "繁體中文",
-      "aliases": ["zh-TW", "zh-HK", "zh-MO"],
-      "font": { "useSystemFont": true }
+      "aliases": [
+        "zh-TW",
+        "zh-HK",
+        "zh-MO"
+      ],
+      "font": {
+        "useSystemFont": true
+      }
     },
     {
       "locale": "en",
@@ -38,7 +83,9 @@
       "column": "en",
       "label": "English",
       "aliases": [],
-      "font": { "useSystemFont": true }
+      "font": {
+        "useSystemFont": true
+      }
     },
     {
       "locale": "ja",
@@ -46,7 +93,9 @@
       "column": "jpn",
       "label": "日本語",
       "aliases": [],
-      "font": { "useSystemFont": true }
+      "font": {
+        "useSystemFont": true
+      }
     }
   ]
 }

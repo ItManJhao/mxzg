@@ -2,6 +2,7 @@
  * 背包协议控制器，接收统一快照并交给 BagModel 提交库存，通知背包和详情页刷新。
  * 精英碎片合成由这里提交，成功回执交给通用奖励队列，库存始终由快照更新。
  */
+import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import { GlobalLog } from "../../kernel/core/GlobalLog";
 import { BaseController } from "../../kernel/framework/BaseController";
 import { GlobalEvent } from "../../kernel/framework/GlobalEvent";
@@ -57,7 +58,7 @@ export class BagController extends BaseController {
     /** 发送玩家选定的碎片和合成次数，回包与本次选择一致时才交给奖励窗。 */
     public composeHeroPieces(itemId: number, quantity: number): void {
         if (!this.operations || !this.isInitialized) {
-            GlobalUI.instance.toast("该碎片合成暂未开放");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("bag.noShardCombine"));
             return;
         }
         this.operations.send(this, Protocol.HERO_FRAGMENT_COMBINE, { itemId, quantity }, this.onComposeFailed, data => {
@@ -71,8 +72,8 @@ export class BagController extends BaseController {
     /** 合成失败时显示服务端原因，断线时提示玩家等待背包同步。 */
     private onComposeFailed(error: unknown): void {
         const message = error instanceof SocketFailure && error.interrupted
-            ? "合成结果待同步，恢复连接后请查看背包"
-            : error instanceof Error ? error.message : "碎片合成请求失败";
+            ? GlobalI18n.instance.t("bag.composePending")
+            : error instanceof Error ? error.message : GlobalI18n.instance.t("bag.composeFailed");
         GlobalUI.instance.toast(message);
     }
 

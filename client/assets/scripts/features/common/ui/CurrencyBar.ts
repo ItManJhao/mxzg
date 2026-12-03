@@ -54,14 +54,14 @@ export class CurrencyBar extends Component {
     protected onDisable(): void {
         this.stopAccount?.();
         this.stopAccount = undefined;
-        for (const stop of this.stops.splice(0)) {
+        for (const stop of this.stops?.splice(0) ?? []) {
             stop();
         }
     }
 
     protected onDestroy(): void {
         this.onDisable();
-        for (const icon of this.icons) {
+        for (const icon of this.icons ?? []) {
             GlobalRes.setSprite(icon?.node ?? null, null);
         }
         this.account = undefined;

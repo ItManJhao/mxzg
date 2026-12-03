@@ -59,6 +59,9 @@
       },
       {
         "__id__": 101
+      },
+      {
+        "__id__": 107
       }
     ],
     "_prefab": {
@@ -555,6 +558,9 @@
       },
       {
         "__id__": 27
+      },
+      {
+        "__id__": 109
       }
     ],
     "_prefab": {
@@ -2480,5 +2486,48 @@
       "x": 0.5,
       "y": 0.5
     }
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 1
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 108
+    },
+    "throttleMs": 0,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "7bc48564cad242878b7cb0"
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 23
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 110
+    },
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "d5b10cc1f04c4f35bb2ba8"
   }
 ]

@@ -1,5 +1,6 @@
 /** 主城、角色详情与选服回归：验证资料入口、区服列表交互、全局反馈和关闭清理。 */
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
+import { installUiLocale } from "./LocalizedUiFixture";
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 
@@ -29,6 +30,7 @@ import { SkillAuditUtils } from "../assets/scripts/features/battle/utils/SkillAu
 import { ProjectConfigStore } from "../assets/scripts/game/config/ProjectConfigStore";
 import { ConfigUnavailable } from "../assets/scripts/kernel/config/GlobalConfigStore";
 import { GlobalConfig } from "../assets/scripts/game/config/GlobalConfig";
+import { GlobalI18n } from "../assets/scripts/kernel/config/GlobalI18n";
 
 class CityFixture extends CityHubView {
   closedCount = 0; disposedCount = 0; refreshCount = 0;
@@ -232,6 +234,55 @@ function checkRoleProfileGmGesture(): void {
     profile.runDispose();
     controller.dispose();
   }
+}
+
+/** 核对设置按钮内边距及资料页文字与原图上框线的可用区。 */
+async function checkProfileCaptions(): Promise<void> {
+  const read = (name: string) => JSON.parse(readFileSync("client/assets/bundles/module/role/prefabs/" + name + ".prefab", "utf8"));
+  const node = (rows: any[], name: string) => rows.find(row => row.__type__ === "cc.Node" && row._name === name);
+  const parts = (rows: any[], owner: any) => owner._components.map(({ __id__ }: { __id__: number }) => rows[__id__]);
+  const label = (rows: any[], name: string, wrap = false) => {
+    const owner = node(rows, name);
+    const components = parts(rows, owner);
+    const transform = components.find(c => c.__type__ === "cc.UITransform");
+    const text = components.find(c => c.__type__ === "cc.Label");
+    const localized = components.find(c => c.langKey);
+    assert.equal(text._overflow, 2, name + " 保持超长缩字");
+    assert.equal(text._enableWrapText, wrap);
+    if (wrap) {
+      assert(transform._contentSize.height >= 2 * text._lineHeight, name + " 可容纳两行");
+    }
+    assert.equal(localized?.shrink, true, name + " 绑定会继续沿用超长缩字");
+    return { owner, width: transform._contentSize.width, key: localized.langKey as string };
+  };
+
+  const profile = read("RoleProfileView");
+  for (const name of ["lbl_image", "lbl_title", "lbl_setting"]) {
+    assert(label(profile, name).width <= 64, name + " 预留丝带两端的斜边");
+  }
+  const featured = label(profile, "lbl_hero_list_title", true);
+  assert(featured.owner._lpos.x === 0 && featured.width <= 86, "英雄展示标题留在两侧装饰线之间");
+  const level = label(profile, "lbl_role_level_title");
+  const levelNumber = node(profile, "lbl_role_level");
+  assert(level.owner._lpos.x - level.width / 2 >= -198, "等级标题离开数值框左线");
+  assert(level.owner._lpos.x + level.width / 2 <= levelNumber._lpos.x - 27, "等级标题与数字使用独立文字区");
+
+  const settings = read("RoleSettingsView");
+  const redeem = label(settings, "RedeemCodeCaption");
+  const logout = label(settings, "LogoutTitle");
+  for (const caption of [redeem, logout]) {
+    const parent = settings[caption.owner._parent.__id__];
+    const width = parts(settings, parent).find(c => c.__type__ === "cc.UITransform")._contentSize.width;
+    assert((width - caption.width) / 2 - Math.abs(caption.owner._lpos.x) >= 14, parent._name + " 两侧文字留白");
+  }
+  for (const [locale, expected] of [["zh-Hans", "礼包兑换"], ["zh-Hant", "禮包兌換"], ["en", "Redeem"], ["ja", "ギフトコード"]]) {
+    await installUiLocale(locale);
+    assert.equal(GlobalI18n.instance.t(redeem.key), expected);
+    for (const key of [level.key, featured.key, logout.key]) {
+      assert(GlobalI18n.instance.text(key), locale + " 缺少 " + key);
+    }
+  }
+  await installUiLocale();
 }
 
 /** 两种入口共用全局反馈；技能条目由真实配置和精确等级证据生成，迟到失败不能覆盖其他窗口。 */
@@ -565,6 +616,7 @@ async function main() {
   await ConfigFixtureUtils.installReal();
   await checkGlobalFeedback();
   checkRoleProfileGmGesture();
+  await checkProfileCaptions();
   const { home, city, chrome, profile, settings } = fixture();
   // 验证正常经验、升级清零、满级及缺失数据，避免沿用上一角色比例。
   chrome.setExperience(66,120); assert.equal(chrome.experienceFill!.fillRange,0.55);
@@ -576,6 +628,8 @@ async function main() {
   let logouts = 0;
   const unbind = home.bind({ openFeature: () => {} });
   home.runOpen();
+  home.runOpen();
+  assert.equal((home as any).childNodes.length, 2, "主城重复打开只挂载一张地图与一套顶底栏");
   home.render({ busy: false, error: "", role: { id: "role-id", nickname: "玩家甲", level: 7, gold: 0, diamonds: 123 } });
   await new Promise(resolve => setTimeout(resolve, 0));
   assert.equal(chrome.identity, "玩家甲");

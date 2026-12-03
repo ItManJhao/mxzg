@@ -2,34 +2,6 @@
   "purpose": "人工真实预览证据；SHA256 绑定实际 Prefab，修改后必须重新核对，结构检查不自动签署视觉或 Inspector。",
   "evidenceDirectory": "client/temp/prefab-acceptance-20261102（本机临时截图，不随 Git 交付）",
   "entries": {
-    "client/assets/bundles/module/bag/prefabs/BagInfoView.prefab": {
-      "sha256": "695a86268302959121af6048793a8bf647dc1c671980cbf553e45b103be1c9bb",
-      "date": "2026-11-14",
-      "status": "实际预览通过",
-      "scope": "仅本批设备选项393×852、浏览器1280×720的Creator本机预览：普通道具条件按钮、随机/指定碎片、英雄材料缺正文、长文滚动、无操作留白、只读产物副标题与双窗返回；追加RichText后实测两种礼包逐项换行/橙色、长文首尾、随机碎片及关闭注销。均用独立H2/WS真实库存；不沿用旧多尺寸签收，不代表真机或发布包。详见docs/validation/item-shard-review-20261114.json。",
-      "inspector": "未操作Creator原生窗口或Inspector；不代签负责人Inspector。"
-    },
-    "client/assets/bundles/module/bag/prefabs/BagTabView.prefab": {
-      "sha256": "5bf4e566f5c88604b8e69e8e84d8623369cf4345441a0f5478910989e3be4f29",
-      "date": "2026-11-23",
-      "status": "结构检查通过但视觉待验收",
-      "scope": "共用红点预制体，专用位置由原尺寸和偏移的布局锚点承载。",
-      "inspector": "未操作Creator Inspector"
-    },
-    "client/assets/bundles/module/bag/prefabs/BagView.prefab": {
-      "sha256": "21def30c18e1cdd10d702bd57eb0671106991affbafe241d7c08285ad0824bfe",
-      "date": "2026-11-11",
-      "status": "实际预览通过",
-      "scope": "393x852及360x720独立库存四分类与独立精灵详情实际点击、每类数量3；20逻辑格与20节点（数据少于可见容量）。关闭重开数据保持，不签本轮实例复用/TTL；未保存有效背包截图。 证据docs/validation/virtual-list-resource-review-20261111.json；仅本轮实际范围，不代表新发布包或全机型。",
-      "inspector": "未操作Creator或Inspector；本机浏览器连接独立内存测试服复验。"
-    },
-    "client/assets/bundles/module/bag/prefabs/EquipmentInfoView.prefab": {
-      "sha256": "6ba0b170a55f6ff8450ea4c189a15c2792d5b3eb406fbb41ab53a3ebffe364e0",
-      "date": "2026-11-19",
-      "status": "实际预览通过",
-      "scope": "Creator 独立 H2 HeroInfoView 已穿银制利剑原详情可打开，展示名称、评分、属性、更换和卸下。更换正确进入同部位候选，单件卸下退回背包。背包入口和各品质/套装投影复验使用专项。",
-      "inspector": "Creator 浏览器和绑定检查，验收范围限本机独立测试服。"
-    },
     "client/assets/bundles/module/battle/prefabs/BattleDetailCell.prefab": {
       "sha256": "b11753a2d55f18fc69ad11d58acb9239078172542799ca393b281a2a85ae79b5",
       "date": "2026-11-09",
@@ -93,40 +65,12 @@
       "scope": "Creator iPhone 14 Pro 隔离服实际通关第 7 关，胜利窗关闭后核对三项每分钟新旧收益和底栏。",
       "inspector": "浏览器预览复验正常挑战与结算；先前任务入口的单独验收见 supersededEntries。"
     },
-    "client/assets/bundles/module/bootstrap/prefabs/LoadingLayer.prefab": {
-      "sha256": "aa7e7d4d239c76cec2df2c7bf9836b671f0387c131c97889d4e1beb2c4bc9096",
-      "date": "2026-11-02",
-      "status": "结构检查通过但视觉待验收",
-      "scope": "真实 Creator 原始壳层三尺寸巡检；未注入玩家数据。尚未完成所属页面的动态内容、滚动与遮罩交互验收；不能据此认定玩法完成。",
-      "inspector": "待负责人逐项确认"
-    },
-    "client/assets/bundles/module/common/prefabs/BagItemView.prefab": {
-      "sha256": "9bea2a44a683aa2a55dd51e4d4d21e2cb818afddfe3a2e743bb9e03f853d3ba8",
-      "date": "2026-11-23",
-      "status": "结构检查通过但视觉待验收",
-      "scope": "共用红点预制体，专用位置由原尺寸和偏移的布局锚点承载。",
-      "inspector": "未操作Creator Inspector"
-    },
-    "client/assets/bundles/module/reward/prefabs/HeroRewardView.prefab": {
-      "sha256": "e1897ac1076e19b2ff4bf510be9b747ec4fea8a3227fca983db2da96e242cf60",
-      "date": "2026-11-17",
-      "status": "实际预览通过",
-      "scope": "Creator以15关真实回执获得唯一10105007五星实例；保存后的两路原Spine PMA修复已用同一回执只读重放确认，无黑三角或过亮白片，未再次发奖。技能子窗打开、关父窗联动清理及3个专属runtimePack释放已验。仅该五星样本，4星/低星保留专项，不代签发布/真机。 证据：docs/validation/chapter-stage10-20-preview-20261117.json。",
-      "inspector": "未操作Creator原生Inspector；仅上述限定实际预览。"
-    },
     "client/assets/bundles/module/common/prefabs/RedDot.prefab": {
       "sha256": "c7353f7603f283f1cd07b19f9021a9ecc39db01f1a74a6f405aff504c3f5873e",
       "date": "2026-11-23",
       "status": "结构检查通过但视觉待验收",
       "scope": "公共模板沿用原底栏红点图片、尺寸及相对位置，实际挂载画面待复验。",
       "inspector": "本轮未操作 Creator Inspector。"
-    },
-    "client/assets/bundles/module/reward/prefabs/RewardView.prefab": {
-      "sha256": "b754406613abb438e56cb2b97e4919705f9c3c700fc84e50bea83e4bec7daf53",
-      "date": "2026-11-19",
-      "status": "实际预览通过",
-      "scope": "Creator 独立测试服实测三秒开场和点击跳过、高星揭示、三行十格和再次召唤。全部头像在三行中显示，连续点不同英雄只开一窗，关窗后可继续点击。新手赠礼仍通过通用获得窗。",
-      "inspector": "Creator 浏览器和绑定检查，验收范围限本机独立测试服。"
     },
     "client/assets/bundles/module/dungeon/prefabs/DungeonHallCardView.prefab": {
       "sha256": "0847ba9dcd9a39f537656d9e5450ca0796205b0f18047581c730d4420fd852b7",
@@ -141,13 +85,6 @@
       "status": "实际预览通过",
       "scope": "按日服对齐创建页的名称框、徽章、宣言和价格按钮；宣言标题居中，正文与提示避开装饰线和编辑图标。",
       "inspector": "Creator 393×852 独立角色实测两处弹窗、预填宣言、取消与确认回填，创建后名称、宣言同步，实际扣 100 钻。"
-    },
-    "client/assets/bundles/module/common/prefabs/TextInputView.prefab": {
-      "sha256": "2cff2cd32e038344c3274a8be0439cd8863613afc572ed2a150a0d1dd785c5b6",
-      "date": "2026-11-24",
-      "status": "实际预览通过",
-      "scope": "三处公会文本共享日服式顶部输入窗，使用项目内圆角贴图与共享模态；窗外不提交也不关闭。",
-      "inspector": "Creator 393×852 Web 预览核实真实输入、回车、按钮和长度；未覆盖真机软键盘。"
     },
     "client/assets/bundles/module/guild/prefabs/GuildShopView.prefab": {
       "sha256": "b13295fb4cbbb09984159e3acad1ceb59baff304f6128d5e3ab3d2b8553ae3bd",
@@ -289,47 +226,12 @@
       "scope": "Creator 本机竖屏实测高级与基础公示、推荐阵容、祈愿条件及关闭返回。验收限召唤说明入口及现有五类公示页签结构。",
       "inspector": "Creator 浏览器和绑定检查，验收范围限本机独立测试服。"
     },
-    "client/assets/bundles/module/home/prefabs/CityChromeView.prefab": {
-      "sha256": "11f6925f4d32be5c0fa2feca2326bb0969267027d7e907f1ca4956d9f071bb03",
-      "date": "2026-11-30",
-      "status": "实际预览通过",
-      "scope": "Creator 393×852 竖屏复验活动日主城公会战图标及编队时段倒计时。点击从主城进入地图，休赛时图标隐藏。",
-      "inspector": "Creator 浏览器隔离服，范围限主城公会战活动入口。"
-    },
     "client/assets/bundles/module/home/prefabs/HomeView.prefab": {
       "sha256": "a519a0b81a21c0ccdd0c7a0f0a2366dacef2316f34326726abcc24f9d4be978f",
       "date": "2026-11-14",
       "status": "实际预览通过",
       "scope": "仅本轮Creator浏览器竖屏预览（设备选项393×852、浏览器1280×720）。移除旧Notice，导航与全局反馈正常，资料页与GM打开不依赖旧主城提示层。 详见docs/validation/gm-toast-review-20261114.json；不代表真机或新发布包。",
       "inspector": "未操作Creator原生窗口；非负责人Inspector签收。"
-    },
-    "client/assets/bundles/module/role/prefabs/RolePersonalChoiceView.prefab": {
-      "sha256": "18eaad2220fbf219a9bb2a6f91ef86fd1bc12f7edcde5452f1496a1abbee648e",
-      "date": "2026-11-20",
-      "status": "实际预览通过",
-      "scope": "Creator 本机 393×852 竖屏。五页签在同一窗切换、头像更换、框激活后佩戴、图鉴预览及更换、贵重标记进度及开关、称号美术与条件。详见 docs/role-data-contract.md。",
-      "inspector": "脚本绑定及 Creator 浏览器检查，范围为本机独立测试环境。"
-    },
-    "client/assets/bundles/module/role/prefabs/RoleRenameView.prefab": {
-      "sha256": "7f19d8f1f9d6270b90ac7314694162ea555fe048068403fdd40722e7bd4bb2fc",
-      "date": "2026-11-20",
-      "status": "实际预览通过",
-      "scope": "Creator 本机 393×852 竖屏。输入新名、优先消耗改名卡、后续支付 888 钻石、顶栏与资料更新及重登恢复。详见 docs/role-data-contract.md。",
-      "inspector": "脚本绑定及 Creator 浏览器检查，范围为本机独立测试环境。"
-    },
-    "client/assets/bundles/module/login/prefabs/ServerPickerView.prefab": {
-      "sha256": "b2ee4532f7c8c0683fb48de8d9fa93899b0bf59893f2dca59c8030d50ef46b05",
-      "date": "2026-11-11",
-      "status": "结构检查通过但视觉待验收",
-      "scope": "本批共享模态、Widget布局或完整英雄页面重构，已校验绑定与原资源UUID；正在Creator本机复验，不沿用旧视觉签收。",
-      "inspector": "未操作Creator Inspector"
-    },
-    "client/assets/bundles/module/login/prefabs/UpdateLayer.prefab": {
-      "sha256": "add1a68a395546d8f0c224c16753c4e2b8491e6061d4de941c19e0da850fed70",
-      "date": "2026-11-02",
-      "status": "结构检查通过但视觉待验收",
-      "scope": "真实 Creator 原始壳层三尺寸巡检；未注入玩家数据。尚未完成所属页面的动态内容、滚动与遮罩交互验收；不能据此认定玩法完成。",
-      "inspector": "待负责人逐项确认"
     },
     "client/assets/bundles/module/market/prefabs/MarketBuyView.prefab": {
       "sha256": "b45ee8892f2162a78084e149d9c441f6cbfe3d9df0e11906601e30127577045c",
@@ -365,13 +267,6 @@
       "status": "实际预览通过",
       "scope": "任务条件保留原配置的绿色高亮，奖励图和数值在左、领取按钮及公共红点在右。",
       "inspector": "Creator 393×852 独立浏览器检查 VIP0 两列四卡、四个领取红点、20 钻奖励文字和真实领取后的进度。"
-    },
-    "client/assets/bundles/module/common/prefabs/RulesView.prefab": {
-      "sha256": "b9f2ee1d8e89b6066955cba3cea26745701b66400f10a701f09c154484efe662",
-      "date": "2026-11-24",
-      "status": "实际预览通过",
-      "scope": "Creator 预览核对日常副本打开原版样式说明窗，三条说明换行完整、背景模态和右上角关闭返回正常。",
-      "inspector": "验证范围为日常副本短文及 393×852 竖屏；不代签其他说明窗内容或长文实画。"
     },
     "client/assets/bundles/module/dungeon/prefabs/GoldDungeonStageCell.prefab": {
       "sha256": "4942bf91eaa8a4dc8532c1c71a11baebc33604c21c3416a172544dc5944c6205",
@@ -1853,6 +1748,186 @@
         "status": "实际预览通过",
         "scope": "隐藏挡在左下英雄推荐上方的重复主线图标；主线入口仍由底栏战斗按钮提供，地图、特效和其他建筑位置不变。",
         "inspector": "Creator 竖屏核对重复图标不再显示，实际点击底栏战斗打开主线并返回。地图手势仍通过专项检查。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/bag/prefabs/BagInfoView.prefab",
+      "supersededOn": "2026-12-03",
+      "reason": "Batch 1 变更了本页的多语言或公共控件绑定，旧画面保留历史签收，现版本待 Creator 复验。",
+      "record": {
+        "sha256": "695a86268302959121af6048793a8bf647dc1c671980cbf553e45b103be1c9bb",
+        "date": "2026-11-14",
+        "status": "实际预览通过",
+        "scope": "仅本批设备选项393×852、浏览器1280×720的Creator本机预览：普通道具条件按钮、随机/指定碎片、英雄材料缺正文、长文滚动、无操作留白、只读产物副标题与双窗返回；追加RichText后实测两种礼包逐项换行/橙色、长文首尾、随机碎片及关闭注销。均用独立H2/WS真实库存；不沿用旧多尺寸签收，不代表真机或发布包。详见docs/validation/item-shard-review-20261114.json。",
+        "inspector": "未操作Creator原生窗口或Inspector；不代签负责人Inspector。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/bag/prefabs/BagTabView.prefab",
+      "supersededOn": "2026-12-03",
+      "reason": "Batch 1 变更了本页的多语言或公共控件绑定，旧画面保留历史签收，现版本待 Creator 复验。",
+      "record": {
+        "sha256": "5bf4e566f5c88604b8e69e8e84d8623369cf4345441a0f5478910989e3be4f29",
+        "date": "2026-11-23",
+        "status": "结构检查通过但视觉待验收",
+        "scope": "共用红点预制体，专用位置由原尺寸和偏移的布局锚点承载。",
+        "inspector": "未操作Creator Inspector"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/bag/prefabs/BagView.prefab",
+      "supersededOn": "2026-12-03",
+      "reason": "Batch 1 变更了本页的多语言或公共控件绑定，旧画面保留历史签收，现版本待 Creator 复验。",
+      "record": {
+        "sha256": "21def30c18e1cdd10d702bd57eb0671106991affbafe241d7c08285ad0824bfe",
+        "date": "2026-11-11",
+        "status": "实际预览通过",
+        "scope": "393x852及360x720独立库存四分类与独立精灵详情实际点击、每类数量3；20逻辑格与20节点（数据少于可见容量）。关闭重开数据保持，不签本轮实例复用/TTL；未保存有效背包截图。 证据docs/validation/virtual-list-resource-review-20261111.json；仅本轮实际范围，不代表新发布包或全机型。",
+        "inspector": "未操作Creator或Inspector；本机浏览器连接独立内存测试服复验。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/bag/prefabs/EquipmentInfoView.prefab",
+      "supersededOn": "2026-12-03",
+      "reason": "Batch 1 变更了本页的多语言或公共控件绑定，旧画面保留历史签收，现版本待 Creator 复验。",
+      "record": {
+        "sha256": "6ba0b170a55f6ff8450ea4c189a15c2792d5b3eb406fbb41ab53a3ebffe364e0",
+        "date": "2026-11-19",
+        "status": "实际预览通过",
+        "scope": "Creator 独立 H2 HeroInfoView 已穿银制利剑原详情可打开，展示名称、评分、属性、更换和卸下。更换正确进入同部位候选，单件卸下退回背包。背包入口和各品质/套装投影复验使用专项。",
+        "inspector": "Creator 浏览器和绑定检查，验收范围限本机独立测试服。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/bootstrap/prefabs/LoadingLayer.prefab",
+      "supersededOn": "2026-12-03",
+      "reason": "Batch 1 变更了本页的多语言或公共控件绑定，旧画面保留历史签收，现版本待 Creator 复验。",
+      "record": {
+        "sha256": "aa7e7d4d239c76cec2df2c7bf9836b671f0387c131c97889d4e1beb2c4bc9096",
+        "date": "2026-11-02",
+        "status": "结构检查通过但视觉待验收",
+        "scope": "真实 Creator 原始壳层三尺寸巡检；未注入玩家数据。尚未完成所属页面的动态内容、滚动与遮罩交互验收；不能据此认定玩法完成。",
+        "inspector": "待负责人逐项确认"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/common/prefabs/BagItemView.prefab",
+      "supersededOn": "2026-12-03",
+      "reason": "Batch 1 变更了本页的多语言或公共控件绑定，旧画面保留历史签收，现版本待 Creator 复验。",
+      "record": {
+        "sha256": "9bea2a44a683aa2a55dd51e4d4d21e2cb818afddfe3a2e743bb9e03f853d3ba8",
+        "date": "2026-11-23",
+        "status": "结构检查通过但视觉待验收",
+        "scope": "共用红点预制体，专用位置由原尺寸和偏移的布局锚点承载。",
+        "inspector": "未操作Creator Inspector"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/common/prefabs/RulesView.prefab",
+      "supersededOn": "2026-12-03",
+      "reason": "Batch 1 变更了本页的多语言或公共控件绑定，旧画面保留历史签收，现版本待 Creator 复验。",
+      "record": {
+        "sha256": "b9f2ee1d8e89b6066955cba3cea26745701b66400f10a701f09c154484efe662",
+        "date": "2026-11-24",
+        "status": "实际预览通过",
+        "scope": "Creator 预览核对日常副本打开原版样式说明窗，三条说明换行完整、背景模态和右上角关闭返回正常。",
+        "inspector": "验证范围为日常副本短文及 393×852 竖屏；不代签其他说明窗内容或长文实画。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/common/prefabs/TextInputView.prefab",
+      "supersededOn": "2026-12-03",
+      "reason": "Batch 1 变更了本页的多语言或公共控件绑定，旧画面保留历史签收，现版本待 Creator 复验。",
+      "record": {
+        "sha256": "2cff2cd32e038344c3274a8be0439cd8863613afc572ed2a150a0d1dd785c5b6",
+        "date": "2026-11-24",
+        "status": "实际预览通过",
+        "scope": "三处公会文本共享日服式顶部输入窗，使用项目内圆角贴图与共享模态；窗外不提交也不关闭。",
+        "inspector": "Creator 393×852 Web 预览核实真实输入、回车、按钮和长度；未覆盖真机软键盘。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/home/prefabs/CityChromeView.prefab",
+      "supersededOn": "2026-12-03",
+      "reason": "Batch 1 变更了本页的多语言或公共控件绑定，旧画面保留历史签收，现版本待 Creator 复验。",
+      "record": {
+        "sha256": "11f6925f4d32be5c0fa2feca2326bb0969267027d7e907f1ca4956d9f071bb03",
+        "date": "2026-11-30",
+        "status": "实际预览通过",
+        "scope": "Creator 393×852 竖屏复验活动日主城公会战图标及编队时段倒计时。点击从主城进入地图，休赛时图标隐藏。",
+        "inspector": "Creator 浏览器隔离服，范围限主城公会战活动入口。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/login/prefabs/ServerPickerView.prefab",
+      "supersededOn": "2026-12-03",
+      "reason": "Batch 1 变更了本页的多语言或公共控件绑定，旧画面保留历史签收，现版本待 Creator 复验。",
+      "record": {
+        "sha256": "b2ee4532f7c8c0683fb48de8d9fa93899b0bf59893f2dca59c8030d50ef46b05",
+        "date": "2026-11-11",
+        "status": "结构检查通过但视觉待验收",
+        "scope": "本批共享模态、Widget布局或完整英雄页面重构，已校验绑定与原资源UUID；正在Creator本机复验，不沿用旧视觉签收。",
+        "inspector": "未操作Creator Inspector"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/login/prefabs/UpdateLayer.prefab",
+      "supersededOn": "2026-12-03",
+      "reason": "Batch 1 变更了本页的多语言或公共控件绑定，旧画面保留历史签收，现版本待 Creator 复验。",
+      "record": {
+        "sha256": "add1a68a395546d8f0c224c16753c4e2b8491e6061d4de941c19e0da850fed70",
+        "date": "2026-11-02",
+        "status": "结构检查通过但视觉待验收",
+        "scope": "真实 Creator 原始壳层三尺寸巡检；未注入玩家数据。尚未完成所属页面的动态内容、滚动与遮罩交互验收；不能据此认定玩法完成。",
+        "inspector": "待负责人逐项确认"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/reward/prefabs/HeroRewardView.prefab",
+      "supersededOn": "2026-12-03",
+      "reason": "Batch 1 变更了本页的多语言或公共控件绑定，旧画面保留历史签收，现版本待 Creator 复验。",
+      "record": {
+        "sha256": "e1897ac1076e19b2ff4bf510be9b747ec4fea8a3227fca983db2da96e242cf60",
+        "date": "2026-11-17",
+        "status": "实际预览通过",
+        "scope": "Creator以15关真实回执获得唯一10105007五星实例；保存后的两路原Spine PMA修复已用同一回执只读重放确认，无黑三角或过亮白片，未再次发奖。技能子窗打开、关父窗联动清理及3个专属runtimePack释放已验。仅该五星样本，4星/低星保留专项，不代签发布/真机。 证据：docs/validation/chapter-stage10-20-preview-20261117.json。",
+        "inspector": "未操作Creator原生Inspector；仅上述限定实际预览。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/reward/prefabs/RewardView.prefab",
+      "supersededOn": "2026-12-03",
+      "reason": "Batch 1 变更了本页的多语言或公共控件绑定，旧画面保留历史签收，现版本待 Creator 复验。",
+      "record": {
+        "sha256": "b754406613abb438e56cb2b97e4919705f9c3c700fc84e50bea83e4bec7daf53",
+        "date": "2026-11-19",
+        "status": "实际预览通过",
+        "scope": "Creator 独立测试服实测三秒开场和点击跳过、高星揭示、三行十格和再次召唤。全部头像在三行中显示，连续点不同英雄只开一窗，关窗后可继续点击。新手赠礼仍通过通用获得窗。",
+        "inspector": "Creator 浏览器和绑定检查，验收范围限本机独立测试服。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/role/prefabs/RolePersonalChoiceView.prefab",
+      "supersededOn": "2026-12-03",
+      "reason": "Batch 1 变更了本页的多语言或公共控件绑定，旧画面保留历史签收，现版本待 Creator 复验。",
+      "record": {
+        "sha256": "18eaad2220fbf219a9bb2a6f91ef86fd1bc12f7edcde5452f1496a1abbee648e",
+        "date": "2026-11-20",
+        "status": "实际预览通过",
+        "scope": "Creator 本机 393×852 竖屏。五页签在同一窗切换、头像更换、框激活后佩戴、图鉴预览及更换、贵重标记进度及开关、称号美术与条件。详见 docs/role-data-contract.md。",
+        "inspector": "脚本绑定及 Creator 浏览器检查，范围为本机独立测试环境。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/role/prefabs/RoleRenameView.prefab",
+      "supersededOn": "2026-12-03",
+      "reason": "Batch 1 变更了本页的多语言或公共控件绑定，旧画面保留历史签收，现版本待 Creator 复验。",
+      "record": {
+        "sha256": "7f19d8f1f9d6270b90ac7314694162ea555fe048068403fdd40722e7bd4bb2fc",
+        "date": "2026-11-20",
+        "status": "实际预览通过",
+        "scope": "Creator 本机 393×852 竖屏。输入新名、优先消耗改名卡、后续支付 888 钻石、顶栏与资料更新及重登恢复。详见 docs/role-data-contract.md。",
+        "inspector": "脚本绑定及 Creator 浏览器检查，范围为本机独立测试环境。"
       }
     }
   ]

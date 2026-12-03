@@ -2,6 +2,7 @@
  * 通用发奖反馈状态：保存当前会话的展示队列、编号去重和已同步资产版本。
  * RewardController 提交回执，RewardBinding 记录展示进度。实时通知和历史恢复共用编号去重。
  */
+import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import { GlobalEvent } from "../../kernel/framework/GlobalEvent";
 import { BaseModel } from "../../kernel/framework/BaseModel";
 import type { RewardNotice, RewardPhase, RewardProgress } from "./data/RewardNoticeData";
@@ -118,7 +119,7 @@ export class RewardModel extends BaseModel {
     public failDisplay(receiptId: string, message: string): void {
         this.requireActive(receiptId);
         this.activeReceiptId = null;
-        this.failureMessage = message || "奖励反馈展示失败";
+        this.failureMessage = message || GlobalI18n.instance.t("reward.failed");
         this.incrementVersion();
     }
 

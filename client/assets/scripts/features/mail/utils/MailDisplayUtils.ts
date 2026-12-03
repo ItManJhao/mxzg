@@ -31,19 +31,14 @@ export class MailDisplayUtils {
         }
         const seconds = Math.max(0, now - createdAt);
         if (seconds >= 86400) {
-            return this.elapsed("mail.age.days", Math.floor(seconds / 86400), "天前");
+            return GlobalI18n.instance.t("mail.age.days", Math.floor(seconds / 86400));
         }
         if (seconds >= 3600) {
-            return this.elapsed("mail.age.hours", Math.floor(seconds / 3600), "小时前");
+            return GlobalI18n.instance.t("mail.age.hours", Math.floor(seconds / 3600));
         }
         if (seconds >= 60) {
-            return this.elapsed("mail.age.minutes", Math.floor(seconds / 60), "分钟前");
+            return GlobalI18n.instance.t("mail.age.minutes", Math.floor(seconds / 60));
         }
-        return this.elapsed("mail.age.seconds", seconds, "秒前");
-    }
-
-    private static elapsed(key: string, value: number, fallback: string): string {
-        const i18n = GlobalI18n.instance;
-        return i18n.text(key) === undefined ? value + fallback : i18n.t(key, value);
+        return GlobalI18n.instance.t("mail.age.seconds", seconds);
     }
 }

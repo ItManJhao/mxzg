@@ -2,6 +2,7 @@
  * 主城页面适配器。主城打开时绑定功能入口并订阅唯一账号 Model，退出页面时解除绑定。
  * 地图和底栏的功能入口共用应用注入的导航。
  */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { AccountState } from "../../account/data/AccountModelData";
 import type { IHomeView } from "../data/HomeViewData";
 import type { AccountModel } from "../../account/AccountModel";
@@ -74,6 +75,6 @@ export class HomePageBinding {
         if (this.navigation?.open(id)) {
             return;
         }
-        this.view.showNotice(id === "city" ? "" : "该模块暂停，待登录和背包完善后按原项目重做");
+        this.view.showNotice(id === "city" ? "" : GlobalI18n.instance.t("city.paused"));
     }
 }

@@ -104,6 +104,7 @@ declare module "cc" {
   }
 
   export class Label extends Component {
+    static readonly Overflow: typeof Overflow;
     string: string;
     fontSize: number;
     lineHeight: number;

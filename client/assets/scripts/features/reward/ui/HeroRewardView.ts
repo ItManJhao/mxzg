@@ -3,6 +3,7 @@
  * 由唯一奖励队列按原回执逐个展示，4/5星先播原揭幕帧再将英雄淡入；本窗不召唤、不发奖或修改名册。
  * 等级、星级和强化阶段只读冻结的真实发奖实例，关闭统一释放音效、骨骼及迟到资源，通知原队列一次。
  */
+import { I18nSprite } from "../../../kernel/framework/ui/I18nSprite";
 import type { HeroSkillFaceData } from "../../hero/data/HeroUtilityData";
 import type { HeroRewardArgs } from "../data/RewardViewData";
 import { _decorator, AudioSource, Button, Label, Node, Sprite, SpriteFrame, UIOpacity } from "cc";
@@ -72,6 +73,8 @@ export class HeroRewardView extends BaseView<HeroRewardArgs> {
     @property(Button) confirm: Button | null = null;
     /** 标题光效与单次彩带沿通用获得资源，静态位置由Prefab保存。 */
     @property(Sprite) titleEffect: Sprite | null = null;
+    /** 同一个标题节点保存四语帧组地址，原播放时钟逐帧绘制。 */
+    @property(I18nSprite) titleArt: I18nSprite | null = null;
     /** 原通用获得彩带只播一次，关闭或资源迟到不重新开始。 */
     @property(Sprite) confetti: Sprite | null = null;
     /** 本窗唯一获得音源，关页停止且解除clip引用。 */
@@ -103,25 +106,12 @@ export class HeroRewardView extends BaseView<HeroRewardArgs> {
             || !this.introduction || !this.heroEffect || !this.heroLight || !this.heroName || !this.heroDescription || !this.element
             || this.stars.length !== 5 || this.skillIcons.length !== 4 || this.skillButtons.length !== 4
             || !this.lowStar || !this.lowIcon || !this.lowName || !this.confirm
-            || !this.titleEffect || !this.confetti || !this.rewardAudio) {
+            || !this.titleArt || !this.titleEffect || !this.confetti || !this.rewardAudio) {
             throw new Error("英雄获得窗口静态绑定缺失");
         }
-        const confirmNode = this.confirm.node;
-        confirmNode.on(Button.EventType.CLICK, this.close, this);
-        this.ownListener(() => {
-            if (confirmNode.isValid) {
-                confirmNode.off(Button.EventType.CLICK, this.close, this);
-            }
-        });
+        this.onClick(this.confirm, this.close);
         this.skillButtons.forEach((button, slot) => {
-            const show = () => this.showSkill(slot);
-            const node = button.node;
-            node.on(Button.EventType.CLICK, show);
-            this.ownListener(() => {
-                if (node.isValid) {
-                    node.off(Button.EventType.CLICK, show);
-                }
-            });
+            this.onClick(button, () => this.showSkill(slot));
         });
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node,
             () => ViewportLayoutUtils.fitVisibleRoot(this.node)));
@@ -192,14 +182,15 @@ export class HeroRewardView extends BaseView<HeroRewardArgs> {
             ["reward", "reward-effect2_" + color + "-", 10],
             ["reward", "reward-effect_" + color + "-xun-", 6],
         ] as const : [["reward", "", 0], ["reward", "", 0]] as const;
-        const sequences = [
-            ...paths,
-            ["reward", "item-reward_effect-", 10],
-            ["common", "item-reward-effect-2_effect-bomb-", 11],
-        ] as const;
+        const sequence = (bundle: string, prefix: string, count: number) =>
+            Promise.all(Array.from({ length: count }, (_, index) =>
+                GlobalRes.getSpriteFrame(this.node, GameAssetPathUtils.ui(bundle, prefix + index))));
         const [frames, clip, element, icons, portrait] = await Promise.all([
-            Promise.all(sequences.map(([bundle, prefix, count]) => Promise.all(Array.from({ length: count }, (_, index) =>
-                GlobalRes.getSpriteFrame(this.node, GameAssetPathUtils.ui(bundle, prefix + index)))))),
+            Promise.all([
+                ...paths.map(([bundle, prefix, count]) => sequence(bundle, prefix, count)),
+                this.titleArt!.loadFrames(),
+                sequence("common", "item-reward-effect-2_effect-bomb-", 11),
+            ]),
             resources.loadPath("audio/" + (hero.star === 5 ? "summon5" : hero.star === 4 ? "summon4" : "summonlist"), "AudioClip"),
             GlobalRes.getSpriteFrame(this.node, GameAssetPathUtils.ui("hero", "hero-icon_elem-"
                 + template.elem)),

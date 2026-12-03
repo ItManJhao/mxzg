@@ -61,6 +61,9 @@
       },
       {
         "__id__": 64
+      },
+      {
+        "__id__": 66
       }
     ],
     "_prefab": {
@@ -830,9 +833,7 @@
     "_isItalic": false,
     "_spacingX": 0,
     "_string": "",
-    "_font": {
-      "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
-    },
+    "_font": null,
     "_srcBlendFactor": 2,
     "__type__": "cc.Label",
     "_color": {
@@ -871,7 +872,7 @@
       "b": 13,
       "a": 255
     },
-    "_isSystemFontUsed": false,
+    "_isSystemFontUsed": true,
     "_enableShadow": false,
     "_dstBlendFactor": 4,
     "_enabled": true,
@@ -991,9 +992,7 @@
     "_isItalic": false,
     "_spacingX": 0,
     "_string": "",
-    "_font": {
-      "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
-    },
+    "_font": null,
     "_srcBlendFactor": 2,
     "__type__": "cc.Label",
     "_color": {
@@ -1032,7 +1031,7 @@
       "b": 13,
       "a": 255
     },
-    "_isSystemFontUsed": false,
+    "_isSystemFontUsed": true,
     "_enableShadow": false,
     "_dstBlendFactor": 4,
     "_enabled": true,
@@ -1362,6 +1361,9 @@
       },
       {
         "__id__": 62
+      },
+      {
+        "__id__": 68
       }
     ],
     "_prefab": {
@@ -1572,5 +1574,51 @@
     "__prefab": {
       "__id__": 63
     }
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "38aad668-c80a-48d2-b32c-17036fe1a942"
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 1
+    },
+    "_enabled": true,
+    "_id": "",
+    "__prefab": {
+      "__id__": 65
+    },
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "d97484bc-6d8f-47d3-a28b-1cada762c6ab"
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 55
+    },
+    "_enabled": true,
+    "_id": "",
+    "__prefab": {
+      "__id__": 67
+    },
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null
   }
 ]

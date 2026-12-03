@@ -3,6 +3,9 @@
  * Prefab 保存静态布局；页面关闭清理目标事件和按钮，模块库存独立存活。
  * 短期缓存实例由GlobalUI限时、限量保留；重开重新读取Model，静态资源不随实例淘汰。
  */
+import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
+import { UITabGroup } from "../../../kernel/framework/ui/UITabGroup";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { BagOpenArgs } from "../data/BagViewData";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
@@ -43,7 +46,7 @@ const { ccclass, property } = _decorator;
 /** 背包数据与选中态展示；通用 SuperContent 负责列表布局。 */
 @UIRegistry.view({
     id: "bag",
-    openFailedMessage: "背包没有打开",
+    openFailedKey: "bag.openFailed",
     prefab: "bundles/module/bag/prefabs/BagView",
     layer: UILayer.Page,
     cache: true,
@@ -57,6 +60,11 @@ export class BagView extends BaseView<BagOpenArgs> {
     /** Prefab 绑定的 SuperScroll，负责格子复用与滚动；缺失时拒绝打开。 */
     @property(SuperScroll)
     bagScroll: SuperScroll | null = null;
+
+    /** 动态页签由公共组件独占点击，关闭时释放变化订阅。 */
+    @property(UITabGroup) tabGroup: UITabGroup | null = null;
+    /** 空分类保留可点击空槽，同时显示当前语种的空态。 */
+    @property(UIStateSwitch) categoryState: UIStateSwitch | null = null;
 
     /** 页签实例的父节点，由 Prefab 绑定。 */
     @property(Node)
@@ -126,7 +134,15 @@ export class BagView extends BaseView<BagOpenArgs> {
     private onSyncStateChanged(): void {
         if (!this.closed) {
             this.writeTalk();
+            this.refreshCategoryState();
         }
+    }
+
+    /** 同步完成后才显示空分类提示，断线或切换角色时收起。 */
+    private refreshCategoryState(): void {
+        const state = BagModel.instance.snapshot;
+        const ready = state.status === "ready" && (this.tab !== "spirit" || state.spiritSynced);
+        this.categoryState!.setState(this.emptyTab && ready ? "empty" : "items");
     }
 
     /** 每次打开重新登记库存与碎片红点监听，无参数仍默认道具分类。 */
@@ -252,6 +268,12 @@ export class BagView extends BaseView<BagOpenArgs> {
             return;
         }
         this.listBound = true;
+        this.ownListener(this.tabGroup!.onChange(key => {
+            this.tab = key as BagTabKind;
+            this.resetScroll = true;
+            this.refreshGrid();
+        }));
+        this.ownListener(GlobalI18n.instance.subscribe(() => this.refreshGrid()));
         this.bindScroll(this.bagScroll, this.onRender, this.onSelect);
         this.ownListener(() => {
             this.listBound = false;
@@ -276,10 +298,10 @@ export class BagView extends BaseView<BagOpenArgs> {
         if (!this.talk) return;
         this.talk.node.active = true;
         const state = BagModel.instance.snapshot;
-        this.talk.string = state.status === "idle" ? "背包尚未同步"
-            : this.tab === "spirit" && !state.spiritSynced ? "精灵库存尚未同步"
+        this.talk.string = state.status === "idle" ? GlobalI18n.instance.t("bag.unsynced")
+            : this.tab === "spirit" && !state.spiritSynced ? GlobalI18n.instance.t("bag.spiritsUnsynced")
             : state.items.length || state.timedItems.length || state.spiritItems.length
-                ? ProjectConfigStore.instance.getConfig(GlobalConfig.Language, 5788)?.value || "欢迎光临～" : "背包为空";
+                ? ProjectConfigStore.instance.getConfig(GlobalConfig.Language, 5788)?.value || GlobalI18n.instance.t("bag.welcome") : GlobalI18n.instance.t("bag.empty");
     }
 
     /** 根据分类生成页签，碎片页签接入公共红点，点击只切换展示。 */
@@ -291,23 +313,20 @@ export class BagView extends BaseView<BagOpenArgs> {
             const node = PrefabLoader.spawnPrefab(this.tabPrefab, this.tabContent);
             const tab = node.getComponent(BagTabView);
             if (!tab) {
-                GlobalLog.shared.classified("MODULE", "warn", "Bag", "BagTabButton 上没有 BagTabView");
-                continue;
+                throw new Error("BagTabButton 上没有 BagTabView");
             }
             node.setPosition(64 + i * 120, -24, 0);
             this.adoptLayer(node, this.tabContent.layer || Layers.Enum.UI_2D);
-            tab.setTab(spec.title, spec.id === this.tab, () => {
-                if (this.closed) return;
-                if (this.tab !== spec.id) this.resetScroll = true;
-                this.tab = spec.id;
-                this.refreshGrid();
-            });
+            tab.setTitle(spec.titleKey);
             if (spec.id === "shard") {
                 this.pieceDotAnchor = tab.pieceDotAnchor;
                 this.bindPieceDot();
             }
             this.tabs.push(tab);
         }
+        this.tabGroup!.configure(this.tabs.map((tab, index) => ({
+            key: BAG_TABS[index].id, button: tab.button,
+        })), this.tab);
     }
 
     /** 把碎片汇总红点绑定到当前显示期，关页时销毁并退订。 */
@@ -325,12 +344,14 @@ export class BagView extends BaseView<BagOpenArgs> {
     /** 读取 Model 绘制页签与格子，处理选中失效及滚动复位；详情独立监听库存变化。 */
     private paint(): void {
         this.writeTalk();
+        this.tabGroup!.select(this.tab, false);
         for (let i = 0; i < this.tabs.length; i++) {
             this.tabs[i].setSelected(BAG_TABS[i].id === this.tab);
         }
         const list = this.bagScroll!.list;
         const rows = this.visibleItems();
         this.emptyTab = rows.length === 0;
+        this.refreshCategoryState();
         const picked = rows.find(item => item.key === this.pickedId);
         this.nextExpiry = rows.reduce((next, item) => Math.min(next, item.expiresAtSeconds ?? Infinity), Infinity);
         if (!picked) {
@@ -371,8 +392,8 @@ export class BagView extends BaseView<BagOpenArgs> {
         if (!item) {
             if (!rows.length) {
                 const state = BagModel.instance.snapshot;
-                GlobalUI.instance.toast(state.status !== "ready" ? "背包尚未同步"
-                    : this.tab === "spirit" && !state.spiritSynced ? "精灵库存尚未同步" : BagUtils.emptyToast());
+                GlobalUI.instance.toast(state.status !== "ready" ? GlobalI18n.instance.t("bag.unsynced")
+                    : this.tab === "spirit" && !state.spiritSynced ? GlobalI18n.instance.t("bag.spiritsUnsynced") : BagUtils.emptyToast());
             }
             return;
         }

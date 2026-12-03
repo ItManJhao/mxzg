@@ -6,10 +6,10 @@ export const BAG_TABS: {
     /** 配置投影使用的分类键。 */
     id: BagTabKind;
     /** 分类的显示标题。 */
-    title: string;
+    titleKey: string;
 }[] = [
-    { id: "equip", title: "装备" },
-    { id: "item", title: "道具" },
-    { id: "shard", title: "碎片" },
-    { id: "spirit", title: "精灵" },
+    { id: "equip", titleKey: "bag.tab.equip" },
+    { id: "item", titleKey: "bag.tab.item" },
+    { id: "shard", titleKey: "bag.tab.shard" },
+    { id: "spirit", titleKey: "bag.tab.spirit" },
 ];

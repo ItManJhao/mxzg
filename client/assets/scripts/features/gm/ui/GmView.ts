@@ -2,6 +2,9 @@
  * 开发 GM 总入口：从完整 Prefab 打开资产发放、技能与阵容试战、角色与时间窗口。
  * 子窗复用应用提供的唯一控制器，模态由 GlobalUI 共享；关窗取消迟到的子窗加载。
  */
+import { EventScope } from "../../../kernel/framework/EventScope";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { UIButton } from "../../../kernel/framework/ui/UIButton";
 import {_decorator, Button, Label} from "cc";
 import {GlobalErrorUtils} from "../../../kernel/core/GlobalErrorUtils";
 import {BaseView} from "../../../kernel/framework/ui/BaseView";
@@ -52,27 +55,27 @@ export class GmView extends BaseView<GmOpenArgs> {
     private openingChild = false;
     private showcaseEnabled = false;
     /** 本次打开登记的事件清理函数。 */
-    private stops: Array<() => void> = [];
+    private readonly bindings = new EventScope("GmView");
 
     /** 绑定各类入口并查询真实开关；布局和比例由 Prefab、Widget 与 ViewportScale 保存。 */
     onOpen(args: GmOpenArgs): void {
-        this.releaseBindings();
+        this.bindings.clear();
         this.args = args;
         this.closed = false;
         this.openingChild = false;
         this.showcaseEnabled = false;
-        this.owner!.string = "当前角色：" + args.nickname + "\n" + args.roleId;
-        this.message!.string = "正在检查服务端 GM 开关…";
+        this.owner!.string = GlobalI18n.instance.t("gm.owner", args.nickname) + "\n" + args.roleId;
+        this.message!.string = GlobalI18n.instance.t("gm.checking");
         ViewportLayoutUtils.fitVisibleRoot(this.node);
-        this.bindButton(this.heroButton!, () => void this.openGrant("hero"));
-        this.bindButton(this.itemButton!, () => void this.openGrant("item"));
-        this.bindButton(this.skillButton!, () => void this.openSkill());
-        this.bindButton(this.battleButton!, () => void this.openBattle());
-        this.bindButton(this.toolsButton!, () => void this.openTools());
+        this.bindings.add(UIButton.bind(this.heroButton!.node, () => void this.openGrant("hero")));
+        this.bindings.add(UIButton.bind(this.itemButton!.node, () => void this.openGrant("item")));
+        this.bindings.add(UIButton.bind(this.skillButton!.node, () => void this.openSkill()));
+        this.bindings.add(UIButton.bind(this.battleButton!.node, () => void this.openBattle()));
+        this.bindings.add(UIButton.bind(this.toolsButton!.node, () => void this.openTools()));
         if (this.showcaseButton) {
-            this.bindButton(this.showcaseButton, () => void this.openShowcase());
+            this.bindings.add(UIButton.bind(this.showcaseButton.node, () => void this.openShowcase()));
         }
-        this.bindButton(this.closeButton!, () => this.close());
+        this.bindings.add(UIButton.bind(this.closeButton!.node, () => this.close()));
         this.refreshButtons();
         void this.readStatus(args);
     }
@@ -106,13 +109,13 @@ export class GmView extends BaseView<GmOpenArgs> {
                 this.showcaseEnabled = enabled && !!args.showcaseAccount;
                 this.refreshButtons();
                 this.message!.string = enabled
-                    ? "仅用于当前测试角色。选择功能进入对应 GM 窗口。"
-                    : "服务端 GM 已关闭，发放不可用；只读测试仍可打开。";
+                    ? GlobalI18n.instance.t("gm.menuReady")
+                    : GlobalI18n.instance.t("gm.menuDisabled");
             }
         } catch (error) {
             if (!this.closed && this.args === args) {
-                this.message!.string = "服务端 GM 状态暂不可用，请重新打开检查。";
-                GlobalUI.instance.toast("GM 状态检查失败：" + GlobalErrorUtils.messageOf(error));
+                this.message!.string = GlobalI18n.instance.t("gm.retryStatus");
+                GlobalUI.instance.toast(GlobalI18n.instance.t("gm.statusFailed", GlobalErrorUtils.messageOf(error)));
             }
         }
     }
@@ -171,7 +174,7 @@ export class GmView extends BaseView<GmOpenArgs> {
         } catch (error) {
             if (!this.closed && this.args === args && !GlobalUI.isOpenCancelled(error)
                 && !GlobalUI.isFailureReported(error)) {
-                GlobalUI.instance.toast("技能测试没有打开：" + GlobalErrorUtils.messageOf(error));
+                GlobalUI.instance.toast(GlobalI18n.instance.t("gm.skillFailed", GlobalErrorUtils.messageOf(error)));
             }
         } finally {
             this.finishChildOpening(args);
@@ -220,32 +223,14 @@ export class GmView extends BaseView<GmOpenArgs> {
         }
     }
 
-    /** 登记本窗按钮动作及清理，重复打开不累积监听。 */
-    private bindButton(button: Button, action: () => void): void {
-        const node = button.node;
-        node.on(Button.EventType.CLICK, action);
-        this.stops.push(() => {
-            if (node.isValid) {
-                node.off(Button.EventType.CLICK, action);
-            }
-        });
-    }
-
     /** 关闭时取消 GM 子窗及在途打开，控制器仍保留结果未明的幂等请求。 */
     onClose(): void {
         this.closed = true;
         this.openingChild = false;
-        this.releaseBindings();
+        this.bindings.clear();
         this.args = undefined;
         GlobalUI.instance.closeById("gm-grant");
         GlobalUI.instance.closeById("gm-battle");
         GlobalUI.instance.closeById("gm-tools");
-    }
-
-    /** 解除本次登记的监听，不影响其他窗口。 */
-    private releaseBindings(): void {
-        for (const stop of this.stops.splice(0)) {
-            stop();
-        }
     }
 }

@@ -3,6 +3,7 @@
  * 静态结构、样式及竖屏适配保存在Prefab，共享模态由页面参数提供；不查询库存或执行精灵养成。
  * 权威实例归BagModel，关页清理监听、按钮和赋图作用域，避免旧实例图片迟到覆盖。
  */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { SpiritInfoArgs } from "../data/BagViewData";
 import { _decorator, Button, Label, Node, Sprite } from "cc";
 import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
@@ -78,7 +79,6 @@ export class SpiritInfoView extends BaseView<SpiritInfoArgs> {
         }
         this.args = args;
         GlobalEvent.instance.offTarget(this);
-        this.bindButtons();
         GlobalEvent.instance.on(BagEvent.BagUpdate, this, this.refresh);
         this.refresh();
     }
@@ -98,7 +98,7 @@ export class SpiritInfoView extends BaseView<SpiritInfoArgs> {
             this.nameLabel.string = detail.face.title;
         }
         if (this.typeLabel) {
-            this.typeLabel.string = "类型：精灵";
+            this.typeLabel.string = GlobalI18n.instance.t("bag.spiritType");
         }
         if (this.attributeName) {
             this.attributeName.string = detail.attributeName + "：";
@@ -118,43 +118,34 @@ export class SpiritInfoView extends BaseView<SpiritInfoArgs> {
     }
 
     /** 只登记一次按钮回调；旧操作可点击查看未开放说明，不发起养成或领取请求。 */
-    private bindButtons(): void {
-        this.closeButton?.node.off(Button.EventType.CLICK, this.close, this);
-        this.closeButton?.node.on(Button.EventType.CLICK, this.close, this);
+    public onBind(): void {
         const actions: [Button | null, () => void][] = [
-            [this.sourceButton, this.showSourceNotice],
-            [this.combineButton, this.showCombineNotice],
-            [this.rebirthButton, this.showRebirthNotice],
-            [this.decomposeButton, this.showDecomposeNotice],
-            [this.equipButton, this.showEquipNotice],
+            [this.closeButton, this.close], [this.sourceButton, this.showSourceNotice],
+            [this.combineButton, this.showCombineNotice], [this.rebirthButton, this.showRebirthNotice],
+            [this.decomposeButton, this.showDecomposeNotice], [this.equipButton, this.showEquipNotice],
         ];
         for (const [button, action] of actions) {
-            button?.node.off(Button.EventType.CLICK, action, this);
-            button?.node.on(Button.EventType.CLICK, action, this);
+            if (button) {
+                this.onClick(button, action);
+            }
         }
     }
 
     /** 来源规则尚未恢复，只显示范围提示。 */
-    private readonly showSourceNotice = (): void => { GlobalUI.instance.toast("精灵来源暂未开放"); };
+    private readonly showSourceNotice = (): void => { GlobalUI.instance.toast(GlobalI18n.instance.t("bag.noSpiritSource")); };
     /** 合成业务保持关闭。 */
-    private readonly showCombineNotice = (): void => { GlobalUI.instance.toast("精灵合成暂未开放"); };
+    private readonly showCombineNotice = (): void => { GlobalUI.instance.toast(GlobalI18n.instance.t("bag.noSpiritCombine")); };
     /** 重生业务保持关闭。 */
-    private readonly showRebirthNotice = (): void => { GlobalUI.instance.toast("精灵重生暂未开放"); };
+    private readonly showRebirthNotice = (): void => { GlobalUI.instance.toast(GlobalI18n.instance.t("bag.noSpiritRebirth")); };
     /** 分解业务保持关闭。 */
-    private readonly showDecomposeNotice = (): void => { GlobalUI.instance.toast("精灵分解暂未开放"); };
+    private readonly showDecomposeNotice = (): void => { GlobalUI.instance.toast(GlobalI18n.instance.t("bag.noSpiritDismantle")); };
     /** 穿戴业务保持关闭。 */
-    private readonly showEquipNotice = (): void => { GlobalUI.instance.toast("精灵装备暂未开放"); };
+    private readonly showEquipNotice = (): void => { GlobalUI.instance.toast(GlobalI18n.instance.t("bag.noSpiritEquip")); };
 
     /** 关窗解除本窗按钮与库存订阅，并撤回赋图拥有者；Model及共享资源池独立存活。 */
     public onClose(): void {
         this.paintVersion++;
         GlobalEvent.instance.offTarget(this);
-        this.closeButton?.node?.off(Button.EventType.CLICK, this.close, this);
-        this.sourceButton?.node?.off(Button.EventType.CLICK, this.showSourceNotice, this);
-        this.combineButton?.node?.off(Button.EventType.CLICK, this.showCombineNotice, this);
-        this.rebirthButton?.node?.off(Button.EventType.CLICK, this.showRebirthNotice, this);
-        this.decomposeButton?.node?.off(Button.EventType.CLICK, this.showDecomposeNotice, this);
-        this.equipButton?.node?.off(Button.EventType.CLICK, this.showEquipNotice, this);
         GlobalRes.setSprite(this.icon?.node || null, null);
         GlobalRes.setSprite(this.attributeIcon?.node || null, null);
         GlobalRes.setSprite(this.skillIcon?.node || null, null);

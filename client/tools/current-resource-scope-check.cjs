@@ -257,8 +257,17 @@ for (const file of resourceFiles.filter(file => file.endsWith('.ts'))) {
         resolveAssetPath(match[1] + '.prefab', { current: true });
     }
 }
+// 英雄获得页保留首批准入的资源与脚本身份；多语言迁移后的版式指纹来自当前 Prefab 审计。
+const prefabReviews = read(path.join(root, 'docs/prefab-review.json'));
 for (const row of heroFeedback.addedPrefabs) {
-    assert.equal(hash(resolveAssetPath(row.path)), row.sha256, '本批新增英雄获得页与准入证据不一致：' + row.path);
+    const file = resolveAssetPath(row.path);
+    const currentPath = path.relative(root, file).split(path.sep).join('/');
+    const review = prefabReviews.find(entry => entry.path === currentPath);
+    assert(review?.classes.includes('HeroRewardView'), '英雄获得页缺少已核对的脚本绑定：' + currentPath);
+    assert.equal(read(path.join(assets, 'scripts/features/reward/ui/HeroRewardView.ts.meta')).uuid, row.scriptUuid);
+    const content = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+    assert.equal(crypto.createHash('sha256').update(content).digest('hex'), review.sha256,
+        '英雄获得页与当前 Prefab 审计的内容指纹不一致：' + currentPath);
 }
 // 原图像素恢复有单独旧图集证据；仅接受明确列出的最终图片摘要，继续核对原UUID和meta。
 for (const row of [...equipmentDetail.resources, ...itemShard.resources]) {

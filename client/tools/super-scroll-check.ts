@@ -5,6 +5,8 @@ import { Button, Label, Mask, Node, Prefab, resources, Sprite, SpriteFrame, UITr
 import { setEditorContext } from "./cc-env";
 import { SuperAxis, SuperContent, SuperLayout } from "../assets/scripts/kernel/framework/ui/SuperContent";
 import { SuperScroll } from "../assets/scripts/kernel/framework/ui/SuperScroll";
+import { UIButton } from "../assets/scripts/kernel/framework/ui/UIButton";
+import { destructComponent } from "./CocosDestroyFixture";
 import { BagItemView } from "../assets/scripts/features/bag/ui/BagItemView";
 
 /** 本轮通用夹具的实际节点统计，供验收记录区分逻辑量和池量，不代表真机内存。 */
@@ -261,6 +263,27 @@ function checkListEvents(): void {
     deadCell.destroy();
     deadCell.off = () => { throw new Error("已销毁节点不再有可访问的输入处理器"); };
     assert.doesNotThrow(() => (destroyed as any).onDestroy(), "引擎先销毁子节点时仍能清理列表");
+
+    const { list: enhancedList } = fixture();
+    const template = prefab() as Prefab & { _instantiate: () => Node };
+    const create = template._instantiate;
+    template._instantiate = () => {
+        const cell = create();
+        cell.addComponent(Button);
+        cell.addComponent(UIButton);
+        return cell;
+    };
+    enhancedList.cellPrefab = template;
+    enhancedList.setData(["有公共按钮的服务器格"]);
+    const enhancedCell = enhancedList.node.children[0];
+    destructComponent(enhancedCell.getComponent(UIButton)!);
+    enhancedCell.destroy();
+    destructComponent(enhancedList);
+    const hooks = enhancedList as unknown as { onDisable(): void; onDestroy(): void };
+    assert.doesNotThrow(() => {
+        hooks.onDisable();
+        hooks.onDestroy();
+    }, "公共按钮的集合已置空，列表销毁后仍可重复清理");
 }
 
 /** 短行只按全量逻辑数量居中，虚拟/静态一致，满行和多行末尾保持原左对齐。 */

@@ -2,6 +2,7 @@
  * GM 请求与独立窗口回归：覆盖发放幂等、角色与时间操作、二进制载荷和全局反馈。
  * 使用轻量引擎替身验证资料页与 F9 开窗、关闭清理和迟到结果，不代替 Creator 画面验收。
  */
+import { UIButton } from "../assets/scripts/kernel/framework/ui/UIButton";
 import type { GmGrant } from "../assets/scripts/features/gm/data/GmControllerData";
 import { readFileSync } from "node:fs";
 import { Button, EditBox, Input, KeyCode, Label, Node, input } from "cc";
@@ -69,7 +70,13 @@ function child(parent: Node, name: string): Node {
 
 /** 为测试夹具创建一个静态按钮绑定。 */
 function button(parent: Node, name: string): Button {
-    return child(parent, name).addComponent(Button);
+    const node = child(parent, name);
+    const native = node.addComponent(Button);
+    const enhanced = node.addComponent(UIButton);
+    // 测试中的连续操作跨越实际玩家等待时间，直接验证显示周期的独占绑定。
+    enhanced.throttleMs = 0;
+    enhanced["onEnable"]();
+    return native;
 }
 
 /** 为测试夹具创建一个静态文字绑定。 */
@@ -256,6 +263,9 @@ async function checkTools(notices: string[]): Promise<void> {
         view.runOpen({ controller, nickname: "工具测试", readRoleLevel: () => 4 });
         assert(view.levelInput.string === "4" && !view.levelButton.interactable, "显示真实等级，开关确认前按钮禁用");
         await flushView();
+        view.runOpen({ controller, nickname: "再次打开", readRoleLevel: () => 5 });
+        await flushView();
+        assert(view.owner.string.includes("再次打开") && view.levelInput.string === "5", "在位重开读取最新角色参数");
         view.levelInput.string = "15";
         view.levelButton.node.emit(Button.EventType.CLICK);
         view.levelButton.node.emit(Button.EventType.CLICK);

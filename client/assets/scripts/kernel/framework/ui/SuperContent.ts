@@ -4,6 +4,7 @@
  * 实际滚动只换绑，不重置惯性或发业务请求。
  */
 import { _decorator, Button, CCObject, Enum, instantiate, Layout, Node, Prefab, Size, UITransform, Vec2, Widget } from "cc";
+import { UIButton } from "./UIButton";
 import { EDITOR, PREVIEW } from "cc/env";
 
 const { ccclass, property, executeInEditMode } = _decorator;
@@ -384,11 +385,9 @@ export class SuperContent extends Layout {
             : new Vec2(this.paddingLeft + line * geometry.stepX + (geometry.width - geometry.viewWidth) / 2, 0);
     }
 
-    /** 每个新格子只登记一次原生Button点击；拖动取消仍由SuperScroll和Button处理。 */
+    /** 每个新格子只登记一次点击；拖动取消仍由 SuperScroll 和 Button 处理。 */
     private bindSelection(cell: Node): void {
-        const select = () => this.selectCell(cell);
-        this.selectHandlers.set(cell, select);
-        cell.on(Button.EventType.CLICK, select);
+        this.selectHandlers.set(cell, UIButton.bind(cell, () => this.selectCell(cell)));
     }
 
     /** 从仍有效的格子读取本轮条目；隐藏、禁用或已删除的格子不再向页面派发选择。 */
@@ -704,10 +703,14 @@ export class SuperContent extends Layout {
     }
     /** 停用只解除几何监听，缓存页仍保留有限池与当前数据，重开按最新视口刷新。 */
     protected onDisable(): void {
-        if (this.node.parent?.isValid) {
-            this.node.parent.off(Node.EventType.SIZE_CHANGED, this.onViewportResize, this);
+        const node = this.node;
+        if (!node?.isValid) {
+            return;
         }
-        this.node.off(Node.EventType.TRANSFORM_CHANGED, this.onContentMoved, this);
+        if (node.parent?.isValid) {
+            node.parent.off(Node.EventType.SIZE_CHANGED, this.onViewportResize, this);
+        }
+        node.off(Node.EventType.TRANSFORM_CHANGED, this.onContentMoved, this);
         this.clearPreview();
         super.onDisable();
     }
@@ -743,7 +746,7 @@ export class SuperContent extends Layout {
         }
         this.reflow();
     }
-    private clearPreview(): void { this.previewNodes.splice(0).forEach(node => this.removeNode(node)); }
+    private clearPreview(): void { this.previewNodes?.splice(0).forEach(node => this.removeNode(node)); }
     /** 模板变化或清空时解除所有数据映射并释放池，不保留上一批逻辑索引。 */
     private removeCells(): void {
         this.cells.splice(0).forEach(node => this.removeNode(node));
@@ -752,13 +755,8 @@ export class SuperContent extends Layout {
     /** 释放本列表拥有的格子点击监听及节点，不移除Cell组件自己的其他交互。 */
     private removeNode(node: Node): void {
         this.indices.delete(node);
-        const select = this.selectHandlers.get(node);
-        if (select) {
-            if (node.isValid) {
-                node.off(Button.EventType.CLICK, select);
-            }
-            this.selectHandlers.delete(node);
-        }
+        this.selectHandlers.get(node)?.();
+        this.selectHandlers.delete(node);
         if (node.isValid) {
             node.removeFromParent();
             node.destroy();
@@ -767,13 +765,11 @@ export class SuperContent extends Layout {
 
     /** 销毁时清空数据和仍有效的格子点击；引擎可能先销毁子节点，不能再访问其输入处理器。 */
     protected onDestroy(): void {
-        for (const [cell, select] of this.selectHandlers) {
-            if (cell.isValid) {
-                cell.off(Button.EventType.CLICK, select);
-            }
+        for (const stop of this.selectHandlers?.values() ?? []) {
+            stop();
         }
-        this.selectHandlers.clear();
-        this.indices.clear();
+        this.selectHandlers?.clear();
+        this.indices?.clear();
         this.items = [];
         this.renderItem = null;
         this.geometry = null;

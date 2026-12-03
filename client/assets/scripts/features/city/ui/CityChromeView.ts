@@ -3,6 +3,9 @@
  * 固定结构、位置与大小由 CityChromeView.prefab 保存；代码仅适配外层视口，
  * 顶底栏、主城快捷入口由 Prefab 的 Widget 和 ViewportScale 对齐；浮动聊天只在当前主城记住拖放位置。
  */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { CountdownLabel } from "../../../kernel/framework/ui/CountdownLabel";
+import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
 import type { CityChromeOpenArgs, TabState } from "../data/CityViewData";
 import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
 import { CITY_BAR } from "../../../game/config/CityNavigationUtils";
@@ -197,7 +200,7 @@ export class CityChromeView extends BaseView<CityChromeOpenArgs> {
             GlobalUiUtils.setText(this.lblName, nameLine);
         }
         if (this.lblSub) {
-            const developer = subLine.startsWith("真服 ·");
+            const developer = subLine.startsWith(GlobalI18n.instance.t("city.serverPrefix"));
             this.lblSub.active = !developer && subLine.length > 0;
             GlobalUiUtils.setText(this.lblSub, developer ? "" : subLine);
         }
@@ -210,13 +213,7 @@ export class CityChromeView extends BaseView<CityChromeOpenArgs> {
         }
         if (this.gemValue) {
             GlobalUiUtils.setText(this.gemValue, secondaryLine);
-            const group = this.gemValue.parent;
-            const diamond = group?.getChildByName("Icon");
-            const experience = group?.getChildByName("HeroExperienceIcon");
-            if (diamond && experience) {
-                diamond.active = !showHeroExperience;
-                experience.active = showHeroExperience;
-            }
+            this.gemValue.parent?.getComponent(UIStateSwitch)?.setState(showHeroExperience ? "experience" : "diamond");
         }
     }
 
@@ -321,7 +318,7 @@ export class CityChromeView extends BaseView<CityChromeOpenArgs> {
     /** 绑定单个入口及两套红点锚点，不修改预制体层级、坐标或尺寸。 */
     private bindTab(id: string, button: Node, selectedNode: Node, onTab: (id: string) => void): void {
         const normal = this.requireNode(button.getChildByName("Default"), `${button.name}/Default`);
-        const selected = this.requireNode(selectedNode, `${button.name} 的选中立绘`);
+        const selected = this.requireNode(selectedNode, `selectedTabs[${id}]`);
         const lock = this.requireNode(button.getChildByName("Lock"), `${button.name}/Lock`);
         const lockLevel = this.requireNode(lock.getChildByName("Lv"), `${button.name}/Lock/Lv`);
         const path = TAB_RED_DOT_PATHS[id];
@@ -336,31 +333,35 @@ export class CityChromeView extends BaseView<CityChromeOpenArgs> {
     }
 
     /** 显示已开放的活动图标，并在阶段切换等待同步时隐藏过期时间。 */
-    public setWorldBossShortcut(available: boolean, countdown: string): void {
-        if (this.worldBossButton) {
-            this.worldBossButton.active = available;
-        }
-        if (this.worldBossCountdown) {
-            this.worldBossCountdown.string = countdown;
-            this.worldBossCountdown.node.active = countdown.length > 0;
-        }
+    public setWorldBossShortcut(available: boolean, caption: string, until?: number): void {
+        this.paintShortcut(this.worldBossButton, this.worldBossCountdown, available, caption, until);
     }
 
     /** 活动当日展示公会战入口与简短阶段说明。 */
-    public setGuildWarShortcut(available: boolean, countdown: string): void {
-        if (this.guildWarButton) {
-            this.guildWarButton.active = available;
+    public setGuildWarShortcut(available: boolean, caption: string, until?: number): void {
+        this.paintShortcut(this.guildWarButton, this.guildWarCountdown, available, caption, until);
+    }
+
+    private paintShortcut(button: Node | null, label: Label | null, visible: boolean, caption: string, until?: number): void {
+        if (button) {
+            button.active = visible;
         }
-        if (this.guildWarCountdown) {
-            this.guildWarCountdown.string = countdown;
-            this.guildWarCountdown.node.active = countdown.length > 0;
+        if (label) {
+            label.node.active = !!caption;
+            const timer = label.node.getComponent(CountdownLabel);
+            if (until !== undefined && visible) {
+                timer?.startUntil(until, { formatKey: caption });
+            } else {
+                timer?.stop();
+                label.string = caption;
+            }
         }
     }
 
     /** 绑定通用活动、专属公会活动和其他工具，加号切换工具组的移动动画。 */
     private bindShortcuts(actions: CityChromeOpenArgs["actions"]): void {
         for (const [index, node] of this.activityButtons.entries()) {
-            this.bindEntryClick(this.requireNode(node, `活动入口 ${index + 1}`), actions.openActivity);
+            this.bindEntryClick(this.requireNode(node, `activityButtons[${index}]`), actions.openActivity);
         }
         if (actions.openWorldBoss) {
             const button = this.requireNode(this.worldBossButton, "ActivityWorldBoss");
@@ -377,8 +378,8 @@ export class CityChromeView extends BaseView<CityChromeOpenArgs> {
             this.bindEntryClick(button, actions.openGuildWar);
         }
         for (const [index, node] of this.shortcutButtons.entries()) {
-            this.bindEntryClick(this.requireNode(node, `快捷入口 ${index + 1}`),
-                () => GlobalUI.instance.toast("功能暂未开放"));
+            this.bindEntryClick(this.requireNode(node, `shortcutButtons[${index}]`),
+                () => GlobalUI.instance.toast(GlobalI18n.instance.t("city.unavailable")));
         }
         this.bindEntryClick(this.requireNode(this.btnReplay, "BtnReplay"), actions.openMore);
         const friend = this.requireNode(this.btnFriend, "BtnFriend");
@@ -442,7 +443,7 @@ export class CityChromeView extends BaseView<CityChromeOpenArgs> {
             throw new Error("主城活动栏展开与收起布局未成对绑定");
         }
         for (const [index, expanded] of this.expandedActivityRails.entries()) {
-            const collapsed = this.requireNode(this.collapsedActivityRails[index], `收起活动栏 ${index + 1}`);
+            const collapsed = this.requireNode(this.collapsedActivityRails[index], `collapsedActivityRails[${index}]`);
             const collapseButton = this.requireNode(expanded.getChildByName("CollapseButton"), "CollapseButton");
             const expandButton = this.requireNode(collapsed.getChildByName("ExpandButton"), "ExpandButton");
             this.bindEntryClick(collapseButton, () => {

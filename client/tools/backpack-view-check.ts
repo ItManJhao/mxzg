@@ -2,6 +2,9 @@
  * 背包、页面缓存与独立详情的行为回归，不启动Creator或访问玩家服务器。
  * 读取真实Prefab及配置核对绑定；格子、页签和详情的生命周期用引擎替身验证，几何显示另由本机预览检查。
  */
+import { UITabGroup } from "../assets/scripts/kernel/framework/ui/UITabGroup";
+import { CountdownLabel } from "../assets/scripts/kernel/framework/ui/CountdownLabel";
+import { UIStateSwitch } from "../assets/scripts/kernel/framework/ui/UIStateSwitch";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
 import { RedDotFixture } from "./RedDotFixture";
 import { existsSync, readFileSync } from "fs";
@@ -235,6 +238,16 @@ function checkPrefabBindings(): void {
   assertNodeRef(layer, view.comp, "tabContent", 41, "content");
   assertNodeRef(layer, view.comp, "bubble", 83, "spr_bubble_bg");
   assertCompRef(layer, view.comp, "talk", 99, "cc.Label");
+  const merchantSpeech = layer[idOf(layer[idOf(view.comp.talk)!].node)!];
+  const transform = (node: PrefabObj) => node._components.map(ref => layer[ref.__id__]).find(c => c.__type__ === "cc.UITransform")!;
+  const speechFrame = transform(merchantSpeech);
+  const bubble = layer[idOf(view.comp.bubble)!];
+  const bubbleFrame = transform(bubble);
+  const speechTop = bubble._lpos.y + bubbleFrame._contentSize.height;
+  const speechBodyHeight = 65;
+  assert(Math.abs(merchantSpeech._lpos.y - (speechTop - speechBodyHeight / 2)) <= 2,
+    "欢迎语在气泡主体中垂直居中，框高不计下方尖尾");
+  assert(speechFrame._contentSize.height <= speechBodyHeight - 10, "气泡主体上下留出文字间距");
   assertNodeRef(layer, view.comp, "portrait", 91, "node_portrait");
   assert(view.comp.btnClose === null, "BagView 没有关闭按钮，btnClose 应是 null");
   assert(uuidOf(layer.find(row => "overrideCellSize" in row)!.cellPrefab) === CELL_UUID, "SuperContent.cellPrefab uuid");
@@ -358,7 +371,7 @@ function checkRegistry(): void {
   assert(spec !== null, "BagView 未注册");
   assert(spec.id === "bag", "页面 id 应是 bag");
   assert(spec.prefab === "bundles/module/bag/prefabs/BagView", "预制路径");
-  assert(spec.openFailedMessage === "背包没有打开", "加载失败要有可见提示");
+  assert(spec.openFailedKey === "bag.openFailed", "加载失败要有可见提示");
   assert(spec.layer === UILayer.Page, "层应是 Page");
   assert(spec.cache === true, "背包启用有界实例缓存");
   assert(spec.allowMultiple === false, "背包不叠两份");
@@ -425,6 +438,10 @@ function makeView(): BagView {
   view.tabContent = new Node("tabs");
   view.tabContent.layer = Layers.Enum.UI_2D;
   view.tabContent.parent = host;
+  view.tabGroup = host.addComponent(UITabGroup);
+  (view.tabGroup as any).onEnable();
+  view.categoryState = host.addComponent(UIStateSwitch);
+  view.categoryState.configure([{state: "items", nodes: []}, {state: "empty", nodes: [new Node("EmptyCategoryLabel")]}]);
   view.bubble = new Node("bubble");
   view.bubble.parent = host;
   view.talk = labelOn(new Node("lbl_talk"));
@@ -474,8 +491,7 @@ function makeView(): BagView {
     tab.selectedFrame = new SpriteFrame();
     tab.title = labelOn(new Node("lbl_title"));
     if (tab.title.node) tab.title.node.parent = node;
-    tab.button = buttonOn("btn");
-    if (tab.button.node) tab.button.node.parent = node;
+    tab.button = node.addComponent(Button);
     tab.pieceDotAnchor = new Node("PendingPieceTabDotAnchor");
     tab.pieceDotAnchor.parent = node;
     tab.pieceDotAnchor.addComponent(UITransform).setContentSize(23, 23);
@@ -493,10 +509,15 @@ function makeView(): BagView {
     info.desc = new Node("DescriptionText").addComponent(RichText);
     info.desc.node.addComponent(UITransform).setContentSize(350, 60);
     info.countdown = labelOn(new Node("lbl_countdown"));
+    info.expiryTimer = info.countdown.node.addComponent(CountdownLabel);
+    Object.assign(info.expiryTimer, { schedule: () => {}, unschedule: () => {} });
+    (info.expiryTimer as any).onEnable();
     info.icon = new Node("spr_icon");
     info.icon.addComponent(Sprite);
     info.shardIcon = new Node("ShardIcon");
     info.shardIcon.addComponent(Sprite);
+    info.iconState = node.addComponent(UIStateSwitch);
+    info.iconState.configure([{state: "item", nodes: [info.icon]}, {state: "shard", nodes: [info.shardIcon]}]);
     info.shardCorner = new Node("ShardCorner");
     info.shardStars = Array.from({ length: 5 }, (_, index) => new Node("ShardStar" + index));
     info.descriptionViewport = sized("DescriptionViewport", 350, 60);
@@ -1395,22 +1416,22 @@ async function checkTimedItems(): Promise<void> {
     page=await openView();assert(page.visibleItems().length===2,"同配置期限物品逐件显示");
     assert(page.visibleItems()[0].key!==page.visibleItems()[1].key,"不同实例具有不同选中键");
     cells(page)[0].node.emit(Button.EventType.CLICK);await flushDetail();pump(1);
-    const info=infoCard(page);assert(info.countdown!.string==="剩余：0小时0分2秒","首件显示自己的到期时间");
+    const info=infoCard(page);assert(info.countdown!.string==="剩余： 00:00:02","首件显示自己的到期时间");
     assert(info.enterLabel!.string==="确定"&&!info.btnDecompose!.active,"只读详情不开放使用分解");
-    now=1001;info.update();assert(info.countdown!.string==="剩余：0小时0分1秒","每秒更新剩余时间");
+    now=1001;(info.expiryTimer as any).refresh();assert(info.countdown!.string==="剩余： 00:00:01","每秒更新剩余时间");
     now = null;
-    info.update();
-    assert(info.countdown!.string === "等待服务器时间", "后台校时失效时显示等待");
+    (info.expiryTimer as any).refresh();
+    assert(info.countdown!.string === "剩余： --:--:--", "后台校时失效时显示等待");
     now = 1001;
-    info.update();
-    assert(info.countdown!.string === "剩余：0小时0分1秒", "恢复到同一秒也清除校时提示");
+    (info.expiryTimer as any).refresh();
+    assert(info.countdown!.string === "剩余： 00:00:01", "恢复到同一秒也清除校时提示");
     now=1002;page.update(1);assert(page.visibleItems().length===1,"到期实例从格子隐藏");
     assert(model.snapshot.timedItems.length===2,"本地到期不删服务器库存");
     assert(!GlobalUI.instance.isOpen(BagInfoView),"到期详情随对应实例关闭");
-    cells(page)[0].node.emit(Button.EventType.CLICK);await flushDetail();pump(1);assert(infoCard(page).countdown!.string==="剩余：0小时0分3秒","另一个实例仍可独立查看");
+    cells(page)[0].node.emit(Button.EventType.CLICK);await flushDetail();pump(1);assert(infoCard(page).countdown!.string==="剩余： 00:00:03","另一个实例仍可独立查看");
     page.runDispose();page.node.destroy();page=null;now=1004;
     page=await openView();cells(page)[0].node.emit(Button.EventType.CLICK);await flushDetail();pump(1);
-    assert(infoCard(page).countdown!.string==="剩余：0小时0分1秒","重新打开不重置期限");
+    assert(infoCard(page).countdown!.string==="剩余： 00:00:01","重新打开不重置期限");
     now=1005;page.update(1);assert(page.visibleItems().length===0,"所有实例到期后显示空槽");
   } finally {page?.runDispose();page?.node.destroy();clock.nowSeconds=original;noteBag(null);}
 }

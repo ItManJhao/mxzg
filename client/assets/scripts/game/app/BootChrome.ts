@@ -3,6 +3,7 @@
  * 只负责加载层表现，不执行版本更新或保存账号状态；应用销毁时解除计时和等待。
  * 静态布局复用Prefab，运行时按当前可见区域铺满背景，不另造替代LoadingLayer。
  */
+import { UIButton } from "../../kernel/framework/ui/UIButton";
 import { Button, Color, Label, Node, Prefab, UIOpacity, UITransform } from "cc";
 import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import { GlobalLog } from "../../kernel/core/GlobalLog";
@@ -344,7 +345,7 @@ export class BootChrome {
         if (!retry || !retry.getComponent(Button)) {
             return;
         }
-        retry.on(Button.EventType.CLICK, () => {
+        UIButton.bind(retry, () => {
             retry.active = false;
             const resolve = this.retryResolve;
             this.retryResolve = null;
@@ -408,6 +409,37 @@ export class BootChrome {
         }
         const box = ViewportLayoutUtils.fitVisibleRoot(root);
         const layout = LoginLayoutUtils.calculate(box.width, box.height);
+        // 底部提示留出左右和下方各 32 像素，固定文本框换行缩字，进度控件始终在它上方。
+        const tips = root.getChildByName("Tips");
+        if (tips) {
+            const tipHeight = 88;
+            const bottom = -box.height / 2 + 32;
+            tips.getComponent(UITransform)?.setContentSize(Math.max(1, Math.min(576, box.width - 64)), tipHeight);
+            tips.setPosition(0, bottom + tipHeight / 2, 0);
+            const barY = bottom + tipHeight + 36;
+            for (const [name, offset] of [
+                ["BarFrame", 0], ["BarTrack", 0], ["BarMask", 0], ["BarHead", 0],
+                ["PercentPlate", 52], ["Percent", 52],
+            ] as const) {
+                const control = root.getChildByName(name);
+                if (control) {
+                    control.setPosition(control.position.x, barY + offset, 0);
+                }
+            }
+            const message = root.getChildByName("Message");
+            const retry = root.getChildByName("Retry");
+            const width = Math.min(660, Math.max(1, box.width - 64));
+            // 横屏高度不足时将提示和重试并排放到顶行，转回竖屏后恢复居中。
+            const beside = barY + 220 + 28 > box.height / 2 - 16;
+            const rowY = box.height / 2 - 48;
+            if (message) {
+                message.getComponent(UITransform)?.setContentSize(Math.max(1, width - (beside ? 150 : 0)), 72);
+                message.setPosition(beside ? -75 : 0, beside ? rowY : barY + 110, 0);
+            }
+            if (retry) {
+                retry.setPosition(beside ? (width - 134) / 2 : 0, beside ? rowY : barY + 220, 0);
+            }
+        }
         const cast = root.getChildByName("BootCast");
         if (cast) {
             cast.setScale(layout.castScale, layout.castScale, 1);

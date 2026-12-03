@@ -1,5 +1,5 @@
 /** 给既有 Button 增加节流、音效与禁用表现，点击回调由调用方持有退订。 */
-import { _decorator, Button, Color, Component, Label, Sprite } from "cc";
+import { _decorator, Button, Color, Component, Label, Node, Sprite } from "cc";
 import { GlobalLog } from "../../core/GlobalLog";
 
 const { ccclass, property } = _decorator;
@@ -27,19 +27,38 @@ export class UIButton extends Component {
         UIButton.clickSound = handler;
     }
 
-    /** 注册点击回调，使用可重复调用的函数退订。 */
+    /** 页面与复用格共享一个点击入口，未装配扩展的旧按钮沿用原生事件。 */
+    public static bind(node: Node, listener: () => void, target?: object): () => void {
+        const button = node.getComponent(UIButton);
+        if (button) {
+            return button.onClick(listener, target);
+        }
+        node.on(Button.EventType.CLICK, listener, target);
+        return () => {
+            if (node.isValid) {
+                node.off(Button.EventType.CLICK, listener, target);
+            }
+        };
+    }
+
+    /** 退订持有原集合，节点树先析构此组件时父级仍可释放登记。 */
     public onClick(listener: () => void, target?: object): () => void {
         const invoke = () => listener.call(target);
-        this.listeners.add(invoke);
-        return () => { this.listeners.delete(invoke); };
+        const listeners = this.listeners;
+        listeners?.add(invoke);
+        return () => { listeners?.delete(invoke); };
     }
 
     /** 切换交互与禁用外观，恢复时取回各目标原本的灰度和颜色。 */
     public setDisabled(disabled: boolean): void {
+        const node = this.node;
+        if (!node?.isValid) {
+            return;
+        }
         if (disabled && !this.disabled) {
             this.rememberStyle();
         }
-        const button = this.button ?? this.node.getComponent(Button);
+        const button = this.button ?? node.getComponent(Button);
         if (button?.isValid) {
             button.interactable = !disabled;
         }
@@ -70,7 +89,7 @@ export class UIButton extends Component {
 
     protected onDestroy(): void {
         this.detach();
-        this.listeners.clear();
+        this.listeners?.clear();
         this.restoreStyle();
     }
 
@@ -90,8 +109,9 @@ export class UIButton extends Component {
                 GlobalLog.shared.warnOnce("FRAMEWORK", "UIButton", "CLICK_SOUND", "点击音效播放失败：" + String(error));
             }
         }
-        for (const listener of [...this.listeners]) {
-            if (this.listening && this.node.isValid && this.listeners.has(listener)) {
+        const listeners = this.listeners;
+        for (const listener of [...(listeners ?? [])]) {
+            if (this.listening && this.node?.isValid && listeners?.has(listener)) {
                 listener();
             }
         }
@@ -133,18 +153,18 @@ export class UIButton extends Component {
     }
 
     private restoreStyle(): void {
-        for (const [sprite, grayscale] of this.spriteGray) {
+        for (const [sprite, grayscale] of this.spriteGray ?? []) {
             if (sprite.isValid) {
                 sprite.grayscale = grayscale;
             }
         }
-        for (const [label, color] of this.labelColors) {
+        for (const [label, color] of this.labelColors ?? []) {
             if (label.isValid) {
                 label.color = color;
             }
         }
-        this.spriteGray.clear();
-        this.labelColors.clear();
+        this.spriteGray?.clear();
+        this.labelColors?.clear();
     }
 
     private detach(): void {

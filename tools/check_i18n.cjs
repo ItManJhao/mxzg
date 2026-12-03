@@ -25,11 +25,29 @@ function chineseLiterals(source, file) {
         }
         return '';
     }
-    function visit(node) {
+    function diagnosticArgument(node) {
+        if (node.type === 'StringLiteral') return;
+        if (node.type === 'TemplateLiteral') return node.expressions.forEach(visit);
+        if (node.type === 'BinaryExpression' && node.operator === '+') {
+            diagnosticArgument(node.left);
+            diagnosticArgument(node.right);
+        } else {
+            visit(node);
+        }
+    }
+    function visit(node, parent) {
         if (!node || typeof node.type !== 'string') return;
         if (node.type === 'CallExpression' || node.type === 'OptionalCallExpression') {
             const callee = nameOf(node.callee);
             if (callee.startsWith('GlobalLog.') || callee.startsWith('console.')) return;
+        }
+        // 只排除直接抛出或交给失败通道的诊断，显示 err.message 的内联文案仍受门禁约束。
+        const errorChannel = parent?.type === 'ThrowStatement' || (parent?.type === 'CallExpression'
+            && (['reject', 'Promise.reject'].includes(nameOf(parent.callee))
+                || (parent.callee.object?.type === 'ThisExpression' && parent.callee.property?.name === 'failOpen')));
+        if (errorChannel && node.type === 'NewExpression' && ['Error', 'TypeError', 'RangeError'].includes(nameOf(node.callee))) {
+            node.arguments.forEach(diagnosticArgument);
+            return;
         }
         const value = node.type === 'TemplateElement' ? node.value.cooked
             : node.type === 'StringLiteral' ? node.value : undefined;
@@ -37,8 +55,8 @@ function chineseLiterals(source, file) {
             findings.push(file + ':' + node.loc.start.line + ' ' + value.slice(0, 44));
         }
         for (const child of Object.values(node)) {
-            if (Array.isArray(child)) child.forEach(visit);
-            else visit(child);
+            if (Array.isArray(child)) child.forEach(entry => visit(entry, node));
+            else visit(child, node);
         }
     }
     visit(tree.program);
@@ -116,6 +134,9 @@ function main() {
         + 'const label = t("ui.action");', 'safe.ts'), []);
     assert.deepEqual(chineseLiterals('const title = "直接标题"; const tag = `中文${user}`;', 'reject.ts'),
         ['reject.ts:1 直接标题', 'reject.ts:1 中文']);
+    assert.deepEqual(chineseLiterals('throw new Error(`缺少绑定 ${node.name}`);', 'debug.ts'), []);
+    assert.deepEqual(chineseLiterals('throw new Error(toast("提示"));', 'visible.ts'), ['visible.ts:1 提示']);
+    assert.deepEqual(chineseLiterals('label.string = new Error("错误提示").message;', 'visible.ts'), ['visible.ts:1 错误提示']);
     checkV2Sources(ROOT, locales.v2SourceDirectories, locales.v2SourceFiles);
     console.log('多语言门禁通过：' + manifest.locales.length + ' 语种，' + manifest.workbookKeys
         + ' 工作簿键，' + manifest.extraKeys + ' 应用键，' + locales.v2SourceDirectories.length + ' 个 V2 目录，'

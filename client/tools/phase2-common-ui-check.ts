@@ -1,10 +1,16 @@
-/** 检查公共货币缩写和价格按钮状态转换，包括复用后的文案、夹具绑定与点击清理。 */
+/** 检查公共组件的显示状态、复用及 Creator 销毁顺序。 */
 import { strict as assert } from "node:assert";
 import { Button, Color, Label, Node, Sprite } from "cc";
 import { BagItemCatalog } from "../assets/scripts/features/bag/utils/BagItemCatalog";
+import { CommonDialogShell } from "../assets/scripts/features/common/ui/CommonDialogShell";
+import { CurrencyBar } from "../assets/scripts/features/common/ui/CurrencyBar";
 import { PriceButton } from "../assets/scripts/features/common/ui/PriceButton";
+import { RewardStrip } from "../assets/scripts/features/common/ui/RewardStrip";
 import { LocalizedNumberUtils } from "../assets/scripts/features/common/utils/LocalizedNumberUtils";
+import { GlobalI18n } from "../assets/scripts/kernel/config/GlobalI18n";
 import { GlobalRes } from "../assets/scripts/kernel/framework/assets/GlobalRes";
+import { CountdownLabel } from "../assets/scripts/kernel/framework/ui/CountdownLabel";
+import { I18nSprite } from "../assets/scripts/kernel/framework/ui/I18nSprite";
 import { I18nText } from "../assets/scripts/kernel/framework/ui/I18nText";
 import { UIButton } from "../assets/scripts/kernel/framework/ui/UIButton";
 import { UIStateSwitch } from "../assets/scripts/kernel/framework/ui/UIStateSwitch";
@@ -85,6 +91,54 @@ function state(expected: string): void {
 }
 function click(): void { node.emit(Button.EventType.CLICK); }
 
+/** onDestroy 之后，Creator 会丢弃实例自己的对象和函数引用。 */
+function clearOwnFields(component: object): void {
+    for (const key of Object.keys(component)) {
+        Reflect.set(component, key, null);
+    }
+}
+
+function checkLateCleanup(): void {
+    for (const ctor of [CommonDialogShell, CurrencyBar, PriceButton, RewardStrip, CountdownLabel, I18nText, I18nSprite]) {
+        const component = new ctor() as unknown as { onDisable(): void; onDestroy(): void };
+        component.onDestroy();
+        clearOwnFields(component);
+        assert.doesNotThrow(() => {
+            component.onDisable();
+            component.onDestroy();
+        }, ctor.name + " 的销毁清理可安全重复执行");
+    }
+}
+
+async function checkInterruptedSpriteFallback(): Promise<void> {
+    const art = new Node("TranslatedAnimation").addComponent(I18nSprite);
+    art.frameCount = 1;
+    art.pathTemplate = "reward/ui/{locale}/title-{frame}";
+    art.fallbackPath = "reward/ui/title-{frame}";
+    const i18n = GlobalI18n.instance;
+    const originalPaths = i18n.spritePaths;
+    const originalFrame = GlobalRes.getSpriteFrame;
+    const candidate = Promise.withResolvers<never>();
+    const missing = new Error("Localized frame unavailable");
+    const requested: unknown[] = [];
+    try {
+        i18n.spritePaths = template => [template.replace("{locale}", "ja")];
+        GlobalRes.getSpriteFrame = (_owner, path) => {
+            requested.push(path);
+            return candidate.promise;
+        };
+        const pending = art.loadFrames();
+        art["onDestroy"]();
+        clearOwnFields(art);
+        candidate.reject(missing);
+        await assert.rejects(pending, error => error === missing);
+        assert.deepEqual(requested, ["reward/ui/ja/title-0"]);
+    } finally {
+        i18n.spritePaths = originalPaths;
+        GlobalRes.getSpriteFrame = originalFrame;
+    }
+}
+
 try {
     price.mount();
     price.configure({ kind: "realMoney", price: "$4.99", originalPrice: "$11.99", discount: "-60%" }, () => clicks.push("money"));
@@ -129,10 +183,20 @@ try {
     click();
     assert.deepEqual(clicks, ["money", "fixed", "short", "enough", "free", "reopened"]);
 } finally {
-    price.release();
     button.release();
+    clearOwnFields(button);
+    price.release();
     GlobalRes.setSprite = originalSet;
     BagItemCatalog.face = originalFace;
 }
 
-console.log("Phase 2 common UI: four price states, affordability click, reuse and locale-specific compact numbers");
+async function checkDestruction(): Promise<void> {
+    checkLateCleanup();
+    await checkInterruptedSpriteFallback();
+    console.log("Phase 2 common UI: price states, compact numbers, child-first destruction and cancelled sprite fallback");
+}
+
+void checkDestruction().catch(error => {
+    console.error(error);
+    process.exitCode = 1;
+});

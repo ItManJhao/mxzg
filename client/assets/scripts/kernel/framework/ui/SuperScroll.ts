@@ -65,8 +65,14 @@ export class SuperScroll extends ScrollView {
 
     /** 停用时解除本组件的重排监听，再交原生ScrollView清理输入。 */
     onDisable(): void {
-        this.content?.off(SuperContent.BEFORE_LAYOUT, this.beforeLayout, this);
-        this.content?.off(SuperContent.AFTER_LAYOUT, this.afterLayout, this);
+        if (!this.node?.isValid) {
+            return;
+        }
+        const content = this.content;
+        if (content?.isValid) {
+            content.off(SuperContent.BEFORE_LAYOUT, this.beforeLayout, this);
+            content.off(SuperContent.AFTER_LAYOUT, this.afterLayout, this);
+        }
         super.onDisable();
     }
 

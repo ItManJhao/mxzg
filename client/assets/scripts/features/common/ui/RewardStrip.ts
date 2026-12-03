@@ -1,5 +1,6 @@
 /** 公共奖励预览条，复用背包物品格和预制布局，点击意图交给宿主。 */
-import { _decorator, Button, Component, instantiate, Label, Layout, Node, Prefab, UITransform } from "cc";
+import { _decorator, Component, instantiate, Label, Layout, Node, Prefab, Sprite, UITransform } from "cc";
+import { UIButton } from "../../../kernel/framework/ui/UIButton";
 import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { PrefabLoader } from "../../../kernel/framework/assets/PrefabLoader";
 import { BagItemView } from "../../bag/ui/BagItemView";
@@ -44,14 +45,14 @@ export class RewardStrip extends Component {
     protected onDisable(): void {
         this.stopLocale?.();
         this.stopLocale = undefined;
-        for (const cell of this.cells) {
+        for (const cell of this.cells ?? []) {
             this.stopCell(cell);
         }
     }
 
     protected onDestroy(): void {
         this.onDisable();
-        for (const { view } of this.cells.splice(0)) {
+        for (const { view } of this.cells?.splice(0) ?? []) {
             const node = view.node;
             if (node?.isValid) {
                 node.destroy();
@@ -67,15 +68,11 @@ export class RewardStrip extends Component {
             const cell = this.cells[index] ?? this.createCell();
             this.stopCell(cell);
             cell.view.show(item, false, BagItemCatalog.face(item.itemId, item.quantity), !!this.click);
-            const button = cell.view.button!.node;
+            for (const sprite of cell.view.node.getComponentsInChildren(Sprite)) {
+                sprite.grayscale = !!item.muted;
+            }
             if (this.click) {
-                const click = () => this.click?.(item);
-                button.on(Button.EventType.CLICK, click, this);
-                cell.stop = () => {
-                    if (button.isValid) {
-                        button.off(Button.EventType.CLICK, click, this);
-                    }
-                };
+                cell.stop = UIButton.bind(cell.view.button!.node, () => this.click?.(item));
             }
             cell.view.node.active = true;
         });

@@ -63,7 +63,7 @@ export class AccountController {
     public requireRoleOwner(roleId: unknown): void {
         const role = this.currentRole;
         if (!role || role.id !== roleId) {
-            throw new SocketFailure("INVALID_MESSAGE", "业务结果不属于当前角色");
+            throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("login.failure.roleOwner"));
         }
     }
 
@@ -112,7 +112,7 @@ export class AccountController {
         this.api.disconnect?.();
         this.safely(() => this.store.clear());
         if (!/^[a-z0-9_-]{3,32}$/.test(normalized)) {
-            this.model.replace({ busy: false, role: null, error: "账号需为 3–32 位英文、数字、下划线或连字符" });
+            this.model.replace({ busy: false, role: null, error: GlobalI18n.instance.t("login.account.invalid") });
             return false;
         }
         this.model.replace({ busy: true, role: null, error: "" });
@@ -154,7 +154,7 @@ export class AccountController {
             if (!session.route && role.serverId && this.api.routeFor) {
                 const route = this.api.routeFor(role.serverId);
                 if (route.socketUrl !== route.directoryUrl) {
-                    throw new SocketFailure("UNAUTHENTICATED", "原共享区服已迁移，请重新登录");
+                    throw new SocketFailure("UNAUTHENTICATED", GlobalI18n.instance.t("login.failure.migrated"));
                 }
                 session = { ...session, route };
             }
@@ -221,7 +221,7 @@ export class AccountController {
         }
         if (Date.parse(session.expiresAt) <= this.now()) {
             this.expire(session.accessToken);
-            throw new SocketFailure("UNAUTHENTICATED", "登录已失效，请重新登录");
+            throw new SocketFailure("UNAUTHENTICATED", GlobalI18n.instance.t("login.failure.UNAUTHENTICATED"));
         }
         const current = () => operation === this.operation && session === this.session;
         try {
@@ -233,7 +233,7 @@ export class AccountController {
             });
             if (!current()) throw new SessionChanged();
             if (Date.parse(session.expiresAt) <= this.now()) {
-                throw new SocketFailure("UNAUTHENTICATED", "登录已失效，请重新登录");
+                throw new SocketFailure("UNAUTHENTICATED", GlobalI18n.instance.t("login.failure.UNAUTHENTICATED"));
             }
             return value;
         } catch (error) {
@@ -291,7 +291,7 @@ export class AccountController {
 
     /** 已过期的令牌仅从所属会话清除，登录页保留最近成功登录的账号。 */
     private expire(token: string): void {
-        this.invalidate("登录已失效，请重新登录", token);
+        this.invalidate(GlobalI18n.instance.t("login.failure.UNAUTHENTICATED"), token);
     }
 
     /** 登录成功后保存账号名。冷启动迁移旧缓存时只填尚未保存的账号提示。 */
@@ -360,7 +360,7 @@ export class AccountController {
                 return i18n.text("login.failure.connection") ?? error.message;
             }
         }
-        return error instanceof Error ? error.message : i18n.text("login.failure.generic") ?? "登录失败，请重试";
+        return error instanceof Error ? error.message : i18n.t("login.failure.generic");
     }
 
     /** 本地存储不可用时仍保留已接纳的在线状态。 */

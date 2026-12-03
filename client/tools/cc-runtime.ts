@@ -366,6 +366,7 @@ export class ProgressBar extends Component {
 }
 
 export class Label extends Component {
+  static get Overflow() { return Overflow; }
   string = "";
   fontSize = 20;
   lineHeight = 24;

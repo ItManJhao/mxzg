@@ -1,4 +1,5 @@
 /** 好友请求与服务器回包入口。社交快照、搜索结果和到账反馈分别交给既有状态所有者。 */
+import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import { GlobalErrorUtils } from "../../kernel/core/GlobalErrorUtils";
 import { GlobalLog } from "../../kernel/core/GlobalLog";
 import { RequestIdUtils } from "../../kernel/core/RequestIdUtils";
@@ -16,8 +17,8 @@ import { FriendEvent } from "./utils/FriendEvent";
 
 /** 成功状态文案仅用于没有统一到账反馈的主动操作。 */
 const feedback: Partial<Record<FriendAction, string>> = {
-    APPLY: "好友申请已发送", ACCEPT: "已添加好友", REJECT: "已拒绝申请", REMOVE: "已删除好友",
-    BLOCK: "已加入黑名单", UNBLOCK: "已解除拉黑", SEND: "已赠送友情点", SEND_ALL: "已赠送友情点",
+    APPLY: "friend.feedback.apply", ACCEPT: "friend.feedback.accept", REJECT: "friend.feedback.reject", REMOVE: "friend.feedback.remove",
+    BLOCK: "friend.feedback.block", UNBLOCK: "friend.feedback.unblock", SEND: "friend.feedback.send", SEND_ALL: "friend.feedback.send",
 };
 
 /** 当前玩家的一次操作及可能附带的统一奖励回执。 */
@@ -62,6 +63,12 @@ export class FriendController extends BaseController {
         return this.changeRequest.busy;
     }
 
+    /** 搜索请求在途时展示加载态，空结果只由服务端回包确定。 */
+    public get searching(): boolean { return this.searchRequest !== null; }
+
+    /** 首次好友快照读取失败后由视图区分失败和空列表。 */
+    public get loadingState(): boolean { return this.stateRequest.busy; }
+
     /** 仅主城就绪后预读好友和礼物提示。 */
     public setHomeReady(ready: boolean): void {
         this.ready = ready;
@@ -96,14 +103,15 @@ export class FriendController extends BaseController {
         const value = query.trim();
         if (this.currentQuery !== value) {
             FriendModel.instance.setSearch(null);
-            this.emit(FriendEvent.SearchUpdated, undefined);
         }
         this.currentQuery = value;
         const operation = {};
         this.searchRequest = operation;
+        this.emit(FriendEvent.SearchUpdated, undefined);
         const finish = (): void => {
             if (this.searchRequest === operation) {
                 this.searchRequest = null;
+                this.emit(FriendEvent.SearchUpdated, undefined);
             }
         };
         void this.operations.deliver(Protocol.FRIEND_SEARCH, { query: value }, frame => {
@@ -156,7 +164,7 @@ export class FriendController extends BaseController {
             }
             ProtocolRouter.instance.dispatch(this, frame);
             if (!receipt.notice && feedback[action]) {
-                GlobalUI.instance.toast(feedback[action]!);
+                GlobalUI.instance.toast(GlobalI18n.instance.t(feedback[action]!));
             }
             if (this.currentQuery !== null) {
                 this.search(this.currentQuery);
@@ -234,6 +242,7 @@ export class FriendController extends BaseController {
         const finish = (): void => {
             if (this.stateRequest.pending === operation) {
                 this.stateRequest.complete();
+                this.emit(FriendEvent.Updated, undefined);
                 this.readIfNeeded();
             }
         };

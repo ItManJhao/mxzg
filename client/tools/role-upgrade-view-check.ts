@@ -2,6 +2,7 @@
  * 通用升级窗口专项：核对同源下一功能查询、旧静态布局、真实历史等级和同回执复用。
  * 使用引擎替身检查列表、资源迟到与关闭清理，不写玩家资产，不将替身结果当Creator画面验收。
  */
+import { RewardStrip } from "../assets/scripts/features/common/ui/RewardStrip";
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { AudioClip, AudioSource, Label, Mask, Node, Prefab, RichText, Sprite, SpriteFrame, UITransform } from "cc";
@@ -94,9 +95,7 @@ function checkPrefab(): void {
     const panelSize = panel._components.map((ref: any) => objects[ref.__id__]).find((row: any) => row.__type__ === "cc.UITransform");
     assert.deepEqual(panelSize._contentSize, { __type__: "cc.Size", width: 640, height: 550 });
     const nodes = new Map<string, any>(objects.filter((row: any) => row.__type__ === "cc.Node").map((row: any) => [row._name, row]));
-    const rewardsHeader = nodes.get("RewardsHeader")._components
-        .map((ref: any) => objects[ref.__id__]).find((row: any) => row.__type__ === "cc.Label");
-    assert.equal(rewardsHeader._string, "本次获得",
+    assert(nodes.get("RewardsHeader")._components.some((ref: any) => objects[ref.__id__].langKey === "reward.received"),
         "统一整笔反馈可包含基础奖励与附赠，静态标题不能将其误称为升级奖励");
     for (const [name, x, y] of [["Title", 0, 231], ["BeforeLevel", 18, 145], ["AfterLevel", 90, 145],
         ["LevelArrow", 52, 145], ["RewardsHeader", 0, 85], ["NextFeatureHeader", 0, -105],
@@ -119,12 +118,14 @@ function checkPrefab(): void {
     assert.equal(UIRegistry.viewSpecOf(RoleUpgradeView)!.hostId, "remake-modal");
     const expected = ["resources/maps/ui/map-bg-result-1", "module/reward/ui/reward-layer-lang_spr-upgrade",
         "module/common/ui/win-bg_text-bg", "module/reward/ui/reward-layer_spr-arrow",
-        "module/common/ui/win-bg_block-bg-15", "module/common/ui/lang-1_close-tips", "module/home/ui/main-city_btn-login-8"];
+        "module/common/ui/win-bg_block-bg-15", "module/home/ui/main-city_btn-login-8"];
     for (const path of expected) {
         const meta = read("client/assets/bundles/" + path + ".png.meta");
         const frame = Object.values(meta.subMetas).find((entry: any) => entry.importer === "sprite-frame") as any;
         assert(objects.some((row: any) => row._spriteFrame?.__uuid__ === frame.uuid), "未引用原图UUID：" + path);
     }
+    assert(nodes.get("CloseHint")._components.some((ref: any) => objects[ref.__id__].langKey === "reward.closeHint"));
+    assert.equal(component.compactRewardPrefab.__uuid__, read("client/assets/bundles/module/common/prefabs/RewardStrip.prefab.meta").uuid);
     const rich = objects[component.featureCondition.__id__];
     assert.equal(rich._handleTouchEvent, false, "功能预告只读，不随等级开放入口");
     const scroll = objects[component.rewards.__id__];
@@ -214,7 +215,13 @@ function fixture(): { view: RoleUpgradeView; root: Node; content: Node; paints: 
     const content = new Node("content");
     content.parent = view.panel;
     const paints: unknown[] = [];
-    view.rewards = { list: { node: content, setData: (value: unknown) => paints.push(value) }, toStart: () => {} } as any;
+    view.compactRewardPrefab = Object.assign(new Prefab(), { _instantiate: () => {
+        const preview = new Node("RewardStrip");
+        const strip = preview.addComponent(RewardStrip);
+        strip.configure = (rows, click) => { paints.push(rows); preview.on("select", click); };
+        return preview;
+    } });
+    view.rewards = { node: content, list: { node: content, setData: (value: unknown) => paints.push(value) }, toStart: () => {} } as any;
     view.rewardAudio = root.addComponent(AudioSource);
     const audio = { plays: 0, stops: 0 };
     view.rewardAudio.play = () => { audio.plays++; };
@@ -256,7 +263,9 @@ async function checkLifecycle(): Promise<void> {
         bagCell.show = (...values: unknown[]) => { shown = values; };
         page.content.emit(SuperContent.RENDER_ITEM, cell, { itemId: 900002, quantity: 10 });
         assert.equal((shown[0] as any).quantity, 10, "格子只显示本次实际量");
-        page.content.emit(SuperContent.SELECT_ITEM, { itemId: 900002, quantity: 10 });
+        const compactStrip = page.view.panel!.getChildByName("RewardStrip");
+        assert(compactStrip?.activeInHierarchy);
+        compactStrip.emit("select", { itemId: 900002, quantity: 10 });
         await Promise.resolve();
         assert.equal(selected[0][0], page.view);
         assert.equal(selected[0][1], BagInfoView);
@@ -288,7 +297,8 @@ async function checkLifecycle(): Promise<void> {
             await empty.view.whenReady();
             assert.equal(empty.view.emptyLabel!.node.active, true, "真实升级零奖励仍显示等级");
             assert.equal(empty.view.afterLevel!.string, "2");
-            assert.deepEqual(empty.paints[0], []);
+            assert.equal(empty.paints.length, 0);
+            assert.equal(empty.view.rewards!.node.active, false);
         } finally {
             empty.view.runDispose();
             empty.root.destroy();

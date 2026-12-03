@@ -1,13 +1,13 @@
 /** 邮件阅读弹窗，使用原版正文、信封图和附件格。收到权威已读回包后才显示正文。 */
-import { _decorator, Button, Label, Node, ScrollView, Sprite, SpriteFrame, UITransform } from "cc";
+import { _decorator, Button, Label, ScrollView, Sprite, SpriteFrame, UITransform } from "cc";
 import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
-import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
-import { BagItemView } from "../../bag/ui/BagItemView";
+import { RewardStrip } from "../../common/ui/RewardStrip";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { MailController } from "../MailController";
 import { MailModel } from "../MailModel";
@@ -50,7 +50,8 @@ export class MailDetailView extends BaseView<MailDetailArgs> {
     /** 正文超出窗口时可单独滚动。 */
     @property(ScrollView) private bodyScroll: ScrollView | null = null;
     /** 从共享物品格渲染附件实际数量和拼图品质样式。 */
-    @property(SuperScroll) private attachments: SuperScroll | null = null;
+    @property(RewardStrip) private attachments!: RewardStrip;
+    @property(UIStateSwitch) private actionState!: UIStateSwitch;
     /** 原信封图的独立 Sprite，用四种状态利用正式材质。 */
     @property(Sprite) private envelope: Sprite | null = null;
     /** 静态绑定原图，避免点开详情再进行一次异步查图。 */
@@ -67,16 +68,20 @@ export class MailDetailView extends BaseView<MailDetailArgs> {
         if (!args) {
             throw new Error("邮件详情缺少邮件标识");
         }
-        this.attachments!.validateBindings();
+        if (this.currentId === args.id) {
+            this.paint();
+            return;
+        }
+        if (!this.currentId) {
+            this.onClick(this.closeButton!, this.close);
+            this.onClick(this.claimButton!, this.claim);
+            this.onClick(this.deleteButton!, this.delete);
+            this.onEvent(MailEvent.Updated, this.paint);
+            this.ownListener(GlobalI18n.instance.subscribe(() => this.paint()));
+            this.bindPanelScale(this.panel!);
+        }
         this.currentId = args.id;
         this.renderedBody = null;
-        this.onClick(this.closeButton!, this.close);
-        this.onClick(this.claimButton!, this.claim);
-        this.onClick(this.deleteButton!, this.delete);
-        this.bindScroll(this.attachments!, this.paintAttachment, this.inspectAttachment);
-        this.onEvent(MailEvent.Updated, this.paint);
-        this.ownListener(GlobalI18n.instance.subscribe(() => this.paint()));
-        this.bindPanelScale(this.panel!);
         this.paint();
         void MailController.instance.open(args.id).then(loaded => {
             if (!loaded && this.currentId === args.id && !MailModel.instance.detailFor(args.id)) {
@@ -85,13 +90,11 @@ export class MailDetailView extends BaseView<MailDetailArgs> {
         });
     }
 
-    /** 拆除详情列表的虚拟行，并拒绝已关闭页的延迟结果。 */
+    /** 清空详情的附件展示，并拒绝已关闭页的延迟结果。 */
     public onClose(): void {
         this.currentId = null;
         this.renderedBody = null;
-        if (this.attachments?.content?.isValid) {
-            this.attachments.list.clear();
-        }
+        this.attachments.configure([]);
     }
 
     /** 同步正文和附件状态，删除后自动离开失效详情。 */
@@ -106,40 +109,25 @@ export class MailDetailView extends BaseView<MailDetailArgs> {
             return;
         }
         const detail = MailModel.instance.detailFor(id);
-        const i18n = GlobalI18n.instance;
-        if (i18n.locale && i18n.locale !== "zh-Hans") {
-            this.subject!.useSystemFont = true;
-            this.age!.useSystemFont = true;
-            this.body!.useSystemFont = true;
-        }
         this.subject!.string = MailDisplayUtils.title(entry);
         this.age!.string = MailDisplayUtils.age(entry.createdAt);
         this.envelope!.spriteFrame = this.envelopes[MailDisplayUtils.frameIndex(entry)];
-        const body = detail ? MailDisplayUtils.content(detail) : i18n.text("mail.loading") ?? "正在读取邮件…";
+        const body = detail ? MailDisplayUtils.content(detail) : GlobalI18n.instance.t("mail.loading");
         if (this.renderedBody !== body) {
             this.renderedBody = body;
             this.body!.string = body;
             this.bodyScroll!.scrollToTop();
         }
         const canSubmit = !MailController.instance.busy && !!detail;
-        this.claimButton!.node.active = !!detail && entry.hasAttachments && !entry.claimed;
-        this.deleteButton!.node.active = !!detail && entry.hasAttachments && entry.claimed;
+        const action = !detail ? "loading" : entry.hasAttachments ? (entry.claimed ? "claimed" : "claimable")
+            : entry.read && entry.claimed ? "deletable" : "plain";
+        this.actionState.setState(action);
         this.claimButton!.interactable = canSubmit;
         this.deleteButton!.interactable = canSubmit;
-        this.attachments!.list.setData(detail?.attachments ?? []);
-    }
-
-    /** 已领后将附件贴图变灰，同时保留用户可查询物品详情。 */
-    private paintAttachment(node: Node, attachment: MailAttachmentData): void {
-        const cell = node.getComponent(BagItemView)!;
-        cell.show(attachment, false, BagItemCatalog.face(attachment.itemId, attachment.quantity));
-        const claimed = this.currentId ? !!MailModel.instance.entryFor(this.currentId)?.claimed : false;
-        for (const target of [cell.icon, cell.shardIcon, cell.frame]) {
-            const sprite = target?.getComponent(Sprite);
-            if (sprite) {
-                sprite.grayscale = claimed;
-            }
-        }
+        const items = detail?.attachments.map(item => ({
+            ...item, muted: entry.claimed, badgeKey: entry.claimed ? "mail.claimed" : undefined,
+        })) ?? [];
+        this.attachments.configure(items, item => this.inspectAttachment(item));
     }
 
     /** 复用通用物品说明窗口，显示原计划附件数量。 */

@@ -3,6 +3,7 @@
  * 旧mode决定类型和按钮，库存上下文只决定入口是否可见；实际操作由View转交Controller，未恢复能力仍提示未开放。
  * 不保存玩家数量、期限、英雄或配置索引，不发请求；期限倒计时继续使用BagModel的真实服务器时间。
  */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type {
     ItemDetailContext,
     ItemDetailDisplay,
@@ -29,7 +30,7 @@ export class ItemDetailUtils {
         }
         if (!Number.isInteger(row.star) || row.star! < 1 || row.star! > 5 ||
             !Number.isSafeInteger(row.use_value) || row.use_value! <= 0) {
-            ItemDetailUtils.warn(row.idx, "PIECE_CONFIG", "碎片星级或合成数量无效");
+            ItemDetailUtils.warn(row.idx, "PIECE_CONFIG", "Invalid shard star count or fusion requirement");
             return null;
         }
         return { star: row.star!, required: row.use_value! };
@@ -78,13 +79,16 @@ export class ItemDetailUtils {
             const plain = description === null ? "" : ItemDetailUtils.plainText(description);
             const missingDescription = plain.trim().length === 0;
             if (missingDescription) {
-                ItemDetailUtils.warn(row.idx, "CONTENT:" + row.content, "物品说明缺失，保留其他真实显示字段");
+                ItemDetailUtils.warn(row.idx, "CONTENT:" + row.content, "Description missing; other item details remain available");
             }
+            const typePrefix = ItemDetailUtils.word(config, 47086);
+            const typeName = ItemDetailUtils.word(config, typeKey);
+            const typeSeparator = GlobalI18n.instance.locale === "en" ? " " : "";
             return {
                 itemId: row.idx,
-                typeLine: ItemDetailUtils.word(config, 47086) + ItemDetailUtils.word(config, typeKey),
-                description: missingDescription ? "物品说明缺失" : plain,
-                richDescription: missingDescription ? "物品说明缺失" : ItemDetailUtils.richText(description!),
+                typeLine: typePrefix + typeSeparator + typeName,
+                description: missingDescription ? GlobalI18n.instance.t("bag.noDescription") : plain,
+                richDescription: missingDescription ? GlobalI18n.instance.t("bag.noDescription") : ItemDetailUtils.richText(description!),
                 missingDescription,
                 piece,
                 bottomAction,

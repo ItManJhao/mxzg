@@ -1,4 +1,5 @@
 /** 登录页面：由 GlobalUI 打开，账号模块按页面生命周期绑定登录与选服操作；静态界面保存在同名预制体。 */
+import { UIButton } from "../../../kernel/framework/ui/UIButton";
 import type { GameServer } from "../data/AccountControllerData";
 import type { AccountState } from "../data/AccountModelData";
 import type { IAccountActions, IAccountView } from "../data/AccountViewData";
@@ -66,9 +67,7 @@ export class AccountLoginView extends BaseView implements IAccountView {
         const listen = (button: Button | null, callback: () => void) => {
             const node = button?.node;
             if (!node) return;
-            node.on(Button.EventType.CLICK, callback);
-            // 保存实际节点，避免退出销毁后再读取已经清空的 Button.node。
-            stops.push(() => { if (node.isValid) node.off(Button.EventType.CLICK, callback); });
+            stops.push(UIButton.bind(node, callback));
         };
         listen(this.loginButton, login);
         listen(this.restoreButton, restore);
@@ -90,15 +89,15 @@ export class AccountLoginView extends BaseView implements IAccountView {
         if (this.serverButton) this.serverButton.interactable = !state.busy;
         if (this.languageButton) this.languageButton.interactable = !state.busy;
         const i18n = GlobalI18n.instance;
-        this.statusLabel!.string = state.busy ? i18n.text("login.status.connecting") ?? "正在连接服务器…" : "";
+        this.statusLabel!.string = state.busy ? i18n.t("login.status.connecting") : "";
         const error = state.error || "";
         if (error && error !== this.lastError) {
             this.showNotice(error);
         }
         this.lastError = error;
         this.profileLabel!.string = state.role
-            ? (i18n.locale ? i18n.t("login.profile.current", state.role.nickname) : `当前角色：${state.role.nickname}`)
-            : i18n.text("login.profile.local") ?? "仅供本机联调 · 暂未接入正式渠道账号";
+            ? i18n.t("login.profile.current", state.role.nickname)
+            : i18n.t("login.profile.local");
     }
 
     /** 打开本页的选服弹窗，页面关闭时由 GlobalUI 一并取消或关闭。 */
@@ -106,7 +105,7 @@ export class AccountLoginView extends BaseView implements IAccountView {
         void GlobalUI.instance.openChild(this, ServerPickerView, selection).catch(error => {
             if (!GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) {
                 this.showNotice(error instanceof Error ? error.message
-                    : GlobalI18n.instance.text("login.server.failed") ?? "选服界面加载失败");
+                    : GlobalI18n.instance.t("login.server.failed"));
             }
         });
     }
@@ -119,8 +118,8 @@ export class AccountLoginView extends BaseView implements IAccountView {
     /** 展示当前所选服务器及维护、检测状态，玩家可从同一入口切换其他区服。 */
     renderServer(server: GameServer | null): void {
         if (this.serverLabel) {
-            this.serverLabel.string = server ? `${server.regionName} · ${ServerCellView.displayName(server)}  ▾`
-                : GlobalI18n.instance.text("login.server.none") ?? "暂无可选区服";
+            this.serverLabel.string = server ? `${ServerCellView.regionName(server)} · ${ServerCellView.displayName(server)}  ▾`
+                : GlobalI18n.instance.t("login.server.none");
         }
     }
     /** 回填本机开发账号，不触发登录。 */
@@ -128,12 +127,7 @@ export class AccountLoginView extends BaseView implements IAccountView {
 
     /** 静态文字使用启动语种，账号和所选服务器名称仍保留原值。 */
     private localize(): void {
-        GameLocalizedLabels.paint(this.languageLabel, "ui.language");
-        GameLocalizedLabels.caption(this.loginButton, "login.account.start", "Label");
-        GameLocalizedLabels.caption(this.restoreButton, "login.account.restore");
-        GameLocalizedLabels.caption(this.logoutButton, "login.account.logout");
-        GameLocalizedLabels.caption(this.developerButton, "login.account.developer");
-        for (const label of [this.statusLabel, this.profileLabel, this.serverLabel,
+        for (const label of [this.statusLabel, this.profileLabel,
             this.accountInput?.textLabel, this.accountInput?.placeholderLabel]) {
             GameLocalizedLabels.font(label);
         }

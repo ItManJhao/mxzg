@@ -2,6 +2,7 @@
  * 主城功能入口协调：把底栏意图交给GlobalUI，处理真实慢开提示、加载取消、重试和返回主城。
  * 由当前场景的 ApplicationPages 持有，复用账号准入和页面宿主，不复制玩家数据。
  */
+import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import type { ChatWorldViewArgs } from "../../features/chat/data/ChatViewData";
 import "../../features/hero/ui/HeroCreationView";
 import { GlobalUI } from "../../kernel/framework/ui/GlobalUI";
@@ -49,28 +50,28 @@ interface FeatureHost {
 type FeatureTab = "hero" | "bag" | "battle" | "summon" | "market" | "dungeon" | "clan" | "fetter" | "arena" | "tower" | "blessing";
 
 /** 主城点击目标、页面和内容区域对应关系。 */
-const routes: Readonly<Record<string, { page: string; title: string; tab: FeatureTab }>> = {
-    "hero-info": {page: "hero-info", title: "英雄详情", tab: "hero"},
-    "hero-illustration": {page: "hero-illustration", title: "英雄图鉴", tab: "hero"},
-    hero: {page: "hero", title: "英雄", tab: "hero"},
-    bag: {page: "bag", title: "背包", tab: "bag"},
-    battle: {page: "remake-campaign", title: "战斗", tab: "battle"},
-    main_summon: {page: "first-summon", title: "召唤", tab: "summon"},
-    main_hero_make: {page: "hero-creation", title: "创造法阵", tab: "summon"},
-    main_shop: {page: "market", title: "市场", tab: "market"},
-    main_black_market: {page: "black-market", title: "黑市", tab: "market"},
-    main_altar: {page: "altar", title: "祭坛", tab: "hero"},
-    main_blessingpool: {page: "blessing-pool", title: "许愿所", tab: "blessing"},
-    smith: {page: "smith", title: "铁匠铺", tab: "market"},
-    dungeon: {page: "dungeon-hall", title: "副本大厅", tab: "dungeon"},
-    "gold-dungeon": {page: "gold-dungeon", title: "日常副本", tab: "dungeon"},
-    dreamland: {page: "dreamland", title: "永恒梦境", tab: "dungeon"},
-    trial: {page: "trial", title: "勇者试炼", tab: "dungeon"},
-    rainbow: {page: "rainbow", title: "彩虹圣殿", tab: "dungeon"},
-    arena: {page: "arena", title: "竞技场", tab: "arena"},
-    tower: {page: "tower", title: "幻境之塔", tab: "tower"},
-    clan: {page: "guild", title: "公会", tab: "clan"},
-    fetter: {page: "vip", title: "VIP", tab: "fetter"},
+const routes: Readonly<Record<string, { page: string; titleKey: string; tab: FeatureTab }>> = {
+    "hero-info": {page: "hero-info", titleKey: "city.heroInfo", tab: "hero"},
+    "hero-illustration": {page: "hero-illustration", titleKey: "city.heroGuide", tab: "hero"},
+    hero: {page: "hero", titleKey: "city.hero", tab: "hero"},
+    bag: {page: "bag", titleKey: "city.bag", tab: "bag"},
+    battle: {page: "remake-campaign", titleKey: "city.battle", tab: "battle"},
+    main_summon: {page: "first-summon", titleKey: "2807", tab: "summon"},
+    main_hero_make: {page: "hero-creation", titleKey: "4304", tab: "summon"},
+    main_shop: {page: "market", titleKey: "city.market", tab: "market"},
+    main_black_market: {page: "black-market", titleKey: "4322", tab: "market"},
+    main_altar: {page: "altar", titleKey: "4310", tab: "hero"},
+    main_blessingpool: {page: "blessing-pool", titleKey: "city.blessing", tab: "blessing"},
+    smith: {page: "smith", titleKey: "4308", tab: "market"},
+    dungeon: {page: "dungeon-hall", titleKey: "city.hall", tab: "dungeon"},
+    "gold-dungeon": {page: "gold-dungeon", titleKey: "city.daily", tab: "dungeon"},
+    dreamland: {page: "dreamland", titleKey: "city.dream", tab: "dungeon"},
+    trial: {page: "trial", titleKey: "city.trial", tab: "dungeon"},
+    rainbow: {page: "rainbow", titleKey: "city.rainbow", tab: "dungeon"},
+    arena: {page: "arena", titleKey: "4313", tab: "arena"},
+    tower: {page: "tower", titleKey: "4316", tab: "tower"},
+    clan: {page: "guild", titleKey: "city.clan", tab: "clan"},
+    fetter: {page: "vip", titleKey: "city.fetter", tab: "fetter"},
 };
 
 /** 旧策划任务的跳转目标与现已开放的页面入口。 */
@@ -188,7 +189,8 @@ export class HomeFeatureNavigation {
             this.host.notice("");
             return true;
         }
-        const {page, title} = route;
+        const {page, titleKey} = route;
+        const title = GlobalI18n.instance.t(titleKey);
         if (this.host.current() === page) {
             this.reset();
             this.ui.keepOnly(page);
@@ -200,7 +202,7 @@ export class HomeFeatureNavigation {
         this.loadingNoticeTimer = setTimeout(() => {
             this.loadingNoticeTimer = null;
             if (this.accepts(epoch) && this.host.current() !== page) {
-                this.host.notice("正在准备" + title + "界面…");
+                this.host.notice(GlobalI18n.instance.t("city.preparePage", title));
             }
         }, HomeFeatureNavigation.loadingNoticeDelayMs);
         this.ui.keepOnly(page);
@@ -248,7 +250,7 @@ export class HomeFeatureNavigation {
             const reason = error instanceof Error ? error.stack || error.message : String(error);
             GlobalLog.shared.classified("APP", "warn", "HomeFeatureNavigation", page + "打开失败：" + reason);
             if (!GlobalUI.isFailureReported(error)) {
-                this.host.notice(title + "界面加载失败，请再次点击重试");
+                this.host.notice(GlobalI18n.instance.t("city.retryPage", title));
             }
         });
         return true;
@@ -261,7 +263,7 @@ export class HomeFeatureNavigation {
             resumeHomeMusic: () => this.host.resumeMusic?.(),
         }).catch(error => {
             if (!GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) {
-                this.host.notice("竞技场加载失败，请再次点击重试");
+                this.host.notice(GlobalI18n.instance.t("city.retryTap", GlobalI18n.instance.t("4313")));
             }
         });
         return true;
@@ -278,20 +280,20 @@ export class HomeFeatureNavigation {
             return true;
         }
         const isWar = id === "act_clan_gvg";
-        const title = isWar ? "公会战" : "世界首领";
+        const title = GlobalI18n.instance.t(isWar ? "42040" : "city.worldBoss");
         if (!role.guildName) {
-            this.host.notice(`加入公会后才能参加${title}活动`);
+            this.host.notice(GlobalI18n.instance.t("city.joinGuild", title));
             return true;
         }
         const guild = GuildModel.instance.snapshot?.guild;
         if (guild?.name !== role.guildName) {
-            this.host.notice("公会信息正在同步，请稍后重试");
+            this.host.notice(GlobalI18n.instance.t("city.guildSync"));
             return true;
         }
         const args = isWar ? { guildId: guild.id, backToGuild: () => this.open("clan") } : { guildId: guild.id };
         void this.ui.openById(isWar ? "guild-war" : "guild-world-boss", args).catch(error => {
             if (!GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) {
-                this.host.notice(`${title}加载失败，请再次点击重试`);
+                this.host.notice(GlobalI18n.instance.t("city.retryTap", title));
             }
         });
         return true;
@@ -309,7 +311,7 @@ export class HomeFeatureNavigation {
             };
             void this.ui.openById("chat-world", args).catch(error => {
                 if (!GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) {
-                    this.host.notice("聊天加载失败，请重试");
+                    this.host.notice(GlobalI18n.instance.t("city.retry", GlobalI18n.instance.t("city.chat")));
                 }
             });
         }
@@ -322,7 +324,7 @@ export class HomeFeatureNavigation {
             const args = page === "friend" ? { onOpenChat: (peer: FriendEntry) => this.openChat(peer) } : undefined;
             void this.ui.openById(page, args).catch(error => {
                 if (!GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) {
-                    this.host.notice(page === "mail" ? "邮件加载失败，请重试" : "好友加载失败，请重试");
+                    this.host.notice(page === "mail" ? GlobalI18n.instance.t("city.retry", GlobalI18n.instance.t("city.mail")) : GlobalI18n.instance.t("city.retry", GlobalI18n.instance.t("city.friend")));
                 }
             });
         }
@@ -335,7 +337,7 @@ export class HomeFeatureNavigation {
         if (!this.disposed && this.host.authorized() && account?.snapshot.role) {
             void this.ui.openById("goddess", { account }).catch(error => {
                 if (!GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) {
-                    this.host.notice("女神界面加载失败，请重试");
+                    this.host.notice(GlobalI18n.instance.t("city.retry", GlobalI18n.instance.t("city.goddess")));
                 }
             });
         }
@@ -350,13 +352,13 @@ export class HomeFeatureNavigation {
         }
         const gate = ProjectConfigStore.instance.getConfig(GlobalConfig.OpenCondition, "main_rank");
         if (!gate) {
-            this.host.notice("排行榜开放条件尚未同步");
+            this.host.notice(GlobalI18n.instance.t("city.pending", GlobalI18n.instance.t("city.ranking")));
         } else if (!EntryGateUtils.isEntryOpen(gate, role.level, 0)) {
-            this.host.notice(`角色达到 ${gate.level} 级开启排行榜`);
+            this.host.notice(GlobalI18n.instance.t("city.levelGate", gate.level, GlobalI18n.instance.t("city.ranking")));
         } else {
             void this.ui.openById("ranking").catch(error => {
                 if (!GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) {
-                    this.host.notice("排行榜加载失败，请再次点击重试");
+                    this.host.notice(GlobalI18n.instance.t("city.retryTap", GlobalI18n.instance.t("city.ranking")));
                 }
             });
         }
@@ -371,7 +373,7 @@ export class HomeFeatureNavigation {
         }
         const gate = ProjectConfigStore.instance.getConfig(GlobalConfig.OpenCondition, "act_achievement");
         if (gate && !EntryGateUtils.isEntryOpen(gate, role.level, 0)) {
-            this.host.notice(`角色达到 ${gate.level} 级开启每日任务`);
+            this.host.notice(GlobalI18n.instance.t("city.levelGate", gate.level, GlobalI18n.instance.t("city.dailyTask")));
             return true;
         }
         void this.ui.openById("quest", {
@@ -384,7 +386,7 @@ export class HomeFeatureNavigation {
             },
         }).catch(error => {
             if (!GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) {
-                this.host.notice("任务界面加载失败，请再次点击重试");
+                this.host.notice(GlobalI18n.instance.t("city.retryPage", GlobalI18n.instance.t("city.task")));
             }
         });
         return true;
@@ -398,12 +400,12 @@ export class HomeFeatureNavigation {
         }
         if (!this.tavernGateOpen(role.level)) {
             const gate = ProjectConfigStore.instance.getConfig(GlobalConfig.OpenCondition, "main_pub_task");
-            this.host.notice(gate ? `角色达到 ${gate.level} 级开启酒馆派遣` : "酒馆开放条件尚未同步");
+            this.host.notice(gate ? GlobalI18n.instance.t("city.levelGate", gate.level, GlobalI18n.instance.t("city.tavern")) : GlobalI18n.instance.t("city.pending", GlobalI18n.instance.t("city.tavern")));
             return true;
         }
         void this.ui.openById("tavern-dispatch").catch(error => {
             if (!GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) {
-                this.host.notice("酒馆派遣加载失败，请重试");
+                this.host.notice(GlobalI18n.instance.t("city.retry", GlobalI18n.instance.t("city.tavern")));
             }
         });
         return true;
@@ -426,11 +428,11 @@ export class HomeFeatureNavigation {
         const gateId = dungeonGates[id] ?? entry?.gateId;
         const gate = gateId && ProjectConfigStore.instance.getConfig(GlobalConfig.OpenCondition, gateId);
         if (!role || !gate) {
-            this.host.notice(routes[id].title + "条件尚未同步");
+            this.host.notice(GlobalI18n.instance.t("city.pending", GlobalI18n.instance.t(routes[id].titleKey)));
             return false;
         }
         if (!EntryGateUtils.isEntryOpen(gate, role.level, 0)) {
-            this.host.notice(`角色达到 ${gate.level} 级开启${routes[id].title}`);
+            this.host.notice(GlobalI18n.instance.t("city.levelGate", gate.level, GlobalI18n.instance.t(routes[id].titleKey)));
             return false;
         }
         return true;
@@ -440,7 +442,7 @@ export class HomeFeatureNavigation {
     private openTrialShop(): void {
         void this.ui.openById("trial-shop").catch(error => {
             if (!GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) {
-                GlobalUI.instance.toast("试炼商店打开失败，请重试");
+                GlobalUI.instance.toast(GlobalI18n.instance.t("city.retry", GlobalI18n.instance.t("city.trialShop")));
             }
         });
     }
@@ -449,13 +451,13 @@ export class HomeFeatureNavigation {
     private canOpenGatedTab(tab: "dungeon" | "clan"): boolean {
         const gate = CityNavigationUtils.bottomGate(tab);
         const role = this.host.account?.snapshot.role;
-        const title = routes[tab].title;
+        const title = GlobalI18n.instance.t(routes[tab].titleKey);
         if (!gate || !role) {
-            this.host.notice(title + "条件尚未同步");
+            this.host.notice(GlobalI18n.instance.t("city.pending", title));
             return false;
         }
         if (!EntryGateUtils.isEntryOpen(gate, role.level, 0)) {
-            this.host.notice(`角色达到 ${gate.level} 级开启${title}`);
+            this.host.notice(GlobalI18n.instance.t("city.levelGate", gate.level, title));
             return false;
         }
         return true;

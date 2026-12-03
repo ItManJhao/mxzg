@@ -37,10 +37,12 @@ export class I18nText extends Component {
     private refresh(): void {
         const i18n = GlobalI18n.instance;
         const target = this.target;
-        if (!target?.isValid || !this.langKey || !i18n.locale) {
+        if (!target?.isValid || !i18n.locale) {
             return;
         }
-        target.string = i18n.t(this.langKey);
+        if (this.langKey) {
+            target.string = i18n.t(this.langKey);
+        }
         this.applyFont?.(i18n.font);
         if (this.shrink && target instanceof Label) {
             target.overflow = Label.Overflow.SHRINK;

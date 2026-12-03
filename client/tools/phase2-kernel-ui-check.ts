@@ -5,14 +5,49 @@ import { strFromU8, strToU8, unzipSync } from "fflate";
 import { ConfigPackageUtils } from "../assets/scripts/kernel/config/ConfigPackageUtils";
 import { GlobalI18n, type I18nBootData } from "../assets/scripts/kernel/config/GlobalI18n";
 import { GlobalClock } from "../assets/scripts/kernel/core/GlobalClock";
+import { EventScope } from "../assets/scripts/kernel/framework/EventScope";
 import { CountdownLabel } from "../assets/scripts/kernel/framework/ui/CountdownLabel";
 import { GlobalRedDot } from "../assets/scripts/kernel/framework/ui/GlobalRedDot";
 import { UIButton } from "../assets/scripts/kernel/framework/ui/UIButton";
 import { UIStateSwitch } from "../assets/scripts/kernel/framework/ui/UIStateSwitch";
 import { UITabGroup } from "../assets/scripts/kernel/framework/ui/UITabGroup";
+import { destructComponent } from "./CocosDestroyFixture";
 
 function lifecycle(component: unknown): { onEnable(): void; onDisable(): void; onDestroy(): void } {
     return component as ReturnType<typeof lifecycle>;
+}
+
+/** 父级作用域在子按钮与页签已析构后清理，仍会执行其余退订。 */
+function checkLateCleanup(): void {
+    const tabs = new Node("tabs");
+    const group = tabs.addComponent(UITabGroup);
+    const child = new Node("tab");
+    child.parent = tabs;
+    const button = child.addComponent(Button);
+    const enhanced = child.addComponent(UIButton);
+    lifecycle(enhanced).onEnable();
+    group.configure([{ key: "one", button }]);
+    lifecycle(group).onEnable();
+    const stopClick = enhanced.onClick(() => assert.fail("销毁后不应点击"));
+    const stopChange = group.onChange(() => assert.fail("销毁后不应切换页签"));
+    const scope = new EventScope("tab parent");
+    const called: string[] = [];
+    scope.add(() => { stopClick(); called.push("button"); });
+    scope.add(() => { stopChange(); called.push("tabs"); });
+
+    destructComponent(enhanced);
+    destructComponent(group);
+    scope.clear();
+    assert.deepEqual(called, ["button", "tabs"], "子组件字段已置空，父级退订全部成功");
+    assert.doesNotThrow(() => {
+        stopClick();
+        stopChange();
+        lifecycle(enhanced).onDisable();
+        lifecycle(enhanced).onDestroy();
+        enhanced.setDisabled(true);
+        lifecycle(group).onDisable();
+        lifecycle(group).onDestroy();
+    });
 }
 
 function checkUIButton(): void {
@@ -151,6 +186,11 @@ function checkUITabGroup(): void {
         assert.equal(active.size, 0);
         const hooks = lifecycle(group);
         hooks.onEnable();
+        const repeats: string[] = [];
+        group.onReselect = key => repeats.push(key);
+        first.button.node.emit(Button.EventType.CLICK);
+        assert.deepEqual(repeats, ["first"]);
+        assert.deepEqual(changed, []);
         assert.equal(active.get("fixture.first"), 1);
         assert.equal(first.normalNode.active, false);
         assert.equal(first.selectedNode.active, true);
@@ -316,6 +356,8 @@ function checkUIStateSwitch(): void {
     ]);
     assert.deepEqual([locked.active, claimable.active, claimed.active, shared.active], [true, false, false, true]);
     assert.equal(groups.setState("claimable"), true);
+    groups.initialState = "locked";
+    (groups as unknown as { onLoad(): void }).onLoad();
     assert.equal(groups.currentState, "claimable");
     assert.deepEqual([locked.active, claimable.active, claimed.active, shared.active], [false, true, false, true]);
     assert.equal(groups.setState("unknown"), false);
@@ -333,9 +375,10 @@ function checkUIStateSwitch(): void {
 async function main(): Promise<void> {
     checkUIButton();
     checkUITabGroup();
+    checkLateCleanup();
     await checkCountdown();
     checkUIStateSwitch();
-    console.log("PASS 4 inner UI components: throttle and restoration, exclusive tabs and red dot teardown, server clock and language transitions, shared state nodes");
+    console.log("PASS 4 inner UI components and late cleanup after simulated Cocos _destruct");
 }
 
 void main().catch(error => {

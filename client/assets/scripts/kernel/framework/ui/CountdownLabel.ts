@@ -9,6 +9,7 @@ const DAY_SECONDS = 86400;
 
 export interface CountdownOptions {
     readonly mode?: "hms" | "dhms";
+    readonly formatKey?: I18nKey;
     readonly prefixKey?: I18nKey;
     readonly expiredKey?: I18nKey;
     readonly onExpire?: () => void;
@@ -31,6 +32,12 @@ export class CountdownLabel extends Component {
 
     /** 启动或替换目标，目标单位为服务器 Unix 秒。 */
     public startUntil(targetEpochSeconds: number, options: CountdownOptions = {}): void {
+        const previous = this.run;
+        if (previous?.target === targetEpochSeconds && previous.options.mode === options.mode
+            && previous.options.prefixKey === options.prefixKey && previous.options.formatKey === options.formatKey
+            && previous.options.expiredKey === options.expiredKey && previous.onExpire === options.onExpire) {
+            return;
+        }
         this.stop();
         const { onExpire, ...display } = options;
         this.run = { target: targetEpochSeconds, options: display, expired: false, onExpire };
@@ -80,12 +87,11 @@ export class CountdownLabel extends Component {
         const i18n = GlobalI18n.instance;
         const label = this.label ?? this.node.getComponent(Label);
         if (label?.isValid) {
-            const { prefixKey, expiredKey, mode } = run.options;
+            const { prefixKey, formatKey, expiredKey, mode } = run.options;
             const time = seconds === null ? "--:--:--" : this.format(seconds, mode);
             const prefix = prefixKey === undefined ? "" : i18n.t(prefixKey);
-            label.string = seconds === 0 && expiredKey !== undefined
-                ? i18n.t(expiredKey)
-                : [prefix, time].filter(Boolean).join(" ");
+            const value = formatKey === undefined ? [prefix, time].filter(Boolean).join(" ") : i18n.t(formatKey, time);
+            label.string = seconds === 0 && expiredKey !== undefined ? i18n.t(expiredKey) : value;
         }
         if (seconds === 0 && !run.expired) {
             run.expired = true;

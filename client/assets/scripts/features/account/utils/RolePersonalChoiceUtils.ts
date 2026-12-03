@@ -1,4 +1,5 @@
 /** 个人空间五类装饰的展示投影，由装饰窗组合共享配置和服务端资格。 */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { OwnedRoleTitleData, RoleDecorationsData } from "../data/AccountControllerData";
 import type {
     RoleHonorChoice,
@@ -22,10 +23,10 @@ interface SkinRow {
 export class RolePersonalChoiceUtils {
     /** 原称号的分组名，语言行缺失时按同源的排名条件回退。 */
     private static readonly TITLE_SOURCES: Readonly<Record<string, string>> = {
-        main_champion_like: "冠军赛",
-        main_ladder_war: "天梯争霸",
-        main_team_arena: "组队竞技场",
-        main_super_stage: "至尊段位赛",
+        main_champion_like: "account.decor.championship",
+        main_ladder_war: "account.decor.ladder",
+        main_team_arena: "account.decor.teamArena",
+        main_super_stage: "account.decor.supreme",
     };
 
     /** 工具只读取原表，不单独维护角色解锁状态。 */
@@ -38,7 +39,7 @@ export class RolePersonalChoiceUtils {
             id: row.icon,
             name: "",
             icon: GameAssetPathUtils.head(row.icon)!,
-            hint: RolePersonalChoiceUtils.lang(row.tips_lang, "该头像尚未解锁").replace(/<[^>]+>/g, ""),
+            hint: RolePersonalChoiceUtils.lang(row.tips_lang, GlobalI18n.instance.t("account.decor.headLocked")).replace(/<[^>]+>/g, ""),
             available: unlocked.has(row.icon),
             canActivate: false,
         })).sort((a, b) => RolePersonalChoiceUtils.portraitOrder(a, b, current));
@@ -58,9 +59,9 @@ export class RolePersonalChoiceUtils {
             const cost = RolePersonalChoiceUtils.array<{ item_type: number; item_num: number }>(row.condition);
             return {
                 id: row.icon,
-                name: RolePersonalChoiceUtils.lang(row.name_lang, "头像框 " + row.icon),
+                name: RolePersonalChoiceUtils.lang(row.name_lang, GlobalI18n.instance.t("account.decor.frameId", row.icon)),
                 icon: GameAssetPathUtils.border(row.icon)!,
-                hint: RolePersonalChoiceUtils.lang(row.tips_lang, "该头像框尚未激活").replace(/<[^>]+>/g, ""),
+                hint: RolePersonalChoiceUtils.lang(row.tips_lang, GlobalI18n.instance.t("account.decor.frameLocked")).replace(/<[^>]+>/g, ""),
                 available,
                 canActivate: !!ownership && !available && row.active_type === 2 && !!cost.length
                     && cost.every(item => quantity(item.item_type) >= item.item_num),
@@ -80,14 +81,14 @@ export class RolePersonalChoiceUtils {
             const unlocked = ownership !== null && ownership.totalRecharge >= row.recharge;
             const bonus = RolePersonalChoiceUtils.array<Readonly<Record<string, number>>>(row.ability)
                 .map(entry => Object.entries(entry).map(([key, value]) => {
-                    const template = RolePersonalChoiceUtils.lang(2140000 + Number(key), "属性 " + key + ":##p##%");
+                    const template = RolePersonalChoiceUtils.lang(2140000 + Number(key), GlobalI18n.instance.t("account.decor.stat", key) + ":##p##%");
                     return template.replace("##p##", String(value / 100));
                 }).join(" ")).join("  ");
-            const progress = ownership === null ? "等待累计充值同步"
-                : "累计充值：" + ownership.totalRecharge / 100 + "/" + row.recharge / 100 + "pt";
+            const progress = ownership === null ? GlobalI18n.instance.t("account.decor.rechargeSync")
+                : GlobalI18n.instance.t("account.decor.recharge", ownership.totalRecharge / 100, row.recharge / 100);
             return {
                 id: row.level,
-                name: row.nick,
+                name: GlobalI18n.instance.text("account.decor.honorName." + row.level) ?? row.nick,
                 icon: GameAssetPathUtils.ui("role", "setting-identification_spr-" + row.level + "-da"),
                 bonus,
                 progress,
@@ -130,7 +131,7 @@ export class RolePersonalChoiceUtils {
                     id: row.fashion_id, name, star: 0, modelId: row.fashion_id,
                     icon: [GameAssetPathUtils.portrait(row.fashion_id), face?.icon, HERO_FACE_FALLBACK]
                         .filter((source): source is string => !!source),
-                    condition: "拥有皮肤「" + name + "」", bonus: "",
+                    condition: GlobalI18n.instance.t("account.decor.ownSkin", name), bonus: "",
                 };
             }).sort((a, b) => Number(b.id === currentId) - Number(a.id === currentId) || a.id - b.id);
         }
@@ -152,11 +153,12 @@ export class RolePersonalChoiceUtils {
                 const index = firstLimit === -1 ? limits.length - 1 : firstLimit;
                 const modelId = skins[index] || row.type;
                 choices.push({
-                    id, name: face?.name || String(row.type), star, modelId,
+                    id, name: GlobalI18n.instance.text(config.getConfig(GlobalConfig.Item, row.type)?.name ?? row.type)
+                        ?? face?.name ?? String(row.type), star, modelId,
                     icon: [modelId === row.type ? null : GameAssetPathUtils.portrait(modelId), face?.icon, HERO_FACE_FALLBACK]
                         .filter((source): source is string => !!source),
-                    condition: "解锁条件：达到" + star + "星",
-                    bonus: RolePersonalChoiceUtils.lang(41273, "无属性加成"),
+                    condition: GlobalI18n.instance.t("account.decor.unlockStars", star),
+                    bonus: RolePersonalChoiceUtils.lang(41273, GlobalI18n.instance.t("account.decor.noStats")),
                 });
             }
         }
@@ -170,12 +172,12 @@ export class RolePersonalChoiceUtils {
             const end = expires.get(row.idx);
             const status = states === null ? "unknown" : end === -1 ? "permanent" : end === undefined ? "locked"
                 : end === 0 ? "expired" : now === null ? "unknown" : now < end ? "active" : "expired";
-            const availability = status === "permanent" ? "永久" : status === "active" && now !== null && end !== undefined
-                ? "剩余 " + RolePersonalChoiceUtils.duration(end - now) : status === "expired" ? "已失效"
-                : status === "locked" ? (row.time > 0 ? "未获得 · 限时" : "未获得 · 永久") : "等待状态同步";
+            const availability = status === "permanent" ? GlobalI18n.instance.t("account.decor.permanent") : status === "active" && now !== null && end !== undefined
+                ? GlobalI18n.instance.t("account.decor.remaining", RolePersonalChoiceUtils.duration(end - now)) : status === "expired" ? GlobalI18n.instance.t("account.decor.expired")
+                : status === "locked" ? (row.time > 0 ? GlobalI18n.instance.t("account.decor.missingTimed") : GlobalI18n.instance.t("account.decor.missingPermanent")) : GlobalI18n.instance.t("account.decor.waitStatus");
             return {
-                id: row.idx, name: row.name, status, availability,
-                tag: row.time > 0 ? "限时" : "永久",
+                id: row.idx, name: GlobalI18n.instance.text("account.decor.titleName." + row.idx) ?? row.name, status, availability,
+                tag: row.time > 0 ? GlobalI18n.instance.t("account.decor.timed") : GlobalI18n.instance.t("account.decor.permanent"),
                 icon: GameAssetPathUtils.ui("role", "role-title_title" + row.resources_id),
                 condition: RolePersonalChoiceUtils.lang(row.remark,
                     RolePersonalChoiceUtils.titleCondition(row.idx, row.jump, row.condition)),
@@ -188,18 +190,18 @@ export class RolePersonalChoiceUtils {
     /** 旧称号条件为起止名次，来源由旧跳转参数确定；至尊组后半为巅峰决赛。 */
     private static titleCondition(id: number, jump: string, rank: string): string {
         const target = (JSON.parse(jump) as { readonly event_arg: string }).event_arg;
-        const source = target === "main_super_stage" && id > 12 ? "巅峰赛决赛" : RolePersonalChoiceUtils.TITLE_SOURCES[target];
+        const source = target === "main_super_stage" && id > 12 ? "account.decor.finals" : RolePersonalChoiceUtils.TITLE_SOURCES[target];
         if (!source) {
-            return "获取条件配置缺失";
+            return GlobalI18n.instance.t("account.decor.missingCondition");
         }
         const [first, last] = rank.split("_");
-        return source + "第" + (first === last || !last ? first : first + "～" + last) + "名";
+        return GlobalI18n.instance.t("account.decor.rank", GlobalI18n.instance.t(source), first === last || !last ? first : first + "–" + last);
     }
 
     /** 使用当前语言表读取旧称号和形象的原文案。 */
     private static lang(key: number, fallback: string): string {
-        const text = ProjectConfigStore.instance.getConfig(GlobalConfig.Language, key)?.value;
-        return typeof text === "string" && text.length ? text : fallback;
+        const text = GlobalI18n.instance.text(key);
+        return text || fallback;
     }
 
     /** 根据旧类型编号拼接原属性名称和数值。 */
@@ -208,7 +210,7 @@ export class RolePersonalChoiceUtils {
         const attributes: string[] = [];
         for (const row of rows) {
             for (const [key, amount] of Object.entries(row)) {
-                const label = RolePersonalChoiceUtils.lang(122000 + Number(key), "属性 " + key);
+                const label = RolePersonalChoiceUtils.lang(122000 + Number(key), GlobalI18n.instance.t("account.decor.stat", key));
                 attributes.push(label + " +" + amount);
             }
         }
@@ -220,8 +222,8 @@ export class RolePersonalChoiceUtils {
         const hours = Math.floor(seconds / 3600);
         const minutes = Math.floor(seconds % 3600 / 60);
         const remainder = seconds % 60;
-        return hours >= 24 ? Math.floor(hours / 24) + "天" + hours % 24 + "小时"
-            : hours ? hours + "小时" + minutes + "分" : minutes ? minutes + "分" + remainder + "秒" : remainder + "秒";
+        return hours >= 24 ? GlobalI18n.instance.t("account.decor.daysHours", Math.floor(hours / 24), hours % 24)
+            : hours ? GlobalI18n.instance.t("account.decor.hoursMinutes", hours, minutes) : minutes ? GlobalI18n.instance.t("account.decor.minutesSeconds", minutes, remainder) : GlobalI18n.instance.t("account.decor.seconds", remainder);
     }
 
     /** 旧导出的数组单元格可能保留 JSON 文本，统一读取不保存副本。 */

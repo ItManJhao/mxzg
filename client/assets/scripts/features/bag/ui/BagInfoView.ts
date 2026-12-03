@@ -3,10 +3,12 @@
  * 共享模态由GlobalUI按ViewSpec配置提供，窗口不持有独立蒙版节点。
  * 库存入口读取唯一 BagModel，精英碎片提交到 BagController；结算与产物说明只读。
  */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
+import { CountdownLabel } from "../../../kernel/framework/ui/CountdownLabel";
 import type { HeroPieceComposeState, ItemDetailDisplay } from "../data/BagUtilityData";
 import type { BagInfoArgs } from "../data/BagViewData";
 import { _decorator, Button, Label, Layout, Node, RichText, ScrollView, Sprite, UITransform, Widget } from "cc";
-import { BagUtils } from "../utils/BagUtils";
 import { GlobalLog } from "../../../kernel/core/GlobalLog";
 import { GlobalClock } from "../../../kernel/core/GlobalClock";
 import { BagFaceData } from "../data/BagItemData";
@@ -145,10 +147,10 @@ export class BagInfoView extends BaseView<BagInfoArgs> {
     /** Prefab 中固定的底部倒计时标签，普通物品隐藏。 */
     @property(Label)
     countdown: Label | null = null;
-    /** 当前道具的 Unix 到期秒，普通详情、关闭或销毁时为空。 */
-    private expiresAtSeconds: number | null = null;
-    /** 上次显示的剩余整数秒，避免逐帧重复写文本。 */
-    private lastRemaining: number | null = null;
+    /** 期限由公共服务器时钟驱动，切换到普通物品时取消。 */
+    @property(CountdownLabel) expiryTimer: CountdownLabel | null = null;
+    /** 普通物品与碎片的图标容器由同一状态切换。 */
+    @property(UIStateSwitch) iconState: UIStateSwitch | null = null;
     /** 显示时绑定的关闭动作，关闭或销毁时释放。 */
     private closeAction: (() => void) | null = null;
     /** 页面传入的提示回调，销毁时清空，避免持有旧页面。 */
@@ -207,7 +209,7 @@ export class BagInfoView extends BaseView<BagInfoArgs> {
             specificHero: !!db.getConfig(GlobalConfig.HeroType, item.itemId - 10000000),
         }) : null;
         if (supported && !detail) {
-            GlobalUI.instance.toast("物品详情暂不可用，请检查显示配置");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("bag.noItemDetail"));
             this.close();
             return;
         }
@@ -253,12 +255,7 @@ export class BagInfoView extends BaseView<BagInfoArgs> {
             this.shardCorner.active = !!shard;
         }
         this.shardStars.forEach((star, index) => { star.active = !!shard && index < shard.star; });
-        if (this.icon) {
-            this.icon.active = !shard;
-        }
-        if (this.shardIcon) {
-            this.shardIcon.active = !!shard;
-        }
+        this.iconState?.setState(shard ? "shard" : "item");
         GlobalRes.setSprite(shard ? this.icon : this.shardIcon, null);
         GlobalRes.setSprite(shard ? this.shardIcon : this.icon, [face.icon, face.fallback], current);
         if (this.rare) {
@@ -284,7 +281,7 @@ export class BagInfoView extends BaseView<BagInfoArgs> {
             }
         }
         if (this.enterLabel) {
-            this.enterLabel.string = detail ? detail.useLabel : "确定";
+            this.enterLabel.string = detail ? detail.useLabel : GlobalI18n.instance.t("ui.confirm");
         }
         if (this.btnEnter) {
             this.btnEnter.node.active = detail ? detail.showUse : true;
@@ -373,39 +370,17 @@ export class BagInfoView extends BaseView<BagInfoArgs> {
 
     /** 设置道具到期时间，未提供到期秒的详情隐藏倒计时。 */
     private setCountdown(expiresAtSeconds?: number): void {
-        this.expiresAtSeconds = expiresAtSeconds ?? null;
-        this.lastRemaining = null;
         if (this.countdown) {
-            this.countdown.node.active = this.expiresAtSeconds !== null;
-        } else if (this.expiresAtSeconds !== null) {
-            throw new Error("BagInfoView 缺少 countdown 绑定");
+            this.countdown.node.active = expiresAtSeconds !== undefined;
         }
-        this.update();
-    }
-
-    /** 用公共时钟更新详情倒计时，校时期间显示等待，物品到期后关闭详情。 */
-    public update(): void {
-        if (this.expiresAtSeconds === null || !this.countdown) {
-            return;
+        if (expiresAtSeconds === undefined) {
+            this.expiryTimer?.stop();
+        } else {
+            this.expiryTimer!.startUntil(expiresAtSeconds, {
+                mode: "dhms", prefixKey: "bag.timeLeft", expiredKey: "bag.expired",
+                onExpire: () => this.close(),
+            });
         }
-        const now = GlobalClock.instance.nowSeconds();
-        if (now === null) {
-            if (this.countdown.string !== "等待服务器时间") {
-                this.countdown.string = "等待服务器时间";
-                this.lastRemaining = null;
-            }
-            return;
-        }
-        const remaining = Math.max(0, this.expiresAtSeconds - now);
-        if (remaining === 0 && this.args?.source === "inventory") {
-            this.close();
-            return;
-        }
-        if (remaining === this.lastRemaining) {
-            return;
-        }
-        this.lastRemaining = remaining;
-        this.countdown.string = BagUtils.countdown(remaining);
     }
 
     /** 确认或关闭仅退出详情，不触发库存写入。 */
@@ -415,7 +390,7 @@ export class BagInfoView extends BaseView<BagInfoArgs> {
 
     /** 当前没有来源流程，明确提示功能尚未开放。 */
     private readonly showSourceNotice = (): void => {
-        this.toast?.("物品来源暂未开放");
+        this.toast?.(GlobalI18n.instance.t("bag.noItemSource"));
     };
 
     /** 精英碎片按旧数量规则转交合成，其余使用保持未开放；只读产物的确定仍仅关闭。 */
@@ -429,7 +404,7 @@ export class BagInfoView extends BaseView<BagInfoArgs> {
         }
         const state = HeroPieceComposeUtils.stock(this.detail.itemId);
         if (!state) {
-            this.toast?.("物品使用暂未开放");
+            this.toast?.(GlobalI18n.instance.t("bag.noItemUse"));
             return;
         }
         this.useHeroPieces(state);
@@ -439,7 +414,7 @@ export class BagInfoView extends BaseView<BagInfoArgs> {
     private useHeroPieces(state: HeroPieceComposeState): void {
         const bag = BagController.instance;
         if (!bag.canComposeHeroPieces) {
-            this.toast?.("该碎片合成暂未开放");
+            this.toast?.(GlobalI18n.instance.t("bag.noShardCombine"));
             return;
         }
         if (state.maximum === 0) {
@@ -456,13 +431,13 @@ export class BagInfoView extends BaseView<BagInfoArgs> {
             this.closeAction?.();
             return;
         }
-        this.toast?.("合成数量窗口尚未准备好");
+        this.toast?.(GlobalI18n.instance.t("bag.noComposeWindow"));
     }
 
     /** 底部按钮按真实配置说明来源或图鉴未开放，不借用已拥有英雄的详情。 */
     private readonly showDetailNotice = (): void => {
         if (this.detail?.bottomAction === "detail") {
-            this.toast?.("英雄图鉴暂未开放");
+            this.toast?.(GlobalI18n.instance.t("bag.noHeroIndex"));
         } else if (this.detail?.bottomAction === "source") {
             this.showSourceNotice();
         }
@@ -471,7 +446,7 @@ export class BagInfoView extends BaseView<BagInfoArgs> {
     /** 只反馈旧条件允许显示的分解入口，不提交资产请求或改库存。 */
     private readonly showDecomposeNotice = (): void => {
         if (this.detail?.showDecompose) {
-            this.toast?.("物品分解暂未开放");
+            this.toast?.(GlobalI18n.instance.t("bag.noDismantle"));
         }
     };
 
@@ -481,41 +456,37 @@ export class BagInfoView extends BaseView<BagInfoArgs> {
             return;
         }
         this.wired = true;
-        this.btnClose?.node.on(Button.EventType.CLICK, this.closeInfo);
-        this.btnEnter?.node.on(Button.EventType.CLICK, this.onUseItem);
-        this.btnSrc?.node.on(Button.EventType.CLICK, this.showSourceNotice);
-        this.btnDetail?.on(Button.EventType.CLICK, this.showDetailNotice);
-        this.btnDecompose?.on(Button.EventType.CLICK, this.showDecomposeNotice);
+        if (this.btnClose) {
+            this.onClick(this.btnClose, this.closeInfo);
+        }
+        if (this.btnEnter) {
+            this.onClick(this.btnEnter, this.onUseItem);
+        }
+        if (this.btnSrc) {
+            this.onClick(this.btnSrc, this.showSourceNotice);
+        }
+        if (this.btnDetail) {
+            this.onClick(this.btnDetail, this.showDetailNotice);
+        }
+        if (this.btnDecompose) {
+            this.onClick(this.btnDecompose, this.showDecomposeNotice);
+        }
     }
 
-    /** 直接销毁时同样失效图片和监听；引擎可能已先销毁子按钮，因此清理允许空节点。 */
-    public onDestroy(): void {
-        this.paintVersion++;
-        this.releaseBindings();
-        this.detail = null;
-        this.lastBody = "";
+    /** 宿主直接展示后销毁时也释放图片与计时器，按钮订阅由 BaseView 统一清理。 */
+    public dispose(): void {
+        if (this.wired) {
+            this.onClose();
+        }
     }
 
     /** 解除仍存活按钮与计时引用；子节点可能已销毁内部输入处理器，此时不再调用Node.off。 */
     private releaseBindings(): void {
         GlobalEvent.instance.offTarget(this);
-        const bindings: readonly (readonly [Node | null | undefined, () => void])[] = [
-            [this.btnClose?.node, this.closeInfo],
-            [this.btnEnter?.node, this.onUseItem],
-            [this.btnSrc?.node, this.showSourceNotice],
-            [this.btnDetail, this.showDetailNotice],
-            [this.btnDecompose, this.showDecomposeNotice],
-        ];
-        for (const [node, listener] of bindings) {
-            if (node?.isValid) {
-                node.off(Button.EventType.CLICK, listener);
-            }
-        }
         if (this.descriptionScroll?.isValid) {
             this.descriptionScroll.stopAutoScroll();
         }
-        this.expiresAtSeconds = null;
-        this.lastRemaining = null;
+        this.expiryTimer?.stop();
         this.closeAction = null;
         this.toast = null;
         this.wired = false;

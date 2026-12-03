@@ -2,6 +2,8 @@
  * 普通装备详情：背包按库存键展示，英雄入口按当前槽位展示实际套装与更换、卸下操作。
  * 两处共用装备配置和预制体，装备写入交给英雄装备控制器，结果由统一快照回填。
  */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
 import type { EquipmentDetail } from "../data/BagUtilityData";
 import type { EquipmentInfoArgs } from "../data/BagViewData";
 import { _decorator, Button, Color, Label, Node, Sprite, SpriteFrame } from "cc";
@@ -37,6 +39,8 @@ const { ccclass, property } = _decorator;
 })
 @ccclass("EquipmentInfoView")
 export class EquipmentInfoView extends BaseView<EquipmentInfoArgs> {
+    /** 库存与英雄穿戴两套操作按入口互斥。 */
+    @property(UIStateSwitch) actionState: UIStateSwitch | null = null;
     /** 完整面板；其高度由Prefab的Layout随可见分区收缩。 */
     @property(Node) panel: Node | null = null;
     /** 当前配置的装备图标，不显示持有数量。 */
@@ -99,7 +103,6 @@ export class EquipmentInfoView extends BaseView<EquipmentInfoArgs> {
         this.releaseBindings();
         this.args = args;
         this.closed = false;
-        this.bindButtons();
         if ("heroId" in args) {
             if (!this.wearActions || !this.replaceButton || !this.removeButton) {
                 throw new Error("普通装备详情缺少更换或卸下绑定");
@@ -130,15 +133,11 @@ export class EquipmentInfoView extends BaseView<EquipmentInfoArgs> {
         }
         const detail = EquipmentDetailUtils.read(itemId, config, pieces?.map(piece => piece.templateId));
         if (!detail) {
-            GlobalUI.instance.toast("装备详情暂不可用，请检查显示配置");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("bag.noEquipmentDetail"));
             this.close();
             return;
         }
-        this.equipButton!.node.active = !worn;
-        this.sourceButton!.node.active = !worn;
-        if (this.wearActions) {
-            this.wearActions.active = worn;
-        }
+        this.actionState?.setState(worn ? "worn" : "inventory");
         if (worn) {
             this.refreshWearButtons();
         }
@@ -173,7 +172,7 @@ export class EquipmentInfoView extends BaseView<EquipmentInfoArgs> {
             const bonus = detail.set?.bonuses[index];
             row.node.active = !!bonus;
             if (bonus) {
-                row.show(bonus.attributes[0], detail.set!.count >= bonus.required ? "（已激活）" : bonus.condition);
+                row.show(bonus.attributes[0], detail.set!.count >= bonus.required ? GlobalI18n.instance.t("bag.activated") : bonus.condition);
             } else {
                 row.clear();
             }
@@ -207,22 +206,24 @@ export class EquipmentInfoView extends BaseView<EquipmentInfoArgs> {
     }
 
     /** 绑定共享和穿戴上下文的操作，关闭时逐项解绑。 */
-    private bindButtons(): void {
-        this.closeButton!.node.on(Button.EventType.CLICK, this.close, this);
-        this.sourceButton!.node.on(Button.EventType.CLICK, this.showSourceNotice, this);
-        this.equipButton!.node.on(Button.EventType.CLICK, this.showEquipNotice, this);
-        this.replaceButton?.node.on(Button.EventType.CLICK, this.replace, this);
-        this.removeButton?.node.on(Button.EventType.CLICK, this.unequip, this);
+    public onBind(): void {
+        this.onClick(this.closeButton!, this.close);
+        this.onClick(this.sourceButton!, this.showSourceNotice);
+        this.onClick(this.equipButton!, this.showEquipNotice);
+        if (this.replaceButton && this.removeButton) {
+            this.onClick(this.replaceButton, this.replace);
+            this.onClick(this.removeButton, this.unequip);
+        }
     }
 
     /** 来源写路由尚未恢复，只经全局飘字说明，不打开暂停模块。 */
     private showSourceNotice(): void {
-        GlobalUI.instance.toast("装备来源暂未开放");
+        GlobalUI.instance.toast(GlobalI18n.instance.t("bag.noGearSource"));
     }
 
     /** 背包没有目标英雄，提示从实际英雄槽位操作。 */
     private showEquipNotice(): void {
-        GlobalUI.instance.toast("请在英雄详情选择装备部位");
+        GlobalUI.instance.toast(GlobalI18n.instance.t("bag.pickSlot"));
     }
 
     /** 回到所属英雄页打开选择窗，避免原装备说明垫在候选列表下。 */
@@ -267,21 +268,6 @@ export class EquipmentInfoView extends BaseView<EquipmentInfoArgs> {
     /** 解除本窗库存订阅和仍有效的按钮监听。 */
     private releaseBindings(): void {
         GlobalEvent.instance.offTarget(this);
-        if (this.closeButton?.node?.isValid) {
-            this.closeButton.node.off(Button.EventType.CLICK, this.close, this);
-        }
-        if (this.sourceButton?.node?.isValid) {
-            this.sourceButton.node.off(Button.EventType.CLICK, this.showSourceNotice, this);
-        }
-        if (this.equipButton?.node?.isValid) {
-            this.equipButton.node.off(Button.EventType.CLICK, this.showEquipNotice, this);
-        }
-        if (this.replaceButton?.node?.isValid) {
-            this.replaceButton.node.off(Button.EventType.CLICK, this.replace, this);
-        }
-        if (this.removeButton?.node?.isValid) {
-            this.removeButton.node.off(Button.EventType.CLICK, this.unequip, this);
-        }
     }
 
     /** 关窗撤回图片、异步绘制与监听；统一配置、唯一库存和公共资源池继续由模块/应用拥有。 */

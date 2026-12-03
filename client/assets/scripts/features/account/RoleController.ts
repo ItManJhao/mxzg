@@ -2,6 +2,7 @@
  * 角色协议控制器收发命名、个人空间及新手赠礼消息。
  * 角色资料和冒险点由统一快照写入唯一账号 Model，装饰资格和目录由当前窗口读取。
  */
+import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import type { OwnedRoleTitleData, RoleDecorationsData } from "./data/AccountControllerData";
 import { GlobalLog } from "../../kernel/core/GlobalLog";
 import { GlobalEvent } from "../../kernel/framework/GlobalEvent";
@@ -113,7 +114,7 @@ export class RoleController {
     private send(name: AuthenticatedGameProtocol, body: object, onFailure: () => void): void {
         void this.operations?.deliver(name, body, frame => ProtocolRouter.instance.dispatch(this, frame), error => {
             onFailure();
-            GlobalUI.instance.toast(error instanceof Error ? error.message : "操作失败，请重试");
+            GlobalUI.instance.toast(error instanceof Error ? error.message : GlobalI18n.instance.t("account.operation.failed"));
         });
     }
 
@@ -132,14 +133,14 @@ export class RoleController {
                 GlobalEvent.instance.emit(RoleNameEvent.Submitted, undefined);
                 break;
             case Protocol.ROLE_RENAME:
-                GlobalUI.instance.toast("改名成功");
+                GlobalUI.instance.toast(GlobalI18n.instance.t("account.rename.success"));
                 GlobalEvent.instance.emit(RoleProfileEvent.Renamed, true);
                 break;
             case Protocol.ROLE_IMAGES_LIST:
                 GlobalEvent.instance.emit(RoleProfileEvent.Images, (data as { imageIds: number[] }).imageIds);
                 break;
             case Protocol.ROLE_IMAGE_CHANGE:
-                GlobalUI.instance.toast("形象已更换");
+                GlobalUI.instance.toast(GlobalI18n.instance.t("account.decor.imageChanged"));
                 GlobalEvent.instance.emit(RoleProfileEvent.AppearanceSaved, true);
                 break;
             case Protocol.ROLE_TITLES_LIST:
@@ -155,7 +156,7 @@ export class RoleController {
                 GlobalEvent.instance.emit(RoleProfileEvent.Decorations, data as RoleDecorationsData);
                 GlobalEvent.instance.emit(RoleProfileEvent.DecorationSaved, true);
                 if (protocol !== Protocol.ROLE_PEERAGE_DISPLAY) {
-                    GlobalUI.instance.toast(protocol === Protocol.ROLE_BORDER_ACTIVATE ? "头像框已激活" : "装饰已更换");
+                    GlobalUI.instance.toast(protocol === Protocol.ROLE_BORDER_ACTIVATE ? GlobalI18n.instance.t("account.decor.borderActivated") : GlobalI18n.instance.t("account.decor.changed"));
                 }
                 break;
             case Protocol.ROLE_WELCOME_CLAIM:

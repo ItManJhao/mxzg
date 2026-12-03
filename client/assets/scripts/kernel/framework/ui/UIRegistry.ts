@@ -22,6 +22,7 @@ export interface ViewSpec {
     allowMultiple: boolean;
     /** 窗口打开失败时给用户的提示；省略则使用框架通用提示。 */
     openFailedMessage?: string;
+    openFailedKey?: string;
     /** 弹窗需要模态拦截时配置；省略表示不拦截窗口外部。 */
     modal?: ModalOptions;
     /**
@@ -88,6 +89,7 @@ export class UIRegistry {
             cache: spec.cache === true,
             allowMultiple: spec.allowMultiple === true,
             openFailedMessage: spec.openFailedMessage,
+            openFailedKey: spec.openFailedKey,
             modal: spec.modal ? { mask: spec.modal.mask, closeOnOutside: spec.modal.closeOnOutside } : undefined,
             hostId: spec.hostId,
             prepare: spec.prepare,

@@ -2,6 +2,7 @@
  * 登录后的开发 GM 菜单，供个人资料手势和 Creator 预览热键共用。
  * 账号服务交付认证后的网络结果。关窗保留同一发放的重试记录，退出时清理。
  */
+import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import type { RoleProfile } from "../account/data/AccountModelData";
 import type { BattlePreviewResult } from "../battle/data/BattleModelData";
 import { EventKeyboard, input, Input, KeyCode } from "cc";
@@ -131,7 +132,7 @@ export class GmPreviewMenu {
             }
         } catch (error) {
             if (generation === this.generation && !GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) {
-                GlobalUI.instance.toast("GM 打开失败：" + String(error));
+                GlobalUI.instance.toast(GlobalI18n.instance.t("gm.openFailed", String(error)));
             }
         } finally {
             if (generation === this.generation) {
@@ -146,7 +147,7 @@ export class GmPreviewMenu {
         if (!canOpen()) {
             throw new OpenCancelled();
         }
-        GlobalUI.instance.toast("正在读取保存阵容，仅试战、不发奖…");
+        GlobalUI.instance.toast(GlobalI18n.instance.t("gm.readLineup"));
         const result = await this.battle.preview(mission);
         if (!result || !canOpen()) {
             throw new OpenCancelled();

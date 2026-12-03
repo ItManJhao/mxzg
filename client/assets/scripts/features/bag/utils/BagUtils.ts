@@ -1,7 +1,9 @@
 /**
- * 背包展示工具：提供空槽数量、空列表提示和期限倒计时文案。
- * 由 BagView/BagInfoView 调用；库存属于 BagModel，本文件不查询或修改库存。
+ * 背包展示工具：提供空槽数量、空列表提示。
+ * 由 BagView 调用；库存属于 BagModel，本文件不查询或修改库存。
  */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+
 /** 最少显示20个格子，不代表服务器容量。 */
 const BAG_MIN_SLOTS = 20;
 /** 格子数量按四格一行向上补齐。 */
@@ -19,20 +21,7 @@ export class BagUtils {
 
     /** 返回库存已同步且为空时的提示；同步状态由调用方判断。 */
     public static emptyToast(): string {
-        return "背包是空的";
+        return GlobalI18n.instance.t("bag.emptyToast");
     }
 
-    /** 剩余秒数按旧规则显示；严格大于一天才用天/时/分，否则显示时/分/秒。 */
-    public static countdown(seconds: number): string {
-        const value = Math.max(0, Math.floor(seconds));
-        if (value === 0) {
-            return "已到期";
-        }
-        if (value > 86400) {
-            return "剩余：" + Math.floor(value / 86400) + "天" +
-                Math.floor(value % 86400 / 3600) + "小时" + Math.floor(value % 3600 / 60) + "分";
-        }
-        return "剩余：" + Math.floor(value / 3600) + "小时" +
-            Math.floor(value % 3600 / 60) + "分" + value % 60 + "秒";
-    }
 }

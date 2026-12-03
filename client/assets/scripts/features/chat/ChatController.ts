@@ -2,6 +2,7 @@
  * 聊天业务入口。按频道和私聊对象组织分页、发送与已读，公共账号通道负责隔离旧会话。
  * 账号层统一调度重连和权限变更，各窗口及主城红点共用 ChatModel。
  */
+import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import { GlobalErrorUtils } from "../../kernel/core/GlobalErrorUtils";
 import { GlobalLog } from "../../kernel/core/GlobalLog";
 import { RequestIdUtils } from "../../kernel/core/RequestIdUtils";
@@ -210,7 +211,7 @@ export class ChatController extends BaseController {
             return false;
         }
         if (!state.canSend) {
-            GlobalUI.instance.toast("当前频道不可发言");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("chat.cannotSend"));
             return false;
         }
         const key = ChatModel.scopeKey(scope);

@@ -1,13 +1,22 @@
 /**
  * 主城入口回归。使用引擎替身核对预制体绑定、红点状态和开关生命周期。
  */
-import { Button, Node, Prefab, UITransform } from "cc";
+import { Button, Color, Label, Node, Prefab, Sprite, UITransform } from "cc";
+import { installUiLocale } from "./LocalizedUiFixture";
+import { destructComponent } from "./CocosDestroyFixture";
+import { cityActivityTitles } from "./CityActivityArtworkCheck";
+import { GlobalI18n } from "../assets/scripts/kernel/config/GlobalI18n";
+import { I18nText } from "../assets/scripts/kernel/framework/ui/I18nText";
 import { readFileSync } from "fs";
 
 import { join } from "path";
 
 import { CityMapLayoutUtils, CITY_EDGE_BLEED } from "../assets/scripts/features/city/utils/CityMapLayoutUtils";
 import { CityHubView } from "../assets/scripts/features/city/ui/CityHubView";
+import { CityChromeView } from "../assets/scripts/features/city/ui/CityChromeView";
+import { GlobalLog } from "../assets/scripts/kernel/core/GlobalLog";
+import { EventScope } from "../assets/scripts/kernel/framework/EventScope";
+import { UIButton } from "../assets/scripts/kernel/framework/ui/UIButton";
 import { GameRedDotKey } from "../assets/scripts/features/common/utils/GameRedDotKey";
 import { GlobalRedDot } from "../assets/scripts/kernel/framework/ui/GlobalRedDot";
 import { PrefabLoader } from "../assets/scripts/kernel/framework/assets/PrefabLoader";
@@ -50,6 +59,7 @@ function metaUuid(path: string): string {
 interface PrefabObj {
   __type__?: string;
   _name?: string;
+  langKey?: string;
   _active?: boolean;
   _spriteFrame?: { __uuid__?: string };
   _children?: { __id__?: number }[];
@@ -340,8 +350,7 @@ function checkChromePrefab(): void {
     for (const artwork of [normal, picked]) {
       childOf(artwork, "RedDotAnchor");
       const caption = childOf(artwork, "Caption");
-      const sprite = componentOf(caption, "cc.Sprite");
-      assert(sprite?._spriteFrame?.__uuid__, "底栏标题图已经序列化，不运行时创建");
+      assert(componentOf(caption, "cc.Label") && !componentOf(caption, "cc.Sprite"), "两套页签使用可翻译文字，原带字图已移除");
     }
   }
   one("btnMail", "BtnMail");
@@ -373,6 +382,73 @@ function checkChromePrefab(): void {
   const shell = "c4e8aHSe2NOkI8Vai2cC0fj";
   const text = read("client/assets/bundles/module/home/prefabs/CityChromeView.prefab");
   assert(text.split(shell).length === 2, "CityChromeShell class id stays once");
+}
+
+/** 按真实父子路径取出建筑和两套底栏标题，确保每个可见文字绑定唯一的预期键。 */
+async function checkLocalizedCityTitles(): Promise<void> {
+  const translationType = classId(metaUuid("client/assets/scripts/kernel/framework/ui/I18nText.ts.meta"));
+  const hub = loadPrefab("client/assets/bundles/module/home/prefabs/CityHubView.prefab");
+  const chrome = loadPrefab("client/assets/bundles/module/home/prefabs/CityChromeView.prefab");
+  const captions = new Map<string, string>();
+  const checkBinding = (data: PrefabObj[], path: string, expected: string): void => {
+    let node = nodeAt(data, component(data, "cc.Prefab").data);
+    for (const name of path.split("/")) {
+      node = nodeAt(data, node._children?.find(ref => nodeName(data, ref) === name));
+    }
+    const parts = node._components!.map(ref => data[ref.__id__!]);
+    const translations = parts.filter(part => part.__type__ === translationType);
+    assert(node._active && parts.some(part => part.__type__ === "cc.Label"), path + " 须保留启用的标题节点和 Label");
+    assert(translations.length === 1 && translations[0].langKey === expected, path + " 须绑定 " + expected);
+    captions.set(path, translations[0].langKey!);
+  };
+  // 原图十九块铭牌的可见标题，其中艾尼亚战役的旧牌使用日文。
+  const buildingTitles = {
+    ancient: ["4325", "远古战场"], hero_make: ["4304", "创造法阵"], summon: ["4305", "召唤法阵"],
+    blessingpool: ["2301", "许愿所"], shop: ["41036", "市场"], smith_shop: ["4308", "铁匠铺"],
+    pub_task: ["4309", "咖啡馆"], altar: ["4310", "祭坛"], prophet_tree: ["4311", "先知之树"],
+    fantasy_land: ["4312", "跨服时空"], pvp: ["4313", "竞技场"], fantasy_tower: ["4316", "幻境之塔"],
+    black_market: ["4322", "黑市"], hero_pernute: ["4330", "时光神殿"], hero_palace: ["4327", "英雄殿堂"],
+    exotic_adventure: ["76570", "异界冒险"], magic_cube: ["city.building.sharedCube", "共享魔方"],
+    crusade_group: ["77602", "讨伐团"], country_war: ["53331", "艾尼亚战役"],
+  } as const;
+  for (const [atom, [key]] of Object.entries(buildingTitles)) {
+    const plate = atom === "altar" ? "BuildingArtwork/NamePlate" : "NamePlate";
+    checkBinding(hub, "BuildingEntries/spot-main_" + atom + "/" + plate + "/BuildingTitle", key);
+  }
+  for (const tab of ["City", "Hero", "Bag", "Battle", "Dungeon", "Clan", "Fetter"]) {
+    const key = "city." + tab.toLowerCase();
+    checkBinding(chrome, "BottomDock/BottomBar/Tab" + tab + "/Default/Caption", key);
+    checkBinding(chrome, "BottomDock/BottomBar/SelectedTabArtwork/" + tab + "Selected/Caption", key);
+  }
+  cityActivityTitles(chrome).forEach((key, path) => captions.set(path, key));
+  assert(captions.size === 47, "核对 19 个建筑、14 个底栏状态和 14 个活动入口的标题");
+  for (const locale of ["zh-Hans", "zh-Hant", "en", "ja"]) {
+    await installUiLocale(locale);
+    assert(GlobalI18n.instance.locale === locale, "激活实际语种包 " + locale);
+    if (locale === "zh-Hans") {
+      for (const [key, title] of Object.values(buildingTitles)) {
+        assert(GlobalI18n.instance.t(key) === title, key + " 应显示建筑名 " + title);
+      }
+    } else if (locale === "ja") {
+      assert(GlobalI18n.instance.t(buildingTitles.country_war[0]) === "アエニア戦争", "艾尼亚战役沿用日服原牌");
+    }
+    for (const [path, key] of captions) {
+      const host = new Node("Caption");
+      const label = host.addComponent(Label);
+      const copy = host.addComponent(I18nText);
+      copy.langKey = key;
+      const lifecycle = copy as unknown as { onEnable(): void; onDisable(): void };
+      lifecycle.onEnable();
+      try {
+        const expected = GlobalI18n.instance.text(key);
+        assert(expected?.trim() && expected !== key && label.string === expected,
+          locale + " " + path + " 应从当前语种包显示标题 " + key);
+      } finally {
+        lifecycle.onDisable();
+        host.destroy();
+      }
+    }
+  }
 }
 
 /** 公共模板保留旧底栏红点的位置、尺寸、锚点和原贴图。 */
@@ -450,6 +526,60 @@ async function checkRedDotLifecycle(): Promise<void> {
   }
 }
 
+/** 平级和内嵌铭牌都跟随锁态灰阶，重复刷新保留正文及描边原色，红点始终独立。 */
+function checkBuildingLockColors(): void {
+  const hub = new Node("BuildingLocks").addComponent(CityHubView);
+  const buildings = ["main_summon", "main_altar"];
+  const child = (parent: Node, name: string) => {
+    const entry = new Node(name);
+    entry.parent = parent;
+    return entry;
+  };
+  const entries = buildings.map(atom => {
+    const spot = child(hub.node, "spot-" + atom);
+    spot.addComponent(Button);
+    const art = atom === "main_altar" ? child(spot, "BuildingArtwork") : spot;
+    const icon = art.addComponent(Sprite);
+    const plate = child(art, "NamePlate").addComponent(Sprite);
+    const title = child(plate.node, "BuildingTitle").addComponent(Label);
+    title.color = new Color(255, 236, 170, 225);
+    title.enableOutline = true;
+    title.outlineColor = new Color(36, 22, 16, 190);
+    const dot = child(child(spot, "RedDotAnchor"), "RedDot").addComponent(Sprite);
+    dot.color = new Color(220, 15, 45, 255);
+    return { spot, icon, plate, title, dot };
+  });
+  let open = false;
+  Object.assign(hub, {
+    views: new Map(entries.map(({ spot }) => [spot.name, spot])),
+    layout: CityMapLayoutUtils.buildCityMapLayout({ main: buildings.map(atom => ({ atom, x: 0, y: 0, zorder: 2 })) }, null, null),
+    args: { onAtom: () => {}, query: { level: () => 100, openDay: () => 100,
+      db: () => open ? { opencondition: [], systemGate: [] } : null } },
+  });
+  (hub as unknown as { bindSpots(): void }).bindSpots();
+  for (const locked of [true, true, false, true, false]) {
+    open = !locked;
+    hub.refreshLocks();
+    for (const { spot, icon, plate, title, dot } of entries) {
+      assert(icon.grayscale === locked && plate.grayscale === locked, spot.name + " 图标和铭牌均随锁态变化");
+      assert(plate.color.r === icon.color.r, spot.name + " 铭牌明度与图标一致");
+      assert(dot.grayscale === false && dot.color.r === 220 && dot.color.g === 15 && dot.color.b === 45,
+        spot.name + " 红点颜色由红点组件独立管理");
+      const fill = title.color;
+      const outline = title.outlineColor;
+      assert(fill.a === 225 && outline.a === 190, spot.name + " 标题和描边保留透明度");
+      if (locked) {
+        assert(fill.r === fill.g && fill.g === fill.b && outline.r === outline.g && outline.g === outline.b,
+          spot.name + " 标题和描边均为灰阶");
+      } else {
+        assert(fill.r === 255 && fill.g === 236 && fill.b === 170
+          && outline.r === 36 && outline.g === 22 && outline.b === 16, spot.name + " 解锁完整恢复原色");
+      }
+    }
+  }
+  hub.runDispose();
+}
+
 /** 模拟引擎按钮截断冒泡，检查拖动不会误开窗，下一次点击照常生效。 */
 function checkDragThenTap(): void {
   const map = new Node("CityGestureFixture");
@@ -521,18 +651,73 @@ function checkDragThenTap(): void {
   assert(listeners.size === 0, "关闭地图时按注册阶段清理全部触摸监听");
 }
 
+/** 模拟语言重载时子按钮先于主城地图和顶栏析构。 */
+function checkSceneTeardown(): void {
+    const scene = new Node("City");
+    const map = new Node("CityHub");
+    const chrome = new Node("CityChrome");
+    map.parent = scene;
+    chrome.parent = scene;
+    const hub = map.addComponent(CityHubView);
+    const hud = chrome.addComponent(CityChromeView);
+    const build = (name: string, parent: Node) => {
+        const node = new Node(name);
+        node.parent = parent;
+        node.addComponent(Button);
+        return node.addComponent(UIButton);
+    };
+    const building = build("BtnMainline", map);
+    const entry = build("BtnMail", chrome);
+    hub.onOpen = () => {
+        hub.btnMainline = building.node;
+        Object.assign(hub, { args: { onMainline: () => {} } });
+        (hub as unknown as { bindMainline(): void }).bindMainline();
+    };
+    hud.onOpen = () => {
+        (hud as unknown as { bindEntryClick(node: Node, action: () => void): void })
+            .bindEntryClick(entry.node, () => {});
+    };
+    const baseline = EventScope.snapshot();
+    hub.runOpen();
+    hud.runOpen();
+    assert(EventScope.snapshot() === baseline + 2, "实际主城页面持有两个子按钮退订");
+    const log = GlobalLog.shared;
+    const classified = log.classified;
+    const errors: string[] = [];
+    log.classified = (layer, level, source, message) => {
+        if (level === "error") errors.push(source + " " + message);
+        else classified.call(log, layer, level, source, message);
+    };
+    try {
+        destructComponent(building);
+        destructComponent(entry);
+        destructComponent(hub);
+        destructComponent(hud);
+        hub.runDispose();
+        hud.runDispose();
+        assert(errors.length === 0, "子组件析构后不得记录父级清理错误：" + errors.join(", "));
+        assert(EventScope.snapshot() === baseline, "语言重载归还主城页面订阅");
+    } finally {
+        log.classified = classified;
+        scene.destroy();
+    }
+}
+
 /** 先检查预制绑定与样式，再复验拖动点击和动态红点生命周期。 */
 async function main(): Promise<void> {
     checkFramework();
     checkHubPrefab();
     checkEntryLayout();
     checkChromePrefab();
+    await checkLocalizedCityTitles();
     checkSharedRedDotPrefab();
     checkSources();
     checkTabSelection();
     checkDragThenTap();
+    checkBuildingLockColors();
     await checkRedDotLifecycle();
-    console.log("city-view passed: bindings, entrance layering, drag then tap, red dot lifecycle, framework isolation and tab layout");
+    checkSceneTeardown();
+    console.log("city-view passed: bindings, entrance layering, drag then tap, red dot lifecycle, framework isolation, tab layout and 47 localized titles in 4 languages");
 }
 
 void main().catch(error => {

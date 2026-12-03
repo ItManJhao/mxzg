@@ -200,6 +200,11 @@ if (selected.some(([, kind]) => kind === "ts")) {
 }
 await mkdir(output, { recursive: true });
 const results = [];
+// 业务 UI 与导航按上线时的顺序读取真实中文语言包；语言装配专项自行构造启动状态。
+const localizedUiSuites = new Set(["gm", "login-presentation", "home-presentation", "item-info-view",
+  "equipment-info-view", "backpack", "confirm-view", "reward-view", "role-upgrade-view", "hero-reward-view",
+  "chat-controller", "feature-navigation", "remake-navigation", "city", "blessing-pool", "account-operations",
+  "hero-piece-compose", "item-detail", "reward-binding", "reward-controller"]);
 for (const [id, kind, source, ...scriptArgs] of selected) {
   const started = Date.now();
   let result;
@@ -207,7 +212,12 @@ for (const [id, kind, source, ...scriptArgs] of selected) {
     let command, commandArgs;
     if (kind === "ts") {
       const outfile = resolve(output, id + ".cjs");
-      await esbuild.build({ absWorkingDir: root, entryPoints: [source], bundle: true,
+      const entry = localizedUiSuites.has(id) ? { stdin: { resolveDir: root,
+        contents: `import { installUiLocale } from "./client/tools/LocalizedUiFixture";
+          installUiLocale().then(() => require(${JSON.stringify("./" + source)})).catch(error => {
+            console.error(error); process.exitCode = 1;
+          });` } } : { entryPoints: [source] };
+      await esbuild.build({ absWorkingDir: root, ...entry, bundle: true,
         platform: "node", format: "cjs", tsconfig: "client/tools/tsconfig.check.json", outfile,
         // 只有出场行为专项启用确定性Tween时钟；其他套件保持原cc替身的动画拒绝边界。
         plugins: id === "battle-opening" ? [{ name: "opening-clock", setup(build) {

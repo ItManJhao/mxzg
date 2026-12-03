@@ -2,6 +2,7 @@
  * 好友聊天侧栏的复用格。根据当前列表项绘制头像、等级与未读，或显示新增会话入口。
  * 关闭动作交由聊天窗口处理，格子不更改会话记录。
  */
+import { UIButton } from "../../../kernel/framework/ui/UIButton";
 import type { ChatFriendItem } from "../data/ChatViewData";
 import { _decorator, Button, Color, Component, Label, Node, Sprite, SpriteFrame } from "cc";
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
@@ -42,9 +43,11 @@ export class ChatFriendCell extends Component {
     /** 当前复用格的角色标识，加号项为 null。 */
     private roleId: string | null = null;
 
+    private stopDismiss?: () => void;
+
     /** 绑定一次关闭按钮，复用时只更新角色标识。 */
     protected onLoad(): void {
-        this.closeButton!.node.on(Button.EventType.CLICK, this.dismiss, this);
+        this.stopDismiss = UIButton.bind(this.closeButton!.node, this.dismiss, this);
     }
 
     /** 应用本轮会话资料，空条目由相同的点击区域显示加号。 */
@@ -75,7 +78,7 @@ export class ChatFriendCell extends Component {
 
     /** 回收侧栏节点时释放头像持有；按钮组件可能已先随子节点销毁。 */
     protected onDestroy(): void {
-        this.closeButton?.node?.off(Button.EventType.CLICK, this.dismiss, this);
+        this.stopDismiss?.();
         GlobalRes.setSprite(this.portrait, null);
         GlobalRes.setSprite(this.border, null);
     }

@@ -2,6 +2,8 @@
  * 聊天频道共用的复用消息行。公开、私聊的不同宽度以及系统提示底板由 Prefab 控制。
  * 页面传入安全正文和测量结果，格子仅绑定显示内容及冻结的发送者资料。
  */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
 import type { ChatMessageLine } from "../data/ChatViewData";
 import { _decorator, Component, Label, Node, RichText, SpriteAtlas, UITransform } from "cc";
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
@@ -14,10 +16,8 @@ const LEGACY_EMOJI_TOKEN = /#([1-9]|1[0-9]|2[0-4])#/g;
 
 @ccclass("ChatWorldCell")
 export class ChatWorldCell extends Component {
-    /** 对方的消息组，内容和头像靠左。 */
-    @property(Node) private incoming: Node | null = null;
-    /** 本人的消息组，内容和头像靠右。 */
-    @property(Node) private outgoing: Node | null = null;
+    /** 左右气泡及系统公告由预制体的显示状态选择。 */
+    @property(UIStateSwitch) private messageState!: UIStateSwitch;
     /** 由统一角色画像入口挂载头像，顺序是对方、本人。 */
     @property([Node]) private faces: Node[] = [];
     /** 与头像同序的角色边框。 */
@@ -28,8 +28,6 @@ export class ChatWorldCell extends Component {
     @property([UITransform]) private balloons: UITransform[] = [];
     /** 与左右气泡同序的安全正文。 */
     @property([RichText]) private bodies: RichText[] = [];
-    /** 系统页米色公告行，聊天气泡隐藏时显示。 */
-    @property(Node) private notice: Node | null = null;
     /** 公告行九宫背景，绑定正文测量后的行高。 */
     @property(UITransform) private noticeFrame: UITransform | null = null;
     /** 系统标签旁的公告正文。 */
@@ -44,11 +42,7 @@ export class ChatWorldCell extends Component {
     /** 绑定当前消息。列表可能在节点激活前换绑，所以气泡使用已计算的宽高。 */
     public paint(line: ChatMessageLine, emojiAtlas: SpriteAtlas): void {
         const { message, own, notice } = line;
-        this.incoming!.active = !notice && !own;
-        this.outgoing!.active = !notice && own;
-        if (this.notice) {
-            this.notice.active = notice;
-        }
+        this.messageState.setState(notice ? "notice" : own ? "outgoing" : "incoming");
         if (notice && this.noticeBody && this.noticeFrame) {
             this.clearPortraits(0);
             this.clearPortraits(1);
@@ -67,7 +61,7 @@ export class ChatWorldCell extends Component {
     /** 跨服与全服标题保留区服前缀，公告行使用固定的系统名称。 */
     private senderLabel(message: ChatMessage): string {
         if (!message.roleId) {
-            return "系统消息";
+            return GlobalI18n.instance.t("chat.senderSystem");
         }
         const server = message.serverId;
         if (server && (message.channel === "cross" || message.channel === "global")) {

@@ -24,4 +24,5 @@ export interface RewardStripItemData {
     readonly itemId: number;
     readonly quantity: number;
     readonly badgeKey?: I18nKey;
+    readonly muted?: boolean;
 }

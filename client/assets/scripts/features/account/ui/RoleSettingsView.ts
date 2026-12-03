@@ -76,16 +76,6 @@ export class RoleSettingsView extends BaseView<RoleSettingsOpenArgs> {
             throw new Error("系统设置参数或预制体绑定缺失");
         }
         this.serverName.string = args.serverName;
-        const panel = this.node.getChildByName("SettingsPanel");
-        GameLocalizedLabels.paint(panel?.getChildByName("Title")?.getComponent(Label), "settings.title");
-        GameLocalizedLabels.paint(this.audioTitle, "settings.audio");
-        GameLocalizedLabels.paint(this.noticeLabel, "92");
-        GameLocalizedLabels.paint(this.redeemCodeLabel, "93");
-        GameLocalizedLabels.paint(panel?.getChildByName("ServerTitle")?.getComponent(Label), "settings.server");
-        GameLocalizedLabels.caption(this.musicButton, "settings.music");
-        GameLocalizedLabels.caption(this.effectsButton, "settings.effects");
-        GameLocalizedLabels.caption(this.logoutButton, "login.account.logout", "LogoutTitle");
-        GameLocalizedLabels.paint(this.languageLabel, "ui.language");
         GameLocalizedLabels.font(this.serverName);
         this.paintAudio();
     }

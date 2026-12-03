@@ -1,6 +1,8 @@
 /** 选服弹窗由 GlobalUI 管理，订阅区服目录，并按两张 SuperScroll 列表的当前条目处理选择。 */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { UIButton } from "../../../kernel/framework/ui/UIButton";
 import type { GameServer } from "../data/AccountControllerData";
-import { _decorator, Button, Label, Node, view as ccView } from "cc";
+import { _decorator, Button, Node, view as ccView } from "cc";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
@@ -9,7 +11,6 @@ import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
 import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
 import type { ServerSelectionController } from "../ServerSelectionController";
 import { ServerCellView } from "./ServerCellView";
-import { GameLocalizedLabels } from "../../../game/config/GameLocalizedLabels";
 const { ccclass, property } = _decorator;
 @UIRegistry.view({
     id: "server-picker",
@@ -33,14 +34,13 @@ export class ServerPickerView extends BaseView<ServerSelectionController> {
     /** 本次打开的监听注销函数；重复打开前和关闭时成对清理。 */
     private stops: Array<() => void> = [];
 
-    /** 打开或更新本窗参数时，重新订阅区服目录、两张列表的选择事件和窗口尺寸。 */
+    /** 打开或更新本窗参数时，重新订阅目录、语种、列表选择和窗口尺寸。 */
     onOpen(selection?: ServerSelectionController): void {
         if (!selection || !this.serverScroll || !this.regionScroll || !this.closeButton) {
             throw new Error("选服预制体或数据未绑定");
         }
         this.onClose();
         this.args = selection;
-        GameLocalizedLabels.paint(this.node.getChildByPath("node_title/lbl_title")?.getComponent(Label), "login.server.title");
         this.region = selection.selected?.regionId || selection.servers[0]?.regionId || "";
         this.serverScroll.validateBindings();
         this.regionScroll.validateBindings();
@@ -48,15 +48,11 @@ export class ServerPickerView extends BaseView<ServerSelectionController> {
         this.bindSelection(this.serverScroll, this.onSelectServer);
         const dismiss = () => this.close();
         const closeNode = this.closeButton.node;
-        closeNode.on(Button.EventType.CLICK, dismiss);
-        this.stops.push(() => {
-            if (closeNode.isValid) {
-                closeNode.off(Button.EventType.CLICK, dismiss);
-            }
-        });
+        this.stops.push(UIButton.bind(closeNode, dismiss));
         ccView.on("canvas-resize", this.fit, this);
         this.stops.push(() => ccView.off("canvas-resize", this.fit, this));
         this.stops.push(selection.subscribe(() => this.paint()));
+        this.stops.push(GlobalI18n.instance.subscribe(() => this.paint()));
         this.fit();
         this.paint();
     }

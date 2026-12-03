@@ -1,4 +1,7 @@
 /** 主城好友四页签，读取同一份好友快照，操作和网络交给 FriendController。 */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
+import { UITabGroup } from "../../../kernel/framework/ui/UITabGroup";
 import type { ConfirmArgs } from "../../common/data/CommonViewData";
 import type { FriendViewArgs } from "../data/FriendViewData";
 import { _decorator, Button, Label, Node, UITransform } from "cc";
@@ -19,8 +22,6 @@ import { FriendSearchView } from "./FriendSearchView";
 import { FriendEvent } from "../utils/FriendEvent";
 
 const { ccclass, property } = _decorator;
-/** 显示顺序遵循原页签与预制体绑定。 */
-const tabs: readonly FriendTab[] = ["friends", "gifts", "applications", "blocked"];
 /** 原策划表中的友情点物品。 */
 const FRIENDSHIP_ITEM = 900301;
 
@@ -32,10 +33,10 @@ export class FriendView extends BaseView<FriendViewArgs> {
     @property(UITransform) private panel: UITransform | null = null;
     /** 标题栏旁的关闭键。 */
     @property(Button) private closeButton: Button | null = null;
-    /** 四张原页签按钮，顺序与 tabs 一致。 */
-    @property([Button]) private tabButtons: Button[] = [];
-    /** 浅色选中底图，与页签按钮同序。 */
-    @property([Node]) private tabHighlights: Node[] = [];
+    /** 页签组件独占按钮和选中图，红点使用真实好友快照。 */
+    @property(UITabGroup) private tabs!: UITabGroup;
+    @property(UIStateSwitch) private listState!: UIStateSwitch;
+    @property(Label) private emptyLabel!: Label;
     /** 礼物和申请页签的公共红点锚点。 */
     @property([Node]) private reminderAnchors: Node[] = [];
     /** 四页签统一使用的裁切和虚拟列表。 */
@@ -73,7 +74,7 @@ export class FriendView extends BaseView<FriendViewArgs> {
         super.onOpen(args);
         if (!this.panel || !this.closeButton || !this.rows || !this.friendshipBar || !this.friendship || !this.count
             || !this.removeButton || !this.removeLabel || !this.searchButton || !this.bulkButton || !this.bulkLabel
-            || this.tabButtons.length !== 4 || this.tabHighlights.length !== 4 || this.reminderAnchors.length !== 2) {
+            || !this.tabs || !this.listState || this.reminderAnchors.length !== 2) {
             throw new Error("FriendView.prefab 缺少好友页绑定");
         }
         this.rows.validateBindings();
@@ -101,7 +102,9 @@ export class FriendView extends BaseView<FriendViewArgs> {
     /** 绑定位于预制体中的导航、滚动条及按钮。 */
     private bindControls(): void {
         this.onClick(this.closeButton!, () => this.close());
-        this.tabButtons.forEach((button, index) => this.onClick(button, () => this.selectTab(tabs[index])));
+        this.tabs.select(this.tab, false);
+        this.ownListener(this.tabs.onChange(key => this.selectTab(key as FriendTab)));
+        this.ownListener(GlobalI18n.instance.subscribe(() => this.render()));
         this.onClick(this.removeButton!, () => {
             this.removing = !this.removing;
             this.render();
@@ -129,7 +132,7 @@ export class FriendView extends BaseView<FriendViewArgs> {
     private openSearch(): void {
         void GlobalUI.instance.openChild(this, FriendSearchView).catch(error => {
             if (!GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) {
-                GlobalUI.instance.toast("好友搜索打开失败");
+                GlobalUI.instance.toast(GlobalI18n.instance.t("friend.openSearchFailed"));
             }
         });
     }
@@ -153,21 +156,25 @@ export class FriendView extends BaseView<FriendViewArgs> {
         const rows = state?.[this.tab] ?? [];
         const availableGifts = state?.gifts.filter(entry => entry.giftState === 1).length ?? 0;
         this.rows!.list.setData(rows);
-        this.tabHighlights.forEach((node, index) => { node.active = this.tab === tabs[index]; });
+        const display = !state ? (FriendController.instance.loadingState ? "loading" : "unavailable")
+            : rows.length ? "list" : "empty";
+        this.listState.setState(display);
+        this.emptyLabel.string = GlobalI18n.instance.t("friend.empty." + this.tab);
         this.dots[0].setVisible(availableGifts > 0);
         this.dots[1].setVisible((state?.applications.length ?? 0) > 0);
         this.friendshipBar!.active = friends || gifts;
         this.renderFriendship();
-        this.count!.string = !state ? "" : friends ? `好友数 ${rows.length}/${state.friendLimit}` : gifts
-            ? `礼物数 ${availableGifts}` : this.tab === "applications" ? `申请数 ${rows.length}` : `黑名单 ${rows.length}/${state.blockLimit}`;
+        const countKey = "friend.count." + this.tab;
+        this.count!.string = !state ? "" : GlobalI18n.instance.t(countKey, gifts ? availableGifts : rows.length,
+            friends ? state.friendLimit : state.blockLimit);
         this.removeButton!.node.active = friends;
         this.removeButton!.interactable = !busy && rows.length > 0;
-        this.removeLabel!.string = this.removing ? "完成" : "删除好友";
+        this.removeLabel!.string = GlobalI18n.instance.t(this.removing ? "friend.done" : "friend.remove");
         this.searchButton!.node.active = friends;
         this.bulkButton!.node.active = friends || gifts;
         this.bulkButton!.interactable = !busy && (friends
             ? !!state && state.sentToday < state.sendLimit && rows.some(entry => !entry.sentToday) : availableGifts > 0);
-        this.bulkLabel!.string = friends ? "一键赠送" : "一键领取";
+        this.bulkLabel!.string = GlobalI18n.instance.t(friends ? "friend.sendAll" : "friend.claimAll");
     }
 
     /** 从统一资产状态读取友情点，赠礼领取和其他库存变化走同一刷新入口。 */
@@ -198,7 +205,7 @@ export class FriendView extends BaseView<FriendViewArgs> {
     /** 破坏好友关系前确认；其他行操作直接由服务器校验。 */
     private change(action: FriendAction, entry: FriendEntry): void {
         if (action === "REMOVE") {
-            this.confirm({ title: "删除好友", message: `确认删除好友 ${entry.name}？`,
+            this.confirm({ title: GlobalI18n.instance.t("friend.remove"), message: GlobalI18n.instance.t("friend.confirmRemove", entry.name),
                 onConfirm: () => FriendController.instance.change(action, entry.roleId) });
         } else {
             FriendController.instance.change(action, entry.roleId);
@@ -207,15 +214,15 @@ export class FriendView extends BaseView<FriendViewArgs> {
 
     /** 通过好友公开卡查看资料，可进一步执行黑名单操作。 */
     private profile(entry: FriendEntry): void {
-        this.confirm({ title: entry.name, message: `等级 ${entry.level}\n战力 ${entry.power}\n将对方加入黑名单？`,
-            confirmText: "拉黑", onConfirm: () => FriendController.instance.change("BLOCK", entry.roleId) });
+        this.confirm({ title: entry.name, message: GlobalI18n.instance.t("friend.profile", entry.level, entry.power),
+            confirmText: GlobalI18n.instance.t("friend.block"), onConfirm: () => FriendController.instance.change("BLOCK", entry.roleId) });
     }
 
     /** 确认窗跟随好友窗口释放，切换角色时不会提交旧意图。 */
     private confirm(args: ConfirmArgs): void {
         void GlobalUI.instance.openChild(this, ConfirmView, args).catch(error => {
             if (!GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) {
-                GlobalUI.instance.toast("好友操作窗口打开失败");
+                GlobalUI.instance.toast(GlobalI18n.instance.t("friend.openActionFailed"));
             }
         });
     }

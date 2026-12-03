@@ -1,4 +1,5 @@
 /** 个人空间装饰格和展示行，滚动复用时由装饰窗提供完整显示数据。 */
+import { I18nSprite } from "../../../kernel/framework/ui/I18nSprite";
 import type { DecorationTab } from "../data/AccountUtilityData";
 import type { RoleChoiceCellData } from "../data/AccountViewData";
 import { _decorator, Color, Component, Label, Node, Sprite, Tween, tween, UIOpacity, UITransform } from "cc";
@@ -14,6 +15,8 @@ const SELECTED_IMAGE_TINT = new Color(127, 127, 127);
 export class RolePersonalChoiceCell extends Component {
     /** 形象头像或称号原图。 */
     @property(Sprite) icon: Sprite | null = null;
+    /** 称号和贵重标记的艺术字按语种回退，头像使用普通图片。 */
+    @property(I18nSprite) private artworkTranslation: I18nSprite | null = null;
     /** 头像框图片保留原图留白，与裁切留白的头像分开渲染。 */
     @property(Sprite) borderArtwork: Sprite | null = null;
     /** 头像页选中环的透明度，头像框页只显示居中文字。 */
@@ -87,7 +90,11 @@ export class RolePersonalChoiceCell extends Component {
             this.artwork = artwork;
             icon.spriteFrame = null;
         }
-        GlobalRes.setSprite(icon.node, data.icon);
+        if (this.artworkTranslation && typeof data.icon === "string") {
+            this.artworkTranslation.configure(data.icon.replace(/\/([^/]+)$/, "/{locale}/$1"), data.icon);
+        } else {
+            GlobalRes.setSprite(icon.node, data.icon);
+        }
         if (this.portraitFrame) {
             this.portraitFrame.active = data.tab === "head";
         }
@@ -96,7 +103,6 @@ export class RolePersonalChoiceCell extends Component {
         }
         if (this.selectionLabel) {
             this.selectionLabel.node.active = data.tab === "border" && data.selected;
-            this.selectionLabel.string = "选中";
         }
         if (this.tagLabel) {
             this.tagLabel.string = data.tag ?? "";

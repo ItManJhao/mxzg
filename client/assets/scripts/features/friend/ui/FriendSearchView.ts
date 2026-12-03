@@ -1,4 +1,6 @@
 /** 好友搜索子窗。输入和虚拟列表由静态预制体提供，查询和申请交给好友控制器。 */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
 import { _decorator, Button, EditBox, Label, Node, UITransform } from "cc";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
@@ -30,6 +32,8 @@ export class FriendSearchView extends BaseView {
     @property(SuperScroll) private rows: SuperScroll | null = null;
     /** 可添加人数及上限沿用同一好友状态。 */
     @property(Label) private count: Label | null = null;
+    @property(UIStateSwitch) private listState!: UIStateSwitch;
+
     /** 本次显示已登记监听，重复打开不再注册相同点击。 */
     private opened = false;
 
@@ -66,6 +70,7 @@ export class FriendSearchView extends BaseView {
         });
         this.onEvent(FriendEvent.Updated, this.render);
         this.onEvent(FriendEvent.SearchUpdated, this.render);
+        this.ownListener(GlobalI18n.instance.subscribe(() => this.render()));
         this.bindPanelScale(this.panel!, 0.96, 0.86);
         FriendController.instance.search("");
         this.render();
@@ -90,8 +95,12 @@ export class FriendSearchView extends BaseView {
     /** 渲染当前搜索结果和由同一好友状态提供的容量。 */
     private render(): void {
         const state = FriendModel.instance.state;
-        this.count!.string = state ? `好友数 ${state.friends.length}/${state.friendLimit}` : "";
-        this.rows!.list.setData(FriendModel.instance.searchResult?.entries ?? []);
+        const result = FriendModel.instance.searchResult;
+        this.count!.string = state ? GlobalI18n.instance.t("friend.count.friends", state.friends.length, state.friendLimit) : "";
+        this.rows!.list.setData(result?.entries ?? []);
+        const display = FriendController.instance.searching ? "loading" : !result ? "unavailable"
+            : result.entries.length ? "list" : result.query ? "emptySearch" : "emptyRecommend";
+        this.listState.setState(display);
     }
 
     /** 使用添加场景绘制当前虚拟格。 */

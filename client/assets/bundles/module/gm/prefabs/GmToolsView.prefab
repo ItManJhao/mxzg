@@ -332,6 +332,9 @@
       },
       {
         "__id__": 12
+      },
+      {
+        "__id__": 218
       }
     ],
     "_prefab": {
@@ -416,7 +419,7 @@
       "b": 208,
       "a": 255
     },
-    "_string": "角色与时间",
+    "_string": "",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_actualFontSize": 30,
@@ -494,6 +497,9 @@
       },
       {
         "__id__": 20
+      },
+      {
+        "__id__": 220
       }
     ],
     "_prefab": {
@@ -781,7 +787,7 @@
       "b": 37,
       "a": 255
     },
-    "_string": "当前角色：登录后显示",
+    "_string": "",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_actualFontSize": 19,
@@ -940,7 +946,7 @@
       "b": 37,
       "a": 255
     },
-    "_string": "时间调整影响当前测试服实例。",
+    "_string": "",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_actualFontSize": 18,
@@ -1269,6 +1275,9 @@
       },
       {
         "__id__": 54
+      },
+      {
+        "__id__": 222
       }
     ],
     "_prefab": {
@@ -1353,7 +1362,7 @@
       "b": 37,
       "a": 255
     },
-    "_string": "角色等级",
+    "_string": "",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_actualFontSize": 23,
@@ -1783,6 +1792,9 @@
       },
       {
         "__id__": 73
+      },
+      {
+        "__id__": 224
       }
     ],
     "_prefab": {
@@ -1867,7 +1879,7 @@
       "b": 37,
       "a": 255
     },
-    "_string": "输入目标等级",
+    "_string": "",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_actualFontSize": 20,
@@ -2067,6 +2079,9 @@
       },
       {
         "__id__": 94
+      },
+      {
+        "__id__": 228
       }
     ],
     "_prefab": {
@@ -2117,6 +2132,9 @@
       },
       {
         "__id__": 87
+      },
+      {
+        "__id__": 226
       }
     ],
     "_prefab": {
@@ -2201,7 +2219,7 @@
       "b": 37,
       "a": 255
     },
-    "_string": "设置等级",
+    "_string": "",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_actualFontSize": 22,
@@ -2420,6 +2438,9 @@
       },
       {
         "__id__": 100
+      },
+      {
+        "__id__": 230
       }
     ],
     "_prefab": {
@@ -2504,7 +2525,7 @@
       "b": 37,
       "a": 255
     },
-    "_string": "主线下一挑战关卡",
+    "_string": "",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_actualFontSize": 23,
@@ -2934,6 +2955,9 @@
       },
       {
         "__id__": 119
+      },
+      {
+        "__id__": 232
       }
     ],
     "_prefab": {
@@ -3018,7 +3042,7 @@
       "b": 37,
       "a": 255
     },
-    "_string": "输入目标关卡",
+    "_string": "",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_actualFontSize": 20,
@@ -3218,6 +3242,9 @@
       },
       {
         "__id__": 140
+      },
+      {
+        "__id__": 236
       }
     ],
     "_prefab": {
@@ -3268,6 +3295,9 @@
       },
       {
         "__id__": 133
+      },
+      {
+        "__id__": 234
       }
     ],
     "_prefab": {
@@ -3352,7 +3382,7 @@
       "b": 37,
       "a": 255
     },
-    "_string": "设置关卡",
+    "_string": "",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_actualFontSize": 22,
@@ -3571,6 +3601,9 @@
       },
       {
         "__id__": 146
+      },
+      {
+        "__id__": 238
       }
     ],
     "_prefab": {
@@ -3655,7 +3688,7 @@
       "b": 37,
       "a": 255
     },
-    "_string": "服务器时间（北京时间）",
+    "_string": "",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_actualFontSize": 23,
@@ -4085,6 +4118,9 @@
       },
       {
         "__id__": 165
+      },
+      {
+        "__id__": 240
       }
     ],
     "_prefab": {
@@ -4169,7 +4205,7 @@
       "b": 37,
       "a": 255
     },
-    "_string": "例如 2026-11-19 12:30:00",
+    "_string": "",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_actualFontSize": 20,
@@ -4369,6 +4405,9 @@
       },
       {
         "__id__": 186
+      },
+      {
+        "__id__": 244
       }
     ],
     "_prefab": {
@@ -4419,6 +4458,9 @@
       },
       {
         "__id__": 179
+      },
+      {
+        "__id__": 242
       }
     ],
     "_prefab": {
@@ -4503,7 +4545,7 @@
       "b": 37,
       "a": 255
     },
-    "_string": "设置服务器时间",
+    "_string": "",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_actualFontSize": 22,
@@ -4729,6 +4771,9 @@
       },
       {
         "__id__": 200
+      },
+      {
+        "__id__": 248
       }
     ],
     "_prefab": {
@@ -4779,6 +4824,9 @@
       },
       {
         "__id__": 193
+      },
+      {
+        "__id__": 246
       }
     ],
     "_prefab": {
@@ -4863,7 +4911,7 @@
       "b": 37,
       "a": 255
     },
-    "_string": "获取当前服务器时间",
+    "_string": "",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_actualFontSize": 22,
@@ -5089,6 +5137,9 @@
       },
       {
         "__id__": 214
+      },
+      {
+        "__id__": 252
       }
     ],
     "_prefab": {
@@ -5139,6 +5190,9 @@
       },
       {
         "__id__": 207
+      },
+      {
+        "__id__": 250
       }
     ],
     "_prefab": {
@@ -5223,7 +5277,7 @@
       "b": 37,
       "a": 255
     },
-    "_string": "恢复系统时间",
+    "_string": "",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_actualFontSize": 22,
@@ -5425,5 +5479,383 @@
     "instance": null,
     "targetOverrides": null,
     "nestedPrefabInstanceRoots": null
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "336c1e9d-bfe6-4ae3-a7a2-883dcae4195d"
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 9
+    },
+    "_enabled": true,
+    "_id": "",
+    "__prefab": {
+      "__id__": 217
+    },
+    "langKey": "gm.tools",
+    "shrink": true
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "8023ac35-8554-4734-8cb3-14a306366fba"
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 15
+    },
+    "_enabled": true,
+    "_id": "",
+    "__prefab": {
+      "__id__": 219
+    },
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "7c596164-4b16-4245-b945-4150b3b6d364"
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 51
+    },
+    "_enabled": true,
+    "_id": "",
+    "__prefab": {
+      "__id__": 221
+    },
+    "langKey": "gm.level",
+    "shrink": true
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "756832d9-7a1d-4184-838e-5c449e7b2f2a"
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 70
+    },
+    "_enabled": true,
+    "_id": "",
+    "__prefab": {
+      "__id__": 223
+    },
+    "langKey": "gm.levelHint",
+    "shrink": true
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "e486a393-1eeb-4dd0-be95-bd1bdfc3e4db"
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 84
+    },
+    "_enabled": true,
+    "_id": "",
+    "__prefab": {
+      "__id__": 225
+    },
+    "langKey": "gm.setLevel",
+    "shrink": true
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "4f52fb0b-8c65-4fd2-8d13-21aecfd29bf1"
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 83
+    },
+    "_enabled": true,
+    "_id": "",
+    "__prefab": {
+      "__id__": 227
+    },
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "a01b1c06-de1e-43bf-97cb-be6f213f32cb"
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 97
+    },
+    "_enabled": true,
+    "_id": "",
+    "__prefab": {
+      "__id__": 229
+    },
+    "langKey": "gm.chapterHeading",
+    "shrink": true
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "3803d8da-e98f-4ca6-948a-4583bf070086"
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 116
+    },
+    "_enabled": true,
+    "_id": "",
+    "__prefab": {
+      "__id__": 231
+    },
+    "langKey": "gm.chapterHint",
+    "shrink": true
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "f2a24c71-57fd-4e9d-b66c-c1acc9c8fc82"
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 130
+    },
+    "_enabled": true,
+    "_id": "",
+    "__prefab": {
+      "__id__": 233
+    },
+    "langKey": "gm.setChapter",
+    "shrink": true
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "b78b6faa-b1d6-4e8f-aebd-97f47d954426"
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 129
+    },
+    "_enabled": true,
+    "_id": "",
+    "__prefab": {
+      "__id__": 235
+    },
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "abedd565-2c55-4fcb-adda-906d6ed48fc9"
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 143
+    },
+    "_enabled": true,
+    "_id": "",
+    "__prefab": {
+      "__id__": 237
+    },
+    "langKey": "gm.timeHeading",
+    "shrink": true
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "01d721c9-315b-401f-944e-d5a87478cb95"
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 162
+    },
+    "_enabled": true,
+    "_id": "",
+    "__prefab": {
+      "__id__": 239
+    },
+    "langKey": "gm.timeHint",
+    "shrink": true
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "b36f5f9f-82c8-4456-b9aa-fdbed7b9cea4"
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 176
+    },
+    "_enabled": true,
+    "_id": "",
+    "__prefab": {
+      "__id__": 241
+    },
+    "langKey": "gm.setTime",
+    "shrink": true
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "5435c010-8ddd-4385-83e9-404c3c7eccf8"
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 175
+    },
+    "_enabled": true,
+    "_id": "",
+    "__prefab": {
+      "__id__": 243
+    },
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "d735bdcf-f5a8-4808-a88f-e8d62e77cc3c"
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 190
+    },
+    "_enabled": true,
+    "_id": "",
+    "__prefab": {
+      "__id__": 245
+    },
+    "langKey": "gm.readTime",
+    "shrink": true
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "fc1ffc2f-1c19-4b7e-9d1f-772a782cb57f"
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 189
+    },
+    "_enabled": true,
+    "_id": "",
+    "__prefab": {
+      "__id__": 247
+    },
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "4f5b1c77-ba7e-4a65-904a-cdd8ea6081f8"
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 204
+    },
+    "_enabled": true,
+    "_id": "",
+    "__prefab": {
+      "__id__": 249
+    },
+    "langKey": "gm.resetTime",
+    "shrink": true
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "cd0ab5b4-5735-46ca-a1d4-9fda83a8368e"
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 203
+    },
+    "_enabled": true,
+    "_id": "",
+    "__prefab": {
+      "__id__": 251
+    },
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null
   }
 ]

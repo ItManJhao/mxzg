@@ -1,6 +1,12 @@
 /** 登录展示回归：验证静态背景、已移除组件无残留、登录控件和预制体引用；独立保留骨骼转换回归。 */
-import { Button, EditBox, Label, Node } from "cc";
+import { AccountModel } from "../assets/scripts/features/account/AccountModel";
+import { AccountLoginBinding } from "../assets/scripts/features/account/ui/AccountLoginBinding";
+import { installUiLocale } from "./LocalizedUiFixture";
+import { BootChrome } from "../assets/scripts/game/app/BootChrome";
+import { I18nText } from "../assets/scripts/kernel/framework/ui/I18nText";
+import { Button, EditBox, Label, Node, UITransform, view as ccView } from "cc";
 import { AccountLoginView } from "../assets/scripts/features/account/ui/AccountLoginView";
+import { ServerCellView } from "../assets/scripts/features/account/ui/ServerCellView";
 import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
 import { strict as assert } from "node:assert";
 import { existsSync, readFileSync } from "node:fs";
@@ -40,20 +46,52 @@ const component = (rows: any[], host: any, type: string) => {
   return found;
 };
 
-// 原美术按钮与按压态在资源清理前冻结为证据，不为测试继续保留未使用旧页面。
+// 四态共用无字底图，只有按下态改变，文字独立显示。
 const start = component(prefab, node(prefab, "StartGame"), "cc.Button");
-const oldStart = artwork.startButton;
-for (const key of ["_normalSprite", "_pressedSprite", "_hoverSprite", "_disabledSprite", "_transition"]) {
-  if (key === "_transition") assert.equal(start[key], oldStart[key]);
-  else {
-    assert.equal(start[key].__uuid__, oldStart[key].__uuid__, "existing start button " + key);
-    assert([undefined, "cc.SpriteFrame"].includes(start[key].__expectedType__), "valid Creator round-trip type annotation");
-  }
+const serverCell = read("bundles/module/login/prefabs/ServerCellView.prefab");
+const selectedMark = component(serverCell, node(serverCell, "spr_best"), "cc.Sprite");
+assert.equal(selectedMark._spriteFrame.__uuid__,
+  read("bundles/module/common/ui/setting_spr-check-1.png.meta").uuid + "@f9941", "所选区服以无字对勾标记");
+const startSprite = (state: number) => read("bundles/module/common/ui/button_btn-yellow-big-" + state + ".png.meta").uuid + "@f9941";
+assert.equal(start._transition, 2);
+for (const key of ["_normalSprite", "_pressedSprite", "_hoverSprite", "_disabledSprite"]) {
+  assert.equal(start[key].__uuid__, startSprite(key === "_pressedSprite" ? 2 : 1));
+  assert.equal(component(prefab, node(prefab, "ServerBg"), "cc.Button")[key], null);
 }
+const caption = prefab[node(prefab, "StartGame")._children[0].__id__];
+const captionLabel = component(prefab, caption, "cc.Label");
+assert.equal(caption._active, true);
+assert.equal(captionLabel._color.a, 255);
+assert.equal(component(prefab, node(prefab, "StartGame"), "cc.Sprite")._spriteFrame.__uuid__, startSprite(1));
+const translation = caption._components.map((c: any) => prefab[c.__id__]).find((c: any) => c.langKey);
+assert.equal(translation.langKey, "login.account.start");
 assert.equal(component(prefab, node(prefab, "ServerBg"), "cc.Sprite")._spriteFrame.__uuid__,
   artwork.serverFrame.__uuid__);
 const background = component(prefab, node(prefab, "Background"), "cc.Sprite");
 assert.equal(background._spriteFrame.__uuid__.split("@")[0], read("bundles/module/login/ui/jp-login-static.png.meta").uuid);
+
+// 外层页签须始终可点击，切换展示列表不能一并停用页签控制器。
+const choices = read("bundles/module/role/prefabs/RolePersonalChoiceView.prefab");
+const choiceView = choices.find((row: any) => row.decorationGroup && row.sections);
+const group = choices[choiceView.decorationGroup.__id__];
+assert.equal(choices[group.node.__id__]._name, "DecorationTabScroll");
+assert.deepEqual(group.tabs.map((tab: any) => tab.key), ["head", "border", "image", "honor", "title"]);
+assert.deepEqual(choices[choiceView.imageGroup.__id__].tabs.map((tab: any) => tab.key), ["0", "1", "2", "3"]);
+const states = choices[choiceView.sections.__id__];
+for (const state of states.states) {
+  assert(!state.nodes.some((ref: any) => ref.__id__ === group.node.__id__));
+}
+const rename = read("bundles/module/role/prefabs/RoleRenameView.prefab");
+const renameView = rename.find((row: any) => row.priceHost);
+assert.equal(renameView.pricePrefab.__uuid__, read("bundles/module/common/prefabs/PriceButton.prefab.meta").uuid);
+const priceHost = rename[renameView.priceHost.__id__];
+assert(!priceHost._components.some((ref: any) => rename[ref.__id__].__type__ === "cc.Button"),
+  "只允许通用价格按钮提交改名");
+const gift = read("bundles/module/login/prefabs/WelcomeGiftView.prefab");
+const giftList = gift.find((row: any) => row.cellPrefab);
+assert.equal(giftList.cellPrefab.__uuid__, read("bundles/module/common/prefabs/RewardStrip.prefab.meta").uuid);
+assert(giftList.overrideCellSize && giftList.explicitCellSize.width >
+  component(gift, node(gift, "view"), "cc.UITransform")._contentSize.width, "横向视口可滚动整行七笔奖励");
 
 const edit = component(prefab, node(prefab, "AccountInput"), "cc.EditBox");
 for (const key of ["_textLabel", "_placeholderLabel"]) {
@@ -131,26 +169,211 @@ for (const host of prefab.filter(row => row.__type__ === "cc.Node")) {
 }
 console.log("login-presentation-check passed: static background, no stale script binding, login controls, Spine converter and Prefab graph");
 
-// 真实View状态刷新只报告一次失败；新一次操作仍允许反馈相同原因。
-const loginView = new AccountLoginView();
-for (const field of ["loginButton", "restoreButton", "logoutButton"]) {
-  (loginView as any)[field] = new Node(field).addComponent(Button);
+/** 读取选服预制体的实际文字区域，防止缩字组件挂在零尺寸或越出相邻控件的标签上。 */
+async function checkServerPickerText(): Promise<void> {
+  const picker = read("bundles/module/login/prefabs/ServerPickerView.prefab");
+  const loginLabel = node(prefab, "ServerLabel");
+  const loginStyle = component(prefab, loginLabel, "cc.Label");
+  const loginBox = component(prefab, loginLabel, "cc.UITransform")._contentSize;
+  const loginFrame = component(prefab, node(prefab, "ServerBg"), "cc.UITransform")._contentSize;
+  const i18nId = translation.__type__;
+  const titleNode = node(picker, "node_title");
+  const title = node(picker, "lbl_title");
+  assert.equal(picker[title._parent.__id__], titleNode, "保留 node_title/lbl_title 绑定");
+  const badgeWidth = component(picker, node(picker, "spr_title_bg"), "cc.UITransform")._contentSize.width;
+  const statuses = [
+    ["lbl_full", "spot_full", "login.server.full"],
+    ["lbl_normal", "spot_normal", "login.server.normal"],
+    ["lbl_disabled", "spot_disabled", "login.server.offline"],
+  ] as const;
+  const name = node(serverCell, "lbl_server_name");
+  const nameStyle = component(serverCell, name, "cc.Label");
+  const regionWidth = component(picker, node(picker, "RegionScroll"), "cc.UITransform")._contentSize.width;
+  const pickerWidth = component(picker, node(picker, "ServerPickerView"), "cc.UITransform")._contentSize.width;
+  const titleBox = component(picker, title, "cc.UITransform")._contentSize;
+  assert(titleBox.width >= 120 && titleBox.width <= badgeWidth - 24 && titleBox.height >= 32, "标题在牌面内有非空缩字区域");
+  for (const [[label, marker], next] of statuses.map((row, index) => [row, statuses[index + 1]] as const)) {
+    const caption = node(picker, label);
+    const dot = node(picker, marker);
+    const box = component(picker, caption, "cc.UITransform");
+    const dotWidth = component(picker, dot, "cc.UITransform")._contentSize.width;
+    const nextLeft = next ? node(picker, next[1])._lpos.x - 13 : pickerWidth;
+    assert(box._contentSize.width >= 96 && box._contentSize.height >= 24, label + " 需要非空文字区");
+    assert.equal(box._anchorPoint.x, 0);
+    assert.equal(caption._lpos.y, dot._lpos.y);
+    assert(caption._lpos.x >= dot._lpos.x + dotWidth / 2 + 8);
+    assert(caption._lpos.x + box._contentSize.width <= nextLeft - 12);
+  }
+  assert.equal(loginStyle._overflow, Label.Overflow.SHRINK);
+  assert.equal(loginStyle._enableOutline, true);
+  assert(loginStyle._outlineColor.r < 80 && loginStyle._outlineWidth > 0);
+  assert(loginBox.width > 360 && loginBox.width <= loginFrame.width - 28);
+  assert.equal(component(serverCell, name, i18nId).shrink, true);
+  assert.equal(nameStyle._overflow, Label.Overflow.SHRINK);
+
+  // 载入四语包，按选服预制体键调用真实 I18nText；列表格保留业务区服名称和长分区全称。
+  const expected = [
+    ["zh-Hans", "选择区服", "爆满", "流畅", "维护"],
+    ["zh-Hant", "選擇伺服器", "爆滿", "順暢", "維護"],
+    ["ja", "サーバー選択", "満員", "快適", "メンテナンス中"],
+    ["en", "Select Server", "Full", "Available", "Maintenance"],
+  ];
+  for (const [locale, ...texts] of expected) {
+    await installUiLocale(locale);
+    const captions = [["lbl_title", "login.server.title"], ...statuses.map(([label, , key]) => [label, key])];
+    for (const [index, [label, key]] of captions.entries()) {
+      const host = new Node(label);
+      const target = host.addComponent(Label);
+      const i18n = host.addComponent(I18nText);
+      const serialized = component(picker, node(picker, label), i18nId);
+      assert.equal(serialized.langKey, key);
+      assert.equal(serialized.shrink, true);
+      i18n.langKey = serialized.langKey;
+      i18n.shrink = serialized.shrink;
+      (i18n as any).onEnable();
+      assert.equal(target.string, texts[index]);
+      assert.equal(target.overflow, Label.Overflow.SHRINK);
+      (i18n as any).onDisable();
+      host.destroy();
+    }
+  }
+  const cellNode = new Node("ServerCell");
+  const cell = cellNode.addComponent(ServerCellView);
+  cell.button = cellNode.addComponent(Button);
+  const captionNode = new Node("Caption");
+  const captionBox = captionNode.addComponent(UITransform);
+  const label = captionNode.addComponent(Label);
+  cell.caption = label;
+  const personal = { id: "dev-hao", regionId: "lan-personal", regionName: "个人开发服", name: "Hao 个人开发服", enabled: true };
+  cell.show(personal, false, true);
+  assert.equal(label.string, "Personal test servers");
+  assert.equal(captionNode.position.x, 14);
+  assert.equal(regionWidth - captionNode.position.x - captionBox.width, 14);
+  cell.show({ ...personal, regionId: "local" }, false, true);
+  assert.equal(label.string, "Local test servers");
+  cell.show(personal, true, false);
+  assert.equal(label.string, personal.name, "同一复用格切回服务器列时，显示原始区服名");
+  const login = new AccountLoginView();
+  login.serverLabel = label;
+  login.renderServer(personal);
+  assert.equal(label.string, "Personal test servers · Hao 个人开发服  ▾");
+  captionNode.destroy();
+  cellNode.destroy();
 }
-loginView.accountInput = new Node("AccountInput").addComponent(EditBox);
-loginView.statusLabel = new Node("StatusLabel").addComponent(Label);
-loginView.profileLabel = new Node("ProfileLabel").addComponent(Label);
-const feedback: string[] = [];
-const stopFeedback = GlobalUI.instance.bindNotice(text => feedback.push(text));
-try {
-  const state: any = { role: null, busy: false, error: "服务器暂未开放，请重新选择" };
-  loginView.render(state);
-  loginView.render(state);
-  assert.deepEqual(feedback, [state.error], "同一错误不随渲染重复提示");
-  assert.equal(loginView.statusLabel.string, "", "失败不留在界面固定提示区");
-  loginView.render({ ...state, busy: true, error: "" });
-  assert.equal(loginView.statusLabel.string, "正在连接服务器…", "加载进度仍留在界面");
-  loginView.render(state);
-  assert.equal(feedback.length, 2, "下一次操作失败可再次反馈");
-} finally {
-  stopFeedback();
+
+/** 通过语言包与真实组件检查四语首屏，随后用账号快照验证选服和清除会话。 */
+async function checkLocalizedLogin(): Promise<void> {
+  for (const [locale, expected] of [["zh-Hant", "開始遊戲"], ["en", "Start Game"], ["ja", "ゲーム開始"], ["zh-Hans", "开始游戏"]]) {
+    await installUiLocale(locale);
+    const host = new Node("Label");
+    const label = host.addComponent(Label);
+    const copy = host.addComponent(I18nText);
+    copy.langKey = translation.langKey;
+    (copy as any).onEnable();
+    assert.equal(label.string, expected);
+    (copy as any).onDisable();
+    host.destroy();
+  }
+  const profile = new AccountModel();
+  let actions: any;
+  let input = "";
+  let visibleRole = "";
+  const server = { id: "local-1", enabled: true };
+  let refresh: () => void;
+  const selection: any = {
+    selected: server,
+    subscribe(fn: () => void) { refresh = fn; return () => {}; },
+    watchAvailability() { return () => {}; },
+  };
+  const binding = new AccountLoginBinding(profile, {
+    accountName: "previous",
+    logout() { profile.replace({ busy: false, role: null, error: "" }); },
+  } as any, {
+    bind(value) { actions = value; return () => {}; },
+    prepareAccount(value) { input = value; },
+    render(state) { visibleRole = state.role?.nickname ?? ""; },
+    showNotice() {},
+  }, undefined, selection);
+  profile.replace({ busy: false, error: "", role: { serverId: "local-1", nickname: "Previous role" } as any });
+  binding.show();
+  assert.equal(visibleRole, "Previous role");
+  selection.selected = { ...server, id: "local-2" };
+  refresh!();
+  assert.equal(visibleRole, "");
+  actions.logout();
+  assert.equal(input, "");
+  selection.selected = server;
+  refresh!();
+  assert.equal(visibleRole, "");
+  binding.close();
+
+  // 真实 View 状态刷新只报告一次失败，新一次操作仍允许反馈相同原因。
+  const loginView = new AccountLoginView();
+  for (const field of ["loginButton", "restoreButton", "logoutButton"]) {
+    (loginView as any)[field] = new Node(field).addComponent(Button);
+  }
+  loginView.accountInput = new Node("AccountInput").addComponent(EditBox);
+  loginView.statusLabel = new Node("StatusLabel").addComponent(Label);
+  loginView.profileLabel = new Node("ProfileLabel").addComponent(Label);
+  const feedback: string[] = [];
+  const stopFeedback = GlobalUI.instance.bindNotice(text => feedback.push(text));
+  try {
+    const state: any = { role: null, busy: false, error: "服务器暂未开放，请重新选择" };
+    loginView.render(state);
+    loginView.render(state);
+    assert.deepEqual(feedback, [state.error], "同一错误不随渲染重复提示");
+    assert.equal(loginView.statusLabel.string, "", "失败不留在界面固定提示区");
+    loginView.render({ ...state, busy: true, error: "" });
+    assert.equal(loginView.statusLabel.string, "正在连接服务器…", "加载进度仍留在界面");
+    loginView.render(state);
+    assert.equal(feedback.length, 2, "下一次操作失败可再次反馈");
+  } finally {
+    stopFeedback();
+  }
 }
+
+/** 使用实际最长英文提示，抽验可见区缩放、旋转和重试显示共用的几何边界。 */
+function checkTipGeometry(): void {
+  const loading: any[] = read("bundles/module/bootstrap/prefabs/LoadingLayer.prefab");
+  const tips = node(loading, "Tips");
+  assert.equal(component(loading, tips, "cc.Label")._overflow, 2);
+  assert.equal(component(loading, tips, "cc.Label")._enableWrapText, true);
+  const boot = read("bundles/resources/config/lang-boot-en.json");
+  const longest = Math.max(...boot.loadingTips.map((row: any) =>
+    boot.rows.find((entry: any) => entry.key === row.tips).value.replace(/<[^>]*>/g, "").trim().length));
+  assert(longest >= 130);
+  const getVisible = ccView.getVisibleSize;
+  const root = new Node("LoadingLayer");
+  const child = (name: string) => {
+    const n = new Node(name);
+    n.parent = root;
+    return n.addComponent(UITransform);
+  };
+  const tipBox = child("Tips");
+  const bar = child("BarMask");
+  const retry = child("Retry");
+  retry.setContentSize(134, 56);
+  const message = child("Message");
+  try {
+    for (const [width, height] of [[640, 1280], [360, 740], [740, 360], [360, 740]]) {
+      ccView.getVisibleSize = () => ({ width, height } as any);
+      BootChrome.fitLoadingBackdrop(root);
+      assert(tipBox.width <= width - 64);
+      assert(tipBox.node.position.y - tipBox.height / 2 >= -height / 2 + 32);
+      assert(tipBox.node.position.y + tipBox.height / 2 < bar.node.position.y - 20);
+      assert(retry.node.position.y > bar.node.position.y);
+      assert(retry.node.position.y + retry.height / 2 <= height / 2 - 16);
+      if (width > height) {
+        assert(message.node.position.x + message.width / 2 < retry.node.position.x - retry.width / 2);
+      } else {
+        assert.equal(retry.node.position.x, 0);
+      }
+    }
+  } finally {
+    ccView.getVisibleSize = getVisible;
+    root.destroy();
+  }
+}
+
+checkTipGeometry();
+void checkServerPickerText().then(checkLocalizedLogin).catch(error => { console.error(error); process.exitCode = 1; });

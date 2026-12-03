@@ -3,6 +3,7 @@
  * 引擎替身只提供实际源JSON/二进制包与引用计数，不伪造解码或配置安装结果。
  * 不启动服务、Creator或浏览器，不写配置源文件；纯解码反例不会修改应用唯一ProjectConfigStore。
  */
+import { I18nText } from "../assets/scripts/kernel/framework/ui/I18nText";
 import type { MainCityEffectFileData } from "../assets/scripts/features/city/data/CityViewData";
 import { strict as assert } from "node:assert";
 import { readFileSync, readdirSync } from "node:fs";
@@ -344,7 +345,7 @@ async function checkLanguageReload(): Promise<void> {
         ["zh-Hant", "準備主城特效"], ["zh-Hans", "准备主城特效"],
     ]);
     const settingTitles = new Map([
-        ["en", ["Audio", "Notice", "Code Exch"]], ["ja", ["サウンド設定", "お知らせ", "コード入力"]],
+        ["en", ["Audio", "Notice", "Redeem"]], ["ja", ["サウンド設定", "お知らせ", "ギフトコード"]],
         ["zh-Hant", ["音效設定", "公告", "禮包兌換"]], ["zh-Hans", ["声音设置", "公告", "礼包兑换"]],
     ]);
     const entry = { id: "id", title: "原文标题", createdAt: 1, read: false, claimed: false, hasAttachments: false };
@@ -390,9 +391,19 @@ async function checkLanguageReload(): Promise<void> {
             settings.audioTitle = node("AudioSectionTitle").addComponent(Label);
             settings.noticeLabel = node("NoticeCaption").addComponent(Label);
             settings.redeemCodeLabel = node("RedeemCodeCaption").addComponent(Label);
+            const prefab = JSON.parse(readFileSync(resolveBundleFile("role/prefabs/RoleSettingsView.prefab"), "utf8"));
+            const copies = [settings.audioTitle, settings.noticeLabel, settings.redeemCodeLabel].map(label => {
+                const host = prefab.find((row: any) => row._name === label.node.name);
+                const binding = host._components.map((ref: any) => prefab[ref.__id__]).find((row: any) => row.langKey);
+                const copy = label.node.addComponent(I18nText);
+                copy.langKey = binding.langKey;
+                (copy as any).onEnable();
+                return copy;
+            });
             settings.onOpen({ serverName: "Server 1", logout: () => {} });
             assert.deepEqual([settings.audioTitle.string, settings.noticeLabel.string, settings.redeemCodeLabel.string],
                 settingTitles.get(locale), "设置页真实绑定标签随当前语种绘制");
+            copies.forEach(copy => (copy as any).onDisable());
             root.destroy();
             const params = ["7"];
             assert.deepEqual([

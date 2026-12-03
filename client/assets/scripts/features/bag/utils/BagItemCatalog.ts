@@ -1,6 +1,7 @@
 /** 背包无状态显示投影：按当前条目直接查询ProjectConfigStore，生成分类、文案与图标。
  * 配置索引只由ProjectConfigStore维护；页面不再创建Catalog或复制整表，不保存角色库存或发起资源加载。
  */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { BagSpiritDetail } from "../data/BagUtilityData";
 import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
 import { GlobalConfig } from "../../../game/config/GlobalConfig";
@@ -90,15 +91,20 @@ export class BagItemCatalog {
             "精灵显示配置缺失：itemId=" + spirit.itemId + "，abilityId=" + spirit.abilityId
                 + "，skillId=" + assigned.skillId + "，level=" + assigned.level + "；保留真实实例，只显示缺失提示");
         }
+        const i18n = GlobalI18n.instance;
+        // 旧精灵投影只保存简中成品。外语详情沿 heroskill 的真实技能和等级读取语言键。
+        const skillText = skill && i18n.locale && i18n.locale !== "zh-Hans"
+            ? config.getConfig(GlobalConfig.HeroSkill).find(row => row.type === skill.skillId && row.level === skill.level)
+            : undefined;
         const icon = skill && /^skill-icon\/(\d+)$/.exec(skill.icon);
         return {
             face,
-            attributeName: ability?.name || "特性配置缺失（" + spirit.abilityId + "）",
+            attributeName: (ability && (i18n.text(2150000 + ability.attributeId) ?? ability.name)) || GlobalI18n.instance.t("bag.attributeMissing", spirit.abilityId),
             attributeValue: ability ? String(ability.value) : "—",
             attributeIcon: ability ? GameAssetPathUtils.ui("bag", "backpack-info_spr-attr-" + ability.attributeId) : null,
-            skillName: skill?.name || "技能配置缺失",
-            skillDescription: skill ? BagItemCatalog.plainText(skill.description)
-                : "技能" + assigned.skillId + "，等级" + assigned.level + "的显示配置尚未恢复",
+            skillName: (skillText && i18n.text(skillText.lan_name)) || skill?.name || GlobalI18n.instance.t("bag.skillMissing"),
+            skillDescription: skill ? BagItemCatalog.plainText((skillText && i18n.text(skillText.lan_describe)) || skill.description)
+                : GlobalI18n.instance.t("bag.noSkillDescription", assigned.skillId, assigned.level),
             skillIcon: icon ? GameAssetPathUtils.skill(Number(icon[1])) : null,
         };
     }
@@ -106,7 +112,7 @@ export class BagItemCatalog {
     /** 为只读文本用途复用同一精灵投影；实际库存入口由SpiritInfoView展示，不另维护技能映射。 */
     public static spiritFace(spirit: BagSpiritItem, config = ProjectConfigStore.instance): BagItemDisplayData {
         const detail = this.spiritDetail(spirit, config);
-        const body = "特性：" + detail.attributeName + "+" + detail.attributeValue + "\n"
+        const body = GlobalI18n.instance.t("bag.trait", detail.attributeName, detail.attributeValue) + "\n"
             + detail.skillName + " Lv." + spirit.skills[0].level + "：" + detail.skillDescription;
         return {
             ...detail.face,
@@ -125,17 +131,17 @@ export class BagItemCatalog {
         const row = config.getConfig(GlobalConfig.Item, id);
         const place = row?.place;
         const category = this.category(place);
-        const name = row?.name === undefined ? "未知道具（" + id + "）"
-            : config.getConfig(GlobalConfig.Language, Number(row.name))?.value || "未知道具（" + id + "）";
+        const name = row?.name === undefined ? GlobalI18n.instance.t("bag.unknownItem", id)
+            : config.getConfig(GlobalConfig.Language, Number(row.name))?.value || GlobalI18n.instance.t("bag.unknownItem", id);
         const icon = BagItemCatalog.iconSource(row) || GameAssetPathUtils.ui("common", "backpack_spr-default");
         const rare = typeof row?.rare_mark === "number" ? Math.min(6, Math.max(0, row.rare_mark)) : 0;
-        const originalDescription = row?.content === undefined ? "道具说明尚未配置"
-            : config.getConfig(GlobalConfig.Language, Number(row.content))?.value || "道具说明尚未配置";
+        const originalDescription = row?.content === undefined ? GlobalI18n.instance.t("bag.noConfiguredDescription")
+            : config.getConfig(GlobalConfig.Language, Number(row.content))?.value || GlobalI18n.instance.t("bag.noConfiguredDescription");
         const description = BagItemCatalog.plainText(originalDescription);
         const shard = row ? ItemDetailUtils.piece(row) : null;
         return {
             title: name,
-            typeLine: `数量：${quantity}`,
+            typeLine: GlobalI18n.instance.t("bag.quantity", quantity),
             body: description,
             richBody: ItemDetailUtils.richText(originalDescription),
             icon,

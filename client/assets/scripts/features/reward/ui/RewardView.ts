@@ -2,6 +2,9 @@
  * 通用只读奖励窗：按旧ItemRewardLayer展示实际到账格子、标题光效、彩带及获得音效。
  * 静态结构保存在完整Prefab，列表使用SuperScroll；召唤汇总可转交再次召唤操作，本窗不发包或修改资产。
  */
+import { I18nSprite } from "../../../kernel/framework/ui/I18nSprite";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
 import { _decorator, AudioSource, Button, Label, Node, Sprite, SpriteFrame, Tween, UIOpacity, UITransform, Vec3 } from "cc";
 import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
 import { GlobalConfig } from "../../../game/config/GlobalConfig";
@@ -39,12 +42,16 @@ const { ccclass, property } = _decorator;
 })
 @ccclass("RewardView")
 export class RewardView extends BaseView<RewardArgs> {
+    /** 空回执与奖励列表共用原有布局。 */
+    @property(UIStateSwitch) rewardState: UIStateSwitch | null = null;
     /** 旧通用640×400奖励主体，位置、背景和节点样式由Prefab保存。 */
     @property(Node) panel: Node | null = null;
     /** 四列实际到账格子，Cell大小124×134保存在Prefab。 */
     @property(SuperScroll) rewards: SuperScroll | null = null;
     /** 唯一标题，十帧完整字样沿预制体中的位置循环闪光。 */
     @property(Sprite) titleEffect: Sprite | null = null;
+    /** 同一个标题节点保存四语帧组地址，原播放时钟逐帧绘制。 */
+    @property(I18nSprite) titleArt: I18nSprite | null = null;
     /** 上方十一帧单次彩带，原缩放2保存在Prefab。 */
     @property(Sprite) confetti: Sprite | null = null;
     /** 零实际到账的明确状态，不伪造奖励格。 */
@@ -100,7 +107,7 @@ export class RewardView extends BaseView<RewardArgs> {
 
     /** 实例首次绑定时登记列表、召唤操作及视口监听，不因同一窗口切换请求重复订阅。 */
     public onBind(): void {
-        if (!this.panel || !this.rewards || !this.titleEffect || !this.confetti || !this.emptyLabel || !this.rewardAudio
+        if (!this.panel || !this.rewards || !this.titleArt || !this.titleEffect || !this.confetti || !this.emptyLabel || !this.rewardAudio
             || !this.closeHint || !this.repeatButton || !this.confirmButton
             || !this.summonIntro || !this.summonBackdrop || this.summonEffects?.children.length !== 2) {
             throw new Error("奖励窗静态绑定缺失");
@@ -111,16 +118,10 @@ export class RewardView extends BaseView<RewardArgs> {
         const list = this.rewards.list;
         this.rewardRowHeight = list.explicitCellSize.height;
         this.bindScroll(this.rewards, this.onRender, this.onSelect);
-        this.repeatButton.node.on(Button.EventType.CLICK, this.onRepeat, this);
-        this.confirmButton.node.on(Button.EventType.CLICK, this.close, this);
+        this.onClick(this.repeatButton, this.onRepeat);
+        this.onClick(this.confirmButton, this.close);
         this.summonIntro.on(Node.EventType.TOUCH_END, this.close, this);
         this.ownListener(() => {
-            if (this.repeatButton?.isValid) {
-                this.repeatButton.node.off(Button.EventType.CLICK, this.onRepeat, this);
-            }
-            if (this.confirmButton?.isValid) {
-                this.confirmButton.node.off(Button.EventType.CLICK, this.close, this);
-            }
             if (this.summonIntro?.isValid) {
                 this.summonIntro.off(Node.EventType.TOUCH_END, this.close, this);
             }
@@ -179,7 +180,7 @@ export class RewardView extends BaseView<RewardArgs> {
         list.explicitCellSize.height = args.summonBatch ? 104 : this.rewardRowHeight;
         list.setData(rows);
         this.rewards!.toStart();
-        this.emptyLabel!.node.active = rows.length === 0;
+        this.rewardState!.setState(rows.length ? "items" : "empty");
         this.repeatButton!.node.active = !!args.repeatSummon;
         this.confirmButton!.node.active = !!args.repeatSummon;
         this.closeHint!.active = !args.repeatSummon;
@@ -242,7 +243,7 @@ export class RewardView extends BaseView<RewardArgs> {
         }
         void GlobalUI.instance.openChild(this, BagInfoView, {
             source: "description",
-            face: { ...BagItemCatalog.face(row.itemId, row.quantity), typeLine: "本次获得：" + row.quantity },
+            face: { ...BagItemCatalog.face(row.itemId, row.quantity), typeLine: GlobalI18n.instance.t("reward.quantity", row.quantity) },
         }).catch(() => { /* 开窗失败和取消由GlobalUI统一反馈。 */ });
     }
 
@@ -294,8 +295,7 @@ export class RewardView extends BaseView<RewardArgs> {
             }
         }
         const [title, confetti, clip] = await Promise.all([
-            Promise.all(Array.from({ length: 10 }, (_, index) => GlobalRes.getSpriteFrame(this.node,
-                GameAssetPathUtils.ui("reward", "item-reward_effect-" + index)))),
+            this.titleArt!.loadFrames(),
             Promise.all(Array.from({ length: 11 }, (_, index) => GlobalRes.getSpriteFrame(this.node,
                 GameAssetPathUtils.ui("common", "item-reward-effect-2_effect-bomb-" + index)))),
             assets.loadPath("audio/item-get", "AudioClip"),

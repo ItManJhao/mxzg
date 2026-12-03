@@ -1,4 +1,5 @@
 /** 主城信箱。保留正式服空列表构图，以真实索引驱动滚动和批量操作。 */
+import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
 import { _decorator, Button, Node, UITransform } from "cc";
 import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
@@ -36,6 +37,8 @@ export class MailView extends BaseView {
     @property(Button) private claimAllButton: Button | null = null;
     /** 按时间倒序展示可滚动的真实收到的邮件。 */
     @property(SuperScroll) private list: SuperScroll | null = null;
+
+    @property(UIStateSwitch) private inboxState!: UIStateSwitch;
 
     /** 菜单关闭时撤销读窗反馈及所有页面监听。 */
     private observing = false;
@@ -76,6 +79,7 @@ export class MailView extends BaseView {
     private paint(): void {
         const state = MailModel.instance.state;
         const canSubmit = !MailController.instance.busy && !!state;
+        this.inboxState.setState(!state ? "loading" : state.entries.length ? "list" : "empty");
         this.list!.list.setData(state?.entries ?? []);
         this.deleteReadButton!.interactable = canSubmit;
         this.claimAllButton!.interactable = canSubmit;
@@ -98,7 +102,7 @@ export class MailView extends BaseView {
     /** 把批量删除交给领域条件，未处理附件的邮件会保留。 */
     private deleteRead(): void {
         if (!MailModel.instance.state?.entries.some(entry => entry.read && entry.claimed)) {
-            GlobalUI.instance.toast("没有可删除的已读邮件");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("mail.emptyDelete"));
             return;
         }
         void MailController.instance.deleteRead();
@@ -107,7 +111,7 @@ export class MailView extends BaseView {
     /** 批量结清待收邮件，服务端统一合并其中实际存在的附件。 */
     private claimAll(): void {
         if (!MailModel.instance.state?.entries.some(entry => !entry.claimed)) {
-            GlobalUI.instance.toast("没有可领取的邮件");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("mail.emptyClaim"));
             return;
         }
         void MailController.instance.claimAll();

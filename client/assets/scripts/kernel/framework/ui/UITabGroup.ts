@@ -29,6 +29,8 @@ export class UITabGroup extends Component {
     @property([UITabItem]) tabs: UITabItem[] = [];
     @property initialKey = "";
 
+    /** 玩家再次点击已选页签时，可由页面刷新或重试该页。 */
+    public onReselect?: (key: string) => void;
     public onLockedClick?: (key: string) => void;
 
     private readonly entries = new Map<string, TabState>();
@@ -40,6 +42,9 @@ export class UITabGroup extends Component {
 
     /** 替换页签配置并释放旧节点监听、红点及其在途加载。初次初始化不发变更通知。 */
     public configure(tabs: readonly UITabItem[], initialKey = this.initialKey): void {
+        if (!this.entries) {
+            return;
+        }
         this.detach();
         this.entries.clear();
         this.tabs = [...tabs];
@@ -56,7 +61,7 @@ export class UITabGroup extends Component {
 
     /** 选择可用页签。锁定时只报告点击，重复选择不派发。 */
     public select(key: string, emit = true): boolean {
-        const entry = this.entries.get(key);
+        const entry = this.entries?.get(key);
         if (!entry?.item.button?.isValid) {
             return false;
         }
@@ -72,7 +77,7 @@ export class UITabGroup extends Component {
 
     /** 锁定当前页签时回落到首个可用页签，所有页签锁定则清空选择。 */
     public setLocked(key: string, locked: boolean): void {
-        const entry = this.entries.get(key);
+        const entry = this.entries?.get(key);
         if (!entry || entry.locked === locked) {
             return;
         }
@@ -86,7 +91,7 @@ export class UITabGroup extends Component {
 
     /** 绑定同一页签的新红点路径，传 null 解除，停用时保留路径供恢复。 */
     public bindRedDot(key: string, redDotPath: string | null): void {
-        const entry = this.entries.get(key);
+        const entry = this.entries?.get(key);
         if (!entry) {
             return;
         }
@@ -95,10 +100,11 @@ export class UITabGroup extends Component {
         this.attachDot(entry);
     }
 
-    /** 订阅真实选中变化，返回可重复调用的退订。 */
+    /** 退订独立于组件字段，宿主可在页签组件析构后清理。 */
     public onChange(listener: (key: string) => void): () => void {
-        this.listeners.add(listener);
-        return () => { this.listeners.delete(listener); };
+        const listeners = this.listeners;
+        listeners?.add(listener);
+        return () => { listeners?.delete(listener); };
     }
 
     protected onLoad(): void {
@@ -119,9 +125,10 @@ export class UITabGroup extends Component {
 
     protected onDestroy(): void {
         this.onDisable();
-        this.listeners.clear();
+        this.listeners?.clear();
+        this.onReselect = undefined;
         this.onLockedClick = undefined;
-        this.entries.clear();
+        this.entries?.clear();
     }
 
     private firstUnlocked(): string {
@@ -140,8 +147,9 @@ export class UITabGroup extends Component {
         this.selected = next;
         this.render();
         if (emit) {
-            for (const listener of [...this.listeners]) {
-                if (this.listeners.has(listener)) {
+            const listeners = this.listeners;
+            for (const listener of [...(listeners ?? [])]) {
+                if (listeners?.has(listener)) {
                     listener(next);
                 }
             }
@@ -171,18 +179,14 @@ export class UITabGroup extends Component {
         for (const [key, entry] of this.entries) {
             const node = entry.item.button?.node;
             if (node?.isValid) {
-                const click = () => { this.select(key); };
-                const enhanced = node.getComponent(UIButton);
-                if (enhanced) {
-                    entry.unbind = enhanced.onClick(click);
-                } else {
-                    node.on(Button.EventType.CLICK, click);
-                    entry.unbind = () => {
-                        if (node.isValid) {
-                            node.off(Button.EventType.CLICK, click);
-                        }
-                    };
-                }
+                const click = () => {
+                    if (key === this.selected && !entry.locked) {
+                        this.onReselect?.(key);
+                    } else {
+                        this.select(key);
+                    }
+                };
+                entry.unbind = UIButton.bind(node, click);
             }
             this.attachDot(entry);
         }
@@ -206,7 +210,7 @@ export class UITabGroup extends Component {
     }
 
     private detach(): void {
-        for (const entry of this.entries.values()) {
+        for (const entry of this.entries?.values() ?? []) {
             entry.unbind?.();
             entry.unbind = undefined;
             entry.dot?.dispose();

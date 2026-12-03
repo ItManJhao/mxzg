@@ -39,7 +39,7 @@ export class CommonDialogShell extends Component {
     }
 
     protected onDisable(): void {
-        for (const stop of this.stops.splice(0)) {
+        for (const stop of this.stops?.splice(0) ?? []) {
             stop();
         }
     }

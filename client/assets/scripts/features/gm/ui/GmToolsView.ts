@@ -2,6 +2,7 @@
  * 角色与时间 GM 窗口：收集角色等级、目标关卡和北京时间，将操作交给 GM 控制器。
  * 预制体管理布局，操作结果统一飘字。关闭后不再展示本次窗口的迟到结果。
  */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { _decorator, Button, EditBox, Label } from "cc";
 import { GlobalErrorUtils } from "../../../kernel/core/GlobalErrorUtils";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
@@ -49,46 +50,55 @@ export class GmToolsView extends BaseView<GmToolsArgs> {
     @property(Button) closeButton: Button | null = null;
     /** 开关确认且无操作在途时为真，关闭窗口时清空。 */
     private readyForOperation = false;
+    /** 在位重开沿用同一组交互，回调只读最新打开参数。 */
+    private controlsBound = false;
 
     /** 从现有快照填入当前等级和下一关，确认 GM 开关后允许发送操作。 */
     onOpen(args: GmToolsArgs): void {
         this.args = args;
-        this.owner!.string = "当前角色：" + args.nickname;
+        this.owner!.string = GlobalI18n.instance.t("gm.owner", args.nickname);
         const roleLevel = args.readRoleLevel?.();
         const chapter = MainChapterModel.instance.state;
         this.levelInput!.string = roleLevel === undefined ? "" : String(roleLevel);
         this.chapterInput!.string = chapter?.challengeLimit && chapter.maxCleared < chapter.challengeLimit
             ? String(chapter.maxCleared + 1) : "";
         this.timeInput!.string = "";
-        this.message!.string = "正在检查服务端 GM 开关…";
+        this.message!.string = GlobalI18n.instance.t("gm.checking");
         ViewportLayoutUtils.fitVisibleRoot(this.node);
-        this.onClick(this.closeButton!, () => this.close());
-        this.onClick(this.levelButton!, () => void this.perform("设置等级", async () => {
-            const level = this.positiveInteger(this.levelInput!.string, "角色等级");
-            await args.controller.setLevel(level);
-            return "角色等级已设为 " + level;
-        }));
-        this.onClick(this.chapterButton!, () => void this.perform("设置关卡", async () => {
-            const mission = this.positiveInteger(this.chapterInput!.string, "关卡");
-            await args.controller.setChapter(mission);
-            return "下一挑战关卡已设为第 " + mission + " 关";
-        }));
-        this.onClick(this.setTimeButton!, () => void this.perform("设置服务器时间", async () => {
-            const unixSeconds = this.shanghaiUnixSeconds(this.timeInput!.string);
-            const time = await args.controller.setServerTime(unixSeconds);
-            return "服务器时间已更新 " + this.formatTime(time.serverTimeMs);
-        }));
-        this.onClick(this.readTimeButton!, () => void this.perform("获取服务器时间", async () => {
-            const time = await args.controller.getServerTime();
-            return "当前服务器时间 " + this.formatTime(time.serverTimeMs)
-                + (time.overridden ? "（测试时间）" : "");
-        }));
-        this.onClick(this.resetTimeButton!, () => void this.perform("恢复服务器时间", async () => {
-            const time = await args.controller.setServerTime(0);
-            return "已恢复实际时间 " + this.formatTime(time.serverTimeMs);
-        }));
+        if (!this.controlsBound) {
+            this.bindControls();
+            this.controlsBound = true;
+        }
         this.setReady(false);
         void this.readStatus(args);
+    }
+
+    /** 每个显示期只绑定一次，避免在位重开后累加请求。 */
+    private bindControls(): void {
+        this.onClick(this.closeButton!, () => this.close());
+        this.onClick(this.levelButton!, () => void this.perform(GlobalI18n.instance.t("gm.setLevel"), async args => {
+            const level = this.positiveInteger(this.levelInput!.string, GlobalI18n.instance.t("gm.level"));
+            await args.controller.setLevel(level);
+            return GlobalI18n.instance.t("gm.levelChanged", level);
+        }));
+        this.onClick(this.chapterButton!, () => void this.perform(GlobalI18n.instance.t("gm.setChapter"), async args => {
+            const mission = this.positiveInteger(this.chapterInput!.string, GlobalI18n.instance.t("gm.chapter"));
+            await args.controller.setChapter(mission);
+            return GlobalI18n.instance.t("gm.chapterChanged", mission);
+        }));
+        this.onClick(this.setTimeButton!, () => void this.perform(GlobalI18n.instance.t("gm.setTime"), async args => {
+            const unixSeconds = this.shanghaiUnixSeconds(this.timeInput!.string);
+            const time = await args.controller.setServerTime(unixSeconds);
+            return GlobalI18n.instance.t("gm.timeChanged", this.formatTime(time.serverTimeMs));
+        }));
+        this.onClick(this.readTimeButton!, () => void this.perform(GlobalI18n.instance.t("gm.readTime"), async args => {
+            const time = await args.controller.getServerTime();
+            return GlobalI18n.instance.t(time.overridden ? "gm.testTime" : "gm.currentTime", this.formatTime(time.serverTimeMs));
+        }));
+        this.onClick(this.resetTimeButton!, () => void this.perform(GlobalI18n.instance.t("gm.resetTime"), async args => {
+            const time = await args.controller.setServerTime(0);
+            return GlobalI18n.instance.t("gm.timeRestored", this.formatTime(time.serverTimeMs));
+        }));
     }
 
     /** 查询服务端 GM 可用状态，忽略窗口关闭后的回包。 */
@@ -96,20 +106,20 @@ export class GmToolsView extends BaseView<GmToolsArgs> {
         try {
             const enabled = await args.controller.enabled();
             if (this.args === args) {
-                this.message!.string = enabled ? "时间调整影响当前测试服实例。"
-                    : "服务端 GM 已关闭。";
+                this.message!.string = enabled ? GlobalI18n.instance.t("gm.timeEffect")
+                    : GlobalI18n.instance.t("gm.off");
                 this.setReady(enabled);
             }
         } catch (error) {
             if (this.args === args) {
-                this.message!.string = "服务端 GM 状态暂不可用。";
-                GlobalUI.instance.toast("GM 状态检查失败：" + GlobalErrorUtils.messageOf(error));
+                this.message!.string = GlobalI18n.instance.t("gm.unavailable");
+                GlobalUI.instance.toast(GlobalI18n.instance.t("gm.statusFailed", GlobalErrorUtils.messageOf(error)));
             }
         }
     }
 
     /** 同一时间仅发出一次操作，成功或错误均通过全局飘字。 */
-    private async perform(action: string, run: () => Promise<string>): Promise<void> {
+    private async perform(action: string, run: (args: GmToolsArgs) => Promise<string>): Promise<void> {
         const args = this.args;
         if (!args || !this.readyForOperation) {
             return;
@@ -117,14 +127,14 @@ export class GmToolsView extends BaseView<GmToolsArgs> {
         this.setReady(false);
         let enabled = true;
         try {
-            const message = await run();
+            const message = await run(args);
             if (this.args === args) {
                 GlobalUI.instance.toast(message);
             }
         } catch (error) {
             enabled = (error as { code?: string } | null)?.code !== "GM_DISABLED";
             if (this.args === args) {
-                GlobalUI.instance.toast(action + "失败：" + GlobalErrorUtils.messageOf(error));
+                GlobalUI.instance.toast(GlobalI18n.instance.t("gm.actionFailed", action, GlobalErrorUtils.messageOf(error)));
             }
         } finally {
             if (this.args === args) {
@@ -137,7 +147,7 @@ export class GmToolsView extends BaseView<GmToolsArgs> {
     private positiveInteger(input: string, name: string): number {
         const value = Number(input.trim());
         if (!/^\d+$/.test(input.trim()) || !Number.isInteger(value) || value < 1 || value > 2_147_483_647) {
-            throw new Error("请输入有效的" + name + "整数");
+            throw new Error(GlobalI18n.instance.t("gm.invalidNumber", name));
         }
         return value;
     }
@@ -146,11 +156,11 @@ export class GmToolsView extends BaseView<GmToolsArgs> {
     private shanghaiUnixSeconds(input: string): number {
         const date = input.trim().replace("T", " ");
         if (!/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(date)) {
-            throw new Error("请按 年-月-日 时:分:秒 输入北京时间");
+            throw new Error(GlobalI18n.instance.t("gm.timeFormat"));
         }
         const milliseconds = Date.parse(date.replace(" ", "T") + "+08:00");
         if (!Number.isFinite(milliseconds) || milliseconds <= 0 || this.formatTime(milliseconds) !== date) {
-            throw new Error("请输入有效的北京时间");
+            throw new Error(GlobalI18n.instance.t("gm.invalidTime"));
         }
         return milliseconds / 1000;
     }
@@ -170,6 +180,7 @@ export class GmToolsView extends BaseView<GmToolsArgs> {
 
     /** 撤销窗口的反馈权，不打断已发送的服务端操作。 */
     onClose(): void {
+        this.controlsBound = false;
         this.args = undefined;
         this.readyForOperation = false;
     }

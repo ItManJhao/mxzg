@@ -2,6 +2,7 @@
  * 通用英雄获得专项：读取真实静态Prefab与配置，直接执行HeroRewardView及既有技能只读详情。
  * 覆盖真实5星模板、4/低星分支、原帧/音频、同参数重入、资源迟到及单次关闭；引擎替身不代表画面验收。
  */
+import { I18nSprite } from "../assets/scripts/kernel/framework/ui/I18nSprite";
 import type { HeroRewardArgs } from "../assets/scripts/features/reward/data/RewardViewData";
 import { strict as assert } from "node:assert";
 import { createHash } from "node:crypto";
@@ -57,16 +58,20 @@ function fixture(): { view: HeroRewardView; root: Node; audio: { plays: number; 
     rows.forEach((row: any, index: number) => {
         if (row.__type__ === "cc.Node" && row._parent) objects.get(index).parent = objects.get(row._parent.__id__);
     });
+    const artType = classId("client/assets/scripts/kernel/framework/ui/I18nSprite.ts.meta");
     for (let index = 0; index < rows.length; index++) {
         const row = rows[index];
         if (!row.node) continue;
         const node = objects.get(row.node.__id__) as Node;
-        const constructor = ({ "cc.Sprite": Sprite, "cc.Label": Label, "cc.Button": Button,
+        const constructor = ({ [artType]: I18nSprite, "cc.Sprite": Sprite, "cc.Label": Label, "cc.Button": Button,
             "cc.AudioSource": AudioSource, "cc.UITransform": UITransform } as any)[row.__type__];
         if (!constructor) continue;
         const value: any = node.addComponent(constructor);
         if (row.__type__ === "cc.UITransform") {
             value.setContentSize(row._contentSize.width, row._contentSize.height);
+        }
+        if (row.__type__ === artType) {
+            Object.assign(value, { pathTemplate: row.pathTemplate, fallbackPath: row.fallbackPath, frameCount: row.frameCount });
         }
         objects.set(index, value);
     }

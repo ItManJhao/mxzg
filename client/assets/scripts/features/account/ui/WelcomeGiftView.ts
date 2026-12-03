@@ -2,7 +2,8 @@
  * 主城新手赠礼窗口，按策划配置预览奖励，领取提交给 RoleController。
  * 领取资格和实际到账由服务器确认，到账反馈使用通用奖励窗。
  */
-import { _decorator, Button, Node, UITransform } from "cc";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { _decorator, Button, Layout, Node, Size, UITransform } from "cc";
 import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
 import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
@@ -10,8 +11,7 @@ import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
-import { BagItemView } from "../../bag/ui/BagItemView";
-import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
+import { RewardStrip } from "../../common/ui/RewardStrip";
 import type { RewardRow } from "../../reward/data/RewardData";
 import type { AccountModel } from "../AccountModel";
 import { RoleController } from "../RoleController";
@@ -54,7 +54,7 @@ export class WelcomeGiftView extends BaseView<WelcomeGiftArgs> {
             }
         }).catch(error => {
             if (!GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) {
-                ui.toast("新手赠礼窗口打开失败");
+                ui.toast(GlobalI18n.instance.t("account.gift.openFailed"));
             }
         });
     }
@@ -70,7 +70,12 @@ export class WelcomeGiftView extends BaseView<WelcomeGiftArgs> {
         }
         const list = rewards.list;
         const claimNode = claimButton.node;
-        this.bindScroll(rewards, this.renderReward);
+        const rows = this.readRewards();
+        const layout = list.cellPrefab!.data.getComponentInChildren(Layout)!;
+        const width = layout.paddingLeft + layout.paddingRight + rows.length * layout.cellSize.width
+            + Math.max(0, rows.length - 1) * layout.spacingX;
+        list.explicitCellSize = new Size(width, list.explicitCellSize.height);
+        this.bindScroll(rewards, (node: Node, items: RewardRow[]) => node.getComponent(RewardStrip)!.configure(items));
         this.onClick(claimNode, this.claim);
         this.ownListener(GlobalEvent.instance.on(WelcomeGiftFinished, this, () => {
             claimButton.interactable = true;
@@ -82,7 +87,7 @@ export class WelcomeGiftView extends BaseView<WelcomeGiftArgs> {
         }));
         this.bindPanelScale(this.panel!, 0.94, 0.88);
         claimButton.interactable = true;
-        list.setData(this.readRewards());
+        list.setData([rows]);
         rewards.toStart();
     }
 
@@ -97,15 +102,6 @@ export class WelcomeGiftView extends BaseView<WelcomeGiftArgs> {
         }
         const items = JSON.parse(value) as { item_type: number; item_num: number }[];
         return items.map(item => ({ itemId: item.item_type, quantity: item.item_num }));
-    }
-
-    /** 复用通用背包格子显示本次预览数量。 */
-    private renderReward(node: Node, item: RewardRow): void {
-        const cell = node.getComponent(BagItemView);
-        if (!cell) {
-            throw new Error("新手赠礼格子缺少 BagItemView");
-        }
-        cell.show(item, false, BagItemCatalog.face(item.itemId, item.quantity), false);
     }
 
     /** 当前角色仍可领取时才提交，等待回包期间忽略连点。 */

@@ -2,11 +2,14 @@
  * 主城组合页面：实例化已有地图和导航栏，使用新账号资料显示资产，并管理子 View 生命周期。
  * 操作反馈转交 GlobalUI 的全局飘字；原主城背景音乐随本页面装配和释放。
  */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { UIButton } from "../../../kernel/framework/ui/UIButton";
+import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
 import type { AccountState } from "../../account/data/AccountModelData";
 import type { IHomeActions, IHomeView } from "../data/HomeViewData";
 import { GlobalLog } from "../../../kernel/core/GlobalLog";
 import { GlobalClock } from "../../../kernel/core/GlobalClock";
-import { _decorator, AudioSource, Button, instantiate, Node, Prefab } from "cc";
+import { _decorator, AudioSource, instantiate, Node, Prefab } from "cc";
 import { AudioPreferences } from "../../../game/config/AudioPreferences";
 import { ResourceAssetsUtils } from "../../../kernel/framework/assets/ResourceAssetsUtils";
 import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
@@ -14,7 +17,6 @@ import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
-import { GlobalUiUtils } from "../../../kernel/framework/ui/GlobalUiUtils";
 import { RolePortraitUtils } from "../../account/utils/RolePortraitUtils";
 import { CityChromeView } from "../../city/ui/CityChromeView";
 import { CityHubView } from "../../city/ui/CityHubView";
@@ -114,6 +116,9 @@ export class HomeView extends BaseView implements IHomeView {
 
     /** 打开主城，订阅英雄经验和公会活动状态，按秒刷新入口倒计时。 */
     onOpen(): void {
+        if (this.city) {
+            return;
+        }
         this.closed = false;
         this.ownListener(GlobalEvent.instance.on(BagEvent.BagUpdate, this, () => {
             if (this.showHeroExperience) {
@@ -177,23 +182,13 @@ export class HomeView extends BaseView implements IHomeView {
             const avatar = this.chrome.avatar;
             if (!avatar) throw new Error("顶栏头像入口未绑定");
             const openProfile = () => { if (this.role) this.actions?.openFeature("role-profile"); };
-            avatar.on(Button.EventType.CLICK, openProfile);
-            this.extraUnbind.push(() => {
-                if (avatar.isValid) {
-                    avatar.off(Button.EventType.CLICK, openProfile);
-                }
-            });
+            this.extraUnbind.push(UIButton.bind(avatar, openProfile));
             const shell = chromeNode.getComponent(CityChromeShell);
             if (shell?.monthCard) shell.monthCard.active = false;
             for (const button of [shell?.btnAddGold, shell?.btnAddGem]) {
                 if (!button) continue;
                 const open = () => this.actions?.openFeature("currency");
-                button.on(Button.EventType.CLICK, open);
-                this.extraUnbind.push(() => {
-                    if (button.isValid) {
-                        button.off(Button.EventType.CLICK, open);
-                    }
-                });
+                this.extraUnbind.push(UIButton.bind(button, open));
             }
             this.paintRole();
             await Promise.all([this.city.whenReady(), this.chrome.whenReady()]);
@@ -313,13 +308,12 @@ export class HomeView extends BaseView implements IHomeView {
             return;
         }
         if (schedule.stage === "IDLE") {
-            chrome.setWorldBossShortcut(true, "已结束");
+            chrome.setWorldBossShortcut(true, GlobalI18n.instance.t("city.ends"));
             return;
         }
-        const time = HomeView.formatActivityTime(schedule.nextStageTime - now);
-        const caption = schedule.stage === "FORECAST" ? time + "后开启"
-            : (schedule.stage === "CHALLENGE" ? "挑战 " : "掠夺 ") + time + "后结束";
-        chrome.setWorldBossShortcut(true, caption);
+        const formatKey = schedule.stage === "FORECAST" ? "city.startIn"
+            : schedule.stage === "CHALLENGE" ? "city.fightEnds" : "city.raidEnds";
+        chrome.setWorldBossShortcut(true, formatKey, schedule.nextStageTime);
     }
 
     /** 主城没有遮挡且会籍有效时订阅公会战赛程，其他时候由玩法窗口自行读取。 */
@@ -346,26 +340,20 @@ export class HomeView extends BaseView implements IHomeView {
             return;
         }
         if (state.matchStatus === "MATCHING") {
-            this.chrome.setGuildWarShortcut(true, "匹配中");
+            this.chrome.setGuildWarShortcut(true, GlobalI18n.instance.t("city.matching"));
         } else if (state.stage === "FIGHTING") {
-            this.chrome.setGuildWarShortcut(true, "公会战");
+            this.chrome.setGuildWarShortcut(true, GlobalI18n.instance.t("42040"));
         } else {
-            const phase = state.stage === "PREPARE" ? "编队" : "调整";
-            this.chrome.setGuildWarShortcut(true, phase + " " + HomeView.formatActivityTime(state.nextStageTime - now));
+            const key = state.stage === "PREPARE" ? "city.formationTime" : "city.adjustTime";
+            this.chrome.setGuildWarShortcut(true, key, state.nextStageTime);
         }
-    }
-
-    /** 将活动剩余秒数显示为两位一组的时、分、秒。 */
-    private static formatActivityTime(seconds: number): string {
-        return [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
-            .map(part => String(part).padStart(2, "0")).join(":");
     }
 
     /** 顶栏按旧界面缩写大额资源；不影响账号／背包中的原始余额。 */
     private paintCurrencies(): void {
         if (this.role && this.chrome) {
             const secondary = this.showHeroExperience ? BagModel.instance.quantity(900101) : this.role.diamonds;
-            this.chrome.setCurrencies(GlobalUiUtils.formatAmount(this.role.gold), GlobalUiUtils.formatAmount(secondary), this.showHeroExperience);
+            this.chrome.setCurrencies(LocalizedNumberUtils.formatCompact(this.role.gold), LocalizedNumberUtils.formatCompact(secondary), this.showHeroExperience);
         }
     }
 

@@ -2,6 +2,7 @@
  * 个人空间显示当前账号资料及已保存的主线英雄，并打开各独立的设置和编辑窗口。
  * 用户操作交给 RoleController，资料与阵容读取各自的唯一快照。调试手势由应用按环境启用。
  */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { RoleProfile } from "../data/AccountModelData";
 import type { RoleProfileOpenArgs } from "../data/AccountViewData";
 import { _decorator, Button, Label, Node, view as ccView } from "cc";
@@ -128,7 +129,7 @@ export class RoleProfileView extends BaseView<RoleProfileOpenArgs> {
             if (hero?.panelStats) {
                 this.openWindow(HeroAttributesView, { heroId: hero.id });
             } else if (hero) {
-                GlobalUI.instance.toast("英雄属性尚未同步");
+                GlobalUI.instance.toast(GlobalI18n.instance.t("account.profile.waitStats"));
             }
         }));
     }
@@ -138,7 +139,7 @@ export class RoleProfileView extends BaseView<RoleProfileOpenArgs> {
         const ui = GlobalUI.instance;
         void ui.openChild(this, view, args).catch(error => {
             if (!GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) {
-                ui.toast("窗口打开失败，请重试");
+                ui.toast(GlobalI18n.instance.t("account.profile.openFailed"));
             }
         });
     }
@@ -175,9 +176,9 @@ export class RoleProfileView extends BaseView<RoleProfileOpenArgs> {
             throw new Error("角色详情资料未绑定");
         }
         this.nickname.string = role.nickname;
-        this.roleId.string = "角色 ID：" + (role.publicId ?? "未同步");
+        this.roleId.string = GlobalI18n.instance.t("account.profile.id", role.publicId ?? GlobalI18n.instance.t("account.profile.unknown"));
         this.level.string = String(role.level);
-        this.guildLabel.string = role.guildName === undefined ? "暂未同步" : role.guildName || "未加入";
+        this.guildLabel.string = role.guildName === undefined ? GlobalI18n.instance.t("account.profile.pending") : role.guildName || GlobalI18n.instance.t("account.profile.noGuild");
         RolePortraitUtils.paint(this.face, this.border, role.basics?.headId, role.basics?.borderId);
     }
 
@@ -191,7 +192,7 @@ export class RoleProfileView extends BaseView<RoleProfileOpenArgs> {
             .filter((hero): hero is OwnedHeroData => !!hero);
         const empty = this.emptyShowcase!;
         empty.node.active = this.showcased.length === 0;
-        empty.string = mainFormation ? "主线阵容尚未上阵英雄" : "等待主线阵容同步";
+        empty.string = mainFormation ? GlobalI18n.instance.t("account.profile.noHeroes") : GlobalI18n.instance.t("account.profile.waitHeroes");
         this.showcaseButtons.forEach((button, index) => {
             const hero = this.showcased[index];
             button.node.active = !!hero;

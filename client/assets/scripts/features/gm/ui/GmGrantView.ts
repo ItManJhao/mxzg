@@ -3,6 +3,9 @@
  * 完整表单由 Prefab 保存，SuperScroll 负责列表复用；关窗只清理展示，资产等待服务端推送。
  * 关闭或重开后忽略旧异步结果，不在 View 中创建实例或写 Model。
  */
+import { EventScope } from "../../../kernel/framework/EventScope";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { UIButton } from "../../../kernel/framework/ui/UIButton";
 import { _decorator, Button, EditBox, Label, Node } from "cc";
 import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
 import { GlobalConfig } from "../../../game/config/GlobalConfig";
@@ -66,31 +69,31 @@ export class GmGrantView extends BaseView<GmGrantArgs> {
     /** true 表示关闭，旧状态和发放结果不再展示。 */
     private closed = true;
     /** 本次打开的事件清理函数。 */
-    private stops: Array<() => void> = [];
+    private readonly bindings = new EventScope("GmGrantView");
 
     /** 初始化固定类别的配置选择，服务端开关查询完成前禁止发放。 */
     onOpen(args: GmGrantArgs): void {
-        this.releaseBindings();
+        this.bindings.clear();
         this.args = args;
         this.closed = false;
-        this.title!.string = args.kind === "hero" ? "英雄 GM" : "道具 GM";
-        this.owner!.string = "当前角色：" + args.nickname + "\n" + args.roleId;
+        this.title!.string = GlobalI18n.instance.t(args.kind === "hero" ? "gm.heroGrant" : "gm.itemGrant");
+        this.owner!.string = GlobalI18n.instance.t("gm.owner", args.nickname) + "\n" + args.roleId;
         this.grantButton!.interactable = false;
-        this.message!.string = "正在检查服务端 GM 开关…";
+        this.message!.string = GlobalI18n.instance.t("gm.checking");
         this.quantity!.string = "1";
         this.search!.string = "";
         this.selected = null;
-        this.selection!.string = (args.kind === "hero" ? "英雄" : "道具") + "：请选择 ▼";
+        this.selection!.string = GlobalI18n.instance.t(args.kind === "hero" ? "gm.selectHero" : "gm.selectItem");
         ViewportLayoutUtils.fitVisibleRoot(this.node);
-        this.bindButton(this.closeButton!, () => this.close());
-        this.bindButton(this.dropdownButton!, () => {
+        this.bindings.add(UIButton.bind(this.closeButton!.node, () => this.close()));
+        this.bindings.add(UIButton.bind(this.dropdownButton!.node, () => {
             this.dropdown!.active = !this.dropdown!.active;
-        });
-        this.bindButton(this.grantButton!, () => void this.grant());
+        }));
+        this.bindings.add(UIButton.bind(this.grantButton!.node, () => void this.grant()));
         const search = () => this.paintOptions();
         const searchNode = this.search!.node;
         searchNode.on(EditBox.EventType.TEXT_CHANGED, search);
-        this.stops.push(() => {
+        this.bindings.add(() => {
             if (searchNode.isValid) {
                 searchNode.off(EditBox.EventType.TEXT_CHANGED, search);
             }
@@ -106,14 +109,14 @@ export class GmGrantView extends BaseView<GmGrantArgs> {
         const db = ProjectConfigStore.instance;
         if (kind === "hero") {
             this.rows = db.getConfig(GlobalConfig.HeroType)
-                .filter(row => typeof row.type === "number" && row.type > 0)
-                .map(row => ({ id: row.type as number, name: String(row.note || row.type) }));
+                .filter(row => row.type > 0)
+                .map(row => ({ id: row.type, name: GlobalI18n.instance.text(row.type) ?? (row.note || String(row.type)) }));
             return;
         }
         this.rows = db.getConfig(GlobalConfig.Item)
-            .filter(row => typeof row.idx === "number" && row.idx > 0)
+            .filter(row => row.idx > 0)
             .map(row => ({
-                id: row.idx as number,
+                id: row.idx,
                 name: db.getConfig(GlobalConfig.Language, row.name ?? "")?.value || String(row.idx),
             }));
     }
@@ -124,12 +127,12 @@ export class GmGrantView extends BaseView<GmGrantArgs> {
             const enabled = await args.controller.enabled();
             if (!this.closed && this.args === args) {
                 this.grantButton!.interactable = enabled;
-                this.message!.string = enabled ? this.instructions() : "服务端 GM 已关闭，当前不能发放。";
+                this.message!.string = enabled ? this.instructions() : GlobalI18n.instance.t("gm.grantsOff");
             }
         } catch (error) {
             if (!this.closed && this.args === args) {
-                this.message!.string = "服务端 GM 状态暂不可用，请重新打开检查。";
-                GlobalUI.instance.toast("GM 状态检查失败：" + GlobalErrorUtils.messageOf(error));
+                this.message!.string = GlobalI18n.instance.t("gm.retryStatus");
+                GlobalUI.instance.toast(GlobalI18n.instance.t("gm.statusFailed", GlobalErrorUtils.messageOf(error)));
             }
         }
     }
@@ -137,8 +140,8 @@ export class GmGrantView extends BaseView<GmGrantArgs> {
     /** 返回固定使用说明，最终类型和数量以服务端真实校验为准。 */
     private instructions(): string {
         return this.args?.kind === "hero"
-            ? "仅用于测试。英雄每次最多 20 个，发放后等待服务端同步。"
-            : "金币、钻石和英雄经验可超过 9999，其余按原上限。";
+            ? GlobalI18n.instance.t("gm.heroLimit")
+            : GlobalI18n.instance.t("gm.itemLimit");
     }
 
     /** 搜索最多展示 100 条配置，列表位置、尺寸和复用完全交给 SuperScroll。 */
@@ -165,54 +168,36 @@ export class GmGrantView extends BaseView<GmGrantArgs> {
         const selected = this.selected;
         const quantity = this.quantity!.string.trim();
         if (!selected || !/^\d+$/.test(quantity)) {
-            GlobalUI.instance.toast("请先选择配置并输入整数数量");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("gm.selectAndEnter"));
             return;
         }
         this.grantButton!.interactable = false;
-        this.message!.string = "正在发放，等待服务端确认…";
+        this.message!.string = GlobalI18n.instance.t("gm.grantPending");
         let allowRetry = true;
         try {
             await args.controller.grant(args.kind, selected.id, Number(quantity));
             if (!this.closed && this.args === args) {
-                GlobalUI.instance.toast("发放成功，资产由服务端同步");
+                GlobalUI.instance.toast(GlobalI18n.instance.t("gm.grantSuccess"));
             }
         } catch (error) {
             allowRetry = (error as { code?: string })?.code !== "GM_DISABLED";
             if (!this.closed && this.args === args) {
-                GlobalUI.instance.toast("发放失败：" + GlobalErrorUtils.messageOf(error));
+                GlobalUI.instance.toast(GlobalI18n.instance.t("gm.grantFailed", GlobalErrorUtils.messageOf(error)));
             }
         } finally {
             if (!this.closed && this.args === args) {
                 this.grantButton!.interactable = allowRetry;
-                this.message!.string = allowRetry ? this.instructions() : "服务端 GM 已关闭，当前不能发放。";
+                this.message!.string = allowRetry ? this.instructions() : GlobalI18n.instance.t("gm.grantsOff");
             }
         }
-    }
-
-    /** 登记本窗按钮和清理，重复打开不叠加监听。 */
-    private bindButton(button: Button, action: () => void): void {
-        const node = button.node;
-        node.on(Button.EventType.CLICK, action);
-        this.stops.push(() => {
-            if (node.isValid) {
-                node.off(Button.EventType.CLICK, action);
-            }
-        });
     }
 
     /** 清理展示，不销毁控制器或未知结果请求。 */
     onClose(): void {
         this.closed = true;
-        this.releaseBindings();
+        this.bindings.clear();
         this.args = undefined;
         this.rows = [];
         this.selected = null;
-    }
-
-    /** 只清理本次登记的监听。 */
-    private releaseBindings(): void {
-        for (const stop of this.stops.splice(0)) {
-            stop();
-        }
     }
 }

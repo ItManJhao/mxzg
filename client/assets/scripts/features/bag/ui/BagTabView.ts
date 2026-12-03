@@ -1,4 +1,6 @@
-/** 背包分类页签：由 BagView 传入选中状态与点击回调，Prefab 保存外观。 */
+/** 背包分类页签：由 BagView 传入标题键与选中状态，Prefab 保存外观。 */
+import { I18nText } from "../../../kernel/framework/ui/I18nText";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { _decorator, Button, Component, Label, Node, Sprite, SpriteFrame } from "cc";
 
 const { ccclass, property } = _decorator;
@@ -25,24 +27,18 @@ export class BagTabView extends Component {
     @property(Node)
     pieceDotAnchor: Node | null = null;
 
-    /** 父页面传入的分类切换回调，setTab 时替换，不发请求。 */
-    private onClick: (() => void) | null = null;
-    /** 节点是否已订阅点击，避免重复注册；随节点生命周期结束。 */
-    private listening = false;
-    /** 当前页签是否选中，由页面刷新时同步。 */
+    /** 页签底图状态，点击与选中事件由父页 UITabGroup 持有。 */
     private selected = false;
 
-    /** 加载时确保点击监听已注册，与 setTab 共用防重复入口。 */
-    onLoad(): void {
-        this.ensureClick();
-    }
-
-    /** 更新标题、回调和选中外观；重复调用不增加监听。 */
-    setTab(text: string, on: boolean, handler: () => void): void {
-        if (this.title) this.title.string = text;
-        this.onClick = handler;
-        this.ensureClick();
-        this.setSelected(on);
+    /** 绑定分类语言键，刷新时由 I18nText 随语言同步。 */
+    public setTitle(key: string): void {
+        if (this.title) {
+            const text = this.title.node.getComponent(I18nText);
+            if (text) {
+                text.langKey = key;
+            }
+            this.title.string = GlobalI18n.instance.t(key);
+        }
     }
 
     /** 同步切换预制体绑定的图片，不在点击页签时发起图片加载。 */
@@ -64,12 +60,4 @@ export class BagTabView extends Component {
         return this.selected;
     }
 
-    /** 每个节点只订阅一次点击，执行最新回调；监听随节点销毁释放。 */
-    private ensureClick(): void {
-        if (this.listening || !this.node) return;
-        this.listening = true;
-        this.node.on(Button.EventType.CLICK, () => {
-            if (this.onClick) this.onClick();
-        });
-    }
 }

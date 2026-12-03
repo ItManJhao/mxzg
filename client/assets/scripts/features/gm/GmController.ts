@@ -2,6 +2,7 @@
  * 开发 GM 请求控制器：收发开关、资产、角色进度和测试时间协议，校验服务端回执。
  * 未确认的发放保留原幂等键；角色和资产由统一推送更新，时间回包直接校准公共时钟。
  */
+import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import type { GmGrant } from "./data/GmControllerData";
 import { RequestIdUtils } from "../../kernel/core/RequestIdUtils";
 import { GlobalClock } from "../../kernel/core/GlobalClock";
@@ -43,17 +44,17 @@ export class GmController {
     /** 发放当前选择，金币、钻石和英雄经验可大额发放。结果不明时要求以原参数重试。 */
     public async grant(kind: GmGrant["kind"], configId: number, quantity: number): Promise<void> {
         if (this.grantRequest.inFlight) {
-            throw new Error("正在发放，请等待");
+            throw new Error(GlobalI18n.instance.t("gm.busy"));
         }
         const largeGrant = kind === "item" && (configId === 900001 || configId === 900002 || configId === 900101);
         const maximum = largeGrant ? 2_147_483_647 : 9999;
         if (!Number.isSafeInteger(configId) || configId <= 0 ||
             !Number.isSafeInteger(quantity) || quantity < 1 || quantity > maximum) {
-            throw new Error("请选择配置并输入 1～" + maximum + " 的整数数量");
+            throw new Error(GlobalI18n.instance.t("gm.invalidQuantity", maximum));
         }
         let attempt = this.grantRequest.pending;
         if (attempt && (attempt.kind !== kind || attempt.configId !== configId || attempt.quantity !== quantity)) {
-            throw new Error("上次发放结果未确认，请用原选择和数量重试");
+            throw new Error(GlobalI18n.instance.t("gm.retrySameGrant"));
         }
         if (!attempt) {
             attempt = {requestId: RequestIdUtils.create(), kind, configId, quantity};
