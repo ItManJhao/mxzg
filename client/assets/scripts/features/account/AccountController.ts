@@ -5,6 +5,7 @@
 import type { ISessionStore } from "./data/AccountControllerData";
 import type { RoleProfile } from "./data/AccountModelData";
 import type { AccountSession, IAccountGateway, LoginResult } from "./data/AccountRuntimeData";
+import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import { GlobalEvent } from "../../kernel/framework/GlobalEvent";
 import type { GameFrame } from "../../game/protocol/GameProtocolCodecUtils";
 import { SessionChanged } from "../../kernel/framework/SessionChanged";
@@ -197,7 +198,7 @@ export class AccountController {
     /** 结束当前被拒连接。顶号可能由另一个页面使用同一有效令牌恢复，不能删除其缓存。 */
     rejectSession(token: string, message: string, code = "UNAUTHENTICATED"): void {
         if (this.session?.accessToken !== token) return;
-        this.invalidate(message, code === "SESSION_REPLACED" ? undefined : token);
+        this.invalidate(GlobalI18n.instance.text("login.failure." + code) ?? message, code === "SESSION_REPLACED" ? undefined : token);
     }
 
     /** 结束本页会话；有明确失效的令牌时，再清除浏览器中的对应记录。 */
@@ -341,10 +342,25 @@ export class AccountController {
             this.api.disconnect?.();
             this.model.replace({
                 busy: false, role: null,
-                error: error instanceof Error ? error.message : "登录失败，请重试"
+                error: this.loginFailure(error)
             });
         }
         return false;
+    }
+
+    /** 登录使用与连接原因匹配的启动文案，语种未就绪时保留既有反馈。 */
+    private loginFailure(error: unknown): string {
+        const i18n = GlobalI18n.instance;
+        if (error instanceof SocketFailure) {
+            const message = i18n.text("login.failure." + error.code);
+            if (message) {
+                return message;
+            }
+            if (error.interrupted) {
+                return i18n.text("login.failure.connection") ?? error.message;
+            }
+        }
+        return error instanceof Error ? error.message : i18n.text("login.failure.generic") ?? "登录失败，请重试";
     }
 
     /** 本地存储不可用时仍保留已接纳的在线状态。 */

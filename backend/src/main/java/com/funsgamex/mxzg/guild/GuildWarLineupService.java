@@ -352,10 +352,10 @@ public class GuildWarLineupService {
         if (server == null) {
             throw conflict("GUILD_WAR_ROUND_CHANGED");
         }
-        long eligibleAt = GuildWarRules.eligibleAt(wars.openedAt(server.id()));
+        long eligibleAt = GuildWarRules.eligibleAt(wars.openedAt(server.id()), clock.zone());
         var key = new RoundKey(server.regionId(), scope.roundStartSeconds());
         var entry = lineups.entry(key, guild.id(), true);
-        var window = GuildWarRules.window(clock.epochSeconds(), eligibleAt);
+        var window = GuildWarRules.window(clock.epochSeconds(), eligibleAt, clock.zone());
         if (window.roundStart() != key.startAt() || entry == null || !"MATCHED".equals(entry.status())) {
             throw conflict("GUILD_WAR_ROUND_CHANGED");
         }
@@ -395,7 +395,7 @@ public class GuildWarLineupService {
 
     /** 拒绝验证或冻结战斗输入过程中已超越原写入阶段的请求。 */
     private void requireSameStage(Access access) {
-        var window = GuildWarRules.window(clock.epochSeconds(), access.eligibleAt());
+        var window = GuildWarRules.window(clock.epochSeconds(), access.eligibleAt(), clock.zone());
         if (window.roundStart() != access.key().startAt() || window.stage() != access.stage()) {
             throw conflict("GUILD_WAR_PHASE");
         }

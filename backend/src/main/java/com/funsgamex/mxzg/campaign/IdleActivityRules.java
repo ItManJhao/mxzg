@@ -39,8 +39,6 @@ public final class IdleActivityRules {
     private static final int RANDOM_FREQUENCY_SECONDS = 60;
     /** 当前已核实VIP13的最大挂机时长为18小时，本类不接受调用方任意放大。 */
     private static final int MAX_HANG_SECONDS = 64_800;
-    /** 新版区服开服自然日统一采用负责人确认的上海时区，不依赖JVM部署默认时区。 */
-    private static final ZoneId SERVER_ZONE = ZoneId.of("Asia/Shanghai");
     /** 旧开服日按固定86400秒相除并向上取整，保留零点整秒属于前日的边界。 */
     private static final long DAY_SECONDS = 86_400;
     /** 活动ID到不可变门槛说明；实际角色资格由调用方使用权威输入判断。 */
@@ -154,20 +152,20 @@ public final class IdleActivityRules {
     }
 
     /**
-     * 按上海开服当天零点计算旧开服日数，保留ceil的零点整秒边界，不改成日期差加1。
+     * 按区服开服当天零点计算旧开服日数，保留 ceil 的零点整秒边界。
      * @param openedAtSeconds 已持久化的真实开服Unix秒，不得将缺失值替换为当前秒
      * @param nowSeconds 本次权威输入统一冻结的服务器Unix秒
      * @return ceil((now－开服日零点)/86400)，允许未来开服返回0或负日数
      * @throws IllegalArgumentException Unix秒为负或超出可表示日期范围时拒绝
      */
-    public static long serverOpenDays(long openedAtSeconds, long nowSeconds) {
+    public static long serverOpenDays(long openedAtSeconds, long nowSeconds, ZoneId zone) {
         if (openedAtSeconds < 0 || nowSeconds < 0) {
             throw new IllegalArgumentException("挂机活动开服时间或当前时间不能为负");
         }
         try {
-            long midnight = Instant.ofEpochSecond(openedAtSeconds).atZone(SERVER_ZONE)
-                    .toLocalDate().atStartOfDay(SERVER_ZONE).toEpochSecond();
-            Instant.ofEpochSecond(nowSeconds).atZone(SERVER_ZONE);
+            long midnight = Instant.ofEpochSecond(openedAtSeconds).atZone(zone)
+                    .toLocalDate().atStartOfDay(zone).toEpochSecond();
+            Instant.ofEpochSecond(nowSeconds).atZone(zone);
             return Math.ceilDiv(Math.subtractExact(nowSeconds, midnight), DAY_SECONDS);
         } catch (DateTimeException | ArithmeticException error) {
             throw new IllegalArgumentException("挂机活动开服时间或当前时间超出有效范围", error);

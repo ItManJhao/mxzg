@@ -2,6 +2,8 @@
 import type { GameServer } from "../data/AccountControllerData";
 import { _decorator, Button, Component, Label, Node, UITransform } from "cc";
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { GameLocalizedLabels } from "../../../game/config/GameLocalizedLabels";
 const { ccclass, property } = _decorator;
 @ccclass("ServerCellView")
 export class ServerCellView extends Component {
@@ -29,7 +31,10 @@ export class ServerCellView extends Component {
         if (server.enabled) {
             return server.name;
         }
-        return server.name + (server.checking ? "（检测中）" : "（维护）");
+        const i18n = GlobalI18n.instance;
+        const suffix = server.checking ? i18n.text("login.server.detecting") ?? "（检测中）"
+            : i18n.text("login.server.maintenance") ?? "（维护）";
+        return server.name + suffix;
     }
 
     /** 绘制区域或服务器；区域始终可以切换，检测中或维护的服务器禁用选择按钮。 */
@@ -39,6 +44,7 @@ export class ServerCellView extends Component {
         }
         this.button.interactable = region || server.enabled;
         this.caption.string = region ? server.regionName : ServerCellView.displayName(server);
+        GameLocalizedLabels.font(this.caption);
         this.caption.fontSize = 24;
         this.caption.lineHeight = 30;
         this.caption.node.setScale(1, 1, 1);

@@ -5,6 +5,8 @@
  */
 package com.funsgamex.mxzg.campaign;
 
+import com.funsgamex.mxzg.time.GameClock;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,17 +37,20 @@ public class IdleActivityMaintenanceService {
      * @param fingerprint 同版本内容校验摘要，版本0为空
      * @param configJson 已验证的规范兑换配置，版本0为空；不是角色兑换进度
      */
+    private final GameClock clock;
+
     private record PublicationState(long version, String fingerprint, String configJson) {}
 
     /** 注入唯一持久连接、只读映射及两类纯规则，不装配资产和角色活动服务。 */
     public IdleActivityMaintenanceService(JdbcTemplate jdbc, IdleActivityService reader,
                                            IdleActivityControlRules schedules, IdleActivityRules drops,
-                                           ObjectMapper json) {
+                                           ObjectMapper json, GameClock clock) {
         this.jdbc = jdbc;
         this.reader = reader;
         this.schedules = schedules;
         this.drops = drops;
         this.json = json;
+        this.clock = clock;
     }
 
     /**
@@ -83,7 +88,7 @@ public class IdleActivityMaintenanceService {
         if (openedAt.isEmpty()) {
             throw new IllegalStateException("活动发布缺少真实开服时间");
         }
-        if (IdleActivityPublicationUtils.publicationOpenDay(publication.startSeconds(), openedAt.getAsLong()) > 99_999) {
+        if (IdleActivityPublicationUtils.publicationOpenDay(publication.startSeconds(), openedAt.getAsLong(), clock.zone()) > 99_999) {
             throw new IllegalArgumentException("044发布日期不在旧兑换配置的开服日范围内");
         }
         var current = reader.current(serverId);
@@ -179,7 +184,7 @@ public class IdleActivityMaintenanceService {
                         + "VALUES (?,44,0,1)", serverId);
                 nextStarts.put(44, OptionalLong.empty());
             } else {
-                var timing = schedules.initial(activityId, openedAtSeconds);
+                var timing = schedules.initial(activityId, openedAtSeconds, clock.zone());
                 drops.selectedDrop(activityId, timing.period().turns());
                 insertPeriod(serverId, activityId, timing);
                 nextStarts.put(activityId, OptionalLong.of(timing.nextStartSeconds()));

@@ -4,19 +4,17 @@ export class ConfigTextUtils {
     private constructor() {}
 
     /**
-     * 按顺序填入 %s、%d 和 VIP 小时使用的 %g；%% 显示一个百分号，不占参数。
-     * 参数保持原样，故名称中的百分号和替换符都作为文字。缺参时保留原占位，多余参数忽略。
+     * %s、%d、%g 按顺序取参，[1] 等按位置取参；%% 输出百分号。
+     * 缺参保留占位，参数原文不会再参与替换。
      */
     public static format(template: string, ...values: (string | number)[]): string {
         let index = 0;
-        return template.replace(/%[%sdg]/g, token => {
+        return template.replace(/%[%sdg]|\[([1-9]\d*)\]/g, (token, position?: string) => {
             if (token === "%%") {
                 return "%";
             }
-            if (index >= values.length) {
-                return token;
-            }
-            return String(values[index++]);
+            const value = values[position === undefined ? index++ : Number(position) - 1];
+            return value === undefined ? token : String(value);
         });
     }
 }

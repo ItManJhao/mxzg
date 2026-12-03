@@ -90,6 +90,11 @@ def check_table_reads(text: str) -> set[str]:
     return names
 
 
+def is_language_artifact(name: str) -> bool:
+    """区分独立语种产物与继续供后端读取的共享源表。"""
+    return name == "lang-manifest" or re.fullmatch(r"lang-boot-[A-Za-z0-9-]+", name) is not None
+
+
 def current_client_tables() -> dict[str, list[str]]:
     """从schema、客户端读取、后端实际打包依赖及现用检查求共享导出范围，不另建模块清单。"""
     tables: dict[str, list[str]] = {}
@@ -98,6 +103,8 @@ def current_client_tables() -> dict[str, list[str]]:
         """登记明确表路径及审计来源，拒绝目录穿越和空路径。"""
         if not re.fullmatch(r"[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*", name):
             raise ValueError("非法客户端配置路径：" + name)
+        if is_language_artifact(name):
+            return
         tables.setdefault(name, []).append(reason)
 
     schema = json.loads((ROOT / "config/client-schema.json").read_text(encoding="utf-8-sig"))
@@ -163,7 +170,9 @@ def hero_config_projections():
 def validate_current_scope(out: Path) -> dict[str, int]:
     """检查闭包内每张表的实际数据容器，返回主数据条数，缺表、多表或空容器均报告表名。"""
     expected = current_client_tables()
-    actual = {file.relative_to(out).as_posix()[:-5] for file in out.rglob("*.json")}
+    # 独立语种产物由打包器验证，不能当作共享配置表或由表导出工具覆盖。
+    actual = {name for file in out.rglob("*.json")
+              if not is_language_artifact(name := file.relative_to(out).as_posix()[:-5])}
     missing, extra = set(expected) - actual, actual - set(expected)
     if missing or extra:
         raise ValueError("客户端配置范围不符；缺失=" + repr(sorted(missing)) + "；多余=" + repr(sorted(extra)))
@@ -317,8 +326,28 @@ def refresh_config_package(out: Path) -> None:
     subprocess.run(
         ["node", str(ROOT / "tools/generate_config_package.cjs"), "--write"],
         cwd=ROOT,
+        env={**os.environ, "MXZG_PYTHON": sys.executable},
         check=True,
     )
+
+
+def language_projection(src: Path) -> None:
+    """从工作簿读取明确开启的语言列，不改变后端的简中共享源表。"""
+    config = json.loads((ROOT / "config/i18n/locales.json").read_text(encoding="utf-8-sig"))
+    columns = [spec["column"] for spec in config["locales"]]
+    values = loose_rows(src / "language.xlsx", "language")
+    rows = []
+    keys = set()
+    for row in values:
+        key = row.get("key")
+        # 正式列的表尾控制行可用 # 或 999999999，均不是运行时语种键。
+        if key is None or str(key) in ("#", "999999999"):
+            continue
+        if str(key) in keys:
+            raise ValueError("语言工作簿包含重复文本键：" + str(key))
+        keys.add(str(key))
+        rows.append([key, *[row.get(column) for column in columns]])
+    sys.stdout.buffer.write(json.dumps(rows, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
 
 
 def main() -> int:
@@ -329,9 +358,13 @@ def main() -> int:
     parser.add_argument("--all", action="store_true", help="全量旧表离线归档，只能输出到assets之外")
     parser.add_argument("--check-scope", action="store_true", help="只核对当前配置闭包，不导出或删除")
     parser.add_argument("--list", action="store_true", help="列出当前配置闭包与源码读取证据，不写文件")
+    parser.add_argument("--language-projection", action="store_true", help="输出发布语种的工作簿投影供 ZIP 生成器读取")
     args = parser.parse_args()
     src = Path(args.src)
     out = Path(args.out)
+    if args.language_projection:
+        language_projection(src)
+        return 0
     require_output_mode(out, args.all)
     if args.list:
         print(json.dumps(current_client_tables(), ensure_ascii=False, indent=2))

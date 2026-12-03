@@ -12,6 +12,8 @@ const output = resolve(root, "client/temp/project-checks");
 const suites = [
   ["device-preferences", "ts", "client/tools/device-preferences-check.ts"],
   ["config-text", "ts", "client/tools/config-text-check.ts"],
+  ["i18n", "ts", "client/tools/i18n-check.ts"],
+  ["i18n-gate", "node", "tools/check_i18n.cjs"],
   ["gm", "ts", "client/tools/gm-check.ts"],
   ["skill-audit-view", "ts", "client/tools/skill-audit-view-check.ts"],
   ["skill-replay-server", "node", "tools/test_skill_replay_server.cjs"],

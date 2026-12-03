@@ -29,7 +29,6 @@ import com.funsgamex.mxzg.role.RoleRepository;
 import com.funsgamex.mxzg.time.GameClock;
 import com.google.protobuf.InvalidProtocolBufferException;
 import java.time.Instant;
-import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -45,8 +44,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class GuildDungeonService {
-    /** 自然日使用游戏统一时区，计算下一次恢复免费次数的时间。 */
-    private static final ZoneId GAME_ZONE = ZoneId.of("Asia/Shanghai");
     /** 普通独立阵容可参与实际战斗的最后一个位置。 */
     private static final int LAST_BATTLE_POSITION = 8;
     /** 主窗口展示的相邻首领数量，序号跟随当前公会进度。 */
@@ -519,10 +516,10 @@ public class GuildDungeonService {
         }
     }
 
-    /** 返回这次业务秒所属上海自然日的下一个零点。 */
-    private static long resetAt(long now) {
-        return Instant.ofEpochSecond(now).atZone(GAME_ZONE).toLocalDate().plusDays(1)
-                .atStartOfDay(GAME_ZONE).toEpochSecond();
+    /** 返回这次业务秒所属区服自然日的下一个零点。 */
+    private long resetAt(long now) {
+        return Instant.ofEpochSecond(now).atZone(clock.zone()).toLocalDate().plusDays(1)
+                .atStartOfDay(clock.zone()).toEpochSecond();
     }
 
     /** 请求字段或保存草稿不合法。 */

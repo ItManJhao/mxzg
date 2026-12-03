@@ -63,7 +63,7 @@ class AssetSyncTransactionTest {
             notifications.add(changed.roleId());
             listener.accept(changed);
         });
-        timed = new TimedInventoryService(jdbc, sync, new TimedItemRules(new ObjectMapper()));
+        timed = new TimedInventoryService(jdbc, sync, new TimedItemRules(new ObjectMapper()), new com.funsgamex.mxzg.time.GameClock("Asia/Shanghai"));
     }
 
     /** 关闭唯一内存库，同时核对同步资源没有残留在测试线程。 */

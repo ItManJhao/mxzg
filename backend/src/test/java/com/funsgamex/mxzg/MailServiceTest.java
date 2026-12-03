@@ -102,6 +102,35 @@ class MailServiceTest {
         assertTrue(change(recipient, Action.DELETE_READ, null).state().entries().isEmpty());
     }
 
+    /** V99 投递留住原文，同时回传模板参数和真实一次性附件。 */
+    @Test
+    void templateKeepsFallbackAndCoexistsWithHistoricalText() {
+        String recipient = role();
+        String other = role();
+        String legacy = mail.deliver(recipient, "维护通知", "原始纯文本", List.of());
+        var parameters = new java.util.ArrayList<>(List.of("7"));
+        String template = mail.deliverTemplateMail(recipient, 72014, 75618, parameters, "首通奖励（第7关）",
+                "第7关通过奖励", List.of(new Reward(900001, 30)));
+        parameters.set(0, "8");
+        assertEquals(72014, mail.list(recipient).entries().stream()
+                .filter(entry -> entry.id().equals(template)).findFirst().orElseThrow().titleLangId());
+        var opened = change(recipient, Action.OPEN, template).detail();
+        assertEquals(75618, opened.contentLangId());
+        assertEquals("第7关通过奖励", opened.content());
+        assertEquals(List.of("7"), opened.templateParams());
+        assertEquals(List.of(new Reward(900001, 30)), opened.attachments());
+        var historical = change(recipient, Action.OPEN, legacy).detail();
+        assertEquals("原始纯文本", historical.content());
+        assertNull(historical.contentLangId());
+        assertTrue(historical.templateParams().isEmpty());
+        reject("MAIL_NOT_FOUND", () -> change(other, Action.OPEN, template));
+        var request = new Command(id(), Action.CLAIM, template);
+        assertEquals(mail.change(recipient, request).notice(), mail.change(recipient, request).notice());
+        assertEquals(30, gold(recipient));
+        assertThrows(IllegalArgumentException.class, () -> mail.deliverTemplateMail(recipient, 0, 75618,
+                List.of("7"), "验证", "验证", List.of()));
+    }
+
     /** 七天内可以再次阅读已领邮件，超过期限只保留未领取的实际附件。 */
     @Test
     void retainsUnclaimedAttachmentsPastTheCleanupPeriod() {

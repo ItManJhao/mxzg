@@ -1,0 +1,39 @@
+{
+  "format": 1,
+  "fallback": ["en", "zh-Hans"],
+  "v2SourceDirectories": [],
+  "locales": [
+    {
+      "locale": "zh-Hans",
+      "languageId": 1,
+      "column": "value",
+      "label": "简体中文",
+      "aliases": ["zh", "zh-CN", "zh-SG"],
+      "font": { "useSystemFont": false }
+    },
+    {
+      "locale": "zh-Hant",
+      "languageId": 2,
+      "column": "cn_trad",
+      "label": "繁體中文",
+      "aliases": ["zh-TW", "zh-HK", "zh-MO"],
+      "font": { "useSystemFont": true }
+    },
+    {
+      "locale": "en",
+      "languageId": 4,
+      "column": "en",
+      "label": "English",
+      "aliases": [],
+      "font": { "useSystemFont": true }
+    },
+    {
+      "locale": "ja",
+      "languageId": 5,
+      "column": "jpn",
+      "label": "日本語",
+      "aliases": [],
+      "font": { "useSystemFont": true }
+    }
+  ]
+}

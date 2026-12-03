@@ -39,11 +39,11 @@ class InventoryIdentityTest {
         tx.executeWithoutResult(status->{roles.lock(role);timed.grantOne(role,902025,now-86400);timed.grantOne(role,902025,now);});
         var all=tx.execute(status->{roles.lock(role);return timed.current(role,now);});
         assertEquals(2,all.items().size());assertNotEquals(all.items().get(0).instanceId(),all.items().get(1).instanceId());
-        long end=TimedInventoryService.expiration(now,1);
+        long end=timed.expiration(now,1);
         assertEquals(Instant.parse("2030-01-02T15:59:59Z").getEpochSecond(),end);
-        tx.executeWithoutResult(status->{roles.lock(role);assertEquals(1,timed.current(role,TimedInventoryService.expiration(now-86400,7)).items().size());status.setRollbackOnly();});
+        tx.executeWithoutResult(status->{roles.lock(role);assertEquals(1,timed.current(role,timed.expiration(now-86400,7)).items().size());status.setRollbackOnly();});
         assertEquals(Integer.valueOf(2),tx.<Integer>execute(status->{roles.lock(role);return timed.current(role,now).items().size();}));
-        assertEquals(Integer.valueOf(1),tx.<Integer>execute(status->{roles.lock(role);return timed.current(role,TimedInventoryService.expiration(now-86400,7)).items().size();}));
+        assertEquals(Integer.valueOf(1),tx.<Integer>execute(status->{roles.lock(role);return timed.current(role,timed.expiration(now-86400,7)).items().size();}));
         assertThrows(IllegalStateException.class,()->timed.grantOne(role,902025,now-86400));
         var state=snapshots.snapshot("Bearer "+player.session().accessToken());assertEquals(id,state.inventory().getFirst().instanceId());
         var other=login.login("id_"+UUID.randomUUID().toString().substring(0,12));

@@ -430,13 +430,13 @@ public class GameSocketHandler extends BinaryWebSocketHandler implements SubProt
         }).map(Map.Entry::getKey).collect(Collectors.toUnmodifiableSet());
     }
 
-    /** 验证统一信封及关联标识；模块名与动作名各段可以带连字符，按登记的全名分派。 */
+    /** 验证统一信封及关联标识；协议名分段使用小写开头的驼峰或连字符，按登记的全名分派。 */
     private static void validateEnvelope(JsonNode request) {
         fields(request, Set.of("version", "kind", "name", "id", "body", "connectionId"));
         if (!request.path("version").isIntegralNumber() || !request.path("version").asString().equals("1")) throw rejected("UNSUPPORTED_VERSION");
         if (!request.path("kind").isString() || !request.path("kind").asString().equals("request")) throw rejected("INVALID_MESSAGE");
         text(request, "id", UUID_PATTERN);
-        text(request, "name", "[a-z]+(?:-[a-z]+)?(?:\\.[a-z]+(?:-[a-z]+)?){1,3}");
+        text(request, "name", "[a-z][a-zA-Z]*(?:-[a-z]+)?(?:\\.[a-z][a-zA-Z]*(?:-[a-z]+)?){1,3}");
         if (!request.path("body").isObject()) throw rejected("INVALID_MESSAGE");
     }
 

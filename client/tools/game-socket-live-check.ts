@@ -901,12 +901,74 @@ async function checkBlessingPool(client: ReturnType<typeof fixture>, account: st
     console.log("PASS real TS blessing pool: 7 protocols, 6 persisted replays, snapshots and balances");
 }
 
+/** 验证角色语言持久化、模板与纯文本邮件格式、真实附件及幂等重放。 */
+async function checkInternationalization(client: ReturnType<typeof fixture>, account: string): Promise<void> {
+    const { service, socket, operations, model } = client;
+    const request = async <T>(name: AuthenticatedGameProtocol, body: Record<string, unknown> = {}) =>
+        (await operations.request(name, body)).body as T;
+    const role = () => client.account.snapshot.role!;
+    type Entry = { id: string; title: string; titleLangId?: number; templateParams: string[]; claimed: boolean; hasAttachments: boolean };
+    type Mailbox = { entries: Entry[] };
+    type Detail = { id: string; content: string; contentLangId?: number; templateParams: string[];
+        attachments: { itemId: number; quantity: number }[] };
+    type MailReceipt = { state: Mailbox; detail?: Detail; notice?: RewardNotice };
+    const entries = async () => (await request<Mailbox>(Protocol.MAIL_LIST)).entries;
+    const open = (mailId: string) => request<MailReceipt>(Protocol.MAIL_CHANGE, { requestId: randomUUID(), action: "OPEN", mailId });
+
+    assert(await service.login(account, "local-1"), client.account.snapshot.error);
+    const roleId = role().id;
+    for (const languageId of [4, 5, 2, 1, 5]) {
+        assert.deepEqual(await request(Protocol.ROLE_SET_LANGUAGE, { languageId }), { roleId, languageId });
+        await until(() => role().basics?.language === languageId);
+    }
+    await assert.rejects(request(Protocol.ROLE_SET_LANGUAGE, { languageId: 3 }), { code: "ROLE_LANGUAGE_UNSUPPORTED" });
+    service.logout();
+    assert(await service.login(account, "local-1"), client.account.snapshot.error);
+    assert.equal(role().basics?.language, 5);
+
+    const mailbox = await entries();
+    const template = mailbox.find(entry => entry.titleLangId === 72014)!;
+    const legacy = mailbox.find(entry => entry.title === "验收纯文本邮件")!;
+    assert.deepEqual(template.templateParams, ["7"]);
+    assert.equal(template.claimed, false);
+    assert.equal(template.hasAttachments, true);
+    assert.equal(legacy.titleLangId, undefined);
+    assert.deepEqual(legacy.templateParams, []);
+    const detail = (await open(template.id)).detail!;
+    assert.equal(detail.contentLangId, 75618);
+    assert.deepEqual(detail.templateParams, ["7"]);
+    assert.deepEqual(detail.attachments, [{ itemId: 900102, quantity: 5 }]);
+    const original = (await open(legacy.id)).detail!;
+    assert.equal(original.content, "这是一封保留原文的历史邮件。");
+    assert.equal(original.contentLangId, undefined);
+    assert.deepEqual(original.templateParams, []);
+
+    const before = model.quantity(900102);
+    const claim = { requestId: randomUUID(), action: "CLAIM", mailId: template.id };
+    const result = await request<MailReceipt>(Protocol.MAIL_CHANGE, claim);
+    assert.equal(result.state.entries.find(entry => entry.id === template.id)?.claimed, true);
+    assert.equal(result.notice?.items.find(item => item.itemId === 900102)?.credited, 5);
+    await until(() => model.quantity(900102) === before + 5);
+    assert.equal(socket.latestState?.name, Protocol.STATE_CHANGED);
+    service.logout();
+    assert(await service.login(account, "local-1"), client.account.snapshot.error);
+    assert.deepEqual(await request(Protocol.MAIL_CHANGE, claim), result);
+    assert.equal(model.quantity(900102), before + 5);
+    console.log("PASS real TS v2 i18n: language persistence, localized mail, legacy mail, asset snapshot and replay");
+}
+
 /** 登录首包、断线、顶号、换服、命名、赠礼、市场及首战成长均使用独立测试账号。 */
 async function main(){
- const [port,run,fixtureAccount]=process.argv.slice(2);assert(/^\d{4,5}$/.test(port)&&![18080,18081,3306].includes(Number(port)));assert(/^[0-9a-f-]{36}$/.test(run));assert(/^(?:market|gold_dungeon(?:_progress)?|experience_dungeon|altar|blessing)_[0-9a-f]{8}$/.test(fixtureAccount));
+ const [port,run,fixtureAccount]=process.argv.slice(2);assert(/^\d{4,5}$/.test(port)&&![18080,18081,18083,3306].includes(Number(port)));assert(/^[0-9a-f-]{36}$/.test(run));assert(/^(?:market|gold_dungeon(?:_progress)?|experience_dungeon|altar|blessing|i18n)_[0-9a-f]{8}$/.test(fixtureAccount));
  // 测试身份探针不是游戏业务接口，只有测试上下文存在。
  const identity=await(await fetch("http://127.0.0.1:"+port+"/api/v1/socket-test-identity")).json() as any;
  assert.equal(identity.kind,"mxzg-owned-socket-it");assert.equal(identity.run,run);
+ if (fixtureAccount.startsWith("i18n_")) {
+  const client = fixture(port);
+  try { await checkInternationalization(client, fixtureAccount); }
+  finally { client.stop(); }
+  return;
+ }
  if (fixtureAccount.startsWith("blessing_")) {
   const client = fixture(port);
   try { await checkBlessingPool(client, fixtureAccount); }

@@ -122,6 +122,7 @@ public final class IdleRewardUtils {
         }
         var activityInput = input.activities();
         if (activityInput == null || activityInput.openedAtSeconds() == null || activityInput.openDays() == null
+                || activityInput.zone() == null
                 || activityInput.entries().size() != ACTIVITY_IDS.size()
                 || (activityInput.openDays().isPresent() && activityInput.openedAtSeconds().isEmpty())
                 || (activityInput.openedAtSeconds().isPresent() && activityInput.openedAtSeconds().getAsLong() < 0)) {
@@ -129,7 +130,7 @@ public final class IdleRewardUtils {
         }
         if (activityInput.openDays().isPresent()
                 && activityInput.openDays().getAsLong() != IdleActivityRules.serverOpenDays(
-                        activityInput.openedAtSeconds().orElseThrow(), input.serverTimeSeconds())) {
+                        activityInput.openedAtSeconds().orElseThrow(), input.serverTimeSeconds(), activityInput.zone())) {
             throw new IllegalArgumentException("挂机活动日数与冻结开服时间不一致");
         }
         for (int index = 0; index < ACTIVITY_IDS.size(); index++) {

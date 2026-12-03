@@ -11,7 +11,6 @@ import com.funsgamex.mxzg.role.RoleProfile;
 import com.funsgamex.mxzg.role.RoleRepository;
 import com.funsgamex.mxzg.time.GameClock;
 import java.time.Instant;
-import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -28,8 +27,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class FriendService {
-    /** 新版统一自然日时区。 */
-    private static final ZoneId SHANGHAI = ZoneId.of("Asia/Shanghai");
     /** 搜索最多展示五十个同服角色，推荐的配置上限更小。 */
     private static final int SEARCH_LIMIT = 50;
 
@@ -42,7 +39,7 @@ public class FriendService {
             return this == SEND_ALL || this == CLAIM_ALL;
         }
 
-        /** 赠送和领取必须校验用户看到的上海自然日期次。 */
+        /** 赠送和领取必须校验用户看到的区服自然日期次。 */
         private boolean requiresDay() {
             return this == SEND || this == SEND_ALL || this == CLAIM || this == CLAIM_ALL;
         }
@@ -358,9 +355,9 @@ public class FriendService {
         return amount == 0 ? List.of() : items.stream().map(item -> new Reward(item.itemId(), Math.multiplyExact(item.quantity(), amount))).toList();
     }
 
-    /** 返回当前上海自然日的次日零点 Unix 秒。 */
-    private static long resetAt(long now) {
-        return Instant.ofEpochSecond(now).atZone(SHANGHAI).toLocalDate().plusDays(1).atStartOfDay(SHANGHAI).toEpochSecond();
+    /** 返回当前区服自然日的次日零点 Unix 秒。 */
+    private long resetAt(long now) {
+        return Instant.ofEpochSecond(now).atZone(clock.zone()).toLocalDate().plusDays(1).atStartOfDay(clock.zone()).toEpochSecond();
     }
 
     /** 通过通信层交付可识别的业务拒绝码。 */

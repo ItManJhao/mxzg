@@ -21,7 +21,6 @@ import com.funsgamex.mxzg.reward.RewardReceiptPayloads;
 import com.funsgamex.mxzg.role.RoleRepository;
 import com.funsgamex.mxzg.time.GameClock;
 import java.time.Instant;
-import java.time.ZoneId;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -37,8 +36,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class GuildWarRewardService {
-    /** 原自然日零点使用项目约定的上海时区。 */
-    private static final ZoneId ZONE = ZoneId.of("Asia/Shanghai");
 
     /** 战斗侧只在真实赛果确定时发出，名单为所有已正式提交阵容的角色。 */
     record SettledSide(RoundKey key, String guildId, String opponentGuildId, boolean won,
@@ -136,8 +133,8 @@ public class GuildWarRewardService {
         }
         var tier = rules.outcome(outcome);
         var items = payloads.freeze(tier.rewards());
-        long expiresAt = Instant.ofEpochSecond(result.settledAtSeconds()).atZone(ZONE)
-                .toLocalDate().plusDays(1).atStartOfDay(ZONE).toEpochSecond();
+        long expiresAt = Instant.ofEpochSecond(result.settledAtSeconds()).atZone(clock.zone())
+                .toLocalDate().plusDays(1).atStartOfDay(clock.zone()).toEpochSecond();
         rewards.insertSide(new Side(key, outcome, result.settledAtSeconds(), expiresAt, enrolled.size(),
             tier.title(), tier.content(), items.json(), items.hash()), members, enrolled);
         if (!members.isEmpty()) {

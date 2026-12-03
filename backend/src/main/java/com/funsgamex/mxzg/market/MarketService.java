@@ -13,7 +13,6 @@ import com.funsgamex.mxzg.reward.RewardReceiptPayloads;
 import com.funsgamex.mxzg.role.RoleRepository;
 import com.funsgamex.mxzg.time.GameClock;
 import java.time.Instant;
-import java.time.ZoneId;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
@@ -26,8 +25,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class MarketService {
-    /** 每日付费次数以项目区服统一时区的零点为界。 */
-    private static final ZoneId SERVER_ZONE = ZoneId.of("Asia/Shanghai");
     /** 紫色、金色精灵的真实实例规则和详情尚未恢复，只展示原商品。 */
     private static final List<Integer> PENDING_REWARDS = List.of(2_000_003, 2_000_004);
     /** 原任务配置用于区分市场购买与其他商店的类型编号。 */
@@ -198,7 +195,7 @@ public class MarketService {
         return access;
     }
 
-    /** 仅第一次抽样初始化。之后补免费库存及上海零点的付费计数，不改变原货架或商品限购。 */
+    /** 仅第一次抽样初始化。之后补免费库存及区服零点的付费计数，不改变原货架或商品限购。 */
     private MarketRepository.Stock current(String roleId, int level, long now) {
         var config = rules.config();
         var stock = market.stock(roleId);
@@ -229,10 +226,10 @@ public class MarketService {
         return updated;
     }
 
-    /** 计算下一次上海零点的 Unix 秒，与免费补充时钟互相独立。 */
-    private static long paidResetAfter(long now) {
-        return Instant.ofEpochSecond(now).atZone(SERVER_ZONE).toLocalDate().plusDays(1)
-                .atStartOfDay(SERVER_ZONE).toEpochSecond();
+    /** 计算下一次区服零点的 Unix 秒，与免费补充时钟互相独立。 */
+    private long paidResetAfter(long now) {
+        return Instant.ofEpochSecond(now).atZone(clock.zone()).toLocalDate().plusDays(1)
+                .atStartOfDay(clock.zone()).toEpochSecond();
     }
 
     /** 返回商品及其当前限购进度，未接通的精灵仍保留实际位置、权重和价格。 */

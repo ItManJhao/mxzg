@@ -18,7 +18,8 @@ public final class RoleSocketHandler implements GameMessageHandler {
     private static final Set<String> PROTOCOLS = Set.of(
             "role.name.random", "role.name.set", "role.image.list", "role.image.change",
             "role.titles.list", "role.name.rename", "role.decorations.list", "role.head.change",
-            "role.border.change", "role.border.activate", "role.peerage.display", "role.welcome.claim");
+            "role.border.change", "role.border.activate", "role.peerage.display", "role.welcome.claim",
+            "role.setLanguage");
 
     private final RoleService roles;
     private final RoleProfileService profiles;
@@ -48,6 +49,14 @@ public final class RoleSocketHandler implements GameMessageHandler {
                 fields(body, Set.of("nickname"));
                 roles.setName(context.token(), body.path("nickname").asString());
                 yield Map.of();
+            }
+            case "role.setLanguage" -> {
+                fields(body, Set.of("languageId"));
+                var language = body.path("languageId");
+                if (!language.isIntegralNumber() || !language.canConvertToInt()) {
+                    throw rejected("ROLE_LANGUAGE_UNSUPPORTED");
+                }
+                yield roles.setLanguage(context.token(), language.asInt());
             }
             case "role.image.list", "role.image.change", "role.titles.list", "role.name.rename" ->
                     personalSpace(context, body, protocol);

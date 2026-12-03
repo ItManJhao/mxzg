@@ -10,13 +10,12 @@ import { CONFIG_SCHEMA, ConfigName, GlobalConfig } from "../assets/scripts/game/
 import { ConfigPackageCancelled } from "../assets/scripts/kernel/config/ConfigPackageUtils";
 import { ProjectConfigStore, projectConfigPackage } from "../assets/scripts/game/config/ProjectConfigStore";
 import { ConfigUnavailable, ConfigVersionSuperseded } from "../assets/scripts/kernel/config/GlobalConfigStore";
-import { LOADING_PLAN } from "../assets/scripts/game/app/LoadingPlan";
 
 /** 逻辑包名定位唯一源目录，避免工具维护第二份物理路径清单。 */
 const { bundleRoot, resolveBundleFile } = require(process.cwd() + "/tools/bundle-paths.cjs");
 
 /** 启动表只从唯一阶段计划派生，夹具不再维护独立表名清单。 */
-const startupNames = LOADING_PLAN.login.flatMap(target => "config" in target ? [target.config] : []);
+const startupNames = [GlobalConfig.Language, GlobalConfig.LoadingTips];
 
 /** 模拟已校验 manifest 交付的启动路径，由同一启动计划生成。 */
 const startupPaths = startupNames.map(name => CONFIG_SCHEMA[name].path);
@@ -247,26 +246,23 @@ function readSourceFiles(): Record<string, unknown> {
 /** 核对真实源集合、启动计划与实际ZIP一致，再安装解码结果检查唯一仓库及深冻结。 */
 async function checkCurrentSourcePackage(): Promise<{ packed: number; startup: number }> {
     const source = readSourceFiles();
-    const sourcePaths = Object.keys(source).sort();
-    assert(startupPaths.length > 0, "启动配置必须来自真实LoadingPlan.login");
-    assert.equal(new Set(startupPaths).size, startupPaths.length, "启动路径不能重复");
-    assert(startupPaths.every(path => sourcePaths.includes(path)), "启动表必须存在于真实源目录");
-    const startupSet = new Set<string>(startupPaths);
-    const expectedPackagePaths = sourcePaths.filter(path => !startupSet.has(path));
+    const expectedPackagePaths = Object.keys(source).filter(path => !/^config\/(?:language$|loadingtips$|lang-)/.test(path)).sort();
     assert(expectedPackagePaths.length > 0, "真实源目录必须包含游戏配置，不能用微型空包替代");
     const bytes = Uint8Array.from(readFileSync(resolveBundleFile("config/game-config.bin")));
     const decoded = await projectConfigPackage.decode(bytes, path => source[path] === undefined
         ? undefined : projectConfigPackage.sourceChecksum(source[path]));
-    assert.deepEqual([...decoded.startupPaths].sort(), [...startupPaths].sort(),
-        "实际ZIP启动集合必须与唯一加载计划一致");
+    assert.deepEqual(decoded.startupPaths, [], "真实通用配置包不依赖独立语言资源");
     assert.deepEqual(Object.keys(decoded.files).sort(), expectedPackagePaths,
         "实际ZIP必须覆盖真实源目录的全部非启动表，小包夹具不能代替真实产物");
     for (const path of expectedPackagePaths) {
         assert.deepEqual(decoded.files[path], source[path], path + " 必须与真实源JSON一致");
     }
     const store = new ProjectConfigStore(async path => source[path]);
-    await store.prepare(startupNames);
-    const packageFiles = decoded.files;
+    const packageFiles = {
+        ...decoded.files,
+        "config/language": source["config/language"],
+        "config/loadingtips": source["config/loadingtips"],
+    };
     await store.installPackage(decoded.version, packageFiles, decoded.startupPaths);
     assert.equal(store.getPackageVersion(), decoded.version);
     for (const name of Object.keys(CONFIG_SCHEMA) as ConfigName[]) {
@@ -280,7 +276,7 @@ async function checkCurrentSourcePackage(): Promise<{ packed: number; startup: n
     assert(store.getConfig(GlobalConfig.HeroType).length > 0);
     assert.equal(store.requireConfig(GlobalConfig.Language, 11).value, "确 定");
     assert(Object.isFrozen(store.requireConfig(GlobalConfig.SpiritDisplay, 2000002).skills[0]));
-    return { packed: expectedPackagePaths.length, startup: startupPaths.length };
+    return { packed: expectedPackagePaths.length, startup: decoded.startupPaths.length };
 }
 
 /** 顺序运行纯仓库专项，任一边界失败时以非零退出码报告。 */

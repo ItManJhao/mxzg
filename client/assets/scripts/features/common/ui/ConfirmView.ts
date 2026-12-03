@@ -4,6 +4,7 @@
  */
 import type { ConfirmArgs } from "../data/CommonViewData";
 import { _decorator, Button, Label, Layout, Node, Widget } from "cc";
+import { GameLocalizedLabels } from "../../../game/config/GameLocalizedLabels";
 import { GlobalLog } from "../../../kernel/core/GlobalLog";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
@@ -73,6 +74,9 @@ export class ConfirmView extends BaseView<ConfirmArgs> {
         this.content.string = args.message;
         this.confirmLabel.string = args.confirmText ?? "确定";
         this.cancelLabel.string = args.cancelText ?? "取消";
+        for (const label of [this.title, this.content, this.confirmLabel, this.cancelLabel]) {
+            GameLocalizedLabels.font(label);
+        }
         this.cancelButton.node.active = args.showCancel !== false;
         this.buttonsLayout.updateLayout();
         this.buttonsAlignment.updateAlignment();

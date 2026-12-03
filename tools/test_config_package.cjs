@@ -72,6 +72,11 @@ function verifyArchive(projectRoot, expectedStartup, expectedPacked) {
     assert.equal(manifest.files.length, expectedPacked);
     assert.deepEqual(Object.keys(zip).sort(), ['manifest.json', ...manifest.files.map(entry => entry.file)].sort());
     for (const entry of built.entries) {
+        if (manifest.external?.includes(entry.file)) {
+            assert.equal(zip[entry.file], undefined, '独立语种源表不能进入共享配置 ZIP');
+            assert(built.excluded.includes(entry.uuid), '独立语种源表不得出现在 Creator Bundle');
+            continue;
+        }
         const listed = [...manifest.startup, ...manifest.files].find(value => value.path === entry.path);
         assert.equal(listed.crc32, crc32(entry.bytes));
         assert.equal(listed.bytes, entry.bytes.length);
@@ -214,7 +219,7 @@ async function main() {
         && Array.isArray(rule.assets) && rule.assets.length === built.excluded.length
         && rule.assets.every(uuid => built.excluded.includes(uuid)));
     assert.equal(managed.length, 1, '当前项目必须只有一条本工具拥有的排除规则');
-    assert.equal(new Set(managed[0].assets).size, current.packed);
+    assert.equal(new Set(managed[0].assets).size, current.excluded);
     const hook = require('../client/extensions/mxzg-bag-build/hooks');
     const hookResult = await hook.onBeforeBuild({}, {});
     assert.equal(hookResult.version, current.version, '固定构建入口必须检查当前配置包');

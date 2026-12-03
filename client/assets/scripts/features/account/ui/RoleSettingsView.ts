@@ -5,10 +5,12 @@
 import type { RoleSettingsOpenArgs } from "../data/AccountViewData";
 import { _decorator, Button, Label, Node } from "cc";
 import { AudioPreferences } from "../../../game/config/AudioPreferences";
+import { GameLocalizedLabels } from "../../../game/config/GameLocalizedLabels";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
+import { LanguagePickerView } from "./LanguagePickerView";
 
 const { ccclass, property } = _decorator;
 
@@ -37,6 +39,9 @@ export class RoleSettingsView extends BaseView<RoleSettingsOpenArgs> {
     @property(Node) effectsCheck: Node | null = null;
     /** 显式退出当前账号，返回登录。 */
     @property(Button) logoutButton: Button | null = null;
+    /** 打开与登录页同一个本机语种选择窗。 */
+    @property(Button) languageButton: Button | null = null;
+    @property(Label) languageLabel: Label | null = null;
 
     /** 首次挂载注册控件，页面关闭时 BaseView 统一解除。 */
     public onCreate(): void {
@@ -50,6 +55,14 @@ export class RoleSettingsView extends BaseView<RoleSettingsOpenArgs> {
             this.paintAudio();
         });
         this.bindRequiredButton(this.logoutButton, () => this.logout());
+        if (this.languageButton) {
+            this.onClick(this.languageButton, () => {
+                const change = this.args?.changeLanguage;
+                if (change) {
+                    LanguagePickerView.openFor(this, change);
+                }
+            });
+        }
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node,
             () => ViewportLayoutUtils.fitVisibleRoot(this.node)));
     }
@@ -60,6 +73,16 @@ export class RoleSettingsView extends BaseView<RoleSettingsOpenArgs> {
             throw new Error("系统设置参数或预制体绑定缺失");
         }
         this.serverName.string = args.serverName;
+        const panel = this.node.getChildByName("SettingsPanel");
+        const audio = panel?.getChildByName("AudioSection");
+        GameLocalizedLabels.paint(panel?.getChildByName("Title")?.getComponent(Label), "settings.title");
+        GameLocalizedLabels.paint(audio?.getChildByName("AudioSectionTitle")?.getComponent(Label), "settings.audio");
+        GameLocalizedLabels.paint(panel?.getChildByName("ServerTitle")?.getComponent(Label), "settings.server");
+        GameLocalizedLabels.caption(this.musicButton, "settings.music");
+        GameLocalizedLabels.caption(this.effectsButton, "settings.effects");
+        GameLocalizedLabels.caption(this.logoutButton, "login.account.logout", "LogoutTitle");
+        GameLocalizedLabels.paint(this.languageLabel, "ui.language");
+        GameLocalizedLabels.font(this.serverName);
         this.paintAudio();
     }
 

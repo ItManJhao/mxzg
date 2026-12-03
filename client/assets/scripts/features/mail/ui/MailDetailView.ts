@@ -1,5 +1,6 @@
 /** 邮件阅读弹窗，使用原版正文、信封图和附件格。收到权威已读回包后才显示正文。 */
 import { _decorator, Button, Label, Node, ScrollView, Sprite, SpriteFrame, UITransform } from "cc";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
@@ -74,6 +75,7 @@ export class MailDetailView extends BaseView<MailDetailArgs> {
         this.onClick(this.deleteButton!, this.delete);
         this.bindScroll(this.attachments!, this.paintAttachment, this.inspectAttachment);
         this.onEvent(MailEvent.Updated, this.paint);
+        this.ownListener(GlobalI18n.instance.subscribe(() => this.paint()));
         this.bindPanelScale(this.panel!);
         this.paint();
         void MailController.instance.open(args.id).then(loaded => {
@@ -104,10 +106,16 @@ export class MailDetailView extends BaseView<MailDetailArgs> {
             return;
         }
         const detail = MailModel.instance.detailFor(id);
-        this.subject!.string = entry.title;
+        const i18n = GlobalI18n.instance;
+        if (i18n.locale && i18n.locale !== "zh-Hans") {
+            this.subject!.useSystemFont = true;
+            this.age!.useSystemFont = true;
+            this.body!.useSystemFont = true;
+        }
+        this.subject!.string = MailDisplayUtils.title(entry);
         this.age!.string = MailDisplayUtils.age(entry.createdAt);
         this.envelope!.spriteFrame = this.envelopes[MailDisplayUtils.frameIndex(entry)];
-        const body = detail?.content ?? "正在读取邮件…";
+        const body = detail ? MailDisplayUtils.content(detail) : i18n.text("mail.loading") ?? "正在读取邮件…";
         if (this.renderedBody !== body) {
             this.renderedBody = body;
             this.body!.string = body;

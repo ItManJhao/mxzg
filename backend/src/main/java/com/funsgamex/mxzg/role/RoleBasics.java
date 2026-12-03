@@ -8,7 +8,7 @@ package com.funsgamex.mxzg.role;
  * @param headId 已选头像配置 ID；存量 0 使用配置初始化的默认头像
  * @param imageId 角色形象配置 ID，与头像不同，由首抽配置初始化
  * @param borderId 已选头像框配置 ID；0 是免费默认框
- * @param language 角色语言编号，新版当前为 1（简体中文）
+ * @param language 最近一次由登录设备确认并上报的语言编号
  * @param createdAtSeconds 创角 Unix 秒，旧记录为 0 表示历史未知
  * @param lastLoginAtSeconds 最后显式登录 Unix 秒，网络恢复不更新
  * @param experienceToNextLevel 当前级经验门槛，最高级为 0；不是尚差经验

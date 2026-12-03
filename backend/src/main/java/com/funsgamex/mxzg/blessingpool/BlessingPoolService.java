@@ -28,7 +28,6 @@ import com.funsgamex.mxzg.role.RoleRepository;
 import com.funsgamex.mxzg.time.GameClock;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -44,7 +43,6 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 @Transactional(isolation = Isolation.READ_COMMITTED)
 public class BlessingPoolService {
-    private static final ZoneId SHANGHAI = ZoneId.of("Asia/Shanghai");
     private static final int NORMAL_TEN_DRAW_VIP = 3;
 
     private final SessionService sessions;
@@ -74,7 +72,7 @@ public class BlessingPoolService {
         this.events = events;
     }
 
-    /** 读取已开放的池，在上海日界按需生成当前盘面，免费冷却独立计算。 */
+    /** 读取已开放的池，在区服日界按需生成当前盘面，免费冷却独立计算。 */
     public State state(String token) {
         String roleId = lockRole(token);
         var actor = repository.actor(roleId);
@@ -264,7 +262,7 @@ public class BlessingPoolService {
 
     private ShopState shopState(String roleId, Shelf shelf) {
         var config = rules.shop();
-        long nextRefreshAt = shelf.resetDay().plusDays(1).atStartOfDay(SHANGHAI).toEpochSecond();
+        long nextRefreshAt = shelf.resetDay().plusDays(1).atStartOfDay(clock.zone()).toEpochSecond();
         return new ShopState(roleId, shelf.version(), nextRefreshAt, config.currencyItemId(),
                 config.refreshCost(), repository.stock(roleId));
     }
@@ -319,8 +317,8 @@ public class BlessingPoolService {
         }
     }
 
-    private static LocalDate day(long now) {
-        return Instant.ofEpochSecond(now).atZone(SHANGHAI).toLocalDate();
+    private LocalDate day(long now) {
+        return Instant.ofEpochSecond(now).atZone(clock.zone()).toLocalDate();
     }
 
     private static PoolType poolType(int poolType) {

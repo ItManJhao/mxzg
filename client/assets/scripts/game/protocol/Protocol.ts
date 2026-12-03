@@ -335,6 +335,7 @@ export class Protocol {
     public static readonly GM_STATUS = "gm.status";
     /** 向当前角色发放开发资产；服务端持久幂等。 */
     public static readonly GM_GRANT = "gm.grant";
+    public static readonly GM_TEMPLATE_MAIL = "gm.mail.template";
     /** 设置当前角色等级，资产随统一快照更新。 */
     public static readonly GM_LEVEL_SET = "gm.level.set";
     /** 设置当前角色要挑战的主线关卡。 */
@@ -369,6 +370,7 @@ export class Protocol {
     public static readonly ROLE_BORDER_ACTIVATE = "role.border.activate";
     /** 保存个人贵重标记的聊天展示开关。 */
     public static readonly ROLE_PEERAGE_DISPLAY = "role.peerage.display";
+    public static readonly ROLE_SET_LANGUAGE = "role.setLanguage";
     /** 领取当前角色的一次性新手赠礼，已领取时返回原发奖回执。 */
     public static readonly ROLE_WELCOME_CLAIM = "role.welcome.claim";
     /** 事务提交后同步角色与背包。 */
@@ -470,11 +472,12 @@ export type ChapterProtocol = Extract<ProtocolName, `chapter.${string}`>;
 /** 已完成登录后允许从业务模块发出的请求；连接握手和推送由传输层单独处理。 */
 export type AuthenticatedGameProtocol = ReadProtocol | RoleOperationProtocol | ChapterProtocol
     | typeof Protocol.BATTLE_PREVIEW | typeof Protocol.FORMATION_SAVE | typeof Protocol.GM_GRANT
+    | typeof Protocol.GM_TEMPLATE_MAIL
     | typeof Protocol.TOWER_FORMATION_SAVE | typeof Protocol.ARENA_REFRESH
     | typeof Protocol.GM_LEVEL_SET | typeof Protocol.GM_CHAPTER_SET | typeof Protocol.GM_TIME_SET
     | typeof Protocol.ROLE_NAME_SET | typeof Protocol.ROLE_RENAME | typeof Protocol.ROLE_IMAGE_CHANGE
     | typeof Protocol.ROLE_HEAD_CHANGE | typeof Protocol.ROLE_BORDER_CHANGE | typeof Protocol.ROLE_BORDER_ACTIVATE
-    | typeof Protocol.ROLE_PEERAGE_DISPLAY;
+    | typeof Protocol.ROLE_PEERAGE_DISPLAY | typeof Protocol.ROLE_SET_LANGUAGE;
 
 /** 梦境挑战的持久行为与客户端等待阶段。 */
 export type DreamlandAction = "START" | "SELECT_BUFF" | "NEXT" | "END" | "CLAIM" | "SAVE_FORMATION"
@@ -1677,6 +1680,7 @@ export const ProtocolDefinitions: readonly ProtocolDefinition[] = Object.freeze(
     { name: Protocol.ARENA_SHOP_BUY, module: "竞技场", description: "兑换竞技商店奖励" },
     { name: Protocol.GM_STATUS, module: "开发GM", description: "GM 开关" },
     { name: Protocol.GM_GRANT, module: "开发GM", description: "当前角色资产发放回执" },
+    { name: Protocol.GM_TEMPLATE_MAIL, module: "开发GM", description: "为当前开发角色投递模板和传统验收邮件" },
     { name: Protocol.GM_LEVEL_SET, module: "开发GM", description: "设置当前角色等级" },
     { name: Protocol.GM_CHAPTER_SET, module: "开发GM", description: "设置主线挑战关卡" },
     { name: Protocol.GM_TIME_GET, module: "开发GM", description: "读取服务器时间" },
@@ -1695,6 +1699,7 @@ export const ProtocolDefinitions: readonly ProtocolDefinition[] = Object.freeze(
     { name: Protocol.ROLE_BORDER_CHANGE, module: "角色", description: "佩戴头像框" },
     { name: Protocol.ROLE_BORDER_ACTIVATE, module: "角色", description: "激活头像框" },
     { name: Protocol.ROLE_PEERAGE_DISPLAY, module: "角色", description: "保存贵重标记展示状态" },
+    { name: Protocol.ROLE_SET_LANGUAGE, module: "角色", description: "同步当前设备使用的角色语言" },
     { name: Protocol.ROLE_WELCOME_CLAIM, module: "角色", description: "领取新手赠礼" },
     { name: Protocol.STATE_CHANGED, module: "资产", description: "提交后的角色与背包同步" },
     { name: Protocol.REWARD_GRANTED, module: "奖励", description: "已提交奖励的通用反馈" },

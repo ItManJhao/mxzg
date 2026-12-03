@@ -4,9 +4,15 @@
  */
 package com.funsgamex.mxzg.time;
 
+import java.time.DateTimeException;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.InstantSource;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -16,6 +22,7 @@ public class GameClock implements InstantSource {
 
     /** 以真实时间作为偏移基准；测试中可注入可控的时间源。 */
     private final InstantSource source;
+    private final ZoneId zone;
 
     /** 游戏时间相对真实时间的偏移，null 表示正常时间；内存中保留到恢复或进程重启。 */
     private volatile Duration offset;
@@ -23,14 +30,39 @@ public class GameClock implements InstantSource {
     /** GM 回包使用的毫秒时间及当前读取是否应用了开发偏移。 */
     public record Reading(long serverTimeMs, boolean overridden) {}
 
-    /** 游戏服默认读取本进程真实时间，初始状态没有 GM 偏移。 */
-    public GameClock() {
-        this(InstantSource.system());
+    /** 区服时区配置无效时拒绝启动，防止以错误自然日发放或重置。 */
+    @Autowired
+    public GameClock(@Value("${mxzg.server.timezone}") String timezone) {
+        this(InstantSource.system(), parseZone(timezone));
     }
 
     /** 允许专项时钟测试控制真实时间经过的长度。 */
-    GameClock(InstantSource source) {
+    GameClock(InstantSource source, ZoneId zone) {
         this.source = source;
+        this.zone = zone;
+    }
+
+    /** 返回玩法自然日和日界线使用的区服时区。 */
+    public ZoneId zone() {
+        return zone;
+    }
+
+    /** 以区服时区解释当前游戏时钟。 */
+    public ZonedDateTime zonedDateTime() {
+        return instant().atZone(zone);
+    }
+
+    /** 返回区服当前自然日。 */
+    public LocalDate localDate() {
+        return zonedDateTime().toLocalDate();
+    }
+
+    private static ZoneId parseZone(String timezone) {
+        try {
+            return ZoneId.of(timezone);
+        } catch (DateTimeException error) {
+            throw new IllegalArgumentException("区服时区配置无效：" + timezone, error);
+        }
     }
 
     /** 返回当前游戏时间点，设置偏移后仍随真实时间推进。 */

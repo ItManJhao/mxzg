@@ -19,7 +19,9 @@ import com.funsgamex.mxzg.campaign.MainChapterService;
 import com.funsgamex.mxzg.role.RoleRepository;
 import com.funsgamex.mxzg.hero.*;
 import com.funsgamex.mxzg.inventory.*;
+import com.funsgamex.mxzg.mail.MailService;
 import com.funsgamex.mxzg.network.AssetSyncService;
+import com.funsgamex.mxzg.reward.RewardGrantService.Reward;
 import com.funsgamex.mxzg.spirit.SpiritInventoryService;
 import com.funsgamex.mxzg.tavern.TavernPointService;
 import com.funsgamex.mxzg.time.GameClock;
@@ -63,6 +65,8 @@ public class GmService {
  private final HeroCapacityService capacity;
  /** 与登录、期限物品共用的游戏时钟，批量发放只读取一次。 */
  private final GameClock clock;
+ /** 本机验收信使用正式信箱投递事务。 */
+ private final MailService mail;
  /** 启动加载的可信配置索引，不存玩家资产。 */
  private final Map<Integer,JsonNode> items=new HashMap<>();
  /** 可信英雄模板编号，用于保持 GM 的非法英雄提示。 */
@@ -73,6 +77,8 @@ public class GmService {
  public record Result(String requestId,String kind,int configId,int quantity) {}
  /** 配置型 GM 的持久回执，value 为目标角色等级或下一挑战关卡。 */
  public record Adjustment(String requestId, int value) {}
+ /** 持久化的本机测试信对，仅返回当前角色创建的两个邮件编号。 */
+ public record TemplateMailReceipt(String requestId, String templateMailId, String legacyMailId) {}
  /** 区分共享回执表中的操作类型；重放时类型也必须一致。 */
  private enum AdjustmentKind { ROLE_LEVEL, CHAPTER }
 
@@ -81,7 +87,7 @@ public class GmService {
      RoleRepository roles, JdbcTemplate jdbc, InventoryService inventory, TimedInventoryService timed,
      SpiritInventoryService spirits, TavernPointService tavernPoints, AssetSyncService sync,
      HeroCapacityService capacity, HeroGrantService heroGrants,
-     ObjectMapper mapper, MainChapterService chapters, GameClock clock) {
+     ObjectMapper mapper, MainChapterService chapters, GameClock clock, MailService mail) {
   this.enabled = enabled;
   this.sessions = sessions;
   this.roles = roles;
@@ -95,6 +101,7 @@ public class GmService {
   this.heroGrants = heroGrants;
   this.capacity = capacity;
   this.clock = clock;
+  this.mail = mail;
   for (var row : rows(mapper, "herotype")) {
    if (row.path("type").isIntegralNumber()) {
     heroTemplates.add(row.path("type").asInt());
@@ -232,6 +239,25 @@ public class GmService {
     }
    }
   }
+ }
+
+ /** 为当前角色原子投递一对验收信，重放时返回原邮件编号。 */
+ @Transactional(isolation = Isolation.READ_COMMITTED)
+ public TemplateMailReceipt deliverTemplateMail(String token, String requestId) {
+  requireEnabledRequest(requestId);
+  String role = authorizeAndLock(token);
+  var previous = jdbc.query("""
+      SELECT template_mail_id, legacy_mail_id FROM game_gm_template_mail WHERE role_id=? AND request_id=?
+      """, (row, index) -> new TemplateMailReceipt(requestId, row.getString(1), row.getString(2)), role, requestId);
+  if (!previous.isEmpty()) {
+   return previous.getFirst();
+  }
+  String template = mail.deliverTemplateMail(role, 72014, 75618, List.of("7"), "首通奖励（第7关）",
+      "第7关通过奖励", List.of(new Reward(900102, 5)));
+  String legacy = mail.deliver(role, "验收纯文本邮件", "这是一封保留原文的历史邮件。", List.of());
+  jdbc.update("INSERT INTO game_gm_template_mail(role_id,request_id,template_mail_id,legacy_mail_id) VALUES (?,?,?,?)",
+      role, requestId, template, legacy);
+  return new TemplateMailReceipt(requestId, template, legacy);
  }
 
  /** 校验本机开发开关与持久幂等键，拒绝不完整的客户端请求。 */

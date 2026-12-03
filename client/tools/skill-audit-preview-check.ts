@@ -9,6 +9,7 @@ import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { Node } from "cc";
 import { DevelopmentPreview } from "../assets/scripts/game/app/DevelopmentPreview";
+import { MainConfigUtils } from "../assets/scripts/game/app/MainConfigUtils";
 import { BattleReplayPreview } from "../assets/scripts/features/battle/ui/BattleReplayPreview";
 import { SkillAuditView } from "../assets/scripts/features/battle/ui/SkillAuditView";
 import { SkillAuditUtils } from "../assets/scripts/features/battle/utils/SkillAuditUtils";
@@ -374,9 +375,36 @@ async function checkBodyTimeout(): Promise<void> {
     } finally { f.dispose(); }
 }
 
+/** 无账号的独立预览也要先准备当前语种，才能安装完整配置并打开目录。 */
+async function checkDedicatedBoot(): Promise<void> {
+    const fixture = new PreviewFixture();
+    const initialize = MainConfigUtils.initialize;
+    const prepareLanguage = MainConfigUtils.prepareLanguage;
+    const prepareGameConfig = MainConfigUtils.prepareGameConfig;
+    const phases: string[] = [];
+    try {
+        Object.defineProperty(globalThis, "location", {
+            configurable: true,
+            value: { href: "http://127.0.0.1:7456/?skillAudit=1", search: "?skillAudit=1" },
+        });
+        MainConfigUtils.initialize = () => { phases.push("initialize"); };
+        MainConfigUtils.prepareLanguage = async active => { assert(active()); phases.push("language"); };
+        MainConfigUtils.prepareGameConfig = async (_progress, active) => { assert(active()); phases.push("full"); };
+        assert.equal(await fixture.preview.start(), true);
+        assert.deepEqual(phases, ["initialize", "language", "full"]);
+        assert.equal(fixture.catalogues.length, 1);
+    } finally {
+        MainConfigUtils.initialize = initialize;
+        MainConfigUtils.prepareLanguage = prepareLanguage;
+        MainConfigUtils.prepareGameConfig = prepareGameConfig;
+        fixture.dispose();
+    }
+}
+
 /** 安装真实配置后逐项执行应用闭包，不启动后端、Creator或构建。 */
 async function main(): Promise<void> {
     await ConfigFixtureUtils.installReal();
+    await checkDedicatedBoot();
     await checkRealCatalogue();
     await checkOldEpochReplay();
     await checkLateOpenAfterEpoch();
@@ -384,7 +412,7 @@ async function main(): Promise<void> {
     await checkStaleReplayFailure();
     await checkCloseAbortsBodyAndOpen();
     await checkBodyTimeout();
-    console.log("PASS 技能演示应用7组：真实PB/目录、旧身份重播、迟到open、并发重播、旧普通失败、关页中止、正文超时");
+    console.log("PASS 技能演示应用8组：独立预览语种装配、真实PB/目录、旧身份重播、迟到open、并发重播、旧普通失败、关页中止、正文超时");
 }
 
 void main().catch(error => {

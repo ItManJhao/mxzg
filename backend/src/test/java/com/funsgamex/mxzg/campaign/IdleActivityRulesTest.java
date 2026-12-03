@@ -99,10 +99,10 @@ class IdleActivityRulesTest {
     void openDaysPreserveShanghaiMidnightExactSecondBoundary() {
         long opened = Instant.parse("2026-11-13T06:00:00Z").getEpochSecond();
         long midnight = Instant.parse("2026-11-12T16:00:00Z").getEpochSecond();
-        assertEquals(0, IdleActivityRules.serverOpenDays(opened, midnight));
-        assertEquals(1, IdleActivityRules.serverOpenDays(opened, midnight + 1));
-        assertEquals(1, IdleActivityRules.serverOpenDays(opened, midnight + 86_400));
-        assertEquals(2, IdleActivityRules.serverOpenDays(opened, midnight + 86_401));
+        assertEquals(0, IdleActivityRules.serverOpenDays(opened, midnight, java.time.ZoneId.of("Asia/Shanghai")));
+        assertEquals(1, IdleActivityRules.serverOpenDays(opened, midnight + 1, java.time.ZoneId.of("Asia/Shanghai")));
+        assertEquals(1, IdleActivityRules.serverOpenDays(opened, midnight + 86_400, java.time.ZoneId.of("Asia/Shanghai")));
+        assertEquals(2, IdleActivityRules.serverOpenDays(opened, midnight + 86_401, java.time.ZoneId.of("Asia/Shanghai")));
     }
 
     /** UTC日界不能替代上海日界；UTC00点已是上海08点，此时开服日数应为1而不是0。 */
@@ -110,7 +110,7 @@ class IdleActivityRulesTest {
     void openDaysUseExplicitShanghaiInsteadOfUtcDateBoundary() {
         long opened = Instant.parse("2026-11-13T06:00:00Z").getEpochSecond();
         long utcMidnight = Instant.parse("2026-11-13T00:00:00Z").getEpochSecond();
-        assertEquals(1, IdleActivityRules.serverOpenDays(opened, utcMidnight));
+        assertEquals(1, IdleActivityRules.serverOpenDays(opened, utcMidnight, java.time.ZoneId.of("Asia/Shanghai")));
     }
 
     /** 未来开服沿ceil保留负日数，不强行钳成0或以当前时间初始化；异常Unix秒必须拒绝。 */
@@ -119,13 +119,13 @@ class IdleActivityRulesTest {
         long opened = Instant.parse("2026-11-15T06:00:00Z").getEpochSecond();
         long previousDayNoon = Instant.parse("2026-11-13T04:00:00Z").getEpochSecond();
         long futureMidnight = Instant.parse("2026-11-14T16:00:00Z").getEpochSecond();
-        assertEquals(-1, IdleActivityRules.serverOpenDays(opened, previousDayNoon));
-        assertEquals(-2, IdleActivityRules.serverOpenDays(opened, futureMidnight - 172_800));
-        assertEquals(0, IdleActivityRules.serverOpenDays(opened, futureMidnight - 1));
-        assertThrows(IllegalArgumentException.class, () -> IdleActivityRules.serverOpenDays(-1, 0));
-        assertThrows(IllegalArgumentException.class, () -> IdleActivityRules.serverOpenDays(0, -1));
-        assertThrows(IllegalArgumentException.class, () -> IdleActivityRules.serverOpenDays(Long.MAX_VALUE, 0));
-        assertThrows(IllegalArgumentException.class, () -> IdleActivityRules.serverOpenDays(0, Long.MAX_VALUE));
+        assertEquals(-1, IdleActivityRules.serverOpenDays(opened, previousDayNoon, java.time.ZoneId.of("Asia/Shanghai")));
+        assertEquals(-2, IdleActivityRules.serverOpenDays(opened, futureMidnight - 172_800, java.time.ZoneId.of("Asia/Shanghai")));
+        assertEquals(0, IdleActivityRules.serverOpenDays(opened, futureMidnight - 1, java.time.ZoneId.of("Asia/Shanghai")));
+        assertThrows(IllegalArgumentException.class, () -> IdleActivityRules.serverOpenDays(-1, 0, java.time.ZoneId.of("Asia/Shanghai")));
+        assertThrows(IllegalArgumentException.class, () -> IdleActivityRules.serverOpenDays(0, -1, java.time.ZoneId.of("Asia/Shanghai")));
+        assertThrows(IllegalArgumentException.class, () -> IdleActivityRules.serverOpenDays(Long.MAX_VALUE, 0, java.time.ZoneId.of("Asia/Shanghai")));
+        assertThrows(IllegalArgumentException.class, () -> IdleActivityRules.serverOpenDays(0, Long.MAX_VALUE, java.time.ZoneId.of("Asia/Shanghai")));
     }
 
     /** 旧缓存按idx升序put轮次Map，016及034同轮次均使用最大idx，不能受输入顺序影响。 */

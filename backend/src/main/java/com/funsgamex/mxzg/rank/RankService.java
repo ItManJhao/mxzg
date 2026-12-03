@@ -14,7 +14,6 @@ import com.funsgamex.mxzg.role.RoleRepository;
 import com.funsgamex.mxzg.server.ServerCatalog;
 import com.funsgamex.mxzg.time.GameClock;
 import java.time.Instant;
-import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -33,8 +32,6 @@ public class RankService {
     private static final int SHOWN_SIZE = 50;
     /** 原膜拜金币走统一钱包发奖配置。 */
     private static final int GOLD_ITEM_ID = 900001;
-    /** 点赞次数按上海自然日零点重置。 */
-    private static final ZoneId RANK_ZONE = ZoneId.of("Asia/Shanghai");
 
     /** 大厅中的固定显示顺序，和旧服本服、跨服页一致。 */
     public enum BoardKind {
@@ -247,9 +244,9 @@ public class RankService {
         }
     }
 
-    /** 返回当前上海自然日结束的 Unix 秒。 */
-    private static long resetAt(long now) {
-        return Instant.ofEpochSecond(now).atZone(RANK_ZONE).toLocalDate().plusDays(1).atStartOfDay(RANK_ZONE).toEpochSecond();
+    /** 返回当前区服自然日结束的 Unix 秒。 */
+    private long resetAt(long now) {
+        return Instant.ofEpochSecond(now).atZone(clock.zone()).toLocalDate().plusDays(1).atStartOfDay(clock.zone()).toEpochSecond();
     }
 
     /** 将领域拒绝转换为现有协议错误体，不写钱包或排行资格。 */

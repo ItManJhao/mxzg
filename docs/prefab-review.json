@@ -9493,7 +9493,53 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "结构检查通过但视觉待验收",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "b1deb471d3fe4e34a5c1a580aa03d3b098d7090a9cf9ea8cac95c16b4bd24b94"
+    "sha256": "879984230000b36df5e1148ae19991be2a647192d62d764f9427487b21377d4c"
+  },
+  {
+    "path": "client/assets/bundles/module/login/prefabs/LanguagePickerView.prefab",
+    "classes": [
+      "ViewportScale",
+      "LanguagePickerView"
+    ],
+    "root": {
+      "position": {
+        "__type__": "cc.Vec3",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "__type__": "cc.Vec3",
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "size": {
+        "__type__": "cc.Size",
+        "width": 640,
+        "height": 1280
+      },
+      "anchor": {
+        "__type__": "cc.Vec2",
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "components": {
+      "Widget": 1,
+      "Layout": 0,
+      "Mask": 0,
+      "ScrollView": 0,
+      "Animation": 0,
+      "PrefabInstance": 0
+    },
+    "specialAnchors": [],
+    "scrolls": [],
+    "warnings": [],
+    "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
+    "reviewStatus": "结构检查通过但视觉待验收",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "8be4e9c46de8ad82549403ef41542e108b531b5213500961b0cab886881d0ae4"
   },
   {
     "path": "client/assets/bundles/module/login/prefabs/RoleNameView.prefab",
@@ -11486,16 +11532,9 @@
     "scrolls": [],
     "warnings": [],
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
-    "reviewStatus": "实际预览通过",
-    "visual": "Creator 本机 393×852 竖屏。核对当前区服、声音开关与重开保持、切换账号返回登录。详见 docs/role-data-contract.md。",
-    "sha256": "549f7f03c022e69169cc0f82b22142baa45b9ba90ff81adee591422d25fc4569",
-    "acceptance": {
-      "sha256": "549f7f03c022e69169cc0f82b22142baa45b9ba90ff81adee591422d25fc4569",
-      "date": "2026-11-20",
-      "status": "实际预览通过",
-      "scope": "Creator 本机 393×852 竖屏。核对当前区服、声音开关与重开保持、切换账号返回登录。详见 docs/role-data-contract.md。",
-      "inspector": "脚本绑定及 Creator 浏览器检查，范围为本机独立测试环境。"
-    }
+    "reviewStatus": "结构检查通过但视觉待验收",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "dc22d630f6596f672cc6e7a5a008e2d8cecb6d124bf03ae7776d1bee6dd4ffe1"
   },
   {
     "path": "client/assets/bundles/module/role/prefabs/RoleTitleChoiceCell.prefab",

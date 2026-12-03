@@ -324,13 +324,6 @@
       "scope": "Creator 本机 393×852 竖屏。输入新名、优先消耗改名卡、后续支付 888 钻石、顶栏与资料更新及重登恢复。详见 docs/role-data-contract.md。",
       "inspector": "脚本绑定及 Creator 浏览器检查，范围为本机独立测试环境。"
     },
-    "client/assets/bundles/module/role/prefabs/RoleSettingsView.prefab": {
-      "sha256": "549f7f03c022e69169cc0f82b22142baa45b9ba90ff81adee591422d25fc4569",
-      "date": "2026-11-20",
-      "status": "实际预览通过",
-      "scope": "Creator 本机 393×852 竖屏。核对当前区服、声音开关与重开保持、切换账号返回登录。详见 docs/role-data-contract.md。",
-      "inspector": "脚本绑定及 Creator 浏览器检查，范围为本机独立测试环境。"
-    },
     "client/assets/bundles/module/login/prefabs/ServerPickerView.prefab": {
       "sha256": "b2ee4532f7c8c0683fb48de8d9fa93899b0bf59893f2dca59c8030d50ef46b05",
       "date": "2026-11-11",
@@ -525,6 +518,18 @@
     "client/temp/project-checks"
   ],
   "supersededEntries": [
+    {
+      "path": "client/assets/bundles/module/role/prefabs/RoleSettingsView.prefab",
+      "supersededOn": "2026-12-03",
+      "reason": "系统设置新增语种切换入口，原预览记录存档。",
+      "record": {
+        "sha256": "549f7f03c022e69169cc0f82b22142baa45b9ba90ff81adee591422d25fc4569",
+        "date": "2026-11-20",
+        "status": "实际预览通过",
+        "scope": "Creator 本机 393×852 竖屏。核对当前区服、声音开关与重开保持、切换账号返回登录。详见 docs/role-data-contract.md。",
+        "inspector": "脚本绑定及 Creator 浏览器检查，范围为本机独立测试环境。"
+      }
+    },
     {
       "path": "client/assets/bundles/module/guild/prefabs/GuildWarBattleInfoView.prefab",
       "supersededOn": "2026-11-30",

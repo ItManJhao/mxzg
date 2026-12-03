@@ -4,8 +4,7 @@
  * 静态布局复用Prefab，运行时按当前可见区域铺满背景，不另造替代LoadingLayer。
  */
 import { Button, Color, Label, Node, Prefab, UIOpacity, UITransform } from "cc";
-import { ProjectConfigStore } from "../config/ProjectConfigStore";
-import { ConfigFileMap, ConfigName, GlobalConfig } from "../config/GlobalConfig";
+import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import { GlobalLog } from "../../kernel/core/GlobalLog";
 import { LoginLayoutUtils } from "../../features/account/utils/LoginLayoutUtils";
 import { BattleSpineService } from "../../features/battle/ui/BattleSpineService";
@@ -389,22 +388,15 @@ export class BootChrome {
         this.root = null;
     }
 
-    /** 从已准备配置读取加载提示；提示不可用时返回空数组，不发起额外资源请求。 */
-    public static async readLoadingTips(read: <N extends ConfigName>(name: N) => Promise<ConfigFileMap[N]> = name => Promise.resolve(ProjectConfigStore.instance.getFile(name))): Promise<string[]> {
+    /** 只从当前语种的启动表取提示，避免再请求独立提示表或其他语种。 */
+    public static readLoadingTips(): string[] {
+        const i18n = GlobalI18n.instance;
         const tips: string[] = [];
-        try {
-            const language = await read(GlobalConfig.Language);
-            const words = BootChrome.indexLanguage(language.rows);
-            const file = await read(GlobalConfig.LoadingTips);
-            for (const row of file.rows) {
-                const text = words[String(row.tips)];
-                if (text) {
-                    tips.push(text);
-                }
+        for (const row of i18n.loadingTips()) {
+            const text = i18n.text(row.tips);
+            if (text) {
+                tips.push(text);
             }
-        }
-        catch {
-            // 必需配置的加载失败由三段准备流程处理；缺少可选提示时仍保留加载和重试画面。
         }
         return tips;
     }
@@ -448,32 +440,14 @@ export class BootChrome {
         const label = node.getComponent(Label);
         if (label) {
             label.color = color;
-        }
-    }
-
-    /** 为已读取的语言行建立提示查询索引，忽略非法行并清除富文本标记。 */
-    private static indexLanguage(rows: unknown): {
-        [key: string]: string;
-    } {
-        const map: {
-            [key: string]: string;
-        } = {};
-        const list = Array.isArray(rows) ? rows : [];
-        for (let i = 0; i < list.length; i++) {
-            const row = list[i];
-            if (!row || typeof row !== "object") {
-                continue;
+            const font = GlobalI18n.instance.font;
+            if (font?.useSystemFont) {
+                label.useSystemFont = true;
+                if (font.family) {
+                    label.fontFamily = font.family;
+                }
             }
-            const rec = row as {
-                key?: unknown;
-                value?: unknown;
-            };
-            if (rec.key === undefined || rec.key === null || typeof rec.value !== "string") {
-                continue;
-            }
-            map[String(rec.key)] = BootChrome.stripHtml(rec.value);
         }
-        return map;
     }
 
     /** 将加载提示转换为可直接显示的纯文字。 */

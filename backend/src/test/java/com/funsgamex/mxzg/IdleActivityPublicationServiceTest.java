@@ -5,6 +5,7 @@
  */
 package com.funsgamex.mxzg;
 
+import com.funsgamex.mxzg.time.GameClock;
 import com.funsgamex.mxzg.campaign.IdleActivityControlRules;
 import com.funsgamex.mxzg.campaign.IdleActivityMaintenanceService;
 import com.funsgamex.mxzg.campaign.IdleActivityPublicationUtils;
@@ -66,7 +67,7 @@ class IdleActivityPublicationServiceTest {
         json = new ObjectMapper();
         reader = proxy(new IdleActivityService(jdbc), IdleActivityService.class);
         service = proxy(new IdleActivityMaintenanceService(jdbc, reader,
-                new IdleActivityControlRules(json), new IdleActivityRules(json), json),
+                new IdleActivityControlRules(json), new IdleActivityRules(json), json, new GameClock("Asia/Shanghai")),
                 IdleActivityMaintenanceService.class);
     }
 

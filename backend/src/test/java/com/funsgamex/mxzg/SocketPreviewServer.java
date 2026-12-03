@@ -13,6 +13,7 @@ import com.funsgamex.mxzg.inventory.InventoryService;
 import com.funsgamex.mxzg.lineup.Lineup;
 import com.funsgamex.mxzg.lineup.MainFormationStateService;
 import com.funsgamex.mxzg.time.GameClock;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.test.context.TestComponent;
 import org.springframework.boot.web.server.context.WebServerApplicationContext;
@@ -537,6 +538,10 @@ public class SocketPreviewServer {
     public static class PinnedPreviewClock extends GameClock {
         /** 为空时仍按原游戏时钟走时，完成备战后固定为首场战斗的指定时间。 */
         private volatile Instant pinned;
+
+        public PinnedPreviewClock(@Value("${mxzg.server.timezone}") String timezone) {
+            super(timezone);
+        }
 
         /** 保存隔离预览需要重复访问的时间点，不改主服务时钟。 */
         void pin(long seconds) {

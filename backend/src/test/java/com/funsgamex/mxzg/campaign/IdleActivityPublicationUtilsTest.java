@@ -189,19 +189,19 @@ class IdleActivityPublicationUtilsTest {
         var openingDay = LocalDate.of(2026, 11, 13);
         long opened = openingDay.atTime(18, 0).atZone(zone).toEpochSecond();
         long sameDay = openingDay.atTime(1, 0).atZone(zone).toEpochSecond();
-        assertEquals(1, IdleActivityPublicationUtils.publicationOpenDay(sameDay, opened));
+        assertEquals(1, IdleActivityPublicationUtils.publicationOpenDay(sameDay, opened, java.time.ZoneId.of("Asia/Shanghai")));
         long previousDay = openingDay.minusDays(1).atStartOfDay(zone).toEpochSecond();
-        assertEquals(2, IdleActivityPublicationUtils.publicationOpenDay(previousDay, opened));
+        assertEquals(2, IdleActivityPublicationUtils.publicationOpenDay(previousDay, opened, java.time.ZoneId.of("Asia/Shanghai")));
         assertEquals(99999, IdleActivityPublicationUtils.publicationOpenDay(
-                openingDay.plusDays(99998).atStartOfDay(zone).toEpochSecond(), opened));
+                openingDay.plusDays(99998).atStartOfDay(zone).toEpochSecond(), opened, java.time.ZoneId.of("Asia/Shanghai")));
         assertEquals(100000, IdleActivityPublicationUtils.publicationOpenDay(
-                openingDay.plusDays(99999).atStartOfDay(zone).toEpochSecond(), opened));
+                openingDay.plusDays(99999).atStartOfDay(zone).toEpochSecond(), opened, java.time.ZoneId.of("Asia/Shanghai")));
         long beforeDst = LocalDate.of(1991, 4, 14).atStartOfDay(zone).toEpochSecond();
         long afterDst = LocalDate.of(1991, 4, 15).atStartOfDay(zone).toEpochSecond();
         assertEquals(23 * 3600, afterDst - beforeDst);
-        assertEquals(1, IdleActivityPublicationUtils.publicationOpenDay(afterDst, beforeDst));
-        assertEquals(1, IdleActivityPublicationUtils.publicationOpenDay(beforeDst, afterDst));
-        assertThrows(IllegalArgumentException.class, () -> IdleActivityPublicationUtils.publicationOpenDay(-1, 0));
-        assertThrows(ArithmeticException.class, () -> IdleActivityPublicationUtils.publicationOpenDay(Long.MAX_VALUE, 0));
+        assertEquals(1, IdleActivityPublicationUtils.publicationOpenDay(afterDst, beforeDst, java.time.ZoneId.of("Asia/Shanghai")));
+        assertEquals(1, IdleActivityPublicationUtils.publicationOpenDay(beforeDst, afterDst, java.time.ZoneId.of("Asia/Shanghai")));
+        assertThrows(IllegalArgumentException.class, () -> IdleActivityPublicationUtils.publicationOpenDay(-1, 0, java.time.ZoneId.of("Asia/Shanghai")));
+        assertThrows(ArithmeticException.class, () -> IdleActivityPublicationUtils.publicationOpenDay(Long.MAX_VALUE, 0, java.time.ZoneId.of("Asia/Shanghai")));
     }
 }

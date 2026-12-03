@@ -11,6 +11,8 @@ const path = require('node:path');
 const { zipSync, unzipSync } = require('../client/node_modules/fflate');
 const esbuild = require('../client/node_modules/esbuild');
 const { createBundlePaths } = require('./bundle-paths.cjs');
+const { SOURCE_TABLES, languageArtifact, localizationEnabled,
+    generateLanguagePackages } = require('./generate_language_packages.cjs');
 
 /** 默认项目根；专项可传隔离项目，避免篡改现有配置验证反例。 */
 const PROJECT_ROOT = path.resolve(__dirname, '..');
@@ -66,7 +68,7 @@ function startupPaths(projectRoot, schema) {
             '启动配置未在 schema 登记：' + match[1]);
         return spec.path;
     });
-    assert(result.length > 0, 'LoadingPlan.login 未声明启动表');
+    assert(result.length > 0 || localizationEnabled(projectRoot), 'LoadingPlan.login 未声明启动表');
     assert.equal(new Set(result).size, result.length, 'LoadingPlan.login 启动表重复');
     return result.sort();
 }
@@ -80,6 +82,9 @@ function sourceFiles(directory, prefix = '') {
         if (entry.isDirectory()) {
             files.push(...sourceFiles(path.join(directory, entry.name), relative + '/'));
         } else if (entry.name.endsWith('.json')) {
+            if (!prefix && languageArtifact(entry.name)) {
+                continue;
+            }
             assert(/^[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*\.json$/.test(relative),
                 '非法配置表路径：' + relative);
             assert(!['manifest.json', 'game-config.json'].includes(relative),
@@ -117,7 +122,8 @@ function previousExclusions(output, directory) {
         const manifest = JSON.parse(Buffer.from(archive['manifest.json']).toString('utf8'));
         assert.equal(manifest.format, FORMAT);
         assert(Array.isArray(manifest.files));
-        return manifest.files.map(entry => sourceUuid(directory, entry.file));
+        return [...manifest.files.map(entry => entry.file), ...(manifest.external || [])]
+            .map(file => sourceUuid(directory, file));
     } catch {
         return null;
     }
@@ -129,12 +135,16 @@ function buildConfigPackage(projectRoot = PROJECT_ROOT) {
     const schema = readJson(path.join(projectRoot, 'config/client-schema.json'));
     const startup = startupPaths(projectRoot, schema);
     const startupSet = new Set(startup);
+    const split = localizationEnabled(projectRoot);
+    const separate = file => split && SOURCE_TABLES.has(file);
     const files = sourceFiles(bundle.directory);
     const entries = files.map(file => {
         const bytes = normalizedBytes(readJson(path.join(bundle.directory, file)));
         return { path: 'config/' + file.slice(0, -5), file, bytes, uuid: sourceUuid(bundle.directory, file) };
     });
-    assert(entries.length > startup.length, '配置包必须包含非启动源表');
+    assert(entries.some(entry => !startupSet.has(entry.path) && !separate(entry.file)), '配置包必须包含非启动源表');
+    assert(!entries.some(entry => startupSet.has(entry.path) && separate(entry.file)),
+        '独立语种源表不得列入 LoadingPlan.login');
     const paths = new Set(entries.map(entry => entry.path));
     assert(startup.every(name => paths.has(name)), '启动配置缺少源 JSON');
     assert(new Set(entries.map(entry => entry.uuid)).size === entries.length, '配置源表 UUID 重复');
@@ -145,6 +155,7 @@ function buildConfigPackage(projectRoot = PROJECT_ROOT) {
     const hash = crypto.createHash('sha256');
     hash.update(normalizedBytes({ format: FORMAT, schema, startup }));
     for (const entry of entries) {
+        if (separate(entry.file)) continue;
         hash.update(normalizedBytes({ path: entry.path, bytes: entry.bytes.length }));
         hash.update(entry.bytes);
     }
@@ -154,13 +165,16 @@ function buildConfigPackage(projectRoot = PROJECT_ROOT) {
         startup: entries.filter(entry => startupSet.has(entry.path)).map(entry => ({
             path: entry.path, crc32: crc32(entry.bytes), bytes: entry.bytes.length,
         })),
-        files: entries.filter(entry => !startupSet.has(entry.path)).map(entry => ({
+        files: entries.filter(entry => !startupSet.has(entry.path) && !separate(entry.file)).map(entry => ({
             path: entry.path, file: entry.file, crc32: crc32(entry.bytes), bytes: entry.bytes.length,
         })),
     };
+    if (split) {
+        manifest.external = files.filter(separate);
+    }
     const zipFiles = { 'manifest.json': [normalizedBytes(manifest), { mtime: ZIP_TIME }] };
     for (const entry of entries) {
-        if (!startupSet.has(entry.path)) {
+        if (!startupSet.has(entry.path) && !separate(entry.file)) {
             zipFiles[entry.file] = [entry.bytes, { mtime: ZIP_TIME }];
         }
     }
@@ -189,6 +203,23 @@ function writeChanged(file, bytes) {
     }
     fs.writeFileSync(file, expected);
     return true;
+}
+
+/** 为启动语言 JSON 使用 Cocos JsonAsset 身份；Binary 沿用统一的 BufferAsset 处理。 */
+function languageMeta(file, check) {
+    if (file.endsWith('.bin')) {
+        return bufferMeta(file, check);
+    }
+    const metaFile = file + '.meta';
+    if (fs.existsSync(metaFile)) {
+        sourceUuid(path.dirname(file), path.basename(file));
+        return false;
+    }
+    assert(!check, '语种 JSON 缺少 meta：' + file);
+    return writeChanged(metaFile, JSON.stringify({
+        ver: '2.0.1', importer: 'json', imported: true, uuid: crypto.randomUUID(),
+        files: ['.json'], subMetas: {}, userData: {},
+    }, null, 2) + '\n');
 }
 
 /** 核验既有 BufferAsset meta；首次写入只新建一次 UUID，后续始终保留。 */
@@ -297,11 +328,17 @@ function generateConfigPackage({ projectRoot = PROJECT_ROOT, check = false } = {
     if (codecMeta(codec.file, check)) {
         changed.push(codec.file + '.meta');
     }
+    const languages = generateLanguagePackages({ projectRoot, bundleDirectory: path.dirname(built.output),
+        check, crc32, writeChanged, writeMeta: languageMeta });
+    if (languages) changed.push(...languages.changed);
     return { format: FORMAT, version: built.manifest.version,
         sources: built.entries.length, startup: built.manifest.startup.length,
         packed: built.manifest.files.length, sourceBytes: built.entries.reduce((sum, entry) => sum + entry.bytes.length, 0),
         packageBytes: built.bytes.length, codecBytes: Buffer.byteLength(codec.text, 'utf8'),
-        excluded: built.excluded.length, changed };
+        excluded: built.excluded.length, changed,
+        ...(languages ? { languages: languages.manifest.locales.map(spec => ({ locale: spec.locale,
+            bootBytes: spec.boot.bytes, fullBytes: spec.full.bytes, ...spec.stats })),
+            workbookKeys: languages.manifest.workbookKeys, extraKeys: languages.manifest.extraKeys } : {}) };
 }
 
 /** 命令行默认只读，只有显式 --write 才更新包、目录过滤及解码器，未知参数拒绝执行。 */

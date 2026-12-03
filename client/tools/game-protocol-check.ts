@@ -802,14 +802,22 @@ function checkSocialWire(): void {
     const response = { version: 1, kind: "response", id: "social", ok: true };
     const event = { version: 1, kind: "event", connectionId: "c", body: {} };
     const attachment = { itemId: 900001, quantity: 80 };
-    const mailbox = { entries: [{ id, title: "远征纪念", createdAt: 1795622400,
-        read: true, claimed: false, hasAttachments: true }] };
-    const detail = { id, content: "公会远征附件", attachments: [attachment] };
+    const legacy = { id, title: "远征纪念", createdAt: 1795622400,
+        read: true, claimed: false, hasAttachments: true, templateParams: [] };
+    const templateMailId = "e73b1929-f064-4b94-a12b-f8ac750741ea";
+    const mailbox = { entries: [legacy, { ...legacy, id: templateMailId, titleLangId: 72014, templateParams: ["7"] }] };
+    const detail = { id, content: "公会远征附件", attachments: [attachment], templateParams: [] };
     roundTrip({ ...request, name: Protocol.MAIL_LIST, body: {} });
     roundTrip({ ...request, name: Protocol.MAIL_CHANGE, body: { requestId, action: "OPEN", mailId: id } });
     roundTrip({ ...response, name: Protocol.MAIL_LIST, body: mailbox });
     roundTrip({ ...response, name: Protocol.MAIL_CHANGE, body: { requestId, state: mailbox, detail } });
+    roundTrip({ ...response, name: Protocol.MAIL_CHANGE, body: { requestId, state: mailbox,
+        detail: { ...detail, id: templateMailId, contentLangId: 75618, templateParams: ["7"] } } });
     roundTrip({ ...event, name: Protocol.MAIL_CHANGED });
+    roundTrip({ ...request, name: Protocol.ROLE_SET_LANGUAGE, body: { languageId: 5 } });
+    roundTrip({ ...response, name: Protocol.ROLE_SET_LANGUAGE, body: { roleId: id, languageId: 5 } });
+    roundTrip({ ...request, name: Protocol.GM_TEMPLATE_MAIL, body: { requestId } });
+    roundTrip({ ...response, name: Protocol.GM_TEMPLATE_MAIL, body: { requestId, templateMailId, legacyMailId: id } });
 
     const friend = { roleId: id, serverId: "local-1", name: "好友验收", level: 18, headId: 0, borderId: 0,
         power: 1200, lastLoginAt: 1795622400, giftState: 0, sentToday: false, requested: false };

@@ -8,6 +8,8 @@ export type MailAction = "OPEN" | "CLAIM" | "CLAIM_ALL" | "DELETE" | "DELETE_REA
 export interface MailEntry {
     readonly id: string;
     readonly title: string;
+    readonly titleLangId?: number;
+    readonly templateParams?: readonly string[];
     readonly createdAt: number;
     readonly read: boolean;
     readonly claimed: boolean;
@@ -24,6 +26,8 @@ export interface MailAttachmentData {
 export interface MailDetail {
     readonly id: string;
     readonly content: string;
+    readonly contentLangId?: number;
+    readonly templateParams?: readonly string[];
     readonly attachments: readonly MailAttachmentData[];
 }
 

@@ -6,6 +6,7 @@ import { _decorator, Component, director, Director, game, Game, Label, Node, Pre
 import { PrefabPlanUtils } from "../config/PrefabPlanUtils";
 import { GlobalLog } from "../../kernel/core/GlobalLog";
 import { GlobalClock } from "../../kernel/core/GlobalClock";
+import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import { PrefabLoader } from "../../kernel/framework/assets/PrefabLoader";
 import { ResourceAssetsUtils } from "../../kernel/framework/assets/ResourceAssetsUtils";
 import { RedDotBinding } from "../../kernel/framework/ui/RedDotBinding";
@@ -21,12 +22,25 @@ import { DevelopmentPreview } from "./DevelopmentPreview";
 import { LoginEntry } from "./LoginEntry";
 import { LogoSplashUtils, type LogoSplashHandle } from "./LogoSplashUtils";
 import { StartupFlowUtils, StartupCancelled } from "./StartupFlowUtils";
+import { MainConfigUtils } from "./MainConfigUtils";
+import { RoleLanguageSync } from "./RoleLanguageSync";
+import { AccountOperations } from "../../features/account/AccountOperations";
+import { Protocol } from "../protocol/Protocol";
+import { GameLocalizedLabels } from "../config/GameLocalizedLabels";
+import { GamePreferences } from "../config/GamePreferences";
 
 const {ccclass, property} = _decorator;
+
+function startupText(key: string, earlyFallback: string): string {
+    return GlobalI18n.instance.text(key) ?? earlyFallback;
+}
 
 /** 应用生命周期入口：协调会话、页面和启动流程，具体装配交给独立组件。 */
 @ccclass("MainApp")
 export class MainApp extends Component {
+    /** 切语场景重建只恢复之前已明确进入的同一角色。 */
+    private static resumeLanguageRole: string | null = null;
+
     /** 场景持有本地bootstrap加载画面；远程资源失败时保留进度及重试入口。 */
     @property(Prefab) loadingPrefab: Prefab | null = null;
     /** 正式页面的场景宿主。 */
@@ -49,6 +63,9 @@ export class MainApp extends Component {
     @property([Label]) noticeStackLabels: Label[] = [];
     /** 本次启动持有的账号与连接，退出场景时释放并保留持久凭证。 */
     private account: ApplicationAccount | null = null;
+    private roleLanguage: RoleLanguageSync | null = null;
+    /** 加载下一次场景期间不接受第二个语种选择。 */
+    private reloadingLanguage = false;
     /** 本场景装配的模块，共用账号状态，随场景卸载。 */
     private modules: ApplicationModules | null = null;
     /** 当前场景的根页面和功能导航，角色变化时关闭原界面。 */
@@ -85,7 +102,7 @@ export class MainApp extends Component {
             await this.initialize();
         } catch (error) {
             GlobalLog.shared.classified("APP", "error", "MainApp", "启动装配失败：" + String(error));
-            if (this.isValid) this.notices.show("启动失败，请重新打开预览", 0);
+            if (this.isValid) this.notices.show(startupText("boot.startFailed", "启动失败，请重新打开预览"), 0);
         }
     }
 
@@ -101,6 +118,8 @@ export class MainApp extends Component {
             return;
         }
         this.account = account;
+        const operations = new AccountOperations(controller, account.socket);
+        this.roleLanguage = new RoleLanguageSync(languageId => operations.request(Protocol.ROLE_SET_LANGUAGE, { languageId }));
         game.on(Game.EVENT_HIDE, this.onBackground, this);
         game.on(Game.EVENT_SHOW, this.onForeground, this);
         const entry = new LoginEntry();
@@ -117,13 +136,18 @@ export class MainApp extends Component {
             inHome,
             openGmFromProfile: owner => this.development?.openGmFromProfile(owner),
             syncRoute,
+            changeLanguage: locale => this.reloadLanguage(locale),
             showToast: (text, duration) => this.notices?.show(text, duration),
         });
         this.alive = true;
         this.offAccount = model.subscribe(syncRoute);
+        const resumeLanguageRole = MainApp.resumeLanguageRole;
+        MainApp.resumeLanguageRole = null;
         void this.boot(async () => {
             await servers.load();
-            await controller.restore();
+            if (await controller.restore() && resumeLanguageRole === controller.currentRole?.id) {
+                entry.confirm();
+            }
         }, async () => {
             const route = entry.route(!!model.snapshot.role);
             this.requestedRoute = route;
@@ -149,6 +173,9 @@ export class MainApp extends Component {
             this.modules?.setHomeReady(false);
             this.resources.stopBackground();
         }
+        if (!model.snapshot.role && !model.snapshot.busy) {
+            this.roleLanguage?.observe(null, 0);
+        }
         if (model.snapshot.busy) {
             if (this.routePending) {
                 this.routeEpoch++;
@@ -156,7 +183,7 @@ export class MainApp extends Component {
                 this.requestedRoute = "";
             }
             this.chrome?.show();
-            this.chrome?.setStage("同步角色资料");
+            this.chrome?.setStage(startupText("boot.syncRole", "同步角色资料"));
             this.chrome?.setRatio(0);
             return;
         }
@@ -168,6 +195,9 @@ export class MainApp extends Component {
             if (!this.routePending) {
                 this.chrome?.hide();
                 this.modules?.setHomeReady(route === "remake-home");
+                if (route === "remake-home") {
+                    this.roleLanguage?.observe(model.snapshot.role, GlobalI18n.instance.localeId);
+                }
             }
             return;
         }
@@ -177,7 +207,8 @@ export class MainApp extends Component {
         const epoch = ++this.routeEpoch;
         this.routePending = true;
         this.chrome?.show();
-        this.chrome?.setStage(route === "remake-home" ? "准备主城" : "准备登录界面");
+        this.chrome?.setStage(route === "remake-home" ? startupText("boot.prepareHome", "准备主城")
+            : startupText("boot.prepareLogin", "准备登录界面"));
         this.chrome?.setRatio(0);
         void this.openRootPage(route, epoch).then(async () => {
             if (!this.alive || epoch !== this.routeEpoch) return;
@@ -210,7 +241,8 @@ export class MainApp extends Component {
             if (this.requestedRoute === route) this.requestedRoute = "";
             GlobalLog.shared.classified("APP", "error", "MainApp",
                 route + " 打开失败：" + String(error) + " 设备环境 " + JSON.stringify(DeviceInfoUtils.snapshot()));
-            if (await this.chrome?.prompt("界面加载失败，请重试", "重试")) this.syncRootRoute(model, entry);
+            if (await this.chrome?.prompt(startupText("boot.pageFailed", "界面加载失败，请重试"),
+                startupText("boot.retry", "重试"))) this.syncRootRoute(model, entry);
         });
     }
 
@@ -228,8 +260,36 @@ export class MainApp extends Component {
             }, active);
         }
         if (!active()) throw new StartupCancelled("页面准备已取消");
-        this.chrome?.setStage(route === "remake-home" ? "显示主城" : "显示登录界面");
+        this.chrome?.setStage(route === "remake-home" ? startupText("boot.showHome", "显示主城")
+            : startupText("boot.showLogin", "显示登录界面"));
         await GlobalUI.instance.openById(route);
+        if (active() && route === "remake-home") {
+            this.roleLanguage?.observe(this.account?.controller.currentRole ?? null, GlobalI18n.instance.localeId);
+        }
+    }
+
+    /** 保留会话凭证并重建 MainScene；引擎拒绝重载时恢复设备原选择。 */
+    private reloadLanguage(locale: string): void {
+        if (!this.alive || this.reloadingLanguage || this.account?.model.snapshot.busy) {
+            return;
+        }
+        const i18n = GlobalI18n.instance;
+        const previous = GamePreferences.language.read();
+        if (!i18n.select(locale)) {
+            this.notices?.show(i18n.t("ui.language.locked"));
+            return;
+        }
+        this.reloadingLanguage = true;
+        MainApp.resumeLanguageRole = this.requestedRoute === "remake-home" ? this.account?.controller.currentRole?.id ?? null : null;
+        const failed = () => {
+            GamePreferences.language.write(previous);
+            MainApp.resumeLanguageRole = null;
+            this.reloadingLanguage = false;
+            this.notices?.show(i18n.t("ui.language.failed"));
+        };
+        if (!director.loadScene("MainScene", error => { if (error) failed(); })) {
+            failed();
+        }
     }
 
     /** 顺序执行配置、资源、会话恢复与根页准备，失败时保留可重试的加载画面。 */
@@ -248,18 +308,25 @@ export class MainApp extends Component {
         while (this.alive) {
             try {
                 chrome.show();
+                const labels: Record<string, string> = {
+                    "boot.prepareLogin": "准备登录资源", "boot.prepareAccount": "准备账号信息", "boot.prepareUI": "准备界面",
+                };
                 await StartupFlowUtils.runStartup([
                     {
-                        label: "准备登录资源", weight: 70, run: async progress => {
+                        label: "boot.prepareLogin", weight: 70, run: async progress => {
                             await this.resources.prepareStage("login", (_label, ratio) => progress(ratio, 1), () => this.alive);
-                            const tips = await BootChrome.readLoadingTips();
-                            if (this.alive) chrome.setTips(tips);
+                            if (this.alive) {
+                                chrome.setTips(BootChrome.readLoadingTips());
+                                for (const label of [this.noticeLabel, ...this.noticeStackLabels]) {
+                                    GameLocalizedLabels.font(label);
+                                }
+                            }
                         }
                     },
-                    {label: "准备账号信息", weight: 10, run: async () => restore()},
-                    {label: "准备界面", weight: 20, run: async () => openPage()},
+                    {label: "boot.prepareAccount", weight: 10, run: async () => restore()},
+                    {label: "boot.prepareUI", weight: 20, run: async () => openPage()},
                 ], (label, ratio) => {
-                    chrome.setStage(label);
+                    chrome.setStage(startupText(label, labels[label] ?? label));
                     chrome.setRatio(ratio);
                 }, () => this.alive);
                 await this.reveal(this.routeEpoch, this.requestedRoute === "remake-home");
@@ -267,7 +334,8 @@ export class MainApp extends Component {
             } catch (error) {
                 if (!this.alive || error instanceof StartupCancelled) return;
                 GlobalLog.shared.classified("APP", "error", "MainApp", "启动任务失败：" + String(error));
-                if (!await chrome.prompt("加载失败，请重试", "重试")) return;
+                if (!await chrome.prompt(startupText("boot.failed", "加载失败，请重试"),
+                    startupText("boot.retry", "重试"))) return;
             }
         }
     }
@@ -346,9 +414,12 @@ export class MainApp extends Component {
         this.modules = null;
         this.account?.controller.dispose();
         this.account = null;
+        this.roleLanguage?.observe(null, 0);
+        this.roleLanguage = null;
         this.pages?.dispose();
         this.pages = null;
         this.resources.dispose();
+        MainConfigUtils.releaseLanguage();
         GlobalUI.instance.releaseUnusedModal();
         ResourceAssetsUtils.releaseResidents();
         PrefabLoader.clearPrefabCache();

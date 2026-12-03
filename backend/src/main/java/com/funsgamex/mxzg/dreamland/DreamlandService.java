@@ -30,7 +30,6 @@ import com.funsgamex.mxzg.role.RoleProfile;
 import com.funsgamex.mxzg.role.RoleRepository;
 import com.funsgamex.mxzg.time.GameClock;
 import java.time.Instant;
-import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -55,8 +54,6 @@ import org.springframework.web.server.ResponseStatusException;
 public class DreamlandService {
     /** 报告因战斗能力缺口而自动结束的冒险，保留进度后不再对同一场重试。 */
     private static final Logger LOG = LoggerFactory.getLogger(DreamlandService.class);
-    /** 所有新区服使用上海自然日处理起始层、每日奖励次数及跨日收尾。 */
-    private static final ZoneId RESET_ZONE = ZoneId.of("Asia/Shanghai");
     /** 旧服每分钟检查自动开始和自动确认，正常续战的两次操作至少跨一个扫描点。 */
     private static final int LEGACY_SCAN_SECONDS = 60;
 
@@ -205,7 +202,7 @@ public class DreamlandService {
     private final RewardGrantService grants;
     /** 发奖后由应用统一在事务提交完成时同步资产。 */
     private final AssetSyncService sync;
-    /** 提供游戏秒和上海自然日，不采用客户端时间。 */
+    /** 提供游戏秒和区服自然日，不采用客户端时间。 */
     private final GameClock clock;
     /** 仅实际交战时增加旧「永恒梦境战斗」任务进度。 */
     private final ApplicationEventPublisher events;
@@ -291,7 +288,7 @@ public class DreamlandService {
         return new FormationPower(requestId, version, formationPower.scoreFormation(draft.team(inputs)));
     }
 
-    /** 自动推进与玩家命令串行，取得角色锁后重新取时，避免批次等待时越过上海日界。 */
+    /** 自动推进与玩家命令串行，取得角色锁后重新取时，避免批次等待时越过区服日界。 */
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public void advanceDue(String role) {
         roles.lock(role);
@@ -788,10 +785,10 @@ public class DreamlandService {
         return progress.run();
     }
 
-    /** 返回业务时刻所在上海自然日的下一次零点。 */
-    private static long nextReset(long now) {
-        return Instant.ofEpochSecond(now).atZone(RESET_ZONE).toLocalDate().plusDays(1)
-                .atStartOfDay(RESET_ZONE).toEpochSecond();
+    /** 返回业务时刻所在区服自然日的下一次零点。 */
+    private long nextReset(long now) {
+        return Instant.ofEpochSecond(now).atZone(clock.zone()).toLocalDate().plusDays(1)
+                .atStartOfDay(clock.zone()).toEpochSecond();
     }
 
     /** 普通玩法冲突由协议统一翻译为玩家反馈，不泄漏内部数据。 */

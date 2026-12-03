@@ -5,6 +5,7 @@
 package com.funsgamex.mxzg.role;
 
 import com.funsgamex.mxzg.auth.SessionService;
+import java.util.Set;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -14,6 +15,10 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class RoleService {
+    private static final Set<Integer> SUPPORTED_LANGUAGES = Set.of(1, 2, 4, 5);
+
+    /** 设备上报已生效的语种，回执关联当前角色。 */
+    public record LanguageSet(String roleId, int languageId) {}
     /** 用当前会话绑定角色，客户端不得指定要命名的角色。 */
     private final SessionService sessions;
     /** 统一读取角色及在角色锁内持久化首次命名。 */
@@ -74,6 +79,21 @@ public class RoleService {
         } catch (DuplicateKeyException conflict) {
             throw rejected("ROLE_NAME_EXISTS");
         }
+    }
+
+    /** 保存当前设备上报的语种。重复提交相同编号不会递增快照版本。 */
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public LanguageSet setLanguage(String authorization, int languageId) {
+        if (!SUPPORTED_LANGUAGES.contains(languageId)) {
+            throw rejected("ROLE_LANGUAGE_UNSUPPORTED");
+        }
+        String roleId = sessions.requireRole(authorization);
+        roles.lock(roleId);
+        if (!roleId.equals(sessions.requireRole(authorization))) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+        }
+        roles.setLanguage(roleId, languageId);
+        return new LanguageSet(roleId, languageId);
     }
 
     /** 仅交付定义过的业务拒绝码，原昵称和 DB 异常不进入回包。 */

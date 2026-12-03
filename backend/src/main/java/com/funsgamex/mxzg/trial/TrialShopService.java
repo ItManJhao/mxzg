@@ -50,7 +50,7 @@ public class TrialShopService {
     private final RoleRepository roles;
     /** 固定货位规则和开放等级。 */
     private final TrialShopRules rules;
-    /** 可信服务端时间，确定当前上海自然周。 */
+    /** 可信服务端时间，确定当前区服自然周。 */
     private final GameClock clock;
     /** 统一堆叠资产入口，扣除真实试炼之血。 */
     private final InventoryService inventory;
@@ -74,7 +74,7 @@ public class TrialShopService {
     /** 对当前认证角色读取同一周报价；展示余额继续从统一背包取。 */
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public State list(String roleId) {
-        return snapshot(roleId, requireLevel(roleId), TrialShopRules.resetAfter(clock.epochSeconds()));
+        return snapshot(roleId, requireLevel(roleId), TrialShopRules.resetAfter(clock.epochSeconds(), clock.zone()));
     }
 
     /** 校验原报价、等级、余额和限购，事务提交后统一资产快照才反映扣费与发货。 */
@@ -91,7 +91,7 @@ public class TrialShopService {
         }
         int roleLevel = requireLevel(roleId);
         long now = clock.epochSeconds();
-        long refreshAt = TrialShopRules.resetAfter(now);
+        long refreshAt = TrialShopRules.resetAfter(now, clock.zone());
         if (refreshAt != request.refreshAt()) {
             throw failure(HttpStatus.CONFLICT, "TRIAL_SHOP_RESET");
         }

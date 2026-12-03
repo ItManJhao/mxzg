@@ -1,5 +1,5 @@
 /**
- * 黑市入口、固定货架及道具兑换。道具限购按上海自然日重置，竞技货架共用竞技场业务。
+ * 黑市入口、固定货架及道具兑换。道具限购按区服自然日重置，竞技货架共用竞技场业务。
  * 角色锁保护扣款、发奖、任务计数与原回执，展示中的其他策划货架不能提交交易。
  */
 package com.funsgamex.mxzg.blackmarket;
@@ -18,7 +18,6 @@ import com.funsgamex.mxzg.role.RoleRepository;
 import com.funsgamex.mxzg.time.GameClock;
 import java.time.DayOfWeek;
 import java.time.Instant;
-import java.time.ZoneId;
 import java.time.temporal.TemporalAdjusters;
 import java.util.List;
 import java.util.Map;
@@ -33,8 +32,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class BlackMarketService {
-    /** 黑市所有自然日期次均在上海日历的零时结算。 */
-    private static final ZoneId SERVER_ZONE = ZoneId.of("Asia/Shanghai");
     /** 客户端可准确表达的最大整数，用于校验提交的期次。 */
     private static final long MAX_SAFE_INTEGER = 9_007_199_254_740_991L;
 
@@ -235,13 +232,13 @@ public class BlackMarketService {
     }
 
     /** 每日零点、每周一、每月一日刷新，永久货架返回 0。 */
-    private static long refreshAt(BlackMarketRules.Catalog catalog, long now) {
-        var date = Instant.ofEpochSecond(now).atZone(SERVER_ZONE).toLocalDate();
+    private long refreshAt(BlackMarketRules.Catalog catalog, long now) {
+        var date = Instant.ofEpochSecond(now).atZone(clock.zone()).toLocalDate();
         return switch (catalog.refreshMode()) {
             case 0 -> 0;
-            case 1 -> date.plusDays(1).atStartOfDay(SERVER_ZONE).toEpochSecond();
-            case 2 -> date.with(TemporalAdjusters.next(DayOfWeek.MONDAY)).atStartOfDay(SERVER_ZONE).toEpochSecond();
-            case 3 -> date.plusMonths(1).withDayOfMonth(1).atStartOfDay(SERVER_ZONE).toEpochSecond();
+            case 1 -> date.plusDays(1).atStartOfDay(clock.zone()).toEpochSecond();
+            case 2 -> date.with(TemporalAdjusters.next(DayOfWeek.MONDAY)).atStartOfDay(clock.zone()).toEpochSecond();
+            case 3 -> date.plusMonths(1).withDayOfMonth(1).atStartOfDay(clock.zone()).toEpochSecond();
             default -> throw new IllegalStateException("黑市刷新类型不合法：" + catalog.refreshMode());
         };
     }

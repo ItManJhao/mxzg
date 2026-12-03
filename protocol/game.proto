@@ -253,6 +253,10 @@ message Frame {
     BlessingShopBuyRequest blessing_shop_buy_request = 243;
     BlessingShopRefreshRequest blessing_shop_refresh_request = 244;
     BlessingShopReceipt blessing_shop_receipt = 245;
+    RoleSetLanguage role_set_language = 246;
+    RoleLanguageSet role_language_set = 247;
+    GmTemplateMailRequest gm_template_mail_request = 248;
+    GmTemplateMailReceipt gm_template_mail_receipt = 249;
   }
 }
 
@@ -410,12 +414,16 @@ message MailEntry {
   required bool read = 4;
   required bool claimed = 5;
   required bool has_attachments = 6;
+  optional uint32 title_lang_id = 7;
+  repeated string template_params = 8;
 }
 
 message MailDetail {
   required string id = 1;
   required string content = 2;
   repeated ChapterReward attachments = 3;
+  optional uint32 content_lang_id = 4;
+  repeated string template_params = 5;
 }
 
 message MailCommand {
@@ -2330,6 +2338,11 @@ message Role {
 }
 // 候选昵称仅用于填入表单；成功保存后的昵称仍由统一角色快照交付。
 message RoleName { required string nickname = 1; }
+message RoleSetLanguage { required uint32 language_id = 1; }
+message RoleLanguageSet {
+  required string role_id = 1;
+  required uint32 language_id = 2;
+}
 // 个人空间形象和头像为独立资料。客户端提交形象配置 ID，服务端检查解锁。
 message RoleImageChange { required uint32 image_id = 1; }
 // 二次改名确认的支付类型。1 为钻石，2 为改名卡。
@@ -2592,6 +2605,14 @@ message SpiritSkill {
 message GmGrant { required string request_id = 1; required string kind = 2; required uint32 config_id = 3; required uint32 quantity = 4; }
 message GmResult { required string request_id = 1; required string kind = 2; required uint32 config_id = 3; required uint32 quantity = 4; }
 message GmStatus { required bool enabled = 1; }
+
+// 仅开发 GM 使用，重复请求返回原模板信与纯文本信标识。
+message GmTemplateMailRequest { required string request_id = 1; }
+message GmTemplateMailReceipt {
+  required string request_id = 1;
+  required string template_mail_id = 2;
+  required string legacy_mail_id = 3;
+}
 // 只设置当前鉴权角色。请求和回执共用绝对目标，资产以快照为准。
 message GmSetRoleLevel {
   required string request_id = 1;

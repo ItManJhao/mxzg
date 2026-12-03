@@ -20,8 +20,6 @@ import tools.jackson.databind.ObjectMapper;
 
 @Component
 final class GuildWorldBossRules {
-    /** 新版自然日统一使用上海时区，区服时钟和操作系统默认时区不会改变活动窗口。 */
-    private static final ZoneId SHANGHAI = ZoneId.of("Asia/Shanghai");
     /** 旧服轮换以 Unix 秒除以此值选取每日首领。 */
     private static final int SECONDS_PER_DAY = 86_400;
     /** 掠夺系数按万分比配置。 */
@@ -108,12 +106,12 @@ final class GuildWorldBossRules {
         grants.requireSupported(itemIds);
     }
 
-    /** 返回区服首个可参加的上海自然日零点，缺少可信开服时间时返回零。 */
-    long eligibleAtSeconds(Long serverStartedAtSeconds) {
+    /** 返回区服首个可参加的当地零点，缺少可信开服时间时返回零。 */
+    long eligibleAtSeconds(Long serverStartedAtSeconds, ZoneId zone) {
         if (serverStartedAtSeconds == null || serverStartedAtSeconds <= 0) {
             return 0;
         }
-        return midnight(toGameDate(serverStartedAtSeconds).plusDays(settings.openDays()));
+        return midnight(toGameDate(serverStartedAtSeconds, zone).plusDays(settings.openDays()), zone);
     }
 
     /** 原世界首领阵容类型的单英雄出战等级，低于该等级不能进本玩法阵容。 */
@@ -122,14 +120,15 @@ final class GuildWorldBossRules {
     }
 
     /** 依照当前自然日和周内排期选取阶段，区服资格由玩法服务单独判断。 */
-    Window window(long nowSeconds) {
-        var date = toGameDate(nowSeconds);
-        long start = midnight(date);
-        long end = midnight(date.plusDays(1));
+    Window window(long nowSeconds, ZoneId zone) {
+        var date = toGameDate(nowSeconds, zone);
+        long start = midnight(date, zone);
+        long end = midnight(date.plusDays(1), zone);
         var schedule = settings.schedule().get(date.getDayOfWeek().getValue() % 7);
-        long challenge = start + schedule.challengeStart();
-        long plunder = start + schedule.plunderStart();
-        long settlement = start + schedule.settlementStart();
+        var localStart = date.atStartOfDay();
+        long challenge = localStart.plusSeconds(schedule.challengeStart()).atZone(zone).toEpochSecond();
+        long plunder = localStart.plusSeconds(schedule.plunderStart()).atZone(zone).toEpochSecond();
+        long settlement = localStart.plusSeconds(schedule.settlementStart()).atZone(zone).toEpochSecond();
         Stage stage;
         long next;
         if (nowSeconds < challenge) {
@@ -244,13 +243,13 @@ final class GuildWorldBossRules {
         }
     }
 
-    /** 将可信 Unix 秒换算为上海自然日。 */
-    private static LocalDate toGameDate(long seconds) {
-        return Instant.ofEpochSecond(seconds).atZone(SHANGHAI).toLocalDate();
+    /** 将可信 Unix 秒换算为区服自然日。 */
+    private static LocalDate toGameDate(long seconds, ZoneId zone) {
+        return Instant.ofEpochSecond(seconds).atZone(zone).toLocalDate();
     }
 
-    /** 返回指定上海自然日的开始时刻，单位为 Unix 秒。 */
-    private static long midnight(LocalDate date) {
-        return date.atStartOfDay(SHANGHAI).toEpochSecond();
+    /** 返回指定区服自然日的开始时刻，单位为 Unix 秒。 */
+    private static long midnight(LocalDate date, ZoneId zone) {
+        return date.atStartOfDay(zone).toEpochSecond();
     }
 }

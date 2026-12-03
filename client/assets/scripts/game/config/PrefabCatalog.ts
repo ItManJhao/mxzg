@@ -147,6 +147,7 @@ export const PREFAB_UUID: Readonly<Record<string, string>> = {
   "bundles/module/home/prefabs/CityHubView": "118c08f7-43eb-477d-ab62-50f3ec65294f",
   "bundles/module/home/prefabs/HomeView": "bd1203e8-e72a-5d44-bc5c-ab68a868898a",
   "bundles/module/login/prefabs/AccountLoginView": "61d32fd8-b35a-5ddc-bf5f-ea5026c8c23b",
+  "bundles/module/login/prefabs/LanguagePickerView": "39286077-1aa8-40b6-b2f8-b7f17d8b7070",
   "bundles/module/login/prefabs/RoleNameView": "63635a66-a1e7-4c2e-b9d7-ae663314699f",
   "bundles/module/login/prefabs/ServerCellView": "da7f5fcb-b7ea-5f0d-9d9e-bf5186dbfa68",
   "bundles/module/login/prefabs/ServerPickerView": "46c73fed-68c2-5589-8720-d11645528009",

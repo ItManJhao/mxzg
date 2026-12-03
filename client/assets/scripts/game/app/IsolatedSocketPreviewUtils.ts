@@ -104,10 +104,10 @@ export class IsolatedSocketPreviewUtils {
             || !config || !artifact || config.format !== 1
             || typeof config.version !== "string" || !/^config-v1:[0-9a-f]{64}$/.test(config.version)
             || artifact.version !== config.version
-            || !Number.isSafeInteger(config.startup) || (config.startup as number) <= 0
+            || !Number.isSafeInteger(config.startup) || (config.startup as number) < 0
             || !Number.isSafeInteger(config.packed) || (config.packed as number) <= 0
             || !Number.isSafeInteger(config.packageBytes) || (config.packageBytes as number) <= 0
-            || artifact.startup !== config.startup || artifact.excluded !== config.packed
+            || artifact.startup !== config.startup || artifact.excluded !== (config.excluded ?? config.packed)
             || artifact.packageBytes !== config.packageBytes
             || artifact.binaryFiles !== 1 || artifact.packedSourceCopies !== 0
             || artifact.codecStaticRegistration !== true || artifact.codecStaticDependency !== true) {

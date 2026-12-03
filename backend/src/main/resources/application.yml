@@ -16,6 +16,8 @@ spring:
 server:
   port: ${MXZG_PORT:18080}
 mxzg:
+  server:
+    timezone: ${MXZG_SERVER_TIMEZONE:Asia/Shanghai}
   chat:
     cross-rooms: ${MXZG_CHAT_CROSS_ROOMS:}
     global-rooms: ${MXZG_CHAT_GLOBAL_ROOMS:}

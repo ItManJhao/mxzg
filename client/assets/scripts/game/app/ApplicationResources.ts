@@ -14,6 +14,9 @@ import { GlobalLog } from "../../kernel/core/GlobalLog";
 import { UIRegistry } from "../../kernel/framework/ui/UIRegistry";
 import { CityNavigationUtils } from "../config/CityNavigationUtils";
 import { EntryGateUtils } from "../config/EntryGateUtils";
+import { GlobalI18n } from "../../kernel/config/GlobalI18n";
+
+type ResolvedTarget = ResourceDescriptor | { config: ConfigName } | { languageBoot: true } | { configPackage: true };
 
 export class ApplicationResources {
     /** 所有已准备图片、动画、音频等持有至应用销毁；不保存玩家业务数据。 */
@@ -38,7 +41,7 @@ export class ApplicationResources {
     }
 
     /** 页面引用只读取@UIRegistry.view的唯一Prefab地址；其他目标保留显式路径，不执行prepare或补入同模块资源。 */
-    private resolve(target: LoadingTarget): ResourceDescriptor | { config: ConfigName } | { configPackage: true } {
+    private resolve(target: LoadingTarget): ResolvedTarget {
         if ("page" in target) {
             const spec = UIRegistry.viewSpecOf(target.page);
             if (!spec) {
@@ -47,7 +50,7 @@ export class ApplicationResources {
             const address = ResourceAssetsUtils.address(spec.prefab, "Prefab");
             return ResourceAssetsUtils.describe(address.bundle, address.loadPath, "Prefab", spec.prefab);
         }
-        if ("configPackage" in target || "config" in target || "loadPath" in target) {
+        if ("configPackage" in target || "languageBoot" in target || "config" in target || "loadPath" in target) {
             return target;
         }
         if (!target.bundle || !target.path) {
@@ -64,9 +67,12 @@ export class ApplicationResources {
     }
 
     /** 配置提交与原始JSON就绪使用不同完成键；实际下载仍由资源池按同一资源地址去重。 */
-    private key(target: ResourceDescriptor | { config: ConfigName } | { configPackage: true }): string {
+    private key(target: ResolvedTarget): string {
         if ("configPackage" in target) {
             return "game-config-package";
+        }
+        if ("languageBoot" in target) {
+            return "boot-language";
         }
         return "config" in target ? "game-config-table:" + target.config
             : JSON.stringify([target.bundle, target.loadPath || target.uuid, target.type]);
@@ -90,6 +96,8 @@ export class ApplicationResources {
                 }
                 throw error;
             }
+        } else if ("languageBoot" in resolved) {
+            await MainConfigUtils.prepareLanguage(() => !this.closed && active());
         } else if ("config" in resolved) {
             await ProjectConfigStore.instance.prepare([resolved.config]);
         } else {
@@ -124,7 +132,8 @@ export class ApplicationResources {
     /** 前两段按实际完成项报告进度，成组的美术资源共用一个阶段进度区间。 */
     public async prepareStage(stage: "login" | "enterGame", update: (label: string, ratio: number) => void, active: () => boolean): Promise<void> {
         const targets = LOADING_PLAN[stage];
-        update("准备资源", 0);
+        const i18n = GlobalI18n.instance;
+        update(i18n.text("boot.prepareResources") ?? "准备资源", 0);
         for (let index = 0; index < targets.length; index++) {
             if (!active()) {
                 throw new StartupCancelled("阶段准备已取消");
@@ -143,10 +152,12 @@ export class ApplicationResources {
             if (!active()) {
                 throw new StartupCancelled("阶段准备已取消");
             }
-            update("准备资源 " + (index + 1) + "/" + targets.length, (index + 1) / targets.length);
+            const label = i18n.text("boot.resourceCount") ? i18n.t("boot.resourceCount", index + 1, targets.length)
+                : "准备资源 " + (index + 1) + "/" + targets.length;
+            update(label, (index + 1) / targets.length);
         }
         if (!targets.length) {
-            update("准备完成", 1);
+            update(i18n.text("boot.resourcesReady") ?? "准备完成", 1);
         }
     }
 
@@ -193,7 +204,8 @@ export class ApplicationResources {
                     }
                     progress.failed++;
                     if (progress.failed <= 5) {
-                        const targetName = "configPackage" in row ? "游戏数据" : "config" in row ? row.config : row.assetPath;
+                        const targetName = "configPackage" in row ? "游戏数据" : "languageBoot" in row ? "启动语言"
+                            : "config" in row ? row.config : row.assetPath;
                         GlobalLog.shared.classified("APP", "warn", "ApplicationResources", "后台资源失败，可再次加载：" + targetName + " " + String(error));
                     }
                 }

@@ -101,8 +101,8 @@ public class GuildWarService {
                 .filter(candidate -> candidate.enabled() && candidate.id().equals(role.serverId()))
                 .findFirst().orElse(null);
         long now = clock.epochSeconds();
-        long eligibleAt = server == null ? 0 : GuildWarRules.eligibleAt(repository.openedAt(server.id()));
-        var window = GuildWarRules.window(now, eligibleAt);
+        long eligibleAt = server == null ? 0 : GuildWarRules.eligibleAt(repository.openedAt(server.id()), clock.zone());
+        var window = GuildWarRules.window(now, eligibleAt, clock.zone());
         String status = "NONE";
         int activeMembers;
         boolean memberEligible = false;
@@ -152,7 +152,7 @@ public class GuildWarService {
     /** 在备战窗口内补齐本日未创建轮次，避免停机错过备战后补造历史对阵。 */
     synchronized void matchCurrentRound() {
         long now = clock.epochSeconds();
-        var window = GuildWarRules.window(now);
+        var window = GuildWarRules.window(now, clock.zone());
         if (window.stage() != Stage.PREPARE) {
             return;
         }
@@ -180,13 +180,13 @@ public class GuildWarService {
     /** 持有轮次锁后读取实际成员与交手历史，备战结束后不再启动新匹配。 */
     private void matchGroup(RoundKey key, List<ServerCatalog.Server> members) {
         long now = clock.epochSeconds();
-        var window = GuildWarRules.window(now);
+        var window = GuildWarRules.window(now, clock.zone());
         if (window.stage() != Stage.PREPARE || window.roundStart() != key.startAt()) {
             return;
         }
         var openServers = members.stream().map(ServerCatalog.Server::id)
                 .filter(serverId -> {
-                    long eligibleAt = GuildWarRules.eligibleAt(repository.openedAt(serverId));
+                    long eligibleAt = GuildWarRules.eligibleAt(repository.openedAt(serverId), clock.zone());
                     return eligibleAt > 0 && eligibleAt <= key.startAt();
                 }).toList();
         if (openServers.isEmpty() || !repository.claimRound(key)) {

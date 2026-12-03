@@ -11,7 +11,6 @@ import com.funsgamex.mxzg.role.RoleProfile;
 import com.funsgamex.mxzg.role.RoleRepository;
 import com.funsgamex.mxzg.time.GameClock;
 import com.funsgamex.mxzg.world.WorldLevelService;
-import java.time.ZoneId;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Objects;
@@ -45,15 +44,13 @@ public class HeroGodEquipmentService {
     public record State(int requiredRoleLevel, int requiredWorldLevel, int requiredHeroStar, int worldLevel,
                         List<GodEquipmentRepository.Item> items, int drawCount, boolean freeDraw,
                         HeroGodEquipmentShopService.State shop) {}
-    /** 持久保底计数与领取免费机会的上海自然日，null 表示尚未领取。 */
+    /** 持久保底计数与领取免费机会的区服自然日，null 表示尚未领取。 */
     private record Lottery(int drawCount, Long lastFreeDay) {}
     /** 探宝回执内部额外记录原最大扣钻陈述，用于区分重放和不同意图。 */
     private record StoredDraw(int count, long maxDiamonds, long diamondsPaid, long revision) {}
 
     /** 请求、装备和英雄都是持久小写 UUID。 */
     private static final Pattern UUID = Pattern.compile("[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}");
-    /** 每日免费按服务器自然日重置。 */
-    private static final ZoneId SERVER_ZONE = ZoneId.of("Asia/Shanghai");
     /** 神装使用专属独立实例库存，附加属性不从普通堆叠推断。 */
     private final GodEquipmentRepository equipment;
     /** 神装和探宝的可信配置源。 */
@@ -314,14 +311,14 @@ public class HeroGodEquipmentService {
         }, roleId);
     }
 
-    /** 同一上海自然日内最多使用一次免费机会。 */
+    /** 同一区服自然日内最多使用一次免费机会。 */
     private static boolean free(Lottery lottery, long day) {
         return lottery.lastFreeDay() == null || lottery.lastFreeDay() < day;
     }
 
-    /** 返回游戏服当前上海自然日，避免依赖主机时区。 */
+    /** 返回游戏服当前区服自然日，避免依赖主机时区。 */
     private long currentDay() {
-        return clock.instant().atZone(SERVER_ZONE).toLocalDate().toEpochDay();
+        return clock.instant().atZone(clock.zone()).toLocalDate().toEpochDay();
     }
 
     /** 严格核对客户端意图形状，业务门槛只信任事务内状态。 */

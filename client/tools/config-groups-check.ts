@@ -7,7 +7,7 @@ import { ConfigUnavailable, ConfigRowMissing, ConfigVersionSuperseded } from "..
 import { GlobalConfig } from "../assets/scripts/game/config/GlobalConfig";
 import { CityNavigationUtils } from "../assets/scripts/game/config/CityNavigationUtils";
 import { MainConfigUtils } from "../assets/scripts/game/app/MainConfigUtils";
-import { LOADING_PLAN } from "../assets/scripts/game/app/LoadingPlan";
+import { GamePreferences } from "../assets/scripts/game/config/GamePreferences";
 import { BootChrome } from "../assets/scripts/game/app/BootChrome";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
 
@@ -63,14 +63,14 @@ async function main(): Promise<void> {
     requested.push(path); const asset = new JsonAsset();
     asset.json = JSON.parse(readFileSync(resolveBundleFile(path + ".json"), "utf8")); done(null, asset);
   };
-  const loginConfigs = LOADING_PLAN.login.flatMap(target => "config" in target ? [target.config] : []);
+  GamePreferences.language.write("zh-Hans");
   MainConfigUtils.initialize();
-  await ProjectConfigStore.instance.prepare(loginConfigs);
-  assert.deepEqual(requested.sort(), ["config/language", "config/loadingtips"]);
-  assert((await BootChrome.readLoadingTips()).length > 0); assert.equal(requested.length, 2);
+  await MainConfigUtils.prepareLanguage(() => true);
+  assert.deepEqual(requested, ["config/lang-manifest", "config/lang-boot-zh-Hans"]);
+  assert(BootChrome.readLoadingTips().length > 0); assert.equal(requested.length, 2);
   assert.equal(CityNavigationUtils.readCityGates(), null);
   await ConfigFixtureUtils.installReal();
-  assert.equal(requested.length, loginConfigs.length, "游戏配置统一安装，不恢复模块级逐张JSON加载");
+  assert.equal(requested.length, 2, "游戏配置统一安装，不恢复模块级逐张JSON加载");
   assert(CityNavigationUtils.readCityGates()!.opencondition.length > 0);
   const welfare = ProjectConfigStore.instance.requireConfig(GlobalConfig.OpenCondition, "act_recharge_day_reward");
   const accumulated = ProjectConfigStore.instance.requireConfig(GlobalConfig.OpenCondition, "act_recharge_accumulated_days");

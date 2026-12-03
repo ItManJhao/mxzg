@@ -27,7 +27,6 @@ public final class IdleActivityControlRules {
     /** 本批有真实策划循环依据的活动，044不能套用这些周期参数。 */
     private static final Set<Integer> CONTROL_IDS = Set.of(16, 34);
     /** 负责人确认的区服自然日时区，不随部署机器默认时区改变。 */
-    private static final ZoneId SERVER_ZONE = ZoneId.of("Asia/Shanghai");
     /** 旧周期天数按固定86400秒累加，不改成每天重新按日历加一天。 */
     private static final long DAY_SECONDS = 86_400;
     /** 活动ID到启动后冻结的循环参数，不持有已发布状态或当前轮次。 */
@@ -127,13 +126,13 @@ public final class IdleActivityControlRules {
     }
 
     /**
-     * 按上海开服当天零点及原openServerDay计算首轮，轮次1、身份时间等于开始秒、limitDays为0。
+     * 按区服开服当天零点及原openServerDay计算首轮，轮次1、身份时间等于开始秒、limitDays为0。
      * 非零openTimeLimit涉及旧星期分支疑点，本批明确拒绝，不根据当前日期猜测活动开始时间。
      * @param openedAtSeconds 已持久化的真实开服Unix秒，缺失不得使用当前时间替代
      * @throws IllegalArgumentException 时间为负、日期不可表示或计算结果早于Unix纪元时拒绝
      * @throws ArithmeticException 秒数精确乘加溢出时拒绝，不复现旧int时间回绕
      */
-    public Timing initial(int id, long openedAtSeconds) {
+    public Timing initial(int id, long openedAtSeconds, ZoneId zone) {
         var schedule = schedule(id);
         if (schedule.openTimeLimit() != 0) {
             throw new IllegalStateException("挂机活动非零星期限制尚未核实：" + id);
@@ -143,8 +142,8 @@ public final class IdleActivityControlRules {
         }
         long midnight;
         try {
-            midnight = Instant.ofEpochSecond(openedAtSeconds).atZone(SERVER_ZONE)
-                    .toLocalDate().atStartOfDay(SERVER_ZONE).toEpochSecond();
+            midnight = Instant.ofEpochSecond(openedAtSeconds).atZone(zone)
+                    .toLocalDate().atStartOfDay(zone).toEpochSecond();
         } catch (DateTimeException error) {
             throw new IllegalArgumentException("挂机活动开服时间超出日期范围", error);
         }

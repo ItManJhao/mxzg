@@ -26,8 +26,6 @@ import tools.jackson.databind.SerializationFeature;
 public final class IdleActivityPublicationUtils {
     /** 旧ImmutableThing只包含这三项，拒绝额外字段，避免规范化时静默丢失有含义的输入。 */
     private static final Set<String> THING_FIELDS = Set.of("item_type", "item_num", "chance");
-    /** 负责人确认的区服自然日时区；旧发布筛选按两时刻各自的上海零点秒数相减。 */
-    private static final ZoneId SERVER_ZONE = ZoneId.of("Asia/Shanghai");
     /** 旧apartDay固定按86400秒整除，不以LocalDate天数替换历史夏令时差。 */
     private static final long DAY_SECONDS = 86_400;
 
@@ -85,24 +83,24 @@ public final class IdleActivityPublicationUtils {
     public record Encoded(String configJson, String fingerprint) {}
 
     /**
-     * 沿旧发布默认筛选计算绝对开服日：两时刻分别取上海零点，实际秒差除86400后向0截断、取绝对值加1。
+     * 沿旧发布默认筛选计算绝对开服日：两时刻分别取区服当地零点，实际秒差除86400后向0截断、取绝对值加1。
      * 与挂机serverOpenDays的ceil算法不同，发布起点早于开服仍按旧绝对差计算，不在本方法判断99999上限。
      * @param startSeconds 本次可信发布起始Unix秒，必须非负且可转换为旧Date毫秒
      * @param openedAtSeconds 区服真实开服Unix秒，必须非负且可转换为旧Date毫秒
      * @throws IllegalArgumentException 任一时刻为负
      * @throws ArithmeticException Date毫秒转换、差值或最终日数溢出
      */
-    public static long publicationOpenDay(long startSeconds, long openedAtSeconds) {
+    public static long publicationOpenDay(long startSeconds, long openedAtSeconds, ZoneId zone) {
         if (startSeconds < 0 || openedAtSeconds < 0) {
             throw new IllegalArgumentException("活动044发布和开服时刻不能为负");
         }
         // 旧Date以long毫秒保存，不能只通过Instant允许的更大Unix秒范围放宽输入。
         Math.multiplyExact(startSeconds, 1000L);
         Math.multiplyExact(openedAtSeconds, 1000L);
-        long startDay = Instant.ofEpochSecond(startSeconds).atZone(SERVER_ZONE).toLocalDate()
-                .atStartOfDay(SERVER_ZONE).toEpochSecond();
-        long openedDay = Instant.ofEpochSecond(openedAtSeconds).atZone(SERVER_ZONE).toLocalDate()
-                .atStartOfDay(SERVER_ZONE).toEpochSecond();
+        long startDay = Instant.ofEpochSecond(startSeconds).atZone(zone).toLocalDate()
+                .atStartOfDay(zone).toEpochSecond();
+        long openedDay = Instant.ofEpochSecond(openedAtSeconds).atZone(zone).toLocalDate()
+                .atStartOfDay(zone).toEpochSecond();
         long difference = Math.subtractExact(startDay, openedDay);
         return Math.addExact(Math.absExact(difference / DAY_SECONDS), 1L);
     }

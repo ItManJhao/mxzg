@@ -13,7 +13,6 @@ import com.funsgamex.mxzg.role.RoleRepository;
 import com.funsgamex.mxzg.time.GameClock;
 import java.io.IOException;
 import java.time.Instant;
-import java.time.ZoneId;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
@@ -33,8 +32,8 @@ public class MailService {
     private static final int MAX_INBOX_SIZE = 256;
     /** 单份邮件最多容纳的正式物品格数。 */
     private static final int MAX_ATTACHMENTS = 30;
-    /** 新版期限采用上海时间计算。 */
-    private static final ZoneId ZONE = ZoneId.of("Asia/Shanghai");
+    private static final int MAX_TEMPLATE_PARAMS = 16;
+    private static final int MAX_TEMPLATE_PARAM_LENGTH = 256;
     /** 本协议展示使用的数量必须可以由前端准确表示。 */
     private static final long MAX_SAFE_INTEGER = 9_007_199_254_740_991L;
 
@@ -50,10 +49,11 @@ public class MailService {
 
     /** 主界面列表字段，时间使用 Unix 秒，批量领取可结清没有附件的邮件。 */
     public record MailEntry(String id, String title, long createdAt, boolean read, boolean claimed,
-                            boolean hasAttachments) {}
+                            boolean hasAttachments, Integer titleLangId, List<String> templateParams) {}
 
     /** 一次打开一封正文与附件配置，物品数量来自原信件。 */
-    public record MailDetail(String id, String content, List<Reward> attachments) {}
+    public record MailDetail(String id, String content, List<Reward> attachments,
+                             Integer contentLangId, List<String> templateParams) {}
 
     /** 最新信箱索引，正文仅在打开详情时交付。 */
     public record MailboxState(List<MailEntry> entries) {}
@@ -135,6 +135,23 @@ public class MailService {
      */
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public String deliver(String roleId, String title, String content, List<Reward> attachments) {
+        return deliver(roleId, title, content, null, null, List.of(), attachments);
+    }
+
+    /** 投递包含翻译键及有序参数的系统信。原文保留给旧客户端和缺失译文回退。 */
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public String deliverTemplateMail(String roleId, int titleLangId, int contentLangId, List<String> parameters,
+                                      String fallbackTitle, String fallbackContent, List<Reward> attachments) {
+        if (titleLangId <= 0 || contentLangId <= 0 || parameters == null || parameters.size() > MAX_TEMPLATE_PARAMS
+                || parameters.stream().anyMatch(parameter -> parameter == null || parameter.length() > MAX_TEMPLATE_PARAM_LENGTH)) {
+            throw new IllegalArgumentException("系统邮件模板编号或参数无效");
+        }
+        return deliver(roleId, fallbackTitle, fallbackContent, titleLangId, contentLangId, List.copyOf(parameters), attachments);
+    }
+
+    /** 纯文本与模板信共同遵循信箱容量、角色锁和提交后推送边界。 */
+    private String deliver(String roleId, String title, String content, Integer titleLangId, Integer contentLangId,
+                           List<String> parameters, List<Reward> attachments) {
         if (title == null || title.isBlank() || title.length() > 96 || content == null || content.length() > 8192
                 || attachments == null || attachments.size() > MAX_ATTACHMENTS
                 || attachments.stream().anyMatch(reward -> reward == null || reward.itemId() <= 0
@@ -152,8 +169,8 @@ public class MailService {
         }
         String id = UUID.randomUUID().toString();
         boolean hasAttachments = !frozen.isEmpty();
-        var entry = new MailEntry(id, title, now, false, false, hasAttachments);
-        mail.insert(roleId, entry, content, frozen.size(), json.writeValueAsString(frozen));
+        var entry = new MailEntry(id, title, now, false, false, hasAttachments, titleLangId, parameters);
+        mail.insert(roleId, entry, content, contentLangId, frozen.size(), json.writeValueAsString(frozen));
         events.publishEvent(new Changed(roleId));
         return id;
     }
@@ -216,7 +233,8 @@ public class MailService {
 
     /** 读取邮件正文和冻结附件；附件读取不受当前库存变动影响。 */
     private MailDetail detail(MailRepository.Message message) {
-        return new MailDetail(message.entry().id(), message.content(), attachments(message));
+        return new MailDetail(message.entry().id(), message.content(), attachments(message),
+            message.contentLangId(), message.entry().templateParams());
     }
 
     /** 合并结算实际附件；按原版一键领取同时把纯文字邮件设为已读已收。 */
@@ -261,7 +279,7 @@ public class MailService {
 
     /** 原规则按已收到邮件的发布时间计算七天保留期限。 */
     private long cutoff(long now) {
-        return Instant.ofEpochSecond(now).atZone(ZONE).minusDays(retentionDays).toEpochSecond();
+        return Instant.ofEpochSecond(now).atZone(clock.zone()).minusDays(retentionDays).toEpochSecond();
     }
 
     /** 明确业务拒绝，沿用现有协议错误映射。 */

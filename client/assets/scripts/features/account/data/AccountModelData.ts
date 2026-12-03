@@ -11,7 +11,7 @@ export interface RoleBasicsData {
     readonly imageId: number;
     /** 已选择头像框，0 为未设置。 */
     readonly borderId: number;
-    /** 角色语言编号；新版开发账号使用 1（简体中文）。 */
+    /** 服务端记录的角色语言编号，不覆盖设备所选语种。 */
     readonly language: number;
     /** 创建时刻，Unix 秒；旧记录为 0 时表示未知。 */
     readonly createdAtSeconds: number;

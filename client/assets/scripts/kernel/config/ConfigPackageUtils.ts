@@ -73,7 +73,7 @@ export class ConfigPackageUtils {
         if (text === undefined) {
             throw new Error("配置源内容不能序列化");
         }
-        return this.crc32(this.zip.strToU8(text));
+        return ConfigPackageUtils.checksum(this.zip.strToU8(text));
     }
 
     /**
@@ -109,7 +109,7 @@ export class ConfigPackageUtils {
         }
         const manifest = JSON.parse(this.zip.strFromU8(manifestBytes)) as PackageManifest;
         if (!manifest || manifest.format !== 1 || !/^config-v1:[0-9a-f]{64}$/.test(manifest.version)
-            || !Array.isArray(manifest.startup) || !manifest.startup.length
+            || !Array.isArray(manifest.startup)
             || !Array.isArray(manifest.files) || !manifest.files.length
             || manifest.files.length + 1 !== seenFiles.size) {
             throw new Error("配置压缩包格式、版本或文件数量不一致");
@@ -132,7 +132,7 @@ export class ConfigPackageUtils {
                 throw new Error("配置压缩包路径映射不一致：" + entry.path);
             }
             const data = unpacked[entry.file];
-            if (!data || data.byteLength !== entry.bytes || this.crc32(data) !== entry.crc32) {
+            if (!data || data.byteLength !== entry.bytes || ConfigPackageUtils.checksum(data) !== entry.crc32) {
                 throw new Error("配置压缩包内容校验失败：" + entry.path);
             }
             const parsed = JSON.parse(this.zip.strFromU8(data));
@@ -187,7 +187,7 @@ export class ConfigPackageUtils {
     }
 
     /** 返回字节内容的8位CRC32；用于检测下载/生成损坏，不能作为抗篡改签名。 */
-    private crc32(bytes: Uint8Array): string {
+    public static checksum(bytes: Uint8Array): string {
         let crc = 0xffffffff;
         for (const value of bytes) {
             crc = (crc >>> 8) ^ ConfigPackageUtils.CRC_TABLE[(crc ^ value) & 0xff];

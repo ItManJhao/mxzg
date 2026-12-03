@@ -13,7 +13,6 @@ import com.funsgamex.mxzg.role.RoleRepository;
 import com.funsgamex.mxzg.time.GameClock;
 import com.funsgamex.mxzg.world.WorldLevelService;
 import java.time.Instant;
-import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
@@ -26,8 +25,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class HeroGodEquipmentShopService {
-    /** 商店次数沿项目固定上海时区的自然日清零。 */
-    private static final ZoneId SERVER_ZONE = ZoneId.of("Asia/Shanghai");
 
     /** 单个商品在所见周期实际购买的数量，未购买商品不占快照条目。 */
     public record Purchase(int productId, int purchased) {}
@@ -212,10 +209,10 @@ public class HeroGodEquipmentShopService {
                 receipt.purchased(), receipt.assetRevision());
     }
 
-    /** 换算到下一个上海零点，令零点当秒进入新自然日。 */
-    private static long resetAfter(long seconds) {
-        return Instant.ofEpochSecond(seconds).atZone(SERVER_ZONE).toLocalDate().plusDays(1)
-                .atStartOfDay(SERVER_ZONE).toEpochSecond();
+    /** 换算到下一个区服零点，令零点当秒进入新自然日。 */
+    private long resetAfter(long seconds) {
+        return Instant.ofEpochSecond(seconds).atZone(clock.zone()).toLocalDate().plusDays(1)
+                .atStartOfDay(clock.zone()).toEpochSecond();
     }
 
     /** 交给统一长连接出口映射的业务拒绝。 */

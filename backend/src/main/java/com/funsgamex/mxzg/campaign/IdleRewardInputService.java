@@ -1,7 +1,7 @@
 /**
  * 挂机已恢复来源的权威输入：同一角色锁事务读取等级/VIP/神职，按需取得本区世界快照。
  * 主线只读快照使用VIP时长；本服务准备基础/神职/礼包条目并冻结各服活动控制状态。
- * 三类活动按同次服务器秒、上海开服日数及旧等级门槛筛选；查询只准备输入，不抽奖。
+ * 三类活动按同次服务器秒、区服时区与旧等级门槛筛选；查询只准备输入，不抽奖。
  * 不创建第二份角色状态，不抽奖、不推进计时、不发资产，也不把部分输入当作完整领取资格。
  */
 package com.funsgamex.mxzg.campaign;
@@ -9,8 +9,10 @@ package com.funsgamex.mxzg.campaign;
 import com.funsgamex.mxzg.world.WorldLevelService;
 import com.funsgamex.mxzg.privilege.PrivilegeGiftRules;
 import com.funsgamex.mxzg.privilege.PrivilegeGiftService;
+import com.funsgamex.mxzg.time.GameClock;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -37,6 +39,7 @@ public class IdleRewardInputService {
     private final IdleActivityService activities;
     /** 三类活动的等级门槛、选行及抽样规则，输入装配只查询门槛和行、不抽样。 */
     private final IdleActivityRules activityRules;
+    private final GameClock clock;
     /** 已恢复来源的组合配置版本，包含礼包与活动规则；不是资产或控制记录revision。 */
     private final String version;
 
@@ -56,7 +59,7 @@ public class IdleRewardInputService {
         OUTSIDE_RECORD_PERIOD,
         /** 016/034角色等级未严格大于配置门槛。 */
         ROLE_LEVEL_TOO_LOW,
-        /** 上海旧ceil开服日数尚未达到控制记录的最低天数。 */
+        /** 按旧 ceil 公式计算的开服日数尚未达到控制记录的最低天数。 */
         SERVER_TOO_YOUNG,
         /** 全部门槛已核实，掉落行完整；尚未抽样或发奖。 */
         APPLICABLE
@@ -72,10 +75,11 @@ public class IdleRewardInputService {
 
     /** 同次活动输入，保留原始开服时间与确实使用过的旧日数，不维护另一份活动状态。
      * @param openedAtSeconds 权威开服Unix秒，未配置明确为空，不默认应用启动时间
-     * @param openDays 本次资格判断用到的上海旧ceil日数；三项均可提前排除时为空
+     * @param openDays 本次资格判断用到的旧 ceil 日数；三项均可提前排除时为空
      * @param entries 按016、034、044顺序冻结，查询不推进控制或创建角色活动记录
+     * @param zone 权威区服时区，供同次纯计算核对开服日数
      */
-    public record ActivityInput(OptionalLong openedAtSeconds, OptionalLong openDays, List<Activity> entries) {
+    public record ActivityInput(OptionalLong openedAtSeconds, OptionalLong openDays, List<Activity> entries, ZoneId zone) {
         /** 冻结适用结果集合，后台控制变化不会修改已返回的输入。 */
         public ActivityInput {
             entries = List.copyOf(entries);
@@ -115,7 +119,7 @@ public class IdleRewardInputService {
     /** 注入真实持久来源并合成规则内容版本，不注入未实现模块的空服务。 */
     public IdleRewardInputService(JdbcTemplate jdbc, IdleRewardRules rules, WorldLevelService worlds,
                                   PrivilegeGiftService gifts, PrivilegeGiftRules giftRules,
-                                  IdleActivityService activities, IdleActivityRules activityRules) {
+                                  IdleActivityService activities, IdleActivityRules activityRules, GameClock clock) {
         this.jdbc = jdbc;
         this.rules = rules;
         this.worlds = worlds;
@@ -123,6 +127,7 @@ public class IdleRewardInputService {
         this.giftRules = giftRules;
         this.activities = activities;
         this.activityRules = activityRules;
+        this.clock = clock;
         try {
             var digest = MessageDigest.getInstance("SHA-256");
             digest.update(rules.version().getBytes(StandardCharsets.UTF_8));
@@ -195,7 +200,7 @@ public class IdleRewardInputService {
                     if (openDays.isEmpty()) {
                         long openedAt = snapshot.openedAtSeconds().orElseThrow(
                                 () -> new IllegalStateException("适用挂机活动缺少权威开服时间"));
-                        openDays = OptionalLong.of(IdleActivityRules.serverOpenDays(openedAt, nowSeconds));
+                        openDays = OptionalLong.of(IdleActivityRules.serverOpenDays(openedAt, nowSeconds, clock.zone()));
                     }
                     if (openDays.getAsLong() < period.limitDays()) {
                         status = ActivityStatus.SERVER_TOO_YOUNG;
@@ -207,7 +212,7 @@ public class IdleRewardInputService {
             }
             entries.add(new Activity(control, status, drop));
         }
-        return new ActivityInput(snapshot.openedAtSeconds(), openDays, entries);
+        return new ActivityInput(snapshot.openedAtSeconds(), openDays, entries, clock.zone());
     }
 
     /**

@@ -3,8 +3,10 @@ package com.funsgamex.mxzg;
 
 import com.funsgamex.mxzg.auth.*;
 import com.funsgamex.mxzg.dungeon.DailyDungeonType;
+import com.funsgamex.mxzg.mail.MailService;
 import com.funsgamex.mxzg.network.GameProtocolCodec;
 import com.funsgamex.mxzg.protocol.GameProtocol;
+import com.funsgamex.mxzg.reward.RewardGrantService.Reward;
 import com.funsgamex.mxzg.time.GameClock;
 import java.nio.ByteBuffer;
 import com.funsgamex.mxzg.campaign.CampaignService;
@@ -48,6 +50,7 @@ class GameSocketTest {
     @Autowired com.funsgamex.mxzg.network.GameSocketHandler handler;
     @Autowired CampaignService campaign;
     @Autowired JdbcTemplate jdbc;
+    @Autowired MailService mail;
     /** 控制实际活动采样的服务器秒数，测试结束后重置。 */
     @Autowired GameClock clock;
     @Autowired org.springframework.transaction.PlatformTransactionManager transactions;
@@ -1370,6 +1373,29 @@ class GameSocketTest {
             assertEquals(0, process.exitValue(), output);
             assertTrue(output.contains("PASS real TS client"), output);
         } finally { if (process.isAlive()) process.destroyForcibly(); }
+    }
+
+    /** 真实 TS 客户端通过 V99 读取两类邮件，确认语言同步、附件到账与重登幂等。 */
+    @Test void v2InternationalizationTypescriptRoundTrip() throws Exception {
+        String account = "i18n_" + UUID.randomUUID().toString().substring(0, 8);
+        String role = login.login(account, "local-1").role().id();
+        mail.deliverTemplateMail(role, 72014, 75618, List.of("7"), "首通奖励（第7关）",
+                "第7关通过奖励", List.of(new Reward(900102, 5)));
+        mail.deliver(role, "验收纯文本邮件", "这是一封保留原文的历史邮件。", List.of());
+        var script = java.nio.file.Path.of("..", "client", "tools", "run-game-socket-live.cjs").toAbsolutePath().normalize();
+        var process = new ProcessBuilder("node", script.toString(), Integer.toString(port), RUN_ID, account)
+                .redirectErrorStream(true).start();
+        try {
+            assertTrue(process.waitFor(40, TimeUnit.SECONDS), "V2 客户端联调进程超时");
+            String output = new String(process.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            assertEquals(0, process.exitValue(), output);
+            assertTrue(output.contains("PASS real TS v2 i18n"), output);
+            assertEquals(5, jdbc.queryForObject("SELECT language_id FROM game_role WHERE id=?", Integer.class, role));
+        } finally {
+            if (process.isAlive()) {
+                process.destroyForcibly();
+            }
+        }
     }
 
     /** 从真实 TS 连接验证祭坛四种写入、快照及重登后的持久原回执。 */

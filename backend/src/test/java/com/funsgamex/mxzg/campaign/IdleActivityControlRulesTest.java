@@ -72,7 +72,7 @@ class IdleActivityControlRulesTest {
     @Test
     void initialPeriodUsesShanghaiOpeningMidnightAndConfiguredDurations() {
         var rules = new IdleActivityControlRules(new ObjectMapper());
-        var timing = rules.initial(16, OPENED);
+        var timing = rules.initial(16, OPENED, java.time.ZoneId.of("Asia/Shanghai"));
         assertEquals(new IdleActivityService.Period(MIDNIGHT, MIDNIGHT + 7 * DAY,
                 MIDNIGHT + 9 * DAY, 1, MIDNIGHT, 0), timing.period());
         assertEquals(MIDNIGHT + 9 * DAY, timing.nextStartSeconds());
@@ -81,7 +81,7 @@ class IdleActivityControlRulesTest {
     /** 034首轮必须保留真实未来日期，long计算跨2038不回绕为已过期负秒。 */
     @Test
     void day9999KeepsTheFuturePeriodWithoutIntegerTimeOverflow() {
-        var timing = new IdleActivityControlRules(new ObjectMapper()).initial(34, OPENED);
+        var timing = new IdleActivityControlRules(new ObjectMapper()).initial(34, OPENED, java.time.ZoneId.of("Asia/Shanghai"));
         assertEquals(MIDNIGHT + 9998 * DAY, timing.period().startSeconds());
         assertTrue(timing.period().startSeconds() > Integer.MAX_VALUE);
         assertEquals(timing.period().startSeconds() + 7 * DAY, timing.period().endSeconds());
@@ -93,7 +93,7 @@ class IdleActivityControlRulesTest {
     @Test
     void advanceIsStrictAndMovesAtMostOneFrozenPeriod() {
         var rules = loopRules(0, 5);
-        var initial = rules.initial(16, OPENED);
+        var initial = rules.initial(16, OPENED, java.time.ZoneId.of("Asia/Shanghai"));
         long next = initial.nextStartSeconds();
         assertTrue(rules.advance(16, initial.period(), next, next - 1).isEmpty());
         assertTrue(rules.advance(16, initial.period(), next, next).isEmpty());
@@ -109,7 +109,7 @@ class IdleActivityControlRulesTest {
     void cycleZeroStopsAtTheMaximumConfiguredTurn() {
         var rules = new IdleActivityControlRules(new ObjectMapper());
         for (int id : List.of(16, 34)) {
-            var initial = rules.initial(id, OPENED);
+            var initial = rules.initial(id, OPENED, java.time.ZoneId.of("Asia/Shanghai"));
             assertTrue(rules.advance(id, initial.period(), initial.nextStartSeconds(),
                     initial.nextStartSeconds() + 1).isEmpty());
         }
@@ -120,7 +120,7 @@ class IdleActivityControlRulesTest {
     void repeatLastAndRestartCyclesKeepTheirDistinctTurnSemantics() {
         for (int cycle : List.of(1, 2)) {
             var rules = loopRules(cycle, 2);
-            var initial = rules.initial(16, OPENED);
+            var initial = rules.initial(16, OPENED, java.time.ZoneId.of("Asia/Shanghai"));
             var second = rules.advance(16, initial.period(), initial.nextStartSeconds(),
                     initial.nextStartSeconds() + 1).orElseThrow();
             assertEquals(2, second.period().turns());
@@ -152,7 +152,7 @@ class IdleActivityControlRulesTest {
         controls.set(0, control(16, 1, 7, 2, 0, 0, 7, 1));
         var rules = rules(controls);
         assertEquals(7, rules.schedule(16).openTimeLimit());
-        assertThrows(IllegalStateException.class, () -> rules.initial(16, OPENED));
+        assertThrows(IllegalStateException.class, () -> rules.initial(16, OPENED, java.time.ZoneId.of("Asia/Shanghai")));
     }
 
     /** 维护期限精确相加，靠近long上界时直接拒绝，不返回回绕时间或部分候选。 */
@@ -169,9 +169,9 @@ class IdleActivityControlRulesTest {
     @Test
     void invalidOpeningOrCurrentPeriodIsRejected() {
         var rules = loopRules(1, 2);
-        assertThrows(IllegalArgumentException.class, () -> rules.initial(16, -1));
-        assertThrows(IllegalArgumentException.class, () -> rules.initial(16, Long.MAX_VALUE));
-        var initial = rules.initial(16, OPENED);
+        assertThrows(IllegalArgumentException.class, () -> rules.initial(16, -1, java.time.ZoneId.of("Asia/Shanghai")));
+        assertThrows(IllegalArgumentException.class, () -> rules.initial(16, Long.MAX_VALUE, java.time.ZoneId.of("Asia/Shanghai")));
+        var initial = rules.initial(16, OPENED, java.time.ZoneId.of("Asia/Shanghai"));
         assertThrows(IllegalArgumentException.class,
                 () -> rules.advance(16, null, initial.nextStartSeconds(), OPENED));
         assertThrows(IllegalArgumentException.class,
@@ -180,7 +180,7 @@ class IdleActivityControlRulesTest {
                 () -> rules.advance(16, initial.period(), initial.nextStartSeconds(), -1));
         var invalid = new IdleActivityService.Period(10, 9, 10, 1, 10, 0);
         assertThrows(IllegalArgumentException.class, () -> rules.advance(16, invalid, 10, 11));
-        assertThrows(IllegalStateException.class, () -> rules.initial(44, OPENED));
+        assertThrows(IllegalStateException.class, () -> rules.initial(44, OPENED, java.time.ZoneId.of("Asia/Shanghai")));
     }
 
     /** 两类配置必须完整唯一；无效字段、非法循环类型或零长周期都不能用默认0补齐。 */

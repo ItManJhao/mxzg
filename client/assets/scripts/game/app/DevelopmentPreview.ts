@@ -23,7 +23,6 @@ import { DeviceInfoUtils } from "../../kernel/network/DeviceInfoUtils";
 import { ProjectConfigStore } from "../config/ProjectConfigStore";
 import { GlobalConfig } from "../config/GlobalConfig";
 import { MainConfigUtils } from "./MainConfigUtils";
-import { LOADING_PLAN } from "./LoadingPlan";
 
 import {assetManager} from "cc";
 import { GlobalLog } from "../../kernel/core/GlobalLog";
@@ -140,11 +139,7 @@ export class DevelopmentPreview {
             }
             // 独立入口不经过登录资源阶段，仍复用唯一计划和配置包，不恢复页面配置准备清单。
             MainConfigUtils.initialize();
-            for (const target of LOADING_PLAN.login) {
-                if ("config" in target) {
-                    await ProjectConfigStore.instance.prepare([target.config]);
-                }
-            }
+            await MainConfigUtils.prepareLanguage(() => this.valid());
             await MainConfigUtils.prepareGameConfig(() => {}, () => this.valid());
             if (!this.valid()) {
                 return true;

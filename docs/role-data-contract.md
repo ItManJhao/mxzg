@@ -38,13 +38,15 @@ V42 的独立 H2 和 MySQL 8.4 检查覆盖存量回填、同服并发、跨服�
 | exp | basics.experience | 角色本级经验，持久化，不是英雄经验 |
 | cup | basics.cup | 奖杯；新角色按 inituser 初始 1000 |
 | head_id / image_id / border_id | basics.headId / imageId / borderId | 三个不同资源身份；0 表示尚未设置 |
-| lang | basics.language | 新版当前简体中文 1；不等于区服语言配置 |
+| lang | basics.language | 最近一次有效的角色语言上报，初值 1。客户端按设备判语，字段不参与本机启动语言选择 |
 | create_time / last_request_time | basics.createdAtSeconds / lastLoginAtSeconds | 服务端 Unix 秒；显式登录更新最后登录，网络恢复不更新 |
 | mainlevel.exp（派生） | basics.experienceToNextLevel | 当前等级经验门槛，满级 0，不是客户端计算结果 |
 
 当前共享导出 inituser 为等级 1、经验 0、金币/钻石 0、奖杯 1000；mainlevel 等级 1 门槛 120、等级 2 为 360、最高 300。system.first_ordinary_lottery=10304012，herotype 对应星级 4，因此初始形象为 410304012。已逐行比对旧客户端 config/mainlevel.lua 与共享 JSON：全部 300 级经验门槛一致。后端构建直接打包这四张共享导出表，启动严格检查必需配置，不重复手写数值。
 
 V8 为 game_role 增加基础列。已有新版记录保持原 ID、等级和钱包；新增字段无历史证据时保留 0（语言默认 1），不能重置成新角色或伪造创建时间。本批迁移只在隔离测试库验证，日常库尚未应用。
+
+V2 的 `role.setLanguage` 接收当前会话的 `languageId`，允许 1、2、4、5。保存后 `role.basics.language` 随角色快照公开，重登可读回同一值。[设备判语与分包](localization-plan.md#a-计划启动判语)
 
 ## 通信与阅读路径
 

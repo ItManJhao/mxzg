@@ -2988,9 +2988,13 @@ var mxzg = $root.mxzg = (() => {
       Frame.prototype.blessingShopBuyRequest = null;
       Frame.prototype.blessingShopRefreshRequest = null;
       Frame.prototype.blessingShopReceipt = null;
+      Frame.prototype.roleSetLanguage = null;
+      Frame.prototype.roleLanguageSet = null;
+      Frame.prototype.gmTemplateMailRequest = null;
+      Frame.prototype.gmTemplateMailReceipt = null;
       let $oneOfFields;
       Object.defineProperty(Frame.prototype, "payload", {
-        get: $util.oneOfGetter($oneOfFields = ["authenticate", "accepted", "snapshot", "inventory", "heartbeat", "kicked", "empty", "login", "servers", "gmGrant", "gmResult", "gmStatus", "formationSave", "formationSaved", "battlePreview", "battlePreviewed", "chapterChallenge", "chapterBattleId", "chapterReceipt", "chapterReplay", "idleEncounter", "chapterIdleClaim", "chapterIdleClaimStatusRequest", "chapterIdleClaimReceipt", "chapterIdleClaimStatus", "rewardNotice", "chapterMilestoneClaim", "chapterMilestoneReceipt", "chapterMilestoneStatus", "heroFirstSummonRequest", "heroFirstSummonReceipt", "heroFirstSummonStatus", "chapterFirstRewardRequest", "chapterFirstRewardReceipt", "chapterFirstRewardStatus", "heroFragmentCombineRequest", "heroFragmentCombineStatusRequest", "heroFragmentCombineReceipt", "heroFragmentCombineStatus", "heroLevelUpgradeRequest", "heroLevelUpgradeStatusRequest", "heroLevelUpgradeReceipt", "heroLevelUpgradeStatus", "roleName", "heroSummonRequest", "heroSummonReceipt", "heroEquipmentChangeRequest", "heroEquipmentChangeReceipt", "marketState", "marketBuyRequest", "marketRefreshRequest", "marketReceipt", "dailyDungeonState", "dailyDungeonChallengeRequest", "dailyDungeonReceipt", "gmSetRoleLevel", "gmSetChapter", "gmSetTime", "gmTime", "roleImageChange", "roleRename", "roleTitles", "roleImages", "roleDecorations", "roleDecorationId", "rolePeerageDisplay", "heroStageAdvanceRequest", "heroStageAdvanceReceipt", "heroStageAdvanceStatus", "heroStageAdvanceStatusRequest", "heroLockSetRequest", "heroLockSetReceipt", "heroStarUpgradeRequest", "heroStarUpgradeReceipt", "heroJewelChangeRequest", "heroJewelChangeReceipt", "heroGodEquipmentChangeRequest", "heroGodEquipmentChangeReceipt", "heroGodEquipmentDrawRequest", "heroGodEquipmentDrawReceipt", "heroArtifactChangeRequest", "heroArtifactChangeReceipt", "godEquipmentShopBuyRequest", "godEquipmentShopBuyReceipt", "guildListRequest", "guildChangeRequest", "guildState", "vipClaimRequest", "vipClaimReceipt", "towerState", "towerFormationSave", "towerRequest", "towerSettlement", "arenaState", "arenaChallengeRequest", "arenaReplayRequest", "arenaReplay", "arenaSettlement", "arenaTicketBuyRequest", "arenaTicketPurchase", "chapterQuickBattleState", "chapterQuickBattleClaim", "chapterQuickBattleReceipt", "formationPowerRequest", "formationPower", "guildShopBuyRequest", "guildShopState", "guildDonationRequest", "guildDonationState", "guildRankingState", "questClaimRequest", "questSnapshot", "questClaimReceipt", "questChanged", "rankingListRequest", "rankingLikeRequest", "rankingOverview", "rankingDetail", "rankingLikeReceipt", "mailCommand", "mailboxState", "mailboxReceipt", "friendSearchRequest", "friendChangeRequest", "friendState", "friendSearchResult", "friendChangeResult", "arenaRanking", "arenaSeason", "arenaChestRequest", "arenaChestReceipt", "arenaLikeRequest", "arenaLikeReceipt", "arenaDefense", "arenaDefenseSave", "arenaDefenseSaved", "arenaShopState", "arenaShopBuy", "arenaShopReceipt", "chatHistoryRequest", "chatSendRequest", "chatReadRequest", "chatHistory", "chatSendResult", "chatOverview", "blackMarketListRequest", "blackMarketBuyRequest", "blackMarketState", "blackMarketReceipt", "smithPreviewRequest", "smithForgeRequest", "smithForgeAllRequest", "smithPreview", "smithReceipt", "dreamlandState", "dreamlandCommand", "dreamlandSettlement", "dreamlandAssistance", "dreamlandRanking", "dreamlandFormationPowerRequest", "dreamlandFormationPower", "trialState", "trialCommand", "trialSettlement", "trialAssistance", "trialShopState", "trialShopBuy", "trialShopReceipt", "rainbowState", "rainbowChallengeRequest", "rainbowChallengeResponse", "rainbowHistoryRequest", "rainbowHistory", "rainbowReplayRequest", "rainbowLineupSaved", "guildTechnologyState", "guildTechnologyCommand", "guildTechnologyReceipt", "guildDungeonState", "guildDungeonFormationSaved", "guildDungeonChallenge", "guildDungeonReceipt", "guildDungeonLast", "guildDungeonDamageRanking", "guildDungeonPurchase", "guildDungeonPurchaseReceipt", "guildWorldBossState", "guildWorldBossFormationSaved", "guildWorldBossBattleCommand", "guildWorldBossReceipt", "guildWorldBossLast", "guildWorldBossRankQuery", "guildWorldBossRanking", "guildWorldBossOpponents", "guildWorldBossHistory", "guildWorldBossReplayQuery", "guildWorldBossSchedule", "guildWarState", "guildWarFormationCommand", "guildWarOrderCommand", "guildWarWriteReceipt", "guildWarHistoryQuery", "guildWarBattleResults", "guildWarReplayQuery", "guildWarReplay", "guildWarChestState", "guildWarChestCommand", "guildWarChestReceipt", "guildWarActiveRoad", "guildWarMemberQuery", "guildWarMemberDetail", "goddessState", "goddessTrainingCommand", "goddessTrainingReceipt", "tavernDispatchStart", "tavernDispatchClaim", "tavernDispatchState", "tavernDispatchReceipt", "tavernDispatchRefresh", "altarSacrificeRequest", "altarSacrificeReceipt", "altarRebornRequest", "altarRebornReceipt", "altarShopState", "altarShopBuyRequest", "altarShopRefreshRequest", "altarShopReceipt", "blessingState", "blessingRefreshRequest", "blessingDrawRequest", "blessingLuckyClaimRequest", "blessingPoolReceipt", "blessingShopState", "blessingShopBuyRequest", "blessingShopRefreshRequest", "blessingShopReceipt"]),
+        get: $util.oneOfGetter($oneOfFields = ["authenticate", "accepted", "snapshot", "inventory", "heartbeat", "kicked", "empty", "login", "servers", "gmGrant", "gmResult", "gmStatus", "formationSave", "formationSaved", "battlePreview", "battlePreviewed", "chapterChallenge", "chapterBattleId", "chapterReceipt", "chapterReplay", "idleEncounter", "chapterIdleClaim", "chapterIdleClaimStatusRequest", "chapterIdleClaimReceipt", "chapterIdleClaimStatus", "rewardNotice", "chapterMilestoneClaim", "chapterMilestoneReceipt", "chapterMilestoneStatus", "heroFirstSummonRequest", "heroFirstSummonReceipt", "heroFirstSummonStatus", "chapterFirstRewardRequest", "chapterFirstRewardReceipt", "chapterFirstRewardStatus", "heroFragmentCombineRequest", "heroFragmentCombineStatusRequest", "heroFragmentCombineReceipt", "heroFragmentCombineStatus", "heroLevelUpgradeRequest", "heroLevelUpgradeStatusRequest", "heroLevelUpgradeReceipt", "heroLevelUpgradeStatus", "roleName", "heroSummonRequest", "heroSummonReceipt", "heroEquipmentChangeRequest", "heroEquipmentChangeReceipt", "marketState", "marketBuyRequest", "marketRefreshRequest", "marketReceipt", "dailyDungeonState", "dailyDungeonChallengeRequest", "dailyDungeonReceipt", "gmSetRoleLevel", "gmSetChapter", "gmSetTime", "gmTime", "roleImageChange", "roleRename", "roleTitles", "roleImages", "roleDecorations", "roleDecorationId", "rolePeerageDisplay", "heroStageAdvanceRequest", "heroStageAdvanceReceipt", "heroStageAdvanceStatus", "heroStageAdvanceStatusRequest", "heroLockSetRequest", "heroLockSetReceipt", "heroStarUpgradeRequest", "heroStarUpgradeReceipt", "heroJewelChangeRequest", "heroJewelChangeReceipt", "heroGodEquipmentChangeRequest", "heroGodEquipmentChangeReceipt", "heroGodEquipmentDrawRequest", "heroGodEquipmentDrawReceipt", "heroArtifactChangeRequest", "heroArtifactChangeReceipt", "godEquipmentShopBuyRequest", "godEquipmentShopBuyReceipt", "guildListRequest", "guildChangeRequest", "guildState", "vipClaimRequest", "vipClaimReceipt", "towerState", "towerFormationSave", "towerRequest", "towerSettlement", "arenaState", "arenaChallengeRequest", "arenaReplayRequest", "arenaReplay", "arenaSettlement", "arenaTicketBuyRequest", "arenaTicketPurchase", "chapterQuickBattleState", "chapterQuickBattleClaim", "chapterQuickBattleReceipt", "formationPowerRequest", "formationPower", "guildShopBuyRequest", "guildShopState", "guildDonationRequest", "guildDonationState", "guildRankingState", "questClaimRequest", "questSnapshot", "questClaimReceipt", "questChanged", "rankingListRequest", "rankingLikeRequest", "rankingOverview", "rankingDetail", "rankingLikeReceipt", "mailCommand", "mailboxState", "mailboxReceipt", "friendSearchRequest", "friendChangeRequest", "friendState", "friendSearchResult", "friendChangeResult", "arenaRanking", "arenaSeason", "arenaChestRequest", "arenaChestReceipt", "arenaLikeRequest", "arenaLikeReceipt", "arenaDefense", "arenaDefenseSave", "arenaDefenseSaved", "arenaShopState", "arenaShopBuy", "arenaShopReceipt", "chatHistoryRequest", "chatSendRequest", "chatReadRequest", "chatHistory", "chatSendResult", "chatOverview", "blackMarketListRequest", "blackMarketBuyRequest", "blackMarketState", "blackMarketReceipt", "smithPreviewRequest", "smithForgeRequest", "smithForgeAllRequest", "smithPreview", "smithReceipt", "dreamlandState", "dreamlandCommand", "dreamlandSettlement", "dreamlandAssistance", "dreamlandRanking", "dreamlandFormationPowerRequest", "dreamlandFormationPower", "trialState", "trialCommand", "trialSettlement", "trialAssistance", "trialShopState", "trialShopBuy", "trialShopReceipt", "rainbowState", "rainbowChallengeRequest", "rainbowChallengeResponse", "rainbowHistoryRequest", "rainbowHistory", "rainbowReplayRequest", "rainbowLineupSaved", "guildTechnologyState", "guildTechnologyCommand", "guildTechnologyReceipt", "guildDungeonState", "guildDungeonFormationSaved", "guildDungeonChallenge", "guildDungeonReceipt", "guildDungeonLast", "guildDungeonDamageRanking", "guildDungeonPurchase", "guildDungeonPurchaseReceipt", "guildWorldBossState", "guildWorldBossFormationSaved", "guildWorldBossBattleCommand", "guildWorldBossReceipt", "guildWorldBossLast", "guildWorldBossRankQuery", "guildWorldBossRanking", "guildWorldBossOpponents", "guildWorldBossHistory", "guildWorldBossReplayQuery", "guildWorldBossSchedule", "guildWarState", "guildWarFormationCommand", "guildWarOrderCommand", "guildWarWriteReceipt", "guildWarHistoryQuery", "guildWarBattleResults", "guildWarReplayQuery", "guildWarReplay", "guildWarChestState", "guildWarChestCommand", "guildWarChestReceipt", "guildWarActiveRoad", "guildWarMemberQuery", "guildWarMemberDetail", "goddessState", "goddessTrainingCommand", "goddessTrainingReceipt", "tavernDispatchStart", "tavernDispatchClaim", "tavernDispatchState", "tavernDispatchReceipt", "tavernDispatchRefresh", "altarSacrificeRequest", "altarSacrificeReceipt", "altarRebornRequest", "altarRebornReceipt", "altarShopState", "altarShopBuyRequest", "altarShopRefreshRequest", "altarShopReceipt", "blessingState", "blessingRefreshRequest", "blessingDrawRequest", "blessingLuckyClaimRequest", "blessingPoolReceipt", "blessingShopState", "blessingShopBuyRequest", "blessingShopRefreshRequest", "blessingShopReceipt", "roleSetLanguage", "roleLanguageSet", "gmTemplateMailRequest", "gmTemplateMailReceipt"]),
         set: $util.oneOfSetter($oneOfFields)
       });
       Frame.create = function create(properties) {
@@ -4215,6 +4219,26 @@ var mxzg = $root.mxzg = (() => {
             /* id 245, wireType 2 =*/
             1962
           ).fork(), q + 1).ldelim();
+        if (message.roleSetLanguage != null && Object.hasOwnProperty.call(message, "roleSetLanguage"))
+          $root.mxzg.game.RoleSetLanguage.encode(message.roleSetLanguage, writer.uint32(
+            /* id 246, wireType 2 =*/
+            1970
+          ).fork(), q + 1).ldelim();
+        if (message.roleLanguageSet != null && Object.hasOwnProperty.call(message, "roleLanguageSet"))
+          $root.mxzg.game.RoleLanguageSet.encode(message.roleLanguageSet, writer.uint32(
+            /* id 247, wireType 2 =*/
+            1978
+          ).fork(), q + 1).ldelim();
+        if (message.gmTemplateMailRequest != null && Object.hasOwnProperty.call(message, "gmTemplateMailRequest"))
+          $root.mxzg.game.GmTemplateMailRequest.encode(message.gmTemplateMailRequest, writer.uint32(
+            /* id 248, wireType 2 =*/
+            1986
+          ).fork(), q + 1).ldelim();
+        if (message.gmTemplateMailReceipt != null && Object.hasOwnProperty.call(message, "gmTemplateMailReceipt"))
+          $root.mxzg.game.GmTemplateMailReceipt.encode(message.gmTemplateMailReceipt, writer.uint32(
+            /* id 249, wireType 2 =*/
+            1994
+          ).fork(), q + 1).ldelim();
         return writer;
       };
       Frame.decode = function decode(reader, length, error, long) {
@@ -5210,6 +5234,22 @@ var mxzg = $root.mxzg = (() => {
             }
             case 245: {
               message.blessingShopReceipt = $root.mxzg.game.BlessingShopReceipt.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 246: {
+              message.roleSetLanguage = $root.mxzg.game.RoleSetLanguage.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 247: {
+              message.roleLanguageSet = $root.mxzg.game.RoleLanguageSet.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 248: {
+              message.gmTemplateMailRequest = $root.mxzg.game.GmTemplateMailRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 249: {
+              message.gmTemplateMailReceipt = $root.mxzg.game.GmTemplateMailReceipt.decode(reader, reader.uint32(), void 0, long + 1);
               break;
             }
             default:
@@ -7619,6 +7659,46 @@ var mxzg = $root.mxzg = (() => {
               return "blessingShopReceipt." + error;
           }
         }
+        if (message.roleSetLanguage != null && Object.hasOwnProperty.call(message, "roleSetLanguage")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.RoleSetLanguage.verify(message.roleSetLanguage, long + 1);
+            if (error)
+              return "roleSetLanguage." + error;
+          }
+        }
+        if (message.roleLanguageSet != null && Object.hasOwnProperty.call(message, "roleLanguageSet")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.RoleLanguageSet.verify(message.roleLanguageSet, long + 1);
+            if (error)
+              return "roleLanguageSet." + error;
+          }
+        }
+        if (message.gmTemplateMailRequest != null && Object.hasOwnProperty.call(message, "gmTemplateMailRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.GmTemplateMailRequest.verify(message.gmTemplateMailRequest, long + 1);
+            if (error)
+              return "gmTemplateMailRequest." + error;
+          }
+        }
+        if (message.gmTemplateMailReceipt != null && Object.hasOwnProperty.call(message, "gmTemplateMailReceipt")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.GmTemplateMailReceipt.verify(message.gmTemplateMailReceipt, long + 1);
+            if (error)
+              return "gmTemplateMailReceipt." + error;
+          }
+        }
         return null;
       };
       Frame.fromObject = function fromObject(object, long) {
@@ -8827,6 +8907,26 @@ var mxzg = $root.mxzg = (() => {
           if (!$util.isObject(object.blessingShopReceipt))
             throw TypeError(".mxzg.game.Frame.blessingShopReceipt: object expected");
           message.blessingShopReceipt = $root.mxzg.game.BlessingShopReceipt.fromObject(object.blessingShopReceipt, long + 1);
+        }
+        if (object.roleSetLanguage != null) {
+          if (!$util.isObject(object.roleSetLanguage))
+            throw TypeError(".mxzg.game.Frame.roleSetLanguage: object expected");
+          message.roleSetLanguage = $root.mxzg.game.RoleSetLanguage.fromObject(object.roleSetLanguage, long + 1);
+        }
+        if (object.roleLanguageSet != null) {
+          if (!$util.isObject(object.roleLanguageSet))
+            throw TypeError(".mxzg.game.Frame.roleLanguageSet: object expected");
+          message.roleLanguageSet = $root.mxzg.game.RoleLanguageSet.fromObject(object.roleLanguageSet, long + 1);
+        }
+        if (object.gmTemplateMailRequest != null) {
+          if (!$util.isObject(object.gmTemplateMailRequest))
+            throw TypeError(".mxzg.game.Frame.gmTemplateMailRequest: object expected");
+          message.gmTemplateMailRequest = $root.mxzg.game.GmTemplateMailRequest.fromObject(object.gmTemplateMailRequest, long + 1);
+        }
+        if (object.gmTemplateMailReceipt != null) {
+          if (!$util.isObject(object.gmTemplateMailReceipt))
+            throw TypeError(".mxzg.game.Frame.gmTemplateMailReceipt: object expected");
+          message.gmTemplateMailReceipt = $root.mxzg.game.GmTemplateMailReceipt.fromObject(object.gmTemplateMailReceipt, long + 1);
         }
         return message;
       };
@@ -10040,6 +10140,26 @@ var mxzg = $root.mxzg = (() => {
           object.blessingShopReceipt = $root.mxzg.game.BlessingShopReceipt.toObject(message.blessingShopReceipt, options, q + 1);
           if (options.oneofs)
             object.payload = "blessingShopReceipt";
+        }
+        if (message.roleSetLanguage != null && Object.hasOwnProperty.call(message, "roleSetLanguage")) {
+          object.roleSetLanguage = $root.mxzg.game.RoleSetLanguage.toObject(message.roleSetLanguage, options, q + 1);
+          if (options.oneofs)
+            object.payload = "roleSetLanguage";
+        }
+        if (message.roleLanguageSet != null && Object.hasOwnProperty.call(message, "roleLanguageSet")) {
+          object.roleLanguageSet = $root.mxzg.game.RoleLanguageSet.toObject(message.roleLanguageSet, options, q + 1);
+          if (options.oneofs)
+            object.payload = "roleLanguageSet";
+        }
+        if (message.gmTemplateMailRequest != null && Object.hasOwnProperty.call(message, "gmTemplateMailRequest")) {
+          object.gmTemplateMailRequest = $root.mxzg.game.GmTemplateMailRequest.toObject(message.gmTemplateMailRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "gmTemplateMailRequest";
+        }
+        if (message.gmTemplateMailReceipt != null && Object.hasOwnProperty.call(message, "gmTemplateMailReceipt")) {
+          object.gmTemplateMailReceipt = $root.mxzg.game.GmTemplateMailReceipt.toObject(message.gmTemplateMailReceipt, options, q + 1);
+          if (options.oneofs)
+            object.payload = "gmTemplateMailReceipt";
         }
         return object;
       };
@@ -14100,6 +14220,7 @@ var mxzg = $root.mxzg = (() => {
     })();
     game.MailEntry = (function() {
       function MailEntry(properties) {
+        this.templateParams = [];
         if (properties) {
           for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
             if (properties[keys[i]] != null && keys[i] !== "__proto__")
@@ -14112,6 +14233,8 @@ var mxzg = $root.mxzg = (() => {
       MailEntry.prototype.read = false;
       MailEntry.prototype.claimed = false;
       MailEntry.prototype.hasAttachments = false;
+      MailEntry.prototype.titleLangId = 0;
+      MailEntry.prototype.templateParams = $util.emptyArray;
       MailEntry.create = function create(properties) {
         return new MailEntry(properties);
       };
@@ -14146,6 +14269,17 @@ var mxzg = $root.mxzg = (() => {
           /* id 6, wireType 0 =*/
           48
         ).bool(message.hasAttachments);
+        if (message.titleLangId != null && Object.hasOwnProperty.call(message, "titleLangId"))
+          writer.uint32(
+            /* id 7, wireType 0 =*/
+            56
+          ).uint32(message.titleLangId);
+        if (message.templateParams != null && message.templateParams.length)
+          for (let i = 0; i < message.templateParams.length; ++i)
+            writer.uint32(
+              /* id 8, wireType 2 =*/
+              66
+            ).string(message.templateParams[i]);
         return writer;
       };
       MailEntry.decode = function decode(reader, length, error, long) {
@@ -14195,6 +14329,16 @@ var mxzg = $root.mxzg = (() => {
               message.hasAttachments = reader.bool();
               break;
             }
+            case 7: {
+              message.titleLangId = reader.uint32();
+              break;
+            }
+            case 8: {
+              if (!(message.templateParams && message.templateParams.length))
+                message.templateParams = [];
+              message.templateParams.push(reader.string());
+              break;
+            }
             default:
               reader.skipType(tag & 7, long);
               break;
@@ -14238,6 +14382,17 @@ var mxzg = $root.mxzg = (() => {
           return "claimed: boolean expected";
         if (typeof message.hasAttachments !== "boolean")
           return "hasAttachments: boolean expected";
+        if (message.titleLangId != null && Object.hasOwnProperty.call(message, "titleLangId")) {
+          if (!$util.isInteger(message.titleLangId))
+            return "titleLangId: integer expected";
+        }
+        if (message.templateParams != null && Object.hasOwnProperty.call(message, "templateParams")) {
+          if (!Array.isArray(message.templateParams))
+            return "templateParams: array expected";
+          for (let i = 0; i < message.templateParams.length; ++i)
+            if (!$util.isString(message.templateParams[i]))
+              return "templateParams: string[] expected";
+        }
         return null;
       };
       MailEntry.fromObject = function fromObject(object, long) {
@@ -14270,6 +14425,15 @@ var mxzg = $root.mxzg = (() => {
           message.claimed = Boolean(object.claimed);
         if (object.hasAttachments != null)
           message.hasAttachments = Boolean(object.hasAttachments);
+        if (object.titleLangId != null)
+          message.titleLangId = object.titleLangId >>> 0;
+        if (object.templateParams) {
+          if (!Array.isArray(object.templateParams))
+            throw TypeError(".mxzg.game.MailEntry.templateParams: array expected");
+          message.templateParams = [];
+          for (let i = 0; i < object.templateParams.length; ++i)
+            message.templateParams[i] = String(object.templateParams[i]);
+        }
         return message;
       };
       MailEntry.toObject = function toObject(message, options, q) {
@@ -14280,6 +14444,8 @@ var mxzg = $root.mxzg = (() => {
         if (q > $util.recursionLimit)
           throw Error("max depth exceeded");
         let object = {};
+        if (options.arrays || options.defaults)
+          object.templateParams = [];
         if (options.defaults) {
           object.id = "";
           object.title = "";
@@ -14291,6 +14457,7 @@ var mxzg = $root.mxzg = (() => {
           object.read = false;
           object.claimed = false;
           object.hasAttachments = false;
+          object.titleLangId = 0;
         }
         if (message.id != null && Object.hasOwnProperty.call(message, "id"))
           object.id = message.id;
@@ -14309,6 +14476,13 @@ var mxzg = $root.mxzg = (() => {
           object.claimed = message.claimed;
         if (message.hasAttachments != null && Object.hasOwnProperty.call(message, "hasAttachments"))
           object.hasAttachments = message.hasAttachments;
+        if (message.titleLangId != null && Object.hasOwnProperty.call(message, "titleLangId"))
+          object.titleLangId = message.titleLangId;
+        if (message.templateParams && message.templateParams.length) {
+          object.templateParams = [];
+          for (let j = 0; j < message.templateParams.length; ++j)
+            object.templateParams[j] = message.templateParams[j];
+        }
         return object;
       };
       MailEntry.prototype.toJSON = function toJSON() {
@@ -14325,6 +14499,7 @@ var mxzg = $root.mxzg = (() => {
     game.MailDetail = (function() {
       function MailDetail(properties) {
         this.attachments = [];
+        this.templateParams = [];
         if (properties) {
           for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
             if (properties[keys[i]] != null && keys[i] !== "__proto__")
@@ -14334,6 +14509,8 @@ var mxzg = $root.mxzg = (() => {
       MailDetail.prototype.id = "";
       MailDetail.prototype.content = "";
       MailDetail.prototype.attachments = $util.emptyArray;
+      MailDetail.prototype.contentLangId = 0;
+      MailDetail.prototype.templateParams = $util.emptyArray;
       MailDetail.create = function create(properties) {
         return new MailDetail(properties);
       };
@@ -14358,6 +14535,17 @@ var mxzg = $root.mxzg = (() => {
               /* id 3, wireType 2 =*/
               26
             ).fork(), q + 1).ldelim();
+        if (message.contentLangId != null && Object.hasOwnProperty.call(message, "contentLangId"))
+          writer.uint32(
+            /* id 4, wireType 0 =*/
+            32
+          ).uint32(message.contentLangId);
+        if (message.templateParams != null && message.templateParams.length)
+          for (let i = 0; i < message.templateParams.length; ++i)
+            writer.uint32(
+              /* id 5, wireType 2 =*/
+              42
+            ).string(message.templateParams[i]);
         return writer;
       };
       MailDetail.decode = function decode(reader, length, error, long) {
@@ -14397,6 +14585,16 @@ var mxzg = $root.mxzg = (() => {
               message.attachments.push($root.mxzg.game.ChapterReward.decode(reader, reader.uint32(), void 0, long + 1));
               break;
             }
+            case 4: {
+              message.contentLangId = reader.uint32();
+              break;
+            }
+            case 5: {
+              if (!(message.templateParams && message.templateParams.length))
+                message.templateParams = [];
+              message.templateParams.push(reader.string());
+              break;
+            }
             default:
               reader.skipType(tag & 7, long);
               break;
@@ -14433,6 +14631,17 @@ var mxzg = $root.mxzg = (() => {
               return "attachments." + error;
           }
         }
+        if (message.contentLangId != null && Object.hasOwnProperty.call(message, "contentLangId")) {
+          if (!$util.isInteger(message.contentLangId))
+            return "contentLangId: integer expected";
+        }
+        if (message.templateParams != null && Object.hasOwnProperty.call(message, "templateParams")) {
+          if (!Array.isArray(message.templateParams))
+            return "templateParams: array expected";
+          for (let i = 0; i < message.templateParams.length; ++i)
+            if (!$util.isString(message.templateParams[i]))
+              return "templateParams: string[] expected";
+        }
         return null;
       };
       MailDetail.fromObject = function fromObject(object, long) {
@@ -14459,6 +14668,15 @@ var mxzg = $root.mxzg = (() => {
             message.attachments[i] = $root.mxzg.game.ChapterReward.fromObject(object.attachments[i], long + 1);
           }
         }
+        if (object.contentLangId != null)
+          message.contentLangId = object.contentLangId >>> 0;
+        if (object.templateParams) {
+          if (!Array.isArray(object.templateParams))
+            throw TypeError(".mxzg.game.MailDetail.templateParams: array expected");
+          message.templateParams = [];
+          for (let i = 0; i < object.templateParams.length; ++i)
+            message.templateParams[i] = String(object.templateParams[i]);
+        }
         return message;
       };
       MailDetail.toObject = function toObject(message, options, q) {
@@ -14469,11 +14687,14 @@ var mxzg = $root.mxzg = (() => {
         if (q > $util.recursionLimit)
           throw Error("max depth exceeded");
         let object = {};
-        if (options.arrays || options.defaults)
+        if (options.arrays || options.defaults) {
           object.attachments = [];
+          object.templateParams = [];
+        }
         if (options.defaults) {
           object.id = "";
           object.content = "";
+          object.contentLangId = 0;
         }
         if (message.id != null && Object.hasOwnProperty.call(message, "id"))
           object.id = message.id;
@@ -14483,6 +14704,13 @@ var mxzg = $root.mxzg = (() => {
           object.attachments = [];
           for (let j = 0; j < message.attachments.length; ++j)
             object.attachments[j] = $root.mxzg.game.ChapterReward.toObject(message.attachments[j], options, q + 1);
+        }
+        if (message.contentLangId != null && Object.hasOwnProperty.call(message, "contentLangId"))
+          object.contentLangId = message.contentLangId;
+        if (message.templateParams && message.templateParams.length) {
+          object.templateParams = [];
+          for (let j = 0; j < message.templateParams.length; ++j)
+            object.templateParams[j] = message.templateParams[j];
         }
         return object;
       };
@@ -66443,6 +66671,257 @@ var mxzg = $root.mxzg = (() => {
       };
       return RoleName;
     })();
+    game.RoleSetLanguage = (function() {
+      function RoleSetLanguage(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      RoleSetLanguage.prototype.languageId = 0;
+      RoleSetLanguage.create = function create(properties) {
+        return new RoleSetLanguage(properties);
+      };
+      RoleSetLanguage.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).uint32(message.languageId);
+        return writer;
+      };
+      RoleSetLanguage.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.RoleSetLanguage();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.languageId = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "languageId"))
+          throw $util.ProtocolError("missing required 'languageId'", { instance: message });
+        return message;
+      };
+      RoleSetLanguage.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.languageId))
+          return "languageId: integer expected";
+        return null;
+      };
+      RoleSetLanguage.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.RoleSetLanguage)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.RoleSetLanguage: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.RoleSetLanguage();
+        if (object.languageId != null)
+          message.languageId = object.languageId >>> 0;
+        return message;
+      };
+      RoleSetLanguage.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults)
+          object.languageId = 0;
+        if (message.languageId != null && Object.hasOwnProperty.call(message, "languageId"))
+          object.languageId = message.languageId;
+        return object;
+      };
+      RoleSetLanguage.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      RoleSetLanguage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.RoleSetLanguage";
+      };
+      return RoleSetLanguage;
+    })();
+    game.RoleLanguageSet = (function() {
+      function RoleLanguageSet(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      RoleLanguageSet.prototype.roleId = "";
+      RoleLanguageSet.prototype.languageId = 0;
+      RoleLanguageSet.create = function create(properties) {
+        return new RoleLanguageSet(properties);
+      };
+      RoleLanguageSet.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.languageId);
+        return writer;
+      };
+      RoleLanguageSet.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.RoleLanguageSet();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 2: {
+              message.languageId = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "languageId"))
+          throw $util.ProtocolError("missing required 'languageId'", { instance: message });
+        return message;
+      };
+      RoleLanguageSet.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isInteger(message.languageId))
+          return "languageId: integer expected";
+        return null;
+      };
+      RoleLanguageSet.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.RoleLanguageSet)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.RoleLanguageSet: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.RoleLanguageSet();
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.languageId != null)
+          message.languageId = object.languageId >>> 0;
+        return message;
+      };
+      RoleLanguageSet.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.roleId = "";
+          object.languageId = 0;
+        }
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.languageId != null && Object.hasOwnProperty.call(message, "languageId"))
+          object.languageId = message.languageId;
+        return object;
+      };
+      RoleLanguageSet.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      RoleLanguageSet.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.RoleLanguageSet";
+      };
+      return RoleLanguageSet;
+    })();
     game.RoleImageChange = (function() {
       function RoleImageChange(properties) {
         if (properties) {
@@ -74012,6 +74491,275 @@ var mxzg = $root.mxzg = (() => {
         return typeUrlPrefix + "/mxzg.game.GmStatus";
       };
       return GmStatus;
+    })();
+    game.GmTemplateMailRequest = (function() {
+      function GmTemplateMailRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GmTemplateMailRequest.prototype.requestId = "";
+      GmTemplateMailRequest.create = function create(properties) {
+        return new GmTemplateMailRequest(properties);
+      };
+      GmTemplateMailRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        return writer;
+      };
+      GmTemplateMailRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GmTemplateMailRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        return message;
+      };
+      GmTemplateMailRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        return null;
+      };
+      GmTemplateMailRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GmTemplateMailRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GmTemplateMailRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GmTemplateMailRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        return message;
+      };
+      GmTemplateMailRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults)
+          object.requestId = "";
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        return object;
+      };
+      GmTemplateMailRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GmTemplateMailRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GmTemplateMailRequest";
+      };
+      return GmTemplateMailRequest;
+    })();
+    game.GmTemplateMailReceipt = (function() {
+      function GmTemplateMailReceipt(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GmTemplateMailReceipt.prototype.requestId = "";
+      GmTemplateMailReceipt.prototype.templateMailId = "";
+      GmTemplateMailReceipt.prototype.legacyMailId = "";
+      GmTemplateMailReceipt.create = function create(properties) {
+        return new GmTemplateMailReceipt(properties);
+      };
+      GmTemplateMailReceipt.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.templateMailId);
+        writer.uint32(
+          /* id 3, wireType 2 =*/
+          26
+        ).string(message.legacyMailId);
+        return writer;
+      };
+      GmTemplateMailReceipt.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GmTemplateMailReceipt();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.templateMailId = reader.string();
+              break;
+            }
+            case 3: {
+              message.legacyMailId = reader.string();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "templateMailId"))
+          throw $util.ProtocolError("missing required 'templateMailId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "legacyMailId"))
+          throw $util.ProtocolError("missing required 'legacyMailId'", { instance: message });
+        return message;
+      };
+      GmTemplateMailReceipt.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isString(message.templateMailId))
+          return "templateMailId: string expected";
+        if (!$util.isString(message.legacyMailId))
+          return "legacyMailId: string expected";
+        return null;
+      };
+      GmTemplateMailReceipt.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GmTemplateMailReceipt)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GmTemplateMailReceipt: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GmTemplateMailReceipt();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.templateMailId != null)
+          message.templateMailId = String(object.templateMailId);
+        if (object.legacyMailId != null)
+          message.legacyMailId = String(object.legacyMailId);
+        return message;
+      };
+      GmTemplateMailReceipt.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.templateMailId = "";
+          object.legacyMailId = "";
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.templateMailId != null && Object.hasOwnProperty.call(message, "templateMailId"))
+          object.templateMailId = message.templateMailId;
+        if (message.legacyMailId != null && Object.hasOwnProperty.call(message, "legacyMailId"))
+          object.legacyMailId = message.legacyMailId;
+        return object;
+      };
+      GmTemplateMailReceipt.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GmTemplateMailReceipt.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GmTemplateMailReceipt";
+      };
+      return GmTemplateMailReceipt;
     })();
     game.GmSetRoleLevel = (function() {
       function GmSetRoleLevel(properties) {

@@ -5,10 +5,9 @@ import java.util.*;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import com.funsgamex.mxzg.network.AssetSyncService;
+import com.funsgamex.mxzg.time.GameClock;
 @Service
 public class TimedInventoryService {
-    /** 用户确认所有新版区服统一北京时间日切，不使用部署机器默认时区。 */
-    private static final ZoneId RESET_ZONE=ZoneId.of("Asia/Shanghai");
     /** 单件期限物品，ID 全程使用字符串；两个时间均为 Unix 秒。 */
     public record Item(String instanceId, int itemId, long activeAtSeconds, long expiresAtSeconds) {}
     /** 当前有效实例及生成列表时的服务器时刻，客户端不能自行延长期限。 */
@@ -19,13 +18,21 @@ public class TimedInventoryService {
     private final AssetSyncService sync;
     /** 原策划期限规则，拒绝调用方自行指定效果和时长。 */
     private final TimedItemRules rules;
+    private final GameClock clock;
     /** 注入共享数据库、资产提交出口和可信期限规则。 */
-    public TimedInventoryService(JdbcTemplate jdbc, AssetSyncService sync, TimedItemRules rules) { this.jdbc=jdbc; this.sync=sync; this.rules=rules; }
-    /** 旧公式：激活当天当地零点 + 有效天数 × 86400 - 1 秒；统一北京时间，不取机器默认值。 */
-    public static long expiration(long activeAtSeconds, int validDays) {
+    public TimedInventoryService(JdbcTemplate jdbc, AssetSyncService sync, TimedItemRules rules, GameClock clock) {
+        this.jdbc = jdbc;
+        this.sync = sync;
+        this.rules = rules;
+        this.clock = clock;
+    }
+
+    /** 按区服自然日计有效天数，到最后一个有效日的最后一秒。 */
+    public long expiration(long activeAtSeconds, int validDays) {
         if(activeAtSeconds<0 || validDays<=0) throw new IllegalArgumentException("期限参数无效");
-        long start=Instant.ofEpochSecond(activeAtSeconds).atZone(RESET_ZONE).toLocalDate().atStartOfDay(RESET_ZONE).toEpochSecond();
-        return Math.subtractExact(Math.addExact(start,Math.multiplyExact((long)validDays,86400L)),1L);
+        var zone = clock.zone();
+        return Instant.ofEpochSecond(activeAtSeconds).atZone(zone).toLocalDate().plusDays(validDays)
+                .atStartOfDay(zone).toEpochSecond() - 1;
     }
     /** 调用方须持有角色锁与事务，仅提供期限配置 ID；效果类型和天数由服务端查表；每次只写一件，不合并同配置实例。 */
     public Item grantOne(String roleId, int itemId, long nowSeconds) {

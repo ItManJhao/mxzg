@@ -25,7 +25,6 @@ import com.funsgamex.mxzg.role.RoleRepository;
 import com.funsgamex.mxzg.time.GameClock;
 import java.time.DayOfWeek;
 import java.time.Instant;
-import java.time.ZoneId;
 import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -45,9 +44,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class ArenaSeasonService {
-    /** 竞技场排行榜、点赞和商店使用上海时区。 */
-    private static final ZoneId ZONE = ZoneId.of("Asia/Shanghai");
-    /** 原各服赛季从开服日上海零点起每隔七天轮换，单位为秒。 */
+    /** 原各服赛季从开服日区服零点起每隔七天轮换，单位为秒。 */
     private static final long SEASON_SECONDS = 7 * 86_400L;
     /** 原竞技场最高名次的首档成就从前十名开始。 */
     private static final int RANK_ACHIEVEMENT_LIMIT = 10;
@@ -180,7 +177,7 @@ public class ArenaSeasonService {
         return state(role);
     }
 
-    /** 读取前五十名和本人，按上海自然日显示当前可点赞额度。 */
+    /** 读取前五十名和本人，按区服自然日显示当前可点赞额度。 */
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public Ranking ranking(String token) {
         var role = authenticated(token);
@@ -484,30 +481,30 @@ public class ArenaSeasonService {
         }
     }
 
-    /** 普通区服每日零点结算，返回严格未来的上海零点。 */
-    private static long nextMidnight(long now) {
-        return Instant.ofEpochSecond(now).atZone(ZONE).toLocalDate().plusDays(1).atStartOfDay(ZONE).toEpochSecond();
+    /** 普通区服每日零点结算，返回严格未来的区服零点。 */
+    private long nextMidnight(long now) {
+        return Instant.ofEpochSecond(now).atZone(clock.zone()).toLocalDate().plusDays(1).atStartOfDay(clock.zone()).toEpochSecond();
     }
 
     /** 旧个人点赞在严格超过当前日结算秒才翻期，沿用当秒仍处旧日的判断。 */
-    private static long likeEnd(long now) {
-        var date = Instant.ofEpochSecond(now).atZone(ZONE).toLocalDate();
-        long midnight = date.atStartOfDay(ZONE).toEpochSecond();
+    private long likeEnd(long now) {
+        var date = Instant.ofEpochSecond(now).atZone(clock.zone()).toLocalDate();
+        long midnight = date.atStartOfDay(clock.zone()).toEpochSecond();
         return now == midnight ? midnight : nextMidnight(now);
     }
 
-    /** 原商店自动刷新类型2为下一个周一上海零点。 */
-    private static long shopEnd(long now) {
-        var date = Instant.ofEpochSecond(now).atZone(ZONE).toLocalDate();
-        return date.with(TemporalAdjusters.next(DayOfWeek.MONDAY)).atStartOfDay(ZONE).toEpochSecond();
+    /** 原商店自动刷新类型2为下一个周一区服零点。 */
+    private long shopEnd(long now) {
+        var date = Instant.ofEpochSecond(now).atZone(clock.zone()).toLocalDate();
+        return date.with(TemporalAdjusters.next(DayOfWeek.MONDAY)).atStartOfDay(clock.zone()).toEpochSecond();
     }
 
     /** 按可信开服日锚定每七天的周期，缺可信值时赛季和周宝箱无起点。 */
-    private static long seasonEnd(long openedAt, long now) {
+    private long seasonEnd(long openedAt, long now) {
         if (openedAt <= 0) {
             return 0;
         }
-        long start = Instant.ofEpochSecond(openedAt).atZone(ZONE).toLocalDate().atStartOfDay(ZONE).toEpochSecond();
+        long start = Instant.ofEpochSecond(openedAt).atZone(clock.zone()).toLocalDate().atStartOfDay(clock.zone()).toEpochSecond();
         long elapsed = Math.max(0, now - start);
         return start + (elapsed / SEASON_SECONDS + 1) * SEASON_SECONDS;
     }

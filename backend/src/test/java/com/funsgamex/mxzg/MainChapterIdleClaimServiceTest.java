@@ -222,8 +222,9 @@ class MainChapterIdleClaimServiceTest {
                 TavernPointService.class);
         var experience = transactional(new RoleExperienceService(roleRules, roles, jdbc, sync, ignored -> {}),
                 RoleExperienceService.class);
+        var gameClock = new GameClock("Asia/Shanghai");
         var timedRules = new TimedItemRules(json);
-        var timed = new TimedInventoryService(jdbc, sync, timedRules);
+        var timed = new TimedInventoryService(jdbc, sync, timedRules, gameClock);
         spirits = transactional(new SpiritInventoryService(jdbc, roles, new SpiritRules(json), sync, json),
                 SpiritInventoryService.class);
         rewards = transactional(new RewardGrantService(roles, experience, inventory, timedRules, timed,
@@ -233,13 +234,13 @@ class MainChapterIdleClaimServiceTest {
         var activityRules = new IdleActivityRules(json);
         var activities = new IdleActivityService(jdbc);
         maintenance = transactional(new IdleActivityMaintenanceService(jdbc, activities,
-                new IdleActivityControlRules(json), activityRules, json), IdleActivityMaintenanceService.class);
+                new IdleActivityControlRules(json), activityRules, json, gameClock), IdleActivityMaintenanceService.class);
         var giftRules = new PrivilegeGiftRules(json);
         var gifts = transactional(new PrivilegeGiftService(jdbc), PrivilegeGiftService.class);
         inputs = transactional(new IdleRewardInputService(jdbc, new IdleRewardRules(json, idleRules),
-                new WorldLevelService(jdbc, transactions, json), gifts, giftRules, activities, activityRules),
+                new WorldLevelService(jdbc, transactions, json), gifts, giftRules, activities, activityRules, gameClock),
                 IdleRewardInputService.class);
-        states = transactional(new MainChapterIdleStateRepository(jdbc, idleRules, new GameClock()),
+        states = transactional(new MainChapterIdleStateRepository(jdbc, idleRules, gameClock),
                 MainChapterIdleStateRepository.class);
         clock = new TestClock();
         random = new Draws();
@@ -282,6 +283,7 @@ class MainChapterIdleClaimServiceTest {
     @Test
     void quickBattleAwardsTwoHoursWithoutResettingChestAndRestoresTheOriginalReceiptAcrossDays() {
         var gameClock = mock(GameClock.class);
+        when(gameClock.zone()).thenReturn(ZoneId.of("Asia/Shanghai"));
         var beforeReset = Instant.parse("2026-11-14T15:59:30Z");
         var afterReset = Instant.parse("2026-11-14T16:00:30Z");
         when(gameClock.instant()).thenReturn(beforeReset);
@@ -349,6 +351,7 @@ class MainChapterIdleClaimServiceTest {
     @Test
     void quickBattleQuoteIsReadOnlyAndMissingIncomeInputsRejectPaidClaimWithoutMutation() {
         var gameClock = mock(GameClock.class);
+        when(gameClock.zone()).thenReturn(ZoneId.of("Asia/Shanghai"));
         when(gameClock.instant()).thenReturn(Instant.ofEpochSecond(NOW));
         var repository = new MainChapterQuickBattleRepository(jdbc, new RewardReceiptPayloads(json));
         var quick = quickBattleService(repository, gameClock);

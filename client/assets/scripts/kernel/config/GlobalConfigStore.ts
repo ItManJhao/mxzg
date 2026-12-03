@@ -291,6 +291,19 @@ export class GlobalConfigStore<Rows extends object, Keys extends Record<keyof Ro
         return this.packageInstalled ? this.version : null;
     }
 
+    /** 释放应用重载前的表与在途安装，保留已装配的读取器。 */
+    public clear(): void {
+        this.generation++;
+        this.version = "initial";
+        this.requestedVersion = "initial";
+        this.packageInstalled = false;
+        this.ready.clear();
+        this.raw.clear();
+        this.sourceChecksums.clear();
+        this.requests.clear();
+        this.errors.clear();
+    }
+
     /** 整表返回稳定只读数组；按键缺行返回 undefined，表未加载时明确抛错。 */
     public getConfig<N extends ConfigName<Rows>>(name: N): readonly Rows[N][];
     public getConfig<N extends ConfigName<Rows>>(name: N, key: Keys[N]): Rows[N] | undefined;

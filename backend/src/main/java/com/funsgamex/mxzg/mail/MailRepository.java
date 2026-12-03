@@ -1,46 +1,59 @@
 /** 邮件持久层。调用者必须提供收件人的角色 ID，并负责在角色锁内更新。 */
 package com.funsgamex.mxzg.mail;
 
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.List;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
+import tools.jackson.databind.ObjectMapper;
 
 @Repository
 class MailRepository {
     /** 与钱包和资产版本使用同一个事务的数据源。 */
     private final JdbcTemplate jdbc;
+    private final ObjectMapper json;
 
     /** 将邮件行及幂等回执留在游戏库。 */
-    MailRepository(JdbcTemplate jdbc) {
+    MailRepository(JdbcTemplate jdbc, ObjectMapper json) {
         this.jdbc = jdbc;
+        this.json = json;
     }
 
     /** 命令原身份及可选奖励回执，读取时按角色核对。 */
     record Saved(String action, String mailId, String noticeJson, String noticeHash) {}
 
     /** 邮件详情与冻结附件；列表读取独立的标题索引。 */
-    record Message(MailService.MailEntry entry, String content, String attachments) {}
+    record Message(MailService.MailEntry entry, String content, String attachments, Integer contentLangId) {}
 
     /** 读取角色的邮件索引，只传标题及状态；按原界面时间倒序。 */
     List<MailService.MailEntry> list(String roleId, long cutoff) {
         return jdbc.query("""
-            SELECT id, title, created_at_seconds, is_read, is_claimed, attachment_count
+            SELECT id, title, created_at_seconds, is_read, is_claimed, attachment_count,
+                title_lang_id, template_params_json
             FROM game_mail WHERE role_id=? AND (is_claimed=FALSE OR created_at_seconds>=?)
             ORDER BY created_at_seconds DESC, id DESC
-            """, (row, i) -> new MailService.MailEntry(row.getString("id"), row.getString("title"),
-            row.getLong("created_at_seconds"), row.getBoolean("is_read"), row.getBoolean("is_claimed"),
-            row.getInt("attachment_count") > 0), roleId, cutoff);
+            """, (row, i) -> readEntry(row), roleId, cutoff);
     }
 
     /** 按已验证的收件人及本邮件 ID 查找详情。 */
     Message find(String roleId, String id, long cutoff) {
         return jdbc.query("""
-            SELECT id, title, created_at_seconds, is_read, is_claimed, attachment_count, content, attachments_json
+            SELECT id, title, created_at_seconds, is_read, is_claimed, attachment_count, content, attachments_json,
+                title_lang_id, content_lang_id, template_params_json
             FROM game_mail WHERE role_id=? AND id=? AND (is_claimed=FALSE OR created_at_seconds>=?)
-            """, (row, i) -> new Message(new MailService.MailEntry(row.getString("id"), row.getString("title"),
-            row.getLong("created_at_seconds"), row.getBoolean("is_read"), row.getBoolean("is_claimed"),
-            row.getInt("attachment_count") > 0), row.getString("content"), row.getString("attachments_json")),
+            """, (row, i) -> new Message(readEntry(row), row.getString("content"), row.getString("attachments_json"),
+                row.getObject("content_lang_id", Integer.class)),
             roleId, id, cutoff).stream().findFirst().orElse(null);
+    }
+
+    /** 历史信的模板字段为空，原文和附件仍照常返回。 */
+    private MailService.MailEntry readEntry(ResultSet row) throws SQLException {
+        String stored = row.getString("template_params_json");
+        var parameters = stored == null ? List.<String>of() : List.of(json.readValue(stored, String[].class));
+        return new MailService.MailEntry(row.getString("id"), row.getString("title"), row.getLong("created_at_seconds"),
+            row.getBoolean("is_read"), row.getBoolean("is_claimed"), row.getInt("attachment_count") > 0,
+            row.getObject("title_lang_id", Integer.class), parameters);
     }
 
     /** 找到尚未处理的所有邮件；批量领取同时处理不带附件的来信。 */
@@ -51,16 +64,19 @@ class MailRepository {
             ORDER BY created_at_seconds, id
             """, (row, i) -> new Message(new MailService.MailEntry(row.getString("id"), row.getString("title"),
             row.getLong("created_at_seconds"), row.getBoolean("is_read"), row.getBoolean("is_claimed"),
-            row.getInt("attachment_count") > 0), "", row.getString("attachments_json")), roleId);
+            row.getInt("attachment_count") > 0, null, List.of()), "", row.getString("attachments_json"), null), roleId);
     }
 
     /** 新邮件由可信调用者投递，附件文字已经过服务层校验。 */
-    void insert(String roleId, MailService.MailEntry entry, String content, int attachmentCount, String attachments) {
+    void insert(String roleId, MailService.MailEntry entry, String content, Integer contentLangId,
+                int attachmentCount, String attachments) {
+        String parameters = entry.titleLangId() == null ? null : json.writeValueAsString(entry.templateParams());
         jdbc.update("""
             INSERT INTO game_mail(id, role_id, title, content, created_at_seconds, is_read, is_claimed,
-                attachment_count, attachments_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                attachment_count, attachments_json, title_lang_id, content_lang_id, template_params_json)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, entry.id(), roleId, entry.title(), content, entry.createdAt(), entry.read(), entry.claimed(),
-            attachmentCount, attachments);
+            attachmentCount, attachments, entry.titleLangId(), contentLangId, parameters);
     }
 
     /** 阅读或领取在角色锁内更新；领取成功同时标记已读。 */

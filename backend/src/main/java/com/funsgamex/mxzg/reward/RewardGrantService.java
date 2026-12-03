@@ -48,7 +48,7 @@ public class RewardGrantService {
     private final InventoryService inventory;
     /** 冒险点唯一领域入口；初始化和截顶由它在本次外层事务中处理。 */
     private final TavernPointService tavernPoints;
-    /** 上海自然日期限规则，用于随机前预检。 */
+    /** 区服自然日期限规则，用于随机前预检。 */
     private final TimedItemRules timedRules;
     /** 期限实例的唯一写入口，不调用会清理过期物品的current方法。 */
     private final TimedInventoryService timed;
@@ -261,7 +261,7 @@ public class RewardGrantService {
                 if (timedQuantity > MAX_TIMED_GRANT_QUANTITY) {
                     throw new IllegalArgumentException("期限实例单次技术批量超限：" + entry.getKey());
                 }
-                TimedInventoryService.expiration(context.nowSeconds(), timedRules.require(entry.getKey()).validDays());
+                timed.expiration(context.nowSeconds(), timedRules.require(entry.getKey()).validDays());
             }
             result.add(new Reward(entry.getKey(), entry.getValue()));
         }

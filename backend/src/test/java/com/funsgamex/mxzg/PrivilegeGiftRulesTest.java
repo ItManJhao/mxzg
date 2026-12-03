@@ -90,9 +90,9 @@ class PrivilegeGiftRulesTest {
         assertEquals(7, rules.config(100100).limitDays());
         assertEquals(0, rules.config(100100).timeMode());
         assertEquals(Instant.parse("2026-11-19T16:00:00Z").getEpochSecond(),
-                rules.renewedEndTime(100100, 0, NOW));
+                rules.renewedEndTime(100100, 0, NOW, java.time.ZoneId.of("Asia/Shanghai")));
         assertEquals(Instant.parse("2026-12-12T16:00:00Z").getEpochSecond(),
-                rules.renewedEndTime(100300, 0, NOW));
+                rules.renewedEndTime(100300, 0, NOW, java.time.ZoneId.of("Asia/Shanghai")));
     }
 
     /** 购买时刻模式按固定86400秒计算一天，保留购买的时分秒。 */
@@ -101,9 +101,9 @@ class PrivilegeGiftRulesTest {
         var rules = actualRules();
         assertEquals(1, rules.config(100900).timeMode());
         assertEquals(Instant.parse("2026-11-20T07:45:30Z").getEpochSecond(),
-                rules.renewedEndTime(100900, 0, NOW));
+                rules.renewedEndTime(100900, 0, NOW, java.time.ZoneId.of("Asia/Shanghai")));
         assertEquals(Instant.parse("2026-12-13T07:45:30Z").getEpochSecond(),
-                rules.renewedEndTime(101000, 0, NOW));
+                rules.renewedEndTime(101000, 0, NOW, java.time.ZoneId.of("Asia/Shanghai")));
     }
 
     /** 服务器秒跨过上海零点后自然天期限随之增加一天，边界不是UTC零点。 */
@@ -113,9 +113,9 @@ class PrivilegeGiftRulesTest {
         long before = Instant.parse("2026-11-13T15:59:59Z").getEpochSecond();
         long at = before + 1;
         assertEquals(Instant.parse("2026-11-19T16:00:00Z").getEpochSecond(),
-                rules.renewedEndTime(100100, 0, before));
+                rules.renewedEndTime(100100, 0, before, java.time.ZoneId.of("Asia/Shanghai")));
         assertEquals(Instant.parse("2026-11-20T16:00:00Z").getEpochSecond(),
-                rules.renewedEndTime(100100, 0, at));
+                rules.renewedEndTime(100100, 0, at, java.time.ZoneId.of("Asia/Shanghai")));
     }
 
     /** 机器默认时区变化不影响自然天结果，用例结束即恢复原设置。 */
@@ -125,9 +125,9 @@ class PrivilegeGiftRulesTest {
         TimeZone previous = TimeZone.getDefault();
         try {
             TimeZone.setDefault(TimeZone.getTimeZone("UTC"));
-            long utc = rules.renewedEndTime(100100, 0, NOW);
+            long utc = rules.renewedEndTime(100100, 0, NOW, java.time.ZoneId.of("Asia/Shanghai"));
             TimeZone.setDefault(TimeZone.getTimeZone("America/Los_Angeles"));
-            assertEquals(utc, rules.renewedEndTime(100100, 0, NOW));
+            assertEquals(utc, rules.renewedEndTime(100100, 0, NOW, java.time.ZoneId.of("Asia/Shanghai")));
             assertEquals(Instant.parse("2026-11-19T16:00:00Z").getEpochSecond(), utc);
         } finally {
             TimeZone.setDefault(previous);
@@ -140,8 +140,8 @@ class PrivilegeGiftRulesTest {
         var rules = actualRules();
         long oldExpiry = NOW + 300L * 86400;
         for (int id : List.of(100100, 100300, 100900, 101000)) {
-            assertEquals(rules.renewedEndTime(id, 0, NOW), rules.renewedEndTime(id, oldExpiry, NOW));
-            assertTrue(rules.renewedEndTime(id, oldExpiry, NOW) < oldExpiry);
+            assertEquals(rules.renewedEndTime(id, 0, NOW, java.time.ZoneId.of("Asia/Shanghai")), rules.renewedEndTime(id, oldExpiry, NOW, java.time.ZoneId.of("Asia/Shanghai")));
+            assertTrue(rules.renewedEndTime(id, oldExpiry, NOW, java.time.ZoneId.of("Asia/Shanghai")) < oldExpiry);
         }
     }
 
@@ -151,9 +151,9 @@ class PrivilegeGiftRulesTest {
         var rules = actualRules();
         for (int id : List.of(100610, 100620, 100700, 100800)) {
             assertEquals(0, rules.config(id).limitDays());
-            assertEquals(0, rules.renewedEndTime(id, 0, NOW));
-            assertEquals(NOW + 500, rules.renewedEndTime(id, NOW + 500, NOW));
-            assertEquals(NOW - 1, rules.renewedEndTime(id, NOW - 1, NOW));
+            assertEquals(0, rules.renewedEndTime(id, 0, NOW, java.time.ZoneId.of("Asia/Shanghai")));
+            assertEquals(NOW + 500, rules.renewedEndTime(id, NOW + 500, NOW, java.time.ZoneId.of("Asia/Shanghai")));
+            assertEquals(NOW - 1, rules.renewedEndTime(id, NOW - 1, NOW, java.time.ZoneId.of("Asia/Shanghai")));
         }
     }
 
@@ -213,11 +213,11 @@ class PrivilegeGiftRulesTest {
     @Test
     void invalidTimesAndOverflowAreRejected() {
         var rules = actualRules();
-        assertThrows(IllegalArgumentException.class, () -> rules.renewedEndTime(100610, -1, NOW));
-        assertThrows(IllegalArgumentException.class, () -> rules.renewedEndTime(100610, 0, -1));
-        assertThrows(IllegalStateException.class, () -> rules.renewedEndTime(999999, 0, NOW));
-        assertThrows(ArithmeticException.class, () -> rules.renewedEndTime(100900, 0, Long.MAX_VALUE));
-        assertThrows(RuntimeException.class, () -> rules.renewedEndTime(100100, 0, Long.MAX_VALUE));
+        assertThrows(IllegalArgumentException.class, () -> rules.renewedEndTime(100610, -1, NOW, java.time.ZoneId.of("Asia/Shanghai")));
+        assertThrows(IllegalArgumentException.class, () -> rules.renewedEndTime(100610, 0, -1, java.time.ZoneId.of("Asia/Shanghai")));
+        assertThrows(IllegalStateException.class, () -> rules.renewedEndTime(999999, 0, NOW, java.time.ZoneId.of("Asia/Shanghai")));
+        assertThrows(ArithmeticException.class, () -> rules.renewedEndTime(100900, 0, Long.MAX_VALUE, java.time.ZoneId.of("Asia/Shanghai")));
+        assertThrows(RuntimeException.class, () -> rules.renewedEndTime(100100, 0, Long.MAX_VALUE, java.time.ZoneId.of("Asia/Shanghai")));
     }
 
     /** 返回规则列表冻结，实际同源配置的版本在重复构造后稳定。 */

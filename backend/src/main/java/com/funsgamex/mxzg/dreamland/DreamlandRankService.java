@@ -1,6 +1,6 @@
 /**
  * 永恒梦境本服排行榜与每日名次奖励。确认胜场时在同一事务刷新历史最佳，
- * 上海零点的名次和奖励冻结后交给独立邮箱投递事务。
+ * 区服零点的名次和奖励冻结后交给独立邮箱投递事务。
  */
 package com.funsgamex.mxzg.dreamland;
 
@@ -15,7 +15,6 @@ import com.funsgamex.mxzg.role.RoleProfile;
 import com.funsgamex.mxzg.role.RoleRepository;
 import com.funsgamex.mxzg.time.GameClock;
 import java.time.Instant;
-import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -28,8 +27,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class DreamlandRankService {
-    /** 排行和邮件截止沿用上海自然日。 */
-    private static final ZoneId ZONE = ZoneId.of("Asia/Shanghai");
     /** 旧榜展示本服前一百。 */
     private static final int BOARD_LIMIT = 100;
     /** 旧配置对本服前五十发放名次奖励。 */
@@ -64,7 +61,7 @@ public class DreamlandRankService {
     /** 名次范围包含首末端点，奖励由原策划表提供。 */
     public record RankTier(int minRank, int maxRank, List<Reward> rewards) {}
 
-    /** 只交付本服前一百与本人行；resetAtSeconds 为下一上海零点的 Unix 秒。 */
+    /** 只交付本服前一百与本人行；resetAtSeconds 为下一区服零点的 Unix 秒。 */
     public record Ranking(List<RankEntry> entries, RankEntry own, List<RankTier> rewardTiers, long resetAtSeconds) {}
 
     /** 注入真实会话、排行榜游标、邮箱和发奖规则并验证档位合法性。 */
@@ -158,7 +155,7 @@ public class DreamlandRankService {
         if (due > now.getEpochSecond()) {
             return;
         }
-        long cutoff = now.atZone(ZONE).toLocalDate().atStartOfDay(ZONE).toEpochSecond();
+        long cutoff = now.atZone(clock.zone()).toLocalDate().atStartOfDay(clock.zone()).toEpochSecond();
         var winners = repository.winners(serverId, cutoff, PRIZE_LIMIT);
         for (int index = 0; index < winners.size(); index++) {
             int rank = index + 1;
@@ -180,7 +177,7 @@ public class DreamlandRankService {
         var prize = repository.lockPrize(key);
         if (prize.mailId() == null && prize.retryAt() <= now) {
             var rewards = Arrays.asList(payloads.read(prize.awards().json(), prize.awards().hash(), Reward[].class));
-            var date = Instant.ofEpochSecond(key.periodEnd() - 1).atZone(ZONE).toLocalDate();
+            var date = Instant.ofEpochSecond(key.periodEnd() - 1).atZone(clock.zone()).toLocalDate();
             var message = "您在 " + date + " 永恒梦境通关排行榜获得第 " + prize.rank() + " 名，请领取排名奖励。";
             repository.markDelivered(key, mail.deliver(key.roleId(), PRIZE_TITLE, message, rewards));
         }
@@ -192,8 +189,8 @@ public class DreamlandRankService {
         repository.delay(key, retryAt);
     }
 
-    /** 上海自然日边界用时区计算，避免依赖宿主机设置。 */
-    private static long nextMidnight(Instant now) {
-        return now.atZone(ZONE).toLocalDate().plusDays(1).atStartOfDay(ZONE).toEpochSecond();
+    /** 区服自然日边界用时区计算，避免依赖宿主机设置。 */
+    private long nextMidnight(Instant now) {
+        return now.atZone(clock.zone()).toLocalDate().plusDays(1).atStartOfDay(clock.zone()).toEpochSecond();
     }
 }

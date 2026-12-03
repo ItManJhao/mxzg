@@ -7,7 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { transformSync } = require('esbuild');
 const { buildConfigPackage } = require('../../tools/generate_config_package.cjs');
-const { checkConfigPackageBuild } = require('./config-package-build-check.cjs');
+const { checkConfigPackageBuild, languageBuildEntries } = require('./config-package-build-check.cjs');
 
 /** 当前源工程；所有写操作只发生在测试自建build临时目录。 */
 const ROOT = path.resolve(__dirname, '../..');
@@ -58,9 +58,18 @@ function createConfigBuildFixture(directory, { packed = false } = {}) {
             JSON.stringify(jsonAssets[index])));
         write(path.join(bundle, 'import', binaryUuid.slice(0, 2), binaryUuid + '.json'), JSON.stringify(bufferAsset));
     }
-    write(path.join(bundle, 'config.json'), JSON.stringify(config));
     const binary = path.join(bundle, 'native', binaryUuid.slice(0, 2), binaryUuid + '.bin');
     write(binary, source.bytes);
+    const languages = languageBuildEntries(path.dirname(source.output));
+    for (const entry of languages) {
+        config.paths[config.uuids.length] = [entry.loadPath, entry.json ? 0 : 1];
+        config.uuids.push(compressed(entry.uuid));
+        const data = entry.json ? serializedJson(entry.loadPath, JSON.parse(entry.bytes))
+            : { ...bufferAsset, _name: entry.loadPath };
+        write(path.join(bundle, 'import', entry.uuid.slice(0, 2), entry.uuid + '.json'), JSON.stringify(data));
+        if (!entry.json) write(path.join(bundle, 'native', entry.uuid.slice(0, 2), entry.uuid + '.bin'), entry.bytes);
+    }
+    write(path.join(bundle, 'config.json'), JSON.stringify(config));
     write(path.join(directory, 'src/chunks/config-fixture.js'),
         'System.register("chunks:///_virtual/ConfigZip.generated.ts", [], function () { return {}; });\n'
         + 'System.register("chunks:///_virtual/ProjectConfigStore.ts", ["./ConfigZip.generated.ts"], function () { return {}; });');
@@ -69,7 +78,7 @@ function createConfigBuildFixture(directory, { packed = false } = {}) {
     settings.scripting = { scriptPackages: ['../src/chunks/config-fixture.js'] };
     write(settingsFile, JSON.stringify(settings));
     write(path.join(directory, 'index.html'), '<!doctype html>');
-    return { source, startup, bundle, binary, binaryUuid, settingsFile };
+    return { source, startup, languages, bundle, binary, binaryUuid, settingsFile };
 }
 
 /** 对原JSON做局部编辑，方便分别证明每条不变量会真正拒绝错误产物。 */
@@ -107,7 +116,8 @@ function main() {
             const summary = checkConfigPackageBuild(directory);
             assert.equal(summary.version, fixture.source.manifest.version);
             assert.equal(summary.startup, fixture.startup.length);
-            assert.equal(summary.excluded, fixture.source.manifest.files.length);
+            assert.equal(summary.excluded, fixture.source.excluded.length);
+            assert.equal(summary.languageFiles, fixture.languages.length);
             assert.equal(summary.binaryFiles, 1);
             assert.equal(summary.codecRuntimeVerified, false, '静态检查不能冒充浏览器实际运行');
             assert.deepEqual(fs.readFileSync(fixture.binary), before, '检查器不修改产物');
@@ -140,7 +150,7 @@ function main() {
         assert.throws(() => checkConfigPackageBuild(directory), /相同配置bin副本/);
     });
     scenario((directory, fixture) => {
-        const entry = fixture.startup[0];
+        const entry = fixture.startup[0] ?? fixture.languages[0];
         write(path.join(fixture.bundle, 'import', entry.uuid.slice(0, 2), entry.uuid + '.json'), JSON.stringify(serializedJson('old', { rows: [] })));
         assert.throws(() => checkConfigPackageBuild(directory), /不同版/);
     });
@@ -151,6 +161,23 @@ function main() {
     scenario((directory, fixture) => {
         editJson(path.join(fixture.bundle, 'config.json'), value => { value.types[1] = 'cc.JsonAsset'; });
         assert.throws(() => checkConfigPackageBuild(directory), /发布类型/);
+    });
+    scenario((directory, fixture) => {
+        const language = fixture.languages.find(entry => !entry.json);
+        assert(language, '当前项目必须发布按语种的独立二进制');
+        fs.appendFileSync(path.join(fixture.bundle, 'native', language.uuid.slice(0, 2), language.uuid + '.bin'), 'stale');
+        assert.throws(() => checkConfigPackageBuild(directory), /完整语种二进制与清单不同版/);
+    });
+    scenario((directory, fixture) => {
+        const [first, second] = fixture.languages.filter(entry => entry.loadPath.startsWith('lang-boot-'));
+        editJson(path.join(fixture.bundle, 'config.json'), value => {
+            const a = value.uuids.indexOf(compressed(first.uuid));
+            const b = value.uuids.indexOf(compressed(second.uuid));
+            value.packs.ablocale = [a, b];
+        });
+        const clean = JSON.parse(fs.readFileSync(path.join(fixture.bundle, 'import', first.uuid.slice(0, 2), first.uuid + '.json')));
+        write(path.join(fixture.bundle, 'import/ab/ablocale.json'), JSON.stringify(clean));
+        assert.throws(() => checkConfigPackageBuild(directory), /不同语种共用了一个下载文件/);
     });
     scenario((directory, fixture) => {
         editJson(path.join(fixture.bundle, 'config.json'), value => { value.versions.native.push(0, 'abcd'); });

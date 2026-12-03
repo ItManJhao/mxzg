@@ -1,0 +1,362 @@
+{
+  "ui.language": {
+    "zh-Hans": "语言",
+    "zh-Hant": "語言",
+    "en": "Language",
+    "ja": "言語"
+  },
+  "ui.language.confirm": {
+    "zh-Hans": "切换为 %s 并重新载入游戏？",
+    "zh-Hant": "切換為 %s 並重新載入遊戲？",
+    "en": "Switch to %s and reload the game?",
+    "ja": "%s に切り替えてゲームを再読み込みしますか？"
+  },
+  "ui.confirm": {
+    "zh-Hans": "确定",
+    "zh-Hant": "確定",
+    "en": "Confirm",
+    "ja": "決定"
+  },
+  "ui.cancel": {
+    "zh-Hans": "取消",
+    "zh-Hant": "取消",
+    "en": "Cancel",
+    "ja": "キャンセル"
+  },
+  "ui.language.failed": {
+    "zh-Hans": "语言切换失败，请重试",
+    "zh-Hant": "語言切換失敗，請重試",
+    "en": "Could not change language. Try again.",
+    "ja": "言語を切り替えられませんでした。再試行してください。"
+  },
+  "ui.language.locked": {
+    "zh-Hans": "本次启动已指定语言",
+    "zh-Hant": "本次啟動已指定語言",
+    "en": "Language is fixed for this launch.",
+    "ja": "この起動では言語が指定されています。"
+  },
+  "login.status.connecting": {
+    "zh-Hans": "正在连接服务器…",
+    "zh-Hant": "正在連接伺服器…",
+    "en": "Connecting to server…",
+    "ja": "サーバーに接続中…"
+  },
+  "login.profile.current": {
+    "zh-Hans": "当前角色：%s",
+    "zh-Hant": "目前角色：%s",
+    "en": "Current character: %s",
+    "ja": "現在のキャラクター：%s"
+  },
+  "login.profile.local": {
+    "zh-Hans": "仅供本机联调 · 暂未接入正式渠道账号",
+    "zh-Hant": "僅供本機聯調 · 尚未接入正式渠道帳號",
+    "en": "Local testing only · Platform accounts are unavailable",
+    "ja": "ローカル検証用 · プラットフォームアカウントは未対応です"
+  },
+  "login.server.none": {
+    "zh-Hans": "暂无可选区服",
+    "zh-Hant": "暫無可選伺服器",
+    "en": "No servers available",
+    "ja": "利用可能なサーバーがありません"
+  },
+  "login.server.failed": {
+    "zh-Hans": "选服界面加载失败",
+    "zh-Hant": "選服介面載入失敗",
+    "en": "Could not open server selection.",
+    "ja": "サーバー選択画面を開けませんでした。"
+  },
+  "login.server.detecting": {
+    "zh-Hans": "（检测中）",
+    "zh-Hant": "（檢測中）",
+    "en": " (Checking)",
+    "ja": "（確認中）"
+  },
+  "login.server.maintenance": {
+    "zh-Hans": "（维护）",
+    "zh-Hant": "（維護）",
+    "en": " (Maintenance)",
+    "ja": "（メンテナンス中）"
+  },
+  "login.server.title": {
+    "zh-Hans": "选择区服",
+    "zh-Hant": "選擇伺服器",
+    "en": "Select Server",
+    "ja": "サーバー選択"
+  },
+  "login.account.placeholder": {
+    "zh-Hans": "请输入开发账号",
+    "zh-Hant": "請輸入開發帳號",
+    "en": "Enter your test account",
+    "ja": "テストアカウントを入力"
+  },
+  "login.account.start": {
+    "zh-Hans": "开始游戏",
+    "zh-Hant": "開始遊戲",
+    "en": "Start Game",
+    "ja": "ゲーム開始"
+  },
+  "login.account.restore": {
+    "zh-Hans": "恢复会话",
+    "zh-Hant": "恢復工作階段",
+    "en": "Restore Session",
+    "ja": "セッションを復元"
+  },
+  "login.account.logout": {
+    "zh-Hans": "清除会话",
+    "zh-Hant": "清除工作階段",
+    "en": "Clear Session",
+    "ja": "セッションを消去"
+  },
+  "login.account.developer": {
+    "zh-Hans": "开发设置",
+    "zh-Hant": "開發設定",
+    "en": "Developer Settings",
+    "ja": "開発者設定"
+  },
+  "boot.prepareLogin": {
+    "zh-Hans": "准备登录资源",
+    "zh-Hant": "準備登入資源",
+    "en": "Preparing sign-in assets",
+    "ja": "ログイン用データを準備中"
+  },
+  "boot.prepareAccount": {
+    "zh-Hans": "准备账号信息",
+    "zh-Hant": "準備帳號資訊",
+    "en": "Preparing account data",
+    "ja": "アカウント情報を準備中"
+  },
+  "boot.prepareUI": {
+    "zh-Hans": "准备界面",
+    "zh-Hant": "準備介面",
+    "en": "Preparing interface",
+    "ja": "画面を準備中"
+  },
+  "boot.syncRole": {
+    "zh-Hans": "同步角色资料",
+    "zh-Hant": "同步角色資料",
+    "en": "Syncing character data",
+    "ja": "キャラクター情報を同期中"
+  },
+  "boot.prepareHome": {
+    "zh-Hans": "准备主城",
+    "zh-Hant": "準備主城",
+    "en": "Preparing the city",
+    "ja": "街を準備中"
+  },
+  "boot.showHome": {
+    "zh-Hans": "显示主城",
+    "zh-Hant": "顯示主城",
+    "en": "Opening the city",
+    "ja": "街を表示中"
+  },
+  "boot.showLogin": {
+    "zh-Hans": "显示登录界面",
+    "zh-Hant": "顯示登入介面",
+    "en": "Opening sign-in",
+    "ja": "ログイン画面を表示中"
+  },
+  "boot.failed": {
+    "zh-Hans": "加载失败，请重试",
+    "zh-Hant": "載入失敗，請重試",
+    "en": "Loading failed. Try again.",
+    "ja": "読み込みに失敗しました。再試行してください。"
+  },
+  "boot.retry": {
+    "zh-Hans": "重试",
+    "zh-Hant": "重試",
+    "en": "Retry",
+    "ja": "再試行"
+  },
+  "boot.startFailed": {
+    "zh-Hans": "启动失败，请重新打开预览",
+    "zh-Hant": "啟動失敗，請重新開啟預覽",
+    "en": "Startup failed. Open the game again.",
+    "ja": "起動に失敗しました。ゲームを開き直してください。"
+  },
+  "boot.pageFailed": {
+    "zh-Hans": "界面加载失败，请重试",
+    "zh-Hant": "介面載入失敗，請重試",
+    "en": "Could not load this screen. Try again.",
+    "ja": "画面を読み込めませんでした。再試行してください。"
+  },
+  "boot.configDownload": {
+    "zh-Hans": "加载游戏数据",
+    "zh-Hant": "載入遊戲資料",
+    "en": "Loading game data",
+    "ja": "ゲームデータを読み込み中"
+  },
+  "boot.configOrganize": {
+    "zh-Hans": "整理游戏数据",
+    "zh-Hant": "整理遊戲資料",
+    "en": "Processing game data",
+    "ja": "ゲームデータを処理中"
+  },
+  "boot.configPrepare": {
+    "zh-Hans": "准备游戏数据",
+    "zh-Hant": "準備遊戲資料",
+    "en": "Preparing game data",
+    "ja": "ゲームデータを準備中"
+  },
+  "boot.configReady": {
+    "zh-Hans": "游戏数据已准备",
+    "zh-Hant": "遊戲資料已準備",
+    "en": "Game data is ready",
+    "ja": "ゲームデータの準備完了"
+  },
+  "boot.prepareResources": {
+    "zh-Hans": "准备资源",
+    "zh-Hant": "準備資源",
+    "en": "Preparing assets",
+    "ja": "データを準備中"
+  },
+  "boot.resourceCount": {
+    "zh-Hans": "准备资源 %d/%d",
+    "zh-Hant": "準備資源 %d/%d",
+    "en": "Preparing assets %d/%d",
+    "ja": "データを準備中 %d/%d"
+  },
+  "boot.resourcesReady": {
+    "zh-Hans": "准备完成",
+    "zh-Hant": "準備完成",
+    "en": "Ready",
+    "ja": "準備完了"
+  },
+  "boot.cityEffects": {
+    "zh-Hans": "准备主城特效",
+    "zh-Hant": "準備主城特效",
+    "en": "Preparing city effects",
+    "ja": "街のエフェクトを準備中"
+  },
+  "mail.loading": {
+    "zh-Hans": "正在读取邮件…",
+    "zh-Hant": "正在讀取郵件…",
+    "en": "Opening mail…",
+    "ja": "メールを読み込み中…"
+  },
+  "mail.read": {
+    "zh-Hans": "已读",
+    "zh-Hant": "已讀",
+    "en": "Read",
+    "ja": "既読"
+  },
+  "mail.unread": {
+    "zh-Hans": "未读",
+    "zh-Hant": "未讀",
+    "en": "Unread",
+    "ja": "未読"
+  },
+  "mail.age.days": {
+    "zh-Hans": "%d天前",
+    "zh-Hant": "%d 天前",
+    "en": "%d d ago",
+    "ja": "%d日前"
+  },
+  "mail.age.hours": {
+    "zh-Hans": "%d小时前",
+    "zh-Hant": "%d 小時前",
+    "en": "%d h ago",
+    "ja": "%d時間前"
+  },
+  "mail.age.minutes": {
+    "zh-Hans": "%d分钟前",
+    "zh-Hant": "%d 分鐘前",
+    "en": "%d min ago",
+    "ja": "%d分前"
+  },
+  "mail.age.seconds": {
+    "zh-Hans": "%d秒前",
+    "zh-Hant": "%d 秒前",
+    "en": "%d sec ago",
+    "ja": "%d秒前"
+  },
+  "settings.title": {
+    "zh-Hans": "系统设置",
+    "zh-Hant": "系統設定",
+    "en": "Settings",
+    "ja": "システム設定"
+  },
+  "settings.audio": {
+    "zh-Hans": "声音设置",
+    "zh-Hant": "音效設定",
+    "en": "Audio",
+    "ja": "サウンド設定"
+  },
+  "settings.music": {
+    "zh-Hans": "音乐",
+    "zh-Hant": "音樂",
+    "en": "Music",
+    "ja": "音楽"
+  },
+  "settings.effects": {
+    "zh-Hans": "音效",
+    "zh-Hant": "音效",
+    "en": "Effects",
+    "ja": "効果音"
+  },
+  "settings.server": {
+    "zh-Hans": "当前区服：",
+    "zh-Hant": "目前伺服器：",
+    "en": "Server:",
+    "ja": "現在のサーバー："
+  },
+  "login.server.entryUnavailable": {
+    "zh-Hans": "所选区服暂时无法进入，请查看选服状态",
+    "zh-Hant": "所選伺服器暫時無法進入，請查看伺服器狀態",
+    "en": "This server is unavailable. Check the server list.",
+    "ja": "選択したサーバーには現在入れません。サーバーの状態を確認してください。"
+  },
+  "login.failure.enter": {
+    "zh-Hans": "进入主城失败，请重试",
+    "zh-Hant": "進入主城失敗，請重試",
+    "en": "Could not enter the game. Try again.",
+    "ja": "ゲームに入れませんでした。再試行してください。"
+  },
+  "login.failure.generic": {
+    "zh-Hans": "登录失败，请重试",
+    "zh-Hant": "登入失敗，請重試",
+    "en": "Sign-in failed. Try again.",
+    "ja": "ログインできませんでした。再試行してください。"
+  },
+  "login.failure.connection": {
+    "zh-Hans": "网络连接中断，请稍后重试",
+    "zh-Hant": "網路連線中斷，請稍後重試",
+    "en": "Connection interrupted. Try again shortly.",
+    "ja": "接続が切れました。しばらくしてから再試行してください。"
+  },
+  "login.failure.UNAUTHENTICATED": {
+    "zh-Hans": "登录已失效，请重新登录",
+    "zh-Hant": "登入已失效，請重新登入",
+    "en": "Your session has expired. Sign in again.",
+    "ja": "セッションの有効期限が切れました。再ログインしてください。"
+  },
+  "login.failure.SESSION_REPLACED": {
+    "zh-Hans": "账号已在其他连接登录，请重新登录",
+    "zh-Hant": "帳號已在其他裝置登入，請重新登入",
+    "en": "Your account signed in elsewhere. Sign in again.",
+    "ja": "別の接続でログインされました。再ログインしてください。"
+  },
+  "login.failure.SERVER_UNAVAILABLE": {
+    "zh-Hans": "服务器暂未开放，请重新选择",
+    "zh-Hant": "伺服器暫未開放，請重新選擇",
+    "en": "This server is closed. Choose another server.",
+    "ja": "サーバーは開放されていません。別のサーバーをお選びください。"
+  },
+  "login.failure.BUSY": {
+    "zh-Hans": "服务器正在处理，请稍后重试",
+    "zh-Hant": "伺服器處理中，請稍後重試",
+    "en": "The server is busy. Try again shortly.",
+    "ja": "サーバーが混み合っています。しばらくしてから再試行してください。"
+  },
+  "login.failure.INVALID_MESSAGE": {
+    "zh-Hans": "连接数据异常，请重新登录",
+    "zh-Hant": "連線資料異常，請重新登入",
+    "en": "Connection data is invalid. Sign in again.",
+    "ja": "接続データが無効です。再ログインしてください。"
+  },
+  "login.failure.UNKNOWN_MESSAGE": {
+    "zh-Hans": "服务端协议版本不匹配，请重新打开游戏",
+    "zh-Hant": "伺服器通訊版本不相容，請重新開啟遊戲",
+    "en": "The server uses an incompatible version. Reopen the game.",
+    "ja": "対応していないバージョンです。ゲームを開き直してください。"
+  }
+}

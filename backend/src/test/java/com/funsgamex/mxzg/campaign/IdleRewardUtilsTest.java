@@ -164,7 +164,7 @@ class IdleRewardUtilsTest {
                                                List<IdleBonusUtils.ClergyBonus> clergy) {
         return new IdleRewardInputService.Input("test-role", "local-1", level, 0, clergy.isEmpty() ? 0 : 10,
                 21600, 1000, "idle-input-test-v1", idleVersion, Optional.empty(), bonuses, clergy, List.of(),
-                new IdleRewardInputService.ActivityInput(OptionalLong.of(0), OptionalLong.of(1), activities));
+                new IdleRewardInputService.ActivityInput(OptionalLong.of(0), OptionalLong.of(1), activities, java.time.ZoneId.of("Asia/Shanghai")));
     }
 
     /** 按ID取最终数量，缺物品返回0，不依赖最终列表实现的排序细节。 */
@@ -403,7 +403,7 @@ class IdleRewardUtilsTest {
                 input.vipLevel(), input.clergyLevel(), input.maxSeconds(), input.serverTimeSeconds(),
                 input.rulesVersion(), input.idleRulesVersion(), input.world(), input.baseBonuses(),
                 input.clergyBonuses(), input.gifts(), new IdleRewardInputService.ActivityInput(
-                        OptionalLong.of(0), OptionalLong.of(999), input.activities().entries()));
+                        OptionalLong.of(0), OptionalLong.of(999), input.activities().entries(), java.time.ZoneId.of("Asia/Shanghai")));
         assertThrows(IllegalArgumentException.class, () -> IdleRewardUtils.calculate(rules,
                 wrongDays, 1, 60, 0, Map.of(), random));
         random.exhausted();

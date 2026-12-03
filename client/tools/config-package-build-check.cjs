@@ -1,6 +1,6 @@
 /**
  * 配置包发布产物核验：从同一生成清单与原meta读取身份，检查全部本地、远程Bundle。
- * 只读检查非MD5 Web输出中的启动JSON、唯一二进制和解码器静态登记，不改产物或源资源。
+ * 只读检查非MD5 Web输出中的共享配置、独立语种资产和解码器静态登记。
  * 脚本存在性不能代表浏览器执行成功；实际登录与解压仍由独立环境运行验收。
  */
 const assert = require('node:assert/strict');
@@ -104,6 +104,48 @@ function findAsset(bundle, uuid, loadPath, type) {
     return index;
 }
 
+/** 取实际输出中的各语言独立入口，用于发布检查与测试夹具共用。 */
+function languageBuildEntries(directory) {
+    const manifestFile = path.join(directory, 'lang-manifest.json');
+    if (!fs.existsSync(manifestFile)) return [];
+    const manifest = readJson(manifestFile);
+    const candidates = ['lang-manifest.json', ...manifest.locales.flatMap(({ locale }) =>
+        ['lang-boot-' + locale + '.json', 'lang-' + locale + '.bin'])];
+    return candidates.map(file => ({
+        loadPath: path.basename(file, path.extname(file)),
+        bytes: fs.readFileSync(path.join(directory, file)),
+        uuid: readJson(path.join(directory, file + '.meta')).uuid,
+        json: file.endsWith('.json'),
+    }));
+}
+
+/** 保证首屏和完整语种可单独请求，并校验 Creator 实际序列化结果。 */
+function checkLanguages(owner, bundleFiles, expected) {
+    const localeImports = new Set();
+    const entries = languageBuildEntries(path.dirname(expected.output));
+    assert(!expected.manifest.external?.length || entries.length, '用独立语种的构建缺少源语言清单');
+    for (const entry of entries) {
+        const type = entry.json ? 'cc.JsonAsset' : 'cc.BufferAsset';
+        const index = findAsset(owner, entry.uuid, entry.loadPath, type);
+        const imported = assetImport(owner, index, bundleFiles);
+        assert(!localeImports.has(imported.file), '不同语种共用了一个下载文件：' + entry.loadPath);
+        localeImports.add(imported.file);
+        const values = stringsIn(imported.data);
+        assert(values.includes(type), '语言包缺少实际序列化：' + entry.loadPath);
+        if (entry.json) {
+            assert(includesJson(imported.data, JSON.parse(entry.bytes)), '启动语种内容与清单不同版：' + entry.loadPath);
+        } else {
+            assert(values.includes('.bin'), '完整语种缺少 BufferAsset 附件：' + entry.loadPath);
+            const files = bundleFiles.filter(file => path.basename(file) === entry.uuid + '.bin');
+            assert.equal(files.length, 1, '完整语种缺少或重复二进制：' + entry.loadPath);
+            assert(files[0].startsWith(owner.directory + path.sep + 'native' + path.sep),
+                '完整语种二进制不属于 config：' + entry.loadPath);
+            assert(fs.readFileSync(files[0]).equals(entry.bytes), '完整语种二进制与清单不同版：' + entry.loadPath);
+        }
+    }
+    return localeImports.size;
+}
+
 /**
  * 只读核验当前源对应的完整Web输出；返回真实扫描数量与内容摘要供构建日志记录。
  * 支持关闭MD5的Creator 3.8 Web产物，配置可独立import或位于packs；不执行脚本、不发起网络请求。
@@ -169,6 +211,7 @@ function checkConfigPackageBuild(buildDirectory, { projectRoot = ROOT } = {}) {
     assert.equal(duplicateBinaries.length, 1, '其他Bundle存在相同配置bin副本');
     const manifest = JSON.parse(Buffer.from(unzipSync(binary)['manifest.json']).toString('utf8'));
     assert.equal(manifest.version, expected.manifest.version, '发布配置manifest版本不一致');
+    const languageFiles = checkLanguages(owner, bundleFiles, expected);
     const settings = readJson(path.join(build, 'src/settings.json'));
     const scripts = settings.scripting?.scriptPackages;
     assert(Array.isArray(scripts) && scripts.length > 0, '发布启动配置未登记脚本包');
@@ -197,12 +240,12 @@ function checkConfigPackageBuild(buildDirectory, { projectRoot = ROOT } = {}) {
         && !/找不到模块[^\n]{0,100}ConfigZip/.test(scriptCode), '发布脚本包含已知解压模块错误占位');
     return {
         version: manifest.version, bundles: bundles.length, startup: startup.length, excluded: packed.length,
-        packedSourceCopies: 0, binaryFiles: binaryFiles.length, packageBytes: binary.length, sha256: binaryHash,
+        packedSourceCopies: 0, binaryFiles: binaryFiles.length, languageFiles, packageBytes: binary.length, sha256: binaryHash,
         codecStaticRegistration: true, codecStaticDependency: true, codecRuntimeVerified: false,
     };
 }
 
-module.exports = { checkConfigPackageBuild };
+module.exports = { checkConfigPackageBuild, languageBuildEntries };
 
 // 固定构建钩子与命令行共用检查；默认不选旧产物，必须显式指定待验输出。
 if (require.main === module) {

@@ -11,7 +11,6 @@ import com.funsgamex.mxzg.reward.RewardGrantService;
 import com.funsgamex.mxzg.role.RoleRepository;
 import com.funsgamex.mxzg.time.GameClock;
 import java.time.Instant;
-import java.time.ZoneId;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -26,8 +25,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class GuildDonationService {
-    /** 上海自然日截止时间，跨区玩家客户端也使用同一服务口径。 */
-    private static final ZoneId SERVER_ZONE = ZoneId.of("Asia/Shanghai");
     /** 请求以及持久公会身份采用原协议标准的小写 UUID。 */
     private static final Pattern UUID_TEXT = Pattern.compile("[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}");
 
@@ -199,9 +196,9 @@ public class GuildDonationService {
     }
 
     /** 返回当前自然日结束的 Unix 秒，正好在零点进入新一日。 */
-    private static long resetAt(long epochSeconds) {
-        return Instant.ofEpochSecond(epochSeconds).atZone(SERVER_ZONE).toLocalDate().plusDays(1)
-                .atStartOfDay(SERVER_ZONE).toEpochSecond();
+    private long resetAt(long epochSeconds) {
+        return Instant.ofEpochSecond(epochSeconds).atZone(clock.zone()).toLocalDate().plusDays(1)
+                .atStartOfDay(clock.zone()).toEpochSecond();
     }
 
     /** 将业务拒绝映射成现有 WS 错误类型，进入客户端统一反馈。 */

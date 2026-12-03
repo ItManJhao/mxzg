@@ -49,7 +49,7 @@ class MainChapterIdleStateRepositoryTest {
         Flyway.configure().dataSource(source).target("23").load().migrate();
         jdbc = new JdbcTemplate(source);
         transaction = new TransactionTemplate(new DataSourceTransactionManager(source));
-        clock = new GameClock();
+        clock = new GameClock("Asia/Shanghai");
         states = new MainChapterIdleStateRepository(jdbc, new IdleRules(new ObjectMapper()), clock);
         role = UUID.randomUUID().toString();
         jdbc.update("INSERT INTO game_role(id,account_key,nickname,role_level,gold,diamonds,"

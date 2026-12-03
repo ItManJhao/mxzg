@@ -4,7 +4,7 @@
  */
 import { ResourceAssetsUtils } from "../../kernel/framework/assets/ResourceAssetsUtils";
 import { ResourceDescriptor, ResourceKind } from "../../kernel/framework/assets/ResourceTypes";
-import { ConfigName, GlobalConfig } from "../config/GlobalConfig";
+import type { ConfigName } from "../config/GlobalConfig";
 import type { ViewClass } from "../../kernel/framework/ui/UIRegistry";
 import { ServerPickerView } from "../../features/account/ui/ServerPickerView";
 import { HomeView } from "../../features/home/ui/HomeView";
@@ -20,7 +20,7 @@ import { VipView } from "../../features/vip/ui/VipView";
 
 /** 页面只引用View类的唯一Prefab定义；预载不调用prepare。其他目标直接写资源或需要解析的配置。 */
 export type LoadingTarget = ResourceDescriptor | { bundle: string; path: string; type: ResourceKind }
-    | { config: ConfigName } | { configPackage: true } | { page: ViewClass<unknown> };
+    | { config: ConfigName } | { languageBoot: true } | { configPackage: true } | { page: ViewClass<unknown> };
 
 /** 首屏同用途的一组美术资源使用同一进度项，并行准备。 */
 export interface LoadingAssetGroup {
@@ -38,8 +38,7 @@ export const LOADING_PLAN: {
     background: readonly (LoadingTarget | { page: ViewClass<unknown>; bottomTab: "dungeon" | "clan" })[];
 } = {
     login: [
-        { config: GlobalConfig.Language },
-        { config: GlobalConfig.LoadingTips },
+        { languageBoot: true },
         ResourceAssetsUtils.describe("spine", "jiemian", "SkeletonData"),
         ResourceAssetsUtils.describe("spine", "jindutiao", "SkeletonData"),
         ResourceAssetsUtils.describe("maps", "ui/map-bg-loading", "SpriteFrame"),

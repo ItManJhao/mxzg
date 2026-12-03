@@ -105,7 +105,7 @@ class IdleRewardInputServiceTest {
     void levelGateSkipsWorldDependency() {
         String roleId = role(server(), 69, 0);
         var unavailable = mock(WorldLevelService.class);
-        var reader = new IdleRewardInputService(jdbc, rules, unavailable, gifts, giftRules, activities, activityRules);
+        var reader = new IdleRewardInputService(jdbc, rules, unavailable, gifts, giftRules, activities, activityRules, new com.funsgamex.mxzg.time.GameClock("Asia/Shanghai"));
         var result = locked(roleId, () -> reader.current(roleId, 2000));
         assertEquals(0, result.vipLevel());
         assertEquals(21600, result.maxSeconds());
@@ -151,7 +151,7 @@ class IdleRewardInputServiceTest {
         String roleId = role(selected, 70, 0);
         var unavailable = mock(WorldLevelService.class);
         when(unavailable.current(selected)).thenThrow(new IllegalStateException("独立测试：世界不可用"));
-        var reader = new IdleRewardInputService(jdbc, rules, unavailable, gifts, giftRules, activities, activityRules);
+        var reader = new IdleRewardInputService(jdbc, rules, unavailable, gifts, giftRules, activities, activityRules, new com.funsgamex.mxzg.time.GameClock("Asia/Shanghai"));
         assertThrows(IllegalStateException.class, () -> locked(roleId, () -> reader.current(roleId, 2000)));
         verify(unavailable, times(1)).current(selected);
     }
@@ -172,7 +172,7 @@ class IdleRewardInputServiceTest {
     void maximumTimeDoesNotNeedWorld() {
         String roleId = role(server(), 70, 2);
         var unavailable = mock(WorldLevelService.class);
-        var reader = new IdleRewardInputService(jdbc, rules, unavailable, gifts, giftRules, activities, activityRules);
+        var reader = new IdleRewardInputService(jdbc, rules, unavailable, gifts, giftRules, activities, activityRules, new com.funsgamex.mxzg.time.GameClock("Asia/Shanghai"));
         assertEquals(25200, locked(roleId, () -> reader.maximumSeconds(roleId)));
         verifyNoInteractions(unavailable);
     }
@@ -317,7 +317,7 @@ class IdleRewardInputServiceTest {
         String roleId = role(server(), 69, 2);
         var unavailable = mock(PrivilegeGiftService.class);
         when(unavailable.held(roleId)).thenThrow(new org.springframework.dao.DataAccessResourceFailureException("测试持有表不可用"));
-        var reader = new IdleRewardInputService(jdbc, rules, worlds, unavailable, giftRules, activities, activityRules);
+        var reader = new IdleRewardInputService(jdbc, rules, worlds, unavailable, giftRules, activities, activityRules, new com.funsgamex.mxzg.time.GameClock("Asia/Shanghai"));
         assertEquals(25200, locked(roleId, () -> reader.maximumSeconds(roleId)));
         verifyNoInteractions(unavailable);
         assertThrows(org.springframework.dao.DataAccessResourceFailureException.class,
@@ -374,7 +374,7 @@ class IdleRewardInputServiceTest {
         String selected = server();
         String roleId = role(selected, 69, 2);
         var source = mock(IdleActivityService.class);
-        var reader = new IdleRewardInputService(jdbc, rules, worlds, gifts, giftRules, source, activityRules);
+        var reader = new IdleRewardInputService(jdbc, rules, worlds, gifts, giftRules, source, activityRules, new com.funsgamex.mxzg.time.GameClock("Asia/Shanghai"));
         assertEquals(25200, locked(roleId, () -> reader.maximumSeconds(roleId)));
         verifyNoInteractions(source);
         var frozen = locked(roleId, () -> activities.current(selected));

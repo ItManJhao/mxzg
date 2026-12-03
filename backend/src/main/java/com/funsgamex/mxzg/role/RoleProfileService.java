@@ -8,7 +8,6 @@ import com.funsgamex.mxzg.auth.SessionService;
 import com.funsgamex.mxzg.hero.HeroRepository;
 import com.funsgamex.mxzg.inventory.InventoryService;
 import com.funsgamex.mxzg.time.GameClock;
-import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -26,8 +25,6 @@ public class RoleProfileService {
 
     /** 旧 2020 协议的改名卡付款类型。 */
     private static final int PAY_RENAME_CARD = 2;
-    /** 头像框期限按项目统一的上海自然日切换。 */
-    private static final ZoneId SERVER_ZONE = ZoneId.of("Asia/Shanghai");
 
     /** 个人空间权限固定为已鉴权会话拥有的角色。 */
     private final SessionService sessions;
@@ -125,8 +122,8 @@ public class RoleProfileService {
             }
         }
         long expiresAt = border.limitDays() < 0 ? RoleDecorationRules.PERMANENT
-            : now.atZone(SERVER_ZONE).toLocalDate().plusDays(1L + border.limitDays())
-                .atStartOfDay(SERVER_ZONE).toEpochSecond();
+            : now.atZone(clock.zone()).toLocalDate().plusDays(1L + border.limitDays())
+                .atStartOfDay(clock.zone()).toEpochSecond();
         decorationRepository.activateBorder(role.id(), id, expiresAt);
     }
 

@@ -1,5 +1,6 @@
 /** 主城信箱。保留正式服空列表构图，以真实索引驱动滚动和批量操作。 */
 import { _decorator, Button, Node, UITransform } from "cc";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
@@ -54,6 +55,7 @@ export class MailView extends BaseView {
         this.onClick(this.claimAllButton, this.claimAll);
         this.bindScroll(this.list, this.paintCell, this.showDetail);
         this.onEvent(MailEvent.Updated, this.paint);
+        this.ownListener(GlobalI18n.instance.subscribe(() => this.paint()));
         this.bindPanelScale(this.panel!);
         MailController.instance.setVisible(true);
         this.paint();

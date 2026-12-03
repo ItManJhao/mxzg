@@ -1,5 +1,5 @@
 /**
- * 主线快速战斗。按当前上海游戏日给出普通报价，在角色事务内校验报价、扣钻、发奖并保存原回执。
+ * 主线快速战斗。按当前区服游戏日给出普通报价，在角色事务内校验报价、扣钻、发奖并保存原回执。
  * 收益沿用挂机计算及共享掉落分窗；快速战斗不消费普通宝箱的已累计时间。
  */
 package com.funsgamex.mxzg.campaign;
@@ -15,7 +15,6 @@ import com.funsgamex.mxzg.role.RoleRepository;
 import com.funsgamex.mxzg.tavern.TavernPointService;
 import com.funsgamex.mxzg.time.GameClock;
 import java.time.Instant;
-import java.time.ZoneId;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
@@ -37,8 +36,6 @@ public class MainChapterQuickBattleService {
     private static final int MINIMUM_LEVEL = 20;
     /** system.idle_speed_up，每笔按 7,200 秒计算挂机收益。 */
     private static final int REWARD_SECONDS = 7_200;
-    /** 与当前游戏服的自然日玩法统一。 */
-    private static final ZoneId SERVER_ZONE = ZoneId.of("Asia/Shanghai");
     /** 当前角色锁、等级、钻石扣费及统一资产版本。 */
     private final RoleRepository roles;
     /** 读取权威最高通关关卡。 */
@@ -61,7 +58,7 @@ public class MainChapterQuickBattleService {
     private final AssetSyncService sync;
     /** 事务提交后走统一奖励反馈，历史重试只返回已保存的反馈。 */
     private final RewardFeedbackService feedback;
-    /** 用于上海自然日和本次发奖时刻，支持现有本机 GM 校时。 */
+    /** 用于区服自然日和本次发奖时刻，支持现有本机 GM 校时。 */
     private final GameClock clock;
     /** 成功回执用于任务计数；在原领取事务内通知任务服务重新读取。 */
     private final ApplicationEventPublisher events;
@@ -211,8 +208,8 @@ public class MainChapterQuickBattleService {
         return new State(unlocked, used, ORDINARY_COSTS.size(), cost, resetAt, tavernFull);
     }
 
-    /** 以服务器游戏时刻所在的上海自然日计算下一次重置的 Unix 秒。 */
-    private static long nextReset(Instant now) {
-        return now.atZone(SERVER_ZONE).toLocalDate().plusDays(1).atStartOfDay(SERVER_ZONE).toEpochSecond();
+    /** 以服务器游戏时刻所在的区服自然日计算下一次重置的 Unix 秒。 */
+    private long nextReset(Instant now) {
+        return now.atZone(clock.zone()).toLocalDate().plusDays(1).atStartOfDay(clock.zone()).toEpochSecond();
     }
 }

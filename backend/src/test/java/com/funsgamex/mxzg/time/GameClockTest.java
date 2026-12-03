@@ -5,6 +5,7 @@
 package com.funsgamex.mxzg.time;
 
 import java.time.Instant;
+import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
@@ -19,7 +20,7 @@ class GameClockTest {
     @Test
     void offsetAdvancesAndResetUsesActualTime() {
         var real = new AtomicReference<>(Instant.parse("2026-11-19T12:00:00.125Z"));
-        var clock = new GameClock(real::get);
+        var clock = new GameClock(real::get, ZoneId.of("Asia/Shanghai"));
         var idleClock = clock.withZone(ZoneOffset.UTC);
         var future = Instant.parse("2026-11-21T12:00:00Z");
         assertEquals(real.get().toEpochMilli(), clock.read().serverTimeMs());
@@ -42,5 +43,11 @@ class GameClockTest {
         assertFalse(restored.overridden());
         assertEquals(real.get().toEpochMilli(), restored.serverTimeMs());
         assertEquals(real.get(), idleClock.instant());
+    }
+
+    /** 无效的部署时区无法进入服务运行态。 */
+    @Test
+    void rejectsInvalidConfiguredTimezone() {
+        assertThrows(IllegalArgumentException.class, () -> new GameClock("Unknown/Invalid_Zone"));
     }
 }

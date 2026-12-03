@@ -27,7 +27,6 @@ import com.funsgamex.mxzg.role.RoleRepository;
 import com.funsgamex.mxzg.time.GameClock;
 import com.funsgamex.mxzg.tower.TowerRepository.Progress;
 import java.time.Instant;
-import java.time.ZoneId;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
@@ -42,8 +41,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class TowerService {
-    /** 扫荡在上海自然日零点重置，精力按经过的服务器秒数恢复。 */
-    private static final ZoneId SERVER_ZONE = ZoneId.of("Asia/Shanghai");
     /** 与客户端报价使用的精确整数范围相同。 */
     private static final long MAX_DIAMONDS = 9_007_199_254_740_991L;
 
@@ -103,7 +100,7 @@ public class TowerService {
         }
     }
 
-    /** 最高通关从 0 开始；精力满时下次恢复为 0；扫荡次数与费用按上海自然日。 */
+    /** 最高通关从 0 开始；精力满时下次恢复为 0；扫荡次数与费用按区服自然日。 */
     public record State(int minimumLevel, int highestCleared, int maxFloor, int energy, int maxEnergy,
                         long nextEnergyAtSeconds, int rechargeSeconds, int sweeps, int sweepLimit,
                         long nextSweepCostDiamonds, long sweepResetAtSeconds, long formationVersion, int formationId,
@@ -363,9 +360,9 @@ public class TowerService {
         return valid.stream().sorted(Comparator.comparingInt(Lineup.Slot::position)).toList();
     }
 
-    /** 以完整恢复间隔计算精力，在上海零点重置每日扫荡，尚未入塔时返回初始进度。 */
+    /** 以完整恢复间隔计算精力，在区服零点重置每日扫荡，尚未入塔时返回初始进度。 */
     private Progress normalize(Progress stored, Instant now) {
-        long tomorrow = now.atZone(SERVER_ZONE).toLocalDate().plusDays(1).atStartOfDay(SERVER_ZONE).toEpochSecond();
+        long tomorrow = now.atZone(clock.zone()).toLocalDate().plusDays(1).atStartOfDay(clock.zone()).toEpochSecond();
         if (stored == null) {
             return new Progress(0, config.maxEnergy(), 0, 0, tomorrow, 0, 1);
         }

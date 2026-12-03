@@ -21,8 +21,6 @@ import tools.jackson.databind.ObjectMapper;
 final class TrialShopRules {
     /** 原 shopcontrol 100700 使用的试炼之血配置编号。 */
     static final int CURRENCY = 901201;
-    /** 所有新区服的周更新使用上海自然日。 */
-    private static final ZoneId SERVER_ZONE = ZoneId.of("Asia/Shanghai");
 
     /** 一份商品的奖励、单价、等级与周期上限，0 代表不限购。 */
     record Product(int id, RewardGrantService.Reward reward, int price, int purchaseLimit, int appearLevel) {}
@@ -82,9 +80,9 @@ final class TrialShopRules {
         return product != null && product.appearLevel() <= roleLevel ? product : null;
     }
 
-    /** 返回当前商店周期到期的下周一上海零点 Unix 秒。 */
-    static long resetAfter(long nowSeconds) {
-        return Instant.ofEpochSecond(nowSeconds).atZone(SERVER_ZONE).toLocalDate()
-                .with(TemporalAdjusters.next(DayOfWeek.MONDAY)).atStartOfDay(SERVER_ZONE).toEpochSecond();
+    /** 返回当前商店周期到期的区服当地的下周一零点 Unix 秒。 */
+    static long resetAfter(long nowSeconds, ZoneId zone) {
+        return Instant.ofEpochSecond(nowSeconds).atZone(zone).toLocalDate()
+                .with(TemporalAdjusters.next(DayOfWeek.MONDAY)).atStartOfDay(zone).toEpochSecond();
     }
 }

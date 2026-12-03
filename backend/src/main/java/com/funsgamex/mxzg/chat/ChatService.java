@@ -10,7 +10,6 @@ import com.funsgamex.mxzg.time.GameClock;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
-import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
@@ -28,8 +27,6 @@ import org.springframework.web.server.ResponseStatusException;
 public class ChatService {
     /** 单次历史回包的最大消息数。 */
     private static final int PAGE_SIZE = 30;
-    /** 旧私聊和系统消息允许保存七个自然日，按游戏服固定时区计算。 */
-    private static final ZoneId CHAT_ZONE = ZoneId.of("Asia/Shanghai");
 
     /** 可信角色资料用于频道鉴权；角色行锁串行化个人发送、已读和关系变更。 */
     private final RoleRepository roles;
@@ -306,8 +303,8 @@ public class ChatService {
         if (!channel.dated()) {
             return 0;
         }
-        return clock.instant().atZone(CHAT_ZONE).toLocalDate().minusDays(7)
-                .atStartOfDay(CHAT_ZONE).toEpochSecond();
+        return clock.instant().atZone(clock.zone()).toLocalDate().minusDays(7)
+                .atStartOfDay(clock.zone()).toEpochSecond();
     }
 
     /** 验证重试绑定同房间和文本，超出留存窗口的原回执不重新发布。 */

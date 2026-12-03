@@ -46,6 +46,7 @@ import "../../features/chat/ui/ChatWorldView";
 import "../../features/mail/ui/MailView";
 import {AccountLoginBinding} from "../../features/account/ui/AccountLoginBinding";
 import {AccountLoginView} from "../../features/account/ui/AccountLoginView";
+import { LanguagePickerView } from "../../features/account/ui/LanguagePickerView";
 import { CityMapService } from "../../features/city/ui/CityMapService";
 import {HomePageBinding} from "../../features/home/ui/HomePageBinding";
 import {HomeView} from "../../features/home/ui/HomeView";
@@ -75,6 +76,7 @@ interface ApplicationPageContext {
 
     /** 账号动作结束后由应用重新核对当前路由。 */
     syncRoute(): void;
+    changeLanguage?(locale: string): void;
 
     /** 当前场景持有的提示宿主，在无单独提示绑定时显示飘字。 */
     showToast(text: string, durationMs?: number): void;
@@ -134,7 +136,11 @@ export class ApplicationPages {
                     ui.closeById("server-picker");
                     entry.confirm();
                     context.syncRoute();
-                }, servers),
+                }, servers, () => {
+                    if (context.changeLanguage) {
+                        LanguagePickerView.openFor(view, context.changeLanguage);
+                    }
+                }),
             }),
             UIRegistry.bindViewRuntime(HomeView, {
                 createBinding: view => {
@@ -155,6 +161,7 @@ export class ApplicationPages {
                                 serverName: servers.servers.find(row => row.id === model.snapshot.role?.serverId)?.name
                                     ?? model.snapshot.role.serverId ?? "区服未同步",
                                 logout: () => controller.logout(),
+                                changeLanguage: context.changeLanguage,
                                 onOpenGm: (owner: BaseView<unknown>) => context.openGmFromProfile(owner),
                             }).catch(error => {
                                 if (!GlobalUI.isOpenCancelled(error)) {

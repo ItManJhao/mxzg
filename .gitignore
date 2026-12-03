@@ -25,6 +25,10 @@ __pycache__/
 !/config/prefab-renames.json
 !/config/prefab-layout-changes.json
 !/config/prefab-acceptance.json
+!/config/i18n/
+/config/i18n/*
+!/config/i18n/locales.json
+!/config/i18n/ui-strings.json
 !/config/gameconfig/
 !/config/gameconfig/**
 !/config/client-maincity/

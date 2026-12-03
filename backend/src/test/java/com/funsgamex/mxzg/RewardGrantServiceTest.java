@@ -129,7 +129,7 @@ class RewardGrantServiceTest {
         var experience = transactional(new RoleExperienceService(roleRules, roles, jdbc, sync, ignored -> {}),
                 RoleExperienceService.class);
         var timedRules = new TimedItemRules(json);
-        var timed = new TimedInventoryService(jdbc, sync, timedRules);
+        var timed = new TimedInventoryService(jdbc, sync, timedRules, new com.funsgamex.mxzg.time.GameClock("Asia/Shanghai"));
         spirits = transactional(new SpiritInventoryService(jdbc, roles, new SpiritRules(json), sync, json),
                 SpiritInventoryService.class);
         service = transactional(new RewardGrantService(roles, experience, inventory, timedRules, timed,

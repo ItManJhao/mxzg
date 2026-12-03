@@ -22,7 +22,6 @@ import com.funsgamex.mxzg.tavern.TavernDispatchRules.Requirement;
 import com.funsgamex.mxzg.tavern.TavernDispatchRules.TaskRule;
 import com.funsgamex.mxzg.time.GameClock;
 import java.time.Instant;
-import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -39,8 +38,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class TavernDispatchService {
-    /** 酒馆刷新窗口按上海自然日计算。 */
-    private static final ZoneId SERVER_ZONE = ZoneId.of("Asia/Shanghai");
     /** 请求和派遣任务的规范持久 UUID 格式。 */
     private static final Pattern UUID_FORMAT = Pattern.compile("[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}");
 
@@ -244,8 +241,8 @@ public class TavernDispatchService {
         if (board != null && now < board.resetAt()) {
             return board;
         }
-        long resetAt = Instant.ofEpochSecond(now).atZone(SERVER_ZONE).toLocalDate().plusDays(1)
-                .atStartOfDay(SERVER_ZONE).toEpochSecond();
+        long resetAt = Instant.ofEpochSecond(now).atZone(clock.zone()).toLocalDate().plusDays(1)
+                .atStartOfDay(clock.zone()).toEpochSecond();
         var next = new Board(resetAt, 0, board == null ? Map.of() : board.history(), Map.of());
         if (board == null) {
             repository.createBoard(role, next);

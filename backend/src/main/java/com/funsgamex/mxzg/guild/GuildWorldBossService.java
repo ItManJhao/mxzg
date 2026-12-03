@@ -204,8 +204,8 @@ public class GuildWorldBossService {
         var role = guildAccess.requireAccess(roleId);
         long now = clock.epochSeconds();
         long eligibleAt = groupOrNull(role.serverId()) == null ? 0
-                : rules.eligibleAtSeconds(repository.startedAt(role.serverId()));
-        var window = rules.window(now);
+                : rules.eligibleAtSeconds(repository.startedAt(role.serverId()), clock.zone());
+        var window = rules.window(now, clock.zone());
         return new Schedule(window.stage().name(), eligibleAt > 0 && now >= eligibleAt, eligibleAt,
                 window.nextStageSeconds());
     }
@@ -306,7 +306,7 @@ public class GuildWorldBossService {
         long now = clock.epochSeconds();
         var battle = repository.latest(roleId, access.groupId());
         if (battle == null || !battle.receipt().command().guildId().equals(access.guild().id())
-                || battle.receipt().command().roundStartSeconds() != rules.window(now).roundStartSeconds()) {
+                || battle.receipt().command().roundStartSeconds() != rules.window(now, clock.zone()).roundStartSeconds()) {
             return null;
         }
         return receipt(access, battle, now);
@@ -321,7 +321,7 @@ public class GuildWorldBossService {
         var access = access(roleId);
         long now = clock.epochSeconds();
         requireEligible(access, now);
-        var key = key(access, rules.window(now));
+        var key = key(access, rules.window(now, clock.zone()));
         boolean guild = "GUILD".equals(kind);
         var rows = guild ? repository.guildRanking(key) : repository.personalRanking(key);
         String ownId = guild ? access.guild().id() : roleId;
@@ -368,7 +368,7 @@ public class GuildWorldBossService {
         var access = access(roleId);
         long now = clock.epochSeconds();
         requireEligible(access, now);
-        var key = key(access, rules.window(now));
+        var key = key(access, rules.window(now, clock.zone()));
         if (repository.lockRound(key) == null) {
             return new History(access.guild().id(), key.startAt(), List.of());
         }
@@ -386,7 +386,7 @@ public class GuildWorldBossService {
         var access = access(roleId);
         long now = clock.epochSeconds();
         requireEligible(access, now);
-        var battle = repository.replay(key(access, rules.window(now)), roleId, recordId);
+        var battle = repository.replay(key(access, rules.window(now, clock.zone())), roleId, recordId);
         if (battle == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "GUILD_WORLD_BOSS_REPLAY_MISSING");
         }
@@ -396,7 +396,7 @@ public class GuildWorldBossService {
     /** 公会离会事务已经持有角色锁；只清掉尚未结束轮次的积分和候选资格。 */
     @EventListener
     void onLeavingGuild(GuildWorldBossMembershipLeaving event) {
-        var window = rules.window(event.nowSeconds());
+        var window = rules.window(event.nowSeconds(), clock.zone());
         if (event.nowSeconds() >= window.settlementAtSeconds()) {
             return;
         }
@@ -468,7 +468,7 @@ public class GuildWorldBossService {
         if (group == null) {
             throw conflict("GUILD_WORLD_BOSS_LOCKED");
         }
-        return new Access(role, membership, group, rules.eligibleAtSeconds(repository.startedAt(role.serverId())));
+        return new Access(role, membership, group, rules.eligibleAtSeconds(repository.startedAt(role.serverId()), clock.zone()));
     }
 
     /** 同组仅包含本实例启用且真实承载的区服，远端选服目录不能加入活动。 */
@@ -479,7 +479,7 @@ public class GuildWorldBossService {
 
     /** 从可信配置和持久参战数据组装唯一活动快照。 */
     private State state(Access access, long now) {
-        var window = rules.window(now);
+        var window = rules.window(now, clock.zone());
         var boss = rules.boss(window.bossId());
         var member = repository.member(key(access, window), access.role().id());
         if (member == null) {
@@ -521,7 +521,7 @@ public class GuildWorldBossService {
     /** 校验现在仍处于该操作的原活动时段，返回相应次数和冷却配置。 */
     private Window requirePhase(Access access, long now, Stage stage) {
         requireEligible(access, now);
-        var window = rules.window(now);
+        var window = rules.window(now, clock.zone());
         if (window.stage() != stage) {
             throw conflict("GUILD_WORLD_BOSS_PHASE");
         }

@@ -21,6 +21,7 @@ public final class GameProtocolCodec {
     private static final Set<String> PAYLOADS = Set.of(
         "authenticate", "accepted", "snapshot", "inventory", "heartbeat", "kicked", "empty", "login", "servers",
         "gmGrant", "gmResult", "gmStatus", "gmSetRoleLevel", "gmSetChapter", "gmSetTime", "gmTime",
+        "roleSetLanguage", "roleLanguageSet", "gmTemplateMailRequest", "gmTemplateMailReceipt",
         "formationSave", "formationSaved", "formationPowerRequest", "formationPower", "battlePreview", "battlePreviewed",
         "chapterChallenge", "chapterBattleId", "chapterReceipt", "chapterReplay", "idleEncounter",
         "chapterIdleClaim", "chapterIdleClaimStatusRequest", "chapterIdleClaimReceipt", "chapterIdleClaimStatus",
@@ -126,6 +127,7 @@ public final class GameProtocolCodec {
                 case "session.authenticate" -> "authenticate";
                 case "session.login" -> "login";
                 case "gm.grant" -> "gmGrant";
+                case "gm.mail.template" -> "gmTemplateMailRequest";
                 case "gm.level.set" -> "gmSetRoleLevel";
                 case "gm.chapter.set" -> "gmSetChapter";
                 case "gm.time.set" -> "gmSetTime";
@@ -223,6 +225,7 @@ public final class GameProtocolCodec {
                 case "dungeon.gold.challenge", "dungeon.experience.challenge", "dungeon.hero.challenge",
                         "dungeon.fetter.challenge", "dungeon.spirit.challenge" -> "dailyDungeonChallengeRequest";
                 case "role.name.set" -> "roleName";
+                case "role.setLanguage" -> "roleSetLanguage";
                 case "role.image.change" -> "roleImageChange";
                 case "role.name.rename" -> "roleRename";
                 case "role.head.change", "role.border.change", "role.border.activate" -> "roleDecorationId";
@@ -359,6 +362,7 @@ public final class GameProtocolCodec {
             case "dungeon.gold.challenge", "dungeon.experience.challenge", "dungeon.hero.challenge",
                     "dungeon.fetter.challenge", "dungeon.spirit.challenge" -> "dailyDungeonReceipt";
             case "role.name.random" -> "roleName";
+            case "role.setLanguage" -> "roleLanguageSet";
             case "role.name.set", "role.name.rename", "role.image.change" -> "empty";
             case "role.titles.list" -> "roleTitles";
             case "role.image.list" -> "roleImages";
@@ -366,6 +370,7 @@ public final class GameProtocolCodec {
                 "role.border.activate", "role.peerage.display" -> "roleDecorations";
             case "role.welcome.claim" -> "rewardNotice";
             case "gm.level.set" -> "gmSetRoleLevel";
+            case "gm.mail.template" -> "gmTemplateMailReceipt";
             case "gm.chapter.set" -> "gmSetChapter";
             case "gm.time.get", "gm.time.set" -> "gmTime";
             case "formation.power" -> "formationPower";

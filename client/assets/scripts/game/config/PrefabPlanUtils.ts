@@ -139,6 +139,7 @@ const paths = new Set<string>([
     "bundles/module/home/prefabs/CityHubView",
     "bundles/module/home/prefabs/HomeView",
     "bundles/module/login/prefabs/AccountLoginView",
+    "bundles/module/login/prefabs/LanguagePickerView",
     "bundles/module/login/prefabs/RoleNameView",
     "bundles/module/login/prefabs/ServerCellView",
     "bundles/module/login/prefabs/ServerPickerView",

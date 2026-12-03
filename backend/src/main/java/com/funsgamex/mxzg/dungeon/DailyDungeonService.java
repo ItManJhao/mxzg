@@ -25,7 +25,6 @@ import com.funsgamex.mxzg.reward.RewardReceiptPayloads;
 import com.funsgamex.mxzg.role.RoleRepository;
 import com.funsgamex.mxzg.time.GameClock;
 import java.time.Instant;
-import java.time.ZoneId;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
@@ -39,8 +38,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class DailyDungeonService {
-    /** 自然日按区服统一上海时区推算，独立于操作系统默认时区。 */
-    private static final ZoneId SERVER_ZONE = ZoneId.of("Asia/Shanghai");
     /** 认证真实角色，角色锁等待完成后重新鉴权。 */
     private final SessionService sessions;
     /** 共用角色行锁、钱包和服务器资产版本。 */
@@ -122,7 +119,7 @@ public class DailyDungeonService {
                 .map(Reward::itemId).distinct().toList());
     }
 
-    /** 查询本类型的上海日进度与最高战力，协议顶层仍对应第 1 关。 */
+    /** 查询本类型的区服自然日进度与最高战力，协议顶层仍对应第 1 关。 */
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public State current(String token, DailyDungeonType type) {
         String role = lock(token);
@@ -203,11 +200,11 @@ public class DailyDungeonService {
     }
 
     /** 旧服在到点后的第一秒翻日，清扫资格跨日保留。 */
-    private static Progress roll(Progress stored, Instant now) {
+    private Progress roll(Progress stored, Instant now) {
         if (stored != null && stored.resetAtSeconds() >= now.getEpochSecond()) {
             return stored;
         }
-        long reset = now.atZone(SERVER_ZONE).toLocalDate().plusDays(1).atStartOfDay(SERVER_ZONE).toEpochSecond();
+        long reset = now.atZone(clock.zone()).toLocalDate().plusDays(1).atStartOfDay(clock.zone()).toEpochSecond();
         return new Progress(0, stored == null ? 0 : stored.highestCleared(), reset);
     }
 

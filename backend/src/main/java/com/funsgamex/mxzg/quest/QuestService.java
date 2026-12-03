@@ -14,7 +14,6 @@ import com.funsgamex.mxzg.reward.RewardReceiptPayloads;
 import com.funsgamex.mxzg.role.RoleRepository;
 import com.funsgamex.mxzg.time.GameClock;
 import java.time.Instant;
-import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -40,8 +39,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class QuestService {
-    /** 每日任务在上海自然日零点重置，任务快照携带结束时刻的 Unix 秒。 */
-    private static final ZoneId SERVER_ZONE = ZoneId.of("Asia/Shanghai");
     /** 提示交付异常只记日志，玩家可用最新快照继续领奖。 */
     private static final Logger LOG = LoggerFactory.getLogger(QuestService.class);
     /** 旧端先展示可领，再展示进行中，已领取移到最后；同组按原配置编号顺排。 */
@@ -57,7 +54,7 @@ public class QuestService {
     private final QuestRepository repository;
     /** 所有角色共用的原配置，不保存客户端进度。 */
     private final QuestRules rules;
-    /** 使用游戏服时间，支持测试时钟与上海日界。 */
+    /** 使用游戏服时间，支持测试时钟与区服日界。 */
     private final GameClock clock;
     /** 使用已有发奖入口修改真实钱包和库存。 */
     private final RewardGrantService grants;
@@ -84,14 +81,14 @@ public class QuestService {
     public record QuestMilestone(int id, int points, boolean claimed, List<Reward> rewards) {}
     /** 本事务首次达成的配置档及用于顶部提示的标题。 */
     public record QuestCompletion(int id, String title) {}
-    /** 当前上海日和已接取的成就链组成的权威展示状态。 */
+    /** 当前区服自然日和已接取的成就链组成的权威展示状态。 */
     public record QuestSnapshot(long resetAt, int activityPoints, List<QuestTask> daily,
                                 List<QuestTask> achievements, List<QuestMilestone> milestones) {}
     /** 领取时返回最新任务状态与该请求原始实际奖励，重放沿用同一奖励回执。 */
     public record ClaimResult(QuestSnapshot snapshot, RewardFeedbackService.Notice rewardNotice) {}
     /** 服务器判定已达标的领奖命令，points 只在日常任务实际领取时增加。 */
     private record ClaimPlan(List<Reward> rewards, int points) {}
-    /** 一次请求冻结的查询事实，保留其 Shanghai 自然日以免跨零点混合数据。 */
+    /** 一次请求冻结的查询事实，保留其 区服自然日以免跨零点混合数据。 */
     private record Progress(String roleId, long resetAt, QuestRepository.Actor actor,
                             Map<MetricKey, Long> daily, Map<MetricKey, Long> lifetime, Map<Integer, Long> heroLevels,
                             Map<Integer, Long> completions) {}
@@ -447,16 +444,16 @@ public class QuestService {
         }
     }
 
-    /** 返回当前上海自然日结束的 Unix 秒。 */
-    private static long resetAt(long now) {
-        return Instant.ofEpochSecond(now).atZone(SERVER_ZONE).toLocalDate().plusDays(1)
-                .atStartOfDay(SERVER_ZONE).toEpochSecond();
+    /** 返回当前区服自然日结束的 Unix 秒。 */
+    private long resetAt(long now) {
+        return Instant.ofEpochSecond(now).atZone(clock.zone()).toLocalDate().plusDays(1)
+                .atStartOfDay(clock.zone()).toEpochSecond();
     }
 
     /** 从唯一日界还原当天开始的 Unix 秒。 */
-    private static long dayStart(long resetAt) {
-        return Instant.ofEpochSecond(resetAt).atZone(SERVER_ZONE).toLocalDate().minusDays(1)
-                .atStartOfDay(SERVER_ZONE).toEpochSecond();
+    private long dayStart(long resetAt) {
+        return Instant.ofEpochSecond(resetAt).atZone(clock.zone()).toLocalDate().minusDays(1)
+                .atStartOfDay(clock.zone()).toEpochSecond();
     }
 
     /** 业务错误交给现有连接错误出口，客端可以按稳定原因显示。 */

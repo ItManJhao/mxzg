@@ -50,6 +50,32 @@ class GmTest {
  /** 非法数量、未知配置、无效会话不创建回执或资产。 */
  @Test void rejectInvalid(){var p=player();String token="Bearer "+p.session().accessToken();for(int qty:new int[]{0,-1,10000})assertThrows(Exception.class,()->gm.grant(token,UUID.randomUUID().toString(),"item",900102,qty));assertThrows(Exception.class,()->gm.grant(token,UUID.randomUUID().toString(),"hero",1,1));assertThrows(Exception.class,()->gm.grant("Bearer invalid",UUID.randomUUID().toString(),"item",900101,1));assertEquals(0,jdbc.queryForObject("SELECT COUNT(*) FROM game_gm_grant WHERE role_id=?",Integer.class,p.role().id()));}
 
+ /** 开发备号只能收到当前登录角色的邮件，原请求可在正式 WS 上重放。 */
+ @Test void templateMailFixtureIsScopedAndIdempotent() throws Exception {
+  var current = player();
+  var other = player();
+  String requestId = UUID.randomUUID().toString();
+  String token = current.session().accessToken();
+  try (var peer = new SpiritPeer(token)) {
+   peer.send("gm.mail.template", Map.of("requestId", requestId));
+   var result = peer.receive();
+   for (int sent = 0; !result.path("kind").asString().equals("response") && sent < 2; sent++) {
+    assertEquals("mail.changed", result.path("name").asString());
+    result = peer.receive();
+   }
+   assertTrue(result.path("ok").asBoolean());
+   var body = result.path("body");
+   assertEquals(requestId, body.path("requestId").asString());
+   assertEquals(2, count("game_mail", current.role().id()));
+   assertEquals(0, count("game_mail", other.role().id()));
+   var replay = gm.deliverTemplateMail("Bearer " + token, requestId);
+   assertEquals(body.path("templateMailId").asString(), replay.templateMailId());
+   assertEquals(body.path("legacyMailId").asString(), replay.legacyMailId());
+   assertEquals(2, count("game_mail", current.role().id()));
+   assertEquals(1, count("game_gm_template_mail", current.role().id()));
+  }
+ }
+
  /** 百万级金币、钻石和英雄经验分别到账，重放只加一次，其他普通道具仍受数量保护。 */
  @Test
  void largeCurrencyAndHeroExperienceGrantsKeepOrdinaryItemLimit() {

@@ -1,6 +1,6 @@
 /** 选服弹窗由 GlobalUI 管理，订阅区服目录，并按两张 SuperScroll 列表的当前条目处理选择。 */
 import type { GameServer } from "../data/AccountControllerData";
-import { _decorator, Button, Node, view as ccView } from "cc";
+import { _decorator, Button, Label, Node, view as ccView } from "cc";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
@@ -9,6 +9,7 @@ import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
 import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
 import type { ServerSelectionController } from "../ServerSelectionController";
 import { ServerCellView } from "./ServerCellView";
+import { GameLocalizedLabels } from "../../../game/config/GameLocalizedLabels";
 const { ccclass, property } = _decorator;
 @UIRegistry.view({
     id: "server-picker",
@@ -39,6 +40,7 @@ export class ServerPickerView extends BaseView<ServerSelectionController> {
         }
         this.onClose();
         this.args = selection;
+        GameLocalizedLabels.paint(this.node.getChildByPath("node_title/lbl_title")?.getComponent(Label), "login.server.title");
         this.region = selection.selected?.regionId || selection.servers[0]?.regionId || "";
         this.serverScroll.validateBindings();
         this.regionScroll.validateBindings();

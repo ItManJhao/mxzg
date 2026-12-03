@@ -1,5 +1,5 @@
 /**
- * 特权礼包期限和挂机加成配置：读取旧表，保留每条独立加成及Asia/Shanghai期限规则。
+ * 特权礼包期限和挂机加成配置：读取旧表，保留每条独立加成及区服自然日期限规则。
  * 供只读挂机输入和后续购买流程复用，不提供购买、发奖或持有状态写入接口。
  * 期限计算只给出候选秒数；实际权益仍以持久记录为准，不从库存物品或显示等级推断持有。
  */
@@ -22,7 +22,6 @@ import tools.jackson.databind.ObjectMapper;
 @Component
 public final class PrivilegeGiftRules {
     /** 所有新版区服自然日的已确认时区，不使用部署机器默认时区。 */
-    private static final ZoneId RESET_ZONE = ZoneId.of("Asia/Shanghai");
     /** 旧期限按一天86400秒计算，不复用期限物品的减1秒公式。 */
     private static final long DAY_SECONDS = 86400;
     /** 本批只读取这三种挂机效果，其他礼包玩法不因本类存在而开放。 */
@@ -42,7 +41,7 @@ public final class PrivilegeGiftRules {
     /** 单个礼包配置，配置存在不代表当前角色持有。
      * @param id 旧特权idx，不是充值商品ID或库存物品ID
      * @param limitDays 非负天数，0表示续购分支不重写既有到期秒
-     * @param timeMode 0按购买当天上海零点，1按购买时刻计算
+     * @param timeMode 0按购买当天区服零点，1按购买时刻计算
      * @param idleBonuses 仅挂机适用条目，保留原顺序和重复项
      */
     public record Gift(int id, int limitDays, int timeMode, List<Bonus> idleBonuses) {
@@ -100,7 +99,7 @@ public final class PrivilegeGiftRules {
      * @param previousEndTime 原持久到期秒，0表示永久，不得把已有有限期自动清成0
      * @param nowSeconds 服务端一次捕获的购买时刻，非客户端自报时刻
      */
-    public long renewedEndTime(int giftId, long previousEndTime, long nowSeconds) {
+    public long renewedEndTime(int giftId, long previousEndTime, long nowSeconds, ZoneId zone) {
         if (previousEndTime < 0 || nowSeconds < 0) {
             throw new IllegalArgumentException("礼包期限或购买时刻不能为负");
         }
@@ -110,8 +109,8 @@ public final class PrivilegeGiftRules {
         }
         long start = nowSeconds;
         if (gift.timeMode() == 0) {
-            start = Instant.ofEpochSecond(nowSeconds).atZone(RESET_ZONE).toLocalDate()
-                    .atStartOfDay(RESET_ZONE).toEpochSecond();
+            start = Instant.ofEpochSecond(nowSeconds).atZone(zone).toLocalDate()
+                    .atStartOfDay(zone).toEpochSecond();
         }
         return Math.addExact(start, Math.multiplyExact((long) gift.limitDays(), DAY_SECONDS));
     }

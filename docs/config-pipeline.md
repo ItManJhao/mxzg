@@ -27,9 +27,9 @@
 
 ### 客户端压缩包与源表保留
 
-tools/generate_config_package.cjs从LoadingPlan.login现有`{config:GlobalConfig.X}`自动推导启动表，当前为2份；其余共享JSON生成config Bundle内的`game-config.bin`，以ZIP字节交给Creator的BufferAsset导入器。源JSON及各自meta继续供Excel导出核对和Maven读取，不能删除，也不能以包内文件反向替换策划源；启动表不重复放入ZIP。不维护另一份启动表、模块分组或包内表人工清单。
+`tools/generate_config_package.cjs` 生成 config Bundle 的 `game-config.bin`，以 ZIP 字节交给 Creator 的 BufferAsset 导入器。启动时由语言清单确定语种后加载单个启动语言表。源 JSON 及原 meta 继续给 Excel 导出核对和 Maven 读取。公共包排除源语言表、加载提示和语言包。[多语言分包](localization-plan.md#资源分包与读取)
 
-登录后配置正文只请求这一份bin，随后在内存中解压、解析包内表并建立索引。历史画面的“整理游戏数据9/47”“准备游戏数据20/47”指当时的包内任务数。现在玩家文案统一为“加载游戏数据”“整理游戏数据”“准备游戏数据”，进度条由实际任务完成量推进。Bundle元数据、启动脚本及BufferAsset元数据的请求与配置正文分开统计。
+登录后并行请求公共包和当前语种完整包，在内存校验、解压并建立索引。历史画面的“整理游戏数据9/47”“准备游戏数据20/47”是当时的包内任务数。进度条由实际任务完成量推进。Bundle 元数据、启动脚本及 BufferAsset 元数据请求与配置正文分开统计。
 
 ZIP 保留各表相对路径，自动生成的 manifest.json 记录源路径、包内文件名、UTF-8 字节数和 CRC32。版本 `config-v1:<SHA256>` 由规范化后的全部源表、schema 与启动归属生成，包外启动表变化也会更新版本。固定 ZIP 时间保证相同输入得到相同字节。运行时校验启动源、目录、大小、CRC 与 JSON 结构。
 
@@ -46,7 +46,7 @@ node tools/generate_config_package.cjs --check
 
 生成器根据实际非启动源表的原UUID维护config目录meta中的官方`userData.bundleFilterConfig` Asset排除规则，构建时排除对应散表，保留其他用户过滤。Creator构建前只读检查包、源表和过滤是否一致，过期则拒绝。统一H5入口在复制源文件前生成并检查。[Creator 3.8 Bundle资源过滤](https://docs.cocos.com/creator/3.8/manual/zh/asset/bundle.html#bundle-资源过滤)
 
-构建扩展的配置检查入口为`config-package-artifact-v1`。构建后从同一manifest和原meta推导身份并扫描全部本地、远程Bundle，检查两份启动JSON、唯一bin及其内容版本，并拒绝源散表因依赖进入其他包。生成解码器的模块登记和依赖也会静态检查。构建前在普通Node子进程核验，兼容Creator构建线程。[配置包产物检查](../client/tools/config-package-build-check.cjs)
+构建扩展的配置检查读取生成清单和原 meta，扫描本地与远程 Bundle 的索引和产物，校验配置包与语言资源身份及内容，拒绝已排除的源表进入其他包。解码器的模块登记和依赖也会静态检查。[配置包产物检查](../client/tools/config-package-build-check.cjs)
 
 2026-11-14上海19:54的新H5真实构建已通过三阶段钩子及18包检查：两张启动表、一份408,367字节bin、47份源表零副本。独立发布运行也已验证解包、ProjectConfigStore的49文件/20类型表，以及背包、英雄和二三关闭环，见发布证据。静态build记录继续保留codecRuntimeVerified=false，浏览器证明单独记录，不将静态模块字符串检查冒充运行成功。两张启动表和引擎元数据仍分别请求；登录后一份bin不等于全流程只有一次HTTP请求。真实CDN和目标真机另验。
 

@@ -28,7 +28,6 @@ import com.funsgamex.mxzg.role.RoleProfile;
 import com.funsgamex.mxzg.role.RoleRepository;
 import com.funsgamex.mxzg.time.GameClock;
 import java.time.Instant;
-import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -47,8 +46,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class ArenaService {
-    /** 旧免费次数按区服自然日重置，时间统一用上海时区。 */
-    private static final ZoneId SERVER_ZONE = ZoneId.of("Asia/Shanghai");
     /** 统一会话验证，等待数据库角色锁后仍须确认连接身份。 */
     private final SessionService sessions;
     /** 角色锁、当前积分、钻石和资产版本使用共用角色持久层。 */
@@ -476,12 +473,12 @@ public class ArenaService {
         }
     }
 
-    /** 原服在严格超过上海零点才翻日；竞技场永久进度和候选不随每日次数重置。 */
-    private static Progress dayProgress(Progress stored, Instant now) {
+    /** 原服在严格超过区服零点才翻日；竞技场永久进度和候选不随每日次数重置。 */
+    private Progress dayProgress(Progress stored, Instant now) {
         if (stored != null && stored.resetAtSeconds() >= now.getEpochSecond()) {
             return stored;
         }
-        long reset = now.atZone(SERVER_ZONE).toLocalDate().plusDays(1).atStartOfDay(SERVER_ZONE).toEpochSecond();
+        long reset = now.atZone(clock.zone()).toLocalDate().plusDays(1).atStartOfDay(clock.zone()).toEpochSecond();
         return stored == null ? new Progress(0, 0, 0, reset, List.of())
                 : new Progress(stored.robotWins(), stored.settledChallenges(), 0, reset, stored.opponents());
     }

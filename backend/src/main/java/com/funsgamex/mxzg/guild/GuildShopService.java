@@ -80,7 +80,7 @@ public class GuildShopService {
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public State list(String roleId) {
         var guild = requireGuild(roleId, null);
-        long reset = GuildShopRules.resetAfter(clock.epochSeconds());
+        long reset = GuildShopRules.resetAfter(clock.epochSeconds(), clock.zone());
         return snapshot(roleId, guild.id(), reset, null);
     }
 
@@ -99,7 +99,7 @@ public class GuildShopService {
             return previous;
         }
         long now = clock.epochSeconds();
-        long reset = GuildShopRules.resetAfter(now);
+        long reset = GuildShopRules.resetAfter(now, clock.zone());
         if (reset != request.resetAtSeconds()) {
             throw failure(HttpStatus.CONFLICT, "GUILD_SHOP_RESET");
         }

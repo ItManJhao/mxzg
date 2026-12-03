@@ -25,6 +25,7 @@ import com.funsgamex.mxzg.server.ServerCatalog;
 import com.funsgamex.mxzg.time.GameClock;
 import com.google.protobuf.InvalidProtocolBufferException;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -49,12 +50,8 @@ import tools.jackson.databind.ObjectMapper;
 
 @Service
 public class GuildWarBattleService {
-    /** 三个活动日策划表均在上海当日 20:00 开战。 */
-    private static final long FIRST_BATTLE_SECONDS = 20L * 3600;
     /** 原 clanwarstage 的每次战斗间隔，单位秒。 */
     private static final long BATTLE_INTERVAL_SECONDS = 60;
-    /** 上海自然日秒数，决定过期活动、新一轮和历史资格。 */
-    private static final long DAY_SECONDS = 24L * 3600;
     /** 按配对记录实际推进失败的原因，修复后原进度可继续。 */
     private static final Logger LOG = LoggerFactory.getLogger(GuildWarBattleService.class);
     /** 续战剩余生命以原站位为键，非本场单位 ID。 */
@@ -148,7 +145,7 @@ public class GuildWarBattleService {
     private final GuildRepository guilds;
     /** 确认角色仍属于该数据库承载的实际区组。 */
     private final ServerCatalog servers;
-    /** 计算上海活动日、分钟步进和历史查询资格。 */
+    /** 计算区服活动日、分钟步进和历史查询资格。 */
     private final GameClock clock;
     /** 读取备战时已持久化的属性、站位和技能。 */
     private final GuildWarLineupService lineups;
@@ -216,7 +213,7 @@ public class GuildWarBattleService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "GUILD_WAR_BATTLE_INVALID");
         }
         var access = access(roleId);
-        var window = GuildWarRules.window(clock.epochSeconds());
+        var window = GuildWarRules.window(clock.epochSeconds(), clock.zone());
         if (window.stage() != GuildWarRules.Stage.FIGHTING || window.roundStart() != roundStartSeconds) {
             throw unavailable();
         }
@@ -242,7 +239,7 @@ public class GuildWarBattleService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "GUILD_WAR_BATTLE_INVALID");
         }
         var access = access(roleId);
-        var window = GuildWarRules.window(clock.epochSeconds());
+        var window = GuildWarRules.window(clock.epochSeconds(), clock.zone());
         if (window.roundStart() != roundStartSeconds) {
             throw unavailable();
         }
@@ -301,7 +298,11 @@ public class GuildWarBattleService {
     /** 由维护任务扫描到期的对阵，已经开始的分钟进度允许停机恢复。 */
     synchronized void runDue() {
         long now = clock.epochSeconds();
-        var due = repository.due(now, now - DAY_SECONDS, now - FIRST_BATTLE_SECONDS);
+        var zone = clock.zone();
+        var day = Instant.ofEpochSecond(now).atZone(zone).toLocalDate();
+        var latestStart = now < GuildWarRules.battleStart(day, zone) ? day.minusDays(1) : day;
+        var due = repository.due(now, day.atStartOfDay(zone).toEpochSecond(),
+                latestStart.atStartOfDay(zone).toEpochSecond());
         for (var candidate : due) {
             try {
                 stepTransaction.executeWithoutResult(status -> step(candidate));
@@ -323,8 +324,10 @@ public class GuildWarBattleService {
         long actualNow = clock.epochSeconds();
         var pair = repository.pair(key);
         if (pair == null) {
-            long first = key.round().startAt() + FIRST_BATTLE_SECONDS;
-            if (actualNow < first || actualNow >= key.round().startAt() + DAY_SECONDS) {
+            var zone = clock.zone();
+            var day = Instant.ofEpochSecond(key.round().startAt()).atZone(zone).toLocalDate();
+            long first = GuildWarRules.battleStart(day, zone);
+            if (actualNow < first || actualNow >= roundEnd(key.round().startAt())) {
                 return;
             }
             repository.create(candidate, first);
@@ -556,10 +559,17 @@ public class GuildWarBattleService {
     private void requireView(Access access, Pair pair) {
         if (pair == null || !access.groupId().equals(pair.key().round().groupId())
                 || (!access.guildId().equals(pair.key().mainGuildId()) && !access.guildId().equals(pair.targetGuildId()))
-                || (clock.epochSeconds() >= pair.key().round().startAt() + DAY_SECONDS
+                || (clock.epochSeconds() >= roundEnd(pair.key().round().startAt())
                     && !matching.memberEligible(pair.key().round(), access.guildId(), access.roleId()))) {
             throw unavailable();
         }
+    }
+
+    /** 活动轮次在区服次日零点失效，夏令时切换日仍使用当地日界。 */
+    private long roundEnd(long roundStart) {
+        var zone = clock.zone();
+        return Instant.ofEpochSecond(roundStart).atZone(zone).toLocalDate().plusDays(1)
+                .atStartOfDay(zone).toEpochSecond();
     }
 
     /** 无资格或找不到本方真实比赛时返回同一错误，避免透出他会战报。 */

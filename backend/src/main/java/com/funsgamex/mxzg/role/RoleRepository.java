@@ -109,6 +109,15 @@ public class RoleRepository {
 
     /** 注入角色持久化与资产同步出口。 */
     public RoleRepository(JdbcTemplate jdbc, com.funsgamex.mxzg.network.AssetSyncService sync, RoleRules rules, com.funsgamex.mxzg.hero.HeroCapacityService heroCapacity) { this.jdbc=jdbc; this.sync=sync; this.rules=rules; this.heroCapacity=heroCapacity; }
+    /** 在已持有角色锁的事务中更新语言，变更随统一快照交付。 */
+    public void setLanguage(String roleId, int languageId) {
+        sync.requireTransaction();
+        if (jdbc.update("UPDATE game_role SET language_id=? WHERE id=? AND language_id<>?",
+                languageId, roleId, languageId) != 0) {
+            sync.changed(roleId);
+        }
+    }
+
     /** 持有角色锁时读取持久状态版本；同一提交的角色与背包共用此值。 */
     public long revision(String role) { return jdbc.queryForObject("SELECT state_revision FROM game_role WHERE id=?",Long.class,role); }
 

@@ -1,6 +1,7 @@
 """共享配置范围回归：验证客户端读取闭包、Maven资源源目录与归档边界，拒绝旧构建缓存掩盖缺失输入。"""
 import json
 import shutil
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -33,6 +34,8 @@ class ClientConfigScopeTests(unittest.TestCase):
         self.assertIn("heroevolvelevel", tables)
         self.assertIn("maincity/maincitypos", tables)
         self.assertIn("languagetype", tables)
+        self.assertNotIn("lang-manifest", tables)
+        self.assertNotIn("lang-boot-ja", tables)
         self.assertIn("spirit-display", tables)
         self.assertIn("client-schema:AttributeShow", tables["attrshow"])
         self.assertIn("client-schema:ScoreCount", tables["scorecount"])
@@ -140,11 +143,12 @@ class ClientConfigScopeTests(unittest.TestCase):
             refresh_config_package(ROOT / "client/temp/config-export-fixture")
             run.assert_not_called()
             refresh_config_package(DEFAULT_OUT)
-            run.assert_called_once_with(
-                ["node", str(ROOT / "tools/generate_config_package.cjs"), "--write"],
-                cwd=ROOT,
-                check=True,
-            )
+            run.assert_called_once()
+            args, kwargs = run.call_args
+            self.assertEqual(args, (["node", str(ROOT / "tools/generate_config_package.cjs"), "--write"],))
+            self.assertEqual(kwargs["cwd"], ROOT)
+            self.assertTrue(kwargs["check"])
+            self.assertEqual(kwargs["env"].get("MXZG_PYTHON"), sys.executable)
         with patch("export_gameconfig.subprocess.run", side_effect=RuntimeError("配置包生成失败")):
             with self.assertRaisesRegex(RuntimeError, "配置包生成失败"):
                 refresh_config_package(DEFAULT_OUT)

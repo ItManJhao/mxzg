@@ -2,6 +2,7 @@
  * 登录页显示时订阅账号与区服，向按钮提供登录、恢复和选服操作。
  * 账号服务接收登录结果；页面关闭时解除订阅并取消尚未完成的主城跳转。
  */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { GameServer } from "../data/AccountControllerData";
 import type { AccountState } from "../data/AccountModelData";
 import type { IAccountView } from "../data/AccountViewData";
@@ -31,6 +32,7 @@ export class AccountLoginBinding {
         private readonly view: IAccountView,
         private readonly enterGame: () => void = () => {},
         private readonly selection?: ServerSelectionController,
+        private readonly openLanguage?: () => void,
     ) {}
 
     /** 打开时预填已知账号一次并开始探测区服；之后保留用户输入，只更新选服和按钮。 */
@@ -62,6 +64,11 @@ export class AccountLoginBinding {
                 chooseServer: () => {
                     if (this.selection && !this.model.snapshot.busy && !this.entryAttempt) {
                         this.view.openServerPicker?.(this.selection);
+                    }
+                },
+                chooseLanguage: () => {
+                    if (!this.model.snapshot.busy && !this.entryAttempt) {
+                        this.openLanguage?.();
                     }
                 },
             }));
@@ -99,7 +106,7 @@ export class AccountLoginBinding {
             const id = this.selection?.selected?.id;
             if (this.selection && (!id || !await this.selection.confirmEntry(id))) {
                 if (this.entryAttempt === attempt) {
-                    this.view.showNotice("所选区服暂时无法进入，请查看选服状态");
+                    this.view.showNotice(GlobalI18n.instance.text("login.server.entryUnavailable") ?? "所选区服暂时无法进入，请查看选服状态");
                 }
                 return;
             }
@@ -113,7 +120,7 @@ export class AccountLoginBinding {
             });
         } catch (error) {
             if (this.entryAttempt === attempt && this.service.currentRole) {
-                this.view.showNotice(error instanceof Error ? error.message : "进入主城失败，请重试");
+                this.view.showNotice(GlobalI18n.instance.text("login.failure.enter") ?? (error instanceof Error ? error.message : "进入主城失败，请重试"));
             }
         } finally {
             if (this.entryAttempt === attempt) {

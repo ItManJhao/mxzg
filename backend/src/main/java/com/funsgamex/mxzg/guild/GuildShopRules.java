@@ -20,8 +20,6 @@ import tools.jackson.databind.ObjectMapper;
 class GuildShopRules {
     /** 原 shopcontrol 100600 使用的公会币配置号。 */
     static final int CURRENCY = 901301;
-    /** 原商店每周一零点免费刷新，新版统一按上海时区判定。 */
-    private static final ZoneId SERVER_ZONE = ZoneId.of("Asia/Shanghai");
     /** 精灵 2000003 尚无独立生成和恢复能力，原商品位置保留在货架。 */
     private static final int PENDING_SPIRIT = 2000003;
 
@@ -75,9 +73,9 @@ class GuildShopRules {
         return byId.get(productId);
     }
 
-    /** 返回当前购买周期到期时刻，下周一上海零点的 Unix 秒。 */
-    static long resetAfter(long nowSeconds) {
-        return Instant.ofEpochSecond(nowSeconds).atZone(SERVER_ZONE).toLocalDate()
-                .with(TemporalAdjusters.next(DayOfWeek.MONDAY)).atStartOfDay(SERVER_ZONE).toEpochSecond();
+    /** 返回当前购买周期到期时刻，区服当地的下周一零点的 Unix 秒。 */
+    static long resetAfter(long nowSeconds, ZoneId zone) {
+        return Instant.ofEpochSecond(nowSeconds).atZone(zone).toLocalDate()
+                .with(TemporalAdjusters.next(DayOfWeek.MONDAY)).atStartOfDay(zone).toEpochSecond();
     }
 }

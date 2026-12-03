@@ -2,6 +2,12 @@
 
 开发分支为 `hao`。动手前运行 `git status -sb` 核对分支与本地改动，阅读[仓库约定](../AGENTS.md)。查询已接通的行为和最近一次验证看[开发进度](development-progress.md)，选下一项工作看[项目总计划](restructuring-plan.md)。
 
+## V2 验收交接
+
+负责人确定产品口径、目标终端和验收用例。开发方负责全栈实现与自测，按当次授权升级本机隔离服，准备专用验收角色，并提交实际命令、结果、角色状态与复验入口。终态 UI 由负责人在目标终端上使用该角色抽验，可借助 Gemini 核对视觉与交互。规则或视觉差异回到负责人确认。
+
+Phase 1 交接要包含四语种切换、重登、同一模板邮件在各语种的展示、历史邮件原文和附件领取。实机领取使用独立测试角色。给负责人保留可领取的模板信和一封传统邮件，记录服名、角色名及进入邮箱和系统设置的路径。[多语言验收](localization-plan.md#交付与验收)
+
 ## 从哪里改
 
 查一个玩家操作，先从按钮所在 View 找到 Controller 的请求方法，再沿协议名查服务端处理。数据返回后跟到 Controller 的 `onNotify`、Model 提交和 View 事件刷新。需要跨模块查依赖时，再看[模块装配](../client/assets/scripts/game/app/ApplicationModules.ts)和[架构](architecture.md)。

@@ -15,6 +15,8 @@ export interface IAccountActions {
     logout(): void;
 
     chooseServer?(): void;
+
+    chooseLanguage?(): void;
 }
 
 export interface IAccountView {
@@ -69,6 +71,8 @@ export interface RoleProfileOpenArgs {
     serverName: string;
     /** 用户明确点击退出时交回账号服务。 */
     logout: () => void;
+    /** 语言偏好由应用保存并重载入口场景。 */
+    changeLanguage?: (locale: string) => void;
     /** 应用允许调试入口时注入，资料页检测到徽章手势后调用。 */
     onOpenGm?: (owner: RoleProfileView) => void;
 }
@@ -79,4 +83,5 @@ export interface RoleSettingsOpenArgs {
     readonly serverName: string;
     /** 用户选择切换账号后调用，沿用账号层的退出流程。 */
     readonly logout: () => void;
+    readonly changeLanguage?: (locale: string) => void;
 }

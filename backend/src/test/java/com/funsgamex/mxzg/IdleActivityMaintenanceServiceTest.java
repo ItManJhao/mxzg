@@ -92,7 +92,7 @@ class IdleActivityMaintenanceServiceTest {
 
     /** 可替换纯规则夹具，服务持久连接与事务仍走生产实现。 */
     private IdleActivityMaintenanceService maintenance(IdleActivityControlRules timings, IdleActivityRules dropRules) {
-        return proxy(new IdleActivityMaintenanceService(jdbc, reader, timings, dropRules, new ObjectMapper()),
+        return proxy(new IdleActivityMaintenanceService(jdbc, reader, timings, dropRules, new ObjectMapper(), new com.funsgamex.mxzg.time.GameClock("Asia/Shanghai")),
                 IdleActivityMaintenanceService.class);
     }
 
@@ -131,7 +131,7 @@ class IdleActivityMaintenanceServiceTest {
     /** 构造短周期纯规则：每次过点只返回一期，便于验证维护没有自行循环补跑。 */
     private IdleActivityControlRules shortSchedules() {
         var rules = mock(IdleActivityControlRules.class);
-        when(rules.initial(anyInt(), anyLong())).thenAnswer(call ->
+        when(rules.initial(anyInt(), anyLong(), org.mockito.ArgumentMatchers.any(java.time.ZoneId.class))).thenAnswer(call ->
                 new Timing(new Period(100, 110, 120, 1, 100, 0), 130));
         when(rules.advance(anyInt(), any(Period.class), anyLong(), anyLong())).thenAnswer(call -> {
             Period current = call.getArgument(1);
@@ -175,7 +175,7 @@ class IdleActivityMaintenanceServiceTest {
         assertEquals(List.of(16, 34, 44), result.controls().stream().map(control -> control.activityId()).toList());
         for (int index = 0; index < 2; index++) {
             int activityId = result.controls().get(index).activityId();
-            var expected = schedules.initial(activityId, OPENED_AT);
+            var expected = schedules.initial(activityId, OPENED_AT, java.time.ZoneId.of("Asia/Shanghai"));
             assertTrue(result.controls().get(index).published());
             assertEquals(expected.period(), result.controls().get(index).period().orElseThrow());
             assertEquals(expected.nextStartSeconds(), next("local-1", activityId));

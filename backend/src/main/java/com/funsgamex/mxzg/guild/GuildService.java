@@ -292,7 +292,7 @@ public class GuildService {
     private void leave(RoleProfile actor, Command command, long now, Set<String> affected) {
         var guild = ownGuild(actor, command.guildId());
         // 会籍锁可能等到 20:00，准入使用获得锁后的时间。
-        var war = GuildWarRules.window(clock.epochSeconds());
+        var war = GuildWarRules.window(clock.epochSeconds(), clock.zone());
         if (war.stage() == GuildWarRules.Stage.FIGHTING && guildWars.matchedGuild(guild.id(), war.roundStart())) {
             throw conflict("GUILD_WAR_LEAVE_LOCKED");
         }

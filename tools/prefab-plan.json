@@ -334,6 +334,7 @@
       "reason": "登录、选服、更新，以及首次进城的命名和新手赠礼",
       "names": [
         "AccountLoginView",
+        "LanguagePickerView",
         "RoleNameView",
         "ServerCellView",
         "ServerPickerView",

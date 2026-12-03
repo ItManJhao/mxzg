@@ -25,7 +25,6 @@ import com.funsgamex.mxzg.role.RoleProfile;
 import com.funsgamex.mxzg.role.RoleRepository;
 import com.funsgamex.mxzg.time.GameClock;
 import java.time.Instant;
-import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -48,8 +47,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class TrialService {
-    /** 所有区服使用同一个上海自然日，单位为纪元秒。 */
-    private static final ZoneId RESET_ZONE = ZoneId.of("Asia/Shanghai");
 
     /** 一次客户端操作的身份、比较版本及动作专用参数。 */
     public record Command(String requestId, long expectedVersion, String action, int choice, int formationId,
@@ -111,7 +108,7 @@ public class TrialService {
     static final class Progress {
         /** 已落库操作版本，用于拒绝旧界面提交。 */
         public long version;
-        /** 本轮的下一次上海零点，过期时重置当日数据。 */
+        /** 本轮的下一次区服零点，过期时重置当日数据。 */
         public long resetAt;
         /** 当天选择的难度，0 是待选择。 */
         public int difficulty;
@@ -170,7 +167,7 @@ public class TrialService {
     private final RewardGrantService grants;
     /** 只有真实发奖才增加持久资产版本并提交后推送。 */
     private final AssetSyncService sync;
-    /** 服务端时钟及上海自然日边界。 */
+    /** 服务端时钟及区服自然日边界。 */
     private final GameClock clock;
     /** 通关和成就事件跟随试炼事务提交。 */
     private final ApplicationEventPublisher events;
@@ -632,15 +629,15 @@ public class TrialService {
         }
     }
 
-    /** 计算上海自然日开始秒数，用于连续日比较和新角色机器匹配。 */
-    private static long dayStart(long now) {
-        return Instant.ofEpochSecond(now).atZone(RESET_ZONE).toLocalDate().atStartOfDay(RESET_ZONE).toEpochSecond();
+    /** 计算区服自然日开始秒数，用于连续日比较和新角色机器匹配。 */
+    private long dayStart(long now) {
+        return Instant.ofEpochSecond(now).atZone(clock.zone()).toLocalDate().atStartOfDay(clock.zone()).toEpochSecond();
     }
 
     /** 计算当前试炼会话的下一次自然日重置秒数。 */
-    private static long resetAt(long now) {
-        return Instant.ofEpochSecond(now).atZone(RESET_ZONE).toLocalDate().plusDays(1)
-                .atStartOfDay(RESET_ZONE).toEpochSecond();
+    private long resetAt(long now) {
+        return Instant.ofEpochSecond(now).atZone(clock.zone()).toLocalDate().plusDays(1)
+                .atStartOfDay(clock.zone()).toEpochSecond();
     }
 
     /** 统一返回客户端可识别的错误命令。 */

@@ -27,7 +27,7 @@ import static com.funsgamex.mxzg.network.SocketFieldUtils.text;
 public final class GmSocketHandler implements GameMessageHandler {
     private static final Set<String> PROTOCOLS = Set.of(
             "gm.status", "gm.grant", "gm.level.set", "gm.chapter.set",
-            "gm.time.get", "gm.time.set", "battle.preview");
+            "gm.time.get", "gm.time.set", "gm.mail.template", "battle.preview");
 
     private final GmService gm;
     private final GameClock clock;
@@ -63,6 +63,10 @@ public final class GmSocketHandler implements GameMessageHandler {
         }
         return switch (name) {
             case "battle.preview" -> previewBattle(context, body);
+            case "gm.mail.template" -> {
+                fields(body, Set.of("requestId"));
+                yield gm.deliverTemplateMail(context.token(), text(body, "requestId", UUID_PATTERN));
+            }
             case "gm.grant" -> {
                 fields(body, Set.of("requestId", "kind", "configId", "quantity"));
                 if (!body.path("configId").canConvertToInt() || !body.path("quantity").canConvertToInt()) {

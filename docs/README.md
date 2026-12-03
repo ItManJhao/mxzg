@@ -18,7 +18,7 @@
 |---|---|
 | 产品与技术边界 | [产品要求与已确认决定](product-requirements.md)、[模块职责与生命周期](architecture.md)、[开发约定](development-conventions.md) |
 | 客户端工程目录 | [场景与启动](../client/assets/scenes/README.md)、[脚本分层](../client/assets/scripts/README.md)、[客户端配置读取](../client/assets/scripts/game/config/README.md) |
-| 海外多语言可行性 | [多语言候选方案](localization-plan.md)，供评估语言覆盖、改造范围与验证成本，发行范围待定 |
+| V2 海外发行与商业化 | [多语言架构](localization-plan.md)、[方案 A 商业化排期](restructuring-plan.md#v2-商业化方案-a)、[V2 验收交接](handoff.md#v2-验收交接) |
 | 通信、状态和恢复 | [网络契约](network-contract.md)、[断线恢复](reconnect-recovery.md)、[角色](role-data-contract.md) |
 | 背包与资产 | [背包 MVC](bag-mvc-maintenance.md)、[库存事件](bag-inventory-events.md)、[英雄数据与实例](hero-data-contract.md) |
 | 英雄养成、装备和布阵 | [当前操作与协议](hero-lineup-contract.md#当前代码与开放范围)、[神装四件套战斗效果](hero-lineup-contract.md#神装四件套战斗效果)、[阵容编辑](formation-ui-authoring.md) |

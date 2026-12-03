@@ -7,6 +7,8 @@ import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { GameLocalizedLabels } from "../../../game/config/GameLocalizedLabels";
 import type { ServerSelectionController } from "../ServerSelectionController";
 import { ServerPickerView } from "./ServerPickerView";
 import { ServerCellView } from "./ServerCellView";
@@ -42,6 +44,9 @@ export class AccountLoginView extends BaseView implements IAccountView {
     @property(Button) serverButton: Button | null = null;
     /** 当前区服名称，由选服状态刷新。 */
     @property(Label) serverLabel: Label | null = null;
+    /** 从登录页变更本机启动语种。 */
+    @property(Button) languageButton: Button | null = null;
+    @property(Label) languageLabel: Label | null = null;
 
     /** 本页最近已反馈的账号错误，清空错误后允许同一操作再次反馈。 */
     private lastError = "";
@@ -70,6 +75,8 @@ export class AccountLoginView extends BaseView implements IAccountView {
         listen(this.logoutButton, logout);
         listen(this.developerButton, toggleDeveloper);
         listen(this.serverButton, () => actions.chooseServer?.());
+        listen(this.languageButton, () => actions.chooseLanguage?.());
+        this.localize();
         return () => { for (const stop of stops.splice(0)) stop(); };
     }
 
@@ -81,20 +88,25 @@ export class AccountLoginView extends BaseView implements IAccountView {
         this.logoutButton!.interactable = !state.busy;
         if (this.developerButton) this.developerButton.interactable = !state.busy;
         if (this.serverButton) this.serverButton.interactable = !state.busy;
-        this.statusLabel!.string = state.busy ? "正在连接服务器…" : "";
+        if (this.languageButton) this.languageButton.interactable = !state.busy;
+        const i18n = GlobalI18n.instance;
+        this.statusLabel!.string = state.busy ? i18n.text("login.status.connecting") ?? "正在连接服务器…" : "";
         const error = state.error || "";
         if (error && error !== this.lastError) {
             this.showNotice(error);
         }
         this.lastError = error;
-        this.profileLabel!.string = state.role ? `当前角色：${state.role.nickname}` : "仅供本机联调 · 暂未接入正式渠道账号";
+        this.profileLabel!.string = state.role
+            ? (i18n.locale ? i18n.t("login.profile.current", state.role.nickname) : `当前角色：${state.role.nickname}`)
+            : i18n.text("login.profile.local") ?? "仅供本机联调 · 暂未接入正式渠道账号";
     }
 
     /** 打开本页的选服弹窗，页面关闭时由 GlobalUI 一并取消或关闭。 */
     public openServerPicker(selection: ServerSelectionController): void {
         void GlobalUI.instance.openChild(this, ServerPickerView, selection).catch(error => {
             if (!GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) {
-                this.showNotice(error instanceof Error ? error.message : "选服界面加载失败");
+                this.showNotice(error instanceof Error ? error.message
+                    : GlobalI18n.instance.text("login.server.failed") ?? "选服界面加载失败");
             }
         });
     }
@@ -107,9 +119,27 @@ export class AccountLoginView extends BaseView implements IAccountView {
     /** 展示当前所选服务器及维护、检测状态，玩家可从同一入口切换其他区服。 */
     renderServer(server: GameServer | null): void {
         if (this.serverLabel) {
-            this.serverLabel.string = server ? `${server.regionName} · ${ServerCellView.displayName(server)}  ▾` : "暂无可选区服";
+            this.serverLabel.string = server ? `${server.regionName} · ${ServerCellView.displayName(server)}  ▾`
+                : GlobalI18n.instance.text("login.server.none") ?? "暂无可选区服";
         }
     }
     /** 回填本机开发账号，不触发登录。 */
     prepareAccount(account: string): void { if (this.accountInput) this.accountInput.string = account; }
+
+    /** 静态文字使用启动语种，账号和所选服务器名称仍保留原值。 */
+    private localize(): void {
+        GameLocalizedLabels.paint(this.languageLabel, "ui.language");
+        GameLocalizedLabels.caption(this.loginButton, "login.account.start", "Label");
+        GameLocalizedLabels.caption(this.restoreButton, "login.account.restore");
+        GameLocalizedLabels.caption(this.logoutButton, "login.account.logout");
+        GameLocalizedLabels.caption(this.developerButton, "login.account.developer");
+        for (const label of [this.statusLabel, this.profileLabel, this.serverLabel,
+            this.accountInput?.textLabel, this.accountInput?.placeholderLabel]) {
+            GameLocalizedLabels.font(label);
+        }
+        const placeholder = GlobalI18n.instance.text("login.account.placeholder");
+        if (this.accountInput && placeholder) {
+            this.accountInput.placeholder = placeholder;
+        }
+    }
 }

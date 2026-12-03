@@ -11,6 +11,12 @@ import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { Asset, BufferAsset, JsonAsset, Node, Sprite, assetManager } from "cc";
 import { ApplicationResources } from "../assets/scripts/game/app/ApplicationResources";
 import { LOADING_PLAN } from "../assets/scripts/game/app/LoadingPlan";
+import { RoleLanguageSync } from "../assets/scripts/game/app/RoleLanguageSync";
+import type { RoleProfile } from "../assets/scripts/features/account/data/AccountModelData";
+import { MailDisplayUtils } from "../assets/scripts/features/mail/utils/MailDisplayUtils";
+import { MainConfigUtils } from "../assets/scripts/game/app/MainConfigUtils";
+import { GamePreferences } from "../assets/scripts/game/config/GamePreferences";
+import { GlobalI18n, type I18nManifest } from "../assets/scripts/kernel/config/GlobalI18n";
 import { CONFIG_SCHEMA, GlobalConfig } from "../assets/scripts/game/config/GlobalConfig";
 import { ProjectConfigStore, projectConfigPackage } from "../assets/scripts/game/config/ProjectConfigStore";
 import { CityEffectPlayUtils } from "../assets/scripts/features/city/ui/CityEffectPlayUtils";
@@ -29,7 +35,7 @@ interface TestManifest {
     /** 当前包的同源内容版本。 */
     version: string;
     /** 生成器登记的启动源，不能重复放入游戏包。 */
-    startup: { path: string; crc32: string }[];
+    startup: { path: string; crc32: string; bytes: number }[];
     /** 生成器登记的游戏文件，测试不手写表名清单。 */
     files: { path: string; file: string; crc32: string; bytes: number }[];
 }
@@ -56,7 +62,7 @@ function currentSourcePaths(): string[] {
             }
         }
     }
-    return paths.sort();
+    return paths.filter(path => !/^config\/(?:language$|loadingtips$|lang-)/.test(path)).sort();
 }
 
 /**
@@ -76,18 +82,12 @@ function changedPackage(bytes: Uint8Array,
 
 /** 从真实源集合及启动计划核对完整ZIP，再验证源CRC、缺目录、篡改及启动不同版等反例。 */
 async function checkDecode(bytes: Uint8Array, manifest: TestManifest): Promise<Uint8Array> {
-    const sourcePaths = currentSourcePaths();
-    const plannedStartup = LOADING_PLAN.login.flatMap(target => "config" in target ? [CONFIG_SCHEMA[target.config].path] : []);
-    assert(plannedStartup.length > 0, "真实LoadingPlan.login必须声明启动配置");
-    assert.equal(new Set(plannedStartup).size, plannedStartup.length, "启动配置路径不能重复");
-    assert(plannedStartup.every(path => sourcePaths.includes(path)), "启动配置必须存在于真实源目录");
-    const startupSet = new Set<string>(plannedStartup);
-    const expectedPackagePaths = sourcePaths.filter(path => !startupSet.has(path));
-    assert(expectedPackagePaths.length > 0, "真实源目录必须含有非启动配置");
-    assert.deepEqual(manifest.startup.map(entry => entry.path).sort(), [...plannedStartup].sort(),
-        "真实ZIP启动集合必须与LoadingPlan.login一致");
+    const expectedPackagePaths = currentSourcePaths();
+    assert(LOADING_PLAN.login.some(target => "languageBoot" in target), "登录计划仅准备命中的语种启动包");
+    assert.deepEqual(manifest.startup, [], "通用配置包不再关联全语言启动原表");
+    assert(expectedPackagePaths.length > 0, "真实源目录必须含有通用配置");
     assert.deepEqual(manifest.files.map(entry => entry.path).sort(), expectedPackagePaths,
-        "实际ZIP必须覆盖真实源JSON集合的全部非启动项，空包或微型夹具不能代替真实产物");
+        "实际ZIP覆盖真实通用配置源，排除语种资源与共享原表");
     const startup = new Map(manifest.startup.map(entry => [entry.path,
         projectConfigPackage.sourceChecksum(JSON.parse(readFileSync(resolveBundleFile(entry.path + ".json"), "utf8")))]));
     const readStartup = (path: string) => startup.get(path);
@@ -120,9 +120,10 @@ async function checkDecode(bytes: Uint8Array, manifest: TestManifest): Promise<U
         files["undeclared.json"] = strToU8('{"rows":[]}');
     });
     await assert.rejects(projectConfigPackage.decode(undeclaredFile, readStartup), /文件数量不一致|未声明文件/);
-    const firstStartup = manifest.startup[0].path;
-    await assert.rejects(projectConfigPackage.decode(bytes, path => path === firstStartup
-        ? (startup.get(path) === "00000000" ? "ffffffff" : "00000000") : startup.get(path)), /启动配置与游戏配置包不同版/);
+    const staleStartup = changedPackage(bytes, (_files, directory) => {
+        directory.startup = [{ path: "config/language", crc32: "00000000", bytes: 1 }];
+    });
+    await assert.rejects(projectConfigPackage.decode(staleStartup, () => "ffffffff"), /启动配置与游戏配置包不同版/);
     return badContent;
 }
 
@@ -200,6 +201,7 @@ async function checkApplication(bytes: Uint8Array, badContent: Uint8Array, manif
     const originalDecode = projectConfigPackage.decode;
     const requests: { bundle: string; path: string; type: unknown }[] = [];
     const binaryAssets: BufferAsset[] = [];
+    const languageAssets: BufferAsset[] = [];
     const loadedAssets: { refCount: number }[] = [];
     const cityRequests = () => requests.map(request => `${request.bundle}/${request.path}`).filter(path => cityEffectSet.has(path));
     let badPackage = false;
@@ -216,10 +218,16 @@ async function checkApplication(bytes: Uint8Array, badContent: Uint8Array, manif
                 loadedAssets.push(asset);
                 done(null, asset);
             } else if (type === BufferAsset) {
-                assert.equal(name + "/" + path, "config/game-config");
+                assert.equal(name, "config");
                 const asset = new BufferAsset();
-                asset.data = Uint8Array.from(badPackage ? badContent : bytes).buffer;
-                binaryAssets.push(asset);
+                if (path === "game-config") {
+                    asset.data = Uint8Array.from(badPackage ? badContent : bytes).buffer;
+                    binaryAssets.push(asset);
+                } else {
+                    assert.equal(path, "lang-zh-Hans");
+                    asset.data = Uint8Array.from(readFileSync(resolveBundleFile(name + "/" + path + ".bin"))).buffer;
+                    languageAssets.push(asset);
+                }
                 loadedAssets.push(asset);
                 done(null, asset);
             } else {
@@ -242,16 +250,15 @@ async function checkApplication(bytes: Uint8Array, badContent: Uint8Array, manif
     const app = new ApplicationResources();
     const config = ProjectConfigStore.instance;
     try {
-        const startupNames = LOADING_PLAN.login.flatMap(target => "config" in target ? [target.config] : []);
-        assert(startupNames.length > 0, "完整应用登录阶段读取唯一计划声明的启动表");
-        assert.deepEqual(manifest.startup.map(entry => entry.path).sort(), startupNames.map(name => CONFIG_SCHEMA[name].path).sort(),
-            "压缩包启动目录与唯一加载方案保持一致");
+        GamePreferences.language.write("zh-Hans");
         const loginProgress: { label: string; ratio: number }[] = [];
         await app.prepareStage("login", (label, ratio) => loginProgress.push({ label, ratio }), () => true);
         checkProgress(loginProgress);
         assert.deepEqual(cityRequests(), [], "登录前不读取主城特效");
         assert.deepEqual(requests.filter(request => request.type === JsonAsset).map(request => "config/" + request.path),
-            startupNames.map(name => CONFIG_SCHEMA[name].path));
+            ["config/lang-manifest", "config/lang-boot-zh-Hans"], "登录只请求该语种启动表");
+        assert.equal(GlobalI18n.instance.locale, "zh-Hans");
+        assert.equal(languageAssets.length, 0, "入场前不请求完整语种包");
         assert.equal(config.getPackageVersion(), null);
         assert.equal(config.status(GlobalConfig.HeroType).state, "unloaded");
 
@@ -297,7 +304,9 @@ async function checkApplication(bytes: Uint8Array, badContent: Uint8Array, manif
         assert.strictEqual(config.getFileByPath("config/herotype"), config.getFile(GlobalConfig.HeroType));
         assert.equal(requests.length, beforeRead, "英雄、背包、战斗与关卡查询直接读取同一已安装快照");
         const jsonRequests = requests.filter(request => request.type === JsonAsset);
-        assert.equal(jsonRequests.length, startupNames.length, "游戏包安装及页面配置读取不补发逐张JSON请求");
+        assert.equal(jsonRequests.length, 2, "游戏包安装不补发逐表JSON请求");
+        assert.equal(languageAssets.length, 1, "只读取当前完整语种包，并可与通用包的失败重试独立复用");
+        assert.equal(config.requireConfig(GlobalConfig.Language, 11).value, GlobalI18n.instance.text(11));
         const stableHero = config.getFile(GlobalConfig.HeroType);
         await app.prepareStage("login", () => {}, () => true);
         await app.prepareStage("enterGame", () => {}, () => true);
@@ -306,6 +315,10 @@ async function checkApplication(bytes: Uint8Array, badContent: Uint8Array, manif
         assert.strictEqual(config.getFile(GlobalConfig.HeroType), stableHero);
     } finally {
         app.dispose();
+        MainConfigUtils.releaseLanguage();
+        assert.equal(GamePreferences.language.read(), "zh-Hans", "重载清理运行时数据但保留本机选项");
+        assert.equal(GlobalI18n.instance.locale, "");
+        assert.equal(config.getPackageVersion(), null);
         projectConfigPackage.decode = originalDecode;
         assetManager.getBundle = originalBundle;
     }
@@ -314,13 +327,98 @@ async function checkApplication(bytes: Uint8Array, badContent: Uint8Array, manif
     assert.equal(ResourceAssetsUtils.snapshot().pending, 0);
 }
 
-/** 读取当前生成包，依次验证纯解码反例与完整应用链，最后报告实际配置数量。 */
+/** 真实启动包模拟切语，验证重新加载只访问命中语种及原始邮件无需重写。 */
+async function checkLanguageReload(): Promise<void> {
+    const storage = GamePreferences.language;
+    const original = assetManager.getBundle;
+    const manifest = JSON.parse(readFileSync(resolveBundleFile("config/lang-manifest.json"), "utf8")) as I18nManifest;
+    const responses = new Map([
+        ["en", ["First Pass Reward (Stage 7)", "Rewards for clearing stage 7"]],
+        ["ja", ["初クリア報酬（第7ステージ）", "第7ステージクリア報酬"]],
+        ["zh-Hant", ["首通獎勵（第7關）", "第7關通過獎勵"]],
+        ["zh-Hans", ["首通奖励（第7关）", "第7关通过奖励"]],
+    ]);
+    const entry = { id: "id", title: "原文标题", createdAt: 1, read: false, claimed: false, hasAttachments: false };
+    const detail = { id: "id", content: "原文正文", attachments: [] };
+    const requests: string[] = [];
+    const i18n = GlobalI18n.instance;
+    assetManager.getBundle = (name: string) => ({
+        load: (path: string, type: any, done: (error: Error | null, asset: unknown) => void) => {
+            const namePath = name + "/" + path;
+            requests.push(namePath);
+            if (type === JsonAsset) {
+                const asset = new JsonAsset();
+                asset.json = JSON.parse(readFileSync(resolveBundleFile(namePath + ".json"), "utf8"));
+                done(null, asset);
+            } else {
+                const asset = new BufferAsset();
+                asset.data = Uint8Array.from(readFileSync(resolveBundleFile(namePath + ".bin"))).buffer;
+                done(null, asset);
+            }
+        },
+    });
+    try {
+        for (const { locale, languageId, boot, full } of manifest.locales) {
+            storage.write(locale);
+            await MainConfigUtils.prepareLanguage(() => true);
+            assert.equal(i18n.locale, locale);
+            assert.equal(i18n.localeId, languageId);
+            assert.deepEqual(requests, ["config/lang-manifest", boot.path]);
+            assert(i18n.text("login.failure.connection"), "启动包提供连接错误反馈");
+            assert.equal(await i18n.loadFull(), true);
+            assert.deepEqual(requests, ["config/lang-manifest", boot.path, full.path]);
+            const params = ["7"];
+            assert.deepEqual([
+                MailDisplayUtils.title({ ...entry, titleLangId: 72014, templateParams: params }),
+                MailDisplayUtils.content({ ...detail, contentLangId: 75618, templateParams: params }),
+            ], responses.get(locale), "验收样例使用同一封邮件 ID 和参数随语种绘制");
+            assert.equal(MailDisplayUtils.title(entry), entry.title);
+            assert.equal(MailDisplayUtils.content(detail), detail.content);
+            MainConfigUtils.releaseLanguage();
+            requests.length = 0;
+        }
+    } finally {
+        MainConfigUtils.releaseLanguage();
+        assetManager.getBundle = original;
+    }
+}
+
+/** 断线后可重试同一角色，旧角色的迟到失败不能撤销新角色的上报。 */
+async function checkRoleLanguage(): Promise<void> {
+    const requests: { language: number; reject: (error: Error) => void }[] = [];
+    const sync = new RoleLanguageSync(language => new Promise((_resolve, reject) => {
+        requests.push({ language, reject });
+    }));
+    const role: RoleProfile = {
+        id: "role-a", nickname: "A", level: 1, gold: 0, diamonds: 0,
+        basics: { language: 1, experience: 0, cup: 0, headId: 0, imageId: 0, borderId: 0,
+            createdAtSeconds: 0, lastLoginAtSeconds: 0, experienceToNextLevel: 0 },
+    };
+    const nextRole = { ...role, id: "role-b" };
+    sync.observe(role, 1);
+    sync.observe(role, 3);
+    sync.observe(role, 3);
+    sync.observe(null, 0);
+    sync.observe(nextRole, 3);
+    requests[0].reject(new Error("old session"));
+    await Promise.resolve();
+    sync.observe(nextRole, 3);
+    assert.deepEqual(requests.map(item => item.language), [3, 3]);
+    requests[1].reject(new Error("connection interrupted"));
+    await Promise.resolve();
+    sync.observe(nextRole, 3);
+    assert.deepEqual(requests.map(item => item.language), [3, 3, 3]);
+}
+
+/** 读取当前生成包，依次验证解码反例、实际启动路径和语种切换。 */
 async function main(): Promise<void> {
     const bytes = Uint8Array.from(readFileSync(resolveBundleFile("config/game-config.bin")));
     const manifest = manifestOf(bytes);
     const badContent = await checkDecode(bytes, manifest);
     await checkApplication(bytes, badContent, manifest);
-    console.log(`PASS config package loading: real ${manifest.files.length}-file archive, manifest/CRC failures, boot${manifest.startup.length}, cancellation, retry, city effect preload and playback reuse, shared queries, re-login reuse and released binary refs`);
+    await checkLanguageReload();
+    await checkRoleLanguage();
+    console.log(`PASS config package loading: real ${manifest.files.length}-file archive, manifest/CRC failures, selected boot/full only, cancellation, retry, city effect preload and playback reuse, shared queries, four languages, mail rendering and session-scoped reporting`);
 }
 
 void main().catch(error => {
