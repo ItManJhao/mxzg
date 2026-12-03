@@ -2,10 +2,10 @@
  * 勇者试炼的地图主页面。二十个原版节点、每日收益栏和战场挂点均由预制体提供。
  * 监听已确认进度，串起选难度、守军预览、独立出阵、战报和宝箱。
  */
+import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { TrialViewArgs } from "../data/TrialViewData";
 import { _decorator, AudioSource, Button, Label, Node, Sprite, SpriteFrame, UITransform } from "cc";
-import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
-import { GlobalConfig } from "../../../game/config/GlobalConfig";
 import { AudioPreferences } from "../../../game/config/AudioPreferences";
 import { GlobalLog } from "../../../kernel/core/GlobalLog";
 import { GlobalClock } from "../../../kernel/core/GlobalClock";
@@ -26,7 +26,6 @@ import { HeroRosterModel } from "../../hero/HeroRosterModel";
 import { FormationView } from "../../hero/ui/FormationView";
 import { TrialController } from "../TrialController";
 import { TrialModel } from "../TrialModel";
-import { TrialViewUtils } from "../utils/TrialViewUtils";
 import { TrialDifficultyView } from "./TrialDifficultyView";
 import { TrialStageView } from "./TrialStageView";
 import { TrialSupportView } from "./TrialSupportView";
@@ -60,6 +59,8 @@ export class TrialView extends BaseView<TrialViewArgs> {
     @property(Button) private supportButton: Button | null = null;
     /** 读取或写操作中断时重新请求当前服务器状态。 */
     @property(Button) private retryButton: Button | null = null;
+    /** 随服务器状态切换原版地图与战报界面。 */
+    @property(UIStateSwitch) private presentation: UIStateSwitch | null = null;
     /** 当前日所选难度的原版标题。 */
     @property(Label) private title: Label | null = null;
     /** 今日累计获得的金币。 */
@@ -104,20 +105,22 @@ export class TrialView extends BaseView<TrialViewArgs> {
             throw new Error("勇者试炼地图绑定不完整");
         }
         this.opened = true;
-        this.ownListener(TrialViewUtils.listen(this.backButton, args.backToHall));
-        this.ownListener(TrialViewUtils.listen(this.rulesButton, () => this.rules()));
-        this.ownListener(TrialViewUtils.listen(this.shopButton, args.openShop));
-        this.ownListener(TrialViewUtils.listen(this.supportButton, () => this.support()));
-        this.ownListener(TrialViewUtils.listen(this.retryButton, () => TrialController.instance.refreshVisible()));
-        this.points.forEach((button, index) => this.ownListener(TrialViewUtils.listen(button,
-            () => this.openStage(index + 1))));
+        this.onClick(this.backButton, args.backToHall);
+        this.onClick(this.rulesButton, this.rules);
+        this.onClick(this.shopButton, args.openShop);
+        this.onClick(this.supportButton, this.support);
+        this.onClick(this.retryButton, () => TrialController.instance.refreshVisible());
+        this.points.forEach((button, index) => this.onClick(button, () => this.openStage(index + 1)));
+        this.ownListener(GlobalI18n.instance.subscribe(() => this.paint()));
         this.ownListener(GlobalEvent.instance.on(TrialEvent.Updated, this, this.paint));
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
         BattleSpineService.instance.mountNamedSpine(this.swordMarker, "battle-sword", "stand", {
             loop: true,
             onReady: () => {
-                this.swordReady = true;
-                this.paint();
+                if (this.opened) {
+                    this.swordReady = true;
+                    this.paint();
+                }
             },
         });
         this.schedule(this.refreshPeriod, 1);
@@ -164,6 +167,7 @@ export class TrialView extends BaseView<TrialViewArgs> {
         const model = TrialModel.instance;
         const snapshot = model.snapshot;
         const state = snapshot?.state;
+        const i18n = GlobalI18n.instance;
         const battle = state?.battle;
         if (this.activeBattleId) {
             return;
@@ -181,8 +185,8 @@ export class TrialView extends BaseView<TrialViewArgs> {
             this.choosing = false;
         }
         this.title!.string = ready
-            ? ProjectConfigStore.instance.requireConfig(GlobalConfig.Language, 41251 + state.difficulty).value ?? "勇者试炼"
-            : "勇者试炼";
+            ? i18n.text(41251 + state.difficulty) ?? i18n.t("trial.mapDifficulty", i18n.t(`trial.tier.${state.difficulty}`))
+            : i18n.t("trial.title");
         this.supportButton!.interactable = ready && free;
         this.shopButton!.interactable = ready;
         this.retryButton!.node.active = !controller.busy && (!state || controller.awaitingResult);
@@ -242,7 +246,7 @@ export class TrialView extends BaseView<TrialViewArgs> {
         const controller = TrialController.instance;
         controller.loadAssistance();
         void GlobalUI.instance.openChild(this, FormationView, {
-            title: "勇者试炼出阵",
+            title: GlobalI18n.instance.t("trial.formation"),
             closeAfterSave: true,
             formation: {
                 read: () => this.readFormation(),
@@ -279,7 +283,7 @@ export class TrialView extends BaseView<TrialViewArgs> {
     private lineupHeroState(hero: OwnedHeroData): { canDeploy: boolean; caption: string } {
         const hp = TrialModel.instance.snapshot?.state.heroHealth.find(row => row.heroId === hero.id);
         if (hero.level < 40) {
-            return { canDeploy: false, caption: "Lv.40出阵" };
+            return { canDeploy: false, caption: GlobalI18n.instance.t("trial.formationLevel") };
         }
         if (!hp) {
             return { canDeploy: true, caption: "100%" };
@@ -290,10 +294,9 @@ export class TrialView extends BaseView<TrialViewArgs> {
 
     /** 显示旧版正式帮助；缺少语言配置时沿用该玩法已验证规则。 */
     private rules(): void {
-        const config = ProjectConfigStore.instance;
-        const title = config.getConfig(GlobalConfig.Language, 42022)?.value ?? "勇者试炼";
-        const message = config.getConfig(GlobalConfig.Language, 42023)?.value
-            ?? "每日 0 点刷新。每天可选一次难度，逐关挑战并领取宝箱。双方英雄的剩余生命带入下一场。";
+        const i18n = GlobalI18n.instance;
+        const title = i18n.text(42022) ?? i18n.t("trial.title");
+        const message = i18n.text(42023) ?? i18n.t("trial.rules");
         void GlobalUI.instance.openChild(this, RulesView, { title, message: message.replace(/\\n/g, "\n") })
             .catch(() => { /* 统一反馈。 */ });
     }
@@ -308,13 +311,11 @@ export class TrialView extends BaseView<TrialViewArgs> {
         GlobalUI.instance.closeChildren(this);
         this.activeBattleId = battle.battleId;
         this.displayedBattleId = battle.battleId;
-        this.map!.node.active = false;
-        this.battleBackground!.node.active = true;
-        this.battleHost!.active = true;
+        this.presentation!.setState("battle");
         AudioPreferences.playMusic(this.battleMusic!);
         const current = () => this.opened && this.activeBattleId === battle.battleId;
-        void BattleReplayPreview.open(this.battleHost!, bytes, false, undefined, undefined, "勇者试炼",
-            true, () => this.settle(battle, bytes), false, () => !current(), undefined, undefined, "勇者试炼阵容",
+        void BattleReplayPreview.open(this.battleHost!, bytes, false, undefined, undefined, GlobalI18n.instance.t("trial.title"),
+            true, () => this.settle(battle, bytes), false, () => !current(), undefined, undefined, GlobalI18n.instance.t("trial.lineup"),
             () => { void this.settle(battle, bytes); }).then(stop => {
             if (current()) {
                 this.stopReplay = stop;
@@ -341,7 +342,7 @@ export class TrialView extends BaseView<TrialViewArgs> {
             const rewards = TrialModel.instance.battleRewards(battle.battleId);
             await GlobalUI.instance.openChild(this, ChapterEndView, {
                 units, names, rewards, won: battle.won, settledBattle: true,
-                notice: rewards.length ? "本次获得" : "战报已保存",
+                notice: rewards.length ? GlobalI18n.instance.t("trial.earned") : GlobalI18n.instance.t("trial.replaySaved"),
                 onClosed: close,
             });
         } catch {
@@ -364,10 +365,8 @@ export class TrialView extends BaseView<TrialViewArgs> {
         this.settling = false;
         this.stopReplay?.();
         this.stopReplay = null;
-        if (this.map && this.battleHost && this.battleBackground) {
-            this.map.node.active = true;
-            this.battleHost.active = false;
-            this.battleBackground.node.active = false;
+        if (this.presentation?.isValid) {
+            this.presentation.setState("map");
         }
     }
 }

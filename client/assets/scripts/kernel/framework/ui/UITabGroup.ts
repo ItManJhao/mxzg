@@ -61,6 +61,7 @@ export class UITabGroup extends Component {
 
     /** 选择可用页签。锁定时只报告点击，重复选择不派发。 */
     public select(key: string, emit = true): boolean {
+        this.ensureConfigured();
         const entry = this.entries?.get(key);
         if (!entry?.item.button?.isValid) {
             return false;
@@ -77,6 +78,7 @@ export class UITabGroup extends Component {
 
     /** 锁定当前页签时回落到首个可用页签，所有页签锁定则清空选择。 */
     public setLocked(key: string, locked: boolean): void {
+        this.ensureConfigured();
         const entry = this.entries?.get(key);
         if (!entry || entry.locked === locked) {
             return;
@@ -91,6 +93,7 @@ export class UITabGroup extends Component {
 
     /** 绑定同一页签的新红点路径，传 null 解除，停用时保留路径供恢复。 */
     public bindRedDot(key: string, redDotPath: string | null): void {
+        this.ensureConfigured();
         const entry = this.entries?.get(key);
         if (!entry) {
             return;
@@ -108,12 +111,11 @@ export class UITabGroup extends Component {
     }
 
     protected onLoad(): void {
-        if (this.entries.size === 0) {
-            this.configure(this.tabs);
-        }
+        this.ensureConfigured();
     }
 
     protected onEnable(): void {
+        this.ensureConfigured();
         this.active = true;
         this.attach();
     }
@@ -129,6 +131,13 @@ export class UITabGroup extends Component {
         this.onReselect = undefined;
         this.onLockedClick = undefined;
         this.entries?.clear();
+    }
+
+    /** 宿主 onOpen 可能先于此组件的生命周期，此时可直接读取已反序列化的页签。 */
+    private ensureConfigured(): void {
+        if (this.entries?.size === 0 && this.tabs?.length) {
+            this.configure(this.tabs);
+        }
     }
 
     private firstUnlocked(): string {
@@ -176,9 +185,9 @@ export class UITabGroup extends Component {
         if (!this.active) {
             return;
         }
-        for (const [key, entry] of this.entries) {
+        for (const [key, entry] of this.entries?.entries() ?? []) {
             const node = entry.item.button?.node;
-            if (node?.isValid) {
+            if (node?.isValid && !entry.unbind) {
                 const click = () => {
                     if (key === this.selected && !entry.locked) {
                         this.onReselect?.(key);

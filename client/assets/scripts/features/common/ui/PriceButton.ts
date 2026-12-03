@@ -20,12 +20,12 @@ export class PriceButton extends Component {
     @property(Label) private originalPrice!: Label;
     @property(Node) private discountNode!: Node;
     @property(Label) private discount!: Label;
-    @property(Sprite) private currencyIcon!: Sprite;
+    @property(Sprite) private currencyIcon: Sprite | null = null;
     @property(Label) private currencyAmount!: Label;
-    @property(Label) private freeLabel!: Label;
-    @property(I18nText) private freeTranslation!: I18nText;
-    @property(Label) private doneLabel!: Label;
-    @property(I18nText) private doneTranslation!: I18nText;
+    @property(Label) private freeLabel: Label | null = null;
+    @property(I18nText) private freeTranslation: I18nText | null = null;
+    @property(Label) private doneLabel: Label | null = null;
+    @property(I18nText) private doneTranslation: I18nText | null = null;
     @property(Node) private redDotAnchor!: Node;
     @property(Color) private insufficientColor = new Color(255, 116, 107);
 
@@ -56,16 +56,18 @@ export class PriceButton extends Component {
     protected onLoad(): void {
         const color = this.currencyAmount.color;
         this.normalColor = new Color(color.r, color.g, color.b, color.a);
-        this.stateSwitch.configure(["realMoney", "currency", "free", "done"].map((state, index) => ({
-            state,
-            nodes: [this.sections[index]],
-        })));
+        if (this.sections.length) {
+            this.stateSwitch.configure(["realMoney", "currency", "free", "done"].map((state, index) => ({
+                state,
+                nodes: [this.sections[index]],
+            })));
+        }
     }
 
     protected onEnable(): void {
         this.stops = [
             this.button.onClick(() => {
-                if (this.data.kind !== "done") {
+                if (this.data.kind !== "done" && !this.data.disabled) {
                     this.click?.();
                 }
             }),
@@ -92,7 +94,7 @@ export class PriceButton extends Component {
     private render(): void {
         const data = this.data;
         this.stateSwitch.setState(data.kind);
-        this.button.setDisabled(data.kind === "done");
+        this.button.setDisabled(data.kind === "done" || !!data.disabled);
         if (data.kind === "realMoney") {
             this.currentPrice.string = data.price;
             this.originalPrice.string = data.originalPrice ?? "";
@@ -101,12 +103,14 @@ export class PriceButton extends Component {
             this.discountNode.active = !!data.discount;
         }
         if (data.kind === "currency") {
-            this.currencyAmount.string = String(data.amount);
+            this.currencyAmount.string = data.amountText ?? String(data.amount);
             this.currencyAmount.color = data.affordable ? this.normalColor : this.insufficientColor;
-            const face = BagItemCatalog.face(data.itemId, data.amount);
-            GlobalRes.setSprite(this.currencyIcon.node, [face.icon, face.fallback]);
+            if (this.currencyIcon) {
+                const face = BagItemCatalog.face(data.itemId, data.amount);
+                GlobalRes.setSprite(this.currencyIcon.node, [face.icon, face.fallback]);
+            }
         } else {
-            GlobalRes.setSprite(this.currencyIcon.node, null);
+            GlobalRes.setSprite(this.currencyIcon?.node ?? null, null);
         }
         this.renderText();
     }
@@ -115,19 +119,19 @@ export class PriceButton extends Component {
         const data = this.data;
         if (data.kind === "free") {
             const key = data.textKey ?? "commonUi.free";
-            this.freeTranslation.langKey = String(key);
-            this.freeLabel.string = GlobalI18n.instance.t(key);
+            if (this.freeTranslation) this.freeTranslation.langKey = String(key);
+            if (this.freeLabel) this.freeLabel.string = GlobalI18n.instance.t(key);
         } else if (data.kind === "done") {
             const key = data.textKey ?? "commonUi.done";
-            this.doneTranslation.langKey = String(key);
-            this.doneLabel.string = GlobalI18n.instance.t(key);
+            if (this.doneTranslation) this.doneTranslation.langKey = String(key);
+            if (this.doneLabel) this.doneLabel.string = GlobalI18n.instance.t(key);
         }
     }
 
     /** 只有当前免费态拥有红点；换态或隐藏时释放旧订阅和实例。 */
     private refreshDot(): void {
         const data = this.data;
-        if (data.kind !== "free" || !this.enabledInHierarchy || !this.redDotAnchor.isValid) {
+        if (data.kind !== "free" || !this.enabledInHierarchy || !this.redDotAnchor?.isValid) {
             this.dot?.dispose();
             this.dot = undefined;
             return;

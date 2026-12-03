@@ -3,6 +3,7 @@
  * 登录与自动重连沿用同一份策略，角色和在途请求由连接管理。
  */
 import { GameProtocolCodecUtils, GAME_SOCKET_PROTOCOL } from "../protocol/GameProtocolCodecUtils";
+import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import { SocketFailure } from "../../kernel/network/GlobalSocket";
 import type { GameFrame, SocketOptions } from "../../kernel/network/GlobalSocket";
 import { Protocol } from "../protocol/Protocol";
@@ -103,6 +104,10 @@ export class MainSocketOptionsUtils {
 
     /** 将玩法拒绝码转换为玩家提示；通用连接提示由 WebSocket 客户端提供。 */
     public static formatFailure(code: string): string | undefined {
+        const localized = GlobalI18n.instance.text(`shop.failure.${code}`);
+        if (localized) {
+            return localized;
+        }
         switch (code) {
             case "GM_DISABLED": return "服务端开发GM未开启";
             case "GM_INVALID": return "GM发放参数无效，请检查配置和整数数量";

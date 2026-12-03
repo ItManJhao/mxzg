@@ -59,6 +59,7 @@ const suites = [
   ["game-protocol", "ts", "client/tools/game-protocol-check.ts"],
   ["black-market-controller", "ts", "client/tools/black-market-controller-check.ts"],
   ["altar", "ts", "client/tools/altar-check.ts"],
+  ["goddess-ui", "ts", "client/tools/goddess-ui-check.ts"],
   ["blessing-pool", "ts", "client/tools/blessing-pool-check.ts"],
   ["smith-jewel", "ts", "client/tools/smith-jewel-check.ts"],
   ["smith-spirit-skills-generated", "python", "tools/export_smith_spirit_skills.py", "--check"],

@@ -2,6 +2,7 @@
  * 勇者试炼的认证模块入口。提交服务端状态、冻结战报和实际发奖回执，
  * 断线时保留原请求编号以补读，窗口关闭不影响已提交的操作。
  */
+import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import { RequestIdUtils } from "../../kernel/core/RequestIdUtils";
 import { BaseController } from "../../kernel/framework/BaseController";
 import { SerialRequestGate } from "../../kernel/framework/SerialRequestGate";
@@ -88,7 +89,7 @@ export class TrialController extends BaseController {
         }, error => {
             this.loadingAssistance = false;
             if (this.visible && !(error instanceof SocketFailure && error.interrupted)) {
-                GlobalUI.instance.toast(error instanceof Error ? error.message : "试炼助战读取失败");
+                GlobalUI.instance.toast(error instanceof Error ? error.message : GlobalI18n.instance.t("trial.assistanceFailed"));
             }
         });
     }
@@ -172,7 +173,7 @@ export class TrialController extends BaseController {
             if (command) {
                 const result = frame.body as TrialSettlement;
                 if (result.requestId !== command.requestId || result.action !== command.action) {
-                    throw new Error("试炼回执与本次请求不符");
+                    throw new Error(GlobalI18n.instance.t("trial.invalidReceipt"));
                 }
             }
             ProtocolRouter.instance.dispatch(this, frame);
@@ -184,7 +185,7 @@ export class TrialController extends BaseController {
         const battle = state.battle;
         if (battle && (!state.nodes.some(node => node.node === battle.node && node.type === "battle")
             || (battle.replay as { scenario?: unknown }).scenario !== `trial:${state.difficulty}:${battle.node}`)) {
-            throw new Error("试炼战报关卡与本次进度不符");
+            throw new Error(GlobalI18n.instance.t("trial.invalidReplay"));
         }
         const replay = battle ? BattleReplayUtils.encodeVerified(battle.replay) : null;
         TrialModel.instance.commit(state, replay);
@@ -231,7 +232,7 @@ export class TrialController extends BaseController {
         }
         this.emit(TrialEvent.Updated, undefined);
         if (this.visible) {
-            GlobalUI.instance.toast(error instanceof Error ? error.message : "试炼请求失败");
+            GlobalUI.instance.toast(error instanceof Error ? error.message : GlobalI18n.instance.t("trial.requestFailed"));
             if (command && !interrupted) {
                 this.refreshVisible();
             }

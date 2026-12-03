@@ -6,6 +6,9 @@ import type { GodEquipmentItem, HeroJewelDefinition } from "../../hero/data/Hero
 import type { SmithEquipmentRecipeData } from "../data/SmithUtilityData";
 import type { SmithPickerChoice } from "../data/SmithViewData";
 import { _decorator, Button, Color, EditBox, Label, Node, Sprite, UITransform } from "cc";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
+import { UITabGroup } from "../../../kernel/framework/ui/UITabGroup";
 import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
 import { GlobalConfig } from "../../../game/config/GlobalConfig";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
@@ -66,18 +69,13 @@ const { ccclass, property } = _decorator;
 export class SmithView extends BaseView<SmithOpenArgs> {
     /** 页面设计构图和可见区适配挂点。 */
     @property(UITransform) private panel: UITransform | null = null;
-    /** 原版装备、精灵、宝石、神装的四块静态区域。 */
-    @property([Node]) private boards: Node[] = [];
-    /** 对应页面的顶部蓝色页签按钮。 */
-    @property([Button]) private tabButtons: Button[] = [];
-    /** 原版的亮色选中页签背景。 */
-    @property([Node]) private tabHighlights: Node[] = [];
+    /** 顶层页签及对应的四块展示区域。 */
+    @property(UITabGroup) private workshopTabs!: UITabGroup;
+    @property(UIStateSwitch) private workshopState!: UIStateSwitch;
     /** 退出铁匠铺并返回来源主城。 */
     @property(Button) private backButton: Button | null = null;
     /** 当前页签的说明按钮。 */
     @property(Button) private helpButton: Button | null = null;
-    /** 地图背景，精灵页切换到原蓝色背景。 */
-    @property(Node) private spiritBackground: Node | null = null;
     /** 顶部装备配方的需求装备格。 */
     @property(SmithItemCell) private equipmentMaterial: SmithItemCell | null = null;
     /** 顶部装备配方的目标装备格。 */
@@ -98,10 +96,8 @@ export class SmithView extends BaseView<SmithOpenArgs> {
     @property(Button) private equipmentBulk: Button | null = null;
     /** 普通装备单次合成时，播放材料到产物的三段原图动画。 */
     @property(SmithForgeEffect) private forgeEffect: SmithForgeEffect | null = null;
-    /** 按策划部位切换的四个装备按钮。 */
-    @property([Button]) private equipmentSlots: Button[] = [];
-    /** 四个部位按钮的选中高亮，按槽位顺序绑定。 */
-    @property([Node]) private equipmentHighlights: Node[] = [];
+    /** 按策划部位切换装备配方。 */
+    @property(UITabGroup) private equipmentTabs!: UITabGroup;
     /** 对应部位有材料且有金币时显示的红点。 */
     @property([Node]) private equipmentReminders: Node[] = [];
     /** 普通装备配方虚拟网格。 */
@@ -124,10 +120,8 @@ export class SmithView extends BaseView<SmithOpenArgs> {
     @property(Button) private jewelForge: Button | null = null;
     /** 预览当前宝石属性的连续合成。 */
     @property(Button) private jewelBulk: Button | null = null;
-    /** 攻击、生命、速度三个宝石属性的筛选按钮。 */
-    @property([Button]) private jewelSlots: Button[] = [];
-    /** 当前宝石属性的选中高亮，顺序与三类筛选一致。 */
-    @property([Node]) private jewelHighlights: Node[] = [];
+    /** 按攻击、生命、速度筛选宝石配方。 */
+    @property(UITabGroup) private jewelTabs!: UITabGroup;
     /** 当前库存可合成对应属性时显示的红点。 */
     @property([Node]) private jewelReminders: Node[] = [];
     /** 宝石配方虚拟网格。 */
@@ -139,7 +133,7 @@ export class SmithView extends BaseView<SmithOpenArgs> {
     /** 使用背包实例的精灵网格。 */
     @property(SuperScroll) private spiritList: SuperScroll | null = null;
     /** 实际精灵库存为空时显示。 */
-    @property(Label) private spiritEmpty: Label | null = null;
+    @property(UIStateSwitch) private spiritStockState!: UIStateSwitch;
     /** 仅报告选中材料件数，随选择刷新。 */
     @property(Label) private spiritSelection: Label | null = null;
     /** 只显示已知配方的预览金币，空槽按原界面显示零。 */
@@ -159,7 +153,7 @@ export class SmithView extends BaseView<SmithOpenArgs> {
     /** 所选未穿戴神装的实际属性摘要。 */
     @property(Label) private godAttributes: Label | null = null;
     /** 未挑选材料时显示原版神装属性空态。 */
-    @property(Node) private godAttributesEmpty: Node | null = null;
+    @property(UIStateSwitch) private godSelectionState!: UIStateSwitch;
     /** 打开英雄模块现有的神装图鉴。 */
     @property(Button) private godCatalog: Button | null = null;
     /** 一键添加位置用于打开神装素材选择。 */
@@ -203,9 +197,9 @@ export class SmithView extends BaseView<SmithOpenArgs> {
         this.godIds = [];
         this.onClick(this.backButton!, () => this.args?.backToCity ? this.args.backToCity() : this.close());
         this.onClick(this.helpButton!, this.showHelp);
-        this.tabButtons.forEach((button, index) => this.onClick(button, () => this.showTab(index)));
-        this.equipmentSlots.forEach((button, index) => this.onClick(button, () => this.chooseEquipmentSlot(index + 1)));
-        this.jewelSlots.forEach((button, index) => this.onClick(button, () => this.chooseJewelSlot(index + 1)));
+        this.bindTabs(this.workshopTabs, key => this.showTab(tabs.indexOf(key as typeof tabs[number])));
+        this.bindTabs(this.equipmentTabs, key => this.chooseEquipmentSlot(Number(key)));
+        this.bindTabs(this.jewelTabs, key => this.chooseJewelSlot(Number(key)));
         this.onClick(this.equipmentMinus!, () => this.setEquipmentCount(this.equipmentCount - 1));
         this.onClick(this.equipmentPlus!, () => this.setEquipmentCount(this.equipmentCount + 1));
         this.onClick(this.equipmentForge!, this.forgeEquipment);
@@ -219,10 +213,10 @@ export class SmithView extends BaseView<SmithOpenArgs> {
         this.onClick(this.spiritPick[1], this.describeSpiritResult);
         this.onClick(this.spiritAuto!, this.addSpiritMaterials);
         this.onClick(this.spiritGuide!, () => void GlobalUI.instance.openChild(this, SmithSpiritSkillView).catch(() => {}));
-        this.onClick(this.spiritForge!, () => GlobalUI.instance.toast("精灵合成尚未开放"));
+        this.onClick(this.spiritForge!, () => GlobalUI.instance.toast(GlobalI18n.instance.t("smith.spiritUnavailable")));
         this.godPick.forEach(button => this.onClick(button, this.chooseGodEquipment));
         this.onClick(this.godAuto!, this.chooseGodEquipment);
-        this.onClick(this.godForge!, () => GlobalUI.instance.toast("神装升星尚未开放"));
+        this.onClick(this.godForge!, () => GlobalUI.instance.toast(GlobalI18n.instance.t("smith.godUnavailable")));
         this.onClick(this.godCatalog!, () => void GlobalUI.instance.openChild(this, HeroGodEquipmentCatalogView).catch(() => {}));
         this.listenInput(this.equipmentInput!, () => this.setEquipmentCount(this.inputValue(this.equipmentInput!)));
         this.listenInput(this.jewelInput!, () => this.setJewelCount(this.inputValue(this.jewelInput!)));
@@ -237,6 +231,13 @@ export class SmithView extends BaseView<SmithOpenArgs> {
         this.chooseEquipmentSlot(1);
         this.chooseJewelSlot(1);
         this.showTab(args?.tab ? tabs.indexOf(args.tab) : 0);
+    }
+
+    /** 同页重复点击保留原刷新行为，关页解除选中和重复点击监听。 */
+    private bindTabs(group: UITabGroup, onSelect: (key: string) => void): void {
+        this.ownListener(group.onChange(onSelect));
+        group.onReselect = onSelect;
+        this.ownListener(() => { group.onReselect = undefined; });
     }
 
     /** 关闭页面时取消仍未提交的装备合成演出。 */
@@ -255,23 +256,23 @@ export class SmithView extends BaseView<SmithOpenArgs> {
     /** Prefab 缺项时在开页处报告具体失效字段。 */
     private verifyBindings(): void {
         const required = { panel: this.panel, backButton: this.backButton, helpButton: this.helpButton,
-            spiritBackground: this.spiritBackground, equipmentMaterial: this.equipmentMaterial,
+            workshopTabs: this.workshopTabs, workshopState: this.workshopState, equipmentMaterial: this.equipmentMaterial,
             equipmentResult: this.equipmentResult, goldCost: this.goldCost, equipmentMaterialCount: this.equipmentMaterialCount,
             equipmentInput: this.equipmentInput, equipmentMinus: this.equipmentMinus, equipmentPlus: this.equipmentPlus,
             equipmentForge: this.equipmentForge, equipmentBulk: this.equipmentBulk, equipmentList: this.equipmentList,
             forgeEffect: this.forgeEffect,
             jewelResult: this.jewelResult, jewelInput: this.jewelInput, jewelMinus: this.jewelMinus, jewelPlus: this.jewelPlus,
             jewelSource: this.jewelSource, jewelForge: this.jewelForge, jewelBulk: this.jewelBulk, jewelList: this.jewelList,
-            spiritList: this.spiritList, spiritEmpty: this.spiritEmpty, spiritSelection: this.spiritSelection,
+            equipmentTabs: this.equipmentTabs, jewelTabs: this.jewelTabs,
+            spiritList: this.spiritList, spiritStockState: this.spiritStockState, spiritSelection: this.spiritSelection,
             spiritGuide: this.spiritGuide, spiritAuto: this.spiritAuto, spiritForge: this.spiritForge,
             spiritGoldCost: this.spiritGoldCost, spiritProgress: this.spiritProgress,
-            godAttributes: this.godAttributes, godAttributesEmpty: this.godAttributesEmpty,
+            godAttributes: this.godAttributes, godSelectionState: this.godSelectionState,
             godAuto: this.godAuto, godForge: this.godForge, godCatalog: this.godCatalog };
         const missing = Object.entries(required).find(([, reference]) => !reference);
-        if (missing || this.boards.length !== 4 || this.tabButtons.length !== 4 || this.tabHighlights.length !== 4
-            || this.equipmentSlots.length !== 4 || this.jewelSlots.length !== 3 || this.jewelMaterials.length !== 3
+        if (missing || this.jewelMaterials.length !== 3
             || this.spiritPick.length !== 2 || this.spiritCells.length !== 2 || this.godPick.length !== 3 || this.godCells.length !== 3) {
-            throw new Error(`SmithView.prefab 绑定缺失：${missing?.[0] ?? "页签或素材槽"}`);
+            throw new Error(`SmithView.prefab 绑定缺失：${missing?.[0] ?? "tabs/materialSlots"}`);
         }
     }
 
@@ -300,7 +301,8 @@ export class SmithView extends BaseView<SmithOpenArgs> {
             const minimumWorldLevel = gate?.world_level ?? 1;
             const worldLevel = HeroRosterModel.instance.snapshot.godEquipment?.worldLevel;
             if (gate && (level < gate.level || worldLevel !== undefined && worldLevel < minimumWorldLevel)) {
-                GlobalUI.instance.toast(`角色${gate.level}级、世界${minimumWorldLevel}级开放神装升星`);
+                this.workshopTabs.select(tabs[this.tab], false);
+                GlobalUI.instance.toast(GlobalI18n.instance.t("smith.godLevelGate", gate.level, minimumWorldLevel));
                 return;
             }
         }
@@ -308,9 +310,8 @@ export class SmithView extends BaseView<SmithOpenArgs> {
             this.previewSlot = 0;
         }
         this.tab = index;
-        this.boards.forEach((node, tab) => { node.active = tab === index; });
-        this.tabHighlights.forEach((node, tab) => { node.active = tab === index; });
-        this.spiritBackground!.active = index === 1;
+        this.workshopTabs.select(tabs[index], false);
+        this.workshopState.setState(tabs[index]);
         this.refresh();
     }
 
@@ -327,8 +328,10 @@ export class SmithView extends BaseView<SmithOpenArgs> {
     /** 按职业装备部位选择首个配方，恢复初始滚动。 */
     private chooseEquipmentSlot(slot: number): void {
         if (this.forgeEffect!.playing) {
+            this.equipmentTabs.select(String(this.equipmentSlot), false);
             return;
         }
+        this.equipmentTabs.select(String(slot), false);
         this.equipmentSlot = slot;
         this.previewSlot = 0;
         this.selectEquipment(SmithEquipmentUtils.recipes(slot)[0]);
@@ -350,7 +353,6 @@ export class SmithView extends BaseView<SmithOpenArgs> {
     /** 以真实角色钱包、背包和请求状态重绘装备配方与全部部位的红点。 */
     private paintEquipment(): void {
         const selected = this.equipment;
-        this.equipmentHighlights.forEach((node, index) => { node.active = this.equipmentSlot === index + 1; });
         this.equipmentReminders.forEach((node, index) => {
             node.active = SmithEquipmentUtils.recipes(index + 1).some(row => this.equipmentMaximum(row) > 0);
         });
@@ -405,7 +407,7 @@ export class SmithView extends BaseView<SmithOpenArgs> {
         this.setEquipmentCount(this.inputValue(this.equipmentInput!));
         if (!recipe || this.equipmentMaximum(recipe) < this.equipmentCount) {
             const materials = recipe ? BagModel.instance.quantity(recipe.materialId) : 0;
-            GlobalUI.instance.toast(recipe && materials >= recipe.materialCount ? "金币不足" : "合成材料不足");
+            GlobalUI.instance.toast(GlobalI18n.instance.t(recipe && materials >= recipe.materialCount ? "smith.goldInsufficient" : "smith.materialsInsufficient"));
             return;
         }
         const count = this.equipmentCount;
@@ -431,7 +433,7 @@ export class SmithView extends BaseView<SmithOpenArgs> {
         }
         this.previewSlot = 0;
         if (!preview.rewards.length) {
-            GlobalUI.instance.toast("没有可合成的装备");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("smith.noEquipmentToForge"));
             return;
         }
         void GlobalUI.instance.openChild(this, SmithComposeView, {
@@ -442,6 +444,7 @@ export class SmithView extends BaseView<SmithOpenArgs> {
 
     /** 选择宝石属性，加载该类第一档配方。 */
     private chooseJewelSlot(slot: number): void {
+        this.jewelTabs.select(String(slot), false);
         this.jewelSlot = slot;
         this.selectJewel(SmithJewelUtils.recipes(slot)[0]);
         this.jewelList!.toStart();
@@ -470,7 +473,6 @@ export class SmithView extends BaseView<SmithOpenArgs> {
         });
         this.jewelResult!.show(selected ? { itemId: selected.itemId, quantity: 0, plainIcon: true } : null,
             selected ? () => this.describeItem(selected.itemId) : undefined);
-        this.jewelHighlights.forEach((node, index) => { node.active = this.jewelSlot === index + 1; });
         this.jewelReminders.forEach((node, index) => {
             node.active = SmithJewelUtils.recipes(index + 1).some(row => this.jewelMaximum(row) > 0);
         });
@@ -501,7 +503,7 @@ export class SmithView extends BaseView<SmithOpenArgs> {
     private forgeJewel(): void {
         this.setJewelCount(this.inputValue(this.jewelInput!));
         if (!this.jewel || this.jewelMaximum(this.jewel) < this.jewelCount) {
-            GlobalUI.instance.toast("合成材料不足");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("smith.materialsInsufficient"));
             return;
         }
         HeroJewelController.instance.combine(this.jewel.itemId, this.jewelCount);
@@ -513,7 +515,7 @@ export class SmithView extends BaseView<SmithOpenArgs> {
         const version = SmithController.instance.assetRevision;
         const rewards = SmithJewelUtils.preview(slot, BagModel.instance.items);
         if (!rewards.length) {
-            GlobalUI.instance.toast("没有可合成的宝石");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("smith.noJewelsToForge"));
             return;
         }
         void GlobalUI.instance.openChild(this, SmithComposeView, {
@@ -546,7 +548,7 @@ export class SmithView extends BaseView<SmithOpenArgs> {
                     ? this.chooseSpirit.bind(this) : this.describeSpiritResult.bind(this));
             }
         });
-        this.spiritEmpty!.node.active = !inventory.length;
+        this.spiritStockState.setState(inventory.length ? "available" : "empty");
         this.spiritSelection!.string = eligible ? `${points}/${spiritRecipe.required}` : "0/0";
         this.spiritProgress!.fillRange = eligible ? Math.min(points / spiritRecipe.required, 1) : 0;
         this.spiritGoldCost!.string = String(cost);
@@ -566,7 +568,7 @@ export class SmithView extends BaseView<SmithOpenArgs> {
     /** 以单选窗从现有精灵中切换目标，清空上一个目标的材料。 */
     private chooseSpirit(): void {
         void GlobalUI.instance.openChild(this, SmithPickerView, {
-            title: "精灵选择", limit: 1, selected: this.spiritTarget ? [this.spiritTarget] : [],
+            limit: 1, selected: this.spiritTarget ? [this.spiritTarget] : [],
             candidates: () => BagModel.instance.snapshot.spiritItems.map(item => ({
                 instanceId: item.instanceId, itemId: item.itemId, quantity: 0,
             })),
@@ -594,7 +596,7 @@ export class SmithView extends BaseView<SmithOpenArgs> {
         const inventory = BagModel.instance.snapshot.spiritItems;
         const target = inventory.find(item => item.instanceId === this.spiritTarget);
         if (target?.itemId !== spiritRecipe.itemId) {
-            GlobalUI.instance.toast("请先选择精灵");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("smith.selectSpiritFirst"));
             return;
         }
         this.spiritMaterials = inventory.filter(item => item.itemId === spiritRecipe.itemId
@@ -632,7 +634,7 @@ export class SmithView extends BaseView<SmithOpenArgs> {
             }
         });
         this.godAttributes!.string = selected.map(item => HeroGodEquipmentUtils.attributeText(item)).join("\n");
-        this.godAttributesEmpty!.active = !selected.length;
+        this.godSelectionState.setState(selected.length ? "selected" : "empty");
     }
 
     /** 神装可按原图鉴套装筛选并选三件独立库存。 */
@@ -640,10 +642,10 @@ export class SmithView extends BaseView<SmithOpenArgs> {
         const rows = HeroGodEquipmentCatalogUtils.read()?.equipment ?? [];
         const groups = new Map(rows.map(row => [row.templateId, row.setType]));
         const categories = [0, ...new Set(rows.map(row => row.setType))].map(group => ({
-            group, title: group === 0 ? "全部" : HeroGodEquipmentCatalogUtils.setName(group),
+            group, title: group === 0 ? "" : HeroGodEquipmentCatalogUtils.setName(group),
         }));
         void GlobalUI.instance.openChild(this, SmithPickerView, {
-            title: "神装选择", limit: 3, selected: this.godIds, categories, sameTemplate: true,
+            limit: 3, selected: this.godIds, categories, sameTemplate: true,
             candidates: (): readonly SmithPickerChoice[] => this.godInventory().map(item => ({
                 instanceId: item.instanceId, itemId: item.templateId, quantity: 0, stars: item.star,
                 group: groups.get(item.templateId),
@@ -657,7 +659,7 @@ export class SmithView extends BaseView<SmithOpenArgs> {
         const item = BagItemCatalog.face(itemId, BagModel.instance.quantity(itemId));
         const detail = ProjectConfigStore.instance.getConfig(GlobalConfig.EquipmentType, itemId) ? EquipmentDetailUtils.read(itemId) : null;
         if (detail) {
-            const message = [`评分 ${detail.score}`, ...detail.attributes.map(attr => `${attr.name} ${attr.value}`),
+            const message = [GlobalI18n.instance.t("smith.score", detail.score), ...detail.attributes.map(attr => `${attr.name} ${attr.value}`),
                 detail.description].filter(Boolean).join("\n");
             void GlobalUI.instance.openChild(this, RulesView, {title: item.title, message}).catch(() => {});
             return;
@@ -667,12 +669,11 @@ export class SmithView extends BaseView<SmithOpenArgs> {
 
     /** 分页说明展示对应真实规则与当前可用范围。 */
     private showHelp(): void {
-        const rows = [
-            {title: "装备合成", message: "消耗对应装备和金币，即可合成更高阶装备。已穿戴的装备不参与合成。一键合成只处理当前部位，确认前会显示总消耗和产物。"},
-            {title: "精灵合成", message: "可以从背包选择精灵并查看实例详情。精灵合成尚未开放。"},
-            {title: "宝石合成", message: "同类的三枚低星宝石可合成一枚高星宝石。装备在英雄身上的宝石不计入素材。一键合成只处理当前宝石类别。"},
-            {title: "神装升星", message: "选择背包中的独立神装实例以查看素材属性。神装升星尚未开放。"},
-        ];
-        void GlobalUI.instance.openChild(this, RulesView, rows[this.tab]).catch(() => {});
+        const i18n = GlobalI18n.instance;
+        const tab = tabs[this.tab];
+        void GlobalUI.instance.openChild(this, RulesView, {
+            title: i18n.t("smith." + tab + ".rulesTitle"),
+            message: i18n.t("smith." + tab + ".rulesBody"),
+        }).catch(() => {});
     }
 }

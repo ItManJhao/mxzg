@@ -2,6 +2,7 @@
  * 处理祈福转盘和商店的认证请求。串行守卫保留断线原单，写回执等统一资产快照到账后交给页面。
  * 当前开窗可播放自己的抽奖；提前关闭时，真实奖励交回通用展示队列。
  */
+import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import { Protocol, type ProtocolName } from "../../game/protocol/Protocol";
 import { ProtocolRouter } from "../../game/protocol/ProtocolRouter";
 import { RequestIdUtils } from "../../kernel/core/RequestIdUtils";
@@ -88,6 +89,8 @@ export class BlessingPoolController extends BaseController {
     public get vipLevel(): number {
         return VipModel.instance.state?.level ?? 0;
     }
+
+    public get diamonds(): number { return this.account?.snapshot.role?.diamonds ?? 0; }
 
     /** 祈福币和四叶草余额取自统一背包快照。 */
     public balance(itemId: number): number {
@@ -325,7 +328,7 @@ export class BlessingPoolController extends BaseController {
             void this.operations?.refreshSnapshot().catch(error => {
                 if (this.awaitingAssets === confirmation && (this.poolOwner || this.shopVisible)
                     && !(error instanceof SocketFailure && (error.interrupted || error.unauthorized))) {
-                    GlobalUI.instance.toast(error instanceof Error ? error.message : "祈福资产同步失败");
+                    GlobalUI.instance.toast(error instanceof Error ? error.message : GlobalI18n.instance.t("blessing.assetsFailed"));
                 }
             });
         }, ASSET_RECOVERY_DELAY_MS);
@@ -374,7 +377,7 @@ export class BlessingPoolController extends BaseController {
                 return;
             }
             if ("requestId" in operation.body && (frame.body as BlessingWriteReceipt).requestId !== operation.body.requestId) {
-                throw new SocketFailure("INVALID_MESSAGE", "祈福回执与原请求不符");
+                throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("blessing.invalidReceipt"));
             }
             ProtocolRouter.instance.dispatch(this, frame);
         }, error => this.onFailed(operation, error));
@@ -390,7 +393,7 @@ export class BlessingPoolController extends BaseController {
         const interrupted = failure?.interrupted || (writing && failure?.code === "INVALID_MESSAGE");
         this.request.fail(writing, interrupted === true);
         if ((this.poolOwner || this.shopVisible) && !failure?.unauthorized && !failure?.interrupted) {
-            GlobalUI.instance.toast(error instanceof Error ? error.message : "祈福请求失败");
+            GlobalUI.instance.toast(error instanceof Error ? error.message : GlobalI18n.instance.t("blessing.requestFailed"));
         }
         if (interrupted || failure?.unauthorized) {
             this.emit(BlessingPoolEvent.Updated, undefined);

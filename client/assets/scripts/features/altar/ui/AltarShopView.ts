@@ -1,6 +1,9 @@
 /** 祭坛商店显示权威货架及碎片余额。固定每档单份，购买与手动补货均使用当前货架版本报价。 */
 import { _decorator, Button, Label, Node, UITransform } from "cc";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
+import { PriceButton } from "../../common/ui/PriceButton";
 import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
 import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
@@ -30,10 +33,9 @@ export class AltarShopView extends BaseView<AltarShopArgs> {
     @property(UITransform) private _panel!: UITransform;
     @property(SuperScroll) private _products!: SuperScroll;
     @property(Button) private _close!: Button;
-    @property(Button) private _refresh!: Button;
-    @property(Label) private _refreshCost!: Label;
+    @property(PriceButton) private _refresh!: PriceButton;
     @property(Label) private _balance!: Label;
-    @property(Label) private _status!: Label;
+    @property(UIStateSwitch) private _shelfState!: UIStateSwitch;
     private visible = false;
 
     /** 订阅货架与资产更新，维持独立的长驻限购状态。 */
@@ -42,7 +44,7 @@ export class AltarShopView extends BaseView<AltarShopArgs> {
         this.bindPanelScale(this._panel, 0.97, 0.92);
         this.bindScroll(this._products, this.renderProduct, this.confirmPurchase);
         this.onClick(this._close, this.close);
-        this.onClick(this._refresh, this.confirmRefresh);
+        this.ownListener(GlobalI18n.instance.subscribe(() => this.render()));
         this.onEvent(AltarEvent.Updated, this.render);
         this.render();
     }
@@ -57,15 +59,20 @@ export class AltarShopView extends BaseView<AltarShopArgs> {
         const shop = AltarModel.instance.snapshot;
         const controller = AltarController.instance;
         this._products.list.setData(shop?.products ?? []);
-        this._balance.string = "灵魂石碎片 " + controller.balance(shop?.currencyItemId ?? ALTAR_CURRENCY_ITEM_ID);
-        this._refreshCost.string = shop ? shop.refreshCost + " 刷新" : "刷新";
-        this._refresh.interactable = !!shop && !controller.busy;
-        this._status.node.active = !shop;
+        const balance = controller.balance(shop?.currencyItemId ?? ALTAR_CURRENCY_ITEM_ID);
+        this._balance.string = GlobalI18n.instance.t("altar.displayBalance", balance);
+        this._refresh.configure(shop ? {
+            kind: "currency", itemId: shop.currencyItemId, amount: shop.refreshCost, affordable: balance >= shop.refreshCost,
+            amountText: GlobalI18n.instance.t("altar.refreshPrice", shop.refreshCost), disabled: controller.busy,
+        } : { kind: "free", textKey: "altar.refresh", disabled: true }, () => this.confirmRefresh());
+        this._shelfState.setState(shop ? "ready" : "loading");
     }
 
     /** 货位更新只读模型，点击回调从列表取得此刻正在显示的商品。 */
     private renderProduct(node: Node, row: AltarShopProductData): void {
-        node.getComponent(AltarShopCell)!.render(row, AltarController.instance.busy);
+        const currencyItemId = AltarModel.instance.snapshot?.currencyItemId ?? ALTAR_CURRENCY_ITEM_ID;
+        const controller = AltarController.instance;
+        node.getComponent(AltarShopCell)!.render(row, currencyItemId, controller.balance(currencyItemId), controller.busy);
     }
 
     /** 购买前确认单档报价，余额不足时转向获取途径。 */
@@ -81,8 +88,8 @@ export class AltarShopView extends BaseView<AltarShopArgs> {
         }
         const item = BagItemCatalog.face(row.itemId, row.quantity);
         void GlobalUI.instance.openChild(this, ConfirmView, {
-            title: "购买",
-            message: "消耗 " + row.price + " 灵魂石碎片购买" + item.title + " ×" + row.quantity + "？",
+            title: GlobalI18n.instance.t("altar.purchase"),
+            message: GlobalI18n.instance.t("altar.purchaseConfirm", row.price, item.title, row.quantity),
             onConfirm: () => {
                 if (this.visible) {
                     controller.buy(shop.shelfVersion, row.productId);
@@ -103,8 +110,8 @@ export class AltarShopView extends BaseView<AltarShopArgs> {
             return;
         }
         void GlobalUI.instance.openChild(this, ConfirmView, {
-            title: "刷新祭坛商店",
-            message: "消耗 " + shop.refreshCost + " 灵魂石碎片补货并重置所有商品限购？",
+            title: GlobalI18n.instance.t("altar.refreshTitle"),
+            message: GlobalI18n.instance.t("altar.refreshConfirm", shop.refreshCost),
             onConfirm: () => {
                 if (this.visible) {
                     controller.refresh(shop.shelfVersion);

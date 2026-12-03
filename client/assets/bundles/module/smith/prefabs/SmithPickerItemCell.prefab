@@ -58,6 +58,9 @@
       },
       {
         "__id__": 29
+      },
+      {
+        "__id__": 30
       }
     ],
     "_prefab": {
@@ -583,18 +586,71 @@
     "itemNode": {
       "__id__": 5
     },
-    "highlight": {
-      "__id__": 18
-    },
-    "reminder": {
-      "__id__": 24
-    },
     "node": {
       "__id__": 1
     },
     "__prefab": {
       "__id__": 28
     },
+    "_id": "",
+    "selectionState": {
+      "__id__": 30
+    }
+  },
+  {
+    "__type__": "21d6dYoXohP5qvxJ7TfjAwp",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 1
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 31
+    },
+    "states": [
+      {
+        "__type__": "UIStateItem",
+        "state": "normal",
+        "nodes": []
+      },
+      {
+        "__type__": "UIStateItem",
+        "state": "selected",
+        "nodes": [
+          {
+            "__id__": 18
+          }
+        ]
+      },
+      {
+        "__type__": "UIStateItem",
+        "state": "ready",
+        "nodes": [
+          {
+            "__id__": 24
+          }
+        ]
+      },
+      {
+        "__type__": "UIStateItem",
+        "state": "selectedReady",
+        "nodes": [
+          {
+            "__id__": 18
+          },
+          {
+            "__id__": 24
+          }
+        ]
+      }
+    ],
+    "initialState": "normal",
     "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "61849a84-9b15-4ffd-a002-bbfc809c0b0e"
   }
 ]

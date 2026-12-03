@@ -4,6 +4,7 @@ import { BaseController } from "../../kernel/framework/BaseController";
 import { SerialRequestGate } from "../../kernel/framework/SerialRequestGate";
 import { GlobalUI } from "../../kernel/framework/ui/GlobalUI";
 import { SocketFailure } from "../../kernel/network/GlobalSocket";
+import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import { Protocol, type ProtocolName } from "../../game/protocol/Protocol";
 import { ProtocolRouter } from "../../game/protocol/ProtocolRouter";
 import type { AccountModel } from "../account/AccountModel";
@@ -135,7 +136,7 @@ export class MarketController extends BaseController {
         if (!this.visible) {
             return;
         }
-        GlobalUI.instance.toast(error instanceof Error ? error.message : "市场请求失败");
+        GlobalUI.instance.toast(error instanceof Error ? error.message : GlobalI18n.instance.t("market.failed"));
         if (error instanceof SocketFailure && error.code === "MARKET_SHELF_CHANGED") {
             this.reloadVisible();
         }

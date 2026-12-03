@@ -6,6 +6,7 @@ import type { SmithPreview, SmithReceipt } from "./data/SmithModelData";
 import { RequestIdUtils } from "../../kernel/core/RequestIdUtils";
 import { BaseController } from "../../kernel/framework/BaseController";
 import { SerialRequestGate } from "../../kernel/framework/SerialRequestGate";
+import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import { GlobalUI } from "../../kernel/framework/ui/GlobalUI";
 import { SocketFailure } from "../../kernel/network/GlobalSocket";
 import { Protocol, type ProtocolName } from "../../game/protocol/Protocol";
@@ -76,7 +77,7 @@ export class SmithController extends BaseController {
                 || preview.rewards.length === 0 || expectedRevision !== this.assetRevision) {
             SmithModel.instance.replacePreview(null);
             this.emit(SmithEvent.Updated, undefined);
-            GlobalUI.instance.toast("库存已变化，请重新预览合成");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("smith.stockChanged"));
             return;
         }
         this.start({
@@ -151,7 +152,7 @@ export class SmithController extends BaseController {
     private validateReply(operation: SmithOperation, body: unknown): void {
         if (operation.name === Protocol.SMITH_PREVIEW) {
             if ((body as SmithPreview).slot !== operation.body.slot) {
-                throw new SocketFailure("INVALID_MESSAGE", "合成预演与所选部位不符");
+                throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("smith.previewMismatch"));
             }
             return;
         }
@@ -161,7 +162,7 @@ export class SmithController extends BaseController {
                     && (receipt.itemId !== operation.body.itemId || receipt.count !== operation.body.count))
                 || (operation.name === Protocol.SMITH_FORGE_ALL
                     && (receipt.slot !== operation.body.slot || receipt.assetRevision <= operation.body.expectedRevision))) {
-            throw new SocketFailure("INVALID_MESSAGE", "装备合成回执与原请求不符");
+            throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("smith.receiptMismatch"));
         }
     }
 
@@ -185,6 +186,6 @@ export class SmithController extends BaseController {
         }
         this.request.fail(operation.name !== Protocol.SMITH_PREVIEW, error instanceof SocketFailure && error.interrupted);
         this.emit(SmithEvent.Updated, undefined);
-        GlobalUI.instance.toast(error instanceof Error ? error.message : "装备合成请求失败");
+        GlobalUI.instance.toast(error instanceof Error ? error.message : GlobalI18n.instance.t("smith.forgeRequestFailed"));
     }
 }

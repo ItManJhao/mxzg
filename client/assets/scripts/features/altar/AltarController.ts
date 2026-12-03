@@ -2,6 +2,7 @@
  * 处理祭坛鉴权请求、货架和回执；英雄名册与余额只读统一资产快照。
  * 断线保存原操作并在重新鉴权后重放；关窗保留正在确认的请求，换号全部清理。
  */
+import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import { Protocol, type ProtocolName } from "../../game/protocol/Protocol";
 import { ProtocolRouter } from "../../game/protocol/ProtocolRouter";
 import { RequestIdUtils } from "../../kernel/core/RequestIdUtils";
@@ -301,7 +302,7 @@ export class AltarController extends BaseController {
         }
         const state = AltarModel.instance.snapshot;
         if (state?.shelfVersion !== shelfVersion) {
-            GlobalUI.instance.toast("祭坛货架已更新，请重新选择");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("altar.shelfChanged"));
             this.reloadVisible();
             return null;
         }
@@ -321,7 +322,7 @@ export class AltarController extends BaseController {
             void this.operations?.refreshSnapshot().catch(error => {
                 if (this.awaitingAssets === confirmation && this.visible
                     && !(error instanceof SocketFailure && (error.interrupted || error.unauthorized))) {
-                    GlobalUI.instance.toast(error instanceof Error ? error.message : "祭坛资产同步失败");
+                    GlobalUI.instance.toast(error instanceof Error ? error.message : GlobalI18n.instance.t("altar.assetSyncFailed"));
                 }
             });
         }, ASSET_RECOVERY_DELAY_MS);
@@ -357,7 +358,7 @@ export class AltarController extends BaseController {
             }
             if (operation.name !== Protocol.ALTAR_SHOP_LIST
                 && (frame.body as AltarRebornReceipt).requestId !== operation.body.requestId) {
-                throw new SocketFailure("INVALID_MESSAGE", "祭坛回执与原请求不符");
+                throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("altar.invalidReceipt"));
             }
             ProtocolRouter.instance.dispatch(this, frame);
         }, error => this.onFailed(operation, error));
@@ -376,7 +377,7 @@ export class AltarController extends BaseController {
         if (!this.visible || failure?.unauthorized) {
             return;
         }
-        GlobalUI.instance.toast(error instanceof Error ? error.message : "祭坛请求失败");
+        GlobalUI.instance.toast(error instanceof Error ? error.message : GlobalI18n.instance.t("altar.requestFailed"));
         if (!interrupted && writing) {
             this.reloadVisible();
         }

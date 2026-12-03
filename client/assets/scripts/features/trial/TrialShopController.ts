@@ -2,6 +2,7 @@
  * 勇者试炼兑换协议入口。维护一次在途报价或购买、恢复原购买编号并通知界面。
  * 物品与余额由统一资产快照更新，实发资料交应用奖励绑定。
  */
+import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import { RequestIdUtils } from "../../kernel/core/RequestIdUtils";
 import { BaseController } from "../../kernel/framework/BaseController";
 import { SerialRequestGate } from "../../kernel/framework/SerialRequestGate";
@@ -118,7 +119,7 @@ export class TrialShopController extends BaseController {
                     const receipt = frame.body as TrialShopReceipt;
                     if (receipt.requestId !== command.requestId || receipt.state.refreshAt !== command.refreshAt
                             || !receipt.state.offers.some(offer => offer.id === command.offerId)) {
-                        throw new Error("试炼商店购买回包与本次确认不符");
+                        throw new Error(GlobalI18n.instance.t("trial.shop.invalidReceipt"));
                     }
                 }
                 ProtocolRouter.instance.dispatch(this, frame);
@@ -131,7 +132,7 @@ export class TrialShopController extends BaseController {
         this.requests.fail(command !== null, interrupted);
         this.emit(TrialEvent.ShopUpdated, undefined);
         if (!interrupted && (this.visible || command)) {
-            GlobalUI.instance.toast(error instanceof Error ? error.message : "试炼商店请求失败");
+            GlobalUI.instance.toast(error instanceof Error ? error.message : GlobalI18n.instance.t("trial.shop.requestFailed"));
             if (command && this.visible) {
                 this.refreshVisible();
             }

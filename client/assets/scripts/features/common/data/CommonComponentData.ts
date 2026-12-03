@@ -14,11 +14,12 @@ export interface CurrencyBarItemData {
     readonly onAdd?: () => void;
 }
 
-export type PriceButtonData =
+export type PriceButtonData = (
     | { readonly kind: "realMoney"; readonly price: string; readonly originalPrice?: string; readonly discount?: string }
-    | { readonly kind: "currency"; readonly itemId: number; readonly amount: number; readonly affordable: boolean }
+    | { readonly kind: "currency"; readonly itemId: number; readonly amount: number; readonly affordable: boolean; readonly amountText?: string }
     | { readonly kind: "free"; readonly textKey?: I18nKey; readonly redDotPath?: string }
-    | { readonly kind: "done"; readonly textKey?: I18nKey };
+    | { readonly kind: "done"; readonly textKey?: I18nKey }
+) & { readonly disabled?: boolean };
 
 export interface RewardStripItemData {
     readonly itemId: number;

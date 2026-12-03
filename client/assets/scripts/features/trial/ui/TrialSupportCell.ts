@@ -2,6 +2,8 @@
  * 勇者试炼助战的列表卡，使用固定的共用英雄头像与原版按钮区域。
  * 每次虚拟列表重绑只替换当前操作，不读取其他玩家数据。
  */
+import { UIButton } from "../../../kernel/framework/ui/UIButton";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { TrialSupportRow } from "../data/TrialViewData";
 import { _decorator, Button, Component, Label, Node } from "cc";
 import { HeroCatalog } from "../../hero/utils/HeroCatalog";
@@ -40,7 +42,7 @@ export class TrialSupportCell extends Component {
             || !this.stateLabel || !this.limitBadge || !this.actionButton || !this.actionLabel) {
             throw new Error("勇者试炼助战卡绑定不完整");
         }
-        this.unlisten = TrialViewUtils.listen(this.actionButton, () => this.action?.());
+        this.unlisten = UIButton.bind(this.actionButton.node, () => this.action?.());
     }
 
     /** 旧行回调不会在卡片销毁后继续申请变更。 */
@@ -52,18 +54,19 @@ export class TrialSupportCell extends Component {
 
     /** 更新英雄及单个操作区域，暂无战力时不显示猜测值。 */
     public paint(row: TrialSupportRow): void {
+        const i18n = GlobalI18n.instance;
         this.action = row.action;
         TrialViewUtils.hero(this.portrait!, row);
-        this.title!.string = HeroCatalog.find(row.templateId)?.name ?? `英雄 ${row.templateId}`;
+        this.title!.string = HeroCatalog.find(row.templateId)?.name ?? i18n.t("trial.hero", row.templateId);
         this.detail!.string = row.power === null ? "" : String(row.power);
         this.powerIcon!.active = row.power !== null;
         this.owner!.node.active = !!row.roleName;
-        this.owner!.string = row.roleName ? `来自好友 ${row.roleName}` : "";
+        this.owner!.string = row.roleName ? i18n.t("trial.support.from", row.roleName) : "";
         this.limitBadge!.active = !!row.exceedsLimit;
-        this.stateLabel!.node.active = !!row.status;
-        this.stateLabel!.string = row.status ?? "";
-        this.actionButton!.node.active = !!row.button;
+        this.stateLabel!.node.active = !!row.statusKey;
+        this.stateLabel!.string = row.statusKey ? i18n.t(row.statusKey) : "";
+        this.actionButton!.node.active = !!row.buttonKey;
         this.actionButton!.interactable = !!row.action;
-        this.actionLabel!.string = row.button ?? "";
+        this.actionLabel!.string = row.buttonKey ? i18n.t(row.buttonKey) : "";
     }
 }

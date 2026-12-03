@@ -1,6 +1,8 @@
 /** 铁匠铺一键合成确认窗。展示一次报价中的产物与总金币，玩家确认后把操作交回所属页。 */
 import type { SmithItemFaceData } from "../data/SmithViewData";
 import { _decorator, Button, Label, UITransform } from "cc";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
@@ -32,6 +34,7 @@ export class SmithComposeView extends BaseView<SmithComposeArgs> {
     @property(UITransform) private panel: UITransform | null = null;
     /** 普通装备预演的实际金币总额，宝石预览时隐藏。 */
     @property(Label) private cost: Label | null = null;
+    @property(UIStateSwitch) private composeState!: UIStateSwitch;
     /** 以原装备和宝石图标展示本次净产物。 */
     @property(SuperScroll) private items: SuperScroll | null = null;
     /** 明确点击才提交的底部蓝色按钮。 */
@@ -45,8 +48,13 @@ export class SmithComposeView extends BaseView<SmithComposeArgs> {
         super.onOpen(args);
         const equipment = args.goldCost !== undefined;
         const rewards = equipment ? [...args.rewards].sort((left, right) => right.itemId - left.itemId) : args.rewards;
-        this.cost.node.active = equipment;
-        this.cost.string = equipment ? `消耗金币:${args.goldCost}` : "";
+        this.composeState.setState(equipment ? "equipment" : "jewel");
+        const goldCost = args.goldCost;
+        if (goldCost !== undefined) {
+            const renderCost = () => { this.cost!.string = GlobalI18n.instance.t("smith.goldCost", goldCost); };
+            this.ownListener(GlobalI18n.instance.subscribe(renderCost));
+            renderCost();
+        }
         this.items.list.setData(rewards, (node, item) => node.getComponent(SmithItemCell)!.show(item));
         this.items.toStart();
         const target = this.confirmButton.node;

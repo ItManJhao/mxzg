@@ -1,6 +1,8 @@
 /** 铁匠铺的精灵和神装选取窗。只选择真实库存实例，确认后将字符串 ID 交回原页的选择草稿。 */
 import type { SmithItemFaceData, SmithPickerChoice } from "../data/SmithViewData";
 import { _decorator, Button, Label, UITransform } from "cc";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
 import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { SuperContent } from "../../../kernel/framework/ui/SuperContent";
@@ -14,7 +16,6 @@ import { SmithItemCell } from "./SmithItemCell";
 
 /** 页面提供实时库存投影与确认入口，列表不修改背包或名册。 */
 interface SmithPickerArgs {
-    readonly title: string;
     readonly limit: 1 | 3;
     readonly selected: readonly string[];
     readonly candidates: () => readonly SmithPickerChoice[];
@@ -39,8 +40,8 @@ const { ccclass, property } = _decorator;
 export class SmithPickerView extends BaseView<SmithPickerArgs> {
     /** 按精灵、神装排列的原尺寸面板，只激活本次使用的面板。 */
     @property([UITransform]) private panels: UITransform[] = [];
-    /** 按精灵、神装排列的标题牌文字。 */
-    @property([Label]) private titles: Label[] = [];
+    /** 控制当前打开的独立选择面板。 */
+    @property(UIStateSwitch) private pickerState!: UIStateSwitch;
     /** 神装面板内的横向套装列表。 */
     @property(SuperScroll) private categoryBar: SuperScroll | null = null;
     /** 按精灵、神装排列的独立实例列表。 */
@@ -63,7 +64,7 @@ export class SmithPickerView extends BaseView<SmithPickerArgs> {
 
     /** 立即显示精灵或神装的选择面板，绑定按钮及本次显示期的合并刷新。 */
     public onOpen(args?: SmithPickerArgs): void {
-        const groups = [this.panels, this.titles, this.itemLists, this.counts, this.accepts, this.cancels];
+        const groups = [this.panels, this.itemLists, this.counts, this.accepts, this.cancels];
         if (!args || !this.categoryBar || groups.some(group => group.length !== 2 || !group[0] || !group[1])) {
             throw new Error("铁匠铺库存选择缺少参数或预制体绑定");
         }
@@ -71,8 +72,8 @@ export class SmithPickerView extends BaseView<SmithPickerArgs> {
         this.ids = new Set(args.selected);
         this.group = 0;
         this.activePanel = args.categories?.length ? 1 : 0;
-        this.panels.forEach((panel, index) => { panel.node.active = index === this.activePanel; });
-        this.titles[this.activePanel].string = args.title;
+        this.pickerState.setState(this.activePanel === 1 ? "god" : "spirit");
+        this.ownListener(GlobalI18n.instance.subscribe(() => this.refresh()));
         if (this.activePanel === 1) {
             const categoryList = this.categoryBar.list.node;
             categoryList.on(SuperContent.SELECT_ITEM, this.selectGroup, this);
@@ -109,10 +110,11 @@ export class SmithPickerView extends BaseView<SmithPickerArgs> {
             && (selectedTemplate === undefined || row.itemId === selectedTemplate));
         if (this.activePanel === 1) {
             this.categoryBar!.list.setData(args.categories ?? [], (node, row) => {
-                node.getComponent(SmithCategoryCell)!.show(row.title, row.group === this.group);
+                node.getComponent(SmithCategoryCell)!.show(row.group === 0 ? GlobalI18n.instance.t("smith.all") : row.title,
+                    row.group === this.group);
             });
         }
-        this.counts[this.activePanel].string = `已选数量（${this.ids.size}/${args.limit}）`;
+        this.counts[this.activePanel].string = GlobalI18n.instance.t("smith.selectedCount", this.ids.size, args.limit);
         this.itemLists[this.activePanel].list.setData(visible, (node, item) => {
             node.getComponent(SmithItemCell)!.show({ ...item, selected: this.ids.has(item.instanceId) },
                 () => this.select(item.instanceId));

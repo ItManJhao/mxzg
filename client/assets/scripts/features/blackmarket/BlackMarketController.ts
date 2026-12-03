@@ -7,6 +7,7 @@ import { BaseController } from "../../kernel/framework/BaseController";
 import { SerialRequestGate } from "../../kernel/framework/SerialRequestGate";
 import { GlobalUI } from "../../kernel/framework/ui/GlobalUI";
 import { SocketFailure } from "../../kernel/network/GlobalSocket";
+import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import { Protocol, type ProtocolName } from "../../game/protocol/Protocol";
 import { ProtocolRouter } from "../../game/protocol/ProtocolRouter";
 import type { AccountModel } from "../account/AccountModel";
@@ -181,14 +182,14 @@ export class BlackMarketController extends BaseController {
             }
             if (operation.name === Protocol.BLACK_MARKET_LIST) {
                 if ((frame.body as BlackMarketState).shopType !== operation.body.shopType) {
-                    throw new SocketFailure("INVALID_MESSAGE", "黑市回包页签与请求不符");
+                    throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("blackmarket.failed"));
                 }
             } else {
                 const receipt = frame.body as BlackMarketReceipt;
                 const command = operation.body;
                 if (receipt.requestId !== command.requestId || receipt.state.shopType !== command.shopType
                         || receipt.state.shelfVersion !== command.shelfVersion) {
-                    throw new SocketFailure("INVALID_MESSAGE", "黑市购买回包与原订单不符");
+                    throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("blackmarket.failed"));
                 }
             }
             ProtocolRouter.instance.dispatch(this, frame);
@@ -220,7 +221,7 @@ export class BlackMarketController extends BaseController {
         if (this.visibleShopType === null) {
             return;
         }
-        GlobalUI.instance.toast(error instanceof Error ? error.message : "黑市请求失败");
+        GlobalUI.instance.toast(error instanceof Error ? error.message : GlobalI18n.instance.t("blackmarket.failed"));
         if (!interrupted && (operation.name === Protocol.BLACK_MARKET_BUY || this.visibleShopType !== operation.body.shopType)) {
             this.reloadVisible();
         }

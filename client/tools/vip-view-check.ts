@@ -3,8 +3,15 @@ import type { VipBenefitDisplay, VipTaskDisplay } from "../assets/scripts/featur
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { mock } from "node:test";
-import { Button, Label, Node, RichText, Sprite, UITransform } from "cc";
+import { Button, Label, Node, Prefab, RichText, Sprite, UITransform } from "cc";
 import { ApplicationRedDots } from "../assets/scripts/game/app/ApplicationRedDots";
+import { GlobalI18n } from "../assets/scripts/kernel/config/GlobalI18n";
+import { I18nSprite } from "../assets/scripts/kernel/framework/ui/I18nSprite";
+import { UIButton } from "../assets/scripts/kernel/framework/ui/UIButton";
+import { UIStateSwitch } from "../assets/scripts/kernel/framework/ui/UIStateSwitch";
+import { UIRegistry } from "../assets/scripts/kernel/framework/ui/UIRegistry";
+import { RewardStrip } from "../assets/scripts/features/common/ui/RewardStrip";
+import { installUiLocale } from "./LocalizedUiFixture";
 import { GlobalRes } from "../assets/scripts/kernel/framework/assets/GlobalRes";
 import { GlobalEvent } from "../assets/scripts/kernel/framework/GlobalEvent";
 import { GlobalRedDot } from "../assets/scripts/kernel/framework/ui/GlobalRedDot";
@@ -38,6 +45,13 @@ function scrollFixture<T>(root: Node) {
     return { scroll, content, data: () => data };
 }
 
+/** 用真实公共状态组件恢复 Prefab 上的状态表。 */
+function stateFixture(states: Record<string, Node[]>): UIStateSwitch {
+    const state = new Node().addComponent(UIStateSwitch);
+    state.configure(Object.entries(states).map(([key, nodes]) => ({ state: key, nodes })));
+    return state;
+}
+
 /** 用真实事件方法构造最小任务页和复用行，数据与操作走生产接口。 */
 function taskFixture() {
     const root = new Node("VipPage");
@@ -66,8 +80,18 @@ function taskFixture() {
     };
     bindings.panel.width = 640;
     bindings.panel.height = 1100;
-    Object.assign(page, bindings);
-    return { page, bindings, list };
+    const portraitArtwork = bindings.portraitArtwork.addComponent(I18nSprite);
+    const skillArtwork = bindings.skillArtwork.addComponent(I18nSprite);
+    Object.assign(page, bindings, {
+        portraitArtwork, skillArtwork,
+        portraitSelection: stateFixture(Object.fromEntries(bindings.portraitSlots.map((slot, index) =>
+            [String(10101 + index * 100), [slot]]))),
+        portraitNavigation: stateFixture({ first: [bindings.nextPortrait.node],
+            middle: [bindings.previousPortrait.node, bindings.nextPortrait.node], last: [bindings.previousPortrait.node] }),
+        taskState: stateFixture({ tasks: [bindings.taskPanel], status: [bindings.statusLabel.node] }),
+        privilegeState: stateFixture({ preview: [bindings.privilegeBadge, bindings.privilegeHint.node], hidden: [] }),
+    });
+    return { page, bindings, list, portraitArtwork, skillArtwork };
 }
 
 /** 任务卡的少量引擎引用，模拟 Prefab 完成字段恢复后的 onLoad 时点。 */
@@ -82,18 +106,26 @@ function taskCell(withReminder = true) {
     const bindings = {
         node,
         title: new Node().addComponent(RichText),
-        rewardFrame: new Node(),
-        rewardIcon: new Node(),
-        quantity: new Node().addComponent(Label),
-        rewardButton: new Node().addComponent(Button),
+        rewards: new Node().addComponent(RewardStrip),
         actionButton: new Node().addComponent(Button),
         actionText: new Node().addComponent(Label),
         status: new Node().addComponent(Label),
         reminderAnchor,
     };
-    Object.assign(cell, bindings);
+    const actionControl = bindings.actionButton.node.addComponent(UIButton);
+    actionControl.throttleMs = 0;
+    Reflect.get(actionControl, "onLoad").call(actionControl);
+    Reflect.get(actionControl, "onEnable").call(actionControl);
+    const reward = { items: [] as readonly { itemId: number; quantity: number }[], open: undefined as (() => void) | undefined };
+    bindings.rewards.configure = (items, click) => {
+        reward.items = items;
+        reward.open = click ? () => click(items[0]) : undefined;
+    };
+    Object.assign(cell, bindings, {
+        actionState: stateFixture({ action: [bindings.actionButton.node], status: [bindings.status.node], quiet: [] }),
+    });
     Reflect.get(cell, "onLoad").call(cell);
-    return { cell, bindings };
+    return { cell, bindings, actionControl, reward };
 }
 
 /** 核对卡片纯文字断言，具体颜色另由原任务标签检查。 */
@@ -104,8 +136,8 @@ function plain(text: string): string {
 /** 验证女神预览、特权公告、等级任务、领取以及服务端快照驱动的红点。 */
 async function checkTasks(): Promise<void> {
     const fixture = taskFixture();
-    const { page, bindings, list } = fixture;
-    const { cell, bindings: taskBindings } = taskCell();
+    const { page, bindings, list, portraitArtwork, skillArtwork } = fixture;
+    const { cell, bindings: taskBindings, actionControl, reward } = taskCell();
     const missing = taskCell(false);
     const restoreRedDot = RedDotFixture.stubLoad();
     const jumps: string[] = [];
@@ -139,6 +171,10 @@ async function checkTasks(): Promise<void> {
         }
     };
     list.content.parent = page.node;
+    Object.defineProperty(portraitArtwork, "enabledInHierarchy", { value: true });
+    Object.defineProperty(skillArtwork, "enabledInHierarchy", { value: true });
+    Reflect.get(portraitArtwork, "onEnable").call(portraitArtwork);
+    Reflect.get(skillArtwork, "onEnable").call(skillArtwork);
     try {
         VipModel.instance.update({ level: 0, tasks: [
             { id: 100100, target: 3, progress: 3, claimed: false },
@@ -152,17 +188,17 @@ async function checkTasks(): Promise<void> {
         assert.equal(bindings.progressFill.fillRange, 0.25);
         assert.equal(bindings.progressLabel.string, "1/4");
         assert.equal(bindings.portraitUnlock.string, "VIP 1 解锁");
-        assert.equal(artwork.get(bindings.portraitArtwork), "vip/ui/fetters-lang_fetter-10101");
+        assert.deepEqual(artwork.get(bindings.portraitArtwork), ["vip/ui/fetters-lang_fetter-10101-zh-Hans", "vip/ui/fetters-lang_fetter-10101-en", "vip/ui/fetters-lang_fetter-10101"]);
         assert.equal(artwork.get(bindings.skillIcon), "vip/ui/fetters_skill_200010001");
-        assert.equal(artwork.get(bindings.skillArtwork), "vip/ui/fetters-lang_spr-skill-10101");
+        assert.deepEqual(artwork.get(bindings.skillArtwork), ["vip/ui/fetters-lang_spr-skill-10101-zh-Hans", "vip/ui/fetters-lang_spr-skill-10101-en", "vip/ui/fetters-lang_spr-skill-10101"]);
         assert.equal(bindings.privilegeHint.string, "预览：解锁2倍战斗速度");
         assert.equal(bindings.privilegeBadge.active, true);
         assert.deepEqual(portraits, ["10101"]);
         bindings.nextPortrait.node.emit(Button.EventType.CLICK);
         assert.equal(bindings.portraitUnlock.string, "VIP 6 解锁");
-        assert.equal(artwork.get(bindings.portraitArtwork), "vip/ui/fetters-lang_fetter-10201");
+        assert.deepEqual(artwork.get(bindings.portraitArtwork), ["vip/ui/fetters-lang_fetter-10201-zh-Hans", "vip/ui/fetters-lang_fetter-10201-en", "vip/ui/fetters-lang_fetter-10201"]);
         assert.equal(artwork.get(bindings.skillIcon), "vip/ui/fetters_skill_200020001");
-        assert.equal(artwork.get(bindings.skillArtwork), "vip/ui/fetters-lang_spr-skill-10201");
+        assert.deepEqual(artwork.get(bindings.skillArtwork), ["vip/ui/fetters-lang_spr-skill-10201-zh-Hans", "vip/ui/fetters-lang_spr-skill-10201-en", "vip/ui/fetters-lang_spr-skill-10201"]);
         assert.deepEqual(portraits, ["10101", "10201"]);
 
         const cards = list.data();
@@ -178,6 +214,8 @@ async function checkTasks(): Promise<void> {
         const cellNode = taskBindings.node;
         cellNode.getComponent = () => cell;
         list.content.emit(SuperContent.RENDER_ITEM, cellNode, cards[0]);
+        assert.deepEqual(reward.items, [cards[0].reward]);
+        assert.equal(typeof reward.open, "function");
         await Promise.resolve();
         const anchor = taskBindings.reminderAnchor!;
         const dot = anchor.getChildByName("RedDot")!;
@@ -188,8 +226,11 @@ async function checkTasks(): Promise<void> {
         Reflect.get(cell, "onEnable").call(cell);
         assert.equal(anchor.getChildByName("RedDot"), dot, "同一个任务格复用原红点实例");
         assert.equal(dot.active, true);
+        actionControl.throttleMs = 300;
         taskBindings.actionButton.node.emit(Button.EventType.CLICK);
-        assert.deepEqual(claims, [100100]);
+        taskBindings.actionButton.node.emit(Button.EventType.CLICK);
+        assert.deepEqual(claims, [100100], "重复点击被节流");
+        actionControl.throttleMs = 0;
         busy = true;
         list.content.emit(SuperContent.RENDER_ITEM, cellNode, cards[0]);
         assert.equal(taskBindings.actionButton.interactable, false);
@@ -238,7 +279,7 @@ async function checkTasks(): Promise<void> {
         applicationDots.refreshSnapshot();
         assert(GlobalRedDot.instance.isVisible(GameRedDotKey.VIP), "服务端同步达标后点亮底栏 VIP");
         for (const card of list.data()) {
-            assert.equal(card.actionText, "领 取");
+            assert.equal(card.actionText, "领取");
             assert.deepEqual(card.reward, { itemId: 900002, quantity: 30 });
             list.content.emit(SuperContent.RENDER_ITEM, cellNode, card);
             taskBindings.actionButton.node.emit(Button.EventType.CLICK);
@@ -335,6 +376,8 @@ async function checkTasks(): Promise<void> {
         BattleSpineService.instance.mountNamedSpine = originalSpine;
         VipController.instance.claim = originalClaim;
         busyGetter.mock.restore();
+        Reflect.get(portraitArtwork, "onDestroy").call(portraitArtwork);
+        Reflect.get(skillArtwork, "onDestroy").call(skillArtwork);
         GlobalRes.setSprite = originalSprite;
     }
 }
@@ -353,8 +396,40 @@ function checkTaskRedDotAnchor(): void {
     assert.deepEqual([ui._contentSize.width, ui._contentSize.height], [26, 26]);
 }
 
-/** 核对权益翻页、富文本、时长和百分比参数，以及满级和关闭清理。 */
-function checkBenefits(): void {
+/** 直接检查卡片预制体的两个富文本行与奖励图标之间的垂直边距。 */
+function checkTaskLayout(): void {
+    const rows = JSON.parse(readFileSync("client/assets/bundles/module/vip/prefabs/VipTaskCell.prefab", "utf8"));
+    const title = rows.find(row => row._name === "Title");
+    const reward = rows.find(row => row._name === "RewardPreview");
+    const rich = title._components.map(ref => rows[ref.__id__]).find(row => row.__type__ === "cc.RichText");
+    const rewardSize = reward._components.map(ref => rows[ref.__id__]).find(row => row.__type__ === "cc.UITransform");
+    const titleBottom = title._lpos.y - rich._lineHeight * (2 + 0.26);
+    const iconTop = reward._lpos.y + rewardSize._contentSize.height * reward._lscale.y / 2;
+    assert(titleBottom - iconTop >= 6, "英日文换成两行后标题与奖励仍需留出至少 6px");
+}
+
+/** 从 Prefab 的绑定查找热区，避免回归只用不受遮挡的测试按钮。 */
+function checkBenefitsPlacement(): void {
+    const rows = JSON.parse(readFileSync("client/assets/bundles/module/vip/prefabs/VipView.prefab", "utf8"));
+    const owner = rows.find(row => row.benefitsButton && row.fetterPowerButton);
+    const button = rows[owner.benefitsButton.__id__];
+    const perks = rows[button.node.__id__];
+    const panel = rows[perks._parent.__id__];
+    const skill = rows.find(row => row._name === "SkillBanner");
+    const power = rows[rows[owner.fetterPowerButton.__id__].node.__id__];
+    const caption = rows[power._children[0].__id__];
+    const transform = node => node._components.map(ref => rows[ref.__id__]).find(row => row.__type__ === "cc.UITransform");
+    assert.equal(panel._children.at(-1).__id__, button.node.__id__);
+    assert(perks._lpos.y + transform(perks)._contentSize.height / 2
+        < skill._lpos.y - transform(skill)._contentSize.height / 2, "权益按钮和技能底板无交集");
+    assert.equal(button._interactable, true);
+    assert((transform(power)._contentSize.width - transform(caption)._contentSize.width) / 2
+        - Math.abs(caption._lpos.x) >= 14);
+    const captionLabel = caption._components.map(ref => rows[ref.__id__]).find(row => row.__type__ === "cc.Label");
+    assert.equal(captionLabel._overflow, Label.Overflow.SHRINK);
+}
+
+function benefitsFixture() {
     const root = new Node("VipBenefits");
     const popup = root.addComponent(VipBenefitsView);
     const panel = new Node("Panel");
@@ -365,9 +440,71 @@ function checkBenefits(): void {
     const list = scrollFixture<VipBenefitDisplay>(scroll);
     const bindings = { panel: panel.addComponent(UITransform), currentLabel: new Node().addComponent(Label),
         levelLabel: new Node().addComponent(Label), previous: new Node().addComponent(Button),
-        next: new Node().addComponent(Button), benefitList: list.scroll };
+        next: new Node().addComponent(Button), closeButton: new Node().addComponent(Button), benefitList: list.scroll };
     bindings.panel.setContentSize(640, 840);
-    Object.assign(popup, bindings);
+    Object.assign(popup, bindings, {
+        tierNavigation: stateFixture({ first: [bindings.next.node], middle: [bindings.previous.node, bindings.next.node],
+            last: [bindings.previous.node], single: [] }),
+    });
+    return { popup, bindings, list, scroll };
+}
+
+/** 经真实子窗管理器打开与关闭，覆盖原生按钮桥接和 VIP 0 的状态。 */
+async function checkBenefitsButton(): Promise<void> {
+    const ui = GlobalUI.instance;
+    const nav = { current: "test-vip", openChild: () => {}, back: () => false };
+    const host = new Node("VipHost");
+    host.addComponent(UITransform).setContentSize(640, 1280);
+    const { page, bindings } = taskFixture();
+    const attach = (button: Button) => {
+        const enhanced = button.node.addComponent(UIButton);
+        Reflect.get(enhanced, "onLoad").call(enhanced);
+        Reflect.get(enhanced, "onEnable").call(enhanced);
+    };
+    const seen: ReturnType<typeof benefitsFixture>[] = [];
+    const spec = UIRegistry.viewSpecOf(VipBenefitsView)!;
+    UIRegistry.registerView(VipBenefitsView, { ...spec, load: async () => Object.assign(new Prefab(), {
+        _instantiate: () => {
+            const value = benefitsFixture();
+            seen.push(value);
+            attach(value.bindings.closeButton);
+            return value.popup.node;
+        },
+    }) });
+    const releaseHost = ui.setResidentHost("remake-modal", () => host);
+    const spine = BattleSpineService.instance.mountNamedSpine;
+    BattleSpineService.instance.mountNamedSpine = () => {};
+    ui.install(nav, { showToast: text => assert.fail(text) });
+    attach(bindings.benefitsButton);
+    VipModel.instance.update({ level: 0, tasks: [] });
+    try {
+        page.runOpen();
+        assert.equal(bindings.benefitsButton.interactable, true);
+        bindings.benefitsButton.node.emit(Button.EventType.CLICK);
+        bindings.benefitsButton.node.emit(Button.EventType.CLICK);
+        await new Promise<void>(resolve => setImmediate(resolve));
+        assert.equal(seen.length, 1);
+        const { popup, bindings: popupBindings } = seen[0];
+        assert.equal(ui.ownsChild(page, popup), true);
+        assert.equal(popupBindings.levelLabel.string, "VIP1");
+        assert.equal(ui.snapshot().modalActive, 1);
+        popupBindings.closeButton.node.emit(Button.EventType.CLICK);
+        assert.equal(ui.isOpen(popup), false);
+        assert.equal(ui.snapshot().modalActive, 0);
+    } finally {
+        page.runDispose();
+        ui.uninstall(nav);
+        releaseHost();
+        host.destroy();
+        VipModel.instance.reset();
+        BattleSpineService.instance.mountNamedSpine = spine;
+        UIRegistry.registerView(VipBenefitsView, spec);
+    }
+}
+
+/** 核对权益翻页、富文本、时长和百分比参数，以及满级和关闭清理。 */
+function checkBenefits(): void {
+    const { popup, bindings, list, scroll } = benefitsFixture();
     VipModel.instance.update({ level: 0, tasks: [] });
     try {
         popup.runOpen();
@@ -383,7 +520,7 @@ function checkBenefits(): void {
         const row = new Node("BenefitRow").addComponent(VipBenefitCell);
         const text = new Node().addComponent(RichText);
         const groupSeparator = new Node("GroupSeparator");
-        Object.assign(row, { text, groupSeparator });
+        Object.assign(row, { text, separatorState: stateFixture({ separator: [groupSeparator], normal: [] }) });
         list.content.emit(SuperContent.RENDER_ITEM, row.node, list.data()[1]);
         assert.equal(groupSeparator.active, true);
         assert.equal(text.string, "<color=#0d9963>战斗2倍速度解锁</color>");
@@ -422,13 +559,57 @@ function checkBenefits(): void {
     }
 }
 
+/** 四个真实语种包都会依次查找当前女神的语种图和同一张原图。 */
+async function checkArtworkLocales(): Promise<void> {
+    const { page, bindings, portraitArtwork, skillArtwork } = taskFixture();
+    const setSprite = GlobalRes.setSprite;
+    const mount = BattleSpineService.instance.mountNamedSpine;
+    let nameplate: unknown;
+    GlobalRes.setSprite = (node, source) => { if (node === bindings.portraitArtwork) { nameplate = source; } };
+    BattleSpineService.instance.mountNamedSpine = () => {};
+    Object.defineProperty(portraitArtwork, "enabledInHierarchy", { value: true });
+    Reflect.get(portraitArtwork, "onEnable").call(portraitArtwork);
+    try {
+        VipModel.instance.update({ level: 0, tasks: [] });
+        for (const [locale, unlockCaption] of [["zh-Hans", "VIP 1 解锁"], ["zh-Hant", "VIP 1 解鎖"],
+            ["en", "Unlocks at VIP 1"], ["ja", "VIP 1 で解放"]]) {
+            await installUiLocale(locale);
+            page.runOpen();
+            assert.equal(bindings.portraitUnlock.string, unlockCaption);
+            for (const id of [10101, 10201, 10301, 10401, 10501]) {
+                const fallback = "vip/ui/fetters-lang_fetter-" + id;
+                assert.deepEqual(nameplate, [...GlobalI18n.instance.spritePaths(fallback + "-{locale}"), fallback]);
+                assert(readFileSync("client/assets/bundles/module/" + fallback + ".png").length > 0);
+                if (id < 10501) {
+                    bindings.nextPortrait.node.emit(Button.EventType.CLICK);
+                }
+            }
+            assert.equal(bindings.nextPortrait.node.active, false);
+            assert.equal(bindings.portraitSlots[4].active, true);
+            page.runClose();
+        }
+    } finally {
+        page.runDispose();
+        Reflect.get(portraitArtwork, "onDestroy").call(portraitArtwork);
+        Reflect.get(skillArtwork, "onDestroy").call(skillArtwork);
+        VipModel.instance.reset();
+        GlobalRes.setSprite = setSprite;
+        BattleSpineService.instance.mountNamedSpine = mount;
+    }
+}
+
 /** 以同一数据包加载条件和权益，再分别验证任务和权益两条界面路径。 */
 async function main(): Promise<void> {
     await ConfigFixtureUtils.installReal();
+    await installUiLocale();
     checkTaskRedDotAnchor();
+    checkTaskLayout();
+    checkBenefitsPlacement();
     await checkTasks();
+    await checkBenefitsButton();
     checkBenefits();
-    console.log("VIP 界面通过任务领取、前往、VIP4 恢复与红点、权益翻页及关闭检查");
+    await checkArtworkLocales();
+    console.log("VIP 界面通过任务领取、前往、VIP4 恢复与红点、权益翻页、关闭和四语五张名牌回退检查");
 }
 
 void main().catch(error => {

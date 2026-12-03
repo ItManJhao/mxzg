@@ -1,4 +1,5 @@
 /** 界面参数与展示数据，供模块逻辑和装配入口共享。 */
+import { type I18nKey } from "../../../kernel/config/GlobalI18n";
 export interface TrialDifficultyArgs {
     /** 还未选难度时关闭，返回副本大厅。 */
     readonly cancel: () => void;
@@ -18,9 +19,9 @@ export interface TrialSupportRow {
     readonly star: number;
     readonly power: number | null;
     readonly roleName?: string;
-    readonly status?: string;
+    readonly statusKey?: I18nKey;
     readonly exceedsLimit?: boolean;
-    readonly button?: string;
+    readonly buttonKey?: I18nKey;
     readonly action?: () => void;
 }
 

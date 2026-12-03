@@ -4,6 +4,21 @@ import type { MarketOffer } from "../../market/data/MarketModelData";
 /** 主城入口和黑市日常任务进入的原摊位类型。 */
 export const BLACK_MARKET_STALL = 100800;
 
+/** blackshopconfig.xlsx 的货架类型与工作簿名称键；没有登记的货架显示服务端原名。 */
+export const BLACK_MARKET_NAME_KEYS: Partial<Record<number, string>> = {
+    100800: "41220",
+    101000: "41221",
+    100300: "41222",
+    102100: "41359",
+    100500: "41223",
+    102300: "75609",
+    101500: "41224",
+    102200: "41360",
+    102500: "76570",
+    102800: "55520",
+    101700: "71109",
+};
+
 /** 黑市与普通市场使用相同的单件展示结构，黑市限购为 0 时表示不限量。 */
 export type BlackMarketOffer = MarketOffer;
 

@@ -5,6 +5,7 @@ import { BaseView } from "../assets/scripts/kernel/framework/ui/BaseView";
 import { GlobalEvent } from "../assets/scripts/kernel/framework/GlobalEvent";
 import { EventScope } from "../assets/scripts/kernel/framework/EventScope";
 import { SuperContent } from "../assets/scripts/kernel/framework/ui/SuperContent";
+import { UIStateSwitch } from "../assets/scripts/kernel/framework/ui/UIStateSwitch";
 import { SuperScroll } from "../assets/scripts/kernel/framework/ui/SuperScroll";
 import { BagEvent } from "../assets/scripts/features/bag/utils/BagEvent";
 import { HeroRosterModel } from "../assets/scripts/features/hero/HeroRosterModel";
@@ -127,9 +128,12 @@ function checkPickerRefreshes(): void {
 
     const smith = new Node("Smith").addComponent(SmithPickerView);
     const pair = <T>(create: () => T): T[] => [create(), create()];
+    const panels = pair(() => new Node().addComponent(UITransform));
+    const pickerState = smith.node.addComponent(UIStateSwitch);
+    pickerState.configure([{ state: "spirit", nodes: [panels[0].node] }, { state: "god", nodes: [panels[1].node] }]);
     Object.assign(smith, {
-        panels: pair(() => new Node().addComponent(UITransform)),
-        titles: pair(() => new Node().addComponent(Label)),
+        panels,
+        pickerState,
         categoryBar: countingList(() => {}),
         itemLists: pair(() => countingList(() => { paints[1]++; })),
         counts: pair(() => new Node().addComponent(Label)),
@@ -138,7 +142,7 @@ function checkPickerRefreshes(): void {
     });
     const open = () => {
         equipment.runOpen({ heroId, slot: 1 });
-        smith.runOpen({ title: "选择", limit: 1, selected: [], candidates: () => [], confirm: () => {} });
+        smith.runOpen({ limit: 1, selected: [], candidates: () => [], confirm: () => {} });
     };
     const bagUpdated = () => bus.emit(BagEvent.BagUpdate, {
         revision: 1, reason: "unknown", initialSync: false, added: [], removed: [], quantityChanged: [],

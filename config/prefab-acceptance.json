@@ -233,41 +233,6 @@
       "scope": "仅本轮Creator浏览器竖屏预览（设备选项393×852、浏览器1280×720）。移除旧Notice，导航与全局反馈正常，资料页与GM打开不依赖旧主城提示层。 详见docs/validation/gm-toast-review-20261114.json；不代表真机或新发布包。",
       "inspector": "未操作Creator原生窗口；非负责人Inspector签收。"
     },
-    "client/assets/bundles/module/market/prefabs/MarketBuyView.prefab": {
-      "sha256": "b45ee8892f2162a78084e149d9c441f6cbfe3d9df0e11906601e30127577045c",
-      "date": "2026-11-19",
-      "status": "实际预览通过",
-      "scope": "Creator 独立 H2 预览检查每份 100000 英雄经验、选择购买 1 份、总价 100 钻和禁止超过限购；确认购买后开通用奖励窗。截图 client/temp/project-checks/market-purchase.png。",
-      "inspector": "Creator 浏览器真实交互与序列化绑定检查。"
-    },
-    "client/assets/bundles/module/market/prefabs/MarketItemCell.prefab": {
-      "sha256": "01ca9439cfd8a8b35584cf54eef17b90b4ce5f7bbc2b6dbf40ea4462a56c92ce",
-      "date": "2026-11-19",
-      "status": "实际预览通过",
-      "scope": "Creator 本机检查货架物品图标、10万与25万的原报价、原折扣和售罄灰态；物品说明、购买及到账由独立 H2 验证。",
-      "inspector": "Creator 浏览器真实交互与序列化绑定检查。"
-    },
-    "client/assets/bundles/module/vip/prefabs/VipBenefitCell.prefab": {
-      "sha256": "b028467cf2070802f39b4855e372b146093b013b1b8978b01dc6b04eee1a4b10",
-      "date": "2026-11-24",
-      "status": "实际预览通过",
-      "scope": "复用旧版菱形图标和金色横线，权益文案保留原配置绿色高亮，解锁项和数值项之间显示一条横线。",
-      "inspector": "Creator 393×852 独立会话实画核对 VIP1 四条、VIP2 六条、两组顺序、分隔线和数值；专项检查行复用不会遗留旧线。"
-    },
-    "client/assets/bundles/module/vip/prefabs/VipBenefitsView.prefab": {
-      "sha256": "38b04f81fcba16b75c27884a9dbe15fb8a4cc62648f5b0b65310a7cd69d24ca6",
-      "date": "2026-11-24",
-      "status": "实际预览通过",
-      "scope": "原版白色金边渐隐面板、红绶带、外侧翻页箭头；共享模态，点窗外关闭，点击纸面不关闭。",
-      "inspector": "Creator 393×852 独立会话核对默认下一档、左右滑入、VIP13 最后一档和长列表滚动、关闭后任务进度不变；不代替发布包或真机验收。"
-    },
-    "client/assets/bundles/module/vip/prefabs/VipTaskCell.prefab": {
-      "sha256": "38e03f72694280d47991a58966aedc7458b798687f8839d2fcc6b6f1f10cd12b",
-      "date": "2026-11-24",
-      "status": "实际预览通过",
-      "scope": "任务条件保留原配置的绿色高亮，奖励图和数值在左、领取按钮及公共红点在右。",
-      "inspector": "Creator 393×852 独立浏览器检查 VIP0 两列四卡、四个领取红点、20 钻奖励文字和真实领取后的进度。"
-    },
     "client/assets/bundles/module/dungeon/prefabs/GoldDungeonStageCell.prefab": {
       "sha256": "4942bf91eaa8a4dc8532c1c71a11baebc33604c21c3416a172544dc5944c6205",
       "date": "2026-11-23",
@@ -372,27 +337,6 @@
       "status": "实际预览通过",
       "scope": "393×852 隔离服查验未开宝箱与已开物品、实际数量、领取者。",
       "inspector": "Creator 浏览器隔离服，范围限上述尺寸和操作。"
-    },
-    "client/assets/bundles/module/goddess/prefabs/GoddessView.prefab": {
-      "sha256": "6769ca1f88e393ac7b39bc8ebf6ae2d05095f432fef5ce19d0a70c3b9e540a0b",
-      "date": "2026-11-30",
-      "status": "实际预览通过",
-      "scope": "393×852 Creator 隔离服从主城 VIP 打开女神契约，核对妮可待机、四个培养栏和实际升级扣费。",
-      "inspector": "Creator 网页预览，验收限上述尺寸和操作。"
-    },
-    "client/assets/bundles/module/goddess/prefabs/GoddessSelectView.prefab": {
-      "sha256": "296e89d96e097b0c87348df32a90817b497d2166cfcfa3081d618a33df9780d4",
-      "date": "2026-11-30",
-      "status": "实际预览通过",
-      "scope": "393×852 Creator 隔离服预览五位女神的横幅和技能说明，选中妮可后关闭列表回到布阵。",
-      "inspector": "Creator 网页预览，验收限上述尺寸和操作。"
-    },
-    "client/assets/bundles/module/goddess/prefabs/GoddessSelectCell.prefab": {
-      "sha256": "96139d6a29618b40b9708906524640b0f33a4210b9363f9e516a75a3e938d3a0",
-      "date": "2026-11-30",
-      "status": "实际预览通过",
-      "scope": "393×852 Creator 隔离服预览有女神时的横幅、等级、技能说明与选中关窗。",
-      "inspector": "Creator 网页预览，验收限上述尺寸和操作。"
     }
   },
   "evidenceDirectories": [
@@ -1928,6 +1872,102 @@
         "status": "实际预览通过",
         "scope": "Creator 本机 393×852 竖屏。输入新名、优先消耗改名卡、后续支付 888 钻石、顶栏与资料更新及重登恢复。详见 docs/role-data-contract.md。",
         "inspector": "脚本绑定及 Creator 浏览器检查，范围为本机独立测试环境。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/goddess/prefabs/GoddessSelectCell.prefab",
+      "supersededOn": "2026-12-03",
+      "reason": "Batch 2 变更公共控件或语种绑定，保留旧版人工签收，现版本待 Creator 复验。",
+      "record": {
+        "sha256": "96139d6a29618b40b9708906524640b0f33a4210b9363f9e516a75a3e938d3a0",
+        "date": "2026-11-30",
+        "status": "实际预览通过",
+        "scope": "393×852 Creator 隔离服预览有女神时的横幅、等级、技能说明与选中关窗。",
+        "inspector": "Creator 网页预览，验收限上述尺寸和操作。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/goddess/prefabs/GoddessSelectView.prefab",
+      "supersededOn": "2026-12-03",
+      "reason": "Batch 2 变更公共控件或语种绑定，保留旧版人工签收，现版本待 Creator 复验。",
+      "record": {
+        "sha256": "296e89d96e097b0c87348df32a90817b497d2166cfcfa3081d618a33df9780d4",
+        "date": "2026-11-30",
+        "status": "实际预览通过",
+        "scope": "393×852 Creator 隔离服预览五位女神的横幅和技能说明，选中妮可后关闭列表回到布阵。",
+        "inspector": "Creator 网页预览，验收限上述尺寸和操作。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/goddess/prefabs/GoddessView.prefab",
+      "supersededOn": "2026-12-03",
+      "reason": "Batch 2 变更公共控件或语种绑定，保留旧版人工签收，现版本待 Creator 复验。",
+      "record": {
+        "sha256": "6769ca1f88e393ac7b39bc8ebf6ae2d05095f432fef5ce19d0a70c3b9e540a0b",
+        "date": "2026-11-30",
+        "status": "实际预览通过",
+        "scope": "393×852 Creator 隔离服从主城 VIP 打开女神契约，核对妮可待机、四个培养栏和实际升级扣费。",
+        "inspector": "Creator 网页预览，验收限上述尺寸和操作。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/market/prefabs/MarketBuyView.prefab",
+      "supersededOn": "2026-12-03",
+      "reason": "Batch 2 变更公共控件或语种绑定，保留旧版人工签收，现版本待 Creator 复验。",
+      "record": {
+        "sha256": "b45ee8892f2162a78084e149d9c441f6cbfe3d9df0e11906601e30127577045c",
+        "date": "2026-11-19",
+        "status": "实际预览通过",
+        "scope": "Creator 独立 H2 预览检查每份 100000 英雄经验、选择购买 1 份、总价 100 钻和禁止超过限购；确认购买后开通用奖励窗。截图 client/temp/project-checks/market-purchase.png。",
+        "inspector": "Creator 浏览器真实交互与序列化绑定检查。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/market/prefabs/MarketItemCell.prefab",
+      "supersededOn": "2026-12-03",
+      "reason": "Batch 2 变更公共控件或语种绑定，保留旧版人工签收，现版本待 Creator 复验。",
+      "record": {
+        "sha256": "01ca9439cfd8a8b35584cf54eef17b90b4ce5f7bbc2b6dbf40ea4462a56c92ce",
+        "date": "2026-11-19",
+        "status": "实际预览通过",
+        "scope": "Creator 本机检查货架物品图标、10万与25万的原报价、原折扣和售罄灰态；物品说明、购买及到账由独立 H2 验证。",
+        "inspector": "Creator 浏览器真实交互与序列化绑定检查。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/vip/prefabs/VipBenefitCell.prefab",
+      "supersededOn": "2026-12-03",
+      "reason": "Batch 2 变更公共控件或语种绑定，保留旧版人工签收，现版本待 Creator 复验。",
+      "record": {
+        "sha256": "b028467cf2070802f39b4855e372b146093b013b1b8978b01dc6b04eee1a4b10",
+        "date": "2026-11-24",
+        "status": "实际预览通过",
+        "scope": "复用旧版菱形图标和金色横线，权益文案保留原配置绿色高亮，解锁项和数值项之间显示一条横线。",
+        "inspector": "Creator 393×852 独立会话实画核对 VIP1 四条、VIP2 六条、两组顺序、分隔线和数值；专项检查行复用不会遗留旧线。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/vip/prefabs/VipBenefitsView.prefab",
+      "supersededOn": "2026-12-03",
+      "reason": "Batch 2 变更公共控件或语种绑定，保留旧版人工签收，现版本待 Creator 复验。",
+      "record": {
+        "sha256": "38b04f81fcba16b75c27884a9dbe15fb8a4cc62648f5b0b65310a7cd69d24ca6",
+        "date": "2026-11-24",
+        "status": "实际预览通过",
+        "scope": "原版白色金边渐隐面板、红绶带、外侧翻页箭头；共享模态，点窗外关闭，点击纸面不关闭。",
+        "inspector": "Creator 393×852 独立会话核对默认下一档、左右滑入、VIP13 最后一档和长列表滚动、关闭后任务进度不变；不代替发布包或真机验收。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/vip/prefabs/VipTaskCell.prefab",
+      "supersededOn": "2026-12-03",
+      "reason": "Batch 2 变更公共控件或语种绑定，保留旧版人工签收，现版本待 Creator 复验。",
+      "record": {
+        "sha256": "38e03f72694280d47991a58966aedc7458b798687f8839d2fcc6b6f1f10cd12b",
+        "date": "2026-11-24",
+        "status": "实际预览通过",
+        "scope": "任务条件保留原配置的绿色高亮，奖励图和数值在左、领取按钮及公共红点在右。",
+        "inspector": "Creator 393×852 独立浏览器检查 VIP0 两列四卡、四个领取红点、20 钻奖励文字和真实领取后的进度。"
       }
     }
   ]

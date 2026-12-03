@@ -1,6 +1,8 @@
 /** 验证试炼跨日恢复后的难度更新，以及商店周倒计时的显示和到期重查。 */
 import { strict as assert } from "node:assert";
-import { Label } from "cc";
+import { Label, Node } from "cc";
+import { CountdownLabel } from "../assets/scripts/kernel/framework/ui/CountdownLabel";
+import { installUiLocale } from "./LocalizedUiFixture";
 import { GlobalClock } from "../assets/scripts/kernel/core/GlobalClock";
 import { TrialController } from "../assets/scripts/features/trial/TrialController";
 import { TrialModel } from "../assets/scripts/features/trial/TrialModel";
@@ -121,18 +123,25 @@ function checkPreviousDaySelectionReceipt(): void {
 }
 
 /** 从商店实际倒计时入口检查未校准占位、跨日总小时和过期去重。 */
-function checkShopCountdown(): void {
+async function checkShopCountdown(): Promise<void> {
     const clock = GlobalClock.instance;
     const readSeconds = clock.nowSeconds;
     const shop = TrialShopModel.instance;
     const controller = TrialShopController.instance;
     const refresh = controller.refreshVisible;
-    const label = new Label();
+    const countdownNode = new Node("TrialShopCountdown");
+    const label = countdownNode.addComponent(Label);
+    const countdown = countdownNode.addComponent(CountdownLabel);
+    countdown.label = label;
+    countdown.schedule = () => undefined;
+    countdown.unschedule = () => undefined;
+    countdown["onEnable"]();
     const view = new TrialShopView();
     const refreshAt = 1800000000;
     let now: number | null = null;
     let refreshCount = 0;
     view["_reset"] = label;
+    view["_countdown"] = countdown;
     clock.nowSeconds = () => now;
     controller.refreshVisible = () => {
         refreshCount++;
@@ -143,25 +152,39 @@ function checkShopCountdown(): void {
         assert.equal(label.string, "免费刷新 --:--:--");
 
         now = refreshAt - 7 * 86400;
-        view["tick"]();
+        countdown["refresh"]();
         assert.equal(label.string, "免费刷新 168:00:00");
         assert.equal(refreshCount, 0);
 
         now = refreshAt - 1;
-        view["tick"]();
+        countdown["refresh"]();
         assert.equal(label.string, "免费刷新 00:00:01");
         now = refreshAt;
+        countdown["refresh"]();
         view["tick"]();
         view["tick"]();
         assert.equal(label.string, "免费刷新 00:00:00");
         assert.equal(refreshCount, 1);
+        await installUiLocale("en");
+        countdown["refresh"]();
+        assert.equal(label.string, "Free reset in 00:00:00");
+        countdown.stop();
+        label.string = "closed";
+        countdown["refresh"]();
+        assert.equal(label.string, "closed");
     } finally {
+        countdown["onDestroy"]();
         controller.refreshVisible = refresh;
         shop.reset();
         clock.nowSeconds = readSeconds;
     }
 }
 
-checkPreviousDaySelectionReceipt();
-checkShopCountdown();
-console.log("PASS 试炼跨日原回执重放、补奖反馈、次日难度刷新与商店周倒计时");
+void installUiLocale().then(async () => {
+    checkPreviousDaySelectionReceipt();
+    await checkShopCountdown();
+    console.log("PASS 试炼跨日原回执重放、补奖反馈、次日难度刷新、周倒计时切语及关窗");
+}).catch(error => {
+    console.error(error);
+    process.exitCode = 1;
+});

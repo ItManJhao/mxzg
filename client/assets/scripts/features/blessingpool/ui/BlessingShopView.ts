@@ -2,11 +2,13 @@
  * 四叶草商店100200，从控制器读取真实货架报价与背包余额。
  * 货位绑定各自货架版本，关窗清理显示期监听，由模块收取已发送操作的回执。
  */
+import { PriceButton } from "../../common/ui/PriceButton";
+import { CountdownLabel } from "../../../kernel/framework/ui/CountdownLabel";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { BlessingShopProduct } from "../data/BlessingPoolData";
 import type { MarketOffer } from "../../market/data/MarketModelData";
 import { _decorator, Button, Label, Node, UITransform } from "cc";
 import { GlobalClock } from "../../../kernel/core/GlobalClock";
-import { GlobalTimeUtils } from "../../../kernel/core/GlobalTimeUtils";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
 import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
@@ -38,10 +40,10 @@ export class BlessingShopView extends BaseView<void> {
     @property(UITransform) panel: UITransform | null = null;
     @property(SuperScroll) products: SuperScroll | null = null;
     @property(Button) closeButton: Button | null = null;
-    @property(Button) refreshButton: Button | null = null;
-    @property(Label) refreshPrice: Label | null = null;
+    @property(PriceButton) refreshButton: PriceButton | null = null;
     @property(Label) balance: Label | null = null;
     @property(Label) countdown: Label | null = null;
+    @property(CountdownLabel) resetClock: CountdownLabel | null = null;
 
     /** 商店可见期间最多读取一次同一到期时刻的新货架。 */
     private requestedAt = 0;
@@ -53,9 +55,9 @@ export class BlessingShopView extends BaseView<void> {
         this.bindPanelScale(this.panel!, 0.97, 0.97);
         this.bindScroll(this.products!, this.renderProduct);
         this.onClick(this.closeButton!, this.close);
-        this.onClick(this.refreshButton!, this.refresh);
         this.onEvent(BlessingPoolEvent.Updated, this.render);
-        this.onEvent(BagEvent.BagUpdate, this.renderBalance);
+        this.onEvent(BagEvent.BagUpdate, this.render);
+        this.ownListener(GlobalI18n.instance.subscribe(() => this.render()));
         this.schedule(this.tick, 1);
         BlessingPoolController.instance.setShopVisible(true);
         this.render();
@@ -64,6 +66,7 @@ export class BlessingShopView extends BaseView<void> {
     /** 关闭后列表回调失效，报价提交仍归控制器。 */
     public onClose(): void {
         this.unschedule(this.tick);
+        this.resetClock?.stop();
         if (this.products?.content?.isValid) {
             this.products.list.clear();
         }
@@ -71,40 +74,41 @@ export class BlessingShopView extends BaseView<void> {
     }
 
     /** 直接提交当前货架版本，由服务端处理四叶草扣费与换架。 */
-    private refresh(): void {
+    private readonly refresh = (): void => {
         const shop = BlessingPoolModel.instance.shop;
         if (shop) {
             BlessingPoolController.instance.refreshShop(shop.shelfVersion);
         }
-    }
+    };
 
     /** 将真实货架一次性交给虚拟列表。 */
     private render(): void {
         const shop = BlessingPoolModel.instance.shop;
         this.products!.list.setData(shop?.products ?? []);
-        this.refreshPrice!.string = shop ? `${shop.refreshCost} 四叶草刷新` : "50 四叶草刷新";
-        this.refreshButton!.interactable = !!shop && !BlessingPoolController.instance.busy;
-        this.renderBalance();
+        const controller = BlessingPoolController.instance;
+        const itemId = shop?.currencyItemId ?? BLESSING_CLOVER;
+        const cost = shop?.refreshCost ?? 50;
+        const balance = controller.balance(itemId);
+        const i18n = GlobalI18n.instance;
+        this.balance!.string = i18n.t("blessing.shop.balance", balance);
+        this.refreshButton!.configure({ kind: "currency", itemId, amount: cost,
+            amountText: i18n.t("blessing.shop.refresh", cost), affordable: balance >= cost,
+            disabled: !shop || controller.busy,
+        }, this.refresh);
         this.tick();
-    }
-
-    /** 四叶草余额直接读取统一资产快照。 */
-    private renderBalance(): void {
-        const shop = BlessingPoolModel.instance.shop;
-        this.balance!.string = `四叶草  ${BlessingPoolController.instance.balance(shop?.currencyItemId ?? BLESSING_CLOVER)}`;
     }
 
     /** 读取服务端下一次刷新时刻，跨日后自动获取新货架。 */
     private tick(): void {
         const shop = BlessingPoolModel.instance.shop;
         const now = GlobalClock.instance.nowSeconds();
-        if (!shop || now === null) {
-            this.countdown!.string = "自动刷新 --:--:--";
+        if (!shop) {
+            this.resetClock!.stop();
+            this.countdown!.string = GlobalI18n.instance.t("blessing.shop.autoRefresh", "--:--:--");
             return;
         }
-        const remaining = Math.max(0, shop.nextRefreshAt - now);
-        this.countdown!.string = `自动刷新 ${GlobalTimeUtils.formatHoursMinutesSeconds(remaining)}`;
-        if (!remaining && !BlessingPoolController.instance.busy && this.requestedAt !== shop.nextRefreshAt) {
+        this.resetClock!.startUntil(shop.nextRefreshAt, { formatKey: "blessing.shop.autoRefresh" });
+        if (now !== null && now >= shop.nextRefreshAt && !BlessingPoolController.instance.busy && this.requestedAt !== shop.nextRefreshAt) {
             this.requestedAt = shop.nextRefreshAt;
             BlessingPoolController.instance.reloadShop();
         }
@@ -115,7 +119,8 @@ export class BlessingShopView extends BaseView<void> {
         const shop = BlessingPoolModel.instance.shop!;
         const controller = BlessingPoolController.instance;
         const face = BagItemCatalog.face(row.itemId, row.quantity);
-        node.getComponent(BlessingShopCell)!.render(row, face, controller.busy, () => {
+        node.getComponent(BlessingShopCell)!.render(row, face, shop.currencyItemId,
+            controller.balance(shop.currencyItemId) >= row.price, controller.busy, () => {
             void GlobalUI.instance.openChild(this, BagInfoView, { source: "description", face })
                 .catch(() => { /* 框架已反馈打开失败。 */ });
         }, () => this.confirmPurchase(row, shop.shelfVersion, shop.currencyItemId));
@@ -125,7 +130,7 @@ export class BlessingShopView extends BaseView<void> {
     private confirmPurchase(row: BlessingShopProduct, shelfVersion: number, currencyItemId: number): void {
         const controller = BlessingPoolController.instance;
         if (controller.balance(currencyItemId) < row.price) {
-            GlobalUI.instance.toast("四叶草不足");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("blessing.shop.insufficient"));
             return;
         }
         const offer: MarketOffer = {

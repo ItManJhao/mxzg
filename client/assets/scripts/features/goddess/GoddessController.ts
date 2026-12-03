@@ -1,4 +1,5 @@
 /** 女神养成的认证通信入口。角色资产归共用快照，培养结果只更新本模块。 */
+import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import { GlobalErrorUtils } from "../../kernel/core/GlobalErrorUtils";
 import { BaseController } from "../../kernel/framework/BaseController";
 import { SerialRequestGate } from "../../kernel/framework/SerialRequestGate";
@@ -16,14 +17,14 @@ export class GoddessController extends BaseController {
     /** 唯一女神操作入口，供培养窗和布阵选项使用。 */
     public static readonly instance = new GoddessController();
     /** 培养业务的可读失败反馈，网络失败沿用共用错误文字。 */
-    private static readonly trainingMessages: Readonly<Record<string, string>> = Object.freeze({
-        GODDESS_NOT_UNLOCKED: "这位女神尚未解锁",
-        GODDESS_TRAINING_VIP: "女神 VIP 达到 13 级后开放培养",
-        GODDESS_TRAINING_LEVEL: "女神等级未达到技能升级要求",
-        GODDESS_TRAINING_MAX: "已达到培养上限",
-        GODDESS_COST_INSUFFICIENT: "金币或培养材料不足",
-        GODDESS_VERSION_CHANGED: "培养状态已更新，请核对消耗后重试",
-    });
+    private static readonly trainingMessageKeys: Readonly<Record<string, string>> = {
+        GODDESS_NOT_UNLOCKED: "goddess.errorLocked",
+        GODDESS_TRAINING_VIP: "goddess.errorVip",
+        GODDESS_TRAINING_LEVEL: "goddess.errorLevel",
+        GODDESS_TRAINING_MAX: "goddess.errorMax",
+        GODDESS_COST_INSUFFICIENT: "goddess.errorCost",
+        GODDESS_VERSION_CHANGED: "goddess.errorVersion",
+    };
     /** 应用注入的认证通道，退出应用时解除。 */
     private operations: AccountOperations | null = null;
     /** 读与培养使用同一通道，培养期间到达的查询延后处理。 */
@@ -84,7 +85,7 @@ export class GoddessController extends BaseController {
                 GoddessModel.instance.update(name === Protocol.GODDESS_INFO
                     ? payload as GoddessState : (payload as GoddessTrainingReceipt).state);
                 if (name === Protocol.GODDESS_TRAIN) {
-                    GlobalUI.instance.toast("女神培养成功");
+                    GlobalUI.instance.toast(GlobalI18n.instance.t("goddess.trainSuccess"));
                 }
                 this.finish();
                 break;
@@ -149,6 +150,7 @@ export class GoddessController extends BaseController {
             this.refreshPending = true;
         }
         this.finish();
-        GlobalUI.instance.toast(GoddessController.trainingMessages[code] ?? GlobalErrorUtils.messageOf(error));
+        const key = GoddessController.trainingMessageKeys[code];
+        GlobalUI.instance.toast(key ? GlobalI18n.instance.t(key) : GlobalErrorUtils.messageOf(error));
     }
 }

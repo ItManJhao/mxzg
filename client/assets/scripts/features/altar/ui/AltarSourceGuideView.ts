@@ -1,5 +1,6 @@
 /** 祭坛货币获取途径窗。展示统一背包余额，前往动作沿父页链返回祭坛遣散页签。 */
 import { _decorator, Button, Label, UITransform } from "cc";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
@@ -34,11 +35,12 @@ export class AltarSourceGuideView extends BaseView<AltarSourceGuideArgs> {
             args?.onNavigate();
         });
         this.onEvent(AltarEvent.Updated, this.render);
+        this.ownListener(GlobalI18n.instance.subscribe(() => this.render()));
         this.render();
     }
 
     /** 货币数量只从当前角色资产读取。 */
     private render(): void {
-        this._balance.string = "持有：" + AltarController.instance.balance(this.args!.itemId);
+        this._balance.string = GlobalI18n.instance.t("altar.owned", AltarController.instance.balance(this.args!.itemId));
     }
 }

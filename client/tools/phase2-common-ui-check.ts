@@ -1,6 +1,7 @@
 /** 检查公共组件的显示状态、复用及 Creator 销毁顺序。 */
 import { strict as assert } from "node:assert";
 import { Button, Color, Label, Node, Sprite } from "cc";
+import { BagItemView } from "../assets/scripts/features/bag/ui/BagItemView";
 import { BagItemCatalog } from "../assets/scripts/features/bag/utils/BagItemCatalog";
 import { CommonDialogShell } from "../assets/scripts/features/common/ui/CommonDialogShell";
 import { CurrencyBar } from "../assets/scripts/features/common/ui/CurrencyBar";
@@ -12,6 +13,8 @@ import { GlobalRes } from "../assets/scripts/kernel/framework/assets/GlobalRes";
 import { CountdownLabel } from "../assets/scripts/kernel/framework/ui/CountdownLabel";
 import { I18nSprite } from "../assets/scripts/kernel/framework/ui/I18nSprite";
 import { I18nText } from "../assets/scripts/kernel/framework/ui/I18nText";
+import { SuperContent } from "../assets/scripts/kernel/framework/ui/SuperContent";
+import { SuperScroll } from "../assets/scripts/kernel/framework/ui/SuperScroll";
 import { UIButton } from "../assets/scripts/kernel/framework/ui/UIButton";
 import { UIStateSwitch } from "../assets/scripts/kernel/framework/ui/UIStateSwitch";
 
@@ -190,10 +193,63 @@ try {
     BagItemCatalog.face = originalFace;
 }
 
+/** 特型奖励条使用预制固定格和已有虚拟列表，关闭时清除旧选择。 */
+function checkAuthoredRewardStrips(): void {
+    const fixedSlots = [new Node("RebornRefund"), new Node("LeftoverShard")];
+    const fixed = Object.assign(new RewardStrip(), { node: new Node("FixedRewards"), fixedSlots });
+    Object.defineProperty(fixed, "enabledInHierarchy", { value: true });
+    const paints: string[] = [];
+    fixed["onEnable"]();
+    const first = { itemId: 1, quantity: 5 };
+    const second = { itemId: 2, quantity: 10 };
+    fixed.configure([first, second], undefined, (node, row) => {
+        paints.push(node.name + ":" + (row?.quantity ?? "-"));
+    });
+    fixed.clear();
+    assert.deepEqual(paints, ["RebornRefund:5", "LeftoverShard:10", "RebornRefund:-", "LeftoverShard:-"]);
+    assert.deepEqual(fixedSlots.map(node => node.active), [false, false]);
+    fixed["onDestroy"]();
+    assert.equal(fixedSlots.every(node => node.isValid), true, "固定格归预制体节点树");
+
+    const content = new Node("VirtualRewardsContent");
+    const scroll = Object.assign(new SuperScroll(), { content });
+    const cell = new Node("RecycledReward");
+    cell.addComponent(BagItemView).show = () => undefined;
+    const data: number[][] = [];
+    Object.defineProperty(scroll, "list", { get: () => ({
+        setData(rows: readonly { quantity: number }[], paint: (node: Node, row: { quantity: number }) => void) {
+            data.push(rows.map(row => row.quantity));
+            for (const row of rows) {
+                paint(cell, row);
+            }
+        },
+        clear() {
+            data.push([]);
+        },
+    }) });
+    const virtual = Object.assign(new RewardStrip(), { node: new Node("VirtualRewards"), scroll });
+    Object.defineProperty(virtual, "enabledInHierarchy", { value: true });
+    const selected: number[] = [];
+    virtual["onEnable"]();
+    virtual.configure([first], row => selected.push(row.quantity), (_node, row) => paints.push("virtual:" + row?.quantity));
+    content.emit(SuperContent.SELECT_ITEM, first);
+    virtual.configure([second], row => selected.push(row.quantity), (_node, row) => paints.push("virtual:" + row?.quantity));
+    content.emit(SuperContent.SELECT_ITEM, second);
+    virtual.clear();
+    virtual["onDisable"]();
+    content.emit(SuperContent.SELECT_ITEM, first);
+    assert.deepEqual(data, [[5], [10], []]);
+    assert.deepEqual(paints.slice(-2), ["virtual:5", "virtual:10"]);
+    assert.deepEqual(selected, [5, 10]);
+    content.destroy();
+    assert.doesNotThrow(() => virtual["onDestroy"]());
+}
+
 async function checkDestruction(): Promise<void> {
+    checkAuthoredRewardStrips();
     checkLateCleanup();
     await checkInterruptedSpriteFallback();
-    console.log("Phase 2 common UI: price states, compact numbers, child-first destruction and cancelled sprite fallback");
+    console.log("Phase 2 common UI: price states, fixed and virtual reward slots, compact numbers, child-first destruction and cancelled sprite fallback");
 }
 
 void checkDestruction().catch(error => {

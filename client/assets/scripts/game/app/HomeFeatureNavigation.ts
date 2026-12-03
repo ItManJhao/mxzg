@@ -220,6 +220,8 @@ export class HomeFeatureNavigation {
         } else if (id === "rainbow") {
             args = { account: this.host.account, backToHall: () => this.open("dungeon"),
                 openArena: () => this.open("arena") };
+        } else if (id === "main_shop") {
+            args = this.host.account;
         } else if (id === "main_black_market") {
             args = { account: this.host.account, backToCity: () => this.open("city") };
         } else if (id === "smith") {

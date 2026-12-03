@@ -4,10 +4,11 @@ import { _decorator, Button, Label, Slider, Sprite, UITransform } from "cc";
 import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
 import { type EventPayloads } from "../../../kernel/framework/GlobalEvent";
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
-import { GlobalUiUtils } from "../../../kernel/framework/ui/GlobalUiUtils";
+import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
 import type { AccountModel } from "../../account/AccountModel";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { BagEvent } from "../../bag/utils/BagEvent";
@@ -88,7 +89,7 @@ export class MarketBuyView extends BaseView<MarketBuyArgs> {
         this.quantity = 1;
         const face = BagItemCatalog.face(args.offer.itemId, args.offer.quantity);
         this._nameLabel!.string = `${face.title} ×${args.offer.quantity}`;
-        this._unitCostLabel!.string = GlobalUiUtils.formatAmount(args.offer.costQuantity);
+        this._unitCostLabel!.string = LocalizedNumberUtils.formatCompact(args.offer.costQuantity);
         const currency = GameAssetPathUtils.item(args.offer.costItemId);
         GlobalRes.setSprite(this._icon!.node, [face.icon, face.fallback]);
         GlobalRes.setSprite(this._frame!.node, face.frame);
@@ -144,8 +145,9 @@ export class MarketBuyView extends BaseView<MarketBuyArgs> {
         this._slider!.enabled = this.maximum > 1;
         this._sliderFill!.fillRange = fraction;
         this._quantityLabel!.string = String(this.quantity);
-        this._costLabel!.string = GlobalUiUtils.formatAmount(this.quantity * current.costQuantity);
-        this._limitLabel!.string = current.purchaseLimit ? `已购 ${current.purchased}/${current.purchaseLimit}` : "";
+        this._costLabel!.string = LocalizedNumberUtils.formatCompact(this.quantity * current.costQuantity);
+        this._limitLabel!.string = current.purchaseLimit
+            ? GlobalI18n.instance.t("shop.quantity.bought", current.purchased, current.purchaseLimit) : "";
         this._minusButton!.interactable = this.quantity > 1;
         this._plusButton!.interactable = this.quantity < this.maximum;
         this._maxButton!.interactable = this.quantity < this.maximum;

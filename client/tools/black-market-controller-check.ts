@@ -1,6 +1,8 @@
 /** 黑市客户端回归。通过真实 Controller、Model 和协议路由模拟切页、换号和购买断线重试。 */
 import { strict as assert } from "node:assert";
 import { webcrypto } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { Button, Label, Node, Slider, Sprite, UITransform } from "cc";
 import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
 import { AccountModel } from "../assets/scripts/features/account/AccountModel";
 import type { AccountOperations } from "../assets/scripts/features/account/AccountOperations";
@@ -14,6 +16,17 @@ import {
 import type { GameFrame } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
 import { SocketFailure } from "../assets/scripts/kernel/network/GlobalSocket";
 import { Protocol } from "../assets/scripts/game/protocol/Protocol";
+import { MainSocketOptionsUtils } from "../assets/scripts/game/app/MainSocketOptionsUtils";
+import { GlobalI18n } from "../assets/scripts/kernel/config/GlobalI18n";
+import { UIButton } from "../assets/scripts/kernel/framework/ui/UIButton";
+import { UIStateSwitch } from "../assets/scripts/kernel/framework/ui/UIStateSwitch";
+import { PriceButton } from "../assets/scripts/features/common/ui/PriceButton";
+import { GlobalRes } from "../assets/scripts/kernel/framework/assets/GlobalRes";
+import { MarketBuyView } from "../assets/scripts/features/market/ui/MarketBuyView";
+import { MarketItemCell } from "../assets/scripts/features/market/ui/MarketItemCell";
+import { ProjectConfigStore } from "../assets/scripts/game/config/ProjectConfigStore";
+import { destructComponent } from "./CocosDestroyFixture";
+import { installUiLocale } from "./LocalizedUiFixture";
 
 /** 测试认证通道中等待交付的请求。 */
 interface Pending {
@@ -157,6 +170,62 @@ function checkPurchaseRecovery(fixture: Fixture, messages: readonly string[]): v
     fixture.checkEmpty();
 }
 
+/** 读取真实价签的紧凑状态，确认一次点击、禁用与换绑后的行为。 */
+async function checkShelfPresentation(): Promise<void> {
+    for (const [module, file] of [["market", "MarketItemCell"], ["blackmarket", "BlackMarketItemCell"]]) {
+        const rows = JSON.parse(readFileSync(`client/assets/bundles/module/${module}/prefabs/${file}.prefab`, "utf8"));
+        const serialized = rows.find(row => row.currencyAmount && row.doneTranslation && row.stateSwitch);
+        assert.ok(serialized, file + " 绑定公共价签");
+        const buttonHost = rows[serialized.node.__id__];
+        const native = buttonHost._components.map(ref => rows[ref.__id__]).find(row => row.__type__ === "cc.Button");
+        assert.deepEqual(native.clickEvents, [], file + " 无并行原生点击入口");
+        const node = new Node("Price");
+        node.addComponent(Button);
+        const button = node.addComponent(UIButton);
+        button.grayTargets = [node.addComponent(Sprite)];
+        button.playSound = false;
+        button["onLoad"]();
+        button["onEnable"]();
+        const display = node.addComponent(UIStateSwitch);
+        const binding = rows[serialized.stateSwitch.__id__];
+        display.configure(binding.states.map(({ state, nodes }) => ({
+            state, nodes: nodes.map(ref => new Node(rows[ref.__id__]._name)),
+        })), "currency");
+        const price = new PriceButton();
+        const amount = new Node("Amount").addComponent(Label);
+        const sold = new Node("Sold out").addComponent(Label);
+        Object.assign(price, { node, button, stateSwitch: display, currencyAmount: amount, doneLabel: sold });
+        price["onLoad"]();
+        price["onEnable"]();
+        const clicks: string[] = [];
+        price.configure({ kind: "currency", itemId: 900002, amount: 123, affordable: true }, () => clicks.push("first"));
+        node.emit(Button.EventType.CLICK);
+        node.emit(Button.EventType.CLICK);
+        assert.deepEqual(clicks, ["first"], "重复点击没有第二个入口");
+        const usual = amount.color;
+        price.configure({ kind: "currency", itemId: 900002, amount: 950, affordable: false, disabled: true }, () => clicks.push("busy"));
+        assert.notDeepEqual(amount.color, usual, "余额不足的报价以不足颜色呈现");
+        node.emit(Button.EventType.CLICK);
+        for (const [locale, expected] of [["zh-Hans", "售罄"], ["zh-Hant", "售罄"], ["en", "Sold out"], ["ja", "売り切れ"]]) {
+            await installUiLocale(locale);
+            price.configure({ kind: "done", textKey: "shop.soldOut" }, () => clicks.push("done"));
+            assert.equal(sold.string, expected);
+            assert.equal(display.currentState, "done");
+            assert.ok(GlobalI18n.instance.text("shop.quantity.bought"));
+            if (locale === "en") {
+                assert.equal(MainSocketOptionsUtils.formatFailure("BLACK_MARKET_INSUFFICIENT"), "Not enough currency.");
+            }
+        }
+        node.emit(Button.EventType.CLICK);
+        assert.deepEqual(clicks, ["first"]);
+        price.configure({ kind: "currency", itemId: 900002, amount: 100, affordable: true });
+        assert.deepEqual(amount.color, usual);
+        assert.equal(display.currentState, "currency");
+        destructComponent(button);
+        destructComponent(price);
+    }
+}
+
 if (!globalThis.crypto) {
     Object.defineProperty(globalThis, "crypto", { configurable: true, value: webcrypto });
 }
@@ -172,3 +241,83 @@ try {
     fixture.controller.dispose();
     GlobalUI.instance.toast = originalToast;
 }
+
+/** 同一份报价在货位、确认页单价与合计均使用当前语言，而且订单仍使用原次数。 */
+async function checkMarketAmounts(): Promise<void> {
+    for (const [file, captions] of [
+        ["MarketBuyView", ["ItemNameLabel", "QuantityLabel", "LimitLabel", "TotalCostLabel"]],
+        ["MarketView", ["RefreshLabel"]],
+    ] as const) {
+        const rows = JSON.parse(readFileSync(`client/assets/bundles/module/market/prefabs/${file}.prefab`, "utf8"));
+        for (const caption of captions) {
+            const label = rows.find(row => row.__type__ === "cc.Label" && rows[row.node.__id__]._name === caption);
+            assert(label._color.r >= 240 && label._color.g >= 220 && label._color.b >= 180);
+            assert(label._enableOutline && label._outlineWidth >= 2 && label._outlineColor.r < 80,
+                caption + " 在深色版面上使用高对比度文字");
+        }
+    }
+    const sprite = () => new Node("icon").addComponent(Sprite);
+    const label = () => new Node("amount").addComponent(Label);
+    const button = () => new Node("button").addComponent(Button);
+    const setSprite = GlobalRes.setSprite;
+    const config = ProjectConfigStore.instance;
+    const getConfig = config.getConfig;
+    GlobalRes.setSprite = () => {};
+    config.getConfig = () => undefined;
+    try {
+        for (const [locale, unit, total] of [
+            ["zh-Hans", "10万", "70万"], ["zh-Hant", "10萬", "70萬"],
+            ["en", "100K", "700K"], ["ja", "10万", "70万"],
+        ]) {
+            await installUiLocale(locale);
+            const offer = { ...shelf(30).offers[0], costQuantity: 100_000, purchaseLimit: 0 };
+            const purchase = new MarketBuyView();
+            const xform = new Node("Quote").addComponent(UITransform);
+            xform.setContentSize(500, 480);
+            const unitCost = label(), totalCost = label();
+            const plus = button(), max = button(), confirm = button();
+            Object.assign(purchase, { node: xform.node, _panel: xform, _nameLabel: label(), _quantityLabel: label(),
+                _icon: sprite(), _frame: sprite(), _unitCostIcon: sprite(), _costIcon: sprite(), _sliderFill: sprite(),
+                _unitCostLabel: unitCost, _costLabel: totalCost, _limitLabel: label(),
+                _slider: new Node("slider").addComponent(Slider),
+                _closeButton: button(), _cancelButton: button(), _minusButton: button(),
+                _confirmButton: confirm, _plusButton: plus, _maxButton: max });
+            const bought: number[] = [];
+            purchase.runOpen({ offer, refreshOn: [], read: () => ({ offer, maximum: 7, busy: false }),
+                buy: quantity => bought.push(quantity) });
+            assert.equal(unitCost.string, unit, "确认页高额单价");
+            max.node.emit(Button.EventType.CLICK);
+            assert.equal(totalCost.string, total, "更改实际购买次数重新计算本地化总价");
+            confirm.node.emit(Button.EventType.CLICK);
+            assert.deepEqual(bought, [7], "缩写只影响显示，提交仍用原数量");
+            purchase.runDispose();
+
+            const priceHost = button();
+            const discount = label();
+            discount.node.parent = new Node("ribbon");
+            const legacy = label();
+            const cell = new MarketItemCell();
+            Object.assign(cell, { _itemIcon: sprite(), _qualityFrame: sprite(), _currencyIcon: sprite(),
+                _quantityLabel: label(), _priceLabel: legacy, _discountLabel: discount, _soldOut: new Node("sold"),
+                _buyButton: priceHost });
+            cell.render({ ...offer, costQuantity: 750_000 }, false, () => {}, () => {});
+            const price = locale === "en" ? "750K" : locale === "zh-Hant" ? "75萬" : "75万";
+            assert.equal(legacy.string, price);
+            class CompactFixture extends PriceButton {
+                protected onLoad(): void {}
+            }
+            const compact = priceHost.node.addComponent(CompactFixture);
+            let quoteLabel = "";
+            compact.configure = data => {
+                if (data.kind === "currency") quoteLabel = data.amountText ?? "";
+            };
+            cell.render({ ...offer, costQuantity: 750_000 }, false, () => {}, () => {});
+            assert.equal(quoteLabel, price, "实际紧凑价签获得同样的语种金额");
+        }
+    } finally {
+        GlobalRes.setSprite = setSprite;
+        config.getConfig = getConfig;
+    }
+}
+
+void checkShelfPresentation().then(checkMarketAmounts).catch(error => { console.error(error); process.exitCode = 1; });

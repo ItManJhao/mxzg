@@ -50,6 +50,12 @@
       },
       {
         "__id__": 56
+      },
+      {
+        "__id__": 57
+      },
+      {
+        "__id__": 58
       }
     ],
     "_prefab": {
@@ -929,6 +935,9 @@
       },
       {
         "__id__": 42
+      },
+      {
+        "__id__": 59
       }
     ],
     "_prefab": {
@@ -1370,20 +1379,110 @@
     "_stars": {
       "__id__": 24
     },
-    "_selected": {
-      "__id__": 31
-    },
-    "_locked": {
-      "__id__": 43
-    },
-    "_occupied": {
-      "__id__": 49
-    },
     "node": {
       "__id__": 1
     },
     "__prefab": {
       "__id__": 55
+    },
+    "_appearance": {
+      "__id__": 57
     }
+  },
+  {
+    "__type__": "21d6dYoXohP5qvxJ7TfjAwp",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 1
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 60
+    },
+    "states": [
+      {
+        "__type__": "UIStateItem",
+        "state": "normal",
+        "nodes": []
+      },
+      {
+        "__type__": "UIStateItem",
+        "state": "selected",
+        "nodes": [
+          {
+            "__id__": 31
+          }
+        ]
+      },
+      {
+        "__type__": "UIStateItem",
+        "state": "locked",
+        "nodes": [
+          {
+            "__id__": 43
+          }
+        ]
+      },
+      {
+        "__type__": "UIStateItem",
+        "state": "occupied",
+        "nodes": [
+          {
+            "__id__": 49
+          }
+        ]
+      }
+    ],
+    "initialState": "normal",
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 1
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 61
+    },
+    "throttleMs": 0,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 37
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 62
+    },
+    "langKey": "",
+    "shrink": false,
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "fa161973-4c0e-410c-b39a-881d1e4e60f0"
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "3f52d4f1-40fb-4a11-809f-a516c648fdab"
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "8fa6b28e-393e-400e-a7aa-6acb01a767e7"
   }
 ]

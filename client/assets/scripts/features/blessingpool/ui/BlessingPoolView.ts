@@ -2,13 +2,17 @@
  * 许愿所双池转盘。盘口和余额读取权威模型，界面只负责池型选择、转动及结算展示。
  * 本页关闭时停止表现并归还尚未显示的回执，已发送的抽奖继续由控制器完成。
  */
+import { PriceButton } from "../../common/ui/PriceButton";
+import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
+import { UITabGroup } from "../../../kernel/framework/ui/UITabGroup";
+import { CountdownLabel } from "../../../kernel/framework/ui/CountdownLabel";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type {
     BlessingDrawReceipt, BlessingLuckyRewardData, BlessingPoolState, BlessingPoolType, BlessingSlotData,
 } from "../data/BlessingPoolData";
 import { _decorator, AudioSource, Button, Color, Label, Node, Sprite, SpriteFrame, Tween, UITransform, tween } from "cc";
 import { AudioPreferences } from "../../../game/config/AudioPreferences";
 import { GlobalClock } from "../../../kernel/core/GlobalClock";
-import { GlobalTimeUtils } from "../../../kernel/core/GlobalTimeUtils";
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
@@ -35,12 +39,7 @@ const SELECTED_TAB = new Color(255, 248, 225);
 const IDLE_TAB = new Color(199, 216, 236);
 const EFFECT_FPS = 12;
 
-const RULES = [
-    "1. 常规祈福池在冒险等级达到10级时开放，高级祈福池在30级时开放。",
-    "2. 每次祈福消耗对应祈福币，获得幸运值和四叶草。常规十连在女神VIP3时开放，消耗8枚祈福币。",
-    "3. 每日0点自动更换奖池。免费刷新每3小时可用一次，冷却期间可消耗30钻石刷新。上锁奖品每盘只能获得一次。",
-    "4. 两个奖池分别累计幸运值并领取对应奖励。领完5档后扣除1000幸运值，剩余幸运值保留至下一轮。",
-].join("\n\n");
+const DIAMOND_ITEM = 900002;
 
 @UIRegistry.view({
     id: "blessing-pool",
@@ -53,8 +52,7 @@ const RULES = [
 export class BlessingPoolView extends BaseView<void> {
     @property(UITransform) panel: UITransform | null = null;
     @property(UITransform) backdrop: UITransform | null = null;
-    @property(Node) normalWheel: Node | null = null;
-    @property(Node) advancedWheel: Node | null = null;
+    @property(UIStateSwitch) wheels: UIStateSwitch | null = null;
     @property(Node) pointer: Node | null = null;
     @property([Node]) slots: Node[] = [];
     @property([Node]) hits: Node[] = [];
@@ -72,19 +70,18 @@ export class BlessingPoolView extends BaseView<void> {
     @property(Label) luckyAmount: Label | null = null;
     @property(Button) normalTab: Button | null = null;
     @property(Button) advancedTab: Button | null = null;
-    @property([Node]) selectedTabs: Node[] = [];
+    @property(UITabGroup) poolTabs: UITabGroup | null = null;
     @property([Label]) tabLabels: Label[] = [];
     @property([Node]) tabDots: Node[] = [];
     @property([Node]) normalCoins: Node[] = [];
     @property([Node]) advancedCoins: Node[] = [];
     @property(Label) balance: Label | null = null;
-    @property(Label) tenCost: Label | null = null;
     @property(Label) tenVip: Label | null = null;
-    @property(Button) refreshButton: Button | null = null;
-    @property(Label) refreshLabel: Label | null = null;
+    @property(PriceButton) refreshButton: PriceButton | null = null;
     @property(Label) refreshCountdown: Label | null = null;
-    @property(Button) drawOne: Button | null = null;
-    @property(Button) drawTen: Button | null = null;
+    @property(CountdownLabel) freeRefreshClock: CountdownLabel | null = null;
+    @property(PriceButton) drawOne: PriceButton | null = null;
+    @property(PriceButton) drawTen: PriceButton | null = null;
     @property(Button) shopButton: Button | null = null;
     @property(Button) rulesButton: Button | null = null;
     @property(Button) backButton: Button | null = null;
@@ -101,6 +98,7 @@ export class BlessingPoolView extends BaseView<void> {
     /** 保留画面实际所见的盘面，直到转盘高亮服务端指定位置。 */
     private displayed: BlessingPoolState | undefined;
     private activeDraw: BlessingDrawReceipt | null = null;
+    private opened = false;
     private orbSeconds = 0;
     private burstSeconds = -1;
 
@@ -111,6 +109,7 @@ export class BlessingPoolView extends BaseView<void> {
 
     /** 绑定静态按钮和显示期订阅，首帧读取角色已有状态。 */
     public onOpen(): void {
+        this.opened = true;
         this.poolType = BLESSING_NORMAL_POOL;
         this.displayed = undefined;
         this.orbSeconds = 0;
@@ -121,22 +120,30 @@ export class BlessingPoolView extends BaseView<void> {
             this.onClick(item.button!, () => this.describe(this.displayed?.slots.find(row => row.slotIndex === index + 1)));
         });
         this.milestones.forEach((button, index) => this.onClick(button, () => this.selectMilestone(index)));
-        this.onClick(this.normalTab!, () => this.selectPool(BLESSING_NORMAL_POOL));
-        this.onClick(this.advancedTab!, () => this.selectPool(BLESSING_ADVANCED_POOL));
-        this.onClick(this.refreshButton!, this.refreshPool);
-        this.onClick(this.drawOne!, () => this.draw(this.poolType, 1));
-        this.onClick(this.drawTen!, () => this.draw(this.poolType, 10));
+        const tabs = this.poolTabs!;
+        tabs.select("normal", false);
+        tabs.onLockedClick = this.showAdvancedLock;
+        this.ownListener(tabs.onChange(key => this.selectPool(key === "normal" ? BLESSING_NORMAL_POOL : BLESSING_ADVANCED_POOL)));
+        this.ownListener(() => {
+            if (tabs.isValid) {
+                tabs.onLockedClick = undefined;
+            }
+        });
         this.onClick(this.backButton!, this.close);
         this.onClick(this.shopButton!, () => {
             void GlobalUI.instance.openChild(this, BlessingShopView).catch(() => { /* 框架已反馈打开失败。 */ });
         });
         this.onClick(this.rulesButton!, () => {
-            void GlobalUI.instance.openChild(this, RulesView, { title: "祈福池规则", message: RULES })
+            const i18n = GlobalI18n.instance;
+            void GlobalUI.instance.openChild(this, RulesView, {
+                title: i18n.t("blessing.rulesTitle"), message: i18n.t("blessing.rules"),
+            })
                 .catch(() => { /* 框架已反馈打开失败。 */ });
         });
         this.onEvent(BlessingPoolEvent.Drawn, this.spin);
         this.onEvent(BlessingPoolEvent.Updated, this.render);
-        this.onEvent(BagEvent.BagUpdate, this.renderBalance);
+        this.onEvent(BagEvent.BagUpdate, this.renderPrices);
+        this.ownListener(GlobalI18n.instance.subscribe(() => this.tick()));
         const backdrop = this.backdrop!;
         const width = backdrop.width;
         const height = backdrop.height;
@@ -153,7 +160,9 @@ export class BlessingPoolView extends BaseView<void> {
 
     /** 释放页面动画、音源、计时与未揭晓的抽奖回执。 */
     public onClose(): void {
+        this.opened = false;
         this.unschedule(this.tick);
+        this.freeRefreshClock?.stop();
         Tween.stopAllByTarget(this.pointer!);
         this.hits.forEach(hit => { hit.active = false; });
         this.fortuneTeller!.active = false;
@@ -171,6 +180,9 @@ export class BlessingPoolView extends BaseView<void> {
 
     /** 仅控制表现。5度每秒待机自转，水晶球与停轮光效沿原图帧序播放。 */
     protected update(dt: number): void {
+        if (!this.opened) {
+            return;
+        }
         if (!this.activeDraw) {
             this.pointer!.angle = (this.pointer!.angle - 5 * dt) % 360;
         }
@@ -188,29 +200,27 @@ export class BlessingPoolView extends BaseView<void> {
         }
     }
 
-    /** 切换同一页面的池型，未开放高级时保留当前盘面。 */
+    /** 切换同一页面的已解锁池型。 */
     private selectPool(poolType: BlessingPoolType): void {
-        if (poolType === BLESSING_ADVANCED_POOL && BlessingPoolController.instance.roleLevel < BLESSING_ADVANCED_LEVEL) {
-            GlobalUI.instance.toast("冒险等级达到30级开放高级祈福池");
-            return;
-        }
         this.poolType = poolType;
         this.render();
     }
 
+    /** 等级不足时保留当前盘面，并反馈高级池条件。 */
+    private readonly showAdvancedLock = (): void => {
+        GlobalUI.instance.toast(GlobalI18n.instance.t("blessing.advancedLock", BLESSING_ADVANCED_LEVEL));
+    };
+
     /** 刷新静态格位及里程碑，转动期间保留用户抽奖时可见的盘面。 */
     private render(): void {
         const normal = this.poolType === BLESSING_NORMAL_POOL;
-        this.normalWheel!.active = normal;
-        this.advancedWheel!.active = !normal;
-        this.selectedTabs[0].active = normal;
-        this.selectedTabs[1].active = !normal;
+        this.wheels!.setState(normal ? "normal" : "advanced");
         this.tabLabels[0].color = normal ? SELECTED_TAB : IDLE_TAB;
         this.tabLabels[1].color = normal ? IDLE_TAB : SELECTED_TAB;
         this.normalCoins.forEach(icon => { icon.active = normal; });
         this.advancedCoins.forEach(icon => { icon.active = !normal; });
-        this.tenCost!.string = normal ? "8" : "10";
         const controller = BlessingPoolController.instance;
+        this.poolTabs!.setLocked("advanced", controller.roleLevel < BLESSING_ADVANCED_LEVEL);
         this.tenVip!.node.active = normal && controller.vipLevel < BLESSING_NORMAL_TEN_VIP;
         const state = BlessingPoolModel.instance.pool(this.poolType);
         const canInteract = !controller.busy && !this.activeDraw;
@@ -238,14 +248,11 @@ export class BlessingPoolView extends BaseView<void> {
             this.renderMilestone(index, state, state?.luckyRewards[index]);
             button.interactable = !!state && canInteract;
         });
-        this.drawOne!.interactable = !!state && canInteract;
-        this.drawTen!.interactable = this.drawOne!.interactable;
         this.normalTab!.interactable = canInteract;
         this.advancedTab!.interactable = this.normalTab!.interactable;
         this.shopButton!.interactable = canInteract;
         this.rulesButton!.interactable = canInteract;
-        this.renderBalance();
-        this.tick();
+        this.renderPrices();
     }
 
     /** 根据真实达标与已领状态渲染可领原图、红点、勾选以及奖励图标。 */
@@ -267,21 +274,42 @@ export class BlessingPoolView extends BaseView<void> {
             : (this.poolType === BLESSING_NORMAL_POOL ? this.normalMilestoneFrame : this.advancedMilestoneFrame);
     }
 
-    /** 显示所属池的实际币余额。 */
-    private renderBalance(): void {
-        const itemId = this.poolType === BLESSING_NORMAL_POOL ? BLESSING_NORMAL_COIN : BLESSING_ADVANCED_COIN;
-        this.balance!.string = String(BlessingPoolController.instance.balance(itemId));
+    /** 按池型显示真实代币、单抽和十连报价，控制器继续判定抽奖资格。 */
+    private renderPrices(): void {
+        const controller = BlessingPoolController.instance;
+        const normal = this.poolType === BLESSING_NORMAL_POOL;
+        const itemId = normal ? BLESSING_NORMAL_COIN : BLESSING_ADVANCED_COIN;
+        const balance = controller.balance(itemId);
+        this.balance!.string = String(balance);
+        const disabled = !BlessingPoolModel.instance.pool(this.poolType) || controller.busy || !!this.activeDraw;
+        const tenAmount = normal ? 8 : 10;
+        this.drawOne!.configure({ kind: "currency", itemId, amount: 1, affordable: balance >= 1, disabled },
+            () => this.draw(this.poolType, 1));
+        this.drawTen!.configure({ kind: "currency", itemId, amount: tenAmount, affordable: balance >= tenAmount, disabled },
+            () => this.draw(this.poolType, 10));
+        this.tick();
     }
 
     /** 用同步服务端时钟更新免费刷新按钮与两个开放池的红点。 */
     private tick(): void {
         const now = GlobalClock.instance.nowSeconds();
         const remaining = this.secondsUntilFree(now);
-        this.refreshButton!.interactable = remaining !== null && !BlessingPoolController.instance.busy && !this.activeDraw;
-        this.refreshLabel!.string = remaining === null ? "刷新"
-            : remaining === 0 ? "免费刷新" : `刷新 ${BLESSING_REFRESH_DIAMONDS} 钻`;
-        this.refreshCountdown!.string = remaining === null ? "--:--:--"
-            : remaining ? GlobalTimeUtils.formatHoursMinutesSeconds(remaining) : "";
+        const disabled = BlessingPoolController.instance.busy || !!this.activeDraw;
+        if (remaining !== null && remaining > 0) {
+            const target = BlessingPoolModel.instance.pool(this.poolType)!.nextFreeAt;
+            this.freeRefreshClock!.startUntil(target);
+            const cost = BLESSING_REFRESH_DIAMONDS;
+            this.refreshButton!.configure({ kind: "currency", itemId: DIAMOND_ITEM, amount: cost, disabled,
+                affordable: BlessingPoolController.instance.diamonds >= cost,
+                amountText: GlobalI18n.instance.t("blessing.paidRefresh", cost),
+            }, this.refreshPool);
+        } else {
+            this.freeRefreshClock!.stop();
+            this.refreshCountdown!.string = remaining === null ? "--:--:--" : "";
+            this.refreshButton!.configure({ kind: "free", textKey: remaining === null ? "blessing.refresh" : "blessing.freeRefresh",
+                disabled: remaining === null || disabled,
+            }, this.refreshPool);
+        }
         const normal = BlessingPoolModel.instance.pool(BLESSING_NORMAL_POOL);
         const advanced = BlessingPoolModel.instance.pool(BLESSING_ADVANCED_POOL);
         [normal, advanced].forEach((pool, index) => {
@@ -292,11 +320,11 @@ export class BlessingPoolView extends BaseView<void> {
     }
 
     /** 使用同一服务器时间判断报价，失去时间基准时等重新同步再提交。 */
-    private refreshPool(): void {
+    private readonly refreshPool = (): void => {
         if (this.secondsUntilFree(GlobalClock.instance.nowSeconds()) !== null) {
             BlessingPoolController.instance.refreshPool(this.poolType);
         }
-    }
+    };
 
     /** 已知立即可用返回0，冷却中返回剩余秒数，未知报价返回null。 */
     private secondsUntilFree(now: number | null): number | null {
@@ -360,6 +388,9 @@ export class BlessingPoolView extends BaseView<void> {
 
     /** 停靠后先揭晓命中格，再交付实际到账的结算窗口。 */
     private highlight(receipt: BlessingDrawReceipt): void {
+        if (!this.opened || this.activeDraw !== receipt) {
+            return;
+        }
         const hit = this.hits[receipt.firstHitSlot - 1];
         this.pointer!.angle = (this.pointer!.angle % 360 + 360) % 360;
         this.runAudio!.stop();
@@ -371,8 +402,10 @@ export class BlessingPoolView extends BaseView<void> {
         tween(this.pointer!)
             .delay(1)
             .call(() => {
-                hit.active = false;
-                void this.openResult(receipt);
+                if (this.opened && this.activeDraw === receipt) {
+                    hit.active = false;
+                    void this.openResult(receipt);
+                }
             })
             .start();
     }
@@ -383,13 +416,13 @@ export class BlessingPoolView extends BaseView<void> {
         try {
             await GlobalUI.instance.openChild(this, BlessingRewardView, {
                 notice: receipt.rewardNotice,
-                repeat: () => this.draw(receipt.pool.poolType, receipt.drawCount),
+                repeat: () => this.opened && this.draw(receipt.pool.poolType, receipt.drawCount),
             });
             controller.finishDraw(receipt.rewardNotice);
         } catch {
             controller.dismissDraw(receipt.rewardNotice);
         } finally {
-            if (this.activeDraw === receipt) {
+            if (this.opened && this.activeDraw === receipt) {
                 this.activeDraw = null;
                 this.render();
             }

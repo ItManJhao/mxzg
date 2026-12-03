@@ -7,10 +7,12 @@ import { GlobalConfig } from "../../../game/config/GlobalConfig";
 import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
 import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
 import { GlobalClock } from "../../../kernel/core/GlobalClock";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { SuperContent } from "../../../kernel/framework/ui/SuperContent";
 import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UITabGroup } from "../../../kernel/framework/ui/UITabGroup";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
@@ -23,6 +25,7 @@ import { MarketBuyView } from "../../market/ui/MarketBuyView";
 import { BlackMarketController } from "../BlackMarketController";
 import { BlackMarketModel } from "../BlackMarketModel";
 import {
+    BLACK_MARKET_NAME_KEYS,
     BLACK_MARKET_STALL,
     type BlackMarketOffer,
     type BlackMarketState,
@@ -71,10 +74,8 @@ export class BlackMarketView extends BaseView<BlackMarketOpenArgs> {
     @property(SuperScroll) private _prophetShelf: SuperScroll | null = null;
     /** 先知元素栏，选择其他页签时隐藏。 */
     @property(Node) private _elements: Node | null = null;
-    /** 从全部、火、水、风、光、暗排列的六个筛选按钮。 */
-    @property([Button]) private _elementButtons: Button[] = [];
-    /** 与元素按钮一一对应的高亮节点。 */
-    @property([Node]) private _elementSelections: Node[] = [];
+    /** 从全部、火、水、风、光、暗排列的六个筛选页签。 */
+    @property(UITabGroup) private _elementTabs: UITabGroup | null = null;
     /** 页首货币胶囊。有货架货币后才显示。 */
     @property(Node) private _currencyCounter: Node | null = null;
     /** 页首当前货架货币图标。 */
@@ -99,7 +100,7 @@ export class BlackMarketView extends BaseView<BlackMarketOpenArgs> {
         this.renderedShop = null;
         this.requestedReset = "";
         this.onClick(this._back!, this.goBack);
-        this._elementButtons.forEach((button, element) => this.onClick(button, () => this.chooseElement(element)));
+        this.ownListener(this._elementTabs!.onChange(key => this.chooseElement(Number(key))));
         this._tabs!.list.node.on(SuperContent.SELECT_ITEM, this.selectTab, this);
         this.ownListener(() => {
             const content = this._tabs?.content;
@@ -109,9 +110,10 @@ export class BlackMarketView extends BaseView<BlackMarketOpenArgs> {
         });
         this.bindPanelScale(this._panel!);
         this.onEvent(BlackMarketEvent.Updated, this.render);
-        this.onEvent(BagEvent.BagUpdate, this.renderBalance);
+        const refreshAssets = this.createRefreshListener(this.render);
+        this.onEvent(BagEvent.BagUpdate, refreshAssets);
         if (args?.account) {
-            this.ownListener(args.account.subscribe(() => this.renderBalance()));
+            this.ownListener(args.account.subscribe(refreshAssets));
         }
         this.schedule(this.tick, 1);
         this.ownListener(() => this.unschedule(this.tick));
@@ -129,8 +131,7 @@ export class BlackMarketView extends BaseView<BlackMarketOpenArgs> {
     private validateBindings(): void {
         if (!this._panel || !this._portraitHost || !this._back || !this._tabs || !this._shelf || !this._prophetShelf
                 || !this._elements || !this._currencyCounter || !this._currencyIcon || !this._balance || !this._reset
-                || !this._status || this._elementButtons.length !== 6 || this._elementSelections.length !== 6
-                || this._elementButtons.some(button => !button) || this._elementSelections.some(node => !node)) {
+                || !this._status || !this._elementTabs) {
             throw new Error("BlackMarketView.prefab 缺少黑市页面绑定");
         }
         for (const scroll of [this._tabs, this._shelf, this._prophetShelf]) {
@@ -151,7 +152,7 @@ export class BlackMarketView extends BaseView<BlackMarketOpenArgs> {
     private selectTab(tab: BlackMarketTab): void {
         const level = this.args?.account?.snapshot.role?.level;
         if (level !== undefined && level < tab.minimumLevel) {
-            GlobalUI.instance.toast(`${tab.minimumLevel}级解锁`);
+            GlobalUI.instance.toast(GlobalI18n.instance.t("city.levelGate", tab.minimumLevel));
             return;
         }
         BlackMarketController.instance.selectShop(tab.shopType);
@@ -181,19 +182,24 @@ export class BlackMarketView extends BaseView<BlackMarketOpenArgs> {
             this.element = 0;
         }
         const tabs = snapshot?.tabs ?? [];
+        const i18n = GlobalI18n.instance;
         this._tabs!.list.setData(tabs, (node, tab) => {
-            node.getComponent(BlackMarketTabCell)!.render(tab.name, tab.shopType === selected);
+            const key = BLACK_MARKET_NAME_KEYS[tab.shopType];
+            const caption = key ? i18n.text(key) ?? tab.name : tab.name;
+            node.getComponent(BlackMarketTabCell)!.render(caption, tab.shopType === selected);
         });
         this._elements!.active = prophet;
-        this._elementSelections.forEach((node, element) => { node.active = element === this.element; });
+        this._elementTabs!.select(String(this.element), false);
         this._shelf!.node.active = !prophet;
         this._prophetShelf!.node.active = prophet;
-        const period = this.limitPeriod(selected);
+        const limitKey = selected === BLACK_MARKET_STALL ? "blackmarket.dailyLimit"
+            : selected === ARENA_SHOP ? "blackmarket.weeklyLimit" : "blackmarket.limit";
         const offers = state?.offers.filter(offer => this.matchesElement(offer)) ?? [];
         const scroll = prophet ? this._prophetShelf! : this._shelf!;
         scroll.list.setData(offers, (node, offer) => {
-            node.getComponent(BlackMarketItemCell)!.render(offer, period, selected !== BLACK_MARKET_STALL,
-                controller.busy, () => this.openItem(offer), () => this.openPurchase(state!, offer));
+            node.getComponent(BlackMarketItemCell)!.render(offer, limitKey, selected !== BLACK_MARKET_STALL,
+                controller.busy, controller.balance(offer.costItemId) >= offer.costQuantity,
+                () => this.openItem(offer), () => this.openPurchase(state!, offer));
         });
         if (shopChanged) {
             scroll.toStart();
@@ -201,7 +207,8 @@ export class BlackMarketView extends BaseView<BlackMarketOpenArgs> {
         const tab = tabs.find(row => row.shopType === selected);
         this._status!.string = this.shelfStatus(state, tab, controller.busy, offers.length);
         this._reset!.node.parent!.active = !!state?.nextRefreshAt;
-        this._reset!.string = period ? `${period}0时重置购买次数` : "定时重置购买次数";
+        this._reset!.string = i18n.t(selected === BLACK_MARKET_STALL ? "blackmarket.dailyReset"
+            : selected === ARENA_SHOP ? "blackmarket.weeklyReset" : "blackmarket.reset");
         this.renderBalance();
         this.tick();
     }
@@ -219,23 +226,15 @@ export class BlackMarketView extends BaseView<BlackMarketOpenArgs> {
             return "";
         }
         if (!state && busy) {
-            return "正在加载";
+            return GlobalI18n.instance.t("blackmarket.loading");
         }
-        return tab && !tab.available ? "商品暂未开放" : "暂无商品";
+        return GlobalI18n.instance.t(tab && !tab.available ? "shop.unavailable" : "blackmarket.empty");
     }
 
     /** 先知筛选使用碎片对应的英雄配置，其他货架和全部筛选保留所有商品。 */
     private matchesElement(offer: BlackMarketOffer): boolean {
         return this.element === 0 || ProjectConfigStore.instance.getConfig(GlobalConfig.HeroType,
             offer.itemId - 10000000)?.elem === this.element;
-    }
-
-    /** 根据已恢复货架的配置周期显示相应限购前缀。 */
-    private limitPeriod(shopType: number | null): string {
-        if (shopType === BLACK_MARKET_STALL) {
-            return "每日";
-        }
-        return shopType === ARENA_SHOP ? "每周" : "";
     }
 
     /** 真实余额从统一资产读取，打开和切换货架不查询背包。 */
@@ -276,7 +275,7 @@ export class BlackMarketView extends BaseView<BlackMarketOpenArgs> {
         const controller = BlackMarketController.instance;
         const maximum = controller.maximum(offer);
         if (maximum < 1) {
-            GlobalUI.instance.toast(`${BagItemCatalog.face(offer.costItemId, 0).title}不足`);
+            GlobalUI.instance.toast(GlobalI18n.instance.t("shop.insufficient", BagItemCatalog.face(offer.costItemId, 0).title));
             return;
         }
         void GlobalUI.instance.openChild(this, MarketBuyView, {

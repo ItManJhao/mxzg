@@ -3,7 +3,10 @@ import type { MarketOffer } from "../data/MarketModelData";
 import { _decorator, Button, Component, Label, Node, Sprite } from "cc";
 import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
-import { GlobalUiUtils } from "../../../kernel/framework/ui/GlobalUiUtils";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { UIButton } from "../../../kernel/framework/ui/UIButton";
+import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
+import { PriceButton } from "../../common/ui/PriceButton";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 
 const { ccclass, property } = _decorator;
@@ -36,36 +39,59 @@ export class MarketItemCell extends Component {
     private describe: (() => void) | null = null;
     /** 当前复用格的购买操作，换绑时更新。 */
     private buy: (() => void) | null = null;
+    private stopDescription?: () => void;
+    private stopPurchase?: () => void;
 
     /** 对两个静态按钮各登记一次，复用格不创建额外监听。 */
     protected onLoad(): void {
-        this._itemButton!.node.on(Button.EventType.CLICK, this.openDescription, this);
-        this._buyButton!.node.on(Button.EventType.CLICK, this.openBuy, this);
+        this.stopDescription = UIButton.bind(this._itemButton!.node, this.openDescription, this);
+        if (!this._buyButton!.node.getComponent(PriceButton)) {
+            this.stopPurchase = UIButton.bind(this._buyButton!.node, this.openBuy, this);
+        }
+    }
+
+    /** 列表回收不发生析构；节点销毁时解除最终绑定。 */
+    protected onDestroy(): void {
+        this.stopDescription?.();
+        this.stopPurchase?.();
+        this.describe = null;
+        this.buy = null;
     }
 
     /** 按配置名单绘制图片、折扣与售罄外观，并更新交互映射。 */
-    public render(offer: MarketOffer, busy: boolean, describe: () => void, buy: () => void): void {
+    public render(offer: MarketOffer, busy: boolean, describe: () => void, buy: () => void, affordable = true): void {
         this.describe = describe;
         this.buy = buy;
         const face = BagItemCatalog.face(offer.itemId, offer.quantity);
         GlobalRes.setSprite(this._itemIcon!.node, [face.icon, face.fallback]);
         GlobalRes.setSprite(this._qualityFrame!.node, face.frame);
-        GlobalRes.setSprite(this._currencyIcon!.node, GameAssetPathUtils.item(offer.costItemId));
         this._quantityLabel!.string = String(offer.quantity);
-        this._priceLabel!.string = GlobalUiUtils.formatAmount(offer.costQuantity);
+        const i18n = GlobalI18n.instance;
         if (this._nameLabel) {
             this._nameLabel.string = face.title;
         }
         if (this._limitLabel) {
-            this._limitLabel.string = offer.purchaseLimit > 0 ? `购买 ${offer.purchased}/${offer.purchaseLimit}` : "";
+            this._limitLabel.string = offer.purchaseLimit > 0
+                ? i18n.t("shop.quantity.bought", offer.purchased, offer.purchaseLimit) : "";
         }
         this._discountLabel!.node.parent!.active = offer.discount > 0 && offer.discount < 100;
-        this._discountLabel!.string = `${offer.discount / 10}折`;
+        this._discountLabel!.string = i18n.t("shop.discount", 100 - offer.discount);
         const soldOut = offer.purchaseLimit > 0 && offer.purchased >= offer.purchaseLimit;
         this._soldOut!.active = soldOut;
         this._itemIcon!.grayscale = soldOut;
         this._qualityFrame!.grayscale = soldOut;
-        this._buyButton!.interactable = !busy && !soldOut;
+        const price = this._buyButton!.node.getComponent(PriceButton);
+        if (price) {
+            price.configure(soldOut ? { kind: "done", textKey: "shop.soldOut" } : {
+                kind: "currency", itemId: offer.costItemId, amount: offer.costQuantity,
+                amountText: LocalizedNumberUtils.formatCompact(offer.costQuantity), affordable, disabled: busy,
+            }, buy);
+        } else {
+            // 神装货架继续使用自己的原价签布局。
+            GlobalRes.setSprite(this._currencyIcon!.node, GameAssetPathUtils.item(offer.costItemId));
+            this._priceLabel!.string = LocalizedNumberUtils.formatCompact(offer.costQuantity);
+            this._buyButton!.interactable = !busy && !soldOut;
+        }
     }
 
     /** 将商品说明交给页面，由页面管理子窗口生命周期。 */

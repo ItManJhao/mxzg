@@ -1,7 +1,12 @@
 /** 祭坛主窗持有界面选择草稿，切换遣散/重生页签，并将交易交给祭坛控制器。 */
 import { _decorator, AudioSource, Button, Color, Label, Node, UITransform } from "cc";
 import { AudioPreferences } from "../../../game/config/AudioPreferences";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
+import { UITabGroup } from "../../../kernel/framework/ui/UITabGroup";
+import { PriceButton } from "../../common/ui/PriceButton";
+import { RewardStrip } from "../../common/ui/RewardStrip";
 import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
 import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
@@ -38,12 +43,9 @@ export class AltarView extends BaseView<AltarViewArgs> {
     @property(Button) private _back!: Button;
     @property(Button) private _rules!: Button;
     @property(Button) private _shop!: Button;
-    @property(Button) private _sacrificeTab!: Button;
-    @property(Button) private _rebornTab!: Button;
-    @property([Node]) private _tabMarks: Node[] = [];
+    @property(UITabGroup) private _tabs!: UITabGroup;
+    @property(UIStateSwitch) private _panels!: UIStateSwitch;
     @property([Label]) private _tabCaptions: Label[] = [];
-    @property(Node) private _sacrificePanel!: Node;
-    @property(Node) private _rebornPanel!: Node;
     @property([Button]) private _elementButtons: Button[] = [];
     @property([Node]) private _elementMarks: Node[] = [];
     @property(Label) private _available!: Label;
@@ -51,16 +53,13 @@ export class AltarView extends BaseView<AltarViewArgs> {
     @property(SuperScroll) private _heroes!: SuperScroll;
     @property(Button) private _auto!: Button;
     @property(Button) private _sacrifice!: Button;
-    @property(Node) private _leafWallet!: Node;
     @property(Label) private _leafQuantity!: Label;
     @property(Button) private _leafSource!: Button;
-    @property([AltarItemCell]) private _shards: AltarItemCell[] = [];
+    @property(RewardStrip) private _shards!: RewardStrip;
     @property(AltarHeroCell) private _rebornHero!: AltarHeroCell;
     @property(Node) private _rebornPlus!: Node;
     @property(Button) private _pickHero!: Button;
-    @property(Button) private _reborn!: Button;
-    @property(Label) private _rebornCost!: Label;
-    @property(Node) private _rebornCostIcon!: Node;
+    @property(PriceButton) private _reborn!: PriceButton;
 
     private tab: NonNullable<AltarViewArgs["tab"]> = "sacrifice";
     private element = 0;
@@ -82,15 +81,24 @@ export class AltarView extends BaseView<AltarViewArgs> {
         this.onClick(this._back, this.close);
         this.onClick(this._rules, this.openRules);
         this.onClick(this._shop, this.openShop);
-        this.onClick(this._sacrificeTab, () => this.showTab("sacrifice"));
-        this.onClick(this._rebornTab, () => this.showTab("reborn"));
+        this._tabs.setLocked("reborn", AltarController.instance.roleLevel < ALTAR_REBORN_LEVEL);
+        this.ownListener(this._tabs.onChange(key => this.showTab(key === "reborn" ? "reborn" : "sacrifice")));
+        this._tabs.onLockedClick = () => this.showTab("reborn");
+        this.ownListener(() => {
+            if (this._tabs?.isValid) {
+                this._tabs.onLockedClick = undefined;
+            }
+        });
+        this.ownListener(GlobalI18n.instance.subscribe(() => this.render()));
         this._elementButtons.forEach((button, element) => this.onClick(button, () => this.selectElement(element)));
         this.onClick(this._auto, this.autoSelect);
         this.onClick(this._sacrifice, this.openSacrifice);
-        this.onClick(this._leafSource, () => GlobalUI.instance.toast("暂未开放"));
+        this.onClick(this._leafSource, () => GlobalUI.instance.toast(GlobalI18n.instance.t("altar.unavailable")));
         this.onClick(this._pickHero, this.openRebornPicker);
-        this.onClick(this._reborn, this.submitReborn);
-        this.onEvent(AltarEvent.Updated, this.render);
+        this.onEvent(AltarEvent.Updated, () => {
+            this._tabs.setLocked("reborn", AltarController.instance.roleLevel < ALTAR_REBORN_LEVEL);
+            this.render();
+        });
         this.onEvent(AltarEvent.Sacrificed, () => {
             this.heroIds = [];
             this.render();
@@ -100,7 +108,6 @@ export class AltarView extends BaseView<AltarViewArgs> {
             this.render();
         });
         AltarController.instance.setVisible(true);
-        this.tab = "sacrifice";
         this.showTab(args?.tab ?? "sacrifice");
         const voice = this._voices[Math.floor(Math.random() * this._voices.length)];
         if (voice) {
@@ -119,23 +126,21 @@ export class AltarView extends BaseView<AltarViewArgs> {
     }
 
     /** 30级前保留当前页签并提示开放条件。 */
-    private showTab(tab: NonNullable<AltarViewArgs["tab"]>): void {
-        if (tab === "reborn" && AltarController.instance.roleLevel < ALTAR_REBORN_LEVEL) {
-            GlobalUI.instance.toast("角色达到30级开放英雄重生");
-        } else {
-            this.tab = tab;
+    private showTab(requested: NonNullable<AltarViewArgs["tab"]>): void {
+        const locked = requested === "reborn" && AltarController.instance.roleLevel < ALTAR_REBORN_LEVEL;
+        if (locked) {
+            GlobalUI.instance.toast(GlobalI18n.instance.t("altar.rebornUnlock", ALTAR_REBORN_LEVEL));
         }
-        const sacrifice = this.tab === "sacrifice";
-        const activeTab = sacrifice ? 0 : 1;
-        this._tabMarks.forEach((mark, index) => {
-            const active = index === activeTab;
-            mark.active = active;
-            this._tabCaptions[index].color = active ? ACTIVE_TAB_CAPTION : INACTIVE_TAB_CAPTION;
+        const tab = locked ? "sacrifice" : requested;
+        if (!this._tabs.select(tab, false)) {
+            return;
+        }
+        this.tab = tab;
+        this._panels.setState(tab);
+        const activeTab = tab === "sacrifice" ? 0 : 1;
+        this._tabCaptions.forEach((caption, index) => {
+            caption.color = index === activeTab ? ACTIVE_TAB_CAPTION : INACTIVE_TAB_CAPTION;
         });
-        this._sacrificePanel.active = sacrifice;
-        this._rebornPanel.active = !sacrifice;
-        this._shop.node.active = sacrifice;
-        this._leafWallet.active = !sacrifice;
         this.render();
     }
 
@@ -158,7 +163,7 @@ export class AltarView extends BaseView<AltarViewArgs> {
         }
         this._elementMarks.forEach((mark, index) => { mark.active = index === this.element; });
         const count = controller.rosterCount > 1 ? candidates.filter(row => !row.blocked).length : 0;
-        this._available.string = "可遣散英雄：" + (controller.protectionReady ? count : "…");
+        this._available.string = GlobalI18n.instance.t("altar.available", controller.protectionReady ? count : "…");
         this.renderSelection();
         this._auto.interactable = controller.protectionReady && !controller.busy;
         this._sacrifice.interactable = controller.protectionReady && !controller.busy;
@@ -175,13 +180,17 @@ export class AltarView extends BaseView<AltarViewArgs> {
             this.rebornHeroId = null;
         }
         const quote = hero ? controller.previewReborn(hero.hero.id) : null;
-        this._shards.forEach((cell, index) => cell.render(quote?.shards[index] ?? null));
+        this._shards.configure(quote?.shards ?? [], undefined, (node, row) => node.getComponent(AltarItemCell)!.render(row));
         this._rebornHero.render(hero ?? null, false, !controller.busy);
         this._rebornPlus.active = !hero;
-        this._leafQuantity.string = String(controller.balance(ALTAR_REBORN_LEAF_ITEM_ID));
-        this._rebornCost.string = quote ? quote.cost[0].quantity + " 重生" : "重生";
-        this._rebornCostIcon.active = !!quote;
-        this._reborn.interactable = controller.protectionReady && !controller.busy;
+        const leaves = controller.balance(ALTAR_REBORN_LEAF_ITEM_ID);
+        this._leafQuantity.string = String(leaves);
+        const disabled = !controller.protectionReady || controller.busy;
+        const cost = quote?.cost[0];
+        this._reborn.configure(cost ? {
+            kind: "currency", itemId: cost.itemId, amount: cost.quantity, affordable: leaves >= cost.quantity,
+            amountText: GlobalI18n.instance.t("altar.rebornPrice", cost.quantity), disabled,
+        } : { kind: "free", textKey: "altar.reborn", disabled }, () => this.submitReborn());
     }
 
     /** 切换筛选立即丢弃本批选择，滚动从新元素第一行开始。 */
@@ -210,7 +219,9 @@ export class AltarView extends BaseView<AltarViewArgs> {
         }
         const next = AltarPreviewUtils.toggleSelection(this.heroIds, row.hero.id, controller.rosterCount);
         if (next.length === this.heroIds.length) {
-            GlobalUI.instance.toast(this.heroIds.length >= ALTAR_MAX_SELECTION ? "单次最多遣散10名英雄" : "至少保留1名英雄");
+            const i18n = GlobalI18n.instance;
+            GlobalUI.instance.toast(this.heroIds.length >= ALTAR_MAX_SELECTION
+                ? i18n.t("altar.selectionLimit", ALTAR_MAX_SELECTION) : i18n.t("altar.keepHero"));
             return;
         }
         this.heroIds = next;
@@ -232,13 +243,13 @@ export class AltarView extends BaseView<AltarViewArgs> {
 
     /** 更新遣散页底部选择统计。 */
     private renderSelection(): void {
-        this._selectedCount.string = "已选英雄：" + this.heroIds.length + "/" + ALTAR_MAX_SELECTION;
+        this._selectedCount.string = GlobalI18n.instance.t("altar.selected", this.heroIds.length, ALTAR_MAX_SELECTION);
     }
 
     /** 无选择时直接提示，有草稿时打开真实返还确认窗。 */
     private openSacrifice(): void {
         if (!this.heroIds.length) {
-            GlobalUI.instance.toast("请选择英雄");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("altar.selectHeroPrompt"));
             return;
         }
         void GlobalUI.instance.openChild(this, AltarConfirmView, { heroIds: [...this.heroIds] }).catch(() => {});
@@ -254,10 +265,9 @@ export class AltarView extends BaseView<AltarViewArgs> {
     private openRules(): void {
         const sacrifice = this.tab === "sacrifice";
         void GlobalUI.instance.openChild(this, RulesView, {
-            title: sacrifice ? "遣散说明" : "重生说明",
-            message: sacrifice
-                ? "每次最多遣散10名英雄，可获得灵魂石碎片及相应养成材料。已锁定、在主线阵容或竞技场防守阵容中、在酒馆执行任务的英雄无法遣散。至少保留1名英雄。"
-                : "仅7星或8星英雄可消耗重生之叶进行重生，获得英雄碎片并取回相应养成材料。已锁定或占用中的英雄无法重生，至少保留1名英雄。",
+            title: GlobalI18n.instance.t(sacrifice ? "altar.sacrificeRulesTitle" : "altar.rebornRulesTitle"),
+            message: sacrifice ? GlobalI18n.instance.t("altar.sacrificeRulesBody", ALTAR_MAX_SELECTION)
+                : GlobalI18n.instance.t("altar.rebornRulesBody"),
         }).catch(() => {});
     }
 
@@ -278,11 +288,11 @@ export class AltarView extends BaseView<AltarViewArgs> {
         const heroId = this.rebornHeroId;
         const quote = heroId ? controller.previewReborn(heroId) : null;
         if (!heroId || !quote) {
-            GlobalUI.instance.toast("请选择英雄");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("altar.selectHeroPrompt"));
             return;
         }
         if (controller.balance(ALTAR_REBORN_LEAF_ITEM_ID) < quote.cost[0].quantity) {
-            GlobalUI.instance.toast("重生之叶不足");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("altar.rebornLeafShort"));
             return;
         }
         controller.reborn(heroId);

@@ -1,6 +1,9 @@
 /** 契约 VIP 底栏页面。旧任务页、契约预览和权益窗共用服务器等级与任务快照。 */
 import type { VipTaskDisplay, VipViewArgs } from "../data/VipViewData";
 import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { I18nSprite } from "../../../kernel/framework/ui/I18nSprite";
+import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
 import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
 import { GlobalConfig } from "../../../game/config/GlobalConfig";
 import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
@@ -60,12 +63,12 @@ export class VipView extends BaseView<VipViewArgs> {
     @property(Label) private statusLabel: Label | null = null;
     /** 顶部绶带显示正在浏览的女神档位，不代表账号当前等级。 */
     @property(Label) private portraitUnlock: Label | null = null;
-    /** 当前女神的原版中文名牌，也随预览箭头更新。 */
-    @property(Node) private portraitArtwork: Node | null = null;
+    /** 当前女神的艺术字名牌，缺少语种图时沿用原图。 */
+    @property(I18nSprite) private portraitArtwork!: I18nSprite;
     /** 由女神配置技能编号选择的原版技能图标。 */
     @property(Node) private skillIcon: Node | null = null;
-    /** 与当前女神一致的简中技能字图，不显示为已装备。 */
-    @property(Node) private skillArtwork: Node | null = null;
+    /** 所选女神的技能字图与原图回退。 */
+    @property(I18nSprite) private skillArtwork!: I18nSprite;
     /** 五个静态骨骼锚点只在第一次切到时装载。 */
     @property([Node]) private portraitSlots: Node[] = [];
     /** 浏览前一契约。 */
@@ -78,12 +81,13 @@ export class VipView extends BaseView<VipViewArgs> {
     @property(Button) private fetterPowerButton: Button | null = null;
     /** 旧权益表的当前档预告，以预览文案呈现而不声明已经生效。 */
     @property(Label) private privilegeHint: Label | null = null;
-    /** 有配置预告时显示原版 New 图。 */
-    @property(Node) private privilegeBadge: Node | null = null;
     /** 回到保留的主城根页。 */
     @property(Button) private backButton: Button | null = null;
     /** 契约任务区，已全部解锁时切换为只读契约概览。 */
-    @property(Node) private taskPanel: Node | null = null;
+    @property(UIStateSwitch) private taskState!: UIStateSwitch;
+    @property(UIStateSwitch) private portraitNavigation!: UIStateSwitch;
+    @property(UIStateSwitch) private portraitSelection!: UIStateSwitch;
+    @property(UIStateSwitch) private privilegeState!: UIStateSwitch;
     /** 两列任务滚动模板。 */
     @property(SuperScroll) private tasks: SuperScroll | null = null;
 
@@ -98,8 +102,9 @@ export class VipView extends BaseView<VipViewArgs> {
         if (!this.panel || !this.levelLabel || !this.progressLabel || !this.progressFill || !this.statusLabel
             || !this.portraitUnlock || !this.portraitArtwork || !this.skillIcon || !this.skillArtwork
             || this.portraitSlots.length !== portraitOrder.length || !this.previousPortrait || !this.nextPortrait
-            || !this.benefitsButton || !this.fetterPowerButton || !this.privilegeHint || !this.privilegeBadge
-            || !this.backButton || !this.taskPanel || !this.tasks) {
+            || !this.benefitsButton || !this.fetterPowerButton || !this.privilegeHint
+            || !this.backButton || !this.taskState || !this.portraitNavigation || !this.portraitSelection
+            || !this.privilegeState || !this.tasks) {
             throw new Error("契约 VIP 页面预制体绑定不完整");
         }
         this.portraitIndex = 0;
@@ -111,9 +116,10 @@ export class VipView extends BaseView<VipViewArgs> {
                 // 取消和失败由页面管理器处理。
             });
         });
-        this.onClick(this.fetterPowerButton, () => GlobalUI.instance.toast("羁绊之力暂未开放"));
+        this.onClick(this.fetterPowerButton, () => GlobalUI.instance.toast(GlobalI18n.instance.t("vip.fetterUnavailable")));
         this.onClick(this.backButton, () => this.close());
         this.onEvent(VipEvent.Updated, this.render);
+        this.ownListener(GlobalI18n.instance.subscribe(this.render));
         this.bindPanelScale(this.panel!);
         this.render();
     }
@@ -125,9 +131,9 @@ export class VipView extends BaseView<VipViewArgs> {
         this.levelLabel!.string = state ? `VIP ${state.level}` : "VIP";
         const unlocks = ProjectConfigStore.instance.getConfig(GlobalConfig.VipUnlock);
         const allUnlocked = state !== null && unlocks.every(row => state.level >= row.vip_level);
-        this.statusLabel!.string = !state ? "契约进度尚未同步" : allUnlocked ? "契约已全部解锁" : "";
-        this.statusLabel!.node.active = this.statusLabel!.string.length > 0;
-        this.taskPanel!.active = state !== null && !allUnlocked;
+        this.statusLabel!.string = !state ? GlobalI18n.instance.t("vip.syncPending")
+            : allUnlocked ? GlobalI18n.instance.t("vip.allUnlocked") : "";
+        this.taskState.setState(state && !allUnlocked ? "tasks" : "status");
         if (state && !allUnlocked) {
             this.renderTasks(state);
         }
@@ -140,9 +146,8 @@ export class VipView extends BaseView<VipViewArgs> {
         const config = ProjectConfigStore.instance;
         const announceId = level === undefined ? undefined : config.getConfig(GlobalConfig.VipLevel, level)?.announce_lang;
         const text = announceId ? config.getConfig(GlobalConfig.Language, announceId)?.value?.replace(/<[^>]*>/g, "") : "";
-        this.privilegeHint!.string = text ? `预览：${text}` : "";
-        this.privilegeHint!.node.active = !!text;
-        this.privilegeBadge!.active = !!text;
+        this.privilegeHint!.string = text ? GlobalI18n.instance.t("vip.privilegePreview", text) : "";
+        this.privilegeState.setState(text ? "preview" : "hidden");
     }
 
     /** 显示本档全部任务；已有权威进度的任务可前往或领取。 */
@@ -167,12 +172,13 @@ export class VipView extends BaseView<VipViewArgs> {
         const progress = task.claimed ? task.target : task.progress;
         const claimable = !task.claimed && progress !== undefined && progress >= task.target;
         const destination = this.args?.openFeature && progress !== undefined ? destinations[jump.event_arg] ?? null : null;
+        const i18n = GlobalI18n.instance;
         return {
             id: task.id,
             description: ItemDetailUtils.richText(progress === undefined ? title : `${title} (${Math.min(progress, task.target)}/${task.target})`),
             reward: { itemId: rewards[0].item_type, quantity: rewards[0].item_num },
-            status: task.claimed ? "已领取" : progress === undefined ? "玩法尚未接入" : "",
-            actionText: task.claimed ? "" : claimable ? "领 取" : destination ? "前 往" : "",
+            status: task.claimed ? i18n.t("mail.claimed") : progress === undefined ? i18n.t("vip.taskUnavailable") : "",
+            actionText: task.claimed ? "" : claimable ? i18n.t("mail.claim") : destination ? i18n.t("vip.go") : "",
             claimable,
             destination,
         };
@@ -204,14 +210,16 @@ export class VipView extends BaseView<VipViewArgs> {
     private renderPortrait(level?: number): void {
         const id = portraitOrder[this.portraitIndex];
         const unlock = ProjectConfigStore.instance.requireConfig(GlobalConfig.VipUnlock, id);
-        const state = level !== undefined && level >= unlock.vip_level ? "已解锁" : "解锁";
-        this.portraitUnlock!.string = `VIP ${unlock.vip_level} ${state}`;
-        GlobalRes.setSprite(this.portraitArtwork, GameAssetPathUtils.ui("vip", `fetters-lang_fetter-${id}`));
-        GlobalRes.setSprite(this.skillIcon, GameAssetPathUtils.ui("vip", `fetters_skill_${unlock.skill}`));
-        GlobalRes.setSprite(this.skillArtwork, GameAssetPathUtils.ui("vip", `fetters-lang_spr-skill-${id}`));
-        this.previousPortrait!.node.active = this.portraitIndex > 0;
-        this.nextPortrait!.node.active = this.portraitIndex < portraitOrder.length - 1;
-        this.portraitSlots.forEach((slot, index) => { slot.active = index === this.portraitIndex; });
+        const unlocked = level !== undefined && level >= unlock.vip_level;
+        this.portraitUnlock!.string = GlobalI18n.instance.t(unlocked ? "vip.unlockedAt" : "vip.unlockAt", unlock.vip_level);
+        const portraitPath = GameAssetPathUtils.ui("vip", "fetters-lang_fetter-" + id);
+        const skillPath = GameAssetPathUtils.ui("vip", "fetters-lang_spr-skill-" + id);
+        this.portraitArtwork.configure(portraitPath + "-{locale}", portraitPath);
+        this.skillArtwork.configure(skillPath + "-{locale}", skillPath);
+        GlobalRes.setSprite(this.skillIcon, GameAssetPathUtils.ui("vip", "fetters_skill_" + unlock.skill));
+        this.portraitNavigation.setState(this.portraitIndex === 0 ? "first"
+            : this.portraitIndex === portraitOrder.length - 1 ? "last" : "middle");
+        this.portraitSelection.setState(String(id));
         if (!this.mountedPortraits.has(id)) {
             this.mountedPortraits.add(id);
             BattleSpineService.instance.mountNamedSpine(this.portraitSlots[this.portraitIndex], String(id), "stand");

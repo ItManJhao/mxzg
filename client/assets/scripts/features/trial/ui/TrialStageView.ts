@@ -2,6 +2,10 @@
  * 试炼地图点开关卡或宝箱的详情。按服务器快照展示关卡守军、继承生命和奖励，
  * 出阵转交父页，领宝箱走试炼控制器。
  */
+import type { TrialRewardPreview } from "../data/TrialUtilityData";
+import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
+import { RewardStrip } from "../../common/ui/RewardStrip";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { TrialStageArgs } from "../data/TrialViewData";
 import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
 import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
@@ -14,7 +18,6 @@ import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
 import type { TrialNode } from "../../../game/protocol/Protocol";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
-import { BagItemView } from "../../bag/ui/BagItemView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { TrialController } from "../TrialController";
 import { TrialModel } from "../TrialModel";
@@ -59,9 +62,11 @@ export class TrialStageView extends BaseView<TrialStageArgs> {
     /** 与八个头像同序的剩余生命填充。 */
     @property([Sprite]) private healthBars: Sprite[] = [];
     /** 战斗关卡配置奖励，保留固定二格。 */
-    @property([Node]) private battleRewards: Node[] = [];
+    @property(RewardStrip) private battleRewards: RewardStrip | null = null;
     /** 宝箱配置奖励，按实际数量显示预制体格。 */
-    @property([Node]) private chestRewards: Node[] = [];
+    @property(RewardStrip) private chestRewards: RewardStrip | null = null;
+    /** 关卡详情与宝箱详情互斥。 */
+    @property(UIStateSwitch) private panels: UIStateSwitch | null = null;
     /** 当前头像加载代次，切换状态或销毁时拒绝旧资源。 */
     private avatarRevision = 0;
     /** 已点击领取，确认到账后自动关闭原窗口。 */
@@ -77,12 +82,11 @@ export class TrialStageView extends BaseView<TrialStageArgs> {
             throw new Error("勇者试炼关卡窗口绑定或关卡数据不完整");
         }
         for (const button of [this.battleClose, this.chestClose]) {
-            this.ownListener(TrialViewUtils.listen(button, () => this.close()));
+            this.onClick(button, this.close);
         }
-        this.ownListener(TrialViewUtils.listen(this.battleAction, () => this.confirmBattle()));
-        this.ownListener(TrialViewUtils.listen(this.chestAction, () => this.confirmChest()));
-        this.bindRewards(this.battleRewards);
-        this.bindRewards(this.chestRewards);
+        this.onClick(this.battleAction, this.confirmBattle);
+        this.onClick(this.chestAction, this.confirmChest);
+        this.ownListener(GlobalI18n.instance.subscribe(() => this.paint()));
         this.ownListener(GlobalEvent.instance.on(TrialEvent.Updated, this, this.paint));
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
         this.paint();
@@ -112,21 +116,22 @@ export class TrialStageView extends BaseView<TrialStageArgs> {
             return;
         }
         const chest = stage.type === "chest";
-        this.battlePanel!.node.active = !chest;
-        this.chestPanel!.node.active = chest;
+        this.panels!.setState(chest ? "chest" : "battle");
+        const i18n = GlobalI18n.instance;
         const controller = TrialController.instance;
         const blocked = controller.busy || controller.awaitingResult;
         if (chest) {
-            this.chestActionLabel!.string = stage.status === "available" ? "领取" : "确定";
+            this.chestActionLabel!.string = i18n.t(stage.status === "available" ? "trial.claim" : "ui.confirm");
             this.chestAction!.interactable = !blocked;
-            TrialViewUtils.rewards(this.chestRewards, stage.rewards);
+            this.chestRewards!.configure(stage.rewards, this.openReward);
             return;
         }
-        this.stageLabel!.string = `第 ${stage.displayLevel} 关`;
+        this.stageLabel!.string = i18n.t("trial.stage", stage.displayLevel);
         const combatBlocked = stage.status === "blocked";
-        this.battleActionLabel!.string = combatBlocked ? "暂未开放" : stage.status === "available" ? "出阵" : "确定";
+        this.battleActionLabel!.string = i18n.t(combatBlocked ? "trial.stagePending"
+            : stage.status === "available" ? "trial.deploy" : "ui.confirm");
         this.battleAction!.interactable = !blocked && !combatBlocked;
-        TrialViewUtils.rewards(this.battleRewards, stage.rewards);
+        this.battleRewards!.configure(stage.rewards, this.openReward);
         const opponent = stage.opponent;
         this.opponentName!.string = opponent?.name ?? "";
         this.opponentLevel!.string = opponent ? String(opponent.level) : "";
@@ -166,17 +171,10 @@ export class TrialStageView extends BaseView<TrialStageArgs> {
         }
     }
 
-    /** 每个静态奖励格只绑定一次点击，读取最新同一位置的奖励。 */
-    private bindRewards(nodes: readonly Node[]): void {
-        nodes.forEach((node, index) => {
-            this.ownListener(TrialViewUtils.listen(node.getComponent(BagItemView)!.button!, () => {
-                const item = this.stage?.rewards[index];
-                if (item) {
-                    void GlobalUI.instance.openChild(this, BagInfoView, {
-                        source: "description", face: BagItemCatalog.face(item.itemId, item.quantity),
-                    }).catch(() => { /* GlobalUI 负责开窗错误反馈。 */ });
-                }
-            }));
-        });
-    }
+    /** 查看当前关卡的配置奖励，由详情弹窗负责资源和生命周期。 */
+    private readonly openReward = (item: TrialRewardPreview): void => {
+        void GlobalUI.instance.openChild(this, BagInfoView, {
+            source: "description", face: BagItemCatalog.face(item.itemId, item.quantity),
+        }).catch(() => { /* GlobalUI 负责开窗错误反馈。 */ });
+    };
 }

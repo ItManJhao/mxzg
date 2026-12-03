@@ -2,6 +2,7 @@
  * 女神展示资料：从同源语言表、技能表和资源路径读取头像及说明。
  * 培养状态由服务器交付，本工具不读取网络、不推算可用技能等级或扣费。
  */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
 import { GlobalConfig } from "../../../game/config/GlobalConfig";
 import { GlobalLog } from "../../../kernel/core/GlobalLog";
@@ -16,7 +17,7 @@ export class GoddessPresentationUtils {
 
     /** 返回原版女神名称，旧语言行缺失时保留可识别的编号。 */
     public static displayName(type: number): string {
-        return ProjectConfigStore.instance.getConfig(GlobalConfig.Language, 3000000 + type)?.value ?? `女神 ${type}`;
+        return ProjectConfigStore.instance.getConfig(GlobalConfig.Language, 3000000 + type)?.value ?? GlobalI18n.instance.t("goddess.unknown", type);
     }
 
     /** 旧资源文件以女神类型加突破外观序号减一命名。 */
@@ -35,7 +36,15 @@ export class GoddessPresentationUtils {
             GlobalLog.shared.warnOnce("MODULE", "GoddessPresentationUtils", `SKILL_DISPLAY_MISSING:${skillId}:${level}`,
                 `缺少女神技能展示配置：技能=${skillId}，等级=${level}`);
         }
-        return { name: name ?? "技能说明", description: description?.replace(/<[^>]*>/g, "") ?? "技能说明暂不可用" };
+        return {
+            name: name ?? GlobalI18n.instance.t("goddess.skillInfo"),
+            description: description?.replace(/<[^>]*>/g, "") ?? GlobalI18n.instance.t("goddess.skillUnavailable"),
+        };
+    }
+
+    /** 返回培养页与 VIP 共用的独立女神名牌。 */
+    public static nameplate(type: number): string {
+        return GameAssetPathUtils.ui("vip", `fetters-lang_fetter-${type}`);
     }
 
     /** 返回以原编号登记的布阵横幅。 */

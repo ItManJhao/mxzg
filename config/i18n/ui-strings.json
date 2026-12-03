@@ -3310,5 +3310,1571 @@
     "zh-Hant": "共享魔方",
     "en": "Resonance Cube",
     "ja": "共鳴キューブ"
+  },
+  "shop.back": {
+    "zh-Hans": "返回",
+    "zh-Hant": "返回",
+    "en": "Back",
+    "ja": "戻る"
+  },
+  "shop.soldOut": {
+    "zh-Hans": "售罄",
+    "zh-Hant": "售罄",
+    "en": "Sold out",
+    "ja": "売り切れ"
+  },
+  "shop.insufficient": {
+    "zh-Hans": "[1]不足",
+    "zh-Hant": "[1]不足",
+    "en": "Not enough [1]",
+    "ja": "[1]が不足しています"
+  },
+  "shop.unavailable": {
+    "zh-Hans": "商品暂不可购买",
+    "zh-Hant": "商品暫不可購買",
+    "en": "Unavailable",
+    "ja": "購入できません"
+  },
+  "shop.quantity.bought": {
+    "zh-Hans": "已购 [1]/[2]",
+    "zh-Hant": "已購 [1]/[2]",
+    "en": "Bought [1]/[2]",
+    "ja": "購入済み [1]/[2]"
+  },
+  "shop.discount": {
+    "zh-Hans": "省 [1]%",
+    "zh-Hant": "省 [1]%",
+    "en": "[1]% off",
+    "ja": "[1]%オフ"
+  },
+  "shop.promotion": {
+    "zh-Hans": "优惠",
+    "zh-Hant": "優惠",
+    "en": "Deal",
+    "ja": "特価"
+  },
+  "shop.max": {
+    "zh-Hans": "最大",
+    "zh-Hant": "最大",
+    "en": "Max",
+    "ja": "最大"
+  },
+  "market.buy": {
+    "zh-Hans": "购买商品",
+    "zh-Hant": "購買商品",
+    "en": "Buy item",
+    "ja": "アイテム購入"
+  },
+  "market.quantity": {
+    "zh-Hans": "选择数量：",
+    "zh-Hant": "選擇數量：",
+    "en": "Quantity:",
+    "ja": "数量："
+  },
+  "market.totalCost": {
+    "zh-Hans": "总价：",
+    "zh-Hant": "總價：",
+    "en": "Total:",
+    "ja": "合計："
+  },
+  "market.refresh": {
+    "zh-Hans": "刷新",
+    "zh-Hant": "更新",
+    "en": "Refresh",
+    "ja": "更新"
+  },
+  "market.refreshFree": {
+    "zh-Hans": "免费刷新 [1]/[2]",
+    "zh-Hant": "免費更新 [1]/[2]",
+    "en": "Free [1]/[2]",
+    "ja": "無料更新 [1]/[2]"
+  },
+  "market.refreshCost": {
+    "zh-Hans": "[1] 刷新",
+    "zh-Hant": "[1] 更新",
+    "en": "[1] Refresh",
+    "ja": "[1]で更新"
+  },
+  "market.refreshUses": {
+    "zh-Hans": "刷新次数：[1]/[2]",
+    "zh-Hant": "更新次數：[1]/[2]",
+    "en": "Refreshes: [1]/[2]",
+    "ja": "更新回数：[1]/[2]"
+  },
+  "blackmarket.title": {
+    "zh-Hans": "黑市",
+    "zh-Hant": "黑市",
+    "en": "Black Market",
+    "ja": "闇市"
+  },
+  "blackmarket.limit": {
+    "zh-Hans": "限购 [1]/[2]",
+    "zh-Hant": "限購 [1]/[2]",
+    "en": "Limit [1]/[2]",
+    "ja": "購入上限 [1]/[2]"
+  },
+  "blackmarket.dailyLimit": {
+    "zh-Hans": "每日限购 [1]/[2]",
+    "zh-Hant": "每日限購 [1]/[2]",
+    "en": "Daily limit [1]/[2]",
+    "ja": "日次上限 [1]/[2]"
+  },
+  "blackmarket.weeklyLimit": {
+    "zh-Hans": "每周限购 [1]/[2]",
+    "zh-Hant": "每週限購 [1]/[2]",
+    "en": "Weekly limit [1]/[2]",
+    "ja": "週次上限 [1]/[2]"
+  },
+  "blackmarket.dailyReset": {
+    "zh-Hans": "每日0时重置购买次数",
+    "zh-Hant": "每日0時重設購買次數",
+    "en": "Purchase limit resets daily at midnight",
+    "ja": "購入上限は毎日0時にリセット"
+  },
+  "blackmarket.weeklyReset": {
+    "zh-Hans": "每周0时重置购买次数",
+    "zh-Hant": "每週0時重設購買次數",
+    "en": "Purchase limit resets weekly at midnight",
+    "ja": "購入上限は毎週0時にリセット"
+  },
+  "blackmarket.reset": {
+    "zh-Hans": "定时重置购买次数",
+    "zh-Hant": "定時重設購買次數",
+    "en": "Purchase limit resets periodically",
+    "ja": "購入上限は定期的にリセット"
+  },
+  "blackmarket.loading": {
+    "zh-Hans": "正在加载",
+    "zh-Hant": "正在載入",
+    "en": "Loading…",
+    "ja": "読み込み中…"
+  },
+  "blackmarket.empty": {
+    "zh-Hans": "暂无商品",
+    "zh-Hant": "暫無商品",
+    "en": "No items available",
+    "ja": "商品がありません"
+  },
+  "market.failed": {
+    "zh-Hans": "市场请求失败",
+    "zh-Hant": "市場請求失敗",
+    "en": "Market request failed",
+    "ja": "市場へのリクエストに失敗しました"
+  },
+  "blackmarket.failed": {
+    "zh-Hans": "黑市请求失败",
+    "zh-Hant": "黑市請求失敗",
+    "en": "Black Market request failed",
+    "ja": "闇市へのリクエストに失敗しました"
+  },
+  "shop.failure.MARKET_LOCKED": {
+    "zh-Hans": "市场尚未开放，请先提升角色等级",
+    "zh-Hant": "市場尚未開放，請先提升角色等級",
+    "en": "Level up to unlock the market.",
+    "ja": "プレイヤーレベルを上げると市場が解放されます"
+  },
+  "shop.failure.MARKET_SHELF_CHANGED": {
+    "zh-Hans": "货架已变化，请按当前商品重新操作",
+    "zh-Hant": "貨架已變更，請選擇目前的商品",
+    "en": "Stock has changed. Select an item again.",
+    "ja": "商品が更新されました。選び直してください"
+  },
+  "shop.failure.MARKET_PRODUCT_MISSING": {
+    "zh-Hans": "商品已不在当前货架",
+    "zh-Hant": "商品已不在目前貨架",
+    "en": "This item is no longer in stock.",
+    "ja": "この商品は現在取り扱っていません"
+  },
+  "shop.failure.MARKET_REWARD_UNAVAILABLE": {
+    "zh-Hans": "该商品暂不可购买",
+    "zh-Hant": "此商品暫無法購買",
+    "en": "This item is unavailable.",
+    "ja": "この商品は購入できません"
+  },
+  "shop.failure.MARKET_LIMIT": {
+    "zh-Hans": "已达到该商品的购买上限",
+    "zh-Hant": "已達此商品的購買上限",
+    "en": "Purchase limit reached.",
+    "ja": "購入上限に達しました"
+  },
+  "shop.failure.MARKET_REFRESH_LIMIT": {
+    "zh-Hans": "今日付费刷新次数已用完",
+    "zh-Hant": "今日的付費更新次數已用完",
+    "en": "All paid refreshes for today have been used.",
+    "ja": "本日の有料更新回数を使い切りました"
+  },
+  "shop.failure.MARKET_INSUFFICIENT": {
+    "zh-Hans": "购买或刷新所需的货币不足",
+    "zh-Hant": "購買或更新所需的貨幣不足",
+    "en": "Not enough currency to buy or refresh.",
+    "ja": "購入・更新に必要な通貨が不足しています"
+  },
+  "shop.failure.INVALID_MARKET_REQUEST": {
+    "zh-Hans": "市场操作参数无效，请重新选择",
+    "zh-Hant": "市場操作無效，請重新選擇",
+    "en": "Invalid market action. Select again.",
+    "ja": "市場での操作が無効です。選び直してください"
+  },
+  "shop.failure.INVALID_BLACK_MARKET_REQUEST": {
+    "zh-Hans": "商店操作参数无效，请重新选择",
+    "zh-Hant": "商店操作無效，請重新選擇",
+    "en": "Invalid shop action. Select again.",
+    "ja": "ショップでの操作が無効です。選び直してください"
+  },
+  "shop.failure.BLACK_MARKET_LOCKED": {
+    "zh-Hans": "该商店尚未解锁",
+    "zh-Hant": "此商店尚未解鎖",
+    "en": "This shop is still locked.",
+    "ja": "このショップはまだ解放されていません"
+  },
+  "shop.failure.BLACK_MARKET_UNAVAILABLE": {
+    "zh-Hans": "该商店暂未开放兑换",
+    "zh-Hant": "此商店暫未開放兌換",
+    "en": "Exchanges are unavailable at this shop.",
+    "ja": "このショップでは現在交換できません"
+  },
+  "shop.failure.BLACK_MARKET_PRODUCT_MISSING": {
+    "zh-Hans": "商品已不在当前货架",
+    "zh-Hant": "商品已不在目前貨架",
+    "en": "This item is no longer in stock.",
+    "ja": "この商品は現在取り扱っていません"
+  },
+  "shop.failure.BLACK_MARKET_CLERGY_REQUIRED": {
+    "zh-Hans": "神职等级不足，暂不可购买",
+    "zh-Hant": "神職等級不足，暫無法購買",
+    "en": "Your Divine Rank is too low to buy this item.",
+    "ja": "神職レベルが不足しているため購入できません"
+  },
+  "shop.failure.BLACK_MARKET_LIMIT": {
+    "zh-Hans": "已达到该商品的购买上限",
+    "zh-Hant": "已達此商品的購買上限",
+    "en": "Purchase limit reached.",
+    "ja": "購入上限に達しました"
+  },
+  "shop.failure.BLACK_MARKET_INSUFFICIENT": {
+    "zh-Hans": "购买所需的货币不足",
+    "zh-Hant": "購買所需的貨幣不足",
+    "en": "Not enough currency.",
+    "ja": "購入に必要な通貨が不足しています"
+  },
+  "shop.failure.BLACK_MARKET_SHELF_CHANGED": {
+    "zh-Hans": "货架已更新，请重新选择商品",
+    "zh-Hant": "貨架已更新，請重新選擇商品",
+    "en": "Stock has refreshed. Select an item again.",
+    "ja": "商品が更新されました。選び直してください"
+  },
+  "altar.title": {
+    "zh-Hans": "祭坛",
+    "zh-Hant": "祭壇",
+    "en": "Altar",
+    "ja": "祭壇"
+  },
+  "altar.sacrifice": {
+    "zh-Hans": "遣散",
+    "zh-Hant": "遣散",
+    "en": "Dismiss",
+    "ja": "解雇"
+  },
+  "altar.reborn": {
+    "zh-Hans": "重生",
+    "zh-Hant": "重生",
+    "en": "Rebirth",
+    "ja": "転生"
+  },
+  "altar.shop": {
+    "zh-Hans": "祭坛商店",
+    "zh-Hant": "祭壇商店",
+    "en": "Altar Shop",
+    "ja": "祭壇ショップ"
+  },
+  "altar.sacrificeConfirmTitle": {
+    "zh-Hans": "英雄遣散",
+    "zh-Hant": "英雄遣散",
+    "en": "Dismiss Heroes",
+    "ja": "英雄の解雇"
+  },
+  "altar.sacrificeConfirmBody": {
+    "zh-Hans": "遣散后将返还以下资源，是否确认遣散？",
+    "zh-Hant": "遣散後將返還以下資源，是否確認遣散？",
+    "en": "Dismiss the selected heroes and recover these resources?",
+    "ja": "選択した英雄を解雇し、以下の資源を受け取りますか？"
+  },
+  "altar.highStarWarning": {
+    "zh-Hans": "本次含5星及以上英雄，请仔细确认。",
+    "zh-Hant": "本次含5星及以上英雄，請仔細確認。",
+    "en": "Your selection includes a hero of 5 stars or higher.",
+    "ja": "★5以上の英雄が含まれています。選択内容をご確認ください。"
+  },
+  "altar.chooseHero": {
+    "zh-Hans": "选择英雄",
+    "zh-Hant": "選擇英雄",
+    "en": "Choose a Hero",
+    "ja": "英雄を選択"
+  },
+  "altar.rebornPickerFilter": {
+    "zh-Hans": "仅可选择7星或8星英雄",
+    "zh-Hant": "僅可選擇7星或8星英雄",
+    "en": "Only 7★ or 8★ heroes are eligible",
+    "ja": "選択できるのは★7または★8の英雄です"
+  },
+  "altar.rebornEmpty": {
+    "zh-Hans": "没有可重生的7星或8星英雄",
+    "zh-Hant": "沒有可重生的7星或8星英雄",
+    "en": "No eligible 7★ or 8★ heroes",
+    "ja": "転生できる★7または★8の英雄がいません"
+  },
+  "altar.rebornLoading": {
+    "zh-Hans": "正在读取可重生英雄…",
+    "zh-Hant": "正在讀取可重生英雄…",
+    "en": "Loading eligible heroes…",
+    "ja": "転生できる英雄を読み込み中…"
+  },
+  "altar.shopLoading": {
+    "zh-Hans": "正在读取祭坛商店…",
+    "zh-Hant": "正在讀取祭壇商店…",
+    "en": "Loading the Altar Shop…",
+    "ja": "祭壇ショップを読み込み中…"
+  },
+  "altar.currency": {
+    "zh-Hans": "灵魂石碎片",
+    "zh-Hant": "靈魂石碎片",
+    "en": "Soul Stone Shards",
+    "ja": "魂石の欠片"
+  },
+  "altar.displayBalance": {
+    "zh-Hans": "灵魂石碎片 [1]",
+    "zh-Hant": "靈魂石碎片 [1]",
+    "en": "Soul Stone Shards [1]",
+    "ja": "魂石の欠片 [1]"
+  },
+  "altar.refresh": {
+    "zh-Hans": "刷新",
+    "zh-Hant": "刷新",
+    "en": "Restock",
+    "ja": "補充"
+  },
+  "altar.refreshPrice": {
+    "zh-Hans": "[1] 刷新",
+    "zh-Hant": "[1] 刷新",
+    "en": "[1] · Restock",
+    "ja": "[1] 補充"
+  },
+  "altar.purchaseLimit": {
+    "zh-Hans": "限购 [1]/[2]",
+    "zh-Hant": "限購 [1]/[2]",
+    "en": "Limit [1]/[2]",
+    "ja": "購入 [1]/[2]"
+  },
+  "altar.purchase": {
+    "zh-Hans": "购买",
+    "zh-Hant": "購買",
+    "en": "Buy",
+    "ja": "購入"
+  },
+  "altar.purchaseConfirm": {
+    "zh-Hans": "消耗 [1] 灵魂石碎片购买 [2] ×[3]？",
+    "zh-Hant": "消耗 [1] 靈魂石碎片購買 [2] ×[3]？",
+    "en": "Spend [1] Soul Stone Shards to buy [2] ×[3]?",
+    "ja": "魂石の欠片を[1]個使って[2]を[3]個購入しますか？"
+  },
+  "altar.refreshTitle": {
+    "zh-Hans": "刷新祭坛商店",
+    "zh-Hant": "刷新祭壇商店",
+    "en": "Restock Altar Shop",
+    "ja": "祭壇ショップの補充"
+  },
+  "altar.refreshConfirm": {
+    "zh-Hans": "消耗 [1] 灵魂石碎片补货并重置所有商品限购？",
+    "zh-Hant": "消耗 [1] 靈魂石碎片補貨並重設所有商品限購？",
+    "en": "Spend [1] Soul Stone Shards to restock and reset all purchase limits?",
+    "ja": "魂石の欠片を[1]個使って商品を補充し、すべての購入上限をリセットしますか？"
+  },
+  "altar.owned": {
+    "zh-Hans": "持有：[1]",
+    "zh-Hant": "持有：[1]",
+    "en": "Owned: [1]",
+    "ja": "所持数：[1]"
+  },
+  "altar.dismissalSource": {
+    "zh-Hans": "祭坛遣散",
+    "zh-Hant": "祭壇遣散",
+    "en": "Dismiss at the Altar",
+    "ja": "祭壇で英雄を解雇"
+  },
+  "altar.go": {
+    "zh-Hans": "前往",
+    "zh-Hant": "前往",
+    "en": "Go",
+    "ja": "移動"
+  },
+  "altar.unavailable": {
+    "zh-Hans": "暂未开放",
+    "zh-Hant": "暫未開放",
+    "en": "Unavailable",
+    "ja": "未開放です"
+  },
+  "altar.rebornUnlock": {
+    "zh-Hans": "角色达到[1]级开放英雄重生",
+    "zh-Hant": "角色達到[1]級開放英雄重生",
+    "en": "Hero rebirth unlocks at player level [1]",
+    "ja": "プレイヤーレベル[1]で英雄の転生が解放されます"
+  },
+  "altar.available": {
+    "zh-Hans": "可遣散英雄：[1]",
+    "zh-Hant": "可遣散英雄：[1]",
+    "en": "Eligible heroes: [1]",
+    "ja": "解雇できる英雄：[1]"
+  },
+  "altar.selected": {
+    "zh-Hans": "已选英雄：[1]/[2]",
+    "zh-Hant": "已選英雄：[1]/[2]",
+    "en": "Selected: [1]/[2]",
+    "ja": "選択した英雄：[1]/[2]"
+  },
+  "altar.autoSelect": {
+    "zh-Hans": "自动选择",
+    "zh-Hant": "自動選擇",
+    "en": "Auto Select",
+    "ja": "自動選択"
+  },
+  "altar.rebornPrice": {
+    "zh-Hans": "[1] 重生",
+    "zh-Hant": "[1] 重生",
+    "en": "[1] · Rebirth",
+    "ja": "[1] 転生"
+  },
+  "altar.rebornMessage": {
+    "zh-Hans": "消耗重生之叶，可将7星或8星英雄重生为英雄碎片。",
+    "zh-Hant": "消耗重生之葉，可將7星或8星英雄重生為英雄碎片。",
+    "en": "Spend Rebirth Leaves to turn a 7★ or 8★ hero into hero shards.",
+    "ja": "転生の葉を使うと、★7または★8の英雄を英雄の欠片に変換できます。"
+  },
+  "altar.rebornPreview": {
+    "zh-Hans": "重生预览",
+    "zh-Hant": "重生預覽",
+    "en": "Rebirth Preview",
+    "ja": "転生プレビュー"
+  },
+  "altar.originalHero": {
+    "zh-Hans": "本体英雄",
+    "zh-Hant": "本體英雄",
+    "en": "Original Hero",
+    "ja": "元の英雄"
+  },
+  "altar.randomShards": {
+    "zh-Hans": "随机英雄碎片",
+    "zh-Hant": "隨機英雄碎片",
+    "en": "Random Hero Shards",
+    "ja": "ランダム英雄の欠片"
+  },
+  "altar.chooseReborn": {
+    "zh-Hans": "选择要重生的英雄",
+    "zh-Hant": "選擇要重生的英雄",
+    "en": "Choose a hero to rebirth",
+    "ja": "転生させる英雄を選択"
+  },
+  "altar.selectionLimit": {
+    "zh-Hans": "单次最多遣散[1]名英雄",
+    "zh-Hant": "單次最多遣散[1]名英雄",
+    "en": "You can dismiss up to [1] heroes at a time",
+    "ja": "一度に解雇できる英雄は[1]人までです"
+  },
+  "altar.keepHero": {
+    "zh-Hans": "至少保留1名英雄",
+    "zh-Hant": "至少保留1名英雄",
+    "en": "Keep at least one hero",
+    "ja": "英雄を1人以上残してください"
+  },
+  "altar.selectHeroPrompt": {
+    "zh-Hans": "请选择英雄",
+    "zh-Hant": "請選擇英雄",
+    "en": "Select a hero",
+    "ja": "英雄を選択してください"
+  },
+  "altar.rebornLeafShort": {
+    "zh-Hans": "重生之叶不足",
+    "zh-Hant": "重生之葉不足",
+    "en": "Not enough Rebirth Leaves",
+    "ja": "転生の葉が足りません"
+  },
+  "altar.sacrificeRulesTitle": {
+    "zh-Hans": "遣散说明",
+    "zh-Hant": "遣散說明",
+    "en": "Dismissal Rules",
+    "ja": "解雇ルール"
+  },
+  "altar.rebornRulesTitle": {
+    "zh-Hans": "重生说明",
+    "zh-Hant": "重生說明",
+    "en": "Rebirth Rules",
+    "ja": "転生ルール"
+  },
+  "altar.sacrificeRulesBody": {
+    "zh-Hans": "每次最多遣散[1]名英雄，可获得灵魂石碎片及相应养成材料。已锁定、在主线阵容或竞技场防守阵容中、在酒馆执行任务的英雄无法遣散。至少保留1名英雄。",
+    "zh-Hant": "每次最多遣散[1]名英雄，可獲得靈魂石碎片及相應養成材料。已鎖定、在主線陣容或競技場防守陣容中、在酒館執行任務的英雄無法遣散。至少保留1名英雄。",
+    "en": "Dismiss up to [1] heroes at a time to receive Soul Stone Shards and recover training materials. Locked heroes, heroes in campaign or Arena defense lineups, and heroes on Tavern missions cannot be dismissed. Keep at least one hero.",
+    "ja": "一度に最大[1]人の英雄を解雇し、魂石の欠片と育成素材を受け取れます。ロック中、メインストーリーや闘技場の防衛編成に入っている英雄、酒場の任務中の英雄は解雇できません。英雄を1人以上残してください。"
+  },
+  "altar.rebornRulesBody": {
+    "zh-Hans": "仅7星或8星英雄可消耗重生之叶进行重生，获得英雄碎片并取回相应养成材料。已锁定或占用中的英雄无法重生，至少保留1名英雄。",
+    "zh-Hant": "僅7星或8星英雄可消耗重生之葉進行重生，獲得英雄碎片並取回相應養成材料。已鎖定或占用中的英雄無法重生，至少保留1名英雄。",
+    "en": "Spend Rebirth Leaves to rebirth a 7★ or 8★ hero and recover hero shards and training materials. Locked heroes and heroes currently in use cannot be reborn. Keep at least one hero.",
+    "ja": "★7または★8の英雄は転生の葉を使って転生でき、英雄の欠片と育成素材を取り戻せます。ロック中や使用中の英雄は転生できません。英雄を1人以上残してください。"
+  },
+  "altar.shelfChanged": {
+    "zh-Hans": "祭坛货架已更新，请重新选择",
+    "zh-Hant": "祭壇貨架已更新，請重新選擇",
+    "en": "The Altar Shop changed. Select the item again.",
+    "ja": "祭壇ショップの品ぞろえが変わりました。もう一度選択してください。"
+  },
+  "altar.assetSyncFailed": {
+    "zh-Hans": "祭坛资产同步失败",
+    "zh-Hant": "祭壇資產同步失敗",
+    "en": "Could not sync Altar inventory.",
+    "ja": "祭壇の所持品を同期できませんでした。"
+  },
+  "altar.requestFailed": {
+    "zh-Hans": "祭坛请求失败",
+    "zh-Hant": "祭壇請求失敗",
+    "en": "The Altar request failed.",
+    "ja": "祭壇の操作に失敗しました。"
+  },
+  "altar.invalidReceipt": {
+    "zh-Hans": "祭坛回执与原请求不符",
+    "zh-Hant": "祭壇回執與原請求不符",
+    "en": "The Altar response did not match the request.",
+    "ja": "祭壇の応答がリクエストと一致しませんでした。"
+  },
+  "altar.back": {
+    "zh-Hans": "返回",
+    "zh-Hant": "返回",
+    "en": "Back",
+    "ja": "戻る"
+  },
+  "goddess.title": {
+    "zh-Hans": "女神契约",
+    "zh-Hant": "女神契約",
+    "en": "Goddess Pact",
+    "ja": "女神の契約"
+  },
+  "goddess.selectTitle": {
+    "zh-Hans": "选择女神",
+    "zh-Hant": "選擇女神",
+    "en": "Select Goddess",
+    "ja": "女神を選択"
+  },
+  "goddess.loading": {
+    "zh-Hans": "正在读取女神契约",
+    "zh-Hant": "正在讀取女神契約",
+    "en": "Loading Goddess Pacts…",
+    "ja": "女神の契約を読み込み中…"
+  },
+  "goddess.levelTab": {
+    "zh-Hans": "等级",
+    "zh-Hant": "等級",
+    "en": "Level",
+    "ja": "レベル"
+  },
+  "goddess.skillTab": {
+    "zh-Hans": "技能",
+    "zh-Hant": "技能",
+    "en": "Skill",
+    "ja": "スキル"
+  },
+  "goddess.break": {
+    "zh-Hans": "突破",
+    "zh-Hant": "突破",
+    "en": "Ascend",
+    "ja": "突破"
+  },
+  "goddess.refine": {
+    "zh-Hans": "精炼",
+    "zh-Hant": "精煉",
+    "en": "Refine",
+    "ja": "精錬"
+  },
+  "goddess.raiseLevel": {
+    "zh-Hans": "提升等级",
+    "zh-Hant": "提升等級",
+    "en": "Level Up",
+    "ja": "レベルアップ"
+  },
+  "goddess.raiseSkill": {
+    "zh-Hans": "提升技能",
+    "zh-Hant": "提升技能",
+    "en": "Upgrade Skill",
+    "ja": "スキル強化"
+  },
+  "goddess.level": {
+    "zh-Hans": "等级 [1]",
+    "zh-Hant": "等級 [1]",
+    "en": "Level [1]",
+    "ja": "レベル [1]"
+  },
+  "goddess.vipRequirement": {
+    "zh-Hans": "女神 VIP [1] 解锁",
+    "zh-Hant": "女神 VIP [1] 解鎖",
+    "en": "Unlocks at Goddess VIP [1]",
+    "ja": "女神VIP [1]で解放"
+  },
+  "goddess.unlocked": {
+    "zh-Hans": "女神 VIP [1]　已解锁",
+    "zh-Hant": "女神 VIP [1]　已解鎖",
+    "en": "Goddess VIP [1] · Unlocked",
+    "ja": "女神VIP [1] · 解放済み"
+  },
+  "goddess.attributes": {
+    "zh-Hans": "等级 [1]　攻击 [2]　生命 [3]",
+    "zh-Hant": "等級 [1]　攻擊 [2]　生命 [3]",
+    "en": "Lv. [1]   ATK [2]   HP [3]",
+    "ja": "Lv. [1]　攻撃 [2]　HP [3]"
+  },
+  "goddess.deploy": {
+    "zh-Hans": "出阵",
+    "zh-Hant": "出陣",
+    "en": "Deploy",
+    "ja": "出陣"
+  },
+  "goddess.deployed": {
+    "zh-Hans": "已出阵",
+    "zh-Hant": "已出陣",
+    "en": "Deployed",
+    "ja": "出陣中"
+  },
+  "goddess.deployAfterUnlock": {
+    "zh-Hans": "解锁后可出阵",
+    "zh-Hant": "解鎖後可出陣",
+    "en": "Unlock to deploy",
+    "ja": "解放後に出陣できます"
+  },
+  "goddess.trainingVip": {
+    "zh-Hans": "培养于女神 VIP [1] 开放",
+    "zh-Hant": "培養於女神 VIP [1] 開放",
+    "en": "Training unlocks at Goddess VIP [1]",
+    "ja": "女神VIP [1]で育成解放"
+  },
+  "goddess.trainingMax": {
+    "zh-Hans": "当前培养已达上限",
+    "zh-Hant": "目前培養已達上限",
+    "en": "Training limit reached",
+    "ja": "育成上限に到達しました"
+  },
+  "goddess.trainingLevel": {
+    "zh-Hans": "需要女神等级 [1]",
+    "zh-Hant": "需要女神等級 [1]",
+    "en": "Requires Goddess level [1]",
+    "ja": "女神レベル [1]が必要"
+  },
+  "goddess.unknown": {
+    "zh-Hans": "女神 [1]",
+    "zh-Hant": "女神 [1]",
+    "en": "Goddess [1]",
+    "ja": "女神 [1]"
+  },
+  "goddess.skillInfo": {
+    "zh-Hans": "技能说明",
+    "zh-Hant": "技能說明",
+    "en": "Skill Details",
+    "ja": "スキル詳細"
+  },
+  "goddess.skillUnavailable": {
+    "zh-Hans": "技能说明暂不可用",
+    "zh-Hant": "技能說明暫不可用",
+    "en": "Skill details are unavailable",
+    "ja": "スキル詳細は現在表示できません"
+  },
+  "goddess.skillLevel": {
+    "zh-Hans": "[1]　Lv.[2]",
+    "zh-Hant": "[1]　Lv.[2]",
+    "en": "[1]  Lv. [2]",
+    "ja": "[1]　Lv.[2]"
+  },
+  "altar.shopShort": {
+    "zh-Hans": "商店",
+    "zh-Hant": "商店",
+    "en": "Shop",
+    "ja": "ショップ"
+  },
+  "goddess.trainSuccess": {
+    "zh-Hans": "女神培养成功",
+    "zh-Hant": "女神培養成功",
+    "en": "Goddess training complete",
+    "ja": "女神の育成が完了しました"
+  },
+  "goddess.errorLocked": {
+    "zh-Hans": "这位女神尚未解锁",
+    "zh-Hant": "這位女神尚未解鎖",
+    "en": "This goddess is still locked",
+    "ja": "この女神はまだ解放されていません"
+  },
+  "goddess.errorVip": {
+    "zh-Hans": "女神 VIP 达到 13 级后开放培养",
+    "zh-Hant": "女神 VIP 達到 13 級後開放培養",
+    "en": "Training unlocks at Goddess VIP 13",
+    "ja": "女神VIP 13で育成が解放されます"
+  },
+  "goddess.errorLevel": {
+    "zh-Hans": "女神等级未达到技能升级要求",
+    "zh-Hant": "女神等級未達到技能升級要求",
+    "en": "The goddess level is too low to upgrade this skill",
+    "ja": "スキル強化に必要な女神レベルに達していません"
+  },
+  "goddess.errorMax": {
+    "zh-Hans": "已达到培养上限",
+    "zh-Hant": "已達到培養上限",
+    "en": "Training limit reached",
+    "ja": "育成上限に到達しました"
+  },
+  "goddess.errorCost": {
+    "zh-Hans": "金币或培养材料不足",
+    "zh-Hant": "金幣或培養素材不足",
+    "en": "Not enough gold or training materials",
+    "ja": "ゴールドまたは育成素材が足りません"
+  },
+  "goddess.errorVersion": {
+    "zh-Hans": "培养状态已更新，请核对消耗后重试",
+    "zh-Hant": "培養狀態已更新，請核對消耗後重試",
+    "en": "Training details changed. Check the costs and try again.",
+    "ja": "育成情報が更新されました。消費量を確認してもう一度お試しください。"
+  },
+  "smith.equipment": {
+    "zh-Hans": "装备",
+    "zh-Hant": "裝備",
+    "en": "Gear",
+    "ja": "装備"
+  },
+  "smith.spirit": {
+    "zh-Hans": "精灵",
+    "zh-Hant": "精靈",
+    "en": "Spirits",
+    "ja": "精霊"
+  },
+  "smith.jewel": {
+    "zh-Hans": "宝石",
+    "zh-Hant": "寶石",
+    "en": "Gems",
+    "ja": "宝石"
+  },
+  "smith.god": {
+    "zh-Hans": "神装",
+    "zh-Hant": "神裝",
+    "en": "Divine Gear",
+    "ja": "神器"
+  },
+  "smith.weapon": {
+    "zh-Hans": "武器",
+    "zh-Hant": "武器",
+    "en": "Weapons",
+    "ja": "武器"
+  },
+  "smith.helmet": {
+    "zh-Hans": "头盔",
+    "zh-Hant": "頭盔",
+    "en": "Helmets",
+    "ja": "兜"
+  },
+  "smith.armor": {
+    "zh-Hans": "护甲",
+    "zh-Hant": "護甲",
+    "en": "Armor",
+    "ja": "鎧"
+  },
+  "smith.shoes": {
+    "zh-Hans": "鞋子",
+    "zh-Hant": "鞋子",
+    "en": "Boots",
+    "ja": "靴"
+  },
+  "smith.attackJewel": {
+    "zh-Hans": "攻击宝石",
+    "zh-Hant": "攻擊寶石",
+    "en": "Attack Gems",
+    "ja": "攻撃宝石"
+  },
+  "smith.healthJewel": {
+    "zh-Hans": "生命宝石",
+    "zh-Hant": "生命寶石",
+    "en": "HP Gems",
+    "ja": "HP宝石"
+  },
+  "smith.speedJewel": {
+    "zh-Hans": "速度宝石",
+    "zh-Hant": "速度寶石",
+    "en": "Speed Gems",
+    "ja": "速度宝石"
+  },
+  "smith.bulkCompose": {
+    "zh-Hans": "一键合成",
+    "zh-Hant": "一鍵合成",
+    "en": "Quick Fuse",
+    "ja": "一括合成"
+  },
+  "smith.jewelSource": {
+    "zh-Hans": "获取宝石",
+    "zh-Hant": "取得寶石",
+    "en": "Sources",
+    "ja": "入手先"
+  },
+  "smith.skillGuide": {
+    "zh-Hans": "技能预览",
+    "zh-Hant": "技能預覽",
+    "en": "Skill Guide",
+    "ja": "スキル図鑑"
+  },
+  "smith.selectSpirit": {
+    "zh-Hans": "选择精灵",
+    "zh-Hant": "選擇精靈",
+    "en": "Select Spirit",
+    "ja": "精霊を選択"
+  },
+  "smith.addMaterials": {
+    "zh-Hans": "添加材料",
+    "zh-Hant": "新增素材",
+    "en": "Add Materials",
+    "ja": "素材を追加"
+  },
+  "smith.addAll": {
+    "zh-Hans": "一键添加",
+    "zh-Hant": "一鍵新增",
+    "en": "Auto Add",
+    "ja": "一括追加"
+  },
+  "smith.noSpirits": {
+    "zh-Hans": "暂无精灵",
+    "zh-Hant": "暫無精靈",
+    "en": "No spirits",
+    "ja": "精霊がいません"
+  },
+  "smith.materialAttributes": {
+    "zh-Hans": "素材属性预览",
+    "zh-Hant": "素材屬性預覽",
+    "en": "Material Stat Preview",
+    "ja": "素材の能力値プレビュー"
+  },
+  "smith.godMaterialRule": {
+    "zh-Hans": "同模板的三件神装可用于升星",
+    "zh-Hant": "同模板的三件神裝可用於升星",
+    "en": "Use three copies of the same divine gear to raise its stars.",
+    "ja": "同じ種類の神器3つで星を上げられます。"
+  },
+  "smith.cost": {
+    "zh-Hans": "消耗",
+    "zh-Hant": "消耗",
+    "en": "Cost",
+    "ja": "消費"
+  },
+  "smith.godGuide": {
+    "zh-Hans": "神装图鉴",
+    "zh-Hant": "神裝圖鑑",
+    "en": "Divine Gear Guide",
+    "ja": "神器図鑑"
+  },
+  "smith.noGodAttributes": {
+    "zh-Hans": "暂无神装属性",
+    "zh-Hant": "暫無神裝屬性",
+    "en": "No divine gear stats",
+    "ja": "神器の能力値はありません"
+  },
+  "smith.spiritPicker": {
+    "zh-Hans": "精灵选择",
+    "zh-Hant": "精靈選擇",
+    "en": "Select Spirit",
+    "ja": "精霊選択"
+  },
+  "smith.godPicker": {
+    "zh-Hans": "神装选择",
+    "zh-Hant": "神裝選擇",
+    "en": "Select Divine Gear",
+    "ja": "神器選択"
+  },
+  "smith.spiritSkills": {
+    "zh-Hans": "精灵技能",
+    "zh-Hant": "精靈技能",
+    "en": "Spirit Skills",
+    "ja": "精霊スキル"
+  },
+  "smith.skillBasic": {
+    "zh-Hans": "低级",
+    "zh-Hant": "低階",
+    "en": "Basic",
+    "ja": "初級"
+  },
+  "smith.skillIntermediate": {
+    "zh-Hans": "中级",
+    "zh-Hant": "中階",
+    "en": "Medium",
+    "ja": "中級"
+  },
+  "smith.skillAdvanced": {
+    "zh-Hans": "高级",
+    "zh-Hant": "高階",
+    "en": "Advanced",
+    "ja": "上級"
+  },
+  "smith.skillSuper": {
+    "zh-Hans": "超级",
+    "zh-Hant": "超階",
+    "en": "Supreme",
+    "ja": "特級"
+  },
+  "smith.spiritUnavailable": {
+    "zh-Hans": "精灵合成尚未开放",
+    "zh-Hant": "精靈合成尚未開放",
+    "en": "Spirit fusion is not available yet.",
+    "ja": "精霊合成はまだ利用できません。"
+  },
+  "smith.godUnavailable": {
+    "zh-Hans": "神装升星尚未开放",
+    "zh-Hant": "神裝升星尚未開放",
+    "en": "Divine gear star upgrades are not available yet.",
+    "ja": "神器の星アップはまだ利用できません。"
+  },
+  "smith.godLevelGate": {
+    "zh-Hans": "角色[1]级、世界[2]级开放神装升星",
+    "zh-Hant": "角色[1]級、世界[2]級開放神裝升星",
+    "en": "Divine gear star upgrades require character Lv. [1] and world Lv. [2].",
+    "ja": "神器の星アップはキャラクターLv.[1]、世界Lv.[2]で解放されます。"
+  },
+  "smith.goldInsufficient": {
+    "zh-Hans": "金币不足",
+    "zh-Hant": "金幣不足",
+    "en": "Not enough gold.",
+    "ja": "ゴールドが足りません。"
+  },
+  "smith.materialsInsufficient": {
+    "zh-Hans": "合成材料不足",
+    "zh-Hant": "合成素材不足",
+    "en": "Not enough fusion materials.",
+    "ja": "合成素材が足りません。"
+  },
+  "smith.noEquipmentToForge": {
+    "zh-Hans": "没有可合成的装备",
+    "zh-Hant": "沒有可合成的裝備",
+    "en": "No gear available to fuse.",
+    "ja": "合成できる装備がありません。"
+  },
+  "smith.noJewelsToForge": {
+    "zh-Hans": "没有可合成的宝石",
+    "zh-Hant": "沒有可合成的寶石",
+    "en": "No gems available to fuse.",
+    "ja": "合成できる宝石がありません。"
+  },
+  "smith.selectSpiritFirst": {
+    "zh-Hans": "请先选择精灵",
+    "zh-Hant": "請先選擇精靈",
+    "en": "Select a spirit first.",
+    "ja": "先に精霊を選択してください。"
+  },
+  "smith.all": {
+    "zh-Hans": "全部",
+    "zh-Hant": "全部",
+    "en": "All",
+    "ja": "すべて"
+  },
+  "smith.score": {
+    "zh-Hans": "评分 [1]",
+    "zh-Hant": "評分 [1]",
+    "en": "Rating [1]",
+    "ja": "評価 [1]"
+  },
+  "smith.equipment.rulesTitle": {
+    "zh-Hans": "装备合成",
+    "zh-Hant": "裝備合成",
+    "en": "Gear Fusion",
+    "ja": "装備合成"
+  },
+  "smith.equipment.rulesBody": {
+    "zh-Hans": "消耗对应装备和金币，即可合成更高阶装备。已穿戴的装备不参与合成。一键合成只处理当前部位，确认前会显示总消耗和产物。",
+    "zh-Hant": "消耗指定裝備和金幣，即可合成更高階裝備。已穿戴的裝備無法用於合成。一鍵合成只處理目前部位，確認前會顯示總消耗和產物。",
+    "en": "Use matching gear and gold to fuse higher-tier equipment. Gear currently equipped cannot be used. Quick Fuse applies only to the selected slot and previews costs and results before confirmation.",
+    "ja": "指定の装備とゴールドで上位装備を合成できます。装着中の装備は素材にできません。一括合成は選択中の部位が対象で、確定前に消費量と完成品を確認できます。"
+  },
+  "smith.spirit.rulesTitle": {
+    "zh-Hans": "精灵合成",
+    "zh-Hant": "精靈合成",
+    "en": "Spirit Fusion",
+    "ja": "精霊合成"
+  },
+  "smith.spirit.rulesBody": {
+    "zh-Hans": "可以从背包选择精灵并查看实例详情。精灵合成尚未开放。",
+    "zh-Hant": "可以從背包選擇精靈並查看個別詳情。精靈合成尚未開放。",
+    "en": "Select spirits from your bag to inspect them. Spirit fusion is not available yet.",
+    "ja": "バッグの精霊を選択すると詳細を確認できます。精霊合成はまだ利用できません。"
+  },
+  "smith.jewel.rulesTitle": {
+    "zh-Hans": "宝石合成",
+    "zh-Hant": "寶石合成",
+    "en": "Gem Fusion",
+    "ja": "宝石合成"
+  },
+  "smith.jewel.rulesBody": {
+    "zh-Hans": "同类的三枚低星宝石可合成一枚高星宝石。装备在英雄身上的宝石不计入素材。一键合成只处理当前宝石类别。",
+    "zh-Hant": "同類的三枚低星寶石可合成一枚高星寶石。已鑲嵌在英雄身上的寶石無法用於合成。一鍵合成只處理目前的寶石類別。",
+    "en": "Fuse three lower-star gems of the same type into one higher-star gem. Gems equipped by heroes are excluded. Quick Fuse applies only to the selected gem type.",
+    "ja": "同じ種類の低ランク宝石3つから上位の宝石1つを合成できます。英雄に装着中の宝石は素材にできません。一括合成は選択中の種類が対象です。"
+  },
+  "smith.god.rulesTitle": {
+    "zh-Hans": "神装升星",
+    "zh-Hant": "神裝升星",
+    "en": "Divine Gear Stars",
+    "ja": "神器の星アップ"
+  },
+  "smith.god.rulesBody": {
+    "zh-Hans": "选择背包中的独立神装实例以查看素材属性。神装升星尚未开放。",
+    "zh-Hant": "選擇背包中的個別神裝以查看素材屬性。神裝升星尚未開放。",
+    "en": "Select individual divine gear pieces in your bag to inspect their stats. Star upgrades are not available yet.",
+    "ja": "バッグの神器を選択すると素材の能力値を確認できます。神器の星アップはまだ利用できません。"
+  },
+  "smith.goldCost": {
+    "zh-Hans": "消耗金币:[1]",
+    "zh-Hant": "消耗金幣：[1]",
+    "en": "Gold cost: [1]",
+    "ja": "消費ゴールド：[1]"
+  },
+  "smith.selectedCount": {
+    "zh-Hans": "已选数量（[1]/[2]）",
+    "zh-Hant": "已選數量（[1]/[2]）",
+    "en": "Selected ([1]/[2])",
+    "ja": "選択数（[1]/[2]）"
+  },
+  "smith.stockChanged": {
+    "zh-Hans": "库存已变化，请重新预览合成",
+    "zh-Hant": "庫存已變更，請重新預覽合成。",
+    "en": "Your inventory changed. Preview the fusion again.",
+    "ja": "所持品が変わりました。合成内容をもう一度確認してください。"
+  },
+  "smith.forgeRequestFailed": {
+    "zh-Hans": "装备合成请求失败",
+    "zh-Hant": "裝備合成請求失敗",
+    "en": "Could not fuse gear.",
+    "ja": "装備を合成できませんでした。"
+  },
+  "smith.previewMismatch": {
+    "zh-Hans": "合成预演与所选部位不符",
+    "zh-Hant": "合成預覽與所選部位不符",
+    "en": "The fusion preview does not match the selected slot.",
+    "ja": "合成プレビューが選択中の部位と一致しません。"
+  },
+  "smith.receiptMismatch": {
+    "zh-Hans": "装备合成回执与原请求不符",
+    "zh-Hant": "裝備合成回覆與原請求不符",
+    "en": "The gear fusion result does not match the request.",
+    "ja": "装備の合成結果がリクエストと一致しません。"
+  },
+  "vip.benefits": {
+    "zh-Hans": "VIP权益",
+    "zh-Hant": "VIP權益",
+    "en": "VIP Perks",
+    "ja": "VIP特典"
+  },
+  "vip.fetterPower": {
+    "zh-Hans": "羁绊之力",
+    "zh-Hant": "羈絆之力",
+    "en": "Bond Power",
+    "ja": "絆の力"
+  },
+  "vip.progress": {
+    "zh-Hans": "进度",
+    "zh-Hant": "進度",
+    "en": "Progress",
+    "ja": "進捗"
+  },
+  "vip.fetterUnavailable": {
+    "zh-Hans": "羁绊之力暂未开放",
+    "zh-Hant": "羈絆之力暫未開放",
+    "en": "Bond Power is not available yet.",
+    "ja": "絆の力はまだ利用できません。"
+  },
+  "vip.syncPending": {
+    "zh-Hans": "契约进度尚未同步",
+    "zh-Hant": "契約進度尚未同步",
+    "en": "Contract progress is syncing.",
+    "ja": "契約の進捗を同期中です。"
+  },
+  "vip.allUnlocked": {
+    "zh-Hans": "契约已全部解锁",
+    "zh-Hant": "契約已全部解鎖",
+    "en": "All contracts unlocked.",
+    "ja": "すべての契約を解放済みです。"
+  },
+  "vip.privilegePreview": {
+    "zh-Hans": "预览：[1]",
+    "zh-Hant": "預覽：[1]",
+    "en": "Preview: [1]",
+    "ja": "プレビュー：[1]"
+  },
+  "vip.taskUnavailable": {
+    "zh-Hans": "玩法尚未接入",
+    "zh-Hant": "玩法尚未開放",
+    "en": "Feature unavailable",
+    "ja": "機能は未開放です"
+  },
+  "vip.go": {
+    "zh-Hans": "前 往",
+    "zh-Hant": "前 往",
+    "en": "Go",
+    "ja": "移動"
+  },
+  "vip.unlockAt": {
+    "zh-Hans": "VIP [1] 解锁",
+    "zh-Hant": "VIP [1] 解鎖",
+    "en": "Unlocks at VIP [1]",
+    "ja": "VIP [1] で解放"
+  },
+  "vip.unlockedAt": {
+    "zh-Hans": "VIP [1] 已解锁",
+    "zh-Hant": "VIP [1] 已解鎖",
+    "en": "Unlocked at VIP [1]",
+    "ja": "VIP [1] で解放済み"
+  },
+  "trial.title": {
+    "zh-Hans": "勇者试炼",
+    "zh-Hant": "勇者試煉",
+    "en": "Hero's Trial",
+    "ja": "勇者の試練"
+  },
+  "trial.mapDifficulty": {
+    "zh-Hans": "勇者试炼 · [1]",
+    "zh-Hant": "勇者試煉・[1]",
+    "en": "Hero's Trial · [1]",
+    "ja": "勇者の試練・[1]"
+  },
+  "trial.tier.1": {
+    "zh-Hans": "普通",
+    "zh-Hant": "普通",
+    "en": "Normal",
+    "ja": "ノーマル"
+  },
+  "trial.tier.2": {
+    "zh-Hans": "精英",
+    "zh-Hant": "精英",
+    "en": "Elite",
+    "ja": "エリート"
+  },
+  "trial.tier.3": {
+    "zh-Hans": "噩梦",
+    "zh-Hant": "噩夢",
+    "en": "Nightmare",
+    "ja": "ナイトメア"
+  },
+  "trial.todayRewards": {
+    "zh-Hans": "今日累计奖励",
+    "zh-Hant": "今日累計獎勵",
+    "en": "Today's Rewards",
+    "ja": "本日の累計報酬"
+  },
+  "trial.shopButton": {
+    "zh-Hans": "活动商城",
+    "zh-Hant": "活動商城",
+    "en": "Shop",
+    "ja": "商店"
+  },
+  "trial.supportButton": {
+    "zh-Hans": "好友助阵",
+    "zh-Hant": "好友助陣",
+    "en": "Support",
+    "ja": "支援"
+  },
+  "trial.difficulty": {
+    "zh-Hans": "难度选择",
+    "zh-Hant": "難度選擇",
+    "en": "Select Difficulty",
+    "ja": "難易度選択"
+  },
+  "trial.select": {
+    "zh-Hans": "选择",
+    "zh-Hant": "選擇",
+    "en": "Select",
+    "ja": "選択"
+  },
+  "trial.retry": {
+    "zh-Hans": "重新读取",
+    "zh-Hant": "重新讀取",
+    "en": "Reload",
+    "ja": "再読み込み"
+  },
+  "trial.difficultyNotice": {
+    "zh-Hans": "选定难度后，本轮试炼不可更改",
+    "zh-Hant": "選定難度後，本輪試煉不可更改",
+    "en": "Difficulty is fixed for this run.",
+    "ja": "難易度は今回の試練中は変更できません。"
+  },
+  "trial.combatPending": {
+    "zh-Hans": "战斗规则待接入",
+    "zh-Hant": "戰鬥規則待接入",
+    "en": "Combat unavailable",
+    "ja": "戦闘未開放"
+  },
+  "trial.unlockPower": {
+    "zh-Hans": "战力 [1] 开启",
+    "zh-Hant": "戰力 [1] 開啟",
+    "en": "Requires [1] Power",
+    "ja": "戦力 [1] で開放"
+  },
+  "trial.clearPrevious": {
+    "zh-Hans": "通关[1]难度后开启",
+    "zh-Hant": "通關[1]難度後開啟",
+    "en": "Clear [1] to unlock",
+    "ja": "[1]クリアで開放"
+  },
+  "trial.stage": {
+    "zh-Hans": "第 [1] 关",
+    "zh-Hant": "第 [1] 關",
+    "en": "Stage [1]",
+    "ja": "第 [1] ステージ"
+  },
+  "trial.stagePending": {
+    "zh-Hans": "暂未开放",
+    "zh-Hant": "暫未開放",
+    "en": "Unavailable",
+    "ja": "未開放"
+  },
+  "trial.frontRow": {
+    "zh-Hans": "前排",
+    "zh-Hant": "前排",
+    "en": "Front",
+    "ja": "前列"
+  },
+  "trial.backRow": {
+    "zh-Hans": "后排",
+    "zh-Hant": "後排",
+    "en": "Back",
+    "ja": "後列"
+  },
+  "trial.challengeRewards": {
+    "zh-Hans": "挑战奖励",
+    "zh-Hant": "挑戰獎勵",
+    "en": "Challenge Rewards",
+    "ja": "挑戦報酬"
+  },
+  "trial.reward": {
+    "zh-Hans": "奖励",
+    "zh-Hant": "獎勵",
+    "en": "Rewards",
+    "ja": "報酬"
+  },
+  "trial.claim": {
+    "zh-Hans": "领取",
+    "zh-Hant": "領取",
+    "en": "Claim",
+    "ja": "受け取る"
+  },
+  "trial.deploy": {
+    "zh-Hans": "出阵",
+    "zh-Hant": "出陣",
+    "en": "Deploy",
+    "ja": "出陣"
+  },
+  "trial.formation": {
+    "zh-Hans": "勇者试炼出阵",
+    "zh-Hant": "勇者試煉出陣",
+    "en": "Deploy for the Trial",
+    "ja": "勇者の試練に出陣"
+  },
+  "trial.formationLevel": {
+    "zh-Hans": "Lv.40出阵",
+    "zh-Hant": "Lv.40 出陣",
+    "en": "Deploy at Lv. 40",
+    "ja": "Lv.40で出陣"
+  },
+  "trial.lineup": {
+    "zh-Hans": "勇者试炼阵容",
+    "zh-Hant": "勇者試煉陣容",
+    "en": "Trial Formation",
+    "ja": "勇者の試練編成"
+  },
+  "trial.earned": {
+    "zh-Hans": "本次获得",
+    "zh-Hant": "本次獲得",
+    "en": "Rewards Earned",
+    "ja": "獲得報酬"
+  },
+  "trial.replaySaved": {
+    "zh-Hans": "战报已保存",
+    "zh-Hant": "戰報已儲存",
+    "en": "Replay saved",
+    "ja": "戦闘記録を保存しました"
+  },
+  "trial.rules": {
+    "zh-Hans": "每日 0 点刷新。每天可选一次难度，逐关挑战并领取宝箱。双方英雄的剩余生命带入下一场。",
+    "zh-Hant": "每日 0 點刷新。每天可選一次難度，逐關挑戰並領取寶箱。雙方英雄的剩餘生命帶入下一場。",
+    "en": "The trial resets daily at midnight. Choose a difficulty once per day, clear stages, and claim chests. Remaining HP carries over to the next battle for both sides.",
+    "ja": "試練は毎日0時にリセットされます。難易度は1日1回選択でき、ステージを攻略すると宝箱を受け取れます。双方の英雄の残りHPは次の戦闘に引き継がれます。"
+  },
+  "trial.hero": {
+    "zh-Hans": "英雄 [1]",
+    "zh-Hant": "英雄 [1]",
+    "en": "Hero [1]",
+    "ja": "英雄 [1]"
+  },
+  "trial.support.title": {
+    "zh-Hans": "好友支援",
+    "zh-Hant": "好友支援",
+    "en": "Friend Support",
+    "ja": "フレンド支援"
+  },
+  "trial.support.friend": {
+    "zh-Hans": "好友助战",
+    "zh-Hant": "好友助戰",
+    "en": "Borrow",
+    "ja": "助っ人"
+  },
+  "trial.support.own": {
+    "zh-Hans": "我的支援",
+    "zh-Hant": "我的支援",
+    "en": "My Support",
+    "ja": "自分の支援"
+  },
+  "trial.support.from": {
+    "zh-Hans": "来自好友 [1]",
+    "zh-Hant": "來自好友 [1]",
+    "en": "From [1]",
+    "ja": "フレンド：[1]"
+  },
+  "trial.support.overPower": {
+    "zh-Hans": "战力过高",
+    "zh-Hant": "戰力過高",
+    "en": "Power too high",
+    "ja": "戦力超過"
+  },
+  "trial.support.powerLimit": {
+    "zh-Hans": "助战战力不可超过己方单个英雄最高战力的 120%",
+    "zh-Hant": "助戰戰力不可超過己方單個英雄最高戰力的 120%",
+    "en": "A support hero's Power cannot exceed 120% of your strongest hero's Power.",
+    "ja": "助っ人の戦力は、自分の最強英雄の戦力の120%までです。"
+  },
+  "trial.support.dispatchLevel": {
+    "zh-Hans": "可派遣 Lv.40 及以上英雄",
+    "zh-Hant": "可派遣 Lv.40 及以上英雄",
+    "en": "Heroes at Lv. 40 or above can be dispatched.",
+    "ja": "Lv.40以上の英雄を派遣できます。"
+  },
+  "trial.support.dispatchCount": {
+    "zh-Hans": "已派遣 [1]/[2]　可派遣 Lv.40 及以上英雄",
+    "zh-Hant": "已派遣 [1]/[2]　可派遣 Lv.40 及以上英雄",
+    "en": "Dispatched [1]/[2] · Lv. 40+ heroes eligible",
+    "ja": "派遣済み [1]/[2]・Lv.40以上の英雄を派遣可能"
+  },
+  "trial.support.pickLimit": {
+    "zh-Hans": "今日最多选择 3 名助战英雄",
+    "zh-Hant": "今日最多選擇 3 名助戰英雄",
+    "en": "You can select up to 3 support heroes today.",
+    "ja": "本日選択できる助っ人は3名までです。"
+  },
+  "trial.support.deployed": {
+    "zh-Hans": "已出阵",
+    "zh-Hant": "已出陣",
+    "en": "Deployed",
+    "ja": "出陣済み"
+  },
+  "trial.support.dispatched": {
+    "zh-Hans": "已派遣",
+    "zh-Hant": "已派遣",
+    "en": "Dispatched",
+    "ja": "派遣済み"
+  },
+  "trial.support.dispatch": {
+    "zh-Hans": "派遣",
+    "zh-Hant": "派遣",
+    "en": "Dispatch",
+    "ja": "派遣"
+  },
+  "trial.shop.title": {
+    "zh-Hans": "试炼商店",
+    "zh-Hant": "試煉商店",
+    "en": "Trial Shop",
+    "ja": "試練商店"
+  },
+  "trial.shop.refreshIn": {
+    "zh-Hans": "免费刷新 [1]",
+    "zh-Hant": "免費刷新 [1]",
+    "en": "Free reset in [1]",
+    "ja": "無料更新まで [1]"
+  },
+  "trial.shop.weeklyLimit": {
+    "zh-Hans": "每周限购 [1]/[2]",
+    "zh-Hant": "每週限購 [1]/[2]",
+    "en": "Weekly limit [1]/[2]",
+    "ja": "週間上限 [1]/[2]"
+  },
+  "trial.shop.insufficient": {
+    "zh-Hans": "试炼之血不足或已达到限购",
+    "zh-Hant": "試煉之血不足或已達到限購",
+    "en": "Not enough Trial Blood or the purchase limit has been reached.",
+    "ja": "試練の血が不足しているか、購入上限に達しました。"
+  },
+  "trial.assistanceFailed": {
+    "zh-Hans": "试炼助战读取失败",
+    "zh-Hant": "試煉助戰讀取失敗",
+    "en": "Could not load Trial support.",
+    "ja": "試練の助っ人情報を読み込めませんでした。"
+  },
+  "trial.requestFailed": {
+    "zh-Hans": "试炼请求失败",
+    "zh-Hant": "試煉請求失敗",
+    "en": "The Trial request failed.",
+    "ja": "試練のリクエストに失敗しました。"
+  },
+  "trial.invalidReceipt": {
+    "zh-Hans": "试炼回执与本次请求不符",
+    "zh-Hant": "試煉回執與本次請求不符",
+    "en": "The Trial response did not match the request.",
+    "ja": "試練の応答がリクエストと一致しません。"
+  },
+  "trial.invalidReplay": {
+    "zh-Hans": "试炼战报关卡与本次进度不符",
+    "zh-Hant": "試煉戰報關卡與本次進度不符",
+    "en": "The replay stage did not match your Trial progress.",
+    "ja": "戦闘記録のステージが試練の進行状況と一致しません。"
+  },
+  "trial.shop.requestFailed": {
+    "zh-Hans": "试炼商店请求失败",
+    "zh-Hant": "試煉商店請求失敗",
+    "en": "The Trial Shop request failed.",
+    "ja": "試練商店のリクエストに失敗しました。"
+  },
+  "trial.shop.invalidReceipt": {
+    "zh-Hans": "试炼商店购买回包与本次确认不符",
+    "zh-Hant": "試煉商店購買回應與本次確認不符",
+    "en": "The Trial Shop response did not match the confirmed purchase.",
+    "ja": "試練商店の応答が確定した購入内容と一致しません。"
+  },
+  "blessing.normal": {
+    "zh-Hans": "常规",
+    "zh-Hant": "常規",
+    "en": "Standard",
+    "ja": "通常"
+  },
+  "blessing.advanced": {
+    "zh-Hans": "高级",
+    "zh-Hant": "進階",
+    "en": "Advanced",
+    "ja": "上級"
+  },
+  "blessing.luckyValue": {
+    "zh-Hans": "幸运值",
+    "zh-Hant": "幸運值",
+    "en": "Luck",
+    "ja": "幸運値"
+  },
+  "blessing.exhausted": {
+    "zh-Hans": "已领",
+    "zh-Hant": "已領",
+    "en": "Claimed",
+    "ja": "獲得済み"
+  },
+  "blessing.refresh": {
+    "zh-Hans": "刷新",
+    "zh-Hant": "刷新",
+    "en": "Refresh",
+    "ja": "更新"
+  },
+  "blessing.freeRefresh": {
+    "zh-Hans": "免费刷新",
+    "zh-Hant": "免費刷新",
+    "en": "Free Refresh",
+    "ja": "無料更新"
+  },
+  "blessing.paidRefresh": {
+    "zh-Hans": "刷新 [1] 钻",
+    "zh-Hant": "刷新 [1] 鑽",
+    "en": "Refresh · [1] Gems",
+    "ja": "更新・ダイヤ[1]個"
+  },
+  "blessing.drawOne": {
+    "zh-Hans": "抽 1 次",
+    "zh-Hant": "抽 1 次",
+    "en": "Draw 1",
+    "ja": "1回"
+  },
+  "blessing.drawTen": {
+    "zh-Hans": "抽 10 次",
+    "zh-Hant": "抽 10 次",
+    "en": "Draw 10",
+    "ja": "10回"
+  },
+  "blessing.tenVip": {
+    "zh-Hans": "女神VIP3开启常规十连",
+    "zh-Hant": "女神 VIP3 開啟常規十連",
+    "en": "Goddess VIP 3 unlocks standard 10-draws",
+    "ja": "女神VIP3で通常10連が開放"
+  },
+  "blessing.advancedLock": {
+    "zh-Hans": "冒险等级达到[1]级开放高级祈福池",
+    "zh-Hant": "冒險等級達到[1]級開放進階祈福池",
+    "en": "Advanced Blessings unlock at Adventure Lv. [1].",
+    "ja": "冒険Lv.[1]で上級祈願が開放されます。"
+  },
+  "blessing.rulesTitle": {
+    "zh-Hans": "祈福池规则",
+    "zh-Hant": "祈福池規則",
+    "en": "Blessing Rules",
+    "ja": "祈願ルール"
+  },
+  "blessing.rules": {
+    "zh-Hans": "1. 常规祈福池在冒险等级达到10级时开放，高级祈福池在30级时开放。\n\n2. 每次祈福消耗对应祈福币，获得幸运值和四叶草。常规十连在女神VIP3时开放，消耗8枚祈福币。\n\n3. 每日0点自动更换奖池。免费刷新每3小时可用一次，冷却期间可消耗30钻石刷新。上锁奖品每盘只能获得一次。\n\n4. 两个奖池分别累计幸运值并领取对应奖励。领完5档后扣除1000幸运值，剩余幸运值保留至下一轮。",
+    "zh-Hant": "1. 常規祈福池在冒險等級達到10級時開放，進階祈福池在30級時開放。\n\n2. 每次祈福消耗對應的祈福幣，獲得幸運值和四葉草。常規十連在女神 VIP3 時開放，消耗8枚祈福幣。\n\n3. 每日0點自動更換獎池。免費刷新每3小時可用一次，冷卻期間可消耗30鑽石刷新。上鎖獎品每盤只能獲得一次。\n\n4. 兩個獎池分別累計幸運值並領取對應獎勵。領完5檔後扣除1000幸運值，剩餘幸運值保留至下一輪。",
+    "en": "1. Standard Blessings unlock at Adventure Lv. 10. Advanced Blessings unlock at Lv. 30.\n\n2. Each draw spends the pool's Blessing Coins and earns Luck and Clovers. Goddess VIP 3 unlocks the standard 10-draw for 8 coins.\n\n3. Prize boards reset daily at midnight. One free refresh is available every 3 hours. Refreshing during cooldown costs 30 Gems. Locked prizes can be won once per board.\n\n4. Each pool tracks Luck and rewards separately. Claiming all 5 tiers spends 1,000 Luck. Any excess carries into the next cycle.",
+    "ja": "1. 冒険Lv.10で通常祈願、Lv.30で上級祈願が開放されます。\n\n2. 祈願では対応する祈願コインを消費し、幸運値と四つ葉を獲得します。女神VIP3で通常10連が開放され、コイン8枚で引けます。\n\n3. 賞品盤は毎日0時に自動更新されます。3時間ごとに1回無料で更新でき、待機中はダイヤ30個で更新できます。ロック付き賞品は各賞品盤で1回のみ獲得できます。\n\n4. 幸運値と報酬は祈願ごとに集計されます。5段階すべての報酬を受け取ると幸運値を1,000消費し、残りは次の周回に引き継がれます。"
+  },
+  "blessing.repeat": {
+    "zh-Hans": "再来一次",
+    "zh-Hant": "再來一次",
+    "en": "Draw Again",
+    "ja": "もう一度"
+  },
+  "blessing.shop.title": {
+    "zh-Hans": "四叶草商店",
+    "zh-Hant": "四葉草商店",
+    "en": "Clover Shop",
+    "ja": "四つ葉商店"
+  },
+  "blessing.shop.balance": {
+    "zh-Hans": "四叶草  [1]",
+    "zh-Hant": "四葉草  [1]",
+    "en": "Clovers  [1]",
+    "ja": "四つ葉  [1]"
+  },
+  "blessing.shop.refresh": {
+    "zh-Hans": "[1] 四叶草刷新",
+    "zh-Hant": "[1] 四葉草刷新",
+    "en": "Refresh · [1] Clovers",
+    "ja": "更新・四つ葉[1]個"
+  },
+  "blessing.shop.autoRefresh": {
+    "zh-Hans": "自动刷新 [1]",
+    "zh-Hant": "自動刷新 [1]",
+    "en": "Auto refresh in [1]",
+    "ja": "自動更新まで [1]"
+  },
+  "blessing.shop.insufficient": {
+    "zh-Hans": "四叶草不足",
+    "zh-Hant": "四葉草不足",
+    "en": "Not enough Clovers.",
+    "ja": "四つ葉が不足しています。"
+  },
+  "blessing.assetsFailed": {
+    "zh-Hans": "祈福资产同步失败",
+    "zh-Hant": "祈福資產同步失敗",
+    "en": "Could not sync the Blessing rewards.",
+    "ja": "祈願報酬を同期できませんでした。"
+  },
+  "blessing.requestFailed": {
+    "zh-Hans": "祈福请求失败",
+    "zh-Hant": "祈福請求失敗",
+    "en": "The Blessing request failed.",
+    "ja": "祈願のリクエストに失敗しました。"
+  },
+  "blessing.invalidReceipt": {
+    "zh-Hans": "祈福回执与原请求不符",
+    "zh-Hant": "祈福回執與原請求不符",
+    "en": "The Blessing response did not match the request.",
+    "ja": "祈願の応答がリクエストと一致しません。"
+  },
+  "blessing.shopButton": {
+    "zh-Hans": "商店",
+    "zh-Hant": "商店",
+    "en": "Shop",
+    "ja": "商店"
   }
 }

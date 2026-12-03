@@ -1,5 +1,16 @@
 /** 祭坛离线回归，加载当前策划表并通过真实模块路由模拟库存、货架和断线回执。 */
 import { strict as assert } from "node:assert";
+import { readFileSync } from "node:fs";
+import { Button, Color, Label, Node, Sprite, UITransform } from "cc";
+import { GlobalI18n } from "../assets/scripts/kernel/config/GlobalI18n";
+import { UIButton } from "../assets/scripts/kernel/framework/ui/UIButton";
+import { UIStateSwitch } from "../assets/scripts/kernel/framework/ui/UIStateSwitch";
+import { UITabGroup } from "../assets/scripts/kernel/framework/ui/UITabGroup";
+import { AltarShopCell } from "../assets/scripts/features/altar/ui/AltarShopCell";
+import { AltarView } from "../assets/scripts/features/altar/ui/AltarView";
+import { AltarRebornPickerView } from "../assets/scripts/features/altar/ui/AltarRebornPickerView";
+import { PriceButton } from "../assets/scripts/features/common/ui/PriceButton";
+import { installUiLocale } from "./LocalizedUiFixture";
 import { webcrypto } from "node:crypto";
 import { setTimeout as wait } from "node:timers/promises";
 import { Protocol } from "../assets/scripts/game/protocol/Protocol";
@@ -23,6 +34,10 @@ import { VipModel } from "../assets/scripts/features/vip/VipModel";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
 
 const ROLE_ID = "role-altar";
+
+function altarPrefab(name: string): any[] {
+    return JSON.parse(readFileSync(`client/assets/bundles/module/altar/prefabs/${name}.prefab`, "utf8"));
+}
 
 interface Pending {
     readonly name: GameFrame["name"];
@@ -337,10 +352,221 @@ async function checkMissingSnapshot(fixture: Fixture): Promise<void> {
     assert.equal(AltarModel.instance.snapshot?.shelfVersion, 2);
 }
 
+/** 使用真实四语包检查货位金额、限购、售罄和复用格的单一点击路径。 */
+async function checkLocalizedShopCell(): Promise<void> {
+    class ClickFixture extends UIButton {
+        public mount(): void { super.onLoad(); super.onEnable(); }
+        public resetThrottle(): void { super.onDisable(); super.onEnable(); }
+        public release(): void { super.onDestroy(); }
+    }
+    class PriceFixture extends PriceButton {
+        public mount(): void { super.onLoad(); super.onEnable(); }
+        public release(): void { super.onDestroy(); }
+    }
+    const node = new Node("AltarShopCell");
+    const engineButton = node.addComponent(Button);
+    const button = node.addComponent(ClickFixture);
+    const money = new Node("PriceBoard");
+    button.grayTargets = [money.addComponent(Sprite)];
+    const currencyAmount = money.addComponent(Label);
+    currencyAmount.color = new Color(255, 255, 255);
+    const sold = new Node("SoldOutTag");
+    const doneLabel = sold.addComponent(Label);
+    const limit = new Node("PurchaseLimit").addComponent(Label);
+    const stateSwitch = node.addComponent(UIStateSwitch);
+    stateSwitch.configure([{ state: "currency", nodes: [money] }, { state: "done", nodes: [sold] }]);
+    button.mount();
+    const price = Object.assign(new PriceFixture(), { node, button, stateSwitch, currencyAmount, doneLabel });
+    price.mount();
+    const cell = node.addComponent(AltarShopCell);
+    Object.assign(cell, { _limit: limit, _price: price, _item: { render: () => {} } });
+    const row = shelf(1).products[0];
+    let clicks = 0;
+    const stop = UIButton.bind(node, () => { clicks++; });
+    try {
+        for (const [locale, expectedLimit, expectedSold] of [
+            ["zh-Hans", "限购 0/1", "已售罄"],
+            ["zh-Hant", "限購 0/1", "已售罄"],
+            ["en", "Limit 0/1", "Sold out"],
+            ["ja", "購入 0/1", "販売終了"],
+        ]) {
+            await installUiLocale(locale);
+            cell.render(row, ALTAR_CURRENCY_ITEM_ID, row.price, false);
+            assert.equal(limit.string, expectedLimit);
+            assert.equal(currencyAmount.string, String(row.price));
+            assert.equal(currencyAmount.color.g, 255);
+            assert.equal(engineButton.interactable, true);
+            cell.render(row, ALTAR_CURRENCY_ITEM_ID, row.price - 1, false);
+            assert.equal(currencyAmount.color.g, 116);
+            const before = clicks;
+            node.emit(Button.EventType.CLICK);
+            node.emit(Button.EventType.CLICK);
+            assert.equal(clicks, before + 1, "余额不足仍可通过唯一点击查看来源，连续两次手势受节流");
+            cell.render({ ...row, bought: row.limit }, ALTAR_CURRENCY_ITEM_ID, row.price, false);
+            assert.equal(money.active, false);
+            assert.equal(sold.active, true);
+            assert.equal(doneLabel.string, expectedSold);
+            node.emit(Button.EventType.CLICK);
+            assert.equal(clicks, before + 1, "售罄格不派发选择");
+            cell.render(row, ALTAR_CURRENCY_ITEM_ID, row.price, true);
+            assert.equal(engineButton.interactable, false);
+            button.resetThrottle();
+        }
+        assert.equal(GlobalI18n.instance.t("altar.rebornPrice", 100), "100 転生");
+    } finally {
+        stop();
+        price.release();
+        button.release();
+        await installUiLocale();
+    }
+}
+
+/** 原 Prefab 的第三行价签完整落在遮罩内，遮罩与页脚按钮互不抢占。 */
+function checkShopViewport(): void {
+    const shop = altarPrefab("AltarShopView");
+    const cell = altarPrefab("AltarShopCell");
+    const node = (asset: any[], name: string) => asset.find(row => row._name === name && row.__type__ === "cc.Node");
+    const shape = (asset: any[], node: any) => node._components.map(ref => asset[ref.__id__])
+        .find(row => row.__type__ === "cc.UITransform")._contentSize;
+    const mask = node(shop, "Viewport");
+    const scroll = node(shop, "ShopProducts");
+    const body = shop.find(row => row.columns === 3 && row.virtual);
+    const rowHeight = shape(cell, node(cell, "AltarShopCell")).height;
+    const price = node(cell, "PriceBoard");
+    const priceBottom = node(cell, "AltarShopCell")._lpos.y + price._lpos.y - shape(cell, price).height / 2;
+    const priceEnd = body.paddingTop + 2 * (rowHeight + body.spacingY) + rowHeight / 2 - priceBottom;
+    const maskHeight = shape(shop, mask).height;
+    const maskBottom = scroll._lpos.y - maskHeight / 2;
+    assert.equal(shape(shop, scroll).height, maskHeight);
+    assert.equal(node(shop, "Content")._lpos.y, maskHeight / 2, "初始纵向内容与遮罩顶边对齐");
+    assert.ok(maskHeight - priceEnd >= 6, "第三行价格板完整可见并留出至少 6px 底距");
+    for (const name of ["SpiritStoneWallet", "RefreshShopButton"]) {
+        const footer = node(shop, name);
+        assert.ok(maskBottom - (footer._lpos.y + shape(shop, footer).height / 2) >= 8, "遮罩与页脚控件留有独立间距");
+    }
+}
+
+/** 挂载原 Prefab 对应的按钮和面板，模拟 View 已打开、子页签尚未激活。 */
+async function checkRebornTabClick(): Promise<void> {
+    const asset = altarPrefab("AltarView");
+    const source = asset.find(row => row._tabs && row._panels);
+    const tabSource = asset[source._tabs.__id__];
+    const panelSource = asset[source._panels.__id__];
+    const nodes = new Map<number, Node>();
+    const handle = (ref: { __id__: number }): Node => {
+        const id = ref.__id__;
+        let node = nodes.get(id);
+        if (!node) {
+            const data = asset[id];
+            node = new Node(data._name);
+            nodes.set(id, node);
+            node.active = data._active;
+            if (data._parent) {
+                node.parent = handle(data._parent);
+            }
+        }
+        return node;
+    };
+    class TabGroupFixture extends UITabGroup {
+        public mount(): void { super.onLoad(); super.onEnable(); }
+        public unmount(): void { super.onDisable(); }
+    }
+    class ButtonFixture extends UIButton {
+        public mount(): void { super.onEnable(); }
+    }
+    class PanelFixture extends UIStateSwitch {
+        public mount(): void { super.onLoad(); }
+    }
+    const root = handle(tabSource.node);
+    root.addComponent(UITransform);
+    const tabs = Object.assign(new TabGroupFixture(), { node: root, initialKey: tabSource.initialKey });
+    tabs.tabs = tabSource.tabs.map(row => {
+        const serializedButton = asset[row.button.__id__];
+        const tabNode = handle(serializedButton.node);
+        const button = tabNode.addComponent(Button);
+        button.interactable = serializedButton._interactable;
+        const clickable = tabNode.addComponent(ButtonFixture);
+        clickable.throttleMs = 0;
+        clickable.mount();
+        return {
+            key: row.key, button, locked: row.locked,
+            selectedNode: handle(row.selectedNode), normalNode: null, lockNode: null, redDotAnchor: null,
+        };
+    });
+    const reborn = tabs.tabs[1].button!.node;
+    const panels = Object.assign(new PanelFixture(), { node: root, initialState: panelSource.initialState });
+    panels.states = panelSource.states.map(row => ({ state: row.state, nodes: row.nodes.map(handle) }));
+    panels.mount();
+    const rebornPanel = panels.states.find(row => row.state === "reborn")!.nodes.find(node => node.name === "RebornPanel")!;
+    const rebornRecord = asset[asset[tabSource.tabs[1].button.__id__].node.__id__];
+    asset[rebornRecord._parent.__id__]._children.forEach((ref, index) => handle(ref).setSiblingIndex(index));
+    assert.equal(reborn.name, "RebornTabButton");
+    assert.equal(reborn.parent, rebornPanel.parent, "重生按钮独立于可隐藏面板");
+    assert.ok(reborn.getSiblingIndex() > rebornPanel.getSiblingIndex(), "页签位于业务面板上层");
+    const newButton = () => new Node().addComponent(Button);
+    const picker = handle(asset[source._pickHero.__id__].node).addComponent(Button);
+    const view = Object.assign(new AltarView(), {
+        node: root, _panel: handle(asset[source._panel.__id__].node).addComponent(UITransform),
+        _tabs: tabs, _panels: panels, _heroes: { list: { node: new Node(), setData: () => {} } },
+        _back: newButton(), _rules: newButton(), _shop: newButton(), _auto: newButton(), _sacrifice: newButton(),
+        _leafSource: newButton(), _pickHero: picker, _available: new Node().addComponent(Label),
+        _selectedCount: new Node().addComponent(Label), _leafQuantity: new Node().addComponent(Label),
+        _shards: { configure: () => {} }, _rebornHero: { render: () => {} }, _rebornPlus: new Node(),
+        _reborn: { configure: () => {} }, onBind: () => { /* 此用例不加载 Spine 资源。 */ },
+    });
+    const account = new AccountModel();
+    const player = (level: number) => account.replace({
+        busy: false, error: "", role: { id: ROLE_ID, nickname: "重生验收", level, gold: 1, diamonds: 1 },
+    });
+    AltarController.instance.configure({ deliver: async () => {}, refreshSnapshot: async () => {} }, account, () => {}, () => 0);
+    const ui = GlobalUI.instance;
+    const originalToast = ui.toast;
+    const originalOpen = ui.openChild;
+    let toasts = 0;
+    let pickerOpens = 0;
+    ui.toast = () => { toasts++; };
+    ui.openChild = ((host, target) => {
+        assert.equal(host, view);
+        assert.equal(target, AltarRebornPickerView);
+        pickerOpens++;
+        return Promise.resolve();
+    }) as typeof ui.openChild;
+    const clickReborn = () => reborn.emit(Button.EventType.CLICK);
+    try {
+        await installUiLocale("en");
+        player(20);
+        view.runOpen();
+        tabs.mount();
+        assert.equal(tabs.selectedKey, "sacrifice");
+        clickReborn();
+        assert.equal(tabs.selectedKey, "sacrifice", "前置锁态保留到子组件激活");
+        assert.equal(toasts, 1);
+        assert.equal(rebornPanel.active, false);
+        view.runClose();
+        tabs.unmount();
+        tabs.mount();
+        player(60);
+        view.runOpen();
+        clickReborn();
+        assert.equal(tabs.selectedKey, "reborn");
+        assert.equal(rebornPanel.active, true, "Lv.60 通过 Prefab 实际按钮进入可见的重生面板");
+        assert.equal(picker.node.activeInHierarchy, true);
+        picker.node.emit(Button.EventType.CLICK);
+        assert.equal(pickerOpens, 1, "重生页的选人入口可用");
+    } finally {
+        view.runClose();
+        tabs.unmount();
+        ui.toast = originalToast;
+        ui.openChild = originalOpen;
+        await installUiLocale();
+    }
+}
+
 async function main(): Promise<void> {
     if (!globalThis.crypto) {
         Object.defineProperty(globalThis, "crypto", { configurable: true, value: webcrypto });
     }
+    await installUiLocale();
     await ConfigFixtureUtils.installReal();
     checkRules();
     checkSelection();
@@ -359,7 +585,10 @@ async function main(): Promise<void> {
         HeroRosterModel.instance.reset();
         VipModel.instance.reset();
     }
-    console.log("祭坛 5 组离线检查通过：返还、选人、商店、连接恢复、已提交资产补查。");
+    await checkLocalizedShopCell();
+    await checkRebornTabClick();
+    checkShopViewport();
+    console.log("祭坛 8 组离线检查通过：返还、选人、商店、连接恢复、资产补查、四语货位、重生页签和第三行遮罩。");
 }
 
 void main().catch(error => {

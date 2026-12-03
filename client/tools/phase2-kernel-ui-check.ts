@@ -1,5 +1,6 @@
 /** 对照真实内核组件验证交互、显示状态和关闭后回调释放。 */
 import { strict as assert } from "node:assert";
+import { readFileSync } from "node:fs";
 import { Button, Color, Label, Node, Sprite } from "cc";
 import { strFromU8, strToU8, unzipSync } from "fflate";
 import { ConfigPackageUtils } from "../assets/scripts/kernel/config/ConfigPackageUtils";
@@ -146,6 +147,73 @@ function checkUIButton(): void {
     }
 }
 
+/** 预制体字段已反序列化时，宿主 onOpen 可以先于页签自身的加载与启用。 */
+function checkLazyUITabGroup(): void {
+    const mount = () => {
+        const host = new Node("lazy tabs");
+        const first = new Node("first");
+        const second = new Node("second");
+        first.parent = host;
+        second.parent = host;
+        const group = Object.assign(new UITabGroup(), { node: host, initialKey: "first",
+            tabs: ["first", "second"].map((key, index) => ({
+                key, button: (index ? second : first).addComponent(Button), redDotAnchor: new Node(key + "-dot"),
+            })) });
+        const hooks = group as unknown as { onLoad(): void } & ReturnType<typeof lifecycle>;
+        return { group, hooks, first, second };
+    };
+    const early = mount();
+    const picked: string[] = [];
+    const repeats: string[] = [];
+    early.group.onChange(key => picked.push(key));
+    early.group.onReselect = key => repeats.push(key);
+    assert.equal(early.group.select("second", false), true, "onOpen 可先选中尚未加载的页签");
+    early.hooks.onEnable();
+    early.hooks.onLoad();
+    early.first.emit(Button.EventType.CLICK);
+    assert.deepEqual(picked, ["first"]);
+    assert.deepEqual(repeats, [], "迟到的 onLoad 不重复登记点击");
+    early.hooks.onDisable();
+    early.hooks.onEnable();
+    early.second.emit(Button.EventType.CLICK);
+    assert.deepEqual(picked, ["first", "second"], "重新启用只恢复一次监听");
+    early.hooks.onDestroy();
+
+    const locked = mount();
+    locked.group.setLocked("second", true);
+    locked.hooks.onEnable();
+    let lockedClicks = 0;
+    locked.group.onLockedClick = () => { lockedClicks++; };
+    locked.second.emit(Button.EventType.CLICK);
+    assert.equal(locked.group.selectedKey, "first", "先设锁态，启用后仍保留");
+    assert.equal(lockedClicks, 1);
+    locked.hooks.onDestroy();
+
+    const dotted = mount();
+    const redDot = GlobalRedDot.instance;
+    const original = redDot.watch;
+    const paths: string[] = [];
+    redDot.watch = function (path, listener) {
+        paths.push(path);
+        return original.call(this, path, listener);
+    };
+    try {
+        dotted.group.bindRedDot("second", "fixture.lazy");
+        assert.deepEqual(paths, [], "未启用时保留路径但不监听");
+        dotted.hooks.onEnable();
+        assert.deepEqual(paths, ["fixture.lazy"], "先登记的红点在启用时挂接");
+    } finally {
+        dotted.hooks.onDestroy();
+        redDot.watch = original;
+    }
+
+    const enabled = mount();
+    enabled.hooks.onEnable();
+    enabled.second.emit(Button.EventType.CLICK);
+    assert.equal(enabled.group.selectedKey, "second", "先启用也能自动读取序列化页签");
+    enabled.hooks.onDestroy();
+}
+
 function checkUITabGroup(): void {
     const host = new Node("tabs");
     const group = host.addComponent(UITabGroup);
@@ -240,6 +308,59 @@ function checkUITabGroup(): void {
     } finally {
         manager.watch = watch;
         lifecycle(enhanced).onDestroy();
+    }
+}
+
+/** 从正式 Prefab 读取按钮映射，逐个验证隐藏分栏启用后的点击派发。 */
+function checkBatch2Tabs(): void {
+    const prefabs = {
+        "blackmarket/BlackMarketView": ["0 1 2 3 4 5"],
+        "blessingpool/BlessingPoolView": ["normal advanced"],
+        "goddess/GoddessView": ["LEVEL SKILL BREAK REFINE"],
+        "smith/SmithView": ["equipment spirit jewel god", "1 2 3 4", "1 2 3"],
+        "smith/SmithSpiritSkillView": ["1 2 3 4"],
+        "trial/TrialSupportView": ["friend dispatch"],
+    };
+    for (const [file, expected] of Object.entries(prefabs)) {
+        const [feature, name] = file.split("/");
+        const rows = JSON.parse(readFileSync(`client/assets/bundles/module/${feature}/prefabs/${name}.prefab`, "utf8"));
+        const groups = rows.filter(row => Array.isArray(row.tabs) && row.tabs[0]?.__type__ === "UITabItem");
+        assert.deepEqual(groups.map(group => group.tabs.map(tab => tab.key).join(" ")), expected, file);
+        for (const serialized of groups) {
+            const buttons = serialized.tabs.map(({ key, button, locked }) => {
+                const native = rows[button.__id__];
+                const node = rows[native.node.__id__];
+                const components = node._components.map(ref => rows[ref.__id__]);
+                const transform = components.find(component => component.__type__ === "cc.UITransform");
+                assert.equal(native.__type__, "cc.Button");
+                assert(native._enabled && native._interactable && node._active, key + " 序列化按钮有效");
+                assert(transform._contentSize.width > 0 && transform._contentSize.height > 0, key + " 具备可点热区");
+                assert.equal(native.clickEvents?.length ?? 0, 0);
+                const host = new Node(node._name);
+                const sceneButton = host.addComponent(Button);
+                if (components.some(component => "throttleMs" in component)) {
+                    lifecycle(host.addComponent(UIButton)).onEnable();
+                }
+                return { key, button: sceneButton, locked };
+            });
+            assert.equal(new Set(buttons.map(({ button }) => button.node.name)).size, buttons.length);
+            const group = new UITabGroup();
+            const hooks = group as unknown as ReturnType<typeof lifecycle>;
+            Object.assign(group, { tabs: buttons, initialKey: serialized.initialKey });
+            const taps: string[] = [];
+            group.onChange(key => taps.push(key));
+            group.onReselect = key => taps.push(key);
+            // 模拟活动/等级允许选择全部页签，实际公共控件接收 Cocos 按钮事件。
+            for (const { key } of buttons) group.setLocked(key, false);
+            taps.length = 0;
+            hooks.onEnable();
+            for (const { key, button } of buttons) {
+                button.node.emit(Button.EventType.CLICK);
+                assert.equal(group.selectedKey, key);
+            }
+            assert.deepEqual(taps, buttons.map(({ key }) => key), "每个真实页签仅派发一次选择或重选");
+            hooks.onDestroy();
+        }
     }
 }
 
@@ -374,7 +495,9 @@ function checkUIStateSwitch(): void {
 
 async function main(): Promise<void> {
     checkUIButton();
+    checkLazyUITabGroup();
     checkUITabGroup();
+    checkBatch2Tabs();
     checkLateCleanup();
     await checkCountdown();
     checkUIStateSwitch();

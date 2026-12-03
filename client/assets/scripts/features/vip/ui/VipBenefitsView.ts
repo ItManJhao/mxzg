@@ -4,6 +4,8 @@
  */
 import type { VipBenefitDisplay } from "../data/VipViewData";
 import { _decorator, Button, Label, Node, UITransform } from "cc";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
 import { ConfigTextUtils } from "../../../kernel/config/ConfigTextUtils";
 import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
 import { GlobalConfig } from "../../../game/config/GlobalConfig";
@@ -42,6 +44,10 @@ export class VipBenefitsView extends BaseView {
     @property(Button) private previous: Button | null = null;
     /** 后一档浏览按钮，最高档时隐藏。 */
     @property(Button) private next: Button | null = null;
+    /** 独立的关窗按钮，点击后仍由模态管理器恢复父页操作。 */
+    @property(Button) private closeButton: Button | null = null;
+    /** 保持原档位边界，两端各隐藏一个预览箭头。 */
+    @property(UIStateSwitch) private tierNavigation!: UIStateSwitch;
     /** 权益纵向列表，固定的父裁剪层限制翻页时的横向移动。 */
     @property(SuperScroll) private benefitList: SuperScroll | null = null;
 
@@ -54,7 +60,7 @@ export class VipBenefitsView extends BaseView {
     public onOpen(): void {
         const current = VipModel.instance.state?.level;
         if (current === undefined || !this.panel || !this.currentLabel || !this.levelLabel
-            || !this.previous || !this.next || !this.benefitList) {
+            || !this.previous || !this.next || !this.closeButton || !this.tierNavigation || !this.benefitList) {
             throw new Error("VIP 权益窗缺少角色状态或预制体绑定");
         }
 
@@ -69,7 +75,9 @@ export class VipBenefitsView extends BaseView {
         this.bindScroll(this.benefitList, this.renderRow);
         this.onClick(this.previous, () => this.flip(-1));
         this.onClick(this.next, () => this.flip(1));
+        this.onClick(this.closeButton, () => this.close());
         this.onEvent(VipEvent.Updated, this.render);
+        this.ownListener(GlobalI18n.instance.subscribe(this.render));
         this.bindPanelScale(this.panel!);
         this.render();
         this.benefitList.toStart();
@@ -142,8 +150,8 @@ export class VipBenefitsView extends BaseView {
         const maxLevel = levels[levels.length - 1].vip_level;
         this.currentLabel!.string = config.requireConfig(GlobalConfig.Language, current.level >= maxLevel ? 47635 : 47058).value ?? "";
         this.levelLabel!.string = `VIP${this.selectedLevel}`;
-        this.previous!.node.active = this.selectedLevel > 1;
-        this.next!.node.active = this.selectedLevel < maxLevel;
+        this.tierNavigation.setState(maxLevel === 1 ? "single" : this.selectedLevel === 1 ? "first"
+            : this.selectedLevel === maxLevel ? "last" : "middle");
         this.benefitList!.list.setData(descriptions);
     };
 

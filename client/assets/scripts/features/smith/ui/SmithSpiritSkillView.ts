@@ -1,6 +1,8 @@
 /** 精灵技能图鉴。铁匠铺按原四档浏览配置技能，列表和说明窗口都从同一只读目录读取。 */
 import type { SmithSpiritSkillFaceData } from "../data/SmithUtilityData";
-import { _decorator, Button, Node, UITransform } from "cc";
+import { _decorator, Button, UITransform } from "cc";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { UITabGroup } from "../../../kernel/framework/ui/UITabGroup";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { SuperContent } from "../../../kernel/framework/ui/SuperContent";
 import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
@@ -28,10 +30,7 @@ export class SmithSpiritSkillView extends BaseView {
     @property(UITransform) private panel: UITransform | null = null;
 
     /** 从低级到超级的四个固定页签按钮。 */
-    @property([Button]) private tierButtons: Button[] = [];
-
-    /** 对应四档的已选样式，切换时只启用当前档。 */
-    @property([Node]) private tierHighlights: Node[] = [];
+    @property(UITabGroup) private tierTabs!: UITabGroup;
 
     /** 当前档位的四列虚拟滚动技能列表。 */
     @property(SuperScroll) private skills: SuperScroll | null = null;
@@ -45,11 +44,11 @@ export class SmithSpiritSkillView extends BaseView {
     /** 打开后显示低级技能并绑定四档切换及统一列表点击。 */
     public onOpen(): void {
         super.onOpen();
-        if (!this.panel || !this.skills || !this.closeButton || this.tierButtons.length !== 4
-                || this.tierHighlights.length !== 4) {
+        if (!this.panel || !this.skills || !this.closeButton || !this.tierTabs) {
             throw new Error("精灵技能图鉴缺少预制体绑定");
         }
-        this.tierButtons.forEach((button, index) => this.onClick(button, () => this.selectTier(index + 1)));
+        this.ownListener(this.tierTabs.onChange(key => this.selectTier(Number(key))));
+        this.ownListener(GlobalI18n.instance.subscribe(() => this.renderTier()));
         this.onClick(this.closeButton, () => this.close());
         const content = this.skills.list.node;
         content.on(SuperContent.SELECT_ITEM, this.openDetail, this);
@@ -73,10 +72,15 @@ export class SmithSpiritSkillView extends BaseView {
             return;
         }
         this.level = level;
-        this.tierHighlights.forEach((node, index) => { node.active = index + 1 === level; });
-        const rows = SmithSpiritSkillUtils.list(level);
-        this.skills!.list.setData(rows, (node, skill) => node.getComponent(SmithSpiritSkillCell)!.show(skill));
+        this.tierTabs.select(String(level), false);
+        this.renderTier();
         this.skills!.toStart();
+    }
+
+    /** 语言切换时按当前档位重新读取技能配置文案。 */
+    private renderTier(): void {
+        const rows = SmithSpiritSkillUtils.list(this.level);
+        this.skills!.list.setData(rows, (node, skill) => node.getComponent(SmithSpiritSkillCell)!.show(skill));
     }
 
     /** 通用子窗生命周期保证关图鉴后迟到的技能详情不会再上屏。 */

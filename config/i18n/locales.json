@@ -15,7 +15,17 @@
     "chat.",
     "friend.",
     "mail.",
-    "gm."
+    "gm.",
+    "market.",
+    "blackmarket.",
+    "altar.",
+    "goddess.",
+    "blessingpool.",
+    "trial.",
+    "smith.",
+    "vip.",
+    "shop.",
+    "blessing."
   ],
   "v2SourceDirectories": [
     "features/common/ui",
@@ -27,7 +37,15 @@
     "features/gm/ui",
     "features/mail/ui",
     "features/chat/ui",
-    "features/friend/ui"
+    "features/friend/ui",
+    "features/market",
+    "features/blackmarket",
+    "features/altar",
+    "features/goddess",
+    "features/blessingpool",
+    "features/trial",
+    "features/smith",
+    "features/vip"
   ],
   "v2SourceFiles": [
     "kernel/framework/ui/UIButton.ts",

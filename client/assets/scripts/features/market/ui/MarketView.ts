@@ -2,14 +2,16 @@
 import type { MarketOffer } from "../data/MarketModelData";
 import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
 import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
-import { GlobalTimeUtils } from "../../../kernel/core/GlobalTimeUtils";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { GlobalClock } from "../../../kernel/core/GlobalClock";
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { CountdownLabel } from "../../../kernel/framework/ui/CountdownLabel";
 import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import type { AccountModel } from "../../account/AccountModel";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { BagEvent } from "../../bag/utils/BagEvent";
@@ -30,7 +32,7 @@ const { ccclass, property } = _decorator;
     allowMultiple: false,
 })
 @ccclass("MarketView")
-export class MarketView extends BaseView<void> {
+export class MarketView extends BaseView<AccountModel> {
     /** 预制体固定构图的面板，适配时整体等比缩放。 */
     @property(UITransform) private _panel: UITransform | null = null;
     /** 已装配市场看板演出的节点。 */
@@ -53,14 +55,19 @@ export class MarketView extends BaseView<void> {
     private checkedDeadline = 0;
 
     /** 进入页面后绑定呈现与点击，向控制器请求当下货架。 */
-    public onOpen(): void {
+    public onOpen(account?: AccountModel): void {
+        super.onOpen(account);
         this.checkedDeadline = 0;
         this.onClick(this._closeButton!, () => this.close());
         this.onClick(this._refreshButton!, this.refreshShelf);
         this.bindScroll(this._list!, this.renderCell);
         this.bindPanelScale(this._panel!);
         this.onEvent(MarketEvent.Updated, this.render);
-        this.onEvent(BagEvent.BagUpdate, this.renderRefresh);
+        const refreshAssets = this.createRefreshListener(this.render);
+        this.onEvent(BagEvent.BagUpdate, refreshAssets);
+        if (account) {
+            this.ownListener(account.subscribe(refreshAssets));
+        }
         this.schedule(this.tick, 1);
         this.ownListener(() => this.unschedule(this.tick));
         BattleSpineService.instance.mountNamedSpine(this._portraitHost!, "shangcheng", "act", { loop: true });
@@ -70,6 +77,7 @@ export class MarketView extends BaseView<void> {
 
     /** 通知控制器停止主动货架更新，已发出的购买仍由会话层交付。 */
     public onClose(): void {
+        this._countdownLabel?.node?.getComponent(CountdownLabel)?.stop();
         MarketController.instance.setVisible(false);
     }
 
@@ -77,6 +85,14 @@ export class MarketView extends BaseView<void> {
     private render(): void {
         this._list!.list.setData(MarketModel.instance.snapshot?.offers ?? []);
         this.renderRefresh();
+        const nextFree = MarketModel.instance.snapshot?.nextFreeRefreshAt;
+        const countdown = this._countdownLabel!.node.getComponent(CountdownLabel)!;
+        if (nextFree) {
+            countdown.startUntil(nextFree);
+        } else {
+            countdown.stop();
+            this._countdownLabel!.string = "00:00:00";
+        }
         this.tick();
     }
 
@@ -85,7 +101,8 @@ export class MarketView extends BaseView<void> {
         const cell = node.getComponent(MarketItemCell)!;
         const version = MarketModel.instance.snapshot!.shelfVersion;
         cell.render(offer, MarketController.instance.busy,
-            () => this.openItem(offer), () => this.openPurchase(offer, version));
+            () => this.openItem(offer), () => this.openPurchase(offer, version),
+            MarketController.instance.balance(offer.costItemId) >= offer.costQuantity);
     }
 
     /** 打开配置道具说明，不把展示数量写入背包。 */
@@ -99,15 +116,16 @@ export class MarketView extends BaseView<void> {
     /** 点击价格时先检查余额，选择次数留给旧版购买窗口。 */
     private openPurchase(offer: MarketOffer, shelfVersion: number): void {
         if (!offer.purchasable) {
-            GlobalUI.instance.toast("该商品暂不可购买");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("shop.unavailable"));
             return;
         }
         if (MarketController.instance.maximum(offer) <= 0) {
-            GlobalUI.instance.toast(`${BagItemCatalog.face(offer.costItemId, 0).title}不足`);
+            GlobalUI.instance.toast(GlobalI18n.instance.t("shop.insufficient", BagItemCatalog.face(offer.costItemId, 0).title));
             return;
         }
         void GlobalUI.instance.openChild(this, MarketBuyView, {
             offer,
+            account: this.args,
             refreshOn: [MarketEvent.Updated],
             read: () => {
                 const state = MarketModel.instance.snapshot;
@@ -130,9 +148,14 @@ export class MarketView extends BaseView<void> {
         const free = state?.freeRefreshes ?? 0;
         const paid = state ? state.paidRefreshLimit - state.paidRefreshes : 0;
         const hasCost = !!state && !free && !!paid;
-        this._refreshLabel!.string = !state ? "刷新" : free ? `免费刷新(${free}/${state.freeRefreshLimit})`
-            : hasCost ? `${state.refreshCostQuantity} 刷新` : "刷新";
-        this._refreshCountLabel!.string = state ? `刷新次数：${paid}/${state.paidRefreshLimit}` : "";
+        const i18n = GlobalI18n.instance;
+        const caption = this._refreshLabel!;
+        caption.string = free ? i18n.t("market.refreshFree", free, state!.freeRefreshLimit)
+            : hasCost ? i18n.t("market.refreshCost", state!.refreshCostQuantity) : i18n.t("market.refresh");
+        const bounds = caption.node.getComponent(UITransform)!;
+        bounds.setContentSize(hasCost ? 94 : 132, bounds.height);
+        caption.node.setPosition(hasCost ? 19 : 0, caption.node.position.y, caption.node.position.z);
+        this._refreshCountLabel!.string = state ? i18n.t("market.refreshUses", paid, state.paidRefreshLimit) : "";
         this._refreshIcon!.node.active = hasCost;
         GlobalRes.setSprite(this._refreshIcon!.node, hasCost ? GameAssetPathUtils.item(state!.refreshCostItemId) : null);
         this._refreshButton!.interactable = !MarketController.instance.busy && (!state || !!(free || paid)
@@ -144,8 +167,6 @@ export class MarketView extends BaseView<void> {
         const state = MarketModel.instance.snapshot;
         const now = GlobalClock.instance.nowSeconds();
         const nextFree = state?.nextFreeRefreshAt ?? 0;
-        const remaining = now !== null && nextFree ? Math.max(0, nextFree - now) : 0;
-        this._countdownLabel!.string = GlobalTimeUtils.formatHoursMinutesSeconds(remaining);
         if (!state || now === null || MarketController.instance.busy) {
             return;
         }
@@ -172,7 +193,8 @@ export class MarketView extends BaseView<void> {
             return;
         }
         if (!state.freeRefreshes && MarketController.instance.balance(state.refreshCostItemId) < state.refreshCostQuantity) {
-            GlobalUI.instance.toast(`${BagItemCatalog.face(state.refreshCostItemId, 0).title}不足`);
+            GlobalUI.instance.toast(GlobalI18n.instance.t("shop.insufficient",
+                BagItemCatalog.face(state.refreshCostItemId, 0).title));
             return;
         }
         MarketController.instance.refresh(state.shelfVersion);

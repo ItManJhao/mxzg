@@ -1,6 +1,7 @@
 /** 重生英雄单选窗。候选资格来自祭坛控制器，单选草稿在确认后交还主窗。 */
-import { _decorator, Button, Label, Node, UITransform } from "cc";
+import { _decorator, Button, Node, UITransform } from "cc";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
 import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
@@ -26,7 +27,7 @@ export class AltarRebornPickerView extends BaseView<AltarRebornPickerArgs> {
     @property(SuperScroll) private _heroes!: SuperScroll;
     @property(Button) private _close!: Button;
     @property(Button) private _confirm!: Button;
-    @property(Label) private _empty!: Label;
+    @property(UIStateSwitch) private _listState!: UIStateSwitch;
     private selected: string | null = null;
 
     /** 登记本次候选列表与单选回调，旧草稿不会跨开窗复用。 */
@@ -47,8 +48,7 @@ export class AltarRebornPickerView extends BaseView<AltarRebornPickerArgs> {
         if (controller.rosterCount <= 1 || !rows.some(row => row.hero.id === this.selected && !row.blocked)) {
             this.selected = null;
         }
-        this._empty.node.active = rows.length === 0;
-        this._empty.string = controller.protectionReady ? "没有可重生的7星或8星英雄" : "正在读取可重生英雄…";
+        this._listState.setState(rows.length ? "ready" : controller.protectionReady ? "empty" : "loading");
         this._heroes.list.setData(rows);
         this._confirm.interactable = !!this.selected && controller.protectionReady && !controller.busy;
     }

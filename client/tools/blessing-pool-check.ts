@@ -1,8 +1,14 @@
 /** 验证祈福池客户端的入口、回执、断线重放、会话与商店销毁清理。 */
 import { strict as assert } from "node:assert";
 import { webcrypto } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { setTimeout as wait } from "node:timers/promises";
-import { Button, Node } from "cc";
+import { Button, Label, Node, Sprite } from "cc";
+import { BagItemCatalog } from "../assets/scripts/features/bag/utils/BagItemCatalog";
+import { PriceButton } from "../assets/scripts/features/common/ui/PriceButton";
+import { RewardStrip } from "../assets/scripts/features/common/ui/RewardStrip";
+import { UIButton } from "../assets/scripts/kernel/framework/ui/UIButton";
+import { UIStateSwitch } from "../assets/scripts/kernel/framework/ui/UIStateSwitch";
 import { AccountModel } from "../assets/scripts/features/account/AccountModel";
 import type { AccountOperations } from "../assets/scripts/features/account/AccountOperations";
 import { BagModel } from "../assets/scripts/features/bag/BagModel";
@@ -303,45 +309,56 @@ async function checkIdentity(fixture: Fixture): Promise<void> {
     fixture.expectIdle();
 }
 
-/** Creator 销毁商品格前可能先释放子节点的组件，清理只能依赖仍有效的按钮节点。 */
+/** 虚拟格替换购买意图，Creator 在关闭时可以先销毁内嵌的按钮和列表。 */
 function checkShopCellDestruction(): void {
     const itemNode = new Node("Item");
     const itemButtonNode = new Node("Details");
     itemButtonNode.parent = itemNode;
-    itemNode.addComponent(BagItemView).button = itemButtonNode.addComponent(Button);
+    const item = itemNode.addComponent(BagItemView);
+    item.button = itemButtonNode.addComponent(Button);
+    item.show = () => undefined;
     const purchaseNode = new Node("Purchase");
+    purchaseNode.addComponent(Button);
+    const button = purchaseNode.addComponent(UIButton);
+    button.throttleMs = 60_000;
+    button.grayTargets = [purchaseNode.addComponent(Sprite)];
+    button["onLoad"]();
+    button["onEnable"]();
+    const purchase = Object.assign(new PriceButton(), {
+        node: purchaseNode, button, stateSwitch: purchaseNode.addComponent(UIStateSwitch), currencyAmount: purchaseNode.addComponent(Label),
+    });
+    purchase["onLoad"]();
+    purchase["onEnable"]();
+
     const cell = new BlessingShopCell();
     cell.itemNode = itemNode;
-    cell.purchase = purchaseNode.addComponent(Button);
+    cell.title = new Label();
+    cell.purchase = purchase;
     cell["onLoad"]();
+    const row = shelf(1).products[0];
+    const face = BagItemCatalog.face(row.itemId, row.quantity);
+    const clicked: string[] = [];
+    cell.render(row, face, BLESSING_CLOVER, true, false, () => clicked.push("old detail"), () => clicked.push("old buy"));
+    cell.render(row, face, BLESSING_CLOVER, true, false, () => clicked.push("new detail"), () => clicked.push("new buy"));
+    itemButtonNode.emit(Button.EventType.CLICK);
+    purchaseNode.emit(Button.EventType.CLICK);
+    purchaseNode.emit(Button.EventType.CLICK);
+    assert.deepEqual(clicked, ["new detail", "new buy"]);
 
-    const cleared: Node[] = [];
-    itemButtonNode.targetOff = () => assert.fail("已销毁的详情按钮不能解绑");
-    purchaseNode.targetOff = target => {
-        assert.equal(target, cell);
-        cleared.push(purchaseNode);
-    };
+    cell.render({ ...row, bought: row.limit }, face, BLESSING_CLOVER, true, false,
+        () => undefined, () => assert.fail("售罄后不能提交购买"));
+    assert.equal(purchaseNode.getComponent(Button)!.interactable, false);
+    purchaseNode.emit(Button.EventType.CLICK);
     itemNode.destroy();
-    itemNode.getComponent = () => { throw new TypeError("Cannot read properties of null (reading 'length')"); };
+    itemButtonNode.isValid = false;
+    itemButtonNode.off = () => assert.fail("已销毁的详情按钮不能解绑");
+    itemNode.getComponent = () => { throw new TypeError("不能查找已销毁节点的组件"); };
+    button["onDestroy"]();
+    for (const key of Object.keys(button)) {
+        Reflect.set(button, key, null);
+    }
     assert.doesNotThrow(() => cell["onDestroy"]());
-    assert.deepEqual(cleared, [purchaseNode], "销毁详情节点后仍应解绑有效的购买按钮");
-
-    const secondItemNode = new Node("Item");
-    const secondItemButton = secondItemNode.addComponent(Button);
-    secondItemNode.addComponent(BagItemView).button = secondItemButton;
-    const secondPurchaseNode = new Node("Purchase");
-    const secondCell = new BlessingShopCell();
-    secondCell.itemNode = secondItemNode;
-    secondCell.purchase = secondPurchaseNode.addComponent(Button);
-    secondCell["onLoad"]();
-    secondPurchaseNode.isValid = false;
-    secondPurchaseNode.targetOff = () => assert.fail("已销毁的购买按钮不能解绑");
-    secondItemNode.targetOff = target => {
-        assert.equal(target, secondCell);
-        cleared.push(secondItemNode);
-    };
-    assert.doesNotThrow(() => secondCell["onDestroy"]());
-    assert.deepEqual(cleared, [purchaseNode, secondItemNode]);
+    assert.doesNotThrow(() => purchase["onDestroy"]());
 
     const scroll = new SuperScroll();
     const content = new Node("Content");
@@ -352,9 +369,27 @@ function checkShopCellDestruction(): void {
     shop.products = scroll;
     shop.unschedule = () => undefined;
     const reward = new BlessingRewardView();
-    reward.rewards = scroll;
+    reward.rewards = Object.assign(new RewardStrip(), { scroll });
     assert.doesNotThrow(() => shop.onClose());
     assert.doesNotThrow(() => reward.onClose());
+}
+
+/** 四叶草商店按钮、倒计时与向上挪出的货架各使用独立显示区域。 */
+function checkShopFooter(): void {
+    const rows = JSON.parse(readFileSync("client/assets/bundles/module/blessingpool/prefabs/BlessingShopView.prefab", "utf8"));
+    const node = (name: string) => rows.find(row => row.__type__ === "cc.Node" && row._name === name);
+    const parts = (name: string) => node(name)._components.map(ref => rows[ref.__id__]);
+    const shape = (name: string) => parts(name).find(part => part.__type__ === "cc.UITransform")._contentSize;
+    const top = (name: string) => node(name)._lpos.y + shape(name).height / 2;
+    const bottom = (name: string) => node(name)._lpos.y - shape(name).height / 2;
+    const inset = (shape("RefreshButton").width - shape("RefreshCost").width) / 2;
+    assert.ok(inset >= 14 + Math.abs(node("RefreshCost")._lpos.x), "左右内边距各至少 14px");
+    assert.equal(parts("RefreshCost").find(part => part.__type__ === "cc.Label")._enableWrapText, false);
+    assert.equal(parts("RefreshCost").find(part => part.__type__ === "cc.Label")._overflow, 2, "英日长字只在价签内缩放");
+    assert.equal(node("DailyResetCountdown")._lpos.y, -341);
+    assert.ok(top("DailyResetCountdown") < bottom("RefreshButton"), "倒计时不压刷新按钮");
+    assert.ok(bottom("DailyResetCountdown") - bottom("CloverShopPanel") >= 25, "倒计时远离弹窗底边");
+    assert.ok(top("RefreshButton") < bottom("ProductScroll"), "刷新按钮与第三行货架之间有间隔");
 }
 
 async function main(): Promise<void> {
@@ -371,13 +406,14 @@ async function main(): Promise<void> {
         checkRewards(fixture);
         checkWrites(fixture);
         checkShopCellDestruction();
+        checkShopFooter();
         await checkIdentity(fixture);
     } finally {
         fixture.controller.dispose();
         BagModel.instance.reset();
         GlobalUI.instance.toast = toast;
     }
-    console.log("祈福池 6 组检查通过：入口、红点、停轮及奖励、商店重放、商品格销毁、资产补查与换号。");
+    console.log("祈福池 7 组检查通过：入口、红点、停轮及奖励、商店重放、商品格销毁、页脚留白、资产补查与换号。");
 }
 
 void main().catch(error => {
