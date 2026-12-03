@@ -1,4 +1,172 @@
 {
+  "common.countdown.days": {
+    "zh-Hans": "[1]天",
+    "zh-Hant": "[1]天",
+    "en": "[1]d",
+    "ja": "[1]日"
+  },
+  "commonUi.rules": {
+    "zh-Hans": "规则说明",
+    "zh-Hant": "規則說明",
+    "en": "Rules",
+    "ja": "ルール"
+  },
+  "commonUi.free": {
+    "zh-Hans": "免费",
+    "zh-Hant": "免費",
+    "en": "Free",
+    "ja": "無料"
+  },
+  "commonUi.done": {
+    "zh-Hans": "已售罄",
+    "zh-Hant": "已售罄",
+    "en": "Sold out",
+    "ja": "販売終了"
+  },
+  "commonUi.tenThousand": {
+    "zh-Hans": "万",
+    "zh-Hant": "萬",
+    "en": "K",
+    "ja": "万"
+  },
+  "commonUi.hundredMillion": {
+    "zh-Hans": "亿",
+    "zh-Hant": "億",
+    "en": "B",
+    "ja": "億"
+  },
+  "showcase.title": {
+    "zh-Hans": "通用组件预览",
+    "zh-Hant": "通用元件預覽",
+    "en": "UI Component Preview",
+    "ja": "共通 UI プレビュー"
+  },
+  "showcase.rules": {
+    "zh-Hans": "本页使用当前角色的货币数据。商品、奖励、状态和红点仅用于演示，不会改变角色资产。",
+    "zh-Hant": "本頁使用目前角色的貨幣資料。商品、獎勵、狀態和紅點僅供展示，不會變更角色資產。",
+    "en": "Balances come from the current character. Purchases, rewards, states, and badges are for preview only and do not change your assets.",
+    "ja": "現在のキャラクターの所持数を表示します。購入、報酬、状態、通知はプレビュー用で、所持品は変わりません。"
+  },
+  "showcase.previewOnly": {
+    "zh-Hans": "仅演示，不消耗或发放资产",
+    "zh-Hant": "僅供展示，不消耗或發放資產",
+    "en": "Preview only. No assets changed.",
+    "ja": "プレビューのみ。所持品は変わりません。"
+  },
+  "showcase.insufficient": {
+    "zh-Hans": "钻石不足 · 演示",
+    "zh-Hant": "鑽石不足 · 展示",
+    "en": "Not enough diamonds · Demo",
+    "ja": "ダイヤ不足・プレビュー"
+  },
+  "showcase.overview": {
+    "zh-Hans": "总览",
+    "zh-Hant": "總覽",
+    "en": "Overview",
+    "ja": "概要"
+  },
+  "showcase.rewards": {
+    "zh-Hans": "奖励",
+    "zh-Hant": "獎勵",
+    "en": "Rewards",
+    "ja": "報酬"
+  },
+  "showcase.locked": {
+    "zh-Hans": "锁定",
+    "zh-Hant": "鎖定",
+    "en": "Locked",
+    "ja": "ロック中"
+  },
+  "showcase.lockedToast": {
+    "zh-Hans": "该页签尚未解锁",
+    "zh-Hant": "此頁籤尚未解鎖",
+    "en": "This tab is locked.",
+    "ja": "このタブは未解放です。"
+  },
+  "showcase.shortTime": {
+    "zh-Hans": "短倒计时",
+    "zh-Hant": "短倒數",
+    "en": "Short timer",
+    "ja": "短いタイマー"
+  },
+  "showcase.longTime": {
+    "zh-Hans": "长倒计时",
+    "zh-Hant": "長倒數",
+    "en": "Long timer",
+    "ja": "長いタイマー"
+  },
+  "showcase.available": {
+    "zh-Hans": "可用",
+    "zh-Hant": "可用",
+    "en": "Available",
+    "ja": "利用可能"
+  },
+  "showcase.claimable": {
+    "zh-Hans": "可领取",
+    "zh-Hant": "可領取",
+    "en": "Claimable",
+    "ja": "受取可能"
+  },
+  "showcase.claimed": {
+    "zh-Hans": "已领取",
+    "zh-Hant": "已領取",
+    "en": "Claimed",
+    "ja": "受取済み"
+  },
+  "showcase.nextState": {
+    "zh-Hans": "切换状态",
+    "zh-Hant": "切換狀態",
+    "en": "Next state",
+    "ja": "状態切替"
+  },
+  "showcase.rewardStrip": {
+    "zh-Hans": "奖励预览",
+    "zh-Hant": "獎勵預覽",
+    "en": "Reward preview",
+    "ja": "報酬プレビュー"
+  },
+  "showcase.bonus": {
+    "zh-Hans": "赠送",
+    "zh-Hant": "贈送",
+    "en": "Bonus",
+    "ja": "おまけ"
+  },
+  "showcase.realMoney": {
+    "zh-Hans": "真钱",
+    "zh-Hant": "現金",
+    "en": "Cash",
+    "ja": "現金"
+  },
+  "showcase.currency": {
+    "zh-Hans": "代币",
+    "zh-Hant": "代幣",
+    "en": "Currency",
+    "ja": "通貨"
+  },
+  "showcase.free": {
+    "zh-Hans": "免费领取",
+    "zh-Hant": "免費領取",
+    "en": "Free claim",
+    "ja": "無料受取"
+  },
+  "showcase.soldOut": {
+    "zh-Hans": "售罄",
+    "zh-Hant": "售罄",
+    "en": "Sold out",
+    "ja": "販売終了"
+  },
+  "showcase.sampleButton": {
+    "zh-Hans": "示例按钮",
+    "zh-Hant": "範例按鈕",
+    "en": "Sample button",
+    "ja": "ボタン例"
+  },
+  "showcase.toggleButton": {
+    "zh-Hans": "切换灰态",
+    "zh-Hant": "切換灰態",
+    "en": "Toggle disabled",
+    "ja": "無効切替"
+  },
   "ui.language": {
     "zh-Hans": "语言",
     "zh-Hant": "語言",

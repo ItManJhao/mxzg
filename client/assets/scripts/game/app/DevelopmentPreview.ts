@@ -7,6 +7,7 @@ import type { SkillAuditEntry, SkillAuditEvidenceData } from "../../features/bat
 import {Node} from "cc";
 import {PREVIEW} from "cc/env";
 import type { AccountController } from "../../features/account/AccountController";
+import type { AccountModel } from "../../features/account/AccountModel";
 import { GmPreviewMenu } from "../../features/gm/GmPreviewMenu";
 import type { AccountOperations } from "../../features/account/AccountOperations";
 import {BattleReplayPreview} from "../../features/battle/ui/BattleReplayPreview";
@@ -99,6 +100,7 @@ export class DevelopmentPreview {
         service: Pick<AccountController, "currentRole">,
         operations: Pick<AccountOperations, "request" | "deliver">,
         inHome: () => boolean,
+        account?: AccountModel,
     ): void {
         if (!this.gm) {
             this.gm = new GmPreviewMenu(
@@ -108,6 +110,7 @@ export class DevelopmentPreview {
                 (result, stillOpen) => this.openLineupBattle(result, stillOpen),
                 PREVIEW ? () => this.openSkillAudit() : undefined,
                 PREVIEW,
+                PREVIEW ? account : undefined,
             );
         }
     }

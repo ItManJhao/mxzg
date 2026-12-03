@@ -9,6 +9,7 @@ import type { BaseView } from "../../kernel/framework/ui/BaseView";
 import { OpenCancelled, GlobalUI } from "../../kernel/framework/ui/GlobalUI";
 import type { AccountOperations } from "../account/AccountOperations";
 import type { AccountController } from "../account/AccountController";
+import type { AccountModel } from "../account/AccountModel";
 import { BattlePreviewController } from "../battle/BattlePreviewController";
 import type { GmOpenArgs } from "./data/GmViewArgs";
 import { GmController } from "./GmController";
@@ -37,6 +38,7 @@ export class GmPreviewMenu {
      * @param showBattle 播放只读战报，原试战窗口关闭时结束尚在准备的演示。
      * @param showSkills 本机可加载 Creator 技能样本时打开现有目录，否则不提供该入口。
      * @param useShortcut true 时登记 F9，手机等其他宿主只通过资料页调用。
+     * @param showcaseAccount Creator 组件预览只读的角色模型。
      */
     public constructor(
         private readonly service: Pick<AccountController, "currentRole">,
@@ -45,6 +47,7 @@ export class GmPreviewMenu {
         private readonly showBattle: (result: BattlePreviewResult, stillOpen: () => boolean) => Promise<void>,
         private readonly showSkills: (() => Promise<void>) | undefined,
         private readonly useShortcut: boolean,
+        private readonly showcaseAccount?: AccountModel,
     ) {
         this.grants = new GmController(operations);
         this.battle = new BattlePreviewController(operations);
@@ -118,6 +121,7 @@ export class GmPreviewMenu {
                 readRoleLevel: () => this.service.currentRole?.level,
                 openLineupBattle: (mission, stillOpen) => this.openBattle(mission, generation, stillOpen),
                 openSkillAudit: this.showSkills ? () => this.openSkills(generation) : undefined,
+                showcaseAccount: this.showcaseAccount,
             };
             const ui = GlobalUI.instance;
             if (owner) {

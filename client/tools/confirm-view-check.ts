@@ -41,6 +41,27 @@ function checkPrefab(): void {
     assert.equal(alignment.__type__, "cc.Widget");
     assert.equal(alignment._alignFlags, 16, "横排容器水平居中");
     assert.equal(alignment.node.__id__, layout.node.__id__);
+    const content = objects[component.content.__id__];
+    const contentNode = objects[content.node.__id__];
+    const background = objects.find(row => row._name === "ContentBackground");
+    const sizeOf = (node: any) => node._components.map((ref: any) => objects[ref.__id__])
+        .find((row: any) => row.__type__ === "cc.UITransform");
+    const contentSize = sizeOf(contentNode);
+    const backgroundSize = sizeOf(background);
+    assert.equal(content._verticalAlign, 1, "正文在文字区竖直居中");
+    assert.equal(contentNode._lpos.y, background._lpos.y, "文字区与底框中心重合");
+    assert.equal(contentSize._anchorPoint.y, 0.5);
+    assert((backgroundSize._contentSize.height - contentSize._contentSize.height) / 2 >= 14, "正文框上下各留 14px");
+    for (const action of ["confirm", "cancel"]) {
+        const label = objects[component[action + "Label"].__id__];
+        const labelNode = objects[label.node.__id__];
+        const buttonNode = objects[objects[component[action + "Button"].__id__].node.__id__];
+        assert.equal(label._overflow, 2, "长按钮文案使用 SHRINK");
+        assert.equal(label._enableWrapText, false, "按钮文案保持单行");
+        assert.equal(labelNode._parent.__id__, objects[component[action + "Button"].__id__].node.__id__);
+        const inset = (sizeOf(buttonNode)._contentSize.width - sizeOf(labelNode)._contentSize.width) / 2;
+        assert(inset - Math.abs(labelNode._lpos.x) >= 20, "确认和取消文字左右各留至少 20px");
+    }
     assert.equal(objects[0]._name, "ConfirmView");
     assert.equal(objects.filter(row => row.__type__ === "cc.Mask").length, 0);
     const spec = UIRegistry.viewSpecOf(ConfirmView)!;

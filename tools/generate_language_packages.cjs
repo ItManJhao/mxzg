@@ -76,6 +76,13 @@ function inputs(projectRoot, bundleDirectory) {
     return { config, strings, tips, source };
 }
 
+/** 首屏读取启动提示和启动期应用文案，项目公共组件等玩法文案留在登录后语言包。 */
+function startupKeys({ config, strings, tips }) {
+    const fullOnly = config.fullOnlyAppPrefixes ?? [];
+    const appKeys = Object.keys(strings).filter(key => !fullOnly.some(prefix => key.startsWith(prefix)));
+    return new Set([...tips.map(row => String(row.tips)), ...appKeys]);
+}
+
 /** 打包首屏与全部语言文本，保留工作簿的实际键集合和可审计的回退统计。 */
 function buildLanguages(projectRoot, input, crc32) {
     const python = process.env.MXZG_PYTHON || 'python';
@@ -86,7 +93,7 @@ function buildLanguages(projectRoot, input, crc32) {
     const tags = config.locales.map(spec => spec.locale);
     const keys = new Set(sourceRows.map(row => String(row[0])));
     assert.equal(keys.size, sourceRows.length, '发布语种工作簿键重复');
-    const selected = new Set([...tips.map(row => String(row.tips)), ...Object.keys(strings)]);
+    const selected = startupKeys(input);
     assert(tips.every(row => keys.has(String(row.tips))), '启动提示引用缺失的工作簿键');
     const appRows = Object.entries(strings).map(([key, values]) => {
         assert(!keys.has(key), '应用静态文案覆盖工作簿键：' + key);
@@ -192,8 +199,9 @@ function verifyLanguages(bundleDirectory, input, crc32) {
         assert.equal(rows.length, manifest.workbookKeys + manifest.extraKeys, '完整语种缺少文案');
         const lookup = new Map(rows.map(row => [String(row.key), row.value]));
         assert.equal(lookup.size, rows.length, '完整语种存在重复键');
-        const bootCount = new Set([...input.tips.map(row => String(row.tips)), ...Object.keys(input.strings)]).size;
-        assert.equal(bootData.rows.length, bootCount, '启动语种文案范围不符');
+        const expectedBootKeys = startupKeys(input);
+        assert.deepEqual(new Set(bootData.rows.map(row => String(row.key))), expectedBootKeys, '启动语种文案范围不符');
+        assert.equal(bootData.rows.length, expectedBootKeys.size, '启动语种存在重复键');
         for (const row of bootData.rows) {
             assert.equal(row.value, lookup.get(String(row.key)), '首屏和完整语言包文本不一致');
         }

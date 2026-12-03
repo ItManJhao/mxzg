@@ -23,17 +23,24 @@ function files(dir) {
   });
 }
 /** 递归检查序列化类型；CCPropertyOverrideInfo 是 Creator 3.8.8 嵌套预制体的内置覆盖记录。 */
-function checkTypes(value, classes, errors, bindings) {
+function checkTypes(value, classes, errors, bindings, dataClasses = new Set()) {
   if (!value || typeof value !== 'object') return;
   if (Object.hasOwn(value, '__type__')) {
     const type = value.__type__;
     const builtin = Number.isInteger(type) || typeof type === 'string' && (type.startsWith('cc.') || type === 'CCPropertyOverrideInfo' || /^\d+$/.test(type));
-    if (!builtin) {
+    const inspectorData = dataClasses.has(type) && !Object.hasOwn(value, 'node') && !Object.hasOwn(value, '__prefab');
+    if (!builtin && !inspectorData) {
       if (typeof type !== 'string' || type.length !== 23 || !classes.has(type)) errors.push('未解析或旧格式脚本类型: ' + String(type));
       else bindings.push(type);
     }
   }
-  for (const child of Object.values(value)) checkTypes(child, classes, errors, bindings);
+  for (const child of Object.values(value)) checkTypes(child, classes, errors, bindings, dataClasses);
+}
+
+/** 普通 Inspector 值类使用 @ccclass 名称。组件继承类仍须使用 23 位脚本 ID。 */
+function inspectorDataClasses(source) {
+  return Array.from(source.matchAll(/^\s*@ccclass\(["']([\w]+)["']\)\s*(?:export\s+)?class\s+\1\s*\{/gm),
+    match => match[1]);
 }
 /** 检查按钮引用必须指向同一序列化文件中的 Node，而不是组件或越界索引。 */
 function checkButtons(data, errors) {
@@ -89,12 +96,19 @@ function selfTest() {
   const prefabErrors=[]; checkPrefabRoot(missing,prefabErrors); assert.equal(prefabErrors.length,1);
   missing[1]._prefab={__id__:2}; missing.push({__type__:'cc.PrefabInfo',root:{__id__:1},asset:{__id__:0},fileId:'root'});
   const validErrors=[]; checkPrefabRoot(missing,validErrors); assert.equal(validErrors.length,0);
+  const values = new Set(inspectorDataClasses('@ccclass("EnumItem")\nexport class EnumItem {}\n'
+    + '@ccclass("Wrong")\nclass Wrong extends Component {}'));
+  assert.deepEqual([...values], ['EnumItem']);
+  const valueErrors = [];
+  checkTypes([{__type__:'EnumItem',state:'available'},{__type__:'EnumItem',node:{__id__:1}},
+    {__type__:'MisspelledItem'}], new Set(), valueErrors, [], values);
+  assert.equal(valueErrors.length,2);
   assert.throws(()=>compress('broken',5));
 }
 /** 全库扫描脚本元数据与所有预制体/场景；任何失败均返回非零退出码。 */
 function main() {
   selfTest();
-  const all = files(path.join(root,'client/assets')), classes = new Map();
+  const all = files(path.join(root,'client/assets')), classes = new Map(), dataClasses = new Set();
   for (const file of all.filter(p=>/\.(ts|js)\.meta$/.test(p))) {
     const meta = JSON.parse(fs.readFileSync(file,'utf8'));
     if (!['typescript','javascript'].includes(meta.importer)) continue;
@@ -102,13 +116,14 @@ function main() {
     const id = compress(meta.uuid || '',5);
     if (classes.has(id)) throw new Error('脚本 UUID 重复: ' + file + ' / ' + classes.get(id));
     classes.set(id,path.relative(root,file));
+    for (const name of inspectorDataClasses(fs.readFileSync(file.slice(0,-5),'utf8'))) dataClasses.add(name);
   }
   const errors=[], bindings=[];
   const assets = all.filter(p=>/\.(prefab|scene)$/.test(p));
   const prefabs=new Map(assets.filter(file=>file.endsWith('.prefab')).map(file=>[JSON.parse(fs.readFileSync(file+'.meta','utf8')).uuid,JSON.parse(fs.readFileSync(file,'utf8'))]));
   for (const file of assets) {
     const data=JSON.parse(fs.readFileSync(file,'utf8')), local=[];
-    checkTypes(data,classes,local,bindings); checkButtons(data,local); checkPrefabRoot(data,local); checkNestedPrefabs(data,prefabs,local);
+    checkTypes(data,classes,local,bindings,dataClasses); checkButtons(data,local); checkPrefabRoot(data,local); checkNestedPrefabs(data,prefabs,local);
     errors.push(...local.map(message=>path.relative(root,file)+': '+message));
   }
   if (errors.length) throw new Error(errors.join('\n'));

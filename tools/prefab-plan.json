@@ -86,9 +86,13 @@
       "reason": "跨模块共用的物品格、弹窗外框、确认、单行输入、说明和红点",
       "names": [
         "BagItemView",
+        "CommonDialogShell",
         "CommonPanel1",
         "ConfirmView",
+        "CurrencyBar",
+        "PriceButton",
         "RedDot",
+        "RewardStrip",
         "RulesView",
         "TextInputView"
       ]
@@ -225,6 +229,7 @@
       ],
       "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
       "names": [
+        "ComponentShowcaseView",
         "GmBattleView",
         "GmGrantView",
         "GmOptionCellView",

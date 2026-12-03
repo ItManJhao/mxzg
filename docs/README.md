@@ -24,7 +24,7 @@
 | 英雄养成、装备和布阵 | [当前操作与协议](hero-lineup-contract.md#当前代码与开放范围)、[神装四件套战斗效果](hero-lineup-contract.md#神装四件套战斗效果)、[阵容编辑](formation-ui-authoring.md) |
 | 主城、社交与任务 | [聊天频道](network-contract.md#聊天频道)、[排行榜与点赞](network-contract.md#主城排行榜)、[邮件与好友](network-contract.md#邮件与好友)、[每日与成就](network-contract.md#每日任务与成就)、[酒馆派遣](network-contract.md#酒馆派遣) |
 | 商店与合成 | [普通市场](network-contract.md#普通市场)、[黑市与每日任务](network-contract.md#黑市)、[铁匠铺](network-contract.md#铁匠铺)、[竞技场及其商店](network-contract.md#竞技场)、[公会商店与捐献](network-contract.md#公会成员与申请) |
-| 界面、弹窗与列表 | [Prefab 与弹窗](prefab-layout.md)、[虚拟列表](super-scroll-authoring.md)、[全局反馈](architecture.md#全局反馈与开发入口) |
+| 界面、弹窗与列表 | [通用 UI 组件与陈列验收](common-ui-components.md)、[Prefab 与弹窗](prefab-layout.md)、[虚拟列表](super-scroll-authoring.md)、[全局反馈](architecture.md#全局反馈与开发入口) |
 | 主线和战斗 | [里程碑](main-chapter-milestone.md)、[播放控制](battle-controls.md)、[战斗布局](battle-prefab-layout.md)、[统计](battle-statistics.md)、[待复验问题](battle-known-issues.md) |
 | 挂机与奖励 | [领取事务](main-chapter-idle-settlement.md)、[挂机加成输入](idle-reward-input-contract.md)、[宝箱还原核查](idle-chest-audit.md)、[收益规则](idle-reward-rules.md)、[活动控制](idle-activity-maintenance.md)、[通用奖励与确认](reward-feedback.md) |
 | 公会 | [建会、成员与大厅](guild-membership.md)、[商店与捐献](network-contract.md#公会成员与申请)、[科技升级与战斗加成](network-contract.md#公会科技)、[公会副本](guild-membership.md#公会副本)、[世界 Boss](guild-membership.md#公会世界-boss)、[公会战](guild-membership.md#公会战) |

@@ -110,13 +110,14 @@ export class ApplicationResources {
     /** 同组资源经既有缓存并行加载，全部完成才交付，失败时等已发请求结束再提示重试。 */
     private async prepareGroup(group: LoadingAssetGroup, update: (label: string, ratio: number) => void,
         active: () => boolean): Promise<void> {
+        const label = GlobalI18n.instance.t(group.labelKey);
         let completed = 0;
         const results = await Promise.all(group.assets.map(async asset => {
             try {
                 await this.prepare(asset);
                 completed++;
                 if (active()) {
-                    update(group.label, completed / group.assets.length);
+                    update(label, completed / group.assets.length);
                 }
                 return null;
             } catch (error) {

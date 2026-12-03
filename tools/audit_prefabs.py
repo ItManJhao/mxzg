@@ -11,6 +11,19 @@ sys.path.insert(0, str(ROOT / 'client/tools'))
 from check_citychrome_shell_id import class_id
 
 
+# Creator 3.8.8 的 UI 渲染类及引擎注册的旧 ID。富文本虽以子 Label 渲染，
+# 项目也要求单独节点，避免依赖混挂时的绘制与布局顺序。
+UI_RENDERER_TYPES = frozenset({
+    'cc.UIRenderer', 'cc.RenderComponent', 'cc.Renderable2D',
+    'cc.Sprite', 'cc.SpriteComponent', 'cc.Label', 'cc.LabelComponent',
+    'cc.RichText', 'cc.RichTextComponent', 'cc.Graphics', 'cc.GraphicsComponent',
+    'cc.UIStaticBatch', 'cc.UIStaticBatchComponent', 'cc.MotionStreak',
+    'cc.ParticleSystem2D', 'cc.TiledLayer', 'sp.Skeleton', 'dragonBones.ArmatureDisplay',
+})
+LEGACY_UI_RENDERER_PATH = 'client/assets/bundles/module/hero/prefabs/FormationMatrixCellView.prefab'
+LEGACY_UI_RENDERER_SHA256 = '09650ec66a24fb7b84062a42c3e5ca08f0a70ba93da8215ae4a93a1390ba4c2c'
+
+
 def read(path):
     """读取 Creator JSON，兼容编辑器写出的 UTF-8 BOM。"""
     return json.loads(path.read_text(encoding='utf-8-sig'))
@@ -71,6 +84,19 @@ def report_fingerprints(source, recorded_sha256, resource, previous_name=None):
             'normalizedLfSha256': normalized_sha256,
         }
     return fields
+
+
+def check_node_ui_renderers(resource, source, name, components):
+    """拒绝同节点混挂渲染器；仅原样保留明确记录的历史节点。"""
+    renderers = tuple(item['__type__'] for item in components if item.get('__type__') in UI_RENDERER_TYPES)
+    if len(renderers) < 2:
+        return None
+    conflict = f'节点 {name!r} 含多个 UIRenderer（{", ".join(renderers)}）'
+    if (resource == LEGACY_UI_RENDERER_PATH and name == 'CurrentBadge'
+            and renderers == ('cc.Sprite', 'cc.Label')
+            and hashlib.sha256(source.replace(b'\r\n', b'\n')).hexdigest() == LEGACY_UI_RENDERER_SHA256):
+        return '历史残留，仅保留原资源指纹：' + conflict
+    raise AssertionError(f'{resource}：{conflict}')
 
 
 def check_repaired_panels(data, name):
@@ -181,8 +207,10 @@ def audit():
     changes = {row['path']: row for row in read(ROOT / 'config/prefab-layout-changes.json')}
     renames = {row['to']: row for row in read(ROOT / 'config/prefab-renames.json')}
     report = []
+    renderer_warnings = []
     for file in sorted(assets.rglob('*.prefab'), key=lambda path: path.relative_to(assets).as_posix()):
-        data = read(file)
+        source = file.read_bytes()
+        data = json.loads(source.decode('utf-8-sig'))
         check_repaired_panels(data, file.stem)
         root_id = data[0]['data']['__id__']
         root = data[root_id]
@@ -219,8 +247,13 @@ def audit():
                     for key, value in item.get(field, {}).items():
                         if key != '__type__':
                             assert isinstance(value, (int, float)) and math.isfinite(value), (rel, index, field)
-                for comp in item.get('_components', []):
-                    assert data[comp['__id__']].get('node', {}).get('__id__') == index, (rel, index, '组件归属错误')
+                mounted = [data[comp['__id__']] for comp in item.get('_components', [])]
+                for comp in mounted:
+                    assert comp.get('node', {}).get('__id__') == index, (rel, index, '组件归属错误')
+                warning = check_node_ui_renderers(rel, source, item.get('_name', ''), mounted)
+                if warning:
+                    warnings.append(warning)
+                    renderer_warnings.append((rel, warning))
             if kind == 'cc.UITransform':
                 size, anchor = item['_contentSize'], item['_anchorPoint']
                 assert size['width'] >= 0 and size['height'] >= 0, (rel, index, '负尺寸')
@@ -292,7 +325,7 @@ def audit():
             assert any(data[c['__id__']]['__type__'] == 'cc.Mask' for c in port['_components'])
         evidence = acceptance.get(rel)
         previous_name = rename['oldName'] if rename.get('resolveEvidence') is True else None
-        fingerprints = report_fingerprints(file.read_bytes(), evidence['sha256'] if evidence else None, rel, previous_name)
+        fingerprints = report_fingerprints(source, evidence['sha256'] if evidence else None, rel, previous_name)
         report.append({'path': rel, 'classes': classes, 'root': {'position': root['_lpos'], 'scale': root['_lscale'], 'size': ui['_contentSize'], 'anchor': ui['_anchorPoint']},
                        'components': counts, 'specialAnchors': anchors, 'scrolls': scrolls, 'warnings': warnings,
                        'decision': '已按 Bag 挂载约定修正根位置或静态遮罩；子节点锚点保留' if rel in changes else '保留：组件/组合局部坐标与布局关系不机械转换',
@@ -312,6 +345,9 @@ def audit():
         assert target.read_text(encoding='utf-8') == text, 'Prefab 审查报告已过期'
     else:
         target.write_bytes(text.encode('utf-8'))
+    print(f'单节点渲染器检查：{len(report)} 份 Prefab，历史记录 {len(renderer_warnings)} 处')
+    for path, warning in renderer_warnings:
+        print(f'  {path}：{warning}')
     print(f'Prefab 结构审查通过：{len(report)} 份；不据结构结果签署完整视觉验收')
 
 

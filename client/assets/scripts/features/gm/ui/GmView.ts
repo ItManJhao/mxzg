@@ -13,6 +13,7 @@ import {GmOpenArgs} from "../data/GmViewArgs";
 import {GmGrantView} from "./GmGrantView";
 import {GmBattleView} from "./GmBattleView";
 import {GmToolsView} from "./GmToolsView";
+import { ComponentShowcaseView } from "./ComponentShowcaseView";
 
 const {ccclass, property} = _decorator;
 
@@ -39,6 +40,8 @@ export class GmView extends BaseView<GmOpenArgs> {
     @property(Button) battleButton: Button | null = null;
     /** 打开角色等级、主线关卡和测试时间窗口。 */
     @property(Button) toolsButton: Button | null = null;
+    /** 仅 Creator 且 GM 已启用时开放公共组件验收。 */
+    @property(Button) showcaseButton: Button | null = null;
     /** 关闭整个 GM 窗口链，不注销角色。 */
     @property(Button) closeButton: Button | null = null;
     /** 固定使用说明及开关状态；操作结果统一用全局飘字。 */
@@ -47,6 +50,7 @@ export class GmView extends BaseView<GmOpenArgs> {
     private closed = true;
     /** 子入口准备期间阻止重复打开。 */
     private openingChild = false;
+    private showcaseEnabled = false;
     /** 本次打开登记的事件清理函数。 */
     private stops: Array<() => void> = [];
 
@@ -56,6 +60,7 @@ export class GmView extends BaseView<GmOpenArgs> {
         this.args = args;
         this.closed = false;
         this.openingChild = false;
+        this.showcaseEnabled = false;
         this.owner!.string = "当前角色：" + args.nickname + "\n" + args.roleId;
         this.message!.string = "正在检查服务端 GM 开关…";
         ViewportLayoutUtils.fitVisibleRoot(this.node);
@@ -64,6 +69,9 @@ export class GmView extends BaseView<GmOpenArgs> {
         this.bindButton(this.skillButton!, () => void this.openSkill());
         this.bindButton(this.battleButton!, () => void this.openBattle());
         this.bindButton(this.toolsButton!, () => void this.openTools());
+        if (this.showcaseButton) {
+            this.bindButton(this.showcaseButton, () => void this.openShowcase());
+        }
         this.bindButton(this.closeButton!, () => this.close());
         this.refreshButtons();
         void this.readStatus(args);
@@ -95,6 +103,8 @@ export class GmView extends BaseView<GmOpenArgs> {
         try {
             const enabled = await args.controller.enabled();
             if (!this.closed && this.args === args) {
+                this.showcaseEnabled = enabled && !!args.showcaseAccount;
+                this.refreshButtons();
                 this.message!.string = enabled
                     ? "仅用于当前测试角色。选择功能进入对应 GM 窗口。"
                     : "服务端 GM 已关闭，发放不可用；只读测试仍可打开。";
@@ -104,6 +114,25 @@ export class GmView extends BaseView<GmOpenArgs> {
                 this.message!.string = "服务端 GM 状态暂不可用，请重新打开检查。";
                 GlobalUI.instance.toast("GM 状态检查失败：" + GlobalErrorUtils.messageOf(error));
             }
+        }
+    }
+
+    /** 把当前模型作为只读来源交给组件样例，子窗归本轮菜单所有。 */
+    private async openShowcase(): Promise<void> {
+        const args = this.args;
+        const ui = GlobalUI.instance;
+        if (this.closed || this.openingChild || !this.showcaseEnabled || !args?.showcaseAccount
+            || ui.isOpen("component-showcase")) {
+            return;
+        }
+        this.openingChild = true;
+        this.refreshButtons();
+        try {
+            await ui.openChild(this, ComponentShowcaseView, args.showcaseAccount);
+        } catch (_error) {
+            // GlobalUI 负责开窗失败的提示。
+        } finally {
+            this.finishChildOpening(args);
         }
     }
 
@@ -185,6 +214,10 @@ export class GmView extends BaseView<GmOpenArgs> {
         this.skillButton!.interactable = ready && !!this.args?.openSkillAudit;
         this.battleButton!.interactable = ready && !!this.args?.openLineupBattle;
         this.toolsButton!.interactable = ready;
+        if (this.showcaseButton) {
+            this.showcaseButton.node.active = this.showcaseEnabled;
+            this.showcaseButton.interactable = ready && this.showcaseEnabled;
+        }
     }
 
     /** 登记本窗按钮动作及清理，重复打开不累积监听。 */

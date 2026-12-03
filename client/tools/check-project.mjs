@@ -14,6 +14,8 @@ const suites = [
   ["config-text", "ts", "client/tools/config-text-check.ts"],
   ["i18n", "ts", "client/tools/i18n-check.ts"],
   ["i18n-gate", "node", "tools/check_i18n.cjs"],
+  ["phase2-kernel-ui", "ts", "client/tools/phase2-kernel-ui-check.ts"],
+  ["phase2-common-ui", "ts", "client/tools/phase2-common-ui-check.ts"],
   ["gm", "ts", "client/tools/gm-check.ts"],
   ["skill-audit-view", "ts", "client/tools/skill-audit-view-check.ts"],
   ["skill-replay-server", "node", "tools/test_skill_replay_server.cjs"],

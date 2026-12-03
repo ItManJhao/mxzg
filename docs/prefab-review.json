@@ -3529,6 +3529,51 @@
     }
   },
   {
+    "path": "client/assets/bundles/module/common/prefabs/CommonDialogShell.prefab",
+    "classes": [
+      "CommonDialogShell"
+    ],
+    "root": {
+      "position": {
+        "__type__": "cc.Vec3",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "__type__": "cc.Vec3",
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "size": {
+        "__type__": "cc.Size",
+        "width": 640,
+        "height": 800
+      },
+      "anchor": {
+        "__type__": "cc.Vec2",
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "components": {
+      "Widget": 0,
+      "Layout": 0,
+      "Mask": 0,
+      "ScrollView": 0,
+      "Animation": 0,
+      "PrefabInstance": 0
+    },
+    "specialAnchors": [],
+    "scrolls": [],
+    "warnings": [],
+    "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
+    "reviewStatus": "依赖所属页面检查的组合资源",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "f6144d5c1c332ac4b153e648015def5f9ac7d0e4f649f8721a80c407051d96f6"
+  },
+  {
     "path": "client/assets/bundles/module/common/prefabs/CommonPanel1.prefab",
     "classes": [],
     "root": {
@@ -3609,33 +3654,105 @@
       "Animation": 0,
       "PrefabInstance": 0
     },
-    "specialAnchors": [
-      {
-        "node": "ContentLabel",
-        "anchor": [
-          0.5,
-          1
-        ]
-      }
-    ],
+    "specialAnchors": [],
     "scrolls": [],
     "warnings": [],
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
-    "reviewStatus": "实际预览通过",
-    "visual": "本批Creator 393×852设备预览/浏览器1280×720：共用旧3500/2220文案及双按钮布局、取消无奖励、确认进入通用队列。空标题/单按钮由Prefab Layout和专项验证，未做本批单按钮实际画面或全机型验收。 证据见docs/validation/reward-preview-review-20261116.json。",
-    "sha256": "c323ac7ea83788b3021deaec125ad21cc0971beea62b177eddf7c2fd671cbf6b",
-    "acceptanceFingerprintDifference": {
-      "difference": "仅CRLF/LF差异",
-      "recordedSha256": "dead69094b19a3cc5ec5e4cc788a47d103551a55fe45a27ead6a3411a8549c9b",
-      "normalizedLfSha256": "c323ac7ea83788b3021deaec125ad21cc0971beea62b177eddf7c2fd671cbf6b"
+    "reviewStatus": "结构检查通过但视觉待验收",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "eedb0fab6b393cc12628b99ff53533ad83dabc593d675375993eaa7c24a7cc12"
+  },
+  {
+    "path": "client/assets/bundles/module/common/prefabs/CurrencyBar.prefab",
+    "classes": [
+      "CurrencyBar"
+    ],
+    "root": {
+      "position": {
+        "__type__": "cc.Vec3",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "__type__": "cc.Vec3",
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "size": {
+        "__type__": "cc.Size",
+        "width": 570,
+        "height": 50
+      },
+      "anchor": {
+        "__type__": "cc.Vec2",
+        "x": 0.5,
+        "y": 0.5
+      }
     },
-    "acceptance": {
-      "sha256": "dead69094b19a3cc5ec5e4cc788a47d103551a55fe45a27ead6a3411a8549c9b",
-      "date": "2026-11-16",
-      "status": "实际预览通过",
-      "scope": "本批Creator 393×852设备预览/浏览器1280×720：共用旧3500/2220文案及双按钮布局、取消无奖励、确认进入通用队列。空标题/单按钮由Prefab Layout和专项验证，未做本批单按钮实际画面或全机型验收。 证据见docs/validation/reward-preview-review-20261116.json。",
-      "inspector": "负责人刷新，浏览器检查；未操作Creator原生窗口或Inspector。"
-    }
+    "components": {
+      "Widget": 0,
+      "Layout": 1,
+      "Mask": 0,
+      "ScrollView": 0,
+      "Animation": 0,
+      "PrefabInstance": 0
+    },
+    "specialAnchors": [],
+    "scrolls": [],
+    "warnings": [],
+    "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
+    "reviewStatus": "结构检查通过但视觉待验收",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "9d16a036d88d3b760adfbaad8b37122764d2afeeb809be89b29bb64757e2a6f4"
+  },
+  {
+    "path": "client/assets/bundles/module/common/prefabs/PriceButton.prefab",
+    "classes": [
+      "UIButton",
+      "UIStateItem",
+      "PriceButton"
+    ],
+    "root": {
+      "position": {
+        "__type__": "cc.Vec3",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "__type__": "cc.Vec3",
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "size": {
+        "__type__": "cc.Size",
+        "width": 135,
+        "height": 64
+      },
+      "anchor": {
+        "__type__": "cc.Vec2",
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "components": {
+      "Widget": 0,
+      "Layout": 0,
+      "Mask": 0,
+      "ScrollView": 0,
+      "Animation": 0,
+      "PrefabInstance": 0
+    },
+    "specialAnchors": [],
+    "scrolls": [],
+    "warnings": [],
+    "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
+    "reviewStatus": "结构检查通过但视觉待验收",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "ca87e72a149c66bde77aff1f239d5dea326249c9e555452c3a10e7f0e9ab71b3"
   },
   {
     "path": "client/assets/bundles/module/common/prefabs/RedDot.prefab",
@@ -3691,6 +3808,59 @@
       "scope": "公共模板沿用原底栏红点图片、尺寸及相对位置，实际挂载画面待复验。",
       "inspector": "本轮未操作 Creator Inspector。"
     }
+  },
+  {
+    "path": "client/assets/bundles/module/common/prefabs/RewardStrip.prefab",
+    "classes": [
+      "RewardStrip"
+    ],
+    "root": {
+      "position": {
+        "__type__": "cc.Vec3",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "__type__": "cc.Vec3",
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "size": {
+        "__type__": "cc.Size",
+        "width": 570,
+        "height": 120
+      },
+      "anchor": {
+        "__type__": "cc.Vec2",
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "components": {
+      "Widget": 0,
+      "Layout": 1,
+      "Mask": 0,
+      "ScrollView": 0,
+      "Animation": 0,
+      "PrefabInstance": 0
+    },
+    "specialAnchors": [
+      {
+        "node": "RewardCells",
+        "anchor": [
+          0.5,
+          1
+        ]
+      }
+    ],
+    "scrolls": [],
+    "warnings": [],
+    "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
+    "reviewStatus": "结构检查通过但视觉待验收",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "72de6fe7041ea99d3bc44b502dcc777d3358fffaac2b2489970947978de88226"
   },
   {
     "path": "client/assets/bundles/module/common/prefabs/RulesView.prefab",
@@ -4538,6 +4708,51 @@
     "sha256": "de4d042f460ff1aca3ef3a054f5edf35cd2ecf0f571c36dff9a54ac6db00b57d"
   },
   {
+    "path": "client/assets/bundles/module/gm/prefabs/ComponentShowcaseView.prefab",
+    "classes": [
+      "ComponentShowcaseView"
+    ],
+    "root": {
+      "position": {
+        "__type__": "cc.Vec3",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "__type__": "cc.Vec3",
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "size": {
+        "__type__": "cc.Size",
+        "width": 640,
+        "height": 1280
+      },
+      "anchor": {
+        "__type__": "cc.Vec2",
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "components": {
+      "Widget": 0,
+      "Layout": 0,
+      "Mask": 0,
+      "ScrollView": 0,
+      "Animation": 0,
+      "PrefabInstance": 0
+    },
+    "specialAnchors": [],
+    "scrolls": [],
+    "warnings": [],
+    "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
+    "reviewStatus": "结构检查通过但视觉待验收",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "8aadd257e09e094cfa86e8162d34510bf5c81a5580c65c52258d34d533e135a2"
+  },
+  {
     "path": "client/assets/bundles/module/gm/prefabs/GmBattleView.prefab",
     "classes": [
       "GmBattleView",
@@ -4857,7 +5072,7 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "结构检查通过但视觉待验收",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "869e7abbc625ac316bdf3420de17c4fa5411ee89f24bd8362b656172b7262c6e"
+    "sha256": "e890f4af41f39b44fd6cf98515ec0c6a10f4c89b59aaefa11ad5e4fc4bd6da7c"
   },
   {
     "path": "client/assets/bundles/module/goddess/prefabs/GoddessSelectCell.prefab",
@@ -7344,7 +7559,9 @@
     },
     "specialAnchors": [],
     "scrolls": [],
-    "warnings": [],
+    "warnings": [
+      "历史残留，仅保留原资源指纹：节点 'CurrentBadge' 含多个 UIRenderer（cc.Sprite, cc.Label）"
+    ],
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "依赖所属页面检查的组合资源",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
@@ -9493,7 +9710,7 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "结构检查通过但视觉待验收",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "879984230000b36df5e1148ae19991be2a647192d62d764f9427487b21377d4c"
+    "sha256": "128cf2b81362c1d2998ce1ce6576ec28e4985350bf4e1eb90b72c5596701836b"
   },
   {
     "path": "client/assets/bundles/module/login/prefabs/LanguagePickerView.prefab",
@@ -9539,7 +9756,7 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "结构检查通过但视觉待验收",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "8be4e9c46de8ad82549403ef41542e108b531b5213500961b0cab886881d0ae4"
+    "sha256": "12b03854e5a6b6d7944b44810b8fb420bef4322c4f3bf520a1681351b33ed849"
   },
   {
     "path": "client/assets/bundles/module/login/prefabs/RoleNameView.prefab",
@@ -11534,7 +11751,7 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "结构检查通过但视觉待验收",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "dc22d630f6596f672cc6e7a5a008e2d8cecb6d124bf03ae7776d1bee6dd4ffe1"
+    "sha256": "efad03cd2b74699b798d27f337f5970d71271981c9d3d8bed0d822404c11e49d"
   },
   {
     "path": "client/assets/bundles/module/role/prefabs/RoleTitleChoiceCell.prefab",

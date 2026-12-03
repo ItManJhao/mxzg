@@ -65,6 +65,34 @@ for (const key of ["_textLabel", "_placeholderLabel"]) {
   assert.equal(label._enableWrapText, false);
 }
 assert.equal(node(prefab, "DeveloperPanel")._active, false);
+const developerButton = node(prefab, "DeveloperButton");
+const developerCaption = prefab[developerButton._children[0].__id__];
+const shrinkOverflow = 2; // Creator Prefab 保存的 Label.Overflow.SHRINK 值。
+assert.equal(component(prefab, developerCaption, "cc.Label")._overflow, shrinkOverflow);
+assert((component(prefab, developerButton, "cc.UITransform")._contentSize.width
+  - component(prefab, developerCaption, "cc.UITransform")._contentSize.width) / 2 >= 14);
+
+const settings = read("bundles/module/role/prefabs/RoleSettingsView.prefab") as any[];
+const settingsView = settings.find(row => row.logoutButton && row.serverName);
+for (const [property, host] of [["audioTitle", "AudioSectionTitle"], ["noticeLabel", "NoticeCaption"],
+  ["redeemCodeLabel", "RedeemCodeCaption"]]) {
+  assert.equal(settings[settingsView[property].__id__], component(settings, node(settings, host), "cc.Label"));
+}
+const logoutButton = node(settings, "LogoutButton");
+const logoutCaption = node(settings, "LogoutTitle");
+assert.equal(component(settings, logoutCaption, "cc.Label")._overflow, shrinkOverflow);
+assert((component(settings, logoutButton, "cc.UITransform")._contentSize.width
+  - component(settings, logoutCaption, "cc.UITransform")._contentSize.width) / 2 >= 14);
+
+const languages = read("bundles/module/login/prefabs/LanguagePickerView.prefab") as any[];
+for (const choice of ["First", "Second", "Third", "Fourth"]) {
+  const host = node(languages, choice + "LocaleButton");
+  const button = component(languages, host, "cc.Button");
+  assert.equal(button._transition, 2, "按钮使用 Creator 的精灵态替换");
+  assert.notEqual(button._disabledSprite.__uuid__, button._normalSprite.__uuid__, "当前项显示独立的高亮底图");
+  assert((component(languages, host, "cc.UITransform")._contentSize.width
+    - component(languages, languages[host._children[0].__id__], "cc.UITransform")._contentSize.width) / 2 >= 14);
+}
 const view = prefab.find(row => row.accountInput && row.loginButton && row.statusLabel);
 assert(view && view.developerPanel && view.developerButton, "all login controls are serialized bindings");
 assert.equal(prefab[view.loginButton.__id__], start);

@@ -3,6 +3,7 @@
  * 不保存账号、资产或请求状态，幂等与回执仍由 GmController 管理。
  */
 import type { GmController } from "../GmController";
+import type { AccountModel } from "../../account/AccountModel";
 
 /** 总菜单需要的当前角色和应用测试能力。 */
 export interface GmOpenArgs {
@@ -18,6 +19,8 @@ export interface GmOpenArgs {
     openSkillAudit?: () => Promise<void>;
     /** 从当前试战子窗请求指定关卡，开播前由该次开窗判断能否继续显示。 */
     openLineupBattle?: GmBattleArgs["openLineupBattle"];
+    /** 仅 Creator 可以装配的只读组件演示模型。 */
+    showcaseAccount?: AccountModel;
 }
 
 /** 每次发放窗口只处理一个类别，不维护隐藏的分类页签。 */

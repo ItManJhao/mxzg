@@ -8,12 +8,13 @@ import { strict as assert } from "node:assert";
 import { readFileSync, readdirSync } from "node:fs";
 import { join, relative } from "node:path";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
-import { Asset, BufferAsset, JsonAsset, Node, Sprite, assetManager } from "cc";
+import { Asset, BufferAsset, JsonAsset, Label, Node, Sprite, assetManager } from "cc";
 import { ApplicationResources } from "../assets/scripts/game/app/ApplicationResources";
 import { LOADING_PLAN } from "../assets/scripts/game/app/LoadingPlan";
 import { RoleLanguageSync } from "../assets/scripts/game/app/RoleLanguageSync";
 import type { RoleProfile } from "../assets/scripts/features/account/data/AccountModelData";
 import { MailDisplayUtils } from "../assets/scripts/features/mail/utils/MailDisplayUtils";
+import { RoleSettingsView } from "../assets/scripts/features/account/ui/RoleSettingsView";
 import { MainConfigUtils } from "../assets/scripts/game/app/MainConfigUtils";
 import { GamePreferences } from "../assets/scripts/game/config/GamePreferences";
 import { GlobalI18n, type I18nManifest } from "../assets/scripts/kernel/config/GlobalI18n";
@@ -338,6 +339,14 @@ async function checkLanguageReload(): Promise<void> {
         ["zh-Hant", ["首通獎勵（第7關）", "第7關通過獎勵"]],
         ["zh-Hans", ["首通奖励（第7关）", "第7关通过奖励"]],
     ]);
+    const startProgress = new Map([
+        ["en", "Preparing city effects"], ["ja", "街のエフェクトを準備中"],
+        ["zh-Hant", "準備主城特效"], ["zh-Hans", "准备主城特效"],
+    ]);
+    const settingTitles = new Map([
+        ["en", ["Audio", "Notice", "Code Exch"]], ["ja", ["サウンド設定", "お知らせ", "コード入力"]],
+        ["zh-Hant", ["音效設定", "公告", "禮包兌換"]], ["zh-Hans", ["声音设置", "公告", "礼包兑换"]],
+    ]);
     const entry = { id: "id", title: "原文标题", createdAt: 1, read: false, claimed: false, hasAttachments: false };
     const detail = { id: "id", content: "原文正文", attachments: [] };
     const requests: string[] = [];
@@ -365,8 +374,26 @@ async function checkLanguageReload(): Promise<void> {
             assert.equal(i18n.localeId, languageId);
             assert.deepEqual(requests, ["config/lang-manifest", boot.path]);
             assert(i18n.text("login.failure.connection"), "启动包提供连接错误反馈");
+            assert.equal(i18n.t("boot.cityEffects"), startProgress.get(locale), "登录后进度标题来自启动语种包");
             assert.equal(await i18n.loadFull(), true);
             assert.deepEqual(requests, ["config/lang-manifest", boot.path, full.path]);
+            const root = new Node("LocalizedSettings");
+            const settings = root.addComponent(RoleSettingsView);
+            const node = (name: string) => {
+                const child = new Node(name);
+                child.parent = root;
+                return child;
+            };
+            settings.serverName = node("ServerName").addComponent(Label);
+            settings.musicCheck = node("MusicCheck");
+            settings.effectsCheck = node("EffectsCheck");
+            settings.audioTitle = node("AudioSectionTitle").addComponent(Label);
+            settings.noticeLabel = node("NoticeCaption").addComponent(Label);
+            settings.redeemCodeLabel = node("RedeemCodeCaption").addComponent(Label);
+            settings.onOpen({ serverName: "Server 1", logout: () => {} });
+            assert.deepEqual([settings.audioTitle.string, settings.noticeLabel.string, settings.redeemCodeLabel.string],
+                settingTitles.get(locale), "设置页真实绑定标签随当前语种绘制");
+            root.destroy();
             const params = ["7"];
             assert.deepEqual([
                 MailDisplayUtils.title({ ...entry, titleLangId: 72014, templateParams: params }),

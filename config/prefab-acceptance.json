@@ -107,13 +107,6 @@
       "scope": "共用红点预制体，专用位置由原尺寸和偏移的布局锚点承载。",
       "inspector": "未操作Creator Inspector"
     },
-    "client/assets/bundles/module/common/prefabs/ConfirmView.prefab": {
-      "sha256": "dead69094b19a3cc5ec5e4cc788a47d103551a55fe45a27ead6a3411a8549c9b",
-      "date": "2026-11-16",
-      "status": "实际预览通过",
-      "scope": "本批Creator 393×852设备预览/浏览器1280×720：共用旧3500/2220文案及双按钮布局、取消无奖励、确认进入通用队列。空标题/单按钮由Prefab Layout和专项验证，未做本批单按钮实际画面或全机型验收。 证据见docs/validation/reward-preview-review-20261116.json。",
-      "inspector": "负责人刷新，浏览器检查；未操作Creator原生窗口或Inspector。"
-    },
     "client/assets/bundles/module/reward/prefabs/HeroRewardView.prefab": {
       "sha256": "e1897ac1076e19b2ff4bf510be9b747ec4fea8a3227fca983db2da96e242cf60",
       "date": "2026-11-17",
@@ -518,6 +511,18 @@
     "client/temp/project-checks"
   ],
   "supersededEntries": [
+    {
+      "path": "client/assets/bundles/module/common/prefabs/ConfirmView.prefab",
+      "supersededOn": "2026-12-03",
+      "reason": "V2 Phase 2 调整确认窗正文的垂直居中和内边距，保留旧版 Prefab 的原预览记录。",
+      "record": {
+        "sha256": "dead69094b19a3cc5ec5e4cc788a47d103551a55fe45a27ead6a3411a8549c9b",
+        "date": "2026-11-16",
+        "status": "实际预览通过",
+        "scope": "本批Creator 393×852设备预览/浏览器1280×720：共用旧3500/2220文案及双按钮布局、取消无奖励、确认进入通用队列。空标题/单按钮由Prefab Layout和专项验证，未做本批单按钮实际画面或全机型验收。 证据见docs/validation/reward-preview-review-20261116.json。",
+        "inspector": "负责人刷新，浏览器检查；未操作Creator原生窗口或Inspector。"
+      }
+    },
     {
       "path": "client/assets/bundles/module/role/prefabs/RoleSettingsView.prefab",
       "supersededOn": "2026-12-03",

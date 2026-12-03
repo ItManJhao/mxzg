@@ -87,7 +87,7 @@ export class ApplicationModules {
         this.questCompletion = new QuestCompletionBinding(openAchievements);
         this.role = new RoleController(model, operations, this.rewards);
         preview.configureRewards(notice => this.rewards.restore(notice));
-        preview.configureGm(controller, operations, inHome);
+        preview.configureGm(controller, operations, inHome, model);
 
         const bag = BagController.instance;
         const heroes = HeroRosterController.instance;

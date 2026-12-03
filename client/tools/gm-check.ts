@@ -3,6 +3,7 @@
  * 使用轻量引擎替身验证资料页与 F9 开窗、关闭清理和迟到结果，不代替 Creator 画面验收。
  */
 import type { GmGrant } from "../assets/scripts/features/gm/data/GmControllerData";
+import { readFileSync } from "node:fs";
 import { Button, EditBox, Input, KeyCode, Label, Node, input } from "cc";
 import { setEditorContext } from "./cc-env";
 import { DevelopmentPreview } from "../assets/scripts/game/app/DevelopmentPreview";
@@ -19,6 +20,7 @@ import { GmGrantView } from "../assets/scripts/features/gm/ui/GmGrantView";
 import { GmOptionCellView } from "../assets/scripts/features/gm/ui/GmOptionCellView";
 import { GmToolsView } from "../assets/scripts/features/gm/ui/GmToolsView";
 import { GmView } from "../assets/scripts/features/gm/ui/GmView";
+import { ComponentShowcaseView } from "../assets/scripts/features/gm/ui/ComponentShowcaseView";
 import { BaseView } from "../assets/scripts/kernel/framework/ui/BaseView";
 import { SuperScroll } from "../assets/scripts/kernel/framework/ui/SuperScroll";
 import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
@@ -132,6 +134,7 @@ function createMenuFixture(): GmView {
     view.skillButton = button(node, "SkillButton");
     view.battleButton = button(node, "BattleButton");
     view.toolsButton = button(node, "ToolsButton");
+    view.showcaseButton = button(node, "ShowcaseButton");
     view.closeButton = button(node, "CloseButton");
     return view;
 }
@@ -424,11 +427,40 @@ async function checkGrantLateResults(notices: string[]): Promise<void> {
     }
 }
 
+/** 检查两种底色各用自己的本地化标签，深底文字始终清晰。 */
+function checkShowcasePrefab(): void {
+    const path = "client/assets/bundles/module/gm/prefabs/ComponentShowcaseView.prefab";
+    const data: any[] = JSON.parse(readFileSync(path, "utf8"));
+    const childComponents = (node: any) => {
+        const label = data[node._children[0].__id__];
+        const components = label._components.map(({ __id__ }: { __id__: number }) => data[__id__]);
+        return { label: components.find((part: any) => part.__type__ === "cc.Label"),
+            key: components.find((part: any) => part.langKey)?.langKey };
+    };
+    const checkContrast = (label: any) => {
+        assert(label._color.r >= 240 && label._color.g >= 230 && label._color.b >= 210, "深底标签用浅米白");
+        assert(label._enableOutline && label._outlineWidth >= 2 && label._outlineColor.r < 100, "深底标签有深色描边");
+    };
+    const group = data.find(row => row.tabs?.[0]?.__type__ === "UITabItem");
+    assert(group.tabs.length === 3, "陈列页保留三个页签");
+    for (const { key, normalNode, selectedNode } of group.tabs) {
+        const normal = childComponents(data[normalNode.__id__]);
+        const selected = childComponents(data[selectedNode.__id__]);
+        assert(normal.key === "showcase." + key && selected.key === normal.key, "两种页签底色沿用同一语言键");
+        assert(normal.label._color.r < 130, "浅底页签保留深色标签");
+        checkContrast(selected.label);
+    }
+    for (const state of ["AvailableState", "ClaimableState"]) {
+        checkContrast(childComponents(data.find(row => row._name === state)).label);
+    }
+}
+
 /** 总菜单分流到各子窗，共用控制器并在关闭时清理所属窗口。 */
 async function checkMenu(notices: string[]): Promise<void> {
     const view = createMenuFixture();
     const manager = GlobalUI.instance;
     const originalOpen = manager.open;
+    const originalOpenChild = manager.openChild;
     const originalClose = manager.closeById;
     const opened: { ctor: unknown; args: any }[] = [];
     const closed: string[] = [];
@@ -440,6 +472,13 @@ async function checkMenu(notices: string[]): Promise<void> {
         closed.push(id);
         return true;
     };
+    let showcaseAccount: unknown;
+    manager.openChild = (async (owner: BaseView<unknown>, ctor: unknown, args: unknown) => {
+        assert(owner === view && ctor === ComponentShowcaseView);
+        assert(showcaseAccount === undefined, "组件陈列页不重复打开");
+        showcaseAccount = args;
+        return {} as BaseView<unknown>;
+    }) as typeof manager.openChild;
     const controller = new GmController(gmRequests());
     let skills = 0;
     let skillError: Error | null = null;
@@ -458,6 +497,7 @@ async function checkMenu(notices: string[]): Promise<void> {
     try {
         view.runOpen(args);
         await flushView();
+        assert(!view.showcaseButton!.node.active, "未装配 Creator 模型的 GM 不展示组件陈列");
         view.heroButton.node.emit(Button.EventType.CLICK);
         view.heroButton.node.emit(Button.EventType.CLICK);
         await flushView();
@@ -472,8 +512,17 @@ async function checkMenu(notices: string[]): Promise<void> {
         view.toolsButton.node.emit(Button.EventType.CLICK);
         await flushView();
         assert(opened[3].ctor === GmToolsView && opened[3].args.controller === controller, "总菜单打开角色与时间窗并共用控制器");
-        view.runOpen({ ...args });
+        const account = new AccountModel();
+        view.runOpen({ ...args, showcaseAccount: account,
+            controller: new GmController(gmRequests(undefined, async () => ({ enabled: false }))) });
         await flushView();
+        assert(!view.showcaseButton!.node.active, "GM 禁用时不会因存在模型开放组件陈列");
+        view.runOpen({ ...args, showcaseAccount: account });
+        await flushView();
+        assert(view.showcaseButton!.node.active, "Creator 的已启用 GM 展示组件陈列入口");
+        view.showcaseButton!.node.emit(Button.EventType.CLICK);
+        await flushView();
+        assert(showcaseAccount === account, "陈列页归 GM 窗口所有并收到当前只读模型");
         view.skillButton.node.emit(Button.EventType.CLICK);
         await flushView();
         assert(skills === 1, "重复开菜单后技能按钮不叠监听");
@@ -493,6 +542,7 @@ async function checkMenu(notices: string[]): Promise<void> {
         view.runDispose();
         view.node.destroy();
         manager.open = originalOpen;
+        manager.openChild = originalOpenChild;
         manager.closeById = originalClose;
     }
 }
@@ -609,7 +659,7 @@ async function checkShortcut(): Promise<void> {
     const unused = async (): Promise<never> => { throw new Error("打开 GM 菜单的装配不应主动发协议"); };
     const configure = () => preview.configureGm(
         { get currentRole() { return account.snapshot.busy ? null : account.snapshot.role; } },
-        { request: unused, deliver: unused }, () => inHome);
+        { request: unused, deliver: unused }, () => inHome, account);
     const release = (keyCode: number) => {
         assert(callback, "预览已登记 F9");
         callback.call(owner, { keyCode });
@@ -656,6 +706,7 @@ async function checkShortcut(): Promise<void> {
         release(KeyCode.F9);
         await flushView();
         assert(opened.length === 1 && opened[0].roleId === "gm-menu-role", "主城 F9 把测试角色交给 GM");
+        assert(opened[0].showcaseAccount === account, "Creator 显式装配组件预览模型");
         const skill = deferred<void>();
         preview.openSkillAudit = () => skill.promise;
         const outcome = opened[0].openSkillAudit!().then(() => false, error => GlobalUI.isOpenCancelled(error));
@@ -692,6 +743,7 @@ async function checkShortcut(): Promise<void> {
         await flushView();
         assert(opened.length === menusBeforeTouch + 1, "H5 资料手势只打开一个 GM 菜单");
         const touchMenu = opened[menusBeforeTouch];
+        assert(touchMenu.showcaseAccount === undefined, "发布模式不装配组件预览模型");
         assert(touchMenu.roleId === "gm-menu-role" && !!touchMenu.openLineupBattle && !touchMenu.openSkillAudit,
             "H5 使用登录角色和同一试战接线，技能样本仍由本机 Creator 提供");
         preview.resetSession();
@@ -732,12 +784,13 @@ async function main(): Promise<void> {
     const notices: string[] = [];
     const off = GlobalUI.instance.bindNotice(text => notices.push(text));
     try {
-        for (const ctor of [GmView, GmGrantView, GmBattleView, GmToolsView]) {
+        for (const ctor of [GmView, GmGrantView, GmBattleView, GmToolsView, ComponentShowcaseView]) {
             const spec = UIRegistry.viewSpecOf(ctor);
             assert(spec?.cache === false && spec.modal?.mask === true && spec.modal.closeOnOutside === false, "每个 GM View 自行登记无缓存的共享模态参数");
         }
         await checkGrantView(notices);
         await checkGrantLateResults(notices);
+        checkShowcasePrefab();
         await checkMenu(notices);
         await checkTools(notices);
         await checkBattle(notices);

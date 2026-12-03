@@ -24,7 +24,7 @@ export type LoadingTarget = ResourceDescriptor | { bundle: string; path: string;
 
 /** 首屏同用途的一组美术资源使用同一进度项，并行准备。 */
 export interface LoadingAssetGroup {
-    readonly label: string;
+    readonly labelKey: string;
     readonly assets: readonly ResourceDescriptor[];
 }
 
@@ -48,7 +48,7 @@ export const LOADING_PLAN: {
     enterGame: [
         // 工具自动打包login启动表以外的全部配置，不在此逐张或逐模块重复列出。
         { configPackage: true },
-        { label: "准备主城特效", assets: CityEffectPlayUtils.preloadAssets() },
+        { labelKey: "boot.cityEffects", assets: CityEffectPlayUtils.preloadAssets() },
         { page: HomeView },
         { page: BagView },
     ],

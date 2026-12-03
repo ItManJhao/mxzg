@@ -29,6 +29,9 @@ export class RoleSettingsView extends BaseView<RoleSettingsOpenArgs> {
     @property(Label) serverName: Label | null = null;
     /** 关闭设置，回到角色资料页。 */
     @property(Button) closeButton: Button | null = null;
+    @property(Label) audioTitle: Label | null = null;
+    @property(Label) noticeLabel: Label | null = null;
+    @property(Label) redeemCodeLabel: Label | null = null;
     /** 背景音乐复选框的输入区。 */
     @property(Button) musicButton: Button | null = null;
     /** 背景音乐开启时显示的勾选图。 */
@@ -74,9 +77,10 @@ export class RoleSettingsView extends BaseView<RoleSettingsOpenArgs> {
         }
         this.serverName.string = args.serverName;
         const panel = this.node.getChildByName("SettingsPanel");
-        const audio = panel?.getChildByName("AudioSection");
         GameLocalizedLabels.paint(panel?.getChildByName("Title")?.getComponent(Label), "settings.title");
-        GameLocalizedLabels.paint(audio?.getChildByName("AudioSectionTitle")?.getComponent(Label), "settings.audio");
+        GameLocalizedLabels.paint(this.audioTitle, "settings.audio");
+        GameLocalizedLabels.paint(this.noticeLabel, "92");
+        GameLocalizedLabels.paint(this.redeemCodeLabel, "93");
         GameLocalizedLabels.paint(panel?.getChildByName("ServerTitle")?.getComponent(Label), "settings.server");
         GameLocalizedLabels.caption(this.musicButton, "settings.music");
         GameLocalizedLabels.caption(this.effectsButton, "settings.effects");

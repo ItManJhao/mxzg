@@ -46,7 +46,7 @@ function chineseLiterals(source, file) {
 }
 
 /** 扫描受管的新模块路径，源码或路径异常时失败并报告具体文件位置。 */
-function checkV2Sources(projectRoot, sourceDirectories) {
+function checkV2Sources(projectRoot, sourceDirectories, sourceFiles = []) {
     const base = path.join(projectRoot, 'client/assets/scripts');
     function walk(directory) {
         return fs.readdirSync(directory, { withFileTypes: true }).flatMap(info => {
@@ -57,12 +57,19 @@ function checkV2Sources(projectRoot, sourceDirectories) {
             return chineseLiterals(fs.readFileSync(pathname, 'utf8'), path.relative(projectRoot, pathname));
         });
     }
-    const findings = sourceDirectories.flatMap(relative => {
+    const directories = sourceDirectories.flatMap(relative => {
         assert(/^(game|features)\/[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*$/.test(relative),
             'V2 文案门禁须登记项目源码相对目录：' + relative);
         return walk(path.join(base, relative));
     });
-    assert.deepEqual(findings, [], 'V2 新模块界面文字必须使用语种键');
+    const files = sourceFiles.flatMap(relative => {
+        assert(/^(kernel|game|features)\/[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*\.ts$/.test(relative),
+            'V2 文案门禁须登记源码文件相对路径：' + relative);
+        const pathname = path.join(base, relative);
+        assert(fs.lstatSync(pathname).isFile(), 'V2 文案门禁必须登记真实源码：' + relative);
+        return chineseLiterals(fs.readFileSync(pathname, 'utf8'), relative);
+    });
+    assert.deepEqual([...directories, ...files], [], 'V2 新模块界面文字必须使用语种键');
 }
 
 /** 真实产物、语言隔离和文案门禁在同一离线检查中验收。 */
@@ -81,7 +88,14 @@ function main() {
     const rows = new Map();
     for (const spec of manifest.locales) {
         const archive = unzipSync(fs.readFileSync(path.join(bundle.directory, path.basename(spec.full.path) + '.bin')));
-        rows.set(spec.locale, JSON.parse(Buffer.from(archive['messages.json']).toString('utf8')).rows);
+        const full = JSON.parse(Buffer.from(archive['messages.json']).toString('utf8')).rows;
+        const boot = JSON.parse(fs.readFileSync(path.join(bundle.directory, path.basename(spec.boot.path) + '.json'), 'utf8'));
+        assert(boot.rows.some(row => row.key === 'boot.cityEffects'), '主城特效进度须在启动包内');
+        for (const key of ['common.countdown.days', 'commonUi.free', 'showcase.title']) {
+            assert(full.some(row => row.key === key) && !boot.rows.some(row => row.key === key),
+                '登录后组件文案只在完整语言包：' + key);
+        }
+        rows.set(spec.locale, full);
     }
     const base = rows.get(manifest.fallback[manifest.fallback.length - 1]);
     for (const [locale, translation] of rows) {
@@ -102,9 +116,10 @@ function main() {
         + 'const label = t("ui.action");', 'safe.ts'), []);
     assert.deepEqual(chineseLiterals('const title = "直接标题"; const tag = `中文${user}`;', 'reject.ts'),
         ['reject.ts:1 直接标题', 'reject.ts:1 中文']);
-    checkV2Sources(ROOT, locales.v2SourceDirectories);
+    checkV2Sources(ROOT, locales.v2SourceDirectories, locales.v2SourceFiles);
     console.log('多语言门禁通过：' + manifest.locales.length + ' 语种，' + manifest.workbookKeys
-        + ' 工作簿键，' + manifest.extraKeys + ' 应用键，' + locales.v2SourceDirectories.length + ' 个 V2 目录。');
+        + ' 工作簿键，' + manifest.extraKeys + ' 应用键，' + locales.v2SourceDirectories.length + ' 个 V2 目录，'
+        + locales.v2SourceFiles.length + ' 个 V2 文件。');
 }
 
 if (require.main === module) main();

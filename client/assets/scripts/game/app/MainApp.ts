@@ -28,6 +28,7 @@ import { AccountOperations } from "../../features/account/AccountOperations";
 import { Protocol } from "../protocol/Protocol";
 import { GameLocalizedLabels } from "../config/GameLocalizedLabels";
 import { GamePreferences } from "../config/GamePreferences";
+import { ButtonSoundBinding } from "./ButtonSoundBinding";
 
 const {ccclass, property} = _decorator;
 
@@ -90,12 +91,14 @@ export class MainApp extends Component {
     private paintWaiters = new Set<() => void>();
     /** 应用预热资源唯一所有者，与页面动态作用域分开。 */
     private readonly resources = new ApplicationResources();
+    private stopButtonSound?: () => void;
 
     /** 编辑器启动应用时装配唯一会话服务和页面注册，并执行新链路启动流程。 */
     async start(): Promise<void> {
         GlobalLog.configureAppTag("mxzg");
         PrefabLoader.configureAccessGuard(PrefabPlanUtils.prefabInPlan);
         RedDotBinding.configurePrefab("bundles/module/common/prefabs/RedDot");
+        this.stopButtonSound = ButtonSoundBinding.bind(this.node);
         this.notices = new GlobalToast(this.noticePanel, this.noticeLabel, this.noticeStackLabels);
         this.offNotice = GlobalUI.instance.bindNotice((text, duration) => this.notices?.show(text, duration));
         try {
@@ -391,6 +394,8 @@ export class MainApp extends Component {
 
     /** 结束预览、会话模块、连接与页面，再释放场景资源和监听。 */
     onDestroy(): void {
+        this.stopButtonSound?.();
+        this.stopButtonSound = undefined;
         this.development?.dispose();
         this.development = null;
         this.offNotice?.();

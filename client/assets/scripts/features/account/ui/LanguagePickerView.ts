@@ -1,5 +1,5 @@
 /** 登录与系统设置共用的语言选择窗，确认后仅交付选中的设备语种。 */
-import { _decorator, Button, Label } from "cc";
+import { _decorator, Button, Color, Label } from "cc";
 import { GlobalI18n, type I18nLocaleSpec } from "../../../kernel/config/GlobalI18n";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
@@ -10,6 +10,7 @@ import { ConfirmView } from "../../common/ui/ConfirmView";
 import { GameLocalizedLabels } from "../../../game/config/GameLocalizedLabels";
 
 const { ccclass, property } = _decorator;
+const SELECTED_TEXT = new Color(67, 22, 17);
 
 @UIRegistry.view({
     id: "language-picker",
@@ -52,11 +53,16 @@ export class LanguagePickerView extends BaseView<(locale: string) => void> {
         for (const [index, button] of this.buttons.entries()) {
             const spec = i18n.locales[index];
             button.node.active = !!spec;
-            if (spec) {
-                const label = this.labels[index];
-                label.useSystemFont = true;
-                label.string = (spec.locale === i18n.locale ? "✓ " : "") + spec.label;
-                button.interactable = spec.locale !== i18n.locale;
+            if (!spec) {
+                continue;
+            }
+            const selected = spec.locale === i18n.locale;
+            const label = this.labels[index];
+            label.useSystemFont = true;
+            label.string = (selected ? "✓ " : "") + spec.label;
+            label.color = selected ? SELECTED_TEXT : Color.WHITE;
+            button.interactable = !selected;
+            if (!selected) {
                 this.onClick(button, () => this.confirm(spec, change));
             }
         }

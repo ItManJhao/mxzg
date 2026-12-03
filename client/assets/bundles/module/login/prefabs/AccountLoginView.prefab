@@ -1320,7 +1320,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 145,
+      "width": 152,
       "height": 34
     },
     "_anchorPoint": {
@@ -1363,7 +1363,7 @@
     "_fontSize": 20,
     "_fontFamily": "Arial",
     "_lineHeight": 24,
-    "_overflow": 1,
+    "_overflow": 2,
     "_enableWrapText": false,
     "_font": null,
     "_isSystemFontUsed": true,
@@ -1429,7 +1429,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 150,
+      "width": 184,
       "height": 40
     },
     "_anchorPoint": {
