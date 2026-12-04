@@ -21,6 +21,7 @@ import {AssetStateBinding} from "../assets/scripts/game/app/AssetStateBinding";
 import type { HeroLevelReceipt } from "../assets/scripts/features/hero/data/HeroGrowthData";
 import type { RewardNotice } from "../assets/scripts/features/reward/data/RewardNoticeData";
 import { ALTAR_REBORN_RULES } from "../assets/scripts/game/config/AltarRules.generated";
+import { installUiLocale } from "./LocalizedUiFixture";
 /** 等待真实连接状态，超时明确失败。 */
 async function until(check:()=>boolean):Promise<void>{for(let i=0;i<300;i++){if(check())return;await new Promise(r=>setTimeout(r,10));}assert.fail("真实客户端状态超时");}
 /** 装配真实模块，只有网络适配为 Node 原生 WebSocket。 */
@@ -995,6 +996,7 @@ async function main(){
   finally { client.stop(); }
   return;
  }
+ await installUiLocale();
  const one=fixture(port),two=fixture(port);
  try{
   const servers=await one.socket.catalog() as any[];assert(servers.some(row=>row.id==="local-2"));

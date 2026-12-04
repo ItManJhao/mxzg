@@ -1,0 +1,469 @@
+/** 使用独立 H2、全量 Flyway 迁移和真实交易事务，验证订单、首购、发货与补单。 */
+package com.funsgamex.mxzg.commerce;
+
+import com.funsgamex.mxzg.auth.DevelopmentLoginService;
+import com.funsgamex.mxzg.commerce.CommerceOrders.OrderData;
+import com.funsgamex.mxzg.commerce.CommerceOrders.OrderStatus;
+import com.funsgamex.mxzg.commerce.PaymentVerifier.ExpectedOrder;
+import com.funsgamex.mxzg.commerce.PaymentVerifier.PaymentOutcome;
+import com.funsgamex.mxzg.commerce.PaymentVerifier.PaymentProof;
+import com.funsgamex.mxzg.commerce.PaymentVerifier.VerifiedPayment;
+import com.funsgamex.mxzg.network.GameSocketContext;
+import com.funsgamex.mxzg.role.RoleRepository;
+import java.nio.charset.StandardCharsets;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.BrokenBarrierException;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.support.DefaultListableBeanFactory;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+@SpringBootTest(properties = {
+    "spring.datasource.url=jdbc:h2:mem:commerce_orders;MODE=MySQL;DATABASE_TO_LOWER=TRUE;LOCK_TIMEOUT=4000",
+    "spring.datasource.username=sa", "spring.datasource.password=",
+    "mxzg.commerce.sandbox.enabled=true", "mxzg.gm.enabled=false", "mxzg.main-chapter.challenge-limit=9"
+})
+@ActiveProfiles("local")
+class CommerceOrdersTest {
+    private static final String FIRST_TIER = "recharge_gem_1";
+    private static final String SECOND_TIER = "recharge_gem_2";
+
+    @Autowired private CommerceOrders orders;
+    @Autowired private DevelopmentLoginService login;
+    @Autowired private JdbcTemplate jdbc;
+    @Autowired private SandboxPaymentSocketHandler sandbox;
+    @Autowired private ObjectMapper mapper;
+    @Autowired private RoleRepository roles;
+    @Autowired private PlatformTransactionManager transactions;
+    @Autowired private ApplicationEventPublisher events;
+    @Autowired private CommerceCatalog catalog;
+
+    private record Player(String serverId, String roleId) {}
+    private record Assets(long diamonds, long totalRecharge, int goddessVip, long revision) {}
+    private record VerifiedProof(PaymentOutcome outcome, String reference) implements PaymentProof {}
+
+    /** 各价格档使用最小货币单位，Lv.1 即可购买，同档首购只赠一次。 */
+    @Test
+    void exposesAllTiersAndGrantsFirstBonusOnce() {
+        var player = player("local-1");
+        jdbc.update("UPDATE game_role SET role_level=1,goddess_vip=3 WHERE id=?", player.roleId());
+        var before = assets(player);
+        var catalog = orders.catalog(player.serverId(), player.roleId(), true);
+        var tiers = catalog.products();
+        assertEquals(List.of(600L, 1800L, 3000L, 6800L, 12800L, 32800L, 64800L),
+                tiers.stream().map(CommerceOrders.ProductData::priceMinor).toList());
+        for (int index = 0; index < tiers.size(); index++) {
+            var tier = tiers.get(index);
+            assertEquals("recharge_gem_" + (index + 1), tier.productId());
+            assertEquals("CNY", tier.currency());
+            assertEquals(tier.priceMinor() / 10, tier.baseDiamonds());
+            assertEquals(tier.baseDiamonds(), tier.firstBonusDiamonds());
+            assertEquals(tier.priceMinor(), tier.rechargeCredit());
+            assertEquals(1, tier.minLevel());
+            assertTrue(tier.firstBonusAvailable());
+        }
+        assertEquals(before.totalRecharge(), catalog.totalRecharge());
+
+        var first = pay(player, create(player, FIRST_TIER));
+        assertReceipt(first, 60, 60, before.totalRecharge() + 600, before.revision() + 1);
+        assertEquals(new Assets(before.diamonds() + 120, before.totalRecharge() + 600, 3, before.revision() + 1),
+                assets(player));
+        var refreshed = orders.catalog(player.serverId(), player.roleId(), true).products();
+        assertFalse(refreshed.getFirst().firstBonusAvailable());
+        assertTrue(refreshed.get(1).firstBonusAvailable());
+
+        var repeat = pay(player, create(player, FIRST_TIER));
+        assertReceipt(repeat, 60, 0, before.totalRecharge() + 1200, before.revision() + 2);
+        assertEquals(new Assets(before.diamonds() + 180, before.totalRecharge() + 1200, 3, before.revision() + 2),
+                assets(player));
+    }
+
+    /** 同请求只创建一笔订单，重放优先核对原请求，未下单的过期报价不能使用。 */
+    @Test
+    void requestIdentityFreezesProductAndCatalogVersion() {
+        var player = player("local-1");
+        var requestId = id();
+        var version = catalogVersion(player);
+        var before = assets(player);
+        var pending = create(player, FIRST_TIER, version, requestId);
+        assertEquals(OrderStatus.PENDING, pending.status());
+        assertNotNull(pending.sandboxToken());
+        assertFalse(pending.sandboxToken().isBlank());
+        assertEquals(pending, create(player, FIRST_TIER, version, requestId));
+        rejected("COMMERCE_REQUEST_CONFLICT", () -> create(player, SECOND_TIER, version, requestId));
+        rejected("COMMERCE_REQUEST_CONFLICT", () -> create(player, FIRST_TIER, version + "-old", requestId));
+        rejected("COMMERCE_CATALOG_STALE", () -> create(player, FIRST_TIER, version + "-old", id()));
+        assertEquals(1, jdbc.queryForObject("SELECT COUNT(*) FROM payment_order WHERE role_id=?", Integer.class,
+                player.roleId()));
+        assertEquals(before, assets(player));
+    }
+
+    /** 任一冻结报价字段不一致时，同笔订单继续保持待支付且不写支付引用。 */
+    @Test
+    void rejectsMismatchedVerifiedOrderAndQuoteFields() {
+        var player = player("local-1");
+        var pending = create(player, FIRST_TIER);
+        var before = assets(player);
+        List<PaymentVerifier> mismatches = List.of(
+                (expected, proof) -> verified(expected, proof, id(), expected.channelScope(), expected.channelSku(),
+                        expected.currency(), expected.priceMinor()),
+                (expected, proof) -> verified(expected, proof, expected.orderId(), "another-scope", expected.channelSku(),
+                        expected.currency(), expected.priceMinor()),
+                (expected, proof) -> verified(expected, proof, expected.orderId(), expected.channelScope(), "other-sku",
+                        expected.currency(), expected.priceMinor()),
+                (expected, proof) -> verified(expected, proof, expected.orderId(), expected.channelScope(), expected.channelSku(),
+                        "JPY", expected.priceMinor()),
+                (expected, proof) -> verified(expected, proof, expected.orderId(), expected.channelScope(), expected.channelSku(),
+                        expected.currency(), expected.priceMinor() + 1));
+        var paid = new VerifiedProof(PaymentOutcome.PAID, id());
+        for (var mismatch : mismatches) {
+            rejected("COMMERCE_PAYMENT_INVALID", () -> verify(player, pending, mismatch, paid));
+        }
+        assertEquals(OrderStatus.PENDING, sync(player, pending).status());
+        assertNull(jdbc.queryForObject("SELECT provider_payment_ref FROM payment_order WHERE order_id=?", String.class,
+                pending.orderId()));
+        assertEquals(before, assets(player));
+    }
+
+    /** 相同支付引用正常重放原回执，跨订单且跨角色的重复支付引用由真实唯一键拒绝。 */
+    @Test
+    void paymentReferenceHasSingleOwningOrder() {
+        var player = player("local-1");
+        var other = player("local-1");
+        var original = create(player, FIRST_TIER);
+        var second = create(other, FIRST_TIER);
+        var proof = new VerifiedProof(PaymentOutcome.PAID, id());
+        var fulfilled = verify(player, original, CommerceOrdersTest::verified, proof);
+        var originalAssets = assets(player);
+        var otherAssets = assets(other);
+        assertEquals(fulfilled, verify(player, original, CommerceOrdersTest::verified, proof));
+        rejected("COMMERCE_PAYMENT_CONFLICT", () -> verify(other, second, CommerceOrdersTest::verified, proof));
+        assertEquals(OrderStatus.PENDING, sync(other, second).status());
+        assertEquals(originalAssets, assets(player));
+        assertEquals(otherAssets, assets(other));
+    }
+
+    /** 两件商品共享渠道 SKU 和实付金额，冻结的订单仍准确区分商品与奖励。 */
+    @Test
+    void sharedChannelSkuDoesNotSelectFulfillmentProduct() {
+        var priceTable = new CommerceCatalog(mapper, new ByteArrayResource("""
+                {"catalogVersion":"shared-sku", "products":[
+                  {"productId":"tier_a","category":"RECHARGE_DIAMOND","currency":"JPY","priceMinor":600,
+                    "baseDiamonds":60,"firstBonusDiamonds":60,"rechargeCredit":600,"minLevel":1,
+                    "channelSkus":[{"channelScope":"standard","channelSku":"same-tier"}]},
+                  {"productId":"tier_b","category":"RECHARGE_DIAMOND","currency":"JPY","priceMinor":600,
+                    "baseDiamonds":180,"firstBonusDiamonds":180,"rechargeCredit":900,"minLevel":1,
+                    "channelSkus":[{"channelScope":"standard","channelSku":"same-tier"}]}
+                ]}
+                """.getBytes(StandardCharsets.UTF_8)));
+        var checkout = newOrders(priceTable);
+        var player = player("local-1");
+        var before = assets(player);
+        var a = checkout.createOrder(player.serverId(), player.roleId(), "tier_a", "shared-sku", id(), false);
+        var b = checkout.createOrder(player.serverId(), player.roleId(), "tier_b", "shared-sku", id(), false);
+        assertEquals(a.channelSku(), b.channelSku());
+        assertEquals(a.priceMinor(), b.priceMinor());
+        assertNull(a.sandboxToken());
+        assertNull(b.sandboxToken());
+
+        // 当前目录不含旧报价，履约只能从持久订单读取商品和奖励。
+        var aDone = pay(player, a);
+        var bDone = pay(player, b);
+        assertReceipt(aDone, 60, 60, before.totalRecharge() + 600, before.revision() + 1);
+        assertReceipt(bDone, 180, 180, before.totalRecharge() + 1500, before.revision() + 2);
+        assertEquals("tier_a", aDone.receipt().productId());
+        assertEquals("tier_b", bDone.receipt().productId());
+        assertEquals(new Assets(before.diamonds() + 480, before.totalRecharge() + 1500, before.goddessVip(),
+                before.revision() + 2), assets(player));
+    }
+
+    /** 两个独立线程在验付入口同步到达真实行锁，只能有一笔交易消耗同档首购资格。 */
+    @Test
+    void concurrentPaymentsCompeteForOneFirstPurchaseBonus() throws Exception {
+        var player = player("local-1");
+        var before = assets(player);
+        var left = create(player, FIRST_TIER);
+        var right = create(player, FIRST_TIER);
+        var bothVerifying = new CyclicBarrier(2);
+        PaymentVerifier verifier = (expected, proof) -> {
+            assertFalse(TransactionSynchronizationManager.isActualTransactionActive());
+            await(bothVerifying);
+            return verified(expected, proof);
+        };
+
+        try (var workers = Executors.newFixedThreadPool(2)) {
+            var one = workers.submit(() -> verify(player, left, verifier, new VerifiedProof(PaymentOutcome.PAID, id())));
+            var two = workers.submit(() -> verify(player, right, verifier, new VerifiedProof(PaymentOutcome.PAID, id())));
+            var receipts = List.of(one.get(10, TimeUnit.SECONDS).receipt(), two.get(10, TimeUnit.SECONDS).receipt());
+            var byRevision = receipts.stream().sorted(Comparator.comparingLong(
+                    CommerceOrders.ReceiptData::assetRevision)).toList();
+            assertEquals(List.of(60L, 60L), byRevision.stream().map(CommerceOrders.ReceiptData::actualBaseDiamonds).toList());
+            assertEquals(List.of(60L, 0L), byRevision.stream().map(CommerceOrders.ReceiptData::actualBonusDiamonds).toList());
+            assertNotEquals(byRevision.getFirst().receiptId(), byRevision.getLast().receiptId());
+            assertEquals(byRevision.getFirst().orderId(), jdbc.queryForObject("""
+                    SELECT first_bonus_order_id FROM payment_product_history
+                    WHERE server_id=? AND role_id=? AND product_id=?
+                    """, String.class, player.serverId(), player.roleId(), FIRST_TIER));
+        }
+
+        assertEquals(2, jdbc.queryForObject("""
+                SELECT fulfilled_count FROM payment_product_history WHERE server_id=? AND role_id=? AND product_id=?
+                """, Integer.class, player.serverId(), player.roleId(), FIRST_TIER));
+        assertEquals(new Assets(before.diamonds() + 180, before.totalRecharge() + 1200, before.goddessVip(),
+                before.revision() + 2), assets(player));
+    }
+
+    /** 留存已验付引用；在最后一道回执写入故障时，钱包、累充、版本和首购记录一起回滚。 */
+    @Test
+    void syncRecoversPaidOrderAfterLateFulfillmentRollback() {
+        var player = player("local-1");
+        var payable = create(player, FIRST_TIER);
+        var pending = create(player, SECOND_TIER);
+        var before = assets(player);
+        var reference = id();
+        jdbc.execute("ALTER TABLE payment_order ADD CONSTRAINT test_block_fulfillment CHECK (status <> 'FULFILLED'"
+                + " OR order_id <> '" + payable.orderId() + "')");
+        try {
+            assertThrows(DataIntegrityViolationException.class, () -> verify(player, payable,
+                    CommerceOrdersTest::verified, new VerifiedProof(PaymentOutcome.PAID, reference)));
+            assertEquals("PAID", jdbc.queryForObject("SELECT status FROM payment_order WHERE order_id=?", String.class,
+                    payable.orderId()));
+            assertArrayEquals(reference.getBytes(StandardCharsets.UTF_8), jdbc.queryForObject(
+                    "SELECT provider_payment_ref FROM payment_order WHERE order_id=?", byte[].class, payable.orderId()));
+            assertNull(jdbc.queryForObject("SELECT receipt_id FROM payment_order WHERE order_id=?", String.class,
+                    payable.orderId()));
+            assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM payment_product_history WHERE role_id=?",
+                    Integer.class, player.roleId()));
+            assertEquals(before, assets(player));
+        } finally {
+            jdbc.execute("ALTER TABLE payment_order DROP CONSTRAINT test_block_fulfillment");
+        }
+
+        var recoveredOrders = newOrders(catalog);
+        var page = recoveredOrders.syncOrders(player.serverId(), player.roleId(), null, 1, null);
+        assertEquals(1, page.orders().size());
+        assertNotNull(page.nextCursor());
+        assertFalse(page.nextCursor().isBlank());
+        assertEquals(before.totalRecharge() + 600, page.totalRecharge());
+        var next = recoveredOrders.syncOrders(player.serverId(), player.roleId(), null, 1, page.nextCursor());
+        assertEquals(1, next.orders().size());
+        assertNotEquals(page.orders().getFirst().orderId(), next.orders().getFirst().orderId());
+        var recovered = sync(player, payable);
+        assertReceipt(recovered, 60, 60, before.totalRecharge() + 600, before.revision() + 1);
+        assertEquals(List.of(recovered.receipt()), Stream.concat(page.receipts().stream(),
+                next.receipts().stream()).toList());
+        assertEquals(recovered, sync(player, payable));
+        assertEquals(OrderStatus.PENDING, sync(player, pending).status());
+        assertEquals(new Assets(before.diamonds() + 120, before.totalRecharge() + 600, before.goddessVip(),
+                before.revision() + 1), assets(player));
+    }
+
+    /** 累充越界时保留待发货，仍能查询该单、已完成的回执及订单列表。 */
+    @Test
+    void rechargeOverflowCannotPartiallyGrantAssets() {
+        var player = player("local-1");
+        var completed = pay(player, create(player, SECOND_TIER));
+        var order = create(player, FIRST_TIER);
+        jdbc.update("UPDATE game_role SET total_recharge=? WHERE id=?", 9_007_199_254_740_991L - 599, player.roleId());
+        var before = assets(player);
+        rejected("COMMERCE_ASSET_OVERFLOW", () -> pay(player, order));
+        assertEquals("PAID", jdbc.queryForObject("SELECT status FROM payment_order WHERE order_id=?", String.class,
+                order.orderId()));
+        var waiting = sync(player, order);
+        assertEquals(OrderStatus.PAID, waiting.status());
+        assertNull(waiting.receipt());
+        assertEquals(completed, sync(player, completed));
+        var page = orders.syncOrders(player.serverId(), player.roleId(), null, 10, null);
+        assertEquals(Set.of(waiting, completed), Set.copyOf(page.orders()));
+        assertEquals(List.of(completed.receipt()), page.receipts());
+        assertEquals(before.totalRecharge(), page.totalRecharge());
+        assertEquals(before, assets(player));
+    }
+
+    /** 关闭沙盒后仍可按原请求重放历史订单，只交付公开订单数据。 */
+    @Test
+    void orderReplayWithoutSandboxBeanWithholdsPreviousToken() {
+        var player = player("local-1");
+        var version = catalogVersion(player);
+        var request = id();
+        var original = create(player, FIRST_TIER, version, request);
+        assertNotNull(original.sandboxToken());
+
+        var noSandbox = new DefaultListableBeanFactory().getBeanProvider(SandboxPaymentVerifier.class);
+        var handler = new CommerceSocketHandler(orders, noSandbox);
+        var context = new GameSocketContext("", player.roleId(), player.serverId(), id(), id(), null);
+        var body = mapper.<JsonNode>valueToTree(Map.of("productId", FIRST_TIER, "catalogVersion", version,
+                "requestId", request));
+        var replay = mapper.<JsonNode>valueToTree(handler.handle(context, "commerce.order.create", body));
+        assertEquals(original.orderId(), replay.path("order").path("orderId").asString());
+        assertFalse(replay.has("sandboxToken"));
+    }
+
+    /** 实际沙盒处理器校验原单凭证，三种结果使用固定状态机，终态重放保持同一事实。 */
+    @Test
+    void sandboxHonorsIssuedTokenAndNeverReversesTerminalOrders() {
+        var player = player("local-1");
+        var failed = create(player, FIRST_TIER);
+        var cancelled = create(player, FIRST_TIER);
+        var paid = create(player, FIRST_TIER);
+        var before = assets(player);
+        assertTrue(sandbox.protocols().contains("commerce.sandbox.confirm"));
+        rejected("COMMERCE_PAYMENT_INVALID", () -> confirm(player, paid, "SUCCESS", failed.sandboxToken()));
+
+        for (var order : List.of(failed, cancelled)) {
+            String outcome = order == failed ? "FAILED" : "CANCELLED";
+            var terminal = confirm(player, order, outcome, order.sandboxToken());
+            assertEquals(outcome, terminal.path("order").path("status").asString());
+            assertFalse(terminal.has("receipt"));
+            assertEquals(terminal, confirm(player, order, outcome, order.sandboxToken()));
+            rejected("COMMERCE_PAYMENT_CONFLICT", () -> confirm(player, order, "SUCCESS", order.sandboxToken()));
+            assertEquals(OrderStatus.valueOf(outcome), sync(player, order).status());
+        }
+        assertEquals(before, assets(player));
+
+        var fulfilled = confirm(player, paid, "SUCCESS", paid.sandboxToken());
+        assertEquals("FULFILLED", fulfilled.path("order").path("status").asString());
+        assertTrue(fulfilled.has("receipt"));
+        assertEquals(fulfilled, confirm(player, paid, "SUCCESS", paid.sandboxToken()));
+        assertEquals(fulfilled, confirm(player, paid, "FAILED", paid.sandboxToken()));
+        assertEquals(fulfilled, confirm(player, paid, "CANCELLED", paid.sandboxToken()));
+        assertReceipt(sync(player, paid), 60, 60, before.totalRecharge() + 600, before.revision() + 1);
+    }
+
+    /** 其他角色或区服不能验付和读取指定订单，即使持有成功凭证。 */
+    @Test
+    void orderActionsAreScopedToAuthenticatedRoleAndServer() {
+        var owner = player("local-1");
+        var other = player("local-1");
+        var otherServer = player("local-2");
+        var pending = create(owner, FIRST_TIER);
+        var before = assets(owner);
+        var proof = new VerifiedProof(PaymentOutcome.PAID, id());
+        for (var caller : List.of(other, otherServer, new Player(otherServer.serverId(), owner.roleId()))) {
+            rejected("COMMERCE_ORDER_NOT_FOUND", () -> verify(caller, pending, (expected, value) -> {
+                throw new AssertionError("越权调用不能进入验付器");
+            }, proof));
+            rejected("COMMERCE_ORDER_NOT_FOUND", () -> sync(caller, pending));
+        }
+        assertTrue(orders.syncOrders(other.serverId(), other.roleId(), null, 10, null).orders().isEmpty());
+        assertEquals(OrderStatus.PENDING, sync(owner, pending).status());
+        assertEquals(before, assets(owner));
+    }
+
+    private Player player(String server) {
+        var role = login.login("commerce_" + id().substring(0, 12), server).role();
+        return new Player(role.serverId(), role.id());
+    }
+
+    private String catalogVersion(Player player) {
+        return orders.catalog(player.serverId(), player.roleId(), true).catalogVersion();
+    }
+
+    /** 新建同库交易入口，验证恢复可使用已保存订单，不依赖上一实例的内存。 */
+    private CommerceOrders newOrders(CommerceCatalog priceTable) {
+        return new CommerceOrders(priceTable, new CommerceOrderRepository(jdbc), roles, transactions, events);
+    }
+
+    private OrderData create(Player player, String product) {
+        return create(player, product, catalogVersion(player), id());
+    }
+
+    private OrderData create(Player player, String product, String version, String requestId) {
+        return orders.createOrder(player.serverId(), player.roleId(), product, version, requestId, true);
+    }
+
+    private OrderData pay(Player player, OrderData order) {
+        return verify(player, order, CommerceOrdersTest::verified, new VerifiedProof(PaymentOutcome.PAID, id()));
+    }
+
+    private OrderData verify(Player player, OrderData order, PaymentVerifier verifier, PaymentProof proof) {
+        return orders.applyVerifiedPayment(player.serverId(), player.roleId(), order.orderId(), verifier, proof);
+    }
+
+    /** 仅由测试构造会话层已认证的身份，交给实际沙盒路由和验付器处理请求。 */
+    private JsonNode confirm(Player player, OrderData order, String outcome, String token) {
+        var context = new GameSocketContext("", player.roleId(), player.serverId(), id(), id(), null);
+        var body = mapper.<JsonNode>valueToTree(Map.of("orderId", order.orderId(), "sandboxToken", token,
+                "outcome", outcome));
+        return mapper.valueToTree(sandbox.handle(context, "commerce.sandbox.confirm", body));
+    }
+
+    private OrderData sync(Player player, OrderData order) {
+        return orders.syncOrders(player.serverId(), player.roleId(), order.orderId(), 10, null).orders().getFirst();
+    }
+
+    private Assets assets(Player player) {
+        return jdbc.queryForObject("SELECT diamonds,total_recharge,goddess_vip,state_revision FROM game_role WHERE id=?",
+                (row, index) -> new Assets(row.getLong(1), row.getLong(2), row.getInt(3), row.getLong(4)), player.roleId());
+    }
+
+    private static void assertReceipt(OrderData order, long diamonds, long bonus, long total, long revision) {
+        assertEquals(OrderStatus.FULFILLED, order.status());
+        var receipt = order.receipt();
+        assertNotNull(receipt);
+        assertEquals(order.orderId(), receipt.orderId());
+        assertFalse(receipt.receiptId().isBlank());
+        assertEquals(diamonds, receipt.actualBaseDiamonds());
+        assertEquals(bonus, receipt.actualBonusDiamonds());
+        assertEquals(total, receipt.totalRecharge());
+        assertEquals(revision, receipt.assetRevision());
+    }
+
+    private static VerifiedPayment verified(ExpectedOrder expected, PaymentProof proof) {
+        return verified(expected, proof, expected.orderId(), expected.channelScope(), expected.channelSku(),
+                expected.currency(), expected.priceMinor());
+    }
+
+    private static VerifiedPayment verified(ExpectedOrder expected, PaymentProof proof, String orderId, String scope,
+            String sku, String currency, long price) {
+        var result = (VerifiedProof) proof;
+        return new VerifiedPayment(orderId, scope, sku, currency, price, result.outcome(), result.reference());
+    }
+
+    private static void rejected(String code, Executable action) {
+        assertEquals(code, assertThrows(CommerceOrders.Rejected.class, action).code());
+    }
+
+    private static void await(CyclicBarrier barrier) {
+        try {
+            barrier.await(5, TimeUnit.SECONDS);
+        } catch (InterruptedException error) {
+            Thread.currentThread().interrupt();
+            throw new AssertionError(error);
+        } catch (BrokenBarrierException | TimeoutException error) {
+            throw new AssertionError(error);
+        }
+    }
+
+    private static String id() {
+        return UUID.randomUUID().toString();
+    }
+}

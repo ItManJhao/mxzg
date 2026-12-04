@@ -1,0 +1,152 @@
+/** 充值二进制协议回归，检查请求方向、可选字段、金额精度与 TS 互通。 */
+package com.funsgamex.mxzg;
+
+import com.funsgamex.mxzg.network.GameProtocolCodec;
+import com.funsgamex.mxzg.protocol.GameProtocol;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+
+import static com.funsgamex.mxzg.protocol.GameProtocol.Frame.PayloadCase;
+import static org.junit.jupiter.api.Assertions.*;
+
+class CommerceProtocolCodecTest {
+    private static final String PRODUCT = "recharge_gem_1";
+    private static final String ORDER = "b664cc5a-a05d-4943-a371-803e44cf4731";
+    private static final String ROLE = "commerce-protocol-role";
+    private static final String FRAME_ID = "ed38e48a-bb70-4a35-b079-4133430efe97";
+    private static final String REQUEST_ID = "bdd4ee3f-95b4-477c-9db6-9e72215e9d88";
+    private static final long MAX_SAFE_INTEGER = 9_007_199_254_740_991L;
+
+    /** 查询、下单、沙盒确认和补单只携带各自的客户端意图字段。 */
+    @Test
+    void authenticatedRequestsUseExpectedPayloads() throws Exception {
+        assertEquals(PayloadCase.EMPTY, wire("request", "commerce.catalog", Map.of()).getPayloadCase());
+        var createBody = Map.of("productId", PRODUCT, "catalogVersion", "catalog-1", "requestId", REQUEST_ID);
+        var create = wire("request", "commerce.order.create", createBody);
+        assertEquals(PayloadCase.COMMERCE_ORDER_CREATE_REQUEST, create.getPayloadCase());
+        assertEquals(REQUEST_ID, create.getCommerceOrderCreateRequest().getRequestId());
+        assertThrows(IllegalArgumentException.class, () -> GameProtocolCodec.decode(
+                create.toBuilder().setName("commerce.order.sync").build().toByteArray()));
+
+        var confirm = wire("request", "commerce.sandbox.confirm",
+                Map.of("orderId", ORDER, "sandboxToken", "fake-test-credential", "outcome", "FAILED"));
+        assertEquals(PayloadCase.COMMERCE_SANDBOX_CONFIRM_REQUEST, confirm.getPayloadCase());
+        assertEquals("FAILED", confirm.getCommerceSandboxConfirmRequest().getOutcome());
+        var defaultQuery = wire("request", "commerce.order.sync", Map.of()).getCommerceOrderSyncRequest();
+        assertFalse(defaultQuery.hasOrderId());
+        assertFalse(defaultQuery.hasLimit());
+        assertFalse(defaultQuery.hasCursor());
+        var nextPage = wire("request", "commerce.order.sync", Map.of("limit", 20, "cursor", "next-page"));
+        assertEquals(PayloadCase.COMMERCE_ORDER_SYNC_REQUEST, nextPage.getPayloadCase());
+        assertEquals(20, nextPage.getCommerceOrderSyncRequest().getLimit());
+        assertEquals("next-page", nextPage.getCommerceOrderSyncRequest().getCursor());
+    }
+
+    /** 创建、取消与发货各自保留可选字段，历史回执和最新累充值分别传递。 */
+    @Test
+    void responsesKeepFrozenOrderAndPersistedReceipt() throws Exception {
+        var product = Map.of("productId", PRODUCT, "category", "RECHARGE_DIAMOND", "currency", "CNY",
+                "priceMinor", 600, "baseDiamonds", 60, "firstBonusDiamonds", 60, "firstBonusAvailable", true,
+                "rechargeCredit", 600, "minLevel", 1);
+        var catalog = wire("response", "commerce.catalog", Map.of("catalogVersion", "catalog-1",
+                "products", List.of(product), "totalRecharge", 0, "sandboxEnabled", true));
+        assertEquals(PayloadCase.COMMERCE_CATALOG, catalog.getPayloadCase());
+        assertEquals(600, catalog.getCommerceCatalog().getProducts(0).getPriceMinor());
+        assertTrue(catalog.getCommerceCatalog().getProducts(0).getFirstBonusAvailable());
+
+        var create = wire("response", "commerce.order.create", Map.of("order", order("PENDING"),
+                "sandboxToken", "fake-test-credential"));
+        assertEquals(PayloadCase.COMMERCE_ORDER_CREATED, create.getPayloadCase());
+        assertEquals("fake-test-credential", create.getCommerceOrderCreated().getSandboxToken());
+        assertFalse(create.getCommerceOrderCreated().getOrder().hasPaidAt());
+        assertFalse(wire("response", "commerce.order.create", Map.of("order", order("PENDING")))
+                .getCommerceOrderCreated().hasSandboxToken());
+
+        var cancelled = wire("response", "commerce.sandbox.confirm", Map.of("order", order("CANCELLED")));
+        assertEquals(PayloadCase.COMMERCE_SANDBOX_CONFIRMED, cancelled.getPayloadCase());
+        assertFalse(cancelled.getCommerceSandboxConfirmed().hasReceipt());
+        var confirmed = wire("response", "commerce.sandbox.confirm", Map.of("order", order("FULFILLED"),
+                "receipt", receipt()));
+        assertEquals(60, confirmed.getCommerceSandboxConfirmed().getReceipt().getActualBonusDiamonds());
+        var sync = wire("response", "commerce.order.sync", Map.of("orders", List.of(order("FULFILLED")),
+                "receipts", List.of(receipt()), "totalRecharge", MAX_SAFE_INTEGER, "nextCursor", "next-page"));
+        assertEquals(PayloadCase.COMMERCE_ORDERS_SYNCED, sync.getPayloadCase());
+        assertEquals(confirmed.getCommerceSandboxConfirmed().getReceipt(), sync.getCommerceOrdersSynced().getReceipts(0));
+        assertEquals("next-page", sync.getCommerceOrdersSynced().getNextCursor());
+        var decoded = GameProtocolCodec.decode(sync.toByteArray());
+        assertEquals(MAX_SAFE_INTEGER, decoded.path("body").path("totalRecharge").asLong());
+        assertFalse(decoded.has("commerceOrdersSynced"));
+    }
+
+    /** 失败回包只携带拒绝码，提交后的发货事件携带完整持久回执。 */
+    @Test
+    void failureAndFulfillmentUseDistinctFrames() throws Exception {
+        var rejected = frame("response", "commerce.order.create", null);
+        rejected.put("ok", false);
+        rejected.put("error", Map.of("code", "COMMERCE_INVALID_REQUEST", "message", "请求无效", "retryable", false));
+        var failure = GameProtocol.Frame.parseFrom(GameProtocolCodec.encode(rejected));
+        assertEquals(PayloadCase.PAYLOAD_NOT_SET, failure.getPayloadCase());
+        assertEquals("COMMERCE_INVALID_REQUEST", failure.getError().getCode());
+
+        byte[] fulfilled = GameProtocolCodec.encode(frame("event", "commerce.order.fulfilled", receipt()));
+        var push = GameProtocol.Frame.parseFrom(fulfilled);
+        assertEquals(PayloadCase.COMMERCE_ORDER_FULFILLED, push.getPayloadCase());
+        assertEquals(MAX_SAFE_INTEGER, push.getCommerceOrderFulfilled().getTotalRecharge());
+        assertEquals(ROLE, GameProtocolCodec.decode(fulfilled).path("body").path("roleId").asString());
+        String output = System.getProperty("mxzg.commerce.java.fulfilled");
+        if (output != null) {
+            Files.write(Path.of(output), fulfilled);
+        }
+
+        String createFixture = System.getProperty("mxzg.commerce.ts.create");
+        if (createFixture != null) {
+            var incoming = GameProtocolCodec.decode(Files.readAllBytes(Path.of(createFixture)));
+            assertEquals("request", incoming.path("kind").asString());
+            assertEquals("commerce.order.create", incoming.path("name").asString());
+            assertEquals(FRAME_ID, incoming.path("id").asString());
+            assertEquals(REQUEST_ID, incoming.path("body").path("requestId").asString());
+            assertEquals(PRODUCT, incoming.path("body").path("productId").asString());
+            assertEquals("catalog-1", incoming.path("body").path("catalogVersion").asString());
+        }
+    }
+
+    private static GameProtocol.Frame wire(String kind, String name, Object body) throws Exception {
+        return GameProtocol.Frame.parseFrom(GameProtocolCodec.encode(frame(kind, name, body)));
+    }
+
+    private static Map<String, Object> frame(String kind, String name, Object body) {
+        var frame = new LinkedHashMap<String, Object>();
+        frame.put("version", 1);
+        frame.put("kind", kind);
+        frame.put("name", name);
+        if (!kind.equals("event")) {
+            frame.put("id", FRAME_ID);
+        }
+        if (kind.equals("response")) {
+            frame.put("ok", true);
+        }
+        if (body != null) {
+            frame.put("body", body);
+        }
+        return frame;
+    }
+
+    private static Map<String, Object> order(String status) {
+        return Map.ofEntries(Map.entry("orderId", ORDER), Map.entry("productId", PRODUCT),
+                Map.entry("category", "RECHARGE_DIAMOND"), Map.entry("currency", "CNY"),
+                Map.entry("catalogVersion", "catalog-1"), Map.entry("channelScope", "SANDBOX"),
+                Map.entry("channelSku", "cny-600"), Map.entry("priceMinor", 600), Map.entry("baseDiamonds", 60),
+                Map.entry("firstBonusDiamonds", 60), Map.entry("rechargeCredit", 600), Map.entry("status", status),
+                Map.entry("createdAt", 1796054400));
+    }
+
+    private static Map<String, Object> receipt() {
+        return Map.of("orderId", ORDER, "receiptId", "receipt-1", "roleId", ROLE, "serverId", "local-1",
+                "productId", PRODUCT, "actualBaseDiamonds", 60, "actualBonusDiamonds", 60, "rechargeCredit", 600,
+                "totalRecharge", MAX_SAFE_INTEGER, "assetRevision", 2);
+    }
+}

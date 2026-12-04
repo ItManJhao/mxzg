@@ -1,0 +1,393 @@
+/** 商业化用例入口：按认证角色报价、下单、持久化验单结果、原子发货和断线补单。 */
+package com.funsgamex.mxzg.commerce;
+
+import static com.funsgamex.mxzg.commerce.CommerceCatalog.MAX_WIRE_INTEGER;
+import static java.nio.charset.StandardCharsets.UTF_8;
+
+import com.funsgamex.mxzg.commerce.CommerceOrderRepository.Position;
+import com.funsgamex.mxzg.commerce.CommerceOrderRepository.RoleState;
+import com.funsgamex.mxzg.commerce.CommerceOrderRepository.StoredOrder;
+import com.funsgamex.mxzg.commerce.PaymentVerifier.ExpectedOrder;
+import com.funsgamex.mxzg.commerce.PaymentVerifier.PaymentOutcome;
+import com.funsgamex.mxzg.commerce.PaymentVerifier.PaymentProof;
+import com.funsgamex.mxzg.commerce.PaymentVerifier.VerifiedPayment;
+import com.funsgamex.mxzg.network.SocketRejection;
+import com.funsgamex.mxzg.role.RoleRepository;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
+import java.util.Arrays;
+import java.util.Base64;
+import java.util.HexFormat;
+import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
+import java.util.regex.Pattern;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.TransactionTemplate;
+
+@Service
+public class CommerceOrders {
+    private static final Logger LOG = LoggerFactory.getLogger(CommerceOrders.class);
+    private static final int DEFAULT_PAGE_SIZE = 20;
+    private static final int MAX_PAGE_SIZE = 50;
+    private static final int MAX_KEY_BYTES = 128;
+    private static final Pattern ORDER_ID = Pattern.compile("[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}");
+
+    public enum OrderStatus { PENDING, PAID, FULFILLED, FAILED, CANCELLED }
+
+    public record CatalogData(String catalogVersion, List<ProductData> products, long totalRecharge,
+                              boolean sandboxEnabled) {}
+
+    public record ProductData(String productId, String category, String currency, long priceMinor, long baseDiamonds,
+                              long firstBonusDiamonds, boolean firstBonusAvailable, long rechargeCredit, int minLevel) {}
+
+    public record OrderData(String orderId, String productId, String category, String catalogVersion,
+                            String channelScope, String channelSku, String currency, long priceMinor,
+                            long baseDiamonds, long firstBonusDiamonds, long rechargeCredit, OrderStatus status,
+                            long createdAt, Long paidAt, Long fulfilledAt, String sandboxToken, ReceiptData receipt) {
+        /** 订单诊断不记录沙盒凭证。 */
+        @Override
+        public String toString() {
+            return "OrderData[orderId=" + orderId + ", status=" + status + "]";
+        }
+    }
+
+    public record ReceiptData(String orderId, String receiptId, String roleId, String serverId, String productId,
+                              long actualBaseDiamonds, long actualBonusDiamonds, long rechargeCredit,
+                              long totalRecharge, long assetRevision) {}
+
+    public record SyncData(List<OrderData> orders, List<ReceiptData> receipts, String nextCursor, long totalRecharge) {}
+
+    /** 发货事务登记的类型化通知，监听端在 AFTER_COMMIT 后交付。 */
+    public record OrderFulfilled(ReceiptData receipt) {}
+
+    /** 业务拒绝沿用认证通道的错误信封。 */
+    public static final class Rejected extends RuntimeException implements SocketRejection {
+        private final String code;
+
+        public Rejected(String code, String message) {
+            super(message);
+            this.code = code;
+        }
+
+        @Override
+        public String code() {
+            return code;
+        }
+
+        @Override
+        public boolean retryable() {
+            return false;
+        }
+    }
+
+    private final CommerceCatalog catalog;
+    private final CommerceOrderRepository repository;
+    private final RoleRepository roles;
+    private final ApplicationEventPublisher events;
+    private final TransactionTemplate transaction;
+    private final TransactionTemplate withoutTransaction;
+    private final SecureRandom random = new SecureRandom();
+
+    /** 每次确认付款和每次发货各自提交，发货失败后保留已经落盘的 PAID 记录。 */
+    public CommerceOrders(CommerceCatalog catalog, CommerceOrderRepository repository, RoleRepository roles,
+                          PlatformTransactionManager manager, ApplicationEventPublisher events) {
+        this.catalog = catalog;
+        this.repository = repository;
+        this.roles = roles;
+        this.events = events;
+        transaction = new TransactionTemplate(manager);
+        transaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+        // 已由角色行串行化同角色写入，查询尚不存在的历史键时避免不同角色之间的间隙锁。
+        transaction.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);
+        withoutTransaction = new TransactionTemplate(manager);
+        withoutTransaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_NOT_SUPPORTED);
+    }
+
+    /** 登录角色只看到当前等级和当前渠道可购买的商品。目录首购状态只是查询时的快照。 */
+    public CatalogData catalog(String serverId, String roleId, boolean sandboxEnabled) {
+        return transaction.execute(status -> {
+            var role = requireRole(serverId, roleId, true);
+            var consumedBonuses = repository.usedFirstBonuses(serverId, roleId);
+            String scope = scope(sandboxEnabled);
+            var products = catalog.products().stream()
+                    .filter(product -> product.minLevel() <= role.level() && product.channelSkus().containsKey(scope))
+                    .map(product -> new ProductData(product.productId(), product.category(), product.currency(),
+                            product.priceMinor(), product.baseDiamonds(), product.firstBonusDiamonds(),
+                            product.firstBonusDiamonds() > 0 && !consumedBonuses.contains(product.productId()),
+                            product.rechargeCredit(), product.minLevel()))
+                    .toList();
+            return new CatalogData(catalog.version(), products, role.totalRecharge(), sandboxEnabled);
+        });
+    }
+
+    /** 在角色行锁内先处理请求重放，只有新订单校验现行价表和可售门槛。 */
+    public OrderData createOrder(String serverId, String roleId, String productId, String catalogVersion,
+                                 String requestId, boolean sandboxEnabled) {
+        byte[] requestKey = encodeKey(requestId);
+        if (requestKey == null || !CommerceCatalog.isProductId(productId) || !CommerceCatalog.isIdentifier(catalogVersion)) {
+            throw rejected("COMMERCE_INVALID_REQUEST", "商品、目录版本或下单请求标识无效");
+        }
+        String digest = digest(productId, catalogVersion);
+        return transaction.execute(status -> {
+            var role = requireRole(serverId, roleId, true);
+            var existing = repository.byRequest(serverId, roleId, requestKey);
+            if (existing != null) {
+                if (!existing.requestDigest().equals(digest)) {
+                    throw rejected("COMMERCE_REQUEST_CONFLICT", "下单请求标识已用于其他报价");
+                }
+                return existing.data();
+            }
+            if (!catalog.version().equals(catalogVersion)) {
+                throw rejected("COMMERCE_CATALOG_STALE", "商品目录版本已变更");
+            }
+            String scope = scope(sandboxEnabled);
+            var product = catalog.product(productId);
+            if (product == null || product.minLevel() > role.level() || !product.channelSkus().containsKey(scope)) {
+                throw rejected("COMMERCE_PRODUCT_UNAVAILABLE", "当前角色无法购买该商品");
+            }
+            var order = new OrderData(UUID.randomUUID().toString(), productId, product.category(), catalogVersion,
+                    scope, product.channelSkus().get(scope), product.currency(), product.priceMinor(),
+                    product.baseDiamonds(), product.firstBonusDiamonds(), product.rechargeCredit(), OrderStatus.PENDING,
+                    System.currentTimeMillis(), null, null, sandboxEnabled ? sandboxToken() : null, null);
+            repository.insert(serverId, roleId, requestKey, digest, order);
+            return order;
+        });
+    }
+
+    /** 验单在数据库事务外完成，成功付款先提交 PAID，再开启独立发货事务。 */
+    public OrderData applyVerifiedPayment(String serverId, String roleId, String orderId, PaymentVerifier verifier,
+                                          PaymentProof proof) {
+        requireOrderId(orderId);
+        var order = transaction.execute(status -> requireOrder(serverId, roleId, orderId, false).data());
+        var expected = new ExpectedOrder(orderId, serverId, roleId, order.channelScope(), order.channelSku(),
+                order.currency(), order.priceMinor(), order.sandboxToken());
+        var payment = withoutTransaction.execute(status -> verifier.verify(expected, proof));
+        requireMatchingPayment(expected, payment);
+        var recorded = recordVerifiedPayment(serverId, roleId, payment);
+        if (payment.outcome() == PaymentOutcome.PAID && recorded.status() == OrderStatus.PAID) {
+            return fulfillPaidOrder(serverId, roleId, orderId);
+        }
+        return recorded;
+    }
+
+    /** 先分批续办当前角色的所有遗留 PAID，再按游标或订单号返回一致的已提交快照。 */
+    public SyncData syncOrders(String serverId, String roleId, String orderId, int limit, String cursor) {
+        boolean hasOrder = orderId != null && !orderId.isEmpty();
+        Position position = parseCursor(cursor);
+        if (limit < 0 || limit > MAX_PAGE_SIZE || (hasOrder && position != null)) {
+            throw rejected("COMMERCE_INVALID_REQUEST", "订单分页参数无效");
+        }
+        if (hasOrder) {
+            requireOrderId(orderId);
+        }
+        int pageSize = limit == 0 ? DEFAULT_PAGE_SIZE : limit;
+        transaction.executeWithoutResult(status -> {
+            if (hasOrder) {
+                requireOrder(serverId, roleId, orderId, false);
+            }
+            requireRole(serverId, roleId, false);
+        });
+        repairPaidOrders(serverId, roleId);
+        return transaction.execute(status -> {
+            var role = requireRole(serverId, roleId, true);
+            var orders = hasOrder ? List.of(requireOrder(serverId, roleId, orderId, false).data())
+                    : repository.page(serverId, roleId, position, pageSize + 1, false);
+            String nextCursor = null;
+            if (orders.size() > pageSize) {
+                orders = orders.subList(0, pageSize);
+                var last = orders.getLast();
+                nextCursor = last.createdAt() + ":" + last.orderId();
+            }
+            var receipts = orders.stream().map(OrderData::receipt).filter(Objects::nonNull).toList();
+            return new SyncData(List.copyOf(orders), receipts, nextCursor, role.totalRecharge());
+        });
+    }
+
+    /** 付款结果逐项匹配服务端冻结报价，到账引用仅接受非空且无损存储的渠道值。 */
+    private static void requireMatchingPayment(ExpectedOrder expected, VerifiedPayment verified) {
+        if (verified == null || verified.outcome() == null || !expected.orderId().equals(verified.orderId())
+                || !expected.channelScope().equals(verified.channelScope()) || !expected.channelSku().equals(verified.channelSku())
+                || !expected.currency().equals(verified.currency()) || expected.priceMinor() != verified.priceMinor()
+                || (verified.outcome() == PaymentOutcome.PAID && encodeKey(verified.providerPaymentRef()) == null)) {
+            throw rejected("COMMERCE_PAYMENT_INVALID", "支付结果与已冻结的订单不符");
+        }
+    }
+
+    /** 付款状态与引用独立提交，任何终态都不会被失败或取消凭证反向改写。 */
+    private OrderData recordVerifiedPayment(String serverId, String roleId, VerifiedPayment verified) {
+        try {
+            return transaction.execute(status -> {
+                requireRole(serverId, roleId, true);
+                var current = requireOrder(serverId, roleId, verified.orderId(), true);
+                byte[] reference = verified.outcome() == PaymentOutcome.PAID ? encodeKey(verified.providerPaymentRef()) : null;
+                if (current.data().status() != OrderStatus.PENDING) {
+                    if (reference != null && !Arrays.equals(reference, current.providerPaymentRef())) {
+                        throw rejected("COMMERCE_PAYMENT_CONFLICT", "当前订单状态与该支付引用冲突");
+                    }
+                    return current.data();
+                }
+                OrderStatus result = switch (verified.outcome()) {
+                    case PAID -> OrderStatus.PAID;
+                    case FAILED -> OrderStatus.FAILED;
+                    case CANCELLED -> OrderStatus.CANCELLED;
+                };
+                repository.recordPayment(current.data().orderId(), result, reference, System.currentTimeMillis());
+                return requireOrder(serverId, roleId, verified.orderId(), false).data();
+            });
+        } catch (DuplicateKeyException failure) {
+            throw rejected("COMMERCE_PAYMENT_CONFLICT", "该支付引用已经用于其他订单");
+        }
+    }
+
+    /** 发货固定依次锁角色、订单、商品历史。金额和资产版本超限会回滚本次到账，保留 PAID。 */
+    private OrderData fulfillPaidOrder(String serverId, String roleId, String orderId) {
+        try {
+            return transaction.execute(status -> {
+                var role = requireRole(serverId, roleId, true);
+                var order = requireOrder(serverId, roleId, orderId, true).data();
+                if (order.status() != OrderStatus.PAID) {
+                    return order;
+                }
+                var history = repository.lockHistory(serverId, roleId, order.productId());
+                String firstBonusOrderId = history == null ? null : history.firstBonusOrderId();
+                long bonus = 0;
+                if (firstBonusOrderId == null && order.firstBonusDiamonds() > 0) {
+                    bonus = order.firstBonusDiamonds();
+                    firstBonusOrderId = orderId;
+                }
+                long totalRecharge = requireWireRange(Math.addExact(role.totalRecharge(), order.rechargeCredit()));
+                long diamonds = Math.addExact(order.baseDiamonds(), bonus);
+                requireWireRange(Math.incrementExact(role.assetRevision()));
+                long now = System.currentTimeMillis();
+                repository.recordHistory(serverId, roleId, order.productId(), history, firstBonusOrderId, now);
+                if (order.rechargeCredit() > 0) {
+                    repository.updateRecharge(serverId, roleId, totalRecharge);
+                }
+                // 钱包入口复用统一资产版本登记，到账事务只递增一次版本。
+                requireWireRange(roles.creditCurrency(roleId, 0, diamonds).diamondsAfter());
+                long revision = roles.revision(roleId);
+                var receipt = new ReceiptData(orderId, UUID.randomUUID().toString(), roleId, serverId, order.productId(),
+                        order.baseDiamonds(), bonus, order.rechargeCredit(), totalRecharge, revision);
+                repository.complete(receipt, now);
+                events.publishEvent(new OrderFulfilled(receipt));
+                return requireOrder(serverId, roleId, orderId, false).data();
+            });
+        } catch (ArithmeticException failure) {
+            throw rejected("COMMERCE_ASSET_OVERFLOW", "充值到账超出可保存的资产范围");
+        }
+    }
+
+    /** 已付款订单逐笔独立补发，失败订单保留 PAID，客户端仍可读取账户历史和已提交回执。 */
+    private void repairPaidOrders(String serverId, String roleId) {
+        Position position = null;
+        List<OrderData> batch;
+        do {
+            Position current = position;
+            batch = transaction.execute(status -> repository.page(serverId, roleId, current, MAX_PAGE_SIZE, true));
+            for (var order : batch) {
+                position = Position.of(order);
+                try {
+                    fulfillPaidOrder(serverId, roleId, order.orderId());
+                } catch (RuntimeException failure) {
+                    try {
+                        String code = failure instanceof Rejected rejection ? rejection.code() : failure.getClass().getSimpleName();
+                        LOG.warn("充值补单暂未发货，订单 {}：{}", order.orderId(), code);
+                    } catch (RuntimeException loggingFailure) {
+                        // 订单仍为 PAID，保留读取回执与下次续办的机会。
+                    }
+                }
+            }
+        } while (batch.size() == MAX_PAGE_SIZE);
+    }
+
+    private RoleState requireRole(String serverId, String roleId, boolean lock) {
+        var role = repository.role(serverId, roleId, lock);
+        if (role == null || role.level() < 1) {
+            throw rejected("COMMERCE_ROLE_UNAVAILABLE", "当前区服角色不可用");
+        }
+        return role;
+    }
+
+    private StoredOrder requireOrder(String serverId, String roleId, String orderId, boolean lock) {
+        var order = repository.order(serverId, roleId, orderId, lock);
+        if (order == null) {
+            throw rejected("COMMERCE_ORDER_NOT_FOUND", "当前角色下没有该订单");
+        }
+        return order;
+    }
+
+    private static String scope(boolean sandbox) {
+        return sandbox ? CommerceCatalog.SANDBOX_CHANNEL : CommerceCatalog.STANDARD_CHANNEL;
+    }
+
+    private String sandboxToken() {
+        byte[] entropy = new byte[32];
+        random.nextBytes(entropy);
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(entropy);
+    }
+
+    private static long requireWireRange(long value) {
+        if (value < 0 || value > MAX_WIRE_INTEGER) {
+            throw rejected("COMMERCE_ASSET_OVERFLOW", "充值到账超出可保存的资产范围");
+        }
+        return value;
+    }
+
+    private static void requireOrderId(String orderId) {
+        if (orderId == null || !ORDER_ID.matcher(orderId).matches()) {
+            throw rejected("COMMERCE_INVALID_REQUEST", "订单号格式无效");
+        }
+    }
+
+    private static Position parseCursor(String cursor) {
+        if (cursor == null || cursor.isEmpty()) {
+            return null;
+        }
+        int separator = cursor.indexOf(':');
+        if (cursor.length() > 56 || separator < 1) {
+            throw rejected("COMMERCE_INVALID_REQUEST", "订单分页游标无效");
+        }
+        String orderId = cursor.substring(separator + 1);
+        requireOrderId(orderId);
+        try {
+            long time = Long.parseLong(cursor, 0, separator, 10);
+            if (time >= 0) {
+                return new Position(time, orderId);
+            }
+        } catch (NumberFormatException failure) {
+            throw rejected("COMMERCE_INVALID_REQUEST", "订单分页游标无效");
+        }
+        throw rejected("COMMERCE_INVALID_REQUEST", "订单分页游标无效");
+    }
+
+    /** 请求标识与渠道引用统一以可无损编码的原始字节参与数据库防重。 */
+    private static byte[] encodeKey(String value) {
+        if (value == null || value.length() > MAX_KEY_BYTES || value.isBlank() || !UTF_8.newEncoder().canEncode(value)) {
+            return null;
+        }
+        byte[] bytes = value.getBytes(UTF_8);
+        return bytes.length <= MAX_KEY_BYTES ? bytes : null;
+    }
+
+    /** 合法商品和版本标识不含分隔符，摘要唯一绑定原请求的两个字段。 */
+    private static String digest(String productId, String catalogVersion) {
+        try {
+            var sha = MessageDigest.getInstance("SHA-256");
+            return HexFormat.of().formatHex(sha.digest((productId + ":" + catalogVersion).getBytes(UTF_8)));
+        } catch (NoSuchAlgorithmException failure) {
+            throw new IllegalStateException("SHA-256 摘要不可用", failure);
+        }
+    }
+
+    private static Rejected rejected(String code, String message) {
+        return new Rejected(code, message);
+    }
+}

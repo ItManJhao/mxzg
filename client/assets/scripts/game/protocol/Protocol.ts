@@ -373,6 +373,16 @@ export class Protocol {
     public static readonly ROLE_SET_LANGUAGE = "role.setLanguage";
     /** 领取当前角色的一次性新手赠礼，已领取时返回原发奖回执。 */
     public static readonly ROLE_WELCOME_CLAIM = "role.welcome.claim";
+    /** 查询当前角色的商品报价与累计充值。 */
+    public static readonly COMMERCE_CATALOG = "commerce.catalog";
+    /** 以当前报价建立幂等充值订单。 */
+    public static readonly COMMERCE_ORDER_CREATE = "commerce.order.create";
+    /** 用订单凭证确认沙盒支付结果。 */
+    public static readonly COMMERCE_SANDBOX_CONFIRM = "commerce.sandbox.confirm";
+    /** 续办已支付订单并查询持久回执。 */
+    public static readonly COMMERCE_ORDER_SYNC = "commerce.order.sync";
+    /** 发货事务提交后推送持久回执。 */
+    public static readonly COMMERCE_ORDER_FULFILLED = "commerce.order.fulfilled";
     /** 事务提交后同步角色与背包。 */
     public static readonly STATE_CHANGED = SessionProtocol.STATE_CHANGED;
     /** 原发奖事务提交后的通用反馈；不作为角色或背包资产增量。 */
@@ -427,7 +437,7 @@ export type ReadProtocol = typeof Protocol.SESSION_HEARTBEAT | typeof Protocol.G
     | typeof Protocol.GUILD_RANKING | typeof Protocol.CHAPTER_QUICK_BATTLE_INFO | typeof Protocol.FORMATION_POWER
     | typeof Protocol.QUEST_LIST | typeof Protocol.RANKING_OVERVIEW | typeof Protocol.RANKING_LIST
     | typeof Protocol.MAIL_LIST | typeof Protocol.FRIEND_STATE | typeof Protocol.FRIEND_SEARCH
-    | typeof Protocol.CHAT_HISTORY | typeof Protocol.CHAT_OVERVIEW;
+    | typeof Protocol.CHAT_HISTORY | typeof Protocol.CHAT_OVERVIEW | typeof Protocol.COMMERCE_CATALOG;
 /** 具有角色归属回执的操作；查询与原命令经同一条认证连接。 */
 export type RoleOperationProtocol = typeof Protocol.HERO_SUMMON | typeof Protocol.HERO_NORMAL_SUMMON
     | typeof Protocol.HERO_FIRST_SUMMON | typeof Protocol.HERO_FIRST_SUMMON_STATUS
@@ -464,7 +474,8 @@ export type RoleOperationProtocol = typeof Protocol.HERO_SUMMON | typeof Protoco
     | typeof Protocol.RAINBOW_LINEUP_SAVE | typeof Protocol.RAINBOW_CHALLENGE
     | typeof Protocol.TOWER_MILESTONE_CLAIM | typeof Protocol.ARENA_CHALLENGE | typeof Protocol.ARENA_TICKET_BUY
     | typeof Protocol.ARENA_CHEST_CLAIM | typeof Protocol.ARENA_LIKE | typeof Protocol.ARENA_DEFENSE_SAVE
-    | typeof Protocol.ARENA_SHOP_BUY | typeof Protocol.CHAT_SEND | typeof Protocol.CHAT_READ;
+    | typeof Protocol.ARENA_SHOP_BUY | typeof Protocol.CHAT_SEND | typeof Protocol.CHAT_READ
+    | typeof Protocol.COMMERCE_ORDER_CREATE | typeof Protocol.COMMERCE_SANDBOX_CONFIRM | typeof Protocol.COMMERCE_ORDER_SYNC;
 
 /** 现行主线请求，包括历史回执和只读战报。 */
 export type ChapterProtocol = Extract<ProtocolName, `chapter.${string}`>;
@@ -1701,6 +1712,11 @@ export const ProtocolDefinitions: readonly ProtocolDefinition[] = Object.freeze(
     { name: Protocol.ROLE_PEERAGE_DISPLAY, module: "角色", description: "保存贵重标记展示状态" },
     { name: Protocol.ROLE_SET_LANGUAGE, module: "角色", description: "同步当前设备使用的角色语言" },
     { name: Protocol.ROLE_WELCOME_CLAIM, module: "角色", description: "领取新手赠礼" },
+    { name: Protocol.COMMERCE_CATALOG, module: "充值", description: "查询当前报价及累计充值" },
+    { name: Protocol.COMMERCE_ORDER_CREATE, module: "充值", description: "按目录版本生成订单" },
+    { name: Protocol.COMMERCE_SANDBOX_CONFIRM, module: "充值", description: "确认沙盒支付结果" },
+    { name: Protocol.COMMERCE_ORDER_SYNC, module: "充值", description: "续办并查询订单与持久回执" },
+    { name: Protocol.COMMERCE_ORDER_FULFILLED, module: "充值", description: "提交后的发货回执" },
     { name: Protocol.STATE_CHANGED, module: "资产", description: "提交后的角色与背包同步" },
     { name: Protocol.REWARD_GRANTED, module: "奖励", description: "已提交奖励的通用反馈" },
     { name: Protocol.SESSION_HEARTBEAT, module: "会话", description: "连接心跳" },

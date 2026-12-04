@@ -2992,9 +2992,17 @@ var mxzg = $root.mxzg = (() => {
       Frame.prototype.roleLanguageSet = null;
       Frame.prototype.gmTemplateMailRequest = null;
       Frame.prototype.gmTemplateMailReceipt = null;
+      Frame.prototype.commerceCatalog = null;
+      Frame.prototype.commerceOrderCreateRequest = null;
+      Frame.prototype.commerceOrderCreated = null;
+      Frame.prototype.commerceSandboxConfirmRequest = null;
+      Frame.prototype.commerceSandboxConfirmed = null;
+      Frame.prototype.commerceOrderSyncRequest = null;
+      Frame.prototype.commerceOrdersSynced = null;
+      Frame.prototype.commerceOrderFulfilled = null;
       let $oneOfFields;
       Object.defineProperty(Frame.prototype, "payload", {
-        get: $util.oneOfGetter($oneOfFields = ["authenticate", "accepted", "snapshot", "inventory", "heartbeat", "kicked", "empty", "login", "servers", "gmGrant", "gmResult", "gmStatus", "formationSave", "formationSaved", "battlePreview", "battlePreviewed", "chapterChallenge", "chapterBattleId", "chapterReceipt", "chapterReplay", "idleEncounter", "chapterIdleClaim", "chapterIdleClaimStatusRequest", "chapterIdleClaimReceipt", "chapterIdleClaimStatus", "rewardNotice", "chapterMilestoneClaim", "chapterMilestoneReceipt", "chapterMilestoneStatus", "heroFirstSummonRequest", "heroFirstSummonReceipt", "heroFirstSummonStatus", "chapterFirstRewardRequest", "chapterFirstRewardReceipt", "chapterFirstRewardStatus", "heroFragmentCombineRequest", "heroFragmentCombineStatusRequest", "heroFragmentCombineReceipt", "heroFragmentCombineStatus", "heroLevelUpgradeRequest", "heroLevelUpgradeStatusRequest", "heroLevelUpgradeReceipt", "heroLevelUpgradeStatus", "roleName", "heroSummonRequest", "heroSummonReceipt", "heroEquipmentChangeRequest", "heroEquipmentChangeReceipt", "marketState", "marketBuyRequest", "marketRefreshRequest", "marketReceipt", "dailyDungeonState", "dailyDungeonChallengeRequest", "dailyDungeonReceipt", "gmSetRoleLevel", "gmSetChapter", "gmSetTime", "gmTime", "roleImageChange", "roleRename", "roleTitles", "roleImages", "roleDecorations", "roleDecorationId", "rolePeerageDisplay", "heroStageAdvanceRequest", "heroStageAdvanceReceipt", "heroStageAdvanceStatus", "heroStageAdvanceStatusRequest", "heroLockSetRequest", "heroLockSetReceipt", "heroStarUpgradeRequest", "heroStarUpgradeReceipt", "heroJewelChangeRequest", "heroJewelChangeReceipt", "heroGodEquipmentChangeRequest", "heroGodEquipmentChangeReceipt", "heroGodEquipmentDrawRequest", "heroGodEquipmentDrawReceipt", "heroArtifactChangeRequest", "heroArtifactChangeReceipt", "godEquipmentShopBuyRequest", "godEquipmentShopBuyReceipt", "guildListRequest", "guildChangeRequest", "guildState", "vipClaimRequest", "vipClaimReceipt", "towerState", "towerFormationSave", "towerRequest", "towerSettlement", "arenaState", "arenaChallengeRequest", "arenaReplayRequest", "arenaReplay", "arenaSettlement", "arenaTicketBuyRequest", "arenaTicketPurchase", "chapterQuickBattleState", "chapterQuickBattleClaim", "chapterQuickBattleReceipt", "formationPowerRequest", "formationPower", "guildShopBuyRequest", "guildShopState", "guildDonationRequest", "guildDonationState", "guildRankingState", "questClaimRequest", "questSnapshot", "questClaimReceipt", "questChanged", "rankingListRequest", "rankingLikeRequest", "rankingOverview", "rankingDetail", "rankingLikeReceipt", "mailCommand", "mailboxState", "mailboxReceipt", "friendSearchRequest", "friendChangeRequest", "friendState", "friendSearchResult", "friendChangeResult", "arenaRanking", "arenaSeason", "arenaChestRequest", "arenaChestReceipt", "arenaLikeRequest", "arenaLikeReceipt", "arenaDefense", "arenaDefenseSave", "arenaDefenseSaved", "arenaShopState", "arenaShopBuy", "arenaShopReceipt", "chatHistoryRequest", "chatSendRequest", "chatReadRequest", "chatHistory", "chatSendResult", "chatOverview", "blackMarketListRequest", "blackMarketBuyRequest", "blackMarketState", "blackMarketReceipt", "smithPreviewRequest", "smithForgeRequest", "smithForgeAllRequest", "smithPreview", "smithReceipt", "dreamlandState", "dreamlandCommand", "dreamlandSettlement", "dreamlandAssistance", "dreamlandRanking", "dreamlandFormationPowerRequest", "dreamlandFormationPower", "trialState", "trialCommand", "trialSettlement", "trialAssistance", "trialShopState", "trialShopBuy", "trialShopReceipt", "rainbowState", "rainbowChallengeRequest", "rainbowChallengeResponse", "rainbowHistoryRequest", "rainbowHistory", "rainbowReplayRequest", "rainbowLineupSaved", "guildTechnologyState", "guildTechnologyCommand", "guildTechnologyReceipt", "guildDungeonState", "guildDungeonFormationSaved", "guildDungeonChallenge", "guildDungeonReceipt", "guildDungeonLast", "guildDungeonDamageRanking", "guildDungeonPurchase", "guildDungeonPurchaseReceipt", "guildWorldBossState", "guildWorldBossFormationSaved", "guildWorldBossBattleCommand", "guildWorldBossReceipt", "guildWorldBossLast", "guildWorldBossRankQuery", "guildWorldBossRanking", "guildWorldBossOpponents", "guildWorldBossHistory", "guildWorldBossReplayQuery", "guildWorldBossSchedule", "guildWarState", "guildWarFormationCommand", "guildWarOrderCommand", "guildWarWriteReceipt", "guildWarHistoryQuery", "guildWarBattleResults", "guildWarReplayQuery", "guildWarReplay", "guildWarChestState", "guildWarChestCommand", "guildWarChestReceipt", "guildWarActiveRoad", "guildWarMemberQuery", "guildWarMemberDetail", "goddessState", "goddessTrainingCommand", "goddessTrainingReceipt", "tavernDispatchStart", "tavernDispatchClaim", "tavernDispatchState", "tavernDispatchReceipt", "tavernDispatchRefresh", "altarSacrificeRequest", "altarSacrificeReceipt", "altarRebornRequest", "altarRebornReceipt", "altarShopState", "altarShopBuyRequest", "altarShopRefreshRequest", "altarShopReceipt", "blessingState", "blessingRefreshRequest", "blessingDrawRequest", "blessingLuckyClaimRequest", "blessingPoolReceipt", "blessingShopState", "blessingShopBuyRequest", "blessingShopRefreshRequest", "blessingShopReceipt", "roleSetLanguage", "roleLanguageSet", "gmTemplateMailRequest", "gmTemplateMailReceipt"]),
+        get: $util.oneOfGetter($oneOfFields = ["authenticate", "accepted", "snapshot", "inventory", "heartbeat", "kicked", "empty", "login", "servers", "gmGrant", "gmResult", "gmStatus", "formationSave", "formationSaved", "battlePreview", "battlePreviewed", "chapterChallenge", "chapterBattleId", "chapterReceipt", "chapterReplay", "idleEncounter", "chapterIdleClaim", "chapterIdleClaimStatusRequest", "chapterIdleClaimReceipt", "chapterIdleClaimStatus", "rewardNotice", "chapterMilestoneClaim", "chapterMilestoneReceipt", "chapterMilestoneStatus", "heroFirstSummonRequest", "heroFirstSummonReceipt", "heroFirstSummonStatus", "chapterFirstRewardRequest", "chapterFirstRewardReceipt", "chapterFirstRewardStatus", "heroFragmentCombineRequest", "heroFragmentCombineStatusRequest", "heroFragmentCombineReceipt", "heroFragmentCombineStatus", "heroLevelUpgradeRequest", "heroLevelUpgradeStatusRequest", "heroLevelUpgradeReceipt", "heroLevelUpgradeStatus", "roleName", "heroSummonRequest", "heroSummonReceipt", "heroEquipmentChangeRequest", "heroEquipmentChangeReceipt", "marketState", "marketBuyRequest", "marketRefreshRequest", "marketReceipt", "dailyDungeonState", "dailyDungeonChallengeRequest", "dailyDungeonReceipt", "gmSetRoleLevel", "gmSetChapter", "gmSetTime", "gmTime", "roleImageChange", "roleRename", "roleTitles", "roleImages", "roleDecorations", "roleDecorationId", "rolePeerageDisplay", "heroStageAdvanceRequest", "heroStageAdvanceReceipt", "heroStageAdvanceStatus", "heroStageAdvanceStatusRequest", "heroLockSetRequest", "heroLockSetReceipt", "heroStarUpgradeRequest", "heroStarUpgradeReceipt", "heroJewelChangeRequest", "heroJewelChangeReceipt", "heroGodEquipmentChangeRequest", "heroGodEquipmentChangeReceipt", "heroGodEquipmentDrawRequest", "heroGodEquipmentDrawReceipt", "heroArtifactChangeRequest", "heroArtifactChangeReceipt", "godEquipmentShopBuyRequest", "godEquipmentShopBuyReceipt", "guildListRequest", "guildChangeRequest", "guildState", "vipClaimRequest", "vipClaimReceipt", "towerState", "towerFormationSave", "towerRequest", "towerSettlement", "arenaState", "arenaChallengeRequest", "arenaReplayRequest", "arenaReplay", "arenaSettlement", "arenaTicketBuyRequest", "arenaTicketPurchase", "chapterQuickBattleState", "chapterQuickBattleClaim", "chapterQuickBattleReceipt", "formationPowerRequest", "formationPower", "guildShopBuyRequest", "guildShopState", "guildDonationRequest", "guildDonationState", "guildRankingState", "questClaimRequest", "questSnapshot", "questClaimReceipt", "questChanged", "rankingListRequest", "rankingLikeRequest", "rankingOverview", "rankingDetail", "rankingLikeReceipt", "mailCommand", "mailboxState", "mailboxReceipt", "friendSearchRequest", "friendChangeRequest", "friendState", "friendSearchResult", "friendChangeResult", "arenaRanking", "arenaSeason", "arenaChestRequest", "arenaChestReceipt", "arenaLikeRequest", "arenaLikeReceipt", "arenaDefense", "arenaDefenseSave", "arenaDefenseSaved", "arenaShopState", "arenaShopBuy", "arenaShopReceipt", "chatHistoryRequest", "chatSendRequest", "chatReadRequest", "chatHistory", "chatSendResult", "chatOverview", "blackMarketListRequest", "blackMarketBuyRequest", "blackMarketState", "blackMarketReceipt", "smithPreviewRequest", "smithForgeRequest", "smithForgeAllRequest", "smithPreview", "smithReceipt", "dreamlandState", "dreamlandCommand", "dreamlandSettlement", "dreamlandAssistance", "dreamlandRanking", "dreamlandFormationPowerRequest", "dreamlandFormationPower", "trialState", "trialCommand", "trialSettlement", "trialAssistance", "trialShopState", "trialShopBuy", "trialShopReceipt", "rainbowState", "rainbowChallengeRequest", "rainbowChallengeResponse", "rainbowHistoryRequest", "rainbowHistory", "rainbowReplayRequest", "rainbowLineupSaved", "guildTechnologyState", "guildTechnologyCommand", "guildTechnologyReceipt", "guildDungeonState", "guildDungeonFormationSaved", "guildDungeonChallenge", "guildDungeonReceipt", "guildDungeonLast", "guildDungeonDamageRanking", "guildDungeonPurchase", "guildDungeonPurchaseReceipt", "guildWorldBossState", "guildWorldBossFormationSaved", "guildWorldBossBattleCommand", "guildWorldBossReceipt", "guildWorldBossLast", "guildWorldBossRankQuery", "guildWorldBossRanking", "guildWorldBossOpponents", "guildWorldBossHistory", "guildWorldBossReplayQuery", "guildWorldBossSchedule", "guildWarState", "guildWarFormationCommand", "guildWarOrderCommand", "guildWarWriteReceipt", "guildWarHistoryQuery", "guildWarBattleResults", "guildWarReplayQuery", "guildWarReplay", "guildWarChestState", "guildWarChestCommand", "guildWarChestReceipt", "guildWarActiveRoad", "guildWarMemberQuery", "guildWarMemberDetail", "goddessState", "goddessTrainingCommand", "goddessTrainingReceipt", "tavernDispatchStart", "tavernDispatchClaim", "tavernDispatchState", "tavernDispatchReceipt", "tavernDispatchRefresh", "altarSacrificeRequest", "altarSacrificeReceipt", "altarRebornRequest", "altarRebornReceipt", "altarShopState", "altarShopBuyRequest", "altarShopRefreshRequest", "altarShopReceipt", "blessingState", "blessingRefreshRequest", "blessingDrawRequest", "blessingLuckyClaimRequest", "blessingPoolReceipt", "blessingShopState", "blessingShopBuyRequest", "blessingShopRefreshRequest", "blessingShopReceipt", "roleSetLanguage", "roleLanguageSet", "gmTemplateMailRequest", "gmTemplateMailReceipt", "commerceCatalog", "commerceOrderCreateRequest", "commerceOrderCreated", "commerceSandboxConfirmRequest", "commerceSandboxConfirmed", "commerceOrderSyncRequest", "commerceOrdersSynced", "commerceOrderFulfilled"]),
         set: $util.oneOfSetter($oneOfFields)
       });
       Frame.create = function create(properties) {
@@ -4239,6 +4247,46 @@ var mxzg = $root.mxzg = (() => {
             /* id 249, wireType 2 =*/
             1994
           ).fork(), q + 1).ldelim();
+        if (message.commerceCatalog != null && Object.hasOwnProperty.call(message, "commerceCatalog"))
+          $root.mxzg.game.CommerceCatalog.encode(message.commerceCatalog, writer.uint32(
+            /* id 250, wireType 2 =*/
+            2002
+          ).fork(), q + 1).ldelim();
+        if (message.commerceOrderCreateRequest != null && Object.hasOwnProperty.call(message, "commerceOrderCreateRequest"))
+          $root.mxzg.game.CommerceOrderCreateRequest.encode(message.commerceOrderCreateRequest, writer.uint32(
+            /* id 251, wireType 2 =*/
+            2010
+          ).fork(), q + 1).ldelim();
+        if (message.commerceOrderCreated != null && Object.hasOwnProperty.call(message, "commerceOrderCreated"))
+          $root.mxzg.game.CommerceOrderCreated.encode(message.commerceOrderCreated, writer.uint32(
+            /* id 252, wireType 2 =*/
+            2018
+          ).fork(), q + 1).ldelim();
+        if (message.commerceSandboxConfirmRequest != null && Object.hasOwnProperty.call(message, "commerceSandboxConfirmRequest"))
+          $root.mxzg.game.CommerceSandboxConfirmRequest.encode(message.commerceSandboxConfirmRequest, writer.uint32(
+            /* id 253, wireType 2 =*/
+            2026
+          ).fork(), q + 1).ldelim();
+        if (message.commerceSandboxConfirmed != null && Object.hasOwnProperty.call(message, "commerceSandboxConfirmed"))
+          $root.mxzg.game.CommerceSandboxConfirmed.encode(message.commerceSandboxConfirmed, writer.uint32(
+            /* id 254, wireType 2 =*/
+            2034
+          ).fork(), q + 1).ldelim();
+        if (message.commerceOrderSyncRequest != null && Object.hasOwnProperty.call(message, "commerceOrderSyncRequest"))
+          $root.mxzg.game.CommerceOrderSyncRequest.encode(message.commerceOrderSyncRequest, writer.uint32(
+            /* id 255, wireType 2 =*/
+            2042
+          ).fork(), q + 1).ldelim();
+        if (message.commerceOrdersSynced != null && Object.hasOwnProperty.call(message, "commerceOrdersSynced"))
+          $root.mxzg.game.CommerceOrdersSynced.encode(message.commerceOrdersSynced, writer.uint32(
+            /* id 256, wireType 2 =*/
+            2050
+          ).fork(), q + 1).ldelim();
+        if (message.commerceOrderFulfilled != null && Object.hasOwnProperty.call(message, "commerceOrderFulfilled"))
+          $root.mxzg.game.CommerceReceipt.encode(message.commerceOrderFulfilled, writer.uint32(
+            /* id 257, wireType 2 =*/
+            2058
+          ).fork(), q + 1).ldelim();
         return writer;
       };
       Frame.decode = function decode(reader, length, error, long) {
@@ -5250,6 +5298,38 @@ var mxzg = $root.mxzg = (() => {
             }
             case 249: {
               message.gmTemplateMailReceipt = $root.mxzg.game.GmTemplateMailReceipt.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 250: {
+              message.commerceCatalog = $root.mxzg.game.CommerceCatalog.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 251: {
+              message.commerceOrderCreateRequest = $root.mxzg.game.CommerceOrderCreateRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 252: {
+              message.commerceOrderCreated = $root.mxzg.game.CommerceOrderCreated.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 253: {
+              message.commerceSandboxConfirmRequest = $root.mxzg.game.CommerceSandboxConfirmRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 254: {
+              message.commerceSandboxConfirmed = $root.mxzg.game.CommerceSandboxConfirmed.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 255: {
+              message.commerceOrderSyncRequest = $root.mxzg.game.CommerceOrderSyncRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 256: {
+              message.commerceOrdersSynced = $root.mxzg.game.CommerceOrdersSynced.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 257: {
+              message.commerceOrderFulfilled = $root.mxzg.game.CommerceReceipt.decode(reader, reader.uint32(), void 0, long + 1);
               break;
             }
             default:
@@ -7699,6 +7779,86 @@ var mxzg = $root.mxzg = (() => {
               return "gmTemplateMailReceipt." + error;
           }
         }
+        if (message.commerceCatalog != null && Object.hasOwnProperty.call(message, "commerceCatalog")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.CommerceCatalog.verify(message.commerceCatalog, long + 1);
+            if (error)
+              return "commerceCatalog." + error;
+          }
+        }
+        if (message.commerceOrderCreateRequest != null && Object.hasOwnProperty.call(message, "commerceOrderCreateRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.CommerceOrderCreateRequest.verify(message.commerceOrderCreateRequest, long + 1);
+            if (error)
+              return "commerceOrderCreateRequest." + error;
+          }
+        }
+        if (message.commerceOrderCreated != null && Object.hasOwnProperty.call(message, "commerceOrderCreated")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.CommerceOrderCreated.verify(message.commerceOrderCreated, long + 1);
+            if (error)
+              return "commerceOrderCreated." + error;
+          }
+        }
+        if (message.commerceSandboxConfirmRequest != null && Object.hasOwnProperty.call(message, "commerceSandboxConfirmRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.CommerceSandboxConfirmRequest.verify(message.commerceSandboxConfirmRequest, long + 1);
+            if (error)
+              return "commerceSandboxConfirmRequest." + error;
+          }
+        }
+        if (message.commerceSandboxConfirmed != null && Object.hasOwnProperty.call(message, "commerceSandboxConfirmed")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.CommerceSandboxConfirmed.verify(message.commerceSandboxConfirmed, long + 1);
+            if (error)
+              return "commerceSandboxConfirmed." + error;
+          }
+        }
+        if (message.commerceOrderSyncRequest != null && Object.hasOwnProperty.call(message, "commerceOrderSyncRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.CommerceOrderSyncRequest.verify(message.commerceOrderSyncRequest, long + 1);
+            if (error)
+              return "commerceOrderSyncRequest." + error;
+          }
+        }
+        if (message.commerceOrdersSynced != null && Object.hasOwnProperty.call(message, "commerceOrdersSynced")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.CommerceOrdersSynced.verify(message.commerceOrdersSynced, long + 1);
+            if (error)
+              return "commerceOrdersSynced." + error;
+          }
+        }
+        if (message.commerceOrderFulfilled != null && Object.hasOwnProperty.call(message, "commerceOrderFulfilled")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.CommerceReceipt.verify(message.commerceOrderFulfilled, long + 1);
+            if (error)
+              return "commerceOrderFulfilled." + error;
+          }
+        }
         return null;
       };
       Frame.fromObject = function fromObject(object, long) {
@@ -8927,6 +9087,46 @@ var mxzg = $root.mxzg = (() => {
           if (!$util.isObject(object.gmTemplateMailReceipt))
             throw TypeError(".mxzg.game.Frame.gmTemplateMailReceipt: object expected");
           message.gmTemplateMailReceipt = $root.mxzg.game.GmTemplateMailReceipt.fromObject(object.gmTemplateMailReceipt, long + 1);
+        }
+        if (object.commerceCatalog != null) {
+          if (!$util.isObject(object.commerceCatalog))
+            throw TypeError(".mxzg.game.Frame.commerceCatalog: object expected");
+          message.commerceCatalog = $root.mxzg.game.CommerceCatalog.fromObject(object.commerceCatalog, long + 1);
+        }
+        if (object.commerceOrderCreateRequest != null) {
+          if (!$util.isObject(object.commerceOrderCreateRequest))
+            throw TypeError(".mxzg.game.Frame.commerceOrderCreateRequest: object expected");
+          message.commerceOrderCreateRequest = $root.mxzg.game.CommerceOrderCreateRequest.fromObject(object.commerceOrderCreateRequest, long + 1);
+        }
+        if (object.commerceOrderCreated != null) {
+          if (!$util.isObject(object.commerceOrderCreated))
+            throw TypeError(".mxzg.game.Frame.commerceOrderCreated: object expected");
+          message.commerceOrderCreated = $root.mxzg.game.CommerceOrderCreated.fromObject(object.commerceOrderCreated, long + 1);
+        }
+        if (object.commerceSandboxConfirmRequest != null) {
+          if (!$util.isObject(object.commerceSandboxConfirmRequest))
+            throw TypeError(".mxzg.game.Frame.commerceSandboxConfirmRequest: object expected");
+          message.commerceSandboxConfirmRequest = $root.mxzg.game.CommerceSandboxConfirmRequest.fromObject(object.commerceSandboxConfirmRequest, long + 1);
+        }
+        if (object.commerceSandboxConfirmed != null) {
+          if (!$util.isObject(object.commerceSandboxConfirmed))
+            throw TypeError(".mxzg.game.Frame.commerceSandboxConfirmed: object expected");
+          message.commerceSandboxConfirmed = $root.mxzg.game.CommerceSandboxConfirmed.fromObject(object.commerceSandboxConfirmed, long + 1);
+        }
+        if (object.commerceOrderSyncRequest != null) {
+          if (!$util.isObject(object.commerceOrderSyncRequest))
+            throw TypeError(".mxzg.game.Frame.commerceOrderSyncRequest: object expected");
+          message.commerceOrderSyncRequest = $root.mxzg.game.CommerceOrderSyncRequest.fromObject(object.commerceOrderSyncRequest, long + 1);
+        }
+        if (object.commerceOrdersSynced != null) {
+          if (!$util.isObject(object.commerceOrdersSynced))
+            throw TypeError(".mxzg.game.Frame.commerceOrdersSynced: object expected");
+          message.commerceOrdersSynced = $root.mxzg.game.CommerceOrdersSynced.fromObject(object.commerceOrdersSynced, long + 1);
+        }
+        if (object.commerceOrderFulfilled != null) {
+          if (!$util.isObject(object.commerceOrderFulfilled))
+            throw TypeError(".mxzg.game.Frame.commerceOrderFulfilled: object expected");
+          message.commerceOrderFulfilled = $root.mxzg.game.CommerceReceipt.fromObject(object.commerceOrderFulfilled, long + 1);
         }
         return message;
       };
@@ -10160,6 +10360,46 @@ var mxzg = $root.mxzg = (() => {
           object.gmTemplateMailReceipt = $root.mxzg.game.GmTemplateMailReceipt.toObject(message.gmTemplateMailReceipt, options, q + 1);
           if (options.oneofs)
             object.payload = "gmTemplateMailReceipt";
+        }
+        if (message.commerceCatalog != null && Object.hasOwnProperty.call(message, "commerceCatalog")) {
+          object.commerceCatalog = $root.mxzg.game.CommerceCatalog.toObject(message.commerceCatalog, options, q + 1);
+          if (options.oneofs)
+            object.payload = "commerceCatalog";
+        }
+        if (message.commerceOrderCreateRequest != null && Object.hasOwnProperty.call(message, "commerceOrderCreateRequest")) {
+          object.commerceOrderCreateRequest = $root.mxzg.game.CommerceOrderCreateRequest.toObject(message.commerceOrderCreateRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "commerceOrderCreateRequest";
+        }
+        if (message.commerceOrderCreated != null && Object.hasOwnProperty.call(message, "commerceOrderCreated")) {
+          object.commerceOrderCreated = $root.mxzg.game.CommerceOrderCreated.toObject(message.commerceOrderCreated, options, q + 1);
+          if (options.oneofs)
+            object.payload = "commerceOrderCreated";
+        }
+        if (message.commerceSandboxConfirmRequest != null && Object.hasOwnProperty.call(message, "commerceSandboxConfirmRequest")) {
+          object.commerceSandboxConfirmRequest = $root.mxzg.game.CommerceSandboxConfirmRequest.toObject(message.commerceSandboxConfirmRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "commerceSandboxConfirmRequest";
+        }
+        if (message.commerceSandboxConfirmed != null && Object.hasOwnProperty.call(message, "commerceSandboxConfirmed")) {
+          object.commerceSandboxConfirmed = $root.mxzg.game.CommerceSandboxConfirmed.toObject(message.commerceSandboxConfirmed, options, q + 1);
+          if (options.oneofs)
+            object.payload = "commerceSandboxConfirmed";
+        }
+        if (message.commerceOrderSyncRequest != null && Object.hasOwnProperty.call(message, "commerceOrderSyncRequest")) {
+          object.commerceOrderSyncRequest = $root.mxzg.game.CommerceOrderSyncRequest.toObject(message.commerceOrderSyncRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "commerceOrderSyncRequest";
+        }
+        if (message.commerceOrdersSynced != null && Object.hasOwnProperty.call(message, "commerceOrdersSynced")) {
+          object.commerceOrdersSynced = $root.mxzg.game.CommerceOrdersSynced.toObject(message.commerceOrdersSynced, options, q + 1);
+          if (options.oneofs)
+            object.payload = "commerceOrdersSynced";
+        }
+        if (message.commerceOrderFulfilled != null && Object.hasOwnProperty.call(message, "commerceOrderFulfilled")) {
+          object.commerceOrderFulfilled = $root.mxzg.game.CommerceReceipt.toObject(message.commerceOrderFulfilled, options, q + 1);
+          if (options.oneofs)
+            object.payload = "commerceOrderFulfilled";
         }
         return object;
       };
@@ -94265,6 +94505,2382 @@ var mxzg = $root.mxzg = (() => {
         return typeUrlPrefix + "/mxzg.game.IdleEncounter";
       };
       return IdleEncounter;
+    })();
+    game.CommerceProduct = (function() {
+      function CommerceProduct(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      CommerceProduct.prototype.productId = "";
+      CommerceProduct.prototype.category = "";
+      CommerceProduct.prototype.currency = "";
+      CommerceProduct.prototype.priceMinor = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      CommerceProduct.prototype.baseDiamonds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      CommerceProduct.prototype.firstBonusDiamonds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      CommerceProduct.prototype.firstBonusAvailable = false;
+      CommerceProduct.prototype.rechargeCredit = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      CommerceProduct.prototype.minLevel = 0;
+      CommerceProduct.create = function create(properties) {
+        return new CommerceProduct(properties);
+      };
+      CommerceProduct.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.productId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.category);
+        writer.uint32(
+          /* id 3, wireType 2 =*/
+          26
+        ).string(message.currency);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).int64(message.priceMinor);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).int64(message.baseDiamonds);
+        writer.uint32(
+          /* id 6, wireType 0 =*/
+          48
+        ).int64(message.firstBonusDiamonds);
+        writer.uint32(
+          /* id 7, wireType 0 =*/
+          56
+        ).bool(message.firstBonusAvailable);
+        writer.uint32(
+          /* id 8, wireType 0 =*/
+          64
+        ).int64(message.rechargeCredit);
+        writer.uint32(
+          /* id 9, wireType 0 =*/
+          72
+        ).uint32(message.minLevel);
+        return writer;
+      };
+      CommerceProduct.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.CommerceProduct();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.productId = reader.string();
+              break;
+            }
+            case 2: {
+              message.category = reader.string();
+              break;
+            }
+            case 3: {
+              message.currency = reader.string();
+              break;
+            }
+            case 4: {
+              message.priceMinor = reader.int64();
+              break;
+            }
+            case 5: {
+              message.baseDiamonds = reader.int64();
+              break;
+            }
+            case 6: {
+              message.firstBonusDiamonds = reader.int64();
+              break;
+            }
+            case 7: {
+              message.firstBonusAvailable = reader.bool();
+              break;
+            }
+            case 8: {
+              message.rechargeCredit = reader.int64();
+              break;
+            }
+            case 9: {
+              message.minLevel = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "productId"))
+          throw $util.ProtocolError("missing required 'productId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "category"))
+          throw $util.ProtocolError("missing required 'category'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "currency"))
+          throw $util.ProtocolError("missing required 'currency'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "priceMinor"))
+          throw $util.ProtocolError("missing required 'priceMinor'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "baseDiamonds"))
+          throw $util.ProtocolError("missing required 'baseDiamonds'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "firstBonusDiamonds"))
+          throw $util.ProtocolError("missing required 'firstBonusDiamonds'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "firstBonusAvailable"))
+          throw $util.ProtocolError("missing required 'firstBonusAvailable'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "rechargeCredit"))
+          throw $util.ProtocolError("missing required 'rechargeCredit'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "minLevel"))
+          throw $util.ProtocolError("missing required 'minLevel'", { instance: message });
+        return message;
+      };
+      CommerceProduct.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.productId))
+          return "productId: string expected";
+        if (!$util.isString(message.category))
+          return "category: string expected";
+        if (!$util.isString(message.currency))
+          return "currency: string expected";
+        if (!$util.isInteger(message.priceMinor) && !(message.priceMinor && $util.isInteger(message.priceMinor.low) && $util.isInteger(message.priceMinor.high)))
+          return "priceMinor: integer|Long expected";
+        if (!$util.isInteger(message.baseDiamonds) && !(message.baseDiamonds && $util.isInteger(message.baseDiamonds.low) && $util.isInteger(message.baseDiamonds.high)))
+          return "baseDiamonds: integer|Long expected";
+        if (!$util.isInteger(message.firstBonusDiamonds) && !(message.firstBonusDiamonds && $util.isInteger(message.firstBonusDiamonds.low) && $util.isInteger(message.firstBonusDiamonds.high)))
+          return "firstBonusDiamonds: integer|Long expected";
+        if (typeof message.firstBonusAvailable !== "boolean")
+          return "firstBonusAvailable: boolean expected";
+        if (!$util.isInteger(message.rechargeCredit) && !(message.rechargeCredit && $util.isInteger(message.rechargeCredit.low) && $util.isInteger(message.rechargeCredit.high)))
+          return "rechargeCredit: integer|Long expected";
+        if (!$util.isInteger(message.minLevel))
+          return "minLevel: integer expected";
+        return null;
+      };
+      CommerceProduct.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.CommerceProduct)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.CommerceProduct: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.CommerceProduct();
+        if (object.productId != null)
+          message.productId = String(object.productId);
+        if (object.category != null)
+          message.category = String(object.category);
+        if (object.currency != null)
+          message.currency = String(object.currency);
+        if (object.priceMinor != null) {
+          if ($util.Long)
+            message.priceMinor = $util.Long.fromValue(object.priceMinor, false);
+          else if (typeof object.priceMinor === "string")
+            message.priceMinor = parseInt(object.priceMinor, 10);
+          else if (typeof object.priceMinor === "number")
+            message.priceMinor = object.priceMinor;
+          else if (typeof object.priceMinor === "object")
+            message.priceMinor = new $util.LongBits(object.priceMinor.low >>> 0, object.priceMinor.high >>> 0).toNumber();
+        }
+        if (object.baseDiamonds != null) {
+          if ($util.Long)
+            message.baseDiamonds = $util.Long.fromValue(object.baseDiamonds, false);
+          else if (typeof object.baseDiamonds === "string")
+            message.baseDiamonds = parseInt(object.baseDiamonds, 10);
+          else if (typeof object.baseDiamonds === "number")
+            message.baseDiamonds = object.baseDiamonds;
+          else if (typeof object.baseDiamonds === "object")
+            message.baseDiamonds = new $util.LongBits(object.baseDiamonds.low >>> 0, object.baseDiamonds.high >>> 0).toNumber();
+        }
+        if (object.firstBonusDiamonds != null) {
+          if ($util.Long)
+            message.firstBonusDiamonds = $util.Long.fromValue(object.firstBonusDiamonds, false);
+          else if (typeof object.firstBonusDiamonds === "string")
+            message.firstBonusDiamonds = parseInt(object.firstBonusDiamonds, 10);
+          else if (typeof object.firstBonusDiamonds === "number")
+            message.firstBonusDiamonds = object.firstBonusDiamonds;
+          else if (typeof object.firstBonusDiamonds === "object")
+            message.firstBonusDiamonds = new $util.LongBits(object.firstBonusDiamonds.low >>> 0, object.firstBonusDiamonds.high >>> 0).toNumber();
+        }
+        if (object.firstBonusAvailable != null)
+          message.firstBonusAvailable = Boolean(object.firstBonusAvailable);
+        if (object.rechargeCredit != null) {
+          if ($util.Long)
+            message.rechargeCredit = $util.Long.fromValue(object.rechargeCredit, false);
+          else if (typeof object.rechargeCredit === "string")
+            message.rechargeCredit = parseInt(object.rechargeCredit, 10);
+          else if (typeof object.rechargeCredit === "number")
+            message.rechargeCredit = object.rechargeCredit;
+          else if (typeof object.rechargeCredit === "object")
+            message.rechargeCredit = new $util.LongBits(object.rechargeCredit.low >>> 0, object.rechargeCredit.high >>> 0).toNumber();
+        }
+        if (object.minLevel != null)
+          message.minLevel = object.minLevel >>> 0;
+        return message;
+      };
+      CommerceProduct.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.productId = "";
+          object.category = "";
+          object.currency = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.priceMinor = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.priceMinor = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.baseDiamonds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.baseDiamonds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.firstBonusDiamonds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.firstBonusDiamonds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.firstBonusAvailable = false;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.rechargeCredit = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.rechargeCredit = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.minLevel = 0;
+        }
+        if (message.productId != null && Object.hasOwnProperty.call(message, "productId"))
+          object.productId = message.productId;
+        if (message.category != null && Object.hasOwnProperty.call(message, "category"))
+          object.category = message.category;
+        if (message.currency != null && Object.hasOwnProperty.call(message, "currency"))
+          object.currency = message.currency;
+        if (message.priceMinor != null && Object.hasOwnProperty.call(message, "priceMinor"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.priceMinor = typeof message.priceMinor === "number" ? BigInt(message.priceMinor) : $util.Long.fromBits(message.priceMinor.low >>> 0, message.priceMinor.high >>> 0, false).toBigInt();
+          else if (typeof message.priceMinor === "number")
+            object.priceMinor = options.longs === String ? String(message.priceMinor) : message.priceMinor;
+          else
+            object.priceMinor = options.longs === String ? $util.Long.prototype.toString.call(message.priceMinor) : options.longs === Number ? new $util.LongBits(message.priceMinor.low >>> 0, message.priceMinor.high >>> 0).toNumber() : message.priceMinor;
+        if (message.baseDiamonds != null && Object.hasOwnProperty.call(message, "baseDiamonds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.baseDiamonds = typeof message.baseDiamonds === "number" ? BigInt(message.baseDiamonds) : $util.Long.fromBits(message.baseDiamonds.low >>> 0, message.baseDiamonds.high >>> 0, false).toBigInt();
+          else if (typeof message.baseDiamonds === "number")
+            object.baseDiamonds = options.longs === String ? String(message.baseDiamonds) : message.baseDiamonds;
+          else
+            object.baseDiamonds = options.longs === String ? $util.Long.prototype.toString.call(message.baseDiamonds) : options.longs === Number ? new $util.LongBits(message.baseDiamonds.low >>> 0, message.baseDiamonds.high >>> 0).toNumber() : message.baseDiamonds;
+        if (message.firstBonusDiamonds != null && Object.hasOwnProperty.call(message, "firstBonusDiamonds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.firstBonusDiamonds = typeof message.firstBonusDiamonds === "number" ? BigInt(message.firstBonusDiamonds) : $util.Long.fromBits(message.firstBonusDiamonds.low >>> 0, message.firstBonusDiamonds.high >>> 0, false).toBigInt();
+          else if (typeof message.firstBonusDiamonds === "number")
+            object.firstBonusDiamonds = options.longs === String ? String(message.firstBonusDiamonds) : message.firstBonusDiamonds;
+          else
+            object.firstBonusDiamonds = options.longs === String ? $util.Long.prototype.toString.call(message.firstBonusDiamonds) : options.longs === Number ? new $util.LongBits(message.firstBonusDiamonds.low >>> 0, message.firstBonusDiamonds.high >>> 0).toNumber() : message.firstBonusDiamonds;
+        if (message.firstBonusAvailable != null && Object.hasOwnProperty.call(message, "firstBonusAvailable"))
+          object.firstBonusAvailable = message.firstBonusAvailable;
+        if (message.rechargeCredit != null && Object.hasOwnProperty.call(message, "rechargeCredit"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.rechargeCredit = typeof message.rechargeCredit === "number" ? BigInt(message.rechargeCredit) : $util.Long.fromBits(message.rechargeCredit.low >>> 0, message.rechargeCredit.high >>> 0, false).toBigInt();
+          else if (typeof message.rechargeCredit === "number")
+            object.rechargeCredit = options.longs === String ? String(message.rechargeCredit) : message.rechargeCredit;
+          else
+            object.rechargeCredit = options.longs === String ? $util.Long.prototype.toString.call(message.rechargeCredit) : options.longs === Number ? new $util.LongBits(message.rechargeCredit.low >>> 0, message.rechargeCredit.high >>> 0).toNumber() : message.rechargeCredit;
+        if (message.minLevel != null && Object.hasOwnProperty.call(message, "minLevel"))
+          object.minLevel = message.minLevel;
+        return object;
+      };
+      CommerceProduct.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      CommerceProduct.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.CommerceProduct";
+      };
+      return CommerceProduct;
+    })();
+    game.CommerceCatalog = (function() {
+      function CommerceCatalog(properties) {
+        this.products = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      CommerceCatalog.prototype.catalogVersion = "";
+      CommerceCatalog.prototype.products = $util.emptyArray;
+      CommerceCatalog.prototype.totalRecharge = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      CommerceCatalog.prototype.sandboxEnabled = false;
+      CommerceCatalog.create = function create(properties) {
+        return new CommerceCatalog(properties);
+      };
+      CommerceCatalog.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.catalogVersion);
+        if (message.products != null && message.products.length)
+          for (let i = 0; i < message.products.length; ++i)
+            $root.mxzg.game.CommerceProduct.encode(message.products[i], writer.uint32(
+              /* id 2, wireType 2 =*/
+              18
+            ).fork(), q + 1).ldelim();
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).int64(message.totalRecharge);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).bool(message.sandboxEnabled);
+        return writer;
+      };
+      CommerceCatalog.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.CommerceCatalog();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.catalogVersion = reader.string();
+              break;
+            }
+            case 2: {
+              if (!(message.products && message.products.length))
+                message.products = [];
+              message.products.push($root.mxzg.game.CommerceProduct.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 3: {
+              message.totalRecharge = reader.int64();
+              break;
+            }
+            case 4: {
+              message.sandboxEnabled = reader.bool();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "catalogVersion"))
+          throw $util.ProtocolError("missing required 'catalogVersion'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "totalRecharge"))
+          throw $util.ProtocolError("missing required 'totalRecharge'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "sandboxEnabled"))
+          throw $util.ProtocolError("missing required 'sandboxEnabled'", { instance: message });
+        return message;
+      };
+      CommerceCatalog.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.catalogVersion))
+          return "catalogVersion: string expected";
+        if (message.products != null && Object.hasOwnProperty.call(message, "products")) {
+          if (!Array.isArray(message.products))
+            return "products: array expected";
+          for (let i = 0; i < message.products.length; ++i) {
+            let error = $root.mxzg.game.CommerceProduct.verify(message.products[i], long + 1);
+            if (error)
+              return "products." + error;
+          }
+        }
+        if (!$util.isInteger(message.totalRecharge) && !(message.totalRecharge && $util.isInteger(message.totalRecharge.low) && $util.isInteger(message.totalRecharge.high)))
+          return "totalRecharge: integer|Long expected";
+        if (typeof message.sandboxEnabled !== "boolean")
+          return "sandboxEnabled: boolean expected";
+        return null;
+      };
+      CommerceCatalog.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.CommerceCatalog)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.CommerceCatalog: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.CommerceCatalog();
+        if (object.catalogVersion != null)
+          message.catalogVersion = String(object.catalogVersion);
+        if (object.products) {
+          if (!Array.isArray(object.products))
+            throw TypeError(".mxzg.game.CommerceCatalog.products: array expected");
+          message.products = [];
+          for (let i = 0; i < object.products.length; ++i) {
+            if (!$util.isObject(object.products[i]))
+              throw TypeError(".mxzg.game.CommerceCatalog.products: object expected");
+            message.products[i] = $root.mxzg.game.CommerceProduct.fromObject(object.products[i], long + 1);
+          }
+        }
+        if (object.totalRecharge != null) {
+          if ($util.Long)
+            message.totalRecharge = $util.Long.fromValue(object.totalRecharge, false);
+          else if (typeof object.totalRecharge === "string")
+            message.totalRecharge = parseInt(object.totalRecharge, 10);
+          else if (typeof object.totalRecharge === "number")
+            message.totalRecharge = object.totalRecharge;
+          else if (typeof object.totalRecharge === "object")
+            message.totalRecharge = new $util.LongBits(object.totalRecharge.low >>> 0, object.totalRecharge.high >>> 0).toNumber();
+        }
+        if (object.sandboxEnabled != null)
+          message.sandboxEnabled = Boolean(object.sandboxEnabled);
+        return message;
+      };
+      CommerceCatalog.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+          object.products = [];
+        if (options.defaults) {
+          object.catalogVersion = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.totalRecharge = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.totalRecharge = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.sandboxEnabled = false;
+        }
+        if (message.catalogVersion != null && Object.hasOwnProperty.call(message, "catalogVersion"))
+          object.catalogVersion = message.catalogVersion;
+        if (message.products && message.products.length) {
+          object.products = [];
+          for (let j = 0; j < message.products.length; ++j)
+            object.products[j] = $root.mxzg.game.CommerceProduct.toObject(message.products[j], options, q + 1);
+        }
+        if (message.totalRecharge != null && Object.hasOwnProperty.call(message, "totalRecharge"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.totalRecharge = typeof message.totalRecharge === "number" ? BigInt(message.totalRecharge) : $util.Long.fromBits(message.totalRecharge.low >>> 0, message.totalRecharge.high >>> 0, false).toBigInt();
+          else if (typeof message.totalRecharge === "number")
+            object.totalRecharge = options.longs === String ? String(message.totalRecharge) : message.totalRecharge;
+          else
+            object.totalRecharge = options.longs === String ? $util.Long.prototype.toString.call(message.totalRecharge) : options.longs === Number ? new $util.LongBits(message.totalRecharge.low >>> 0, message.totalRecharge.high >>> 0).toNumber() : message.totalRecharge;
+        if (message.sandboxEnabled != null && Object.hasOwnProperty.call(message, "sandboxEnabled"))
+          object.sandboxEnabled = message.sandboxEnabled;
+        return object;
+      };
+      CommerceCatalog.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      CommerceCatalog.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.CommerceCatalog";
+      };
+      return CommerceCatalog;
+    })();
+    game.CommerceOrderCreateRequest = (function() {
+      function CommerceOrderCreateRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      CommerceOrderCreateRequest.prototype.productId = "";
+      CommerceOrderCreateRequest.prototype.catalogVersion = "";
+      CommerceOrderCreateRequest.prototype.requestId = "";
+      CommerceOrderCreateRequest.create = function create(properties) {
+        return new CommerceOrderCreateRequest(properties);
+      };
+      CommerceOrderCreateRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.productId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.catalogVersion);
+        writer.uint32(
+          /* id 3, wireType 2 =*/
+          26
+        ).string(message.requestId);
+        return writer;
+      };
+      CommerceOrderCreateRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.CommerceOrderCreateRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.productId = reader.string();
+              break;
+            }
+            case 2: {
+              message.catalogVersion = reader.string();
+              break;
+            }
+            case 3: {
+              message.requestId = reader.string();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "productId"))
+          throw $util.ProtocolError("missing required 'productId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "catalogVersion"))
+          throw $util.ProtocolError("missing required 'catalogVersion'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        return message;
+      };
+      CommerceOrderCreateRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.productId))
+          return "productId: string expected";
+        if (!$util.isString(message.catalogVersion))
+          return "catalogVersion: string expected";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        return null;
+      };
+      CommerceOrderCreateRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.CommerceOrderCreateRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.CommerceOrderCreateRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.CommerceOrderCreateRequest();
+        if (object.productId != null)
+          message.productId = String(object.productId);
+        if (object.catalogVersion != null)
+          message.catalogVersion = String(object.catalogVersion);
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        return message;
+      };
+      CommerceOrderCreateRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.productId = "";
+          object.catalogVersion = "";
+          object.requestId = "";
+        }
+        if (message.productId != null && Object.hasOwnProperty.call(message, "productId"))
+          object.productId = message.productId;
+        if (message.catalogVersion != null && Object.hasOwnProperty.call(message, "catalogVersion"))
+          object.catalogVersion = message.catalogVersion;
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        return object;
+      };
+      CommerceOrderCreateRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      CommerceOrderCreateRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.CommerceOrderCreateRequest";
+      };
+      return CommerceOrderCreateRequest;
+    })();
+    game.CommerceOrder = (function() {
+      function CommerceOrder(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      CommerceOrder.prototype.orderId = "";
+      CommerceOrder.prototype.productId = "";
+      CommerceOrder.prototype.category = "";
+      CommerceOrder.prototype.catalogVersion = "";
+      CommerceOrder.prototype.channelScope = "";
+      CommerceOrder.prototype.channelSku = "";
+      CommerceOrder.prototype.currency = "";
+      CommerceOrder.prototype.priceMinor = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      CommerceOrder.prototype.baseDiamonds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      CommerceOrder.prototype.firstBonusDiamonds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      CommerceOrder.prototype.rechargeCredit = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      CommerceOrder.prototype.status = "";
+      CommerceOrder.prototype.createdAt = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      CommerceOrder.prototype.paidAt = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      CommerceOrder.prototype.fulfilledAt = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      CommerceOrder.create = function create(properties) {
+        return new CommerceOrder(properties);
+      };
+      CommerceOrder.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.orderId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.productId);
+        writer.uint32(
+          /* id 3, wireType 2 =*/
+          26
+        ).string(message.category);
+        writer.uint32(
+          /* id 4, wireType 2 =*/
+          34
+        ).string(message.catalogVersion);
+        writer.uint32(
+          /* id 5, wireType 2 =*/
+          42
+        ).string(message.channelScope);
+        writer.uint32(
+          /* id 6, wireType 2 =*/
+          50
+        ).string(message.channelSku);
+        writer.uint32(
+          /* id 7, wireType 2 =*/
+          58
+        ).string(message.currency);
+        writer.uint32(
+          /* id 8, wireType 0 =*/
+          64
+        ).int64(message.priceMinor);
+        writer.uint32(
+          /* id 9, wireType 0 =*/
+          72
+        ).int64(message.baseDiamonds);
+        writer.uint32(
+          /* id 10, wireType 0 =*/
+          80
+        ).int64(message.firstBonusDiamonds);
+        writer.uint32(
+          /* id 11, wireType 0 =*/
+          88
+        ).int64(message.rechargeCredit);
+        writer.uint32(
+          /* id 12, wireType 2 =*/
+          98
+        ).string(message.status);
+        writer.uint32(
+          /* id 13, wireType 0 =*/
+          104
+        ).int64(message.createdAt);
+        if (message.paidAt != null && Object.hasOwnProperty.call(message, "paidAt"))
+          writer.uint32(
+            /* id 14, wireType 0 =*/
+            112
+          ).int64(message.paidAt);
+        if (message.fulfilledAt != null && Object.hasOwnProperty.call(message, "fulfilledAt"))
+          writer.uint32(
+            /* id 15, wireType 0 =*/
+            120
+          ).int64(message.fulfilledAt);
+        return writer;
+      };
+      CommerceOrder.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.CommerceOrder();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.orderId = reader.string();
+              break;
+            }
+            case 2: {
+              message.productId = reader.string();
+              break;
+            }
+            case 3: {
+              message.category = reader.string();
+              break;
+            }
+            case 4: {
+              message.catalogVersion = reader.string();
+              break;
+            }
+            case 5: {
+              message.channelScope = reader.string();
+              break;
+            }
+            case 6: {
+              message.channelSku = reader.string();
+              break;
+            }
+            case 7: {
+              message.currency = reader.string();
+              break;
+            }
+            case 8: {
+              message.priceMinor = reader.int64();
+              break;
+            }
+            case 9: {
+              message.baseDiamonds = reader.int64();
+              break;
+            }
+            case 10: {
+              message.firstBonusDiamonds = reader.int64();
+              break;
+            }
+            case 11: {
+              message.rechargeCredit = reader.int64();
+              break;
+            }
+            case 12: {
+              message.status = reader.string();
+              break;
+            }
+            case 13: {
+              message.createdAt = reader.int64();
+              break;
+            }
+            case 14: {
+              message.paidAt = reader.int64();
+              break;
+            }
+            case 15: {
+              message.fulfilledAt = reader.int64();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "orderId"))
+          throw $util.ProtocolError("missing required 'orderId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "productId"))
+          throw $util.ProtocolError("missing required 'productId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "category"))
+          throw $util.ProtocolError("missing required 'category'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "catalogVersion"))
+          throw $util.ProtocolError("missing required 'catalogVersion'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "channelScope"))
+          throw $util.ProtocolError("missing required 'channelScope'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "channelSku"))
+          throw $util.ProtocolError("missing required 'channelSku'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "currency"))
+          throw $util.ProtocolError("missing required 'currency'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "priceMinor"))
+          throw $util.ProtocolError("missing required 'priceMinor'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "baseDiamonds"))
+          throw $util.ProtocolError("missing required 'baseDiamonds'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "firstBonusDiamonds"))
+          throw $util.ProtocolError("missing required 'firstBonusDiamonds'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "rechargeCredit"))
+          throw $util.ProtocolError("missing required 'rechargeCredit'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "status"))
+          throw $util.ProtocolError("missing required 'status'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "createdAt"))
+          throw $util.ProtocolError("missing required 'createdAt'", { instance: message });
+        return message;
+      };
+      CommerceOrder.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.orderId))
+          return "orderId: string expected";
+        if (!$util.isString(message.productId))
+          return "productId: string expected";
+        if (!$util.isString(message.category))
+          return "category: string expected";
+        if (!$util.isString(message.catalogVersion))
+          return "catalogVersion: string expected";
+        if (!$util.isString(message.channelScope))
+          return "channelScope: string expected";
+        if (!$util.isString(message.channelSku))
+          return "channelSku: string expected";
+        if (!$util.isString(message.currency))
+          return "currency: string expected";
+        if (!$util.isInteger(message.priceMinor) && !(message.priceMinor && $util.isInteger(message.priceMinor.low) && $util.isInteger(message.priceMinor.high)))
+          return "priceMinor: integer|Long expected";
+        if (!$util.isInteger(message.baseDiamonds) && !(message.baseDiamonds && $util.isInteger(message.baseDiamonds.low) && $util.isInteger(message.baseDiamonds.high)))
+          return "baseDiamonds: integer|Long expected";
+        if (!$util.isInteger(message.firstBonusDiamonds) && !(message.firstBonusDiamonds && $util.isInteger(message.firstBonusDiamonds.low) && $util.isInteger(message.firstBonusDiamonds.high)))
+          return "firstBonusDiamonds: integer|Long expected";
+        if (!$util.isInteger(message.rechargeCredit) && !(message.rechargeCredit && $util.isInteger(message.rechargeCredit.low) && $util.isInteger(message.rechargeCredit.high)))
+          return "rechargeCredit: integer|Long expected";
+        if (!$util.isString(message.status))
+          return "status: string expected";
+        if (!$util.isInteger(message.createdAt) && !(message.createdAt && $util.isInteger(message.createdAt.low) && $util.isInteger(message.createdAt.high)))
+          return "createdAt: integer|Long expected";
+        if (message.paidAt != null && Object.hasOwnProperty.call(message, "paidAt")) {
+          if (!$util.isInteger(message.paidAt) && !(message.paidAt && $util.isInteger(message.paidAt.low) && $util.isInteger(message.paidAt.high)))
+            return "paidAt: integer|Long expected";
+        }
+        if (message.fulfilledAt != null && Object.hasOwnProperty.call(message, "fulfilledAt")) {
+          if (!$util.isInteger(message.fulfilledAt) && !(message.fulfilledAt && $util.isInteger(message.fulfilledAt.low) && $util.isInteger(message.fulfilledAt.high)))
+            return "fulfilledAt: integer|Long expected";
+        }
+        return null;
+      };
+      CommerceOrder.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.CommerceOrder)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.CommerceOrder: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.CommerceOrder();
+        if (object.orderId != null)
+          message.orderId = String(object.orderId);
+        if (object.productId != null)
+          message.productId = String(object.productId);
+        if (object.category != null)
+          message.category = String(object.category);
+        if (object.catalogVersion != null)
+          message.catalogVersion = String(object.catalogVersion);
+        if (object.channelScope != null)
+          message.channelScope = String(object.channelScope);
+        if (object.channelSku != null)
+          message.channelSku = String(object.channelSku);
+        if (object.currency != null)
+          message.currency = String(object.currency);
+        if (object.priceMinor != null) {
+          if ($util.Long)
+            message.priceMinor = $util.Long.fromValue(object.priceMinor, false);
+          else if (typeof object.priceMinor === "string")
+            message.priceMinor = parseInt(object.priceMinor, 10);
+          else if (typeof object.priceMinor === "number")
+            message.priceMinor = object.priceMinor;
+          else if (typeof object.priceMinor === "object")
+            message.priceMinor = new $util.LongBits(object.priceMinor.low >>> 0, object.priceMinor.high >>> 0).toNumber();
+        }
+        if (object.baseDiamonds != null) {
+          if ($util.Long)
+            message.baseDiamonds = $util.Long.fromValue(object.baseDiamonds, false);
+          else if (typeof object.baseDiamonds === "string")
+            message.baseDiamonds = parseInt(object.baseDiamonds, 10);
+          else if (typeof object.baseDiamonds === "number")
+            message.baseDiamonds = object.baseDiamonds;
+          else if (typeof object.baseDiamonds === "object")
+            message.baseDiamonds = new $util.LongBits(object.baseDiamonds.low >>> 0, object.baseDiamonds.high >>> 0).toNumber();
+        }
+        if (object.firstBonusDiamonds != null) {
+          if ($util.Long)
+            message.firstBonusDiamonds = $util.Long.fromValue(object.firstBonusDiamonds, false);
+          else if (typeof object.firstBonusDiamonds === "string")
+            message.firstBonusDiamonds = parseInt(object.firstBonusDiamonds, 10);
+          else if (typeof object.firstBonusDiamonds === "number")
+            message.firstBonusDiamonds = object.firstBonusDiamonds;
+          else if (typeof object.firstBonusDiamonds === "object")
+            message.firstBonusDiamonds = new $util.LongBits(object.firstBonusDiamonds.low >>> 0, object.firstBonusDiamonds.high >>> 0).toNumber();
+        }
+        if (object.rechargeCredit != null) {
+          if ($util.Long)
+            message.rechargeCredit = $util.Long.fromValue(object.rechargeCredit, false);
+          else if (typeof object.rechargeCredit === "string")
+            message.rechargeCredit = parseInt(object.rechargeCredit, 10);
+          else if (typeof object.rechargeCredit === "number")
+            message.rechargeCredit = object.rechargeCredit;
+          else if (typeof object.rechargeCredit === "object")
+            message.rechargeCredit = new $util.LongBits(object.rechargeCredit.low >>> 0, object.rechargeCredit.high >>> 0).toNumber();
+        }
+        if (object.status != null)
+          message.status = String(object.status);
+        if (object.createdAt != null) {
+          if ($util.Long)
+            message.createdAt = $util.Long.fromValue(object.createdAt, false);
+          else if (typeof object.createdAt === "string")
+            message.createdAt = parseInt(object.createdAt, 10);
+          else if (typeof object.createdAt === "number")
+            message.createdAt = object.createdAt;
+          else if (typeof object.createdAt === "object")
+            message.createdAt = new $util.LongBits(object.createdAt.low >>> 0, object.createdAt.high >>> 0).toNumber();
+        }
+        if (object.paidAt != null) {
+          if ($util.Long)
+            message.paidAt = $util.Long.fromValue(object.paidAt, false);
+          else if (typeof object.paidAt === "string")
+            message.paidAt = parseInt(object.paidAt, 10);
+          else if (typeof object.paidAt === "number")
+            message.paidAt = object.paidAt;
+          else if (typeof object.paidAt === "object")
+            message.paidAt = new $util.LongBits(object.paidAt.low >>> 0, object.paidAt.high >>> 0).toNumber();
+        }
+        if (object.fulfilledAt != null) {
+          if ($util.Long)
+            message.fulfilledAt = $util.Long.fromValue(object.fulfilledAt, false);
+          else if (typeof object.fulfilledAt === "string")
+            message.fulfilledAt = parseInt(object.fulfilledAt, 10);
+          else if (typeof object.fulfilledAt === "number")
+            message.fulfilledAt = object.fulfilledAt;
+          else if (typeof object.fulfilledAt === "object")
+            message.fulfilledAt = new $util.LongBits(object.fulfilledAt.low >>> 0, object.fulfilledAt.high >>> 0).toNumber();
+        }
+        return message;
+      };
+      CommerceOrder.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.orderId = "";
+          object.productId = "";
+          object.category = "";
+          object.catalogVersion = "";
+          object.channelScope = "";
+          object.channelSku = "";
+          object.currency = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.priceMinor = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.priceMinor = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.baseDiamonds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.baseDiamonds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.firstBonusDiamonds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.firstBonusDiamonds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.rechargeCredit = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.rechargeCredit = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.status = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.createdAt = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.createdAt = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.paidAt = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.paidAt = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.fulfilledAt = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.fulfilledAt = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+        }
+        if (message.orderId != null && Object.hasOwnProperty.call(message, "orderId"))
+          object.orderId = message.orderId;
+        if (message.productId != null && Object.hasOwnProperty.call(message, "productId"))
+          object.productId = message.productId;
+        if (message.category != null && Object.hasOwnProperty.call(message, "category"))
+          object.category = message.category;
+        if (message.catalogVersion != null && Object.hasOwnProperty.call(message, "catalogVersion"))
+          object.catalogVersion = message.catalogVersion;
+        if (message.channelScope != null && Object.hasOwnProperty.call(message, "channelScope"))
+          object.channelScope = message.channelScope;
+        if (message.channelSku != null && Object.hasOwnProperty.call(message, "channelSku"))
+          object.channelSku = message.channelSku;
+        if (message.currency != null && Object.hasOwnProperty.call(message, "currency"))
+          object.currency = message.currency;
+        if (message.priceMinor != null && Object.hasOwnProperty.call(message, "priceMinor"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.priceMinor = typeof message.priceMinor === "number" ? BigInt(message.priceMinor) : $util.Long.fromBits(message.priceMinor.low >>> 0, message.priceMinor.high >>> 0, false).toBigInt();
+          else if (typeof message.priceMinor === "number")
+            object.priceMinor = options.longs === String ? String(message.priceMinor) : message.priceMinor;
+          else
+            object.priceMinor = options.longs === String ? $util.Long.prototype.toString.call(message.priceMinor) : options.longs === Number ? new $util.LongBits(message.priceMinor.low >>> 0, message.priceMinor.high >>> 0).toNumber() : message.priceMinor;
+        if (message.baseDiamonds != null && Object.hasOwnProperty.call(message, "baseDiamonds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.baseDiamonds = typeof message.baseDiamonds === "number" ? BigInt(message.baseDiamonds) : $util.Long.fromBits(message.baseDiamonds.low >>> 0, message.baseDiamonds.high >>> 0, false).toBigInt();
+          else if (typeof message.baseDiamonds === "number")
+            object.baseDiamonds = options.longs === String ? String(message.baseDiamonds) : message.baseDiamonds;
+          else
+            object.baseDiamonds = options.longs === String ? $util.Long.prototype.toString.call(message.baseDiamonds) : options.longs === Number ? new $util.LongBits(message.baseDiamonds.low >>> 0, message.baseDiamonds.high >>> 0).toNumber() : message.baseDiamonds;
+        if (message.firstBonusDiamonds != null && Object.hasOwnProperty.call(message, "firstBonusDiamonds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.firstBonusDiamonds = typeof message.firstBonusDiamonds === "number" ? BigInt(message.firstBonusDiamonds) : $util.Long.fromBits(message.firstBonusDiamonds.low >>> 0, message.firstBonusDiamonds.high >>> 0, false).toBigInt();
+          else if (typeof message.firstBonusDiamonds === "number")
+            object.firstBonusDiamonds = options.longs === String ? String(message.firstBonusDiamonds) : message.firstBonusDiamonds;
+          else
+            object.firstBonusDiamonds = options.longs === String ? $util.Long.prototype.toString.call(message.firstBonusDiamonds) : options.longs === Number ? new $util.LongBits(message.firstBonusDiamonds.low >>> 0, message.firstBonusDiamonds.high >>> 0).toNumber() : message.firstBonusDiamonds;
+        if (message.rechargeCredit != null && Object.hasOwnProperty.call(message, "rechargeCredit"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.rechargeCredit = typeof message.rechargeCredit === "number" ? BigInt(message.rechargeCredit) : $util.Long.fromBits(message.rechargeCredit.low >>> 0, message.rechargeCredit.high >>> 0, false).toBigInt();
+          else if (typeof message.rechargeCredit === "number")
+            object.rechargeCredit = options.longs === String ? String(message.rechargeCredit) : message.rechargeCredit;
+          else
+            object.rechargeCredit = options.longs === String ? $util.Long.prototype.toString.call(message.rechargeCredit) : options.longs === Number ? new $util.LongBits(message.rechargeCredit.low >>> 0, message.rechargeCredit.high >>> 0).toNumber() : message.rechargeCredit;
+        if (message.status != null && Object.hasOwnProperty.call(message, "status"))
+          object.status = message.status;
+        if (message.createdAt != null && Object.hasOwnProperty.call(message, "createdAt"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.createdAt = typeof message.createdAt === "number" ? BigInt(message.createdAt) : $util.Long.fromBits(message.createdAt.low >>> 0, message.createdAt.high >>> 0, false).toBigInt();
+          else if (typeof message.createdAt === "number")
+            object.createdAt = options.longs === String ? String(message.createdAt) : message.createdAt;
+          else
+            object.createdAt = options.longs === String ? $util.Long.prototype.toString.call(message.createdAt) : options.longs === Number ? new $util.LongBits(message.createdAt.low >>> 0, message.createdAt.high >>> 0).toNumber() : message.createdAt;
+        if (message.paidAt != null && Object.hasOwnProperty.call(message, "paidAt"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.paidAt = typeof message.paidAt === "number" ? BigInt(message.paidAt) : $util.Long.fromBits(message.paidAt.low >>> 0, message.paidAt.high >>> 0, false).toBigInt();
+          else if (typeof message.paidAt === "number")
+            object.paidAt = options.longs === String ? String(message.paidAt) : message.paidAt;
+          else
+            object.paidAt = options.longs === String ? $util.Long.prototype.toString.call(message.paidAt) : options.longs === Number ? new $util.LongBits(message.paidAt.low >>> 0, message.paidAt.high >>> 0).toNumber() : message.paidAt;
+        if (message.fulfilledAt != null && Object.hasOwnProperty.call(message, "fulfilledAt"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.fulfilledAt = typeof message.fulfilledAt === "number" ? BigInt(message.fulfilledAt) : $util.Long.fromBits(message.fulfilledAt.low >>> 0, message.fulfilledAt.high >>> 0, false).toBigInt();
+          else if (typeof message.fulfilledAt === "number")
+            object.fulfilledAt = options.longs === String ? String(message.fulfilledAt) : message.fulfilledAt;
+          else
+            object.fulfilledAt = options.longs === String ? $util.Long.prototype.toString.call(message.fulfilledAt) : options.longs === Number ? new $util.LongBits(message.fulfilledAt.low >>> 0, message.fulfilledAt.high >>> 0).toNumber() : message.fulfilledAt;
+        return object;
+      };
+      CommerceOrder.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      CommerceOrder.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.CommerceOrder";
+      };
+      return CommerceOrder;
+    })();
+    game.CommerceOrderCreated = (function() {
+      function CommerceOrderCreated(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      CommerceOrderCreated.prototype.order = null;
+      CommerceOrderCreated.prototype.sandboxToken = "";
+      CommerceOrderCreated.create = function create(properties) {
+        return new CommerceOrderCreated(properties);
+      };
+      CommerceOrderCreated.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        $root.mxzg.game.CommerceOrder.encode(message.order, writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).fork(), q + 1).ldelim();
+        if (message.sandboxToken != null && Object.hasOwnProperty.call(message, "sandboxToken"))
+          writer.uint32(
+            /* id 2, wireType 2 =*/
+            18
+          ).string(message.sandboxToken);
+        return writer;
+      };
+      CommerceOrderCreated.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.CommerceOrderCreated();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.order = $root.mxzg.game.CommerceOrder.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 2: {
+              message.sandboxToken = reader.string();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "order"))
+          throw $util.ProtocolError("missing required 'order'", { instance: message });
+        return message;
+      };
+      CommerceOrderCreated.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        {
+          let error = $root.mxzg.game.CommerceOrder.verify(message.order, long + 1);
+          if (error)
+            return "order." + error;
+        }
+        if (message.sandboxToken != null && Object.hasOwnProperty.call(message, "sandboxToken")) {
+          if (!$util.isString(message.sandboxToken))
+            return "sandboxToken: string expected";
+        }
+        return null;
+      };
+      CommerceOrderCreated.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.CommerceOrderCreated)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.CommerceOrderCreated: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.CommerceOrderCreated();
+        if (object.order != null) {
+          if (!$util.isObject(object.order))
+            throw TypeError(".mxzg.game.CommerceOrderCreated.order: object expected");
+          message.order = $root.mxzg.game.CommerceOrder.fromObject(object.order, long + 1);
+        }
+        if (object.sandboxToken != null)
+          message.sandboxToken = String(object.sandboxToken);
+        return message;
+      };
+      CommerceOrderCreated.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.order = null;
+          object.sandboxToken = "";
+        }
+        if (message.order != null && Object.hasOwnProperty.call(message, "order"))
+          object.order = $root.mxzg.game.CommerceOrder.toObject(message.order, options, q + 1);
+        if (message.sandboxToken != null && Object.hasOwnProperty.call(message, "sandboxToken"))
+          object.sandboxToken = message.sandboxToken;
+        return object;
+      };
+      CommerceOrderCreated.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      CommerceOrderCreated.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.CommerceOrderCreated";
+      };
+      return CommerceOrderCreated;
+    })();
+    game.CommerceSandboxConfirmRequest = (function() {
+      function CommerceSandboxConfirmRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      CommerceSandboxConfirmRequest.prototype.orderId = "";
+      CommerceSandboxConfirmRequest.prototype.sandboxToken = "";
+      CommerceSandboxConfirmRequest.prototype.outcome = "";
+      CommerceSandboxConfirmRequest.create = function create(properties) {
+        return new CommerceSandboxConfirmRequest(properties);
+      };
+      CommerceSandboxConfirmRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.orderId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.sandboxToken);
+        writer.uint32(
+          /* id 3, wireType 2 =*/
+          26
+        ).string(message.outcome);
+        return writer;
+      };
+      CommerceSandboxConfirmRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.CommerceSandboxConfirmRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.orderId = reader.string();
+              break;
+            }
+            case 2: {
+              message.sandboxToken = reader.string();
+              break;
+            }
+            case 3: {
+              message.outcome = reader.string();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "orderId"))
+          throw $util.ProtocolError("missing required 'orderId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "sandboxToken"))
+          throw $util.ProtocolError("missing required 'sandboxToken'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "outcome"))
+          throw $util.ProtocolError("missing required 'outcome'", { instance: message });
+        return message;
+      };
+      CommerceSandboxConfirmRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.orderId))
+          return "orderId: string expected";
+        if (!$util.isString(message.sandboxToken))
+          return "sandboxToken: string expected";
+        if (!$util.isString(message.outcome))
+          return "outcome: string expected";
+        return null;
+      };
+      CommerceSandboxConfirmRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.CommerceSandboxConfirmRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.CommerceSandboxConfirmRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.CommerceSandboxConfirmRequest();
+        if (object.orderId != null)
+          message.orderId = String(object.orderId);
+        if (object.sandboxToken != null)
+          message.sandboxToken = String(object.sandboxToken);
+        if (object.outcome != null)
+          message.outcome = String(object.outcome);
+        return message;
+      };
+      CommerceSandboxConfirmRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.orderId = "";
+          object.sandboxToken = "";
+          object.outcome = "";
+        }
+        if (message.orderId != null && Object.hasOwnProperty.call(message, "orderId"))
+          object.orderId = message.orderId;
+        if (message.sandboxToken != null && Object.hasOwnProperty.call(message, "sandboxToken"))
+          object.sandboxToken = message.sandboxToken;
+        if (message.outcome != null && Object.hasOwnProperty.call(message, "outcome"))
+          object.outcome = message.outcome;
+        return object;
+      };
+      CommerceSandboxConfirmRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      CommerceSandboxConfirmRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.CommerceSandboxConfirmRequest";
+      };
+      return CommerceSandboxConfirmRequest;
+    })();
+    game.CommerceSandboxConfirmed = (function() {
+      function CommerceSandboxConfirmed(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      CommerceSandboxConfirmed.prototype.order = null;
+      CommerceSandboxConfirmed.prototype.receipt = null;
+      CommerceSandboxConfirmed.create = function create(properties) {
+        return new CommerceSandboxConfirmed(properties);
+      };
+      CommerceSandboxConfirmed.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        $root.mxzg.game.CommerceOrder.encode(message.order, writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).fork(), q + 1).ldelim();
+        if (message.receipt != null && Object.hasOwnProperty.call(message, "receipt"))
+          $root.mxzg.game.CommerceReceipt.encode(message.receipt, writer.uint32(
+            /* id 2, wireType 2 =*/
+            18
+          ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      CommerceSandboxConfirmed.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.CommerceSandboxConfirmed();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.order = $root.mxzg.game.CommerceOrder.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 2: {
+              message.receipt = $root.mxzg.game.CommerceReceipt.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "order"))
+          throw $util.ProtocolError("missing required 'order'", { instance: message });
+        return message;
+      };
+      CommerceSandboxConfirmed.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        {
+          let error = $root.mxzg.game.CommerceOrder.verify(message.order, long + 1);
+          if (error)
+            return "order." + error;
+        }
+        if (message.receipt != null && Object.hasOwnProperty.call(message, "receipt")) {
+          let error = $root.mxzg.game.CommerceReceipt.verify(message.receipt, long + 1);
+          if (error)
+            return "receipt." + error;
+        }
+        return null;
+      };
+      CommerceSandboxConfirmed.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.CommerceSandboxConfirmed)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.CommerceSandboxConfirmed: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.CommerceSandboxConfirmed();
+        if (object.order != null) {
+          if (!$util.isObject(object.order))
+            throw TypeError(".mxzg.game.CommerceSandboxConfirmed.order: object expected");
+          message.order = $root.mxzg.game.CommerceOrder.fromObject(object.order, long + 1);
+        }
+        if (object.receipt != null) {
+          if (!$util.isObject(object.receipt))
+            throw TypeError(".mxzg.game.CommerceSandboxConfirmed.receipt: object expected");
+          message.receipt = $root.mxzg.game.CommerceReceipt.fromObject(object.receipt, long + 1);
+        }
+        return message;
+      };
+      CommerceSandboxConfirmed.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.order = null;
+          object.receipt = null;
+        }
+        if (message.order != null && Object.hasOwnProperty.call(message, "order"))
+          object.order = $root.mxzg.game.CommerceOrder.toObject(message.order, options, q + 1);
+        if (message.receipt != null && Object.hasOwnProperty.call(message, "receipt"))
+          object.receipt = $root.mxzg.game.CommerceReceipt.toObject(message.receipt, options, q + 1);
+        return object;
+      };
+      CommerceSandboxConfirmed.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      CommerceSandboxConfirmed.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.CommerceSandboxConfirmed";
+      };
+      return CommerceSandboxConfirmed;
+    })();
+    game.CommerceOrderSyncRequest = (function() {
+      function CommerceOrderSyncRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      CommerceOrderSyncRequest.prototype.orderId = "";
+      CommerceOrderSyncRequest.prototype.limit = 0;
+      CommerceOrderSyncRequest.prototype.cursor = "";
+      CommerceOrderSyncRequest.create = function create(properties) {
+        return new CommerceOrderSyncRequest(properties);
+      };
+      CommerceOrderSyncRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        if (message.orderId != null && Object.hasOwnProperty.call(message, "orderId"))
+          writer.uint32(
+            /* id 1, wireType 2 =*/
+            10
+          ).string(message.orderId);
+        if (message.limit != null && Object.hasOwnProperty.call(message, "limit"))
+          writer.uint32(
+            /* id 2, wireType 0 =*/
+            16
+          ).uint32(message.limit);
+        if (message.cursor != null && Object.hasOwnProperty.call(message, "cursor"))
+          writer.uint32(
+            /* id 3, wireType 2 =*/
+            26
+          ).string(message.cursor);
+        return writer;
+      };
+      CommerceOrderSyncRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.CommerceOrderSyncRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.orderId = reader.string();
+              break;
+            }
+            case 2: {
+              message.limit = reader.uint32();
+              break;
+            }
+            case 3: {
+              message.cursor = reader.string();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        return message;
+      };
+      CommerceOrderSyncRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (message.orderId != null && Object.hasOwnProperty.call(message, "orderId")) {
+          if (!$util.isString(message.orderId))
+            return "orderId: string expected";
+        }
+        if (message.limit != null && Object.hasOwnProperty.call(message, "limit")) {
+          if (!$util.isInteger(message.limit))
+            return "limit: integer expected";
+        }
+        if (message.cursor != null && Object.hasOwnProperty.call(message, "cursor")) {
+          if (!$util.isString(message.cursor))
+            return "cursor: string expected";
+        }
+        return null;
+      };
+      CommerceOrderSyncRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.CommerceOrderSyncRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.CommerceOrderSyncRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.CommerceOrderSyncRequest();
+        if (object.orderId != null)
+          message.orderId = String(object.orderId);
+        if (object.limit != null)
+          message.limit = object.limit >>> 0;
+        if (object.cursor != null)
+          message.cursor = String(object.cursor);
+        return message;
+      };
+      CommerceOrderSyncRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.orderId = "";
+          object.limit = 0;
+          object.cursor = "";
+        }
+        if (message.orderId != null && Object.hasOwnProperty.call(message, "orderId"))
+          object.orderId = message.orderId;
+        if (message.limit != null && Object.hasOwnProperty.call(message, "limit"))
+          object.limit = message.limit;
+        if (message.cursor != null && Object.hasOwnProperty.call(message, "cursor"))
+          object.cursor = message.cursor;
+        return object;
+      };
+      CommerceOrderSyncRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      CommerceOrderSyncRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.CommerceOrderSyncRequest";
+      };
+      return CommerceOrderSyncRequest;
+    })();
+    game.CommerceOrdersSynced = (function() {
+      function CommerceOrdersSynced(properties) {
+        this.orders = [];
+        this.receipts = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      CommerceOrdersSynced.prototype.orders = $util.emptyArray;
+      CommerceOrdersSynced.prototype.receipts = $util.emptyArray;
+      CommerceOrdersSynced.prototype.nextCursor = "";
+      CommerceOrdersSynced.prototype.totalRecharge = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      CommerceOrdersSynced.create = function create(properties) {
+        return new CommerceOrdersSynced(properties);
+      };
+      CommerceOrdersSynced.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        if (message.orders != null && message.orders.length)
+          for (let i = 0; i < message.orders.length; ++i)
+            $root.mxzg.game.CommerceOrder.encode(message.orders[i], writer.uint32(
+              /* id 1, wireType 2 =*/
+              10
+            ).fork(), q + 1).ldelim();
+        if (message.receipts != null && message.receipts.length)
+          for (let i = 0; i < message.receipts.length; ++i)
+            $root.mxzg.game.CommerceReceipt.encode(message.receipts[i], writer.uint32(
+              /* id 2, wireType 2 =*/
+              18
+            ).fork(), q + 1).ldelim();
+        if (message.nextCursor != null && Object.hasOwnProperty.call(message, "nextCursor"))
+          writer.uint32(
+            /* id 3, wireType 2 =*/
+            26
+          ).string(message.nextCursor);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).int64(message.totalRecharge);
+        return writer;
+      };
+      CommerceOrdersSynced.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.CommerceOrdersSynced();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              if (!(message.orders && message.orders.length))
+                message.orders = [];
+              message.orders.push($root.mxzg.game.CommerceOrder.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 2: {
+              if (!(message.receipts && message.receipts.length))
+                message.receipts = [];
+              message.receipts.push($root.mxzg.game.CommerceReceipt.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 3: {
+              message.nextCursor = reader.string();
+              break;
+            }
+            case 4: {
+              message.totalRecharge = reader.int64();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "totalRecharge"))
+          throw $util.ProtocolError("missing required 'totalRecharge'", { instance: message });
+        return message;
+      };
+      CommerceOrdersSynced.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (message.orders != null && Object.hasOwnProperty.call(message, "orders")) {
+          if (!Array.isArray(message.orders))
+            return "orders: array expected";
+          for (let i = 0; i < message.orders.length; ++i) {
+            let error = $root.mxzg.game.CommerceOrder.verify(message.orders[i], long + 1);
+            if (error)
+              return "orders." + error;
+          }
+        }
+        if (message.receipts != null && Object.hasOwnProperty.call(message, "receipts")) {
+          if (!Array.isArray(message.receipts))
+            return "receipts: array expected";
+          for (let i = 0; i < message.receipts.length; ++i) {
+            let error = $root.mxzg.game.CommerceReceipt.verify(message.receipts[i], long + 1);
+            if (error)
+              return "receipts." + error;
+          }
+        }
+        if (message.nextCursor != null && Object.hasOwnProperty.call(message, "nextCursor")) {
+          if (!$util.isString(message.nextCursor))
+            return "nextCursor: string expected";
+        }
+        if (!$util.isInteger(message.totalRecharge) && !(message.totalRecharge && $util.isInteger(message.totalRecharge.low) && $util.isInteger(message.totalRecharge.high)))
+          return "totalRecharge: integer|Long expected";
+        return null;
+      };
+      CommerceOrdersSynced.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.CommerceOrdersSynced)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.CommerceOrdersSynced: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.CommerceOrdersSynced();
+        if (object.orders) {
+          if (!Array.isArray(object.orders))
+            throw TypeError(".mxzg.game.CommerceOrdersSynced.orders: array expected");
+          message.orders = [];
+          for (let i = 0; i < object.orders.length; ++i) {
+            if (!$util.isObject(object.orders[i]))
+              throw TypeError(".mxzg.game.CommerceOrdersSynced.orders: object expected");
+            message.orders[i] = $root.mxzg.game.CommerceOrder.fromObject(object.orders[i], long + 1);
+          }
+        }
+        if (object.receipts) {
+          if (!Array.isArray(object.receipts))
+            throw TypeError(".mxzg.game.CommerceOrdersSynced.receipts: array expected");
+          message.receipts = [];
+          for (let i = 0; i < object.receipts.length; ++i) {
+            if (!$util.isObject(object.receipts[i]))
+              throw TypeError(".mxzg.game.CommerceOrdersSynced.receipts: object expected");
+            message.receipts[i] = $root.mxzg.game.CommerceReceipt.fromObject(object.receipts[i], long + 1);
+          }
+        }
+        if (object.nextCursor != null)
+          message.nextCursor = String(object.nextCursor);
+        if (object.totalRecharge != null) {
+          if ($util.Long)
+            message.totalRecharge = $util.Long.fromValue(object.totalRecharge, false);
+          else if (typeof object.totalRecharge === "string")
+            message.totalRecharge = parseInt(object.totalRecharge, 10);
+          else if (typeof object.totalRecharge === "number")
+            message.totalRecharge = object.totalRecharge;
+          else if (typeof object.totalRecharge === "object")
+            message.totalRecharge = new $util.LongBits(object.totalRecharge.low >>> 0, object.totalRecharge.high >>> 0).toNumber();
+        }
+        return message;
+      };
+      CommerceOrdersSynced.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults) {
+          object.orders = [];
+          object.receipts = [];
+        }
+        if (options.defaults) {
+          object.nextCursor = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.totalRecharge = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.totalRecharge = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+        }
+        if (message.orders && message.orders.length) {
+          object.orders = [];
+          for (let j = 0; j < message.orders.length; ++j)
+            object.orders[j] = $root.mxzg.game.CommerceOrder.toObject(message.orders[j], options, q + 1);
+        }
+        if (message.receipts && message.receipts.length) {
+          object.receipts = [];
+          for (let j = 0; j < message.receipts.length; ++j)
+            object.receipts[j] = $root.mxzg.game.CommerceReceipt.toObject(message.receipts[j], options, q + 1);
+        }
+        if (message.nextCursor != null && Object.hasOwnProperty.call(message, "nextCursor"))
+          object.nextCursor = message.nextCursor;
+        if (message.totalRecharge != null && Object.hasOwnProperty.call(message, "totalRecharge"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.totalRecharge = typeof message.totalRecharge === "number" ? BigInt(message.totalRecharge) : $util.Long.fromBits(message.totalRecharge.low >>> 0, message.totalRecharge.high >>> 0, false).toBigInt();
+          else if (typeof message.totalRecharge === "number")
+            object.totalRecharge = options.longs === String ? String(message.totalRecharge) : message.totalRecharge;
+          else
+            object.totalRecharge = options.longs === String ? $util.Long.prototype.toString.call(message.totalRecharge) : options.longs === Number ? new $util.LongBits(message.totalRecharge.low >>> 0, message.totalRecharge.high >>> 0).toNumber() : message.totalRecharge;
+        return object;
+      };
+      CommerceOrdersSynced.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      CommerceOrdersSynced.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.CommerceOrdersSynced";
+      };
+      return CommerceOrdersSynced;
+    })();
+    game.CommerceReceipt = (function() {
+      function CommerceReceipt(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      CommerceReceipt.prototype.orderId = "";
+      CommerceReceipt.prototype.receiptId = "";
+      CommerceReceipt.prototype.roleId = "";
+      CommerceReceipt.prototype.serverId = "";
+      CommerceReceipt.prototype.productId = "";
+      CommerceReceipt.prototype.actualBaseDiamonds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      CommerceReceipt.prototype.actualBonusDiamonds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      CommerceReceipt.prototype.rechargeCredit = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      CommerceReceipt.prototype.totalRecharge = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      CommerceReceipt.prototype.assetRevision = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      CommerceReceipt.create = function create(properties) {
+        return new CommerceReceipt(properties);
+      };
+      CommerceReceipt.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.orderId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.receiptId);
+        writer.uint32(
+          /* id 3, wireType 2 =*/
+          26
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 4, wireType 2 =*/
+          34
+        ).string(message.serverId);
+        writer.uint32(
+          /* id 5, wireType 2 =*/
+          42
+        ).string(message.productId);
+        writer.uint32(
+          /* id 6, wireType 0 =*/
+          48
+        ).int64(message.actualBaseDiamonds);
+        writer.uint32(
+          /* id 7, wireType 0 =*/
+          56
+        ).int64(message.actualBonusDiamonds);
+        writer.uint32(
+          /* id 8, wireType 0 =*/
+          64
+        ).int64(message.rechargeCredit);
+        writer.uint32(
+          /* id 9, wireType 0 =*/
+          72
+        ).int64(message.totalRecharge);
+        writer.uint32(
+          /* id 10, wireType 0 =*/
+          80
+        ).int64(message.assetRevision);
+        return writer;
+      };
+      CommerceReceipt.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.CommerceReceipt();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.orderId = reader.string();
+              break;
+            }
+            case 2: {
+              message.receiptId = reader.string();
+              break;
+            }
+            case 3: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 4: {
+              message.serverId = reader.string();
+              break;
+            }
+            case 5: {
+              message.productId = reader.string();
+              break;
+            }
+            case 6: {
+              message.actualBaseDiamonds = reader.int64();
+              break;
+            }
+            case 7: {
+              message.actualBonusDiamonds = reader.int64();
+              break;
+            }
+            case 8: {
+              message.rechargeCredit = reader.int64();
+              break;
+            }
+            case 9: {
+              message.totalRecharge = reader.int64();
+              break;
+            }
+            case 10: {
+              message.assetRevision = reader.int64();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "orderId"))
+          throw $util.ProtocolError("missing required 'orderId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "receiptId"))
+          throw $util.ProtocolError("missing required 'receiptId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "serverId"))
+          throw $util.ProtocolError("missing required 'serverId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "productId"))
+          throw $util.ProtocolError("missing required 'productId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "actualBaseDiamonds"))
+          throw $util.ProtocolError("missing required 'actualBaseDiamonds'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "actualBonusDiamonds"))
+          throw $util.ProtocolError("missing required 'actualBonusDiamonds'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "rechargeCredit"))
+          throw $util.ProtocolError("missing required 'rechargeCredit'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "totalRecharge"))
+          throw $util.ProtocolError("missing required 'totalRecharge'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "assetRevision"))
+          throw $util.ProtocolError("missing required 'assetRevision'", { instance: message });
+        return message;
+      };
+      CommerceReceipt.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.orderId))
+          return "orderId: string expected";
+        if (!$util.isString(message.receiptId))
+          return "receiptId: string expected";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isString(message.serverId))
+          return "serverId: string expected";
+        if (!$util.isString(message.productId))
+          return "productId: string expected";
+        if (!$util.isInteger(message.actualBaseDiamonds) && !(message.actualBaseDiamonds && $util.isInteger(message.actualBaseDiamonds.low) && $util.isInteger(message.actualBaseDiamonds.high)))
+          return "actualBaseDiamonds: integer|Long expected";
+        if (!$util.isInteger(message.actualBonusDiamonds) && !(message.actualBonusDiamonds && $util.isInteger(message.actualBonusDiamonds.low) && $util.isInteger(message.actualBonusDiamonds.high)))
+          return "actualBonusDiamonds: integer|Long expected";
+        if (!$util.isInteger(message.rechargeCredit) && !(message.rechargeCredit && $util.isInteger(message.rechargeCredit.low) && $util.isInteger(message.rechargeCredit.high)))
+          return "rechargeCredit: integer|Long expected";
+        if (!$util.isInteger(message.totalRecharge) && !(message.totalRecharge && $util.isInteger(message.totalRecharge.low) && $util.isInteger(message.totalRecharge.high)))
+          return "totalRecharge: integer|Long expected";
+        if (!$util.isInteger(message.assetRevision) && !(message.assetRevision && $util.isInteger(message.assetRevision.low) && $util.isInteger(message.assetRevision.high)))
+          return "assetRevision: integer|Long expected";
+        return null;
+      };
+      CommerceReceipt.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.CommerceReceipt)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.CommerceReceipt: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.CommerceReceipt();
+        if (object.orderId != null)
+          message.orderId = String(object.orderId);
+        if (object.receiptId != null)
+          message.receiptId = String(object.receiptId);
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.serverId != null)
+          message.serverId = String(object.serverId);
+        if (object.productId != null)
+          message.productId = String(object.productId);
+        if (object.actualBaseDiamonds != null) {
+          if ($util.Long)
+            message.actualBaseDiamonds = $util.Long.fromValue(object.actualBaseDiamonds, false);
+          else if (typeof object.actualBaseDiamonds === "string")
+            message.actualBaseDiamonds = parseInt(object.actualBaseDiamonds, 10);
+          else if (typeof object.actualBaseDiamonds === "number")
+            message.actualBaseDiamonds = object.actualBaseDiamonds;
+          else if (typeof object.actualBaseDiamonds === "object")
+            message.actualBaseDiamonds = new $util.LongBits(object.actualBaseDiamonds.low >>> 0, object.actualBaseDiamonds.high >>> 0).toNumber();
+        }
+        if (object.actualBonusDiamonds != null) {
+          if ($util.Long)
+            message.actualBonusDiamonds = $util.Long.fromValue(object.actualBonusDiamonds, false);
+          else if (typeof object.actualBonusDiamonds === "string")
+            message.actualBonusDiamonds = parseInt(object.actualBonusDiamonds, 10);
+          else if (typeof object.actualBonusDiamonds === "number")
+            message.actualBonusDiamonds = object.actualBonusDiamonds;
+          else if (typeof object.actualBonusDiamonds === "object")
+            message.actualBonusDiamonds = new $util.LongBits(object.actualBonusDiamonds.low >>> 0, object.actualBonusDiamonds.high >>> 0).toNumber();
+        }
+        if (object.rechargeCredit != null) {
+          if ($util.Long)
+            message.rechargeCredit = $util.Long.fromValue(object.rechargeCredit, false);
+          else if (typeof object.rechargeCredit === "string")
+            message.rechargeCredit = parseInt(object.rechargeCredit, 10);
+          else if (typeof object.rechargeCredit === "number")
+            message.rechargeCredit = object.rechargeCredit;
+          else if (typeof object.rechargeCredit === "object")
+            message.rechargeCredit = new $util.LongBits(object.rechargeCredit.low >>> 0, object.rechargeCredit.high >>> 0).toNumber();
+        }
+        if (object.totalRecharge != null) {
+          if ($util.Long)
+            message.totalRecharge = $util.Long.fromValue(object.totalRecharge, false);
+          else if (typeof object.totalRecharge === "string")
+            message.totalRecharge = parseInt(object.totalRecharge, 10);
+          else if (typeof object.totalRecharge === "number")
+            message.totalRecharge = object.totalRecharge;
+          else if (typeof object.totalRecharge === "object")
+            message.totalRecharge = new $util.LongBits(object.totalRecharge.low >>> 0, object.totalRecharge.high >>> 0).toNumber();
+        }
+        if (object.assetRevision != null) {
+          if ($util.Long)
+            message.assetRevision = $util.Long.fromValue(object.assetRevision, false);
+          else if (typeof object.assetRevision === "string")
+            message.assetRevision = parseInt(object.assetRevision, 10);
+          else if (typeof object.assetRevision === "number")
+            message.assetRevision = object.assetRevision;
+          else if (typeof object.assetRevision === "object")
+            message.assetRevision = new $util.LongBits(object.assetRevision.low >>> 0, object.assetRevision.high >>> 0).toNumber();
+        }
+        return message;
+      };
+      CommerceReceipt.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.orderId = "";
+          object.receiptId = "";
+          object.roleId = "";
+          object.serverId = "";
+          object.productId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.actualBaseDiamonds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.actualBaseDiamonds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.actualBonusDiamonds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.actualBonusDiamonds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.rechargeCredit = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.rechargeCredit = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.totalRecharge = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.totalRecharge = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.assetRevision = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.assetRevision = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+        }
+        if (message.orderId != null && Object.hasOwnProperty.call(message, "orderId"))
+          object.orderId = message.orderId;
+        if (message.receiptId != null && Object.hasOwnProperty.call(message, "receiptId"))
+          object.receiptId = message.receiptId;
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.serverId != null && Object.hasOwnProperty.call(message, "serverId"))
+          object.serverId = message.serverId;
+        if (message.productId != null && Object.hasOwnProperty.call(message, "productId"))
+          object.productId = message.productId;
+        if (message.actualBaseDiamonds != null && Object.hasOwnProperty.call(message, "actualBaseDiamonds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.actualBaseDiamonds = typeof message.actualBaseDiamonds === "number" ? BigInt(message.actualBaseDiamonds) : $util.Long.fromBits(message.actualBaseDiamonds.low >>> 0, message.actualBaseDiamonds.high >>> 0, false).toBigInt();
+          else if (typeof message.actualBaseDiamonds === "number")
+            object.actualBaseDiamonds = options.longs === String ? String(message.actualBaseDiamonds) : message.actualBaseDiamonds;
+          else
+            object.actualBaseDiamonds = options.longs === String ? $util.Long.prototype.toString.call(message.actualBaseDiamonds) : options.longs === Number ? new $util.LongBits(message.actualBaseDiamonds.low >>> 0, message.actualBaseDiamonds.high >>> 0).toNumber() : message.actualBaseDiamonds;
+        if (message.actualBonusDiamonds != null && Object.hasOwnProperty.call(message, "actualBonusDiamonds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.actualBonusDiamonds = typeof message.actualBonusDiamonds === "number" ? BigInt(message.actualBonusDiamonds) : $util.Long.fromBits(message.actualBonusDiamonds.low >>> 0, message.actualBonusDiamonds.high >>> 0, false).toBigInt();
+          else if (typeof message.actualBonusDiamonds === "number")
+            object.actualBonusDiamonds = options.longs === String ? String(message.actualBonusDiamonds) : message.actualBonusDiamonds;
+          else
+            object.actualBonusDiamonds = options.longs === String ? $util.Long.prototype.toString.call(message.actualBonusDiamonds) : options.longs === Number ? new $util.LongBits(message.actualBonusDiamonds.low >>> 0, message.actualBonusDiamonds.high >>> 0).toNumber() : message.actualBonusDiamonds;
+        if (message.rechargeCredit != null && Object.hasOwnProperty.call(message, "rechargeCredit"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.rechargeCredit = typeof message.rechargeCredit === "number" ? BigInt(message.rechargeCredit) : $util.Long.fromBits(message.rechargeCredit.low >>> 0, message.rechargeCredit.high >>> 0, false).toBigInt();
+          else if (typeof message.rechargeCredit === "number")
+            object.rechargeCredit = options.longs === String ? String(message.rechargeCredit) : message.rechargeCredit;
+          else
+            object.rechargeCredit = options.longs === String ? $util.Long.prototype.toString.call(message.rechargeCredit) : options.longs === Number ? new $util.LongBits(message.rechargeCredit.low >>> 0, message.rechargeCredit.high >>> 0).toNumber() : message.rechargeCredit;
+        if (message.totalRecharge != null && Object.hasOwnProperty.call(message, "totalRecharge"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.totalRecharge = typeof message.totalRecharge === "number" ? BigInt(message.totalRecharge) : $util.Long.fromBits(message.totalRecharge.low >>> 0, message.totalRecharge.high >>> 0, false).toBigInt();
+          else if (typeof message.totalRecharge === "number")
+            object.totalRecharge = options.longs === String ? String(message.totalRecharge) : message.totalRecharge;
+          else
+            object.totalRecharge = options.longs === String ? $util.Long.prototype.toString.call(message.totalRecharge) : options.longs === Number ? new $util.LongBits(message.totalRecharge.low >>> 0, message.totalRecharge.high >>> 0).toNumber() : message.totalRecharge;
+        if (message.assetRevision != null && Object.hasOwnProperty.call(message, "assetRevision"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.assetRevision = typeof message.assetRevision === "number" ? BigInt(message.assetRevision) : $util.Long.fromBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0, false).toBigInt();
+          else if (typeof message.assetRevision === "number")
+            object.assetRevision = options.longs === String ? String(message.assetRevision) : message.assetRevision;
+          else
+            object.assetRevision = options.longs === String ? $util.Long.prototype.toString.call(message.assetRevision) : options.longs === Number ? new $util.LongBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0).toNumber() : message.assetRevision;
+        return object;
+      };
+      CommerceReceipt.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      CommerceReceipt.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.CommerceReceipt";
+      };
+      return CommerceReceipt;
     })();
     return game;
   })();

@@ -44,6 +44,7 @@ const FAILURE_ALIASES = new Map([
 interface ReceiptOwner {
     roleId?: string;
     receipt?: ReceiptOwner;
+    receipts?: readonly ReceiptOwner[];
     actual?: ReceiptOwner;
     notice?: ReceiptOwner;
     rewardNotice?: ReceiptOwner;
@@ -72,6 +73,7 @@ export class MainSocketOptionsUtils {
             case Protocol.CHAT_CHANGED:
                 return true;
             case Protocol.REWARD_GRANTED:
+            case Protocol.COMMERCE_ORDER_FULFILLED:
                 if ((frame.body as { roleId: string }).roleId !== roleId) {
                     throw new SocketFailure("INVALID_MESSAGE");
                 }
@@ -86,6 +88,9 @@ export class MainSocketOptionsUtils {
         const body = frame.body as ReceiptOwner;
         const receipt = body.receipt ?? body;
         if (receipt.roleId !== undefined && receipt.roleId !== roleId) {
+            throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("socket.failure.frameReceiptOwner"));
+        }
+        if (frame.name === Protocol.COMMERCE_ORDER_SYNC && body.receipts!.some(entry => entry.roleId !== roleId)) {
             throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("socket.failure.frameReceiptOwner"));
         }
         if (receipt.actual !== undefined && receipt.actual.roleId !== roleId) {

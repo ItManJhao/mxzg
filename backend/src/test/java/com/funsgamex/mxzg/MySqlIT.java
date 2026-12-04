@@ -10,6 +10,8 @@ import com.funsgamex.mxzg.campaign.CampaignService;
 import com.funsgamex.mxzg.campaign.CampaignBattle;
 import com.funsgamex.mxzg.chat.ChatChannel;
 import com.funsgamex.mxzg.chat.ChatService;
+import com.funsgamex.mxzg.commerce.CommerceOrders;
+import com.funsgamex.mxzg.commerce.PaymentVerifier;
 import com.funsgamex.mxzg.dungeon.DailyDungeonService;
 import com.funsgamex.mxzg.dungeon.DailyDungeonType;
 import com.funsgamex.mxzg.guild.GuildService;
@@ -995,6 +997,45 @@ class MySqlIT {
         assertEquals(1, inventory(token).stream().filter(item -> item.itemId() == 1001003)
                 .findFirst().orElseThrow().quantity());
     }
+
+    /** 在独占 MySQL 核对交易迁移、同档位真实加锁竞争和支付引用唯一键。 */
+    @Test @Order(30)
+    void commerceConcurrentFulfillmentAndUniqueReferences() throws Exception {
+        assertEquals(1, number("SELECT COUNT(*) FROM flyway_schema_history WHERE version='100' AND success=1"));
+        var player = player();
+        var commerce = app.getBean(CommerceOrders.class);
+        String server = "local-1";
+        String role = player.id();
+        String product = "recharge_gem_1";
+        String version = commerce.catalog(server, role, false).catalogVersion();
+        var before = snapshots.snapshot(player.token());
+        String request = UUID.randomUUID().toString();
+        var first = commerce.createOrder(server, role, product, version, request, false);
+        assertEquals(first, commerce.createOrder(server, role, product, version, request, false));
+        var second = commerce.createOrder(server, role, product, version, UUID.randomUUID().toString(), false);
+        var firstProof = new CommerceProof(UUID.randomUUID().toString());
+        var secondProof = new CommerceProof(UUID.randomUUID().toString());
+        PaymentVerifier verifier = (expected, proof) -> new PaymentVerifier.VerifiedPayment(expected.orderId(),
+                expected.channelScope(), expected.channelSku(), expected.currency(), expected.priceMinor(),
+                PaymentVerifier.PaymentOutcome.PAID, ((CommerceProof) proof).reference());
+        List<CommerceOrders.OrderData> results = overlap("commerce same-tier", List.of(
+                () -> commerce.applyVerifiedPayment(server, role, first.orderId(), verifier, firstProof),
+                () -> commerce.applyVerifiedPayment(server, role, second.orderId(), verifier, secondProof)));
+        assertEquals(List.of(0L, 60L), results.stream().map(result -> result.receipt().actualBonusDiamonds())
+                .sorted().toList());
+        assertEquals(results.getFirst(), commerce.applyVerifiedPayment(server, role, first.orderId(), verifier, firstProof));
+        var other = player();
+        var unpaid = commerce.createOrder(server, other.id(), product, version, UUID.randomUUID().toString(), false);
+        assertEquals("COMMERCE_PAYMENT_CONFLICT", assertThrows(CommerceOrders.Rejected.class,
+                () -> commerce.applyVerifiedPayment(server, other.id(), unpaid.orderId(), verifier, firstProof)).code());
+        assertEquals("PENDING", jdbc.queryForObject("SELECT status FROM payment_order WHERE order_id=?", String.class,
+                unpaid.orderId()));
+        assertEquals(before.role().diamonds() + 180, number("SELECT diamonds FROM game_role WHERE id=?", role));
+        assertEquals(1200, number("SELECT total_recharge FROM game_role WHERE id=?", role));
+        assertEquals(before.revision() + 2, number("SELECT state_revision FROM game_role WHERE id=?", role));
+    }
+
+    private record CommerceProof(String reference) implements PaymentVerifier.PaymentProof {}
 
     /** 仅拥有本次新建数据目录的 MySQL 进程；不能配置或重用任何外部数据库。 */
     private static final class OwnedMysql implements AutoCloseable {

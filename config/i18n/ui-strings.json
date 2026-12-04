@@ -12340,5 +12340,41 @@
   "dungeon.requestFailed": {
     "zh-Hans": "副本请求失败",
     "ja": "ダンジョンの通信に失敗しました。"
+  },
+  "socket.failure.COMMERCE_INVALID_REQUEST": {
+    "zh-Hans": "订单参数无效，请刷新后重试",
+    "ja": "注文情報が無効です。更新してから再度お試しください"
+  },
+  "socket.failure.COMMERCE_ROLE_UNAVAILABLE": {
+    "zh-Hans": "当前角色无法下单，请重新登录",
+    "ja": "このキャラクターは注文できません。ログインし直してください"
+  },
+  "socket.failure.COMMERCE_PRODUCT_UNAVAILABLE": {
+    "zh-Hans": "该商品暂不可购买，请刷新商品目录",
+    "ja": "この商品は現在購入できません。商品一覧を更新してください"
+  },
+  "socket.failure.COMMERCE_CATALOG_STALE": {
+    "zh-Hans": "商品目录已更新，请重新确认报价",
+    "ja": "商品一覧が更新されました。価格をもう一度ご確認ください"
+  },
+  "socket.failure.COMMERCE_REQUEST_CONFLICT": {
+    "zh-Hans": "同一请求的商品或报价发生变化，请重新下单",
+    "ja": "同じ注文リクエストの商品または価格が変更されました。注文し直してください"
+  },
+  "socket.failure.COMMERCE_ORDER_NOT_FOUND": {
+    "zh-Hans": "找不到该订单",
+    "ja": "注文が見つかりません"
+  },
+  "socket.failure.COMMERCE_PAYMENT_INVALID": {
+    "zh-Hans": "支付验证未通过，请检查订单后重试",
+    "ja": "支払いを確認できませんでした。注文をご確認の上、再度お試しください"
+  },
+  "socket.failure.COMMERCE_PAYMENT_CONFLICT": {
+    "zh-Hans": "支付结果与订单不一致，请查询订单状态",
+    "ja": "支払い結果が注文と一致しません。注文状況をご確認ください"
+  },
+  "socket.failure.COMMERCE_ASSET_OVERFLOW": {
+    "zh-Hans": "资产暂不能入账，请稍后查询订单状态",
+    "ja": "現在、購入内容を反映できません。しばらくしてから注文状況をご確認ください"
   }
 }

@@ -1,0 +1,173 @@
+/** 商业化持久化入口。行锁查询由订单服务在固定顺序和显式事务内调用。 */
+package com.funsgamex.mxzg.commerce;
+
+import com.funsgamex.mxzg.commerce.CommerceOrders.OrderData;
+import com.funsgamex.mxzg.commerce.CommerceOrders.OrderStatus;
+import com.funsgamex.mxzg.commerce.CommerceOrders.ReceiptData;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Repository;
+
+@Repository
+class CommerceOrderRepository {
+    record RoleState(int level, long totalRecharge, long assetRevision) {}
+
+    record StoredOrder(String serverId, String roleId, String requestDigest, byte[] providerPaymentRef,
+                       OrderData data) {}
+
+    record History(long fulfilledCount, String firstBonusOrderId) {}
+
+    record Position(long createdAt, String orderId) {
+        static Position of(OrderData data) {
+            return new Position(data.createdAt(), data.orderId());
+        }
+    }
+
+    private static final String OWNED_ORDERS = "SELECT * FROM payment_order WHERE server_id=? AND role_id=?";
+    private final JdbcTemplate jdbc;
+
+    CommerceOrderRepository(JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    /** 按认证服和角色从主键行读取资产，并在写事务开始时先锁住该行。 */
+    RoleState role(String serverId, String roleId, boolean lock) {
+        String sql = "SELECT role_level,total_recharge,state_revision FROM game_role WHERE id=? AND server_id=?";
+        return jdbc.query(sql + (lock ? " FOR UPDATE" : ""),
+                (row, index) -> new RoleState(row.getInt(1), row.getLong(2), row.getLong(3)), roleId, serverId)
+                .stream().findFirst().orElse(null);
+    }
+
+    /** 只在角色锁内重放同一请求，二进制请求键保留调用方的原始字节。 */
+    StoredOrder byRequest(String serverId, String roleId, byte[] requestId) {
+        return jdbc.query(OWNED_ORDERS + " AND client_request_id=?", this::map, serverId, roleId, requestId)
+                .stream().findFirst().orElse(null);
+    }
+
+    /** 所有订单按服和角色限定，写操作在角色锁之后获取订单行锁。 */
+    StoredOrder order(String serverId, String roleId, String orderId, boolean lock) {
+        String sql = OWNED_ORDERS + " AND order_id=?";
+        return jdbc.query(sql + (lock ? " FOR UPDATE" : ""), this::map, serverId, roleId, orderId)
+                .stream().findFirst().orElse(null);
+    }
+
+    /** 冻结下单时的目录与报价，所有到账字段留待后续事务。 */
+    void insert(String serverId, String roleId, byte[] requestId, String digest, OrderData order) {
+        jdbc.update("""
+            INSERT INTO payment_order(order_id,server_id,role_id,client_request_id,request_digest,product_id,
+                category,catalog_version,channel_scope,channel_sku,currency,price_minor,base_diamonds,
+                first_bonus_diamonds,recharge_credit,status,sandbox_token,created_at,updated_at)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'PENDING',?,?,?)
+            """, order.orderId(), serverId, roleId, requestId, digest, order.productId(), order.category(),
+                order.catalogVersion(), order.channelScope(), order.channelSku(), order.currency(),
+                order.priceMinor(), order.baseDiamonds(), order.firstBonusDiamonds(), order.rechargeCredit(),
+                order.sandboxToken(), order.createdAt(), order.createdAt());
+    }
+
+    /** 仅提交从待支付到渠道结果的迁移，成功引用依靠唯一键拒绝跨单复用。 */
+    void recordPayment(String orderId, OrderStatus status, byte[] reference, long now) {
+        Long paidAt = status == OrderStatus.PAID ? now : null;
+        requireOne(jdbc.update("""
+            UPDATE payment_order SET status=?,provider_payment_ref=?,paid_at=?,updated_at=?
+            WHERE order_id=? AND status='PENDING'
+            """, status.name(), reference, paidAt, now, orderId));
+    }
+
+    /** 发货时在角色和订单行之后锁定同档位首购记录。 */
+    History lockHistory(String serverId, String roleId, String productId) {
+        return jdbc.query("""
+            SELECT fulfilled_count,first_bonus_order_id FROM payment_product_history
+            WHERE server_id=? AND role_id=? AND product_id=? FOR UPDATE
+            """, (row, index) -> new History(row.getLong(1), row.getString(2)), serverId, roleId, productId)
+                .stream().findFirst().orElse(null);
+    }
+
+    /** 角色锁覆盖首次插入和后续写入，首购订单在到账事务提交时一起持久化。 */
+    void recordHistory(String serverId, String roleId, String productId, History previous,
+                       String firstBonusOrderId, long now) {
+        if (previous == null) {
+            jdbc.update("""
+                INSERT INTO payment_product_history(server_id,role_id,product_id,fulfilled_count,
+                    first_bonus_order_id,last_fulfilled_at) VALUES (?,?,?,1,?,?)
+                """, serverId, roleId, productId, firstBonusOrderId, now);
+            return;
+        }
+        requireOne(jdbc.update("""
+            UPDATE payment_product_history SET fulfilled_count=?,first_bonus_order_id=?,last_fulfilled_at=?
+            WHERE server_id=? AND role_id=? AND product_id=?
+            """, Math.incrementExact(previous.fulfilledCount()), firstBonusOrderId, now, serverId, roleId, productId));
+    }
+
+    /** 目录查询首购已用档位，保留从未消费首购标记的产品。 */
+    Set<String> usedFirstBonuses(String serverId, String roleId) {
+        return Set.copyOf(jdbc.queryForList("""
+            SELECT product_id FROM payment_product_history WHERE server_id=? AND role_id=?
+            AND first_bonus_order_id IS NOT NULL
+            """, String.class, serverId, roleId));
+    }
+
+    /** 角色锁内保存已精确相加的定点累计充值，不改写其他角色字段。 */
+    void updateRecharge(String serverId, String roleId, long totalRecharge) {
+        requireOne(jdbc.update("UPDATE game_role SET total_recharge=? WHERE id=? AND server_id=?",
+                totalRecharge, roleId, serverId));
+    }
+
+    /** 资产和历史写入后保存真实回执及本次资产版本，任一步失败都会回滚本次到账。 */
+    void complete(ReceiptData receipt, long now) {
+        requireOne(jdbc.update("""
+            UPDATE payment_order SET status='FULFILLED',receipt_id=?,actual_base_diamonds=?,actual_bonus_diamonds=?,
+                actual_total_recharge=?,asset_revision=?,fulfilled_at=?,updated_at=?
+            WHERE order_id=? AND status='PAID'
+            """, receipt.receiptId(), receipt.actualBaseDiamonds(), receipt.actualBonusDiamonds(),
+                receipt.totalRecharge(), receipt.assetRevision(), now, now, receipt.orderId()));
+    }
+
+    /** 以创建时间和唯一订单号分页，补单正序读取 PAID，历史倒序返回最近订单。 */
+    List<OrderData> page(String serverId, String roleId, Position position, int limit, boolean paidOnly) {
+        StringBuilder sql = new StringBuilder(OWNED_ORDERS);
+        List<Object> arguments = new ArrayList<>(List.of(serverId, roleId));
+        if (paidOnly) {
+            sql.append(" AND status='PAID'");
+        }
+        if (position != null) {
+            String comparison = paidOnly ? ">" : "<";
+            sql.append(" AND (created_at").append(comparison).append("? OR (created_at=? AND order_id")
+                    .append(comparison).append("?))");
+            arguments.add(position.createdAt());
+            arguments.add(position.createdAt());
+            arguments.add(position.orderId());
+        }
+        sql.append(paidOnly ? " ORDER BY created_at,order_id LIMIT ?" : " ORDER BY created_at DESC,order_id DESC LIMIT ?");
+        arguments.add(limit);
+        return jdbc.query(sql.toString(), (row, index) -> map(row, index).data(), arguments.toArray());
+    }
+
+    private StoredOrder map(ResultSet row, int index) throws SQLException {
+        String orderId = row.getString("order_id");
+        String serverId = row.getString("server_id");
+        String roleId = row.getString("role_id");
+        String productId = row.getString("product_id");
+        long credit = row.getLong("recharge_credit");
+        OrderStatus status = OrderStatus.valueOf(row.getString("status"));
+        ReceiptData receipt = status == OrderStatus.FULFILLED ? new ReceiptData(orderId,
+                row.getString("receipt_id"), roleId, serverId, productId, row.getLong("actual_base_diamonds"),
+                row.getLong("actual_bonus_diamonds"), credit, row.getLong("actual_total_recharge"),
+                row.getLong("asset_revision")) : null;
+        var order = new OrderData(orderId, productId, row.getString("category"), row.getString("catalog_version"),
+                row.getString("channel_scope"), row.getString("channel_sku"), row.getString("currency"),
+                row.getLong("price_minor"), row.getLong("base_diamonds"), row.getLong("first_bonus_diamonds"),
+                credit, status, row.getLong("created_at"), row.getObject("paid_at", Long.class),
+                row.getObject("fulfilled_at", Long.class), row.getString("sandbox_token"), receipt);
+        return new StoredOrder(serverId, roleId, row.getString("request_digest"), row.getBytes("provider_payment_ref"), order);
+    }
+
+    private static void requireOne(int affected) {
+        if (affected != 1) {
+            throw new IllegalStateException("商业化事务持久化行数异常");
+        }
+    }
+}

@@ -257,6 +257,14 @@ message Frame {
     RoleLanguageSet role_language_set = 247;
     GmTemplateMailRequest gm_template_mail_request = 248;
     GmTemplateMailReceipt gm_template_mail_receipt = 249;
+    CommerceCatalog commerce_catalog = 250;
+    CommerceOrderCreateRequest commerce_order_create_request = 251;
+    CommerceOrderCreated commerce_order_created = 252;
+    CommerceSandboxConfirmRequest commerce_sandbox_confirm_request = 253;
+    CommerceSandboxConfirmed commerce_sandbox_confirmed = 254;
+    CommerceOrderSyncRequest commerce_order_sync_request = 255;
+    CommerceOrdersSynced commerce_orders_synced = 256;
+    CommerceReceipt commerce_order_fulfilled = 257;
   }
 }
 
@@ -3282,3 +3290,95 @@ message RewardBonus {
 
 // 挂机演出战报，不是挑战凭证，不产生奖励；输入版本用于避免展示已变更的阵容。
 message IdleEncounter { required uint32 stage = 1; required int64 asset_revision = 2; required int64 lineup_version = 3; required BattleReplay replay = 4; }
+
+// 金额使用币种的整数最小单位；累充值为独立的 ×100 定点整数，服务端保证可由 JS 安全表示。
+message CommerceProduct {
+  required string product_id = 1;
+  required string category = 2;
+  required string currency = 3;
+  required int64 price_minor = 4;
+  required int64 base_diamonds = 5;
+  required int64 first_bonus_diamonds = 6;
+  required bool first_bonus_available = 7;
+  required int64 recharge_credit = 8;
+  required uint32 min_level = 9;
+}
+
+// 商品报价及当前认证角色的累计充值状态。
+message CommerceCatalog {
+  required string catalog_version = 1;
+  repeated CommerceProduct products = 2;
+  required int64 total_recharge = 3;
+  required bool sandbox_enabled = 4;
+}
+
+// request_id 为业务幂等键；商品报价和角色归属由服务端确定。
+message CommerceOrderCreateRequest {
+  required string product_id = 1;
+  required string catalog_version = 2;
+  required string request_id = 3;
+}
+
+// 下单时冻结的报价与当前订单状态，时间单位为 Unix 毫秒。
+message CommerceOrder {
+  required string order_id = 1;
+  required string product_id = 2;
+  required string category = 3;
+  required string catalog_version = 4;
+  required string channel_scope = 5;
+  required string channel_sku = 6;
+  required string currency = 7;
+  required int64 price_minor = 8;
+  required int64 base_diamonds = 9;
+  required int64 first_bonus_diamonds = 10;
+  required int64 recharge_credit = 11;
+  required string status = 12;
+  required int64 created_at = 13;
+  optional int64 paid_at = 14;
+  optional int64 fulfilled_at = 15;
+}
+
+message CommerceOrderCreated {
+  required CommerceOrder order = 1;
+  optional string sandbox_token = 2;
+}
+
+// 仅沙盒路由接收服务端签发的订单凭证和 SUCCESS、FAILED 或 CANCELLED 结果。
+message CommerceSandboxConfirmRequest {
+  required string order_id = 1;
+  required string sandbox_token = 2;
+  required string outcome = 3;
+}
+
+message CommerceSandboxConfirmed {
+  required CommerceOrder order = 1;
+  optional CommerceReceipt receipt = 2;
+}
+
+// 不传订单 ID 时按服务端游标翻页，可省略 limit 使用默认页大小。
+message CommerceOrderSyncRequest {
+  optional string order_id = 1;
+  optional uint32 limit = 2;
+  optional string cursor = 3;
+}
+
+message CommerceOrdersSynced {
+  repeated CommerceOrder orders = 1;
+  repeated CommerceReceipt receipts = 2;
+  optional string next_cursor = 3;
+  required int64 total_recharge = 4;
+}
+
+// 确认、补单与提交后推送共用实际发货回执，累计充值与资产版本为发货事务提交值。
+message CommerceReceipt {
+  required string order_id = 1;
+  required string receipt_id = 2;
+  required string role_id = 3;
+  required string server_id = 4;
+  required string product_id = 5;
+  required int64 actual_base_diamonds = 6;
+  required int64 actual_bonus_diamonds = 7;
+  required int64 recharge_credit = 8;
+  required int64 total_recharge = 9;
+  required int64 asset_revision = 10;
+}

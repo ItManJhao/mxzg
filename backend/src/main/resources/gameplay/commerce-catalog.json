@@ -1,0 +1,61 @@
+{
+    "catalogVersion": "stage0-cn-1",
+    "products": [
+        {
+            "productId": "recharge_gem_1", "category": "RECHARGE_DIAMOND", "currency": "CNY",
+            "priceMinor": 600, "baseDiamonds": 60, "firstBonusDiamonds": 60, "rechargeCredit": 600, "minLevel": 1,
+            "channelSkus": [
+                { "channelScope": "standard", "channelSku": "recharge_gem_1" },
+                { "channelScope": "sandbox", "channelSku": "recharge_gem_1" }
+            ]
+        },
+        {
+            "productId": "recharge_gem_2", "category": "RECHARGE_DIAMOND", "currency": "CNY",
+            "priceMinor": 1800, "baseDiamonds": 180, "firstBonusDiamonds": 180, "rechargeCredit": 1800, "minLevel": 1,
+            "channelSkus": [
+                { "channelScope": "standard", "channelSku": "recharge_gem_2" },
+                { "channelScope": "sandbox", "channelSku": "recharge_gem_2" }
+            ]
+        },
+        {
+            "productId": "recharge_gem_3", "category": "RECHARGE_DIAMOND", "currency": "CNY",
+            "priceMinor": 3000, "baseDiamonds": 300, "firstBonusDiamonds": 300, "rechargeCredit": 3000, "minLevel": 1,
+            "channelSkus": [
+                { "channelScope": "standard", "channelSku": "recharge_gem_3" },
+                { "channelScope": "sandbox", "channelSku": "recharge_gem_3" }
+            ]
+        },
+        {
+            "productId": "recharge_gem_4", "category": "RECHARGE_DIAMOND", "currency": "CNY",
+            "priceMinor": 6800, "baseDiamonds": 680, "firstBonusDiamonds": 680, "rechargeCredit": 6800, "minLevel": 1,
+            "channelSkus": [
+                { "channelScope": "standard", "channelSku": "recharge_gem_4" },
+                { "channelScope": "sandbox", "channelSku": "recharge_gem_4" }
+            ]
+        },
+        {
+            "productId": "recharge_gem_5", "category": "RECHARGE_DIAMOND", "currency": "CNY",
+            "priceMinor": 12800, "baseDiamonds": 1280, "firstBonusDiamonds": 1280, "rechargeCredit": 12800, "minLevel": 1,
+            "channelSkus": [
+                { "channelScope": "standard", "channelSku": "recharge_gem_5" },
+                { "channelScope": "sandbox", "channelSku": "recharge_gem_5" }
+            ]
+        },
+        {
+            "productId": "recharge_gem_6", "category": "RECHARGE_DIAMOND", "currency": "CNY",
+            "priceMinor": 32800, "baseDiamonds": 3280, "firstBonusDiamonds": 3280, "rechargeCredit": 32800, "minLevel": 1,
+            "channelSkus": [
+                { "channelScope": "standard", "channelSku": "recharge_gem_6" },
+                { "channelScope": "sandbox", "channelSku": "recharge_gem_6" }
+            ]
+        },
+        {
+            "productId": "recharge_gem_7", "category": "RECHARGE_DIAMOND", "currency": "CNY",
+            "priceMinor": 64800, "baseDiamonds": 6480, "firstBonusDiamonds": 6480, "rechargeCredit": 64800, "minLevel": 1,
+            "channelSkus": [
+                { "channelScope": "standard", "channelSku": "recharge_gem_7" },
+                { "channelScope": "sandbox", "channelSku": "recharge_gem_7" }
+            ]
+        }
+    ]
+}

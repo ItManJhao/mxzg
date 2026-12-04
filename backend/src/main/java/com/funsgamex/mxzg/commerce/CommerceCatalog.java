@@ -1,0 +1,135 @@
+/** 充值商品、发行区价表与渠道 SKU 的启动入口。目录只读，已创建订单只使用自身冻结的报价。 */
+package com.funsgamex.mxzg.commerce;
+
+import java.io.IOException;
+import java.util.Currency;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.regex.Pattern;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.Resource;
+import org.springframework.stereotype.Component;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.ObjectMapper;
+
+@Component
+public class CommerceCatalog {
+    static final String STANDARD_CHANNEL = "standard";
+    static final String SANDBOX_CHANNEL = "sandbox";
+    static final long MAX_WIRE_INTEGER = 9_007_199_254_740_991L;
+
+    /** 金额按币种最小单位保存，目录拒绝明显无效的报价。 */
+    private static final long MAX_PRICE_MINOR = 100_000_000L;
+    private static final Pattern IDENTIFIER = Pattern.compile("[A-Za-z0-9_.-]{1,64}");
+    private static final Pattern PRODUCT_ID = Pattern.compile("[a-z0-9_.-]{1,64}");
+    private static final Pattern SCOPE = Pattern.compile("[a-z0-9_-]{1,32}");
+
+    private record Configuration(String catalogVersion, List<ConfiguredProduct> products) {}
+
+    private record ConfiguredProduct(String productId, String category, String currency, Long priceMinor,
+                                     Long baseDiamonds, Long firstBonusDiamonds, Long rechargeCredit,
+                                     Integer minLevel, List<ChannelSku> channelSkus) {}
+
+    private record ChannelSku(String channelScope, String channelSku) {}
+
+    record Product(String productId, String category, String currency, long priceMinor, long baseDiamonds,
+                   long firstBonusDiamonds, long rechargeCredit, int minLevel, Map<String, String> channelSkus) {}
+
+    private final String version;
+    private final List<Product> products;
+    private final Map<String, Product> byId;
+
+    /** 每个发行区部署选择自己的价表资源，价格变动时同步更新目录版本。 */
+    public CommerceCatalog(ObjectMapper mapper,
+            @Value("${mxzg.commerce.catalog-location:classpath:gameplay/commerce-catalog.json}") Resource resource) {
+        var config = read(mapper, resource);
+        if (config == null || !isIdentifier(config.catalogVersion())
+                || config.products() == null || config.products().isEmpty()) {
+            throw new IllegalStateException("商业化目录缺少有效版本或商品");
+        }
+
+        var validated = new LinkedHashMap<String, Product>();
+        for (var entry : config.products()) {
+            var product = validate(entry);
+            if (validated.putIfAbsent(product.productId(), product) != null) {
+                throw new IllegalStateException("商业化目录商品重复：" + product.productId());
+            }
+        }
+        version = config.catalogVersion();
+        products = List.copyOf(validated.values());
+        byId = Map.copyOf(validated);
+    }
+
+    String version() {
+        return version;
+    }
+
+    List<Product> products() {
+        return products;
+    }
+
+    Product product(String productId) {
+        return byId.get(productId);
+    }
+
+    static boolean isIdentifier(String value) {
+        return value != null && IDENTIFIER.matcher(value).matches();
+    }
+
+    static boolean isProductId(String value) {
+        // 历史主键沿用普通文本排序规则，固定小写 ID 避免数据库折叠仅大小写不同的档位。
+        return value != null && PRODUCT_ID.matcher(value).matches();
+    }
+
+    private static Configuration read(ObjectMapper mapper, Resource resource) {
+        try (var input = resource.getInputStream()) {
+            return mapper.readerFor(Configuration.class).without(DeserializationFeature.ACCEPT_FLOAT_AS_INT).readValue(input);
+        } catch (IOException error) {
+            throw new IllegalStateException("商业化目录读取失败", error);
+        }
+    }
+
+    /** 核对数据库字段宽度、币种和协议可无损表示的奖励，并按商品验证渠道范围无重复。 */
+    private static Product validate(ConfiguredProduct entry) {
+        if (entry == null) {
+            throw new IllegalStateException("商业化目录商品为空");
+        }
+        if (!isProductId(entry.productId()) || !isIdentifier(entry.category()) || entry.category().length() > 48
+                || !isCurrency(entry.currency()) || !inRange(entry.priceMinor(), 1, MAX_PRICE_MINOR)
+                || !inRange(entry.baseDiamonds(), 1, MAX_WIRE_INTEGER)
+                || !inRange(entry.firstBonusDiamonds(), 0, MAX_WIRE_INTEGER - entry.baseDiamonds())
+                || !inRange(entry.rechargeCredit(), 0, MAX_WIRE_INTEGER)
+                || entry.minLevel() == null || entry.minLevel() < 1
+                || entry.channelSkus() == null || entry.channelSkus().isEmpty()) {
+            throw new IllegalStateException("商业化目录商品配置无效：" + entry.productId());
+        }
+
+        var channels = new LinkedHashMap<String, String>();
+        for (var channel : entry.channelSkus()) {
+            if (channel == null || channel.channelScope() == null || !SCOPE.matcher(channel.channelScope()).matches()
+                    || channel.channelSku() == null || channel.channelSku().isBlank() || channel.channelSku().length() > 128
+                    || channels.putIfAbsent(channel.channelScope(), channel.channelSku()) != null) {
+                throw new IllegalStateException("商业化目录商品渠道配置无效：" + entry.productId());
+            }
+        }
+        return new Product(entry.productId(), entry.category(), entry.currency(), entry.priceMinor(),
+                entry.baseDiamonds(), entry.firstBonusDiamonds(), entry.rechargeCredit(), entry.minLevel(),
+                Map.copyOf(channels));
+    }
+
+    private static boolean inRange(Long value, long minimum, long maximum) {
+        return value != null && value >= minimum && value <= maximum;
+    }
+
+    private static boolean isCurrency(String currency) {
+        if (currency == null) {
+            return false;
+        }
+        try {
+            return Currency.getInstance(currency).getDefaultFractionDigits() >= 0;
+        } catch (IllegalArgumentException error) {
+            return false;
+        }
+    }
+}

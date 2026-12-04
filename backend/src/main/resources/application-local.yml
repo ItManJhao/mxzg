@@ -29,5 +29,8 @@ mxzg:
     idle-claim-enabled: ${MXZG_MAIN_CHAPTER_IDLE_CLAIM_ENABLED:true}
   gm:
     enabled: ${MXZG_GM_ENABLED:true}
+  commerce:
+    sandbox:
+      enabled: ${MXZG_COMMERCE_SANDBOX_ENABLED:true}
   websocket:
     enabled: true

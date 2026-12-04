@@ -79,7 +79,9 @@ public final class GameProtocolCodec {
         "rankingListRequest", "rankingLikeRequest", "rankingOverview", "rankingDetail", "rankingLikeReceipt",
         "mailCommand", "mailboxState", "mailboxReceipt", "friendSearchRequest", "friendChangeRequest", "friendState",
         "friendSearchResult", "friendChangeResult", "chatHistoryRequest", "chatSendRequest", "chatReadRequest",
-        "chatHistory", "chatSendResult", "chatOverview");
+        "chatHistory", "chatSendResult", "chatOverview",
+        "commerceCatalog", "commerceOrderCreateRequest", "commerceOrderCreated", "commerceSandboxConfirmRequest",
+        "commerceSandboxConfirmed", "commerceOrderSyncRequest", "commerceOrdersSynced", "commerceOrderFulfilled");
     /** 工具类不持有实例状态。 */
     private GameProtocolCodec() {}
 
@@ -126,6 +128,10 @@ public final class GameProtocolCodec {
             return switch (name) {
                 case "session.authenticate" -> "authenticate";
                 case "session.login" -> "login";
+                case "commerce.catalog" -> "empty";
+                case "commerce.order.create" -> "commerceOrderCreateRequest";
+                case "commerce.sandbox.confirm" -> "commerceSandboxConfirmRequest";
+                case "commerce.order.sync" -> "commerceOrderSyncRequest";
                 case "gm.grant" -> "gmGrant";
                 case "gm.mail.template" -> "gmTemplateMailRequest";
                 case "gm.level.set" -> "gmSetRoleLevel";
@@ -236,12 +242,17 @@ public final class GameProtocolCodec {
         if (kind.equals("event") && name.equals("state.changed")) return "snapshot";
         if (kind.equals("event") && name.equals("session.kicked")) return "kicked";
         if (kind.equals("event") && name.equals("reward.granted")) return "rewardNotice";
+        if (kind.equals("event") && name.equals("commerce.order.fulfilled")) return "commerceOrderFulfilled";
         if (kind.equals("event") && name.equals("guild.updated")) return "empty";
         if (kind.equals("event") && name.equals("quest.changed")) return "questChanged";
         if (kind.equals("event")
                 && (name.equals("mail.changed") || name.equals("friend.changed") || name.equals("chat.changed"))) return "empty";
         if (kind.equals("response")) return switch (name) {
             case "session.login", "session.authenticate" -> "accepted"; case "servers.list" -> "servers";
+            case "commerce.catalog" -> "commerceCatalog";
+            case "commerce.order.create" -> "commerceOrderCreated";
+            case "commerce.sandbox.confirm" -> "commerceSandboxConfirmed";
+            case "commerce.order.sync" -> "commerceOrdersSynced";
             case "chapter.idle.claim" -> "chapterIdleClaimReceipt";
             case "chapter.idle.claim.status" -> "chapterIdleClaimStatus";
             case "chapter.quick-battle.info" -> "chapterQuickBattleState";

@@ -4,7 +4,7 @@
 import {strict as assert} from "node:assert";
 import {createRequire} from "node:module";
 import {runInNewContext} from "node:vm";
-import {readFileSync, readdirSync} from "node:fs";
+import {readFileSync, readdirSync, writeFileSync} from "node:fs";
 import {join} from "node:path";
 import { MainSocketOptionsUtils } from "../assets/scripts/game/app/MainSocketOptionsUtils";
 import { GameProtocolCodecUtils, GAME_FRAME_LIMIT, type GameFrame } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
@@ -983,6 +983,67 @@ function checkResponseIdentity(frame: GameFrame, roleId: string, wrongBodies: re
     }
 }
 
+/** 核对充值请求、持久回执、整数边界及当前角色归属，可选与 Java 交换二进制帧。 */
+function checkCommerceWire(): void {
+    const id = "ed38e48a-bb70-4a35-b079-4133430efe97";
+    const request = { version: 1, kind: "request", id } as const;
+    const response = { version: 1, kind: "response", id, ok: true } as const;
+    const orderId = "b664cc5a-a05d-4943-a371-803e44cf4731";
+    const roleId = "commerce-protocol-role";
+    const sandboxToken = "test-sandbox-credential";
+    const catalogVersion = "catalog-1";
+    const quote = { productId: "recharge_gem_1", category: "RECHARGE_DIAMOND", currency: "CNY",
+        priceMinor: 600, baseDiamonds: 60, firstBonusDiamonds: 60, rechargeCredit: 600 };
+    const pending = { ...quote, orderId, catalogVersion, channelScope: "SANDBOX", channelSku: "cny-600",
+        status: "PENDING", createdAt: 1796054400 };
+    const order = { ...pending, status: "FULFILLED", paidAt: 1796054401, fulfilledAt: 1796054402 };
+    const receipt = { orderId, receiptId: "receipt-1", roleId, serverId: "local-1", productId: quote.productId,
+        actualBaseDiamonds: 60, actualBonusDiamonds: 60, rechargeCredit: 600,
+        totalRecharge: Number.MAX_SAFE_INTEGER, assetRevision: 2 };
+    const create = { ...request, name: Protocol.COMMERCE_ORDER_CREATE,
+        body: { productId: quote.productId, catalogVersion, requestId: "bdd4ee3f-95b4-477c-9db6-9e72215e9d88" } };
+    const created = { ...response, name: create.name, body: { order: pending, sandboxToken } };
+    const confirmed = { ...response, name: Protocol.COMMERCE_SANDBOX_CONFIRM, body: { order, receipt } };
+    const synced = { ...response, name: Protocol.COMMERCE_ORDER_SYNC,
+        body: { orders: [order], receipts: [receipt], nextCursor: "next-page", totalRecharge: receipt.totalRecharge } };
+    const event = { version: 1, kind: "event", name: Protocol.COMMERCE_ORDER_FULFILLED, body: receipt } as const;
+    roundTrip({ ...request, name: Protocol.COMMERCE_CATALOG, body: {} });
+    roundTrip({ ...response, name: Protocol.COMMERCE_CATALOG, body: { catalogVersion,
+        products: [{ ...quote, firstBonusAvailable: true, minLevel: 1 }], totalRecharge: 0, sandboxEnabled: false } });
+    roundTrip(create);
+    roundTrip(created);
+    roundTrip({ ...created, body: { order: pending } });
+    assert(!GameProtocolLogUtils.formatServerFrame(created).includes(sandboxToken));
+    roundTrip({ ...request, name: confirmed.name, body: { orderId, sandboxToken, outcome: "SUCCESS" } });
+    roundTrip(confirmed);
+    roundTrip({ ...confirmed, body: { order: { ...pending, status: "CANCELLED" } } });
+    roundTrip({ ...request, name: synced.name, body: {} });
+    roundTrip({ ...request, name: synced.name, body: { orderId } });
+    roundTrip({ ...request, name: synced.name, body: { limit: 20, cursor: "next-page" } });
+    roundTrip(synced);
+    roundTrip({ ...synced, body: { orders: [], receipts: [], totalRecharge: 0 } });
+    roundTrip(event);
+    assert.equal(MainSocketOptionsUtils.validatePush(event, roleId), true);
+    assert.throws(() => MainSocketOptionsUtils.validatePush(event, "other-role"));
+    checkResponseIdentity(confirmed, roleId, [{ order, receipt: { ...receipt, roleId: "other-role" } }]);
+    checkResponseIdentity(synced, roleId, [{ ...synced.body, receipts: [receipt, { ...receipt, roleId: "other-role" }] }]);
+    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...event,
+        body: { ...receipt, totalRecharge: Number.MAX_SAFE_INTEGER + 1 } }));
+    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...request, name: event.name, body: {} }));
+    const tsFixture = process.argv.find(arg => arg.startsWith("--commerce-create-ts="));
+    if (tsFixture) {
+        writeFileSync(tsFixture.slice("--commerce-create-ts=".length),
+            new Uint8Array(GameProtocolCodecUtils.encodeGameFrame(create)));
+    }
+    const javaFixture = process.argv.find(arg => arg.startsWith("--commerce-fulfilled-java="));
+    if (javaFixture) {
+        const bytes = readFileSync(javaFixture.slice("--commerce-fulfilled-java=".length));
+        assert.deepEqual(GameProtocolCodecUtils.decodeGameFrame(bytes), event);
+        console.log("PASS Java → TS commerce fulfillment push");
+    }
+    console.log("PASS commerce wire contracts, safe integers, and receipt ownership");
+}
+
 /** 复验酒馆四个消息的二进制载荷与领奖归属。 */
 function checkTavernDispatchWire(): void {
     const id = "d2775714-1086-4271-aa41-2178d5b2e14e";
@@ -1699,4 +1760,5 @@ checkGoddessWire();
 checkGuildDungeonGuardReplays();
 checkWorldBossWire();
 checkDreamlandFormationPowerWire();
+checkCommerceWire();
 main();

@@ -1375,6 +1375,23 @@ class GameSocketTest {
         } finally { if (process.isAlive()) process.destroyForcibly(); }
     }
 
+    /** 隔离数据库中用生产 TS 编解码器验证充值、推送与重新认证后的幂等回放。 */
+    @Test void typescriptCommerceRoundTrip() throws Exception {
+        var script = java.nio.file.Path.of("..", "client", "tools", "run-commerce-socket-live.cjs").toAbsolutePath().normalize();
+        var process = new ProcessBuilder("node", script.toString(), "isolated", Integer.toString(port), RUN_ID)
+            .redirectErrorStream(true).start();
+        try {
+            assertTrue(process.waitFor(40, TimeUnit.SECONDS), "充值客户端联调进程超时");
+            String output = new String(process.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            assertEquals(0, process.exitValue(), output);
+            assertTrue(output.contains("persisted-replay"), output);
+        } finally {
+            if (process.isAlive()) {
+                process.destroyForcibly();
+            }
+        }
+    }
+
     /** 真实 TS 客户端通过 V99 读取两类邮件，确认语言同步、附件到账与重登幂等。 */
     @Test void v2InternationalizationTypescriptRoundTrip() throws Exception {
         String account = "i18n_" + UUID.randomUUID().toString().substring(0, 8);
