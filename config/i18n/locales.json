@@ -7,6 +7,7 @@
   "fullOnlyAppPrefixes": [
     "common.",
     "commonUi.",
+    "commerce.",
     "showcase.",
     "account.",
     "bag.",
@@ -55,6 +56,7 @@
     "features/blessingpool",
     "features/chat",
     "features/city",
+    "features/commerce",
     "features/common",
     "features/dreamland",
     "features/dungeon",

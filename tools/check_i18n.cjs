@@ -148,7 +148,7 @@ function main() {
         const full = JSON.parse(Buffer.from(archive['messages.json']).toString('utf8')).rows;
         const boot = JSON.parse(fs.readFileSync(path.join(bundle.directory, path.basename(spec.boot.path) + '.json'), 'utf8'));
         assert(boot.rows.some(row => row.key === 'boot.cityEffects'), '主城特效进度须在启动包内');
-        for (const key of ['common.countdown.days', 'commonUi.free', 'showcase.title']) {
+        for (const key of ['common.countdown.days', 'commonUi.free', 'showcase.title', 'commerce.title']) {
             assert(full.some(row => row.key === key) && !boot.rows.some(row => row.key === key),
                 '登录后组件文案只在完整语言包：' + key);
         }

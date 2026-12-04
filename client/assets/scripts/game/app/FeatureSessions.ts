@@ -11,6 +11,7 @@ import { ArenaController } from "../../features/arena/ArenaController";
 import { MainChapterSession } from "../../features/battle/MainChapterSession";
 import { BlackMarketController } from "../../features/blackmarket/BlackMarketController";
 import { ChatController } from "../../features/chat/ChatController";
+import { CommerceController } from "../../features/commerce/CommerceController";
 import { DreamlandController } from "../../features/dreamland/DreamlandController";
 import { DailyDungeonController } from "../../features/dungeon/DailyDungeonController";
 import { FriendController } from "../../features/friend/FriendController";
@@ -70,6 +71,7 @@ export class FeatureSessions {
             start(HeroArtifactController.instance, operations, model),
             start(MarketController.instance, operations, model),
             start(BlackMarketController.instance, operations, model),
+            start(CommerceController.instance, operations),
             start(AltarController.instance, operations, model, restore, readRevision),
             start(BlessingPoolController.instance, operations, model, restore, readRevision),
             start(SmithController.instance, operations, readRevision),

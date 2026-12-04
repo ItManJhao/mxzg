@@ -140,6 +140,7 @@ export class AccountComposition {
         acceptGuildUpdate: ((frame: GameFrame) => void) | null = null,
         acceptQuestChange: ((frame: GameFrame) => void) | null = null,
         acceptSocialChange: ((frame: GameFrame) => void) | null = null,
+        acceptCommerceFulfillment: ((frame: GameFrame) => void) | null = null,
     ): () => void {
         const {model, socket, controller} = account;
         let disconnected = false;
@@ -150,6 +151,9 @@ export class AccountComposition {
                 case Protocol.REWARD_GRANTED:
                     // 奖励允许早于快照到达，由奖励模块等待资产版本提交。
                     acceptReward(frame);
+                    break;
+                case Protocol.COMMERCE_ORDER_FULFILLED:
+                    acceptCommerceFulfillment?.(frame);
                     break;
                 case Protocol.GUILD_UPDATED:
                     acceptGuildUpdate?.(frame);

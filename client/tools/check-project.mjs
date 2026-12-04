@@ -58,6 +58,7 @@ const suites = [
   ["dungeon-reminder", "ts", "client/tools/dungeon-reminder-check.ts"],
   ["dreamland-support", "ts", "client/tools/dreamland-support-check.ts"],
   ["game-protocol", "ts", "client/tools/game-protocol-check.ts"],
+  ["commerce", "ts", "client/tools/commerce-check.ts"],
   ["black-market-controller", "ts", "client/tools/black-market-controller-check.ts"],
   ["altar", "ts", "client/tools/altar-check.ts"],
   ["goddess-ui", "ts", "client/tools/goddess-ui-check.ts"],

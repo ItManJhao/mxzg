@@ -23,6 +23,7 @@ import "../../features/hero/ui/HeroListView";
 import "../../features/hero/ui/HeroSkillView";
 import "../../features/market/ui/MarketView";
 import "../../features/blackmarket/ui/BlackMarketView";
+import { RechargeShopView } from "../../features/commerce/ui/RechargeShopView";
 import "../../features/altar/ui/AltarView";
 import "../../features/blessingpool/ui/BlessingPoolView";
 import "../../features/tavern/ui/TavernDispatchView";
@@ -150,6 +151,12 @@ export class ApplicationPages {
                     return new HomePageBinding(model, home, {
                         tabs: HomeFeatureNavigation.tabs,
                         open: id => {
+                            if (id === "recharge-shop") {
+                                if (context.inHome() && !model.snapshot.busy && (model.snapshot.role?.level ?? 0) >= 1) {
+                                    void ui.open(RechargeShopView, { account: model }).catch(() => {});
+                                }
+                                return true;
+                            }
                             if (id !== "role-profile") {
                                 return this.features.open(id);
                             }

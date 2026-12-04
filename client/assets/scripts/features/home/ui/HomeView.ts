@@ -185,10 +185,13 @@ export class HomeView extends BaseView implements IHomeView {
             this.extraUnbind.push(UIButton.bind(avatar, openProfile));
             const shell = chromeNode.getComponent(CityChromeShell);
             if (shell?.monthCard) shell.monthCard.active = false;
-            for (const button of [shell?.btnAddGold, shell?.btnAddGem]) {
-                if (!button) continue;
-                const open = () => this.actions?.openFeature("currency");
-                this.extraUnbind.push(UIButton.bind(button, open));
+            if (shell?.btnAddGold) {
+                this.extraUnbind.push(UIButton.bind(shell.btnAddGold, () => this.actions?.openFeature("currency")));
+            }
+            if (shell?.btnAddGem) {
+                this.extraUnbind.push(UIButton.bind(shell.btnAddGem, () => {
+                    this.actions?.openFeature(this.showHeroExperience ? "currency" : "recharge-shop");
+                }));
             }
             this.paintRole();
             await Promise.all([this.city.whenReady(), this.chrome.whenReady()]);

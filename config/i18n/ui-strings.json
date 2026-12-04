@@ -12376,5 +12376,81 @@
   "socket.failure.COMMERCE_ASSET_OVERFLOW": {
     "zh-Hans": "资产暂不能入账，请稍后查询订单状态",
     "ja": "現在、購入内容を反映できません。しばらくしてから注文状況をご確認ください"
+  },
+  "commerce.title": {
+    "zh-Hans": "充值商城",
+    "ja": "ダイヤ購入"
+  },
+  "commerce.progress": {
+    "zh-Hans": "累计充值 [1] / 下一档目标 [2]",
+    "ja": "累計購入額 [1] / 次のランクまでの目標 [2]"
+  },
+  "commerce.progressMax": {
+    "zh-Hans": "累计充值 [1] · 已达最高档",
+    "ja": "累計購入額 [1]・最高ランク到達"
+  },
+  "commerce.diamonds": {
+    "zh-Hans": "[1] 钻石",
+    "ja": "[1] ダイヤ"
+  },
+  "commerce.firstBonus": {
+    "zh-Hans": "首充双倍 +[1]",
+    "ja": "初回2倍 +[1]"
+  },
+  "commerce.sandboxTitle": {
+    "zh-Hans": "开发沙盒测试",
+    "ja": "開発サンドボックス"
+  },
+  "commerce.sandboxPrice": {
+    "zh-Hans": "订单金额 [1]",
+    "ja": "注文金額 [1]"
+  },
+  "commerce.sandboxOrder": {
+    "zh-Hans": "订单号 [1]",
+    "ja": "注文番号 [1]"
+  },
+  "commerce.sandboxSuccess": {
+    "zh-Hans": "模拟支付成功",
+    "ja": "支払い成功を再現"
+  },
+  "commerce.sandboxFailure": {
+    "zh-Hans": "模拟支付失败",
+    "ja": "支払い失敗を再現"
+  },
+  "commerce.sandboxCancel": {
+    "zh-Hans": "模拟取消",
+    "ja": "キャンセルを再現"
+  },
+  "commerce.feedback.channelUnavailable": {
+    "zh-Hans": "线上支付渠道暂未开放",
+    "ja": "オンライン決済は準備中です"
+  },
+  "commerce.feedback.paidPending": {
+    "zh-Hans": "订单已支付，正在发货中，请稍候重新打开同步",
+    "ja": "お支払い済みです。アイテムを反映中です。しばらくしてから再度ご確認ください"
+  },
+  "commerce.feedback.paid": {
+    "zh-Hans": "充值到账：[1] 钻石",
+    "ja": "ダイヤ獲得：[1]"
+  },
+  "commerce.feedback.paidWithBonus": {
+    "zh-Hans": "充值到账：[1] + [2] 钻石",
+    "ja": "ダイヤ獲得：[1] + [2]"
+  },
+  "commerce.feedback.failed": {
+    "zh-Hans": "模拟支付失败，未扣款",
+    "ja": "支払いに失敗しました（シミュレーション）"
+  },
+  "commerce.feedback.cancelled": {
+    "zh-Hans": "已取消模拟支付",
+    "ja": "支払いをキャンセルしました（シミュレーション）"
+  },
+  "commerce.feedback.requestFailed": {
+    "zh-Hans": "请求未完成，请稍后重试",
+    "ja": "処理を完了できませんでした。しばらくしてから再度お試しください"
+  },
+  "commerce.feedback.openFailed": {
+    "zh-Hans": "充值商城未打开",
+    "ja": "ダイヤ購入画面を開けませんでした"
   }
 }

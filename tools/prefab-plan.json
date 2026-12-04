@@ -79,6 +79,18 @@
       ]
     },
     {
+      "directory": "bundles/module/commerce/prefabs",
+      "phases": [
+        "当前已实现"
+      ],
+      "reason": "充值商城、商品网格格子与开发沙盒确认",
+      "names": [
+        "CommerceSandboxView",
+        "RechargeProductCell",
+        "RechargeShopView"
+      ]
+    },
+    {
       "directory": "bundles/module/common/prefabs",
       "phases": [
         "当前已实现"

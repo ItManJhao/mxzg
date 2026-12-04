@@ -1,0 +1,14 @@
+{
+  "ver": "1.2.0",
+  "importer": "directory",
+  "imported": true,
+  "uuid": "bfc6e11e-ab4e-45a2-a973-91759d200f3a",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "isBundle": true,
+    "bundleName": "commerce",
+    "priority": 2,
+    "bundleConfigID": "remote-assets"
+  }
+}

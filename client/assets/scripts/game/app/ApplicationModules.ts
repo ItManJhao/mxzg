@@ -27,6 +27,7 @@ import { GuildWorldBossController } from "../../features/guild/GuildWorldBossCon
 import { GuildWarController } from "../../features/guild/GuildWarController";
 import { FriendController } from "../../features/friend/FriendController";
 import { ChatController } from "../../features/chat/ChatController";
+import { CommerceController } from "../../features/commerce/CommerceController";
 import { MailController } from "../../features/mail/MailController";
 import { FormationController } from "../../features/hero/FormationController";
 import { HeroRosterController } from "../../features/hero/HeroRosterController";
@@ -66,6 +67,8 @@ export class ApplicationModules {
     private readonly sessions: FeatureSessions;
     /** 模块卸载时先结束连接回调，再释放状态订阅。 */
     private readonly unbind: () => void;
+    private homeReady = false;
+    private commerceSyncPending = false;
 
     /**
      * 建立模块依赖，在账号恢复前绑定统一状态和通知。账号变化先关闭原角色页面，
@@ -108,6 +111,7 @@ export class ApplicationModules {
                 this.rewards.resetSession();
                 this.redDots.resetSession();
                 this.questCompletion.resetSession();
+                this.commerceSyncPending = false;
             },
             this.sessions.chapter.controller, [this.sessions], [VipController.instance, GoddessController.instance],
         );
@@ -119,6 +123,7 @@ export class ApplicationModules {
             frame => this.acceptGuildUpdate(frame),
             frame => ProtocolRouter.instance.dispatch(QuestController.instance, frame),
             frame => this.acceptSocialChange(frame),
+            frame => ProtocolRouter.instance.dispatch(CommerceController.instance, frame),
         );
     }
 
@@ -183,6 +188,10 @@ export class ApplicationModules {
         if (!accepted) {
             return;
         }
+        if (authenticated || frame.name === Protocol.SESSION_LOGIN) {
+            this.commerceSyncPending = true;
+            this.syncCommerce();
+        }
         this.rewards.controller.observeRevision(this.assets.acceptedRevision);
         AltarController.instance.observeAssets(this.assets.acceptedRevision);
         BlessingPoolController.instance.observeAssets(this.assets.acceptedRevision);
@@ -225,6 +234,8 @@ export class ApplicationModules {
 
     /** 主城及游戏配置就绪后开放反馈、红点和聊天预读。 */
     public setHomeReady(ready: boolean): void {
+        this.homeReady = ready;
+        this.syncCommerce();
         this.rewards.setReady(ready);
         this.redDots.setReady(ready);
         BlessingPoolController.instance.setHomeReady(ready);
@@ -236,6 +247,14 @@ export class ApplicationModules {
         MailController.instance.setHomeReady(ready);
         ChatController.instance.setHomeReady(ready);
         this.questCompletion.setReady(ready);
+    }
+
+    /** 首次补单等完整语种与主城提示就绪，重连在提交鉴权快照后补单。 */
+    private syncCommerce(): void {
+        if (this.homeReady && this.commerceSyncPending) {
+            this.commerceSyncPending = false;
+            CommerceController.instance.sync(this.assets.acceptedRevision);
+        }
     }
 
     /** 使用当前配置和真实角色等级决定是否预读排行榜红点。 */
