@@ -2,12 +2,14 @@
  * 圣殿挑战记录单元，使用冻结的玩家名称、进化次数、时间与上阵英雄。
  * 绑定由 SuperContent 驱动，回收时解除当前行的回放操作。
  */
+import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { _decorator, Button, Component, Label, Node } from "cc";
+import { UIButton } from "../../../kernel/framework/ui/UIButton";
 import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
 import type { RainbowHistoryEntry } from "../../../game/protocol/Protocol";
 import { HeroIconCellView } from "../../hero/ui/HeroIconCellView";
 import { HeroCatalog } from "../../hero/utils/HeroCatalog";
-import { RainbowPresentationUtils } from "../utils/RainbowPresentationUtils";
 
 const { ccclass, property } = _decorator;
 
@@ -35,11 +37,11 @@ export class RainbowHistoryCell extends Component {
             throw new Error("彩虹圣殿挑战记录单元绑定不完整");
         }
         this.detach?.();
-        this.detach = RainbowPresentationUtils.bindButton(this.replayButton, replay);
-        this.attacker.string = "挑战者：" + record.name;
+        this.detach = UIButton.bind(this.replayButton.node, replay);
+        this.attacker.string = GlobalI18n.instance.t("rainbow.attacker", record.name);
         this.timestamp.string = this.serverDate(record.foughtAt);
-        this.power.string = "战力 " + record.power;
-        this.evolution.string = "进化 " + record.evolution + " 次";
+        this.power.string = GlobalI18n.instance.t("rainbow.power", LocalizedNumberUtils.formatCompact(record.power));
+        this.evolution.string = GlobalI18n.instance.t("rainbow.evolution", record.evolution);
         this.heroSlots.forEach((node, index) => {
             const hero = record.heroes[index];
             node.active = !!hero;

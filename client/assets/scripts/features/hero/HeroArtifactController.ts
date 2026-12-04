@@ -2,6 +2,7 @@
  * 圣器界面唯一的交易协议入口。
  * 回执释放在途操作，背包与佩戴只由同步后的角色快照刷新。
  */
+import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import type { HeroArtifactAction, HeroArtifactRequest } from "./data/HeroControllerData";
 import { BaseController } from "../../kernel/framework/BaseController";
 import { GlobalUI } from "../../kernel/framework/ui/GlobalUI";
@@ -26,8 +27,8 @@ export class HeroArtifactController extends BaseController {
     public static readonly instance = new HeroArtifactController();
     /** 失败反馈使用前端可读统一提示。 */
     private static readonly feedback: Readonly<Record<HeroArtifactAction, string>> = {
-        ACTIVATE: "圣器槽已激活", EQUIP: "已佩戴圣器", UNEQUIP: "已卸下圣器",
-        UPGRADE: "圣器升星成功", TRANSFORM: "圣器转换成功",
+        ACTIVATE: "heroGrowth.artifact.activated", EQUIP: "heroGrowth.artifact.equipped", UNEQUIP: "heroGrowth.artifact.removed",
+        UPGRADE: "heroGrowth.artifact.upgraded", TRANSFORM: "heroGrowth.artifact.converted",
     };
 
     /** 当前统一认证通道，模块退出后清除。 */
@@ -101,13 +102,13 @@ export class HeroArtifactController extends BaseController {
     /** 交易真实成功后交付操作结果文案。 */
     private onChanged(receipt: HeroArtifactReceipt): void {
         this.setWaiting(false);
-        GlobalUI.instance.toast(HeroArtifactController.feedback[receipt.action]);
+        GlobalUI.instance.toast(GlobalI18n.instance.t(HeroArtifactController.feedback[receipt.action]));
     }
 
     /** 失败释放重复点击保护，保留服务端反馈，不预写资产状态。 */
     private onFailure(error: unknown): void {
         this.setWaiting(false);
-        GlobalUI.instance.toast(error instanceof Error ? error.message : "圣器操作失败");
+        GlobalUI.instance.toast(error instanceof Error ? error.message : GlobalI18n.instance.t("heroGrowth.artifact.failed"));
     }
 
     /** 向当前界面广播操作等待状态。 */

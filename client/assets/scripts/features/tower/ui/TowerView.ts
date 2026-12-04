@@ -1,4 +1,6 @@
 /** 幻境之塔入口：楼层时间轴、奖励预览和出阵由塔状态驱动，战斗结果使用通用播放。 */
+import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { TowerFloorData, TowerReward, TowerState } from "../data/TowerModelData";
 import type { TowerFloorStatus } from "../data/TowerViewData";
 import { _decorator, AudioSource, Button, Label, Node, UITransform, Vec2 } from "cc";
@@ -10,10 +12,10 @@ import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
-import { GlobalUiUtils } from "../../../kernel/framework/ui/GlobalUiUtils";
 import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
+import { RewardStrip } from "../../common/ui/RewardStrip";
 import { SettledBattlePlayback } from "../../battle/ui/SettledBattlePlayback";
 import { ConfirmView } from "../../common/ui/ConfirmView";
 import { RulesView } from "../../common/ui/RulesView";
@@ -74,6 +76,9 @@ export class TowerView extends BaseView {
     @property([Node]) private rewardIcons: Node[] = [];
     /** 奖励预览格的实际配置数量。 */
     @property([Label]) private rewardQuantities: Label[] = [];
+    /** 楼层首通和里程碑的固定奖励区各自保持现有布局。 */
+    @property(RewardStrip) private floorRewards!: RewardStrip;
+    @property(RewardStrip) private milestoneRewards!: RewardStrip;
     /** 独立塔阵容入口。 */
     @property(Button) private formationButton: Button | null = null;
     /** 当前可挑战层及其余层共用列表。 */
@@ -98,7 +103,7 @@ export class TowerView extends BaseView {
             throw new Error("幻境之塔预制体绑定不完整");
         }
         this.floors.validateBindings();
-        this.playback = new SettledBattlePlayback(this, this.battleHost, "幻境之塔", () => this.finishBattle());
+        this.playback = new SettledBattlePlayback(this, this.battleHost, GlobalI18n.instance.t("tower.title"), () => this.finishBattle());
         this.onClick(this.backButton, () => this.close());
         this.onClick(this.rulesButton, () => this.showRules());
         this.onClick(this.refreshButton, () => TowerController.instance.refreshVisible());
@@ -161,10 +166,10 @@ export class TowerView extends BaseView {
         this.milestoneButton!.interactable = !!state && !controller.busy;
         const claimableCount = (state?.milestones ?? [])
             .filter(row => !row.claimed && row.floor <= (state?.highestCleared ?? 0)).length;
-        this.milestoneLabel!.string = claimableCount ? `层数奖励 (${claimableCount})` : "层数奖励";
+        this.milestoneLabel!.string = claimableCount ? GlobalI18n.instance.t("tower.rewardsCount", claimableCount) : GlobalI18n.instance.t("tower.rewards");
         this.progressLabel!.string = state
-            ? `最高通关 ${state.highestCleared} / ${state.maxFloor}\n今日扫荡 ${state.sweeps} / ${state.sweepLimit}`
-            : controller.busy ? "正在读取幻境进度" : "请刷新幻境进度";
+            ? GlobalI18n.instance.t("tower.progress", state.highestCleared, state.maxFloor, state.sweeps, state.sweepLimit)
+            : controller.busy ? GlobalI18n.instance.t("tower.progressLoading") : GlobalI18n.instance.t("tower.progressRetry");
         this.drawEnergy(state);
         const current = state ? Math.min(state.highestCleared + 1, state.maxFloor) : 0;
         const sorted = [...(state?.floors ?? [])].sort((a, b) => b.floor - a.floor);
@@ -216,19 +221,22 @@ export class TowerView extends BaseView {
         const rewards = (sweeping ? floor?.sweepRewards : floor?.firstRewards) ?? [];
         const milestone = state?.milestones.find(row => !row.claimed);
         this.floorRewardsTitle!.string = floor
-            ? `第 ${floor.floor} 层${sweeping ? "扫荡奖励" : "挑战奖励"}` : "挑战奖励";
+            ? GlobalI18n.instance.t(sweeping ? "tower.sweepFloorRewards" : "tower.challengeFloorRewards", floor.floor) : GlobalI18n.instance.t("tower.challengeRewards");
         this.milestoneTitle!.string = milestone
-            ? `通关第 ${milestone.floor} 层` : state?.milestones.length ? "里程碑奖励已领完" : "通关奖励";
+            ? GlobalI18n.instance.t("tower.milestoneFloor", milestone.floor) : state?.milestones.length ? GlobalI18n.instance.t("tower.milestonesDone") : GlobalI18n.instance.t("tower.milestones");
         this.visibleRewards = [rewards[0], rewards[1], rewards[2], milestone?.rewards[0], milestone?.rewards[1]];
-        this.rewardButtons.forEach((button, index) => {
-            const reward = this.visibleRewards[index];
-            const face = reward ? BagItemCatalog.face(reward.itemId, reward.quantity) : null;
-            button.node.active = !!face;
-            GlobalRes.setSprite(this.rewardFrames[index], face?.frame ?? null);
-            GlobalRes.setSprite(this.rewardIcons[index], face ? [face.icon, face.fallback] : null);
-            this.rewardQuantities[index].string = reward ? GlobalUiUtils.formatAmount(reward.quantity) : "";
-        });
+        this.floorRewards.configure(rewards, undefined, this.paintReward);
+        this.milestoneRewards.configure(milestone?.rewards ?? [], undefined, this.paintReward);
     }
+
+    /** 按固定槽位置绘制品质框、图标和本地化数量。 */
+    private readonly paintReward = (node: Node, reward: TowerReward | null): void => {
+        const index = this.rewardButtons.findIndex(button => button.node === node);
+        const face = reward ? BagItemCatalog.face(reward.itemId, reward.quantity) : null;
+        GlobalRes.setSprite(this.rewardFrames[index], face?.frame ?? null);
+        GlobalRes.setSprite(this.rewardIcons[index], face ? [face.icon, face.fallback] : null);
+        this.rewardQuantities[index].string = reward ? LocalizedNumberUtils.formatCompact(reward.quantity) : "";
+    };
 
     /** 预览只读取本层静态奖励的物品信息。 */
     private inspectReward(index: number): void {
@@ -271,13 +279,14 @@ export class TowerView extends BaseView {
     /** 显示最近一次服务端确认的钥匙和下一把自然恢复的剩余时间。 */
     private drawEnergy(state: TowerState | null): void {
         if (!state) {
-            this.energyLabel!.string = "幻境钥匙 —";
+            this.energyLabel!.string = GlobalI18n.instance.t("tower.keyNone");
             return;
         }
         const now = GlobalClock.instance.nowSeconds();
         const left = state.nextEnergyAtSeconds > 0 && now !== null ? Math.max(0, state.nextEnergyAtSeconds - now) : null;
-        const countdown = left === null ? "" : `　${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")} 恢复`;
-        this.energyLabel!.string = `幻境钥匙 ${state.energy}/${state.maxEnergy}${countdown}`;
+        this.energyLabel!.string = left === null
+            ? GlobalI18n.instance.t("tower.keys", state.energy, state.maxEnergy)
+            : GlobalI18n.instance.t("tower.keysRecharge", state.energy, state.maxEnergy, `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`);
     }
 
     /** 在独立详情窗查看守军与奖励，当前可挑战层才能前往出阵。 */
@@ -300,14 +309,15 @@ export class TowerView extends BaseView {
             return;
         }
         const minutes = state.rechargeSeconds / 60;
-        const interval = Number.isInteger(minutes) ? `${minutes} 分钟` : `${state.rechargeSeconds} 秒`;
         const message = [
-            "1. 首次通关每层时获得挑战奖励。达到对应楼层后可领取里程碑奖励。",
-            "2. 挑战至少需要 1 把幻境钥匙。挑战失败扣除 1 把，挑战成功保留钥匙。",
-            `3. 每 ${interval} 恢复 1 把钥匙，上限 ${state.maxEnergy} 把。`,
-            `4. 可扫荡当前最高已通关层，每日最多 ${state.sweepLimit} 次。`,
+            GlobalI18n.instance.t("tower.ruleFirst"),
+            GlobalI18n.instance.t("tower.ruleKey"),
+            Number.isInteger(minutes)
+                ? GlobalI18n.instance.t("tower.ruleRechargeMinutes", minutes, state.maxEnergy)
+                : GlobalI18n.instance.t("tower.ruleRechargeSeconds", state.rechargeSeconds, state.maxEnergy),
+            GlobalI18n.instance.t("tower.ruleSweep", state.sweepLimit),
         ].join("\n");
-        void GlobalUI.instance.openChild(this, RulesView, { title: "幻境之塔", message })
+        void GlobalUI.instance.openChild(this, RulesView, { title: GlobalI18n.instance.t("tower.title"), message })
             .catch(() => { /* 由页面管理器反馈加载异常。 */ });
     }
 
@@ -329,7 +339,7 @@ export class TowerView extends BaseView {
             };
         };
         void GlobalUI.instance.openChild(this, FormationView, {
-            title: "幻境之塔出阵",
+            title: GlobalI18n.instance.t("tower.formation"),
             formation: { read: source, save: (draft, done) => controller.saveFormation(draft, done) },
             complete: confirmed => {
                 if (confirmed && floor !== undefined && this.playback) {
@@ -342,13 +352,14 @@ export class TowerView extends BaseView {
     /** 明示扫荡的最高通关层和服务端报价，确认后带原报价提交。 */
     private confirmSweep(state: TowerState): void {
         if (state.sweeps >= state.sweepLimit) {
-            GlobalUI.instance.toast("今日扫荡次数已用完");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("tower.sweepLimit"));
             return;
         }
         const quote = state.nextSweepCostDiamonds;
         void GlobalUI.instance.openChild(this, ConfirmView, {
-            title: "幻境扫荡",
-            message: `${quote > 0 ? `消耗 ${quote} 钻石` : "使用一次免费次数"}扫荡第 ${state.highestCleared} 层？`,
+            title: GlobalI18n.instance.t("tower.sweepTitle"),
+            message: quote > 0 ? GlobalI18n.instance.t("tower.sweepConfirm", LocalizedNumberUtils.formatCompact(quote), state.highestCleared)
+                : GlobalI18n.instance.t("tower.sweepFree", state.highestCleared),
             onConfirm: () => TowerController.instance.sweep(state.highestCleared, quote),
         }).catch(() => { /* 由页面管理器反馈加载异常。 */ });
     }

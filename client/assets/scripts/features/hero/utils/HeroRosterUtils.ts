@@ -1,4 +1,5 @@
 /** 英雄名册展示工具：把唯一Model和静态配置投影为列表，不查询服务器、不修改英雄数据。 */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { HeroRosterState } from "../data/HeroModelData";
 import type { HeroCellModelData, HeroListModelData } from "../data/HeroViewData";
 import { GlobalLog } from "../../../kernel/core/GlobalLog";
@@ -34,7 +35,7 @@ export class HeroRosterUtils {
                 cells.push({
                     kind: "owned",
                     instanceId: hero.id,
-                    name: template?.name || "未知英雄（模板 " + hero.templateId + "）",
+                    name: template?.name || GlobalI18n.instance.t("hero.detail.unknownTemplate", hero.templateId),
                     showName: false,
                     face: template?.icon || null,
                     elem: template?.elem || null,
@@ -47,13 +48,13 @@ export class HeroRosterUtils {
         }
         let emptyText = "";
         if (state.status === "idle" || state.status === "loading") {
-            emptyText = "正在加载英雄…";
+            emptyText = GlobalI18n.instance.t("hero.detail.loading");
         } else if (state.status === "error") {
-            emptyText = state.error + "\n等待连接恢复后同步";
+            emptyText = GlobalI18n.instance.t("hero.detail.rosterError");
         } else if (!state.heroes.length) {
-            emptyText = "尚未获得英雄";
+            emptyText = GlobalI18n.instance.t("hero.detail.emptyRoster");
         } else if (!cells.length) {
-            emptyText = "没有符合筛选条件的英雄";
+            emptyText = GlobalI18n.instance.t("hero.detail.emptyFilter");
         }
         return {
             synced: state.status === "ready",
@@ -61,8 +62,8 @@ export class HeroRosterUtils {
             cells,
             emptyText,
             capacityLine: state.status === "ready"
-                ? "英雄：" + state.heroes.length + "/" + (state.rosterInfo ? state.rosterInfo.capacity : "—")
-                : "英雄：—",
+                ? GlobalI18n.instance.t("hero.detail.capacity", state.heroes.length, state.rosterInfo?.capacity ?? "—")
+                : GlobalI18n.instance.t("hero.detail.capacityUnknown"),
         };
     }
 }

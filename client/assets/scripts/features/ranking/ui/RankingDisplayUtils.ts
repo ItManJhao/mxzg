@@ -1,4 +1,5 @@
 /** 排行榜渲染辅助，统一卡片、榜单项和前三领奖台的头像与文案。 */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { Node } from "cc";
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import { RolePortraitUtils } from "../../account/utils/RolePortraitUtils";
@@ -28,11 +29,11 @@ export class RankingDisplayUtils {
     /** 详情标题由当前榜类型决定。 */
     public static title(kind: RankingBoardKind): string {
         switch (kind) {
-            case "CHAPTER": return "剧情进度";
-            case "GUILD": return "公会排名";
-            case "POWER": return "战力排名";
-            case "CROSS_GUILD": return "跨服公会排名";
-            case "CROSS_POWER": return "跨服战力排名";
+            case "CHAPTER": return GlobalI18n.instance.t("ranking.chapterTitle");
+            case "GUILD": return GlobalI18n.instance.t("ranking.guildTitle");
+            case "POWER": return GlobalI18n.instance.t("ranking.powerTitle");
+            case "CROSS_GUILD": return GlobalI18n.instance.t("ranking.crossGuildTitle");
+            case "CROSS_POWER": return GlobalI18n.instance.t("ranking.crossPowerTitle");
         }
     }
 

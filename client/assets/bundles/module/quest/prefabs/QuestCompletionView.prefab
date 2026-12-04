@@ -267,6 +267,9 @@
       },
       {
         "__id__": 42
+      },
+      {
+        "__id__": 47
       }
     ],
     "_prefab": {
@@ -539,6 +542,9 @@
       },
       {
         "__id__": 28
+      },
+      {
+        "__id__": 45
       }
     ],
     "_prefab": {
@@ -604,7 +610,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 182,
+      "width": 339,
       "height": 31
     },
     "_anchorPoint": {
@@ -640,7 +646,7 @@
       "b": 145,
       "a": 255
     },
-    "_string": "成就完成",
+    "_string": "",
     "_horizontalAlign": 0,
     "_verticalAlign": 1,
     "_actualFontSize": 22,
@@ -701,6 +707,9 @@
       },
       {
         "__id__": 34
+      },
+      {
+        "__id__": 46
       }
     ],
     "_prefab": {
@@ -766,7 +775,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 170,
+      "width": 339,
       "height": 30
     },
     "_anchorPoint": {
@@ -1070,5 +1079,50 @@
     "__prefab": {
       "__id__": 43
     }
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 23
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "quest.completed",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 29
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 11
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
   }
 ]

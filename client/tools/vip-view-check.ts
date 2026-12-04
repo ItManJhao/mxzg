@@ -3,7 +3,7 @@ import type { VipBenefitDisplay, VipTaskDisplay } from "../assets/scripts/featur
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { mock } from "node:test";
-import { Button, Label, Node, Prefab, RichText, Sprite, UITransform } from "cc";
+import { Button, Label, Mask, Node, Prefab, RichText, Sprite, UITransform } from "cc";
 import { ApplicationRedDots } from "../assets/scripts/game/app/ApplicationRedDots";
 import { GlobalI18n } from "../assets/scripts/kernel/config/GlobalI18n";
 import { I18nSprite } from "../assets/scripts/kernel/framework/ui/I18nSprite";
@@ -429,6 +429,97 @@ function checkBenefitsPlacement(): void {
     assert.equal(captionLabel._overflow, Label.Overflow.SHRINK);
 }
 
+/** 读取实机 Prefab 几何，按 SuperContent 实际排位校验两行权益在固定遮罩内。 */
+async function checkBenefitListClearance(): Promise<void> {
+    const rows = JSON.parse(readFileSync("client/assets/bundles/module/vip/prefabs/VipBenefitsView.prefab", "utf8"));
+    const cellRows = JSON.parse(readFileSync("client/assets/bundles/module/vip/prefabs/VipBenefitCell.prefab", "utf8"));
+    const spec = (data, name) => data.find(row => row.__type__ === "cc.Node" && row._name === name);
+    const component = (data, row, matches) => row._components.map(ref => data[ref.__id__]).find(matches);
+    const transform = (data, row) => component(data, row, value => value.__type__ === "cc.UITransform");
+    const mount = (data, row, parent?: Node): Node => {
+        const node = new Node(row._name);
+        const ui = node.addComponent(UITransform);
+        const { _contentSize: size, _anchorPoint: anchor } = transform(data, row);
+        ui.setContentSize(size.width, size.height);
+        ui.setAnchorPoint(anchor.x, anchor.y);
+        node.setPosition(row._lpos.x, row._lpos.y, row._lpos.z);
+        node.setScale(row._lscale.x, row._lscale.y, row._lscale.z);
+        if (parent) {
+            node.parent = parent;
+        }
+        return node;
+    };
+    const top = (node: Node, height = node.getComponent(UITransform)!.height): number => {
+        const ui = node.getComponent(UITransform)!;
+        let y = (1 - ui.anchorY) * height;
+        for (let current: Node | null = node; current; current = current.parent) {
+            y = y * current.scale.y + current.position.y;
+        }
+        return y;
+    };
+
+    const ribbon = mount(rows, spec(rows, "TierRibbon"));
+    const clip = mount(rows, spec(rows, "BenefitMotionMask"));
+    const storedMask = component(rows, spec(rows, "BenefitMotionMask"), value => value.__type__ === "cc.Mask");
+    assert.equal(storedMask._enabled, true, "翻页遮罩保持启用");
+    const scrollNode = mount(rows, spec(rows, "Scroll"), clip);
+    const view = mount(rows, spec(rows, "view"), scrollNode);
+    view.addComponent(Mask);
+    const contentSpec = spec(rows, "content");
+    const content = mount(rows, contentSpec, view);
+    const clipHeight = clip.getComponent(UITransform)!.height;
+    assert(top(ribbon) - ribbon.getComponent(UITransform)!.height - top(clip) >= 14, "裁剪区离彩带至少 14px");
+    assert.equal(top(clip) - clipHeight, -300, "保留底部裁剪位置");
+    assert.equal(scrollNode.getComponent(UITransform)!.height, clipHeight);
+    assert.equal(view.getComponent(UITransform)!.height, clipHeight);
+    assert.equal(top(content), top(view), "列表初始上缘与滚动视口对齐");
+
+    const specList = component(rows, contentSpec, value => value.cellPrefab);
+    const list = content.addComponent(SuperContent);
+    list.layoutType = specList.layoutType;
+    list.virtual = specList.virtual;
+    list.paddingTop = specList.paddingTop;
+    list.paddingBottom = specList.paddingBottom;
+    list.spacingY = specList.spacingY;
+    list.overrideCellSize = specList.overrideCellSize;
+    list.explicitCellSize.width = specList.explicitCellSize.width;
+    list.explicitCellSize.height = specList.explicitCellSize.height;
+
+    const rowSpec = spec(cellRows, "VipBenefitCell");
+    const textSpec = spec(cellRows, "Text");
+    const rich = component(cellRows, textSpec, value => value.__type__ === "cc.RichText");
+    const makeCell = (): Node => {
+        const cell = mount(cellRows, rowSpec);
+        mount(cellRows, textSpec, cell).addComponent(RichText);
+        return cell;
+    };
+    list.cellPrefab = Object.assign(new Prefab(), { data: makeCell(), _instantiate: makeCell });
+    const scroll = scrollNode.addComponent(SuperScroll);
+    scroll.content = content;
+    scroll.onEnable();
+
+    await installUiLocale("en");
+    const firstBenefit = GlobalI18n.instance.t(989999001);
+    assert.equal(plain(firstBenefit), "Unlock Goddess of Bond Mechanical Era·Nicole");
+    list.setData([firstBenefit, firstBenefit], (cell, text) => {
+        cell.getChildByName("Text")!.getComponent(RichText)!.string = text;
+    });
+    scroll.toStart();
+
+    const cells = content.children.filter(cell => cell.active);
+    assert.equal(cells.length, 2);
+    const firstText = cells[0].getChildByName("Text")!;
+    const secondText = cells[1].getChildByName("Text")!;
+    // Creator 3.8.8 的 RichText 重排按行数与基线补偿更新 UITransform 高度。
+    const twoLineHeight = (2 + 0.26) * rich._lineHeight;
+    const clearance = Math.min(top(clip), top(view)) - top(firstText, twoLineHeight);
+    assert(clearance >= 12, `英语首行两行文字应在遮罩上界下 ≥12px，实得 ${clearance.toFixed(2)}px`);
+    assert(top(firstText, twoLineHeight) - twoLineHeight - top(secondText, twoLineHeight) >= 6,
+        "相邻两行长译文的富文本边界至少间隔 6px");
+    clip.destroy();
+    ribbon.destroy();
+}
+
 function benefitsFixture() {
     const root = new Node("VipBenefits");
     const popup = root.addComponent(VipBenefitsView);
@@ -601,6 +692,7 @@ async function checkArtworkLocales(): Promise<void> {
 /** 以同一数据包加载条件和权益，再分别验证任务和权益两条界面路径。 */
 async function main(): Promise<void> {
     await ConfigFixtureUtils.installReal();
+    await checkBenefitListClearance();
     await installUiLocale();
     checkTaskRedDotAnchor();
     checkTaskLayout();

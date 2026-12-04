@@ -2,6 +2,11 @@
  * 咖啡馆委托总览。按当前角色的快照展示任务、点数和刷新报价。
  * 派遣草稿由独立英雄窗口持有，刷新和领奖由 Controller 处理。
  */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
+import { UIButton } from "../../../kernel/framework/ui/UIButton";
+import { CountdownLabel } from "../../../kernel/framework/ui/CountdownLabel";
+import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
 import { _decorator, Button, Label, Node, ProgressBar, UITransform } from "cc";
 import { GlobalConfig } from "../../../game/config/GlobalConfig";
 import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
@@ -54,6 +59,8 @@ export class TavernDispatchView extends BaseView {
     @property(ProgressBar) private pointsProgress: ProgressBar | null = null;
     /** 距离委托日更的剩余时间。 */
     @property(Label) private resetLabel: Label | null = null;
+    @property(CountdownLabel) private resetCountdown!: CountdownLabel;
+    @property(UIStateSwitch) private listStates!: UIStateSwitch;
     /** 背包当前持有的委托刷新券数量。 */
     @property(Label) private refreshTicketLabel: Label | null = null;
     /** 免费刷新或打开付费确认。 */
@@ -61,7 +68,7 @@ export class TavernDispatchView extends BaseView {
     /** 当前可用的刷新方式与报价。 */
     @property(Label) private refreshLabel: Label | null = null;
     /** 将当前所有已完成任务交给 Controller 依次领奖。 */
-    @property(Button) private claimAllButton: Button | null = null;
+    @property(UIButton) private claimAllButton: UIButton | null = null;
     /** 展示读取中或空列表。 */
     @property(Label) private statusLabel: Label | null = null;
     /** 复用委托卡片，滚动布局由 Prefab 管理。 */
@@ -83,7 +90,7 @@ export class TavernDispatchView extends BaseView {
         this.onClick(this.closeButton, () => this.close());
         this.onClick(this.rulesButton, () => this.openRules());
         this.onClick(this.refreshButton, () => this.refresh());
-        this.onClick(this.claimAllButton, () => TavernDispatchController.instance.claimAll());
+        this.onClick(this.claimAllButton.node, () => TavernDispatchController.instance.claimAll());
 
         const repaint = this.createRefreshListener(this.render);
         this.onEvent(TavernEvent.DispatchUpdated, repaint);
@@ -97,6 +104,7 @@ export class TavernDispatchView extends BaseView {
     /** 停止总览计时与主动读任务，已受理的派遣或领奖继续走模块回执。 */
     public onClose(): void {
         this.unschedule(this.updateTime);
+        this.resetCountdown.stop();
         this.resetReadAt = null;
         TavernDispatchController.instance.setVisible(false);
         if (this.tasks?.content?.isValid) {
@@ -128,20 +136,25 @@ export class TavernDispatchView extends BaseView {
             order[this.taskStatus(left, now)] - order[this.taskStatus(right, now)]
             || right.stars - left.stars || right.configId - left.configId) : [];
 
-        this.statusLabel!.node.active = rows.length === 0;
-        this.statusLabel!.string = state ? "暂无委托" : busy ? "正在读取委托…" : "委托尚未加载";
+        this.listStates.setState(rows.length ? "tasks" : "empty");
+        this.statusLabel!.string = state ? GlobalI18n.instance.t("tavern.empty") : busy ? GlobalI18n.instance.t("tavern.loading") : GlobalI18n.instance.t("tavern.notLoaded");
         this.tasks!.list.setData(rows);
-        this.claimAllButton!.interactable = !busy && rows.some(task => this.taskStatus(task, now) === "claimable");
+        this.claimAllButton!.setDisabled(busy || !rows.some(task => this.taskStatus(task, now) === "claimable"));
         this.refreshButton!.interactable = !busy;
-        this.refreshLabel!.string = state ? this.refreshText(state) : "重新读取";
+        this.refreshLabel!.string = state ? this.refreshText(state) : GlobalI18n.instance.t("tavern.reload");
 
         const limit = state?.adventurePointLimit ?? 0;
         const points = state?.adventurePoints ?? 0;
-        this.pointsLabel!.string = state ? (limit > 0 ? `${points}/${limit}` : String(points)) : "—";
+        const shownPoints = LocalizedNumberUtils.formatCompact(points);
+        this.pointsLabel!.string = state ? (limit > 0 ? shownPoints + "/" + LocalizedNumberUtils.formatCompact(limit) : shownPoints) : "—";
         this.pointsProgress!.progress = limit > 0 ? Math.min(1, points / limit) : 0;
-        this.refreshTicketLabel!.string = state ? String(this.refreshTickets(state)) : "—";
-        this.resetLabel!.string = state && now !== null
-            ? `更新 ${GlobalTimeUtils.formatHoursMinutesSeconds(state.resetAt - now)}` : "";
+        this.refreshTicketLabel!.string = state ? LocalizedNumberUtils.formatCompact(this.refreshTickets(state)) : "—";
+        if (state) {
+            this.resetCountdown.startUntil(state.resetAt, { prefixKey: "tavern.reset" });
+        } else {
+            this.resetCountdown.stop();
+            this.resetLabel!.string = "";
+        }
     }
 
     /** 用真实开始/结束时刻判定卡片，未同步服务器时钟时暂停领奖。 */
@@ -162,16 +175,15 @@ export class TavernDispatchView extends BaseView {
         cell.show({
             taskId: task.taskId,
             title: ProjectConfigStore.instance.getConfig(GlobalConfig.Language, 44000 + task.configId)?.value
-                || `${task.stars} 星委托`,
+                || GlobalI18n.instance.t("tavern.starTask", task.stars),
             stars: task.stars,
-            cost: String(task.pointCost),
-            time: status === "running"
-                ? (now === null ? "时间同步中" : GlobalTimeUtils.formatHoursMinutesSeconds(task.endsAt - now))
-                : GlobalTimeUtils.formatHoursMinutesSeconds(task.durationSeconds),
-            action: status === "ready" ? "派遣" : status === "claimable" ? "领取" : "派遣中",
+            cost: LocalizedNumberUtils.formatCompact(task.pointCost),
+            duration: GlobalTimeUtils.formatHoursMinutesSeconds(task.durationSeconds),
+            deadline: task.endsAt,
+            action: status === "ready" ? GlobalI18n.instance.t("tavern.dispatch") : status === "claimable" ? GlobalI18n.instance.t("mail.claim") : GlobalI18n.instance.t("tavern.running"),
             state: status,
             reward: face,
-            rewardQuantity: reward ? String(reward.quantity) : "",
+            rewardItem: reward,
             available: !TavernDispatchController.instance.busy && status !== "running",
             onAction: () => this.chooseTask(task.taskId),
             onReward: face ? () => this.inspectReward(face) : undefined,
@@ -205,12 +217,12 @@ export class TavernDispatchView extends BaseView {
     /** 显示已接通的玩法规则，关闭说明后回到原列表位置。 */
     private openRules(): void {
         void GlobalUI.instance.openChild(this, RulesView, {
-            title: "咖啡馆",
+            title: GlobalI18n.instance.t("tavern.title"),
             message: [
-                "1. 刷新可获得新委托，品质越高，奖励越丰厚。已派遣的委托会保留。",
-                "2. 每天可免费刷新，用完后优先消耗刷新券，没有刷新券时可用钻石刷新。",
-                "3. 派遣会消耗冒险点。队伍需满足委托要求，已派遣的英雄在领奖后可以再次派遣。",
-                "4. 派遣完成后可单独领取，也可在列表底部一键领取。",
+                GlobalI18n.instance.t("tavern.rule1"),
+                GlobalI18n.instance.t("tavern.rule2"),
+                GlobalI18n.instance.t("tavern.rule3"),
+                GlobalI18n.instance.t("tavern.rule4"),
             ].join("\n\n"),
         }).catch(() => {
             // 开窗失败由 GlobalUI 提示。
@@ -234,12 +246,12 @@ export class TavernDispatchView extends BaseView {
         }
         const quotedPrice = this.refreshText(state);
         void GlobalUI.instance.openChild(this, ConfirmView, {
-            title: "刷新委托",
-            message: `确认按「${quotedPrice}」刷新当前委托？`,
+            title: GlobalI18n.instance.t("tavern.refreshTitle"),
+            message: GlobalI18n.instance.t("tavern.refreshConfirm", quotedPrice),
             onConfirm: () => {
                 const current = TavernDispatchModel.instance.snapshot;
                 if (!current || this.refreshText(current) !== quotedPrice || current.assetRevision !== state.assetRevision) {
-                    GlobalUI.instance.toast("刷新费用已变化，请重新确认。");
+                    GlobalUI.instance.toast(GlobalI18n.instance.t("tavern.priceChanged"));
                     controller.refreshVisible();
                     return;
                 }
@@ -253,9 +265,9 @@ export class TavernDispatchView extends BaseView {
     /** 按免费、刷新券、钻石的使用顺序显示当前报价。 */
     private refreshText(state: TavernDispatchState): string {
         if (state.freeRefreshes > 0) {
-            return `免费刷新 ${state.freeRefreshes}`;
+            return GlobalI18n.instance.t("tavern.free", LocalizedNumberUtils.formatCompact(state.freeRefreshes));
         }
-        return this.refreshTickets(state) > 0 ? "刷新券 ×1" : `钻石 ×${state.refreshGemCost}`;
+        return this.refreshTickets(state) > 0 ? GlobalI18n.instance.t("tavern.ticket") : GlobalI18n.instance.t("tavern.diamonds", LocalizedNumberUtils.formatCompact(state.refreshGemCost));
     }
 
     /** 只读取服务端指定的刷新券，取当前背包同步的数量。 */

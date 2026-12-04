@@ -6,6 +6,7 @@ import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { Button, Color, Label, Mask, Node, Prefab, ScrollView, Sprite, SpriteFrame, UITransform, Vec2, Vec3 } from "cc";
 import { PrefabLoader } from "../assets/scripts/kernel/framework/assets/PrefabLoader";
+import { GlobalI18n } from "../assets/scripts/kernel/config/GlobalI18n";
 import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
 import { UIRegistry } from "../assets/scripts/kernel/framework/ui/UIRegistry";
 import { SuperScroll } from "../assets/scripts/kernel/framework/ui/SuperScroll";
@@ -47,6 +48,7 @@ const scrollType = classId("client/assets/scripts/kernel/framework/ui/SuperScrol
 const contentType = classId("client/assets/scripts/kernel/framework/ui/SuperContent.ts.meta");
 const viewType = classId("client/assets/scripts/features/hero/ui/FormationView.ts.meta");
 const slotType = classId("client/assets/scripts/features/hero/ui/FormationSlotView.ts.meta");
+const i18nTextType = classId("client/assets/scripts/kernel/framework/ui/I18nText.ts.meta");
 const cellType = classId("client/assets/scripts/features/hero/ui/FormationHeroCellView.ts.meta");
 const classes: Record<string, any> = { "cc.Button": Button, "cc.Label": Label, "cc.Sprite": Sprite,
     "cc.UITransform": UITransform, "cc.Mask": Mask, "cc.ScrollView": ScrollView,
@@ -260,7 +262,15 @@ function instantiateData(data: any[]): Node {
                 },
             });
         }
-        if (value instanceof Label) { value.string=row._string; value.fontSize=row._fontSize; value.lineHeight=row._lineHeight; value.color=new Color(row._color.r,row._color.g,row._color.b,row._color.a); }
+        if (value instanceof Label) {
+            const localized = data[row.node.__id__]._components
+                .map((reference: { __id__: number }) => data[reference.__id__])
+                .find(component => component.__type__ === i18nTextType);
+            value.string = localized?.langKey ? GlobalI18n.instance.t(localized.langKey) : row._string;
+            value.fontSize = row._fontSize;
+            value.lineHeight = row._lineHeight;
+            value.color = new Color(row._color.r, row._color.g, row._color.b, row._color.a);
+        }
     });
     const reference = (value: any): any => {
         if (Array.isArray(value)) return value.map(reference);
@@ -943,7 +953,7 @@ function checkDreamlandAssistDraft(): void {
         flush();
         assert.deepEqual(calls[0], { expectedVersion: 7, formationId: 1, slots: authority.slots });
         GlobalEvent.instance.emit(FormationEvent.PowerPreviewed, { requestId: "1", power: 17_451 });
-        assert.equal(editor.powerLabel!.string, "17451");
+        assert.equal(editor.powerLabel!.string, "1.7万");
         assistValid = false;
         authority = { ...authority, slots: main.slots };
         refresh?.();
@@ -954,7 +964,7 @@ function checkDreamlandAssistDraft(): void {
         GlobalEvent.instance.emit(FormationEvent.PowerPreviewed, { requestId: "1", power: 17_451 });
         assert.equal(editor.powerLabel!.string, "-");
         GlobalEvent.instance.emit(FormationEvent.PowerPreviewed, { requestId: "2", power: 12_087 });
-        assert.equal(editor.powerLabel!.string, "12087");
+        assert.equal(editor.powerLabel!.string, "1.2万");
         assert.deepEqual(roster.snapshot.heroes, [own]);
     } finally {
         editor.runClose();

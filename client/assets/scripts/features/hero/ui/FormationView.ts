@@ -2,6 +2,8 @@
  * 共用出阵页面。主线、幻境之塔和其他副本编辑各自的阵容；阵型和元素子窗只修改本页草稿。
  * 草稿战力由服务器按队员预览；保存后由所属业务控制器确认，主线继续等待统一角色快照。
  */
+import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { FormationElementPreview, FormationMatrixEntry } from "../data/HeroUtilityData";
 import type { FormationRequest } from "../data/HeroViewData";
 import { _decorator, Button, EventTouch, Label, Node, UITransform, Vec3, view as ccView } from "cc";
@@ -58,7 +60,7 @@ const POWER_DEBOUNCE_SECONDS = 0.08;
 /** 服务端编号 9 是独立助战位，切换阵型时不参与普通格的序位映射。 */
 const ASSISTANCE_POSITION = 9;
 /** 路线编号从左到右为 1～3，与公会战的地图顺序一致。 */
-const ROAD_NAMES = ["左路", "中路", "右路"] as const;
+const ROAD_KEYS = ["formation.left", "formation.middle", "formation.right"] as const;
 @UIRegistry.view({
     id: "remake-formation",
     prefab: "bundles/module/hero/prefabs/FormationView",
@@ -135,7 +137,7 @@ export class FormationView extends BaseView<FormationRequest> {
     /** 页面关闭后不再绘制。 */
     private closed = true;
     /** 当前页面草稿，绝不回写权威Model。 */
-    private state: FormationState = { heroes: [], lineup: { version: 0, slots: [] }, busy: true, message: "等待阵容同步…" };
+    private state: FormationState = { heroes: [], lineup: { version: 0, slots: [] }, busy: true, message: GlobalI18n.instance.t("formation.wait") };
     /** 当前草稿的预估参数和请求编号，站位版参数只交给该独立玩法。 */
     private powerDraft: {
         readonly key: string;
@@ -221,9 +223,11 @@ export class FormationView extends BaseView<FormationRequest> {
         if (args?.title) {
             this.titleLabel!.string = args.title;
         } else if (args?.closeAfterSave) {
-            this.titleLabel!.string = "英雄出阵";
+            this.titleLabel!.string = GlobalI18n.instance.t("formation.deployTitle");
+        } else if (!this.titleLabel!.string) {
+            this.titleLabel!.string = GlobalI18n.instance.t("formation.title");
         }
-        this.confirmText!.string = args?.closeAfterSave ? "出阵" : "保存";
+        this.confirmText!.string = args?.closeAfterSave ? GlobalI18n.instance.t("formation.deploy") : GlobalI18n.instance.t("formation.save");
         this.reload();
         if (this.selectedGoddess > 0 && !GoddessModel.instance.snapshot) {
             GoddessController.instance.read();
@@ -252,32 +256,23 @@ export class FormationView extends BaseView<FormationRequest> {
 
     /** 绑定出阵、阵型、元素抑制、站位、可选女神和路线输入，关闭时清理监听。 */
     private bindControls(): void {
-        const bind = (button: Button, run: () => void) => {
-            const node = button.node;
-            node.on(Button.EventType.CLICK, run);
-            this.ownListener(() => {
-                if (node.isValid) {
-                    node.off(Button.EventType.CLICK, run);
-                }
-            });
-        };
-        bind(this.closeButton!, () => this.complete(false));
-        bind(this.confirmButton!, () => this.saveDraft());
-        bind(this.formationButton!, () => this.openMatrix());
-        bind(this.elementBonusButton!, () => this.openElementBonus());
+        this.onClick(this.closeButton!, () => this.complete(false));
+        this.onClick(this.confirmButton!, () => this.saveDraft());
+        this.onClick(this.formationButton!, () => this.openMatrix());
+        this.onClick(this.elementBonusButton!, () => this.openElementBonus());
         if (this.args?.formation?.readGoddessId) {
-            bind(this.goddessButton!, () => this.openGoddessPicker());
+            this.onClick(this.goddessButton!, () => this.openGoddessPicker());
         }
         if (this.selectedRoad !== undefined) {
-            bind(this.roadButton!, () => this.toggleRoadOptions());
-            this.roadOptionButtons.forEach((button, index) => bind(button, () => this.chooseRoad(index)));
+            this.onClick(this.roadButton!, () => this.toggleRoadOptions());
+            this.roadOptionButtons.forEach((button, index) => this.onClick(button, () => this.chooseRoad(index)));
         }
-        this.elementButtons.forEach((button, index) => bind(button, () => {
+        this.elementButtons.forEach((button, index) => this.onClick(button, () => {
             this.elem = index;
             this.paint();
             this.heroScroll!.toStart();
         }));
-        this.slots.forEach(slot => bind(slot.button!, () => this.removeSlot(slot.position)));
+        this.slots.forEach(slot => this.onClick(slot.button!, () => this.removeSlot(slot.position)));
 
         // Creator 在触摸结束点离开接收节点时改派取消事件，必须由整块区域接收手势。
         const input = this.slotInput!.node;
@@ -300,7 +295,7 @@ export class FormationView extends BaseView<FormationRequest> {
         }
         const roads = [1, 2, 3].filter(road => road !== this.selectedRoad);
         this.roadOptionLabels.forEach((label, index) => {
-            label.string = "往" + ROAD_NAMES[roads[index] - 1];
+            label.string = GlobalI18n.instance.t("formation.chooseRoad", GlobalI18n.instance.t(ROAD_KEYS[roads[index] - 1]));
         });
         this.roadOptions.active = !this.roadOptions.active;
     }
@@ -320,7 +315,7 @@ export class FormationView extends BaseView<FormationRequest> {
         if (this.selectedRoad === undefined || !this.roadButton || !this.roadLabel || !this.roadOptions) {
             return;
         }
-        this.roadLabel.string = "当前路线：" + ROAD_NAMES[this.selectedRoad - 1];
+        this.roadLabel.string = GlobalI18n.instance.t("formation.currentRoad", GlobalI18n.instance.t(ROAD_KEYS[this.selectedRoad - 1]));
         this.roadButton.interactable = this.editable();
         if (!this.roadButton.interactable) {
             this.roadOptions.active = false;
@@ -339,7 +334,7 @@ export class FormationView extends BaseView<FormationRequest> {
             return;
         }
         if (draftReplaced || this.state.busy) {
-            this.reload("服务器阵容已更新，已载入最新数据");
+            this.reload(GlobalI18n.instance.t("formation.serverUpdated"));
         } else if (current) {
             const option = current.options?.find(row => row.formationId === this.state.formationId);
             const heroes = this.formationHeroes();
@@ -363,7 +358,7 @@ export class FormationView extends BaseView<FormationRequest> {
         const status = this.saves.snapshot;
         if (status.busy) {
             this.state = { ...this.state, busy: true, message: status.savedVersion === null
-                ? "正在保存阵容…" : "等待服务器阵容…" };
+                ? GlobalI18n.instance.t("formation.saving") : GlobalI18n.instance.t("formation.waitServer") };
             this.paint();
             return;
         }
@@ -389,7 +384,7 @@ export class FormationView extends BaseView<FormationRequest> {
     private saveDraft(): void {
         if (this.closed || this.state.busy) return;
         if (!this.state.lineup.slots.length) {
-            GlobalUI.instance.toast("至少上阵一名英雄");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("formation.needHero"));
             return;
         }
         GlobalUI.instance.closeChildren(this);
@@ -401,7 +396,7 @@ export class FormationView extends BaseView<FormationRequest> {
         };
         const formation = this.args?.formation;
         if (formation) {
-            this.state = { ...this.state, busy: true, message: "正在保存阵容…" };
+            this.state = { ...this.state, busy: true, message: GlobalI18n.instance.t("formation.saving") };
             this.paint();
             formation.save(draft, saved => {
                 if (!this.closed) {
@@ -422,13 +417,13 @@ export class FormationView extends BaseView<FormationRequest> {
     public render(state: FormationState): void {
         this.cancelSlotGesture();
         this.state = state;
-        this.tipLabel!.string = state.message || this.args?.roadSelection?.requirement || "点击选择英雄，拖动换位";
+        this.tipLabel!.string = state.message || this.args?.roadSelection?.requirement || GlobalI18n.instance.t("formation.help");
         this.paintRoad();
         this.paintGoddess();
-        this.countLabel!.string = "已上阵 " + state.lineup.slots.length + " / " + (state.openPositions?.length ?? 0);
+        this.countLabel!.string = GlobalI18n.instance.t("formation.slots", state.lineup.slots.length, state.openPositions?.length ?? 0);
         this.refreshDraftPower(state);
         this.paintElementBonus(state);
-        this.formationLabel!.string = "阵型 " + (state.formationId ?? "—") + " ▼";
+        this.formationLabel!.string = GlobalI18n.instance.t("formation.matrix", state.formationId ?? "—");
         const editable = this.editable();
         this.confirmButton!.interactable = !state.busy;
         const formationButton = this.formationButton!;
@@ -508,7 +503,7 @@ export class FormationView extends BaseView<FormationRequest> {
     /** 只接受当前草稿对应的结果，零是服务器确认的真实空队战力。 */
     private onPowerPreviewed(result: { readonly requestId: string; readonly power: number | null }): void {
         if (!this.closed && result.requestId === this.powerDraft?.requestId) {
-            this.powerLabel!.string = result.power === null ? "-" : String(result.power);
+            this.powerLabel!.string = result.power === null ? "-" : LocalizedNumberUtils.formatCompact(result.power);
         }
     }
 
@@ -549,7 +544,7 @@ export class FormationView extends BaseView<FormationRequest> {
         const current = this.currentFormation();
         const option = current?.options?.find(row => row.formationId === current.formationId);
         if (!current || !option) {
-            this.state = {...this.state, busy: true, message: "阵型配置尚未同步，请等待连接恢复"};
+            this.state = {...this.state, busy: true, message: GlobalI18n.instance.t("formation.matrixUnavailable")};
         } else {
             this.selectedGoddess = this.args?.formation?.readGoddessId?.() ?? 0;
             const heroes = this.formationHeroes();
@@ -645,17 +640,17 @@ export class FormationView extends BaseView<FormationRequest> {
         const limit = source?.maxAdditionalHeroes;
         if (limit !== undefined && loaned.some(row => row.id === id)
             && loaned.filter(row => deployedIds.has(row.id)).length >= limit) {
-            GlobalUI.instance.toast(`最多同时出战 ${limit} 名助战英雄`);
+            GlobalUI.instance.toast(GlobalI18n.instance.t("formation.assistLimit", limit));
             return;
         }
         if (this.state.heroes.some(row => row.templateId === hero.templateId && deployedIds.has(row.id))) {
-            GlobalUI.instance.toast("相同英雄不能重复上阵");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("formation.duplicate"));
             return;
         }
         const openPositions = [...(this.state.openPositions ?? [])].sort((left, right) => left - right);
         const position = openPositions.find(candidate => slots.every(slot => slot.position !== candidate));
         if (position === undefined) {
-            GlobalUI.instance.toast("没有空闲阵位");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("formation.noSlot"));
             return;
         }
         this.updateDraftSlots([...slots, { position, heroId: id }]);
@@ -695,7 +690,7 @@ export class FormationView extends BaseView<FormationRequest> {
         this.state = {
             ...this.state,
             lineup: { ...this.state.lineup, slots },
-            message: "草稿已修改，点击确认保存",
+            message: GlobalI18n.instance.t("formation.draftChanged"),
         };
         this.paint();
     }
@@ -809,7 +804,7 @@ export class FormationView extends BaseView<FormationRequest> {
         const button = this.elementBonusButton!;
         button.interactable = !!preview && !state.busy;
         const summary = this.teamBonusLabel!;
-        summary.string = preview?.summary ?? (this.lastElementIssue ? "队伍加成暂不可用" : "");
+        summary.string = preview?.summary ?? (this.lastElementIssue ? GlobalI18n.instance.t("formation.bonusUnavailable") : "");
         summary.node.active = !!summary.string;
         const icon = preview?.icon ?? "10000";
         GlobalRes.setSprite(button.node, GameAssetPathUtils.ui("hero", "hero-icon_elem-" + icon),
@@ -848,7 +843,7 @@ export class FormationView extends BaseView<FormationRequest> {
             }).catch(error => {
                 if (!this.closed && !GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) {
                     GlobalLog.shared.classified("MODULE", "warn", "Hero", "元素抑制未能打开：" + String(error));
-                    ui.toast("元素抑制没有打开");
+                    ui.toast(GlobalI18n.instance.t("formation.elementUnavailable"));
                 }
             });
     }
@@ -870,7 +865,7 @@ export class FormationView extends BaseView<FormationRequest> {
         }).catch(error => {
             if (!this.closed && !GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) {
                 GlobalLog.shared.classified("MODULE", "warn", "Hero", "契约阵型未能打开：" + String(error));
-                GlobalUI.instance.toast("契约阵型没有打开");
+                GlobalUI.instance.toast(GlobalI18n.instance.t("formation.matrixFailed"));
             }
         });
     }
@@ -906,7 +901,7 @@ export class FormationView extends BaseView<FormationRequest> {
         this.state = {
             ...this.state, formationId: next.formationId, openPositions: next.openPositions,
             lineup: { ...this.state.lineup, slots },
-            message: "已切换阵型草稿，请确认保存"
+            message: GlobalI18n.instance.t("formation.matrixChanged")
         };
         this.paint();
     }

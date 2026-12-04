@@ -6,12 +6,13 @@ export interface TavernDispatchCellFaceData {
     readonly taskId: string;
     readonly title: string;
     readonly stars: number;
-    readonly time: string;
+    readonly duration: string;
+    readonly deadline: number;
     readonly cost: string;
     readonly action: string;
     readonly state: "ready" | "running" | "claimable";
     readonly reward: BagItemDisplayData | null;
-    readonly rewardQuantity: string;
+    readonly rewardItem?: { readonly itemId: number; readonly quantity: number };
     readonly available: boolean;
     readonly onAction?: () => void;
     readonly onReward?: () => void;

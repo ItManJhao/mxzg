@@ -12,10 +12,13 @@ import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
 import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import type { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { UIButton } from "../../../kernel/framework/ui/UIButton";
 import { RedDotBinding } from "../../../kernel/framework/ui/RedDotBinding";
 import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
 import { BagModel } from "../../bag/BagModel";
 import { BagEvent } from "../../bag/utils/BagEvent";
+import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { ConfirmView } from "../../common/ui/ConfirmView";
 import { GameRedDotKey } from "../../common/utils/GameRedDotKey";
@@ -49,8 +52,13 @@ interface GrowthAction {
 }
 
 const { ccclass, property } = _decorator;
-const jewelSlots = ["攻击", "生命", "速度"];
-const divineSlots = ["法典", "戒指", "头饰", "吊坠"];
+const i18n = GlobalI18n.instance;
+const jewelSlots = [
+    { title: "hero.growth.jewelAttack", stat: "hero.detail.attack", hint: "hero.detail.jewelAttackHint", available: "hero.detail.jewelAttackAvailable" },
+    { title: "hero.growth.jewelHealth", stat: "hero.detail.health", hint: "hero.detail.jewelHealthHint", available: "hero.detail.jewelHealthAvailable" },
+    { title: "hero.growth.jewelSpeed", stat: "hero.detail.speed", hint: "hero.detail.jewelSpeedHint", available: "hero.detail.jewelSpeedAvailable" },
+] as const;
+const divineSlots = ["hero.growth.godSlotCodex", "hero.detail.ring", "hero.growth.godSlotHeadgear", "hero.growth.godSlotPendant"];
 const slotOffsets = [0, 3, 6, 10];
 const actionOffsets = [0, 2, 7, 12];
 
@@ -135,47 +143,54 @@ export class HeroGrowthPanel extends Component {
     private slotActions: readonly GrowthSlot[] = [];
     /** 每次刷新按当前配方或槽位设置真实动作。 */
     private commands: readonly (GrowthAction | null)[] = [];
+    /** 一次启用期由公共按钮和语言表持有的退订。 */
+    private readonly listeners: Array<() => void> = [];
     /** 按材料格索引保存公共红点，随面板销毁。 */
     private starReminders: (RedDotBinding | null)[] = [];
     /** 按宝石槽位或一键镶嵌按钮复用实例，隐藏时解除订阅。 */
     private jewelReminders: (RedDotBinding | null)[] = [];
 
-    /** 组件挂载时绑定点击和红点锚点，监听随节点销毁回收。 */
+    /** 组件挂载时装配红点锚点。 */
     protected onLoad(): void {
         this.starReminders = this.starReminderAnchors.map(anchor => anchor ? RedDotBinding.atAnchor(anchor) : null);
         this.jewelReminders = this.jewelReminderAnchors.map(anchor => anchor ? RedDotBinding.atAnchor(anchor) : null);
+    }
+
+    /** 进入培养面板时注册各槽动作并读取当前英雄。 */
+    protected onEnable(): void {
         this.slots.forEach((button, index) => {
-            button.node.on(Button.EventType.CLICK, () => {
+            this.listeners.push(UIButton.bind(button.node, () => {
                 this.slotActions[index - slotOffsets[this.tab - 1]]?.click();
-            }, this);
+            }));
         });
         this.actions.forEach((button, index) => {
-            button.node.on(Button.EventType.CLICK, () => {
+            this.listeners.push(UIButton.bind(button.node, () => {
                 this.commands[index - actionOffsets[this.tab - 1]]?.click();
-            }, this);
+            }));
         });
+        this.listeners.push(i18n.subscribe(() => this.refresh()));
         GlobalEvent.instance.on(BagEvent.BagUpdate, this, this.refresh);
         GlobalEvent.instance.on(HeroEvent.StarUpdated, this, this.refresh);
         GlobalEvent.instance.on(HeroEvent.JewelUpdated, this, this.refresh);
         GlobalEvent.instance.on(HeroEvent.GodEquipmentUpdated, this, this.refresh);
-    }
-
-    /** 重开时读取当前英雄的状态，再绑定被停用的宝石提醒。 */
-    protected onEnable(): void {
         this.refresh();
     }
 
     /** 停用时隐藏材料提醒并解除宝石订阅，保留实例供页签复用。 */
     protected onDisable(): void {
-        this.starReminders.forEach(binding => binding?.setVisible(false));
+        for (const stop of this.listeners?.splice(0) ?? []) {
+            stop();
+        }
+        GlobalEvent.instance.offTarget(this);
+        this.starReminders?.forEach(binding => binding?.setVisible(false));
         this.bindJewelReminders(null);
     }
 
     /** 随详情销毁释放当前选择和红点，避免旧英雄窗口继续更新。 */
     protected onDestroy(): void {
-        GlobalEvent.instance.offTarget(this);
-        this.starReminders.forEach(binding => binding?.dispose());
-        this.jewelReminders.forEach(binding => binding?.dispose());
+        this.onDisable();
+        this.starReminders?.forEach(binding => binding?.dispose());
+        this.jewelReminders?.forEach(binding => binding?.dispose());
         this.starReminders = [];
         this.jewelReminders = [];
         this.owner = null;
@@ -258,7 +273,7 @@ export class HeroGrowthPanel extends Component {
             label!.node.active = !!recipe;
         }
         if (!recipe) {
-            this.render([], [], "这名英雄已达最高星级");
+            this.render([], [], i18n.t("hero.growth.maxStars"));
             return;
         }
         const config = ProjectConfigStore.instance;
@@ -266,25 +281,26 @@ export class HeroGrowthPanel extends Component {
         const after = config.requireConfig(GlobalConfig.HeroStar, recipe.toStar);
         this.showRank(recipe.fromStar, this.fromStars, this.fromBadge!, this.fromBadgeNumber!);
         this.showRank(recipe.toStar, this.toStars, this.toBadge!, this.toBadgeNumber!);
-        this.starLevel!.string = `等级上限 ${before.level_limit} → ${after.level_limit}`;
+        this.starLevel!.string = i18n.t("hero.growth.levelCap", before.level_limit, after.level_limit);
         const skillsBefore = [before.skill1, before.skill2, before.skill3, before.skill4];
         const skillsAfter = [after.skill1, after.skill2, after.skill3, after.skill4];
         const changed = skillsAfter.findIndex((value, index) => value !== skillsBefore[index]);
         const allSkillsChanged = changed === 0 && skillsAfter.every((value, index) =>
             value === skillsAfter[0] && skillsBefore[index] === skillsBefore[0] && value !== skillsBefore[index]);
         this.starSkills!.string = changed === -1 ? "" :
-            `${allSkillsChanged ? "全技能" : "技能" + (changed + 1)} Lv.${skillsBefore[changed]} → Lv.${skillsAfter[changed]}`;
-        this.starBonus!.string = hero.star >= 5 ? "攻/生命提升" : "速度提升";
+            `${allSkillsChanged ? i18n.t("hero.growth.allSkills") : i18n.t("hero.growth.skillNumber", changed + 1)} Lv.${skillsBefore[changed]} → Lv.${skillsAfter[changed]}`;
+        this.starBonus!.string = hero.star >= 5 ? i18n.t("hero.growth.statGain") : i18n.t("hero.growth.speedGain");
         this.starBonusValue!.string = hero.star >= 5 ? `${before.attack_show ?? 0}% / ${before.hp_show ?? 0}%` : "10";
         const costText = recipe.costs.map(cost => {
             const face = BagItemCatalog.face(cost.itemId, 1);
             return `${face.title} ${BagModel.instance.quantity(cost.itemId)}/${cost.quantity}`;
         }).join("　");
+        const roleLevel = recipe.roleLevel > 0 ? i18n.t("hero.growth.roleLevel", recipe.roleLevel) : "";
+        const worldLevel = recipe.worldLevel > 0 ? i18n.t("hero.growth.worldLevel", recipe.worldLevel) : "";
         const conditionText = [
-            [recipe.roleLevel > 0 ? `角色 ${recipe.roleLevel} 级` : "",
-                recipe.worldLevel > 0 ? `世界等级 ${recipe.worldLevel}` : ""].filter(Boolean).join(" 或 "),
-            recipe.minimumOwnedHeroes ? `持有 ${recipe.minimumOwnedHeroes} 名 ${recipe.minimumOwnedStar} 星英雄` : "",
-        ].filter(Boolean).join("，");
+            roleLevel && worldLevel ? i18n.t("hero.growth.eitherLevel", roleLevel, worldLevel) : roleLevel || worldLevel,
+            recipe.minimumOwnedHeroes ? i18n.t("hero.growth.rosterRequirement", recipe.minimumOwnedHeroes, recipe.minimumOwnedStar) : "",
+        ].filter(Boolean).join(" · ");
         const roster = HeroRosterModel.instance.snapshot.heroes;
         const target = HeroCatalog.find(hero.templateId);
         const slots = recipe.rows.map((row, index) => {
@@ -316,9 +332,9 @@ export class HeroGrowthPanel extends Component {
             return { label: row.label, icon: icon ?? null, click: () => this.chooseStarMaterials(hero, row) };
         });
         this.render(slots, [
-            { label: "升星", click: () => this.submitStar(hero) },
-            { label: "前往创造法阵", click: () => this.openCreation(hero.templateId) },
-        ], [costText, conditionText, "素材英雄升级、强化消耗的资源将返还"].filter(Boolean).join("\n"));
+            { label: i18n.t("hero.detail.ascend"), click: () => this.submitStar(hero) },
+            { label: i18n.t("hero.detail.creationJump"), click: () => this.openCreation(hero.templateId) },
+        ], [costText, conditionText, i18n.t("hero.growth.materialRefund")].filter(Boolean).join("\n"));
     }
 
     /** 从升星页进入创造法阵，预选当前英雄模板。 */
@@ -350,7 +366,7 @@ export class HeroGrowthPanel extends Component {
             ?? { row: material.row, heroIds: [], useReplacement: false };
         this.openPicker({
             title: material.label,
-            empty: "名册中没有符合条件的素材",
+            empty: i18n.t("hero.growth.noMaterials"),
             choices: () => {
                 const selected = current();
                 const occupied: string[] = [];
@@ -363,16 +379,16 @@ export class HeroGrowthPanel extends Component {
                 const choices = HeroStarUtils.candidates(hero, material, roster, occupied).map(value => {
                     const face = HeroCatalog.find(value.templateId);
                     return {
-                        key: value.id, title: face?.name ?? "英雄", caption: `Lv.${value.level} · ${value.star} 星`,
-                        icon: face?.icon ?? null, action: selected.heroIds.includes(value.id) ? "取消" : "选用",
+                        key: value.id, title: face?.name ?? i18n.t("hero.detail.title"), caption: i18n.t("hero.growth.levelAndStars", value.level, value.star),
+                        icon: face?.icon ?? null, action: selected.heroIds.includes(value.id) ? i18n.t("hero.growth.cancel") : i18n.t("hero.growth.select"),
                     };
                 });
                 if (material.replacementItemId && selected.heroIds.length < material.count) {
                     const itemId = material.replacementItemId;
                     const stock = BagModel.instance.quantity(itemId);
                     const face = BagItemCatalog.face(itemId, stock);
-                    choices.push({ key: "replacement", title: face.title, caption: `持有 ${stock}`,
-                        icon: face.icon, action: selected.useReplacement ? "取消" : "替代" });
+                    choices.push({ key: "replacement", title: face.title, caption: i18n.t("hero.growth.owned", LocalizedNumberUtils.formatCompact(stock)),
+                        icon: face.icon, action: selected.useReplacement ? i18n.t("hero.growth.cancel") : i18n.t("hero.growth.substitute") });
                 }
                 return choices;
             },
@@ -399,7 +415,7 @@ export class HeroGrowthPanel extends Component {
             return;
         }
         if (!stars.eligible(recipe)) {
-            GlobalUI.instance.toast("尚未达到升星等级或名册条件");
+            GlobalUI.instance.toast(i18n.t("hero.growth.ascendGated"));
             return;
         }
         const selections = recipe.rows.map(row => this.materials.find(value => value.row === row.row));
@@ -410,11 +426,11 @@ export class HeroGrowthPanel extends Component {
                 && BagModel.instance.quantity(row.replacementItemId) >= missing);
         });
         if (!complete || recipe.costs.some(cost => BagModel.instance.quantity(cost.itemId) < cost.quantity)) {
-            GlobalUI.instance.toast("升星材料不足");
+            GlobalUI.instance.toast(i18n.t("hero.growth.ascendMissing"));
             return;
         }
         const rows = selections.filter((row): row is HeroStarMaterialsData => row !== undefined);
-        this.confirm("英雄升星", `升至 ${recipe.toStar} 星。确认后会消耗所选素材英雄及对应道具。`,
+        this.confirm(i18n.t("hero.growth.ascendTitle"), i18n.t("hero.growth.ascendConfirm", recipe.toStar),
             () => stars.upgrade(hero.id, hero.star, rows));
     }
 
@@ -423,12 +439,12 @@ export class HeroGrowthPanel extends Component {
         const jewels = hero.gems?.items;
         this.bindJewelReminders(jewels ? hero.id : null);
         if (!jewels) {
-            this.render([], [], "宝石状态待同步");
+            this.render([], [], i18n.t("hero.growth.jewelSync"));
             return;
         }
         const set = HeroJewelUtils.setProgress(jewels);
         const bag = BagModel.instance.items;
-        const slots = jewelSlots.map((name, index) => {
+        const slots = jewelSlots.map((display, index) => {
             const slot = index + 1;
             const item = jewels.find(value => value.slot === slot);
             const need = HeroJewelUtils.requiredStar(slot);
@@ -443,9 +459,9 @@ export class HeroGrowthPanel extends Component {
             attributeIcon.active = !!face?.icon;
             GlobalRes.setSprite(attributeIcon, face?.icon ?? null);
             this.jewelDetails[index].string = definition ? HeroJewelUtils.attributesText(definition.attributes)
-                : locked ? `英雄达到 ${need} 星解锁` : `镶嵌后提高${name}`;
+                : locked ? i18n.t("hero.detail.runeStar", need ?? 0) : i18n.t(display.hint);
             return {
-                label: face?.title ?? (locked ? `${name}槽未解锁` : `${name}宝石可镶嵌`),
+                label: face?.title ?? (locked ? i18n.t("hero.growth.jewelSlotLocked", i18n.t(display.stat)) : i18n.t(display.available)),
                 icon: face?.icon ?? null,
                 click: () => this.chooseJewel(hero, slot),
             };
@@ -457,17 +473,17 @@ export class HeroGrowthPanel extends Component {
             return target && HeroJewelUtils.combineLimit(target.itemId, bag) > 0;
         });
         this.render(slots, [
-            { label: "一键镶嵌", click: () => controls.changeAll(hero.id, true) },
-            jewels.length ? { label: "全部卸下", click: () => controls.changeAll(hero.id, false) } : null,
-            { label: "宝石获取", click: () => this.notice("宝石获取", "旧版的攻击和生命宝石来自黑市，速度宝石来自周礼包。相关入口暂未开放。") },
-            { label: "", click: () => this.notice("宝石说明", "达到对应星级可解锁槽位。镶满三槽后，按最低宝石星级激活套装加成。") },
-            canCombine ? { label: "宝石合成", click: () => this.chooseJewelRecipe() } : null,
-        ], set ? `${set.star}星宝石套装（${set.count}/3）　${HeroJewelUtils.attributesText(set.attributes)}` : "");
+            { label: i18n.t("hero.detail.jewelEquipAll"), click: () => controls.changeAll(hero.id, true) },
+            jewels.length ? { label: i18n.t("hero.detail.jewelRemoveAll"), click: () => controls.changeAll(hero.id, false) } : null,
+            { label: i18n.t("hero.detail.jewelSource"), click: () => this.notice(i18n.t("hero.detail.jewelSource"), i18n.t("hero.growth.jewelSourceBody")) },
+            { label: "", click: () => this.notice(i18n.t("hero.growth.jewelHelp"), i18n.t("hero.growth.jewelHelpBody")) },
+            canCombine ? { label: i18n.t("hero.detail.jewelCompose"), click: () => this.chooseJewelRecipe() } : null,
+        ], set ? `${i18n.t("hero.growth.jewelSet", set.star, set.count, 3)} · ${HeroJewelUtils.attributesText(set.attributes)}` : "");
     }
 
     /** 三个槽位订阅各自叶子，一键镶嵌订阅同一汇总；未显示时解除所有绑定。 */
     private bindJewelReminders(heroId: string | null): void {
-        this.jewelReminders.forEach((binding, index) => {
+        this.jewelReminders?.forEach((binding, index) => {
             const slot = index < jewelSlots.length ? index + 1 : undefined;
             binding?.bindPath(heroId === null ? null : GameRedDotKey.heroJewel(heroId, slot));
         });
@@ -479,17 +495,17 @@ export class HeroGrowthPanel extends Component {
         const equipped = () => HeroRosterModel.instance.snapshot.heroes.find(value => value.id === hero.id)
             ?.gems?.items.find(value => value.slot === slot);
         if (need === undefined || (hero.star < need && !equipped())) {
-            GlobalUI.instance.toast(need === undefined ? "宝石条件待同步" : `英雄达到 ${need} 星可镶嵌`);
+            GlobalUI.instance.toast(need === undefined ? i18n.t("hero.growth.jewelRequirementsSync") : i18n.t("hero.growth.jewelUnlock", need));
             return;
         }
         this.openPicker({
-            title: jewelSlots[slot - 1] + "宝石",
-            empty: "背包中没有可镶的宝石",
+            title: i18n.t(jewelSlots[slot - 1].title),
+            empty: i18n.t("hero.growth.noJewelCandidates"),
             choices: () => HeroJewelUtils.candidates(BagModel.instance.items, slot, equipped()?.templateId)
-                .map(item => this.jewelChoice(item.itemId, item.quantity, "镶嵌")),
+                .map(item => this.jewelChoice(item.itemId, item.quantity, i18n.t("hero.growth.socket"))),
             current: () => {
                 const item = equipped();
-                return item ? this.jewelChoice(item.templateId, 1, "卸下", "remove") : undefined;
+                return item ? this.jewelChoice(item.templateId, 1, i18n.t("hero.growth.remove"), "remove") : undefined;
             },
             choose: key => {
                 const controller = HeroJewelController.instance;
@@ -507,8 +523,8 @@ export class HeroGrowthPanel extends Component {
     /** 显示可合成配方及同槽一键合成，所有实际成本仍读服务端配置。 */
     private chooseJewelRecipe(): void {
         this.openPicker({
-            title: "宝石合成",
-            empty: "暂无可合成的宝石",
+            title: i18n.t("hero.detail.jewelCompose"),
+            empty: i18n.t("hero.growth.noJewelRecipes"),
             choices: () => {
                 const items = BagModel.instance.items;
                 const rows: Array<HeroGrowthChoice & { slot: number }> = [];
@@ -520,22 +536,22 @@ export class HeroGrowthPanel extends Component {
                     const cost = target.recipe.map(material => {
                         return `${BagItemCatalog.face(material.itemId, 1).title} ×${material.quantity}`;
                     }).join("　");
-                    rows.push({ ...this.jewelChoice(target.itemId, 1, "合成"), caption: cost, slot: target.slot });
+                    rows.push({ ...this.jewelChoice(target.itemId, 1, i18n.t("hero.growth.combine")), caption: cost, slot: target.slot });
                 }
                 return [...rows, ...[...new Set(rows.map(row => row.slot))].map(slot => ({
-                    key: `all:${slot}`, title: jewelSlots[slot - 1] + "宝石", caption: "按星级逐档使用可用材料",
-                    icon: null, action: "一键合成",
+                    key: `all:${slot}`, title: i18n.t(jewelSlots[slot - 1].title), caption: i18n.t("hero.growth.combineByStar"),
+                    icon: null, action: i18n.t("hero.growth.combineAll"),
                 }))];
             },
             choose: key => {
                 const controller = HeroJewelController.instance;
                 if (key.startsWith("all:")) {
                     const slot = Number(key.slice(4));
-                    this.confirm("宝石合成", `一键合成背包中的${jewelSlots[slot - 1]}宝石？`,
+                    this.confirm(i18n.t("hero.detail.jewelCompose"), i18n.t("hero.growth.combineAllConfirm", i18n.t(jewelSlots[slot - 1].title)),
                         () => controller.combineAll(slot));
                 } else {
                     const name = BagItemCatalog.face(Number(key), 1).title;
-                    this.confirm("宝石合成", `按配方合成 1 枚${name}？`,
+                    this.confirm(i18n.t("hero.detail.jewelCompose"), i18n.t("hero.growth.combineOneConfirm", name),
                         () => controller.combine(Number(key), 1));
                 }
                 return true;
@@ -548,7 +564,7 @@ export class HeroGrowthPanel extends Component {
         const item = HeroJewelUtils.definition(itemId);
         const face = BagItemCatalog.face(itemId, count);
         return {
-            key, title: face.title, caption: item ? `${item.star} 星 · 数量 ${count}` : "",
+            key, title: face.title, caption: item ? i18n.t("hero.growth.starsAndCount", item.star, LocalizedNumberUtils.formatCompact(count)) : "",
             details: item ? HeroJewelUtils.attributesText(item.attributes) : "", icon: face.icon,
             quality: item?.rarity, action,
         };
@@ -559,7 +575,7 @@ export class HeroGrowthPanel extends Component {
         const state = HeroRosterModel.instance.snapshot.godEquipment;
         const controller = HeroGodEquipmentController.instance;
         if (!state) {
-            this.render([], [], "神装状态待同步");
+            this.render([], [], i18n.t("hero.growth.godSync"));
             return;
         }
         const gate = controller.gate(hero.star);
@@ -568,18 +584,18 @@ export class HeroGrowthPanel extends Component {
             const item = HeroGodEquipmentUtils.worn(state, hero.id, slot);
             const face = item && BagItemCatalog.face(item.templateId, 1);
             return {
-                label: face ? name : "",
+                label: face ? i18n.t(name) : "",
                 icon: face?.icon ?? null,
                 click: () => this.chooseDivine(hero, slot),
             };
         });
         this.render(slots, [
-            { label: "神装探宝", click: () => this.chooseDivineDraw() },
-            { label: "神装图鉴", click: () => this.openGodEquipmentView("catalog") },
-            { label: "神装商店", click: () => this.openGodEquipmentView("shop") },
-            { label: "加成一览", click: () => this.showDivineAttributes(hero) },
-            { label: "", click: () => this.notice("神装说明",
-                `角色达到 ${state.requiredRoleLevel} 级、世界等级达到 ${state.requiredWorldLevel} 可探宝。英雄达到 ${state.requiredHeroStar} 星可穿戴。点击格位可更换或卸下神装。`) },
+            { label: i18n.t("hero.detail.divineTreasure"), click: () => this.chooseDivineDraw() },
+            { label: i18n.t("hero.detail.divineCatalog"), click: () => this.openGodEquipmentView("catalog") },
+            { label: i18n.t("hero.detail.divineShop"), click: () => this.openGodEquipmentView("shop") },
+            { label: i18n.t("hero.detail.divineBuffs"), click: () => this.showDivineAttributes(hero) },
+            { label: "", click: () => this.notice(i18n.t("hero.growth.godHelp"),
+                i18n.t("hero.growth.godHelpBody", state.requiredRoleLevel, state.requiredWorldLevel, state.requiredHeroStar)) },
         ], gate ?? "");
     }
 
@@ -603,8 +619,8 @@ export class HeroGrowthPanel extends Component {
             return;
         }
         this.openPicker({
-            title: "神装探宝",
-            empty: "探宝价格待同步",
+            title: i18n.t("hero.detail.divineTreasure"),
+            empty: i18n.t("hero.growth.godPriceSync"),
             choices: () => {
                 const choices: HeroGrowthChoice[] = [];
                 for (const count of [1, 10] as const) {
@@ -612,10 +628,11 @@ export class HeroGrowthPanel extends Component {
                     if (price) {
                         choices.push({
                             key: String(count),
-                            title: count === 1 ? "探宝一次" : "探宝十次",
+                            title: count === 1 ? i18n.t("hero.growth.godHuntOne") : i18n.t("hero.growth.godHuntTen"),
                             caption: this.divineDrawCostText(price),
+                            price: this.divineDrawButton(price),
                             icon: BagItemCatalog.face(price.ticket, 1).icon,
-                            action: "探宝",
+                            action: i18n.t("hero.growth.godHunt"),
                         });
                     }
                 }
@@ -633,9 +650,9 @@ export class HeroGrowthPanel extends Component {
         const items = HeroRosterModel.instance.snapshot.godEquipment?.items.filter(item => item.heroId === hero.id) ?? [];
         const text = items.map(item => {
             const face = BagItemCatalog.face(item.templateId, 1);
-            return `${face.title}：${HeroGodEquipmentUtils.attributeText(item)}`;
+            return i18n.t("hero.detail.attributeLine", face.title, HeroGodEquipmentUtils.attributeText(item));
         }).join("\n");
-        this.notice("神装加成", text || "该英雄未佩戴神装");
+        this.notice(i18n.t("hero.growth.godBonuses"), text || i18n.t("hero.growth.godEmpty"));
     }
 
     /** 候选和已穿实例都读同一份独立神装快照。 */
@@ -649,13 +666,13 @@ export class HeroGrowthPanel extends Component {
             return;
         }
         this.openPicker({
-            title: "神装 · " + divineSlots[slot - 1],
-            empty: "没有该部位的闲置神装",
+            title: i18n.t("hero.growth.godPicker", i18n.t(divineSlots[slot - 1])),
+            empty: i18n.t("hero.growth.godNoCandidates"),
             choices: () => gate ? [] : HeroGodEquipmentUtils.candidates(state(), slot)
-                .map(item => this.divineChoice(item, "穿戴")),
+                .map(item => this.divineChoice(item, i18n.t("hero.growth.equip"))),
             current: () => {
                 const item = worn();
-                return item && this.divineChoice(item, "卸下", "remove");
+                return item && this.divineChoice(item, i18n.t("hero.growth.remove"), "remove");
             },
             choose: key => {
                 if (key === "remove") {
@@ -671,7 +688,7 @@ export class HeroGrowthPanel extends Component {
     /** 神装展示实例实际属性和星级，同模板不同随机项保持独立。 */
     private divineChoice(item: GodEquipmentItem, action: string, key = item.instanceId): HeroGrowthChoice {
         const face = BagItemCatalog.face(item.templateId, 1);
-        return { key, title: face.title, caption: `${item.star} 星`, icon: face.icon, quality: item.quality,
+        return { key, title: face.title, caption: i18n.t("hero.growth.stars", item.star), icon: face.icon, quality: item.quality,
             details: HeroGodEquipmentUtils.attributeText(item), action };
     }
 
@@ -688,7 +705,7 @@ export class HeroGrowthPanel extends Component {
         }
         const price = this.divineDrawPrice(count);
         if (!price) {
-            GlobalUI.instance.toast("探宝价格待同步");
+            GlobalUI.instance.toast(i18n.t("hero.growth.godPriceSync"));
             return;
         }
         if (price.quantity === 0 && price.diamonds === 0) {
@@ -696,7 +713,7 @@ export class HeroGrowthPanel extends Component {
             return;
         }
         const cost = this.divineDrawCostText(price);
-        this.confirm("神装探宝", `消耗 ${cost} 探宝 ${count} 次？`, () => controller.draw(count, price.diamonds));
+        this.confirm(i18n.t("hero.detail.divineTreasure"), i18n.t("hero.growth.godDrawConfirm", cost, count), () => controller.draw(count, price.diamonds));
     }
 
     /** 从现有快照按实际库存计算当前报价。 */
@@ -708,12 +725,26 @@ export class HeroGrowthPanel extends Component {
             : null;
     }
 
+    /** 价签只投影显示状态，选中后仍按最新库存重新报价并确认实际扣费。 */
+    private divineDrawButton(price: GodEquipmentDrawPrice): NonNullable<HeroGrowthChoice["price"]> {
+        const amount = price.diamonds || price.quantity;
+        if (amount === 0) {
+            return { kind: "free" };
+        }
+        const itemId = price.diamonds > 0 ? 900002 : price.ticket;
+        return {
+            kind: "currency", itemId, amount,
+            amountText: LocalizedNumberUtils.formatCompact(amount),
+            affordable: BagModel.instance.quantity(itemId) >= amount,
+        };
+    }
+
     /** 显示实际使用的免费次数、钻石或探宝券。 */
     private divineDrawCostText(price: GodEquipmentDrawPrice): string {
         if (price.diamonds > 0) {
-            return `${price.diamonds} 钻石`;
+            return i18n.t("hero.growth.diamonds", LocalizedNumberUtils.formatCompact(price.diamonds));
         }
-        return price.quantity > 0 ? `${BagItemCatalog.face(price.ticket, 1).title} ×${price.quantity}` : "本次免费";
+        return price.quantity > 0 ? `${BagItemCatalog.face(price.ticket, 1).title} ×${LocalizedNumberUtils.formatCompact(price.quantity)}` : i18n.t("commonUi.free");
     }
 
     /** 子窗归当前详情，重复打开或关页由共享 UI 生命周期处理。 */
@@ -728,7 +759,7 @@ export class HeroGrowthPanel extends Component {
     private notice(title: string, message: string): void {
         if (this.owner) {
             void GlobalUI.instance.openChild(this.owner, ConfirmView, {
-                title, message, showCancel: false, confirmText: "知道了", onConfirm: () => {},
+                title, message, showCancel: false, onConfirm: () => {},
             }).catch(() => { /* 框架统一处理开窗失败。 */ });
         }
     }

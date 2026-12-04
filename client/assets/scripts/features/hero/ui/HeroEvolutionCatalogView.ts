@@ -4,7 +4,9 @@
  */
 import type { HeroIllustrationEntry } from "../data/HeroUtilityData";
 import type { HeroIllustrationCellModel } from "../data/HeroViewData";
-import { _decorator, Button, Label, Node, UITransform } from "cc";
+import { _decorator, Button, Node, UITransform } from "cc";
+import { UITabGroup } from "../../../kernel/framework/ui/UITabGroup";
+import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
@@ -32,30 +34,26 @@ export class HeroEvolutionCatalogView extends BaseView {
     @property(UITransform) private panel: UITransform | null = null;
     /** 关闭图鉴，保留背后的元素与滚动位置。 */
     @property(Button) private closeButton: Button | null = null;
-    /** 图鉴五元素按钮，按火、水、风、光、暗绑定。 */
-    @property([Button]) private elements: Button[] = [];
-    /** 按同样顺序绑定按钮的亮色外框。 */
-    @property([Node]) private selection: Node[] = [];
+    /** 图鉴五元素页签，按火、水、风、光、暗绑定。 */
+    @property(UITabGroup) private elementTabs: UITabGroup | null = null;
     /** 四列虚拟头像格，大小和间距由 Prefab 决定。 */
     @property(SuperScroll) private entries: SuperScroll | null = null;
-    /** 当前元素确实没有配置时显示。 */
-    @property(Label) private emptyLabel: Label | null = null;
+    /** 状态切换保留列表挂点，仅在当前元素确实没有配置时显示提示。 */
+    @property(UIStateSwitch) private emptyState: UIStateSwitch | null = null;
     /** 本次窗口的当前数据，点击时传给详情用作翻页顺序。 */
     private rows: readonly HeroIllustrationEntry[] = [];
 
     /** 每次打开先展示火系，关闭时清理局部事件。 */
     public onOpen(): void {
-        if (!this.panel || !this.closeButton || !this.entries || !this.emptyLabel
-            || this.elements.length !== 5 || this.selection.length !== 5) {
+        if (!this.panel || !this.closeButton || !this.entries || !this.emptyState
+            || this.elementTabs?.tabs.length !== 5) {
             throw new Error("进化图鉴缺少面板、五元素或列表绑定");
         }
         this.entries.validateBindings();
         const closeNode = this.closeButton.node;
         this.onClick(closeNode, this.close);
-        this.elements.forEach((button, index) => {
-            const select = () => this.showElement(index + 1);
-            this.onClick(button, select);
-        });
+        this.ownListener(this.elementTabs.onChange(key => this.showElement(Number(key))));
+        this.elementTabs.select("1", false);
         this.bindScroll(this.entries, this.showCell, this.openDetail);
         this.bindPanelScale(this.panel!, 0.97, 0.91);
         this.showElement(1);
@@ -64,8 +62,7 @@ export class HeroEvolutionCatalogView extends BaseView {
     /** 元素变更后以配置数据重绘头像，回到所选元素的第一行。 */
     private showElement(element: number): void {
         this.rows = HeroIllustrationUtils.evolutions(element);
-        this.selection.forEach((node, index) => { node.active = index + 1 === element; });
-        this.emptyLabel!.node.active = !this.rows.length;
+        this.emptyState!.setState(this.rows.length ? "entries" : "empty");
         this.entries!.list.setData(this.rows.map(entry => HeroListPresentation.illustrationCell(entry)));
         this.entries!.toStart();
     }

@@ -2,6 +2,8 @@
  * 圣器快照、激活配置及无状态显示规则。
  * 英雄详情和圣器弹窗共用配置；实际持有、套装和消耗仍以服务端为准。
  */
+import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type {
     HeroArtifactAttribute,
     HeroArtifactCost,
@@ -153,10 +155,10 @@ export class HeroArtifactUtils {
             return definition && (definition.setId === template.setId || definition.rarity > template.rarity);
         }).length;
         return [
-            `评分 ${template.score}`,
-            `基础属性　${this.attributeText(template.attributes)}`,
-            `特殊属性　${this.attributeText(template.specialAttributes)}`,
-            set ? `${names.getConfig(GlobalConfig.Language, set.name)?.value ?? "套装"} ${count}/${set.count}　${this.attributeText(set.attributes)}` : "",
+            GlobalI18n.instance.t("heroGrowth.score", LocalizedNumberUtils.formatCompact(template.score)),
+            GlobalI18n.instance.t("heroGrowth.artifact.baseStats", this.attributeText(template.attributes)),
+            GlobalI18n.instance.t("heroGrowth.artifact.specialStats", this.attributeText(template.specialAttributes)),
+            set ? `${names.getConfig(GlobalConfig.Language, set.name)?.value ?? GlobalI18n.instance.t("heroGrowth.artifact.set")} ${count}/${set.count}　${this.attributeText(set.attributes)}` : "",
             set?.skillId ? this.skillText(set.skillId, set.skillLevel) : "",
         ].filter(Boolean).join("\n");
     }

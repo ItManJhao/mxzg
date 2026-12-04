@@ -2,6 +2,7 @@
  * 幻境之塔通关奖励窗：按服务端状态绘制各档奖励。
  * 领取交给塔控制器，前往挑战交给宿主页。奖励反馈和物品详情与本窗使用同一弹窗层，打开后覆盖本窗。
  */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { TowerMilestone, TowerReward } from "../data/TowerModelData";
 import type { TowerMilestoneViewArgs } from "../data/TowerViewData";
 import { _decorator, Button, Label, type Node, UITransform } from "cc";
@@ -62,7 +63,7 @@ export class TowerMilestoneView extends BaseView<TowerMilestoneViewArgs> {
             this.close();
             return;
         }
-        this.progressLabel!.string = `最高通关第 ${state.highestCleared} 层`;
+        this.progressLabel!.string = GlobalI18n.instance.t("tower.highest", state.highestCleared);
         this.milestones!.list.setData(state.milestones);
     };
 

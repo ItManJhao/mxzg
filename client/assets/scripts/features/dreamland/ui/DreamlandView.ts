@@ -2,6 +2,8 @@
  * 永恒梦境主页面。大厅、增益三选一和战斗挂点均由预制体提供。
  * 页面读取权威进度、向控制器交付点击，通用战报与布阵窗各自管理演出和编辑草稿。
  */
+import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { DreamlandViewArgs } from "../data/DreamlandViewData";
 import { _decorator, AudioSource, Button, Label, Node, Sprite, SpriteFrame, UITransform } from "cc";
 import { AudioPreferences } from "../../../game/config/AudioPreferences";
@@ -9,6 +11,8 @@ import { GlobalLog } from "../../../kernel/core/GlobalLog";
 import { GlobalClock } from "../../../kernel/core/GlobalClock";
 import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
+import { RewardStrip } from "../../common/ui/RewardStrip";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
@@ -36,8 +40,9 @@ const { ccclass, property } = _decorator;
 /** 旧 infiniterewardshow 给入口使用的三个产物类型。 */
 const outsideRewards = [901401, 900101, 900001] as const;
 
-/** 旧 infinitebuff 的选择编号与图标序号对应；下标0不使用。 */
+/** 旧 infinitebuff 选择编号到图标序号和词条末两位的对应关系。 */
 const buffIconOrder = [0, 1, 9, 2, 3, 10, 4, 5, 6, 7, 8] as const;
+const buffLanguageBase = 72200;
 
 @UIRegistry.view({ id: "dreamland", prefab: "bundles/module/dreamland/prefabs/DreamlandView", layer: UILayer.Page,
     cache: false, allowMultiple: false })
@@ -101,6 +106,10 @@ export class DreamlandView extends BaseView<DreamlandViewArgs> {
     @property([Sprite]) private milestoneFrames: Sprite[] = [];
     /** 当前首通档位的配置数量。 */
     @property([Label]) private milestoneCounts: Label[] = [];
+    /** 公用奖励条复用当前首通档位的三格原样式。 */
+    @property(RewardStrip) private rewards!: RewardStrip;
+    /** 首通条件与领取按钮在同一区域互斥显示。 */
+    @property(UIStateSwitch) private milestoneState!: UIStateSwitch;
     /** 当前挑战的起点或正在挑战的楼层。 */
     @property(Label) private startLabel: Label | null = null;
     /** 今日实际通关进度。 */
@@ -239,18 +248,17 @@ export class DreamlandView extends BaseView<DreamlandViewArgs> {
         this.recordLabel!.string = state ? String(state.highestFloor) : "—";
         const rank = DreamlandModel.instance.ranking;
         const leader = rank?.entries[0];
-        this.rankingStatusLabel!.string = leader ? `第1名 ${leader.name} · ${leader.floor}层` : rank ? "暂无通关记录" : "读取排行…";
-        this.rankingRewardStatusLabel!.string = "零点邮件发放";
-        this.myRankingLabel!.string = "我的排名 " + (rank ? rank.own.rank || "榜外" : "—");
+        this.rankingStatusLabel!.string = leader ? GlobalI18n.instance.t("dreamland.rankFirst", leader.name, leader.floor) : rank ? GlobalI18n.instance.t("dreamland.rankEmpty") : GlobalI18n.instance.t("dreamland.rankLoading");
+        this.myRankingLabel!.string = GlobalI18n.instance.t("dreamland.myRank", (rank ? rank.own.rank || GlobalI18n.instance.t("progressUi.unranked") : "—"));
         this.friendSupportCaption!.node.active = !state || state.phase === "READY";
         const support = state?.assistance;
         this.friendSupportCaption!.string = support
-            ? `已选择 ${HeroCatalog.find(support.templateId)?.name ?? support.roleName}` : "选择一位好友英雄助战";
-        this.startLabel!.string = state?.phase === "READY" ? `从第 ${state.startFloor + 1} 层开始`
-            : state ? `第 ${state.currentFloor + 1} 层` : "读取梦境进度";
-        this.todayLabel!.string = state ? `今日通关 ${Math.max(0, state.todayHighestFloor - state.startFloor)} 层` : "今日通关 — 层";
-        this.challengeLabel!.string = state?.phase === "RESULT" && !state.battle?.won ? "领取结算"
-            : state?.phase === "RESULT" || state?.phase === "NEXT_BATTLE" ? "继续挑战" : "开始挑战";
+            ? GlobalI18n.instance.t("dreamland.selectedHero", HeroCatalog.find(support.templateId)?.name ?? support.roleName) : GlobalI18n.instance.t("dreamland.chooseFriend");
+        this.startLabel!.string = state?.phase === "READY" ? GlobalI18n.instance.t("dreamland.startFloor", state.startFloor + 1)
+            : state ? GlobalI18n.instance.t("progressUi.floor", state.currentFloor + 1) : GlobalI18n.instance.t("dreamland.progressLoading");
+        this.todayLabel!.string = GlobalI18n.instance.t("dreamland.today", state ? Math.max(0, state.todayHighestFloor - state.startFloor) : "—");
+        this.challengeLabel!.string = state?.phase === "RESULT" && !state.battle?.won ? GlobalI18n.instance.t("dreamland.collectRun")
+            : state?.phase === "RESULT" || state?.phase === "NEXT_BATTLE" ? GlobalI18n.instance.t("dreamland.continueRun") : GlobalI18n.instance.t("dreamland.startChallenge");
         this.stopButton!.node.active = !!state && state.phase !== "READY";
         this.stopButton!.interactable = available;
         this.runRewardLabel!.node.active = !!state && state.phase !== "READY";
@@ -265,36 +273,31 @@ export class DreamlandView extends BaseView<DreamlandViewArgs> {
 
     /** 读取服务端待结算奖励，只在离开/失败后交资产队列实际到账。 */
     private rewardCaption(state: DreamlandStateData | undefined): string {
-        return state?.pendingRewards.length
-            ? "已累计奖励：" + state.pendingRewards
-                .map(row => `${BagItemCatalog.face(row.itemId, row.quantity).title} ×${row.quantity}`).join("  ")
-            : "已累计奖励：—";
+        const items = state?.pendingRewards.map(row =>
+            `${BagItemCatalog.face(row.itemId, row.quantity).title} ×${LocalizedNumberUtils.formatCompact(row.quantity)}`);
+        return GlobalI18n.instance.t("dreamland.runRewards", items?.join("  ") || "—");
     }
 
     /** 首通入口展示第一个未领档，领取判定由服务器的个人记录驱动。 */
     private drawMilestone(state: DreamlandStateData | undefined, available: boolean): void {
         const milestone = this.milestone();
         const ready = !!milestone && (state?.highestFloor ?? 0) >= milestone.floor;
-        this.milestoneTitle!.string = milestone ? `首通奖励（第 ${milestone.floor} 层）` : "首通奖励";
-        this.milestoneCondition!.node.active = !ready;
-        this.milestoneCondition!.string = milestone ? `达到 ${milestone.floor} 层可领` : state ? "已领取全部首通奖励" : "—";
-        this.claimButton!.node.active = ready;
+        this.milestoneTitle!.string = milestone ? GlobalI18n.instance.t("dreamland.firstClearFloor", milestone.floor) : GlobalI18n.instance.t("progressUi.firstClear");
+        this.milestoneState.setState(ready ? "claimable" : "pending");
+        this.milestoneCondition!.string = milestone ? GlobalI18n.instance.t("dreamland.milestoneCondition", milestone.floor) : state ? GlobalI18n.instance.t("dreamland.milestonesDone") : "—";
         this.claimButton!.interactable = available;
         const nextId = milestone?.id ?? 0;
         if (this.shownMilestoneId === nextId) {
             return;
         }
         this.shownMilestoneId = nextId;
-        this.milestoneItems.forEach((slot, index) => {
-            const item = milestone?.rewards[index];
-            slot.node.active = !!item;
-            if (item) {
-                const face = BagItemCatalog.face(item.itemId, item.quantity);
-                const current = () => this.opened && this.shownMilestoneId === nextId;
-                GlobalRes.setSprite(this.milestoneIcons[index].node, face.icon, current);
-                GlobalRes.setSprite(this.milestoneFrames[index].node, face.frame, current);
-                this.milestoneCounts[index].string = String(item.quantity);
-            }
+        const current = () => this.opened && this.shownMilestoneId === nextId;
+        this.rewards.configure(milestone?.rewards ?? [], undefined, (node, item) => {
+            const index = this.milestoneItems.findIndex(slot => slot.node === node);
+            const face = item ? BagItemCatalog.face(item.itemId, item.quantity) : null;
+            GlobalRes.setSprite(this.milestoneIcons[index].node, face?.icon ?? null, current);
+            GlobalRes.setSprite(this.milestoneFrames[index].node, face?.frame ?? null, current);
+            this.milestoneCounts[index].string = item ? LocalizedNumberUtils.formatCompact(item.quantity) : "";
         });
     }
 
@@ -309,8 +312,10 @@ export class DreamlandView extends BaseView<DreamlandViewArgs> {
             const option = state.buffs[index];
             button.node.parent!.active = !!option;
             button.interactable = available;
-            this.buffLabels[index].string = option ? `${option.name}\n${option.description}` : "";
             const icon = option ? buffIconOrder[option.id] : 0;
+            const localized = icon ? GlobalI18n.instance.text(buffLanguageBase + icon) : undefined;
+            this.buffLabels[index].string = localized?.replace(/\\n/g, "\n")
+                ?? (option ? `${option.name}\n${option.description}` : "");
             this.buffIcons[index].spriteFrame = icon ? this.buffArtwork[icon - 1] : null;
         });
         if (this.lineupVersion !== state.version) {
@@ -347,8 +352,9 @@ export class DreamlandView extends BaseView<DreamlandViewArgs> {
     /** 展示即将挑战的确定层数与距自动选择剩余秒数。 */
     private drawCountdown(state: DreamlandStateData, now: number | null): void {
         if (state.phase === "SELECT_BUFF") {
-            const left = now !== null && state.deadlineSeconds ? `　${Math.max(0, state.deadlineSeconds - now)}秒` : "";
-            this.buffFloorLabel!.string = `即将挑战：第 ${state.currentFloor + 1} 层${left}`;
+            this.buffFloorLabel!.string = now !== null && state.deadlineSeconds
+                ? GlobalI18n.instance.t("dreamland.nextFloorTime", state.currentFloor + 1, Math.max(0, state.deadlineSeconds - now))
+                : GlobalI18n.instance.t("dreamland.nextFloor", state.currentFloor + 1);
         }
     }
 
@@ -362,7 +368,7 @@ export class DreamlandView extends BaseView<DreamlandViewArgs> {
         this.battleBackground!.active = true;
         this.battleHost!.active = true;
         this.battleHud!.active = true;
-        this.battleFloorLabel!.string = `第 ${battle.floor} 层`;
+        this.battleFloorLabel!.string = GlobalI18n.instance.t("progressUi.floor", battle.floor);
         this.battleRewardLabel!.string = this.rewardCaption(state);
         this.battleExitButton!.interactable = !DreamlandController.instance.busy;
         AudioPreferences.playMusic(this.battleMusic!);
@@ -382,8 +388,8 @@ export class DreamlandView extends BaseView<DreamlandViewArgs> {
                 settle();
             }
         };
-        void BattleReplayPreview.open(this.battleHost!, bytes, false, settle, undefined, "永恒梦境", true,
-            async () => settle(), false, () => !current(), undefined, undefined, "永恒梦境阵容", failed).then(stop => {
+        void BattleReplayPreview.open(this.battleHost!, bytes, false, settle, undefined, GlobalI18n.instance.t("city.dream"), true,
+            async () => settle(), false, () => !current(), undefined, undefined, GlobalI18n.instance.t("dreamland.formation"), failed).then(stop => {
             if (current()) {
                 this.stopPlayback = stop;
             } else {
@@ -421,8 +427,8 @@ export class DreamlandView extends BaseView<DreamlandViewArgs> {
             controller.act("NEXT");
         } else if (state.phase === "READY" && state.challengeCount > 0) {
             void GlobalUI.instance.openChild(this, ConfirmView, {
-                title: "重新挑战",
-                message: "今日已经挑战过，已结算的楼层不会重复发放奖励。仍可刷新个人纪录和领取首通奖励。确认再次挑战？",
+                title: GlobalI18n.instance.t("dreamland.retry"),
+                message: GlobalI18n.instance.t("dreamland.retryConfirm"),
                 onConfirm: () => this.openFormation(),
             }).catch(() => { /* 统一开窗入口反馈异常。 */ });
         } else if (state.phase === "READY") {
@@ -451,7 +457,7 @@ export class DreamlandView extends BaseView<DreamlandViewArgs> {
             };
         };
         void GlobalUI.instance.openChild(this, FormationView, {
-            title: "永恒梦境出阵",
+            title: GlobalI18n.instance.t("dreamland.formation"),
             closeAfterSave: true,
             formation: {
                 read,
@@ -495,8 +501,8 @@ export class DreamlandView extends BaseView<DreamlandViewArgs> {
             this.render();
         };
         void GlobalUI.instance.openChild(this, ConfirmView, {
-            title: "退出挑战",
-            message: "结束本次永恒梦境挑战，结算本次已累积的奖励？",
+            title: GlobalI18n.instance.t("dreamland.endRun"),
+            message: GlobalI18n.instance.t("dreamland.endConfirm"),
             onConfirm: () => {
                 this.confirmingExit = false;
                 DreamlandController.instance.act("END");
@@ -526,10 +532,8 @@ export class DreamlandView extends BaseView<DreamlandViewArgs> {
     /** 介绍新版已开放的连续战斗、首通与跨日规则。 */
     private openRules(): void {
         void GlobalUI.instance.openChild(this, RulesView, {
-            title: "永恒梦境规则",
-            message: "1、用同一队伍连续战斗，战斗后继承生命和技能使用状态。挑战失败或主动退出时按已通关层数结算。\n\n"
-                + "2、开始时选择一种增益，每通关五层重新选择。超时后系统自动选择。\n\n"
-                + "3、每天零点重置，起点在历史最高通关记录之前十层。已结算的楼层当天不重复发奖，达成新首通档位后可手动领取。",
+            title: GlobalI18n.instance.t("dreamland.rulesTitle"),
+            message: [GlobalI18n.instance.t("dreamland.ruleParty"), GlobalI18n.instance.t("dreamland.ruleBuff"), GlobalI18n.instance.t("dreamland.ruleReset")].join("\n\n"),
         }).catch(() => { /* 统一开窗入口反馈异常。 */ });
     }
 

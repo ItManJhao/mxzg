@@ -1,4 +1,5 @@
 /** 按旧 HeroData 的具体规则验证基础技能，不启动服务或访问玩家数据库。 */
+import { installUiLocale } from "./LocalizedUiFixture";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
 import {strict as assert} from "node:assert";
 
@@ -9,11 +10,17 @@ import { HeroSkillUtils } from "../assets/scripts/features/hero/utils/HeroSkillU
 import { GlobalLog } from "../assets/scripts/kernel/core/GlobalLog";
 /** 从仓库真实导出表验证阶段解锁、星级等级、同等级语言和无技能位置。 */
 async function main(){
+ await installUiLocale();
  const config = await ConfigFixtureUtils.installReal(new ProjectConfigStore());
  const hero={id:"00000000-0000-4000-8000-000000000001",templateId:10102002,level:1,star:2,stage:0};
  let skills=HeroSkillUtils.present(hero,config);assert.deepEqual(skills.map(s=>s.id),[101020021,101020022,0,0]);
  assert.deepEqual(skills.map(s=>s.level),[1,0,0,0]);assert.equal(skills[0].name,"痛苦收割");assert(skills[0].description.includes("65%"));assert(skills[0].icon);
  assert.equal(HeroSkillUtils.status(skills[1]),"强化1解锁");
+ for (const [locale, expected] of [["zh-Hant", "強化1解鎖"], ["en", "Unlocks at Rank 1"], ["ja", "ランク1で解放"]]) {
+     await installUiLocale(locale);
+     assert.equal(HeroSkillUtils.status(skills[1]), expected);
+ }
+ await installUiLocale();
  skills=HeroSkillUtils.present({...hero,stage:1,level:30},config);assert.deepEqual(skills.slice(0,2).map(s=>s.level),[1,1]);
  const four=config.getConfig(GlobalConfig.HeroType).find(row=>row.kind===1 && row.skill_4)!;
  skills=HeroSkillUtils.present({...hero,templateId:four.type,star:5,stage:0},config);assert.deepEqual(skills.map(s=>s.level),[1,0,0,0]);assert.deepEqual(skills.map(s=>s.unlockStage),[0,1,3,5]);

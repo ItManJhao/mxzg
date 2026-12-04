@@ -2,6 +2,8 @@
  * 神装统一快照的只读校验与详情页投影。
  * 实例身份、已穿关系、词条、属性和门槛取服务端，探宝文案使用集中加载的配置。
  */
+import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type {
     GodEquipmentDrawPrice,
     GodEquipmentItem,
@@ -106,13 +108,13 @@ export class HeroGodEquipmentUtils {
     /** 角色与世界等级限制探宝和穿戴，星级只限制穿戴。 */
     public static gate(state: HeroGodEquipmentState, roleLevel: number, star?: number): string | null {
         if (roleLevel < state.requiredRoleLevel) {
-            return `角色达到 ${state.requiredRoleLevel} 级解锁`;
+            return GlobalI18n.instance.t("heroGrowth.god.roleGate", state.requiredRoleLevel);
         }
         if (state.worldLevel < state.requiredWorldLevel) {
-            return `世界等级达到 ${state.requiredWorldLevel} 解锁`;
+            return GlobalI18n.instance.t("heroGrowth.god.worldGate", state.requiredWorldLevel);
         }
         if (star !== undefined && star < state.requiredHeroStar) {
-            return `英雄达到 ${state.requiredHeroStar} 星可穿戴`;
+            return GlobalI18n.instance.t("heroGrowth.god.starGate", state.requiredHeroStar);
         }
         return null;
     }
@@ -144,7 +146,7 @@ export class HeroGodEquipmentUtils {
             const template = config.getConfig(GlobalConfig.Language, 2160000 + attribute.type)?.value;
             const value = template?.includes("##p##")
                 ? template.replace("##p##", (attribute.value / 100).toFixed(1))
-                : String(attribute.value);
+                : LocalizedNumberUtils.formatCompact(attribute.value);
             return `${name} ${value}`;
         }).join("  ");
     }

@@ -18,6 +18,7 @@ import { SocketFailure } from "../assets/scripts/kernel/network/GlobalSocket";
 import { Protocol } from "../assets/scripts/game/protocol/Protocol";
 import { ProtocolRouter } from "../assets/scripts/game/protocol/ProtocolRouter";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
+import { installUiLocale } from "./LocalizedUiFixture";
 
 const HERO = { id: "11111111-1111-4111-8111-111111111111", templateId: 10304012, level: 1, star: 4, stage: 0 };
 const ROLE = { id: "33333333-3333-4333-8333-333333333333", nickname: "测试", level: 1, gold: 4000, diamonds: 0 };
@@ -212,6 +213,7 @@ function stageUsesAuthoritativeSnapshot(fixture: Fixture): void {
 /** 隔离运行成长场景，核对失败提示和成功展示。 */
 async function main(): Promise<void> {
     await ConfigFixtureUtils.installReal();
+    await installUiLocale();
     const toast = GlobalUI.instance.toast;
     const messages: string[] = [];
     GlobalUI.instance.toast = text => { messages.push(text); };

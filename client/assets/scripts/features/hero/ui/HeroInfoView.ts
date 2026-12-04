@@ -2,6 +2,7 @@
  * 英雄详情页读取名册与背包，显示正式服立绘、培养条件和服务端属性。
  * Prefab 保存培养页签、装备槽和音画挂点。穿脱和培养交给各控制器，关页释放立绘和特效。
  */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { ResourceAssetsUtils } from "../../../kernel/framework/assets/ResourceAssetsUtils";
 import type { IAssetScope } from "../../../kernel/framework/assets/ResourceAssetsUtils";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
@@ -10,7 +11,10 @@ import { GlobalRedDot } from "../../../kernel/framework/ui/GlobalRedDot";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
-import { GlobalUiUtils } from "../../../kernel/framework/ui/GlobalUiUtils";
+import { UIButton } from "../../../kernel/framework/ui/UIButton";
+import { UITabGroup } from "../../../kernel/framework/ui/UITabGroup";
+import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
+import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
 import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
 import { HeroRosterEvent } from "../utils/HeroRosterEvent";
 import { HeroRosterModel } from "../HeroRosterModel";
@@ -69,6 +73,8 @@ const UPGRADE_FRAME_SECONDS = 0.06;
 const UPGRADE_FADE_SECONDS = 0.1;
 /** 正式服以普通装备内沿为立绘基准，人物允许向装备方向重叠 16 设计单位。 */
 const PORTRAIT_SUBJECT_WIDTH = 444;
+const GROWTH_TAB_KEYS = ["cultivate", "ascend", "jewels", "divineGear"];
+const ATTRIBUTE_NAMES = ["hero.detail.attack", "hero.detail.health", "hero.detail.defense", "hero.detail.speed"];
 
 /**
  * 详情布局由 Prefab 绑定，使用同一英雄实例打开装备、技能与属性的子窗口。
@@ -156,16 +162,12 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
     @property(Button) attributeButton: Button | null = null;
     /** 培养、升星、宝石、神装按钮，绑定顺序与原页一致。 */
     @property([Button]) growthTabs: Button[] = [];
-    /** 各培养页签的标题，使用项目简体中文文案。 */
-    @property([Label]) growthTabLabels: Label[] = [];
-    /** 当前页签的亮色贴图，与按钮一一对应。 */
-    @property([Node]) growthTabSelected: Node[] = [];
+    /** 通用页签负责按键点击以及当前页签的亮色贴图。 */
+    @property(UITabGroup) growthTabGroup: UITabGroup | null = null;
     /** 各培养页签的提醒锚点，跟随按钮自身的可见性。 */
     @property([Node]) growthReminderAnchors: Node[] = [];
-    /** 日服默认培养页，包含等级、强化、费用、属性和技能。 */
-    @property(Node) growthPanel: Node | null = null;
-    /** 其他培养页签共用的内容区。 */
-    @property(Node) featurePanel: Node | null = null;
+    /** 切换默认培养内容与其他页签共用内容。 */
+    @property(UIStateSwitch) growthState: UIStateSwitch | null = null;
     /** 子面板处理培养选择，详情只交付当前英雄与页签。 */
     @property(HeroGrowthPanel) growthDetails: HeroGrowthPanel | null = null;
     /** 阶段图标未同步时，此处显示同步状态。 */
@@ -196,8 +198,8 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
     @property(Label) upgradeLabel: Label | null = null;
     /** 普通升级或强化操作的提醒锚点。 */
     @property(Node) upgradeReminderAnchor: Node | null = null;
-    /** 两项消耗的组合节点，等待回复、达到上限或未同步时隐藏。 */
-    @property(Node) upgradeCosts: Node | null = null;
+    /** 切换升级报价及其不可用说明。 */
+    @property(UIStateSwitch) upgradeState: UIStateSwitch | null = null;
     /** 当前升级金币消耗，余额不足时按旧规则标红。 */
     @property(Label) upgradeGold: Label | null = null;
     /** 普通升级消耗英雄经验，强化时显示突破石数量。 */
@@ -253,8 +255,9 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
         this.closed = false;
         this.selectedId = args.heroId;
         this.growthTab = 0;
-        this.backButton?.node.on(Button.EventType.CLICK, this.goBack, this);
-        this.upgradeButton?.node.on(Button.EventType.CLICK, this.upgrade, this);
+        this.listenDetail(this.backButton, () => this.goBack());
+        this.listenDetail(this.upgradeButton, () => this.upgrade());
+        this.skillStops.push(GlobalI18n.instance.subscribe(() => this.refresh()));
         GlobalEvent.instance.on(HeroRosterEvent.Updated, this, this.refresh);
         GlobalEvent.instance.on(HeroLevelEvent.Updated, this, this.onUpgradeChanged);
         GlobalEvent.instance.on(BagEvent.BagUpdate, this, this.refreshEquipmentActions);
@@ -266,7 +269,9 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
         this.listenDetail(this.unequipAllButton, () => HeroEquipmentController.instance.changeAll(this.selectedId, false));
         this.listenDetail(this.attributeButton, () => this.openAttributes());
         this.listenDetail(this.settingsButton, () => this.openSettings());
-        this.growthTabs.forEach((button, index) => this.listenDetail(button, () => this.selectGrowthTab(index)));
+        if (this.growthTabGroup) {
+            this.skillStops.push(this.growthTabGroup.onChange(key => this.selectGrowthTab(GROWTH_TAB_KEYS.indexOf(key))));
+        }
         this.lockedSlots.forEach((button, index) => this.listenDetail(button, () => this.showRuneHint(index)));
         this.artifactButtons.forEach((button, index) => {
             this.listenDetail(button, () => this.openArtifact(index + 1));
@@ -292,13 +297,7 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
     /** 绑定本次详情点击，关页时从仍有效的原节点解绑。 */
     private listenDetail(button: Button | null, click: () => void): void {
         if (button) {
-            const node = button.node;
-            node.on(Button.EventType.CLICK, click);
-            this.skillStops.push(() => {
-                if (node.isValid) {
-                    node.off(Button.EventType.CLICK, click);
-                }
-            });
+            this.skillStops.push(UIButton.bind(button.node, click));
         }
     }
 
@@ -330,7 +329,7 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
     /** 切换已对当前英雄显示的页签，不发请求或修改资产。 */
     private selectGrowthTab(index: number): void {
         const hero = this.currentHero();
-        if (hero && this.growthTabs[index].node.active) {
+        if (hero && this.growthTabs[index]?.node.active) {
             this.growthTab = index;
             this.refreshGrowthTabs(hero);
         }
@@ -342,9 +341,9 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
         if (hero) {
             const locked = hero.locked;
             void GlobalUI.instance.openChild(this, ConfirmView, {
-                title: "英雄设置",
-                message: locked === undefined ? "锁定状态待同步" : locked ? "当前英雄已锁定" : "锁定后可保护此英雄",
-                confirmText: locked === undefined ? "确定" : locked ? "解锁" : "锁定",
+                title: GlobalI18n.instance.t("hero.detail.settingsTitle"),
+                message: locked === undefined ? GlobalI18n.instance.t("hero.detail.lockSync") : locked ? GlobalI18n.instance.t("hero.detail.currentlyLocked") : GlobalI18n.instance.t("hero.detail.willProtect"),
+                confirmText: locked === undefined ? undefined : locked ? GlobalI18n.instance.t("hero.detail.unlock") : GlobalI18n.instance.t("hero.detail.lock"),
                 showCancel: locked !== undefined,
                 onConfirm: () => {
                     if (locked !== undefined && !this.closed && this.selectedId === hero.id) {
@@ -364,7 +363,8 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
         const required = HeroGrowthDisplayUtils.forHero(hero).runeLevels[index];
         if (required !== null) {
             const current = index === 0 ? hero.level : hero.star;
-            GlobalUI.instance.toast(current >= required ? "符文佩戴暂未开放" : `英雄达到 ${required}${index === 0 ? " 级" : " 星"}解锁`);
+            GlobalUI.instance.toast(current >= required ? GlobalI18n.instance.t("hero.detail.runeUnavailable")
+                : GlobalI18n.instance.t(index === 0 ? "hero.detail.runeLevel" : "hero.detail.runeStar", required));
         }
     }
 
@@ -379,9 +379,8 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
         }
         this.growthTabs.forEach((button, index) => {
             button.node.active = data.tabs[index];
-            this.growthTabLabels[index].string = HeroGrowthDisplayUtils.tabNames[index];
-            this.growthTabSelected[index].active = index === this.growthTab;
         });
+        this.growthTabGroup?.select(GROWTH_TAB_KEYS[this.growthTab], false);
         const paths = [GameRedDotKey.heroUpgrade(hero.id), GameRedDotKey.heroStar(hero.id),
             GameRedDotKey.heroJewel(hero.id), GameRedDotKey.heroGodEquipment(hero.id)];
         this.growthReminderAnchors.forEach((anchor, index) => {
@@ -391,12 +390,10 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
             const requirement = data.runeLevels[index];
             const reached = requirement !== null && (index === 0 ? hero.level : hero.star) >= requirement;
             button.node.active = requirement !== null;
-            this.lockLabels[index].string = reached ? "符文" : `${requirement ?? ""}${index === 0 ? "级" : "星"}解锁`;
+            this.lockLabels[index].string = reached ? GlobalI18n.instance.t("hero.detail.rune")
+                : GlobalI18n.instance.t(index === 0 ? "hero.detail.runeLevel" : "hero.detail.runeStar", requirement ?? "");
         });
-        if (this.growthPanel && this.featurePanel) {
-            this.growthPanel.active = this.growthTab === 0;
-            this.featurePanel.active = this.growthTab !== 0;
-        }
+        this.growthState?.setState(this.growthTab === 0 ? "cultivate" : "feature");
         this.growthDetails?.show(this, this.growthTab, hero);
     }
 
@@ -437,7 +434,7 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
             const locked = !HeroArtifactUtils.active(state, hero.id, slot) && hero.level < rule.level;
             this.artifactLocks[index].active = locked;
             this.artifactRequirements[index].node.active = locked;
-            this.artifactRequirements[index].string = `Lv.${rule.level} 解锁`;
+            this.artifactRequirements[index].string = GlobalI18n.instance.t("hero.detail.runeLevel", rule.level);
             this.reminderAt(this.artifactReminderAnchors[index])?.setVisible(HeroArtifactUtils.reminder(hero, slot, state,
                 itemId => controller.balance(itemId), roster.heroes));
             this.artifactIcons[index].active = !locked;
@@ -457,7 +454,7 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
             return;
         }
         if (hero.level < rule.level && !HeroArtifactUtils.active(HeroRosterModel.instance.snapshot.artifacts, hero.id, slot)) {
-            GlobalUI.instance.toast(`英雄达到 ${rule.level} 级可激活圣器`);
+            GlobalUI.instance.toast(GlobalI18n.instance.t("hero.detail.artifactUnlock", rule.level));
             return;
         }
         void GlobalUI.instance.openChild(this, HeroArtifactView, { heroId: hero.id, slot })
@@ -550,18 +547,22 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
                 GlobalRes.setSprite(this.elementIcon, icons[elem]);
             }
         }
-        this.show({ templateId: hero.templateId, name: template?.name || "未知英雄", level: hero.level,
+        this.show({ templateId: hero.templateId, name: template?.name || GlobalI18n.instance.t("hero.detail.unknownHero"), level: hero.level,
             star: hero.star, evolution: hero.evolution });
         const levelLimit = this.refreshUpgrade();
         if (this.summary) {
             const level = levelLimit === null ? String(hero.level) : `${hero.level}/${levelLimit}`;
-            this.summary.string = `等级：${level}`;
+            this.summary.string = GlobalI18n.instance.t("hero.detail.level", level);
         }
         this.refreshStageMarks(hero);
         this.refreshGrowthTabs(hero);
         this.refreshHeader(hero);
-        const stats = hero.panelStats?.values; const names = ["攻击", "生命", "防御", "速度"], values = stats ? [stats.atk, stats.hp, stats.def, stats.spd] : [];
-        this.attributes.forEach((label, i) => { label.string = names[i] + "：" + (values[i] ?? "待同步"); });
+        const stats = hero.panelStats?.values;
+        const values = stats ? [stats.atk, stats.hp, stats.def, stats.spd] : [];
+        this.attributes.forEach((label, index) => {
+            const name = GlobalI18n.instance.t(ATTRIBUTE_NAMES[index]);
+            label.string = GlobalI18n.instance.t("hero.detail.attributeLine", name, values[index] ?? GlobalI18n.instance.t("hero.detail.pendingSync"));
+        });
         const version = ++this.paintVersion;
         this.refreshEquipment(hero, version);
         this.refreshEquipmentActions();
@@ -573,7 +574,7 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
     private refreshStageMarks(hero: OwnedHeroData): void {
         const stage = hero.stage;
         if (this.stageLabel) {
-            this.stageLabel.string = stage === undefined ? "强化待同步" : "强化：";
+            this.stageLabel.string = stage === undefined ? GlobalI18n.instance.t("hero.detail.enhanceSync") : GlobalI18n.instance.t("hero.detail.enhanceLabel");
         }
         this.stageMarks.forEach((mark, index) => {
             mark.node.active = stage !== undefined && index < hero.star;
@@ -620,7 +621,7 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
         const occupation = config.getConfig(GlobalConfig.HeroType, hero.templateId)?.occupation;
         if (this.professionLabel) {
             const job = occupation && config.getConfig(GlobalConfig.Language, 111000 + occupation)?.value;
-            this.professionLabel.string = job ? `职业：${job}` : "";
+            this.professionLabel.string = job ? GlobalI18n.instance.t("hero.detail.profession", job) : "";
         }
         if (this.professionIcon) {
             this.professionIcon.active = !!occupation;
@@ -630,7 +631,7 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
         if (this.heroPowerLabel) {
             const power = hero.panelStats?.power;
             this.heroPowerLabel.node.parent!.active = power !== undefined;
-            this.heroPowerLabel.string = power === undefined ? "" : String(power);
+            this.heroPowerLabel.string = power === undefined ? "" : LocalizedNumberUtils.formatCompact(power);
         }
         if (this.attributeButton) {
             this.attributeButton.interactable = !!hero.panelStats;
@@ -669,7 +670,7 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
 
     /** 普通升级与强化共用培养行，等待回包期间保留报价，禁用提交按钮。 */
     private refreshUpgrade(): number | null {
-        if (this.closed || !this.upgradeButton || !this.upgradeLabel || !this.upgradeCosts
+        if (this.closed || !this.upgradeButton || !this.upgradeLabel
             || !this.upgradeGold || !this.upgradeExperience || !this.upgradeStatus) {
             return null;
         }
@@ -679,22 +680,20 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
         const advancing = stage?.status === "ready";
         const ready = quote.status === "ready" || advancing;
         const pending = controller.busy;
-        this.upgradeButton.node.active = ready;
+        this.upgradeState?.setState(ready ? "ready" : "unavailable");
         this.upgradeButton.interactable = ready && !pending;
-        this.upgradeLabel.string = pending ? (advancing ? "强化中…" : "升级中…")
-            : advancing ? "强化" : quote.jumpLabel ? `升${quote.levels}级` : "升级";
+        this.upgradeLabel.string = pending ? (advancing ? GlobalI18n.instance.t("hero.detail.enhanceWorking") : GlobalI18n.instance.t("hero.detail.levelUpWorking"))
+            : advancing ? GlobalI18n.instance.t("hero.detail.enhance") : quote.jumpLabel ? GlobalI18n.instance.t("hero.detail.levelUpJump", quote.levels) : GlobalI18n.instance.t("hero.detail.levelUp");
         this.reminderAt(this.upgradeReminderAnchor)?.setVisible(ready && GlobalRedDot.instance.isVisible(GameRedDotKey.heroUpgrade(this.selectedId)));
-        this.upgradeCosts.active = ready;
-        this.upgradeGold.string = GlobalUiUtils.formatAmount(advancing ? stage.gold : quote.gold);
+        this.upgradeGold.string = LocalizedNumberUtils.formatCompact(advancing ? stage.gold : quote.gold);
         this.upgradeGold.color = (advancing ? stage.goldEnough : quote.goldEnough) ? Color.WHITE : new Color(255, 0, 0);
-        this.upgradeExperience.string = GlobalUiUtils.formatAmount(advancing ? stage.stone : quote.heroExp);
+        this.upgradeExperience.string = LocalizedNumberUtils.formatCompact(advancing ? stage.stone : quote.heroExp);
         this.upgradeExperience.color = (advancing ? stage.stoneEnough : quote.heroExpEnough) ? Color.WHITE : new Color(255, 0, 0);
         GlobalRes.setSprite(this.upgradeMaterialIcon, GameAssetPathUtils.item(advancing
             ? HeroLevelQuoteUtils.STAGE_STONE_ITEM_ID : HeroLevelQuoteUtils.EXPERIENCE_ITEM_ID));
-        this.upgradeStatus.node.active = !ready;
         this.upgradeStatus.string = stage?.status === "locked" && stage.requiredStar
-            ? `达到 ${stage.requiredStar} 星后可强化`
-            : quote.status === "max" ? "已达当前等级上限" : "培养条件待同步";
+            ? GlobalI18n.instance.t("hero.detail.enhanceAtStar", stage.requiredStar)
+            : quote.status === "max" ? GlobalI18n.instance.t("hero.detail.stageLevelCap") : GlobalI18n.instance.t("hero.detail.growthSync");
         return quote.levelLimit;
     }
 
@@ -713,9 +712,9 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
                 return;
             }
             void GlobalUI.instance.openChild(this, ConfirmView, {
-                title: "英雄强化",
-                message: `强化至 ${quote.nextStage} 阶\n消耗 ${GlobalUiUtils.formatAmount(quote.gold)} 金币及 ${quote.stone} 进阶石`,
-                confirmText: "强化",
+                title: GlobalI18n.instance.t("hero.detail.enhanceTitle"),
+                message: GlobalI18n.instance.t("hero.detail.enhanceConfirm", quote.nextStage, LocalizedNumberUtils.formatCompact(quote.gold), LocalizedNumberUtils.formatCompact(quote.stone)),
+                confirmText: GlobalI18n.instance.t("hero.detail.enhance"),
                 onConfirm: () => {
                     if (!this.closed && this.selectedId === heroId) {
                         controller.advanceStage(heroId);
@@ -735,8 +734,8 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
             return;
         }
         const advanced = (event.toStage ?? 0) > (event.fromStage ?? 0);
-        if (advanced) {
-            GlobalUI.instance.toast(`强化至 ${event.toStage} 阶`);
+        if (advanced && event.toStage !== undefined) {
+            GlobalUI.instance.toast(GlobalI18n.instance.t("hero.detail.enhanceSuccess", event.toStage));
         }
         if (advanced || (event.toLevel ?? 0) > (event.fromLevel ?? 0)) {
             void this.playUpgradeEffect();
@@ -808,13 +807,14 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
             const frame = this.equipmentFrames[index];
             let path: string = empty[index];
             let quality = 0;
-            let status = items ? "" : "待同步";
+            let status = items ? "" : GlobalI18n.instance.t("hero.detail.pendingSync");
             if (item) {
                 const template = config.requireConfig(GlobalConfig.EquipmentType, item.templateId);
                 const itemConfig = config.requireConfig(GlobalConfig.Item, item.templateId);
                 path = GameAssetPathUtils.equipment(item.templateId) || path;
                 quality = itemConfig.rare_mark || 0;
-                status = "★" + template.star + (item.soulLevel ? " · 附魂" + item.soulLevel : "");
+                const stars = "★" + template.star;
+                status = item.soulLevel ? GlobalI18n.instance.t("hero.detail.equipmentSoul", stars, item.soulLevel) : stars;
             }
             const current = () => this.paintVersion === version && this.selectedId === hero.id;
             GlobalRes.setSprite(icon, [path], current);
@@ -859,8 +859,6 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
     /** 清理本次打开绑定的事件、按钮和红点，重复打开不叠加回调。 */
     private clearListeners(): void {
         GlobalEvent.instance.offTarget(this);
-        this.backButton?.node?.off(Button.EventType.CLICK, this.goBack, this);
-        this.upgradeButton?.node?.off(Button.EventType.CLICK, this.upgrade, this);
         for (const stop of this.skillStops.splice(0)) {
             stop();
         }
@@ -879,7 +877,7 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
     /** 把传入名称写入既有标题控件，缺名时显示通用标题。 */
     private writeName(hero: HeroPortraitData): void {
         if (!this.nameLabel) return;
-        const name = hero.name && hero.name.length > 0 ? hero.name : "英雄";
+        const name = hero.name && hero.name.length > 0 ? hero.name : GlobalI18n.instance.t("hero.detail.title");
         this.nameLabel.string = name;
         this.nameLabel.node.active = true;
     }

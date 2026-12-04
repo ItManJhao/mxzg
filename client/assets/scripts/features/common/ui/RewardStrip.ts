@@ -1,5 +1,5 @@
 /** 公共奖励预览条，复用背包物品格和预制布局，点击意图交给宿主。 */
-import { _decorator, Component, instantiate, Label, Layout, Node, Prefab, Sprite, UITransform } from "cc";
+import { _decorator, Button, Component, instantiate, Label, Layout, Node, Prefab, Sprite, UITransform } from "cc";
 import { SuperContent } from "../../../kernel/framework/ui/SuperContent";
 import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
 import { UIButton } from "../../../kernel/framework/ui/UIButton";
@@ -124,7 +124,7 @@ export class RewardStrip extends Component {
                 this.paintItem(node, item);
                 node.active = item !== null;
                 if (this.click && item) {
-                    const button = node.getComponent(BagItemView)?.button;
+                    const button = node.getComponent(BagItemView)?.button ?? node.getComponent(Button);
                     if (button) {
                         this.fixedClickStops.push(UIButton.bind(button.node, () => this.click?.(item)));
                     }

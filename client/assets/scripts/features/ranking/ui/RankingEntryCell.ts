@@ -1,4 +1,6 @@
 /** 共用榜单行，绘制服务端返回的名单和独立的本人排名。 */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
 import { _decorator, Component, Label, Node, Sprite, SpriteFrame } from "cc";
 import type { RankingBoardKind, RankingEntry } from "../data/RankingData";
 import { RankingDisplayUtils } from "./RankingDisplayUtils";
@@ -37,10 +39,10 @@ export class RankingEntryCell extends Component {
         this.rankIcon!.node.active = !!flag;
         this.rankIcon!.spriteFrame = flag;
         this.rankText!.node.active = !flag;
-        this.rankText!.string = entry.rank ? String(entry.rank) : "未上榜";
+        this.rankText!.string = entry.rank ? String(entry.rank) : GlobalI18n.instance.t("ranking.unranked");
         this.entryName!.string = `${RankingDisplayUtils.serverTag(entry.serverId)}${entry.name}`;
-        this.subtitle!.string = RankingDisplayUtils.isGuild(kind) ? `会长：${entry.leaderName}` : `等级 ${entry.level}`;
-        this.score!.string = String(entry.score);
+        this.subtitle!.string = RankingDisplayUtils.isGuild(kind) ? GlobalI18n.instance.t("ranking.leader", entry.leaderName) : GlobalI18n.instance.t("ranking.level", entry.level);
+        this.score!.string = kind === "CHAPTER" ? String(entry.score) : LocalizedNumberUtils.formatCompact(entry.score);
         RankingDisplayUtils.paintPortrait(this.face!, this.border!, kind, entry);
     }
 

@@ -1,5 +1,6 @@
 /** 顶部成就达成提示。静态布局由 Prefab 保存，只负责本次提示的显示、动画和点击。 */
 import { _decorator, Button, Label, Node, tween, Tween, UITransform, Vec3, Widget } from "cc";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
@@ -9,6 +10,7 @@ const { ccclass, property } = _decorator;
 
 /** 由应用注入本次提示文案和前往成就页的操作。 */
 interface QuestCompletionArgs {
+    readonly id: number;
     readonly title: string;
     readonly openAchievements: () => boolean;
 }
@@ -42,7 +44,7 @@ export class QuestCompletionView extends BaseView<QuestCompletionArgs> {
         const height = banner.getComponent(UITransform)?.height ?? 106;
         const shown = banner.position.clone();
         const hidden = new Vec3(shown.x, shown.y + height, shown.z);
-        taskLabel.string = args.title;
+        taskLabel.string = GlobalI18n.instance.text("quest.task." + args.id) ?? args.title;
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => {
             ViewportLayoutUtils.fitVisibleRoot(this.node);
             topDock.updateAlignment();
@@ -52,13 +54,7 @@ export class QuestCompletionView extends BaseView<QuestCompletionArgs> {
                 this.close();
             }
         };
-        const buttonNode = openButton.node;
-        buttonNode.on(Button.EventType.CLICK, open);
-        this.ownListener(() => {
-            if (buttonNode.isValid) {
-                buttonNode.off(Button.EventType.CLICK, open);
-            }
-        });
+        this.onClick(openButton, open);
         this.ownListener(() => Tween.stopAllByTarget(banner));
         banner.setPosition(hidden);
         tween(banner).to(0.45, { position: shown }, { easing: "quadOut" })

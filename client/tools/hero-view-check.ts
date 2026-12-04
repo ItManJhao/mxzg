@@ -1,4 +1,8 @@
 /** 英雄页面专项：验证真实名册、页面生命周期、资源Bundle路由与异步格子复用，不连接游戏服务器。 */
+import { installUiLocale } from "./LocalizedUiFixture";
+import { UITabGroup } from "../assets/scripts/kernel/framework/ui/UITabGroup";
+import { UIButton } from "../assets/scripts/kernel/framework/ui/UIButton";
+import { UIStateSwitch } from "../assets/scripts/kernel/framework/ui/UIStateSwitch";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
 import { RedDotFixture } from "./RedDotFixture";
 import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
@@ -37,7 +41,7 @@ import { existsSync, readFileSync } from "fs";
 
 import { join } from "path";
 
-import { assetManager, Button, director, Director, Label, Mask, Node, Prefab, resources, Sprite, SpriteFrame, UIOpacity, UITransform } from "cc";
+import { assetManager, Button, director, Director, Label, Mask, Node, Prefab, resources, RichText, Sprite, SpriteFrame, UIOpacity, UITransform } from "cc";
 
 import { HeroIconCellView } from "../assets/scripts/features/hero/ui/HeroIconCellView";
 import { HeroCreationCellView } from "../assets/scripts/features/hero/ui/HeroCreationCellView";
@@ -207,6 +211,9 @@ function checkPrefab(): void {
     + Math.max(0, starGroup._children.length - 1) * starLayout._spacingX;
   assert(starTransform._contentSize.width === fullStarWidth, "星容器初始宽度等于原五子星宽、缩放、边距及间距");
   const cell = component(cellData, cellType);
+  const buttonType = classId(metaUuid("client/assets/scripts/kernel/framework/ui/UIButton.ts.meta"));
+  assert(cellData[1]._components.some(reference => cellData[idOf(reference)].__type__ === buttonType),
+    "共用头像格保留原按钮并接通公共点击入口");
   assertNode(cellData, cell.comp, "face", 19, "spr_face");
   const faceScale = cellData[idOf(cell.comp.face)]._lscale;
   assert(faceScale.x === 0.9 && faceScale.y === 0.9, "名册头像按 0.9 缩放，不缩小品质框和等级");
@@ -251,11 +258,17 @@ function checkPrefab(): void {
   assert(infoData[idOf(info.comp.portrait)]._name === "node_equip", "立绘挂在 node_equip");
   assert(!("talk" in info.comp) && !("hitMenus" in info.comp), "只读详情不保留无用旧布局与养成台词绑定");
   assert(infoData.some(row => row._name === "Background"), "详情背景保存在完整Prefab");
-  const infoText = JSON.stringify(infoData);
-  assert(infoText.indexOf("图鉴") >= 0, "详情底栏有图鉴");
-  assert(infoText.indexOf("一键穿装") >= 0 && infoText.indexOf("一键卸下") >= 0 && infoText.indexOf("升级") >= 0,
-    "现在的详情保留一键穿装、一键卸下和普通升级");
-  assert(infoText.indexOf("设置") >= 0 && infoText.indexOf("展开") >= 0, "详情有设置和展开");
+  for (const key of ["catalog", "equipAll", "unequipAll", "levelUp", "settings", "unfold"]) {
+    assert(infoData.some(row => row.langKey === "hero.detail." + key && row.shrink), "详情操作保存可缩放的四语标签");
+  }
+  const panel = layer.find(row => row.asset?.__uuid__ === metaUuid("client/assets/bundles/module/common/prefabs/CommonPanel1.prefab.meta"));
+  assert(panel?.instance, "英雄列表原地嵌套公共面板");
+  const panelOverrides = layer[idOf(panel.instance)].propertyOverrides.map((value: { __id__: number }) => layer[idOf(value)]);
+  assert(panelOverrides.some((row: PrefabObj) => row.propertyPath[0] === "langKey" && row.value === "hero.detail.title"),
+    "共用面板只在英雄列表实例覆盖标题");
+  const attributeRow = loadPrefab("client/assets/bundles/module/hero/prefabs/HeroAttributeRow.prefab");
+  assert(attributeRow[1]._children.map((value: { __id__: number }) => attributeRow[idOf(value)]._name).join() === "Icon,Text",
+    "英雄属性虚拟行保留 Icon 和 Text 路径");
 }
 
 function uiHeight(data: PrefabObj[], nodeId: number): number {
@@ -311,6 +324,10 @@ function makeCell(node: Node, view = HeroIconCellView): void {
   node.setScale(scale.x, scale.y, scale.z);
   const cell = node.addComponent(view);
   cell.button = node.addComponent(Button);
+  const click = node.addComponent(UIButton);
+  click.throttleMs = 0;
+  click["onLoad"]();
+  click["onEnable"]();
   cell.face = new Node("spr_face");
   cell.face.addComponent(Sprite);
   cell.face.parent = node;
@@ -420,7 +437,12 @@ function makeView(): HeroListView {
   view.elemButtons = board.elemButtons;
   view.catalogTab = buttonOn("CatalogTab");
   view.catalogTab.node.parent = host;
-  view.tabFrames = [new SpriteFrame(), new SpriteFrame()];
+  view.rosterTabGroup = host.addComponent(UITabGroup);
+  view.rosterTabGroup.configure([
+    { key: "roster", button: view.btnHero },
+    { key: "catalog", button: view.catalogTab },
+  ], "roster");
+  view.rosterTabGroup["onEnable"]();
   const catalog = new Node("CatalogElements");
   catalog.parent = boardRoot;
   for (const element of ["Fire", "Water", "Wind", "Light", "Dark"]) {
@@ -444,6 +466,11 @@ function makeView(): HeroListView {
   view.astrolabeButton.node.parent = host;
   view.evolutionCatalogButton = buttonOn("EvolutionCatalogButton");
   view.evolutionCatalogButton.node.parent = boardRoot;
+  view.modeState = host.addComponent(UIStateSwitch);
+  view.modeState.configure([
+    { state: "roster", nodes: [view.capacityLabel.node.parent!, view.elemButtons[0].node.parent!] },
+    { state: "catalog", nodes: [catalog, view.dragonTab.node, view.astrolabeButton.node, view.evolutionCatalogButton.node] },
+  ]);
 
   return view;
 }
@@ -815,7 +842,7 @@ async function checkReadonlyInfo(): Promise<void> {
    "DivineEquipmentTab", "RuneLevelSlot", "RuneStarSlot"];
  assert(activeButtons.length === initiallyAvailable.length && initiallyAvailable.every(name => activeButtons.includes(name)),
    "详情只绑定已经实现的操作按钮和只读页签/门槛入口");
- const extraBindings = { growthTabs: 4, growthTabLabels: 4, growthTabSelected: 4, lockedSlots: 2,
+ const extraBindings = { growthTabs: 4, lockedSlots: 2,
    lockLabels: 2, stageMarks: 6, skillBadges: 4, skillBadgeLabels: 4, portraitBackdrop: 2 };
  for (const [field, length] of Object.entries(extraBindings)) {
    assert(detail?.[field]?.length === length, `英雄详情 Prefab 绑定缺失：${field}`);
@@ -842,8 +869,9 @@ async function checkReadonlyInfo(): Promise<void> {
      assert(component?.__type__ === type && data[idOf(component.node)]?._name === name,
          `普通升级 Prefab 绑定错误：${field}`);
  }
- assert(data[idOf(detail?.upgradeCosts)]?._name === "UpgradeCosts"
-     && data[idOf(detail?.upgradeReminderAnchor)]?._name === "UpgradeReminderAnchor", "消耗区域与红点锚点由 Prefab 布置");
+ const ready = data[idOf(detail?.upgradeState)]?.states.find((row: { state: string }) => row.state === "ready");
+ assert(ready.nodes.some((row: { __id__: number }) => data[idOf(row)]._name === "UpgradeCosts")
+     && data[idOf(detail?.upgradeReminderAnchor)]?._name === "UpgradeReminderAnchor", "消耗区状态与红点锚点由 Prefab 布置");
 }
 
 /** 从已安装的真实表核对升星配方、可达符文门槛和正式服例图的立绘。 */
@@ -905,12 +933,17 @@ async function checkLevelPresentation(): Promise<void> {
     page.summary = child("Summary").addComponent(Label);
     page.upgradeButton = child("OrdinaryUpgradeButton").addComponent(Button);
     page.upgradeLabel = child("UpgradeActionLabel").addComponent(Label);
-    page.upgradeCosts = child("UpgradeCosts");
+    const upgradeCosts = child("UpgradeCosts");
     page.upgradeReminderAnchor = child("UpgradeReminderAnchor");
     page.upgradeReminderAnchor.addComponent(UITransform).setContentSize(23, 23);
     page.upgradeGold = child("GoldAmount").addComponent(Label);
     page.upgradeExperience = child("ExperienceAmount").addComponent(Label);
     page.upgradeStatus = child("UpgradeLimitStatus").addComponent(Label);
+    page.upgradeState = root.addComponent(UIStateSwitch);
+    page.upgradeState.configure([
+      { state: "ready", nodes: [page.upgradeButton.node, upgradeCosts] },
+      { state: "unavailable", nodes: [page.upgradeStatus.node] },
+    ], "unavailable");
     page.upgradeEffect = child("OrdinaryUpgradeEffect").addComponent(Sprite);
     page.upgradeEffectOpacity = page.upgradeEffect.node.addComponent(UIOpacity);
     (page as any).mountPortrait = () => {};
@@ -924,7 +957,7 @@ async function checkLevelPresentation(): Promise<void> {
         await Promise.resolve();
         const dot = page.upgradeReminderAnchor.getChildByName("RedDot");
         assert(page.summary.string.startsWith("等级：1/30"), "详情同时展示等级与当前阶上限");
-        assert(page.upgradeLabel.string === "升5级" && page.upgradeCosts.active && dot?.active,
+        assert(page.upgradeLabel.string === "升5级" && upgradeCosts.active && dot?.active,
             "旧低级英雄按可承担数量显示升级");
         assert(page.upgradeGold.string === "410" && page.upgradeExperience.string === "105", "显示两项累计消耗");
 
@@ -939,7 +972,7 @@ async function checkLevelPresentation(): Promise<void> {
         page.upgradeReminderAnchor = null;
         pending = true;
         events.emit(HeroLevelEvent.Updated, {});
-        assert(!page.upgradeButton.interactable && page.upgradeLabel.string === "升级中…" && page.upgradeCosts.active
+        assert(!page.upgradeButton.interactable && page.upgradeLabel.string === "升级中…" && upgradeCosts.active
             && page.upgradeGold.string === "410" && page.upgradeExperience.string === "105",
             "普通升级在途时保留费用区域和价格，只禁用操作");
         pending = false;
@@ -1173,13 +1206,16 @@ async function checkDirectTemplateLookup(): Promise<void> {
     direct.getFile = (() => {
         throw new Error("模板查询不应读取整张配置表");
     }) as typeof direct.getFile;
-    direct.getConfig = ((name: typeof GlobalConfig.HeroType | typeof GlobalConfig.Item, key: number) => {
+    direct.getConfig = ((name: typeof GlobalConfig.HeroType | typeof GlobalConfig.Item | typeof GlobalConfig.Language, key: number) => {
         assert(key !== undefined, "模板投影必须使用主键，不取整表");
         calls.push({ name, key });
+        if (name === GlobalConfig.Language) {
+            return { key, value: title };
+        }
         const row = get(name, key);
         return row && name === GlobalConfig.HeroType ? {
             ...row,
-            note: title,
+            note: "配置备注",
             item_id: omittedIcon ? undefined : fallback ? 0 : (row as any).item_id,
             elem: omittedElement ? undefined : (row as any).elem,
         } : row;
@@ -1190,12 +1226,12 @@ async function checkDirectTemplateLookup(): Promise<void> {
     title = "更新后的模板名称";
     assert(HeroCatalog.find(10101001, direct)?.name === title && first.name === "首次模板名称",
         "再次查询取得当前行，不读页面旧索引；返回值不修改以前的投影");
-    assert(calls.length === 2 && calls.every(call => call.name === GlobalConfig.HeroType && call.key === 10101001),
-        "正常头像只查询所需英雄行，不扫描全英雄或物品表");
+    assert(calls.map(call => call.name).join() === [GlobalConfig.HeroType, GlobalConfig.Language, GlobalConfig.HeroType, GlobalConfig.Language].join()
+        && calls.every(call => call.key === 10101001), "正常头像只按主键查询英雄和语言行");
     fallback = true;
     assert(HeroCatalog.find(10101001, direct)?.icon === "hero/ui/hero-icon_20101001",
         "缺item_id时保留原有同模板物品hero-icon回退");
-    assert(calls[calls.length - 1].name === GlobalConfig.Item && calls[calls.length - 1].key === 10101001,
+    assert(calls[calls.length - 2].name === GlobalConfig.Item && calls[calls.length - 2].key === 10101001,
         "物品回退也只查询目标主键");
     omittedIcon = true;
     omittedElement = true;
@@ -1239,12 +1275,10 @@ async function checkGrowthReminderTabs(): Promise<void> {
     const reserve = { id: "growth-red-dot-reserve", templateId: 10101001, star: 1, level: 1 };
     const root = new Node("HeroInfoFixture");
     const view = root.addComponent(HeroInfoView);
-    for (const name of HeroGrowthDisplayUtils.tabNames) {
+    for (const name of ["CultivationTab", "AscensionTab", "GemTab", "DivineEquipmentTab"]) {
         const tab = new Node(name);
         tab.parent = root;
         view.growthTabs.push(tab.addComponent(Button));
-        view.growthTabLabels.push(new Node("Title").addComponent(Label));
-        view.growthTabSelected.push(new Node("Selection"));
         const anchor = new Node("GrowthReminderAnchor");
         anchor.parent = tab;
         anchor.setPosition(46, 18, 0);
@@ -1278,9 +1312,35 @@ async function checkGrowthReminderTabs(): Promise<void> {
     }
 }
 
+/** 英语词组应位于同一 RichText 文本段，日语在高亮店名前结束上句。 */
+async function checkDialogueLocalization(): Promise<void> {
+  const root = new Node("HeroListDialogueFixture");
+  const view = root.addComponent(HeroListView);
+  const bodyNode = new Node("DialogueBody");
+  bodyNode.parent = root;
+  const body = bodyNode.addComponent(RichText);
+  const action = new Node("DialogueAction").addComponent(Label);
+  Object.assign(view, { dialogueText: body, dialogueActionLabel: action });
+  const reads: boolean[] = [];
+  try {
+    for (const [locale, phrase] of [["en", "in Hero Shop"], ["ja", "あります。"]]) {
+      await installUiLocale(locale);
+      Reflect.get(view, "showDialogue").call(view);
+      reads.push(body.string.includes(phrase));
+    }
+    assert(reads.every(Boolean), "实际对白的英文词组与日语句号：" + reads.join(", "));
+  } finally {
+    action.node.destroy();
+    root.destroy();
+    await installUiLocale();
+  }
+}
+
 /** 顺序执行英雄页面和数据回归，最后报告全部检查结果。 */
 async function main() {
+  await installUiLocale();
   await ConfigFixtureUtils.installReal();
+  await checkDialogueLocalization();
   await checkDirectTemplateLookup();
   await checkSharedHeroPortraitAssets();
   checkGrowthReference();

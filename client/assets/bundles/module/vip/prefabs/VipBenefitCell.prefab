@@ -91,7 +91,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 478,
-      "height": 42
+      "height": 70
     },
     "_objFlags": 0,
     "__type__": "cc.UITransform",
@@ -321,7 +321,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 389,
-      "height": 42
+      "height": 59
     },
     "_objFlags": 0,
     "__type__": "cc.UITransform",
@@ -430,7 +430,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": -21,
+      "y": -35,
       "z": 0
     },
     "_lrot": {

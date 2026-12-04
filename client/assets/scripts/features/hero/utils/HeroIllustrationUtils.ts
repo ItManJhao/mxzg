@@ -2,6 +2,7 @@
  * 英雄和进化图鉴的配置投影。供英雄列表与只读详情使用，历史解锁来自名册快照。
  * 等级、原始属性、技能和进化分支均按原客户端规则计算，不读写养成状态。
  */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type {
     HeroIllustrationBranchData,
     HeroIllustrationEntry,
@@ -202,7 +203,7 @@ export class HeroIllustrationUtils {
     ): HeroIllustrationEntry {
         return {
             templateId: template.type, stars, level, elem: template.elem!, occupation: template.occupation ?? 0,
-            name: this.language(config, template.type) || template.note || `英雄 ${template.type}`,
+            name: this.language(config, template.type) || template.note || GlobalI18n.instance.t("hero.detail.unknownTemplate", template.type),
             face: GameAssetPathUtils.hero(faceModel + 10000000), skinId, unlocked,
         };
     }
@@ -250,7 +251,7 @@ export class HeroIllustrationUtils {
             this.warnMissing("PREVIEW_SKILL", `${id}:${level}`);
         }
         return { slot, id, level, unlockStage: null, available: !!name && !!description, icon: GameAssetPathUtils.skill(id),
-            name: name || "技能配置缺失", description: description || "技能说明暂不可用" };
+            name: name || GlobalI18n.instance.t("hero.detail.skillConfigMissing"), description: description || GlobalI18n.instance.t("hero.detail.skillDescriptionMissing") };
     }
 
     /** 从现行模板读取公共数据。原版专属补充只在图鉴内可见。 */

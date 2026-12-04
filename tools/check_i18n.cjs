@@ -116,6 +116,16 @@ function main() {
         rows.set(spec.locale, full);
     }
     const base = rows.get(manifest.fallback[manifest.fallback.length - 1]);
+    const taskTitles = new Map([...rows].map(([locale, entries]) => [locale, new Map(entries
+        .filter(row => String(row.key).startsWith('quest.task.')).map(row => [row.key, row.value]))]));
+    const titleCount = taskTitles.get('zh-Hans').size;
+    if (titleCount) {
+        for (const [locale, titles] of taskTitles) {
+            assert.equal(titles.size, titleCount, '任务标题缺少对应语种：' + locale);
+            assert.equal([...titles.values()].some(text => /\[[12]\]/.test(text)), false, '任务标题保留未展开占位符');
+        }
+        assert.notEqual(taskTitles.get('en').get('quest.task.1'), taskTitles.get('zh-Hans').get('quest.task.1'));
+    }
     for (const [locale, translation] of rows) {
         translation.forEach((row, index) => {
             assert.equal(row.key, base[index].key, '完整语种键错位：' + locale + '/' + row.key);

@@ -1,6 +1,10 @@
 /** 契约阵型专项：检查旧表显示规则和 Creator 实际窗口、列表格的绑定。 */
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
+import { Label, Node, Sprite } from "cc";
+import { GlobalRes } from "../assets/scripts/kernel/framework/assets/GlobalRes";
+import { FormationMatrixCellView } from "../assets/scripts/features/hero/ui/FormationMatrixCellView";
+import type { FormationMatrixEntry } from "../assets/scripts/features/hero/data/HeroUtilityData";
 import { ProjectConfigStore } from "../assets/scripts/game/config/ProjectConfigStore";
 import { PREFAB_UUID } from "../assets/scripts/game/config/PrefabCatalog";
 import { PrefabPlanUtils } from "../assets/scripts/game/config/PrefabPlanUtils";
@@ -114,6 +118,15 @@ function checkPrefabs(): void {
     }
     const states = ["lock", "current", "selected"].map(field => bound(cell, cellView[field], "cc.Node", field));
     assert.equal(new Set(states).size, 3, "锁定、当前和选中态应分开显示");
+    const badge = states[1];
+    assert.equal(badge._name, "CurrentBadge");
+    assert.deepEqual(badge._components?.map(ref => cell[ref.__id__].__type__).sort(), ["cc.Sprite", "cc.UITransform"]);
+    const caption = bound(cell, (badge._children as PrefabReference[])[0], "cc.Node", "CurrentBadgeLabel");
+    assert.equal(caption._name, "CurrentBadgeLabel");
+    const components = caption._components?.map(ref => cell[ref.__id__]);
+    assert(components?.some(row => row.__type__ === "cc.Label"));
+    assert(components?.some(row => row.__type__ === componentId("kernel/framework/ui/I18nText")
+        && row.langKey === "formation.currentBadge" && row.shrink === true));
 
     const locks = view.slotLocks as readonly PrefabReference[];
     const bonuses = view.slotBonuses as readonly PrefabReference[];
@@ -129,6 +142,28 @@ function checkPrefabs(): void {
     positions.sort((left, right) => right.y - left.y || left.x - right.x);
     assert.deepEqual(positions.map(slot => slot.id), [4, 3, 2, 1, 8, 7, 6, 5]);
     assert.equal(new Set(positions.map(slot => slot.y)).size, 2);
+}
+
+/** 虚拟格复用时四种显示状态逐次覆盖，当前标记和选中描边互相独立。 */
+function checkBadgeStates(entry: FormationMatrixEntry): void {
+    const row = new Node().addComponent(FormationMatrixCellView);
+    Object.assign(row, {
+        icon: new Node().addComponent(Sprite), nameLabel: new Node().addComponent(Label),
+        kindLabel: new Node().addComponent(Label), lockLabel: new Node().addComponent(Label),
+        lock: new Node(), current: new Node(), selected: new Node(),
+    });
+    const setSprite = GlobalRes.setSprite;
+    try {
+        GlobalRes.setSprite = () => {};
+        for (const [unlocked, current, selected] of [[true, true, false], [true, false, true],
+            [true, false, false], [false, false, true]]) {
+            row.show(entry, unlocked, current, selected);
+            assert.deepEqual([row.lock!.active, row.current!.active, row.selected!.active],
+                [!unlocked, current, selected]);
+        }
+    } finally {
+        GlobalRes.setSprite = setSprite;
+    }
 }
 
 /** 在专项中替换一张说明表，仍使用真实语言查询，不修改已安装配置。 */
@@ -147,6 +182,7 @@ async function main(): Promise<void> {
     assert.throws(() => FormationMatrixUtils.list(new ProjectConfigStore()), /battlematrix.*尚未加载/);
     const config = await ConfigFixtureUtils.installReal(new ProjectConfigStore());
     const matrices = FormationMatrixUtils.list(config);
+    checkBadgeStates(matrices[0]);
     assert.deepEqual(matrices.map(matrix => matrix.id), [1, 2, 3, 4, 5, 6, 7, 8]);
     assert(matrices.every(matrix => matrix.slots.length === 8 && matrix.slots.every((slot, index) => slot.position === index + 1)));
     assert.deepEqual([matrices[0].name, matrices[0].kind, matrices[0].requirement], ["起源", "平衡型", "默认开启"]);

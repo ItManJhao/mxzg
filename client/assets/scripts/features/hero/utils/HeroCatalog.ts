@@ -1,6 +1,7 @@
 /** 英雄模板显示投影：按需查询唯一ProjectConfigStore中的当前英雄行及必要的物品回退行。
  * 不再按页面复制整表或建立模板Map；仅返回名称、元素和图标，不持有玩家、配置或资源状态。
  */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { HeroTemplateFaceData } from "../data/HeroUtilityData";
 import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
 import { GlobalConfig } from "../../../game/config/GlobalConfig";
@@ -34,9 +35,10 @@ export class HeroCatalog {
             }
         }
         const elem = row.elem;
+        const name = config.getConfig(GlobalConfig.Language, row.type)?.value.trim() || row.note?.trim();
         return Object.freeze({
             templateId: row.type,
-            name: typeof row.note === "string" && row.note.trim() ? row.note.trim() : "英雄 " + row.type,
+            name: name || GlobalI18n.instance.t("hero.detail.unknownTemplate", row.type),
             elem: HeroCatalog.positive(elem) && elem <= 5 ? elem : null,
             icon,
         });

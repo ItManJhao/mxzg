@@ -1224,7 +1224,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 478,
-      "height": 534
+      "height": 519
     },
     "_objFlags": 0,
     "__type__": "cc.UITransform",
@@ -1319,7 +1319,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 478,
-      "height": 534
+      "height": 519
     },
     "_objFlags": 0,
     "__type__": "cc.UITransform",
@@ -1380,7 +1380,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": 267,
+      "y": 259.5,
       "z": 0
     },
     "_objFlags": 0,
@@ -1432,7 +1432,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 478,
-      "height": 534
+      "height": 519
     },
     "_objFlags": 0,
     "__type__": "cc.UITransform",
@@ -1466,12 +1466,12 @@
     "_cellSize": {
       "__type__": "cc.Size",
       "width": 478,
-      "height": 42
+      "height": 70
     },
     "_startAxis": 0,
     "_paddingLeft": 0,
     "_paddingRight": 0,
-    "_paddingTop": 0,
+    "_paddingTop": 22,
     "_paddingBottom": 0,
     "_spacingX": 0,
     "_spacingY": 0,
@@ -1493,12 +1493,12 @@
     "explicitCellSize": {
       "__type__": "cc.Size",
       "width": 478,
-      "height": 42
+      "height": 70
     },
     "previewCount": 0,
     "spacingX": 0,
     "spacingY": 0,
-    "paddingTop": 0,
+    "paddingTop": 22,
     "paddingBottom": 0,
     "paddingLeft": 0,
     "paddingRight": 0,
@@ -1895,7 +1895,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": -33,
+      "y": -40.5,
       "z": 0
     },
     "_objFlags": 0,
@@ -1942,7 +1942,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 478,
-      "height": 534
+      "height": 519
     },
     "_objFlags": 0,
     "__type__": "cc.UITransform",

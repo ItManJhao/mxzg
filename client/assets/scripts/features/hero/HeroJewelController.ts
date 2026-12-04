@@ -2,6 +2,7 @@
  * 英雄宝石的认证请求和完成提示。提交后由现有英雄名册和背包快照刷新已镶状态。
  * 只持有待回包按钮状态，账号通道负责连接隔离和已有回包关联。
  */
+import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import { BaseController } from "../../kernel/framework/BaseController";
 import { GlobalEvent } from "../../kernel/framework/GlobalEvent";
 import { GlobalUI } from "../../kernel/framework/ui/GlobalUI";
@@ -91,7 +92,7 @@ export class HeroJewelController extends BaseController {
         this.operations.send(this, Protocol.HERO_JEWEL_CHANGE, request, error => {
             this.waiting = false;
             GlobalEvent.instance.emit(HeroEvent.JewelUpdated, undefined);
-            GlobalUI.instance.toast(error instanceof Error ? error.message : "宝石操作失败");
+            GlobalUI.instance.toast(error instanceof Error ? error.message : GlobalI18n.instance.t("heroGrowth.jewel.failed"));
         }, value => {
             if (Object.entries(request).some(([key, expected]) => Reflect.get(value as object, key) !== expected)) {
                 throw new Error("宝石回包与本次操作不符");
@@ -105,15 +106,15 @@ export class HeroJewelController extends BaseController {
         GlobalEvent.instance.emit(HeroEvent.JewelUpdated, receipt);
         const combining = receipt.action === "COMBINE" || receipt.action === "COMBINE_ALL";
         if (!receipt.changed) {
-            GlobalUI.instance.toast(combining ? "没有可合成的宝石" : "当前宝石无需调整");
+            GlobalUI.instance.toast(combining ? GlobalI18n.instance.t("heroGrowth.jewel.noCombine") : GlobalI18n.instance.t("heroGrowth.jewel.unchanged"));
             return;
         }
         if (combining) {
             const summary = receipt.rewards.map(item =>
-                `${BagItemCatalog.face(item.itemId, item.quantity).title}×${item.quantity}`).join("、");
-            GlobalUI.instance.toast(`合成获得 ${summary}`);
+                `${BagItemCatalog.face(item.itemId, item.quantity).title}×${item.quantity}`).join(", ");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("heroGrowth.jewel.combined", summary));
             return;
         }
-        GlobalUI.instance.toast(receipt.action === "EQUIP" || receipt.action === "EQUIP_ALL" ? "宝石已镶嵌" : "宝石已卸下");
+        GlobalUI.instance.toast(receipt.action === "EQUIP" || receipt.action === "EQUIP_ALL" ? GlobalI18n.instance.t("heroGrowth.jewel.equipped") : GlobalI18n.instance.t("heroGrowth.jewel.removed"));
     }
 }

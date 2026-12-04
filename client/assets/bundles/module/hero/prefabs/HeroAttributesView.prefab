@@ -310,6 +310,9 @@
       },
       {
         "__id__": 18
+      },
+      {
+        "__id__": 53
       }
     ],
     "_prefab": {
@@ -352,7 +355,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 240,
+      "width": 305,
       "height": 45
     },
     "_objFlags": 0,
@@ -374,7 +377,7 @@
     "_actualFontSize": 27,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "英雄属性",
+    "_string": "",
     "_font": null,
     "_srcBlendFactor": 2,
     "__type__": "cc.Label",
@@ -472,6 +475,9 @@
       },
       {
         "__id__": 26
+      },
+      {
+        "__id__": 55
       }
     ],
     "_prefab": {
@@ -1061,6 +1067,9 @@
       },
       {
         "__id__": 50
+      },
+      {
+        "__id__": 54
       }
     ],
     "_prefab": {
@@ -1213,5 +1222,50 @@
     "__prefab": {
       "__id__": 51
     }
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 13
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "hero.detail.attributes",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 45
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "hero.detail.partialAttributes",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 19
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
   }
 ]

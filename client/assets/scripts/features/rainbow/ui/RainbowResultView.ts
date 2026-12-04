@@ -2,8 +2,9 @@
  * 彩虹圣殿夺位成功后的专用结算。
  * 展示冻结的神位称号、其真实属性加成和通用战斗统计，关闭后返回地图。
  */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { BattleDetailArgs } from "../../battle/data/BattleViewData";
-import { _decorator, Button, Label, Sprite, SpriteFrame, UITransform } from "cc";
+import { _decorator, Button, Label, Sprite, UITransform } from "cc";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
@@ -42,25 +43,23 @@ export class RainbowResultView extends BaseView<RainbowResultArgs> {
     @property(Label) private attackBonus: Label | null = null;
     /** 夺位角色当前生效的生命百分比。 */
     @property(Label) private healthBonus: Label | null = null;
-    /** 彩虹之王、骑士、护卫按类型顺序存放。 */
-    @property([SpriteFrame]) private titleFrames: SpriteFrame[] = [];
 
     /** 展示冻结奖励并接入战斗统计和关闭。 */
     public onOpen(args?: RainbowResultArgs): void {
         super.onOpen(args);
         if (!args || !this.panel || !this.detailsButton || !this.closeButton || !this.title
-            || !this.attackBonus || !this.healthBonus || this.titleFrames.length !== 3) {
+            || !this.attackBonus || !this.healthBonus) {
             throw new Error("彩虹圣殿挑战结算参数或绑定缺失");
         }
-        this.title.spriteFrame = this.titleFrames[args.seat.type - 1];
-        this.attackBonus.string = "攻击力：+" + RainbowPresentationUtils.bonus(args.seat.attackBonus);
-        this.healthBonus.string = "生命值：+" + RainbowPresentationUtils.bonus(args.seat.healthBonus);
-        this.ownListener(RainbowPresentationUtils.bindButton(this.closeButton, () => this.close()));
-        this.ownListener(RainbowPresentationUtils.bindButton(this.detailsButton, () => {
+        RainbowPresentationUtils.paintTitle(this.title, args.seat.type);
+        this.attackBonus.string = GlobalI18n.instance.t("rainbow.attackBonus", RainbowPresentationUtils.bonus(args.seat.attackBonus));
+        this.healthBonus.string = GlobalI18n.instance.t("rainbow.healthBonus", RainbowPresentationUtils.bonus(args.seat.healthBonus));
+        this.onClick(this.closeButton, () => this.close());
+        this.onClick(this.detailsButton, () => {
             void GlobalUI.instance.openChild(this, BattleDetailLayer, {
                 units: args.units, names: args.names, won: true,
             }).catch(() => { /* 统一开窗入口反馈。 */ });
-        }));
+        });
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node,
             () => RainbowPresentationUtils.fitPanel(this.node, this.panel!)));
     }

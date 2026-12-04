@@ -2,6 +2,7 @@
 import type { SummonReferenceRow } from "../data/HeroUtilityData";
 import { _decorator, Button, Label, Node, UITransform } from "cc";
 import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { GlobalClock } from "../../../kernel/core/GlobalClock";
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
@@ -9,14 +10,16 @@ import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { UITabGroup } from "../../../kernel/framework/ui/UITabGroup";
 import { BagModel } from "../../bag/BagModel";
 import { FirstSummonUtils } from "../utils/FirstSummonUtils";
 import type { SummonDetails } from "../data/FirstSummonData";
 import { SummonReferenceUtils } from "../utils/SummonReferenceUtils";
 
 const { ccclass, property } = _decorator;
-/** 顺序与预制体页签一致，最后一个页签展示祈愿条件。 */
-const pools = ["NORMAL", "FRIENDSHIP", "ADVANCED", "POINTS"] as const;
+/** 前四个页签直接使用召唤池标识，最后一个展示祈愿条件。 */
+const pools = ["NORMAL", "FRIENDSHIP", "ADVANCED", "POINTS", "prayer"] as const;
+const titles = { rates: "heroSummon.rates", lineups: "heroSummon.lineups", prayer: "heroSummon.prayer" } as const;
 
 /** 公示、推荐及祈愿使用不同数据，共享面板布局。 */
 type SummonInfoKind = "rates" | "lineups" | "prayer";
@@ -46,10 +49,8 @@ export class SummonInfoView extends BaseView<SummonInfoArgs> {
     @property(Label) titleLabel: Label | null = null;
     /** 基础、友情、高级、积分、祈愿五个公示页签。 */
     @property([Button]) tabs: Button[] = [];
-    /** 各页签的预制体文字。 */
-    @property([Label]) tabLabels: Label[] = [];
-    /** 当前选中的公示页签背景。 */
-    @property([Node]) tabHighlights: Node[] = [];
+    /** 公示页签负责选中态和唯一点击监听。 */
+    @property(UITabGroup) tabGroup: UITabGroup | null = null;
     /** 虚拟列表，按视口渲染文字和头像。 */
     @property(SuperScroll) list: SuperScroll | null = null;
 
@@ -62,19 +63,26 @@ export class SummonInfoView extends BaseView<SummonInfoArgs> {
     /** 注册当前列表节点和页签，公示默认展示高级召唤。 */
     public onOpen(args?: SummonInfoArgs): void {
         if (!args || !this.panel || !this.closeButton || !this.titleLabel || !this.list
-            || this.tabs.length !== 5 || this.tabHighlights.length !== 5 || this.tabLabels.length !== 5) {
+            || this.tabs.length !== pools.length || !this.tabGroup) {
             throw new Error("召唤说明预制体绑定不完整");
         }
-        this.titleLabel.string = { rates: "召唤概率", lineups: "阵容推荐", prayer: "召唤祈愿" }[args.kind];
         this.bindScroll(this.list, this.renderRow);
         this.onClick(this.closeButton, () => this.close());
-        this.tabs.forEach((button, index) => {
-            button.node.active = args.kind === "rates";
-            this.onClick(button, () => this.showRates(index));
-        });
+        this.tabs.forEach(button => { button.node.active = args.kind === "rates"; });
         this.bindPanelScale(this.panel!, 0.94, 0.88);
+        this.tabGroup.select("ADVANCED", false);
+        this.ownListener(this.tabGroup.onChange(() => this.refreshContent()));
+        this.ownListener(GlobalI18n.instance.subscribe(() => this.refreshContent()));
+        this.refreshContent();
+    }
+
+    /** 按窗口类型及当前页签更新标题和说明。 */
+    private refreshContent(): void {
+        const args = this.args!;
+        this.titleLabel!.string = GlobalI18n.instance.t(titles[args.kind]);
         if (args.kind === "rates") {
-            this.showRates(2);
+            const pool = pools.find(key => key === this.tabGroup!.selectedKey) ?? "ADVANCED";
+            this.showRows(pool === "prayer" ? this.prayerRows(args.state) : SummonReferenceUtils.rates(pool));
         } else if (args.kind === "lineups") {
             this.showRows(SummonReferenceUtils.lineups());
         } else {
@@ -87,21 +95,15 @@ export class SummonInfoView extends BaseView<SummonInfoArgs> {
         const required = Number(FirstSummonUtils.system("adv_summon_wish_time"));
         const duration = Number(FirstSummonUtils.system("hero_prayer_duration"));
         const points = BagModel.instance.quantity(900303);
+        const i18n = GlobalI18n.instance;
         return [
-            { text: `祈愿点数  ${points}/${required}`, icon: GameAssetPathUtils.ui("hero", "summon-hero-prayer_btn-prayer-1") },
-            { text: "高级召唤累积祈愿点数" },
-            { text: `购买祈愿礼包后解锁，资格有效期 ${duration} 天` },
-            { text: "祈愿开放后可选择火、水、木元素" },
-            { text: (state?.prayerEndsAtSeconds ?? 0) > (GlobalClock.instance.nowSeconds() ?? 0)
-                ? "当前账号有祈愿资格" : "本服支付尚未开放" },
+            { text: i18n.t("heroSummon.prayerPoints", points, required), icon: GameAssetPathUtils.ui("hero", "summon-hero-prayer_btn-prayer-1") },
+            { text: i18n.t("heroSummon.prayerEarn") },
+            { text: i18n.t("heroSummon.prayerUnlock", duration) },
+            { text: i18n.t("heroSummon.prayerElements") },
+            { text: i18n.t((state?.prayerEndsAtSeconds ?? 0) > (GlobalClock.instance.nowSeconds() ?? 0)
+                ? "heroSummon.prayerCurrent" : "heroSummon.prayerPayment") },
         ];
-    }
-
-    /** 切换概率公示并回到列表开头。 */
-    private showRates(index: number): void {
-        this.tabHighlights.forEach((node, current) => { node.active = index === current; });
-        const pool = pools[index];
-        this.showRows(pool ? SummonReferenceUtils.rates(pool) : this.prayerRows(this.args?.state));
     }
 
     /** 更新当前说明的虚拟列表并回到第一条。 */

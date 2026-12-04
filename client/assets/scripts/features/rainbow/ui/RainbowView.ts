@@ -2,9 +2,11 @@
  * 彩虹圣殿地图：显示六个神位，串起规则、挑战确认、独立出阵和战报。
  * 服务端快照及战报存取由圣殿模块负责，页面只拥有当前播放和待机骨骼。
  */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { ISpineActor } from "../../battle/data/BattleViewData";
 import type { RainbowViewArgs } from "../data/RainbowViewData";
-import { _decorator, Button, Color, Label, Node, Sprite, SpriteFrame, UITransform } from "cc";
+import { _decorator, Button, Color, Label, Node, Sprite, UITransform } from "cc";
+import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
 import { GlobalLog } from "../../../kernel/core/GlobalLog";
 import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
@@ -59,8 +61,10 @@ export class RainbowView extends BaseView<RainbowViewArgs> {
     @property([Sprite]) private seatTitles: Sprite[] = [];
     /** 与座次同序的待机模型挂点。 */
     @property([Node]) private seatModels: Node[] = [];
-    /** 依次保存彩虹之王、骑士和护卫的原始称号。 */
-    @property([SpriteFrame]) private titleFrames: SpriteFrame[] = [];
+    /** 加载与重试提示互斥。 */
+    @property(UIStateSwitch) private mapState!: UIStateSwitch;
+    /** 按称号类型依次显示服务器的竞技场名次条件。 */
+    @property([Label]) private seatRequirements: Label[] = [];
     /** 打开的地图才可响应父页面操作和迟到回包。 */
     private opened = false;
     /** 当前站位到演员的映射；只在形象变化时替换，对应座次从 1 开始。 */
@@ -78,16 +82,15 @@ export class RainbowView extends BaseView<RainbowViewArgs> {
         if (!args?.account.snapshot.role || !this.background || !this.layout || !this.battleBackground
             || !this.battleHost || !this.backButton || !this.rulesButton || !this.retryButton
             || this.seatButtons.length !== 6 || this.seatNames.length !== 6 || this.seatModels.length !== 6
-            || this.seatTitles.length !== 6 || this.titleFrames.length !== 3) {
+            || this.seatTitles.length !== 6 || this.seatRequirements.length !== 3) {
             throw new Error("彩虹圣殿地图参数或预制体绑定缺失");
         }
         this.opened = true;
-        this.ownListener(RainbowPresentationUtils.bindButton(this.backButton, args.backToHall));
-        this.ownListener(RainbowPresentationUtils.bindButton(this.rulesButton, () => this.showRules()));
-        this.ownListener(RainbowPresentationUtils.bindButton(this.retryButton,
-            () => RainbowController.instance.refreshVisible()));
+        this.onClick(this.backButton, args.backToHall);
+        this.onClick(this.rulesButton, () => this.showRules());
+        this.onClick(this.retryButton, () => RainbowController.instance.refreshVisible());
         this.seatButtons.forEach((button, index) => {
-            this.ownListener(RainbowPresentationUtils.bindButton(button, () => this.openSeat(index + 1)));
+            this.onClick(button, () => this.openSeat(index + 1));
         });
         this.ownListener(GlobalEvent.instance.on(RainbowEvent.Updated, this, this.paint));
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
@@ -131,15 +134,20 @@ export class RainbowView extends BaseView<RainbowViewArgs> {
         }
         const state = RainbowModel.instance.state;
         const controller = RainbowController.instance;
-        this.retryButton!.node.active = (!state && !controller.busy) || controller.needsRetry;
+        this.mapState.setState(controller.needsRetry || (!state && !controller.busy) ? "retry" : state ? "ready" : "loading");
+        const rankKeys = ["rainbow.kingRank", "rainbow.knightRank", "rainbow.guardRank"];
+        this.seatRequirements.forEach((label, index) => {
+            const limit = state?.seats.find(seat => seat.type === index + 1)?.requiredRank ?? [10, 20, 50][index];
+            label.string = GlobalI18n.instance.t(rankKeys[index], limit);
+        });
         for (const [index, button] of this.seatButtons.entries()) {
             const seat = state?.seats.find(row => row.id === index + 1);
             button.node.parent!.active = !!seat;
             if (!seat) {
                 continue;
             }
-            this.seatTitles[index].spriteFrame = this.titleFrames[seat.type - 1];
-            this.seatNames[index].string = seat.owner?.name ?? RainbowPresentationUtils.language(54202);
+            RainbowPresentationUtils.paintTitle(this.seatTitles[index], seat.type);
+            this.seatNames[index].string = seat.owner?.name ?? GlobalI18n.instance.t("rainbow.vacant");
             this.seatNames[index].color = seat.owner ? new Color(255, 223, 44) : Color.WHITE;
             const skin = RainbowPresentationUtils.skinId(seat);
             const last = this.actors.get(seat.id);
@@ -196,7 +204,7 @@ export class RainbowView extends BaseView<RainbowViewArgs> {
         }
         const controller = RainbowController.instance;
         void GlobalUI.instance.openChild(this, FormationView, {
-            title: "阵容调整",
+            title: GlobalI18n.instance.t("rainbow.formation"),
             closeAfterSave: true,
             formation: {
                 read: () => this.readFormation(),
@@ -254,8 +262,8 @@ export class RainbowView extends BaseView<RainbowViewArgs> {
         this.battleHost!.active = true;
         const current = () => this.opened && this.activeBattleId === battleId;
         const complete = async () => this.finishBattle(battleId, bytes, result);
-        void BattleReplayPreview.open(this.battleHost!, bytes, false, undefined, undefined, "彩虹圣殿",
-            true, complete, false, () => !current(), undefined, undefined, "彩虹圣殿阵容", complete).then(stop => {
+        void BattleReplayPreview.open(this.battleHost!, bytes, false, undefined, undefined, GlobalI18n.instance.t("city.rainbow"),
+            true, complete, false, () => !current(), undefined, undefined, GlobalI18n.instance.t("rainbow.replayFormation"), complete).then(stop => {
             if (current()) {
                 this.stopReplay = stop;
             } else {
@@ -276,7 +284,7 @@ export class RainbowView extends BaseView<RainbowViewArgs> {
         }
         if (!result?.won) {
             if (result) {
-                GlobalUI.instance.toast("挑战失败");
+                GlobalUI.instance.toast(GlobalI18n.instance.t("progressUi.challengeFailed"));
             }
             this.stopBattle();
             return;

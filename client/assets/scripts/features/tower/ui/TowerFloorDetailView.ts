@@ -2,6 +2,8 @@
  * 幻境之塔楼层详情。用当前塔状态展示守军、战力与首通奖励，再将挑战交给塔主页出阵。
  * 页内展示的楼层编号在打开时固定，体力或资格变化时重新读取服务端状态。
  */
+import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { TowerFloorData, TowerReward } from "../data/TowerModelData";
 import type { TowerFloorDetailArgs } from "../data/TowerViewData";
 import { _decorator, Button, Label, Sprite, UITransform } from "cc";
@@ -10,9 +12,9 @@ import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
-import { GlobalUiUtils } from "../../../kernel/framework/ui/GlobalUiUtils";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
+import { RewardStrip } from "../../common/ui/RewardStrip";
 import { HeroCatalog } from "../../hero/utils/HeroCatalog";
 import { TowerController } from "../TowerController";
 import { TowerModel } from "../TowerModel";
@@ -51,6 +53,8 @@ export class TowerFloorDetailView extends BaseView<TowerFloorDetailArgs> {
     @property([Sprite]) private rewardIcons: Sprite[] = [];
     /** 每份奖励的配置数量。 */
     @property([Label]) private rewardQuantities: Label[] = [];
+    /** 原三格奖励区按配置顺序显示。 */
+    @property(RewardStrip) private rewards!: RewardStrip;
     /** 当前楼层的可挑战状态与钥匙条件。 */
     @property(Label) private statusLabel: Label | null = null;
     /** 满足条件时交给塔主页继续出阵。 */
@@ -70,26 +74,25 @@ export class TowerFloorDetailView extends BaseView<TowerFloorDetailArgs> {
         this.onClick(this.challengeButton, () => this.enterBattle());
         this.onEvent(TowerEvent.Updated, () => this.drawStatus());
         this.bindPanelScale(this.panel!);
-        this.titleLabel.string = `第 ${args.floor.floor} 层`;
-        this.powerLabel.string = `推荐战力 ${GlobalUiUtils.formatAmount(args.floor.recommendedPower)}`;
+        this.titleLabel.string = GlobalI18n.instance.t("progressUi.floor", args.floor.floor);
+        this.powerLabel.string = GlobalI18n.instance.t("tower.power", LocalizedNumberUtils.formatCompact(args.floor.recommendedPower));
         const enemies = [...args.floor.enemies].sort((first, second) => first.position - second.position);
         this.enemyIcons.forEach((sprite, index) => {
             const enemy = enemies[index];
             const face = enemy && HeroCatalog.find(enemy.templateId);
             sprite.node.parent!.active = !!enemy;
             GlobalRes.setSprite(sprite.node, face?.icon ?? null);
-            this.enemyLabels[index].string = enemy ? `${face?.name ?? "塔层守军"}\nLv.${enemy.level}` : "";
+            this.enemyLabels[index].string = enemy ? GlobalI18n.instance.t("tower.guardLevel", face?.name ?? GlobalI18n.instance.t("tower.guardFallback"), enemy.level) : "";
         });
-        this.rewardButtons.forEach((button, index) => {
-            const reward = args.floor.firstRewards[index];
-            button.node.active = !!reward;
-            if (reward) {
-                const face = BagItemCatalog.face(reward.itemId, reward.quantity);
-                GlobalRes.setSprite(this.rewardFrames[index].node, face.frame);
-                GlobalRes.setSprite(this.rewardIcons[index].node, [face.icon, face.fallback]);
-                this.rewardQuantities[index].string = GlobalUiUtils.formatAmount(reward.quantity);
-                this.onClick(button, () => this.inspectReward(reward));
-            }
+        args.floor.firstRewards.forEach((reward, index) => {
+            this.onClick(this.rewardButtons[index], () => this.inspectReward(reward));
+        });
+        this.rewards.configure(args.floor.firstRewards, undefined, (node, reward) => {
+            const index = this.rewardButtons.findIndex(button => button.node === node);
+            const face = reward ? BagItemCatalog.face(reward.itemId, reward.quantity) : null;
+            GlobalRes.setSprite(this.rewardFrames[index].node, face?.frame ?? null);
+            GlobalRes.setSprite(this.rewardIcons[index].node, face ? [face.icon, face.fallback] : null);
+            this.rewardQuantities[index].string = reward ? LocalizedNumberUtils.formatCompact(reward.quantity) : "";
         });
         this.drawStatus();
     }
@@ -100,13 +103,13 @@ export class TowerFloorDetailView extends BaseView<TowerFloorDetailArgs> {
         const floor = this.args!.floor.floor;
         this.challengeButton!.interactable = this.args!.canChallenge();
         if (!state || TowerController.instance.busy) {
-            this.statusLabel!.string = "正在同步挑战状态";
+            this.statusLabel!.string = GlobalI18n.instance.t("tower.syncing");
         } else if (floor <= state.highestCleared) {
-            this.statusLabel!.string = "已通关";
+            this.statusLabel!.string = GlobalI18n.instance.t("progressUi.floorCleared");
         } else if (floor !== state.highestCleared + 1) {
-            this.statusLabel!.string = `通关第 ${floor - 1} 层后开放`;
+            this.statusLabel!.string = GlobalI18n.instance.t("tower.unlockAfter", floor - 1);
         } else {
-            this.statusLabel!.string = state.energy > 0 ? "挑战获胜时保留钥匙" : "钥匙不足，请等待恢复";
+            this.statusLabel!.string = state.energy > 0 ? GlobalI18n.instance.t("tower.keyRetained") : GlobalI18n.instance.t("tower.keyInsufficient");
         }
     }
 

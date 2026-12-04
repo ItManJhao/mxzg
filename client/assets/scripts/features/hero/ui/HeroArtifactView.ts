@@ -2,6 +2,7 @@
  * 英雄圣器的激活和详情窗口。只读统一名册和配置，交易请求交给圣器控制器。
  * 使用原圣器框、图标和按钮，换装及升星材料复用英雄虚拟选择列表。
  */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { HeroArtifactRequest } from "../data/HeroControllerData";
 import type { HeroArtifactDefinition, HeroArtifactItem } from "../data/HeroUtilityData";
 import type { HeroGrowthChoice } from "../data/HeroViewData";
@@ -9,16 +10,19 @@ import { _decorator, Button, Label, Node } from "cc";
 import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
 import { GlobalConfig } from "../../../game/config/GlobalConfig";
 import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
-import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { I18nSprite } from "../../../kernel/framework/ui/I18nSprite";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
 import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
+import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { BagEvent } from "../../bag/utils/BagEvent";
 import { ConfirmView } from "../../common/ui/ConfirmView";
+import { RewardStrip } from "../../common/ui/RewardStrip";
 import type { OwnedHeroData } from "../data/HeroSnapshotData";
 import { HeroArtifactController } from "../HeroArtifactController";
 import { HeroRosterModel } from "../HeroRosterModel";
@@ -65,8 +69,6 @@ export class HeroArtifactView extends BaseView<HeroArtifactArgs> {
     @property(Node) detailPanel: Node | null = null;
     /** 激活赠品的公告名称。 */
     @property(Label) activationName: Label | null = null;
-    /** 激活赠品在页面中部的放大图。 */
-    @property(Node) activationIcon: Node | null = null;
     /** 激活赠品的真实品质边框。 */
     @property(Node) activationFrame: Node | null = null;
     /** 戒指和项链各用原激活标题。 */
@@ -118,11 +120,16 @@ export class HeroArtifactView extends BaseView<HeroArtifactArgs> {
         this.onClick(this.removeButton!, this.remove);
         this.onClick(this.upgradeButton!, this.upgrade);
         this.onClick(this.transformButton!, this.transform);
-        GlobalEvent.instance.on(HeroRosterEvent.Updated, this, this.refresh);
-        GlobalEvent.instance.on(BagEvent.BagUpdate, this, this.refresh);
-        GlobalEvent.instance.on(HeroEvent.ArtifactUpdated, this, this.refresh);
-        this.ownListener(() => GlobalEvent.instance.offTarget(this));
+        this.onEvent(HeroRosterEvent.Updated, this.refresh);
+        this.onEvent(BagEvent.BagUpdate, this.refresh);
+        this.onEvent(HeroEvent.ArtifactUpdated, this.refresh);
+        this.ownListener(GlobalI18n.instance.subscribe(() => this.refresh()));
         this.refresh();
+    }
+
+    /** 释放当前激活赠品的展示上下文。 */
+    public onClose(): void {
+        this.activationPanel?.getComponent(RewardStrip)?.clear();
     }
 
     /** 只从权威名册读取当前英雄与佩戴信息，同步后不沿用旧格位。 */
@@ -152,14 +159,13 @@ export class HeroArtifactView extends BaseView<HeroArtifactArgs> {
         const template = templateId ? HeroArtifactUtils.definition(templateId) : undefined;
         const face = templateId ? BagItemCatalog.face(templateId, 1) : null;
         const equipped = HeroRosterModel.instance.snapshot.artifacts!.items.filter(item => item.heroId === data.hero.id);
-        const name = this.args!.slot === 1 ? "戒指" : "项链";
-        this.activationPanel!.active = !data.activated;
-        this.detailPanel!.active = data.activated;
-        this.title!.string = `圣器·${name}`;
-        this.itemName!.string = face?.title ?? `未佩戴${name}`;
+        const name = this.args!.slot === 1 ? GlobalI18n.instance.t("heroGrowth.artifact.ring") : GlobalI18n.instance.t("heroGrowth.artifact.necklace");
+        this.detailPanel!.parent!.getComponent(UIStateSwitch)!.setState(data.activated ? "detail" : "activation");
+        this.title!.string = GlobalI18n.instance.t("heroGrowth.artifact.slot", name);
+        this.itemName!.string = face?.title ?? GlobalI18n.instance.t("heroGrowth.artifact.notEquipped", name);
         if (data.activated) {
             this.details!.string = data.item && template ? HeroArtifactUtils.description(template, equipped)
-                : "选择同部位的闲置圣器进行佩戴";
+                : GlobalI18n.instance.t("heroGrowth.artifact.pickEquipped");
             GlobalRes.setSprite(this.icon, face?.icon ?? GameAssetPathUtils.ui("common", this.args!.slot === 1
                 ? "artifacts_jiezhi" : "artifacts_xianglian"));
             GlobalRes.setSprite(this.iconFrame, face?.frame ?? GameAssetPathUtils.qualityFrame(0));
@@ -168,10 +174,13 @@ export class HeroArtifactView extends BaseView<HeroArtifactArgs> {
         } else {
             this.activationName!.string = face?.title ?? name;
             this.costs!.string = HeroArtifactUtils.costText(slot.costs);
-            GlobalRes.setSprite(this.activationIcon, face?.icon ?? null);
-            GlobalRes.setSprite(this.activationFrame, face?.frame ?? GameAssetPathUtils.qualityFrame(0));
-            GlobalRes.setSprite(this.activationTitle, GameAssetPathUtils.ui("common", "artifacts_jihuo" + slot.slot));
-            GlobalRes.setSprite(this.activationTip, GameAssetPathUtils.ui("common", "artifacts_tips" + slot.slot));
+            const reward = { itemId: slot.rewardTemplateId, quantity: 1 };
+            this.activationPanel!.getComponent(RewardStrip)!.configure([reward], undefined, (node, item) => {
+                GlobalRes.setSprite(node, item ? face?.icon ?? null : null);
+                GlobalRes.setSprite(this.activationFrame, item ? face?.frame ?? GameAssetPathUtils.qualityFrame(0) : null);
+            });
+            this.artwork(this.activationTitle!, "artifacts_jihuo" + slot.slot);
+            this.artwork(this.activationTip!, "artifacts_tips" + slot.slot);
         }
         this.updateButton(this.activateButton!, !data.activated && data.hero.level >= slot.level && data.hero.star >= slot.star);
         this.updateButton(this.wearButton!, data.activated);
@@ -180,12 +189,18 @@ export class HeroArtifactView extends BaseView<HeroArtifactArgs> {
         this.updateButton(this.transformButton!, !!data.item && !!template?.transformTarget);
     }
 
+    /** 激活标记保留每个部位的原美术，存在语种资源时优先显示对应版本。 */
+    private artwork(node: Node, name: string): void {
+        const path = GameAssetPathUtils.ui("common", name);
+        node.getComponent(I18nSprite)!.configure(path + "-{locale}", path);
+    }
+
     /** 激活券/钻石资格在点击时说明；真实扣款和赠品由服务端执行。 */
     private activate(): void {
         const slot = HeroArtifactUtils.slot(this.args!.slot)!;
         const controller = HeroArtifactController.instance;
         if (slot.costs.some(cost => controller.balance(cost.itemId) < cost.quantity)) {
-            GlobalUI.instance.toast("圣器激活材料不足");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("heroGrowth.artifact.activateMissing"));
             return;
         }
         this.change({ action: "ACTIVATE" });
@@ -194,10 +209,10 @@ export class HeroArtifactView extends BaseView<HeroArtifactArgs> {
     /** 在当前格位选择闲置圣器，换装提交玩家看到的原件身份。 */
     private wear(): void {
         this.openPicker({
-            title: "选择圣器",
-            empty: "暂无可佩戴的同部位圣器",
+            title: GlobalI18n.instance.t("heroGrowth.artifact.choose"),
+            empty: GlobalI18n.instance.t("heroGrowth.artifact.empty"),
             choices: () => HeroArtifactUtils.available(HeroRosterModel.instance.snapshot.artifacts, this.args!.slot)
-                .map(item => this.itemChoice(item.templateId, item.instanceId, "佩戴")),
+                .map(item => this.itemChoice(item.templateId, item.instanceId, GlobalI18n.instance.t("heroGrowth.equip"))),
             choose: key => {
                 const item = this.selection()?.item;
                 this.change({ action: "EQUIP", instanceId: key, expectedInstanceId: item?.instanceId });
@@ -227,10 +242,10 @@ export class HeroArtifactView extends BaseView<HeroArtifactArgs> {
         }
         const draft: ArtifactUpgradeDraft = { heroes: new Map(), dummies: new Map(), instances: new Set() };
         this.openPicker({
-            title: "圣器升星",
-            empty: "当前圣器没有后续配方",
+            title: GlobalI18n.instance.t("heroGrowth.artifact.upgrade"),
+            empty: GlobalI18n.instance.t("heroGrowth.artifact.noRecipe"),
             choices: () => draft.target ? this.materialChoices(data.hero, draft) :
-                origin.upgradeTargets.map(target => this.itemChoice(target, "target:" + target, "选择")),
+                origin.upgradeTargets.map(target => this.itemChoice(target, "target:" + target, GlobalI18n.instance.t("heroGrowth.select"))),
             choose: key => this.chooseUpgrade(current, draft, key),
         });
     }
@@ -240,16 +255,16 @@ export class HeroArtifactView extends BaseView<HeroArtifactArgs> {
         const target = draft.target!;
         const state = HeroRosterModel.instance.snapshot;
         const rows: HeroGrowthChoice[] = [{
-            ...this.itemChoice(target.templateId, "submit", "升星"),
+            ...this.itemChoice(target.templateId, "submit", GlobalI18n.instance.t("heroGrowth.upgrade")),
             caption: HeroArtifactUtils.costText(target.upgradeCosts),
         }, {
-            key: "return", title: "重新选择升星目标", caption: "", icon: null, action: "返回",
+            key: "return", title: GlobalI18n.instance.t("heroGrowth.artifact.reselect"), caption: "", icon: null, action: GlobalI18n.instance.t("heroGrowth.back"),
         }];
         for (const cost of target.upgradeCosts) {
             if (HeroArtifactUtils.definition(cost.itemId)) {
                 rows.push(...state.artifacts!.items.filter(item => !item.heroId && item.templateId === cost.itemId)
                     .map(item => this.itemChoice(item.templateId, "instance:" + item.instanceId,
-                        draft.instances.has(item.instanceId) ? "取消" : "选择")));
+                        draft.instances.has(item.instanceId) ? GlobalI18n.instance.t("heroGrowth.cancel") : GlobalI18n.instance.t("heroGrowth.select"))));
             }
         }
         target.heroMaterials.forEach((rule, row) => {
@@ -261,8 +276,8 @@ export class HeroArtifactView extends BaseView<HeroArtifactArgs> {
                 const face = BagItemCatalog.face(rule.replacementItemId, 1);
                 rows.push({
                     key: "dummy:" + row, title: face.title,
-                    caption: `已选 ${draft.dummies.get(row) ?? 0} / 需求 ${rule.count}`,
-                    icon: face.icon, action: "增选",
+                    caption: GlobalI18n.instance.t("heroGrowth.artifact.selected", draft.dummies.get(row) ?? 0, rule.count),
+                    icon: face.icon, action: GlobalI18n.instance.t("heroGrowth.artifact.add"),
                 });
             }
             for (const candidate of HeroArtifactUtils.candidates(hero, rule, state.heroes)) {
@@ -270,8 +285,8 @@ export class HeroArtifactView extends BaseView<HeroArtifactArgs> {
                 if (!reserved.has(candidate.id) && face) {
                     rows.push({
                         key: `hero:${row}:${candidate.id}`, title: face.name,
-                        caption: `${rule.star} 星素材　${count}/${rule.count}`, icon: face.icon,
-                        action: selected?.has(candidate.id) ? "取消" : "选择",
+                        caption: GlobalI18n.instance.t("heroGrowth.artifact.material", rule.star, count, rule.count), icon: face.icon,
+                        action: selected?.has(candidate.id) ? GlobalI18n.instance.t("heroGrowth.cancel") : GlobalI18n.instance.t("heroGrowth.select"),
                     });
                 }
             }
@@ -333,7 +348,7 @@ export class HeroArtifactView extends BaseView<HeroArtifactArgs> {
         const materials = target.heroMaterials.every((rule, index) =>
             (draft.heroes.get(index)?.size ?? 0) + (draft.dummies.get(index) ?? 0) === rule.count);
         if (!covered || !materials) {
-            GlobalUI.instance.toast("圣器升星材料不足");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("heroGrowth.artifact.upgradeMissing"));
             return false;
         }
         const materialHeroIds = [...draft.heroes.values()].reduce<string[]>((ids, row) => ids.concat([...row]), []);
@@ -342,7 +357,7 @@ export class HeroArtifactView extends BaseView<HeroArtifactArgs> {
             return ids.concat(Array<number>(count).fill(row.replacementItemId));
         }, []);
         const targetName = BagItemCatalog.face(target.templateId, 1).title;
-        this.confirm("圣器升星", `确认消耗已选素材，将圣器升为${targetName}？`, () => this.change({
+        this.confirm(GlobalI18n.instance.t("heroGrowth.artifact.upgrade"), GlobalI18n.instance.t("heroGrowth.artifact.upgradeConfirm", targetName), () => this.change({
             action: "UPGRADE", instanceId: current.instanceId, targetTemplateId: target.templateId,
             materialInstanceIds: [...draft.instances], materialHeroIds, replacementItemIds,
         }));
@@ -357,7 +372,7 @@ export class HeroArtifactView extends BaseView<HeroArtifactArgs> {
             return;
         }
         const target = BagItemCatalog.face(definition.transformTarget, 1).title;
-        this.confirm("圣器转换", `消耗 ${HeroArtifactUtils.costText(definition.transformCosts)}，将圣器转换为${target}？`,
+        this.confirm(GlobalI18n.instance.t("heroGrowth.artifact.transformTitle"), GlobalI18n.instance.t("heroGrowth.artifact.transformConfirm", HeroArtifactUtils.costText(definition.transformCosts), target),
             () => this.change({ action: "TRANSFORM", instanceId: current.instanceId, targetTemplateId: definition.transformTarget }));
     }
 
@@ -367,7 +382,7 @@ export class HeroArtifactView extends BaseView<HeroArtifactArgs> {
         const definition = HeroArtifactUtils.definition(templateId);
         const quality = ProjectConfigStore.instance.getConfig(GlobalConfig.Item, templateId)?.rare_mark;
         return {
-            key, title: face.title, caption: definition ? `评分 ${definition.score}` : "",
+            key, title: face.title, caption: definition ? GlobalI18n.instance.t("heroGrowth.score", LocalizedNumberUtils.formatCompact(definition.score)) : "",
             icon: face.icon, quality, action,
         };
     }

@@ -331,6 +331,28 @@ def refresh_config_package(out: Path) -> None:
     )
 
 
+def quest_language_rows(src: Path, translations: dict, columns: list[str]) -> list[list]:
+    """将原任务模板按任务编号展开，供协议只携带标题回退的客户端查询。"""
+    rows = []
+    for table in ("dailytaskmain", "achievement"):
+        for task in loose_rows(src / f"{table}.xlsx", table):
+            criterion = json.loads(re.sub(r'("type":\s*)([A-Z_]+)', r'\1"\2"', task["task"]))
+            condition = criterion.get("condition", 0)
+            key = task["lang"]
+            template = translations[key]
+            grade = translations.get(41311 + condition, {}) if key in (53216, 53217, 53219, 53220) else {}
+            rendered = []
+            for column in columns:
+                value = template.get(column)
+                if value:
+                    value = re.sub(r"</?font\b[^>]*>", "", value)
+                    value = value.replace("[1]", str(criterion["target"]))
+                    value = value.replace("[2]", str(grade.get(column) or condition))
+                rendered.append(value)
+            rows.append([f"quest.task.{task['idx']}", *rendered])
+    return rows
+
+
 def language_projection(src: Path) -> None:
     """从工作簿读取明确开启的语言列，不改变后端的简中共享源表。"""
     config = json.loads((ROOT / "config/i18n/locales.json").read_text(encoding="utf-8-sig"))
@@ -347,6 +369,7 @@ def language_projection(src: Path) -> None:
             raise ValueError("语言工作簿包含重复文本键：" + str(key))
         keys.add(str(key))
         rows.append([key, *[row.get(column) for column in columns]])
+    rows.extend(quest_language_rows(src, {row.get("key"): row for row in values}, columns))
     sys.stdout.buffer.write(json.dumps(rows, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
 
 

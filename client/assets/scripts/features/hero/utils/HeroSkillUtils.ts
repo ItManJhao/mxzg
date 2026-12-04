@@ -2,6 +2,7 @@
  * 英雄技能工具：依据服务器星级、强化阶段和进化数据生成四槽只读展示。
  * 由英雄详情及技能窗口调用；不请求网络、不修改资产。缺少展示行时返回明确缺失状态。
  */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { HeroSkillFaceData } from "../data/HeroUtilityData";
 import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
 import { GlobalConfig } from "../../../game/config/GlobalConfig";
@@ -48,7 +49,7 @@ export class HeroSkillUtils {
                 .reduce((min, row) => Math.min(min, row.grade), Infinity);
             return Object.freeze({
                 slot, id, available, level, unlockStage: Number.isFinite(unlock) ? unlock : null,
-                name: name ?? "技能配置缺失", description: description ?? "技能说明暂不可用", icon: GameAssetPathUtils.skill(id) || null
+                name: name ?? GlobalI18n.instance.t("hero.detail.skillConfigMissing"), description: description ?? GlobalI18n.instance.t("hero.detail.skillDescriptionMissing"), icon: GameAssetPathUtils.skill(id) || null
             });
         }));
     }
@@ -56,10 +57,10 @@ export class HeroSkillUtils {
     /** 区分配置缺失、尚未同步、锁定以及已解锁等级。 */
     public static status(skill: HeroSkillFaceData): string {
         if (!skill.available) {
-            return "配置缺失";
+            return GlobalI18n.instance.t("hero.detail.skillStatusMissing");
         }
-        return skill.level === null ? "待同步" : skill.level > 0 ? "Lv." + skill.level
-            : skill.unlockStage === null ? "未解锁" : "强化" + skill.unlockStage + "解锁";
+        return skill.level === null ? GlobalI18n.instance.t("hero.detail.pendingSync") : skill.level > 0 ? "Lv." + skill.level
+            : skill.unlockStage === null ? GlobalI18n.instance.t("hero.detail.skillLocked") : GlobalI18n.instance.t("hero.detail.skillUnlockStage", skill.unlockStage);
     }
 
     /** 展示语言允许明确缺失；不伪造有效配置或将 undefined 输出到界面。 */

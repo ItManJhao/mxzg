@@ -435,6 +435,9 @@
       },
       {
         "__id__": 22
+      },
+      {
+        "__id__": 219
       }
     ],
     "_prefab": {
@@ -504,7 +507,7 @@
     "_actualFontSize": 33,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "奖励详情",
+    "_string": "",
     "_font": null,
     "_srcBlendFactor": 2,
     "__type__": "cc.Label",
@@ -597,6 +600,9 @@
       },
       {
         "__id__": 30
+      },
+      {
+        "__id__": 221
       }
     ],
     "_prefab": {
@@ -1073,6 +1079,9 @@
       },
       {
         "__id__": 48
+      },
+      {
+        "__id__": 223
       }
     ],
     "_prefab": {
@@ -1142,7 +1151,7 @@
     "_actualFontSize": 24,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "首通奖励",
+    "_string": "",
     "_font": null,
     "_srcBlendFactor": 2,
     "__type__": "cc.Label",
@@ -1242,6 +1251,9 @@
       },
       {
         "__id__": 72
+      },
+      {
+        "__id__": 225
       }
     ],
     "_prefab": {
@@ -1586,7 +1598,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 5,
-      "y": -26.0,
+      "y": -26,
       "z": 0
     },
     "_objFlags": 0,
@@ -1605,6 +1617,9 @@
       },
       {
         "__id__": 70
+      },
+      {
+        "__id__": 227
       }
     ],
     "_prefab": {
@@ -1832,6 +1847,9 @@
       },
       {
         "__id__": 96
+      },
+      {
+        "__id__": 229
       }
     ],
     "_prefab": {
@@ -2176,7 +2194,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 5,
-      "y": -26.0,
+      "y": -26,
       "z": 0
     },
     "_objFlags": 0,
@@ -2195,6 +2213,9 @@
       },
       {
         "__id__": 94
+      },
+      {
+        "__id__": 231
       }
     ],
     "_prefab": {
@@ -2558,6 +2579,9 @@
       },
       {
         "__id__": 108
+      },
+      {
+        "__id__": 233
       }
     ],
     "_prefab": {
@@ -2627,7 +2651,7 @@
     "_actualFontSize": 24,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "排行奖励",
+    "_string": "",
     "_font": null,
     "_srcBlendFactor": 2,
     "__type__": "cc.Label",
@@ -2727,6 +2751,9 @@
       },
       {
         "__id__": 132
+      },
+      {
+        "__id__": 235
       }
     ],
     "_prefab": {
@@ -3071,7 +3098,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 5,
-      "y": -26.0,
+      "y": -26,
       "z": 0
     },
     "_objFlags": 0,
@@ -3090,6 +3117,9 @@
       },
       {
         "__id__": 130
+      },
+      {
+        "__id__": 237
       }
     ],
     "_prefab": {
@@ -3317,6 +3347,9 @@
       },
       {
         "__id__": 156
+      },
+      {
+        "__id__": 239
       }
     ],
     "_prefab": {
@@ -3661,7 +3694,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 5,
-      "y": -26.0,
+      "y": -26,
       "z": 0
     },
     "_objFlags": 0,
@@ -3680,6 +3713,9 @@
       },
       {
         "__id__": 154
+      },
+      {
+        "__id__": 241
       }
     ],
     "_prefab": {
@@ -4043,6 +4079,9 @@
       },
       {
         "__id__": 168
+      },
+      {
+        "__id__": 243
       }
     ],
     "_prefab": {
@@ -4112,7 +4151,7 @@
     "_actualFontSize": 24,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "每日前5层挑战奖励",
+    "_string": "",
     "_font": null,
     "_srcBlendFactor": 2,
     "__type__": "cc.Label",
@@ -4212,6 +4251,9 @@
       },
       {
         "__id__": 192
+      },
+      {
+        "__id__": 245
       }
     ],
     "_prefab": {
@@ -4556,7 +4598,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 5,
-      "y": -26.0,
+      "y": -26,
       "z": 0
     },
     "_objFlags": 0,
@@ -4575,6 +4617,9 @@
       },
       {
         "__id__": 190
+      },
+      {
+        "__id__": 247
       }
     ],
     "_prefab": {
@@ -4802,6 +4847,9 @@
       },
       {
         "__id__": 216
+      },
+      {
+        "__id__": 249
       }
     ],
     "_prefab": {
@@ -5146,7 +5194,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 5,
-      "y": -26.0,
+      "y": -26,
       "z": 0
     },
     "_objFlags": 0,
@@ -5165,6 +5213,9 @@
       },
       {
         "__id__": 214
+      },
+      {
+        "__id__": 251
       }
     ],
     "_prefab": {
@@ -5386,5 +5437,366 @@
     "__prefab": {
       "__id__": 217
     }
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 17
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 220
+    },
+    "langKey": "dreamland.rewardDetails",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "1a31d3e6f7dc72af2ce12b"
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 23
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 222
+    },
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "1a5e0354ea0741477b489d"
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 43
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 224
+    },
+    "langKey": "progressUi.firstClear",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "94b1741a16e2022c15217d"
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 49
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 226
+    },
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "bcf0ca91aef51a07da9bc1"
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 65
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 228
+    },
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "4121e3fa40a6a37c35248b"
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 73
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 230
+    },
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "e856b1348b305f27435753"
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 89
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 232
+    },
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "7ee921f8f4c4565d907358"
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 103
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 234
+    },
+    "langKey": "dreamland.rankingRewards",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "789a74117b09720cbc65aa"
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 109
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 236
+    },
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "81ec7305b546973cf63829"
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 125
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 238
+    },
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "8e214c5864a523a8de2d80"
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 133
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 240
+    },
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "d84a1779d269c8122d3dfa"
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 149
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 242
+    },
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "d6642a91f8cd3b7e666c4d"
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 163
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 244
+    },
+    "langKey": "dreamland.dailyRewards",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "f603abdce4b6096c2dca40"
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 169
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 246
+    },
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "9d1019a3ea926ac508e016"
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 185
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 248
+    },
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "55cfe3193bba11e0b5a5bd"
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 193
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 250
+    },
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "ebe2d1817744df996963b0"
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 209
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 252
+    },
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "3a59f0076595f90a1c979e"
   }
 ]

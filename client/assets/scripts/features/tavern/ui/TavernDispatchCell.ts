@@ -2,6 +2,11 @@
  * 咖啡馆委托卡片。由 SuperContent 复用并绑定当前委托的星级、奖品、冒险点和状态。
  * 物品与操作各自响应点击，将当前卡片的交互交回委托列表。
  */
+import { UIButton } from "../../../kernel/framework/ui/UIButton";
+import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
+import { CountdownLabel } from "../../../kernel/framework/ui/CountdownLabel";
+import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
+import { RewardStrip } from "../../common/ui/RewardStrip";
 import type { TavernDispatchCellFaceData } from "../data/TavernViewData";
 import { _decorator, Button, Component, Label, Node, Sprite, SpriteFrame } from "cc";
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
@@ -25,6 +30,9 @@ export class TavernDispatchCell extends Component {
 
     /** 未派遣显示所需时长，派遣中显示剩余时间。 */
     @property(Label) private time: Label | null = null;
+    @property(CountdownLabel) private countdown!: CountdownLabel;
+    @property(UIStateSwitch) private states!: UIStateSwitch;
+    @property(RewardStrip) private rewardStrip!: RewardStrip;
 
     /** 计时图标及文字的挂点，已完成时隐藏。 */
     @property(Node) private timeGroup: Node | null = null;
@@ -61,17 +69,18 @@ export class TavernDispatchCell extends Component {
 
     /** 当前奖励素材路径的签名，计时刷新复用相同的资源绑定。 */
     private rewardSignature: string | null = null;
+    private stopAction?: () => void;
 
     /** 绑定两个独立点击区，回调始终读取当前复用数据。 */
     protected onLoad(): void {
-        this.actionButton?.node.on(Button.EventType.CLICK, this.chooseAction, this);
-        this.rewardButton?.node.on(Button.EventType.CLICK, this.inspectReward, this);
+        if (this.actionButton) {
+            this.stopAction = UIButton.bind(this.actionButton.node, () => this.chooseAction());
+        }
     }
 
     /** 随格子销毁释放按钮监听和当前委托回调。 */
     protected onDestroy(): void {
-        this.actionButton?.node?.off(Button.EventType.CLICK, this.chooseAction, this);
-        this.rewardButton?.node?.off(Button.EventType.CLICK, this.inspectReward, this);
+        this.stopAction?.();
         this.face = null;
     }
 
@@ -95,18 +104,21 @@ export class TavernDispatchCell extends Component {
         this.stars.forEach((star, index) => {
             star.active = index < face.stars;
         });
-        this.time.string = face.time;
-        this.timeGroup.active = face.state !== "claimable";
+        this.states.setState(face.state);
+        if (face.state === "running") {
+            this.countdown.startUntil(face.deadline);
+        } else {
+            this.countdown.stop();
+            this.time.string = face.duration;
+        }
         this.cost.string = face.cost;
-        this.costGroup.active = face.state === "ready";
         this.action.string = face.action;
-        this.actionButton.node.active = face.state !== "running";
         this.actionButton.interactable = face.available && !!face.onAction;
-        this.runningStatus.node.active = face.state === "running";
-        this.rewardButton.node.active = !!face.reward;
         this.rewardButton.interactable = !!face.onReward;
-        this.rewardQuantity.string = face.rewardQuantity;
-        this.showReward(face.reward);
+        this.rewardStrip.configure(face.rewardItem ? [face.rewardItem] : [], face.onReward, (_, item) => {
+            this.rewardQuantity!.string = item ? LocalizedNumberUtils.formatCompact(item.quantity) : "";
+            this.showReward(face.reward);
+        });
     }
 
     /** 仅在奖励素材发生替换时重绑图片，拒绝复用前迟到的异步资源。 */
@@ -132,8 +144,4 @@ export class TavernDispatchCell extends Component {
         }
     }
 
-    /** 打开奖励物品详情，保留当前委托位置。 */
-    private inspectReward(): void {
-        this.face?.onReward?.();
-    }
 }

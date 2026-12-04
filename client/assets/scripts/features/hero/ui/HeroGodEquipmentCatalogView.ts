@@ -2,6 +2,7 @@
  * 英雄详情的神装图鉴。按旧版品质规则和星级页签浏览实际配置，只读说明跟随图鉴关闭。
  * 卡片、页签与滚动区域由预制体绑定。
  */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { GodEquipmentCatalogRow } from "../data/HeroUtilityData";
 import { _decorator, Button, Node, UITransform } from "cc";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
@@ -63,7 +64,7 @@ export class HeroGodEquipmentCatalogView extends BaseView<void> {
 
     /** 从当前星级设置原页签底图和显示名称。 */
     private showTab(node: Node, star: number): void {
-        node.getComponent(HeroGodEquipmentTabCell)!.show(`${star}星神装`, this.star === star);
+        node.getComponent(HeroGodEquipmentTabCell)!.show(GlobalI18n.instance.t("heroGrowth.god.starTab", star), this.star === star);
     }
 
     /** 绑定图鉴中的实际模板行。 */
@@ -76,7 +77,7 @@ export class HeroGodEquipmentCatalogView extends BaseView<void> {
         void GlobalUI.instance.openChild(this, ConfirmView, {
             title: BagItemCatalog.face(item.templateId, 1).title,
             message: HeroGodEquipmentCatalogUtils.describe(item),
-            confirmText: "关闭",
+            confirmText: GlobalI18n.instance.t("heroGrowth.close"),
             showCancel: false,
             onConfirm: () => {},
         }).catch(() => { /* 开窗异常由 GlobalUI 统一反馈。 */ });

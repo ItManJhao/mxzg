@@ -1,4 +1,5 @@
 /** 界面参数与展示数据，供模块逻辑和装配入口共享。 */
+import type { PriceButtonData } from "../../common/data/CommonComponentData";
 import type { FormationSaveRequest } from "./FormationData";
 import type { MainFormation, OwnedHeroData } from "./HeroSnapshotData";
 import type { FormationElementPreview, HeroIllustrationEntry, HeroSkillFaceData } from "./HeroUtilityData";
@@ -71,6 +72,8 @@ export interface HeroGrowthChoice {
     readonly key: string;
     readonly title: string;
     readonly caption: string;
+    /** 免费或单币种选项可使用现有行的价格控件。 */
+    readonly price?: Extract<PriceButtonData, { kind: "free" | "currency" }>;
     readonly details?: string;
     readonly icon: string | null;
     readonly quality?: number;

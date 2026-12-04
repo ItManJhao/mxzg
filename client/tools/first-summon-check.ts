@@ -7,6 +7,11 @@ import { readFileSync } from "node:fs";
 import { Button, Label, Node, Sprite, UITransform } from "cc";
 import { AssetStateBinding } from "../assets/scripts/game/app/AssetStateBinding";
 import { GlobalClock } from "../assets/scripts/kernel/core/GlobalClock";
+import { CountdownLabel } from "../assets/scripts/kernel/framework/ui/CountdownLabel";
+import { UIButton } from "../assets/scripts/kernel/framework/ui/UIButton";
+import { UIStateSwitch } from "../assets/scripts/kernel/framework/ui/UIStateSwitch";
+import { PriceButton } from "../assets/scripts/features/common/ui/PriceButton";
+import { installUiLocale } from "./LocalizedUiFixture";
 import { HeroRosterController } from "../assets/scripts/features/hero/HeroRosterController";
 import { HeroRosterModel } from "../assets/scripts/features/hero/HeroRosterModel";
 import { AccountModel } from "../assets/scripts/features/account/AccountModel";
@@ -338,6 +343,46 @@ async function cancelsPendingWindow(): Promise<void> {
 }
 
 /** 窗口随快照显示免费或用券操作及积分提醒，关窗释放红点但不改变请求结果。 */
+/** 模拟 Creator 先反序列化字段、再调用价格组件生命周期的顺序。 */
+class SummonPriceFixture extends PriceButton {
+    public open(): void {
+        this.onLoad();
+        this.onEnable();
+    }
+
+    public dispose(): void {
+        this.onDestroy();
+    }
+}
+
+/** 装配与真实召唤价签等价的按钮和状态。 */
+function summonPrice(root: Node, index: number) {
+    const node = new Node("Draw" + index);
+    node.parent = root;
+    const actualButton = node.addComponent(Button);
+    const button = node.addComponent(UIButton);
+    const stateSwitch = node.addComponent(UIStateSwitch);
+    const makeLabel = (name: string) => {
+        const child = new Node(name);
+        child.parent = node;
+        return child.addComponent(Label);
+    };
+    const currencyAmount = makeLabel("Currency");
+    const freeLabel = makeLabel("Free");
+    const doneLabel = makeLabel("Done");
+    button.grayTargets = [node.addComponent(Sprite)];
+    button.textTargets = [currencyAmount, freeLabel, doneLabel];
+    stateSwitch.states = [
+        { state: "currency", nodes: [currencyAmount.node] },
+        { state: "free", nodes: [freeLabel.node] },
+        { state: "done", nodes: [doneLabel.node] },
+    ];
+    const price = Object.assign(new SummonPriceFixture(), { node, button, stateSwitch, currencyAmount, freeLabel, doneLabel });
+    (button as unknown as { onEnable(): void }).onEnable();
+    price.open();
+    return { price, button: actualButton, currencyAmount, freeLabel };
+}
+
 async function rendersOnlyAvailableAction(): Promise<void> {
     const app = new Harness();
     const root = new Node("FirstSummon");
@@ -347,11 +392,16 @@ async function rendersOnlyAvailableAction(): Promise<void> {
     view.panel = panel.addComponent(UITransform);
     view.panel.setContentSize(518, 494);
     view.closeButton = new Node("Close").addComponent(Button);
-    view.drawButtons = Array.from({ length: 6 }, (_, index) => new Node(`Draw${index}`).addComponent(Button));
-    view.drawCosts = Array.from({ length: 6 }, (_, index) => new Node(`Cost${index}`).addComponent(Label));
-    view.drawCostIcons = Array.from({ length: 6 }, (_, index) => new Node(`CostIcon${index}`).addComponent(Sprite));
+    const prices = Array.from({ length: 6 }, (_, index) => summonPrice(root, index));
+    view.drawPrices = prices.map(entry => entry.price);
     view.poolBalances = Array.from({ length: 3 }, (_, index) => new Node(`Balance${index}`).addComponent(Label));
     view.stateLabel = new Node("Message").addComponent(Label);
+    view.stateLabel.node.parent = root;
+    const countdown = view.stateLabel.node.addComponent(CountdownLabel);
+    const clockTicks = new Set<(dt: number) => void>();
+    countdown.schedule = callback => { clockTicks.add(callback); };
+    countdown.unschedule = callback => { clockTicks.delete(callback); };
+    (countdown as unknown as { onEnable(): void }).onEnable();
     view.pointsLabel = new Node("Points").addComponent(Label);
     const pointsAnchor = new Node("PointsReadyDotAnchor");
     pointsAnchor.parent = root;
@@ -369,7 +419,7 @@ async function rendersOnlyAvailableAction(): Promise<void> {
     try {
         view.configure(app.summons, app.roster, app.bag);
         view.runOpen();
-        const [normalDraw] = view.drawButtons;
+        const [{ button: normalDraw, currencyAmount, freeLabel }] = prices;
         assert.equal(normalDraw.interactable, false, "尚未同步召唤时间时不可点击");
         assert.equal(timers.size, 1);
         assert.equal(pointsAnchor.getChildByName("RedDot"), null);
@@ -378,7 +428,8 @@ async function rendersOnlyAvailableAction(): Promise<void> {
         assert.equal(pointsAnchor.getChildByName("RedDot")?.getComponent(UITransform)?.width, 16);
         await app.snapshot(false);
         await waitFor(() => normalDraw.interactable, "有免费资格时未启用按钮");
-        assert.equal(view.drawCosts[0].string, "免费");
+        assert.equal(freeLabel.node.active, true);
+        assert.equal(freeLabel.string, "免费");
         let answer!: () => void;
         app.onRequest = (name, key) => new Promise(resolve => {
             answer = () => resolve(response(name, receipt(key)));
@@ -396,8 +447,10 @@ async function rendersOnlyAvailableAction(): Promise<void> {
         view.runOpen();
         assert.equal(normalDraw.node.active, true, "完成首抽后仍可点击普通单抽");
         assert.equal(normalDraw.interactable, true, "缺券时应可点击查看缺券提示");
-        assert.equal(view.drawCosts[0].string, "1");
+        assert.equal(currencyAmount.node.active, true);
+        assert.equal(currencyAmount.string, "1");
         assert.match(view.stateLabel.string, /后免费$/);
+        assert.equal(clockTicks.size, 1);
         assert.equal(view.poolBalances[0].string, "0");
         assert.equal(view.pointsLabel.string, "3/1000");
         await new Promise<void>(resolve => setImmediate(resolve));
@@ -408,10 +461,17 @@ async function rendersOnlyAvailableAction(): Promise<void> {
         for (const callback of timers) {
             callback.call(view, 1);
         }
-        assert.equal(view.drawCosts[0].string, "免费", "窗口留在前台也能在到期秒切换");
+        for (const callback of clockTicks) {
+            callback.call(countdown, 1);
+        }
+        assert.equal(freeLabel.node.active, true, "窗口留在前台也能在到期秒切换");
+        assert.equal(freeLabel.string, "免费");
+        assert.equal(view.stateLabel.string, "本次免费");
         view.runClose();
         assert.equal(timers.size, 0);
+        assert.equal(clockTicks.size, 0);
     } finally {
+        prices.forEach(entry => entry.price.dispose());
         restoreRedDot();
         GlobalRedDot.instance.set(GameRedDotKey.SUMMON_POINTS, false);
         root.destroy();
@@ -454,6 +514,7 @@ function checksSummonConfiguration(): void {
 /** 顺序运行共享协议路由与事件环境中的独立案例。 */
 async function main(): Promise<void> {
     await ConfigFixtureUtils.installReal();
+    await installUiLocale();
     checksSummonConfiguration();
     checksPointsAnchor();
     await submitsOnce();

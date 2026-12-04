@@ -3,10 +3,11 @@
  * 复用服务端神位数据、共用资源映射和服务器时钟，不保存业务状态。
  */
 import type { ISpineActor } from "../../battle/data/BattleViewData";
-import { Button, Node, UITransform } from "cc";
+import { Node, Sprite, UITransform } from "cc";
 import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
 import { GlobalConfig } from "../../../game/config/GlobalConfig";
 import { GlobalClock } from "../../../kernel/core/GlobalClock";
+import { I18nSprite } from "../../../kernel/framework/ui/I18nSprite";
 import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
 import type { RainbowSeat } from "../../../game/protocol/Protocol";
 import { BattleSpineService } from "../../battle/ui/BattleSpineService";
@@ -16,15 +17,11 @@ export class RainbowPresentationUtils {
     /** 展示辅助不持有页面实例和资源。 */
     private constructor() {}
 
-    /** 在当前页面登记按钮监听；返回关闭或虚拟列表回收时的退订。 */
-    public static bindButton(button: Button, action: () => void): () => void {
-        const node = button.node;
-        node.on(Button.EventType.CLICK, action);
-        return () => {
-            if (node.isValid) {
-                node.off(Button.EventType.CLICK, action);
-            }
-        };
+    /** 神位类型在地图、挑战和结果窗口共用同一组语种图及原图回退。 */
+    public static paintTitle(sprite: Sprite, type: RainbowSeat["type"]): void {
+        const name = `/rainbow_title-${type}`;
+        const base = "bundles/module/rainbow/ui";
+        sprite.node.getComponent(I18nSprite)!.configure(base + "/{locale}" + name, base + name);
     }
 
     /** 保持预制体设计的面板比例，窄屏等比收进可见区。 */

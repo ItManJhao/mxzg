@@ -2,6 +2,7 @@
  * 永恒梦境认证协议入口。接收最新进度与已冻结战报，提交 DreamlandModel 后通知页面。
  * 断线操作使用同一请求键补读。实际奖励交应用统一展示，库存和角色由统一资产快照维护。
  */
+import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import { RequestIdUtils } from "../../kernel/core/RequestIdUtils";
 import { BaseController } from "../../kernel/framework/BaseController";
 import { SerialRequestGate } from "../../kernel/framework/SerialRequestGate";
@@ -235,7 +236,7 @@ export class DreamlandController extends BaseController {
     private readPanel(name: typeof Protocol.DREAMLAND_ASSISTANCE | typeof Protocol.DREAMLAND_RANKING): void {
         void this.operations?.deliver(name, {}, frame => ProtocolRouter.instance.dispatch(this, frame), error => {
             if (this.visible && !(error instanceof SocketFailure && error.interrupted)) {
-                GlobalUI.instance.toast(error instanceof Error ? error.message : "梦境信息读取失败");
+                GlobalUI.instance.toast(error instanceof Error ? error.message : GlobalI18n.instance.t("dreamland.readFailed"));
             }
         });
     }
@@ -284,7 +285,7 @@ export class DreamlandController extends BaseController {
         }
         this.emit(DreamlandEvent.Updated, undefined);
         if (this.visible) {
-            GlobalUI.instance.toast(error instanceof Error ? error.message : "永恒梦境请求失败");
+            GlobalUI.instance.toast(error instanceof Error ? error.message : GlobalI18n.instance.t("dreamland.requestFailed"));
             if (!interrupted && command) {
                 this.refreshVisible();
             }

@@ -2,6 +2,7 @@
  * 读取英雄和余额快照供详情显示普通升级与强化进阶的条件，每次点击发送一次请求。
  * 成功回包用于光效，实际成长和余额由服务端统一快照更新。
  */
+import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import type { HeroLevelQuote, HeroStageQuote } from "./data/HeroUtilityData";
 import { BaseController } from "../../kernel/framework/BaseController";
 import { GlobalUI } from "../../kernel/framework/ui/GlobalUI";
@@ -81,7 +82,7 @@ export class HeroLevelController extends BaseController {
         const operations = this.operations;
         const quote = this.describe(heroId);
         if (!operations || quote.status === "unavailable" || quote.fromLevel === null) {
-            GlobalUI.instance.toast("升级条件待同步");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("heroGrowth.leveling.pending"));
             return;
         }
         const request = {
@@ -108,15 +109,15 @@ export class HeroLevelController extends BaseController {
         const quote = this.describeStage(heroId);
         const operations = this.operations;
         if (!operations || quote.stage === null || quote.status === "unavailable") {
-            GlobalUI.instance.toast("进阶条件待同步");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("heroGrowth.stage.pending"));
             return;
         }
         if (quote.status !== "ready") {
-            GlobalUI.instance.toast(quote.status === "max" ? "已达最高强化阶级" : "未达到进阶要求");
+            GlobalUI.instance.toast(quote.status === "max" ? GlobalI18n.instance.t("heroGrowth.stage.maximum") : GlobalI18n.instance.t("heroGrowth.stage.requirement"));
             return;
         }
         if (!quote.goldEnough || !quote.stoneEnough) {
-            GlobalUI.instance.toast(!quote.goldEnough ? "金币不足" : "英雄进阶石不足");
+            GlobalUI.instance.toast(!quote.goldEnough ? GlobalI18n.instance.t("heroGrowth.stage.goldMissing") : GlobalI18n.instance.t("heroGrowth.stage.stoneMissing"));
             return;
         }
         const request = { heroId, expectedStage: quote.stage };
@@ -153,10 +154,10 @@ export class HeroLevelController extends BaseController {
     private onUpgradeFailed(error: unknown, stage = false): void {
         this.upgrading = false;
         this.emit(HeroLevelEvent.Updated, {});
-        const action = stage ? "进阶" : "升级";
+        const i18n = GlobalI18n.instance;
         const message = error instanceof SocketFailure && error.interrupted
-            ? `${action}结果待同步，恢复连接后请查看英雄${stage ? "阶级" : "等级"}`
-            : error instanceof Error ? error.message : `英雄${action}失败`;
+            ? i18n.t(stage ? "heroGrowth.stage.resultPending" : "heroGrowth.leveling.resultPending")
+            : error instanceof Error ? error.message : i18n.t(stage ? "heroGrowth.stage.failed" : "heroGrowth.leveling.failed");
         GlobalUI.instance.toast(message);
     }
 

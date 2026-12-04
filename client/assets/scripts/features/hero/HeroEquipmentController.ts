@@ -1,4 +1,5 @@
 /** 普通装备的协议入口。提交穿脱操作并通知页面，库存和槽位由统一快照更新。 */
+import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import type { HeroEquipmentData } from "./data/HeroUtilityData";
 import { BaseController } from "../../kernel/framework/BaseController";
 import { GlobalEvent } from "../../kernel/framework/GlobalEvent";
@@ -55,7 +56,7 @@ export class HeroEquipmentController extends BaseController {
             this.waiting = false;
             GlobalEvent.instance.emit(HeroEvent.EquipmentUpdated, receipt);
             if (!receipt.changed) {
-                GlobalUI.instance.toast(receipt.action === "EQUIP_ALL" ? "没有可提升的装备" : "装备未发生变化");
+                GlobalUI.instance.toast(receipt.action === "EQUIP_ALL" ? GlobalI18n.instance.t("heroGrowth.equipment.noBetter") : GlobalI18n.instance.t("heroGrowth.equipment.unchanged"));
             }
         }
     }
@@ -70,7 +71,7 @@ export class HeroEquipmentController extends BaseController {
         this.operations.send(this, Protocol.HERO_EQUIPMENT_CHANGE, request, error => {
             this.waiting = false;
             GlobalEvent.instance.emit(HeroEvent.EquipmentUpdated, undefined);
-            GlobalUI.instance.toast(error instanceof Error ? error.message : "装备操作失败");
+            GlobalUI.instance.toast(error instanceof Error ? error.message : GlobalI18n.instance.t("heroGrowth.equipment.failed"));
         }, value => {
             const receipt = value as EquipmentReceipt;
             if (Object.entries(request).some(([key, expected]) => Reflect.get(receipt, key) !== expected)) {

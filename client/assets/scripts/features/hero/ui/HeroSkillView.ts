@@ -2,6 +2,7 @@
  * 英雄技能只读说明窗口：由 GlobalUI 打开，读取当前英雄实例与共享配置。
  * 通用获得反馈可传回执中的只读技能，不依赖后来名册；不发送查询或修改资产，关窗释放事件。
  */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { HeroSkillFaceData } from "../data/HeroUtilityData";
 import type { HeroSkillArgs } from "../data/HeroViewData";
 import { _decorator, Button, Label, view as ccView } from "cc";
@@ -51,7 +52,10 @@ export class HeroSkillView extends BaseView<HeroSkillArgs> {
         const size = ccView.getVisibleSize();
         const scale = Math.min(1, size.width * .92 / 560, size.height * .85 / 520) / ViewportLayoutUtils.ancestorScale(this.node);
         this.node.setScale(scale, scale, 1);
-        this.closeButton?.node.on(Button.EventType.CLICK, this.close, this);
+        if (this.closeButton) {
+            this.onClick(this.closeButton, this.close);
+        }
+        this.ownListener(GlobalI18n.instance.subscribe(() => this.refresh()));
         if (!args.readonlyFace) {
             GlobalEvent.instance.on(HeroRosterEvent.Updated, this, this.refresh);
         }
@@ -72,21 +76,18 @@ export class HeroSkillView extends BaseView<HeroSkillArgs> {
         }
         if (this.title) this.title.string = skill.name;
         if (this.status) {
-            this.status.string = HeroSkillUtils.status(skill) + (skill.level === 0 ? " · 一级效果预览" : "");
+            const status = HeroSkillUtils.status(skill);
+            this.status.string = skill.level === 0 ? GlobalI18n.instance.t("hero.detail.skillLockedPreview", status) : status;
         }
         if (this.description) {
             this.description.string = skill.description.replace(/<br\s*\/?\s*>/gi, "\n").replace(/<[^>]+>/g, "");
         }
     }
 
-    /** 关窗清理订阅与参数，按钮仍存在时同时解除点击监听。 */
+    /** 关窗清理名册订阅与展示参数。 */
     onClose(): void {
         this.closed = true;
         GlobalEvent.instance.offTarget(this);
-        const closeNode = this.closeButton?.node;
-        if (closeNode?.isValid) {
-            closeNode.off(Button.EventType.CLICK, this.close, this);
-        }
         this.args = undefined;
     }
 }

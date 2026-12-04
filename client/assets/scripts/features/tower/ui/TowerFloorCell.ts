@@ -1,8 +1,9 @@
 /** 幻境之塔楼层格：渲染当前进度、右侧楼层标识与操作提示，点击走 SuperContent。 */
+import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { TowerFloorData } from "../data/TowerModelData";
 import type { TowerFloorStatus } from "../data/TowerViewData";
 import { _decorator, Button, Color, Component, Label, Node, Sprite, SpriteFrame } from "cc";
-import { GlobalUiUtils } from "../../../kernel/framework/ui/GlobalUiUtils";
 
 const { ccclass, property } = _decorator;
 
@@ -37,13 +38,13 @@ export class TowerFloorCell extends Component {
     public render(floor: TowerFloorData, status: TowerFloorStatus, enabled: boolean, price: number): void {
         this.background!.spriteFrame = status === "locked" ? this.lockedFloor : this.reachedFloor;
         this.floorTitle!.color = status === "current" ? CURRENT_TITLE : status === "locked" ? LOCKED_TITLE : REACHED_TITLE;
-        this.floorLabel!.string = `第 ${floor.floor} 层`;
-        this.statusLabel!.string = status === "locked" ? "未解锁" : status === "current"
-            ? `推荐战力 ${GlobalUiUtils.formatAmount(floor.recommendedPower)}` : "已通关";
+        this.floorLabel!.string = GlobalI18n.instance.t("progressUi.floor", floor.floor);
+        this.statusLabel!.string = status === "locked" ? GlobalI18n.instance.t("tower.locked") : status === "current"
+            ? GlobalI18n.instance.t("tower.power", LocalizedNumberUtils.formatCompact(floor.recommendedPower)) : GlobalI18n.instance.t("progressUi.floorCleared");
         this.actionArtwork!.active = status === "sweep" || status === "current";
         this.inspectHint!.active = status === "locked" || status === "passed";
-        this.actionLabel!.string = status === "sweep" && price > 0 ? `扫荡 · ${price}钻`
-            : status === "sweep" ? "扫荡" : "挑战";
+        this.actionLabel!.string = status === "sweep" && price > 0 ? GlobalI18n.instance.t("tower.sweepPrice", LocalizedNumberUtils.formatCompact(price))
+            : status === "sweep" ? GlobalI18n.instance.t("tower.sweep") : GlobalI18n.instance.t("progressUi.challenge");
         this.actionButton!.interactable = enabled;
     }
 }

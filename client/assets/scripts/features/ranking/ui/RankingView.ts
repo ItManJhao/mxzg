@@ -1,8 +1,10 @@
 /** 主城排行榜弹窗，展示本服与跨服榜首，点击卡片打开对应的完整榜单。 */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { UITabGroup } from "../../../kernel/framework/ui/UITabGroup";
+import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
 import { _decorator, Button, Label, Node, UITransform } from "cc";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { RedDotBinding } from "../../../kernel/framework/ui/RedDotBinding";
-import { SuperContent } from "../../../kernel/framework/ui/SuperContent";
 import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
@@ -32,10 +34,8 @@ export class RankingView extends BaseView {
     @property(UITransform) private panel: UITransform | null = null;
     /** 返回主城的预制体关闭按钮。 */
     @property(Button) private closeButton: Button | null = null;
-    /** 页签标签，顺序为本服、跨服。 */
-    @property([Button]) private scopeButtons: Button[] = [];
-    /** 本服及跨服的选中贴图，与 scopeButtons 同序。 */
-    @property([Node]) private scopeHighlights: Node[] = [];
+    @property(UITabGroup) private tabGroup!: UITabGroup;
+    @property(UIStateSwitch) private states!: UIStateSwitch;
     /** 两个页签右上角的红点位置。 */
     @property([Node]) private scopeDotAnchors: Node[] = [];
     /** 排行卡片以 SuperScroll 虚拟列表显示。 */
@@ -56,16 +56,19 @@ export class RankingView extends BaseView {
             return;
         }
         if (!this.panel || !this.closeButton || !this.boards || !this.emptyState
-            || [this.scopeButtons, this.scopeHighlights, this.scopeDotAnchors].some(nodes => nodes.length !== 2)) {
+            || !this.tabGroup || !this.states || this.scopeDotAnchors.length !== 2) {
             throw new Error("排行榜未绑定窗口、页签或榜单");
         }
         this.boards.validateBindings();
         this.scopeDots = this.scopeDotAnchors.map(anchor => RedDotBinding.atAnchor(anchor));
         this.onClick(this.closeButton, this.close);
-        this.onClick(this.scopeButtons[0], () => this.selectScope(false));
-        this.onClick(this.scopeButtons[1], () => this.selectScope(true));
+        this.tabGroup.select("local", false);
+        this.tabGroup.onLockedClick = () => this.selectScope(true);
+        this.ownListener(this.tabGroup.onChange(key => this.selectScope(key === "cross")));
         const content = this.boards.list.node;
-        content.on(SuperContent.SELECT_ITEM, this.showDetail, this);
+        this.bindScroll<RankingBoardData>(this.boards, (node, board) => {
+            node.getComponent(RankingBoardCell)!.paint(board, RankingController.instance.busy);
+        }, this.showDetail.bind(this));
         content.on(RankingBoardCell.LIKE, this.like, this);
         this.ownListener(() => {
             if (content.isValid) {
@@ -87,6 +90,7 @@ export class RankingView extends BaseView {
             return;
         }
         this.open = false;
+        this.tabGroup.onLockedClick = undefined;
         RankingController.instance.setVisible(false);
         if (this.boards?.content?.isValid) {
             this.boards.list.clear();
@@ -103,7 +107,7 @@ export class RankingView extends BaseView {
         const state = RankingModel.instance.state;
         if (cross && !state?.crossUnlocked) {
             if (state) {
-                GlobalUI.instance.toast(`角色达到 ${state.crossLevel} 级开启跨服排行`);
+                GlobalUI.instance.toast(GlobalI18n.instance.t("ranking.crossGate", state.crossLevel));
             }
             return;
         }
@@ -119,15 +123,15 @@ export class RankingView extends BaseView {
         if (this.cross && !state?.crossUnlocked) {
             this.cross = false;
         }
-        const busy = RankingController.instance.busy;
         const current = allBoards.filter(board => RankingDisplayUtils.isCross(board.kind) === this.cross);
-        this.boards!.list.setData(current, (node, board) => node.getComponent(RankingBoardCell)!.paint(board, busy));
-        this.emptyState!.node.active = current.length === 0;
-        this.emptyState!.string = state ? "暂无排行数据" : "等待排行同步";
-        for (const [index, highlight] of this.scopeHighlights.entries()) {
+        this.tabGroup.select(this.cross ? "cross" : "local", false);
+        this.tabGroup.setLocked("cross", !state?.crossUnlocked);
+        this.states.setState(current.length ? "content" : state ? "empty" : "loading");
+        this.boards!.list.setData(current);
+        this.emptyState!.string = state ? GlobalI18n.instance.t("ranking.empty") : GlobalI18n.instance.t("ranking.loading");
+        for (const [index, dot] of this.scopeDots.entries()) {
             const cross = index === 1;
-            highlight.active = cross === this.cross;
-            this.scopeDots[index].setVisible(allBoards.some(board => RankingDisplayUtils.isCross(board.kind) === cross
+            dot.setVisible(allBoards.some(board => RankingDisplayUtils.isCross(board.kind) === cross
                 && !!board.leader && !board.liked));
         }
     }
@@ -136,7 +140,7 @@ export class RankingView extends BaseView {
     private showDetail(board: RankingBoardData): void {
         void GlobalUI.instance.openChild(this, RankingDetailView, { kind: board.kind }).catch(error => {
             if (this.open && !GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) {
-                GlobalUI.instance.toast("暂时无法打开榜单");
+                GlobalUI.instance.toast(GlobalI18n.instance.t("ranking.failed"));
             }
         });
     }

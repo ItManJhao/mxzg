@@ -1,9 +1,10 @@
 /** 召唤法阵页面。展示各池、余额和冷却，确认消耗后由英雄控制器提交。 */
 import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
-import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { GlobalClock } from "../../../kernel/core/GlobalClock";
 import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
-import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { CountdownLabel } from "../../../kernel/framework/ui/CountdownLabel";
 import { RedDotBinding } from "../../../kernel/framework/ui/RedDotBinding";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
@@ -13,6 +14,8 @@ import { BattleSpineService } from "../../battle/ui/BattleSpineService";
 import { BagModel } from "../../bag/BagModel";
 import { BagEvent } from "../../bag/utils/BagEvent";
 import { ConfirmView } from "../../common/ui/ConfirmView";
+import { PriceButton } from "../../common/ui/PriceButton";
+import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
 import { GameRedDotKey } from "../../common/utils/GameRedDotKey";
 import { HeroRosterController } from "../HeroRosterController";
 import { HeroRosterModel } from "../HeroRosterModel";
@@ -48,11 +51,7 @@ export class FirstSummonView extends BaseView<void> {
     /** 显示统一背包Model已同步的积分余量。 */
     @property(Label) pointsLabel: Label | null = null;
     /** 六个抽取按钮，顺序与 actions 相同。 */
-    @property([Button]) drawButtons: Button[] = [];
-    /** 六个按钮内的消耗数量文本。 */
-    @property([Label]) drawCosts: Label[] = [];
-    /** 对应券、友情点或钻石图案，冷却或余额变化时切换。 */
-    @property([Sprite]) drawCostIcons: Sprite[] = [];
+    @property([PriceButton]) drawPrices: PriceButton[] = [];
     /** 基础、友情、高级三栏实时余额。 */
     @property([Label]) poolBalances: Label[] = [];
     /** 高级单抽免费时间。 */
@@ -94,12 +93,10 @@ export class FirstSummonView extends BaseView<void> {
     /** 校验静态布局并登记关闭、点击及可见区域监听。 */
     public onBind(): void {
         if (!this.panel || !this.closeButton || !this.stateLabel || !this.pointsLabel
-            || this.drawButtons.length !== actions.length || this.drawCosts.length !== actions.length
-            || this.drawCostIcons.length !== actions.length || this.poolBalances.length !== 3) {
+            || this.drawPrices.length !== actions.length || this.poolBalances.length !== 3) {
             throw new Error("召唤预制体按钮、价格或余额绑定不完整");
         }
         this.bindOptionalClick(this.closeButton, () => this.close());
-        this.drawButtons.forEach((button, index) => this.bindOptionalClick(button, () => this.draw(actions[index])));
         this.bindOptionalClick(this.infoButton, () => SummonInfoView.openFor(this, "rates", this.roster.snapshot.summonDetails));
         this.bindOptionalClick(this.recommendButton, () => SummonInfoView.openFor(this, "lineups"));
         this.bindOptionalClick(this.prayerButton, () => SummonInfoView.openFor(this, "prayer", this.roster.snapshot.summonDetails));
@@ -127,12 +124,15 @@ export class FirstSummonView extends BaseView<void> {
         }));
         this.schedule(this.render, 1);
         this.ownListener(() => this.unschedule(this.render));
+        this.ownListener(GlobalI18n.instance.subscribe(() => this.render()));
         this.render();
     }
 
     /** 关页后作废未处理的窗口操作。 */
     public onClose(): void {
         this.isSummonShown = false;
+        this.stateLabel?.node.getComponent(CountdownLabel)?.stop();
+        this.advancedFreeLabel?.node.getComponent(CountdownLabel)?.stop();
     }
 
     /** 按钮监听随当前页面释放。 */
@@ -159,27 +159,32 @@ export class FirstSummonView extends BaseView<void> {
 
     /** 按可用券和免费资格更新消耗、积分、余额及六个按钮。 */
     private render(): void {
-        const details = this.roster.snapshot.summonDetails;
+        const { normalFreeAtSeconds, summonDetails: details } = this.roster.snapshot;
         const busy = this.controller.summoning;
-        this.stateLabel!.string = this.cooldownLabel("NORMAL");
-        if (this.advancedFreeLabel) {
-            this.advancedFreeLabel.string = this.cooldownLabel("ADVANCED");
-        }
+        const i18n = GlobalI18n.instance;
+        const compact = LocalizedNumberUtils.formatCompact;
+        this.showCooldown(this.stateLabel!, normalFreeAtSeconds);
+        this.showCooldown(this.advancedFreeLabel, details?.advancedFreeAtSeconds);
         for (const [index, action] of actions.entries()) {
             const quote = this.controller.quote(action.pool, action.count);
-            const label = this.drawCosts[index];
-            const icon = this.drawCostIcons[index];
-            this.drawButtons[index].interactable = !!quote && !busy;
-            label.string = !quote ? "—" : quote.free ? "免费" : quote.items && quote.diamonds
-                ? `${quote.items}券+${quote.diamonds}钻` : String(quote.diamonds || quote.items);
-            icon.node.active = !!quote && !quote.free;
-            if (quote) {
-                GlobalRes.setSprite(icon.node, GameAssetPathUtils.item(quote.diamonds && !quote.items ? 900002 : quote.itemId));
+            const draw = () => { if (this.isSummonShown) this.draw(action); };
+            const price = this.drawPrices[index];
+            if (!quote) {
+                price.configure({ kind: "done", textKey: "heroSummon.unavailable" });
+            } else if (quote.free) {
+                price.configure({ kind: "free", disabled: busy }, draw);
+            } else {
+                const amount = quote.items || quote.diamonds;
+                const itemId = quote.items ? quote.itemId : 900002;
+                const amountText = quote.items && quote.diamonds
+                    ? i18n.t("heroSummon.splitQuote", compact(quote.items), compact(quote.diamonds)) : compact(amount);
+                price.configure({ kind: "currency", itemId, amount, amountText, disabled: busy,
+                    affordable: this.bag.quantity(itemId) >= amount && this.bag.quantity(900002) >= quote.diamonds }, draw);
             }
         }
         const pools = ["NORMAL", "FRIENDSHIP", "ADVANCED"] as const;
         pools.forEach((pool, index) => {
-            this.poolBalances[index].string = String(this.bag.quantity(FirstSummonUtils.cost(pool, 1).item_type));
+            this.poolBalances[index].string = compact(this.bag.quantity(FirstSummonUtils.cost(pool, 1).item_type));
         });
         const points = this.bag.quantity(FirstSummonUtils.POINT_ITEM_ID);
         const required = details?.pointsCost ?? FirstSummonUtils.cost("POINTS", 1).item_num;
@@ -189,30 +194,32 @@ export class FirstSummonView extends BaseView<void> {
         }
         if (this.seniorDiscount) {
             const discount = Number(FirstSummonUtils.system("adv_summon_discount_show"));
-            this.seniorDiscount.string = discount > 0 && discount < 100 ? `${discount / 10}折` : "";
+            this.seniorDiscount.string = discount > 0 && discount < 100 ? `${discount}%` : "";
         }
     }
 
-    /** 将免费时间显示为固定宽度倒计时，零秒立即切换免费。 */
-    private cooldownLabel(pool: "NORMAL" | "ADVANCED"): string {
-        const remaining = this.roster.summonCooldown(pool);
-        if (remaining === null) {
-            return "";
+    /** 用名册的绝对到期秒绘制，初次免费和未校准时钟各自使用原资格语义。 */
+    private showCooldown(label: Label | null, target?: number | null): void {
+        if (!label) {
+            return;
         }
-        if (!remaining) {
-            return "本次免费";
+        const countdown = label.node.getComponent(CountdownLabel)!;
+        const now = GlobalClock.instance.nowSeconds();
+        if (target && now !== null && target > now) {
+            countdown.startUntil(target, { formatKey: "heroSummon.freeCountdown", expiredKey: "heroSummon.freeNow" });
+        } else {
+            countdown.stop();
+            const free = target === 0 || (target != null && now !== null && target <= now);
+            label.string = free ? GlobalI18n.instance.t("heroSummon.freeNow") : "";
         }
-        const hours = Math.floor(remaining / 3600);
-        const minutes = String(Math.floor(remaining / 60) % 60).padStart(2, "0");
-        const seconds = String(remaining % 60).padStart(2, "0");
-        return `${hours}:${minutes}:${seconds} 后免费`;
     }
 
     /** 部分高级券不足时显示混合用量，确认后只允许该次报价以内的钻石消耗。 */
     private draw({ pool, count }: { pool: SummonPool; count: SummonCount }): void {
         const quote = this.controller.quote(pool, count);
         if (quote?.items && quote.diamonds) {
-            this.confirm("高级召唤", `使用 ${quote.items} 张高级召唤券和 ${quote.diamonds} 钻石？`,
+            this.confirm(GlobalI18n.instance.t("heroSummon.advancedTitle"),
+                GlobalI18n.instance.t("heroSummon.confirmMixed", quote.items, quote.diamonds),
                 () => this.controller.summon(pool, count, quote.diamonds));
             return;
         }
@@ -224,14 +231,16 @@ export class FirstSummonView extends BaseView<void> {
         const state = this.roster.snapshot.summonDetails;
         const required = state?.pointsCost ?? FirstSummonUtils.cost("POINTS", 1).item_num;
         const points = this.bag.quantity(FirstSummonUtils.POINT_ITEM_ID);
-        const message = `召唤积分 ${points}/${required}。兑换一次可获得五星英雄。`;
+        const i18n = GlobalI18n.instance;
+        const title = i18n.t("heroSummon.pointsTitle");
+        const message = i18n.t("heroSummon.pointsMessage", points, required);
         if (!state?.pointsExchangeAvailable || points < required) {
-            const condition = state?.pointsExchangeAvailable ? "召唤积分不足"
-                : `需达到累计充值门槛${state?.pointRechargeRequired ? "（" + state.pointRechargeRequired + "）" : ""}`;
-            this.confirm("积分召唤", `${message}\n${condition}`);
+            const condition = state?.pointsExchangeAvailable ? i18n.t("heroSummon.pointsMissing")
+                : i18n.t("heroSummon.rechargeRequired") + (state?.pointRechargeRequired ? ` (${state.pointRechargeRequired})` : "");
+            this.confirm(title, `${message}\n${condition}`);
             return;
         }
-        this.confirm("积分召唤", message, () => this.controller.summon("POINTS", 1));
+        this.confirm(title, message, () => this.controller.summon("POINTS", 1));
     }
 
     /** 确认框归本页，返回或换号后不会再提交。 */

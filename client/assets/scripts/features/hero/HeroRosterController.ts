@@ -2,6 +2,7 @@
  * 英雄名册控制器接收统一资产快照，提交英雄、阵容和召唤资格。
  * 发送和接收召唤、英雄锁定协议；获得反馈与名册快照各自使用服务端结果。
  */
+import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import { GlobalLog } from "../../kernel/core/GlobalLog";
 import { BaseController } from "../../kernel/framework/BaseController";
 import { GlobalEvent } from "../../kernel/framework/GlobalEvent";
@@ -18,6 +19,13 @@ import { FirstSummonUtils } from "./utils/FirstSummonUtils";
 import type { SummonCount, SummonPool, SummonQuote } from "./data/FirstSummonData";
 import { HeroRosterModel } from "./HeroRosterModel";
 import { HeroRosterEvent } from "./utils/HeroRosterEvent";
+
+const summonShortageKeys: Record<SummonPool, string> = {
+    NORMAL: "hero.roster.normalShort",
+    FRIENDSHIP: "hero.roster.friendshipShort",
+    ADVANCED: "hero.roster.advancedShort",
+    POINTS: "hero.roster.pointsShort",
+};
 
 export class HeroRosterController extends BaseController {
     /** 应用唯一模块，独立于窗口开关。 */
@@ -113,25 +121,23 @@ export class HeroRosterController extends BaseController {
         }
         const quote = this.quote(pool, count);
         if (!quote) {
-            GlobalUI.instance.toast("召唤数据同步中");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("hero.roster.sync"));
             return;
         }
         if (pool === "POINTS" && !this.model.snapshot.summonDetails?.pointsExchangeAvailable) {
-            GlobalUI.instance.toast("尚未满足积分召唤的累计充值条件");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("hero.roster.pointsLocked"));
             return;
         }
         if (this.bag.quantity(quote.itemId) < quote.items) {
-            GlobalUI.instance.toast({
-                NORMAL: "普通召唤券不足", FRIENDSHIP: "友情点不足", ADVANCED: "高级召唤券不足", POINTS: "召唤积分不足",
-            }[pool]);
+            GlobalUI.instance.toast(GlobalI18n.instance.t(summonShortageKeys[pool]));
             return;
         }
         if (quote.diamonds > (this.account?.snapshot.role?.diamonds ?? 0)) {
-            GlobalUI.instance.toast("钻石不足");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("hero.roster.diamondsShort"));
             return;
         }
         if (quote.diamonds > maxDiamonds) {
-            GlobalUI.instance.toast("召唤价格已变化，请重试");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("hero.roster.priceChanged"));
             return;
         }
         this.setSummoning(true);
@@ -186,15 +192,15 @@ export class HeroRosterController extends BaseController {
     /** 成功回包仅释放按钮并反馈结果，锁定标记由统一快照刷新。 */
     private onLockSet(receipt: { locked: boolean }): void {
         this.waitingForLock = false;
-        GlobalUI.instance.toast(receipt.locked ? "已锁定英雄" : "已解锁英雄");
+        GlobalUI.instance.toast(receipt.locked ? GlobalI18n.instance.t("hero.roster.locked") : GlobalI18n.instance.t("hero.roster.unlocked"));
     }
 
     /** 释放本次设值请求，恢复连接后由快照读取已提交状态。 */
     private onLockFailed(error: unknown): void {
         this.waitingForLock = false;
         const message = error instanceof SocketFailure && error.interrupted
-            ? "英雄锁定结果待同步，恢复连接后请查看英雄信息"
-            : error instanceof Error ? error.message : "英雄锁定操作失败";
+            ? GlobalI18n.instance.t("hero.roster.lockInterrupted")
+            : error instanceof Error ? error.message : GlobalI18n.instance.t("hero.roster.lockFailed");
         GlobalUI.instance.toast(message);
     }
 
@@ -202,8 +208,8 @@ export class HeroRosterController extends BaseController {
     private onSummonFailed(error: unknown): void {
         this.setSummoning(false);
         const message = error instanceof SocketFailure && error.interrupted
-            ? "召唤结果待同步，恢复连接后请查看英雄名册"
-            : error instanceof Error ? error.message : "召唤失败";
+            ? GlobalI18n.instance.t("hero.roster.summonInterrupted")
+            : error instanceof Error ? error.message : GlobalI18n.instance.t("hero.roster.summonFailed");
         GlobalUI.instance.toast(message);
     }
 

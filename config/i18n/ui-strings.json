@@ -4876,5 +4876,3689 @@
     "zh-Hant": "商店",
     "en": "Shop",
     "ja": "商店"
+  },
+  "formation.currentBadge": {
+    "zh-Hans": "当前",
+    "zh-Hant": "當前",
+    "en": "Current",
+    "ja": "現在"
+  },
+  "formation.title": {
+    "zh-Hans": "阵型调整",
+    "zh-Hant": "陣型調整",
+    "en": "Formation",
+    "ja": "陣形調整"
+  },
+  "formation.deployTitle": {
+    "zh-Hans": "英雄出阵",
+    "zh-Hant": "英雄出陣",
+    "en": "Deploy Heroes",
+    "ja": "英雄出陣"
+  },
+  "formation.deploy": {
+    "zh-Hans": "出阵",
+    "zh-Hant": "出陣",
+    "en": "Deploy",
+    "ja": "出陣"
+  },
+  "formation.save": {
+    "zh-Hans": "保存",
+    "zh-Hant": "儲存",
+    "en": "Save",
+    "ja": "保存"
+  },
+  "formation.help": {
+    "zh-Hans": "点击选择英雄，拖动换位",
+    "zh-Hant": "點擊選擇英雄，拖動換位",
+    "en": "Tap a hero to select, drag to swap",
+    "ja": "タップで選択、ドラッグで入替"
+  },
+  "formation.wait": {
+    "zh-Hans": "等待阵容同步…",
+    "zh-Hant": "等待陣容同步…",
+    "en": "Waiting for formation…",
+    "ja": "編成の同期を待機中…"
+  },
+  "formation.slots": {
+    "zh-Hans": "已上阵 %s / %s",
+    "zh-Hant": "已上陣 %s / %s",
+    "en": "Deployed %s / %s",
+    "ja": "出陣 %s / %s"
+  },
+  "formation.front": {
+    "zh-Hans": "前排",
+    "zh-Hant": "前排",
+    "en": "Front",
+    "ja": "前列"
+  },
+  "formation.back": {
+    "zh-Hans": "后排",
+    "zh-Hant": "後排",
+    "en": "Back",
+    "ja": "後列"
+  },
+  "formation.frontTall": {
+    "zh-Hans": "前\n排",
+    "zh-Hant": "前\n排",
+    "en": "Front",
+    "ja": "前\n列"
+  },
+  "formation.backTall": {
+    "zh-Hans": "后\n排",
+    "zh-Hant": "後\n排",
+    "en": "Back",
+    "ja": "後\n列"
+  },
+  "formation.assist": {
+    "zh-Hans": "助阵",
+    "zh-Hant": "助陣",
+    "en": "Support",
+    "ja": "助陣"
+  },
+  "formation.replace": {
+    "zh-Hans": "更换",
+    "zh-Hant": "更換",
+    "en": "Replace",
+    "ja": "変更"
+  },
+  "formation.switch": {
+    "zh-Hans": "切换",
+    "zh-Hant": "切換",
+    "en": "Switch",
+    "ja": "切替"
+  },
+  "formation.changeLane": {
+    "zh-Hans": "换路",
+    "zh-Hant": "換路",
+    "en": "Switch Lane",
+    "ja": "ルート変更"
+  },
+  "formation.left": {
+    "zh-Hans": "左路",
+    "zh-Hant": "左路",
+    "en": "Left Lane",
+    "ja": "左ルート"
+  },
+  "formation.middle": {
+    "zh-Hans": "中路",
+    "zh-Hant": "中路",
+    "en": "Mid Lane",
+    "ja": "中央ルート"
+  },
+  "formation.right": {
+    "zh-Hans": "右路",
+    "zh-Hant": "右路",
+    "en": "Right Lane",
+    "ja": "右ルート"
+  },
+  "formation.chooseRoad": {
+    "zh-Hans": "往%s",
+    "zh-Hant": "前往%s",
+    "en": "To %s",
+    "ja": "%sへ"
+  },
+  "formation.currentRoad": {
+    "zh-Hans": "当前路线：%s",
+    "zh-Hant": "當前路線：%s",
+    "en": "Current lane: %s",
+    "ja": "現在のルート：%s"
+  },
+  "formation.serverUpdated": {
+    "zh-Hans": "服务器阵容已更新，已载入最新数据",
+    "zh-Hant": "伺服器陣容已更新，已載入最新資料",
+    "en": "Server formation updated. Latest data loaded.",
+    "ja": "最新のサーバー編成を読み込みました"
+  },
+  "formation.saving": {
+    "zh-Hans": "正在保存阵容…",
+    "zh-Hant": "正在儲存陣容…",
+    "en": "Saving formation…",
+    "ja": "編成を保存中…"
+  },
+  "formation.waitServer": {
+    "zh-Hans": "等待服务器阵容…",
+    "zh-Hant": "等待伺服器陣容…",
+    "en": "Waiting for server formation…",
+    "ja": "サーバー編成を待機中…"
+  },
+  "formation.needHero": {
+    "zh-Hans": "至少上阵一名英雄",
+    "zh-Hant": "至少上陣一名英雄",
+    "en": "Deploy at least one hero",
+    "ja": "英雄を1人以上出陣させてください"
+  },
+  "formation.matrix": {
+    "zh-Hans": "阵型 %s ▼",
+    "zh-Hant": "陣型 %s ▼",
+    "en": "Formation %s ▼",
+    "ja": "陣形 %s ▼"
+  },
+  "formation.matrixTitle": {
+    "zh-Hans": "契约阵型",
+    "zh-Hant": "契約陣型",
+    "en": "Pact Formation",
+    "ja": "契約陣形"
+  },
+  "formation.matrixHint": {
+    "zh-Hans": "点击图标选择阵型",
+    "zh-Hant": "點擊圖示選擇陣型",
+    "en": "Tap an icon to select a formation",
+    "ja": "アイコンをタップして陣形を選択"
+  },
+  "formation.matrixUnavailable": {
+    "zh-Hans": "阵型配置尚未同步，请等待连接恢复",
+    "zh-Hant": "陣型設定尚未同步，請等待連線恢復",
+    "en": "Formation data is syncing. Wait for reconnection.",
+    "ja": "接続の回復後に陣形データを同期します"
+  },
+  "formation.assistLimit": {
+    "zh-Hans": "最多同时出战 %s 名助战英雄",
+    "zh-Hant": "最多同時出戰 %s 名助戰英雄",
+    "en": "Deploy up to %s support heroes",
+    "ja": "助戦英雄は最大%s人まで出陣できます"
+  },
+  "formation.duplicate": {
+    "zh-Hans": "相同英雄不能重复上阵",
+    "zh-Hant": "相同英雄不能重複上陣",
+    "en": "The same hero cannot be deployed twice",
+    "ja": "同じ英雄は重複して出陣できません"
+  },
+  "formation.noSlot": {
+    "zh-Hans": "没有空闲阵位",
+    "zh-Hant": "沒有空閒陣位",
+    "en": "No open positions",
+    "ja": "空き枠がありません"
+  },
+  "formation.draftChanged": {
+    "zh-Hans": "草稿已修改，点击确认保存",
+    "zh-Hant": "草稿已修改，點擊確認儲存",
+    "en": "Formation edited. Confirm to save.",
+    "ja": "編成を編集しました。確定して保存してください"
+  },
+  "formation.bonusUnavailable": {
+    "zh-Hans": "队伍加成暂不可用",
+    "zh-Hant": "隊伍加成暫不可用",
+    "en": "Team bonuses are unavailable",
+    "ja": "チームボーナスを表示できません"
+  },
+  "formation.elementUnavailable": {
+    "zh-Hans": "元素抑制没有打开",
+    "zh-Hant": "元素抑制無法開啟",
+    "en": "Unable to open Elemental Matchups",
+    "ja": "属性相性を開けませんでした"
+  },
+  "formation.matrixFailed": {
+    "zh-Hans": "契约阵型没有打开",
+    "zh-Hant": "契約陣型無法開啟",
+    "en": "Unable to open Pact Formation",
+    "ja": "契約陣形を開けませんでした"
+  },
+  "formation.matrixChanged": {
+    "zh-Hans": "已切换阵型草稿，请确认保存",
+    "zh-Hant": "已切換陣型草稿，請確認儲存",
+    "en": "Formation changed. Confirm to save.",
+    "ja": "陣形を変更しました。確定して保存してください"
+  },
+  "formation.team": {
+    "zh-Hans": "主力队伍",
+    "zh-Hant": "主力隊伍",
+    "en": "Main Team",
+    "ja": "主力チーム"
+  },
+  "formation.element": {
+    "zh-Hans": "元素抑制",
+    "zh-Hant": "元素抑制",
+    "en": "Elemental Matchups",
+    "ja": "属性相性"
+  },
+  "formation.fire": {
+    "zh-Hans": "火",
+    "zh-Hant": "火",
+    "en": "Fire",
+    "ja": "火"
+  },
+  "formation.water": {
+    "zh-Hans": "水",
+    "zh-Hant": "水",
+    "en": "Water",
+    "ja": "水"
+  },
+  "formation.wood": {
+    "zh-Hans": "木",
+    "zh-Hant": "木",
+    "en": "Wood",
+    "ja": "木"
+  },
+  "formation.light": {
+    "zh-Hans": "光",
+    "zh-Hant": "光",
+    "en": "Light",
+    "ja": "光"
+  },
+  "formation.dark": {
+    "zh-Hans": "暗",
+    "zh-Hant": "暗",
+    "en": "Dark",
+    "ja": "闇"
+  },
+  "quest.daily": {
+    "zh-Hans": "每 日",
+    "zh-Hant": "每 日",
+    "en": "Daily",
+    "ja": "デイリー"
+  },
+  "quest.achievement": {
+    "zh-Hans": "成就",
+    "zh-Hant": "成就",
+    "en": "Achievements",
+    "ja": "実績"
+  },
+  "quest.navigate": {
+    "zh-Hans": "前往",
+    "zh-Hant": "前往",
+    "en": "Go",
+    "ja": "移動"
+  },
+  "quest.statusLocked": {
+    "zh-Hans": "未开放",
+    "zh-Hant": "未開放",
+    "en": "Locked",
+    "ja": "未開放"
+  },
+  "quest.statusRunning": {
+    "zh-Hans": "进行中",
+    "zh-Hant": "進行中",
+    "en": "In Progress",
+    "ja": "進行中"
+  },
+  "quest.empty": {
+    "zh-Hans": "暂无任务",
+    "zh-Hant": "暫無任務",
+    "en": "No quests",
+    "ja": "任務がありません"
+  },
+  "quest.loading": {
+    "zh-Hans": "等待任务同步",
+    "zh-Hant": "等待任務同步",
+    "en": "Waiting for quests…",
+    "ja": "任務を同期中…"
+  },
+  "quest.unavailable": {
+    "zh-Hans": "功能暂未开放",
+    "zh-Hant": "功能暫未開放",
+    "en": "Feature unavailable",
+    "ja": "機能はまだ利用できません"
+  },
+  "quest.completed": {
+    "zh-Hans": "成就完成",
+    "zh-Hant": "成就完成",
+    "en": "Achievement Unlocked",
+    "ja": "実績達成"
+  },
+  "ranking.title": {
+    "zh-Hans": "排 行",
+    "zh-Hant": "排 行",
+    "en": "Rankings",
+    "ja": "ランキング"
+  },
+  "ranking.local": {
+    "zh-Hans": "本 服",
+    "zh-Hant": "本 服",
+    "en": "Server",
+    "ja": "サーバー"
+  },
+  "ranking.cross": {
+    "zh-Hans": "跨 服",
+    "zh-Hant": "跨 服",
+    "en": "Cross-Server",
+    "ja": "クロスサーバー"
+  },
+  "ranking.rank": {
+    "zh-Hans": "排名",
+    "zh-Hant": "排名",
+    "en": "Rank",
+    "ja": "順位"
+  },
+  "ranking.playerName": {
+    "zh-Hans": "角色名称",
+    "zh-Hant": "角色名稱",
+    "en": "Player Name",
+    "ja": "プレイヤー名"
+  },
+  "ranking.guildName": {
+    "zh-Hans": "公会名称",
+    "zh-Hant": "公會名稱",
+    "en": "Guild Name",
+    "ja": "ギルド名"
+  },
+  "ranking.power": {
+    "zh-Hans": "战力",
+    "zh-Hant": "戰力",
+    "en": "Power",
+    "ja": "戦力"
+  },
+  "ranking.guildPower": {
+    "zh-Hans": "公会战力",
+    "zh-Hant": "公會戰力",
+    "en": "Guild Power",
+    "ja": "ギルド戦力"
+  },
+  "ranking.stage": {
+    "zh-Hans": "关卡",
+    "zh-Hant": "關卡",
+    "en": "Stage",
+    "ja": "ステージ"
+  },
+  "ranking.cleared": {
+    "zh-Hans": "已通关",
+    "zh-Hant": "已通關",
+    "en": "Stage Cleared",
+    "ja": "クリア済み"
+  },
+  "ranking.chapterTitle": {
+    "zh-Hans": "剧情进度",
+    "zh-Hant": "劇情進度",
+    "en": "Story Progress",
+    "ja": "ストーリー進捗"
+  },
+  "ranking.guildTitle": {
+    "zh-Hans": "公会排名",
+    "zh-Hant": "公會排名",
+    "en": "Guild Rankings",
+    "ja": "ギルドランキング"
+  },
+  "ranking.powerTitle": {
+    "zh-Hans": "战力排名",
+    "zh-Hant": "戰力排名",
+    "en": "Power Rankings",
+    "ja": "戦力ランキング"
+  },
+  "ranking.crossGuildTitle": {
+    "zh-Hans": "跨服公会排名",
+    "zh-Hant": "跨服公會排名",
+    "en": "Cross-Server Guild Rankings",
+    "ja": "クロスサーバーギルド順位"
+  },
+  "ranking.crossPowerTitle": {
+    "zh-Hans": "跨服战力排名",
+    "zh-Hant": "跨服戰力排名",
+    "en": "Cross-Server Power Rankings",
+    "ja": "クロスサーバー戦力順位"
+  },
+  "ranking.loading": {
+    "zh-Hans": "等待排行同步",
+    "zh-Hant": "等待排行同步",
+    "en": "Waiting for rankings…",
+    "ja": "ランキングを同期中…"
+  },
+  "ranking.empty": {
+    "zh-Hans": "暂无排行数据",
+    "zh-Hant": "暫無排行資料",
+    "en": "No ranking entries",
+    "ja": "ランキングデータがありません"
+  },
+  "ranking.unranked": {
+    "zh-Hans": "未上榜",
+    "zh-Hant": "未上榜",
+    "en": "Unranked",
+    "ja": "圏外"
+  },
+  "ranking.leader": {
+    "zh-Hans": "会长：%s",
+    "zh-Hant": "會長：%s",
+    "en": "Leader: %s",
+    "ja": "ギルド長：%s"
+  },
+  "ranking.level": {
+    "zh-Hans": "等级 %s",
+    "zh-Hant": "等級 %s",
+    "en": "Lv. %s",
+    "ja": "Lv.%s"
+  },
+  "ranking.crossGate": {
+    "zh-Hans": "角色达到 %s 级开启跨服排行",
+    "zh-Hant": "角色達到 %s 級開啟跨服排行",
+    "en": "Reach Lv. %s to unlock cross-server rankings",
+    "ja": "Lv.%sでクロスサーバーランキングが開放されます"
+  },
+  "ranking.failed": {
+    "zh-Hans": "暂时无法打开榜单",
+    "zh-Hant": "暫時無法開啟榜單",
+    "en": "Unable to open rankings",
+    "ja": "ランキングを開けません"
+  },
+  "tavern.title": {
+    "zh-Hans": "咖啡馆",
+    "zh-Hant": "咖啡館",
+    "en": "Café",
+    "ja": "カフェ"
+  },
+  "tavern.loading": {
+    "zh-Hans": "正在读取委托…",
+    "zh-Hant": "正在讀取委託…",
+    "en": "Loading commissions…",
+    "ja": "依頼を読み込み中…"
+  },
+  "tavern.empty": {
+    "zh-Hans": "暂无委托",
+    "zh-Hant": "暫無委託",
+    "en": "No commissions",
+    "ja": "依頼がありません"
+  },
+  "tavern.notLoaded": {
+    "zh-Hans": "委托尚未加载",
+    "zh-Hant": "委託尚未載入",
+    "en": "Commissions have not loaded",
+    "ja": "依頼はまだ読み込まれていません"
+  },
+  "tavern.reload": {
+    "zh-Hans": "重新读取",
+    "zh-Hant": "重新讀取",
+    "en": "Reload",
+    "ja": "再読み込み"
+  },
+  "tavern.reset": {
+    "zh-Hans": "更新",
+    "zh-Hant": "更新",
+    "en": "Reset",
+    "ja": "更新"
+  },
+  "tavern.refresh": {
+    "zh-Hans": "刷新",
+    "zh-Hant": "重新整理",
+    "en": "Refresh",
+    "ja": "更新"
+  },
+  "tavern.claimAll": {
+    "zh-Hans": "一键领取",
+    "zh-Hant": "一鍵領取",
+    "en": "Claim All",
+    "ja": "一括受取"
+  },
+  "tavern.starTask": {
+    "zh-Hans": "%s 星委托",
+    "zh-Hant": "%s 星委託",
+    "en": "%s★ commission",
+    "ja": "★%sの依頼"
+  },
+  "tavern.dispatch": {
+    "zh-Hans": "派遣",
+    "zh-Hant": "派遣",
+    "en": "Dispatch",
+    "ja": "派遣"
+  },
+  "tavern.running": {
+    "zh-Hans": "派遣中",
+    "zh-Hant": "派遣中",
+    "en": "Dispatched",
+    "ja": "派遣中"
+  },
+  "tavern.syncTime": {
+    "zh-Hans": "时间同步中",
+    "zh-Hant": "時間同步中",
+    "en": "Syncing time",
+    "ja": "時刻を同期中"
+  },
+  "tavern.rule1": {
+    "zh-Hans": "1. 刷新可获得新委托，品质越高，奖励越丰厚。已派遣的委托会保留。",
+    "zh-Hant": "1. 重新整理可獲得新委託，品質越高，獎勵越豐厚。已派遣的委託會保留。",
+    "en": "1. Refresh for new commissions. Higher grades yield better rewards. Active dispatches are kept.",
+    "ja": "1. 更新すると新しい依頼が追加されます。高品質ほど報酬が豪華です。派遣中の依頼は残ります。"
+  },
+  "tavern.rule2": {
+    "zh-Hans": "2. 每天可免费刷新，用完后优先消耗刷新券，没有刷新券时可用钻石刷新。",
+    "zh-Hant": "2. 每天可免費更新，用完後優先消耗刷新券，沒有刷新券時可用鑽石更新。",
+    "en": "2. Use daily free refreshes first, then tickets and finally diamonds.",
+    "ja": "2. 毎日無料で更新できます。無料分の後は更新券、券がなければダイヤを使います。"
+  },
+  "tavern.rule3": {
+    "zh-Hans": "3. 派遣会消耗冒险点。队伍需满足委托要求，已派遣的英雄在领奖后可以再次派遣。",
+    "zh-Hant": "3. 派遣會消耗冒險點。隊伍須符合委託要求，已派遣的英雄在領獎後可再次派遣。",
+    "en": "3. Dispatching costs Adventure Points. Meet the requirements and claim rewards to free dispatched heroes.",
+    "ja": "3. 派遣には冒険ポイントが必要です。条件を満たす英雄を派遣し、報酬を受け取ると再派遣できます。"
+  },
+  "tavern.rule4": {
+    "zh-Hans": "4. 派遣完成后可单独领取，也可在列表底部一键领取。",
+    "zh-Hant": "4. 派遣完成後可單獨領取，也可在列表底部一鍵領取。",
+    "en": "4. Claim finished commissions individually or select Claim All at the bottom.",
+    "ja": "4. 派遣完了後は個別に受け取るか、下部の一括受取を選べます。"
+  },
+  "tavern.refreshTitle": {
+    "zh-Hans": "刷新委托",
+    "zh-Hant": "刷新委託",
+    "en": "Refresh Commissions",
+    "ja": "依頼更新"
+  },
+  "tavern.refreshConfirm": {
+    "zh-Hans": "确认按「%s」刷新当前委托？",
+    "zh-Hant": "確認按「%s」更新當前委託？",
+    "en": "Refresh current commissions using %s?",
+    "ja": "「%s」で依頼を更新しますか？"
+  },
+  "tavern.priceChanged": {
+    "zh-Hans": "刷新费用已变化，请重新确认。",
+    "zh-Hant": "更新費用已變更，請重新確認。",
+    "en": "Refresh price changed. Please confirm again.",
+    "ja": "更新費用が変わりました。再度確認してください。"
+  },
+  "tavern.free": {
+    "zh-Hans": "免费刷新 %s",
+    "zh-Hant": "免費更新 %s",
+    "en": "Free Refresh ×%s",
+    "ja": "無料更新 ×%s"
+  },
+  "tavern.ticket": {
+    "zh-Hans": "刷新券 ×1",
+    "zh-Hant": "更新券 ×1",
+    "en": "Ticket ×1",
+    "ja": "更新券 ×1"
+  },
+  "tavern.diamonds": {
+    "zh-Hans": "钻石 ×%s",
+    "zh-Hant": "鑽石 ×%s",
+    "en": "Diamonds ×%s",
+    "ja": "ダイヤ ×%s"
+  },
+  "tavern.pickerTitle": {
+    "zh-Hans": "英雄派遣",
+    "zh-Hant": "英雄派遣",
+    "en": "Dispatch Heroes",
+    "ja": "英雄派遣"
+  },
+  "tavern.requirements": {
+    "zh-Hans": "派遣条件",
+    "zh-Hant": "派遣條件",
+    "en": "Requirements",
+    "ja": "派遣条件"
+  },
+  "tavern.auto": {
+    "zh-Hans": "自动派遣",
+    "zh-Hant": "自動派遣",
+    "en": "Auto Dispatch",
+    "ja": "自動派遣"
+  },
+  "tavern.start": {
+    "zh-Hans": "开始派遣",
+    "zh-Hant": "開始派遣",
+    "en": "Start Dispatch",
+    "ja": "派遣開始"
+  },
+  "tavern.noElement": {
+    "zh-Hans": "该元素没有空闲英雄",
+    "zh-Hant": "該元素沒有空閒英雄",
+    "en": "No available heroes of this element",
+    "ja": "選択した属性に派遣可能な英雄がいません"
+  },
+  "tavern.noCandidates": {
+    "zh-Hans": "没有可派遣的空闲英雄",
+    "zh-Hant": "沒有可派遣的空閒英雄",
+    "en": "No heroes available for dispatch",
+    "ja": "派遣可能な英雄がいません"
+  },
+  "tavern.submitting": {
+    "zh-Hans": "正在提交…",
+    "zh-Hant": "正在提交…",
+    "en": "Submitting…",
+    "ja": "送信中…"
+  },
+  "tavern.picked": {
+    "zh-Hans": "已选 %s/%s",
+    "zh-Hant": "已選 %s/%s",
+    "en": "Selected %s/%s",
+    "ja": "選択済み %s/%s"
+  },
+  "tavern.notEnoughPoints": {
+    "zh-Hans": "冒险点不足",
+    "zh-Hant": "冒險點不足",
+    "en": "Not enough Adventure Points",
+    "ja": "冒険ポイントが不足しています"
+  },
+  "tavern.element": {
+    "zh-Hans": "元素%s",
+    "zh-Hant": "元素%s",
+    "en": "Element %s",
+    "ja": "属性%s"
+  },
+  "tavern.job": {
+    "zh-Hans": "职业%s",
+    "zh-Hant": "職業%s",
+    "en": "Class %s",
+    "ja": "職業%s"
+  },
+  "tavern.stars": {
+    "zh-Hans": "%s星",
+    "zh-Hant": "%s星",
+    "en": "%s★",
+    "ja": "★%s"
+  },
+  "tavern.any": {
+    "zh-Hans": "任意",
+    "zh-Hant": "任意",
+    "en": "Any",
+    "ja": "指定なし"
+  },
+  "tavern.heroLimit": {
+    "zh-Hans": "最多选择 %s 名英雄",
+    "zh-Hant": "最多選擇 %s 名英雄",
+    "en": "Select up to %s heroes",
+    "ja": "英雄は最大%s人まで選択できます"
+  },
+  "tavern.unmet": {
+    "zh-Hans": "当前空闲英雄无法满足派遣要求",
+    "zh-Hant": "目前的空閒英雄不符合派遣要求",
+    "en": "Available heroes do not meet the dispatch requirements",
+    "ja": "派遣可能な英雄が条件を満たしていません"
+  },
+  "tavern.all": {
+    "zh-Hans": "全部",
+    "zh-Hant": "全部",
+    "en": "All",
+    "ja": "すべて"
+  },
+  "tavern.fire": {
+    "zh-Hans": "火系",
+    "zh-Hant": "火系",
+    "en": "Fire",
+    "ja": "火属性"
+  },
+  "tavern.water": {
+    "zh-Hans": "水系",
+    "zh-Hant": "水系",
+    "en": "Water",
+    "ja": "水属性"
+  },
+  "tavern.wood": {
+    "zh-Hans": "木系",
+    "zh-Hant": "木系",
+    "en": "Wood",
+    "ja": "木属性"
+  },
+  "tavern.light": {
+    "zh-Hans": "光系",
+    "zh-Hant": "光系",
+    "en": "Light",
+    "ja": "光属性"
+  },
+  "tavern.dark": {
+    "zh-Hans": "暗系",
+    "zh-Hant": "暗系",
+    "en": "Dark",
+    "ja": "闇属性"
+  },
+  "formation.active": {
+    "zh-Hans": "激活",
+    "zh-Hant": "啟用",
+    "en": "Active",
+    "ja": "有効"
+  },
+  "formation.power": {
+    "zh-Hans": "战力",
+    "zh-Hant": "戰力",
+    "en": "Power",
+    "ja": "戦力"
+  },
+  "ranking.myRank": {
+    "zh-Hans": "我的排名",
+    "zh-Hant": "我的排名",
+    "en": "My Rank",
+    "ja": "自分の順位"
+  },
+  "formation.saved": {
+    "zh-Hans": "阵容已保存",
+    "zh-Hant": "陣容已儲存",
+    "en": "Formation saved",
+    "ja": "編成を保存しました"
+  },
+  "formation.saveInterrupted": {
+    "zh-Hans": "保存结果待同步，恢复连接后请查看阵容",
+    "zh-Hant": "儲存結果待同步，恢復連線後請查看陣容",
+    "en": "Check the formation after reconnecting to confirm it was saved",
+    "ja": "再接続後に編成の保存結果を確認してください"
+  },
+  "formation.saveChanged": {
+    "zh-Hans": "阵容版本已变化，请按最新阵容重新选择",
+    "zh-Hant": "陣容版本已變更，請依最新陣容重新選擇",
+    "en": "Formation changed. Edit the latest version.",
+    "ja": "編成が変更されました。最新の編成からやり直してください"
+  },
+  "formation.saveRejected": {
+    "zh-Hans": "服务器拒绝保存，请检查阵型和站位",
+    "zh-Hant": "伺服器拒絕儲存，請確認陣型與站位",
+    "en": "Server rejected the formation. Check the positions.",
+    "ja": "保存できませんでした。陣形と配置を確認してください"
+  },
+  "formation.saveFailed": {
+    "zh-Hans": "阵容保存失败",
+    "zh-Hant": "陣容儲存失敗",
+    "en": "Unable to save formation",
+    "ja": "編成を保存できませんでした"
+  },
+  "progressUi.challenge": {
+    "zh-Hans": "挑战",
+    "zh-Hant": "挑戰",
+    "en": "Challenge",
+    "ja": "挑戦"
+  },
+  "progressUi.challengeFailed": {
+    "zh-Hans": "挑战失败",
+    "zh-Hant": "挑戰失敗",
+    "en": "Challenge failed",
+    "ja": "挑戦失敗"
+  },
+  "progressUi.refresh": {
+    "zh-Hans": "刷新",
+    "zh-Hant": "重新整理",
+    "en": "Refresh",
+    "ja": "更新"
+  },
+  "progressUi.formation": {
+    "zh-Hans": "布阵",
+    "zh-Hant": "布陣",
+    "en": "Formation",
+    "ja": "陣形"
+  },
+  "progressUi.firstClear": {
+    "zh-Hans": "首通奖励",
+    "zh-Hant": "首通獎勵",
+    "en": "First-clear Rewards",
+    "ja": "初回クリア報酬"
+  },
+  "progressUi.selected": {
+    "zh-Hans": "已选择",
+    "zh-Hant": "已選擇",
+    "en": "Selected",
+    "ja": "選択済み"
+  },
+  "progressUi.select": {
+    "zh-Hans": "选择",
+    "zh-Hant": "選擇",
+    "en": "Select",
+    "ja": "選択"
+  },
+  "progressUi.confirm": {
+    "zh-Hans": "确定",
+    "zh-Hant": "確定",
+    "en": "Confirm",
+    "ja": "確認"
+  },
+  "progressUi.cancel": {
+    "zh-Hans": "取消",
+    "zh-Hant": "取消",
+    "en": "Cancel",
+    "ja": "キャンセル"
+  },
+  "progressUi.claim": {
+    "zh-Hans": "领取",
+    "zh-Hant": "領取",
+    "en": "Claim",
+    "ja": "受取"
+  },
+  "progressUi.claimed": {
+    "zh-Hans": "已领取",
+    "zh-Hant": "已領取",
+    "en": "Claimed",
+    "ja": "受取済み"
+  },
+  "progressUi.go": {
+    "zh-Hans": "前往",
+    "zh-Hant": "前往",
+    "en": "Go",
+    "ja": "移動"
+  },
+  "progressUi.floor": {
+    "zh-Hans": "第 [1] 层",
+    "zh-Hant": "第 [1] 層",
+    "en": "Floor [1]",
+    "ja": "第[1]層"
+  },
+  "progressUi.floorCleared": {
+    "zh-Hans": "已通关",
+    "zh-Hant": "已通關",
+    "en": "Cleared",
+    "ja": "クリア済み"
+  },
+  "progressUi.unranked": {
+    "zh-Hans": "榜外",
+    "zh-Hant": "榜外",
+    "en": "Unranked",
+    "ja": "圏外"
+  },
+  "progressUi.loading": {
+    "zh-Hans": "正在读取…",
+    "zh-Hant": "正在讀取…",
+    "en": "Loading…",
+    "ja": "読み込み中…"
+  },
+  "progressUi.return": {
+    "zh-Hans": "返回",
+    "zh-Hant": "返回",
+    "en": "Back",
+    "ja": "戻る"
+  },
+  "tower.title": {
+    "zh-Hans": "幻境之塔",
+    "zh-Hant": "幻境之塔",
+    "en": "Illusion Tower",
+    "ja": "幻境の塔"
+  },
+  "tower.inspect": {
+    "zh-Hans": "查看详情",
+    "zh-Hant": "查看詳情",
+    "en": "Details",
+    "ja": "詳細を見る"
+  },
+  "tower.keyNone": {
+    "zh-Hans": "幻境钥匙 —",
+    "zh-Hant": "幻境鑰匙 —",
+    "en": "Tower Keys —",
+    "ja": "幻境の鍵 —"
+  },
+  "tower.keys": {
+    "zh-Hans": "幻境钥匙 [1]/[2]",
+    "zh-Hant": "幻境鑰匙 [1]/[2]",
+    "en": "Tower Keys [1]/[2]",
+    "ja": "幻境の鍵 [1]/[2]"
+  },
+  "tower.keysRecharge": {
+    "zh-Hans": "幻境钥匙 [1]/[2]　[3] 恢复",
+    "zh-Hant": "幻境鑰匙 [1]/[2]　[3] 恢復",
+    "en": "Tower Keys [1]/[2] · +1 in [3]",
+    "ja": "幻境の鍵 [1]/[2]（[3]で回復）"
+  },
+  "tower.rewards": {
+    "zh-Hans": "层数奖励",
+    "zh-Hant": "樓層獎勵",
+    "en": "Floor Rewards",
+    "ja": "階層報酬"
+  },
+  "tower.rewardsCount": {
+    "zh-Hans": "层数奖励 ([1])",
+    "zh-Hant": "樓層獎勵 ([1])",
+    "en": "Floor Rewards ([1])",
+    "ja": "階層報酬 ([1])"
+  },
+  "tower.progressHeading": {
+    "zh-Hans": "攀登进度",
+    "zh-Hant": "攀登進度",
+    "en": "Tower Progress",
+    "ja": "攻略進捗"
+  },
+  "tower.progress": {
+    "zh-Hans": "最高通关 [1] / [2]\n今日扫荡 [3] / [4]",
+    "zh-Hant": "最高通關 [1] / [2]\n今日掃蕩 [3] / [4]",
+    "en": "Highest clear [1] / [2]\nSweeps today [3] / [4]",
+    "ja": "最高到達階層 [1] / [2]\n本日の掃討 [3] / [4]"
+  },
+  "tower.progressLoading": {
+    "zh-Hans": "正在读取幻境进度",
+    "zh-Hant": "正在讀取幻境進度",
+    "en": "Loading Tower progress…",
+    "ja": "攻略状況を読み込み中…"
+  },
+  "tower.progressRetry": {
+    "zh-Hans": "请刷新幻境进度",
+    "zh-Hant": "請重新整理幻境進度",
+    "en": "Refresh to load Tower progress.",
+    "ja": "攻略状況を更新してください。"
+  },
+  "tower.challengeRewards": {
+    "zh-Hans": "挑战奖励",
+    "zh-Hant": "挑戰獎勵",
+    "en": "Challenge Rewards",
+    "ja": "挑戦報酬"
+  },
+  "tower.challengeFloorRewards": {
+    "zh-Hans": "第 [1] 层挑战奖励",
+    "zh-Hant": "第 [1] 層挑戰獎勵",
+    "en": "Floor [1] Challenge Rewards",
+    "ja": "第[1]層の挑戦報酬"
+  },
+  "tower.sweepFloorRewards": {
+    "zh-Hans": "第 [1] 层扫荡奖励",
+    "zh-Hant": "第 [1] 層掃蕩獎勵",
+    "en": "Floor [1] Sweep Rewards",
+    "ja": "第[1]層の掃討報酬"
+  },
+  "tower.milestones": {
+    "zh-Hans": "通关奖励",
+    "zh-Hant": "通關獎勵",
+    "en": "Milestone Rewards",
+    "ja": "クリア報酬"
+  },
+  "tower.milestoneFloor": {
+    "zh-Hans": "通关第 [1] 层",
+    "zh-Hant": "通關第 [1] 層",
+    "en": "Clear Floor [1]",
+    "ja": "第[1]層をクリア"
+  },
+  "tower.milestoneProgress": {
+    "zh-Hans": "通关第 [1] 层（[2]/[3]）",
+    "zh-Hant": "通關第 [1] 層（[2]/[3]）",
+    "en": "Clear Floor [1] ([2]/[3])",
+    "ja": "第[1]層をクリア（[2]/[3]）"
+  },
+  "tower.highest": {
+    "zh-Hans": "最高通关第 [1] 层",
+    "zh-Hant": "最高通關第 [1] 層",
+    "en": "Highest Clear: Floor [1]",
+    "ja": "最高到達：第[1]層"
+  },
+  "tower.milestonesDone": {
+    "zh-Hans": "里程碑奖励已领完",
+    "zh-Hant": "里程碑獎勵已領完",
+    "en": "All milestones claimed",
+    "ja": "階層報酬をすべて受取済み"
+  },
+  "tower.unreached": {
+    "zh-Hans": "未达成",
+    "zh-Hant": "未達成",
+    "en": "Incomplete",
+    "ja": "未達成"
+  },
+  "tower.locked": {
+    "zh-Hans": "未解锁",
+    "zh-Hant": "未解鎖",
+    "en": "Locked",
+    "ja": "未解放"
+  },
+  "tower.power": {
+    "zh-Hans": "推荐战力 [1]",
+    "zh-Hant": "推薦戰力 [1]",
+    "en": "Suggested Power [1]",
+    "ja": "推奨戦力 [1]"
+  },
+  "tower.sweep": {
+    "zh-Hans": "扫荡",
+    "zh-Hant": "掃蕩",
+    "en": "Sweep",
+    "ja": "掃討"
+  },
+  "tower.sweepPrice": {
+    "zh-Hans": "扫荡 · [1]钻",
+    "zh-Hant": "掃蕩 · [1]鑽",
+    "en": "Sweep · [1] Gems",
+    "ja": "掃討 · ダイヤ[1]"
+  },
+  "tower.guard": {
+    "zh-Hans": "本层守军",
+    "zh-Hant": "本層守軍",
+    "en": "Floor Guards",
+    "ja": "階層の守備隊"
+  },
+  "tower.guardFallback": {
+    "zh-Hans": "塔层守军",
+    "zh-Hant": "塔層守軍",
+    "en": "Tower Guard",
+    "ja": "塔の守備隊"
+  },
+  "tower.guardLevel": {
+    "zh-Hans": "[1]\nLv.[2]",
+    "zh-Hant": "[1]\nLv.[2]",
+    "en": "[1]\nLv. [2]",
+    "ja": "[1]\nLv.[2]"
+  },
+  "tower.syncing": {
+    "zh-Hans": "正在同步挑战状态",
+    "zh-Hant": "正在同步挑戰狀態",
+    "en": "Syncing challenge status…",
+    "ja": "挑戦状況を同期中…"
+  },
+  "tower.unlockAfter": {
+    "zh-Hans": "通关第 [1] 层后开放",
+    "zh-Hant": "通關第 [1] 層後開放",
+    "en": "Unlocks after clearing Floor [1]",
+    "ja": "第[1]層クリアで解放"
+  },
+  "tower.keyRetained": {
+    "zh-Hans": "挑战获胜时保留钥匙",
+    "zh-Hant": "挑戰獲勝時保留鑰匙",
+    "en": "Winning keeps your key.",
+    "ja": "勝利すると鍵は消費されません。"
+  },
+  "tower.keyInsufficient": {
+    "zh-Hans": "钥匙不足，请等待恢复",
+    "zh-Hant": "鑰匙不足，請等待恢復",
+    "en": "Wait for a key to recharge.",
+    "ja": "鍵が足りません。回復をお待ちください。"
+  },
+  "tower.ruleFirst": {
+    "zh-Hans": "1. 首次通关每层时获得挑战奖励。达到对应楼层后可领取里程碑奖励。",
+    "zh-Hant": "1. 首次通關每層時獲得挑戰獎勵。達到對應樓層後可領取里程碑獎勵。",
+    "en": "1. Earn challenge rewards on your first clear of each floor. Clear milestone floors to claim their rewards.",
+    "ja": "1. 各階層の初回クリアで挑戦報酬、対象階層のクリアで階層報酬を受け取れます。"
+  },
+  "tower.ruleKey": {
+    "zh-Hans": "2. 挑战至少需要 1 把幻境钥匙。挑战失败扣除 1 把，挑战成功保留钥匙。",
+    "zh-Hant": "2. 挑戰至少需要 1 把幻境鑰匙。挑戰失敗扣除 1 把，挑戰成功保留鑰匙。",
+    "en": "2. You need one Tower Key to challenge a floor. A loss spends one key. A win preserves it.",
+    "ja": "2. 挑戦には幻境の鍵が1個必要です。敗北で1個消費し、勝利すると消費されません。"
+  },
+  "tower.ruleRechargeMinutes": {
+    "zh-Hans": "3. 每 [1] 分钟恢复 1 把钥匙，上限 [2] 把。",
+    "zh-Hant": "3. 每 [1] 分鐘恢復 1 把鑰匙，上限 [2] 把。",
+    "en": "3. Recover one key every [1] min, up to [2].",
+    "ja": "3. [1]分ごとに鍵を1個回復します。上限は[2]個です。"
+  },
+  "tower.ruleRechargeSeconds": {
+    "zh-Hans": "3. 每 [1] 秒恢复 1 把钥匙，上限 [2] 把。",
+    "zh-Hant": "3. 每 [1] 秒恢復 1 把鑰匙，上限 [2] 把。",
+    "en": "3. Recover one key every [1] sec, up to [2].",
+    "ja": "3. [1]秒ごとに鍵を1個回復します。上限は[2]個です。"
+  },
+  "tower.ruleSweep": {
+    "zh-Hans": "4. 可扫荡当前最高已通关层，每日最多 [1] 次。",
+    "zh-Hant": "4. 可掃蕩目前最高已通關層，每日最多 [1] 次。",
+    "en": "4. Sweep your highest cleared floor up to [1] times per day.",
+    "ja": "4. クリア済みの最高階層を1日[1]回まで掃討できます。"
+  },
+  "tower.formation": {
+    "zh-Hans": "幻境之塔出阵",
+    "zh-Hant": "幻境之塔出陣",
+    "en": "Tower Formation",
+    "ja": "幻境の塔の編成"
+  },
+  "tower.sweepLimit": {
+    "zh-Hans": "今日扫荡次数已用完",
+    "zh-Hant": "今日掃蕩次數已用完",
+    "en": "No sweeps left today.",
+    "ja": "本日の掃討回数を使い切りました。"
+  },
+  "tower.sweepTitle": {
+    "zh-Hans": "幻境扫荡",
+    "zh-Hant": "幻境掃蕩",
+    "en": "Tower Sweep",
+    "ja": "幻境の塔の掃討"
+  },
+  "tower.sweepConfirm": {
+    "zh-Hans": "消耗 [1] 钻石扫荡第 [2] 层？",
+    "zh-Hant": "消耗 [1] 鑽石掃蕩第 [2] 層？",
+    "en": "Spend [1] Gems to sweep Floor [2]?",
+    "ja": "ダイヤ[1]個を消費して第[2]層を掃討しますか？"
+  },
+  "tower.sweepFree": {
+    "zh-Hans": "使用一次免费次数扫荡第 [1] 层？",
+    "zh-Hant": "使用一次免費次數掃蕩第 [1] 層？",
+    "en": "Use a free sweep on Floor [1]?",
+    "ja": "無料回数を使って第[1]層を掃討しますか？"
+  },
+  "tower.battleNotice": {
+    "zh-Hans": "幻境之塔第 [1] 层",
+    "zh-Hant": "幻境之塔第 [1] 層",
+    "en": "Illusion Tower · Floor [1]",
+    "ja": "幻境の塔 · 第[1]層"
+  },
+  "tower.requestFailed": {
+    "zh-Hans": "幻境之塔请求失败",
+    "zh-Hant": "幻境之塔請求失敗",
+    "en": "Could not update the Tower.",
+    "ja": "幻境の塔の通信に失敗しました。"
+  },
+  "dreamland.rewardDetails": {
+    "zh-Hans": "奖励详情",
+    "zh-Hant": "獎勵詳情",
+    "en": "Reward Details",
+    "ja": "報酬詳細"
+  },
+  "dreamland.rewardsButton": {
+    "zh-Hans": "奖励",
+    "zh-Hant": "獎勵",
+    "en": "Rewards",
+    "ja": "報酬"
+  },
+  "dreamland.playRewards": {
+    "zh-Hans": "玩法奖励",
+    "zh-Hant": "玩法獎勵",
+    "en": "Play Rewards",
+    "ja": "挑戦報酬"
+  },
+  "dreamland.personalRecord": {
+    "zh-Hans": "个人纪录",
+    "zh-Hant": "個人紀錄",
+    "en": "Personal Best",
+    "ja": "自己ベスト"
+  },
+  "dreamland.battleExit": {
+    "zh-Hans": "退出",
+    "zh-Hant": "退出",
+    "en": "Exit",
+    "ja": "退出"
+  },
+  "dreamland.rankingRewards": {
+    "zh-Hans": "排行奖励",
+    "zh-Hant": "排行獎勵",
+    "en": "Rank Rewards",
+    "ja": "順位報酬"
+  },
+  "dreamland.dailyRewards": {
+    "zh-Hans": "每日前5层挑战奖励",
+    "zh-Hant": "每日前5層挑戰獎勵",
+    "en": "Daily First 5 Floors",
+    "ja": "毎日の最初の5層報酬"
+  },
+  "dreamland.rewardType": {
+    "zh-Hans": "梦境产物",
+    "zh-Hant": "夢境產物",
+    "en": "Dreamland Item",
+    "ja": "夢境アイテム"
+  },
+  "dreamland.support": {
+    "zh-Hans": "好友支援",
+    "zh-Hant": "好友支援",
+    "en": "Friend Support",
+    "ja": "フレンド支援"
+  },
+  "dreamland.borrowTab": {
+    "zh-Hans": "好友助战",
+    "zh-Hant": "好友助戰",
+    "en": "Borrow",
+    "ja": "助っ人"
+  },
+  "dreamland.dispatchTab": {
+    "zh-Hans": "我的支援",
+    "zh-Hant": "我的支援",
+    "en": "Dispatch",
+    "ja": "派遣"
+  },
+  "dreamland.currentSelection": {
+    "zh-Hans": "选择中：",
+    "zh-Hant": "選擇中：",
+    "en": "Selected",
+    "ja": "選択中"
+  },
+  "dreamland.availableSelection": {
+    "zh-Hans": "可选择：",
+    "zh-Hant": "可選擇：",
+    "en": "Available",
+    "ja": "選択可能"
+  },
+  "dreamland.supportEmpty": {
+    "zh-Hans": "当前未选择英雄",
+    "zh-Hant": "目前未選擇英雄",
+    "en": "No hero selected",
+    "ja": "英雄が未選択です"
+  },
+  "dreamland.supportLoading": {
+    "zh-Hans": "正在读取好友支援…",
+    "zh-Hant": "正在讀取好友支援…",
+    "en": "Loading friend support…",
+    "ja": "フレンド支援を読み込み中…"
+  },
+  "dreamland.powerLimit": {
+    "zh-Hans": "（超过己方最高单体英雄战力120%的好友助战不可选择）",
+    "zh-Hant": "（超過己方最高單體英雄戰力120%的好友助戰不可選擇）",
+    "en": "Support heroes above 120% of your strongest hero’s power are unavailable.",
+    "ja": "自分の最強英雄の戦力の120%を超える助っ人は選択できません。"
+  },
+  "dreamland.powerLimitShort": {
+    "zh-Hans": "超过战力上限",
+    "zh-Hant": "超過戰力上限",
+    "en": "Power limit exceeded",
+    "ja": "戦力上限超過"
+  },
+  "dreamland.dispatchUsed": {
+    "zh-Hans": "今天已经派遣过，请明天再来吧！",
+    "zh-Hant": "今天已經派遣過，請明天再來吧！",
+    "en": "You already dispatched a hero today.",
+    "ja": "本日はすでに英雄を派遣しました。"
+  },
+  "dreamland.heroFallback": {
+    "zh-Hans": "英雄 [1]",
+    "zh-Hant": "英雄 [1]",
+    "en": "Hero [1]",
+    "ja": "英雄 [1]"
+  },
+  "dreamland.friend": {
+    "zh-Hans": "来自好友：[1]",
+    "zh-Hant": "來自好友：[1]",
+    "en": "Friend: [1]",
+    "ja": "フレンド：[1]"
+  },
+  "dreamland.rankingTitle": {
+    "zh-Hans": "通关排行",
+    "zh-Hant": "通關排行",
+    "en": "Clear Rankings",
+    "ja": "クリア順位"
+  },
+  "dreamland.leaderboard": {
+    "zh-Hans": "排行榜",
+    "zh-Hant": "排行榜",
+    "en": "Rankings",
+    "ja": "ランキング"
+  },
+  "dreamland.rankEmpty": {
+    "zh-Hans": "暂无通关记录",
+    "zh-Hant": "暫無通關紀錄",
+    "en": "No clears yet",
+    "ja": "クリア記録がありません"
+  },
+  "dreamland.rankLoading": {
+    "zh-Hans": "正在读取排行…",
+    "zh-Hant": "正在讀取排行…",
+    "en": "Loading rankings…",
+    "ja": "順位を読み込み中…"
+  },
+  "dreamland.rankFirst": {
+    "zh-Hans": "第1名 [1] · [2]层",
+    "zh-Hant": "第1名 [1] · [2]層",
+    "en": "#1 [1] · Floor [2]",
+    "ja": "1位 [1] · 第[2]層"
+  },
+  "dreamland.myRank": {
+    "zh-Hans": "我的排名 [1]",
+    "zh-Hant": "我的排名 [1]",
+    "en": "My rank [1]",
+    "ja": "自分の順位 [1]"
+  },
+  "dreamland.myRankFull": {
+    "zh-Hans": "我的排名 [1]　通关 [2] 层",
+    "zh-Hant": "我的排名 [1]　通關 [2] 層",
+    "en": "My rank [1] · [2] floors cleared",
+    "ja": "自分の順位 [1] · [2]層クリア"
+  },
+  "dreamland.rankDetail": {
+    "zh-Hans": "通关 [1] 层　战力 [2]",
+    "zh-Hant": "通關 [1] 層　戰力 [2]",
+    "en": "[1] floors cleared · Power [2]",
+    "ja": "[1]層クリア · 戦力 [2]"
+  },
+  "dreamland.rankSingle": {
+    "zh-Hans": "第 [1] 名",
+    "zh-Hant": "第 [1] 名",
+    "en": "Rank [1]",
+    "ja": "[1]位"
+  },
+  "dreamland.rankRange": {
+    "zh-Hans": "第 [1]–[2] 名",
+    "zh-Hant": "第 [1]–[2] 名",
+    "en": "Ranks [1]–[2]",
+    "ja": "[1]～[2]位"
+  },
+  "dreamland.rankMail": {
+    "zh-Hans": "零点邮件发放",
+    "zh-Hant": "零點郵件發放",
+    "en": "Mailed at midnight",
+    "ja": "0時にメールで配布"
+  },
+  "dreamland.rankMailDaily": {
+    "zh-Hans": "每日零点通过邮件发放排行奖励",
+    "zh-Hant": "每日零點透過郵件發放排行獎勵",
+    "en": "Rank rewards are mailed daily at midnight.",
+    "ja": "順位報酬は毎日0時にメールで配布されます。"
+  },
+  "dreamland.rankCountdown": {
+    "zh-Hans": "结算倒计时 [1]　奖励通过邮件发放",
+    "zh-Hant": "結算倒數 [1]　獎勵透過郵件發放",
+    "en": "Reset in [1] · Rewards sent by mail",
+    "ja": "集計まで [1] · 報酬はメールで配布"
+  },
+  "dreamland.selectedHero": {
+    "zh-Hans": "已选择 [1]",
+    "zh-Hant": "已選擇 [1]",
+    "en": "Selected [1]",
+    "ja": "[1]を選択済み"
+  },
+  "dreamland.chooseFriend": {
+    "zh-Hans": "选择一位好友英雄助战",
+    "zh-Hant": "選擇一位好友英雄助戰",
+    "en": "Choose a friend's hero",
+    "ja": "フレンドの英雄を選択"
+  },
+  "dreamland.startFloor": {
+    "zh-Hans": "从第 [1] 层开始",
+    "zh-Hant": "從第 [1] 層開始",
+    "en": "Start at Floor [1]",
+    "ja": "第[1]層から開始"
+  },
+  "dreamland.progressLoading": {
+    "zh-Hans": "读取梦境进度",
+    "zh-Hant": "讀取夢境進度",
+    "en": "Loading Dreamland…",
+    "ja": "夢境の進捗を読み込み中…"
+  },
+  "dreamland.today": {
+    "zh-Hans": "今日通关 [1] 层",
+    "zh-Hant": "今日通關 [1] 層",
+    "en": "Floors cleared today: [1]",
+    "ja": "本日のクリア： [1]層"
+  },
+  "dreamland.collectRun": {
+    "zh-Hans": "领取结算",
+    "zh-Hant": "領取結算",
+    "en": "Collect Rewards",
+    "ja": "報酬を受け取る"
+  },
+  "dreamland.continueRun": {
+    "zh-Hans": "继续挑战",
+    "zh-Hant": "繼續挑戰",
+    "en": "Continue",
+    "ja": "挑戦を続ける"
+  },
+  "dreamland.startChallenge": {
+    "zh-Hans": "开始挑战",
+    "zh-Hant": "開始挑戰",
+    "en": "Start Challenge",
+    "ja": "挑戦開始"
+  },
+  "dreamland.runRewards": {
+    "zh-Hans": "已累计奖励：[1]",
+    "zh-Hant": "已累計獎勵：[1]",
+    "en": "Accumulated rewards: [1]",
+    "ja": "獲得済み報酬：[1]"
+  },
+  "dreamland.firstClearFloor": {
+    "zh-Hans": "首通奖励（第 [1] 层）",
+    "zh-Hant": "首通獎勵（第 [1] 層）",
+    "en": "First-clear Rewards (Floor [1])",
+    "ja": "初回クリア報酬（第[1]層）"
+  },
+  "dreamland.milestoneCondition": {
+    "zh-Hans": "达到 [1] 层可领",
+    "zh-Hant": "達到 [1] 層可領",
+    "en": "Clear Floor [1] to claim",
+    "ja": "第[1]層クリアで受取可"
+  },
+  "dreamland.milestonesDone": {
+    "zh-Hans": "已领取全部首通奖励",
+    "zh-Hant": "已領取全部首通獎勵",
+    "en": "All first-clear rewards claimed",
+    "ja": "初回クリア報酬をすべて受取済み"
+  },
+  "dreamland.buffChoices": {
+    "zh-Hans": "增益选择",
+    "zh-Hant": "增益選擇",
+    "en": "Choose a Buff",
+    "ja": "強化効果の選択"
+  },
+  "dreamland.myLineup": {
+    "zh-Hans": "我的阵容",
+    "zh-Hant": "我的陣容",
+    "en": "My Formation",
+    "ja": "自分の編成"
+  },
+  "dreamland.nextFloor": {
+    "zh-Hans": "即将挑战：第 [1] 层",
+    "zh-Hant": "即將挑戰：第 [1] 層",
+    "en": "Up Next: Floor [1]",
+    "ja": "次の挑戦：第[1]層"
+  },
+  "dreamland.nextFloorTime": {
+    "zh-Hans": "即将挑战：第 [1] 层　[2]秒",
+    "zh-Hant": "即將挑戰：第 [1] 層　[2]秒",
+    "en": "Floor [1] in [2]s",
+    "ja": "第[1]層まで [2]秒"
+  },
+  "dreamland.retry": {
+    "zh-Hans": "重新挑战",
+    "zh-Hant": "重新挑戰",
+    "en": "Try Again",
+    "ja": "再挑戦"
+  },
+  "dreamland.retryConfirm": {
+    "zh-Hans": "今日已经挑战过，已结算的楼层不会重复发放奖励。仍可刷新个人纪录和领取首通奖励。确认再次挑战？",
+    "zh-Hant": "今日已經挑戰過，已結算的樓層不會重複發放獎勵。仍可刷新個人紀錄和領取首通獎勵。確認再次挑戰？",
+    "en": "You already challenged Dreamland today. Settled floors grant no repeat rewards. You can still set a new record and claim first-clear rewards. Challenge again?",
+    "ja": "本日はすでに挑戦済みです。精算済みの階層の報酬は再配布されませんが、自己記録の更新と初回報酬の受取は可能です。再挑戦しますか？"
+  },
+  "dreamland.formation": {
+    "zh-Hans": "永恒梦境出阵",
+    "zh-Hant": "永恆夢境出陣",
+    "en": "Dreamland Formation",
+    "ja": "永遠の夢境の編成"
+  },
+  "dreamland.endRun": {
+    "zh-Hans": "退出挑战",
+    "zh-Hant": "退出挑戰",
+    "en": "End Challenge",
+    "ja": "挑戦終了"
+  },
+  "dreamland.endConfirm": {
+    "zh-Hans": "结束本次永恒梦境挑战，结算本次已累积的奖励？",
+    "zh-Hant": "結束本次永恆夢境挑戰，結算本次已累積的獎勵？",
+    "en": "End this Dreamland run and collect the accumulated rewards?",
+    "ja": "今回の夢境の挑戦を終了し、累積報酬を受け取りますか？"
+  },
+  "dreamland.rulesTitle": {
+    "zh-Hans": "永恒梦境规则",
+    "zh-Hant": "永恆夢境規則",
+    "en": "Dreamland Rules",
+    "ja": "永遠の夢境のルール"
+  },
+  "dreamland.ruleParty": {
+    "zh-Hans": "1、用同一队伍连续战斗，战斗后继承生命和技能使用状态。挑战失败或主动退出时按已通关层数结算。",
+    "zh-Hant": "1、用同一隊伍連續戰鬥，戰鬥後繼承生命和技能使用狀態。挑戰失敗或主動退出時按已通關層數結算。",
+    "en": "1. Use the same team in successive battles, keeping its remaining health and skill usage. Losing or ending the run settles rewards for cleared floors.",
+    "ja": "1. 同じチームで連戦し、戦闘後のHPとスキルの使用状況を引き継ぎます。敗北または終了時にクリア階層に応じて精算します。"
+  },
+  "dreamland.ruleBuff": {
+    "zh-Hans": "2、开始时选择一种增益，每通关五层重新选择。超时后系统自动选择。",
+    "zh-Hant": "2、開始時選擇一種增益，每通關五層重新選擇。超時後系統自動選擇。",
+    "en": "2. Choose a buff at the start and after every five cleared floors. A buff is selected automatically when time runs out.",
+    "ja": "2. 開始時と5層クリアごとに強化効果を選択します。時間切れになると自動で選択されます。"
+  },
+  "dreamland.ruleReset": {
+    "zh-Hans": "3、每天零点重置，起点在历史最高通关记录之前十层。已结算的楼层当天不重复发奖，达成新首通档位后可手动领取。",
+    "zh-Hant": "3、每天零點重置，起點在歷史最高通關紀錄之前十層。已結算的樓層當天不重複發獎，達成新首通檔位後可手動領取。",
+    "en": "3. Dreamland resets at midnight. Start ten floors below your record. Settled floors grant rewards once per day. Claim newly reached first-clear milestones manually.",
+    "ja": "3. 毎日0時にリセットされ、最高クリア記録の10層手前から開始します。精算済みの階層は当日再配布されません。新たに達成した初回報酬は手動で受け取れます。"
+  },
+  "dreamland.readFailed": {
+    "zh-Hans": "梦境信息读取失败",
+    "zh-Hant": "夢境資訊讀取失敗",
+    "en": "Could not load Dreamland information.",
+    "ja": "夢境情報を読み込めませんでした。"
+  },
+  "dreamland.requestFailed": {
+    "zh-Hans": "永恒梦境请求失败",
+    "zh-Hant": "永恆夢境請求失敗",
+    "en": "Could not update Dreamland.",
+    "ja": "永遠の夢境の通信に失敗しました。"
+  },
+  "rainbow.challengeTitle": {
+    "zh-Hans": "圣殿挑战",
+    "zh-Hant": "聖殿挑戰",
+    "en": "Sanctuary Challenge",
+    "ja": "聖殿への挑戦"
+  },
+  "rainbow.owner": {
+    "zh-Hans": "当前占领者",
+    "zh-Hant": "目前佔領者",
+    "en": "Current Holder",
+    "ja": "現在の占有者"
+  },
+  "rainbow.records": {
+    "zh-Hans": "挑战记录",
+    "zh-Hant": "挑戰紀錄",
+    "en": "Challenge History",
+    "ja": "挑戦履歴"
+  },
+  "rainbow.skills": {
+    "zh-Hans": "圣殿英雄技能",
+    "zh-Hant": "聖殿英雄技能",
+    "en": "Sanctuary Hero Skills",
+    "ja": "聖殿英雄のスキル"
+  },
+  "rainbow.activeSkills": {
+    "zh-Hans": "主动技能",
+    "zh-Hant": "主動技能",
+    "en": "Active Skills",
+    "ja": "アクティブスキル"
+  },
+  "rainbow.passiveSkills": {
+    "zh-Hans": "被动技能",
+    "zh-Hant": "被動技能",
+    "en": "Passive Skills",
+    "ja": "パッシブスキル"
+  },
+  "rainbow.titleBonuses": {
+    "zh-Hans": "圣殿称号属性加成",
+    "zh-Hant": "聖殿稱號屬性加成",
+    "en": "Sanctuary Title Bonuses",
+    "ja": "聖殿称号ボーナス"
+  },
+  "rainbow.evolution": {
+    "zh-Hans": "进化 [1] 次",
+    "zh-Hant": "進化 [1] 次",
+    "en": "Evolution ×[1]",
+    "ja": "進化 [1]回"
+  },
+  "rainbow.evolution1": {
+    "zh-Hans": "进化1次",
+    "zh-Hant": "進化1次",
+    "en": "Evolve ×1",
+    "ja": "進化1回"
+  },
+  "rainbow.evolution5": {
+    "zh-Hans": "进化5次",
+    "zh-Hant": "進化5次",
+    "en": "Evolve ×5",
+    "ja": "進化5回"
+  },
+  "rainbow.evolution10": {
+    "zh-Hans": "进化10次",
+    "zh-Hant": "進化10次",
+    "en": "Evolve ×10",
+    "ja": "進化10回"
+  },
+  "rainbow.difficulty": {
+    "zh-Hans": "难度大幅提升",
+    "zh-Hant": "難度大幅提升",
+    "en": "Much harder",
+    "ja": "難度大幅上昇"
+  },
+  "rainbow.arena": {
+    "zh-Hans": "前往竞技场 >>",
+    "zh-Hant": "前往競技場 >>",
+    "en": "Go to Arena »",
+    "ja": "闘技場へ »"
+  },
+  "rainbow.attack": {
+    "zh-Hans": "攻击 +[1]",
+    "zh-Hant": "攻擊 +[1]",
+    "en": "ATK +[1]",
+    "ja": "攻撃 +[1]"
+  },
+  "rainbow.health": {
+    "zh-Hans": "生命 +[1]",
+    "zh-Hant": "生命 +[1]",
+    "en": "HP +[1]",
+    "ja": "HP +[1]"
+  },
+  "rainbow.attackBonus": {
+    "zh-Hans": "攻击力：+[1]",
+    "zh-Hant": "攻擊力：+[1]",
+    "en": "Attack +[1]",
+    "ja": "攻撃力 +[1]"
+  },
+  "rainbow.healthBonus": {
+    "zh-Hans": "生命值：+[1]",
+    "zh-Hant": "生命值：+[1]",
+    "en": "Health +[1]",
+    "ja": "HP +[1]"
+  },
+  "rainbow.eligibility": {
+    "zh-Hans": "挑战资格",
+    "zh-Hant": "挑戰資格",
+    "en": "Eligibility",
+    "ja": "挑戦資格"
+  },
+  "rainbow.kingRank": {
+    "zh-Hans": "彩虹之王需要竞技场排名前 [1] 名",
+    "zh-Hant": "彩虹之王需要競技場排名前 [1] 名",
+    "en": "Rainbow King: Arena Top [1]",
+    "ja": "虹の王：闘技場上位[1]位"
+  },
+  "rainbow.knightRank": {
+    "zh-Hans": "彩虹骑士需要竞技场排名前 [1] 名",
+    "zh-Hant": "彩虹騎士需要競技場排名前 [1] 名",
+    "en": "Rainbow Knight: Arena Top [1]",
+    "ja": "虹の騎士：闘技場上位[1]位"
+  },
+  "rainbow.guardRank": {
+    "zh-Hans": "彩虹护卫需要竞技场排名前 [1] 名",
+    "zh-Hant": "彩虹護衛需要競技場排名前 [1] 名",
+    "en": "Rainbow Guard: Arena Top [1]",
+    "ja": "虹の衛兵：闘技場上位[1]位"
+  },
+  "rainbow.rankRequirement": {
+    "zh-Hans": "竞技场前 [1] 名可挑战　当前名次：[2]",
+    "zh-Hant": "競技場前 [1] 名可挑戰　目前名次：[2]",
+    "en": "Arena Top [1] required · Your rank: [2]",
+    "ja": "闘技場上位[1]位が必要 · 現在の順位：[2]"
+  },
+  "rainbow.rankRestricted": {
+    "zh-Hans": "竞技场前 [1] 名可挑战",
+    "zh-Hant": "競技場前 [1] 名可挑戰",
+    "en": "Reach the Arena Top [1] to challenge.",
+    "ja": "挑戦には闘技場上位[1]位が必要です。"
+  },
+  "rainbow.cooldown": {
+    "zh-Hans": "下次挑战：[1]",
+    "zh-Hant": "下次挑戰：[1]",
+    "en": "Next challenge in [1]",
+    "ja": "次の挑戦まで [1]"
+  },
+  "rainbow.resume": {
+    "zh-Hans": "恢复挑战",
+    "zh-Hant": "恢復挑戰",
+    "en": "Resume Challenge",
+    "ja": "挑戦再開"
+  },
+  "rainbow.occupied": {
+    "zh-Hans": "已占领",
+    "zh-Hant": "已佔領",
+    "en": "Already Held",
+    "ja": "占有中"
+  },
+  "rainbow.vacant": {
+    "zh-Hans": "虚位以待",
+    "zh-Hant": "虛位以待",
+    "en": "Vacant",
+    "ja": "空席"
+  },
+  "rainbow.retry": {
+    "zh-Hans": "重新加载",
+    "zh-Hant": "重新載入",
+    "en": "Reload",
+    "ja": "再読み込み"
+  },
+  "rainbow.attacker": {
+    "zh-Hans": "挑战者：[1]",
+    "zh-Hant": "挑戰者：[1]",
+    "en": "Challenger: [1]",
+    "ja": "挑戦者：[1]"
+  },
+  "rainbow.power": {
+    "zh-Hans": "战力 [1]",
+    "zh-Hant": "戰力 [1]",
+    "en": "Power [1]",
+    "ja": "戦力 [1]"
+  },
+  "rainbow.formation": {
+    "zh-Hans": "阵容调整",
+    "zh-Hant": "陣容調整",
+    "en": "Edit Formation",
+    "ja": "編成変更"
+  },
+  "rainbow.replayFormation": {
+    "zh-Hans": "彩虹圣殿阵容",
+    "zh-Hant": "彩虹聖殿陣容",
+    "en": "Rainbow Sanctuary Formation",
+    "ja": "虹の聖殿の編成"
+  },
+  "rainbow.skillUnavailable": {
+    "zh-Hans": "该技能说明暂不可用",
+    "zh-Hant": "該技能說明暫不可用",
+    "en": "Skill details are unavailable.",
+    "ja": "スキル詳細を表示できません。"
+  },
+  "rainbow.syncing": {
+    "zh-Hans": "正在同步圣殿状态",
+    "zh-Hant": "正在同步聖殿狀態",
+    "en": "Syncing Sanctuary status…",
+    "ja": "聖殿の状況を同期中…"
+  },
+  "rainbow.historyEmpty": {
+    "zh-Hans": "暂无挑战记录",
+    "zh-Hant": "暫無挑戰紀錄",
+    "en": "No challenges yet",
+    "ja": "挑戦履歴がありません"
+  },
+  "rainbow.requestFailed": {
+    "zh-Hans": "彩虹圣殿请求失败",
+    "zh-Hant": "彩虹聖殿請求失敗",
+    "en": "Could not update the Sanctuary.",
+    "ja": "虹の聖殿の通信に失敗しました。"
+  },
+  "rainbow.historyFailed": {
+    "zh-Hans": "彩虹圣殿记录读取失败",
+    "zh-Hant": "彩虹聖殿紀錄讀取失敗",
+    "en": "Could not load Sanctuary history.",
+    "ja": "虹の聖殿の履歴を読み込めませんでした。"
+  },
+  "hero.detail.title": {
+    "zh-Hans": "英雄",
+    "zh-Hant": "英雄",
+    "en": "Heroes",
+    "ja": "英雄"
+  },
+  "hero.detail.catalog": {
+    "zh-Hans": "图鉴",
+    "zh-Hant": "圖鑑",
+    "en": "Catalog",
+    "ja": "図鑑"
+  },
+  "hero.detail.dragon": {
+    "zh-Hans": "圣龙",
+    "zh-Hant": "聖龍",
+    "en": "Dragon",
+    "ja": "聖竜"
+  },
+  "hero.detail.astrolabe": {
+    "zh-Hans": "星盘",
+    "zh-Hant": "星盤",
+    "en": "Astrolabe",
+    "ja": "星盤"
+  },
+  "hero.detail.lineup": {
+    "zh-Hans": "布阵",
+    "zh-Hant": "布陣",
+    "en": "Lineup",
+    "ja": "編成"
+  },
+  "hero.detail.evolutionCatalog": {
+    "zh-Hans": "进化图鉴",
+    "zh-Hant": "進化圖鑑",
+    "en": "Evolution Catalog",
+    "ja": "進化図鑑"
+  },
+  "hero.detail.noEvolution": {
+    "zh-Hans": "该元素暂无进化英雄",
+    "zh-Hant": "該屬性暫無進化英雄",
+    "en": "No evolved heroes of this element.",
+    "ja": "この属性の進化英雄はいません"
+  },
+  "hero.detail.noCatalog": {
+    "zh-Hans": "该元素暂无英雄",
+    "zh-Hant": "該屬性暫無英雄",
+    "en": "No heroes of this element.",
+    "ja": "この属性の英雄はいません"
+  },
+  "hero.detail.loading": {
+    "zh-Hans": "正在加载英雄…",
+    "zh-Hant": "正在載入英雄…",
+    "en": "Loading heroes…",
+    "ja": "英雄を読み込み中…"
+  },
+  "hero.detail.rosterError": {
+    "zh-Hans": "英雄同步失败，请等待连接恢复",
+    "zh-Hant": "英雄同步失敗，請等待連線恢復",
+    "en": "Could not sync heroes. Waiting to reconnect.",
+    "ja": "英雄を同期できませんでした。再接続をお待ちください"
+  },
+  "hero.detail.emptyRoster": {
+    "zh-Hans": "尚未获得英雄",
+    "zh-Hant": "尚未獲得英雄",
+    "en": "No heroes acquired yet.",
+    "ja": "英雄をまだ獲得していません"
+  },
+  "hero.detail.emptyFilter": {
+    "zh-Hans": "没有符合筛选条件的英雄",
+    "zh-Hant": "沒有符合篩選條件的英雄",
+    "en": "No heroes match this filter.",
+    "ja": "条件に合う英雄はいません"
+  },
+  "hero.detail.capacity": {
+    "zh-Hans": "英雄：[1]/[2]",
+    "zh-Hant": "英雄：[1]/[2]",
+    "en": "Heroes: [1]/[2]",
+    "ja": "英雄：[1]/[2]"
+  },
+  "hero.detail.capacityUnknown": {
+    "zh-Hans": "英雄：—",
+    "zh-Hant": "英雄：—",
+    "en": "Heroes: —",
+    "ja": "英雄：—"
+  },
+  "hero.detail.unknownHero": {
+    "zh-Hans": "未知英雄",
+    "zh-Hant": "未知英雄",
+    "en": "Unknown Hero",
+    "ja": "不明な英雄"
+  },
+  "hero.detail.unknownTemplate": {
+    "zh-Hans": "未知英雄（模板 [1]）",
+    "zh-Hant": "未知英雄（模板 [1]）",
+    "en": "Unknown Hero (Template [1])",
+    "ja": "不明な英雄（テンプレート [1]）"
+  },
+  "hero.detail.dailyGiftUnavailable": {
+    "zh-Hans": "每日礼包暂未开放",
+    "zh-Hant": "每日禮包暫未開放",
+    "en": "Daily Gifts are unavailable.",
+    "ja": "デイリーギフトは未開放です"
+  },
+  "hero.detail.featureUnavailable": {
+    "zh-Hans": "该入口暂未开放",
+    "zh-Hant": "該功能暫未開放",
+    "en": "This feature is unavailable.",
+    "ja": "この機能は未開放です"
+  },
+  "hero.detail.dragonUnavailable": {
+    "zh-Hans": "圣龙暂未开放",
+    "zh-Hant": "聖龍暫未開放",
+    "en": "Dragons are unavailable.",
+    "ja": "聖竜は未開放です"
+  },
+  "hero.detail.astrolabeUnavailable": {
+    "zh-Hans": "星盘暂未开放",
+    "zh-Hant": "星盤暫未開放",
+    "en": "The Astrolabe is unavailable.",
+    "ja": "星盤は未開放です"
+  },
+  "hero.detail.attributes": {
+    "zh-Hans": "英雄属性",
+    "zh-Hant": "英雄屬性",
+    "en": "Hero Stats",
+    "ja": "英雄ステータス"
+  },
+  "hero.detail.partialAttributes": {
+    "zh-Hans": "已计入装备与套装，其余加成待接入",
+    "zh-Hant": "已計入裝備與套裝，其餘加成待接入",
+    "en": "Includes gear and set bonuses. Other bonuses are pending.",
+    "ja": "装備とセット効果を反映済み。他の効果は未反映です"
+  },
+  "hero.detail.attributeLine": {
+    "zh-Hans": "[1]：[2]",
+    "zh-Hant": "[1]：[2]",
+    "en": "[1]: [2]",
+    "ja": "[1]：[2]"
+  },
+  "hero.detail.attack": {
+    "zh-Hans": "攻击",
+    "zh-Hant": "攻擊",
+    "en": "ATK",
+    "ja": "攻撃"
+  },
+  "hero.detail.health": {
+    "zh-Hans": "生命",
+    "zh-Hant": "生命",
+    "en": "HP",
+    "ja": "HP"
+  },
+  "hero.detail.defense": {
+    "zh-Hans": "防御",
+    "zh-Hant": "防禦",
+    "en": "DEF",
+    "ja": "防御"
+  },
+  "hero.detail.speed": {
+    "zh-Hans": "速度",
+    "zh-Hant": "速度",
+    "en": "SPD",
+    "ja": "速度"
+  },
+  "hero.detail.level": {
+    "zh-Hans": "等级：[1]",
+    "zh-Hant": "等級：[1]",
+    "en": "Level: [1]",
+    "ja": "レベル：[1]"
+  },
+  "hero.detail.profession": {
+    "zh-Hans": "职业：[1]",
+    "zh-Hant": "職業：[1]",
+    "en": "Class: [1]",
+    "ja": "職業：[1]"
+  },
+  "hero.detail.maxLevel": {
+    "zh-Hans": "已达最大等级",
+    "zh-Hant": "已達最高等級",
+    "en": "Max level reached",
+    "ja": "最高レベルに到達"
+  },
+  "hero.detail.pendingSync": {
+    "zh-Hans": "待同步",
+    "zh-Hant": "待同步",
+    "en": "Sync pending",
+    "ja": "同期待ち"
+  },
+  "hero.detail.skill": {
+    "zh-Hans": "技能",
+    "zh-Hant": "技能",
+    "en": "Skill",
+    "ja": "スキル"
+  },
+  "hero.detail.skillConfigMissing": {
+    "zh-Hans": "技能配置缺失",
+    "zh-Hant": "技能設定缺失",
+    "en": "Skill data missing",
+    "ja": "スキルデータがありません"
+  },
+  "hero.detail.skillDescriptionMissing": {
+    "zh-Hans": "技能说明暂不可用",
+    "zh-Hant": "技能說明暫不可用",
+    "en": "Skill description unavailable.",
+    "ja": "スキル説明を表示できません"
+  },
+  "hero.detail.skillStatusMissing": {
+    "zh-Hans": "配置缺失",
+    "zh-Hant": "設定缺失",
+    "en": "Data missing",
+    "ja": "データなし"
+  },
+  "hero.detail.skillLocked": {
+    "zh-Hans": "未解锁",
+    "zh-Hant": "未解鎖",
+    "en": "Locked",
+    "ja": "未解放"
+  },
+  "hero.detail.skillUnlockStage": {
+    "zh-Hans": "强化[1]解锁",
+    "zh-Hant": "強化[1]解鎖",
+    "en": "Unlocks at Rank [1]",
+    "ja": "ランク[1]で解放"
+  },
+  "hero.detail.skillLockedPreview": {
+    "zh-Hans": "[1] · 一级效果预览",
+    "zh-Hant": "[1] · 一級效果預覽",
+    "en": "[1] · Lv. 1 preview",
+    "ja": "[1]・Lv. 1の効果"
+  },
+  "hero.detail.settingsTitle": {
+    "zh-Hans": "英雄设置",
+    "zh-Hant": "英雄設定",
+    "en": "Hero Settings",
+    "ja": "英雄設定"
+  },
+  "hero.detail.settings": {
+    "zh-Hans": "设置",
+    "zh-Hant": "設定",
+    "en": "Settings",
+    "ja": "設定"
+  },
+  "hero.detail.lockSync": {
+    "zh-Hans": "锁定状态待同步",
+    "zh-Hant": "鎖定狀態待同步",
+    "en": "Lock status pending sync.",
+    "ja": "ロック状態の同期待ち"
+  },
+  "hero.detail.currentlyLocked": {
+    "zh-Hans": "当前英雄已锁定",
+    "zh-Hant": "目前英雄已鎖定",
+    "en": "This hero is locked.",
+    "ja": "この英雄はロック済みです"
+  },
+  "hero.detail.willProtect": {
+    "zh-Hans": "锁定后可保护此英雄",
+    "zh-Hant": "鎖定後可保護此英雄",
+    "en": "Lock this hero to protect them.",
+    "ja": "ロックするとこの英雄を保護できます"
+  },
+  "hero.detail.lock": {
+    "zh-Hans": "锁定",
+    "zh-Hant": "鎖定",
+    "en": "Lock",
+    "ja": "ロック"
+  },
+  "hero.detail.unlock": {
+    "zh-Hans": "解锁",
+    "zh-Hant": "解鎖",
+    "en": "Unlock",
+    "ja": "解除"
+  },
+  "hero.detail.rune": {
+    "zh-Hans": "符文",
+    "zh-Hant": "符文",
+    "en": "Rune",
+    "ja": "ルーン"
+  },
+  "hero.detail.runeUnavailable": {
+    "zh-Hans": "符文佩戴暂未开放",
+    "zh-Hant": "符文穿戴暫未開放",
+    "en": "Rune equipping is unavailable.",
+    "ja": "ルーン装着は未開放です"
+  },
+  "hero.detail.runeLevel": {
+    "zh-Hans": "[1]级解锁",
+    "zh-Hant": "[1]級解鎖",
+    "en": "Unlocks at Lv. [1]",
+    "ja": "Lv. [1]で解放"
+  },
+  "hero.detail.runeStar": {
+    "zh-Hans": "[1]星解锁",
+    "zh-Hant": "[1]星解鎖",
+    "en": "Unlocks at [1]★",
+    "ja": "★[1]で解放"
+  },
+  "hero.detail.artifactUnlock": {
+    "zh-Hans": "英雄达到 [1] 级可激活圣器",
+    "zh-Hant": "英雄達到 [1] 級可啟用聖器",
+    "en": "Reach Lv. [1] to activate the Artifact.",
+    "ja": "Lv. [1]で聖器を解放できます"
+  },
+  "hero.detail.cultivate": {
+    "zh-Hans": "培养",
+    "zh-Hant": "培養",
+    "en": "Train",
+    "ja": "育成"
+  },
+  "hero.detail.ascend": {
+    "zh-Hans": "升星",
+    "zh-Hant": "升星",
+    "en": "Star Up",
+    "ja": "星アップ"
+  },
+  "hero.detail.jewels": {
+    "zh-Hans": "宝石",
+    "zh-Hant": "寶石",
+    "en": "Gems",
+    "ja": "宝石"
+  },
+  "hero.detail.divineGear": {
+    "zh-Hans": "神装",
+    "zh-Hant": "神裝",
+    "en": "Divine Gear",
+    "ja": "神装"
+  },
+  "hero.detail.levelUp": {
+    "zh-Hans": "升级",
+    "zh-Hant": "升級",
+    "en": "Level Up",
+    "ja": "レベルアップ"
+  },
+  "hero.detail.levelUpWorking": {
+    "zh-Hans": "升级中…",
+    "zh-Hant": "升級中…",
+    "en": "Leveling up…",
+    "ja": "レベルアップ中…"
+  },
+  "hero.detail.levelUpJump": {
+    "zh-Hans": "升[1]级",
+    "zh-Hant": "升[1]級",
+    "en": "Gain [1] levels",
+    "ja": "[1]レベルアップ"
+  },
+  "hero.detail.enhance": {
+    "zh-Hans": "强化",
+    "zh-Hant": "強化",
+    "en": "Rank Up",
+    "ja": "ランクアップ"
+  },
+  "hero.detail.enhanceLabel": {
+    "zh-Hans": "强化：",
+    "zh-Hant": "強化：",
+    "en": "Rank:",
+    "ja": "ランク："
+  },
+  "hero.detail.enhanceSync": {
+    "zh-Hans": "强化待同步",
+    "zh-Hant": "強化待同步",
+    "en": "Rank sync pending",
+    "ja": "ランク同期待ち"
+  },
+  "hero.detail.enhanceWorking": {
+    "zh-Hans": "强化中…",
+    "zh-Hant": "強化中…",
+    "en": "Ranking up…",
+    "ja": "ランクアップ中…"
+  },
+  "hero.detail.enhanceAtStar": {
+    "zh-Hans": "达到 [1] 星后可强化",
+    "zh-Hant": "達到 [1] 星後可強化",
+    "en": "Reach [1]★ to rank up.",
+    "ja": "★[1]でランクアップできます"
+  },
+  "hero.detail.stageLevelCap": {
+    "zh-Hans": "已达当前等级上限",
+    "zh-Hant": "已達目前等級上限",
+    "en": "Current level cap reached",
+    "ja": "現在のレベル上限に到達"
+  },
+  "hero.detail.growthSync": {
+    "zh-Hans": "培养条件待同步",
+    "zh-Hant": "培養條件待同步",
+    "en": "Training data pending sync",
+    "ja": "育成条件の同期待ち"
+  },
+  "hero.detail.enhanceTitle": {
+    "zh-Hans": "英雄强化",
+    "zh-Hant": "英雄強化",
+    "en": "Hero Rank Up",
+    "ja": "英雄ランクアップ"
+  },
+  "hero.detail.enhanceConfirm": {
+    "zh-Hans": "强化至 [1] 阶\n消耗 [2] 金币及 [3] 进阶石",
+    "zh-Hant": "強化至 [1] 階\n消耗 [2] 金幣及 [3] 進階石",
+    "en": "Reach Rank [1]\nCosts [2] Gold and [3] Rank Stones",
+    "ja": "ランク[1]に強化\nゴールド[2]と昇格石[3]を消費"
+  },
+  "hero.detail.enhanceSuccess": {
+    "zh-Hans": "强化至 [1] 阶",
+    "zh-Hant": "強化至 [1] 階",
+    "en": "Reached Rank [1]",
+    "ja": "ランク[1]に到達"
+  },
+  "hero.detail.equipmentSoul": {
+    "zh-Hans": "[1] · 附魂[2]",
+    "zh-Hant": "[1] · 附魂[2]",
+    "en": "[1] · Soul Lv. [2]",
+    "ja": "[1]・付魂Lv. [2]"
+  },
+  "hero.detail.equipAll": {
+    "zh-Hans": "一键穿装",
+    "zh-Hant": "一鍵穿裝",
+    "en": "Equip All",
+    "ja": "一括装備"
+  },
+  "hero.detail.unequipAll": {
+    "zh-Hans": "一键卸下",
+    "zh-Hant": "一鍵卸下",
+    "en": "Unequip All",
+    "ja": "一括解除"
+  },
+  "hero.detail.unfold": {
+    "zh-Hans": "展开",
+    "zh-Hant": "展開",
+    "en": "Expand",
+    "ja": "展開"
+  },
+  "hero.detail.ring": {
+    "zh-Hans": "戒指",
+    "zh-Hant": "戒指",
+    "en": "Ring",
+    "ja": "指輪"
+  },
+  "hero.detail.earrings": {
+    "zh-Hans": "耳环",
+    "zh-Hant": "耳環",
+    "en": "Earrings",
+    "ja": "耳飾り"
+  },
+  "hero.detail.cloak": {
+    "zh-Hans": "披风",
+    "zh-Hant": "披風",
+    "en": "Cloak",
+    "ja": "マント"
+  },
+  "hero.detail.belt": {
+    "zh-Hans": "腰带",
+    "zh-Hant": "腰帶",
+    "en": "Belt",
+    "ja": "ベルト"
+  },
+  "hero.detail.readOnlyNote": {
+    "zh-Hans": "技能、装备与完整加成待恢复",
+    "zh-Hant": "技能、裝備與完整加成待恢復",
+    "en": "Skills, gear, and full bonuses are pending.",
+    "ja": "スキル、装備、全効果は未反映です"
+  },
+  "hero.detail.creationJump": {
+    "zh-Hans": "前往创造法阵",
+    "zh-Hant": "前往創造法陣",
+    "en": "Go to Creation Circle",
+    "ja": "創造の魔法陣へ"
+  },
+  "hero.detail.jewelAttackAvailable": {
+    "zh-Hans": "攻击宝石可镶嵌",
+    "zh-Hant": "攻擊寶石可鑲嵌",
+    "en": "ATK Gem socket available",
+    "ja": "攻撃宝石を装着可能"
+  },
+  "hero.detail.jewelHealthAvailable": {
+    "zh-Hans": "生命宝石可镶嵌",
+    "zh-Hant": "生命寶石可鑲嵌",
+    "en": "HP Gem socket available",
+    "ja": "HP宝石を装着可能"
+  },
+  "hero.detail.jewelSpeedAvailable": {
+    "zh-Hans": "速度宝石可镶嵌",
+    "zh-Hant": "速度寶石可鑲嵌",
+    "en": "SPD Gem socket available",
+    "ja": "速度宝石を装着可能"
+  },
+  "hero.detail.jewelAttackHint": {
+    "zh-Hans": "镶嵌后提高攻击",
+    "zh-Hant": "鑲嵌後提高攻擊",
+    "en": "Increases ATK when socketed",
+    "ja": "装着すると攻撃が上昇"
+  },
+  "hero.detail.jewelHealthHint": {
+    "zh-Hans": "镶嵌后提高生命",
+    "zh-Hant": "鑲嵌後提高生命",
+    "en": "Increases HP when socketed",
+    "ja": "装着するとHPが上昇"
+  },
+  "hero.detail.jewelSpeedHint": {
+    "zh-Hans": "镶嵌后提高速度",
+    "zh-Hant": "鑲嵌後提高速度",
+    "en": "Increases SPD when socketed",
+    "ja": "装着すると速度が上昇"
+  },
+  "hero.detail.jewelSet": {
+    "zh-Hans": "5星宝石套装（[1]/[2]）",
+    "zh-Hant": "5星寶石套裝（[1]/[2]）",
+    "en": "5★ Gem Set ([1]/[2])",
+    "ja": "★5宝石セット（[1]/[2]）"
+  },
+  "hero.detail.jewelEquipAll": {
+    "zh-Hans": "一键镶嵌",
+    "zh-Hant": "一鍵鑲嵌",
+    "en": "Socket All",
+    "ja": "一括装着"
+  },
+  "hero.detail.jewelRemoveAll": {
+    "zh-Hans": "全部卸下",
+    "zh-Hant": "全部卸下",
+    "en": "Remove All",
+    "ja": "全て外す"
+  },
+  "hero.detail.jewelSource": {
+    "zh-Hans": "宝石获取",
+    "zh-Hant": "寶石取得",
+    "en": "Get Gems",
+    "ja": "宝石入手"
+  },
+  "hero.detail.jewelCompose": {
+    "zh-Hans": "宝石合成",
+    "zh-Hant": "寶石合成",
+    "en": "Combine Gems",
+    "ja": "宝石合成"
+  },
+  "hero.detail.divineTreasure": {
+    "zh-Hans": "神装探宝",
+    "zh-Hant": "神裝探寶",
+    "en": "Gear Hunt",
+    "ja": "神装探宝"
+  },
+  "hero.detail.divineCatalog": {
+    "zh-Hans": "神装图鉴",
+    "zh-Hant": "神裝圖鑑",
+    "en": "Gear Codex",
+    "ja": "神装図鑑"
+  },
+  "hero.detail.divineShop": {
+    "zh-Hans": "神装商店",
+    "zh-Hant": "神裝商店",
+    "en": "Gear Shop",
+    "ja": "神装商店"
+  },
+  "hero.detail.divineBuffs": {
+    "zh-Hans": "加成一览",
+    "zh-Hant": "加成一覽",
+    "en": "Bonuses",
+    "ja": "効果一覧"
+  },
+  "hero.detail.power": {
+    "zh-Hans": "战力",
+    "zh-Hant": "戰力",
+    "en": "Power",
+    "ja": "戦力"
+  },
+  "hero.detail.details": {
+    "zh-Hans": "详情",
+    "zh-Hant": "詳情",
+    "en": "Details",
+    "ja": "詳細"
+  },
+  "hero.detail.back": {
+    "zh-Hans": "返回",
+    "zh-Hant": "返回",
+    "en": "Back",
+    "ja": "戻る"
+  },
+  "hero.growth.maxStars": {
+    "zh-Hans": "这名英雄已达最高星级",
+    "zh-Hant": "這名英雄已達最高星級",
+    "en": "This hero is at max stars.",
+    "ja": "この英雄は最高評価に達しています"
+  },
+  "hero.growth.levelCap": {
+    "zh-Hans": "等级上限 [1] → [2]",
+    "zh-Hant": "等級上限 [1] → [2]",
+    "en": "Level cap [1] → [2]",
+    "ja": "レベル上限 [1] → [2]"
+  },
+  "hero.growth.allSkills": {
+    "zh-Hans": "全技能",
+    "zh-Hant": "全技能",
+    "en": "All skills",
+    "ja": "全スキル"
+  },
+  "hero.growth.skillNumber": {
+    "zh-Hans": "技能[1]",
+    "zh-Hant": "技能[1]",
+    "en": "Skill [1]",
+    "ja": "スキル[1]"
+  },
+  "hero.growth.statGain": {
+    "zh-Hans": "攻/生命提升",
+    "zh-Hant": "攻擊/生命提升",
+    "en": "ATK/HP increase",
+    "ja": "攻撃/HP上昇"
+  },
+  "hero.growth.speedGain": {
+    "zh-Hans": "速度提升",
+    "zh-Hant": "速度提升",
+    "en": "SPD increase",
+    "ja": "速度上昇"
+  },
+  "hero.growth.roleLevel": {
+    "zh-Hans": "角色 [1] 级",
+    "zh-Hant": "角色 [1] 級",
+    "en": "Character Lv. [1]",
+    "ja": "キャラLv. [1]"
+  },
+  "hero.growth.worldLevel": {
+    "zh-Hans": "世界等级 [1]",
+    "zh-Hant": "世界等級 [1]",
+    "en": "World Lv. [1]",
+    "ja": "世界Lv. [1]"
+  },
+  "hero.growth.eitherLevel": {
+    "zh-Hans": "[1] 或 [2]",
+    "zh-Hant": "[1] 或 [2]",
+    "en": "[1] or [2]",
+    "ja": "[1]または[2]"
+  },
+  "hero.growth.rosterRequirement": {
+    "zh-Hans": "持有 [1] 名 [2] 星英雄",
+    "zh-Hant": "持有 [1] 名 [2] 星英雄",
+    "en": "Own [1] heroes at [2]★",
+    "ja": "★[2]英雄を[1]体所持"
+  },
+  "hero.growth.materialRefund": {
+    "zh-Hans": "素材英雄升级、强化消耗的资源将返还",
+    "zh-Hant": "素材英雄升級與強化的資源將返還",
+    "en": "Level and rank materials used on sacrificed heroes are returned.",
+    "ja": "素材英雄のレベルアップと強化に使った素材は返還されます"
+  },
+  "hero.growth.noMaterials": {
+    "zh-Hans": "名册中没有符合条件的素材",
+    "zh-Hant": "名冊中沒有符合條件的素材",
+    "en": "No matching heroes in the roster.",
+    "ja": "条件に合う素材英雄がいません"
+  },
+  "hero.growth.levelAndStars": {
+    "zh-Hans": "Lv.[1] · [2] 星",
+    "zh-Hant": "Lv.[1] · [2] 星",
+    "en": "Lv. [1] · [2]★",
+    "ja": "Lv. [1]・★[2]"
+  },
+  "hero.growth.owned": {
+    "zh-Hans": "持有 [1]",
+    "zh-Hant": "持有 [1]",
+    "en": "Owned: [1]",
+    "ja": "所持：[1]"
+  },
+  "hero.growth.select": {
+    "zh-Hans": "选用",
+    "zh-Hant": "選用",
+    "en": "Select",
+    "ja": "選択"
+  },
+  "hero.growth.cancel": {
+    "zh-Hans": "取消",
+    "zh-Hant": "取消",
+    "en": "Cancel",
+    "ja": "キャンセル"
+  },
+  "hero.growth.substitute": {
+    "zh-Hans": "替代",
+    "zh-Hant": "替代",
+    "en": "Substitute",
+    "ja": "代用"
+  },
+  "hero.growth.ascendGated": {
+    "zh-Hans": "尚未达到升星等级或名册条件",
+    "zh-Hant": "尚未達到升星等級或名冊條件",
+    "en": "Star-up level or roster requirements have not been met.",
+    "ja": "星アップに必要なレベルまたは所持条件を満たしていません"
+  },
+  "hero.growth.ascendMissing": {
+    "zh-Hans": "升星材料不足",
+    "zh-Hant": "升星材料不足",
+    "en": "Not enough star-up materials.",
+    "ja": "星アップ素材が不足しています"
+  },
+  "hero.growth.ascendTitle": {
+    "zh-Hans": "英雄升星",
+    "zh-Hant": "英雄升星",
+    "en": "Hero Star Up",
+    "ja": "英雄の星アップ"
+  },
+  "hero.growth.ascendConfirm": {
+    "zh-Hans": "升至 [1] 星。确认后会消耗所选素材英雄及对应道具。",
+    "zh-Hant": "升至 [1] 星。確認後會消耗所選素材英雄及對應道具。",
+    "en": "Raise to [1]★ and consume the selected heroes and items?",
+    "ja": "★[1]に上げますか？ 選択した素材英雄とアイテムを消費します"
+  },
+  "hero.growth.jewelSync": {
+    "zh-Hans": "宝石状态待同步",
+    "zh-Hant": "寶石狀態待同步",
+    "en": "Gem status pending sync",
+    "ja": "宝石状態の同期待ち"
+  },
+  "hero.growth.jewelSlotLocked": {
+    "zh-Hans": "[1]槽未解锁",
+    "zh-Hant": "[1]槽未解鎖",
+    "en": "[1] socket locked",
+    "ja": "[1]スロット未解放"
+  },
+  "hero.growth.jewelHelp": {
+    "zh-Hans": "宝石说明",
+    "zh-Hant": "寶石說明",
+    "en": "Gem Guide",
+    "ja": "宝石ガイド"
+  },
+  "hero.growth.jewelHelpBody": {
+    "zh-Hans": "达到对应星级可解锁槽位。镶满三槽后，按最低宝石星级激活套装加成。",
+    "zh-Hant": "達到對應星級可解鎖槽位。鑲滿三槽後，依最低寶石星級啟用套裝加成。",
+    "en": "Reach the required star ratings to unlock sockets. Filling all three activates the set bonus at the lowest gem rating.",
+    "ja": "指定の星ランクでスロットが解放されます。3枠すべてに装着すると、一番低い宝石の星ランクに応じたセット効果が発動します"
+  },
+  "hero.growth.jewelSourceBody": {
+    "zh-Hans": "旧版的攻击和生命宝石来自黑市，速度宝石来自周礼包。相关入口暂未开放。",
+    "zh-Hant": "舊版的攻擊與生命寶石來自黑市，速度寶石來自週禮包。相關入口暫未開放。",
+    "en": "ATK and HP Gems traditionally came from the Black Market, and SPD Gems from the Weekly Pack. These sources are currently unavailable.",
+    "ja": "旧版では攻撃とHP宝石は闇市、速度宝石は週間パックで入手できました。いずれも現在は未開放です"
+  },
+  "hero.growth.jewelRequirementsSync": {
+    "zh-Hans": "宝石条件待同步",
+    "zh-Hant": "寶石條件待同步",
+    "en": "Gem requirements pending sync",
+    "ja": "宝石条件の同期待ち"
+  },
+  "hero.growth.jewelUnlock": {
+    "zh-Hans": "英雄达到 [1] 星可镶嵌",
+    "zh-Hant": "英雄達到 [1] 星可鑲嵌",
+    "en": "Reach [1]★ to socket gems.",
+    "ja": "★[1]で宝石を装着できます"
+  },
+  "hero.growth.jewelAttack": {
+    "zh-Hans": "攻击宝石",
+    "zh-Hant": "攻擊寶石",
+    "en": "ATK Gem",
+    "ja": "攻撃宝石"
+  },
+  "hero.growth.jewelHealth": {
+    "zh-Hans": "生命宝石",
+    "zh-Hant": "生命寶石",
+    "en": "HP Gem",
+    "ja": "HP宝石"
+  },
+  "hero.growth.jewelSpeed": {
+    "zh-Hans": "速度宝石",
+    "zh-Hant": "速度寶石",
+    "en": "SPD Gem",
+    "ja": "速度宝石"
+  },
+  "hero.growth.noJewelCandidates": {
+    "zh-Hans": "背包中没有可镶的宝石",
+    "zh-Hant": "背包中沒有可鑲的寶石",
+    "en": "No compatible gems in your bag.",
+    "ja": "装着できる宝石がバッグにありません"
+  },
+  "hero.growth.socket": {
+    "zh-Hans": "镶嵌",
+    "zh-Hant": "鑲嵌",
+    "en": "Socket",
+    "ja": "装着"
+  },
+  "hero.growth.remove": {
+    "zh-Hans": "卸下",
+    "zh-Hant": "卸下",
+    "en": "Remove",
+    "ja": "外す"
+  },
+  "hero.growth.equip": {
+    "zh-Hans": "穿戴",
+    "zh-Hant": "穿戴",
+    "en": "Equip",
+    "ja": "装備"
+  },
+  "hero.growth.noJewelRecipes": {
+    "zh-Hans": "暂无可合成的宝石",
+    "zh-Hant": "暫無可合成的寶石",
+    "en": "No gems can be combined.",
+    "ja": "合成できる宝石がありません"
+  },
+  "hero.growth.combine": {
+    "zh-Hans": "合成",
+    "zh-Hant": "合成",
+    "en": "Combine",
+    "ja": "合成"
+  },
+  "hero.growth.combineAll": {
+    "zh-Hans": "一键合成",
+    "zh-Hant": "一鍵合成",
+    "en": "Combine All",
+    "ja": "一括合成"
+  },
+  "hero.growth.combineByStar": {
+    "zh-Hans": "按星级逐档使用可用材料",
+    "zh-Hant": "依星級逐級使用可用材料",
+    "en": "Combine available materials one star tier at a time.",
+    "ja": "使用可能な素材を星ランクごとに合成します"
+  },
+  "hero.growth.combineAllConfirm": {
+    "zh-Hans": "一键合成背包中的[1]？",
+    "zh-Hant": "一鍵合成背包中的[1]？",
+    "en": "Combine all [1] items in your bag?",
+    "ja": "バッグ内の[1]を一括合成しますか？"
+  },
+  "hero.growth.combineOneConfirm": {
+    "zh-Hans": "按配方合成 1 枚[1]？",
+    "zh-Hant": "依配方合成 1 枚[1]？",
+    "en": "Use the recipe to combine 1 [1]?",
+    "ja": "レシピの素材で[1]を1つ合成しますか？"
+  },
+  "hero.growth.starsAndCount": {
+    "zh-Hans": "[1] 星 · 数量 [2]",
+    "zh-Hant": "[1] 星 · 數量 [2]",
+    "en": "[1]★ · Qty. [2]",
+    "ja": "★[1]・数量 [2]"
+  },
+  "hero.growth.stars": {
+    "zh-Hans": "[1] 星",
+    "zh-Hant": "[1] 星",
+    "en": "[1]★",
+    "ja": "★[1]"
+  },
+  "hero.growth.jewelSet": {
+    "zh-Hans": "[1]星宝石套装（[2]/[3]）",
+    "zh-Hant": "[1]星寶石套裝（[2]/[3]）",
+    "en": "[1]★ Gem Set ([2]/[3])",
+    "ja": "★[1]宝石セット（[2]/[3]）"
+  },
+  "hero.growth.godSlotCodex": {
+    "zh-Hans": "法典",
+    "zh-Hant": "法典",
+    "en": "Tome",
+    "ja": "法典"
+  },
+  "hero.growth.godSlotHeadgear": {
+    "zh-Hans": "头饰",
+    "zh-Hant": "頭飾",
+    "en": "Headgear",
+    "ja": "頭飾り"
+  },
+  "hero.growth.godSlotPendant": {
+    "zh-Hans": "吊坠",
+    "zh-Hant": "墜飾",
+    "en": "Pendant",
+    "ja": "ペンダント"
+  },
+  "hero.growth.godSync": {
+    "zh-Hans": "神装状态待同步",
+    "zh-Hant": "神裝狀態待同步",
+    "en": "Divine Gear pending sync",
+    "ja": "神装状態の同期待ち"
+  },
+  "hero.growth.godHelp": {
+    "zh-Hans": "神装说明",
+    "zh-Hant": "神裝說明",
+    "en": "Divine Gear Guide",
+    "ja": "神装ガイド"
+  },
+  "hero.growth.godHelpBody": {
+    "zh-Hans": "角色达到 [1] 级、世界等级达到 [2] 可探宝。英雄达到 [3] 星可穿戴。点击格位可更换或卸下神装。",
+    "zh-Hant": "角色達到 [1] 級、世界等級達到 [2] 可探寶。英雄達到 [3] 星可穿戴。點擊格位可更換或卸下神裝。",
+    "en": "Hunts unlock at character Lv. [1] and world Lv. [2]. Equip Divine Gear at [3]★. Tap a slot to change or remove gear.",
+    "ja": "キャラLv. [1]と世界Lv. [2]で探宝が解放されます。★[3]で神装を装備でき、スロットから交換や解除ができます"
+  },
+  "hero.growth.godPriceSync": {
+    "zh-Hans": "探宝价格待同步",
+    "zh-Hant": "探寶價格待同步",
+    "en": "Hunt prices pending sync",
+    "ja": "探宝価格の同期待ち"
+  },
+  "hero.growth.godHuntOne": {
+    "zh-Hans": "探宝一次",
+    "zh-Hant": "探寶一次",
+    "en": "Hunt Once",
+    "ja": "探宝1回"
+  },
+  "hero.growth.godHuntTen": {
+    "zh-Hans": "探宝十次",
+    "zh-Hant": "探寶十次",
+    "en": "Hunt Ten Times",
+    "ja": "探宝10回"
+  },
+  "hero.growth.godHunt": {
+    "zh-Hans": "探宝",
+    "zh-Hant": "探寶",
+    "en": "Hunt",
+    "ja": "探宝"
+  },
+  "hero.growth.godBonuses": {
+    "zh-Hans": "神装加成",
+    "zh-Hant": "神裝加成",
+    "en": "Divine Gear Bonuses",
+    "ja": "神装効果"
+  },
+  "hero.growth.godEmpty": {
+    "zh-Hans": "该英雄未佩戴神装",
+    "zh-Hant": "該英雄未穿戴神裝",
+    "en": "This hero has no Divine Gear equipped.",
+    "ja": "この英雄は神装を装備していません"
+  },
+  "hero.growth.godPicker": {
+    "zh-Hans": "神装 · [1]",
+    "zh-Hant": "神裝 · [1]",
+    "en": "Divine Gear · [1]",
+    "ja": "神装・[1]"
+  },
+  "hero.growth.godNoCandidates": {
+    "zh-Hans": "没有该部位的闲置神装",
+    "zh-Hant": "沒有該部位的閒置神裝",
+    "en": "No unused Divine Gear for this slot.",
+    "ja": "この部位に装備できる未使用の神装がありません"
+  },
+  "hero.growth.godDrawConfirm": {
+    "zh-Hans": "消耗 [1] 探宝 [2] 次？",
+    "zh-Hant": "消耗 [1] 探寶 [2] 次？",
+    "en": "Spend [1] to hunt [2] time(s)?",
+    "ja": "[1]を消費して[2]回探宝しますか？"
+  },
+  "hero.growth.diamonds": {
+    "zh-Hans": "[1] 钻石",
+    "zh-Hant": "[1] 鑽石",
+    "en": "[1] Diamonds",
+    "ja": "ダイヤ[1]"
+  },
+  "hero.roster.sync": {
+    "zh-Hans": "召唤数据同步中",
+    "zh-Hant": "召喚資料同步中",
+    "en": "Syncing summon data…",
+    "ja": "召喚データを同期しています…"
+  },
+  "hero.roster.pointsLocked": {
+    "zh-Hans": "尚未满足积分召唤的累计充值条件",
+    "zh-Hant": "尚未符合積分召喚的累計儲值條件",
+    "en": "The spending requirement for Points Summon has not been met.",
+    "ja": "ポイント召喚に必要な累計チャージ額に達していません"
+  },
+  "hero.roster.normalShort": {
+    "zh-Hans": "普通召唤券不足",
+    "zh-Hant": "普通召喚券不足",
+    "en": "Not enough Basic Summon Tickets.",
+    "ja": "通常召喚券が不足しています"
+  },
+  "hero.roster.friendshipShort": {
+    "zh-Hans": "友情点不足",
+    "zh-Hant": "友情點不足",
+    "en": "Not enough Friendship Points.",
+    "ja": "友情ポイントが不足しています"
+  },
+  "hero.roster.advancedShort": {
+    "zh-Hans": "高级召唤券不足",
+    "zh-Hant": "高級召喚券不足",
+    "en": "Not enough Advanced Summon Tickets.",
+    "ja": "高級召喚券が不足しています"
+  },
+  "hero.roster.pointsShort": {
+    "zh-Hans": "召唤积分不足",
+    "zh-Hant": "召喚積分不足",
+    "en": "Not enough Summon Points.",
+    "ja": "召喚ポイントが不足しています"
+  },
+  "hero.roster.diamondsShort": {
+    "zh-Hans": "钻石不足",
+    "zh-Hant": "鑽石不足",
+    "en": "Not enough diamonds.",
+    "ja": "ダイヤが不足しています"
+  },
+  "hero.roster.priceChanged": {
+    "zh-Hans": "召唤价格已变化，请重试",
+    "zh-Hant": "召喚價格已變動，請重試",
+    "en": "The summon price has changed. Try again.",
+    "ja": "召喚価格が変更されました。もう一度お試しください"
+  },
+  "hero.roster.locked": {
+    "zh-Hans": "已锁定英雄",
+    "zh-Hant": "已鎖定英雄",
+    "en": "Hero locked.",
+    "ja": "英雄をロックしました"
+  },
+  "hero.roster.unlocked": {
+    "zh-Hans": "已解锁英雄",
+    "zh-Hant": "已解除英雄鎖定",
+    "en": "Hero unlocked.",
+    "ja": "英雄のロックを解除しました"
+  },
+  "hero.roster.lockInterrupted": {
+    "zh-Hans": "英雄锁定结果待同步，恢复连接后请查看英雄信息",
+    "zh-Hant": "英雄鎖定結果待同步，重新連線後請查看英雄資訊",
+    "en": "Hero lock status is pending. Check the hero after reconnecting.",
+    "ja": "ロック結果は同期待ちです。再接続後に英雄情報をご確認ください"
+  },
+  "hero.roster.lockFailed": {
+    "zh-Hans": "英雄锁定操作失败",
+    "zh-Hant": "英雄鎖定操作失敗",
+    "en": "Could not change the hero lock.",
+    "ja": "英雄のロック状態を変更できませんでした"
+  },
+  "hero.roster.summonInterrupted": {
+    "zh-Hans": "召唤结果待同步，恢复连接后请查看英雄名册",
+    "zh-Hant": "召喚結果待同步，重新連線後請查看英雄名冊",
+    "en": "Summon results are pending. Check the roster after reconnecting.",
+    "ja": "召喚結果は同期待ちです。再接続後に英雄一覧をご確認ください"
+  },
+  "hero.roster.summonFailed": {
+    "zh-Hans": "召唤失败",
+    "zh-Hant": "召喚失敗",
+    "en": "Summon failed.",
+    "ja": "召喚に失敗しました"
+  },
+  "heroGrowth.confirm": {
+    "zh-Hans": "确定",
+    "zh-Hant": "確定",
+    "en": "Confirm",
+    "ja": "確認"
+  },
+  "heroGrowth.back": {
+    "zh-Hans": "返回",
+    "zh-Hant": "返回",
+    "en": "Back",
+    "ja": "戻る"
+  },
+  "heroGrowth.close": {
+    "zh-Hans": "关闭",
+    "zh-Hant": "關閉",
+    "en": "Close",
+    "ja": "閉じる"
+  },
+  "heroGrowth.cancel": {
+    "zh-Hans": "取消",
+    "zh-Hant": "取消",
+    "en": "Cancel",
+    "ja": "キャンセル"
+  },
+  "heroGrowth.select": {
+    "zh-Hans": "选择",
+    "zh-Hant": "選擇",
+    "en": "Select",
+    "ja": "選択"
+  },
+  "heroGrowth.apply": {
+    "zh-Hans": "选用",
+    "zh-Hant": "選用",
+    "en": "Use",
+    "ja": "選ぶ"
+  },
+  "heroGrowth.view": {
+    "zh-Hans": "查看",
+    "zh-Hant": "查看",
+    "en": "View",
+    "ja": "表示"
+  },
+  "heroGrowth.remove": {
+    "zh-Hans": "卸下",
+    "zh-Hant": "卸下",
+    "en": "Remove",
+    "ja": "外す"
+  },
+  "heroGrowth.equip": {
+    "zh-Hans": "穿戴",
+    "zh-Hant": "穿戴",
+    "en": "Equip",
+    "ja": "装備"
+  },
+  "heroGrowth.upgrade": {
+    "zh-Hans": "升星",
+    "zh-Hant": "升星",
+    "en": "Star Up",
+    "ja": "星アップ"
+  },
+  "heroGrowth.hero": {
+    "zh-Hans": "英雄",
+    "zh-Hant": "英雄",
+    "en": "Hero",
+    "ja": "英雄"
+  },
+  "heroGrowth.level": {
+    "zh-Hans": "等级：[1]",
+    "zh-Hant": "等級：[1]",
+    "en": "Level [1]",
+    "ja": "レベル [1]"
+  },
+  "heroGrowth.star": {
+    "zh-Hans": "[1] 星",
+    "zh-Hant": "[1] 星",
+    "en": "[1]★",
+    "ja": "星 [1]"
+  },
+  "heroGrowth.starHero": {
+    "zh-Hans": "[1]星英雄",
+    "zh-Hant": "[1]星英雄",
+    "en": "[1]★ hero",
+    "ja": "星 [1] の英雄"
+  },
+  "heroGrowth.score": {
+    "zh-Hans": "评分 [1]",
+    "zh-Hant": "評分 [1]",
+    "en": "Rating [1]",
+    "ja": "評価 [1]"
+  },
+  "heroGrowth.owned": {
+    "zh-Hans": "持有 [1]",
+    "zh-Hant": "持有 [1]",
+    "en": "Owned [1]",
+    "ja": "所持 [1]"
+  },
+  "heroGrowth.attack": {
+    "zh-Hans": "攻击",
+    "zh-Hant": "攻擊",
+    "en": "Attack",
+    "ja": "攻撃"
+  },
+  "heroGrowth.health": {
+    "zh-Hans": "生命",
+    "zh-Hant": "生命",
+    "en": "HP",
+    "ja": "HP"
+  },
+  "heroGrowth.defense": {
+    "zh-Hans": "防御",
+    "zh-Hant": "防禦",
+    "en": "Defense",
+    "ja": "防御"
+  },
+  "heroGrowth.speed": {
+    "zh-Hans": "速度",
+    "zh-Hant": "速度",
+    "en": "Speed",
+    "ja": "速度"
+  },
+  "heroGrowth.weapon": {
+    "zh-Hans": "武器",
+    "zh-Hant": "武器",
+    "en": "Weapon",
+    "ja": "武器"
+  },
+  "heroGrowth.helmet": {
+    "zh-Hans": "头盔",
+    "zh-Hant": "頭盔",
+    "en": "Helmet",
+    "ja": "兜"
+  },
+  "heroGrowth.armor": {
+    "zh-Hans": "铠甲",
+    "zh-Hant": "鎧甲",
+    "en": "Armor",
+    "ja": "鎧"
+  },
+  "heroGrowth.boots": {
+    "zh-Hans": "鞋子",
+    "zh-Hant": "鞋子",
+    "en": "Boots",
+    "ja": "靴"
+  },
+  "heroGrowth.noEquipment": {
+    "zh-Hans": "背包中没有可穿戴的装备",
+    "zh-Hant": "背包中沒有可穿戴的裝備",
+    "en": "No compatible equipment in your bag",
+    "ja": "バッグに装備できるアイテムがありません"
+  },
+  "heroGrowth.equipmentId": {
+    "zh-Hans": "装备 [1]",
+    "zh-Hant": "裝備 [1]",
+    "en": "Equipment [1]",
+    "ja": "装備 [1]"
+  },
+  "heroGrowth.scoreMissing": {
+    "zh-Hans": "评分未同步",
+    "zh-Hant": "評分未同步",
+    "en": "Rating unavailable",
+    "ja": "評価未取得"
+  },
+  "heroGrowth.creation.title": {
+    "zh-Hans": "创造法阵",
+    "zh-Hant": "創造法陣",
+    "en": "Creation Circle",
+    "ja": "創造の魔法陣"
+  },
+  "heroGrowth.creation.recipes": {
+    "zh-Hans": "可合成英雄：",
+    "zh-Hant": "可合成英雄：",
+    "en": "Craftable heroes",
+    "ja": "合成可能な英雄"
+  },
+  "heroGrowth.creation.compose": {
+    "zh-Hans": "合成",
+    "zh-Hant": "合成",
+    "en": "Craft",
+    "ja": "合成"
+  },
+  "heroGrowth.creation.base": {
+    "zh-Hans": "选择 [1] 星[2]作为本体",
+    "zh-Hant": "選擇 [1] 星[2]作為本體",
+    "en": "Choose a [1]★ [2] as the base",
+    "ja": "本体にする星 [1] の[2]を選択"
+  },
+  "heroGrowth.creation.empty": {
+    "zh-Hans": "没有符合条件的英雄",
+    "zh-Hant": "沒有符合條件的英雄",
+    "en": "No eligible heroes",
+    "ja": "条件を満たす英雄がいません"
+  },
+  "heroGrowth.creation.deployed": {
+    "zh-Hans": "当前已上阵",
+    "zh-Hant": "目前已上陣",
+    "en": "Deployed",
+    "ja": "出陣中"
+  },
+  "heroGrowth.creation.substitute": {
+    "zh-Hans": "替代",
+    "zh-Hant": "替代",
+    "en": "Substitute",
+    "ja": "代用"
+  },
+  "heroGrowth.creation.rulesMissing": {
+    "zh-Hans": "玩法说明暂不可用",
+    "zh-Hant": "玩法說明暫不可用",
+    "en": "Rules are currently unavailable",
+    "ja": "ルールを表示できません"
+  },
+  "heroGrowth.creation.ack": {
+    "zh-Hans": "知道了",
+    "zh-Hant": "知道了",
+    "en": "Got it",
+    "ja": "了解"
+  },
+  "heroGrowth.creation.preview": {
+    "zh-Hans": "[1]技能预览",
+    "zh-Hant": "[1]技能預覽",
+    "en": "[1] Skill Preview",
+    "ja": "[1]のスキルプレビュー"
+  },
+  "heroGrowth.creation.noSkills": {
+    "zh-Hans": "没有可展示的技能说明",
+    "zh-Hant": "沒有可顯示的技能說明",
+    "en": "No skill details available",
+    "ja": "スキル説明がありません"
+  },
+  "heroGrowth.creation.chooseBase": {
+    "zh-Hans": "请选择要升星的英雄本体",
+    "zh-Hant": "請選擇要升星的英雄本體",
+    "en": "Choose a hero to star up",
+    "ja": "星アップする英雄を選んでください"
+  },
+  "heroGrowth.creation.materialMissing": {
+    "zh-Hans": "升星条件或材料不足",
+    "zh-Hant": "升星條件或材料不足",
+    "en": "Star-up requirements are unmet",
+    "ja": "星アップの条件または素材が不足しています"
+  },
+  "heroGrowth.creation.result": {
+    "zh-Hans": "[1] · Lv.[2] · [3] 星 → [4] 星",
+    "zh-Hant": "[1] · Lv.[2] · [3] 星 → [4] 星",
+    "en": "[1] · Lv.[2] · [3]★ → [4]★",
+    "ja": "[1] · Lv.[2] · 星 [3] → 星 [4]"
+  },
+  "heroGrowth.artifact.ring": {
+    "zh-Hans": "戒指",
+    "zh-Hant": "戒指",
+    "en": "Ring",
+    "ja": "指輪"
+  },
+  "heroGrowth.artifact.necklace": {
+    "zh-Hans": "项链",
+    "zh-Hant": "項鍊",
+    "en": "Necklace",
+    "ja": "首飾り"
+  },
+  "heroGrowth.artifact.slot": {
+    "zh-Hans": "圣器·[1]",
+    "zh-Hant": "聖器·[1]",
+    "en": "Artifact · [1]",
+    "ja": "聖器・[1]"
+  },
+  "heroGrowth.artifact.notEquipped": {
+    "zh-Hans": "未佩戴[1]",
+    "zh-Hant": "未佩戴[1]",
+    "en": "No [1] equipped",
+    "ja": "[1]未装備"
+  },
+  "heroGrowth.artifact.pickEquipped": {
+    "zh-Hans": "选择同部位的闲置圣器进行佩戴",
+    "zh-Hant": "選擇同部位的閒置聖器進行佩戴",
+    "en": "Choose an unused artifact for this slot",
+    "ja": "同じ部位の未装備の聖器を選択してください"
+  },
+  "heroGrowth.artifact.activate": {
+    "zh-Hans": "激活",
+    "zh-Hant": "啟用",
+    "en": "Activate",
+    "ja": "解放"
+  },
+  "heroGrowth.artifact.activateMissing": {
+    "zh-Hans": "圣器激活材料不足",
+    "zh-Hant": "聖器啟用材料不足",
+    "en": "Insufficient artifact activation materials",
+    "ja": "聖器解放素材が不足しています"
+  },
+  "heroGrowth.artifact.choose": {
+    "zh-Hans": "选择圣器",
+    "zh-Hant": "選擇聖器",
+    "en": "Choose Artifact",
+    "ja": "聖器を選択"
+  },
+  "heroGrowth.artifact.empty": {
+    "zh-Hans": "暂无可佩戴的同部位圣器",
+    "zh-Hant": "暫無可佩戴的同部位聖器",
+    "en": "No artifacts available for this slot",
+    "ja": "この部位に装備できる聖器がありません"
+  },
+  "heroGrowth.artifact.wear": {
+    "zh-Hans": "佩戴 / 更换",
+    "zh-Hant": "佩戴／更換",
+    "en": "Equip / Swap",
+    "ja": "装備／交換"
+  },
+  "heroGrowth.artifact.upgrade": {
+    "zh-Hans": "圣器升星",
+    "zh-Hant": "聖器升星",
+    "en": "Artifact Star Up",
+    "ja": "聖器の星アップ"
+  },
+  "heroGrowth.artifact.noRecipe": {
+    "zh-Hans": "当前圣器没有后续配方",
+    "zh-Hant": "目前聖器沒有後續配方",
+    "en": "This artifact has no upgrade recipe",
+    "ja": "この聖器には次のレシピがありません"
+  },
+  "heroGrowth.artifact.reselect": {
+    "zh-Hans": "重新选择升星目标",
+    "zh-Hant": "重新選擇升星目標",
+    "en": "Change upgrade target",
+    "ja": "星アップ先を選び直す"
+  },
+  "heroGrowth.artifact.selected": {
+    "zh-Hans": "已选 [1] / 需求 [2]",
+    "zh-Hant": "已選 [1]／需要 [2]",
+    "en": "Selected [1] / [2]",
+    "ja": "選択 [1]／必要 [2]"
+  },
+  "heroGrowth.artifact.add": {
+    "zh-Hans": "增选",
+    "zh-Hant": "增選",
+    "en": "Add",
+    "ja": "追加"
+  },
+  "heroGrowth.artifact.material": {
+    "zh-Hans": "[1] 星素材　[2]/[3]",
+    "zh-Hant": "[1] 星素材　[2]/[3]",
+    "en": "[1]★ material · [2]/[3]",
+    "ja": "星 [1] の素材　[2]/[3]"
+  },
+  "heroGrowth.artifact.upgradeMissing": {
+    "zh-Hans": "圣器升星材料不足",
+    "zh-Hant": "聖器升星材料不足",
+    "en": "Insufficient artifact upgrade materials",
+    "ja": "聖器の星アップ素材が不足しています"
+  },
+  "heroGrowth.artifact.upgradeConfirm": {
+    "zh-Hans": "确认消耗已选素材，将圣器升为[1]？",
+    "zh-Hant": "確認消耗已選素材，將聖器升為[1]？",
+    "en": "Use the selected materials to upgrade to [1]?",
+    "ja": "選択した素材を消費して[1]に星アップしますか？"
+  },
+  "heroGrowth.artifact.transform": {
+    "zh-Hans": "转换",
+    "zh-Hant": "轉換",
+    "en": "Convert",
+    "ja": "変換"
+  },
+  "heroGrowth.artifact.transformTitle": {
+    "zh-Hans": "圣器转换",
+    "zh-Hant": "聖器轉換",
+    "en": "Artifact Conversion",
+    "ja": "聖器変換"
+  },
+  "heroGrowth.artifact.transformConfirm": {
+    "zh-Hans": "消耗 [1]，将圣器转换为[2]？",
+    "zh-Hant": "消耗 [1]，將聖器轉換為[2]？",
+    "en": "Spend [1] to convert this artifact to [2]?",
+    "ja": "[1]を消費して聖器を[2]に変換しますか？"
+  },
+  "heroGrowth.artifact.baseStats": {
+    "zh-Hans": "基础属性　[1]",
+    "zh-Hant": "基礎屬性　[1]",
+    "en": "Base stats · [1]",
+    "ja": "基礎ステータス　[1]"
+  },
+  "heroGrowth.artifact.specialStats": {
+    "zh-Hans": "特殊属性　[1]",
+    "zh-Hant": "特殊屬性　[1]",
+    "en": "Special stats · [1]",
+    "ja": "特殊ステータス　[1]"
+  },
+  "heroGrowth.artifact.set": {
+    "zh-Hans": "套装",
+    "zh-Hant": "套裝",
+    "en": "Set",
+    "ja": "セット"
+  },
+  "heroGrowth.artifact.activated": {
+    "zh-Hans": "圣器槽已激活",
+    "zh-Hant": "聖器槽已啟用",
+    "en": "Artifact slot activated",
+    "ja": "聖器スロットを解放しました"
+  },
+  "heroGrowth.artifact.equipped": {
+    "zh-Hans": "已佩戴圣器",
+    "zh-Hant": "已佩戴聖器",
+    "en": "Artifact equipped",
+    "ja": "聖器を装備しました"
+  },
+  "heroGrowth.artifact.removed": {
+    "zh-Hans": "已卸下圣器",
+    "zh-Hant": "已卸下聖器",
+    "en": "Artifact removed",
+    "ja": "聖器を外しました"
+  },
+  "heroGrowth.artifact.upgraded": {
+    "zh-Hans": "圣器升星成功",
+    "zh-Hant": "聖器升星成功",
+    "en": "Artifact upgraded",
+    "ja": "聖器を星アップしました"
+  },
+  "heroGrowth.artifact.converted": {
+    "zh-Hans": "圣器转换成功",
+    "zh-Hant": "聖器轉換成功",
+    "en": "Artifact converted",
+    "ja": "聖器を変換しました"
+  },
+  "heroGrowth.artifact.failed": {
+    "zh-Hans": "圣器操作失败",
+    "zh-Hant": "聖器操作失敗",
+    "en": "Artifact operation failed",
+    "ja": "聖器の操作に失敗しました"
+  },
+  "heroGrowth.god.shop": {
+    "zh-Hans": "神装商城",
+    "zh-Hant": "神裝商城",
+    "en": "Divine Gear Shop",
+    "ja": "神装ショップ"
+  },
+  "heroGrowth.god.catalog": {
+    "zh-Hans": "神装图鉴",
+    "zh-Hant": "神裝圖鑑",
+    "en": "Divine Gear Catalog",
+    "ja": "神装図鑑"
+  },
+  "heroGrowth.god.resetDaily": {
+    "zh-Hans": "每天0点刷新购买次数",
+    "zh-Hant": "每日 0 點重置購買次數",
+    "en": "Purchase limits reset at midnight",
+    "ja": "購入回数は毎日 0 時リセット"
+  },
+  "heroGrowth.god.resetCountdown": {
+    "zh-Hans": "[1] 后刷新",
+    "zh-Hant": "[1] 後重置",
+    "en": "Resets in [1]",
+    "ja": "リセットまで [1]"
+  },
+  "heroGrowth.god.purchaseHint": {
+    "zh-Hans": "购买后可以获得随机品质的同类型神装",
+    "zh-Hant": "購買後可獲得隨機品質的同類神裝",
+    "en": "Purchases grant the selected gear type at a random quality",
+    "ja": "購入した種類の神装をランダムな品質で獲得"
+  },
+  "heroGrowth.god.fragmentMissing": {
+    "zh-Hans": "神装碎片不足",
+    "zh-Hant": "神裝碎片不足",
+    "en": "Insufficient Divine Gear Fragments",
+    "ja": "神装の欠片が不足しています"
+  },
+  "heroGrowth.god.starTab": {
+    "zh-Hans": "[1]星神装",
+    "zh-Hant": "[1]星神裝",
+    "en": "[1]★ Gear",
+    "ja": "星 [1] 神装"
+  },
+  "heroGrowth.god.setBonus": {
+    "zh-Hans": "[1]件：[2]",
+    "zh-Hant": "[1]件：[2]",
+    "en": "[1]-piece: [2]",
+    "ja": "[1] 点：[2]"
+  },
+  "heroGrowth.god.pending": {
+    "zh-Hans": "神装状态待同步",
+    "zh-Hant": "神裝狀態待同步",
+    "en": "Syncing Divine Gear",
+    "ja": "神装の同期を待っています"
+  },
+  "heroGrowth.god.changed": {
+    "zh-Hans": "神装状态已变化",
+    "zh-Hant": "神裝狀態已變更",
+    "en": "Divine Gear status changed",
+    "ja": "神装の状態が変わりました"
+  },
+  "heroGrowth.god.emptySlot": {
+    "zh-Hans": "当前部位未穿神装",
+    "zh-Hant": "目前部位未穿神裝",
+    "en": "No Divine Gear in this slot",
+    "ja": "この部位には神装がありません"
+  },
+  "heroGrowth.god.equipped": {
+    "zh-Hans": "已穿戴神装",
+    "zh-Hant": "已穿戴神裝",
+    "en": "Divine Gear equipped",
+    "ja": "神装を装備しました"
+  },
+  "heroGrowth.god.removed": {
+    "zh-Hans": "已卸下神装",
+    "zh-Hant": "已卸下神裝",
+    "en": "Divine Gear removed",
+    "ja": "神装を外しました"
+  },
+  "heroGrowth.god.treasureReward": {
+    "zh-Hans": "探宝获得 [1]",
+    "zh-Hant": "探寶獲得 [1]",
+    "en": "Treasure found: [1]",
+    "ja": "探宝で [1] を獲得"
+  },
+  "heroGrowth.god.resultPending": {
+    "zh-Hans": "神装操作结果待同步，重连后请查看神装状态",
+    "zh-Hant": "神裝操作結果待同步，重新連線後請查看神裝狀態",
+    "en": "Result pending. Check Divine Gear after reconnecting.",
+    "ja": "結果を同期待ちです。再接続後に神装を確認してください"
+  },
+  "heroGrowth.god.failed": {
+    "zh-Hans": "神装操作失败",
+    "zh-Hant": "神裝操作失敗",
+    "en": "Divine Gear operation failed",
+    "ja": "神装の操作に失敗しました"
+  },
+  "heroSummon.normalDescription": {
+    "zh-Hans": "随机召唤1–10名1~5星英雄",
+    "zh-Hant": "隨機召喚1–10名1～5星英雄",
+    "en": "Randomly summon 1–10 heroes of 1–5★",
+    "ja": "星 1～5 の英雄を 1～10 体ランダム召喚"
+  },
+  "heroSummon.friendDescription": {
+    "zh-Hans": "随机召唤1–10名2~5星英雄",
+    "zh-Hant": "隨機召喚1–10名2～5星英雄",
+    "en": "Randomly summon 1–10 heroes of 2–5★",
+    "ja": "星 2～5 の英雄を 1～10 体ランダム召喚"
+  },
+  "heroSummon.advancedDescription": {
+    "zh-Hans": "随机召唤1–10名3~5星英雄",
+    "zh-Hant": "隨機召喚1–10名3～5星英雄",
+    "en": "Randomly summon 1–10 heroes of 3–5★",
+    "ja": "星 3～5 の英雄を 1～10 体ランダム召喚"
+  },
+  "heroSummon.single": {
+    "zh-Hans": "召唤一次",
+    "zh-Hant": "召喚一次",
+    "en": "Summon ×1",
+    "ja": "1 回召喚"
+  },
+  "heroSummon.ten": {
+    "zh-Hans": "召唤十次",
+    "zh-Hant": "召喚十次",
+    "en": "Summon ×10",
+    "ja": "10 回召喚"
+  },
+  "heroSummon.freeNow": {
+    "zh-Hans": "本次免费",
+    "zh-Hant": "本次免費",
+    "en": "Free summon",
+    "ja": "今回無料"
+  },
+  "heroSummon.freeCountdown": {
+    "zh-Hans": "[1] 后免费",
+    "zh-Hant": "[1] 後免費",
+    "en": "Free in [1]",
+    "ja": "無料まで [1]"
+  },
+  "heroSummon.splitQuote": {
+    "zh-Hans": "[1]券+[2]钻",
+    "zh-Hant": "[1]券+[2]鑽",
+    "en": "[1] tkt + [2] gems",
+    "ja": "券 [1]＋ダイヤ [2]"
+  },
+  "heroSummon.discount": {
+    "zh-Hans": "[1]折",
+    "zh-Hant": "[1]折",
+    "en": "×[1]",
+    "ja": "[1]掛け"
+  },
+  "heroSummon.confirmMixed": {
+    "zh-Hans": "使用 [1] 张高级召唤券和 [2] 钻石？",
+    "zh-Hant": "使用 [1] 張高級召喚券和 [2] 鑽石？",
+    "en": "Use [1] Advanced Summon Tickets and [2] Diamonds?",
+    "ja": "高級召喚券 [1] 枚とダイヤ [2] 個を使いますか？"
+  },
+  "heroSummon.advancedTitle": {
+    "zh-Hans": "高级召唤",
+    "zh-Hant": "高級召喚",
+    "en": "Advanced Summon",
+    "ja": "高級召喚"
+  },
+  "heroSummon.pointsTitle": {
+    "zh-Hans": "积分召唤",
+    "zh-Hant": "積分召喚",
+    "en": "Point Summon",
+    "ja": "ポイント召喚"
+  },
+  "heroSummon.pointsMessage": {
+    "zh-Hans": "召唤积分 [1]/[2]。兑换一次可获得五星英雄。",
+    "zh-Hant": "召喚積分 [1]/[2]。每次兌換可獲得五星英雄。",
+    "en": "Summon Points [1]/[2]. Each exchange grants a 5★ hero.",
+    "ja": "召喚ポイント [1]/[2]。交換 1 回で星 5 の英雄を獲得します。"
+  },
+  "heroSummon.pointsMissing": {
+    "zh-Hans": "召唤积分不足",
+    "zh-Hant": "召喚積分不足",
+    "en": "Insufficient Summon Points",
+    "ja": "召喚ポイントが不足しています"
+  },
+  "heroSummon.rechargeRequired": {
+    "zh-Hans": "需达到累计充值门槛",
+    "zh-Hant": "需達到累計儲值門檻",
+    "en": "Reach the total top-up requirement",
+    "ja": "累計チャージ条件の達成が必要です"
+  },
+  "heroSummon.rates": {
+    "zh-Hans": "召唤概率",
+    "zh-Hant": "召喚機率",
+    "en": "Summon Rates",
+    "ja": "召喚確率"
+  },
+  "heroSummon.lineups": {
+    "zh-Hans": "阵容推荐",
+    "zh-Hant": "陣容推薦",
+    "en": "Recommended Formations",
+    "ja": "おすすめ編成"
+  },
+  "heroSummon.prayer": {
+    "zh-Hans": "召唤祈愿",
+    "zh-Hant": "召喚祈願",
+    "en": "Summon Wishes",
+    "ja": "召喚祈願"
+  },
+  "heroSummon.tab.normal": {
+    "zh-Hans": "基础",
+    "zh-Hant": "基礎",
+    "en": "Basic",
+    "ja": "基本"
+  },
+  "heroSummon.tab.friend": {
+    "zh-Hans": "友情",
+    "zh-Hant": "友情",
+    "en": "Friendship",
+    "ja": "友情"
+  },
+  "heroSummon.tab.advanced": {
+    "zh-Hans": "高级",
+    "zh-Hant": "高級",
+    "en": "Advanced",
+    "ja": "高級"
+  },
+  "heroSummon.tab.points": {
+    "zh-Hans": "积分",
+    "zh-Hant": "積分",
+    "en": "Points",
+    "ja": "ポイント"
+  },
+  "heroSummon.tab.prayer": {
+    "zh-Hans": "祈愿",
+    "zh-Hant": "祈願",
+    "en": "Wishes",
+    "ja": "祈願"
+  },
+  "heroSummon.prayerPoints": {
+    "zh-Hans": "祈愿点数  [1]/[2]",
+    "zh-Hant": "祈願點數  [1]/[2]",
+    "en": "Wish Points [1]/[2]",
+    "ja": "祈願ポイント [1]/[2]"
+  },
+  "heroSummon.prayerEarn": {
+    "zh-Hans": "高级召唤累积祈愿点数",
+    "zh-Hant": "高級召喚累積祈願點數",
+    "en": "Earn Wish Points from Advanced Summons",
+    "ja": "高級召喚で祈願ポイントを獲得します"
+  },
+  "heroSummon.prayerUnlock": {
+    "zh-Hans": "购买祈愿礼包后解锁，资格有效期 [1] 天",
+    "zh-Hant": "購買祈願禮包後解鎖，資格有效期 [1] 天",
+    "en": "Buy a Wish Pack to unlock access for [1] days",
+    "ja": "祈願パックを購入すると [1] 日間利用できます"
+  },
+  "heroSummon.prayerElements": {
+    "zh-Hans": "祈愿开放后可选择火、水、木元素",
+    "zh-Hant": "祈願開放後可選擇火、水、木元素",
+    "en": "Unlocked Wishes can target Fire, Water, or Nature",
+    "ja": "祈願の解放後は火・水・木の属性を選べます"
+  },
+  "heroSummon.prayerCurrent": {
+    "zh-Hans": "当前账号有祈愿资格",
+    "zh-Hant": "目前帳號有祈願資格",
+    "en": "Wishes are active on this account",
+    "ja": "このアカウントでは祈願を利用できます"
+  },
+  "heroSummon.prayerPayment": {
+    "zh-Hans": "本服支付尚未开放",
+    "zh-Hant": "本服付費尚未開放",
+    "en": "Payments are unavailable on this server",
+    "ja": "このサーバーでは決済が未開放です"
+  },
+  "heroSummon.firstNormal": {
+    "zh-Hans": "首次基础单抽固定获得",
+    "zh-Hant": "首次基礎單抽固定獲得",
+    "en": "Guaranteed on your first Basic Summon",
+    "ja": "初回の基本単発召喚で確定"
+  },
+  "heroSummon.firstAdvanced": {
+    "zh-Hans": "首次高级单抽固定获得",
+    "zh-Hant": "首次高級單抽固定獲得",
+    "en": "Guaranteed on your first Advanced Summon",
+    "ja": "初回の高級単発召喚で確定"
+  },
+  "heroSummon.secondAdvanced": {
+    "zh-Hans": "第二次高级单抽固定获得",
+    "zh-Hant": "第二次高級單抽固定獲得",
+    "en": "Guaranteed on your second Advanced Summon",
+    "ja": "2 回目の高級単発召喚で確定"
+  },
+  "heroSummon.baseRates": {
+    "zh-Hans": "下方为基础权重。高级召唤的保底按服务器累计次数生效。",
+    "zh-Hant": "下方為基礎權重。高級召喚的保底依伺服器累計次數生效。",
+    "en": "Base rates appear below. Advanced Summon guarantees follow your server-recorded summon count.",
+    "ja": "以下は基本確率です。高級召喚の確定条件はサーバー側の累計回数で判定されます。"
+  },
+  "heroSummon.rateTier": {
+    "zh-Hans": "[1] 星英雄  [2]",
+    "zh-Hant": "[1] 星英雄  [2]",
+    "en": "[1]★ heroes · [2]",
+    "ja": "星 [1] の英雄　[2]"
+  },
+  "heroSummon.firstTenGuarantee": {
+    "zh-Hans": "首次高级十连保底",
+    "zh-Hant": "首次高級十連保底",
+    "en": "First Advanced 10-pull guarantee",
+    "ja": "初回の高級 10 連召喚で確定"
+  },
+  "heroSummon.noFiveGuarantee": {
+    "zh-Hans": "连续 [1] 抽未获五星的保底",
+    "zh-Hant": "連續 [1] 抽未獲五星的保底",
+    "en": "Guaranteed after [1] pulls without a 5★ hero",
+    "ja": "星 5 が出ずに [1] 回召喚すると確定"
+  },
+  "heroSummon.totalGuarantee": {
+    "zh-Hans": "累计 [1] 抽的保底",
+    "zh-Hant": "累計 [1] 抽的保底",
+    "en": "Guaranteed at [1] total summons",
+    "ja": "累計 [1] 回の召喚で確定"
+  },
+  "heroSummon.flexSlot": {
+    "zh-Hans": "自由位",
+    "zh-Hant": "自由位",
+    "en": "Flexible slot",
+    "ja": "自由枠"
+  },
+  "heroSummon.unavailable": {
+    "zh-Hans": "—",
+    "zh-Hant": "—",
+    "en": "—",
+    "ja": "—"
+  },
+  "heroGrowth.equipment.noBetter": {
+    "zh-Hans": "没有可提升的装备",
+    "zh-Hant": "沒有可提升的裝備",
+    "en": "No better equipment available",
+    "ja": "強化できる装備がありません"
+  },
+  "heroGrowth.equipment.unchanged": {
+    "zh-Hans": "装备未发生变化",
+    "zh-Hant": "裝備未發生變更",
+    "en": "Equipment unchanged",
+    "ja": "装備は変更されませんでした"
+  },
+  "heroGrowth.equipment.failed": {
+    "zh-Hans": "装备操作失败",
+    "zh-Hant": "裝備操作失敗",
+    "en": "Equipment operation failed",
+    "ja": "装備の操作に失敗しました"
+  },
+  "heroGrowth.jewel.failed": {
+    "zh-Hans": "宝石操作失败",
+    "zh-Hant": "寶石操作失敗",
+    "en": "Gem operation failed",
+    "ja": "宝石の操作に失敗しました"
+  },
+  "heroGrowth.jewel.noCombine": {
+    "zh-Hans": "没有可合成的宝石",
+    "zh-Hant": "沒有可合成的寶石",
+    "en": "No gems available to combine",
+    "ja": "合成できる宝石がありません"
+  },
+  "heroGrowth.jewel.unchanged": {
+    "zh-Hans": "当前宝石无需调整",
+    "zh-Hant": "目前寶石無需調整",
+    "en": "No gem changes needed",
+    "ja": "宝石の変更は不要です"
+  },
+  "heroGrowth.jewel.combined": {
+    "zh-Hans": "合成获得 [1]",
+    "zh-Hant": "合成獲得 [1]",
+    "en": "Combined into [1]",
+    "ja": "合成で [1] を獲得"
+  },
+  "heroGrowth.jewel.equipped": {
+    "zh-Hans": "宝石已镶嵌",
+    "zh-Hant": "寶石已鑲嵌",
+    "en": "Gems socketed",
+    "ja": "宝石を装着しました"
+  },
+  "heroGrowth.jewel.removed": {
+    "zh-Hans": "宝石已卸下",
+    "zh-Hant": "寶石已卸下",
+    "en": "Gems removed",
+    "ja": "宝石を外しました"
+  },
+  "heroGrowth.leveling.pending": {
+    "zh-Hans": "升级条件待同步",
+    "zh-Hant": "升級條件待同步",
+    "en": "Level-up requirements are syncing",
+    "ja": "レベルアップ条件を同期待ちです"
+  },
+  "heroGrowth.leveling.resultPending": {
+    "zh-Hans": "升级结果待同步，恢复连接后请查看英雄等级",
+    "zh-Hant": "升級結果待同步，重新連線後請查看英雄等級",
+    "en": "Level-up result pending. Check the hero's level after reconnecting.",
+    "ja": "レベルアップの結果を同期待ちです。再接続後に英雄のレベルを確認してください"
+  },
+  "heroGrowth.leveling.failed": {
+    "zh-Hans": "英雄升级失败",
+    "zh-Hant": "英雄升級失敗",
+    "en": "Hero level-up failed",
+    "ja": "英雄のレベルアップに失敗しました"
+  },
+  "heroGrowth.stage.pending": {
+    "zh-Hans": "进阶条件待同步",
+    "zh-Hant": "進階條件待同步",
+    "en": "Advance requirements are syncing",
+    "ja": "昇格条件を同期待ちです"
+  },
+  "heroGrowth.stage.maximum": {
+    "zh-Hans": "已达最高强化阶级",
+    "zh-Hant": "已達最高強化階級",
+    "en": "Maximum enhancement rank reached",
+    "ja": "強化段階が上限に達しました"
+  },
+  "heroGrowth.stage.requirement": {
+    "zh-Hans": "未达到进阶要求",
+    "zh-Hant": "未達到進階要求",
+    "en": "Advance requirements are unmet",
+    "ja": "昇格条件を満たしていません"
+  },
+  "heroGrowth.stage.goldMissing": {
+    "zh-Hans": "金币不足",
+    "zh-Hant": "金幣不足",
+    "en": "Insufficient Gold",
+    "ja": "ゴールドが不足しています"
+  },
+  "heroGrowth.stage.stoneMissing": {
+    "zh-Hans": "英雄进阶石不足",
+    "zh-Hant": "英雄進階石不足",
+    "en": "Insufficient Hero Advance Stones",
+    "ja": "英雄昇格石が不足しています"
+  },
+  "heroGrowth.stage.resultPending": {
+    "zh-Hans": "进阶结果待同步，恢复连接后请查看英雄阶级",
+    "zh-Hant": "進階結果待同步，重新連線後請查看英雄階級",
+    "en": "Advance result pending. Check the hero's rank after reconnecting.",
+    "ja": "昇格の結果を同期待ちです。再接続後に英雄の段階を確認してください"
+  },
+  "heroGrowth.stage.failed": {
+    "zh-Hans": "英雄进阶失败",
+    "zh-Hant": "英雄進階失敗",
+    "en": "Hero advancement failed",
+    "ja": "英雄の昇格に失敗しました"
+  },
+  "heroGrowth.star.upgraded": {
+    "zh-Hans": "英雄已升至 [1] 星",
+    "zh-Hant": "英雄已升至 [1] 星",
+    "en": "Hero upgraded to [1]★",
+    "ja": "英雄が星 [1] になりました"
+  },
+  "heroGrowth.star.resultPending": {
+    "zh-Hans": "升星结果待同步，恢复连接后请查看英雄信息",
+    "zh-Hant": "升星結果待同步，重新連線後請查看英雄資訊",
+    "en": "Star-up result pending. Check the hero after reconnecting.",
+    "ja": "星アップの結果を同期待ちです。再接続後に英雄情報を確認してください"
+  },
+  "heroGrowth.star.failed": {
+    "zh-Hans": "英雄升星失败",
+    "zh-Hant": "英雄升星失敗",
+    "en": "Hero star-up failed",
+    "ja": "英雄の星アップに失敗しました"
+  },
+  "heroGrowth.star.anyElement": {
+    "zh-Hans": "任意系英雄",
+    "zh-Hant": "任意系英雄",
+    "en": "Hero of any element",
+    "ja": "任意属性の英雄"
+  },
+  "heroGrowth.star.fireElement": {
+    "zh-Hans": "火系英雄",
+    "zh-Hant": "火系英雄",
+    "en": "Fire hero",
+    "ja": "火属性の英雄"
+  },
+  "heroGrowth.star.waterElement": {
+    "zh-Hans": "水系英雄",
+    "zh-Hant": "水系英雄",
+    "en": "Water hero",
+    "ja": "水属性の英雄"
+  },
+  "heroGrowth.star.woodElement": {
+    "zh-Hans": "木系英雄",
+    "zh-Hant": "木系英雄",
+    "en": "Nature hero",
+    "ja": "木属性の英雄"
+  },
+  "heroGrowth.star.lightElement": {
+    "zh-Hans": "光系英雄",
+    "zh-Hant": "光系英雄",
+    "en": "Light hero",
+    "ja": "光属性の英雄"
+  },
+  "heroGrowth.star.darkElement": {
+    "zh-Hans": "暗系英雄",
+    "zh-Hant": "暗系英雄",
+    "en": "Dark hero",
+    "ja": "闇属性の英雄"
+  },
+  "heroGrowth.star.sameElement": {
+    "zh-Hans": "同系英雄",
+    "zh-Hant": "同系英雄",
+    "en": "Same-element hero",
+    "ja": "同属性の英雄"
+  },
+  "heroGrowth.star.sameHero": {
+    "zh-Hans": "同名英雄",
+    "zh-Hant": "同名英雄",
+    "en": "Matching hero",
+    "ja": "同名の英雄"
+  },
+  "heroGrowth.star.material": {
+    "zh-Hans": "[1]星[2] ×[3]",
+    "zh-Hant": "[1]星[2] ×[3]",
+    "en": "[1]★ [2] ×[3]",
+    "ja": "星 [1] [2] ×[3]"
+  },
+  "heroGrowth.star.replacement": {
+    "zh-Hans": "[1]（可用[2]替代）",
+    "zh-Hant": "[1]（可用[2]替代）",
+    "en": "[1] (can use [2] instead)",
+    "ja": "[1]（[2]で代用可）"
+  },
+  "heroGrowth.god.roleGate": {
+    "zh-Hans": "角色达到 [1] 级解锁",
+    "zh-Hant": "角色達到 [1] 級解鎖",
+    "en": "Unlocks at character level [1]",
+    "ja": "キャラクターレベル [1] で解放"
+  },
+  "heroGrowth.god.worldGate": {
+    "zh-Hans": "世界等级达到 [1] 解锁",
+    "zh-Hant": "世界等級達到 [1] 解鎖",
+    "en": "Unlocks at world level [1]",
+    "ja": "世界レベル [1] で解放"
+  },
+  "heroGrowth.god.starGate": {
+    "zh-Hans": "英雄达到 [1] 星可穿戴",
+    "zh-Hant": "英雄達到 [1] 星可穿戴",
+    "en": "Heroes can equip this at [1]★",
+    "ja": "英雄が星 [1] で装備可能"
+  },
+  "hero.detail.listDialogue.3603": {
+    "zh-Hans": "<font color='#ef6b00'>每日礼包</font>除了海量资源，更有英雄之证，可以在<font color='#ef6b00'>英雄商店</font>兑换你梦寐以求的<font color='#ef6b00'>极品英雄</font>",
+    "zh-Hant": "<font color='#ef6b00'>每日禮包</font>除了海量資源，更有英雄之證，可以在<font color='#ef6b00'>英雄商店</font>兌換你夢寐以求的<font color='#ef6b00'>極品英雄</font>",
+    "en": "<font color='#ef6b00'>Daily Giftpack</font> contains a lot of resources including Proof of Hero; Players can use it in Hero Shop to redeem <font color='#ef6b00'>Fine Hero</font>",
+    "ja": "<font color='#ef6b00'>毎日ギフト</font>超大量の資源以外、ヒーローの証もあります。<font color='#ef6b00'>ヒーローショップ</font>で欲しがる<font color='#ef6b00'>上品ヒーロー</font>が交換できます"
   }
 }

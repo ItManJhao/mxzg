@@ -2,6 +2,7 @@
  * 彩虹圣殿协议入口。通过认证通道请求同服状态、独立阵容与战报，
  * 将匹配回执交唯一模型，断线按原请求编号补读且不重复挑战。
  */
+import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import { RequestIdUtils } from "../../kernel/core/RequestIdUtils";
 import { BaseController } from "../../kernel/framework/BaseController";
 import { SerialRequestGate } from "../../kernel/framework/SerialRequestGate";
@@ -232,7 +233,7 @@ export class RainbowController extends BaseController {
             }
         }
         if (this.visible) {
-            GlobalUI.instance.toast(error instanceof Error ? error.message : "彩虹圣殿请求失败");
+            GlobalUI.instance.toast(error instanceof Error ? error.message : GlobalI18n.instance.t("rainbow.requestFailed"));
         }
     }
 
@@ -246,7 +247,7 @@ export class RainbowController extends BaseController {
             return;
         }
         if (this.visible) {
-            GlobalUI.instance.toast(error instanceof Error ? error.message : "彩虹圣殿记录读取失败");
+            GlobalUI.instance.toast(error instanceof Error ? error.message : GlobalI18n.instance.t("rainbow.historyFailed"));
         }
     }
 }

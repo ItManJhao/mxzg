@@ -135,97 +135,6 @@
       "scope": "393×852 预览实操升为副会长、降为成员，核对列表职位更新和反馈。",
       "inspector": "Creator 浏览器独立服，验收限上述操作与尺寸。"
     },
-    "client/assets/bundles/module/hero/prefabs/FirstSummonView.prefab": {
-      "sha256": "e5b072de61972569fe9c6d050198e54f2b4fa62b8a4340121a83c3be9e026313",
-      "date": "2026-11-23",
-      "status": "结构检查通过但视觉待验收",
-      "scope": "共用红点预制体，专用位置由原尺寸和偏移的布局锚点承载。",
-      "inspector": "未操作Creator Inspector"
-    },
-    "client/assets/bundles/module/hero/prefabs/FormationHeroCellView.prefab": {
-      "sha256": "21223f7b888767925f10ead8a958f48b60b5fe9b50506c856c8a5e5f104ff879",
-      "date": "2026-11-24",
-      "status": "实际预览通过",
-      "scope": "在 393×852 Creator 独立会话检查四列名单中品质框、无元素角标、等级、金星、紫星、高星翼徽及草稿上阵的压暗绿勾。",
-      "inspector": "仅限布阵窗口本机浏览器预览，未签收真机和 Inspector。"
-    },
-    "client/assets/bundles/module/hero/prefabs/FormationView.prefab": {
-      "sha256": "f8703aa5ea0b70723aa9b8d83cbb1463533078d059e787e60ee02bcdd384e062",
-      "date": "2026-11-30",
-      "status": "实际预览通过",
-      "scope": "393×852 Creator 隔离服核对公会战空槽加号、选择后显示妮可头像、实际保存及重开恢复。",
-      "inspector": "Creator 网页预览，验收限上述尺寸和操作。"
-    },
-    "client/assets/bundles/module/hero/prefabs/HeroAttributeRow.prefab": {
-      "sha256": "e70f1740881c32df1ef28d83dea85e3ab15bb115bacda8532ee9b7b47b45fa59",
-      "date": "2026-11-19",
-      "status": "实际预览通过",
-      "scope": "随英雄属性明细复验攻击、生命、防御、速度官方资源图标及数值。",
-      "inspector": "Creator 浏览器和绑定检查，验收范围限本机独立测试服。"
-    },
-    "client/assets/bundles/module/hero/prefabs/HeroAttributesView.prefab": {
-      "sha256": "a15a853440405b596504999e370a1b8324dce09658b63cf36ad57b1780318dff",
-      "date": "2026-11-19",
-      "status": "实际预览通过",
-      "scope": "Creator 竖屏实测打开并关闭，列表显示当前服务器的四项已同步数值，攻击与详情一致。",
-      "inspector": "Creator 浏览器和绑定检查，验收范围限本机独立测试服。"
-    },
-    "client/assets/bundles/module/hero/prefabs/HeroCreationCellView.prefab": {
-      "sha256": "40032b2254c95fde0aebdd34b5342453c875396f190513fb6c6f4a0e495a79a7",
-      "date": "2026-11-23",
-      "status": "结构检查通过但视觉待验收",
-      "scope": "共用红点预制体，专用位置由原尺寸和偏移的布局锚点承载。",
-      "inspector": "未操作Creator Inspector"
-    },
-    "client/assets/bundles/module/hero/prefabs/HeroEquipmentPickerRow.prefab": {
-      "sha256": "4003f2e922d79462e783bae578afad4aca103d1c49a19f011c507ad7af4649ea",
-      "date": "2026-11-19",
-      "status": "实际预览通过",
-      "scope": "随装备选择实际显示黄铜之刺、银制利剑的图标、星级、评分、属性和穿戴按钮。",
-      "inspector": "Creator 浏览器和绑定检查，验收范围限本机独立测试服。"
-    },
-    "client/assets/bundles/module/hero/prefabs/HeroEquipmentPickerView.prefab": {
-      "sha256": "5fc6cfa26d41962dee2d52f70fc4ad37dc8d7955f076507409496cd6b07c9750",
-      "date": "2026-11-19",
-      "status": "实际预览通过",
-      "scope": "Creator 竖屏实测两个同部位武器降序且可穿，已穿行独立高亮、重复模板隐藏、替换后自动返回英雄。",
-      "inspector": "Creator 浏览器和绑定检查，验收范围限本机独立测试服。"
-    },
-    "client/assets/bundles/module/hero/prefabs/HeroIconCellView.prefab": {
-      "sha256": "6522a9b7743e11382a1d6bdc9d4c29bc88e77b8b4ff38f8e2181e8cfd5a02311",
-      "date": "2026-11-25",
-      "status": "依赖所属页面检查的组合资源",
-      "scope": "脚本和组合结构通过。新版图鉴翼徽尺寸和间距待最终预览。",
-      "inspector": "保留前一版名册实际预览记录。"
-    },
-    "client/assets/bundles/module/hero/prefabs/HeroInfoView.prefab": {
-      "sha256": "a84828ff3f5a81e350dfff03e3a3941482efdedd65192069d23f03027151e57b",
-      "date": "2026-11-25",
-      "status": "结构检查通过但视觉待验收",
-      "scope": "Creator 已导入该指纹。结构、脚本字段、资源引用、英雄详情与装备专项通过，最新布局和翻页按钮待实画复验。",
-      "inspector": "保留此版本的 Creator 序列化数据，上一版实际预览证据见 supersededEntries。"
-    },
-    "client/assets/bundles/module/hero/prefabs/HeroSkillView.prefab": {
-      "sha256": "f69af1436e0ba75da28c8a4dddcc671e3775236c50c279068ebb91866ceceacd",
-      "date": "2026-11-11",
-      "status": "结构检查通过但视觉待验收",
-      "scope": "本批共享模态、Widget布局或完整英雄页面重构，已校验绑定与原资源UUID；正在Creator本机复验，不沿用旧视觉签收。",
-      "inspector": "未操作Creator Inspector"
-    },
-    "client/assets/bundles/module/hero/prefabs/SummonInfoRow.prefab": {
-      "sha256": "78b8a246c46272c0603fe454d914e2b72a4cb0e6a3092f072d3cc4327ecb47a8",
-      "date": "2026-11-19",
-      "status": "实际预览通过",
-      "scope": "随召唤公示复验当前数值、中文正文和头像均可见，切换页签后列表重新定位。",
-      "inspector": "Creator 浏览器和绑定检查，验收范围限本机独立测试服。"
-    },
-    "client/assets/bundles/module/hero/prefabs/SummonInfoView.prefab": {
-      "sha256": "2f3e4c559e23f6c39c224cb6d5f5d75236a3ab1e2ab628f0451dc4f39da3418b",
-      "date": "2026-11-19",
-      "status": "实际预览通过",
-      "scope": "Creator 本机竖屏实测高级与基础公示、推荐阵容、祈愿条件及关闭返回。验收限召唤说明入口及现有五类公示页签结构。",
-      "inspector": "Creator 浏览器和绑定检查，验收范围限本机独立测试服。"
-    },
     "client/assets/bundles/module/home/prefabs/HomeView.prefab": {
       "sha256": "a519a0b81a21c0ccdd0c7a0f0a2366dacef2316f34326726abcc24f9d4be978f",
       "date": "2026-11-14",
@@ -239,34 +148,6 @@
       "status": "实际预览通过",
       "scope": "Creator 隔离会话核对五类首关及滚动到各类第 9 关，确认关卡牌匾、配置材料、先后锁定和通关后的扫荡按钮。",
       "inspector": "未操作 Creator Inspector。"
-    },
-    "client/assets/bundles/module/quest/prefabs/QuestView.prefab": {
-      "sha256": "3d1f721b0601d47ffb187c7dc91c39eb4ff2bb728655b70e841429e3ba67a138",
-      "date": "2026-11-25",
-      "status": "实际预览通过",
-      "scope": "核对每日与成就两页、真实进度、五档图标与红点，实领登录、召唤、捐献日常及 20 点活跃奖励。",
-      "inspector": "本机 Creator 393×852 竖屏与隔离 WebSocket 服务。"
-    },
-    "client/assets/bundles/module/ranking/prefabs/RankingView.prefab": {
-      "sha256": "b586f489faa65f9718ade1090adba8c8643b28441bde5e773c0dbf1998776a84",
-      "date": "2026-11-25",
-      "status": "实际预览通过",
-      "scope": "实际点击主城入口，核对本服三榜和跨服两榜、39 级跨服准入、点赞状态及 30000 金币到账。",
-      "inspector": "本机 Creator 393×852 竖屏与隔离 WebSocket 服务。"
-    },
-    "client/assets/bundles/module/ranking/prefabs/RankingDetailView.prefab": {
-      "sha256": "06f86b18ebe82e18fcdc849382e4d97da469edbdec843dfefeab272733e02da2",
-      "date": "2026-11-25",
-      "status": "实际预览通过",
-      "scope": "由本服剧情进度卡进入详情，核对前三、进度分和本人第 2 名，退回后切换跨服。",
-      "inspector": "本机 Creator 393×852 竖屏与隔离 WebSocket 服务。"
-    },
-    "client/assets/bundles/module/quest/prefabs/QuestCompletionView.prefab": {
-      "sha256": "97cbb910861e8b09f34d245f5bd8ed97d74a2e139ead3cadae16241887b96826",
-      "date": "2026-11-25",
-      "status": "实际预览通过",
-      "scope": "通过真实建会达成加入公会成就。顶部横幅显示成就名称，比实际发奖弹窗更上一层，点按可切到成就页。",
-      "inspector": "本机 Creator 393×852 竖屏与隔离 WebSocket 服务。"
     },
     "client/assets/bundles/module/guild/prefabs/GuildView.prefab": {
       "sha256": "af14d002533e36a676c616578c0904e153fbbd892fe016d1c119c484d38eb5ed",
@@ -1968,6 +1849,210 @@
         "status": "实际预览通过",
         "scope": "任务条件保留原配置的绿色高亮，奖励图和数值在左、领取按钮及公共红点在右。",
         "inspector": "Creator 393×852 独立浏览器检查 VIP0 两列四卡、四个领取红点、20 钻奖励文字和真实领取后的进度。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/hero/prefabs/FirstSummonView.prefab",
+      "supersededOn": "2026-12-03",
+      "reason": "Batch 3 更新公共控件、语种绑定或布局，保留原人工签收，当前版本待 Creator 复验。",
+      "record": {
+        "sha256": "e5b072de61972569fe9c6d050198e54f2b4fa62b8a4340121a83c3be9e026313",
+        "date": "2026-11-23",
+        "status": "结构检查通过但视觉待验收",
+        "scope": "共用红点预制体，专用位置由原尺寸和偏移的布局锚点承载。",
+        "inspector": "未操作Creator Inspector"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/hero/prefabs/FormationHeroCellView.prefab",
+      "supersededOn": "2026-12-03",
+      "reason": "Batch 3 更新公共控件、语种绑定或布局，保留原人工签收，当前版本待 Creator 复验。",
+      "record": {
+        "sha256": "21223f7b888767925f10ead8a958f48b60b5fe9b50506c856c8a5e5f104ff879",
+        "date": "2026-11-24",
+        "status": "实际预览通过",
+        "scope": "在 393×852 Creator 独立会话检查四列名单中品质框、无元素角标、等级、金星、紫星、高星翼徽及草稿上阵的压暗绿勾。",
+        "inspector": "仅限布阵窗口本机浏览器预览，未签收真机和 Inspector。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/hero/prefabs/FormationView.prefab",
+      "supersededOn": "2026-12-03",
+      "reason": "Batch 3 更新公共控件、语种绑定或布局，保留原人工签收，当前版本待 Creator 复验。",
+      "record": {
+        "sha256": "f8703aa5ea0b70723aa9b8d83cbb1463533078d059e787e60ee02bcdd384e062",
+        "date": "2026-11-30",
+        "status": "实际预览通过",
+        "scope": "393×852 Creator 隔离服核对公会战空槽加号、选择后显示妮可头像、实际保存及重开恢复。",
+        "inspector": "Creator 网页预览，验收限上述尺寸和操作。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/hero/prefabs/HeroAttributeRow.prefab",
+      "supersededOn": "2026-12-03",
+      "reason": "Batch 3 更新公共控件、语种绑定或布局，保留原人工签收，当前版本待 Creator 复验。",
+      "record": {
+        "sha256": "e70f1740881c32df1ef28d83dea85e3ab15bb115bacda8532ee9b7b47b45fa59",
+        "date": "2026-11-19",
+        "status": "实际预览通过",
+        "scope": "随英雄属性明细复验攻击、生命、防御、速度官方资源图标及数值。",
+        "inspector": "Creator 浏览器和绑定检查，验收范围限本机独立测试服。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/hero/prefabs/HeroAttributesView.prefab",
+      "supersededOn": "2026-12-03",
+      "reason": "Batch 3 更新公共控件、语种绑定或布局，保留原人工签收，当前版本待 Creator 复验。",
+      "record": {
+        "sha256": "a15a853440405b596504999e370a1b8324dce09658b63cf36ad57b1780318dff",
+        "date": "2026-11-19",
+        "status": "实际预览通过",
+        "scope": "Creator 竖屏实测打开并关闭，列表显示当前服务器的四项已同步数值，攻击与详情一致。",
+        "inspector": "Creator 浏览器和绑定检查，验收范围限本机独立测试服。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/hero/prefabs/HeroCreationCellView.prefab",
+      "supersededOn": "2026-12-03",
+      "reason": "Batch 3 更新公共控件、语种绑定或布局，保留原人工签收，当前版本待 Creator 复验。",
+      "record": {
+        "sha256": "40032b2254c95fde0aebdd34b5342453c875396f190513fb6c6f4a0e495a79a7",
+        "date": "2026-11-23",
+        "status": "结构检查通过但视觉待验收",
+        "scope": "共用红点预制体，专用位置由原尺寸和偏移的布局锚点承载。",
+        "inspector": "未操作Creator Inspector"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/hero/prefabs/HeroEquipmentPickerRow.prefab",
+      "supersededOn": "2026-12-03",
+      "reason": "Batch 3 更新公共控件、语种绑定或布局，保留原人工签收，当前版本待 Creator 复验。",
+      "record": {
+        "sha256": "4003f2e922d79462e783bae578afad4aca103d1c49a19f011c507ad7af4649ea",
+        "date": "2026-11-19",
+        "status": "实际预览通过",
+        "scope": "随装备选择实际显示黄铜之刺、银制利剑的图标、星级、评分、属性和穿戴按钮。",
+        "inspector": "Creator 浏览器和绑定检查，验收范围限本机独立测试服。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/hero/prefabs/HeroEquipmentPickerView.prefab",
+      "supersededOn": "2026-12-03",
+      "reason": "Batch 3 更新公共控件、语种绑定或布局，保留原人工签收，当前版本待 Creator 复验。",
+      "record": {
+        "sha256": "5fc6cfa26d41962dee2d52f70fc4ad37dc8d7955f076507409496cd6b07c9750",
+        "date": "2026-11-19",
+        "status": "实际预览通过",
+        "scope": "Creator 竖屏实测两个同部位武器降序且可穿，已穿行独立高亮、重复模板隐藏、替换后自动返回英雄。",
+        "inspector": "Creator 浏览器和绑定检查，验收范围限本机独立测试服。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/hero/prefabs/HeroIconCellView.prefab",
+      "supersededOn": "2026-12-03",
+      "reason": "Batch 3 更新公共控件、语种绑定或布局，保留原人工签收，当前版本待 Creator 复验。",
+      "record": {
+        "sha256": "6522a9b7743e11382a1d6bdc9d4c29bc88e77b8b4ff38f8e2181e8cfd5a02311",
+        "date": "2026-11-25",
+        "status": "依赖所属页面检查的组合资源",
+        "scope": "脚本和组合结构通过。新版图鉴翼徽尺寸和间距待最终预览。",
+        "inspector": "保留前一版名册实际预览记录。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/hero/prefabs/HeroInfoView.prefab",
+      "supersededOn": "2026-12-03",
+      "reason": "Batch 3 更新公共控件、语种绑定或布局，保留原人工签收，当前版本待 Creator 复验。",
+      "record": {
+        "sha256": "a84828ff3f5a81e350dfff03e3a3941482efdedd65192069d23f03027151e57b",
+        "date": "2026-11-25",
+        "status": "结构检查通过但视觉待验收",
+        "scope": "Creator 已导入该指纹。结构、脚本字段、资源引用、英雄详情与装备专项通过，最新布局和翻页按钮待实画复验。",
+        "inspector": "保留此版本的 Creator 序列化数据，上一版实际预览证据见 supersededEntries。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/hero/prefabs/HeroSkillView.prefab",
+      "supersededOn": "2026-12-03",
+      "reason": "Batch 3 更新公共控件、语种绑定或布局，保留原人工签收，当前版本待 Creator 复验。",
+      "record": {
+        "sha256": "f69af1436e0ba75da28c8a4dddcc671e3775236c50c279068ebb91866ceceacd",
+        "date": "2026-11-11",
+        "status": "结构检查通过但视觉待验收",
+        "scope": "本批共享模态、Widget布局或完整英雄页面重构，已校验绑定与原资源UUID；正在Creator本机复验，不沿用旧视觉签收。",
+        "inspector": "未操作Creator Inspector"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/hero/prefabs/SummonInfoRow.prefab",
+      "supersededOn": "2026-12-03",
+      "reason": "Batch 3 更新公共控件、语种绑定或布局，保留原人工签收，当前版本待 Creator 复验。",
+      "record": {
+        "sha256": "78b8a246c46272c0603fe454d914e2b72a4cb0e6a3092f072d3cc4327ecb47a8",
+        "date": "2026-11-19",
+        "status": "实际预览通过",
+        "scope": "随召唤公示复验当前数值、中文正文和头像均可见，切换页签后列表重新定位。",
+        "inspector": "Creator 浏览器和绑定检查，验收范围限本机独立测试服。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/hero/prefabs/SummonInfoView.prefab",
+      "supersededOn": "2026-12-03",
+      "reason": "Batch 3 更新公共控件、语种绑定或布局，保留原人工签收，当前版本待 Creator 复验。",
+      "record": {
+        "sha256": "2f3e4c559e23f6c39c224cb6d5f5d75236a3ab1e2ab628f0451dc4f39da3418b",
+        "date": "2026-11-19",
+        "status": "实际预览通过",
+        "scope": "Creator 本机竖屏实测高级与基础公示、推荐阵容、祈愿条件及关闭返回。验收限召唤说明入口及现有五类公示页签结构。",
+        "inspector": "Creator 浏览器和绑定检查，验收范围限本机独立测试服。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/quest/prefabs/QuestCompletionView.prefab",
+      "supersededOn": "2026-12-03",
+      "reason": "Batch 3 更新公共控件、语种绑定或布局，保留原人工签收，当前版本待 Creator 复验。",
+      "record": {
+        "sha256": "97cbb910861e8b09f34d245f5bd8ed97d74a2e139ead3cadae16241887b96826",
+        "date": "2026-11-25",
+        "status": "实际预览通过",
+        "scope": "通过真实建会达成加入公会成就。顶部横幅显示成就名称，比实际发奖弹窗更上一层，点按可切到成就页。",
+        "inspector": "本机 Creator 393×852 竖屏与隔离 WebSocket 服务。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/quest/prefabs/QuestView.prefab",
+      "supersededOn": "2026-12-03",
+      "reason": "Batch 3 更新公共控件、语种绑定或布局，保留原人工签收，当前版本待 Creator 复验。",
+      "record": {
+        "sha256": "3d1f721b0601d47ffb187c7dc91c39eb4ff2bb728655b70e841429e3ba67a138",
+        "date": "2026-11-25",
+        "status": "实际预览通过",
+        "scope": "核对每日与成就两页、真实进度、五档图标与红点，实领登录、召唤、捐献日常及 20 点活跃奖励。",
+        "inspector": "本机 Creator 393×852 竖屏与隔离 WebSocket 服务。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/ranking/prefabs/RankingDetailView.prefab",
+      "supersededOn": "2026-12-03",
+      "reason": "Batch 3 更新公共控件、语种绑定或布局，保留原人工签收，当前版本待 Creator 复验。",
+      "record": {
+        "sha256": "06f86b18ebe82e18fcdc849382e4d97da469edbdec843dfefeab272733e02da2",
+        "date": "2026-11-25",
+        "status": "实际预览通过",
+        "scope": "由本服剧情进度卡进入详情，核对前三、进度分和本人第 2 名，退回后切换跨服。",
+        "inspector": "本机 Creator 393×852 竖屏与隔离 WebSocket 服务。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/ranking/prefabs/RankingView.prefab",
+      "supersededOn": "2026-12-03",
+      "reason": "Batch 3 更新公共控件、语种绑定或布局，保留原人工签收，当前版本待 Creator 复验。",
+      "record": {
+        "sha256": "b586f489faa65f9718ade1090adba8c8643b28441bde5e773c0dbf1998776a84",
+        "date": "2026-11-25",
+        "status": "实际预览通过",
+        "scope": "实际点击主城入口，核对本服三榜和跨服两榜、39 级跨服准入、点赞状态及 30000 金币到账。",
+        "inspector": "本机 Creator 393×852 竖屏与隔离 WebSocket 服务。"
       }
     }
   ]

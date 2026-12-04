@@ -2,6 +2,7 @@
  * 英雄图鉴与进化图鉴的只读预览。布局、导航按钮和技能挂点由 Prefab 提供；
  * 属性从旧配置计算，素材加载和前后翻页不读取或改变已拥有英雄的实例。
  */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { ISpineActor } from "../../battle/data/BattleViewData";
 import type {
     HeroIllustrationBranchData,
@@ -16,6 +17,7 @@ import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
 import { GlobalLog } from "../../../kernel/core/GlobalLog";
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import { ResourceAssetsUtils, type IAssetScope } from "../../../kernel/framework/assets/ResourceAssetsUtils";
+import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
@@ -79,9 +81,7 @@ export class HeroIllustrationView extends BaseView<HeroIllustrationArgs> {
     /** 对应技能的等级角标，未解锁时隐藏。 */
     @property([Label]) private skillLevels: Label[] = [];
     /** 普通四技能区与进化技能对比区一次只显示其一。 */
-    @property(Node) private skillRow: Node | null = null;
-    /** 进化技能对比区，显示转化箭头和前后技能。 */
-    @property(Node) private evolutionSkillRow: Node | null = null;
+    @property(UIStateSwitch) private skillState: UIStateSwitch | null = null;
     /** 进化前、后的两个技能详情入口。 */
     @property([Button]) private evolutionSkills: Button[] = [];
     /** 进化前后的技能名称。 */
@@ -125,7 +125,7 @@ export class HeroIllustrationView extends BaseView<HeroIllustrationArgs> {
             || !this.nameLabel || !this.elementIcon || !this.starBadge || !this.starNumber
             || !this.profession || !this.professionIcon || !this.level || this.attributes.length !== 4
             || this.skills.length !== 4 || this.skillNames.length !== 4 || this.skillLevels.length !== 4
-            || !this.skillRow || !this.evolutionSkillRow || this.evolutionSkills.length !== 2
+            || !this.skillState || this.evolutionSkills.length !== 2
             || this.evolutionSkillNames.length !== 2 || !this.evolutionDescription || !this.portrait
             || !this.portraitFallback || !this.evolutionStage || this.evolutionModels.length !== 2
             || this.branchButtons.length !== 2 || this.branchSeats.length !== 2 || this.branchSeatFrames.length !== 2
@@ -147,9 +147,11 @@ export class HeroIllustrationView extends BaseView<HeroIllustrationArgs> {
             if (index !== this.branch) {
                 this.branch = index;
                 this.refresh(false);
+                this.actors[this.branch]?.play("attack");
             }
         }));
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => ViewportLayoutUtils.fitVisibleRoot(this.node)));
+        this.ownListener(GlobalI18n.instance.subscribe(() => this.refresh(false)));
         this.refresh();
     }
 
@@ -177,10 +179,10 @@ export class HeroIllustrationView extends BaseView<HeroIllustrationArgs> {
         const revision = ++this.paintRevision;
         const current = () => this.isValid && this.paintRevision === revision;
         this.preview = HeroIllustrationUtils.preview(entry, branch);
-        this.nameLabel!.string = entry.name;
-        this.level!.string = `等级：${entry.level}/${entry.level}`;
+        this.nameLabel!.string = ProjectConfigStore.instance.getConfig(GlobalConfig.Language, entry.templateId)?.value || entry.name;
+        this.level!.string = GlobalI18n.instance.t("hero.detail.level", entry.level + "/" + entry.level);
         const profession = ProjectConfigStore.instance.getConfig(GlobalConfig.Language, 111000 + entry.occupation)?.value;
-        this.profession!.string = profession ? `职业：${profession}` : "";
+        this.profession!.string = profession ? GlobalI18n.instance.t("hero.detail.profession", profession) : "";
         this.professionIcon!.active = !!profession;
         GlobalRes.setSprite(this.professionIcon, profession ? GameAssetPathUtils.ui("hero", `hero-info_icon-occup-${entry.occupation}`) : null, current);
         GlobalRes.setSprite(this.elementIcon, GameAssetPathUtils.ui("hero", `hero-icon_elem-${entry.elem}`), current);
@@ -193,9 +195,7 @@ export class HeroIllustrationView extends BaseView<HeroIllustrationArgs> {
         this.nextButton!.node.active = this.index + 1 < this.args!.entries.length;
         this.paintSkills(entry, branch, current);
         if (reloadArt) {
-            this.paintArt(entry, current);
-        } else {
-            this.actors[this.branch]?.play("attack");
+            this.paintArt(entry);
         }
     }
 
@@ -216,8 +216,7 @@ export class HeroIllustrationView extends BaseView<HeroIllustrationArgs> {
 
     /** 普通技能展示四槽，进化条目展示旧技能到新技能及分支说明。 */
     private paintSkills(entry: HeroIllustrationEntry, branch: HeroIllustrationBranchData | undefined, current: () => boolean): void {
-        this.skillRow!.active = !this.args!.evolution;
-        this.evolutionSkillRow!.active = !!this.args!.evolution;
+        this.skillState!.setState(this.args!.evolution ? "evolution" : "normal");
         this.skills.forEach((button, index) => {
             const skill = this.preview?.skills[index];
             this.paintSkill(button, this.skillNames[index], skill, current);
@@ -260,7 +259,7 @@ export class HeroIllustrationView extends BaseView<HeroIllustrationArgs> {
     }
 
     /** 进化同时展示两条分支的形态，普通图鉴优先显示该星级的全身图。 */
-    private paintArt(entry: HeroIllustrationEntry, current: () => boolean): void {
+    private paintArt(entry: HeroIllustrationEntry): void {
         this.clearArt();
         const evolution = this.args!.evolution;
         this.evolutionStage!.active = !!evolution;
@@ -276,7 +275,7 @@ export class HeroIllustrationView extends BaseView<HeroIllustrationArgs> {
         const scope = ResourceAssetsUtils.createAssetScope();
         this.portraitScope = scope;
         void scope.load(ResourceAssetsUtils.sprite(art.path)).then(frame => {
-            if (!current() || this.portraitScope !== scope) {
+            if (!this.isValid || this.portraitScope !== scope) {
                 return;
             }
             const sprite = this.portrait!;
@@ -290,7 +289,7 @@ export class HeroIllustrationView extends BaseView<HeroIllustrationArgs> {
             sprite.node.setScale(scale, scale, 1);
             sprite.node.active = true;
         }, error => {
-            if (current() && this.portraitScope === scope) {
+            if (this.isValid && this.portraitScope === scope) {
                 scope.dispose();
                 this.portraitScope = null;
                 GlobalLog.shared.warnOnce("MODULE", "HeroIllustrationView", "PORTRAIT:" + art.path, String(error));

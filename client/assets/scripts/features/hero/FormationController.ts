@@ -1,4 +1,5 @@
 /** 阵容协议入口：保存等待权威快照；草稿战力仅处理当前预览回包，不写资产。 */
+import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import type { FormationSaveState } from "./data/HeroModelData";
 import { BaseController } from "../../kernel/framework/BaseController";
 import { GlobalEvent } from "../../kernel/framework/GlobalEvent";
@@ -105,7 +106,7 @@ export class FormationController extends BaseController {
         const { busy, savedVersion } = this.model.snapshot;
         const current = this.heroes.snapshot.mainFormation;
         if (busy && savedVersion !== null && current && current.version >= savedVersion) {
-            GlobalUI.instance.toast("阵容已保存");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("formation.saved"));
             this.update({ busy: false, savedVersion });
             return true;
         }
@@ -137,13 +138,13 @@ export class FormationController extends BaseController {
             }, error => {
                 this.update({ busy: false, savedVersion: null });
                 if (error instanceof SocketFailure && error.interrupted) {
-                    GlobalUI.instance.toast("保存结果待同步，恢复连接后请查看阵容");
+                    GlobalUI.instance.toast(GlobalI18n.instance.t("formation.saveInterrupted"));
                 } else if (error instanceof SocketFailure && error.code === "FORMATION_CHANGED") {
-                    GlobalUI.instance.toast("阵容版本已变化，请按最新阵容重新选择");
+                    GlobalUI.instance.toast(GlobalI18n.instance.t("formation.saveChanged"));
                 } else if (error instanceof SocketFailure && error.code.startsWith("FORMATION_")) {
-                    GlobalUI.instance.toast("服务器拒绝保存，请检查阵型和站位");
+                    GlobalUI.instance.toast(GlobalI18n.instance.t("formation.saveRejected"));
                 } else {
-                    GlobalUI.instance.toast(error instanceof Error ? error.message : "阵容保存失败");
+                    GlobalUI.instance.toast(error instanceof Error ? error.message : GlobalI18n.instance.t("formation.saveFailed"));
                 }
             });
         });

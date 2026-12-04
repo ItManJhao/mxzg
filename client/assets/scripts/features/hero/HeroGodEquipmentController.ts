@@ -2,6 +2,7 @@
  * 英雄神装操作由共用认证通道发送。穿卸、探宝和商城的实际结果只写服务端，
  * 回包结束按钮等待，持有实例与每日状态由统一快照刷新。
  */
+import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import { BaseController } from "../../kernel/framework/BaseController";
 import { GlobalUI } from "../../kernel/framework/ui/GlobalUI";
 import { SocketFailure } from "../../kernel/network/GlobalSocket";
@@ -66,7 +67,7 @@ export class HeroGodEquipmentController extends BaseController {
         const state = this.roster?.snapshot.godEquipment;
         const role = this.account?.snapshot.role;
         if (!state || !role) {
-            return "神装状态待同步";
+            return GlobalI18n.instance.t("heroGrowth.god.pending");
         }
         return HeroGodEquipmentUtils.gate(state, role.level, star);
     }
@@ -84,7 +85,7 @@ export class HeroGodEquipmentController extends BaseController {
     public wear(heroId: string, slot: number, itemId: string): void {
         const state = this.roster?.snapshot.godEquipment;
         if (!HeroGodEquipmentUtils.candidates(state, slot).some(item => item.instanceId === itemId)) {
-            GlobalUI.instance.toast("神装状态已变化");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("heroGrowth.god.changed"));
             return;
         }
         const expected = HeroGodEquipmentUtils.worn(state, heroId, slot);
@@ -95,7 +96,7 @@ export class HeroGodEquipmentController extends BaseController {
     public remove(heroId: string, slot: number): void {
         const current = HeroGodEquipmentUtils.worn(this.roster?.snapshot.godEquipment, heroId, slot);
         if (!current) {
-            GlobalUI.instance.toast("当前部位未穿神装");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("heroGrowth.god.emptySlot"));
             return;
         }
         this.change({ heroId, slot, action: "UNEQUIP", instanceId: current.instanceId });
@@ -167,7 +168,7 @@ export class HeroGodEquipmentController extends BaseController {
     /** 告知原操作已经提交，已有红点和属性随名册刷新。 */
     private onChanged(receipt: GodEquipmentChange): void {
         this.setWaiting(false);
-        GlobalUI.instance.toast(receipt.action === "EQUIP" ? "已穿戴神装" : "已卸下神装");
+        GlobalUI.instance.toast(receipt.action === "EQUIP" ? GlobalI18n.instance.t("heroGrowth.god.equipped") : GlobalI18n.instance.t("heroGrowth.god.removed"));
     }
 
     /** 反馈实际得到的当次探宝结果，不从库存变动猜测。 */
@@ -177,15 +178,15 @@ export class HeroGodEquipmentController extends BaseController {
             const face = BagItemCatalog.face(reward.templateId, reward.quantity);
             return `${face.title} ×${reward.quantity}`;
         });
-        GlobalUI.instance.toast("探宝获得 " + rewards.join("、"));
+        GlobalUI.instance.toast(GlobalI18n.instance.t("heroGrowth.god.treasureReward", rewards.join(", ")));
     }
 
     /** 普通业务或网络拒绝均释放本次等待并用通用提示。 */
     private onFailure(error: unknown): void {
         this.setWaiting(false);
         const message = error instanceof SocketFailure && error.interrupted
-            ? "神装操作结果待同步，重连后请查看神装状态"
-            : error instanceof Error ? error.message : "神装操作失败";
+            ? GlobalI18n.instance.t("heroGrowth.god.resultPending")
+            : error instanceof Error ? error.message : GlobalI18n.instance.t("heroGrowth.god.failed");
         GlobalUI.instance.toast(message);
     }
 

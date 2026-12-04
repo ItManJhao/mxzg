@@ -2,6 +2,7 @@
  * 神装图鉴和商城的策划数据投影。图鉴只读，固定货架与服务端统一快照的次数对应。
  * 商城每天上海零点更换周期，界面只以统一服务器时钟计算下一次刷新显示。
  */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { MarketOffer } from "../../market/data/MarketModelData";
 import type {
     GodEquipmentCatalogRow,
@@ -76,10 +77,10 @@ export class HeroGodEquipmentCatalogUtils {
                     .find(entry => entry.type === value.skillId && entry.level === value.star);
                 const name = skill ? ProjectConfigStore.instance.getConfig(GlobalConfig.Language, skill.lan_name)?.value : undefined;
                 if (name) {
-                    return `${value.count}件：${name} Lv.${value.star}`;
+                    return GlobalI18n.instance.t("heroGrowth.god.setBonus", value.count, `${name} Lv.${value.star}`);
                 }
             }
-            return `${value.count}件：${HeroGodEquipmentUtils.attributeText(value)}`;
+            return GlobalI18n.instance.t("heroGrowth.god.setBonus", value.count, HeroGodEquipmentUtils.attributeText(value));
         });
         return [base, this.setName(row.setType), ...bonuses].filter(Boolean).join("\n");
     }

@@ -49,6 +49,9 @@
       },
       {
         "__id__": 133
+      },
+      {
+        "__id__": 156
       }
     ],
     "_prefab": {
@@ -178,6 +181,9 @@
     "_components": [
       {
         "__id__": 8
+      },
+      {
+        "__id__": 154
       }
     ],
     "_prefab": {
@@ -545,6 +551,9 @@
       },
       {
         "__id__": 26
+      },
+      {
+        "__id__": 134
       }
     ],
     "_prefab": {
@@ -614,7 +623,7 @@
     "_actualFontSize": 28,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "好友支援",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -709,6 +718,9 @@
       },
       {
         "__id__": 34
+      },
+      {
+        "__id__": 136
       }
     ],
     "_prefab": {
@@ -910,6 +922,9 @@
       },
       {
         "__id__": 42
+      },
+      {
+        "__id__": 138
       }
     ],
     "_prefab": {
@@ -1114,6 +1129,9 @@
       },
       {
         "__id__": 50
+      },
+      {
+        "__id__": 140
       }
     ],
     "_prefab": {
@@ -1308,6 +1326,9 @@
       },
       {
         "__id__": 56
+      },
+      {
+        "__id__": 142
       }
     ],
     "_prefab": {
@@ -1353,7 +1374,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 126,
+      "width": 108,
       "height": 30
     },
     "__type__": "cc.UITransform",
@@ -1377,7 +1398,7 @@
     "_actualFontSize": 21,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "好友助战",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -1469,6 +1490,9 @@
       },
       {
         "__id__": 62
+      },
+      {
+        "__id__": 144
       }
     ],
     "_prefab": {
@@ -1514,7 +1538,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 126,
+      "width": 108,
       "height": 30
     },
     "__type__": "cc.UITransform",
@@ -1538,7 +1562,7 @@
     "_actualFontSize": 21,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "我的支援",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -1902,6 +1926,9 @@
       },
       {
         "__id__": 80
+      },
+      {
+        "__id__": 146
       }
     ],
     "_prefab": {
@@ -1971,7 +1998,7 @@
     "_actualFontSize": 24,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "选择中：",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -2063,6 +2090,9 @@
       },
       {
         "__id__": 86
+      },
+      {
+        "__id__": 148
       }
     ],
     "_prefab": {
@@ -2132,7 +2162,7 @@
     "_actualFontSize": 24,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "可选择：",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -2364,6 +2394,9 @@
       },
       {
         "__id__": 98
+      },
+      {
+        "__id__": 150
       }
     ],
     "_prefab": {
@@ -2433,7 +2466,7 @@
     "_actualFontSize": 22,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "当前未选择英雄",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -3021,6 +3054,9 @@
       },
       {
         "__id__": 131
+      },
+      {
+        "__id__": 152
       }
     ],
     "_prefab": {
@@ -3090,7 +3126,7 @@
     "_actualFontSize": 20,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "（超过己方最高单体英雄战力120%的好友助战不可选择）",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -3201,6 +3237,305 @@
     },
     "__prefab": {
       "__id__": 132
+    },
+    "tabs": {
+      "__id__": 154
+    },
+    "selectionState": {
+      "__id__": 156
     }
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 21
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 135
+    },
+    "langKey": "dreamland.support",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "d39c1694402e21b7e27121"
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 27
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 137
+    },
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "4ba261f0a15abb3a4919a6"
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 35
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 139
+    },
+    "throttleMs": 0,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "ab6fda84c5994922908852"
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 43
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 141
+    },
+    "throttleMs": 0,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "936d6304f66bc117398314"
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 51
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 143
+    },
+    "langKey": "dreamland.borrowTab",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "e685d64f88113a945fe519"
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 57
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 145
+    },
+    "langKey": "dreamland.dispatchTab",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "8dacf8dc1bc21a7733b52c"
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 75
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 147
+    },
+    "langKey": "dreamland.currentSelection",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "87ccd54c1b64439656b10c"
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 81
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 149
+    },
+    "langKey": "dreamland.availableSelection",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "70a6bc87a9113675a6d593"
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 93
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 151
+    },
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "3fb1b04e74fb85a5d853b2"
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 126
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 153
+    },
+    "langKey": "dreamland.powerLimit",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "27bb34cf6361fc48cdcf75"
+  },
+  {
+    "__type__": "6653b0ypw1MA6UmjbbBvKM7",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 5
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 155
+    },
+    "tabs": [
+      {
+        "__type__": "UITabItem",
+        "key": "borrow",
+        "button": {
+          "__id__": 42
+        },
+        "normalNode": null,
+        "selectedNode": null,
+        "lockNode": null,
+        "redDotAnchor": null,
+        "locked": false
+      },
+      {
+        "__type__": "UITabItem",
+        "key": "dispatch",
+        "button": {
+          "__id__": 50
+        },
+        "normalNode": null,
+        "selectedNode": null,
+        "lockNode": null,
+        "redDotAnchor": null,
+        "locked": false
+      }
+    ],
+    "initialKey": "borrow",
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "f49d12b2cf6468badd4e8a"
+  },
+  {
+    "__type__": "21d6dYoXohP5qvxJ7TfjAwp",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 1
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 157
+    },
+    "states": [
+      {
+        "__type__": "UIStateItem",
+        "state": "empty",
+        "nodes": [
+          {
+            "__id__": 87
+          }
+        ]
+      },
+      {
+        "__type__": "UIStateItem",
+        "state": "selected",
+        "nodes": [
+          {
+            "__id__": 99
+          }
+        ]
+      }
+    ],
+    "initialState": "empty",
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "af87af77781910a8398d5e"
   }
 ]

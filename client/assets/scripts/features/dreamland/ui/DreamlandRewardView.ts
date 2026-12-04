@@ -1,4 +1,5 @@
 /** 永恒梦境奖励详情。展示原策划给出的三组产物类型，物品点击复用背包详情。 */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { _decorator, Button } from "cc";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
@@ -36,7 +37,7 @@ export class DreamlandRewardView extends BaseView {
     /** 按配置打开产物说明，展示数量1只用于生成物品说明，不付款或授奖。 */
     private openItem(itemId: number): void {
         void GlobalUI.instance.openChild(this, BagInfoView, {
-            source: "description", face: { ...BagItemCatalog.face(itemId, 1), typeLine: "梦境产物" },
+            source: "description", face: { ...BagItemCatalog.face(itemId, 1), typeLine: GlobalI18n.instance.t("dreamland.rewardType") },
         }).catch(() => { /* 统一开窗入口反馈异常。 */ });
     }
 }

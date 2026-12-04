@@ -79,6 +79,9 @@
       },
       {
         "__id__": 98
+      },
+      {
+        "__id__": 112
       }
     ],
     "_prefab": {
@@ -423,7 +426,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": -248,
-      "y": 49,
+      "y": 53,
       "z": 0
     },
     "_objFlags": 0,
@@ -442,6 +445,9 @@
       },
       {
         "__id__": 22
+      },
+      {
+        "__id__": 105
       }
     ],
     "_prefab": {
@@ -485,7 +491,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 494,
-      "height": 30
+      "height": 40
     },
     "_objFlags": 0,
     "__type__": "cc.UITransform",
@@ -513,16 +519,16 @@
     "__prefab": {
       "__id__": 21
     },
-    "_string": "登录游戏1次",
+    "_string": "",
     "_horizontalAlign": 0,
-    "_fontSize": 22,
+    "_fontSize": 19,
     "_fontFamily": "Arial",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9",
       "__expectedType__": "cc.TTFFont"
     },
     "_maxWidth": 494,
-    "_lineHeight": 25,
+    "_lineHeight": 20,
     "_imageAtlas": null,
     "_handleTouchEvent": false,
     "_useSystemFont": false,
@@ -576,6 +582,9 @@
       },
       {
         "__id__": 38
+      },
+      {
+        "__id__": 113
       }
     ],
     "_prefab": {
@@ -1241,6 +1250,9 @@
       },
       {
         "__id__": 58
+      },
+      {
+        "__id__": 106
       }
     ],
     "_prefab": {
@@ -1409,6 +1421,9 @@
       },
       {
         "__id__": 66
+      },
+      {
+        "__id__": 107
       }
     ],
     "_prefab": {
@@ -1603,6 +1618,9 @@
       },
       {
         "__id__": 72
+      },
+      {
+        "__id__": 108
       }
     ],
     "_prefab": {
@@ -1645,7 +1663,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 118,
+      "width": 104,
       "height": 38
     },
     "_objFlags": 0,
@@ -1667,7 +1685,7 @@
     "_actualFontSize": 26,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "前往",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -1774,6 +1792,9 @@
       },
       {
         "__id__": 80
+      },
+      {
+        "__id__": 109
       }
     ],
     "_prefab": {
@@ -1968,6 +1989,9 @@
       },
       {
         "__id__": 86
+      },
+      {
+        "__id__": 110
       }
     ],
     "_prefab": {
@@ -2010,7 +2034,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 118,
+      "width": 104,
       "height": 38
     },
     "_objFlags": 0,
@@ -2032,7 +2056,7 @@
     "_actualFontSize": 26,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "领取",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -2217,6 +2241,9 @@
       },
       {
         "__id__": 96
+      },
+      {
+        "__id__": 111
       }
     ],
     "_prefab": {
@@ -2281,7 +2308,7 @@
     "_actualFontSize": 22,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "进行中",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -2385,6 +2412,12 @@
     },
     "claimedBadge": {
       "__id__": 99
+    },
+    "actionStates": {
+      "__id__": 112
+    },
+    "rewardStrip": {
+      "__id__": 113
     }
   },
   {
@@ -2521,6 +2554,177 @@
     "_isTrimmedMode": false,
     "_useGrayscale": false,
     "_atlas": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 17
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 53
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 59
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 67
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "quest.navigate",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 73
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 81
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "mail.claim",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 91
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "21d6dYoXohP5qvxJ7TfjAwp",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 1
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "states": [
+      {
+        "__type__": "UIStateItem",
+        "state": "claim",
+        "nodes": [
+          {
+            "__id__": 73
+          }
+        ]
+      },
+      {
+        "__type__": "UIStateItem",
+        "state": "navigate",
+        "nodes": [
+          {
+            "__id__": 59
+          }
+        ]
+      },
+      {
+        "__type__": "UIStateItem",
+        "state": "claimed",
+        "nodes": [
+          {
+            "__id__": 99
+          }
+        ]
+      },
+      {
+        "__type__": "UIStateItem",
+        "state": "status",
+        "nodes": [
+          {
+            "__id__": 91
+          }
+        ]
+      }
+    ],
+    "initialState": "status",
+    "_id": ""
+  },
+  {
+    "__type__": "8ca9cuwWH1ProqVg17BYHNZ",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 23
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "fixedSlots": [],
+    "scroll": {
+      "__id__": 38
+    },
     "_id": ""
   }
 ]

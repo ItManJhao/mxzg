@@ -1,9 +1,12 @@
 /** 梦境好友支援窗口。按两个页签展示权威的借用、派遣和自有英雄状态，操作交给 DreamlandController。 */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { DreamlandSupportRow } from "../data/DreamlandViewData";
 import { _decorator, Button, Label, Node, Sprite, SpriteFrame, UITransform } from "cc";
 import { GlobalClock } from "../../../kernel/core/GlobalClock";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UITabGroup } from "../../../kernel/framework/ui/UITabGroup";
+import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
@@ -37,6 +40,8 @@ export class DreamlandSupportView extends BaseView {
     @property([Button]) private tabButtons: Button[] = [];
     /** 原页签底图，按选中和未选中顺序绑定。 */
     @property([SpriteFrame]) private tabFrames: SpriteFrame[] = [];
+    /** 支援页签的点击和选中由通用组件管理。 */
+    @property(UITabGroup) private tabs!: UITabGroup;
     /** 我的支援当天尚未派遣时显示的提醒。 */
     @property(Node) private dispatchDot: Node | null = null;
     /** 当前页签的英雄卡列表；布局由预制体控制。 */
@@ -45,10 +50,10 @@ export class DreamlandSupportView extends BaseView {
     @property(Node) private selected: Node | null = null;
     /** 尚未读取或尚未选择时在深色选槽中显示。 */
     @property(Label) private selectionEmpty: Label | null = null;
+    /** 固定选择卡片与空槽互斥显示。 */
+    @property(UIStateSwitch) private selectionState!: UIStateSwitch;
     /** 预制体上的固定助战战力规则，两页保持可见。 */
     @property(Label) private notice: Label | null = null;
-    /** 0 为好友助战，1 为我的支援；开窗总是从好友页进入。 */
-    private tab = 0;
     /** 记录已请求补读的日结边界（Unix 秒），同一次跨日不重复发请求。 */
     private refreshedBoundary = 0;
 
@@ -62,9 +67,14 @@ export class DreamlandSupportView extends BaseView {
         }
         this.rows.validateBindings();
         this.onClick(this.closeButton, () => this.close());
-        this.tabButtons.forEach((button, index) => this.onClick(button, () => this.selectTab(index)));
+        this.tabs.select("borrow", false);
+        this.ownListener(this.tabs.onChange(() => {
+            this.paint();
+            this.rows!.toStart();
+        }));
         this.onEvent(DreamlandEvent.Updated, this.paint);
         this.onEvent(HeroRosterEvent.Updated, this.paint);
+        this.ownListener(GlobalI18n.instance.subscribe(() => this.paint()));
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
         this.schedule(this.refreshPeriod, 1);
         this.paint();
@@ -83,15 +93,6 @@ export class DreamlandSupportView extends BaseView {
         const panel = this.panel!;
         const scale = Math.min(1, (visible.width - 22) / panel.width, visible.height / panel.height);
         panel.node.setScale(scale, scale, 1);
-    }
-
-    /** 两个页签根据原快照立即换页，候选列表回到开头。 */
-    private selectTab(tab: number): void {
-        if (this.tab !== tab) {
-            this.tab = tab;
-            this.paint();
-            this.rows!.toStart();
-        }
     }
 
     /** 自然日切换时隐藏过期派遣并补读，期间不会以旧版本提交写操作。 */
@@ -113,26 +114,25 @@ export class DreamlandSupportView extends BaseView {
         const data = cached && (now === null || now < cached.resetAtSeconds) ? cached : null;
         const controller = DreamlandController.instance;
         const canAct = !!data && data.version === model.snapshot?.state.version && !controller.busy && !controller.awaitingResult;
+        const borrowed = this.tabs.selectedKey === "borrow";
         this.tabButtons.forEach((button, index) => {
-            button.node.getComponent(Sprite)!.spriteFrame = this.tabFrames[index === this.tab ? 0 : 1];
+            button.node.getComponent(Sprite)!.spriteFrame = this.tabFrames[(index === 0) === borrowed ? 0 : 1];
         });
         this.dispatchDot!.active = !!data && !data.dispatched;
-        const chosen = this.tab === 0 ? data?.selected : data?.dispatched;
-        this.selected!.active = !!chosen;
-        this.selectionEmpty!.node.parent!.active = !chosen;
-        this.selectionEmpty!.string = data ? "当前未选择英雄" : "正在读取好友支援…";
+        const chosen = borrowed ? data?.selected : data?.dispatched;
+        this.selectionState.setState(chosen ? "selected" : "empty");
+        this.selectionEmpty!.string = data ? GlobalI18n.instance.t("dreamland.supportEmpty") : GlobalI18n.instance.t("dreamland.supportLoading");
         if (chosen) {
-            const borrowed = this.tab === 0;
             const canClear = borrowed && !!data?.canSelect;
             this.selected!.getComponent(DreamlandSupportCell)!.paint({
                 ...chosen,
                 friendName: borrowed ? chosen.roleName : undefined,
                 state: canClear ? undefined : "selected",
-                button: canClear ? "取消" : undefined,
+                button: canClear ? GlobalI18n.instance.t("progressUi.cancel") : undefined,
                 action: canClear && canAct ? () => controller.actAssistance("CLEAR_ASSIST") : undefined,
             });
         }
-        const rows = data ? (this.tab === 0 ? this.friendRows(data, canAct) : this.ownRows(data, canAct)) : [];
+        const rows = data ? (borrowed ? this.friendRows(data, canAct) : this.ownRows(data, canAct)) : [];
         this.rows!.list.setData(rows, (node, row) => node.getComponent(DreamlandSupportCell)!.paint(row));
     }
 
@@ -146,7 +146,7 @@ export class DreamlandSupportView extends BaseView {
                 ...hero,
                 friendName: hero.roleName,
                 state: selected ? "selected" : eligible ? undefined : "over-limit",
-                button: selectable ? "选择" : undefined,
+                button: selectable ? GlobalI18n.instance.t("progressUi.select") : undefined,
                 action: selectable && canAct && data.canSelect
                     ? () => DreamlandController.instance.actAssistance("SELECT_ASSIST", hero.roleId) : undefined,
             };
@@ -162,7 +162,7 @@ export class DreamlandSupportView extends BaseView {
                 templateId: hero.templateId, level: hero.level, star: hero.star,
                 power: hero.panelStats?.power ?? null,
                 state: selected ? "selected" : undefined,
-                button: selected ? undefined : "选择",
+                button: selected ? undefined : GlobalI18n.instance.t("progressUi.select"),
                 action: !selected && canAct ? () => this.dispatchHero(data, hero.id) : undefined,
             };
         });
@@ -171,7 +171,7 @@ export class DreamlandSupportView extends BaseView {
     /** 同日只允许派遣一次，其他行通过通用提示说明，发奖仍由服务器和通用奖励队列处理。 */
     private dispatchHero(data: DreamlandAssistanceData, heroId: string): void {
         if (data.dispatched) {
-            GlobalUI.instance.toast("今天已经派遣过，请明天再来吧！");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("dreamland.dispatchUsed"));
         } else {
             DreamlandController.instance.actAssistance("DISPATCH_ASSIST", heroId);
         }

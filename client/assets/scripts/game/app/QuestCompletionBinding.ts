@@ -73,7 +73,7 @@ export class QuestCompletionBinding {
                 setTimeout(() => this.showNext(), 0);
             }
         };
-        void GlobalUI.instance.open(QuestCompletionView, { title: entry.title, openAchievements: this.openAchievements })
+        void GlobalUI.instance.open(QuestCompletionView, { id: entry.id, title: entry.title, openAchievements: this.openAchievements })
             .then(view => view.onViewClose(finished))
             .catch(error => {
                 if (!GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) {

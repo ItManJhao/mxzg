@@ -48,6 +48,7 @@ const suites = [
   ["rainbow-rules-generated", "python", "tools/export_rainbow_rules.py", "--check"],
   ["trial-controller", "ts", "client/tools/trial-controller-check.ts"],
   ["guild-technology-controller", "ts", "client/tools/guild-technology-controller-check.ts"],
+  ["tower-view", "ts", "client/tools/tower-view-check.ts"],
   ["tower-rules-generated", "python", "tools/export_tower_rules.py"],
   ["arena-rules-generated", "python", "tools/export_arena_rules.py"],
   ["black-market-rules-generated", "python", "tools/export_black_market_rules.py"],
@@ -205,7 +206,7 @@ const results = [];
 const localizedUiSuites = new Set(["gm", "login-presentation", "home-presentation", "item-info-view",
   "equipment-info-view", "backpack", "confirm-view", "reward-view", "role-upgrade-view", "hero-reward-view",
   "chat-controller", "feature-navigation", "remake-navigation", "city", "blessing-pool", "account-operations",
-  "hero-piece-compose", "item-detail", "reward-binding", "reward-controller"]);
+  "hero-piece-compose", "item-detail", "reward-binding", "reward-controller", "formation-view", "formation-matrix", "hero-level-quote"]);
 for (const [id, kind, source, ...scriptArgs] of selected) {
   const started = Date.now();
   let result;

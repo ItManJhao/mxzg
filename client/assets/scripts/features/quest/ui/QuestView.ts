@@ -2,6 +2,9 @@
  * 每日任务及成就共用窗口，从 QuestModel 读取权威任务进度和活跃宝箱。
  * 页面保存当前页签和滚动位置，领取交给 QuestController，功能跳转交给打开方。
  */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { UITabGroup } from "../../../kernel/framework/ui/UITabGroup";
+import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
 import type { QuestViewArgs } from "../data/QuestViewData";
 import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
@@ -37,9 +40,7 @@ export class QuestView extends BaseView<QuestViewArgs> {
     /** 窗口右上角关闭键。 */
     @property(Button) private closeButton: Button | null = null;
     /** 两个页签按钮，顺序为每日、成就。 */
-    @property([Button]) private tabs: Button[] = [];
-    /** 与按钮同序的浅色选中底图。 */
-    @property([Node]) private selectedTabs: Node[] = [];
+    @property(UITabGroup) private tabGroup!: UITabGroup;
     /** 与页签同序的公共红点位置。 */
     @property([Node]) private tabDotAnchors: Node[] = [];
     /** 每日活动页容器，包含活跃度轨道和短列表。 */
@@ -115,7 +116,7 @@ export class QuestView extends BaseView<QuestViewArgs> {
         const slots = this.milestoneButtons.length;
         if (!this.panel || !this.closeButton || !this.dailyPage || !this.achievementPage
             || !this.dailyList || !this.achievementList || !this.emptyText || !this.activityFill
-            || !this.activityPoints || this.tabs.length !== 2 || this.selectedTabs.length !== 2
+            || !this.activityPoints || !this.tabGroup
             || this.tabDotAnchors.length !== 2 || slots !== 5 || this.milestoneIcons.length !== slots
             || this.milestoneQuantities.length !== slots || this.milestoneTargets.length !== slots
             || this.milestoneDotAnchors.length !== slots) {
@@ -128,8 +129,7 @@ export class QuestView extends BaseView<QuestViewArgs> {
     /** 将静态按钮和两个同构列表接入本页关闭时统一释放的监听范围。 */
     private bindControls(): void {
         this.onClick(this.closeButton!, this.close);
-        this.onClick(this.tabs[0], () => this.selectTab("daily"));
-        this.onClick(this.tabs[1], () => this.selectTab("achievement"));
+        this.ownListener(this.tabGroup.onChange(key => this.selectTab(key === "achievement" ? "achievement" : "daily")));
         this.tabDots = this.tabDotAnchors.map(anchor => RedDotBinding.atAnchor(anchor));
         this.milestoneDots = this.milestoneDotAnchors.map(anchor => RedDotBinding.atAnchor(anchor));
         for (const [index, button] of this.milestoneButtons.entries()) {
@@ -157,8 +157,7 @@ export class QuestView extends BaseView<QuestViewArgs> {
         const daily = tab === "daily";
         this.dailyPage!.active = daily;
         this.achievementPage!.active = !daily;
-        this.selectedTabs[0].active = daily;
-        this.selectedTabs[1].active = !daily;
+        this.tabGroup.select(tab, false);
         this.render();
     }
 
@@ -173,7 +172,7 @@ export class QuestView extends BaseView<QuestViewArgs> {
         const scroll = daily ? this.dailyList! : this.achievementList!;
         scroll.list.setData(tasks);
         this.emptyText!.node.active = !tasks.length;
-        this.emptyText!.string = snapshot ? "暂无任务" : "等待任务同步";
+        this.emptyText!.string = snapshot ? GlobalI18n.instance.t("quest.empty") : GlobalI18n.instance.t("quest.loading");
         const milestoneReady = snapshot?.milestones.some(milestone =>
             snapshot.activityPoints >= milestone.points && !milestone.claimed);
         this.tabDots[0].setVisible(!!milestoneReady || !!snapshot?.daily.some(task => this.canClaim(task)));
@@ -199,7 +198,7 @@ export class QuestView extends BaseView<QuestViewArgs> {
             button.interactable = !ready || !QuestController.instance.busy;
             icon.grayscale = !!milestone?.claimed;
             this.milestoneTargets[index].string = milestone ? String(milestone.points) : "";
-            this.milestoneQuantities[index].string = item ? `x${item.quantity}` : "";
+            this.milestoneQuantities[index].string = item ? `x${LocalizedNumberUtils.formatCompact(item.quantity)}` : "";
             this.milestoneDots[index].setVisible(ready);
             const face = item ? BagItemCatalog.face(item.itemId, item.quantity) : null;
             GlobalRes.setSprite(icon.node, face ? [face.icon, face.fallback] : null);
@@ -233,7 +232,7 @@ export class QuestView extends BaseView<QuestViewArgs> {
         if (task.destination && this.args?.navigate?.(task.destination)) {
             this.close();
         } else {
-            GlobalUI.instance.toast("功能暂未开放");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("quest.unavailable"));
         }
     }
 

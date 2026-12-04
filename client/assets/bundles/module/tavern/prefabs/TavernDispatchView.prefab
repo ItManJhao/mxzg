@@ -49,6 +49,9 @@
       },
       {
         "__id__": 64
+      },
+      {
+        "__id__": 175
       }
     ],
     "_prefab": {
@@ -468,6 +471,9 @@
       },
       {
         "__id__": 24
+      },
+      {
+        "__id__": 163
       }
     ],
     "_prefab": {
@@ -532,7 +538,7 @@
     "_actualFontSize": 22,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "咖啡馆",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -632,6 +638,9 @@
       },
       {
         "__id__": 32
+      },
+      {
+        "__id__": 164
       }
     ],
     "_prefab": {
@@ -1358,6 +1367,9 @@
       },
       {
         "__id__": 62
+      },
+      {
+        "__id__": 165
       }
     ],
     "_prefab": {
@@ -1422,7 +1434,7 @@
     "_actualFontSize": 22,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "正在读取委托…",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -1525,7 +1537,7 @@
       "__id__": 156
     },
     "claimAllButton": {
-      "__id__": 150
+      "__id__": 171
     },
     "rulesButton": {
       "__id__": 90
@@ -1535,6 +1547,12 @@
     },
     "tasks": {
       "__id__": 56
+    },
+    "resetCountdown": {
+      "__id__": 174
+    },
+    "listStates": {
+      "__id__": 175
     }
   },
   {
@@ -1868,6 +1886,12 @@
       },
       {
         "__id__": 82
+      },
+      {
+        "__id__": 166
+      },
+      {
+        "__id__": 174
       }
     ],
     "_prefab": {
@@ -1919,7 +1943,7 @@
     "_actualFontSize": 17,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "每日重置 --:--:--",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -2032,6 +2056,9 @@
       },
       {
         "__id__": 90
+      },
+      {
+        "__id__": 167
       }
     ],
     "_prefab": {
@@ -2672,6 +2699,9 @@
       },
       {
         "__id__": 116
+      },
+      {
+        "__id__": 168
       }
     ],
     "_prefab": {
@@ -2723,7 +2753,7 @@
     "_actualFontSize": 17,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "冒险点 0",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -3112,6 +3142,9 @@
       },
       {
         "__id__": 134
+      },
+      {
+        "__id__": 169
       }
     ],
     "_prefab": {
@@ -3280,6 +3313,9 @@
       },
       {
         "__id__": 148
+      },
+      {
+        "__id__": 170
       }
     ],
     "_prefab": {
@@ -3423,6 +3459,9 @@
       },
       {
         "__id__": 150
+      },
+      {
+        "__id__": 171
       }
     ],
     "_prefab": {
@@ -3675,6 +3714,9 @@
       },
       {
         "__id__": 156
+      },
+      {
+        "__id__": 172
       }
     ],
     "_prefab": {
@@ -3704,7 +3746,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 156,
+      "width": 140,
       "height": 42
     },
     "_objFlags": 0,
@@ -3726,7 +3768,7 @@
     "_actualFontSize": 22,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "刷新",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -3836,6 +3878,9 @@
       },
       {
         "__id__": 162
+      },
+      {
+        "__id__": 173
       }
     ],
     "_prefab": {
@@ -3865,7 +3910,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 156,
+      "width": 140,
       "height": 42
     },
     "_objFlags": 0,
@@ -3887,7 +3932,7 @@
     "_actualFontSize": 22,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "一键领取",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -3947,5 +3992,223 @@
     "node": {
       "__id__": 158
     }
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 19
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "tavern.title",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 25
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 57
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 78
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 84
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 112
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 130
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 136
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 142
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [
+      {
+        "__id__": 146
+      }
+    ],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 152
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 158
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "tavern.claimAll",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "414adTB1z5ORK1wicEB9aT7",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 78
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "label": {
+      "__id__": 82
+    },
+    "_id": ""
+  },
+  {
+    "__type__": "21d6dYoXohP5qvxJ7TfjAwp",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 1
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "states": [
+      {
+        "__type__": "UIStateItem",
+        "state": "empty",
+        "nodes": [
+          {
+            "__id__": 57
+          }
+        ]
+      },
+      {
+        "__type__": "UIStateItem",
+        "state": "tasks",
+        "nodes": [
+          {
+            "__id__": 39
+          }
+        ]
+      }
+    ],
+    "initialState": "empty",
+    "_id": ""
   }
 ]

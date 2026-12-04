@@ -5,13 +5,14 @@
 import type { HeroGrowthChoice } from "../data/HeroViewData";
 import { _decorator, Button, Label, Node, UITransform, Widget } from "cc";
 import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
-import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
 import { BagEvent } from "../../bag/utils/BagEvent";
+import { PriceButton } from "../../common/ui/PriceButton";
 import { HeroRosterEvent } from "../utils/HeroRosterEvent";
 
 /** 业务操作仍交给拥有此次选择的英雄详情子面板。 */
@@ -61,11 +62,8 @@ export class HeroGrowthPickerView extends BaseView<PickerArgs> {
         this.bindScroll(this.list, this.paint, this.onChoice);
         this.onClick(close, this.close);
         this.onClick(remove, this.onCurrent);
-        GlobalEvent.instance.on(BagEvent.BagUpdate, this, this.refresh);
-        GlobalEvent.instance.on(HeroRosterEvent.Updated, this, this.refresh);
-        this.ownListener(() => {
-            GlobalEvent.instance.offTarget(this);
-        });
+        this.onEvent(BagEvent.BagUpdate, this.refresh);
+        this.onEvent(HeroRosterEvent.Updated, this.refresh);
         this.bindPanelScale(this.panel!, 0.94, 0.9);
         this.refresh();
         this.list.toStart();
@@ -78,7 +76,7 @@ export class HeroGrowthPickerView extends BaseView<PickerArgs> {
             return;
         }
         const current = args.current?.();
-        this.equippedRow!.active = current !== undefined;
+        this.panel!.node.getComponent(UIStateSwitch)!.setState(current ? "equipped" : "empty");
         if (current) {
             this.paint(this.equippedRow!, current);
         }
@@ -97,7 +95,19 @@ export class HeroGrowthPickerView extends BaseView<PickerArgs> {
     /** 读取同一行模板的图标、说明和操作按钮，不创建额外布局。 */
     private paint(node: Node, choice: HeroGrowthChoice): void {
         node.getChildByName("Name")!.getComponent(Label)!.string = choice.title;
-        node.getChildByName("Score")!.getComponent(Label)!.string = choice.caption;
+        const caption = node.getChildByName("Score")!;
+        caption.getComponent(Label)!.string = choice.caption;
+        const price = node.getComponent(PriceButton);
+        if (price) {
+            const section = node.getChildByName("PriceCaption")!;
+            section.active = choice.price !== undefined;
+            caption.active = !section.active;
+            if (choice.price) {
+                // 价格只绘制状态，点击仍由 SuperContent 交付当前行的数据。
+                price.configure(choice.price);
+            }
+            price.enabled = section.active;
+        }
         node.getChildByName("Attributes")!.getComponent(Label)!.string = choice.details ?? "";
         node.getChildByName("Stars")!.getComponent(Label)!.string = "";
         node.getChildByName("ActionButton")!.getChildByName("Label")!.getComponent(Label)!.string = choice.action;

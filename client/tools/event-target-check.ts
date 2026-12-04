@@ -116,12 +116,22 @@ function checkPickerRefreshes(): void {
     });
     const paints = [0, 0];
     const equipment = new Node("Equipment").addComponent(HeroEquipmentPickerView);
-    equipment.panel = equipment.node.addComponent(UITransform);
+    const equipmentPanel = new Node("Panel");
+    equipmentPanel.parent = equipment.node;
+    equipment.panel = equipmentPanel.addComponent(UITransform);
     equipment.titleLabel = new Node().addComponent(Label);
     equipment.emptyLabel = new Node().addComponent(Label);
     equipment.closeButton = new Node().addComponent(Button);
     equipment.list = countingList(() => { paints[0]++; });
-    equipment.equippedRow = new Node("Equipped");
+    const inventory = new Node("InventoryFrame");
+    inventory.parent = equipmentPanel;
+    equipment.equippedRow = new Node("EquippedRow");
+    equipment.equippedRow.parent = inventory;
+    const equipmentState = equipmentPanel.addComponent(UIStateSwitch);
+    equipmentState.configure([
+        { state: "equipped", nodes: [equipment.equippedRow] },
+        { state: "empty", nodes: [] },
+    ], "equipped");
     const action = new Node("ActionButton");
     action.addComponent(Button);
     action.parent = equipment.equippedRow;
@@ -150,6 +160,8 @@ function checkPickerRefreshes(): void {
     const rosterUpdated = () => bus.emit(HeroRosterEvent.Updated, { revision: 1 });
     open();
     assert.deepEqual(paints, [1, 1], "首屏在打开时立即绘制");
+    assert.equal(equipmentState.currentState, "empty", "无已穿装备时切换到空槽状态");
+    assert.equal(equipment.equippedRow.active, false);
     GlobalEvent.batchNotifications(() => {
         bagUpdated();
         GlobalEvent.publishNotification(rosterUpdated);

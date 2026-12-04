@@ -1,10 +1,11 @@
 /**
- * 冒险点权威快照专项：校验角色投影、唯一Model深冻结和角色/背包的原子提交。
- * 全部使用内存状态及受控账号入口，不连接服务器、不从900401库存推断点数，也不打开玩家入口。
+ * 酒馆快照和界面专项：验证冒险点原子提交，以及真实语种包下领取和刷新按钮的显示。
+ * 使用内存状态及本地资源，不连接服务器。
  */
 import type { RoleProfile } from "../assets/scripts/features/account/data/AccountModelData";
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
+import { Button, Color, Label, Node, Sprite } from "cc";
 import { AssetStateBinding } from "../assets/scripts/game/app/AssetStateBinding";
 import { AccountApi } from "../assets/scripts/features/account/AccountApi";
 import { AccountModel } from "../assets/scripts/features/account/AccountModel";
@@ -13,9 +14,15 @@ import { BagController } from "../assets/scripts/features/bag/BagController";
 import { BagModel } from "../assets/scripts/features/bag/BagModel";
 import { BagEvent } from "../assets/scripts/features/bag/utils/BagEvent";
 import { GlobalEvent } from "../assets/scripts/kernel/framework/GlobalEvent";
+import { GlobalClock } from "../assets/scripts/kernel/core/GlobalClock";
+import { I18nText } from "../assets/scripts/kernel/framework/ui/I18nText";
+import { UIButton } from "../assets/scripts/kernel/framework/ui/UIButton";
+import { TavernDispatchModel } from "../assets/scripts/features/tavern/TavernDispatchModel";
+import { TavernDispatchView } from "../assets/scripts/features/tavern/ui/TavernDispatchView";
 import type { GameFrame } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
 import { GameProtocolCodecUtils } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
 import type { GlobalSocket } from "../assets/scripts/kernel/network/GlobalSocket";
+import { installUiLocale } from "./LocalizedUiFixture";
 
 /** 提供合法角色身份；冒险点只在统一快照顶层出现，不混入基础角色或钱包。 */
 function role(id = "tavern-owner", gold = 1): RoleProfile {
@@ -205,12 +212,102 @@ async function checkAccountGateway(): Promise<void> {
     assert.deepEqual(calls, ["session.login", "connect", "connect", "connect", "session.login"]);
 }
 
-/** 执行纯客户端权威状态专项，全部检查完成才报告通过。 */
+/** 读取真实按钮节点，核对两侧留白以及禁用后仍保持独立可见的四语标题。 */
+async function checkTavernButtons(): Promise<void> {
+    const rows = JSON.parse(readFileSync("client/assets/bundles/module/tavern/prefabs/TavernDispatchView.prefab", "utf8"));
+    const binding = rows.find((row: any) => row.claimAllButton && row.refreshButton);
+    const components = (node: any) => node._components.map((item: any) => rows[item.__id__]);
+    const captionFor = (buttonRef: { __id__: number }, captionName: string) => {
+        const buttonNode = rows[rows[buttonRef.__id__].node.__id__];
+        const caption = buttonNode._children.map((child: any) => rows[child.__id__])
+            .find((child: any) => child._name === captionName);
+        assert(buttonNode._active && caption?._active, "按钮和文字节点必须同时显示");
+        const captionComponents = components(caption);
+        const label = captionComponents.find((component: any) => component.__type__ === "cc.Label");
+        const translation = captionComponents.find((component: any) => component.shrink);
+        const size = (node: any) => components(node).find((component: any) => component.__type__ === "cc.UITransform")._contentSize;
+        const inset = (size(buttonNode).width - size(caption).width) / 2 - Math.abs(caption._lpos.x);
+        assert(inset >= 14 && size(caption).height > 0, "按钮文字需在中心保留有效尺寸和两侧边距");
+        assert(label._enabled && label._color.a === 255 && translation?._enabled);
+        assert(!captionComponents.some((component: any) => component.__type__ === "cc.Sprite"));
+        return { label, translation };
+    };
+    const claim = captionFor(binding.claimAllButton, "ClaimAllCaption");
+    captionFor(binding.refreshButton, "RefreshCaption");
+    assert.equal(claim.translation.langKey, "tavern.claimAll", "静态领取标题必须绑定语言键");
+    const claimButton = rows[binding.claimAllButton.__id__];
+    const grayTargets = claimButton.grayTargets.map((ref: any) => rows[ref.__id__]);
+    assert.equal(grayTargets.length, 1, "只灰化领取按钮底图");
+    assert.equal(grayTargets[0].__type__, "cc.Sprite");
+    assert.equal(grayTargets[0].node.__id__, claimButton.node.__id__);
+
+    const root = new Node("TavernButtons");
+    const buttonNode = new Node("ClaimAllButton");
+    buttonNode.parent = root;
+    const button = buttonNode.addComponent(Button);
+    const background = buttonNode.addComponent(Sprite);
+    background.grayscale = false;
+    const uiButton = buttonNode.addComponent(UIButton);
+    uiButton.grayTargets = [background];
+    uiButton.disabledTextColor = claimButton.disabledTextColor;
+    const captionNode = new Node("ClaimAllCaption");
+    captionNode.parent = buttonNode;
+    const label = captionNode.addComponent(Label);
+    const { r, g, b, a } = claim.label._color;
+    label.color = new Color(r, g, b, a);
+    const translation = captionNode.addComponent(I18nText);
+    translation.langKey = claim.translation.langKey;
+    const lifecycle = translation as unknown as { onEnable(): void; onDisable(): void };
+    const refreshLabel = new Node("RefreshCaption").addComponent(Label);
+    const view = Object.assign(root.addComponent(TavernDispatchView), {
+        claimAllButton: uiButton, refreshLabel, refreshButton: new Node("RefreshButton").addComponent(Button),
+        pointsLabel: new Node().addComponent(Label), statusLabel: new Node().addComponent(Label),
+        resetLabel: new Node().addComponent(Label), refreshTicketLabel: new Node().addComponent(Label),
+        pointsProgress: { progress: 0 }, tasks: { list: { setData: () => {} } },
+        listStates: { setState: () => {} }, resetCountdown: { startUntil: () => {} },
+    }) as unknown as { render(): void };
+    const now = 1_700_000_000;
+    const model = TavernDispatchModel.instance;
+    const task = { taskId: "finish", configId: 1, stars: 1, durationSeconds: 60, pointCost: 1, heroLimit: 1,
+        requirements: [], rewards: [], heroIds: [], endsAt: now - 1 };
+    GlobalClock.instance.synchronize(now * 1000);
+    try {
+        for (const [locale, text, refresh] of [
+            ["zh-Hans", "一键领取", "免费刷新 3"],
+            ["zh-Hant", "一鍵領取", "免費更新 3"],
+            ["en", "Claim All", "Free Refresh ×3"],
+            ["ja", "一括受取", "無料更新 ×3"],
+        ]) {
+            await installUiLocale(locale);
+            lifecycle.onEnable();
+            for (const claimable of [false, true, false]) {
+                model.commit({ roleId: "tavern-owner", assetRevision: 1, adventurePoints: 1, adventurePointLimit: 10,
+                    freeRefreshes: 3, resetAt: now + 3600, refreshItemId: 0, refreshGemCost: 50, tasks: claimable ? [task] : [] });
+                view.render();
+                assert.equal(button.interactable, claimable, locale);
+                assert.equal(background.grayscale, !claimable, locale);
+                assert(captionNode.activeInHierarchy, locale);
+                assert.deepEqual([label.color.r, label.color.g, label.color.b, label.color.a], [r, g, b, a], locale);
+                assert.equal(label.string, text, locale);
+                assert.equal(refreshLabel.string, refresh, locale);
+            }
+            lifecycle.onDisable();
+        }
+    } finally {
+        lifecycle.onDisable();
+        model.reset();
+        GlobalClock.instance.invalidate();
+        root.destroy();
+    }
+}
+
+/** 执行纯客户端权威状态和按钮专项，全部检查完成才报告通过。 */
 async function main(): Promise<void> {
     checkProjection();
     checkModelOwnership();
     checkAtomicDelivery();
     await checkAccountGateway();
+    await checkTavernButtons();
     const javaPath = process.argv.find(value => value.startsWith("--java="))?.slice(7);
     if (javaPath) {
         const frame = GameProtocolCodecUtils.decodeGameFrame(readFileSync(javaPath));
@@ -221,7 +318,7 @@ async function main(): Promise<void> {
         assert(Object.isFrozen(current.tavernPoints));
         console.log("Java冒险点真实帧互通通过：" + JSON.stringify(current.tavernPoints));
     }
-    console.log("PASS authoritative tavern snapshot, old-field absence, overflow balance, frozen role state and atomic/session-isolated delivery");
+    console.log("PASS authoritative tavern snapshot, atomic/session-isolated delivery, and four-locale claim and refresh captions");
 }
 
 void main().catch(error => {

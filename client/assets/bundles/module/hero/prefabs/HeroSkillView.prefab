@@ -271,6 +271,9 @@
       },
       {
         "__id__": 16
+      },
+      {
+        "__id__": 40
       }
     ],
     "_prefab": {
@@ -372,7 +375,7 @@
       "b": 45,
       "a": 255
     },
-    "_string": "技能",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -381,7 +384,7 @@
     "_overflow": 2,
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
-    "_enableWrapText": true,
+    "_enableWrapText": false,
     "_cacheMode": 0,
     "_underlineHeight": 2,
     "_isItalic": false,
@@ -432,6 +435,9 @@
       },
       {
         "__id__": 22
+      },
+      {
+        "__id__": 41
       }
     ],
     "_prefab": {
@@ -542,7 +548,7 @@
     "_overflow": 2,
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
-    "_enableWrapText": true,
+    "_enableWrapText": false,
     "_cacheMode": 0,
     "_underlineHeight": 2,
     "_isItalic": false,
@@ -593,6 +599,9 @@
       },
       {
         "__id__": 28
+      },
+      {
+        "__id__": 42
       }
     ],
     "_prefab": {
@@ -757,6 +766,9 @@
       },
       {
         "__id__": 36
+      },
+      {
+        "__id__": 43
       }
     ],
     "_prefab": {
@@ -981,5 +993,64 @@
       "__id__": 5
     },
     "__prefab": null
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 11
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 17
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 23
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 29
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
   }
 ]

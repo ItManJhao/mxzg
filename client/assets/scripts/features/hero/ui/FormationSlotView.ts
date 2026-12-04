@@ -14,7 +14,7 @@ const { ccclass, property } = _decorator;
 @ccclass("FormationSlotView")
 export class FormationSlotView extends Component {
     /** 服务端阵位编号，与界面数组顺序独立。 */
-    @property({ tooltip: "服务端站位编号 1–9，与节点在数组中的顺序无关", min: 1, max: 9, step: 1 })
+    @property({ tooltip: "Server slot (1–9), independent of array order", min: 1, max: 9, step: 1 })
     position = 1;
 
     /** 由出阵页统一接收拖拽，本按钮决定本位是否允许操作。 */

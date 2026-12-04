@@ -20,8 +20,6 @@ UI_RENDERER_TYPES = frozenset({
     'cc.UIStaticBatch', 'cc.UIStaticBatchComponent', 'cc.MotionStreak',
     'cc.ParticleSystem2D', 'cc.TiledLayer', 'sp.Skeleton', 'dragonBones.ArmatureDisplay',
 })
-LEGACY_UI_RENDERER_PATH = 'client/assets/bundles/module/hero/prefabs/FormationMatrixCellView.prefab'
-LEGACY_UI_RENDERER_SHA256 = '09650ec66a24fb7b84062a42c3e5ca08f0a70ba93da8215ae4a93a1390ba4c2c'
 
 
 def read(path):
@@ -86,17 +84,11 @@ def report_fingerprints(source, recorded_sha256, resource, previous_name=None):
     return fields
 
 
-def check_node_ui_renderers(resource, source, name, components):
-    """拒绝同节点混挂渲染器；仅原样保留明确记录的历史节点。"""
+def check_node_ui_renderers(resource, name, components):
+    """同一节点只能挂接一个渲染器；装饰与文本应放在不同节点。"""
     renderers = tuple(item['__type__'] for item in components if item.get('__type__') in UI_RENDERER_TYPES)
-    if len(renderers) < 2:
-        return None
-    conflict = f'节点 {name!r} 含多个 UIRenderer（{", ".join(renderers)}）'
-    if (resource == LEGACY_UI_RENDERER_PATH and name == 'CurrentBadge'
-            and renderers == ('cc.Sprite', 'cc.Label')
-            and hashlib.sha256(source.replace(b'\r\n', b'\n')).hexdigest() == LEGACY_UI_RENDERER_SHA256):
-        return '历史残留，仅保留原资源指纹：' + conflict
-    raise AssertionError(f'{resource}：{conflict}')
+    if len(renderers) > 1:
+        raise AssertionError(f'{resource}：节点 {name!r} 含多个 UIRenderer（{", ".join(renderers)}）')
 
 
 def check_repaired_panels(data, name):
@@ -207,7 +199,6 @@ def audit():
     changes = {row['path']: row for row in read(ROOT / 'config/prefab-layout-changes.json')}
     renames = {row['to']: row for row in read(ROOT / 'config/prefab-renames.json')}
     report = []
-    renderer_warnings = []
     for file in sorted(assets.rglob('*.prefab'), key=lambda path: path.relative_to(assets).as_posix()):
         source = file.read_bytes()
         data = json.loads(source.decode('utf-8-sig'))
@@ -250,10 +241,7 @@ def audit():
                 mounted = [data[comp['__id__']] for comp in item.get('_components', [])]
                 for comp in mounted:
                     assert comp.get('node', {}).get('__id__') == index, (rel, index, '组件归属错误')
-                warning = check_node_ui_renderers(rel, source, item.get('_name', ''), mounted)
-                if warning:
-                    warnings.append(warning)
-                    renderer_warnings.append((rel, warning))
+                check_node_ui_renderers(rel, item.get('_name', ''), mounted)
             if kind == 'cc.UITransform':
                 size, anchor = item['_contentSize'], item['_anchorPoint']
                 assert size['width'] >= 0 and size['height'] >= 0, (rel, index, '负尺寸')
@@ -345,9 +333,7 @@ def audit():
         assert target.read_text(encoding='utf-8') == text, 'Prefab 审查报告已过期'
     else:
         target.write_bytes(text.encode('utf-8'))
-    print(f'单节点渲染器检查：{len(report)} 份 Prefab，历史记录 {len(renderer_warnings)} 处')
-    for path, warning in renderer_warnings:
-        print(f'  {path}：{warning}')
+    print(f'单节点渲染器检查：{len(report)} 份 Prefab，错误 0，历史告警 0')
     print(f'Prefab 结构审查通过：{len(report)} 份；不据结构结果签署完整视觉验收')
 
 

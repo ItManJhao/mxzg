@@ -1,13 +1,15 @@
 /** 英雄装备选择窗，显示当前部位已穿装备及背包中的候选。按钮只交付装备指令，库存由统一快照刷新。 */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { WearCandidate } from "../data/HeroUtilityData";
 import { _decorator, Button, Label, Node, UITransform, Widget } from "cc";
 import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
-import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
 import { BagModel } from "../../bag/BagModel";
 import { BagEvent } from "../../bag/utils/BagEvent";
 import { EquipmentDetailUtils } from "../../bag/utils/EquipmentDetailUtils";
@@ -25,7 +27,7 @@ interface PickerArgs {
 
 const { ccclass, property } = _decorator;
 /** 普通四槽与装备配置部位编号一致。 */
-const slotNames = ["武器", "头盔", "铠甲", "鞋子"];
+const slotNames = ["heroGrowth.weapon", "heroGrowth.helmet", "heroGrowth.armor", "heroGrowth.boots"];
 
 @UIRegistry.view({
     id: "hero-equipment-picker",
@@ -60,28 +62,22 @@ export class HeroEquipmentPickerView extends BaseView<PickerArgs> {
             || !this.closeButton || !this.list || !this.equippedRow || !this.emptyLabel) {
             throw new Error("装备选择窗缺少参数或预制体绑定");
         }
-        this.titleLabel.string = slotNames[args.slot - 1];
-        const close = this.closeButton.node;
+        this.titleLabel.string = GlobalI18n.instance.t(slotNames[args.slot - 1]);
         const remove = this.equippedRow.getChildByName("ActionButton");
         if (!remove?.getComponent(Button)) {
             throw new Error("装备选择窗缺少已穿装备操作");
         }
         this.bindScroll(this.list, this.onRender, this.onSelect);
-        close.on(Button.EventType.CLICK, this.close, this);
-        remove.on(Button.EventType.CLICK, this.unequip, this);
-        this.ownListener(() => {
-            if (remove.isValid) {
-                remove.off(Button.EventType.CLICK, this.unequip, this);
-            }
-            if (close.isValid) {
-                close.off(Button.EventType.CLICK, this.close, this);
-            }
-            GlobalEvent.instance.offTarget(this);
-        });
+        this.onClick(this.closeButton, this.close);
+        this.onClick(remove, this.unequip);
         this.bindPanelScale(this.panel!, 0.94, 0.9);
-        GlobalEvent.instance.on(BagEvent.BagUpdate, this, this.refreshFromAssets);
-        GlobalEvent.instance.on(HeroRosterEvent.Updated, this, this.refreshFromAssets);
-        GlobalEvent.instance.on(HeroEvent.EquipmentUpdated, this, this.onEquipmentChanged);
+        this.onEvent(BagEvent.BagUpdate, this.refreshFromAssets);
+        this.onEvent(HeroRosterEvent.Updated, this.refreshFromAssets);
+        this.onEvent(HeroEvent.EquipmentUpdated, this.onEquipmentChanged);
+        this.ownListener(GlobalI18n.instance.subscribe(() => {
+            this.titleLabel!.string = GlobalI18n.instance.t(slotNames[args.slot - 1]);
+            this.refresh();
+        }));
         this.refresh();
         this.list.toStart();
     }
@@ -98,9 +94,9 @@ export class HeroEquipmentPickerView extends BaseView<PickerArgs> {
             return;
         }
         const worn = equipment.items.find(item => item.slot === args.slot);
-        this.equippedRow!.active = !!worn;
+        this.panel!.node.getComponent(UIStateSwitch)!.setState(worn ? "equipped" : "empty");
         if (worn) {
-            this.paintRow(this.equippedRow!, worn.templateId, "卸下");
+            this.paintRow(this.equippedRow!, worn.templateId, GlobalI18n.instance.t("heroGrowth.remove"));
         }
         const inset = this.list!.node.getComponent(Widget);
         if (inset) {
@@ -111,12 +107,11 @@ export class HeroEquipmentPickerView extends BaseView<PickerArgs> {
         const items = HeroEquipmentUtils.candidates(BagModel.instance.items, args.slot, worn?.templateId);
         this.list!.list.setData(items);
         this.emptyLabel!.node.active = items.length === 0;
-        this.emptyLabel!.string = "背包中没有可穿戴的装备";
     }
 
     /** 将当前库存格交给同一行模板显示，数量仍由背包持有。 */
     private onRender(node: Node, item: WearCandidate): void {
-        this.paintRow(node, item.itemId, "穿戴");
+        this.paintRow(node, item.itemId, GlobalI18n.instance.t("heroGrowth.equip"));
     }
 
     /** 使用原装备评分、配置属性、品质和星级渲染预制体的固定控件。 */
@@ -137,8 +132,8 @@ export class HeroEquipmentPickerView extends BaseView<PickerArgs> {
         if (stars) {
             stars.string = detail ? (detail.star === 6 ? "◆" : "★".repeat(detail.star)) : "";
         }
-        name.string = detail?.name ?? `装备 ${itemId}`;
-        score.string = detail ? `评分 ${detail.score}` : "评分未同步";
+        name.string = detail?.name ?? GlobalI18n.instance.t("heroGrowth.equipmentId", itemId);
+        score.string = detail ? GlobalI18n.instance.t("heroGrowth.score", LocalizedNumberUtils.formatCompact(detail.score)) : GlobalI18n.instance.t("heroGrowth.scoreMissing");
         attrs.string = detail?.attributes.map(attr => `${attr.name} +${attr.value}`).join("  ") ?? "";
         button.interactable = !!detail && !HeroEquipmentController.instance.busy;
         label.string = action;

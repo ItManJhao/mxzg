@@ -2,10 +2,8 @@
 import hashlib
 import json
 import unittest
-from unittest.mock import patch
 
-import audit_prefabs
-from audit_prefabs import check_node_ui_renderers, report_fingerprints
+from audit_prefabs import ROOT, check_node_ui_renderers, class_id, read, report_fingerprints
 
 
 class AcceptanceFingerprintTest(unittest.TestCase):
@@ -76,7 +74,7 @@ class SingleUIRendererTest(unittest.TestCase):
         ):
             with self.subTest(node=node):
                 components = [{'__type__': name} for name in types]
-                self.assertIsNone(check_node_ui_renderers('Fixture.prefab', b'fixture', node, components))
+                self.assertIsNone(check_node_ui_renderers('Fixture.prefab', node, components))
 
     def test_multiple_renderers_fail_even_when_disabled_or_same_type(self):
         for types in (
@@ -90,27 +88,69 @@ class SingleUIRendererTest(unittest.TestCase):
             with self.subTest(types=types):
                 components = [{'__type__': name, '_enabled': False} for name in types]
                 with self.assertRaises(AssertionError) as found:
-                    check_node_ui_renderers('Fixture.prefab', b'fixture', 'Badge', components)
+                    check_node_ui_renderers('Fixture.prefab', 'Badge', components)
                 self.assertIn("Fixture.prefab：节点 'Badge' 含多个 UIRenderer", str(found.exception))
                 self.assertIn(', '.join(types), str(found.exception))
 
-    def test_historical_warning_requires_same_path_node_and_normalized_bytes(self):
-        source = b'first\nsecond\n'
-        fingerprint = hashlib.sha256(source).hexdigest()
-        path = audit_prefabs.LEGACY_UI_RENDERER_PATH
+    def test_current_badge_rejects_reintroduced_parent_label(self):
+        path = 'client/assets/bundles/module/hero/prefabs/FormationMatrixCellView.prefab'
         components = [{'__type__': 'cc.Sprite'}, {'__type__': 'cc.Label'}]
-        with patch.object(audit_prefabs, 'LEGACY_UI_RENDERER_SHA256', fingerprint):
-            for current in (source, source.replace(b'\n', b'\r\n')):
-                warning = check_node_ui_renderers(path, current, 'CurrentBadge', components)
-                self.assertIn('历史残留', warning)
-            for other_path, other_source, other_name, other_components in (
-                ('NewView.prefab', source, 'CurrentBadge', components),
-                (path, source + b'extra\n', 'CurrentBadge', components),
-                (path, source, 'NewBadge', components),
-                (path, source, 'CurrentBadge', [*components, {'__type__': 'cc.Sprite'}]),
-            ):
-                with self.subTest(path=other_path, source=other_source, node=other_name), self.assertRaises(AssertionError):
-                    check_node_ui_renderers(other_path, other_source, other_name, other_components)
+        with self.assertRaisesRegex(AssertionError, 'CurrentBadge.*多个 UIRenderer'):
+            check_node_ui_renderers(path, 'CurrentBadge', components)
+
+
+class ProgressButtonLayoutTest(unittest.TestCase):
+    """从真实 Prefab 比较返回按钮资源、标签和文字安全区。"""
+
+    @staticmethod
+    def prefab(module, name):
+        return read(ROOT / 'client/assets/bundles/module' / module / 'prefabs' / (name + '.prefab'))
+
+    @staticmethod
+    def node(rows, name):
+        return next(row for row in rows if row['__type__'] == 'cc.Node' and row['_name'] == name)
+
+    @staticmethod
+    def component(rows, node, name):
+        return next(rows[ref['__id__']] for ref in node['_components'] if rows[ref['__id__']]['__type__'] == name)
+
+    def check_caption(self, rows, host, caption):
+        width = self.component(rows, host, 'cc.UITransform')['_contentSize']['width']
+        cap_size = self.component(rows, caption, 'cc.UITransform')['_contentSize']
+        self.assertTrue(caption['_active'])
+        self.assertGreater(cap_size['width'], 0)
+        self.assertGreater(cap_size['height'], 0)
+        self.assertGreaterEqual((width - cap_size['width']) / 2 - abs(caption['_lpos']['x']), 14)
+        label = self.component(rows, caption, 'cc.Label')
+        self.assertEqual(label['_overflow'], 2)
+        uuid = read(ROOT / 'client/assets/scripts/kernel/framework/ui/I18nText.ts.meta')['uuid']
+        i18n = self.component(rows, caption, class_id(uuid))
+        self.assertTrue(i18n['shrink'])
+        return label, i18n
+
+    def test_progress_back_buttons_use_smith_blue_background_and_outline(self):
+        smith = self.prefab('smith', 'SmithView')
+        expected = self.component(smith, self.node(smith, 'BackButton'), 'cc.Sprite')['_spriteFrame']
+        for module, name in (('tower', 'TowerView'), ('dreamland', 'DreamlandView'), ('rainbow', 'RainbowView')):
+            with self.subTest(name=name):
+                rows = self.prefab(module, name)
+                host = self.node(rows, 'BackButton')
+                self.assertEqual(self.component(rows, host, 'cc.Sprite')['_spriteFrame'], expected)
+                caption = self.node(rows, 'BackCaption')
+                self.assertIs(rows[caption['_parent']['__id__']], host)
+                self.assertTrue(self.component(rows, host, 'cc.Button')['_interactable'])
+                label, i18n = self.check_caption(rows, host, caption)
+                self.assertTrue(label['_enableOutline'])
+                self.assertEqual(tuple(label['_color'][channel] for channel in 'rgb'), (255, 255, 255))
+                self.assertEqual(i18n['langKey'], 'shop.back')
+
+    def test_dreamland_primary_captions_clear_button_frames(self):
+        rows = self.prefab('dreamland', 'DreamlandView')
+        for name in ('FriendSupportButton', 'ChallengeButton'):
+            with self.subTest(name=name):
+                host = self.node(rows, name)
+                caption = next(rows[ref['__id__']] for ref in host['_children'] if rows[ref['__id__']]['_name'] == 'Text')
+                self.check_caption(rows, host, caption)
 
 
 if __name__ == '__main__':

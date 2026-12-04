@@ -24,9 +24,6 @@ interface HeroStarAppearance {
 }
 
 export class HeroGrowthDisplayUtils {
-    /** 项目采用日服截图中已有培养页签顺序。 */
-    public static readonly tabNames = ["培养", "升星", "宝石", "神装"] as const;
-
     /** 配置读取不持有游戏状态。 */
     private constructor() {}
 

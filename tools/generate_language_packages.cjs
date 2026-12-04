@@ -43,6 +43,8 @@ function inputs(projectRoot, bundleDirectory) {
     const app = path.join(projectRoot, SOURCE_DIR);
     const sourceFiles = {
         workbook: path.join(projectRoot, 'config/gameconfig/language.xlsx'),
+        questDaily: path.join(projectRoot, 'config/gameconfig/dailytaskmain.xlsx'),
+        questAchievement: path.join(projectRoot, 'config/gameconfig/achievement.xlsx'),
         locales: path.join(app, 'locales.json'),
         strings: path.join(app, 'ui-strings.json'),
         loadingTips: path.join(bundleDirectory, 'loadingtips.json'),
@@ -50,7 +52,7 @@ function inputs(projectRoot, bundleDirectory) {
         exporter: path.join(projectRoot, 'tools/export_gameconfig.py'),
     };
     const byteEntries = Object.entries(sourceFiles).map(([key, file]) => [key, fs.readFileSync(file)]);
-    const source = Object.fromEntries(byteEntries.map(([key, bytes]) => [key, sha(key === 'workbook'
+    const source = Object.fromEntries(byteEntries.map(([key, bytes]) => [key, sha(sourceFiles[key].endsWith('.xlsx')
         ? bytes : Buffer.from(bytes.toString('utf8').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n'), 'utf8'))]));
     const sources = Object.fromEntries(byteEntries);
     const config = json(sources.locales);

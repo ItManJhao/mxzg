@@ -1,4 +1,5 @@
 /** 将实际召唤池和推荐阵容配置转为公示列表，数据与抽取共享同一份策划来源。 */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { SummonReferenceRow } from "../data/HeroUtilityData";
 import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
 import { GlobalConfig } from "../../../game/config/GlobalConfig";
@@ -36,26 +37,26 @@ export class SummonReferenceUtils {
         const total = tiers.reduce((sum, tier) => sum + tier.weight, 0);
         const rows: SummonReferenceRow[] = [];
         if (pool === "NORMAL") {
-            rows.push({ text: "首次基础单抽固定获得" },
+            rows.push({ text: GlobalI18n.instance.t("heroSummon.firstNormal") },
                 this.hero(Number(FirstSummonUtils.system("first_ordinary_lottery"))));
         }
         if (pool === "ADVANCED") {
-            rows.push({ text: "首次高级单抽固定获得" },
+            rows.push({ text: GlobalI18n.instance.t("heroSummon.firstAdvanced") },
                 this.hero(Number(FirstSummonUtils.system("first_senior_lottery"))),
-                { text: "第二次高级单抽固定获得" },
+                { text: GlobalI18n.instance.t("heroSummon.secondAdvanced") },
                 this.hero(Number(FirstSummonUtils.system("second_senior_lottery"))),
-                { text: "下方为基础权重。高级召唤的保底按服务器累计次数生效。" });
+                { text: GlobalI18n.instance.t("heroSummon.baseRates") });
         }
         for (const tier of [...tiers].sort((left, right) => right.star - left.star)) {
             const chance = tier.weight / total;
-            rows.push({ text: `${tier.star} 星英雄  ${this.percent(chance)}` });
+            rows.push({ text: GlobalI18n.instance.t("heroSummon.rateTier", tier.star, this.percent(chance)) });
             rows.push(...this.weighted(tier.heroes, chance));
         }
         if (pool === "ADVANCED") {
             for (const [key, label] of [
-                ["first_adv_summon_guarantee_reward_group", "首次高级十连保底"],
-                ["adv_summon_guarantee_reward_group", `连续 ${FirstSummonUtils.system("adv_summon_guarantee_times")} 抽未获五星的保底`],
-                ["adv_summon_t1_guarantee_reward_group", `累计 ${FirstSummonUtils.system("adv_summon_t1_guarantee_times")} 抽的保底`],
+                ["first_adv_summon_guarantee_reward_group", GlobalI18n.instance.t("heroSummon.firstTenGuarantee")],
+                ["adv_summon_guarantee_reward_group", GlobalI18n.instance.t("heroSummon.noFiveGuarantee", String(FirstSummonUtils.system("adv_summon_guarantee_times")))],
+                ["adv_summon_t1_guarantee_reward_group", GlobalI18n.instance.t("heroSummon.totalGuarantee", String(FirstSummonUtils.system("adv_summon_t1_guarantee_times")))],
             ]) {
                 const group = data.groups[String(FirstSummonUtils.system(key))];
                 if (group?.length) {
@@ -78,11 +79,11 @@ export class SummonReferenceUtils {
             const name = config.getConfig(GlobalConfig.Language, row.name_lang)?.value;
             const description = config.getConfig(GlobalConfig.Language, row.description_lang)?.value;
             const choices: SummonReferenceRow[] = line.map(hero => hero.hero_type
-                ? this.hero(hero.hero_type, `${hero.star} 星`) : { text: "自由位" });
+                ? this.hero(hero.hero_type, GlobalI18n.instance.t("heroGrowth.star", hero.star)) : { text: GlobalI18n.instance.t("heroSummon.flexSlot") });
             const paragraphs = typeof description === "string"
-                ? description.replace(/<[^>]*>/g, "").split(/[，。；]/).map(part => part.trim()).filter(Boolean)
+                ? description.replace(/<[^>]*>/g, "").split(/[\uFF0C\u3002\uFF1B;\n]|\.\s+/).map(part => part.trim()).filter(Boolean)
                 : [];
-            result.push({ text: typeof name === "string" ? name : "推荐阵容" }, ...choices,
+            result.push({ text: typeof name === "string" ? name : GlobalI18n.instance.t("heroSummon.lineups") }, ...choices,
                 ...paragraphs.map(text => ({ text })));
         }
         return result;

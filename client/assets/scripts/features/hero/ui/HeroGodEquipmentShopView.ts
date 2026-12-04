@@ -4,9 +4,10 @@
  */
 import type { MarketOffer } from "../../market/data/MarketModelData";
 import { _decorator, Button, Label, Node, UITransform } from "cc";
-import { GlobalTimeUtils } from "../../../kernel/core/GlobalTimeUtils";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { GlobalClock } from "../../../kernel/core/GlobalClock";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { CountdownLabel } from "../../../kernel/framework/ui/CountdownLabel";
 import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
@@ -15,6 +16,7 @@ import { BagModel } from "../../bag/BagModel";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagEvent } from "../../bag/utils/BagEvent";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
+import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
 import { MarketBuyView } from "../../market/ui/MarketBuyView";
 import { MarketItemCell } from "../../market/ui/MarketItemCell";
 import { HeroGodEquipmentController } from "../HeroGodEquipmentController";
@@ -53,6 +55,8 @@ export class HeroGodEquipmentShopView extends BaseView<void> {
     private section = 1;
     /** 上次渲染的日截止 Unix 秒，用于零点切换时重新绑定货架。 */
     private visibleReset = 0;
+    /** 当前刷新标签是否使用已校准的服务器时钟。 */
+    private clockReady = false;
 
     /** 绑定虚拟列表、共享快照以及时钟，在退出时随页面解绑。 */
     public onOpen(): void {
@@ -69,11 +73,20 @@ export class HeroGodEquipmentShopView extends BaseView<void> {
         this.onEvent(BagEvent.BagUpdate, this.render);
         this.onEvent(HeroRosterEvent.Updated, this.render);
         this.onEvent(HeroEvent.GodEquipmentUpdated, this.render);
+        this.ownListener(GlobalI18n.instance.subscribe(() => {
+            this.tabs!.list.refresh();
+            this.render();
+        }));
         this.schedule(this.tick, 1);
         this.ownListener(() => this.unschedule(this.tick));
         this.tabs!.list.setData(sections);
         this.tabs!.toStart();
         this.render();
+    }
+
+    /** 关闭后停止当前刷新标签的日历时钟。 */
+    public onClose(): void {
+        this.resetLabel?.node.getComponent(CountdownLabel)?.stop();
     }
 
     /** 绑定当前看到的套装名称及选中状态。 */
@@ -107,13 +120,17 @@ export class HeroGodEquipmentShopView extends BaseView<void> {
     private render(): void {
         const state = HeroRosterModel.instance.snapshot.godEquipment?.shop;
         const config = HeroGodEquipmentCatalogUtils.read();
+        const now = GlobalClock.instance.nowSeconds();
+        this.clockReady = now !== null;
         if (!state || !config) {
+            this.visibleReset = 0;
+            this.currencyLabel!.string = "";
             this.shelf!.list.clear();
+            this.updateResetLabel();
             return;
         }
-        const now = GlobalClock.instance.nowSeconds();
         this.visibleReset = HeroGodEquipmentCatalogUtils.resetAt(state, now);
-        this.currencyLabel!.string = String(BagModel.instance.quantity(config.currency));
+        this.currencyLabel!.string = LocalizedNumberUtils.formatCompact(BagModel.instance.quantity(config.currency));
         const current: MarketOffer[] = [];
         for (const product of config.products) {
             if (product.section === this.section) {
@@ -123,13 +140,14 @@ export class HeroGodEquipmentShopView extends BaseView<void> {
             }
         }
         this.shelf!.list.setData(current);
-        this.updateResetLabel(now);
+        this.updateResetLabel();
     }
 
     /** 用同一个通用商品格显示先验报价，购买和商品说明分开。 */
     private showOffer(node: Node, offer: MarketOffer): void {
         node.getComponent(MarketItemCell)!.render(offer, HeroGodEquipmentController.instance.busy,
-            () => this.showItem(offer), () => this.confirmPurchase(offer));
+            () => this.showItem(offer), () => this.confirmPurchase(offer),
+            BagModel.instance.quantity(offer.costItemId) >= offer.costQuantity);
     }
 
     /** 打开商品配置说明，兑换结果所得品质仍由服务器独立抽取。 */
@@ -141,9 +159,14 @@ export class HeroGodEquipmentShopView extends BaseView<void> {
 
     /** 购买确认复用旧商品数量弹窗，报价过期或余额变化时重新校验。 */
     private confirmPurchase(offer: MarketOffer): void {
+        const state = HeroRosterModel.instance.snapshot.godEquipment?.shop;
+        if (!state || this.visibleReset !== HeroGodEquipmentCatalogUtils.resetAt(state, GlobalClock.instance.nowSeconds())) {
+            this.render();
+            return;
+        }
         const resetAt = this.visibleReset;
         if (HeroGodEquipmentCatalogUtils.maximum(offer, BagModel.instance.quantity(offer.costItemId)) <= 0) {
-            GlobalUI.instance.toast("神装碎片不足");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("heroGrowth.god.fragmentMissing"));
             return;
         }
         const controller = HeroGodEquipmentController.instance;
@@ -151,8 +174,9 @@ export class HeroGodEquipmentShopView extends BaseView<void> {
             offer,
             refreshOn: [HeroEvent.GodEquipmentUpdated, HeroRosterEvent.Updated],
             read: () => {
+                const current = HeroRosterModel.instance.snapshot.godEquipment?.shop;
                 const latest = this.offer(offer.productId);
-                if (!latest || this.visibleReset !== resetAt) {
+                if (!latest || !current || HeroGodEquipmentCatalogUtils.resetAt(current, GlobalClock.instance.nowSeconds()) !== resetAt) {
                     return null;
                 }
                 return {
@@ -169,20 +193,20 @@ export class HeroGodEquipmentShopView extends BaseView<void> {
     private tick(): void {
         const state = HeroRosterModel.instance.snapshot.godEquipment?.shop;
         const now = GlobalClock.instance.nowSeconds();
-        if (state && HeroGodEquipmentCatalogUtils.resetAt(state, now) !== this.visibleReset) {
+        if ((now !== null) !== this.clockReady
+            || (state && HeroGodEquipmentCatalogUtils.resetAt(state, now) !== this.visibleReset)) {
             this.render();
-            return;
         }
-        this.updateResetLabel(now);
     }
 
     /** 显示距每日限购刷新还剩多久，缺少校准时间或截止时刻时显示每日刷新说明。 */
-    private updateResetLabel(now: number | null): void {
-        if (now === null || this.visibleReset === 0) {
-            this.resetLabel!.string = "每天0点刷新购买次数";
-            return;
+    private updateResetLabel(): void {
+        const countdown = this.resetLabel!.node.getComponent(CountdownLabel)!;
+        if (this.clockReady && this.visibleReset > 0) {
+            countdown.startUntil(this.visibleReset, { formatKey: "heroGrowth.god.resetCountdown" });
+        } else {
+            countdown.stop();
+            this.resetLabel!.string = GlobalI18n.instance.t("heroGrowth.god.resetDaily");
         }
-        const remain = Math.max(0, this.visibleReset - now);
-        this.resetLabel!.string = `${GlobalTimeUtils.formatHoursMinutesSeconds(remain)} 后刷新`;
     }
 }

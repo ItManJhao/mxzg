@@ -2,6 +2,9 @@
  * 创造法阵的配方、试览和备料页。沿旧版在这里挑选本体与素材，
  * 实际消耗和结果交给 HeroStarController，名册和库存始终由服务端快照刷新。
  */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { UITabGroup } from "../../../kernel/framework/ui/UITabGroup";
+import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
 import type { ISpineActor } from "../../battle/data/BattleViewData";
 import type { HeroStarMaterialsData, HeroStarReceipt } from "../data/HeroControllerData";
 import type { HeroCreationOption, HeroStarMaterialRow } from "../data/HeroUtilityData";
@@ -59,6 +62,8 @@ export class HeroCreationView extends BaseView<HeroCreationArgs> {
     @property(Button) skillButton: Button | null = null;
     /** 六个元素筛选，索引 0 为全部。 */
     @property([Button]) filters: Button[] = [];
+    /** 固定元素筛选的点击与选中状态。 */
+    @property(UITabGroup) private filterTabs: UITabGroup | null = null;
     /** 筛选提醒的布局锚点，与元素过滤按钮同序。 */
     @property([Node]) filterReminderAnchors: Node[] = [];
     /** 虚拟英雄配方网格，复用名册头像格。 */
@@ -134,7 +139,7 @@ export class HeroCreationView extends BaseView<HeroCreationArgs> {
         if (!this.panel || !this.closeButton || !this.infoButton || !this.skillButton || !this.list
             || !this.heroName || !this.heroElement || !this.heroLevel || !this.heroPose || !this.heroFallback
             || !this.costLabel || !this.composeButton || !this.resultPanel || !this.resultText
-            || !this.resultButton || this.filters.length !== 6
+            || !this.resultButton || !this.filterTabs || this.filters.length !== 6
             || this.resultIcons.length !== 2 || this.resultAttributes.length !== 4
             || this.heroStars.length !== 5 || this.attributes.length !== 4 || this.materialButtons.length !== 4
             || this.materialIcons.length !== 4 || this.materialNames.length !== 4 || this.materialCounts.length !== 4) {
@@ -195,15 +200,15 @@ export class HeroCreationView extends BaseView<HeroCreationArgs> {
         this.onClick(this.composeButton!, () => this.compose());
         this.onClick(this.heroPose!, () => this.actor?.play("attack"));
         this.onClick(this.resultButton!, () => { this.resultPanel!.active = false; });
-        this.filters.forEach((button, index) => this.onClick(button, () => {
-            if (this.element !== index) {
-                this.element = index;
-                this.templateId = 0;
-                this.clearDraft();
-                this.refresh();
-                this.list!.toStart();
-            }
+        this.filterTabs!.select("0", false);
+        this.ownListener(this.filterTabs!.onChange(key => {
+            this.element = Number(key);
+            this.templateId = 0;
+            this.clearDraft();
+            this.refresh();
+            this.list!.toStart();
         }));
+        this.ownListener(GlobalI18n.instance.subscribe(() => this.refresh()));
         this.materialButtons.forEach((button, index) => this.onClick(button, () => this.openMaterials(index)));
     }
 
@@ -271,9 +276,12 @@ export class HeroCreationView extends BaseView<HeroCreationArgs> {
         const { face, recipe } = option;
         const preview = HeroCreationUtils.preview(option);
         this.heroName!.string = face.name;
-        this.heroLevel!.string = `等级：${preview.level}`;
+        this.heroLevel!.string = GlobalI18n.instance.t("heroGrowth.level", preview.level);
         GlobalRes.setSprite(this.heroElement, GameAssetPathUtils.ui("hero", "hero-icon_elem-" + (face.elem ?? 0)));
-        this.attributes.forEach((label, index) => { label.string = String(preview.attributes?.[index] ?? "—"); });
+        this.attributes.forEach((label, index) => {
+            const amount = preview.attributes?.[index];
+            label.string = amount === undefined ? "—" : LocalizedNumberUtils.formatCompact(amount);
+        });
         const stars = HeroGrowthDisplayUtils.starAppearance(recipe.toStar);
         this.heroStars.forEach((node, index) => {
             node.active = index < stars.count;
@@ -316,7 +324,7 @@ export class HeroCreationView extends BaseView<HeroCreationArgs> {
                 : replacement ?? configured?.icon ?? GameAssetPathUtils.item(20_000_000 + 100_000 * element + 1000 * Math.max(3, Math.min(5, row.star)));
             const candidates = HeroStarUtils.candidates({ templateId: option.face.templateId, id: this.baseId }, row,
                 roster, this.used(row.row)).length;
-            this.renderSlot(index + 1, configured?.name ?? `${row.star}星英雄`, icon ?? null,
+            this.renderSlot(index + 1, configured?.name ?? GlobalI18n.instance.t("heroGrowth.starHero", row.star), icon ?? null,
                 Math.min(row.count, count + (choice.useReplacement ? stock : 0)), row.count, candidates + stock >= row.count);
         });
         this.costLabel!.string = HeroCreationUtils.costText(option.recipe, this.quantity);
@@ -364,8 +372,8 @@ export class HeroCreationView extends BaseView<HeroCreationArgs> {
         }
         const row = index > 0 ? option.recipe.rows[index - 1] : undefined;
         void GlobalUI.instance.openChild(this, HeroGrowthPickerView, {
-            title: row?.label ?? `选择 ${option.recipe.fromStar} 星${option.face.name}作为本体`,
-            empty: "没有符合条件的英雄",
+            title: row?.label ?? GlobalI18n.instance.t("heroGrowth.creation.base", option.recipe.fromStar, option.face.name),
+            empty: GlobalI18n.instance.t("heroGrowth.creation.empty"),
             choices: () => this.materialChoices(option, row),
             choose: key => this.chooseMaterial(option, key, row),
         }).catch(() => { /* 界面打开异常由 GlobalUI 统一反馈。 */ });
@@ -381,17 +389,17 @@ export class HeroCreationView extends BaseView<HeroCreationArgs> {
             const face = HeroCatalog.find(hero.templateId);
             const chosen = selected ? selected.heroIds.includes(hero.id) : this.baseId === hero.id;
             return {
-                key: hero.id, title: face?.name ?? "英雄", caption: `Lv.${hero.level} · ${hero.star}星`,
-                details: !row && hero.deployed ? "当前已上阵" : undefined,
-                icon: face?.icon ?? null, action: chosen ? "取消" : "选用",
+                key: hero.id, title: face?.name ?? GlobalI18n.instance.t("heroGrowth.hero"), caption: `Lv.${hero.level} · ${GlobalI18n.instance.t("heroGrowth.star", hero.star)}`,
+                details: !row && hero.deployed ? GlobalI18n.instance.t("heroGrowth.creation.deployed") : undefined,
+                icon: face?.icon ?? null, action: chosen ? GlobalI18n.instance.t("heroGrowth.cancel") : GlobalI18n.instance.t("heroGrowth.apply"),
             };
         });
         if (row?.replacementItemId && selected && selected.heroIds.length < row.count) {
             const stock = this.quantity(row.replacementItemId);
             const bagItem = BagItemCatalog.face(row.replacementItemId, stock);
             choices.push({
-                key: "replacement", title: bagItem.title, caption: `持有 ${stock}`,
-                icon: bagItem.icon, action: selected.useReplacement ? "取消" : "替代",
+                key: "replacement", title: bagItem.title, caption: GlobalI18n.instance.t("heroGrowth.owned", stock),
+                icon: bagItem.icon, action: selected.useReplacement ? GlobalI18n.instance.t("heroGrowth.cancel") : GlobalI18n.instance.t("heroGrowth.creation.substitute"),
             });
         }
         return choices;
@@ -425,14 +433,14 @@ export class HeroCreationView extends BaseView<HeroCreationArgs> {
     /** 旧玩法说明保存在统一语言配置，通用说明窗关闭后回原法阵。 */
     private openInfo(): void {
         const config = ProjectConfigStore.instance;
-        const title = config.getConfig(GlobalConfig.Language, 42018)?.value ?? "创造法阵";
+        const title = config.getConfig(GlobalConfig.Language, 42018)?.value ?? GlobalI18n.instance.t("heroGrowth.creation.title");
         const message = config.getConfig(GlobalConfig.Language, 42019)?.value?.replace(/\\n/g, "\n");
         if (!message) {
-            GlobalUI.instance.toast("玩法说明暂不可用");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("heroGrowth.creation.rulesMissing"));
             return;
         }
         void GlobalUI.instance.openChild(this, ConfirmView, {
-            title, message, showCancel: false, confirmText: "知道了", onConfirm: () => {},
+            title, message, showCancel: false, confirmText: GlobalI18n.instance.t("heroGrowth.creation.ack"), onConfirm: () => {},
         }).catch(() => { /* 界面打开异常由 GlobalUI 统一反馈。 */ });
     }
 
@@ -447,11 +455,11 @@ export class HeroCreationView extends BaseView<HeroCreationArgs> {
             templateId: option.face.templateId, star: option.recipe.toStar, stage,
         }).filter(skill => skill.available && skill.id > 0);
         void GlobalUI.instance.openChild(this, HeroGrowthPickerView, {
-            title: option.face.name + "技能预览",
-            empty: "没有可展示的技能说明",
+            title: GlobalI18n.instance.t("heroGrowth.creation.preview", option.face.name),
+            empty: GlobalI18n.instance.t("heroGrowth.creation.noSkills"),
             choices: () => skills.map(skill => ({
                 key: String(skill.slot), title: skill.name, caption: HeroSkillUtils.status(skill),
-                icon: skill.icon, action: "查看",
+                icon: skill.icon, action: GlobalI18n.instance.t("heroGrowth.view"),
             })),
             choose: key => {
                 const skill = skills.find(value => String(value.slot) === key);
@@ -473,11 +481,11 @@ export class HeroCreationView extends BaseView<HeroCreationArgs> {
             return;
         }
         if (!hero || hero.templateId !== option.face.templateId || hero.star !== option.recipe.fromStar) {
-            GlobalUI.instance.toast("请选择要升星的英雄本体");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("heroGrowth.creation.chooseBase"));
             return;
         }
         if (!controller.eligible(option.recipe) || !HeroCreationUtils.payable(option.recipe, this.materials, this.quantity)) {
-            GlobalUI.instance.toast("升星条件或材料不足");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("heroGrowth.creation.materialMissing"));
             return;
         }
         this.submittedId = hero.id;
@@ -507,15 +515,18 @@ export class HeroCreationView extends BaseView<HeroCreationArgs> {
         if (result && hero) {
             const face = HeroCatalog.find(hero.templateId);
             this.result = undefined;
-            this.resultText!.string = `${face?.name ?? "英雄"} · Lv.${hero.level} · ${result.fromStar} 星 → ${result.toStar} 星`;
+            this.resultText!.string = GlobalI18n.instance.t("heroGrowth.creation.result", face?.name ?? GlobalI18n.instance.t("heroGrowth.hero"),
+                hero.level, result.fromStar, result.toStar);
             this.resultIcons.forEach(node => GlobalRes.setSprite(node, face?.icon ?? null));
             const keys = ["atk", "hp", "def", "spd"] as const;
             this.resultAttributes.forEach((label, index) => {
                 const key = keys[index];
                 const before = this.beforeStats?.[key];
                 const after = hero.baseStats?.[key];
-                label.node.parent!.active = before !== undefined && after !== undefined && before !== after;
-                label.string = `${before ?? "—"}   →   ${after ?? "—"}`;
+                const changed = before !== undefined && after !== undefined && before !== after;
+                label.node.parent!.active = changed;
+                label.string = changed
+                    ? `${LocalizedNumberUtils.formatCompact(before)}   →   ${LocalizedNumberUtils.formatCompact(after)}` : "";
             });
             this.beforeStats = undefined;
             this.resultPanel!.active = true;

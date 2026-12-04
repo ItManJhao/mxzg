@@ -87,6 +87,13 @@ async function main(): Promise<void> {
     assert.deepEqual([nile.stars, nile.level], [14, 400]);
     assert.deepEqual(stats(HeroIllustrationUtils.preview(nile, nile.evolutionBranches![0], config)),
         [106700, 999504, 2933, 2397]);
+    const prefab = JSON.parse(readFileSync("client/assets/bundles/module/hero/prefabs/HeroIllustrationView.prefab", "utf8"));
+    const view = prefab.find(component => Array.isArray(component.skillNames));
+    const row = prefab.find(node => node._name === "SkillRow");
+    const names = row._children.filter(reference => prefab[reference.__id__]._name === "SkillName");
+    assert.equal(names.length, 4);
+    assert.deepEqual(view.skillNames.map(reference => prefab[reference.__id__].node), names,
+        "四个同名技能标签按原槽位顺序绑定");
     console.log("PASS 英雄图鉴 268 格、进化图鉴 29 英雄与双分支");
 }
 

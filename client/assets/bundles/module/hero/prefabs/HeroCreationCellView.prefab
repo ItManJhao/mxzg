@@ -59,6 +59,9 @@
       },
       {
         "__id__": 94
+      },
+      {
+        "__id__": 101
       }
     ],
     "_prefab": {
@@ -381,6 +384,9 @@
       },
       {
         "__id__": 17
+      },
+      {
+        "__id__": 102
       }
     ],
     "_prefab": {
@@ -473,7 +479,7 @@
     "_fontFamily": "Arial",
     "_lineHeight": 18,
     "_overflow": 2,
-    "_enableWrapText": true,
+    "_enableWrapText": false,
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9",
       "__expectedType__": "cc.TTFFont"
@@ -718,6 +724,9 @@
       },
       {
         "__id__": 31
+      },
+      {
+        "__id__": 103
       }
     ],
     "_prefab": {
@@ -766,7 +775,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 36,
+      "width": 52,
       "height": 24
     },
     "_anchorPoint": {
@@ -810,7 +819,7 @@
     "_fontFamily": "Arial",
     "_lineHeight": 18,
     "_overflow": 2,
-    "_enableWrapText": true,
+    "_enableWrapText": false,
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9",
       "__expectedType__": "cc.TTFFont"
@@ -2406,5 +2415,50 @@
       "x": 0.5,
       "y": 0.5
     }
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 1
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 14
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 28
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
   }
 ]

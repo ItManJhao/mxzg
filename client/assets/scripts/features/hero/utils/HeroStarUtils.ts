@@ -2,6 +2,7 @@
  * 把旧升星配方投影为材料行、替代品与只读消费文案。
  * 英雄详情用已同步名册筛选素材，最终角色归属与扣费由服务器复核。
  */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { HeroStarMaterialRow, HeroStarRecipeData } from "../data/HeroUtilityData";
 import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
 import { GlobalConfig, type HeroTypeRow } from "../../../game/config/GlobalConfig";
@@ -21,7 +22,8 @@ interface RawStarMaterial {
 /** 配方与候选均由当前已安装配置和名册计算，切换区服或英雄不保留旧数据。 */
 export class HeroStarUtils {
     /** 元素索引与 HeroType 对应，0 是通配。 */
-    private static readonly elementLabels = ["任意系", "火系", "水系", "木系", "光系", "暗系"];
+    private static readonly elementKeys = ["heroGrowth.star.anyElement", "heroGrowth.star.fireElement",
+        "heroGrowth.star.waterElement", "heroGrowth.star.woodElement", "heroGrowth.star.lightElement", "heroGrowth.star.darkElement"] as const;
 
     /** 配方与选择计算不需要创建工具实例。 */
     private constructor() {}
@@ -68,10 +70,12 @@ export class HeroStarUtils {
             minimumOwnedHeroes,
             costs: Array.from(costs, ([itemId, quantity]) => ({ itemId, quantity })),
             rows: materials.map((material, row) => {
+                const i18n = GlobalI18n.instance;
                 const replacement = material.replace_item || null;
-                const group = material.elem === -1 ? "同系" : this.elementLabels[material.elem];
+                const group = material.elem === -1 ? "heroGrowth.star.sameElement" : this.elementKeys[material.elem];
                 const name = material.type > 0 ? HeroCatalog.find(material.type, config)?.name ?? String(material.type)
-                    : material.type === -1 ? "同名英雄" : `${group}英雄`;
+                    : i18n.t(material.type === -1 ? "heroGrowth.star.sameHero" : group);
+                const line = i18n.t("heroGrowth.star.material", material.star, name, material.num);
                 const replacementName = replacement ? BagItemCatalog.face(replacement, 1, config).title : "";
                 return {
                     row,
@@ -80,7 +84,7 @@ export class HeroStarUtils {
                     star: material.star,
                     count: material.num,
                     replacementItemId: replacement,
-                    label: `${material.star}星${name} ×${material.num}${replacementName ? `（可用${replacementName}替代）` : ""}`,
+                    label: replacementName ? i18n.t("heroGrowth.star.replacement", line, replacementName) : line,
                 };
             }),
         };

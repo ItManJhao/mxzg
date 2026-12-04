@@ -25,7 +25,19 @@
     "smith.",
     "vip.",
     "shop.",
-    "blessing."
+    "blessing.",
+    "hero.",
+    "formation.",
+    "tavern.",
+    "quest.",
+    "ranking.",
+    "tower.",
+    "dreamland.",
+    "rainbow.",
+    "summon.",
+    "heroGrowth.",
+    "heroSummon.",
+    "progressUi."
   ],
   "v2SourceDirectories": [
     "features/common/ui",
@@ -45,7 +57,14 @@
     "features/blessingpool",
     "features/trial",
     "features/smith",
-    "features/vip"
+    "features/vip",
+    "features/hero/ui",
+    "features/tavern/ui",
+    "features/quest/ui",
+    "features/ranking/ui",
+    "features/tower/ui",
+    "features/dreamland/ui",
+    "features/rainbow/ui"
   ],
   "v2SourceFiles": [
     "kernel/framework/ui/UIButton.ts",
@@ -64,7 +83,22 @@
     "features/gm/GmController.ts",
     "features/gm/GmPreviewMenu.ts",
     "features/mail/utils/MailDisplayUtils.ts",
-    "game/app/BootChrome.ts"
+    "game/app/BootChrome.ts",
+    "features/hero/FormationController.ts",
+    "features/hero/HeroRosterController.ts",
+    "features/hero/HeroLevelController.ts",
+    "features/hero/HeroStarController.ts",
+    "features/hero/HeroEquipmentController.ts",
+    "features/hero/HeroJewelController.ts",
+    "features/hero/HeroArtifactController.ts",
+    "features/hero/HeroGodEquipmentController.ts",
+    "features/hero/utils/HeroArtifactUtils.ts",
+    "features/hero/utils/HeroGodEquipmentCatalogUtils.ts",
+    "features/hero/utils/HeroGodEquipmentUtils.ts",
+    "features/hero/utils/HeroStarUtils.ts",
+    "features/hero/utils/HeroRosterUtils.ts",
+    "features/hero/utils/HeroSkillUtils.ts",
+    "features/hero/utils/SummonReferenceUtils.ts"
   ],
   "locales": [
     {

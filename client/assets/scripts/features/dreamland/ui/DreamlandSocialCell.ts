@@ -1,10 +1,12 @@
 /** 梦境社交列表的通用行。头像、奖励与操作使用预制体既有挂点，行复用时解除旧点击意图。 */
+import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
 import type { DreamlandSocialRow } from "../data/DreamlandViewData";
 import { _decorator, Button, Component, Label, Node } from "cc";
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
-import type { DreamlandRankEntryData, DreamlandRewardAmount } from "../../../game/protocol/Protocol";
+import { UIButton } from "../../../kernel/framework/ui/UIButton";
 import { RolePortraitUtils } from "../../account/utils/RolePortraitUtils";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
+import { RewardStrip } from "../../common/ui/RewardStrip";
 
 const { ccclass, property } = _decorator;
 
@@ -26,6 +28,8 @@ export class DreamlandSocialCell extends Component {
     @property(Label) private marker: Label | null = null;
     /** 奖励按服务器配置顺序使用固定图标槽。 */
     @property([Node]) private rewardSlots: Node[] = [];
+    /** 由公共奖励条控制既有格子的显示和回收。 */
+    @property(RewardStrip) private rewards!: RewardStrip;
     /** 背包品质框对应奖励图标槽。 */
     @property([Node]) private rewardFrames: Node[] = [];
     /** 奖励道具图片对应奖励图标槽。 */
@@ -38,10 +42,11 @@ export class DreamlandSocialCell extends Component {
     @property(Label) private actionLabel: Label | null = null;
     /** 行每次复用均替换数据，迟到图片与点击据此辨别当前行。 */
     private row: DreamlandSocialRow | null = null;
+    private stopAction?: () => void;
 
     /** 首次初始化只绑定一次操作入口。 */
     protected onLoad(): void {
-        this.actionButton!.node.on(Button.EventType.CLICK, this.onAction, this);
+        this.stopAction = UIButton.bind(this.actionButton!.node, () => this.row?.action?.());
     }
 
     /** 绑定虚拟列表的当前行并切换图标、画像、奖励或按钮。 */
@@ -60,20 +65,18 @@ export class DreamlandSocialCell extends Component {
         this.actionButton!.node.active = !!row.button;
         this.actionButton!.interactable = !!row.action;
         this.actionLabel!.string = row.button ?? "";
-        this.rewardSlots.forEach((slot, index) => {
-            const reward = row.rewards?.[index];
-            slot.active = !!reward;
-            if (reward) {
-                const face = BagItemCatalog.face(reward.itemId, reward.quantity);
-                this.rewardCounts[index].string = String(reward.quantity);
-                GlobalRes.setSprite(this.rewardFrames[index], face.frame ?? null, stillBound);
-                GlobalRes.setSprite(this.rewardIcons[index], face.icon ?? null, stillBound);
-            }
+        this.rewards.configure(row.rewards ?? [], undefined, (slot, reward) => {
+            const index = this.rewardSlots.indexOf(slot);
+            const face = reward ? BagItemCatalog.face(reward.itemId, reward.quantity) : null;
+            this.rewardCounts[index].string = reward ? LocalizedNumberUtils.formatCompact(reward.quantity) : "";
+            GlobalRes.setSprite(this.rewardFrames[index], face?.frame ?? null, stillBound);
+            GlobalRes.setSprite(this.rewardIcons[index], face?.icon ?? null, stillBound);
         });
     }
 
-    /** 将点击交给当前行的窗口回调，禁用状态无业务回调。 */
-    private onAction(): void {
-        this.row?.action?.();
+    /** 虚拟行销毁时解除点击并作废在途资源。 */
+    protected onDestroy(): void {
+        this.stopAction?.();
+        this.row = null;
     }
 }

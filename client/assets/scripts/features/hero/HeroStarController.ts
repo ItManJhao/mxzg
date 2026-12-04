@@ -2,6 +2,7 @@
  * 提交真实英雄升星，回包仅确认本次结果，英雄与库存由统一快照刷新。
  * 材料选择归页面草稿，本模块由应用持有，页面打开关闭不重建协议监听。
  */
+import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import type { HeroStarMaterialsData, HeroStarReceipt } from "./data/HeroControllerData";
 import type { HeroStarRecipeData } from "./data/HeroUtilityData";
 import { BaseController } from "../../kernel/framework/BaseController";
@@ -97,15 +98,15 @@ export class HeroStarController extends BaseController {
         this.waiting = false;
         this.rewards?.restoreItems(receipt.requestId, receipt.assetRevision, receipt.refunded);
         this.emit(HeroEvent.StarUpdated, receipt);
-        GlobalUI.instance.toast(`英雄已升至 ${receipt.toStar} 星`);
+        GlobalUI.instance.toast(GlobalI18n.instance.t("heroGrowth.star.upgraded", receipt.toStar));
     }
 
     /** 发送失败释放按钮，断线后以重连拿到的英雄快照判断结果。 */
     private onFailure(error: unknown): void {
         this.waiting = false;
         this.emit(HeroEvent.StarUpdated, undefined);
-        const message = error instanceof SocketFailure && error.interrupted ? "升星结果待同步，恢复连接后请查看英雄信息"
-            : error instanceof Error ? error.message : "英雄升星失败";
+        const message = error instanceof SocketFailure && error.interrupted ? GlobalI18n.instance.t("heroGrowth.star.resultPending")
+            : error instanceof Error ? error.message : GlobalI18n.instance.t("heroGrowth.star.failed");
         GlobalUI.instance.toast(message);
     }
 }

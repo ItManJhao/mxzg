@@ -1,4 +1,5 @@
 /** 英雄属性明细，读取唯一名册快照并沿用旧属性图标。未接入的加成只记录范围。 */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { _decorator, Button, Label, Node, UITransform } from "cc";
 import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
 import { GlobalConfig } from "../../../game/config/GlobalConfig";
@@ -55,6 +56,7 @@ export class HeroAttributesView extends BaseView<{ heroId: string }> {
         });
         this.bindPanelScale(this.panel!, 0.94, 0.9);
         GlobalEvent.instance.on(HeroRosterEvent.Updated, this, this.refresh);
+        this.ownListener(GlobalI18n.instance.subscribe(() => this.refresh()));
         this.refresh();
     }
 
@@ -67,7 +69,6 @@ export class HeroAttributesView extends BaseView<{ heroId: string }> {
             return;
         }
         this.coverageLabel!.node.active = !stats.complete;
-        this.coverageLabel!.string = "已计入装备与套装，其余加成待接入";
         this.list!.list.setData(attributes.map(([id, field]) => ({ id, value: stats.values[field] })));
     }
 
@@ -79,7 +80,7 @@ export class HeroAttributesView extends BaseView<{ heroId: string }> {
             throw new Error("英雄属性行缺少图标和文字");
         }
         const name = ProjectConfigStore.instance.getConfig(GlobalConfig.Language, 2150000 + row.id)?.value;
-        label.string = `${name ?? row.id}：${row.value}`;
+        label.string = GlobalI18n.instance.t("hero.detail.attributeLine", name ?? row.id, row.value);
         GlobalRes.setSprite(icon, GameAssetPathUtils.ui("hero", `hero-info-2_spr-attribute-${row.id}`));
     }
 }

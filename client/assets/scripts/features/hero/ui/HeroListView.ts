@@ -2,13 +2,15 @@
  * 英雄名册与图鉴页面。名册读取 HeroRosterModel，图鉴从配置读取各元素的预览英雄。
  * Prefab 保存看板、页签和列表；持有实例和图鉴模板分别打开培养页和只读预览页。
  */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { HeroIllustrationEntry } from "../data/HeroUtilityData";
 import type { HeroCellModelData } from "../data/HeroViewData";
-import { _decorator, Button, director, Director, Label, Node, RichText, Sprite, SpriteFrame } from "cc";
+import { _decorator, Button, director, Director, Label, Node, RichText } from "cc";
 import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
 import { GlobalConfig } from "../../../game/config/GlobalConfig";
 import { GlobalLog } from "../../../kernel/core/GlobalLog";
-import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
+import { UITabGroup } from "../../../kernel/framework/ui/UITabGroup";
+import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
@@ -57,8 +59,10 @@ export class HeroListView extends BaseView {
     @property(Button) btnHero: Button | null = null;
     /** 图鉴页签，进入时从上次浏览的图鉴元素开始。 */
     @property(Button) catalogTab: Button | null = null;
-    /** 页签选中和未选中的原版背景，顺序为亮色、深色。 */
-    @property([SpriteFrame]) tabFrames: SpriteFrame[] = [];
+    /** 名册、图鉴页签共用选中效果和点击处理。 */
+    @property(UITabGroup) rosterTabGroup: UITabGroup | null = null;
+    /** 名册、图鉴的元素栏和附属入口显示状态。 */
+    @property(UIStateSwitch) modeState: UIStateSwitch | null = null;
     /** 图鉴的五个元素入口，按火、水、风、光、暗排列，无全选组。 */
     @property([Button]) catalogElements: Button[] = [];
     /** 图鉴的五个亮圈，作为选中元素的视觉状态。 */
@@ -127,10 +131,20 @@ export class HeroListView extends BaseView {
         this.validateBindings();
         this.closed = false;
         this.bindScroll(this.heroScroll!, this.onRender, this.onSelect);
-        GlobalEvent.instance.on(HeroRosterEvent.Updated, this, this.refresh);
+        this.onEvent(HeroRosterEvent.Updated, this.refresh);
+        this.ownListener(GlobalI18n.instance.subscribe(() => {
+            this.showDialogue();
+            this.refresh();
+        }));
+        if (this.rosterTabGroup) {
+            this.ownListener(this.rosterTabGroup.onChange(key => this.selectTab(key === "catalog")));
+        }
         this.bindButtons();
         this.showCharacter();
         this.showDialogue();
+        if (this.dialogueButton) {
+            this.onClick(this.dialogueButton, this.onDialogueClick);
+        }
         this.refresh();
     }
 
@@ -153,7 +167,7 @@ export class HeroListView extends BaseView {
         if (!this.heroScroll || !this.emptyLabel || !this.capacityLabel || this.elemButtons.length !== 6
             || this.elemButtons.some(button => !button?.node) || this.rosterSelection.length !== 6
             || this.catalogElements.length !== 5 || this.catalogSelection.length !== 5
-            || this.catalogElements.some(button => !button?.node) || this.tabFrames.length !== 2
+            || this.catalogElements.some(button => !button?.node)
             || !this.btnHero || !this.catalogTab || !this.evolutionCatalogButton
             || !this.dragonTab || !this.astrolabeButton) {
             throw new Error("英雄列表缺少名册、图鉴或元素筛选绑定");
@@ -174,18 +188,18 @@ export class HeroListView extends BaseView {
         }
     }
 
-    /** 显示旧提示表首条对白，沿用原文、高亮和本次打开期的按钮监听。 */
+    /** 显示提示表首条对白，优先使用窗口专用排版文案。 */
     private showDialogue(): void {
         const body = this.dialogueText;
         const bubble = body?.node.parent;
-        const button = this.dialogueButton;
         const label = this.dialogueActionLabel;
-        if (!body || !bubble || !button || !label) {
+        if (!body || !bubble || !label) {
             return;
         }
         const config = ProjectConfigStore.instance;
         const { rows: [tip] } = config.getFileByPath("config/herobagjump") as { rows: readonly HeroListTip[] };
-        const content = tip && config.getConfig(GlobalConfig.Language, tip.lang)?.value;
+        const content = tip && (GlobalI18n.instance.text("hero.detail.listDialogue." + tip.lang)
+            ?? config.getConfig(GlobalConfig.Language, tip.lang)?.value);
         const action = tip && config.getConfig(GlobalConfig.Language, tip.go_lang)?.value;
         bubble.active = !!content && !!action;
         if (!bubble.active || !content || !action) {
@@ -194,9 +208,12 @@ export class HeroListView extends BaseView {
         }
         body.string = ItemDetailUtils.richText(content);
         label.string = action;
-        const onClick = () => GlobalUI.instance.toast(tip.atom === "act_daily_gift" ? "每日礼包暂未开放" : "该入口暂未开放");
-        const node = button.node;
-        this.onClick(node, onClick);
+    }
+
+    /** 根据当前提示表的首条动作展示入口状态。 */
+    private onDialogueClick(): void {
+        const { rows: [tip] } = ProjectConfigStore.instance.getFileByPath("config/herobagjump") as { rows: readonly HeroListTip[] };
+        GlobalUI.instance.toast(tip?.atom === "act_daily_gift" ? GlobalI18n.instance.t("hero.detail.dailyGiftUnavailable") : GlobalI18n.instance.t("hero.detail.featureUnavailable"));
     }
 
     /** 显示当前页签、元素和列表，以真实名册判断图鉴灰态。 */
@@ -208,21 +225,16 @@ export class HeroListView extends BaseView {
             this.watchShown();
             return;
         }
-        this.btnHero!.node.getComponent(Sprite)!.spriteFrame = this.tabFrames[this.catalogOpen ? 1 : 0];
-        this.catalogTab!.node.getComponent(Sprite)!.spriteFrame = this.tabFrames[this.catalogOpen ? 0 : 1];
-        this.capacityLabel!.node.parent!.active = !this.catalogOpen;
-        this.dragonTab!.node.active = this.catalogOpen;
-        this.astrolabeButton!.node.active = this.catalogOpen;
-        this.evolutionCatalogButton!.node.active = this.catalogOpen;
+        const mode = this.catalogOpen ? "catalog" : "roster";
+        this.rosterTabGroup?.select(mode, false);
+        this.modeState?.setState(mode);
         this.rosterSelection.forEach((mark, index) => { mark.active = index === this.elem; });
         this.catalogSelection.forEach((mark, index) => { mark.active = index + 1 === this.catalogElem; });
-        this.elemButtons[0].node.parent!.active = !this.catalogOpen;
-        this.catalogElements[0].node.parent!.active = this.catalogOpen;
         if (this.catalogOpen) {
             const roster = this.roster.snapshot;
             this.catalogRows = HeroIllustrationUtils.list(this.catalogElem, roster.heroes, roster.illustrations);
             const cells = this.catalogRows.map(entry => HeroListPresentation.illustrationCell(entry));
-            this.emptyLabel!.string = cells.length ? "" : "该元素暂无英雄";
+            this.emptyLabel!.string = cells.length ? "" : GlobalI18n.instance.t("hero.detail.noCatalog");
             this.emptyLabel!.node.active = !cells.length;
             this.heroScroll.list.setData(cells);
         } else {
@@ -333,10 +345,8 @@ export class HeroListView extends BaseView {
                     }
                 });
         });
-        bind(this.btnHero, () => this.selectTab(false));
-        bind(this.catalogTab, () => this.selectTab(true));
-        bind(this.dragonTab, () => GlobalUI.instance.toast("圣龙暂未开放"));
-        bind(this.astrolabeButton, () => GlobalUI.instance.toast("星盘暂未开放"));
+        bind(this.dragonTab, () => GlobalUI.instance.toast(GlobalI18n.instance.t("hero.detail.dragonUnavailable")));
+        bind(this.astrolabeButton, () => GlobalUI.instance.toast(GlobalI18n.instance.t("hero.detail.astrolabeUnavailable")));
         bind(this.evolutionCatalogButton, () => {
             void GlobalUI.instance.openChild(this, HeroEvolutionCatalogView)
                 .catch(() => { /* GlobalUI 负责报告加载异常。 */ });

@@ -2,6 +2,8 @@
  * 咖啡馆英雄派遣窗口。在当前委托内筛选、自动安排与编辑英雄草稿。
  * 服务器快照决定可用英雄与条件，正式派遣交给模块 Controller 发送。
  */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
 import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
 import { GlobalConfig } from "../../../game/config/GlobalConfig";
 import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
@@ -24,7 +26,7 @@ import { TavernEvent } from "../utils/TavernEvent";
 const { ccclass, property } = _decorator;
 
 /** Prefab 中的六个元素页签顺序和文案。 */
-const ELEMENT_NAMES = ["全部", "火系", "水系", "木系", "光系", "暗系"];
+const ELEMENT_KEYS = ["tavern.all", "tavern.fire", "tavern.water", "tavern.wood", "tavern.light", "tavern.dark"];
 
 /** 窗口只持有原任务实例编号，更新时从模块读取最新状态。 */
 interface TavernDispatchPickerArgs {
@@ -89,7 +91,7 @@ export class TavernDispatchPickerView extends BaseView<TavernDispatchPickerArgs>
         super.onOpen(args);
         if (!args?.taskId || !this.panel || !this.closeButton || !this.heroList || !this.costLabel
             || !this.durationLabel || !this.emptyLabel || !this.noticeLabel || !this.autoButton || !this.startButton
-            || this.filterButtons.length !== ELEMENT_NAMES.length || this.filterHighlights.length !== ELEMENT_NAMES.length
+            || this.filterButtons.length !== ELEMENT_KEYS.length || this.filterHighlights.length !== ELEMENT_KEYS.length
             || [this.slotButtons, this.slotFrames, this.slotPortraits, this.slotLevels, this.slotStars,
                 this.requirementIcons, this.requirementLabels].some(bindings => bindings.length !== 3)) {
             throw new Error("咖啡馆派遣窗口的预制体绑定或任务参数不完整");
@@ -142,16 +144,16 @@ export class TavernDispatchPickerView extends BaseView<TavernDispatchPickerArgs>
             highlight.active = index === this.element;
         });
         this.emptyLabel!.node.active = visible.length === 0;
-        this.emptyLabel!.string = candidates.length ? "该元素没有空闲英雄" : "没有可派遣的空闲英雄";
+        this.emptyLabel!.string = candidates.length ? GlobalI18n.instance.t("tavern.noElement") : GlobalI18n.instance.t("tavern.noCandidates");
         this.heroList!.list.setData(visible);
         this.paintSlots(task.heroLimit, team, busy);
         this.paintRequirements(task.requirements, team);
         this.costLabel!.string = `${task.pointCost}/${state.adventurePoints}`;
         this.durationLabel!.string = GlobalTimeUtils.formatHoursMinutesSeconds(task.durationSeconds);
         const enoughPoints = state.adventurePoints >= task.pointCost;
-        this.noticeLabel!.string = busy ? "正在提交…" : enoughPoints
-            ? `已选 ${team.length}/${task.heroLimit}`
-            : "冒险点不足";
+        this.noticeLabel!.string = busy ? GlobalI18n.instance.t("tavern.submitting") : enoughPoints
+            ? GlobalI18n.instance.t("tavern.picked", team.length, task.heroLimit)
+            : GlobalI18n.instance.t("tavern.notEnoughPoints");
         this.autoButton!.interactable = !busy && candidates.length > 0;
         this.startButton!.interactable = !busy && enoughPoints && this.meetsRequirements(task, team);
     }
@@ -182,10 +184,10 @@ export class TavernDispatchPickerView extends BaseView<TavernDispatchPickerArgs>
                 return;
             }
             const { minStar, element, profession } = requirement;
-            const elementName = element > 0 ? ELEMENT_NAMES[element] ?? `元素${element}` : "";
+            const elementName = element > 0 ? ELEMENT_KEYS[element] ? GlobalI18n.instance.t(ELEMENT_KEYS[element]) : GlobalI18n.instance.t("tavern.element", element) : "";
             const jobName = profession > 0
-                ? ProjectConfigStore.instance.getConfig(GlobalConfig.Language, 111000 + profession)?.value ?? `职业${profession}` : "";
-            label.string = [minStar > 0 ? `${minStar}星` : "", elementName, jobName].filter(Boolean).join(" · ") || "任意";
+                ? ProjectConfigStore.instance.getConfig(GlobalConfig.Language, 111000 + profession)?.value ?? GlobalI18n.instance.t("tavern.job", profession) : "";
+            label.string = [minStar > 0 ? GlobalI18n.instance.t("tavern.stars", minStar) : "", elementName, jobName].filter(Boolean).join(" · ") || GlobalI18n.instance.t("tavern.any");
             const source = profession > 0 ? `hero/ui/hero-info_spr-occup-${profession}`
                 : element > 0 ? `hero/ui/hero-icon_elem-${element}` : "hero/ui/hero-info_spr-star-3";
             icon.grayscale = !team.some(hero => this.matches(hero, requirement));
@@ -212,7 +214,7 @@ export class TavernDispatchPickerView extends BaseView<TavernDispatchPickerArgs>
         }
         if (!this.selected.delete(hero.id)) {
             if (this.selected.size >= task.heroLimit) {
-                GlobalUI.instance.toast(`最多选择 ${task.heroLimit} 名英雄`);
+                GlobalUI.instance.toast(GlobalI18n.instance.t("tavern.heroLimit", task.heroLimit));
                 return;
             }
             this.selected.add(hero.id);
@@ -241,7 +243,7 @@ export class TavernDispatchPickerView extends BaseView<TavernDispatchPickerArgs>
         }
         const team = this.findAutoTeam(task, this.availableHeroes(state));
         if (!team.length) {
-            GlobalUI.instance.toast("当前空闲英雄无法满足派遣要求");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("tavern.unmet"));
             return;
         }
         this.selected.clear();

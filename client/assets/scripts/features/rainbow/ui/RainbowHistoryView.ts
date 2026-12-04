@@ -6,6 +6,7 @@ import type { RainbowHistoryArgs } from "../data/RainbowViewData";
 import { _decorator, Button, UITransform } from "cc";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
@@ -29,6 +30,8 @@ export class RainbowHistoryView extends BaseView<RainbowHistoryArgs> {
     @property(Button) private closeButton: Button | null = null;
     /** 虚拟化旧挑战记录。 */
     @property(SuperScroll) private entries: SuperScroll | null = null;
+    /** 列表为空时显示本地化说明。 */
+    @property(UIStateSwitch) private entriesState!: UIStateSwitch;
     /** 关闭后不再处理已在途的历史返回。 */
     private openForHistory = false;
 
@@ -40,7 +43,7 @@ export class RainbowHistoryView extends BaseView<RainbowHistoryArgs> {
         }
         this.openForHistory = true;
         this.entries.validateBindings();
-        this.ownListener(RainbowPresentationUtils.bindButton(this.closeButton, () => this.close()));
+        this.onClick(this.closeButton, () => this.close());
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node,
             () => RainbowPresentationUtils.fitPanel(this.node, this.panel!)));
         RainbowController.instance.loadHistory(args.seatId, history => this.paint(history));
@@ -51,11 +54,12 @@ export class RainbowHistoryView extends BaseView<RainbowHistoryArgs> {
         this.openForHistory = false;
     }
 
-    /** 现实中未发生挑战的神位显示原版空白；记录点击只播放相应场次。 */
+    /** 显示当前神位的冻结记录或空态，记录点击只播放相应场次。 */
     private paint(history: RainbowHistory): void {
         if (!this.openForHistory || this.args?.seatId !== history.seatId) {
             return;
         }
+        this.entriesState.setState(history.records.length ? "list" : "empty");
         this.entries!.list.setData(history.records, (node, row) => {
             node.getComponent(RainbowHistoryCell)!.render(row, () => {
                 if (this.openForHistory && !RainbowController.instance.busy) {

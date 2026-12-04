@@ -1,4 +1,5 @@
 /** 幻境之塔的认证协议入口。保存专用阵容和结算后提交塔状态，背包与角色仍使用统一资产快照。 */
+import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import type { TowerState } from "./data/TowerModelData";
 import { RequestIdUtils } from "../../kernel/core/RequestIdUtils";
 import { BaseController } from "../../kernel/framework/BaseController";
@@ -191,7 +192,7 @@ export class TowerController extends BaseController {
             const bytes = BattleReplayUtils.encodeVerified(result.replay);
             const rewards = result.actual
                 ? RewardUtils.fromActual(result.requestId, result.assetRevision, result.actual)?.items ?? [] : [];
-            model.setBattle({ bytes, won: result.won, notice: `幻境之塔第 ${result.floor} 层`,
+            model.setBattle({ bytes, won: result.won, notice: GlobalI18n.instance.t("tower.battleNotice", result.floor),
                 rewards: rewards.map(item => ({ itemId: item.itemId, quantity: item.credited })) });
         } else if (result.actual) {
             this.rewards?.restoreActual(result.requestId, result.assetRevision, result.actual);
@@ -210,7 +211,7 @@ export class TowerController extends BaseController {
         if (!this.visible) {
             return;
         }
-        GlobalUI.instance.toast(error instanceof Error ? error.message : "幻境之塔请求失败");
+        GlobalUI.instance.toast(error instanceof Error ? error.message : GlobalI18n.instance.t("tower.requestFailed"));
         if (!interrupted && protocol !== Protocol.TOWER_STATE) {
             this.refreshVisible();
         }

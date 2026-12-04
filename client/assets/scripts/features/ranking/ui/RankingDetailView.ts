@@ -1,4 +1,6 @@
 /** 榜单子窗，显示前三领奖台、排行榜和玩家本人的排名。 */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
 import type { RankingDetailOpenArgs } from "../data/RankingViewData";
 import { _decorator, Button, Label, Node, UITransform } from "cc";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
@@ -37,6 +39,7 @@ export class RankingDetailView extends BaseView<RankingDetailOpenArgs> {
     @property(Label) private scoreHeading: Label | null = null;
     /** 榜单内容，由虚拟列表复用行。 */
     @property(SuperScroll) private entries: SuperScroll | null = null;
+    @property(UIStateSwitch) private states!: UIStateSwitch;
     /** 当前没有榜单项时的空态文案。 */
     @property(Label) private emptyState: Label | null = null;
     /** 各领奖台名次的展示节点，按第一、第二、第三排列。 */
@@ -73,8 +76,8 @@ export class RankingDetailView extends BaseView<RankingDetailOpenArgs> {
         }
         this.kind = args.kind;
         this.titleLabel.string = RankingDisplayUtils.title(this.kind);
-        this.nameHeading.string = RankingDisplayUtils.isGuild(this.kind) ? "公会名称" : "角色名称";
-        this.scoreHeading.string = this.kind === "CHAPTER" ? "已通关" : RankingDisplayUtils.isGuild(this.kind) ? "公会战力" : "战力";
+        this.nameHeading.string = RankingDisplayUtils.isGuild(this.kind) ? GlobalI18n.instance.t("ranking.guildName") : GlobalI18n.instance.t("ranking.playerName");
+        this.scoreHeading.string = this.kind === "CHAPTER" ? GlobalI18n.instance.t("ranking.cleared") : RankingDisplayUtils.isGuild(this.kind) ? GlobalI18n.instance.t("ranking.guildPower") : GlobalI18n.instance.t("ranking.power");
         RankingController.instance.loadDetail(this.kind);
         this.render();
         this.entries.toStart();
@@ -99,6 +102,7 @@ export class RankingDetailView extends BaseView<RankingDetailOpenArgs> {
         }
         const state = RankingModel.instance.detailFor(kind);
         const entries = state?.entries ?? [];
+        this.states.setState(entries.length ? "content" : state ? "empty" : "loading");
         this.entries!.list.setData(entries, (node, row) => {
             node.getComponent(RankingEntryCell)!.paint(row, kind, row.id === state?.own?.id);
         });
@@ -108,11 +112,10 @@ export class RankingDetailView extends BaseView<RankingDetailOpenArgs> {
             this.podiumNames[index].string = entry?.name ?? "";
             slot.active = !!entry;
         }
-        this.emptyState!.node.active = entries.length === 0;
-        this.emptyState!.string = state ? "暂无排行数据" : "等待排行同步";
+        this.emptyState!.string = state ? GlobalI18n.instance.t("ranking.empty") : GlobalI18n.instance.t("ranking.loading");
         const own = state?.own;
         this.ownHint!.node.active = !own;
-        this.ownHint!.string = state ? "未上榜" : "";
+        this.ownHint!.string = state ? GlobalI18n.instance.t("ranking.unranked") : "";
         if (own) {
             this.ownEntry!.paint(own, kind, true);
         } else {
