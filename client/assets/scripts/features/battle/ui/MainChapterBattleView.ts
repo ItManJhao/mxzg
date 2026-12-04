@@ -1,4 +1,5 @@
 /** 主线页内战场：由GlobalUI挂载到MainChapterView的BattleHost，保留共享导航与底部面板，播放完成后转交主线控制器结算，资产仍由服务端统一同步。 */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { MainChapterReceipt, MainChapterReplayData } from "../data/BattleModelData";
 import { _decorator } from "cc";
 import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
@@ -72,7 +73,7 @@ export class MainChapterBattleView extends BaseView<MainChapterBattleArgs> {
             return;
         }
         void BattleReplayPreview.open(this.node, args.report.bytes, false, () => this.close(),
-            undefined, "主线第" + args.report.mission + "关", true, won => this.completeBattle(won), false, () => this.closed).then(stop => {
+            undefined, GlobalI18n.instance.t("battle.mainStage", args.report.mission), true, won => this.completeBattle(won), false, () => this.closed).then(stop => {
             if (this.closed) {
                 stop();
                 return;
@@ -114,7 +115,7 @@ export class MainChapterBattleView extends BaseView<MainChapterBattleArgs> {
             this.showConfirmedSettlement();
             return;
         }
-        await this.showResult(null, won ? "此战报已结算" : "");
+        await this.showResult(null, won ? GlobalI18n.instance.t("battle.alreadySettled") : "");
     }
 
     /** 模块更新后只消费原编号且已双确认的回执；关闭和历史回放均不因事件迟到开窗。 */
@@ -126,7 +127,7 @@ export class MainChapterBattleView extends BaseView<MainChapterBattleArgs> {
         const receipt = controller.confirmedSettlement(this.args.report.battleId);
         if (receipt && MainChapterModel.instance.settlement?.presentation === "battle"
             && !MainChapterModel.instance.settlement.presented) {
-            void this.showResult(receipt, "本次获得");
+            void this.showResult(receipt, GlobalI18n.instance.t("battle.obtained"));
         }
     };
 
@@ -156,7 +157,7 @@ export class MainChapterBattleView extends BaseView<MainChapterBattleArgs> {
             }
         } catch (error) {
             if (!this.closed && !GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) {
-                GlobalUI.instance.toast("结算界面打开失败，请返回主线重试");
+                GlobalUI.instance.toast(GlobalI18n.instance.t("battle.settlementOpenFailed"));
                 GlobalLog.shared.classified("MODULE", "warn", "MainChapterBattleView", String(error));
             }
         }

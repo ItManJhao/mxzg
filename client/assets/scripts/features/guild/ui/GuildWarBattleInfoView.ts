@@ -2,6 +2,7 @@
  * 公会战对局详情。上下两块纸面展示服务端冻结阵容，再经控制器请求对应战报。
  * 回放启动后关闭详情与战况，由战场宿主统一处理相同的真实战报资源。
  */
+import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
 import type { GuildWarBattleInfoArgs } from "../data/GuildViewData";
 import { _decorator, Button, Label, Node, Sprite, UITransform, tween, Tween, Vec3 } from "cc";
 import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
@@ -66,7 +67,7 @@ export class GuildWarBattleInfoView extends BaseView<GuildWarBattleInfoArgs> {
             scroll.validateBindings();
             const side = sides[index];
             this.names[index].string = side.nickname;
-            this.powers[index].string = String(side.power);
+            this.powers[index].string = LocalizedNumberUtils.formatCompact(side.power);
             const goddess = side.goddess;
             this.goddessPortraits[index].node.active = this.goddessLevels[index].node.active = !!goddess;
             if (goddess) {

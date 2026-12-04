@@ -305,6 +305,9 @@
       },
       {
         "__id__": 12
+      },
+      {
+        "__id__": 181
       }
     ],
     "_prefab": {
@@ -389,7 +392,7 @@
       "b": 208,
       "a": 255
     },
-    "_string": "英雄技能验收",
+    "_string": "",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_actualFontSize": 31,
@@ -467,6 +470,9 @@
       },
       {
         "__id__": 20
+      },
+      {
+        "__id__": 182
       }
     ],
     "_prefab": {
@@ -670,6 +676,9 @@
       },
       {
         "__id__": 26
+      },
+      {
+        "__id__": 183
       }
     ],
     "_prefab": {
@@ -754,7 +763,7 @@
       "b": 37,
       "a": 255
     },
-    "_string": "当前角色：登录后显示\n仅对当前测试角色发放",
+    "_string": "",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_actualFontSize": 20,
@@ -836,6 +845,9 @@
       },
       {
         "__id__": 40
+      },
+      {
+        "__id__": 184
       }
     ],
     "_prefab": {
@@ -886,6 +898,9 @@
       },
       {
         "__id__": 33
+      },
+      {
+        "__id__": 185
       }
     ],
     "_prefab": {
@@ -970,7 +985,7 @@
       "b": 37,
       "a": 255
     },
-    "_string": "全部英雄",
+    "_string": "",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_actualFontSize": 25,
@@ -1205,6 +1220,9 @@
       },
       {
         "__id__": 54
+      },
+      {
+        "__id__": 186
       }
     ],
     "_prefab": {
@@ -1255,6 +1273,9 @@
       },
       {
         "__id__": 47
+      },
+      {
+        "__id__": 187
       }
     ],
     "_prefab": {
@@ -1339,7 +1360,7 @@
       "b": 37,
       "a": 255
     },
-    "_string": "技能等级",
+    "_string": "",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_actualFontSize": 25,
@@ -1574,6 +1595,9 @@
       },
       {
         "__id__": 68
+      },
+      {
+        "__id__": 188
       }
     ],
     "_prefab": {
@@ -1624,6 +1648,9 @@
       },
       {
         "__id__": 61
+      },
+      {
+        "__id__": 189
       }
     ],
     "_prefab": {
@@ -1673,7 +1700,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 470,
-      "height": 50
+      "height": 48
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -1708,7 +1735,7 @@
       "b": 37,
       "a": 255
     },
-    "_string": "请选择 ▼",
+    "_string": "",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_actualFontSize": 25,
@@ -2123,6 +2150,9 @@
       },
       {
         "__id__": 81
+      },
+      {
+        "__id__": 190
       }
     ],
     "_prefab": {
@@ -2282,6 +2312,9 @@
       },
       {
         "__id__": 87
+      },
+      {
+        "__id__": 191
       }
     ],
     "_prefab": {
@@ -2366,7 +2399,7 @@
       "b": 37,
       "a": 255
     },
-    "_string": "数量",
+    "_string": "",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_actualFontSize": 21,
@@ -2566,6 +2599,9 @@
       },
       {
         "__id__": 108
+      },
+      {
+        "__id__": 192
       }
     ],
     "_prefab": {
@@ -2616,6 +2652,9 @@
       },
       {
         "__id__": 101
+      },
+      {
+        "__id__": 193
       }
     ],
     "_prefab": {
@@ -2664,7 +2703,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 248,
+      "width": 212,
       "height": 45
     },
     "_anchorPoint": {
@@ -2700,7 +2739,7 @@
       "b": 37,
       "a": 255
     },
-    "_string": "播放关联演示",
+    "_string": "",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_actualFontSize": 25,
@@ -2919,6 +2958,9 @@
       },
       {
         "__id__": 114
+      },
+      {
+        "__id__": 194
       }
     ],
     "_prefab": {
@@ -3003,14 +3045,14 @@
       "b": 37,
       "a": 255
     },
-    "_string": "选择技能查看进度与说明",
+    "_string": "",
     "_horizontalAlign": 0,
     "_verticalAlign": 0,
     "_actualFontSize": 21,
     "_fontSize": 18,
     "_fontFamily": "Arial",
     "_lineHeight": 24,
-    "_overflow": 1,
+    "_overflow": 2,
     "_enableWrapText": true,
     "_font": null,
     "_isSystemFontUsed": true,
@@ -3334,6 +3376,9 @@
       },
       {
         "__id__": 128
+      },
+      {
+        "__id__": 195
       }
     ],
     "_prefab": {
@@ -3493,6 +3538,9 @@
       },
       {
         "__id__": 134
+      },
+      {
+        "__id__": 196
       }
     ],
     "_prefab": {
@@ -3577,7 +3625,7 @@
       "b": 37,
       "a": 255
     },
-    "_string": "输入名称或配置 ID 搜索",
+    "_string": "",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_actualFontSize": 21,
@@ -4466,5 +4514,244 @@
   {
     "__type__": "cc.CompPrefabInfo",
     "fileId": "16e45b88-c4aa-40d4-937f-127647a85ed8"
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 9
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "battle.auditTitle",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 15
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 23
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 29
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 30
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "battle.auditAllHeroes",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 43
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 44
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "battle.auditSkillLevel",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 57
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 58
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 78
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 84
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "gm.quantity",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 97
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 98
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "battle.auditPlay",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 111
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 125
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 131
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "gm.search",
+    "shrink": true,
+    "_id": ""
   }
 ]

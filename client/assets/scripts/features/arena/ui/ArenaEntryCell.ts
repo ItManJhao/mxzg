@@ -1,12 +1,15 @@
 /** 竞技场列表格，候选对手及历史回放沿用旧卡片信息，回调交给当前页面。 */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
+import { UIButton } from "../../../kernel/framework/ui/UIButton";
 import type { ArenaHistoryData, ArenaOpponentData } from "../data/ArenaModelData";
 import type { ArenaEntry } from "../data/ArenaViewData";
 import { _decorator, Button, Component, Label, Node } from "cc";
-import { GlobalUiUtils } from "../../../kernel/framework/ui/GlobalUiUtils";
 import { RolePortraitUtils } from "../../account/utils/RolePortraitUtils";
 import { ArenaController } from "../ArenaController";
 
 const { ccclass, property } = _decorator;
+const i18n = GlobalI18n.instance;
 
 @ccclass("ArenaEntryCell")
 export class ArenaEntryCell extends Component {
@@ -30,18 +33,16 @@ export class ArenaEntryCell extends Component {
     @property(Label) private actionLabel: Label | null = null;
     /** 复用格子的当轮按钮操作。 */
     private action: (() => void) | null = null;
+    private stopAction?: () => void;
 
     /** 实例只登记一次点击，格子复用时替换操作。 */
     protected onLoad(): void {
-        this.actionButton!.node.on(Button.EventType.CLICK, this.perform, this);
+        this.stopAction = UIButton.bind(this.actionButton!.node, this.perform, this);
     }
 
     /** 行销毁后释放当前场次点击和回调。 */
     protected onDestroy(): void {
-        const node = this.actionButton?.node;
-        if (node?.isValid) {
-            node.off(Button.EventType.CLICK, this.perform, this);
-        }
+        this.stopAction?.();
         this.action = null;
     }
 
@@ -53,18 +54,19 @@ export class ArenaEntryCell extends Component {
             this.portraitGroup!.active = false;
             this.scoreLabel!.node.active = false;
             this.nameLabel!.string = entry.opponentName;
-            const side = entry.defense ? "防守" : "挑战";
-            this.detailLabel!.string = `${side}${entry.won ? "胜利" : "失败"}  ${ArenaController.scoreDelta(entry.scoreDelta)}`;
-            this.actionLabel!.string = "战报";
+            const side = i18n.t(entry.defense ? "arena.defense" : "progressUi.challenge");
+            const result = i18n.t(entry.won ? "arena.victory" : "arena.defeat");
+            this.detailLabel!.string = i18n.t("arena.recordOutcome", side, result, ArenaController.scoreDelta(entry.scoreDelta));
+            this.actionLabel!.string = i18n.t("arena.replay");
         } else {
             this.portraitGroup!.active = true;
             this.scoreLabel!.node.active = true;
             RolePortraitUtils.paint(this.portrait, this.portraitBorder, entry.avatarId, entry.borderId);
             this.nameLabel!.string = entry.name;
             this.levelLabel!.string = String(entry.level);
-            this.scoreLabel!.string = `竞技积分 ${entry.score}`;
-            this.detailLabel!.string = `战力 ${GlobalUiUtils.formatAmount(entry.power)}`;
-            this.actionLabel!.string = free ? "免费挑战" : "挑战";
+            this.scoreLabel!.string = i18n.t("arena.arenaPoints", LocalizedNumberUtils.formatCompact(entry.score));
+            this.detailLabel!.string = i18n.t("arena.power", LocalizedNumberUtils.formatCompact(entry.power));
+            this.actionLabel!.string = i18n.t(free ? "arena.freeChallenge" : "progressUi.challenge");
         }
     }
 

@@ -159,6 +159,9 @@
       },
       {
         "__id__": 114
+      },
+      {
+        "__id__": 127
       }
     ],
     "_prefab": {
@@ -493,6 +496,9 @@
       },
       {
         "__id__": 22
+      },
+      {
+        "__id__": 124
       }
     ],
     "_prefab": {
@@ -598,7 +604,7 @@
     "_fontFamily": "Arial",
     "_lineHeight": 18,
     "_overflow": 2,
-    "_enableWrapText": true,
+    "_enableWrapText": false,
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9",
       "__expectedType__": "cc.TTFFont"
@@ -830,6 +836,9 @@
       },
       {
         "__id__": 36
+      },
+      {
+        "__id__": 125
       }
     ],
     "_prefab": {
@@ -1303,6 +1312,9 @@
       },
       {
         "__id__": 56
+      },
+      {
+        "__id__": 126
       }
     ],
     "_prefab": {
@@ -2978,5 +2990,64 @@
     "fallen": {
       "__id__": 121
     }
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 18
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 32
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": false,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 52
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 4
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
   }
 ]

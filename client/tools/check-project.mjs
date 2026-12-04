@@ -206,7 +206,8 @@ const results = [];
 const localizedUiSuites = new Set(["gm", "login-presentation", "home-presentation", "item-info-view",
   "equipment-info-view", "backpack", "confirm-view", "reward-view", "role-upgrade-view", "hero-reward-view",
   "chat-controller", "feature-navigation", "remake-navigation", "city", "blessing-pool", "account-operations",
-  "hero-piece-compose", "item-detail", "reward-binding", "reward-controller", "formation-view", "formation-matrix", "hero-level-quote"]);
+  "hero-piece-compose", "item-detail", "reward-binding", "reward-controller", "formation-view", "formation-matrix", "hero-level-quote", "guild-client", "guild-technology-controller", "game-protocol", "game-socket",
+  "battle-presentation", "main-chapter", "main-chapter-settlement", "main-chapter-scope", "main-chapter-entry-recovery", "chapter-milestone-card", "chapter-clear-reward", "idle-claim-intent", "overlay-lifecycle", "skill-audit-view", "skill-audit-preview", "battle-opening", "battle"]);
 for (const [id, kind, source, ...scriptArgs] of selected) {
   const started = Date.now();
   let result;

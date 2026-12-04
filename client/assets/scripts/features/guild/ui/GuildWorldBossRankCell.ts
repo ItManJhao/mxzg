@@ -2,8 +2,9 @@
  * 世界首领双榜的固定三列行，滚动排行和固定个人行共用文本格式。
  * 行组件只渲染当前传入的排名数据。
  */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
 import { _decorator, Component, Label } from "cc";
-import { GlobalUiUtils } from "../../../kernel/framework/ui/GlobalUiUtils";
 import type { GuildWorldBossRankEntry } from "../../../game/protocol/Protocol";
 
 const { ccclass, property } = _decorator;
@@ -23,8 +24,8 @@ export class GuildWorldBossRankCell extends Component {
         if (!row) {
             return;
         }
-        this.rankLabel!.string = row.rank ? String(row.rank) : "未上榜";
+        this.rankLabel!.string = row.rank ? String(row.rank) : GlobalI18n.instance.t("guild.unranked");
         this.nameLabel!.string = row.serverId && !pinned ? "[" + row.serverId + "] " + row.name : row.name;
-        this.pointsLabel!.string = GlobalUiUtils.formatAmount(row.points);
+        this.pointsLabel!.string = LocalizedNumberUtils.formatCompact(row.points);
     }
 }

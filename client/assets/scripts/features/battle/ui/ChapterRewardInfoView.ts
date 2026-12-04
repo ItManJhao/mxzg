@@ -1,5 +1,7 @@
 /** 主线产物双页说明，展示全部旧配置关卡；由主线收益说明按钮打开。
  * 配置读取统一ProjectConfigStore，详情美术仍按资源池加载；不请求资产/领取，不改变挑战开放范围。 */
+import { UITabGroup } from "../../../kernel/framework/ui/UITabGroup";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { BagInfoArgs } from "../../bag/data/BagViewData";
 import type { ChapterRewardInfoRow } from "../data/BattleUtilityData";
 import { _decorator, Button, Node, Sprite, SpriteFrame } from "cc";
@@ -37,6 +39,8 @@ export class ChapterRewardInfoView extends BaseView {
     @property(Button) idleTab: Button | null = null;
     /** 关卡纵向列表，保留全部850行配置。 */
     @property(SuperScroll) stages: SuperScroll | null = null;
+    /** 使用公共页签组切换首通、挂机产物。 */
+    @property(UITabGroup) private tabGroup: UITabGroup | null = null;
     /** 左页签旧选中图片。 */
     @property(SpriteFrame) firstSelected: SpriteFrame | null = null;
     /** 右页签旧选中图片。 */
@@ -52,18 +56,19 @@ export class ChapterRewardInfoView extends BaseView {
 
     /** 登记本页按钮、列表和适配监听；配置投影完成后显示主体，失败交GlobalUI处理。 */
     public onOpen(): void {
-        if (!this.panel || !this.closeButton || !this.firstTab || !this.idleTab || !this.stages) {
+        if (!this.panel || !this.closeButton || !this.firstTab || !this.idleTab || !this.stages || !this.tabGroup) {
             throw new Error("产物说明页面绑定缺失");
         }
         this.beginOpen();
         this.panel.active = false;
         this.released = false;
         this.normalTabs = [this.firstTab.node.getComponent(Sprite)!.spriteFrame, this.idleTab.node.getComponent(Sprite)!.spriteFrame];
-        for (const [button, action] of [[this.closeButton, () => this.close()],
-            [this.firstTab, () => this.select(false)], [this.idleTab, () => this.select(true)]] as const) {
-            const node = button.node;
-            this.onClick(node, action);
-        }
+        const tabs = this.tabGroup;
+        const select = (key: string) => this.select(key === "idle");
+        this.onClick(this.closeButton, () => this.close());
+        this.ownListener(tabs.onChange(select));
+        tabs.onReselect = select;
+        this.ownListener(() => { tabs.onReselect = undefined; });
         const content = this.stages.list.node;
         this.bindScroll(this.stages, this.onRender);
         content.on(ChapterRewardInfoCell.ITEM_SELECTED, this.showItem, this);
@@ -76,6 +81,7 @@ export class ChapterRewardInfoView extends BaseView {
         try {
             this.readConfig();
             this.panel.active = true;
+            tabs.select("first", false);
             this.select(false);
             this.finishOpen();
         } catch (error) {
@@ -119,7 +125,7 @@ export class ChapterRewardInfoView extends BaseView {
         }
         const args: BagInfoArgs = {
             source: "description",
-            face: { ...BagItemCatalog.face(id, 0), typeLine: "产物说明（只读）" },
+            face: { ...BagItemCatalog.face(id, 0), typeLine: GlobalI18n.instance.t("battle.rewardsPreview") },
         };
         void GlobalUI.instance.openChild(this, BagInfoView, args)
             .catch(() => { /* 加载失败或取消由 GlobalUI 统一处理。 */ });

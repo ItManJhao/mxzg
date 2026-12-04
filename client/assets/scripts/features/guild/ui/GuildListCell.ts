@@ -1,4 +1,5 @@
 /** 推荐与查找共用的公会虚拟格，显示徽章、等级、容量和入会状态。 */
+import { UIButton } from "../../../kernel/framework/ui/UIButton";
 import type { GuildCellRow } from "../data/GuildViewData";
 import { _decorator, Button, Component, Label, Sprite } from "cc";
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
@@ -24,16 +25,17 @@ export class GuildListCell extends Component {
     private row: GuildCellRow | null = null;
 
     /** 将固定监听绑定在格子生命周期内，点击读取当时绑定的条目。 */
+    private readonly stops: (() => void)[] = [];
+
     protected onLoad(): void {
-        this._action!.node.on(Button.EventType.CLICK, this.run, this);
+        this.stops.push(UIButton.bind(this._action!.node, this.run, this));
     }
 
     /** 释放目录数据；子按钮可能已先被引擎销毁。 */
     protected onDestroy(): void {
         this.row = null;
-        const actionNode = this._action?.node;
-        if (actionNode?.isValid) {
-            actionNode.off(Button.EventType.CLICK, this.run, this);
+        for (const stop of this.stops?.splice(0) ?? []) {
+            stop();
         }
     }
 

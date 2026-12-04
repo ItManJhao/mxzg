@@ -60,11 +60,11 @@ export class IsolatedSocketPreviewUtils {
         try {
             if (standalonePage) {
                 const frontend = await this.readIdentity(page.origin + "/__mxzg_preview__", abort.signal,
-                    "独立H5前端不可用，禁止连接测试后端");
+                    "Isolated H5 host unavailable");
                 this.requireStandaloneBuild(frontend);
             }
             identity = await this.readIdentity(target + "/api/v1/test-identity", abort.signal,
-                "独立测试后端不可用，禁止回退日常服") as typeof identity;
+                "Isolated test backend unavailable") as typeof identity;
         }
         finally {
             clearTimeout(timer);

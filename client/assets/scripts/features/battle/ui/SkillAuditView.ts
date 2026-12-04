@@ -1,4 +1,6 @@
 /** 技能验收台：完整Prefab展示配置与开发证据，共享遮罩和操作飘字由GlobalUI提供；不修改玩家状态。 */
+import { UIButton } from "../../../kernel/framework/ui/UIButton";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { SkillAuditEntry, SkillAuditEvidenceData } from "../data/BattleUtilityData";
 import type { SkillAuditOpenArgs } from "../data/BattleViewData";
 import { _decorator, Button, EditBox, Label, Sprite, SpriteFrame, view as ccView } from "cc";
@@ -91,7 +93,7 @@ export class SkillAuditView extends BaseView<SkillAuditOpenArgs> {
         });
         this.bind(this.kindButtons[1], () => {
             if (!this.heroId) {
-                this.showNotice("请先选择英雄");
+                this.showNotice(GlobalI18n.instance.t("battle.selectHeroFirst"));
                 return;
             }
             this.heroes = false;
@@ -109,9 +111,9 @@ export class SkillAuditView extends BaseView<SkillAuditOpenArgs> {
                 searchNode.off(EditBox.EventType.TEXT_CHANGED, changed);
             }
         });
-        this.owner!.string = "只读技能演示 · 不修改玩家数据\n正在自动检测已有战报";
-        this.selection!.string = "请选择英雄";
-        this.message!.string = "选择英雄，再选择技能等级。\n有演示表示已检测到真实出手，不等同于已验收。";
+        this.owner!.string = GlobalI18n.instance.t("battle.auditChecking");
+        this.selection!.string = GlobalI18n.instance.t("battle.auditSelectHero");
+        this.message!.string = GlobalI18n.instance.t("battle.auditSelectionHelp");
         this.paint();
         void this.loadCatalogue();
     }
@@ -128,11 +130,11 @@ export class SkillAuditView extends BaseView<SkillAuditOpenArgs> {
             }
             this.evidence = evidence;
             this.catalogueReady = true;
-            this.owner!.string = "只读技能演示 · 不修改玩家数据\n自动匹配真实出手和当前动作解析，不是验收记录";
+            this.owner!.string = GlobalI18n.instance.t("battle.auditMatched");
             this.paint();
         } catch (error) {
             if (!this.closed && epoch === this.catalogueEpoch) {
-                this.owner!.string = "只读技能演示 · 不修改玩家数据\n目录未就绪，点击播放按钮重新检测";
+                this.owner!.string = GlobalI18n.instance.t("battle.auditUnavailable");
                 if (!GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) {
                     this.showNotice(error instanceof Error ? error.message : String(error));
                 }
@@ -146,13 +148,7 @@ export class SkillAuditView extends BaseView<SkillAuditOpenArgs> {
 
     /** 将按钮监听登记到当前显示期，只在原绑定节点存活时主动解除。 */
     private bind(button: Button, action: () => void): void {
-        const node = button.node;
-        node.on(Button.EventType.CLICK, action);
-        this.bindings.add(() => {
-            if (node.isValid) {
-                node.off(Button.EventType.CLICK, action);
-            }
-        });
+        this.bindings.add(UIButton.bind(button.node, action));
     }
 
     /** 从统一配置的只读行筛选完整目录，不复制配置索引；搜索后列表复用格子并回到顶部。 */
@@ -177,7 +173,7 @@ export class SkillAuditView extends BaseView<SkillAuditOpenArgs> {
                         this.heroes = false;
                         this.search!.string = "";
                         this.selection!.string = String(hero.note || hero.type);
-                        this.message!.string = "请选择技能等级；计数为匹配真实出手的条目，不是已验收数量。";
+                        this.message!.string = GlobalI18n.instance.t("battle.auditChooseLevel");
                         this.paint();
                     },
                 };
@@ -222,7 +218,7 @@ export class SkillAuditView extends BaseView<SkillAuditOpenArgs> {
                 .find(skill => skill.id === this.selected!.id && skill.level === this.selected!.level) || null;
         }
         if (!this.selected?.fixture) {
-            this.showNotice(this.selected ? this.selected.reason : "请先选择英雄和技能等级");
+            this.showNotice(this.selected ? this.selected.reason : GlobalI18n.instance.t("battle.auditSelectBoth"));
             return;
         }
         const epoch = this.catalogueEpoch;
@@ -240,7 +236,7 @@ export class SkillAuditView extends BaseView<SkillAuditOpenArgs> {
             if (!this.closed && epoch === this.catalogueEpoch) {
                 this.node.active = true;
                 if (!GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) {
-                    this.showNotice("演示打开失败：" + (error instanceof Error ? error.message : String(error)));
+                    this.showNotice(GlobalI18n.instance.t("battle.auditOpenFailed", error instanceof Error ? error.message : String(error)));
                 }
             }
         } finally {

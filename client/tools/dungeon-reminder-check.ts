@@ -7,7 +7,14 @@ import type { DailyDungeonStage, DailyDungeonState } from "../assets/scripts/fea
 import type { DungeonHallCardData } from "../assets/scripts/features/dungeon/data/DungeonViewData";
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
-import { Button, director, Director, Label, Node, Sprite, SpriteFrame, UITransform } from "cc";
+import { Button, Color, director, Director, Label, Node, Sprite, SpriteFrame, UITransform } from "cc";
+import { installUiLocale } from "./LocalizedUiFixture";
+import { I18nSprite } from "../assets/scripts/kernel/framework/ui/I18nSprite";
+import { UIButton } from "../assets/scripts/kernel/framework/ui/UIButton";
+import { UIStateSwitch } from "../assets/scripts/kernel/framework/ui/UIStateSwitch";
+import { UITabGroup } from "../assets/scripts/kernel/framework/ui/UITabGroup";
+import { PriceButton } from "../assets/scripts/features/common/ui/PriceButton";
+import { RewardStrip } from "../assets/scripts/features/common/ui/RewardStrip";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
 import { RedDotFixture } from "./RedDotFixture";
 import { ApplicationRedDots } from "../assets/scripts/game/app/ApplicationRedDots";
@@ -317,26 +324,38 @@ async function checkCardReuse(): Promise<void> {
     anchor.parent = root;
     anchor.addComponent(UITransform).setContentSize(28, 28);
     const card = root.addComponent(DungeonHallCardView);
+    const art = new Node().addComponent(Sprite);
+    art.node.addComponent(I18nSprite);
+    const lockOverlay = new Node();
+    const cardState = root.addComponent(UIStateSwitch);
+    cardState.configure([{ state: "available", nodes: [] }, { state: "locked", nodes: [lockOverlay] }]);
     Object.assign(card, {
         enabledInHierarchy: true,
         _reminderAnchor: anchor,
-        _cardArt: new Node().addComponent(Sprite),
+        _cardArt: art,
         _descriptionLabel: new Node().addComponent(Label),
         _lockLabel: new Node().addComponent(Label),
-        _lockOverlay: new Node(),
+        _cardState: cardState,
+        _rewardStrip: { configure() {} },
     });
-    const playable: DungeonHallCardData = { art: new SpriteFrame(), title: "日常副本", description: "", lockText: "",
+    const playable: DungeonHallCardData = { art: new SpriteFrame(), artPath: "dungeon/ui/slzm_rcfb-1", title: "日常副本", description: "", lockText: "",
         reminderPath: GameRedDotKey.DAILY_DUNGEON, rewards: [] };
     try {
         manager.set(GameRedDotKey.GOLD_DUNGEON, true);
         card.render(playable, () => {});
+        const localizedArt = new SpriteFrame();
+        art.spriteFrame = localizedArt;
+        card.render(playable, () => {});
+        assert.equal(art.spriteFrame, localizedArt, "同一入口重绘不把已载入的语种图换回兜底帧");
         // 资源还未返回，当前格已复用为锁定卡，不允许迟到后误亮。
         card.render({ ...playable, lockText: "尚未开放", reminderPath: undefined }, () => {});
+        assert.equal(lockOverlay.active, true);
         await Promise.resolve();
         assert.equal(anchor.getChildByName("RedDot"), null);
         card.render(playable, () => {});
         await Promise.resolve();
         const dot = anchor.getChildByName("RedDot")!;
+        assert.equal(lockOverlay.active, false);
         assert.equal(dot.active, true);
         Reflect.get(card, "onDisable").call(card);
         assert.equal(dot.active, false);
@@ -431,24 +450,39 @@ function checkStageCellReuse(): void {
     const firstArt = new SpriteFrame();
     const secondArt = new SpriteFrame();
     const label = new Node("Action").addComponent(Label);
+    price.color = new Color(255, 255, 255);
+    const uiButton = actionButton.node.addComponent(UIButton);
+    uiButton.throttleMs = 0;
+    uiButton.playSound = false;
+    uiButton.grayTargets = [actionButton.node.getComponent(Sprite)!];
+    Reflect.get(uiButton, "onLoad").call(uiButton);
+    Reflect.get(uiButton, "onEnable").call(uiButton);
+    const priceState = actionButton.node.addComponent(UIStateSwitch);
+    priceState.configure([{ state: "currency", nodes: [price.node.parent] }, { state: "free", nodes: [] }]);
+    const priceButton = new PriceButton();
+    Object.assign(priceButton, { button: uiButton, stateSwitch: priceState, currencyAmount: price });
+    Reflect.get(priceButton, "onLoad").call(priceButton);
+    Reflect.get(priceButton, "onEnable").call(priceButton);
+    const rewardStrip = card.addComponent(RewardStrip);
+    Object.assign(rewardStrip, { fixedSlots: [firstReward.node], enabledInHierarchy: true });
     Object.assign(cell, {
         node: card,
         _title: new Node("Title").addComponent(Label),
         _ribbon: ribbon,
         _ribbons: [firstArt, secondArt],
         _condition: new Node("Condition").addComponent(Label),
-        _price: price,
+        _price: priceButton,
         _challenge: actionButton,
+        _rewardStrip: rewardStrip,
         _action: label,
         _rewardButtons: [firstReward],
         _rewardIcons: [new Node("Icon").addComponent(Sprite)],
         _rewardFrames: [new Node("Frame").addComponent(Sprite)],
         _rewardCounts: [new Node("Count").addComponent(Label)],
     });
-    Reflect.get(cell, "onLoad").call(cell);
     const selections: unknown[] = [];
     const first = { title: "金币第1关", ribbon: 1, unlocked: true, cleared: false, canChallenge: true,
-        condition: "", action: "挑战", price: 0, rewards: [{ itemId: 900001, quantity: 100_000 }] };
+        condition: "", action: "挑战", price: 0, affordable: true, rewards: [{ itemId: 900001, quantity: 100_000 }] };
     cell.render(first, () => selections.push(1), reward => selections.push(reward.quantity));
     assert.equal(ribbon.spriteFrame, firstArt);
     assert.equal(price.node.parent.active, false);
@@ -467,6 +501,9 @@ function checkStageCellReuse(): void {
     assert.equal(price.string, "50");
     actionButton.node.emit(Button.EventType.CLICK);
     assert.deepEqual(selections, [1, 100_000, 150_000, 2]);
+    Reflect.get(priceButton, "onDisable").call(priceButton);
+    Reflect.get(uiButton, "onDisable").call(uiButton);
+    Reflect.get(rewardStrip, "onDisable").call(rewardStrip);
     card.destroy();
 }
 
@@ -483,13 +520,17 @@ function checkBattleEntry(): void {
     background.addComponent(Sprite);
     const rulesButton = new Node("RulesButton").addComponent(Button);
     const count = new Node("AttemptsLabel").addComponent(Label);
+    const banner = new Node().addComponent(Sprite);
+    banner.node.addComponent(I18nSprite);
+    const group = root.addComponent(UITabGroup);
+    const stageState = root.addComponent(UIStateSwitch);
     const five = Array.from({ length: 5 });
     let warmed = 0;
     let played = 0;
     BattleReplayPreview.warmChallengeOpening = owner => { assert.equal(owner, host); warmed++; };
     Object.assign(page, {
         _panel: panel.addComponent(UITransform), _battleHost: host, _battleBackground: background,
-        _banner: new Node().addComponent(Sprite), _backButton: new Node().addComponent(Button),
+        _banner: banner, _backButton: new Node().addComponent(Button), _tabGroup: group, _stageStates: stageState,
         _retryButton: new Node().addComponent(Button), _countLabel: count, _rulesButton: rulesButton,
         _retryLabel: new Node().addComponent(Label), _list: { list: { node: new Node(), setData() {} } },
         _tabButtons: five.map(() => new Node().addComponent(Button)), _tabSelection: five.map(() => new Node()),
@@ -497,6 +538,9 @@ function checkBattleEntry(): void {
         _battleFrames: five.map(() => new SpriteFrame()), schedule() {}, unschedule() {},
         playBattle() { played++; },
     });
+    group.configure(["gold", "experience", "hero", "fetter", "spirit"].map((key,index) => ({ key,
+        button: Reflect.get(page, "_tabButtons")[index], selectedNode: Reflect.get(page, "_tabSelection")[index] })), "gold");
+    stageState.configure([{ state: "retry", nodes: [Reflect.get(page, "_retryButton").node] }, { state: "stages", nodes: [] }]);
     const click = () => Reflect.get(page, "challenge").call(page, 1);
     const draw = () => director.emit(Director.EVENT_AFTER_DRAW);
     const ui = GlobalUI.instance;
@@ -568,7 +612,7 @@ function checkBattleEntry(): void {
 
 checkStagesAndRecovery();
 checkTypeIsolation();
-void checkFirstReadRecovery().then(checkCardReuse).then(checkStageCellReuse).then(checkBattleEntry).then(() => {
+void installUiLocale().then(checkFirstReadRecovery).then(checkCardReuse).then(checkStageCellReuse).then(checkBattleEntry).then(() => {
     console.log("dungeon-reminder passed: stage recovery and per-kind quotas, reminders, and reusable cards");
 }).catch(error => {
     console.error(error);

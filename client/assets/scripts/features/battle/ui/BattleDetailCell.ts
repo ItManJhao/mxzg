@@ -1,4 +1,6 @@
 /** 战报统计格子：复用旧卡片与英雄头像预制体，绑定冻结名册及三项统计，不访问当前英雄Model。 */
+import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { HeroTemplateFaceData } from "../../hero/data/HeroUtilityData";
 import type { BattleStatisticsRow, BattleStatisticValueData } from "../data/BattleUtilityData";
 import { _decorator, Component, Label, Sprite } from "cc";
@@ -34,7 +36,7 @@ export class BattleDetailCell extends Component {
             throw new Error("战斗统计格子预制体绑定缺失");
         }
         this.hero.show({
-            kind: "owned", name: template?.name || "英雄 " + row.unit.templateId,
+            kind: "owned", name: template?.name || GlobalI18n.instance.t("battle.heroId", row.unit.templateId),
             showName: false, face: BattleStatisticsUtils.portrait(row.unit) ?? template?.icon ?? null, elem: template?.elem || null,
             stars: 0, level: row.unit.level, locked: false, deployed: false,
         });
@@ -47,7 +49,7 @@ export class BattleDetailCell extends Component {
 
     /** 缺失显示破折号并隐藏条形；真实0保留数字0，负治疗只显示原值。 */
     private paint(label: Label, fill: Sprite, stat: BattleStatisticValueData): void {
-        label.string = stat.value === null ? "—" : String(stat.value);
+        label.string = stat.value === null ? "—" : LocalizedNumberUtils.formatCompact(stat.value);
         fill.node.active = stat.value !== null;
         fill.fillRange = stat.ratio;
     }

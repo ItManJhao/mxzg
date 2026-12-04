@@ -4,6 +4,7 @@
  * 各View的@UIRegistry.view负责静态登记；普通页面导入只让装饰器执行，不下载资源、不属于LoadingPlan。
  * 当前应用撤销时解除自己的依赖绑定，恢复View自身定义，不持有第二份业务状态。
  */
+import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import {Node} from "cc";
 import "../../features/battle/ui/MainChapterBattleView";
 import "../../features/battle/ui/MainChapterView";
@@ -159,13 +160,13 @@ export class ApplicationPages {
                                 model,
                                 controller: context.role,
                                 serverName: servers.servers.find(row => row.id === model.snapshot.role?.serverId)?.name
-                                    ?? model.snapshot.role.serverId ?? "区服未同步",
+                                    ?? model.snapshot.role.serverId ?? GlobalI18n.instance.t("account.serverUnsynced"),
                                 logout: () => controller.logout(),
                                 changeLanguage: context.changeLanguage,
                                 onOpenGm: (owner: BaseView<unknown>) => context.openGmFromProfile(owner),
                             }).catch(error => {
                                 if (!GlobalUI.isOpenCancelled(error)) {
-                                    this.showNotice("角色详情打开失败，请重试");
+                                    this.showNotice(GlobalI18n.instance.t("account.profileOpenFailed"));
                                 }
                             });
                             return true;

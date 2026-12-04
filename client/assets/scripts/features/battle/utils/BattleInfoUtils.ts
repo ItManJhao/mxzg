@@ -2,6 +2,8 @@
  * 主线 BattleInfo 的已核实展示规则，供播放器与回归检查共用。
  * 依据旧 BattleReportBaseLayer、BattleData 和 battletype；不读取账号、不授予 VIP 权限或结算奖励。
  */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+
 export class BattleInfoUtils {
     /** 旧 BattleController 在每次普攻或技能完成后留出的战斗时钟秒数。 */
     public static readonly attackIntervalSeconds = 0.5;
@@ -21,7 +23,7 @@ export class BattleInfoUtils {
 
     /** 明示下一档的旧条件及当前缺口，不将未知VIP状态解释为已解锁。 */
     public static speedLockedNotice(): string {
-        return "第二档需羁绊 VIP 1，第三档需羁绊 VIP 5；羁绊状态尚未接入，当前保留默认档";
+        return GlobalI18n.instance.t("battle.speedRequirement");
     }
 
     /** 按640设计宽等比收窄，宽屏保持原尺寸；留出左右各12设计像素。 */

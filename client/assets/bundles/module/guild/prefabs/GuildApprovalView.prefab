@@ -514,6 +514,9 @@
       },
       {
         "__id__": 27
+      },
+      {
+        "__id__": 71
       }
     ],
     "_prefab": {
@@ -574,7 +577,7 @@
     "_actualFontSize": 29,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "公会申请",
+    "_string": "",
     "_font": null,
     "_srcBlendFactor": 2,
     "__type__": "cc.Label",
@@ -676,6 +679,9 @@
       },
       {
         "__id__": 35
+      },
+      {
+        "__id__": 72
       }
     ],
     "_prefab": {
@@ -1445,6 +1451,9 @@
       },
       {
         "__id__": 67
+      },
+      {
+        "__id__": 73
       }
     ],
     "_prefab": {
@@ -1505,7 +1514,7 @@
     "_actualFontSize": 28,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "暂无入会申请",
+    "_string": "",
     "_font": null,
     "_srcBlendFactor": 2,
     "__type__": "cc.Label",
@@ -1594,5 +1603,50 @@
   {
     "__type__": "cc.CompPrefabInfo",
     "fileId": "da72771b-ba8b-4079-8aac-c44c739b5947"
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 23
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "guild.applications",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 29
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 63
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
   }
 ]

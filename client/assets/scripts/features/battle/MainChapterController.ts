@@ -1,4 +1,5 @@
 /** 主线控制器接收快照并发送挑战、战报、结算和领取请求。进度与资产采用服务端统一快照。 */
+import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import type { ChapterCommand } from "./data/BattleControllerData";
 import type {
     MainChapterExperienceData,
@@ -156,7 +157,7 @@ export class MainChapterController extends BaseController {
             this.model.quickBattleBusy = false;
             this.model.quickBattle = null;
             this.notify();
-            GlobalUI.instance.toast(error instanceof Error ? error.message : "暂时无法读取快速战斗次数");
+            GlobalUI.instance.toast(error instanceof Error ? error.message : GlobalI18n.instance.t("battle.quickUnavailable"));
         });
     }
 
@@ -215,10 +216,10 @@ export class MainChapterController extends BaseController {
     private onQuickBattleFailure(error: unknown): void {
         this.model.quickBattleBusy = false;
         if (error instanceof SocketFailure && error.interrupted) {
-            GlobalUI.instance.toast("快速战斗结果待确认，重连后可重试原操作");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("battle.quickUnconfirmed"));
         } else {
             this.model.quickBattleRequest = null;
-            GlobalUI.instance.toast(error instanceof Error ? error.message : "快速战斗失败");
+            GlobalUI.instance.toast(error instanceof Error ? error.message : GlobalI18n.instance.t("battle.quickFailed"));
             if (error instanceof SocketFailure && error.code === "QUICK_BATTLE_QUOTE_CHANGED") {
                 this.refreshQuickBattle();
             }
@@ -239,7 +240,7 @@ export class MainChapterController extends BaseController {
     /** 提交通关奖励领取，校验回包对应本次操作后交给主线协议入口。 */
     private claimReward(protocol: ChapterRewardCommand, body: { rewardId: number } | { chapter: number }): Promise<void> {
         if (!this.operations) {
-            GlobalUI.instance.toast("通关奖励尚未准备好，请稍后重试");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("battle.clearRewardPending"));
             return Promise.resolve();
         }
         return this.operations.deliver(protocol, body, frame => {
@@ -249,13 +250,13 @@ export class MainChapterController extends BaseController {
                 throw new Error("通关奖励回执与请求不符");
             }
             ProtocolRouter.instance.dispatch(this, frame);
-        }, error => this.showClaimFailure(error, "通关奖励"));
+        }, error => this.showClaimFailure(error, "clear"));
     }
 
     /** 将确认后的累计操作版本发送给服务器。即时成功关联原页面演出，到账沿用通用奖励。 */
     public claimIdle(expectedOperationVersion: number, presentationContext: object | null): Promise<void> {
         if (!this.operations) {
-            GlobalUI.instance.toast("挂机领取正在准备，请稍后重试");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("battle.idleClaimPreparing"));
             return Promise.resolve();
         }
         const requestId = RequestIdUtils.create();
@@ -266,7 +267,7 @@ export class MainChapterController extends BaseController {
             }
             GlobalEvent.instance.emit(MainChapterEvent.IdleCollection, { receipt, presentationContext });
             ProtocolRouter.instance.dispatch(this, frame);
-        }, error => this.showClaimFailure(error, "挂机"));
+        }, error => this.showClaimFailure(error, "idle"));
     }
 
     /** 将真实发放交给通用奖励队列，等待对应的资产版本再展示。 */
@@ -275,10 +276,11 @@ export class MainChapterController extends BaseController {
     }
 
     /** 连接中断时提示查看恢复后的状态，其余拒绝沿用服务端原因。 */
-    private showClaimFailure(error: unknown, source: "通关奖励" | "挂机"): void {
+    private showClaimFailure(error: unknown, source: "clear" | "idle"): void {
+        const i18n = GlobalI18n.instance;
         const message = error instanceof SocketFailure && error.interrupted
-            ? "领取结果待同步，恢复连接后请查看" + (source === "挂机" ? "挂机状态" : source)
-            : error instanceof Error ? error.message : source + "领取失败";
+            ? i18n.t("battle.claimUnconfirmed", i18n.t(source === "idle" ? "battle.idleStatus" : "battle.clearReward"))
+            : error instanceof Error ? error.message : i18n.t("battle.claimFailed", i18n.t(source === "idle" ? "battle.idle" : "battle.clearReward"));
         GlobalUI.instance.toast(message);
     }
 
@@ -340,8 +342,8 @@ export class MainChapterController extends BaseController {
         if (!this.model.requestId && !this.model.state.pendingBattleId) {
             const state = this.model.state;
             if (state.challengeLimit === undefined || state.maxCleared >= state.challengeLimit) {
-                this.model.message = state.challengeLimit === undefined ? "挑战范围尚未同步"
-                    : "当前开放的" + state.challengeLimit + "关已全部通关";
+                this.model.message = state.challengeLimit === undefined ? GlobalI18n.instance.t("battle.challengeScopePending")
+                    : GlobalI18n.instance.t("battle.allStagesCleared", state.challengeLimit);
                 this.notify();
                 return;
             }
@@ -496,8 +498,8 @@ export class MainChapterController extends BaseController {
                 if (!this.observeSettlement()) {
                     this.model.settlement = Object.freeze({ ...this.model.settlement!, phase: "pending" });
                     this.model.message = this.settlementReceipt(task.battleId)
-                        ? "结算已返回，等待服务器同步"
-                        : "战斗结算待确认，可返回主线重试";
+                        ? GlobalI18n.instance.t("battle.settlementAwaitingSync")
+                        : GlobalI18n.instance.t("battle.settlementUnconfirmed");
                     this.notify();
                 }
             }
@@ -524,7 +526,7 @@ export class MainChapterController extends BaseController {
         }
         if (settlement.phase !== "confirmed") {
             this.model.settlement = Object.freeze({ ...settlement, phase: "confirmed" });
-            this.model.message = "战斗结算已确认";
+            this.model.message = GlobalI18n.instance.t("battle.settlementConfirmed");
             this.notify();
             this.offerSettlementFeedback("reward");
         }
@@ -553,7 +555,7 @@ export class MainChapterController extends BaseController {
         } catch (error) {
             if (this.model.settlement === reservation) {
                 this.model.settlement = Object.freeze({ ...reservation, feedbackQueued: false });
-                this.model.message = "奖励已结算，显示未交付，请重试显示";
+                this.model.message = GlobalI18n.instance.t("battle.rewardDisplayRejected");
                 this.reportSettlement(error);
             }
         }
@@ -586,7 +588,7 @@ export class MainChapterController extends BaseController {
         }
         let battleId: string | null = null;
         this.model.busy = true;
-        this.model.message = "正在处理…";
+        this.model.message = GlobalI18n.instance.t("battle.processing");
         this.notify();
         await this.operations.deliver(name, body, frame => {
             const id = (frame.body as { battleId?: string })?.battleId;
@@ -636,7 +638,7 @@ export class MainChapterController extends BaseController {
             ...(actual ? { actual } : {}),
             rewards: Object.freeze(v.rewards.map(row => Object.freeze({ ...row }))) });
         if (protocol === Protocol.CHAPTER_CHALLENGE) this.model.requestId = null;
-        this.model.message = v.action === "BATTLE" ? "战报已保存，可观看" : "已收到结算回执，等待服务器同步";
+        this.model.message = v.action === "BATTLE" ? GlobalI18n.instance.t("battle.replaySavedWatch") : GlobalI18n.instance.t("battle.replayAwaitingSync");
         this.observeSettlement();
     }
 
@@ -649,7 +651,7 @@ export class MainChapterController extends BaseController {
         const bytes = BattleReplayUtils.encodeVerified(v.replay);
         this.model.replay = Object.freeze({ battleId: v.battleId, mission: v.mission,
             pending: Object.freeze(v.pending.slice()), bytes });
-        this.model.message = "战报已恢复";
+        this.model.message = GlobalI18n.instance.t("battle.replayRestored");
     }
 
     /** 应用销毁解除通信注入，避免保留失效服务闭包。 */

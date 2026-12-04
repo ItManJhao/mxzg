@@ -365,6 +365,9 @@
       },
       {
         "__id__": 15
+      },
+      {
+        "__id__": 51
       }
     ],
     "_prefab": {
@@ -449,14 +452,14 @@
       "b": 255,
       "a": 200
     },
-    "_string": "副本大厅",
+    "_string": "",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_actualFontSize": 36,
     "_fontSize": 36,
     "_fontFamily": "Arial",
     "_lineHeight": 40,
-    "_overflow": 1,
+    "_overflow": 2,
     "_enableWrapText": false,
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9",
@@ -1180,5 +1183,19 @@
     "fileId": "d94252e1-1d11-5e0e-b1ad-391bcdac44a1",
     "instance": null,
     "targetOverrides": null
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 12
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "city.hall",
+    "shrink": true,
+    "_id": ""
   }
 ]

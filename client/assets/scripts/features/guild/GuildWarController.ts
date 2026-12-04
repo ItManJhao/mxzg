@@ -2,6 +2,7 @@
  * 公会战认证通道，提交地图、战况及宝箱快照，并为页面返回核验过的原战报。
  * 布阵、调序和领取以服务端回执为准，连接中断时保留原操作编号。
  */
+import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import { RequestIdUtils } from "../../kernel/core/RequestIdUtils";
 import { GlobalClock } from "../../kernel/core/GlobalClock";
 import { BaseController } from "../../kernel/framework/BaseController";
@@ -153,7 +154,7 @@ export class GuildWarController extends BaseController {
     public saveFormation(road: number, draft: Omit<FormationSaveRequest, "requestId">, done: (success: boolean) => void): void {
         const state = GuildWarModel.instance.snapshot;
         if (!state?.lineup?.canSave || !this.canWrite(state)) {
-            GlobalUI.instance.toast("备战已结束或阵容仍在同步");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("guild.warPreparationEnded"));
             done(false);
             return;
         }
@@ -180,7 +181,7 @@ export class GuildWarController extends BaseController {
         const lineup = state?.lineup;
         const ownTeam = lineup?.canSave && targetRoleId === this.currentRoleId;
         if (!state || !lineup || (!ownTeam && !lineup.canAdjustOthers) || !this.canWrite(state)) {
-            GlobalUI.instance.toast("当前无法调整出战顺序");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("guild.warOrderUnavailable"));
             done?.(false);
             return;
         }
@@ -416,7 +417,7 @@ export class GuildWarController extends BaseController {
                 query.done(null);
             }
             if (query.reportFailure) {
-                GlobalUI.instance.toast(error instanceof Error ? error.message : "公会战详情读取失败");
+                GlobalUI.instance.toast(error instanceof Error ? error.message : GlobalI18n.instance.t("guild.warDetailsFailed"));
             }
         });
     }
@@ -499,7 +500,7 @@ export class GuildWarController extends BaseController {
                 this.finishWrite(false, true);
             }
             if (this.visibleGuild === write.body.guildId) {
-                GlobalUI.instance.toast(error instanceof Error ? error.message : "公会战操作失败");
+                GlobalUI.instance.toast(error instanceof Error ? error.message : GlobalI18n.instance.t("guild.warActionFailed"));
             }
         });
     }
@@ -567,7 +568,7 @@ export class GuildWarController extends BaseController {
             this.refreshQueued = false;
             this.emit(GuildEvent.WarUpdated, undefined);
             if (reportFailure && this.visibleGuild === request.guildId) {
-                GlobalUI.instance.toast(error instanceof Error ? error.message : "公会战赛程读取失败");
+                GlobalUI.instance.toast(error instanceof Error ? error.message : GlobalI18n.instance.t("guild.warScheduleFailed"));
             }
         });
     }

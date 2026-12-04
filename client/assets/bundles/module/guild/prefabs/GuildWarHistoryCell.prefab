@@ -76,6 +76,9 @@
       },
       {
         "__id__": 273
+      },
+      {
+        "__id__": 286
       }
     ],
     "_prefab": {
@@ -584,6 +587,9 @@
       },
       {
         "__id__": 27
+      },
+      {
+        "__id__": 274
       }
     ],
     "_prefab": {
@@ -743,6 +749,9 @@
       },
       {
         "__id__": 33
+      },
+      {
+        "__id__": 275
       }
     ],
     "_prefab": {
@@ -902,6 +911,9 @@
       },
       {
         "__id__": 39
+      },
+      {
+        "__id__": 276
       }
     ],
     "_prefab": {
@@ -1061,6 +1073,9 @@
       },
       {
         "__id__": 45
+      },
+      {
+        "__id__": 277
       }
     ],
     "_prefab": {
@@ -1227,6 +1242,9 @@
       },
       {
         "__id__": 156
+      },
+      {
+        "__id__": 281
       }
     ],
     "_prefab": {
@@ -1561,6 +1579,9 @@
       },
       {
         "__id__": 64
+      },
+      {
+        "__id__": 278
       }
     ],
     "_prefab": {
@@ -1666,7 +1687,7 @@
     "_fontFamily": "Arial",
     "_lineHeight": 18,
     "_overflow": 2,
-    "_enableWrapText": true,
+    "_enableWrapText": false,
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9",
       "__expectedType__": "cc.TTFFont"
@@ -1898,6 +1919,9 @@
       },
       {
         "__id__": 78
+      },
+      {
+        "__id__": 279
       }
     ],
     "_prefab": {
@@ -2371,6 +2395,9 @@
       },
       {
         "__id__": 98
+      },
+      {
+        "__id__": 280
       }
     ],
     "_prefab": {
@@ -3943,6 +3970,9 @@
       },
       {
         "__id__": 268
+      },
+      {
+        "__id__": 285
       }
     ],
     "_prefab": {
@@ -4277,6 +4307,9 @@
       },
       {
         "__id__": 176
+      },
+      {
+        "__id__": 282
       }
     ],
     "_prefab": {
@@ -4382,7 +4415,7 @@
     "_fontFamily": "Arial",
     "_lineHeight": 18,
     "_overflow": 2,
-    "_enableWrapText": true,
+    "_enableWrapText": false,
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9",
       "__expectedType__": "cc.TTFFont"
@@ -4614,6 +4647,9 @@
       },
       {
         "__id__": 190
+      },
+      {
+        "__id__": 283
       }
     ],
     "_prefab": {
@@ -5087,6 +5123,9 @@
       },
       {
         "__id__": 210
+      },
+      {
+        "__id__": 284
       }
     ],
     "_prefab": {
@@ -6725,5 +6764,196 @@
         "__id__": 268
       }
     ]
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 23
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 29
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 35
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 41
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 60
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 74
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": false,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 94
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 46
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 172
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 186
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": false,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 206
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 158
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 1
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
   }
 ]

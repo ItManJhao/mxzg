@@ -13,6 +13,9 @@ from check_citychrome_shell_id import class_id
 
 # Creator 3.8.8 的 UI 渲染类及引擎注册的旧 ID。富文本虽以子 Label 渲染，
 # 项目也要求单独节点，避免依赖混挂时的绘制与布局顺序。
+LEGACY_BACK_UUID = "627c36cc-c74d-4119-ae02-3071a3fc92b0"
+
+
 UI_RENDERER_TYPES = frozenset({
     'cc.UIRenderer', 'cc.RenderComponent', 'cc.Renderable2D',
     'cc.Sprite', 'cc.SpriteComponent', 'cc.Label', 'cc.LabelComponent',
@@ -219,6 +222,7 @@ def audit():
             """检查所有局部引用索引，包含嵌套 Prefab 与动画组件引用。"""
             if isinstance(value, dict):
                 if '__uuid__' in value:
+                    assert value['__uuid__'].split('@', 1)[0] != LEGACY_BACK_UUID, (rel, '返回按钮必须使用无字蓝底与语种标签')
                     assert value['__uuid__'] in known_uuids, (rel, '资源 UUID 不存在', value['__uuid__'])
                 if '__id__' in value:
                     assert isinstance(value['__id__'], int) and 0 <= value['__id__'] < len(data), (rel, value)
@@ -333,6 +337,7 @@ def audit():
         assert target.read_text(encoding='utf-8') == text, 'Prefab 审查报告已过期'
     else:
         target.write_bytes(text.encode('utf-8'))
+    print(f'旧中文返回图检查：{len(report)} 份 Prefab，引用 0')
     print(f'单节点渲染器检查：{len(report)} 份 Prefab，错误 0，历史告警 0')
     print(f'Prefab 结构审查通过：{len(report)} 份；不据结构结果签署完整视觉验收')
 

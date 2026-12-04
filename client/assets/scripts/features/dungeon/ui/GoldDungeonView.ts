@@ -1,4 +1,9 @@
 /** 日常副本的共用关卡页，切换类型后各自读取次数。沿用已有金币页预制体的资源路径和脚本绑定。 */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
+import { UITabGroup } from "../../../kernel/framework/ui/UITabGroup";
+import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
+import { I18nSprite } from "../../../kernel/framework/ui/I18nSprite";
 import { DAILY_DUNGEON_ENTRIES, DAILY_DUNGEON_KINDS, type DailyDungeonKind } from "../data/DailyDungeonData";
 import type {
     DailyDungeonBattleData,
@@ -32,6 +37,7 @@ import { GoldDungeonStageCell } from "./GoldDungeonStageCell";
 import { DailyDungeonEvent } from "../utils/DailyDungeonEvent";
 
 const { ccclass, property } = _decorator;
+const i18n = GlobalI18n.instance;
 
 @UIRegistry.view({
     id: "gold-dungeon",
@@ -66,6 +72,8 @@ export class GoldDungeonView extends BaseView<GoldDungeonArgs> {
     @property([Node]) private _tabSelection: Node[] = [];
     /** 各类型未达等级门槛时的原锁定图，与页签一一对应。 */
     @property([Node]) private _tabLocks: Node[] = [];
+    @property(UITabGroup) private _tabGroup: UITabGroup = null!;
+    @property(UIStateSwitch) private _stageStates: UIStateSwitch = null!;
     /** 关卡顶部横幅复用同一 Sprite，切换时替换图。 */
     @property(Sprite) private _banner: Sprite | null = null;
     /** 按页签顺序绑定的原横幅。 */
@@ -106,9 +114,12 @@ export class GoldDungeonView extends BaseView<GoldDungeonArgs> {
         this.onClick(this._retryButton, () => DailyDungeonController.instance.refreshVisible());
         this.bindPanelScale(this._panel!);
         this.onEvent(DailyDungeonEvent.Updated, this.onDungeonUpdated);
+        this._tabGroup.select("gold", false);
+        this.ownListener(this._tabGroup.onChange(key => this.selectKind(key as DailyDungeonKind)));
+        this._tabGroup.onLockedClick = key => this.selectKind(key as DailyDungeonKind);
+        this.ownListener(() => { this._tabGroup.onLockedClick = undefined; });
         for (const [index, kind] of DAILY_DUNGEON_KINDS.entries()) {
             const button = this._tabButtons[index];
-            this.onClick(button, () => this.selectKind(kind));
             const reminder = new RedDotBinding(button.node, DAILY_DUNGEON_ENTRIES[kind].reminder);
             this.ownListener(() => reminder.dispose());
         }
@@ -133,12 +144,14 @@ export class GoldDungeonView extends BaseView<GoldDungeonArgs> {
     /** 列表可见时按旧开关切换类型，进入战场后不再响应隐藏页签的点击。 */
     private selectKind(kind: DailyDungeonKind): void {
         if (this.kind === kind || this.presenting || DailyDungeonController.instance.awaitingBattle(this.kind)) {
+            this._tabGroup.select(this.kind, false);
             return;
         }
         const gate = ProjectConfigStore.instance.requireConfig(GlobalConfig.OpenCondition, DAILY_DUNGEON_ENTRIES[kind].gate);
         const level = this.args?.account.snapshot.role?.level ?? 0;
         if (!EntryGateUtils.isEntryOpen(gate, level, 0)) {
-            GlobalUI.instance.toast(`角色达到 ${gate.level} 级开启${gate.name}`);
+            this._tabGroup.select(this.kind, false);
+            GlobalUI.instance.toast(i18n.t("dungeon.levelGate", gate.level, i18n.t("dungeon." + kind)));
             return;
         }
         this.kind = kind;
@@ -156,12 +169,17 @@ export class GoldDungeonView extends BaseView<GoldDungeonArgs> {
         for (const [position, kind] of DAILY_DUNGEON_KINDS.entries()) {
             const selected = position === index;
             const gate = ProjectConfigStore.instance.requireConfig(GlobalConfig.OpenCondition, DAILY_DUNGEON_ENTRIES[kind].gate);
-            this._tabSelection[position].active = selected;
-            this._tabLocks[position].active = !EntryGateUtils.isEntryOpen(gate, level, 0);
+            this._tabGroup.setLocked(kind, kind !== this.kind && !EntryGateUtils.isEntryOpen(gate, level, 0));
             const scale = selected ? 1 : 0.8;
             this._tabButtons[position].node.setScale(scale, scale, 1);
         }
-        this._banner!.spriteFrame = this._bannerFrames[index];
+        this._tabGroup.select(this.kind, false);
+        const bannerPath = "dungeon/ui/mission-cell-bg-lang_banner-" + (index + 1);
+        const localized = this._banner!.node.getComponent(I18nSprite)!;
+        if (localized.fallbackPath !== bannerPath) {
+            this._banner!.spriteFrame = this._bannerFrames[index];
+            localized.configure(bannerPath + "-{locale}", bannerPath);
+        }
         this._battleBackground!.getComponent(Sprite)!.spriteFrame = this._battleFrames[index];
     }
 
@@ -195,10 +213,10 @@ export class GoldDungeonView extends BaseView<GoldDungeonArgs> {
         const state = model.stateFor(this.kind);
         const busy = controller.busy(this.kind);
         const refresh = !state || this.expiredReset() !== null;
-        this._retryButton!.node.active = refresh;
+        this._stageStates.setState(refresh ? "retry" : "stages");
         this._retryButton!.interactable = !busy;
-        this._retryLabel!.string = busy ? "同步中" : "重试";
-        this._countLabel!.string = refresh ? "次数待同步" : this.remainingText(state!);
+        this._retryLabel!.string = i18n.t(busy ? "dungeon.syncing" : "dungeon.retry");
+        this._countLabel!.string = refresh ? i18n.t("dungeon.pendingAttempts") : this.remainingText(state!);
         const stages = refresh ? [] : model.stagesFor(this.kind);
         this._list!.list.setData(stages);
         if (!this.openingWarmScheduled && stages.some(stage => stage.canChallenge && !stage.cleared)) {
@@ -209,8 +227,7 @@ export class GoldDungeonView extends BaseView<GoldDungeonArgs> {
 
     /** 沿用旧版“今日剩余次数”措辞，只展示服务端总上限扣除当日用量后的结果。 */
     private remainingText(state: DailyDungeonState): string {
-        const format = ProjectConfigStore.instance.getConfig(GlobalConfig.Language, 41246)?.value ?? "今日剩余次数：%s";
-        return format.replace(/%[sd]/, String(Math.max(0, state.totalLimit - state.wins)));
+        return i18n.t("dungeon.remainingAttempts", Math.max(0, state.totalLimit - state.wins));
     }
 
     /** 先让列表或战场背景画出一帧，再开始资源工作；提前离页时解除本次一次性回调。 */
@@ -235,16 +252,19 @@ export class GoldDungeonView extends BaseView<GoldDungeonArgs> {
         const pendingStage = controller.pendingStageId(this.kind);
         const canConfirm = pendingStage === stage.stageId;
         const unlocked = stage.unlocked && state.power > stage.requiredPower;
+        const price = pendingStage === null && stage.canChallenge ? state.nextCostDiamonds : 0;
         node.getComponent(GoldDungeonStageCell)!.render({
-            title: title ?? `${this.dungeonTitle()}第${stage.stageId}关`,
+            title: title ?? i18n.t("dungeon.stageTitle", this.dungeonTitle(), stage.stageId),
             ribbon: stage.ribbon,
             unlocked,
             cleared: stage.cleared,
             canChallenge: !controller.busy(this.kind) && !this.presenting
                 && (pendingStage === null ? stage.canChallenge : canConfirm),
             condition: this.stageCondition(state, stage),
-            action: canConfirm ? "确认结果" : !unlocked ? "未解锁" : stage.cleared ? "扫荡" : "挑战",
-            price: pendingStage === null && stage.canChallenge ? state.nextCostDiamonds : 0,
+            action: i18n.t(canConfirm ? "dungeon.confirmResult" : !unlocked ? "dungeon.locked"
+                : stage.cleared ? "tower.sweep" : "progressUi.challenge"),
+            price,
+            affordable: price <= (this.args?.account.snapshot.role?.diamonds ?? 0),
             rewards: stage.rewardPreview,
         }, () => this.challenge(stage.stageId), item => this.showReward(item));
     }
@@ -257,15 +277,17 @@ export class GoldDungeonView extends BaseView<GoldDungeonArgs> {
         if (!stage.unlocked) {
             const level = this.args?.account.snapshot.role?.level ?? 0;
             if (stage.minimumLevel && level < stage.minimumLevel) {
-                return `角色等级达到 ${stage.minimumLevel}`;
+                return i18n.t("dungeon.levelRequired", stage.minimumLevel);
             }
-            return stage.stageId > 1 ? `请先通关第${stage.stageId - 1}关` : `${this.dungeonTitle()}尚未解锁`;
+            return stage.stageId > 1 ? i18n.t("dungeon.previousStage", stage.stageId - 1)
+                : i18n.t("dungeon.notOpen", this.dungeonTitle());
         }
         if (state.wins >= state.totalLimit) {
-            return "今日次数已用完";
+            return i18n.t("dungeon.exhausted");
         }
         return state.power > 0 && state.power <= stage.requiredPower
-            ? `历史最高战力需大于 ${stage.requiredPower}` : "请先保存出战阵容";
+            ? i18n.t("dungeon.powerRequired", LocalizedNumberUtils.formatCompact(stage.requiredPower))
+            : i18n.t("dungeon.formationRequired");
     }
 
     /** 排队跨日查询，时间以服务器校准为准，界面不自行增加次数。 */
@@ -300,10 +322,10 @@ export class GoldDungeonView extends BaseView<GoldDungeonArgs> {
     /** 沿用旧版语言配置和通用说明窗；关闭后保留当前副本页签与滚动位置。 */
     private openRules(): void {
         const config = ProjectConfigStore.instance;
-        const title = config.getConfig(GlobalConfig.Language, 42028)?.value ?? "日常副本";
+        const title = config.getConfig(GlobalConfig.Language, 42028)?.value ?? i18n.t("city.daily");
         const message = config.getConfig(GlobalConfig.Language, 42029)?.value?.replace(/\\n/g, "\n");
         if (!message) {
-            GlobalUI.instance.toast("副本说明暂不可用");
+            GlobalUI.instance.toast(i18n.t("dungeon.rulesUnavailable"));
             return;
         }
         void GlobalUI.instance.openChild(this, RulesView, { title, message }).catch(() => {
@@ -323,7 +345,7 @@ export class GoldDungeonView extends BaseView<GoldDungeonArgs> {
     private playBattle(battle: DailyDungeonBattleData): void {
         const title = this.dungeonTitle();
         void BattleReplayPreview.open(this._battleHost!, battle.bytes, false, undefined, undefined, title,
-            true, () => this.showSettlement(battle), false, () => this.closed, undefined, undefined, `${title}阵容`,
+            true, () => this.showSettlement(battle), false, () => this.closed, undefined, undefined, i18n.t("dungeon.formation", title),
             () => { void this.showSettlement(battle); })
             .then(stop => {
                 if (this.closed) {
@@ -350,7 +372,7 @@ export class GoldDungeonView extends BaseView<GoldDungeonArgs> {
             await GlobalUI.instance.openChild(this, ChapterEndView, {
                 won: battle.won,
                 rewards: battle.rewards,
-                notice: "本次获得",
+                notice: i18n.t("dungeon.gained"),
                 units,
                 names,
                 onClosed: () => this.restoreStage(),
@@ -372,8 +394,8 @@ export class GoldDungeonView extends BaseView<GoldDungeonArgs> {
         this.render();
     }
 
-    /** 从当前配置读取副本名，用于关卡缺省标题与战报双方名称。 */
+    /** 副本名用于关卡缺省标题与战报双方名称。 */
     private dungeonTitle(): string {
-        return ProjectConfigStore.instance.requireConfig(GlobalConfig.OpenCondition, DAILY_DUNGEON_ENTRIES[this.kind].gate).name;
+        return i18n.t("dungeon." + this.kind);
     }
 }

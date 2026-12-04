@@ -2,13 +2,15 @@
  * 公会科技弹窗。预制体保存四个职业、六个节点和费用构图，页面只渲染服务端进度。
  * 角色钱包和勋章从唯一资产快照读取，点亮与重置通过公会科技控制器确认。
  */
+import { UITabGroup } from "../../../kernel/framework/ui/UITabGroup";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
 import type { GuildTechnologyArgs } from "../data/GuildViewData";
 import { _decorator, AudioSource, Button, Color, Label, Node, Sprite, SpriteFrame, Tween, tween, UITransform } from "cc";
 import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
 import { GlobalConfig } from "../../../game/config/GlobalConfig";
 import { AudioPreferences } from "../../../game/config/AudioPreferences";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
-import { GlobalUiUtils } from "../../../kernel/framework/ui/GlobalUiUtils";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
@@ -107,6 +109,7 @@ export class GuildTechnologyView extends BaseView<GuildTechnologyArgs> {
     @property(AudioSource) private pointAudio: AudioSource | null = null;
 
     /** 当前职业视图索引。每次打开默认第一个职业。 */
+    @property(UITabGroup) private professionGroup: UITabGroup | null = null;
     private selected = 0;
     /** 最近绘制的当前职业权威进度，用来播放确认后的点亮演出。 */
     private displayedBranch: GuildTechnologyBranch | null = null;
@@ -116,7 +119,7 @@ export class GuildTechnologyView extends BaseView<GuildTechnologyArgs> {
         super.onOpen(args);
         if (!args?.guildId || !args.account.snapshot.role || !this.panel || !this.closeButton || !this.rulesButton
             || !this.lightButton || !this.lightLabel || !this.resetButton || !this.stageLabel || !this.nextLabel
-            || !this.nextGlow || !this.pointEffect || !this.stageEffect || this.pointFrames.length !== 8
+            || !this.professionGroup || !this.nextGlow || !this.pointEffect || !this.stageEffect || this.pointFrames.length !== 8
             || this.stageFrames.length !== 10 || this.professionButtons.length !== 4 || this.professionTabs.length !== 4
             || this.inactiveTabs.length !== 4 || this.activeTabs.length !== 4 || this.nodes.length !== 6
             || this.arrows.length !== 6 || this.summaryIcons.length !== 6 || this.summaryLabels.length !== 6
@@ -130,7 +133,8 @@ export class GuildTechnologyView extends BaseView<GuildTechnologyArgs> {
         this.onClick(this.rulesButton, () => this.openRules());
         this.onClick(this.lightButton, () => this.point());
         this.onClick(this.resetButton, () => this.openReset());
-        this.professionButtons.forEach((button, index) => this.onClick(button, () => this.select(index)));
+        this.professionGroup.select("0", false);
+        this.ownListener(this.professionGroup.onChange(key => this.select(Number(key))));
         this.costButtons.forEach((button, index) => this.onClick(button, () => this.showItem(COST_IDS[index])));
         this.onEvent(GuildEvent.TechnologyUpdated, this.paint);
         this.onEvent(GuildEvent.Updated, this.paint);
@@ -184,13 +188,13 @@ export class GuildTechnologyView extends BaseView<GuildTechnologyArgs> {
             this.professionButtons[index].interactable = index !== this.selected && !controller.busy;
         });
         const next = branch?.next;
-        this.stageLabel!.string = branch ? `科技等级(${branch.stage}/${state!.maxStage})` : "科技等级(—/—)";
+        this.stageLabel!.string = branch ? GlobalI18n.instance.t("guild.technologyLevel", branch.stage, state!.maxStage) : GlobalI18n.instance.t("guild.technologyLevel", "—", "—");
         this.nextLabel!.string = next && branch ? this.attributeText(branch.nodes[next.slot - 1])
-            : branch ? "科技已满级" : "";
+            : branch ? GlobalI18n.instance.t("guild.technologyMax") : "";
         this.paintNodes(branch);
         this.paintCosts(branch);
-        this.lightLabel!.string = controller.needsRetry || (!branch && !controller.busy) ? "重试" : next ? "点亮"
-            : branch ? "已满级" : "读取中";
+        this.lightLabel!.string = controller.needsRetry || (!branch && !controller.busy) ? GlobalI18n.instance.t("guild.retry") : next ? GlobalI18n.instance.t("guild.technologyLight")
+            : branch ? GlobalI18n.instance.t("guild.maxLevel") : GlobalI18n.instance.t("guild.loading");
         this.lightButton!.interactable = controller.needsRetry || (!controller.busy && (!branch || !!next));
         this.resetButton!.interactable = !!branch && !controller.busy;
         const previous = this.displayedBranch;
@@ -234,8 +238,8 @@ export class GuildTechnologyView extends BaseView<GuildTechnologyArgs> {
         this.costLabels.forEach((label, index) => {
             const needed = costs[index];
             const balance = amounts[index];
-            label.string = needed === undefined ? (branch ? "已满级" : "—")
-                : `${GlobalUiUtils.formatAmount(balance)}/${GlobalUiUtils.formatAmount(needed)}`;
+            label.string = needed === undefined ? (branch ? GlobalI18n.instance.t("guild.maxLevel") : "—")
+                : `${LocalizedNumberUtils.formatCompact(balance)}/${LocalizedNumberUtils.formatCompact(needed)}`;
             label.color = needed !== undefined && balance < needed ? INSUFFICIENT : INK;
         });
     }
@@ -299,9 +303,9 @@ export class GuildTechnologyView extends BaseView<GuildTechnologyArgs> {
             return;
         }
         if (next.blocked) {
-            GlobalUI.instance.toast(`请先将其他职业科技提升至${next.stage - state.stageGap}级`);
+            GlobalUI.instance.toast(GlobalI18n.instance.t("guild.technologyOtherRequired", next.stage - state.stageGap));
         } else if (this.medals() < next.medals || this.gold() < next.gold) {
-            GlobalUI.instance.toast("材料不足");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("guild.materialLow"));
         } else {
             controller.upgrade(branch.profession);
         }
@@ -315,7 +319,7 @@ export class GuildTechnologyView extends BaseView<GuildTechnologyArgs> {
             return;
         }
         if (!branch.step) {
-            GlobalUI.instance.toast("该职业科技尚未点亮");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("guild.technologyUnlit"));
             return;
         }
         void GlobalUI.instance.openChild(this, GuildTechnologyResetView, {
@@ -330,9 +334,9 @@ export class GuildTechnologyView extends BaseView<GuildTechnologyArgs> {
     private openRules(): void {
         const config = ProjectConfigStore.instance;
         void GlobalUI.instance.openChild(this, RulesView, {
-            title: config.getConfig(GlobalConfig.Language, 42024)?.value ?? "公会技能",
+            title: config.getConfig(GlobalConfig.Language, 42024)?.value ?? GlobalI18n.instance.t("guild.technologySkill"),
             message: config.getConfig(GlobalConfig.Language, 42025)?.value?.replace(/\\n/g, "\n")
-                ?? "点亮科技可提高对应职业英雄的属性。离会后加成暂时失效，重新加入公会后恢复。",
+                ?? GlobalI18n.instance.t("guild.technologyRule"),
         }).catch(() => { /* GlobalUI 负责反馈开窗失败。 */ });
     }
 

@@ -55,6 +55,9 @@
       },
       {
         "__id__": 406
+      },
+      {
+        "__id__": 514
       }
     ],
     "_prefab": {
@@ -653,6 +656,9 @@
       },
       {
         "__id__": 32
+      },
+      {
+        "__id__": 473
       }
     ],
     "_prefab": {
@@ -723,7 +729,7 @@
     "_actualFontSize": 32,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "公会",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -1490,6 +1496,9 @@
       },
       {
         "__id__": 70
+      },
+      {
+        "__id__": 474
       }
     ],
     "_prefab": {
@@ -1684,6 +1693,9 @@
       },
       {
         "__id__": 76
+      },
+      {
+        "__id__": 475
       }
     ],
     "_prefab": {
@@ -1724,8 +1736,8 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 156,
-      "height": 56
+      "width": 138,
+      "height": 54
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -1754,7 +1766,7 @@
     "_actualFontSize": 23,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "刷新",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -2527,6 +2539,9 @@
       },
       {
         "__id__": 120
+      },
+      {
+        "__id__": 477
       }
     ],
     "_prefab": {
@@ -2663,6 +2678,9 @@
       },
       {
         "__id__": 118
+      },
+      {
+        "__id__": 476
       }
     ],
     "_prefab": {
@@ -2703,7 +2721,7 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 342,
+      "width": 338,
       "height": 39
     },
     "_anchorPoint": {
@@ -2733,7 +2751,7 @@
     "_actualFontSize": 22,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "请输入公会名称",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -2889,6 +2907,9 @@
       },
       {
         "__id__": 128
+      },
+      {
+        "__id__": 478
       }
     ],
     "_prefab": {
@@ -3083,6 +3104,9 @@
       },
       {
         "__id__": 134
+      },
+      {
+        "__id__": 479
       }
     ],
     "_prefab": {
@@ -3123,7 +3147,7 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 95,
+      "width": 72,
       "height": 40
     },
     "_anchorPoint": {
@@ -3153,7 +3177,7 @@
     "_actualFontSize": 21,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "查找",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -3363,6 +3387,9 @@
     "_components": [
       {
         "__id__": 142
+      },
+      {
+        "__id__": 513
       }
     ],
     "_prefab": {
@@ -3464,6 +3491,9 @@
       },
       {
         "__id__": 150
+      },
+      {
+        "__id__": 480
       }
     ],
     "_prefab": {
@@ -3794,6 +3824,9 @@
       },
       {
         "__id__": 162
+      },
+      {
+        "__id__": 481
       }
     ],
     "_prefab": {
@@ -3834,7 +3867,7 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 130,
+      "width": 110,
       "height": 41
     },
     "_anchorPoint": {
@@ -3864,7 +3897,7 @@
     "_actualFontSize": 22,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "推荐",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -3965,6 +3998,9 @@
       },
       {
         "__id__": 170
+      },
+      {
+        "__id__": 482
       }
     ],
     "_prefab": {
@@ -4295,6 +4331,9 @@
       },
       {
         "__id__": 182
+      },
+      {
+        "__id__": 483
       }
     ],
     "_prefab": {
@@ -4335,7 +4374,7 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 130,
+      "width": 110,
       "height": 41
     },
     "_anchorPoint": {
@@ -4365,7 +4404,7 @@
     "_actualFontSize": 22,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "创建",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -4466,6 +4505,9 @@
       },
       {
         "__id__": 190
+      },
+      {
+        "__id__": 484
       }
     ],
     "_prefab": {
@@ -4796,6 +4838,9 @@
       },
       {
         "__id__": 202
+      },
+      {
+        "__id__": 485
       }
     ],
     "_prefab": {
@@ -4836,7 +4881,7 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 130,
+      "width": 110,
       "height": 41
     },
     "_anchorPoint": {
@@ -4866,7 +4911,7 @@
     "_actualFontSize": 22,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "查找",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -4964,6 +5009,9 @@
       },
       {
         "__id__": 210
+      },
+      {
+        "__id__": 486
       }
     ],
     "_prefab": {
@@ -5158,6 +5206,9 @@
       },
       {
         "__id__": 216
+      },
+      {
+        "__id__": 487
       }
     ],
     "_prefab": {
@@ -5198,7 +5249,7 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 95,
+      "width": 77,
       "height": 46
     },
     "_anchorPoint": {
@@ -5228,7 +5279,7 @@
     "_actualFontSize": 19,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "上一页",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -5326,6 +5377,9 @@
       },
       {
         "__id__": 224
+      },
+      {
+        "__id__": 488
       }
     ],
     "_prefab": {
@@ -5520,6 +5574,9 @@
       },
       {
         "__id__": 230
+      },
+      {
+        "__id__": 489
       }
     ],
     "_prefab": {
@@ -5560,7 +5617,7 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 95,
+      "width": 77,
       "height": 46
     },
     "_anchorPoint": {
@@ -5590,7 +5647,7 @@
     "_actualFontSize": 19,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "下一页",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -5681,6 +5738,9 @@
       },
       {
         "__id__": 236
+      },
+      {
+        "__id__": 490
       }
     ],
     "_prefab": {
@@ -6273,6 +6333,9 @@
       },
       {
         "__id__": 258
+      },
+      {
+        "__id__": 491
       }
     ],
     "_prefab": {
@@ -6434,6 +6497,9 @@
       },
       {
         "__id__": 264
+      },
+      {
+        "__id__": 492
       }
     ],
     "_prefab": {
@@ -6595,6 +6661,9 @@
       },
       {
         "__id__": 270
+      },
+      {
+        "__id__": 493
       }
     ],
     "_prefab": {
@@ -6756,6 +6825,9 @@
       },
       {
         "__id__": 276
+      },
+      {
+        "__id__": 494
       }
     ],
     "_prefab": {
@@ -7335,6 +7407,9 @@
       },
       {
         "__id__": 300
+      },
+      {
+        "__id__": 495
       }
     ],
     "_prefab": {
@@ -7405,7 +7480,7 @@
     "_actualFontSize": 21,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "公会宣言",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -7747,6 +7822,9 @@
       },
       {
         "__id__": 318
+      },
+      {
+        "__id__": 496
       }
     ],
     "_prefab": {
@@ -7829,7 +7907,7 @@
       "b": 58,
       "a": 255
     },
-    "_overflow": 3,
+    "_overflow": 2,
     "_horizontalAlign": 0,
     "_outlineWidth": 2,
     "_isBold": false,
@@ -7942,6 +8020,12 @@
       },
       {
         "__id__": 328
+      },
+      {
+        "__id__": 497
+      },
+      {
+        "__id__": 515
       }
     ],
     "_prefab": {
@@ -8139,6 +8223,12 @@
       },
       {
         "__id__": 466
+      },
+      {
+        "__id__": 509
+      },
+      {
+        "__id__": 516
       }
     ],
     "_prefab": {
@@ -8278,6 +8368,12 @@
       },
       {
         "__id__": 456
+      },
+      {
+        "__id__": 506
+      },
+      {
+        "__id__": 517
       }
     ],
     "_prefab": {
@@ -8417,6 +8513,12 @@
       },
       {
         "__id__": 468
+      },
+      {
+        "__id__": 510
+      },
+      {
+        "__id__": 518
       }
     ],
     "_prefab": {
@@ -8560,6 +8662,12 @@
       },
       {
         "__id__": 458
+      },
+      {
+        "__id__": 507
+      },
+      {
+        "__id__": 519
       }
     ],
     "_prefab": {
@@ -8699,6 +8807,12 @@
       },
       {
         "__id__": 470
+      },
+      {
+        "__id__": 511
+      },
+      {
+        "__id__": 520
       }
     ],
     "_prefab": {
@@ -8838,6 +8952,12 @@
       },
       {
         "__id__": 460
+      },
+      {
+        "__id__": 508
+      },
+      {
+        "__id__": 521
       }
     ],
     "_prefab": {
@@ -8977,6 +9097,12 @@
       },
       {
         "__id__": 472
+      },
+      {
+        "__id__": 512
+      },
+      {
+        "__id__": 522
       }
     ],
     "_prefab": {
@@ -9120,6 +9246,9 @@
       },
       {
         "__id__": 378
+      },
+      {
+        "__id__": 498
       }
     ],
     "_prefab": {
@@ -9314,6 +9443,9 @@
       },
       {
         "__id__": 384
+      },
+      {
+        "__id__": 499
       }
     ],
     "_prefab": {
@@ -9354,7 +9486,7 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 125,
+      "width": 106,
       "height": 50
     },
     "_anchorPoint": {
@@ -9384,7 +9516,7 @@
     "_actualFontSize": 20,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "公会历史",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -9485,6 +9617,9 @@
       },
       {
         "__id__": 392
+      },
+      {
+        "__id__": 500
       }
     ],
     "_prefab": {
@@ -9679,6 +9814,9 @@
       },
       {
         "__id__": 398
+      },
+      {
+        "__id__": 501
       }
     ],
     "_prefab": {
@@ -9719,7 +9857,7 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 125,
+      "width": 106,
       "height": 50
     },
     "_anchorPoint": {
@@ -9749,7 +9887,7 @@
     "_actualFontSize": 20,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "申请列表",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -9951,17 +10089,6 @@
         "__id__": 190
       }
     ],
-    "_tabHighlights": [
-      {
-        "__id__": 151
-      },
-      {
-        "__id__": 171
-      },
-      {
-        "__id__": 191
-      }
-    ],
     "_recommend": {
       "__id__": 33
     },
@@ -10070,6 +10197,12 @@
     },
     "_war": {
       "__id__": 472
+    },
+    "_tabGroup": {
+      "__id__": 513
+    },
+    "_pageStates": {
+      "__id__": 514
     }
   },
   {
@@ -10397,6 +10530,9 @@
       },
       {
         "__id__": 424
+      },
+      {
+        "__id__": 502
       }
     ],
     "_prefab": {
@@ -10454,7 +10590,7 @@
     "_actualFontSize": 32,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "公会",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -10558,6 +10694,9 @@
       },
       {
         "__id__": 430
+      },
+      {
+        "__id__": 503
       }
     ],
     "_prefab": {
@@ -10615,7 +10754,7 @@
     "_actualFontSize": 14,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "请勿输入交友目的或个人信息。",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -10719,6 +10858,9 @@
       },
       {
         "__id__": 436
+      },
+      {
+        "__id__": 504
       }
     ],
     "_prefab": {
@@ -11020,6 +11162,9 @@
       },
       {
         "__id__": 454
+      },
+      {
+        "__id__": 505
       }
     ],
     "_prefab": {
@@ -11749,5 +11894,850 @@
     "__prefab": {
       "__id__": 471
     }
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 27
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "guild.guildTitle",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 63
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 71
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "guild.refresh",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 113
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 107
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 121
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 129
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "guild.search",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 143
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 157
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "guild.recommended",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 163
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 177
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "guild.create",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 183
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 197
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "guild.search",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 203
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 211
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "guild.previous",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 217
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 225
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "guild.next",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 231
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 253
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 259
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 265
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 271
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 295
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "guild.declaration",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 313
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 321
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 371
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 379
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "guild.history",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 385
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 393
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "guild.applicationList",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 420
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "guild.guildTitle",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 426
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "guild.privacy",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 432
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 444
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 335
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 347
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 359
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 329
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 341
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 353
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 365
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "6653b0ypw1MA6UmjbbBvKM7",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 139
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "initialKey": "recommend",
+    "tabs": [
+      {
+        "__type__": "UITabItem",
+        "key": "recommend",
+        "button": {
+          "__id__": 150
+        },
+        "selectedNode": {
+          "__id__": 151
+        },
+        "locked": false
+      },
+      {
+        "__type__": "UITabItem",
+        "key": "create",
+        "button": {
+          "__id__": 170
+        },
+        "selectedNode": {
+          "__id__": 171
+        },
+        "locked": false
+      },
+      {
+        "__type__": "UITabItem",
+        "key": "search",
+        "button": {
+          "__id__": 190
+        },
+        "selectedNode": {
+          "__id__": 191
+        },
+        "locked": false
+      }
+    ],
+    "_id": ""
+  },
+  {
+    "__type__": "21d6dYoXohP5qvxJ7TfjAwp",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 1
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "states": [
+      {
+        "__type__": "UIStateItem",
+        "state": "hall",
+        "nodes": [
+          {
+            "__id__": 237
+          }
+        ]
+      },
+      {
+        "__type__": "UIStateItem",
+        "state": "recommend",
+        "nodes": [
+          {
+            "__id__": 139
+          },
+          {
+            "__id__": 33
+          }
+        ]
+      },
+      {
+        "__type__": "UIStateItem",
+        "state": "create",
+        "nodes": [
+          {
+            "__id__": 139
+          },
+          {
+            "__id__": 135
+          }
+        ]
+      },
+      {
+        "__type__": "UIStateItem",
+        "state": "search",
+        "nodes": [
+          {
+            "__id__": 139
+          },
+          {
+            "__id__": 77
+          }
+        ]
+      }
+    ],
+    "initialState": "recommend",
+    "_id": ""
+  },
+  {
+    "__type__": "07610bSdOZPJ6mC/QkiAgGc",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 321
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "pathTemplate": "bundles/module/guild/ui/hall-entry-member-{locale}",
+    "fallbackPath": "bundles/module/guild/ui/hall-entry-member",
+    "frameCount": 0,
+    "_id": ""
+  },
+  {
+    "__type__": "07610bSdOZPJ6mC/QkiAgGc",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 329
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "pathTemplate": "bundles/module/guild/ui/hall-entry-skill-{locale}",
+    "fallbackPath": "bundles/module/guild/ui/hall-entry-skill",
+    "frameCount": 0,
+    "_id": ""
+  },
+  {
+    "__type__": "07610bSdOZPJ6mC/QkiAgGc",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 335
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "pathTemplate": "bundles/module/guild/ui/hall-entry-shop-{locale}",
+    "fallbackPath": "bundles/module/guild/ui/hall-entry-shop",
+    "frameCount": 0,
+    "_id": ""
+  },
+  {
+    "__type__": "07610bSdOZPJ6mC/QkiAgGc",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 341
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "pathTemplate": "bundles/module/guild/ui/hall-entry-mission-{locale}",
+    "fallbackPath": "bundles/module/guild/ui/hall-entry-mission",
+    "frameCount": 0,
+    "_id": ""
+  },
+  {
+    "__type__": "07610bSdOZPJ6mC/QkiAgGc",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 347
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "pathTemplate": "bundles/module/guild/ui/hall-entry-donate-{locale}",
+    "fallbackPath": "bundles/module/guild/ui/hall-entry-donate",
+    "frameCount": 0,
+    "_id": ""
+  },
+  {
+    "__type__": "07610bSdOZPJ6mC/QkiAgGc",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 353
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "pathTemplate": "bundles/module/guild/ui/hall-entry-boss-{locale}",
+    "fallbackPath": "bundles/module/guild/ui/hall-entry-boss",
+    "frameCount": 0,
+    "_id": ""
+  },
+  {
+    "__type__": "07610bSdOZPJ6mC/QkiAgGc",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 359
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "pathTemplate": "bundles/module/guild/ui/hall-entry-rank-{locale}",
+    "fallbackPath": "bundles/module/guild/ui/hall-entry-rank",
+    "frameCount": 0,
+    "_id": ""
+  },
+  {
+    "__type__": "07610bSdOZPJ6mC/QkiAgGc",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 365
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "pathTemplate": "bundles/module/guild/ui/hall-entry-gvg-{locale}",
+    "fallbackPath": "bundles/module/guild/ui/hall-entry-gvg",
+    "frameCount": 0,
+    "_id": ""
   }
 ]

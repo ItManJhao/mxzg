@@ -11,7 +11,7 @@ export class ChapterRewardInfoUtils {
     public static rows(table: unknown): readonly ChapterRewardInfoRow[] {
         const seen = new Set<number>();
         return this.sourceRows(table).map(row => {
-            const stage = this.id(row?.idx, "关卡");
+            const stage = this.id(row?.idx, "stage");
             if (seen.has(stage)) {
                 throw new Error("主线产物说明关卡重复：" + stage);
             }

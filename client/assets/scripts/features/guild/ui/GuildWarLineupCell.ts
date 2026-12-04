@@ -2,6 +2,7 @@
  * 公会战三路队列卡片，同时用在跟随拖动的预制体挂点。
  * 代表英雄、队伍战力和顺序均来自已确认的本轮快照，拖动交给窗口处理。
  */
+import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
 import { _decorator, Component, Label, Node, Sprite, SpriteFrame } from "cc";
 import { HeroIconCellView } from "../../hero/ui/HeroIconCellView";
 import { HeroCatalog } from "../../hero/utils/HeroCatalog";
@@ -39,7 +40,7 @@ export class GuildWarLineupCell extends Component {
         this.orderLabel!.string = String(team.sort);
         this.roadBadge!.spriteFrame = this.roadBadgeFrames[team.road - 1];
         this.nameLabel!.string = team.nickname;
-        this.powerLabel!.string = String(team.power);
+        this.powerLabel!.string = LocalizedNumberUtils.formatCompact(team.power);
         this.ownBackground!.active = own;
         const hero = HeroCatalog.find(team.templateId);
         this.heroIcon!.node.active = !!hero;

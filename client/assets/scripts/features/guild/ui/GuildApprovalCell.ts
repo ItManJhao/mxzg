@@ -1,4 +1,6 @@
 /** 申请名单的独立虚拟行，显示申请人资料和原版纵向的同意、忽略按钮。 */
+import { UIButton } from "../../../kernel/framework/ui/UIButton";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { GuildMemberData } from "../data/GuildModelData";
 import { _decorator, Button, Component, Label, Node, Sprite } from "cc";
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
@@ -27,9 +29,11 @@ export class GuildApprovalCell extends Component {
     private decide: ((decision: Decision) => void) | null = null;
 
     /** 每个实际行只注册一次点击。 */
+    private readonly stops: (() => void)[] = [];
+
     protected onLoad(): void {
-        this._approve!.node.on(Button.EventType.CLICK, this.approve, this);
-        this._reject!.node.on(Button.EventType.CLICK, this.reject, this);
+        this.stops.push(UIButton.bind(this._approve!.node, this.approve, this));
+        this.stops.push(UIButton.bind(this._reject!.node, this.reject, this));
     }
 
     /** 回收离开视口时解除旧审批意图。 */
@@ -40,20 +44,15 @@ export class GuildApprovalCell extends Component {
     /** 切页销毁时释放审批回调，并从仍存活的按钮节点解除本行监听。 */
     protected onDestroy(): void {
         this.decide = null;
-        const approveNode = this._approve?.node;
-        const rejectNode = this._reject?.node;
-        if (approveNode?.isValid) {
-            approveNode.off(Button.EventType.CLICK, this.approve, this);
-        }
-        if (rejectNode?.isValid) {
-            rejectNode.off(Button.EventType.CLICK, this.reject, this);
+        for (const stop of this.stops?.splice(0) ?? []) {
+            stop();
         }
     }
 
     /** 一次性绑定昵称、等级、头像以及当前可用的审批操作。 */
     public render(member: GuildMemberData, busy: boolean, decide: (decision: Decision) => void): void {
         this._nameLabel!.string = member.nickname;
-        this._level!.string = `等级 ${member.level}`;
+        this._level!.string = GlobalI18n.instance.t("guild.memberLevel", member.level);
         const portraitKey = `${member.headId}:${member.borderId}`;
         if (portraitKey !== this.portraitKey) {
             this.portraitKey = portraitKey;

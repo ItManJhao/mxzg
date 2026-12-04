@@ -8560,5 +8560,3785 @@
     "zh-Hant": "<font color='#ef6b00'>每日禮包</font>除了海量資源，更有英雄之證，可以在<font color='#ef6b00'>英雄商店</font>兌換你夢寐以求的<font color='#ef6b00'>極品英雄</font>",
     "en": "<font color='#ef6b00'>Daily Giftpack</font> contains a lot of resources including Proof of Hero; Players can use it in Hero Shop to redeem <font color='#ef6b00'>Fine Hero</font>",
     "ja": "<font color='#ef6b00'>毎日ギフト</font>超大量の資源以外、ヒーローの証もあります。<font color='#ef6b00'>ヒーローショップ</font>で欲しがる<font color='#ef6b00'>上品ヒーロー</font>が交換できます"
+  },
+  "login.serverRouteChanged": {
+    "zh-Hans": "区服地址已变更或已下架，请重新选服登录",
+    "ja": "サーバー情報が変更されました。サーバーを選び直してログインしてください"
+  },
+  "account.serverUnsynced": {
+    "zh-Hans": "区服未同步",
+    "ja": "サーバー情報を同期中"
+  },
+  "account.profileOpenFailed": {
+    "zh-Hans": "角色详情打开失败，请重试",
+    "ja": "プレイヤー詳細を開けませんでした。もう一度お試しください"
+  },
+  "preview.idleChest": {
+    "zh-Hans": "仅演示第%s档宝箱收取，不发送领取请求",
+    "ja": "第%s段階の宝箱受取をプレビューします。受取リクエストは送信しません"
+  },
+  "preview.idleChestWait": {
+    "zh-Hans": "请在战斗主页等待宝箱就绪或上次演示结束",
+    "ja": "バトル画面で宝箱の準備または前回のプレビュー終了をお待ちください"
+  },
+  "preview.configuredChapter": {
+    "zh-Hans": "配置关卡 · 第%s关（只读）",
+    "ja": "設定ステージ · 第%sステージ（閲覧専用）"
+  },
+  "preview.mixedChapter": {
+    "zh-Hans": "独立混合阵容 · 第%s关",
+    "ja": "独立混成編成 · 第%sステージ"
+  },
+  "preview.replayFailed": {
+    "zh-Hans": "重播失败",
+    "ja": "リプレイを再生できませんでした"
+  },
+  "preview.chapterReadOnly": {
+    "zh-Hans": "主线第%s关·只读",
+    "ja": "メイン第%sステージ · 閲覧専用"
+  },
+  "preview.adventurePoints": {
+    "zh-Hans": "仅演示冒险点满额确认及真实回执展示，不发送领取请求",
+    "ja": "冒険ポイント満タンの確認と受取結果をプレビューします。受取リクエストは送信しません"
+  },
+  "preview.chestFailed": {
+    "zh-Hans": "宝箱表现演示失败",
+    "ja": "宝箱のプレビューに失敗しました"
+  },
+  "socket.failure.GM_DISABLED": {
+    "zh-Hans": "服务端开发GM未开启",
+    "ja": "サーバーの開発用GM機能が無効です"
+  },
+  "socket.failure.GM_INVALID": {
+    "zh-Hans": "GM发放参数无效，请检查配置和整数数量",
+    "ja": "GM配布の設定と数量（整数）を確認してください"
+  },
+  "socket.failure.GM_INVALID_HERO": {
+    "zh-Hans": "英雄配置无效，或单次发放超过20名",
+    "ja": "英雄の設定が無効か、配布が一度に20体を超えています"
+  },
+  "socket.failure.GM_CAPACITY_FULL": {
+    "zh-Hans": "英雄名册容量不足，请减少发放数量",
+    "ja": "英雄枠が不足しています。配布数を減らしてください"
+  },
+  "socket.failure.GM_UNKNOWN_ITEM": {
+    "zh-Hans": "该道具配置不存在，请重新选择",
+    "ja": "アイテムの設定が存在しません。選び直してください"
+  },
+  "socket.failure.GM_UNSUPPORTED_ITEM_TYPE": {
+    "zh-Hans": "该精灵尚未恢复真实实例生成，暂不能发放",
+    "ja": "この精霊はまだ配布できません"
+  },
+  "socket.failure.GM_SPIRIT_LIMIT": {
+    "zh-Hans": "精灵单次最多发放1000只，请减少数量",
+    "ja": "精霊は一度に1000体まで配布できます"
+  },
+  "socket.failure.GM_TIMED_LIMIT": {
+    "zh-Hans": "期限道具单次最多发放100件，请减少数量",
+    "ja": "期限付きアイテムは一度に100個まで配布できます"
+  },
+  "socket.failure.GM_REQUEST_CONFLICT": {
+    "zh-Hans": "同一 GM 请求的参数发生变化，请重新确认",
+    "ja": "同じGMリクエストの内容が変わりました。確認し直してください"
+  },
+  "socket.failure.GM_INVALID_LEVEL": {
+    "zh-Hans": "角色等级超出策划配置范围",
+    "ja": "プレイヤーレベルが設定範囲外です"
+  },
+  "socket.failure.GM_INVALID_CHAPTER": {
+    "zh-Hans": "请输入当前开放范围内的主线关卡",
+    "ja": "開放済みのメインステージを入力してください"
+  },
+  "socket.failure.GM_CHAPTER_PENDING": {
+    "zh-Hans": "请先完成当前主线战斗的结算",
+    "ja": "進行中のメインバトルの結果を先に確定してください"
+  },
+  "socket.failure.GM_INVALID_TIME": {
+    "zh-Hans": "服务器时间无效，请检查输入",
+    "ja": "サーバー時刻が無効です。入力を確認してください"
+  },
+  "socket.failure.CHAPTER_UNAVAILABLE": {
+    "zh-Hans": "主线条件不满足、阵容技能尚未支持或战报不可用，请检查阵容与进度",
+    "ja": "メイン進行条件、編成のスキル、または戦報の状態を確認してください"
+  },
+  "socket.failure.BATTLE_EMPTY": {
+    "zh-Hans": "请先保存非空主线阵容",
+    "ja": "英雄を編成してメイン編成を保存してください"
+  },
+  "socket.failure.BATTLE_UNSUPPORTED": {
+    "zh-Hans": "当前阵容包含尚未支持的技能或助战，请调整阵容",
+    "ja": "未対応のスキルまたは助っ人が含まれています。編成を変更してください"
+  },
+  "socket.failure.BATTLE_INVALID": {
+    "zh-Hans": "只读试战关卡参数无效，请检查全局关卡编号",
+    "ja": "お試しバトルのステージ指定が無効です。ステージ番号を確認してください"
+  },
+  "socket.failure.SUMMON_ALREADY_COMPLETED": {
+    "zh-Hans": "普通免费首抽已完成",
+    "ja": "初回無料の通常召喚は完了済みです"
+  },
+  "socket.failure.SUMMON_CAPACITY_FULL": {
+    "zh-Hans": "英雄名册已满，无法召唤",
+    "ja": "英雄枠に空きがないため召喚できません"
+  },
+  "socket.failure.SUMMON_TICKET_INSUFFICIENT": {
+    "zh-Hans": "普通召唤券不足",
+    "ja": "通常召喚券が不足しています"
+  },
+  "socket.failure.SUMMON_FRIENDSHIP_INSUFFICIENT": {
+    "zh-Hans": "友情点不足",
+    "ja": "友情ポイントが不足しています"
+  },
+  "socket.failure.SUMMON_DIAMONDS_INSUFFICIENT": {
+    "zh-Hans": "钻石不足",
+    "ja": "ダイヤが不足しています"
+  },
+  "socket.failure.SUMMON_DIAMOND_CONFIRM_REQUIRED": {
+    "zh-Hans": "召唤消耗已变化，请重新确认",
+    "ja": "召喚に必要な消費が変わりました。確認し直してください"
+  },
+  "socket.failure.SUMMON_POINTS_INSUFFICIENT": {
+    "zh-Hans": "召唤积分不足",
+    "ja": "召喚ポイントが不足しています"
+  },
+  "socket.failure.SUMMON_POINTS_RECHARGE_REQUIRED": {
+    "zh-Hans": "尚未达到积分召唤条件",
+    "ja": "ポイント召喚の条件を満たしていません"
+  },
+  "socket.failure.SUMMON_REQUEST_CONFLICT": {
+    "zh-Hans": "召唤请求已变更，请重新操作",
+    "ja": "召喚の内容が変更されました。やり直してください"
+  },
+  "socket.failure.SUMMON_INVALID": {
+    "zh-Hans": "召唤参数无效",
+    "ja": "召喚の指定が無効です"
+  },
+  "socket.failure.SUMMON_BUSY": {
+    "zh-Hans": "召唤正在确认，请稍后重试",
+    "ja": "召喚結果を確認中です。しばらくお待ちください"
+  },
+  "socket.failure.ROLE_NAME_INVALID": {
+    "zh-Hans": "名字格式不正确，请重新输入",
+    "ja": "名前の形式が無効です。入力し直してください"
+  },
+  "socket.failure.ROLE_NAME_EXISTS": {
+    "zh-Hans": "这个名字已被使用，请换一个",
+    "ja": "その名前は使用されています。別の名前を入力してください"
+  },
+  "socket.failure.ROLE_NAME_ALREADY_CONFIRMED": {
+    "zh-Hans": "角色已经完成首次命名",
+    "ja": "プレイヤー名は設定済みです"
+  },
+  "socket.failure.ROLE_NAME_UNAVAILABLE": {
+    "zh-Hans": "暂时无法获取随机名，请重试或手动输入",
+    "ja": "ランダム名を取得できません。再試行するか名前を入力してください"
+  },
+  "socket.failure.ROLE_NAME_SAME": {
+    "zh-Hans": "新名字与当前名字相同",
+    "ja": "現在の名前とは異なる名前を入力してください"
+  },
+  "socket.failure.ROLE_NAME_NOT_CONFIRMED": {
+    "zh-Hans": "请先完成首次命名",
+    "ja": "先にプレイヤー名を設定してください"
+  },
+  "socket.failure.ROLE_RENAME_COST_NOT_ENOUGH": {
+    "zh-Hans": "改名所需材料不足",
+    "ja": "改名に必要なアイテムが不足しています"
+  },
+  "socket.failure.ROLE_RENAME_PAYMENT_INVALID": {
+    "zh-Hans": "改名消耗已变化，请重新确认",
+    "ja": "改名に必要な消費が変わりました。確認し直してください"
+  },
+  "socket.failure.ROLE_IMAGE_UNAVAILABLE": {
+    "zh-Hans": "该形象尚未解锁",
+    "ja": "この外見は未解放です"
+  },
+  "socket.failure.ROLE_HEAD_UNAVAILABLE": {
+    "zh-Hans": "该头像尚未解锁",
+    "ja": "このアイコンは未解放です"
+  },
+  "socket.failure.ROLE_BORDER_UNAVAILABLE": {
+    "zh-Hans": "该头像框尚未激活或已过期",
+    "ja": "このアイコン枠は未開放か有効期限切れです"
+  },
+  "socket.failure.ROLE_BORDER_COST_NOT_ENOUGH": {
+    "zh-Hans": "激活头像框所需道具不足",
+    "ja": "アイコン枠の開放に必要なアイテムが不足しています"
+  },
+  "socket.failure.WELCOME_GIFT_UNAVAILABLE": {
+    "zh-Hans": "当前角色没有可领取的新手赠礼",
+    "ja": "受け取れる初心者プレゼントはありません"
+  },
+  "socket.failure.FIRST_REWARD_INVALID": {
+    "zh-Hans": "通关奖励的关卡编号无效",
+    "ja": "クリア報酬のステージ番号が無効です"
+  },
+  "socket.failure.FIRST_REWARD_UNKNOWN": {
+    "zh-Hans": "该关卡的通关奖励暂未开放",
+    "ja": "このステージのクリア報酬は未開放です"
+  },
+  "socket.failure.FIRST_REWARD_NOT_REACHED": {
+    "zh-Hans": "请先通关对应关卡",
+    "ja": "先に対象ステージをクリアしてください"
+  },
+  "socket.failure.FIRST_REWARD_BUSY": {
+    "zh-Hans": "通关奖励正在确认，请稍后重试",
+    "ja": "クリア報酬を確認中です。しばらくお待ちください"
+  },
+  "socket.failure.INVALID_UPGRADE_REQUEST": {
+    "zh-Hans": "英雄升级参数无效",
+    "ja": "英雄のレベルアップの指定が無効です"
+  },
+  "socket.failure.INVALID_EQUIPMENT_REQUEST": {
+    "zh-Hans": "装备操作参数无效，请重新选择",
+    "ja": "装備操作の指定が無効です。選び直してください"
+  },
+  "socket.failure.EQUIPMENT_NOT_AVAILABLE": {
+    "zh-Hans": "该装备数量不足或已不可用",
+    "ja": "この装備は不足しているか使用できません"
+  },
+  "socket.failure.HERO_EQUIPMENT_CHANGED": {
+    "zh-Hans": "英雄装备已变化，请按当前槽位重新操作",
+    "ja": "英雄の装備が変更されました。現在の装備枠を確認してください"
+  },
+  "socket.failure.HERO_EQUIPMENT_BUSY": {
+    "zh-Hans": "装备操作正在确认，请稍后重试",
+    "ja": "装備操作の結果を確認中です。しばらくお待ちください"
+  },
+  "socket.failure.HERO_NOT_FOUND": {
+    "zh-Hans": "英雄资料已变化，请重新打开详情",
+    "ja": "英雄情報が変わりました。詳細画面を開き直してください"
+  },
+  "socket.failure.HERO_LOCK_BUSY": {
+    "zh-Hans": "角色数据正忙，请稍后设置英雄锁定状态",
+    "ja": "プレイヤーデータを処理中です。後でロックを設定してください"
+  },
+  "socket.failure.HERO_LEVEL_CHANGED": {
+    "zh-Hans": "英雄等级已变化，请按当前等级重新升级",
+    "ja": "英雄のレベルが変わりました。現在のレベルを確認してください"
+  },
+  "socket.failure.HERO_STAGE_CHANGED": {
+    "zh-Hans": "英雄阶级已变化，请按当前阶级重新进阶",
+    "ja": "英雄の強化段階が変わりました。現在の段階を確認してください"
+  },
+  "socket.failure.HERO_STAGE_LEVEL": {
+    "zh-Hans": "英雄等级未达到进阶要求",
+    "ja": "英雄が昇格に必要なレベルに達していません"
+  },
+  "socket.failure.HERO_STAGE_STAR": {
+    "zh-Hans": "英雄星级未达到进阶要求",
+    "ja": "英雄が昇格に必要な★ランクに達していません"
+  },
+  "socket.failure.HERO_STAGE_LIMIT": {
+    "zh-Hans": "已达最高强化阶级",
+    "ja": "強化段階が上限に達しました"
+  },
+  "socket.failure.HERO_GROWTH_BUSY": {
+    "zh-Hans": "培养操作正在确认，请稍后重试",
+    "ja": "育成結果を確認中です。しばらくお待ちください"
+  },
+  "socket.failure.INVALID_HERO_STAR_REQUEST": {
+    "zh-Hans": "升星参数无效，请重新选择",
+    "ja": "昇星の指定が無効です。選び直してください"
+  },
+  "socket.failure.HERO_STAR_CHANGED": {
+    "zh-Hans": "英雄星级已变化，请重新选择素材",
+    "ja": "英雄の★ランクが変わりました。素材を選び直してください"
+  },
+  "socket.failure.HERO_STAR_LIMIT": {
+    "zh-Hans": "当前英雄已达最高星级",
+    "ja": "この英雄は最高の★ランクに達しています"
+  },
+  "socket.failure.HERO_STAR_LEVEL": {
+    "zh-Hans": "尚未达到升星等级条件",
+    "ja": "昇星に必要なレベルに達していません"
+  },
+  "socket.failure.HERO_STAR_ROSTER": {
+    "zh-Hans": "未达到升星所需高星英雄数量",
+    "ja": "昇星に必要な高★ランクの英雄数を満たしていません"
+  },
+  "socket.failure.HERO_STAR_MATERIALS": {
+    "zh-Hans": "所选材料不符合配方",
+    "ja": "選んだ素材がレシピに合いません"
+  },
+  "socket.failure.HERO_STAR_MATERIAL_UNAVAILABLE": {
+    "zh-Hans": "所选英雄已不可作为材料",
+    "ja": "選んだ英雄は素材に使用できません"
+  },
+  "socket.failure.INSUFFICIENT_HERO_STAR_ITEMS": {
+    "zh-Hans": "升星所需道具不足",
+    "ja": "昇星に必要なアイテムが不足しています"
+  },
+  "socket.failure.INVALID_HERO_JEWEL_REQUEST": {
+    "zh-Hans": "宝石操作参数无效，请重新选择",
+    "ja": "宝石操作の指定が無効です。選び直してください"
+  },
+  "socket.failure.HERO_JEWEL_INVALID": {
+    "zh-Hans": "宝石配置或部位无效",
+    "ja": "宝石の設定または部位が無効です"
+  },
+  "socket.failure.HERO_JEWEL_SLOT_LOCKED": {
+    "zh-Hans": "英雄星级尚未解锁该宝石槽",
+    "ja": "英雄の★ランクが足りず、この宝石枠は未開放です"
+  },
+  "socket.failure.HERO_JEWEL_CHANGED": {
+    "zh-Hans": "该槽宝石已变化，请重新选择",
+    "ja": "この枠の宝石が変わりました。選び直してください"
+  },
+  "socket.failure.HERO_JEWEL_RECIPE_INVALID": {
+    "zh-Hans": "当前宝石没有可用合成配方",
+    "ja": "この宝石に使用できる合成レシピがありません"
+  },
+  "socket.failure.HERO_JEWEL_NOT_AVAILABLE": {
+    "zh-Hans": "所需宝石材料不足",
+    "ja": "必要な宝石素材が不足しています"
+  },
+  "socket.failure.HERO_JEWEL_PREVIEW_CHANGED": {
+    "zh-Hans": "材料已变化，请重新确认一键合成",
+    "ja": "素材が変わりました。一括合成を確認し直してください"
+  },
+  "socket.failure.GOD_EQUIPMENT_CHANGE_INVALID": {
+    "zh-Hans": "神装穿卸参数无效",
+    "ja": "神装の着脱指定が無効です"
+  },
+  "socket.failure.GOD_EQUIPMENT_NOT_FOUND": {
+    "zh-Hans": "该神装已不在背包",
+    "ja": "この神装はバッグにありません"
+  },
+  "socket.failure.GOD_EQUIPMENT_CHANGED": {
+    "zh-Hans": "神装槽状态已变化，请重新选择",
+    "ja": "神装枠の状態が変わりました。選び直してください"
+  },
+  "socket.failure.GOD_EQUIPMENT_ALREADY_WORN": {
+    "zh-Hans": "该神装已被其他英雄穿戴",
+    "ja": "この神装は他の英雄が装備しています"
+  },
+  "socket.failure.GOD_EQUIPMENT_ROLE_LEVEL": {
+    "zh-Hans": "角色达到 70 级解锁神装",
+    "ja": "プレイヤーLv.70で神装が開放されます"
+  },
+  "socket.failure.GOD_EQUIPMENT_WORLD_LEVEL": {
+    "zh-Hans": "所在区服世界等级尚未解锁神装",
+    "ja": "このサーバーのワールドレベルでは神装は未開放です"
+  },
+  "socket.failure.GOD_EQUIPMENT_HERO_STAR": {
+    "zh-Hans": "英雄达到 6 星可穿戴神装",
+    "ja": "★6以上の英雄は神装を装備できます"
+  },
+  "socket.failure.GOD_EQUIPMENT_DRAW_INVALID": {
+    "zh-Hans": "探宝参数无效",
+    "ja": "宝探しの指定が無効です"
+  },
+  "socket.failure.GOD_EQUIPMENT_DRAW_PRICE_CHANGED": {
+    "zh-Hans": "探宝价格已变化，请重新确认",
+    "ja": "宝探しの費用が変わりました。確認し直してください"
+  },
+  "socket.failure.GOD_EQUIPMENT_SHOP_REQUEST_INVALID": {
+    "zh-Hans": "神装商店购买数量无效",
+    "ja": "神装ショップの購入数が無効です"
+  },
+  "socket.failure.GOD_EQUIPMENT_SHOP_RESET": {
+    "zh-Hans": "神装商店已刷新，请重新选择",
+    "ja": "神装ショップが更新されました。商品を選び直してください"
+  },
+  "socket.failure.GOD_EQUIPMENT_SHOP_PRODUCT_MISSING": {
+    "zh-Hans": "该商品暂不可购买",
+    "ja": "この商品は購入できません"
+  },
+  "socket.failure.GOD_EQUIPMENT_SHOP_LIMIT": {
+    "zh-Hans": "该商品已达到今日限购数量",
+    "ja": "この商品の本日の購入上限に達しました"
+  },
+  "socket.failure.GOD_EQUIPMENT_SHOP_INSUFFICIENT": {
+    "zh-Hans": "神装碎片不足",
+    "ja": "神装の欠片が不足しています"
+  },
+  "socket.failure.INVALID_HERO_ARTIFACT_REQUEST": {
+    "zh-Hans": "圣器操作参数无效",
+    "ja": "聖器の操作指定が無効です"
+  },
+  "socket.failure.ARTIFACT_NOT_FOUND": {
+    "zh-Hans": "该圣器已不在当前部位或背包",
+    "ja": "この聖器は現在の部位にもバッグにもありません"
+  },
+  "socket.failure.ARTIFACT_SLOT_CHANGED": {
+    "zh-Hans": "圣器佩戴状态已变化，请重新选择",
+    "ja": "聖器の装備状態が変わりました。選び直してください"
+  },
+  "socket.failure.ARTIFACT_SLOT_NOT_ACTIVATABLE": {
+    "zh-Hans": "该部位未达到激活条件或已激活",
+    "ja": "この部位は開放済みか、開放条件を満たしていません"
+  },
+  "socket.failure.ARTIFACT_SLOT_NOT_ACTIVE": {
+    "zh-Hans": "请先激活该圣器部位",
+    "ja": "先にこの聖器の部位を開放してください"
+  },
+  "socket.failure.ARTIFACT_TRANSFORM_TARGET_CHANGED": {
+    "zh-Hans": "圣器转换目标已变化",
+    "ja": "聖器の変換先が変わりました"
+  },
+  "socket.failure.ARTIFACT_UPGRADE_HERO_UNAVAILABLE": {
+    "zh-Hans": "升星素材英雄已不可用",
+    "ja": "昇星素材に選んだ英雄は使用できません"
+  },
+  "socket.failure.ARTIFACT_UPGRADE_MATERIALS": {
+    "zh-Hans": "圣器升星素材与配方不符",
+    "ja": "聖器の昇星素材がレシピに合いません"
+  },
+  "socket.failure.ARTIFACT_UPGRADE_TARGET_CHANGED": {
+    "zh-Hans": "圣器升星目标已变化",
+    "ja": "昇星する聖器が変わりました"
+  },
+  "socket.failure.INSUFFICIENT_ARTIFACT_ITEMS": {
+    "zh-Hans": "圣器操作所需钻石或道具不足",
+    "ja": "聖器操作に必要なダイヤまたはアイテムが不足しています"
+  },
+  "socket.failure.INSUFFICIENT_HERO_STAGE_STONE": {
+    "zh-Hans": "英雄进阶石不足",
+    "ja": "英雄昇格石が不足しています"
+  },
+  "socket.failure.LEVEL_LIMIT": {
+    "zh-Hans": "已达到当前强化阶段的等级上限",
+    "ja": "現在の強化段階のレベル上限に達しました"
+  },
+  "socket.failure.INSUFFICIENT_GOLD": {
+    "zh-Hans": "金币不足",
+    "ja": "ゴールドが不足しています"
+  },
+  "socket.failure.INSUFFICIENT_HERO_EXP": {
+    "zh-Hans": "英雄经验不足",
+    "ja": "英雄経験値が不足しています"
+  },
+  "socket.failure.HERO_UPGRADE_BUSY": {
+    "zh-Hans": "英雄升级正在确认，请稍后重试",
+    "ja": "英雄のレベルアップを確認中です。しばらくお待ちください"
+  },
+  "socket.failure.FRAGMENT_INVALID": {
+    "zh-Hans": "碎片合成参数无效",
+    "ja": "欠片合成の指定が無効です"
+  },
+  "socket.failure.FRAGMENT_UNSUPPORTED": {
+    "zh-Hans": "该碎片暂不支持合成",
+    "ja": "この欠片は合成に使用できません"
+  },
+  "socket.failure.FRAGMENT_INSUFFICIENT": {
+    "zh-Hans": "碎片数量不足",
+    "ja": "欠片の数が不足しています"
+  },
+  "socket.failure.FRAGMENT_CAPACITY_FULL": {
+    "zh-Hans": "英雄名册剩余位置不足",
+    "ja": "英雄枠に空きがありません"
+  },
+  "socket.failure.FRAGMENT_LEVEL_REQUIRED": {
+    "zh-Hans": "角色等级未达到合成要求",
+    "ja": "合成に必要なプレイヤーレベルに達していません"
+  },
+  "socket.failure.FRAGMENT_REQUEST_CONFLICT": {
+    "zh-Hans": "合成请求与原参数冲突，请重新确认",
+    "ja": "合成の内容が変わりました。確認し直してください"
+  },
+  "socket.failure.FRAGMENT_BUSY": {
+    "zh-Hans": "碎片合成正在确认，请稍后重试",
+    "ja": "欠片合成を確認中です。しばらくお待ちください"
+  },
+  "socket.failure.MARKET_LOCKED": {
+    "zh-Hans": "市场尚未开放，请先提升角色等级",
+    "ja": "プレイヤーレベルを上げると市場が解放されます"
+  },
+  "socket.failure.MARKET_SHELF_CHANGED": {
+    "zh-Hans": "货架已变化，请按当前商品重新操作",
+    "ja": "商品が更新されました。選び直してください"
+  },
+  "socket.failure.MARKET_PRODUCT_MISSING": {
+    "zh-Hans": "商品已不在当前货架",
+    "ja": "この商品は現在取り扱っていません"
+  },
+  "socket.failure.MARKET_LIMIT": {
+    "zh-Hans": "已达到该商品的购买上限",
+    "ja": "購入上限に達しました"
+  },
+  "socket.failure.MARKET_REFRESH_LIMIT": {
+    "zh-Hans": "今日付费刷新次数已用完",
+    "ja": "本日の有料更新回数を使い切りました"
+  },
+  "socket.failure.MARKET_INSUFFICIENT": {
+    "zh-Hans": "购买或刷新所需的货币不足",
+    "ja": "購入・更新に必要な通貨が不足しています"
+  },
+  "socket.failure.BLESSING_LOCKED": {
+    "zh-Hans": "角色等级未达到祈福池开放条件",
+    "ja": "祈りの泉の開放に必要なプレイヤーレベルに達していません"
+  },
+  "socket.failure.BLESSING_VIP_REQUIRED": {
+    "zh-Hans": "常规十连祈福需女神 VIP 3",
+    "ja": "通常の10連祈願には女神VIP3が必要です"
+  },
+  "socket.failure.BLESSING_INVALID_POOL": {
+    "zh-Hans": "请选择当前开放的祈福池",
+    "ja": "開放中の祈願を選んでください"
+  },
+  "socket.failure.BLESSING_INVALID_DRAW_COUNT": {
+    "zh-Hans": "请选择单抽或十连",
+    "ja": "1回または10回を選んでください"
+  },
+  "socket.failure.BLESSING_STALE_POOL": {
+    "zh-Hans": "祈福盘面已更新，请重新操作",
+    "ja": "祈願の内容が更新されました。やり直してください"
+  },
+  "socket.failure.BLESSING_INSUFFICIENT_CURRENCY": {
+    "zh-Hans": "祈福操作所需货币不足",
+    "ja": "祈願に必要な通貨が不足しています"
+  },
+  "socket.failure.BLESSING_LUCKY_UNAVAILABLE": {
+    "zh-Hans": "该幸运档奖励暂不可领取",
+    "ja": "この幸運報酬は受け取れません"
+  },
+  "socket.failure.BLESSING_LUCKY_NOT_REACHED": {
+    "zh-Hans": "幸运值尚未达标",
+    "ja": "必要な幸運値に達していません"
+  },
+  "socket.failure.BLESSING_LUCKY_CLAIMED": {
+    "zh-Hans": "本轮幸运奖励已领取",
+    "ja": "今回の幸運報酬は受取済みです"
+  },
+  "socket.failure.BLESSING_STALE_SHELF": {
+    "zh-Hans": "四叶草商店货架已更新，请重新选择",
+    "ja": "四つ葉ショップが更新されました。商品を選び直してください"
+  },
+  "socket.failure.BLESSING_PRODUCT_UNAVAILABLE": {
+    "zh-Hans": "该商品不在当前四叶草商店货架",
+    "ja": "この商品は現在の四つ葉ショップにありません"
+  },
+  "socket.failure.BLESSING_REQUEST_CONFLICT": {
+    "zh-Hans": "祈福操作与原请求冲突，请重新确认",
+    "ja": "祈願の内容が変わりました。確認し直してください"
+  },
+  "socket.failure.ALTAR_LOCKED": {
+    "zh-Hans": "角色等级未达到祭坛开放条件",
+    "ja": "祭壇の開放に必要なプレイヤーレベルに達していません"
+  },
+  "socket.failure.ALTAR_INVALID_HERO": {
+    "zh-Hans": "请选择当前角色的有效英雄",
+    "ja": "現在のプレイヤーが所持する英雄を選んでください"
+  },
+  "socket.failure.ALTAR_HERO_PROTECTED": {
+    "zh-Hans": "锁定或占用中的英雄不可操作",
+    "ja": "ロック中または編成・派遣中の英雄は操作できません"
+  },
+  "socket.failure.ALTAR_LAST_HERO": {
+    "zh-Hans": "至少保留一名英雄",
+    "ja": "英雄を少なくとも1体残してください"
+  },
+  "socket.failure.ALTAR_REBORN_UNAVAILABLE": {
+    "zh-Hans": "该英雄无法重生",
+    "ja": "この英雄は蘇生できません"
+  },
+  "socket.failure.ALTAR_INSUFFICIENT_CURRENCY": {
+    "zh-Hans": "灵魂石碎片不足",
+    "ja": "魂石の欠片が不足しています"
+  },
+  "socket.failure.ALTAR_INSUFFICIENT_LEAVES": {
+    "zh-Hans": "重生之叶不足",
+    "ja": "転生の葉が足りません"
+  },
+  "socket.failure.ALTAR_STALE_SHELF": {
+    "zh-Hans": "祭坛货架已更新，请重新选择",
+    "ja": "祭壇ショップの品ぞろえが変わりました。もう一度選択してください。"
+  },
+  "socket.failure.ALTAR_PRODUCT_UNAVAILABLE": {
+    "zh-Hans": "该商品不在当前祭坛货架",
+    "ja": "この商品は現在の祭壇ショップにありません"
+  },
+  "socket.failure.ALTAR_PURCHASE_LIMIT": {
+    "zh-Hans": "已达到祭坛商品的购买上限",
+    "ja": "祭壇ショップの購入上限に達しました"
+  },
+  "socket.failure.ALTAR_REFRESH_LIMIT": {
+    "zh-Hans": "祭坛商店刷新次数已达上限",
+    "ja": "祭壇ショップの更新上限に達しました"
+  },
+  "socket.failure.ALTAR_REQUEST_CONFLICT": {
+    "zh-Hans": "操作请求与原参数冲突，请重新确认",
+    "ja": "操作の内容が変わりました。確認し直してください"
+  },
+  "socket.failure.INVALID_MARKET_REQUEST": {
+    "zh-Hans": "市场操作参数无效，请重新选择",
+    "ja": "市場での操作が無効です。選び直してください"
+  },
+  "socket.failure.INVALID_BLACK_MARKET_REQUEST": {
+    "zh-Hans": "商店操作参数无效，请重新选择",
+    "ja": "ショップでの操作が無効です。選び直してください"
+  },
+  "socket.failure.BLACK_MARKET_LOCKED": {
+    "zh-Hans": "该商店尚未解锁",
+    "ja": "このショップはまだ解放されていません"
+  },
+  "socket.failure.BLACK_MARKET_UNAVAILABLE": {
+    "zh-Hans": "该商店暂未开放兑换",
+    "ja": "このショップでは現在交換できません"
+  },
+  "socket.failure.BLACK_MARKET_CLERGY_REQUIRED": {
+    "zh-Hans": "神职等级不足，暂不可购买",
+    "ja": "神職レベルが不足しているため購入できません"
+  },
+  "socket.failure.BLACK_MARKET_INSUFFICIENT": {
+    "zh-Hans": "购买所需的货币不足",
+    "ja": "購入に必要な通貨が不足しています"
+  },
+  "socket.failure.BLACK_MARKET_SHELF_CHANGED": {
+    "zh-Hans": "货架已更新，请重新选择商品",
+    "ja": "商品が更新されました。選び直してください"
+  },
+  "socket.failure.INVALID_SMITH_REQUEST": {
+    "zh-Hans": "合成参数无效，请重新选择",
+    "ja": "合成の指定が無効です。選び直してください"
+  },
+  "socket.failure.SMITH_LOCKED": {
+    "zh-Hans": "角色达到 5 级开启铁匠铺",
+    "ja": "プレイヤーLv.5で鍛冶屋が開放されます"
+  },
+  "socket.failure.SMITH_QUICK_LOCKED": {
+    "zh-Hans": "角色达到 25 级或已充值后开启装备一键合成",
+    "ja": "プレイヤーLv.25到達またはチャージ後に装備一括合成が開放されます"
+  },
+  "socket.failure.SMITH_RECIPE_INVALID": {
+    "zh-Hans": "该装备没有合成配方",
+    "ja": "この装備に合成レシピはありません"
+  },
+  "socket.failure.SMITH_INSUFFICIENT_MATERIAL": {
+    "zh-Hans": "装备合成材料不足",
+    "ja": "装備の合成素材が不足しています"
+  },
+  "socket.failure.SMITH_EMPTY": {
+    "zh-Hans": "没有可合成的装备",
+    "ja": "合成できる装備がありません。"
+  },
+  "socket.failure.SMITH_PREVIEW_CHANGED": {
+    "zh-Hans": "库存已变化，请重新预览合成",
+    "ja": "所持品が変わりました。合成内容をもう一度確認してください。"
+  },
+  "socket.failure.GUILD_LOCKED": {
+    "zh-Hans": "角色达到18级后开放公会",
+    "ja": "プレイヤーLv.18でギルドが開放されます"
+  },
+  "socket.failure.GUILD_INSUFFICIENT": {
+    "zh-Hans": "创建公会所需的钻石不足",
+    "ja": "ギルド設立に必要なダイヤが不足しています"
+  },
+  "socket.failure.GUILD_RECHARGE_REQUIRED": {
+    "zh-Hans": "尚未达到创建公会的累计充值条件",
+    "ja": "ギルド設立に必要な累計チャージ額に達していません"
+  },
+  "socket.failure.GUILD_NAME_INVALID": {
+    "zh-Hans": "公会名称不符合要求",
+    "ja": "ギルド名が条件を満たしていません"
+  },
+  "socket.failure.GUILD_DESCRIPTION_INVALID": {
+    "zh-Hans": "公会公告不符合要求",
+    "ja": "ギルド告知が条件を満たしていません"
+  },
+  "socket.failure.GUILD_NAME_TAKEN": {
+    "zh-Hans": "公会名称已被使用",
+    "ja": "このギルド名は使用済みです"
+  },
+  "socket.failure.GUILD_NOT_FOUND": {
+    "zh-Hans": "该公会已不存在",
+    "ja": "このギルドは存在しません"
+  },
+  "socket.failure.GUILD_ALREADY_MEMBER": {
+    "zh-Hans": "你已加入公会",
+    "ja": "すでにギルドに加入しています"
+  },
+  "socket.failure.GUILD_NOT_MEMBER": {
+    "zh-Hans": "你尚未加入公会",
+    "ja": "ギルドに加入していません"
+  },
+  "socket.failure.GUILD_FULL": {
+    "zh-Hans": "公会人数已满",
+    "ja": "ギルドの定員に達しています"
+  },
+  "socket.failure.GUILD_COOLDOWN": {
+    "zh-Hans": "退出公会后需等待两小时才能申请",
+    "ja": "ギルド脱退後、加入申請まで2時間お待ちください"
+  },
+  "socket.failure.GUILD_FORBIDDEN": {
+    "zh-Hans": "你没有此公会操作权限",
+    "ja": "このギルド操作を行う権限がありません"
+  },
+  "socket.failure.GUILD_LEADER_CANNOT_LEAVE": {
+    "zh-Hans": "会长不能在仍有其他成员时退出公会",
+    "ja": "他のメンバーがいる間、ギルド長は脱退できません"
+  },
+  "socket.failure.GUILD_APPLICATION_MISSING": {
+    "zh-Hans": "该入会申请已处理或失效",
+    "ja": "この加入申請は処理済みか無効です"
+  },
+  "socket.failure.GUILD_REQUEST_CONFLICT": {
+    "zh-Hans": "操作已发生变化，请刷新公会状态",
+    "ja": "操作の内容が変わりました。ギルド情報を更新してください"
+  },
+  "socket.failure.GUILD_DEPUTY_LIMIT": {
+    "zh-Hans": "副会长人数已达本级上限",
+    "ja": "副ギルド長の人数が現在の上限に達しています"
+  },
+  "socket.failure.GUILD_MEMBER_POSITION_CHANGED": {
+    "zh-Hans": "成员或职位已变化，请刷新公会状态",
+    "ja": "メンバーまたは役職が変わりました。ギルド情報を更新してください"
+  },
+  "socket.failure.GUILD_REQUEST_INVALID": {
+    "zh-Hans": "公会操作参数无效",
+    "ja": "ギルド操作の指定が無効です"
+  },
+  "socket.failure.GUILD_WAR_FORMATION_INVALID": {
+    "zh-Hans": "请选择有效的出战英雄和阵型",
+    "ja": "出陣可能な英雄と陣形を選んでください"
+  },
+  "socket.failure.GUILD_WAR_HERO_LEVEL": {
+    "zh-Hans": "出战英雄须达到公会战要求的等级",
+    "ja": "出陣する英雄はギルド戦の必要レベルを満たす必要があります"
+  },
+  "socket.failure.GUILD_WAR_NOT_ELIGIBLE": {
+    "zh-Hans": "你未进入本轮公会战名册",
+    "ja": "今回のギルド戦の出場名簿に登録されていません"
+  },
+  "socket.failure.GUILD_WAR_ADJUST_FORBIDDEN": {
+    "zh-Hans": "当前时段没有调整该队伍的权限",
+    "ja": "現在はこのチームを調整する権限がありません"
+  },
+  "socket.failure.GUILD_WAR_ORDER_UNCHANGED": {
+    "zh-Hans": "出战顺序未变化",
+    "ja": "出陣順は変更されていません"
+  },
+  "socket.failure.GUILD_WAR_TEAM_NOT_FOUND": {
+    "zh-Hans": "该成员尚未提交出战阵容",
+    "ja": "このメンバーは出陣編成をまだ提出していません"
+  },
+  "socket.failure.GUILD_WAR_PHASE": {
+    "zh-Hans": "本轮公会战已进入下一阶段",
+    "ja": "今回のギルド戦は次の段階に進みました"
+  },
+  "socket.failure.GUILD_WAR_ROUND_CHANGED": {
+    "zh-Hans": "公会战路序已刷新，请重新确认",
+    "ja": "ギルド戦のルートまたは順番が更新されました。確認し直してください"
+  },
+  "socket.failure.GUILD_WAR_ORDER_INVALID": {
+    "zh-Hans": "公会战操作参数无效",
+    "ja": "ギルド戦の操作指定が無効です"
+  },
+  "socket.failure.GUILD_WAR_LEAVE_LOCKED": {
+    "zh-Hans": "本轮公会战期间不能退出已配对的公会",
+    "ja": "このギルド戦の開催中は、対戦が決まったギルドから脱退できません"
+  },
+  "socket.failure.GUILD_WAR_BATTLE_INVALID": {
+    "zh-Hans": "公会战战况参数无效",
+    "ja": "ギルド戦況の指定が無効です"
+  },
+  "socket.failure.GUILD_WAR_BATTLE_NOT_FOUND": {
+    "zh-Hans": "本会暂时没有可查看的公会战记录",
+    "ja": "このギルドに閲覧できるギルド戦の記録はありません"
+  },
+  "socket.failure.GUILD_WAR_CHEST_EXPIRED": {
+    "zh-Hans": "本轮战果宝箱已过领取时间",
+    "ja": "今回の戦果宝箱の受取期限が過ぎました"
+  },
+  "socket.failure.GUILD_WAR_CHEST_NOT_ELIGIBLE": {
+    "zh-Hans": "本轮出战成员可开启战果宝箱",
+    "ja": "今回出陣したメンバーは戦果宝箱を開けられます"
+  },
+  "socket.failure.GUILD_WAR_CHEST_ALREADY_CLAIMED": {
+    "zh-Hans": "你已领取本轮战果宝箱",
+    "ja": "今回の戦果宝箱は受取済みです"
+  },
+  "socket.failure.GUILD_WAR_CHEST_OCCUPIED": {
+    "zh-Hans": "该宝箱已被其他成员开启，请另选一个",
+    "ja": "この宝箱は他のメンバーが開けました。別の宝箱を選んでください"
+  },
+  "socket.failure.GUILD_WAR_CHEST_REQUEST_CONFLICT": {
+    "zh-Hans": "战果宝箱状态已变化，请重新查看",
+    "ja": "戦果宝箱の状態が変わりました。確認し直してください"
+  },
+  "socket.failure.GUILD_WAR_CHEST_POSITION_INVALID": {
+    "zh-Hans": "战果宝箱位置无效",
+    "ja": "戦果宝箱の位置が無効です"
+  },
+  "socket.failure.GUILD_SHOP_MEMBERSHIP_CHANGED": {
+    "zh-Hans": "公会成员关系已变化，请重新打开窗口",
+    "ja": "ギルドの所属状態が変わりました。画面を開き直してください"
+  },
+  "socket.failure.GUILD_SHOP_RESET": {
+    "zh-Hans": "公会商店已刷新，请重新确认兑换",
+    "ja": "ギルドショップが更新されました。交換内容を確認し直してください"
+  },
+  "socket.failure.GUILD_SHOP_PRODUCT_UNAVAILABLE": {
+    "zh-Hans": "该公会商店商品暂未开放",
+    "ja": "このギルドショップの商品は未開放です"
+  },
+  "socket.failure.GUILD_SHOP_LIMIT": {
+    "zh-Hans": "已达到商品的每周兑换上限",
+    "ja": "この商品の週間交換上限に達しました"
+  },
+  "socket.failure.GUILD_SHOP_INSUFFICIENT": {
+    "zh-Hans": "公会勋章不足",
+    "ja": "ギルド勲章が不足しています"
+  },
+  "socket.failure.GUILD_SHOP_REQUEST_REUSED": {
+    "zh-Hans": "操作已变化，请重新打开窗口",
+    "ja": "操作の内容が変わりました。画面を開き直してください"
+  },
+  "socket.failure.GUILD_DONATION_RESET": {
+    "zh-Hans": "已进入新的捐献周期，请重新确认",
+    "ja": "寄付期間が更新されました。確認し直してください"
+  },
+  "socket.failure.GUILD_DONATION_ALREADY_DONATED": {
+    "zh-Hans": "今天已完成公会捐献",
+    "ja": "本日のギルド寄付は完了済みです"
+  },
+  "socket.failure.GUILD_DONATION_INSUFFICIENT": {
+    "zh-Hans": "今天所选档位的捐献材料不足",
+    "ja": "選んだ寄付に必要な素材が不足しています"
+  },
+  "socket.failure.GUILD_DONATION_CHEST_LOCKED": {
+    "zh-Hans": "公会今日贡献尚未达到该宝箱要求",
+    "ja": "本日のギルド貢献度が宝箱の条件に達していません"
+  },
+  "socket.failure.GUILD_DONATION_CHEST_CLAIMED": {
+    "zh-Hans": "今天已领取该公会宝箱",
+    "ja": "このギルド宝箱は本日受取済みです"
+  },
+  "socket.failure.GUILD_TECHNOLOGY_MAX": {
+    "zh-Hans": "该职业科技已全部点亮",
+    "ja": "この職業のギルド技術はすべて習得済みです"
+  },
+  "socket.failure.GUILD_TECHNOLOGY_STAGE_GAP": {
+    "zh-Hans": "请先提升其他职业科技等级",
+    "ja": "先に他の職業のギルド技術を強化してください"
+  },
+  "socket.failure.GUILD_TECHNOLOGY_COST_INSUFFICIENT": {
+    "zh-Hans": "公会贡献或金币不足",
+    "ja": "ギルド貢献またはゴールドが不足しています"
+  },
+  "socket.failure.GUILD_TECHNOLOGY_NOT_TRAINED": {
+    "zh-Hans": "该职业还没有点亮的科技",
+    "ja": "この職業の習得済み技術はありません"
+  },
+  "socket.failure.GUILD_TECHNOLOGY_CHANGED": {
+    "zh-Hans": "科技进度已更新，请重新确认",
+    "ja": "ギルド技術の進捗が変わりました。確認し直してください"
+  },
+  "socket.failure.GUILD_TECHNOLOGY_REQUEST_INVALID": {
+    "zh-Hans": "科技操作已失效，请重新确认",
+    "ja": "ギルド技術の操作が無効になりました。確認し直してください"
+  },
+  "socket.failure.GUILD_DUNGEON_CHANGED": {
+    "zh-Hans": "公会首领状态已更新，请确认后挑战",
+    "ja": "ギルドボスの状態が更新されました。確認してから挑戦してください"
+  },
+  "socket.failure.GUILD_DUNGEON_ATTEMPTS": {
+    "zh-Hans": "今日公会副本挑战次数已用完",
+    "ja": "本日のギルドダンジョン挑戦回数を使い切りました"
+  },
+  "socket.failure.GUILD_DUNGEON_FORMATION_EMPTY": {
+    "zh-Hans": "请先保存公会副本阵容",
+    "ja": "先にギルドダンジョンの編成を保存してください"
+  },
+  "socket.failure.GUILD_DUNGEON_FORMATION_CHANGED": {
+    "zh-Hans": "公会副本阵容已更新，请重新确认",
+    "ja": "ギルドダンジョンの編成が更新されました。確認し直してください"
+  },
+  "socket.failure.GUILD_DUNGEON_FORMATION_INVALID": {
+    "zh-Hans": "请选择符合阵型要求的英雄",
+    "ja": "編成条件を満たす英雄を選んでください"
+  },
+  "socket.failure.GUILD_DUNGEON_BOSS_CLOSED": {
+    "zh-Hans": "当前首领暂未开放挑战",
+    "ja": "このボスには現在挑戦できません"
+  },
+  "socket.failure.GUILD_DUNGEON_BATTLE_UNAVAILABLE": {
+    "zh-Hans": "战斗准备失败，请稍后重试",
+    "ja": "バトルの準備に失敗しました。しばらくしてからお試しください"
+  },
+  "socket.failure.GUILD_DUNGEON_PURCHASE_CHANGED": {
+    "zh-Hans": "挑战次数或价格已变化，请重新确认",
+    "ja": "挑戦回数または価格が変わりました。確認し直してください"
+  },
+  "socket.failure.GUILD_DUNGEON_PURCHASE_LIMIT": {
+    "zh-Hans": "今日可购买次数已用完",
+    "ja": "本日の購入可能回数を使い切りました"
+  },
+  "socket.failure.GUILD_DUNGEON_ATTEMPTS_AVAILABLE": {
+    "zh-Hans": "请先使用剩余挑战次数",
+    "ja": "先に残りの挑戦回数を使ってください"
+  },
+  "socket.failure.GUILD_DUNGEON_REQUEST_CONFLICT": {
+    "zh-Hans": "公会副本操作已失效，请重新确认",
+    "ja": "ギルドダンジョンの操作が無効になりました。確認し直してください"
+  },
+  "socket.failure.GUILD_WORLD_BOSS_LOCKED": {
+    "zh-Hans": "世界首领尚未达到开放条件",
+    "ja": "世界ボスの開放条件を満たしていません"
+  },
+  "socket.failure.GUILD_WORLD_BOSS_PHASE": {
+    "zh-Hans": "当前活动阶段无法进行该操作",
+    "ja": "イベントの現在の段階ではこの操作はできません"
+  },
+  "socket.failure.GUILD_WORLD_BOSS_ROUND_CHANGED": {
+    "zh-Hans": "世界首领活动已换轮，请重新确认",
+    "ja": "世界ボスの開催回が切り替わりました。確認し直してください"
+  },
+  "socket.failure.GUILD_WORLD_BOSS_FORMATION_CHANGED": {
+    "zh-Hans": "世界首领阵容已更新，请重新确认",
+    "ja": "世界ボスの編成が更新されました。確認し直してください"
+  },
+  "socket.failure.GUILD_WORLD_BOSS_FORMATION_EMPTY": {
+    "zh-Hans": "请先保存世界首领阵容",
+    "ja": "先に世界ボスの編成を保存してください"
+  },
+  "socket.failure.GUILD_WORLD_BOSS_HERO_LEVEL": {
+    "zh-Hans": "选择达到世界首领出战等级的英雄",
+    "ja": "世界ボスの出陣レベル条件を満たす英雄を選んでください"
+  },
+  "socket.failure.GUILD_WORLD_BOSS_ATTEMPTS": {
+    "zh-Hans": "当前阶段的剩余次数已用完",
+    "ja": "現在の段階で使える回数を使い切りました"
+  },
+  "socket.failure.GUILD_WORLD_BOSS_COOLDOWN": {
+    "zh-Hans": "等待冷却结束后再试",
+    "ja": "クールタイムが終わってからお試しください"
+  },
+  "socket.failure.GUILD_WORLD_BOSS_OPPONENT_CHANGED": {
+    "zh-Hans": "掠夺对象的状态已更新，请重新选择",
+    "ja": "略奪相手の状態が更新されました。選び直してください"
+  },
+  "socket.failure.GUILD_WORLD_BOSS_REPLAY_MISSING": {
+    "zh-Hans": "该掠夺战报已失效",
+    "ja": "この略奪の戦報は閲覧期限が切れています"
+  },
+  "socket.failure.GUILD_WORLD_BOSS_REQUEST_CONFLICT": {
+    "zh-Hans": "世界首领操作已失效，请重新确认",
+    "ja": "世界ボスの操作が無効になりました。確認し直してください"
+  },
+  "socket.failure.QUEST_RESET": {
+    "zh-Hans": "每日任务已刷新，请重新确认",
+    "ja": "デイリー任務が更新されました。確認し直してください"
+  },
+  "socket.failure.QUEST_NOT_FOUND": {
+    "zh-Hans": "该任务奖励已刷新",
+    "ja": "この任務の報酬が更新されました"
+  },
+  "socket.failure.QUEST_NOT_COMPLETE": {
+    "zh-Hans": "尚未达到领取条件",
+    "ja": "受取条件をまだ満たしていません"
+  },
+  "socket.failure.QUEST_ALREADY_CLAIMED": {
+    "zh-Hans": "该奖励已领取",
+    "ja": "この報酬は受取済みです"
+  },
+  "socket.failure.QUEST_REQUEST_INVALID": {
+    "zh-Hans": "任务操作已变化，请重试",
+    "ja": "任務の状態が変わりました。やり直してください"
+  },
+  "socket.failure.RANK_LOCKED": {
+    "zh-Hans": "排行榜尚未开放",
+    "ja": "ランキングは未開放です"
+  },
+  "socket.failure.RANK_CROSS_LOCKED": {
+    "zh-Hans": "跨服排行榜尚未开放",
+    "ja": "クロスサーバーランキングは未開放です"
+  },
+  "socket.failure.RANK_LIKE_RESET": {
+    "zh-Hans": "排行榜已刷新，请重新点赞",
+    "ja": "ランキングが更新されました。「いいね」し直してください"
+  },
+  "socket.failure.RANK_ALREADY_LIKED": {
+    "zh-Hans": "今天已为该榜点赞",
+    "ja": "このランキングには本日「いいね」済みです"
+  },
+  "socket.failure.RANK_LEADER_CHANGED": {
+    "zh-Hans": "榜首已变化，请查看最新排行榜",
+    "ja": "首位が変わりました。最新のランキングを確認してください"
+  },
+  "socket.failure.RANK_REQUEST_CONFLICT": {
+    "zh-Hans": "排行榜操作已变化，请重试",
+    "ja": "ランキングの状態が変わりました。やり直してください"
+  },
+  "socket.failure.MAIL_NOT_FOUND": {
+    "zh-Hans": "该邮件已删除或过期",
+    "ja": "このメールは削除済みか期限切れです"
+  },
+  "socket.failure.MAIL_ALREADY_CLAIMED": {
+    "zh-Hans": "该邮件附件已领取",
+    "ja": "このメールの添付は受取済みです"
+  },
+  "socket.failure.MAIL_DELETE_BLOCKED": {
+    "zh-Hans": "请先阅读邮件并领取附件",
+    "ja": "先にメールを読み、添付を受け取ってください"
+  },
+  "socket.failure.MAIL_FULL": {
+    "zh-Hans": "邮件箱已满",
+    "ja": "メールボックスがいっぱいです"
+  },
+  "socket.failure.MAIL_INVALID": {
+    "zh-Hans": "邮件操作已变化，请重试",
+    "ja": "メールの状態が変わりました。やり直してください"
+  },
+  "socket.failure.FRIEND_NOT_FOUND": {
+    "zh-Hans": "找不到该玩家",
+    "ja": "プレイヤーが見つかりません"
+  },
+  "socket.failure.FRIEND_ALREADY": {
+    "zh-Hans": "对方已是好友",
+    "ja": "このプレイヤーはすでにフレンドです"
+  },
+  "socket.failure.FRIEND_BLOCKED": {
+    "zh-Hans": "当前无法向对方发起好友操作",
+    "ja": "このプレイヤーに対するフレンド操作はできません"
+  },
+  "socket.failure.FRIEND_LIMIT": {
+    "zh-Hans": "你的好友数量已达上限",
+    "ja": "フレンドの上限に達しています"
+  },
+  "socket.failure.FRIEND_TARGET_LIMIT": {
+    "zh-Hans": "对方好友数量已达上限",
+    "ja": "相手のフレンド数が上限に達しています"
+  },
+  "socket.failure.FRIEND_APPLICATION_MISSING": {
+    "zh-Hans": "该好友申请已处理",
+    "ja": "このフレンド申請は処理済みです"
+  },
+  "socket.failure.FRIEND_RELATION_MISSING": {
+    "zh-Hans": "该好友关系已变化",
+    "ja": "このフレンドとの関係が変わりました"
+  },
+  "socket.failure.FRIEND_BLOCK_LIMIT": {
+    "zh-Hans": "黑名单数量已达上限",
+    "ja": "ブロックリストの上限に達しています"
+  },
+  "socket.failure.FRIEND_ALREADY_BLOCKED": {
+    "zh-Hans": "对方已在黑名单中",
+    "ja": "このプレイヤーはすでにブロック済みです"
+  },
+  "socket.failure.FRIEND_NOT_BLOCKED": {
+    "zh-Hans": "对方已解除拉黑",
+    "ja": "このプレイヤーのブロックは解除済みです"
+  },
+  "socket.failure.FRIEND_SEND_LIMIT": {
+    "zh-Hans": "今日赠送次数已用完",
+    "ja": "本日のギフト送信回数を使い切りました"
+  },
+  "socket.failure.FRIEND_ALREADY_SENT": {
+    "zh-Hans": "今天已向对方赠送",
+    "ja": "このプレイヤーには本日送信済みです"
+  },
+  "socket.failure.FRIEND_NO_GIFTS": {
+    "zh-Hans": "暂无可领取的礼物",
+    "ja": "受け取れるギフトはありません"
+  },
+  "socket.failure.FRIEND_DAY_CHANGED": {
+    "zh-Hans": "友情礼物已跨日刷新，请重试",
+    "ja": "日付が変わりフレンドギフトが更新されました。やり直してください"
+  },
+  "socket.failure.FRIEND_INVALID": {
+    "zh-Hans": "好友操作已变化，请重试",
+    "ja": "フレンド情報が変わりました。やり直してください"
+  },
+  "socket.failure.CHAT_LEVEL_REQUIRED": {
+    "zh-Hans": "尚未达到当前频道的发言等级",
+    "ja": "このチャンネルの発言レベルに達していません"
+  },
+  "socket.failure.CHAT_CHANNEL_UNAVAILABLE": {
+    "zh-Hans": "当前无法访问此聊天频道或会话",
+    "ja": "このチャンネルまたは会話にはアクセスできません"
+  },
+  "socket.failure.CHAT_READ_ONLY": {
+    "zh-Hans": "系统频道仅显示公告",
+    "ja": "システムチャンネルはお知らせ専用です"
+  },
+  "socket.failure.CHAT_RATE_LIMIT": {
+    "zh-Hans": "发送太快，请稍后再试",
+    "ja": "送信間隔が短すぎます。しばらくお待ちください"
+  },
+  "socket.failure.CHAT_CONTENT_TOO_LONG": {
+    "zh-Hans": "消息过长，请缩短后重试",
+    "ja": "メッセージが長すぎます。短くして送信し直してください"
+  },
+  "socket.failure.CHAT_CONTENT_RESTRICTED": {
+    "zh-Hans": "消息含有无法发送的内容",
+    "ja": "送信できない内容が含まれています"
+  },
+  "socket.failure.CHAT_REQUEST_EXPIRED": {
+    "zh-Hans": "原发送已超出历史保留范围",
+    "ja": "元のメッセージは履歴の保存期間を過ぎています"
+  },
+  "socket.failure.CHAT_REQUEST_CONFLICT": {
+    "zh-Hans": "聊天操作无法完成，请重新确认",
+    "ja": "チャット操作を完了できません。確認し直してください"
+  },
+  "socket.failure.VIP_REQUEST_INVALID": {
+    "zh-Hans": "VIP 任务参数无效",
+    "ja": "VIP任務の指定が無効です"
+  },
+  "socket.failure.VIP_REQUEST_CONFLICT": {
+    "zh-Hans": "VIP 任务操作已变化，请重新选择",
+    "ja": "VIP任務の状態が変わりました。選び直してください"
+  },
+  "socket.failure.VIP_TASK_TIER": {
+    "zh-Hans": "当前档位无法领取该任务",
+    "ja": "現在のVIP段階ではこの任務の報酬を受け取れません"
+  },
+  "socket.failure.VIP_TASK_UNAVAILABLE": {
+    "zh-Hans": "该任务相关玩法尚未开放",
+    "ja": "この任務に必要な機能は未開放です"
+  },
+  "socket.failure.VIP_TASK_NOT_REACHED": {
+    "zh-Hans": "任务进度尚未达成",
+    "ja": "任務の条件をまだ達成していません"
+  },
+  "socket.failure.VIP_TASK_CLAIMED": {
+    "zh-Hans": "该任务奖励已领取",
+    "ja": "この任務の報酬は受取済みです"
+  },
+  "socket.failure.DUNGEON_LEVEL": {
+    "zh-Hans": "角色等级未达到副本开启条件",
+    "ja": "ダンジョンの開放に必要なプレイヤーレベルに達していません"
+  },
+  "socket.failure.DUNGEON_STAGE": {
+    "zh-Hans": "该副本关卡尚未开放",
+    "ja": "このダンジョンのステージは未開放です"
+  },
+  "socket.failure.DUNGEON_PREVIOUS_STAGE": {
+    "zh-Hans": "请先通关当前副本的上一关",
+    "ja": "先にこのダンジョンの前のステージをクリアしてください"
+  },
+  "socket.failure.DUNGEON_POWER": {
+    "zh-Hans": "历史主线阵容最高战力未达到副本要求",
+    "ja": "メイン編成の最高戦力がダンジョンの条件に達していません"
+  },
+  "socket.failure.DUNGEON_COUNT": {
+    "zh-Hans": "今日副本次数已用完",
+    "ja": "本日のダンジョン挑戦回数を使い切りました"
+  },
+  "socket.failure.DUNGEON_SWEEP_LOCKED": {
+    "zh-Hans": "首次挑战胜利后可清扫",
+    "ja": "初回クリアすると掃討できます"
+  },
+  "socket.failure.DUNGEON_COST_CHANGED": {
+    "zh-Hans": "挑战费用已变化，请重新确认",
+    "ja": "挑戦費用が変わりました。確認し直してください"
+  },
+  "socket.failure.DUNGEON_DIAMONDS": {
+    "zh-Hans": "挑战所需钻石不足",
+    "ja": "挑戦に必要なダイヤが不足しています"
+  },
+  "socket.failure.DUNGEON_FORMATION": {
+    "zh-Hans": "请先保存可出战的主线阵容",
+    "ja": "先に出陣可能なメイン編成を保存してください"
+  },
+  "socket.failure.DUNGEON_BATTLE_UNAVAILABLE": {
+    "zh-Hans": "当前阵容的技能尚不能用于此副本，请检查上阵英雄",
+    "ja": "編成にこのダンジョンで使用できないスキルがあります。出陣英雄を確認してください"
+  },
+  "socket.failure.DUNGEON_REQUEST_INVALID": {
+    "zh-Hans": "副本操作参数无效，请重新选择",
+    "ja": "ダンジョンの操作指定が無効です。選び直してください"
+  },
+  "socket.failure.DUNGEON_REQUEST_CONFLICT": {
+    "zh-Hans": "副本操作与原请求不一致，请重新确认",
+    "ja": "ダンジョンの操作内容が変わりました。確認し直してください"
+  },
+  "socket.failure.TOWER_LEVEL": {
+    "zh-Hans": "角色达到16级后开放幻境之塔",
+    "ja": "プレイヤーLv.16で幻境の塔が開放されます"
+  },
+  "socket.failure.TOWER_FLOOR": {
+    "zh-Hans": "请挑战当前未通关楼层",
+    "ja": "現在未クリアの階層に挑戦してください"
+  },
+  "socket.failure.TOWER_ENERGY": {
+    "zh-Hans": "幻境之塔精力不足",
+    "ja": "幻境の塔のスタミナが不足しています"
+  },
+  "socket.failure.TOWER_FORMATION_EMPTY": {
+    "zh-Hans": "请先保存幻境之塔阵容",
+    "ja": "先に幻境の塔の編成を保存してください"
+  },
+  "socket.failure.TOWER_FORMATION_CHANGED": {
+    "zh-Hans": "阵容已变化，请重新打开出阵",
+    "ja": "編成が変わりました。出陣画面を開き直してください"
+  },
+  "socket.failure.TOWER_FORMATION_INVALID": {
+    "zh-Hans": "幻境阵容不可用，请重新选将",
+    "ja": "この編成では幻境の塔に出陣できません。英雄を選び直してください"
+  },
+  "socket.failure.TOWER_BATTLE_UNAVAILABLE": {
+    "zh-Hans": "当前阵容无法进行幻境战斗",
+    "ja": "現在の編成では幻境の塔でバトルできません"
+  },
+  "socket.failure.TOWER_SWEEP_FLOOR": {
+    "zh-Hans": "只能扫荡已通关的最高楼层",
+    "ja": "クリア済みの最上階のみ掃討できます"
+  },
+  "socket.failure.TOWER_SWEEP_LIMIT": {
+    "zh-Hans": "今日幻境扫荡次数已用完",
+    "ja": "本日の幻境の塔の掃討回数を使い切りました"
+  },
+  "socket.failure.TOWER_COST_CHANGED": {
+    "zh-Hans": "扫荡费用已变化，请重新确认",
+    "ja": "掃討費用が変わりました。確認し直してください"
+  },
+  "socket.failure.TOWER_DIAMONDS": {
+    "zh-Hans": "扫荡所需钻石不足",
+    "ja": "掃討に必要なダイヤが不足しています"
+  },
+  "socket.failure.TOWER_MILESTONE_LOCKED": {
+    "zh-Hans": "通关对应楼层后可领取",
+    "ja": "対象階層をクリアすると受け取れます"
+  },
+  "socket.failure.TOWER_MILESTONE_CLAIMED": {
+    "zh-Hans": "该楼层奖励已领取",
+    "ja": "この階層の報酬は受取済みです"
+  },
+  "socket.failure.TOWER_REQUEST_INVALID": {
+    "zh-Hans": "幻境操作参数无效，请重新选择",
+    "ja": "幻境の塔の操作指定が無効です。選び直してください"
+  },
+  "socket.failure.TOWER_REQUEST_CONFLICT": {
+    "zh-Hans": "幻境操作与原请求不一致，请重新确认",
+    "ja": "幻境の塔の操作内容が変わりました。確認し直してください"
+  },
+  "socket.failure.DREAMLAND_LEVEL": {
+    "zh-Hans": "角色达到25级后开放永恒梦境",
+    "ja": "プレイヤーLv.25で永遠の夢境が開放されます"
+  },
+  "socket.failure.DREAMLAND_FLOOR_UNAVAILABLE": {
+    "zh-Hans": "当前楼层暂未开放",
+    "ja": "この階層は未開放です"
+  },
+  "socket.failure.DREAMLAND_FORMATION_EMPTY": {
+    "zh-Hans": "请先选择出战英雄",
+    "ja": "先に出陣する英雄を選んでください"
+  },
+  "socket.failure.DREAMLAND_FORMATION_INVALID": {
+    "zh-Hans": "梦境阵容不可用，请重新选将",
+    "ja": "この編成では夢境へ出陣できません。英雄を選び直してください"
+  },
+  "socket.failure.DREAMLAND_BATTLE_UNAVAILABLE": {
+    "zh-Hans": "当前阵容无法进行梦境战斗，请检查上阵英雄",
+    "ja": "現在の編成では夢境でバトルできません。出陣英雄を確認してください"
+  },
+  "socket.failure.DREAMLAND_BUFF_INVALID": {
+    "zh-Hans": "可选增益已变化，请重新选择",
+    "ja": "選択できるバフが変わりました。選び直してください"
+  },
+  "socket.failure.DREAMLAND_PHASE": {
+    "zh-Hans": "梦境进度已变化，正在同步",
+    "ja": "夢境の進捗が変わりました。同期中です"
+  },
+  "socket.failure.DREAMLAND_MILESTONE_LOCKED": {
+    "zh-Hans": "通关对应楼层后可领取当前首通奖励",
+    "ja": "対象階層をクリアすると初回報酬を受け取れます"
+  },
+  "socket.failure.DREAMLAND_MILESTONE_CLAIMED": {
+    "zh-Hans": "该首通奖励已领取",
+    "ja": "この初回クリア報酬は受取済みです"
+  },
+  "socket.failure.DREAMLAND_ASSIST_ALREADY_DISPATCHED": {
+    "zh-Hans": "今日已派遣英雄",
+    "ja": "本日はすでに英雄を派遣しました"
+  },
+  "socket.failure.DREAMLAND_ASSIST_OWN_HERO": {
+    "zh-Hans": "请选择自己拥有的英雄",
+    "ja": "自分が所持している英雄を選んでください"
+  },
+  "socket.failure.DREAMLAND_ASSIST_UNAVAILABLE": {
+    "zh-Hans": "该好友英雄当前不可借用，请重新选择",
+    "ja": "このフレンドの英雄は現在借りられません。選び直してください"
+  },
+  "socket.failure.DREAMLAND_ASSIST_POWER": {
+    "zh-Hans": "该英雄超出当前助战战力上限",
+    "ja": "この英雄は助っ人の戦力上限を超えています"
+  },
+  "socket.failure.DREAMLAND_REQUEST_INVALID": {
+    "zh-Hans": "梦境操作参数无效，请重新选择",
+    "ja": "夢境の操作指定が無効です。選び直してください"
+  },
+  "socket.failure.DREAMLAND_REQUEST_CONFLICT": {
+    "zh-Hans": "梦境操作与原请求不一致，请重新确认",
+    "ja": "夢境の操作内容が変わりました。確認し直してください"
+  },
+  "socket.failure.TRIAL_LEVEL": {
+    "zh-Hans": "角色达到30级后开放勇者试炼",
+    "ja": "プレイヤーLv.30で勇者の試練が開放されます"
+  },
+  "socket.failure.RAINBOW_LEVEL": {
+    "zh-Hans": "角色达到35级后开放彩虹圣殿",
+    "ja": "プレイヤーLv.35で虹の聖殿が開放されます"
+  },
+  "socket.failure.RAINBOW_RANK": {
+    "zh-Hans": "竞技场排名未达到挑战条件",
+    "ja": "競技場の順位が挑戦条件に達していません"
+  },
+  "socket.failure.RAINBOW_HOLDING": {
+    "zh-Hans": "你已占据该神位",
+    "ja": "この神座はすでに占領しています"
+  },
+  "socket.failure.RAINBOW_COOLDOWN": {
+    "zh-Hans": "挑战正在冷却中",
+    "ja": "挑戦はクールタイム中です"
+  },
+  "socket.failure.RAINBOW_FORMATION_EMPTY": {
+    "zh-Hans": "请先保存彩虹圣殿出战阵容",
+    "ja": "先に虹の聖殿の出陣編成を保存してください"
+  },
+  "socket.failure.RAINBOW_FORMATION_CHANGED": {
+    "zh-Hans": "圣殿阵容已更新，请重新确认",
+    "ja": "聖殿の編成が更新されました。確認し直してください"
+  },
+  "socket.failure.RAINBOW_FORMATION_INVALID": {
+    "zh-Hans": "请选择可出战的圣殿英雄",
+    "ja": "聖殿に出陣できる英雄を選んでください"
+  },
+  "socket.failure.RAINBOW_BATTLE_UNAVAILABLE": {
+    "zh-Hans": "该神位守军目前无法挑战",
+    "ja": "現在、この神座の守備隊には挑戦できません"
+  },
+  "socket.failure.RAINBOW_REPLAY_MISSING": {
+    "zh-Hans": "该挑战记录已过期",
+    "ja": "この挑戦記録は閲覧期限が切れています"
+  },
+  "socket.failure.RAINBOW_SEAT": {
+    "zh-Hans": "该神位已失效，请重新打开彩虹圣殿",
+    "ja": "この神座は無効です。虹の聖殿を開き直してください"
+  },
+  "socket.failure.RAINBOW_REQUEST_INVALID": {
+    "zh-Hans": "圣殿操作已失效，请重新确认",
+    "ja": "聖殿の操作が無効になりました。確認し直してください"
+  },
+  "socket.failure.TRIAL_DIFFICULTY_ALREADY_SELECTED": {
+    "zh-Hans": "今日已选择难度",
+    "ja": "本日の難易度は選択済みです"
+  },
+  "socket.failure.TRIAL_DIFFICULTY_LOCKED": {
+    "zh-Hans": "需要通关上一难度并达到对应战力",
+    "ja": "前の難易度をクリアし、必要戦力に達すると開放されます"
+  },
+  "socket.failure.TRIAL_DIFFICULTY_UNAVAILABLE": {
+    "zh-Hans": "该难度的守军规则尚未开放",
+    "ja": "この難易度の守備隊ルールは未開放です"
+  },
+  "socket.failure.TRIAL_FORMATION_INVALID": {
+    "zh-Hans": "请选择满足要求的试炼英雄",
+    "ja": "試練の条件を満たす英雄を選んでください"
+  },
+  "socket.failure.TRIAL_NO_LIVING_HERO": {
+    "zh-Hans": "试炼阵容中没有可出战的英雄",
+    "ja": "試練の編成に出陣可能な英雄がいません"
+  },
+  "socket.failure.TRIAL_NODE_LOCKED": {
+    "zh-Hans": "请先完成前面的关卡",
+    "ja": "先に前のステージをクリアしてください"
+  },
+  "socket.failure.TRIAL_CHEST_CLAIMED": {
+    "zh-Hans": "该试炼宝箱已领取",
+    "ja": "この試練の宝箱は受取済みです"
+  },
+  "socket.failure.TRIAL_BATTLE_UNAVAILABLE": {
+    "zh-Hans": "当前战斗无法开始，请稍后重试",
+    "ja": "現在バトルを開始できません。しばらくしてからお試しください"
+  },
+  "socket.failure.TRIAL_OPPONENT_UNAVAILABLE": {
+    "zh-Hans": "当前试炼守军的战斗规则尚未开放",
+    "ja": "この試練の守備隊ルールは未開放です"
+  },
+  "socket.failure.TRIAL_REVIVE_UNAVAILABLE": {
+    "zh-Hans": "当前无法复活英雄",
+    "ja": "現在、英雄を復活させることはできません"
+  },
+  "socket.failure.TRIAL_ASSIST_POWER": {
+    "zh-Hans": "该英雄超出试炼助战战力上限",
+    "ja": "この英雄は試練の助っ人戦力上限を超えています"
+  },
+  "socket.failure.TRIAL_ASSIST_UNAVAILABLE": {
+    "zh-Hans": "该支援当前不可操作，请重新选择",
+    "ja": "この支援は現在使用できません。選び直してください"
+  },
+  "socket.failure.TRIAL_STATE_CHANGED": {
+    "zh-Hans": "试炼进度已更新，请重新操作",
+    "ja": "試練の進捗が更新されました。やり直してください"
+  },
+  "socket.failure.TRIAL_CLOCK_REGRESSED": {
+    "zh-Hans": "试炼刷新时间异常，请稍后重试",
+    "ja": "試練の更新時刻を確認できませんでした。しばらくお待ちください"
+  },
+  "socket.failure.TRIAL_REQUEST_INVALID": {
+    "zh-Hans": "试炼操作已失效，请重新确认",
+    "ja": "試練の操作が無効になりました。確認し直してください"
+  },
+  "socket.failure.TRIAL_SHOP_INSUFFICIENT": {
+    "zh-Hans": "试炼之血不足",
+    "ja": "試練の血が不足しています"
+  },
+  "socket.failure.TRIAL_SHOP_LIMIT": {
+    "zh-Hans": "该商品已达到本周限购",
+    "ja": "この商品の今週の購入上限に達しました"
+  },
+  "socket.failure.TRIAL_SHOP_OFFER_UNAVAILABLE": {
+    "zh-Hans": "该试炼商品当前无法兑换",
+    "ja": "この試練の商品は現在交換できません"
+  },
+  "socket.failure.TRIAL_SHOP_RESET": {
+    "zh-Hans": "试炼商店已刷新，请重新选择",
+    "ja": "試練ショップが更新されました。選び直してください"
+  },
+  "socket.failure.TRIAL_SHOP_REQUEST_INVALID": {
+    "zh-Hans": "试炼兑换请求已失效，请重新确认",
+    "ja": "試練の交換が無効になりました。確認し直してください"
+  },
+  "socket.failure.ARENA_LEVEL": {
+    "zh-Hans": "角色达到8级后开放竞技场",
+    "ja": "プレイヤーLv.8で競技場が開放されます"
+  },
+  "socket.failure.ARENA_OPPONENT": {
+    "zh-Hans": "对手已变化，请重新选择",
+    "ja": "対戦相手が変わりました。選び直してください"
+  },
+  "socket.failure.ARENA_TICKETS": {
+    "zh-Hans": "免费次数已用完，竞技场门票不足",
+    "ja": "無料回数を使い切り、競技場チケットも不足しています"
+  },
+  "socket.failure.ARENA_DIAMONDS": {
+    "zh-Hans": "购买竞技场门票所需的钻石不足",
+    "ja": "競技場チケットの購入に必要なダイヤが不足しています"
+  },
+  "socket.failure.ARENA_BATTLE_UNAVAILABLE": {
+    "zh-Hans": "请保存可出战的主线阵容后再挑战",
+    "ja": "出陣可能なメイン編成を保存してから挑戦してください"
+  },
+  "socket.failure.ARENA_REPORT": {
+    "zh-Hans": "该竞技场战报不可用",
+    "ja": "この競技場の戦報は閲覧できません"
+  },
+  "socket.failure.ARENA_FORMATION_INVALID": {
+    "zh-Hans": "防守阵容包含无效格位或不可用英雄",
+    "ja": "防衛編成に無効な配置枠または使用できない英雄が含まれています"
+  },
+  "socket.failure.ARENA_FORMATION_CHANGED": {
+    "zh-Hans": "防守阵容已变化，请关闭并重新编辑",
+    "ja": "防衛編成が変わりました。編集画面を開き直してください"
+  },
+  "socket.failure.ARENA_SEASON_CHANGED": {
+    "zh-Hans": "赛季已变更，请刷新后再领取",
+    "ja": "シーズンが切り替わりました。画面を更新してから受け取ってください"
+  },
+  "socket.failure.ARENA_CHEST": {
+    "zh-Hans": "该竞技场宝箱不可用",
+    "ja": "この競技場の宝箱は利用できません"
+  },
+  "socket.failure.ARENA_CHEST_CLAIMED": {
+    "zh-Hans": "该宝箱已领取",
+    "ja": "この宝箱は受取済みです"
+  },
+  "socket.failure.ARENA_CHEST_COUNT": {
+    "zh-Hans": "本赛季挑战次数不足",
+    "ja": "今シーズンの挑戦回数が条件に達していません"
+  },
+  "socket.failure.ARENA_LIKE_DAY": {
+    "zh-Hans": "点赞日期已变化，请刷新榜单",
+    "ja": "「いいね」の日付が変わりました。ランキングを更新してください"
+  },
+  "socket.failure.ARENA_LIKE_TARGET": {
+    "zh-Hans": "该玩家当前不可点赞",
+    "ja": "このプレイヤーには現在「いいね」できません"
+  },
+  "socket.failure.ARENA_LIKED": {
+    "zh-Hans": "今天已经为该玩家点过赞",
+    "ja": "このプレイヤーには本日「いいね」済みです"
+  },
+  "socket.failure.ARENA_LIKE_COUNT": {
+    "zh-Hans": "今天的点赞次数已用完",
+    "ja": "本日の「いいね」回数を使い切りました"
+  },
+  "socket.failure.ARENA_SHOP_REQUEST": {
+    "zh-Hans": "竞技商店兑换参数无效",
+    "ja": "競技場ショップの交換指定が無効です"
+  },
+  "socket.failure.ARENA_SHOP_REFRESH": {
+    "zh-Hans": "商店已刷新，请重新确认商品",
+    "ja": "ショップが更新されました。商品を確認し直してください"
+  },
+  "socket.failure.ARENA_SHOP_OFFER": {
+    "zh-Hans": "该商品当前不可兑换",
+    "ja": "この商品は現在交換できません"
+  },
+  "socket.failure.ARENA_SHOP_LIMIT": {
+    "zh-Hans": "已超过本周兑换数量",
+    "ja": "今週の交換上限を超えました"
+  },
+  "socket.failure.ARENA_SHOP_CURRENCY": {
+    "zh-Hans": "竞技币不足",
+    "ja": "競技場コインが不足しています"
+  },
+  "socket.failure.ARENA_REQUEST_INVALID": {
+    "zh-Hans": "竞技场操作参数无效，请重新选择",
+    "ja": "競技場の操作指定が無効です。選び直してください"
+  },
+  "socket.failure.ARENA_REQUEST_CONFLICT": {
+    "zh-Hans": "竞技场操作与原请求不一致，请重新确认",
+    "ja": "競技場の操作内容が変わりました。確認し直してください"
+  },
+  "socket.failure.IDEMPOTENCY_CONFLICT": {
+    "zh-Hans": "操作与原请求不一致，请重新确认",
+    "ja": "操作内容が変わりました。確認し直してください"
+  },
+  "socket.failure.frameReceiptOwner": {
+    "zh-Hans": "回执不属于当前角色",
+    "ja": "応答データが現在のプレイヤーと一致しません"
+  },
+  "socket.failure.frameAwardOwner": {
+    "zh-Hans": "奖励明细不属于当前角色",
+    "ja": "報酬明細が現在のプレイヤーと一致しません"
+  },
+  "socket.failure.frameNoticeOwner": {
+    "zh-Hans": "奖励不属于当前角色",
+    "ja": "報酬が現在のプレイヤーと一致しません"
+  },
+  "socket.failure.frameTavernState": {
+    "zh-Hans": "酒馆状态与当前回执的角色或资产版本不一致",
+    "ja": "酒場の状態と応答データのプレイヤーまたは資産バージョンが一致しません"
+  },
+  "socket.failure.frameCloverOwner": {
+    "zh-Hans": "四叶草商店货架不属于当前角色",
+    "ja": "四つ葉ショップの状態が現在のプレイヤーと一致しません"
+  },
+  "socket.failure.frameAltarOwner": {
+    "zh-Hans": "祭坛货架不属于当前角色",
+    "ja": "祭壇ショップの状態が現在のプレイヤーと一致しません"
+  },
+  "socket.failure.frameAwardRevision": {
+    "zh-Hans": "奖励资产版本与回执不一致",
+    "ja": "報酬の資産バージョンが応答データと一致しません"
+  },
+  "socket.failure.frameGuildWarOwner": {
+    "zh-Hans": "公会战宝箱回执不属于当前角色",
+    "ja": "ギルド戦の宝箱の応答が現在のプレイヤーと一致しません"
+  },
+  "socket.failure.frameArenaOwner": {
+    "zh-Hans": "竞技场个人名次不属于当前角色",
+    "ja": "競技場の個人順位が現在のプレイヤーと一致しません"
+  },
+  "socket.failure.frameGuildDungeonOwner": {
+    "zh-Hans": "公会副本个人名次不属于当前角色",
+    "ja": "ギルドダンジョンの個人順位が現在のプレイヤーと一致しません"
+  },
+  "socket.failure.frameWorldBossOwner": {
+    "zh-Hans": "世界首领个人名次不属于当前角色",
+    "ja": "世界ボスの個人順位が現在のプレイヤーと一致しません"
+  },
+  "socket.failure.frameChatOwner": {
+    "zh-Hans": "聊天发送回执不属于当前角色",
+    "ja": "チャット送信の応答が現在のプレイヤーと一致しません"
+  },
+  "guild.guildTitle": {
+    "zh-Hans": "公会",
+    "ja": "ギルド"
+  },
+  "guild.agree": {
+    "zh-Hans": "同意",
+    "ja": "承認"
+  },
+  "guild.ignore": {
+    "zh-Hans": "忽略",
+    "ja": "拒否"
+  },
+  "guild.applications": {
+    "zh-Hans": "公会申请",
+    "ja": "加入申請"
+  },
+  "guild.noApplications": {
+    "zh-Hans": "暂无入会申请",
+    "ja": "加入申請がありません"
+  },
+  "guild.inputName": {
+    "zh-Hans": "请输入公会名称",
+    "ja": "ギルド名を入力してください"
+  },
+  "guild.declaration": {
+    "zh-Hans": "公会宣言",
+    "ja": "ギルド紹介"
+  },
+  "guild.editDeclaration": {
+    "zh-Hans": "点击输入公会宣言",
+    "ja": "タップしてギルド紹介を入力"
+  },
+  "guild.selectBadge": {
+    "zh-Hans": "选择徽章",
+    "ja": "紋章選択"
+  },
+  "guild.privacy": {
+    "zh-Hans": "请勿输入交友目的或个人信息。",
+    "ja": "出会い目的の内容や個人情報は入力しないでください。"
+  },
+  "guild.donation": {
+    "zh-Hans": "公会捐献",
+    "ja": "ギルド寄付"
+  },
+  "guild.guildLevel": {
+    "zh-Hans": "公会等级%s",
+    "ja": "ギルドLv.%s"
+  },
+  "guild.nextCapacity": {
+    "zh-Hans": "下一级人数上限提升至%s",
+    "ja": "次のレベルで定員が%s人に増加"
+  },
+  "guild.maxGuildLevel": {
+    "zh-Hans": "公会等级已达上限",
+    "ja": "ギルドは最大レベルです"
+  },
+  "guild.donated": {
+    "zh-Hans": "已捐献",
+    "ja": "寄付済み"
+  },
+  "guild.donate": {
+    "zh-Hans": "捐献",
+    "ja": "寄付"
+  },
+  "guild.resetDonation": {
+    "zh-Hans": "每天限选一种捐献，0点刷新",
+    "ja": "寄付は1日1回、0時にリセット"
+  },
+  "guild.dailyTotal": {
+    "zh-Hans": "每日总计",
+    "ja": "本日の合計"
+  },
+  "guild.apply": {
+    "zh-Hans": "申请",
+    "ja": "申請"
+  },
+  "guild.demote": {
+    "zh-Hans": "降为成员",
+    "ja": "メンバーに降格"
+  },
+  "guild.promote": {
+    "zh-Hans": "升为副会长",
+    "ja": "副ギルド長に昇格"
+  },
+  "guild.memberTitle": {
+    "zh-Hans": "公会成员",
+    "ja": "ギルドメンバー"
+  },
+  "guild.leave": {
+    "zh-Hans": "退出公会",
+    "ja": "ギルド脱退"
+  },
+  "guild.ranking": {
+    "zh-Hans": "公会排行",
+    "ja": "ギルドランキング"
+  },
+  "guild.rank": {
+    "zh-Hans": "排名",
+    "ja": "順位"
+  },
+  "guild.guildName": {
+    "zh-Hans": "公会名称",
+    "ja": "ギルド名"
+  },
+  "guild.guildPower": {
+    "zh-Hans": "公会战力",
+    "ja": "ギルド戦力"
+  },
+  "guild.shop": {
+    "zh-Hans": "商店",
+    "ja": "ショップ"
+  },
+  "guild.technologyReset": {
+    "zh-Hans": "科技重置",
+    "ja": "技術リセット"
+  },
+  "guild.confirm": {
+    "zh-Hans": "确定",
+    "ja": "確定"
+  },
+  "guild.technology": {
+    "zh-Hans": "公会科技",
+    "ja": "ギルド技術"
+  },
+  "guild.warrior": {
+    "zh-Hans": "战士",
+    "ja": "戦士"
+  },
+  "guild.mage": {
+    "zh-Hans": "法师",
+    "ja": "魔法使い"
+  },
+  "guild.priest": {
+    "zh-Hans": "牧师",
+    "ja": "僧侶"
+  },
+  "guild.tank": {
+    "zh-Hans": "坦克",
+    "ja": "タンク"
+  },
+  "guild.resetProfession": {
+    "zh-Hans": "重置本系科技",
+    "ja": "この職業の技術をリセット"
+  },
+  "guild.bonusAttributes": {
+    "zh-Hans": "加成属性",
+    "ja": "ボーナスステータス"
+  },
+  "guild.technologyLight": {
+    "zh-Hans": "点亮",
+    "ja": "解放"
+  },
+  "guild.refresh": {
+    "zh-Hans": "刷新",
+    "ja": "更新"
+  },
+  "guild.search": {
+    "zh-Hans": "查找",
+    "ja": "検索"
+  },
+  "guild.recommended": {
+    "zh-Hans": "推荐",
+    "ja": "おすすめ"
+  },
+  "guild.create": {
+    "zh-Hans": "创建",
+    "ja": "作成"
+  },
+  "guild.previous": {
+    "zh-Hans": "上一页",
+    "ja": "前へ"
+  },
+  "guild.next": {
+    "zh-Hans": "下一页",
+    "ja": "次へ"
+  },
+  "guild.history": {
+    "zh-Hans": "公会历史",
+    "ja": "ギルド履歴"
+  },
+  "guild.applicationList": {
+    "zh-Hans": "申请列表",
+    "ja": "申請一覧"
+  },
+  "guild.requestFailed": {
+    "zh-Hans": "公会请求失败，请重试",
+    "ja": "ギルドへのリクエストに失敗しました。再試行してください"
+  },
+  "guild.applicationSent": {
+    "zh-Hans": "入会申请已发送",
+    "ja": "加入申請を送信しました"
+  },
+  "guild.noticeSaved": {
+    "zh-Hans": "公会公告已更新",
+    "ja": "ギルドお知らせを更新しました"
+  },
+  "guild.positionUpdated": {
+    "zh-Hans": "公会职务已更新",
+    "ja": "役職を変更しました"
+  },
+  "guild.technologyResetDone": {
+    "zh-Hans": "科技已重置，材料已返还",
+    "ja": "技術をリセットし、素材を返還しました"
+  },
+  "guild.technologyLightDone": {
+    "zh-Hans": "科技已点亮",
+    "ja": "技術を解放しました"
+  },
+  "guild.technologyChanged": {
+    "zh-Hans": "科技进度已变化，请重新确认重置",
+    "ja": "技術の進捗が更新されました。リセット内容を確認してください"
+  },
+  "guild.technologyFailed": {
+    "zh-Hans": "公会科技请求失败",
+    "ja": "ギルド技術へのリクエストに失敗しました"
+  },
+  "guild.memberLevel": {
+    "zh-Hans": "等级 %s",
+    "ja": "Lv.%s"
+  },
+  "guild.createCost": {
+    "zh-Hans": "%s 创建",
+    "ja": "%sで作成"
+  },
+  "guild.diamondsLow": {
+    "zh-Hans": "钻石不足",
+    "ja": "ダイヤが不足しています"
+  },
+  "guild.nameLimit": {
+    "zh-Hans": "公会名称长度上限为 %s，汉字按 2 计",
+    "ja": "ギルド名は半角%s文字以内です"
+  },
+  "guild.contributionChest": {
+    "zh-Hans": "贡献宝箱",
+    "ja": "貢献宝箱"
+  },
+  "guild.claim": {
+    "zh-Hans": "领取",
+    "ja": "受け取る"
+  },
+  "guild.claimedToday": {
+    "zh-Hans": "今日已领取。",
+    "ja": "本日は受取済みです。"
+  },
+  "guild.contributionProgress": {
+    "zh-Hans": "公会今日贡献 %s/%s。",
+    "ja": "本日のギルド貢献度 %s/%s。"
+  },
+  "guild.rewardsLine": {
+    "zh-Hans": "奖励：%s",
+    "ja": "報酬：%s"
+  },
+  "guild.donationChanged": {
+    "zh-Hans": "捐献状态已刷新，请重新操作",
+    "ja": "寄付状態が更新されました。再度操作してください"
+  },
+  "guild.donationRule1": {
+    "zh-Hans": "1. 捐献可获得公会勋章，并为公会增加经验。",
+    "ja": "1. 寄付するとギルド勲章を獲得でき、ギルド経験値が増えます。"
+  },
+  "guild.donationRule2": {
+    "zh-Hans": "2. 每名成员每天只能选择一种捐献，北京时间 0 点刷新。",
+    "ja": "2. 寄付は1人1日1回までで、中国標準時の0時にリセットされます。"
+  },
+  "guild.donationRule3": {
+    "zh-Hans": "3. 全公会每日贡献达到门槛后，成员可在刷新前手动领取相应宝箱。",
+    "ja": "3. ギルド全体の貢献度が条件に達したら、リセット前に宝箱を受け取れます。"
+  },
+  "guild.position": {
+    "zh-Hans": "职位：%s",
+    "ja": "役職：%s"
+  },
+  "guild.leader": {
+    "zh-Hans": "会长",
+    "ja": "ギルド長"
+  },
+  "guild.deputy": {
+    "zh-Hans": "副会长",
+    "ja": "副ギルド長"
+  },
+  "guild.member": {
+    "zh-Hans": "成员",
+    "ja": "メンバー"
+  },
+  "guild.power": {
+    "zh-Hans": "战斗力：%s",
+    "ja": "戦力：%s"
+  },
+  "guild.demoteConfirm": {
+    "zh-Hans": "确定将「%s」降为成员？",
+    "ja": "「%s」をメンバーに降格しますか？"
+  },
+  "guild.promoteConfirm": {
+    "zh-Hans": "确定将「%s」升为副会长？",
+    "ja": "「%s」を副ギルド長に昇格しますか？"
+  },
+  "guild.disband": {
+    "zh-Hans": "解散公会",
+    "ja": "ギルド解散"
+  },
+  "guild.disbandConfirm": {
+    "zh-Hans": "离开将解散「%s」，确定继续？",
+    "ja": "脱退すると「%s」は解散されます。続けますか？"
+  },
+  "guild.leaveConfirm": {
+    "zh-Hans": "确定退出「%s」？退出后需等待冷却才能加入公会。",
+    "ja": "「%s」を脱退しますか？一定時間が経過するまで他のギルドに加入できません。"
+  },
+  "guild.leaderName": {
+    "zh-Hans": "会长：%s",
+    "ja": "ギルド長：%s"
+  },
+  "guild.rankingEmpty": {
+    "zh-Hans": "暂无上榜公会",
+    "ja": "ランクインしたギルドがありません"
+  },
+  "guild.rankingLoading": {
+    "zh-Hans": "正在读取排行…",
+    "ja": "ランキングを読み込み中…"
+  },
+  "guild.rankingUnsynced": {
+    "zh-Hans": "排行暂未同步",
+    "ja": "ランキングは未同期です"
+  },
+  "guild.rankingNotRanked": {
+    "zh-Hans": "我的公会未上榜",
+    "ja": "所属ギルドはランク外です"
+  },
+  "guild.notJoined": {
+    "zh-Hans": "尚未加入公会",
+    "ja": "ギルドに加入していません"
+  },
+  "guild.weeklyLimit": {
+    "zh-Hans": "每周限购 %s/%s",
+    "ja": "週の購入上限 %s/%s"
+  },
+  "guild.unavailable": {
+    "zh-Hans": "暂未开放",
+    "ja": "未開放"
+  },
+  "guild.freeRefresh": {
+    "zh-Hans": "免费刷新 %s",
+    "ja": "無料更新まで %s"
+  },
+  "guild.coinLow": {
+    "zh-Hans": "公会币不足",
+    "ja": "ギルドコインが不足しています"
+  },
+  "guild.currentProfession": {
+    "zh-Hans": "该职业",
+    "ja": "この職業"
+  },
+  "guild.technologyResetDescription": {
+    "zh-Hans": "重置%s科技，所有技能将恢复至未点亮状态。\n消耗钻石，并返还以下资源。",
+    "ja": "%sの技術をリセットし、すべてのスキルを未解放に戻します。\nダイヤを消費し、次の資源を返還します。"
+  },
+  "guild.retry": {
+    "zh-Hans": "重试",
+    "ja": "再試行"
+  },
+  "guild.technologyLevel": {
+    "zh-Hans": "科技等级(%s/%s)",
+    "ja": "技術Lv.（%s/%s）"
+  },
+  "guild.technologyMax": {
+    "zh-Hans": "科技已满级",
+    "ja": "技術レベルは最大です"
+  },
+  "guild.maxLevel": {
+    "zh-Hans": "已满级",
+    "ja": "最大レベル"
+  },
+  "guild.loading": {
+    "zh-Hans": "读取中",
+    "ja": "読み込み中"
+  },
+  "guild.technologyOtherRequired": {
+    "zh-Hans": "请先将其他职业科技提升至%s级",
+    "ja": "先に他の職業の技術をLv.%sまで上げてください"
+  },
+  "guild.materialLow": {
+    "zh-Hans": "材料不足",
+    "ja": "素材が不足しています"
+  },
+  "guild.technologyUnlit": {
+    "zh-Hans": "该职业科技尚未点亮",
+    "ja": "この職業の技術は未解放です"
+  },
+  "guild.technologySkill": {
+    "zh-Hans": "公会技能",
+    "ja": "ギルドスキル"
+  },
+  "guild.technologyRule": {
+    "zh-Hans": "点亮科技可提高对应职业英雄的属性。离会后加成暂时失效，重新加入公会后恢复。",
+    "ja": "技術を解放すると、対応する職業の英雄が強化されます。脱退中はボーナスが無効となり、再加入すると有効になります。"
+  },
+  "guild.leaderCanEdit": {
+    "zh-Hans": "只有会长可以编辑公告",
+    "ja": "お知らせを編集できるのはギルド長のみです"
+  },
+  "guild.levelHall": {
+    "zh-Hans": "等级：Lv%s",
+    "ja": "Lv.%s"
+  },
+  "guild.memberCount": {
+    "zh-Hans": "成员  %s/%s",
+    "ja": "メンバー %s/%s"
+  },
+  "guild.directoryLoading": {
+    "zh-Hans": "正在读取公会",
+    "ja": "ギルド一覧を読み込み中"
+  },
+  "guild.leaveCooldown": {
+    "zh-Hans": "退会冷却中",
+    "ja": "再加入待機中"
+  },
+  "guild.directoryEmpty": {
+    "zh-Hans": "暂无公会",
+    "ja": "ギルドがありません"
+  },
+  "guild.directoryLevel": {
+    "zh-Hans": "等级  %s",
+    "ja": "Lv.%s"
+  },
+  "guild.awaitApproval": {
+    "zh-Hans": "待审批",
+    "ja": "承認待ち"
+  },
+  "guild.full": {
+    "zh-Hans": "已满",
+    "ja": "満員"
+  },
+  "guild.join": {
+    "zh-Hans": "加入",
+    "ja": "加入"
+  },
+  "guild.rejoinWait": {
+    "zh-Hans": "离开公会后还需等待 %s 分钟",
+    "ja": "ギルドへ再加入できるまであと%s分です"
+  },
+  "guild.donateDaily": {
+    "zh-Hans": "日常捐献",
+    "ja": "通常寄付"
+  },
+  "guild.donateGenerous": {
+    "zh-Hans": "无私捐献",
+    "ja": "特別寄付"
+  },
+  "guild.donateHeroic": {
+    "zh-Hans": "豪迈捐献",
+    "ja": "豪華寄付"
+  },
+  "guild.soldOut": {
+    "zh-Hans": "售罄",
+    "ja": "売り切れ"
+  },
+  "guild.purchaseChanged": {
+    "zh-Hans": "购买条件已变化，请重新确认",
+    "ja": "購入条件が変更されました。再度確認してください"
+  },
+  "guild.bossChanged": {
+    "zh-Hans": "当前首领已变化，请重新确认",
+    "ja": "現在のボスが変更されました。再度確認してください"
+  },
+  "guild.dungeonSettlementFailed": {
+    "zh-Hans": "公会副本结算同步失败",
+    "ja": "ギルドダンジョンの結果を同期できませんでした"
+  },
+  "guild.dungeonNoReport": {
+    "zh-Hans": "暂无公会副本挑战记录",
+    "ja": "ギルドダンジョンの挑戦記録がありません"
+  },
+  "guild.dungeonRequestFailed": {
+    "zh-Hans": "公会副本请求失败",
+    "ja": "ギルドダンジョンへのリクエストに失敗しました"
+  },
+  "guild.warPreparationEnded": {
+    "zh-Hans": "备战已结束或阵容仍在同步",
+    "ja": "準備期間が終了したか、編成を同期中です"
+  },
+  "guild.warOrderUnavailable": {
+    "zh-Hans": "当前无法调整出战顺序",
+    "ja": "現在は出撃順を変更できません"
+  },
+  "guild.warDetailsFailed": {
+    "zh-Hans": "公会战详情读取失败",
+    "ja": "ギルド戦の詳細を読み込めませんでした"
+  },
+  "guild.warActionFailed": {
+    "zh-Hans": "公会战操作失败",
+    "ja": "ギルド戦の操作に失敗しました"
+  },
+  "guild.warScheduleFailed": {
+    "zh-Hans": "公会战赛程读取失败",
+    "ja": "ギルド戦の日程を読み込めませんでした"
+  },
+  "guild.activityChanged": {
+    "zh-Hans": "活动或阵容已变化，请重新确认",
+    "ja": "イベントまたは編成が変更されました。再度確認してください"
+  },
+  "guild.bossReadFailed": {
+    "zh-Hans": "世界首领读取失败",
+    "ja": "ワールドボス情報を読み込めませんでした"
+  },
+  "guild.bossNoBattle": {
+    "zh-Hans": "暂无世界首领战斗",
+    "ja": "ワールドボスの戦闘記録がありません"
+  },
+  "guild.bossRequestFailed": {
+    "zh-Hans": "世界首领请求失败",
+    "ja": "ワールドボスへのリクエストに失敗しました"
+  },
+  "guild.unranked": {
+    "zh-Hans": "未上榜",
+    "ja": "ランク外"
+  },
+  "guild.syncAsset": {
+    "zh-Hans": "同步资产",
+    "ja": "アイテムを同期"
+  },
+  "guild.fight": {
+    "zh-Hans": "战斗",
+    "ja": "バトル"
+  },
+  "guild.syncing": {
+    "zh-Hans": "同步中…",
+    "ja": "同期中…"
+  },
+  "guild.bossClosed": {
+    "zh-Hans": "当前首领挑战尚未开放",
+    "ja": "現在のボスにはまだ挑戦できません"
+  },
+  "guild.syncAttempts": {
+    "zh-Hans": "等待今日次数同步",
+    "ja": "本日の挑戦回数を同期中"
+  },
+  "guild.bossNumber": {
+    "zh-Hans": "首领 %s",
+    "ja": "ボス %s"
+  },
+  "guild.awaitBoss": {
+    "zh-Hans": "等待首领资料",
+    "ja": "ボス情報を取得中"
+  },
+  "guild.stage": {
+    "zh-Hans": "关卡%s",
+    "ja": "ステージ%s"
+  },
+  "guild.dungeonRules": {
+    "zh-Hans": "公会副本规则",
+    "ja": "ギルドダンジョンのルール"
+  },
+  "guild.dungeonRule1": {
+    "zh-Hans": "1. 每次挑战可获得公会贡献和金币。",
+    "ja": "1. 挑戦するたびにギルド貢献度とゴールドを獲得できます。"
+  },
+  "guild.dungeonRule2": {
+    "zh-Hans": "2. 每天可免费挑战 2 次，也可用钻石购买次数。挑战次数于每日 0 点重置。",
+    "ja": "2. 1日2回まで無料で挑戦でき、ダイヤで回数を購入できます。回数は毎日0時にリセットされます。"
+  },
+  "guild.dungeonRule3": {
+    "zh-Hans": "3. 击杀首领可获得击杀奖励。",
+    "ja": "3. ボスを討伐すると討伐報酬を獲得できます。"
+  },
+  "guild.dungeonRule4": {
+    "zh-Hans": "4. 首领击杀后，按公会成员实际伤害排名发放奖励。重复击杀同一首领时，击杀和排名奖励只发一次。",
+    "ja": "4. ボス討伐後、メンバーのダメージ順位に応じて報酬が配布されます。同じボスの討伐報酬と順位報酬は1回のみです。"
+  },
+  "guild.noDungeonAttempts": {
+    "zh-Hans": "今天挑战次数已达到上限",
+    "ja": "本日の挑戦回数が上限に達しました"
+  },
+  "guild.buyAttempts": {
+    "zh-Hans": "购买次数",
+    "ja": "挑戦回数購入"
+  },
+  "guild.buyAttemptsConfirm": {
+    "zh-Hans": "是否使用 %s 钻石购买 1 次挑战机会？",
+    "ja": "ダイヤ%s個で挑戦回数を1回分購入しますか？"
+  },
+  "guild.dungeonFormation": {
+    "zh-Hans": "公会副本布阵",
+    "ja": "ギルドダンジョン編成"
+  },
+  "guild.dungeon": {
+    "zh-Hans": "公会副本",
+    "ja": "ギルドダンジョン"
+  },
+  "guild.dungeonTeam": {
+    "zh-Hans": "公会副本阵容",
+    "ja": "ギルドダンジョンの編成"
+  },
+  "guild.bossDefeated": {
+    "zh-Hans": "首领已击败",
+    "ja": "ボスを討伐しました"
+  },
+  "guild.battleDamage": {
+    "zh-Hans": "本次伤害 %s",
+    "ja": "今回のダメージ %s"
+  },
+  "guild.leftBattlefield": {
+    "zh-Hans": "左路战场",
+    "ja": "左ルート戦場"
+  },
+  "guild.middleBattlefield": {
+    "zh-Hans": "中路战场",
+    "ja": "中央ルート戦場"
+  },
+  "guild.rightBattlefield": {
+    "zh-Hans": "右路战场",
+    "ja": "右ルート戦場"
+  },
+  "guild.enemyGuild": {
+    "zh-Hans": "对方公会",
+    "ja": "相手ギルド"
+  },
+  "guild.remainingTeams": {
+    "zh-Hans": "剩余队伍：%s/%s",
+    "ja": "残りチーム：%s/%s"
+  },
+  "guild.noRoadBattle": {
+    "zh-Hans": "本路暂无交战记录",
+    "ja": "このルートの交戦記録がありません"
+  },
+  "guild.historyLoading": {
+    "zh-Hans": "正在读取历史战况",
+    "ja": "戦況履歴を読み込み中"
+  },
+  "guild.awaitTeam": {
+    "zh-Hans": "等待队伍",
+    "ja": "チーム待機中"
+  },
+  "guild.waitingTeams": {
+    "zh-Hans": "本路候战队伍",
+    "ja": "このルートの待機チーム"
+  },
+  "guild.noWaitingTeam": {
+    "zh-Hans": "本路暂无其他待战队伍",
+    "ja": "このルートに他の待機チームはいません"
+  },
+  "guild.liveLoading": {
+    "zh-Hans": "正在读取当前战况",
+    "ja": "現在の戦況を読み込み中"
+  },
+  "guild.moveMembers": {
+    "zh-Hans": "拖动成员的队伍可以调整路线与顺序",
+    "ja": "メンバーのチームをドラッグしてルートと出撃順を変更できます"
+  },
+  "guild.moveOwn": {
+    "zh-Hans": "拖动自己的队伍可以调整路线与顺序",
+    "ja": "自分のチームをドラッグしてルートと出撃順を変更できます"
+  },
+  "guild.leaderOrderOnly": {
+    "zh-Hans": "当前阶段仅会长和副会长可调整出战顺序",
+    "ja": "この段階ではギルド長と副ギルド長のみ出撃順を変更できます"
+  },
+  "guild.queueReadOnly": {
+    "zh-Hans": "本轮可以查看己方出战队列",
+    "ja": "今回の味方の出撃順を確認できます"
+  },
+  "guild.teamCount": {
+    "zh-Hans": "出战队伍：%s",
+    "ja": "出撃チーム：%s"
+  },
+  "guild.ownOrder": {
+    "zh-Hans": "我的顺序：%s",
+    "ja": "自分の出撃順：%s"
+  },
+  "guild.leftRoad": {
+    "zh-Hans": "左路",
+    "ja": "左ルート"
+  },
+  "guild.middleRoad": {
+    "zh-Hans": "中路",
+    "ja": "中央ルート"
+  },
+  "guild.rightRoad": {
+    "zh-Hans": "右路",
+    "ja": "右ルート"
+  },
+  "guild.memberOrder": {
+    "zh-Hans": "%s · 第 %s 位",
+    "ja": "%s · %s番手"
+  },
+  "guild.support": {
+    "zh-Hans": "助阵",
+    "ja": "援護"
+  },
+  "guild.warRewardLoading": {
+    "zh-Hans": "正在读取战果宝箱",
+    "ja": "戦果宝箱を読み込み中"
+  },
+  "guild.warChestEmpty": {
+    "zh-Hans": "本轮暂无战果宝箱",
+    "ja": "今回の戦果宝箱はありません"
+  },
+  "guild.warRewardExpired": {
+    "zh-Hans": "本轮战果已过领取时间",
+    "ja": "今回の戦果の受取期限は終了しました"
+  },
+  "guild.warRewardClaimed": {
+    "zh-Hans": "本轮战果宝箱已领取",
+    "ja": "今回の戦果宝箱は受取済みです"
+  },
+  "guild.pickWarChest": {
+    "zh-Hans": "请选择一个宝箱",
+    "ja": "宝箱を1つ選んでください"
+  },
+  "guild.warChestMember": {
+    "zh-Hans": "参战成员可开启一次宝箱",
+    "ja": "参戦メンバーは宝箱を1回開けられます"
+  },
+  "guild.guildWarParticipants": {
+    "zh-Hans": "参与本轮公会战的成员才可领取",
+    "ja": "今回のギルド戦に参加したメンバーのみ受け取れます"
+  },
+  "guild.warChestOpened": {
+    "zh-Hans": "本轮已开启一个战果宝箱",
+    "ja": "今回の戦果宝箱は開封済みです"
+  },
+  "guild.warScheduleLoading": {
+    "zh-Hans": "正在读取公会战赛程",
+    "ja": "ギルド戦の日程を読み込み中"
+  },
+  "guild.warSchedulePending": {
+    "zh-Hans": "等待公会战赛程同步",
+    "ja": "ギルド戦の日程を同期中"
+  },
+  "guild.warChangeFormation": {
+    "zh-Hans": "修改编队",
+    "ja": "編成変更"
+  },
+  "guild.warSetTeam": {
+    "zh-Hans": "设置队伍",
+    "ja": "チーム設定"
+  },
+  "guild.warSetupHint": {
+    "zh-Hans": "点击己方城池查看或更换路线",
+    "ja": "味方の城をタップしてルートを確認・変更できます"
+  },
+  "guild.warLeaderHint": {
+    "zh-Hans": "会长和副会长可点击己方城池调整队列",
+    "ja": "ギルド長と副ギルド長は味方の城から出撃順を変更できます"
+  },
+  "guild.ownGuild": {
+    "zh-Hans": "己方公会",
+    "ja": "味方ギルド"
+  },
+  "guild.ownSide": {
+    "zh-Hans": "己方",
+    "ja": "味方"
+  },
+  "guild.enemySide": {
+    "zh-Hans": "对方",
+    "ja": "相手"
+  },
+  "guild.enemyPrivate": {
+    "zh-Hans": "对方的布阵信息是机密",
+    "ja": "相手の編成を見ることはできません"
+  },
+  "guild.warQueueSync": {
+    "zh-Hans": "正在同步公会战队列",
+    "ja": "ギルド戦の出撃順を同期中"
+  },
+  "guild.warReplayFailed": {
+    "zh-Hans": "公会战战报播放失败",
+    "ja": "ギルド戦のリプレイを再生できませんでした"
+  },
+  "guild.enemyFormation": {
+    "zh-Hans": "对方阵容",
+    "ja": "相手の編成"
+  },
+  "guild.warFormation": {
+    "zh-Hans": "公会战阵容",
+    "ja": "ギルド戦の編成"
+  },
+  "guild.warFormationSync": {
+    "zh-Hans": "正在同步公会战阵容",
+    "ja": "ギルド戦の編成を同期中"
+  },
+  "guild.warFormationIneligible": {
+    "zh-Hans": "当前没有本轮编队资格",
+    "ja": "今回はチームを編成できません"
+  },
+  "guild.heroLevelMissing": {
+    "zh-Hans": "没有达到 %s 级的可出战英雄",
+    "ja": "Lv.%s以上の出撃可能な英雄がいません"
+  },
+  "guild.warFormationTitle": {
+    "zh-Hans": "公会战布阵",
+    "ja": "ギルド戦編成"
+  },
+  "guild.warHeroLevel": {
+    "zh-Hans": "%s 级及以上英雄才可出战",
+    "ja": "Lv.%s以上の英雄が出撃できます"
+  },
+  "guild.warSchedule": {
+    "zh-Hans": "公会战每周二、四、六举行\n请做好准备",
+    "ja": "ギルド戦は毎週火・木・土曜に開催\n出撃の準備をしましょう"
+  },
+  "guild.warNotOpenCountdown": {
+    "zh-Hans": "公会战尚未开放\n开放倒计时 %s",
+    "ja": "ギルド戦は未開放です\n開催まで %s"
+  },
+  "guild.warNotOpen": {
+    "zh-Hans": "公会战尚未开放",
+    "ja": "ギルド戦は未開放です"
+  },
+  "guild.warMatching": {
+    "zh-Hans": "正在匹配公会\n请稍候",
+    "ja": "対戦ギルドを検索中\nしばらくお待ちください"
+  },
+  "guild.warNotMatched": {
+    "zh-Hans": "本轮未进入匹配\n活跃成员 %s / %s",
+    "ja": "今回はマッチング対象外です\nアクティブなメンバー %s / %s"
+  },
+  "guild.warBye": {
+    "zh-Hans": "本轮公会战轮空\n暂无匹配对手",
+    "ja": "今回のギルド戦は不戦勝です\nマッチした相手がいません"
+  },
+  "guild.warMissingResult": {
+    "zh-Hans": "本轮暂无匹配结果",
+    "ja": "今回のマッチング結果はまだありません"
+  },
+  "guild.warEnded": {
+    "zh-Hans": "本轮公会战已结束",
+    "ja": "今回のギルド戦は終了しました"
+  },
+  "guild.warOngoing": {
+    "zh-Hans": "公会战进行中\n点击城池查看战况",
+    "ja": "ギルド戦開催中\n城をタップして戦況を確認できます"
+  },
+  "guild.warMemberPhase": {
+    "zh-Hans": "成员编队阶段",
+    "ja": "メンバー編成段階"
+  },
+  "guild.warLeaderPhase": {
+    "zh-Hans": "会长调整阶段",
+    "ja": "ギルド長調整段階"
+  },
+  "guild.warEligible": {
+    "zh-Hans": "已获得本轮参赛资格",
+    "ja": "今回の参加資格を獲得しています"
+  },
+  "guild.warIneligible": {
+    "zh-Hans": "本轮匹配名单未包含当前成员",
+    "ja": "今回のマッチング名簿に含まれていません"
+  },
+  "guild.war": {
+    "zh-Hans": "公会战",
+    "ja": "ギルド戦"
+  },
+  "guild.warRule1": {
+    "zh-Hans": "1、公会战每周二、四、六举行，新服开服满三个自然日后解锁。",
+    "ja": "1. ギルド戦は毎週火・木・土曜に開催され、新サーバーの開設から3暦日後に解放されます。"
+  },
+  "guild.warRule2": {
+    "zh-Hans": "2、活动日 0 点自动匹配，最近三天活跃成员不少于 5 人的公会优先匹配，找不到对手时轮空。",
+    "ja": "2. 開催日の0時に自動でマッチングします。直近3日間のアクティブメンバーが5人以上のギルドを優先し、相手が見つからない場合は不戦勝となります。"
+  },
+  "guild.warRule3": {
+    "zh-Hans": "3、0:00 至 19:00 为成员编队阶段，80 级及以上英雄可出战。19:00 至 20:00 由会长和副会长调整三路出场顺序。",
+    "ja": "3. 0:00～19:00はチーム編成期間です。Lv.80以上の英雄が出撃できます。19:00～20:00はギルド長と副ギルド長が各ルートの出撃順を調整できます。"
+  },
+  "guild.warRule4": {
+    "zh-Hans": "4、20:00 开始三路自动对战，攻破更多城池的一方获胜。参战成员当日可领取战果宝箱，公会成员通过邮件获得奖励。",
+    "ja": "4. 20:00から3ルートで自動対戦し、より多くの城を攻略した側が勝利します。参戦メンバーは当日に戦果宝箱を受け取れ、メンバーにはメールで報酬が届きます。"
+  },
+  "guild.warSync": {
+    "zh-Hans": "正在同步公会战状态",
+    "ja": "ギルド戦の状態を同期中"
+  },
+  "guild.warServerClosed": {
+    "zh-Hans": "区服尚未开放公会战",
+    "ja": "このサーバーのギルド戦は未開放です"
+  },
+  "guild.warNoEvent": {
+    "zh-Hans": "今天没有公会战",
+    "ja": "本日はギルド戦がありません"
+  },
+  "guild.warChestAfter": {
+    "zh-Hans": "本轮公会战结算后可领取战果宝箱",
+    "ja": "今回のギルド戦の結果確定後に戦果宝箱を受け取れます"
+  },
+  "guild.points": {
+    "zh-Hans": "积分 %s",
+    "ja": "ポイント %s"
+  },
+  "guild.bossPower": {
+    "zh-Hans": "战力 %s",
+    "ja": "戦力 %s"
+  },
+  "guild.pointsUnchanged": {
+    "zh-Hans": "积分不变",
+    "ja": "ポイント変動なし"
+  },
+  "guild.bossRewards": {
+    "zh-Hans": "首领奖励",
+    "ja": "ボス報酬"
+  },
+  "guild.plunderHistory": {
+    "zh-Hans": "掠夺记录",
+    "ja": "略奪履歴"
+  },
+  "guild.plunder": {
+    "zh-Hans": "掠夺",
+    "ja": "略奪"
+  },
+  "guild.bossRewardsEmpty": {
+    "zh-Hans": "暂无排行奖励",
+    "ja": "ランキング報酬がありません"
+  },
+  "guild.plunderHistoryLoading": {
+    "zh-Hans": "正在读取掠夺记录…",
+    "ja": "略奪履歴を読み込み中…"
+  },
+  "guild.plunderEmpty": {
+    "zh-Hans": "暂无可以掠夺的对手",
+    "ja": "略奪できる相手がいません"
+  },
+  "guild.plunderLoading": {
+    "zh-Hans": "正在寻找可掠夺的对手…",
+    "ja": "略奪相手を検索中…"
+  },
+  "guild.ownGuildRank": {
+    "zh-Hans": "本会排名 %s",
+    "ja": "所属ギルドの順位 %s"
+  },
+  "guild.ownRank": {
+    "zh-Hans": "我的排名 %s",
+    "ja": "自分の順位 %s"
+  },
+  "guild.keepRank": {
+    "zh-Hans": "保持排名可获得",
+    "ja": "順位を維持すると獲得"
+  },
+  "guild.noRankRewards": {
+    "zh-Hans": "无排名奖励",
+    "ja": "順位報酬なし"
+  },
+  "guild.worldBoss": {
+    "zh-Hans": "世界首领",
+    "ja": "ワールドボス"
+  },
+  "guild.guildHeading": {
+    "zh-Hans": "公会名字",
+    "ja": "ギルド名"
+  },
+  "guild.playerHeading": {
+    "zh-Hans": "玩家名字",
+    "ja": "プレイヤー名"
+  },
+  "guild.rankingReading": {
+    "zh-Hans": "正在读取排名…",
+    "ja": "ランキングを読み込み中…"
+  },
+  "guild.rankingNone": {
+    "zh-Hans": "暂无排名",
+    "ja": "ランキングがありません"
+  },
+  "guild.recoverRequest": {
+    "zh-Hans": "恢复请求",
+    "ja": "再試行"
+  },
+  "guild.activitySyncing": {
+    "zh-Hans": "正在同步活动…",
+    "ja": "イベントを同期中…"
+  },
+  "guild.activityPending": {
+    "zh-Hans": "等待活动同步",
+    "ja": "イベントの同期を待機中"
+  },
+  "guild.activityForecast": {
+    "zh-Hans": "活动即将开启",
+    "ja": "間もなく開催"
+  },
+  "guild.activityChallenge": {
+    "zh-Hans": "挑战阶段",
+    "ja": "挑戦段階"
+  },
+  "guild.activityPlunder": {
+    "zh-Hans": "掠夺阶段",
+    "ja": "略奪段階"
+  },
+  "guild.activityEnded": {
+    "zh-Hans": "活动已结束",
+    "ja": "イベント終了"
+  },
+  "guild.bossServerDate": {
+    "zh-Hans": "开服第三天 08:00 开启",
+    "ja": "サーバー開設3日目の08:00に解放"
+  },
+  "guild.activityClosed": {
+    "zh-Hans": "活动尚未开放",
+    "ja": "イベントは未開放です"
+  },
+  "guild.attemptCount": {
+    "zh-Hans": "次数 %s/%s",
+    "ja": "回数 %s/%s"
+  },
+  "guild.bossRule1": {
+    "zh-Hans": "1、开服第三天 08:00 开启世界首领。",
+    "ja": "1. ワールドボスはサーバー開設3日目の08:00に解放されます。"
+  },
+  "guild.bossRule2": {
+    "zh-Hans": "2、08:00–14:00 为挑战阶段，14:00–20:00 为掠夺阶段。每阶段各有 3 次机会，每次间隔 120 秒。仅 %s 级及以上英雄可出战。",
+    "ja": "2. 08:00～14:00は挑戦、14:00～20:00は略奪の時間です。各段階で3回まで、120秒間隔で挑戦できます。出撃できるのはLv.%s以上の英雄のみです。"
+  },
+  "guild.bossRule3": {
+    "zh-Hans": "3、挑战首领按造成的伤害获得积分。掠夺并击败其他公会成员后，可获得对方当前积分的 25%。",
+    "ja": "3. ボスに与えたダメージに応じてポイントを獲得します。他ギルドのメンバーに勝利すると相手の現在ポイントの25%を獲得します。"
+  },
+  "guild.bossRule4": {
+    "zh-Hans": "4、活动结束后通过邮件发放个人和公会排名奖励。未参与挑战或掠夺的成员不获公会排名奖励。",
+    "ja": "4. イベント終了後、個人とギルドの順位報酬をメールで配布します。挑戦・略奪に参加していないメンバーはギルド順位報酬の対象外です。"
+  },
+  "guild.bossRule5": {
+    "zh-Hans": "5、活动期间更换公会会清除已获得的积分和参战记录。",
+    "ja": "5. イベント中にギルドを変更すると、獲得ポイントと参戦記録が削除されます。"
+  },
+  "guild.plunderWindow": {
+    "zh-Hans": "14:00–20:00 为掠夺阶段",
+    "ja": "14:00～20:00は略奪段階です"
+  },
+  "guild.challengeWindow": {
+    "zh-Hans": "08:00–14:00 为挑战阶段",
+    "ja": "08:00～14:00は挑戦段階です"
+  },
+  "guild.bossNoAttempts": {
+    "zh-Hans": "本阶段次数已用完",
+    "ja": "この段階の残り回数はありません"
+  },
+  "guild.bossCooldown": {
+    "zh-Hans": "冷却中，请稍后再试",
+    "ja": "クールタイム中です。しばらくお待ちください"
+  },
+  "guild.bossFormationTitle": {
+    "zh-Hans": "世界首领布阵",
+    "ja": "ワールドボス編成"
+  },
+  "guild.bossSettlement": {
+    "zh-Hans": "本次伤害 %s　获得积分 %s",
+    "ja": "今回のダメージ %s　獲得ポイント %s"
+  },
+  "guild.worldBossTeam": {
+    "zh-Hans": "世界首领阵容",
+    "ja": "ワールドボスの編成"
+  },
+  "guild.damageRank": {
+    "zh-Hans": "伤害排名",
+    "ja": "ダメージ順位"
+  },
+  "guild.rankRewards": {
+    "zh-Hans": "排名奖励",
+    "ja": "順位報酬"
+  },
+  "guild.playerName": {
+    "zh-Hans": "玩家名称",
+    "ja": "プレイヤー名"
+  },
+  "guild.damage": {
+    "zh-Hans": "伤害",
+    "ja": "ダメージ"
+  },
+  "guild.recentReplay": {
+    "zh-Hans": "最近战报",
+    "ja": "直近の戦闘記録"
+  },
+  "guild.cleared": {
+    "zh-Hans": "通关",
+    "ja": "クリア"
+  },
+  "guild.topThreeDamage": {
+    "zh-Hans": "伤害排名前3名",
+    "ja": "ダメージ順位トップ3"
+  },
+  "guild.purchasesLeft": {
+    "zh-Hans": "剩余购买次数:",
+    "ja": "購入可能回数："
+  },
+  "guild.attemptsLeft": {
+    "zh-Hans": "剩余可用次数:",
+    "ja": "残り挑戦回数："
+  },
+  "guild.fightRewards": {
+    "zh-Hans": "战斗\n奖励",
+    "ja": "戦闘\n報酬"
+  },
+  "guild.killRewards": {
+    "zh-Hans": "击杀\n奖励",
+    "ja": "討伐\n報酬"
+  },
+  "guild.killMail": {
+    "zh-Hans": "击杀奖励通过邮件发放",
+    "ja": "討伐報酬はメールで配布します"
+  },
+  "guild.currentBattle": {
+    "zh-Hans": "当前战况",
+    "ja": "現在の戦況"
+  },
+  "guild.battleHistory": {
+    "zh-Hans": "历史战况",
+    "ja": "戦況履歴"
+  },
+  "guild.warTeam": {
+    "zh-Hans": "出战队伍",
+    "ja": "出撃チーム"
+  },
+  "guild.readWarTeam": {
+    "zh-Hans": "正在读取出战阵容",
+    "ja": "出撃編成を読み込み中"
+  },
+  "guild.frontRow": {
+    "zh-Hans": "前\n排",
+    "ja": "前\n列"
+  },
+  "guild.backRow": {
+    "zh-Hans": "后\n排",
+    "ja": "後\n列"
+  },
+  "guild.warChest": {
+    "zh-Hans": "战果宝箱",
+    "ja": "戦果宝箱"
+  },
+  "guild.claimWarToday": {
+    "zh-Hans": "请在公会战当天 24 点前领取奖励",
+    "ja": "ギルド戦当日の24時までに報酬を受け取ってください"
+  },
+  "guild.guildRewards": {
+    "zh-Hans": "公会奖励",
+    "ja": "ギルド報酬"
+  },
+  "guild.playerRewards": {
+    "zh-Hans": "个人奖励",
+    "ja": "個人報酬"
+  },
+  "guild.battleOpponent": {
+    "zh-Hans": "对手",
+    "ja": "対戦相手"
+  },
+  "guild.battleDetails": {
+    "zh-Hans": "详情",
+    "ja": "詳細"
+  },
+  "guild.recentChallenge": {
+    "zh-Hans": "最近挑战",
+    "ja": "直近の挑戦"
+  },
+  "guild.opponentDetails": {
+    "zh-Hans": "对手　　　　　　　　　　　详情",
+    "ja": "対戦相手　　　　　　　　　　　詳細"
+  },
+  "guild.guildRanking": {
+    "zh-Hans": "公会排名",
+    "ja": "ギルド順位"
+  },
+  "guild.personalRanking": {
+    "zh-Hans": "个人排名",
+    "ja": "個人順位"
+  },
+  "guild.placing": {
+    "zh-Hans": "名次",
+    "ja": "順位"
+  },
+  "guild.totalPoints": {
+    "zh-Hans": "总积分",
+    "ja": "合計ポイント"
+  },
+  "battle.idleNotStarted": {
+    "zh-Hans": "挂机领取未开始，请稍后重试",
+    "ja": "放置報酬の受取が開始されていません。しばらくしてから再試行してください"
+  },
+  "battle.idleUnlock": {
+    "zh-Hans": "通关第1关后可领取挂机奖励",
+    "ja": "ステージ1クリア後に放置報酬を受け取れます"
+  },
+  "battle.idleLocked": {
+    "zh-Hans": "挂机领取暂未开放",
+    "ja": "放置報酬の受取はまだ開放されていません"
+  },
+  "battle.idleNotReady": {
+    "zh-Hans": "挂机状态尚未就绪",
+    "ja": "放置状態を同期中です"
+  },
+  "battle.waitSeconds": {
+    "zh-Hans": "请再等待%s秒",
+    "ja": "あと%s秒お待ちください"
+  },
+  "battle.finishCurrent": {
+    "zh-Hans": "请先完成当前操作",
+    "ja": "進行中の操作を先に完了してください"
+  },
+  "battle.quickUnavailable": {
+    "zh-Hans": "暂时无法读取快速战斗次数",
+    "ja": "高速戦闘の残り回数を取得できません"
+  },
+  "battle.quickUnconfirmed": {
+    "zh-Hans": "快速战斗结果待确认，重连后可重试原操作",
+    "ja": "高速戦闘の結果を確認できません。再接続後に同じ操作をお試しください"
+  },
+  "battle.quickFailed": {
+    "zh-Hans": "快速战斗失败",
+    "ja": "高速戦闘に失敗しました"
+  },
+  "battle.clearRewardPending": {
+    "zh-Hans": "通关奖励尚未准备好，请稍后重试",
+    "ja": "クリア報酬を準備中です。しばらくしてから再試行してください"
+  },
+  "battle.clearReward": {
+    "zh-Hans": "通关奖励",
+    "ja": "クリア報酬"
+  },
+  "battle.idleClaimPreparing": {
+    "zh-Hans": "挂机领取正在准备，请稍后重试",
+    "ja": "放置報酬の受取を準備中です。しばらくしてから再試行してください"
+  },
+  "battle.idle": {
+    "zh-Hans": "挂机",
+    "ja": "放置"
+  },
+  "battle.idleStatus": {
+    "zh-Hans": "挂机状态",
+    "ja": "放置状態"
+  },
+  "battle.claimUnconfirmed": {
+    "zh-Hans": "领取结果待同步，恢复连接后请查看%s",
+    "ja": "受取結果を同期中です。再接続後に%sをご確認ください"
+  },
+  "battle.claimFailed": {
+    "zh-Hans": "%s领取失败",
+    "ja": "%sの受取に失敗しました"
+  },
+  "battle.challengeScopePending": {
+    "zh-Hans": "挑战范围尚未同步",
+    "ja": "挑戦可能ステージを同期中です"
+  },
+  "battle.allStagesCleared": {
+    "zh-Hans": "当前开放的%s关已全部通关",
+    "ja": "開放済みの全%sステージをクリアしました"
+  },
+  "battle.settlementAwaitingSync": {
+    "zh-Hans": "结算已返回，等待服务器同步",
+    "ja": "戦闘結果を受信しました。サーバーとの同期をお待ちください"
+  },
+  "battle.settlementUnconfirmed": {
+    "zh-Hans": "战斗结算待确认，可返回主线重试",
+    "ja": "戦闘結果を確認できません。メインに戻って再試行できます"
+  },
+  "battle.settlementConfirmed": {
+    "zh-Hans": "战斗结算已确认",
+    "ja": "戦闘結果を確認しました"
+  },
+  "battle.rewardDisplayRejected": {
+    "zh-Hans": "奖励已结算，显示未交付，请重试显示",
+    "ja": "報酬は確定済みです。報酬の表示を再試行してください"
+  },
+  "battle.processing": {
+    "zh-Hans": "正在处理…",
+    "ja": "処理中…"
+  },
+  "battle.replaySavedWatch": {
+    "zh-Hans": "战报已保存，可观看",
+    "ja": "戦闘記録を保存しました。再生できます"
+  },
+  "battle.replayAwaitingSync": {
+    "zh-Hans": "已收到结算回执，等待服务器同步",
+    "ja": "戦闘結果を受信しました。同期をお待ちください"
+  },
+  "battle.replayRestored": {
+    "zh-Hans": "战报已恢复",
+    "ja": "戦闘記録を復元しました"
+  },
+  "battle.historicalRewards": {
+    "zh-Hans": "历史结算未记录附赠明细，仅展示已保存奖励",
+    "ja": "過去の戦闘記録に追加報酬の明細がないため、保存済みの報酬のみ表示します"
+  },
+  "battle.heroId": {
+    "zh-Hans": "英雄 %s",
+    "ja": "ヒーロー %s"
+  },
+  "battle.historicalAlly": {
+    "zh-Hans": "我方（历史名称未记录）",
+    "ja": "味方（当時の名前は未記録）"
+  },
+  "battle.historicalEnemy": {
+    "zh-Hans": "敌方（历史名称未记录）",
+    "ja": "敵（当時の名前は未記録）"
+  },
+  "battle.historicalStatsPartial": {
+    "zh-Hans": "部分统计未记录（—）",
+    "ja": "一部の戦闘データは未記録（—）"
+  },
+  "battle.historicalPortrait": {
+    "zh-Hans": "历史头像缺失，显示基础头像",
+    "ja": "当時のアイコンがないため、初期アイコンを表示します"
+  },
+  "battle.roundCounter": {
+    "zh-Hans": "第%s/%s回合",
+    "ja": "第%s／%sラウンド"
+  },
+  "battle.round": {
+    "zh-Hans": "第%s回合",
+    "ja": "第%sラウンド"
+  },
+  "battle.replayMainLineup": {
+    "zh-Hans": "主线挑战阵容",
+    "ja": "メインクエストの編成"
+  },
+  "battle.replaySavedLineup": {
+    "zh-Hans": "当前保存阵容·只读",
+    "ja": "保存済み編成（閲覧のみ）"
+  },
+  "battle.replayTestLineup": {
+    "zh-Hans": "独立测试阵容",
+    "ja": "テスト用編成"
+  },
+  "battle.testCharm": {
+    "zh-Hans": "魅惑之拥·随机目标验收",
+    "ja": "魅惑の抱擁・ランダム対象の確認"
+  },
+  "battle.testBleed": {
+    "zh-Hans": "三级流血专项",
+    "ja": "出血Lv.3の確認"
+  },
+  "battle.testNanako": {
+    "zh-Hans": "奈奈子技能验收",
+    "ja": "ナナコのスキル確認"
+  },
+  "battle.testMultiTarget": {
+    "zh-Hans": "独立多目标验收",
+    "ja": "複数対象の確認"
+  },
+  "battle.testFreeze": {
+    "zh-Hans": "独立冰冻验收",
+    "ja": "凍結の確認"
+  },
+  "battle.mainStage": {
+    "zh-Hans": "主线第%s关",
+    "ja": "メイン第%sステージ"
+  },
+  "battle.replayFailed": {
+    "zh-Hans": "战报播放失败，请查看日志",
+    "ja": "戦闘記録を再生できません。ログをご確認ください"
+  },
+  "battle.normalShort": {
+    "zh-Hans": "普攻",
+    "ja": "通常攻撃"
+  },
+  "battle.castSkill": {
+    "zh-Hans": "释放技能",
+    "ja": "スキル発動"
+  },
+  "battle.castBond": {
+    "zh-Hans": "%s 释放羁绊技能",
+    "ja": "%sが絆スキルを発動"
+  },
+  "battle.bondEnergy": {
+    "zh-Hans": "%s 能量 %s/3",
+    "ja": "%sのエネルギー %s/3"
+  },
+  "battle.reserveEnter": {
+    "zh-Hans": "单位%s 助阵登场",
+    "ja": "ユニット%sが援軍として登場"
+  },
+  "battle.unitDamage": {
+    "zh-Hans": "单位%s 伤害%s",
+    "ja": "ユニット%sに%sダメージ"
+  },
+  "battle.unitRevive": {
+    "zh-Hans": "单位%s 复活",
+    "ja": "ユニット%sが復活"
+  },
+  "battle.unitHeal": {
+    "zh-Hans": "单位%s 治疗%s",
+    "ja": "ユニット%sが%s回復"
+  },
+  "battle.poison": {
+    "zh-Hans": "中毒",
+    "ja": "毒"
+  },
+  "battle.bleed": {
+    "zh-Hans": "流血",
+    "ja": "出血"
+  },
+  "battle.freeze": {
+    "zh-Hans": "冰冻",
+    "ja": "凍結"
+  },
+  "battle.stun": {
+    "zh-Hans": "眩晕",
+    "ja": "気絶"
+  },
+  "battle.petrify": {
+    "zh-Hans": "石化",
+    "ja": "石化"
+  },
+  "battle.silence": {
+    "zh-Hans": "沉默",
+    "ja": "沈黙"
+  },
+  "battle.sleep": {
+    "zh-Hans": "深睡",
+    "ja": "深い眠り"
+  },
+  "battle.blockShield": {
+    "zh-Hans": "格挡盾",
+    "ja": "ブロックシールド"
+  },
+  "battle.attackDown": {
+    "zh-Hans": "降攻",
+    "ja": "攻撃力低下"
+  },
+  "battle.armorDown": {
+    "zh-Hans": "降护甲",
+    "ja": "防御力低下"
+  },
+  "battle.statusEffect": {
+    "zh-Hans": "状态",
+    "ja": "状態効果"
+  },
+  "battle.buffRemove": {
+    "zh-Hans": "单位%s %s解除",
+    "ja": "ユニット%sの%sが解除"
+  },
+  "battle.buffApply": {
+    "zh-Hans": "单位%s %s生效",
+    "ja": "ユニット%sに%sが適用"
+  },
+  "battle.testCompletePlayback": {
+    "zh-Hans": " · 播放完整触发过程",
+    "ja": "・発動過程をすべて再生"
+  },
+  "battle.testCastPlayback": {
+    "zh-Hans": " · 从首次施法开始",
+    "ja": "・最初のスキル発動から再生"
+  },
+  "battle.battleReady": {
+    "zh-Hans": "战斗准备完成",
+    "ja": "戦闘準備完了"
+  },
+  "battle.testNoReward": {
+    "zh-Hans": "属性尚未完整；只读试战，不发奖励",
+    "ja": "ステータス未設定の項目があります。確認用の試戦のため報酬はありません"
+  },
+  "battle.testReady": {
+    "zh-Hans": "测试已就绪，请点击开始",
+    "ja": "準備完了。「開始」を押してください"
+  },
+  "battle.defeatPreview": {
+    "zh-Hans": "失败样式验收",
+    "ja": "敗北画面の確認"
+  },
+  "battle.startReplay": {
+    "zh-Hans": "开始",
+    "ja": "開始"
+  },
+  "battle.replayHealth": {
+    "zh-Hans": "战报结束 · 剩余生命 %s",
+    "ja": "戦闘終了・残りHP %s"
+  },
+  "battle.replayAgain": {
+    "zh-Hans": "重播",
+    "ja": "もう一度再生"
+  },
+  "battle.clearCondition": {
+    "zh-Hans": "通关%s关 (%s / %s)",
+    "ja": "ステージ%sをクリア（%s / %s）"
+  },
+  "battle.replaySaved": {
+    "zh-Hans": "战报已保存",
+    "ja": "戦闘記録を保存しました"
+  },
+  "battle.tapToClose": {
+    "zh-Hans": "点击空白处关闭",
+    "ja": "画面の空いている場所をタップして閉じる"
+  },
+  "battle.closeSeconds": {
+    "zh-Hans": "%s 秒后关闭",
+    "ja": "あと%s秒で閉じます"
+  },
+  "battle.defeatCloseSeconds": {
+    "zh-Hans": "失败样式验收 · %s 秒后关闭",
+    "ja": "敗北画面の確認・あと%s秒で閉じます"
+  },
+  "battle.targetMissing": {
+    "zh-Hans": "目标信息暂不可用",
+    "ja": "目標情報を表示できません"
+  },
+  "battle.obtainedCount": {
+    "zh-Hans": "本次获得：%s",
+    "ja": "今回の獲得数：%s"
+  },
+  "battle.historicalAppearance": {
+    "zh-Hans": "历史外观缺失",
+    "ja": "当時の外見は未記録"
+  },
+  "battle.historicalStatsNone": {
+    "zh-Hans": "旧战报未记录统计",
+    "ja": "過去の戦闘記録に統計がありません"
+  },
+  "battle.expMissing": {
+    "zh-Hans": "经验记录缺失",
+    "ja": "経験値は未記録"
+  },
+  "battle.maxLevel": {
+    "zh-Hans": "等级已满",
+    "ja": "最大レベル"
+  },
+  "battle.stage": {
+    "zh-Hans": "关卡%s",
+    "ja": "ステージ%s"
+  },
+  "battle.rewardsPreview": {
+    "zh-Hans": "产物说明（只读）",
+    "ja": "ドロップ情報（閲覧のみ）"
+  },
+  "battle.alreadySettled": {
+    "zh-Hans": "此战报已结算",
+    "ja": "この戦闘は集計済みです"
+  },
+  "battle.obtained": {
+    "zh-Hans": "本次获得",
+    "ja": "今回獲得"
+  },
+  "battle.settlementOpenFailed": {
+    "zh-Hans": "结算界面打开失败，请返回主线重试",
+    "ja": "結果画面を開けません。メインに戻って再試行してください"
+  },
+  "battle.milestoneSync": {
+    "zh-Hans": "进度奖励同步中",
+    "ja": "進捗報酬を同期中"
+  },
+  "battle.milestoneRemaining": {
+    "zh-Hans": "再通关%s关可领取奖励",
+    "ja": "あと%sステージクリアで報酬を受け取れます"
+  },
+  "battle.quickCount": {
+    "zh-Hans": "%s 次",
+    "ja": "%s回"
+  },
+  "battle.quickCountPending": {
+    "zh-Hans": "次数未同步",
+    "ja": "回数を同期中"
+  },
+  "battle.quickRequirement": {
+    "zh-Hans": "角色达到 20 级后开放",
+    "ja": "プレイヤーレベル20で開放"
+  },
+  "battle.quickFree": {
+    "zh-Hans": "本次免费",
+    "ja": "今回は無料"
+  },
+  "battle.quickRemaining": {
+    "zh-Hans": "剩余 %s/%s 次",
+    "ja": "残り%s/%s回"
+  },
+  "battle.pleaseWait": {
+    "zh-Hans": "请稍候",
+    "ja": "お待ちください"
+  },
+  "battle.confirmPrevious": {
+    "zh-Hans": "确认上次结果",
+    "ja": "前回結果を確認"
+  },
+  "battle.refreshCount": {
+    "zh-Hans": "刷新次数",
+    "ja": "残り回数を更新"
+  },
+  "battle.quickExhausted": {
+    "zh-Hans": "今日次数已用完",
+    "ja": "本日の回数上限に達しました"
+  },
+  "battle.quickCost": {
+    "zh-Hans": "%s 钻快速战斗",
+    "ja": "ダイヤ%sで高速戦闘"
+  },
+  "battle.quick": {
+    "zh-Hans": "快速战斗",
+    "ja": "高速戦闘"
+  },
+  "battle.dailyTaskCaption": {
+    "zh-Hans": "日常任务",
+    "ja": "デイリー"
+  },
+  "battle.quickPriceClause": {
+    "zh-Hans": "消耗 %s 钻石，",
+    "ja": "ダイヤを%s消費し、"
+  },
+  "battle.quickPointOverflow": {
+    "zh-Hans": "冒险点已满，超出上限的部分无法领取。",
+    "ja": "冒険ポイントが上限に達しています。上限を超えた分は獲得できません。"
+  },
+  "battle.quickConfirm": {
+    "zh-Hans": "领取 2 小时挂机收益？",
+    "ja": "2時間分の放置報酬を受け取りますか？"
+  },
+  "battle.quickRulesTitle": {
+    "zh-Hans": "快速战斗规则",
+    "ja": "高速戦闘のルール"
+  },
+  "battle.quickRules": {
+    "zh-Hans": "1. 每次快速战斗可获得当前挂机关卡 120 分钟的收益。\n2. 每天首次普通快速战斗免费，后续以按钮显示的钻石费用为准。\n3. 每天北京时间 0 点重置次数。",
+    "ja": "1. 現在のステージの放置報酬を120分分獲得できます。\n2. 毎日最初の通常高速戦闘は無料です。2回目以降はボタン表示分のダイヤを消費します。\n3. 回数は毎日1:00（日本時間）にリセットされます。"
+  },
+  "battle.powerUnavailable": {
+    "zh-Hans": "战力提升建议尚未恢复",
+    "ja": "戦力強化のヒントは現在利用できません"
+  },
+  "battle.dropUnavailable": {
+    "zh-Hans": "产物说明暂不可用",
+    "ja": "ドロップ情報を表示できません"
+  },
+  "battle.settlementRetry": {
+    "zh-Hans": "结算待恢复，请点击确认结算重试",
+    "ja": "結果の確認が必要です。「結果を確認」を押してください"
+  },
+  "battle.clearRewardUnavailable": {
+    "zh-Hans": "通关奖励暂不可用",
+    "ja": "クリア報酬は現在利用できません"
+  },
+  "battle.replayRestoreFailed": {
+    "zh-Hans": "战报恢复失败：%s",
+    "ja": "戦闘記録の復元に失敗しました：%s"
+  },
+  "battle.perMinute": {
+    "zh-Hans": "%s/分",
+    "ja": "%s/分"
+  },
+  "battle.mainPending": {
+    "zh-Hans": "等待主线同步",
+    "ja": "メイン進捗を同期中"
+  },
+  "battle.scopePending": {
+    "zh-Hans": "等待范围同步",
+    "ja": "挑戦範囲を同期中"
+  },
+  "battle.rewardPresentationPending": {
+    "zh-Hans": "奖励已结算，显示未完成，可重试显示",
+    "ja": "報酬は確定済みです。表示を再試行できます"
+  },
+  "battle.settlementPending": {
+    "zh-Hans": "上一场战斗结算待确认，可继续恢复",
+    "ja": "前回の戦闘結果を確認できません。確認を再開できます"
+  },
+  "battle.battlePending": {
+    "zh-Hans": "上次战斗待结算，点击战斗恢复",
+    "ja": "前回の戦闘結果を確認できません。「戦闘」を押して再開してください"
+  },
+  "battle.playing": {
+    "zh-Hans": "战斗中",
+    "ja": "戦闘中"
+  },
+  "battle.busy": {
+    "zh-Hans": "处理中",
+    "ja": "処理中"
+  },
+  "battle.syncPending": {
+    "zh-Hans": "等待同步",
+    "ja": "同期中"
+  },
+  "battle.confirming": {
+    "zh-Hans": "确认中",
+    "ja": "確認中"
+  },
+  "battle.retryDisplay": {
+    "zh-Hans": "重试显示",
+    "ja": "表示を再試行"
+  },
+  "battle.confirmSettlement": {
+    "zh-Hans": "确认结算",
+    "ja": "結果を確認"
+  },
+  "battle.confirmChallenge": {
+    "zh-Hans": "确认挑战",
+    "ja": "挑戦を確認"
+  },
+  "battle.resume": {
+    "zh-Hans": "恢复战斗",
+    "ja": "戦闘を再開"
+  },
+  "battle.cleared": {
+    "zh-Hans": "已通关",
+    "ja": "クリア済み"
+  },
+  "battle.scopeWaiting": {
+    "zh-Hans": "等待范围",
+    "ja": "範囲を同期中"
+  },
+  "battle.fight": {
+    "zh-Hans": "战斗",
+    "ja": "戦闘"
+  },
+  "battle.idleTiming": {
+    "zh-Hans": "等待挂机计时",
+    "ja": "放置時間を同期中"
+  },
+  "battle.idleEncounter": {
+    "zh-Hans": "挂机遇敌",
+    "ja": "放置中の遭遇戦"
+  },
+  "battle.backgroundFailed": {
+    "zh-Hans": "主线背景加载失败，请重新打开战斗界面",
+    "ja": "背景の読み込みに失敗しました。戦闘画面を開き直してください"
+  },
+  "battle.replayLineup": {
+    "zh-Hans": "%s阵容",
+    "ja": "%sの編成"
+  },
+  "battle.selectHeroFirst": {
+    "zh-Hans": "请先选择英雄",
+    "ja": "先にヒーローを選択してください"
+  },
+  "battle.auditChecking": {
+    "zh-Hans": "只读技能演示 · 不修改玩家数据\n正在自动检测已有战报",
+    "ja": "閲覧用スキル再生・プレイヤーデータは変更されません\n既存の戦闘記録を確認中です"
+  },
+  "battle.auditSelectHero": {
+    "zh-Hans": "请选择英雄",
+    "ja": "ヒーローを選択"
+  },
+  "battle.auditSelectionHelp": {
+    "zh-Hans": "选择英雄，再选择技能等级。\n有演示表示已检测到真实出手，不等同于已验收。",
+    "ja": "ヒーローとスキルレベルを選択します。\n「再生あり」は発動記録があることを示し、検証完了を意味しません。"
+  },
+  "battle.auditMatched": {
+    "zh-Hans": "只读技能演示 · 不修改玩家数据\n自动匹配真实出手和当前动作解析，不是验收记录",
+    "ja": "閲覧用スキル再生・プレイヤーデータは変更されません\n実際の発動と動作データを照合します。検証記録ではありません"
+  },
+  "battle.auditUnavailable": {
+    "zh-Hans": "只读技能演示 · 不修改玩家数据\n目录未就绪，点击播放按钮重新检测",
+    "ja": "閲覧用スキル再生・プレイヤーデータは変更されません\n一覧が未準備です。「再生」を押して再確認してください"
+  },
+  "battle.auditChooseLevel": {
+    "zh-Hans": "请选择技能等级；计数为匹配真实出手的条目，不是已验收数量。",
+    "ja": "スキルレベルを選択してください。件数は発動記録に一致した項目数で、検証済みの件数ではありません。"
+  },
+  "battle.auditSelectBoth": {
+    "zh-Hans": "请先选择英雄和技能等级",
+    "ja": "先にヒーローとスキルレベルを選択してください"
+  },
+  "battle.auditOpenFailed": {
+    "zh-Hans": "演示打开失败：%s",
+    "ja": "再生画面を開けませんでした：%s"
+  },
+  "battle.speedRequirement": {
+    "zh-Hans": "第二档需羁绊 VIP 1，第三档需羁绊 VIP 5；羁绊状态尚未接入，当前保留默认档",
+    "ja": "2段階目は絆VIP1、3段階目は絆VIP5で開放されます。現在は既定の速度のみ利用できます"
+  },
+  "battle.unavailable": {
+    "zh-Hans": "暂未开放",
+    "ja": "未開放"
+  },
+  "battle.claimed": {
+    "zh-Hans": "已领取",
+    "ja": "受取済み"
+  },
+  "battle.claim": {
+    "zh-Hans": "领取",
+    "ja": "受取"
+  },
+  "battle.go": {
+    "zh-Hans": "前往",
+    "ja": "移動"
+  },
+  "battle.milestonePending": {
+    "zh-Hans": "权威里程碑进度尚未同步",
+    "ja": "進捗報酬の達成状況を同期中です"
+  },
+  "battle.normalAttack": {
+    "zh-Hans": "普通攻击",
+    "ja": "通常攻撃"
+  },
+  "battle.auditHasDemo": {
+    "zh-Hans": "有演示",
+    "ja": "再生あり"
+  },
+  "battle.auditNeedsScene": {
+    "zh-Hans": "需触发场景",
+    "ja": "発動条件あり"
+  },
+  "battle.auditNoDemo": {
+    "zh-Hans": "暂无演示",
+    "ja": "再生記録なし"
+  },
+  "battle.auditRecorded": {
+    "zh-Hans": "真实战报已记录本英雄此等级出手，当前动作解析通过；不等同于完整验收。",
+    "ja": "このレベルでの発動記録があり、動作データを解析できました。検証完了を意味しません。"
+  },
+  "battle.auditPassive": {
+    "zh-Hans": "被动需要真实触发场景；没有出手记录时不伪造施法演示，也不推断规则未实现。",
+    "ja": "パッシブには発動条件があります。発動記録がない場合は再生せず、効果の実装状況も判定しません。"
+  },
+  "battle.auditNotRecorded": {
+    "zh-Hans": "当前测试战报没有此英雄、技能和等级的可播放出手记录；不代表底层尚未实现。",
+    "ja": "現在の戦闘記録に、このヒーロー・スキル・レベルの発動記録がありません。未実装を意味しません。"
+  },
+  "battle.detailTitle": {
+    "zh-Hans": "战 报",
+    "ja": "戦況報告"
+  },
+  "battle.damageColon": {
+    "zh-Hans": "伤害:",
+    "ja": "ダメージ:"
+  },
+  "battle.takenColon": {
+    "zh-Hans": "承受伤害:",
+    "ja": "被ダメージ:"
+  },
+  "battle.healingColon": {
+    "zh-Hans": "治疗:",
+    "ja": "治療:"
+  },
+  "battle.confirm": {
+    "zh-Hans": "确定",
+    "ja": "確認"
+  },
+  "battle.exitTest": {
+    "zh-Hans": "退出测试",
+    "ja": "テストを終了"
+  },
+  "battle.readOnly": {
+    "zh-Hans": "独立战报演示\n奖励未接入，本次不发放资产",
+    "ja": "戦闘記録の確認\n確認用の戦闘では報酬は獲得できません"
+  },
+  "battle.defeatMessage": {
+    "zh-Hans": "失败，不要气馁！\n可以通过以下方式提升实力",
+    "ja": "あきらめずに再挑戦！\n以下の方法で戦力を強化できます"
+  },
+  "battle.guideSummon": {
+    "zh-Hans": "英雄召唤",
+    "ja": "ヒーロー召喚"
+  },
+  "battle.guideTrain": {
+    "zh-Hans": "英雄养成",
+    "ja": "ヒーロー育成"
+  },
+  "battle.guideForge": {
+    "zh-Hans": "打造装备",
+    "ja": "装備製作"
+  },
+  "battle.guideBond": {
+    "zh-Hans": "英雄羁绊",
+    "ja": "ヒーローの絆"
+  },
+  "battle.guideReadOnly": {
+    "zh-Hans": "只读展示 · 养成与装备操作未开放",
+    "ja": "閲覧のみ・育成や装備の操作はできません"
+  },
+  "battle.topDamage": {
+    "zh-Hans": "最高伤害",
+    "ja": "最大ダメージ"
+  },
+  "battle.rewardInfo": {
+    "zh-Hans": "奖励信息",
+    "ja": "報酬詳細"
+  },
+  "battle.firstClearReward": {
+    "zh-Hans": "首通奖励",
+    "ja": "初回クリア報酬"
+  },
+  "battle.idleReward": {
+    "zh-Hans": "挂机奖励",
+    "ja": "放置報酬"
+  },
+  "battle.quickDailyQuota": {
+    "zh-Hans": "每日可用",
+    "ja": "1日の上限"
+  },
+  "battle.stageDrops": {
+    "zh-Hans": "关卡掉落",
+    "ja": "ステージドロップ"
+  },
+  "battle.powerImprove": {
+    "zh-Hans": "战力提升",
+    "ja": "戦力強化"
+  },
+  "battle.heroExpTitle": {
+    "zh-Hans": "英雄经验：",
+    "ja": "ヒーローEXP："
+  },
+  "battle.roleExpTitle": {
+    "zh-Hans": "角色经验：",
+    "ja": "プレイヤーEXP："
+  },
+  "battle.goldTitle": {
+    "zh-Hans": "金币：",
+    "ja": "コイン："
+  },
+  "battle.auditTitle": {
+    "zh-Hans": "英雄技能验收",
+    "ja": "ヒーロースキルの確認"
+  },
+  "battle.auditAllHeroes": {
+    "zh-Hans": "全部英雄",
+    "ja": "すべてのヒーロー"
+  },
+  "battle.auditSkillLevel": {
+    "zh-Hans": "技能等级",
+    "ja": "スキルレベル"
+  },
+  "battle.auditPlay": {
+    "zh-Hans": "播放关联演示",
+    "ja": "発動記録を再生"
+  },
+  "battle.auditSelect": {
+    "zh-Hans": "请选择 ▼",
+    "ja": "選択してください ▼"
+  },
+  "battle.auditOption": {
+    "zh-Hans": "选项",
+    "ja": "項目"
+  },
+  "battle.auditInitial": {
+    "zh-Hans": "选择技能查看进度与说明",
+    "ja": "スキルを選択して詳細を表示"
+  },
+  "battle.rewardDivider": {
+    "zh-Hans": "获得物品",
+    "ja": "獲得アイテム"
+  },
+  "battle.quickDuration": {
+    "zh-Hans": "领取2小时挂机收益",
+    "ja": "2時間分の放置報酬"
+  },
+  "battle.betterIncome": {
+    "zh-Hans": "挂机收益提升",
+    "ja": "放置報酬アップ"
+  },
+  "battle.milestoneClaim": {
+    "zh-Hans": "领取奖励",
+    "ja": "報酬を受け取る"
+  },
+  "arena.title": {
+    "zh-Hans": "竞技场",
+    "ja": "競技場"
+  },
+  "arena.champions": {
+    "zh-Hans": "冠军赛",
+    "ja": "チャンピオン戦"
+  },
+  "arena.championsClosed": {
+    "zh-Hans": "冠军赛暂未开放",
+    "ja": "チャンピオン戦はまだ開放されていません。"
+  },
+  "arena.history": {
+    "zh-Hans": "挑战记录",
+    "ja": "対戦履歴"
+  },
+  "arena.ranking": {
+    "zh-Hans": "排名",
+    "ja": "ランキング"
+  },
+  "arena.dailyReward": {
+    "zh-Hans": "每日奖励",
+    "ja": "デイリー報酬"
+  },
+  "arena.seasonReward": {
+    "zh-Hans": "排名奖励",
+    "ja": "順位報酬"
+  },
+  "arena.myRank": {
+    "zh-Hans": "我的排名",
+    "ja": "自分の順位"
+  },
+  "arena.rank": {
+    "zh-Hans": "排名 [1]",
+    "ja": "順位 [1]"
+  },
+  "arena.points": {
+    "zh-Hans": "积分 [1]",
+    "ja": "ポイント [1]"
+  },
+  "arena.arenaPoints": {
+    "zh-Hans": "竞技积分 [1]",
+    "ja": "競技場PT [1]"
+  },
+  "arena.power": {
+    "zh-Hans": "战力 [1]",
+    "ja": "戦力 [1]"
+  },
+  "arena.defenseFormation": {
+    "zh-Hans": "防守布阵",
+    "ja": "防衛編成"
+  },
+  "arena.refreshOpponents": {
+    "zh-Hans": "刷新对手",
+    "ja": "相手更新"
+  },
+  "arena.skipBattle": {
+    "zh-Hans": "跳过战斗",
+    "ja": "バトルをスキップ"
+  },
+  "arena.weeklyChest": {
+    "zh-Hans": "每周宝箱",
+    "ja": "週間宝箱"
+  },
+  "arena.noOpponent": {
+    "zh-Hans": "暂无可挑战对手",
+    "ja": "挑戦できる相手はいません。"
+  },
+  "arena.loading": {
+    "zh-Hans": "正在读取竞技场",
+    "ja": "競技場データを読み込み中"
+  },
+  "arena.challengeCount": {
+    "zh-Hans": "已挑战 [1] 次",
+    "ja": "挑戦済み [1] 回"
+  },
+  "arena.weeklyChallengeCount": {
+    "zh-Hans": "本周挑战 [1]/[2] 次",
+    "ja": "今週の挑戦 [1]/[2] 回"
+  },
+  "arena.challengeTime": {
+    "zh-Hans": "结束前 [1]",
+    "ja": "挑戦終了まで [1]"
+  },
+  "arena.settlementTime": {
+    "zh-Hans": "下次结算 [1]",
+    "ja": "次回集計まで [1]"
+  },
+  "arena.shopRefreshTime": {
+    "zh-Hans": "周刷新 [1]",
+    "ja": "週間更新まで [1]"
+  },
+  "arena.shop": {
+    "zh-Hans": "竞技商店",
+    "ja": "競技場ショップ"
+  },
+  "arena.shopEntry": {
+    "zh-Hans": "商店",
+    "ja": "ショップ"
+  },
+  "arena.shopLimit": {
+    "zh-Hans": "每周限购 [1]/[2]",
+    "ja": "週間交換上限 [1]/[2]"
+  },
+  "arena.shopNoLimit": {
+    "zh-Hans": "不限购",
+    "ja": "交換制限なし"
+  },
+  "arena.shopUnavailable": {
+    "zh-Hans": "竞技币不足或已达到限购",
+    "ja": "競技場コインが不足しているか、交換上限に達しています。"
+  },
+  "arena.shopOpenFailed": {
+    "zh-Hans": "竞技商店操作窗口打开失败",
+    "ja": "競技場ショップのウィンドウを開けませんでした。"
+  },
+  "arena.openFailed": {
+    "zh-Hans": "[1]打开失败",
+    "ja": "[1]を開けませんでした。"
+  },
+  "arena.historyReport": {
+    "zh-Hans": "历史战报 · 积分 [1]",
+    "ja": "対戦履歴・ポイント [1]"
+  },
+  "arena.battleResult": {
+    "zh-Hans": "竞技场积分 [1]",
+    "ja": "競技場PT [1]"
+  },
+  "arena.requestFailed": {
+    "zh-Hans": "竞技场请求失败",
+    "ja": "競技場の通信に失敗しました。"
+  },
+  "arena.waitSeason": {
+    "zh-Hans": "等待竞技场赛季同步",
+    "ja": "競技場シーズン情報を同期中"
+  },
+  "arena.skipRequirement": {
+    "zh-Hans": "本赛季挑战 [1] 次后可跳过战斗",
+    "ja": "今シーズンに [1] 回挑戦すると、バトルをスキップできます。"
+  },
+  "arena.defense": {
+    "zh-Hans": "防守",
+    "ja": "防衛"
+  },
+  "arena.victory": {
+    "zh-Hans": "胜利",
+    "ja": "勝利"
+  },
+  "arena.defeat": {
+    "zh-Hans": "失败",
+    "ja": "敗北"
+  },
+  "arena.replay": {
+    "zh-Hans": "战报",
+    "ja": "対戦記録"
+  },
+  "arena.freeChallenge": {
+    "zh-Hans": "免费挑战",
+    "ja": "無料挑戦"
+  },
+  "arena.recordOutcome": {
+    "zh-Hans": "[1][2]  [3]",
+    "ja": "[1]・[2]  [3]"
+  },
+  "arena.preserveRankClaim": {
+    "zh-Hans": "保持排名即可领取",
+    "ja": "順位を維持すると受け取れます"
+  },
+  "arena.preserveRankReward": {
+    "zh-Hans": "保持排名即可获得",
+    "ja": "順位を維持すると獲得できます"
+  },
+  "arena.soldOut": {
+    "zh-Hans": "已售罄",
+    "ja": "交換上限"
+  },
+  "dungeon.gold": {
+    "zh-Hans": "金币副本",
+    "ja": "ゴールドダンジョン"
+  },
+  "dungeon.experience": {
+    "zh-Hans": "经验副本",
+    "ja": "経験値ダンジョン"
+  },
+  "dungeon.hero": {
+    "zh-Hans": "英雄副本",
+    "ja": "英雄ダンジョン"
+  },
+  "dungeon.fetter": {
+    "zh-Hans": "羁绊副本",
+    "ja": "絆ダンジョン"
+  },
+  "dungeon.spirit": {
+    "zh-Hans": "符文副本",
+    "ja": "ルーンダンジョン"
+  },
+  "dungeon.levelGate": {
+    "zh-Hans": "角色达到 [1] 级开启[2]",
+    "ja": "プレイヤーLv.[1]で[2]が開放されます。"
+  },
+  "dungeon.syncing": {
+    "zh-Hans": "同步中",
+    "ja": "同期中"
+  },
+  "dungeon.retry": {
+    "zh-Hans": "重试",
+    "ja": "再試行"
+  },
+  "dungeon.pendingAttempts": {
+    "zh-Hans": "次数待同步",
+    "ja": "残り回数を同期中"
+  },
+  "dungeon.remainingAttempts": {
+    "zh-Hans": "今日剩余次数：[1]",
+    "ja": "本日の残り回数：[1]"
+  },
+  "dungeon.stageTitle": {
+    "zh-Hans": "[1]第[2]关",
+    "ja": "[1] 第[2]ステージ"
+  },
+  "dungeon.confirmResult": {
+    "zh-Hans": "确认结果",
+    "ja": "結果を確認"
+  },
+  "dungeon.locked": {
+    "zh-Hans": "未解锁",
+    "ja": "未開放"
+  },
+  "dungeon.levelRequired": {
+    "zh-Hans": "角色等级达到 [1]",
+    "ja": "プレイヤーLv.[1]で開放"
+  },
+  "dungeon.previousStage": {
+    "zh-Hans": "请先通关第[1]关",
+    "ja": "第[1]ステージをクリアしてください。"
+  },
+  "dungeon.notOpen": {
+    "zh-Hans": "[1]尚未解锁",
+    "ja": "[1]はまだ開放されていません。"
+  },
+  "dungeon.exhausted": {
+    "zh-Hans": "今日次数已用完",
+    "ja": "本日の挑戦回数を使い切りました。"
+  },
+  "dungeon.powerRequired": {
+    "zh-Hans": "历史最高战力需大于 [1]",
+    "ja": "最高戦力が [1] を超える必要があります。"
+  },
+  "dungeon.formationRequired": {
+    "zh-Hans": "请先保存出战阵容",
+    "ja": "出撃編成を保存してください。"
+  },
+  "dungeon.rulesUnavailable": {
+    "zh-Hans": "副本说明暂不可用",
+    "ja": "ダンジョンのルールを表示できません。"
+  },
+  "dungeon.formation": {
+    "zh-Hans": "[1]阵容",
+    "ja": "[1] 編成"
+  },
+  "dungeon.gained": {
+    "zh-Hans": "本次获得",
+    "ja": "今回の獲得報酬"
+  },
+  "dungeon.rewardItem": {
+    "zh-Hans": "副本产物",
+    "ja": "ダンジョン報酬"
+  },
+  "dungeon.requestFailed": {
+    "zh-Hans": "副本请求失败",
+    "ja": "ダンジョンの通信に失敗しました。"
   }
 }

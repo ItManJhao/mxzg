@@ -2,6 +2,8 @@
  * 只读战斗统计弹层：由结算战报按钮打开，复用旧BattleDetail布局和双方横向SuperScroll。
  * 持有该场冻结展示参数，不联网、不重算战斗、不发奖；独立于结算倒计时，关闭时释放本页监听。
  */
+import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { BattleReplayUnitData } from "../data/BattleUtilityData";
 import type { BattleDetailArgs } from "../data/BattleViewData";
 import { _decorator, Button, Label, Node } from "cc";
@@ -35,10 +37,8 @@ export class BattleDetailLayer extends BaseView<BattleDetailArgs> {
     @property(SuperScroll) attackerList: SuperScroll | null = null;
     /** 守方名册横向列表，模板重复也独立成格。 */
     @property(SuperScroll) defenderList: SuperScroll | null = null;
-    /** 攻方胜利标识，只读取本场胜负。 */
-    @property(Node) attackerWin: Node | null = null;
-    /** 守方胜利标识。 */
-    @property(Node) defenderWin: Node | null = null;
+    /** 按本场冻结回执切换攻守方胜利标识。 */
+    @property(UIStateSwitch) resultSwitch: UIStateSwitch | null = null;
     /** 旧统计字段缺失时的明确提示。 */
     @property(Label) missingNotice: Label | null = null;
     /** 本场攻方名称；由Prefab保存位置和长名称收缩方式。 */
@@ -51,18 +51,11 @@ export class BattleDetailLayer extends BaseView<BattleDetailArgs> {
     /** 实例首次打开时绑定静态按钮与视口；重复打开同一弹层不叠加监听，销毁子按钮时安全退订。 */
     public onBind(): void {
         if (!this.panel || !this.closeButton || !this.attackerList
-            || !this.defenderList || !this.attackerWin || !this.defenderWin || !this.missingNotice
+            || !this.defenderList || !this.resultSwitch || !this.missingNotice
             || !this.attackerName || !this.defenderName) {
             throw new Error("战斗统计预制体绑定缺失");
         }
-        const closeNode = this.closeButton.node;
-        const close = () => this.close();
-        closeNode.on(Button.EventType.CLICK, close);
-        this.ownListener(() => {
-            if (closeNode.isValid) {
-                closeNode.off(Button.EventType.CLICK, close);
-            }
-        });
+        this.onClick(this.closeButton, () => this.close());
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fitViewport()));
     }
 
@@ -74,15 +67,14 @@ export class BattleDetailLayer extends BaseView<BattleDetailArgs> {
         }
         this.beginOpen();
         this.released = false;
-        this.attackerWin!.active = args.won;
-        this.defenderWin!.active = !args.won;
-        this.attackerName!.string = args.names?.attacker ?? "我方（历史名称未记录）";
-        this.defenderName!.string = args.names?.defender ?? "敌方（历史名称未记录）";
+        this.resultSwitch!.setState(args.won ? "attacker" : "defender");
+        this.attackerName!.string = args.names?.attacker ?? GlobalI18n.instance.t("battle.historicalAlly");
+        this.defenderName!.string = args.names?.defender ?? GlobalI18n.instance.t("battle.historicalEnemy");
         const missing = args.units.some(unit => unit.totalDamage == null || unit.totalTakenDamage == null || unit.totalRecovery == null);
         const missingPortrait = args.units.some(unit => BattleStatisticsUtils.portrait(unit) === null);
         this.missingNotice!.string = [
-            missing ? "部分统计未记录（—）" : "",
-            missingPortrait ? "历史头像缺失，显示基础头像" : "",
+            missing ? GlobalI18n.instance.t("battle.historicalStatsPartial") : "",
+            missingPortrait ? GlobalI18n.instance.t("battle.historicalPortrait") : "",
         ].filter(Boolean).join("；");
         this.fitViewport();
         try {

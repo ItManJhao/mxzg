@@ -9,7 +9,8 @@ import type {
     BattleVfxRole,
     IBattlePrefabShell,
 } from "../data/BattleViewData";
-import { Node, Sprite, UITransform, Widget } from "cc";
+import { Button, Node, Sprite, UITransform, Widget } from "cc";
+import { UIButton } from "../../../kernel/framework/ui/UIButton";
 import { PrefabLoader } from "../../../kernel/framework/assets/PrefabLoader";
 import { GlobalUiUtils } from "../../../kernel/framework/ui/GlobalUiUtils";
 import { BATTLE_PREFAB_PATH, BattlePrefabLayoutUtils, HP_FILL_HEIGHT } from "./BattlePrefabLayoutUtils";
@@ -75,6 +76,12 @@ export class BattlePageUtils {
         const vfxSkill = PrefabLoader.requireNode(root, BattlePrefabLayoutUtils.battleVfxPath("skill"));
         const vfxHit = PrefabLoader.requireNode(root, BattlePrefabLayoutUtils.battleVfxPath("hit"));
         const vfxScreen = PrefabLoader.requireNode(root, BattlePrefabLayoutUtils.battleVfxPath("screen"));
+        const bindClick = (node: Node, fn: () => void): void => {
+            if (!node.getComponent(Button)) {
+                throw new Error(node.name + " 缺少 Button");
+            }
+            root.once(Node.EventType.NODE_DESTROYED, UIButton.bind(node, fn));
+        };
         const vfxOf = (role: BattleVfxRole): Node => (role === "skill" ? vfxSkill : role === "hit" ? vfxHit : vfxScreen);
         return {
             root,
@@ -134,15 +141,15 @@ export class BattlePageUtils {
             },
             /** 为预制体跳过按钮绑定当前回放操作，随页面节点销毁清理。 */
             bindSkip(fn: () => void): void {
-                PrefabLoader.bindClick(skip, fn);
+                bindClick(skip, fn);
             },
             /** 为撤退按钮绑定当前回放操作，不在显示工具内结算资产。 */
             bindRetreat(fn: () => void): void {
-                PrefabLoader.bindClick(retreat, fn);
+                bindClick(retreat, fn);
             },
             /** 为关闭按钮绑定页面提供的结束操作，保持原有返回流程。 */
             bindClose(fn: () => void): void {
-                PrefabLoader.bindClick(close, fn);
+                bindClick(close, fn);
             },
             present: BattlePresentViewUtils.bindBattlePresent(root),
         };

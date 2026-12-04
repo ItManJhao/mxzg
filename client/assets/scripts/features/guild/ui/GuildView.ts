@@ -1,4 +1,7 @@
 /** 公会根页。未入会时管理推荐、创建与查找页签，入会后展示公会大厅和独立弹窗入口。 */
+import { UITabGroup } from "../../../kernel/framework/ui/UITabGroup";
+import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { GuildState, GuildSummary } from "../data/GuildModelData";
 import type { GuildCellRow, GuildViewArgs } from "../data/GuildViewData";
 import { _decorator, AudioSource, Button, Color, instantiate, Label, Node, Prefab, ScrollView, Sprite, UITransform } from "cc";
@@ -58,7 +61,8 @@ export class GuildView extends BaseView<GuildViewArgs> {
     /** 按推荐、创建、查找的顺序保存三个页签按钮。 */
     @property([Button]) private _tabButtons: Button[] = [];
     /** 随当前页签显隐的高亮底图。 */
-    @property([Node]) private _tabHighlights: Node[] = [];
+    @property(UITabGroup) private _tabGroup: UITabGroup | null = null;
+    @property(UIStateSwitch) private _pageStates: UIStateSwitch | null = null;
     /** 推荐内容区，包含独立列表和刷新按钮。 */
     @property(Node) private _recommend: Node | null = null;
     /** 创建表单的预制体与内嵌挂点，首次打开时实例化。 */
@@ -135,16 +139,14 @@ export class GuildView extends BaseView<GuildViewArgs> {
             || !this._guildLevel || !this._experience || !this._editNotice
             || !this._shop || !this._donation || !this._ranking || !this._technology || !this._dungeon || !this._worldBoss || !this._war
             || !this._donationDotAnchor
-            || this._tabButtons.length !== 3 || this._tabHighlights.length !== 3) {
+            || !this._tabGroup || !this._pageStates || this._tabButtons.length !== 3) {
             throw new Error("公会资料或页面挂点缺失");
         }
 
         const create = instantiate(this._createPanel);
         create.getComponent(GuildCreateView)!.configure(this, args.account);
         this._createHost.addChild(create);
-        this._tabButtons.forEach((button, index) => {
-            this.onClick(button, () => this.selectTab((["recommend", "create", "search"] as const)[index]!));
-        });
+        this.ownListener(this._tabGroup.onChange(key => this.selectTab(key as DirectoryTab)));
         this.onClick(this._search!, () => this.search());
         this.onClick(this._editQuery, () => this.editQuery());
         this.onClick(this._refresh!, () => this.showRecommended());
@@ -248,7 +250,7 @@ export class GuildView extends BaseView<GuildViewArgs> {
         }
         const query = this.queryDraft;
         if (!query) {
-            GlobalUI.instance.toast("请输入公会名称");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("guild.inputName"));
             return;
         }
         this.submittedQuery = query;
@@ -350,7 +352,7 @@ export class GuildView extends BaseView<GuildViewArgs> {
             return;
         }
         if (!GuildModel.canApprove(state, this.args?.account.snapshot.role?.id)) {
-            GlobalUI.instance.toast("只有会长可以编辑公告");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("guild.leaderCanEdit"));
             return;
         }
         void GlobalUI.instance.openChild(this, TextInputView, {
@@ -376,11 +378,7 @@ export class GuildView extends BaseView<GuildViewArgs> {
         if ((guild && this._tabs!.active) || (state && !guild && this._hall!.active)) {
             GlobalUI.instance.closeChildren(this);
         }
-        this._tabs!.active = !guild;
-        this._hall!.active = !!guild;
-        this._recommend!.active = !guild && this.tab === "recommend";
-        this._createHost!.active = !guild && this.tab === "create";
-        this._searchPanel!.active = !guild && this.tab === "search";
+        this._pageStates!.setState(guild ? "hall" : this.tab);
         if (guild) {
             this.tab = "recommend";
             this.submittedQuery = null;
@@ -395,11 +393,11 @@ export class GuildView extends BaseView<GuildViewArgs> {
     private renderHall(guild: GuildSummary, state: GuildState): void {
         const leader = state.members.find(member => member.leader);
         this._guildName!.string = guild.name;
-        this._leader!.string = leader ? "会长  " + leader.nickname : "";
-        this._guildLevel!.string = guild.level === undefined ? "" : `等级：Lv${guild.level}`;
+        this._leader!.string = leader ? GlobalI18n.instance.t("guild.leaderName", leader.nickname) : "";
+        this._guildLevel!.string = guild.level === undefined ? "" : GlobalI18n.instance.t("guild.levelHall", guild.level);
         this._experience!.string = guild.experience === undefined || guild.nextLevelExperience === undefined
             ? "" : `EXP：${guild.experience}/${guild.nextLevelExperience}`;
-        this._memberCount!.string = `成员  ${guild.memberCount}/${guild.capacity}`;
+        this._memberCount!.string = GlobalI18n.instance.t("guild.memberCount", guild.memberCount, guild.capacity);
         const badge = guild.badgeId ?? 0;
         if (badge !== this.shownBadge) {
             this.shownBadge = badge;
@@ -422,7 +420,7 @@ export class GuildView extends BaseView<GuildViewArgs> {
     private renderDirectory(state: GuildState | null): void {
         const busy = GuildController.instance.busy;
         const tabIndex = this.tab === "recommend" ? 0 : this.tab === "create" ? 1 : 2;
-        this._tabHighlights.forEach((node, index) => { node.active = index === tabIndex; });
+        this._tabGroup!.select(this.tab, false);
         this._tabButtons.forEach((button, index) => { button.interactable = !busy && index !== tabIndex; });
         const searching = this.tab === "search";
         const directory = this.tab !== "create";
@@ -433,8 +431,8 @@ export class GuildView extends BaseView<GuildViewArgs> {
         if (remaining > 0) {
             this.scheduleOnce(this.render, remaining);
         }
-        const status = busy ? "正在读取公会" : remaining > 0 ? "退会冷却中"
-            : queried && !state?.guilds.length ? "暂无公会" : "";
+        const status = busy ? GlobalI18n.instance.t("guild.directoryLoading") : remaining > 0 ? GlobalI18n.instance.t("guild.leaveCooldown")
+            : queried && !state?.guilds.length ? GlobalI18n.instance.t("guild.directoryEmpty") : "";
         this._status!.node.active = directory && !!status;
         this._status!.string = status;
         this._refresh!.interactable = !busy;
@@ -461,10 +459,10 @@ export class GuildView extends BaseView<GuildViewArgs> {
         const full = guild.memberCount >= guild.capacity;
         return {
             title: guild.name,
-            detail: `成员  ${guild.memberCount}/${guild.capacity}`,
-            levelText: guild.level === undefined ? "" : `等级  ${guild.level}`,
+            detail: GlobalI18n.instance.t("guild.memberCount", guild.memberCount, guild.capacity),
+            levelText: guild.level === undefined ? "" : GlobalI18n.instance.t("guild.directoryLevel", guild.level),
             badgeId: guild.badgeId ?? 0,
-            actionText: applied ? "待审批" : full ? "已满" : "加入",
+            actionText: applied ? GlobalI18n.instance.t("guild.awaitApproval") : full ? GlobalI18n.instance.t("guild.full") : GlobalI18n.instance.t("guild.join"),
             action: applied || full || disabled ? undefined : () => this.joinGuild(guild.id),
         };
     }
@@ -474,7 +472,7 @@ export class GuildView extends BaseView<GuildViewArgs> {
         const rejoinAt = GuildModel.instance.snapshot?.rejoinAtSeconds ?? 0;
         const now = GlobalClock.instance.nowSeconds();
         if (rejoinAt > 0 && now !== null && rejoinAt >= now) {
-            GlobalUI.instance.toast(`离开公会后还需等待 ${Math.ceil((rejoinAt - now + 1) / 60)} 分钟`);
+            GlobalUI.instance.toast(GlobalI18n.instance.t("guild.rejoinWait", Math.ceil((rejoinAt - now + 1) / 60)));
             return;
         }
         GuildController.instance.change({ action: "APPLY", guildId });

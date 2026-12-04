@@ -2,13 +2,15 @@
  * 主线快速战斗窗口，显示服务器报价及当前关卡的参考产物。
  * 用户确认后由主线控制器领取。奖励、钻石及契约进度随服务端事务更新。
  */
+import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { _decorator, Button, Label, Node, UITransform } from "cc";
 import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
 import { GlobalConfig } from "../../../game/config/GlobalConfig";
 import { GlobalClock } from "../../../kernel/core/GlobalClock";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { RedDotBinding } from "../../../kernel/framework/ui/RedDotBinding";
-import { SuperContent } from "../../../kernel/framework/ui/SuperContent";
+import { RewardStrip } from "../../common/ui/RewardStrip";
 import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
@@ -40,6 +42,8 @@ export class MainChapterQuickBattleView extends BaseView {
     @property(UITransform) panel: UITransform | null = null;
     /** 关卡掉落的四列竖向列表，布局、遮罩和复用格在预制体中维护。 */
     @property(SuperScroll) rewards: SuperScroll = null!;
+    /** 复用虚拟列表与奖励选择生命周期。 */
+    @property(RewardStrip) private rewardStrip: RewardStrip = null!;
     /** 关闭窗口。 */
     @property(Button) closeButton: Button = null!;
     /** 打开快速战斗的玩法说明。 */
@@ -65,13 +69,6 @@ export class MainChapterQuickBattleView extends BaseView {
             throw new Error("MainChapterQuickBattleView.prefab 缺少面板绑定");
         }
         this.rewards.validateBindings();
-        const rewardList = this.rewards.list.node;
-        rewardList.on(SuperContent.SELECT_ITEM, this.showItem, this);
-        this.ownListener(() => {
-            if (rewardList.isValid) {
-                rewardList.off(SuperContent.SELECT_ITEM, this.showItem, this);
-            }
-        });
         this.freeReminder = RedDotBinding.atAnchor(this.freeReminderAnchor);
         this.onClick(this.closeButton, () => this.close());
         this.onClick(this.infoButton, () => this.showRules());
@@ -90,23 +87,28 @@ export class MainChapterQuickBattleView extends BaseView {
         if (this.rewardStage !== stage) {
             const table = ProjectConfigStore.instance.getFileByPath("config/chapterreward");
             const items = ChapterRewardInfoUtils.idleItemsForStage(table, stage);
-            this.rewards.list.setData(items, (node, itemId) => this.paintReward(node, itemId));
+            this.rewardStrip.configure(items.map(itemId => ({ itemId, quantity: 0 })),
+                item => this.showItem(item.itemId), (node, item) => {
+                    if (item) {
+                        this.paintReward(node, item.itemId);
+                    }
+                });
             this.rewards.toStart();
             this.rewardStage = stage;
         }
         const quote = model.quickBattle;
         const remaining = quote ? quote.maxCount - quote.usedCount : 0;
         const free = !!quote?.unlocked && remaining > 0 && quote.costDiamonds === 0;
-        this.bannerQuota.string = quote?.unlocked ? String(quote.maxCount) + " 次" : "—";
-        this.countLabel.string = !quote ? "次数未同步"
-            : !quote.unlocked ? "角色达到 20 级后开放"
-            : free && !model.quickBattleRequest ? "本次免费"
-            : "剩余 " + remaining + "/" + quote.maxCount + " 次";
-        this.battleLabel.string = model.quickBattleBusy ? "请稍候"
-            : model.quickBattleRequest ? "确认上次结果"
-            : !quote ? "刷新次数"
-            : remaining === 0 && quote.unlocked ? "今日次数已用完"
-            : quote.costDiamonds > 0 ? quote.costDiamonds + " 钻快速战斗" : "快速战斗";
+        this.bannerQuota.string = quote?.unlocked ? GlobalI18n.instance.t("battle.quickCount", quote.maxCount) : "—";
+        this.countLabel.string = !quote ? GlobalI18n.instance.t("battle.quickCountPending")
+            : !quote.unlocked ? GlobalI18n.instance.t("battle.quickRequirement")
+            : free && !model.quickBattleRequest ? GlobalI18n.instance.t("battle.quickFree")
+            : GlobalI18n.instance.t("battle.quickRemaining", remaining, quote.maxCount);
+        this.battleLabel.string = model.quickBattleBusy ? GlobalI18n.instance.t("battle.pleaseWait")
+            : model.quickBattleRequest ? GlobalI18n.instance.t("battle.confirmPrevious")
+            : !quote ? GlobalI18n.instance.t("battle.refreshCount")
+            : remaining === 0 && quote.unlocked ? GlobalI18n.instance.t("battle.quickExhausted")
+            : quote.costDiamonds > 0 ? GlobalI18n.instance.t("battle.quickCost", LocalizedNumberUtils.formatCompact(quote.costDiamonds)) : GlobalI18n.instance.t("battle.quick");
         this.battleButton.interactable = !model.quickBattleBusy
             && (!!model.quickBattleRequest || !quote || (quote.unlocked && remaining > 0));
         this.freeReminder?.setVisible(free && !model.quickBattleBusy && !model.quickBattleRequest);
@@ -151,11 +153,11 @@ export class MainChapterQuickBattleView extends BaseView {
             controller.claimQuickBattle(quote);
             return;
         }
-        const price = quote.costDiamonds > 0 ? "消耗 " + quote.costDiamonds + " 钻石，" : "";
-        const warning = quote.tavernFull ? "\n冒险点已满，超出上限的部分无法领取。" : "";
+        const price = quote.costDiamonds > 0 ? GlobalI18n.instance.t("battle.quickPriceClause", LocalizedNumberUtils.formatCompact(quote.costDiamonds)) : "";
+        const warning = quote.tavernFull ? "\n" + GlobalI18n.instance.t("battle.quickPointOverflow") : "";
         void GlobalUI.instance.openChild(this, ConfirmView, {
-            title: "快速战斗",
-            message: price + "领取 2 小时挂机收益？" + warning,
+            title: GlobalI18n.instance.t("battle.quick"),
+            message: price + GlobalI18n.instance.t("battle.quickConfirm") + warning,
             onConfirm: () => controller.claimQuickBattle(quote),
         }).catch(() => { /* 由 GlobalUI 统一处理开窗失败。 */ });
     }
@@ -171,10 +173,8 @@ export class MainChapterQuickBattleView extends BaseView {
     /** 显示普通快速战斗的结算、收费和每日重置说明。 */
     private showRules(): void {
         void GlobalUI.instance.openChild(this, RulesView, {
-            title: "快速战斗规则",
-            message: "1. 每次快速战斗可获得当前挂机关卡 120 分钟的收益。\n"
-                + "2. 每天首次普通快速战斗免费，后续以按钮显示的钻石费用为准。\n"
-                + "3. 每天北京时间 0 点重置次数。",
+            title: GlobalI18n.instance.t("battle.quickRulesTitle"),
+            message: GlobalI18n.instance.t("battle.quickRules"),
         }).catch(() => { /* 由 GlobalUI 统一处理开窗失败。 */ });
     }
 
@@ -184,9 +184,7 @@ export class MainChapterQuickBattleView extends BaseView {
         GlobalUI.instance.closeChildren(this);
         this.freeReminder?.dispose();
         this.freeReminder = null;
-        if (this.rewards?.isValid && this.rewards.content?.isValid) {
-            this.rewards.list.clear();
-        }
+        this.rewardStrip?.clear();
         this.rewardStage = 0;
     }
 }

@@ -2,14 +2,14 @@
  * 公会副本伤害榜和排名奖励共用的复用行。
  * 根据页面交付的数据展示成员或奖励档位，奖励点击交回所属页面。
  */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
 import { _decorator, Component, Label, Node, Sprite, SpriteFrame, UITransform } from "cc";
 import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
-import { SuperContent } from "../../../kernel/framework/ui/SuperContent";
 import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
 import type { GuildDungeonDamageRank, GuildDungeonRankReward, GuildDungeonReward } from "../../../game/protocol/Protocol";
-import { BagItemView } from "../../bag/ui/BagItemView";
-import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
+import { RewardStrip } from "../../common/ui/RewardStrip";
 
 const { ccclass, property } = _decorator;
 
@@ -41,16 +41,15 @@ export class GuildDungeonRankingCell extends Component {
     @property(Label) private damage: Label | null = null;
     /** 由策划档位决定的奖励物品格。 */
     @property(SuperScroll) private rewards: SuperScroll | null = null;
-    /** 奖励列表仅初次使用时绑定一次。 */
-    private rewardsBound = false;
+
+    @property(RewardStrip) private rewardPreview: RewardStrip | null = null;
+
     /** 首次绑定时保存预制体奖励视口的宽度、横向位置和原左边距，复用时以此恢复。 */
     private rewardStrip: { width: number; x: number; paddingLeft: number } | null = null;
-    /** 当前展示档位的奖励详情回调，复用或销毁时替换。 */
-    private inspect: ((reward: GuildDungeonReward) => void) | null = null;
 
     /** 用权威角色和伤害填充复用行，并高亮本人在榜内及固定区的名次。 */
     public paintMember(row: GuildDungeonDamageRank, personal: boolean): void {
-        this.paintRank(row.rank || null, row.rank ? String(row.rank) : "未上榜");
+        this.paintRank(row.rank || null, row.rank ? String(row.rank) : GlobalI18n.instance.t("guild.unranked"));
         this.memberBackdrop!.active = !personal;
         this.personalBackdrop!.active = personal;
         this.tierBackdrop!.active = false;
@@ -60,17 +59,17 @@ export class GuildDungeonRankingCell extends Component {
         this.level!.node.active = true;
         this.damage!.node.active = true;
         this.rewards!.node.active = false;
-        this.inspect = null;
+        this.rewardPreview!.clear();
         this.nickname!.string = row.nickname;
         this.level!.string = `Lv.${row.level}`;
-        this.damage!.string = String(row.damage);
+        this.damage!.string = LocalizedNumberUtils.formatCompact(row.damage);
         GlobalRes.setSprite(this.avatar!.node, [GameAssetPathUtils.head(row.avatarId) ?? "hero/ui/head-icon_0", "hero/ui/head-icon_0"]);
     }
 
     /** 选用相应玩法奖励底框。世界首领奖品按配置顺序，公会副本从右往左按配置填充。 */
     public paintRewards(tier: GuildDungeonRankReward, inspect: (reward: GuildDungeonReward) => void,
         useConfigOrder = false): void {
-        this.bindRewards();
+        this.captureRewardLayout();
         const single = tier.first === tier.last;
         this.paintRank(single ? tier.first : null, single ? String(tier.first) : `${tier.first}-${tier.last}`);
         this.memberBackdrop!.active = false;
@@ -82,18 +81,9 @@ export class GuildDungeonRankingCell extends Component {
         this.level!.node.active = false;
         this.damage!.node.active = false;
         this.rewards!.node.active = true;
-        this.inspect = inspect;
         this.fitRewardStrip(tier.rewards.length, useConfigOrder);
-        this.rewards!.list.setData(useConfigOrder ? tier.rewards : Array.from(tier.rewards).reverse());
+        this.rewardPreview!.configure(useConfigOrder ? tier.rewards : Array.from(tier.rewards).reverse(), inspect);
         this.rewards!.toStart();
-    }
-
-    /** 销毁复用格时解除内层事件并释放详情回调。 */
-    protected onDestroy(): void {
-        if (this.rewardsBound && this.rewards?.content?.isValid) {
-            this.rewards.list.node.targetOff(this);
-        }
-        this.inspect = null;
     }
 
     /** 使用前三旗帜或普通文本绘制当前排名。 */
@@ -105,9 +95,9 @@ export class GuildDungeonRankingCell extends Component {
         this.rankLabel!.string = text;
     }
 
-    /** 记住预制体尺寸并建立内层奖励列表的绘制和选择事件。 */
-    private bindRewards(): void {
-        if (this.rewardsBound) {
+    /** 保存预制体布局，复用列表行时以原尺寸为基准。 */
+    private captureRewardLayout(): void {
+        if (this.rewardStrip) {
             return;
         }
         const list = this.rewards!;
@@ -117,9 +107,6 @@ export class GuildDungeonRankingCell extends Component {
             x: list.node.position.x,
             paddingLeft: list.list.paddingLeft,
         };
-        list.list.node.on(SuperContent.RENDER_ITEM, this.paintItem, this);
-        list.list.node.on(SuperContent.SELECT_ITEM, this.openItem, this);
-        this.rewardsBound = true;
     }
 
     /** 取原视口可容纳的格数，额外宽度向左延伸，短行由列表边距补齐。 */
@@ -138,15 +125,5 @@ export class GuildDungeonRankingCell extends Component {
         const { y, z } = scroll.node.position;
         scroll.node.setPosition(initial.x - extra * (1 - host.anchorX) * scroll.node.scale.x, y, z);
         list.paddingLeft = initial.paddingLeft + leading;
-    }
-
-    /** 复用常规物品格渲染服务器奖品编号和数量。 */
-    private paintItem(node: Node, reward: GuildDungeonReward): void {
-        node.getComponent(BagItemView)!.show(reward, false, BagItemCatalog.face(reward.itemId, reward.quantity));
-    }
-
-    /** 仅转交当前奖励档位的查看物品动作。 */
-    private openItem(reward: GuildDungeonReward): void {
-        this.inspect?.(reward);
     }
 }

@@ -59,7 +59,7 @@ assert.equal(model.snapshot.heroes.length,1);
  assert.throws(()=>binding.apply(frame(2,[{...hero,locked:1}])));
  assert.throws(()=>binding.apply(frame(2,[{...hero,deployed:"true"}])));
  assert(Object.isFrozen(model.snapshot.heroes[0]));assert(Object.isFrozen(model.snapshot.heroes[0].baseStats));
- assert.throws(()=>binding.apply(frame(2,[{...hero,baseStats:{hp:0,atk:1,def:1,spd:1}}])),/属性/);
+ assert.throws(()=>binding.apply(frame(2,[{...hero,baseStats:{hp:0,atk:1,def:1,spd:1}}])),{ message: "Invalid hero baseStats" });
  assert.equal(model.snapshot.rosterInfo?.capacity,300);
  const invalid=frame(2,[hero]);(invalid.body as any).heroRoster={capacity:0,buySpaceTimes:0};
  const beforeInvalid=model.snapshot.revision;assert.throws(()=>binding.apply(invalid),/容量/);assert.equal(model.snapshot.revision,beforeInvalid);

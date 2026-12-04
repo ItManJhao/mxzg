@@ -333,6 +333,9 @@
       },
       {
         "__id__": 18
+      },
+      {
+        "__id__": 51
       }
     ],
     "_prefab": {
@@ -494,6 +497,9 @@
       },
       {
         "__id__": 24
+      },
+      {
+        "__id__": 52
       }
     ],
     "_prefab": {
@@ -558,7 +564,7 @@
     "_actualFontSize": 19,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "保持排名即可领取",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -655,6 +661,9 @@
       },
       {
         "__id__": 30
+      },
+      {
+        "__id__": 53
       }
     ],
     "_prefab": {
@@ -719,7 +728,7 @@
     "_actualFontSize": 25,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "保持排名即可获得",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -820,6 +829,9 @@
       },
       {
         "__id__": 48
+      },
+      {
+        "__id__": 54
       }
     ],
     "_prefab": {
@@ -1221,6 +1233,71 @@
     },
     "__prefab": {
       "__id__": 49
+    },
+    "rewardStrip": {
+      "__id__": 54
     }
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 13
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 19
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "arena.preserveRankClaim",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 25
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "arena.preserveRankReward",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "8ca9cuwWH1ProqVg17BYHNZ",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 31
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "itemPrefab": null,
+    "layout": null,
+    "badgeTemplate": null,
+    "wrap": false,
+    "fixedSlots": [],
+    "scroll": {
+      "__id__": 48
+    },
+    "_id": ""
   }
 ]

@@ -2,6 +2,7 @@
  * 公会世界首领认证请求入口，负责区服赛程、个人活动查询、独立阵容、挑战与掠夺。
  * 请求经统一账号通道，所有权威状态仅写入模块 Model，断线保持原业务编号。
  */
+import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import { RequestIdUtils } from "../../kernel/core/RequestIdUtils";
 import { GlobalClock } from "../../kernel/core/GlobalClock";
 import { BaseController } from "../../kernel/framework/BaseController";
@@ -193,7 +194,7 @@ export class GuildWorldBossController extends BaseController {
     public fight(roundStart: number, targetRoleId?: string): void {
         const state = GuildWorldBossModel.instance.state;
         if (!this.canWrite(state) || state.roundStartSeconds !== roundStart || state.formation.slots.length === 0) {
-            GlobalUI.instance.toast("活动或阵容已变化，请重新确认");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("guild.activityChanged"));
             return;
         }
         const protocol = targetRoleId ? Protocol.GUILD_WORLD_BOSS_PLUNDER : Protocol.GUILD_WORLD_BOSS_CHALLENGE;
@@ -308,7 +309,7 @@ export class GuildWorldBossController extends BaseController {
         void this.operations.deliver(protocol, body, frame => this.acceptRead(protocol, query, frame), error => {
             if (this.reads.get(protocol) === query) {
                 this.reads.delete(protocol);
-                GlobalUI.instance.toast(error instanceof Error ? error.message : "世界首领读取失败");
+                GlobalUI.instance.toast(error instanceof Error ? error.message : GlobalI18n.instance.t("guild.bossReadFailed"));
             }
         });
     }
@@ -383,7 +384,7 @@ export class GuildWorldBossController extends BaseController {
     /** 主动重播最近的一场，不将旧回执写回当前活动进度。 */
     private acceptLast(result?: GuildWorldBossReceipt): void {
         if (!result) {
-            GlobalUI.instance.toast("暂无世界首领战斗");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("guild.bossNoBattle"));
             return;
         }
         if (result.state.guildId === this.visibleGuild) {
@@ -414,7 +415,7 @@ export class GuildWorldBossController extends BaseController {
             this.finish(false);
         }
         if (this.visibleGuild) {
-            GlobalUI.instance.toast(error instanceof Error ? error.message : "世界首领请求失败");
+            GlobalUI.instance.toast(error instanceof Error ? error.message : GlobalI18n.instance.t("guild.bossRequestFailed"));
         }
     }
 

@@ -2,6 +2,7 @@
  * 挂机宝箱的点击和确认窗口。读取当前累计和冒险点展示等待时间或满额确认，
  * 确认后把累计版本和显示期交给主线控制器。
  */
+import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import type { ConfirmArgs } from "../common/data/CommonViewData";
 import { GlobalLog } from "../../kernel/core/GlobalLog";
 import { GlobalClock } from "../../kernel/core/GlobalClock";
@@ -63,7 +64,7 @@ export class IdleClaimBinding {
             if (this.intent === intent && !GlobalUI.isOpenCancelled(error)) {
                 GlobalLog.shared.classified("MODULE", "warn", "IdleClaimBinding", String(error));
                 if (!GlobalUI.isFailureReported(error)) {
-                    GlobalUI.instance.toast("挂机领取未开始，请稍后重试");
+                    GlobalUI.instance.toast(GlobalI18n.instance.t("battle.idleNotStarted"));
                 }
             }
         }).then(() => {
@@ -78,20 +79,20 @@ export class IdleClaimBinding {
     private async submit(intent: IdleClaimIntent): Promise<void> {
         const idle = this.model.idle;
         if (!idle?.claimState || idle.claimState.requestMode !== "ENABLED") {
-            GlobalUI.instance.toast(idle?.rewardStage === 0 ? "通关第1关后可领取挂机奖励" : "挂机领取暂未开放");
+            GlobalUI.instance.toast(idle?.rewardStage === 0 ? GlobalI18n.instance.t("battle.idleUnlock") : GlobalI18n.instance.t("battle.idleLocked"));
             return;
         }
         const points = this.service.currentRole?.tavernPoints;
         const now = GlobalClock.instance.nowSeconds();
         if (!points || now === null) {
-            GlobalUI.instance.toast("挂机状态尚未就绪");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("battle.idleNotReady"));
             return;
         }
         const wait = IdleChestUtils.claimWaitSeconds(
             IdleChestUtils.elapsed(now, idle.startedAt, idle.maxSeconds), idle.frequency, idle.maxSeconds,
         );
         if (wait !== 0) {
-            GlobalUI.instance.toast(wait === null ? "挂机状态尚未就绪" : "请再等待" + wait + "秒");
+            GlobalUI.instance.toast(wait === null ? GlobalI18n.instance.t("battle.idleNotReady") : GlobalI18n.instance.t("battle.waitSeconds", wait));
             return;
         }
 
@@ -109,7 +110,7 @@ export class IdleClaimBinding {
     private confirmCapacity(intent: IdleClaimIntent): Promise<boolean> {
         const ui = GlobalUI.instance;
         if (ui.isOpen("confirm") || ui.snapshot().opening > 0) {
-            ui.toast("请先完成当前操作");
+            ui.toast(GlobalI18n.instance.t("battle.finishCurrent"));
             return Promise.resolve(false);
         }
         const text = (id: number): string => {

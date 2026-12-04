@@ -1,4 +1,5 @@
 /** 旧版 SlzmLayer 的副本大厅。读取当前角色等级和统一配置包，展示四条入口和各自的奖励预览。 */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { AccountState } from "../../account/data/AccountModelData";
 import type { DungeonHallArgs, DungeonHallCardData } from "../data/DungeonViewData";
 import { _decorator, Node, SpriteFrame, UITransform } from "cc";
@@ -18,10 +19,10 @@ import { DungeonHallCardView } from "./DungeonHallCardView";
 
 /** 与旧 SlzmContentLayer 相同的四个入口顺序、条件和原提示语言键。 */
 const entries = [
-    { gate: "main_mission", game: 1, description: 72231 },
-    { gate: "main_infinite", game: 2, description: 72119 },
-    { gate: "main_proving_lang", game: 3, description: 72120 },
-    { gate: "main_chsd", game: 4, description: 54307 },
+    { gate: "main_mission", game: 1, description: 72231, title: "city.daily", art: "rcfb" },
+    { gate: "main_infinite", game: 2, description: 72119, title: "city.dream", art: "yhmj" },
+    { gate: "main_proving_lang", game: 3, description: 72120, title: "city.trial", art: "yzsl" },
+    { gate: "main_chsd", game: 4, description: 54307, title: "city.rainbow", art: "chsd" },
 ] as const;
 
 /** 策划表给大厅提供的产物展示，不代表本次真实结算数量。 */
@@ -65,6 +66,10 @@ export class DungeonHallView extends BaseView<DungeonHallArgs> {
         this.bindScroll(this._list, this.renderCard, this.selectCard);
         this.bindPanelScale(this._panel!);
         this.ownListener(model.subscribe(state => this.render(state)));
+        this.ownListener(GlobalI18n.instance.subscribe(() => {
+            this.shownLevel = 0;
+            this.render(model.snapshot);
+        }));
         this.render(model.snapshot);
     }
 
@@ -93,14 +98,15 @@ export class DungeonHallView extends BaseView<DungeonHallArgs> {
             }
             return {
                 art: (open ? this._openArts : this._lockedArts)[index],
-                title: gate.name,
+                artPath: "dungeon/ui/slzm_" + entry.art + (open ? "-1" : "-2"),
+                title: GlobalI18n.instance.t(entry.title),
                 description: config.requireConfig(GlobalConfig.Language, entry.description).value ?? "",
                 lockText: open ? "" : lockTemplate.replace("%s", String(gate.level)),
                 reminderPath: open && entry.gate === "main_mission" ? GameRedDotKey.DAILY_DUNGEON : undefined,
                 rewards,
             };
         });
-        cards.push({ art: this._openArts[4], title: "", description: "", lockText: "", rewards: [] });
+        cards.push({ art: this._openArts[4], artPath: "dungeon/ui/slzm_jqqd", title: "", description: "", lockText: "", rewards: [] });
         this.shownLevel = level;
         this._list!.list.setData(cards);
     }
@@ -134,7 +140,7 @@ export class DungeonHallView extends BaseView<DungeonHallArgs> {
         const face = BagItemCatalog.face(itemId, quantity);
         void GlobalUI.instance.openChild(this, BagInfoView, {
             source: "description",
-            face: quantity > 0 ? face : { ...face, typeLine: "副本产物" },
+            face: quantity > 0 ? face : { ...face, typeLine: GlobalI18n.instance.t("dungeon.rewardItem") },
         }).catch(() => {
             // 失败提示由统一开窗入口处理，切页取消时直接关闭。
         });

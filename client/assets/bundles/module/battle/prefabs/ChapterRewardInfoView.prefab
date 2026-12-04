@@ -119,6 +119,9 @@
     "_components": [
       {
         "__id__": 4
+      },
+      {
+        "__id__": 53
       }
     ],
     "_prefab": null,
@@ -398,6 +401,9 @@
       },
       {
         "__id__": 13
+      },
+      {
+        "__id__": 47
       }
     ],
     "_prefab": null,
@@ -453,7 +459,7 @@
     "_actualFontSize": 56,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "奖励信息",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -636,6 +642,9 @@
       },
       {
         "__id__": 20
+      },
+      {
+        "__id__": 48
       }
     ],
     "_prefab": null,
@@ -807,6 +816,9 @@
       },
       {
         "__id__": 24
+      },
+      {
+        "__id__": 49
       }
     ],
     "_prefab": null,
@@ -971,6 +983,9 @@
       },
       {
         "__id__": 27
+      },
+      {
+        "__id__": 50
       }
     ],
     "_prefab": null,
@@ -1007,7 +1022,7 @@
     "_enabled": true,
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 170,
+      "width": 156,
       "height": 35
     },
     "_anchorPoint": {
@@ -1026,7 +1041,7 @@
     "_actualFontSize": 56,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "首通奖励",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -1108,6 +1123,9 @@
       },
       {
         "__id__": 31
+      },
+      {
+        "__id__": 51
       }
     ],
     "_prefab": null,
@@ -1272,6 +1290,9 @@
       },
       {
         "__id__": 34
+      },
+      {
+        "__id__": 52
       }
     ],
     "_prefab": null,
@@ -1308,7 +1329,7 @@
     "_enabled": true,
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 170,
+      "width": 156,
       "height": 35
     },
     "_anchorPoint": {
@@ -1327,7 +1348,7 @@
     "_actualFontSize": 56,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "挂机奖励",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -1719,7 +1740,10 @@
       "__id__": 1
     },
     "__prefab": null,
-    "_id": ""
+    "_id": "",
+    "tabGroup": {
+      "__id__": 53
+    }
   },
   {
     "__type__": "cc.PrefabInfo",
@@ -1741,5 +1765,127 @@
       "__id__": 5
     },
     "__prefab": null
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 11
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "battle.rewardInfo",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 17
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 21
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 25
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "battle.firstClearReward",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 28
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 32
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "battle.idleReward",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "6653b0ypw1MA6UmjbbBvKM7",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 3
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "initialKey": "first",
+    "tabs": [
+      {
+        "__type__": "UITabItem",
+        "key": "first",
+        "button": {
+          "__id__": 24
+        }
+      },
+      {
+        "__type__": "UITabItem",
+        "key": "idle",
+        "button": {
+          "__id__": 31
+        }
+      }
+    ],
+    "_id": ""
   }
 ]

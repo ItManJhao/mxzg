@@ -73,13 +73,13 @@ export class MainConfigUtils {
         }
         const i18n = GlobalI18n.instance;
         if (ProjectConfigStore.instance.getPackageVersion()) {
-            update(i18n.text("boot.configReady") ?? "游戏数据已准备", 1);
+            update(i18n.text("boot.configReady") ?? "…", 1);
             return;
         }
         const scope = ResourceAssetsUtils.createAssetScope();
         try {
-            const organize = i18n.text("boot.configOrganize") ?? "整理游戏数据";
-            update(i18n.text("boot.configDownload") ?? "加载游戏数据", 0);
+            const organize = i18n.text("boot.configOrganize") ?? "…";
+            update(i18n.text("boot.configDownload") ?? "…", 0);
             const common = scope.load(this.PACKAGE).then(asset => {
                 if (!active()) {
                     throw new ConfigPackageCancelled("游戏配置准备已取消");
@@ -103,13 +103,13 @@ export class MainConfigUtils {
             };
             await ProjectConfigStore.instance.installPackage(decoded.version, files, decoded.startupPaths, (done, total) => {
                 if (active()) {
-                    update(i18n.text("boot.configPrepare") ?? "准备游戏数据", 0.55 + 0.45 * done / Math.max(total, 1));
+                    update(i18n.text("boot.configPrepare") ?? "…", 0.55 + 0.45 * done / Math.max(total, 1));
                 }
             }, active);
             if (!active()) {
                 throw new ConfigPackageCancelled("游戏配置准备已取消");
             }
-            update(i18n.text("boot.configReady") ?? "游戏数据已准备", 1);
+            update(i18n.text("boot.configReady") ?? "…", 1);
         } finally {
             scope.dispose();
         }

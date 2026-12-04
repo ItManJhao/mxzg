@@ -517,6 +517,9 @@
       },
       {
         "__id__": 27
+      },
+      {
+        "__id__": 85
       }
     ],
     "_prefab": {
@@ -577,7 +580,7 @@
     "_actualFontSize": 24,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "公会成员",
+    "_string": "",
     "_font": null,
     "_srcBlendFactor": 2,
     "__type__": "cc.Label",
@@ -679,6 +682,9 @@
       },
       {
         "__id__": 35
+      },
+      {
+        "__id__": 86
       }
     ],
     "_prefab": {
@@ -873,6 +879,9 @@
       },
       {
         "__id__": 41
+      },
+      {
+        "__id__": 87
       }
     ],
     "_prefab": {
@@ -1614,6 +1623,9 @@
       },
       {
         "__id__": 75
+      },
+      {
+        "__id__": 88
       }
     ],
     "_prefab": {
@@ -1808,6 +1820,9 @@
       },
       {
         "__id__": 81
+      },
+      {
+        "__id__": 89
       }
     ],
     "_prefab": {
@@ -1840,7 +1855,7 @@
     "_name": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 118,
+      "width": 100,
       "height": 48
     },
     "_objFlags": 0,
@@ -1868,7 +1883,7 @@
     "_actualFontSize": 21,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "退出公会",
+    "_string": "",
     "_font": null,
     "_srcBlendFactor": 2,
     "__type__": "cc.Label",
@@ -1960,5 +1975,81 @@
   {
     "__type__": "cc.CompPrefabInfo",
     "fileId": "37ae28c0-09b8-40e2-8111-d88315b92300"
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 23
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "guild.memberTitle",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 29
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 37
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 69
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 77
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "guild.leave",
+    "shrink": true,
+    "_id": ""
   }
 ]

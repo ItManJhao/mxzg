@@ -29,6 +29,12 @@
       },
       {
         "__id__": 152
+      },
+      {
+        "__id__": 227
+      },
+      {
+        "__id__": 228
       }
     ],
     "_prefab": {
@@ -547,6 +553,9 @@
       },
       {
         "__id__": 28
+      },
+      {
+        "__id__": 213
       }
     ],
     "_prefab": {
@@ -643,7 +652,7 @@
     "_actualFontSize": 28,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "首领奖励",
+    "_string": "",
     "_font": null,
     "_srcBlendFactor": 2,
     "_color": {
@@ -709,6 +718,9 @@
       },
       {
         "__id__": 36
+      },
+      {
+        "__id__": 214
       }
     ],
     "_prefab": {
@@ -1049,6 +1061,9 @@
       },
       {
         "__id__": 50
+      },
+      {
+        "__id__": 215
       }
     ],
     "_prefab": {
@@ -1056,7 +1071,7 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": -94.0,
+      "x": -94,
       "y": 274,
       "z": 0
     },
@@ -1379,6 +1394,9 @@
       },
       {
         "__id__": 62
+      },
+      {
+        "__id__": 216
       }
     ],
     "_prefab": {
@@ -1445,7 +1463,7 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 180,
+      "width": 164,
       "height": 34
     },
     "_anchorPoint": {
@@ -1475,7 +1493,7 @@
     "_actualFontSize": 23,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "公会奖励",
+    "_string": "",
     "_font": null,
     "_srcBlendFactor": 2,
     "_color": {
@@ -1548,6 +1566,9 @@
       },
       {
         "__id__": 70
+      },
+      {
+        "__id__": 217
       }
     ],
     "_prefab": {
@@ -1555,7 +1576,7 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 94.0,
+      "x": 94,
       "y": 274,
       "z": 0
     },
@@ -1878,6 +1899,9 @@
       },
       {
         "__id__": 82
+      },
+      {
+        "__id__": 218
       }
     ],
     "_prefab": {
@@ -1944,7 +1968,7 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 180,
+      "width": 164,
       "height": 34
     },
     "_anchorPoint": {
@@ -1974,7 +1998,7 @@
     "_actualFontSize": 23,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "个人奖励",
+    "_string": "",
     "_font": null,
     "_srcBlendFactor": 2,
     "_color": {
@@ -2037,6 +2061,9 @@
       },
       {
         "__id__": 88
+      },
+      {
+        "__id__": 219
       }
     ],
     "_prefab": {
@@ -2133,7 +2160,7 @@
     "_actualFontSize": 23,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "对手　　　　　　　　　　　详情",
+    "_string": "",
     "_font": null,
     "_srcBlendFactor": 2,
     "_color": {
@@ -2416,7 +2443,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": 240.0,
+      "y": 240,
       "z": 0
     },
     "_lrot": {
@@ -2988,6 +3015,9 @@
       },
       {
         "__id__": 130
+      },
+      {
+        "__id__": 220
       }
     ],
     "_prefab": {
@@ -3147,6 +3177,9 @@
       },
       {
         "__id__": 136
+      },
+      {
+        "__id__": 221
       }
     ],
     "_prefab": {
@@ -3313,6 +3346,9 @@
       },
       {
         "__id__": 144
+      },
+      {
+        "__id__": 222
       }
     ],
     "_prefab": {
@@ -3507,6 +3543,9 @@
       },
       {
         "__id__": 150
+      },
+      {
+        "__id__": 223
       }
     ],
     "_prefab": {
@@ -3573,7 +3612,7 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 150,
+      "width": 128,
       "height": 37
     },
     "_anchorPoint": {
@@ -3603,7 +3642,7 @@
     "_actualFontSize": 20,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "最近挑战",
+    "_string": "",
     "_font": null,
     "_srcBlendFactor": 2,
     "_color": {
@@ -3679,22 +3718,6 @@
     "tipLabel": {
       "__id__": 88
     },
-    "rewardTabs": [
-      {
-        "__id__": 50
-      },
-      {
-        "__id__": 70
-      }
-    ],
-    "rewardHighlights": [
-      {
-        "__id__": 51
-      },
-      {
-        "__id__": 71
-      }
-    ],
     "rewardList": {
       "__id__": 106
     },
@@ -3713,20 +3736,20 @@
     "historyHeading": {
       "__id__": 159
     },
-    "rankFooter": {
-      "__id__": 177
-    },
     "rankMessage": {
       "__id__": 194
     },
     "rankRewards": {
       "__id__": 212
     },
-    "memberPaper": {
-      "__id__": 37
+    "rewardGroup": {
+      "__id__": 227
     },
-    "rewardPaper": {
-      "__id__": 153
+    "panelStates": {
+      "__id__": 228
+    },
+    "rewardStrip": {
+      "__id__": 229
     }
   },
   {
@@ -4024,6 +4047,9 @@
       },
       {
         "__id__": 170
+      },
+      {
+        "__id__": 224
       }
     ],
     "_prefab": {
@@ -4120,7 +4146,7 @@
     "_actualFontSize": 23,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "对手",
+    "_string": "",
     "_font": null,
     "_srcBlendFactor": 2,
     "_color": {
@@ -4183,6 +4209,9 @@
       },
       {
         "__id__": 176
+      },
+      {
+        "__id__": 225
       }
     ],
     "_prefab": {
@@ -4279,7 +4308,7 @@
     "_actualFontSize": 23,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "详情",
+    "_string": "",
     "_font": null,
     "_srcBlendFactor": 2,
     "_color": {
@@ -4627,6 +4656,9 @@
       },
       {
         "__id__": 194
+      },
+      {
+        "__id__": 226
       }
     ],
     "_prefab": {
@@ -4723,7 +4755,7 @@
     "_actualFontSize": 18,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "无排名奖励",
+    "_string": "",
     "_font": null,
     "_srcBlendFactor": 2,
     "_color": {
@@ -4790,6 +4822,9 @@
       },
       {
         "__id__": 212
+      },
+      {
+        "__id__": 229
       }
     ],
     "_prefab": {
@@ -5165,5 +5200,315 @@
     "__prefab": {
       "__id__": 211
     }
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 23
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 29
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 43
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 57
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "guild.guildRewards",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 63
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 77
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "guild.playerRewards",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 83
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "guild.opponentDetails",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 125
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 131
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 137
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 145
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "guild.recentChallenge",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 165
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "guild.battleOpponent",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 171
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "guild.battleDetails",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 189
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "6653b0ypw1MA6UmjbbBvKM7",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 1
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "initialKey": "GUILD",
+    "tabs": [
+      {
+        "__type__": "UITabItem",
+        "key": "GUILD",
+        "button": {
+          "__id__": 50
+        },
+        "selectedNode": {
+          "__id__": 51
+        },
+        "locked": false
+      },
+      {
+        "__type__": "UITabItem",
+        "key": "PERSONAL",
+        "button": {
+          "__id__": 70
+        },
+        "selectedNode": {
+          "__id__": 71
+        },
+        "locked": false
+      }
+    ],
+    "_id": ""
+  },
+  {
+    "__type__": "21d6dYoXohP5qvxJ7TfjAwp",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 1
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "states": [
+      {
+        "__type__": "UIStateItem",
+        "state": "rewards",
+        "nodes": [
+          {
+            "__id__": 153
+          },
+          {
+            "__id__": 89
+          },
+          {
+            "__id__": 177
+          },
+          {
+            "__id__": 43
+          },
+          {
+            "__id__": 63
+          }
+        ]
+      },
+      {
+        "__type__": "UIStateItem",
+        "state": "members",
+        "nodes": [
+          {
+            "__id__": 37
+          },
+          {
+            "__id__": 107
+          }
+        ]
+      }
+    ],
+    "initialState": "members",
+    "_id": ""
+  },
+  {
+    "__type__": "8ca9cuwWH1ProqVg17BYHNZ",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 195
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "slots": [],
+    "fixedSlots": [],
+    "scroll": {
+      "__id__": 212
+    },
+    "_id": ""
   }
 ]

@@ -32,7 +32,7 @@ import { ButtonSoundBinding } from "./ButtonSoundBinding";
 
 const {ccclass, property} = _decorator;
 
-function startupText(key: string, earlyFallback: string): string {
+function startupText(key: string, earlyFallback = "…"): string {
     return GlobalI18n.instance.text(key) ?? earlyFallback;
 }
 
@@ -105,7 +105,7 @@ export class MainApp extends Component {
             await this.initialize();
         } catch (error) {
             GlobalLog.shared.classified("APP", "error", "MainApp", "启动装配失败：" + String(error));
-            if (this.isValid) this.notices.show(startupText("boot.startFailed", "启动失败，请重新打开预览"), 0);
+            if (this.isValid) this.notices.show(startupText("boot.startFailed", "Unable to start."), 0);
         }
     }
 
@@ -186,7 +186,7 @@ export class MainApp extends Component {
                 this.requestedRoute = "";
             }
             this.chrome?.show();
-            this.chrome?.setStage(startupText("boot.syncRole", "同步角色资料"));
+            this.chrome?.setStage(startupText("boot.syncRole"));
             this.chrome?.setRatio(0);
             return;
         }
@@ -210,8 +210,8 @@ export class MainApp extends Component {
         const epoch = ++this.routeEpoch;
         this.routePending = true;
         this.chrome?.show();
-        this.chrome?.setStage(route === "remake-home" ? startupText("boot.prepareHome", "准备主城")
-            : startupText("boot.prepareLogin", "准备登录界面"));
+        this.chrome?.setStage(route === "remake-home" ? startupText("boot.prepareHome")
+            : startupText("boot.prepareLogin"));
         this.chrome?.setRatio(0);
         void this.openRootPage(route, epoch).then(async () => {
             if (!this.alive || epoch !== this.routeEpoch) return;
@@ -244,8 +244,8 @@ export class MainApp extends Component {
             if (this.requestedRoute === route) this.requestedRoute = "";
             GlobalLog.shared.classified("APP", "error", "MainApp",
                 route + " 打开失败：" + String(error) + " 设备环境 " + JSON.stringify(DeviceInfoUtils.snapshot()));
-            if (await this.chrome?.prompt(startupText("boot.pageFailed", "界面加载失败，请重试"),
-                startupText("boot.retry", "重试"))) this.syncRootRoute(model, entry);
+            if (await this.chrome?.prompt(startupText("boot.pageFailed", "Unable to open the page."),
+                startupText("boot.retry", "Retry"))) this.syncRootRoute(model, entry);
         });
     }
 
@@ -263,8 +263,8 @@ export class MainApp extends Component {
             }, active);
         }
         if (!active()) throw new StartupCancelled("页面准备已取消");
-        this.chrome?.setStage(route === "remake-home" ? startupText("boot.showHome", "显示主城")
-            : startupText("boot.showLogin", "显示登录界面"));
+        this.chrome?.setStage(route === "remake-home" ? startupText("boot.showHome")
+            : startupText("boot.showLogin"));
         await GlobalUI.instance.openById(route);
         if (active() && route === "remake-home") {
             this.roleLanguage?.observe(this.account?.controller.currentRole ?? null, GlobalI18n.instance.localeId);
@@ -311,9 +311,6 @@ export class MainApp extends Component {
         while (this.alive) {
             try {
                 chrome.show();
-                const labels: Record<string, string> = {
-                    "boot.prepareLogin": "准备登录资源", "boot.prepareAccount": "准备账号信息", "boot.prepareUI": "准备界面",
-                };
                 await StartupFlowUtils.runStartup([
                     {
                         label: "boot.prepareLogin", weight: 70, run: async progress => {
@@ -329,7 +326,7 @@ export class MainApp extends Component {
                     {label: "boot.prepareAccount", weight: 10, run: async () => restore()},
                     {label: "boot.prepareUI", weight: 20, run: async () => openPage()},
                 ], (label, ratio) => {
-                    chrome.setStage(startupText(label, labels[label] ?? label));
+                    chrome.setStage(startupText(label));
                     chrome.setRatio(ratio);
                 }, () => this.alive);
                 await this.reveal(this.routeEpoch, this.requestedRoute === "remake-home");
@@ -337,8 +334,8 @@ export class MainApp extends Component {
             } catch (error) {
                 if (!this.alive || error instanceof StartupCancelled) return;
                 GlobalLog.shared.classified("APP", "error", "MainApp", "启动任务失败：" + String(error));
-                if (!await chrome.prompt(startupText("boot.failed", "加载失败，请重试"),
-                    startupText("boot.retry", "重试"))) return;
+                if (!await chrome.prompt(startupText("boot.failed", "Unable to load."),
+                    startupText("boot.retry", "Retry"))) return;
             }
         }
     }

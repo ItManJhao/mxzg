@@ -2,6 +2,7 @@
  * 公会捐献弹窗。预制体保存静态的三档捐献和宝箱位置，页面只渲染服务端状态并转交操作。
  * 公会归属、日限额和资产都由模块控制器及统一快照管理。
  */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { GuildDonationChestData, GuildDonationState, GuildDonationTier } from "../data/GuildModelData";
 import type { GuildDonationArgs } from "../data/GuildViewData";
 import { _decorator, Button, Label, Sprite, SpriteFrame, UITransform } from "cc";
@@ -109,10 +110,10 @@ export class GuildDonationView extends BaseView<GuildDonationArgs> {
         }
         const usable = !!view && this.today(view);
         const stats = usable ? view : null;
-        this.levelLabel!.string = stats ? `公会等级${stats.level}` : "公会等级—";
+        this.levelLabel!.string = stats ? GlobalI18n.instance.t("guild.guildLevel", stats.level) : GlobalI18n.instance.t("guild.guildLevel", "—");
         this.experienceLabel!.string = stats ? `${stats.experience}/${stats.nextLevelExperience}` : "—/—";
-        this.nextLabel!.string = stats ? (stats.nextCapacity > 0 ? `下一级人数上限提升至${stats.nextCapacity}`
-            : "公会等级已达上限") : "";
+        this.nextLabel!.string = stats ? (stats.nextCapacity > 0 ? GlobalI18n.instance.t("guild.nextCapacity", stats.nextCapacity)
+            : GlobalI18n.instance.t("guild.maxGuildLevel")) : "";
         this.experienceFill!.fillRange = stats ? Math.min(1, stats.experience / stats.nextLevelExperience) : 0;
         this.pointsLabel!.string = stats ? String(stats.dailyPoints) : "—";
         const target = stats?.chests[stats.chests.length - 1]?.points;
@@ -133,7 +134,7 @@ export class GuildDonationView extends BaseView<GuildDonationArgs> {
         this.medalLabels[index].string = tier ? String(tier.medals) : "—";
         this.experienceLabels[index].string = tier ? String(tier.experience) : "—";
         this.costIcons[index].spriteFrame = tier?.costItemId === 900001 ? this.goldIcon : this.diamondIcon;
-        this.donateLabels[index].string = tier && state?.donatedTier === tier.id ? "已捐献" : "捐献";
+        this.donateLabels[index].string = tier && state?.donatedTier === tier.id ? GlobalI18n.instance.t("guild.donated") : GlobalI18n.instance.t("guild.donate");
         this.donateButtons[index].interactable = !!tier && state?.donatedTier === 0 && !GuildController.instance.donationBusy;
     }
 
@@ -173,30 +174,30 @@ export class GuildDonationView extends BaseView<GuildDonationArgs> {
         }
         const message = this.describeChest(state, chest);
         if (chest.claimed || state.dailyPoints < chest.points) {
-            void GlobalUI.instance.openChild(this, RulesView, { title: "贡献宝箱", message })
+            void GlobalUI.instance.openChild(this, RulesView, { title: GlobalI18n.instance.t("guild.contributionChest"), message })
                 .catch(() => { /* 窗口错误由 GlobalUI 处理。 */ });
             return;
         }
         void GlobalUI.instance.openChild(this, ConfirmView, {
-            title: "贡献宝箱",
+            title: GlobalI18n.instance.t("guild.contributionChest"),
             message,
-            confirmText: "领取",
+            confirmText: GlobalI18n.instance.t("guild.claim"),
             onConfirm: () => this.commit(state, () => GuildController.instance.claimDonation(chest.id)),
         }).catch(() => { /* 窗口错误由 GlobalUI 处理。 */ });
     }
 
     /** 按真实门槛与奖励数量生成同一份宝箱说明。 */
     private describeChest(state: GuildDonationState, chest: GuildDonationChestData): string {
-        const status = chest.claimed ? "今日已领取。" : `公会今日贡献 ${state.dailyPoints}/${chest.points}。`;
+        const status = chest.claimed ? GlobalI18n.instance.t("guild.claimedToday") : GlobalI18n.instance.t("guild.contributionProgress", state.dailyPoints, chest.points);
         const items = chest.rewards.map(item => `${this.itemName(item.itemId)} ×${item.quantity}`).join("、");
-        return `${status}\n奖励：${items}`;
+        return `${status}\n${GlobalI18n.instance.t("guild.rewardsLine", items)}`;
     }
 
     /** 关闭或跨日后旧确认窗不能把请求提交到新公会或新一天。 */
     private commit(before: GuildDonationState, action: () => void): void {
         const current = GuildModel.instance.donation;
         if (!current || current.guildId !== before.guildId || current.resetAt !== before.resetAt || !this.today(current)) {
-            GlobalUI.instance.toast("捐献状态已刷新，请重新操作");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("guild.donationChanged"));
             return;
         }
         action();
@@ -211,10 +212,10 @@ export class GuildDonationView extends BaseView<GuildDonationArgs> {
     /** 复用原捐献说明的三项规则，包括零点刷新和宝箱需要手动领取。 */
     private openRules(): void {
         void GlobalUI.instance.openChild(this, RulesView, {
-            title: "公会捐献",
-            message: "1. 捐献可获得公会勋章，并为公会增加经验。\n"
-                + "2. 每名成员每天只能选择一种捐献，北京时间 0 点刷新。\n"
-                + "3. 全公会每日贡献达到门槛后，成员可在刷新前手动领取相应宝箱。",
+            title: GlobalI18n.instance.t("guild.donation"),
+            message: GlobalI18n.instance.t("guild.donationRule1") + "\n"
+                + GlobalI18n.instance.t("guild.donationRule2") + "\n"
+                + GlobalI18n.instance.t("guild.donationRule3"),
         }).catch(() => { /* 窗口错误由 GlobalUI 处理。 */ });
     }
 }

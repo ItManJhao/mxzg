@@ -1,8 +1,10 @@
 /** 公会商店弹窗，展示服务端货架和背包公会币。兑换由 GuildController 发送并通过统一资产同步。 */
+import { CurrencyBar } from "../../common/ui/CurrencyBar";
+import { CountdownLabel } from "../../../kernel/framework/ui/CountdownLabel";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { MarketOffer } from "../../market/data/MarketModelData";
 import type { GuildShopProduct } from "../data/GuildModelData";
 import { _decorator, Button, Label, Node, UITransform } from "cc";
-import { GlobalTimeUtils } from "../../../kernel/core/GlobalTimeUtils";
 import { GlobalClock } from "../../../kernel/core/GlobalClock";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
@@ -11,7 +13,6 @@ import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { BagModel } from "../../bag/BagModel";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
-import { BagEvent } from "../../bag/utils/BagEvent";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { MarketBuyView } from "../../market/ui/MarketBuyView";
 import { GuildController } from "../GuildController";
@@ -46,16 +47,17 @@ export class GuildShopView extends BaseView<GuildShopArgs> {
     /** 右上关闭按钮。 */
     @property(Button) private _close: Button | null = null;
     /** 当前权威背包公会币余额。 */
-    @property(Label) private _balance: Label | null = null;
+    @property(CurrencyBar) private _currency: CurrencyBar | null = null;
     /** 服务器周一重置时刻的倒计时，按总小时显示。 */
     @property(Label) private _reset: Label | null = null;
+    @property(CountdownLabel) private _countdown: CountdownLabel | null = null;
     /** 页面在同一期自动查询一次，防止断线时每秒轰炸网络。 */
     private requestedReset = 0;
 
     /** 装配静态布局、货架和余额，再交控制器查询当期状态。 */
     public onOpen(args?: GuildShopArgs): void {
         super.onOpen(args);
-        if (!args?.guildId || !this._panel || !this._products || !this._close || !this._balance || !this._reset) {
+        if (!args?.guildId || !this._panel || !this._products || !this._close || !this._currency || !this._reset || !this._countdown) {
             throw new Error("GuildShopView.prefab 缺少公会或窗口绑定");
         }
         this._products.validateBindings();
@@ -64,7 +66,7 @@ export class GuildShopView extends BaseView<GuildShopArgs> {
         this.onClick(close, this.close);
         this.onEvent(GuildEvent.ShopUpdated, this.render);
         this.onEvent(GuildEvent.Updated, this.render);
-        this.onEvent(BagEvent.BagUpdate, this.renderBalance);
+        this._currency.configure([{ itemId: CURRENCY }]);
         this.bindPanelScale(this._panel!, 0.96, 1);
         this.requestedReset = 0;
         this.schedule(this.tick, 1);
@@ -75,6 +77,7 @@ export class GuildShopView extends BaseView<GuildShopArgs> {
     /** 关闭后停止读货架和倒计时，已经发出的确认仍由模块处理。 */
     public onClose(): void {
         this.unschedule(this.tick);
+        this._countdown?.stop();
         GuildController.instance.setFeatureVisible("shop", false);
         if (this._products?.isValid && this._products.content?.isValid) {
             this._products.list.clear();
@@ -89,27 +92,21 @@ export class GuildShopView extends BaseView<GuildShopArgs> {
         }
         const shop = GuildModel.instance.shop;
         this._products!.list.setData(shop && shop.guildId === this.args?.guildId ? shop.products : []);
-        this.renderBalance();
         this.tick();
-    }
-
-    /** 直接从唯一背包读取公会币数量，不发额外库存查询。 */
-    private renderBalance(): void {
-        this._balance!.string = String(BagModel.instance.quantity(CURRENCY));
     }
 
     /** 显示当前公会商店的周刷新倒计时，在服务端给定的上海周一零点重查货架。 */
     private tick(): void {
         const shop = GuildModel.instance.shop;
         const now = GlobalClock.instance.nowSeconds();
-        if (!shop || shop.guildId !== this.args?.guildId || now === null) {
-            this._reset!.string = "免费刷新 --:--:--";
+        if (!shop || shop.guildId !== this.args?.guildId) {
+            this._countdown!.stop();
+            this._reset!.string = GlobalI18n.instance.t("guild.freeRefresh", "--:--:--");
             return;
         }
-        const remaining = Math.max(0, shop.resetAtSeconds - now);
-        this._reset!.string = `免费刷新 ${GlobalTimeUtils.formatHoursMinutesSeconds(remaining)}`;
+        this._countdown!.startUntil(shop.resetAtSeconds, { formatKey: "guild.freeRefresh" });
         const controller = GuildController.instance;
-        if (!remaining && !controller.shopBusy && this.requestedReset !== shop.resetAtSeconds) {
+        if (now !== null && now >= shop.resetAtSeconds && !controller.shopBusy && this.requestedReset !== shop.resetAtSeconds) {
             this.requestedReset = shop.resetAtSeconds;
             controller.refreshShop();
         }
@@ -137,7 +134,7 @@ export class GuildShopView extends BaseView<GuildShopArgs> {
     private confirm(product: GuildShopProduct, resetAtSeconds: number): void {
         const maximum = this.maximum(product);
         if (maximum < 1) {
-            GlobalUI.instance.toast("公会币不足");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("guild.coinLow"));
             return;
         }
         const guildId = this.args?.guildId;

@@ -1,4 +1,7 @@
 /** 公会成员列表的复用格，显示服务端身份、职务和主阵战力，把会长的任免操作交给成员窗。 */
+import { UIButton } from "../../../kernel/framework/ui/UIButton";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
 import type { GuildMemberData } from "../data/GuildModelData";
 import { _decorator, Button, Component, Label, Node, Sprite } from "cc";
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
@@ -32,8 +35,10 @@ export class GuildMemberCell extends Component {
     private requestDeputyChange: (() => void) | null = null;
 
     /** 每个实例只绑定一次任免按钮点击。 */
+    private readonly stops: (() => void)[] = [];
+
     protected onLoad(): void {
-        this._deputyButton!.node.on(Button.EventType.CLICK, this.changeDeputy, this);
+        this.stops.push(UIButton.bind(this._deputyButton!.node, this.changeDeputy, this));
     }
 
     /** 行离开视口后释放旧成员的任免回调。 */
@@ -44,9 +49,8 @@ export class GuildMemberCell extends Component {
     /** 销毁时释放成员意图，并清理仍存活的按钮节点上的监听。 */
     protected onDestroy(): void {
         this.requestDeputyChange = null;
-        const button = this._deputyButton?.node;
-        if (button?.isValid) {
-            button.off(Button.EventType.CLICK, this.changeDeputy, this);
+        for (const stop of this.stops?.splice(0) ?? []) {
+            stop();
         }
     }
 
@@ -54,14 +58,14 @@ export class GuildMemberCell extends Component {
     public render(member: GuildMemberData, self: boolean, busy: boolean, changeDeputy: (() => void) | null): void {
         this._level!.string = String(member.level);
         this._nameLabel!.string = member.nickname;
-        this._position!.string = `职位：${member.leader ? "会长" : member.deputy ? "副会长" : "成员"}`;
+        this._position!.string = GlobalI18n.instance.t("guild.position", GlobalI18n.instance.t(member.leader ? "guild.leader" : member.deputy ? "guild.deputy" : "guild.member"));
         this._power!.node.active = member.power !== undefined;
-        this._power!.string = member.power === undefined ? "" : `战斗力：${member.power}`;
+        this._power!.string = member.power === undefined ? "" : GlobalI18n.instance.t("guild.power", LocalizedNumberUtils.formatCompact(member.power));
         this._selfHighlight!.active = self;
         this.requestDeputyChange = busy ? null : changeDeputy;
         this._deputyButton!.node.active = changeDeputy !== null;
         this._deputyButton!.interactable = !busy;
-        this._deputyLabel!.string = member.deputy ? "降为成员" : "升为副会长";
+        this._deputyLabel!.string = member.deputy ? GlobalI18n.instance.t("guild.demote") : GlobalI18n.instance.t("guild.promote");
         const portraitKey = `${member.headId}:${member.borderId}`;
         if (portraitKey !== this.portraitKey) {
             this.portraitKey = portraitKey;

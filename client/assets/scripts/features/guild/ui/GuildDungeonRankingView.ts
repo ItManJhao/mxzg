@@ -6,6 +6,7 @@ import type { GuildDungeonRankingMode } from "../data/GuildViewData";
 import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
 import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
@@ -36,6 +37,8 @@ export class GuildDungeonRankingView extends BaseView<{ mode: GuildDungeonRankin
     @property(UITransform) private panel: UITransform | null = null;
     /** 奖励页使用更短的独立窗口主体。 */
     @property(UITransform) private rewardPanel: UITransform | null = null;
+
+    @property(UIStateSwitch) private panels: UIStateSwitch | null = null;
     /** 关闭伤害排名。 */
     @property(Button) private closeButton: Button | null = null;
     /** 关闭奖励预览。 */
@@ -59,7 +62,7 @@ export class GuildDungeonRankingView extends BaseView<{ mode: GuildDungeonRankin
     public onOpen(args?: { mode: GuildDungeonRankingMode }): void {
         super.onOpen(args);
         if (!args || !this.panel || !this.rewardPanel || !this.closeButton || !this.rewardCloseButton
-            || !this.damage || !this.rewardTiers || !this.own
+            || !this.panels || !this.damage || !this.rewardTiers || !this.own
             || !this.reportButton || [this.podiumSlots, this.podiumAvatars, this.podiumNames].some(rows => rows.length !== 3)) {
             throw new Error("公会副本排名预制体绑定缺失");
         }
@@ -94,8 +97,7 @@ export class GuildDungeonRankingView extends BaseView<{ mode: GuildDungeonRankin
     private render(): void {
         const model = GuildDungeonModel.instance;
         const rankMode = this.args?.mode === "damage";
-        this.panel!.node.active = rankMode;
-        this.rewardPanel!.node.active = !rankMode;
+        this.panels!.setState(rankMode ? "damage" : "rewards");
         this.reportButton!.interactable = !GuildDungeonController.instance.busy;
         if (rankMode) {
             this.renderDamage();

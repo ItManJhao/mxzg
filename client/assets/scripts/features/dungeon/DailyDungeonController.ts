@@ -1,4 +1,6 @@
 /** 日常副本协议控制器。查看、挑战与扫荡经认证通道发送，服务器在挑战回包前完成结算。 */
+import { GlobalI18n } from "../../kernel/config/GlobalI18n";
+import { GlobalLog } from "../../kernel/core/GlobalLog";
 import { DAILY_DUNGEON_ENTRIES, type DailyDungeonKind } from "./data/DailyDungeonData";
 import type { DailyDungeonState } from "./data/DungeonModelData";
 import { RequestIdUtils } from "../../kernel/core/RequestIdUtils";
@@ -284,7 +286,10 @@ export class DailyDungeonController extends BaseController {
         if (kind !== this.visible) {
             return;
         }
-        GlobalUI.instance.toast(error instanceof Error ? error.message : "副本请求失败");
+        if (!(error instanceof SocketFailure)) {
+            GlobalLog.shared.classified("MODULE", "warn", "DailyDungeonController", String(error));
+        }
+        GlobalUI.instance.toast(error instanceof SocketFailure ? error.message : GlobalI18n.instance.t("dungeon.requestFailed"));
         if (!interrupted && challenge) {
             this.refreshVisible();
         }

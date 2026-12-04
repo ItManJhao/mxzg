@@ -20,6 +20,7 @@ import { BattleReplayUtils } from "../assets/scripts/features/battle/utils/Battl
 import { BattleReplayPreview } from "../assets/scripts/features/battle/ui/BattleReplayPreview";
 import { BattlePageUtils } from "../assets/scripts/features/battle/ui/BattlePageUtils";
 import { MainChapterController } from "../assets/scripts/features/battle/MainChapterController";
+import { UIStateSwitch } from "../assets/scripts/kernel/framework/ui/UIStateSwitch";
 import { BattleDetailLayer } from "../assets/scripts/features/battle/ui/BattleDetailLayer";
 import { BagInfoView } from "../assets/scripts/features/bag/ui/BagInfoView";
 import { BagItemCatalog } from "../assets/scripts/features/bag/utils/BagItemCatalog";
@@ -161,8 +162,11 @@ function statisticsFixture(): BattleDetailLayer {
     value.closeButton = node("CloseButton", root).addComponent(Button);
     value.attackerList = list("Attackers", root);
     value.defenderList = list("Defenders", root);
-    value.attackerWin = node("AttackerWin", root);
-    value.defenderWin = node("DefenderWin", root);
+    value.resultSwitch = root.addComponent(UIStateSwitch);
+    value.resultSwitch.configure([
+        { state: "attacker", nodes: [node("AttackerWin", root)] },
+        { state: "defender", nodes: [node("DefenderWin", root)] },
+    ]);
     value.missingNotice = node("MissingNotice", root).addComponent(Label);
     value.attackerName = node("AttackerName", root).addComponent(Label);
     value.defenderName = node("DefenderName", root).addComponent(Label);

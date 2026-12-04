@@ -1,4 +1,5 @@
 /** 公会成员窗，读取真实名册显示人数和职务，通过通用确认框发起退会或会长任免。 */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { GuildMemberData } from "../data/GuildModelData";
 import type { GuildRosterArgs } from "../data/GuildViewData";
 import { _decorator, Button, Label, Node } from "cc";
@@ -81,10 +82,10 @@ export class GuildMemberView extends BaseView<GuildRosterArgs> {
         if (!guildId || GuildController.instance.busy) {
             return;
         }
-        const title = member.deputy ? "降为成员" : "升为副会长";
+        const title = member.deputy ? GlobalI18n.instance.t("guild.demote") : GlobalI18n.instance.t("guild.promote");
         void GlobalUI.instance.openChild(this, ConfirmView, {
             title,
-            message: `确定将「${member.nickname}」${title}？`,
+            message: GlobalI18n.instance.t(member.deputy ? "guild.demoteConfirm" : "guild.promoteConfirm", member.nickname),
             onConfirm: () => GuildController.instance.change({
                 action: member.deputy ? "REMOVE_DEPUTY" : "SET_DEPUTY",
                 guildId,
@@ -105,9 +106,9 @@ export class GuildMemberView extends BaseView<GuildRosterArgs> {
         const disband = guild.memberCount === 1
             && snapshot.members.some(member => member.id === this.args?.roleId && member.leader);
         void GlobalUI.instance.openChild(this, ConfirmView, {
-            title: disband ? "解散公会" : "退出公会",
-            message: disband ? `离开将解散「${guild.name}」，确定继续？`
-                : `确定退出「${guild.name}」？退出后需等待冷却才能加入公会。`,
+            title: disband ? GlobalI18n.instance.t("guild.disband") : GlobalI18n.instance.t("guild.leave"),
+            message: disband ? GlobalI18n.instance.t("guild.disbandConfirm", guild.name)
+                : GlobalI18n.instance.t("guild.leaveConfirm", guild.name),
             onConfirm: () => GuildController.instance.change({ action: "LEAVE", guildId: guild.id }),
         }).catch(() => {
             // GlobalUI 统一提示打开失败。

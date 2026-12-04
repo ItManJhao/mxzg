@@ -61,6 +61,12 @@
       },
       {
         "__id__": 652
+      },
+      {
+        "__id__": 704
+      },
+      {
+        "__id__": 705
       }
     ],
     "_prefab": {
@@ -480,6 +486,9 @@
       },
       {
         "__id__": 24
+      },
+      {
+        "__id__": 653
       }
     ],
     "_prefab": {
@@ -544,7 +553,7 @@
     "_actualFontSize": 30,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "竞 技 场",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -644,6 +653,9 @@
       },
       {
         "__id__": 32
+      },
+      {
+        "__id__": 654
       }
     ],
     "_prefab": {
@@ -1301,6 +1313,9 @@
       },
       {
         "__id__": 62
+      },
+      {
+        "__id__": 709
       }
     ],
     "_prefab": {
@@ -1480,7 +1495,11 @@
       "z": 0
     },
     "_objFlags": 0,
-    "_children": [],
+    "_children": [
+      {
+        "__id__": 710
+      }
+    ],
     "_name": "ChampionButton",
     "_mobility": 0,
     "_lscale": {
@@ -1498,6 +1517,9 @@
       },
       {
         "__id__": 70
+      },
+      {
+        "__id__": 655
       }
     ],
     "_prefab": {
@@ -1580,7 +1602,7 @@
       "a": 255
     },
     "_spriteFrame": {
-      "__uuid__": "20452d0a-6797-4752-987e-f0fadd90dea2@f9941",
+      "__uuid__": "71d448c2-d11a-48b1-a4d0-82f30dcf31c9@f9941",
       "__expectedType__": "cc.SpriteFrame"
     },
     "_type": 0,
@@ -1702,6 +1724,9 @@
       },
       {
         "__id__": 78
+      },
+      {
+        "__id__": 656
       }
     ],
     "_prefab": {
@@ -2032,6 +2057,9 @@
       },
       {
         "__id__": 90
+      },
+      {
+        "__id__": 657
       }
     ],
     "_prefab": {
@@ -2074,7 +2102,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 132,
+      "width": 112,
       "height": 35
     },
     "_objFlags": 0,
@@ -2096,7 +2124,7 @@
     "_actualFontSize": 25,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "挑战",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -2203,6 +2231,9 @@
       },
       {
         "__id__": 98
+      },
+      {
+        "__id__": 658
       }
     ],
     "_prefab": {
@@ -2533,6 +2564,9 @@
       },
       {
         "__id__": 110
+      },
+      {
+        "__id__": 659
       }
     ],
     "_prefab": {
@@ -2575,7 +2609,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 132,
+      "width": 112,
       "height": 35
     },
     "_objFlags": 0,
@@ -2597,7 +2631,7 @@
     "_actualFontSize": 25,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "排名",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -2704,6 +2738,9 @@
       },
       {
         "__id__": 118
+      },
+      {
+        "__id__": 660
       }
     ],
     "_prefab": {
@@ -3034,6 +3071,9 @@
       },
       {
         "__id__": 130
+      },
+      {
+        "__id__": 661
       }
     ],
     "_prefab": {
@@ -3076,7 +3116,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 132,
+      "width": 112,
       "height": 35
     },
     "_objFlags": 0,
@@ -3098,7 +3138,7 @@
     "_actualFontSize": 25,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "每日奖励",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -3205,6 +3245,9 @@
       },
       {
         "__id__": 138
+      },
+      {
+        "__id__": 662
       }
     ],
     "_prefab": {
@@ -3535,6 +3578,9 @@
       },
       {
         "__id__": 150
+      },
+      {
+        "__id__": 663
       }
     ],
     "_prefab": {
@@ -3577,7 +3623,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 132,
+      "width": 112,
       "height": 35
     },
     "_objFlags": 0,
@@ -3599,7 +3645,7 @@
     "_actualFontSize": 25,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "排名奖励",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -4106,6 +4152,9 @@
       },
       {
         "__id__": 172
+      },
+      {
+        "__id__": 664
       }
     ],
     "_prefab": {
@@ -4407,6 +4456,9 @@
       },
       {
         "__id__": 184
+      },
+      {
+        "__id__": 665
       }
     ],
     "_prefab": {
@@ -4840,6 +4892,9 @@
       },
       {
         "__id__": 202
+      },
+      {
+        "__id__": 666
       }
     ],
     "_prefab": {
@@ -5004,6 +5059,9 @@
       },
       {
         "__id__": 210
+      },
+      {
+        "__id__": 667
       }
     ],
     "_prefab": {
@@ -5198,6 +5256,9 @@
       },
       {
         "__id__": 216
+      },
+      {
+        "__id__": 668
       }
     ],
     "_prefab": {
@@ -5762,6 +5823,9 @@
       },
       {
         "__id__": 248
+      },
+      {
+        "__id__": 669
       }
     ],
     "_prefab": {
@@ -5898,6 +5962,9 @@
       },
       {
         "__id__": 246
+      },
+      {
+        "__id__": 670
       }
     ],
     "_prefab": {
@@ -5940,7 +6007,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 126,
+      "width": 106,
       "height": 44
     },
     "_objFlags": 0,
@@ -5962,7 +6029,7 @@
     "_actualFontSize": 23,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "防守布阵",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -6124,6 +6191,9 @@
       },
       {
         "__id__": 262
+      },
+      {
+        "__id__": 671
       }
     ],
     "_prefab": {
@@ -6260,6 +6330,9 @@
       },
       {
         "__id__": 260
+      },
+      {
+        "__id__": 672
       }
     ],
     "_prefab": {
@@ -6302,7 +6375,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 126,
+      "width": 106,
       "height": 44
     },
     "_objFlags": 0,
@@ -6324,7 +6397,7 @@
     "_actualFontSize": 23,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "挑战记录",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -6486,6 +6559,9 @@
       },
       {
         "__id__": 276
+      },
+      {
+        "__id__": 673
       }
     ],
     "_prefab": {
@@ -6622,6 +6698,9 @@
       },
       {
         "__id__": 274
+      },
+      {
+        "__id__": 674
       }
     ],
     "_prefab": {
@@ -6664,7 +6743,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 126,
+      "width": 106,
       "height": 44
     },
     "_objFlags": 0,
@@ -6686,7 +6765,7 @@
     "_actualFontSize": 23,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "刷新对手",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -6841,6 +6920,12 @@
       },
       {
         "__id__": 282
+      },
+      {
+        "__id__": 675
+      },
+      {
+        "__id__": 706
       }
     ],
     "_prefab": {
@@ -7012,6 +7097,9 @@
       },
       {
         "__id__": 306
+      },
+      {
+        "__id__": 676
       }
     ],
     "_prefab": {
@@ -7375,6 +7463,9 @@
       },
       {
         "__id__": 304
+      },
+      {
+        "__id__": 677
       }
     ],
     "_prefab": {
@@ -7417,7 +7508,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 132,
+      "width": 121,
       "height": 32
     },
     "_objFlags": 0,
@@ -7439,7 +7530,7 @@
     "_actualFontSize": 23,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "跳过战斗",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -7782,6 +7873,9 @@
       },
       {
         "__id__": 318
+      },
+      {
+        "__id__": 678
       }
     ],
     "_prefab": {
@@ -7846,7 +7940,7 @@
     "_actualFontSize": 23,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "每周宝箱",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -7943,6 +8037,9 @@
       },
       {
         "__id__": 324
+      },
+      {
+        "__id__": 679
       }
     ],
     "_prefab": {
@@ -8379,6 +8476,9 @@
       },
       {
         "__id__": 344
+      },
+      {
+        "__id__": 680
       }
     ],
     "_prefab": {
@@ -8573,6 +8673,9 @@
       },
       {
         "__id__": 350
+      },
+      {
+        "__id__": 681
       }
     ],
     "_prefab": {
@@ -8737,6 +8840,9 @@
       },
       {
         "__id__": 358
+      },
+      {
+        "__id__": 682
       }
     ],
     "_prefab": {
@@ -8931,6 +9037,9 @@
       },
       {
         "__id__": 364
+      },
+      {
+        "__id__": 683
       }
     ],
     "_prefab": {
@@ -9095,6 +9204,9 @@
       },
       {
         "__id__": 372
+      },
+      {
+        "__id__": 684
       }
     ],
     "_prefab": {
@@ -9289,6 +9401,9 @@
       },
       {
         "__id__": 378
+      },
+      {
+        "__id__": 685
       }
     ],
     "_prefab": {
@@ -9453,6 +9568,9 @@
       },
       {
         "__id__": 386
+      },
+      {
+        "__id__": 686
       }
     ],
     "_prefab": {
@@ -9647,6 +9765,9 @@
       },
       {
         "__id__": 392
+      },
+      {
+        "__id__": 687
       }
     ],
     "_prefab": {
@@ -9811,6 +9932,9 @@
       },
       {
         "__id__": 400
+      },
+      {
+        "__id__": 688
       }
     ],
     "_prefab": {
@@ -10005,6 +10129,9 @@
       },
       {
         "__id__": 406
+      },
+      {
+        "__id__": 689
       }
     ],
     "_prefab": {
@@ -10169,6 +10296,9 @@
       },
       {
         "__id__": 414
+      },
+      {
+        "__id__": 690
       }
     ],
     "_prefab": {
@@ -10363,6 +10493,9 @@
       },
       {
         "__id__": 420
+      },
+      {
+        "__id__": 691
       }
     ],
     "_prefab": {
@@ -10509,7 +10642,11 @@
       "z": 0
     },
     "_objFlags": 0,
-    "_children": [],
+    "_children": [
+      {
+        "__id__": 726
+      }
+    ],
     "_name": "ArenaShopButton",
     "_mobility": 0,
     "_lscale": {
@@ -10523,10 +10660,10 @@
         "__id__": 424
       },
       {
-        "__id__": 426
+        "__id__": 428
       },
       {
-        "__id__": 428
+        "__id__": 692
       }
     ],
     "_prefab": {
@@ -10592,7 +10729,7 @@
     "_objFlags": 0,
     "__editorExtras__": {},
     "node": {
-      "__id__": 421
+      "__id__": 726
     },
     "_enabled": true,
     "__prefab": {
@@ -10609,7 +10746,7 @@
       "a": 255
     },
     "_spriteFrame": {
-      "__uuid__": "cd3f7542-06ef-4fb7-9197-057911ec9a61@f9941",
+      "__uuid__": "ed835da0-9528-4a9e-9753-b3562fc92fad@f9941",
       "__expectedType__": "cc.SpriteFrame"
     },
     "_type": 0,
@@ -11790,6 +11927,9 @@
       },
       {
         "__id__": 480
+      },
+      {
+        "__id__": 693
       }
     ],
     "_prefab": {
@@ -12455,6 +12595,9 @@
       },
       {
         "__id__": 508
+      },
+      {
+        "__id__": 694
       }
     ],
     "_prefab": {
@@ -12616,6 +12759,9 @@
       },
       {
         "__id__": 514
+      },
+      {
+        "__id__": 695
       }
     ],
     "_prefab": {
@@ -12913,6 +13059,9 @@
       },
       {
         "__id__": 526
+      },
+      {
+        "__id__": 696
       }
     ],
     "_prefab": {
@@ -13074,6 +13223,9 @@
       },
       {
         "__id__": 532
+      },
+      {
+        "__id__": 697
       }
     ],
     "_prefab": {
@@ -13245,6 +13397,9 @@
       },
       {
         "__id__": 540
+      },
+      {
+        "__id__": 698
       }
     ],
     "_prefab": {
@@ -13575,6 +13730,9 @@
       },
       {
         "__id__": 552
+      },
+      {
+        "__id__": 699
       }
     ],
     "_prefab": {
@@ -13617,7 +13775,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 60,
+      "width": 57,
       "height": 31
     },
     "_objFlags": 0,
@@ -13809,7 +13967,11 @@
       "z": 0
     },
     "_objFlags": 0,
-    "_children": [],
+    "_children": [
+      {
+        "__id__": 718
+      }
+    ],
     "_name": "OwnRankRibbon",
     "_mobility": 0,
     "_lscale": {
@@ -13906,7 +14068,7 @@
       "a": 255
     },
     "_spriteFrame": {
-      "__uuid__": "6dd14941-10db-4594-b9ca-8106425f7b1a@f9941",
+      "__uuid__": "a77818fd-ae19-4f5d-ab40-98240984255a@f9941",
       "__expectedType__": "cc.SpriteFrame"
     },
     "_type": 0,
@@ -15020,6 +15182,9 @@
       },
       {
         "__id__": 612
+      },
+      {
+        "__id__": 700
       }
     ],
     "_prefab": {
@@ -15181,6 +15346,9 @@
       },
       {
         "__id__": 618
+      },
+      {
+        "__id__": 701
       }
     ],
     "_prefab": {
@@ -15245,7 +15413,7 @@
     "_actualFontSize": 19,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "保持排名即可领取",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -15342,6 +15510,9 @@
       },
       {
         "__id__": 624
+      },
+      {
+        "__id__": 702
       }
     ],
     "_prefab": {
@@ -15406,7 +15577,7 @@
     "_actualFontSize": 25,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "保持排名即可获得",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -15507,6 +15678,9 @@
       },
       {
         "__id__": 642
+      },
+      {
+        "__id__": 708
       }
     ],
     "_prefab": {
@@ -15908,6 +16082,9 @@
     },
     "__prefab": {
       "__id__": 643
+    },
+    "rewardStrip": {
+      "__id__": 708
     }
   },
   {
@@ -15946,6 +16123,12 @@
       },
       {
         "__id__": 650
+      },
+      {
+        "__id__": 703
+      },
+      {
+        "__id__": 707
       }
     ],
     "_prefab": {
@@ -16103,45 +16286,9 @@
     "battleMusic": {
       "__id__": 54
     },
-    "tabButtons": [
-      {
-        "__id__": 78
-      },
-      {
-        "__id__": 98
-      },
-      {
-        "__id__": 118
-      },
-      {
-        "__id__": 138
-      }
-    ],
-    "selectedTabs": [
-      {
-        "__id__": 79
-      },
-      {
-        "__id__": 99
-      },
-      {
-        "__id__": 119
-      },
-      {
-        "__id__": 139
-      }
-    ],
-    "pages": [
-      {
-        "__id__": 151
-      },
-      {
-        "__id__": 429
-      },
-      {
-        "__id__": 561
-      }
-    ],
+    "pages": {
+      "__id__": 705
+    },
     "refreshButton": {
       "__id__": 276
     },
@@ -16191,10 +16338,10 @@
       "__id__": 293
     },
     "challengeClock": {
-      "__id__": 282
+      "__id__": 706
     },
     "rewardClock": {
-      "__id__": 650
+      "__id__": 707
     },
     "weeklyCount": {
       "__id__": 324
@@ -16276,6 +16423,1584 @@
     },
     "__prefab": {
       "__id__": 651
+    },
+    "tabGroup": {
+      "__id__": 704
     }
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 19
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "arena.title",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 25
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 63
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 71
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 0,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 85
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "progressUi.challenge",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 91
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 0,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 105
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "arena.ranking",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 111
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 0,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 125
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "arena.dailyReward",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 131
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 0,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 145
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "arena.seasonReward",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 167
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 179
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 197
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 203
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 211
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 235
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 241
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "arena.defenseFormation",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 249
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 255
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "arena.history",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 263
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 269
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 277
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 283
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 299
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "arena.skipBattle",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 313
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "arena.weeklyChest",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 319
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 337
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 345
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 351
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 359
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 365
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 373
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 379
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 387
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 393
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 401
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 407
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 415
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 421
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 475
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 503
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 509
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 521
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 527
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 533
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 547
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 607
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 613
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "arena.preserveRankClaim",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 619
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "arena.preserveRankReward",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 645
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "6653b0ypw1MA6UmjbbBvKM7",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 1
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "tabs": [
+      {
+        "__type__": "UITabItem",
+        "key": "challenge",
+        "button": {
+          "__id__": 78
+        },
+        "normalNode": null,
+        "selectedNode": {
+          "__id__": 79
+        },
+        "lockNode": null,
+        "redDotAnchor": null,
+        "locked": false
+      },
+      {
+        "__type__": "UITabItem",
+        "key": "ranking",
+        "button": {
+          "__id__": 98
+        },
+        "normalNode": null,
+        "selectedNode": {
+          "__id__": 99
+        },
+        "lockNode": null,
+        "redDotAnchor": null,
+        "locked": false
+      },
+      {
+        "__type__": "UITabItem",
+        "key": "daily",
+        "button": {
+          "__id__": 118
+        },
+        "normalNode": null,
+        "selectedNode": {
+          "__id__": 119
+        },
+        "lockNode": null,
+        "redDotAnchor": null,
+        "locked": false
+      },
+      {
+        "__type__": "UITabItem",
+        "key": "season",
+        "button": {
+          "__id__": 138
+        },
+        "normalNode": null,
+        "selectedNode": {
+          "__id__": 139
+        },
+        "lockNode": null,
+        "redDotAnchor": null,
+        "locked": false
+      }
+    ],
+    "initialKey": "challenge",
+    "_id": ""
+  },
+  {
+    "__type__": "21d6dYoXohP5qvxJ7TfjAwp",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 1
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "states": [
+      {
+        "__type__": "UIStateItem",
+        "state": "challenge",
+        "nodes": [
+          {
+            "__id__": 151
+          }
+        ]
+      },
+      {
+        "__type__": "UIStateItem",
+        "state": "ranking",
+        "nodes": [
+          {
+            "__id__": 429
+          }
+        ]
+      },
+      {
+        "__type__": "UIStateItem",
+        "state": "daily",
+        "nodes": [
+          {
+            "__id__": 561
+          }
+        ]
+      },
+      {
+        "__type__": "UIStateItem",
+        "state": "season",
+        "nodes": [
+          {
+            "__id__": 561
+          }
+        ]
+      }
+    ],
+    "initialState": "challenge",
+    "_id": ""
+  },
+  {
+    "__type__": "414adTB1z5ORK1wicEB9aT7",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 277
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "label": {
+      "__id__": 282
+    },
+    "_id": ""
+  },
+  {
+    "__type__": "414adTB1z5ORK1wicEB9aT7",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 645
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "label": {
+      "__id__": 650
+    },
+    "_id": ""
+  },
+  {
+    "__type__": "8ca9cuwWH1ProqVg17BYHNZ",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 625
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "itemPrefab": null,
+    "layout": null,
+    "badgeTemplate": null,
+    "wrap": false,
+    "fixedSlots": [],
+    "scroll": {
+      "__id__": 642
+    },
+    "_id": ""
+  },
+  {
+    "__type__": "07610bSdOZPJ6mC/QkiAgGc",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 55
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "pathTemplate": "arena/ui/pvp-lang_spr-banner-{locale}",
+    "fallbackPath": "arena/ui/pvp-lang_spr-banner",
+    "frameCount": 0,
+    "_id": ""
+  },
+  {
+    "__type__": "cc.Node",
+    "_active": true,
+    "_layer": 33554432,
+    "_parent": {
+      "__id__": 63
+    },
+    "_euler": {
+      "__type__": "cc.Vec3",
+      "z": 0,
+      "y": 0,
+      "x": 0
+    },
+    "_id": "",
+    "_lpos": {
+      "__type__": "cc.Vec3",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "_objFlags": 0,
+    "_children": [],
+    "_name": "ChampionCaption",
+    "_mobility": 0,
+    "_lscale": {
+      "__type__": "cc.Vec3",
+      "x": 1,
+      "y": 1,
+      "z": 1
+    },
+    "_components": [
+      {
+        "__id__": 712
+      },
+      {
+        "__id__": 714
+      },
+      {
+        "__id__": 716
+      }
+    ],
+    "_prefab": {
+      "__id__": 711
+    },
+    "__editorExtras__": {},
+    "_lrot": {
+      "__type__": "cc.Quat",
+      "z": 0,
+      "w": 1,
+      "y": 0,
+      "x": 0
+    }
+  },
+  {
+    "instance": null,
+    "__type__": "cc.PrefabInfo",
+    "nestedPrefabInstanceRoots": null,
+    "root": {
+      "__id__": 1
+    },
+    "targetOverrides": null,
+    "asset": {
+      "__id__": 0
+    },
+    "fileId": "76daf387-98de-4dfb-8f91-6afaadd37cc4"
+  },
+  {
+    "_enabled": true,
+    "_name": "",
+    "__prefab": {
+      "__id__": 713
+    },
+    "node": {
+      "__id__": 710
+    },
+    "_contentSize": {
+      "__type__": "cc.Size",
+      "width": 84,
+      "height": 40
+    },
+    "_objFlags": 0,
+    "__type__": "cc.UITransform",
+    "__editorExtras__": {},
+    "_id": "",
+    "_anchorPoint": {
+      "__type__": "cc.Vec2",
+      "x": 0.5,
+      "y": 0.5
+    }
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "97073184-8ca4-46b5-a8a6-7dc58744d3f3"
+  },
+  {
+    "_underlineHeight": 2,
+    "_actualFontSize": 21,
+    "_isItalic": false,
+    "_spacingX": 0,
+    "_string": "",
+    "_font": null,
+    "_srcBlendFactor": 2,
+    "__type__": "cc.Label",
+    "_color": {
+      "__type__": "cc.Color",
+      "r": 255,
+      "g": 255,
+      "b": 255,
+      "a": 255
+    },
+    "_overflow": 2,
+    "_horizontalAlign": 1,
+    "_outlineWidth": 2,
+    "_isBold": true,
+    "_shadowOffset": {
+      "__type__": "cc.Vec2",
+      "y": -2,
+      "x": 2
+    },
+    "_shadowColor": {
+      "__type__": "cc.Color",
+      "r": 0,
+      "g": 0,
+      "b": 0,
+      "a": 255
+    },
+    "_customMaterial": null,
+    "__editorExtras__": {},
+    "_name": "",
+    "_shadowBlur": 2,
+    "_lineHeight": 25,
+    "_enableOutline": true,
+    "_outlineColor": {
+      "__type__": "cc.Color",
+      "r": 31,
+      "g": 22,
+      "b": 20,
+      "a": 255
+    },
+    "_isSystemFontUsed": true,
+    "_enableShadow": false,
+    "_dstBlendFactor": 4,
+    "_enabled": true,
+    "_isUnderline": false,
+    "_fontSize": 21,
+    "_fontFamily": "Arial",
+    "_id": "",
+    "_objFlags": 0,
+    "_verticalAlign": 1,
+    "_enableWrapText": false,
+    "_cacheMode": 0,
+    "__prefab": {
+      "__id__": 715
+    },
+    "node": {
+      "__id__": 710
+    }
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "201497c6-9016-4ecf-a855-c43ef4a3c496"
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 710
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 717
+    },
+    "langKey": "arena.champions",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "1991dedd-5208-4c7d-9f39-7d4377512941"
+  },
+  {
+    "__type__": "cc.Node",
+    "_active": true,
+    "_layer": 33554432,
+    "_parent": {
+      "__id__": 555
+    },
+    "_euler": {
+      "__type__": "cc.Vec3",
+      "z": 0,
+      "y": 0,
+      "x": 0
+    },
+    "_id": "",
+    "_lpos": {
+      "__type__": "cc.Vec3",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "_objFlags": 0,
+    "_children": [],
+    "_name": "OwnRankCaption",
+    "_mobility": 0,
+    "_lscale": {
+      "__type__": "cc.Vec3",
+      "x": 1,
+      "y": 1,
+      "z": 1
+    },
+    "_components": [
+      {
+        "__id__": 720
+      },
+      {
+        "__id__": 722
+      },
+      {
+        "__id__": 724
+      }
+    ],
+    "_prefab": {
+      "__id__": 719
+    },
+    "__editorExtras__": {},
+    "_lrot": {
+      "__type__": "cc.Quat",
+      "z": 0,
+      "w": 1,
+      "y": 0,
+      "x": 0
+    }
+  },
+  {
+    "instance": null,
+    "__type__": "cc.PrefabInfo",
+    "nestedPrefabInstanceRoots": null,
+    "root": {
+      "__id__": 1
+    },
+    "targetOverrides": null,
+    "asset": {
+      "__id__": 0
+    },
+    "fileId": "1977e391-a5da-432c-8eb9-631214368563"
+  },
+  {
+    "_enabled": true,
+    "_name": "",
+    "__prefab": {
+      "__id__": 721
+    },
+    "node": {
+      "__id__": 718
+    },
+    "_contentSize": {
+      "__type__": "cc.Size",
+      "width": 180,
+      "height": 33
+    },
+    "_objFlags": 0,
+    "__type__": "cc.UITransform",
+    "__editorExtras__": {},
+    "_id": "",
+    "_anchorPoint": {
+      "__type__": "cc.Vec2",
+      "x": 0.5,
+      "y": 0.5
+    }
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "9c7840b0-f17d-4dd4-ad62-d52ce9c679fe"
+  },
+  {
+    "_underlineHeight": 2,
+    "_actualFontSize": 23,
+    "_isItalic": false,
+    "_spacingX": 0,
+    "_string": "",
+    "_font": null,
+    "_srcBlendFactor": 2,
+    "__type__": "cc.Label",
+    "_color": {
+      "__type__": "cc.Color",
+      "r": 255,
+      "g": 255,
+      "b": 255,
+      "a": 255
+    },
+    "_overflow": 2,
+    "_horizontalAlign": 1,
+    "_outlineWidth": 2,
+    "_isBold": true,
+    "_shadowOffset": {
+      "__type__": "cc.Vec2",
+      "y": -2,
+      "x": 2
+    },
+    "_shadowColor": {
+      "__type__": "cc.Color",
+      "r": 0,
+      "g": 0,
+      "b": 0,
+      "a": 255
+    },
+    "_customMaterial": null,
+    "__editorExtras__": {},
+    "_name": "",
+    "_shadowBlur": 2,
+    "_lineHeight": 27,
+    "_enableOutline": true,
+    "_outlineColor": {
+      "__type__": "cc.Color",
+      "r": 31,
+      "g": 22,
+      "b": 20,
+      "a": 255
+    },
+    "_isSystemFontUsed": true,
+    "_enableShadow": false,
+    "_dstBlendFactor": 4,
+    "_enabled": true,
+    "_isUnderline": false,
+    "_fontSize": 23,
+    "_fontFamily": "Arial",
+    "_id": "",
+    "_objFlags": 0,
+    "_verticalAlign": 1,
+    "_enableWrapText": false,
+    "_cacheMode": 0,
+    "__prefab": {
+      "__id__": 723
+    },
+    "node": {
+      "__id__": 718
+    }
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "8ed68bc3-89bd-4861-9366-e36b846b9930"
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 718
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 725
+    },
+    "langKey": "arena.myRank",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "d4092115-f45c-412b-853e-2a4fe63303d3"
+  },
+  {
+    "__type__": "cc.Node",
+    "_active": true,
+    "_layer": 33554432,
+    "_parent": {
+      "__id__": 421
+    },
+    "_euler": {
+      "__type__": "cc.Vec3",
+      "z": 0,
+      "y": 0,
+      "x": 0
+    },
+    "_id": "",
+    "_lpos": {
+      "__type__": "cc.Vec3",
+      "x": 0,
+      "y": 9,
+      "z": 0
+    },
+    "_objFlags": 0,
+    "_children": [
+      {
+        "__id__": 729
+      }
+    ],
+    "_name": "ShopIcon",
+    "_mobility": 0,
+    "_lscale": {
+      "__type__": "cc.Vec3",
+      "x": 1,
+      "y": 1,
+      "z": 1
+    },
+    "_components": [
+      {
+        "__id__": 728
+      },
+      {
+        "__id__": 426
+      }
+    ],
+    "_prefab": {
+      "__id__": 727
+    },
+    "__editorExtras__": {},
+    "_lrot": {
+      "__type__": "cc.Quat",
+      "z": 0,
+      "w": 1,
+      "y": 0,
+      "x": 0
+    }
+  },
+  {
+    "instance": null,
+    "__type__": "cc.PrefabInfo",
+    "nestedPrefabInstanceRoots": null,
+    "root": {
+      "__id__": 1
+    },
+    "targetOverrides": null,
+    "asset": {
+      "__id__": 0
+    },
+    "fileId": "8ae072e62c294901a1f367"
+  },
+  {
+    "_enabled": true,
+    "_name": "",
+    "__prefab": null,
+    "node": {
+      "__id__": 726
+    },
+    "_contentSize": {
+      "__type__": "cc.Size",
+      "width": 56,
+      "height": 58
+    },
+    "_objFlags": 0,
+    "__type__": "cc.UITransform",
+    "__editorExtras__": {},
+    "_id": "",
+    "_anchorPoint": {
+      "__type__": "cc.Vec2",
+      "x": 0.5,
+      "y": 0.5
+    }
+  },
+  {
+    "__type__": "cc.Node",
+    "_active": true,
+    "_layer": 33554432,
+    "_parent": {
+      "__id__": 726
+    },
+    "_euler": {
+      "__type__": "cc.Vec3",
+      "z": 0,
+      "y": 0,
+      "x": 0
+    },
+    "_id": "",
+    "_lpos": {
+      "__type__": "cc.Vec3",
+      "x": 0,
+      "y": -37,
+      "z": 0
+    },
+    "_objFlags": 0,
+    "_children": [],
+    "_name": "ShopCaption",
+    "_mobility": 0,
+    "_lscale": {
+      "__type__": "cc.Vec3",
+      "x": 1,
+      "y": 1,
+      "z": 1
+    },
+    "_components": [
+      {
+        "__id__": 731
+      },
+      {
+        "__id__": 732
+      },
+      {
+        "__id__": 733
+      }
+    ],
+    "_prefab": {
+      "__id__": 730
+    },
+    "__editorExtras__": {},
+    "_lrot": {
+      "__type__": "cc.Quat",
+      "z": 0,
+      "w": 1,
+      "y": 0,
+      "x": 0
+    }
+  },
+  {
+    "instance": null,
+    "__type__": "cc.PrefabInfo",
+    "nestedPrefabInstanceRoots": null,
+    "root": {
+      "__id__": 1
+    },
+    "targetOverrides": null,
+    "asset": {
+      "__id__": 0
+    },
+    "fileId": "faacf2fc9fd94bd8831a92"
+  },
+  {
+    "__type__": "cc.UITransform",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 729
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "_contentSize": {
+      "__type__": "cc.Size",
+      "width": 68,
+      "height": 22
+    },
+    "_anchorPoint": {
+      "__type__": "cc.Vec2",
+      "x": 0.5,
+      "y": 0.5
+    },
+    "_id": ""
+  },
+  {
+    "__type__": "cc.Label",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 729
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "_underlineHeight": 2,
+    "_actualFontSize": 16,
+    "_isItalic": false,
+    "_spacingX": 0,
+    "_string": "",
+    "_font": null,
+    "_srcBlendFactor": 2,
+    "_color": {
+      "__type__": "cc.Color",
+      "r": 255,
+      "g": 255,
+      "b": 255,
+      "a": 255
+    },
+    "_overflow": 2,
+    "_horizontalAlign": 1,
+    "_outlineWidth": 2,
+    "_isBold": true,
+    "_shadowOffset": {
+      "__type__": "cc.Vec2",
+      "y": -2,
+      "x": 2
+    },
+    "_shadowColor": {
+      "__type__": "cc.Color",
+      "r": 0,
+      "g": 0,
+      "b": 0,
+      "a": 255
+    },
+    "_customMaterial": null,
+    "_shadowBlur": 2,
+    "_lineHeight": 18,
+    "_enableOutline": true,
+    "_outlineColor": {
+      "__type__": "cc.Color",
+      "r": 31,
+      "g": 22,
+      "b": 20,
+      "a": 255
+    },
+    "_isSystemFontUsed": true,
+    "_enableShadow": false,
+    "_dstBlendFactor": 4,
+    "_isUnderline": false,
+    "_fontSize": 16,
+    "_fontFamily": "Arial",
+    "_id": "",
+    "_verticalAlign": 1,
+    "_enableWrapText": false,
+    "_cacheMode": 0
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 729
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "arena.shopEntry",
+    "shrink": true,
+    "_id": ""
   }
 ]

@@ -2,6 +2,7 @@
  * 公会战地图：展示赛程、匹配、三路推进和战果，提供编队、战报及宝箱入口。
  * 地图资源和回放挂点保存在预制体，赛程、对局及领取交由公会战控制器处理。
  */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { GuildWarViewArgs } from "../data/GuildViewData";
 import { _decorator, Button, Label, Node, Sprite, SpriteFrame, UITransform } from "cc";
 import { GlobalLog } from "../../../kernel/core/GlobalLog";
@@ -194,7 +195,7 @@ export class GuildWarView extends BaseView<GuildWarViewArgs> {
         const plate = this.opponentLabel!.node.parent!;
         plate.active = !!opponent;
         this.opponentLabel!.string = opponent ? `[${opponent.serverId}] ${opponent.name}` : "";
-        const waiting = GuildWarController.instance.busy ? "正在读取公会战赛程" : "等待公会战赛程同步";
+        const waiting = GuildWarController.instance.busy ? GlobalI18n.instance.t("guild.warScheduleLoading") : GlobalI18n.instance.t("guild.warSchedulePending");
         this.statusLabel!.string = state ? this.stageCaption(state) : waiting;
         const preparing = state?.stage === "PREPARE" && state.matchStatus === "MATCHED";
         const adjusting = state?.stage === "ADJUST" && state.matchStatus === "MATCHED";
@@ -206,9 +207,9 @@ export class GuildWarView extends BaseView<GuildWarViewArgs> {
         }
         this.rewardReminder!.active = !!state?.rewardClaimable;
         this.formationButton!.node.active = preparing;
-        this.formationCaption!.string = state?.lineup?.ownRoad ? "修改编队" : "设置队伍";
+        this.formationCaption!.string = state?.lineup?.ownRoad ? GlobalI18n.instance.t("guild.warChangeFormation") : GlobalI18n.instance.t("guild.warSetTeam");
         this.lineupHint!.node.parent!.active = preparing || adjusting;
-        this.lineupHint!.string = preparing ? "点击己方城池查看或更换路线" : "会长和副会长可点击己方城池调整队列";
+        this.lineupHint!.string = preparing ? GlobalI18n.instance.t("guild.warSetupHint") : GlobalI18n.instance.t("guild.warLeaderHint");
         this.renderRoadCounts(preparing || adjusting ? state : null, currentBattle);
     }
 
@@ -258,10 +259,10 @@ export class GuildWarView extends BaseView<GuildWarViewArgs> {
             return;
         }
         if (state.battle && ["FIGHTING", "REST"].includes(state.stage)) {
-            const ownName = GuildModel.instance.snapshot?.guild?.name ?? "己方公会";
+            const ownName = GuildModel.instance.snapshot?.guild?.name ?? GlobalI18n.instance.t("guild.ownGuild");
             void GlobalUI.instance.openChild(this, GuildWarHistoryView, {
                 road, ownName, opponentName: state.opponent?.name,
-                sides: ["己方", state.opponent ? `[${state.opponent.serverId}]` : "对方"],
+                sides: [GlobalI18n.instance.t("guild.ownSide"), state.opponent ? `[${state.opponent.serverId}]` : GlobalI18n.instance.t("guild.enemySide")],
                 play: (bytes: Uint8Array) => this.startReplay(bytes),
             }).catch(() => {
                 // 预制体加载失败使用框架反馈。
@@ -272,11 +273,11 @@ export class GuildWarView extends BaseView<GuildWarViewArgs> {
             return;
         }
         if (!own) {
-            GlobalUI.instance.toast("对方的布阵信息是机密");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("guild.enemyPrivate"));
             return;
         }
         if (!state.lineup) {
-            GlobalUI.instance.toast("正在同步公会战队列");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("guild.warQueueSync"));
             return;
         }
         void GlobalUI.instance.openChild(this, GuildWarLineupView).catch(() => {
@@ -305,12 +306,12 @@ export class GuildWarView extends BaseView<GuildWarViewArgs> {
         const failed = (error: unknown) => {
             if (!stale()) {
                 GlobalLog.shared.classified("MODULE", "warn", "GuildWarView", "公会战战报播放失败：" + String(error));
-                GlobalUI.instance.toast("公会战战报播放失败");
+                GlobalUI.instance.toast(GlobalI18n.instance.t("guild.warReplayFailed"));
                 this.finishReplay();
             }
         };
-        void BattleReplayPreview.open(this.replayHost!, bytes, false, back, undefined, "对方阵容", true,
-            async () => back(), false, stale, undefined, undefined, names => names.attacker || "公会战阵容", failed).then(stop => {
+        void BattleReplayPreview.open(this.replayHost!, bytes, false, back, undefined, GlobalI18n.instance.t("guild.enemyFormation"), true,
+            async () => back(), false, stale, undefined, undefined, names => names.attacker || GlobalI18n.instance.t("guild.warFormation"), failed).then(stop => {
                 if (stale()) {
                     stop();
                 } else {
@@ -338,16 +339,16 @@ export class GuildWarView extends BaseView<GuildWarViewArgs> {
     private openFormation(): void {
         const lineup = GuildWarModel.instance.snapshot?.lineup;
         if (!lineup) {
-            GlobalUI.instance.toast("正在同步公会战阵容");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("guild.warFormationSync"));
             return;
         }
         if (!lineup.canSave) {
-            GlobalUI.instance.toast("当前没有本轮编队资格");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("guild.warFormationIneligible"));
             return;
         }
         const heroes = HeroRosterModel.instance.snapshot.heroes;
         if (!heroes.some(hero => hero.level >= lineup.minHeroLevel)) {
-            GlobalUI.instance.toast(`没有达到 ${lineup.minHeroLevel} 级的可出战英雄`);
+            GlobalUI.instance.toast(GlobalI18n.instance.t("guild.heroLevelMissing", lineup.minHeroLevel));
             return;
         }
         const controller = GuildWarController.instance;
@@ -355,8 +356,8 @@ export class GuildWarView extends BaseView<GuildWarViewArgs> {
         lineup.members.forEach(member => counts[member.road - 1]++);
         const initialRoad = lineup.ownRoad || counts.indexOf(Math.min(...counts)) + 1;
         void GlobalUI.instance.openChild(this, FormationView, {
-            title: "公会战布阵",
-            roadSelection: { initialRoad, requirement: `${lineup.minHeroLevel} 级及以上英雄才可出战` },
+            title: GlobalI18n.instance.t("guild.warFormationTitle"),
+            roadSelection: { initialRoad, requirement: GlobalI18n.instance.t("guild.warHeroLevel", lineup.minHeroLevel) },
             formation: {
                 read: () => this.readFormation(),
                 readGoddessId: () => GuildWarModel.instance.snapshot?.lineup?.goddessId,
@@ -404,27 +405,27 @@ export class GuildWarView extends BaseView<GuildWarViewArgs> {
             : "";
         switch (state.stage) {
             case "REST":
-                return "公会战每周二、四、六举行\n请做好准备";
+                return GlobalI18n.instance.t("guild.warSchedule");
             case "LOCKED":
-                return countdown ? `公会战尚未开放\n开放倒计时 ${countdown}` : "公会战尚未开放";
+                return countdown ? GlobalI18n.instance.t("guild.warNotOpenCountdown", countdown) : GlobalI18n.instance.t("guild.warNotOpen");
         }
         switch (state.matchStatus) {
             case "MATCHING":
-                return "正在匹配公会\n请稍候";
+                return GlobalI18n.instance.t("guild.warMatching");
             case "INACTIVE":
-                return `本轮未进入匹配\n活跃成员 ${state.activeMembers} / ${state.minimumActiveMembers}`;
+                return GlobalI18n.instance.t("guild.warNotMatched", state.activeMembers, state.minimumActiveMembers);
             case "BYE":
-                return "本轮公会战轮空\n暂无匹配对手";
+                return GlobalI18n.instance.t("guild.warBye");
         }
         if (state.matchStatus !== "MATCHED") {
-            return "本轮暂无匹配结果";
+            return GlobalI18n.instance.t("guild.warMissingResult");
         }
         if (state.stage === "FIGHTING") {
-            return state.battle?.status === "SETTLED" ? "本轮公会战已结束"
-                : "公会战进行中\n点击城池查看战况";
+            return state.battle?.status === "SETTLED" ? GlobalI18n.instance.t("guild.warEnded")
+                : GlobalI18n.instance.t("guild.warOngoing");
         }
-        const phase = state.stage === "PREPARE" ? "成员编队阶段" : "会长调整阶段";
-        const eligibility = state.eligibleMember ? "已获得本轮参赛资格" : "本轮匹配名单未包含当前成员";
+        const phase = state.stage === "PREPARE" ? GlobalI18n.instance.t("guild.warMemberPhase") : GlobalI18n.instance.t("guild.warLeaderPhase");
+        const eligibility = state.eligibleMember ? GlobalI18n.instance.t("guild.warEligible") : GlobalI18n.instance.t("guild.warIneligible");
         return `${phase}${countdown ? " " + countdown : ""}\n${eligibility}`;
     }
 
@@ -438,12 +439,12 @@ export class GuildWarView extends BaseView<GuildWarViewArgs> {
     /** 打开原公会战赛程、路战和发奖规则。 */
     private openRules(): void {
         void GlobalUI.instance.openChild(this, RulesView, {
-            title: "公会战",
+            title: GlobalI18n.instance.t("guild.war"),
             message: [
-                "1、公会战每周二、四、六举行，新服开服满三个自然日后解锁。",
-                "2、活动日 0 点自动匹配，最近三天活跃成员不少于 5 人的公会优先匹配，找不到对手时轮空。",
-                "3、0:00 至 19:00 为成员编队阶段，80 级及以上英雄可出战。19:00 至 20:00 由会长和副会长调整三路出场顺序。",
-                "4、20:00 开始三路自动对战，攻破更多城池的一方获胜。参战成员当日可领取战果宝箱，公会成员通过邮件获得奖励。",
+                GlobalI18n.instance.t("guild.warRule1"),
+                GlobalI18n.instance.t("guild.warRule2"),
+                GlobalI18n.instance.t("guild.warRule3"),
+                GlobalI18n.instance.t("guild.warRule4"),
             ].join("\n"),
         }).catch(() => { /* 开窗加载失败由通用框架反馈。 */ });
     }
@@ -452,19 +453,19 @@ export class GuildWarView extends BaseView<GuildWarViewArgs> {
     private openChest(): void {
         const state = GuildWarModel.instance.snapshot;
         if (!state || state.guildId !== this.args?.guildId) {
-            GlobalUI.instance.toast("正在同步公会战状态");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("guild.warSync"));
         } else if (state.rewardAvailable) {
             void GlobalUI.instance.openChild(this, GuildWarRewardView).catch(() => {
                 // 预制体加载失败使用框架反馈。
             });
         } else if (state.stage === "LOCKED") {
-            GlobalUI.instance.toast("区服尚未开放公会战");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("guild.warServerClosed"));
         } else if (state.stage === "REST") {
-            GlobalUI.instance.toast("今天没有公会战");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("guild.warNoEvent"));
         } else if (state.matchStatus !== "MATCHED") {
-            GlobalUI.instance.toast("本轮暂无战果宝箱");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("guild.warChestEmpty"));
         } else {
-            GlobalUI.instance.toast("本轮公会战结算后可领取战果宝箱");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("guild.warChestAfter"));
         }
     }
 }

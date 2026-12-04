@@ -1,4 +1,5 @@
 /** 公会排行子窗，使用公会模型中最新的本服前百、本人排名与前三公会。 */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
@@ -82,13 +83,13 @@ export class GuildRankingView extends BaseView {
             node.getComponent(GuildRankingCell)!.render(row, row.guildId === own?.guildId);
         });
         this._listHint!.node.active = entries.length === 0;
-        this._listHint!.string = snapshot ? "暂无上榜公会" : loading ? "正在读取排行…" : "排行暂未同步";
+        this._listHint!.string = snapshot ? GlobalI18n.instance.t("guild.rankingEmpty") : loading ? GlobalI18n.instance.t("guild.rankingLoading") : GlobalI18n.instance.t("guild.rankingUnsynced");
         this._own!.node.active = !!own && own.rank > 0;
         if (own && own.rank > 0) {
             this._own!.render(own, true);
         }
         this._ownHint!.node.active = !this._own!.node.active;
-        this._ownHint!.string = snapshot ? own ? "我的公会未上榜" : "尚未加入公会" : "";
+        this._ownHint!.string = snapshot ? own ? GlobalI18n.instance.t("guild.rankingNotRanked") : GlobalI18n.instance.t("guild.notJoined") : "";
     }
 
     /** 缺少某个名次时隐藏名牌与徽章，静态领奖台留在原位。 */

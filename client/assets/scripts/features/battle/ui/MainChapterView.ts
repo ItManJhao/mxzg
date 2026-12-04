@@ -1,6 +1,8 @@
 /** 主线挂机主页：静态底板保存关卡、四项收益及三个正式入口，挑战交给页内战场。
  * 挂机显示服务器下发的累计与基础收益，首通结算关闭后对比新旧收益。领取成功后本页播放收取效果。
  * 页面关闭取消显示但保留服务端待结算状态，奖励到账与通用反馈由应用处理。 */
+import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { chapterIdleIncomeIds, type ChapterBackgroundPlan } from "../data/BattleUtilityData";
 import type { IIdleChestAnimation } from "../data/BattleViewData";
 import { _decorator, AudioClip, AudioSource, Button, Label, Node, Sprite, SpriteFrame, Tween, UIOpacity, UITransform, sp, tween } from "cc";
@@ -192,7 +194,7 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fitViewport()));
         this.onClick(this.challengeButton, () => { void this.prepareChallenge(); });
         this.onClick(this.quickBattleButton, () => this.openQuickBattle());
-        this.onClick(this.powerButton, () => GlobalUI.instance.toast("战力提升建议尚未恢复"));
+        this.onClick(this.powerButton, () => GlobalUI.instance.toast(GlobalI18n.instance.t("battle.powerUnavailable")));
         this.onClick(this.idleClaimButton, () => this.collectIdleRewards());
         if (!this.rewardInfoButton || !this.clearRewardButton) {
             throw new Error("主线产物说明或通关奖励入口绑定缺失");
@@ -200,7 +202,7 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
         this.onClick(this.rewardInfoButton, () => {
             void GlobalUI.instance.openChild(this, ChapterRewardInfoView).catch(error => {
                 if (!this.closed && !GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) {
-                    GlobalUI.instance.toast("产物说明暂不可用");
+                    GlobalUI.instance.toast(GlobalI18n.instance.t("battle.dropUnavailable"));
                 }
             });
         });
@@ -240,7 +242,7 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
         void MainChapterController.instance.recoverPendingOnEntry().catch(error => {
             if (!this.closed) {
                 GlobalLog.shared.classified("MODULE", "warn", "MainChapterView", "主线待结算恢复暂停：" + String(error));
-                GlobalUI.instance.toast("结算待恢复，请点击确认结算重试");
+                GlobalUI.instance.toast(GlobalI18n.instance.t("battle.settlementRetry"));
             }
         });
     }
@@ -258,7 +260,7 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
         if (!this.closed && !this.playing) {
             void GlobalUI.instance.openChild(this, ChapterClearRewardView).catch(error => {
                 if (!this.closed && !GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) {
-                    GlobalUI.instance.toast("通关奖励暂不可用");
+                    GlobalUI.instance.toast(GlobalI18n.instance.t("battle.clearRewardUnavailable"));
                 }
             });
         }
@@ -271,7 +273,7 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
         }
         const session = MainChapterSession.current;
         if (!session) {
-            GlobalUI.instance.toast("挂机领取正在准备，请稍后重试");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("battle.idleClaimPreparing"));
             return;
         }
         void session.idleClaim.begin(this.idleCollectionToken);
@@ -289,11 +291,11 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
             return;
         }
         if (model.state.challengeLimit === undefined) {
-            GlobalUI.instance.toast("挑战范围尚未同步");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("battle.challengeScopePending"));
             return;
         }
         if (this.isChapterRangeComplete()) {
-            GlobalUI.instance.toast("当前开放的" + model.state.challengeLimit + "关已全部通关");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("battle.allStagesCleared", model.state.challengeLimit));
             return;
         }
         try {
@@ -376,7 +378,7 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
             }});
         } catch (error) {
             this.stopReplay = null;
-            if (!this.closed && !GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) GlobalUI.instance.toast("战报恢复失败：" + String(error));
+            if (!this.closed && !GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) GlobalUI.instance.toast(GlobalI18n.instance.t("battle.replayRestoreFailed", String(error)));
         } finally {
             if (!this.stopReplay) {
                 this.playing = false;
@@ -406,8 +408,8 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
                 return;
             }
             comparison.forEach((row, index) => {
-                this.previousIncomeLabels[index].string = String(row.previous);
-                this.currentIncomeLabels[index].string = row.current + "/分";
+                this.previousIncomeLabels[index].string = LocalizedNumberUtils.formatCompact(row.previous);
+                this.currentIncomeLabels[index].string = GlobalI18n.instance.t("battle.perMinute", LocalizedNumberUtils.formatCompact(row.current));
             });
             const opacity = this.idleIncomeOpacity!;
             opacity.opacity = 0;
@@ -449,7 +451,7 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
         }
         const completed = this.isChapterRangeComplete();
         const scopePending = !!state && state.challengeLimit === undefined;
-        this.stageLabel!.string = !state ? "等待主线同步" : scopePending ? "等待范围同步"
+        this.stageLabel!.string = !state ? GlobalI18n.instance.t("battle.mainPending") : scopePending ? GlobalI18n.instance.t("battle.scopePending")
             : String(state.maxCleared < state.challengeLimit! ? state.maxCleared + 1 : state.maxCleared);
         if (model.busy) {
             this.lastResultMessage = "";
@@ -459,14 +461,14 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
         }
         const settlementPending = !!model.settlement && (!model.settlement.presented || model.settlement.feedbackReady);
         const retryReward = settlementPending && model.settlement!.feedbackReady && model.settlement!.phase === "confirmed";
-        this.statusLabel!.string = retryReward ? "奖励已结算，显示未完成，可重试显示"
-            : settlementPending ? "上一场战斗结算待确认，可继续恢复"
-            : completed ? "当前开放的" + state!.challengeLimit + "关已全部通关"
-            : model.busy ? "正在处理…" : state?.pendingBattleId ? "上次战斗待结算，点击战斗恢复"
-            : scopePending ? "挑战范围尚未同步" : "";
-        this.challengeLabel!.string = this.playing ? "战斗中" : model.busy ? "处理中" : !state ? "等待同步"
-            : model.settlement?.phase === "confirming" ? "确认中" : retryReward ? "重试显示" : settlementPending ? "确认结算" : model.requestId ? "确认挑战"
-            : state?.pendingBattleId ? "恢复战斗" : completed ? "已通关" : scopePending ? "等待范围" : "战斗";
+        this.statusLabel!.string = retryReward ? GlobalI18n.instance.t("battle.rewardPresentationPending")
+            : settlementPending ? GlobalI18n.instance.t("battle.settlementPending")
+            : completed ? GlobalI18n.instance.t("battle.allStagesCleared", state!.challengeLimit!)
+            : model.busy ? GlobalI18n.instance.t("battle.processing") : state?.pendingBattleId ? GlobalI18n.instance.t("battle.battlePending")
+            : scopePending ? GlobalI18n.instance.t("battle.challengeScopePending") : "";
+        this.challengeLabel!.string = this.playing ? GlobalI18n.instance.t("battle.playing") : model.busy ? GlobalI18n.instance.t("battle.busy") : !state ? GlobalI18n.instance.t("battle.syncPending")
+            : model.settlement?.phase === "confirming" ? GlobalI18n.instance.t("battle.confirming") : retryReward ? GlobalI18n.instance.t("battle.retryDisplay") : settlementPending ? GlobalI18n.instance.t("battle.confirmSettlement") : model.requestId ? GlobalI18n.instance.t("battle.confirmChallenge")
+            : state?.pendingBattleId ? GlobalI18n.instance.t("battle.resume") : completed ? GlobalI18n.instance.t("battle.cleared") : scopePending ? GlobalI18n.instance.t("battle.scopeWaiting") : GlobalI18n.instance.t("battle.fight");
         this.renderIdle();
         const enabled = !!state && !model.busy && !this.playing && model.settlement?.phase !== "confirming";
         const recovering = !!model.requestId || !!state?.pendingBattleId || settlementPending;
@@ -509,7 +511,7 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
             }
             this.renderIdleChest(seconds, state.maxSeconds);
         } else if (!state || !this.idleChest?.collecting) {
-            this.idleTimeLabel.string = "等待挂机计时";
+            this.idleTimeLabel.string = GlobalI18n.instance.t("battle.idleTiming");
             if (this.idleProgress) {
                 this.idleProgress.node.active = false;
             }
@@ -524,7 +526,7 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
             [this.heroExpRateLabel, 900101]] as const) {
             if (label) {
                 const rate = state?.rates.find(row => row.itemId === id);
-                label.string = rate ? ChapterRewardInfoUtils.perMinute(rate.quantity, state!.frequency) + "/分" : "—/分";
+                label.string = rate ? GlobalI18n.instance.t("battle.perMinute", LocalizedNumberUtils.formatCompact(ChapterRewardInfoUtils.perMinute(rate.quantity, state!.frequency))) : GlobalI18n.instance.t("battle.perMinute", "—");
             }
         }
     }
@@ -686,7 +688,7 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
                 return;
             }
             const stop = await BattleReplayPreview.open(this.battleHost!, bytes, false, undefined, undefined,
-                "挂机遇敌", true, async () => {
+                GlobalI18n.instance.t("battle.idleEncounter"), true, async () => {
                     if (!this.closed && epoch === this.idleDisplayEpoch) this.finishIdleEncounter();
                 }, true, () => this.closed || this.playing || epoch !== this.idleDisplayEpoch, this.idleDisplay!, world => {
                     if (!this.closed && !this.playing && epoch === this.idleDisplayEpoch) {
@@ -798,7 +800,7 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
             }
             GlobalLog.shared.warnOnce("MODULE", "MainChapterView", "chapter-background:" + target.key,
                 "主线背景未切换：" + target.background + "；" + String(error));
-            GlobalUI.instance.toast("主线背景加载失败，请重新打开战斗界面");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("battle.backgroundFailed"));
         });
     }
 

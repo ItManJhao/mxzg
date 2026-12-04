@@ -1,4 +1,7 @@
 /** 竞技场的认证协议入口。服务器决定选敌、积分及发奖，页面只使用冻结的结算和战报。 */
+import { GlobalI18n } from "../../kernel/config/GlobalI18n";
+import { GlobalLog } from "../../kernel/core/GlobalLog";
+import { LocalizedNumberUtils } from "../common/utils/LocalizedNumberUtils";
 import type {
     ArenaDefenseData,
     ArenaHistoryData,
@@ -120,7 +123,8 @@ export class ArenaController extends BaseController {
     public setSkipBattle(skip: boolean): void {
         const required = this.skipUnlockCount();
         if (skip && (required === null || (ArenaModel.instance.season?.seasonChallenges ?? 0) < required)) {
-            GlobalUI.instance.toast(required === null ? "等待竞技场赛季同步" : `本赛季挑战 ${required} 次后可跳过战斗`);
+            GlobalUI.instance.toast(required === null ? GlobalI18n.instance.t("arena.waitSeason")
+                : GlobalI18n.instance.t("arena.skipRequirement", required));
             return;
         }
         GamePreferences.arenaSkipBattle.write(skip);
@@ -248,7 +252,7 @@ export class ArenaController extends BaseController {
                 if (this.visible && record) {
                     this.verifyReplay(record, data);
                     model.setBattle({ bytes: BattleReplayUtils.encodeVerified(data as object), won: record.won,
-                        notice: `历史战报 · 积分 ${ArenaController.scoreDelta(record.scoreDelta)}`, rewards: [] });
+                        notice: GlobalI18n.instance.t("arena.historyReport", ArenaController.scoreDelta(record.scoreDelta)), rewards: [] });
                 }
                 this.replaying = null;
                 break;
@@ -305,7 +309,8 @@ export class ArenaController extends BaseController {
 
     /** 格式化服务端已冻结的本场积分增减。 */
     public static scoreDelta(points: number): string {
-        return points >= 0 ? `+${points}` : String(points);
+        const amount = LocalizedNumberUtils.formatCompact(points);
+        return points >= 0 ? `+${amount}` : amount;
     }
 
     /** 登记本玩法已实现的配对、历史和结算协议。 */
@@ -461,7 +466,7 @@ export class ArenaController extends BaseController {
             const rewards = result.actual
                 ? RewardUtils.fromActual(result.requestId, result.assetRevision, result.actual)?.items ?? [] : [];
             model.setBattle({ bytes, won: result.record.won,
-                notice: `竞技场积分 ${ArenaController.scoreDelta(result.record.scoreDelta)}`,
+                notice: GlobalI18n.instance.t("arena.battleResult", ArenaController.scoreDelta(result.record.scoreDelta)),
                 rewards: rewards.map(item => ({ itemId: item.itemId, quantity: item.credited })),
                 skipPlayback: this.skipBattle });
         } else if (result.actual) {
@@ -488,7 +493,10 @@ export class ArenaController extends BaseController {
         if (!this.visible) {
             return;
         }
-        GlobalUI.instance.toast(error instanceof Error ? error.message : "竞技场请求失败");
+        if (!(error instanceof SocketFailure)) {
+            GlobalLog.shared.classified("MODULE", "warn", "ArenaController", String(error));
+        }
+        GlobalUI.instance.toast(error instanceof SocketFailure ? error.message : GlobalI18n.instance.t("arena.requestFailed"));
         if (!interrupted) {
             this.pump();
         }

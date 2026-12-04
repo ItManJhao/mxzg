@@ -115,7 +115,7 @@ async function check(preview) {
     }
     frontend = frontendIdentity();
     frontendOk = false;
-    await assert.rejects(connect(), /前端不可用/);
+    await assert.rejects(connect(), { message: "Isolated H5 host unavailable" });
     frontendOk = true;
     frontendError = true;
     await assert.rejects(connect(), /frontend network unavailable/);
@@ -152,7 +152,7 @@ async function check(preview) {
         await assert.rejects(connect(), /身份不匹配/);
     }
     context.fetch = async () => ({ ok: false });
-    await assert.rejects(connect(), /不可用/);
+    await assert.rejects(connect(), { message: "Isolated test backend unavailable" });
     context.fetch = async () => { throw new Error('network unavailable'); };
     await assert.rejects(connect(), /network unavailable/);
     assert.equal(storage.getItem('session'), 'daily');

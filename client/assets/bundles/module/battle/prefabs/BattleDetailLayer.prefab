@@ -504,6 +504,9 @@
       },
       {
         "__id__": 26
+      },
+      {
+        "__id__": 214
       }
     ],
     "_prefab": {
@@ -568,7 +571,7 @@
     "_actualFontSize": 56,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "战 报",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -665,6 +668,9 @@
       },
       {
         "__id__": 32
+      },
+      {
+        "__id__": 215
       }
     ],
     "_prefab": {
@@ -931,6 +937,9 @@
       },
       {
         "__id__": 42
+      },
+      {
+        "__id__": 216
       }
     ],
     "_prefab": {
@@ -995,7 +1004,7 @@
     "_actualFontSize": 48,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "伤害:",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -1227,6 +1236,9 @@
       },
       {
         "__id__": 54
+      },
+      {
+        "__id__": 217
       }
     ],
     "_prefab": {
@@ -1291,7 +1303,7 @@
     "_actualFontSize": 48,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "承受伤害:",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -1523,6 +1535,9 @@
       },
       {
         "__id__": 66
+      },
+      {
+        "__id__": 218
       }
     ],
     "_prefab": {
@@ -1587,7 +1602,7 @@
     "_actualFontSize": 48,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "治疗:",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -2055,6 +2070,9 @@
       },
       {
         "__id__": 88
+      },
+      {
+        "__id__": 228
       }
     ],
     "_prefab": {
@@ -2190,6 +2208,9 @@
       },
       {
         "__id__": 94
+      },
+      {
+        "__id__": 219
       }
     ],
     "_prefab": {
@@ -2921,6 +2942,9 @@
       },
       {
         "__id__": 126
+      },
+      {
+        "__id__": 229
       }
     ],
     "_prefab": {
@@ -3056,6 +3080,9 @@
       },
       {
         "__id__": 132
+      },
+      {
+        "__id__": 220
       }
     ],
     "_prefab": {
@@ -3646,6 +3673,9 @@
       },
       {
         "__id__": 160
+      },
+      {
+        "__id__": 221
       }
     ],
     "_prefab": {
@@ -3950,6 +3980,9 @@
       },
       {
         "__id__": 172
+      },
+      {
+        "__id__": 222
       }
     ],
     "_prefab": {
@@ -4149,6 +4182,9 @@
       },
       {
         "__id__": 178
+      },
+      {
+        "__id__": 223
       }
     ],
     "_prefab": {
@@ -4174,7 +4210,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 150,
+      "width": 74,
       "height": 32
     },
     "_objFlags": 0,
@@ -4213,7 +4249,7 @@
     "_actualFontSize": 24,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "确定",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -4317,6 +4353,9 @@
       },
       {
         "__id__": 186
+      },
+      {
+        "__id__": 224
       }
     ],
     "_prefab": {
@@ -4516,6 +4555,9 @@
       },
       {
         "__id__": 192
+      },
+      {
+        "__id__": 225
       }
     ],
     "_prefab": {
@@ -4541,7 +4583,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 150,
+      "width": 74,
       "height": 32
     },
     "_objFlags": 0,
@@ -4580,7 +4622,7 @@
     "_actualFontSize": 24,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "确定",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -4684,6 +4726,9 @@
       },
       {
         "__id__": 200
+      },
+      {
+        "__id__": 226
       }
     ],
     "_prefab": {
@@ -4883,6 +4928,9 @@
       },
       {
         "__id__": 206
+      },
+      {
+        "__id__": 227
       }
     ],
     "_prefab": {
@@ -4908,7 +4956,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 150,
+      "width": 74,
       "height": 32
     },
     "_objFlags": 0,
@@ -4947,7 +4995,7 @@
     "_actualFontSize": 24,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "确定",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -5069,6 +5117,9 @@
       },
       {
         "__id__": 209
+      },
+      {
+        "__id__": 230
       }
     ],
     "_prefab": {
@@ -5260,6 +5311,9 @@
     },
     "defenderName": {
       "__id__": 132
+    },
+    "resultSwitch": {
+      "__id__": 230
     }
   },
   {
@@ -5274,5 +5328,276 @@
     "instance": null,
     "targetOverrides": null,
     "nestedPrefabInstanceRoots": null
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 21
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "battle.detailTitle",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 27
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 37
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "battle.damageColon",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 49
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "battle.takenColon",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 61
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "battle.healingColon",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 89
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 127
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 153
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 165
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 173
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "battle.confirm",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 179
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 187
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "battle.confirm",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 193
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 201
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "battle.confirm",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "07610bSdOZPJ6mC/QkiAgGc",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 83
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "pathTemplate": "battle/atlas/battle-detail-lang_spr-result-win-{locale}",
+    "fallbackPath": "battle/atlas/battle-detail-lang_spr-result-win",
+    "frameCount": 0,
+    "_id": ""
+  },
+  {
+    "__type__": "07610bSdOZPJ6mC/QkiAgGc",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 121
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "pathTemplate": "battle/atlas/battle-detail-lang_spr-result-win-{locale}",
+    "fallbackPath": "battle/atlas/battle-detail-lang_spr-result-win",
+    "frameCount": 0,
+    "_id": ""
+  },
+  {
+    "__type__": "21d6dYoXohP5qvxJ7TfjAwp",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 207
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "states": [
+      {
+        "__type__": "UIStateItem",
+        "state": "attacker",
+        "nodes": [
+          {
+            "__id__": 83
+          }
+        ]
+      },
+      {
+        "__type__": "UIStateItem",
+        "state": "defender",
+        "nodes": [
+          {
+            "__id__": 121
+          }
+        ]
+      }
+    ],
+    "initialState": "attacker",
+    "_id": ""
   }
 ]

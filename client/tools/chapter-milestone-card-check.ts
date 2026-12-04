@@ -29,10 +29,12 @@ function staticBindings(): void {
         "claimButton", "claimArtwork", "claimLabel", "claimDotAnchor", "heroHost", "progressFill"]) {
         assert(objects[component[field].__id__], "目标卡缺少静态引用：" + field);
     }
-    const expectedArt = [1, 2, 3, 4, "btn-reward-1"].map(name => JSON.parse(readFileSync(
+    const expectedArt = [1, 2, 3, 4].map(name => JSON.parse(readFileSync(
         `client/assets/bundles/module/battle/ui/chapter-reward-lang_${name}.png.meta`, "utf8")).subMetas.f9941.uuid);
-    assert.deepEqual(component.tipFrames.map((asset: any) => asset.__uuid__), expectedArt.slice(0, 4));
-    assert.equal(objects[component.claimArtwork.__id__]._spriteFrame.__uuid__, expectedArt[4]);
+    assert.deepEqual(component.tipFrames.map((asset: any) => asset.__uuid__), expectedArt);
+    const claimBackground = JSON.parse(readFileSync(
+        "client/assets/bundles/module/common/ui/button_btn-green-1.png.meta", "utf8")).subMetas.f9941.uuid;
+    assert.equal(objects[component.claimArtwork.__id__]._spriteFrame.__uuid__, claimBackground);
     assert.equal(objects[component.progressTip.__id__].__type__, "cc.RichText");
     assert.equal(objects[objects[component.claimButton.__id__].node.__id__]._active, false);
     const anchor = objects[component.claimDotAnchor.__id__];
@@ -145,7 +147,8 @@ async function main(): Promise<void> {
         assert.equal(value.rewardIcon!.node.active, false);
         assert.equal(value.claimButton!.node.active, true);
         assert.equal(value.claimArtwork!.enabled, true);
-        assert.equal(value.claimLabel!.node.active, false);
+        assert.equal(value.claimLabel!.node.active, true);
+        assert.equal(value.claimLabel!.string, "领取奖励");
         assert.equal(value.tipBackdrop!.active, false);
         assert.equal(value.progressFill!.node.parent!.active, false);
         let finish!: () => void;
@@ -157,8 +160,9 @@ async function main(): Promise<void> {
         const click = (value as any).claim();
         await (value as any).claim();
         assert.equal(entries, 1);
-        assert.equal(value.claimArtwork!.enabled, false);
+        assert.equal(value.claimArtwork!.enabled, true);
         assert.equal(value.claimLabel!.node.active, true);
+        assert.equal(value.claimLabel!.string, "确认中");
         state(15, [100]);
         assert.equal(dot?.active, false);
         assert.equal(GlobalRedDot.instance.isVisible(GameRedDotKey.BATTLE), false);

@@ -1,4 +1,5 @@
 /** 启动与取消、根页失败诊断、独立提示和资源结束后的行为检查；渲染由 Creator 验收。 */
+import { installUiLocale } from "./LocalizedUiFixture";
 import { strict as assert } from "node:assert";
 import { mock } from "node:test";
 import { readFileSync } from "node:fs";
@@ -143,6 +144,7 @@ async function checkFirstHomeRedDot(): Promise<void> {
 
 /** 从主城打开失败路径检查日志保留原始错误和设备环境，用户仍能收到重试提示。 */
 async function checkHomeFailureContext(): Promise<void> {
+  await installUiLocale();
   const app: any = new MainApp();
   const entry = new LoginEntry();
   entry.confirm();

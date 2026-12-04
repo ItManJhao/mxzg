@@ -1,8 +1,10 @@
 /** 竞技商店使用周报价和权威背包余额，兑换交给 ArenaController 和原数量确认窗。 */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { CountdownLabel } from "../../../kernel/framework/ui/CountdownLabel";
+import { CurrencyBar } from "../../common/ui/CurrencyBar";
 import type { MarketOffer } from "../../market/data/MarketModelData";
 import type { ArenaShopOffer } from "../data/ArenaModelData";
 import { _decorator, Button, Label, Node, UITransform } from "cc";
-import { GlobalTimeUtils } from "../../../kernel/core/GlobalTimeUtils";
 import { GlobalClock } from "../../../kernel/core/GlobalClock";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
@@ -10,8 +12,8 @@ import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { BagModel } from "../../bag/BagModel";
-import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagEvent } from "../../bag/utils/BagEvent";
+import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { MarketBuyView } from "../../market/ui/MarketBuyView";
 import { ArenaController } from "../ArenaController";
@@ -41,9 +43,10 @@ export class ArenaShopView extends BaseView {
     /** 关闭商店并返回竞技场。 */
     @property(Button) private _close: Button | null = null;
     /** 从统一背包读取竞技积分币。 */
-    @property(Label) private _balance: Label | null = null;
+    @property(CurrencyBar) private _balance: CurrencyBar | null = null;
     /** 下一次周刷新倒计时。 */
     @property(Label) private _reset: Label | null = null;
+    @property(CountdownLabel) private _clock: CountdownLabel = null!;
     /** 同一期走到零时只触发一次后台读取。 */
     private requestedReset = 0;
 
@@ -57,17 +60,17 @@ export class ArenaShopView extends BaseView {
         this.bindScroll(this._products, this.renderProduct);
         this.onClick(close, this.close);
         this.onEvent(ArenaEvent.Updated, this.render);
-        this.onEvent(BagEvent.BagUpdate, this.renderBalance);
+        this.onEvent(BagEvent.BagUpdate, this.render);
+        this._balance.configure([{ itemId: CURRENCY }]);
         this.bindPanelScale(this._panel!, 0.96, 0.9);
         this.requestedReset = 0;
-        this.schedule(this.tick, 1);
         ArenaController.instance.openShop();
         this.render();
     }
 
     /** 取消本窗口计时并释放循环格。 */
     public onClose(): void {
-        this.unschedule(this.tick);
+        this._clock.stop();
         if (this._products?.content?.isValid) {
             this._products.list.clear();
         }
@@ -75,31 +78,25 @@ export class ArenaShopView extends BaseView {
 
     /** 使用本周服务端货架渲染价格和限购。 */
     private render(): void {
-        this._products!.list.setData(ArenaModel.instance.shop?.offers ?? []);
-        this.renderBalance();
-        this.tick();
-    }
-
-    /** 更新余额，不额外请求库存。 */
-    private renderBalance(): void {
-        this._balance!.string = String(BagModel.instance.quantity(CURRENCY));
-    }
-
-    /** 用服务端时钟展示周刷新倒计时，未同步时显示占位，到期后查询新货架。 */
-    private tick(): void {
         const shop = ArenaModel.instance.shop;
-        const now = GlobalClock.instance.nowSeconds();
-        if (!shop || now === null) {
-            this._reset!.string = "周刷新 --:--:--";
-            return;
+        this._products!.list.setData(shop?.offers ?? []);
+        if (shop) {
+            this._clock.startUntil(shop.refreshAt, { mode: "hms", formatKey: "arena.shopRefreshTime",
+                onExpire: this.refreshExpiredShop });
+        } else {
+            this._clock.stop();
+            this._reset!.string = GlobalI18n.instance.t("arena.shopRefreshTime", "--:--:--");
         }
-        const left = Math.max(0, shop.refreshAt - now);
-        this._reset!.string = `周刷新 ${GlobalTimeUtils.formatHoursMinutesSeconds(left)}`;
-        if (!left && shop.refreshAt !== this.requestedReset) {
-            this.requestedReset = shop.refreshAt;
+    }
+
+    /** 同一周期只在公共倒计时归零时请求一次。 */
+    private readonly refreshExpiredShop = (): void => {
+        const deadline = ArenaModel.instance.shop?.refreshAt;
+        if (deadline && deadline !== this.requestedReset) {
+            this.requestedReset = deadline;
             ArenaController.instance.openShop();
         }
-    }
+    };
 
     /** 各商品绑定原周报价、道具说明和数量窗。 */
     private renderProduct(node: Node, row: ArenaShopOffer): void {
@@ -117,7 +114,7 @@ export class ArenaShopView extends BaseView {
     /** 数量窗核对同一自然周的商品、余额和购买限额。 */
     private confirm(offerId: number, offer: MarketOffer, refreshAt: number): void {
         if (this.maximum(offer) < 1) {
-            GlobalUI.instance.toast("竞技币不足或已达到限购");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("arena.shopUnavailable"));
             return;
         }
         void GlobalUI.instance.openChild(this, MarketBuyView, {
@@ -153,7 +150,7 @@ export class ArenaShopView extends BaseView {
     /** 子窗被取消或已由框架报告时不重复提示。 */
     private reportOpen(error: unknown): void {
         if (!GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) {
-            GlobalUI.instance.toast("竞技商店操作窗口打开失败");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("arena.shopOpenFailed"));
         }
     }
 }

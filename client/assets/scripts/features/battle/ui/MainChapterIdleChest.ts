@@ -61,7 +61,7 @@ export class MainChapterIdleChest {
         const action = IdleChestUtils.collectAnimation(stage);
         const animation = this.currentAnimation();
         if (!animation) {
-            this.warn("NOT_READY", "挂机宝箱资源尚未就绪，本次收取表现未播放");
+            this.warn("NOT_READY");
             return false;
         }
         if (!this.hasAnimation(animation, action) || !this.hasAnimation(animation, "normal-0")) {
@@ -75,7 +75,7 @@ export class MainChapterIdleChest {
             animation.addAnimation(0, "normal-0", true, MainChapterIdleChest.EMPTY_CHEST_DELAY_SECONDS);
         } catch (error) {
             this.appliedStage = 0;
-            this.warn("COLLECT_FAILED:" + action, "挂机宝箱收取动作失败", error);
+            this.warn("COLLECT_FAILED", error, action);
             // 引擎可能已执行set而在add时失败，立即回到已知待机，不能留下半段收取或假成功。
             this.applyIdle();
             return false;
@@ -120,7 +120,7 @@ export class MainChapterIdleChest {
             this.appliedAnimation = animation;
             this.appliedStage = this.targetStage;
         } catch (error) {
-            this.warn("IDLE_FAILED:" + action, "挂机宝箱待机动作失败", error);
+            this.warn("IDLE_FAILED", error, action);
         }
     }
 
@@ -129,7 +129,7 @@ export class MainChapterIdleChest {
         try {
             return this.readAnimation?.() || null;
         } catch (error) {
-            this.warn("READ_FAILED", "挂机宝箱骨骼读取失败", error);
+            this.warn("READ_FAILED", error);
             return null;
         }
     }
@@ -140,19 +140,28 @@ export class MainChapterIdleChest {
             if (animation.findAnimation(action)) {
                 return true;
             }
-            this.warn("ACTION_MISSING:" + action, "挂机宝箱缺少动作：" + action);
+            this.warn("ACTION_MISSING", undefined, action);
         } catch (error) {
-            this.warn("ACTION_FAILED:" + action, "挂机宝箱动作检查失败：" + action, error);
+            this.warn("ACTION_FAILED", error, action);
         }
         return false;
     }
 
     /** 复用全局分类日志的有界去重，保留引擎失败原因和堆栈，不在本类另建日志缓存。 */
-    private warn(code: string, message: string, error?: unknown): void {
+    private warn(code: "NOT_READY" | "COLLECT_FAILED" | "IDLE_FAILED" | "READ_FAILED"
+        | "ACTION_MISSING" | "ACTION_FAILED" | "CLEAR_FAILED", error?: unknown, action?: string): void {
         const detail = error instanceof Error ? error.stack || error.message
             : error === undefined ? "" : String(error);
-        GlobalLog.shared.warnOnce("MODULE", "MainChapterIdleChest", code,
-            detail ? message + "\n" + detail : message);
+        GlobalLog.shared.warnOnce("MODULE", "MainChapterIdleChest", action ? code + ":" + action : code,
+            ({
+                NOT_READY: "挂机宝箱资源尚未就绪，本次收取表现未播放",
+                COLLECT_FAILED: "挂机宝箱收取动作失败",
+                IDLE_FAILED: "挂机宝箱待机动作失败",
+                READ_FAILED: "挂机宝箱骨骼读取失败",
+                ACTION_MISSING: "挂机宝箱缺少动作：" + action,
+                ACTION_FAILED: "挂机宝箱动作检查失败：" + action,
+                CLEAR_FAILED: "挂机宝箱轨道清理失败",
+            })[code] + (detail ? "\n" + detail : ""));
     }
 
     /** 关闭时仅清理仍是本类最后使用的骨骼轨道，释放读取入口；重复调用安全，不销毁节点。 */
@@ -173,7 +182,7 @@ export class MainChapterIdleChest {
             try {
                 current.clearTracks?.();
             } catch (error) {
-                this.warn("CLEAR_FAILED", "挂机宝箱轨道清理失败", error);
+                this.warn("CLEAR_FAILED", error);
             }
         }
     }

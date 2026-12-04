@@ -331,7 +331,7 @@ function checkMemberCell(): void {
     assert.equal(position.string, "职位：成员");
     assert.equal(deputyNode.active, false);
     cell.render({ ...member, leader: true, power: 12345 }, false, false, null);
-    assert.equal(power.string, "战斗力：12345");
+    assert.equal(power.string, "战斗力：1.2万");
     assert.equal(highlight.active, false, "黄色表示本人，不表示会长");
     assert.equal(position.string, "职位：会长");
     cell.render({ ...member, deputy: true }, false, false, () => { changes++; });

@@ -1,4 +1,7 @@
 /** 主线及独立战报播放器：复用BattlePage及真实资源，开始骨骼到70%时并行出场、出场到60%时渐入模型；只展示战报，不请求奖励或修改资产。 */
+import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
+import { UIButton } from "../../../kernel/framework/ui/UIButton";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type {
     BattleAttackPlan,
     BattleNumberKind,
@@ -158,7 +161,7 @@ export class BattleReplayPreview {
         }
         if (isCancelled() || !parent.isValid) throw new Error("战场打开已取消");
         const shell = await BattlePageUtils.mountBattlePrefab(parent);
-        GlobalUiUtils.setText(shell.roundLabel, `第1/${maxRounds}回合`);
+        GlobalUiUtils.setText(shell.roundLabel, GlobalI18n.instance.t("battle.roundCounter", 1, maxRounds));
         // 正式挑战先播旧 ZDKS 开场；加载期间不提前露出英雄和血条。
         const formalOpening = persistentChapter && !idleEncounter;
         if (idleEncounter) {
@@ -176,8 +179,8 @@ export class BattleReplayPreview {
             speedButton.active = formalTitle === undefined;
             if (speedButton.active) {
                 const explainSpeed = () => GlobalUI.instance.toast(BattleInfoUtils.speedLockedNotice());
-                speedButton.on(Button.EventType.CLICK, explainSpeed);
-                shell.root.once(Node.EventType.NODE_DESTROYED, () => speedButton.off(Button.EventType.CLICK, explainSpeed));
+                const stopSpeed = UIButton.bind(speedButton, explainSpeed);
+                shell.root.once(Node.EventType.NODE_DESTROYED, stopSpeed);
             }
             hud.getChildByName("BtnSkip")!.active = formalTitle === undefined && BattleInfoUtils.mainChapterSkipVisible();
         }
@@ -216,9 +219,9 @@ export class BattleReplayPreview {
             if (node) node.active = false;
         }
         const declaredTitle = typeof formalTitle === "function" ? formalTitle(names) : formalTitle;
-        const allyTitle = declaredTitle ?? (persistentChapter ? "主线挑战阵容" : lineupTitle ? "当前保存阵容·只读" : "独立测试阵容");
+        const allyTitle = declaredTitle ?? (persistentChapter ? GlobalI18n.instance.t("battle.replayMainLineup") : lineupTitle ? GlobalI18n.instance.t("battle.replaySavedLineup") : GlobalI18n.instance.t("battle.replayTestLineup"));
         GlobalUiUtils.setText(shell.root.getChildByPath("LayerHud/MatchInfo/AllyNameLabel")!, allyTitle);
-        GlobalUiUtils.setText(shell.root.getChildByPath("LayerHud/MatchInfo/EnemyNameLabel")!, names.defender || lineupTitle || (units.some(unit => unit.templateId === 10105011) ? "魅惑之拥·随机目标验收" : units.every(unit => unit.templateId === 10505005) ? "三级流血专项" : units.every(unit => unit.templateId === 10205023) ? "奈奈子技能验收" : units.length === 4 ? "独立多目标验收" : units.length === 3 ? "主线第3关" : units.find(unit => unit.faction === 2)!.templateId === 10505005 ? "主线第2关" : "主线第1关"));
+        GlobalUiUtils.setText(shell.root.getChildByPath("LayerHud/MatchInfo/EnemyNameLabel")!, names.defender || lineupTitle || (units.some(unit => unit.templateId === 10105011) ? GlobalI18n.instance.t("battle.testCharm") : units.every(unit => unit.templateId === 10505005) ? GlobalI18n.instance.t("battle.testBleed") : units.every(unit => unit.templateId === 10205023) ? GlobalI18n.instance.t("battle.testNanako") : units.length === 4 ? GlobalI18n.instance.t("battle.testMultiTarget") : units.length === 3 ? GlobalI18n.instance.t("battle.mainStage", 3) : units.find(unit => unit.faction === 2)!.templateId === 10505005 ? GlobalI18n.instance.t("battle.mainStage", 2) : GlobalI18n.instance.t("battle.mainStage", 1)));
         const actors = new Map<number, ISpineActor>();
         // 借用的我方骨骼在所有退出路径先归还，不能随临时战场销毁。
         const returnActors: (() => void)[] = [];
@@ -324,7 +327,7 @@ export class BattleReplayPreview {
                 return;
             }
             failureReported = true;
-            GlobalUiUtils.setText(shell.logLabel, "战报播放失败，请查看日志");
+            GlobalUiUtils.setText(shell.logLabel, GlobalI18n.instance.t("battle.replayFailed"));
             const detail = error instanceof Error ? error.stack || error.message : String(error);
             GlobalLog.shared.classified("MODULE", "error", "BattleReplayPreview", "播放失败：" + detail.slice(0, 4096));
             player?.stop();
@@ -489,7 +492,7 @@ export class BattleReplayPreview {
                 controlMaterials.set(type, material);
                 if (type === 1004 && !lineupTitle && !persistentChapter && !names.defender
                     && !units.every(unit => unit.templateId === 10205023)) {
-                    GlobalUiUtils.setText(shell.root.getChildByPath("LayerHud/MatchInfo/EnemyNameLabel")!, "独立冰冻验收");
+                    GlobalUiUtils.setText(shell.root.getChildByPath("LayerHud/MatchInfo/EnemyNameLabel")!, GlobalI18n.instance.t("battle.testFreeze"));
                 }
             };
             /** 同时载入动作的帧和声音，或载入旧状态栏实际会显示的 Buff 图标。 */
@@ -1122,19 +1125,19 @@ export class BattleReplayPreview {
                             }
                         }
                     }
-                    GlobalUiUtils.setText(shell.roundLabel, `第${step.round}/${maxRounds}回合`);
-                    if (step.kind === "skill.begin") record(step.skillType === 2 ? "普攻" : "释放技能");
-                    else if (step.kind === "round.ready") record("第" + step.round + "回合");
+                    GlobalUiUtils.setText(shell.roundLabel, GlobalI18n.instance.t("battle.roundCounter", step.round, maxRounds));
+                    if (step.kind === "skill.begin") record(step.skillType === 2 ? GlobalI18n.instance.t("battle.normalShort") : GlobalI18n.instance.t("battle.castSkill"));
+                    else if (step.kind === "round.ready") record(GlobalI18n.instance.t("battle.round", step.round));
                     if (step.kind === "round.ready") {
                         await wait(step.readySeconds!);
                     } else if (step.kind === "goddess-energy") {
                         const goddess = goddesses.get(step.sourceId)!;
                         const name = GoddessPresentationUtils.displayName(goddess.goddess.type);
                         if (step.goddessEnergy === 0) {
-                            record(name + " 释放羁绊技能");
+                            record(GlobalI18n.instance.t("battle.castBond", name));
                             goddessAction = playGoddess(goddess).catch(failPlayback);
                         } else {
-                            record(`${name} 能量 ${step.goddessEnergy}/3`);
+                            record(GlobalI18n.instance.t("battle.bondEnergy", name, step.goddessEnergy));
                         }
                     } else if (step.kind === "skill.end" && !idleEncounter) {
                         if (goddessAction) {
@@ -1147,7 +1150,7 @@ export class BattleReplayPreview {
                         hp(step.targetId, step.hpByUnit[step.targetId]);
                     } else if (step.kind === "helper-enter") {
                         const slot = promoteReserve(step);
-                        record("单位" + step.sourceId + " 助阵登场");
+                        record(GlobalI18n.instance.t("battle.reserveEnter", step.sourceId));
                         const node = new Node("HelperEntryEffect");
                         node.layer = slot.layer;
                         node.parent = slot;
@@ -1310,7 +1313,7 @@ export class BattleReplayPreview {
                                 GlobalLog.shared.classified("MODULE", "info", "BattleReplayPreview", "damage.sound " + name);
                             }
                         }
-                        record("单位" + step.targetId + " 伤害" + Math.abs(step.actualHpChange || 0));
+                        record(GlobalI18n.instance.t("battle.unitDamage", step.targetId, LocalizedNumberUtils.formatCompact(Math.abs(step.actualHpChange || 0))));
                         hp(step.targetId, step.hpByUnit[step.targetId]);
                         const target = slots.get(step.targetId)!;
                         showHealthChange(step, step.activeSkillDamage ? "skill" : "dmg");
@@ -1328,9 +1331,9 @@ export class BattleReplayPreview {
                             const actor = actors.get(step.targetId)!;
                             actor.node.active = true;
                             actor.play("stand");
-                            record("单位" + step.targetId + " 复活");
+                            record(GlobalI18n.instance.t("battle.unitRevive", step.targetId));
                         } else {
-                            record("单位" + step.targetId + " 治疗" + step.reportedHpChange);
+                            record(GlobalI18n.instance.t("battle.unitHeal", step.targetId, LocalizedNumberUtils.formatCompact(step.reportedHpChange ?? 0)));
                         }
                         // 治疗与复活共用旧报告值飘字；实际血量单独驱动血条和胜负。
                         hp(step.targetId, step.hpByUnit[step.targetId]);
@@ -1350,20 +1353,20 @@ export class BattleReplayPreview {
                             BattlePresentViewUtils.showBuffTip(shell.present, slots.get(step.targetId)!, configuredName,
                                 new Color(R, G, B), buffTipStyle, playbackScale, effects);
                         }
-                        const name = configuredName ?? (type === 1203 ? "中毒" : type === 1205 ? "流血"
-                            : type === 1004 ? "冰冻" : type === 1005 ? "眩晕"
-                            : type === 1006 ? "石化" : type === 1001 ? "沉默" : type === 1014 ? "深睡" : type === 234 ? "格挡盾"
-                            : step.configId >= 2233301 && step.configId <= 2233303 ? "降攻"
-                            : step.configId >= 2231201 && step.configId <= 2231203 ? "降护甲" : "状态");
-                        record("单位" + step.targetId + " " + name + (step.kind === "buff.remove" ? "解除" : "生效"));
+                        const name = configuredName ?? (type === 1203 ? GlobalI18n.instance.t("battle.poison") : type === 1205 ? GlobalI18n.instance.t("battle.bleed")
+                            : type === 1004 ? GlobalI18n.instance.t("battle.freeze") : type === 1005 ? GlobalI18n.instance.t("battle.stun")
+                            : type === 1006 ? GlobalI18n.instance.t("battle.petrify") : type === 1001 ? GlobalI18n.instance.t("battle.silence") : type === 1014 ? GlobalI18n.instance.t("battle.sleep") : type === 234 ? GlobalI18n.instance.t("battle.blockShield")
+                            : step.configId >= 2233301 && step.configId <= 2233303 ? GlobalI18n.instance.t("battle.attackDown")
+                            : step.configId >= 2231201 && step.configId <= 2231203 ? GlobalI18n.instance.t("battle.armorDown") : GlobalI18n.instance.t("battle.statusEffect"));
+                        record(GlobalI18n.instance.t(step.kind === "buff.remove" ? "battle.buffRemove" : "battle.buffApply", step.targetId, name));
                         GlobalLog.shared.classified("MODULE", "info", "BattleReplayPreview", "buff " + step.kind + " config=" + step.configId + " round=" + step.round + " target=" + step.targetId + " instance=" + step.buffInstanceId + " visible=" + active.size);
                     }
                 }
             });
             // 复用已有按钮启动，确保浏览器用户手势允许音频，不自动绕过音频策略。
-            GlobalUiUtils.setText(shell.logLabel, audit ? audit.name + " Lv." + audit.level + (audit.passive ? " · 播放完整触发过程" : " · 从首次施法开始") : persistentChapter ? "战斗准备完成" : lineupTitle ? "属性尚未完整；只读试战，不发奖励" : "测试已就绪，请点击开始");
+            GlobalUiUtils.setText(shell.logLabel, audit ? audit.name + " Lv." + audit.level + (audit.passive ? GlobalI18n.instance.t("battle.testCompletePlayback") : GlobalI18n.instance.t("battle.testCastPlayback")) : persistentChapter ? GlobalI18n.instance.t("battle.battleReady") : lineupTitle ? GlobalI18n.instance.t("battle.testNoReward") : GlobalI18n.instance.t("battle.testReady"));
             const button = shell.root.getChildByPath("LayerHud/BtnSkip")!;
-            GlobalUiUtils.setText(button.getChildByName("Label")!, defeatPresentation ? "失败样式验收" : "开始");
+            GlobalUiUtils.setText(button.getChildByName("Label")!, defeatPresentation ? GlobalI18n.instance.t("battle.defeatPreview") : GlobalI18n.instance.t("battle.startReplay"));
             let started = false;
             let replayReady = false;
             /** 启动一次已校验战报；正式主线默认档统一驱动骨骼、位移和帧等待。 */
@@ -1393,11 +1396,11 @@ export class BattleReplayPreview {
                             .reduce((total, unit) => total + last.hpByUnit[unit.unitId], 0);
                         const enemyHp = units.filter(unit => unit.faction === 2)
                             .reduce((total, unit) => total + last.hpByUnit[unit.unitId], 0);
-                        GlobalUiUtils.setText(shell.logLabel, "战报结束 · 剩余生命 " + allyHp);
+                        GlobalUiUtils.setText(shell.logLabel, GlobalI18n.instance.t("battle.replayHealth", LocalizedNumberUtils.formatCompact(allyHp)));
                         if (audit) {
                             replayReady = true;
                             button.active = true;
-                            GlobalUiUtils.setText(button.getChildByName("Label")!, "重播");
+                            GlobalUiUtils.setText(button.getChildByName("Label")!, GlobalI18n.instance.t("battle.replayAgain"));
                         }
                         const won = guildWar ? report.outcome === "ATTACKER_WIN" : allyHp > 0 && enemyHp === 0;
                         if (persistentChapter && !idleEncounter) {

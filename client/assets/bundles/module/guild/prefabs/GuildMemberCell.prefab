@@ -614,6 +614,9 @@
       },
       {
         "__id__": 29
+      },
+      {
+        "__id__": 71
       }
     ],
     "_prefab": {
@@ -773,6 +776,9 @@
       },
       {
         "__id__": 35
+      },
+      {
+        "__id__": 72
       }
     ],
     "_prefab": {
@@ -932,6 +938,9 @@
       },
       {
         "__id__": 41
+      },
+      {
+        "__id__": 73
       }
     ],
     "_prefab": {
@@ -1285,6 +1294,9 @@
       },
       {
         "__id__": 56
+      },
+      {
+        "__id__": 74
       }
     ],
     "_prefab": {
@@ -1438,6 +1450,9 @@
       },
       {
         "__id__": 63
+      },
+      {
+        "__id__": 75
       }
     ],
     "_prefab": {
@@ -1632,6 +1647,9 @@
       },
       {
         "__id__": 69
+      },
+      {
+        "__id__": 76
       }
     ],
     "_prefab": {
@@ -1664,7 +1682,7 @@
     "_name": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 132,
+      "width": 117,
       "height": 42
     },
     "_objFlags": 0,
@@ -1692,7 +1710,7 @@
     "_actualFontSize": 21,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "升为副会长",
+    "_string": "",
     "_font": null,
     "_srcBlendFactor": 2,
     "__type__": "cc.Label",
@@ -1754,5 +1772,92 @@
   {
     "__type__": "cc.CompPrefabInfo",
     "fileId": "62f9d13e-8e5c-4e5a-95c0-6b58c9d4c04c"
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 25
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 31
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 37
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 52
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 57
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 65
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
   }
 ]

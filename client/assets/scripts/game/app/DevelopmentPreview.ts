@@ -2,6 +2,7 @@
  * 开发验收入口：管理登录后的 GM 菜单和只读试战，Creator 另外提供生命周期、单图引用诊断及本机技能样本。
  * 角色切换与应用销毁时统一回收开发浮窗和战报演示。
  */
+import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import type { BattlePreviewResult } from "../../features/battle/data/BattleModelData";
 import type { SkillAuditEntry, SkillAuditEvidenceData } from "../../features/battle/data/BattleUtilityData";
 import {Node} from "cc";
@@ -53,10 +54,10 @@ export class DevelopmentPreview {
             } else {
                 const view = this.idleChestView();
                 if (view?.previewIdleChest(this.idleChestStage)) {
-                    GlobalUI.instance.toast("仅演示第" + this.idleChestStage + "档宝箱收取，不发送领取请求");
+                    GlobalUI.instance.toast(GlobalI18n.instance.t("preview.idleChest", this.idleChestStage));
                     this.idleChestStage = this.idleChestStage % 4 + 1;
                 } else {
-                    GlobalUI.instance.toast("请在战斗主页等待宝箱就绪或上次演示结束");
+                    GlobalUI.instance.toast(GlobalI18n.instance.t("preview.idleChestWait"));
                 }
             }
         }
@@ -215,8 +216,8 @@ export class DevelopmentPreview {
             }
             this.replayCleanup = await BattleReplayPreview.open(this.pageHost, new Uint8Array(await response.arrayBuffer()),
                 query.get("chapterEnd") === "defeat",
-                undefined, undefined, fixtureType === "configured" ? "配置关卡 · 第" + mission + "关（只读）"
-                    : fixtureType === "mixed" ? "独立混合阵容 · 第" + mission + "关" : undefined);
+                undefined, undefined, fixtureType === "configured" ? GlobalI18n.instance.t("preview.configuredChapter", mission)
+                    : fixtureType === "mixed" ? GlobalI18n.instance.t("preview.mixedChapter", mission) : undefined);
             if (!this.valid()) {
                 this.replayCleanup();
             }
@@ -281,7 +282,8 @@ export class DevelopmentPreview {
                                 if (current() && !GlobalUI.isOpenCancelled(error)
                                     && !GlobalUI.isFailureReported(error)) {
                                     returned();
-                                    GlobalUI.instance.toast("重播失败：" + String(error));
+                                    GlobalLog.shared.classified("APP", "warn", "DevelopmentPreview", String(error));
+                                    GlobalUI.instance.toast(GlobalI18n.instance.t("preview.replayFailed"));
                                 }
                             });
                         }
@@ -415,7 +417,7 @@ export class DevelopmentPreview {
         this.replayCleanup = restore;
         try {
             const cleanup = await BattleReplayPreview.open(this.pageHost, result.bytes, false, restore, undefined,
-                "主线第" + result.mission + "关·只读", false, undefined, false, cancelled);
+                GlobalI18n.instance.t("preview.chapterReadOnly", result.mission), false, undefined, false, cancelled);
             if (cancelled()) {
                 cleanup();
                 throw new OpenCancelled();
@@ -472,7 +474,7 @@ export class DevelopmentPreview {
             if (epoch !== this.idleRewardEpoch || !this.valid() || !this.idleChestView()) {
                 return;
             }
-            GlobalUI.instance.toast("仅演示冒险点满额确认及真实回执展示，不发送领取请求");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("preview.adventurePoints"));
             const language = (id: number): string => {
                 const value = ProjectConfigStore.instance.getConfig(GlobalConfig.Language, id)?.value;
                 if (!value) {
@@ -511,7 +513,8 @@ export class DevelopmentPreview {
     /** 演示失败沿用统一飘字，框架已经报告的异常不重复反馈。 */
     private reportIdleRewardFailure(error: unknown): void {
         if (!GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) {
-            GlobalUI.instance.toast("宝箱表现演示失败：" + String(error));
+            GlobalLog.shared.classified("APP", "warn", "DevelopmentPreview", String(error));
+            GlobalUI.instance.toast(GlobalI18n.instance.t("preview.chestFailed"));
         }
     }
 

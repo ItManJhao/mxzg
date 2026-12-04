@@ -1,4 +1,5 @@
 /** 独立通关奖励的配置与状态投影：完整展示旧目录，只有服务器可领集合才能启用领取。 */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { MainChapterState } from "../data/BattleModelData";
 import type {
     ChapterClearRewardConfig,
@@ -79,20 +80,20 @@ export class ChapterClearRewardUtils {
         const rank: Record<ChapterClearRewardStatus, number> = { claim: 0, battle: 1, unavailable: 2, claimed: 3 };
         return config.map((row): ChapterClearRewardRow => {
             let status: ChapterClearRewardStatus = "unavailable";
-            let actionText = progress ? "暂未开放" : "等待同步";
+            let actionText = progress ? GlobalI18n.instance.t("battle.unavailable") : GlobalI18n.instance.t("battle.syncPending");
             let enabled = false;
             if (progress?.claimedChapters.includes(row.chapter)) {
                 status = "claimed";
-                actionText = "已领取";
+                actionText = GlobalI18n.instance.t("battle.claimed");
             } else if (progress?.eligibleChapters.includes(row.chapter)) {
                 status = "claim";
                 enabled = activeChapter === null;
-                actionText = activeChapter === row.chapter ? "确认中" : "领取";
+                actionText = activeChapter === row.chapter ? GlobalI18n.instance.t("battle.confirming") : GlobalI18n.instance.t("battle.claim");
             } else if (state && progress && state.challengeLimit !== undefined && row.chapter <= state.challengeLimit
                 && row.chapter > state.maxCleared) {
                 status = "battle";
                 enabled = true;
-                actionText = "前往";
+                actionText = GlobalI18n.instance.t("battle.go");
             }
             return Object.freeze({ ...row, status, enabled,
                 progress: state?.maxCleared ?? null, actionText });

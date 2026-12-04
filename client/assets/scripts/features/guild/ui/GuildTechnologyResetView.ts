@@ -2,6 +2,8 @@
  * 公会科技重置确认。展示打开时的职业、服务器费用及原资源返还。
  * 确认前检查同一个科技版本，操作由公会科技控制器执行并统一同步角色资产。
  */
+import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { GuildTechnologyArgs } from "../data/GuildViewData";
 import { _decorator, Button, Color, Label, UITransform } from "cc";
 import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
@@ -66,8 +68,8 @@ export class GuildTechnologyResetView extends BaseView<GuildTechnologyResetArgs>
             || !this.description || !this.diamondLabel || this.refundButtons.length !== 2 || this.refundLabels.length !== 2) {
             throw new Error("公会科技重置缺少报价或窗口绑定");
         }
-        const profession = ProjectConfigStore.instance.getConfig(GlobalConfig.Language, 111000 + args.profession)?.value ?? "该职业";
-        this.description.string = `重置${profession}科技，所有技能将恢复至未点亮状态。\n消耗钻石，并返还以下资源。`;
+        const profession = ProjectConfigStore.instance.getConfig(GlobalConfig.Language, 111000 + args.profession)?.value ?? GlobalI18n.instance.t("guild.currentProfession");
+        this.description.string = GlobalI18n.instance.t("guild.technologyResetDescription", profession);
         this.onClick(this.closeButton, () => this.close());
         this.onClick(this.confirmButton, () => this.confirm());
         this.refundButtons.forEach((button, index) => this.onClick(button, () => this.describeRefund(index)));
@@ -98,15 +100,15 @@ export class GuildTechnologyResetView extends BaseView<GuildTechnologyResetArgs>
         }
         const controller = GuildTechnologyController.instance;
         const balance = this.args?.account.snapshot.role?.diamonds ?? 0;
-        this.diamondLabel!.string = String(state.resetDiamonds);
+        this.diamondLabel!.string = LocalizedNumberUtils.formatCompact(state.resetDiamonds);
         this.diamondLabel!.color = balance < state.resetDiamonds ? new Color(233, 91, 72) : new Color(255, 246, 221);
         const amounts = [branch.refundMedals, branch.refundGold];
         this.refundLabels.forEach((label, index) => {
-            label.string = String(amounts[index]);
+            label.string = LocalizedNumberUtils.formatCompact(amounts[index]);
             this.refundButtons[index].node.active = amounts[index] > 0;
         });
         this.confirmButton!.interactable = !controller.busy || controller.needsRetry;
-        this.confirmLabel!.string = controller.needsRetry ? "重试" : "确定";
+        this.confirmLabel!.string = controller.needsRetry ? GlobalI18n.instance.t("guild.retry") : GlobalI18n.instance.t("guild.confirm");
     }
 
     /** 余额和报价均在点击时读取；服务端提交时再次校验同一版本。 */
@@ -122,7 +124,7 @@ export class GuildTechnologyResetView extends BaseView<GuildTechnologyResetArgs>
             return;
         }
         if ((this.args?.account.snapshot.role?.diamonds ?? 0) < state.resetDiamonds) {
-            GlobalUI.instance.toast("钻石不足");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("guild.diamondsLow"));
             return;
         }
         controller.reset(branch.profession, state.version);

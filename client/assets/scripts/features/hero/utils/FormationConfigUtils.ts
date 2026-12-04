@@ -53,7 +53,7 @@ export class FormationConfigUtils {
 
     /** 读取格位或档位的属性原值，保留配表顺序与重复条目。 */
     public static bonuses(raw: unknown, source: string): readonly FormationBonusData[] {
-        const values = this.array(raw, "出阵加成：" + source);
+        const values = this.array(raw, "battlematrix.effects/" + source);
         const bonuses: FormationBonusData[] = [];
         for (const item of values) {
             if (!item || typeof item !== "object" || Array.isArray(item)) {

@@ -2,6 +2,8 @@
  * 公会战成员布阵详情，显示已提交的角色资料和固定九宫阵位。
  * 读取公会战控制器核验后的冻结快照，不访问对手阵容或当前英雄库存。
  */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
 import type { GuildWarMemberDetailArgs } from "../data/GuildViewData";
 import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
 import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
@@ -115,9 +117,9 @@ export class GuildWarMemberDetailView extends BaseView<GuildWarMemberDetailArgs>
         this.level!.string = String(detail.level);
         this.nickname!.string = detail.serverId ? `[${detail.serverId}] ${detail.nickname}` : detail.nickname;
         this.guild!.string = GuildModel.instance.snapshot?.guild?.name ?? "";
-        const road = ["左路", "中路", "右路"][detail.road - 1];
-        this.road!.string = `${road} · 第 ${detail.sort} 位`;
-        this.power!.string = String(detail.power);
+        const road = [GlobalI18n.instance.t("guild.leftRoad"), GlobalI18n.instance.t("guild.middleRoad"), GlobalI18n.instance.t("guild.rightRoad")][detail.road - 1];
+        this.road!.string = GlobalI18n.instance.t("guild.memberOrder", road, detail.sort);
+        this.power!.string = LocalizedNumberUtils.formatCompact(detail.power);
         GlobalRes.setSprite(this.matrix!.node, GameAssetPathUtils.ui("hero", "hero-select_spr-matrix-2-" + detail.formationId),
             () => this.opened && this.painted === detail);
         const heroes = new Map(detail.heroes.map(hero => [hero.position, hero]));
@@ -135,7 +137,7 @@ export class GuildWarMemberDetailView extends BaseView<GuildWarMemberDetailArgs>
                 face: GameAssetPathUtils.portrait(hero.portraitIconId) ?? HeroCatalog.find(hero.templateId)?.icon ?? null,
                 stars: hero.star,
                 level: hero.level,
-            } : null, slot.position === 9 ? "助阵" : "");
+            } : null, slot.position === 9 ? GlobalI18n.instance.t("guild.support") : "");
         });
     }
 }

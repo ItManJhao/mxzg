@@ -2,6 +2,7 @@
  * 公会副本的认证控制器，负责读取进度和排名、保存独立阵容、购买次数与挑战。
  * 在途写请求跨断线保留原编号，回执和统一资产均获确认后才交付购买或挑战结果。
  */
+import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import { RequestIdUtils } from "../../kernel/core/RequestIdUtils";
 import { GlobalClock } from "../../kernel/core/GlobalClock";
 import { BaseController } from "../../kernel/framework/BaseController";
@@ -146,7 +147,7 @@ export class GuildDungeonController extends BaseController {
             || state.purchasedAttempts !== quote.purchasedAttempts || state.nextPurchaseDiamonds !== quote.nextPurchaseDiamonds
             || !state.challengeOpen || state.remainingAttempts > 0
             || state.remainingPurchases < 1 || state.nextPurchaseDiamonds < 1) {
-            GlobalUI.instance.toast("购买条件已变化，请重新确认");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("guild.purchaseChanged"));
             return;
         }
         const body: GuildDungeonPurchaseRequest = {
@@ -181,7 +182,7 @@ export class GuildDungeonController extends BaseController {
             return;
         }
         if (state.boss.id !== bossId) {
-            GlobalUI.instance.toast("当前首领已变化，请重新确认");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("guild.bossChanged"));
             return;
         }
         if (!state.challengeOpen || state.remainingAttempts === 0 || state.formation.slots.length === 0) {
@@ -222,7 +223,7 @@ export class GuildDungeonController extends BaseController {
                 this.assetRecoveryNeeded = true;
                 this.emit(GuildEvent.DungeonUpdated, undefined);
                 if (this.visibleGuild) {
-                    GlobalUI.instance.toast(error instanceof Error ? error.message : "公会副本结算同步失败");
+                    GlobalUI.instance.toast(error instanceof Error ? error.message : GlobalI18n.instance.t("guild.dungeonSettlementFailed"));
                 }
             }
         });
@@ -399,7 +400,7 @@ export class GuildDungeonController extends BaseController {
             if (receipt?.state.guildId === this.visibleGuild) {
                 GuildDungeonModel.instance.showPlayback({ receipt, bytes: BattleReplayUtils.encodeVerified(receipt.replay) });
             } else if (!receipt) {
-                GlobalUI.instance.toast("暂无公会副本挑战记录");
+                GlobalUI.instance.toast(GlobalI18n.instance.t("guild.dungeonNoReport"));
             }
         }
         this.finish();
@@ -463,7 +464,7 @@ export class GuildDungeonController extends BaseController {
             this.finish(false);
         }
         if (this.visibleGuild) {
-            GlobalUI.instance.toast(error instanceof Error ? error.message : "公会副本请求失败");
+            GlobalUI.instance.toast(error instanceof Error ? error.message : GlobalI18n.instance.t("guild.dungeonRequestFailed"));
         }
     }
 }

@@ -2,6 +2,8 @@
  * 世界首领主界面。从公会大厅打开，显示当期首领、阶段倒计时和跨服双榜。
  * 页面管理倒计时与演出，出阵、掠夺及记录查询由控制器完成。
  */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
 import type { GuildWorldBossPlaybackData } from "../data/GuildModelData";
 import type { WorldBossDetailsMode } from "../data/GuildViewData";
 import { _decorator, Button, Label, Node, Sprite, SpriteFrame, UITransform } from "cc";
@@ -10,6 +12,8 @@ import { GlobalLog } from "../../../kernel/core/GlobalLog";
 import { GlobalClock } from "../../../kernel/core/GlobalClock";
 import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { CountdownLabel } from "../../../kernel/framework/ui/CountdownLabel";
+import { UITabGroup } from "../../../kernel/framework/ui/UITabGroup";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
@@ -86,6 +90,8 @@ export class GuildWorldBossView extends BaseView<{ guildId: string }> {
     @property(Node) private plunderDot: Node | null = null;
     /** 预告、挑战、掠夺及休战的当前倒计时。 */
     @property(Label) private phaseLabel: Label | null = null;
+
+    @property(CountdownLabel) private phaseClock: CountdownLabel | null = null;
     /** 活动进行时显示首领名及铭牌。 */
     @property(Node) private bossTitle: Node | null = null;
     /** 读取当前原表首领的本地语言名。 */
@@ -95,9 +101,7 @@ export class GuildWorldBossView extends BaseView<{ guildId: string }> {
     /** 首领原始 Spine 待机的挂点。 */
     @property(Node) private bossActorHost: Node | null = null;
     /** 与公会、个人榜顺序相同的两个页签。 */
-    @property([Button]) private rankTabs: Button[] = [];
-    /** 与页签同序的亮起纹理。 */
-    @property([Node]) private rankHighlights: Node[] = [];
+    @property(UITabGroup) private rankGroup: UITabGroup | null = null;
     /** 榜类型切换时更新成员名称字段。 */
     @property(Label) private memberHeading: Label | null = null;
     /** 中间滚动区使用固定序列化行。 */
@@ -133,14 +137,14 @@ export class GuildWorldBossView extends BaseView<{ guildId: string }> {
             || !this.backButton || !this.rulesButton || !this.rewardsButton || !this.historyButton || !this.historyDot
             || !this.challengeButton || !this.challengeLabel || !this.plunderButton || !this.challengeCount || !this.plunderCount
             || !this.challengeCooldown || !this.plunderCooldown || !this.challengeDot || !this.plunderDot
-            || !this.phaseLabel || !this.bossTitle || !this.bossName || !this.bossPortrait || !this.bossActorHost
-            || this.rankTabs.length !== 2 || this.rankHighlights.length !== 2
+            || !this.phaseLabel || !this.phaseClock || !this.bossTitle || !this.bossName || !this.bossPortrait || !this.bossActorHost
+            || !this.rankGroup
             || !this.memberHeading || !this.rankingList || !this.rankEmpty || !this.ownRank) {
             throw new Error("世界首领公会资格或预制体绑定缺失");
         }
         this.opened = true;
         this.rankingList.validateBindings();
-        this.settlement = new SettledBattlePlayback(this, this.battleHost, "世界首领", () => this.restoreLayout());
+        this.settlement = new SettledBattlePlayback(this, this.battleHost, GlobalI18n.instance.t("guild.worldBoss"), () => this.restoreLayout());
         this.onClick(this.backButton, () => this.close());
         this.onClick(this.rulesButton, () => this.openRules());
         this.onClick(this.rewardsButton, () => this.openDetails("rewards"));
@@ -151,7 +155,7 @@ export class GuildWorldBossView extends BaseView<{ guildId: string }> {
             }
         });
         this.onClick(this.challengeButton, () => this.challenge());
-        this.rankTabs.forEach((tab, index) => this.onClick(tab, () => this.changeTab(index)));
+        this.ownListener(this.rankGroup.onChange(key => this.changeTab(key === "GUILD" ? "GUILD" : "PERSONAL")));
         this.onEvent(GuildEvent.WorldBossUpdated, this.render);
         this.onEvent(GuildEvent.Updated, this.checkMembership);
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fit()));
@@ -164,6 +168,7 @@ export class GuildWorldBossView extends BaseView<{ guildId: string }> {
     public onClose(): void {
         this.opened = false;
         this.unschedule(this.tick);
+        this.phaseClock?.stop();
         GuildWorldBossController.instance.setVisible(null);
         this.settlement?.close();
         this.settlement = null;
@@ -205,12 +210,10 @@ export class GuildWorldBossView extends BaseView<{ guildId: string }> {
         this.historyDot!.active = state?.eligible === true && state.hasNewRecord;
         this.rewardsButton!.interactable = !!state;
         this.historyButton!.interactable = state?.eligible === true;
-        this.rankHighlights.forEach((node, index) => {
-            node.active = index === (this.rankKind === "GUILD" ? 0 : 1);
-        });
-        this.memberHeading!.string = this.rankKind === "GUILD" ? "公会名字" : "玩家名字";
+        this.rankGroup!.select(this.rankKind, false);
+        this.memberHeading!.string = this.rankKind === "GUILD" ? GlobalI18n.instance.t("guild.guildHeading") : GlobalI18n.instance.t("guild.playerHeading");
         this.rankEmpty!.node.active = !ranking?.entries.length;
-        this.rankEmpty!.string = !state && GuildWorldBossController.instance.busy ? "正在读取排名…" : "暂无排名";
+        this.rankEmpty!.string = !state && GuildWorldBossController.instance.busy ? GlobalI18n.instance.t("guild.rankingReading") : GlobalI18n.instance.t("guild.rankingNone");
         this.rankingList!.list.setData(ranking?.entries ?? [], (node, row) =>
             node.getComponent(GuildWorldBossRankCell)!.paint(row));
         this.ownRank!.paint(ranking?.personal, true);
@@ -231,7 +234,7 @@ export class GuildWorldBossView extends BaseView<{ guildId: string }> {
         const canRecover = controller.needsRetry || !state;
         const challengePhase = state?.eligible === true && state.stage === "CHALLENGE";
         const plunderPhase = state?.eligible === true && state.stage === "PLUNDER";
-        this.challengeLabel!.string = controller.needsRetry ? "恢复请求" : !state ? "刷新" : "战斗";
+        this.challengeLabel!.string = controller.needsRetry ? GlobalI18n.instance.t("guild.recoverRequest") : !state ? GlobalI18n.instance.t("guild.refresh") : GlobalI18n.instance.t("guild.fight");
         this.challengeButton!.interactable = !controller.busy;
         this.plunderButton!.interactable = !!state && !controller.busy && !controller.needsRetry;
         this.challengeButton!.getComponent(Sprite)!.grayscale = !canRecover && !challengePhase;
@@ -243,19 +246,28 @@ export class GuildWorldBossView extends BaseView<{ guildId: string }> {
         this.challengeCooldown!.node.active = false;
         this.plunderCooldown!.node.active = false;
         if (!state || now === null) {
-            this.phaseLabel!.string = controller.busy ? "正在同步活动…" : "等待活动同步";
+            this.phaseClock!.stop();
+            this.phaseLabel!.string = controller.busy ? GlobalI18n.instance.t("guild.activitySyncing") : GlobalI18n.instance.t("guild.activityPending");
             return;
         }
         this.renderAttempts(this.challengeCount!, this.challengeCooldown!, state.maxChallenges, state.usedChallenges,
             state.challengeAvailableAtSeconds - now);
         this.renderAttempts(this.plunderCount!, this.plunderCooldown!, state.maxPlunders, state.usedPlunders,
             state.plunderAvailableAtSeconds - now);
-        if (state.eligible) {
-            const phase = { FORECAST: "活动即将开启", CHALLENGE: "挑战阶段", PLUNDER: "掠夺阶段", IDLE: "活动已结束" }[state.stage];
-            this.phaseLabel!.string = state.stage === "IDLE" ? phase : phase + "　" + this.countdown(state.nextStageTime - now);
-        } else {
+        if (!state.eligible) {
+            this.phaseClock!.stop();
             this.phaseLabel!.string = state.eligibleAtSeconds > now
-                ? "开服第三天 08:00 开启" : "活动尚未开放";
+                ? GlobalI18n.instance.t("guild.bossServerDate") : GlobalI18n.instance.t("guild.activityClosed");
+        } else if (state.stage === "IDLE") {
+            this.phaseClock!.stop();
+            this.phaseLabel!.string = GlobalI18n.instance.t("guild.activityEnded");
+        } else {
+            const prefixKey = {
+                FORECAST: "guild.activityForecast",
+                CHALLENGE: "guild.activityChallenge",
+                PLUNDER: "guild.activityPlunder",
+            } as const;
+            this.phaseClock!.startUntil(state.nextStageTime, { prefixKey: prefixKey[state.stage] });
         }
         if (state.nextStageTime > 0 && state.nextStageTime <= now
             && this.requestedBoundary !== state.nextStageTime && !controller.busy && !controller.needsRetry) {
@@ -267,16 +279,9 @@ export class GuildWorldBossView extends BaseView<{ guildId: string }> {
     /** 仅在本阶段还有可用次数且冷却未结束时显示绿色秒数。 */
     private renderAttempts(count: Label, cooldown: Label, maximum: number, used: number, remainingCooldown: number): void {
         const remaining = Math.max(0, maximum - used);
-        count.string = "次数 " + remaining + "/" + maximum;
+        count.string = GlobalI18n.instance.t("guild.attemptCount", remaining, maximum);
         cooldown.node.active = count.node.active && remaining > 0 && remainingCooldown > 0;
         cooldown.string = cooldown.node.active ? Math.ceil(remainingCooldown) + "s" : "";
-    }
-
-    /** 显示活动截止时刻的非负时分秒。 */
-    private countdown(seconds: number): string {
-        const remaining = Math.max(0, Math.ceil(seconds));
-        return [Math.floor(remaining / 3600), Math.floor(remaining / 60) % 60, remaining % 60]
-            .map(part => String(part).padStart(2, "0")).join(":");
     }
 
     /** 更新首领牌和原版星级外观，骨骼异步失败时保留原头像。 */
@@ -295,7 +300,7 @@ export class GuildWorldBossView extends BaseView<{ guildId: string }> {
             return;
         }
         const face = HeroCatalog.find(boss.templateId);
-        this.bossName!.string = face?.name ?? "世界首领";
+        this.bossName!.string = face?.name ?? GlobalI18n.instance.t("guild.worldBoss");
         GlobalRes.setSprite(this.bossPortrait!.node, GameAssetPathUtils.head(boss.templateId) ?? face?.icon ?? null);
         this.actor = BattleSpineService.instance.mountBattleSpine(this.bossActorHost!, String(skin),
             () => { /* 加载失败继续使用头像。 */ }, {
@@ -319,8 +324,8 @@ export class GuildWorldBossView extends BaseView<{ guildId: string }> {
     }
 
     /** 双榜共享布局，换榜时回到该列表开头。 */
-    private changeTab(index: number): void {
-        this.rankKind = index === 0 ? "GUILD" : "PERSONAL";
+    private changeTab(kind: GuildWorldBossRankKind): void {
+        this.rankKind = kind;
         this.rankingList!.toStart();
         GuildWorldBossController.instance.selectRanking(this.rankKind);
         this.render();
@@ -330,14 +335,13 @@ export class GuildWorldBossView extends BaseView<{ guildId: string }> {
     private openRules(): void {
         const level = GuildWorldBossModel.instance.state?.minHeroLevel ?? 80;
         void GlobalUI.instance.openChild(this, RulesView, {
-            title: "世界首领",
+            title: GlobalI18n.instance.t("guild.worldBoss"),
             message: [
-                "1、开服第三天 08:00 开启世界首领。",
-                "2、08:00–14:00 为挑战阶段，14:00–20:00 为掠夺阶段。每阶段各有 3 次机会，每次间隔 120 秒。仅 "
-                    + level + " 级及以上英雄可出战。",
-                "3、挑战首领按造成的伤害获得积分。掠夺并击败其他公会成员后，可获得对方当前积分的 25%。",
-                "4、活动结束后通过邮件发放个人和公会排名奖励。未参与挑战或掠夺的成员不获公会排名奖励。",
-                "5、活动期间更换公会会清除已获得的积分和参战记录。",
+                GlobalI18n.instance.t("guild.bossRule1"),
+                GlobalI18n.instance.t("guild.bossRule2", level),
+                GlobalI18n.instance.t("guild.bossRule3"),
+                GlobalI18n.instance.t("guild.bossRule4"),
+                GlobalI18n.instance.t("guild.bossRule5"),
             ].join("\n"),
         }).catch(() => { /* 通用开窗入口提示。 */ });
     }
@@ -369,18 +373,18 @@ export class GuildWorldBossView extends BaseView<{ guildId: string }> {
             return false;
         }
         if (!state.eligible) {
-            GlobalUI.instance.toast(state.eligibleAtSeconds > now ? "开服第三天 08:00 开启" : "活动尚未开放");
+            GlobalUI.instance.toast(state.eligibleAtSeconds > now ? GlobalI18n.instance.t("guild.bossServerDate") : GlobalI18n.instance.t("guild.activityClosed"));
             return false;
         }
         if (state.stage !== (plunder ? "PLUNDER" : "CHALLENGE")) {
-            GlobalUI.instance.toast(plunder ? "14:00–20:00 为掠夺阶段" : "08:00–14:00 为挑战阶段");
+            GlobalUI.instance.toast(plunder ? GlobalI18n.instance.t("guild.plunderWindow") : GlobalI18n.instance.t("guild.challengeWindow"));
             return false;
         }
         const used = plunder ? state.usedPlunders : state.usedChallenges;
         const maximum = plunder ? state.maxPlunders : state.maxChallenges;
         const ready = plunder ? state.plunderAvailableAtSeconds : state.challengeAvailableAtSeconds;
         if (used >= maximum || now < ready) {
-            GlobalUI.instance.toast(used >= maximum ? "本阶段次数已用完" : "冷却中，请稍后再试");
+            GlobalUI.instance.toast(used >= maximum ? GlobalI18n.instance.t("guild.bossNoAttempts") : GlobalI18n.instance.t("guild.bossCooldown"));
             return false;
         }
         return true;
@@ -393,12 +397,12 @@ export class GuildWorldBossView extends BaseView<{ guildId: string }> {
             return;
         }
         if (!HeroRosterModel.instance.snapshot.heroes.some(hero => hero.level >= state.minHeroLevel)) {
-            GlobalUI.instance.toast("没有达到 " + state.minHeroLevel + " 级的可出战英雄");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("guild.heroLevelMissing", state.minHeroLevel));
             return;
         }
         const controller = GuildWorldBossController.instance;
         void GlobalUI.instance.openChild(candidates ?? this, FormationView, {
-            title: "世界首领布阵",
+            title: GlobalI18n.instance.t("guild.bossFormationTitle"),
             closeAfterSave: true,
             formation: {
                 read: () => this.readFormation(),
@@ -448,7 +452,7 @@ export class GuildWorldBossView extends BaseView<{ guildId: string }> {
                 bytes: playback.bytes,
                 // 原版首领战结算表示已完成挑战，以实际伤害和积分为准；掠夺显示真实胜负。
                 won: receipt.kind === "CHALLENGE" || receipt.replay.outcome === "ATTACKER_WIN",
-                notice: "本次伤害 " + receipt.damage + "　获得积分 " + points,
+                notice: GlobalI18n.instance.t("guild.bossSettlement", LocalizedNumberUtils.formatCompact(receipt.damage), LocalizedNumberUtils.formatCompact(points)),
                 rewards: [],
             });
             return;
@@ -462,8 +466,8 @@ export class GuildWorldBossView extends BaseView<{ guildId: string }> {
                 this.restoreLayout();
             }
         };
-        void BattleReplayPreview.open(this.battleHost!, playback.bytes, false, undefined, undefined, "世界首领",
-            true, async () => this.restoreLayout(), false, stale, undefined, undefined, "世界首领阵容", failed).then(stop => {
+        void BattleReplayPreview.open(this.battleHost!, playback.bytes, false, undefined, undefined, GlobalI18n.instance.t("guild.worldBoss"),
+            true, async () => this.restoreLayout(), false, stale, undefined, undefined, GlobalI18n.instance.t("guild.worldBossTeam"), failed).then(stop => {
             if (stale()) {
                 stop();
             } else {

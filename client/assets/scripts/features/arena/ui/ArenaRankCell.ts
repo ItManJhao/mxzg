@@ -1,9 +1,13 @@
 /** 竞技场排行与我的排名共用原版角色卡，排行和点赞状态由服务器提供。 */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
+import { UIButton } from "../../../kernel/framework/ui/UIButton";
 import type { ArenaRankingData } from "../data/ArenaModelData";
 import { _decorator, Button, Component, Label, Node, Sprite, SpriteFrame } from "cc";
 import { RolePortraitUtils } from "../../account/utils/RolePortraitUtils";
 
 const { ccclass, property } = _decorator;
+const i18n = GlobalI18n.instance;
 
 @ccclass("ArenaRankCell")
 export class ArenaRankCell extends Component {
@@ -39,10 +43,17 @@ export class ArenaRankCell extends Component {
     @property([SpriteFrame]) private backgrounds: SpriteFrame[] = [];
     /** 本行当前能触发的点赞回调，复用时替换。 */
     private like: (() => void) | null = null;
+    private stopLike?: () => void;
 
     /** 初次激活绑定该卡片的点赞入口。 */
     protected onLoad(): void {
-        this.likeButton!.node.on(Button.EventType.CLICK, this.onLike, this);
+        this.stopLike = UIButton.bind(this.likeButton!.node, this.onLike, this);
+    }
+
+    /** 防止销毁后的卡片继续响应已解绑的按钮。 */
+    protected onDestroy(): void {
+        this.stopLike?.();
+        this.like = null;
     }
 
     /** 复用原三色徽记，自己和已点赞的行使用禁用外观。 */
@@ -52,13 +63,13 @@ export class ArenaRankCell extends Component {
         this.badge!.node.active = !!frame;
         this.badge!.spriteFrame = frame ?? null;
         this.rankLabel!.node.active = !frame;
-        this.rankLabel!.string = row.rank > 0 ? String(row.rank) : "榜外";
+        this.rankLabel!.string = row.rank > 0 ? String(row.rank) : i18n.t("progressUi.unranked");
         this.background!.spriteFrame = this.backgrounds[own ? 1 : 0];
         RolePortraitUtils.paint(this.face, this.border, row.headId, row.borderId);
         this.levelLabel!.string = String(row.level);
         this.nameLabel!.string = row.name;
-        this.powerLabel!.string = `战力 ${row.power}`;
-        this.scoreLabel!.string = `积分 ${row.score}`;
+        this.powerLabel!.string = i18n.t("arena.power", LocalizedNumberUtils.formatCompact(row.power));
+        this.scoreLabel!.string = i18n.t("arena.points", LocalizedNumberUtils.formatCompact(row.score));
         this.likeCount!.string = String(Math.min(row.receivedLikes, 999));
         this.likeButton!.interactable = like !== null;
         this.likeButton!.node.getComponent(Sprite)!.grayscale = like === null;

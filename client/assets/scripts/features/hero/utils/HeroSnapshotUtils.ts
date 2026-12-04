@@ -28,7 +28,7 @@ export class HeroSnapshotUtils {
             throw new Error("英雄阶段无效");
         }
         const baseStats = row.baseStats === undefined ? undefined
-            : HeroSnapshotUtils.readStats(row.baseStats, "英雄基础属性无效");
+            : HeroSnapshotUtils.readStats(row.baseStats, "Invalid hero baseStats");
         let equipment: OwnedHeroData["equipment"];
         if (row.equipment !== undefined) {
             const state = row.equipment as Record<string, unknown>;
@@ -132,7 +132,7 @@ export class HeroSnapshotUtils {
             throw new Error("英雄面板无效");
         }
         const row = value as Record<string, unknown>;
-        const values = HeroSnapshotUtils.readStats(row.values, "英雄面板数值无效");
+        const values = HeroSnapshotUtils.readStats(row.values, "Invalid hero panel values");
         if (typeof row.complete !== "boolean" || !Array.isArray(row.includedSources) || !Array.isArray(row.pendingSources) || ![...row.includedSources, ...row.pendingSources].every(v => typeof v === "string" && !!v.trim())) {
             throw new Error("英雄面板来源无效");
         }

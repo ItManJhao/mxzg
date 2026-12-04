@@ -2,6 +2,7 @@
  * 主线里程碑的只读目标投影：将最新权威已领集合与同源配置转为旧胜利页提示。
  * Controller用此处校验进度，战场传入配置/语言查询能力；不领取、不修改资产或推测已领记录。
  */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { MainChapterMilestoneProgress, MainChapterState } from "../data/BattleModelData";
 import type { ChapterMilestoneHintData } from "../data/BattleUtilityData";
 import type { ChapterExtraRewardRow } from "../../../game/config/GlobalConfig";
@@ -41,7 +42,7 @@ export class ChapterMilestoneUtils {
     public static hint(state: MainChapterState | null, readRows: () => readonly ChapterExtraRewardRow[],
         readLanguage: (id: number) => string | undefined): ChapterMilestoneHintData {
         if (!state?.milestoneProgress) {
-            return this.unavailable("权威里程碑进度尚未同步");
+            return this.unavailable(GlobalI18n.instance.t("battle.milestonePending"));
         }
         try {
             const progress = this.readProgress(state.milestoneProgress)!;
@@ -90,7 +91,7 @@ export class ChapterMilestoneUtils {
         const detail = reason instanceof Error ? reason.stack || reason.message : String(reason);
         GlobalLog.shared.warnOnce("MODULE", "ChapterMilestoneUtils", "TARGET_UNAVAILABLE:" + String(reason),
             "主线下一目标暂不展示配置内容：" + detail);
-        return Object.freeze({ kind: "unavailable", text: "目标信息暂不可用", rewardId: null,
+        return Object.freeze({ kind: "unavailable", text: GlobalI18n.instance.t("battle.targetMissing"), rewardId: null,
             targetChapter: null, remaining: null });
     }
 }

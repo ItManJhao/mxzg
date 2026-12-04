@@ -827,6 +827,9 @@
       },
       {
         "__id__": 40
+      },
+      {
+        "__id__": 95
       }
     ],
     "_prefab": {
@@ -1350,6 +1353,9 @@
       },
       {
         "__id__": 62
+      },
+      {
+        "__id__": 96
       }
     ],
     "_prefab": {
@@ -1509,6 +1515,9 @@
       },
       {
         "__id__": 68
+      },
+      {
+        "__id__": 97
       }
     ],
     "_prefab": {
@@ -1668,6 +1677,9 @@
       },
       {
         "__id__": 74
+      },
+      {
+        "__id__": 98
       }
     ],
     "_prefab": {
@@ -1831,6 +1843,9 @@
       },
       {
         "__id__": 92
+      },
+      {
+        "__id__": 99
       }
     ],
     "_prefab": {
@@ -2273,6 +2288,82 @@
     },
     "__prefab": {
       "__id__": 93
+    },
+    "rewardPreview": {
+      "__id__": 99
     }
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 35
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 57
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 63
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 69
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "8ca9cuwWH1ProqVg17BYHNZ",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 75
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "slots": [],
+    "fixedSlots": [],
+    "scroll": {
+      "__id__": 92
+    },
+    "_id": ""
   }
 ]

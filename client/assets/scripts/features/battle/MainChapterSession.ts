@@ -2,6 +2,7 @@
  * 主线模块装配入口。初始化控制器和宝箱确认，接入通用结算反馈。
  * 页面从这里读取当前角色外观。主线协议统一由控制器处理。
  */
+import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import type { MainChapterReceipt } from "./data/BattleModelData";
 import { GlobalUI } from "../../kernel/framework/ui/GlobalUI";
 import type { AccountOperations } from "../account/AccountOperations";
@@ -69,7 +70,7 @@ export class MainChapterSession {
                 presentation === "battle" ? "bonuses" : "all", shown,
             );
         }
-        GlobalUI.instance.toast("历史结算未记录附赠明细，仅展示已保存奖励");
+        GlobalUI.instance.toast(GlobalI18n.instance.t("battle.historicalRewards"));
         return presentation === "reward"
             ? rewards.restoreItems(receipt.battleId, receipt.state.assetRevision, receipt.rewards, shown)
             : "empty";

@@ -2,6 +2,8 @@
  * 公会副本弹窗。显示当前六关、首领待机、共享血量、次数、奖表和前三伤害榜。
  * 挑战、次数购买与战报经模块控制器交付，关页后停止首领待机和战场演出。
  */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
 import type { GuildDungeonPlaybackData } from "../data/GuildModelData";
 import type { GuildDungeonRankingMode, GuildDungeonViewArgs } from "../data/GuildViewData";
 import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
@@ -17,7 +19,7 @@ import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import type { GuildDungeonReward, GuildDungeonState } from "../../../game/protocol/Protocol";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
-import { BagItemView } from "../../bag/ui/BagItemView";
+import { RewardStrip } from "../../common/ui/RewardStrip";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { BattleReplayPreview } from "../../battle/ui/BattleReplayPreview";
 import { BattleSpineService } from "../../battle/ui/BattleSpineService";
@@ -88,6 +90,10 @@ export class GuildDungeonView extends BaseView<GuildDungeonViewArgs> {
     @property(SuperScroll) private battleRewards: SuperScroll | null = null;
     /** 击杀后邮件发放给终结者的奖品。 */
     @property(SuperScroll) private killRewards: SuperScroll | null = null;
+
+    @property(RewardStrip) private battleRewardStrip: RewardStrip | null = null;
+
+    @property(RewardStrip) private killRewardStrip: RewardStrip | null = null;
     /** 对应窗口范围内六个关卡指示组。 */
     @property([Node]) private stageNodes: Node[] = [];
     /** 六关首领头像按真实模板读取。 */
@@ -136,7 +142,7 @@ export class GuildDungeonView extends BaseView<GuildDungeonViewArgs> {
             || !this.healthLabel || !this.healthFill || !this.healthPortrait || !this.attemptLabel || !this.statusLabel
             || !this.purchaseLabel || !this.challengeButton || !this.challengeLabel || !this.challengeDot
             || !this.rankingButton || !this.rankRewardsButton || !this.rulesButton || !this.battleRewards || !this.killRewards
-            || !this.bossActorHost || !this.battleBackground || !this.battleHost
+            || !this.battleRewardStrip || !this.killRewardStrip || !this.bossActorHost || !this.battleBackground || !this.battleHost
             || [this.stageNodes, this.stagePortraits, this.stageNames, this.stageLocks, this.stageHighlights,
                 this.stageCurrentMarkers, this.stageClears].some(fields => fields.length !== 6)
             || [this.topRows, this.topNames, this.topAmounts].some(fields => fields.length !== 3)) {
@@ -148,8 +154,8 @@ export class GuildDungeonView extends BaseView<GuildDungeonViewArgs> {
         this.onClick(this.rulesButton, () => this.openRules());
         this.onClick(this.rankingButton, () => this.openRanking("damage"));
         this.onClick(this.rankRewardsButton, () => this.openRanking("rewards"));
-        this.bindRewards(this.battleRewards);
-        this.bindRewards(this.killRewards);
+        this.battleRewards.validateBindings();
+        this.killRewards.validateBindings();
         this.onEvent(GuildEvent.DungeonUpdated, this.render);
         this.onEvent(GuildEvent.Updated, this.checkMembership);
         this.bindPanelScale(this.panel!, 1, 0.9, box => {
@@ -166,18 +172,9 @@ export class GuildDungeonView extends BaseView<GuildDungeonViewArgs> {
         this.unschedule(this.refreshAfterReset);
         GuildDungeonController.instance.setVisible(null);
         this.releaseBossActor();
-        for (const list of [this.battleRewards, this.killRewards]) {
-            if (list?.node.isValid && list.content?.isValid) {
-                list.list.clear();
-            }
-        }
+        this.battleRewardStrip?.clear();
+        this.killRewardStrip?.clear();
         this.stopBattle();
-    }
-
-    /** 绑定奖励格点击，查看详情只使用当前奖品资料。 */
-    private bindRewards(list: SuperScroll): void {
-        list.validateBindings();
-        this.bindScroll(list, this.renderReward, this.inspectReward);
     }
 
     /** 上海午夜后按日界标记补读一次，刷新失败时由玩家发起重试。 */
@@ -218,8 +215,8 @@ export class GuildDungeonView extends BaseView<GuildDungeonViewArgs> {
         this.renderBoss(state?.boss);
         this.renderStages(state?.stages ?? []);
         this.renderTopDamage(state?.topDamage ?? []);
-        this.battleRewards!.list.setData(state?.battleRewards ?? []);
-        this.killRewards!.list.setData(state?.killRewards ?? []);
+        this.battleRewardStrip!.configure(state?.battleRewards ?? [], reward => this.inspectReward(reward));
+        this.killRewardStrip!.configure(state?.killRewards ?? [], reward => this.inspectReward(reward));
         this.attemptLabel!.string = valid ? String(state.remainingAttempts) : "—";
         this.purchaseLabel!.string = valid ? String(state.remainingPurchases) : "—";
 
@@ -227,17 +224,17 @@ export class GuildDungeonView extends BaseView<GuildDungeonViewArgs> {
         this.rankRewardsButton!.interactable = !!state;
         this.challengeButton!.interactable = controller.canRecoverAssets
             || (!controller.busy && (controller.needsRetry || !state || state.challengeOpen));
-        this.challengeLabel!.string = controller.canRecoverAssets ? "同步资产" : controller.needsRetry ? "重试" : state ? "战斗" : "刷新";
+        this.challengeLabel!.string = controller.canRecoverAssets ? GlobalI18n.instance.t("guild.syncAsset") : controller.needsRetry ? GlobalI18n.instance.t("guild.retry") : state ? GlobalI18n.instance.t("guild.fight") : GlobalI18n.instance.t("guild.refresh");
         this.challengeDot!.active = !!valid && state.challengeOpen && state.remainingAttempts > 0;
-        this.statusLabel!.string = controller.busy ? "同步中…" : state && !state.challengeOpen ? "当前首领挑战尚未开放"
-            : state && !valid ? "等待今日次数同步"
+        this.statusLabel!.string = controller.busy ? GlobalI18n.instance.t("guild.syncing") : state && !state.challengeOpen ? GlobalI18n.instance.t("guild.bossClosed")
+            : state && !valid ? GlobalI18n.instance.t("guild.syncAttempts")
                 : "";
     }
 
     /** 显示当前首领头像、待机和百分比。异步载入仅在当前首领存续时切换。 */
     private renderBoss(boss: GuildDungeonState["boss"] | undefined): void {
         const face = boss ? HeroCatalog.find(boss.templateId) : null;
-        this.bossLabel!.string = boss ? face?.name ?? `首领 ${boss.id}` : "等待首领资料";
+        this.bossLabel!.string = boss ? face?.name ?? GlobalI18n.instance.t("guild.bossNumber", boss.id) : GlobalI18n.instance.t("guild.awaitBoss");
         const ratio = boss ? boss.hp / boss.maxHp : 0;
         this.healthFill!.fillRange = ratio;
         this.healthLabel!.string = boss ? `${Math.ceil(ratio * 10000) / 100}%` : "—";
@@ -283,7 +280,7 @@ export class GuildDungeonView extends BaseView<GuildDungeonViewArgs> {
             if (!stage) {
                 continue;
             }
-            this.stageNames[index].string = `关卡${stage.id}`;
+            this.stageNames[index].string = GlobalI18n.instance.t("guild.stage", stage.id);
             this.stageLocks[index].active = stage.status === "LOCKED";
             this.stageHighlights[index].active = stage.status === "CURRENT";
             this.stageCurrentMarkers[index].active = stage.status === "CURRENT";
@@ -299,13 +296,8 @@ export class GuildDungeonView extends BaseView<GuildDungeonViewArgs> {
             const row = rows[index];
             this.topRows[index].active = !!row;
             this.topNames[index].string = row?.nickname ?? "";
-            this.topAmounts[index].string = row ? String(row.damage) : "";
+            this.topAmounts[index].string = row ? LocalizedNumberUtils.formatCompact(row.damage) : "";
         }
-    }
-
-    /** 使用通用物品格显示真实配置品及数量。 */
-    private renderReward(node: Node, reward: GuildDungeonReward): void {
-        node.getComponent(BagItemView)!.show(reward, false, BagItemCatalog.face(reward.itemId, reward.quantity));
     }
 
     /** 物品图标点击转到共用描述窗口。 */
@@ -324,12 +316,12 @@ export class GuildDungeonView extends BaseView<GuildDungeonViewArgs> {
     /** 展示每日次数和击杀奖励的玩法规则。 */
     private openRules(): void {
         void GlobalUI.instance.openChild(this, RulesView, {
-            title: "公会副本规则",
+            title: GlobalI18n.instance.t("guild.dungeonRules"),
             message: [
-                "1. 每次挑战可获得公会贡献和金币。",
-                "2. 每天可免费挑战 2 次，也可用钻石购买次数。挑战次数于每日 0 点重置。",
-                "3. 击杀首领可获得击杀奖励。",
-                "4. 首领击杀后，按公会成员实际伤害排名发放奖励。重复击杀同一首领时，击杀和排名奖励只发一次。",
+                GlobalI18n.instance.t("guild.dungeonRule1"),
+                GlobalI18n.instance.t("guild.dungeonRule2"),
+                GlobalI18n.instance.t("guild.dungeonRule3"),
+                GlobalI18n.instance.t("guild.dungeonRule4"),
             ].join("\n"),
         }).catch(() => { /* 由 GlobalUI 统一反馈开窗异常。 */ });
     }
@@ -364,12 +356,12 @@ export class GuildDungeonView extends BaseView<GuildDungeonViewArgs> {
     /** 只使用本次服务端报价，扣费确认后才打开布阵。 */
     private confirmPurchase(state: GuildDungeonState): void {
         if (!state.remainingPurchases || !state.nextPurchaseDiamonds) {
-            GlobalUI.instance.toast("今天挑战次数已达到上限");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("guild.noDungeonAttempts"));
             return;
         }
         void GlobalUI.instance.openChild(this, ConfirmView, {
-            title: "购买次数",
-            message: `是否使用 ${state.nextPurchaseDiamonds} 钻石购买 1 次挑战机会？`,
+            title: GlobalI18n.instance.t("guild.buyAttempts"),
+            message: GlobalI18n.instance.t("guild.buyAttemptsConfirm", state.nextPurchaseDiamonds),
             onConfirm: () => GuildDungeonController.instance.purchaseAttempt(state, current => {
                 if (this.opened && current.guildId === this.args?.guildId) {
                     this.editFormation(current.boss.id);
@@ -382,7 +374,7 @@ export class GuildDungeonView extends BaseView<GuildDungeonViewArgs> {
     private editFormation(bossId: number): void {
         const controller = GuildDungeonController.instance;
         void GlobalUI.instance.openChild(this, FormationView, {
-            title: "公会副本布阵",
+            title: GlobalI18n.instance.t("guild.dungeonFormation"),
             closeAfterSave: true,
             formation: {
                 read: () => this.readFormation(),
@@ -431,8 +423,8 @@ export class GuildDungeonView extends BaseView<GuildDungeonViewArgs> {
                 void completed();
             }
         };
-        void BattleReplayPreview.open(this.battleHost!, bytes, false, undefined, undefined, "公会副本",
-            true, completed, false, () => !isCurrent(), undefined, undefined, "公会副本阵容", playbackFailed).then(stop => {
+        void BattleReplayPreview.open(this.battleHost!, bytes, false, undefined, undefined, GlobalI18n.instance.t("guild.dungeon"),
+            true, completed, false, () => !isCurrent(), undefined, undefined, GlobalI18n.instance.t("guild.dungeonTeam"), playbackFailed).then(stop => {
             if (isCurrent()) {
                 this.stopReplay = stop;
             } else {
@@ -461,7 +453,7 @@ export class GuildDungeonView extends BaseView<GuildDungeonViewArgs> {
             rewards: receipt.rewards,
             won: receipt.killed,
             settledBattle: true,
-            notice: `${receipt.killed ? "首领已击败 · " : ""}本次伤害 ${receipt.damage}`,
+            notice: [receipt.killed ? GlobalI18n.instance.t("guild.bossDefeated") : "", GlobalI18n.instance.t("guild.battleDamage", LocalizedNumberUtils.formatCompact(receipt.damage))].filter(Boolean).join(" · "),
             onClosed: returnToBoss,
         }).catch(returnToBoss);
     }

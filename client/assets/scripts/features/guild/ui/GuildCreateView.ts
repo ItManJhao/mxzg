@@ -1,4 +1,7 @@
 /** 公会目录的创建页签。显式确认输入后更新表单草稿，点击创建才交给公会控制器。 */
+import { UIButton } from "../../../kernel/framework/ui/UIButton";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
 import { _decorator, Button, Color, Component, Label, Sprite } from "cc";
 import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
 import { GlobalConfig } from "../../../game/config/GlobalConfig";
@@ -91,7 +94,7 @@ export class GuildCreateView extends Component {
             this._confirm!.interactable = false;
             return;
         }
-        this._cost!.string = `${state.createCostDiamonds} 创建`;
+        this._cost!.string = GlobalI18n.instance.t("guild.createCost", LocalizedNumberUtils.formatCompact(state.createCostDiamonds));
         const diamonds = this.account?.snapshot.role?.diamonds;
         this._cost!.color = diamonds !== undefined && diamonds < state.createCostDiamonds
             ? new Color(255, 73, 64) : Color.WHITE;
@@ -133,13 +136,7 @@ export class GuildCreateView extends Component {
 
     /** 绑定本页签按钮，退出时只解除当前处理函数。 */
     private bindButton(button: Button, action: () => void): void {
-        const node = button.node;
-        node.on(Button.EventType.CLICK, action);
-        this.listeners.push(() => {
-            if (node.isValid) {
-                node.off(Button.EventType.CLICK, action);
-            }
-        });
+        this.listeners.push(UIButton.bind(button.node, action));
     }
 
     /** 徽章选择窗由公会主页拥有，回填时要求原创建表单节点仍有效且可见。 */
@@ -167,12 +164,12 @@ export class GuildCreateView extends Component {
             return;
         }
         if ((this.account?.snapshot.role?.diamonds ?? 0) < state.createCostDiamonds) {
-            GlobalUI.instance.toast("钻石不足");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("guild.diamondsLow"));
             return;
         }
         const name = this.nameDraft;
         if (!name) {
-            GlobalUI.instance.toast("请输入公会名称");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("guild.inputName"));
             return;
         }
         const limit = state.nameLimit;
@@ -181,7 +178,7 @@ export class GuildCreateView extends Component {
             width += name.charCodeAt(index) <= 255 ? 1 : 2;
         }
         if (width > limit) {
-            GlobalUI.instance.toast(`公会名称长度上限为 ${limit}，汉字按 2 计`);
+            GlobalUI.instance.toast(GlobalI18n.instance.t("guild.nameLimit", limit));
             return;
         }
         const description = this.descriptionDraft ?? "";

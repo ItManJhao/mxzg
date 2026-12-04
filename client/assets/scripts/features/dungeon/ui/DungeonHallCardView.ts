@@ -1,4 +1,7 @@
 /** 副本大厅的可复用入口卡。大厅提供配置后的文案、解锁与奖励，卡片负责现有预制控件的绑定。 */
+import { RewardStrip } from "../../common/ui/RewardStrip";
+import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
+import { I18nSprite } from "../../../kernel/framework/ui/I18nSprite";
 import type { DungeonHallCardData } from "../data/DungeonViewData";
 import { _decorator, Button, Component, Label, Node, Sprite, SpriteFrame } from "cc";
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
@@ -14,7 +17,7 @@ export class DungeonHallCardView extends Component {
     /** 原大厅奖励描述，由语言表提供，预告不显示。 */
     @property(Label) private _descriptionLabel: Label | null = null;
     /** 等级条件未满足时显示预制体内的遮挡条。 */
-    @property(Node) private _lockOverlay: Node | null = null;
+    @property(UIStateSwitch) private _cardState: UIStateSwitch = null!;
     /** 原等级开启文案。 */
     @property(Label) private _lockLabel: Label | null = null;
     /** 日常副本卡右上角的红点锚点，预告卡无需绑定。 */
@@ -25,45 +28,35 @@ export class DungeonHallCardView extends Component {
     @property([Sprite]) private _rewardFrames: Sprite[] = [];
     /** 只打开道具说明的四个交互区，未配置奖励时隐藏。 */
     @property([Button]) private _rewardButtons: Button[] = [];
+    @property(RewardStrip) private _rewardStrip: RewardStrip = null!;
     /** 格子复用时更新，点击只读本次绑定的奖励。 */
     private current: DungeonHallCardData | null = null;
-    /** 大厅提供的道具说明入口，预告卡上没有可调用条目。 */
-    private showReward: ((itemId: number, quantity: number) => void) | null = null;
     /** 当前卡片可复用的公共红点绑定，停用时暂停订阅，销毁时释放。 */
     private reminder: RedDotBinding | null = null;
-
-    /** 只登记一次子奖励按钮事件；卡片主体由 SuperContent 管理选择。 */
-    protected onLoad(): void {
-        this._rewardButtons.forEach((button, index) => {
-            button.node.on(Button.EventType.CLICK, () => {
-                const reward = this.current?.rewards[index];
-                if (reward) {
-                    this.showReward?.(reward.item_type, reward.item_num);
-                }
-            });
-        });
-    }
 
     /** 复用时替换入口图、锁定、奖励和红点来源。 */
     public render(card: DungeonHallCardData, showReward: (itemId: number, quantity: number) => void): void {
         const reminderChanged = this.current?.reminderPath !== card.reminderPath;
         this.current = card;
-        this.showReward = showReward;
         if (reminderChanged && this.enabledInHierarchy) {
             this.bindReminder();
         }
-        this._cardArt!.spriteFrame = card.art;
+        const localized = this._cardArt!.node.getComponent(I18nSprite)!;
+        if (localized.fallbackPath !== card.artPath) {
+            this._cardArt!.spriteFrame = card.art;
+            localized.configure(card.artPath + "-{locale}", card.artPath);
+        }
         this._descriptionLabel!.node.active = !!card.description;
         this._descriptionLabel!.string = card.description;
-        this._lockOverlay!.active = !!card.lockText;
+        this._cardState.setState(card.lockText ? "locked" : "available");
         this._lockLabel!.string = card.lockText;
         this.node.getComponent(Button)!.interactable = !!card.title && !card.lockText;
-        this._rewardButtons.forEach((button, index) => {
-            const reward = card.rewards[index];
-            const face = reward && BagItemCatalog.face(reward.item_type, reward.item_num);
+        const entries = card.rewards.map(reward => ({ itemId: reward.item_type, quantity: reward.item_num }));
+        this._rewardStrip.configure(entries, reward => showReward(reward.itemId, reward.quantity), (slot, reward) => {
+            const index = this._rewardButtons.findIndex(button => button.node === slot);
+            const face = reward && BagItemCatalog.face(reward.itemId, reward.quantity);
             const icon = this._rewardIcons[index];
             const frame = this._rewardFrames[index];
-            button.node.active = !!face;
             icon.grayscale = frame.grayscale = !!card.lockText;
             GlobalRes.setSprite(icon.node, face ? [face.icon, face.fallback] : null);
             GlobalRes.setSprite(frame.node, face ? face.frame : null);

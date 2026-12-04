@@ -316,6 +316,9 @@
       },
       {
         "__id__": 11
+      },
+      {
+        "__id__": 23
       }
     ],
     "_prefab": null,
@@ -371,7 +374,7 @@
     "_actualFontSize": 56,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "关卡1",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -760,5 +763,19 @@
     "instance": null,
     "targetOverrides": null,
     "nestedPrefabInstanceRoots": null
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 9
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
   }
 ]

@@ -1,4 +1,9 @@
 /** 竞技场四页共用窗口，负责绑定原资源和触发角色行为。榜单、周宝箱和奖励档位均来自竞技场模型。 */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
+import { CountdownLabel } from "../../../kernel/framework/ui/CountdownLabel";
+import { UITabGroup } from "../../../kernel/framework/ui/UITabGroup";
+import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
 import type { MarketOffer } from "../../market/data/MarketModelData";
 import type { ArenaOpponentData, ArenaRankingData, ArenaReward, ArenaState } from "../data/ArenaModelData";
 import { _decorator, AudioSource, Button, Label, Node, Sprite, SpriteFrame, UITransform } from "cc";
@@ -26,6 +31,7 @@ import { ArenaRewardCell } from "./ArenaRewardCell";
 import { ArenaEvent } from "../utils/ArenaEvent";
 
 const { ccclass, property } = _decorator;
+const i18n = GlobalI18n.instance;
 const tabs = ["challenge", "ranking", "daily", "season"] as const;
 type ArenaTab = (typeof tabs)[number];
 
@@ -76,11 +82,9 @@ export class ArenaView extends BaseView<ArenaViewArgs> {
     /** 打开购买一张门票的确认窗口。 */
     @property(Button) private ticketButton: Button | null = null;
     /** 原版四页选项卡，从挑战到排名奖励。 */
-    @property([Button]) private tabButtons: Button[] = [];
-    /** 每页当前选中时显示浅色底。 */
-    @property([Node]) private selectedTabs: Node[] = [];
+    @property(UITabGroup) private tabGroup: UITabGroup = null!;
     /** 挑战、排行和共用奖表三块静态区域。 */
-    @property([Node]) private pages: Node[] = [];
+    @property(UIStateSwitch) private pages: UIStateSwitch = null!;
     /** 挑战候选列表。 */
     @property(SuperScroll) private entries: SuperScroll | null = null;
     /** 排行玩家列表。 */
@@ -100,9 +104,9 @@ export class ArenaView extends BaseView<ArenaViewArgs> {
     /** 只在实际启用跳过时显示原版对勾。 */
     @property(Node) private skipCheck: Node | null = null;
     /** 挑战剩余时间，按服务器时间每秒刷新。 */
-    @property(Label) private challengeClock: Label | null = null;
+    @property(CountdownLabel) private challengeClock: CountdownLabel = null!;
     /** 每日结算与赛季结算倒计时。 */
-    @property(Label) private rewardClock: Label | null = null;
+    @property(CountdownLabel) private rewardClock: CountdownLabel = null!;
     /** 进度条上的六个周宝箱入口。 */
     @property([Button]) private chestButtons: Button[] = [];
     /** 周宝箱实际目标次数。 */
@@ -130,11 +134,13 @@ export class ArenaView extends BaseView<ArenaViewArgs> {
         for (const list of [this.entries, this.rankingEntries, this.rewardEntries]) {
             list!.validateBindings();
         }
-        this.playback = new SettledBattlePlayback(this, this.battleHost!, "竞技场", () => this.finishBattle());
-        this.tabButtons.forEach((button, index) => this.onClick(button, () => this.setTab(tabs[index])));
+        this.playback = new SettledBattlePlayback(this, this.battleHost!, i18n.t("arena.title"), () => this.finishBattle());
+        this.tabGroup.select(this.tab, false);
+        this.ownListener(this.tabGroup.onChange(key => this.setTab(key as ArenaTab)));
+        this.tabGroup.onReselect = key => this.setTab(key as ArenaTab);
         this.chestButtons.forEach((button, index) => this.onClick(button, () => this.openChest(index)));
         this.onClick(this.backButton!, () => this.close());
-        this.onClick(this.championButton!, () => GlobalUI.instance.toast("冠军赛暂未开放"));
+        this.onClick(this.championButton!, () => GlobalUI.instance.toast(i18n.t("arena.championsClosed")));
         this.onClick(this.refreshButton!, () => controller.refreshOpponents());
         this.onClick(this.ticketButton!, () => this.confirmTicket());
         this.onClick(this.defenseButton!, () => ArenaDialogs.openDefense(this));
@@ -156,6 +162,9 @@ export class ArenaView extends BaseView<ArenaViewArgs> {
     public onClose(): void {
         ArenaController.instance.setVisible(false);
         this.unschedule(this.checkReset);
+        this.challengeClock.stop();
+        this.rewardClock.stop();
+        this.tabGroup.onReselect = undefined;
         this.playback?.close();
         this.playback = null;
         if (this.battleMusic) {
@@ -216,8 +225,7 @@ export class ArenaView extends BaseView<ArenaViewArgs> {
             return;
         }
         const tab = tabs.indexOf(this.tab);
-        this.selectedTabs.forEach((node, index) => { node.active = index === tab; });
-        this.pages.forEach((node, index) => { node.active = index === Math.min(tab, 2); });
+        this.pages.setState(this.tab);
         if (tab === 0) {
             this.paintChallenge(model.state);
         } else if (tab === 1) {
@@ -233,13 +241,13 @@ export class ArenaView extends BaseView<ArenaViewArgs> {
         const controller = ArenaController.instance;
         const model = ArenaModel.instance;
         const own = model.ranking?.own;
-        this.rankLabel!.string = own ? `排名 ${own.rank || "榜外"}` : "排名 —";
-        this.scoreLabel!.string = state ? `积分 ${state.score}` : "积分 —";
-        this.ticketLabel!.string = state ? String(state.ticketBalance) : "—";
+        this.rankLabel!.string = i18n.t("arena.rank", own ? own.rank || i18n.t("progressUi.unranked") : "—");
+        this.scoreLabel!.string = i18n.t("arena.points", state ? LocalizedNumberUtils.formatCompact(state.score) : "—");
+        this.ticketLabel!.string = state ? LocalizedNumberUtils.formatCompact(state.ticketBalance) : "—";
         this.ticketButton!.interactable = !!state && !controller.busy;
         const entries = [...(state?.opponents ?? [])].sort((a, b) => a.power - b.power);
         this.phaseLabel!.node.active = entries.length === 0;
-        this.phaseLabel!.string = state ? "暂无可挑战对手" : "正在读取竞技场";
+        this.phaseLabel!.string = i18n.t(state ? "arena.noOpponent" : "arena.loading");
         this.entries!.list.setData<ArenaOpponentData>(entries, (node, entry) => {
             node.getComponent(ArenaEntryCell)!.render(entry, !!state && !controller.busy,
                 () => this.challenge(entry, state!), (state?.freeRemaining ?? 0) > 0);
@@ -287,7 +295,7 @@ export class ArenaView extends BaseView<ArenaViewArgs> {
         });
         const rank = model.ranking?.own.rank;
         const own = rank ? tiers?.find(tier => tier.minRank <= rank && rank <= tier.maxRank) : undefined;
-        this.ownRewards!.paint(`排名 ${rank === 0 ? "榜外" : (rank ?? "—")}`, 0, own?.rewards ?? [], true);
+        this.ownRewards!.paint(i18n.t("arena.rank", rank === 0 ? i18n.t("progressUi.unranked") : rank ?? "—"), 0, own?.rewards ?? [], true);
     }
 
     /** 原奖箱按每档真实次数推进，已达成和已领取以活动快照显示。 */
@@ -295,7 +303,7 @@ export class ArenaView extends BaseView<ArenaViewArgs> {
         const season = ArenaModel.instance.season;
         const chests = season?.chests ?? [];
         const count = season?.seasonChallenges ?? 0;
-        this.weeklyCount!.string = season ? `已挑战 ${count} 次` : "";
+        this.weeklyCount!.string = season ? i18n.t("arena.challengeCount",count) : "";
         this.chestButtons.forEach((button, index) => {
             const chest = chests[index];
             this.chestLabels[index].string = chest ? String(chest.requiredChallenges) : "";
@@ -321,11 +329,12 @@ export class ArenaView extends BaseView<ArenaViewArgs> {
             return;
         }
         const eligible = season.seasonChallenges >= chest.requiredChallenges && !chest.claimed;
-        const rewards = chest.rewards.map(prize => `${BagItemCatalog.face(prize.itemId, prize.quantity).title} ×${prize.quantity}`);
-        const status = chest.claimed ? "已领取" : `本周挑战 ${season.seasonChallenges}/${chest.requiredChallenges} 次`;
+        const rewards = chest.rewards.map(prize => `${BagItemCatalog.face(prize.itemId, prize.quantity).title} ×${LocalizedNumberUtils.formatCompact(prize.quantity)}`);
+        const status = chest.claimed ? i18n.t("progressUi.claimed")
+            : i18n.t("arena.weeklyChallengeCount", season.seasonChallenges, chest.requiredChallenges);
         void GlobalUI.instance.openChild(this, ConfirmView, {
-            title: "每周宝箱", message: [status, ...rewards].join("\n"), showCancel: eligible,
-            confirmText: eligible ? "领取" : "确定", onConfirm: () => {
+            title: i18n.t("arena.weeklyChest"), message: [status, ...rewards].join("\n"), showCancel: eligible,
+            confirmText: i18n.t(eligible ? "progressUi.claim" : "progressUi.confirm"), onConfirm: () => {
                 if (eligible) {
                     ArenaController.instance.claimChest(chest.id);
                 }
@@ -387,22 +396,32 @@ export class ArenaView extends BaseView<ArenaViewArgs> {
         const model = ArenaModel.instance;
         const season = model.season;
         const cooldown = ArenaController.instance.refreshCooldown();
-        this.refreshLabel!.string = cooldown > 0 ? this.timeText(cooldown) : "刷新对手";
+        this.refreshLabel!.string = cooldown > 0 ? this.timeText(cooldown) : i18n.t("arena.refreshOpponents");
         this.refreshButton!.interactable = !ArenaController.instance.busy && cooldown === 0;
         const now = GlobalClock.instance.nowSeconds();
         const challengeEnd = season?.challengeEndsAt ?? season?.seasonEndsAt;
         const rewardEnd = this.tab === "daily" ? season?.dailyEndsAt : season?.seasonEndsAt;
-        this.challengeClock!.string = challengeEnd && now !== null ? `结束前 ${this.timeText(challengeEnd - now)}` : "";
-        this.rewardClock!.string = rewardEnd && now !== null ? `下次结算 ${this.timeText(rewardEnd - now)}` : "";
+        this.updateClock(this.challengeClock, challengeEnd, now, "arena.challengeTime");
+        this.updateClock(this.rewardClock, rewardEnd, now, "arena.settlementTime");
     }
 
-    /** 将剩余秒数格式化为与原界面相同的日、时、分、秒。 */
+    /** 仅在服务端截止点和校准时钟就绪时展示倒计时。 */
+    private updateClock(clock: CountdownLabel, deadline: number | undefined, now: number | null, formatKey: string): void {
+        clock.node.active = !!deadline && now !== null;
+        if (deadline && now !== null) {
+            clock.startUntil(deadline, { mode: "dhms", formatKey });
+        } else {
+            clock.stop();
+        }
+    }
+
+    /** 将换敌冷却格式化为日、时、分、秒。 */
     private timeText(seconds: number): string {
         const remaining = Math.max(0, seconds);
         const days = Math.floor(remaining / 86400);
         const clock = [Math.floor(remaining / 3600) % 24, Math.floor(remaining / 60) % 60, remaining % 60]
             .map(part => String(part).padStart(2, "0")).join(":");
-        return days ? `${days}天 ${clock}` : clock;
+        return days ? i18n.t("common.countdown.days", days) + " " + clock : clock;
     }
 
     /** 在上海日界后只申请一次新的次数和奖表。 */

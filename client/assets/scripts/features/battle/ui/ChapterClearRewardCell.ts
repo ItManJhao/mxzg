@@ -1,4 +1,6 @@
 /** 旧通关奖励可复用行：显示原关卡进度、预览格及领取/前往/已领按钮。 */
+import { UIButton } from "../../../kernel/framework/ui/UIButton";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { ChapterClearRewardItem, ChapterClearRewardRow } from "../data/BattleUtilityData";
 import { _decorator, Button, Color, Component, Label, Node, Sprite, SpriteFrame } from "cc";
 import { SuperContent } from "../../../kernel/framework/ui/SuperContent";
@@ -34,6 +36,7 @@ export class ChapterClearRewardCell extends Component {
     private row: ChapterClearRewardRow | null = null;
     /** 内层列表监听归属；离开虚拟视口或销毁时解除。 */
     private content: Node | null = null;
+    private stopAction?: () => void;
 
     /** 校验预制体绑定后刷新当前行，标题保留旧版原进度及分隔符。 */
     public bind(row: ChapterClearRewardRow): void {
@@ -42,7 +45,7 @@ export class ChapterClearRewardCell extends Component {
             throw new Error("ChapterClearRewardCell.prefab 缺少行内容或动作绑定");
         }
         this.row = row;
-        this.title.string = `通关${row.chapter}关 (${row.progress ?? "—"} / ${row.chapter})`;
+        this.title.string = GlobalI18n.instance.t("battle.clearCondition", row.chapter, row.progress ?? "—", row.chapter);
         this.actionLabel.string = row.actionText;
         this.action.interactable = row.enabled;
         this.action.node.getComponent(Sprite)!.spriteFrame = !row.enabled ? this.disabledButtonFrame
@@ -53,7 +56,9 @@ export class ChapterClearRewardCell extends Component {
 
     /** 行从虚拟池激活时重接一次按钮和内层列表。 */
     protected onEnable(): void {
-        this.action?.node.on(Button.EventType.CLICK, this.perform, this);
+        if (this.action) {
+            this.stopAction = UIButton.bind(this.action.node, this.perform, this);
+        }
         if (!this.content && this.row) {
             this.renderItems();
         }
@@ -61,10 +66,8 @@ export class ChapterClearRewardCell extends Component {
 
     /** 退出虚拟窗口时解绑存活节点；销毁期间内层列表自行回收。 */
     protected onDisable(): void {
-        const actionNode = this.action?.node;
-        if (actionNode?.isValid) {
-            actionNode.off(Button.EventType.CLICK, this.perform, this);
-        }
+        this.stopAction?.();
+        this.stopAction = undefined;
         this.disconnect();
         if (this.rewards?.node?.isValid && this.rewards.content?.isValid) {
             this.rewards.list.clear();
@@ -73,6 +76,7 @@ export class ChapterClearRewardCell extends Component {
 
     /** 子节点销毁顺序不固定，重复安全地解除监听并清空行归属。 */
     protected onDestroy(): void {
+        this.stopAction?.();
         this.disconnect();
         this.row = null;
     }

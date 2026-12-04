@@ -1,4 +1,5 @@
 /** 公会协议入口，提交玩家操作、接收公会状态，并通知当前页面。 */
+import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import type { GuildChange } from "./data/GuildControllerData";
 import type { GuildDonationState, GuildShopState, GuildState } from "./data/GuildModelData";
 import { BaseController } from "../../kernel/framework/BaseController";
@@ -274,7 +275,7 @@ export class GuildController extends BaseController {
         }
         this.finishFeature(feature);
         if (this.visibleFeatures.has(feature)) {
-            GlobalUI.instance.toast(error instanceof Error ? error.message : "公会请求失败，请重试");
+            GlobalUI.instance.toast(error instanceof Error ? error.message : GlobalI18n.instance.t("guild.requestFailed"));
             if (error instanceof SocketFailure && /_RESET$/.test(error.code)) {
                 this.readFeature(feature);
             }
@@ -350,13 +351,13 @@ export class GuildController extends BaseController {
                 this.updateApplicationDot(state);
                 this.finish();
                 if (applied && this.visible) {
-                    GlobalUI.instance.toast("入会申请已发送");
+                    GlobalUI.instance.toast(GlobalI18n.instance.t("guild.applicationSent"));
                 }
                 if (updatedNotice && this.visible) {
-                    GlobalUI.instance.toast("公会公告已更新");
+                    GlobalUI.instance.toast(GlobalI18n.instance.t("guild.noticeSaved"));
                 }
                 if (updatedDeputy && this.visible) {
-                    GlobalUI.instance.toast("公会职务已更新");
+                    GlobalUI.instance.toast(GlobalI18n.instance.t("guild.positionUpdated"));
                 }
                 if (state.guild && this.visible && !GuildModel.instance.donation) {
                     this.refreshDonation();
@@ -441,7 +442,7 @@ export class GuildController extends BaseController {
     private readonly onFailed = (error: unknown): void => {
         this.finish();
         if (this.visible) {
-            GlobalUI.instance.toast(error instanceof Error ? error.message : "公会请求失败，请重试");
+            GlobalUI.instance.toast(error instanceof Error ? error.message : GlobalI18n.instance.t("guild.requestFailed"));
         }
     };
 }

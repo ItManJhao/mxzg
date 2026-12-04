@@ -1,5 +1,6 @@
 /** 账号边界：WebSocket 交换身份，统一快照校验角色和独立冒险点后交付唯一账号Model。
  * 不持有玩家状态，不从普通库存或历史奖励回执反推当前冒险点。 */
+import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import type { RoleBasicsData, RoleProfile, TavernPointState } from "./data/AccountModelData";
 import type { AccountRoute, AccountSession, IAccountGateway, LoginResult } from "./data/AccountRuntimeData";
 import type { GameFrame } from "../../game/protocol/GameProtocolCodecUtils";
@@ -28,7 +29,7 @@ export class AccountApi implements IAccountGateway {
     /** 恢复前重新核对目录；已下架或地址变更时先拒绝，不把旧凭证交给其他实例。 */
     async currentRole(token: string, route?: AccountRoute): Promise<RoleProfile> {
         if (route && !this.matchesRoute(route)) {
-            throw new SocketFailure("UNAUTHENTICATED", "区服地址已变更或已下架，请重新选服登录");
+            throw new SocketFailure("UNAUTHENTICATED", GlobalI18n.instance.t("login.serverRouteChanged"));
         }
         await this.socket.connect(token, route?.socketUrl ?? this.socket.directoryUrl, route?.serverId);
         const frame = this.socket.latestState;

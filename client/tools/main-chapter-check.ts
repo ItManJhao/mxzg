@@ -784,7 +784,7 @@ function checkChapterNextTargetPresentation(): void {
                 assert.equal(originalNotice.getComponent(Label).string, flags.notice);
                 assert.equal(mode.closeHint.string, "点击空白处关闭");
             } else if (!flags.persistentChapter) {
-                assert.equal(mode.readonlyNotice.getComponent(Label).string, "只读演示说明");
+                assert.equal(mode.readonlyNotice.getComponent(Label).string, "独立战报演示\n奖励未接入，本次不发放资产");
             }
         } finally {
             try {

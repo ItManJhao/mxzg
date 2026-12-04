@@ -3,6 +3,9 @@
  * 领取按钮提交当前配置编号，服务端快照更新已领取的目标。
  * 结构和样式保存在主线 Prefab，停用时清理本页监听。
  */
+import { UIButton } from "../../../kernel/framework/ui/UIButton";
+import { I18nSprite } from "../../../kernel/framework/ui/I18nSprite";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { ISpineActor } from "../data/BattleViewData";
 import { _decorator, Button, Component, Label, Node, RichText, Sprite, SpriteFrame } from "cc";
 import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
@@ -44,14 +47,15 @@ export class MainChapterMilestoneCard extends Component {
     @property(Label) progressLabel: Label | null = null;
     /** 仅在达标时显示，点击后直接提交当前里程碑配置号。 */
     @property(Button) claimButton: Button | null = null;
-    /** 按钮原图，自带领取字样，发送后隐藏以免覆盖确认中提示。 */
+    /** 领取按钮底图，常态和等待状态共用。 */
     @property(Sprite) claimArtwork: Sprite | null = null;
-    /** 发出领取后覆盖按钮原字样，等待回执期间显示确认中。 */
+    /** 按钮标题，领取请求发出后显示确认中。 */
     @property(Label) claimLabel: Label | null = null;
     /** 达标待领取提醒的可选定位节点，保留原按钮相对位置。 */
     @property(Node) claimDotAnchor: Node | null = null;
     /** 退页/停用时撤销的主线事件，不重复订阅。 */
     private stop: (() => void) | null = null;
+    private stopClaim: (() => void) | null = null;
     /** 当前卡片启用期间的动态红点，停用时释放。 */
     private claimRedDot: RedDotBinding | null = null;
     /** 当前原配置目标；undefined表示未同步，null表示全部已领。 */
@@ -75,7 +79,7 @@ export class MainChapterMilestoneCard extends Component {
                 || !this.claimButton || !this.claimArtwork || !this.claimLabel) {
             throw new Error("主线常显里程碑卡静态绑定缺失");
         }
-        this.claimButton.node.on(Button.EventType.CLICK, this.claim, this);
+        this.stopClaim = UIButton.bind(this.claimButton.node, () => { void this.claim(); });
         this.stop = GlobalEvent.instance.on(MainChapterEvent.Updated, () => this.render());
         if (this.claimDotAnchor) {
             this.claimRedDot = RedDotBinding.atAnchor(this.claimDotAnchor, GameRedDotKey.CHAPTER_MILESTONE);
@@ -91,10 +95,8 @@ export class MainChapterMilestoneCard extends Component {
         this.claimRedDot = null;
         this.intent = null;
         this.clearRewardDisplay();
-        const claimNode = this.claimButton?.node;
-        if (claimNode?.isValid) {
-            claimNode.off(Button.EventType.CLICK, this.claim, this);
-        }
+        this.stopClaim?.();
+        this.stopClaim = null;
     }
 
     /** 旧最小未领项达成后不跳项；未同步与全部已领明确区分，不从通关数猜集合。 */
@@ -110,7 +112,7 @@ export class MainChapterMilestoneCard extends Component {
             this.clearRewardDisplay();
             this.rewardGlow!.active = false;
             this.tipArtwork!.node.active = false;
-            this.progressTip!.string = this.rewardId === null ? "" : "进度奖励同步中";
+            this.progressTip!.string = this.rewardId === null ? "" : GlobalI18n.instance.t("battle.milestoneSync");
             this.tipBackdrop!.active = !this.completed;
             this.progressTip!.node.active = !this.completed;
             this.progressLabel!.string = "";
@@ -124,8 +126,15 @@ export class MainChapterMilestoneCard extends Component {
         }
         const row = ProjectConfigStore.instance.requireConfig(GlobalConfig.ChapterExtraReward, this.rewardId);
         const tipFrame = this.tipFrames[row.tip_img - 1];
-        this.tipArtwork!.spriteFrame = tipFrame ?? null;
+        const localizedTip = this.tipArtwork!.node.getComponent(I18nSprite);
+        const tipPath = "battle/ui/chapter-reward-lang_" + row.tip_img;
+        if (!localizedTip || localizedTip.fallbackPath !== tipPath) {
+            this.tipArtwork!.spriteFrame = tipFrame ?? null;
+        }
         this.tipArtwork!.node.active = !!tipFrame;
+        if (tipFrame) {
+            localizedTip?.configure(tipPath + "-{locale}", tipPath);
+        }
         this.rewardGlow!.active = true;
         if (this.iconId !== row.show_model) {
             this.showRewardDisplay(row.show_model);
@@ -141,8 +150,8 @@ export class MainChapterMilestoneCard extends Component {
             : `<outline color=#41290a width=1>${HeroTalkUtils.richText(template.replace(/%[sd]/, String(row.chapter)))}</outline>`;
         this.tipBackdrop!.active = !reached;
         this.progressTip!.node.active = !reached;
-        this.claimArtwork!.enabled = !this.intent;
-        this.claimLabel!.node.active = !!this.intent;
+        this.claimLabel!.node.active = reached;
+        this.claimLabel!.string = GlobalI18n.instance.t(this.intent ? "battle.confirming" : "battle.milestoneClaim");
         this.claimButton!.interactable = reached && !this.intent;
         this.claimButton!.node.active = reached;
     }
@@ -186,7 +195,7 @@ export class MainChapterMilestoneCard extends Component {
         const cleared = MainChapterModel.instance.state?.maxCleared ?? 0;
         const row = ProjectConfigStore.instance.requireConfig(GlobalConfig.ChapterExtraReward, id);
         if (cleared < row.chapter) {
-            GlobalUI.instance.toast("再通关" + (row.chapter - cleared) + "关可领取奖励");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("battle.milestoneRemaining", row.chapter - cleared));
             return;
         }
         const intent = {};

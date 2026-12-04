@@ -134,7 +134,7 @@ export class ApplicationResources {
     public async prepareStage(stage: "login" | "enterGame", update: (label: string, ratio: number) => void, active: () => boolean): Promise<void> {
         const targets = LOADING_PLAN[stage];
         const i18n = GlobalI18n.instance;
-        update(i18n.text("boot.prepareResources") ?? "准备资源", 0);
+        update(i18n.text("boot.prepareResources") ?? "…", 0);
         for (let index = 0; index < targets.length; index++) {
             if (!active()) {
                 throw new StartupCancelled("阶段准备已取消");
@@ -154,11 +154,11 @@ export class ApplicationResources {
                 throw new StartupCancelled("阶段准备已取消");
             }
             const label = i18n.text("boot.resourceCount") ? i18n.t("boot.resourceCount", index + 1, targets.length)
-                : "准备资源 " + (index + 1) + "/" + targets.length;
+                : `${index + 1}/${targets.length}`;
             update(label, (index + 1) / targets.length);
         }
         if (!targets.length) {
-            update(i18n.text("boot.resourcesReady") ?? "准备完成", 1);
+            update(i18n.text("boot.resourcesReady") ?? "…", 1);
         }
     }
 
@@ -205,7 +205,7 @@ export class ApplicationResources {
                     }
                     progress.failed++;
                     if (progress.failed <= 5) {
-                        const targetName = "configPackage" in row ? "游戏数据" : "languageBoot" in row ? "启动语言"
+                        const targetName = "configPackage" in row ? "configPackage" : "languageBoot" in row ? "languageBoot"
                             : "config" in row ? row.config : row.assetPath;
                         GlobalLog.shared.classified("APP", "warn", "ApplicationResources", "后台资源失败，可再次加载：" + targetName + " " + String(error));
                     }

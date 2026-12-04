@@ -2,10 +2,13 @@
  * 世界首领的掠夺候选及攻防战报行。
  * 复用时更新文字、候选阵容和单个动作，关窗销毁后释放回调。
  */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
 import { _decorator, Button, Component, Label, Sprite, SpriteFrame } from "cc";
 import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import type { GuildWorldBossHistoryEntry, GuildWorldBossOpponent } from "../../../game/protocol/Protocol";
+import { UIButton } from "../../../kernel/framework/ui/UIButton";
 import { RolePortraitUtils } from "../../account/utils/RolePortraitUtils";
 
 const { ccclass, property } = _decorator;
@@ -41,20 +44,19 @@ export class GuildWorldBossDetailsCell extends Component {
     /** 当前行最后一次绑定的唯一操作。 */
     private action: (() => void) | null = null;
 
+    private readonly stops: (() => void)[] = [];
+
     /** 只绑定一次掠夺和回放入口，数据刷新只替换当前行回调。 */
     protected onLoad(): void {
         for (const button of [this.actionButton, this.reportButton]) {
-            button!.node.on(Button.EventType.CLICK, this.performAction, this);
+            this.stops.push(UIButton.bind(button!.node, () => this.performAction()));
         }
     }
 
     /** 解除复用窗口动作，阻止销毁过程中的页面引用泄漏。 */
     protected onDestroy(): void {
-        for (const button of [this.actionButton, this.reportButton]) {
-            const node = button?.node;
-            if (node?.isValid) {
-                node.off(Button.EventType.CLICK, this.performAction, this);
-            }
+        for (const stop of this.stops?.splice(0) ?? []) {
+            stop();
         }
         this.action = null;
     }
@@ -66,8 +68,8 @@ export class GuildWorldBossDetailsCell extends Component {
         this.rankLabel!.node.parent!.active = true;
         this.rankLabel!.string = row.rank ? String(row.rank) : "—";
         this.nameLabel!.string = "[" + row.serverId + "] " + row.name;
-        this.infoLabel!.string = row.guildName + "　积分 " + row.points;
-        this.resultLabel!.string = row.power === undefined ? "" : "战力 " + row.power;
+        this.infoLabel!.string = row.guildName + "　" + GlobalI18n.instance.t("guild.points", LocalizedNumberUtils.formatCompact(row.points));
+        this.resultLabel!.string = row.power === undefined ? "" : GlobalI18n.instance.t("guild.bossPower", LocalizedNumberUtils.formatCompact(row.power));
         const heroes = [...row.lineup].sort((a, b) => a.position - b.position);
         this.heroIcons.forEach((icon, index) => {
             const hero = heroes[index];
@@ -88,11 +90,11 @@ export class GuildWorldBossDetailsCell extends Component {
         levelBadge.string = row.level ? String(row.level) : "";
         this.nameLabel!.string = row.opponentName;
         this.infoLabel!.string = row.serverId ? "[" + row.serverId + "]" : "";
-        this.resultLabel!.string = row.power === undefined ? "" : "战力 " + row.power;
-        const time = new Intl.DateTimeFormat("zh-CN", {
+        this.resultLabel!.string = row.power === undefined ? "" : GlobalI18n.instance.t("guild.bossPower", LocalizedNumberUtils.formatCompact(row.power));
+        const time = new Intl.DateTimeFormat(GlobalI18n.instance.locale || "zh-Hans", {
             timeZone: "Asia/Shanghai", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit",
         }).format(new Date(row.foughtAtSeconds * 1000));
-        const change = row.pointsDelta === 0 ? "积分不变" : "积分 " + (row.pointsDelta > 0 ? "+" : "") + row.pointsDelta;
+        const change = row.pointsDelta === 0 ? GlobalI18n.instance.t("guild.pointsUnchanged") : GlobalI18n.instance.t("guild.points", (row.pointsDelta > 0 ? "+" : "") + LocalizedNumberUtils.formatCompact(row.pointsDelta));
         this.historyDetails!.string = time + "\n" + change;
         this.resultBadge!.spriteFrame = this.resultFrames[(row.madeAttack ? 0 : 2) + (row.won ? 0 : 1)] ?? null;
         RolePortraitUtils.paint(this.portrait!.node, this.portraitFrame!.node, row.avatarId, row.frameId);

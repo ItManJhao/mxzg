@@ -4,7 +4,7 @@
  */
 import type { GuildWarRewardRow } from "../data/GuildViewData";
 import { _decorator, Button, Component, Label, Sprite } from "cc";
-import type { GuildWarChestClaim } from "../../../game/protocol/Protocol";
+import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
 import { BagItemView } from "../../bag/ui/BagItemView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 
@@ -21,13 +21,13 @@ export class GuildWarRewardCell extends Component {
     /** 获得此物品的角色名；未打开时隐藏。 */
     @property(Label) private claimant: Label | null = null;
 
+    @property(UIStateSwitch) private chestStates: UIStateSwitch | null = null;
+
     /** 根据服务端开箱记录绘制宝箱，点击资格由上层窗口给出。 */
     public render(row: GuildWarRewardRow, selectable: boolean): void {
         this.choice!.interactable = selectable;
-        this.chest!.node.active = !row.claim;
-        this.claimant!.node.active = !!row.claim;
+        this.chestStates!.setState(row.claim ? "claimed" : "closed");
         this.claimant!.string = row.claim?.nickname ?? "";
-        this.item!.node.active = !!row.claim;
         if (row.claim) {
             const { itemId, quantity } = row.claim;
             this.item!.show({ itemId, quantity }, false, BagItemCatalog.face(itemId, quantity), false);
@@ -37,7 +37,7 @@ export class GuildWarRewardCell extends Component {
 
     /** 验证战果宝箱卡片的预制体连接。 */
     public validateBindings(): void {
-        if (!this.choice || !this.chest || !this.item || !this.claimant || !this.item.button) {
+        if (!this.choice || !this.chest || !this.item || !this.claimant || !this.item.button || !this.chestStates) {
             throw new Error("公会战宝箱预制体绑定不完整");
         }
         this.item.validateBindings();

@@ -6,6 +6,7 @@ import type { SpriteFrame } from "cc";
 /** 一张已按当前角色等级装配的大厅卡；后续开放横幅没有副本入口。 */
 export interface DungeonHallCardData {
     readonly art: SpriteFrame;
+    readonly artPath: string;
     readonly title: string;
     readonly description: string;
     readonly lockText: string;
@@ -37,6 +38,7 @@ export interface GoldDungeonStageDisplay {
     readonly condition: string;
     readonly action: string;
     readonly price: number;
+    readonly affordable: boolean;
     readonly rewards: readonly DailyDungeonItem[];
 }
 

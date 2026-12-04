@@ -2,6 +2,7 @@
  * 技能演示目录：从唯一ProjectConfigStore列出英雄技能，从真实战报的出手事件识别精确等级。
  * 由开发技能窗使用，不维护人工完成清单；可解析演示不代表玩法或视觉已经验收。
  */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { SkillAuditEntry, SkillAuditEvidenceData } from "../data/BattleUtilityData";
 import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
 import { GlobalConfig } from "../../../game/config/GlobalConfig";
@@ -93,12 +94,12 @@ export class SkillAuditUtils {
                         id,
                         level: row.level,
                         activeType: row.active_type ?? 0,
-                        name: text(row.lan_name).replace(/<[^>]*>/g, "") || (row.active_type === 2 ? "普通攻击" : String(id)),
+                        name: text(row.lan_name).replace(/<[^>]*>/g, "") || (row.active_type === 2 ? GlobalI18n.instance.t("battle.normalAttack") : String(id)),
                         description: text(row.lan_describe).replace(/<[^>]*>/g, ""),
-                        status: demo ? "有演示" : passive ? "需触发场景" : "暂无演示",
-                        reason: demo ? "真实战报已记录本英雄此等级出手，当前动作解析通过；不等同于完整验收。"
-                            : passive ? "被动需要真实触发场景；没有出手记录时不伪造施法演示，也不推断规则未实现。"
-                                : "当前测试战报没有此英雄、技能和等级的可播放出手记录；不代表底层尚未实现。",
+                        status: demo ? GlobalI18n.instance.t("battle.auditHasDemo") : passive ? GlobalI18n.instance.t("battle.auditNeedsScene") : GlobalI18n.instance.t("battle.auditNoDemo"),
+                        reason: demo ? GlobalI18n.instance.t("battle.auditRecorded")
+                            : passive ? GlobalI18n.instance.t("battle.auditPassive")
+                                : GlobalI18n.instance.t("battle.auditNotRecorded"),
                         fixture: demo?.fixture || null,
                     });
                 })), []);

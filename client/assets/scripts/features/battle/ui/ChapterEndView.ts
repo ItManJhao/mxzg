@@ -3,6 +3,8 @@
  * 由 GlobalUI 打开，展示已验证战报结果和控制器确认的奖励；不自行请求结算、不发奖、不开放养成跳转。
  * 最高伤害、经验动画和统计入口只消费冻结快照；下一目标只展示调用方已校验结果，不查询当前领取状态。
  */
+import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { BagInfoArgs } from "../../bag/data/BagViewData";
 import type { MainChapterExperienceData } from "../data/BattleModelData";
 import type { BattleReplayUnitData, ChapterMilestoneHintData } from "../data/BattleUtilityData";
@@ -109,16 +111,16 @@ export class ChapterEndView extends BaseView<ChapterEndArgs> {
         this.defeatContent.active = !args.won && !args.settledBattle;
         this.readonlyNotice.active = args.won || !!args.settledBattle;
         const notice = this.readonlyNotice.getComponent(Label) || this.readonlyNotice.getComponentInChildren(Label);
-        if (notice && (args.persistentChapter || args.notice !== undefined)) {
-            notice.string = args.notice || "战报已保存";
+        if (notice) {
+            notice.string = args.notice || GlobalI18n.instance.t(args.persistentChapter ? "battle.replaySaved" : "battle.readOnly");
         }
         this.paintNextTarget(args);
         this.showRewards(args);
         this.seconds = this.victoryCountdown ? 4 : 5;
         this.closeHint.string = (args.won && !this.victoryCountdown) || args.settledBattle
-            ? "点击空白处关闭" : this.seconds + " 秒后关闭";
+            ? GlobalI18n.instance.t("battle.tapToClose") : GlobalI18n.instance.t("battle.closeSeconds", this.seconds);
         if (args.presentationOnly) {
-            this.closeHint.string = "失败样式验收 · 5 秒后关闭";
+            this.closeHint.string = GlobalI18n.instance.t("battle.defeatCloseSeconds", this.seconds);
         }
         const close = () => this.close();
         const confirm = this.mainVictoryPanel?.active
@@ -193,7 +195,7 @@ export class ChapterEndView extends BaseView<ChapterEndArgs> {
             || typeof hint.text !== "string" || !hint.text)) {
             throw new Error("主线下一目标展示参数无效");
         }
-        target.string = hint?.text || "目标信息暂不可用";
+        target.string = hint?.text || GlobalI18n.instance.t("battle.targetMissing");
         target.node.active = true;
     }
 
@@ -256,7 +258,7 @@ export class ChapterEndView extends BaseView<ChapterEndArgs> {
         }
         const args: BagInfoArgs = {
             source: "description",
-            face: { ...BagItemCatalog.face(reward.itemId, reward.quantity), typeLine: "本次获得：" + reward.quantity },
+            face: { ...BagItemCatalog.face(reward.itemId, reward.quantity), typeLine: GlobalI18n.instance.t("battle.obtainedCount", LocalizedNumberUtils.formatCompact(reward.quantity)) },
         };
         void GlobalUI.instance.openChild(this, BagInfoView, args)
             .catch(() => { /* 加载失败或取消由GlobalUI统一处理。 */ });
@@ -350,14 +352,14 @@ export class ChapterEndView extends BaseView<ChapterEndArgs> {
             const historicalSpine = ChapterSettlementUtils.historicalSpine(best.portraitIconId ?? null,
                 (skins as { rows: { skin: string }[] }).rows,
                 (evolutions as { rows: { evolve_icon_id: number; evolve_fashion_id: number }[] }).rows);
-            heroName.string = (template?.note || "英雄 " + best.templateId)
-                + (historicalSpine === null ? "\n历史外观缺失" : "");
-            damage.string = String(best.totalDamage);
+            heroName.string = (template?.note || GlobalI18n.instance.t("battle.heroId", best.templateId))
+                + (historicalSpine === null ? "\n" + GlobalI18n.instance.t("battle.historicalAppearance") : "");
+            damage.string = LocalizedNumberUtils.formatCompact(best.totalDamage);
             await new Promise<void>((resolve, reject) => BattleSpineService.instance.mountNamedSpine(host, historicalSpine || String(best.templateId), "stand", {
                 loop: true, onReady: resolve, onFail: () => reject(new Error("最高伤害英雄骨骼加载失败")),
             }));
         } else {
-            heroName.string = "旧战报未记录统计";
+            heroName.string = GlobalI18n.instance.t("battle.historicalStatsNone");
             damage.string = "—";
         }
         if (this.released || !this.node.isValid) {
@@ -388,7 +390,7 @@ export class ChapterEndView extends BaseView<ChapterEndArgs> {
         const snapshot = this.args?.experience;
         fill.active = !!snapshot;
         if (!snapshot) {
-            level.string = "经验记录缺失";
+            level.string = GlobalI18n.instance.t("battle.expMissing");
             text.string = "—";
             return;
         }
@@ -398,7 +400,7 @@ export class ChapterEndView extends BaseView<ChapterEndArgs> {
         const frame = ChapterSettlementUtils.experienceFrame(snapshot, progress,
             value => levels.rows.find(row => row.level === value)?.exp || 0);
         level.string = "Lv " + frame.level;
-        text.string = frame.threshold ? frame.exp + "/" + frame.threshold : "等级已满";
+        text.string = frame.threshold ? frame.exp + "/" + frame.threshold : GlobalI18n.instance.t("battle.maxLevel");
         fill.getComponent(Sprite)!.fillRange = frame.ratio;
     }
 
@@ -420,7 +422,7 @@ export class ChapterEndView extends BaseView<ChapterEndArgs> {
             this.close();
             return;
         }
-        this.closeHint!.string = (this.args?.presentationOnly ? "失败样式验收 · " : "") + this.seconds + " 秒后关闭";
+        this.closeHint!.string = GlobalI18n.instance.t(this.args?.presentationOnly ? "battle.defeatCloseSeconds" : "battle.closeSeconds", this.seconds);
     }
 
     /** 关闭本页详情并清空仍存活的目标内容、动画、音频与定时器，最后通知来源页。 */

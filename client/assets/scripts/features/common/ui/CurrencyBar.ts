@@ -77,7 +77,10 @@ export class CurrencyBar extends Component {
         this.slots.forEach((slot, index) => {
             const item = this.items[index];
             slot.active = !!item;
-            this.addButtons[index].node.active = !!item?.showAdd;
+            const button = this.addButtons[index];
+            if (button) {
+                button.node.active = !!item?.showAdd;
+            }
             const face = item ? BagItemCatalog.face(item.itemId, 0) : undefined;
             GlobalRes.setSprite(this.icons[index].node, face ? [face.icon, face.fallback] : null);
         });

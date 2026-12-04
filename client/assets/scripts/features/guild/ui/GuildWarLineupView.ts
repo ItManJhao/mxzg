@@ -2,6 +2,7 @@
  * 公会战己方三路队列。各列独立滚动，拖动只提交目标路线和顺序。
  * 页面只展示控制器确认的队伍，等待期间不预先交换席位。
  */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { _decorator, Button, EventTouch, Label, Node, UITransform, Vec3 } from "cc";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
@@ -110,15 +111,15 @@ export class GuildWarLineupView extends BaseView {
         this.cancelGesture();
         this.lineup = lineup;
         const ownId = GuildWarController.instance.currentRoleId;
-        this.hint!.string = lineup.canAdjustOthers ? "拖动成员的队伍可以调整路线与顺序"
-            : lineup.canSave ? "拖动自己的队伍可以调整路线与顺序"
-                : state.stage === "ADJUST" ? "当前阶段仅会长和副会长可调整出战顺序"
-                    : "本轮可以查看己方出战队列";
+        this.hint!.string = lineup.canAdjustOthers ? GlobalI18n.instance.t("guild.moveMembers")
+            : lineup.canSave ? GlobalI18n.instance.t("guild.moveOwn")
+                : state.stage === "ADJUST" ? GlobalI18n.instance.t("guild.leaderOrderOnly")
+                    : GlobalI18n.instance.t("guild.queueReadOnly");
         this.roads.forEach((road, index) => {
             const teams = lineup.members.filter(team => team.road === index + 1);
             const own = teams.find(team => team.roleId === ownId);
-            this.roadCounts[index].string = `出战队伍：${teams.length}`;
-            this.ownOrders[index].string = own ? `我的顺序：${own.sort}` : "";
+            this.roadCounts[index].string = GlobalI18n.instance.t("guild.teamCount", teams.length);
+            this.ownOrders[index].string = own ? GlobalI18n.instance.t("guild.ownOrder", own.sort) : "";
             road.list.setData(teams);
         });
     }

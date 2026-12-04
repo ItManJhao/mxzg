@@ -1,4 +1,5 @@
 /** 已结算玩法的共用展示。由玩法页面拥有战场与回收时机，播放不发送协议或授予奖励。 */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { SettledBattleData } from "../data/BattleViewData";
 import type { Node } from "cc";
 import { GlobalLog } from "../../../kernel/core/GlobalLog";
@@ -68,7 +69,7 @@ export class SettledBattlePlayback {
             }
         };
         void BattleReplayPreview.open(this.host, battle.bytes, false, undefined, undefined, this.title,
-            true, settle, false, stale, undefined, undefined, `${this.title}阵容`, failed).then(stop => {
+            true, settle, false, stale, undefined, undefined, GlobalI18n.instance.t("battle.replayLineup", this.title), failed).then(stop => {
             if (stale()) {
                 stop();
             } else {

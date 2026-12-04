@@ -447,6 +447,9 @@
       },
       {
         "__id__": 22
+      },
+      {
+        "__id__": 153
       }
     ],
     "_prefab": {
@@ -739,6 +742,9 @@
       },
       {
         "__id__": 34
+      },
+      {
+        "__id__": 154
       }
     ],
     "_prefab": {
@@ -898,6 +904,9 @@
       },
       {
         "__id__": 40
+      },
+      {
+        "__id__": 155
       }
     ],
     "_prefab": {
@@ -1057,6 +1066,9 @@
       },
       {
         "__id__": 46
+      },
+      {
+        "__id__": 156
       }
     ],
     "_prefab": {
@@ -2287,6 +2299,9 @@
       },
       {
         "__id__": 102
+      },
+      {
+        "__id__": 157
       }
     ],
     "_prefab": {
@@ -2481,6 +2496,9 @@
       },
       {
         "__id__": 108
+      },
+      {
+        "__id__": 158
       }
     ],
     "_prefab": {
@@ -2547,7 +2565,7 @@
     "_id": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 109,
+      "width": 87,
       "height": 44
     },
     "_anchorPoint": {
@@ -2577,7 +2595,7 @@
     "_actualFontSize": 21,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "掠夺",
+    "_string": "",
     "_font": null,
     "_srcBlendFactor": 2,
     "_color": {
@@ -3106,6 +3124,9 @@
       },
       {
         "__id__": 132
+      },
+      {
+        "__id__": 159
       }
     ],
     "_prefab": {
@@ -3398,6 +3419,9 @@
       },
       {
         "__id__": 144
+      },
+      {
+        "__id__": 160
       }
     ],
     "_prefab": {
@@ -3560,6 +3584,9 @@
       },
       {
         "__id__": 152
+      },
+      {
+        "__id__": 161
       }
     ],
     "_prefab": {
@@ -3737,5 +3764,137 @@
     "_target": {
       "__id__": 145
     }
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 17
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 29
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 35
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 41
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 95
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 103
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "guild.plunder",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 127
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 139
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 145
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
   }
 ]

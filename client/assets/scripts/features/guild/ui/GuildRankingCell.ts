@@ -1,4 +1,6 @@
 /** 公会排行复用行，显示真实徽章、会长、名次和公会总战力。 */
+import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { _decorator, Component, Label, Node, Sprite, SpriteFrame } from "cc";
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import type { GuildRankEntry } from "../data/GuildRankingData";
@@ -41,8 +43,8 @@ export class GuildRankingCell extends Component {
         this._rankLabel!.string = row.rank > 0 ? String(row.rank) : "—";
         const server = /^\d+$/.test(row.serverId) ? `S${row.serverId}` : row.serverId;
         this._guildName!.string = `[${server}]${row.name}`;
-        this._leaderName!.string = `会长：${row.leaderName}`;
-        this._power!.string = String(row.power);
+        this._leaderName!.string = GlobalI18n.instance.t("guild.leaderName", row.leaderName);
+        this._power!.string = LocalizedNumberUtils.formatCompact(row.power);
         if (row.badgeId !== this.badgeId) {
             this.badgeId = row.badgeId;
             this._badge!.getComponent(Sprite)!.spriteFrame = null;

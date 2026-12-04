@@ -852,7 +852,7 @@ async function main(){
   await Promise.resolve();
   actions.login("player");
   await until(() => routeErrors.length === 1);
-  assert.deepEqual(routeErrors, ["主城挂载失败"]);
+  assert.deepEqual(routeErrors, ["进入主城失败，请重试"]);
   assert.equal(account.snapshot.error, "", "界面跳转失败只在登录页提示");
   page.close();
   assert.equal(server.requests.length, 2, "开始按钮不重新查询");

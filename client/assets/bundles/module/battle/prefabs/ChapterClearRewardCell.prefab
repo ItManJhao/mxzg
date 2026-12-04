@@ -285,6 +285,9 @@
       },
       {
         "__id__": 16
+      },
+      {
+        "__id__": 51
       }
     ],
     "_prefab": {
@@ -349,7 +352,7 @@
     "_actualFontSize": 20,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "通关1关（0/1）",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -638,7 +641,7 @@
     "_id": "",
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": -159.0,
+      "x": -159,
       "y": 0,
       "z": 0
     },
@@ -850,6 +853,9 @@
       },
       {
         "__id__": 42
+      },
+      {
+        "__id__": 52
       }
     ],
     "_prefab": {
@@ -1044,6 +1050,9 @@
       },
       {
         "__id__": 48
+      },
+      {
+        "__id__": 53
       }
     ],
     "_prefab": {
@@ -1086,8 +1095,8 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 112,
-      "height": 42
+      "width": 90,
+      "height": 41
     },
     "_objFlags": 0,
     "__type__": "cc.UITransform",
@@ -1108,7 +1117,7 @@
     "_actualFontSize": 24,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "前往战斗",
+    "_string": "",
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
     },
@@ -1210,5 +1219,50 @@
     "__prefab": {
       "__id__": 49
     }
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 11
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 35
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 43
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
   }
 ]

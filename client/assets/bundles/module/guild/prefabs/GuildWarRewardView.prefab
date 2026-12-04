@@ -461,6 +461,9 @@
       },
       {
         "__id__": 23
+      },
+      {
+        "__id__": 66
       }
     ],
     "_prefab": {
@@ -512,7 +515,7 @@
     "_actualFontSize": 27,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "战果宝箱",
+    "_string": "",
     "_font": null,
     "_srcBlendFactor": 2,
     "__type__": "cc.Label",
@@ -610,6 +613,9 @@
       },
       {
         "__id__": 30
+      },
+      {
+        "__id__": 67
       }
     ],
     "_prefab": {
@@ -1252,6 +1258,9 @@
       },
       {
         "__id__": 57
+      },
+      {
+        "__id__": 68
       }
     ],
     "_prefab": {
@@ -1303,7 +1312,7 @@
     "_actualFontSize": 22,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "正在读取战果宝箱",
+    "_string": "",
     "_font": null,
     "_srcBlendFactor": 2,
     "__type__": "cc.Label",
@@ -1411,6 +1420,9 @@
       },
       {
         "__id__": 63
+      },
+      {
+        "__id__": 69
       }
     ],
     "_prefab": {
@@ -1462,7 +1474,7 @@
     "_actualFontSize": 19,
     "_isItalic": false,
     "_spacingX": 0,
-    "_string": "请在公会战当天 24 点前领取奖励",
+    "_string": "",
     "_font": null,
     "_srcBlendFactor": 2,
     "__type__": "cc.Label",
@@ -1550,5 +1562,64 @@
     "status": {
       "__id__": 57
     }
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 19
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "guild.warChest",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 24
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 53
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 59
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "guild.claimWarToday",
+    "shrink": true,
+    "_id": ""
   }
 ]

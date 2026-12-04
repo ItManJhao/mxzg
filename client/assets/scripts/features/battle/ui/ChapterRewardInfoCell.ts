@@ -2,6 +2,7 @@
  * 产物说明的可复用关卡行：接收当前关卡和产物ID，显示时直接查询共享配置，横向列表派发渲染与选择。
  * 行移出虚拟窗口时解除内部监听并清空格子；选择只向所属外层列表报告物品ID，不保存页面回调。
  */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { _decorator, Component, Label, Node } from "cc";
 import { SuperContent } from "../../../kernel/framework/ui/SuperContent";
 import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
@@ -30,7 +31,7 @@ export class ChapterRewardInfoCell extends Component {
         if (!this.title || !this.items) {
             throw new Error("产物说明关卡行绑定缺失");
         }
-        this.title.string = "关卡" + stage;
+        this.title.string = GlobalI18n.instance.t("battle.stage", stage);
         this.ids = ids;
         this.renderItems();
     }

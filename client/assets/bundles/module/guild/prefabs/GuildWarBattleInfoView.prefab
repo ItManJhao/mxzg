@@ -429,6 +429,9 @@
       },
       {
         "__id__": 21
+      },
+      {
+        "__id__": 158
       }
     ],
     "_prefab": {
@@ -724,6 +727,9 @@
       },
       {
         "__id__": 33
+      },
+      {
+        "__id__": 159
       }
     ],
     "_prefab": {
@@ -1634,6 +1640,9 @@
       },
       {
         "__id__": 73
+      },
+      {
+        "__id__": 160
       }
     ],
     "_prefab": {
@@ -1929,6 +1938,9 @@
       },
       {
         "__id__": 85
+      },
+      {
+        "__id__": 161
       }
     ],
     "_prefab": {
@@ -2938,6 +2950,12 @@
       },
       {
         "__id__": 131
+      },
+      {
+        "__id__": 162
+      },
+      {
+        "__id__": 165
       }
     ],
     "_prefab": {
@@ -3330,6 +3348,9 @@
       },
       {
         "__id__": 145
+      },
+      {
+        "__id__": 163
       }
     ],
     "_prefab": {
@@ -3622,6 +3643,9 @@
       },
       {
         "__id__": 157
+      },
+      {
+        "__id__": 164
       }
     ],
     "_prefab": {
@@ -3744,5 +3768,121 @@
     "__prefab": {
       "__id__": 156
     }
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 17
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 29
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 69
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 81
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 125
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "throttleMs": 300,
+    "playSound": true,
+    "grayTargets": [],
+    "textTargets": [],
+    "disabledTextColor": null,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 140
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 152
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "langKey": "",
+    "shrink": true,
+    "_id": ""
+  },
+  {
+    "__type__": "07610bSdOZPJ6mC/QkiAgGc",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 125
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "pathTemplate": "bundles/module/guild/ui/guild-war-replay-button-{locale}",
+    "fallbackPath": "bundles/module/guild/ui/guild-war-replay-button",
+    "frameCount": 0,
+    "_id": ""
   }
 ]

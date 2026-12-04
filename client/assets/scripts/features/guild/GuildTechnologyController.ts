@@ -2,6 +2,7 @@
  * 公会科技的协议入口，通过认证通道收发服务端整树与操作回执。
  * 中断时保留原请求号，确认钱包、背包和战力版本到达后再展示操作结果。
  */
+import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import { RequestIdUtils } from "../../kernel/core/RequestIdUtils";
 import { BaseController } from "../../kernel/framework/BaseController";
 import { SerialRequestGate } from "../../kernel/framework/SerialRequestGate";
@@ -101,7 +102,7 @@ export class GuildTechnologyController extends BaseController {
         }
         this.finish();
         if (this.visible) {
-            GlobalUI.instance.toast(receipt.action === "reset" ? "科技已重置，材料已返还" : "科技已点亮");
+            GlobalUI.instance.toast(receipt.action === "reset" ? GlobalI18n.instance.t("guild.technologyResetDone") : GlobalI18n.instance.t("guild.technologyLightDone"));
         }
     }
 
@@ -147,7 +148,7 @@ export class GuildTechnologyController extends BaseController {
             return;
         }
         if (expected !== undefined && expected !== state.version) {
-            GlobalUI.instance.toast("科技进度已变化，请重新确认重置");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("guild.technologyChanged"));
             this.refreshVisible();
             return;
         }
@@ -204,7 +205,7 @@ export class GuildTechnologyController extends BaseController {
             this.finish();
         }
         if (this.visible) {
-            GlobalUI.instance.toast(error instanceof Error ? error.message : "公会科技请求失败");
+            GlobalUI.instance.toast(error instanceof Error ? error.message : GlobalI18n.instance.t("guild.technologyFailed"));
         }
     }
 }

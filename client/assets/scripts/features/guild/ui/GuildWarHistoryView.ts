@@ -2,8 +2,10 @@
  * 公会战单路战况，交战时显示实时对局、双方真实候战队列与历史。
  * 当前和历史对局均可查看冻结阵容；结算后只保留历史页签。
  */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { GuildWarHistoryArgs } from "../data/GuildViewData";
 import { _decorator, Button, Label, Node, Sprite, SpriteFrame, UITransform } from "cc";
+import { UITabGroup } from "../../../kernel/framework/ui/UITabGroup";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
@@ -46,6 +48,8 @@ export class GuildWarHistoryView extends BaseView<GuildWarHistoryArgs> {
     @property(Label) private title: Label | null = null;
     /** 当前、历史和仅历史三种标签按钮。 */
     @property([Button]) private tabs: Button[] = [];
+
+    @property(UITabGroup) private historyGroup: UITabGroup | null = null;
     /** 当前未选中、当前选中、历史未选中、历史选中四张旧版标签底图。 */
     @property([SpriteFrame]) private tabFrames: SpriteFrame[] = [];
     /** 当前战况区域，结算后隐藏。 */
@@ -85,7 +89,7 @@ export class GuildWarHistoryView extends BaseView<GuildWarHistoryArgs> {
     public onOpen(args?: GuildWarHistoryArgs): void {
         super.onOpen(args);
         if (!args || ![1, 2, 3].includes(args.road) || !this.panel || !this.closeButton || !this.title
-            || this.tabs.length !== 3 || this.tabFrames.length !== 4 || !this.livePanel
+            || this.tabs.length !== 3 || !this.historyGroup || this.tabFrames.length !== 4 || !this.livePanel
             || this.guildNames.length !== 2 || this.teamCounts.length !== 2 || !this.liveCaption
             || !this.latest || !this.latestButton || !this.history || !this.empty
             || !this.liveQueue || !this.liveEmpty || !this.swordEffect) {
@@ -93,17 +97,16 @@ export class GuildWarHistoryView extends BaseView<GuildWarHistoryArgs> {
         }
         this.opened = true;
         this.currentTab = GuildWarModel.instance.snapshot?.battle?.status === "FIGHTING" ? "live" : "history";
-        this.title.string = ["左路战场", "中路战场", "右路战场"][args.road - 1];
+        this.title.string = [GlobalI18n.instance.t("guild.leftBattlefield"), GlobalI18n.instance.t("guild.middleBattlefield"), GlobalI18n.instance.t("guild.rightBattlefield")][args.road - 1];
         this.guildNames[0].string = args.ownName;
-        this.guildNames[1].string = args.opponentName ?? "对方公会";
+        this.guildNames[1].string = args.opponentName ?? GlobalI18n.instance.t("guild.enemyGuild");
         this.latest.validateBindings();
         this.history.validateBindings();
         this.liveQueue.validateBindings();
         this.bindScroll(this.history, this.renderRow, this.openDetails);
         this.bindScroll(this.liveQueue, this.renderWaiting);
         this.onClick(this.closeButton, () => this.close());
-        this.onClick(this.tabs[0], () => this.showTab("live"));
-        this.onClick(this.tabs[1], () => this.showTab("history"));
+        this.ownListener(this.historyGroup.onChange(key => this.showTab(key === "live" ? "live" : "history")));
         this.onClick(this.latestButton, () => {
             const duel = this.liveResult?.currentDuel;
             if (duel) {
@@ -168,6 +171,7 @@ export class GuildWarHistoryView extends BaseView<GuildWarHistoryArgs> {
             this.currentTab = "history";
         }
         const showLive = this.currentTab === "live";
+        this.historyGroup!.select(this.currentTab, false);
         this.tabs[0].node.active = this.tabs[1].node.active = live;
         this.tabs[2].node.active = !live;
         this.tabs[0].node.getComponent(Sprite)!.spriteFrame = this.tabFrames[showLive ? 1 : 0];
@@ -181,12 +185,12 @@ export class GuildWarHistoryView extends BaseView<GuildWarHistoryArgs> {
         }
         if (showLive) {
             const active = model.activeRoad(args.road);
-            this.teamCounts[0].string = road ? `剩余队伍：${road.ownAlive}/${road.ownTotal}` : "";
-            this.teamCounts[1].string = road ? `剩余队伍：${road.opponentAlive}/${road.opponentTotal}` : "";
+            this.teamCounts[0].string = road ? GlobalI18n.instance.t("guild.remainingTeams", road.ownAlive, road.ownTotal) : "";
+            this.teamCounts[1].string = road ? GlobalI18n.instance.t("guild.remainingTeams", road.opponentAlive, road.opponentTotal) : "";
             this.renderLive(active);
         }
         this.empty!.node.active = !showLive && !duels.length;
-        this.empty!.string = state ? "本路暂无交战记录" : "正在读取历史战况";
+        this.empty!.string = state ? GlobalI18n.instance.t("guild.noRoadBattle") : GlobalI18n.instance.t("guild.historyLoading");
     }
 
     /** 将真实正在交手的双方单列在顶部，其余参与者按剩余队列成对展示。 */
@@ -195,7 +199,7 @@ export class GuildWarHistoryView extends BaseView<GuildWarHistoryArgs> {
         this.latest!.render(duel, active?.guildId ?? "", this.args!.sides, true);
         this.latest!.showCurrentSword(this.swordReady || !duel);
         this.swordEffect!.active = this.swordReady && !!duel;
-        this.liveCaption!.string = duel ? "等待队伍" : "本路候战队伍";
+        this.liveCaption!.string = duel ? GlobalI18n.instance.t("guild.awaitTeam") : GlobalI18n.instance.t("guild.waitingTeams");
         if (this.liveResult !== active) {
             this.liveResult = active;
             const sides = duel ? [duel.attacker, duel.defender] : [];
@@ -211,7 +215,7 @@ export class GuildWarHistoryView extends BaseView<GuildWarHistoryArgs> {
             this.liveQueue!.list.setData(waiting);
             this.liveEmpty!.node.active = count === 0;
         }
-        this.liveEmpty!.string = active ? "本路暂无其他待战队伍" : "正在读取当前战况";
+        this.liveEmpty!.string = active ? GlobalI18n.instance.t("guild.noWaitingTeam") : GlobalI18n.instance.t("guild.liveLoading");
     }
 
     /** 将当前队列的左右真实条目交给共用卡片。 */

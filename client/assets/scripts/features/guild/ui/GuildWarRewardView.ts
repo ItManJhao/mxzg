@@ -2,6 +2,7 @@
  * 公会战战果宝箱面板。按原版三列展示确定的公共宝箱，参战成员可以选择一个。
  * 控制器提交领取，面板依靠服务端确认的占用记录揭示实际获得的物品。
  */
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { GuildWarRewardRow } from "../data/GuildViewData";
 import { _decorator, Button, Label, Node, UITransform } from "cc";
 import { GlobalClock } from "../../../kernel/core/GlobalClock";
@@ -77,7 +78,7 @@ export class GuildWarRewardView extends BaseView {
         const state = GuildWarModel.instance.rewardState;
         const busy = GuildWarController.instance.rewardBusy;
         if (!state) {
-            this.status!.string = busy ? "正在读取战果宝箱" : "本轮暂无战果宝箱";
+            this.status!.string = busy ? GlobalI18n.instance.t("guild.warRewardLoading") : GlobalI18n.instance.t("guild.warChestEmpty");
             this.board!.list.setData([]);
             return;
         }
@@ -86,9 +87,9 @@ export class GuildWarRewardView extends BaseView {
             position: index + 1,
             claim: claims.get(index + 1),
         }));
-        this.status!.string = this.expired() ? "本轮战果已过领取时间"
-            : state.claimed ? "本轮战果宝箱已领取"
-                : state.eligible ? "请选择一个宝箱" : "参战成员可开启一次宝箱";
+        this.status!.string = this.expired() ? GlobalI18n.instance.t("guild.warRewardExpired")
+            : state.claimed ? GlobalI18n.instance.t("guild.warRewardClaimed")
+                : state.eligible ? GlobalI18n.instance.t("guild.pickWarChest") : GlobalI18n.instance.t("guild.warChestMember");
         this.board!.list.setData(rows);
     }
 
@@ -121,11 +122,11 @@ export class GuildWarRewardView extends BaseView {
             return;
         }
         if (this.expired()) {
-            GlobalUI.instance.toast("本轮战果已过领取时间");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("guild.warRewardExpired"));
         } else if (!state.eligible) {
-            GlobalUI.instance.toast("参与本轮公会战的成员才可领取");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("guild.guildWarParticipants"));
         } else if (state.claimed) {
-            GlobalUI.instance.toast("本轮已开启一个战果宝箱");
+            GlobalUI.instance.toast(GlobalI18n.instance.t("guild.warChestOpened"));
         } else if (!GuildWarController.instance.rewardBusy) {
             GuildWarController.instance.claimReward(row.position);
         }

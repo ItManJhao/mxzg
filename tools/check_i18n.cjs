@@ -1,6 +1,5 @@
 /**
- * 验收独立语种资产、回退后的占位符契约，并限制显式登记的 V2 新目录硬编码中文。
- * V1 现有脚本和日志不纳入该文案门禁。
+ * 验收四语分包、简中与日语源译文，以及所有玩法和应用装配中的业务文案。
  */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -13,9 +12,39 @@ const { generateLanguagePackages, placeholderSignature } = require('./generate_l
 
 const ROOT = path.resolve(__dirname, '..');
 const HANS = /\p{Script=Han}/u;
+const PRIMARY_LOCALES = ['zh-Hans', 'ja'];
+
+/** 主力译文不使用回退，两列必须保留同一组参数。 */
+function checkPrimaryTranslations(entries) {
+    for (const [key, messages] of Object.entries(entries)) {
+        for (const locale of PRIMARY_LOCALES) {
+            assert(typeof messages?.[locale] === 'string' && messages[locale].trim(), `主力译文缺失 ${key} / ${locale}`);
+        }
+        assert.equal(placeholderSignature(messages['zh-Hans']), placeholderSignature(messages.ja),
+            `主力译文占位符不一致 ${key}`);
+    }
+}
+
+function assertNoChinese(findings) {
+    assert.deepEqual(findings, [], '玩法与装配界面文字必须使用语种键');
+}
+
+/** 新增玩法目录也必须整体纳管，防止仅登记几个文件漏掉业务提示。 */
+function checkSourceCoverage(projectRoot, sourceDirectories) {
+    const features = path.join(projectRoot, 'client/assets/scripts/features');
+    const selected = new Set(sourceDirectories);
+    const modules = fs.readdirSync(features, { withFileTypes: true }).filter(entry => entry.isDirectory());
+    for (const directory of [...modules.map(({ name }) => 'features/' + name), 'game/app', 'game/config']) {
+        assert(selected.has(directory), '玩家文案门禁未覆盖：' + directory);
+    }
+    return modules.length;
+}
 
 /** AST 只遍历代码节点，不将注释、诊断日志或中文文件头误判为界面文案。 */
 function chineseLiterals(source, file) {
+    const normalizedFile = file.replaceAll('\\', '/');
+    if (['game/config/GlobalConfig.ts', 'client/assets/scripts/game/config/GlobalConfig.ts'].includes(normalizedFile)
+        && source.trimStart().startsWith('/** 由 tools/generate_config.py 生成；')) return [];
     const tree = parse(source, { sourceType: 'module', plugins: ['typescript', 'decorators-legacy'] });
     const findings = [];
     function nameOf(node) {
@@ -28,6 +57,12 @@ function chineseLiterals(source, file) {
     function diagnosticArgument(node) {
         if (node.type === 'StringLiteral') return;
         if (node.type === 'TemplateLiteral') return node.expressions.forEach(visit);
+        if (node.type === 'ConditionalExpression') {
+            visit(node.test);
+            diagnosticArgument(node.consequent);
+            diagnosticArgument(node.alternate);
+            return;
+        }
         if (node.type === 'BinaryExpression' && node.operator === '+') {
             diagnosticArgument(node.left);
             diagnosticArgument(node.right);
@@ -45,7 +80,7 @@ function chineseLiterals(source, file) {
         const errorChannel = parent?.type === 'ThrowStatement' || (parent?.type === 'CallExpression'
             && (['reject', 'Promise.reject'].includes(nameOf(parent.callee))
                 || (parent.callee.object?.type === 'ThisExpression' && parent.callee.property?.name === 'failOpen')));
-        if (errorChannel && node.type === 'NewExpression' && ['Error', 'TypeError', 'RangeError'].includes(nameOf(node.callee))) {
+        if (errorChannel && node.type === 'NewExpression' && ['Error', 'TypeError', 'RangeError', 'StartupCancelled', 'ConfigPackageCancelled'].includes(nameOf(node.callee))) {
             node.arguments.forEach(diagnosticArgument);
             return;
         }
@@ -87,13 +122,17 @@ function checkV2Sources(projectRoot, sourceDirectories, sourceFiles = []) {
         assert(fs.lstatSync(pathname).isFile(), 'V2 文案门禁必须登记真实源码：' + relative);
         return chineseLiterals(fs.readFileSync(pathname, 'utf8'), relative);
     });
-    assert.deepEqual([...directories, ...files], [], 'V2 新模块界面文字必须使用语种键');
+    assertNoChinese([...directories, ...files]);
 }
 
 /** 真实产物、语言隔离和文案门禁在同一离线检查中验收。 */
 function main() {
     const bundle = createBundlePaths(ROOT).bundleInfo('config');
     const locales = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/i18n/locales.json'), 'utf8'));
+    const application = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/i18n/ui-strings.json'), 'utf8'));
+    checkPrimaryTranslations(application);
+    const moduleCount = checkSourceCoverage(ROOT, locales.v2SourceDirectories);
+    checkV2Sources(ROOT, locales.v2SourceDirectories, locales.v2SourceFiles);
     const { manifest } = generateLanguagePackages({
         projectRoot: ROOT, bundleDirectory: bundle.directory, check: true, crc32,
         writeMeta: (file, check) => {
@@ -147,11 +186,34 @@ function main() {
     assert.deepEqual(chineseLiterals('throw new Error(`缺少绑定 ${node.name}`);', 'debug.ts'), []);
     assert.deepEqual(chineseLiterals('throw new Error(toast("提示"));', 'visible.ts'), ['visible.ts:1 提示']);
     assert.deepEqual(chineseLiterals('label.string = new Error("错误提示").message;', 'visible.ts'), ['visible.ts:1 错误提示']);
-    checkV2Sources(ROOT, locales.v2SourceDirectories, locales.v2SourceFiles);
+    assert.throws(() => assertNoChinese(chineseLiterals('toast("业务提示");',
+        'features/arena/ui/Fixture.ts')), /必须使用语种键/);
+    for (const locale of PRIMARY_LOCALES) {
+        assert.throws(() => checkPrimaryTranslations({
+            'fixture.key': { 'zh-Hans': '领取 %s', ja: '受取 %s', [locale]: ' ' },
+        }), new RegExp('fixture.key / ' + locale));
+        assert.throws(() => checkPrimaryTranslations({
+            'fixture.key': { [locale]: '確認 %s' },
+        }), /主力译文缺失/);
+    }
+    assert.throws(() => checkPrimaryTranslations({ 'fixture.key': { 'zh-Hans': '领取 %s', ja: '受取' } }),
+        /占位符不一致/);
+    checkPrimaryTranslations({ 'fixture.key': { 'zh-Hans': '费用 %s', ja: '費用 [1]' } });
+    const compiled = new Map([...rows].map(([locale, entries]) => [locale, new Map(entries.map(row => [row.key, row.value]))]));
+    for (const [key, translations] of Object.entries(application)) {
+        const fallback = manifest.fallback.find(locale => translations[locale]?.trim()
+            && placeholderSignature(translations[locale]) === placeholderSignature(translations['zh-Hans']));
+        for (const locale of ['en', 'zh-Hant']) {
+            if (!translations[locale]) {
+                assert.equal(compiled.get(locale).get(key), translations[fallback],
+                    '构建期语种回退不符：' + locale + ' / ' + key);
+            }
+        }
+    }
     console.log('多语言门禁通过：' + manifest.locales.length + ' 语种，' + manifest.workbookKeys
-        + ' 工作簿键，' + manifest.extraKeys + ' 应用键，' + locales.v2SourceDirectories.length + ' 个 V2 目录，'
-        + locales.v2SourceFiles.length + ' 个 V2 文件。');
+        + ' 工作簿键，' + manifest.extraKeys + ' 应用键均有简中与日语，' + moduleCount + '/' + moduleCount
+        + ' 玩法模块，' + locales.v2SourceDirectories.length + ' 个受管目录，' + locales.v2SourceFiles.length + ' 个额外文件。');
 }
 
 if (require.main === module) main();
-module.exports = { chineseLiterals, checkV2Sources };
+module.exports = { chineseLiterals, checkV2Sources, checkPrimaryTranslations };
