@@ -3294,7 +3294,7 @@
     "ja": "ログインギフト"
   },
   "city.activity.firstTopUp": {
-    "zh-Hans": "超值首储",
+    "zh-Hans": "超值首充",
     "zh-Hant": "超值首儲",
     "en": "First Top-up",
     "ja": "初回チャージ"
@@ -12376,6 +12376,26 @@
   "socket.failure.COMMERCE_ASSET_OVERFLOW": {
     "zh-Hans": "资产暂不能入账，请稍后查询订单状态",
     "ja": "現在、購入内容を反映できません。しばらくしてから注文状況をご確認ください"
+  },
+  "socket.failure.FIRST_RECHARGE_INVALID_REQUEST": {
+    "zh-Hans": "首充领奖请求无效，请刷新后重试",
+    "ja": "初回チャージ報酬の受け取り情報が無効です。表示を更新してから再度お試しください"
+  },
+  "socket.failure.FIRST_RECHARGE_NOT_QUALIFIED": {
+    "zh-Hans": "尚未达到该档累计充值要求",
+    "ja": "この報酬に必要な累計チャージ額に達していません"
+  },
+  "socket.failure.FIRST_RECHARGE_NOTHING_CLAIMABLE": {
+    "zh-Hans": "当前没有可领取的首充奖励",
+    "ja": "現在受け取れる初回チャージ報酬はありません"
+  },
+  "socket.failure.FIRST_RECHARGE_REQUEST_CONFLICT": {
+    "zh-Hans": "该领奖请求已用于其他档位，请刷新后重试",
+    "ja": "この受け取りリクエストは別の報酬に使用済みです。表示を更新してから再度お試しください"
+  },
+  "socket.failure.FIRST_RECHARGE_LEVEL_LOCKED": {
+    "zh-Hans": "角色等级不足，暂不能领取该档首充奖励",
+    "ja": "キャラクターレベルが足りないため、この初回チャージ報酬を受け取れません"
   },
   "commerce.title": {
     "zh-Hans": "充值商城",

@@ -12,6 +12,7 @@ import com.funsgamex.mxzg.chat.ChatChannel;
 import com.funsgamex.mxzg.chat.ChatService;
 import com.funsgamex.mxzg.commerce.CommerceOrders;
 import com.funsgamex.mxzg.commerce.PaymentVerifier;
+import com.funsgamex.mxzg.commerce.firstrecharge.FirstRechargeService;
 import com.funsgamex.mxzg.dungeon.DailyDungeonService;
 import com.funsgamex.mxzg.dungeon.DailyDungeonType;
 import com.funsgamex.mxzg.guild.GuildService;
@@ -40,6 +41,7 @@ import org.springframework.boot.WebApplicationType;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.core.env.MapPropertySource;
 import org.springframework.core.env.StandardEnvironment;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -67,6 +69,8 @@ class MySqlIT {
     private static final String LEGACY_CHAT_REQUEST = "00000000-0000-4000-8000-000000000073";
     /** 迁移前的真实消息自增编号，迁移后分配的新编号必须更大。 */
     private static final long LEGACY_CHAT_ID = 101;
+    /** 旧聊天夹具使用另一服，和其余用例产生的本服公告隔离。 */
+    private static final String LEGACY_CHAT_WORLD = "local-2";
 
     private OwnedMysql mysql;
     private ConfigurableApplicationContext app;
@@ -115,22 +119,23 @@ class MySqlIT {
     private void seedLegacyChatBeforeMigration() throws Exception {
         org.flywaydb.core.Flyway.configure().dataSource(mysql.url(), mysql.user, mysql.password)
                 .cleanDisabled(true).target("71").load().migrate();
+        long sentAt = Instant.now().getEpochSecond();
         try (var connection = mysql.connect(); var statement = connection.createStatement()) {
             statement.executeUpdate("""
                     INSERT INTO game_role(id,account_key,nickname,role_level,gold,diamonds,login_account,server_id)
-                    VALUES ('%s','it_world_chat_sender','聊天旧角色',35,0,0,'it_world_chat_sender','local-1'),
-                           ('%s','it_world_chat_reader','已读旧角色',35,0,0,'it_world_chat_reader','local-1')
-                    """.formatted(LEGACY_CHAT_ACTOR, LEGACY_CHAT_READER));
-            statement.executeUpdate("INSERT INTO game_world_chat_channel (server_id) VALUES ('local-1')");
+                    VALUES ('%s','it_world_chat_sender','聊天旧角色',35,0,0,'it_world_chat_sender','%s'),
+                           ('%s','it_world_chat_reader','已读旧角色',35,0,0,'it_world_chat_reader','%s')
+                    """.formatted(LEGACY_CHAT_ACTOR, LEGACY_CHAT_WORLD, LEGACY_CHAT_READER, LEGACY_CHAT_WORLD));
+            statement.executeUpdate("INSERT INTO game_world_chat_channel (server_id) VALUES ('" + LEGACY_CHAT_WORLD + "')");
             statement.executeUpdate("""
                     INSERT INTO game_world_chat_message (id,server_id,sender_id,sender_name,avatar_id,border_id,
                         sender_level,content,sent_at_seconds)
-                    VALUES (%d,'local-1','%s','聊天旧角色',0,0,35,'legacy chat',1795449600)
-                    """.formatted(LEGACY_CHAT_ID, LEGACY_CHAT_ACTOR));
+                    VALUES (%d,'%s','%s','聊天旧角色',0,0,35,'legacy chat',%d)
+                    """.formatted(LEGACY_CHAT_ID, LEGACY_CHAT_WORLD, LEGACY_CHAT_ACTOR, sentAt));
             statement.executeUpdate("""
                     INSERT INTO game_world_chat_receipt (message_id,server_id,sender_id,request_id,content_hash,sent_at_seconds)
-                    VALUES (%d,'local-1','%s','%s',SHA2('legacy chat',256),1795449600)
-                    """.formatted(LEGACY_CHAT_ID, LEGACY_CHAT_ACTOR, LEGACY_CHAT_REQUEST));
+                    VALUES (%d,'%s','%s','%s',SHA2('legacy chat',256),%d)
+                    """.formatted(LEGACY_CHAT_ID, LEGACY_CHAT_WORLD, LEGACY_CHAT_ACTOR, LEGACY_CHAT_REQUEST, sentAt));
             statement.executeUpdate("""
                     INSERT INTO game_world_chat_read (role_id,read_through_id) VALUES ('%s',%d)
                     """.formatted(LEGACY_CHAT_READER, LEGACY_CHAT_ID));
@@ -323,7 +328,7 @@ class MySqlIT {
         assertEquals(code, assertThrows(ResponseStatusException.class, action::run).getStatusCode().value());
     }
 
-    /** 空库必须执行现行八份迁移，真实 MySQL 列类型、索引和约束须可查询。 */
+    /** 从 V3 存量结构升级至 V101，真实 MySQL 列类型、索引和约束须可查询。 */
     @Test @Order(1) void emptySchemaMigratesWithRealMysqlTypesAndConstraints() {
         assertEquals(500,number("SELECT gold FROM game_role WHERE login_account='it_v3_migration'"));
         assertEquals(2,number("SELECT hero_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
@@ -334,8 +339,8 @@ class MySqlIT {
         assertEquals(0,number("SELECT role_experience FROM game_role WHERE login_account='it_v3_migration'"));
         assertEquals(0,number("SELECT evolve_type FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(0,number("SELECT evolve_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
-        System.out.println("[MYSQL-IT] V3 synthetic role/hero/inventory retained after V14; stage=0, evolution=0/0");
-        assertEquals(16, number("SELECT COUNT(*) FROM flyway_schema_history WHERE success=1"));
+        assertEquals("101", appliedMigrations().getLast());
+        System.out.println("[MYSQL-IT] V3 synthetic role/hero/inventory retained after V101; stage=0, evolution=0/0");
         assertEquals("bigint", jdbc.queryForObject("SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_inventory' AND COLUMN_NAME='quantity'", String.class));
         assertEquals("timestamp", jdbc.queryForObject("SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_session' AND COLUMN_NAME='expires_at'", String.class));
         assertEquals(1, number("SELECT COUNT(DISTINCT INDEX_NAME) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_role' AND INDEX_NAME='uq_role_account_server' AND NON_UNIQUE=0"));
@@ -383,6 +388,9 @@ class MySqlIT {
     /** 使用真实 MySQL 验证同服并发创角、V42 存量编号、重登稳定性和跨服编号隔离。 */
     @Test @Order(2) void concurrentRoleCreationAndWorldIsolation() throws Exception {
         String account = "race_" + UUID.randomUUID().toString().substring(0, 12);
+        String sequenceSql = "SELECT last_sequence FROM game_role_public_sequence WHERE server_id=?";
+        long firstWorldSequence = number(sequenceSql, "local-1");
+        long secondWorldSequence = number(sequenceSql, "local-2");
         Callable<String> create = () -> login.login(account, "local-1").role().id();
         var ids = overlap("role-create", List.of(create, create));
         assertEquals(ids.getFirst(), ids.getLast());
@@ -392,11 +400,14 @@ class MySqlIT {
         assertEquals("1001000001", jdbc.queryForObject(
             "SELECT public_id FROM game_role_public_number WHERE role_id='00000000-0000-4000-8000-000000000001'",
             String.class));
-        assertEquals("1001000002", first.publicId());
+        assertEquals(Long.toString(1_001_000_001L + firstWorldSequence), first.publicId());
+        assertEquals(firstWorldSequence + 1, number(sequenceSql, "local-1"));
         assertEquals(first.publicId(), login.login(account, "local-1").role().publicId());
         var second = login.login(account, "local-2");
         assertNotEquals(ids.getFirst(), second.role().id());
-        assertEquals("1002000001", second.role().publicId());
+        assertEquals(Long.toString(1_002_000_001L + secondWorldSequence), second.role().publicId());
+        assertEquals(secondWorldSequence + 1, number(sequenceSql, "local-2"));
+        assertEquals(firstWorldSequence + 1, number(sequenceSql, "local-1"));
         assertNotEquals(ids.getFirst(), player().id());
         assertTrue(inventory("Bearer " + second.session().accessToken()).isEmpty());
         rejected(401, () -> roles.current(null));
@@ -469,6 +480,7 @@ class MySqlIT {
 
     /** 关闭重建完整应用上下文和连接池，并终止重启本批 MySQL，核验未领/已领奖持久化与迁移不重放。 */
     @Test @Order(7) void applicationAndOwnedDatabaseRestartPreserveData() throws Exception {
+        var migrations = appliedMigrations();
         var p = player(); campaign.initialize(p.token()); var lineup = lineups.current(p.token());
         var heroRows = heroes.list(p.token()); var report = campaign.challenge(p.token(), UUID.randomUUID().toString());
         app.close(); app = null; boot();
@@ -484,11 +496,16 @@ class MySqlIT {
         assertEquals(settled.inventory(), inventory(token)); assertEquals(lineup, lineups.current(token));
         assertEquals(heroRows, heroes.list(token)); assertEquals(2, campaign.current(token).stageId());
         assertEquals(200, number("SELECT role_exp FROM game_campaign WHERE role_id=?", p.id()));
-        assertEquals(16, number("SELECT COUNT(*) FROM flyway_schema_history WHERE success=1"));
+        assertEquals(migrations, appliedMigrations());
+        // 读取库存已触发统一快照的战力首次投影，重放需返回此时的持久资料。
+        var projected = app.getBean(com.funsgamex.mxzg.role.RoleRepository.class).findById(p.id()).orElseThrow();
         var replay=campaign.claim(token,report.id());
         assertEquals(settled.battle(),replay.battle());assertEquals(settled.inventory(),replay.inventory());assertEquals(settled.stageId(),replay.stageId());
-        assertEquals(current,replay.role(),"重放携带当前角色快照，登录时间不是历史奖励收据");
-        System.out.println("[MYSQL-IT] application contexts restarted=2; owned mysqld restarted=1; pending/claimed persisted; migrations=16");
+        assertEquals(projected, replay.role());
+        assertEquals(current.basics().lastLoginAtSeconds(), replay.role().basics().lastLoginAtSeconds(),
+                "重放携带当前登录时间");
+        System.out.println("[MYSQL-IT] application contexts restarted=2; owned mysqld restarted=1; pending/claimed persisted; migrations="
+                + migrations.size());
     }
 
     /** 通过独立 JVM 的真实 HTTP 完成业务链，在未领奖和已领奖两个阶段分别终止进程再登录核验恢复。 */
@@ -569,8 +586,9 @@ class MySqlIT {
         var p=player();var repo=app.getBean(com.funsgamex.mxzg.role.RoleRepository.class);
         var sync=app.getBean(com.funsgamex.mxzg.network.AssetSyncService.class);
         var tx=new org.springframework.transaction.support.TransactionTemplate(app.getBean(org.springframework.transaction.PlatformTransactionManager.class));
-        long before=repo.revision(p.id());
-        tx.executeWithoutResult(status->{repo.lock(p.id());jdbc.update("UPDATE game_role SET role_experience=66,cup=1450,head_id=12,border_id=34 WHERE id=?",p.id());sync.changed(p.id());});
+        // 首份快照先初始化冒险点余额，其版本变化归独立的快照事务。
+        long before=snapshots.snapshot(p.token()).revision();
+        tx.executeWithoutResult(status->{repo.lock(p.id());jdbc.update("UPDATE game_role SET role_experience=66,cup=1450,head_id=12,image_id=410304012,border_id=34 WHERE id=?",p.id());sync.changed(p.id());});
         var committed=snapshots.snapshot(p.token());assertEquals(before+1,committed.revision());
         tx.executeWithoutResult(status->{repo.lock(p.id());jdbc.update("UPDATE game_role SET role_experience=99 WHERE id=?",p.id());sync.changed(p.id());status.setRollbackOnly();});
         assertStoredState(committed,snapshots.snapshot(p.token()));
@@ -654,6 +672,7 @@ class MySqlIT {
 
     /** 全新独立MySQL验证待领奖与二进制战报跨进程恢复、并发结算及结算后重启去重。 */
     @Test @Order(20) void mainChapterPersistenceSurvivesRestarts() throws Exception {
+        var migrations = appliedMigrations();
         var p = player();
         String hero = UUID.randomUUID().toString();
         jdbc.update("INSERT INTO game_hero(id,role_id,template_id,hero_level,star,stage) VALUES (?,?,10105011,100,9,3)", hero, p.id());
@@ -693,7 +712,7 @@ class MySqlIT {
         assertEquals(replay, afterRestart.replay(p.token(), battle.battleId()));
         var secondBattle = afterRestart.challenge(p.token(), UUID.randomUUID().toString());
         assertEquals(2, secondBattle.state().maxCleared());
-        assertEquals(16, number("SELECT COUNT(*) FROM flyway_schema_history WHERE success=1"));
+        assertEquals(migrations, appliedMigrations());
         System.out.println("[MYSQL-IT] main chapter V16: pending/replay/reward receipt survive two owned database and application restarts; concurrent claim grants once");
     }
 
@@ -1033,6 +1052,95 @@ class MySqlIT {
         assertEquals(before.role().diamonds() + 180, number("SELECT diamonds FROM game_role WHERE id=?", role));
         assertEquals(1200, number("SELECT total_recharge FROM game_role WHERE id=?", role));
         assertEquals(before.revision() + 2, number("SELECT state_revision FROM game_role WHERE id=?", role));
+    }
+
+    /** 通过独占 MySQL 的真实锁冲突及数据库唯一键、外键，验证首充回执只发放一次。 */
+    @Test @Order(31)
+    void firstRechargeMigrationConstraintsAndConcurrentClaim() throws Exception {
+        assertEquals(1, number("SELECT COUNT(*) FROM flyway_schema_history WHERE version='101' AND success=1"));
+        var player = player();
+        String role = player.id();
+        String server = "local-1";
+        var commerce = app.getBean(CommerceOrders.class);
+        var firstRecharge = app.getBean(FirstRechargeService.class);
+        var clock = app.getBean(GameClock.class);
+        clock.setEpochSeconds(Instant.parse("2030-05-20T08:00:00Z").getEpochSecond());
+        try {
+            String version = commerce.catalog(server, role, false).catalogVersion();
+            var order = commerce.createOrder(server, role, "recharge_gem_4", version, UUID.randomUUID().toString(), false);
+            var fulfilled = commerce.applyVerifiedPayment(server, role, order.orderId(),
+                    (expected, proof) -> new PaymentVerifier.VerifiedPayment(expected.orderId(), expected.channelScope(),
+                            expected.channelSku(), expected.currency(), expected.priceMinor(), PaymentVerifier.PaymentOutcome.PAID,
+                            ((CommerceProof) proof).reference()), new CommerceProof(UUID.randomUUID().toString()));
+            assertEquals(CommerceOrders.OrderStatus.FULFILLED, fulfilled.status());
+            assertEquals(List.of(1, 2), jdbc.queryForList("""
+                    SELECT tier_id FROM first_recharge_tier_progress
+                    WHERE server_id=? AND role_id=? AND qualified_order_id=? AND qualified_on='2030-05-20'
+                      AND qualification_source='ORDER_FULFILLMENT' ORDER BY tier_id
+                    """, Integer.class, server, role, order.orderId()));
+            assertThrows(DataIntegrityViolationException.class, () -> jdbc.update("""
+                    INSERT INTO first_recharge_tier_progress
+                    SELECT * FROM first_recharge_tier_progress WHERE server_id=? AND role_id=? AND tier_id=1
+                    """, server, role));
+
+            long before = number("SELECT state_revision FROM game_role WHERE id=?", role);
+            long beforeFragments = number("SELECT COALESCE(SUM(quantity),0) FROM game_inventory WHERE role_id=? AND item_id=20205021", role);
+            long beforeTickets = number("SELECT COALESCE(SUM(quantity),0) FROM game_inventory WHERE role_id=? AND item_id=900202", role);
+            List<FirstRechargeClaimAttempt> outcomes = overlap("first-recharge same-tier", List.of(
+                    () -> attemptFirstRecharge(firstRecharge, server, role),
+                    () -> attemptFirstRecharge(firstRecharge, server, role)));
+            var receipts = outcomes.stream().map(FirstRechargeClaimAttempt::receipt).filter(Objects::nonNull).toList();
+            assertEquals(1, receipts.size());
+            assertEquals(List.of("FIRST_RECHARGE_NOTHING_CLAIMABLE"), outcomes.stream()
+                    .map(FirstRechargeClaimAttempt::rejection).filter(Objects::nonNull).toList());
+            var receipt = receipts.getFirst();
+            assertEquals(List.of(1), receipt.claimedDays());
+            assertEquals(before + 1, receipt.assetRevision());
+            assertEquals(before + 1, number("SELECT state_revision FROM game_role WHERE id=?", role));
+            assertEquals(beforeFragments + 50, number("SELECT quantity FROM game_inventory WHERE role_id=? AND item_id=20205021", role));
+            assertEquals(beforeTickets + 1, number("SELECT quantity FROM game_inventory WHERE role_id=? AND item_id=900202", role));
+            assertEquals(1, number("SELECT COUNT(*) FROM first_recharge_claim_receipt WHERE role_id=?", role));
+            assertEquals(1, number("SELECT COUNT(*) FROM first_recharge_claim WHERE role_id=?", role));
+            assertEquals(receipt, firstRecharge.claim(server, role, 1, receipt.requestId()));
+
+            assertThrows(DataIntegrityViolationException.class, () -> jdbc.update("""
+                    INSERT INTO first_recharge_claim_receipt
+                        (receipt_id,server_id,role_id,tier_id,client_request_id,claimed_days,asset_revision,reward_payload,claimed_at)
+                    SELECT ?,server_id,role_id,2,client_request_id,claimed_days,asset_revision,reward_payload,claimed_at
+                    FROM first_recharge_claim_receipt WHERE receipt_id=?
+                    """, UUID.randomUUID().toString(), receipt.receiptId()));
+            assertThrows(DataIntegrityViolationException.class, () -> jdbc.update("""
+                    INSERT INTO first_recharge_claim SELECT * FROM first_recharge_claim WHERE receipt_id=?
+                    """, receipt.receiptId()));
+            assertThrows(DataIntegrityViolationException.class, () -> jdbc.update("""
+                    UPDATE first_recharge_claim SET tier_id=2 WHERE receipt_id=?
+                    """, receipt.receiptId()));
+            assertThrows(DataIntegrityViolationException.class, () -> jdbc.update("""
+                    INSERT INTO first_recharge_claim_receipt
+                        (receipt_id,server_id,role_id,tier_id,client_request_id,claimed_days,asset_revision,reward_payload,claimed_at)
+                    SELECT ?,server_id,role_id,3,?,claimed_days,asset_revision,reward_payload,claimed_at
+                    FROM first_recharge_claim_receipt WHERE receipt_id=?
+                    """, UUID.randomUUID().toString(), UUID.randomUUID().toString().getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                    receipt.receiptId()));
+            System.out.println("[MYSQL-IT] first-recharge migration=101 tiers=2 claim-receipts=1 claim-days=1 revision=+1");
+        } finally {
+            clock.reset();
+        }
+    }
+
+    private record FirstRechargeClaimAttempt(FirstRechargeService.Receipt receipt, String rejection) {}
+
+    /** 读取实际已执行版本顺序，重启前后对比迁移历史。 */
+    private List<String> appliedMigrations() {
+        return jdbc.queryForList("SELECT version FROM flyway_schema_history WHERE success=1 ORDER BY installed_rank", String.class);
+    }
+
+    private static FirstRechargeClaimAttempt attemptFirstRecharge(FirstRechargeService firstRecharge, String server, String role) {
+        try {
+            return new FirstRechargeClaimAttempt(firstRecharge.claim(server, role, 1, UUID.randomUUID().toString()), null);
+        } catch (ResponseStatusException error) {
+            return new FirstRechargeClaimAttempt(null, error.getReason());
+        }
     }
 
     private record CommerceProof(String reference) implements PaymentVerifier.PaymentProof {}

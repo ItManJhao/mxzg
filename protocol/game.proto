@@ -265,6 +265,9 @@ message Frame {
     CommerceOrderSyncRequest commerce_order_sync_request = 255;
     CommerceOrdersSynced commerce_orders_synced = 256;
     CommerceReceipt commerce_order_fulfilled = 257;
+    FirstRechargeState first_recharge_state = 258;
+    FirstRechargeClaimRequest first_recharge_claim_request = 259;
+    FirstRechargeClaimReceipt first_recharge_claim_receipt = 260;
   }
 }
 
@@ -3381,4 +3384,52 @@ message CommerceReceipt {
   required int64 recharge_credit = 8;
   required int64 total_recharge = 9;
   required int64 asset_revision = 10;
+}
+
+// 当前角色的超值首充状态；累计充值为 ×100 定点整数，未安排后续解锁时返回 0 毫秒。
+message FirstRechargeState {
+  required bool unlocked = 1;
+  required bool completed = 2;
+  required int64 total_recharge = 3;
+  required int64 next_unlock_at_ms = 4;
+  repeated FirstRechargeTier tiers = 5;
+  required string role_id = 6;
+  required string server_id = 7;
+}
+
+// 达标日期使用区服时区的 ISO 自然日；未达标时 qualified_on 为空字符串。
+message FirstRechargeTier {
+  required uint32 tier_id = 1;
+  required int64 required_recharge = 2;
+  required bool qualified = 3;
+  required string qualified_on = 4;
+  required bool has_claimable = 5;
+  repeated FirstRechargeDay days = 6;
+}
+
+// 奖励预览与日期状态；实际到账以领奖回执中的 reward_notice 为准。
+message FirstRechargeDay {
+  required uint32 day = 1;
+  // LOCKED / CLAIMABLE / CLAIMED。
+  required string status = 2;
+  repeated ChapterReward rewards = 3;
+}
+
+// 领取该档全部已解锁未领取天数。缺少参数由业务统一返回确定性拒绝码。
+message FirstRechargeClaimRequest {
+  // 保留超出档位范围的整数，交由业务拒绝，避免先按 32 位截断。
+  optional int64 tier_id = 1;
+  optional string request_id = 2;
+}
+
+// 持久的领奖结果，使用同一 request_id 重试时重放原回执与实际到账明细。
+message FirstRechargeClaimReceipt {
+  required string request_id = 1;
+  required string receipt_id = 2;
+  required string role_id = 3;
+  required string server_id = 4;
+  required uint32 tier_id = 5;
+  repeated uint32 claimed_days = 6;
+  required int64 asset_revision = 7;
+  required RewardNotice reward_notice = 8;
 }

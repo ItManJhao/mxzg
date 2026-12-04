@@ -1,0 +1,60 @@
+{
+  "tiers": [
+    {
+      "tierId": 1,
+      "requiredRecharge": 600,
+      "minLevel": 1,
+      "days": [
+        {
+          "day": 1,
+          "rewards": [
+            { "itemId": 20205021, "quantity": 50 },
+            { "itemId": 900202, "quantity": 1 }
+          ]
+        },
+        {
+          "day": 2,
+          "rewards": [
+            { "itemId": 1001008, "quantity": 1 },
+            { "itemId": 1003008, "quantity": 1 }
+          ]
+        },
+        {
+          "day": 3,
+          "rewards": [
+            { "itemId": 1002008, "quantity": 1 },
+            { "itemId": 1004008, "quantity": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "tierId": 2,
+      "requiredRecharge": 6800,
+      "minLevel": 1,
+      "days": [
+        {
+          "day": 1,
+          "rewards": [
+            { "itemId": 1001011, "quantity": 1 },
+            { "itemId": 1003011, "quantity": 1 }
+          ]
+        },
+        {
+          "day": 2,
+          "rewards": [
+            { "itemId": 1002011, "quantity": 1 },
+            { "itemId": 900601, "quantity": 1 }
+          ]
+        },
+        {
+          "day": 3,
+          "rewards": [
+            { "itemId": 1004011, "quantity": 1 },
+            { "itemId": 900601, "quantity": 2 }
+          ]
+        }
+      ]
+    }
+  ]
+}

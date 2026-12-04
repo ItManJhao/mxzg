@@ -71,6 +71,7 @@ export class MainSocketOptionsUtils {
             case Protocol.MAIL_CHANGED:
             case Protocol.FRIEND_CHANGED:
             case Protocol.CHAT_CHANGED:
+            case Protocol.COMMERCE_FIRST_RECHARGE_CHANGED:
                 return true;
             case Protocol.REWARD_GRANTED:
             case Protocol.COMMERCE_ORDER_FULFILLED:
@@ -115,7 +116,8 @@ export class MainSocketOptionsUtils {
         }
         const altar = altarShop || frame.name === Protocol.ALTAR_SACRIFICE || frame.name === Protocol.ALTAR_REBORN;
         const blessing = blessingShop || frame.name === Protocol.BLESSING_DRAW || frame.name === Protocol.BLESSING_LUCKY_CLAIM;
-        if (notice && (altar || blessing || tavern || frame.name === Protocol.CHAPTER_QUICK_BATTLE_CLAIM || frame.name === Protocol.VIP_CLAIM)
+        if (notice && (altar || blessing || tavern || frame.name === Protocol.CHAPTER_QUICK_BATTLE_CLAIM
+            || frame.name === Protocol.VIP_CLAIM || frame.name === Protocol.COMMERCE_FIRST_RECHARGE_CLAIM)
             && notice.assetRevision !== body.assetRevision) {
             throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("socket.failure.frameAwardRevision"));
         }

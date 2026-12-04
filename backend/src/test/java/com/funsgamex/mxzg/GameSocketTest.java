@@ -1377,14 +1377,24 @@ class GameSocketTest {
 
     /** 隔离数据库中用生产 TS 编解码器验证充值、推送与重新认证后的幂等回放。 */
     @Test void typescriptCommerceRoundTrip() throws Exception {
+        runTypescriptCommerce("isolated", "persisted-replay");
+    }
+
+    /** 用真实 TS 请求在隔离服验证首充达标、领奖入库、提交后推送和重登回执。 */
+    @Test void typescriptFirstRechargeRoundTrip() throws Exception {
+        runTypescriptCommerce("first-recharge-isolated", "first-recharge-persisted-replay");
+    }
+
+    /** 只允许验收客户端连接本轮随机启动、具有匹配身份的本地后端。 */
+    private void runTypescriptCommerce(String mode, String completion) throws Exception {
         var script = java.nio.file.Path.of("..", "client", "tools", "run-commerce-socket-live.cjs").toAbsolutePath().normalize();
-        var process = new ProcessBuilder("node", script.toString(), "isolated", Integer.toString(port), RUN_ID)
+        var process = new ProcessBuilder("node", script.toString(), mode, Integer.toString(port), RUN_ID)
             .redirectErrorStream(true).start();
         try {
             assertTrue(process.waitFor(40, TimeUnit.SECONDS), "充值客户端联调进程超时");
             String output = new String(process.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
             assertEquals(0, process.exitValue(), output);
-            assertTrue(output.contains("persisted-replay"), output);
+            assertTrue(output.contains(completion), output);
         } finally {
             if (process.isAlive()) {
                 process.destroyForcibly();

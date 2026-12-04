@@ -202,6 +202,8 @@ const exchanges = new Map<string, readonly [request: string, response: string]>(
     [Protocol.COMMERCE_ORDER_CREATE, ["commerceOrderCreateRequest", "commerceOrderCreated"]],
     [Protocol.COMMERCE_SANDBOX_CONFIRM, ["commerceSandboxConfirmRequest", "commerceSandboxConfirmed"]],
     [Protocol.COMMERCE_ORDER_SYNC, ["commerceOrderSyncRequest", "commerceOrdersSynced"]],
+    [Protocol.COMMERCE_FIRST_RECHARGE_STATUS, ["empty", "firstRechargeState"]],
+    [Protocol.COMMERCE_FIRST_RECHARGE_CLAIM, ["firstRechargeClaimRequest", "firstRechargeClaimReceipt"]],
     [Protocol.SESSION_AUTHENTICATE, ["authenticate", "accepted"]],
     [Protocol.SESSION_HEARTBEAT, ["empty", "heartbeat"]],
 ]);
@@ -212,6 +214,7 @@ const events = new Map<string, string>([
     [Protocol.STATE_CHANGED, "snapshot"],
     [Protocol.REWARD_GRANTED, "rewardNotice"],
     [Protocol.COMMERCE_ORDER_FULFILLED, "commerceOrderFulfilled"],
+    [Protocol.COMMERCE_FIRST_RECHARGE_CHANGED, "empty"],
     [Protocol.SESSION_KICKED, "kicked"],
     [Protocol.GUILD_UPDATED, "empty"],
     [Protocol.MAIL_CHANGED, "empty"],

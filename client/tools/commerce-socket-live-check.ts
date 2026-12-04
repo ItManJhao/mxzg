@@ -9,6 +9,7 @@ import { Protocol } from "../assets/scripts/game/protocol/Protocol";
 interface TestSnapshot {
     revision: number;
     role: { id: string; serverId: string; diamonds: number; level: number };
+    inventory: { itemId: number; quantity: number }[];
     vip?: { level: number };
 }
 interface Catalog {
@@ -28,6 +29,32 @@ interface Receipt {
 interface Orders { orders: Order[]; receipts: Receipt[]; totalRecharge: number; nextCursor?: string }
 type Intent = { productId: string; catalogVersion: string; requestId: string };
 type Result = { order: Order; receipt?: Receipt };
+interface FirstRechargeStatus {
+    roleId: string;
+    serverId: string;
+    unlocked: boolean;
+    completed: boolean;
+    totalRecharge: number;
+    tiers: { tierId: number; qualifiedOn: string; days: { day: number; status: string }[] }[];
+}
+interface RewardNotice {
+    receiptId: string;
+    roleId: string;
+    requestId: string;
+    assetRevision: number;
+    mode: string;
+    items: { itemId: number; credited: number }[];
+}
+interface FirstRechargeReceipt {
+    requestId: string;
+    receiptId: string;
+    roleId: string;
+    serverId: string;
+    tierId: number;
+    claimedDays: number[];
+    assetRevision: number;
+    rewardNotice: RewardNotice;
+}
 
 class Peer {
     private readonly wire: WebSocket;
@@ -35,6 +62,8 @@ class Peer {
     private readonly pending = new Map<string, (frame: GameFrame) => void>();
     private connectionId: string | undefined;
     readonly receipts: Receipt[] = [];
+    readonly rewardNotices: RewardNotice[] = [];
+    firstRechargeChanges = 0;
     state!: TestSnapshot;
 
     constructor(private readonly endpoint: string) {
@@ -56,8 +85,13 @@ class Peer {
                 this.pending.get(frame.id)?.(frame);
             } else if (frame.name === Protocol.STATE_CHANGED) {
                 this.state = frame.body as TestSnapshot;
-            } else if (frame.name === "commerce.order.fulfilled") {
+            } else if (frame.name === Protocol.COMMERCE_ORDER_FULFILLED) {
                 this.receipts.push(frame.body as Receipt);
+            } else if (frame.name === Protocol.COMMERCE_FIRST_RECHARGE_CHANGED) {
+                assert.deepEqual(frame.body, {});
+                this.firstRechargeChanges++;
+            } else if (frame.name === Protocol.REWARD_GRANTED) {
+                this.rewardNotices.push(frame.body as RewardNotice);
             }
         });
     }
@@ -76,8 +110,8 @@ class Peer {
         assert.equal(this.state.role.serverId, serverId);
     }
 
-    /** 注册请求关联与超时，再写入真实生成协议字节。 */
-    async request<T>(name: string, body: object = {}): Promise<T> {
+    /** 写入真实生成协议字节并核对成功或确定性拒绝。 */
+    async request<T>(name: string, body: object = {}, expectedError?: string): Promise<T> {
         await this.opened;
         const id = randomUUID();
         let timeout: ReturnType<typeof setTimeout> | undefined;
@@ -90,7 +124,13 @@ class Peer {
                 }));
             });
             assert.equal(frame.name, name);
-            assert.equal(frame.ok, true, frame.error?.code);
+            if (expectedError) {
+                assert.equal(frame.ok, false, `Expected ${expectedError}`);
+                assert.equal(frame.error?.code, expectedError);
+                assert.equal(frame.body, null);
+            } else {
+                assert.equal(frame.ok, true, frame.error?.code);
+            }
             return frame.body as T;
         } finally {
             clearTimeout(timeout);
@@ -103,14 +143,14 @@ class Peer {
     }
 }
 
-async function waitForCommit(peer: Peer, receipt: Receipt): Promise<void> {
+async function waitForCommit(committed: () => boolean): Promise<void> {
     for (let retry = 0; retry < 200; retry++) {
-        if (peer.state.revision === receipt.assetRevision && peer.receipts.some(x => x.receiptId === receipt.receiptId)) {
+        if (committed()) {
             return;
         }
         await new Promise(resolve => setTimeout(resolve, 15));
     }
-    assert.fail("Missing committed snapshot or commerce event");
+    assert.fail("Missing committed commerce snapshot or event");
 }
 
 interface Checkpoint { intent: Intent; receipt: Receipt; diamonds: number }
@@ -154,7 +194,8 @@ async function newOrders(peer: Peer): Promise<Checkpoint> {
         assert.equal(receipt.rechargeCredit, product.rechargeCredit);
         assert.equal(receipt.totalRecharge, total);
         assert.equal(receipt.assetRevision, before.revision + 1);
-        await waitForCommit(peer, receipt);
+        await waitForCommit(() => peer.state.revision === receipt.assetRevision
+            && peer.receipts.some(x => x.receiptId === receipt.receiptId));
         assert.equal(peer.state.role.diamonds, before.role.diamonds + product.baseDiamonds + bonus);
         assert.deepEqual(peer.state.vip, vip);
         assert.deepEqual(await confirm(order, "SUCCESS"), response);
@@ -206,12 +247,110 @@ async function replay(peer: Peer, checkpoint: Checkpoint): Promise<void> {
     console.log(JSON.stringify({ stage: "persisted-replay", receiptStable: true, walletStable: true, revisionStable: true }));
 }
 
+/** 用独立角色走一次 ¥6 支付、提交后通知和首充 Day 1 实发。 */
+async function firstRecharge(peer: Peer): Promise<FirstRechargeReceipt> {
+    const status = () => peer.request<FirstRechargeStatus>(Protocol.COMMERCE_FIRST_RECHARGE_STATUS);
+    const claim = Protocol.COMMERCE_FIRST_RECHARGE_CLAIM;
+    const { id: roleId, serverId, level } = peer.state.role;
+    const locked = await status();
+    assert.equal(level, 1);
+    assert.equal(locked.totalRecharge, 0, "First recharge requires a fresh test role");
+    assert.equal(locked.roleId, roleId);
+    assert.equal(locked.serverId, serverId);
+    assert.equal(locked.unlocked, true);
+    assert.equal(locked.completed, false);
+    assert.equal(locked.tiers[0].days[0].status, "LOCKED");
+    const requestId = randomUUID();
+    await peer.request(claim, {}, "FIRST_RECHARGE_INVALID_REQUEST");
+    await peer.request(claim, { tierId: 4294967297, requestId }, "FIRST_RECHARGE_INVALID_REQUEST");
+    await peer.request(claim, { tierId: 1, requestId }, "FIRST_RECHARGE_NOT_QUALIFIED");
+
+    const catalog = await peer.request<Catalog>(Protocol.COMMERCE_CATALOG);
+    assert(catalog.sandboxEnabled);
+    const product = catalog.products.find(row => row.productId === "recharge_gem_1");
+    assert(product?.firstBonusAvailable);
+    assert.equal(product.priceMinor, 600);
+    const beforePayment = peer.state;
+    const order = await peer.request<Created>(Protocol.COMMERCE_ORDER_CREATE, {
+        productId: product.productId, catalogVersion: catalog.catalogVersion, requestId: randomUUID(),
+    });
+    const paid = await peer.request<Result>(Protocol.COMMERCE_SANDBOX_CONFIRM, {
+        orderId: order.order.orderId, sandboxToken: order.sandboxToken, outcome: "SUCCESS",
+    });
+    assert.equal(paid.order.status, "FULFILLED");
+    assert.equal(paid.receipt?.assetRevision, beforePayment.revision + 1);
+    await waitForCommit(() => peer.state.revision === beforePayment.revision + 1 && peer.firstRechargeChanges === 1);
+    const qualified = await status();
+    assert.equal(qualified.totalRecharge, 600);
+    assert.match(qualified.tiers[0].qualifiedOn, /^\d{4}-\d{2}-\d{2}$/);
+    assert.equal(qualified.tiers[0].days[0].status, "CLAIMABLE");
+    assert.equal(qualified.tiers[1].days[0].status, "LOCKED");
+
+    const beforeClaim = peer.state;
+    const receipt = await peer.request<FirstRechargeReceipt>(claim, { tierId: 1, requestId });
+    assert.equal(receipt.roleId, roleId);
+    assert.equal(receipt.serverId, serverId);
+    assert.equal(receipt.tierId, 1);
+    assert.equal(receipt.requestId, requestId);
+    assert.deepEqual(receipt.claimedDays, [1]);
+    assert.equal(receipt.assetRevision, beforeClaim.revision + 1);
+    assert.equal(receipt.rewardNotice.mode, "POPUP");
+    assert.equal(receipt.rewardNotice.requestId, requestId);
+    assert.equal(receipt.rewardNotice.receiptId, receipt.receiptId);
+    assert.equal(receipt.rewardNotice.assetRevision, receipt.assetRevision);
+    assert.deepEqual(receipt.rewardNotice.items, [{ itemId: 20205021, credited: 50 }, { itemId: 900202, credited: 1 }]);
+    const notice = () => peer.rewardNotices.filter(item => item.receiptId === receipt.receiptId);
+    await waitForCommit(() => peer.state.revision === receipt.assetRevision && peer.firstRechargeChanges === 2 && notice().length === 1);
+    assert.deepEqual(notice(), [receipt.rewardNotice]);
+    for (const { itemId, credited } of receipt.rewardNotice.items) {
+        assert.equal(inventoryQuantity(peer.state, itemId) - inventoryQuantity(beforeClaim, itemId), credited);
+    }
+    assert.deepEqual(peer.state.vip, beforePayment.vip);
+    assert.deepEqual(await peer.request<FirstRechargeReceipt>(claim, { tierId: 1, requestId }), receipt);
+    await peer.request(claim, { tierId: 2, requestId }, "FIRST_RECHARGE_REQUEST_CONFLICT");
+    await peer.request(claim, { tierId: 1, requestId: randomUUID() }, "FIRST_RECHARGE_NOTHING_CLAIMABLE");
+    assert.equal((await status()).tiers[0].days[0].status, "CLAIMED");
+    assert.equal(peer.state.revision, receipt.assetRevision);
+    assert.equal(peer.firstRechargeChanges, 2);
+    assert.equal(notice().length, 1);
+    console.log(JSON.stringify({ stage: "first-recharge-claim", role: roleId, receiptId: receipt.receiptId,
+        totalRecharge: qualified.totalRecharge, claimedDays: receipt.claimedDays, items: receipt.rewardNotice.items,
+        assetRevision: receipt.assetRevision, changed: peer.firstRechargeChanges, rewardPushes: notice().length }));
+    return receipt;
+}
+
+/** 核对已领取道具使用快照中的真实库存，缺少道具按零件计。 */
+function inventoryQuantity(snapshot: TestSnapshot, itemId: number): number {
+    return snapshot.inventory.find(item => item.itemId === itemId)?.quantity ?? 0;
+}
+
+/** 重新登录后重放持久回执，核对背包和资产版本没有第二次更新。 */
+async function replayFirstRecharge(peer: Peer, receipt: FirstRechargeReceipt, committed: TestSnapshot): Promise<void> {
+    const before = peer.state;
+    assert.equal(before.role.id, receipt.roleId);
+    assert(before.revision >= receipt.assetRevision);
+    for (const { itemId } of receipt.rewardNotice.items) {
+        assert.equal(inventoryQuantity(before, itemId), inventoryQuantity(committed, itemId));
+    }
+    assert.deepEqual(await peer.request<FirstRechargeReceipt>(Protocol.COMMERCE_FIRST_RECHARGE_CLAIM,
+        { tierId: receipt.tierId, requestId: receipt.requestId }), receipt);
+    const status = await peer.request<FirstRechargeStatus>(Protocol.COMMERCE_FIRST_RECHARGE_STATUS);
+    assert.equal(status.tiers[0].days[0].status, "CLAIMED");
+    assert.equal(peer.state.revision, before.revision);
+    assert.deepEqual(peer.state.inventory, before.inventory);
+    assert.equal(peer.firstRechargeChanges, 0);
+    assert.equal(peer.rewardNotices.filter(notice => notice.receiptId === receipt.receiptId).length, 0);
+    console.log(JSON.stringify({ stage: "first-recharge-persisted-replay", receiptId: receipt.receiptId,
+        assetRevision: receipt.assetRevision, reconnectRevision: before.revision, inventoryStable: true }));
+}
+
 async function run(): Promise<void> {
     const [mode, arg, runId] = process.argv.slice(2);
     let endpoint = "wss://192.168.0.33:18083/api/v1/game/socket";
     let account = "commerce_verify_01";
     let server = "dev-hao";
-    if (mode === "isolated") {
+    const first = mode === "first-recharge-isolated" || mode === "first-recharge-dev";
+    if (mode === "isolated" || mode === "first-recharge-isolated") {
         assert(/^[1-9][0-9]{3,4}$/.test(arg) && Number(arg) > 20000 && Number(arg) < 65536);
         assert(runId && /^[a-f0-9-]{36}$/.test(runId));
         const host = "http://127.0.0.1:" + arg;
@@ -219,15 +358,32 @@ async function run(): Promise<void> {
         assert(response.ok);
         assert.deepEqual(await response.json(), { kind: "mxzg-owned-socket-it", run: runId });
         endpoint = host.replace("http:", "ws:") + "/api/v1/game/socket";
-        account = "commerce_it_" + randomUUID().slice(0, 8);
+        account = (first ? "first_recharge_it_" : "commerce_it_") + randomUUID().slice(0, 8);
         server = "local-1";
+    } else if (mode === "first-recharge-dev") {
+        assert.equal(arg, undefined);
+        account = "first_recharge_verify_01";
     } else {
-        assert(mode === "dev-write" || mode === "dev-replay", "Use isolated, dev-write or dev-replay");
+        assert(mode === "dev-write" || mode === "dev-replay",
+            "Use isolated, dev-write, dev-replay, first-recharge-isolated or first-recharge-dev");
     }
     const checkpointPath = "client/temp/commerce-live/checkpoint.json";
     const peer = new Peer(endpoint);
     try {
         await peer.login(account, server);
+        if (first) {
+            const receipt = await firstRecharge(peer);
+            const committed = peer.state;
+            peer.close();
+            const reconnect = new Peer(endpoint);
+            try {
+                await reconnect.login(account, server);
+                await replayFirstRecharge(reconnect, receipt, committed);
+            } finally {
+                reconnect.close();
+            }
+            return;
+        }
         if (mode === "dev-replay") {
             await replay(peer, JSON.parse(readFileSync(checkpointPath, "utf8")) as Checkpoint);
             return;

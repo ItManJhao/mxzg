@@ -81,7 +81,8 @@ public final class GameProtocolCodec {
         "friendSearchResult", "friendChangeResult", "chatHistoryRequest", "chatSendRequest", "chatReadRequest",
         "chatHistory", "chatSendResult", "chatOverview",
         "commerceCatalog", "commerceOrderCreateRequest", "commerceOrderCreated", "commerceSandboxConfirmRequest",
-        "commerceSandboxConfirmed", "commerceOrderSyncRequest", "commerceOrdersSynced", "commerceOrderFulfilled");
+        "commerceSandboxConfirmed", "commerceOrderSyncRequest", "commerceOrdersSynced", "commerceOrderFulfilled",
+        "firstRechargeState", "firstRechargeClaimRequest", "firstRechargeClaimReceipt");
     /** 工具类不持有实例状态。 */
     private GameProtocolCodec() {}
 
@@ -132,6 +133,9 @@ public final class GameProtocolCodec {
                 case "commerce.order.create" -> "commerceOrderCreateRequest";
                 case "commerce.sandbox.confirm" -> "commerceSandboxConfirmRequest";
                 case "commerce.order.sync" -> "commerceOrderSyncRequest";
+                case "commerce.firstRecharge.status" -> "empty";
+                case "commerce.firstRecharge.claim" -> "firstRechargeClaimRequest";
+                case "commerce.firstRecharge.changed" -> throw new IllegalArgumentException("Invalid direction");
                 case "gm.grant" -> "gmGrant";
                 case "gm.mail.template" -> "gmTemplateMailRequest";
                 case "gm.level.set" -> "gmSetRoleLevel";
@@ -243,6 +247,7 @@ public final class GameProtocolCodec {
         if (kind.equals("event") && name.equals("session.kicked")) return "kicked";
         if (kind.equals("event") && name.equals("reward.granted")) return "rewardNotice";
         if (kind.equals("event") && name.equals("commerce.order.fulfilled")) return "commerceOrderFulfilled";
+        if (kind.equals("event") && name.equals("commerce.firstRecharge.changed")) return "empty";
         if (kind.equals("event") && name.equals("guild.updated")) return "empty";
         if (kind.equals("event") && name.equals("quest.changed")) return "questChanged";
         if (kind.equals("event")
@@ -253,6 +258,8 @@ public final class GameProtocolCodec {
             case "commerce.order.create" -> "commerceOrderCreated";
             case "commerce.sandbox.confirm" -> "commerceSandboxConfirmed";
             case "commerce.order.sync" -> "commerceOrdersSynced";
+            case "commerce.firstRecharge.status" -> "firstRechargeState";
+            case "commerce.firstRecharge.claim" -> "firstRechargeClaimReceipt";
             case "chapter.idle.claim" -> "chapterIdleClaimReceipt";
             case "chapter.idle.claim.status" -> "chapterIdleClaimStatus";
             case "chapter.quick-battle.info" -> "chapterQuickBattleState";

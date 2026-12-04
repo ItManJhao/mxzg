@@ -1044,6 +1044,51 @@ function checkCommerceWire(): void {
     console.log("PASS commerce wire contracts, safe integers, and receipt ownership");
 }
 
+/** 核对首充状态、持久领奖回执、归属守卫与提交后通知。 */
+function checkFirstRechargeWire(): void {
+    const id = "ed38e48a-bb70-4a35-b079-4133430efe97";
+    const roleId = "first-recharge-protocol-role";
+    const serverId = "local-1";
+    const requestId = "bdd4ee3f-95b4-477c-9db6-9e72215e9d88";
+    const receiptId = "b664cc5a-a05d-4943-a371-803e44cf4731";
+    const request = { version: 1, kind: "request", id } as const;
+    const response = { version: 1, kind: "response", id, ok: true } as const;
+    const status = { ...request, name: Protocol.COMMERCE_FIRST_RECHARGE_STATUS, body: {} };
+    const claim = { ...request, name: Protocol.COMMERCE_FIRST_RECHARGE_CLAIM, body: { tierId: 1, requestId } };
+    const rewards = [{ itemId: 20205021, quantity: 50 }, { itemId: 900202, quantity: 1 }];
+    const firstTier = { tierId: 1, requiredRecharge: 600, qualified: true, qualifiedOn: "2026-12-04",
+        hasClaimable: true, days: [{ day: 1, status: "CLAIMABLE", rewards },
+            { day: 2, status: "LOCKED", rewards: [{ itemId: 1001008, quantity: 1 }] }] };
+    const snapshot = { roleId, serverId, unlocked: true, completed: false, totalRecharge: Number.MAX_SAFE_INTEGER,
+        nextUnlockAtMs: Date.UTC(2026, 11, 4, 16), tiers: [firstTier] };
+    const rewardNotice = { schemaVersion: 1, receiptId, roleId, assetRevision: 7, mode: "POPUP", requestId,
+        items: rewards.map(({ itemId, quantity }) => ({ itemId, credited: quantity })), heroes: [] };
+    const receipt = { requestId, receiptId, roleId, serverId, tierId: 1, claimedDays: [1], assetRevision: 7, rewardNotice };
+    const statusReply = { ...response, name: status.name, body: snapshot };
+    const claimReply = { ...response, name: claim.name, body: receipt };
+    const changed = { version: 1, kind: "event", name: Protocol.COMMERCE_FIRST_RECHARGE_CHANGED, body: {} } as const;
+
+    for (const frame of [status, claim, { ...claim, body: {} }, statusReply, claimReply, changed]) {
+        roundTrip(frame);
+    }
+    roundTrip({ ...statusReply, body: { ...snapshot, nextUnlockAtMs: 0, totalRecharge: 0, tiers: [{ ...firstTier,
+        qualified: false, qualifiedOn: "", hasClaimable: false,
+        days: firstTier.days.map(day => ({ ...day, status: "LOCKED" })) }] } });
+    roundTrip({ ...statusReply, body: { ...snapshot, completed: true, nextUnlockAtMs: 0, tiers: [{ ...firstTier,
+        hasClaimable: false, days: firstTier.days.map(day => ({ ...day, status: "CLAIMED" })) }] } });
+    roundTrip({ ...response, name: claim.name, ok: false, body: null,
+        error: { code: "FIRST_RECHARGE_REQUEST_CONFLICT", message: "请求已使用", retryable: false } });
+    checkResponseIdentity(statusReply, roleId, [{ ...snapshot, roleId: "other-role" }]);
+    checkResponseIdentity(claimReply, roleId, [{ ...receipt, roleId: "other-role" },
+        { ...receipt, rewardNotice: { ...rewardNotice, roleId: "other-role" } },
+        { ...receipt, rewardNotice: { ...rewardNotice, assetRevision: 8 } }]);
+    assert.equal(MainSocketOptionsUtils.validatePush(changed, roleId), true);
+    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...status, name: changed.name }));
+    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...changed, name: claim.name }));
+
+    console.log("PASS first recharge wire contracts, receipt ownership and change push");
+}
+
 /** 复验酒馆四个消息的二进制载荷与领奖归属。 */
 function checkTavernDispatchWire(): void {
     const id = "d2775714-1086-4271-aa41-2178d5b2e14e";
@@ -1761,4 +1806,5 @@ checkGuildDungeonGuardReplays();
 checkWorldBossWire();
 checkDreamlandFormationPowerWire();
 checkCommerceWire();
+checkFirstRechargeWire();
 main();

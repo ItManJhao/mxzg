@@ -148,6 +148,11 @@ public class RewardGrantService {
         }
     }
 
+    /** 启动时校验组合奖励的类型和批量上限，不读取角色或依赖本次发放时间。 */
+    public void requireSupportedPlan(List<Reward> rewards) {
+        prepare(rewards, null);
+    }
+
     /**
      * 发放可信最终计划并返回事务内真实结果；重复调用会再次发放，外层必须先查业务回执。
      * 计划在发放前完成类型、数量及期限预检，装备获得进度和奖励由外层整体提交。
@@ -261,7 +266,9 @@ public class RewardGrantService {
                 if (timedQuantity > MAX_TIMED_GRANT_QUANTITY) {
                     throw new IllegalArgumentException("期限实例单次技术批量超限：" + entry.getKey());
                 }
-                timed.expiration(context.nowSeconds(), timedRules.require(entry.getKey()).validDays());
+                if (context != null) {
+                    timed.expiration(context.nowSeconds(), timedRules.require(entry.getKey()).validDays());
+                }
             }
             result.add(new Reward(entry.getKey(), entry.getValue()));
         }

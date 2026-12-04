@@ -8,6 +8,7 @@ import com.funsgamex.mxzg.commerce.PaymentVerifier.ExpectedOrder;
 import com.funsgamex.mxzg.commerce.PaymentVerifier.PaymentOutcome;
 import com.funsgamex.mxzg.commerce.PaymentVerifier.PaymentProof;
 import com.funsgamex.mxzg.commerce.PaymentVerifier.VerifiedPayment;
+import com.funsgamex.mxzg.commerce.firstrecharge.FirstRechargeService;
 import com.funsgamex.mxzg.network.GameSocketContext;
 import com.funsgamex.mxzg.role.RoleRepository;
 import java.nio.charset.StandardCharsets;
@@ -65,6 +66,7 @@ class CommerceOrdersTest {
     @Autowired private PlatformTransactionManager transactions;
     @Autowired private ApplicationEventPublisher events;
     @Autowired private CommerceCatalog catalog;
+    @Autowired private FirstRechargeService firstRecharge;
 
     private record Player(String serverId, String roleId) {}
     private record Assets(long diamonds, long totalRecharge, int goddessVip, long revision) {}
@@ -389,7 +391,8 @@ class CommerceOrdersTest {
 
     /** 新建同库交易入口，验证恢复可使用已保存订单，不依赖上一实例的内存。 */
     private CommerceOrders newOrders(CommerceCatalog priceTable) {
-        return new CommerceOrders(priceTable, new CommerceOrderRepository(jdbc), roles, transactions, events);
+        return new CommerceOrders(priceTable, new CommerceOrderRepository(jdbc), roles, transactions, events,
+                firstRecharge);
     }
 
     private OrderData create(Player player, String product) {
