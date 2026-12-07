@@ -116,6 +116,9 @@ export class CityChromeView extends BaseView<CityChromeOpenArgs> {
     /** 活动入口；按钮及显隐由预制体保存，点击交给宿主，不假造活动状态。 */
     @property([Node])
     activityButtons: Node[] = [];
+    /** 由超值首充权威状态控制显隐的独立入口。 */
+    @property(Node)
+    firstRechargeButton: Node | null = null;
     /** 角色满足开放条件时显示的主城世界首领入口。 */
     @property(Node)
     worldBossButton: Node | null = null;
@@ -289,6 +292,13 @@ export class CityChromeView extends BaseView<CityChromeOpenArgs> {
         }
     }
 
+    /** 首充回包就绪后显示入口，领完或会话重置时隐藏。 */
+    public setFirstRechargeVisible(visible: boolean): void {
+        if (this.firstRechargeButton) {
+            this.firstRechargeButton.active = visible;
+        }
+    }
+
     /** 校验必须由预制体提供的节点及数组；缺失时由宿主报告开页失败。 */
     private validateBindings(): void {
         const required: Array<[Node | null, string]> = [
@@ -362,6 +372,13 @@ export class CityChromeView extends BaseView<CityChromeOpenArgs> {
     private bindShortcuts(actions: CityChromeOpenArgs["actions"]): void {
         for (const [index, node] of this.activityButtons.entries()) {
             this.bindEntryClick(this.requireNode(node, `activityButtons[${index}]`), actions.openActivity);
+        }
+        if (actions.openFirstRecharge) {
+            const button = this.requireNode(this.firstRechargeButton, "ActivityFirstRecharge");
+            const anchor = this.requireNode(button.getChildByName("RedDotAnchor"), "ActivityFirstRecharge/RedDotAnchor");
+            this.bindEntryClick(button, actions.openFirstRecharge);
+            const dot = RedDotBinding.atAnchor(anchor, GameRedDotKey.FIRST_RECHARGE);
+            this.ownListener(() => dot.dispose());
         }
         if (actions.openWorldBoss) {
             const button = this.requireNode(this.worldBossButton, "ActivityWorldBoss");

@@ -22,6 +22,8 @@ export class GameRedDotKey {
     public static readonly QUEST = "quest";
     /** 主城快捷入口至少有一个仍可点赞的榜首。 */
     public static readonly RANKING = "ranking";
+    /** 超值首充入口至少有一组已解锁奖励可领。 */
+    public static readonly FIRST_RECHARGE = "firstRecharge";
     /** 收到未读邮件或尚未领取的附件。 */
     public static readonly MAIL = "mail";
     /** 收到好友申请或可领取的友情礼物。 */

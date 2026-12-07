@@ -18,6 +18,8 @@ import { HeroPieceComposeUtils } from "../../features/bag/utils/HeroPieceCompose
 import { MainChapterModel } from "../../features/battle/MainChapterModel";
 import { MainChapterRedDotUtils } from "../../features/battle/utils/MainChapterRedDotUtils";
 import { GameRedDotKey } from "../../features/common/utils/GameRedDotKey";
+import { FirstRechargeModel } from "../../features/commerce/FirstRechargeModel";
+import { CommerceEvent } from "../../features/commerce/utils/CommerceEvent";
 import { DailyDungeonController } from "../../features/dungeon/DailyDungeonController";
 import { DailyDungeonModel } from "../../features/dungeon/DailyDungeonModel";
 import { FirstSummonUtils } from "../../features/hero/utils/FirstSummonUtils";
@@ -54,6 +56,8 @@ export class ApplicationRedDots {
     private readonly unbindRanking: () => void;
     /** 祈福状态变化后重算许愿所建筑提示。 */
     private readonly unbindBlessing: () => void;
+    /** 首充状态独立于资产整包，应用退出时解除订阅。 */
+    private readonly unbindFirstRecharge: () => void;
     /** 好友通知和收件箱通知各有独立的解绑。 */
     private readonly unbindSocial: readonly (() => void)[];
 
@@ -66,6 +70,7 @@ export class ApplicationRedDots {
         this.unbindQuest = GlobalEvent.instance.on(QuestEvent.Updated, this, this.refreshQuest);
         this.unbindRanking = GlobalEvent.instance.on(RankingEvent.Updated, this, this.refreshRanking);
         this.unbindBlessing = GlobalEvent.instance.on(BlessingPoolEvent.Updated, this, this.refreshBlessing);
+        this.unbindFirstRecharge = GlobalEvent.instance.on(CommerceEvent.FirstRechargeUpdated, this, this.refreshFirstRecharge);
         this.unbindSocial = [
             GlobalEvent.instance.on(FriendEvent.Updated, this, this.refreshSocial),
             GlobalEvent.instance.on(MailEvent.Updated, this, this.refreshSocial),
@@ -79,6 +84,7 @@ export class ApplicationRedDots {
             return;
         }
         this.ready = ready;
+        this.refreshFirstRecharge();
         if (ready) {
             this.refreshSnapshot();
             this.refreshChapter();
@@ -171,8 +177,16 @@ export class ApplicationRedDots {
         this.unbindQuest();
         this.unbindRanking();
         this.unbindBlessing();
+        this.unbindFirstRecharge();
         this.unbindSocial.forEach(stop => stop());
         this.resetSession();
+    }
+
+    /** 仅当前角色入口可见且至少一档有奖励可领时点亮首充红点。 */
+    private refreshFirstRecharge(): void {
+        const model = FirstRechargeModel.instance;
+        GlobalRedDot.instance.set(GameRedDotKey.FIRST_RECHARGE,
+            this.ready && model.entryVisible && model.snapshot?.tiers.some(tier => tier.hasClaimable) === true);
     }
 
     /** 主线独立回包更新奖励红点，也支持登录快照的同批通知。 */

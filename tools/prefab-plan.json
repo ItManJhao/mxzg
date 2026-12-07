@@ -83,9 +83,10 @@
       "phases": [
         "当前已实现"
       ],
-      "reason": "充值商城、商品网格格子与开发沙盒确认",
+      "reason": "超值首充、充值商城、商品网格格子与开发沙盒确认",
       "names": [
         "CommerceSandboxView",
+        "FirstRechargeView",
         "RechargeProductCell",
         "RechargeShopView"
       ]

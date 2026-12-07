@@ -15,7 +15,8 @@ import { RoleNameView } from "../../features/account/ui/RoleNameView";
 import { WelcomeGiftView } from "../../features/account/ui/WelcomeGiftView";
 import type { RoleController } from "../../features/account/RoleController";
 import "../../features/bag/ui/BagView";
-import "../../features/bag/ui/BagInfoView";
+import { BagInfoView } from "../../features/bag/ui/BagInfoView";
+import { BagItemCatalog } from "../../features/bag/utils/BagItemCatalog";
 import "../../features/hero/ui/FormationView";
 import "../../features/hero/ui/FirstSummonView";
 import "../../features/hero/ui/HeroInfoView";
@@ -24,6 +25,8 @@ import "../../features/hero/ui/HeroSkillView";
 import "../../features/market/ui/MarketView";
 import "../../features/blackmarket/ui/BlackMarketView";
 import { RechargeShopView } from "../../features/commerce/ui/RechargeShopView";
+import { FirstRechargeModel } from "../../features/commerce/FirstRechargeModel";
+import { FirstRechargeView } from "../../features/commerce/ui/FirstRechargeView";
 import "../../features/altar/ui/AltarView";
 import "../../features/blessingpool/ui/BlessingPoolView";
 import "../../features/tavern/ui/TavernDispatchView";
@@ -100,6 +103,12 @@ export class ApplicationPages {
         const {model, controller, servers} = context.account;
         const {entry} = context;
         const ui = GlobalUI.instance;
+        const authorized = () => context.inHome() && !model.snapshot.busy && !!model.snapshot.role;
+        const openRechargeShop = () => {
+            if (authorized() && (model.snapshot.role?.level ?? 0) >= 1) {
+                void ui.open(RechargeShopView, { account: model }).catch(() => {});
+            }
+        };
         this.navigation = new MainNavigation(ui, context.pageHost, {
             parent: id => HomeFeatureNavigation.tabForPage(id) ? this.home?.featureHost ?? null : null,
             changed: id => this.home?.showFeature(HomeFeatureNavigation.tabForPage(id) ?? "city", id === "hero-info"),
@@ -107,7 +116,7 @@ export class ApplicationPages {
         this.features = new HomeFeatureNavigation(ui, {
             account: model,
             current: () => this.navigation.current,
-            authorized: () => context.inHome() && !model.snapshot.busy && !!model.snapshot.role,
+            authorized,
             notice: text => this.showNotice(text),
             resumeMusic: () => this.home?.resumeVisibleMusic(),
         });
@@ -152,8 +161,23 @@ export class ApplicationPages {
                         tabs: HomeFeatureNavigation.tabs,
                         open: id => {
                             if (id === "recharge-shop") {
-                                if (context.inHome() && !model.snapshot.busy && (model.snapshot.role?.level ?? 0) >= 1) {
-                                    void ui.open(RechargeShopView, { account: model }).catch(() => {});
+                                openRechargeShop();
+                                return true;
+                            }
+                            if (id === "first-recharge") {
+                                if (authorized() && FirstRechargeModel.instance.entryVisible) {
+                                    void ui.open(FirstRechargeView, {
+                                        openRechargeShop,
+                                        openItemInfo: (owner, itemId, quantity) => {
+                                            void ui.openChild(owner, BagInfoView, {
+                                                source: "description",
+                                                face: {
+                                                    ...BagItemCatalog.face(itemId, quantity),
+                                                    typeLine: GlobalI18n.instance.t("reward.quantity", quantity),
+                                                },
+                                            }).catch(() => {});
+                                        },
+                                    }).catch(() => {});
                                 }
                                 return true;
                             }

@@ -59,6 +59,7 @@ const suites = [
   ["dreamland-support", "ts", "client/tools/dreamland-support-check.ts"],
   ["game-protocol", "ts", "client/tools/game-protocol-check.ts"],
   ["commerce", "ts", "client/tools/commerce-check.ts"],
+  ["first-recharge", "ts", "client/tools/first-recharge-check.ts"],
   ["black-market-controller", "ts", "client/tools/black-market-controller-check.ts"],
   ["altar", "ts", "client/tools/altar-check.ts"],
   ["goddess-ui", "ts", "client/tools/goddess-ui-check.ts"],

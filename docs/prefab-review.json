@@ -3413,6 +3413,73 @@
     "sha256": "411414605a1c091c2ad7caf1490a33713b9f32b84ef174427ebf58973d3612ea"
   },
   {
+    "path": "client/assets/bundles/module/commerce/prefabs/FirstRechargeView.prefab",
+    "classes": [
+      "FirstRechargeView"
+    ],
+    "root": {
+      "position": {
+        "__type__": "cc.Vec3",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "__type__": "cc.Vec3",
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "size": {
+        "__type__": "cc.Size",
+        "width": 640,
+        "height": 800
+      },
+      "anchor": {
+        "__type__": "cc.Vec2",
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "components": {
+      "Widget": 0,
+      "Layout": 3,
+      "Mask": 0,
+      "ScrollView": 0,
+      "Animation": 0,
+      "PrefabInstance": 0
+    },
+    "specialAnchors": [
+      {
+        "node": "RewardCells",
+        "anchor": [
+          0.5,
+          1
+        ]
+      },
+      {
+        "node": "RewardCells",
+        "anchor": [
+          0.5,
+          1
+        ]
+      },
+      {
+        "node": "RewardCells",
+        "anchor": [
+          0.5,
+          1
+        ]
+      }
+    ],
+    "scrolls": [],
+    "warnings": [],
+    "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
+    "reviewStatus": "结构检查通过但视觉待验收",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "42d076840bb2a80c7a691cb42eb2cbf37a0ef5cf83a575bf3187b0a1dddbe1c5"
+  },
+  {
     "path": "client/assets/bundles/module/commerce/prefabs/RechargeProductCell.prefab",
     "classes": [
       "RechargeProductCell"
@@ -9242,7 +9309,7 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "结构检查通过但视觉待验收",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "09c5052e33b592a31bc2254154dd28b16751726b98975d218ae59faa5712ebb6"
+    "sha256": "f2162e22b32bb1f98a84332a8f0df216c99bbdc9ca0ef41563626e46e4423f1b"
   },
   {
     "path": "client/assets/bundles/module/home/prefabs/CityHubView.prefab",

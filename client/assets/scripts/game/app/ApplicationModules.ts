@@ -28,6 +28,7 @@ import { GuildWarController } from "../../features/guild/GuildWarController";
 import { FriendController } from "../../features/friend/FriendController";
 import { ChatController } from "../../features/chat/ChatController";
 import { CommerceController } from "../../features/commerce/CommerceController";
+import { FirstRechargeController } from "../../features/commerce/FirstRechargeController";
 import { MailController } from "../../features/mail/MailController";
 import { FormationController } from "../../features/hero/FormationController";
 import { HeroRosterController } from "../../features/hero/HeroRosterController";
@@ -123,7 +124,11 @@ export class ApplicationModules {
             frame => this.acceptGuildUpdate(frame),
             frame => ProtocolRouter.instance.dispatch(QuestController.instance, frame),
             frame => this.acceptSocialChange(frame),
-            frame => ProtocolRouter.instance.dispatch(CommerceController.instance, frame),
+            frame => {
+                const receiver = frame.name === Protocol.COMMERCE_FIRST_RECHARGE_CHANGED
+                    ? FirstRechargeController.instance : CommerceController.instance;
+                ProtocolRouter.instance.dispatch(receiver, frame);
+            },
         );
     }
 
@@ -189,6 +194,7 @@ export class ApplicationModules {
             return;
         }
         if (authenticated || frame.name === Protocol.SESSION_LOGIN) {
+            FirstRechargeController.instance.sync();
             this.commerceSyncPending = true;
             this.syncCommerce();
         }

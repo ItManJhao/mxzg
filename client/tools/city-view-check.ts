@@ -357,6 +357,17 @@ function checkChromePrefab(): void {
   const activity = comp.activityButtons;
   if (!Array.isArray(activity)) throw new Error("activity buttons missing");
   assert(activity.length >= 12 && activity.every(ref => componentOf(nodeAt(data, ref), "cc.Button")), "日服活动入口分组使用现有图与按钮");
+  one("firstRechargeButton", "ActivityFirstRecharge");
+  const firstRecharge = nodeAt(data, comp.firstRechargeButton as { __id__: number });
+  const rightRail = childOf(childOf(topDock, "ActGroup"), "RightActivityRail");
+  assert(rightRail._active && childOf(rightRail, "ActivityFirstRecharge") === firstRecharge,
+    "首充使用默认展开的主城右轨入口");
+  const firstRechargeButton = componentOf(firstRecharge, "cc.Button") as (PrefabObj & { clickEvents: unknown[] }) | undefined;
+  assert(!firstRecharge._active && firstRechargeButton?.clickEvents.length === 0
+    && !activity.some(ref => nodeAt(data, ref) === firstRecharge), "首充等待状态同步，只绑定一次独立点击");
+  const firstRechargeAnchor = childOf(firstRecharge, "RedDotAnchor");
+  assert(firstRechargeAnchor._components?.length === 1 && transformOf(firstRechargeAnchor)?._contentSize?.width === 22,
+    "首充公共红点使用独立的预制体锚点");
   assert(parentName(data, comp.actGroup as { __id__: number }) === "TopDock"
     && parentName(data, comp.utilityRow as { __id__: number }) === "BottomDock", "主城活动和快捷行分别跟随各自屏幕边缘");
   one("btnChat", "BtnChat");

@@ -27,6 +27,8 @@ import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
 import { GlobalConfig } from "../../../game/config/GlobalConfig";
 import { BagModel } from "../../bag/BagModel";
 import { BagEvent } from "../../bag/utils/BagEvent";
+import { FirstRechargeModel } from "../../commerce/FirstRechargeModel";
+import { CommerceEvent } from "../../commerce/utils/CommerceEvent";
 import { GuildModel } from "../../guild/GuildModel";
 import { GuildWarController } from "../../guild/GuildWarController";
 import { GuildWarModel } from "../../guild/GuildWarModel";
@@ -114,7 +116,7 @@ export class HomeView extends BaseView implements IHomeView {
         this.syncGuildWarShortcut();
     }
 
-    /** 打开主城，订阅英雄经验和公会活动状态，按秒刷新入口倒计时。 */
+    /** 打开主城，订阅资源和活动状态，按秒刷新公会活动倒计时。 */
     onOpen(): void {
         if (this.city) {
             return;
@@ -128,6 +130,7 @@ export class HomeView extends BaseView implements IHomeView {
         this.ownListener(GlobalEvent.instance.on(GuildEvent.WorldBossSchedule, this, this.refreshWorldBossShortcut));
         this.ownListener(GlobalEvent.instance.on(GuildEvent.Updated, this, this.syncGuildWarShortcut));
         this.ownListener(GlobalEvent.instance.on(GuildEvent.WarUpdated, this, this.refreshGuildWarShortcut));
+        this.onEvent(CommerceEvent.FirstRechargeUpdated, this.refreshFirstRechargeShortcut);
         const activityTicker = setInterval(() => {
             this.refreshWorldBossShortcut();
             if (this.currentFeature === "city" && this.guildActivities.size === 0) {
@@ -168,6 +171,7 @@ export class HomeView extends BaseView implements IHomeView {
                 onTab: id => this.actions?.openFeature(id),
                 actions: {
                     openActivity: () => this.actions?.openFeature("activity"),
+                    openFirstRecharge: () => this.actions?.openFeature("first-recharge"),
                     openWorldBoss: () => this.actions?.openFeature("act_clan_boss"),
                     openGuildWar: () => this.actions?.openFeature("act_clan_gvg"),
                     openMore: () => this.actions?.openFeature("more"),
@@ -178,6 +182,7 @@ export class HomeView extends BaseView implements IHomeView {
                     openChat: () => this.actions?.openFeature("chat"),
                 },
             });
+            this.refreshFirstRechargeShortcut();
             this.refreshCityVisibility();
             const avatar = this.chrome.avatar;
             if (!avatar) throw new Error("顶栏头像入口未绑定");
@@ -208,6 +213,11 @@ export class HomeView extends BaseView implements IHomeView {
                 this.failOpen(error instanceof Error ? error : new Error(String(error)));
             }
         }
+    }
+
+    /** 首充入口读取当前角色状态，跨页返回仍沿用已完成的显隐结果。 */
+    private refreshFirstRechargeShortcut(): void {
+        this.chrome?.setFirstRechargeVisible(FirstRechargeModel.instance.entryVisible);
     }
 
     /** 读取旧版主城原曲，异步返回时仅给仍打开且存活的页面创建音源。 */

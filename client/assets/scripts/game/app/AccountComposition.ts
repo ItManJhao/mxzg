@@ -140,7 +140,7 @@ export class AccountComposition {
         acceptGuildUpdate: ((frame: GameFrame) => void) | null = null,
         acceptQuestChange: ((frame: GameFrame) => void) | null = null,
         acceptSocialChange: ((frame: GameFrame) => void) | null = null,
-        acceptCommerceFulfillment: ((frame: GameFrame) => void) | null = null,
+        acceptCommerceChange: ((frame: GameFrame) => void) | null = null,
     ): () => void {
         const {model, socket, controller} = account;
         let disconnected = false;
@@ -153,7 +153,8 @@ export class AccountComposition {
                     acceptReward(frame);
                     break;
                 case Protocol.COMMERCE_ORDER_FULFILLED:
-                    acceptCommerceFulfillment?.(frame);
+                case Protocol.COMMERCE_FIRST_RECHARGE_CHANGED:
+                    acceptCommerceChange?.(frame);
                     break;
                 case Protocol.GUILD_UPDATED:
                     acceptGuildUpdate?.(frame);

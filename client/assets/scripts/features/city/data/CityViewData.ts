@@ -18,6 +18,8 @@ export interface CityChromeOpenArgs {
     /** 把活动、邮件、排行等意图交给主城宿主，不在顶栏开业务窗口。 */
     readonly actions: {
         readonly openActivity: () => void;
+        /** 打开独立的超值首充窗口。 */
+        readonly openFirstRecharge?: () => void;
         /** 转交主城世界首领活动入口。 */
         readonly openWorldBoss?: () => void;
         /** 转交活动日打开公会战的意图。 */

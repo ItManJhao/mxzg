@@ -17440,9 +17440,12 @@
     "_children": [
       {
         "__id__": 1213
+      },
+      {
+        "__id__": 1277
       }
     ],
-    "_active": true,
+    "_active": false,
     "_components": [
       {
         "__id__": 684
@@ -24814,9 +24817,6 @@
         "__id__": 675
       },
       {
-        "__id__": 683
-      },
-      {
         "__id__": 691
       },
       {
@@ -24889,6 +24889,9 @@
     "_id": "",
     "btnDailyTask": {
       "__id__": 589
+    },
+    "firstRechargeButton": {
+      "__id__": 683
     },
     "worldBossButton": {
       "__id__": 991
@@ -29994,5 +29997,93 @@
   {
     "__type__": "cc.CompPrefabInfo",
     "fileId": "8c2803567edb4edfb8b3b1145c0f142d"
+  },
+  {
+    "__type__": "cc.Node",
+    "_name": "RedDotAnchor",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "_parent": {
+      "__id__": 683
+    },
+    "_children": [],
+    "_active": true,
+    "_components": [
+      {
+        "__id__": 1278
+      }
+    ],
+    "_prefab": {
+      "__id__": 1280
+    },
+    "_lpos": {
+      "__type__": "cc.Vec3",
+      "x": 25,
+      "y": 26,
+      "z": 0
+    },
+    "_lrot": {
+      "__type__": "cc.Quat",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "w": 1
+    },
+    "_lscale": {
+      "__type__": "cc.Vec3",
+      "x": 1,
+      "y": 1,
+      "z": 1
+    },
+    "_mobility": 0,
+    "_layer": 33554432,
+    "_euler": {
+      "__type__": "cc.Vec3",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "_id": ""
+  },
+  {
+    "__type__": "cc.UITransform",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 1277
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 1279
+    },
+    "_contentSize": {
+      "__type__": "cc.Size",
+      "width": 22,
+      "height": 22
+    },
+    "_anchorPoint": {
+      "__type__": "cc.Vec2",
+      "x": 0.5,
+      "y": 0.5
+    },
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "1ee47ce0-2a5f-46c5-aa10-527993380484"
+  },
+  {
+    "__type__": "cc.PrefabInfo",
+    "root": {
+      "__id__": 1
+    },
+    "asset": {
+      "__id__": 0
+    },
+    "fileId": "e8423943-2cd9-497d-aa07-510eac9d3673",
+    "instance": null,
+    "targetOverrides": null,
+    "nestedPrefabInstanceRoots": null
   }
 ]
