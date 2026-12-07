@@ -13,6 +13,7 @@ import com.funsgamex.mxzg.chat.ChatService;
 import com.funsgamex.mxzg.commerce.CommerceOrders;
 import com.funsgamex.mxzg.commerce.PaymentVerifier;
 import com.funsgamex.mxzg.commerce.firstrecharge.FirstRechargeService;
+import com.funsgamex.mxzg.commerce.monthcard.MonthCardService;
 import com.funsgamex.mxzg.dungeon.DailyDungeonService;
 import com.funsgamex.mxzg.dungeon.DailyDungeonType;
 import com.funsgamex.mxzg.guild.GuildService;
@@ -42,6 +43,7 @@ import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.core.env.MapPropertySource;
 import org.springframework.core.env.StandardEnvironment;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -328,7 +330,7 @@ class MySqlIT {
         assertEquals(code, assertThrows(ResponseStatusException.class, action::run).getStatusCode().value());
     }
 
-    /** 从 V3 存量结构升级至 V101，真实 MySQL 列类型、索引和约束须可查询。 */
+    /** 从 V3 存量结构升级至 V102，真实 MySQL 列类型、索引和约束须可查询。 */
     @Test @Order(1) void emptySchemaMigratesWithRealMysqlTypesAndConstraints() {
         assertEquals(500,number("SELECT gold FROM game_role WHERE login_account='it_v3_migration'"));
         assertEquals(2,number("SELECT hero_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
@@ -339,8 +341,8 @@ class MySqlIT {
         assertEquals(0,number("SELECT role_experience FROM game_role WHERE login_account='it_v3_migration'"));
         assertEquals(0,number("SELECT evolve_type FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(0,number("SELECT evolve_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
-        assertEquals("101", appliedMigrations().getLast());
-        System.out.println("[MYSQL-IT] V3 synthetic role/hero/inventory retained after V101; stage=0, evolution=0/0");
+        assertEquals("102", appliedMigrations().getLast());
+        System.out.println("[MYSQL-IT] V3 synthetic role/hero/inventory retained after V102; stage=0, evolution=0/0");
         assertEquals("bigint", jdbc.queryForObject("SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_inventory' AND COLUMN_NAME='quantity'", String.class));
         assertEquals("timestamp", jdbc.queryForObject("SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_session' AND COLUMN_NAME='expires_at'", String.class));
         assertEquals(1, number("SELECT COUNT(DISTINCT INDEX_NAME) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_role' AND INDEX_NAME='uq_role_account_server' AND NON_UNIQUE=0"));
@@ -1129,6 +1131,95 @@ class MySqlIT {
     }
 
     private record FirstRechargeClaimAttempt(FirstRechargeService.Receipt receipt, String rejection) {}
+
+    /** 在自有 MySQL 8.4 上确认 V102 物理约束和两个不同请求争抢同卡同日奖励。 */
+    @Test @Order(32)
+    void monthCardMigrationConstraintsAndConcurrentClaim() throws Exception {
+        assertEquals("102", appliedMigrations().getLast());
+        assertEquals(1, number("SELECT COUNT(*) FROM flyway_schema_history WHERE version='102' AND success=1"));
+        String role = player().id();
+        String server = "local-1";
+        var commerce = app.getBean(CommerceOrders.class);
+        var monthCard = app.getBean(MonthCardService.class);
+        var clock = app.getBean(GameClock.class);
+        clock.setEpochSeconds(Instant.parse("2030-05-20T08:00:00Z").getEpochSecond());
+        try {
+            String version = commerce.catalog(server, role, false).catalogVersion();
+            var order = commerce.createOrder(server, role, "recharge_gem_5", version, UUID.randomUUID().toString(), false);
+            var fulfilled = commerce.applyVerifiedPayment(server, role, order.orderId(),
+                    (expected, proof) -> new PaymentVerifier.VerifiedPayment(expected.orderId(), expected.channelScope(),
+                            expected.channelSku(), expected.currency(), expected.priceMinor(), PaymentVerifier.PaymentOutcome.PAID,
+                            ((CommerceProof) proof).reference()), new CommerceProof(UUID.randomUUID().toString()));
+            assertEquals(CommerceOrders.OrderStatus.FULFILLED, fulfilled.status());
+            assertEquals(List.of(1, 2), jdbc.queryForList("""
+                    SELECT card_type FROM commerce_month_card_cycle
+                    WHERE server_id=? AND role_id=? AND activated_order_id=? AND starts_on='2030-05-20'
+                      AND ends_on_exclusive='2030-06-19' ORDER BY card_type
+                    """, Integer.class, server, role, order.orderId()));
+            assertThrows(DuplicateKeyException.class, () -> jdbc.update("""
+                    INSERT INTO commerce_month_card_cycle
+                        (server_id,role_id,card_type,cycle_no,threshold_credit,cycle_credit,starts_on,ends_on_exclusive,
+                         duration_days,daily_diamonds,activated_order_id,created_at,updated_at)
+                    SELECT server_id,role_id,card_type,2,threshold_credit,cycle_credit,starts_on,ends_on_exclusive,
+                           duration_days,daily_diamonds,activated_order_id,created_at,updated_at
+                    FROM commerce_month_card_cycle WHERE server_id=? AND role_id=? AND card_type=1 AND cycle_no=1
+                    """, server, role));
+            var invalidClaimedDays = assertThrows(org.springframework.jdbc.UncategorizedSQLException.class, () -> jdbc.update("""
+                    UPDATE commerce_month_card_cycle SET claimed_days=-1 WHERE server_id=? AND role_id=? AND card_type=1
+                    """, server, role));
+            assertEquals(3819, invalidClaimedDays.getSQLException().getErrorCode());
+            assertTrue(invalidClaimedDays.getSQLException().getMessage().contains("ck_month_card_claimed_days"));
+
+            long versionBefore = number("SELECT state_revision FROM game_role WHERE id=?", role);
+            long diamondsBefore = number("SELECT diamonds FROM game_role WHERE id=?", role);
+            String firstRequest = UUID.randomUUID().toString();
+            String secondRequest = UUID.randomUUID().toString();
+            List<MonthCardClaimAttempt> outcomes = overlap("month-card same-day", List.of(
+                    () -> attemptMonthCard(monthCard, server, role, firstRequest),
+                    () -> attemptMonthCard(monthCard, server, role, secondRequest)));
+            var receipts = outcomes.stream().map(MonthCardClaimAttempt::receipt).filter(Objects::nonNull).toList();
+            assertEquals(1, receipts.size());
+            assertEquals(List.of("MONTH_CARD_NOTHING_CLAIMABLE"), outcomes.stream()
+                    .map(MonthCardClaimAttempt::rejection).filter(Objects::nonNull).toList());
+            var receipt = receipts.getFirst();
+            assertTrue(Set.of(firstRequest, secondRequest).contains(receipt.requestId()));
+            assertEquals(1, receipt.claimedDaysDelta());
+            assertEquals(versionBefore + 1, receipt.assetVersion());
+            assertEquals(versionBefore + 1, number("SELECT state_revision FROM game_role WHERE id=?", role));
+            assertEquals(diamondsBefore + 120, number("SELECT diamonds FROM game_role WHERE id=?", role));
+            assertEquals(1, number("""
+                    SELECT claimed_days FROM commerce_month_card_cycle WHERE server_id=? AND role_id=? AND card_type=1 AND cycle_no=1
+                    """, server, role));
+            assertEquals(1, number("SELECT COUNT(*) FROM commerce_month_card_claim_receipt WHERE role_id=?", role));
+            assertEquals(receipt, monthCard.claim(server, role, 1, receipt.requestId()));
+
+            // 绕过服务层写入不同请求与回执 ID，证明数据库会拒绝同周期、同日的第二次领取。
+            assertThrows(DuplicateKeyException.class, () -> jdbc.update("""
+                    INSERT INTO commerce_month_card_claim_receipt
+                        (server_id,role_id,request_id,request_digest,card_type,cycle_no,claim_on,claimed_days_delta,
+                         diamonds_granted,receipt_id,asset_version,rewards_json,created_at)
+                    SELECT server_id,role_id,?,request_digest,card_type,cycle_no,claim_on,claimed_days_delta,
+                           diamonds_granted,?,asset_version,rewards_json,created_at
+                    FROM commerce_month_card_claim_receipt WHERE receipt_id=?
+                    """, UUID.randomUUID().toString().getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                    UUID.randomUUID().toString(), receipt.receiptId()));
+            System.out.println("[MYSQL-IT] month-card migration=102 cards=2 claim-receipts=1 diamonds=+120 revision=+1");
+        } finally {
+            clock.reset();
+        }
+    }
+
+    private record MonthCardClaimAttempt(MonthCardService.Receipt receipt, String rejection) {}
+
+    /** 捕获争抢中的预期业务拒绝，数据库异常继续传播并使测试失败。 */
+    private static MonthCardClaimAttempt attemptMonthCard(MonthCardService monthCard, String server,
+            String role, String request) {
+        try {
+            return new MonthCardClaimAttempt(monthCard.claim(server, role, 1, request), null);
+        } catch (ResponseStatusException error) {
+            return new MonthCardClaimAttempt(null, error.getReason());
+        }
+    }
 
     /** 读取实际已执行版本顺序，重启前后对比迁移历史。 */
     private List<String> appliedMigrations() {

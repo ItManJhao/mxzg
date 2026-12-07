@@ -9,6 +9,7 @@ import com.funsgamex.mxzg.commerce.PaymentVerifier.PaymentOutcome;
 import com.funsgamex.mxzg.commerce.PaymentVerifier.PaymentProof;
 import com.funsgamex.mxzg.commerce.PaymentVerifier.VerifiedPayment;
 import com.funsgamex.mxzg.commerce.firstrecharge.FirstRechargeService;
+import com.funsgamex.mxzg.commerce.monthcard.MonthCardService;
 import com.funsgamex.mxzg.network.GameSocketContext;
 import com.funsgamex.mxzg.role.RoleRepository;
 import java.nio.charset.StandardCharsets;
@@ -46,6 +47,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
 
 @SpringBootTest(properties = {
     "spring.datasource.url=jdbc:h2:mem:commerce_orders;MODE=MySQL;DATABASE_TO_LOWER=TRUE;LOCK_TIMEOUT=4000",
@@ -392,7 +394,7 @@ class CommerceOrdersTest {
     /** 新建同库交易入口，验证恢复可使用已保存订单，不依赖上一实例的内存。 */
     private CommerceOrders newOrders(CommerceCatalog priceTable) {
         return new CommerceOrders(priceTable, new CommerceOrderRepository(jdbc), roles, transactions, events,
-                firstRecharge);
+                firstRecharge, mock(MonthCardService.class));
     }
 
     private OrderData create(Player player, String product) {

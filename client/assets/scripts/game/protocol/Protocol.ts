@@ -389,6 +389,12 @@ export class Protocol {
     public static readonly COMMERCE_FIRST_RECHARGE_CLAIM = "commerce.firstRecharge.claim";
     /** 达标或领奖事务提交后通知重新查询首充。 */
     public static readonly COMMERCE_FIRST_RECHARGE_CHANGED = "commerce.firstRecharge.changed";
+    /** 查询当前角色的双月卡进度和可领天数。 */
+    public static readonly COMMERCE_MONTH_CARD_STATUS = "commerce.monthCard.status";
+    /** 领取指定月卡在当前周期内已生效的未领天数。 */
+    public static readonly COMMERCE_MONTH_CARD_CLAIM = "commerce.monthCard.claim";
+    /** 充值进度或领奖状态提交后通知重新查询月卡。 */
+    public static readonly COMMERCE_MONTH_CARD_CHANGED = "commerce.monthCard.changed";
     /** 事务提交后同步角色与背包。 */
     public static readonly STATE_CHANGED = SessionProtocol.STATE_CHANGED;
     /** 原发奖事务提交后的通用反馈；不作为角色或背包资产增量。 */
@@ -444,7 +450,7 @@ export type ReadProtocol = typeof Protocol.SESSION_HEARTBEAT | typeof Protocol.G
     | typeof Protocol.QUEST_LIST | typeof Protocol.RANKING_OVERVIEW | typeof Protocol.RANKING_LIST
     | typeof Protocol.MAIL_LIST | typeof Protocol.FRIEND_STATE | typeof Protocol.FRIEND_SEARCH
     | typeof Protocol.CHAT_HISTORY | typeof Protocol.CHAT_OVERVIEW | typeof Protocol.COMMERCE_CATALOG
-    | typeof Protocol.COMMERCE_FIRST_RECHARGE_STATUS;
+    | typeof Protocol.COMMERCE_FIRST_RECHARGE_STATUS | typeof Protocol.COMMERCE_MONTH_CARD_STATUS;
 /** 具有角色归属回执的操作；查询与原命令经同一条认证连接。 */
 export type RoleOperationProtocol = typeof Protocol.HERO_SUMMON | typeof Protocol.HERO_NORMAL_SUMMON
     | typeof Protocol.HERO_FIRST_SUMMON | typeof Protocol.HERO_FIRST_SUMMON_STATUS
@@ -483,7 +489,7 @@ export type RoleOperationProtocol = typeof Protocol.HERO_SUMMON | typeof Protoco
     | typeof Protocol.ARENA_CHEST_CLAIM | typeof Protocol.ARENA_LIKE | typeof Protocol.ARENA_DEFENSE_SAVE
     | typeof Protocol.ARENA_SHOP_BUY | typeof Protocol.CHAT_SEND | typeof Protocol.CHAT_READ
     | typeof Protocol.COMMERCE_ORDER_CREATE | typeof Protocol.COMMERCE_SANDBOX_CONFIRM | typeof Protocol.COMMERCE_ORDER_SYNC
-    | typeof Protocol.COMMERCE_FIRST_RECHARGE_CLAIM;
+    | typeof Protocol.COMMERCE_FIRST_RECHARGE_CLAIM | typeof Protocol.COMMERCE_MONTH_CARD_CLAIM;
 
 /** 现行主线请求，包括历史回执和只读战报。 */
 export type ChapterProtocol = Extract<ProtocolName, `chapter.${string}`>;
@@ -1728,6 +1734,9 @@ export const ProtocolDefinitions: readonly ProtocolDefinition[] = Object.freeze(
     { name: Protocol.COMMERCE_FIRST_RECHARGE_STATUS, module: "充值", description: "查询超值首充状态" },
     { name: Protocol.COMMERCE_FIRST_RECHARGE_CLAIM, module: "充值", description: "批量领取同档已解锁日奖励" },
     { name: Protocol.COMMERCE_FIRST_RECHARGE_CHANGED, module: "充值", description: "提交后的超值首充变更" },
+    { name: Protocol.COMMERCE_MONTH_CARD_STATUS, module: "充值", description: "查询双月卡进度与可领奖励" },
+    { name: Protocol.COMMERCE_MONTH_CARD_CLAIM, module: "充值", description: "领取指定月卡累计未领奖励" },
+    { name: Protocol.COMMERCE_MONTH_CARD_CHANGED, module: "充值", description: "提交后的月卡变更" },
     { name: Protocol.STATE_CHANGED, module: "资产", description: "提交后的角色与背包同步" },
     { name: Protocol.REWARD_GRANTED, module: "奖励", description: "已提交奖励的通用反馈" },
     { name: Protocol.SESSION_HEARTBEAT, module: "会话", description: "连接心跳" },

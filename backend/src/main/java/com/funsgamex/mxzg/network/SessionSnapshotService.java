@@ -15,6 +15,7 @@ import com.funsgamex.mxzg.tavern.TavernPointService;
 import com.funsgamex.mxzg.time.GameClock;
 import com.funsgamex.mxzg.vip.VipService;
 import java.util.List;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.*;
 
@@ -83,6 +84,7 @@ public class SessionSnapshotService implements GameSocketPresence {
     private final GuildService guilds;
     /** 当前 VIP 档位、真实任务进度及领取记录的唯一读取入口。 */
     private final VipService vip;
+    private final ApplicationEventPublisher events;
 
     /** 注入各领域入口和游戏时钟，名册与角色派生战力同事务交付。 */
     public SessionSnapshotService(SessionService sessions, RoleRepository roles, InventoryService inventory,
@@ -92,7 +94,8 @@ public class SessionSnapshotService implements GameSocketPresence {
             com.funsgamex.mxzg.campaign.MainChapterIdleService idle, SpiritInventoryService spirits,
             TavernPointService tavernPoints, com.funsgamex.mxzg.campaign.MainChapterRules chapterRules,
             HeroSummonService heroSummons, HeroGodEquipmentService godEquipment, HeroArtifactService artifacts, GameClock clock,
-            RoleProfileService roleProfiles, GuildService guilds, VipService vip, HeroMainPowerService powers) {
+            RoleProfileService roleProfiles, GuildService guilds, VipService vip, HeroMainPowerService powers,
+            ApplicationEventPublisher events) {
         this.idle = idle;
         this.chapters = chapters;
         this.sessions = sessions;
@@ -113,6 +116,7 @@ public class SessionSnapshotService implements GameSocketPresence {
         this.roleProfiles = roleProfiles;
         this.guilds = guilds;
         this.vip = vip;
+        this.events = events;
     }
 
     /** 锁内再次校验，撤销同角色其他令牌；并发接管中已失效的令牌不能复活。 */
@@ -123,6 +127,12 @@ public class SessionSnapshotService implements GameSocketPresence {
         roles.lock(role);
         sessions.revokeOthers(role, token);
         return role;
+    }
+
+    /** 鉴权接管和首包事务都已结束，此时可以安排独立的角色恢复工作。 */
+    @Override
+    public void authenticated(String roleId, String serverId) {
+        events.publishEvent(new GameSocketPresence.Authenticated(roleId, serverId));
     }
 
     /** 同一角色锁内组装角色、名册及图鉴进度，用实际主队补齐公开战力，不改变资产版本。 */

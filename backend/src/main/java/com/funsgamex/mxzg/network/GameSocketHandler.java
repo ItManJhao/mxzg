@@ -138,6 +138,7 @@ public class GameSocketHandler extends BinaryWebSocketHandler implements SubProt
         if (connection == null) return;
         if (!awaitLock(connection.lock)) { close(connection, CloseStatus.POLICY_VIOLATION); return; }
         JsonNode request = null;
+        boolean authenticated = false;
         try {
             long now = System.nanoTime();
             if (message.getPayloadLength() > FRAME_LIMIT
@@ -158,7 +159,10 @@ public class GameSocketHandler extends BinaryWebSocketHandler implements SubProt
                         fields(request.path("body"), Set.of());
                         respond(connection, request, Map.of("items", servers.published()));
                     }
-                    case "session.login", "session.authenticate" -> authenticate(connection,request);
+                    case "session.login", "session.authenticate" -> {
+                        authenticate(connection, request);
+                        authenticated = connection.ready;
+                    }
                     default -> throw rejected("UNAUTHENTICATED");
                 }
             } else {
@@ -182,6 +186,9 @@ public class GameSocketHandler extends BinaryWebSocketHandler implements SubProt
             // 未知结果由客户端恢复同步。
             fail(connection, request, "INTERNAL_ERROR"); close(connection, CloseStatus.SERVER_ERROR);
         } finally { connection.lock.unlock(); }
+        if (authenticated) {
+            presence.authenticated(connection.role, connection.serverId);
+        }
     }
 
     /** 仅记录已登记的协议名及根因的类名和栈帧，避免异常消息带出请求数据。 */

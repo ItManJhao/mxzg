@@ -55,6 +55,23 @@ interface FirstRechargeReceipt {
     assetRevision: number;
     rewardNotice: RewardNotice;
 }
+interface MonthCardStatus {
+    roleId: string;
+    serverId: string;
+    open: boolean;
+    cards: { cardType: number; cycleCredit: number; active: boolean; startsOn: string; endsOnExclusive: string;
+        claimedDays: number; claimableDays: number; todayClaimed: boolean }[];
+}
+interface MonthCardReceipt {
+    requestId: string;
+    receiptId: string;
+    roleId: string;
+    serverId: string;
+    cardType: number;
+    claimedDaysDelta: number;
+    assetVersion: number;
+    rewards: RewardNotice;
+}
 
 class Peer {
     private readonly wire: WebSocket;
@@ -64,6 +81,7 @@ class Peer {
     readonly receipts: Receipt[] = [];
     readonly rewardNotices: RewardNotice[] = [];
     firstRechargeChanges = 0;
+    monthCardChanges = 0;
     state!: TestSnapshot;
 
     constructor(private readonly endpoint: string) {
@@ -90,6 +108,9 @@ class Peer {
             } else if (frame.name === Protocol.COMMERCE_FIRST_RECHARGE_CHANGED) {
                 assert.deepEqual(frame.body, {});
                 this.firstRechargeChanges++;
+            } else if (frame.name === Protocol.COMMERCE_MONTH_CARD_CHANGED) {
+                assert.deepEqual(frame.body, {});
+                this.monthCardChanges++;
             } else if (frame.name === Protocol.REWARD_GRANTED) {
                 this.rewardNotices.push(frame.body as RewardNotice);
             }
@@ -344,13 +365,92 @@ async function replayFirstRecharge(peer: Peer, receipt: FirstRechargeReceipt, co
         assetRevision: receipt.assetRevision, reconnectRevision: before.revision, inventoryStable: true }));
 }
 
+/** 在隔离服走支付、双月卡进度和 Day 1 发奖，最后重新登录校验持久回执。 */
+async function monthCard(peer: Peer, account: string, endpoint: string, server: string): Promise<void> {
+    const status = () => peer.request<MonthCardStatus>(Protocol.COMMERCE_MONTH_CARD_STATUS);
+    const claim = Protocol.COMMERCE_MONTH_CARD_CLAIM;
+    const requestId = randomUUID();
+    const intent = { cardType: 1, requestId };
+    const { id: roleId, serverId, level } = peer.state.role;
+    const initial = await status();
+    assert.equal(level, 1);
+    assert.equal(initial.open, true);
+    assert.equal(initial.roleId, roleId);
+    assert.equal(initial.serverId, serverId);
+    assert.deepEqual(initial.cards.map(card => [card.cardType, card.active, card.cycleCredit]), [[1, false, 0], [2, false, 0]]);
+    await peer.request(claim, { cardType: 4_294_967_297, requestId }, "MONTH_CARD_INVALID_REQUEST");
+    await peer.request(claim, intent, "MONTH_CARD_NOT_ACTIVE");
+
+    const catalog = await peer.request<Catalog>(Protocol.COMMERCE_CATALOG);
+    const product = catalog.products.find(row => row.priceMinor === 3000);
+    assert(catalog.sandboxEnabled && product?.firstBonusAvailable);
+    const order = await peer.request<Created>(Protocol.COMMERCE_ORDER_CREATE, {
+        productId: product.productId, catalogVersion: catalog.catalogVersion, requestId: randomUUID(),
+    });
+    const pay = { orderId: order.order.orderId, sandboxToken: order.sandboxToken, outcome: "SUCCESS" };
+    const payment = await peer.request<Result>(Protocol.COMMERCE_SANDBOX_CONFIRM, pay);
+    assert.equal(payment.order.status, "FULFILLED");
+    assert(payment.receipt);
+    await waitForCommit(() => peer.state.revision === payment.receipt!.assetRevision && peer.monthCardChanges === 1);
+    assert.deepEqual(await peer.request<Result>(Protocol.COMMERCE_SANDBOX_CONFIRM, pay), payment);
+    const [glory, supreme] = (await status()).cards;
+    assert.equal(glory.active, true);
+    assert.match(glory.startsOn, /^\d{4}-\d{2}-\d{2}$/);
+    assert.equal(Date.parse(glory.endsOnExclusive) - Date.parse(glory.startsOn), 30 * 86400000);
+    assert.equal(glory.claimableDays, 1);
+    assert.equal(supreme.active, false);
+    assert.equal(supreme.cycleCredit, 3000);
+
+    const before = peer.state;
+    const receipt = await peer.request<MonthCardReceipt>(claim, intent);
+    assert.equal(receipt.roleId, roleId);
+    assert.equal(receipt.serverId, serverId);
+    assert.equal(receipt.cardType, 1);
+    assert.equal(receipt.requestId, requestId);
+    assert.equal(receipt.claimedDaysDelta, 1);
+    assert.equal(receipt.assetVersion, before.revision + 1);
+    assert.equal(receipt.rewards.roleId, roleId);
+    assert.equal(receipt.rewards.requestId, requestId);
+    assert.equal(receipt.rewards.receiptId, receipt.receiptId);
+    assert.equal(receipt.rewards.assetRevision, receipt.assetVersion);
+    assert.deepEqual(receipt.rewards.items, [{ itemId: 900002, credited: 120 }]);
+    await waitForCommit(() => peer.state.revision === receipt.assetVersion && peer.monthCardChanges === 2);
+    const diamonds = peer.state.role.diamonds;
+    assert.equal(diamonds, before.role.diamonds + 120);
+    assert.deepEqual(await peer.request<MonthCardReceipt>(claim, intent), receipt);
+    await peer.request(claim, { cardType: 1, requestId: randomUUID() }, "MONTH_CARD_NOTHING_CLAIMABLE");
+    await peer.request(claim, { cardType: 2, requestId }, "MONTH_CARD_REQUEST_CONFLICT");
+    const claimed = (await status()).cards[0];
+    assert.equal(claimed.claimedDays, 1);
+    assert.equal(claimed.claimableDays, 0);
+    assert.equal(claimed.todayClaimed, true);
+    assert.equal(peer.state.revision, receipt.assetVersion);
+    assert.equal(peer.monthCardChanges, 2);
+
+    peer.close();
+    const reconnect = new Peer(endpoint);
+    try {
+        await reconnect.login(account, server);
+        assert.equal(reconnect.state.role.id, roleId);
+        const revision = reconnect.state.revision;
+        assert.deepEqual(await reconnect.request<MonthCardReceipt>(claim, intent), receipt);
+        assert.equal(reconnect.state.role.diamonds, diamonds);
+        assert.equal(reconnect.state.revision, revision);
+        assert.equal(reconnect.monthCardChanges, 0);
+        console.log("PASS month-card-persisted-replay: TS claim, payment and claim notifications, diamonds, asset version");
+    } finally {
+        reconnect.close();
+    }
+}
+
 async function run(): Promise<void> {
     const [mode, arg, runId] = process.argv.slice(2);
     let endpoint = "wss://192.168.0.33:18083/api/v1/game/socket";
     let account = "commerce_verify_01";
     let server = "dev-hao";
     const first = mode === "first-recharge-isolated" || mode === "first-recharge-dev";
-    if (mode === "isolated" || mode === "first-recharge-isolated") {
+    const month = mode === "month-card-isolated";
+    if (mode === "isolated" || mode === "first-recharge-isolated" || month) {
         assert(/^[1-9][0-9]{3,4}$/.test(arg) && Number(arg) > 20000 && Number(arg) < 65536);
         assert(runId && /^[a-f0-9-]{36}$/.test(runId));
         const host = "http://127.0.0.1:" + arg;
@@ -358,19 +458,24 @@ async function run(): Promise<void> {
         assert(response.ok);
         assert.deepEqual(await response.json(), { kind: "mxzg-owned-socket-it", run: runId });
         endpoint = host.replace("http:", "ws:") + "/api/v1/game/socket";
-        account = (first ? "first_recharge_it_" : "commerce_it_") + randomUUID().slice(0, 8);
+        const accountPrefix = month ? "month_card_it_" : first ? "first_recharge_it_" : "commerce_it_";
+        account = accountPrefix + randomUUID().slice(0, 8);
         server = "local-1";
     } else if (mode === "first-recharge-dev") {
         assert.equal(arg, undefined);
         account = "first_recharge_verify_01";
     } else {
         assert(mode === "dev-write" || mode === "dev-replay",
-            "Use isolated, dev-write, dev-replay, first-recharge-isolated or first-recharge-dev");
+            "Use isolated, dev-write, dev-replay, first-recharge-isolated, first-recharge-dev or month-card-isolated");
     }
     const checkpointPath = "client/temp/commerce-live/checkpoint.json";
     const peer = new Peer(endpoint);
     try {
         await peer.login(account, server);
+        if (month) {
+            await monthCard(peer, account, endpoint, server);
+            return;
+        }
         if (first) {
             const receipt = await firstRecharge(peer);
             const committed = peer.state;

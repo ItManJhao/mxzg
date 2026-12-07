@@ -1089,6 +1089,45 @@ function checkFirstRechargeWire(): void {
     console.log("PASS first recharge wire contracts, receipt ownership and change push");
 }
 
+/** 核对双月卡状态、实际到账回执、角色归属和空通知方向。 */
+function checkMonthCardWire(): void {
+    const id = "ed38e48a-bb70-4a35-b079-4133430efe97";
+    const roleId = "month-card-protocol-role";
+    const serverId = "local-1";
+    const requestId = "bdd4ee3f-95b4-477c-9db6-9e72215e9d88";
+    const receiptId = "b664cc5a-a05d-4943-a371-803e44cf4731";
+    const request = { version: 1, kind: "request", id } as const;
+    const response = { version: 1, kind: "response", id, ok: true } as const;
+    const status = { ...request, name: Protocol.COMMERCE_MONTH_CARD_STATUS, body: {} };
+    const claim = { ...request, name: Protocol.COMMERCE_MONTH_CARD_CLAIM, body: { cardType: 1, requestId } };
+    const card = { cardType: 1, thresholdCredit: 3000, cycleCredit: 3000, active: true,
+        startsOn: "2026-12-07", endsOnExclusive: "2027-01-06", durationDays: 30, dailyDiamonds: 120,
+        claimedDays: 1, claimableDays: 2, todayClaimed: false, pendingSettlementDays: 4 };
+    const snapshot = { serverId, roleId, open: true, cards: [card, { ...card, cardType: 2, active: false,
+        startsOn: "", endsOnExclusive: "", thresholdCredit: 9800, dailyDiamonds: 380, claimedDays: 0,
+        claimableDays: 0, pendingSettlementDays: 0 }], nextResetAtEpochMillis: Date.UTC(2026, 11, 9, 16) };
+    const assetVersion = 7;
+    const rewards = { schemaVersion: 1, receiptId, roleId, assetRevision: assetVersion, mode: "POPUP", requestId,
+        items: [{ itemId: 900002, credited: 240 }], heroes: [] };
+    const receipt = { requestId, receiptId, serverId, roleId, cardType: 1, claimedDaysDelta: 2, rewards, assetVersion };
+    const statusReply = { ...response, name: status.name, body: snapshot };
+    const claimReply = { ...response, name: claim.name, body: receipt };
+    const changed = { version: 1, kind: "event", name: Protocol.COMMERCE_MONTH_CARD_CHANGED, body: {} } as const;
+
+    for (const frame of [status, claim, { ...claim, body: {} }, { ...claim, body: { cardType: 4294967297, requestId } },
+        statusReply, claimReply, changed]) {
+        roundTrip(frame);
+    }
+    checkResponseIdentity(statusReply, roleId, [{ ...snapshot, roleId: "other-role" }]);
+    checkResponseIdentity(claimReply, roleId, [{ ...receipt, roleId: "other-role" },
+        { ...receipt, rewards: { ...rewards, roleId: "other-role" } },
+        { ...receipt, rewards: { ...rewards, assetRevision: assetVersion + 1 } }]);
+    assert.equal(MainSocketOptionsUtils.validatePush(changed, roleId), true);
+    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...status, name: changed.name }));
+    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...changed, name: claim.name }));
+    console.log("PASS month card wire contracts, receipt ownership and change push");
+}
+
 /** 复验酒馆四个消息的二进制载荷与领奖归属。 */
 function checkTavernDispatchWire(): void {
     const id = "d2775714-1086-4271-aa41-2178d5b2e14e";
@@ -1807,4 +1846,5 @@ checkWorldBossWire();
 checkDreamlandFormationPowerWire();
 checkCommerceWire();
 checkFirstRechargeWire();
+checkMonthCardWire();
 main();

@@ -12,6 +12,7 @@ import com.funsgamex.mxzg.commerce.PaymentVerifier.PaymentOutcome;
 import com.funsgamex.mxzg.commerce.PaymentVerifier.PaymentProof;
 import com.funsgamex.mxzg.commerce.PaymentVerifier.VerifiedPayment;
 import com.funsgamex.mxzg.commerce.firstrecharge.FirstRechargeService;
+import com.funsgamex.mxzg.commerce.monthcard.MonthCardService;
 import com.funsgamex.mxzg.network.SocketRejection;
 import com.funsgamex.mxzg.role.RoleRepository;
 import java.security.MessageDigest;
@@ -94,6 +95,7 @@ public class CommerceOrders {
     private final RoleRepository roles;
     private final ApplicationEventPublisher events;
     private final FirstRechargeService firstRecharge;
+    private final MonthCardService monthCards;
     private final TransactionTemplate transaction;
     private final TransactionTemplate withoutTransaction;
     private final SecureRandom random = new SecureRandom();
@@ -101,12 +103,13 @@ public class CommerceOrders {
     /** 每次确认付款和每次发货各自提交，发货失败后保留已经落盘的 PAID 记录。 */
     public CommerceOrders(CommerceCatalog catalog, CommerceOrderRepository repository, RoleRepository roles,
                           PlatformTransactionManager manager, ApplicationEventPublisher events,
-                          FirstRechargeService firstRecharge) {
+                          FirstRechargeService firstRecharge, MonthCardService monthCards) {
         this.catalog = catalog;
         this.repository = repository;
         this.roles = roles;
         this.events = events;
         this.firstRecharge = firstRecharge;
+        this.monthCards = monthCards;
         transaction = new TransactionTemplate(manager);
         transaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
         // 已由角色行串行化同角色写入，查询尚不存在的历史键时避免不同角色之间的间隙锁。
@@ -282,6 +285,9 @@ public class CommerceOrders {
                         order.baseDiamonds(), bonus, order.rechargeCredit(), totalRecharge, revision);
                 repository.complete(receipt, now);
                 firstRecharge.recordQualifiedTiers(serverId, roleId, orderId, role.totalRecharge(), totalRecharge);
+                if (order.rechargeCredit() > 0) {
+                    monthCards.recordFulfilledOrder(serverId, roleId, orderId, order.rechargeCredit());
+                }
                 events.publishEvent(new OrderFulfilled(receipt));
                 return requireOrder(serverId, roleId, orderId, false).data();
             });

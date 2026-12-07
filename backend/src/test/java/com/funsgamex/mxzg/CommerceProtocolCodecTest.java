@@ -114,6 +114,40 @@ class CommerceProtocolCodecTest {
         }
     }
 
+    /** 月卡沿用现有空查询和通知载荷，领取意图保留业务校验所需的完整整数。 */
+    @Test
+    void monthCardDirectionsAndClaimOwner() throws Exception {
+        String status = "commerce.monthCard.status";
+        String claim = "commerce.monthCard.claim";
+        String changed = "commerce.monthCard.changed";
+        assertEquals(PayloadCase.EMPTY, wire("request", status, Map.of()).getPayloadCase());
+        assertEquals(PayloadCase.EMPTY, wire("event", changed, Map.of()).getPayloadCase());
+        assertThrows(IllegalArgumentException.class, () -> wire("request", changed, Map.of()));
+        assertThrows(IllegalArgumentException.class, () -> wire("event", claim, Map.of()));
+        var claimWire = wire("request", claim, Map.of("cardType", 4_294_967_297L, "requestId", REQUEST_ID));
+        assertEquals(PayloadCase.MONTH_CARD_CLAIM_REQUEST, claimWire.getPayloadCase());
+        assertEquals(4_294_967_297L, GameProtocolCodec.decode(claimWire.toByteArray()).path("body").path("cardType").asLong());
+        assertFalse(wire("request", claim, Map.of()).getMonthCardClaimRequest().hasCardType());
+        assertThrows(IllegalArgumentException.class, () -> GameProtocolCodec.decode(
+                claimWire.toBuilder().setName(status).build().toByteArray()));
+
+        var rewards = Map.of("schemaVersion", 1, "receiptId", "month-card-receipt", "roleId", ROLE,
+                "requestId", REQUEST_ID, "assetRevision", 7, "mode", "POPUP",
+                "items", List.of(Map.of("itemId", 900002, "credited", 240)));
+        var reply = wire("response", claim, Map.of("requestId", REQUEST_ID, "receiptId", "month-card-receipt",
+                "serverId", "local-1", "roleId", ROLE, "cardType", 1, "claimedDaysDelta", 2, "rewards", rewards,
+                "assetVersion", 7));
+        assertEquals(PayloadCase.MONTH_CARD_CLAIM_RECEIPT, reply.getPayloadCase());
+        var receipt = reply.getMonthCardClaimReceipt();
+        assertEquals(ROLE, receipt.getRoleId());
+        assertEquals(receipt.getRoleId(), receipt.getRewards().getRoleId());
+        assertEquals(receipt.getAssetVersion(), receipt.getRewards().getAssetRevision());
+        assertEquals(240, receipt.getRewards().getItems(0).getCredited());
+        var decoded = GameProtocolCodec.decode(reply.toByteArray());
+        assertEquals(2, decoded.path("body").path("claimedDaysDelta").asInt());
+        assertFalse(decoded.has("monthCardClaimReceipt"));
+    }
+
     private static GameProtocol.Frame wire(String kind, String name, Object body) throws Exception {
         return GameProtocol.Frame.parseFrom(GameProtocolCodec.encode(frame(kind, name, body)));
     }

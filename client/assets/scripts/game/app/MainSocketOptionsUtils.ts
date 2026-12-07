@@ -59,6 +59,11 @@ interface ReceiptOwner {
     id?: string;
 }
 
+interface MonthCardClaimOwner extends ReceiptOwner {
+    rewards: ReceiptOwner;
+    assetVersion: number;
+}
+
 export class MainSocketOptionsUtils {
     private constructor() {
     }
@@ -72,6 +77,7 @@ export class MainSocketOptionsUtils {
             case Protocol.FRIEND_CHANGED:
             case Protocol.CHAT_CHANGED:
             case Protocol.COMMERCE_FIRST_RECHARGE_CHANGED:
+            case Protocol.COMMERCE_MONTH_CARD_CHANGED:
                 return true;
             case Protocol.REWARD_GRANTED:
             case Protocol.COMMERCE_ORDER_FULFILLED:
@@ -97,7 +103,8 @@ export class MainSocketOptionsUtils {
         if (receipt.actual !== undefined && receipt.actual.roleId !== roleId) {
             throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("socket.failure.frameAwardOwner"));
         }
-        const notice = body.notice ?? body.rewardNotice;
+        const monthCardClaim = frame.name === Protocol.COMMERCE_MONTH_CARD_CLAIM ? body as MonthCardClaimOwner : undefined;
+        const notice = body.notice ?? body.rewardNotice ?? monthCardClaim?.rewards;
         if (notice && notice.roleId !== roleId) {
             throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("socket.failure.frameNoticeOwner"));
         }
@@ -119,6 +126,9 @@ export class MainSocketOptionsUtils {
         if (notice && (altar || blessing || tavern || frame.name === Protocol.CHAPTER_QUICK_BATTLE_CLAIM
             || frame.name === Protocol.VIP_CLAIM || frame.name === Protocol.COMMERCE_FIRST_RECHARGE_CLAIM)
             && notice.assetRevision !== body.assetRevision) {
+            throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("socket.failure.frameAwardRevision"));
+        }
+        if (monthCardClaim && monthCardClaim.rewards.assetRevision !== monthCardClaim.assetVersion) {
             throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("socket.failure.frameAwardRevision"));
         }
         if (frame.name === Protocol.GUILD_WAR_REWARD_CLAIM && body.claim!.roleId !== roleId) {

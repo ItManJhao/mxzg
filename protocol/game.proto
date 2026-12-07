@@ -268,6 +268,9 @@ message Frame {
     FirstRechargeState first_recharge_state = 258;
     FirstRechargeClaimRequest first_recharge_claim_request = 259;
     FirstRechargeClaimReceipt first_recharge_claim_receipt = 260;
+    MonthCardStatus month_card_status = 261;
+    MonthCardClaimRequest month_card_claim_request = 262;
+    MonthCardClaimReceipt month_card_claim_receipt = 263;
   }
 }
 
@@ -3432,4 +3435,47 @@ message FirstRechargeClaimReceipt {
   repeated uint32 claimed_days = 6;
   required int64 asset_revision = 7;
   required RewardNotice reward_notice = 8;
+}
+
+// 当前角色的月卡状态。下次刷新时间为区服自然日切换的 Unix 毫秒时间戳。
+message MonthCardStatus {
+  required string server_id = 1;
+  required string role_id = 2;
+  required bool open = 3;
+  repeated MonthCardState cards = 4;
+  required int64 next_reset_at_epoch_millis = 5;
+}
+
+// 金额以 ×100 定点整数传输。日期为区服 ISO 自然日，未激活时为空字符串。
+message MonthCardState {
+  required uint32 card_type = 1;
+  required int64 threshold_credit = 2;
+  required int64 cycle_credit = 3;
+  required bool active = 4;
+  required string starts_on = 5;
+  required string ends_on_exclusive = 6;
+  required uint32 duration_days = 7;
+  required int64 daily_diamonds = 8;
+  required uint32 claimed_days = 9;
+  required uint32 claimable_days = 10;
+  required bool today_claimed = 11;
+  required uint32 pending_settlement_days = 12;
+}
+
+// 领取当前卡本周期累计未领的奖励。缺失和超出卡种范围的参数由业务拒绝。
+message MonthCardClaimRequest {
+  optional int64 card_type = 1;
+  optional string request_id = 2;
+}
+
+// 同一请求幂等重放持久回执；实际到账明细与本次资产版本一致。
+message MonthCardClaimReceipt {
+  required string request_id = 1;
+  required string receipt_id = 2;
+  required string server_id = 3;
+  required string role_id = 4;
+  required uint32 card_type = 5;
+  required uint32 claimed_days_delta = 6;
+  required RewardNotice rewards = 7;
+  required int64 asset_version = 8;
 }

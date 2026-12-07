@@ -1385,6 +1385,16 @@ class GameSocketTest {
         runTypescriptCommerce("first-recharge-isolated", "first-recharge-persisted-replay");
     }
 
+    /** 固定在区服日间验证月卡支付、领奖、提交通知与重新登录后的持久回执。 */
+    @Test void typescriptMonthCardRoundTrip() throws Exception {
+        clock.setEpochSeconds(clock.localDate().atTime(12, 0).atZone(clock.zone()).toEpochSecond());
+        try {
+            runTypescriptCommerce("month-card-isolated", "month-card-persisted-replay");
+        } finally {
+            clock.reset();
+        }
+    }
+
     /** 只允许验收客户端连接本轮随机启动、具有匹配身份的本地后端。 */
     private void runTypescriptCommerce(String mode, String completion) throws Exception {
         var script = java.nio.file.Path.of("..", "client", "tools", "run-commerce-socket-live.cjs").toAbsolutePath().normalize();

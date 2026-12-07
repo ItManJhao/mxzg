@@ -1,0 +1,20 @@
+{
+    "cards": [
+        {
+            "cardType": 1,
+            "thresholdCredit": 3000,
+            "dailyDiamonds": 120,
+            "durationDays": 30,
+            "titleLangId": 990000271,
+            "contentLangId": 990000272
+        },
+        {
+            "cardType": 2,
+            "thresholdCredit": 9800,
+            "dailyDiamonds": 380,
+            "durationDays": 30,
+            "titleLangId": 990000281,
+            "contentLangId": 990000282
+        }
+    ]
+}
