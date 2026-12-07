@@ -538,7 +538,7 @@ export class HeroGrowthPanel extends Component {
                     }).join("　");
                     rows.push({ ...this.jewelChoice(target.itemId, 1, i18n.t("hero.growth.combine")), caption: cost, slot: target.slot });
                 }
-                return [...rows, ...[...new Set(rows.map(row => row.slot))].map(slot => ({
+                return [...rows, ...Array.from(new Set(rows.map(row => row.slot))).map(slot => ({
                     key: `all:${slot}`, title: i18n.t(jewelSlots[slot - 1].title), caption: i18n.t("hero.growth.combineByStar"),
                     icon: null, action: i18n.t("hero.growth.combineAll"),
                 }))];

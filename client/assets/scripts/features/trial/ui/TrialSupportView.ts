@@ -82,7 +82,7 @@ export class TrialSupportView extends BaseView {
     private friendRows(data: TrialAssistance, ready: boolean): TrialSupportRow[] {
         const all = new Map(data.available.map(hero => [hero.heroId, hero]));
         data.selected.forEach(hero => all.set(hero.heroId, hero));
-        return [...all.values()].sort((left, right) => right.power - left.power).map(hero => {
+        return Array.from(all.values()).sort((left, right) => right.power - left.power).map(hero => {
             const selected = data.selected.find(row => row.heroId === hero.heroId);
             const exceedsLimit = !selected && hero.power > data.maxAssistPower;
             const action = () => {

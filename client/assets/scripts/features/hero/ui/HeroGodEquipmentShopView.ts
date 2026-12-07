@@ -61,7 +61,7 @@ export class HeroGodEquipmentShopView extends BaseView<void> {
     /** 绑定虚拟列表、共享快照以及时钟，在退出时随页面解绑。 */
     public onOpen(): void {
         const config = HeroGodEquipmentCatalogUtils.read();
-        const sections = [...new Set(config?.products.map(product => product.section) ?? [])].sort((a, b) => a - b);
+        const sections = Array.from(new Set(config?.products.map(product => product.section) ?? [])).sort((a, b) => a - b);
         this.section = sections[0] ?? 1;
         this.visibleReset = 0;
         this.tabs!.validateBindings();

@@ -237,7 +237,7 @@ export class GlobalI18n {
     public spritePaths(template: string): string[] {
         const paths = [this.locale, ...(this.options?.manifest.fallback ?? [])]
             .filter(Boolean).map(locale => template.split("{locale}").join(locale));
-        return [...new Set(paths)];
+        return Array.from(new Set(paths));
     }
 
     private requireOptions(): I18nOptions {

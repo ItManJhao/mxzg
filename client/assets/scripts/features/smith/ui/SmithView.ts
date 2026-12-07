@@ -641,7 +641,7 @@ export class SmithView extends BaseView<SmithOpenArgs> {
     private chooseGodEquipment(): void {
         const rows = HeroGodEquipmentCatalogUtils.read()?.equipment ?? [];
         const groups = new Map(rows.map(row => [row.templateId, row.setType]));
-        const categories = [0, ...new Set(rows.map(row => row.setType))].map(group => ({
+        const categories = [0, ...Array.from(new Set(rows.map(row => row.setType)))].map(group => ({
             group, title: group === 0 ? "" : HeroGodEquipmentCatalogUtils.setName(group),
         }));
         void GlobalUI.instance.openChild(this, SmithPickerView, {

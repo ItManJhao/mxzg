@@ -108,7 +108,7 @@ export class HeroCreationUtils {
             const item = requirement.replacementItemId;
             costs.set(item, (costs.get(item) ?? 0) + missing);
         }
-        return [...costs].every(([itemId, count]) => quantity(itemId) >= count);
+        return Array.from(costs).every(([itemId, count]) => quantity(itemId) >= count);
     }
 
     /** 固定费用显示原物品名及当前持有量，材料替代道具在对应格显示。 */

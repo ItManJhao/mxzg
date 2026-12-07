@@ -269,8 +269,8 @@ export class HeroArtifactView extends BaseView<HeroArtifactArgs> {
         }
         target.heroMaterials.forEach((rule, row) => {
             const selected = draft.heroes.get(row);
-            const reserved = new Set([...draft.heroes].filter(([index]) => row !== index)
-                .reduce<string[]>((ids, entry) => ids.concat([...entry[1]]), []));
+            const reserved = new Set(Array.from(draft.heroes).filter(([index]) => row !== index)
+                .reduce<string[]>((ids, entry) => ids.concat(Array.from(entry[1])), []));
             const count = (selected?.size ?? 0) + (draft.dummies.get(row) ?? 0);
             if (rule.replacementItemId) {
                 const face = BagItemCatalog.face(rule.replacementItemId, 1);
@@ -325,7 +325,7 @@ export class HeroArtifactView extends BaseView<HeroArtifactArgs> {
             }
             draft.heroes.set(index, picked);
         } else {
-            const reserved = [...draft.dummies].filter(([row]) => row !== index
+            const reserved = Array.from(draft.dummies).filter(([row]) => row !== index
                 && draft.target!.heroMaterials[row].replacementItemId === rule.replacementItemId)
                 .reduce((count, entry) => count + entry[1], 0);
             const balance = HeroArtifactController.instance.balance(rule.replacementItemId) - reserved;
@@ -351,7 +351,7 @@ export class HeroArtifactView extends BaseView<HeroArtifactArgs> {
             GlobalUI.instance.toast(GlobalI18n.instance.t("heroGrowth.artifact.upgradeMissing"));
             return false;
         }
-        const materialHeroIds = [...draft.heroes.values()].reduce<string[]>((ids, row) => ids.concat([...row]), []);
+        const materialHeroIds = Array.from(draft.heroes.values()).reduce<string[]>((ids, row) => ids.concat(Array.from(row)), []);
         const replacementItemIds = target.heroMaterials.reduce<number[]>((ids, row, index) => {
             const count = draft.dummies.get(index) ?? 0;
             return ids.concat(Array<number>(count).fill(row.replacementItemId));
@@ -359,7 +359,7 @@ export class HeroArtifactView extends BaseView<HeroArtifactArgs> {
         const targetName = BagItemCatalog.face(target.templateId, 1).title;
         this.confirm(GlobalI18n.instance.t("heroGrowth.artifact.upgrade"), GlobalI18n.instance.t("heroGrowth.artifact.upgradeConfirm", targetName), () => this.change({
             action: "UPGRADE", instanceId: current.instanceId, targetTemplateId: target.templateId,
-            materialInstanceIds: [...draft.instances], materialHeroIds, replacementItemIds,
+            materialInstanceIds: Array.from(draft.instances), materialHeroIds, replacementItemIds,
         }));
         return true;
     }

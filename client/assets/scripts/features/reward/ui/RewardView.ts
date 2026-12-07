@@ -435,7 +435,8 @@ export class RewardView extends BaseView<RewardArgs> {
 
     /** 关闭时停止主体及本页复用格子的Tween，不停止其他窗口或全局动画。 */
     private stopAnimations(): void {
-        const nodes = this.panel ? [this.panel, ...this.animatedNodes] : [...this.animatedNodes];
+        const animated = Array.from(this.animatedNodes);
+        const nodes = this.panel ? [this.panel, ...animated] : animated;
         this.animatedNodes.clear();
         this.animatedItems.clear();
         this.pendingCells.clear();

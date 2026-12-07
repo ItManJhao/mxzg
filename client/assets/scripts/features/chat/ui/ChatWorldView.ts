@@ -438,7 +438,7 @@ export class ChatWorldView extends BaseView<ChatWorldViewArgs> {
         const saved = ChatModel.instance.conversations;
         const seen = new Set(saved.map(peer => peer.roleId));
         return [...saved.filter(peer => this.dismissed.get(peer.roleId) !== peer.latestId),
-            ...[...this.manualPeers.values()].filter(peer => !seen.has(peer.roleId))];
+            ...Array.from(this.manualPeers.values()).filter(peer => !seen.has(peer.roleId))];
     }
 
     /** 只有角色资料、未读或选中状态变化时刷新侧栏。 */

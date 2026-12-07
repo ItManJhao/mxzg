@@ -62,7 +62,7 @@ export class SmithJewelUtils {
             net.set(material.itemId, remainder % cost - stock);
             net.set(jewel.itemId, crafted);
         }
-        return [...net].filter(([, quantity]) => quantity > 0)
+        return Array.from(net).filter(([, quantity]) => quantity > 0)
             .map(([itemId, quantity]) => ({ itemId, quantity })).sort((left, right) => left.itemId - right.itemId);
     }
 }

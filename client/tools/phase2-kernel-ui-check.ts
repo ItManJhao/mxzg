@@ -372,11 +372,12 @@ async function checkCountdown(): Promise<void> {
     const bootData = new Map<string, I18nBootData>();
     const locales = localeData.map(({ locale, day, prefix, expired }, index) => {
         const data: I18nBootData = {
-            format: 1, locale, version: "fixture", loadingTips: [], rows: [
+            format: 1, locale, version: "fixture", rows: [
                 { key: "common.countdown.days", value: day },
                 { key: "fixture.prefix", value: prefix },
                 { key: "fixture.expired", value: expired },
             ],
+            loadingTips: [],
         };
         const bytes = strToU8(JSON.stringify(data));
         bootData.set(locale, data);

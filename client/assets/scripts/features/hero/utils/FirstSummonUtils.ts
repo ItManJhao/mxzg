@@ -20,7 +20,7 @@ export class FirstSummonUtils {
         };
         const type = { NORMAL: 1, FRIENDSHIP: 2, ADVANCED: 3, POINTS: 4 }[pool];
         const row = table.rows.find(entry => entry.type === type && entry.summon_times === count);
-        const [ticket] = JSON.parse(row?.need_item ?? "[]");
+        const [ticket] = Array.from<{ item_type: number; item_num: number }>(JSON.parse(row?.need_item ?? "[]") ?? []);
         if (!Number.isSafeInteger(ticket?.item_type) || ticket.item_type <= 0
             || !Number.isSafeInteger(ticket.item_num) || ticket.item_num <= 0) {
             throw new Error("召唤缺少消耗配置：" + pool + " × " + count);
@@ -54,7 +54,9 @@ export class FirstSummonUtils {
             throw new Error("缺少高级召唤的钻石价格：" + count);
         }
         const partial = this.system("adv_summon_10_fixed_prize");
-        const [perTicket] = typeof partial === "string" ? JSON.parse(partial) : partial as { item_num: number }[];
+        const [perTicket] = Array.from<{ item_num: number }>(
+            (typeof partial === "string" ? JSON.parse(partial) : partial) ?? [],
+        );
         if (!Number.isSafeInteger(perTicket?.item_num) || perTicket.item_num <= 0) {
             throw new Error("缺少高级召唤的补券价格");
         }

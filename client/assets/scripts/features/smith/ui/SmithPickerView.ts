@@ -104,7 +104,7 @@ export class SmithPickerView extends BaseView<SmithPickerArgs> {
         const args = this.args!;
         const options = args.candidates();
         const allowed = new Set(options.map(row => row.instanceId));
-        this.ids = new Set([...this.ids].filter(id => allowed.has(id)));
+        this.ids = new Set(Array.from(this.ids).filter(id => allowed.has(id)));
         const selectedTemplate = args.sameTemplate ? options.find(row => this.ids.has(row.instanceId))?.itemId : undefined;
         const visible = options.filter(row => (!this.group || row.group === this.group)
             && (selectedTemplate === undefined || row.itemId === selectedTemplate));

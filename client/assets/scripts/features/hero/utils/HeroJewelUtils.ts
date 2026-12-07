@@ -120,9 +120,10 @@ export class HeroJewelUtils {
             return undefined;
         }
         const equipped = new Map(items.map(item => [item.slot, this.definition(item.templateId, config)?.star ?? 0]));
-        const minimum = equipped.size ? Math.min(...equipped.values()) : 0;
+        const stars = Array.from(equipped.values());
+        const minimum = stars.length ? Math.min(...stars) : 0;
         const tier = table.sets.find(row => row.star === minimum) ?? table.sets[0];
-        const count = [...equipped.values()].filter(star => star >= tier.star).length;
+        const count = stars.filter(star => star >= tier.star).length;
         return { star: tier.star, count, attributes: tier.attributes };
     }
 

@@ -31,14 +31,14 @@ export class GlobalRedDot {
 
     /** 交付各路径的最终值。稳定的函数引用可在全局事件批次内去重。 */
     private readonly publish = (): void => {
-        const paths = [...this.changedPaths];
+        const paths = Array.from(this.changedPaths);
         this.changedPaths.clear();
         for (const path of paths) {
             const group = this.listeners.get(path);
             if (!group) {
                 continue;
             }
-            for (const subscription of [...group]) {
+            for (const subscription of Array.from(group)) {
                 const visible = this.isVisible(path);
                 if (group.has(subscription) && subscription.visible !== visible) {
                     subscription.visible = visible;

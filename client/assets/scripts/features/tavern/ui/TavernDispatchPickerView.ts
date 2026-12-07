@@ -137,7 +137,7 @@ export class TavernDispatchPickerView extends BaseView<TavernDispatchPickerArgs>
                 this.selected.delete(id);
             }
         }
-        const team = [...this.selected].map(id => candidatesById.get(id)!);
+        const team = Array.from(this.selected).map(id => candidatesById.get(id)!);
         const visible = candidates.filter(hero => this.element === 0
             || ProjectConfigStore.instance.getConfig(GlobalConfig.HeroType, hero.templateId)?.elem === this.element);
         this.filterHighlights.forEach((highlight, index) => {
@@ -227,7 +227,7 @@ export class TavernDispatchPickerView extends BaseView<TavernDispatchPickerArgs>
         if (TavernDispatchController.instance.busy) {
             return;
         }
-        const heroId = [...this.selected][index];
+        const heroId = Array.from(this.selected)[index];
         if (heroId) {
             this.selected.delete(heroId);
             this.render();
@@ -303,7 +303,7 @@ export class TavernDispatchPickerView extends BaseView<TavernDispatchPickerArgs>
                 }
             });
             // 当前英雄只能入队一次，所以使用加入其本人前的组合。
-            for (const [covered, prior] of [...teams]) {
+            for (const [covered, prior] of Array.from(teams)) {
                 const next = covered | coverage;
                 const known = teams.get(next);
                 if (next !== covered && prior.length < task.heroLimit && (!known || prior.length + 1 < known.length)) {

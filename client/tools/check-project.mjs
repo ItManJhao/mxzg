@@ -154,6 +154,7 @@ const suites = [
   ["config-package-build", "node", "client/tools/config-package-build-check.test.cjs"],
   ["backend-launcher", "node", "tools/test_backend_launcher.cjs"],
   ["creator-compat", "node", "client/tools/creator-compat-check.cjs"],
+  ["iterable-spread", "node", "client/tools/iterable-spread-check.cjs"],
   ["prefab-plan", "python", "tools/check_prefab_plan.py"],
   ["architecture", "python", "tools/project_audit.py"],
   ["bindings", "node", "client/tools/check-script-bindings.cjs"],

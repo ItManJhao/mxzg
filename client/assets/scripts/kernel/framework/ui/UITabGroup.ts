@@ -157,7 +157,7 @@ export class UITabGroup extends Component {
         this.render();
         if (emit) {
             const listeners = this.listeners;
-            for (const listener of [...(listeners ?? [])]) {
+            for (const listener of Array.from(listeners ?? [])) {
                 if (listeners?.has(listener)) {
                     listener(next);
                 }

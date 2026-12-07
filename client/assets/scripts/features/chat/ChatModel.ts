@@ -47,7 +47,7 @@ export class ChatModel extends BaseModel {
                 ?? this.read({ channel })?.unreadCount ?? 0;
         }
         return this.overview?.channels.reduce((total, row) => total + row.unreadCount, 0)
-            ?? [...this.snapshots.values()].reduce((total, state) => total + state.unreadCount, 0);
+            ?? Array.from(this.snapshots.values()).reduce((total, state) => total + state.unreadCount, 0);
     }
 
     /** 生成会话在客户端内的键，私聊对象互相隔离。 */
@@ -171,6 +171,6 @@ export class ChatModel extends BaseModel {
         for (const message of received) {
             combined.set(message.id, message);
         }
-        return [...combined.values()].sort((left, right) => ChatModel.compareId(left.id, right.id));
+        return Array.from(combined.values()).sort((left, right) => ChatModel.compareId(left.id, right.id));
     }
 }
