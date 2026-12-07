@@ -158,7 +158,13 @@ function buildLanguages(projectRoot, input, crc32) {
         const bootData = { format: FORMAT, locale: spec.locale,
             rows: rows.filter(row => selected.has(String(row.key))), loadingTips: tips };
         const bootVersion = 'i18n-v1:' + sha(bytesOf(bootData));
-        const bootBytes = bytesOf({ ...bootData, version: bootVersion });
+        const bootBytes = bytesOf({
+            format: FORMAT,
+            locale: spec.locale,
+            version: bootVersion,
+            rows: bootData.rows,
+            loadingTips: bootData.loadingTips,
+        });
         assert(bootBytes.length < BOOT_LIMIT, '启动语言包超过 30 KiB：' + spec.locale);
         artifacts.set(fullName, fullBytes);
         artifacts.set(bootName, bootBytes);
@@ -196,11 +202,12 @@ function verifyLanguages(bundleDirectory, input, crc32) {
             assert.equal(asset.crc32, crc32(bytes), '语种资产 CRC 不符：' + name);
         }
         assert(bootBytes.length < BOOT_LIMIT, '启动语言包超过 30 KiB：' + spec.locale);
-        const { version, ...bootData } = json(bootBytes);
+        const data = json(bootBytes);
+        const bootData = { format: data.format, locale: data.locale, rows: data.rows, loadingTips: data.loadingTips };
         assert.equal(bootData.format, FORMAT);
         assert.equal(bootData.locale, spec.locale);
         assert.equal(boot.version, 'i18n-v1:' + sha(bytesOf(bootData)));
-        assert.equal(version, boot.version);
+        assert.equal(data.version, boot.version);
         assert.deepEqual(bootData.loadingTips, input.tips, '启动提示清单不符');
         const layers = unzipSync(fullBytes);
         assert.deepEqual(Object.keys(layers).sort(), ['manifest.json', 'messages.json']);

@@ -9,7 +9,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { isDeepStrictEqual } = require('node:util');
 const { unzipSync } = require('../node_modules/fflate');
-const { buildConfigPackage } = require('../../tools/generate_config_package.cjs');
+const { buildConfigPackage, crc32, normalizedBytes } = require('../../tools/generate_config_package.cjs');
 
 /** 默认项目根；隔离工程复制同一相对结构，检查不会回写原工程。 */
 const ROOT = path.resolve(__dirname, '../..');
@@ -63,15 +63,21 @@ function stringsIn(value) {
     return value && typeof value === 'object' ? Object.values(value).flatMap(stringsIn) : [];
 }
 
-/** 在Creator序列化外壳中定位实际JSON对象；同时支持直存及已观察到的压缩数组。 */
-function includesJson(value, expected) {
+/** 从Creator序列化外壳取出与源结构一致的发布对象，支持直存及已观察到的压缩数组。 */
+function findJson(value, expected) {
     if (!value || typeof value !== 'object') {
-        return false;
+        return null;
     }
     if (!Array.isArray(value) && isDeepStrictEqual(value, expected)) {
-        return true;
+        return value;
     }
-    return Object.values(value).some(child => includesJson(child, expected));
+    for (const child of Object.values(value)) {
+        const match = findJson(child, expected);
+        if (match) {
+            return match;
+        }
+    }
+    return null;
 }
 
 /** 找到已登记资产的实际import文件；重定向和未知格式不假定已通过。 */
@@ -109,13 +115,16 @@ function languageBuildEntries(directory) {
     const manifestFile = path.join(directory, 'lang-manifest.json');
     if (!fs.existsSync(manifestFile)) return [];
     const manifest = readJson(manifestFile);
-    const candidates = ['lang-manifest.json', ...manifest.locales.flatMap(({ locale }) =>
-        ['lang-boot-' + locale + '.json', 'lang-' + locale + '.bin'])];
-    return candidates.map(file => ({
+    const candidates = [{ file: 'lang-manifest.json' }, ...manifest.locales.flatMap(({ locale, boot }) => [
+        { file: 'lang-boot-' + locale + '.json', boot },
+        { file: 'lang-' + locale + '.bin' },
+    ])];
+    return candidates.map(({ file, boot }) => ({
         loadPath: path.basename(file, path.extname(file)),
         bytes: fs.readFileSync(path.join(directory, file)),
         uuid: readJson(path.join(directory, file + '.meta')).uuid,
         json: file.endsWith('.json'),
+        boot,
     }));
 }
 
@@ -133,7 +142,20 @@ function checkLanguages(owner, bundleFiles, expected) {
         const values = stringsIn(imported.data);
         assert(values.includes(type), '语言包缺少实际序列化：' + entry.loadPath);
         if (entry.json) {
-            assert(includesJson(imported.data, JSON.parse(entry.bytes)), '启动语种内容与清单不同版：' + entry.loadPath);
+            const data = findJson(imported.data, JSON.parse(entry.bytes));
+            assert(data, '启动语种内容与清单不同版：' + entry.loadPath);
+            if (entry.loadPath.startsWith('lang-boot-')) {
+                assert(entry.boot, '清单缺少启动语种签名：' + entry.loadPath);
+                const bytes = normalizedBytes({
+                    format: data.format,
+                    locale: data.locale,
+                    version: data.version,
+                    rows: data.rows.map(row => ({ key: row.key, value: row.value })),
+                    loadingTips: data.loadingTips.map(tip => ({ idx: tip.idx, tips: tip.tips })),
+                });
+                assert.equal(bytes.length, entry.boot.bytes, '启动语种字节数与清单不一致：' + entry.loadPath);
+                assert.equal(crc32(bytes), entry.boot.crc32, '启动语种 CRC32 与清单不一致：' + entry.loadPath);
+            }
         } else {
             assert(values.includes('.bin'), '完整语种缺少 BufferAsset 附件：' + entry.loadPath);
             const files = bundleFiles.filter(file => path.basename(file) === entry.uuid + '.bin');
@@ -193,7 +215,7 @@ function checkConfigPackageBuild(buildDirectory, { projectRoot = ROOT } = {}) {
         const index = findAsset(owner, entry.uuid, entry.path.slice('config/'.length), 'cc.JsonAsset');
         const imported = assetImport(owner, index, bundleFiles);
         assert(stringsIn(imported.data).includes('cc.JsonAsset'), '启动源缺少JsonAsset序列化：' + entry.path);
-        assert(includesJson(imported.data, JSON.parse(entry.bytes)), '启动源内容与配置包不同版：' + entry.path);
+        assert(findJson(imported.data, JSON.parse(entry.bytes)), '启动源内容与配置包不同版：' + entry.path);
     }
     const binaryUuid = readJson(expected.output + '.meta').uuid;
     const binaryIndex = findAsset(owner, binaryUuid, 'game-config', 'cc.BufferAsset');

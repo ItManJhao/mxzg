@@ -151,7 +151,7 @@ export class GlobalI18n {
         if (boot.format !== 1 || boot.locale !== spec.locale || boot.version !== spec.boot.version) {
             throw new Error("启动语种与清单不符：" + spec.locale);
         }
-        this.requireBytes(spec.boot, options.encodeUtf8(JSON.stringify(boot)), spec.locale);
+        this.requireBytes(spec.boot, options.encodeUtf8(GlobalI18n.canonicalBootJson(boot)), spec.locale);
         this.current = spec;
         this.forced = locked;
         this.tips = boot.loadingTips;
@@ -245,6 +245,17 @@ export class GlobalI18n {
             throw new Error("多语言加载器未装配");
         }
         return this.options;
+    }
+
+    /** 按语言包契约序列化，保证引擎重排对象键后仍能校验启动内容。 */
+    private static canonicalBootJson(boot: I18nBootData): string {
+        return JSON.stringify({
+            format: boot.format,
+            locale: boot.locale,
+            version: boot.version,
+            rows: boot.rows.map(row => ({ key: row.key, value: row.value })),
+            loadingTips: boot.loadingTips.map(tip => ({ idx: tip.idx, tips: tip.tips })),
+        });
     }
 
     private requireBytes(asset: Pick<I18nAssetSpec, "bytes" | "crc32">, bytes: Uint8Array, locale: string): void {

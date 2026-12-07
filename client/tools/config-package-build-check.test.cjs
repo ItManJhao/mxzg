@@ -169,6 +169,51 @@ function main() {
         assert.throws(() => checkConfigPackageBuild(directory), /完整语种二进制与清单不同版/);
     });
     scenario((directory, fixture) => {
+        const entry = fixture.languages.find(language => language.loadPath.startsWith('lang-boot-'));
+        const file = path.join(fixture.bundle, 'import', entry.uuid.slice(0, 2), entry.uuid + '.json');
+        const boot = JSON.parse(entry.bytes);
+        const reordered = {
+            version: boot.version,
+            loadingTips: boot.loadingTips.map(tip => ({ tips: tip.tips, idx: tip.idx })),
+            rows: boot.rows.map(row => ({ value: row.value, key: row.key })),
+            locale: boot.locale,
+            format: boot.format,
+        };
+        write(file, JSON.stringify(serializedJson(entry.loadPath, reordered)));
+        assert.equal(checkConfigPackageBuild(directory).languageFiles, fixture.languages.length);
+
+        reordered.rows[0].value += '篡改';
+        write(file, JSON.stringify(serializedJson(entry.loadPath, reordered)));
+        assert.throws(() => checkConfigPackageBuild(directory), /启动语种内容与清单不同版/);
+    });
+    scenario((directory, fixture) => {
+        // 同时替换源清单与发布清单，验证结构相同但签名失效时仍会被拒绝。
+        const projectRoot = path.join(directory, 'project');
+        const sourceBundle = path.dirname(fixture.source.output);
+        const relativeBundle = path.relative(ROOT, sourceBundle);
+        fs.cpSync(sourceBundle, path.join(projectRoot, relativeBundle), { recursive: true });
+        for (const relative of [relativeBundle + '.meta', 'config/client-schema.json', 'config/i18n/locales.json',
+            'client/assets/scripts/game/app/LoadingPlan.ts']) {
+            write(path.join(projectRoot, relative), fs.readFileSync(path.join(ROOT, relative)));
+        }
+        const entry = fixture.languages.find(language => language.loadPath === 'lang-manifest');
+        const published = path.join(fixture.bundle, 'import', entry.uuid.slice(0, 2), entry.uuid + '.json');
+        const source = path.join(projectRoot, relativeBundle, 'lang-manifest.json');
+        const manifest = JSON.parse(entry.bytes);
+        const boot = manifest.locales[0].boot;
+        const originalBytes = boot.bytes;
+        boot.bytes += 1;
+        write(source, JSON.stringify(manifest));
+        write(published, JSON.stringify(serializedJson(entry.loadPath, manifest)));
+        assert.throws(() => checkConfigPackageBuild(directory, { projectRoot }), /启动语种字节数与清单不一致/);
+
+        boot.bytes = originalBytes;
+        boot.crc32 = '00000000';
+        write(source, JSON.stringify(manifest));
+        write(published, JSON.stringify(serializedJson(entry.loadPath, manifest)));
+        assert.throws(() => checkConfigPackageBuild(directory, { projectRoot }), /启动语种 CRC32 与清单不一致/);
+    });
+    scenario((directory, fixture) => {
         const [first, second] = fixture.languages.filter(entry => entry.loadPath.startsWith('lang-boot-'));
         editJson(path.join(fixture.bundle, 'config.json'), value => {
             const a = value.uuids.indexOf(compressed(first.uuid));

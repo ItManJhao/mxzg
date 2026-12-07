@@ -1,4 +1,4 @@
-/** 验证语言判定顺序、真实语种包完整性、异步重载边界与声明式组件生命周期。 */
+/** 验证语言判定、启动包键序与完整性、异步重载边界和声明式组件生命周期。 */
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { Label, Node } from "cc";
@@ -6,6 +6,7 @@ import { strFromU8, strToU8, unzipSync } from "fflate";
 import {
     GlobalI18n, type I18nBootData, type I18nManifest, type I18nOptions,
 } from "../assets/scripts/kernel/config/GlobalI18n";
+import { ConfigPackageUtils } from "../assets/scripts/kernel/config/ConfigPackageUtils";
 import { ConfigTextUtils } from "../assets/scripts/kernel/config/ConfigTextUtils";
 import { I18nText } from "../assets/scripts/kernel/framework/ui/I18nText";
 import { I18nSprite } from "../assets/scripts/kernel/framework/ui/I18nSprite";
@@ -69,6 +70,49 @@ function checkPriority(): void {
     assert.equal(pick({ systemLocales: ["fr-CA"] }), "zh-Hans");
     assert.equal(pick({ systemLocales: ["fr-CA"] }, "", "en"), "en");
     assert.equal(pick({ systemLocales: ["fr-CA"] }, "", "invalid"), "en");
+}
+
+/** 用固定契约生成测试清单，再模拟引擎重排对象键。 */
+async function checkBootKeyOrder(): Promise<void> {
+    const { i18n, options } = fixture();
+    const original: I18nBootData = {
+        format: 1,
+        locale: "zh-Hans",
+        version: "fixture-v1",
+        rows: [{ key: "fixture.start", value: "开始" }],
+        loadingTips: [{ idx: 1, tips: 123 }],
+    };
+    const bytes = strToU8(JSON.stringify(original));
+    const spec = manifest.locales.find(candidate => candidate.locale === original.locale)!;
+    const bootSpec = {
+        ...spec.boot,
+        version: original.version,
+        bytes: bytes.length,
+        crc32: ConfigPackageUtils.checksum(bytes),
+    };
+    const reordered = {
+        version: original.version,
+        loadingTips: original.loadingTips.map(({ idx, tips }) => ({ tips, idx })),
+        rows: original.rows.map(({ key, value }) => ({ value, key })),
+        locale: original.locale,
+        format: original.format,
+    };
+    let loadedBoot: I18nBootData = reordered;
+    i18n.configure({
+        ...options,
+        manifest: { ...manifest, locales: [{ ...spec, boot: bootSpec }] },
+        loadBoot: async () => loadedBoot,
+    });
+
+    assert(await i18n.initialize());
+    assert.equal(i18n.text("fixture.start"), "开始");
+    assert.deepEqual(i18n.loadingTips(), original.loadingTips);
+
+    loadedBoot = { ...reordered, rows: [{ value: "结束", key: "fixture.start" }] };
+    await assert.rejects(i18n.initialize(), { message: "语种内容校验失败：zh-Hans" });
+
+    loadedBoot = { ...reordered, version: "fixture-v2" };
+    await assert.rejects(i18n.initialize(), { message: "启动语种与清单不符：zh-Hans" });
 }
 
 async function checkRealPackages(): Promise<void> {
@@ -201,10 +245,11 @@ async function checkComponents(): Promise<void> {
 
 async function main(): Promise<void> {
     checkPriority();
+    await checkBootKeyOrder();
     await checkRealPackages();
     await checkHashAndLateLoads();
     await checkComponents();
-    console.log("多语言运行时 4 组检查通过：五级判语、真实语种包、损坏和迟到加载、文字和图片组件。");
+    console.log("多语言运行时 5 组检查通过：五级判语、启动包键序和篡改、真实语种包、损坏和迟到加载、文字和图片组件。");
 }
 
 void main().catch(error => { console.error(error); process.exitCode = 1; });
