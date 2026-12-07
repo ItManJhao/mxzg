@@ -110,7 +110,7 @@ export class UIButton extends Component {
             }
         }
         const listeners = this.listeners;
-        for (const listener of [...(listeners ?? [])]) {
+        for (const listener of Array.from(listeners ?? [])) {
             if (this.listening && this.node?.isValid && listeners?.has(listener)) {
                 listener();
             }
