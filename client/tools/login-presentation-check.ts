@@ -1,11 +1,10 @@
-/** 登录展示回归：验证静态背景、已移除组件无残留、登录控件和预制体引用；独立保留骨骼转换回归。 */
-import { AccountModel } from "../assets/scripts/features/account/AccountModel";
-import { AccountLoginBinding } from "../assets/scripts/features/account/ui/AccountLoginBinding";
+/** 登录展示回归：核对首屏账号卡、语言与选服控件、画面边界及预制体引用；保留骨骼转换回归。 */
 import { installUiLocale } from "./LocalizedUiFixture";
 import { BootChrome } from "../assets/scripts/game/app/BootChrome";
 import { I18nText } from "../assets/scripts/kernel/framework/ui/I18nText";
-import { Button, EditBox, Label, Node, UITransform, view as ccView } from "cc";
+import { Button, EditBox, Label, Node, Sprite, SpriteFrame, UITransform, view as ccView } from "cc";
 import { AccountLoginView } from "../assets/scripts/features/account/ui/AccountLoginView";
+import { LoginArtwork } from "../assets/scripts/features/account/ui/LoginArtwork";
 import { ServerCellView } from "../assets/scripts/features/account/ui/ServerCellView";
 import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
 import { strict as assert } from "node:assert";
@@ -94,6 +93,8 @@ assert(giftList.overrideCellSize && giftList.explicitCellSize.width >
   component(gift, node(gift, "view"), "cc.UITransform")._contentSize.width, "横向视口可滚动整行七笔奖励");
 
 const edit = component(prefab, node(prefab, "AccountInput"), "cc.EditBox");
+assert.equal(edit._string, "", "Prefab 不提供默认账号");
+assert.equal(prefab[edit._textLabel.__id__]._string, "", "输入框的显示标签也从空字符串开始");
 for (const key of ["_textLabel", "_placeholderLabel"]) {
   const label = prefab[edit[key].__id__];
   const transform = component(prefab, prefab[label.node.__id__], "cc.UITransform");
@@ -102,13 +103,26 @@ for (const key of ["_textLabel", "_placeholderLabel"]) {
   assert.equal(label._horizontalAlign, 0);
   assert.equal(label._enableWrapText, false);
 }
-assert.equal(node(prefab, "DeveloperPanel")._active, false);
+const panel = node(prefab, "DeveloperPanel");
+assert.equal(panel._active, true);
+assert.equal(prefab[panel._parent.__id__], node(prefab, "LoginControls"));
+assert(!prefab.some(row => ["Profile", "RestoreSession", "ClearSession"].includes(row._name)));
+const frameUuid = (file: string) => read(`bundles/module/common/ui/${file}.png.meta`).subMetas.f9941.uuid;
+const inputFrame = node(prefab, "AccountInputFrame");
+for (const [host, art] of [[panel, "win-bg_cell-bg-6"], [inputFrame, "rename_spr-bg-2"]]) {
+  const sprite = component(prefab, host, "cc.Sprite");
+  assert.equal(sprite._spriteFrame.__uuid__, frameUuid(art));
+  assert.equal(sprite._type, Sprite.Type.SLICED);
+}
+assert.equal(prefab[node(prefab, "AccountInput")._parent.__id__], inputFrame);
+const random = node(prefab, "RandomAccountButton");
+const randomButton = component(prefab, random, "cc.Button");
+assert.equal(randomButton._normalSprite.__uuid__, frameUuid("button_btn-blue-4"));
+assert.equal(randomButton._pressedSprite.__uuid__, frameUuid("button_btn-blue-5"));
 const developerButton = node(prefab, "DeveloperButton");
 const developerCaption = prefab[developerButton._children[0].__id__];
 const shrinkOverflow = 2; // Creator Prefab 保存的 Label.Overflow.SHRINK 值。
 assert.equal(component(prefab, developerCaption, "cc.Label")._overflow, shrinkOverflow);
-assert((component(prefab, developerButton, "cc.UITransform")._contentSize.width
-  - component(prefab, developerCaption, "cc.UITransform")._contentSize.width) / 2 >= 14);
 
 const settings = read("bundles/module/role/prefabs/RoleSettingsView.prefab") as any[];
 const settingsView = settings.find(row => row.logoutButton && row.serverName);
@@ -132,8 +146,11 @@ for (const choice of ["First", "Second", "Third", "Fourth"]) {
     - component(languages, languages[host._children[0].__id__], "cc.UITransform")._contentSize.width) / 2 >= 14);
 }
 const view = prefab.find(row => row.accountInput && row.loginButton && row.statusLabel);
-assert(view && view.developerPanel && view.developerButton, "all login controls are serialized bindings");
+assert(view && view.developerPanel && view.developerButton && view.languageButton && view.serverButton);
 assert.equal(prefab[view.loginButton.__id__], start);
+assert.equal(prefab[view.randomAccountButton.__id__], randomButton);
+assert.equal(prefab[view.developerPanel.__id__], panel);
+assert(!view.restoreButton && !view.logoutButton && !view.profileLabel);
 
 // Exercise the real old character data through the same converter used by both paths.
 const character = read("bundles/resources/spine/jiemian.json");
@@ -167,7 +184,68 @@ validateRefs(prefab);
 for (const host of prefab.filter(row => row.__type__ === "cc.Node")) {
   for (const child of host._children) assert.equal(prefab[prefab[child.__id__]._parent.__id__], host);
 }
-console.log("login-presentation-check passed: static background, no stale script binding, login controls, Spine converter and Prefab graph");
+
+/** 按预制体位置运行真实 LoginArtwork 适配，以登录原画的关键画面边界核对控制区。 */
+function checkAccountCardGeometry(): void {
+  const root = new Node("AccountLoginView");
+  const place = (host: any, parent: Node) => {
+    const child = new Node(host._name);
+    child.parent = parent;
+    child.setPosition(host._lpos.x, host._lpos.y, host._lpos.z);
+    const transform = component(prefab, host, "cc.UITransform");
+    const box = child.addComponent(UITransform);
+    box.setContentSize(transform._contentSize.width, transform._contentSize.height);
+    return box;
+  };
+  const backdrop = place(node(prefab, "Background"), root);
+  const frame = new SpriteFrame();
+  Object.assign(frame.originalSize, { width: png.readUInt32BE(16), height: png.readUInt32BE(20) });
+  backdrop.node.addComponent(Sprite).spriteFrame = frame;
+  const controls = place(node(prefab, "LoginControls"), root).node;
+  const tools = place(node(prefab, "DeveloperTools"), root).node;
+  const card = place(panel, controls);
+  const server = place(node(prefab, "ServerBg"), controls);
+  const startGame = place(node(prefab, "StartGame"), controls);
+  const toggle = place(developerButton, tools);
+  const language = place(node(prefab, "LanguageButton"), tools);
+  const accountArt = root.addComponent(LoginArtwork);
+  Object.assign(accountArt, { backdrop, controls, developerTools: tools });
+  const bounds = (box: UITransform, parent: Node) => {
+    const x = parent.position.x + box.node.position.x * parent.scale.x;
+    const y = parent.position.y + box.node.position.y * parent.scale.y;
+    const halfWidth = box.width * parent.scale.x / 2;
+    const halfHeight = box.height * parent.scale.y / 2;
+    return { left: x - halfWidth, right: x + halfWidth, top: y + halfHeight, bottom: y - halfHeight };
+  };
+  const getVisible = ccView.getVisibleSize;
+  const toggleLabelWidth = component(prefab, developerCaption, "cc.UITransform")._contentSize.width;
+  try {
+    for (const [width, height] of [[430, 932], [360, 800]]) {
+      ccView.getVisibleSize = () => ({ width, height } as any);
+      accountArt.onEnable();
+      accountArt.onDisable();
+      const cardBounds = bounds(card, controls);
+      const serverBounds = bounds(server, controls);
+      const startBounds = bounds(startGame, controls);
+      const toggleBounds = bounds(toggle, tools);
+      const languageBounds = bounds(language, tools);
+      for (const box of [cardBounds, serverBounds, startBounds, toggleBounds, languageBounds]) {
+        assert(box.left > -width / 2 && box.right < width / 2);
+        assert(box.bottom > -height / 2 && box.top < height / 2);
+      }
+      assert(startBounds.top < serverBounds.bottom && serverBounds.top < cardBounds.bottom);
+      assert(languageBounds.right < toggleBounds.left);
+      assert((toggle.width - toggleLabelWidth) * tools.scale.x / 2 >= 14);
+      const artworkTop = backdrop.node.position.y + backdrop.height / 2;
+      assert(Math.min(toggleBounds.bottom, languageBounds.bottom) > artworkTop - backdrop.height * 0.046,
+        "按钮在标题图上缘以上");
+      assert(cardBounds.top < artworkTop - backdrop.height * 0.725, "账号卡上缘在人物面部区域以下");
+    }
+  } finally {
+    ccView.getVisibleSize = getVisible;
+    root.destroy();
+  }
+}
 
 /** 读取选服预制体的实际文字区域，防止缩字组件挂在零尺寸或越出相邻控件的标签上。 */
 async function checkServerPickerText(): Promise<void> {
@@ -261,60 +339,70 @@ async function checkServerPickerText(): Promise<void> {
   cellNode.destroy();
 }
 
-/** 通过语言包与真实组件检查四语首屏，随后用账号快照验证选服和清除会话。 */
+/** 使用打包词条核对账号卡双语文案、默认展开、随机新号入口和关页退订。 */
 async function checkLocalizedLogin(): Promise<void> {
-  for (const [locale, expected] of [["zh-Hant", "開始遊戲"], ["en", "Start Game"], ["ja", "ゲーム開始"], ["zh-Hans", "开始游戏"]]) {
+  const rows = [
+    ["zh-Hant", "開始遊戲"],
+    ["en", "Start Game"],
+    ["ja", "ゲーム開始", "アカウント", "テストログイン", "新規ID", "半角3～32文字（英数字・_・-）で他端末でも使えます", "テストIDを入力"],
+    ["zh-Hans", "开始游戏", "账号切换", "测试账号登录", "随机新号", "3–32 位字母、数字、_ 或 -，可跨设备使用", "输入测试账号"],
+  ];
+  const captions = [
+    [caption, "login.account.start"],
+    [developerCaption, "login.accountSwitch"],
+    [node(prefab, "AccountTitle"), "login.testAccount.title"],
+    [node(prefab, "RandomAccountCaption"), "login.testAccount.random"],
+    [node(prefab, "AccountHint"), "login.testAccount.hint"],
+    [prefab[prefab[edit._placeholderLabel.__id__].node.__id__], "login.account.placeholder"],
+  ];
+  for (const [locale, ...expected] of rows) {
     await installUiLocale(locale);
-    const host = new Node("Label");
-    const label = host.addComponent(Label);
-    const copy = host.addComponent(I18nText);
-    copy.langKey = translation.langKey;
-    (copy as any).onEnable();
-    assert.equal(label.string, expected);
-    (copy as any).onDisable();
-    host.destroy();
+    for (const [index, value] of expected.entries()) {
+      const [serializedHost, key] = captions[index];
+      const serialized = component(prefab, serializedHost, translation.__type__);
+      assert.equal(serialized.langKey, key);
+      assert.equal(serialized.shrink, true);
+      const host = new Node(serializedHost._name);
+      const label = host.addComponent(Label);
+      const copy = host.addComponent(I18nText);
+      copy.langKey = serialized.langKey;
+      copy.shrink = serialized.shrink;
+      (copy as any).onEnable();
+      assert.equal(label.string, value);
+      assert.equal(label.overflow, Label.Overflow.SHRINK);
+      (copy as any).onDisable();
+      host.destroy();
+    }
   }
-  const profile = new AccountModel();
-  let actions: any;
-  let input = "";
-  let visibleRole = "";
-  const server = { id: "local-1", enabled: true };
-  let refresh: () => void;
-  const selection: any = {
-    selected: server,
-    subscribe(fn: () => void) { refresh = fn; return () => {}; },
-    watchAvailability() { return () => {}; },
-  };
-  const binding = new AccountLoginBinding(profile, {
-    accountName: "previous",
-    logout() { profile.replace({ busy: false, role: null, error: "" }); },
-  } as any, {
-    bind(value) { actions = value; return () => {}; },
-    prepareAccount(value) { input = value; },
-    render(state) { visibleRole = state.role?.nickname ?? ""; },
-    showNotice() {},
-  }, undefined, selection);
-  profile.replace({ busy: false, error: "", role: { serverId: "local-1", nickname: "Previous role" } as any });
-  binding.show();
-  assert.equal(visibleRole, "Previous role");
-  selection.selected = { ...server, id: "local-2" };
-  refresh!();
-  assert.equal(visibleRole, "");
-  actions.logout();
-  assert.equal(input, "");
-  selection.selected = server;
-  refresh!();
-  assert.equal(visibleRole, "");
-  binding.close();
 
   // 真实 View 状态刷新只报告一次失败，新一次操作仍允许反馈相同原因。
   const loginView = new AccountLoginView();
-  for (const field of ["loginButton", "restoreButton", "logoutButton"]) {
-    (loginView as any)[field] = new Node(field).addComponent(Button);
-  }
+  loginView.loginButton = new Node("StartGame").addComponent(Button);
+  loginView.randomAccountButton = new Node("RandomAccountButton").addComponent(Button);
+  loginView.developerButton = new Node("DeveloperButton").addComponent(Button);
+  loginView.developerPanel = new Node("DeveloperPanel");
   loginView.accountInput = new Node("AccountInput").addComponent(EditBox);
   loginView.statusLabel = new Node("StatusLabel").addComponent(Label);
-  loginView.profileLabel = new Node("ProfileLabel").addComponent(Label);
+  let randomClicks = 0;
+  const actions = { login() {}, randomAccount() { randomClicks++; } };
+  loginView.developerPanel.active = false;
+  const stop = loginView.bind(actions);
+  assert.equal(loginView.developerPanel.active, true);
+  assert.equal(loginView.accountInput.placeholder, "输入测试账号");
+  loginView.developerButton.node.emit(Button.EventType.CLICK);
+  assert.equal(loginView.developerPanel.active, false);
+  loginView.developerButton.node.emit(Button.EventType.CLICK);
+  assert.equal(loginView.developerPanel.active, true);
+  loginView.randomAccountButton.node.emit(Button.EventType.CLICK);
+  assert.equal(randomClicks, 1);
+  loginView.developerButton.node.emit(Button.EventType.CLICK);
+  stop();
+  loginView.randomAccountButton.node.emit(Button.EventType.CLICK);
+  assert.equal(randomClicks, 1, "关页后随机新号按钮不再交付操作");
+  const stopReopened = loginView.bind(actions);
+  assert.equal(loginView.developerPanel.active, true, "重新打开时不保留上次收起状态");
+  stopReopened();
+
   const feedback: string[] = [];
   const stopFeedback = GlobalUI.instance.bindNotice(text => feedback.push(text));
   try {
@@ -325,7 +413,9 @@ async function checkLocalizedLogin(): Promise<void> {
     assert.equal(loginView.statusLabel.string, "", "失败不留在界面固定提示区");
     loginView.render({ ...state, busy: true, error: "" });
     assert.equal(loginView.statusLabel.string, "正在连接服务器…", "加载进度仍留在界面");
+    assert.equal(loginView.randomAccountButton.interactable, false);
     loginView.render(state);
+    assert.equal(loginView.randomAccountButton.interactable, true);
     assert.equal(feedback.length, 2, "下一次操作失败可再次反馈");
   } finally {
     stopFeedback();
@@ -375,5 +465,8 @@ function checkTipGeometry(): void {
   }
 }
 
+checkAccountCardGeometry();
 checkTipGeometry();
-void checkServerPickerText().then(checkLocalizedLogin).catch(error => { console.error(error); process.exitCode = 1; });
+void checkServerPickerText().then(checkLocalizedLogin)
+  .then(() => console.log("login-presentation-check passed: account card, viewport, bilingual controls, Spine converter and Prefab graph"))
+  .catch(error => { console.error(error); process.exitCode = 1; });

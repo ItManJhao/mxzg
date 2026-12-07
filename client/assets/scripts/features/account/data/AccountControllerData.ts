@@ -11,9 +11,9 @@ export interface ISessionStore {
     /** 自动失效时只清对应令牌。省略令牌表示用户主动清理。 */
     clear(expectedToken?: string): void;
 
-    /** 读取当前开发入口最近登录的账号名。 */
+    /** 读取当前开发入口用于登录页预填的账号名。 */
     readAccount?(): string | null;
-    /** 保存已验证的账号名，供下次打开登录页预填。 */
+    /** 保存生成的游客号或最近成功登录的账号名。 */
     writeAccount?(account: string): void;
     /** 用户主动清除本机会话时一并删除账号提示。 */
     clearAccount?(): void;

@@ -11,6 +11,7 @@ import { AccountModel } from "../assets/scripts/features/account/AccountModel";
 import { AccountOperations } from "../assets/scripts/features/account/AccountOperations";
 import { AccountApi } from "../assets/scripts/features/account/AccountApi";
 import { AccountController } from "../assets/scripts/features/account/AccountController";
+import { AccountLoginBinding } from "../assets/scripts/features/account/ui/AccountLoginBinding";
 import { SessionChanged } from "../assets/scripts/kernel/framework/SessionChanged";
 import type { GameFrame } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
 import { SocketFailure, type GlobalSocket } from "../assets/scripts/kernel/network/GlobalSocket";
@@ -207,6 +208,88 @@ function sharedAccountStorage() {
     };
 }
 
+/** 随机换号清除当前凭证；迟到的旧登录不能把账号和角色写回。 */
+async function randomAccountCancelsLogin(): Promise<void> {
+    const model = new AccountModel();
+    const storage = sharedAccountStorage();
+    const pendingReply = gate();
+    const session: AccountSession = { accessToken: "a".repeat(43), expiresAt: "2099-01-01T00:00:00Z" };
+    const role = { id: "alpha", serverId: "local-1", nickname: "测试角色", level: 1, gold: 0, diamonds: 0 };
+    const service = new AccountController(model, {
+        developmentLogin: async account => {
+            if (account === "late") {
+                await pendingReply.wait;
+            }
+            return { session, role: { ...role, id: account } };
+        },
+        currentRole: async () => role,
+    }, storage);
+    const previousCrypto = Object.getOwnPropertyDescriptor(globalThis, "crypto");
+    let available = true;
+    Object.defineProperty(globalThis, "crypto", {
+        configurable: true,
+        value: {
+            getRandomValues(samples: Uint16Array) {
+                if (!available) {
+                    throw new Error("预览随机源不可用");
+                }
+                return samples.fill(2);
+            },
+        },
+    });
+    try {
+        assert(await service.login("alpha", role.serverId));
+        assert.equal(storage.read()?.accessToken, session.accessToken);
+        const first = service.randomizeAccount();
+        assert.match(first, /^guest_[a-z0-9]{8}$/);
+        assert.equal(service.currentRole, null);
+        assert.equal(storage.read(), null);
+        assert.equal(storage.readAccount(), first);
+
+        const late = service.login("late", role.serverId);
+        const next = service.randomizeAccount();
+        assert.match(next, /^guest_[a-z0-9]{8}$/);
+        assert.notEqual(next, first, "随机源重复抽样时也不能返回刚使用的游客号");
+        pendingReply.open();
+        assert.equal(await late, false);
+        assert.equal(service.hasSession, false);
+        assert.equal(service.accountName, next);
+        assert.equal(storage.readAccount(), next);
+        assert.equal(storage.read(), null);
+
+        available = false;
+        const fallback = service.randomizeAccount();
+        assert.match(fallback, /^guest_[a-z0-9]{8}$/);
+        assert.notEqual(fallback, next);
+        assert.equal(storage.readAccount(), fallback);
+
+        assert(await service.login("alpha", role.serverId));
+        service.logout();
+        let prefilled = "";
+        const page = new AccountLoginBinding(model, service, {
+            bind: () => () => {},
+            prepareAccount: value => { prefilled = value; },
+            render: () => {},
+            showNotice: () => {},
+        });
+        page.show();
+        try {
+            assert.match(prefilled, /^guest_[a-z0-9]{8}$/, "角色设置退出后，重开登录页也能直接进入新号");
+            assert.equal(storage.readAccount(), prefilled);
+        } finally {
+            page.close();
+        }
+    } finally {
+        pendingReply.open();
+        service.dispose();
+        if (previousCrypto) {
+            Object.defineProperty(globalThis, "crypto", previousCrypto);
+        } else {
+            Reflect.deleteProperty(globalThis, "crypto");
+        }
+    }
+}
+
 /** 令牌失效和刷新页面后只预填账号，手动退出才清除预填记录。 */
 async function remembersAccountAfterExpiration(): Promise<void> {
     const storage = sharedAccountStorage();
@@ -320,7 +403,10 @@ async function preservesCacheWhenSameTokenMovesToNewTab(): Promise<void> {
 /** 用真实账号装配读写同源存储，只替换 Cocos 存储实现及登录鉴权回包。 */
 async function checksCompositionPersistence(): Promise<void> {
     const directory = "wss://shared.test/api/v1/game/socket";
+    const otherDirectory = "wss://other.test/api/v1/game/socket";
     const serverId = "local-1";
+    const sessionKey = "mxzg.remake.developmentSession";
+    const accountKey = `mxzg.remake.lastDevelopmentAccount:${directory}`;
     const previousStorage = Object.getOwnPropertyDescriptor(sys, "localStorage");
     const values = new Map<string, string>();
     Object.defineProperty(sys, "localStorage", {
@@ -347,29 +433,63 @@ async function checksCompositionPersistence(): Promise<void> {
         role(token === previousToken ? "alpha" : "beta"));
     const controllers: AccountController[] = [];
     /** 每次装配代表一个新页面，只有持久存储跨页面保留。 */
-    const page = async () => {
-        const { controller } = await AccountComposition.create(directory);
+    const page = async (socketUrl = directory) => {
+        const { controller } = await AccountComposition.create(socketUrl);
         controllers.push(controller);
         return controller;
     };
     try {
         const first = await page();
+        const guest = first.accountName;
+        assert.match(guest, /^guest_[a-z0-9]{8}$/);
+        assert.equal(values.get(accountKey), guest, "首次分配立即写入账号提示");
+        assert.equal((await page()).accountName, guest, "未登录也能跨刷新保留游客号");
+        assert.equal(await first.restore(), false);
+        assert.equal(gatewayLogin.mock.callCount(), 0, "分配游客号只预填输入框");
+        values.set(accountKey, "player_1");
+        assert.equal((await page()).accountName, "player_1", "已保存的手动账号保持可用");
+
         assert(await first.login("alpha", serverId));
+        const primarySession = values.get(sessionKey);
+        const alternate = await page(otherDirectory);
+        assert.match(alternate.accountName, /^guest_[a-z0-9]{8}$/, "其他目录的会话不用于当前入口预填");
+        assert.equal(values.get(`mxzg.remake.lastDevelopmentAccount:${otherDirectory}`), alternate.accountName);
+        assert.equal(await alternate.restore(), false);
+        assert.equal(gatewayRestore.mock.callCount(), 0, "其他目录的令牌不发起鉴权");
+        alternate.randomizeAccount();
+        assert.equal(values.get(sessionKey), primarySession, "换号保留其他目录的凭证");
+
         const next = await page();
         assert(await next.login("beta", serverId));
+        assert.equal(values.get(accountKey), "beta", "手动登录成功后保存输入的账号");
         first.rejectSession(previousToken, "登录已失效，请重新登录", "UNAUTHENTICATED");
 
+        values.set(accountKey, "player_1");
         const reloaded = await page();
+        assert.equal(reloaded.accountName, "beta", "有效会话的账号优先于已保存的输入提示");
         assert(await reloaded.restore(), "旧页面的失效消息不能删除真实持久存储中的新凭证");
         assert.equal(reloaded.currentRole?.id, "beta");
         assert.equal(reloaded.accountName, "beta");
+        values.set(accountKey, "beta");
         reloaded.rejectSession(nextToken, "登录已失效，请重新登录", "UNAUTHENTICATED");
         const withHint = await page();
         assert.equal(await withHint.restore(), false, "仅缓存账号名时不能建立授权会话");
         assert.equal(withHint.accountName, "beta");
         assert.equal(gatewayRestore.mock.callCount(), 1);
         withHint.logout();
-        assert.equal((await page()).accountName, "");
+        assert.equal(values.has(accountKey), false);
+        values.set(accountKey, "BAD ACCOUNT");
+        values.set(sessionKey, JSON.stringify({
+            accessToken: previousToken,
+            expiresAt: "2000-01-01T00:00:00Z",
+            account: "alpha",
+            route: { directoryUrl: directory, socketUrl: directory, serverId },
+        }));
+        const expired = await page();
+        assert.match(expired.accountName, /^guest_[a-z0-9]{8}$/, "过期会话和无效账号提示不用于预填");
+        assert.equal(await expired.restore(), false);
+        assert.equal(expired.accountName, values.get(accountKey));
+        assert.equal(values.has(sessionKey), false);
     } finally {
         for (const controller of controllers) {
             controller.dispose();
@@ -387,6 +507,7 @@ async function checksCompositionPersistence(): Promise<void> {
 /** 顺序执行账号交付检查，每例都有独立账号状态。 */
 async function main(): Promise<void> {
     await requiresAcceptedInitialState();
+    await randomAccountCancelsLogin();
     await remembersAccountAfterExpiration();
     await protectsOtherTabsSession();
     await preservesCacheWhenSameTokenMovesToNewTab();
@@ -397,7 +518,7 @@ async function main(): Promise<void> {
     }
     await deliversBusinessFailure();
     await checksEventDelivery();
-    console.log("角色操作：账号预填、凭证缓存、标签页接管、换号、迟到回包和账号归属通过");
+    console.log("角色操作：游客号分配与持久化、自动恢复、随机换号、迟到回包和账号归属通过");
 }
 
 // 未兑现的 Promise 不会自行维持 Node 进程；阻断后续阶段的回归也必须以失败结束。

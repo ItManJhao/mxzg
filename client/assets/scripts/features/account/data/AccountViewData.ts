@@ -10,9 +10,8 @@ import type { DecorationTab } from "./AccountUtilityData";
 export interface IAccountActions {
     login(account: string): void;
 
-    restore(): void;
-
-    logout(): void;
+    /** 清除旧会话并在输入框显示新的测试账号。 */
+    randomAccount(): void;
 
     chooseServer?(): void;
 

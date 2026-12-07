@@ -29,14 +29,10 @@ export class AccountLoginView extends BaseView implements IAccountView {
     @property(EditBox) accountInput: EditBox | null = null;
     /** 进入游戏按钮，提交输入的开发账号。 */
     @property(Button) loginButton: Button | null = null;
-    /** 恢复本机会话入口。 */
-    @property(Button) restoreButton: Button | null = null;
-    /** 清除本机会话入口。 */
-    @property(Button) logoutButton: Button | null = null;
+    /** 生成并回填新的开发游客号。 */
+    @property(Button) randomAccountButton: Button | null = null;
     /** 连接进度；操作失败统一交全局飘字，不留在固定说明区。 */
     @property(Label) statusLabel: Label | null = null;
-    /** 开发渠道说明，不作为角色资料窗口。 */
-    @property(Label) profileLabel: Label | null = null;
     /** 仅开发联调使用的账号设置面板。 */
     @property(Node) developerPanel: Node | null = null;
     /** 展开或收起开发设置。 */
@@ -54,15 +50,12 @@ export class AccountLoginView extends BaseView implements IAccountView {
 
     /** 绑定本页操作并返回解绑函数，页面关闭后不保留点击回调。 */
     bind(actions: IAccountActions): () => void {
-        for (const name of ["accountInput", "loginButton", "restoreButton", "logoutButton", "statusLabel", "profileLabel"]) {
+        for (const name of ["accountInput", "loginButton", "randomAccountButton", "statusLabel", "developerPanel", "developerButton"]) {
             if (!(this as unknown as Record<string, unknown>)[name]) throw new Error("AccountLogin Prefab 未绑定 " + name);
         }
+        const panel = this.developerPanel!;
+        panel.active = true;
         const login = () => actions.login(this.accountInput!.string);
-        const restore = () => actions.restore();
-        const logout = () => actions.logout();
-        const toggleDeveloper = () => {
-            if (this.developerPanel) this.developerPanel.active = !this.developerPanel.active;
-        };
         const stops: Array<() => void> = [];
         const listen = (button: Button | null, callback: () => void) => {
             const node = button?.node;
@@ -70,9 +63,8 @@ export class AccountLoginView extends BaseView implements IAccountView {
             stops.push(UIButton.bind(node, callback));
         };
         listen(this.loginButton, login);
-        listen(this.restoreButton, restore);
-        listen(this.logoutButton, logout);
-        listen(this.developerButton, toggleDeveloper);
+        listen(this.randomAccountButton, () => actions.randomAccount());
+        listen(this.developerButton, () => { panel.active = !panel.active; });
         listen(this.serverButton, () => actions.chooseServer?.());
         listen(this.languageButton, () => actions.chooseLanguage?.());
         this.localize();
@@ -82,9 +74,8 @@ export class AccountLoginView extends BaseView implements IAccountView {
     /** 根据账号状态与所选区服的实际可达性更新操作，维护期间仍允许选择其他区服。 */
     render(state: AccountState, canEnter = true): void {
         this.loginButton!.interactable = !state.busy && canEnter;
-        this.restoreButton!.interactable = !state.busy;
+        this.randomAccountButton!.interactable = !state.busy;
         this.accountInput!.enabled = !state.busy;
-        this.logoutButton!.interactable = !state.busy;
         if (this.developerButton) this.developerButton.interactable = !state.busy;
         if (this.serverButton) this.serverButton.interactable = !state.busy;
         if (this.languageButton) this.languageButton.interactable = !state.busy;
@@ -95,9 +86,6 @@ export class AccountLoginView extends BaseView implements IAccountView {
             this.showNotice(error);
         }
         this.lastError = error;
-        this.profileLabel!.string = state.role
-            ? i18n.t("login.profile.current", state.role.nickname)
-            : i18n.t("login.profile.local");
     }
 
     /** 打开本页的选服弹窗，页面关闭时由 GlobalUI 一并取消或关闭。 */
@@ -127,8 +115,7 @@ export class AccountLoginView extends BaseView implements IAccountView {
 
     /** 静态文字使用启动语种，账号和所选服务器名称仍保留原值。 */
     private localize(): void {
-        for (const label of [this.statusLabel, this.profileLabel,
-            this.accountInput?.textLabel, this.accountInput?.placeholderLabel]) {
+        for (const label of [this.statusLabel, this.accountInput?.textLabel, this.accountInput?.placeholderLabel]) {
             GameLocalizedLabels.font(label);
         }
         const placeholder = GlobalI18n.instance.text("login.account.placeholder");

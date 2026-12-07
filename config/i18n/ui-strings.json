@@ -209,18 +209,6 @@
     "en": "Connecting to server…",
     "ja": "サーバーに接続中…"
   },
-  "login.profile.current": {
-    "zh-Hans": "当前角色：%s",
-    "zh-Hant": "目前角色：%s",
-    "en": "Current character: %s",
-    "ja": "現在のキャラクター：%s"
-  },
-  "login.profile.local": {
-    "zh-Hans": "仅供本机联调 · 暂未接入正式渠道账号",
-    "zh-Hant": "僅供本機聯調 · 尚未接入正式渠道帳號",
-    "en": "Local testing only · Platform accounts are unavailable",
-    "ja": "ローカル検証用 · プラットフォームアカウントは未対応です"
-  },
   "login.server.none": {
     "zh-Hans": "暂无可选区服",
     "zh-Hant": "暫無可選伺服器",
@@ -252,10 +240,10 @@
     "ja": "サーバー選択"
   },
   "login.account.placeholder": {
-    "zh-Hans": "请输入开发账号",
+    "zh-Hans": "输入测试账号",
     "zh-Hant": "請輸入開發帳號",
     "en": "Enter your test account",
-    "ja": "テストアカウントを入力"
+    "ja": "テストIDを入力"
   },
   "login.account.start": {
     "zh-Hans": "开始游戏",
@@ -263,23 +251,13 @@
     "en": "Start Game",
     "ja": "ゲーム開始"
   },
-  "login.account.restore": {
-    "zh-Hans": "恢复会话",
-    "zh-Hant": "恢復工作階段",
-    "en": "Restore Session",
-    "ja": "セッションを復元"
+  "login.testAccount.random": {
+    "zh-Hans": "随机新号",
+    "ja": "新規ID"
   },
-  "login.account.logout": {
-    "zh-Hans": "清除会话",
-    "zh-Hant": "清除工作階段",
-    "en": "Clear Session",
-    "ja": "セッションを消去"
-  },
-  "login.account.developer": {
-    "zh-Hans": "开发设置",
-    "zh-Hant": "開發設定",
-    "en": "Developer Settings",
-    "ja": "開発者設定"
+  "login.accountSwitch": {
+    "zh-Hans": "账号切换",
+    "ja": "アカウント"
   },
   "boot.prepareLogin": {
     "zh-Hans": "准备登录资源",
@@ -1199,17 +1177,13 @@
     "en": "Live ·",
     "ja": "本番 ·"
   },
-  "login.account.title": {
-    "zh-Hans": "本机开发登录设置",
-    "zh-Hant": "本機開發登入設定",
-    "en": "Local Login Settings",
-    "ja": "開発用ログイン設定"
+  "login.testAccount.title": {
+    "zh-Hans": "测试账号登录",
+    "ja": "テストログイン"
   },
-  "login.account.hint": {
-    "zh-Hans": "账号：3–32 位英文、数字、下划线或连字符",
-    "zh-Hant": "帳號：3–32 位英文字母、數字、底線或連字號",
-    "en": "Account: 3–32 letters, digits, underscores or hyphens",
-    "ja": "アカウント：英数字・アンダースコア・ハイフンで3～32文字"
+  "login.testAccount.hint": {
+    "zh-Hans": "3–32 位字母、数字、_ 或 -，可跨设备使用",
+    "ja": "半角3～32文字（英数字・_・-）で他端末でも使えます"
   },
   "login.account.invalid": {
     "zh-Hans": "账号需为 3–32 位英文、数字、下划线或连字符",

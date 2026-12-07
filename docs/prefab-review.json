@@ -9523,7 +9523,7 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "结构检查通过但视觉待验收",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "82a47367074a2f7bc5c81a83403340752569cd90fb916784ba496a44dfa96262"
+    "sha256": "c2ce1a3138397afe52c47307816187a80189a2a8c1581ddd26c43582b8dbac81"
   },
   {
     "path": "client/assets/bundles/module/login/prefabs/LanguagePickerView.prefab",

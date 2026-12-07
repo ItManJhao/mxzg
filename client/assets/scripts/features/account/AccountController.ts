@@ -1,6 +1,6 @@
 /**
  * 账号会话服务：统一登录、恢复、失效和退出。
- * 最近使用的开发账号名只用于登录页预填，令牌仍由服务端校验。
+ * 本机开发账号名用于登录页预填，令牌仍由服务端校验。
  */
 import type { ISessionStore } from "./data/AccountControllerData";
 import type { RoleProfile } from "./data/AccountModelData";
@@ -13,6 +13,7 @@ import { AccountModel } from "./AccountModel";
 import { AccountApi } from "./AccountApi";
 import { SocketFailure } from "../../kernel/network/GlobalSocket";
 
+const DEVELOPMENT_ACCOUNT_PATTERN = /^[a-z0-9_-]{3,32}$/;
 
 export class AccountController {
     /** 应用安装的统一状态交付口，接纳身份与资产提交处于同一通知批次。 */
@@ -37,10 +38,21 @@ export class AccountController {
         private readonly store: ISessionStore, private readonly now: () => number = Date.now) {
         this.safely(() => {
             const account = this.store.readAccount?.();
-            if (account && /^[a-z0-9_-]{3,32}$/.test(account)) {
+            if (account && DEVELOPMENT_ACCOUNT_PATTERN.test(account)) {
                 this.rememberedAccount = account;
             }
         });
+    }
+
+    /** 以可恢复凭证或本机账号预填，首次使用或主动退出后直接保存一个开发游客号。 */
+    public initializeDevelopmentAccount(): string {
+        const session = this.readRestorableSession();
+        if (session && Date.parse(session.expiresAt) > this.now()) {
+            this.rememberAccount(session.account, true);
+        } else if (!this.rememberedAccount) {
+            this.rememberAccount(AccountController.generateGuestAccount(), false);
+        }
+        return this.accountName;
     }
 
     /** 返回实际登录账号或最近使用的账号名，供登录页预填。 */
@@ -111,7 +123,7 @@ export class AccountController {
         this.session = null;
         this.api.disconnect?.();
         this.safely(() => this.store.clear());
-        if (!/^[a-z0-9_-]{3,32}$/.test(normalized)) {
+        if (!DEVELOPMENT_ACCOUNT_PATTERN.test(normalized)) {
             this.model.replace({ busy: false, role: null, error: GlobalI18n.instance.t("login.account.invalid") });
             return false;
         }
@@ -131,22 +143,16 @@ export class AccountController {
             return false;
         }
         const operation = ++this.operation;
-        let session = this.session;
-        try {
-            session = session || this.store.read();
-            if (session) session = AccountApi.readSession(session);
-        } catch {
-            session = null;
-        }
+        let session = this.readRestorableSession();
         if (!session) {
             this.invalidate("");
             return false;
         }
-        this.rememberAccount(session.account, true);
         if (Date.parse(session.expiresAt) <= this.now()) {
             this.expire(session.accessToken);
             return false;
         }
+        this.rememberAccount(session.account, true);
         this.model.replace({ busy: true, role: null, error: "" });
         try {
             const role = await this.api.currentRole(session.accessToken, session.route);
@@ -181,6 +187,18 @@ export class AccountController {
         this.safely(() => this.store.clear());
         this.safely(() => this.store.clearAccount?.());
         this.invalidate("");
+    }
+
+    /** 退出旧账号并作废其在途操作，生成并立即保存不同于原账号的新游客号。 */
+    public randomizeAccount(): string {
+        if (this.disposed) {
+            return this.accountName;
+        }
+        const previous = this.accountName;
+        this.logout();
+        const account = AccountController.generateGuestAccount(previous);
+        this.rememberAccount(account, false);
+        return account;
     }
 
     /** 场景退出时结束本次登录及连接，保留已保存的凭证供下次启动恢复。 */
@@ -294,17 +312,44 @@ export class AccountController {
         this.invalidate(GlobalI18n.instance.t("login.failure.UNAUTHENTICATED"), token);
     }
 
-    /** 登录成功后保存账号名。冷启动迁移旧缓存时只填尚未保存的账号提示。 */
+    /** 存储损坏或不可访问时没有可用于恢复的凭证。 */
+    private readRestorableSession(): AccountSession | null {
+        try {
+            const session = this.session ?? this.store.read();
+            return session ? AccountApi.readSession(session) : null;
+        } catch {
+            return null;
+        }
+    }
+
+    /** 保存开发账号提示；恢复时避免覆盖已有合法记录。 */
     private rememberAccount(account: string | undefined, restoring: boolean): void {
         if (!account) {
             return;
         }
         this.rememberedAccount = account;
         this.safely(() => {
-            if (!restoring || !this.store.readAccount?.()) {
+            if (!restoring || !DEVELOPMENT_ACCOUNT_PATTERN.test(this.store.readAccount?.() ?? "")) {
                 this.store.writeAccount?.(account);
             }
         });
+    }
+
+    /** 优先使用系统随机源；旧预览环境生成的账号名也只用于区分测试角色。 */
+    private static generateGuestAccount(previous = ""): string {
+        const alphabet = "0123456789abcdefghijklmnopqrstuvwxyz";
+        let samples: Uint16Array | undefined;
+        try {
+            samples = globalThis.crypto?.getRandomValues(new Uint16Array(8));
+        } catch {
+            // 原生预览未提供可用的 Web Crypto 时仍允许测试登录。
+        }
+        samples ??= Uint16Array.from({ length: 8 }, () => Math.floor(Math.random() * 65536));
+        const characters = Array.from(samples, value => alphabet[value % alphabet.length]);
+        if (`guest_${characters.join("")}` === previous) {
+            characters[7] = alphabet[(samples[7] + 1) % alphabet.length];
+        }
+        return `guest_${characters.join("")}`;
     }
 
     /** 首包和模块数据在同一批次提交；恢复时只更新仍为原令牌的持久记录。 */

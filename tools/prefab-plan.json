@@ -349,7 +349,7 @@
       "phases": [
         "当前已实现"
       ],
-      "reason": "登录、选服、更新，以及首次进城的命名和新手赠礼",
+      "reason": "测试账号登录卡、语言、选服、更新，以及首次进城的命名和新手赠礼",
       "names": [
         "AccountLoginView",
         "LanguagePickerView",

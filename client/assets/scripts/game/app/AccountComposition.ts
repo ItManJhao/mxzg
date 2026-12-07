@@ -21,7 +21,7 @@ import { MAIN_SOCKET_OPTIONS } from "./MainSocketOptionsUtils";
 /** 开发令牌继续使用旧存储键，兼容已保存的会话。 */
 const SESSION_KEY = "mxzg.remake.developmentSession";
 
-/** 最近账号名按当前目录入口隔离，令牌失效时可独立保留。 */
+/** 开发账号名按当前目录入口隔离，令牌失效时可独立保留。 */
 const ACCOUNT_HINT_PREFIX = "mxzg.remake.lastDevelopmentAccount:";
 
 /** 同一次应用启动共用的账号、连接与选服服务。 */
@@ -89,21 +89,27 @@ export class AccountComposition {
                 return null;
             }
         };
+        /** 登录前目录只知道入口地址，具体区服的绑定仍在恢复时核对。 */
+        const readSessionForDirectory = () => {
+            const session = readStoredSession();
+            if (!session) {
+                return null;
+            }
+            const belongsToDirectory = session.route
+                ? session.route.directoryUrl === socket.directoryUrl
+                : AccountComposition.canRestoreLegacySession(connection.socketUrl);
+            return belongsToDirectory ? session : null;
+        };
         const controller = new AccountController(model, api, {
-            read: () => {
-                const session = readStoredSession();
-                if (session && !session.route && !AccountComposition.canRestoreLegacySession(connection.socketUrl)) {
-                    return null;
-                }
-                return session;
-            },
+            read: readSessionForDirectory,
             write: (session, expectedToken) => {
-                if (expectedToken === undefined || readStoredSession()?.accessToken === expectedToken) {
+                if (expectedToken === undefined || readSessionForDirectory()?.accessToken === expectedToken) {
                     storage.setItem(SESSION_KEY, JSON.stringify(session));
                 }
             },
             clear: expectedToken => {
-                if (expectedToken === undefined || readStoredSession()?.accessToken === expectedToken) {
+                const session = readSessionForDirectory();
+                if (session && (expectedToken === undefined || session.accessToken === expectedToken)) {
                     storage.removeItem(SESSION_KEY);
                 }
             },
@@ -111,6 +117,7 @@ export class AccountComposition {
             writeAccount: name => storage.setItem(accountKey, name),
             clearAccount: () => storage.removeItem(accountKey),
         });
+        controller.initializeDevelopmentAccount();
         return {model, socket, controller, servers, storageNamespace: connection.storageNamespace};
     }
 
