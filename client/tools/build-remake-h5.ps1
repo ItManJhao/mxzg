@@ -113,13 +113,20 @@ New-Item -ItemType Directory -Force -Path $workspace, $logs | Out-Null
 $buildLock = [IO.File]::Open((Join-Path $logs 'build.lock'), 'OpenOrCreate', 'ReadWrite', 'None')
 try {
     $packageGenerator = Join-Path $repositoryRoot 'tools/generate_config_package.cjs'
-    & node $packageGenerator --write
-    if ($LASTEXITCODE -ne 0) {
-        throw 'Configuration package generation failed; no sources were copied.'
-    }
-    $summaryJson = & node -e 'console.log(JSON.stringify(require(process.argv[1]).generateConfigPackage({check:true})))' $packageGenerator
-    if ($LASTEXITCODE -ne 0) {
-        throw 'Configuration package validation failed; no sources were copied.'
+    # 配置包生成与校验使用本次构建选定的 Python，随后恢复调用方环境。
+    $originalPython = $env:MXZG_PYTHON
+    try {
+        $env:MXZG_PYTHON = $PythonPath
+        & node $packageGenerator --write
+        if ($LASTEXITCODE -ne 0) {
+            throw 'Configuration package generation failed; no sources were copied.'
+        }
+        $summaryJson = & node -e 'console.log(JSON.stringify(require(process.argv[1]).generateConfigPackage({check:true})))' $packageGenerator
+        if ($LASTEXITCODE -ne 0) {
+            throw 'Configuration package validation failed; no sources were copied.'
+        }
+    } finally {
+        $env:MXZG_PYTHON = $originalPython
     }
     $packageSummary = $summaryJson | ConvertFrom-Json
     Write-Host '[BUILD] Copying sources to an isolated repository-shaped Creator project.'

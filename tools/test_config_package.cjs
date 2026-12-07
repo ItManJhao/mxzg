@@ -1,5 +1,5 @@
 /**
- * 配置压缩包专项：验证确定性、版本、启动拆分、官方 Bundle UUID 排除及生成解码器三入口互通。
+ * 配置压缩包专项：验证确定性、版本、语言包缓存、官方 Bundle UUID 排除及生成解码器三入口互通。
  * 正例再只读核对当前项目；不启动 Creator、不运行真实构建，产物去重仍须发布前实际验证。
  */
 const assert = require('node:assert/strict');
@@ -111,6 +111,65 @@ function verifyCodec(projectRoot, archiveBytes) {
     }
 }
 
+/** 使用真实子进程验证语言包缓存；投影夹具沿用 Node 专项的运行环境。 */
+function verifyLanguagePackageCache(projectRoot) {
+    const input = fixture(projectRoot);
+    const exporter = path.join(projectRoot, 'tools/export_gameconfig.py');
+    const strings = path.join(projectRoot, 'config/i18n/ui-strings.json');
+    write(input.planFile, 'const LOADING_PLAN = {login:[],enterGame:[{configPackage:true}]};');
+    write(path.join(input.directory, 'loadingtips.json'), { rows: [{ idx: 2, tips: '42' }] });
+    write(path.join(input.directory, 'languagetype.json'), { rows: [{ idx: 1, lang_key: 'zh_cn' }] });
+    write(path.join(input.directory, 'languagetype.json.meta'), {
+        importer: 'json', uuid: '00000000-0000-4000-8000-000000000004',
+    });
+    write(path.join(projectRoot, 'config/i18n/locales.json'), {
+        format: 1, locales: [{ locale: 'zh-Hans', aliases: [], languageId: 1, column: 'zh_cn' }], fallback: ['zh-Hans'],
+    });
+    write(strings, {});
+    for (const workbook of ['language', 'dailytaskmain', 'achievement']) {
+        write(path.join(projectRoot, 'config/gameconfig', workbook + '.xlsx'), '投影夹具工作簿');
+    }
+    write(exporter, 'process.stdout.write(JSON.stringify([[42, "加载中"]]));\n');
+
+    const python = process.env.MXZG_PYTHON;
+    const missingPython = path.join(projectRoot, 'missing-python.exe');
+    try {
+        process.env.MXZG_PYTHON = process.execPath;
+        const generated = generateConfigPackage({ projectRoot });
+        assert.equal(generated.workbookKeys, 1);
+
+        process.env.MXZG_PYTHON = missingPython;
+        assert.deepEqual(generateConfigPackage({ projectRoot }).changed, [], '语言包未变更时写入模式无需 Python');
+        const bootMeta = path.join(input.directory, 'lang-boot-zh-Hans.json.meta');
+        fs.unlinkSync(bootMeta);
+        assert.deepEqual(generateConfigPackage({ projectRoot }).changed, [bootMeta], '缓存命中仍须补齐 asset meta');
+        assert.deepEqual(generateConfigPackage({ projectRoot, check: true }).changed, []);
+
+        const fullPackage = path.join(input.directory, 'lang-zh-Hans.bin');
+        fs.appendFileSync(fullPackage, 'tampered');
+        process.env.MXZG_PYTHON = process.execPath;
+        assert.deepEqual(generateConfigPackage({ projectRoot }).changed, [fullPackage], '写入模式必须恢复损坏的语言包');
+
+        write(strings, { 'fixture.key': { 'zh-Hans': '新增应用文案' } });
+        process.env.MXZG_PYTHON = missingPython;
+        assert.throws(() => generateConfigPackage({ projectRoot }), error =>
+            error.message.includes(missingPython) && error.message.includes('错误码 ENOENT'));
+
+        const stderr = '语言投影失败\n工作簿含有重复键\n';
+        write(exporter, `process.stderr.write(${JSON.stringify(stderr)});\nprocess.exitCode = 27;\n`);
+        process.env.MXZG_PYTHON = process.execPath;
+        assert.throws(() => generateConfigPackage({ projectRoot }), error =>
+            error.message.includes(process.execPath) && error.message.includes('退出码 27')
+                && error.message.includes(stderr.trimEnd()));
+    } finally {
+        if (python === undefined) {
+            delete process.env.MXZG_PYTHON;
+        } else {
+            process.env.MXZG_PYTHON = python;
+        }
+    }
+}
+
 /** 运行正例与负例；失败时仍只清理由本专项创建的临时项目。 */
 async function main() {
     assert.equal(crc32(Buffer.from('123456789')), 'cbf43926', 'CRC32 必须符合标准测试向量');
@@ -207,6 +266,7 @@ async function main() {
         generateConfigPackage({ projectRoot });
         fs.unlinkSync(invalidSource);
         assert.throws(() => generateConfigPackage({ projectRoot }), /schema.*缺少源/);
+        verifyLanguagePackageCache(path.join(projectRoot, 'localized'));
     } finally {
         assert(projectRoot.startsWith(TEMP_ROOT + path.sep + 'config-package-test-'));
         fs.rmSync(projectRoot, { recursive: true, force: true });
@@ -223,7 +283,7 @@ async function main() {
     const hook = require('../client/extensions/mxzg-bag-build/hooks');
     const hookResult = await hook.onBeforeBuild({}, {});
     assert.equal(hookResult.version, current.version, '固定构建入口必须检查当前配置包');
-    console.log('配置包专项通过：标准 CRC、规范化、确定性、启动/schema 版本、ZIP 内容、原 UUID、过滤保留/更新、损坏拒绝、解码器三入口互通/漂移、检查零写入及构建前核验。');
+    console.log('配置包专项通过：标准 CRC、规范化、确定性、启动/schema 版本、ZIP 内容、语言包缓存与子进程错误、原 UUID、过滤保留/更新、损坏拒绝、解码器三入口互通/漂移、检查零写入及构建前核验。');
     console.log(JSON.stringify({ ...current, buildDeduplication: '静态规则已核验；本批未运行真实 Creator 构建' }));
 }
 

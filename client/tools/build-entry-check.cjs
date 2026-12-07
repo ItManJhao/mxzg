@@ -19,10 +19,10 @@ function write(file, content) {
 }
 
 /** 只运行准备模式，返回退出码及日志供正反例断言；绝不传真实构建参数。 */
-function prepare(project, extra = []) {
+function prepare(project, extra = [], env = process.env) {
     return spawnSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File',
         path.join(project, 'client/tools/build-remake-h5.ps1'), '-PrepareOnly', ...extra], {
-        cwd: project, encoding: 'utf8', timeout: 30000, windowsHide: true,
+        cwd: project, env, encoding: 'utf8', timeout: 30000, windowsHide: true,
     });
 }
 
@@ -46,10 +46,12 @@ function fixture(project) {
     write(path.join(project, 'tools/generate_config_package.cjs'), `
 const fs = require('node:fs');
 const path = require('node:path');
-exports.generateConfigPackage = ({check}) => ({version:'fixture-version',changed:[],check,source:__dirname});
+exports.generateConfigPackage = ({check}) => ({version:'fixture-version',changed:[],check,source:__dirname,pythonPath:process.env.MXZG_PYTHON});
 if (require.main === module) {
     if (fs.existsSync(path.join(__dirname,'../config/reject-input'))) process.exit(2);
-    if (process.argv.includes('--write')) fs.writeFileSync(path.join(__dirname,'../client/assets/package-marker.txt'),'generated before copy');
+    if (process.argv.includes('--write')) {
+        fs.writeFileSync(path.join(__dirname,'../client/assets/package-python.txt'), process.env.MXZG_PYTHON ?? '');
+    }
     console.log(JSON.stringify(exports.generateConfigPackage({check:true})));
 }
 
@@ -104,7 +106,10 @@ function main() {
     const link = path.join(isolated, 'client/assets');
     try {
         fixture(project);
-        const first = prepare(project, ['-ResourceServer', 'http://127.0.0.1:37460/resources']);
+        const pythonPath = path.join(project, 'explicit python.exe');
+        const inheritedPythonPath = path.join(project, 'inherited python.exe');
+        const first = prepare(project, ['-ResourceServer', 'http://127.0.0.1:37460/resources', '-PythonPath', pythonPath],
+            { ...process.env, MXZG_PYTHON: inheritedPythonPath });
         assert.equal(first.status, 0, first.stdout + first.stderr);
         const preparedPath = path.join(project, 'client/temp/remake-h5-build/prepared.json');
         const prepared = JSON.parse(fs.readFileSync(preparedPath, 'utf8').replace(/^\uFEFF/, ''));
@@ -119,7 +124,9 @@ function main() {
         assert.deepEqual(options.bundleConfigs, []);
         assert.equal(options.packages['web-mobile'].orientation, 'portrait');
         assert.equal(options.server, prepared.resourceServer);
-        assert.equal(fs.readFileSync(path.join(isolated, 'client/assets/package-marker.txt'), 'utf8'), 'generated before copy');
+        assert.equal(fs.readFileSync(path.join(isolated, 'client/assets/package-python.txt'), 'utf8'), pythonPath,
+            '生成子进程必须接收 -PythonPath 的原值，且结果应在复制前写入');
+        assert.equal(prepared.configPackage.pythonPath, pythonPath, '源配置包校验必须使用同一 Python 路径');
         assert.equal(fs.readFileSync(path.join(isolated, 'client/node_modules/dependency-marker.txt'), 'utf8'), 'copied without a junction');
         assert.equal(fs.readFileSync(path.join(isolated, 'client/assets/module/prefab.meta'), 'utf8'), '{"uuid":"original-fixture-uuid"}');
         assert(fs.existsSync(path.join(isolated, 'client/extensions/mxzg-bag-build/hooks.js')));
@@ -152,7 +159,7 @@ function main() {
         assert.notEqual(rejectedLink.status, 0);
         assert.equal(fs.readFileSync(path.join(escaped, 'sentinel.txt'), 'utf8'), 'must remain');
         fs.unlinkSync(link);
-        console.log('统一构建入口专项通过：真实PrepareOnly、仓库布局、同版选项、远程根覆盖、原meta/依赖复制、钩子定位、日志共享读与缺失/旧身份拒绝、镜像过期清理、失败拒绝与联接保护。');
+        console.log('统一构建入口专项通过：真实PrepareOnly、Python路径透传、仓库布局、同版选项、远程根覆盖、原meta/依赖复制、钩子定位、日志共享读与缺失/旧身份拒绝、镜像过期清理、失败拒绝与联接保护。');
     } finally {
         assert(project.startsWith(TEMP + path.sep + 'build-entry-check-'));
         assert.equal(fs.realpathSync(project), project);

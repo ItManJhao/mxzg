@@ -88,8 +88,20 @@ function startupKeys({ config, strings, tips }) {
 /** 打包首屏与全部语言文本，保留工作簿的实际键集合和可审计的回退统计。 */
 function buildLanguages(projectRoot, input, crc32) {
     const python = process.env.MXZG_PYTHON || 'python';
-    const projection = execFileSync(python, [path.join(projectRoot, 'tools/export_gameconfig.py'), '--language-projection'],
-        { cwd: projectRoot, maxBuffer: 48 * 1024 * 1024, env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } });
+    let projection;
+    try {
+        projection = execFileSync(python, [path.join(projectRoot, 'tools/export_gameconfig.py'), '--language-projection'], {
+            cwd: projectRoot,
+            maxBuffer: 48 * 1024 * 1024,
+            stdio: ['ignore', 'pipe', 'pipe'],
+            env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1', PYTHONIOENCODING: 'utf-8' },
+        });
+    } catch (error) {
+        const reason = error.status != null ? `退出码 ${error.status}`
+            : `错误码 ${error.code ?? error.signal ?? '未知'}`;
+        const detail = error.stderr?.toString('utf8').trim() || error.message;
+        throw new Error(`语言包生成失败：Python "${python}"（${reason}）\n${detail}`);
+    }
     const sourceRows = json(projection);
     const { config, strings, tips } = input;
     const tags = config.locales.map(spec => spec.locale);
@@ -215,21 +227,28 @@ function verifyLanguages(bundleDirectory, input, crc32) {
     return { manifest, names };
 }
 
-/** 区分只读核验和写入，只有明确刷新时才加载工作簿。 */
+/** 复用已通过验证的产物，写入模式仅在缺失或失效时重读工作簿。 */
 function generateLanguagePackages({ projectRoot, bundleDirectory, check, crc32, writeChanged, writeMeta }) {
     if (!localizationEnabled(projectRoot)) {
         return undefined;
     }
     const input = inputs(projectRoot, bundleDirectory);
     const changed = [];
+    let verified;
     if (!check) {
-        const built = buildLanguages(projectRoot, input, crc32);
-        for (const [name, bytes] of built.artifacts) {
-            const file = path.join(bundleDirectory, name);
-            if (writeChanged(file, bytes)) changed.push(file);
+        try {
+            verified = verifyLanguages(bundleDirectory, input, crc32);
+        } catch {
+            const built = buildLanguages(projectRoot, input, crc32);
+            for (const [name, bytes] of built.artifacts) {
+                const file = path.join(bundleDirectory, name);
+                if (writeChanged(file, bytes)) {
+                    changed.push(file);
+                }
+            }
         }
     }
-    const { manifest, names } = verifyLanguages(bundleDirectory, input, crc32);
+    const { manifest, names } = verified ?? verifyLanguages(bundleDirectory, input, crc32);
     for (const name of names) {
         const file = path.join(bundleDirectory, name);
         if (writeMeta(file, check)) changed.push(file + '.meta');
