@@ -1,12 +1,16 @@
-/** 验证充值模块在同一认证通道内的报价、幂等重放、回执去重与换号边界。 */
+/** 验证充值商城的商品格展示，以及认证通道内的报价、重放、回执与换号边界。 */
 import { strict as assert } from "node:assert";
+import { readFileSync } from "node:fs";
+import { Label, Node, Sprite, SpriteFrame } from "cc";
 import { CommerceController } from "../assets/scripts/features/commerce/CommerceController";
 import { CommerceModel } from "../assets/scripts/features/commerce/CommerceModel";
 import type {
     CommerceCatalogData,
     CommerceOrderData,
+    CommerceProductData,
     CommerceReceipt,
 } from "../assets/scripts/features/commerce/data/CommerceData";
+import { RechargeProductCell } from "../assets/scripts/features/commerce/ui/RechargeProductCell";
 import { CommerceDisplayUtils } from "../assets/scripts/features/commerce/utils/CommerceDisplayUtils";
 import { CommerceEvent } from "../assets/scripts/features/commerce/utils/CommerceEvent";
 import { Protocol, type AuthenticatedGameProtocol } from "../assets/scripts/game/protocol/Protocol";
@@ -23,6 +27,52 @@ type Delivery = {
     reply: (body: unknown) => void;
     fail: (reason: Error) => void;
 };
+
+/** 验证七档原画静态随 Prefab 装载，格子连续换绑时立即更新美术、首购态和点击目标。 */
+async function verifyProductArtwork(product: CommerceProductData): Promise<void> {
+    const root = "client/assets/bundles/module/commerce/";
+    const expectedFrames = Array.from({ length: 7 }, (_, index) => {
+        const path = root + `ui/recharge-pile-${index + 1}.png.meta`;
+        return JSON.parse(readFileSync(path, "utf8")).subMetas.f9941.uuid;
+    });
+    const rows = JSON.parse(readFileSync(root + "prefabs/RechargeProductCell.prefab", "utf8"));
+    const binding = rows.find((row: { diamondPileFrames?: unknown }) => row.diamondPileFrames);
+    assert(binding, "充值格子须绑定原画引用");
+    assert.equal(new Set(expectedFrames).size, 7);
+    assert.deepEqual(binding.diamondPileFrames.map((frame: { __uuid__: string }) => frame.__uuid__), expectedFrames);
+    assert.equal(rows[binding.diamondPile.__id__].__type__, "cc.Sprite");
+    assert(rows.some((row: { langKey?: string; shrink?: boolean }) => row.langKey === "commerce.firstDouble" && row.shrink));
+
+    const cell = new Node("RechargeProductCell").addComponent(RechargeProductCell);
+    const diamondPile = new Node("DiamondPile").addComponent(Sprite);
+    const diamondPileFrames = expectedFrames.map(() => new SpriteFrame());
+    const bonusBadge = new Node("FirstBonusBadge");
+    const bonusText = new Node("BonusDiamondAmount").addComponent(Label);
+    let checkout: (() => void) | undefined;
+    let selected: string | undefined;
+    Object.assign(cell, {
+        diamondPile, diamondPileFrames, bonusBadge, bonusText,
+        diamondText: new Node("DiamondAmount").addComponent(Label),
+        priceButton: { getComponent: () => ({ configure: (_data: unknown, click: () => void) => { checkout = click; } }) },
+    });
+
+    for (const index of [6, 0, 4, 1, 5, 2, 3]) {
+        const productId = `recharge_gem_${index + 1}`;
+        cell.render({ ...product, productId }, false, () => { selected = productId; });
+        assert.equal(diamondPile.spriteFrame, diamondPileFrames[index]);
+        assert.equal(bonusBadge.active, true);
+        checkout?.();
+        assert.equal(selected, productId);
+    }
+    assert.equal(bonusText.string, "赠钻 +60");
+    await installUiLocale("ja");
+    cell.render(product, false, () => {});
+    assert.equal(bonusText.string, "おまけ +60");
+    cell.render({ ...product, productId: "unmapped-product", firstBonusAvailable: false }, false, () => {});
+    assert.equal(diamondPile.spriteFrame, diamondPileFrames[0]);
+    assert.equal(bonusBadge.active, false);
+    await installUiLocale();
+}
 
 async function run(): Promise<void> {
     await installUiLocale();
@@ -60,6 +110,7 @@ async function run(): Promise<void> {
     };
     const product = { productId: "recharge_gem_1", category: "RECHARGE_DIAMOND", currency: "CNY", priceMinor: 600,
         baseDiamonds: 60, firstBonusDiamonds: 60, firstBonusAvailable: true, rechargeCredit: 600, minLevel: 1 };
+    await verifyProductArtwork(product);
     const quote: CommerceCatalogData = {
         catalogVersion: "stage0-cn-1", sandboxEnabled: true, totalRecharge: 0, products: [product],
     };
@@ -158,7 +209,7 @@ async function run(): Promise<void> {
         });
         assert.equal(toasts.at(-1), "充值到账：60 钻石");
         take(Protocol.COMMERCE_CATALOG).reply(quote);
-        console.log("PASS commerce quote, peerage, checkout replay, receipt dedup, role reset and disabled sandbox");
+        console.log("PASS commerce product artwork, quote, peerage, checkout replay, receipt dedup, role reset and disabled sandbox");
     } finally {
         controller.dispose();
         stopToast();

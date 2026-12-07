@@ -3443,29 +3443,29 @@
     },
     "components": {
       "Widget": 0,
-      "Layout": 3,
-      "Mask": 0,
+      "Layout": 0,
+      "Mask": 3,
       "ScrollView": 0,
       "Animation": 0,
       "PrefabInstance": 0
     },
     "specialAnchors": [
       {
-        "node": "RewardCells",
+        "node": "content",
         "anchor": [
           0.5,
           1
         ]
       },
       {
-        "node": "RewardCells",
+        "node": "content",
         "anchor": [
           0.5,
           1
         ]
       },
       {
-        "node": "RewardCells",
+        "node": "content",
         "anchor": [
           0.5,
           1
@@ -3477,7 +3477,7 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "结构检查通过但视觉待验收",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "42d076840bb2a80c7a691cb42eb2cbf37a0ef5cf83a575bf3187b0a1dddbe1c5"
+    "sha256": "61ce9ebb964ac0478ebbe8f6cba62d283d5622eccfc8f3983969c0f57aa86a94"
   },
   {
     "path": "client/assets/bundles/module/commerce/prefabs/RechargeProductCell.prefab",
@@ -3499,7 +3499,7 @@
       },
       "size": {
         "__type__": "cc.Size",
-        "width": 172,
+        "width": 158,
         "height": 174
       },
       "anchor": {
@@ -3522,7 +3522,7 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "依赖所属页面检查的组合资源",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "2598d060fd3fe28f219d27156a242f31072c714b31587dcf0639027aa9f041b7"
+    "sha256": "856324daef8d37c63cbdfdb95fc2ac7a76e277798299d9abb332715d37dc2949"
   },
   {
     "path": "client/assets/bundles/module/commerce/prefabs/RechargeShopView.prefab",
@@ -3582,7 +3582,7 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "结构检查通过但视觉待验收",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "a1d885aeaadb07d4c7eabbcd9c01e0afc341455683863909269b41f73ee3b8d7"
+    "sha256": "b3cba8f4371a1b0a6c4c9ef37462e81d42e2b7a0ccadbcf8739957bc060adbe9"
   },
   {
     "path": "client/assets/bundles/module/common/prefabs/BagItemView.prefab",

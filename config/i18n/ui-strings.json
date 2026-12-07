@@ -12403,7 +12403,7 @@
   },
   "commerce.progress": {
     "zh-Hans": "累计充值 [1] / 下一档目标 [2]",
-    "ja": "累計購入額 [1] / 次のランクまでの目標 [2]"
+    "ja": "累計購入額 [1] / 目標 [2]"
   },
   "commerce.progressMax": {
     "zh-Hans": "累计充值 [1] · 已达最高档",
@@ -12412,10 +12412,6 @@
   "commerce.diamonds": {
     "zh-Hans": "[1] 钻石",
     "ja": "[1] ダイヤ"
-  },
-  "commerce.firstBonus": {
-    "zh-Hans": "首充双倍 +[1]",
-    "ja": "初回2倍 +[1]"
   },
   "commerce.sandboxTitle": {
     "zh-Hans": "开发沙盒测试",
@@ -12528,5 +12524,21 @@
   "commerce.firstRecharge.action.claimed": {
     "zh-Hans": "已全部领取",
     "ja": "受取済み"
+  },
+  "commerce.firstDouble": {
+    "zh-Hans": "首购双倍",
+    "ja": "初回2倍"
+  },
+  "commerce.bonusDiamonds": {
+    "zh-Hans": "赠钻 +[1]",
+    "ja": "おまけ +[1]"
+  },
+  "commerce.firstRecharge.feature.first.name": {
+    "zh-Hans": "占星师·喵莉丝",
+    "ja": "占星術師・ミャーリス"
+  },
+  "commerce.firstRecharge.feature.total.name": {
+    "zh-Hans": "创世·未来",
+    "ja": "創世・未来"
   }
 }

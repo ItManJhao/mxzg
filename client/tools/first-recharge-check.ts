@@ -1,7 +1,8 @@
 /** 验证首充从主城提示、双档弹窗到认证批领、跨日补查和换号清理的客户端链路。 */
 import { strict as assert } from "node:assert";
 import { webcrypto } from "node:crypto";
-import { Button, Label, Node, Sprite } from "cc";
+import { readFileSync } from "node:fs";
+import { Button, Label, Mask, Node, Prefab, Sprite, UITransform } from "cc";
 import { ApplicationRedDots } from "../assets/scripts/game/app/ApplicationRedDots";
 import { Protocol, type AuthenticatedGameProtocol } from "../assets/scripts/game/protocol/Protocol";
 import { ProtocolRouter } from "../assets/scripts/game/protocol/ProtocolRouter";
@@ -12,13 +13,15 @@ import { FirstRechargeModel } from "../assets/scripts/features/commerce/FirstRec
 import type { FirstRechargeState, FirstRechargeTierData } from "../assets/scripts/features/commerce/data/FirstRechargeData";
 import { FirstRechargeView } from "../assets/scripts/features/commerce/ui/FirstRechargeView";
 import { CommerceEvent } from "../assets/scripts/features/commerce/utils/CommerceEvent";
+import { RewardStrip } from "../assets/scripts/features/common/ui/RewardStrip";
 import { GameRedDotKey } from "../assets/scripts/features/common/utils/GameRedDotKey";
-import { GlobalI18n } from "../assets/scripts/kernel/config/GlobalI18n";
 import { GlobalClock } from "../assets/scripts/kernel/core/GlobalClock";
 import { GlobalEvent } from "../assets/scripts/kernel/framework/GlobalEvent";
 import { GlobalRedDot } from "../assets/scripts/kernel/framework/ui/GlobalRedDot";
 import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
 import { UIButton } from "../assets/scripts/kernel/framework/ui/UIButton";
+import { SuperContent, SuperLayout } from "../assets/scripts/kernel/framework/ui/SuperContent";
+import { SuperScroll } from "../assets/scripts/kernel/framework/ui/SuperScroll";
 import { UIStateSwitch } from "../assets/scripts/kernel/framework/ui/UIStateSwitch";
 import { UITabGroup } from "../assets/scripts/kernel/framework/ui/UITabGroup";
 import { SocketFailure } from "../assets/scripts/kernel/network/GlobalSocket";
@@ -40,8 +43,13 @@ function makeView() {
         button: new Node().addComponent(Button),
         redDotAnchor: new Node(),
     })));
-    const actionStates = new UIStateSwitch();
-    actionStates.configure(["recharge", "claim", "tomorrow", "claimed"].map(state => ({ state, nodes: [] })));
+    const makeStateSwitch = (keys: string[]): UIStateSwitch => {
+        const component = new UIStateSwitch();
+        component.configure(keys.map(state => ({ state, nodes: [] })));
+        return component;
+    };
+    const heroStates = makeStateSwitch(["1", "2"]);
+    const actionStates = makeStateSwitch(["recharge", "claim", "tomorrow", "claimed"]);
     const actionNode = new Node("Action");
     const button = actionNode.addComponent(Button);
     const actionButton = actionNode.addComponent(UIButton);
@@ -51,17 +59,19 @@ function makeView() {
     actionButton["onEnable"]();
 
     const navigation: string[] = [];
-    const dayStatusLabels = [new Label(), new Label(), new Label()];
+    const closeButton = new Node("Close").addComponent(UIButton);
+    const dayStates = [1, 2, 3].map(() => makeStateSwitch(["UNQUALIFIED", "LOCKED", "CLAIMABLE", "CLAIMED"]));
     Object.assign(view, {
         tabs,
         actionStates,
         actionButton,
-        shell: { configure() {} },
+        closeButton,
+        heroStates,
         bindPanelScale() {},
         tierLabels: [new Label(), new Label()],
         progressLabel: new Label(),
         dayLabels: [new Label(), new Label(), new Label()],
-        dayStatusLabels,
+        dayStates,
         rewardStrips: [{ configure() {} }, { configure() {} }, { configure() {} }],
         close() {
             navigation.push("close");
@@ -69,11 +79,98 @@ function makeView() {
         },
     });
     return {
-        tabs, actionStates, button, navigation, dayStatusLabels,
+        tabs, heroStates, actionStates, button, navigation, dayStates,
         open: () => view.runOpen({ openRechargeShop: () => navigation.push("shop"), openItemInfo() {} }),
         close: () => view.runClose(),
         click: () => actionNode.emit(Button.EventType.CLICK),
     };
+}
+
+/** 读取实际首充 Prefab 尺寸，跑三列独立裁剪、横滚到末项及道具选择。 */
+function checkRewardCardBounds(): void {
+    const prefab = JSON.parse(readFileSync("client/assets/bundles/module/commerce/prefabs/FirstRechargeView.prefab", "utf8"));
+    const itemPrefab = JSON.parse(readFileSync("client/assets/bundles/module/common/prefabs/BagItemView.prefab", "utf8"));
+    const cellMeta = JSON.parse(readFileSync("client/assets/bundles/module/common/prefabs/BagItemView.prefab.meta", "utf8"));
+    type Ref = { readonly __id__: number };
+    const uiOf = (source: typeof prefab, { _components }: { _components: Ref[] }) =>
+        _components.map(ref => source[ref.__id__]).find(value => value.__type__ === "cc.UITransform");
+    const mount = (row: typeof prefab[number], ui = uiOf(prefab, row), parent?: Node): Node => {
+        const node = new Node(row._name);
+        const transform = node.addComponent(UITransform);
+        transform.setContentSize(ui._contentSize.width, ui._contentSize.height);
+        transform.setAnchorPoint(ui._anchorPoint.x, ui._anchorPoint.y);
+        node.setPosition(row._lpos.x, row._lpos.y, 0);
+        node.setScale(row._lscale.x, row._lscale.y, 1);
+        if (parent) {
+            node.parent = parent;
+        }
+        return node;
+    };
+    const { rewardStrips } = prefab.find(row => row.rewardStrips);
+    const cardBounds = [];
+    for (const [index, count] of [4, 5, 2].entries()) {
+        const stripAsset = prefab[rewardStrips[index].__id__];
+        assert(stripAsset.scroll, "每张奖励卡必须绑定独立的裁剪列表");
+        const scrollAsset = prefab[stripAsset.scroll.__id__];
+        const hostRow = prefab[scrollAsset.node.__id__];
+        const cardRow = prefab[hostRow._parent.__id__];
+        const contentRow = prefab[scrollAsset._content.__id__];
+        const portRow = prefab[contentRow._parent.__id__];
+        assert.equal(portRow._parent.__id__, scrollAsset.node.__id__);
+        assert(portRow._components.some((ref: Ref) => prefab[ref.__id__].__type__ === "cc.Mask"));
+        const cfg = prefab[contentRow._components[1].__id__];
+        assert.equal(cfg.layoutType, SuperLayout.Horizontal);
+        assert.equal(cfg.cellPrefab.__uuid__, cellMeta.uuid);
+        const host = mount(hostRow);
+        const port = mount(portRow, undefined, host);
+        port.addComponent(Mask);
+        const content = mount(contentRow, undefined, port);
+        const list = content.addComponent(SuperContent);
+        Object.assign(list, { layoutType: cfg.layoutType, spacingX: cfg.spacingX,
+            paddingLeft: cfg.paddingLeft, paddingRight: cfg.paddingRight, paddingTop: cfg.paddingTop,
+            paddingBottom: cfg.paddingBottom, virtual: cfg.virtual });
+        const item = itemPrefab[itemPrefab[0].data.__id__];
+        const spawnCell = () => {
+            const cell = mount(item, uiOf(itemPrefab, item));
+            cell.addComponent(Button);
+            return cell;
+        };
+        const cellPrefab = Object.assign(new Prefab(), { data: spawnCell(), _instantiate: spawnCell });
+        list.cellPrefab = cellPrefab;
+        const scroll = host.addComponent(SuperScroll);
+        scroll.content = content;
+        scroll.onEnable();
+        list["onEnable"]();
+        const strip = host.addComponent(RewardStrip);
+        Object.assign(strip, { scroll });
+        Object.defineProperty(strip, "enabledInHierarchy", { value: true });
+        strip["onEnable"]();
+        const selected: number[] = [];
+        const data = Array.from({ length: count }, (_, i) => ({ itemId: index * 10 + i + 1, quantity: 1 }));
+        strip.configure(data, value => selected.push(value.itemId), (cell, value) => { cell.name = String(value!.itemId); });
+        const position = scroll.getMaxScrollOffset();
+        assert.equal(position.x, (count - 2) * (uiOf(itemPrefab, item)._contentSize.width + list.spacingX));
+        assert.equal(position.y, 0);
+        assert.equal(host.scale.x, 0.465);
+        scroll.restorePosition(position);
+        const last = content.children.find(node => node.active && node.name === String(data[count - 1].itemId));
+        assert(last, "横滚末项必须可渲染");
+        last.emit(Button.EventType.CLICK);
+        assert.deepEqual(selected, [data[count - 1].itemId]);
+        const viewWidth = port.getComponent(UITransform)!.width;
+        const cellWidth = last.getComponent(UITransform)!.width;
+        const rightEdge = content.position.x + last.position.x + cellWidth / 2;
+        assert.equal(rightEdge, viewWidth / 2, "滚动末项完整落在自己的裁剪框内");
+        const halfViewport = viewWidth * host.scale.x / 2;
+        assert(halfViewport < uiOf(prefab, cardRow)._contentSize.width / 2);
+        cardBounds.push({ left: cardRow._lpos.x - halfViewport, right: cardRow._lpos.x + halfViewport });
+        strip["onDisable"]();
+        scroll.onDisable();
+        list["onDisable"]();
+        host.destroy();
+    }
+    assert(cardBounds[0].right < cardBounds[1].left && cardBounds[1].right < cardBounds[2].left,
+        "相邻奖励视口互不重叠");
 }
 
 function tier(tierId: number, qualified: boolean, statuses: FirstRechargeTierData["days"][number]["status"][]): FirstRechargeTierData {
@@ -88,6 +185,7 @@ function tier(tierId: number, qualified: boolean, statuses: FirstRechargeTierDat
 }
 
 async function run(): Promise<void> {
+    checkRewardCardBounds();
     await installUiLocale();
     if (!globalThis.crypto) {
         Object.defineProperty(globalThis, "crypto", { value: webcrypto });
@@ -192,9 +290,11 @@ async function run(): Promise<void> {
         view.open();
         assert.equal(view.tabs.selectedKey, "1");
         assert.equal(view.actionStates.currentState, "recharge");
-        assert.equal(view.dayStatusLabels[0].string, GlobalI18n.instance.t("commerce.firstRecharge.status.locked"));
+        assert.equal(view.heroStates.currentState, "1");
+        assert.deepEqual(view.dayStates.map(card => card.currentState), ["UNQUALIFIED", "UNQUALIFIED", "UNQUALIFIED"]);
         assert(view.tabs.select("2"));
         assert.equal(view.tabs.selectedKey, "2");
+        assert.equal(view.heroStates.currentState, "2");
         view.click();
         view.click();
         assert.deepEqual(view.navigation, ["close", "shop"]);
@@ -215,8 +315,11 @@ async function run(): Promise<void> {
         view.open();
         assert.equal(view.tabs.selectedKey, "2");
         assert.equal(view.actionStates.currentState, "claim");
+        assert.deepEqual(view.dayStates.map(card => card.currentState), ["CLAIMABLE", "LOCKED", "LOCKED"]);
+        assert.deepEqual(view.tabs.tabs.map(tab => tab.redDotAnchor!.active), [false, true]);
         assert(view.tabs.select("1"));
         assert.equal(view.actionStates.currentState, "claimed");
+        assert.deepEqual(view.dayStates.map(card => card.currentState), ["CLAIMED", "CLAIMED", "CLAIMED"]);
         assert.equal(view.button.interactable, false);
         assert(view.tabs.select("2"));
         view.click();
@@ -238,6 +341,8 @@ async function run(): Promise<void> {
         assert.equal(rewardOpenCount, 0);
         takeStatus().reply(waiting);
         assert.equal(view.actionStates.currentState, "tomorrow");
+        assert.deepEqual(view.dayStates.map(card => card.currentState), ["CLAIMED", "LOCKED", "LOCKED"]);
+        assert.deepEqual(view.tabs.tabs.map(tab => tab.redDotAnchor!.active), [false, false]);
         assert.equal(view.button.interactable, false);
         assert.equal(dotVisible(), false);
         assert.equal(requests.length, 0);

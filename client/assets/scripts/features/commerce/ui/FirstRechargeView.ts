@@ -7,7 +7,6 @@ import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
 import { UITabGroup } from "../../../kernel/framework/ui/UITabGroup";
-import { CommonDialogShell } from "../../common/ui/CommonDialogShell";
 import { RewardStrip } from "../../common/ui/RewardStrip";
 import { FirstRechargeController } from "../FirstRechargeController";
 import { FirstRechargeModel } from "../FirstRechargeModel";
@@ -17,11 +16,6 @@ import { FirstRechargeDisplayUtils } from "../utils/FirstRechargeDisplayUtils";
 
 const { ccclass, property } = _decorator;
 const TIER_KEYS = ["commerce.firstRecharge.firstTier", "commerce.firstRecharge.totalTier"];
-const DAY_STATUS_KEYS = {
-    LOCKED: "commerce.firstRecharge.status.waiting",
-    CLAIMABLE: "commerce.firstRecharge.status.claimable",
-    CLAIMED: "commerce.firstRecharge.status.claimed",
-};
 
 @UIRegistry.view({
     id: "first-recharge",
@@ -36,12 +30,13 @@ const DAY_STATUS_KEYS = {
 @ccclass("FirstRechargeView")
 export class FirstRechargeView extends BaseView<FirstRechargeViewArgs> {
     @property(UITransform) private panel!: UITransform;
-    @property(CommonDialogShell) private shell!: CommonDialogShell;
+    @property(UIButton) private closeButton!: UIButton;
+    @property(UIStateSwitch) private heroStates!: UIStateSwitch;
     @property(UITabGroup) private tabs!: UITabGroup;
     @property([Label]) private tierLabels: Label[] = [];
     @property(Label) private progressLabel!: Label;
     @property([Label]) private dayLabels: Label[] = [];
-    @property([Label]) private dayStatusLabels: Label[] = [];
+    @property([UIStateSwitch]) private dayStates: UIStateSwitch[] = [];
     @property([RewardStrip]) private rewardStrips: RewardStrip[] = [];
     @property(UIButton) private actionButton!: UIButton;
     @property(UIStateSwitch) private actionStates!: UIStateSwitch;
@@ -49,7 +44,7 @@ export class FirstRechargeView extends BaseView<FirstRechargeViewArgs> {
     /** 每次打开优先显示可领档位，显示期监听由 BaseView 释放。 */
     public onOpen(): void {
         this.bindPanelScale(this.panel, 0.94, 0.92);
-        this.shell.configure({ titleKey: "commerce.firstRecharge.title", onClose: () => this.close() });
+        this.onClick(this.closeButton.node, () => this.close());
         this.ownListener(this.tabs.onChange(() => this.render()));
         this.onClick(this.actionButton.node, this.activate);
         this.onEvent(CommerceEvent.FirstRechargeUpdated, this.render);
@@ -70,7 +65,9 @@ export class FirstRechargeView extends BaseView<FirstRechargeViewArgs> {
             this.close();
             return;
         }
-        this.tabs.select(String(tier.tierId), false);
+        const tierKey = String(tier.tierId);
+        this.tabs.select(tierKey, false);
+        this.heroStates.setState(tierKey);
         const i18n = GlobalI18n.instance;
         state.tiers.forEach((entry, index) => {
             this.tierLabels[index].string = i18n.t(TIER_KEYS[index], entry.requiredRecharge / 100);
@@ -79,10 +76,10 @@ export class FirstRechargeView extends BaseView<FirstRechargeViewArgs> {
         this.progressLabel.string = i18n.t("commerce.firstRecharge.progress",
             state.totalRecharge / 100, tier.requiredRecharge / 100);
         tier.days.forEach(({ day, status, rewards }, index) => {
-            const statusKey = tier.qualified ? DAY_STATUS_KEYS[status] : "commerce.firstRecharge.status.locked";
             this.dayLabels[index].string = i18n.t("commerce.firstRecharge.day", day);
-            this.dayStatusLabels[index].string = i18n.t(statusKey);
-            this.rewardStrips[index].configure(rewards, ({ itemId, quantity }) => {
+            this.dayStates[index].setState(tier.qualified ? status : "UNQUALIFIED");
+            const items = status === "CLAIMED" ? rewards.map(reward => ({ ...reward, muted: true })) : rewards;
+            this.rewardStrips[index].configure(items, ({ itemId, quantity }) => {
                 this.args!.openItemInfo(this, itemId, quantity);
             });
         });

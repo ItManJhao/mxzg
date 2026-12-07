@@ -1,5 +1,5 @@
 {
-  "purpose": "历史迁入资源的表格追溯，仅保留源包、stem、尺寸与映射，不是当前路径或本轮验收。sourceRecord 是已删除历史记录的名称，可从 Git 历史追溯。",
+  "purpose": "历史迁入资源的表格追溯，仅保留源包、stem、尺寸与映射，个别近期批次补充当前资产路径。sourceRecord 是已删除历史记录的名称，可从 Git 历史追溯。",
   "records": [
     {
       "sourceRecord": "asset-batch-login-city.md",
@@ -21384,6 +21384,369 @@
         "backpack/1100507 → backpack/1300004",
         "bucket/TW/日本 @ 1d0ea5dc5b28201963cfb007305d5e80fb16faeb: client/idle/src/config/item.lua 与 hd/ccbi-res/backpack-5.plist",
         "名称键 710404、说明键 870004、用途一致；现有 PNG 同物品美术但像素版本不同，保留当前图片与 UUID；仅改源表并重新导出"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-07 商业化无字美术视觉翻新",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/first-recharge-action-claim.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/common-ui-2.plist + common-ui-2.pvr.ccz",
+        "button/btn-green-big-3.png",
+        "224×72",
+        "无字视觉资源",
+        "SHA256 3fbdd39e316a81375244439314695a16ba8a8474424bd730f79405e479227c14"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-07 商业化无字美术视觉翻新",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/first-recharge-action-disabled.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/common-ui-2.plist + common-ui-2.pvr.ccz",
+        "button/btn-green-big-2.png",
+        "136×58",
+        "无字视觉资源",
+        "SHA256 81c5744ac2317852dec76d62dc1086b9ce15f05cc5d3b88062ba5be654c1bdcf"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-07 商业化无字美术视觉翻新",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/first-recharge-action-recharge.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/common-ui-2.plist + common-ui-2.pvr.ccz",
+        "button/btn-super-gift.png",
+        "229×65",
+        "无字视觉资源",
+        "SHA256 a8728c3c9f3c1342eefedddc2315466464f48d1d8523c60335b1d180dbb4f90f"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-07 商业化无字美术视觉翻新",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/first-recharge-armor.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/promotion-bg-recharge-first-2.png",
+        "原活动装备轮廓，参考裁切 (117,126)–(399,369)",
+        "282×243",
+        "无字视觉资源",
+        "SHA256 d5ba18c214bcd633304c5405b9b95710fc40dda9d74d3bcbdfe945401944c31e"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-07 商业化无字美术视觉翻新",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/first-recharge-claim-highlight.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/prom-threedaysrecharge.plist + prom-threedaysrecharge.pvr.ccz",
+        "prom-threedaysrecharge/btn-84-4.png",
+        "176×56",
+        "无字视觉资源",
+        "SHA256 c7e2e02b14f18291b40b8a2b0b84d699cee12a27ac287b78df37d1950c0d0dc5"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-07 商业化无字美术视觉翻新",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/first-recharge-close.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/common-ui-2.plist + common-ui-2.pvr.ccz",
+        "button/btn-close-3.png",
+        "56×56",
+        "无字视觉资源",
+        "SHA256 212de823af2bd6f77adfdcdbd8d22ccd868c3a584ef13642623d5ebbbe74508a"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-07 商业化无字美术视觉翻新",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/first-recharge-day-card.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/promotion-bg-recharge-first-1.png",
+        "无字日奖励框裁取 (149,408)–(321,550)",
+        "172×142",
+        "无字视觉资源",
+        "SHA256 89d845f10c4b4b2243d333ff67bf8108e63396a8a33b2a2b49c496513c9bb16f"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-07 商业化无字美术视觉翻新",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/first-recharge-hero.png",
+        "G:/work/FsGame/Project/mxzg-h5-jp/客户端/web-jpn/jp-overlay/res/jpn/ccbi-res/promotion-bg-recharge-first-1.png",
+        "日服原活动喵莉丝轮廓，参考裁切 (0,91)–(344,405)，剥离固定文本背景",
+        "344×314",
+        "无字视觉资源",
+        "SHA256 c4035eaebb6915f0ae087b2f7ff0a65c7709a3bd8e2d9ff2dd3e786ce01f4f4b"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-07 商业化无字美术视觉翻新",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/first-recharge-planet.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/promotion-bg-recharge-first-1.png",
+        "无字星球裁取 (524,14)–(660,109)",
+        "136×95",
+        "无字视觉资源",
+        "SHA256 8d4b3d35b16c6f9dddaef663aeabe31b5c0effcb75c7faf80da66ff6ed46b2a0"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-07 商业化无字美术视觉翻新",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/first-recharge-progress.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/common-ui-2.plist + common-ui-2.pvr.ccz",
+        "win-bg/title-bar-5.png",
+        "266×69",
+        "无字视觉资源",
+        "SHA256 7f6e1296a7ca3d905d9f7b0a2635e4eb7edc75b7a24e74601478f169e090d420"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-07 商业化无字美术视觉翻新",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/first-recharge-stage.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/promotion-bg-recharge-first-1.png、promotion-bg-recharge-first-2.png",
+        "两版旧图的无字星光区域，y=552–609 和 x=144–675，叠放在重排的蓝色底与金线",
+        "544×624",
+        "无字视觉资源",
+        "SHA256 a19446454bf59d4ee386c28e0b96dc68814833c55e32a8169c3b94756cf19061"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-07 商业化无字美术视觉翻新",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/first-recharge-tab-first-normal.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/prom-recharge-first.plist + prom-recharge-first.pvr.ccz",
+        "prom-recharge-first/btn-reward-1.png",
+        "194×77",
+        "无字视觉资源",
+        "SHA256 4a0edc04c5500c4d40860116a122766245208adc3c3dcdb13ac557541d144e37"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-07 商业化无字美术视觉翻新",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/first-recharge-tab-first-selected.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/prom-recharge-first.plist + prom-recharge-first.pvr.ccz",
+        "prom-recharge-first/btn-reward-2.png",
+        "194×77",
+        "无字视觉资源",
+        "SHA256 3498134395f127b84e410f8c3a0e4fd7f16f94a614f63899261f8319cef27580"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-07 商业化无字美术视觉翻新",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/first-recharge-tab-total-normal.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/prom-recharge-first.plist + prom-recharge-first.pvr.ccz",
+        "prom-recharge-first/btn-reward-3.png",
+        "194×77",
+        "无字视觉资源",
+        "SHA256 4e31a7a2ce42b8564b04433465140aec80b62b4c659cfccf3f1ab424c53c2cd3"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-07 商业化无字美术视觉翻新",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/first-recharge-tab-total-selected.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/prom-recharge-first.plist + prom-recharge-first.pvr.ccz",
+        "prom-recharge-first/btn-reward-4.png",
+        "194×77",
+        "无字视觉资源",
+        "SHA256 e60104929abef31a78f981de4a0b42f2f9d3e09e14adf74c59dbeb06656ce36e"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-07 商业化无字美术视觉翻新",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/first-recharge-title.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/common-ui-2.plist + common-ui-2.pvr.ccz",
+        "other/spr-title-1.png",
+        "332×88",
+        "无字视觉资源",
+        "SHA256 64d0f1de2c7027d2c6623c451940d647996ed8f96884674109766b04948fc943"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-07 商业化无字美术视觉翻新",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/recharge-banner.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/promotion-banner-1.plist + promotion-banner-1.pvr.ccz",
+        "promotion/spr-banner-103.png",
+        "640×125",
+        "无字视觉资源",
+        "SHA256 718a257af6ad01a48ac2bffc973cc641414d4f042cd499c674e96e430c5a40ac"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-07 商业化无字美术视觉翻新",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/recharge-card.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/shop.plist + shop.pvr.ccz",
+        "shop/item-bg.png",
+        "200×220",
+        "无字视觉资源",
+        "SHA256 b88725dfc9ce2ec7ffa5e8adf43d02b7fe675f9f0a2068a90a385d315739e7fc"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-07 商业化无字美术视觉翻新",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/recharge-close.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/shop.plist + shop.pvr.ccz",
+        "shop/shop-close.png",
+        "64×64",
+        "无字视觉资源",
+        "SHA256 0da96d462e8b72f363c330bcf69d360f2c70ba738c69846178c555c7db4f7732"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-07 商业化无字美术视觉翻新",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/recharge-crest.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/promotion-3.plist + promotion-3.pvr.ccz",
+        "promotion-3/btn-11.png",
+        "103×98",
+        "无字视觉资源",
+        "SHA256 c93a14f8e6efa34a2e2a39fdac40ff10d5074a07814a2784aac96e9a739ded3f"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-07 商业化无字美术视觉翻新",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/recharge-pile-1.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/shop.plist + shop.pvr.ccz",
+        "shop/item-1.png",
+        "160×120",
+        "原帧等比适配 160×120 透明画布；新版按商品档递进重新配图",
+        "SHA256 311df44d54ab5a7ff7b7e0777f20d6c36ded110fe4cc12fd5233eff3571f6d4f"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-07 商业化无字美术视觉翻新",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/recharge-pile-2.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/backpack-4.plist + backpack-4.pvr.ccz",
+        "backpack/gem-1.png",
+        "160×120",
+        "原帧等比适配 160×120 透明画布；新版按商品档递进重新配图",
+        "SHA256 37a649e22e824b8cd44bb8ffc6d1e54b150177a967824ef03ae6f050c9996d3b"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-07 商业化无字美术视觉翻新",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/recharge-pile-3.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/backpack-4.plist + backpack-4.pvr.ccz",
+        "backpack/905201.png",
+        "160×120",
+        "原帧等比适配 160×120 透明画布；新版按商品档递进重新配图",
+        "SHA256 7e1590b4a1bb09ce87df9ecdff2258db44b46e16884cee7a215f158cd2ec5174"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-07 商业化无字美术视觉翻新",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/recharge-pile-4.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/backpack-4.plist + backpack-4.pvr.ccz",
+        "backpack/902026.png",
+        "160×120",
+        "原帧等比适配 160×120 透明画布；新版按商品档递进重新配图",
+        "SHA256 d862bc8ce632131a002fa2d566acadacd31c9d8546dfc5edb8045ee0ff2f162f"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-07 商业化无字美术视觉翻新",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/recharge-pile-5.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/backpack-4.plist + backpack-4.pvr.ccz",
+        "backpack/902025.png",
+        "160×120",
+        "原帧等比适配 160×120 透明画布；新版按商品档递进重新配图",
+        "SHA256 b4983da78ea1e5565217df8505069f0fa23eb254bd61d1f6efee11bd47c07760"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-07 商业化无字美术视觉翻新",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/recharge-pile-6.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/backpack-4.plist + backpack-4.pvr.ccz",
+        "backpack/905208.png",
+        "160×120",
+        "原帧等比适配 160×120 透明画布；新版按商品档递进重新配图",
+        "SHA256 e2d117978f0f77e270a1110b454920b93f9ea47e291cd48f02a7a74818ce48dc"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-07 商业化无字美术视觉翻新",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/recharge-pile-7.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/prom-christmas.plist + prom-christmas.pvr.ccz",
+        "prom-christmas/spr-christmas-87-baoxiang.png",
+        "160×120",
+        "原帧等比适配 160×120 透明画布；新版按商品档递进重新配图",
+        "SHA256 2a5a5f7c6e9e4979cdf22831c6e06e306e033a543cb098071aba7b64c6ef09f5"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-07 商业化无字美术视觉翻新",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/recharge-price-plate.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/promotion-3.plist + promotion-3.pvr.ccz",
+        "promotion-3/btn-1.png",
+        "314×92",
+        "无字视觉资源",
+        "SHA256 44d206a538675ef0072b2f3b07cac08e4374a23866e441c205a1714b90025d35"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-07 商业化无字美术视觉翻新",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/recharge-progress-fill.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/promotion-3.plist + promotion-3.pvr.ccz",
+        "promotion-3/prog-1.png",
+        "318×10",
+        "无字视觉资源",
+        "SHA256 fbe1d7dbf1de3376dbc2b98812770a507c6896dca03f8dddb91d1036f1e1f19f"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-07 商业化无字美术视觉翻新",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/recharge-progress-track.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/promotion-3.plist + promotion-3.pvr.ccz",
+        "promotion-3/prog-bg-1.png",
+        "326×18",
+        "无字视觉资源",
+        "SHA256 2767040944ba365a889d7487657b637fd5df612d290661e891e2951aa85a81d5"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-07 商业化无字美术视觉翻新",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/recharge-ribbon.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/promotion.plist + promotion.pvr.ccz",
+        "promotion/discount.png",
+        "158×96",
+        "无字视觉资源",
+        "SHA256 07e39e437b8fbddb4f8ebeec9a3d68627e47f8225ffb1670e411576e9d5b9854"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-07 商业化无字美术视觉翻新",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/recharge-shell.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/shop.plist + shop.pvr.ccz",
+        "shop/spr-heroshop-1.png",
+        "640×770",
+        "无字视觉资源",
+        "SHA256 c67fd7c396458131c54ca1887aac01d347d58be4db21f4b3f93b1cb5bdc676a0"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-07 商业化无字美术视觉翻新",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/recharge-title-plate.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/promotion-3.plist + promotion-3.pvr.ccz",
+        "promotion-3/btn-2.png",
+        "314×92",
+        "无字视觉资源",
+        "SHA256 c890255e6914255440bd94a081a7ff3b642db1d2d58f61551628468f2b78db2c"
       ]
     }
   ],

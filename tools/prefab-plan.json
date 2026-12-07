@@ -83,7 +83,7 @@
       "phases": [
         "当前已实现"
       ],
-      "reason": "超值首充、充值商城、商品网格格子与开发沙盒确认",
+      "reason": "超值首充与充值商城采用原版无字美术，保留商品网格与开发沙盒确认",
       "names": [
         "CommerceSandboxView",
         "FirstRechargeView",
