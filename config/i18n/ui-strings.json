@@ -12758,5 +12758,77 @@
   "commerce.monthCard.action.tomorrow": {
     "zh-Hans": "明日可领",
     "ja": "明日受取可能"
+  },
+  "shop.failure.FUND_LOCKED": {
+    "zh-Hans": "等级不足，基金尚未开放",
+    "ja": "レベルが足りないため基金は未開放です"
+  },
+  "shop.failure.FUND_PASS_REQUIRED": {
+    "zh-Hans": "请先激活至尊月卡",
+    "ja": "先に至高月間パスを有効にしてください"
+  },
+  "shop.failure.FUND_OUTSIDE_WINDOW": {
+    "zh-Hans": "当前不在月度基金购买期",
+    "ja": "月間基金の購入期間外です"
+  },
+  "shop.failure.FUND_ORDER_PENDING": {
+    "zh-Hans": "有一笔基金订单正在处理中",
+    "ja": "処理中の基金注文があります"
+  },
+  "shop.failure.FUND_ALREADY_OWNED": {
+    "zh-Hans": "已购买该档基金",
+    "ja": "この基金は購入済みです"
+  },
+  "shop.failure.FUND_INVALID_REQUEST": {
+    "zh-Hans": "基金操作无效，请重新打开后再试",
+    "ja": "基金の操作が無効です。開き直してからお試しください"
+  },
+  "shop.failure.FUND_REQUEST_CONFLICT": {
+    "zh-Hans": "基金操作已处理，请刷新后重试",
+    "ja": "基金の操作は処理済みです。更新してからお試しください"
+  },
+  "shop.failure.FUND_NOT_ACTIVE": {
+    "zh-Hans": "该档基金尚未生效或已到期",
+    "ja": "この基金は未有効か期限切れです"
+  },
+  "shop.failure.FUND_NOT_CLAIMABLE": {
+    "zh-Hans": "暂无可领取的基金奖励",
+    "ja": "受け取れる基金報酬はありません"
+  },
+  "shop.failure.FUND_ASSET_OVERFLOW": {
+    "zh-Hans": "钻石余额已达上限，暂无法领取基金奖励",
+    "ja": "ダイヤの所持上限に達したため、基金報酬を受け取れません"
+  },
+  "shop.failure.BAG_CHOICE_INVALID": {
+    "zh-Hans": "自选箱操作无效，请重新选择",
+    "ja": "選択箱の操作が無効です。選び直してください"
+  },
+  "shop.failure.BAG_CHOICE_UNSUPPORTED": {
+    "zh-Hans": "该自选箱暂不可兑换",
+    "ja": "この選択箱は現在交換できません"
+  },
+  "shop.failure.BAG_CHOICE_INVALID_OPTION": {
+    "zh-Hans": "该自选箱不包含此选项",
+    "ja": "この選択箱にその候補は含まれていません"
+  },
+  "shop.failure.BAG_CHOICE_LEVEL_REQUIRED": {
+    "zh-Hans": "等级不足，暂不可使用自选箱",
+    "ja": "レベルが足りないため選択箱を使えません"
+  },
+  "shop.failure.BAG_CHOICE_CAPACITY_FULL": {
+    "zh-Hans": "英雄背包已满",
+    "ja": "英雄バッグに空きがありません"
+  },
+  "shop.failure.BAG_CHOICE_INSUFFICIENT": {
+    "zh-Hans": "自选箱数量不足",
+    "ja": "選択箱が足りません"
+  },
+  "shop.failure.BAG_CHOICE_REQUEST_CONFLICT": {
+    "zh-Hans": "自选箱操作已处理，请刷新后重试",
+    "ja": "選択箱の操作は処理済みです。更新してからお試しください"
+  },
+  "shop.failure.BAG_CHOICE_BUSY": {
+    "zh-Hans": "自选箱正在处理中，请稍后重试",
+    "ja": "選択箱を処理中です。しばらくしてからお試しください"
   }
 }

@@ -2,6 +2,7 @@
 package com.funsgamex.mxzg.commerce;
 
 import static com.funsgamex.mxzg.commerce.CommerceCatalog.MAX_WIRE_INTEGER;
+import static com.funsgamex.mxzg.commerce.CommerceCatalog.FUND;
 import static com.funsgamex.mxzg.commerce.CommerceCatalog.PRIVILEGE_GIFT;
 import static com.funsgamex.mxzg.commerce.CommerceCatalog.cashGiftId;
 import static java.nio.charset.StandardCharsets.UTF_8;
@@ -14,6 +15,7 @@ import com.funsgamex.mxzg.commerce.PaymentVerifier.PaymentOutcome;
 import com.funsgamex.mxzg.commerce.PaymentVerifier.PaymentProof;
 import com.funsgamex.mxzg.commerce.PaymentVerifier.VerifiedPayment;
 import com.funsgamex.mxzg.commerce.firstrecharge.FirstRechargeService;
+import com.funsgamex.mxzg.commerce.fund.FundService;
 import com.funsgamex.mxzg.commerce.monthcard.MonthCardService;
 import com.funsgamex.mxzg.network.AssetSyncService;
 import com.funsgamex.mxzg.network.SocketRejection;
@@ -102,6 +104,7 @@ public class CommerceOrders {
     private final FirstRechargeService firstRecharge;
     private final MonthCardService monthCards;
     private final PrivilegeShopService privilegeShop;
+    private final FundService funds;
     private final TransactionTemplate transaction;
     private final TransactionTemplate withoutTransaction;
     private final SecureRandom random = new SecureRandom();
@@ -110,7 +113,7 @@ public class CommerceOrders {
     public CommerceOrders(CommerceCatalog catalog, CommerceOrderRepository repository, RoleRepository roles,
                           AssetSyncService assetSync, PlatformTransactionManager manager,
                           ApplicationEventPublisher events, FirstRechargeService firstRecharge,
-                          MonthCardService monthCards, PrivilegeShopService privilegeShop) {
+                          MonthCardService monthCards, PrivilegeShopService privilegeShop, FundService funds) {
         this.catalog = catalog;
         this.repository = repository;
         this.roles = roles;
@@ -119,6 +122,7 @@ public class CommerceOrders {
         this.firstRecharge = firstRecharge;
         this.monthCards = monthCards;
         this.privilegeShop = privilegeShop;
+        this.funds = funds;
         transaction = new TransactionTemplate(manager);
         transaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
         // 已由角色行串行化同角色写入，查询尚不存在的历史键时避免不同角色之间的间隙锁。
@@ -176,6 +180,8 @@ public class CommerceOrders {
             repository.insert(serverId, roleId, requestKey, digest, order);
             if (PRIVILEGE_GIFT.equals(order.category())) {
                 privilegeShop.reserveCash(serverId, roleId, cashGiftId(order.productId()), order.orderId());
+            } else if (FUND.equals(order.category())) {
+                funds.reserveCash(serverId, roleId, order.productId(), order.orderId());
             }
             return order;
         });
@@ -262,6 +268,8 @@ public class CommerceOrders {
                 repository.recordPayment(order.orderId(), result, reference, System.currentTimeMillis());
                 if (result != OrderStatus.PAID && PRIVILEGE_GIFT.equals(order.category())) {
                     privilegeShop.releaseCash(serverId, roleId, cashGiftId(order.productId()), order.orderId());
+                } else if (result != OrderStatus.PAID && FUND.equals(order.category())) {
+                    funds.releaseCash(serverId, roleId, order.productId(), order.orderId());
                 }
                 return requireOrder(serverId, roleId, verified.orderId(), false).data();
             });
@@ -270,7 +278,7 @@ public class CommerceOrders {
         }
     }
 
-    /** 发货依次锁角色、订单、商品历史和特权权益。到账失败整体回滚并保留 PAID。 */
+    /** 发货依次锁角色、订单、商品历史和玩法权益。到账失败整体回滚并保留 PAID。 */
     private OrderData fulfillPaidOrder(String serverId, String roleId, String orderId) {
         try {
             return transaction.execute(status -> {
@@ -293,6 +301,8 @@ public class CommerceOrders {
                 repository.recordHistory(serverId, roleId, order.productId(), history, firstBonusOrderId, now);
                 if (PRIVILEGE_GIFT.equals(order.category())) {
                     privilegeShop.fulfillCash(serverId, roleId, cashGiftId(order.productId()), orderId);
+                } else if (FUND.equals(order.category())) {
+                    funds.fulfillCash(serverId, roleId, order.productId(), orderId);
                 }
                 if (order.rechargeCredit() > 0) {
                     repository.updateRecharge(serverId, roleId, totalRecharge);

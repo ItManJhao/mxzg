@@ -21,6 +21,7 @@ public class CommerceCatalog {
     static final String STANDARD_CHANNEL = "standard";
     static final String SANDBOX_CHANNEL = "sandbox";
     static final String PRIVILEGE_GIFT = "PRIVILEGE_GIFT";
+    static final String FUND = "FUND";
     static final long MAX_WIRE_INTEGER = 9_007_199_254_740_991L;
 
     /** 金额按币种最小单位保存，目录拒绝明显无效的报价。 */
@@ -33,6 +34,13 @@ public class CommerceCatalog {
             new CashOffer(100200, 6800, 680, 20), new CashOffer(100610, 3000, 300, 1),
             new CashOffer(100210, 3000, 0, 70))
             .collect(Collectors.toUnmodifiableMap(offer -> PRIVILEGE_PRODUCT_PREFIX + offer.giftId(), Function.identity()));
+
+    private static final Map<String, FundOffer> FUND_OFFERS = Map.of(
+            "growth_fund", new FundOffer(6800, 6),
+            "month_fund_21", new FundOffer(12800, 10),
+            "month_fund_22", new FundOffer(32800, 10));
+
+    private record FundOffer(long priceMinor, int minLevel) {}
 
     private record CashOffer(int giftId, long priceMinor, long baseDiamonds, int minLevel) {}
 
@@ -87,6 +95,15 @@ public class CommerceCatalog {
         return byId.get(productId);
     }
 
+    /** 基金状态直接使用当前发行区价表。 */
+    public long priceMinor(String productId) {
+        var product = byId.get(productId);
+        if (product == null || !FUND.equals(product.category())) {
+            throw new IllegalArgumentException("未上架的基金商品：" + productId);
+        }
+        return product.priceMinor();
+    }
+
     /** 当前发行区未上架的现金特权没有报价。 */
     public PrivilegeQuote privilegeQuote(int giftId) {
         var product = byId.get(PRIVILEGE_PRODUCT_PREFIX + giftId);
@@ -126,14 +143,16 @@ public class CommerceCatalog {
             throw new IllegalStateException("商业化目录商品为空");
         }
         boolean cashGift = PRIVILEGE_GIFT.equals(entry.category());
+        boolean fund = FUND.equals(entry.category());
         if (!isProductId(entry.productId()) || !isIdentifier(entry.category()) || entry.category().length() > 48
                 || !isCurrency(entry.currency()) || !inRange(entry.priceMinor(), 1, MAX_PRICE_MINOR)
-                || !inRange(entry.baseDiamonds(), cashGift ? 0 : 1, MAX_WIRE_INTEGER)
+                || !inRange(entry.baseDiamonds(), cashGift || fund ? 0 : 1, MAX_WIRE_INTEGER)
                 || !inRange(entry.firstBonusDiamonds(), 0, MAX_WIRE_INTEGER - entry.baseDiamonds())
                 || !inRange(entry.rechargeCredit(), 0, MAX_WIRE_INTEGER)
                 || entry.minLevel() == null || entry.minLevel() < 1
                 || entry.channelSkus() == null || entry.channelSkus().isEmpty()
-                || !validGiftBinding(entry, cashGift)) {
+                || !(fund ? validFundBinding(entry) : validGiftBinding(entry, cashGift))
+                || (!fund && FUND_OFFERS.containsKey(entry.productId()))) {
             throw new IllegalStateException("商业化目录商品配置无效：" + entry.productId());
         }
 
@@ -160,6 +179,15 @@ public class CommerceCatalog {
                 && "CNY".equals(entry.currency()) && entry.priceMinor() == offer.priceMinor()
                 && entry.baseDiamonds() == offer.baseDiamonds() && entry.minLevel() == offer.minLevel()
                 && entry.firstBonusDiamonds() == 0 && entry.rechargeCredit() == offer.priceMinor();
+    }
+
+    /** 基金订单只累计现金，首发钻由基金履约独立写入资产。 */
+    private static boolean validFundBinding(ConfiguredProduct entry) {
+        var offer = FUND_OFFERS.get(entry.productId());
+        return offer != null && entry.giftId() == null && "CNY".equals(entry.currency())
+                && entry.priceMinor() == offer.priceMinor() && entry.minLevel() == offer.minLevel()
+                && entry.baseDiamonds() == 0 && entry.firstBonusDiamonds() == 0
+                && entry.rechargeCredit() == offer.priceMinor();
     }
 
     private static boolean inRange(Long value, long minimum, long maximum) {

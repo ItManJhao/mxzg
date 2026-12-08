@@ -9,6 +9,7 @@ import com.funsgamex.mxzg.commerce.PaymentVerifier.PaymentOutcome;
 import com.funsgamex.mxzg.commerce.PaymentVerifier.PaymentProof;
 import com.funsgamex.mxzg.commerce.PaymentVerifier.VerifiedPayment;
 import com.funsgamex.mxzg.commerce.firstrecharge.FirstRechargeService;
+import com.funsgamex.mxzg.commerce.fund.FundService;
 import com.funsgamex.mxzg.commerce.monthcard.MonthCardService;
 import com.funsgamex.mxzg.network.AssetSyncService;
 import com.funsgamex.mxzg.network.GameSocketContext;
@@ -527,7 +528,7 @@ class CommerceOrdersTest {
     /** 新建同库交易入口，验证恢复可使用已保存订单，不依赖上一实例的内存。 */
     private CommerceOrders newOrders(CommerceCatalog priceTable) {
         return new CommerceOrders(priceTable, new CommerceOrderRepository(jdbc), roles, assetSync, transactions, events,
-                firstRecharge, mock(MonthCardService.class), privilegeShop);
+                firstRecharge, mock(MonthCardService.class), privilegeShop, mock(FundService.class));
     }
 
     private OrderData create(Player player, String product) {

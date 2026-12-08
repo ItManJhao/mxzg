@@ -209,6 +209,9 @@ const exchanges = new Map<string, readonly [request: string, response: string]>(
     [Protocol.COMMERCE_PRIVILEGE_STATUS, ["empty", "privilegeShopStatus"]],
     [Protocol.COMMERCE_PRIVILEGE_BUY, ["privilegeShopBuyRequest", "privilegeShopReceipt"]],
     [Protocol.COMMERCE_PRIVILEGE_CLAIM, ["privilegeShopClaimRequest", "privilegeShopReceipt"]],
+    [Protocol.COMMERCE_FUND_STATUS, ["empty", "fundStatus"]],
+    [Protocol.COMMERCE_FUND_CLAIM, ["fundClaimRequest", "fundClaimReceipt"]],
+    [Protocol.BAG_CHOICE_USE, ["bagChoiceUseRequest", "bagChoiceUseReceipt"]],
     [Protocol.SESSION_AUTHENTICATE, ["authenticate", "accepted"]],
     [Protocol.SESSION_HEARTBEAT, ["empty", "heartbeat"]],
 ]);
@@ -222,6 +225,7 @@ const events = new Map<string, string>([
     [Protocol.COMMERCE_FIRST_RECHARGE_CHANGED, "empty"],
     [Protocol.COMMERCE_MONTH_CARD_CHANGED, "empty"],
     [Protocol.COMMERCE_PRIVILEGE_CHANGED, "empty"],
+    [Protocol.COMMERCE_FUND_CHANGED, "empty"],
     [Protocol.SESSION_KICKED, "kicked"],
     [Protocol.GUILD_UPDATED, "empty"],
     [Protocol.MAIL_CHANGED, "empty"],

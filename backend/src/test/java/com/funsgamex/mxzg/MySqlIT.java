@@ -13,6 +13,7 @@ import com.funsgamex.mxzg.chat.ChatService;
 import com.funsgamex.mxzg.commerce.CommerceOrders;
 import com.funsgamex.mxzg.commerce.PaymentVerifier;
 import com.funsgamex.mxzg.commerce.firstrecharge.FirstRechargeService;
+import com.funsgamex.mxzg.commerce.fund.FundService;
 import com.funsgamex.mxzg.commerce.monthcard.MonthCardService;
 import com.funsgamex.mxzg.dungeon.DailyDungeonService;
 import com.funsgamex.mxzg.dungeon.DailyDungeonType;
@@ -117,6 +118,12 @@ class MySqlIT {
             seedLegacyHeroBeforeMigration();
             seedLegacyChatBeforeMigration();
             seedLegacyPrivilegeBeforeMigration();
+            org.flywaydb.core.Flyway.configure().dataSource(mysql.url(), mysql.user, mysql.password)
+                    .cleanDisabled(true).target("103").load().migrate();
+            if (mysql.fastFixtureMigrations) {
+                // V104 由按默认持久化策略重启的实例执行，业务用例也沿用默认策略。
+                mysql.restart();
+            }
             boot();
         }
         catch (Exception | AssertionError failure) { close(); throw failure; }
@@ -362,7 +369,7 @@ class MySqlIT {
         assertEquals(code, assertThrows(ResponseStatusException.class, action::run).getStatusCode().value());
     }
 
-    /** 从 V3 存量结构升级至 V103，真实 MySQL 列类型、索引和约束须可查询。 */
+    /** 从 V3 存量结构升级至 V104，真实 MySQL 列类型、索引和约束须可查询。 */
     @Test @Order(1) void emptySchemaMigratesWithRealMysqlTypesAndConstraints() {
         assertEquals(500,number("SELECT gold FROM game_role WHERE login_account='it_v3_migration'"));
         assertEquals(2,number("SELECT hero_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
@@ -373,8 +380,9 @@ class MySqlIT {
         assertEquals(0,number("SELECT role_experience FROM game_role WHERE login_account='it_v3_migration'"));
         assertEquals(0,number("SELECT evolve_type FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(0,number("SELECT evolve_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
-        assertEquals("103", appliedMigrations().getLast());
-        System.out.println("[MYSQL-IT] V3 synthetic role/hero/inventory retained after V103; stage=0, evolution=0/0");
+        assertEquals(1, number("SELECT @@GLOBAL.innodb_flush_log_at_trx_commit"));
+        assertEquals("104", appliedMigrations().getLast());
+        System.out.println("[MYSQL-IT] V3 synthetic role/hero/inventory retained after V104; stage=0, evolution=0/0");
         assertEquals("bigint", jdbc.queryForObject("SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_inventory' AND COLUMN_NAME='quantity'", String.class));
         assertEquals("timestamp", jdbc.queryForObject("SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_session' AND COLUMN_NAME='expires_at'", String.class));
         assertEquals(1, number("SELECT COUNT(DISTINCT INDEX_NAME) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_role' AND INDEX_NAME='uq_role_account_server' AND NON_UNIQUE=0"));
@@ -1243,7 +1251,7 @@ class MySqlIT {
     /** 验证 V102 到 V103 保留历史权益及正数钻石约束，两条真实连接争抢同一现金档位。 */
     @Test @Order(33)
     void privilegeMigrationConstraintsAndConcurrentCashReservation() throws Exception {
-        assertEquals("103", appliedMigrations().getLast());
+        assertTrue(appliedMigrations().contains("103"));
         assertEquals(1, number("""
                 SELECT COUNT(*) FROM game_privilege_gift WHERE id='legacy-v20-privilege' AND role_id=?
                     AND gift_id=100610 AND purchased_at_seconds=1795000000 AND ends_at_seconds=0 AND active=1
@@ -1311,6 +1319,136 @@ class MySqlIT {
         System.out.println("[MYSQL-IT] privilege migration=103 cash-orders=1 base-diamonds=0 recharge=+3000 revision=+1");
     }
 
+    /** 在真实 MySQL 上校验 V104 报价和回执约束，并让两条连接竞争预留和同一发货。 */
+    @Test @Order(34)
+    void fundMigrationConstraintsAndConcurrentCashReservation() throws Exception {
+        assertEquals(1, number("SELECT COUNT(*) FROM flyway_schema_history WHERE version='104' AND success=1"));
+        for (String table : List.of("game_fund_growth_purchase", "game_fund_month_purchase")) {
+            assertEquals(1, number("""
+                    SELECT COUNT(*) FROM (
+                        SELECT INDEX_NAME FROM information_schema.STATISTICS
+                        WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=? AND NON_UNIQUE=0
+                        GROUP BY INDEX_NAME HAVING COUNT(*)=1 AND MAX(COLUMN_NAME)='pending_order_id'
+                    ) pending_order_unique_keys
+                    """, table), table);
+        }
+
+        var service = app.getBean(CommerceOrders.class);
+        String server = "local-1";
+        String role = player().id();
+        String product = "growth_fund";
+        jdbc.update("UPDATE game_role SET role_level=6 WHERE id=?", role);
+        long revision = number("SELECT state_revision FROM game_role WHERE id=?", role);
+        long diamonds = number("SELECT diamonds FROM game_role WHERE id=?", role);
+        long recharge = number("SELECT total_recharge FROM game_role WHERE id=?", role);
+        String version = service.catalog(server, role, false).catalogVersion();
+        Callable<CashReservationAttempt> create = () -> {
+            try {
+                return new CashReservationAttempt(service.createOrder(server, role, product, version,
+                        UUID.randomUUID().toString(), false), null);
+            } catch (SocketRejectedException rejection) {
+                return new CashReservationAttempt(null, rejection.code());
+            }
+        };
+        var attempts = overlap("fund cash reservation", List.of(create, create));
+        var orders = attempts.stream().map(CashReservationAttempt::order).filter(Objects::nonNull).toList();
+        assertEquals(1, orders.size());
+        assertEquals(List.of("FUND_ORDER_PENDING"), attempts.stream().map(CashReservationAttempt::rejection)
+                .filter(Objects::nonNull).toList());
+        var order = orders.getFirst();
+        assertEquals("FUND", order.category());
+        assertEquals(6800, order.priceMinor());
+        assertEquals(0, order.baseDiamonds());
+        assertEquals(0, order.firstBonusDiamonds());
+        assertEquals(1, number("SELECT COUNT(*) FROM payment_order WHERE role_id=?", role));
+        assertEquals(order.orderId(), jdbc.queryForObject("""
+                SELECT pending_order_id FROM game_fund_growth_purchase WHERE server_id=? AND role_id=?
+                """, String.class, server, role));
+        assertMysqlCheck("ck_payment_quote", () -> jdbc.update(
+                "UPDATE payment_order SET first_bonus_diamonds=1 WHERE order_id=?", order.orderId()));
+
+        PaymentVerifier verifier = (expected, proof) -> new PaymentVerifier.VerifiedPayment(expected.orderId(),
+                expected.channelScope(), expected.channelSku(), expected.currency(), expected.priceMinor(),
+                PaymentVerifier.PaymentOutcome.PAID, ((CommerceProof) proof).reference());
+        var proof = new CommerceProof(UUID.randomUUID().toString());
+        Callable<CommerceOrders.OrderData> pay = () -> service.applyVerifiedPayment(server, role, order.orderId(), verifier, proof);
+        var payments = overlap("fund same-order fulfillment", List.of(pay, pay));
+        var fulfilled = payments.getFirst();
+        assertEquals(fulfilled, payments.getLast());
+        assertEquals(CommerceOrders.OrderStatus.FULFILLED, fulfilled.status());
+        assertEquals("FUND", fulfilled.receipt().category());
+        assertEquals(0, fulfilled.receipt().actualBaseDiamonds());
+        assertEquals(0, fulfilled.receipt().actualBonusDiamonds());
+        assertEquals(6800, fulfilled.receipt().rechargeCredit());
+        assertEquals(revision + 1, fulfilled.receipt().assetRevision());
+        assertEquals(revision + 1, number("SELECT state_revision FROM game_role WHERE id=?", role));
+        assertEquals(diamonds, number("SELECT diamonds FROM game_role WHERE id=?", role));
+        assertEquals(recharge + 6800, number("SELECT total_recharge FROM game_role WHERE id=?", role));
+        assertEquals(1, number("""
+                SELECT COUNT(*) FROM game_fund_growth_purchase WHERE server_id=? AND role_id=? AND product_id=?
+                    AND purchase_order_id=? AND pending_order_id IS NULL
+                """, server, role, product, order.orderId()));
+        assertMysqlCheck("ck_payment_receipt", () -> jdbc.update(
+                "UPDATE payment_order SET actual_bonus_diamonds=1 WHERE order_id=?", order.orderId()));
+        assertEquals("FUND_ALREADY_OWNED", assertThrows(SocketRejectedException.class, () -> service.createOrder(
+                server, role, product, version, UUID.randomUUID().toString(), false)).code());
+        System.out.println("[MYSQL-IT] fund migration=104 cash-orders=1 base-diamonds=0 recharge=+6800 revision=+1");
+    }
+
+    /** 两档月度基金在同轮的真实 MySQL 发货只发各自的 D0，一次回放后不重发且不延至尊月卡。 */
+    @Test @Order(35)
+    void monthFundsCreditExactDayZeroOnMysql() {
+        String server = "local-1";
+        String role = player().id();
+        jdbc.update("UPDATE game_role SET role_level=10 WHERE id=?", role);
+        var commerce = app.getBean(CommerceOrders.class);
+        var funds = app.getBean(FundService.class);
+        var clock = app.getBean(GameClock.class);
+        clock.setEpochSeconds(Instant.parse("2030-05-20T08:00:00Z").getEpochSecond());
+        try {
+            PaymentVerifier verifier = (expected, proof) -> new PaymentVerifier.VerifiedPayment(expected.orderId(),
+                    expected.channelScope(), expected.channelSku(), expected.currency(), expected.priceMinor(),
+                    PaymentVerifier.PaymentOutcome.PAID, ((CommerceProof) proof).reference());
+            String version = commerce.catalog(server, role, false).catalogVersion();
+            var topUp = commerce.createOrder(server, role, "recharge_gem_5", version, UUID.randomUUID().toString(), false);
+            assertEquals(CommerceOrders.OrderStatus.FULFILLED, commerce.applyVerifiedPayment(server, role,
+                    topUp.orderId(), verifier, new CommerceProof(UUID.randomUUID().toString())).status());
+            var month = funds.getStatus(server, role).month();
+            assertTrue(month.passActive());
+            assertTrue(month.purchaseOpen());
+            long revision = number("SELECT state_revision FROM game_role WHERE id=?", role);
+            long recharge = number("SELECT total_recharge FROM game_role WHERE id=?", role);
+            for (var expected : List.of(new MonthFundD0("month_fund_21", 12_800, 2_560),
+                    new MonthFundD0("month_fund_22", 32_800, 6_560))) {
+                long before = number("SELECT diamonds FROM game_role WHERE id=?", role);
+                var order = commerce.createOrder(server, role, expected.productId(), version, UUID.randomUUID().toString(), false);
+                var proof = new CommerceProof(UUID.randomUUID().toString());
+                var paid = commerce.applyVerifiedPayment(server, role, order.orderId(), verifier, proof);
+                assertEquals(CommerceOrders.OrderStatus.FULFILLED, paid.status());
+                assertEquals(0, paid.receipt().actualBaseDiamonds());
+                assertEquals(0, paid.receipt().actualBonusDiamonds());
+                assertEquals(expected.priceMinor(), paid.receipt().rechargeCredit());
+                assertEquals(paid, commerce.applyVerifiedPayment(server, role, order.orderId(), verifier, proof));
+                assertEquals(before + expected.diamonds(), number("SELECT diamonds FROM game_role WHERE id=?", role));
+            }
+            assertEquals(revision + 2, number("SELECT state_revision FROM game_role WHERE id=?", role));
+            assertEquals(recharge + 45_600, number("SELECT total_recharge FROM game_role WHERE id=?", role));
+            assertEquals(2, number("""
+                    SELECT COUNT(*) FROM game_fund_month_purchase WHERE server_id=? AND role_id=? AND cycle_id=?
+                        AND purchase_order_id IS NOT NULL AND pending_order_id IS NULL
+                    """, server, role, month.cycleId()));
+            assertEquals(1, number("""
+                    SELECT COUNT(*) FROM commerce_month_card_cycle WHERE server_id=? AND role_id=? AND card_type=2
+                        AND activated_order_id=? AND ends_on_exclusive='2030-06-19'
+                    """, server, role, topUp.orderId()));
+            System.out.println("[MYSQL-IT] fund month D0=2560/6560 recharge=+45600 revision=+2 pass-expiry=2030-06-19");
+        } finally {
+            clock.reset();
+        }
+    }
+
+    private record MonthFundD0(String productId, long priceMinor, long diamonds) {}
+
     private record CashReservationAttempt(CommerceOrders.OrderData order, String rejection) {}
 
     /** 检查 MySQL 真正拒绝写入的命名约束。 */
@@ -1349,6 +1487,7 @@ class MySqlIT {
 
     /** 仅拥有本次新建数据目录的 MySQL 进程；不能配置或重用任何外部数据库。 */
     private static final class OwnedMysql implements AutoCloseable {
+        private final boolean fastFixtureMigrations = Boolean.getBoolean("mxzg.mysql.fastFixtureMigrations");
         private final String run = UUID.randomUUID().toString().replace("-", "");
         private final Instant created = Instant.now();
         private final String database = "mxzg_it_" + run;
@@ -1377,7 +1516,12 @@ class MySqlIT {
             System.out.println("[MYSQL-IT] " + version + " target=127.0.0.1:" + port + "/" + database + " user=" + user + " run=" + run + " retain=stopped-owned-datadir");
             var initialize = new ProcessBuilder(executable.toString(), "--no-defaults", "--basedir=" + home,
                 "--datadir=" + data, "--no-monitor", "--initialize-insecure").redirectErrorStream(true).redirectOutput(root.resolve("initialize.log").toFile()).start();
-            if (!initialize.waitFor(60, TimeUnit.SECONDS)) { initialize.destroyForcibly(); throw new IllegalStateException("独立实例初始化超时"); }
+            // Windows 本地磁盘的系统表落盘有时超过一分钟，仍给专用进程设置有限的等待时间。
+            if (!initialize.waitFor(150, TimeUnit.SECONDS)) {
+                initialize.destroyForcibly();
+                initialize.waitFor(10, TimeUnit.SECONDS);
+                throw new IllegalStateException("独立实例初始化超时，查看本批 MySQL 错误日志");
+            }
             if (initialize.exitValue() != 0) throw new IllegalStateException("独立实例初始化失败，查看本批 initialize.log");
             uuid = Files.readAllLines(data.resolve("auto.cnf")).stream().filter(s -> s.startsWith("server-uuid=")).findFirst().orElseThrow().substring(12);
             // 转义授权模式中的下划线，避免数据库级权限匹配同名前缀的其他库。
@@ -1397,7 +1541,13 @@ class MySqlIT {
                 "--datadir=" + data, "--no-monitor", "--port=" + port, "--bind-address=127.0.0.1", "--mysqlx=OFF", "--skip-name-resolve",
                 "--default-time-zone=+00:00", "--skip-log-bin", "--innodb-buffer-pool-size=64M", "--innodb-redo-log-capacity=64M",
                 "--log-error=" + errorLog));
-            if (bootstrap) args.add("--init-file=" + init.toString().replace('\\', '/'));
+            if (bootstrap) {
+                args.add("--init-file=" + init.toString().replace('\\', '/'));
+                if (fastFixtureMigrations) {
+                    args.add("--innodb-flush-log-at-trx-commit=2");
+                    System.out.println("[MYSQL-IT] fast historical fixture migrations; V104 and business tests use default flushing");
+                }
+            }
             process = new ProcessBuilder(args).redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.appendTo(root.resolve("process.log").toFile())).start();
             long until = System.nanoTime() + TimeUnit.SECONDS.toNanos(40);
             while (System.nanoTime() < until && process.isAlive()) {

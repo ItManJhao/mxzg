@@ -301,7 +301,7 @@ public class GameSocketHandler extends BinaryWebSocketHandler implements SubProt
                 roleNotifications.set(notifications);
             }
             var context = new GameSocketContext(connection.token, connection.role, connection.serverId,
-                connection.socket.getId(), request.path("id").asString(), this);
+                connection.socket.getId(), request.path("id").asString(), this, this::afterRoleUnlock);
             try {
                 Object response = handler.handle(context, name, body);
                 try {
@@ -360,7 +360,15 @@ public class GameSocketHandler extends BinaryWebSocketHandler implements SubProt
         });
     }
 
-    /** 有跨角色队列时在解锁后交付，否则立即发送。 */
+    /** 将收尾交给同一请求的锁外队列，在已登记通知后执行。 */
+    private void afterRoleUnlock(Runnable action) {
+        var queue = roleNotifications.get();
+        if (queue == null) {
+            throw new IllegalStateException("当前处理器未启用延迟交付");
+        }
+        queue.add(Integer.MAX_VALUE, null, action);
+    }
+
     private void deliver(int priority, RoleNotificationQueue.Key key, Runnable notification) {
         RoleNotificationQueue notifications = roleNotifications.get();
         if (notifications == null) {

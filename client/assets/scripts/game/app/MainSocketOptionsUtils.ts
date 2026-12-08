@@ -60,7 +60,7 @@ interface ReceiptOwner {
     id?: string;
 }
 
-interface MonthCardClaimOwner extends ReceiptOwner {
+interface VersionedClaimOwner extends ReceiptOwner {
     rewards: ReceiptOwner;
     assetVersion: number;
 }
@@ -80,6 +80,7 @@ export class MainSocketOptionsUtils {
             case Protocol.COMMERCE_FIRST_RECHARGE_CHANGED:
             case Protocol.COMMERCE_MONTH_CARD_CHANGED:
             case Protocol.COMMERCE_PRIVILEGE_CHANGED:
+            case Protocol.COMMERCE_FUND_CHANGED:
                 return true;
             case Protocol.REWARD_GRANTED:
             case Protocol.COMMERCE_ORDER_FULFILLED:
@@ -105,9 +106,12 @@ export class MainSocketOptionsUtils {
         if (receipt.actual !== undefined && receipt.actual.roleId !== roleId) {
             throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("socket.failure.frameAwardOwner"));
         }
-        const monthCardClaim = frame.name === Protocol.COMMERCE_MONTH_CARD_CLAIM ? body as MonthCardClaimOwner : undefined;
+        const fundClaim = frame.name === Protocol.COMMERCE_FUND_CLAIM;
+        const choiceUse = frame.name === Protocol.BAG_CHOICE_USE;
+        const versionedClaim = fundClaim || frame.name === Protocol.COMMERCE_MONTH_CARD_CLAIM
+            ? body as VersionedClaimOwner : undefined;
         const privilege = frame.name === Protocol.COMMERCE_PRIVILEGE_BUY || frame.name === Protocol.COMMERCE_PRIVILEGE_CLAIM;
-        const notice = body.notice ?? body.rewardNotice ?? (privilege ? body.rewards : monthCardClaim?.rewards);
+        const notice = body.notice ?? body.rewardNotice ?? (privilege || choiceUse ? body.rewards : versionedClaim?.rewards);
         if (notice && notice.roleId !== roleId) {
             throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("socket.failure.frameNoticeOwner"));
         }
@@ -127,11 +131,14 @@ export class MainSocketOptionsUtils {
         const altar = altarShop || frame.name === Protocol.ALTAR_SACRIFICE || frame.name === Protocol.ALTAR_REBORN;
         const blessing = blessingShop || frame.name === Protocol.BLESSING_DRAW || frame.name === Protocol.BLESSING_LUCKY_CLAIM;
         if (notice && (altar || blessing || tavern || frame.name === Protocol.CHAPTER_QUICK_BATTLE_CLAIM
-            || frame.name === Protocol.VIP_CLAIM || frame.name === Protocol.COMMERCE_FIRST_RECHARGE_CLAIM || privilege)
+            || frame.name === Protocol.VIP_CLAIM || frame.name === Protocol.COMMERCE_FIRST_RECHARGE_CLAIM || privilege || choiceUse)
             && notice.assetRevision !== body.assetRevision) {
             throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("socket.failure.frameAwardRevision"));
         }
-        if (monthCardClaim && monthCardClaim.rewards.assetRevision !== monthCardClaim.assetVersion) {
+        if (fundClaim && body.state!.roleId !== roleId) {
+            throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("socket.failure.frameReceiptOwner"));
+        }
+        if (versionedClaim && versionedClaim.rewards.assetRevision !== versionedClaim.assetVersion) {
             throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("socket.failure.frameAwardRevision"));
         }
         if (frame.name === Protocol.GUILD_WAR_REWARD_CLAIM && body.claim!.roleId !== roleId) {

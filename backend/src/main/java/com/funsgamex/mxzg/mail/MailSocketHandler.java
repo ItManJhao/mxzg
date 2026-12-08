@@ -1,6 +1,7 @@
 /** 邮件消息的鉴权角色入口，邮箱状态与持久操作由邮件服务提供。 */
 package com.funsgamex.mxzg.mail;
 
+import com.funsgamex.mxzg.commerce.fund.FundService;
 import com.funsgamex.mxzg.network.GameMessageHandler;
 import com.funsgamex.mxzg.network.GameSocketContext;
 import com.funsgamex.mxzg.network.SocketRejectedException;
@@ -18,11 +19,13 @@ import static com.funsgamex.mxzg.network.SocketFieldUtils.UUID_PATTERN;
 public class MailSocketHandler implements GameMessageHandler {
     private final MailService mail;
     private final GodEquipmentPrivilegeService godEquipment;
+    private final FundService funds;
 
     /** 补信入口保留在协议编排层，信箱服务不依赖发信方。 */
-    public MailSocketHandler(MailService mail, GodEquipmentPrivilegeService godEquipment) {
+    public MailSocketHandler(MailService mail, GodEquipmentPrivilegeService godEquipment, FundService funds) {
         this.mail = mail;
         this.godEquipment = godEquipment;
+        this.funds = funds;
     }
 
     @Override
@@ -31,12 +34,18 @@ public class MailSocketHandler implements GameMessageHandler {
     }
 
     @Override
+    public boolean deferRoleNotifications(String protocol) {
+        return true;
+    }
+
+    /** 邮件删除提交后，补信在角色锁外独立重试。 */
+    @Override
     public Object handle(GameSocketContext context, String protocol, JsonNode body) {
         try {
             switch (protocol) {
                 case "mail.list" -> {
                     fields(body, Set.of());
-                    godEquipment.retrySettlement(context.serverId(), context.roleId());
+                    retrySettlement(context);
                     return mail.list(context.roleId());
                 }
                 case "mail.change" -> {
@@ -47,7 +56,7 @@ public class MailSocketHandler implements GameMessageHandler {
                     var receipt = mail.change(context.roleId(), command);
                     if (action == MailService.Action.DELETE || action == MailService.Action.DELETE_READ) {
                         // 删除事务已提交并释放角色锁。补信成功时沿用 mail.changed 刷新信箱。
-                        godEquipment.retrySettlement(context.serverId(), context.roleId());
+                        retrySettlement(context);
                     }
                     return receipt;
                 }
@@ -57,5 +66,11 @@ public class MailSocketHandler implements GameMessageHandler {
                 | org.springframework.dao.QueryTimeoutException error) {
             throw new SocketRejectedException("BUSY", "社交数据正忙，请稍后重试", true);
         }
+    }
+
+    /** 旧神装补信沿用即时重试，基金补信完成后由 mail.changed 刷新列表。 */
+    private void retrySettlement(GameSocketContext context) {
+        godEquipment.retrySettlement(context.serverId(), context.roleId());
+        context.afterRoleUnlock(() -> funds.retrySettlement(context.serverId(), context.roleId()));
     }
 }

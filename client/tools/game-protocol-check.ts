@@ -1128,6 +1128,78 @@ function checkMonthCardWire(): void {
     console.log("PASS month card wire contracts, receipt ownership and change push");
 }
 
+/** 校验两类基金与英雄自选箱载荷，按请求和回复的实际方向与 Java 交换帧。 */
+function checkFundChoiceWire(): void {
+    const id = "ed38e48a-bb70-4a35-b079-4133430efe97";
+    const requestId = "bdd4ee3f-95b4-477c-9db6-9e72215e9d88";
+    const receiptId = "b664cc5a-a05d-4943-a371-803e44cf4731";
+    const serverId = "local-1";
+    const roleId = "fund-choice-wire-role";
+    const heroInstanceId = "9007199254740993";
+    const serverTimeMs = 1796832000000;
+    const nextTransitionAtMs = 1797004800000;
+    const cycleId = 4294967297;
+    const assetVersion = Number.MAX_SAFE_INTEGER;
+    const request = { version: 1, kind: "request", id } as const;
+    const response = { version: 1, kind: "response", id, ok: true } as const;
+    const status = { ...request, name: Protocol.COMMERCE_FUND_STATUS, body: {} };
+    const claim = { ...request, name: Protocol.COMMERCE_FUND_CLAIM,
+        body: { productId: "month_fund_22", cycleId, requestId } };
+    const growthClaim = { ...claim, body: { productId: "growth_fund", tierId: 18, requestId } };
+    const choice = { ...request, name: Protocol.BAG_CHOICE_USE,
+        body: { itemId: 905302, quantity: 1, optionIndex: 22, requestId } };
+    const changed = { version: 1, kind: "event", name: Protocol.COMMERCE_FUND_CHANGED, body: {} } as const;
+    const growth = { open: true, productId: "growth_fund", priceMinor: 6800, purchased: true,
+        purchasePending: false, redDot: true, tiers: [{ tierId: 18, level: 165, claimed: false,
+            claimable: true, rewards: [{ itemId: 900002, quantity: 2806 }] }] };
+    const product = { productId: "month_fund_22", priceMinor: 32800, purchased: true, purchasePending: false,
+        purchasedOn: "2026-12-08", expiresAtMs: nextTransitionAtMs, claimedDays: 1, claimableDays: 0,
+        pendingSettlementDays: 0, redDot: false, days: [{ day: 0, rewards: [{ itemId: 900002, quantity: 6560 }] },
+            { day: 1, rewards: [{ itemId: 900002, quantity: 1800 }] }] };
+    const month = { open: true, cycleId, windowStartsAtMs: serverTimeMs, windowEndsAtMs: nextTransitionAtMs,
+        settlesAtMs: nextTransitionAtMs, cooldownEndsAtMs: 0, purchaseOpen: true, passActive: true,
+        redDot: false, products: [product] };
+    const state = { serverId, roleId, serverTimeMs, nextTransitionAtMs, growth, month };
+    const notice = { schemaVersion: 1, receiptId, roleId, requestId, assetRevision: assetVersion, mode: "POPUP" };
+    const fundRewards = { ...notice, items: [{ itemId: 900002, credited: 1800 }], heroes: [] };
+    const heroRewards = { ...notice, items: [], heroes: [{ instanceId: heroInstanceId, templateId: 10405017,
+        level: 1, star: 5, stage: 0 }] };
+    const statusReply = { ...response, name: status.name, body: state };
+    const claimReply = { ...response, name: claim.name, body: { requestId, receiptId, serverId, roleId,
+        productId: claim.body.productId, cycleId, tierId: 0, claimedDaysDelta: 1, rewards: fundRewards, assetVersion, state } };
+    const choiceReply = { ...response, name: choice.name, body: { serverId, roleId, itemId: 905302, quantity: 1,
+        optionIndex: 22, rewards: heroRewards, assetRevision: assetVersion } };
+
+    for (const frame of [status, claim, growthClaim, choice, statusReply, claimReply, choiceReply, changed]) {
+        roundTrip(frame);
+    }
+    checkResponseIdentity(statusReply, roleId, [{ ...state, roleId: "other-role" }]);
+    checkResponseIdentity(claimReply, roleId, [{ ...claimReply.body, state: { ...state, roleId: "other-role" } },
+        { ...claimReply.body, rewards: { ...fundRewards, assetRevision: 1 } }]);
+    checkResponseIdentity(choiceReply, roleId, [{ ...choiceReply.body, rewards: { ...heroRewards, roleId: "other-role" } },
+        { ...choiceReply.body, rewards: { ...heroRewards, assetRevision: 1 } }]);
+    assert.equal(MainSocketOptionsUtils.validatePush(changed, roleId), true);
+    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...request, name: changed.name, body: {} }));
+    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...changed, name: claim.name }));
+    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...changed, name: choice.name }));
+
+    const tsWire = process.argv.find(arg => arg.startsWith("--v104-ts-wire="))?.slice("--v104-ts-wire=".length);
+    if (tsWire) {
+        for (const [name, frame] of Object.entries({ status, claim, choice })) {
+            writeFileSync(join(tsWire, `ts-${name}.pb`), new Uint8Array(GameProtocolCodecUtils.encodeGameFrame(frame)));
+        }
+    }
+    const javaWire = process.argv.find(arg => arg.startsWith("--v104-java-wire="))?.slice("--v104-java-wire=".length);
+    if (javaWire) {
+        for (const [name, frame] of Object.entries({ status: statusReply, claim: claimReply, changed, choice: choiceReply })) {
+            const bytes = readFileSync(join(javaWire, `java-${name}.pb`));
+            assert.deepEqual(GameProtocolCodecUtils.decodeGameFrame(bytes), frame);
+        }
+        console.log("PASS Java → TypeScript fund status, fund claim, fund changed and bag choice");
+    }
+    console.log("PASS fund and choice box wire contracts, optional fields, and receipt ownership");
+}
+
 /** 复验酒馆四个消息的二进制载荷与领奖归属。 */
 function checkTavernDispatchWire(): void {
     const id = "d2775714-1086-4271-aa41-2178d5b2e14e";
@@ -1847,4 +1919,5 @@ checkDreamlandFormationPowerWire();
 checkCommerceWire();
 checkFirstRechargeWire();
 checkMonthCardWire();
+checkFundChoiceWire();
 main();

@@ -1,5 +1,5 @@
 {
-    "catalogVersion": "stage0-cn-2",
+    "catalogVersion": "stage0-cn-3",
     "products": [
         {
             "productId": "recharge_gem_1", "category": "RECHARGE_DIAMOND", "currency": "CNY",
@@ -79,6 +79,30 @@
             "channelSkus": [
                 { "channelScope": "standard", "channelSku": "privilege_gift_100210" },
                 { "channelScope": "sandbox", "channelSku": "privilege_gift_100210" }
+            ]
+        },
+        {
+            "productId": "growth_fund", "category": "FUND", "currency": "CNY",
+            "priceMinor": 6800, "baseDiamonds": 0, "firstBonusDiamonds": 0, "rechargeCredit": 6800, "minLevel": 6,
+            "channelSkus": [
+                { "channelScope": "standard", "channelSku": "growth_fund" },
+                { "channelScope": "sandbox", "channelSku": "growth_fund" }
+            ]
+        },
+        {
+            "productId": "month_fund_21", "category": "FUND", "currency": "CNY",
+            "priceMinor": 12800, "baseDiamonds": 0, "firstBonusDiamonds": 0, "rechargeCredit": 12800, "minLevel": 10,
+            "channelSkus": [
+                { "channelScope": "standard", "channelSku": "month_fund_21" },
+                { "channelScope": "sandbox", "channelSku": "month_fund_21" }
+            ]
+        },
+        {
+            "productId": "month_fund_22", "category": "FUND", "currency": "CNY",
+            "priceMinor": 32800, "baseDiamonds": 0, "firstBonusDiamonds": 0, "rechargeCredit": 32800, "minLevel": 10,
+            "channelSkus": [
+                { "channelScope": "standard", "channelSku": "month_fund_22" },
+                { "channelScope": "sandbox", "channelSku": "month_fund_22" }
             ]
         }
     ]
