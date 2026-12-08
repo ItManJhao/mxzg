@@ -24,6 +24,8 @@ export class GameRedDotKey {
     public static readonly RANKING = "ranking";
     /** 超值首充入口至少有一组已解锁奖励可领。 */
     public static readonly FIRST_RECHARGE = "firstRecharge";
+    /** 主城福利入口至少有一张月卡的日奖励可领。 */
+    public static readonly MONTH_CARD = "monthCard";
     /** 收到未读邮件或尚未领取的附件。 */
     public static readonly MAIL = "mail";
     /** 收到好友申请或可领取的友情礼物。 */

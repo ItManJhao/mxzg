@@ -48,6 +48,7 @@ const paths = new Set<string>([
     "bundles/module/chat/prefabs/ChatWorldView",
     "bundles/module/commerce/prefabs/CommerceSandboxView",
     "bundles/module/commerce/prefabs/FirstRechargeView",
+    "bundles/module/commerce/prefabs/MonthCardView",
     "bundles/module/commerce/prefabs/RechargeProductCell",
     "bundles/module/commerce/prefabs/RechargeShopView",
     "bundles/module/common/prefabs/BagItemView",

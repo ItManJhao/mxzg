@@ -356,7 +356,7 @@ function checkChromePrefab(): void {
   one("btnMail", "BtnMail");
   const activity = comp.activityButtons;
   if (!Array.isArray(activity)) throw new Error("activity buttons missing");
-  assert(activity.length >= 12 && activity.every(ref => componentOf(nodeAt(data, ref), "cc.Button")), "日服活动入口分组使用现有图与按钮");
+  assert(activity.length >= 11 && activity.every(ref => componentOf(nodeAt(data, ref), "cc.Button")), "未接入活动入口分组使用现有图与按钮");
   one("firstRechargeButton", "ActivityFirstRecharge");
   const firstRecharge = nodeAt(data, comp.firstRechargeButton as { __id__: number });
   const rightRail = childOf(childOf(topDock, "ActGroup"), "RightActivityRail");
@@ -368,6 +368,20 @@ function checkChromePrefab(): void {
   const firstRechargeAnchor = childOf(firstRecharge, "RedDotAnchor");
   assert(firstRechargeAnchor._components?.length === 1 && transformOf(firstRechargeAnchor)?._contentSize?.width === 22,
     "首充公共红点使用独立的预制体锚点");
+  one("monthCardButton", "ActivityWelfare");
+  const welfare = nodeAt(data, comp.monthCardButton as { __id__: number });
+  const welfareButton = componentOf(welfare, "cc.Button") as (PrefabObj & { clickEvents: unknown[] }) | undefined;
+  assert(welfare._active && welfareButton?.clickEvents.length === 0
+    && !activity.some(ref => nodeAt(data, ref) === welfare), "福利入口默认可见，且只绑定独立月卡点击");
+  const welfareAnchor = childOf(welfare, "RedDotAnchor");
+  assert(welfareAnchor._components?.length === 1 && transformOf(welfareAnchor)?._contentSize?.width === 22,
+    "福利使用独立公共红点锚点");
+  const welfareIcon = metaUuid("client/assets/bundles/module/home/ui/month-card-welfare.png.meta") + "@f9941";
+  assert(componentOf(welfare, "cc.Sprite")?._spriteFrame?.__uuid__ === welfareIcon, "福利按钮绑定无字原图");
+  const oldWelfareIcon = metaUuid("client/assets/bundles/module/home/ui/main-city_icon-act_welfare.png.meta");
+  assert(!JSON.stringify(welfareButton).includes(oldWelfareIcon), "鼠标交互状态也使用无字图标");
+  const welfareCaption = childOf(welfare, "ActivityCaption");
+  assert(componentOf(welfareCaption, "cc.Label") && !componentOf(welfareCaption, "cc.Sprite"), "福利标题使用独立文字节点");
   assert(parentName(data, comp.actGroup as { __id__: number }) === "TopDock"
     && parentName(data, comp.utilityRow as { __id__: number }) === "BottomDock", "主城活动和快捷行分别跟随各自屏幕边缘");
   one("btnChat", "BtnChat");
@@ -437,10 +451,12 @@ async function checkLocalizedCityTitles(): Promise<void> {
     await installUiLocale(locale);
     assert(GlobalI18n.instance.locale === locale, "激活实际语种包 " + locale);
     if (locale === "zh-Hans") {
+      assert(GlobalI18n.instance.t("city.activity.welfare") === "福利", "简中福利标题");
       for (const [key, title] of Object.values(buildingTitles)) {
         assert(GlobalI18n.instance.t(key) === title, key + " 应显示建筑名 " + title);
       }
     } else if (locale === "ja") {
+      assert(GlobalI18n.instance.t("city.activity.welfare") === "特典", "日语福利标题");
       assert(GlobalI18n.instance.t(buildingTitles.country_war[0]) === "アエニア戦争", "艾尼亚战役沿用日服原牌");
     }
     for (const [path, key] of captions) {

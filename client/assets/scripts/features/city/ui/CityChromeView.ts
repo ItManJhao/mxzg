@@ -119,6 +119,9 @@ export class CityChromeView extends BaseView<CityChromeOpenArgs> {
     /** 由超值首充权威状态控制显隐的独立入口。 */
     @property(Node)
     firstRechargeButton: Node | null = null;
+    /** 复用主城福利图标，进入月卡窗口。 */
+    @property(Node)
+    monthCardButton: Node | null = null;
     /** 角色满足开放条件时显示的主城世界首领入口。 */
     @property(Node)
     worldBossButton: Node | null = null;
@@ -374,11 +377,12 @@ export class CityChromeView extends BaseView<CityChromeOpenArgs> {
             this.bindEntryClick(this.requireNode(node, `activityButtons[${index}]`), actions.openActivity);
         }
         if (actions.openFirstRecharge) {
-            const button = this.requireNode(this.firstRechargeButton, "ActivityFirstRecharge");
-            const anchor = this.requireNode(button.getChildByName("RedDotAnchor"), "ActivityFirstRecharge/RedDotAnchor");
-            this.bindEntryClick(button, actions.openFirstRecharge);
-            const dot = RedDotBinding.atAnchor(anchor, GameRedDotKey.FIRST_RECHARGE);
-            this.ownListener(() => dot.dispose());
+            this.bindRewardShortcut(this.requireNode(this.firstRechargeButton, "ActivityFirstRecharge"),
+                GameRedDotKey.FIRST_RECHARGE, actions.openFirstRecharge);
+        }
+        if (actions.openMonthCard) {
+            this.bindRewardShortcut(this.requireNode(this.monthCardButton, "ActivityWelfare"),
+                GameRedDotKey.MONTH_CARD, actions.openMonthCard);
         }
         if (actions.openWorldBoss) {
             const button = this.requireNode(this.worldBossButton, "ActivityWorldBoss");
@@ -421,6 +425,14 @@ export class CityChromeView extends BaseView<CityChromeOpenArgs> {
             const binding = new RedDotBinding(this.btnDailyTask, GameRedDotKey.QUEST);
             this.ownListener(() => binding.dispose());
         }
+    }
+
+    /** 奖励入口的点击与公共红点在本次显示期绑定和解绑。 */
+    private bindRewardShortcut(button: Node, path: string, open: () => void): void {
+        const anchor = this.requireNode(button.getChildByName("RedDotAnchor"), button.name + "/RedDotAnchor");
+        this.bindEntryClick(button, open);
+        const dot = RedDotBinding.atAnchor(anchor, path);
+        this.ownListener(() => dot.dispose());
     }
 
     /** 使用预制体的工具组和收拢锚点创建本次显示期的动画绑定。 */

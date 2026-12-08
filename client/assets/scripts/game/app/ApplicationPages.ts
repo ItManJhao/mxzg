@@ -27,6 +27,7 @@ import "../../features/blackmarket/ui/BlackMarketView";
 import { RechargeShopView } from "../../features/commerce/ui/RechargeShopView";
 import { FirstRechargeModel } from "../../features/commerce/FirstRechargeModel";
 import { FirstRechargeView } from "../../features/commerce/ui/FirstRechargeView";
+import { MonthCardView } from "../../features/commerce/ui/MonthCardView";
 import "../../features/altar/ui/AltarView";
 import "../../features/blessingpool/ui/BlessingPoolView";
 import "../../features/tavern/ui/TavernDispatchView";
@@ -104,10 +105,23 @@ export class ApplicationPages {
         const {entry} = context;
         const ui = GlobalUI.instance;
         const authorized = () => context.inHome() && !model.snapshot.busy && !!model.snapshot.role;
+        const commerceOpen = () => authorized() && (model.snapshot.role?.level ?? 0) >= 1;
         const openRechargeShop = () => {
-            if (authorized() && (model.snapshot.role?.level ?? 0) >= 1) {
+            if (commerceOpen()) {
                 void ui.open(RechargeShopView, { account: model }).catch(() => {});
             }
+        };
+        const commerceArgs = {
+            openRechargeShop,
+            openItemInfo: (owner: BaseView, itemId: number, quantity: number) => {
+                void ui.openChild(owner, BagInfoView, {
+                    source: "description",
+                    face: {
+                        ...BagItemCatalog.face(itemId, quantity),
+                        typeLine: GlobalI18n.instance.t("reward.quantity", quantity),
+                    },
+                }).catch(() => {});
+            },
         };
         this.navigation = new MainNavigation(ui, context.pageHost, {
             parent: id => HomeFeatureNavigation.tabForPage(id) ? this.home?.featureHost ?? null : null,
@@ -166,18 +180,13 @@ export class ApplicationPages {
                             }
                             if (id === "first-recharge") {
                                 if (authorized() && FirstRechargeModel.instance.entryVisible) {
-                                    void ui.open(FirstRechargeView, {
-                                        openRechargeShop,
-                                        openItemInfo: (owner, itemId, quantity) => {
-                                            void ui.openChild(owner, BagInfoView, {
-                                                source: "description",
-                                                face: {
-                                                    ...BagItemCatalog.face(itemId, quantity),
-                                                    typeLine: GlobalI18n.instance.t("reward.quantity", quantity),
-                                                },
-                                            }).catch(() => {});
-                                        },
-                                    }).catch(() => {});
+                                    void ui.open(FirstRechargeView, commerceArgs).catch(() => {});
+                                }
+                                return true;
+                            }
+                            if (id === "month-card") {
+                                if (commerceOpen()) {
+                                    void ui.open(MonthCardView, commerceArgs).catch(() => {});
                                 }
                                 return true;
                             }

@@ -56,6 +56,7 @@ export const PREFAB_UUID: Readonly<Record<string, string>> = {
   "bundles/module/chat/prefabs/ChatWorldView": "b39659c9-879e-461c-a937-51a23d7aed05",
   "bundles/module/commerce/prefabs/CommerceSandboxView": "fbef8cfd-a249-4ac7-b94a-ff756f2f1169",
   "bundles/module/commerce/prefabs/FirstRechargeView": "bd93e111-50df-4407-9bf7-1de04d1957b1",
+  "bundles/module/commerce/prefabs/MonthCardView": "989ac553-ac88-4083-a2bb-ecbec016df77",
   "bundles/module/commerce/prefabs/RechargeProductCell": "ef351212-c962-4a23-8f43-3f438009909e",
   "bundles/module/commerce/prefabs/RechargeShopView": "ab89eac3-dcfc-4b01-8cc5-244c5049d532",
   "bundles/module/common/prefabs/BagItemView": "c4e8a1b2-7d33-4f61-9a20-6b5e0d4c8f11",

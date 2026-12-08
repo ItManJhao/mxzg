@@ -20,6 +20,8 @@ export interface CityChromeOpenArgs {
         readonly openActivity: () => void;
         /** 打开独立的超值首充窗口。 */
         readonly openFirstRecharge?: () => void;
+        /** 由福利入口打开双月卡窗口。 */
+        readonly openMonthCard?: () => void;
         /** 转交主城世界首领活动入口。 */
         readonly openWorldBoss?: () => void;
         /** 转交活动日打开公会战的意图。 */

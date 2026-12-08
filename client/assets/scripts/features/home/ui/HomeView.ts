@@ -172,6 +172,7 @@ export class HomeView extends BaseView implements IHomeView {
                 actions: {
                     openActivity: () => this.actions?.openFeature("activity"),
                     openFirstRecharge: () => this.actions?.openFeature("first-recharge"),
+                    openMonthCard: () => this.actions?.openFeature("month-card"),
                     openWorldBoss: () => this.actions?.openFeature("act_clan_boss"),
                     openGuildWar: () => this.actions?.openFeature("act_clan_gvg"),
                     openMore: () => this.actions?.openFeature("more"),

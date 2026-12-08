@@ -29,6 +29,7 @@ import { FriendController } from "../../features/friend/FriendController";
 import { ChatController } from "../../features/chat/ChatController";
 import { CommerceController } from "../../features/commerce/CommerceController";
 import { FirstRechargeController } from "../../features/commerce/FirstRechargeController";
+import { MonthCardController } from "../../features/commerce/MonthCardController";
 import { MailController } from "../../features/mail/MailController";
 import { FormationController } from "../../features/hero/FormationController";
 import { HeroRosterController } from "../../features/hero/HeroRosterController";
@@ -124,11 +125,7 @@ export class ApplicationModules {
             frame => this.acceptGuildUpdate(frame),
             frame => ProtocolRouter.instance.dispatch(QuestController.instance, frame),
             frame => this.acceptSocialChange(frame),
-            frame => {
-                const receiver = frame.name === Protocol.COMMERCE_FIRST_RECHARGE_CHANGED
-                    ? FirstRechargeController.instance : CommerceController.instance;
-                ProtocolRouter.instance.dispatch(receiver, frame);
-            },
+            frame => this.acceptCommerceChange(frame),
         );
     }
 
@@ -168,6 +165,21 @@ export class ApplicationModules {
         }
     }
 
+    /** 将支付完成通知、首充变化和月卡变化分发给各自的控制器。 */
+    private acceptCommerceChange(frame: GameFrame): void {
+        switch (frame.name) {
+            case Protocol.COMMERCE_ORDER_FULFILLED:
+                ProtocolRouter.instance.dispatch(CommerceController.instance, frame);
+                break;
+            case Protocol.COMMERCE_FIRST_RECHARGE_CHANGED:
+                ProtocolRouter.instance.dispatch(FirstRechargeController.instance, frame);
+                break;
+            case Protocol.COMMERCE_MONTH_CARD_CHANGED:
+                ProtocolRouter.instance.dispatch(MonthCardController.instance, frame);
+                break;
+        }
+    }
+
     /** 提交资产整包后更新红点与副本结果，恢复鉴权时重读可见玩法、公会赛程及聊天频道。 */
     private acceptState(frame: GameFrame): void {
         const authenticated = frame.name === Protocol.SESSION_AUTHENTICATE;
@@ -195,6 +207,7 @@ export class ApplicationModules {
         }
         if (authenticated || frame.name === Protocol.SESSION_LOGIN) {
             FirstRechargeController.instance.sync();
+            MonthCardController.instance.sync();
             this.commerceSyncPending = true;
             this.syncCommerce();
         }

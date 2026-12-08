@@ -12514,5 +12514,69 @@
   "commerce.firstRecharge.feature.total.name": {
     "zh-Hans": "创世·未来",
     "ja": "創世・未来"
+  },
+  "city.activity.welfare": {
+    "zh-Hans": "福利",
+    "ja": "特典"
+  },
+  "commerce.monthCard.title": {
+    "zh-Hans": "双月卡",
+    "ja": "月間パス"
+  },
+  "commerce.monthCard.openFailed": {
+    "zh-Hans": "月卡页面未打开，请稍后重试",
+    "ja": "月間パスを開けませんでした。もう一度お試しください"
+  },
+  "commerce.monthCard.honor": {
+    "zh-Hans": "荣耀月卡",
+    "ja": "栄耀月間パス"
+  },
+  "commerce.monthCard.supreme": {
+    "zh-Hans": "至尊月卡",
+    "ja": "至尊月間パス"
+  },
+  "commerce.monthCard.daily": {
+    "zh-Hans": "每日 [1] 钻石",
+    "ja": "毎日 ダイヤ[1]個"
+  },
+  "commerce.monthCard.total": {
+    "zh-Hans": "[1] 天共 [2] 钻石",
+    "ja": "[1]日間でダイヤ合計[2]個"
+  },
+  "commerce.monthCard.rules": {
+    "zh-Hans": "有效期内漏领可一键补领，到期未领通过邮件补发",
+    "ja": "期間内の未受取分は一括受取可・期限後はメールでお届け"
+  },
+  "commerce.monthCard.activate": {
+    "zh-Hans": "达标自动激活 30 天",
+    "ja": "目標達成で30日間自動有効"
+  },
+  "commerce.monthCard.progress": {
+    "zh-Hans": "本期累充 ¥[1] / 目标 ¥[2]",
+    "ja": "今期累計 ¥[1] / 目標 ¥[2]"
+  },
+  "commerce.monthCard.active": {
+    "zh-Hans": "剩 [1] 天 · 已领 [2]/[3] 天 · [4] 到期",
+    "ja": "残り[1]日 · 受取[2]/[3]日 · [4] 終了"
+  },
+  "commerce.monthCard.claimable": {
+    "zh-Hans": "可领 [1] 天 · 共 [2] 钻石",
+    "ja": "[1]日分受取可 · ダイヤ[2]個"
+  },
+  "commerce.monthCard.settlement": {
+    "zh-Hans": "往期未领奖励将在邮箱腾位后补发",
+    "ja": "過去の未受取分はメールに空きができ次第お届け"
+  },
+  "commerce.monthCard.action.recharge": {
+    "zh-Hans": "前往充值",
+    "ja": "チャージへ"
+  },
+  "commerce.monthCard.action.claim": {
+    "zh-Hans": "立即领取",
+    "ja": "受け取る"
+  },
+  "commerce.monthCard.action.tomorrow": {
+    "zh-Hans": "明日可领",
+    "ja": "明日受取可能"
   }
 }

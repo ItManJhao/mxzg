@@ -21748,6 +21748,50 @@
         "无字视觉资源",
         "SHA256 c890255e6914255440bd94a081a7ff3b642db1d2d58f61551628468f2b78db2c"
       ]
+    },
+    {
+      "sourceRecord": "2026-12-07 双月卡无字原皮",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/month-card-honor.jpg",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/promotion-bg-4.jpg",
+        "PROMMonthCardLayer.ccb:92；原尺寸原字节，无字深青菱纹星光底",
+        "640×1015",
+        "无字视觉资源",
+        "SHA256 012b6642097fa9217c37b6035ac1105d433ba414b632756745c9134d8d4d8ce8"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-07 双月卡无字原皮",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/month-card-supreme.jpg",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/promotion-bg-5.jpg",
+        "PROMSuperMonthCardLayer.ccb:92；原尺寸原字节，无字深紫菱纹星光底",
+        "640×1015",
+        "无字视觉资源",
+        "SHA256 b335fe72247f40406b3f4453ee0162707a545dba4f3288171b560d190adb477b"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-07 双月卡无字原皮",
+      "columns": [
+        "client/assets/bundles/module/home/ui/month-card-welfare.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/promotion.plist + promotion.pvr.ccz",
+        "promotion/spr-gift-1.png（promotion.plist:1281）；裁适旧福利图 86×90 画布，底部留给本地化子标签",
+        "86×90",
+        "无字视觉资源",
+        "SHA256 96aa90195e8f33cc2435cb2426a25aea264faae51491aba13df62be322852a81"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-07 双月卡无字原皮",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/month-card-frame.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/promotion.plist + promotion.pvr.ccz",
+        "promotion/sign-box.png（promotion.plist:449）；原图裁切，四边 26 像素九宫格",
+        "112×112",
+        "无字视觉资源",
+        "SHA256 e8a0c68068877bc544d755f268fbd88e3887111e9fec3e4e8640fe5244308e1d"
+      ]
     }
   ],
   "retainedPrefabArtDeviations": [
