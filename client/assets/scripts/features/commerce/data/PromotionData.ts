@@ -1,11 +1,13 @@
 /** 商业化壳的组、页签和装配契约。路由与布局数据独立于 Creator 节点。 */
+import type { MonthFundProductId } from "./FundData";
 import type { AccountModel } from "../../account/AccountModel";
 import { GameRedDotKey } from "../../common/utils/GameRedDotKey";
 import type { BaseView } from "../../../kernel/framework/ui/BaseView";
 
-export type PromotionGroup = "recharge" | "welfare" | "activity";
-export type PromotionTabId = "recharge-shop" | "privilege-shop" | "month-card-honor" | "month-card-supreme";
-export type PromotionPage = "recharge" | "privilege" | "month-card";
+export type PromotionGroup = "recharge" | "welfare" | "month-fund" | "activity";
+export type PromotionTabId = "recharge-shop" | "privilege-shop" | "month-card-honor" | "month-card-supreme"
+    | "growth-fund" | "month-fund-standard" | "month-fund-premium";
+export type PromotionPage = "recharge" | "privilege" | "month-card" | "growth-fund" | "month-fund";
 
 export interface PromotionTabData {
     readonly id: PromotionTabId;
@@ -14,6 +16,7 @@ export interface PromotionTabData {
     readonly label: string;
     readonly redDot?: string;
     readonly cardType?: 1 | 2;
+    readonly fundProductId?: MonthFundProductId;
 }
 
 export interface PromotionShellArgs {
@@ -35,6 +38,14 @@ export const PROMOTION_TABS: Readonly<Record<PromotionGroup, readonly PromotionT
             redDot: GameRedDotKey.MONTH_CARD_HONOR },
         { id: "month-card-supreme", page: "month-card", order: 3, cardType: 2, label: "commerce.monthCard.supreme",
             redDot: GameRedDotKey.MONTH_CARD_SUPREME },
+        { id: "growth-fund", page: "growth-fund", order: 7, label: "commerce.fund.growth.title",
+            redDot: GameRedDotKey.GROWTH_FUND },
+    ],
+    "month-fund": [
+        { id: "month-fund-standard", page: "month-fund", order: 21, fundProductId: "month_fund_21",
+            label: "commerce.fund.month.standard", redDot: GameRedDotKey.MONTH_FUND_STANDARD },
+        { id: "month-fund-premium", page: "month-fund", order: 22, fundProductId: "month_fund_22",
+            label: "commerce.fund.month.premium", redDot: GameRedDotKey.MONTH_FUND_PREMIUM },
     ],
     activity: [],
 };

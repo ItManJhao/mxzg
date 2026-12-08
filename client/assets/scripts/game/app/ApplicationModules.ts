@@ -30,6 +30,7 @@ import { ChatController } from "../../features/chat/ChatController";
 import { CommerceController } from "../../features/commerce/CommerceController";
 import { FirstRechargeController } from "../../features/commerce/FirstRechargeController";
 import { MonthCardController } from "../../features/commerce/MonthCardController";
+import { FundController } from "../../features/commerce/FundController";
 import { PrivilegeShopController } from "../../features/commerce/PrivilegeShopController";
 import { MailController } from "../../features/mail/MailController";
 import { FormationController } from "../../features/hero/FormationController";
@@ -177,9 +178,13 @@ export class ApplicationModules {
                 break;
             case Protocol.COMMERCE_MONTH_CARD_CHANGED:
                 ProtocolRouter.instance.dispatch(MonthCardController.instance, frame);
+                FundController.instance.refresh();
                 break;
             case Protocol.COMMERCE_PRIVILEGE_CHANGED:
                 ProtocolRouter.instance.dispatch(PrivilegeShopController.instance, frame);
+                break;
+            case Protocol.COMMERCE_FUND_CHANGED:
+                ProtocolRouter.instance.dispatch(FundController.instance, frame);
                 break;
         }
     }
@@ -212,6 +217,7 @@ export class ApplicationModules {
         if (authenticated || frame.name === Protocol.SESSION_LOGIN) {
             FirstRechargeController.instance.sync();
             MonthCardController.instance.sync();
+            FundController.instance.sync();
             PrivilegeShopController.instance.sync();
             this.commerceSyncPending = true;
             this.syncCommerce();
@@ -249,6 +255,7 @@ export class ApplicationModules {
         } else if (previousLevel !== this.accountModel.snapshot.role?.level) {
             BlessingPoolController.instance.refreshAccess(previousLevel ?? 0);
             PrivilegeShopController.instance.refresh();
+            FundController.instance.refresh();
         }
     }
 

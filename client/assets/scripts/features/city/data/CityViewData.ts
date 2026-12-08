@@ -22,6 +22,8 @@ export interface CityChromeOpenArgs {
         readonly openFirstRecharge?: () => void;
         /** 由福利入口打开双月卡窗口。 */
         readonly openMonthCard?: () => void;
+        /** 打开独立的月度基金分组。 */
+        readonly openMonthFund?: () => void;
         /** 打开商业化壳中的特权页。 */
         readonly openPrivilegeShop?: () => void;
         /** 转交主城世界首领活动入口。 */

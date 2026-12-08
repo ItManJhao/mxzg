@@ -7,6 +7,7 @@ import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { CommerceController } from "../CommerceController";
 import { CommerceModel } from "../CommerceModel";
 import type { CommerceOrderData } from "../data/CommerceData";
+import { FUND_PRODUCT_NAMES } from "../data/FundData";
 import type { CommerceSandboxArgs } from "../data/CommerceViewArgs";
 import { CommerceDisplayUtils } from "../utils/CommerceDisplayUtils";
 import { CommerceEvent } from "../utils/CommerceEvent";
@@ -39,9 +40,9 @@ export class CommerceSandboxView extends BaseView<CommerceSandboxArgs> {
         const controller = CommerceController.instance;
         this.bindPanelScale(this.panel, 0.94, 0.9);
         const order = this.args!.order;
-        const privilege = CommerceSandboxView.isPrivilegeOrder(order);
+        const frozen = CommerceSandboxView.isFrozenEntitlementOrder(order);
         this.onClick(this.closeButton, () => {
-            if (privilege) {
+            if (frozen) {
                 controller.confirm("CANCELLED");
             } else {
                 controller.dismissSandbox();
@@ -64,7 +65,7 @@ export class CommerceSandboxView extends BaseView<CommerceSandboxArgs> {
             return;
         }
         const ready = CommerceController.instance.canConfirmSandbox;
-        this.closeButton.interactable = !CommerceSandboxView.isPrivilegeOrder(sandboxOrder) || ready;
+        this.closeButton.interactable = !CommerceSandboxView.isFrozenEntitlementOrder(sandboxOrder) || ready;
         this.successButton.interactable = ready;
         this.failureButton.interactable = ready;
         this.cancelButton.interactable = ready;
@@ -75,14 +76,17 @@ export class CommerceSandboxView extends BaseView<CommerceSandboxArgs> {
         return PrivilegeShopDisplayUtils.cashGiftId(order.productId) !== undefined;
     }
 
+    private static isFrozenEntitlementOrder(order: CommerceOrderData): boolean {
+        return !!FUND_PRODUCT_NAMES[order.productId] || CommerceSandboxView.isPrivilegeOrder(order);
+    }
+
     private render(): void {
         const i18n = GlobalI18n.instance;
         const order = this.args!.order;
         const price = CommerceDisplayUtils.formatPrice(order.currency, order.priceMinor, i18n.locale);
         const giftId = PrivilegeShopDisplayUtils.cashGiftId(order.productId);
-        this.diamondsText.string = giftId
-            ? i18n.t("commerce.privilege.gift." + giftId + ".name")
-            : i18n.t("commerce.diamonds", order.baseDiamonds);
+        const label = FUND_PRODUCT_NAMES[order.productId] ?? (giftId ? "commerce.privilege.gift." + giftId + ".name" : null);
+        this.diamondsText.string = label ? i18n.t(label) : i18n.t("commerce.diamonds", order.baseDiamonds);
         this.priceText.string = i18n.t("commerce.sandboxPrice", price);
         this.orderText.string = i18n.t("commerce.sandboxOrder", order.orderId.slice(0, 8));
     }

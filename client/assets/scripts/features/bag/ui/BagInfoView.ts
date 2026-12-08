@@ -1,7 +1,7 @@
 /**
  * 独立物品详情窗口，由GlobalUI打开完整预制体；背景、内容布局及面板内输入阻挡保存在Prefab。
  * 共享模态由GlobalUI按ViewSpec配置提供，窗口不持有独立蒙版节点。
- * 库存入口读取唯一 BagModel，精英碎片提交到 BagController；结算与产物说明只读。
+ * 库存入口读取唯一 BagModel，支持精英碎片合成和基金英雄自选箱；结算与产物说明只读。
  */
 import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
@@ -28,11 +28,12 @@ import { GlobalConfig } from "../../../game/config/GlobalConfig";
 import { ItemDetailUtils } from "../utils/ItemDetailUtils";
 import { BagController } from "../BagController";
 import { HeroPieceComposeUtils } from "../utils/HeroPieceComposeUtils";
+import { BagChoiceUtils } from "../utils/BagChoiceUtils";
 
 const { ccclass, property } = _decorator;
 
 /**
- * BagInfoView 共用普通道具与碎片的旧基础详情，精英碎片合成交给 BagController，其余使用和分解保持未开放。
+ * BagInfoView 共用普通道具与碎片的旧基础详情，并按库存道具配置路由可用操作。
  * 关闭只收起这张详情，不关背包页。
  */
 @UIRegistry.view({
@@ -104,7 +105,7 @@ export class BagInfoView extends BaseView<BagInfoArgs> {
     @property(Button)
     btnClose: Button | null = null;
 
-    /** 库存按旧条件显示使用入口，点击只提示未开放；说明入口显示确定并关闭。 */
+    /** 库存按旧条件显示使用入口；说明入口显示确定并关闭。 */
     @property(Button)
     btnEnter: Button | null = null;
 
@@ -203,11 +204,14 @@ export class BagInfoView extends BaseView<BagInfoArgs> {
         const db = ProjectConfigStore.instance;
         const row = db.getConfig(GlobalConfig.Item, item.itemId);
         const supported = row && [2, 8, 9, 17].includes(row.mode!);
-        const detail = supported ? ItemDetailUtils.read(row, {
+        const defaultDetail = supported ? ItemDetailUtils.read(row, {
             inventory: true,
             timed: item.expiresAtSeconds !== undefined,
             specificHero: !!db.getConfig(GlobalConfig.HeroType, item.itemId - 10000000),
         }) : null;
+        const detail = defaultDetail && BagChoiceUtils.supports(item.itemId)
+            ? { ...defaultDetail, useLabel: GlobalI18n.instance.t("bag.choiceUse") }
+            : defaultDetail;
         if (supported && !detail) {
             GlobalUI.instance.toast(GlobalI18n.instance.t("bag.noItemDetail"));
             this.close();
@@ -393,13 +397,17 @@ export class BagInfoView extends BaseView<BagInfoArgs> {
         this.toast?.(GlobalI18n.instance.t("bag.noItemSource"));
     };
 
-    /** 精英碎片按旧数量规则转交合成，其余使用保持未开放；只读产物的确定仍仅关闭。 */
+    /** 将基金自选箱交给选将窗口，按旧数量规则处理精英碎片。 */
     private readonly onUseItem = (): void => {
         if (!this.detail) {
             this.closeAction?.();
             return;
         }
         if (!this.detail.showUse) {
+            return;
+        }
+        if (BagChoiceUtils.supports(this.detail.itemId) && this.args?.source === "inventory" && this.args.onUseHeroChoice) {
+            this.args.onUseHeroChoice(this.detail.itemId);
             return;
         }
         const state = HeroPieceComposeUtils.stock(this.detail.itemId);

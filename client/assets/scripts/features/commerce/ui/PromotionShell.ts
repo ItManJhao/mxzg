@@ -11,14 +11,18 @@ import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayout
 import { CurrencyBar } from "../../common/ui/CurrencyBar";
 import { CommerceController } from "../CommerceController";
 import { CommerceModel } from "../CommerceModel";
+import { FundController } from "../FundController";
 import { MonthCardController } from "../MonthCardController";
 import { MonthCardModel } from "../MonthCardModel";
 import { PROMOTION_TABS, type PromotionGroup, type PromotionPage, type PromotionShellArgs, type PromotionTabData,
     type PromotionTabId } from "../data/PromotionData";
 import { CommerceEvent } from "../utils/CommerceEvent";
+import { FundEvent } from "../utils/FundEvent";
 import { PromotionLayoutUtils as Layout } from "../utils/PromotionLayoutUtils";
 import { CommerceSandboxView } from "./CommerceSandboxView";
+import { GrowthFundView } from "./GrowthFundView";
 import { MonthCardView } from "./MonthCardView";
+import { MonthFundView } from "./MonthFundView";
 import { PrivilegeShopView } from "./PrivilegeShopView";
 import { PromotionTabCell } from "./PromotionTabCell";
 import { RechargeShopView } from "./RechargeShopView";
@@ -28,9 +32,11 @@ const PREFABS: Readonly<Record<PromotionPage, string>> = {
     recharge: "bundles/module/commerce/prefabs/RechargeShopView",
     privilege: "bundles/module/commerce/prefabs/PrivilegeShopView",
     "month-card": "bundles/module/commerce/prefabs/MonthCardView",
+    "growth-fund": "bundles/module/commerce/prefabs/GrowthFundView",
+    "month-fund": "bundles/module/commerce/prefabs/MonthFundView",
 };
 
-type EmbeddedPage = RechargeShopView | MonthCardView | PrivilegeShopView;
+type EmbeddedPage = RechargeShopView | MonthCardView | PrivilegeShopView | GrowthFundView | MonthFundView;
 
 @UIRegistry.view({
     id: "promotion-shell",
@@ -55,6 +61,9 @@ export class PromotionShell extends BaseView<PromotionShellArgs> {
     @property(SpriteFrame) private privilegeIcon!: SpriteFrame;
     @property(SpriteFrame) private honorIcon!: SpriteFrame;
     @property(SpriteFrame) private supremeIcon!: SpriteFrame;
+    @property(SpriteFrame) private growthFundIcon!: SpriteFrame;
+    @property(SpriteFrame) private monthFundStandardIcon!: SpriteFrame;
+    @property(SpriteFrame) private monthFundPremiumIcon!: SpriteFrame;
     @property(UITransform) private contentHost!: UITransform;
 
     private group?: PromotionGroup;
@@ -72,7 +81,8 @@ export class PromotionShell extends BaseView<PromotionShellArgs> {
             this.onClick(this.backButton, this.close);
             this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, this.layout));
             this.onEvent(CommerceEvent.SandboxReady, this.openSandbox);
-            this.onEvent(CommerceEvent.MonthCardUpdated, this.selectWelfareDefault);
+            this.onEvent(CommerceEvent.MonthCardUpdated, this.selectDefaultWhenReady);
+            this.onEvent(FundEvent.Changed, this.selectDefaultWhenReady);
             const wallet = instantiate(this.walletPrefab);
             wallet.parent = this.walletHost;
             const bar = wallet.getComponent(CurrencyBar)!;
@@ -89,25 +99,43 @@ export class PromotionShell extends BaseView<PromotionShellArgs> {
             this.group = group;
             this.rebuildTabs();
         }
-        this.awaitDefault = group === "welfare" && !tabId && MonthCardController.instance.statusDue;
-        const next = this.tabs.find(tab => tab.id === tabId)
-            ?? (group === "welfare" && !this.awaitDefault ? this.claimableTab() : undefined) ?? this.tabs[0];
-        if (this.awaitDefault) {
+        this.awaitDefault = !tabId && this.defaultStatusDue();
+        this.select(this.tabs.find(tab => tab.id === tabId)
+            ?? (this.awaitDefault ? undefined : this.claimableTab()) ?? this.tabs[0]);
+        if (group === "welfare") {
             MonthCardController.instance.refreshIfDue();
         }
-        this.select(next);
+        if (group === "welfare" || group === "month-fund") {
+            FundController.instance.refreshIfDue();
+        }
     }
 
-    private selectWelfareDefault(): void {
-        if (this.awaitDefault && !MonthCardController.instance.statusDue) {
+    private defaultStatusDue(): boolean {
+        return this.group === "month-fund" ? FundController.instance.statusDue
+            : this.group === "welfare" && MonthCardController.instance.statusDue;
+    }
+
+    private selectDefaultWhenReady(): void {
+        if (this.awaitDefault && !this.defaultStatusDue()) {
             this.awaitDefault = false;
             this.select(this.claimableTab() ?? this.tabs[0]);
         }
     }
 
     private claimableTab(): PromotionTabData | undefined {
-        const type = MonthCardModel.instance.defaultCard()?.cardType;
-        return this.tabs.find(tab => tab.cardType === type);
+        const fund = FundController.instance.model;
+        if (this.group === "month-fund") {
+            return this.tabs.find(tab => tab.fundProductId && fund.monthProduct(tab.fundProductId)?.redDot);
+        }
+        if (this.group === "welfare") {
+            const card = MonthCardModel.instance.defaultCard();
+            if (card?.active && card.claimableDays > 0) {
+                return this.tabs.find(tab => tab.cardType === card.cardType);
+            }
+            if (fund.state?.growth.redDot) {
+                return this.tabs.find(tab => tab.id === "growth-fund");
+            }
+        }
     }
 
     private rebuildTabs(): void {
@@ -117,9 +145,13 @@ export class PromotionShell extends BaseView<PromotionShellArgs> {
         const icons = {
             "recharge-shop": this.rechargeIcon, "privilege-shop": this.privilegeIcon,
             "month-card-honor": this.honorIcon, "month-card-supreme": this.supremeIcon,
+            "growth-fund": this.growthFundIcon,
+            "month-fund-standard": this.monthFundStandardIcon,
+            "month-fund-premium": this.monthFundPremiumIcon,
         };
         const tabsWidth = this.tabs.length * Layout.TAB_WIDTH;
         const width = Math.max(Layout.WIDTH, tabsWidth);
+        const leading = this.group === "month-fund" ? width / 2 : tabsWidth / 2;
         content.getComponent(UITransform)!.setContentSize(width, Layout.TAB_HEIGHT);
         this.cells = this.tabs.map((tab, index) => {
             const node = instantiate(this.tabPrefab);
@@ -128,7 +160,7 @@ export class PromotionShell extends BaseView<PromotionShellArgs> {
                 this.awaitDefault = false;
                 this.select(tab);
             });
-            node.setPosition((index + 0.5) * Layout.TAB_WIDTH - tabsWidth / 2, 0, 0);
+            node.setPosition((index + 0.5) * Layout.TAB_WIDTH - leading, 0, 0);
             node.parent = content;
             return cell;
         });
@@ -153,6 +185,7 @@ export class PromotionShell extends BaseView<PromotionShellArgs> {
         this.selected = tab;
         this.cells.forEach((cell, index) => cell.setSelected(this.tabs[index] === tab));
         if (this.current) {
+            GlobalUI.instance.closeChildren(this.current);
             this.current.node.active = false;
             this.current = undefined;
         }
@@ -219,6 +252,20 @@ export class PromotionShell extends BaseView<PromotionShellArgs> {
             page.runOpen({ owner: this, openItemInfo });
             return page;
         }
+        if (tab.page === "growth-fund") {
+            const page = node.getComponent(GrowthFundView)!;
+            page.runOpen({ openItemInfo: (itemId, quantity) => openItemInfo(page, itemId, quantity) });
+            return page;
+        }
+        if (tab.page === "month-fund") {
+            const page = node.getComponent(MonthFundView)!;
+            page.selectProduct(tab.fundProductId!);
+            page.runOpen({
+                owner: this, openItemInfo,
+                onGoSupreme: () => this.navigate("welfare", "month-card-supreme"),
+            });
+            return page;
+        }
         const page = node.getComponent(MonthCardView)!;
         page.selectCard(tab.cardType!);
         page.runOpen({
@@ -231,10 +278,15 @@ export class PromotionShell extends BaseView<PromotionShellArgs> {
     private show(tab: PromotionTabData, page: EmbeddedPage): void {
         if (page instanceof MonthCardView) {
             page.selectCard(tab.cardType!);
+        } else if (page instanceof MonthFundView) {
+            page.selectProduct(tab.fundProductId!);
         }
         page.setContentSize(this.contentHost.width, this.contentHost.height);
         page.node.active = true;
         this.current = page;
+        if (page instanceof GrowthFundView) {
+            page.onSelected();
+        }
         if (tab.page !== "month-card") {
             CommerceController.instance.ensureQuote();
         }

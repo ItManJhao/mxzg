@@ -207,6 +207,16 @@ export class ApplicationPages {
                                 openPromotionShell("welfare");
                                 return true;
                             }
+                            if (id === "month-fund") {
+                                if (authorized()) {
+                                    if (model.snapshot.role!.level >= 10) {
+                                        openPromotionShell("month-fund");
+                                    } else {
+                                        this.showNotice(GlobalI18n.instance.t("commerce.fund.month.locked"));
+                                    }
+                                }
+                                return true;
+                            }
                             if (id === "privilege-shop" || id === "act_privilege") {
                                 openPromotionShell("recharge", "privilege-shop");
                                 return true;

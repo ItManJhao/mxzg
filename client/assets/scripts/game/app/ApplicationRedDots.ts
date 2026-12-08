@@ -20,6 +20,8 @@ import { MainChapterRedDotUtils } from "../../features/battle/utils/MainChapterR
 import { GameRedDotKey } from "../../features/common/utils/GameRedDotKey";
 import { FirstRechargeModel } from "../../features/commerce/FirstRechargeModel";
 import { MonthCardModel } from "../../features/commerce/MonthCardModel";
+import { FundModel } from "../../features/commerce/FundModel";
+import { FundEvent } from "../../features/commerce/utils/FundEvent";
 import { PrivilegeShopModel } from "../../features/commerce/PrivilegeShopModel";
 import { PrivilegeShopEvent } from "../../features/commerce/utils/PrivilegeShopEvent";
 import { CommerceEvent } from "../../features/commerce/utils/CommerceEvent";
@@ -76,6 +78,7 @@ export class ApplicationRedDots {
         this.unbindCommerce = [
             GlobalEvent.instance.on(CommerceEvent.FirstRechargeUpdated, this, this.refreshFirstRecharge),
             GlobalEvent.instance.on(CommerceEvent.MonthCardUpdated, this, this.refreshMonthCard),
+            GlobalEvent.instance.on(FundEvent.Changed, this, this.refreshFund),
             GlobalEvent.instance.on(PrivilegeShopEvent.Updated, this, this.refreshPrivilegeShop),
         ];
         this.unbindSocial = [
@@ -93,6 +96,7 @@ export class ApplicationRedDots {
         this.ready = ready;
         this.refreshFirstRecharge();
         this.refreshMonthCard();
+        this.refreshFund();
         this.refreshPrivilegeShop();
         if (ready) {
             this.refreshSnapshot();
@@ -204,6 +208,16 @@ export class ApplicationRedDots {
         GlobalRedDot.instance.setMany({
             [GameRedDotKey.MONTH_CARD_HONOR]: cards.some(card => card.cardType === 1 && card.active && card.claimableDays > 0),
             [GameRedDotKey.MONTH_CARD_SUPREME]: cards.some(card => card.cardType === 2 && card.active && card.claimableDays > 0),
+        });
+    }
+
+    /** 福利汇总成长基金，月度基金两档独立汇总到左轨入口。 */
+    private refreshFund(): void {
+        const fund = FundModel.instance;
+        GlobalRedDot.instance.setMany({
+            [GameRedDotKey.GROWTH_FUND]: this.ready && !!fund.state?.growth.redDot,
+            [GameRedDotKey.MONTH_FUND_STANDARD]: this.ready && !!fund.monthProduct("month_fund_21")?.redDot,
+            [GameRedDotKey.MONTH_FUND_PREMIUM]: this.ready && !!fund.monthProduct("month_fund_22")?.redDot,
         });
     }
 

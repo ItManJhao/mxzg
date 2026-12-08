@@ -15905,6 +15905,9 @@
     "_children": [
       {
         "__id__": 1173
+      },
+      {
+        "__id__": 1289
       }
     ],
     "_active": true,
@@ -24808,9 +24811,6 @@
     ],
     "activityButtons": [
       {
-        "__id__": 625
-      },
-      {
         "__id__": 633
       },
       {
@@ -24910,6 +24910,9 @@
     },
     "privilegeButton": {
       "__id__": 675
+    },
+    "monthFundButton": {
+      "__id__": 625
     }
   },
   {
@@ -30267,5 +30270,93 @@
   {
     "__type__": "cc.CompPrefabInfo",
     "fileId": "9c2eddcf-d02b-49af-8243-9c257cb940f8"
+  },
+  {
+    "__type__": "cc.Node",
+    "_name": "RedDotAnchor",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "_parent": {
+      "__id__": 625
+    },
+    "_children": [],
+    "_active": true,
+    "_components": [
+      {
+        "__id__": 1290
+      }
+    ],
+    "_prefab": {
+      "__id__": 1292
+    },
+    "_lpos": {
+      "__type__": "cc.Vec3",
+      "x": 25,
+      "y": 26,
+      "z": 0
+    },
+    "_lrot": {
+      "__type__": "cc.Quat",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "w": 1
+    },
+    "_lscale": {
+      "__type__": "cc.Vec3",
+      "x": 1,
+      "y": 1,
+      "z": 1
+    },
+    "_mobility": 0,
+    "_layer": 33554432,
+    "_euler": {
+      "__type__": "cc.Vec3",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "_id": ""
+  },
+  {
+    "__type__": "cc.UITransform",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 1289
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 1291
+    },
+    "_contentSize": {
+      "__type__": "cc.Size",
+      "width": 22,
+      "height": 22
+    },
+    "_anchorPoint": {
+      "__type__": "cc.Vec2",
+      "x": 0.5,
+      "y": 0.5
+    },
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "37057094e0cf4f86960f85"
+  },
+  {
+    "__type__": "cc.PrefabInfo",
+    "root": {
+      "__id__": 1
+    },
+    "asset": {
+      "__id__": 0
+    },
+    "fileId": "ec92203d89df462db5d450",
+    "instance": null,
+    "targetOverrides": null,
+    "nestedPrefabInstanceRoots": null
   }
 ]

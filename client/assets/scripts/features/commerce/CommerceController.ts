@@ -17,6 +17,7 @@ import type {
     CommerceSandboxOutcome,
     CommerceSyncData,
 } from "./data/CommerceData";
+import { FUND_PRODUCT_NAMES } from "./data/FundData";
 import { CommerceEvent } from "./utils/CommerceEvent";
 import { PrivilegeShopDisplayUtils } from "./utils/PrivilegeShopDisplayUtils";
 import { PrivilegeShopEvent } from "./utils/PrivilegeShopEvent";
@@ -51,7 +52,8 @@ export class CommerceController extends BaseController {
     public get canConfirmSandbox(): boolean {
         const { sandboxOrder } = CommerceModel.instance.snapshot;
         return this.isInitialized && !!this.operations && !this.request.busy && !!this.sandboxToken && !!sandboxOrder
-            && (this.quoteReady || !!PrivilegeShopDisplayUtils.cashGiftId(sandboxOrder.productId));
+            && (this.quoteReady || !!FUND_PRODUCT_NAMES[sandboxOrder.productId]
+                || !!PrivilegeShopDisplayUtils.cashGiftId(sandboxOrder.productId));
     }
 
     /** 指定商品处于下单、沙盒确认或付款后的同一笔结算中。 */
@@ -239,6 +241,10 @@ export class CommerceController extends BaseController {
             if (receipt.category === "PRIVILEGE_GIFT") {
                 this.emit(PrivilegeShopEvent.CashChanged, undefined);
                 GlobalUI.instance.toast(GlobalI18n.instance.t("commerce.privilege.cashFulfilled"));
+                return;
+            }
+            if (receipt.productId === "growth_fund") {
+                this.toast("growthFundActivated");
                 return;
             }
             if (receipt.category && receipt.category !== "RECHARGE_DIAMOND") {

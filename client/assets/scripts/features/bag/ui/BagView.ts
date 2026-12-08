@@ -33,6 +33,7 @@ import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { GlobalRedDot } from "../../../kernel/framework/ui/GlobalRedDot";
 import { RedDotBinding } from "../../../kernel/framework/ui/RedDotBinding";
 import { BagInfoView } from "./BagInfoView";
+import { BagChoiceView } from "./BagChoiceView";
 import { SpiritInfoView } from "./SpiritInfoView";
 import { EquipmentInfoView } from "./EquipmentInfoView";
 import { HeroPieceComposeView } from "./HeroPieceComposeView";
@@ -95,7 +96,7 @@ export class BagView extends BaseView<BagOpenArgs> {
     /** 当前选中的格子key（堆叠、期限或精灵实例）；条目消失、离开当前分类或关页后清空。 */
     private pickedId: string | null = null;
     /** 本页最近选择的详情类型；同类交框架更新参数，换类型或关闭时只取消本页孩子。 */
-    private infoKind: "item" | "equip" | "spirit" | "piece-compose" | null = null;
+    private infoKind: "item" | "equip" | "spirit" | "piece-compose" | "choice" | null = null;
     /** 最近一次详情选择的本地意图引用；换选择或关闭即失效，旧失败不能清除新的选中项。 */
     private infoIntent: object | null = null;
     /** 下次需隐藏过期格子的服务器秒，无期限格子时为无穷大。 */
@@ -432,22 +433,24 @@ export class BagView extends BaseView<BagOpenArgs> {
             : kind === "equip" ? ui.openChild(this, EquipmentInfoView, { key: item.key })
                 : ui.openChild(this, BagInfoView, {
                     source: "inventory", key: item.key, tab: this.tab,
-                    onSelectPieceQuantity: itemId => this.showPieceCompose(itemId),
+                    onSelectPieceQuantity: itemId => this.showItemAction(itemId, "piece-compose"),
+                    onUseHeroChoice: itemId => this.showItemAction(itemId, "choice"),
                 });
         void opening.catch(error => this.onInfoFailed(error, intent, item.key));
     }
 
-    /** 旧详情转数量窗时由背包接管拥有关系；详情关闭不取消它，切页和返回主城仍撤销未发送窗口。 */
-    private showPieceCompose(itemId: number): void {
+    /** 详情转操作窗时由背包持有窗口，切页和返回主城会取消未发送的选择。 */
+    private showItemAction(itemId: number, kind: "piece-compose" | "choice"): void {
         if (this.closed || !this.opened) {
             return;
         }
         const key = this.pickedId;
         this.dismissInfo();
-        this.infoKind = "piece-compose";
+        this.infoKind = kind;
         const intent = {};
         this.infoIntent = intent;
-        void GlobalUI.instance.openChild(this, HeroPieceComposeView, { itemId })
+        const view = kind === "choice" ? BagChoiceView : HeroPieceComposeView;
+        void GlobalUI.instance.openChild(this, view, { itemId })
             .catch(error => this.onInfoFailed(error, intent, key || ""));
     }
 

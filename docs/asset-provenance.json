@@ -22056,6 +22056,116 @@
         "保留原版翼纹和底饰，中央去除预渲染标题，由独立 I18nText 显示双语标题。",
         "SHA256 2447fc1b3b935022fe4fe3d596f7da5ccfe537d560c80bcc598474cbffdcd64a"
       ]
+    },
+    {
+      "sourceRecord": "2026-12-08 成长基金无字原皮",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/growth-fund-banner.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/cn-trad/ccbi-res/promotion-banner-1.plist + promotion-banner-1.pvr.ccz",
+        "promotion/spr-banner-2.png（plist:97），(0,127,640,126)",
+        "640×126",
+        "保留紫红底、描边边框、宝箱及金光。对两段旧文字区域做局部背景补绘，界面使用 I18nText。",
+        "SHA256 864b056ab60dd413591548abb8c8fcd29e9322d44f3aeec84401cab52d598753"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-08 成长基金无字原皮",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/growth-fund-tab.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/cn-trad/ccbi-res/promotion-tab-icon-1.plist + promotion-tab-icon-1.pvr.ccz",
+        "promotion/icon-6-2.png（plist:514），(1114,117,178,114)",
+        "96×64",
+        "提取原礼盒和绿色箭头的透明轮廓，去除原页签底框及繁体标字。",
+        "SHA256 84b6cb2daceacb658963573507a0eb697014d0c836cd1ab448db0dac9cb4714b"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-08 成长基金无字原皮",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/growth-fund-quantity.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/promotion.plist + promotion.pvr.ccz",
+        "promotion/spr-bg-3.png（plist:605），(1936,1025,100,30)",
+        "100×30",
+        "原奖励数字底牌，无字。",
+        "SHA256 793b600cc2de35fb2e59d42a6c696a9bc9dac27892efd8f7276b03c72e8650a3"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-08 成长基金无字原皮",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/growth-fund-plus.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/promotion.plist + promotion.pvr.ccz",
+        "promotion/spr-add-1.png（plist:475），(910,629,26,26)",
+        "26×26",
+        "原双钻奖励相加符号。",
+        "SHA256 6e5391d8526b8ef08e1ea3f880fe66b3c9da02adfdeb9b30abc0b703dec53273"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-08 月度基金 9004 无字原皮",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/month-fund-action.png",
+        "G:/work/FsGame/Project/mxzg-h5-jp/jp/9004/res/jpn/ccbi-res/promotion.plist + promotion.pvr.ccz",
+        "promotion/btn-invest.png",
+        "254×88",
+        "无字原版行动按钮。",
+        "SHA256 d198ae09a3466fd40f8b56d6dea7870e5f7515031bde010da539abaa8f683168"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-08 月度基金 9004 无字原皮",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/month-fund-background-premium.png",
+        "G:/work/FsGame/Project/mxzg-h5-jp/jp/9004/res/jpn/ccbi-res/promotion-bg-18.png",
+        "9004 高级紫金兽耳立绘",
+        "987×1593",
+        "保留原人物、背景与特效，清理内嵌文字。",
+        "SHA256 fb4043812ca7f2099f0f625909b2139ed6d062bc617009ba674d56df82443de7"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-08 月度基金 9004 无字原皮",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/month-fund-background-standard.png",
+        "G:/work/FsGame/Project/mxzg-h5-jp/jp/9004/res/jpn/ccbi-res/promotion-bg-17.png",
+        "9004 普通红衣立绘",
+        "987×1593",
+        "保留原人物、背景与特效，清理内嵌文字。",
+        "SHA256 7cfa7dbc148456510f5f1e63edaae497efbef7afb1edb9b711c2a8d4a50d429c"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-08 月度基金 9004 无字原皮",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/month-fund-preview-icon.png",
+        "G:/work/FsGame/Project/mxzg-h5-jp/jp/9004/res/jpn/ccbi-res/promotion.plist + promotion.pvr.ccz",
+        "promotion/spr-gift-show.png",
+        "68×40",
+        "裁出无字原版宝箱，说明由 I18nText 显示。",
+        "SHA256 44314735bf136c56297293fe7175c54b5d439c4276d45e1b88f6e2eadb429cb0"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-08 月度基金 9004 无字原皮",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/month-fund-tab-premium.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/promotion-tab-icon-1.plist + promotion-tab-icon-1.pvr.ccz",
+        "promotion/icon-302-2.png",
+        "140×59",
+        "裁出无字金礼盒。",
+        "SHA256 5267e03bcec41bdb657bf8900335f105e194eb6069688e780796d8f1295066e7"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-08 月度基金 9004 无字原皮",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/month-fund-tab-standard.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/promotion-tab-icon-1.plist + promotion-tab-icon-1.pvr.ccz",
+        "promotion/icon-301-2.png",
+        "134×61",
+        "裁出无字蓝礼盒。",
+        "SHA256 2d20db0b5ba08886136d1b8f78e05ba8aa37ed8d963df003a4d2aedbbcb3c106"
+      ]
     }
   ],
   "retainedPrefabArtDeviations": [

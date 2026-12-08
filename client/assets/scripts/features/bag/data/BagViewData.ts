@@ -10,6 +10,8 @@ export type BagInfoArgs =
         tab: BagTabKind;
         /** 背包父页拥有数量窗，详情关闭不取消新窗，切页仍会撤销未发送选择。 */
         onSelectPieceQuantity?: (itemId: number) => void;
+        /** 背包父页承接自选窗，使关详情和切出背包的清理各自生效。 */
+        onUseHeroChoice?: (itemId: number) => void;
     }
     | { source: "description"; face: BagFaceData };
 

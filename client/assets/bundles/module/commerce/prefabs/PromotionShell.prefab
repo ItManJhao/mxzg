@@ -1320,6 +1320,18 @@
     "contentHost": {
       "__id__": 30
     },
-    "_id": ""
+    "_id": "",
+    "growthFundIcon": {
+      "__uuid__": "f70895c5-1b23-4cf2-b70e-8d00ddf676f3@f9941",
+      "__expectedType__": "cc.SpriteFrame"
+    },
+    "monthFundStandardIcon": {
+      "__uuid__": "9d08dc76-27e5-4106-b3d0-e490e5bed830@f9941",
+      "__expectedType__": "cc.SpriteFrame"
+    },
+    "monthFundPremiumIcon": {
+      "__uuid__": "45665e85-deb9-4dd4-adff-230709f7333f@f9941",
+      "__expectedType__": "cc.SpriteFrame"
+    }
   }
 ]

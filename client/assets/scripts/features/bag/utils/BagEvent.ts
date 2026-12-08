@@ -12,6 +12,8 @@ export const BagEvent = {
     BagQuantityChanged: "bag.quantity-changed",
     /** 角色归属或同步状态变化，与数量差异分开通知。 */
     BagSyncStateChanged: "bag.sync-state-changed",
+    /** 兑换状态刷新，成功时携带已交付的原请求编号。 */
+    ChoiceChanged: "bag.choice-changed",
 } as const;
 
 declare module "../../../kernel/framework/GlobalEvent" {
@@ -26,5 +28,6 @@ declare module "../../../kernel/framework/GlobalEvent" {
         [BagEvent.BagQuantityChanged]: Readonly<BagQuantityChangedData>;
         /** 应用清空数据或完成同步后的状态通知。 */
         [BagEvent.BagSyncStateChanged]: Readonly<BagSyncStateChangedData>;
+        [BagEvent.ChoiceChanged]: string | undefined;
     }
 }

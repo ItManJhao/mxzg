@@ -3259,7 +3259,7 @@
     "zh-Hans": "月度基金",
     "zh-Hant": "月度基金",
     "en": "Monthly Fund",
-    "ja": "月間基金"
+    "ja": "月間ファンド"
   },
   "city.activity.loginGift": {
     "zh-Hans": "登录赠礼",
@@ -12529,7 +12529,7 @@
   },
   "commerce.privilege.gift.100700.description": {
     "zh-Hans": "咖啡馆每日第 1 次刷新必出 4★（紫）任务，永久有效",
-    "ja": "カフェで毎日1回目の更新時に★4（紫）の依頼が必ず出現。永久有効"
+    "ja": "カフェで毎日1回目の更新時に★4（紫）の依頼が必ず出現"
   },
   "commerce.privilege.gift.100800.name": {
     "zh-Hans": "豪华咖啡馆特权",
@@ -12541,7 +12541,7 @@
   },
   "commerce.privilege.gift.100800.description": {
     "zh-Hans": "咖啡馆每日第 3 次刷新必出 5★（橙）任务，永久有效",
-    "ja": "カフェで毎日3回目の更新時に★5（橙）の依頼が必ず出現。永久有効"
+    "ja": "カフェで毎日3回目の更新時に★5（橙）の依頼が必ず出現"
   },
   "commerce.privilege.action.lock": {
     "zh-Hans": "Lv.[1] 解锁",
@@ -12830,5 +12830,225 @@
   "shop.failure.BAG_CHOICE_BUSY": {
     "zh-Hans": "自选箱正在处理中，请稍后重试",
     "ja": "選択箱を処理中です。しばらくしてからお試しください"
+  },
+  "commerce.fund.month.locked": {
+    "zh-Hans": "角色达到 Lv.10 开放",
+    "ja": "Lv.10で解放"
+  },
+  "commerce.feedback.growthFundActivated": {
+    "zh-Hans": "成长基金已激活",
+    "ja": "成長ファンドが有効になりました"
+  },
+  "bag.choiceTitle": {
+    "zh-Hans": "英雄自选",
+    "ja": "英雄選択"
+  },
+  "bag.choiceSelectHero": {
+    "zh-Hans": "请选择一名英雄",
+    "ja": "英雄を1体選択してください"
+  },
+  "bag.choiceConfirm": {
+    "zh-Hans": "确认领取",
+    "ja": "確定"
+  },
+  "bag.choiceBusy": {
+    "zh-Hans": "正在确认兑换…",
+    "ja": "交換を確認中…"
+  },
+  "bag.choicePending": {
+    "zh-Hans": "连接中断，恢复连接后将继续确认兑换",
+    "ja": "接続が切れました。再接続後に交換を確認します"
+  },
+  "bag.choiceFailed": {
+    "zh-Hans": "兑换失败，请稍后重试",
+    "ja": "交換できませんでした。時間をおいて再度お試しください"
+  },
+  "commerce.fund.growth.title": {
+    "zh-Hans": "成长基金",
+    "ja": "成長ファンド"
+  },
+  "commerce.fund.growth.subtitle": {
+    "zh-Hans": "30 倍超值返利，累计领取 30,058 钻石",
+    "ja": "30倍還元！ 合計30,058ダイヤ還元"
+  },
+  "commerce.fund.growth.tier": {
+    "zh-Hans": "达到 Lv.[1]",
+    "ja": "Lv.[1]に到達"
+  },
+  "commerce.fund.growth.claim": {
+    "zh-Hans": "领取",
+    "ja": "受取"
+  },
+  "commerce.fund.growth.claimed": {
+    "zh-Hans": "已领取",
+    "ja": "受取済"
+  },
+  "commerce.fund.growth.unreached": {
+    "zh-Hans": "未达成",
+    "ja": "未達成"
+  },
+  "commerce.fund.growth.buy": {
+    "zh-Hans": "[1] 购买",
+    "ja": "[1]購入"
+  },
+  "commerce.fund.growth.pending": {
+    "zh-Hans": "待支付",
+    "ja": "支払い待ち"
+  },
+  "commerce.fund.growth.locked": {
+    "zh-Hans": "Lv.[1] 解锁",
+    "ja": "Lv.[1]解放"
+  },
+  "commerce.fund.growth.buyFirst": {
+    "zh-Hans": "请先购买成长基金",
+    "ja": "先に成長ファンドを購入してください"
+  },
+  "commerce.fund.growth.loading": {
+    "zh-Hans": "正在同步成长基金",
+    "ja": "成長ファンドを取得中"
+  },
+  "commerce.fund.month.standard": {
+    "zh-Hans": "月度基金",
+    "ja": "月間ファンド"
+  },
+  "commerce.fund.month.premium": {
+    "zh-Hans": "高级月度基金",
+    "ja": "高級月間ファンド"
+  },
+  "commerce.fund.month.limitation": {
+    "zh-Hans": "至尊月卡限定",
+    "ja": "至尊月間パス限定"
+  },
+  "commerce.fund.month.everyDay": {
+    "zh-Hans": "购买后 30 天，每天领取奖励！",
+    "ja": "購入後30日間、毎日報酬ゲット！"
+  },
+  "commerce.fund.month.collectTogether": {
+    "zh-Hans": "未领取奖励可一次领取",
+    "ja": "未受取分はまとめて受取可能"
+  },
+  "commerce.fund.month.standardPick": {
+    "zh-Hans": "含三系英雄自选秘笈",
+    "ja": "三属性ヒーロー自選秘箱付き"
+  },
+  "commerce.fund.month.premiumPick": {
+    "zh-Hans": "含光暗英雄自选秘笈",
+    "ja": "光闇ヒーロー自選秘箱付き"
+  },
+  "commerce.fund.month.standardPickDetail": {
+    "zh-Hans": "三系强力英雄任你选",
+    "ja": "最強クラスのヒーローを選べる"
+  },
+  "commerce.fund.month.premiumPickDetail": {
+    "zh-Hans": "光暗强力英雄任你选",
+    "ja": "光・闇の最強クラスから選べる"
+  },
+  "commerce.fund.month.total": {
+    "zh-Hans": "合计奖励",
+    "ja": "合計報酬"
+  },
+  "commerce.fund.month.preview": {
+    "zh-Hans": "奖励一览",
+    "ja": "報酬一覧"
+  },
+  "commerce.fund.month.previewDay": {
+    "zh-Hans": "第 [1] 天",
+    "ja": "第[1]日報酬"
+  },
+  "commerce.fund.month.day.claimed": {
+    "zh-Hans": "已领取",
+    "ja": "受取済"
+  },
+  "commerce.fund.month.day.claimable": {
+    "zh-Hans": "可领取",
+    "ja": "受取可能"
+  },
+  "commerce.fund.month.day.locked": {
+    "zh-Hans": "未解锁",
+    "ja": "未解放"
+  },
+  "commerce.fund.month.day.settlement": {
+    "zh-Hans": "待邮件补发",
+    "ja": "メール送付待ち"
+  },
+  "commerce.fund.month.instant": {
+    "zh-Hans": "购后立得 [1] 钻石 · 计入累计充值",
+    "ja": "購入直後に[1]ダイヤ獲得・累計購入に加算"
+  },
+  "commerce.fund.month.daysTime": {
+    "zh-Hans": "[1] 天 [2]",
+    "ja": "[1]日 [2]"
+  },
+  "commerce.fund.month.purchaseEnds": {
+    "zh-Hans": "购买截止 [1]",
+    "ja": "購入終了まで [1]"
+  },
+  "commerce.fund.month.nextWindow": {
+    "zh-Hans": "下轮开启 [1]",
+    "ja": "次回開催まで [1]"
+  },
+  "commerce.fund.month.activatePass": {
+    "zh-Hans": "开通至尊月卡",
+    "ja": "至尊月間パスを有効にする"
+  },
+  "commerce.fund.month.pending": {
+    "zh-Hans": "待支付",
+    "ja": "お支払い待ち"
+  },
+  "commerce.fund.month.cooldown": {
+    "zh-Hans": "暂未开放",
+    "ja": "開催期間外"
+  },
+  "commerce.fund.month.claim": {
+    "zh-Hans": "领取（可领 [1] 天）",
+    "ja": "受取（[1]日分）"
+  },
+  "commerce.fund.month.progress": {
+    "zh-Hans": "已领 [1]/[2] 天",
+    "ja": "受取済 [1]/[2]日"
+  },
+  "commerce.fund.month.progressSettlement": {
+    "zh-Hans": "[1] · [2] 天奖励待邮件补发",
+    "ja": "[1] ・ [2]日分はメール送付待ち"
+  },
+  "commerce.fund.month.settlement": {
+    "zh-Hans": "等待邮件补发",
+    "ja": "メール送付待ち"
+  },
+  "commerce.fund.month.tomorrow": {
+    "zh-Hans": "明日可领",
+    "ja": "明日受取可能"
+  },
+  "commerce.fund.month.completed": {
+    "zh-Hans": "已领完",
+    "ja": "受取済"
+  },
+  "commerce.fund.month.buyTogether": {
+    "zh-Hans": "两档基金可同时购买",
+    "ja": "2種類のファンドを同時購入可能！"
+  },
+  "commerce.fund.month.passNote": {
+    "zh-Hans": "限至尊月卡有效期间购买（每档每轮限购 1 次）",
+    "ja": "※至尊月間パス有効中のみ購入可（各ファンド1開催1回）"
+  },
+  "commerce.fund.month.value": {
+    "zh-Hans": "超值",
+    "ja": "お得"
+  },
+  "commerce.fund.month.loading": {
+    "zh-Hans": "加载中",
+    "ja": "読み込み中"
+  },
+  "bag.choiceUse": {
+    "ja": "使用する",
+    "zh-Hans": "使用"
+  },
+  "commerce.fund.month.settlesIn": {
+    "zh-Hans": "本轮结算剩余 [1]",
+    "ja": "今期の精算まで [1]"
+  },
+  "commerce.fund.month.settled": {
+    "zh-Hans": "本轮已结算",
+    "ja": "今期は精算済み"
   }
 }

@@ -6,6 +6,10 @@ import { AccountModel } from "../assets/scripts/features/account/AccountModel";
 import { CurrencyBar } from "../assets/scripts/features/common/ui/CurrencyBar";
 import { GameRedDotKey } from "../assets/scripts/features/common/utils/GameRedDotKey";
 import { CommerceModel } from "../assets/scripts/features/commerce/CommerceModel";
+import { FundModel } from "../assets/scripts/features/commerce/FundModel";
+import type { FundState, MonthFundProductId } from "../assets/scripts/features/commerce/data/FundData";
+import { GrowthFundView } from "../assets/scripts/features/commerce/ui/GrowthFundView";
+import { MonthFundView } from "../assets/scripts/features/commerce/ui/MonthFundView";
 import { MonthCardModel } from "../assets/scripts/features/commerce/MonthCardModel";
 import type { CommerceOrderData } from "../assets/scripts/features/commerce/data/CommerceData";
 import { PROMOTION_TABS } from "../assets/scripts/features/commerce/data/PromotionData";
@@ -75,6 +79,7 @@ function createShell() {
         }),
         tabScroll: track, tabPrefab, rechargeIcon: iconFrame(), privilegeIcon: iconFrame(),
         honorIcon: iconFrame(), supremeIcon: iconFrame(), contentHost: branch("ContentHost"),
+        growthFundIcon: iconFrame(), monthFundStandardIcon: iconFrame(), monthFundPremiumIcon: iconFrame(),
     });
     return { shell, dotNodes };
 }
@@ -178,7 +183,9 @@ function verifyPendingRechargeOnClose(): void {
 
 async function run(): Promise<void> {
     assert.deepEqual(PROMOTION_TABS.recharge.map(tab => [tab.order, tab.id]), [[103, "recharge-shop"], [104, "privilege-shop"]]);
-    assert.deepEqual(PROMOTION_TABS.welfare.map(tab => [tab.order, tab.cardType]), [[2, 1], [3, 2]]);
+    assert.deepEqual(PROMOTION_TABS.welfare.map(tab => [tab.order, tab.id]),
+        [[2, "month-card-honor"], [3, "month-card-supreme"], [7, "growth-fund"]]);
+    assert.deepEqual(PROMOTION_TABS["month-fund"].map(tab => tab.fundProductId), ["month_fund_21", "month_fund_22"]);
     assert.equal(PROMOTION_TABS.activity.length, 0);
     const design = PromotionLayoutUtils.layout({ width: 640, height: 1015 }, 134);
     const phone = PromotionLayoutUtils.layout({ width: 430, height: 932 }, 84);
@@ -224,6 +231,25 @@ async function run(): Promise<void> {
             selectCard: (type: number) => tabs.push(type), setContentSize: () => {} });
         return node;
     });
+    let selectedGrowth = 0;
+    let monthFundMounts = 0;
+    const selectedFunds: MonthFundProductId[] = [];
+    let goSupreme = () => {};
+    const growthFund = makePrefab(() => {
+        const node = new Node("GrowthFundView");
+        Object.assign(node.addComponent(GrowthFundView), {
+            onOpen: () => {}, onClose: () => {}, setContentSize: () => {}, onSelected: () => selectedGrowth++,
+        });
+        return node;
+    });
+    const monthFund = makePrefab(() => {
+        const node = new Node("MonthFundView");
+        Object.assign(node.addComponent(MonthFundView), {
+            onOpen: (args: { onGoSupreme: () => void }) => { monthFundMounts++; goSupreme = args.onGoSupreme; },
+            onClose: () => {}, setContentSize: () => {}, selectProduct: (id: MonthFundProductId) => selectedFunds.push(id),
+        });
+        return node;
+    });
     const requests: string[] = [];
     let unlockPrivilege!: (asset: Prefab) => void;
     const deferred = new Promise<Prefab>(resolve => { unlockPrivilege = resolve; });
@@ -236,7 +262,9 @@ async function run(): Promise<void> {
     PrefabLoader.loadPrefab = path => {
         requests.push(path);
         return path.endsWith("RechargeShopView") ? Promise.resolve(recharge)
-            : path.endsWith("MonthCardView") ? Promise.resolve(month) : deferred;
+            : path.endsWith("MonthCardView") ? Promise.resolve(month)
+            : path.endsWith("GrowthFundView") ? Promise.resolve(growthFund)
+            : path.endsWith("MonthFundView") ? Promise.resolve(monthFund) : deferred;
     };
     ui.isOpen = () => !!confirmation;
     ui.openChild = (async (page, view, args) => {
@@ -284,6 +312,22 @@ async function run(): Promise<void> {
         assert(views.recharge!.node.active);
         assert.equal(views.month!.node.active, false);
         assert.equal(requests.length, 3);
+        FundModel.instance.replace({ serverTimeMs: 0, nextTransitionAtMs: 0, month: {
+            products: [{ productId: "month_fund_21", redDot: false }, { productId: "month_fund_22", redDot: true }],
+        } } as FundState);
+        shell.navigate("welfare", "growth-fund");
+        await atFrameEnd();
+        assert.equal(selectedGrowth, 1);
+        shell.navigate("month-fund");
+        await atFrameEnd();
+        assert.equal(selectedFunds.at(-1), "month_fund_22");
+        shell.navigate("month-fund", "month-fund-standard");
+        assert.equal(selectedFunds.at(-1), "month_fund_21");
+        assert.equal(monthFundMounts, 1);
+        goSupreme();
+        assert.equal(tabs.at(-1), 2);
+        assert.equal(CommerceModel.instance.snapshot.sandboxOrder, order);
+        shell.navigate("recharge", "recharge-shop");
         GlobalRedDot.instance.set(GameRedDotKey.PRIVILEGE_SHOP, false);
         assert(oldDot.active, "离开分组后旧红点不再有订阅");
         const activeDot = dotNodes.at(-1)!;
@@ -303,6 +347,7 @@ async function run(): Promise<void> {
         ui.isOpen = oldOpen;
         CommerceModel.instance.reset();
         MonthCardModel.instance.reset();
+        FundModel.instance.reset();
         GlobalRedDot.instance.reset();
     }
     console.log("PASS promotion shell: exact navigation boundary, lazy route and stale mounts, retained cash orders, month cards and red dot disposal");

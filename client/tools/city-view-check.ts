@@ -356,7 +356,17 @@ function checkChromePrefab(): void {
   one("btnMail", "BtnMail");
   const activity = comp.activityButtons;
   if (!Array.isArray(activity)) throw new Error("activity buttons missing");
-  assert(activity.length >= 10 && activity.every(ref => componentOf(nodeAt(data, ref), "cc.Button")), "未接入活动入口分组使用现有图与按钮");
+  assert(activity.length >= 9 && activity.every(ref => componentOf(nodeAt(data, ref), "cc.Button")), "未接入活动入口分组使用现有图与按钮");
+  one("monthFundButton", "ActivityMonthFund");
+  const monthFund = nodeAt(data, comp.monthFundButton as { __id__: number });
+  const leftRail = childOf(childOf(topDock, "ActGroup"), "LeftActivityRail");
+  const monthEntryButton = componentOf(monthFund, "cc.Button") as (PrefabObj & { clickEvents: unknown[] }) | undefined;
+  assert(leftRail._active && childOf(leftRail, "ActivityMonthFund") === monthFund
+    && monthEntryButton?.clickEvents.length === 0 && !activity.some(ref => nodeAt(data, ref) === monthFund),
+    "月度基金保留默认左轨位置并只使用独立点击");
+  const monthFundAnchor = childOf(monthFund, "RedDotAnchor");
+  assert(monthFundAnchor._components?.length === 1 && transformOf(monthFundAnchor)?._contentSize?.width === 22,
+    "月度基金使用独立预制红点锚点");
   one("firstRechargeButton", "ActivityFirstRecharge");
   const firstRecharge = nodeAt(data, comp.firstRechargeButton as { __id__: number });
   const rightRail = childOf(childOf(topDock, "ActGroup"), "RightActivityRail");

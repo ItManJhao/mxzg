@@ -28,6 +28,10 @@ export class GameRedDotKey {
     public static readonly MONTH_CARD = "monthCard";
     public static readonly MONTH_CARD_HONOR = "monthCard.honor";
     public static readonly MONTH_CARD_SUPREME = "monthCard.supreme";
+    public static readonly GROWTH_FUND = "monthCard.growthFund";
+    public static readonly MONTH_FUND = "monthFund";
+    public static readonly MONTH_FUND_STANDARD = "monthFund.standard";
+    public static readonly MONTH_FUND_PREMIUM = "monthFund.premium";
     /** 主城特权入口及商城页签共用服务端日领红点。 */
     public static readonly PRIVILEGE_SHOP = "privilegeShop";
     /** 收到未读邮件或尚未领取的附件。 */

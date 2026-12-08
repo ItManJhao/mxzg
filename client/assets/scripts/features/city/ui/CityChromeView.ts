@@ -123,6 +123,9 @@ export class CityChromeView extends BaseView<CityChromeOpenArgs> {
     /** 复用主城福利图标，进入月卡窗口。 */
     @property(Node)
     monthCardButton: Node | null = null;
+    /** 左轨月度基金入口使用独立红点。 */
+    @property(Node)
+    monthFundButton: Node | null = null;
     /** 由可领取的实时特权状态驱动独立红点。 */
     @property(Node)
     privilegeButton: Node | null = null;
@@ -404,6 +407,10 @@ export class CityChromeView extends BaseView<CityChromeOpenArgs> {
         if (actions.openMonthCard) {
             this.bindRewardShortcut(this.requireNode(this.monthCardButton, "ActivityWelfare"),
                 GameRedDotKey.MONTH_CARD, actions.openMonthCard);
+        }
+        if (actions.openMonthFund) {
+            this.bindRewardShortcut(this.requireNode(this.monthFundButton, "ActivityMonthFund"),
+                GameRedDotKey.MONTH_FUND, actions.openMonthFund);
         }
         if (actions.openPrivilegeShop) {
             this.bindRewardShortcut(this.requireNode(this.privilegeButton, "ActivityPrivilege"),
