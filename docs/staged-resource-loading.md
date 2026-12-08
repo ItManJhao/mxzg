@@ -66,7 +66,20 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File client/tools/build-remak
 
 隔离目录client/temp/remake-h5-project/client保持Creator工程结构，兄弟tools/config保留构建扩展所需相对路径；复制当前源资源、脚本、扩展、依赖和工具，不复制旧profiles覆盖统一选项。仅完成Creator构建和产物检查后才复制到client/build/remake-h5，旧验收目录不在准备阶段清空。日志在client/temp/remake-h5-build，prepared.json记录本次真实输入；产物mxzg-build.json记录源摘要、配置包和资源服务器，不能仅凭旧目录存在判定本次已成功。
 
-当前扩展应打印`config-package-artifact-v1 v1.8.1`及onBeforeBuild、onBeforeCompressSettings、onAfterBuild实际身份。稳定hooks.js每次重读build-hooks.cjs及源目录定位工具；before只读核验配置包、源表过滤与生成解码器，过期即拒绝，不在工作进程内生成尚未导入资源。after对所有Bundle执行配置包产物检查，再核对bootstrap与旧原图清理。包版本号或静态检查通过不能证明真实钩子执行，最终须核对本轮日志与实际输出；1.7.0仅配置前置核验以及更早bootstrap-preload-v1结论均只作历史，见旧证据。
+当前扩展应打印 `config-package-artifact-v1 v1.9.0` 及 `onBeforeBuild`、`onBeforeCompressSettings`、`onAfterBuild` 实际身份。`before` 只读核验配置包、源表过滤与生成解码器。`after` 检查所有 Bundle 的配置包、bootstrap 预载及旧原图清单，并发布技能演示静态目录。集中构建在镜像前用 `tools/check_h5_artifact.py` 比对目录、版本化快照以及每份 PB 的 SHA-256，`mxzg-build.json` 保存实际战报数量和目录摘要。
+
+### 技能演示快照
+
+构建扩展读取 [版本化快照](../tools/skill-audit-replays.zip)，用当前客户端战报解码器与 Buff 配置复检后，将 `skill-audit.json` 和逐份真实 PB 发布到 H5 根目录的 `skill-audit/`。静态服务器随 H5 入口上传整个目录。浏览器打开技能台时只读取目录，点播放后再请求对应 PB。构建机使用已有 Node 与客户端依赖即可完成打包。
+
+更新快照时，在独立检出使用 JDK 21 和 Maven Wrapper，从空的测试输出目录运行以下真实战报生产测试，再从同一检出的仓库根运行打包器。它按当前解码和动作支持范围选取包含实际技能出手的完整战报，并打印排除的消息信封、规则夹具或当前无法播放的战报。英雄及全部技能等级依然由客户端正式配置提供，播放能力由当前快照中的出手证据决定。
+
+```powershell
+Push-Location backend
+.\mvnw.cmd test '-Dmxzg.idle-activity-bootstrap.enabled=false' '-Dtest=HeroBattleChapterScenarioTest,HeroBattleBleedTest,HeroBattleCharmArmorTest,HeroBattleCharmDeathTest,HeroBattleProgressionControlsTest,HeroBattleShieldReplayTest,MainChapterConfigurationTest,GameBattlePreviewSocketTest,DailyDungeonServiceTest'
+Pop-Location
+node tools/package_skill_replays.cjs snapshot backend/target
+```
 
 手动Creator任务继续沿用相同选项。首次使用新增固定钩子入口需完整退出Creator并重新打开工程；扩展重载可能保留旧构建工作进程。手动任务与隔离CLI都运行同一扩展，不能用未带扩展的旧隔离输出替代当前验收。
 
@@ -85,7 +98,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File client/tools/build-remak
 
 ## 自动图集与旧删除扩展
 
-图集继续构建；所有源图迁入Bundle后具有动态加载路径，config/ui-atlas-dedupe.json的删除名单为空。当前UI资源构建检查1.8.1的旧原图清理应报告0项，不再按历史43项删图。配置散表使用构建前的官方Bundle过滤，不进入这份删图名单；构建体积仍需检查，不以合图或过滤规则存在等同于实际产物已去重。
+图集继续构建；所有源图迁入Bundle后具有动态加载路径，config/ui-atlas-dedupe.json的删除名单为空。当前 UI 资源构建检查的旧原图清理应报告 0 项。配置散表使用构建前的官方 Bundle 过滤；构建体积以实际产物为准。
 
 ## 人工维护入口与缓存边界
 

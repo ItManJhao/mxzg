@@ -205,10 +205,16 @@ try {
     if ($configArtifact.version -ne $packageSummary.version) {
         throw 'The built configuration package does not match copied inputs; this build was not published.'
     }
-    # 仍校验原始输出；不把缺包产物或未经钩子验收的字节拷贝为本地可运行版本。
+    # 镜像前校验原始输出的 Bundle、同源技能目录和全部 PB，与版本化快照核对。
     & $PythonPath (Join-Path $repositoryRoot 'tools/check_h5_artifact.py') $result
     if ($LASTEXITCODE -ne 0) {
         throw 'H5 artifact validation failed; this build was not published.'
+    }
+    $skillCatalogFile = Join-Path $result 'skill-audit/skill-audit.json'
+    $skillCatalog = Get-Content -LiteralPath $skillCatalogFile -Raw | ConvertFrom-Json
+    $skillAudit = [ordered]@{
+        replays = $skillCatalog.replays.Count
+        catalogSha256 = (Get-FileHash -LiteralPath $skillCatalogFile -Algorithm SHA256).Hash.ToLowerInvariant()
     }
     Sync-BuildDirectory $result $published
     [ordered]@{
@@ -223,6 +229,7 @@ try {
         configPackage = $packageSummary
         configArtifact = $configArtifact
         buildHooks = $hookEvidence
+        skillAudit = $skillAudit
     } | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $published 'mxzg-build.json') -Encoding UTF8
     Write-Host "[READY] H5 build published to $published"
 } finally {

@@ -2535,7 +2535,7 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "结构检查通过但视觉待验收",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "c6c262490db8c3d8a91742b5336b2e92b2b51012a8763f8ad819d52dff8468ed"
+    "sha256": "e58016c406a99c710bc456dea79f1088dbf15d02ac16b307d26017db798315fb"
   },
   {
     "path": "client/assets/bundles/module/battle/prefabs/SkillAuditCellView.prefab",
@@ -3995,7 +3995,7 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "结构检查通过但视觉待验收",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "9e98f42dadf7b47c3ec94471c70b002be8e00c9e2bf02245233f0021b9b8724f"
+    "sha256": "223ff622a685c035d93ad707838ebff610da95200640674b0f40f401de2a0c6c"
   },
   {
     "path": "client/assets/bundles/module/commerce/prefabs/PrivilegeShopCell.prefab",
@@ -4249,7 +4249,7 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "依赖所属页面检查的组合资源",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "634eca23eddd29f5f808790f4e90a801759166d09250511667e99d942d56f183"
+    "sha256": "11ba20b6bb1352b8e1dc6697595f62900facd5b7dccd936672868cc68a19f056"
   },
   {
     "path": "client/assets/bundles/module/commerce/prefabs/RechargeProductCell.prefab",
@@ -11475,7 +11475,7 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "依赖所属页面检查的组合资源",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "856152e4df96f2b3d2ef8a980ecd2a330ec2dbf1fbe3cd9d48e1e83fd99aa4b6"
+    "sha256": "6c22c21cb749d5b5963726afeca0de95eb030cce18a9c9ddc3515adff6d141fd"
   },
   {
     "path": "client/assets/bundles/module/ranking/prefabs/RankingDetailView.prefab",
@@ -11529,7 +11529,7 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "结构检查通过但视觉待验收",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "56613e56279d01e4228c9172cd0df9925e449d271d80674862d9954b94102ec5"
+    "sha256": "d8ff1e71f8db81dd7bd5c328b0265f89042a80ada258f9b1a33d8caeb976ecf8"
   },
   {
     "path": "client/assets/bundles/module/ranking/prefabs/RankingEntryCell.prefab",
@@ -11574,7 +11574,7 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "依赖所属页面检查的组合资源",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "51afebe4c24a60d79e1ebe3b1690b2d2bd28dd7ab9e7d77fab98ae57bf5378a6"
+    "sha256": "674c9edc184ac56ded93e052618f2a1c985e1f90ba5b9291630526b470ee89d8"
   },
   {
     "path": "client/assets/bundles/module/ranking/prefabs/RankingView.prefab",

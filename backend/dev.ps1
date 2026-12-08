@@ -1,5 +1,5 @@
 ﻿<# 本机后端启动和检查入口。run 复用已验证的回环开发服，personal 从本工作树启动独立的内网 WSS 与 H2。 #>
-# 启动时可载入已确认的.local/idle-activity.yml；不生成开服日期或活动状态。
+# 启动时可载入已确认的 .local/idle-activity.yml，脚本本身不生成活动配置文件。
 # 已有显式外部配置优先保留，命令结束后恢复当前终端环境。
 param(
     [ValidateSet('run', 'personal', 'test', 'package')][string]$Action = 'run',
@@ -17,7 +17,7 @@ $previousMavenHome = $env:MAVEN_USER_HOME
 $previousAdditionalLocation = $env:SPRING_CONFIG_ADDITIONAL_LOCATION
 $previousPersonalEnvironment = @{}
 
-# 根据已登记的个人服身份构造本次 Maven 子进程的配置。证书和 H2 固定在该 ID 的忽略目录，GM 沿用 local 配置。
+# 根据已登记的个人服身份构造本次 Maven 子进程的配置。证书和 H2 固定在该 ID 的忽略目录，GM 沿用通用开关。
 function Get-PersonalServerEnvironment {
     if ($Id -cnotmatch '^dev-[a-z0-9][a-z0-9_-]{0,26}$' -or [string]::IsNullOrWhiteSpace($Name) -or
         $Name.Length -gt 64 -or $Name -match '\p{Cc}') {

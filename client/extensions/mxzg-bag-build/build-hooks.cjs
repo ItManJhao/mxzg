@@ -1,4 +1,4 @@
-/** Creator构建钩子实现：由固定hooks入口每次重新加载，核验配置压缩包、准备bootstrap并核验最终产物。
+/** Creator构建钩子实现：由固定hooks入口每次重新加载，核验配置包、准备bootstrap并写入技能演示静态包。
  * 构建前只读核验，防止生成后尚未导入的字节被旧缓存替代；旧删除名单为空时不删除可寻址原图。
  */
 const assert = require('node:assert/strict');
@@ -9,7 +9,7 @@ const { execFileSync } = require('node:child_process');
 /** 实际实现身份；与包版本共同打印，区分旧入口缓存和当前执行代码。 */
 const IMPLEMENTATION_ID = 'config-package-artifact-v1';
 /** 实际实现版本；升级时与package.json同步，禁止旧函数仅打印新包版本冒充更新。 */
-const IMPLEMENTATION_VERSION = '1.8.1';
+const IMPLEMENTATION_VERSION = '1.9.0';
 
 /** 隔离构建入口读取真实常量核对日志；只读身份不表示钩子已被Creator实际调用。 */
 exports.implementationIdentity = Object.freeze({ id: IMPLEMENTATION_ID, version: IMPLEMENTATION_VERSION });
@@ -94,7 +94,12 @@ exports.onAfterBuild = async function onAfterBuild(options, result) {
     delete require.cache[tool];
     const { dedupeBagBuild } = require(tool);
     const summary = dedupeBagBuild(result.dest, true);
-    const resultSummary = { ...summary, startupPreloadRepaired, configPackage };
+    // 与构建前的配置检查相同，动作预检由普通 Node 子进程运行。
+    const skillTool = path.resolve(__dirname, '../../../tools/package_skill_replays.cjs');
+    const skillAudit = JSON.parse(execFileSync('node', [skillTool, 'publish', build], {
+        cwd: path.resolve(__dirname, '../../..'), encoding: 'utf8', timeout: 60000, windowsHide: true,
+    }));
+    const resultSummary = { ...summary, startupPreloadRepaired, configPackage, skillAudit };
     logImplementation('onAfterBuild', (startupPreloadRepaired ? 'after-build repaired; ' : '') + JSON.stringify(resultSummary));
     return resultSummary;
 };

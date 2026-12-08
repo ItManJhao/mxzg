@@ -16,6 +16,7 @@ import { SkillAuditUtils } from "../assets/scripts/features/battle/utils/SkillAu
 import { GlobalLog } from "../assets/scripts/kernel/core/GlobalLog";
 import { OpenCancelled, GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
+import { setEditorContext } from "./cc-env";
 
 /** 只控制外部结果到达顺序，不在测试中复制目录或播放算法。 */
 function deferred<T>() {
@@ -83,10 +84,12 @@ class PreviewFixture {
         log: GlobalLog.shared.classified,
     };
 
-    /** 替换本机请求和外部开窗边界，保持真实目录检验、闭包代次与清理实现。 */
-    public constructor() {
+    /** 替换外部请求和开窗边界，保持真实目录检验、闭包代次与清理实现。 */
+    public constructor(private readonly packaged = false) {
+        setEditorContext(false, !packaged);
         Object.defineProperty(globalThis, "location", {
-            configurable: true, value: { href: "http://127.0.0.1:7456/" },
+            configurable: true,
+            value: { href: packaged ? "https://game.lan/mxzg/index.html" : "http://127.0.0.1:7456/" },
         });
         globalThis.setTimeout = ((run: () => void, milliseconds = 0) => {
             const id = ++this.nextTimer;
@@ -96,7 +99,7 @@ class PreviewFixture {
         globalThis.clearTimeout = ((id: number) => this.timers.delete(id)) as unknown as typeof clearTimeout;
         globalThis.fetch = (async (input: RequestInfo | URL, options: RequestInit = {}) => {
             const url = String(input);
-            assert(url.startsWith("http://127.0.0.1:19091/"));
+            assert(url.startsWith(packaged ? "./skill-audit/" : "http://127.0.0.1:19091/"));
             this.requests.push({ url, options });
             if (this.read) {
                 return this.read(url, options);
@@ -127,8 +130,9 @@ class PreviewFixture {
 
     /** 仅返回目录声明或原PB，正文由真实应用fetch读取并交真实解析器。 */
     public response(url: string): Response {
+        const skills = this.packaged ? [{ heroId: 10101001, skillId: 101010011, level: 1 }] : [];
         return new Response(url.endsWith("/skill-audit.json")
-            ? JSON.stringify({ schemaVersion: 1, replays: [{ fixture: this.fixtureName }] })
+            ? JSON.stringify({ schemaVersion: 1, replays: [{ fixture: this.fixtureName, skills }] })
             : this.bytes);
     }
 
@@ -174,8 +178,9 @@ class PreviewFixture {
     /** 关闭所有本次目录和演示，再恢复外部能力，避免留下迟到回调或原生计时器。 */
     public dispose(): void {
         for (const catalogue of this.catalogues) catalogue.cancel();
-        this.preview.cancelReplay();
+        this.preview.dispose();
         this.host.destroy();
+        setEditorContext(false, true);
         globalThis.fetch = this.originals.fetch;
         globalThis.setTimeout = this.originals.setTimeout;
         globalThis.clearTimeout = this.originals.clearTimeout;
@@ -190,6 +195,31 @@ class PreviewFixture {
         BattleReplayPreview.open = this.originals.battle;
         GlobalLog.shared.classified = this.originals.log;
     }
+}
+
+/** 非预览 H5 加载同源目录，点播放后才下载并复检所选真实战报。 */
+async function checkPackagedCatalogue(): Promise<void> {
+    const f = new PreviewFixture(true);
+    try {
+        assert.equal(await f.preview.start(), false, "发布模式继续正常登录流程");
+        const args = await f.openCatalogue();
+        const skill = await f.load(args);
+        assert.deepEqual(f.requests.map(({ url }) => url), ["./skill-audit/skill-audit.json"]);
+        const play = args.play(skill, () => {});
+        await flush();
+        assert.deepEqual(f.requests.map(({ url }) => url),
+            ["./skill-audit/skill-audit.json", "./skill-audit/" + f.fixtureName]);
+        assert.deepEqual(f.attempts[0]?.args[1], f.bytes);
+        f.resolve(0);
+        await play;
+        args.cancel();
+        assert.equal(f.attempts[0].closes, 1);
+        const next = await f.openCatalogue();
+        const nextSkill = await f.load(next);
+        f.read = async () => new Response(null, { status: 404 });
+        await assert.rejects(next.play(nextSkill, () => {}), /资源状态 404/);
+        assert.equal(f.attempts.length, 1, "缺失 PB 不得开启战报播放器");
+    } finally { f.dispose(); }
 }
 
 /** 真实PB下载、精确目录及正常关闭走同一应用闭包；不修改玩家状态。 */
@@ -406,13 +436,14 @@ async function main(): Promise<void> {
     await ConfigFixtureUtils.installReal();
     await checkDedicatedBoot();
     await checkRealCatalogue();
+    await checkPackagedCatalogue();
     await checkOldEpochReplay();
     await checkLateOpenAfterEpoch();
     await checkConcurrentReplay();
     await checkStaleReplayFailure();
     await checkCloseAbortsBodyAndOpen();
     await checkBodyTimeout();
-    console.log("PASS 技能演示应用8组：独立预览语种装配、真实PB/目录、旧身份重播、迟到open、并发重播、旧普通失败、关页中止、正文超时");
+    console.log("PASS 技能演示应用9组：独立预览语种、真实PB/目录、H5同源按需播放、旧身份重播、迟到open、并发重播、旧普通失败、关页中止、正文超时");
 }
 
 void main().catch(error => {

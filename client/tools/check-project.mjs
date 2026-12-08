@@ -65,6 +65,7 @@ const suites = [
   ["fund-ui", "ts", "client/tools/fund-ui-check.ts"],
   ["fund-growth-view", "ts", "client/tools/fund-growth-view-check.ts"],
   ["fund-month-view", "ts", "client/tools/fund-month-view-check.ts"],
+  ["ranking-prefab-layout", "node", "client/tools/ranking-prefab-layout-check.cjs"],
   ["bag-choice-ui", "ts", "client/tools/bag-choice-ui-check.ts"],
   ["privilege-shop", "ts", "client/tools/privilege-shop-check.ts"],
   ["black-market-controller", "ts", "client/tools/black-market-controller-check.ts"],

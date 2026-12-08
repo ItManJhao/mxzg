@@ -493,7 +493,8 @@ function checkIdleCollectionPresentation(): void {
         label.parent = node;
         page[key] = label.addComponent(Label);
     }
-    for (const key of ["challengeButton", "quickBattleButton", "powerButton", "idleClaimButton", "rewardInfoButton", "clearRewardButton"]) {
+    for (const key of ["challengeButton", "quickBattleButton", "powerButton", "idleClaimButton",
+        "idleChestHitButton", "rewardInfoButton", "clearRewardButton"]) {
         const button = new Node(key);
         button.parent = node;
         page[key] = button.addComponent(Button);
@@ -533,6 +534,15 @@ function checkIdleCollectionPresentation(): void {
         const unopened = page.idleCollectionContext();
         page.runOpen();
         assert.equal(comparison.active, false, "进入主线时收益提示隐藏，等待本次实际首通");
+        const collectIdleRewards = page.collectIdleRewards;
+        const presses: (() => void)[] = [];
+        page.collectIdleRewards = (press: () => void) => { presses.push(press); };
+        page.idleChestHitButton.node.emit(Button.EventType.CLICK);
+        page.idleBubble.emit(Button.EventType.CLICK);
+        page.idleClaimButton.node.emit(Button.EventType.CLICK);
+        assert.equal(presses.length, 3, "三个热区分别委托同一个领取入口一次");
+        assert.equal(new Set(presses).size, 3, "三个热区分别传递自身的按压回弹");
+        page.collectIdleRewards = collectIdleRewards;
         const context = page.idleCollectionContext();
         assert.notEqual(context, unopened, "每次onOpen必须生成新的显示期引用");
         assert.equal(GlobalEvent.instance.listenerCount(MainChapterEvent.IdleCollection), 1);
@@ -567,7 +577,7 @@ function checkIdleCollectionPresentation(): void {
             assert.equal(page.idleProgress.fillRange, 0, "保护结束后回到最新权威累计");
             assert.equal(page.idleTimeLabel.string, "00:00");
         }
-        assert.equal(clicks, 4, "零到账确认仍可播放四档，重复确认不重复音效");
+        assert.equal(clicks, 0, "确认只播放四档骨骼，点击音由三个公共按钮发出");
         assert.equal(model.idle, resetIdle, "表现不能修改权威起点或快照");
         page.playing = true;
         assert.equal(page.playIdleCollection(receipt), false, "战斗期间不能切换底层宝箱轨道");

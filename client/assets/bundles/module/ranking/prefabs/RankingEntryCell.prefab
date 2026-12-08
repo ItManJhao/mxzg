@@ -814,7 +814,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 205,
+      "width": 196,
       "height": 31
     },
     "_objFlags": 0,
@@ -913,7 +913,7 @@
     "_id": "",
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 32,
+      "x": 16,
       "y": -24,
       "z": 0
     },
@@ -978,7 +978,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 234,
+      "width": 196,
       "height": 30
     },
     "_objFlags": 0,

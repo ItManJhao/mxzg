@@ -13,6 +13,8 @@ const INACTIVE_TITLE = new Color(221, 212, 196);
 export class PromotionTabCell extends Component {
     @property(UIButton) private button!: UIButton;
     @property(Sprite) private icon!: Sprite;
+    /** 月度基金礼盒的中心高度，由页签预制体定义。 */
+    @property private monthFundIconY = 25;
     @property(I18nText) private title!: I18nText;
     @property(Node) private selection!: Node;
     @property(Node) private redDot!: Node;
@@ -21,10 +23,15 @@ export class PromotionTabCell extends Component {
 
     /** 由壳在节点激活前配置。页签换组时销毁并解除订阅。 */
     public bind(tab: PromotionTabData, icon: SpriteFrame, select: () => void): void {
+        const iconNode = this.icon.node;
         this.icon.spriteFrame = icon;
         const size = icon.originalSize;
         const scale = Math.min(76 / size.width, 76 / size.height);
-        this.icon.node.getComponent(UITransform)!.setContentSize(size.width * scale, size.height * scale);
+        iconNode.getComponent(UITransform)!.setContentSize(size.width * scale, size.height * scale);
+        if (tab.page === "month-fund") {
+            const { x, z } = iconNode.position;
+            iconNode.setPosition(x, this.monthFundIconY, z);
+        }
         this.title.langKey = tab.label;
         const dot = this.redDot;
         const stopDot = tab.redDot && GlobalRedDot.instance.watch(tab.redDot, visible => {

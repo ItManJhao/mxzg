@@ -648,7 +648,7 @@ async function checkBattlePresentationLifetime(): Promise<void> {
     }
 }
 
-/** 验证预览 F9 与手机资料手势共用菜单，且构建版可开窗、无热键和本机技能目录。 */
+/** 验证 Creator 与 H5 都支持 F9 和资料手势，并保持同一菜单的开窗、取消和身份清理。 */
 async function checkShortcut(): Promise<void> {
     const originalOn = input.on;
     const originalOff = input.off;
@@ -671,7 +671,7 @@ async function checkShortcut(): Promise<void> {
         { get currentRole() { return account.snapshot.busy ? null : account.snapshot.role; } },
         { request: unused, deliver: unused }, () => inHome, account);
     const release = (keyCode: number) => {
-        assert(callback, "预览已登记 F9");
+        assert(callback, "应用已登记 F9");
         callback.call(owner, { keyCode });
     };
     input.on = (type, listener, target) => {
@@ -742,20 +742,25 @@ async function checkShortcut(): Promise<void> {
         assert(callback === null, "应用销毁恰好移除一次 F9 监听");
         setEditorContext(false, false);
         configure();
-        assert(callback === null, "H5 构建模式无需注册 GM 快捷键");
+        assert(callback, "H5 构建模式注册 GM 快捷键");
         const menusBeforeTouch = opened.length;
+        release(KeyCode.F9);
+        await flushView();
+        assert(opened.length === menusBeforeTouch + 1, "H5 通过 F9 打开 GM 菜单");
+        assert(opened[menusBeforeTouch].showcaseAccount === account, "H5 装配组件样例模型");
+        assert(opened[menusBeforeTouch].openSkillAudit, "H5 装配技能目录入口");
+        release(KeyCode.F9);
         inHome = false;
         preview.openGmFromProfile(profile);
-        assert(opened.length === menusBeforeTouch, "未进入主城时忽略资料手势");
+        assert(opened.length === menusBeforeTouch + 1, "未进入主城时忽略资料手势");
         inHome = true;
         preview.openGmFromProfile(profile);
         preview.openGmFromProfile(profile);
         await flushView();
-        assert(opened.length === menusBeforeTouch + 1, "H5 资料手势只打开一个 GM 菜单");
-        const touchMenu = opened[menusBeforeTouch];
-        assert(touchMenu.showcaseAccount === undefined, "发布模式不装配组件预览模型");
-        assert(touchMenu.roleId === "gm-menu-role" && !!touchMenu.openLineupBattle && !touchMenu.openSkillAudit,
-            "H5 使用登录角色和同一试战接线，技能样本仍由本机 Creator 提供");
+        assert(opened.length === menusBeforeTouch + 2, "H5 资料手势只打开一个 GM 菜单");
+        const touchMenu = opened[menusBeforeTouch + 1];
+        assert(touchMenu.showcaseAccount === account && touchMenu.roleId === "gm-menu-role"
+            && touchMenu.openLineupBattle && touchMenu.openSkillAudit, "H5 资料手势提供完整 GM 能力");
         preview.resetSession();
         assert(!active.has("gm"), "换角色清理 H5 资料手势打开的 GM 窗口");
     } finally {

@@ -70,7 +70,7 @@ public class MainChapterIdleService {
     /** 注入累计仓库、只读VIP输入和服务端入口开关，不维护内存玩家副本。 */
     public MainChapterIdleService(JdbcTemplate jdbc, IdleRules rules, ObjectMapper mapper, IdleRewardInputService inputs,
             MainChapterIdleStateRepository states,
-            @Value("${mxzg.main-chapter.idle-claim-enabled:false}") boolean claimEnabled) {
+            @Value("${mxzg.main-chapter.idle-claim-enabled:true}") boolean claimEnabled) {
         this.inputs = inputs;
         this.mapper = mapper;
         this.jdbc = jdbc;

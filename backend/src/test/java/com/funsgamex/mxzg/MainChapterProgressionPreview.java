@@ -64,6 +64,7 @@ public final class MainChapterProgressionPreview {
             "--spring.datasource.url=jdbc:h2:mem:" + fixture + "_" + RUN
                 + ";MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1",
             "--spring.datasource.username=sa", "--spring.datasource.password=", "--mxzg.gm.enabled=false",
+            "--mxzg.idle-activity-bootstrap.enabled=" + (challengeLimit < 300),
             "--mxzg.main-chapter.challenge-limit=" + challengeLimit,
         })) {
             var prepared = switch (challengeLimit) {

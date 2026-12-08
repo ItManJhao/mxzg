@@ -1,6 +1,6 @@
 /**
  * 新主线挂机领取的真实WS二进制回归：独立H2、回环随机端口，验证回执、统一事件和重连恢复。
- * 本测试显式启用服务端领取，活动控制经真实维护入口配置，独立断言资产、奖励与任务事件。
+ * 本测试覆盖默认开启的服务端领取和日常维护配置，独立断言资产、奖励与任务事件。
  * 数据准备只作用于独立测试库，不连接日常服务器、不调用GM、不以历史回执覆盖当前资产。
  */
 package com.funsgamex.mxzg;
@@ -11,6 +11,8 @@ import com.funsgamex.mxzg.campaign.MainChapterIdleStateRepository;
 import com.funsgamex.mxzg.network.GameProtocolCodec;
 import com.funsgamex.mxzg.role.RoleRepository;
 import com.funsgamex.mxzg.role.RoleRules;
+import com.funsgamex.mxzg.time.GameClock;
+import com.funsgamex.mxzg.world.WorldLevelService;
 import java.io.ByteArrayOutputStream;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -42,8 +44,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
     "spring.datasource.url=jdbc:h2:mem:main_idle_claim_socket;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1",
-    "spring.datasource.username=sa", "spring.datasource.password=", "mxzg.gm.enabled=false",
-    "mxzg.main-chapter.idle-claim-enabled=true"
+    "spring.datasource.username=sa", "spring.datasource.password="
 })
 @ActiveProfiles("local")
 class MainChapterIdleClaimSocketTest {
@@ -71,6 +72,10 @@ class MainChapterIdleClaimSocketTest {
     /** 与生产业务同源的事务管理，夹具初始化也必须持有真实角色锁。 */
     @Autowired
     private PlatformTransactionManager transactions;
+    @Autowired
+    private GameClock clock;
+    @Autowired
+    private WorldLevelService worlds;
 
     /**
      * 合成角色的真实认证身份；token只存在测试进程，不写互通文件。
@@ -221,6 +226,11 @@ class MainChapterIdleClaimSocketTest {
         jdbc.update("INSERT INTO game_server(id,region_id,region_name,server_name,enabled) VALUES (?,?,?,?,TRUE)",
                 server, "idle-ws", "领取协议测试区", "独立领取测试服");
         maintenance.configure(server, now - 86_400, Optional.empty(), now);
+        return player(server, now, ready, pending);
+    }
+
+    /** 使用指定测试区服的真实登录入口创建角色；调用者决定区服控制来自启动还是专项夹具。 */
+    private Player player(String server, long now, boolean ready, boolean pending) {
         var loginResult = login.login("idle_ws_" + UUID.randomUUID().toString().substring(0, 12), server);
         String role = loginResult.role().id();
         assertEquals(1, loginResult.role().level());
@@ -234,6 +244,37 @@ class MainChapterIdleClaimSocketTest {
             });
         }
         return new Player(role, loginResult.session().accessToken(), UUID.randomUUID().toString(), pendingBattleId);
+    }
+
+    /** 使用迁移后的空服和默认开关，确认权威输入可用且实际发奖。 */
+    @Test
+    void defaultBootstrapEnablesGmAndSettlesIdleRewardsOnAnEmptyServer() throws Exception {
+        String server = "local-2";
+        long openedAt = jdbc.queryForObject("SELECT opened_at_seconds FROM game_server WHERE id=?", Long.class, server);
+        assertEquals(openedAt, Instant.ofEpochSecond(openedAt).atZone(clock.zone())
+                .toLocalDate().atStartOfDay(clock.zone()).toEpochSecond());
+        assertEquals(java.util.List.of(16, 34, 44), jdbc.queryForList(
+                "SELECT activity_id FROM game_idle_activity_control WHERE server_id=? ORDER BY activity_id",
+                Integer.class, server));
+        assertEquals(0, jdbc.queryForObject(
+                "SELECT publication_state FROM game_idle_activity_control WHERE server_id=? AND activity_id=44",
+                Integer.class, server));
+        var baseline = worlds.current(server);
+        assertEquals(1, baseline.level());
+        assertEquals(0, baseline.sampledRoles());
+
+        var player = player(server, clock.epochSeconds(), true, false);
+        try (var peer = new Peer()) {
+            var session = peer.authenticate(player).frame().path("body").path("initial");
+            var gm = peer.request("gm.status", Map.of()).frame();
+            assertTrue(gm.path("ok").asBoolean(), gm.toString());
+            assertTrue(gm.path("body").path("enabled").asBoolean());
+            var claim = peer.request("chapter.idle.claim", Map.of("requestId", UUID.randomUUID().toString(),
+                    "expectedOperationVersion", 1)).frame();
+            assertTrue(claim.path("ok").asBoolean(), claim.toString());
+            assertTrue(claim.path("body").path("actual").path("wallet").path("goldAfter").asLong()
+                    > session.path("role").path("gold").asLong());
+        }
     }
 
     /** 返回全部相关持久事实；只读和重放前后逐表相等，不从通知数量猜测资产未变。 */

@@ -69,7 +69,7 @@
 | chapter.idle.claim | 请求/响应 | requestId＋expectedOperationVersion → 冻结历史到账；全局默认关闭、local默认开启，玩家按钮转原持久命令入口 |
 | chapter.idle.claim.status | 请求/响应 | 只查指定requestId的COMMITTED/NOT_FOUND，不查库存、不抽样或创建计时；锁忙不能返回NOT_FOUND |
 | battle.preview | 请求/响应 | 当前已保存阵容按全局关卡idx进行开发只读试战；未支持依赖拒绝，不推进通关或发奖 |
-| gm.status、gm.grant | 请求/响应 | local按负责人要求默认开启，production不装配的开发数据准备；不等同玩法获取入口 |
+| gm.status、gm.grant | 请求/响应 | 非生产默认开启的开发数据准备，production 不装配 |
 | gm.level.set、gm.chapter.set | 请求/响应 | 使用持久请求编号设置当前角色等级或下一主线挑战关卡，提交后同步统一快照 |
 | gm.time.get、gm.time.set | 请求/响应 | 查询或设置开发进程的游戏时间，设置参数为 Unix 秒，0 恢复系统时间，响应返回 Unix 毫秒和是否有偏移 |
 
@@ -457,7 +457,7 @@ Frame oneof新增31～34，MainChapterIdleState新增可选claim_state=9；不�
 
 Receipt schema1带请求/回执ID、消费版本前后、统一计算秒/原起点/实际秒数/VIP上限/关卡、提交asset_revision、理论量、完整强类型实际到账及经验动画。实际结果明确分开满级/封顶忽略、升级附赠、钱包/库存前后、酒馆上限及真实期限/精灵实例；不塞JSON载荷或当前Snapshot。数据库另存AuditV1完整输入/候选/累计及摘要，未知格式或损坏不重算。
 
-claim_state提供schema_version、operation_version和READ_ONLY/ENABLED，由当前可信领取开关决定；它不是完整收益ready预报，不因登录展示而读取全部权益。缺字段/未知schema不能允许领取；客户端未知schema仅丢弃这项能力并限频记录，旧挂机演出继续。开关`mxzg.main-chapter.idle-claim-enabled`全局默认false，application-local.yml默认true，可用MXZG_MAIN_CHAPTER_IDLE_CLAIM_ENABLED显式覆盖。玩家通过 MainChapterSession.claimIdle 发起收取，主线模块将页面显示期交给 IdleClaimBinding.begin，不新增协议、队列或资产写入口。点击仍要求已同步ENABLED、旧65秒门槛及真实冒险点状态；满冒险点复用ConfirmView，取消不建journal，确认后再核连接/操作版本。服务端保留60秒受理门槛，不把按钮可点击当作服务端免校验。
+claim_state提供schema_version、operation_version和READ_ONLY/ENABLED，由当前可信领取开关决定；它不是完整收益ready预报，不因登录展示而读取全部权益。缺字段/未知schema不能允许领取；客户端未知schema仅丢弃这项能力并限频记录，旧挂机演出继续。开关 `mxzg.main-chapter.idle-claim-enabled` 默认开启，可设置 `MXZG_MAIN_CHAPTER_IDLE_CLAIM_ENABLED=false` 关闭。玩家通过 MainChapterSession.claimIdle 发起收取，主线模块将页面显示期交给 IdleClaimBinding.begin，不新增协议、队列或资产写入口。点击仍要求已同步ENABLED、旧65秒门槛及真实冒险点状态；满冒险点复用ConfirmView，取消不建journal，确认后再核连接/操作版本。服务端保留60秒受理门槛，不把按钮可点击当作服务端免校验。
 
 服务器在角色锁内再次鉴权，先识别已完成的请求，再检查新请求的开关、版本和输入。服务端保留持久回执和幂等，查询与重放不抽样、不推进版本。玩家确认后 MainChapterController 只提交一次 requestId 和 expectedOperationVersion；普通掉线由重连快照更新资产与累计。成功回包供仍打开的原页面按实际秒数播放收取，实际量与实时奖励事件使用同一 receiptId。活动控制缺失时拒绝计算；本机两服的开服资料及044未发布状态由外部配置提供。详见 [领取事务](main-chapter-idle-settlement.md)。
 

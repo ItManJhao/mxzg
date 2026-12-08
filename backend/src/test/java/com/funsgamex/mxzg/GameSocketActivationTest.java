@@ -1,4 +1,4 @@
-/** 长连接与GM启用边界：核对真实local配置默认值及关闭覆盖，生产即使误开开关也不装配本机能力。 */
+/** 长连接与 GM 启用边界：核对通用默认值、环境变量关闭以及生产装配限制。 */
 package com.funsgamex.mxzg;
 
 import com.funsgamex.mxzg.gm.GmService;
@@ -19,17 +19,23 @@ import tools.jackson.databind.JsonNode;
 import static org.junit.jupiter.api.Assertions.*;
 
 class GameSocketActivationTest {
-    /** 读取真实local资源，用无系统环境变量的上下文验证重启后的默认GM配置，不连接数据库。 */
-    @Test void localGmEnabledByDefault() throws IOException {
-        var environment = localEnvironment();
+    /** 读取真实通用资源，在没有启用 local 的环境中核对项目默认开关。 */
+    @Test void nonProductionFeaturesEnabledByDefault() throws IOException {
+        var environment = configuredEnvironment();
         assertEquals(Boolean.TRUE, environment.getProperty("mxzg.gm.enabled", Boolean.class));
+        assertEquals(Boolean.TRUE, environment.getProperty("mxzg.main-chapter.idle-claim-enabled", Boolean.class));
+        assertEquals(Boolean.TRUE, environment.getProperty("mxzg.idle-activity-bootstrap.enabled", Boolean.class));
     }
 
-    /** 保留显式关闭入口，不能因本机默认开启而忽略运维给出的false。 */
-    @Test void localGmCanBeExplicitlyDisabled() throws IOException {
-        var environment = localEnvironment();
+    /** 配置默认开启后，三个开关仍可分别用运维环境变量关闭。 */
+    @Test void featuresCanBeExplicitlyDisabled() throws IOException {
+        var environment = configuredEnvironment();
         environment.setProperty("MXZG_GM_ENABLED", "false");
+        environment.setProperty("MXZG_MAIN_CHAPTER_IDLE_CLAIM_ENABLED", "false");
+        environment.setProperty("MXZG_IDLE_ACTIVITY_BOOTSTRAP_ENABLED", "false");
         assertEquals(Boolean.FALSE, environment.getProperty("mxzg.gm.enabled", Boolean.class));
+        assertEquals(Boolean.FALSE, environment.getProperty("mxzg.main-chapter.idle-claim-enabled", Boolean.class));
+        assertEquals(Boolean.FALSE, environment.getProperty("mxzg.idle-activity-bootstrap.enabled", Boolean.class));
     }
 
     /** 显式关闭时不创建配置和处理器，也不要求额外业务依赖。 */
@@ -90,11 +96,11 @@ class GameSocketActivationTest {
         };
     }
 
-    /** 加载实际local YAML并隔离机器环境；测试只解析配置，不启动服务或写任何角色资产。 */
-    private static MockEnvironment localEnvironment() throws IOException {
+    /** 加载真实通用 YAML 并隔离本机环境；测试只解析配置。 */
+    private static MockEnvironment configuredEnvironment() throws IOException {
         var environment = new MockEnvironment();
-        var local = new YamlPropertySourceLoader().load("application-local", new ClassPathResource("application-local.yml"));
-        for (var source : local) {
+        var application = new YamlPropertySourceLoader().load("application", new ClassPathResource("application.yml"));
+        for (var source : application) {
             environment.getPropertySources().addLast(source);
         }
         return environment;

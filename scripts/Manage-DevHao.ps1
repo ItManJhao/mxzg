@@ -142,7 +142,7 @@ function Get-PersonalStartSettings {
 }
 
 # 启动独立 JAR。只有本次 JVM 监听并完成 Spring 启动才报告成功，失败时结束本次进程。
-# 此个人服的 GM 开关随游戏启动参数传入，可按 PID 核对。证书口令只通过子进程环境传入。
+# GM 开关沿用环境变量或 local 默认配置。证书口令只通过子进程环境传入。
 function Start-PersonalProcess([hashtable]$Settings, [string]$Java) {
     $run = Get-Date -Format 'yyyyMMdd-HHmmss-fff'
     $log = Join-Path $runtime "personal-$run.stdout.log"
@@ -152,7 +152,7 @@ function Start-PersonalProcess([hashtable]$Settings, [string]$Java) {
         $launch = @{
             FilePath = $Java
             WorkingDirectory = $runtime
-            ArgumentList = @($marker, '-jar', ('"' + $jar + '"'), '--spring.profiles.active=local', '--mxzg.gm.enabled=true',
+            ArgumentList = @($marker, '-jar', ('"' + $jar + '"'), '--spring.profiles.active=local',
                 '--spring.config.additional-location=optional:file:./idle-activity.yml')
             PassThru = $true
             WindowStyle = 'Hidden'

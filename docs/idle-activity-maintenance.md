@@ -8,6 +8,7 @@
 |---|---|
 | 可信启用配置 | [IdleActivityMaintenanceProperties](../backend/src/main/java/com/funsgamex/mxzg/campaign/IdleActivityMaintenanceProperties.java)：默认关闭，列出区服、真实开服时刻及可选044发布 |
 | 启动与定时 | [IdleActivityMaintenance](../backend/src/main/java/com/funsgamex/mxzg/campaign/IdleActivityMaintenance.java)：Spring启动实际应用配置，默认每2秒只维护配置区服 |
+| 非生产启动自举 | [IdleActivityBootstrap](../backend/src/main/java/com/funsgamex/mxzg/campaign/IdleActivityBootstrap.java)：缺少显式覆盖时，补齐本实例已启用区服的初始数据 |
 | 唯一控制写入 | [IdleActivityMaintenanceService](../backend/src/main/java/com/funsgamex/mxzg/campaign/IdleActivityMaintenanceService.java)：区服锁、初始化、发布与单步维护事务 |
 | 首期和循环规则 | [IdleActivityControlRules](../backend/src/main/java/com/funsgamex/mxzg/campaign/IdleActivityControlRules.java)：上海零点、精确long秒运算、三种循环策略 |
 | 044内容校验 | [IdleActivityPublicationUtils](../backend/src/main/java/com/funsgamex/mxzg/campaign/IdleActivityPublicationUtils.java)：规范兑换JSON、发布日筛选和内容摘要 |
@@ -18,7 +19,7 @@
 
 ## 显式配置
 
-通用配置默认`enabled=false`，不自动猜开服时间或初始化未列区服。2026-11-17已只读核对本机local-1/2的开服字段和控制均为空，再按负责人确认使用上海时间2026-11-17零点初始化；044明确未发布，没有伪造运营发布或兑换内容。该资料仅保存在忽略提交的本机配置中，不作为生产或其他区服默认日期。
+持续维护由 `mxzg.idle-activity-maintenance.enabled` 开启，默认关闭。2026-11-17 核对本机 local-1/2 的开服字段和控制均为空，按负责人确认使用当日上海零点初始化，044 明确未发布。已确认的资料保存在忽略提交的本机配置中，只适用于对应区服。
 
 在忽略提交的`backend/.local/idle-activity.yml`保存明确配置，例如：
 
@@ -41,7 +42,13 @@ $env:SPRING_CONFIG_ADDITIONAL_LOCATION = 'file:./.local/idle-activity.yml'
 .\dev.ps1 run
 ```
 
-设定附加文件后，文件不存在会失败，不用可选路径掩盖遗漏。相同开服时刻重启保持已有周期；不同已持久时刻拒绝，本入口不承担开服重置。源码默认值始终不提供日期。
+显式路径缺少文件时 Spring 启动失败。相同开服时刻重启保持已有周期，显式配置与持久开服时刻冲突时拒绝启动。
+
+## 非生产启动自举
+
+未启用显式维护且没有选定外部 `idle-activity.yml` 时，非生产服务默认在启动时初始化本实例已启用的区服。个人服先登记自己的区服，再初始化该区服。区服事务优先保留已有开服时刻，只在缺失时使用当前区服时区的自然日零点，默认时区为 `Asia/Shanghai`。016、034 和 044 只插入缺失行，新增 044 处于未发布状态。读取挂机输入时仍要求持久控制完整。
+
+启动时通过 Spring 选择的外部 `idle-activity.yml` 优先，即使文件为空或只列出部分区服。启动器引用可选文件但实际文件缺失时，可继续自举。设置 `MXZG_IDLE_ACTIVITY_BOOTSTRAP_ENABLED=false` 可关闭补齐，`production` 始终排除自举。世界等级由已提交角色生成，真实空服的初始等级为 1。
 
 ## 044发布
 
@@ -97,6 +104,6 @@ V22只增加持久调度点及044发布元数据，不给旧记录猜next，也�
 
 控制revision表示控制变化，publication_version表示运营配置意图，turns/turnsTime表示旧期次身份，三者不互相替代。只读Input与纯计算保留冻结快照，之后维护不会修改已经返回的对象。
 
-活动周期维护只更新区服控制。宝箱发奖和资产版本由领取事务处理，角色创建后即开始计时。local 环境默认启用领取，通用配置默认关闭。[挂机领取与持久回执](main-chapter-idle-settlement.md)
+活动周期维护只更新区服控制。宝箱发奖和资产版本由领取事务处理，角色创建后即开始计时。领取默认开启，可通过 `MXZG_MAIN_CHAPTER_IDLE_CLAIM_ENABLED=false` 关闭。[挂机领取与持久回执](main-chapter-idle-settlement.md)
 
 普通快速战斗在角色 20 级开放，英雄详情已支持普通升级和装备穿脱。三者各由所属玩法处理资格、消耗和资产同步。[主线快速战斗](network-contract.md#主线快速战斗) · [英雄培养](hero-lineup-contract.md#当前代码与开放范围) · [普通装备穿脱](hero-lineup-contract.md#普通装备穿脱)

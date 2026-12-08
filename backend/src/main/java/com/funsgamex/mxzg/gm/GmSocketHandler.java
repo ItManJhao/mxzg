@@ -1,5 +1,5 @@
 /**
- * 本机 GM WebSocket 请求入口，沿用 GM 服务的启用条件和当前连接角色的身份。
+ * 非生产环境的 GM WebSocket 请求入口，沿用 GM 服务的开关和当前连接角色的身份。
  */
 package com.funsgamex.mxzg.gm;
 
@@ -23,7 +23,7 @@ import static com.funsgamex.mxzg.network.SocketFieldUtils.rejected;
 import static com.funsgamex.mxzg.network.SocketFieldUtils.text;
 
 @Component
-@Profile("local & !production")
+@Profile("!production")
 public final class GmSocketHandler implements GameMessageHandler {
     private static final Set<String> PROTOCOLS = Set.of(
             "gm.status", "gm.grant", "gm.level.set", "gm.chapter.set",

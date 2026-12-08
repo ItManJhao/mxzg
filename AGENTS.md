@@ -14,8 +14,8 @@
 - 优先读取 `G:/work/FsGame/Demo/mj/program` 工作目录中的客户端、服务端、公共库及协议。日服参考在 `G:/work/FsGame/Project/mxzg-h5-jp`。界面及交互用负责人提供的会话核对，源码、配置与实际效果冲突时记录证据并交负责人确认。[9004 对照入口](https://meltia-jp-staging.funsgamex.com/jp/9004/index.html)
 - 游爱源码仅作命名、方法拆分、MVC 阅读顺序和注释参考。9377 工具的采用范围见[开发约定](docs/development-conventions.md)。产品规则、协议和数值取自 MXZG。
 - 阶段实现、历史验证和当前开放范围分别记录。主线扩展按连续关卡在隔离服验证挑战、结算和奖励，在 Creator 抽验新增动作、地图切换和关键领奖。技能以旧源码、配置与资源为依据，非阻塞表现差异进入[战斗待复验问题](docs/battle-known-issues.md)，上线前复验。
-- 挂机领取依赖可信开服时间与活动配置，通用服务默认关闭新领取，本机 local 有独立设置。local-1/2 的开服时间回退与活动 044 的确认只适用于已指定的本机环境。[挂机活动维护](docs/idle-activity-maintenance.md)
-- 开发 GM 只准备当前登录测试角色的数据，沿用服务端环境开关、持久回执与提交后推送。本机 local 默认开启，可显式关闭，production 不装配 GM 服务。数据准备与玩法开放分别验收。[GM 开发说明](docs/gm-development.md)
+- 挂机领取默认开启，仍依赖可信开服时间与活动配置。非 production 可为未配置的新测试区服补齐可信输入，已有开服时间与活动发布状态由维护入口管理。local-1/2 的开服时间回退与活动 044 的确认只适用于已指定的本机环境。[挂机活动维护](docs/idle-activity-maintenance.md)
+- 开发 GM 只准备当前登录测试角色的数据，沿用服务端环境开关、持久回执与提交后推送。非 production 默认开启，可用 `MXZG_GM_ENABLED=false` 关闭，production 不装配 GM 服务。数据准备与玩法开放分别验收。[GM 开发说明](docs/gm-development.md)
 
 ## 代码、资源与目录
 

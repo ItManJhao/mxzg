@@ -1,5 +1,5 @@
 /**
- * 挂机活动区服控制维护：显式初始化真实开服时间，并按旧边界单步推进持久周期。
+ * 挂机活动区服控制维护：保存可信开服资料、补齐控制，并按旧边界单步推进持久周期。
  * 每次先锁区服行，再维护三控制；与只读IdleActivityService共享唯一持久数据，不缓存状态。
  * 不调角色活动重置、任务或资产清理，不开放兑换、领取、快速战斗或其他活动页面。
  */
@@ -171,6 +171,24 @@ public class IdleActivityMaintenanceService {
         if (opened.isPresent() && opened.getAsLong() != openedAtSeconds) {
             throw new IllegalStateException("区服开服时间已配置，不能通过活动初始化重置");
         }
+        return initializeMissing(serverId, opened, openedAtSeconds);
+    }
+
+    /**
+     * 非生产启动自举的权威写入口。区服锁内优先保留持久开服时间，默认时间仅在缺失时使用。
+     * 复用控制初始化规则，已有周期和运营发布原样保留。
+     */
+    @Transactional
+    public void bootstrap(String serverId, long fallbackOpenedAtSeconds) {
+        if (fallbackOpenedAtSeconds < 0) {
+            throw new IllegalArgumentException("活动自举开服时间不能为负");
+        }
+        var opened = lockServer(serverId);
+        initializeMissing(serverId, opened, opened.orElse(fallbackOpenedAtSeconds));
+    }
+
+    /** 区服已锁定，在同一事务内写入缺失项并检查完整快照；校验失败回滚本次初始化。 */
+    private IdleActivityService.Snapshot initializeMissing(String serverId, OptionalLong opened, long openedAtSeconds) {
         if (opened.isEmpty()) {
             jdbc.update("UPDATE game_server SET opened_at_seconds=? WHERE id=?", openedAtSeconds, serverId);
         }

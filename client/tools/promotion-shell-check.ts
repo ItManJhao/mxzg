@@ -54,12 +54,15 @@ function createShell() {
     content.node.parent = viewport.node;
     track.content = content.node;
     const dotNodes: Node[] = [];
+    const iconNodes: Node[] = [];
     const tabPrefab = makePrefab(() => {
         const node = new Node("Tab");
         const tab = node.addComponent(PromotionTabCell);
         const button = node.addComponent(UIButton);
         const icon = new Node("Icon");
         icon.addComponent(UITransform);
+        icon.setPosition(0, 19, 0);
+        iconNodes.push(icon);
         const redDot = new Node("RedDot");
         redDot.active = false;
         dotNodes.push(redDot);
@@ -81,7 +84,7 @@ function createShell() {
         honorIcon: iconFrame(), supremeIcon: iconFrame(), contentHost: branch("ContentHost"),
         growthFundIcon: iconFrame(), monthFundStandardIcon: iconFrame(), monthFundPremiumIcon: iconFrame(),
     });
-    return { shell, dotNodes };
+    return { shell, dotNodes, iconNodes };
 }
 
 /** 较晚点击的活动入口撤销正在加载的英雄页，随后仍可通过底栏重新打开英雄。 */
@@ -204,7 +207,7 @@ async function run(): Promise<void> {
 
     await installUiLocale();
     await verifyPromotionSupersedesPendingHero();
-    const { shell, dotNodes } = createShell();
+    const { shell, dotNodes, iconNodes } = createShell();
     const mounted = { recharge: 0, privilege: 0, month: 0 };
     const tabs: number[] = [];
     const views: { recharge?: RechargeShopView; month?: MonthCardView; privilege?: PrivilegeShopView } = {};
@@ -279,6 +282,7 @@ async function run(): Promise<void> {
             bottomNavigationHeight: () => 134, openItemInfo: () => {} });
         await atFrameEnd();
         assert.deepEqual(mounted, { recharge: 1, privilege: 0, month: 0 });
+        assert.deepEqual(iconNodes.slice(-2).map(icon => icon.position.y), [19, 19]);
         assert(views.recharge!.node.active);
         CommerceModel.instance.replaceCatalog({ catalogVersion: "frozen", sandboxEnabled: true, totalRecharge: 0, products: [] });
         const order = { orderId: "fixture-pending", productId: "privilege_gift_100610" } as CommerceOrderData;
@@ -305,6 +309,7 @@ async function run(): Promise<void> {
         shell.navigate("welfare");
         await atFrameEnd();
         assert.equal(tabs.at(-1), 2);
+        assert.deepEqual(iconNodes.slice(-3).map(icon => icon.position.y), [19, 19, 19]);
         shell.navigate("welfare", "month-card-honor");
         assert.equal(tabs.at(-1), 1);
         assert.equal(mounted.month, 1);
@@ -321,6 +326,7 @@ async function run(): Promise<void> {
         shell.navigate("month-fund");
         await atFrameEnd();
         assert.equal(selectedFunds.at(-1), "month_fund_22");
+        assert.deepEqual(iconNodes.slice(-2).map(icon => icon.position.y), [25, 25]);
         shell.navigate("month-fund", "month-fund-standard");
         assert.equal(selectedFunds.at(-1), "month_fund_21");
         assert.equal(monthFundMounts, 1);

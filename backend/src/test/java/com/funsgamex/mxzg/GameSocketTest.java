@@ -29,7 +29,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
     "spring.datasource.url=jdbc:h2:mem:socket_test;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1",
-    "spring.datasource.username=sa", "spring.datasource.password=", "mxzg.gm.enabled=false"})
+    "spring.datasource.username=sa", "spring.datasource.password=", "mxzg.gm.enabled=false",
+    "mxzg.idle-activity-bootstrap.enabled=false"})
 @ActiveProfiles("local")
 @Import(GameSocketTest.IdentityProbe.class)
 class GameSocketTest {

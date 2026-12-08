@@ -1,5 +1,5 @@
 /**
- * 本机开发 GM：发放资产、准备角色等级和主线挑战进度。
+ * 非生产环境的开发 GM：发放资产、准备角色等级和主线挑战进度。
  * 仅修改当前已鉴权角色，使用同库持久回执和事务提交后的统一状态同步。
  */
 package com.funsgamex.mxzg.gm;
@@ -25,7 +25,7 @@ import com.funsgamex.mxzg.reward.RewardGrantService.Reward;
 import com.funsgamex.mxzg.spirit.SpiritInventoryService;
 import com.funsgamex.mxzg.tavern.TavernPointService;
 import com.funsgamex.mxzg.time.GameClock;
-@Service @Profile("local & !production")
+@Service @Profile("!production")
 public class GmService {
  /** 当前已恢复真实实例生成的精灵物品，其他type8不能降级成普通库存。 */
  private static final int SUPPORTED_SPIRIT_ITEM = 2_000_002;
@@ -39,7 +39,7 @@ public class GmService {
  private static final int DIAMOND_ITEM = 900002;
  /** 英雄经验的普通库存配置 ID，可按货币的数量范围准备。 */
  private static final int HERO_EXPERIENCE_ITEM = 900101;
- /** 服务端开关；local配置默认开启，缺少本配置时兜底关闭，production不装配本服务。 */
+ /** 服务端开关；非生产环境默认开启，可显式关闭，production 不装配本服务。 */
  private final boolean enabled;
  /** 当前连接身份验证入口。 */
  private final SessionService sessions;
@@ -83,7 +83,7 @@ public class GmService {
  private enum AdjustmentKind { ROLE_LEVEL, CHAPTER }
 
  /** 注入同库角色、主线、英雄和其他资产入口，读取可信配置及游戏时钟。 */
- public GmService(@Value("${mxzg.gm.enabled:false}") boolean enabled, SessionService sessions,
+ public GmService(@Value("${mxzg.gm.enabled:true}") boolean enabled, SessionService sessions,
      RoleRepository roles, JdbcTemplate jdbc, InventoryService inventory, TimedInventoryService timed,
      SpiritInventoryService spirits, TavernPointService tavernPoints, AssetSyncService sync,
      HeroCapacityService capacity, HeroGrantService heroGrants,

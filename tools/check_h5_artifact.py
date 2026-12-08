@@ -1,10 +1,17 @@
-"""发布前只读核验本地H5的Bundle表、远程输出及启动预载配置。
+"""发布前只读核验 H5 的 Bundle 表、启动预载配置和随包技能演示。
 
 读取构建settings中登记的包名，不维护模块资源清单；被serve_remake_h5调用，失败禁止启动验收入口。
 """
+from hashlib import sha256
 import json
 from pathlib import Path
+import re
 import sys
+from zipfile import BadZipFile, ZipFile
+
+SKILL_SNAPSHOT = Path(__file__).with_name("skill-audit-replays.zip")
+SKILL_CATALOG = "skill-audit.json"
+REPLAY_NAME = re.compile(r"[a-z0-9][a-z0-9-]*\.pb\Z")
 
 
 def validate_bundle(config, name):
@@ -36,6 +43,39 @@ def validate_bundle(config, name):
         if not known_reference(asset) or not numeric or not 0 <= int(dependency) < len(dependencies):
             raise ValueError(f"{name}: invalid redirect dependency")
     return len(uuids)
+
+
+def validate_skill_audit(directory):
+    """目录必须与版本化快照一致，每份 PB 都要实际存在且摘要相符。"""
+    root = directory.resolve() / "skill-audit"
+    if root.resolve() != root or not root.is_dir():
+        raise ValueError("skill-audit: static directory is missing or linked")
+    manifest = root / SKILL_CATALOG
+    if not manifest.is_file() or manifest.is_symlink():
+        raise ValueError(f"skill-audit: {SKILL_CATALOG} is missing or linked")
+    contents = manifest.read_bytes()
+    with ZipFile(SKILL_SNAPSHOT) as snapshot:
+        if contents != snapshot.read(SKILL_CATALOG):
+            raise ValueError("skill-audit: manifest does not match the versioned snapshot")
+        snapshot_names = snapshot.namelist()
+    catalog = json.loads(contents)
+    replays = catalog.get("replays")
+    if catalog.get("service") != "mxzg-skill-replay" or catalog.get("schemaVersion") != 1 or not replays:
+        raise ValueError("skill-audit: invalid or empty skill catalog")
+    expected = {SKILL_CATALOG}
+    for entry in replays:
+        name = entry["fixture"]
+        if not REPLAY_NAME.fullmatch(name) or name in expected:
+            raise ValueError(f"skill-audit: invalid or duplicate fixture {name}")
+        expected.add(name)
+        replay = root / name
+        if not replay.is_file() or replay.is_symlink():
+            raise ValueError(f"skill-audit: replay is missing or linked: {name}")
+        if sha256(replay.read_bytes()).hexdigest() != entry["sha256"]:
+            raise ValueError(f"skill-audit: replay SHA-256 mismatch: {name}")
+    if sorted(expected) != sorted(snapshot_names) or expected != {file.name for file in root.iterdir()}:
+        raise ValueError("skill-audit: replay files do not match the complete snapshot")
+    print(f"PASS H5 skill audit: {len(replays)} snapshot replays, all SHA-256 hashes match")
 
 
 def validate_build(directory):
@@ -75,11 +115,12 @@ def validate_build(directory):
         config = json.loads(configs[0].read_text(encoding="utf-8-sig"))
         count = validate_bundle(config, name)
         print(f"PASS H5 bundle {name}: {count} UUIDs, pack references and redirects valid")
+    validate_skill_audit(directory)
 
 
 if __name__ == "__main__":
     try:
         validate_build(Path(sys.argv[1]).resolve())
-    except (ValueError, KeyError, OSError) as error:
+    except (ValueError, KeyError, OSError, BadZipFile) as error:
         print(f"FAIL H5 artifact: {error}", file=sys.stderr)
         sys.exit(1)

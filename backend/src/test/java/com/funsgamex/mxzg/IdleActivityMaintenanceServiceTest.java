@@ -372,6 +372,29 @@ class IdleActivityMaintenanceServiceTest {
         assertEquals(3, jdbc.queryForObject("SELECT COUNT(*) FROM game_idle_activity_control WHERE revision=1", Integer.class));
     }
 
+    /** 启动补缺沿用已确认的开服秒，保留既有轮次及 044 发布，同服多次启动只插入缺行。 */
+    @Test
+    void bootstrapUsesStoredOpeningAndPreservesExistingControls() {
+        migrateMaintenance();
+        service.initialize("local-1", OPENED_AT);
+        publish44(OPENED_AT + 60, OPENED_AT + 60);
+        var knownControls = jdbc.queryForList(
+                "SELECT * FROM game_idle_activity_control WHERE activity_id IN (16,44) ORDER BY activity_id");
+        jdbc.update("DELETE FROM game_idle_activity_control WHERE activity_id=34 AND server_id='local-1'");
+
+        service.bootstrap("local-1", OPENED_AT + 86_400);
+
+        assertEquals(OPENED_AT,
+                jdbc.queryForObject("SELECT opened_at_seconds FROM game_server WHERE id='local-1'", Long.class));
+        assertEquals(knownControls, jdbc.queryForList(
+                "SELECT * FROM game_idle_activity_control WHERE activity_id IN (16,44) ORDER BY activity_id"));
+        var snapshot = withinTransaction(() -> reader.current("local-1"));
+        var expectedPeriod = schedules.initial(34, OPENED_AT, java.time.ZoneId.of("Asia/Shanghai")).period();
+        assertEquals(expectedPeriod, snapshot.controls().get(1).period().orElseThrow());
+        service.bootstrap("local-1", OPENED_AT + 172_800);
+        assertEquals(snapshot, withinTransaction(() -> reader.current("local-1")));
+    }
+
     /** 控制初始化与过期维护不执行回收，钱包/资产revision、两种活动道具及挂机时钟保持原值。 */
     @Test
     void controlMaintenanceNeverTouchesRolesInventoryOrIdleClock() {

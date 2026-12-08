@@ -1,6 +1,6 @@
 # 游戏内开发 GM
 
-登录进入主城后，点头像打开个人信息，再点左上角金色 **「个人空间」** 挂牌 10 次，即可打开开发 GM。整块挂牌都能接收点击，关窗后重新计数。手机 H5 与 Creator 预览都支持该手势，Creator 还可用 **F9** 切换菜单或取消加载。
+登录进入主城后，点头像打开个人信息，再点左上角金色 **「个人空间」** 挂牌 10 次，即可打开开发 GM。整块挂牌都能接收点击，关窗后重新计数。内网 H5 与 Creator 预览都支持该手势，也可用 **F9** 切换菜单或取消加载。
 
 `GmView` 只保存总菜单，点击功能后打开对应窗口：
 
@@ -8,26 +8,27 @@
 | --- | --- |
 | 英雄 | `GmGrantView` 的英雄类别，搜索配置并发放到当前角色 |
 | 道具 | `GmGrantView` 的道具类别，包含已恢复的真实精灵 2000002 |
-| 技能 | Creator 本机使用已有技能验收窗口及战报样本 |
+| 技能 | `SkillAuditView` 查看完整技能目录并播放已有真实战报 |
 | 战斗测试 | `GmBattleView` 选择前三关，使用当前保存阵容，只试战、不推进主线或发奖 |
 | 角色与时间 | `GmToolsView` 设置当前角色等级和主线挑战关卡，读取、设置或恢复开发服务器时间 |
+| 组件样例 | 查看开发组件示例 |
 
 英雄和道具共用一份发放表单 Prefab，通过类别参数区分，不在总菜单拼装列表。`GmOptionCellView` 由 SuperScroll 复用。各窗口使用现有美术与 GlobalUI 共享模态，关闭子窗返回菜单；关闭总入口会清理发放、试战子窗和正在加载的窗口。节点使用英文名，展示文字及手写代码注释使用中文。
 
 ## 技能演示的自动目录
 
-技能台仍从F9总菜单进入，英雄和技能列表直接读取登录后已安装的ProjectConfigStore。页面不再登记“哪些英雄完成了”的手工映射：每次打开，Creator项目扩展自动扫描backend/target中的真实BattleReplay二进制，按实际skill.begin匹配英雄、技能与精确等级，客户端再完整校验战报与当前动作。相关开发测试生成新的PB后，下次打开即自动纳入；不用修改技能台。被动没有真实出手记录时明确显示“需触发场景”，不伪造施法动画。“有演示”表示存在当前可解析样本，不表示完整规则、全部资源或视觉已验收。
+当前区服允许 GM 时，可从 F9 或个人资料进入技能演示。英雄技能目录读取登录后已安装的 `ProjectConfigStore`。在独立 H5 构建中，页面获取同源 `./skill-audit/skill-audit.json`，点击播放时再请求匹配英雄、技能和等级的真实 BattleReplay 文件。构建从已验证的 `tools/skill-audit-replays.zip` 打包样本。被动缺少真实出手记录时显示「需触发场景」，其他缺样本技能保留相应状态。[构建与样本更新](staged-resource-loading.md#集中构建)
 
 从旧版首次更新到扩展1.8.1后需完整退出并重开Creator一次：其扩展重载会复用原Package对象，不能保证读取这次新增的main入口。此后资源宿主随项目启用自动监听127.0.0.1:19091，卸载时只关闭自己的server；不再要求手动运行临时服务。端口已被其他进程占用时只提示原因，不抢占进程。目录未就绪可点播放按钮重新检测；单份坏战报会在开发日志说明并排除，不导致全部技能窗打不开。
 
-目录请求扫描现有样本，下载只读取并校验对应一个文件，文件更新在下次读取时可见。该宿主只提供后端测试输出的PB和自动目录，不连接游戏数据库、不发奖，不加入远程Bundle或正式包。清理backend/target后演示样本会消失，需要运行对应开发测试重新生成；这不表示技能实现被删除。正常阵容试战仍使用原WS协议与已保存阵容，和本目录是不同来源。
+Creator 预览的项目扩展在打开目录时扫描 `backend/target` 的真实 BattleReplay 二进制，按 `skill.begin` 匹配英雄、技能和精确等级。清理目录后可运行对应开发测试重新生成样本。阵容试战通过 WebSocket 使用当前已保存阵容。
 
 ## 服务端开关与测试边界
 
-- 2026-11-14负责人确认本机local默认开启GM：application-local.yml使用`${MXZG_GM_ENABLED:true}`，每次启动/重启都会读取，不再要求临时设置环境变量。需要关闭可显式设置`MXZG_GM_ENABLED=false`；production仍不装配GM服务，不能仅隐藏前端入口。
+- 通用配置文件 `application.yml` 使用 `${MXZG_GM_ENABLED:true}`，非生产环境默认启用 GM，可设置 `MXZG_GM_ENABLED=false` 关闭。激活 `production` 后，Spring 排除 GM 服务和协议处理器。
 - 独立 MySQL 验收使用 `backend/test-mysql.ps1 -MysqlHome <官方 ZIP 解压目录> -Preview`。测试启动器创建并校验自己的数据目录、库、受限账号和回环端口，在测试专用配置中开启 GM；不读取日常数据库环境变量，也不连接玩家库。
-- 通用个人服入口 `backend/dev.ps1 personal` 和手机测试服启动脚本 `scripts/Start-PhoneH5.ps1` 沿用 `local` 配置，默认开启 GM。手机 H5 与 Creator 预览都向当前选中的游戏服查询 `gm.status`。菜单提示「服务端 GM 已关闭」表示该区服回复了关闭状态。发放沿用当前角色的会话归属和幂等校验。
-- Hao 的桌面「MXZG 一键编译并启动个人服」和 `scripts/start-dev-hao.cmd` 都通过 `scripts/Manage-DevHao.ps1` 启动 `dev-hao`。脚本显式传入 `--mxzg.gm.enabled=true`，该参数优先于环境变量 `MXZG_GM_ENABLED`。
+- 个人服、共享验收服和手机测试服沿用 `local` 启动现有游戏 WebSocket。H5 与 Creator 预览都向当前选中的游戏服查询 `gm.status`。菜单提示「服务端 GM 已关闭」表示该区服回复了关闭状态。发放沿用当前角色的会话归属和幂等校验。
+- Hao 的桌面「MXZG 一键编译并启动个人服」和 `scripts/start-dev-hao.cmd` 都通过 `scripts/Manage-DevHao.ps1` 启动 `dev-hao`，沿用通用 GM 开关。
 
 打包机如需在运行目录显式配置共享验收服，可在 MXZG 项目 `runtimeDirectory` 的 `application-local.yml` 中把下面的 `gm` 小节合并到已有的 `mxzg` 下，保留 `lan` 和其他配置。
 
@@ -59,7 +60,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'G:\work\FsGame\Project\
 
 ## 操作与协议
 
-1. 用「个人空间」挂牌手势或 Creator F9 打开总菜单。进入英雄或道具窗口后，可按名称或配置 ID 搜索，列表最多显示 100 条。点选后填写数量。
+1. 用「个人空间」挂牌手势或 F9 打开总菜单。进入英雄或道具窗口后，可按名称或配置 ID 搜索，列表最多显示 100 条。点选后填写数量。
 2. `GmGrantView` 转交 `GmController`，应用注入当前会话的调用能力，经 `GlobalSocket` 发送 `Protocol.GM_GRANT`。
 3. `protocol/game.proto` 定义 `gm.status` 的 `GmStatus`，及 `gm.grant` 的 `GmGrant` / `GmResult`。全程 WebSocket + Protobuf，不增加业务 HTTP。
 4. 服务端核验身份、开关、配置及数量，在当前角色行锁下写资产与 `game_gm_grant` 回执（V11），提交后通过 `state.changed` 同步。

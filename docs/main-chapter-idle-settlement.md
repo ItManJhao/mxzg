@@ -1,6 +1,6 @@
 # 新主线挂机累计与领取事务
 
-更新：2026-11-20。创角即开始累计。本机 local 宝箱领取已接通，客户端65秒可点，冒险点满额先确认，服务端从60秒起受理。通用服务配置默认关闭。玩家确认后，主线控制器只提交一次领取。服务端保留持久幂等及真实发奖记录，累计和资产随状态推送或重连首包更新。
+更新于 2026-12-08。创角即开始累计。客户端65秒可点，冒险点满额先确认，服务端从60秒起受理。通用服务配置默认开启领取。玩家确认后，主线控制器只提交一次领取。服务端保留持久幂等及真实发奖记录，累计和资产随状态推送或重连首包更新。
 
 前端持久原单、查询回执和自动重发已退役。11-14、11-16的历史证据见持久基础及原恢复联调。11-17本机玩家入口见入口检查。
 
@@ -28,12 +28,12 @@
 ## 当前实现入口与开放边界
 
 - `MainChapterIdleStateRepository` 读取创角时间或已有累计。`MainChapterService` 在首次受理挑战时将同一起点写入累计表，之后由 `MainChapterIdleClaimService` 在 READ_COMMITTED 事务中消费。
-- 服务器开关为`mxzg.main-chapter.idle-claim-enabled`，可由`MXZG_MAIN_CHAPTER_IDLE_CLAIM_ENABLED`配置；通用配置默认false，local默认true，可显式关闭。2026-11-17已按授权更新本仓本机服务，生产配置未自动开放。
+- 服务器开关 `mxzg.main-chapter.idle-claim-enabled` 默认开启，可设置 `MXZG_MAIN_CHAPTER_IDLE_CLAIM_ENABLED=false` 关闭。
 - 新请求关闭时返回IDLE_CLOSED；命中历史成功回执及status查询先于开关、当前权益、时长和版本判断。锁等待失败返回IDLE_BUSY，不能伪装NOT_FOUND。
 - `AuditV1`固定请求/归属、累计前后、完整计算Input/分窗/加成/理论量及真实结果，并保存SHA-256摘要和关键列交叉校验。未知格式或损坏拒绝，不重新计算。返回回执全部数值在提交前校验JS安全整数。
 - 宝箱点击交给 `IdleClaimBinding.begin`。满冒险点时打开通用确认框，确认后由 `MainChapterController.claimIdle` 发送命令、接收回包、通知原页面播放及交通用奖励。
 
-本机开服资料与三活动控制曾实际缺失，不能只打开按钮。负责人已确认local-1、local-2优先沿用原值，缺失时使用上海时间2026-11-17零点，044明确未发布。只读核对两服原值均空后，配置保存在忽略提交的`backend/.local/idle-activity.yml`，由原维护服务初始化和周期维护；`dev.ps1 run`自动载入既有文件，不替其他区服猜日期。维护方法和上线前资料边界见[活动控制](idle-activity-maintenance.md)。
+领取需要持久开服资料与三项活动控制。非生产服务可在启动时补齐缺失项，外部显式配置优先。日常 `dev.ps1 run` 自动载入现有 `backend/.local/idle-activity.yml`。生产区服需要由维护者提供可信数据。[活动控制](idle-activity-maintenance.md)
 
 ## 旧规则如何进入新事务
 

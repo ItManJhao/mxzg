@@ -5,7 +5,7 @@ import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
 import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { chapterIdleIncomeIds, type ChapterBackgroundPlan } from "../data/BattleUtilityData";
 import type { IIdleChestAnimation } from "../data/BattleViewData";
-import { _decorator, AudioClip, AudioSource, Button, Label, Node, Sprite, SpriteFrame, Tween, UIOpacity, UITransform, sp, tween } from "cc";
+import { _decorator, AudioClip, AudioSource, Button, Label, Node, Sprite, SpriteFrame, Tween, UIOpacity, UITransform, Vec3, sp, tween } from "cc";
 import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
@@ -112,6 +112,8 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
     @property(Node) dailyTaskDotAnchor: Node | null = null;
     /** 静态宝箱挂点；本页只挂载一次骨骼，跨档仅切动作。 */
     @property(Node) idleChestHost: Node | null = null;
+    /** 热区跟随宝箱，不使用骨骼中飞散粒子的画布。 */
+    @property(Button) idleChestHitButton: Button | null = null;
     /** 超过十分钟显示的旧计时气泡，位置和图片保存在Prefab。 */
     @property(Node) idleBubble: Node | null = null;
     /** 气泡内时长，与底栏使用同一服务器快照。 */
@@ -195,7 +197,6 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
         this.onClick(this.challengeButton, () => { void this.prepareChallenge(); });
         this.onClick(this.quickBattleButton, () => this.openQuickBattle());
         this.onClick(this.powerButton, () => GlobalUI.instance.toast(GlobalI18n.instance.t("battle.powerUnavailable")));
-        this.onClick(this.idleClaimButton, () => this.collectIdleRewards());
         if (!this.rewardInfoButton || !this.clearRewardButton) {
             throw new Error("主线产物说明或通关奖励入口绑定缺失");
         }
@@ -218,9 +219,12 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
             const binding = RedDotBinding.atAnchor(this.clearRewardDotAnchor, GameRedDotKey.CHAPTER_CLEAR);
             this.ownListener(() => binding.dispose());
         }
-        if (!this.idleChestHost || !this.idleBubble || !this.idleBubbleLabel) {
+        if (!this.idleChestHost || !this.idleChestHitButton || !this.idleBubble || !this.idleBubbleLabel) {
             throw new Error("挂机宝箱静态绑定缺失");
         }
+        this.bindIdleClaimClick(this.idleChestHitButton, this.idleChestHost);
+        this.bindIdleClaimClick(this.idleBubble, this.idleBubble);
+        this.bindIdleClaimClick(this.idleClaimButton, this.idleClaimButton.node);
         this.idleChest?.dispose();
         this.idleChest = new MainChapterIdleChest(() => {
             if (this.closed || !this.idleChestHost?.isValid) {
@@ -266,11 +270,28 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
         }
     }
 
-    /** 宝箱点击交给确认流程，战斗或已有收取演出时忽略重复点击。 */
-    private collectIdleRewards(): void {
+    /** 各入口使用公共点击音，收取回执仍只驱动正式宝箱演出。 */
+    private bindIdleClaimClick(target: Button | Node, feedback: Node): void {
+        const scale = new Vec3(feedback.scale.x, feedback.scale.y, feedback.scale.z);
+        const pressed = new Vec3(scale.x * 0.92, scale.y * 0.92, scale.z);
+        this.onClick(target, () => this.collectIdleRewards(() => {
+            Tween.stopAllByTarget(feedback);
+            tween(feedback).to(0.06, { scale: pressed }).to(0.16, { scale }, { easing: "backOut" }).start();
+        }));
+        this.ownListener(() => {
+            Tween.stopAllByTarget(feedback);
+            if (feedback.isValid) {
+                feedback.setScale(scale);
+            }
+        });
+    }
+
+    /** 按压立即反馈，领取门槛与等待提示继续由同一个领取入口处理。 */
+    private collectIdleRewards(press?: () => void): void {
         if (this.closed || this.playing || this.idleChest?.collecting) {
             return;
         }
+        press?.();
         const session = MainChapterSession.current;
         if (!session) {
             GlobalUI.instance.toast(GlobalI18n.instance.t("battle.idleClaimPreparing"));
@@ -584,7 +605,6 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
         this.idleBubbleLabel.string = time;
         this.idleProgress.node.active = true;
         this.idleProgress.fillRange = IdleChestUtils.percentage(receipt.seconds, receipt.maxSeconds) / 100;
-        this.playChestClick();
         return true;
     }
 

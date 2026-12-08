@@ -46,6 +46,32 @@ function push(values: Partial<FundState["month"]> = {}): void {
     GlobalEvent.instance.emit(FundEvent.Changed, undefined);
 }
 
+function verifyOfferBadgeClearance(): void {
+    type PrefabObject = {
+        _name: string;
+        __type__: string;
+        _lpos: { y: number };
+        _components: { __id__: number }[];
+        _contentSize: { height: number };
+        _anchorPoint: { y: number };
+    };
+    const prefab: PrefabObject[] = JSON.parse(
+        readFileSync("client/assets/bundles/module/commerce/prefabs/MonthFundView.prefab", "utf8"),
+    );
+    const node = (name: string) => prefab.find(entry => entry.__type__ === "cc.Node" && entry._name === name)!;
+    const transform = (entry: PrefabObject) => entry._components.map(ref => prefab[ref.__id__])
+        .find(component => component.__type__ === "cc.UITransform")!;
+    const countdown = node("ServerCountdown");
+    const badge = node("ValueBadge");
+    const countdownTransform = transform(countdown);
+    const badgeTransform = transform(badge);
+    const countdownBottom = countdown._lpos.y - countdownTransform._contentSize.height * countdownTransform._anchorPoint.y;
+    const badgeTop = node("FundActionButton")._lpos.y + badge._lpos.y
+        + badgeTransform._contentSize.height * (1 - badgeTransform._anchorPoint.y);
+    const gap = countdownBottom - badgeTop;
+    assert(gap >= 6 && gap <= 8, `月度基金倒计时与超值标之间的间距应为 6–8，实际为 ${gap}`);
+}
+
 function verifyPreview(): void {
     const preview = new Node("MonthFundPreviewView").addComponent(MonthFundPreviewView);
     const content = new Node("content");
@@ -190,6 +216,7 @@ async function verify(): Promise<void> {
         buttonNode.emit(Button.EventType.CLICK);
         assert.equal(orders.length, 1);
         assert.equal(totals.length, 0);
+        verifyOfferBadgeClearance();
         verifyPreview();
     } finally {
         view.runDispose();

@@ -20,7 +20,7 @@
 3. 打开 [client](../client/) 和 [MainScene.scene](../client/assets/scenes/MainScene.scene)。需要画面复验时通知负责人刷新资源并点「预览」，从实际玩家入口验证。
 4. 结束时用 [stop-remake-backend.bat](../scripts/stop-remake-backend.bat) 停止该项目的日常后端。个人服有单独的启停脚本。
 
-本机挂机依赖 `backend/.local/idle-activity.yml` 中的开服资料与活动控制。该配置只属于对应本机区服。排查领取时先核对实际目标库和服务配置，再查[活动维护](idle-activity-maintenance.md)与[挂机领取规则](main-chapter-idle-settlement.md)。
+本机挂机优先使用 `backend/.local/idle-activity.yml` 中的开服资料与活动控制。启动时没有外部覆盖时，可自动补齐当前实例的缺失区服数据。排查领取时先核对实际目标库和服务配置，再查[活动维护](idle-activity-maintenance.md)与[挂机领取规则](main-chapter-idle-settlement.md)。
 
 ## 隔离角色验证
 

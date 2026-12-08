@@ -9,9 +9,10 @@ from threading import Thread
 import unittest
 from urllib.error import HTTPError
 from urllib.request import urlopen
+from zipfile import ZipFile
 
 from serve_remake_h5 import PreviewServer, handler_for, read_build
-from check_h5_artifact import validate_build, validate_bundle
+from check_h5_artifact import SKILL_SNAPSHOT, validate_build, validate_bundle
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -47,6 +48,8 @@ class StaticPreviewTest(unittest.TestCase):
             bundle = self.directory / ("remote" if name == "home" else "assets") / name
             bundle.mkdir(parents=True)
             (bundle / "config.json").write_text(json.dumps({"uuids": ["root"], "packs": {}}))
+        with ZipFile(SKILL_SNAPSHOT) as snapshot:
+            snapshot.extractall(self.directory / "skill-audit")
         (self.parent / "private.txt").write_text("outside the build")
         self.server = PreviewServer(("127.0.0.1", 0), handler_for(self.directory))
         self.worker = Thread(target=self.server.serve_forever, kwargs={"poll_interval": .05}, daemon=True)
@@ -69,6 +72,28 @@ class StaticPreviewTest(unittest.TestCase):
         settings_file.write_text(json.dumps(settings))
         with self.assertRaisesRegex(ValueError, "preload main and bootstrap"):
             validate_build(self.directory)
+
+    def test_skill_catalogue_requires_every_exact_replay(self):
+        skill_audit = self.directory / "skill-audit"
+        replay = skill_audit / "chapter-1-1-1-replay.pb"
+        bytes_original = replay.read_bytes()
+        replay.write_bytes(bytes_original[:-1])
+        with self.assertRaisesRegex(ValueError, "replay SHA-256 mismatch: chapter-1-1-1-replay.pb"):
+            validate_build(self.directory)
+        replay.unlink()
+        with self.assertRaisesRegex(ValueError, "replay is missing or linked: chapter-1-1-1-replay.pb"):
+            validate_build(self.directory)
+        replay.write_bytes(bytes_original)
+        (skill_audit / "skill-audit.json").write_text('{"schemaVersion":1,"replays":[]}')
+        with self.assertRaisesRegex(ValueError, "manifest does not match"):
+            validate_build(self.directory)
+
+    def test_skill_catalogue_and_pb_are_served_at_same_origin(self):
+        with urlopen(self.base + "/skill-audit/skill-audit.json") as response:
+            manifest = json.load(response)
+        entry = next(row for row in manifest["replays"] if row["fixture"] == "chapter-1-1-1-replay.pb")
+        with urlopen(self.base + "/skill-audit/" + entry["fixture"]) as response:
+            self.assertEqual(response.read(), (self.directory / "skill-audit" / entry["fixture"]).read_bytes())
 
     def stop(self):
         self.server.shutdown()

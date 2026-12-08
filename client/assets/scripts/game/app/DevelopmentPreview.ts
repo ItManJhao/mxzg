@@ -1,5 +1,5 @@
 /**
- * 开发验收入口：管理登录后的 GM 菜单和只读试战，Creator 另外提供生命周期、单图引用诊断及本机技能样本。
+ * 开发验收入口：管理登录后的 GM 菜单、技能目录和只读试战。Creator 另提供生命周期和单图引用诊断。
  * 角色切换与应用销毁时统一回收开发浮窗和战报演示。
  */
 import { GlobalI18n } from "../../kernel/config/GlobalI18n";
@@ -36,6 +36,13 @@ import {TrackedTimers} from "../../kernel/framework/TrackedTimers";
 
 /** 本机只读二进制战报资源服务，不是游戏业务接口，不携带登录凭证。 */
 const REPLAY_RESOURCE_ROOT = "http://127.0.0.1:19091/";
+const PACKAGED_SKILL_REPLAYS = "./skill-audit/";
+
+/** 静态目录记录构建预检通过的真实出手，PB 在选择演示后按需读取。 */
+interface SkillReplayCatalog {
+    schemaVersion: number;
+    replays: Array<{ fixture: string; skills: Array<Omit<SkillAuditEvidenceData, "fixture">> }>;
+}
 
 export class DevelopmentPreview {
     /** 开发按键监听；F8 打印总量，URL 指定图片时另查该图的持有情况，销毁时解除。 */
@@ -72,7 +79,7 @@ export class DevelopmentPreview {
     private showReward: ((notice: RewardNotice) => void) | null = null;
     /** 当前战报窗口加载序号，关闭或切换时阻止迟到加载重新出现。 */
     private replayEpoch = 0;
-    /** 本机演示资源的在途读取；完成即移除，换身份或销毁时统一中止。 */
+    /** 演示资源的在途读取；完成即移除，换身份或销毁时统一中止。 */
     private readonly replayRequests = new Set<AbortController>();
     /** 本实例拥有的开发页面注册解除函数。 */
     private readonly unregister: Array<() => void> = [];
@@ -96,12 +103,12 @@ export class DevelopmentPreview {
         this.showReward = show;
     }
 
-    /** 为正常登录装配开发菜单，Creator 预览额外拥有 F9 和本机技能样本。 */
+    /** 为正常登录装配 F9、个人资料入口和全部 GM 子窗。 */
     public configureGm(
         service: Pick<AccountController, "currentRole">,
         operations: Pick<AccountOperations, "request" | "deliver">,
         inHome: () => boolean,
-        account?: AccountModel,
+        account: AccountModel,
     ): void {
         if (!this.gm) {
             this.gm = new GmPreviewMenu(
@@ -109,9 +116,9 @@ export class DevelopmentPreview {
                 operations,
                 inHome,
                 (result, stillOpen) => this.openLineupBattle(result, stillOpen),
-                PREVIEW ? () => this.openSkillAudit() : undefined,
-                PREVIEW,
-                PREVIEW ? account : undefined,
+                () => this.openSkillAudit(),
+                true,
+                account,
             );
         }
     }
@@ -130,6 +137,9 @@ export class DevelopmentPreview {
 
     /** 独立预览先安装同版配置，再注册只读展示；true表示正常会话装配必须停止。 */
     public async start(): Promise<boolean> {
+        if (this.pageHost) {
+            this.unregister.push(GlobalUI.instance.setResidentHost("skill-audit-host", () => this.pageHost));
+        }
         if (!PREVIEW) {
             return false;
         }
@@ -150,15 +160,12 @@ export class DevelopmentPreview {
             }
             this.unregister.push(GlobalUI.instance.setResidentHost("remake-modal", () => this.pageHost));
         }
-        if (this.pageHost) {
-            this.unregister.push(GlobalUI.instance.setResidentHost("skill-audit-host", () => this.pageHost));
-            if (query?.get("skillAudit") === "1") {
-                if (this.startupHost) {
-                    this.startupHost.active = false;
-                }
-                await this.openSkillAudit();
-                return true;
+        if (this.pageHost && query?.get("skillAudit") === "1") {
+            if (this.startupHost) {
+                this.startupHost.active = false;
             }
+            await this.openSkillAudit();
+            return true;
         }
 
         if (query?.get("battleReplay") === "1") {
@@ -226,9 +233,13 @@ export class DevelopmentPreview {
         return false;
     }
 
-    /** 打开配置目录，由Creator自动宿主扫描真实战报；不再维护技能/等级演示白名单。 */
+    /** 打开技能配置目录。Creator 读取实时战报，独立 H5 读取随包发布的只读目录。 */
     public async openSkillAudit(): Promise<void> {
-        if (!PREVIEW || !this.pageHost) return;
+        if (!this.pageHost) {
+            return;
+        }
+        const packaged = !PREVIEW;
+        const root = packaged ? PACKAGED_SKILL_REPLAYS : REPLAY_RESOURCE_ROOT;
         const epoch = this.replayEpoch;
         const replays = new Map<string, Uint8Array>();
         const requests = new Set<AbortController>();
@@ -237,7 +248,7 @@ export class DevelopmentPreview {
         let ownedCleanup: (() => void) | null = null;
         const current = () => active && epoch === this.replayEpoch && this.valid();
         await GlobalUI.instance.open(SkillAuditView, {
-            load: () => this.loadSkillReplays(current, replays, requests),
+            load: () => this.loadSkillReplays(root, packaged, current, replays, requests),
             cancel: () => {
                 active = false;
                 replaySerial++;
@@ -256,21 +267,36 @@ export class DevelopmentPreview {
             },
             play: async (skill: SkillAuditEntry, returned: () => void) => {
                 const fixture = skill.fixture || "";
-                if (!/^http:\/\/(localhost|127\.0\.0\.1):7456\//.test(location.href)
-                    || !/^[a-z0-9-]+\.pb$/.test(fixture)) {
-                    throw new Error("技能演示仅允许本机Creator预览");
+                if (!/^[a-z0-9][a-z0-9-]*\.pb$/.test(fixture)) {
+                    throw new Error("技能演示战报文件名无效");
                 }
-                const bytes = replays.get(fixture);
+                if (!current()) {
+                    throw new OpenCancelled();
+                }
+                let bytes = replays.get(fixture);
+                if (!bytes && packaged) {
+                    const loaded = await this.fetchReplayResource(root, fixture, requests);
+                    if (!current()) {
+                        throw new OpenCancelled();
+                    }
+                    if (!SkillAuditUtils.inspectReplay(fixture, loaded).some(entry =>
+                        entry.skillId === skill.id && entry.level === skill.level)) {
+                        throw new Error("演示战报中没有对应技能出手");
+                    }
+                    replays.set(fixture, loaded);
+                    bytes = loaded;
+                }
                 if (!bytes) {
                     throw new Error("本次检测没有对应战报，请重新打开技能目录");
                 }
+                const replayBytes = bytes;
                 const show = async () => {
                     if (!current() || !this.pageHost?.isValid) {
                         throw new OpenCancelled();
                     }
                     const serial = ++replaySerial;
                     this.replayCleanup?.();
-                    const cleanup = await BattleReplayPreview.open(this.pageHost, bytes, false, () => {
+                    const cleanup = await BattleReplayPreview.open(this.pageHost, replayBytes, false, () => {
                         if (current() && serial === replaySerial) {
                             returned();
                         }
@@ -307,28 +333,32 @@ export class DevelopmentPreview {
         });
     }
 
-    /** 每次打开重新扫描本机PB，逐份沿当前战报与动作解析预检；有问题的整场不进入可播放目录。 */
-    private async loadSkillReplays(current: () => boolean, replays: Map<string, Uint8Array>,
+    /** 独立 H5 直接读取构建预检目录；Creator 每次重新扫描本机战报并预检动作。 */
+    private async loadSkillReplays(root: string, packaged: boolean, current: () => boolean, replays: Map<string, Uint8Array>,
         requests: Set<AbortController>): Promise<readonly SkillAuditEvidenceData[]> {
         if (!current()) {
             throw new OpenCancelled();
         }
-        if (!/^http:\/\/(localhost|127\.0\.0\.1):7456\//.test(location.href)) {
-            throw new Error("技能演示目录仅允许本机Creator预览");
+        const response = await this.fetchReplayResource(root, "skill-audit.json", requests);
+        if (!current()) {
+            throw new OpenCancelled();
         }
-        const response = await this.fetchReplayResource("skill-audit.json", requests);
-        const index = JSON.parse(new TextDecoder().decode(response)) as {
-            schemaVersion?: unknown; replays?: Array<{ fixture?: unknown }>;
-        };
+        const index = JSON.parse(new TextDecoder().decode(response)) as SkillReplayCatalog;
         if (!index || index.schemaVersion !== 1 || !Array.isArray(index.replays) || index.replays.length > 2048) {
-            throw new Error("本机技能演示目录格式无效，请重载项目扩展");
+            throw new Error("技能演示目录格式无效");
         }
         const files = index.replays.map(entry => entry?.fixture);
-        if (!files.every((file): file is string => typeof file === "string" && /^[a-z0-9-]+\.pb$/.test(file))
+        if (!files.every(file => typeof file === "string" && /^[a-z0-9][a-z0-9-]*\.pb$/.test(file))
             || new Set(files).size !== files.length) {
-            throw new Error("本机技能演示目录含非法或重复文件名");
+            throw new Error("技能演示目录含非法或重复文件名");
         }
         const evidence: SkillAuditEvidenceData[] = [];
+        if (packaged) {
+            for (const { fixture, skills } of index.replays) {
+                evidence.push(...skills.map(skill => ({ ...skill, fixture })));
+            }
+            return evidence;
+        }
         replays.clear();
         // 每批只读八份，避免积累目录后同时下载大量二进制；不保存第二份配置或玩法状态。
         for (let offset = 0; offset < files.length; offset += 8) {
@@ -337,7 +367,7 @@ export class DevelopmentPreview {
             }
             await Promise.all(files.slice(offset, offset + 8).map(async fixture => {
                 try {
-                    const bytes = await this.fetchReplayResource(fixture, requests);
+                    const bytes = await this.fetchReplayResource(root, fixture, requests);
                     const found = SkillAuditUtils.inspectReplay(fixture, bytes);
                     if (!current()) {
                         throw new OpenCancelled();
@@ -357,17 +387,17 @@ export class DevelopmentPreview {
         if (!current()) {
             throw new OpenCancelled();
         }
-        return Object.freeze(evidence.sort((a, b) => a.fixture.localeCompare(b.fixture)));
+        return evidence.sort((a, b) => a.fixture.localeCompare(b.fixture));
     }
 
-    /** 本机开发资源读取不携带凭证、不跟随重定向；中止和超时均释放在途记录。 */
-    private async fetchReplayResource(file: string, requests: Set<AbortController>): Promise<Uint8Array> {
+    /** 开发资源读取不携带凭证、不跟随重定向；中止和超时均释放在途记录。 */
+    private async fetchReplayResource(root: string, file: string, requests: Set<AbortController>): Promise<Uint8Array> {
         const controller = new AbortController();
         this.replayRequests.add(controller);
         requests.add(controller);
         const timeout = setTimeout(() => controller.abort(), 8000);
         try {
-            const response = await fetch(REPLAY_RESOURCE_ROOT + file, {
+            const response = await fetch(root + file, {
                 credentials: "omit", redirect: "error", cache: "no-store", signal: controller.signal,
             });
             if (!response.ok) {
@@ -382,7 +412,7 @@ export class DevelopmentPreview {
             if (!this.valid()) {
                 throw new OpenCancelled();
             }
-            throw new Error("本机技能演示资源未就绪，请重载“UI资源构建检查”扩展后重试（"
+            throw new Error("技能演示资源未就绪（"
                 + file + "：" + (error instanceof Error ? error.message : String(error)) + "）");
         } finally {
             clearTimeout(timeout);

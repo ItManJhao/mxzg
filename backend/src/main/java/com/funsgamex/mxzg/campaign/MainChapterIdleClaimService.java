@@ -1,7 +1,7 @@
 /**
  * 新主线挂机领取事务：锁角色后先恢复成功回执，再冻结时间/输入、计算、真实发奖并消费累计状态。
  * 起点、保底计数、操作版本、资产版本与版本化审计回执同库原子提交，重复/并发请求不重新抽样。
- * 由WS＋Protobuf调用；默认关闭新领取，status与历史成功重放仍可查询，不在读取时补建免费计时。
+ * 由 WS＋Protobuf 调用；开关控制新领取，关闭后仍可查询状态或重放成功回执。
  */
 package com.funsgamex.mxzg.campaign;
 
@@ -167,7 +167,7 @@ public class MainChapterIdleClaimService {
             RewardFeedbackService feedback, ObjectMapper json,
             @Qualifier("mainChapterIdleClaimClock") Clock clock,
             @Qualifier("mainChapterIdleClaimRandom") RandomGenerator random,
-            @Value("${mxzg.main-chapter.idle-claim-enabled:false}") boolean enabled) {
+            @Value("${mxzg.main-chapter.idle-claim-enabled:true}") boolean enabled) {
         this.sessions = sessions;
         this.roles = roles;
         this.jdbc = jdbc;

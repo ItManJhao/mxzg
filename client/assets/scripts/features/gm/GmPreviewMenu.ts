@@ -1,5 +1,5 @@
 /**
- * 登录后的开发 GM 菜单，供个人资料手势和 Creator 预览热键共用。
+ * 登录后的开发 GM 菜单，供个人资料手势和 F9 热键共用。
  * 账号服务交付认证后的网络结果。关窗保留同一发放的重试记录，退出时清理。
  */
 import { GlobalI18n } from "../../kernel/config/GlobalI18n";
@@ -37,9 +37,9 @@ export class GmPreviewMenu {
      * @param operations 提供已认证的 GM 和试战请求，交付当前操作的结果。
      * @param inHome 判断启动是否完成且主城可用。
      * @param showBattle 播放只读战报，原试战窗口关闭时结束尚在准备的演示。
-     * @param showSkills 本机可加载 Creator 技能样本时打开现有目录，否则不提供该入口。
+     * @param showSkills 由应用提供只读技能目录。
      * @param useShortcut true 时登记 F9，手机等其他宿主只通过资料页调用。
-     * @param showcaseAccount Creator 组件预览只读的角色模型。
+     * @param showcaseAccount 组件样例使用的只读角色模型。
      */
     public constructor(
         private readonly service: Pick<AccountController, "currentRole">,
