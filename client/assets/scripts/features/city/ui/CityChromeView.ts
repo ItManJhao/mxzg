@@ -18,6 +18,7 @@ import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayout
 import { GameRedDotKey } from "../../common/utils/GameRedDotKey";
 import { CityTabUtils } from "../utils/CityTabUtils";
 import { CityChatDrag } from "./CityChatDrag";
+import { CityChromeShell } from "./CityChromeShell";
 import { CityUtilityFold } from "./CityUtilityFold";
 
 const { ccclass, property } = _decorator;
@@ -122,6 +123,9 @@ export class CityChromeView extends BaseView<CityChromeOpenArgs> {
     /** 复用主城福利图标，进入月卡窗口。 */
     @property(Node)
     monthCardButton: Node | null = null;
+    /** 由可领取的实时特权状态驱动独立红点。 */
+    @property(Node)
+    privilegeButton: Node | null = null;
     /** 角色满足开放条件时显示的主城世界首领入口。 */
     @property(Node)
     worldBossButton: Node | null = null;
@@ -295,6 +299,23 @@ export class CityChromeView extends BaseView<CityChromeOpenArgs> {
         }
     }
 
+    /** 活动壳拥有自己的顶部；原头像栏和聊天浮标随壳开关。 */
+    public setBottomNavigationOnly(only: boolean): void {
+        const topBar = this.node.getComponent(CityChromeShell)?.topBar;
+        if (topBar) {
+            topBar.active = !only;
+        }
+        if (this.btnChat) {
+            this.btnChat.active = !only;
+        }
+    }
+
+    /** 底栏从视口底边向上铺开，返回其实际高度，供功能页对齐下沿。 */
+    public get bottomNavigationHeight(): number {
+        const bar = this.node.getComponent(CityChromeShell)?.bottomBar;
+        return bar ? bar.getComponent(UITransform)!.height * bar.worldScale.y : 0;
+    }
+
     /** 首充回包就绪后显示入口，领完或会话重置时隐藏。 */
     public setFirstRechargeVisible(visible: boolean): void {
         if (this.firstRechargeButton) {
@@ -383,6 +404,10 @@ export class CityChromeView extends BaseView<CityChromeOpenArgs> {
         if (actions.openMonthCard) {
             this.bindRewardShortcut(this.requireNode(this.monthCardButton, "ActivityWelfare"),
                 GameRedDotKey.MONTH_CARD, actions.openMonthCard);
+        }
+        if (actions.openPrivilegeShop) {
+            this.bindRewardShortcut(this.requireNode(this.privilegeButton, "ActivityPrivilege"),
+                GameRedDotKey.PRIVILEGE_SHOP, actions.openPrivilegeShop);
         }
         if (actions.openWorldBoss) {
             const button = this.requireNode(this.worldBossButton, "ActivityWorldBoss");

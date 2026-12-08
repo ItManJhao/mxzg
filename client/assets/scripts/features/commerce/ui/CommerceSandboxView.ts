@@ -6,17 +6,19 @@ import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { CommerceController } from "../CommerceController";
 import { CommerceModel } from "../CommerceModel";
+import type { CommerceOrderData } from "../data/CommerceData";
 import type { CommerceSandboxArgs } from "../data/CommerceViewArgs";
 import { CommerceDisplayUtils } from "../utils/CommerceDisplayUtils";
 import { CommerceEvent } from "../utils/CommerceEvent";
+import { PrivilegeShopDisplayUtils } from "../utils/PrivilegeShopDisplayUtils";
 
 const { ccclass, property } = _decorator;
 
 @UIRegistry.view({
     id: "commerce-sandbox",
     prefab: "bundles/module/commerce/prefabs/CommerceSandboxView",
-    layer: UILayer.Popup,
-    hostId: "remake-modal",
+    layer: UILayer.Dialog,
+    hostId: "remake-feature",
     cache: false,
     allowMultiple: false,
     modal: { mask: true, closeOnOutside: false },
@@ -36,17 +38,19 @@ export class CommerceSandboxView extends BaseView<CommerceSandboxArgs> {
     public onOpen(): void {
         const controller = CommerceController.instance;
         this.bindPanelScale(this.panel, 0.94, 0.9);
-        this.onClick(this.closeButton, this.close);
+        const order = this.args!.order;
+        const privilege = CommerceSandboxView.isPrivilegeOrder(order);
+        this.onClick(this.closeButton, () => {
+            if (privilege) {
+                controller.confirm("CANCELLED");
+            } else {
+                controller.dismissSandbox();
+            }
+        });
         this.onClick(this.successButton, () => controller.confirm("SUCCESS"));
         this.onClick(this.failureButton, () => controller.confirm("FAILED"));
         this.onClick(this.cancelButton, () => controller.confirm("CANCELLED"));
         this.onEvent(CommerceEvent.Updated, this.refreshOrder);
-        const order = this.args!.order;
-        this.onViewClose(() => {
-            if (CommerceModel.instance.snapshot.sandboxOrder === order) {
-                controller.dismissSandbox();
-            }
-        });
         this.ownListener(GlobalI18n.instance.subscribe(() => this.render()));
         this.render();
         this.refreshOrder();
@@ -59,17 +63,26 @@ export class CommerceSandboxView extends BaseView<CommerceSandboxArgs> {
             this.close();
             return;
         }
-        const ready = CommerceController.instance.canUseQuote;
+        const ready = CommerceController.instance.canConfirmSandbox;
+        this.closeButton.interactable = !CommerceSandboxView.isPrivilegeOrder(sandboxOrder) || ready;
         this.successButton.interactable = ready;
         this.failureButton.interactable = ready;
         this.cancelButton.interactable = ready;
+    }
+
+    /** 特权现金单的结果由沙盒权威确认，强制关闭窗口时保留同一订单凭证。 */
+    public static isPrivilegeOrder(order: CommerceOrderData): boolean {
+        return PrivilegeShopDisplayUtils.cashGiftId(order.productId) !== undefined;
     }
 
     private render(): void {
         const i18n = GlobalI18n.instance;
         const order = this.args!.order;
         const price = CommerceDisplayUtils.formatPrice(order.currency, order.priceMinor, i18n.locale);
-        this.diamondsText.string = i18n.t("commerce.diamonds", order.baseDiamonds);
+        const giftId = PrivilegeShopDisplayUtils.cashGiftId(order.productId);
+        this.diamondsText.string = giftId
+            ? i18n.t("commerce.privilege.gift." + giftId + ".name")
+            : i18n.t("commerce.diamonds", order.baseDiamonds);
         this.priceText.string = i18n.t("commerce.sandboxPrice", price);
         this.orderText.string = i18n.t("commerce.sandboxOrder", order.orderId.slice(0, 8));
     }

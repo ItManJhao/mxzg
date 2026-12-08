@@ -18,6 +18,8 @@ import type {
     CommerceSyncData,
 } from "./data/CommerceData";
 import { CommerceEvent } from "./utils/CommerceEvent";
+import { PrivilegeShopDisplayUtils } from "./utils/PrivilegeShopDisplayUtils";
+import { PrivilegeShopEvent } from "./utils/PrivilegeShopEvent";
 
 type CommerceCommand =
     | { name: typeof Protocol.COMMERCE_CATALOG; body: object }
@@ -45,12 +47,33 @@ export class CommerceController extends BaseController {
         return this.quoteReady && !this.request.busy;
     }
 
+    /** 已冻结的现金特权沿用原凭证；普通充值仍等待目录刷新。 */
+    public get canConfirmSandbox(): boolean {
+        const { sandboxOrder } = CommerceModel.instance.snapshot;
+        return this.isInitialized && !!this.operations && !this.request.busy && !!this.sandboxToken && !!sandboxOrder
+            && (this.quoteReady || !!PrivilegeShopDisplayUtils.cashGiftId(sandboxOrder.productId));
+    }
+
+    /** 指定商品处于下单、沙盒确认或付款后的同一笔结算中。 */
+    public isOrderPending(productId: string): boolean {
+        const command = this.request.pending;
+        return CommerceModel.instance.snapshot.sandboxOrder?.productId === productId
+            || (command?.name === Protocol.COMMERCE_ORDER_CREATE && command.body.productId === productId);
+    }
+
     /** 商城打开读取当前报价，有遗留待发货订单时同时触发一次续办。 */
     public refreshCatalog(): void {
         this.quoteReady = false;
         this.catalogRequested = true;
         this.syncRequested ||= CommerceModel.instance.snapshot.hasPaidOrder;
         this.drain();
+    }
+
+    /** 再次展示现金商品时补拉失效报价，共用已发出或排队的目录请求。 */
+    public ensureQuote(): void {
+        if (!this.quoteReady && !this.catalogRequested && this.request.pending?.name !== Protocol.COMMERCE_CATALOG) {
+            this.refreshCatalog();
+        }
     }
 
     /** 应用在登录或重连资产就绪后调用；以首次快照区分历史与本次会话新到账。 */
@@ -65,9 +88,14 @@ export class CommerceController extends BaseController {
     }
 
     /** 生成单个下单幂等键；无线上支付能力时不创建无效订单。 */
-    public create(productId: string): boolean {
+    public create(productId: string, expectedCatalogVersion?: string): boolean {
         const { catalog, sandboxOrder } = CommerceModel.instance.snapshot;
         if (!catalog || sandboxOrder || !this.canUseQuote) {
+            return false;
+        }
+        if (expectedCatalogVersion !== undefined && catalog.catalogVersion !== expectedCatalogVersion) {
+            this.refreshCatalog();
+            this.toast("requestFailed");
             return false;
         }
         if (!catalog.sandboxEnabled) {
@@ -82,13 +110,13 @@ export class CommerceController extends BaseController {
 
     /** 原订单与原凭证被队列保留到明确结果，重连只重放同一个意图。 */
     public confirm(outcome: CommerceSandboxOutcome): boolean {
-        const { sandboxOrder } = CommerceModel.instance.snapshot;
-        if (!sandboxOrder || !this.sandboxToken || !this.canUseQuote) {
+        if (!this.canConfirmSandbox) {
             return false;
         }
+        const { sandboxOrder } = CommerceModel.instance.snapshot;
         return this.start({
             name: Protocol.COMMERCE_SANDBOX_CONFIRM,
-            body: { orderId: sandboxOrder.orderId, sandboxToken: this.sandboxToken, outcome },
+            body: { orderId: sandboxOrder!.orderId, sandboxToken: this.sandboxToken!, outcome },
         });
     }
 
@@ -179,10 +207,11 @@ export class CommerceController extends BaseController {
         this.closeSandboxOrder();
         if (confirmed.receipt) {
             this.acceptReceipt(confirmed.receipt, true);
-        } else if (confirmed.order.status === "FAILED") {
-            this.toast("failed");
-        } else if (confirmed.order.status === "CANCELLED") {
-            this.toast("cancelled");
+        } else if (confirmed.order.status === "FAILED" || confirmed.order.status === "CANCELLED") {
+            this.toast(confirmed.order.status === "FAILED" ? "failed" : "cancelled");
+            if (PrivilegeShopDisplayUtils.cashGiftId(confirmed.order.productId)) {
+                this.emit(PrivilegeShopEvent.CashChanged, undefined);
+            }
         } else if (confirmed.order.status === "PAID") {
             this.syncRequested = true;
         }
@@ -207,6 +236,11 @@ export class CommerceController extends BaseController {
     private acceptReceipt(receipt: CommerceReceipt, notify: boolean): void {
         if (CommerceModel.instance.acceptReceipt(receipt) && notify) {
             this.catalogRequested = true;
+            if (receipt.category === "PRIVILEGE_GIFT") {
+                this.emit(PrivilegeShopEvent.CashChanged, undefined);
+                GlobalUI.instance.toast(GlobalI18n.instance.t("commerce.privilege.cashFulfilled"));
+                return;
+            }
             if (receipt.category && receipt.category !== "RECHARGE_DIAMOND") {
                 return;
             }

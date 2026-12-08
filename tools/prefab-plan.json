@@ -83,11 +83,15 @@
       "phases": [
         "当前已实现"
       ],
-      "reason": "超值首充、双月卡与充值商城采用原版无字美术，保留商品网格与开发沙盒确认",
+      "reason": "超值首充及全屏商业化聚合壳使用原版无字美术，覆盖充值、双月卡和特权商城",
       "names": [
         "CommerceSandboxView",
         "FirstRechargeView",
         "MonthCardView",
+        "PrivilegeShopCell",
+        "PrivilegeShopView",
+        "PromotionShell",
+        "PromotionTabCell",
         "RechargeProductCell",
         "RechargeShopView"
       ]

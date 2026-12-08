@@ -593,7 +593,7 @@
     "zh-Hans": "特权",
     "zh-Hant": "特權",
     "en": "Privileges",
-    "ja": "特典"
+    "ja": "特権"
   },
   "city.limited": {
     "zh-Hans": "限时活动",
@@ -12443,6 +12443,182 @@
     "zh-Hans": "充值商城未打开",
     "ja": "ダイヤ購入画面を開けませんでした"
   },
+  "commerce.privilege.tab": {
+    "zh-Hans": "特权",
+    "ja": "特権"
+  },
+  "commerce.privilege.title": {
+    "zh-Hans": "特权商城",
+    "ja": "特権ショップ"
+  },
+  "commerce.privilege.banner.title": {
+    "zh-Hans": "特权商城",
+    "ja": "特権ショップ"
+  },
+  "commerce.privilege.banner.note": {
+    "zh-Hans": "现金特权计入累计充值",
+    "ja": "現金特権は累計チャージに算入されます"
+  },
+  "commerce.privilege.permanent": {
+    "zh-Hans": "永久有效",
+    "ja": "永久有効"
+  },
+  "commerce.privilege.ribbon.limited": {
+    "zh-Hans": "限时特权",
+    "ja": "期間限定"
+  },
+  "commerce.privilege.ribbon.permanent": {
+    "zh-Hans": "永久特权",
+    "ja": "永久特権"
+  },
+  "commerce.privilege.ribbon.diamonds": {
+    "zh-Hans": "钻石特权",
+    "ja": "ダイヤ特権"
+  },
+  "commerce.privilege.loading": {
+    "zh-Hans": "正在读取特权…",
+    "ja": "特権を読み込み中…"
+  },
+  "commerce.privilege.unavailable": {
+    "zh-Hans": "特权商城暂未开放",
+    "ja": "特権ショップは準備中です"
+  },
+  "commerce.privilege.gift.100200.name": {
+    "zh-Hans": "快速作战特权",
+    "ja": "高速戦闘特権"
+  },
+  "commerce.privilege.gift.100200.corner": {
+    "zh-Hans": "必买",
+    "ja": "必買"
+  },
+  "commerce.privilege.gift.100200.description": {
+    "zh-Hans": "快速作战每日增至 11 次（含 3 次免费），持续 30 天",
+    "ja": "高速戦闘が毎日11回に増加（無料3回を含む）。30日間有効"
+  },
+  "commerce.privilege.gift.100210.name": {
+    "zh-Hans": "神装特权",
+    "ja": "神装備特権"
+  },
+  "commerce.privilege.gift.100210.corner": {
+    "zh-Hans": "超值",
+    "ja": "お得"
+  },
+  "commerce.privilege.gift.100210.description": {
+    "zh-Hans": "7天内每日领随机1～3★神装\n另领探宝秘钥及神装洗练石\n漏领奖励通过邮件补发。",
+    "ja": "7日間毎日、★1～3神装備を抽選\n宝探しの鍵・神装備洗練石付き\n未受取分はメールで補填。"
+  },
+  "commerce.privilege.gift.100610.name": {
+    "zh-Hans": "挂机经验特权",
+    "ja": "放置経験値特権"
+  },
+  "commerce.privilege.gift.100610.corner": {
+    "zh-Hans": "超值",
+    "ja": "お得"
+  },
+  "commerce.privilege.gift.100610.description": {
+    "zh-Hans": "挂机和快速作战的角色经验、英雄经验永久 +50%",
+    "ja": "放置・高速戦闘のプレイヤー経験値と英雄経験値が永久に50%増加"
+  },
+  "commerce.privilege.gift.100700.name": {
+    "zh-Hans": "高级咖啡馆特权",
+    "ja": "高級カフェ特権"
+  },
+  "commerce.privilege.gift.100700.corner": {
+    "zh-Hans": "极品",
+    "ja": "極上"
+  },
+  "commerce.privilege.gift.100700.description": {
+    "zh-Hans": "咖啡馆每日第 1 次刷新必出 4★（紫）任务，永久有效",
+    "ja": "カフェで毎日1回目の更新時に★4（紫）の依頼が必ず出現。永久有効"
+  },
+  "commerce.privilege.gift.100800.name": {
+    "zh-Hans": "豪华咖啡馆特权",
+    "ja": "豪華カフェ特権"
+  },
+  "commerce.privilege.gift.100800.corner": {
+    "zh-Hans": "极品",
+    "ja": "極上"
+  },
+  "commerce.privilege.gift.100800.description": {
+    "zh-Hans": "咖啡馆每日第 3 次刷新必出 5★（橙）任务，永久有效",
+    "ja": "カフェで毎日3回目の更新時に★5（橙）の依頼が必ず出現。永久有効"
+  },
+  "commerce.privilege.action.lock": {
+    "zh-Hans": "Lv.[1] 解锁",
+    "ja": "Lv.[1]解放"
+  },
+  "commerce.privilege.action.owned": {
+    "zh-Hans": "已拥有",
+    "ja": "購入済"
+  },
+  "commerce.privilege.action.remaining": {
+    "zh-Hans": "剩余 [1] 天",
+    "ja": "残り[1]日"
+  },
+  "commerce.privilege.action.claim": {
+    "zh-Hans": "领取",
+    "ja": "受取"
+  },
+  "commerce.privilege.action.tomorrow": {
+    "zh-Hans": "明日可领",
+    "ja": "明日受取可能"
+  },
+  "commerce.privilege.action.pending": {
+    "zh-Hans": "订单待结算",
+    "ja": "決済処理中"
+  },
+  "commerce.privilege.action.unavailable": {
+    "zh-Hans": "暂不可购买",
+    "ja": "購入不可"
+  },
+  "commerce.privilege.godProgress": {
+    "zh-Hans": "剩余 [1] 天 · 已领 [2]/[3] 天",
+    "ja": "残り[1]日・受取済み [2]/[3]日"
+  },
+  "commerce.privilege.settlement": {
+    "zh-Hans": "邮箱已满，奖励待补发",
+    "ja": "メールボックス満杯・報酬再送待ち"
+  },
+  "commerce.privilege.confirm.title": {
+    "zh-Hans": "确认购买",
+    "ja": "購入確認"
+  },
+  "commerce.privilege.confirm.message": {
+    "zh-Hans": "确定花费 [1] 钻石购买「[2]」？",
+    "ja": "ダイヤ[1]個で「[2]」を購入しますか？"
+  },
+  "commerce.privilege.confirm.openFailed": {
+    "zh-Hans": "购买确认未打开",
+    "ja": "購入確認画面を開けませんでした"
+  },
+  "commerce.privilege.cashFulfilled": {
+    "zh-Hans": "支付成功，特权已生效",
+    "ja": "お支払いが完了し、特権が有効になりました"
+  },
+  "commerce.privilege.failure.PRIVILEGE_UNAVAILABLE": {
+    "zh-Hans": "当前无法购买该特权",
+    "ja": "現在この特権は購入できません"
+  },
+  "commerce.privilege.failure.PRIVILEGE_CATALOG_STALE": {
+    "zh-Hans": "特权目录已更新，请重新确认价格",
+    "ja": "特権ショップが更新されました。価格を再確認してください"
+  },
+  "commerce.privilege.failure.PRIVILEGE_INSUFFICIENT_DIAMONDS": {
+    "zh-Hans": "钻石不足",
+    "ja": "ダイヤが足りません"
+  },
+  "commerce.privilege.failure.PRIVILEGE_ALREADY_OWNED": {
+    "zh-Hans": "已拥有该特权",
+    "ja": "この特権は購入済みです"
+  },
+  "commerce.privilege.failure.GOD_EQUIPMENT_PRIVILEGE_NOT_ACTIVE": {
+    "zh-Hans": "神装特权尚未生效或已到期",
+    "ja": "神装備特権は未有効か期限切れです"
+  },
+  "commerce.privilege.failure.GOD_EQUIPMENT_PRIVILEGE_NOT_CLAIMABLE": {
+    "zh-Hans": "今日奖励暂不可领",
+    "ja": "本日の報酬は受け取れません"
+  },
   "commerce.firstRecharge.title": {
     "zh-Hans": "超值首充",
     "ja": "初回チャージ"
@@ -12534,6 +12710,10 @@
   "commerce.monthCard.supreme": {
     "zh-Hans": "至尊月卡",
     "ja": "至尊月間パス"
+  },
+  "commerce.monthCard.subtitle": {
+    "zh-Hans": "30 天每日领海量钻石",
+    "ja": "30日間毎日大量ダイヤ獲得"
   },
   "commerce.monthCard.daily": {
     "zh-Hans": "每日 [1] 钻石",

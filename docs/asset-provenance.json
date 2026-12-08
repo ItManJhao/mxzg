@@ -21792,6 +21792,270 @@
         "无字视觉资源",
         "SHA256 e8a0c68068877bc544d755f268fbd88e3887111e9fec3e4e8640fe5244308e1d"
       ]
+    },
+    {
+      "sourceRecord": "2026-12-08 商业化聚合与特权商店无字原皮",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/promotion-bg-1.jpg",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/promotion-bg-1.jpg",
+        "PromotionLayer.ccb:92",
+        "640×1015",
+        "原尺寸、原字节；无字",
+        "SHA256 07bfdd14891cedd1865d3b6ae51535a20437a031be2428becc8bd4b6e7f8f63c"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-08 商业化聚合与特权商店无字原皮",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/promotion-bg-title.jpg",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/promotion-bg-title.jpg",
+        "PromotionLayer.ccb:187",
+        "640×266",
+        "原尺寸、原字节；无字",
+        "SHA256 9c27b1cb2d137a634825a7c2e5df1d19440a3c94d31cb7d6857ab7daed2deba3"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-08 商业化聚合与特权商店无字原皮",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/promotion-back.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/hero-magic.plist + hero-magic.pvr.ccz",
+        "hero-magic/btn-back.png（hero-magic.plist:22）；图集原帧 (508, 1156, 60, 63)；PromotionLayer.ccb:394,405 原旧返回帧含烘字，改用既有圆形箭头",
+        "60×63",
+        "原始无字返回箭头；沿用旧活动壳右上落点",
+        "SHA256 e1f61927afae39ac3b66c37fbe4cda95692e8943ec0aa75c117f4e0a1b05c547"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-08 商业化聚合与特权商店无字原皮",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/promotion-tab-normal.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/common-ui-2.plist + common-ui-2.pvr.ccz",
+        "button/btn-tab-13.png（common-ui-2.plist:1541）；图集原帧 (351, 3101, 182, 58)",
+        "182×58",
+        "无字；按旧图集保留原帧画布",
+        "SHA256 c596c5e6da635860382dfc87e15050e362e694b07ed1aab32717cee7dd36a5dd"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-08 商业化聚合与特权商店无字原皮",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/promotion-tab-selected.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/common-ui-2.plist + common-ui-2.pvr.ccz",
+        "button/btn-tab-14.png（common-ui-2.plist:1554）；图集原帧 (471, 2917, 182, 58)，已校正旋转",
+        "182×58",
+        "无字；按旧图集保留原帧画布",
+        "SHA256 7ff6e2d0e26fb58c4b9cc569f879a28b661c787a4f11e9d3e9fb923724ef05b2"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-08 商业化聚合与特权商店无字原皮",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/promotion-tab-recharge.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/common-ui-2.plist + common-ui-2.pvr.ccz",
+        "res-icon/res-2.png（common-ui-2.plist:3712）；图集原帧 (936, 4026, 36, 30)",
+        "36×30",
+        "无字；按旧图集保留原帧画布",
+        "SHA256 9166aff90ec852f94463b19c4c9bd69fea389ff35ba92b17886e8eafafdccecf"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-08 商业化聚合与特权商店无字原皮",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/promotion-tab-privilege.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/promotion.plist + promotion.pvr.ccz",
+        "promotion/spr-gift-2.png（promotion.plist:1294）；图集原帧 (1367, 1637, 98, 100)",
+        "120×120",
+        "无字；按旧图集保留原帧画布",
+        "SHA256 41b5113aa79bc8a82cfbaa1516bae3847c7c6f8454f5032e927502e2a2c294ca"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-08 商业化聚合与特权商店无字原皮",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/promotion-tab-honor.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/promotion.plist + promotion.pvr.ccz",
+        "promotion/spr-icon-1.png（promotion.plist:1359）；图集原帧 (1978, 1935, 44, 44)",
+        "44×44",
+        "无字；按旧图集保留原帧画布",
+        "SHA256 7dad327a425ac5700315af2bf3b5e415818142d12fd5faf8e278abd5f935d4a7"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-08 商业化聚合与特权商店无字原皮",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/promotion-tab-supreme.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/common-ui-2.plist + common-ui-2.pvr.ccz",
+        "res-icon/crown.png（common-ui-2.plist:3660）；图集原帧 (929, 3624, 58, 54)，已校正旋转",
+        "58×54",
+        "无字；按旧图集保留原帧画布",
+        "SHA256 d6314daf5916d39aa6a48578ccd626c3216a76575fe329da603015b32ecc1d4d"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-08 商业化聚合与特权商店无字原皮",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/privilege-banner.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/promotion-banner-1.plist + promotion-banner-1.pvr.ccz",
+        "promotion/spr-banner-104.png（promotion-banner-1.plist:67）；图集原帧 (0, 641, 640, 126)，已校正旋转",
+        "640×126",
+        "旧原皮局部清除横幅烘字。ImageGen 补绘只合入字区，保留角色、边框和流光底带，文字由 I18nText 渲染。",
+        "SHA256 8531cd357f92db3b26a3b1f668c9b36d96f2be92fff12abc588fe4607a8cab2e"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-08 商业化聚合与特权商店无字原皮",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/privilege-card.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/common-ui-2.plist + common-ui-2.pvr.ccz",
+        "win-bg/win-bg-15.png（common-ui-2.plist:4908）；图集原帧 (776, 548, 446, 183)，已校正旋转",
+        "446×183",
+        "独立九宫格；边距来自 RCGPrivilegeGiftCell.ccb，保留原共用帧",
+        "SHA256 c27a59bf4efc05ffc07adef7d1e5fc9b912970986c89f53542c2c84749233e57"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-08 商业化聚合与特权商店无字原皮",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/privilege-ribbon-red.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/promotion.plist + promotion.pvr.ccz",
+        "promotion/spr-ribbon-6.png（promotion.plist:1762）；图集原帧 (989, 1748, 158, 44)",
+        "160×50",
+        "无字；按旧图集保留原帧画布",
+        "SHA256 de911109eb956d410d2ede5b6171da563479cfc2cf478a8676315eeabfc3bb09"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-08 商业化聚合与特权商店无字原皮",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/privilege-ribbon-blue.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/promotion.plist + promotion.pvr.ccz",
+        "promotion/spr-ribbon-7.png（promotion.plist:1775）；图集原帧 (1418, 1592, 158, 44)",
+        "160×50",
+        "无字；按旧图集保留原帧画布",
+        "SHA256 fdb79f73ff2f72dfac74f73df769a305963aa6d8724a3fd8122ce793890bb2ef"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-08 商业化聚合与特权商店无字原皮",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/privilege-edge.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/promotion.plist + promotion.pvr.ccz",
+        "promotion/spr-edge-1.png（promotion.plist:1216）；图集原帧 (1178, 1788, 104, 98)",
+        "104×98",
+        "无字；按旧图集保留原帧画布",
+        "SHA256 e6c385e797abdea95f03f82a8c1961c8246cb39106c12d8f02acd0ec33b5b82f"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-08 商业化聚合与特权商店无字原皮",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/privilege-gift-100200.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/promotion.plist + promotion.pvr.ccz",
+        "promotion/privilege-gift-100200.png（promotion.plist:254）；图集原帧 (1486, 1910, 82, 82)",
+        "100×100",
+        "无字；按旧图集保留原帧画布",
+        "SHA256 e9be8e529234e2087cdfe2e957afdf8b43930a89960241f4a6c497408fbbfbf4"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-08 商业化聚合与特权商店无字原皮",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/privilege-gift-100210.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/backpack-4.plist + backpack-4.pvr.ccz",
+        "backpack/910200.png（backpack-4.plist:5493）；图集原帧 (1175, 1600, 88, 82)，旧偏移 (5, -3)",
+        "100×100",
+        "沿用 100210 配置奖励 910200 的随机神装宝箱，保留 100×100 画布，与快速作战红袋区分。",
+        "SHA256 d2f604e7661b9002ab971455bd0e720bd5caf171c3f9f7b9f43a9dd7a5998c5e"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-08 商业化聚合与特权商店无字原皮",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/privilege-gift-100610.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/promotion.plist + promotion.pvr.ccz",
+        "promotion/privilege-gift-100610.png（promotion.plist:332）；图集原帧 (1565, 1653, 100, 88)",
+        "100×100",
+        "保留旧画布和礼袋。ImageGen 补绘只合入底缘，清除三处 EXP 烘字。",
+        "SHA256 620a90b5ce72d8ab79f3e27aed75629e484db7e5f81cd8e1b5fca4af051f4589"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-08 商业化聚合与特权商店无字原皮",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/privilege-gift-100700.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/promotion.plist + promotion.pvr.ccz",
+        "promotion/privilege-gift-100700.png（promotion.plist:358）；图集原帧 (1479, 1734, 84, 88)",
+        "100×100",
+        "无字；按旧图集保留原帧画布",
+        "SHA256 f4369b64860e200fe99be6de4a962536d322f62a8720bc6b402686c0b8f6e7d0"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-08 商业化聚合与特权商店无字原皮",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/privilege-gift-100800.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/promotion.plist + promotion.pvr.ccz",
+        "promotion/privilege-gift-100800.png（promotion.plist:371）；图集原帧 (1954, 1755, 86, 84)",
+        "100×100",
+        "无字；按旧图集保留原帧画布",
+        "SHA256 8f469d7019af11ef6aa343c9d6ad75cf9e4c6251954feaf038eb0b9278570e85"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-08 商业化聚合与特权商店无字原皮",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/privilege-permanent-star.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/spine/yjyx.png + yjyx.atlas",
+        "yjyx.atlas:7–13；仅取 xing，原图裁切 (2, 40, 69, 68)",
+        "69×68",
+        "无字星光；永久文案由 I18nText 译出",
+        "SHA256 d1f80079ef5f4ea655d1b2695481096b9e3f8a41368c2cfa7002f3073544ac96"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-08 商业化 UI 精修原皮",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/month-card-honor-art.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/promotion.plist + promotion.pvr.ccz",
+        "promotion/spr-card-1.png（promotion.plist:1008；PROMMonthCardLayer.ccb:478），图集裁切 {{0,880},{254,272}}",
+        "258×274",
+        "沿用旧版发光卡牌和钻石，恢复原帧画布。",
+        "SHA256 28ce0c41b458d3856c11501ec73f02a1d5dc9854d2024ead232a4a6f4abc2507"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-08 商业化 UI 精修原皮",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/month-card-supreme-art.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/promotion.plist + promotion.pvr.ccz",
+        "promotion/spr-card-2.png（promotion.plist:1021；PROMSuperMonthCardLayer.ccb:478），图集裁切 {{561,1443},{256,270}}",
+        "258×274",
+        "沿用旧版发光卡牌和钻石，恢复原帧画布。",
+        "SHA256 d124b4bdec736d09b9ec03620cd51e9cb514bf7af9e6bab7615ce756caf3e668"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-08 商业化 UI 精修原皮",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/month-card-honor-crest.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/promotion.plist + promotion.pvr.ccz",
+        "promotion/spr-card-name-1.png（promotion.plist:1034；PROMMonthCardLayer.ccb:228），图集裁切 {{1511,1056},{524,173}}",
+        "524×173",
+        "保留原版翼纹和底饰，中央去除预渲染标题，由独立 I18nText 显示双语标题。",
+        "SHA256 a7dc715b916b2e711c12c12172cd633d42abf5865dd614e880ea66664d1eb519"
+      ]
+    },
+    {
+      "sourceRecord": "2026-12-08 商业化 UI 精修原皮",
+      "columns": [
+        "client/assets/bundles/module/commerce/ui/month-card-supreme-crest.png",
+        "G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/res/hd/ccbi-res/promotion.plist + promotion.pvr.ccz",
+        "promotion/spr-card-name-2.png（promotion.plist:1047；PROMSuperMonthCardLayer.ccb:228），图集裁切 {{1511,1230},{524,172}}",
+        "524×172",
+        "保留原版翼纹和底饰，中央去除预渲染标题，由独立 I18nText 显示双语标题。",
+        "SHA256 2447fc1b3b935022fe4fe3d596f7da5ccfe537d560c80bcc598474cbffdcd64a"
+      ]
     }
   ],
   "retainedPrefabArtDeviations": [

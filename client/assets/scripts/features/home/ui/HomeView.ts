@@ -63,12 +63,18 @@ export class HomeView extends BaseView implements IHomeView {
     private currentFeature: "city" | "hero" | "bag" | "battle" | "summon" | "market" | "dungeon" | "clan" | "fetter" | "arena" | "tower" | "blessing" = "city";
     /** 当前覆盖主城地图的公会全屏页，分别开关，最后一个关闭后再恢复地图。 */
     private readonly guildActivities = new Set<"world-boss" | "guild-war">();
+    private promotionVisible = false;
     /** 英雄详情将顶栏右侧资源切到英雄经验，离开时立即复原为钻石。 */
     private showHeroExperience = false;
     /** 主城加载后绑定的循环音源。进入战斗专属页面时停止，关主城时清理。 */
     private musicSource: AudioSource | null = null;
 
     get featureHost(): Node | null { return this.cityHost; }
+    get bottomNavigationHeight(): number { return this.chrome?.bottomNavigationHeight ?? 0; }
+
+    private get cityVisible(): boolean {
+        return !this.closed && !this.promotionVisible && this.currentFeature === "city" && this.guildActivities.size === 0;
+    }
 
     /** 浮层竞技场关闭后恢复当前主城内容自己的音乐。 */
     public resumeVisibleMusic(): void {
@@ -104,9 +110,18 @@ export class HomeView extends BaseView implements IHomeView {
         }
     }
 
+    /** 商业化壳覆盖地图时保留底栏及其真实导航，退出后恢复当前功能页的顶栏。 */
+    public showPromotion(visible: boolean): void {
+        if (!this.closed && this.promotionVisible !== visible) {
+            this.promotionVisible = visible;
+            this.chrome?.setBottomNavigationOnly(visible);
+            this.refreshCityVisibility();
+        }
+    }
+
     /** 刷新主城专有入口；返回地图时立即重新读取或显示当前赛程。 */
     private refreshCityVisibility(): void {
-        const cityVisible = this.currentFeature === "city" && this.guildActivities.size === 0;
+        const cityVisible = this.cityVisible;
         const cityNode = this.city?.node;
         if (cityNode?.isValid) {
             cityNode.active = cityVisible;
@@ -133,7 +148,7 @@ export class HomeView extends BaseView implements IHomeView {
         this.onEvent(CommerceEvent.FirstRechargeUpdated, this.refreshFirstRechargeShortcut);
         const activityTicker = setInterval(() => {
             this.refreshWorldBossShortcut();
-            if (this.currentFeature === "city" && this.guildActivities.size === 0) {
+            if (this.cityVisible) {
                 GuildWarController.instance.refreshAtBoundary();
                 this.refreshGuildWarShortcut();
             }
@@ -173,6 +188,7 @@ export class HomeView extends BaseView implements IHomeView {
                     openActivity: () => this.actions?.openFeature("activity"),
                     openFirstRecharge: () => this.actions?.openFeature("first-recharge"),
                     openMonthCard: () => this.actions?.openFeature("month-card"),
+                    openPrivilegeShop: () => this.actions?.openFeature("privilege-shop"),
                     openWorldBoss: () => this.actions?.openFeature("act_clan_boss"),
                     openGuildWar: () => this.actions?.openFeature("act_clan_gvg"),
                     openMore: () => this.actions?.openFeature("more"),
@@ -306,7 +322,7 @@ export class HomeView extends BaseView implements IHomeView {
     private refreshWorldBossShortcut(): void {
         const role = this.role;
         const chrome = this.chrome;
-        if (this.closed || !chrome || this.currentFeature !== "city" || this.guildActivities.size > 0) {
+        if (!chrome || !this.cityVisible) {
             return;
         }
         const gate = ProjectConfigStore.instance.getConfig(GlobalConfig.OpenCondition, "act_clan_boss");
@@ -334,8 +350,7 @@ export class HomeView extends BaseView implements IHomeView {
     private syncGuildWarShortcut(): void {
         const guild = GuildModel.instance.snapshot?.guild;
         const gate = ProjectConfigStore.instance.getConfig(GlobalConfig.OpenCondition, "act_clan_gvg");
-        const visible = !this.closed && this.currentFeature === "city" && this.guildActivities.size === 0;
-        const guildId = visible && this.role && guild && guild.name === this.role.guildName
+        const guildId = this.cityVisible && this.role && guild && guild.name === this.role.guildName
             && gate && EntryGateUtils.isEntryOpen(gate, this.role.level, 0) ? guild.id : null;
         GuildWarController.instance.setShortcutGuild(guildId);
         this.refreshGuildWarShortcut();
@@ -343,7 +358,7 @@ export class HomeView extends BaseView implements IHomeView {
 
     /** 仅当权威回包处于本轮活动日时显示主城公会战入口。 */
     private refreshGuildWarShortcut(): void {
-        if (this.closed || !this.chrome || this.currentFeature !== "city" || this.guildActivities.size > 0) {
+        if (!this.chrome || !this.cityVisible) {
             return;
         }
         const state = GuildWarModel.instance.snapshot;
@@ -376,6 +391,7 @@ export class HomeView extends BaseView implements IHomeView {
         if (this.closed) return;
         this.closed = true;
         this.guildActivities.clear();
+        this.promotionVisible = false;
         GuildWarController.instance.setShortcutGuild(null);
         if (this.musicSource) {
             AudioPreferences.stopMusic(this.musicSource);

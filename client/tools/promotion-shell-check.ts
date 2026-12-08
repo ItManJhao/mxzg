@@ -1,0 +1,311 @@
+/** 全屏商业化壳的路由、惰性挂载、支付归属及销毁退订回归。 */
+import { strict as assert } from "node:assert";
+import { readFileSync } from "node:fs";
+import { Button, Label, Node, Prefab, ScrollView, Sprite, SpriteFrame, UITransform } from "cc";
+import { AccountModel } from "../assets/scripts/features/account/AccountModel";
+import { CurrencyBar } from "../assets/scripts/features/common/ui/CurrencyBar";
+import { GameRedDotKey } from "../assets/scripts/features/common/utils/GameRedDotKey";
+import { CommerceModel } from "../assets/scripts/features/commerce/CommerceModel";
+import { MonthCardModel } from "../assets/scripts/features/commerce/MonthCardModel";
+import type { CommerceOrderData } from "../assets/scripts/features/commerce/data/CommerceData";
+import { PROMOTION_TABS } from "../assets/scripts/features/commerce/data/PromotionData";
+import { CommerceSandboxView } from "../assets/scripts/features/commerce/ui/CommerceSandboxView";
+import { MonthCardView } from "../assets/scripts/features/commerce/ui/MonthCardView";
+import { PrivilegeShopView } from "../assets/scripts/features/commerce/ui/PrivilegeShopView";
+import { PromotionShell } from "../assets/scripts/features/commerce/ui/PromotionShell";
+import { PromotionTabCell } from "../assets/scripts/features/commerce/ui/PromotionTabCell";
+import { RechargeShopView } from "../assets/scripts/features/commerce/ui/RechargeShopView";
+import { CommerceEvent } from "../assets/scripts/features/commerce/utils/CommerceEvent";
+import { PromotionLayoutUtils } from "../assets/scripts/features/commerce/utils/PromotionLayoutUtils";
+import { HeroListView } from "../assets/scripts/features/hero/ui/HeroListView";
+import type { IHomeActions } from "../assets/scripts/features/home/data/HomeViewData";
+import { HomeView } from "../assets/scripts/features/home/ui/HomeView";
+import { ApplicationPages } from "../assets/scripts/game/app/ApplicationPages";
+import { PrefabLoader } from "../assets/scripts/kernel/framework/assets/PrefabLoader";
+import { GlobalEvent } from "../assets/scripts/kernel/framework/GlobalEvent";
+import { GlobalRedDot } from "../assets/scripts/kernel/framework/ui/GlobalRedDot";
+import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
+import { I18nText } from "../assets/scripts/kernel/framework/ui/I18nText";
+import { UIButton } from "../assets/scripts/kernel/framework/ui/UIButton";
+import { UIRegistry } from "../assets/scripts/kernel/framework/ui/UIRegistry";
+import { installUiLocale } from "./LocalizedUiFixture";
+
+const makePrefab = (factory: () => Node): Prefab => Object.assign(new Prefab(), { _instantiate: factory });
+const atFrameEnd = () => new Promise<void>(resolve => setImmediate(resolve));
+const iconFrame = () => Object.assign(new SpriteFrame(), { originalSize: { width: 40, height: 40 } });
+
+function createShell() {
+    const root = new Node("Shell");
+    const shell = root.addComponent(PromotionShell);
+    const branch = (name: string) => {
+        const node = new Node(name);
+        node.parent = root;
+        return node.addComponent(UITransform);
+    };
+    const track = branch("TabScroll").node.addComponent(ScrollView);
+    const viewport = branch("TabViewport");
+    viewport.node.parent = track.node;
+    viewport.setContentSize(PromotionLayoutUtils.WIDTH, PromotionLayoutUtils.TAB_HEIGHT);
+    const content = branch("TabContent");
+    content.node.parent = viewport.node;
+    track.content = content.node;
+    const dotNodes: Node[] = [];
+    const tabPrefab = makePrefab(() => {
+        const node = new Node("Tab");
+        const tab = node.addComponent(PromotionTabCell);
+        const button = node.addComponent(UIButton);
+        const icon = new Node("Icon");
+        icon.addComponent(UITransform);
+        const redDot = new Node("RedDot");
+        redDot.active = false;
+        dotNodes.push(redDot);
+        const title = new Node("Title");
+        title.addComponent(Label);
+        Object.assign(tab, { button, icon: icon.addComponent(Sprite), redDot,
+            title: title.addComponent(I18nText), selection: new Node("Selected") });
+        return node;
+    });
+    Object.assign(shell, {
+        background: branch("Background"), stage: branch("Stage"), mapHeader: branch("Map").node,
+        backButton: branch("Back").node.addComponent(Button), walletHost: branch("Wallet").node,
+        walletPrefab: makePrefab(() => {
+            const node = new Node("Balance");
+            node.addComponent(CurrencyBar);
+            return node;
+        }),
+        tabScroll: track, tabPrefab, rechargeIcon: iconFrame(), privilegeIcon: iconFrame(),
+        honorIcon: iconFrame(), supremeIcon: iconFrame(), contentHost: branch("ContentHost"),
+    });
+    return { shell, dotNodes };
+}
+
+/** 较晚点击的活动入口撤销正在加载的英雄页，随后仍可通过底栏重新打开英雄。 */
+async function verifyPromotionSupersedesPendingHero(): Promise<void> {
+    const ui = GlobalUI.instance;
+    const pageHost = new Node("PageHost");
+    const model = new AccountModel();
+    model.replace({ busy: false, error: "", role: { id: "pending-hero", nickname: "Hero", level: 20, gold: 0, diamonds: 0 } });
+    type Context = ConstructorParameters<typeof ApplicationPages>[0];
+    const pages = new ApplicationPages({
+        pageHost, account: { model } as Context["account"],
+        role: {} as Context["role"], entry: {} as Context["entry"], inHome: () => true,
+        openGmFromProfile: () => {}, syncRoute: () => {}, showToast: () => {},
+    });
+    let actions!: IHomeActions;
+    let finishHero!: (prefab: Prefab) => void;
+    const deferredHero = new Promise<Prefab>(resolve => { finishHero = resolve; });
+    let heroLoads = 0;
+    const hero = makePrefab(() => {
+        const node = new Node("Hero");
+        Object.assign(node.addComponent(HeroListView), { onOpen: () => {}, onClose: () => {} });
+        return node;
+    });
+    const restoreLoad = PrefabLoader.loadPrefab;
+    PrefabLoader.loadPrefab = path => {
+        if (path.endsWith("HeroListView")) {
+            heroLoads++;
+            return deferredHero;
+        }
+        if (path.endsWith("HomeView")) {
+            return Promise.resolve(makePrefab(() => {
+                const node = new Node("Home");
+                const cityHost = new Node("CityMapHost");
+                cityHost.parent = node;
+                Object.assign(node.addComponent(HomeView), {
+                    cityHost, onOpen: () => {}, onClose: () => {},
+                    render: () => {}, showFeature: () => {}, showPromotion: () => {},
+                    bind: (bound: IHomeActions) => { actions = bound; return () => {}; },
+                });
+                return node;
+            }));
+        }
+        if (path.endsWith("PromotionShell")) {
+            return Promise.resolve(makePrefab(() => createShell().shell.node));
+        }
+        assert(path.endsWith("RechargeShopView"), path);
+        return Promise.resolve(makePrefab(() => {
+            const node = new Node("Recharge");
+            Object.assign(node.addComponent(RechargeShopView), { onOpen: () => {}, setContentSize: () => {} });
+            return node;
+        }));
+    };
+    try {
+        await ui.open(HomeView);
+        actions.openFeature("hero");
+        await atFrameEnd();
+        assert.equal(heroLoads, 1);
+        actions.openFeature("recharge-shop");
+        await atFrameEnd();
+        assert(ui.isOpen(PromotionShell));
+        finishHero(hero);
+        await atFrameEnd();
+        assert(!ui.isOpen(HeroListView), "较早的英雄页完成加载后不能盖住活动壳");
+        assert.equal(heroLoads, 1, "活动壳接管后旧英雄意图不能重新打开");
+        actions.openFeature("hero");
+        await atFrameEnd();
+        assert(ui.isOpen(HeroListView));
+        assert(!ui.isOpen(PromotionShell));
+    } finally {
+        pages.dispose();
+        PrefabLoader.loadPrefab = restoreLoad;
+        pageHost.destroy();
+    }
+}
+
+/** 充值确认窗随壳关闭时保留同一报价，重开后仍可由原会话确认。 */
+function verifyPendingRechargeOnClose(): void {
+    const order: CommerceOrderData = { orderId: "recharge-pending", productId: "recharge-60",
+        currency: "CNY", baseDiamonds: 60, priceMinor: 600, status: "PENDING" };
+    CommerceModel.instance.showSandboxOrder(order);
+    const node = new Node("CommerceSandbox");
+    const sandbox = node.addComponent(CommerceSandboxView);
+    const add = <T extends Label | Button>(name: string, type: new () => T): T => {
+        const child = new Node(name);
+        child.parent = node;
+        return child.addComponent(type);
+    };
+    Object.assign(sandbox, {
+        panel: node.addComponent(UITransform), closeButton: add("Close", Button),
+        successButton: add("Success", Button), failureButton: add("Failure", Button),
+        cancelButton: add("Cancel", Button), diamondsText: add("Diamond", Label),
+        priceText: add("Price", Label), orderText: add("Order", Label),
+    });
+    sandbox.runOpen({ order });
+    sandbox.runClose();
+    assert.equal(CommerceModel.instance.snapshot.sandboxOrder, order);
+    sandbox.runDispose();
+}
+
+async function run(): Promise<void> {
+    assert.deepEqual(PROMOTION_TABS.recharge.map(tab => [tab.order, tab.id]), [[103, "recharge-shop"], [104, "privilege-shop"]]);
+    assert.deepEqual(PROMOTION_TABS.welfare.map(tab => [tab.order, tab.cardType]), [[2, 1], [3, 2]]);
+    assert.equal(PROMOTION_TABS.activity.length, 0);
+    const design = PromotionLayoutUtils.layout({ width: 640, height: 1015 }, 134);
+    const phone = PromotionLayoutUtils.layout({ width: 430, height: 932 }, 84);
+    assert.equal(design.contentHeight, 621);
+    assert(phone.contentHeight > design.contentHeight);
+    assert.equal(design.contentY - design.contentHeight / 2, -design.top);
+    assert(Math.abs((phone.top - phone.contentY + phone.contentHeight / 2) * phone.scale - 848) < 0.001);
+    const shellSpec = UIRegistry.viewSpecOf(PromotionShell);
+    assert.equal(shellSpec?.hostId, "remake-feature");
+    assert.equal(shellSpec?.modal, undefined);
+    assert.equal(UIRegistry.viewSpecOf(CommerceSandboxView)?.hostId, shellSpec?.hostId);
+    const prefab = JSON.parse(readFileSync("client/assets/bundles/module/commerce/prefabs/PromotionShell.prefab", "utf8"));
+    assert(prefab.some((entry: { _name: string }) => entry._name === "ContentHost"));
+    assert(prefab.some((entry: { __type__: string; _horizontal: boolean }) => entry.__type__ === "cc.ScrollView" && entry._horizontal));
+    assert(!prefab.some((entry: { _name: string }) => entry._name === "CloseButton"));
+
+    await installUiLocale();
+    await verifyPromotionSupersedesPendingHero();
+    const { shell, dotNodes } = createShell();
+    const mounted = { recharge: 0, privilege: 0, month: 0 };
+    const tabs: number[] = [];
+    const views: { recharge?: RechargeShopView; month?: MonthCardView; privilege?: PrivilegeShopView } = {};
+    const recharge = makePrefab(() => {
+        const node = new Node("RechargeShopView");
+        const child = node.addComponent(RechargeShopView);
+        views.recharge = child;
+        Object.assign(child, { onOpen: () => mounted.recharge++, setContentSize: () => {} });
+        return node;
+    });
+    const privileges = makePrefab(() => {
+        const node = new Node("PrivilegeShopView");
+        const child = node.addComponent(PrivilegeShopView);
+        views.privilege = child;
+        Object.assign(child, { onOpen: () => mounted.privilege++, setContentSize: () => {} });
+        return node;
+    });
+    let openRecharge = () => {};
+    const month = makePrefab(() => {
+        const node = new Node("MonthCardView");
+        const child = node.addComponent(MonthCardView);
+        views.month = child;
+        Object.assign(child, { onOpen: (args: { openRechargeShop: () => void }) => { mounted.month++; openRecharge = args.openRechargeShop; },
+            selectCard: (type: number) => tabs.push(type), setContentSize: () => {} });
+        return node;
+    });
+    const requests: string[] = [];
+    let unlockPrivilege!: (asset: Prefab) => void;
+    const deferred = new Promise<Prefab>(resolve => { unlockPrivilege = resolve; });
+    const oldLoad = PrefabLoader.loadPrefab;
+    const ui = GlobalUI.instance;
+    const oldChild = ui.openChild;
+    const oldOpen = ui.isOpen;
+    let owner: unknown;
+    let confirmation: unknown;
+    PrefabLoader.loadPrefab = path => {
+        requests.push(path);
+        return path.endsWith("RechargeShopView") ? Promise.resolve(recharge)
+            : path.endsWith("MonthCardView") ? Promise.resolve(month) : deferred;
+    };
+    ui.isOpen = () => !!confirmation;
+    ui.openChild = (async (page, view, args) => {
+        assert.equal(view, CommerceSandboxView);
+        owner = page;
+        confirmation = args;
+        return null;
+    }) as typeof ui.openChild;
+
+    try {
+        shell.runOpen({ group: "recharge", tabId: "recharge-shop", account: new AccountModel(),
+            bottomNavigationHeight: () => 134, openItemInfo: () => {} });
+        await atFrameEnd();
+        assert.deepEqual(mounted, { recharge: 1, privilege: 0, month: 0 });
+        assert(views.recharge!.node.active);
+        CommerceModel.instance.replaceCatalog({ catalogVersion: "frozen", sandboxEnabled: true, totalRecharge: 0, products: [] });
+        const order = { orderId: "fixture-pending", productId: "privilege_gift_100610" } as CommerceOrderData;
+        CommerceModel.instance.showSandboxOrder(order);
+        GlobalEvent.instance.emit(CommerceEvent.SandboxReady, undefined);
+        assert.equal(owner, shell);
+        assert.deepEqual(confirmation, { order });
+        shell.navigate("recharge", "privilege-shop");
+        shell.navigate("recharge", "recharge-shop");
+        unlockPrivilege(privileges);
+        await atFrameEnd();
+        assert(views.recharge!.node.active);
+        assert.equal(views.privilege!.node.active, false);
+        shell.navigate("recharge", "privilege-shop");
+        assert(views.privilege!.node.active);
+        assert.equal(CommerceModel.instance.snapshot.sandboxOrder, order);
+        assert.deepEqual(confirmation, { order });
+        const oldDot = dotNodes[1];
+        GlobalRedDot.instance.set(GameRedDotKey.PRIVILEGE_SHOP, true);
+        assert(oldDot.active);
+
+        MonthCardModel.instance.replace({ serverId: "local-1", roleId: "fixture", open: true, serverTime: 0,
+            nextResetAtEpochMillis: 0, cards: [{ cardType: 2, active: true, claimableDays: 1 }] } as never);
+        shell.navigate("welfare");
+        await atFrameEnd();
+        assert.equal(tabs.at(-1), 2);
+        shell.navigate("welfare", "month-card-honor");
+        assert.equal(tabs.at(-1), 1);
+        assert.equal(mounted.month, 1);
+        openRecharge();
+        assert(views.recharge!.node.active);
+        assert.equal(views.month!.node.active, false);
+        assert.equal(requests.length, 3);
+        GlobalRedDot.instance.set(GameRedDotKey.PRIVILEGE_SHOP, false);
+        assert(oldDot.active, "离开分组后旧红点不再有订阅");
+        const activeDot = dotNodes.at(-1)!;
+        GlobalRedDot.instance.set(GameRedDotKey.PRIVILEGE_SHOP, true);
+        assert(activeDot.active);
+        const computedCells = (shell as unknown as { cells: PromotionTabCell[] }).cells;
+        Object.assign(computedCells[0], { node: null });
+        shell.runClose();
+        GlobalRedDot.instance.set(GameRedDotKey.PRIVILEGE_SHOP, false);
+        assert(activeDot.active, "关闭时立即解除页签订阅");
+        assert.equal(CommerceModel.instance.snapshot.sandboxOrder, order);
+        verifyPendingRechargeOnClose();
+    } finally {
+        shell.runDispose();
+        PrefabLoader.loadPrefab = oldLoad;
+        ui.openChild = oldChild;
+        ui.isOpen = oldOpen;
+        CommerceModel.instance.reset();
+        MonthCardModel.instance.reset();
+        GlobalRedDot.instance.reset();
+    }
+    console.log("PASS promotion shell: exact navigation boundary, lazy route and stale mounts, retained cash orders, month cards and red dot disposal");
+}
+
+void run().catch(error => { console.error(error); process.exitCode = 1; });

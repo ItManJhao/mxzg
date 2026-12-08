@@ -1,12 +1,9 @@
-/** 渲染双月卡权威状态，页签选择只保留在本次开窗期间。 */
-import { _decorator, Label, Sprite, UITransform } from "cc";
+/** 促销壳复用本页展示两档月卡，选卡交给宿主页签，领取交给 MonthCardController。 */
+import { _decorator, Label, Node, Sprite, UITransform } from "cc";
 import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { UIButton } from "../../../kernel/framework/ui/UIButton";
-import { UILayer } from "../../../kernel/framework/ui/UILayer";
-import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
-import { UITabGroup } from "../../../kernel/framework/ui/UITabGroup";
 import { RewardStrip } from "../../common/ui/RewardStrip";
 import { MonthCardController } from "../MonthCardController";
 import { MonthCardModel } from "../MonthCardModel";
@@ -15,22 +12,14 @@ import { CommerceEvent } from "../utils/CommerceEvent";
 
 const { ccclass, property } = _decorator;
 const DIAMOND_ITEM_ID = 900002;
+const ARTWORK_BOTTOM_BLEED = 14;
 
-@UIRegistry.view({
-    id: "month-card",
-    prefab: "bundles/module/commerce/prefabs/MonthCardView",
-    layer: UILayer.Popup,
-    hostId: "remake-modal",
-    cache: false,
-    allowMultiple: false,
-    modal: { mask: true, closeOnOutside: true },
-    openFailedKey: "commerce.monthCard.openFailed",
-})
 @ccclass("MonthCardView")
 export class MonthCardView extends BaseView<MonthCardViewArgs> {
-    @property(UITransform) private panel!: UITransform;
-    @property(UIButton) private closeButton!: UIButton;
-    @property(UITabGroup) private tabs!: UITabGroup;
+    @property(UITransform) private artworkViewport!: UITransform;
+    @property(UITransform) private starfields!: UITransform;
+    @property(UITransform) private cardDetails!: UITransform;
+    @property(Node) private cardSupport!: Node;
     @property(UIStateSwitch) private cardStyles!: UIStateSwitch;
     @property(UIStateSwitch) private cardStatus!: UIStateSwitch;
     @property(Label) private progressLabel!: Label;
@@ -44,59 +33,53 @@ export class MonthCardView extends BaseView<MonthCardViewArgs> {
     @property(UIButton) private actionButton!: UIButton;
     @property(UIStateSwitch) private actionStates!: UIStateSwitch;
 
-    private preferDefault = true;
+    private cardType: 1 | 2 = 1;
 
-    /** 默认优先打开可领卡；状态未到达时保留页面等待。 */
+    /** 首次挂载补读状态，之后由促销壳复用实例切换月卡。 */
     public onOpen(): void {
-        this.preferDefault = true;
-        this.bindPanelScale(this.panel, 0.94, 0.92);
-        this.onClick(this.closeButton.node, () => this.close());
         this.onClick(this.actionButton.node, this.activate);
-        this.ownListener(this.tabs.onChange(() => {
-            this.preferDefault = false;
-            this.render();
-        }));
         this.onEvent(CommerceEvent.MonthCardUpdated, this.render);
         this.ownListener(GlobalI18n.instance.subscribe(() => this.render()));
         this.render();
         MonthCardController.instance.refreshIfDue();
     }
 
-    /** 首次有效回包选择可领卡，后续刷新保留本次选中的页签。 */
+    /** 星光向下衔接导航栏透明上缘，三段卡面仍按宿主安全区缩放。 */
+    public setContentSize(width: number, height: number): void {
+        this.node.getComponent(UITransform)!.setContentSize(width, height);
+        const artworkHeight = height + ARTWORK_BOTTOM_BLEED;
+        this.artworkViewport.setContentSize(width, artworkHeight);
+        this.artworkViewport.node.setPosition(0, -ARTWORK_BOTTOM_BLEED / 2);
+        const artworkScale = Math.max(width / this.starfields.width, artworkHeight / this.starfields.height);
+        this.starfields.node.setScale(artworkScale, artworkScale, 1);
+        this.starfields.node.setPosition(0, artworkHeight / 2);
+        const detailsScale = Math.min(1, width / this.cardDetails.width, height / this.cardDetails.height);
+        this.cardDetails.node.setScale(detailsScale, detailsScale, 1);
+    }
+
+    /** 宿主选择荣耀或至尊月卡；后续状态推送继续渲染这一档。 */
+    public selectCard(cardType: 1 | 2): void {
+        this.cardType = cardType;
+        if (this.args) {
+            this.render();
+        }
+    }
+
+    /** 当前页签始终展示静态卡面，取到可用状态后再展示奖励数值和操作。 */
     private render(): void {
-        const model = MonthCardModel.instance;
-        const state = model.snapshot;
-        if (!state) {
-            this.actionButton.setDisabled(true);
-            return;
+        this.cardStyles.setState(String(this.cardType));
+        const card = this.selectedCard();
+        this.cardSupport.active = !!card;
+        this.dailyLabel.node.active = !!card;
+        this.totalLabel.node.active = !!card;
+        if (card) {
+            this.renderCard(card, MonthCardController.instance.statusDue);
         }
-        if (!state.open) {
-            this.close();
-            return;
-        }
-        const controller = MonthCardController.instance;
-        const due = controller.statusDue;
-        const awaitingDefault = this.preferDefault && (due || controller.busy);
-        const card = (this.preferDefault && !awaitingDefault ? undefined : this.selectedCard()) ?? model.defaultCard();
-        if (!card) {
-            return;
-        }
-        if (!awaitingDefault) {
-            this.preferDefault = false;
-        }
-        const key = String(card.cardType);
-        this.tabs.select(key, false);
-        this.cardStyles.setState(key);
-        for (const tab of this.tabs.tabs) {
-            const entry = state.cards.find(candidate => String(candidate.cardType) === tab.key);
-            tab.redDotAnchor!.active = !!entry?.active && entry.claimableDays > 0;
-        }
-        this.renderCard(card, due || awaitingDefault);
     }
 
     private selectedCard(): MonthCardStatusData | undefined {
-        const cardType = Number(this.tabs.selectedKey);
-        return MonthCardModel.instance.snapshot?.cards.find(card => card.cardType === cardType);
+        const state = MonthCardModel.instance.snapshot;
+        return state?.open ? state.cards.find(card => card.cardType === this.cardType) : undefined;
     }
 
     /** 已领天数加当前未领天数等于已解锁天数，剩余天数含今天。 */
@@ -140,9 +123,7 @@ export class MonthCardView extends BaseView<MonthCardViewArgs> {
             return;
         }
         if (!card.active) {
-            const { openRechargeShop } = this.args!;
-            this.close();
-            openRechargeShop();
+            this.args!.openRechargeShop();
         } else if (card.claimableDays > 0) {
             MonthCardController.instance.claim(card.cardType);
         }

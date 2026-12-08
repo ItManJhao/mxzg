@@ -1,7 +1,7 @@
 /** 双月卡状态、展示、认证重放、红点与奖励去重的离线端到端夹具。 */
 import { strict as assert } from "node:assert";
 import { webcrypto } from "node:crypto";
-import { Button, Label, Node, Sprite } from "cc";
+import { Button, Label, Node, Sprite, UITransform } from "cc";
 import { ApplicationRedDots } from "../assets/scripts/game/app/ApplicationRedDots";
 import { Protocol, type AuthenticatedGameProtocol } from "../assets/scripts/game/protocol/Protocol";
 import { ProtocolRouter } from "../assets/scripts/game/protocol/ProtocolRouter";
@@ -18,7 +18,6 @@ import { GlobalClock } from "../assets/scripts/kernel/core/GlobalClock";
 import { GlobalRedDot } from "../assets/scripts/kernel/framework/ui/GlobalRedDot";
 import { UIButton } from "../assets/scripts/kernel/framework/ui/UIButton";
 import { UIStateSwitch } from "../assets/scripts/kernel/framework/ui/UIStateSwitch";
-import { UITabGroup } from "../assets/scripts/kernel/framework/ui/UITabGroup";
 import { SocketFailure } from "../assets/scripts/kernel/network/GlobalSocket";
 import { installUiLocale } from "./LocalizedUiFixture";
 
@@ -30,10 +29,15 @@ interface Delivery {
 }
 
 function makeView() {
-    const view = new MonthCardView();
-    const tabs = new UITabGroup();
-    tabs.configure([1, 2].map(cardType => ({ key: String(cardType), button: new Node().addComponent(Button),
-        redDotAnchor: new Node() })));
+    const root = new Node("MonthCardView");
+    const view = root.addComponent(MonthCardView);
+    const viewport = root.addComponent(UITransform);
+    const artworkViewport = new Node("ArtworkViewport").addComponent(UITransform);
+    const starfields = new Node("Starfields").addComponent(UITransform);
+    starfields.setContentSize(640, 1015);
+    const cardDetails = new Node("CardDetails").addComponent(UITransform);
+    cardDetails.setContentSize(640, 920);
+    const cardSupport = new Node("CardSupport");
     const stateSwitch = (...states: string[]) => {
         const component = new UIStateSwitch();
         component.configure(states.map(state => ({ state, nodes: [] })));
@@ -56,30 +60,29 @@ function makeView() {
     const details: number[][] = [];
     let clickReward = () => {};
     Object.assign(view, {
-        tabs, cardStyles, cardStatus, actionStates, actionButton, progressFill,
-        closeButton: new Node().addComponent(UIButton),
+        artworkViewport, starfields, cardDetails, cardSupport, cardStyles, cardStatus, actionStates, actionButton, progressFill,
         ...labels,
         rewardStrip: {
             configure(items: { itemId: number; quantity: number }[], click: (item: typeof items[number]) => void) {
                 clickReward = () => click(items[0]);
             },
         },
-        bindPanelScale() {},
-        close() {
-            navigation.push("close");
-            view.runClose();
-        },
     });
-    return { tabs, cardStyles, cardStatus, actionStates, button, labels, progressFill, navigation, details,
-        open: () => view.runOpen({ openRechargeShop: () => navigation.push("shop"),
-            openItemInfo: (_owner, id, quantity) => details.push([id, quantity]) }),
+    return { cardStyles, cardStatus, actionStates, button, labels, progressFill, navigation, details,
+        viewport, artworkViewport, starfields, cardDetails, cardSupport,
+        resize: (width: number, height: number) => view.setContentSize(width, height),
+        select: (type: 1 | 2) => view.selectCard(type),
+        open: (type: 1 | 2) => {
+            view.selectCard(type);
+            view.runOpen({ openRechargeShop: () => navigation.push("shop"),
+                openItemInfo: (_owner, id, quantity) => details.push([id, quantity]) });
+        },
         close: () => view.runClose(),
         click: () => action.emit(Button.EventType.CLICK),
         clickReward: () => clickReward(),
         destroy() {
-            tabs["onDestroy"]();
             actionButton["onDestroy"]();
-            view.runClose();
+            view.onDestroy();
         },
     };
 }
@@ -122,6 +125,8 @@ async function run(): Promise<void> {
     const dots = new ApplicationRedDots(new AccountModel());
     dots.setReady(true);
     const dotVisible = () => GlobalRedDot.instance.isVisible(GameRedDotKey.MONTH_CARD);
+    const cardDots = () => [GameRedDotKey.MONTH_CARD_HONOR, GameRedDotKey.MONTH_CARD_SUPREME]
+        .map(key => GlobalRedDot.instance.isVisible(key));
     const realSetTimeout = globalThis.setTimeout;
     const realClearTimeout = globalThis.clearTimeout;
     const clock = GlobalClock.instance;
@@ -166,40 +171,56 @@ async function run(): Promise<void> {
         assert.equal(dotVisible(), false);
         assert.equal(requests.length, 0);
 
-        view.open();
-        assert.equal(view.tabs.selectedKey, "1");
+        view.resize(640, 1150);
+        assert.deepEqual(view.viewport.contentSize, { width: 640, height: 1150 });
+        assert.deepEqual(view.artworkViewport.contentSize, { width: 640, height: 1164 });
+        assert.equal(view.starfields.node.scale.x, 1164 / 1015);
+        const artworkCenter = view.artworkViewport.node.position.y;
+        assert.equal(artworkCenter + view.starfields.node.position.y, 575, "星光上沿仍与安全区对齐");
+        assert.equal(artworkCenter - view.artworkViewport.height / 2, -589, "星光底图向下延伸 14 个设计像素");
+        view.resize(640, 993);
+        assert.equal(view.cardDetails.node.scale.x, 1, "长屏三段布局填满主体");
+        view.resize(640, 620);
+        assert.equal(view.cardDetails.node.scale.x, 620 / 920, "短屏整体缩放，领奖按钮保留在宿主内");
+        view.open(1);
+        assert.equal(view.cardStyles.currentState, "1");
         assert.equal(view.actionStates.currentState, "recharge");
         assert.match(view.labels.progressLabel.string, /¥0.*¥30/);
-        assert(view.tabs.select("2"));
+        view.select(2);
         assert.equal(view.cardStyles.currentState, "2");
         assert.match(view.labels.totalLabel.string, /11,400/);
+        await installUiLocale("ja");
+        assert.match(view.labels.dailyLabel.string, /毎日.*380/);
+        assert.match(view.labels.totalLabel.string, /30日間.*11,400/);
+        await installUiLocale();
         assert.match(view.labels.progressLabel.string, /¥0.*¥98/);
         view.clickReward();
         assert.deepEqual(view.details, [[900002, 380]]);
         view.click();
-        view.click();
-        assert.deepEqual(view.navigation, ["close", "shop"]);
+        assert.deepEqual(view.navigation, ["shop"]);
+        assert.equal(view.cardSupport.active, true, "前往充值交给促销壳切组");
 
         changed();
         takeStatus().reply(honor);
         assert.equal(dotVisible(), true);
-        view.open();
-        assert.equal(view.tabs.selectedKey, "1");
+        view.select(1);
+        assert.equal(view.cardStyles.currentState, "1");
         assert.equal(view.cardStatus.currentState, "active");
         assert.equal(view.actionStates.currentState, "claim");
         assert.match(view.labels.activeLabel.string, /30.*2027-02-14/);
-        assert.deepEqual(view.tabs.tabs.map(tab => tab.redDotAnchor!.active), [true, false]);
-        assert(view.tabs.select("2"));
+        assert.deepEqual(cardDots(), [true, false]);
+        view.select(2);
         assert.equal(view.progressFill.fillRange, 3000 / 9800);
         assert.match(view.labels.progressLabel.string, /¥30.*¥98/);
         changed();
         takeStatus().reply(both);
-        assert.equal(view.tabs.selectedKey, "2", "推送更新保留手动选择");
-        assert.deepEqual(view.tabs.tabs.map(tab => tab.redDotAnchor!.active), [false, true]);
+        assert.equal(view.cardStyles.currentState, "2", "推送更新保留促销壳选中的页签");
+        assert.deepEqual(cardDots(), [false, true]);
         view.close();
-        view.open();
-        assert.equal(view.tabs.selectedKey, "2", "重新开窗优先选择当前可领卡");
-        assert(view.tabs.select("1"));
+        assert.equal(model.defaultCard()?.cardType, 2, "福利入口优先选择可领卡");
+        view.open(2);
+        assert.equal(view.cardStyles.currentState, "2");
+        view.select(1);
         assert.equal(view.actionStates.currentState, "waiting");
         assert.equal(view.button.interactable, false);
 
@@ -210,13 +231,15 @@ async function run(): Promise<void> {
         takeStatus().fail(new SocketFailure("BUSY"));
         assert(Array.from(timers.values()).some(timer => timer.delay === 2_000), "跨日补查受限时保留后续调度");
         view.close();
-        view.open();
+        view.open(1);
         takeStatus().reply({ ...both, cards: [claimed, { ...both.cards[1], claimedDays: 1, claimableDays: 0 }] });
-        assert.equal(view.tabs.selectedKey, "1");
+        assert.equal(view.cardStyles.currentState, "1");
         assert.equal(view.button.interactable, false);
         fire(2_000);
         takeStatus().reply({ ...catchup, nextResetAtEpochMillis: 0 });
-        assert.equal(view.tabs.selectedKey, "2", "开窗等待到期补读后，默认选择新一天可领的卡");
+        assert.equal(model.defaultCard()?.cardType, 2, "跨日补读后，福利入口优先选中新一天可领的卡");
+        assert.equal(view.cardStyles.currentState, "1", "更新资格时保留壳指定的月卡");
+        view.select(2);
         assert.match(view.labels.claimableLabel.string, /3.*1,140/);
         assert(view.labels.settlementLabel.node.active);
         assert.match(view.labels.settlementLabel.string, /邮箱腾位/);

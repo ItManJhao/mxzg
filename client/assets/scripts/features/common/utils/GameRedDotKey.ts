@@ -26,6 +26,10 @@ export class GameRedDotKey {
     public static readonly FIRST_RECHARGE = "firstRecharge";
     /** 主城福利入口至少有一张月卡的日奖励可领。 */
     public static readonly MONTH_CARD = "monthCard";
+    public static readonly MONTH_CARD_HONOR = "monthCard.honor";
+    public static readonly MONTH_CARD_SUPREME = "monthCard.supreme";
+    /** 主城特权入口及商城页签共用服务端日领红点。 */
+    public static readonly PRIVILEGE_SHOP = "privilegeShop";
     /** 收到未读邮件或尚未领取的附件。 */
     public static readonly MAIL = "mail";
     /** 收到好友申请或可领取的友情礼物。 */

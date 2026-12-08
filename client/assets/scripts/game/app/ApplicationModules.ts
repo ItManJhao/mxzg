@@ -30,6 +30,7 @@ import { ChatController } from "../../features/chat/ChatController";
 import { CommerceController } from "../../features/commerce/CommerceController";
 import { FirstRechargeController } from "../../features/commerce/FirstRechargeController";
 import { MonthCardController } from "../../features/commerce/MonthCardController";
+import { PrivilegeShopController } from "../../features/commerce/PrivilegeShopController";
 import { MailController } from "../../features/mail/MailController";
 import { FormationController } from "../../features/hero/FormationController";
 import { HeroRosterController } from "../../features/hero/HeroRosterController";
@@ -165,7 +166,7 @@ export class ApplicationModules {
         }
     }
 
-    /** 将支付完成通知、首充变化和月卡变化分发给各自的控制器。 */
+    /** 将商业进度变化分发给各自的控制器。 */
     private acceptCommerceChange(frame: GameFrame): void {
         switch (frame.name) {
             case Protocol.COMMERCE_ORDER_FULFILLED:
@@ -176,6 +177,9 @@ export class ApplicationModules {
                 break;
             case Protocol.COMMERCE_MONTH_CARD_CHANGED:
                 ProtocolRouter.instance.dispatch(MonthCardController.instance, frame);
+                break;
+            case Protocol.COMMERCE_PRIVILEGE_CHANGED:
+                ProtocolRouter.instance.dispatch(PrivilegeShopController.instance, frame);
                 break;
         }
     }
@@ -208,6 +212,7 @@ export class ApplicationModules {
         if (authenticated || frame.name === Protocol.SESSION_LOGIN) {
             FirstRechargeController.instance.sync();
             MonthCardController.instance.sync();
+            PrivilegeShopController.instance.sync();
             this.commerceSyncPending = true;
             this.syncCommerce();
         }
@@ -243,6 +248,7 @@ export class ApplicationModules {
             MailController.instance.refreshVisible();
         } else if (previousLevel !== this.accountModel.snapshot.role?.level) {
             BlessingPoolController.instance.refreshAccess(previousLevel ?? 0);
+            PrivilegeShopController.instance.refresh();
         }
     }
 

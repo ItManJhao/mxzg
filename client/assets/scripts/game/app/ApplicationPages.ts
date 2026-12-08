@@ -24,10 +24,10 @@ import "../../features/hero/ui/HeroListView";
 import "../../features/hero/ui/HeroSkillView";
 import "../../features/market/ui/MarketView";
 import "../../features/blackmarket/ui/BlackMarketView";
-import { RechargeShopView } from "../../features/commerce/ui/RechargeShopView";
+import type { PromotionGroup, PromotionTabId } from "../../features/commerce/data/PromotionData";
+import { PromotionShell } from "../../features/commerce/ui/PromotionShell";
 import { FirstRechargeModel } from "../../features/commerce/FirstRechargeModel";
 import { FirstRechargeView } from "../../features/commerce/ui/FirstRechargeView";
-import { MonthCardView } from "../../features/commerce/ui/MonthCardView";
 import "../../features/altar/ui/AltarView";
 import "../../features/blessingpool/ui/BlessingPoolView";
 import "../../features/tavern/ui/TavernDispatchView";
@@ -59,6 +59,7 @@ import {HomeView} from "../../features/home/ui/HomeView";
 import type { BaseView } from "../../kernel/framework/ui/BaseView";
 import { GlobalUI } from "../../kernel/framework/ui/GlobalUI";
 import { UIRegistry } from "../../kernel/framework/ui/UIRegistry";
+import { CITY_BAR } from "../config/CityNavigationUtils";
 import {HomeFeatureNavigation} from "./HomeFeatureNavigation";
 import type { ApplicationAccount } from "./AccountComposition";
 import { MainNavigation } from "./MainNavigation";
@@ -106,23 +107,29 @@ export class ApplicationPages {
         const ui = GlobalUI.instance;
         const authorized = () => context.inHome() && !model.snapshot.busy && !!model.snapshot.role;
         const commerceOpen = () => authorized() && (model.snapshot.role?.level ?? 0) >= 1;
-        const openRechargeShop = () => {
-            if (commerceOpen()) {
-                void ui.open(RechargeShopView, { account: model }).catch(() => {});
+        const openItemInfo = (owner: BaseView, itemId: number, quantity: number) => {
+            void ui.openChild(owner, BagInfoView, {
+                source: "description",
+                face: {
+                    ...BagItemCatalog.face(itemId, quantity),
+                    typeLine: GlobalI18n.instance.t("reward.quantity", quantity),
+                },
+            }).catch(() => {});
+        };
+        const openPromotionShell = (group: PromotionGroup, tabId?: PromotionTabId) => {
+            const home = this.home;
+            if (home && commerceOpen()) {
+                // 最新入口占用主城内容宿主，撤销先前尚未就绪的功能页及其重试。
+                this.features.reset();
+                ui.invalidatePending();
+                void ui.openChild(home, PromotionShell, {
+                    group, tabId, account: model, openItemInfo,
+                    bottomNavigationHeight: () => home.bottomNavigationHeight,
+                }).catch(() => {});
             }
         };
-        const commerceArgs = {
-            openRechargeShop,
-            openItemInfo: (owner: BaseView, itemId: number, quantity: number) => {
-                void ui.openChild(owner, BagInfoView, {
-                    source: "description",
-                    face: {
-                        ...BagItemCatalog.face(itemId, quantity),
-                        typeLine: GlobalI18n.instance.t("reward.quantity", quantity),
-                    },
-                }).catch(() => {});
-            },
-        };
+        const openRechargeShop = () => openPromotionShell("recharge", "recharge-shop");
+        const commerceArgs = { openRechargeShop, openItemInfo };
         this.navigation = new MainNavigation(ui, context.pageHost, {
             parent: id => HomeFeatureNavigation.tabForPage(id) ? this.home?.featureHost ?? null : null,
             changed: id => this.home?.showFeature(HomeFeatureNavigation.tabForPage(id) ?? "city", id === "hero-info"),
@@ -138,6 +145,15 @@ export class ApplicationPages {
         this.unregister = [
             ui.setResidentHost("remake-modal", () => context.pageHost),
             ui.setResidentHost("remake-feature", () => this.home?.featureHost ?? null),
+            UIRegistry.bindViewRuntime(PromotionShell, {
+                createBinding: () => {
+                    const home = this.home;
+                    return {
+                        show: () => home?.showPromotion(true),
+                        close: () => home?.showPromotion(false),
+                    };
+                },
+            }),
             UIRegistry.bindViewRuntime(GuildWorldBossView, {
                 createBinding: () => {
                     const home = this.home;
@@ -174,6 +190,9 @@ export class ApplicationPages {
                     return new HomePageBinding(model, home, {
                         tabs: HomeFeatureNavigation.tabs,
                         open: id => {
+                            if (CITY_BAR.some(tab => tab.id === id)) {
+                                ui.closeById("promotion-shell");
+                            }
                             if (id === "recharge-shop") {
                                 openRechargeShop();
                                 return true;
@@ -185,9 +204,11 @@ export class ApplicationPages {
                                 return true;
                             }
                             if (id === "month-card") {
-                                if (commerceOpen()) {
-                                    void ui.open(MonthCardView, commerceArgs).catch(() => {});
-                                }
+                                openPromotionShell("welfare");
+                                return true;
+                            }
+                            if (id === "privilege-shop" || id === "act_privilege") {
+                                openPromotionShell("recharge", "privilege-shop");
                                 return true;
                             }
                             if (id !== "role-profile") {

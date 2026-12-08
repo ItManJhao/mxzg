@@ -1,0 +1,40 @@
+/** 商业化壳的组、页签和装配契约。路由与布局数据独立于 Creator 节点。 */
+import type { AccountModel } from "../../account/AccountModel";
+import { GameRedDotKey } from "../../common/utils/GameRedDotKey";
+import type { BaseView } from "../../../kernel/framework/ui/BaseView";
+
+export type PromotionGroup = "recharge" | "welfare" | "activity";
+export type PromotionTabId = "recharge-shop" | "privilege-shop" | "month-card-honor" | "month-card-supreme";
+export type PromotionPage = "recharge" | "privilege" | "month-card";
+
+export interface PromotionTabData {
+    readonly id: PromotionTabId;
+    readonly page: PromotionPage;
+    readonly order: number;
+    readonly label: string;
+    readonly redDot?: string;
+    readonly cardType?: 1 | 2;
+}
+
+export interface PromotionShellArgs {
+    readonly group: PromotionGroup;
+    readonly tabId?: PromotionTabId;
+    readonly account: AccountModel;
+    /** 主城底栏在当前视口中的高度，单位与引擎可见区域一致。 */
+    readonly bottomNavigationHeight: () => number;
+    readonly openItemInfo: (owner: BaseView, itemId: number, quantity: number) => void;
+}
+
+export const PROMOTION_TABS: Readonly<Record<PromotionGroup, readonly PromotionTabData[]>> = {
+    recharge: [
+        { id: "recharge-shop", page: "recharge", order: 103, label: "commerce.title" },
+        { id: "privilege-shop", page: "privilege", order: 104, label: "commerce.privilege.tab", redDot: GameRedDotKey.PRIVILEGE_SHOP },
+    ],
+    welfare: [
+        { id: "month-card-honor", page: "month-card", order: 2, cardType: 1, label: "commerce.monthCard.honor",
+            redDot: GameRedDotKey.MONTH_CARD_HONOR },
+        { id: "month-card-supreme", page: "month-card", order: 3, cardType: 2, label: "commerce.monthCard.supreme",
+            redDot: GameRedDotKey.MONTH_CARD_SUPREME },
+    ],
+    activity: [],
+};

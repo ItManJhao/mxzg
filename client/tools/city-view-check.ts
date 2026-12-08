@@ -356,7 +356,7 @@ function checkChromePrefab(): void {
   one("btnMail", "BtnMail");
   const activity = comp.activityButtons;
   if (!Array.isArray(activity)) throw new Error("activity buttons missing");
-  assert(activity.length >= 11 && activity.every(ref => componentOf(nodeAt(data, ref), "cc.Button")), "未接入活动入口分组使用现有图与按钮");
+  assert(activity.length >= 10 && activity.every(ref => componentOf(nodeAt(data, ref), "cc.Button")), "未接入活动入口分组使用现有图与按钮");
   one("firstRechargeButton", "ActivityFirstRecharge");
   const firstRecharge = nodeAt(data, comp.firstRechargeButton as { __id__: number });
   const rightRail = childOf(childOf(topDock, "ActGroup"), "RightActivityRail");
@@ -368,6 +368,17 @@ function checkChromePrefab(): void {
   const firstRechargeAnchor = childOf(firstRecharge, "RedDotAnchor");
   assert(firstRechargeAnchor._components?.length === 1 && transformOf(firstRechargeAnchor)?._contentSize?.width === 22,
     "首充公共红点使用独立的预制体锚点");
+  one("privilegeButton", "ActivityPrivilege");
+  const privilege = nodeAt(data, comp.privilegeButton as { __id__: number });
+  const privilegeButton = componentOf(privilege, "cc.Button") as (PrefabObj & { clickEvents: unknown[] }) | undefined;
+  assert(privilege._active && childOf(rightRail, "ActivityPrivilege") === privilege && privilegeButton?.clickEvents.length === 0
+    && !activity.some(ref => nodeAt(data, ref) === privilege), "特权使用右轨独立入口，不会同时触发占位活动");
+  const privilegeAnchor = childOf(privilege, "RedDotAnchor");
+  assert(privilegeAnchor._components?.length === 1 && transformOf(privilegeAnchor)?._contentSize?.width === 22,
+    "特权红点使用独立预制锚点");
+  const privilegeCaption = childOf(privilege, "ActivityCaption");
+  assert(componentOf(privilegeCaption, "cc.Label") && JSON.stringify(privilegeCaption._components
+    ?.map(reference => data[reference.__id__!])).includes("city.privilege"), "主城特权使用独立动态双语标题");
   one("monthCardButton", "ActivityWelfare");
   const welfare = nodeAt(data, comp.monthCardButton as { __id__: number });
   const welfareButton = componentOf(welfare, "cc.Button") as (PrefabObj & { clickEvents: unknown[] }) | undefined;

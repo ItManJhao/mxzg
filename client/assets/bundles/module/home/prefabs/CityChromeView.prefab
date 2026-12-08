@@ -17224,6 +17224,9 @@
     "_children": [
       {
         "__id__": 1205
+      },
+      {
+        "__id__": 1285
       }
     ],
     "_active": true,
@@ -24817,9 +24820,6 @@
         "__id__": 649
       },
       {
-        "__id__": 675
-      },
-      {
         "__id__": 691
       },
       {
@@ -24907,6 +24907,9 @@
     },
     "guildWarCountdown": {
       "__id__": 1010
+    },
+    "privilegeButton": {
+      "__id__": 675
     }
   },
   {
@@ -30176,5 +30179,93 @@
     "instance": null,
     "targetOverrides": null,
     "nestedPrefabInstanceRoots": null
+  },
+  {
+    "__type__": "cc.Node",
+    "_name": "RedDotAnchor",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "_parent": {
+      "__id__": 675
+    },
+    "_children": [],
+    "_active": true,
+    "_components": [
+      {
+        "__id__": 1287
+      }
+    ],
+    "_prefab": {
+      "__id__": 1286
+    },
+    "_lpos": {
+      "__type__": "cc.Vec3",
+      "x": 32,
+      "y": 34,
+      "z": 0
+    },
+    "_lrot": {
+      "__type__": "cc.Quat",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "w": 1
+    },
+    "_lscale": {
+      "__type__": "cc.Vec3",
+      "x": 1,
+      "y": 1,
+      "z": 1
+    },
+    "_mobility": 0,
+    "_layer": 33554432,
+    "_euler": {
+      "__type__": "cc.Vec3",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "_id": ""
+  },
+  {
+    "__type__": "cc.PrefabInfo",
+    "root": {
+      "__id__": 1
+    },
+    "asset": {
+      "__id__": 0
+    },
+    "fileId": "258a67ef-44ae-417f-ad08-0365e6ea90a6",
+    "instance": null,
+    "targetOverrides": null,
+    "nestedPrefabInstanceRoots": null
+  },
+  {
+    "__type__": "cc.UITransform",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 1285
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 1288
+    },
+    "_contentSize": {
+      "__type__": "cc.Size",
+      "width": 22,
+      "height": 22
+    },
+    "_anchorPoint": {
+      "__type__": "cc.Vec2",
+      "x": 0.5,
+      "y": 0.5
+    },
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "9c2eddcf-d02b-49af-8243-9c257cb940f8"
   }
 ]

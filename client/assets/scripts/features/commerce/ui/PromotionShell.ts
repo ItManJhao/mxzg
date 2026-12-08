@@ -1,0 +1,287 @@
+/** 全屏商业化容器。按深链惰性挂载子页，交易与领奖仍归各模块控制器。 */
+import { _decorator, Button, instantiate, Node, Prefab, ScrollView, SpriteFrame, UITransform, Vec2 } from "cc";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { GlobalLog } from "../../../kernel/core/GlobalLog";
+import { PrefabLoader } from "../../../kernel/framework/assets/PrefabLoader";
+import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
+import { CurrencyBar } from "../../common/ui/CurrencyBar";
+import { CommerceController } from "../CommerceController";
+import { CommerceModel } from "../CommerceModel";
+import { MonthCardController } from "../MonthCardController";
+import { MonthCardModel } from "../MonthCardModel";
+import { PROMOTION_TABS, type PromotionGroup, type PromotionPage, type PromotionShellArgs, type PromotionTabData,
+    type PromotionTabId } from "../data/PromotionData";
+import { CommerceEvent } from "../utils/CommerceEvent";
+import { PromotionLayoutUtils as Layout } from "../utils/PromotionLayoutUtils";
+import { CommerceSandboxView } from "./CommerceSandboxView";
+import { MonthCardView } from "./MonthCardView";
+import { PrivilegeShopView } from "./PrivilegeShopView";
+import { PromotionTabCell } from "./PromotionTabCell";
+import { RechargeShopView } from "./RechargeShopView";
+
+const { ccclass, property } = _decorator;
+const PREFABS: Readonly<Record<PromotionPage, string>> = {
+    recharge: "bundles/module/commerce/prefabs/RechargeShopView",
+    privilege: "bundles/module/commerce/prefabs/PrivilegeShopView",
+    "month-card": "bundles/module/commerce/prefabs/MonthCardView",
+};
+
+type EmbeddedPage = RechargeShopView | MonthCardView | PrivilegeShopView;
+
+@UIRegistry.view({
+    id: "promotion-shell",
+    prefab: "bundles/module/commerce/prefabs/PromotionShell",
+    layer: UILayer.Popup,
+    hostId: "remake-feature",
+    cache: false,
+    allowMultiple: false,
+    openFailedKey: "commerce.feedback.openFailed",
+})
+@ccclass("PromotionShell")
+export class PromotionShell extends BaseView<PromotionShellArgs> {
+    @property(UITransform) private background!: UITransform;
+    @property(UITransform) private stage!: UITransform;
+    @property(Node) private mapHeader!: Node;
+    @property(Button) private backButton!: Button;
+    @property(Node) private walletHost!: Node;
+    @property(Prefab) private walletPrefab!: Prefab;
+    @property(ScrollView) private tabScroll!: ScrollView;
+    @property(Prefab) private tabPrefab!: Prefab;
+    @property(SpriteFrame) private rechargeIcon!: SpriteFrame;
+    @property(SpriteFrame) private privilegeIcon!: SpriteFrame;
+    @property(SpriteFrame) private honorIcon!: SpriteFrame;
+    @property(SpriteFrame) private supremeIcon!: SpriteFrame;
+    @property(UITransform) private contentHost!: UITransform;
+
+    private group?: PromotionGroup;
+    private selected?: PromotionTabData;
+    private awaitDefault = false;
+    private tabs: PromotionTabData[] = [];
+    private cells: PromotionTabCell[] = [];
+    private readonly pages = new Map<PromotionPage, EmbeddedPage>();
+    private readonly loading = new Map<PromotionPage, Promise<EmbeddedPage | undefined>>();
+    private current?: EmbeddedPage;
+
+    /** 首次绑定公共栏及窗口级事务；之后的深链仅切换分组和页签。 */
+    public onOpen(args: PromotionShellArgs): void {
+        if (!this.group) {
+            this.onClick(this.backButton, this.close);
+            this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, this.layout));
+            this.onEvent(CommerceEvent.SandboxReady, this.openSandbox);
+            this.onEvent(CommerceEvent.MonthCardUpdated, this.selectWelfareDefault);
+            const wallet = instantiate(this.walletPrefab);
+            wallet.parent = this.walletHost;
+            const bar = wallet.getComponent(CurrencyBar)!;
+            bar.bindAccount(args.account);
+            bar.configure([{ itemId: 900001 }, { itemId: 900002 }]);
+            this.openSandbox();
+        }
+        this.navigate(args.group, args.tabId);
+    }
+
+    /** 同一个壳内变换路由，挂载过的子页与沙盒窗仍由本壳持有。 */
+    public navigate(group: PromotionGroup, tabId?: PromotionTabId): void {
+        if (group !== this.group) {
+            this.group = group;
+            this.rebuildTabs();
+        }
+        this.awaitDefault = group === "welfare" && !tabId && MonthCardController.instance.statusDue;
+        const next = this.tabs.find(tab => tab.id === tabId)
+            ?? (group === "welfare" && !this.awaitDefault ? this.claimableTab() : undefined) ?? this.tabs[0];
+        if (this.awaitDefault) {
+            MonthCardController.instance.refreshIfDue();
+        }
+        this.select(next);
+    }
+
+    private selectWelfareDefault(): void {
+        if (this.awaitDefault && !MonthCardController.instance.statusDue) {
+            this.awaitDefault = false;
+            this.select(this.claimableTab() ?? this.tabs[0]);
+        }
+    }
+
+    private claimableTab(): PromotionTabData | undefined {
+        const type = MonthCardModel.instance.defaultCard()?.cardType;
+        return this.tabs.find(tab => tab.cardType === type);
+    }
+
+    private rebuildTabs(): void {
+        const content = this.tabScroll.content!;
+        this.clearTabs();
+        this.tabs = PROMOTION_TABS[this.group!].slice().sort((left, right) => left.order - right.order);
+        const icons = {
+            "recharge-shop": this.rechargeIcon, "privilege-shop": this.privilegeIcon,
+            "month-card-honor": this.honorIcon, "month-card-supreme": this.supremeIcon,
+        };
+        const tabsWidth = this.tabs.length * Layout.TAB_WIDTH;
+        const width = Math.max(Layout.WIDTH, tabsWidth);
+        content.getComponent(UITransform)!.setContentSize(width, Layout.TAB_HEIGHT);
+        this.cells = this.tabs.map((tab, index) => {
+            const node = instantiate(this.tabPrefab);
+            const cell = node.getComponent(PromotionTabCell)!;
+            cell.bind(tab, icons[tab.id], () => {
+                this.awaitDefault = false;
+                this.select(tab);
+            });
+            node.setPosition((index + 0.5) * Layout.TAB_WIDTH - tabsWidth / 2, 0, 0);
+            node.parent = content;
+            return cell;
+        });
+    }
+
+    private clearTabs(): void {
+        for (const cell of this.cells) {
+            cell.unbindTab();
+            const node = cell.node;
+            if (node?.isValid) {
+                node.removeFromParent();
+                node.destroy();
+            }
+        }
+        this.cells = [];
+    }
+
+    private select(tab: PromotionTabData | undefined): void {
+        if (this.selected === tab && this.current) {
+            return;
+        }
+        this.selected = tab;
+        this.cells.forEach((cell, index) => cell.setSelected(this.tabs[index] === tab));
+        if (this.current) {
+            this.current.node.active = false;
+            this.current = undefined;
+        }
+        if (!tab) {
+            return;
+        }
+        const index = this.tabs.indexOf(tab);
+        this.tabScroll.scrollToOffset(new Vec2(Math.max(0, (index + 0.5) * Layout.TAB_WIDTH - Layout.WIDTH / 2), 0), 0);
+        const page = this.pages.get(tab.page);
+        if (page) {
+            this.show(tab, page);
+            return;
+        }
+        void this.load(tab).then(loaded => {
+            if (loaded && this.selected === tab) {
+                this.show(tab, loaded);
+            }
+        });
+    }
+
+    private load(tab: PromotionTabData): Promise<EmbeddedPage | undefined> {
+        const pending = this.loading.get(tab.page);
+        if (pending) {
+            return pending;
+        }
+        const task = PrefabLoader.loadPrefab(PREFABS[tab.page]).then(prefab => {
+            if (!this.group || !this.node.isValid) {
+                return;
+            }
+            const node = instantiate(prefab);
+            node.active = false;
+            node.parent = this.contentHost.node;
+            PrefabLoader.retainPrefabForNode(prefab, node);
+            try {
+                const page = this.openPage(tab, node);
+                this.pages.set(tab.page, page);
+                return page;
+            } catch (error) {
+                node.destroy();
+                throw error;
+            }
+        }).catch(error => {
+            if (this.group && this.selected?.page === tab.page) {
+                GlobalLog.shared.classified("MODULE", "warn", "PromotionShell", String(error));
+                GlobalUI.instance.toast(GlobalI18n.instance.t("commerce.feedback.openFailed"));
+            }
+        }).then(loaded => {
+            this.loading?.delete(tab.page);
+            return loaded || undefined;
+        });
+        this.loading.set(tab.page, task);
+        return task;
+    }
+
+    private openPage(tab: PromotionTabData, node: Node): EmbeddedPage {
+        if (tab.page === "recharge") {
+            const page = node.getComponent(RechargeShopView)!;
+            page.runOpen();
+            return page;
+        }
+        const openItemInfo = this.args!.openItemInfo;
+        if (tab.page === "privilege") {
+            const page = node.getComponent(PrivilegeShopView)!;
+            page.runOpen({ owner: this, openItemInfo });
+            return page;
+        }
+        const page = node.getComponent(MonthCardView)!;
+        page.selectCard(tab.cardType!);
+        page.runOpen({
+            openRechargeShop: () => this.navigate("recharge", "recharge-shop"),
+            openItemInfo: (_owner, itemId, quantity) => openItemInfo(this, itemId, quantity),
+        });
+        return page;
+    }
+
+    private show(tab: PromotionTabData, page: EmbeddedPage): void {
+        if (page instanceof MonthCardView) {
+            page.selectCard(tab.cardType!);
+        }
+        page.setContentSize(this.contentHost.width, this.contentHost.height);
+        page.node.active = true;
+        this.current = page;
+        if (tab.page !== "month-card") {
+            CommerceController.instance.ensureQuote();
+        }
+    }
+
+    /** 用实际导航高度收紧壳的视口，再按舞台坐标排列顶部与子页。 */
+    private readonly layout = (): void => {
+        const node = this.node;
+        const visible = ViewportLayoutUtils.fitVisibleRoot(node);
+        const navigationHeight = this.args!.bottomNavigationHeight();
+        const size = Layout.layout(visible, navigationHeight);
+        const position = node.position;
+        const bodyHeight = visible.height - navigationHeight;
+        node.getComponent(UITransform)!.setContentSize(visible.width, bodyHeight);
+        node.setPosition(position.x, position.y + navigationHeight * node.scale.y / 2, position.z);
+        this.background.setContentSize(visible.width, visible.height);
+        this.background.node.setPosition(0, -navigationHeight / 2, 0);
+        this.stage.setContentSize(Layout.WIDTH, size.height);
+        this.stage.node.setScale(size.scale, size.scale, 1);
+        this.mapHeader.setPosition(0, size.top - Layout.HEADER_HEIGHT / 2, 0);
+        this.walletHost.setPosition(-20, size.top - Layout.TOP_ROW_CENTER, 0);
+        this.backButton.node.setPosition(Layout.WIDTH / 2 - 56, size.top - Layout.TOP_ROW_CENTER, 0);
+        this.tabScroll.node.setPosition(0, size.top - Layout.TAB_TOP - Layout.TAB_HEIGHT / 2, 0);
+        this.contentHost.node.setPosition(0, size.contentY, 0);
+        this.contentHost.setContentSize(Layout.WIDTH, size.contentHeight);
+        this.current?.setContentSize(Layout.WIDTH, size.contentHeight);
+    };
+
+    /** 所有现金档共用随壳的确认窗，重开壳时继续显示同一份未完成报价。 */
+    private readonly openSandbox = (): void => {
+        const { catalog, sandboxOrder } = CommerceModel.instance.snapshot;
+        const ui = GlobalUI.instance;
+        if (catalog?.sandboxEnabled && sandboxOrder && !ui.isOpen(CommerceSandboxView)) {
+            void ui.openChild(this, CommerceSandboxView, { order: sandboxOrder }).catch(() => {});
+        }
+    };
+
+    /** 切号或关壳撤销挂载及页级监听，控制器的幂等结算仍由账号会话负责。 */
+    public onClose(): void {
+        this.group = undefined;
+        this.selected = undefined;
+        this.current = undefined;
+        this.awaitDefault = false;
+        this.clearTabs();
+        for (const page of this.pages.values()) {
+            page.runDispose();
+        }
+        this.pages.clear();
+    }
+}

@@ -162,6 +162,7 @@ export class AccountComposition {
                 case Protocol.COMMERCE_ORDER_FULFILLED:
                 case Protocol.COMMERCE_FIRST_RECHARGE_CHANGED:
                 case Protocol.COMMERCE_MONTH_CARD_CHANGED:
+                case Protocol.COMMERCE_PRIVILEGE_CHANGED:
                     acceptCommerceChange?.(frame);
                     break;
                 case Protocol.GUILD_UPDATED:

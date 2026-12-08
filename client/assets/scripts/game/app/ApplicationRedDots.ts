@@ -20,6 +20,8 @@ import { MainChapterRedDotUtils } from "../../features/battle/utils/MainChapterR
 import { GameRedDotKey } from "../../features/common/utils/GameRedDotKey";
 import { FirstRechargeModel } from "../../features/commerce/FirstRechargeModel";
 import { MonthCardModel } from "../../features/commerce/MonthCardModel";
+import { PrivilegeShopModel } from "../../features/commerce/PrivilegeShopModel";
+import { PrivilegeShopEvent } from "../../features/commerce/utils/PrivilegeShopEvent";
 import { CommerceEvent } from "../../features/commerce/utils/CommerceEvent";
 import { DailyDungeonController } from "../../features/dungeon/DailyDungeonController";
 import { DailyDungeonModel } from "../../features/dungeon/DailyDungeonModel";
@@ -74,6 +76,7 @@ export class ApplicationRedDots {
         this.unbindCommerce = [
             GlobalEvent.instance.on(CommerceEvent.FirstRechargeUpdated, this, this.refreshFirstRecharge),
             GlobalEvent.instance.on(CommerceEvent.MonthCardUpdated, this, this.refreshMonthCard),
+            GlobalEvent.instance.on(PrivilegeShopEvent.Updated, this, this.refreshPrivilegeShop),
         ];
         this.unbindSocial = [
             GlobalEvent.instance.on(FriendEvent.Updated, this, this.refreshSocial),
@@ -90,6 +93,7 @@ export class ApplicationRedDots {
         this.ready = ready;
         this.refreshFirstRecharge();
         this.refreshMonthCard();
+        this.refreshPrivilegeShop();
         if (ready) {
             this.refreshSnapshot();
             this.refreshChapter();
@@ -196,7 +200,16 @@ export class ApplicationRedDots {
 
     /** 当前角色至少有一张月卡可领时点亮福利红点。 */
     private refreshMonthCard(): void {
-        GlobalRedDot.instance.set(GameRedDotKey.MONTH_CARD, this.ready && MonthCardModel.instance.hasClaimable);
+        const cards = this.ready ? MonthCardModel.instance.snapshot?.cards ?? [] : [];
+        GlobalRedDot.instance.setMany({
+            [GameRedDotKey.MONTH_CARD_HONOR]: cards.some(card => card.cardType === 1 && card.active && card.claimableDays > 0),
+            [GameRedDotKey.MONTH_CARD_SUPREME]: cards.some(card => card.cardType === 2 && card.active && card.claimableDays > 0),
+        });
+    }
+
+    /** 主城入口与特权页签订阅同一路权威红点。 */
+    private refreshPrivilegeShop(): void {
+        GlobalRedDot.instance.set(GameRedDotKey.PRIVILEGE_SHOP, this.ready && PrivilegeShopModel.instance.hasClaimableReward);
     }
 
     /** 主线独立回包更新奖励红点，也支持登录快照的同批通知。 */

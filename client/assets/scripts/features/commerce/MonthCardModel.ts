@@ -11,10 +11,6 @@ export class MonthCardModel extends BaseModel {
         return this.state;
     }
 
-    public get hasClaimable(): boolean {
-        return this.state?.cards.some(card => card.active && card.claimableDays > 0) ?? false;
-    }
-
     /** 首次开窗优先选中可领卡，两张都不可领时选荣耀月卡。 */
     public defaultCard(): MonthCardStatusData | undefined {
         const cards = this.state?.cards;

@@ -3482,7 +3482,8 @@
   {
     "path": "client/assets/bundles/module/commerce/prefabs/MonthCardView.prefab",
     "classes": [
-      "MonthCardView"
+      "MonthCardView",
+      "UIStateItem"
     ],
     "root": {
       "position": {
@@ -3500,7 +3501,7 @@
       "size": {
         "__type__": "cc.Size",
         "width": 640,
-        "height": 800
+        "height": 920
       },
       "anchor": {
         "__type__": "cc.Vec2",
@@ -3518,7 +3519,28 @@
     },
     "specialAnchors": [
       {
+        "node": "HonorStarfield",
+        "anchor": [
+          0.5,
+          1
+        ]
+      },
+      {
+        "node": "SupremeStarfield",
+        "anchor": [
+          0.5,
+          1
+        ]
+      },
+      {
         "node": "RewardCells",
+        "anchor": [
+          0.5,
+          1
+        ]
+      },
+      {
+        "node": "Starfields",
         "anchor": [
           0.5,
           1
@@ -3530,7 +3552,261 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "结构检查通过但视觉待验收",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "b6f54897dff906ee8dfd0434415e52def2b6df9046808f467098f460407b1010"
+    "sha256": "89ad058f27ab2834e971998bab27104c111ceea1d18b99aa2935d4a164b74140"
+  },
+  {
+    "path": "client/assets/bundles/module/commerce/prefabs/PrivilegeShopCell.prefab",
+    "classes": [
+      "PrivilegeShopCell"
+    ],
+    "root": {
+      "position": {
+        "__type__": "cc.Vec3",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "__type__": "cc.Vec3",
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "size": {
+        "__type__": "cc.Size",
+        "width": 612,
+        "height": 184
+      },
+      "anchor": {
+        "__type__": "cc.Vec2",
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "components": {
+      "Widget": 0,
+      "Layout": 1,
+      "Mask": 0,
+      "ScrollView": 0,
+      "Animation": 0,
+      "PrefabInstance": 0
+    },
+    "specialAnchors": [
+      {
+        "node": "ProductName",
+        "anchor": [
+          0,
+          0.5
+        ]
+      },
+      {
+        "node": "ProductEffect",
+        "anchor": [
+          0,
+          0.5
+        ]
+      },
+      {
+        "node": "RewardStrip",
+        "anchor": [
+          0,
+          0.5
+        ]
+      },
+      {
+        "node": "RewardCells",
+        "anchor": [
+          0,
+          0.5
+        ]
+      }
+    ],
+    "scrolls": [],
+    "warnings": [],
+    "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
+    "reviewStatus": "依赖所属页面检查的组合资源",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "4cdc6932d4e646afbaae6b760bde17017bfee7148300198adf4d06dfe5bde345"
+  },
+  {
+    "path": "client/assets/bundles/module/commerce/prefabs/PrivilegeShopView.prefab",
+    "classes": [
+      "PrivilegeShopView"
+    ],
+    "root": {
+      "position": {
+        "__type__": "cc.Vec3",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "__type__": "cc.Vec3",
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "size": {
+        "__type__": "cc.Size",
+        "width": 640,
+        "height": 620
+      },
+      "anchor": {
+        "__type__": "cc.Vec2",
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "components": {
+      "Widget": 3,
+      "Layout": 0,
+      "Mask": 1,
+      "ScrollView": 0,
+      "Animation": 0,
+      "PrefabInstance": 0
+    },
+    "specialAnchors": [
+      {
+        "node": "PrivilegeBanner",
+        "anchor": [
+          0.5,
+          1
+        ]
+      },
+      {
+        "node": "ProductScroll",
+        "anchor": [
+          0.5,
+          1
+        ]
+      },
+      {
+        "node": "view",
+        "anchor": [
+          0.5,
+          1
+        ]
+      },
+      {
+        "node": "content",
+        "anchor": [
+          0,
+          1
+        ]
+      }
+    ],
+    "scrolls": [],
+    "warnings": [],
+    "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
+    "reviewStatus": "结构检查通过但视觉待验收",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "d249e62ce88a19f28d5ba6b4f9ff8832573bd60fc9c6071c7361adf41ba20794"
+  },
+  {
+    "path": "client/assets/bundles/module/commerce/prefabs/PromotionShell.prefab",
+    "classes": [
+      "PromotionShell"
+    ],
+    "root": {
+      "position": {
+        "__type__": "cc.Vec3",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "__type__": "cc.Vec3",
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "size": {
+        "__type__": "cc.Size",
+        "width": 640,
+        "height": 881
+      },
+      "anchor": {
+        "__type__": "cc.Vec2",
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "components": {
+      "Widget": 0,
+      "Layout": 0,
+      "Mask": 2,
+      "ScrollView": 1,
+      "Animation": 0,
+      "PrefabInstance": 0
+    },
+    "specialAnchors": [
+      {
+        "node": "MapHeader",
+        "anchor": [
+          0.5,
+          0
+        ]
+      }
+    ],
+    "scrolls": [
+      {
+        "node": "TabsScroll",
+        "content": {
+          "__id__": 43
+        }
+      }
+    ],
+    "warnings": [],
+    "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
+    "reviewStatus": "依赖所属页面检查的组合资源",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "f795e6f6b36c2ee6dd9f44d719b6a5c9c971443a6ef376ecc9370f3982135584"
+  },
+  {
+    "path": "client/assets/bundles/module/commerce/prefabs/PromotionTabCell.prefab",
+    "classes": [
+      "UIButton",
+      "PromotionTabCell"
+    ],
+    "root": {
+      "position": {
+        "__type__": "cc.Vec3",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "__type__": "cc.Vec3",
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "size": {
+        "__type__": "cc.Size",
+        "width": 176,
+        "height": 122
+      },
+      "anchor": {
+        "__type__": "cc.Vec2",
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "components": {
+      "Widget": 0,
+      "Layout": 0,
+      "Mask": 0,
+      "ScrollView": 0,
+      "Animation": 0,
+      "PrefabInstance": 0
+    },
+    "specialAnchors": [],
+    "scrolls": [],
+    "warnings": [],
+    "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
+    "reviewStatus": "依赖所属页面检查的组合资源",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "634eca23eddd29f5f808790f4e90a801759166d09250511667e99d942d56f183"
   },
   {
     "path": "client/assets/bundles/module/commerce/prefabs/RechargeProductCell.prefab",
@@ -3552,8 +3828,8 @@
       },
       "size": {
         "__type__": "cc.Size",
-        "width": 158,
-        "height": 174
+        "width": 182,
+        "height": 232
       },
       "anchor": {
         "__type__": "cc.Vec2",
@@ -3575,7 +3851,7 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "依赖所属页面检查的组合资源",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "856324daef8d37c63cbdfdb95fc2ac7a76e277798299d9abb332715d37dc2949"
+    "sha256": "c152dc4653d4e297da3c8a7178239679900269b8fe144119e84f643af73ffd8d"
   },
   {
     "path": "client/assets/bundles/module/commerce/prefabs/RechargeShopView.prefab",
@@ -3597,8 +3873,8 @@
       },
       "size": {
         "__type__": "cc.Size",
-        "width": 624,
-        "height": 780
+        "width": 640,
+        "height": 620
       },
       "anchor": {
         "__type__": "cc.Vec2",
@@ -3607,12 +3883,12 @@
       }
     },
     "components": {
-      "Widget": 0,
+      "Widget": 3,
       "Layout": 0,
       "Mask": 1,
       "ScrollView": 0,
       "Animation": 0,
-      "PrefabInstance": 1
+      "PrefabInstance": 0
     },
     "specialAnchors": [
       {
@@ -3635,7 +3911,7 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "结构检查通过但视觉待验收",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "b3cba8f4371a1b0a6c4c9ef37462e81d42e2b7a0ccadbcf8739957bc060adbe9"
+    "sha256": "771dbf9d264cd31fe1ab1c5c1c18f969cfba429eb0a62cb32cf377e3d033d463"
   },
   {
     "path": "client/assets/bundles/module/common/prefabs/BagItemView.prefab",
@@ -9362,7 +9638,7 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "结构检查通过但视觉待验收",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "9252b406385aa7ce90844146c0b2a55c350ad0e3e64b851c7e4c9c5282663922"
+    "sha256": "519797e3fcf9de4b832b9bc220254e6d133550eb1f2877cff48e7a2601ca7179"
   },
   {
     "path": "client/assets/bundles/module/home/prefabs/CityHubView.prefab",

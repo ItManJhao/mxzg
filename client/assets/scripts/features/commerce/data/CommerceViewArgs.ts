@@ -1,10 +1,5 @@
-/** 充值页面只接收钱包模型或沙盒展示报价。 */
-import type { AccountModel } from "../../account/AccountModel";
+/** 商业化沙盒确认窗的冻结报价。 */
 import type { CommerceOrderData } from "./CommerceData";
-
-export interface RechargeShopArgs {
-    readonly account: AccountModel;
-}
 
 export interface CommerceSandboxArgs {
     readonly order: CommerceOrderData;
