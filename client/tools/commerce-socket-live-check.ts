@@ -10,11 +10,12 @@ interface TestSnapshot {
     revision: number;
     role: { id: string; serverId: string; diamonds: number; level: number };
     inventory: { itemId: number; quantity: number }[];
+    godEquipment?: { items: { instanceId: string; templateId: number; slot: number; star: number }[] };
     vip?: { level: number };
 }
 interface Catalog {
     catalogVersion: string;
-    products: { productId: string; baseDiamonds: number; firstBonusDiamonds: number;
+    products: { productId: string; category: string; baseDiamonds: number; firstBonusDiamonds: number;
         firstBonusAvailable: boolean; priceMinor: number; rechargeCredit: number; currency: string; minLevel: number }[];
     totalRecharge: number;
     sandboxEnabled: boolean;
@@ -23,6 +24,7 @@ interface Order { orderId: string; status: string }
 interface Created { order: Order; sandboxToken: string }
 interface Receipt {
     orderId: string; receiptId: string; roleId: string; serverId: string; productId: string;
+    category?: string;
     actualBaseDiamonds: number; actualBonusDiamonds: number; rechargeCredit: number;
     totalRecharge: number; assetRevision: number;
 }
@@ -73,6 +75,32 @@ interface MonthCardReceipt {
     rewards: RewardNotice;
 }
 
+interface PrivilegeStatus {
+    roleId: string;
+    serverId: string;
+    catalogVersion: string;
+    open: boolean;
+    hasClaimableReward: boolean;
+    items: { giftId: number; active: boolean; levelMet: boolean; endsAtSeconds: number; claimedDays: number; claimable: boolean }[];
+}
+interface PrivilegeReceipt {
+    giftId: number;
+    assetRevision: number;
+    diamondCost?: number;
+    rewards: RewardNotice;
+}
+interface QuickBattle {
+    unlocked: boolean;
+    usedCount: number;
+    maxCount: number;
+    resetAt: number;
+    costDiamonds: number;
+}
+interface Tavern {
+    assetRevision: number;
+    tasks: { stars: number }[];
+}
+
 class Peer {
     private readonly wire: WebSocket;
     private readonly opened: Promise<void>;
@@ -82,6 +110,7 @@ class Peer {
     readonly rewardNotices: RewardNotice[] = [];
     firstRechargeChanges = 0;
     monthCardChanges = 0;
+    privilegeChanges = 0;
     state!: TestSnapshot;
 
     constructor(private readonly endpoint: string) {
@@ -111,6 +140,8 @@ class Peer {
             } else if (frame.name === Protocol.COMMERCE_MONTH_CARD_CHANGED) {
                 assert.deepEqual(frame.body, {});
                 this.monthCardChanges++;
+            } else if (frame.name === Protocol.COMMERCE_PRIVILEGE_CHANGED) {
+                this.privilegeChanges++;
             } else if (frame.name === Protocol.REWARD_GRANTED) {
                 this.rewardNotices.push(frame.body as RewardNotice);
             }
@@ -180,14 +211,15 @@ async function newOrders(peer: Peer): Promise<Checkpoint> {
     const catalog = await peer.request<Catalog>("commerce.catalog");
     assert(catalog.sandboxEnabled);
     assert.equal(peer.state.role.level, 1);
+    const products = catalog.products.filter(row => row.category === "RECHARGE_DIAMOND");
     const quantities = [60, 180, 300, 680, 1280, 3280, 6480];
-    assert.deepEqual(catalog.products.map(row => row.productId), quantities.map((_, index) => "recharge_gem_" + (index + 1)));
-    assert.deepEqual(catalog.products.map(row => row.baseDiamonds), quantities);
-    assert.deepEqual(catalog.products.map(row => row.firstBonusDiamonds), quantities);
-    assert.deepEqual(catalog.products.map(row => row.priceMinor), quantities.map(value => value * 10));
-    assert.deepEqual(catalog.products.map(row => row.rechargeCredit), quantities.map(value => value * 10));
-    assert(catalog.products.every(row => row.currency === "CNY" && row.minLevel === 1));
-    const product = catalog.products.find(row => row.firstBonusAvailable);
+    assert.deepEqual(products.map(row => row.productId), quantities.map((_, index) => "recharge_gem_" + (index + 1)));
+    assert.deepEqual(products.map(row => row.baseDiamonds), quantities);
+    assert.deepEqual(products.map(row => row.firstBonusDiamonds), quantities);
+    assert.deepEqual(products.map(row => row.priceMinor), quantities.map(value => value * 10));
+    assert.deepEqual(products.map(row => row.rechargeCredit), quantities.map(value => value * 10));
+    assert(products.every(row => row.currency === "CNY" && row.minLevel === 1));
+    const product = products.find(row => row.firstBonusAvailable);
     assert(product, "Use a dedicated fixture with one unpurchased tier");
     const vip = peer.state.vip;
     const makeIntent = () => ({ productId: product.productId, catalogVersion: catalog.catalogVersion, requestId: randomUUID() });
@@ -443,6 +475,162 @@ async function monthCard(peer: Peer, account: string, endpoint: string, server: 
     }
 }
 
+async function cashPrivilege(peer: Peer, giftId: number, diamonds: number, credit: number): Promise<Receipt> {
+    const catalog = await peer.request<Catalog>(Protocol.COMMERCE_CATALOG);
+    assert(catalog.sandboxEnabled);
+    const productId = "privilege_gift_" + giftId;
+    const offer = catalog.products.find(row => row.productId === productId);
+    assert(offer);
+    assert.equal(offer.category, "PRIVILEGE_GIFT");
+    assert.equal(offer.priceMinor, credit);
+    const intent = { productId, catalogVersion: catalog.catalogVersion, requestId: randomUUID() };
+    const created = await peer.request<Created>(Protocol.COMMERCE_ORDER_CREATE, intent);
+    assert.equal(created.order.status, "PENDING");
+    assert.deepEqual(await peer.request(Protocol.COMMERCE_ORDER_CREATE, intent), created);
+    const before = peer.state;
+    const changes = peer.privilegeChanges;
+    const result = await peer.request<Result>(Protocol.COMMERCE_SANDBOX_CONFIRM, {
+        orderId: created.order.orderId, sandboxToken: created.sandboxToken, outcome: "SUCCESS",
+    });
+    const receipt = result.receipt;
+    assert(receipt);
+    assert.equal(receipt.productId, productId);
+    assert.equal(receipt.category, "PRIVILEGE_GIFT");
+    assert.equal(receipt.actualBaseDiamonds, diamonds);
+    assert.equal(receipt.actualBonusDiamonds, 0);
+    assert.equal(receipt.totalRecharge, catalog.totalRecharge + credit);
+    assert.equal(receipt.assetRevision, before.revision + 1);
+    await waitForCommit(() => peer.state.revision === receipt.assetRevision && peer.privilegeChanges > changes);
+    assert.equal(peer.state.role.diamonds, before.role.diamonds + diamonds);
+    assert.deepEqual(peer.state.vip, before.vip);
+    return receipt;
+}
+
+async function privilegePurchases(peer: Peer, quoteOnly: boolean): Promise<void> {
+    const status = () => peer.request<PrivilegeStatus>(Protocol.COMMERCE_PRIVILEGE_STATUS);
+    const quick = () => peer.request<QuickBattle>(Protocol.CHAPTER_QUICK_BATTLE_INFO);
+    const claimQuick = (quote: QuickBattle) => peer.request<{ state: QuickBattle; notice: RewardNotice }>(
+        Protocol.CHAPTER_QUICK_BATTLE_CLAIM, {
+            requestId: randomUUID(), resetAt: quote.resetAt, usedCount: quote.usedCount, maxDiamondCost: quote.costDiamonds,
+        });
+    const first = await status();
+    assert(first.open);
+    assert.equal(first.roleId, peer.state.role.id);
+    assert.equal(first.serverId, peer.state.role.serverId);
+    assert.deepEqual(first.items.map(item => item.giftId), [100200, 100210, 100610, 100700, 100800]);
+    assert(first.items.every(item => !item.active));
+    await peer.request(Protocol.COMMERCE_PRIVILEGE_BUY, { giftId: 100620, requestId: randomUUID(),
+        catalogVersion: first.catalogVersion }, "PRIVILEGE_UNAVAILABLE");
+    const ordinary = await quick();
+    assert.equal(ordinary.maxCount, 4);
+    assert.equal(ordinary.usedCount, 0);
+    assert.equal(ordinary.costDiamonds, 0);
+    let baselineXp = 0;
+    let baselineRoleXp = 0;
+    if (quoteOnly) {
+        await peer.request(Protocol.CHAPTER_QUICK_BATTLE_CLAIM, {
+            requestId: randomUUID(), resetAt: ordinary.resetAt, usedCount: ordinary.usedCount,
+            maxDiamondCost: ordinary.costDiamonds,
+        }, "QUICK_BATTLE_INPUT_UNAVAILABLE");
+    } else {
+        const original = await claimQuick(ordinary);
+        baselineXp = original.notice.items.find(row => row.itemId === 900101)?.credited ?? 0;
+        baselineRoleXp = original.notice.items.find(row => row.itemId === 900003)?.credited ?? 0;
+        assert(baselineXp > 0);
+        await waitForCommit(() => peer.state.revision === original.notice.assetRevision);
+    }
+    const experience = await cashPrivilege(peer, 100610, 300, 3000);
+    const firstRecharge = await peer.request<FirstRechargeStatus>(Protocol.COMMERCE_FIRST_RECHARGE_STATUS);
+    assert.equal(firstRecharge.totalRecharge, experience.totalRecharge);
+    assert(firstRecharge.tiers[0].qualifiedOn);
+    const cards = await peer.request<MonthCardStatus>(Protocol.COMMERCE_MONTH_CARD_STATUS);
+    assert(cards.cards[0].active);
+    assert.equal(cards.cards[1].cycleCredit, 3000);
+    const speed = await cashPrivilege(peer, 100200, 680, 6800);
+    let quote = await quick();
+    assert.equal(quote.maxCount, 11);
+    let boostedXp = 0;
+    let boostedRoleXp = 0;
+    for (const usedCount of quoteOnly ? [] : [1, 2]) {
+        assert.equal(quote.usedCount, usedCount);
+        assert.equal(quote.costDiamonds, 0);
+        const wallet = peer.state.role.diamonds;
+        const claim = await claimQuick(quote);
+        assert.equal(claim.state.usedCount, usedCount + 1);
+        boostedXp = claim.notice.items.find(row => row.itemId === 900101)?.credited ?? 0;
+        boostedRoleXp = claim.notice.items.find(row => row.itemId === 900003)?.credited ?? 0;
+        // 掉落也可能含经验。线验检查实发明显增长，精确 5000bp 由隔离 Java 规则取证。
+        assert(boostedXp > baselineXp * 1.3 && boostedXp < baselineXp * 1.7);
+        if (baselineRoleXp > 0) {
+            assert(boostedRoleXp > baselineRoleXp * 1.3 && boostedRoleXp < baselineRoleXp * 1.7);
+        }
+        await waitForCommit(() => peer.state.revision === claim.notice.assetRevision);
+        const droppedDiamonds = claim.notice.items.find(row => row.itemId === 900002)?.credited ?? 0;
+        assert.equal(peer.state.role.diamonds, wallet + droppedDiamonds);
+        quote = claim.state;
+    }
+    assert.equal(quote.costDiamonds, quoteOnly ? 0 : 50);
+    for (const [giftId, cost] of [[100700, 980], [100800, 1980]]) {
+        const intent = { giftId, requestId: randomUUID(), catalogVersion: first.catalogVersion };
+        const diamonds = peer.state.role.diamonds;
+        const result = await peer.request<PrivilegeReceipt>(Protocol.COMMERCE_PRIVILEGE_BUY, intent);
+        assert.equal(result.giftId, giftId);
+        assert.equal(result.diamondCost, cost);
+        await waitForCommit(() => peer.state.revision === result.assetRevision);
+        assert.equal(peer.state.role.diamonds, diamonds - cost);
+        assert.deepEqual(await peer.request(Protocol.COMMERCE_PRIVILEGE_BUY, intent), result);
+    }
+    assert.equal((await peer.request<Catalog>(Protocol.COMMERCE_CATALOG)).totalRecharge, speed.totalRecharge);
+    let tavern = await peer.request<Tavern>(Protocol.TAVERN_DISPATCH_LIST);
+    for (let refresh = 1; refresh <= 3; refresh++) {
+        tavern = (await peer.request<{ state: Tavern }>(Protocol.TAVERN_DISPATCH_REFRESH, {
+            requestId: randomUUID(), expectedRevision: tavern.assetRevision,
+        })).state;
+        if (refresh === 1 || refresh === 3) assert(tavern.tasks.some(task => task.stars === 4));
+        if (refresh === 3) assert(tavern.tasks.some(task => task.stars === 5));
+    }
+    const owned = await status();
+    assert.equal(owned.hasClaimableReward, false);
+    assert.equal(owned.items.find(row => row.giftId === 100610)?.endsAtSeconds, 0);
+    assert.equal(owned.items.filter(row => row.active).length, 4);
+    console.log(JSON.stringify({ stage: "privilege-purchases", server: peer.state.role.serverId, controlledQuickSlots: 11,
+        ordinaryQuickSlots: 4, ...(quoteOnly ? { quickRewardBlocked: "QUICK_BATTLE_INPUT_UNAVAILABLE" }
+            : { freeQuickClaims: 3, fourthPrice: quote.costDiamonds, baselineXp, boostedXp, baselineRoleXp, boostedRoleXp }),
+        tavernFirst: 4, tavernThird: 5, totalRecharge: speed.totalRecharge }));
+}
+
+async function godEquipmentPrivilege(peer: Peer, endpoint: string, account: string, server: string): Promise<void> {
+    await peer.request<PrivilegeStatus>(Protocol.COMMERCE_PRIVILEGE_STATUS);
+    const before = peer.state.godEquipment?.items.length ?? 0;
+    await cashPrivilege(peer, 100210, 0, 3000);
+    assert.equal(peer.state.godEquipment?.items.length ?? 0, before);
+    const unread = await peer.request<PrivilegeStatus>(Protocol.COMMERCE_PRIVILEGE_STATUS);
+    assert(unread.hasClaimableReward);
+    assert(unread.items.find(item => item.giftId === 100210)?.claimable);
+    const intent = { giftId: 100210, requestId: randomUUID() };
+    const receipt = await peer.request<PrivilegeReceipt>(Protocol.COMMERCE_PRIVILEGE_CLAIM, intent);
+    assert(receipt.rewards.items.some(row => row.itemId === 901815 && row.credited === 3));
+    assert(receipt.rewards.items.some(row => row.itemId === 901814 && row.credited === 1));
+    await waitForCommit(() => peer.state.revision === receipt.assetRevision);
+    const equipment = peer.state.godEquipment?.items;
+    assert.equal(equipment?.length, before + 1);
+    assert(equipment?.some(item => item.templateId > 0 && item.instanceId));
+    assert.deepEqual(await peer.request(Protocol.COMMERCE_PRIVILEGE_CLAIM, intent), receipt);
+    const done = await peer.request<PrivilegeStatus>(Protocol.COMMERCE_PRIVILEGE_STATUS);
+    assert.equal(done.hasClaimableReward, false);
+    assert.equal(done.items.find(item => item.giftId === 100210)?.claimedDays, 1);
+    peer.close();
+    const reconnect = new Peer(endpoint);
+    try {
+        await reconnect.login(account, server);
+        assert.deepEqual(await reconnect.request(Protocol.COMMERCE_PRIVILEGE_CLAIM, intent), receipt);
+        assert.deepEqual(reconnect.state.godEquipment?.items, equipment);
+    } finally {
+        reconnect.close();
+    }
+    console.log("PASS privilege-persisted-replay: entitled god equipment instance, same receipt after fresh login");
+}
+
 async function run(): Promise<void> {
     const [mode, arg, runId] = process.argv.slice(2);
     let endpoint = "wss://192.168.0.33:18083/api/v1/game/socket";
@@ -450,7 +638,10 @@ async function run(): Promise<void> {
     let server = "dev-hao";
     const first = mode === "first-recharge-isolated" || mode === "first-recharge-dev";
     const month = mode === "month-card-isolated";
-    if (mode === "isolated" || mode === "first-recharge-isolated" || month) {
+    const quoteOnly = mode === "privilege-dev-quote";
+    const privilegeDev = mode === "privilege-dev" || quoteOnly;
+    const privilege = mode === "privilege-isolated" || privilegeDev;
+    if (mode === "isolated" || mode === "first-recharge-isolated" || month || mode === "privilege-isolated") {
         assert(/^[1-9][0-9]{3,4}$/.test(arg) && Number(arg) > 20000 && Number(arg) < 65536);
         assert(runId && /^[a-f0-9-]{36}$/.test(runId));
         const host = "http://127.0.0.1:" + arg;
@@ -460,10 +651,14 @@ async function run(): Promise<void> {
         endpoint = host.replace("http:", "ws:") + "/api/v1/game/socket";
         const accountPrefix = month ? "month_card_it_" : first ? "first_recharge_it_" : "commerce_it_";
         account = accountPrefix + randomUUID().slice(0, 8);
+        if (privilege) account = "privilege_it_" + runId.slice(0, 8);
         server = "local-1";
     } else if (mode === "first-recharge-dev") {
         assert.equal(arg, undefined);
         account = "first_recharge_verify_01";
+    } else if (privilegeDev) {
+        assert.equal(arg, undefined);
+        account = "privilege_verify_01";
     } else {
         assert(mode === "dev-write" || mode === "dev-replay",
             "Use isolated, dev-write, dev-replay, first-recharge-isolated, first-recharge-dev or month-card-isolated");
@@ -472,6 +667,29 @@ async function run(): Promise<void> {
     const peer = new Peer(endpoint);
     try {
         await peer.login(account, server);
+        if (privilege) {
+            if (privilegeDev) {
+                await peer.request("gm.level.set", { requestId: randomUUID(), level: 20 });
+                await peer.request(Protocol.GM_GRANT, { requestId: randomUUID(), kind: "item", configId: 900002, quantity: 5000 });
+                await waitForCommit(() => peer.state.role.level === 20 && peer.state.role.diamonds >= 5000);
+            }
+            await privilegePurchases(peer, quoteOnly);
+            // 神装阶段独立建连，避免把两个连续场景挤进同一秒的帧限额。
+            peer.close();
+            const god = new Peer(endpoint);
+            const godAccount = privilegeDev ? "privilege_lv70_01" : account;
+            try {
+                await god.login(godAccount, server);
+                if (privilegeDev) {
+                    await god.request("gm.level.set", { requestId: randomUUID(), level: 70 });
+                    await waitForCommit(() => god.state.role.level === 70);
+                }
+                await godEquipmentPrivilege(god, endpoint, godAccount, server);
+            } finally {
+                god.close();
+            }
+            return;
+        }
         if (month) {
             await monthCard(peer, account, endpoint, server);
             return;

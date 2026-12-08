@@ -1,4 +1,4 @@
-/** 充值商品、发行区价表与渠道 SKU 的启动入口。目录只读，已创建订单只使用自身冻结的报价。 */
+/** 现金商品、发行区价表与渠道 SKU 的启动入口。目录只读，已创建订单只使用自身冻结的报价。 */
 package com.funsgamex.mxzg.commerce;
 
 import java.io.IOException;
@@ -6,7 +6,10 @@ import java.util.Currency;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Component;
@@ -17,6 +20,7 @@ import tools.jackson.databind.ObjectMapper;
 public class CommerceCatalog {
     static final String STANDARD_CHANNEL = "standard";
     static final String SANDBOX_CHANNEL = "sandbox";
+    static final String PRIVILEGE_GIFT = "PRIVILEGE_GIFT";
     static final long MAX_WIRE_INTEGER = 9_007_199_254_740_991L;
 
     /** 金额按币种最小单位保存，目录拒绝明显无效的报价。 */
@@ -24,17 +28,27 @@ public class CommerceCatalog {
     private static final Pattern IDENTIFIER = Pattern.compile("[A-Za-z0-9_.-]{1,64}");
     private static final Pattern PRODUCT_ID = Pattern.compile("[a-z0-9_.-]{1,64}");
     private static final Pattern SCOPE = Pattern.compile("[a-z0-9_-]{1,32}");
+    private static final String PRIVILEGE_PRODUCT_PREFIX = "privilege_gift_";
+    private static final Map<String, CashOffer> CASH_OFFERS = Stream.of(
+            new CashOffer(100200, 6800, 680, 20), new CashOffer(100610, 3000, 300, 1),
+            new CashOffer(100210, 3000, 0, 70))
+            .collect(Collectors.toUnmodifiableMap(offer -> PRIVILEGE_PRODUCT_PREFIX + offer.giftId(), Function.identity()));
+
+    private record CashOffer(int giftId, long priceMinor, long baseDiamonds, int minLevel) {}
 
     private record Configuration(String catalogVersion, List<ConfiguredProduct> products) {}
 
     private record ConfiguredProduct(String productId, String category, String currency, Long priceMinor,
                                      Long baseDiamonds, Long firstBonusDiamonds, Long rechargeCredit,
-                                     Integer minLevel, List<ChannelSku> channelSkus) {}
+                                     Integer minLevel, Integer giftId, List<ChannelSku> channelSkus) {}
 
     private record ChannelSku(String channelScope, String channelSku) {}
 
     record Product(String productId, String category, String currency, long priceMinor, long baseDiamonds,
                    long firstBonusDiamonds, long rechargeCredit, int minLevel, Map<String, String> channelSkus) {}
+
+    /** 特权状态复用当前部署已上架的现金报价。 */
+    public record PrivilegeQuote(String productId, String currency, long priceMinor, int minLevel) {}
 
     private final String version;
     private final List<Product> products;
@@ -61,7 +75,7 @@ public class CommerceCatalog {
         byId = Map.copyOf(validated);
     }
 
-    String version() {
+    public String version() {
         return version;
     }
 
@@ -71,6 +85,22 @@ public class CommerceCatalog {
 
     Product product(String productId) {
         return byId.get(productId);
+    }
+
+    /** 当前发行区未上架的现金特权没有报价。 */
+    public PrivilegeQuote privilegeQuote(int giftId) {
+        var product = byId.get(PRIVILEGE_PRODUCT_PREFIX + giftId);
+        return product == null ? null : new PrivilegeQuote(product.productId(), product.currency(),
+                product.priceMinor(), product.minLevel());
+    }
+
+    /** 已保存的现金商品标识固定对应特权，换价表后的历史订单仍可按冻结标识履约。 */
+    static int cashGiftId(String productId) {
+        var offer = CASH_OFFERS.get(productId);
+        if (offer == null) {
+            throw new IllegalStateException("现金特权商品标识无效：" + productId);
+        }
+        return offer.giftId();
     }
 
     static boolean isIdentifier(String value) {
@@ -95,13 +125,15 @@ public class CommerceCatalog {
         if (entry == null) {
             throw new IllegalStateException("商业化目录商品为空");
         }
+        boolean cashGift = PRIVILEGE_GIFT.equals(entry.category());
         if (!isProductId(entry.productId()) || !isIdentifier(entry.category()) || entry.category().length() > 48
                 || !isCurrency(entry.currency()) || !inRange(entry.priceMinor(), 1, MAX_PRICE_MINOR)
-                || !inRange(entry.baseDiamonds(), 1, MAX_WIRE_INTEGER)
+                || !inRange(entry.baseDiamonds(), cashGift ? 0 : 1, MAX_WIRE_INTEGER)
                 || !inRange(entry.firstBonusDiamonds(), 0, MAX_WIRE_INTEGER - entry.baseDiamonds())
                 || !inRange(entry.rechargeCredit(), 0, MAX_WIRE_INTEGER)
                 || entry.minLevel() == null || entry.minLevel() < 1
-                || entry.channelSkus() == null || entry.channelSkus().isEmpty()) {
+                || entry.channelSkus() == null || entry.channelSkus().isEmpty()
+                || !validGiftBinding(entry, cashGift)) {
             throw new IllegalStateException("商业化目录商品配置无效：" + entry.productId());
         }
 
@@ -116,6 +148,18 @@ public class CommerceCatalog {
         return new Product(entry.productId(), entry.category(), entry.currency(), entry.priceMinor(),
                 entry.baseDiamonds(), entry.firstBonusDiamonds(), entry.rechargeCredit(), entry.minLevel(),
                 Map.copyOf(channels));
+    }
+
+    /** 现金特权只接受已开放的商品绑定，实付直接计入累充，独立于钻石档首购。 */
+    private static boolean validGiftBinding(ConfiguredProduct entry, boolean cashGift) {
+        if (!cashGift) {
+            return entry.giftId() == null && !entry.productId().startsWith(PRIVILEGE_PRODUCT_PREFIX);
+        }
+        var offer = CASH_OFFERS.get(entry.productId());
+        return offer != null && entry.giftId() != null && entry.giftId() == offer.giftId()
+                && "CNY".equals(entry.currency()) && entry.priceMinor() == offer.priceMinor()
+                && entry.baseDiamonds() == offer.baseDiamonds() && entry.minLevel() == offer.minLevel()
+                && entry.firstBonusDiamonds() == 0 && entry.rechargeCredit() == offer.priceMinor();
     }
 
     private static boolean inRange(Long value, long minimum, long maximum) {

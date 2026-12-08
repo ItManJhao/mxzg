@@ -12,6 +12,7 @@ import { mxzg } from "../assets/scripts/game/protocol/GameProtocol.generated";
 
 /** 同一业务意图键在claim、status及历史回执中保持一致。 */
 const requestId = "12345678-1234-1234-1234-123456789abc";
+const boundedQuickBattle = { requestId, resetAt: 1_800_000_000, usedCount: 1, maxDiamondCost: 0 };
 /** 超过JS安全整数的实例ID必须保持文本。 */
 const instanceId = "9223372036854775807";
 /** 真实发放最小强类型夹具，空集合是明确的本次没有该类型结果。 */
@@ -56,7 +57,12 @@ function checkJavaWire(): void {
     assert.deepEqual(claim.body, receipt);
     assert.deepEqual(status.body, { requestId, status: "COMMITTED", receipt });
     assert.equal(typeof (claim.body as typeof receipt).actual.spirits.items[0].instanceId, "string");
+    const quickBattle = frame("request", Protocol.CHAPTER_QUICK_BATTLE_CLAIM, boundedQuickBattle);
+    const javaQuickBattle = new Uint8Array(readFileSync("backend/target/quick-battle-claim-bounded.pb"));
+    assert.deepEqual(GameProtocolCodecUtils.decodeGameFrame(javaQuickBattle), quickBattle);
+    assert.deepEqual(new Uint8Array(GameProtocolCodecUtils.encodeGameFrame(quickBattle)), javaQuickBattle);
     console.log("PASS Java/TS idle claim binary receipt/status and frozen actual details");
+    console.log("PASS Java/TS quick battle request and explicit zero maximum cost");
 }
 
 /** 检查真实明细的数量/版本标量，不将数字字符串或不安全整数解释为已确认资产。 */
@@ -199,6 +205,9 @@ function checkSocketWire(): void {
 
 /** 验证挂机领取和状态回复往返，以及必填字段和数值类型。 */
 function main(): void {
+    roundTrip(frame("request", Protocol.CHAPTER_QUICK_BATTLE_CLAIM, boundedQuickBattle));
+    const { requestId: quickId, resetAt, usedCount } = boundedQuickBattle;
+    roundTrip(frame("request", Protocol.CHAPTER_QUICK_BATTLE_CLAIM, { requestId: quickId, resetAt, usedCount }));
     roundTrip(frame("request", Protocol.CHAPTER_IDLE_CLAIM, { requestId, expectedOperationVersion: Number.MAX_SAFE_INTEGER }));
     roundTrip(frame("request", Protocol.CHAPTER_IDLE_CLAIM_STATUS, { requestId }));
     roundTrip(frame("response", Protocol.CHAPTER_IDLE_CLAIM, receipt));

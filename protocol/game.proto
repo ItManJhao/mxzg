@@ -271,6 +271,10 @@ message Frame {
     MonthCardStatus month_card_status = 261;
     MonthCardClaimRequest month_card_claim_request = 262;
     MonthCardClaimReceipt month_card_claim_receipt = 263;
+    PrivilegeShopStatus privilege_shop_status = 264;
+    PrivilegeShopBuyRequest privilege_shop_buy_request = 265;
+    PrivilegeShopClaimRequest privilege_shop_claim_request = 266;
+    PrivilegeShopReceipt privilege_shop_receipt = 267;
   }
 }
 
@@ -2441,6 +2445,7 @@ message ChapterQuickBattleClaim {
   required string request_id = 1;
   required int64 reset_at = 2;
   required uint32 used_count = 3;
+  optional int64 max_diamond_cost = 4;
 }
 message ChapterQuickBattleReceipt {
   required string request_id = 1;
@@ -3387,6 +3392,7 @@ message CommerceReceipt {
   required int64 recharge_credit = 8;
   required int64 total_recharge = 9;
   required int64 asset_revision = 10;
+  optional string category = 11;
 }
 
 // 当前角色的超值首充状态；累计充值为 ×100 定点整数，未安排后续解锁时返回 0 毫秒。
@@ -3478,4 +3484,60 @@ message MonthCardClaimReceipt {
   required uint32 claimed_days_delta = 6;
   required RewardNotice rewards = 7;
   required int64 asset_version = 8;
+}
+
+// 特权目录与当前角色持有状态。时间按区服计算，结束时间为不含该秒的 Unix 秒。
+message PrivilegeShopStatus {
+  required string server_id = 1;
+  required string role_id = 2;
+  required bool open = 3;
+  required int64 server_time_seconds = 4;
+  // 五项特权规则的报价标识，用于钻石购买。
+  required string catalog_version = 5;
+  repeated PrivilegeShopItem items = 6;
+  required bool has_claimable_reward = 7;
+  required string cash_catalog_version = 8;
+}
+
+message PrivilegeShopItem {
+  required uint32 gift_id = 1;
+  required uint32 rank = 2;
+  required uint32 min_level = 3;
+  optional string product_id = 4;
+  optional string currency = 5;
+  optional int64 price_minor = 6;
+  optional int64 diamond_cost = 7;
+  required bool level_met = 8;
+  required bool active = 9;
+  required bool permanent = 10;
+  required int64 ends_at_seconds = 11;
+  required bool expired = 12;
+  required bool can_buy = 13;
+  repeated ChapterReward rewards = 14;
+  required uint32 claimed_days = 15;
+  required bool claimable = 16;
+  required bool pending_settlement = 17;
+}
+
+message PrivilegeShopBuyRequest {
+  optional int64 gift_id = 1;
+  optional string request_id = 2;
+  optional string catalog_version = 3;
+}
+
+message PrivilegeShopClaimRequest {
+  optional int64 gift_id = 1;
+  optional string request_id = 2;
+}
+
+// 权威扣钻或领奖的持久回执，相同请求重放原回执。
+message PrivilegeShopReceipt {
+  required string request_id = 1;
+  required string receipt_id = 2;
+  required string role_id = 3;
+  required string server_id = 4;
+  required uint32 gift_id = 5;
+  required int64 asset_revision = 6;
+  required RewardNotice rewards = 7;
+  optional int64 diamond_cost = 8;
 }

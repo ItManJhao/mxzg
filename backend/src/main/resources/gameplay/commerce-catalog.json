@@ -1,5 +1,5 @@
 {
-    "catalogVersion": "stage0-cn-1",
+    "catalogVersion": "stage0-cn-2",
     "products": [
         {
             "productId": "recharge_gem_1", "category": "RECHARGE_DIAMOND", "currency": "CNY",
@@ -55,6 +55,30 @@
             "channelSkus": [
                 { "channelScope": "standard", "channelSku": "recharge_gem_7" },
                 { "channelScope": "sandbox", "channelSku": "recharge_gem_7" }
+            ]
+        },
+        {
+            "productId": "privilege_gift_100200", "category": "PRIVILEGE_GIFT", "currency": "CNY", "giftId": 100200,
+            "priceMinor": 6800, "baseDiamonds": 680, "firstBonusDiamonds": 0, "rechargeCredit": 6800, "minLevel": 20,
+            "channelSkus": [
+                { "channelScope": "standard", "channelSku": "privilege_gift_100200" },
+                { "channelScope": "sandbox", "channelSku": "privilege_gift_100200" }
+            ]
+        },
+        {
+            "productId": "privilege_gift_100610", "category": "PRIVILEGE_GIFT", "currency": "CNY", "giftId": 100610,
+            "priceMinor": 3000, "baseDiamonds": 300, "firstBonusDiamonds": 0, "rechargeCredit": 3000, "minLevel": 1,
+            "channelSkus": [
+                { "channelScope": "standard", "channelSku": "privilege_gift_100610" },
+                { "channelScope": "sandbox", "channelSku": "privilege_gift_100610" }
+            ]
+        },
+        {
+            "productId": "privilege_gift_100210", "category": "PRIVILEGE_GIFT", "currency": "CNY", "giftId": 100210,
+            "priceMinor": 3000, "baseDiamonds": 0, "firstBonusDiamonds": 0, "rechargeCredit": 3000, "minLevel": 70,
+            "channelSkus": [
+                { "channelScope": "standard", "channelSku": "privilege_gift_100210" },
+                { "channelScope": "sandbox", "channelSku": "privilege_gift_100210" }
             ]
         }
     ]

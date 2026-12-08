@@ -61,7 +61,7 @@ export class RechargeShopView extends BaseView<RechargeShopArgs> {
         this.progressText.string = next === null
             ? i18n.t("commerce.progressMax", current)
             : i18n.t("commerce.progress", current, next);
-        this.productScroll.list.setData(catalog?.products ?? []);
+        this.productScroll.list.setData(catalog?.products.filter(product => product.category === "RECHARGE_DIAMOND") ?? []);
     }
 
     private renderProduct(node: Node, product: CommerceProductData): void {

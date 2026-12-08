@@ -11,6 +11,7 @@ import com.funsgamex.mxzg.hero.HeroRepository;
 import com.funsgamex.mxzg.hero.HeroSkillPanelRules;
 import com.funsgamex.mxzg.inventory.InventoryService;
 import com.funsgamex.mxzg.network.AssetSyncService;
+import com.funsgamex.mxzg.privilege.PrivilegeGiftService;
 import com.funsgamex.mxzg.quest.QuestMetric;
 import com.funsgamex.mxzg.quest.QuestProgressEvent;
 import com.funsgamex.mxzg.reward.RewardFeedbackService;
@@ -40,6 +41,8 @@ import org.springframework.web.server.ResponseStatusException;
 public class TavernDispatchService {
     /** 请求和派遣任务的规范持久 UUID 格式。 */
     private static final Pattern UUID_FORMAT = Pattern.compile("[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}");
+    private static final int ADVANCED_CAFE_GIFT_ID = 100700;
+    private static final int LUXURY_CAFE_GIFT_ID = 100800;
 
     /** endsAt 为零表示待派遣，非零为可领取的服务器 Unix 秒。heroLimit 是允许选择的上限。 */
     public record Task(String taskId, int configId, int stars, int durationSeconds, int pointCost, int heroLimit,
@@ -59,8 +62,9 @@ public class TavernDispatchService {
     /** 持久化任务信息，通过策划 ID 装配投影。 */
     record Dispatch(String taskId, int configId, int order, long endsAt, List<String> heroIds) {}
 
-    /** 刷新状态。history 跨日保留，计次与 daily 在当地零点重置。 */
-    record Board(long resetAt, int refreshCount, Map<Integer, Integer> history, Map<Integer, Integer> daily) {}
+    /** 刷新状态。history 跨日保留，计次、特殊任务限制和两项特权触发标记在区服零点重置。 */
+    record Board(long resetAt, int refreshCount, Map<Integer, Integer> history, Map<Integer, Integer> daily,
+                 boolean advancedPrivilegeGuaranteed, boolean luxuryPrivilegeGuaranteed) {}
 
     /** 校验时只使用模板元素、职业和真实星级。 */
     private record EligibleHero(int stars, int element, int profession) {
@@ -101,13 +105,14 @@ public class TavernDispatchService {
     private final AssetSyncService sync;
     /** 派遣时间固定后在原事务同步提交每日接取计数。 */
     private final ApplicationEventPublisher events;
+    private final PrivilegeGiftService gifts;
 
     /** 注入现行身份、事务、角色与资产服务，不建立第二套库存或客户端可改的时钟。 */
     public TavernDispatchService(SessionService sessions, RoleRepository roles, TavernDispatchRepository repository,
             HeroRepository heroes, HeroSkillPanelRules heroRules, TavernDispatchRules rules, TavernPointService points,
             MainChapterService chapters, MainChapterRules chapterRules, InventoryService inventory,
             RewardGrantService grants, RewardFeedbackService feedback, GameClock clock, AssetSyncService sync,
-            ApplicationEventPublisher events) {
+            ApplicationEventPublisher events, PrivilegeGiftService gifts) {
         this.sessions = sessions;
         this.roles = roles;
         this.repository = repository;
@@ -123,6 +128,7 @@ public class TavernDispatchService {
         this.clock = clock;
         this.sync = sync;
         this.events = events;
+        this.gifts = gifts;
         grants.requireSupported(rules.rewardIds());
     }
 
@@ -149,17 +155,25 @@ public class TavernDispatchService {
         if (roles.revision(role) != expectedRevision) {
             throw reject(HttpStatus.CONFLICT, "TAVERN_STALE_STATE");
         }
-        var board = loadBoard(role, clock.epochSeconds());
+        long now = clock.epochSeconds();
+        var board = loadBoard(role, now);
         long free = rules.freeRefreshes();
         if (board.refreshCount() >= free && !inventory.debit(role, rules.refreshItemId(), 1)
                 && !roles.debitDiamonds(role, rules.refreshGemCost())) {
             throw reject(HttpStatus.CONFLICT, "TAVERN_INSUFFICIENT_REFRESH_COST");
         }
         int count = Math.incrementExact(board.refreshCount());
-        var draw = rules.draw(count, board.history(), board.daily(), ThreadLocalRandom.current());
+        // 特权只在当日指定序号生效；购买沿用免费、券、钻石共用的成功刷新序号。
+        boolean guaranteeFour = count == 1 && !board.advancedPrivilegeGuaranteed()
+                && gifts.live(role, ADVANCED_CAFE_GIFT_ID, now);
+        boolean guaranteeFive = count == 3 && !board.luxuryPrivilegeGuaranteed()
+                && gifts.live(role, LUXURY_CAFE_GIFT_ID, now);
+        var draw = rules.draw(count, board.history(), board.daily(), guaranteeFour, guaranteeFive,
+                ThreadLocalRandom.current());
         repository.removeOffers(role);
         repository.addOffers(role, draw.tasks());
-        var next = new Board(board.resetAt(), count, draw.history(), draw.daily());
+        var next = new Board(board.resetAt(), count, draw.history(), draw.daily(),
+                board.advancedPrivilegeGuaranteed() || guaranteeFour, board.luxuryPrivilegeGuaranteed() || guaranteeFive);
         repository.updateBoard(role, next);
         return commit(token, role, command, next, 0, null);
     }
@@ -235,7 +249,7 @@ public class TavernDispatchService {
         return role;
     }
 
-    /** 新角色领取初始货架，跨日只清免费刷新与特殊任务当日限制。 */
+    /** 新角色领取初始货架，跨日清刷新次数、特殊任务当日限制和特权触发标记。 */
     private Board loadBoard(String role, long now) {
         var board = repository.board(role);
         if (board != null && now < board.resetAt()) {
@@ -243,7 +257,7 @@ public class TavernDispatchService {
         }
         long resetAt = Instant.ofEpochSecond(now).atZone(clock.zone()).toLocalDate().plusDays(1)
                 .atStartOfDay(clock.zone()).toEpochSecond();
-        var next = new Board(resetAt, 0, board == null ? Map.of() : board.history(), Map.of());
+        var next = new Board(resetAt, 0, board == null ? Map.of() : board.history(), Map.of(), false, false);
         if (board == null) {
             repository.createBoard(role, next);
             repository.addOffers(role, rules.initialTasks());

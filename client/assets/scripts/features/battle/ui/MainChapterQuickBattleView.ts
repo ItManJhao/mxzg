@@ -97,7 +97,7 @@ export class MainChapterQuickBattleView extends BaseView {
             this.rewardStage = stage;
         }
         const quote = model.quickBattle;
-        const remaining = quote ? quote.maxCount - quote.usedCount : 0;
+        const remaining = quote ? Math.max(0, quote.maxCount - quote.usedCount) : 0;
         const free = !!quote?.unlocked && remaining > 0 && quote.costDiamonds === 0;
         this.bannerQuota.string = quote?.unlocked ? GlobalI18n.instance.t("battle.quickCount", quote.maxCount) : "—";
         this.countLabel.string = !quote ? GlobalI18n.instance.t("battle.quickCountPending")

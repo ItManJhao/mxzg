@@ -2,6 +2,8 @@
 package com.funsgamex.mxzg.commerce;
 
 import static com.funsgamex.mxzg.commerce.CommerceCatalog.MAX_WIRE_INTEGER;
+import static com.funsgamex.mxzg.commerce.CommerceCatalog.PRIVILEGE_GIFT;
+import static com.funsgamex.mxzg.commerce.CommerceCatalog.cashGiftId;
 import static java.nio.charset.StandardCharsets.UTF_8;
 
 import com.funsgamex.mxzg.commerce.CommerceOrderRepository.Position;
@@ -13,7 +15,9 @@ import com.funsgamex.mxzg.commerce.PaymentVerifier.PaymentProof;
 import com.funsgamex.mxzg.commerce.PaymentVerifier.VerifiedPayment;
 import com.funsgamex.mxzg.commerce.firstrecharge.FirstRechargeService;
 import com.funsgamex.mxzg.commerce.monthcard.MonthCardService;
+import com.funsgamex.mxzg.network.AssetSyncService;
 import com.funsgamex.mxzg.network.SocketRejection;
+import com.funsgamex.mxzg.privilege.PrivilegeShopService;
 import com.funsgamex.mxzg.role.RoleRepository;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -63,7 +67,7 @@ public class CommerceOrders {
 
     public record ReceiptData(String orderId, String receiptId, String roleId, String serverId, String productId,
                               long actualBaseDiamonds, long actualBonusDiamonds, long rechargeCredit,
-                              long totalRecharge, long assetRevision) {}
+                              long totalRecharge, long assetRevision, String category) {}
 
     public record SyncData(List<OrderData> orders, List<ReceiptData> receipts, String nextCursor, long totalRecharge) {}
 
@@ -93,23 +97,28 @@ public class CommerceOrders {
     private final CommerceCatalog catalog;
     private final CommerceOrderRepository repository;
     private final RoleRepository roles;
+    private final AssetSyncService assetSync;
     private final ApplicationEventPublisher events;
     private final FirstRechargeService firstRecharge;
     private final MonthCardService monthCards;
+    private final PrivilegeShopService privilegeShop;
     private final TransactionTemplate transaction;
     private final TransactionTemplate withoutTransaction;
     private final SecureRandom random = new SecureRandom();
 
     /** 每次确认付款和每次发货各自提交，发货失败后保留已经落盘的 PAID 记录。 */
     public CommerceOrders(CommerceCatalog catalog, CommerceOrderRepository repository, RoleRepository roles,
-                          PlatformTransactionManager manager, ApplicationEventPublisher events,
-                          FirstRechargeService firstRecharge, MonthCardService monthCards) {
+                          AssetSyncService assetSync, PlatformTransactionManager manager,
+                          ApplicationEventPublisher events, FirstRechargeService firstRecharge,
+                          MonthCardService monthCards, PrivilegeShopService privilegeShop) {
         this.catalog = catalog;
         this.repository = repository;
         this.roles = roles;
+        this.assetSync = assetSync;
         this.events = events;
         this.firstRecharge = firstRecharge;
         this.monthCards = monthCards;
+        this.privilegeShop = privilegeShop;
         transaction = new TransactionTemplate(manager);
         transaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
         // 已由角色行串行化同角色写入，查询尚不存在的历史键时避免不同角色之间的间隙锁。
@@ -135,7 +144,7 @@ public class CommerceOrders {
         });
     }
 
-    /** 在角色行锁内先处理请求重放，只有新订单校验现行价表和可售门槛。 */
+    /** 角色锁内先处理请求重放，新单写入后同事务校验并预留现金特权。 */
     public OrderData createOrder(String serverId, String roleId, String productId, String catalogVersion,
                                  String requestId, boolean sandboxEnabled) {
         byte[] requestKey = encodeKey(requestId);
@@ -165,6 +174,9 @@ public class CommerceOrders {
                     product.baseDiamonds(), product.firstBonusDiamonds(), product.rechargeCredit(), OrderStatus.PENDING,
                     System.currentTimeMillis(), null, null, sandboxEnabled ? sandboxToken() : null, null);
             repository.insert(serverId, roleId, requestKey, digest, order);
+            if (PRIVILEGE_GIFT.equals(order.category())) {
+                privilegeShop.reserveCash(serverId, roleId, cashGiftId(order.productId()), order.orderId());
+            }
             return order;
         });
     }
@@ -234,19 +246,23 @@ public class CommerceOrders {
             return transaction.execute(status -> {
                 requireRole(serverId, roleId, true);
                 var current = requireOrder(serverId, roleId, verified.orderId(), true);
+                var order = current.data();
                 byte[] reference = verified.outcome() == PaymentOutcome.PAID ? encodeKey(verified.providerPaymentRef()) : null;
-                if (current.data().status() != OrderStatus.PENDING) {
+                if (order.status() != OrderStatus.PENDING) {
                     if (reference != null && !Arrays.equals(reference, current.providerPaymentRef())) {
                         throw rejected("COMMERCE_PAYMENT_CONFLICT", "当前订单状态与该支付引用冲突");
                     }
-                    return current.data();
+                    return order;
                 }
                 OrderStatus result = switch (verified.outcome()) {
                     case PAID -> OrderStatus.PAID;
                     case FAILED -> OrderStatus.FAILED;
                     case CANCELLED -> OrderStatus.CANCELLED;
                 };
-                repository.recordPayment(current.data().orderId(), result, reference, System.currentTimeMillis());
+                repository.recordPayment(order.orderId(), result, reference, System.currentTimeMillis());
+                if (result != OrderStatus.PAID && PRIVILEGE_GIFT.equals(order.category())) {
+                    privilegeShop.releaseCash(serverId, roleId, cashGiftId(order.productId()), order.orderId());
+                }
                 return requireOrder(serverId, roleId, verified.orderId(), false).data();
             });
         } catch (DuplicateKeyException failure) {
@@ -254,7 +270,7 @@ public class CommerceOrders {
         }
     }
 
-    /** 发货固定依次锁角色、订单、商品历史。金额和资产版本超限会回滚本次到账，保留 PAID。 */
+    /** 发货依次锁角色、订单、商品历史和特权权益。到账失败整体回滚并保留 PAID。 */
     private OrderData fulfillPaidOrder(String serverId, String roleId, String orderId) {
         try {
             return transaction.execute(status -> {
@@ -275,14 +291,21 @@ public class CommerceOrders {
                 requireWireRange(Math.incrementExact(role.assetRevision()));
                 long now = System.currentTimeMillis();
                 repository.recordHistory(serverId, roleId, order.productId(), history, firstBonusOrderId, now);
+                if (PRIVILEGE_GIFT.equals(order.category())) {
+                    privilegeShop.fulfillCash(serverId, roleId, cashGiftId(order.productId()), orderId);
+                }
                 if (order.rechargeCredit() > 0) {
                     repository.updateRecharge(serverId, roleId, totalRecharge);
                 }
-                // 钱包入口复用统一资产版本登记，到账事务只递增一次版本。
-                requireWireRange(roles.creditCurrency(roleId, 0, diamonds).diamondsAfter());
+                // 特权道具和钱包共用一次资产版本登记；无钻石的权益变更直接登记。
+                if (diamonds > 0) {
+                    requireWireRange(roles.creditCurrency(roleId, 0, diamonds).diamondsAfter());
+                } else {
+                    assetSync.changed(roleId);
+                }
                 long revision = roles.revision(roleId);
                 var receipt = new ReceiptData(orderId, UUID.randomUUID().toString(), roleId, serverId, order.productId(),
-                        order.baseDiamonds(), bonus, order.rechargeCredit(), totalRecharge, revision);
+                        order.baseDiamonds(), bonus, order.rechargeCredit(), totalRecharge, revision, order.category());
                 repository.complete(receipt, now);
                 firstRecharge.recordQualifiedTiers(serverId, roleId, orderId, role.totalRecharge(), totalRecharge);
                 if (order.rechargeCredit() > 0) {

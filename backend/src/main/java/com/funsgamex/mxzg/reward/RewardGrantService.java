@@ -5,6 +5,8 @@
  */
 package com.funsgamex.mxzg.reward;
 
+import com.funsgamex.mxzg.hero.GodEquipmentRepository;
+import com.funsgamex.mxzg.hero.GodEquipmentRules;
 import com.funsgamex.mxzg.hero.HeroGrantService;
 import com.funsgamex.mxzg.inventory.InventoryService;
 import com.funsgamex.mxzg.inventory.TimedInventoryService;
@@ -36,6 +38,8 @@ import tools.jackson.databind.ObjectMapper;
 public class RewardGrantService {
     /** 单次期限实例写入最多1000件的技术保护；超限整单拒绝，不是持有容量且不静默截奖。 */
     private static final int MAX_TIMED_GRANT_QUANTITY = 1_000;
+    /** 大于信箱全部补领 256×7 的单次兑换保护，超限时整单回滚。 */
+    private static final int MAX_GOD_EQUIPMENT_DROP_QUANTITY = 2_048;
     /** 原item表的类型索引，仅支持明确接入的领域分路，未知类型没有普通库存兜底。 */
     private final Map<Integer, Integer> types;
     /** 仅记录原物品配置 place=1 的装备品质，穿脱返还不经过奖励入口。 */
@@ -58,6 +62,8 @@ public class RewardGrantService {
     private final AssetSyncService sync;
     /** 奖励英雄真实入库领域；旧无英雄专项可不装配，但不得据此创建假堆叠。 */
     private final HeroGrantService heroes;
+    /** 随机神装直接生成独立实例，使用既有神装库存和真实词条。 */
+    private final GodEquipmentRepository godEquipment;
     /** 可信新获得装备按品质计入成就，和本次奖励一并提交。 */
     private final ApplicationEventPublisher events;
 
@@ -87,15 +93,24 @@ public class RewardGrantService {
             InventoryService inventory, TimedItemRules timedRules, TimedInventoryService timed,
             SpiritInventoryService spirits, TavernPointService tavernPoints, AssetSyncService sync,
             ObjectMapper json) {
-        this(roles, experience, inventory, timedRules, timed, spirits, tavernPoints, sync, json, null, ignored -> {});
+        this(roles, experience, inventory, timedRules, timed, spirits, tavernPoints, sync, json, null, null, ignored -> {});
     }
 
-    /** 正常应用装配真实英雄领域，资格和幂等仍由调用业务持有。 */
-    @Autowired
+    /** 保留原英雄发奖独立装配入口。 */
     public RewardGrantService(RoleRepository roles, RoleExperienceService experience,
             InventoryService inventory, TimedItemRules timedRules, TimedInventoryService timed,
             SpiritInventoryService spirits, TavernPointService tavernPoints, AssetSyncService sync,
             ObjectMapper json, HeroGrantService heroes, ApplicationEventPublisher events) {
+        this(roles, experience, inventory, timedRules, timed, spirits, tavernPoints, sync, json, heroes, null, events);
+    }
+
+    /** 应用装配真实英雄和神装领域，资格及幂等由调用业务持有。 */
+    @Autowired
+    public RewardGrantService(RoleRepository roles, RoleExperienceService experience,
+            InventoryService inventory, TimedItemRules timedRules, TimedInventoryService timed,
+            SpiritInventoryService spirits, TavernPointService tavernPoints, AssetSyncService sync,
+            ObjectMapper json, HeroGrantService heroes, GodEquipmentRepository godEquipment,
+            ApplicationEventPublisher events) {
         this.roles = roles;
         this.experience = experience;
         this.inventory = inventory;
@@ -105,6 +120,7 @@ public class RewardGrantService {
         this.spirits = spirits;
         this.sync = sync;
         this.heroes = heroes;
+        this.godEquipment = godEquipment;
         this.events = events;
         var index = new HashMap<Integer, Integer>();
         var qualities = new HashMap<Integer, Integer>();
@@ -181,9 +197,14 @@ public class RewardGrantService {
         for (var reward : merged) {
             int id = reward.itemId();
             long requested = reward.quantity();
+            int type = requireType(id);
+            if (type == 14) {
+                grantGodEquipment(roleId, requested, random, outcomes);
+                continue;
+            }
             long credited = requested;
             var reason = RewardGrantResult.Reduction.NONE;
-            switch (requireType(id)) {
+            switch (type) {
                 case 1 -> roles.creditCurrency(roleId, requested, 0);
                 case 2 -> roles.creditCurrency(roleId, 0, requested);
                 case 3 -> {
@@ -236,6 +257,18 @@ public class RewardGrantService {
                 new SpiritInventoryService.State(SpiritInventoryService.SCHEMA_VERSION, spiritItems), heroItems);
     }
 
+    /** 910200 获得即兑换，实际到账按抽中的神装模板汇总，且独立发放也递增资产版本。 */
+    private void grantGodEquipment(String roleId, long quantity, RandomGenerator random,
+            List<RewardGrantResult.Outcome> outcomes) {
+        var templates = new LinkedHashMap<Integer, Long>();
+        for (long unit = 0; unit < quantity; unit++) {
+            templates.merge(godEquipment.grantRandomDrop(roleId, random), 1L, Math::addExact);
+        }
+        sync.changed(roleId);
+        templates.forEach((id, amount) -> outcomes.add(
+                new RewardGrantResult.Outcome(id, amount, amount, 0, RewardGrantResult.Reduction.NONE)));
+    }
+
     /** 全量预检并精确合并同ID，保留首次出现顺序；不得拆行绕过精灵批量保护。 */
     private List<Reward> prepare(List<Reward> rewards, Context context) {
         if (rewards == null) {
@@ -261,6 +294,8 @@ public class RewardGrantService {
                 if (heroQuantity > HeroGrantService.MAX_GRANT_QUANTITY) {
                     throw new IllegalArgumentException("英雄奖励合计技术批量超限");
                 }
+            } else if (type == 14 && entry.getValue() > MAX_GOD_EQUIPMENT_DROP_QUANTITY) {
+                throw new IllegalArgumentException("随机神装单次技术批量超限：" + entry.getKey());
             } else if (type == 16) {
                 timedQuantity = Math.addExact(timedQuantity, entry.getValue());
                 if (timedQuantity > MAX_TIMED_GRANT_QUANTITY) {
@@ -292,6 +327,7 @@ public class RewardGrantService {
                 yield true;
             }
             case 11 -> itemId == 900401;
+            case 14 -> itemId == GodEquipmentRules.RANDOM_EQUIPMENT_ITEM_ID && godEquipment != null;
             case 8 -> {
                 SpiritInventoryService.requireSupportedGrant(itemId, 1);
                 yield true;

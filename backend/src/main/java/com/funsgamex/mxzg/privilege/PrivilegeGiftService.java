@@ -64,4 +64,27 @@ public class PrivilegeGiftService {
         }, roleId);
         return List.copyOf(held);
     }
+
+    /** 下游使用本期已购权益，临界秒失效。原始挂机记录仍按 held 的兼容约定读取。 */
+    @Transactional(propagation = Propagation.MANDATORY, readOnly = true)
+    public boolean live(String roleId, int giftId, long nowSeconds) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("""
+            SELECT EXISTS (
+                SELECT 1 FROM game_privilege_shop_slot s
+                JOIN game_privilege_gift g ON g.id=s.gift_record_id
+                WHERE s.role_id=? AND s.gift_id=? AND g.active=1 AND g.purchased_at_seconds<=?
+                AND (g.ends_at_seconds=0 OR g.ends_at_seconds>?)
+            )
+            """, Boolean.class, roleId, giftId, nowSeconds, nowSeconds));
+    }
+
+    /** 同一个报价日若权益在日间结束，未携带扣钻上限的旧客户端须重新确认。 */
+    @Transactional(propagation = Propagation.MANDATORY, readOnly = true)
+    public boolean expiredSince(String roleId, int giftId, long dayStartSeconds, long nowSeconds) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("""
+            SELECT EXISTS (SELECT 1 FROM game_privilege_shop_slot s
+                JOIN game_privilege_gift g ON g.id=s.gift_record_id
+                WHERE s.role_id=? AND s.gift_id=? AND g.ends_at_seconds>? AND g.ends_at_seconds<=?)
+            """, Boolean.class, roleId, giftId, dayStartSeconds, nowSeconds));
+    }
 }

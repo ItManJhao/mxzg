@@ -207,6 +207,9 @@ export class CommerceController extends BaseController {
     private acceptReceipt(receipt: CommerceReceipt, notify: boolean): void {
         if (CommerceModel.instance.acceptReceipt(receipt) && notify) {
             this.catalogRequested = true;
+            if (receipt.category && receipt.category !== "RECHARGE_DIAMOND") {
+                return;
+            }
             const { actualBaseDiamonds, actualBonusDiamonds } = receipt;
             if (actualBonusDiamonds > 0) {
                 this.toast("paidWithBonus", actualBaseDiamonds, actualBonusDiamonds);

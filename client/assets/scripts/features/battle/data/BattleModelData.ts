@@ -140,7 +140,7 @@ export interface MainChapterIdleState {
 export interface MainChapterQuickBattleState {
     /** 角色是否达到快速战斗等级。 */
     readonly unlocked: boolean;
-    /** 今日已成功次数及每日普通上限。 */
+    /** 今日已成功次数及当前权益的每日上限。 */
     readonly usedCount: number;
     readonly maxCount: number;
     /** 下次费用，次数用完时为 0。 */
@@ -156,4 +156,5 @@ export interface MainChapterQuickBattleRequest {
     readonly requestId: string;
     readonly resetAt: number;
     readonly usedCount: number;
+    readonly maxDiamondCost: number;
 }

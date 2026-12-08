@@ -10,7 +10,10 @@ import com.funsgamex.mxzg.commerce.PaymentVerifier.PaymentProof;
 import com.funsgamex.mxzg.commerce.PaymentVerifier.VerifiedPayment;
 import com.funsgamex.mxzg.commerce.firstrecharge.FirstRechargeService;
 import com.funsgamex.mxzg.commerce.monthcard.MonthCardService;
+import com.funsgamex.mxzg.network.AssetSyncService;
 import com.funsgamex.mxzg.network.GameSocketContext;
+import com.funsgamex.mxzg.network.SocketRejectedException;
+import com.funsgamex.mxzg.privilege.PrivilegeShopService;
 import com.funsgamex.mxzg.role.RoleRepository;
 import java.nio.charset.StandardCharsets;
 import java.util.Comparator;
@@ -19,6 +22,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.BrokenBarrierException;
+import java.util.concurrent.Callable;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -58,6 +62,9 @@ import static org.mockito.Mockito.mock;
 class CommerceOrdersTest {
     private static final String FIRST_TIER = "recharge_gem_1";
     private static final String SECOND_TIER = "recharge_gem_2";
+    private static final String QUICK_BATTLE_GIFT = "privilege_gift_100200";
+    private static final String ADVENTURE_EXPERIENCE_GIFT = "privilege_gift_100610";
+    private static final String GOD_EQUIPMENT_GIFT = "privilege_gift_100210";
 
     @Autowired private CommerceOrders orders;
     @Autowired private DevelopmentLoginService login;
@@ -65,10 +72,13 @@ class CommerceOrdersTest {
     @Autowired private SandboxPaymentSocketHandler sandbox;
     @Autowired private ObjectMapper mapper;
     @Autowired private RoleRepository roles;
+    @Autowired private AssetSyncService assetSync;
     @Autowired private PlatformTransactionManager transactions;
     @Autowired private ApplicationEventPublisher events;
     @Autowired private CommerceCatalog catalog;
     @Autowired private FirstRechargeService firstRecharge;
+    @Autowired private MonthCardService monthCards;
+    @Autowired private PrivilegeShopService privilegeShop;
 
     private record Player(String serverId, String roleId) {}
     private record Assets(long diamonds, long totalRecharge, int goddessVip, long revision) {}
@@ -81,7 +91,7 @@ class CommerceOrdersTest {
         jdbc.update("UPDATE game_role SET role_level=1,goddess_vip=3 WHERE id=?", player.roleId());
         var before = assets(player);
         var catalog = orders.catalog(player.serverId(), player.roleId(), true);
-        var tiers = catalog.products();
+        var tiers = catalog.products().stream().filter(product -> product.category().equals("RECHARGE_DIAMOND")).toList();
         assertEquals(List.of(600L, 1800L, 3000L, 6800L, 12800L, 32800L, 64800L),
                 tiers.stream().map(CommerceOrders.ProductData::priceMinor).toList());
         for (int index = 0; index < tiers.size(); index++) {
@@ -108,6 +118,129 @@ class CommerceOrdersTest {
         assertReceipt(repeat, 60, 0, before.totalRecharge() + 1200, before.revision() + 2);
         assertEquals(new Assets(before.diamonds() + 180, before.totalRecharge() + 1200, 3, before.revision() + 2),
                 assets(player));
+    }
+
+    /** 现金特权按等级和白名单售卖，预占只随验单成功的失败或取消状态释放。 */
+    @Test
+    void cashPrivilegeReservationRequiresVerifiedTerminalOutcome() {
+        var player = player("local-1");
+        jdbc.update("UPDATE game_role SET role_level=1 WHERE id=?", player.roleId());
+        var products = orders.catalog(player.serverId(), player.roleId(), true).products();
+        assertEquals(List.of(ADVENTURE_EXPERIENCE_GIFT), products.stream()
+                .filter(product -> product.category().equals(CommerceCatalog.PRIVILEGE_GIFT))
+                .map(CommerceOrders.ProductData::productId).toList());
+        rejected("COMMERCE_PRODUCT_UNAVAILABLE", () -> create(player, QUICK_BATTLE_GIFT));
+        rejected("COMMERCE_PRODUCT_UNAVAILABLE", () -> create(player, GOD_EQUIPMENT_GIFT));
+        rejected("COMMERCE_PRODUCT_UNAVAILABLE", () -> create(player, "privilege_gift_100700"));
+        jdbc.update("UPDATE game_role SET role_level=20 WHERE id=?", player.roleId());
+        var version = catalogVersion(player);
+        var request = id();
+        var pending = create(player, QUICK_BATTLE_GIFT, version, request);
+        assertEquals(pending, create(player, QUICK_BATTLE_GIFT, version, request));
+        rejected("COMMERCE_PAYMENT_INVALID", () -> confirm(player, pending, "CANCELLED", "invalid_sandbox_token"));
+        privilegeRejected("PRIVILEGE_PAYMENT_PENDING", () -> create(player, QUICK_BATTLE_GIFT));
+        assertEquals(OrderStatus.PENDING, sync(player, pending).status());
+
+        confirm(player, pending, "FAILED", pending.sandboxToken());
+        var replacement = create(player, QUICK_BATTLE_GIFT);
+        assertNotEquals(pending.orderId(), replacement.orderId());
+        confirm(player, replacement, "CANCELLED", replacement.sandboxToken());
+        var before = assets(player);
+        long tickets = inventoryQuantity(player, 900202);
+        long stones = inventoryQuantity(player, 900102);
+        var fulfilled = pay(player, create(player, QUICK_BATTLE_GIFT));
+        assertReceipt(fulfilled, 680, 0, before.totalRecharge() + 6800, before.revision() + 1);
+        assertEquals(tickets + 10, inventoryQuantity(player, 900202));
+        assertEquals(stones + 500, inventoryQuantity(player, 900102));
+        assertEquals(OrderStatus.FAILED, create(player, QUICK_BATTLE_GIFT, version, request).status());
+        privilegeRejected("PRIVILEGE_ALREADY_OWNED", () -> create(player, QUICK_BATTLE_GIFT));
+    }
+
+    /** 同角色对同档特权并发创建新单，仅一个事务持久化订单和预占。 */
+    @Test
+    void concurrentCashPrivilegeOrdersReserveOneOrder() throws Exception {
+        var player = player("local-1");
+        var version = catalogVersion(player);
+        var bothOrdering = new CyclicBarrier(2);
+        Callable<Boolean> placeOrder = () -> {
+            await(bothOrdering);
+            try {
+                return create(player, ADVENTURE_EXPERIENCE_GIFT, version, id()).status() == OrderStatus.PENDING;
+            } catch (SocketRejectedException rejection) {
+                assertEquals("PRIVILEGE_PAYMENT_PENDING", rejection.code());
+                return false;
+            }
+        };
+        try (var workers = Executors.newFixedThreadPool(2)) {
+            var one = workers.submit(placeOrder);
+            var two = workers.submit(placeOrder);
+            assertNotEquals(one.get(10, TimeUnit.SECONDS), two.get(10, TimeUnit.SECONDS));
+        }
+        assertEquals(1, jdbc.queryForObject("SELECT COUNT(*) FROM payment_order WHERE role_id=?", Integer.class,
+                player.roleId()));
+    }
+
+    /** 冒险特权发钻和永久权益各一次，实付联动首充与双月卡。 */
+    @Test
+    void cashPrivilegeFulfillmentCreditsCommerceAndReplaysOriginalReceipt() {
+        var player = player("local-1");
+        var before = assets(player);
+        long tickets = inventoryQuantity(player, 900202);
+        long summonItems = inventoryQuantity(player, 900702);
+        var version = catalogVersion(player);
+        var request = id();
+        var pending = create(player, ADVENTURE_EXPERIENCE_GIFT, version, request);
+        var proof = new VerifiedProof(PaymentOutcome.PAID, id());
+        var fulfilled = verify(player, pending, CommerceOrdersTest::verified, proof);
+        assertReceipt(fulfilled, 300, 0, before.totalRecharge() + 3000, before.revision() + 1);
+        assertEquals(CommerceCatalog.PRIVILEGE_GIFT, fulfilled.receipt().category());
+        assertEquals(3000, fulfilled.receipt().rechargeCredit());
+        assertEquals(new Assets(before.diamonds() + 300, before.totalRecharge() + 3000, before.goddessVip(),
+                before.revision() + 1), assets(player));
+        assertEquals(tickets + 3, inventoryQuantity(player, 900202));
+        assertEquals(summonItems + 1, inventoryQuantity(player, 900702));
+        assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM game_inventory WHERE role_id=? AND item_id BETWEEN 906101 AND 906109",
+                Integer.class, player.roleId()));
+        assertEquals(1, jdbc.queryForObject("SELECT COUNT(*) FROM game_privilege_gift WHERE role_id=? AND gift_id=100610",
+                Integer.class, player.roleId()));
+        assertEquals(1, jdbc.queryForObject("SELECT COUNT(*) FROM first_recharge_tier_progress WHERE qualified_order_id=?",
+                Integer.class, fulfilled.orderId()));
+        var cards = monthCards.getStatus(player.serverId(), player.roleId()).cards();
+        assertEquals(List.of(3000L, 3000L), cards.stream().map(MonthCardService.CardState::cycleCredit).toList());
+        assertTrue(cards.getFirst().active());
+        assertFalse(cards.getLast().active());
+        assertEquals(fulfilled, verify(player, pending, CommerceOrdersTest::verified, proof));
+        assertEquals(fulfilled, create(player, ADVENTURE_EXPERIENCE_GIFT, version, request));
+        privilegeRejected("PRIVILEGE_ALREADY_OWNED", () -> create(player, ADVENTURE_EXPERIENCE_GIFT));
+    }
+
+    /** 零钻神装特权回执写失败后保留 PAID 与预占，补单只更新权益和资产版本一次。 */
+    @Test
+    void zeroDiamondCashPrivilegeRecoversAfterFulfillmentRollback() {
+        var player = player("local-1");
+        jdbc.update("UPDATE game_role SET role_level=70 WHERE id=?", player.roleId());
+        var pending = create(player, GOD_EQUIPMENT_GIFT);
+        var before = assets(player);
+        jdbc.execute("ALTER TABLE payment_order ADD CONSTRAINT test_block_privilege_fulfillment CHECK (status <> 'FULFILLED'"
+                + " OR order_id <> '" + pending.orderId() + "')");
+        try {
+            assertThrows(DataIntegrityViolationException.class, () -> pay(player, pending));
+            var cancelled = verify(player, pending, CommerceOrdersTest::verified, new VerifiedProof(PaymentOutcome.CANCELLED, null));
+            assertEquals(OrderStatus.PAID, cancelled.status());
+            assertNull(cancelled.receipt());
+            privilegeRejected("PRIVILEGE_PAYMENT_PENDING", () -> create(player, GOD_EQUIPMENT_GIFT));
+            assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM game_privilege_gift WHERE role_id=?",
+                    Integer.class, player.roleId()));
+            assertEquals(before, assets(player));
+        } finally {
+            jdbc.execute("ALTER TABLE payment_order DROP CONSTRAINT test_block_privilege_fulfillment");
+        }
+        var recovered = sync(player, pending);
+        assertReceipt(recovered, 0, 0, before.totalRecharge() + 3000, before.revision() + 1);
+        assertEquals(CommerceCatalog.PRIVILEGE_GIFT, recovered.receipt().category());
+        assertEquals(recovered, sync(player, pending));
+        assertEquals(new Assets(before.diamonds(), before.totalRecharge() + 3000, before.goddessVip(),
+                before.revision() + 1), assets(player));
     }
 
     /** 同请求只创建一笔订单，重放优先核对原请求，未下单的过期报价不能使用。 */
@@ -393,8 +526,8 @@ class CommerceOrdersTest {
 
     /** 新建同库交易入口，验证恢复可使用已保存订单，不依赖上一实例的内存。 */
     private CommerceOrders newOrders(CommerceCatalog priceTable) {
-        return new CommerceOrders(priceTable, new CommerceOrderRepository(jdbc), roles, transactions, events,
-                firstRecharge, mock(MonthCardService.class));
+        return new CommerceOrders(priceTable, new CommerceOrderRepository(jdbc), roles, assetSync, transactions, events,
+                firstRecharge, mock(MonthCardService.class), privilegeShop);
     }
 
     private OrderData create(Player player, String product) {
@@ -430,6 +563,11 @@ class CommerceOrdersTest {
                 (row, index) -> new Assets(row.getLong(1), row.getLong(2), row.getInt(3), row.getLong(4)), player.roleId());
     }
 
+    private long inventoryQuantity(Player player, int itemId) {
+        return jdbc.queryForObject("SELECT COALESCE(SUM(quantity),0) FROM game_inventory WHERE role_id=? AND item_id=?",
+                Long.class, player.roleId(), itemId);
+    }
+
     private static void assertReceipt(OrderData order, long diamonds, long bonus, long total, long revision) {
         assertEquals(OrderStatus.FULFILLED, order.status());
         var receipt = order.receipt();
@@ -455,6 +593,10 @@ class CommerceOrdersTest {
 
     private static void rejected(String code, Executable action) {
         assertEquals(code, assertThrows(CommerceOrders.Rejected.class, action).code());
+    }
+
+    private static void privilegeRejected(String code, Executable action) {
+        assertEquals(code, assertThrows(SocketRejectedException.class, action).code());
     }
 
     private static void await(CyclicBarrier barrier) {

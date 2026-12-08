@@ -1,4 +1,4 @@
-"""从当前原版策划表导出神装实例、套装、随机属性和探宝奖池。"""
+"""从原版策划表导出神装实例、套装、词条、探宝和 910200 随机兑换奖池。"""
 
 import argparse
 import json
@@ -75,6 +75,13 @@ def project():
     gem_ten, diamonds_ten = item_quantity(system["god_equipment_lottery_ten_gem"])
     if ticket != ticket_ten or gem != gem_ten or gem != 900002:
         raise ValueError("神装单次和十次探宝的付费物品类型不一致")
+    drops = []
+    for row in rows("itemexchange"):
+        if row["item_type"] == 910200:
+            template, count = item_quantity(row["reward"])
+            if count != 1 or row["weight"] <= 0:
+                raise ValueError(f"910200 神装兑换数量或权重无效：{row['idx']}")
+            drops.append({"templateId": template, "weight": row["weight"]})
     return {
         "requiredRoleLevel": system["god_equipment_main_level"],
         # 用户按日服客户端的实装门槛确认世界等级 1，原策划表的通用值为 65。
@@ -87,6 +94,7 @@ def project():
             "diamondsOne": diamonds_one, "diamondsTen": diamonds_ten,
             "guarantee": system["god_equipment_lottery_guarantee"],
         },
+        "randomEquipmentDrops": drops,
     }
 
 

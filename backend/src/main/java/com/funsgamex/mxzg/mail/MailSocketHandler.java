@@ -4,6 +4,7 @@ package com.funsgamex.mxzg.mail;
 import com.funsgamex.mxzg.network.GameMessageHandler;
 import com.funsgamex.mxzg.network.GameSocketContext;
 import com.funsgamex.mxzg.network.SocketRejectedException;
+import com.funsgamex.mxzg.privilege.GodEquipmentPrivilegeService;
 import java.util.Set;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
@@ -16,9 +17,12 @@ import static com.funsgamex.mxzg.network.SocketFieldUtils.UUID_PATTERN;
 @Component
 public class MailSocketHandler implements GameMessageHandler {
     private final MailService mail;
+    private final GodEquipmentPrivilegeService godEquipment;
 
-    public MailSocketHandler(MailService mail) {
+    /** 补信入口保留在协议编排层，信箱服务不依赖发信方。 */
+    public MailSocketHandler(MailService mail, GodEquipmentPrivilegeService godEquipment) {
         this.mail = mail;
+        this.godEquipment = godEquipment;
     }
 
     @Override
@@ -32,6 +36,7 @@ public class MailSocketHandler implements GameMessageHandler {
             switch (protocol) {
                 case "mail.list" -> {
                     fields(body, Set.of());
+                    godEquipment.retrySettlement(context.serverId(), context.roleId());
                     return mail.list(context.roleId());
                 }
                 case "mail.change" -> {
@@ -39,7 +44,12 @@ public class MailSocketHandler implements GameMessageHandler {
                     var action = MailService.Action.valueOf(text(body, "action", "OPEN|CLAIM|CLAIM_ALL|DELETE|DELETE_READ"));
                     var id = body.has("mailId") ? text(body, "mailId", UUID_PATTERN) : null;
                     var command = new MailService.Command(text(body, "requestId", UUID_PATTERN), action, id);
-                    return mail.change(context.roleId(), command);
+                    var receipt = mail.change(context.roleId(), command);
+                    if (action == MailService.Action.DELETE || action == MailService.Action.DELETE_READ) {
+                        // 删除事务已提交并释放角色锁。补信成功时沿用 mail.changed 刷新信箱。
+                        godEquipment.retrySettlement(context.serverId(), context.roleId());
+                    }
+                    return receipt;
                 }
                 default -> throw rejected("INVALID_MESSAGE");
             }

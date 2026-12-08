@@ -10,6 +10,9 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public class MainChapterQuickBattleRepository {
+    /** 授权金额只用于幂等请求核对，未升级的历史请求没有该值。 */
+    record SavedReceipt(MainChapterQuickBattleService.Receipt receipt, Long maxDiamondCost) {}
+
     /** 读写同库角色回执，写入参与快速战斗发奖事务。 */
     private final JdbcTemplate jdbc;
     /** 按共享摘要机制保存和恢复不可重算的结果。 */
@@ -34,17 +37,22 @@ public class MainChapterQuickBattleRepository {
     }
 
     /** 按角色和请求键返回原次成功结果，未执行过时返回空。 */
-    public MainChapterQuickBattleService.Receipt receipt(String roleId, String requestId) {
-        var rows = jdbc.query("SELECT payload_json, payload_hash FROM game_quick_battle_receipt WHERE role_id=? AND request_id=?",
-                (row, index) -> payloads.read(row.getString(1), row.getString(2),
-                        MainChapterQuickBattleService.Receipt.class), roleId, requestId);
+    SavedReceipt receipt(String roleId, String requestId) {
+        var rows = jdbc.query("""
+                SELECT payload_json,payload_hash,max_diamond_cost FROM game_quick_battle_receipt
+                    WHERE role_id=? AND request_id=?
+                """, (row, index) -> new SavedReceipt(payloads.read(row.getString(1), row.getString(2),
+                        MainChapterQuickBattleService.Receipt.class), row.getObject(3, Long.class)), roleId, requestId);
         return rows.isEmpty() ? null : rows.getFirst();
     }
 
     /** 在原次奖励事务内保存结果，插入失败时由外层回滚扣费、奖励及次数。 */
-    public void save(MainChapterQuickBattleService.Receipt receipt) {
+    void save(MainChapterQuickBattleService.Receipt receipt, Long maxDiamondCost) {
         var frozen = payloads.freeze(receipt);
-        jdbc.update("INSERT INTO game_quick_battle_receipt(role_id,request_id,reset_at,payload_json,payload_hash) VALUES (?,?,?,?,?)",
-                receipt.roleId(), receipt.requestId(), receipt.state().resetAt(), frozen.json(), frozen.hash());
+        jdbc.update("""
+                INSERT INTO game_quick_battle_receipt(role_id,request_id,reset_at,payload_json,payload_hash,max_diamond_cost)
+                    VALUES (?,?,?,?,?,?)
+                """, receipt.roleId(), receipt.requestId(), receipt.state().resetAt(), frozen.json(), frozen.hash(),
+                maxDiamondCost);
     }
 }

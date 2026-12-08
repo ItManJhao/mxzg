@@ -39,6 +39,24 @@ class MainChapterIdleClaimProtocolTest {
         assertEquals(REQUEST, status.getChapterIdleClaimStatusRequest().getRequestId());
     }
 
+    /** 旧客户端省略上限，新客户端显式授权零钻；两者在 Java 和 TS 线上可区分。 */
+    @Test
+    void quickBattleClaimPreservesExplicitZeroMaximumCost() throws Exception {
+        var request = new LinkedHashMap<String, Object>(Map.of(
+                "requestId", REQUEST, "resetAt", 1_800_000_000L, "usedCount", 1));
+        byte[] legacy = GameProtocolCodec.encode(frame("request", "chapter.quick-battle.claim", request));
+        assertFalse(GameProtocol.Frame.parseFrom(legacy).getChapterQuickBattleClaim().hasMaxDiamondCost());
+        assertFalse(GameProtocolCodec.decode(legacy).path("body").has("maxDiamondCost"));
+
+        request.put("maxDiamondCost", 0L);
+        byte[] bounded = GameProtocolCodec.encode(frame("request", "chapter.quick-battle.claim", request));
+        var typed = GameProtocol.Frame.parseFrom(bounded).getChapterQuickBattleClaim();
+        assertTrue(typed.hasMaxDiamondCost());
+        assertEquals(0, typed.getMaxDiamondCost());
+        assertEquals(0, GameProtocolCodec.decode(bounded).path("body").path("maxDiamondCost").asLong(-1));
+        Files.write(Path.of("target/quick-battle-claim-bounded.pb"), bounded);
+    }
+
     /** 完整实际发放字段按强类型编码，历史余额、真实实例和附赠均能跨语言恢复。 */
     @Test
     void receiptAndCommittedStatusKeepFrozenDetails() throws Exception {

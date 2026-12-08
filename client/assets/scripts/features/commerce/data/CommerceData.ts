@@ -36,6 +36,7 @@ export interface CommerceReceipt {
     readonly roleId: string;
     readonly serverId: string;
     readonly productId: string;
+    readonly category?: string;
     readonly actualBaseDiamonds: number;
     readonly actualBonusDiamonds: number;
     readonly rechargeCredit: number;

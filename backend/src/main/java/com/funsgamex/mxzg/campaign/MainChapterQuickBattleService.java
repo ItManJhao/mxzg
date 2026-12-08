@@ -1,10 +1,11 @@
 /**
- * 主线快速战斗。按当前区服游戏日给出普通报价，在角色事务内校验报价、扣钻、发奖并保存原回执。
+ * 主线快速战斗。按区服游戏日和当前特权给出报价，在角色事务内校验授权金额、扣钻、发奖并保存原回执。
  * 收益沿用挂机计算及共享掉落分窗；快速战斗不消费普通宝箱的已累计时间。
  */
 package com.funsgamex.mxzg.campaign;
 
 import com.funsgamex.mxzg.network.AssetSyncService;
+import com.funsgamex.mxzg.privilege.PrivilegeGiftService;
 import com.funsgamex.mxzg.quest.QuestMetric;
 import com.funsgamex.mxzg.quest.QuestProgressEvent;
 import com.funsgamex.mxzg.reward.RewardFeedbackService;
@@ -16,6 +17,7 @@ import com.funsgamex.mxzg.tavern.TavernPointService;
 import com.funsgamex.mxzg.time.GameClock;
 import java.time.Instant;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import org.slf4j.Logger;
@@ -32,6 +34,8 @@ public class MainChapterQuickBattleService {
     private static final Logger LOG = LoggerFactory.getLogger(MainChapterQuickBattleService.class);
     /** 日服和当前策划表的普通价格，按当日已成功次数取下一笔。 */
     private static final List<Integer> ORDINARY_COSTS = List.of(0, 50, 100, 200);
+    private static final int QUICK_BATTLE_GIFT_ID = 100200;
+    private static final List<Integer> PRIVILEGE_COSTS = List.of(0, 0, 0, 50, 100, 150, 200, 200, 200, 200, 200);
     /** system.quick_battle_level_need，达到该角色等级可快速战斗。 */
     private static final int MINIMUM_LEVEL = 20;
     /** system.idle_speed_up，每笔按 7,200 秒计算挂机收益。 */
@@ -48,6 +52,7 @@ public class MainChapterQuickBattleService {
     private final MainChapterRules chapters;
     /** 冻结同次挂机权益、活动控制与世界等级。 */
     private final IdleRewardInputService inputs;
+    private final PrivilegeGiftService gifts;
     /** 持久保存宝箱与快速战斗共用的掉落窗口。 */
     private final MainChapterIdleStateRepository idleStates;
     /** 用真实酒馆余额判断确认提示并沿用上限。 */
@@ -91,7 +96,8 @@ public class MainChapterQuickBattleService {
     /** 装配快速战斗，计算及写资产均走当前权威服务。 */
     public MainChapterQuickBattleService(RoleRepository roles, JdbcTemplate jdbc, MainChapterQuickBattleRepository battles,
                                          IdleRules idleRules, MainChapterRules chapters, IdleRewardInputService inputs,
-                                         MainChapterIdleStateRepository idleStates, TavernPointService tavernPoints,
+                                         PrivilegeGiftService gifts, MainChapterIdleStateRepository idleStates,
+                                         TavernPointService tavernPoints,
                                          RewardGrantService grants, AssetSyncService sync, RewardFeedbackService feedback,
                                          GameClock clock, ApplicationEventPublisher events) {
         this.roles = roles;
@@ -100,6 +106,7 @@ public class MainChapterQuickBattleService {
         this.idleRules = idleRules;
         this.chapters = chapters;
         this.inputs = inputs;
+        this.gifts = gifts;
         this.idleStates = idleStates;
         this.tavernPoints = tavernPoints;
         this.grants = grants;
@@ -113,10 +120,12 @@ public class MainChapterQuickBattleService {
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public State info(String roleId) {
         roles.lock(roleId);
-        long resetAt = nextReset(clock.instant());
+        Instant now = clock.instant();
+        long resetAt = nextReset(now);
         int used = battles.used(roleId, resetAt);
         boolean unlocked = roles.findById(roleId).orElseThrow().level() >= MINIMUM_LEVEL;
-        return state(unlocked, used, resetAt, unlocked && tavernFull(roleId, rewardStage(roleId)));
+        return state(unlocked, used, resetAt, unlocked ? costs(roleId, now) : ORDINARY_COSTS,
+                unlocked && tavernFull(roleId, rewardStage(roleId)));
     }
 
     /**
@@ -124,17 +133,20 @@ public class MainChapterQuickBattleService {
      * 发奖、掉落分窗、历史回执、任务进度和资产版本由同一角色事务提交。
      */
     @Transactional(isolation = Isolation.READ_COMMITTED)
-    public Receipt claim(String roleId, String requestId, long resetAt, int usedCount) {
-        if (!RewardReceiptPayloads.validId(requestId) || resetAt < 1 || usedCount < 0 || usedCount > ORDINARY_COSTS.size()) {
+    public Receipt claim(String roleId, String requestId, long resetAt, int usedCount, Long maxDiamondCost) {
+        if (!RewardReceiptPayloads.validId(requestId) || resetAt < 1 || usedCount < 0
+                || usedCount > PRIVILEGE_COSTS.size() || (maxDiamondCost != null && maxDiamondCost < 0)) {
             throw new IllegalArgumentException("快速战斗请求参数无效");
         }
         roles.lock(roleId);
         var saved = battles.receipt(roleId, requestId);
         if (saved != null) {
-            if (saved.state().resetAt() != resetAt || saved.state().usedCount() != usedCount + 1) {
-                throw new Rejected("QUICK_BATTLE_REQUEST_CONFLICT", "快速战斗请求编号已用于其他次数");
+            var receipt = saved.receipt();
+            if (receipt.state().resetAt() != resetAt || receipt.state().usedCount() != usedCount + 1
+                    || !Objects.equals(saved.maxDiamondCost(), maxDiamondCost)) {
+                throw new Rejected("QUICK_BATTLE_REQUEST_CONFLICT", "快速战斗请求编号已用于其他报价");
             }
-            return saved;
+            return receipt;
         }
         var role = roles.findById(roleId).orElseThrow();
         if (role.level() < MINIMUM_LEVEL) {
@@ -145,10 +157,15 @@ public class MainChapterQuickBattleService {
         if (resetAt != nextReset(now) || used != usedCount) {
             throw new Rejected("QUICK_BATTLE_QUOTE_CHANGED", "快速战斗次数已变化，请重新确认");
         }
-        if (used >= ORDINARY_COSTS.size()) {
+        var costs = costs(roleId, now);
+        if (used >= costs.size()) {
             throw new Rejected("QUICK_BATTLE_LIMIT", "今日快速战斗次数已用完");
         }
-        int cost = ORDINARY_COSTS.get(used);
+        int cost = costs.get(used);
+        if ((maxDiamondCost != null && cost > maxDiamondCost)
+                || (maxDiamondCost == null && cost > 0 && expiredToday(roleId, now))) {
+            throw new Rejected("QUICK_BATTLE_QUOTE_CHANGED", "快速战斗价格已变化，请重新确认");
+        }
         if (cost > 0 && !roles.debitDiamonds(roleId, cost)) {
             throw new Rejected("QUICK_BATTLE_DIAMONDS", "钻石不足");
         }
@@ -167,9 +184,9 @@ public class MainChapterQuickBattleService {
         var receiptId = UUID.randomUUID().toString();
         long revision = roles.revision(roleId);
         var notice = feedback.publish(receiptId, roleId, revision, RewardFeedbackService.Mode.POPUP, actual, requestId);
-        var receipt = new Receipt(requestId, receiptId, revision, state(true, used + 1, resetAt, tavernFull(roleId, stage)),
-                actual, roleId, notice);
-        battles.save(receipt);
+        var receipt = new Receipt(requestId, receiptId, revision,
+                state(true, used + 1, resetAt, costs, tavernFull(roleId, stage)), actual, roleId, notice);
+        battles.save(receipt, maxDiamondCost);
         events.publishEvent(new QuestProgressEvent(roleId, QuestMetric.QUICK_BATTLE));
         return receipt;
     }
@@ -202,10 +219,21 @@ public class MainChapterQuickBattleService {
         }
     }
 
-    /** 从已使用次数生成当前日的下一笔报价。 */
-    private static State state(boolean unlocked, int used, long resetAt, boolean tavernFull) {
-        int cost = used < ORDINARY_COSTS.size() ? ORDINARY_COSTS.get(used) : 0;
-        return new State(unlocked, used, ORDINARY_COSTS.size(), cost, resetAt, tavernFull);
+    /** 角色锁内按本次冻结的服务器时刻读取特权，使用同一份阶梯完成扣费和回执。 */
+    private List<Integer> costs(String roleId, Instant now) {
+        return gifts.live(roleId, QUICK_BATTLE_GIFT_ID, now.getEpochSecond()) ? PRIVILEGE_COSTS : ORDINARY_COSTS;
+    }
+
+    /** 无上限的旧请求已校验重置秒，只需拦截本游戏日内的特权失效所致涨价。 */
+    private boolean expiredToday(String roleId, Instant now) {
+        long dayStart = now.atZone(clock.zone()).toLocalDate().atStartOfDay(clock.zone()).toEpochSecond();
+        return gifts.expiredSince(roleId, QUICK_BATTLE_GIFT_ID, dayStart, now.getEpochSecond());
+    }
+
+    /** 从实际成功次数生成下一笔报价，特权结束后保留原使用次数。 */
+    private static State state(boolean unlocked, int used, long resetAt, List<Integer> costs, boolean tavernFull) {
+        int cost = used < costs.size() ? costs.get(used) : 0;
+        return new State(unlocked, used, costs.size(), cost, resetAt, tavernFull);
     }
 
     /** 以服务器游戏时刻所在的区服自然日计算下一次重置的 Unix 秒。 */

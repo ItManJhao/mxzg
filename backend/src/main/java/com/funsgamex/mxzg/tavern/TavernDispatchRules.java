@@ -105,11 +105,15 @@ public class TavernDispatchRules {
         return row;
     }
 
-    /** 根据当日刷新顺序、各星级权重和特殊任务历史，从原表抽取完整货架。 */
+    /** 特权和普通保底各自预留星级名额，剩余任务按原权重和同星上限抽取。 */
     Refresh draw(int sequence, Map<Integer, Integer> previousHistory, Map<Integer, Integer> previousDaily,
-                 RandomGenerator random) {
+                 boolean guaranteeFour, boolean guaranteeFive, RandomGenerator random) {
         Map<Integer, Integer> stars = new HashMap<>();
         for (var chance : config.chances()) {
+            boolean privilege = (chance.stars() == 4 && guaranteeFour) || (chance.stars() == 5 && guaranteeFive);
+            if (privilege) {
+                stars.put(chance.stars(), 1);
+            }
             if (chance.every() > 0 && sequence % chance.every() == 0 && chance.allows(stars)) {
                 stars.merge(chance.stars(), 1, Integer::sum);
             }

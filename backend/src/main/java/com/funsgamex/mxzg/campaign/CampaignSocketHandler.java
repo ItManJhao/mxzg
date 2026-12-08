@@ -193,14 +193,16 @@ public final class CampaignSocketHandler implements GameMessageHandler {
                 fields(body, Set.of());
                 return quickBattles.info(context.roleId());
             }
-            fields(body, Set.of("requestId", "resetAt", "usedCount"));
+            fields(body, Set.of("requestId", "resetAt", "usedCount", "maxDiamondCost"));
             String requestId = text(body, "requestId", UUID_PATTERN);
             long resetAt = operationAmount(body, "resetAt", "QUICK_BATTLE_REQUEST_INVALID");
             var used = body.path("usedCount");
             if (!used.isIntegralNumber() || !used.canConvertToInt() || used.asInt() < 0) {
                 throw rejected("QUICK_BATTLE_REQUEST_INVALID");
             }
-            return quickBattles.claim(context.roleId(), requestId, resetAt, used.asInt());
+            Long maxDiamondCost = body.has("maxDiamondCost")
+                    ? operationAmount(body, "maxDiamondCost", "QUICK_BATTLE_REQUEST_INVALID") : null;
+            return quickBattles.claim(context.roleId(), requestId, resetAt, used.asInt(), maxDiamondCost);
         } catch (MainChapterQuickBattleService.Rejected error) {
             throw new SocketRejectedException(error.code(), error.getMessage(), false);
         }

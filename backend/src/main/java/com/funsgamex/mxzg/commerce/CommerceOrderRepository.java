@@ -151,13 +151,14 @@ class CommerceOrderRepository {
         String serverId = row.getString("server_id");
         String roleId = row.getString("role_id");
         String productId = row.getString("product_id");
+        String category = row.getString("category");
         long credit = row.getLong("recharge_credit");
         OrderStatus status = OrderStatus.valueOf(row.getString("status"));
         ReceiptData receipt = status == OrderStatus.FULFILLED ? new ReceiptData(orderId,
                 row.getString("receipt_id"), roleId, serverId, productId, row.getLong("actual_base_diamonds"),
                 row.getLong("actual_bonus_diamonds"), credit, row.getLong("actual_total_recharge"),
-                row.getLong("asset_revision")) : null;
-        var order = new OrderData(orderId, productId, row.getString("category"), row.getString("catalog_version"),
+                row.getLong("asset_revision"), category) : null;
+        var order = new OrderData(orderId, productId, category, row.getString("catalog_version"),
                 row.getString("channel_scope"), row.getString("channel_sku"), row.getString("currency"),
                 row.getLong("price_minor"), row.getLong("base_diamonds"), row.getLong("first_bonus_diamonds"),
                 credit, status, row.getLong("created_at"), row.getObject("paid_at", Long.class),

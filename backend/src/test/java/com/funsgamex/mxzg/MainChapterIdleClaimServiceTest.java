@@ -274,8 +274,9 @@ class MainChapterIdleClaimServiceTest {
 
     /** 快速战斗沿本库真实奖励、累计及回执实现，使用独立时钟和无任务订阅的事件出口。 */
     private MainChapterQuickBattleService quickBattleService(MainChapterQuickBattleRepository repository, GameClock time) {
+        var gifts = transactional(new PrivilegeGiftService(jdbc), PrivilegeGiftService.class);
         return transactional(new MainChapterQuickBattleService(roles, jdbc, repository, idleRules, chapterRules,
-                inputs, states, tavernPoints, rewards, sync, feedback, time, ignored -> {}),
+                inputs, gifts, states, tavernPoints, rewards, sync, feedback, time, ignored -> {}),
                 MainChapterQuickBattleService.class);
     }
 
@@ -293,7 +294,7 @@ class MainChapterIdleClaimServiceTest {
         var lockedQuote = quick.info(locked.role());
         assertFalse(lockedQuote.unlocked());
         assertEquals("QUICK_BATTLE_LOCKED", assertThrows(MainChapterQuickBattleService.Rejected.class,
-                () -> quick.claim(locked.role(), requestId(), lockedQuote.resetAt(), 0)).code());
+                () -> quick.claim(locked.role(), requestId(), lockedQuote.resetAt(), 0, null)).code());
 
         var player = player(20, 0, 360, 1);
         var oldChest = accumulation(player);
@@ -301,7 +302,7 @@ class MainChapterIdleClaimServiceTest {
         assertEquals(0, free.costDiamonds());
         assertEquals(Instant.parse("2026-11-14T16:00:00Z").getEpochSecond(), free.resetAt());
         var paidRequest = requestId();
-        var first = quick.claim(player.role(), requestId(), free.resetAt(), 0);
+        var first = quick.claim(player.role(), requestId(), free.resetAt(), 0, null);
         assertEquals(1, first.state().usedCount());
         assertEquals(50, first.state().costDiamonds());
         long base120 = idleRules.stage(1).base().stream().filter(item -> item.itemId() == 900001)
@@ -314,33 +315,33 @@ class MainChapterIdleClaimServiceTest {
         // 免费战斗可能随机掉落钻石，单独固定付费拒绝场景的余额。
         jdbc.update("UPDATE game_role SET diamonds=20 WHERE id=?", player.role());
         assertEquals("QUICK_BATTLE_DIAMONDS", assertThrows(MainChapterQuickBattleService.Rejected.class,
-                () -> quick.claim(player.role(), paidRequest, free.resetAt(), 1)).code());
+                () -> quick.claim(player.role(), paidRequest, free.resetAt(), 1, null)).code());
         assertEquals(1, repository.totalSuccessful(player.role()));
         assertEquals(afterQuick, accumulation(player));
 
         jdbc.update("UPDATE game_role SET diamonds=400 WHERE id=?", player.role());
-        var second = quick.claim(player.role(), paidRequest, free.resetAt(), 1);
+        var second = quick.claim(player.role(), paidRequest, free.resetAt(), 1, null);
         assertEquals(100, second.state().costDiamonds());
         assertEquals(350, second.actual().wallet().diamondsBefore());
-        var third = quick.claim(player.role(), requestId(), free.resetAt(), 2);
+        var third = quick.claim(player.role(), requestId(), free.resetAt(), 2, null);
         assertEquals(200, third.state().costDiamonds());
         assertEquals(second.actual().wallet().diamondsAfter() - 100, third.actual().wallet().diamondsBefore());
-        var last = quick.claim(player.role(), requestId(), free.resetAt(), 3);
+        var last = quick.claim(player.role(), requestId(), free.resetAt(), 3, null);
         assertEquals(4, last.state().usedCount());
         assertEquals(0, last.state().costDiamonds());
         assertEquals(third.actual().wallet().diamondsAfter() - 200, last.actual().wallet().diamondsBefore());
         assertEquals("QUICK_BATTLE_LIMIT", assertThrows(MainChapterQuickBattleService.Rejected.class,
-                () -> quick.claim(player.role(), requestId(), free.resetAt(), 4)).code());
+                () -> quick.claim(player.role(), requestId(), free.resetAt(), 4, null)).code());
         assertEquals(4, repository.totalSuccessful(player.role()));
         when(gameClock.instant()).thenReturn(afterReset);
         var restart = quickBattleService(repository, gameClock);
         var newDay = restart.info(player.role());
         assertEquals(0, newDay.usedCount());
         assertEquals(0, newDay.costDiamonds());
-        assertEquals(last, restart.claim(player.role(), last.requestId(), free.resetAt(), 3));
+        assertEquals(last, restart.claim(player.role(), last.requestId(), free.resetAt(), 3, null));
         assertEquals("QUICK_BATTLE_QUOTE_CHANGED", assertThrows(MainChapterQuickBattleService.Rejected.class,
-                () -> restart.claim(player.role(), requestId(), free.resetAt(), 0)).code());
-        restart.claim(player.role(), requestId(), newDay.resetAt(), 0);
+                () -> restart.claim(player.role(), requestId(), free.resetAt(), 0, null)).code());
+        restart.claim(player.role(), requestId(), newDay.resetAt(), 0, null);
         assertEquals(5, repository.totalSuccessful(player.role()));
         assertEquals(1, restart.info(player.role()).usedCount());
         assertEquals(oldChest.startedAt(), accumulation(player).startedAt());
@@ -359,18 +360,135 @@ class MainChapterIdleClaimServiceTest {
         var beforeQuote = stored(player);
         var initial = quick.info(player.role());
         assertEquals(beforeQuote, stored(player), "报价不得补建酒馆点数记录或修改资产");
-        quick.claim(player.role(), requestId(), initial.resetAt(), 0);
+        quick.claim(player.role(), requestId(), initial.resetAt(), 0, null);
         jdbc.update("UPDATE game_role SET diamonds=100 WHERE id=?", player.role());
         jdbc.update("DELETE FROM game_idle_activity_control WHERE server_id=?", player.server());
         var beforeRejected = stored(player);
         var paidQuote = quick.info(player.role());
         assertEquals(50, paidQuote.costDiamonds());
         var rejected = assertThrows(MainChapterQuickBattleService.Rejected.class, () ->
-                quick.claim(player.role(), requestId(), paidQuote.resetAt(), paidQuote.usedCount()));
+                quick.claim(player.role(), requestId(), paidQuote.resetAt(), paidQuote.usedCount(), null));
         assertEquals("QUICK_BATTLE_INPUT_UNAVAILABLE", rejected.code());
         assertEquals(beforeRejected, stored(player), "付费失败不得消费钻石、宝箱累计或道具");
         assertEquals(1, repository.totalSuccessful(player.role()));
         assertEquals(1, rewardNotifications.size());
+    }
+
+    /** 同日购买沿用已用次数，旧报价允许降价，十一笔按持久序号结算。 */
+    @Test
+    void quickBattlePrivilegeKeepsSameDayUsageAndSettlesActualPrice() {
+        var time = mock(GameClock.class);
+        when(time.zone()).thenReturn(ZoneId.of("Asia/Shanghai"));
+        when(time.instant()).thenReturn(Instant.ofEpochSecond(NOW));
+        var repository = new MainChapterQuickBattleRepository(jdbc, new RewardReceiptPayloads(json));
+        var quick = quickBattleService(repository, time);
+        var player = player(20, 0, 240, 1);
+        jdbc.update("UPDATE game_role SET diamonds=5000 WHERE id=?", player.role());
+
+        long resetAt = quick.info(player.role()).resetAt();
+        quick.claim(player.role(), requestId(), resetAt, 0, 0L);
+        quick.claim(player.role(), requestId(), resetAt, 1, 50L);
+        var ordinaryQuote = quick.info(player.role());
+        assertEquals(100, ordinaryQuote.costDiamonds());
+        assertEquals(4, ordinaryQuote.maxCount());
+
+        quickBattleGift(player, resetAt);
+        var privilegedQuote = quick.info(player.role());
+        assertEquals(2, privilegedQuote.usedCount());
+        assertEquals(0, privilegedQuote.costDiamonds());
+        assertEquals(11, privilegedQuote.maxCount());
+        var prices = List.of(0, 0, 0, 50, 100, 150, 200, 200, 200, 200, 200);
+        for (int used = ordinaryQuote.usedCount(); used < prices.size(); used++) {
+            var quote = quick.info(player.role());
+            long price = prices.get(used);
+            assertEquals(used, quote.usedCount());
+            assertEquals(price, quote.costDiamonds());
+            long balance = roles.findById(player.role()).orElseThrow().diamonds();
+            var receipt = quick.claim(player.role(), requestId(), resetAt, used,
+                    used == ordinaryQuote.usedCount() ? ordinaryQuote.costDiamonds() : price);
+            assertEquals(balance - price, receipt.actual().wallet().diamondsBefore());
+            assertEquals(used + 1, receipt.state().usedCount());
+        }
+        assertEquals(11, repository.totalSuccessful(player.role()));
+        assertEquals("QUICK_BATTLE_LIMIT", assertThrows(MainChapterQuickBattleService.Rejected.class,
+                () -> quick.claim(player.role(), requestId(), resetAt, 11, 0L)).code());
+    }
+
+    /** 在同一自然日模拟报价后权益失效，过时的零钻或缺失上限都不能扣钻。 */
+    @Test
+    void quickBattlePrivilegeExpirationRejectsHigherPriceAndBindsReplayToCap() {
+        var time = mock(GameClock.class);
+        when(time.zone()).thenReturn(ZoneId.of("Asia/Shanghai"));
+        when(time.instant()).thenReturn(Instant.ofEpochSecond(NOW));
+        var repository = new MainChapterQuickBattleRepository(jdbc, new RewardReceiptPayloads(json));
+        var quick = quickBattleService(repository, time);
+        var player = player(20, 0, 240, 1);
+        jdbc.update("UPDATE game_role SET diamonds=1000 WHERE id=?", player.role());
+        quickBattleGift(player, NOW + 10);
+
+        var quote = quick.info(player.role());
+        assertEquals(11, quote.maxCount());
+        var first = quick.claim(player.role(), requestId(), quote.resetAt(), 0, 0L);
+        assertEquals(0, first.state().costDiamonds());
+        when(time.instant()).thenReturn(Instant.ofEpochSecond(NOW + 10));
+        var before = stored(player);
+        var next = quick.info(player.role());
+        assertEquals(quote.resetAt(), next.resetAt());
+        assertEquals(4, next.maxCount());
+        assertEquals(50, next.costDiamonds());
+        var requestId = requestId();
+        for (Long authorization : new Long[] {0L, null}) {
+            assertEquals("QUICK_BATTLE_QUOTE_CHANGED", assertThrows(MainChapterQuickBattleService.Rejected.class,
+                    () -> quick.claim(player.role(), requestId, quote.resetAt(), 1, authorization)).code());
+        }
+        assertEquals(before, stored(player));
+        assertEquals(1, repository.totalSuccessful(player.role()));
+
+        var receipt = quick.claim(player.role(), requestId, quote.resetAt(), 1, 50L);
+        var restarted = quickBattleService(repository, time);
+        assertEquals(receipt, restarted.claim(player.role(), requestId, quote.resetAt(), 1, 50L));
+        assertEquals("QUICK_BATTLE_REQUEST_CONFLICT", assertThrows(MainChapterQuickBattleService.Rejected.class,
+                () -> restarted.claim(player.role(), requestId, quote.resetAt(), 1, 100L)).code());
+        assertEquals(2, repository.totalSuccessful(player.role()));
+    }
+
+    /** 正常零点到期通过日期拒绝旧报价，新日期的旧客户端仍可按已见普通价付款。 */
+    @Test
+    void quickBattleAfterMidnightExpirationAcceptsFreshLegacyQuote() {
+        var time = mock(GameClock.class);
+        when(time.zone()).thenReturn(ZoneId.of("Asia/Shanghai"));
+        when(time.instant()).thenReturn(Instant.ofEpochSecond(NOW));
+        var repository = new MainChapterQuickBattleRepository(jdbc, new RewardReceiptPayloads(json));
+        var quick = quickBattleService(repository, time);
+        var player = player(20, 0, 240, 1);
+        jdbc.update("UPDATE game_role SET diamonds=1000 WHERE id=?", player.role());
+        long midnight = quick.info(player.role()).resetAt();
+        quickBattleGift(player, midnight);
+        var first = quick.claim(player.role(), requestId(), midnight, 0, null);
+        assertEquals(0, first.state().costDiamonds());
+
+        when(time.instant()).thenReturn(Instant.ofEpochSecond(midnight));
+        assertEquals("QUICK_BATTLE_QUOTE_CHANGED", assertThrows(MainChapterQuickBattleService.Rejected.class,
+                () -> quick.claim(player.role(), requestId(), midnight, 1, null)).code());
+        var next = quick.info(player.role());
+        assertEquals(4, next.maxCount());
+        var free = quick.claim(player.role(), requestId(), next.resetAt(), 0, null);
+        assertEquals(50, free.state().costDiamonds());
+        var paid = quick.claim(player.role(), requestId(), next.resetAt(), 1, null);
+        assertEquals(free.actual().wallet().diamondsAfter() - 50, paid.actual().wallet().diamondsBefore());
+        assertEquals(3, repository.totalSuccessful(player.role()));
+    }
+
+    /** 为现有测试角色放置真实持有行与 V103 管理指针。 */
+    private void quickBattleGift(Player player, long endsAt) {
+        String id = requestId();
+        jdbc.update("""
+                INSERT INTO game_privilege_gift(id,role_id,gift_id,purchased_at_seconds,ends_at_seconds,purchase_count,active)
+                    VALUES (?,?,100200,?,?,1,1)
+                """, id, player.role(), NOW, endsAt);
+        jdbc.update("""
+                INSERT INTO game_privilege_shop_slot(server_id,role_id,gift_id,gift_record_id) VALUES (?,?,100200,?)
+                """, player.server(), player.role(), id);
     }
 
     /** 创建独立区服、真实控制、角色与旧计时行，既有起点由迁移默认累计字段接续。 */

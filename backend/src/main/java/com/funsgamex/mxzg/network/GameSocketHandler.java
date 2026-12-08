@@ -70,6 +70,7 @@ public class GameSocketHandler extends BinaryWebSocketHandler implements SubProt
     private static final class Connection {
         final WebSocketSession socket;
         final ReentrantLock lock = new ReentrantLock();
+        final Set<String> acceptedEvents = ConcurrentHashMap.newKeySet();
         final long opened = System.nanoTime();
         volatile long lastActivity = opened;
         /** 本连接最后尝试持久采样的游戏 Unix 秒，心跳限频与重试共享。 */
@@ -371,12 +372,32 @@ public class GameSocketHandler extends BinaryWebSocketHandler implements SubProt
 
     @Override
     public void pushAuthenticatedRole(String roleId, String protocol, Object body) {
+        pushAuthenticatedRole(roleId, protocol, body, false);
+    }
+
+    @Override
+    public void acceptAuthenticatedEvent(String roleId, String connectionId, String protocol) {
+        Connection connection = online.get(roleId);
+        if (connection != null && connection.ready && connection.socket.getId().equals(connectionId)) {
+            connection.acceptedEvents.add(protocol);
+        }
+    }
+
+    @Override
+    public void pushAcceptedRoleEvent(String roleId, String protocol, Object body) {
+        pushAuthenticatedRole(roleId, protocol, body, true);
+    }
+
+    private void pushAuthenticatedRole(String roleId, String protocol, Object body, boolean requireAcceptance) {
         ReentrantLock lock = roleLock(roleId);
         lock.lock();
         try {
             Connection connection = online.get(roleId);
             if (connection == null || !connection.ready
                     || connections.get(connection.socket.getId()) != connection || !connection.socket.isOpen()) {
+                return;
+            }
+            if (requireAcceptance && !connection.acceptedEvents.contains(protocol)) {
                 return;
             }
             try {

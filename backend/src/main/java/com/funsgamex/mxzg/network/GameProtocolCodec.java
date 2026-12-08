@@ -83,7 +83,8 @@ public final class GameProtocolCodec {
         "commerceCatalog", "commerceOrderCreateRequest", "commerceOrderCreated", "commerceSandboxConfirmRequest",
         "commerceSandboxConfirmed", "commerceOrderSyncRequest", "commerceOrdersSynced", "commerceOrderFulfilled",
         "firstRechargeState", "firstRechargeClaimRequest", "firstRechargeClaimReceipt",
-        "monthCardStatus", "monthCardClaimRequest", "monthCardClaimReceipt");
+        "monthCardStatus", "monthCardClaimRequest", "monthCardClaimReceipt",
+        "privilegeShopStatus", "privilegeShopBuyRequest", "privilegeShopClaimRequest", "privilegeShopReceipt");
     /** 工具类不持有实例状态。 */
     private GameProtocolCodec() {}
 
@@ -138,7 +139,11 @@ public final class GameProtocolCodec {
                 case "commerce.firstRecharge.claim" -> "firstRechargeClaimRequest";
                 case "commerce.monthCard.status" -> "empty";
                 case "commerce.monthCard.claim" -> "monthCardClaimRequest";
-                case "commerce.firstRecharge.changed", "commerce.monthCard.changed" -> throw new IllegalArgumentException("Invalid direction");
+                case "commerce.privilege.status" -> "empty";
+                case "commerce.privilege.buy" -> "privilegeShopBuyRequest";
+                case "commerce.privilege.claim" -> "privilegeShopClaimRequest";
+                case "commerce.firstRecharge.changed", "commerce.monthCard.changed", "commerce.privilege.changed" ->
+                    throw new IllegalArgumentException("Invalid direction");
                 case "gm.grant" -> "gmGrant";
                 case "gm.mail.template" -> "gmTemplateMailRequest";
                 case "gm.level.set" -> "gmSetRoleLevel";
@@ -251,7 +256,8 @@ public final class GameProtocolCodec {
         if (kind.equals("event") && name.equals("reward.granted")) return "rewardNotice";
         if (kind.equals("event") && name.equals("commerce.order.fulfilled")) return "commerceOrderFulfilled";
         if (kind.equals("event")
-                && (name.equals("commerce.firstRecharge.changed") || name.equals("commerce.monthCard.changed"))) return "empty";
+                && (name.equals("commerce.firstRecharge.changed") || name.equals("commerce.monthCard.changed")
+                    || name.equals("commerce.privilege.changed"))) return "empty";
         if (kind.equals("event") && name.equals("guild.updated")) return "empty";
         if (kind.equals("event") && name.equals("quest.changed")) return "questChanged";
         if (kind.equals("event")
@@ -266,6 +272,8 @@ public final class GameProtocolCodec {
             case "commerce.firstRecharge.claim" -> "firstRechargeClaimReceipt";
             case "commerce.monthCard.status" -> "monthCardStatus";
             case "commerce.monthCard.claim" -> "monthCardClaimReceipt";
+            case "commerce.privilege.status" -> "privilegeShopStatus";
+            case "commerce.privilege.buy", "commerce.privilege.claim" -> "privilegeShopReceipt";
             case "chapter.idle.claim" -> "chapterIdleClaimReceipt";
             case "chapter.idle.claim.status" -> "chapterIdleClaimStatus";
             case "chapter.quick-battle.info" -> "chapterQuickBattleState";

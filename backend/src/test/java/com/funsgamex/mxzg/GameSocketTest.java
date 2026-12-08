@@ -49,6 +49,8 @@ class GameSocketTest {
     /** 测试真实接管锁竞争，不使用概率循环掩盖失败。 */
     @Autowired com.funsgamex.mxzg.network.GameSocketHandler handler;
     @Autowired CampaignService campaign;
+    @Autowired com.funsgamex.mxzg.campaign.IdleActivityMaintenanceService idleMaintenance;
+    @Autowired com.funsgamex.mxzg.campaign.IdleRewardInputService idleInputs;
     @Autowired JdbcTemplate jdbc;
     @Autowired MailService mail;
     /** 控制实际活动采样的服务器秒数，测试结束后重置。 */
@@ -1390,6 +1392,30 @@ class GameSocketTest {
         clock.setEpochSeconds(clock.localDate().atTime(12, 0).atZone(clock.zone()).toEpochSecond());
         try {
             runTypescriptCommerce("month-card-isolated", "month-card-persisted-replay");
+        } finally {
+            clock.reset();
+        }
+    }
+
+    /** 隔离角色覆盖五项特权的 TS 二进制往返、三个支付到账和神装领奖重登。 */
+    @Test void typescriptPrivilegeRoundTrip() throws Exception {
+        String account = "privilege_it_" + RUN_ID.substring(0, 8);
+        var role = login.login(account, "local-1").role();
+        jdbc.update("UPDATE game_role SET role_level=70, diamonds=5000 WHERE id=?", role.id());
+        idleMaintenance.initialize("local-1", clock.localDate().minusDays(10).atStartOfDay(clock.zone()).toEpochSecond());
+        clock.setEpochSeconds(clock.localDate().atTime(12, 0).atZone(clock.zone()).toEpochSecond());
+        try {
+            runTypescriptCommerce("privilege-isolated", "PASS privilege-persisted-replay");
+            new org.springframework.transaction.support.TransactionTemplate(transactions).executeWithoutResult(status -> {
+                roles.lock(role.id());
+                var rates = idleInputs.current(role.id(), clock.epochSeconds()).baseBonuses().stream()
+                        .filter(rate -> rate.key().startsWith("gift:")).toList();
+                assertEquals(Set.of(900003, 900101), rates.stream()
+                        .map(com.funsgamex.mxzg.campaign.IdleBonusUtils.BaseBonus::itemId)
+                        .collect(java.util.stream.Collectors.toSet()));
+                assertEquals(2, rates.size());
+                assertTrue(rates.stream().allMatch(rate -> rate.basisPoints() == 5000));
+            });
         } finally {
             clock.reset();
         }

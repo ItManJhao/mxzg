@@ -9,6 +9,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.random.RandomGenerator;
 import java.util.stream.Collectors;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -83,6 +84,13 @@ public class GodEquipmentRepository {
                     """, id, index + 1, modifier.type(), modifier.level());
         }
         return id;
+    }
+
+    /** 获得一个 910200 时直接生成可穿戴实例，调用者持角色锁并登记统一资产版本。 */
+    public int grantRandomDrop(String roleId, RandomGenerator random) {
+        var definition = rules.randomEquipmentDrop(random);
+        create(roleId, definition, rules.rollModifiers(definition, random));
+        return definition.templateId();
     }
 
     /** 同一角色锁事务中将背包已有实例装入指定英雄。 */

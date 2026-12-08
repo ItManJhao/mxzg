@@ -218,6 +218,153 @@ class TavernDispatchSocketTest {
         }
     }
 
+    /** 首刷四星、第三刷五星都实际产出，第三刷仍保四星且保留已派遣任务。 */
+    @Test
+    void cafePrivilegesKeepBothThresholdsAndAssignedTasksAcrossRefresh() throws Exception {
+        clock.setEpochSeconds(START_AT);
+        try {
+            var player = login.login("cafe_" + UUID.randomUUID().toString().substring(0, 12));
+            String roleId = player.role().id();
+            jdbc.update("UPDATE game_role SET role_level=12 WHERE id=?", roleId);
+            cafeGift(roleId, 100700);
+            cafeGift(roleId, 100800);
+            var heroIds = List.of(createHero(roleId, 10203003, 3), createHero(roleId, 10204004, 4));
+            try (var peer = new Peer()) {
+                peer.authenticate(player.session().accessToken());
+                jdbc.update("UPDATE game_tavern_point SET adventure_count=8000 WHERE role_id=?", roleId);
+                var state = body(peer.request("tavern.dispatch.list", Map.of()));
+                var offer = state.path("tasks").valueStream().filter(task -> task.path("configId").asInt() == 5)
+                        .findFirst().orElseThrow();
+                var taskId = offer.path("taskId").asString();
+                state = body(peer.request("tavern.dispatch.start", Map.of("requestId", uuid(), "taskId", taskId,
+                        "heroIds", heroIds))).path("state");
+                var assigned = findTask(state, taskId);
+
+                var firstRequest = refreshRequest(state);
+                var firstReceipt = body(peer.request("tavern.dispatch.refresh", firstRequest));
+                state = firstReceipt.path("state");
+                assertTrue(hasNewOfferWithStars(state, 4));
+                assertEquals(assigned, findTask(state, taskId));
+                assertCafeGuarantees(roleId, 1, true, false);
+                assertEquals(firstReceipt, body(peer.request("tavern.dispatch.refresh", firstRequest)));
+                assertCafeGuarantees(roleId, 1, true, false);
+
+                state = refresh(peer, state);
+                assertCafeGuarantees(roleId, 2, true, false);
+                state = refresh(peer, state);
+                assertTrue(hasNewOfferWithStars(state, 4));
+                assertTrue(hasNewOfferWithStars(state, 5));
+                assertEquals(6, state.path("tasks").size());
+                assertEquals(assigned, findTask(state, taskId));
+                assertCafeGuarantees(roleId, 3, true, true);
+
+                clock.setEpochSeconds(state.path("resetAt").asLong());
+                state = body(peer.request("tavern.dispatch.list", Map.of()));
+                assertCafeGuarantees(roleId, 0, false, false);
+                assertTrue(hasNewOfferWithStars(refresh(peer, state), 4));
+                assertCafeGuarantees(roleId, 1, true, false);
+            }
+        } finally {
+            clock.reset();
+        }
+    }
+
+    /** 已错过当日档位的权益在下一天生效，免费、券与钻石共享序号，失败和重放不改变计次。 */
+    @Test
+    void cafePrivilegesBoughtAfterThresholdWaitForNextDay() throws Exception {
+        clock.setEpochSeconds(START_AT);
+        try {
+            var player = login.login("cafe_" + UUID.randomUUID().toString().substring(0, 12));
+            String roleId = player.role().id();
+            jdbc.update("UPDATE game_role SET role_level=12,diamonds=0 WHERE id=?", roleId);
+            jdbc.update("DELETE FROM game_inventory WHERE role_id=? AND item_id=900402", roleId);
+            try (var peer = new Peer()) {
+                peer.authenticate(player.session().accessToken());
+                var state = body(peer.request("tavern.dispatch.list", Map.of()));
+                for (int attempt = 0; attempt < 3; attempt++) {
+                    state = refresh(peer, state);
+                }
+                assertTrue(hasNewOfferWithStars(state, 4));
+                assertCafeGuarantees(roleId, 3, false, false);
+                cafeGift(roleId, 100700);
+                cafeGift(roleId, 100800);
+
+                var fourth = refreshRequest(state);
+                var failure = peer.request("tavern.dispatch.refresh", fourth);
+                assertEquals("TAVERN_INSUFFICIENT_REFRESH_COST", failure.at("/error/code").asString());
+                assertCafeGuarantees(roleId, 3, false, false);
+                jdbc.update("INSERT INTO game_inventory(role_id,item_id,quantity,instance_id) VALUES (?,900402,1,?)",
+                        roleId, uuid());
+
+                var fourthReceipt = body(peer.request("tavern.dispatch.refresh", fourth));
+                state = fourthReceipt.path("state");
+                assertCafeGuarantees(roleId, 4, false, false);
+                assertEquals(0, itemQuantity(roleId, 900402));
+                assertEquals(0, diamondBalance(roleId));
+                assertEquals(fourthReceipt, body(peer.request("tavern.dispatch.refresh", fourth)));
+                assertCafeGuarantees(roleId, 4, false, false);
+
+                jdbc.update("UPDATE game_role SET diamonds=30 WHERE id=?", roleId);
+                state = refresh(peer, state);
+                assertEquals(0, diamondBalance(roleId));
+                assertCafeGuarantees(roleId, 5, false, false);
+
+                clock.setEpochSeconds(state.path("resetAt").asLong());
+                state = body(peer.request("tavern.dispatch.list", Map.of()));
+                state = refresh(peer, state);
+                assertTrue(hasNewOfferWithStars(state, 4));
+                assertCafeGuarantees(roleId, 1, true, false);
+                state = refresh(peer, state);
+                state = refresh(peer, state);
+                assertTrue(hasNewOfferWithStars(state, 4));
+                assertTrue(hasNewOfferWithStars(state, 5));
+                assertCafeGuarantees(roleId, 3, true, true);
+            }
+        } finally {
+            clock.reset();
+        }
+    }
+
+    /** 为真实数据库读取准备新商城管理的永久权益。 */
+    private void cafeGift(String roleId, int giftId) {
+        var id = uuid();
+        jdbc.update("""
+                INSERT INTO game_privilege_gift(id,role_id,gift_id,purchased_at_seconds,ends_at_seconds,purchase_count,active)
+                    VALUES (?,?,?,?,0,1,1)
+                """, id, roleId, giftId, START_AT);
+        jdbc.update("""
+                INSERT INTO game_privilege_shop_slot(server_id,role_id,gift_id,gift_record_id)
+                    SELECT server_id,id,?,? FROM game_role WHERE id=?
+                """, giftId, id, roleId);
+    }
+
+    /** 从持久货架核对共享序号和当日已兑现权益。 */
+    private void assertCafeGuarantees(String roleId, int count, boolean advanced, boolean luxury) {
+        var row = jdbc.queryForMap("""
+                SELECT refresh_count,advanced_privilege_guaranteed,luxury_privilege_guaranteed
+                    FROM game_tavern_board WHERE role_id=?
+                """, roleId);
+        assertEquals(count, row.get("refresh_count"));
+        assertEquals(advanced, row.get("advanced_privilege_guaranteed"));
+        assertEquals(luxury, row.get("luxury_privilege_guaranteed"));
+    }
+
+    /** 按玩家已见版本提交一次刷新并取得最新货架。 */
+    private static JsonNode refresh(Peer peer, JsonNode state) throws Exception {
+        return body(peer.request("tavern.dispatch.refresh", refreshRequest(state))).path("state");
+    }
+
+    /** 保留请求编号和已见版本以验证刷新重试。 */
+    private static Map<String, Object> refreshRequest(JsonNode state) {
+        return Map.of("requestId", uuid(), "expectedRevision", state.path("assetRevision").asLong());
+    }
+
+    /** 只看本次生成的待派遣任务，避免把保留任务误算成保底。 */
+    private static boolean hasNewOfferWithStars(JsonNode state, int stars) {
+        return state.path("tasks").valueStream().anyMatch(task -> task.path("endsAt").asLong() == 0
+                && task.path("stars").asInt() == stars);
+    }
+
     /** 从真实列表选定指定星级任务并经玩家命令提交派遣。 */
     private static void dispatchOffer(Peer peer, int configId, int stars, List<String> heroIds) throws Exception {
         var state = body(peer.request("tavern.dispatch.list", Map.of()));

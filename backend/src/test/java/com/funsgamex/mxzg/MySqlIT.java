@@ -21,6 +21,7 @@ import com.funsgamex.mxzg.hero.HeroQueries;
 import com.funsgamex.mxzg.hero.HeroRepository;
 import com.funsgamex.mxzg.inventory.InventoryService;
 import com.funsgamex.mxzg.network.SessionSnapshotService;
+import com.funsgamex.mxzg.network.SocketRejectedException;
 import com.funsgamex.mxzg.lineup.Lineup;
 import com.funsgamex.mxzg.lineup.LineupService;
 import com.funsgamex.mxzg.lineup.MainFormationCommandService;
@@ -73,6 +74,9 @@ class MySqlIT {
     private static final long LEGACY_CHAT_ID = 101;
     /** 旧聊天夹具使用另一服，和其余用例产生的本服公告隔离。 */
     private static final String LEGACY_CHAT_WORLD = "local-2";
+    /** V102 检查约束仍在时保存 V20 持有和 V100 发货记录。 */
+    private static final String LEGACY_PRIVILEGE_ROLE = "00000000-0000-4000-8000-000000000103";
+    private static final String LEGACY_RECHARGE_ORDER = "00000000-0000-4000-8000-000000000104";
 
     private OwnedMysql mysql;
     private ConfigurableApplicationContext app;
@@ -112,9 +116,37 @@ class MySqlIT {
             seedLegacyTowerBeforeMigration();
             seedLegacyHeroBeforeMigration();
             seedLegacyChatBeforeMigration();
+            seedLegacyPrivilegeBeforeMigration();
             boot();
         }
         catch (Exception | AssertionError failure) { close(); throw failure; }
+    }
+
+    /** 用 V103 之前的真实库结构保存未受商城管理的 V20 权益和正数钻石历史回执。 */
+    private void seedLegacyPrivilegeBeforeMigration() throws Exception {
+        org.flywaydb.core.Flyway.configure().dataSource(mysql.url(), mysql.user, mysql.password)
+                .cleanDisabled(true).target("102").load().migrate();
+        try (var connection = mysql.connect(); var statement = connection.createStatement()) {
+            statement.executeUpdate("""
+                    INSERT INTO game_role(id,account_key,nickname,role_level,gold,diamonds,login_account,server_id,
+                        total_recharge,state_revision)
+                    VALUES ('%s','it_v102_privilege','it_v102_privilege',70,0,120,'it_v102_privilege','local-1',600,1)
+                    """.formatted(LEGACY_PRIVILEGE_ROLE));
+            statement.executeUpdate("""
+                    INSERT INTO game_privilege_gift(id,role_id,gift_id,purchased_at_seconds,ends_at_seconds,
+                        purchase_count,active)
+                    VALUES ('legacy-v20-privilege','%s',100610,1795000000,0,1,1)
+                    """.formatted(LEGACY_PRIVILEGE_ROLE));
+            statement.executeUpdate("""
+                    INSERT INTO payment_order(order_id,server_id,role_id,client_request_id,request_digest,product_id,
+                        category,catalog_version,channel_scope,channel_sku,currency,price_minor,base_diamonds,
+                        first_bonus_diamonds,recharge_credit,status,provider_payment_ref,receipt_id,actual_base_diamonds,
+                        actual_bonus_diamonds,actual_total_recharge,asset_revision,created_at,paid_at,fulfilled_at,updated_at)
+                    VALUES ('%s','local-1','%s',X'1030',SHA2('legacy-v100-checkout',256),'recharge_gem_1',
+                        'RECHARGE_DIAMOND','stage0-cn-1','standard','recharge_gem_1','CNY',600,60,60,600,
+                        'FULFILLED',X'1031','legacy-v100-receipt',60,60,600,1,1,2,3,3)
+                    """.formatted(LEGACY_RECHARGE_ORDER, LEGACY_PRIVILEGE_ROLE));
+        }
     }
 
     /** 先运行原 V71 结构并写入固定的世界发言、回执和已读，再由应用执行 V72。 */
@@ -330,7 +362,7 @@ class MySqlIT {
         assertEquals(code, assertThrows(ResponseStatusException.class, action::run).getStatusCode().value());
     }
 
-    /** 从 V3 存量结构升级至 V102，真实 MySQL 列类型、索引和约束须可查询。 */
+    /** 从 V3 存量结构升级至 V103，真实 MySQL 列类型、索引和约束须可查询。 */
     @Test @Order(1) void emptySchemaMigratesWithRealMysqlTypesAndConstraints() {
         assertEquals(500,number("SELECT gold FROM game_role WHERE login_account='it_v3_migration'"));
         assertEquals(2,number("SELECT hero_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
@@ -341,8 +373,8 @@ class MySqlIT {
         assertEquals(0,number("SELECT role_experience FROM game_role WHERE login_account='it_v3_migration'"));
         assertEquals(0,number("SELECT evolve_type FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(0,number("SELECT evolve_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
-        assertEquals("102", appliedMigrations().getLast());
-        System.out.println("[MYSQL-IT] V3 synthetic role/hero/inventory retained after V102; stage=0, evolution=0/0");
+        assertEquals("103", appliedMigrations().getLast());
+        System.out.println("[MYSQL-IT] V3 synthetic role/hero/inventory retained after V103; stage=0, evolution=0/0");
         assertEquals("bigint", jdbc.queryForObject("SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_inventory' AND COLUMN_NAME='quantity'", String.class));
         assertEquals("timestamp", jdbc.queryForObject("SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_session' AND COLUMN_NAME='expires_at'", String.class));
         assertEquals(1, number("SELECT COUNT(DISTINCT INDEX_NAME) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_role' AND INDEX_NAME='uq_role_account_server' AND NON_UNIQUE=0"));
@@ -1135,7 +1167,6 @@ class MySqlIT {
     /** 在自有 MySQL 8.4 上确认 V102 物理约束和两个不同请求争抢同卡同日奖励。 */
     @Test @Order(32)
     void monthCardMigrationConstraintsAndConcurrentClaim() throws Exception {
-        assertEquals("102", appliedMigrations().getLast());
         assertEquals(1, number("SELECT COUNT(*) FROM flyway_schema_history WHERE version='102' AND success=1"));
         String role = player().id();
         String server = "local-1";
@@ -1207,6 +1238,86 @@ class MySqlIT {
         } finally {
             clock.reset();
         }
+    }
+
+    /** 验证 V102 到 V103 保留历史权益及正数钻石约束，两条真实连接争抢同一现金档位。 */
+    @Test @Order(33)
+    void privilegeMigrationConstraintsAndConcurrentCashReservation() throws Exception {
+        assertEquals("103", appliedMigrations().getLast());
+        assertEquals(1, number("""
+                SELECT COUNT(*) FROM game_privilege_gift WHERE id='legacy-v20-privilege' AND role_id=?
+                    AND gift_id=100610 AND purchased_at_seconds=1795000000 AND ends_at_seconds=0 AND active=1
+                """, LEGACY_PRIVILEGE_ROLE));
+        var service = app.getBean(CommerceOrders.class);
+        String server = "local-1";
+        var legacy = service.syncOrders(server, LEGACY_PRIVILEGE_ROLE, LEGACY_RECHARGE_ORDER, 1, null).receipts().getFirst();
+        assertEquals("legacy-v100-receipt", legacy.receiptId());
+        assertEquals(60, legacy.actualBaseDiamonds());
+        assertEquals(60, legacy.actualBonusDiamonds());
+        assertMysqlCheck("ck_payment_quote", () -> jdbc.update(
+                "UPDATE payment_order SET base_diamonds=0 WHERE order_id=?", LEGACY_RECHARGE_ORDER));
+        assertMysqlCheck("ck_payment_receipt", () -> jdbc.update(
+                "UPDATE payment_order SET actual_base_diamonds=0 WHERE order_id=?", LEGACY_RECHARGE_ORDER));
+
+        String role = player().id();
+        jdbc.update("UPDATE game_role SET role_level=70 WHERE id=?", role);
+        long versionBefore = number("SELECT state_revision FROM game_role WHERE id=?", role);
+        long diamondsBefore = number("SELECT diamonds FROM game_role WHERE id=?", role);
+        long rechargeBefore = number("SELECT total_recharge FROM game_role WHERE id=?", role);
+        String product = "privilege_gift_100210";
+        String version = service.catalog(server, role, false).catalogVersion();
+        Callable<CashReservationAttempt> create = () -> {
+            try {
+                var order = service.createOrder(server, role, product, version, UUID.randomUUID().toString(), false);
+                return new CashReservationAttempt(order, null);
+            } catch (SocketRejectedException rejection) {
+                return new CashReservationAttempt(null, rejection.code());
+            }
+        };
+        var attempts = overlap("privilege cash reservation", List.of(create, create));
+        var orders = attempts.stream().map(CashReservationAttempt::order).filter(Objects::nonNull).toList();
+        assertEquals(1, orders.size());
+        assertEquals(List.of("PRIVILEGE_PAYMENT_PENDING"), attempts.stream().map(CashReservationAttempt::rejection)
+                .filter(Objects::nonNull).toList());
+        var order = orders.getFirst();
+        assertEquals(0, order.baseDiamonds());
+        assertEquals(1, number("SELECT COUNT(*) FROM payment_order WHERE role_id=?", role));
+        assertEquals(order.orderId(), jdbc.queryForObject("""
+                SELECT pending_order_id FROM game_privilege_shop_slot WHERE server_id=? AND role_id=? AND gift_id=100210
+                """, String.class, server, role));
+        assertThrows(DuplicateKeyException.class, () -> jdbc.update("""
+                INSERT INTO game_privilege_shop_slot (server_id,role_id,gift_id,pending_order_id) VALUES (?,?,100200,?)
+                """, server, role, order.orderId()));
+
+        PaymentVerifier verifier = (expected, proof) -> new PaymentVerifier.VerifiedPayment(expected.orderId(),
+                expected.channelScope(), expected.channelSku(), expected.currency(), expected.priceMinor(),
+                PaymentVerifier.PaymentOutcome.PAID, ((CommerceProof) proof).reference());
+        var proof = new CommerceProof(UUID.randomUUID().toString());
+        var fulfilled = service.applyVerifiedPayment(server, role, order.orderId(), verifier, proof);
+        assertEquals(CommerceOrders.OrderStatus.FULFILLED, fulfilled.status());
+        assertEquals("PRIVILEGE_GIFT", fulfilled.receipt().category());
+        assertEquals(0, fulfilled.receipt().actualBaseDiamonds());
+        assertEquals(0, fulfilled.receipt().actualBonusDiamonds());
+        assertEquals(3000, fulfilled.receipt().rechargeCredit());
+        assertEquals(versionBefore + 1, fulfilled.receipt().assetRevision());
+        assertEquals(versionBefore + 1, number("SELECT state_revision FROM game_role WHERE id=?", role));
+        assertEquals(diamondsBefore, number("SELECT diamonds FROM game_role WHERE id=?", role));
+        assertEquals(rechargeBefore + 3000, number("SELECT total_recharge FROM game_role WHERE id=?", role));
+        assertEquals(1, number("""
+                SELECT COUNT(*) FROM game_privilege_shop_slot WHERE server_id=? AND role_id=? AND gift_id=100210
+                    AND gift_record_id IS NOT NULL AND pending_order_id IS NULL
+                """, server, role));
+        assertEquals(fulfilled, service.applyVerifiedPayment(server, role, order.orderId(), verifier, proof));
+        System.out.println("[MYSQL-IT] privilege migration=103 cash-orders=1 base-diamonds=0 recharge=+3000 revision=+1");
+    }
+
+    private record CashReservationAttempt(CommerceOrders.OrderData order, String rejection) {}
+
+    /** 检查 MySQL 真正拒绝写入的命名约束。 */
+    private static void assertMysqlCheck(String constraint, Runnable operation) {
+        var error = assertThrows(org.springframework.jdbc.UncategorizedSQLException.class, operation::run);
+        assertEquals(3819, error.getSQLException().getErrorCode());
+        assertTrue(error.getSQLException().getMessage().contains(constraint));
     }
 
     private record MonthCardClaimAttempt(MonthCardService.Receipt receipt, String rejection) {}

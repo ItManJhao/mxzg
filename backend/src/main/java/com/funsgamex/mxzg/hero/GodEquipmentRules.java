@@ -19,6 +19,8 @@ import tools.jackson.databind.ObjectMapper;
 
 @Component
 public class GodEquipmentRules {
+    public static final int RANDOM_EQUIPMENT_ITEM_ID = 910200;
+
     /** 属性编号与数值，百分比保留原表的万分单位。 */
     public record Attribute(int type, long value) {}
     /** 神装模板、穿戴部位、星级、品质、套装和基础属性。 */
@@ -39,13 +41,16 @@ public class GodEquipmentRules {
     private record Quality(int quality, int count, int startLevel) {}
     /** 外层奖池编号和抽中几率。 */
     private record DrawType(int type, int weight) {}
+    /** 获得 910200 时从 itemexchange 原表按单层权重抽取一件神装。 */
+    private record EquipmentDrop(int templateId, int weight) {}
     /** 同一套装的最小星级与件数，用于命中旧套装阈值。 */
     private record SetKey(int minStar, int count) {}
     /** 离线生成的唯一规则输入。 */
     private record Configuration(int requiredRoleLevel, int requiredWorldLevel, int requiredHeroStar,
                                  List<Definition> definitions, List<SetRule> sets, List<ModifierRule> modifiers,
                                  List<ModifierType> modifierTypes, List<Quality> qualities, List<DrawType> drawTypes,
-                                 List<DrawEntry> drawRewards, DrawCost drawCost) {}
+                                 List<DrawEntry> drawRewards, DrawCost drawCost,
+                                 List<EquipmentDrop> randomEquipmentDrops) {}
 
     /** 服务端可信展示和动作门槛，世界等级使用用户确认的日服门槛。 */
     private final Configuration configuration;
@@ -186,6 +191,11 @@ public class GodEquipmentRules {
         return choose(drawPools.get(kind.type()), DrawEntry::weight, random);
     }
 
+    /** 兑换掉落道具直接得神装，复用真实模板，独立于探宝的扣费和保底。 */
+    public Definition randomEquipmentDrop(RandomGenerator random) {
+        return require(choose(configuration.randomEquipmentDrops(), EquipmentDrop::weight, random).templateId());
+    }
+
     /** 在权重总分布中选取一个候选，零权重条目不会中奖。 */
     private static <T> T choose(List<T> candidates, ToIntFunction<T> weight, RandomGenerator random) {
         long ticket = random.nextLong(candidates.stream().mapToLong(weight::applyAsInt).sum());
@@ -232,6 +242,10 @@ public class GodEquipmentRules {
                     || find(entry.templateId()) == null && !List.of(901812, 901813, 901814).contains(entry.templateId())) {
                 throw new IllegalStateException("神装探宝奖励不受支持：" + entry.templateId());
             }
+        }
+        if (configuration.randomEquipmentDrops().isEmpty() || configuration.randomEquipmentDrops().stream()
+                .anyMatch(drop -> drop.weight() <= 0 || find(drop.templateId()) == null)) {
+            throw new IllegalStateException("910200 神装兑换奖池无效");
         }
     }
 

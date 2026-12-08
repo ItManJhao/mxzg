@@ -168,6 +168,7 @@ export class MainChapterController extends BaseController {
         }
         const request = this.model.quickBattleRequest ?? (quote && {
             requestId: RequestIdUtils.create(), resetAt: quote.resetAt, usedCount: quote.usedCount,
+            maxDiamondCost: quote.costDiamonds,
         });
         if (!request) {
             return;
@@ -181,16 +182,8 @@ export class MainChapterController extends BaseController {
         }, error => this.onQuickBattleFailure(error));
     }
 
-    /** 回包提交的次数和报价要一致，不能用缺字段的数据启用按钮。 */
+    /** 提交本角色最新的权威报价。 */
     private onQuickBattleState(state: MainChapterQuickBattleState): void {
-        if (!state || typeof state.unlocked !== "boolean" || typeof state.tavernFull !== "boolean"
-            || !Number.isSafeInteger(state.resetAt) || state.resetAt <= 0
-            || !Number.isInteger(state.maxCount) || state.maxCount < 1
-            || !Number.isInteger(state.usedCount) || state.usedCount < 0 || state.usedCount > state.maxCount
-            || !Number.isSafeInteger(state.costDiamonds)
-            || state.costDiamonds < 0 || (state.usedCount === state.maxCount && state.costDiamonds !== 0)) {
-            throw new Error("快速战斗报价无效");
-        }
         this.model.quickBattle = state;
     }
 
@@ -220,7 +213,8 @@ export class MainChapterController extends BaseController {
         } else {
             this.model.quickBattleRequest = null;
             GlobalUI.instance.toast(error instanceof Error ? error.message : GlobalI18n.instance.t("battle.quickFailed"));
-            if (error instanceof SocketFailure && error.code === "QUICK_BATTLE_QUOTE_CHANGED") {
+            if (error instanceof SocketFailure
+                && (error.code === "QUICK_BATTLE_QUOTE_CHANGED" || error.code === "QUICK_BATTLE_LIMIT")) {
                 this.refreshQuickBattle();
             }
         }

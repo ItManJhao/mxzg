@@ -37,29 +37,35 @@ class TavernDispatchRepository {
     /** 返回当前货架的重置点和刷新历史。尚未打开过酒馆时返回 null。 */
     Board board(String role) {
         return jdbc.query("""
-            SELECT reset_at,refresh_count,refresh_history,daily_special_history
+            SELECT reset_at,refresh_count,refresh_history,daily_special_history,
+                   advanced_privilege_guaranteed,luxury_privilege_guaranteed
               FROM game_tavern_board WHERE role_id=?
             """, (row, index) -> new Board(row.getLong(1), row.getInt(2),
                 Map.copyOf(mapper.readValue(row.getString(3), COUNTERS)),
-                Map.copyOf(mapper.readValue(row.getString(4), COUNTERS))), role).stream().findFirst().orElse(null);
+                Map.copyOf(mapper.readValue(row.getString(4), COUNTERS)), row.getBoolean(5), row.getBoolean(6)), role)
+                .stream().findFirst().orElse(null);
     }
 
     /** 角色首次打开酒馆时创建根记录，再由同一事务插入种子任务。 */
     void createBoard(String role, Board board) {
         requireWrite(jdbc.update("""
-            INSERT INTO game_tavern_board(role_id,reset_at,refresh_count,refresh_history,daily_special_history)
-            VALUES (?,?,?,?,?)
+            INSERT INTO game_tavern_board(role_id,reset_at,refresh_count,refresh_history,daily_special_history,
+                                          advanced_privilege_guaranteed,luxury_privilege_guaranteed)
+            VALUES (?,?,?,?,?,?,?)
             """, role, board.resetAt(), board.refreshCount(), mapper.writeValueAsString(board.history()),
-                mapper.writeValueAsString(board.daily())));
+                mapper.writeValueAsString(board.daily()), board.advancedPrivilegeGuaranteed(),
+                board.luxuryPrivilegeGuaranteed()));
     }
 
-    /** 保存一致的当日期次、刷新次数及特殊任务刷新历史。 */
+    /** 刷新货架与同日计数、抽取历史和触发标记在同一角色事务保存。 */
     void updateBoard(String role, Board board) {
         requireWrite(jdbc.update("""
-            UPDATE game_tavern_board SET reset_at=?,refresh_count=?,refresh_history=?,daily_special_history=?
+            UPDATE game_tavern_board SET reset_at=?,refresh_count=?,refresh_history=?,daily_special_history=?,
+                                         advanced_privilege_guaranteed=?,luxury_privilege_guaranteed=?
                 WHERE role_id=?
             """, board.resetAt(), board.refreshCount(), mapper.writeValueAsString(board.history()),
-                mapper.writeValueAsString(board.daily()), role));
+                mapper.writeValueAsString(board.daily()), board.advancedPrivilegeGuaranteed(),
+                board.luxuryPrivilegeGuaranteed(), role));
     }
 
     /** 按保存的顺序载入角色任务，只有结束秒已设置的任务才有占用中的英雄。 */
