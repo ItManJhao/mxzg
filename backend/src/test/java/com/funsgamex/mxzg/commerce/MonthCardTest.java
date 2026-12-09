@@ -433,7 +433,7 @@ class MonthCardTest {
         return orders.applyVerifiedPayment(SERVER, role, order.orderId(),
                 (expected, paid) -> new PaymentVerifier.VerifiedPayment(expected.orderId(), expected.channelScope(),
                         expected.channelSku(), expected.currency(), expected.priceMinor(), PaymentVerifier.PaymentOutcome.PAID,
-                        ((PaidProof) paid).reference()), proof);
+                        ((PaidProof) paid).reference(), clock.millis()), proof);
     }
 
     private Assets assets(String role) {

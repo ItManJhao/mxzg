@@ -20,9 +20,9 @@ public interface PaymentVerifier {
         }
     }
 
-    /** 成功结果须有稳定且在渠道内唯一的引用，价格单位与订单所在币种一致。 */
+    /** 成功结果携带渠道验真的付款时间（Unix 毫秒）及渠道内唯一引用。 */
     record VerifiedPayment(String orderId, String channelScope, String channelSku, String currency,
-                           long priceMinor, PaymentOutcome outcome, String providerPaymentRef) {
+                           long priceMinor, PaymentOutcome outcome, String providerPaymentRef, long paidAtMs) {
         @Override
         public String toString() {
             return "VerifiedPayment[orderId=" + orderId + ", outcome=" + outcome + "]";

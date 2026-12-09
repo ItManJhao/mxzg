@@ -149,6 +149,13 @@ public class InventoryService {
         return findStored(roleId, itemId);
     }
 
+    /** 按角色和持久实例标识查询堆叠物品，保留旧标识的精确大小写语义。 */
+    Optional<Item> findByInstance(String roleId, String instanceId) {
+        return jdbc.query("SELECT item_id,quantity,instance_id FROM game_inventory WHERE role_id=? AND instance_id=?",
+                this::readStored, roleId, instanceId).stream().filter(item -> instanceId.equals(item.instanceId()))
+                .findFirst();
+    }
+
     /** 按角色与配置读取唯一持久记录，供发放和只读余额查询共享同一套旧记录校验。 */
     private Optional<Item> findStored(String roleId, int itemId) {
         return jdbc.query("SELECT item_id,quantity,instance_id FROM game_inventory WHERE role_id=? AND item_id=?",

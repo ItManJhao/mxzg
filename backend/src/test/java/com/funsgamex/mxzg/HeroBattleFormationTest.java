@@ -12,6 +12,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.jdbc.core.JdbcTemplate;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest(properties = {
     "spring.datasource.url=jdbc:h2:mem:battle_formation;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1",
@@ -64,7 +65,10 @@ class HeroBattleFormationTest {
         assertEquals(unit.opening().attack(), unit.newAttributeState().get(220));
         assertEquals(840L, first.units().getFirst().attributes().get(150), "10星使用真实战斗防御系数");
         assertEquals(first, inputs.current(p.token()), "重复读取不能累加属性");
-        assertEquals(before, snapshots.snapshot(p.token()), "战斗读取不能写资产或版本");
+        assertThat(snapshots.snapshot(p.token())).as("战斗读取不能写资产或版本")
+                .usingRecursiveComparison()
+                .ignoringFields("timedInventory.serverTimeSeconds", "mainChapterIdle.serverTime")
+                .isEqualTo(before);
         save(p, 2, 2);
         var second = inputs.current(p.token());
         assertEquals(2, second.formationId());

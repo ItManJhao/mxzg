@@ -15,6 +15,7 @@ import com.funsgamex.mxzg.commerce.PaymentVerifier;
 import com.funsgamex.mxzg.commerce.firstrecharge.FirstRechargeService;
 import com.funsgamex.mxzg.commerce.fund.FundService;
 import com.funsgamex.mxzg.commerce.monthcard.MonthCardService;
+import com.funsgamex.mxzg.commerce.packs.CommercePacksService;
 import com.funsgamex.mxzg.dungeon.DailyDungeonService;
 import com.funsgamex.mxzg.dungeon.DailyDungeonType;
 import com.funsgamex.mxzg.guild.GuildService;
@@ -381,7 +382,7 @@ class MySqlIT {
         assertEquals(0,number("SELECT evolve_type FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(0,number("SELECT evolve_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(1, number("SELECT @@GLOBAL.innodb_flush_log_at_trx_commit"));
-        assertEquals("104", appliedMigrations().getLast());
+        assertEquals("105", appliedMigrations().getLast());
         System.out.println("[MYSQL-IT] V3 synthetic role/hero/inventory retained after V104; stage=0, evolution=0/0");
         assertEquals("bigint", jdbc.queryForObject("SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_inventory' AND COLUMN_NAME='quantity'", String.class));
         assertEquals("timestamp", jdbc.queryForObject("SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_session' AND COLUMN_NAME='expires_at'", String.class));
@@ -1078,7 +1079,7 @@ class MySqlIT {
         var secondProof = new CommerceProof(UUID.randomUUID().toString());
         PaymentVerifier verifier = (expected, proof) -> new PaymentVerifier.VerifiedPayment(expected.orderId(),
                 expected.channelScope(), expected.channelSku(), expected.currency(), expected.priceMinor(),
-                PaymentVerifier.PaymentOutcome.PAID, ((CommerceProof) proof).reference());
+                PaymentVerifier.PaymentOutcome.PAID, ((CommerceProof) proof).reference(), app.getBean(GameClock.class).millis());
         List<CommerceOrders.OrderData> results = overlap("commerce same-tier", List.of(
                 () -> commerce.applyVerifiedPayment(server, role, first.orderId(), verifier, firstProof),
                 () -> commerce.applyVerifiedPayment(server, role, second.orderId(), verifier, secondProof)));
@@ -1113,7 +1114,7 @@ class MySqlIT {
             var fulfilled = commerce.applyVerifiedPayment(server, role, order.orderId(),
                     (expected, proof) -> new PaymentVerifier.VerifiedPayment(expected.orderId(), expected.channelScope(),
                             expected.channelSku(), expected.currency(), expected.priceMinor(), PaymentVerifier.PaymentOutcome.PAID,
-                            ((CommerceProof) proof).reference()), new CommerceProof(UUID.randomUUID().toString()));
+                            ((CommerceProof) proof).reference(), app.getBean(GameClock.class).millis()), new CommerceProof(UUID.randomUUID().toString()));
             assertEquals(CommerceOrders.OrderStatus.FULFILLED, fulfilled.status());
             assertEquals(List.of(1, 2), jdbc.queryForList("""
                     SELECT tier_id FROM first_recharge_tier_progress
@@ -1188,7 +1189,7 @@ class MySqlIT {
             var fulfilled = commerce.applyVerifiedPayment(server, role, order.orderId(),
                     (expected, proof) -> new PaymentVerifier.VerifiedPayment(expected.orderId(), expected.channelScope(),
                             expected.channelSku(), expected.currency(), expected.priceMinor(), PaymentVerifier.PaymentOutcome.PAID,
-                            ((CommerceProof) proof).reference()), new CommerceProof(UUID.randomUUID().toString()));
+                            ((CommerceProof) proof).reference(), app.getBean(GameClock.class).millis()), new CommerceProof(UUID.randomUUID().toString()));
             assertEquals(CommerceOrders.OrderStatus.FULFILLED, fulfilled.status());
             assertEquals(List.of(1, 2), jdbc.queryForList("""
                     SELECT card_type FROM commerce_month_card_cycle
@@ -1299,7 +1300,7 @@ class MySqlIT {
 
         PaymentVerifier verifier = (expected, proof) -> new PaymentVerifier.VerifiedPayment(expected.orderId(),
                 expected.channelScope(), expected.channelSku(), expected.currency(), expected.priceMinor(),
-                PaymentVerifier.PaymentOutcome.PAID, ((CommerceProof) proof).reference());
+                PaymentVerifier.PaymentOutcome.PAID, ((CommerceProof) proof).reference(), app.getBean(GameClock.class).millis());
         var proof = new CommerceProof(UUID.randomUUID().toString());
         var fulfilled = service.applyVerifiedPayment(server, role, order.orderId(), verifier, proof);
         assertEquals(CommerceOrders.OrderStatus.FULFILLED, fulfilled.status());
@@ -1369,7 +1370,7 @@ class MySqlIT {
 
         PaymentVerifier verifier = (expected, proof) -> new PaymentVerifier.VerifiedPayment(expected.orderId(),
                 expected.channelScope(), expected.channelSku(), expected.currency(), expected.priceMinor(),
-                PaymentVerifier.PaymentOutcome.PAID, ((CommerceProof) proof).reference());
+                PaymentVerifier.PaymentOutcome.PAID, ((CommerceProof) proof).reference(), app.getBean(GameClock.class).millis());
         var proof = new CommerceProof(UUID.randomUUID().toString());
         Callable<CommerceOrders.OrderData> pay = () -> service.applyVerifiedPayment(server, role, order.orderId(), verifier, proof);
         var payments = overlap("fund same-order fulfillment", List.of(pay, pay));
@@ -1408,7 +1409,7 @@ class MySqlIT {
         try {
             PaymentVerifier verifier = (expected, proof) -> new PaymentVerifier.VerifiedPayment(expected.orderId(),
                     expected.channelScope(), expected.channelSku(), expected.currency(), expected.priceMinor(),
-                    PaymentVerifier.PaymentOutcome.PAID, ((CommerceProof) proof).reference());
+                    PaymentVerifier.PaymentOutcome.PAID, ((CommerceProof) proof).reference(), app.getBean(GameClock.class).millis());
             String version = commerce.catalog(server, role, false).catalogVersion();
             var topUp = commerce.createOrder(server, role, "recharge_gem_5", version, UUID.randomUUID().toString(), false);
             assertEquals(CommerceOrders.OrderStatus.FULFILLED, commerce.applyVerifiedPayment(server, role,
@@ -1445,6 +1446,102 @@ class MySqlIT {
         } finally {
             clock.reset();
         }
+    }
+
+    /** 同一真实库内验证周期预留、独立角色和跨午夜的付款归属。 */
+    @Test @Order(36)
+    void limitedPackReservationAndPaidArrivalAcrossMidnight() throws Exception {
+        String server = "local-1";
+        String role = player().id();
+        String other = player().id();
+        jdbc.update("UPDATE game_role SET role_level=10 WHERE id IN (?,?)", role, other);
+        var service = app.getBean(CommerceOrders.class);
+        var packs = app.getBean(CommercePacksService.class);
+        var clock = app.getBean(GameClock.class);
+        long opening = LocalDate.of(2030, 5, 1).atStartOfDay(clock.zone()).toEpochSecond();
+        long boundary = LocalDate.of(2030, 5, 16).atStartOfDay(clock.zone()).toEpochSecond();
+        Long previousOpening = jdbc.queryForObject("SELECT opened_at_seconds FROM game_server WHERE id=?", Long.class, server);
+        jdbc.update("UPDATE game_server SET opened_at_seconds=? WHERE id=?", opening, server);
+        clock.setEpochSeconds(boundary - 60);
+        try {
+            String productId = "limited_pack_32";
+            String version = service.catalog(server, role, false).catalogVersion();
+            Callable<CashReservationAttempt> make = () -> {
+                try {
+                    return new CashReservationAttempt(service.createOrder(server, role, productId, version,
+                            UUID.randomUUID().toString(), false), null);
+                } catch (SocketRejectedException error) {
+                    return new CashReservationAttempt(null, error.code());
+                }
+            };
+            var attempts = overlap("limited pack same-SKU reservation", List.of(make, make));
+            assertEquals(1, attempts.stream().filter(attempt -> attempt.rejection() != null).count());
+            var first = attempts.stream().map(CashReservationAttempt::order).filter(Objects::nonNull).findFirst().orElseThrow();
+            assertMysqlCheck("ck_payment_quote", () -> jdbc.update(
+                    "UPDATE payment_order SET base_diamonds=1 WHERE order_id=?", first.orderId()));
+            PaymentVerifier cancel = (quote, proof) -> new PaymentVerifier.VerifiedPayment(quote.orderId(),
+                    quote.channelScope(), quote.channelSku(), quote.currency(), quote.priceMinor(),
+                    PaymentVerifier.PaymentOutcome.CANCELLED, null, 0);
+            assertEquals(CommerceOrders.OrderStatus.CANCELLED, service.applyVerifiedPayment(server, role,
+                    first.orderId(), cancel, new CommerceProof(UUID.randomUUID().toString())).status());
+            String request = UUID.randomUUID().toString();
+            Callable<CommerceOrders.OrderData> same = () -> service.createOrder(server, role, productId, version, request, false);
+            var replays = overlap("limited pack same request", List.of(same, same));
+            assertEquals(replays.getFirst(), replays.getLast());
+            var old = replays.getFirst();
+            assertNotEquals(old.orderId(), service.createOrder(server, other, productId, version, request, false).orderId());
+            assertEquals("COMMERCE_ORDER_NOT_FOUND", assertThrows(CommerceOrders.Rejected.class, () ->
+                    service.syncOrders(server, other, old.orderId(), 1, null)).code());
+            long before = number("SELECT diamonds FROM game_role WHERE id=?", role);
+            long revision = number("SELECT state_revision FROM game_role WHERE id=?", role);
+            long paidBeforeMidnight = clock.millis();
+            clock.setEpochSeconds(boundary + 1);
+            var today = service.createOrder(server, role, productId, version, UUID.randomUUID().toString(), false);
+            assertNotEquals(old.orderId(), today.orderId());
+            assertEquals(boundary * 1000, number("""
+                    SELECT expired_at_ms FROM game_commerce_pack_purchase WHERE order_id=? AND active_slot IS NULL
+                    """, old.orderId()));
+            assertEquals("COMMERCE_PAYMENT_INVALID", assertThrows(CommerceOrders.Rejected.class, () ->
+                    provePackPayment(service, server, role, old, old.createdAt() - 1)).code());
+            var paid = provePackPayment(service, server, role, old, paidBeforeMidnight);
+            assertEquals(CommerceOrders.OrderStatus.FULFILLED, paid.status());
+            assertEquals(0, paid.receipt().actualBaseDiamonds());
+            assertEquals(0, paid.receipt().actualBonusDiamonds());
+            assertEquals(revision + 1, paid.receipt().assetRevision());
+            assertEquals(before + 240, number("SELECT diamonds FROM game_role WHERE id=?", role));
+            assertEquals(600, number("""
+                    SELECT accrued_minor FROM game_commerce_daily_progress WHERE server_id=? AND role_id=? AND paid_on='2030-05-15'
+                    """, server, role));
+            assertEquals(0, packs.dailyStatus(server, role).accruedMinor());
+            assertEquals(1, number("""
+                    SELECT COUNT(*) FROM game_commerce_pack_purchase WHERE role_id=? AND period_key='2030-05-16' AND active_slot=TRUE
+                    """, role));
+            var second = provePackPayment(service, server, role, today, clock.millis());
+            assertEquals(1200, second.receipt().totalRecharge());
+            assertEquals(before + 360, number("SELECT diamonds FROM game_role WHERE id=?", role));
+            assertEquals(600, packs.dailyStatus(server, role).accruedMinor());
+            String claim = UUID.randomUUID().toString();
+            Callable<CommercePacksService.FreeReceipt> free = () -> packs.claimFree(server, role, "2030-05-16", claim);
+            var freeClaims = overlap("limited pack same free claim", List.of(free, free));
+            assertEquals(freeClaims.getFirst(), freeClaims.getLast());
+            assertNotEquals(freeClaims.getFirst().receiptId(), packs.claimFree(server, other, "2030-05-16", claim).receiptId());
+            assertEquals(1, number("""
+                    SELECT COUNT(*) FROM game_commerce_daily_claim WHERE role_id=? AND period_key='2030-05-16' AND tier_id=0
+                    """, role));
+            System.out.println("[MYSQL-IT] packs migration=105 concurrent reservation and claims, late PAID uses original period and exact +240/+120 rewards");
+        } finally {
+            clock.reset();
+            jdbc.update("UPDATE game_server SET opened_at_seconds=? WHERE id=?", previousOpening, server);
+        }
+    }
+
+    private static CommerceOrders.OrderData provePackPayment(CommerceOrders service, String server, String role,
+                                                            CommerceOrders.OrderData order, long paidAt) {
+        var proof = new CommerceProof("packs-it:" + order.orderId());
+        return service.applyVerifiedPayment(server, role, order.orderId(), (quote, claim) ->
+                new PaymentVerifier.VerifiedPayment(quote.orderId(), quote.channelScope(), quote.channelSku(),
+                        quote.currency(), quote.priceMinor(), PaymentVerifier.PaymentOutcome.PAID,
+                        ((CommerceProof) claim).reference(), paidAt), proof);
     }
 
     private record MonthFundD0(String productId, long priceMinor, long diamonds) {}

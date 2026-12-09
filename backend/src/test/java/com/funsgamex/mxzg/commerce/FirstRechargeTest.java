@@ -358,7 +358,7 @@ class FirstRechargeTest {
         return orders.applyVerifiedPayment(player.serverId(), player.roleId(), order.orderId(),
                 (expected, proof) -> new PaymentVerifier.VerifiedPayment(expected.orderId(), expected.channelScope(),
                         expected.channelSku(), expected.currency(), expected.priceMinor(), PaymentVerifier.PaymentOutcome.PAID,
-                        ((PaidProof) proof).reference()), new PaidProof(id()));
+                        ((PaidProof) proof).reference(), clock.millis()), new PaidProof(id()));
     }
 
     private Assets assets(Player player) {

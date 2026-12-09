@@ -11,10 +11,14 @@ import com.funsgamex.mxzg.commerce.PaymentVerifier.VerifiedPayment;
 import com.funsgamex.mxzg.commerce.firstrecharge.FirstRechargeService;
 import com.funsgamex.mxzg.commerce.fund.FundService;
 import com.funsgamex.mxzg.commerce.monthcard.MonthCardService;
+import com.funsgamex.mxzg.commerce.packs.CommercePacksService;
+import com.funsgamex.mxzg.time.GameClock;
 import com.funsgamex.mxzg.network.AssetSyncService;
 import com.funsgamex.mxzg.network.GameSocketContext;
 import com.funsgamex.mxzg.network.SocketRejectedException;
 import com.funsgamex.mxzg.privilege.PrivilegeShopService;
+import com.funsgamex.mxzg.reward.RewardFeedbackService;
+import com.funsgamex.mxzg.reward.RewardReceiptPayloads;
 import com.funsgamex.mxzg.role.RoleRepository;
 import java.nio.charset.StandardCharsets;
 import java.util.Comparator;
@@ -80,6 +84,10 @@ class CommerceOrdersTest {
     @Autowired private FirstRechargeService firstRecharge;
     @Autowired private MonthCardService monthCards;
     @Autowired private PrivilegeShopService privilegeShop;
+    @Autowired private CommercePacksService packs;
+    @Autowired private GameClock clock;
+    @Autowired private RewardFeedbackService feedback;
+    @Autowired private RewardReceiptPayloads payloads;
 
     private record Player(String serverId, String roleId) {}
     private record Assets(long diamonds, long totalRecharge, int goddessVip, long revision) {}
@@ -527,8 +535,8 @@ class CommerceOrdersTest {
 
     /** 新建同库交易入口，验证恢复可使用已保存订单，不依赖上一实例的内存。 */
     private CommerceOrders newOrders(CommerceCatalog priceTable) {
-        return new CommerceOrders(priceTable, new CommerceOrderRepository(jdbc), roles, assetSync, transactions, events,
-                firstRecharge, mock(MonthCardService.class), privilegeShop, mock(FundService.class));
+        return new CommerceOrders(priceTable, new CommerceOrderRepository(jdbc, payloads), roles, assetSync, transactions,
+                events, firstRecharge, mock(MonthCardService.class), privilegeShop, mock(FundService.class), packs, feedback, clock);
     }
 
     private OrderData create(Player player, String product) {
@@ -589,7 +597,8 @@ class CommerceOrdersTest {
     private static VerifiedPayment verified(ExpectedOrder expected, PaymentProof proof, String orderId, String scope,
             String sku, String currency, long price) {
         var result = (VerifiedProof) proof;
-        return new VerifiedPayment(orderId, scope, sku, currency, price, result.outcome(), result.reference());
+        return new VerifiedPayment(orderId, scope, sku, currency, price, result.outcome(), result.reference(),
+                result.outcome() == PaymentOutcome.PAID ? System.currentTimeMillis() : 0);
     }
 
     private static void rejected(String code, Executable action) {

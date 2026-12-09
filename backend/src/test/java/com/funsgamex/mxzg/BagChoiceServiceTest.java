@@ -3,6 +3,7 @@ package com.funsgamex.mxzg;
 
 import com.funsgamex.mxzg.auth.DevelopmentLoginService;
 import com.funsgamex.mxzg.hero.HeroGrantService;
+import com.funsgamex.mxzg.inventory.BagChoiceRules;
 import com.funsgamex.mxzg.inventory.BagChoiceService;
 import com.funsgamex.mxzg.inventory.BagChoiceService.Receipt;
 import com.funsgamex.mxzg.inventory.BagChoiceService.Request;
@@ -39,6 +40,7 @@ class BagChoiceServiceTest {
     private static final int LIGHT_DARK_BOOK = 905302;
 
     @Autowired private BagChoiceService choices;
+    @Autowired private BagChoiceRules rules;
     @Autowired private DevelopmentLoginService login;
     @Autowired private RoleRepository roles;
     @Autowired private InventoryService inventory;
@@ -125,6 +127,15 @@ class BagChoiceServiceTest {
         assertEquals(occupied, heroCount(player));
     }
 
+    /** 在售周礼包的四个自选箱逐个兑换原始选项，核对堆叠或英雄实例的真实到账。 */
+    @Test
+    void redeemsEveryOptionInListedWeeklyPackBoxes() {
+        assertListedOptions(905215, 64, 9, false);
+        assertListedOptions(905311, 128, 5, false);
+        assertListedOptions(908407, 181, 3, false);
+        assertListedOptions(LIGHT_DARK_BOOK, 22, 19, true);
+    }
+
     /** 并发同键通过角色行锁只占一次槽和扣一本，同一回执可由两个调用者恢复。 */
     @Test
     void serializesIdenticalConcurrentRequests() throws Exception {
@@ -192,6 +203,33 @@ class BagChoiceServiceTest {
                 SELECT COUNT(*) FROM game_hero WHERE id=? AND role_id=? AND template_id=? AND star=5
                 """, Integer.class, hero.instanceId(), player.roleId(), heroId);
         assertEquals(1, found);
+    }
+
+    /** 对照原选项序号和同源规则，每次只兑换一本并核验持久到账。 */
+    private void assertListedOptions(int box, int firstOption, int expectedOptions, boolean grantsHero) {
+        var player = player();
+        var options = rules.rewardOptions(box);
+        assertEquals(expectedOptions, options.size());
+        seed(player, box, expectedOptions);
+        long revision = roles.revision(player.roleId());
+        for (int index = 0; index < expectedOptions; index++) {
+            var expected = options.get(index).getFirst();
+            assertEquals(1, options.get(index).size());
+            int item = expected.itemId();
+            long before = grantsHero ? 0 : quantity(player, item);
+            var request = request(box, firstOption + index);
+            var receipt = choices.redeem(player.token(), request);
+            if (grantsHero) {
+                assertHero(player, request, receipt, item, revision + index + 1);
+            } else {
+                assertEquals(List.of(new RewardFeedbackService.Item(item, expected.quantity())),
+                        receipt.rewards().items());
+                assertEquals(before + expected.quantity(), quantity(player, item));
+            }
+        }
+        assertEquals(0, quantity(player, box));
+        assertEquals(expectedOptions, receiptCount(player));
+        assertEquals(revision + expectedOptions, roles.revision(player.roleId()));
     }
 
     private void assertRejected(Player player, String code, Request request) {

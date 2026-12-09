@@ -4,6 +4,8 @@ package com.funsgamex.mxzg.commerce;
 import com.funsgamex.mxzg.commerce.CommerceOrders.OrderData;
 import com.funsgamex.mxzg.commerce.CommerceOrders.OrderStatus;
 import com.funsgamex.mxzg.commerce.CommerceOrders.ReceiptData;
+import com.funsgamex.mxzg.reward.RewardFeedbackService.Notice;
+import com.funsgamex.mxzg.reward.RewardReceiptPayloads;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -29,9 +31,11 @@ class CommerceOrderRepository {
 
     private static final String OWNED_ORDERS = "SELECT * FROM payment_order WHERE server_id=? AND role_id=?";
     private final JdbcTemplate jdbc;
+    private final RewardReceiptPayloads payloads;
 
-    CommerceOrderRepository(JdbcTemplate jdbc) {
+    CommerceOrderRepository(JdbcTemplate jdbc, RewardReceiptPayloads payloads) {
         this.jdbc = jdbc;
+        this.payloads = payloads;
     }
 
     /** 按认证服和角色从主键行读取资产，并在写事务开始时先锁住该行。 */
@@ -69,8 +73,7 @@ class CommerceOrderRepository {
     }
 
     /** 仅提交从待支付到渠道结果的迁移，成功引用依靠唯一键拒绝跨单复用。 */
-    void recordPayment(String orderId, OrderStatus status, byte[] reference, long now) {
-        Long paidAt = status == OrderStatus.PAID ? now : null;
+    void recordPayment(String orderId, OrderStatus status, byte[] reference, Long paidAt, long now) {
         requireOne(jdbc.update("""
             UPDATE payment_order SET status=?,provider_payment_ref=?,paid_at=?,updated_at=?
             WHERE order_id=? AND status='PENDING'
@@ -118,12 +121,14 @@ class CommerceOrderRepository {
 
     /** 资产和历史写入后保存真实回执及本次资产版本，任一步失败都会回滚本次到账。 */
     void complete(ReceiptData receipt, long now) {
+        var notice = receipt.notice() == null ? null : payloads.freeze(receipt.notice());
         requireOne(jdbc.update("""
             UPDATE payment_order SET status='FULFILLED',receipt_id=?,actual_base_diamonds=?,actual_bonus_diamonds=?,
-                actual_total_recharge=?,asset_revision=?,fulfilled_at=?,updated_at=?
+                actual_total_recharge=?,asset_revision=?,fulfilled_at=?,updated_at=?,reward_notice_json=?,reward_notice_hash=?
             WHERE order_id=? AND status='PAID'
             """, receipt.receiptId(), receipt.actualBaseDiamonds(), receipt.actualBonusDiamonds(),
-                receipt.totalRecharge(), receipt.assetRevision(), now, now, receipt.orderId()));
+                receipt.totalRecharge(), receipt.assetRevision(), now, now,
+                notice == null ? null : notice.json(), notice == null ? null : notice.hash(), receipt.orderId()));
     }
 
     /** 以创建时间和唯一订单号分页，补单正序读取 PAID，历史倒序返回最近订单。 */
@@ -157,13 +162,27 @@ class CommerceOrderRepository {
         ReceiptData receipt = status == OrderStatus.FULFILLED ? new ReceiptData(orderId,
                 row.getString("receipt_id"), roleId, serverId, productId, row.getLong("actual_base_diamonds"),
                 row.getLong("actual_bonus_diamonds"), credit, row.getLong("actual_total_recharge"),
-                row.getLong("asset_revision"), category) : null;
+                row.getLong("asset_revision"), category, readNotice(row)) : null;
         var order = new OrderData(orderId, productId, category, row.getString("catalog_version"),
                 row.getString("channel_scope"), row.getString("channel_sku"), row.getString("currency"),
                 row.getLong("price_minor"), row.getLong("base_diamonds"), row.getLong("first_bonus_diamonds"),
                 credit, status, row.getLong("created_at"), row.getObject("paid_at", Long.class),
                 row.getObject("fulfilled_at", Long.class), row.getString("sandbox_token"), receipt);
         return new StoredOrder(serverId, roleId, row.getString("request_digest"), row.getBytes("provider_payment_ref"), order);
+    }
+
+    /** 旧订单没有奖励快照，新回执读取时核对冻结内容的完整性。 */
+    private Notice readNotice(ResultSet row) throws SQLException {
+        String json = row.getString("reward_notice_json");
+        if (json == null) {
+            return null;
+        }
+        Notice notice = payloads.read(json, row.getString("reward_notice_hash"), Notice.class);
+        if (!notice.receiptId().equals(row.getString("receipt_id")) || !notice.roleId().equals(row.getString("role_id"))
+                || notice.assetRevision() != row.getLong("asset_revision")) {
+            throw new IllegalStateException("订单发奖回执的身份与持久流水不符");
+        }
+        return notice;
     }
 
     private static void requireOne(int affected) {

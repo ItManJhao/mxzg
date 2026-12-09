@@ -411,6 +411,13 @@ export class Protocol {
     public static readonly COMMERCE_FUND_CHANGED = "commerce.fund.changed";
     /** 消耗一只自选箱并兑现服务端配置的选项。 */
     public static readonly BAG_CHOICE_USE = "bag.choice.use";
+    public static readonly COMMERCE_DAILY_PURCHASE_STATUS = "commerce.dailyPurchase.status";
+    public static readonly COMMERCE_DAILY_PURCHASE_CLAIM = "commerce.dailyPurchase.claim";
+    public static readonly COMMERCE_DAILY_PURCHASE_CHANGED = "commerce.dailyPurchase.changed";
+    public static readonly COMMERCE_PACKS_STATUS = "commerce.packs.status";
+    public static readonly COMMERCE_PACKS_CLAIM_FREE = "commerce.packs.claimFree";
+    public static readonly COMMERCE_PACKS_CHANGED = "commerce.packs.changed";
+    public static readonly BAG_RANDOM_BOX_USE = "bag.randomBox.use";
     /** 事务提交后同步角色与背包。 */
     public static readonly STATE_CHANGED = SessionProtocol.STATE_CHANGED;
     /** 原发奖事务提交后的通用反馈；不作为角色或背包资产增量。 */

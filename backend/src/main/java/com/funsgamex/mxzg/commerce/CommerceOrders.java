@@ -3,6 +3,7 @@ package com.funsgamex.mxzg.commerce;
 
 import static com.funsgamex.mxzg.commerce.CommerceCatalog.MAX_WIRE_INTEGER;
 import static com.funsgamex.mxzg.commerce.CommerceCatalog.FUND;
+import static com.funsgamex.mxzg.commerce.CommerceCatalog.LIMITED_PACK;
 import static com.funsgamex.mxzg.commerce.CommerceCatalog.PRIVILEGE_GIFT;
 import static com.funsgamex.mxzg.commerce.CommerceCatalog.cashGiftId;
 import static java.nio.charset.StandardCharsets.UTF_8;
@@ -17,13 +18,19 @@ import com.funsgamex.mxzg.commerce.PaymentVerifier.VerifiedPayment;
 import com.funsgamex.mxzg.commerce.firstrecharge.FirstRechargeService;
 import com.funsgamex.mxzg.commerce.fund.FundService;
 import com.funsgamex.mxzg.commerce.monthcard.MonthCardService;
+import com.funsgamex.mxzg.commerce.packs.CommercePacksService;
 import com.funsgamex.mxzg.network.AssetSyncService;
 import com.funsgamex.mxzg.network.SocketRejection;
 import com.funsgamex.mxzg.privilege.PrivilegeShopService;
+import com.funsgamex.mxzg.reward.RewardFeedbackService;
+import com.funsgamex.mxzg.reward.RewardFeedbackService.Notice;
+import com.funsgamex.mxzg.reward.RewardGrantResult;
 import com.funsgamex.mxzg.role.RoleRepository;
+import com.funsgamex.mxzg.time.GameClock;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.HexFormat;
@@ -69,7 +76,7 @@ public class CommerceOrders {
 
     public record ReceiptData(String orderId, String receiptId, String roleId, String serverId, String productId,
                               long actualBaseDiamonds, long actualBonusDiamonds, long rechargeCredit,
-                              long totalRecharge, long assetRevision, String category) {}
+                              long totalRecharge, long assetRevision, String category, Notice notice) {}
 
     public record SyncData(List<OrderData> orders, List<ReceiptData> receipts, String nextCursor, long totalRecharge) {}
 
@@ -105,6 +112,9 @@ public class CommerceOrders {
     private final MonthCardService monthCards;
     private final PrivilegeShopService privilegeShop;
     private final FundService funds;
+    private final CommercePacksService packs;
+    private final RewardFeedbackService feedback;
+    private final GameClock clock;
     private final TransactionTemplate transaction;
     private final TransactionTemplate withoutTransaction;
     private final SecureRandom random = new SecureRandom();
@@ -113,7 +123,8 @@ public class CommerceOrders {
     public CommerceOrders(CommerceCatalog catalog, CommerceOrderRepository repository, RoleRepository roles,
                           AssetSyncService assetSync, PlatformTransactionManager manager,
                           ApplicationEventPublisher events, FirstRechargeService firstRecharge,
-                          MonthCardService monthCards, PrivilegeShopService privilegeShop, FundService funds) {
+                          MonthCardService monthCards, PrivilegeShopService privilegeShop, FundService funds,
+                          CommercePacksService packs, RewardFeedbackService feedback, GameClock clock) {
         this.catalog = catalog;
         this.repository = repository;
         this.roles = roles;
@@ -123,6 +134,9 @@ public class CommerceOrders {
         this.monthCards = monthCards;
         this.privilegeShop = privilegeShop;
         this.funds = funds;
+        this.packs = packs;
+        this.feedback = feedback;
+        this.clock = clock;
         transaction = new TransactionTemplate(manager);
         transaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
         // 已由角色行串行化同角色写入，查询尚不存在的历史键时避免不同角色之间的间隙锁。
@@ -138,6 +152,8 @@ public class CommerceOrders {
             var consumedBonuses = repository.usedFirstBonuses(serverId, roleId);
             String scope = scope(sandboxEnabled);
             var products = catalog.products().stream()
+                    // 周期限购商品由礼包状态提供该期现行报价和余量。
+                    .filter(product -> !LIMITED_PACK.equals(product.category()))
                     .filter(product -> product.minLevel() <= role.level() && product.channelSkus().containsKey(scope))
                     .map(product -> new ProductData(product.productId(), product.category(), product.currency(),
                             product.priceMinor(), product.baseDiamonds(), product.firstBonusDiamonds(),
@@ -173,15 +189,18 @@ public class CommerceOrders {
             if (product == null || product.minLevel() > role.level() || !product.channelSkus().containsKey(scope)) {
                 throw rejected("COMMERCE_PRODUCT_UNAVAILABLE", "当前角色无法购买该商品");
             }
+            long createdAt = clock.millis();
             var order = new OrderData(UUID.randomUUID().toString(), productId, product.category(), catalogVersion,
                     scope, product.channelSkus().get(scope), product.currency(), product.priceMinor(),
                     product.baseDiamonds(), product.firstBonusDiamonds(), product.rechargeCredit(), OrderStatus.PENDING,
-                    System.currentTimeMillis(), null, null, sandboxEnabled ? sandboxToken() : null, null);
+                    createdAt, null, null, sandboxEnabled ? sandboxToken() : null, null);
             repository.insert(serverId, roleId, requestKey, digest, order);
             if (PRIVILEGE_GIFT.equals(order.category())) {
                 privilegeShop.reserveCash(serverId, roleId, cashGiftId(order.productId()), order.orderId());
             } else if (FUND.equals(order.category())) {
                 funds.reserveCash(serverId, roleId, order.productId(), order.orderId());
+            } else if (LIMITED_PACK.equals(order.category())) {
+                packs.reserveCash(serverId, roleId, order.productId(), order.orderId(), createdAt);
             }
             return order;
         });
@@ -237,11 +256,12 @@ public class CommerceOrders {
     }
 
     /** 付款结果逐项匹配服务端冻结报价，到账引用仅接受非空且无损存储的渠道值。 */
-    private static void requireMatchingPayment(ExpectedOrder expected, VerifiedPayment verified) {
+    private void requireMatchingPayment(ExpectedOrder expected, VerifiedPayment verified) {
         if (verified == null || verified.outcome() == null || !expected.orderId().equals(verified.orderId())
                 || !expected.channelScope().equals(verified.channelScope()) || !expected.channelSku().equals(verified.channelSku())
                 || !expected.currency().equals(verified.currency()) || expected.priceMinor() != verified.priceMinor()
-                || (verified.outcome() == PaymentOutcome.PAID && encodeKey(verified.providerPaymentRef()) == null)) {
+                || (verified.outcome() == PaymentOutcome.PAID && (encodeKey(verified.providerPaymentRef()) == null
+                    || verified.paidAtMs() <= 0 || verified.paidAtMs() > clock.millis()))) {
             throw rejected("COMMERCE_PAYMENT_INVALID", "支付结果与已冻结的订单不符");
         }
     }
@@ -265,11 +285,22 @@ public class CommerceOrders {
                     case FAILED -> OrderStatus.FAILED;
                     case CANCELLED -> OrderStatus.CANCELLED;
                 };
-                repository.recordPayment(order.orderId(), result, reference, System.currentTimeMillis());
+                Long paidAt = result == OrderStatus.PAID ? verified.paidAtMs() : null;
+                if (paidAt != null) {
+                    if (paidAt < order.createdAt()) {
+                        throw rejected("COMMERCE_PAYMENT_INVALID", "验真付款时间早于订单创建时间");
+                    }
+                    if (LIMITED_PACK.equals(order.category())) {
+                        packs.validatePaymentTime(serverId, roleId, order.productId(), order.orderId(), paidAt);
+                    }
+                }
+                repository.recordPayment(order.orderId(), result, reference, paidAt, clock.millis());
                 if (result != OrderStatus.PAID && PRIVILEGE_GIFT.equals(order.category())) {
                     privilegeShop.releaseCash(serverId, roleId, cashGiftId(order.productId()), order.orderId());
                 } else if (result != OrderStatus.PAID && FUND.equals(order.category())) {
                     funds.releaseCash(serverId, roleId, order.productId(), order.orderId());
+                } else if (result != OrderStatus.PAID && LIMITED_PACK.equals(order.category())) {
+                    packs.releaseCash(serverId, roleId, order.productId(), order.orderId());
                 }
                 return requireOrder(serverId, roleId, verified.orderId(), false).data();
             });
@@ -297,12 +328,17 @@ public class CommerceOrders {
                 long totalRecharge = requireWireRange(Math.addExact(role.totalRecharge(), order.rechargeCredit()));
                 long diamonds = Math.addExact(order.baseDiamonds(), bonus);
                 requireWireRange(Math.incrementExact(role.assetRevision()));
-                long now = System.currentTimeMillis();
+                long now = clock.millis();
                 repository.recordHistory(serverId, roleId, order.productId(), history, firstBonusOrderId, now);
+                String receiptId = UUID.randomUUID().toString();
+                Notice notice = null;
+                RewardGrantResult privilegeRewards = null;
                 if (PRIVILEGE_GIFT.equals(order.category())) {
-                    privilegeShop.fulfillCash(serverId, roleId, cashGiftId(order.productId()), orderId);
+                    privilegeRewards = privilegeShop.fulfillCash(serverId, roleId, cashGiftId(order.productId()), orderId);
                 } else if (FUND.equals(order.category())) {
-                    funds.fulfillCash(serverId, roleId, order.productId(), orderId);
+                    notice = funds.fulfillCash(serverId, roleId, order.productId(), orderId, receiptId);
+                } else if (LIMITED_PACK.equals(order.category())) {
+                    notice = packs.fulfillCash(serverId, roleId, order.productId(), orderId, receiptId);
                 }
                 if (order.rechargeCredit() > 0) {
                     repository.updateRecharge(serverId, roleId, totalRecharge);
@@ -314,12 +350,18 @@ public class CommerceOrders {
                     assetSync.changed(roleId);
                 }
                 long revision = roles.revision(roleId);
-                var receipt = new ReceiptData(orderId, UUID.randomUUID().toString(), roleId, serverId, order.productId(),
-                        order.baseDiamonds(), bonus, order.rechargeCredit(), totalRecharge, revision, order.category());
+                if (notice == null && (diamonds > 0 || privilegeRewards != null)) {
+                    notice = cashRewardNotice(receiptId, roleId, revision, diamonds, privilegeRewards);
+                }
+                var receipt = new ReceiptData(orderId, receiptId, roleId, serverId, order.productId(),
+                        order.baseDiamonds(), bonus, order.rechargeCredit(), totalRecharge, revision, order.category(), notice);
                 repository.complete(receipt, now);
                 firstRecharge.recordQualifiedTiers(serverId, roleId, orderId, role.totalRecharge(), totalRecharge);
                 if (order.rechargeCredit() > 0) {
                     monthCards.recordFulfilledOrder(serverId, roleId, orderId, order.rechargeCredit());
+                }
+                if ("CNY".equals(order.currency())) {
+                    packs.recordVerifiedPayment(serverId, roleId, order.paidAt(), order.priceMinor());
                 }
                 events.publishEvent(new OrderFulfilled(receipt));
                 return requireOrder(serverId, roleId, orderId, false).data();
@@ -327,6 +369,22 @@ public class CommerceOrders {
         } catch (ArithmeticException failure) {
             throw rejected("COMMERCE_ASSET_OVERFLOW", "充值到账超出可保存的资产范围");
         }
+    }
+
+    /** 直充、特权保留原到账提示，真实发奖明细与订单回执共用展示身份。 */
+    private Notice cashRewardNotice(String receiptId, String roleId, long revision, long diamonds,
+                                   RewardGrantResult privilegeRewards) {
+        var items = new ArrayList<RewardFeedbackService.Item>();
+        if (diamonds > 0) {
+            items.add(new RewardFeedbackService.Item(900002, diamonds));
+        }
+        if (privilegeRewards != null) {
+            privilegeRewards.items().stream().filter(item -> item.credited() > 0)
+                    .map(item -> new RewardFeedbackService.Item(item.itemId(), item.credited())).forEach(items::add);
+            privilegeRewards.bonuses().stream()
+                    .map(item -> new RewardFeedbackService.Item(item.itemId(), item.quantity())).forEach(items::add);
+        }
+        return feedback.publishItems(receiptId, roleId, revision, RewardFeedbackService.Mode.SILENT, items, null);
     }
 
     /** 已付款订单逐笔独立补发，失败订单保留 PAID，客户端仍可读取账户历史和已提交回执。 */

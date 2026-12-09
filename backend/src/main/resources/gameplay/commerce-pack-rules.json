@@ -1,0 +1,109 @@
+{
+  "version": "v105-9683fbd0316f5e12",
+  "currency": "CNY",
+  "dailyPurchase": {
+    "unlockLevel": 10,
+    "turnCount": 150,
+    "themes": [
+      {"fromTurn":1,"throughTurn":7,"tiers":[{"tierId":1,"requiredMinor":600,"rewards":[{"itemId":901502,"quantity":1},{"itemId":900202,"quantity":1},{"itemId":900002,"quantity":60},{"itemId":901401,"quantity":60}]},{"tierId":2,"requiredMinor":3000,"rewards":[{"itemId":901502,"quantity":2},{"itemId":900202,"quantity":2},{"itemId":900002,"quantity":300},{"itemId":901401,"quantity":300}]},{"tierId":3,"requiredMinor":6800,"rewards":[{"itemId":901502,"quantity":3},{"itemId":900202,"quantity":5},{"itemId":900002,"quantity":680},{"itemId":901401,"quantity":680}]}]},
+      {"fromTurn":8,"throughTurn":150,"tiers":[{"tierId":1,"requiredMinor":600,"rewards":[{"itemId":901811,"quantity":1},{"itemId":900202,"quantity":1},{"itemId":900002,"quantity":60},{"itemId":901401,"quantity":60}]},{"tierId":2,"requiredMinor":3000,"rewards":[{"itemId":901811,"quantity":2},{"itemId":900202,"quantity":2},{"itemId":900002,"quantity":300},{"itemId":901401,"quantity":300}]},{"tierId":3,"requiredMinor":6800,"rewards":[{"itemId":901811,"quantity":3},{"itemId":900202,"quantity":5},{"itemId":900002,"quantity":680},{"itemId":901401,"quantity":680}]}]}
+    ]
+  },
+  "freeGiftRewards": [{"itemId":900701,"quantity":1}],
+  "periods": [
+    {"periodType":"DAILY","days":1,"turnCount":90, "offers": [
+        {"skuId":32,"priceMinor":600,"appearLevel":1, "themes": [
+            {"fromTurn":1,"throughTurn":14,"sortOrder":1,"limit":1,"discount":0,"rewards":[{"itemId":900002,"quantity":120},{"itemId":900202,"quantity":1},{"itemId":900102,"quantity":100},{"itemId":900101,"quantity":100000}]},
+            {"fromTurn":15,"throughTurn":15,"sortOrder":1,"limit":1,"discount":0,"rewards":[{"itemId":900002,"quantity":240},{"itemId":900202,"quantity":1},{"itemId":901501,"quantity":30},{"itemId":901401,"quantity":80}]},
+            {"fromTurn":16,"throughTurn":90,"sortOrder":1,"limit":1,"discount":0,"rewards":[{"itemId":900002,"quantity":120},{"itemId":900202,"quantity":1},{"itemId":901501,"quantity":30},{"itemId":901401,"quantity":80}]}
+        ]},
+        {"skuId":33,"priceMinor":1200,"appearLevel":1, "themes": [
+            {"fromTurn":1,"throughTurn":14,"sortOrder":2,"limit":1,"discount":0,"rewards":[{"itemId":905211,"quantity":1},{"itemId":900002,"quantity":240},{"itemId":900202,"quantity":2},{"itemId":900102,"quantity":200},{"itemId":900101,"quantity":200000}]},
+            {"fromTurn":15,"throughTurn":90,"sortOrder":2,"limit":1,"discount":0,"rewards":[{"itemId":905211,"quantity":1},{"itemId":900002,"quantity":240},{"itemId":900202,"quantity":2},{"itemId":901503,"quantity":5},{"itemId":901401,"quantity":250}]}
+        ]},
+        {"skuId":34,"priceMinor":3000,"appearLevel":1, "themes": [
+            {"fromTurn":1,"throughTurn":14,"sortOrder":3,"limit":1,"discount":0,"rewards":[{"itemId":905211,"quantity":3},{"itemId":900002,"quantity":600},{"itemId":900202,"quantity":3},{"itemId":900102,"quantity":500},{"itemId":900101,"quantity":500000}]},
+            {"fromTurn":15,"throughTurn":21,"sortOrder":3,"limit":1,"discount":0,"rewards":[{"itemId":905211,"quantity":3},{"itemId":900002,"quantity":600},{"itemId":900202,"quantity":3},{"itemId":901505,"quantity":8},{"itemId":901401,"quantity":500}]},
+            {"fromTurn":22,"throughTurn":90,"sortOrder":3,"limit":1,"discount":0,"rewards":[{"itemId":905211,"quantity":3},{"itemId":900002,"quantity":600},{"itemId":900202,"quantity":3},{"itemId":901506,"quantity":2},{"itemId":901401,"quantity":500}]}
+        ]},
+        {"skuId":35,"priceMinor":6800,"appearLevel":1, "themes": [
+            {"fromTurn":1,"throughTurn":14,"sortOrder":4,"limit":1,"discount":0,"rewards":[{"itemId":905211,"quantity":6},{"itemId":900002,"quantity":1360},{"itemId":900202,"quantity":6},{"itemId":900102,"quantity":1200},{"itemId":900101,"quantity":1200000}]},
+            {"fromTurn":15,"throughTurn":21,"sortOrder":4,"limit":1,"discount":0,"rewards":[{"itemId":905211,"quantity":6},{"itemId":900002,"quantity":1360},{"itemId":900202,"quantity":6},{"itemId":901506,"quantity":2},{"itemId":901401,"quantity":1300}]},
+            {"fromTurn":22,"throughTurn":90,"sortOrder":4,"limit":1,"discount":0,"rewards":[{"itemId":905211,"quantity":6},{"itemId":900002,"quantity":1360},{"itemId":900202,"quantity":6},{"itemId":901904,"quantity":1},{"itemId":901401,"quantity":1300}]}
+        ]}
+    ]},
+    {"periodType":"WEEKLY","days":7,"turnCount":5, "offers": [
+        {"skuId":201,"priceMinor":3000,"appearLevel":1, "themes": [
+            {"fromTurn":1,"throughTurn":5,"sortOrder":1,"limit":3,"discount":0,"rewards":[{"itemId":900002,"quantity":300},{"itemId":900101,"quantity":1000000},{"itemId":901401,"quantity":220},{"itemId":900202,"quantity":5}]}
+        ]},
+        {"skuId":202,"priceMinor":6800,"appearLevel":1, "themes": [
+            {"fromTurn":1,"throughTurn":4,"sortOrder":2,"limit":3,"discount":0,"rewards":[{"itemId":900002,"quantity":680},{"itemId":905215,"quantity":1},{"itemId":901401,"quantity":550},{"itemId":900202,"quantity":8}]},
+            {"fromTurn":5,"throughTurn":5,"sortOrder":3,"limit":3,"discount":0,"rewards":[{"itemId":900002,"quantity":680},{"itemId":905215,"quantity":1},{"itemId":901401,"quantity":550},{"itemId":900202,"quantity":8}]}
+        ]},
+        {"skuId":203,"priceMinor":12800,"appearLevel":1, "themes": [
+            {"fromTurn":1,"throughTurn":4,"sortOrder":3,"limit":2,"discount":0,"rewards":[{"itemId":900002,"quantity":1280},{"itemId":1031003,"quantity":1},{"itemId":901401,"quantity":1100},{"itemId":900202,"quantity":15}]},
+            {"fromTurn":5,"throughTurn":5,"sortOrder":4,"limit":2,"discount":0,"rewards":[{"itemId":900002,"quantity":1280},{"itemId":1031003,"quantity":1},{"itemId":901401,"quantity":1100},{"itemId":900202,"quantity":15}]}
+        ]},
+        {"skuId":204,"priceMinor":32800,"appearLevel":1, "themes": [
+            {"fromTurn":1,"throughTurn":4,"sortOrder":4,"limit":3,"discount":0,"rewards":[{"itemId":900002,"quantity":3280},{"itemId":950007,"quantity":50},{"itemId":901401,"quantity":3300},{"itemId":900202,"quantity":22}]},
+            {"fromTurn":5,"throughTurn":5,"sortOrder":6,"limit":3,"discount":0,"rewards":[{"itemId":900002,"quantity":3280},{"itemId":950007,"quantity":50},{"itemId":901401,"quantity":3300},{"itemId":900202,"quantity":22}]}
+        ]},
+        {"skuId":207,"priceMinor":64800,"appearLevel":1, "themes": [
+            {"fromTurn":1,"throughTurn":4,"sortOrder":5,"limit":1,"discount":0,"rewards":[{"itemId":900002,"quantity":6480},{"itemId":905302,"quantity":1},{"itemId":901401,"quantity":4500},{"itemId":900202,"quantity":40}]},
+            {"fromTurn":5,"throughTurn":5,"sortOrder":7,"limit":1,"discount":0,"rewards":[{"itemId":900002,"quantity":6480},{"itemId":905302,"quantity":1},{"itemId":901401,"quantity":4500},{"itemId":900202,"quantity":40}]}
+        ]},
+        {"skuId":208,"priceMinor":64800,"appearLevel":80, "themes": [
+            {"fromTurn":1,"throughTurn":4,"sortOrder":6,"limit":1,"discount":0,"rewards":[{"itemId":900002,"quantity":6480},{"itemId":902023,"quantity":6},{"itemId":902013,"quantity":6},{"itemId":902001,"quantity":520}]},
+            {"fromTurn":5,"throughTurn":5,"sortOrder":8,"limit":1,"discount":0,"rewards":[{"itemId":900002,"quantity":6480},{"itemId":902023,"quantity":6},{"itemId":902013,"quantity":6},{"itemId":902001,"quantity":520}]}
+        ]},
+        {"skuId":210,"priceMinor":64800,"appearLevel":60, "themes": [
+            {"fromTurn":5,"throughTurn":5,"sortOrder":11,"limit":1,"discount":0,"rewards":[{"itemId":900002,"quantity":6480},{"itemId":905311,"quantity":1},{"itemId":950007,"quantity":50},{"itemId":900202,"quantity":40}]}
+        ]},
+        {"skuId":211,"priceMinor":19800,"appearLevel":100, "themes": [
+            {"fromTurn":4,"throughTurn":4,"sortOrder":7,"limit":3,"discount":0,"rewards":[{"itemId":900002,"quantity":1980},{"itemId":902040,"quantity":10},{"itemId":902039,"quantity":50},{"itemId":900202,"quantity":20}]},
+            {"fromTurn":5,"throughTurn":5,"sortOrder":12,"limit":3,"discount":0,"rewards":[{"itemId":900002,"quantity":1980},{"itemId":902040,"quantity":10},{"itemId":902039,"quantity":50},{"itemId":900202,"quantity":20}]}
+        ]},
+        {"skuId":212,"priceMinor":3000,"appearLevel":1, "themes": [
+            {"fromTurn":5,"throughTurn":5,"sortOrder":2,"limit":3,"discount":0,"rewards":[{"itemId":900002,"quantity":300},{"itemId":908407,"quantity":1},{"itemId":901401,"quantity":220},{"itemId":900202,"quantity":5}]}
+        ]},
+        {"skuId":213,"priceMinor":12800,"appearLevel":1, "themes": [
+            {"fromTurn":5,"throughTurn":5,"sortOrder":5,"limit":3,"discount":0,"rewards":[{"itemId":900002,"quantity":1280},{"itemId":908407,"quantity":4},{"itemId":901401,"quantity":1100},{"itemId":900202,"quantity":15}]}
+        ]},
+        {"skuId":214,"priceMinor":32800,"appearLevel":1, "themes": [
+            {"fromTurn":5,"throughTurn":5,"sortOrder":9,"limit":3,"discount":0,"rewards":[{"itemId":900002,"quantity":3280},{"itemId":905215,"quantity":5},{"itemId":901401,"quantity":2200},{"itemId":900202,"quantity":22}]}
+        ]},
+        {"skuId":215,"priceMinor":32800,"appearLevel":1, "themes": [
+            {"fromTurn":5,"throughTurn":5,"sortOrder":10,"limit":3,"discount":0,"rewards":[{"itemId":900002,"quantity":3280},{"itemId":908403,"quantity":30},{"itemId":901401,"quantity":2200},{"itemId":900202,"quantity":22}]}
+        ]}
+    ]},
+    {"periodType":"MONTHLY","days":30,"turnCount":3, "offers": [
+        {"skuId":401,"priceMinor":3000,"appearLevel":1, "themes": [
+            {"fromTurn":1,"throughTurn":1,"sortOrder":1,"limit":1,"discount":9,"rewards":[{"itemId":900002,"quantity":450},{"itemId":900601,"quantity":1},{"itemId":900202,"quantity":5}]},
+            {"fromTurn":2,"throughTurn":3,"sortOrder":1,"limit":1,"discount":8,"rewards":[{"itemId":900002,"quantity":450},{"itemId":900601,"quantity":1},{"itemId":900202,"quantity":5},{"itemId":901401,"quantity":500}]}
+        ]},
+        {"skuId":402,"priceMinor":6800,"appearLevel":1, "themes": [
+            {"fromTurn":1,"throughTurn":1,"sortOrder":2,"limit":1,"discount":21,"rewards":[{"itemId":900002,"quantity":1020},{"itemId":900601,"quantity":1},{"itemId":900202,"quantity":10}]},
+            {"fromTurn":2,"throughTurn":3,"sortOrder":2,"limit":1,"discount":18,"rewards":[{"itemId":900002,"quantity":1020},{"itemId":900601,"quantity":1},{"itemId":900202,"quantity":10},{"itemId":901401,"quantity":1000}]}
+        ]},
+        {"skuId":403,"priceMinor":12800,"appearLevel":1, "themes": [
+            {"fromTurn":1,"throughTurn":1,"sortOrder":3,"limit":2,"discount":15,"rewards":[{"itemId":900002,"quantity":1920},{"itemId":900601,"quantity":2},{"itemId":900202,"quantity":15}]},
+            {"fromTurn":2,"throughTurn":3,"sortOrder":3,"limit":2,"discount":12,"rewards":[{"itemId":900002,"quantity":1920},{"itemId":900601,"quantity":2},{"itemId":900202,"quantity":15},{"itemId":901401,"quantity":2000}]}
+        ]},
+        {"skuId":404,"priceMinor":32800,"appearLevel":1, "themes": [
+            {"fromTurn":1,"throughTurn":1,"sortOrder":4,"limit":3,"discount":23,"rewards":[{"itemId":900002,"quantity":4920},{"itemId":900601,"quantity":5},{"itemId":900202,"quantity":22}]},
+            {"fromTurn":2,"throughTurn":3,"sortOrder":4,"limit":3,"discount":18,"rewards":[{"itemId":900002,"quantity":4920},{"itemId":900601,"quantity":5},{"itemId":900202,"quantity":22},{"itemId":900001,"quantity":20000000}]}
+        ]},
+        {"skuId":406,"priceMinor":64800,"appearLevel":1, "themes": [
+            {"fromTurn":1,"throughTurn":1,"sortOrder":5,"limit":3,"discount":15,"rewards":[{"itemId":900002,"quantity":9720},{"itemId":900601,"quantity":11},{"itemId":900202,"quantity":40},{"itemId":950004,"quantity":50}]},
+            {"fromTurn":2,"throughTurn":3,"sortOrder":5,"limit":3,"discount":12,"rewards":[{"itemId":900002,"quantity":9720},{"itemId":900601,"quantity":11},{"itemId":900202,"quantity":40},{"itemId":950004,"quantity":50}]}
+        ]},
+        {"skuId":407,"priceMinor":64800,"appearLevel":1, "themes": [
+            {"fromTurn":1,"throughTurn":1,"sortOrder":6,"limit":3,"discount":15,"rewards":[{"itemId":900002,"quantity":9720},{"itemId":900601,"quantity":11},{"itemId":900202,"quantity":40},{"itemId":950005,"quantity":50}]},
+            {"fromTurn":2,"throughTurn":3,"sortOrder":6,"limit":3,"discount":12,"rewards":[{"itemId":900002,"quantity":9720},{"itemId":900601,"quantity":11},{"itemId":900202,"quantity":40},{"itemId":950005,"quantity":50}]}
+        ]},
+        {"skuId":410,"priceMinor":64800,"appearLevel":1, "themes": [
+            {"fromTurn":2,"throughTurn":3,"sortOrder":7,"limit":1,"discount":12,"rewards":[{"itemId":900002,"quantity":9720},{"itemId":902023,"quantity":8},{"itemId":902013,"quantity":8},{"itemId":1031004,"quantity":1}]}
+        ]}
+    ]}
+  ]
+}

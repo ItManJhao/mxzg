@@ -280,6 +280,17 @@ message Frame {
     FundClaimReceipt fund_claim_receipt = 270;
     BagChoiceUseRequest bag_choice_use_request = 271;
     BagChoiceUseReceipt bag_choice_use_receipt = 272;
+    DailyPurchaseStatus daily_purchase_status = 273;
+    DailyPurchaseClaimRequest daily_purchase_claim_request = 274;
+    DailyPurchaseReceipt daily_purchase_receipt = 275;
+    DailyPurchaseChanged daily_purchase_changed = 276;
+    PacksStatusRequest packs_status_request = 277;
+    PacksStatus packs_status = 278;
+    PacksClaimFreeRequest packs_claim_free_request = 279;
+    PacksFreeReceipt packs_free_receipt = 280;
+    PacksChanged packs_changed = 281;
+    BagRandomBoxUseRequest bag_random_box_use_request = 282;
+    BagRandomBoxUseReceipt bag_random_box_use_receipt = 283;
   }
 }
 
@@ -3398,6 +3409,8 @@ message CommerceReceipt {
   required int64 total_recharge = 9;
   required int64 asset_revision = 10;
   optional string category = 11;
+  // 和到账及重连共用同一持久回执身份。旧订单或仅发权益时可省略。
+  optional RewardNotice notice = 12;
 }
 
 // 当前角色的超值首充状态；累计充值为 ×100 定点整数，未安排后续解锁时返回 0 毫秒。
@@ -3650,4 +3663,122 @@ message BagChoiceUseReceipt {
   required uint32 option_index = 5;
   required RewardNotice rewards = 6;
   required int64 asset_revision = 7;
+}
+
+// 每日首充与周期礼包的日期、计价和奖励均由权威交易规则生成。
+message CommercePackReward {
+  required uint32 item_id = 1;
+  required int64 quantity = 2;
+}
+
+message DailyPurchaseTier {
+  required uint32 tier_id = 1;
+  required int64 required_minor = 2;
+  repeated CommercePackReward rewards = 3;
+  required bool claimable = 4;
+  required bool claimed = 5;
+}
+
+message DailyPurchaseStatus {
+  required string role_id = 1;
+  required bool unlocked = 2;
+  required uint32 unlock_level = 3;
+  required string period_key = 4;
+  required uint32 turn_index = 5;
+  required int64 period_ends_at_ms = 6;
+  required string currency = 7;
+  required int64 accrued_minor = 8;
+  required bool completed = 9;
+  required bool has_claimable = 10;
+  repeated DailyPurchaseTier tiers = 11;
+}
+
+message DailyPurchaseClaimRequest {
+  required int64 tier_id = 1;
+  required string period_key = 2;
+  required string request_id = 3;
+}
+
+message DailyPurchaseReceipt {
+  required string receipt_id = 1;
+  required string role_id = 2;
+  required RewardNotice notice = 3;
+  required DailyPurchaseStatus status = 4;
+}
+
+message DailyPurchaseChanged {
+  required string role_id = 1;
+  required DailyPurchaseStatus status = 2;
+}
+
+// 省略 period_type 时一次返回 DAILY / WEEKLY / MONTHLY 三组。
+message PacksStatusRequest {
+  optional string period_type = 1;
+}
+
+message PacksStatus {
+  required string role_id = 1;
+  repeated PackPeriod periods = 2;
+}
+
+message PackPeriod {
+  required string period_type = 1;
+  required string period_key = 2;
+  required uint32 turn_index = 3;
+  required int64 period_ends_at_ms = 4;
+  repeated PackOffer offers = 5;
+  optional PackFreeGift free_gift = 6;
+}
+
+message PackOffer {
+  required string product_id = 1;
+  required uint32 sku_id = 2;
+  required uint32 sort_order = 3;
+  required uint32 appear_level = 4;
+  required bool unlocked = 5;
+  required int64 price_minor = 6;
+  required string currency = 7;
+  required uint32 limit = 8;
+  required uint32 remaining = 9;
+  optional string discount_tag = 10;
+  optional string bonus_multiplier_text = 11;
+  repeated CommercePackReward rewards = 12;
+}
+
+message PackFreeGift {
+  required bool available = 1;
+  required bool claimed = 2;
+  repeated CommercePackReward rewards = 3;
+}
+
+message PacksClaimFreeRequest {
+  required string period_key = 1;
+  required string request_id = 2;
+}
+
+message PacksFreeReceipt {
+  required string receipt_id = 1;
+  required string role_id = 2;
+  required RewardNotice notice = 3;
+  required PacksStatus status = 4;
+}
+
+message PacksChanged {
+  required string role_id = 1;
+  required PacksStatus status = 2;
+}
+
+// 传道具配置 ID 或持久实例 ID，同时提供时两者必须对应同一随机箱。
+message BagRandomBoxUseRequest {
+  optional int64 item_id = 1;
+  optional string instance_id = 2;
+  required int64 count = 3;
+  required string request_id = 4;
+}
+
+message BagRandomBoxUseReceipt {
+  required string receipt_id = 1;
+  required string role_id = 2;
+  required RewardNotice notice = 3;
+  repeated RewardNoticeItem rewards = 4;
 }

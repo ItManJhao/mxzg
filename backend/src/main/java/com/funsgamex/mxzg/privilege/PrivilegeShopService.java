@@ -150,7 +150,7 @@ public class PrivilegeShopService {
 
     /** 支付和历史行锁之后发货，原已批准订单使用冻结的商品 ID，奖励失败使整笔发货回滚。 */
     @Transactional(propagation = Propagation.MANDATORY)
-    public void fulfillCash(String serverId, String roleId, int giftId, String orderId) {
+    public RewardGrantResult fulfillCash(String serverId, String roleId, int giftId, String orderId) {
         var offer = requireOffer(giftId, true);
         var slot = shop.slot(serverId, roleId, giftId, true);
         if (slot == null || !orderId.equals(slot.pendingOrderId())) {
@@ -158,13 +158,15 @@ public class PrivilegeShopService {
         }
         long now = clock.epochSeconds();
         String record = grant(serverId, roleId, offer, slot, now);
+        RewardGrantResult actual = null;
         if (giftId == GOD_EQUIPMENT) {
             godEquipment.openCycle(record);
         } else {
             // 订单的钱包发货拥有礼包内的 900002，统一奖励服务只发其它真实道具。
-            grantItems(roleId, offer.rewards().stream().filter(reward -> reward.itemId() != 900002).toList(), now);
+            actual = grantItems(roleId, offer.rewards().stream().filter(reward -> reward.itemId() != 900002).toList(), now);
         }
         events.publishEvent(new Changed(roleId));
+        return actual;
     }
 
     /** 钻石、持有记录、实际奖励及请求回执原子提交，相同请求优先重放。 */

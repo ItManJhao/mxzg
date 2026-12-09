@@ -158,8 +158,10 @@ public class FundService {
      * 按已付款订单冻结槽发货，不重判窗口或当前至尊月卡。月度 D0 仅在本事务统一发奖。
      */
     @Transactional(propagation = Propagation.MANDATORY)
-    public void fulfillCash(String serverId, String roleId, String productId, String orderId) {
+    public RewardFeedbackService.Notice fulfillCash(String serverId, String roleId, String productId,
+                                                    String orderId, String receiptId) {
         var now = clock.instant();
+        RewardFeedbackService.Notice notice = null;
         if (GROWTH.equals(productId)) {
             repository.activateGrowth(serverId, roleId, orderId, now.toEpochMilli());
         } else {
@@ -175,9 +177,10 @@ public class FundService {
                 repository.extendSettlement(serverId, roleId, cycle.cycleId(), expiresAt);
             }
             var actual = grant(roleId, product.days().getFirst().rewards(), now);
-            feedback.publish(orderId, roleId, roles.revision(roleId), RewardFeedbackService.Mode.POPUP, actual);
+            notice = feedback.publish(receiptId, roleId, roles.revision(roleId), RewardFeedbackService.Mode.POPUP, actual);
         }
         events.publishEvent(new Changed(roleId));
+        return notice;
     }
 
     /** 基金查询首次开启已达 Lv.10 角色的购窗。协议在角色锁释放后另行重试补信。 */

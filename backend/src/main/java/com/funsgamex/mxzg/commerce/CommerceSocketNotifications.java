@@ -2,6 +2,7 @@
 package com.funsgamex.mxzg.commerce;
 
 import com.funsgamex.mxzg.network.GameSocketPushGateway;
+import com.funsgamex.mxzg.reward.RewardFeedbackService.Mode;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionalEventListener;
@@ -18,7 +19,12 @@ public final class CommerceSocketNotifications {
     @TransactionalEventListener
     public void orderFulfilled(CommerceOrders.OrderFulfilled event) {
         var receipt = event.receipt();
-        pushes.ifAvailable(gateway ->
-                gateway.pushAuthenticatedRole(receipt.roleId(), "commerce.order.fulfilled", receipt));
+        pushes.ifAvailable(gateway -> {
+            var notice = receipt.notice();
+            if (notice != null && notice.mode() == Mode.SILENT && !notice.items().isEmpty()) {
+                gateway.pushAuthenticatedRole(receipt.roleId(), "reward.granted", notice);
+            }
+            gateway.pushAuthenticatedRole(receipt.roleId(), "commerce.order.fulfilled", receipt);
+        });
     }
 }

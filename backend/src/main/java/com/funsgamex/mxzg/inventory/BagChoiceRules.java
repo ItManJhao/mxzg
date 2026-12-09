@@ -74,6 +74,16 @@ public final class BagChoiceRules {
         return option != null && option.group() == box.group() ? option : null;
     }
 
+    /** 列出该道具的全部可选奖励组合，供商品上线前核查真实发奖能力。 */
+    public List<List<Reward>> rewardOptions(int itemId) {
+        var box = boxes.get(itemId);
+        if (box == null) {
+            return List.of();
+        }
+        return options.entrySet().stream().sorted(Map.Entry.comparingByKey()).map(Map.Entry::getValue)
+                .filter(option -> option.group() == box.group()).map(Option::rewards).toList();
+    }
+
     /** 读取服务端随版本发布的只读策划表，空表或坏格式拒绝启动。 */
     private static JsonNode rows(ObjectMapper mapper, String path, String key) {
         try (var input = BagChoiceRules.class.getResourceAsStream(path)) {

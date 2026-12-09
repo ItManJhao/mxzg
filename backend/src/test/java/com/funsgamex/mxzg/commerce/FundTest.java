@@ -426,7 +426,8 @@ class FundTest {
     private OrderData verify(String role, OrderData order, Proof proof) {
         return orders.applyVerifiedPayment(SERVER, role, order.orderId(), (expected, ignored) ->
                 new PaymentVerifier.VerifiedPayment(expected.orderId(), expected.channelScope(), expected.channelSku(),
-                        expected.currency(), expected.priceMinor(), proof.outcome(), proof.reference()), proof);
+                        expected.currency(), expected.priceMinor(), proof.outcome(), proof.reference(),
+                        proof.outcome() == PaymentVerifier.PaymentOutcome.PAID ? clock.millis() : 0), proof);
     }
 
     private Wallet wallet(String role) {

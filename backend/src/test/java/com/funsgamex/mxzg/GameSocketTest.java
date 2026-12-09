@@ -1422,6 +1422,25 @@ class GameSocketTest {
         }
     }
 
+    /** 使用生成的 TS 消息验证 V105 真实二进制请求、推送和原回执。 */
+    @Test void typescriptLimitedPacksRoundTrip() throws Exception {
+        String account = "packs_it_" + RUN_ID.substring(0, 8);
+        var role = login.login(account, "local-1").role();
+        jdbc.update("UPDATE game_role SET role_level=10 WHERE id=?", role.id());
+        long opening = clock.localDate().minusDays(2).atStartOfDay(clock.zone()).toEpochSecond();
+        boolean setFixture = jdbc.update("UPDATE game_server SET opened_at_seconds=? WHERE id='local-1' AND opened_at_seconds IS NULL",
+                opening) == 1;
+        clock.setEpochSeconds(clock.localDate().atTime(12, 0).atZone(clock.zone()).toEpochSecond());
+        try {
+            runTypescriptCommerce("packs-isolated", "packs-persisted-replay");
+        } finally {
+            clock.reset();
+            if (setFixture) {
+                jdbc.update("UPDATE game_server SET opened_at_seconds=NULL WHERE id='local-1' AND opened_at_seconds=?", opening);
+            }
+        }
+    }
+
     /** 只允许验收客户端连接本轮随机启动、具有匹配身份的本地后端。 */
     private void runTypescriptCommerce(String mode, String completion) throws Exception {
         var script = java.nio.file.Path.of("..", "client", "tools", "run-commerce-socket-live.cjs").toAbsolutePath().normalize();

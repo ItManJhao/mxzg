@@ -10,6 +10,7 @@ import java.util.function.Function;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Component;
@@ -22,6 +23,7 @@ public class CommerceCatalog {
     static final String SANDBOX_CHANNEL = "sandbox";
     static final String PRIVILEGE_GIFT = "PRIVILEGE_GIFT";
     static final String FUND = "FUND";
+    static final String LIMITED_PACK = "LIMITED_PACK";
     static final long MAX_WIRE_INTEGER = 9_007_199_254_740_991L;
 
     /** 金额按币种最小单位保存，目录拒绝明显无效的报价。 */
@@ -30,6 +32,7 @@ public class CommerceCatalog {
     private static final Pattern PRODUCT_ID = Pattern.compile("[a-z0-9_.-]{1,64}");
     private static final Pattern SCOPE = Pattern.compile("[a-z0-9_-]{1,32}");
     private static final String PRIVILEGE_PRODUCT_PREFIX = "privilege_gift_";
+    private static final String LIMITED_PACK_PREFIX = "limited_pack_";
     private static final Map<String, CashOffer> CASH_OFFERS = Stream.of(
             new CashOffer(100200, 6800, 680, 20), new CashOffer(100610, 3000, 300, 1),
             new CashOffer(100210, 3000, 0, 70))
@@ -63,8 +66,19 @@ public class CommerceCatalog {
     private final Map<String, Product> byId;
 
     /** 每个发行区部署选择自己的价表资源，价格变动时同步更新目录版本。 */
+    @Autowired
     public CommerceCatalog(ObjectMapper mapper,
-            @Value("${mxzg.commerce.catalog-location:classpath:gameplay/commerce-catalog.json}") Resource resource) {
+            @Value("${mxzg.commerce.catalog-location:classpath:gameplay/commerce-catalog.json}") Resource resource,
+            CommercePackRules packRules) {
+        this(mapper, resource, packRules.products(), packRules.version());
+    }
+
+    CommerceCatalog(ObjectMapper mapper, Resource resource) {
+        this(mapper, resource, List.of(), "");
+    }
+
+    private CommerceCatalog(ObjectMapper mapper, Resource resource,
+                            List<CommercePackRules.ProductQuote> packQuotes, String packVersion) {
         var config = read(mapper, resource);
         if (config == null || !isIdentifier(config.catalogVersion())
                 || config.products() == null || config.products().isEmpty()) {
@@ -78,7 +92,15 @@ public class CommerceCatalog {
                 throw new IllegalStateException("商业化目录商品重复：" + product.productId());
             }
         }
-        version = config.catalogVersion();
+        for (var quote : packQuotes) {
+            String id = quote.productId();
+            var product = new Product(id, LIMITED_PACK, "CNY", quote.priceMinor(), 0, 0,
+                    quote.priceMinor(), quote.appearLevel(), Map.of(STANDARD_CHANNEL, id, SANDBOX_CHANNEL, id));
+            if (validated.putIfAbsent(id, product) != null) {
+                throw new IllegalStateException("商业化目录商品重复：" + id);
+            }
+        }
+        version = packVersion.isEmpty() ? config.catalogVersion() : combinedVersion(config.catalogVersion(), packVersion);
         products = List.copyOf(validated.values());
         byId = Map.copyOf(validated);
     }
@@ -145,6 +167,7 @@ public class CommerceCatalog {
         boolean cashGift = PRIVILEGE_GIFT.equals(entry.category());
         boolean fund = FUND.equals(entry.category());
         if (!isProductId(entry.productId()) || !isIdentifier(entry.category()) || entry.category().length() > 48
+                || LIMITED_PACK.equals(entry.category()) || entry.productId().startsWith(LIMITED_PACK_PREFIX)
                 || !isCurrency(entry.currency()) || !inRange(entry.priceMinor(), 1, MAX_PRICE_MINOR)
                 || !inRange(entry.baseDiamonds(), cashGift || fund ? 0 : 1, MAX_WIRE_INTEGER)
                 || !inRange(entry.firstBonusDiamonds(), 0, MAX_WIRE_INTEGER - entry.baseDiamonds())
@@ -188,6 +211,15 @@ public class CommerceCatalog {
                 && entry.priceMinor() == offer.priceMinor() && entry.minLevel() == offer.minLevel()
                 && entry.baseDiamonds() == 0 && entry.firstBonusDiamonds() == 0
                 && entry.rechargeCredit() == offer.priceMinor();
+    }
+
+    /** 两份权威配置共同决定报价版本，保持在订单字段的 64 字符范围内。 */
+    private static String combinedVersion(String catalogVersion, String packVersion) {
+        String combined = catalogVersion + "." + packVersion;
+        if (isIdentifier(combined)) {
+            return combined;
+        }
+        return java.util.UUID.nameUUIDFromBytes(combined.getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();
     }
 
     private static boolean inRange(Long value, long minimum, long maximum) {

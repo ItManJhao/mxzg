@@ -50,6 +50,7 @@ interface ReceiptOwner {
     rewardNotice?: ReceiptOwner;
     rewards?: ReceiptOwner;
     state?: ReceiptOwner;
+    status?: ReceiptOwner;
     claim?: ReceiptOwner;
     assetRevision?: number;
     own?: ReceiptOwner;
@@ -82,9 +83,13 @@ export class MainSocketOptionsUtils {
             case Protocol.COMMERCE_PRIVILEGE_CHANGED:
             case Protocol.COMMERCE_FUND_CHANGED:
                 return true;
+            case Protocol.COMMERCE_DAILY_PURCHASE_CHANGED:
+            case Protocol.COMMERCE_PACKS_CHANGED:
             case Protocol.REWARD_GRANTED:
             case Protocol.COMMERCE_ORDER_FULFILLED:
-                if ((frame.body as { roleId: string }).roleId !== roleId) {
+                const body = frame.body as ReceiptOwner;
+                if (body.roleId !== roleId || (body.status && body.status.roleId !== roleId)
+                    || (body.notice && body.notice.roleId !== roleId)) {
                     throw new SocketFailure("INVALID_MESSAGE");
                 }
                 return true;
@@ -100,7 +105,8 @@ export class MainSocketOptionsUtils {
         if (receipt.roleId !== undefined && receipt.roleId !== roleId) {
             throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("socket.failure.frameReceiptOwner"));
         }
-        if (frame.name === Protocol.COMMERCE_ORDER_SYNC && body.receipts!.some(entry => entry.roleId !== roleId)) {
+        if (frame.name === Protocol.COMMERCE_ORDER_SYNC && body.receipts!.some(entry =>
+            entry.roleId !== roleId || (entry.notice && entry.notice.roleId !== roleId))) {
             throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("socket.failure.frameReceiptOwner"));
         }
         if (receipt.actual !== undefined && receipt.actual.roleId !== roleId) {
@@ -111,7 +117,7 @@ export class MainSocketOptionsUtils {
         const versionedClaim = fundClaim || frame.name === Protocol.COMMERCE_MONTH_CARD_CLAIM
             ? body as VersionedClaimOwner : undefined;
         const privilege = frame.name === Protocol.COMMERCE_PRIVILEGE_BUY || frame.name === Protocol.COMMERCE_PRIVILEGE_CLAIM;
-        const notice = body.notice ?? body.rewardNotice ?? (privilege || choiceUse ? body.rewards : versionedClaim?.rewards);
+        const notice = receipt.notice ?? body.rewardNotice ?? (privilege || choiceUse ? body.rewards : versionedClaim?.rewards);
         if (notice && notice.roleId !== roleId) {
             throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("socket.failure.frameNoticeOwner"));
         }
@@ -134,6 +140,9 @@ export class MainSocketOptionsUtils {
             || frame.name === Protocol.VIP_CLAIM || frame.name === Protocol.COMMERCE_FIRST_RECHARGE_CLAIM || privilege || choiceUse)
             && notice.assetRevision !== body.assetRevision) {
             throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("socket.failure.frameAwardRevision"));
+        }
+        if (body.status?.roleId !== undefined && body.status.roleId !== roleId) {
+            throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("socket.failure.frameReceiptOwner"));
         }
         if (fundClaim && body.state!.roleId !== roleId) {
             throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("socket.failure.frameReceiptOwner"));

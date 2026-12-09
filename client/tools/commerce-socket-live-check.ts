@@ -26,7 +26,7 @@ interface Receipt {
     orderId: string; receiptId: string; roleId: string; serverId: string; productId: string;
     category?: string;
     actualBaseDiamonds: number; actualBonusDiamonds: number; rechargeCredit: number;
-    totalRecharge: number; assetRevision: number;
+    totalRecharge: number; assetRevision: number; notice?: RewardNotice;
 }
 interface Orders { orders: Order[]; receipts: Receipt[]; totalRecharge: number; nextCursor?: string }
 type Intent = { productId: string; catalogVersion: string; requestId: string };
@@ -75,6 +75,37 @@ interface MonthCardReceipt {
     rewards: RewardNotice;
 }
 
+interface DailyPurchase {
+    roleId: string;
+    unlocked: boolean;
+    periodKey: string;
+    accruedMinor: number;
+    hasClaimable: boolean;
+    tiers: { tierId: number; requiredMinor: number; claimable: boolean; claimed: boolean }[];
+}
+interface PacksStatus {
+    roleId: string;
+    periods: {
+        periodType: string;
+        periodKey: string;
+        offers: { skuId: number; productId: string; priceMinor: number; remaining: number; appearLevel: number;
+            unlocked: boolean; rewards: { itemId: number; quantity: number }[] }[];
+        freeGift?: { available: boolean; claimed: boolean };
+    }[];
+}
+interface PackClaim {
+    receiptId: string;
+    roleId: string;
+    notice: RewardNotice;
+    status: DailyPurchase | PacksStatus;
+}
+interface RandomBoxReceipt {
+    receiptId: string;
+    roleId: string;
+    notice: RewardNotice;
+    rewards: RewardNotice["items"];
+}
+
 interface PrivilegeStatus {
     roleId: string;
     serverId: string;
@@ -111,6 +142,8 @@ class Peer {
     firstRechargeChanges = 0;
     monthCardChanges = 0;
     privilegeChanges = 0;
+    dailyPurchaseChanges = 0;
+    packsChanges = 0;
     state!: TestSnapshot;
 
     constructor(private readonly endpoint: string) {
@@ -142,6 +175,16 @@ class Peer {
                 this.monthCardChanges++;
             } else if (frame.name === Protocol.COMMERCE_PRIVILEGE_CHANGED) {
                 this.privilegeChanges++;
+            } else if (frame.name === Protocol.COMMERCE_DAILY_PURCHASE_CHANGED
+                || frame.name === Protocol.COMMERCE_PACKS_CHANGED) {
+                const changed = frame.body as { roleId: string; status: { roleId: string } };
+                assert.equal(changed.roleId, this.state.role.id);
+                assert.equal(changed.status.roleId, changed.roleId);
+                if (frame.name === Protocol.COMMERCE_DAILY_PURCHASE_CHANGED) {
+                    this.dailyPurchaseChanges++;
+                } else {
+                    this.packsChanges++;
+                }
             } else if (frame.name === Protocol.REWARD_GRANTED) {
                 this.rewardNotices.push(frame.body as RewardNotice);
             }
@@ -631,6 +674,140 @@ async function godEquipmentPrivilege(peer: Peer, endpoint: string, account: stri
     console.log("PASS privilege-persisted-replay: entitled god equipment instance, same receipt after fresh login");
 }
 
+/** 确认专用账号的等级与零充值状态，保留日首充、免费礼和所有礼包的验收额度。 */
+async function cleanPackRole(peer: Peer, level: number): Promise<void> {
+    const orders = await peer.request<Orders>(Protocol.COMMERCE_ORDER_SYNC);
+    assert.equal(orders.totalRecharge, 0);
+    assert.equal(orders.orders.length, 0);
+    const daily = await peer.request<DailyPurchase>(Protocol.COMMERCE_DAILY_PURCHASE_STATUS);
+    const packs = await peer.request<PacksStatus>(Protocol.COMMERCE_PACKS_STATUS);
+    assert.equal(daily.accruedMinor, 0);
+    assert(daily.tiers.every(row => !row.claimed));
+    assert(packs.periods.find(row => row.periodType === "DAILY")?.freeGift?.available);
+    if (peer.state.role.level !== level) {
+        await peer.request(Protocol.GM_LEVEL_SET, { requestId: randomUUID(), level });
+        await waitForCommit(() => peer.state.role.level === level);
+    }
+    assert.equal(peer.state.role.level, level);
+}
+
+/** 通过真实下单、开箱、两种领取与新连接复查持久结果。 */
+async function limitedPacks(peer: Peer, account: string, endpoint: string, server: string): Promise<void> {
+    await cleanPackRole(peer, 10);
+    const roleId = peer.state.role.id;
+    const catalog = await peer.request<Catalog>(Protocol.COMMERCE_CATALOG);
+    assert(catalog.sandboxEnabled);
+    const dailyBefore = await peer.request<DailyPurchase>(Protocol.COMMERCE_DAILY_PURCHASE_STATUS);
+    const packsBefore = await peer.request<PacksStatus>(Protocol.COMMERCE_PACKS_STATUS);
+    await peer.request<FirstRechargeStatus>(Protocol.COMMERCE_FIRST_RECHARGE_STATUS);
+    const monthBefore = await peer.request<MonthCardStatus>(Protocol.COMMERCE_MONTH_CARD_STATUS);
+    assert.equal(dailyBefore.unlocked, true);
+    assert.deepEqual(dailyBefore.tiers.map(row => row.requiredMinor), [600, 3000, 6800]);
+    assert.deepEqual(packsBefore.periods.map(row => row.periodType), ["DAILY", "WEEKLY", "MONTHLY"]);
+    const shelf = packsBefore.periods.find(row => row.periodType === "DAILY");
+    const offer = shelf?.offers.find(row => row.skuId === 33);
+    assert(shelf && offer);
+    assert.equal(offer.priceMinor, 1200);
+    assert.equal(offer.remaining, 1);
+    assert.deepEqual(offer.rewards.find(row => row.itemId === 905211), { itemId: 905211, quantity: 1 });
+
+    const intent = { productId: offer.productId, catalogVersion: catalog.catalogVersion, requestId: randomUUID() };
+    const order = await peer.request<Created>(Protocol.COMMERCE_ORDER_CREATE, intent);
+    assert.equal(order.order.status, "PENDING");
+    assert.deepEqual(await peer.request<Created>(Protocol.COMMERCE_ORDER_CREATE, intent), order);
+    const proof = { orderId: order.order.orderId, sandboxToken: order.sandboxToken, outcome: "SUCCESS" };
+    const purchaseBefore = peer.state;
+    const paid = await peer.request<Result>(Protocol.COMMERCE_SANDBOX_CONFIRM, proof);
+    const receipt = paid.receipt;
+    assert(receipt);
+    assert.equal(paid.order.status, "FULFILLED");
+    assert.equal(receipt.roleId, roleId);
+    assert.equal(receipt.category, "LIMITED_PACK");
+    assert.equal(receipt.rechargeCredit, 1200);
+    assert.equal(receipt.totalRecharge, 1200);
+    assert.equal(receipt.actualBaseDiamonds, 0);
+    assert.equal(receipt.actualBonusDiamonds, 0);
+    assert.equal(receipt.assetRevision, purchaseBefore.revision + 1);
+    assert(receipt.notice?.items.some(row => row.itemId === 905211 && row.credited === 1));
+    assert.equal(receipt.notice.receiptId, receipt.receiptId);
+    await waitForCommit(() => peer.state.revision === receipt.assetRevision
+        && peer.receipts.some(row => row.receiptId === receipt.receiptId)
+        && peer.rewardNotices.some(row => row.receiptId === receipt.receiptId)
+        && peer.dailyPurchaseChanges > 0 && peer.packsChanges > 0);
+    assert.equal(peer.state.role.diamonds, purchaseBefore.role.diamonds + 240);
+    assert.equal(inventoryQuantity(peer.state, 905211), inventoryQuantity(purchaseBefore, 905211) + 1);
+    assert.deepEqual(await peer.request<Result>(Protocol.COMMERCE_SANDBOX_CONFIRM, proof), paid);
+
+    const openedFrom = peer.state;
+    const use = { itemId: 905211, count: 1, requestId: randomUUID() };
+    const opened = await peer.request<RandomBoxReceipt>(Protocol.BAG_RANDOM_BOX_USE, use);
+    assert.equal(opened.roleId, roleId);
+    assert.equal(opened.notice.receiptId, opened.receiptId);
+    assert.deepEqual(opened.rewards, opened.notice.items);
+    assert.equal(opened.rewards.length, 1);
+    const won = opened.rewards[0];
+    assert((won.itemId === 901802 && [1, 2, 3].includes(won.credited))
+        || (won.itemId === 20005000 && won.credited === 5));
+    await waitForCommit(() => peer.state.revision === openedFrom.revision + 1
+        && peer.rewardNotices.some(row => row.receiptId === opened.receiptId));
+    assert.equal(inventoryQuantity(peer.state, 905211), inventoryQuantity(openedFrom, 905211) - 1);
+    assert.equal(inventoryQuantity(peer.state, won.itemId), inventoryQuantity(openedFrom, won.itemId) + won.credited);
+    assert.deepEqual(await peer.request<RandomBoxReceipt>(Protocol.BAG_RANDOM_BOX_USE, use), opened);
+
+    const status = await peer.request<DailyPurchase>(Protocol.COMMERCE_DAILY_PURCHASE_STATUS);
+    assert.equal(status.accruedMinor, 1200);
+    assert.equal(status.hasClaimable, true);
+    assert.deepEqual(status.tiers.map(row => row.claimable), [true, false, false]);
+    const claim = { periodKey: status.periodKey, tierId: status.tiers[0].tierId, requestId: randomUUID() };
+    const dailyReceipt = await peer.request<PackClaim>(Protocol.COMMERCE_DAILY_PURCHASE_CLAIM, claim);
+    assert.equal(dailyReceipt.roleId, roleId);
+    assert(dailyReceipt.notice.items.some(row => row.itemId === 900002 && row.credited === 60));
+    assert.deepEqual(await peer.request<PackClaim>(Protocol.COMMERCE_DAILY_PURCHASE_CLAIM, claim), dailyReceipt);
+    const freeRequest = { periodKey: shelf.periodKey, requestId: randomUUID() };
+    const free = await peer.request<PackClaim>(Protocol.COMMERCE_PACKS_CLAIM_FREE, freeRequest);
+    assert.equal(free.roleId, roleId);
+    assert.deepEqual(free.notice.items, [{ itemId: 900701, credited: 1 }]);
+    assert.deepEqual(await peer.request<PackClaim>(Protocol.COMMERCE_PACKS_CLAIM_FREE, freeRequest), free);
+    await waitForCommit(() => peer.state.revision === free.notice.assetRevision
+        && peer.rewardNotices.some(row => row.receiptId === free.receiptId));
+    const finalSnapshot = peer.state;
+    peer.close();
+
+    const reconnect = new Peer(endpoint);
+    try {
+        await reconnect.login(account, server);
+        assert.equal(reconnect.state.role.id, roleId);
+        assert(reconnect.state.revision >= finalSnapshot.revision);
+        const reconnectRevision = reconnect.state.revision;
+        assert.equal(reconnect.state.role.diamonds, finalSnapshot.role.diamonds);
+        for (const itemId of [905211, won.itemId, 900701]) {
+            assert.equal(inventoryQuantity(reconnect.state, itemId), inventoryQuantity(finalSnapshot, itemId));
+        }
+        const synced = await reconnect.request<Orders>(Protocol.COMMERCE_ORDER_SYNC, { orderId: receipt.orderId });
+        assert.equal(synced.totalRecharge, 1200);
+        assert.deepEqual(synced.receipts, [receipt]);
+        assert.deepEqual(await reconnect.request<PackClaim>(Protocol.COMMERCE_DAILY_PURCHASE_CLAIM, claim), dailyReceipt);
+        assert.deepEqual(await reconnect.request<PackClaim>(Protocol.COMMERCE_PACKS_CLAIM_FREE, freeRequest), free);
+        assert.deepEqual(await reconnect.request<RandomBoxReceipt>(Protocol.BAG_RANDOM_BOX_USE, use), opened);
+        const first = await reconnect.request<FirstRechargeStatus>(Protocol.COMMERCE_FIRST_RECHARGE_STATUS);
+        assert.equal(first.totalRecharge, 1200);
+        assert(first.tiers.some(row => Boolean(row.qualifiedOn)));
+        const month = await reconnect.request<MonthCardStatus>(Protocol.COMMERCE_MONTH_CARD_STATUS);
+        assert.deepEqual(month.cards.map(row => row.cycleCredit),
+            monthBefore.cards.map(row => row.cycleCredit + 1200));
+        const newShelf = await reconnect.request<PacksStatus>(Protocol.COMMERCE_PACKS_STATUS, { periodType: "DAILY" });
+        assert.equal(newShelf.periods.length, 1);
+        assert.equal(newShelf.periods[0].offers.find(row => row.skuId === 33)?.remaining, 0);
+        assert.equal(newShelf.periods[0].freeGift?.claimed, true);
+        assert.equal(reconnect.state.revision, reconnectRevision);
+        console.log(JSON.stringify({ run: "packs-persisted-replay", account, server, roleId, period: shelf.periodKey,
+            payment: { orderId: receipt.orderId, totalRecharge: 1200, rewardDiamonds: 240 }, opened: won,
+            dailyReceipt: dailyReceipt.receiptId, freeReceipt: free.receiptId, assetRevision: finalSnapshot.revision }));
+    } finally {
+        reconnect.close();
+    }
+}
+
 async function run(): Promise<void> {
     const [mode, arg, runId] = process.argv.slice(2);
     let endpoint = "wss://192.168.0.33:18083/api/v1/game/socket";
@@ -638,10 +815,13 @@ async function run(): Promise<void> {
     let server = "dev-hao";
     const first = mode === "first-recharge-isolated" || mode === "first-recharge-dev";
     const month = mode === "month-card-isolated";
+    const packs = mode === "packs-isolated" || mode === "packs-dev";
+    const preparePacks = mode === "packs-dev-fixtures";
     const quoteOnly = mode === "privilege-dev-quote";
     const privilegeDev = mode === "privilege-dev" || quoteOnly;
     const privilege = mode === "privilege-isolated" || privilegeDev;
-    if (mode === "isolated" || mode === "first-recharge-isolated" || month || mode === "privilege-isolated") {
+    if (mode === "isolated" || mode === "first-recharge-isolated" || month
+        || mode === "privilege-isolated" || mode === "packs-isolated") {
         assert(/^[1-9][0-9]{3,4}$/.test(arg) && Number(arg) > 20000 && Number(arg) < 65536);
         assert(runId && /^[a-f0-9-]{36}$/.test(runId));
         const host = "http://127.0.0.1:" + arg;
@@ -652,7 +832,11 @@ async function run(): Promise<void> {
         const accountPrefix = month ? "month_card_it_" : first ? "first_recharge_it_" : "commerce_it_";
         account = accountPrefix + randomUUID().slice(0, 8);
         if (privilege) account = "privilege_it_" + runId.slice(0, 8);
+        if (packs) account = "packs_it_" + runId.slice(0, 8);
         server = "local-1";
+    } else if (mode === "packs-dev" || preparePacks) {
+        assert(arg === undefined || (!preparePacks && /^packs_smoke_\d{2}$/.test(arg)));
+        account = arg ?? "packs_smoke_01";
     } else if (mode === "first-recharge-dev") {
         assert.equal(arg, undefined);
         account = "first_recharge_verify_01";
@@ -663,10 +847,35 @@ async function run(): Promise<void> {
         assert(mode === "dev-write" || mode === "dev-replay",
             "Use isolated, dev-write, dev-replay, first-recharge-isolated, first-recharge-dev or month-card-isolated");
     }
+    if (preparePacks) {
+        for (const level of [10, 100]) {
+            const fixture = new Peer(endpoint);
+            const fixtureAccount = "packs_ui_lv" + level;
+            try {
+                await fixture.login(fixtureAccount, server);
+                await cleanPackRole(fixture, level);
+                const daily = await fixture.request<DailyPurchase>(Protocol.COMMERCE_DAILY_PURCHASE_STATUS);
+                const packs = await fixture.request<PacksStatus>(Protocol.COMMERCE_PACKS_STATUS);
+                const offers = packs.periods.flatMap(period => period.offers);
+                assert(daily.unlocked);
+                assert(offers.length > 0 && offers.every(offer => offer.unlocked === (offer.appearLevel <= level)));
+                console.log(JSON.stringify({ account: fixtureAccount, roleId: fixture.state.role.id, level,
+                    totalRecharge: 0, dailyClaimed: 0, freeClaimed: false, availableOffers: offers.length,
+                    unlockedOffers: offers.filter(offer => offer.unlocked).length }));
+            } finally {
+                fixture.close();
+            }
+        }
+        return;
+    }
     const checkpointPath = "client/temp/commerce-live/checkpoint.json";
     const peer = new Peer(endpoint);
     try {
         await peer.login(account, server);
+        if (packs) {
+            await limitedPacks(peer, account, endpoint, server);
+            return;
+        }
         if (privilege) {
             if (privilegeDev) {
                 await peer.request("gm.level.set", { requestId: randomUUID(), level: 20 });
