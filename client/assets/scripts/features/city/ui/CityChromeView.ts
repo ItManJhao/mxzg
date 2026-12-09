@@ -120,6 +120,9 @@ export class CityChromeView extends BaseView<CityChromeOpenArgs> {
     /** 由超值首充权威状态控制显隐的独立入口。 */
     @property(Node)
     firstRechargeButton: Node | null = null;
+    /** 当日未领完并达到开放等级时显示每日首充。 */
+    @property(Node)
+    dailyPurchaseButton: Node | null = null;
     /** 复用主城福利图标，进入月卡窗口。 */
     @property(Node)
     monthCardButton: Node | null = null;
@@ -326,6 +329,12 @@ export class CityChromeView extends BaseView<CityChromeOpenArgs> {
         }
     }
 
+    public setDailyPurchaseVisible(visible: boolean): void {
+        if (this.dailyPurchaseButton) {
+            this.dailyPurchaseButton.active = visible;
+        }
+    }
+
     /** 校验必须由预制体提供的节点及数组；缺失时由宿主报告开页失败。 */
     private validateBindings(): void {
         const required: Array<[Node | null, string]> = [
@@ -404,6 +413,10 @@ export class CityChromeView extends BaseView<CityChromeOpenArgs> {
             this.bindRewardShortcut(this.requireNode(this.firstRechargeButton, "ActivityFirstRecharge"),
                 GameRedDotKey.FIRST_RECHARGE, actions.openFirstRecharge);
         }
+        if (actions.openDailyPurchase) {
+            this.bindRewardShortcut(this.requireNode(this.dailyPurchaseButton, "ActivityDailyRecharge"),
+                GameRedDotKey.DAILY_PURCHASE, actions.openDailyPurchase);
+        }
         if (actions.openMonthCard) {
             this.bindRewardShortcut(this.requireNode(this.monthCardButton, "ActivityWelfare"),
                 GameRedDotKey.MONTH_CARD, actions.openMonthCard);
@@ -414,7 +427,7 @@ export class CityChromeView extends BaseView<CityChromeOpenArgs> {
         }
         if (actions.openPrivilegeShop) {
             this.bindRewardShortcut(this.requireNode(this.privilegeButton, "ActivityPrivilege"),
-                GameRedDotKey.PRIVILEGE_SHOP, actions.openPrivilegeShop);
+                GameRedDotKey.RECHARGE, actions.openPrivilegeShop);
         }
         if (actions.openWorldBoss) {
             const button = this.requireNode(this.worldBossButton, "ActivityWorldBoss");

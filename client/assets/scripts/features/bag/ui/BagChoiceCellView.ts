@@ -1,7 +1,6 @@
-/** 自选英雄格，负责真实头像、阵营纹章、双语名称与选中框；点击由 SuperContent 派发。 */
+/** 自选奖励格，显示英雄阵营或道具数量，以及双语名称和选中框；点击由 SuperContent 派发。 */
 import { _decorator, Button, Component, Label, Node, Sprite, SpriteFrame } from "cc";
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
-import { HERO_FACE_FALLBACK } from "../../hero/ui/HeroListPresentation";
 import type { BagChoiceOptionData } from "../data/BagChoiceData";
 
 const { ccclass, property } = _decorator;
@@ -10,8 +9,11 @@ const { ccclass, property } = _decorator;
 export class BagChoiceCellView extends Component {
     @property(Button) button: Button | null = null;
     @property(Node) portrait: Node | null = null;
+    @property(Node) frame: Node | null = null;
     @property(Sprite) element: Sprite | null = null;
     @property([SpriteFrame]) elementFrames: SpriteFrame[] = [];
+    @property([Node]) stars: Node[] = [];
+    @property(Label) quantityLabel: Label | null = null;
     @property(Label) nameLabel: Label | null = null;
     @property(Node) selectMark: Node | null = null;
 
@@ -21,13 +23,23 @@ export class BagChoiceCellView extends Component {
     /** 复用时换成当前选项，旧头像请求只能绘制其原来的这一轮显示。 */
     public show(option: BagChoiceOptionData, selected: boolean): void {
         this.nameLabel!.string = option.name;
-        this.element!.spriteFrame = this.elementFrames[option.element - 1];
+        const element = option.element;
+        this.element!.node.active = element !== undefined;
+        if (element !== undefined) {
+            this.element!.spriteFrame = this.elementFrames[element - 1];
+        }
+        for (const star of this.stars) {
+            star.active = element !== undefined;
+        }
+        this.quantityLabel!.node.active = element === undefined;
+        this.quantityLabel!.string = "×" + option.quantity;
         this.selectMark!.active = selected;
+        GlobalRes.setSprite(this.frame, option.frame);
         if (this.paintedIcon !== option.icon) {
             const revision = ++this.revision;
             this.paintedIcon = option.icon;
             this.portrait!.getComponent(Sprite)!.spriteFrame = null;
-            GlobalRes.setSprite(this.portrait, [option.icon, HERO_FACE_FALLBACK], () => this.isValid && revision === this.revision);
+            GlobalRes.setSprite(this.portrait, [option.icon, option.fallback], () => this.isValid && revision === this.revision);
         }
     }
 

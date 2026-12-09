@@ -12,6 +12,7 @@ import { MainChapterSession } from "../../features/battle/MainChapterSession";
 import { BlackMarketController } from "../../features/blackmarket/BlackMarketController";
 import { ChatController } from "../../features/chat/ChatController";
 import { CommerceController } from "../../features/commerce/CommerceController";
+import { CommercePacksController } from "../../features/commerce/CommercePacksController";
 import { FirstRechargeController } from "../../features/commerce/FirstRechargeController";
 import { MonthCardController } from "../../features/commerce/MonthCardController";
 import { FundController } from "../../features/commerce/FundController";
@@ -75,7 +76,8 @@ export class FeatureSessions {
             start(HeroArtifactController.instance, operations, model),
             start(MarketController.instance, operations, model),
             start(BlackMarketController.instance, operations, model),
-            start(CommerceController.instance, operations),
+            start(CommerceController.instance, operations, rewards),
+            start(CommercePacksController.instance, operations, rewards),
             start(FirstRechargeController.instance, operations),
             start(MonthCardController.instance, operations, rewards),
             start(FundController.instance, operations, rewards),

@@ -1,7 +1,6 @@
 /**
- * 精英碎片旧5008数量选择窗：初始选当前最大合成次数，支持加减和输入，数量0确认只关闭。
- * BagView通过GlobalUI拥有本窗，静态旧面板保存在Prefab；角色与库存仍归唯一Model，不预扣资产。
- * 正数确认交给 BagController，关窗不取消已发送合成，账号重置和数量变化只影响未发送选择。
+ * 背包共用旧数量选择窗，支持精英碎片合成和随机箱使用，初始选择库存允许的最大次数。
+ * BagView 持有窗口，静态面板保存在 Prefab，确认后由 BagController 处理请求和回执。
  */
 import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { HeroPieceComposeArgs } from "../data/BagViewData";
@@ -17,6 +16,7 @@ import { BagController } from "../BagController";
 import { BagEvent } from "../utils/BagEvent";
 import { BagItemCatalog } from "../utils/BagItemCatalog";
 import { HeroPieceComposeUtils } from "../utils/HeroPieceComposeUtils";
+import { BagRandomBoxUtils } from "../utils/BagRandomBoxUtils";
 
 const { ccclass, property } = _decorator;
 
@@ -47,6 +47,8 @@ export class HeroPieceComposeView extends BaseView<HeroPieceComposeArgs> {
     @property(Button) addButton: Button | null = null;
     /** 正数转交合成；0只关闭，不创建请求。 */
     @property(Button) confirmButton: Button | null = null;
+    /** 按操作切换合成或使用文案。 */
+    @property(Label) confirmLabel: Label | null = null;
     /** 仅关闭未发送选择，不取消应用持久请求。 */
     @property(Button) closeButton: Button | null = null;
     /** 当前未发送选择次数；打开先取最大值，关闭清零，不作为资产状态。 */
@@ -65,16 +67,19 @@ export class HeroPieceComposeView extends BaseView<HeroPieceComposeArgs> {
 
     /** 绑定当前真实碎片及库存变化，初始按旧版选最大可合成次数，不发任何库存补查。 */
     public onOpen(args?: HeroPieceComposeArgs): void {
-        if (!args || !Number.isSafeInteger(args.itemId) || args.itemId <= 0) {
-            throw new Error("碎片合成数量窗口缺少物品ID");
+        if (!args) {
+            throw new Error("背包数量窗口缺少物品 ID");
         }
         this.validateBindings();
         this.releaseListeners();
         this.args = args;
         this.submitted = false;
         GlobalEvent.instance.on(BagEvent.BagUpdate, this, this.refresh);
-        const state = HeroPieceComposeUtils.stock(args.itemId);
-        this.quantity = state?.maximum || 0;
+        if (args.randomBox) {
+            GlobalEvent.instance.on(BagEvent.BoxUseChanged, this, this.renderQuantity);
+        }
+        this.confirmLabel!.string = GlobalI18n.instance.t(args.randomBox ? "bag.choiceUse" : "bag.combine");
+        this.quantity = this.stock()?.maximum ?? 0;
         this.refresh();
     }
 
@@ -83,7 +88,7 @@ export class HeroPieceComposeView extends BaseView<HeroPieceComposeArgs> {
         for (const [field, value] of Object.entries({
             nameLabel: this.nameLabel, itemIcon: this.itemIcon, itemFrame: this.itemFrame,
             quantityInput: this.quantityInput, subtractButton: this.subtractButton,
-            addButton: this.addButton, confirmButton: this.confirmButton, closeButton: this.closeButton,
+            addButton: this.addButton, confirmButton: this.confirmButton, confirmLabel: this.confirmLabel, closeButton: this.closeButton,
         })) {
             if (!value) {
                 throw new Error("HeroPieceComposeView.prefab缺少绑定：" + field);
@@ -94,11 +99,20 @@ export class HeroPieceComposeView extends BaseView<HeroPieceComposeArgs> {
         }
     }
 
+    /** 从当前库存读取本窗口的可选次数。 */
+    private stock() {
+        if (!this.args) {
+            return null;
+        }
+        return this.args.randomBox ? BagRandomBoxUtils.stock(this.args.itemId) : HeroPieceComposeUtils.stock(this.args.itemId);
+    }
+
     /** 库存变化后刷新可选次数，保留仍有效的输入。 */
     private readonly refresh = (): void => {
-        const itemId = this.args?.itemId;
-        const state = itemId === undefined ? null : HeroPieceComposeUtils.stock(itemId);
-        if (!state?.maximum || !BagController.instance.canComposeHeroPieces) {
+        const state = this.stock();
+        const bag = BagController.instance;
+        const available = this.args?.randomBox ? bag.canUseBox : bag.canComposeHeroPieces;
+        if (!state?.maximum || !available) {
             this.close();
             return;
         }
@@ -115,13 +129,14 @@ export class HeroPieceComposeView extends BaseView<HeroPieceComposeArgs> {
     };
 
     /** 仅刷新旧输入和加减按钮，不修改库存；确认0仍保持可点击以实现旧版关闭语义。 */
-    private renderQuantity(): void {
+    private readonly renderQuantity = (): void => {
+        const canEdit = !this.submitted && !(this.args?.randomBox && BagController.instance.boxBusy);
         this.quantityInput!.string = String(this.quantity);
-        this.subtractButton!.interactable = !this.submitted && this.quantity > 0;
-        this.addButton!.interactable = !this.submitted && this.quantity < this.maximum;
-        this.confirmButton!.interactable = !this.submitted;
-        this.quantityInput!.enabled = !this.submitted;
-    }
+        this.subtractButton!.interactable = canEdit && this.quantity > 0;
+        this.addButton!.interactable = canEdit && this.quantity < this.maximum;
+        this.confirmButton!.interactable = canEdit;
+        this.quantityInput!.enabled = canEdit;
+    };
 
     /** 数量框结束编辑后按旧规则取整和截上限；非法文本回0并统一提示。 */
     private readonly finishInput = (): void => {
@@ -146,7 +161,7 @@ export class HeroPieceComposeView extends BaseView<HeroPieceComposeArgs> {
         this.renderQuantity();
     };
 
-    /** 零次数直接关闭；正数交背包控制器发包，随后关闭数量窗。 */
+    /** 零次数直接关闭；正数交背包控制器发包，受理后关闭数量窗。 */
     private readonly confirm = (): void => {
         if (this.submitted || !this.args) {
             return;
@@ -156,9 +171,15 @@ export class HeroPieceComposeView extends BaseView<HeroPieceComposeArgs> {
             this.close();
             return;
         }
+        const bag = BagController.instance;
+        if (this.args.randomBox) {
+            if (!bag.useRandomBox(this.args.itemId, this.quantity)) {
+                return;
+            }
+        } else {
+            bag.composeHeroPieces(this.args.itemId, this.quantity);
+        }
         this.submitted = true;
-        this.renderQuantity();
-        BagController.instance.composeHeroPieces(this.args.itemId, this.quantity);
         this.close();
     };
 

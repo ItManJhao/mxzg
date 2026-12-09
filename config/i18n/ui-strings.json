@@ -12839,6 +12839,14 @@
     "zh-Hans": "成长基金已激活",
     "ja": "成長ファンドが有効になりました"
   },
+  "bag.choiceRewardTitle": {
+    "zh-Hans": "奖励自选",
+    "ja": "報酬選択"
+  },
+  "commerce.packs.loading": {
+    "zh-Hans": "正在加载礼包…",
+    "ja": "ギフトを読み込み中…"
+  },
   "bag.choiceTitle": {
     "zh-Hans": "英雄自选",
     "ja": "英雄選択"
@@ -13050,5 +13058,229 @@
   "commerce.fund.month.settled": {
     "zh-Hans": "本轮已结算",
     "ja": "今期は精算済み"
+  },
+  "commerce.dailyPurchase.entry": {
+    "zh-Hans": "每日首充",
+    "ja": "毎日初購入"
+  },
+  "commerce.dailyPurchase.title": {
+    "zh-Hans": "每日首充",
+    "ja": "毎日特典"
+  },
+  "commerce.dailyPurchase.progress": {
+    "zh-Hans": "再充值 [1] 即可领取",
+    "ja": "あと[1]の購入で\n受け取れます"
+  },
+  "commerce.dailyPurchase.ready": {
+    "zh-Hans": "今日已达标，可以领取奖励",
+    "ja": "本日の条件達成！報酬を受け取れます"
+  },
+  "commerce.dailyPurchase.claimed": {
+    "zh-Hans": "已领取",
+    "ja": "受取済み"
+  },
+  "commerce.dailyPurchase.claim": {
+    "zh-Hans": "领取",
+    "ja": "受取"
+  },
+  "commerce.dailyPurchase.recharge": {
+    "zh-Hans": "去购买",
+    "ja": "購入へ"
+  },
+  "commerce.dailyPurchase.close": {
+    "zh-Hans": "点击空白处关闭",
+    "ja": "タップして閉じる"
+  },
+  "commerce.dailyPurchase.tier": {
+    "zh-Hans": "[1]",
+    "ja": "[1]"
+  },
+  "commerce.packs.dailyTitle": {
+    "zh-Hans": "每日礼包",
+    "ja": "デイリーギフト"
+  },
+  "commerce.packs.weeklyTitle": {
+    "zh-Hans": "每周礼包",
+    "ja": "週間ギフト"
+  },
+  "commerce.packs.monthlyTitle": {
+    "zh-Hans": "每月礼包",
+    "ja": "月間ギフト"
+  },
+  "commerce.packs.dailyBanner": {
+    "zh-Hans": "每日限定礼包",
+    "ja": "毎日限定ギフト"
+  },
+  "commerce.packs.weeklyBanner": {
+    "zh-Hans": "每周超值礼包",
+    "ja": "週間お得ギフト"
+  },
+  "commerce.packs.monthlyBanner": {
+    "zh-Hans": "每月超值礼包",
+    "ja": "月間お得ギフト"
+  },
+  "commerce.packs.accumulates": {
+    "zh-Hans": "购买礼包计入累计充值",
+    "ja": "ギフト購入額は累計購入額に加算されます"
+  },
+  "commerce.packs.free": {
+    "zh-Hans": "每日免费",
+    "ja": "毎日無料"
+  },
+  "commerce.packs.freeClaimed": {
+    "zh-Hans": "已领取",
+    "ja": "受取済み"
+  },
+  "commerce.packs.remaining": {
+    "zh-Hans": "剩余 [1] 次",
+    "ja": "残り [1] 回"
+  },
+  "commerce.packs.soldOut": {
+    "zh-Hans": "已售罄",
+    "ja": "売り切れ"
+  },
+  "commerce.packs.price": {
+    "zh-Hans": "[1]",
+    "ja": "[1]"
+  },
+  "commerce.packs.countdown": {
+    "zh-Hans": "剩余 [1]",
+    "ja": "残り [1]"
+  },
+  "commerce.packs.multiplier": {
+    "zh-Hans": "[1]倍",
+    "ja": "[1]倍"
+  },
+  "commerce.packs.deluxe": {
+    "zh-Hans": "超值",
+    "ja": "超豪華"
+  },
+  "commerce.packs.purchaseTitle": {
+    "zh-Hans": "限购礼包",
+    "ja": "限定ギフト"
+  },
+  "commerce.packs.dailyDiamondRewards": {
+    "zh-Hans": "含 [1] 钻石的豪华奖励",
+    "ja": "[1] を含む豪華報酬を獲得"
+  },
+  "commerce.packs.dailyPack.green": {
+    "zh-Hans": "全民礼包",
+    "ja": "全民ギフト"
+  },
+  "commerce.packs.dailyPack.purple": {
+    "zh-Hans": "豪华礼包 1",
+    "ja": "豪華ギフト1"
+  },
+  "commerce.packs.dailyPack.orange": {
+    "zh-Hans": "豪华礼包 2",
+    "ja": "豪華ギフト2"
+  },
+  "commerce.packs.dailyPack.red": {
+    "zh-Hans": "豪华礼包 3",
+    "ja": "豪華ギフト3"
+  },
+  "bag.choiceSelectReward": {
+    "zh-Hans": "请选择奖励",
+    "ja": "報酬を選択してください"
+  },
+  "bag.randomBoxFailed": {
+    "zh-Hans": "开箱失败",
+    "ja": "宝箱を開けられませんでした"
+  },
+  "bag.randomBoxPending": {
+    "zh-Hans": "开箱结果待同步",
+    "ja": "開封結果の同期を待っています"
+  },
+  "bag.randomBoxBusy": {
+    "zh-Hans": "开箱处理中",
+    "ja": "開封処理中です"
+  },
+  "shop.failure.COMMERCE_PERIOD_NOT_OPEN": {
+    "zh-Hans": "暂未开放",
+    "ja": "現在は開催されていません"
+  },
+  "shop.failure.COMMERCE_DAILY_LOCKED": {
+    "zh-Hans": "等级未达到开放条件",
+    "ja": "解放レベルに達していません"
+  },
+  "shop.failure.COMMERCE_DAILY_ALREADY_CLAIMED": {
+    "zh-Hans": "此档奖励已领取",
+    "ja": "この報酬は受取済みです"
+  },
+  "shop.failure.COMMERCE_DAILY_NOT_QUALIFIED": {
+    "zh-Hans": "当日充值未达标",
+    "ja": "本日の購入額が条件に達していません"
+  },
+  "shop.failure.COMMERCE_DAILY_REQUEST_INVALID": {
+    "zh-Hans": "领取档位无效",
+    "ja": "受取対象が無効です"
+  },
+  "shop.failure.COMMERCE_PACK_FREE_ALREADY_CLAIMED": {
+    "zh-Hans": "今日免费礼盒已领取",
+    "ja": "本日の無料ギフトは受取済みです"
+  },
+  "shop.failure.COMMERCE_PACK_LOCKED": {
+    "zh-Hans": "等级未达到礼包开放条件",
+    "ja": "ギフトの購入レベルに達していません"
+  },
+  "shop.failure.COMMERCE_PACK_ORDER_PENDING": {
+    "zh-Hans": "该礼包已有待付款订单",
+    "ja": "このギフトに未決済の注文があります"
+  },
+  "shop.failure.COMMERCE_PACK_LIMIT_REACHED": {
+    "zh-Hans": "该礼包已达本期限购",
+    "ja": "今期の購入上限に達しました"
+  },
+  "shop.failure.COMMERCE_PACK_PAYMENT_OUTSIDE_PERIOD": {
+    "zh-Hans": "订单已过购买期限",
+    "ja": "注文の有効期限が切れました"
+  },
+  "shop.failure.COMMERCE_PACK_UNAVAILABLE": {
+    "zh-Hans": "该礼包当前未上架",
+    "ja": "このギフトは現在販売されていません"
+  },
+  "shop.failure.COMMERCE_PACK_REQUEST_INVALID": {
+    "zh-Hans": "礼包周期无效",
+    "ja": "ギフトの開催期間が無効です"
+  },
+  "shop.failure.COMMERCE_CLAIM_REQUEST_INVALID": {
+    "zh-Hans": "领取请求无效",
+    "ja": "受取リクエストが無効です"
+  },
+  "shop.failure.COMMERCE_CLAIM_PERIOD_STALE": {
+    "zh-Hans": "已进入新一期，请刷新状态",
+    "ja": "次の期間に切り替わりました。画面を更新してください"
+  },
+  "shop.failure.COMMERCE_CLAIM_REQUEST_CONFLICT": {
+    "zh-Hans": "领取请求已使用",
+    "ja": "この受取リクエストは使用済みです"
+  },
+  "socket.failure.BAG_RANDOM_BOX_INVALID": {
+    "zh-Hans": "开箱请求无效",
+    "ja": "開封リクエストが無効です"
+  },
+  "socket.failure.BAG_RANDOM_BOX_UNSUPPORTED": {
+    "zh-Hans": "此宝箱暂不可开启",
+    "ja": "この宝箱はまだ開けられません"
+  },
+  "socket.failure.BAG_RANDOM_BOX_LEVEL_REQUIRED": {
+    "zh-Hans": "等级未达到开箱条件",
+    "ja": "開封に必要なレベルに達していません"
+  },
+  "socket.failure.BAG_RANDOM_BOX_INSUFFICIENT": {
+    "zh-Hans": "宝箱数量不足",
+    "ja": "宝箱の数が足りません"
+  },
+  "socket.failure.BAG_RANDOM_BOX_INSTANCE_MISMATCH": {
+    "zh-Hans": "宝箱已变化，请刷新背包",
+    "ja": "宝箱が変更されました。バッグを更新してください"
+  },
+  "socket.failure.BAG_RANDOM_BOX_REQUEST_CONFLICT": {
+    "zh-Hans": "开箱请求已使用",
+    "ja": "この開封リクエストは使用済みです"
+  },
+  "socket.failure.BAG_RANDOM_BOX_BUSY": {
+    "zh-Hans": "开箱处理中",
+    "ja": "開封処理中です"
   }
 }

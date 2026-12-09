@@ -26,7 +26,7 @@ const keys: Readonly<Record<string, string>> = {
     "ActivityAdventureNotes": "990000161",
     "ActivityPrivilege": "city.privilege",
     "ActivityFirstRecharge": "city.activity.firstTopUp",
-    "ActivityDailyRecharge": "930010046",
+    "ActivityDailyRecharge": "commerce.dailyPurchase.entry",
     "ActivityDevelopGift": "930010035",
     "ActivityWelfare": "city.activity.welfare",
     "ActivityLimitTime": "city.activity.eventCenter",
@@ -47,8 +47,8 @@ export function cityActivityTitles(data: ActivityPart[]): Map<string, string> {
         assert.equal(button?._target?.__id__, index, name + " 的触摸和过渡目标");
         assert.ok(components(node).some(part => part.__type__ === "e3fc0I2DZJBtqKQABUy3WRm"), name + " 的增强按钮");
         const sprite = components(node).find(part => part.__type__ === "cc.Sprite");
-        if (name === "ActivityWelfare") {
-            assert.equal(sprite?._type, 0, "福利无字图标保留完整画布");
+        if (name === "ActivityWelfare" || name === "ActivityDailyRecharge") {
+            assert.equal(sprite?._type, 0, name + " 的无字图标保留完整画布");
         } else {
             assert.deepEqual([sprite?._type, sprite?._fillType, sprite?._fillStart, sprite?._fillRange],
                 [3, 1, 0.35, 0.65], name + " 须裁去底部嵌字，保留原图上方图案");

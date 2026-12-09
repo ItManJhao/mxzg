@@ -2,16 +2,16 @@
 import type { BagFaceData } from "./BagItemData";
 import type { BagTabKind } from "./BagTabKind";
 
+/** 背包父页持有详情之后的数量或兑换弹窗。 */
+export type BagItemAction = "piece-compose" | "random-box" | "choice";
+
 /** 库存只传条目键与分类；奖励和产物只传只读内容，不能冒充当前库存。 */
 export type BagInfoArgs =
     | {
         source: "inventory";
         key: string;
         tab: BagTabKind;
-        /** 背包父页拥有数量窗，详情关闭不取消新窗，切页仍会撤销未发送选择。 */
-        onSelectPieceQuantity?: (itemId: number) => void;
-        /** 背包父页承接自选窗，使关详情和切出背包的清理各自生效。 */
-        onUseHeroChoice?: (itemId: number) => void;
+        onUseItem?: (itemId: number, action: BagItemAction) => void;
     }
     | { source: "description"; face: BagFaceData };
 
@@ -30,8 +30,8 @@ export type EquipmentInfoArgs = { readonly key: string } | {
 
 /** 只传物品配置 ID，页面根据当前库存计算可选次数。 */
 export interface HeroPieceComposeArgs {
-    /** 精英碎片配置ID，不是英雄模板ID或持久记录ID。 */
     readonly itemId: number;
+    readonly randomBox?: true;
 }
 
 /** 库存入口只传实例投影键；不传角色归属或可过期的属性副本。 */

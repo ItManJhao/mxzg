@@ -85,10 +85,13 @@
       "phases": [
         "当前已实现"
       ],
-      "reason": "超值首充及全屏商业化聚合壳使用原版无字美术，覆盖充值、双月卡和特权商城",
+      "reason": "首充、周期礼包及全屏商业化聚合壳使用原版无字美术，覆盖充值、基金、双月卡和特权商城",
       "names": [
         "BagItemView",
+        "CommercePackCell",
+        "CommercePacksPage",
         "CommerceSandboxView",
+        "DailyPurchaseView",
         "FirstRechargeView",
         "GrowthFundTierCell",
         "GrowthFundView",

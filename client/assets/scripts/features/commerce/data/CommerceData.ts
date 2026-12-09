@@ -1,4 +1,5 @@
 /** 充值商城接收的强类型报价、订单及真实到账回执。金额单位见游戏协议。 */
+import type { RewardNotice } from "../../reward/data/RewardNoticeData";
 export interface CommerceProductData {
     readonly productId: string;
     readonly category: string;
@@ -42,6 +43,7 @@ export interface CommerceReceipt {
     readonly rechargeCredit: number;
     readonly totalRecharge: number;
     readonly assetRevision: number;
+    readonly notice?: RewardNotice;
 }
 
 export interface CommerceCreatedData {

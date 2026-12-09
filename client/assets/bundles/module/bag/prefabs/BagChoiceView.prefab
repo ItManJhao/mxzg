@@ -538,7 +538,7 @@
       "b": 195,
       "a": 255
     },
-    "_string": "英雄自选",
+    "_string": "",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_actualFontSize": 30,
@@ -597,7 +597,7 @@
       "__id__": 26
     },
     "_id": "",
-    "langKey": "bag.choiceTitle",
+    "langKey": "",
     "shrink": true
   },
   {
@@ -2208,6 +2208,9 @@
     },
     "__prefab": {
       "__id__": 98
+    },
+    "titleLabel": {
+      "__id__": 23
     }
   },
   {

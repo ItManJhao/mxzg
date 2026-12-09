@@ -164,6 +164,8 @@ export class AccountComposition {
                 case Protocol.COMMERCE_MONTH_CARD_CHANGED:
                 case Protocol.COMMERCE_PRIVILEGE_CHANGED:
                 case Protocol.COMMERCE_FUND_CHANGED:
+                case Protocol.COMMERCE_DAILY_PURCHASE_CHANGED:
+                case Protocol.COMMERCE_PACKS_CHANGED:
                     acceptCommerceChange?.(frame);
                     break;
                 case Protocol.GUILD_UPDATED:

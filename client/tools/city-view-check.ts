@@ -356,7 +356,7 @@ function checkChromePrefab(): void {
   one("btnMail", "BtnMail");
   const activity = comp.activityButtons;
   if (!Array.isArray(activity)) throw new Error("activity buttons missing");
-  assert(activity.length >= 9 && activity.every(ref => componentOf(nodeAt(data, ref), "cc.Button")), "未接入活动入口分组使用现有图与按钮");
+  assert(activity.length >= 8 && activity.every(ref => componentOf(nodeAt(data, ref), "cc.Button")), "未接入活动入口分组使用现有图与按钮");
   one("monthFundButton", "ActivityMonthFund");
   const monthFund = nodeAt(data, comp.monthFundButton as { __id__: number });
   const leftRail = childOf(childOf(topDock, "ActGroup"), "LeftActivityRail");
@@ -378,6 +378,16 @@ function checkChromePrefab(): void {
   const firstRechargeAnchor = childOf(firstRecharge, "RedDotAnchor");
   assert(firstRechargeAnchor._components?.length === 1 && transformOf(firstRechargeAnchor)?._contentSize?.width === 22,
     "首充公共红点使用独立的预制体锚点");
+  one("dailyPurchaseButton", "ActivityDailyRecharge");
+  const dailyPurchase = nodeAt(data, comp.dailyPurchaseButton as { __id__: number });
+  const dailyPurchaseButton = componentOf(dailyPurchase, "cc.Button") as (PrefabObj & { clickEvents: unknown[] }) | undefined;
+  assert(childOf(rightRail, "ActivityDailyRecharge") === dailyPurchase && !dailyPurchase._active
+    && dailyPurchaseButton?.clickEvents.length === 0 && !activity.some(ref => nodeAt(data, ref) === dailyPurchase),
+    "每日首充使用右轨独立入口，等待服务器状态后显示");
+  const dailyPurchaseAnchor = childOf(dailyPurchase, "RedDotAnchor");
+  const dailyCaption = childOf(dailyPurchase, "ActivityCaption");
+  assert(dailyPurchaseAnchor !== firstRechargeAnchor && transformOf(dailyPurchaseAnchor)?._contentSize?.width === 22
+    && componentOf(dailyCaption, "cc.Label") && !componentOf(dailyCaption, "cc.Sprite"), "每日首充使用独立红点和无字图上的本地化标签");
   one("privilegeButton", "ActivityPrivilege");
   const privilege = nodeAt(data, comp.privilegeButton as { __id__: number });
   const privilegeButton = componentOf(privilege, "cc.Button") as (PrefabObj & { clickEvents: unknown[] }) | undefined;

@@ -474,7 +474,8 @@ export type ReadProtocol = typeof Protocol.SESSION_HEARTBEAT | typeof Protocol.G
     | typeof Protocol.MAIL_LIST | typeof Protocol.FRIEND_STATE | typeof Protocol.FRIEND_SEARCH
     | typeof Protocol.CHAT_HISTORY | typeof Protocol.CHAT_OVERVIEW | typeof Protocol.COMMERCE_CATALOG
     | typeof Protocol.COMMERCE_FIRST_RECHARGE_STATUS | typeof Protocol.COMMERCE_MONTH_CARD_STATUS
-    | typeof Protocol.COMMERCE_PRIVILEGE_STATUS | typeof Protocol.COMMERCE_FUND_STATUS;
+    | typeof Protocol.COMMERCE_PRIVILEGE_STATUS | typeof Protocol.COMMERCE_FUND_STATUS
+    | typeof Protocol.COMMERCE_DAILY_PURCHASE_STATUS | typeof Protocol.COMMERCE_PACKS_STATUS;
 /** 具有角色归属回执的操作；查询与原命令经同一条认证连接。 */
 export type RoleOperationProtocol = typeof Protocol.HERO_SUMMON | typeof Protocol.HERO_NORMAL_SUMMON
     | typeof Protocol.HERO_FIRST_SUMMON | typeof Protocol.HERO_FIRST_SUMMON_STATUS
@@ -515,7 +516,9 @@ export type RoleOperationProtocol = typeof Protocol.HERO_SUMMON | typeof Protoco
     | typeof Protocol.COMMERCE_ORDER_CREATE | typeof Protocol.COMMERCE_SANDBOX_CONFIRM | typeof Protocol.COMMERCE_ORDER_SYNC
     | typeof Protocol.COMMERCE_FIRST_RECHARGE_CLAIM | typeof Protocol.COMMERCE_MONTH_CARD_CLAIM
     | typeof Protocol.COMMERCE_PRIVILEGE_BUY | typeof Protocol.COMMERCE_PRIVILEGE_CLAIM
-    | typeof Protocol.COMMERCE_FUND_CLAIM | typeof Protocol.BAG_CHOICE_USE;
+    | typeof Protocol.COMMERCE_FUND_CLAIM | typeof Protocol.BAG_CHOICE_USE
+    | typeof Protocol.COMMERCE_DAILY_PURCHASE_CLAIM | typeof Protocol.COMMERCE_PACKS_CLAIM_FREE
+    | typeof Protocol.BAG_RANDOM_BOX_USE;
 
 /** 现行主线请求，包括历史回执和只读战报。 */
 export type ChapterProtocol = Extract<ProtocolName, `chapter.${string}`>;
@@ -1770,7 +1773,14 @@ export const ProtocolDefinitions: readonly ProtocolDefinition[] = Object.freeze(
     { name: Protocol.COMMERCE_FUND_STATUS, module: "基金", description: "查询两类基金状态" },
     { name: Protocol.COMMERCE_FUND_CLAIM, module: "基金", description: "领取成长档位或批领月度奖励" },
     { name: Protocol.COMMERCE_FUND_CHANGED, module: "基金", description: "提交后的基金变更" },
-    { name: Protocol.BAG_CHOICE_USE, module: "背包", description: "使用英雄自选箱" },
+    { name: Protocol.BAG_CHOICE_USE, module: "背包", description: "使用自选箱" },
+    { name: Protocol.BAG_RANDOM_BOX_USE, module: "背包", description: "使用随机箱" },
+    { name: Protocol.COMMERCE_DAILY_PURCHASE_STATUS, module: "充值", description: "查询每日首充状态" },
+    { name: Protocol.COMMERCE_DAILY_PURCHASE_CLAIM, module: "充值", description: "领取当天达标档位" },
+    { name: Protocol.COMMERCE_DAILY_PURCHASE_CHANGED, module: "充值", description: "提交后的每日首充变更" },
+    { name: Protocol.COMMERCE_PACKS_STATUS, module: "礼包", description: "查询日周月限购周期与余量" },
+    { name: Protocol.COMMERCE_PACKS_CLAIM_FREE, module: "礼包", description: "领取当日免费礼盒" },
+    { name: Protocol.COMMERCE_PACKS_CHANGED, module: "礼包", description: "提交后的礼包状态变更" },
     { name: Protocol.STATE_CHANGED, module: "资产", description: "提交后的角色与背包同步" },
     { name: Protocol.REWARD_GRANTED, module: "奖励", description: "已提交奖励的通用反馈" },
     { name: Protocol.SESSION_HEARTBEAT, module: "会话", description: "连接心跳" },

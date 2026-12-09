@@ -27,6 +27,8 @@ import "../../features/blackmarket/ui/BlackMarketView";
 import type { PromotionGroup, PromotionTabId } from "../../features/commerce/data/PromotionData";
 import { PromotionShell } from "../../features/commerce/ui/PromotionShell";
 import { FirstRechargeModel } from "../../features/commerce/FirstRechargeModel";
+import { CommercePacksModel } from "../../features/commerce/CommercePacksModel";
+import { DailyPurchaseView } from "../../features/commerce/ui/DailyPurchaseView";
 import { FirstRechargeView } from "../../features/commerce/ui/FirstRechargeView";
 import "../../features/altar/ui/AltarView";
 import "../../features/blessingpool/ui/BlessingPoolView";
@@ -130,6 +132,14 @@ export class ApplicationPages {
         };
         const openRechargeShop = () => openPromotionShell("recharge", "recharge-shop");
         const commerceArgs = { openRechargeShop, openItemInfo };
+        const dailyPurchaseArgs = { openItemInfo, openPacks: () => {
+            const daily = CommercePacksModel.instance.period("DAILY");
+            if (daily && !daily.offers.some(offer => offer.unlocked && offer.remaining > 0)) {
+                openPromotionShell("welfare", "packs-weekly");
+            } else {
+                openPromotionShell("recharge", "packs-daily");
+            }
+        } };
         this.navigation = new MainNavigation(ui, context.pageHost, {
             parent: id => HomeFeatureNavigation.tabForPage(id) ? this.home?.featureHost ?? null : null,
             changed: id => this.home?.showFeature(HomeFeatureNavigation.tabForPage(id) ?? "city", id === "hero-info"),
@@ -195,6 +205,12 @@ export class ApplicationPages {
                             }
                             if (id === "recharge-shop") {
                                 openRechargeShop();
+                                return true;
+                            }
+                            if (id === "daily-purchase") {
+                                if (authorized() && CommercePacksModel.instance.entryVisible) {
+                                    void ui.open(DailyPurchaseView, dailyPurchaseArgs).catch(() => {});
+                                }
                                 return true;
                             }
                             if (id === "first-recharge") {

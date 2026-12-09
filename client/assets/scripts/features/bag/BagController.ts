@@ -1,6 +1,6 @@
 /**
  * 背包协议控制器，接收统一快照并交给 BagModel 提交库存，通知背包和详情页刷新。
- * 碎片合成与英雄自选兑换由这里提交，真实回执交给通用奖励队列，库存始终由快照更新。
+ * 碎片合成、自选兑换与随机开箱由这里提交，真实回执交给通用奖励队列，库存始终由快照更新。
  */
 import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import { GlobalLog } from "../../kernel/core/GlobalLog";
@@ -16,6 +16,7 @@ import { ProtocolRouter } from "../../game/protocol/ProtocolRouter";
 import { ProtocolStateUtils, STATE_PROTOCOLS } from "../../game/protocol/ProtocolStateUtils";
 import type { AccountOperations } from "../account/AccountOperations";
 import type { RewardBinding } from "../reward/RewardBinding";
+import type { RewardNotice } from "../reward/data/RewardNoticeData";
 import { BagModel } from "./BagModel";
 import { BagEvent } from "./utils/BagEvent";
 import type { BagChangeReason } from "./data/BagEventData";
@@ -32,6 +33,17 @@ interface FragmentCombineReceipt {
     readonly actual: unknown;
 }
 
+/** 开箱使用当前堆叠的配置 ID，重放保留原编号和开箱数量。 */
+interface BagRandomBoxCommand {
+    readonly itemId: number;
+    readonly count: number;
+    readonly requestId: string;
+}
+
+type BagBoxCommand =
+    | { readonly protocol: typeof Protocol.BAG_CHOICE_USE; readonly body: BagChoiceCommand }
+    | { readonly protocol: typeof Protocol.BAG_RANDOM_BOX_USE; readonly body: BagRandomBoxCommand };
+
 type BagOperations = Pick<AccountOperations, "send"> & Partial<Pick<AccountOperations, "deliver">>;
 type BagRewards = Pick<RewardBinding, "restoreActual"> & Partial<Pick<RewardBinding, "restore">>;
 
@@ -43,8 +55,8 @@ export class BagController extends BaseController {
     private operations: BagOperations | null = null;
     /** 已确认的回执交给应用共用的奖励队列，等待对应快照后展示。 */
     private rewards: BagRewards | null = null;
-    /** 兑换命令跨关窗保留，同角色自动重连时按原编号重放。 */
-    private readonly choice = new SerialRequestGate<BagChoiceCommand>();
+    /** 礼盒命令跨关窗保留，同角色自动重连时按原编号重放。 */
+    private readonly boxUse = new SerialRequestGate<BagBoxCommand>();
 
     /** 注入唯一库存 Model，构造时不联网。
      * @param model 应用持有的唯一库存，控制器只提交服务端确认的数据。 */
@@ -63,75 +75,105 @@ export class BagController extends BaseController {
         return this.isInitialized && this.operations !== null;
     }
 
-    public get choiceBusy(): boolean {
-        return this.choice.busy;
+    public get boxBusy(): boolean {
+        return this.boxUse.busy;
     }
 
-    public get canUseHeroChoice(): boolean {
+    public get canUseBox(): boolean {
         return this.isInitialized && !!this.operations?.deliver && !!this.rewards?.restore;
     }
 
-    /** 一次兑换一本；提交旧表选项编号，容量和库存由服务端裁决。 */
-    public useHeroChoice(itemId: number, optionIndex: number): string | null {
-        if (!this.canUseHeroChoice || this.choice.busy) {
+    /** 一次兑换一盒，提交旧表选项编号。 */
+    public useChoice(itemId: number, optionIndex: number): string | null {
+        return this.queueBox({
+            protocol: Protocol.BAG_CHOICE_USE,
+            body: { itemId, quantity: 1, optionIndex, requestId: RequestIdUtils.create() },
+        });
+    }
+
+    /** 使用当前堆叠中的指定数量，实际开奖与库存扣减由服务端处理。 */
+    public useRandomBox(itemId: number, count: number): string | null {
+        return this.queueBox({
+            protocol: Protocol.BAG_RANDOM_BOX_USE,
+            body: { itemId, count, requestId: RequestIdUtils.create() },
+        });
+    }
+
+    /** 同一时刻只交付一笔礼盒请求。 */
+    private queueBox(command: BagBoxCommand): string | null {
+        if (!this.canUseBox || !this.boxUse.enqueue(command)) {
             return null;
         }
-        const requestId = RequestIdUtils.create();
-        this.choice.enqueue({ itemId, quantity: 1, optionIndex, requestId });
-        this.sendChoice();
-        this.emit(BagEvent.ChoiceChanged, undefined);
-        return requestId;
+        this.sendBox();
+        this.emit(BagEvent.BoxUseChanged, undefined);
+        return command.body.requestId;
     }
 
-    /** 只向当前命令交付对应回执；断线时保留请求编号和所有选项字段。 */
-    private sendChoice(): void {
-        const command = this.choice.pending;
+    /** 断线后保留原命令，鉴权快照交付后重发。 */
+    private sendBox(): void {
+        const command = this.boxUse.pending;
         const operations = this.operations;
-        if (!command || !operations?.deliver || !this.choice.begin()) {
+        if (!command || !operations?.deliver || !this.boxUse.begin()) {
             return;
         }
-        void operations.deliver(Protocol.BAG_CHOICE_USE, command, frame => {
-            if (this.choice.pending === command) {
+        void operations.deliver(command.protocol, command.body, frame => {
+            if (this.boxUse.pending === command) {
                 ProtocolRouter.instance.dispatch(this, frame);
             }
-        }, error => this.onChoiceFailed(command, error));
+        }, error => this.onBoxFailed(command, error));
     }
 
-    /** 核对请求关联。真实回执与实时发奖通知进入同一去重队列。 */
+    /** 自选回执还关联原来的物品、数量和选项。 */
     private onChoiceReceipt(receipt: BagChoiceReceipt): void {
-        const command = this.choice.pending;
-        if (!command || !this.choice.inFlight) {
+        const command = this.boxUse.pending;
+        if (command?.protocol !== Protocol.BAG_CHOICE_USE || !this.boxUse.inFlight) {
             return;
         }
-        if (receipt.rewards.requestId !== command.requestId || receipt.itemId !== command.itemId
-            || receipt.quantity !== command.quantity || receipt.optionIndex !== command.optionIndex) {
-            this.onChoiceFailed(command, new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("bag.choiceFailed")));
+        if (receipt.itemId !== command.body.itemId || receipt.quantity !== command.body.quantity
+            || receipt.optionIndex !== command.body.optionIndex) {
+            this.onBoxFailed(command, new SocketFailure("INVALID_MESSAGE"));
             return;
         }
-        this.choice.complete();
-        this.emit(BagEvent.ChoiceChanged, command.requestId);
+        this.onBoxReward(command.protocol, receipt.rewards);
+    }
+
+    /** 只交付本次命令的实际结果，实时通知与回执共用发奖队列。 */
+    private onBoxReward(protocol: BagBoxCommand["protocol"], notice: RewardNotice): void {
+        const command = this.boxUse.pending;
+        if (command?.protocol !== protocol || !this.boxUse.inFlight) {
+            return;
+        }
+        if (notice.requestId !== command.body.requestId) {
+            this.onBoxFailed(command, new SocketFailure("INVALID_MESSAGE"));
+            return;
+        }
+        this.boxUse.complete();
+        this.emit(BagEvent.BoxUseChanged, command.body.requestId);
         try {
-            this.rewards?.restore?.(receipt.rewards);
+            this.rewards?.restore?.(notice);
         } catch (error) {
-            GlobalLog.shared.classified("MODULE", "warn", "BagController", "交付自选奖励失败：" + String(error));
+            GlobalLog.shared.classified("MODULE", "warn", "BagController", "交付礼盒奖励失败：" + String(error));
         }
     }
 
-    /** 明确拒绝后允许重试；网络中断等候认证状态到达再发原命令。 */
-    private onChoiceFailed(command: BagChoiceCommand, error: unknown): void {
-        if (this.choice.pending !== command) {
+    /** 明确拒绝后允许重试；连接中断保留命令并等待鉴权。 */
+    private onBoxFailed(command: BagBoxCommand, error: unknown): void {
+        if (this.boxUse.pending !== command) {
             return;
         }
         const failure = error instanceof SocketFailure ? error : null;
         const interrupted = failure?.interrupted === true;
-        this.choice.fail(true, interrupted);
-        this.emit(BagEvent.ChoiceChanged, undefined);
-        if (!failure?.unauthorized) {
-            const i18n = GlobalI18n.instance;
-            const message = interrupted ? i18n.t("bag.choicePending")
-                : failure?.message ?? i18n.t("bag.choiceFailed");
-            GlobalUI.instance.toast(message);
+        this.boxUse.fail(true, interrupted);
+        this.emit(BagEvent.BoxUseChanged, undefined);
+        if (failure?.unauthorized) {
+            return;
         }
+        const i18n = GlobalI18n.instance;
+        const choice = command.protocol === Protocol.BAG_CHOICE_USE;
+        const message = interrupted ? i18n.t(choice ? "bag.choicePending" : "bag.randomBoxPending")
+            : failure && failure.code !== "INVALID_MESSAGE" ? failure.message
+                : i18n.t(choice ? "bag.choiceFailed" : "bag.randomBoxFailed");
+        GlobalUI.instance.toast(message);
     }
 
     /** 发送玩家选定的碎片和合成次数，回包与本次选择一致时才交给奖励窗。 */
@@ -158,14 +200,16 @@ export class BagController extends BaseController {
 
     /** 只声明模块处理的真实消息；网络身份与版本由应用统一检查。 */
     protected onInitialize(): void {
-        this.ownListener(ProtocolRouter.instance.register(this, [...STATE_PROTOCOLS, Protocol.HERO_FRAGMENT_COMBINE, Protocol.BAG_CHOICE_USE]));
+        this.ownListener(ProtocolRouter.instance.register(this, [
+            ...STATE_PROTOCOLS, Protocol.HERO_FRAGMENT_COMBINE, Protocol.BAG_CHOICE_USE, Protocol.BAG_RANDOM_BOX_USE,
+        ]));
         this.resetSession();
     }
 
     /** 换号或退出时清空旧库存与在途兑换，不触发查询。 */
     protected onResetSession(): void {
-        this.choice.reset();
-        this.emit(BagEvent.ChoiceChanged, undefined);
+        this.boxUse.reset();
+        this.emit(BagEvent.BoxUseChanged, undefined);
         const previous = this.model.snapshot;
         const changes = this.isInitialized ? this.model.reset() : this.model.dispose();
         this.notify(changes, "session-reset", previous);
@@ -179,11 +223,14 @@ export class BagController extends BaseController {
             case Protocol.STATE_CHANGED:
                 this.onInventoryState(protocol, data);
                 if (protocol === Protocol.SESSION_AUTHENTICATE) {
-                    this.sendChoice();
+                    this.sendBox();
                 }
                 break;
             case Protocol.BAG_CHOICE_USE:
                 this.onChoiceReceipt(data as BagChoiceReceipt);
+                break;
+            case Protocol.BAG_RANDOM_BOX_USE:
+                this.onBoxReward(protocol, (data as { notice: RewardNotice }).notice);
                 break;
             case Protocol.HERO_FRAGMENT_COMBINE: {
                 const receipt = data as FragmentCombineReceipt;

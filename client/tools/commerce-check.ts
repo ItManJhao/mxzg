@@ -1,8 +1,11 @@
 /** 验证充值商城的商品格展示，以及认证通道内的报价、重放、回执与换号边界。 */
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
-import { Label, Node, ProgressBar, Sprite, SpriteFrame, UITransform } from "cc";
+import { Label, Node, ProgressBar, Sprite, SpriteFrame, sys, UITransform } from "cc";
 import { CommerceController } from "../assets/scripts/features/commerce/CommerceController";
+import { CommercePacksController } from "../assets/scripts/features/commerce/CommercePacksController";
+import type { DailyPurchaseState, PacksState } from "../assets/scripts/features/commerce/data/CommercePacksData";
+import type { RewardNotice } from "../assets/scripts/features/reward/data/RewardNoticeData";
 import { CommerceModel } from "../assets/scripts/features/commerce/CommerceModel";
 import type {
     CommerceCatalogData,
@@ -127,9 +130,128 @@ function verifyRechargePage(product: CommerceProductData): void {
     }
 }
 
+/** 两个权威周期共用认证通道，断线保留原领取编号并回到当前状态。 */
+function verifyPackSession(): void {
+    const controller = new CommercePacksController();
+    const requests: Delivery[] = [];
+    const restored: string[] = [];
+    controller.configure({
+        async deliver(name, fields, receive, fail) {
+            requests.push({ name, fields, reply: body => receive({ version: 1, kind: "response", name, body, ok: true }), fail });
+        },
+    }, { restore: notice => { restored.push(notice.receiptId); } });
+    const take = (name: AuthenticatedGameProtocol) => {
+        const sent = requests.shift();
+        assert.equal(sent?.name, name);
+        return sent!;
+    };
+    const end = Date.now() + 90_000;
+    const daily: DailyPurchaseState = { roleId: "packs", unlocked: true, unlockLevel: 10, periodKey: "today", turnIndex: 1,
+        periodEndsAtMs: end, currency: "CNY", accruedMinor: 600, completed: false, hasClaimable: true,
+        tiers: [{ tierId: 1, requiredMinor: 600, rewards: [], claimable: true, claimed: false }] };
+    const packs: PacksState = { roleId: "packs", periods: [{ periodType: "DAILY", periodKey: "today", turnIndex: 1,
+        periodEndsAtMs: end, offers: [], freeGift: { available: true, claimed: false, rewards: [] } }] };
+    const notice: RewardNotice = { schemaVersion: 1, receiptId: "pack-test", roleId: "packs", assetRevision: 2,
+        mode: "POPUP", items: [] };
+    controller.initialize();
+    try {
+        controller.sync();
+        take(Protocol.COMMERCE_DAILY_PURCHASE_STATUS).reply(daily);
+        take(Protocol.COMMERCE_PACKS_STATUS).reply(packs);
+        assert.equal(controller.model.entryVisible, true);
+        assert.equal(controller.model.nextTransitionMs, end);
+
+        assert.equal(controller.claimDaily(1), true);
+        assert.equal(controller.claimFree(), false);
+        const claim = take(Protocol.COMMERCE_DAILY_PURCHASE_CLAIM);
+        claim.fail(new SocketFailure("DISCONNECTED"));
+        controller.sync();
+        const replay = take(Protocol.COMMERCE_DAILY_PURCHASE_CLAIM);
+        assert.deepEqual(replay.fields, claim.fields);
+        replay.reply({ roleId: "packs", receiptId: notice.receiptId, notice, status: daily });
+        const next = { ...daily, periodKey: "tomorrow", periodEndsAtMs: end + 86_400_000, completed: true };
+        take(Protocol.COMMERCE_DAILY_PURCHASE_STATUS).reply(next);
+        take(Protocol.COMMERCE_PACKS_STATUS).reply(packs);
+        controller.model.replaceDaily(daily);
+        assert.equal(controller.model.daily?.periodKey, "tomorrow");
+        assert.equal(controller.model.entryVisible, false);
+        assert.deepEqual(restored, ["pack-test"]);
+
+        assert.equal(controller.claimFree(), true);
+        take(Protocol.COMMERCE_PACKS_CLAIM_FREE).reply({ roleId: "packs", receiptId: "free-test",
+            notice: { ...notice, receiptId: "free-test" }, status: { ...packs, periods: [{ ...packs.periods[0],
+                freeGift: { available: false, claimed: true, rewards: [] } }] } });
+        assert.equal(controller.claimFree(), false);
+        assert.deepEqual(restored, ["pack-test", "free-test"]);
+
+        // 同一期的晚到推送不得把已领状态改回可领，并且必须在在途读完成后再查一次。
+        controller.onNotify(Protocol.COMMERCE_PACKS_CHANGED, { roleId: packs.roleId, status: packs });
+        controller.onNotify(Protocol.COMMERCE_PACKS_CHANGED, { roleId: packs.roleId, status: packs });
+        assert.equal(controller.model.period("DAILY")?.freeGift?.available, false);
+        const claimedPacks = controller.model.packs;
+        take(Protocol.COMMERCE_PACKS_STATUS).reply(claimedPacks);
+        take(Protocol.COMMERCE_PACKS_STATUS).reply(claimedPacks);
+        assert.equal(controller.model.period("DAILY")?.freeGift?.available, false);
+        controller.resetSession();
+        assert.equal(controller.model.entryVisible, false);
+        assert.equal(controller.model.nextTransitionMs, Infinity);
+    } finally {
+        controller.dispose();
+    }
+}
+
+/** 已展示的现金礼包回执写入本机角色范围，清会话后仍只恢复未展示回执。 */
+function verifyPackReceiptRecovery(): void {
+    const controller = new CommerceController();
+    const replies: Delivery[] = [];
+    const shown: string[] = [];
+    const storage = new Map<string, string>();
+    const previousStorage = sys.localStorage;
+    Object.assign(sys, { localStorage: {
+        getItem: (key: string) => storage.get(key) ?? null,
+        setItem: (key: string, value: string) => storage.set(key, value),
+    } });
+    controller.configure({
+        async deliver(name, fields, receive, fail) {
+            replies.push({ name, fields, reply: body => receive({ version: 1, kind: "response", name, body, ok: true }), fail });
+        },
+    }, { restore: (notice, presented) => {
+        shown.push(notice.receiptId);
+        presented?.(notice.receiptId);
+    } });
+    const receipt: CommerceReceipt = {
+        orderId: "order-packs-33", receiptId: "receipt-packs-33", productId: "limited_pack_33", roleId: "packs-owner", serverId: "dev-hao",
+        category: "LIMITED_PACK", actualBaseDiamonds: 0, actualBonusDiamonds: 0, rechargeCredit: 1200,
+        totalRecharge: 1200, assetRevision: 5,
+        notice: { schemaVersion: 1, roleId: "packs-owner", receiptId: "receipt-packs-33", assetRevision: 5, mode: "POPUP",
+            items: [{ itemId: 905211, credited: 1 }] },
+    };
+    const rejoin = (body: CommerceReceipt) => {
+        controller.sync(5);
+        const result = replies.shift()!;
+        assert.equal(result.name, Protocol.COMMERCE_ORDER_SYNC);
+        result.reply({ orders: [], receipts: [body], totalRecharge: 1200 });
+    };
+    controller.initialize();
+    try {
+        rejoin(receipt);
+        controller.resetSession();
+        rejoin(receipt);
+        assert.deepEqual(shown, [receipt.receiptId]);
+        controller.resetSession();
+        rejoin({ ...receipt, roleId: "other-owner", notice: { ...receipt.notice!, roleId: "other-owner" } });
+        assert.deepEqual(shown, [receipt.receiptId, receipt.receiptId]);
+    } finally {
+        controller.dispose();
+        Object.assign(sys, { localStorage: previousStorage });
+    }
+}
+
 async function run(): Promise<void> {
     await installUiLocale();
     await ConfigFixtureUtils.installReal();
+    verifyPackSession();
+    verifyPackReceiptRecovery();
     assert.equal(CommerceDisplayUtils.formatPrice("CNY", 600, "zh-Hans").normalize("NFKC"), "¥6");
     assert.equal(CommerceDisplayUtils.formatPrice("CNY", 64800, "zh-Hans").normalize("NFKC"), "¥648");
     assert.equal(CommerceDisplayUtils.formatPrice("CNY", 650, "zh-Hans").normalize("NFKC"), "¥6.5");

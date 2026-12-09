@@ -1,4 +1,4 @@
-/** 自选箱面板参数、候选英雄展示数据与兑换命令、回执的共享契约。 */
+/** 自选箱面板参数、候选奖励展示数据与兑换命令、回执的共享契约。 */
 import type { RewardNotice } from "../../reward/data/RewardNoticeData";
 
 export interface BagChoiceArgs {
@@ -9,7 +9,10 @@ export interface BagChoiceOptionData {
     readonly optionIndex: number;
     readonly name: string;
     readonly icon: string;
-    readonly element: number;
+    readonly fallback: string;
+    readonly frame: string;
+    readonly element?: number;
+    readonly quantity: number;
 }
 
 export interface BagChoiceCommand {

@@ -25,6 +25,8 @@ import { BagItemCatalog } from "../assets/scripts/features/bag/utils/BagItemCata
 import { ItemDetailUtils } from "../assets/scripts/features/bag/utils/ItemDetailUtils";
 import { HeroPieceComposeUtils } from "../assets/scripts/features/bag/utils/HeroPieceComposeUtils";
 import { Protocol } from "../assets/scripts/game/protocol/Protocol";
+import { BagRandomBoxUtils } from "../assets/scripts/features/bag/utils/BagRandomBoxUtils";
+import type { RewardNotice } from "../assets/scripts/features/reward/data/RewardNoticeData";
 import { SocketFailure, type GlobalSocket } from "../assets/scripts/kernel/network/GlobalSocket";
 
 const { resolveBundleFile } = require(process.cwd() + "/tools/bundle-paths.cjs");
@@ -50,6 +52,7 @@ function quantityView(): { view: HeroPieceComposeView; closes: () => number } {
     view.subtractButton = child(node, "Subtract").addComponent(Button);
     view.addButton = child(node, "Add").addComponent(Button);
     view.confirmButton = child(node, "Confirm").addComponent(Button);
+    view.confirmLabel = child(node, "ConfirmLabel").addComponent(Label);
     view.closeButton = child(node, "Close").addComponent(Button);
     let count = 0;
     view.close = () => { count++; view.runClose(); };
@@ -57,17 +60,17 @@ function quantityView(): { view: HeroPieceComposeView; closes: () => number } {
 }
 
 /** 详情复用实际按钮回调，只替换打开数量窗和本窗关闭宿主。 */
-function detailView(id: number): { view: BagInfoView; closes: () => number; selected: number[] } {
+function detailView(id: number): { view: BagInfoView; closes: () => number; selected: Array<[number, string]> } {
     const node = new Node("BagInfoView");
     const view = node.addComponent(BagInfoView);
     view.btnEnter = child(node, "UseButton").addComponent(Button);
-    const selected: number[] = [];
+    const selected: Array<[number, string]> = [];
     let count = 0;
     const row = ProjectConfigStore.instance.requireConfig(GlobalConfig.Item, id);
     const detail = ItemDetailUtils.read(row, { inventory: true }, ProjectConfigStore.instance)!;
     assert(detail);
     (view as any).args = { source: "inventory", key: "stack:" + id, tab: "shard",
-        onSelectPieceQuantity: (selectedId: number) => selected.push(selectedId) };
+        onUseItem: (selectedId: number, action: string) => selected.push([selectedId, action]) };
     view.show(BagItemCatalog.face(id, BagModel.instance.getItem(id)?.quantity || 1),
         () => { count++; view.onClose(); }, text => GlobalUI.instance.toast(text), detail);
     return { view, closes: () => count, selected };
@@ -114,7 +117,7 @@ function checkPrefab(): void {
     assert(view);
     for (const [field, type] of Object.entries({
         nameLabel: "cc.Label", itemIcon: "cc.Node", itemFrame: "cc.Node", quantityInput: "cc.EditBox",
-        subtractButton: "cc.Button", addButton: "cc.Button", confirmButton: "cc.Button", closeButton: "cc.Button",
+        subtractButton: "cc.Button", addButton: "cc.Button", confirmButton: "cc.Button", confirmLabel: "cc.Label", closeButton: "cc.Button",
     })) {
         assert.equal(rows[view[field].__id__].__type__, type, "真实Prefab字段类型：" + field);
     }
@@ -149,7 +152,7 @@ function checkDetail(calls: number[][]): void {
     inventory(95);
     detail = detailView(itemId);
     detail.view.btnEnter!.node.emit(Button.EventType.CLICK);
-    assert.deepEqual(detail.selected, [itemId]);
+    assert.deepEqual(detail.selected, [[itemId, "piece-compose"]]);
     assert.equal(detail.closes(), 1);
     assert.equal(calls.length, 1, "多次先选择，不直接全量发送");
     detail.view.node.destroy();
@@ -311,6 +314,85 @@ async function checkAuthoritativeCompose(notices: string[]): Promise<void> {
     }
 }
 
+/** 真实随机箱入口单开、批量、重放和回执恢复，快照是唯一的库存写入来源。 */
+function checkRandomBoxes(): void {
+    const boxId = 905211;
+    const bag = BagController.instance;
+    type Delivery = Parameters<AccountOperations["deliver"]>;
+    type Command = { itemId: number; count: number; requestId: string };
+    const requests: Array<{ command: Command; received: Delivery[2]; failed: Delivery[3] }> = [];
+    const rewards: RewardNotice[] = [];
+    const snapshot = (quantity: number) => ({ initial: { revision: 4, inventory: [{ itemId: boxId, quantity }], heroes: [] } });
+    const answer = (index: number, requestId = requests[index].command.requestId) => {
+        const { received } = requests[index];
+        const notice: RewardNotice = {
+            schemaVersion: 1, mode: "POPUP", roleId: "test-role", assetRevision: 5, requestId,
+            receiptId: "02000000-1111-4111-8111-111111111111", items: [{ itemId: 901802, credited: 1 }],
+        };
+        received({ version: 1, name: Protocol.BAG_RANDOM_BOX_USE, kind: "response", ok: true,
+            body: { receiptId: notice.receiptId, roleId: notice.roleId, notice, rewards: notice.items } } as Parameters<typeof received>[0]);
+    };
+    bag.configure({
+        send: () => { throw new Error("随机箱使用原幂等命令"); },
+        deliver: async (name, body, received, failed) => {
+            assert.equal(name, Protocol.BAG_RANDOM_BOX_USE);
+            requests.push({ command: body as Command, received, failed });
+        },
+    }, { restoreActual: () => "empty", restore: notice => { rewards.push(notice); } });
+    bag.initialize();
+    try {
+        assert.equal(BagRandomBoxUtils.stock(itemId), null);
+        bag.onNotify(Protocol.SESSION_LOGIN, snapshot(2000));
+        assert.equal(BagRandomBoxUtils.stock(boxId)?.maximum, 1000);
+
+        bag.onNotify(Protocol.SESSION_AUTHENTICATE, snapshot(1));
+        const detail = detailView(boxId);
+        detail.view.btnEnter!.node.emit(Button.EventType.CLICK);
+        assert.deepEqual(detail.selected, [[boxId, "random-box"]]);
+        detail.view.onClose();
+        detail.view.node.destroy();
+
+        const single = quantityView();
+        single.view.runOpen({ itemId: boxId, randomBox: true });
+        assert.equal(single.view.quantityInput!.string, "1");
+        single.view.confirmButton!.node.emit(Button.EventType.CLICK);
+        single.view.confirmButton!.node.emit(Button.EventType.CLICK);
+        assert.equal(single.closes(), 1);
+        assert.deepEqual(requests.map(({ command }) => [command.itemId, command.count]), [[boxId, 1]]);
+        assert.equal(bag.useRandomBox(boxId, 1), null);
+        answer(0);
+        answer(0);
+        assert.equal(rewards.length, 1);
+        assert.deepEqual(rewards[0].items, [{ itemId: 901802, credited: 1 }]);
+        assert.equal(BagModel.instance.quantity(boxId), 1);
+        single.view.node.destroy();
+
+        bag.onNotify(Protocol.STATE_CHANGED, snapshot(6).initial);
+        const batch = quantityView();
+        batch.view.runOpen({ itemId: boxId, randomBox: true });
+        assert.equal(batch.view.quantityInput!.string, "6");
+        batch.view.quantityInput!.string = "3";
+        batch.view.confirmButton!.node.emit(Button.EventType.CLICK);
+        assert.equal(batch.closes(), 1);
+        assert.equal(requests[1].command.count, 3);
+        requests[1].failed(new SocketFailure("DISCONNECTED"));
+        bag.onNotify(Protocol.SESSION_AUTHENTICATE, snapshot(3));
+        assert.deepEqual(requests[2].command, requests[1].command);
+        answer(2, requests[0].command.requestId);
+        assert.equal(rewards.length, 1);
+        assert.equal(bag.boxBusy, false);
+        batch.view.node.destroy();
+
+        bag.useRandomBox(boxId, 1);
+        bag.resetSession();
+        answer(3);
+        assert.equal(rewards.length, 1);
+        assert.equal(BagModel.instance.quantity(boxId), 0);
+    } finally {
+        bag.dispose();
+    }
+}
+
 /** 运行真实配置、组件操作及服务端权威同步检查，全程隔离玩家数据。 */
 async function main(): Promise<void> {
     GlobalLog.shared.mirrorConsole = false;
@@ -359,7 +441,8 @@ async function main(): Promise<void> {
         bag.dispose();
         await checkAuthoritativeCompose(notices);
         assert.equal(bag.canComposeHeroPieces, false);
-        console.log("hero-piece-compose-check passed: 136 configurations, quantity, single request, feedback and snapshot");
+        checkRandomBoxes();
+        console.log("hero-piece-compose-check passed: 136 shard configurations, quantity, random box single and batch, feedback and snapshot");
     } finally {
         bag.dispose();
         BagModel.instance.reset();

@@ -1,4 +1,5 @@
 /** 处理充值认证请求、断线重放和实发回执；会话装配负责同步时机，视图只展示 Model。 */
+import { GamePreferences } from "../../game/config/GamePreferences";
 import { Protocol, type ProtocolName } from "../../game/protocol/Protocol";
 import { ProtocolRouter } from "../../game/protocol/ProtocolRouter";
 import { GlobalI18n } from "../../kernel/config/GlobalI18n";
@@ -8,6 +9,7 @@ import { SerialRequestGate } from "../../kernel/framework/SerialRequestGate";
 import { GlobalUI } from "../../kernel/framework/ui/GlobalUI";
 import { SocketFailure } from "../../kernel/network/GlobalSocket";
 import type { AccountOperations } from "../account/AccountOperations";
+import type { RewardBinding } from "../reward/RewardBinding";
 import { CommerceModel } from "./CommerceModel";
 import type {
     CommerceCatalogData,
@@ -33,6 +35,7 @@ export class CommerceController extends BaseController {
 
     private readonly request = new SerialRequestGate<CommerceCommand>();
     private operations: Pick<AccountOperations, "deliver"> | null = null;
+    private rewards?: Pick<RewardBinding, "restore">;
     private sandboxToken: string | null = null;
     private openingRevision: number | null = null;
     private syncRequested = false;
@@ -40,8 +43,9 @@ export class CommerceController extends BaseController {
     private quoteReady = false;
 
     /** 注入统一认证交付，角色切换后旧响应无法到达本模块。 */
-    public configure(operations: Pick<AccountOperations, "deliver">): void {
+    public configure(operations: Pick<AccountOperations, "deliver">, rewards?: Pick<RewardBinding, "restore">): void {
         this.operations = operations;
+        this.rewards = rewards;
     }
 
     public get canUseQuote(): boolean {
@@ -53,6 +57,7 @@ export class CommerceController extends BaseController {
         const { sandboxOrder } = CommerceModel.instance.snapshot;
         return this.isInitialized && !!this.operations && !this.request.busy && !!this.sandboxToken && !!sandboxOrder
             && (this.quoteReady || !!FUND_PRODUCT_NAMES[sandboxOrder.productId]
+                || sandboxOrder.productId.startsWith("limited_pack_")
                 || !!PrivilegeShopDisplayUtils.cashGiftId(sandboxOrder.productId));
     }
 
@@ -188,6 +193,7 @@ export class CommerceController extends BaseController {
 
     protected onDispose(): void {
         this.operations = null;
+        this.rewards = undefined;
     }
 
     private showSandbox(created: CommerceCreatedData): void {
@@ -236,7 +242,13 @@ export class CommerceController extends BaseController {
 
     /** 只对首次见到的本会话到账提示，已入账的历史也可以刷新目录角标。 */
     private acceptReceipt(receipt: CommerceReceipt, notify: boolean): void {
-        if (CommerceModel.instance.acceptReceipt(receipt) && notify) {
+        if (!CommerceModel.instance.acceptReceipt(receipt)) {
+            return;
+        }
+        if (receipt.notice?.mode === "POPUP" && !GamePreferences.commerceRewards.has(receipt.roleId, receipt.receiptId)) {
+            this.rewards?.restore(receipt.notice, id => GamePreferences.commerceRewards.remember(receipt.roleId, id));
+        }
+        if (notify) {
             this.catalogRequested = true;
             if (receipt.category === "PRIVILEGE_GIFT") {
                 this.emit(PrivilegeShopEvent.CashChanged, undefined);

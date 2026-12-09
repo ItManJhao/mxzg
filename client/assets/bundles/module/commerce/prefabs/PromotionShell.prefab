@@ -1332,6 +1332,18 @@
     "monthFundPremiumIcon": {
       "__uuid__": "45665e85-deb9-4dd4-adff-230709f7333f@f9941",
       "__expectedType__": "cc.SpriteFrame"
+    },
+    "dailyPackIcon": {
+      "__uuid__": "9f5dc3ab-814b-4ae6-a649-b1abe1511514@f9941",
+      "__expectedType__": "cc.SpriteFrame"
+    },
+    "weeklyPackIcon": {
+      "__uuid__": "9f5dc3ab-814b-4ae6-a649-b1abe1511515@f9941",
+      "__expectedType__": "cc.SpriteFrame"
+    },
+    "monthlyPackIcon": {
+      "__uuid__": "9f5dc3ab-814b-4ae6-a649-b1abe1511516@f9941",
+      "__expectedType__": "cc.SpriteFrame"
     }
   }
 ]

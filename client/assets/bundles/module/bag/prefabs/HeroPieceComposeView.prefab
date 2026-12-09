@@ -533,9 +533,9 @@
     "_dstBlendFactor": 4,
     "_color": {
       "__type__": "cc.Color",
-      "r": 255,
-      "g": 255,
-      "b": 255,
+      "r": 105,
+      "g": 59,
+      "b": 33,
       "a": 255
     },
     "_string": "",
@@ -1178,8 +1178,8 @@
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
-      "x": 0.5,
-      "y": 0.5
+      "x": 0,
+      "y": 1
     },
     "_id": ""
   },
@@ -1204,9 +1204,9 @@
     "_dstBlendFactor": 4,
     "_color": {
       "__type__": "cc.Color",
-      "r": 255,
-      "g": 255,
-      "b": 255,
+      "r": 85,
+      "g": 50,
+      "b": 29,
       "a": 255
     },
     "_string": "1",
@@ -1342,8 +1342,8 @@
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
-      "x": 0.5,
-      "y": 0.5
+      "x": 0,
+      "y": 1
     },
     "_id": ""
   },
@@ -2520,7 +2520,10 @@
       {
         "__id__": 139
       }
-    ]
+    ],
+    "confirmLabel": {
+      "__id__": 97
+    }
   },
   {
     "__type__": "cc.CompPrefabInfo",
@@ -3673,7 +3676,7 @@
     "__prefab": {
       "__id__": 158
     },
-    "langKey": "bag.combine",
+    "langKey": "",
     "shrink": true,
     "_id": ""
   },

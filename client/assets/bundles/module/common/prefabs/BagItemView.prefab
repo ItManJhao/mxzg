@@ -28,9 +28,6 @@
         "__id__": 17
       },
       {
-        "__id__": 23
-      },
-      {
         "__id__": 33
       },
       {
@@ -38,6 +35,9 @@
       },
       {
         "__id__": 45
+      },
+      {
+        "__id__": 23
       },
       {
         "__id__": 83
@@ -568,7 +568,7 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 18,
+      "x": 5,
       "y": -30,
       "z": 0
     },
@@ -665,7 +665,7 @@
     "_isSystemFontUsed": false,
     "_fontFamily": "Arial",
     "_overflow": 2,
-    "_horizontalAlign": 1,
+    "_horizontalAlign": 2,
     "_verticalAlign": 1,
     "_enableWrapText": true,
     "_cacheMode": 0,
@@ -677,13 +677,13 @@
     "_lineHeight": 20,
     "_fontSize": 16,
     "_actualFontSize": 16,
-    "_enableOutline": false,
+    "_enableOutline": true,
     "_outlineWidth": 2,
     "_outlineColor": {
       "__type__": "cc.Color",
-      "r": 0,
-      "g": 0,
-      "b": 0,
+      "r": 45,
+      "g": 23,
+      "b": 12,
       "a": 255
     },
     "_enableShadow": false,

@@ -1,7 +1,7 @@
 /**
  * 独立物品详情窗口，由GlobalUI打开完整预制体；背景、内容布局及面板内输入阻挡保存在Prefab。
  * 共享模态由GlobalUI按ViewSpec配置提供，窗口不持有独立蒙版节点。
- * 库存入口读取唯一 BagModel，支持精英碎片合成和基金英雄自选箱；结算与产物说明只读。
+ * 库存入口读取唯一 BagModel，支持精英碎片合成、自选箱和随机箱；结算与产物说明只读。
  */
 import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
@@ -29,6 +29,7 @@ import { ItemDetailUtils } from "../utils/ItemDetailUtils";
 import { BagController } from "../BagController";
 import { HeroPieceComposeUtils } from "../utils/HeroPieceComposeUtils";
 import { BagChoiceUtils } from "../utils/BagChoiceUtils";
+import { BagRandomBoxUtils } from "../utils/BagRandomBoxUtils";
 
 const { ccclass, property } = _decorator;
 
@@ -397,7 +398,7 @@ export class BagInfoView extends BaseView<BagInfoArgs> {
         this.toast?.(GlobalI18n.instance.t("bag.noItemSource"));
     };
 
-    /** 将基金自选箱交给选将窗口，按旧数量规则处理精英碎片。 */
+    /** 由库存详情交出礼盒操作或按旧规则处理精英碎片。 */
     private readonly onUseItem = (): void => {
         if (!this.detail) {
             this.closeAction?.();
@@ -406,11 +407,21 @@ export class BagInfoView extends BaseView<BagInfoArgs> {
         if (!this.detail.showUse) {
             return;
         }
-        if (BagChoiceUtils.supports(this.detail.itemId) && this.args?.source === "inventory" && this.args.onUseHeroChoice) {
-            this.args.onUseHeroChoice(this.detail.itemId);
+        const itemId = this.detail.itemId;
+        const onUse = this.args?.source === "inventory" ? this.args.onUseItem : undefined;
+        if (onUse && BagChoiceUtils.supports(itemId)) {
+            onUse(itemId, "choice");
             return;
         }
-        const state = HeroPieceComposeUtils.stock(this.detail.itemId);
+        if (onUse && BagRandomBoxUtils.stock(itemId)) {
+            if (BagController.instance.boxBusy) {
+                this.toast?.(GlobalI18n.instance.t("bag.randomBoxBusy"));
+            } else if (BagController.instance.canUseBox) {
+                onUse(itemId, "random-box");
+            }
+            return;
+        }
+        const state = HeroPieceComposeUtils.stock(itemId);
         if (!state) {
             this.toast?.(GlobalI18n.instance.t("bag.noItemUse"));
             return;
@@ -434,8 +445,8 @@ export class BagInfoView extends BaseView<BagInfoArgs> {
             this.closeAction?.();
             return;
         }
-        if (this.args?.source === "inventory" && this.args.onSelectPieceQuantity) {
-            this.args.onSelectPieceQuantity(state.itemId);
+        if (this.args?.source === "inventory" && this.args.onUseItem) {
+            this.args.onUseItem(state.itemId, "piece-compose");
             this.closeAction?.();
             return;
         }

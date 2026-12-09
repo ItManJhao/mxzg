@@ -23,6 +23,31 @@ export class GamePreferences {
 
     public static readonly arenaSkipBattle = new DevicePreference("mxzg.arena.skipBattle", false, "1", "0");
 
+    /** 保存每个角色已经实际展示的现金奖励回执，避免重启游戏后又弹一次。 */
+    public static readonly commerceRewards = {
+        has(roleId: string, receiptId: string): boolean {
+            return GamePreferences.readCommerceRewards(roleId).includes(receiptId);
+        },
+        remember(roleId: string, receiptId: string): void {
+            const seen = GamePreferences.readCommerceRewards(roleId);
+            if (!seen.includes(receiptId)) {
+                try {
+                    sys.localStorage.setItem("mxzg.commerce.rewards." + roleId, seen.concat(receiptId).slice(-100).join(","));
+                } catch (error) {
+                    GlobalLog.shared.warnOnce("PLATFORM", "GamePreferences", "COMMERCE_REWARD_STORAGE", String(error));
+                }
+            }
+        },
+    };
+
+    private static readCommerceRewards(roleId: string): string[] {
+        try {
+            return (sys.localStorage.getItem("mxzg.commerce.rewards." + roleId) ?? "").split(",");
+        } catch {
+            return [];
+        }
+    }
+
     /** 空串表示跟随设备。角色资料没有此设备设置的写权限。 */
     public static readonly language = {
         read(): string {

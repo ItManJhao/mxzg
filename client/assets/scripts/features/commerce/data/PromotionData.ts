@@ -1,13 +1,15 @@
 /** 商业化壳的组、页签和装配契约。路由与布局数据独立于 Creator 节点。 */
 import type { MonthFundProductId } from "./FundData";
+import type { PackPeriodType } from "./CommercePacksData";
 import type { AccountModel } from "../../account/AccountModel";
 import { GameRedDotKey } from "../../common/utils/GameRedDotKey";
 import type { BaseView } from "../../../kernel/framework/ui/BaseView";
 
 export type PromotionGroup = "recharge" | "welfare" | "month-fund" | "activity";
 export type PromotionTabId = "recharge-shop" | "privilege-shop" | "month-card-honor" | "month-card-supreme"
-    | "growth-fund" | "month-fund-standard" | "month-fund-premium";
-export type PromotionPage = "recharge" | "privilege" | "month-card" | "growth-fund" | "month-fund";
+    | "growth-fund" | "month-fund-standard" | "month-fund-premium" | "packs-daily" | "packs-weekly" | "packs-monthly";
+export type PromotionPage = "recharge" | "privilege" | "month-card" | "growth-fund" | "month-fund"
+    | "packs-daily" | "packs-weekly" | "packs-monthly";
 
 export interface PromotionTabData {
     readonly id: PromotionTabId;
@@ -17,6 +19,7 @@ export interface PromotionTabData {
     readonly redDot?: string;
     readonly cardType?: 1 | 2;
     readonly fundProductId?: MonthFundProductId;
+    readonly periodType?: PackPeriodType;
 }
 
 export interface PromotionShellArgs {
@@ -30,14 +33,18 @@ export interface PromotionShellArgs {
 
 export const PROMOTION_TABS: Readonly<Record<PromotionGroup, readonly PromotionTabData[]>> = {
     recharge: [
+        { id: "privilege-shop", page: "privilege", order: 101, label: "commerce.privilege.tab", redDot: GameRedDotKey.PRIVILEGE_SHOP },
         { id: "recharge-shop", page: "recharge", order: 103, label: "commerce.title" },
-        { id: "privilege-shop", page: "privilege", order: 104, label: "commerce.privilege.tab", redDot: GameRedDotKey.PRIVILEGE_SHOP },
+        { id: "packs-daily", page: "packs-daily", order: 105, periodType: "DAILY", label: "commerce.packs.dailyTitle",
+            redDot: GameRedDotKey.DAILY_PACK },
     ],
     welfare: [
         { id: "month-card-honor", page: "month-card", order: 2, cardType: 1, label: "commerce.monthCard.honor",
             redDot: GameRedDotKey.MONTH_CARD_HONOR },
         { id: "month-card-supreme", page: "month-card", order: 3, cardType: 2, label: "commerce.monthCard.supreme",
             redDot: GameRedDotKey.MONTH_CARD_SUPREME },
+        { id: "packs-weekly", page: "packs-weekly", order: 4, periodType: "WEEKLY", label: "commerce.packs.weeklyTitle" },
+        { id: "packs-monthly", page: "packs-monthly", order: 5, periodType: "MONTHLY", label: "commerce.packs.monthlyTitle" },
         { id: "growth-fund", page: "growth-fund", order: 7, label: "commerce.fund.growth.title",
             redDot: GameRedDotKey.GROWTH_FUND },
     ],

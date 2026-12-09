@@ -1,12 +1,12 @@
 /**
- * 背包页面：展示BagModel当前角色库存，处理分类、详情与合成数量选择；库存由BagController接收协议更新。
+ * 背包页面：展示BagModel当前角色库存，处理分类、详情与物品操作；库存由BagController接收协议更新。
  * Prefab 保存静态布局；页面关闭清理目标事件和按钮，模块库存独立存活。
  * 短期缓存实例由GlobalUI限时、限量保留；重开重新读取Model，静态资源不随实例淘汰。
  */
 import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
 import { UITabGroup } from "../../../kernel/framework/ui/UITabGroup";
 import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
-import type { BagOpenArgs } from "../data/BagViewData";
+import type { BagItemAction, BagOpenArgs } from "../data/BagViewData";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
 import { GlobalConfig } from "../../../game/config/GlobalConfig";
@@ -96,7 +96,7 @@ export class BagView extends BaseView<BagOpenArgs> {
     /** 当前选中的格子key（堆叠、期限或精灵实例）；条目消失、离开当前分类或关页后清空。 */
     private pickedId: string | null = null;
     /** 本页最近选择的详情类型；同类交框架更新参数，换类型或关闭时只取消本页孩子。 */
-    private infoKind: "item" | "equip" | "spirit" | "piece-compose" | "choice" | null = null;
+    private infoKind: "item" | "equip" | "spirit" | BagItemAction | null = null;
     /** 最近一次详情选择的本地意图引用；换选择或关闭即失效，旧失败不能清除新的选中项。 */
     private infoIntent: object | null = null;
     /** 下次需隐藏过期格子的服务器秒，无期限格子时为无穷大。 */
@@ -433,14 +433,13 @@ export class BagView extends BaseView<BagOpenArgs> {
             : kind === "equip" ? ui.openChild(this, EquipmentInfoView, { key: item.key })
                 : ui.openChild(this, BagInfoView, {
                     source: "inventory", key: item.key, tab: this.tab,
-                    onSelectPieceQuantity: itemId => this.showItemAction(itemId, "piece-compose"),
-                    onUseHeroChoice: itemId => this.showItemAction(itemId, "choice"),
+                    onUseItem: (itemId, action) => this.showItemAction(itemId, action),
                 });
         void opening.catch(error => this.onInfoFailed(error, intent, item.key));
     }
 
     /** 详情转操作窗时由背包持有窗口，切页和返回主城会取消未发送的选择。 */
-    private showItemAction(itemId: number, kind: "piece-compose" | "choice"): void {
+    private showItemAction(itemId: number, kind: BagItemAction): void {
         if (this.closed || !this.opened) {
             return;
         }
@@ -449,9 +448,10 @@ export class BagView extends BaseView<BagOpenArgs> {
         this.infoKind = kind;
         const intent = {};
         this.infoIntent = intent;
-        const view = kind === "choice" ? BagChoiceView : HeroPieceComposeView;
-        void GlobalUI.instance.openChild(this, view, { itemId })
-            .catch(error => this.onInfoFailed(error, intent, key || ""));
+        const ui = GlobalUI.instance;
+        const opening = kind === "choice" ? ui.openChild(this, BagChoiceView, { itemId })
+            : ui.openChild(this, HeroPieceComposeView, { itemId, randomBox: kind === "random-box" ? true : undefined });
+        void opening.catch(error => this.onInfoFailed(error, intent, key || ""));
     }
 
     /** 只清理当前选择的真实打开失败；取消及旧意图不影响后来选中项，统一提示仍由GlobalUI负责。 */

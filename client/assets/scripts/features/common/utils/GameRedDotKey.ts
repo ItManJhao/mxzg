@@ -32,8 +32,11 @@ export class GameRedDotKey {
     public static readonly MONTH_FUND = "monthFund";
     public static readonly MONTH_FUND_STANDARD = "monthFund.standard";
     public static readonly MONTH_FUND_PREMIUM = "monthFund.premium";
-    /** 主城特权入口及商城页签共用服务端日领红点。 */
-    public static readonly PRIVILEGE_SHOP = "privilegeShop";
+    /** 充值入口同时汇总特权与每日礼包。 */
+    public static readonly RECHARGE = "recharge";
+    public static readonly PRIVILEGE_SHOP = "recharge.privilege";
+    public static readonly DAILY_PACK = "recharge.dailyPack";
+    public static readonly DAILY_PURCHASE = "dailyPurchase";
     /** 收到未读邮件或尚未领取的附件。 */
     public static readonly MAIL = "mail";
     /** 收到好友申请或可领取的友情礼物。 */

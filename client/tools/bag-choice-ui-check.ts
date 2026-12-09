@@ -1,4 +1,4 @@
-/** 离线验证真实英雄自选箱表、Prefab 与前端流程，包括满员拒绝和同请求编号恢复。 */
+/** 离线验证基金与礼包自选箱候选、Prefab 与前端兑换，包括满员、重连及换号。 */
 import { strict as assert } from "node:assert";
 import { existsSync, readFileSync } from "node:fs";
 import { Button, Label, Node, Sprite, SpriteFrame, UITransform } from "cc";
@@ -30,6 +30,8 @@ import { installUiLocale } from "./LocalizedUiFixture";
 
 const BAG = "client/assets/bundles/module/bag/";
 const BOXES = [905301, 905302] as const;
+const PACK_BOXES = [[905215, 5, 9], [905311, 11, 5], [908407, 25, 3]] as const;
+const { resolveBundleFile } = require(process.cwd() + "/tools/bundle-paths.cjs");
 const config = ProjectConfigStore.instance;
 const i18n = GlobalI18n.instance;
 const read = (file: string) => JSON.parse(readFileSync(file, "utf8"));
@@ -44,25 +46,41 @@ async function setLocale(locale: string): Promise<void> {
 /** 以服务端同源规则核对结构、数量、顺序、真实配置和两语头像。 */
 function checkOptions(locale: string): string[][] {
     const rules = read("backend/src/main/resources/gameplay/bag-choice-rules.json");
-    for (const group of [1, 2] as const) {
+    for (const group of [1, 2, ...PACK_BOXES.map(([, group]) => group)]) {
         const projected = rules.options.filter((entry: { group: number }) => entry.group === group)
             .map((entry: { optionIndex: number; rewards: Array<{ itemId: number; quantity: number }> }) => {
                 assert.equal(entry.rewards.length, 1);
-                assert.equal(entry.rewards[0].quantity, 1);
-                return { optionIndex: entry.optionIndex, templateId: entry.rewards[0].itemId };
+                return { optionIndex: entry.optionIndex, ...entry.rewards[0] };
             });
         assert.deepEqual(BAG_CHOICE_OPTIONS[group], projected);
     }
     assert.deepEqual(BOXES.map(id => BagChoiceUtils.options(id).length), [21, 19]);
     assert.equal(BagChoiceUtils.supports(905303), false);
-    return BOXES.map((itemId, index) => {
+    const materialNames = PACK_BOXES.map(([itemId, group, count]) => {
+        assert(BagChoiceUtils.supports(itemId));
+        assert.equal(config.requireConfig(GlobalConfig.Item, itemId).use_value, group);
+        const options = BagChoiceUtils.options(itemId);
+        assert.equal(options.length, count);
+        return options.map((option, index) => {
+            const reward = BAG_CHOICE_OPTIONS[group]![index];
+            const item = config.requireConfig(GlobalConfig.Item, reward.itemId);
+            assert.equal(option.optionIndex, reward.optionIndex);
+            assert.equal(option.quantity, reward.quantity);
+            assert.equal(option.name, i18n.text(item.name!));
+            assert.equal(option.element, undefined);
+            assert(existsSync(resolveBundleFile(option.icon + ".png")), option.icon);
+            assert(existsSync(resolveBundleFile(option.frame + ".png")), option.frame);
+            return option.name;
+        });
+    });
+    const heroNames = BOXES.map((itemId, index) => {
         const choices = BagChoiceUtils.options(itemId);
         assert.equal(config.requireConfig(GlobalConfig.Item, itemId).use_value, index + 1);
         const expectedElements = index === 0 ? [1, 2, 3] : [4, 5];
         assert.deepEqual(Array.from(new Set(choices.map(option => option.element))), expectedElements);
         for (const option of choices) {
-            const templateId = BAG_CHOICE_OPTIONS[index === 0 ? 1 : 2]
-                .find(entry => entry.optionIndex === option.optionIndex)!.templateId;
+            const templateId = BAG_CHOICE_OPTIONS[index === 0 ? 1 : 2]!
+                .find(entry => entry.optionIndex === option.optionIndex)!.itemId;
             const hero = config.requireConfig(GlobalConfig.HeroType, templateId);
             assert.equal(hero.star, 5);
             assert.equal(hero.elem, option.element);
@@ -73,6 +91,7 @@ function checkOptions(locale: string): string[][] {
         }
         return choices.map(option => option.name);
     });
+    return heroNames.concat(materialNames);
 }
 
 /** 预制体保存九宫背景、原皮确认按钮、网格裁剪和实际 Cell 绑定。 */
@@ -85,7 +104,7 @@ function checkPrefabs(): void {
     assert(binding);
     for (const [field, type] of Object.entries({
         panel: "cc.UITransform", btnConfirm: "cc.Button", btnClose: "cc.Button",
-        itemName: "cc.Label", selectedName: "cc.Label",
+        titleLabel: "cc.Label", itemName: "cc.Label", selectedName: "cc.Label",
     })) {
         assert.equal(view[binding[field].__id__].__type__, type);
     }
@@ -102,6 +121,9 @@ function checkPrefabs(): void {
     assert.equal(cellBinding.elementFrames.length, 5);
     assert.equal(cell[cellBinding.button.__id__].__type__, "cc.Button");
     assert.equal(cell[cellBinding.selectMark.__id__]._active, false);
+    assert.equal(cell[cellBinding.frame.__id__]._name, "QualityFrame");
+    assert.equal(cell[cellBinding.quantityLabel.__id__].__type__, "cc.Label");
+    assert.equal(cellBinding.stars.length, 5);
     assert.equal(cell.filter((data: any) => /^Star[1-5]$/.test(data._name)).length, 5);
 }
 
@@ -115,6 +137,7 @@ function choiceView(itemId: number) {
     view.panel.node.parent = node;
     view.btnConfirm = new Node("Confirm").addComponent(Button);
     view.btnClose = new Node("Close").addComponent(Button);
+    view.titleLabel = new Node("Title").addComponent(Label);
     view.itemName = new Node("ItemName").addComponent(Label);
     view.selectedName = new Node("SelectedName").addComponent(Label);
     const cell = new Node("ChoiceCell").addComponent(BagChoiceCellView);
@@ -122,6 +145,8 @@ function choiceView(itemId: number) {
     cell.portrait.addComponent(Sprite);
     cell.element = new Node("Element").addComponent(Sprite);
     cell.elementFrames = Array.from({ length: 5 }, () => new SpriteFrame());
+    cell.stars = Array.from({ length: 5 }, () => new Node("Star"));
+    cell.quantityLabel = new Node("Quantity").addComponent(Label);
     cell.nameLabel = new Node("HeroName").addComponent(Label);
     cell.selectMark = new Node("Selected");
     let options: readonly BagChoiceOptionData[] = [];
@@ -161,7 +186,10 @@ function checkEntry(): void {
     assert(detail?.showUse);
     assert(detail.useLabel.length > 0);
     Object.assign(view, { args: { source: "inventory", key: "stack:" + itemId, tab: "item",
-        onUseHeroChoice: (id: number) => selected.push(id) } });
+        onUseItem: (id: number, action: string) => {
+            assert.equal(action, "choice");
+            selected.push(id);
+        } } });
     view.show(BagItemCatalog.face(itemId, 1), () => {}, () => {}, detail);
     view.btnEnter.node.emit(Button.EventType.CLICK);
     assert.deepEqual(selected, [itemId]);
@@ -191,7 +219,7 @@ function checkRedeem(): void {
     bag.initialize();
     roster.initialize();
     const hero = { id: "01000000-1111-4111-8111-111111111111", templateId: 10105023, level: 1, star: 5 };
-    const stock = BOXES.map(itemId => ({ itemId, quantity: 2 }));
+    const stock = [...BOXES, ...PACK_BOXES.map(([itemId]) => itemId)].map(itemId => ({ itemId, quantity: 2 }));
     const snapshot = { initial: { revision: 3, inventory: stock, heroes: [] } };
     const makeReceipt = (command: BagChoiceCommand): BagChoiceReceipt => ({
         itemId: command.itemId, optionIndex: command.optionIndex, quantity: command.quantity, assetRevision: 4,
@@ -234,7 +262,7 @@ function checkRedeem(): void {
         assert.equal(rewards[0].heroes?.[0].instanceId, hero.id);
         assert.equal(BagModel.instance.quantity(905301), 2, "回执不在本地扣仓");
         assert.equal(HeroRosterModel.instance.snapshot.heroes.length, 0, "回执不在本地创建英雄");
-        const committed = { initial: { revision: 4, inventory: [{ itemId: 905301, quantity: 1 }, stock[1]], heroes: [hero] } };
+        const committed = { initial: { revision: 4, inventory: [{ itemId: 905301, quantity: 1 }, ...stock.slice(1)], heroes: [hero] } };
         bag.onNotify(Protocol.SESSION_AUTHENTICATE, committed);
         roster.onNotify(Protocol.SESSION_AUTHENTICATE, committed);
         assert.equal(BagModel.instance.quantity(905301), 1);
@@ -264,7 +292,31 @@ function checkRedeem(): void {
         assert.equal(reopened.closes(), 1, "角色变化关闭旧自选窗口");
         answer(5);
         assert.equal(rewards.length, 2, "旧会话迟到回执不能补弹奖");
-        assert.equal(bag.choiceBusy, false);
+        assert.equal(bag.boxBusy, false);
+
+        bag.onNotify(Protocol.SESSION_LOGIN, snapshot);
+        for (const [itemId, group] of PACK_BOXES) {
+            const pack = choiceView(itemId);
+            assert.equal(pack.view.titleLabel!.string, i18n.t("bag.choiceRewardTitle"));
+            assert.equal(pack.view.selectedName!.string, i18n.t("bag.choiceSelectReward"));
+            const [option] = BAG_CHOICE_OPTIONS[group]!;
+            pack.select(0);
+            assert.equal(pack.cell.element!.node.active, false);
+            assert(pack.cell.stars.every(star => !star.active));
+            assert.equal(pack.cell.quantityLabel!.node.active, true);
+            assert.equal(pack.cell.quantityLabel!.string, "×" + option.quantity);
+            assert(pack.view.selectedName!.string.endsWith(" ×" + option.quantity));
+            clickConfirm(pack.view);
+            const index = sent.length - 1;
+            const command = sent[index].command;
+            assert.deepEqual([command.itemId, command.quantity, command.optionIndex], [itemId, 1, option.optionIndex]);
+            const receipt = makeReceipt(command);
+            const items = [{ itemId: option.itemId, credited: option.quantity }];
+            answer(index, { ...receipt, rewards: { ...receipt.rewards, heroes: [], items } });
+            assert.deepEqual(rewards.at(-1)?.items, items);
+            assert.equal(pack.closes(), 1);
+            pack.view.node.destroy();
+        }
     } finally {
         bag.dispose();
         roster.dispose();
@@ -283,6 +335,6 @@ async function main(): Promise<void> {
     assert.notDeepEqual(japanese, chinese);
     checkPrefabs();
     checkRedeem();
-    console.log("英雄自选箱：21/19 候选、双语名称、真实头像、Prefab、兑换、满员、重连和换号通过。");
+    console.log("自选箱：21/19/9/5/3 候选、双语名称、道具与头像、真实回执、重连及换号通过。");
 }
 void main().catch(error => { console.error(error); process.exitCode = 1; });

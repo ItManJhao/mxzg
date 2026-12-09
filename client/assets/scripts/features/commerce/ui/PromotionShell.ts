@@ -20,6 +20,7 @@ import { CommerceEvent } from "../utils/CommerceEvent";
 import { FundEvent } from "../utils/FundEvent";
 import { PromotionLayoutUtils as Layout } from "../utils/PromotionLayoutUtils";
 import { CommerceSandboxView } from "./CommerceSandboxView";
+import { CommercePacksPage } from "./CommercePacksPage";
 import { GrowthFundView } from "./GrowthFundView";
 import { MonthCardView } from "./MonthCardView";
 import { MonthFundView } from "./MonthFundView";
@@ -34,9 +35,12 @@ const PREFABS: Readonly<Record<PromotionPage, string>> = {
     "month-card": "bundles/module/commerce/prefabs/MonthCardView",
     "growth-fund": "bundles/module/commerce/prefabs/GrowthFundView",
     "month-fund": "bundles/module/commerce/prefabs/MonthFundView",
+    "packs-daily": "bundles/module/commerce/prefabs/CommercePacksPage",
+    "packs-weekly": "bundles/module/commerce/prefabs/CommercePacksPage",
+    "packs-monthly": "bundles/module/commerce/prefabs/CommercePacksPage",
 };
 
-type EmbeddedPage = RechargeShopView | MonthCardView | PrivilegeShopView | GrowthFundView | MonthFundView;
+type EmbeddedPage = RechargeShopView | MonthCardView | PrivilegeShopView | GrowthFundView | MonthFundView | CommercePacksPage;
 
 @UIRegistry.view({
     id: "promotion-shell",
@@ -64,6 +68,9 @@ export class PromotionShell extends BaseView<PromotionShellArgs> {
     @property(SpriteFrame) private growthFundIcon!: SpriteFrame;
     @property(SpriteFrame) private monthFundStandardIcon!: SpriteFrame;
     @property(SpriteFrame) private monthFundPremiumIcon!: SpriteFrame;
+    @property(SpriteFrame) private dailyPackIcon!: SpriteFrame;
+    @property(SpriteFrame) private weeklyPackIcon!: SpriteFrame;
+    @property(SpriteFrame) private monthlyPackIcon!: SpriteFrame;
     @property(UITransform) private contentHost!: UITransform;
 
     private group?: PromotionGroup;
@@ -148,6 +155,9 @@ export class PromotionShell extends BaseView<PromotionShellArgs> {
             "growth-fund": this.growthFundIcon,
             "month-fund-standard": this.monthFundStandardIcon,
             "month-fund-premium": this.monthFundPremiumIcon,
+            "packs-daily": this.dailyPackIcon,
+            "packs-weekly": this.weeklyPackIcon,
+            "packs-monthly": this.monthlyPackIcon,
         };
         const tabsWidth = this.tabs.length * Layout.TAB_WIDTH;
         const width = Math.max(Layout.WIDTH, tabsWidth);
@@ -247,6 +257,11 @@ export class PromotionShell extends BaseView<PromotionShellArgs> {
             return page;
         }
         const openItemInfo = this.args!.openItemInfo;
+        if (tab.periodType) {
+            const page = node.getComponent(CommercePacksPage)!;
+            page.runOpen({ periodType: tab.periodType, openItemInfo });
+            return page;
+        }
         if (tab.page === "privilege") {
             const page = node.getComponent(PrivilegeShopView)!;
             page.runOpen({ owner: this, openItemInfo });
@@ -284,7 +299,7 @@ export class PromotionShell extends BaseView<PromotionShellArgs> {
         page.setContentSize(this.contentHost.width, this.contentHost.height);
         page.node.active = true;
         this.current = page;
-        if (page instanceof GrowthFundView) {
+        if (page instanceof GrowthFundView || page instanceof CommercePacksPage) {
             page.onSelected();
         }
         if (tab.page !== "month-card") {

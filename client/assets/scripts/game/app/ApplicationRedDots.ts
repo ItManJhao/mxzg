@@ -19,6 +19,8 @@ import { MainChapterModel } from "../../features/battle/MainChapterModel";
 import { MainChapterRedDotUtils } from "../../features/battle/utils/MainChapterRedDotUtils";
 import { GameRedDotKey } from "../../features/common/utils/GameRedDotKey";
 import { FirstRechargeModel } from "../../features/commerce/FirstRechargeModel";
+import { CommercePacksModel } from "../../features/commerce/CommercePacksModel";
+import { CommercePacksEvent } from "../../features/commerce/utils/CommercePacksEvent";
 import { MonthCardModel } from "../../features/commerce/MonthCardModel";
 import { FundModel } from "../../features/commerce/FundModel";
 import { FundEvent } from "../../features/commerce/utils/FundEvent";
@@ -77,6 +79,7 @@ export class ApplicationRedDots {
         this.unbindBlessing = GlobalEvent.instance.on(BlessingPoolEvent.Updated, this, this.refreshBlessing);
         this.unbindCommerce = [
             GlobalEvent.instance.on(CommerceEvent.FirstRechargeUpdated, this, this.refreshFirstRecharge),
+            GlobalEvent.instance.on(CommercePacksEvent.Changed, this, this.refreshPacks),
             GlobalEvent.instance.on(CommerceEvent.MonthCardUpdated, this, this.refreshMonthCard),
             GlobalEvent.instance.on(FundEvent.Changed, this, this.refreshFund),
             GlobalEvent.instance.on(PrivilegeShopEvent.Updated, this, this.refreshPrivilegeShop),
@@ -95,6 +98,7 @@ export class ApplicationRedDots {
         }
         this.ready = ready;
         this.refreshFirstRecharge();
+        this.refreshPacks();
         this.refreshMonthCard();
         this.refreshFund();
         this.refreshPrivilegeShop();
@@ -221,7 +225,16 @@ export class ApplicationRedDots {
         });
     }
 
-    /** 主城入口与特权页签订阅同一路权威红点。 */
+    /** 日首充独立显示，免费礼包与特权页签共同汇总到充值入口。 */
+    private refreshPacks(): void {
+        const model = CommercePacksModel.instance;
+        GlobalRedDot.instance.set(GameRedDotKey.DAILY_PURCHASE,
+            this.ready && model.entryVisible && model.daily?.hasClaimable === true);
+        GlobalRedDot.instance.set(GameRedDotKey.DAILY_PACK,
+            this.ready && model.period("DAILY")?.freeGift?.available === true);
+    }
+
+    /** 特权页签由自己的服务端状态驱动。 */
     private refreshPrivilegeShop(): void {
         GlobalRedDot.instance.set(GameRedDotKey.PRIVILEGE_SHOP, this.ready && PrivilegeShopModel.instance.hasClaimableReward);
     }

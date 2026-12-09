@@ -85,12 +85,16 @@ export interface HeroPieceComposeDefinition {
     readonly required: number;
 }
 
-/** 仅含当前唯一库存的派生数量，不能回写Model或视为预先扣除。 */
-export interface HeroPieceComposeState extends HeroPieceComposeDefinition {
+/** 数量弹窗从当前库存派生的持有量和可执行次数。 */
+export interface BagUseStockData {
+    readonly itemId: number;
     /** 当前服务端快照中的绝对持有量，不是合成次数。 */
     readonly owned: number;
-    /** floor(owned/required)，允许为0；不按英雄剩余容量预先裁减。 */
     readonly maximum: number;
+}
+
+/** 碎片可执行次数为 floor(owned / required)，不按英雄剩余容量预扣。 */
+export interface HeroPieceComposeState extends HeroPieceComposeDefinition, BagUseStockData {
 }
 
 /** 旧英雄碎片格子的配置样式；数量和完成度由调用方传入当前库存。 */
