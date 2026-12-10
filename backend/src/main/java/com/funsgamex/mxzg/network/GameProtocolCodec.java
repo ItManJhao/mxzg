@@ -86,6 +86,7 @@ public final class GameProtocolCodec {
         "heroPassStatus", "heroPassClaimRewardRequest", "heroPassClaimRewardReceipt",
         "heroPassClaimTaskRequest", "heroPassClaimTaskReceipt", "heroPassBuyLevelsRequest",
         "heroPassBuyLevelsReceipt", "heroPassChanged",
+        "adventureDiaryStatus", "adventureDiaryClaimRequest", "adventureDiaryClaimReceipt", "adventureDiaryChanged",
         "firstRechargeState", "firstRechargeClaimRequest", "firstRechargeClaimReceipt",
         "monthCardStatus", "monthCardClaimRequest", "monthCardClaimReceipt",
         "privilegeShopStatus", "privilegeShopBuyRequest", "privilegeShopClaimRequest", "privilegeShopReceipt",
@@ -143,11 +144,13 @@ public final class GameProtocolCodec {
                 case "commerce.order.create" -> "commerceOrderCreateRequest";
                 case "commerce.sandbox.confirm" -> "commerceSandboxConfirmRequest";
                 case "commerce.order.sync" -> "commerceOrderSyncRequest";
-                case "commerce.triggerGift.status", "commerce.heroPass.status" -> "empty";
+                case "commerce.triggerGift.status", "commerce.heroPass.status", "commerce.adventureDiary.status" -> "empty";
                 case "commerce.heroPass.claimReward" -> "heroPassClaimRewardRequest";
                 case "commerce.heroPass.claimTask" -> "heroPassClaimTaskRequest";
                 case "commerce.heroPass.buyLevels" -> "heroPassBuyLevelsRequest";
-                case "commerce.heroPass.changed" -> throw new IllegalArgumentException("Invalid direction");
+                case "commerce.adventureDiary.claim" -> "adventureDiaryClaimRequest";
+                case "commerce.heroPass.changed", "commerce.adventureDiary.changed" ->
+                    throw new IllegalArgumentException("Invalid direction");
                 case "commerce.firstRecharge.status" -> "empty";
                 case "commerce.firstRecharge.claim" -> "firstRechargeClaimRequest";
                 case "commerce.monthCard.status" -> "empty";
@@ -280,6 +283,7 @@ public final class GameProtocolCodec {
         if (kind.equals("event") && name.equals("commerce.order.fulfilled")) return "commerceOrderFulfilled";
         if (kind.equals("event") && name.equals("commerce.triggerGift.changed")) return "triggerGiftChanged";
         if (kind.equals("event") && name.equals("commerce.heroPass.changed")) return "heroPassChanged";
+        if (kind.equals("event") && name.equals("commerce.adventureDiary.changed")) return "adventureDiaryChanged";
         if (kind.equals("event") && name.equals("commerce.dailyPurchase.changed")) return "dailyPurchaseChanged";
         if (kind.equals("event") && name.equals("commerce.packs.changed")) return "packsChanged";
         if (kind.equals("event")
@@ -300,6 +304,8 @@ public final class GameProtocolCodec {
             case "commerce.heroPass.claimReward" -> "heroPassClaimRewardReceipt";
             case "commerce.heroPass.claimTask" -> "heroPassClaimTaskReceipt";
             case "commerce.heroPass.buyLevels" -> "heroPassBuyLevelsReceipt";
+            case "commerce.adventureDiary.status" -> "adventureDiaryStatus";
+            case "commerce.adventureDiary.claim" -> "adventureDiaryClaimReceipt";
             case "commerce.firstRecharge.status" -> "firstRechargeState";
             case "commerce.firstRecharge.claim" -> "firstRechargeClaimReceipt";
             case "commerce.monthCard.status" -> "monthCardStatus";

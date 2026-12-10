@@ -276,7 +276,7 @@ public class ArenaService {
             events.publishEvent(new QuestProgressEvent(defender.id(), QuestMetric.ARENA_SCORE));
         }
         season.recordRanks(role.serverId(), role.id(), defender == null ? null : defender.id());
-        events.publishEvent(new QuestProgressEvent(role.id(), QuestMetric.ARENA_CHALLENGE));
+        events.publishEvent(new QuestProgressEvent(role.id(), QuestMetric.ARENA_CHALLENGE, 0, 0, now.getEpochSecond()));
         events.publishEvent(new QuestProgressEvent(role.id(), QuestMetric.ARENA_SCORE));
         if (won) {
             events.publishEvent(new HeroPassFact(role.id(), Kind.ARENA_CHALLENGE_WIN, 0, 1, now.getEpochSecond()));

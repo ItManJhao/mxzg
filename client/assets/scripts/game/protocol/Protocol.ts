@@ -397,6 +397,12 @@ export class Protocol {
     public static readonly COMMERCE_HERO_PASS_BUY_LEVELS = "commerce.heroPass.buyLevels";
     /** 提交后同步当前英雄战令状态。 */
     public static readonly COMMERCE_HERO_PASS_CHANGED = "commerce.heroPass.changed";
+
+    public static readonly COMMERCE_ADVENTURE_DIARY_STATUS = "commerce.adventureDiary.status";
+
+    public static readonly COMMERCE_ADVENTURE_DIARY_CLAIM = "commerce.adventureDiary.claim";
+
+    public static readonly COMMERCE_ADVENTURE_DIARY_CHANGED = "commerce.adventureDiary.changed";
     /** 查询首充各档达标日期、奖励领取状态及下一次自然日解锁时间。 */
     public static readonly COMMERCE_FIRST_RECHARGE_STATUS = "commerce.firstRecharge.status";
     /** 领取同一档全部已解锁且未领取的日期奖励。 */
@@ -490,7 +496,8 @@ export type ReadProtocol = typeof Protocol.SESSION_HEARTBEAT | typeof Protocol.G
     | typeof Protocol.COMMERCE_FIRST_RECHARGE_STATUS | typeof Protocol.COMMERCE_MONTH_CARD_STATUS
     | typeof Protocol.COMMERCE_PRIVILEGE_STATUS | typeof Protocol.COMMERCE_FUND_STATUS
     | typeof Protocol.COMMERCE_DAILY_PURCHASE_STATUS | typeof Protocol.COMMERCE_PACKS_STATUS
-    | typeof Protocol.COMMERCE_TRIGGER_GIFT_STATUS | typeof Protocol.COMMERCE_HERO_PASS_STATUS;
+    | typeof Protocol.COMMERCE_TRIGGER_GIFT_STATUS | typeof Protocol.COMMERCE_HERO_PASS_STATUS
+    | typeof Protocol.COMMERCE_ADVENTURE_DIARY_STATUS;
 /** 具有角色归属回执的操作；查询与原命令经同一条认证连接。 */
 export type RoleOperationProtocol = typeof Protocol.HERO_SUMMON | typeof Protocol.HERO_NORMAL_SUMMON
     | typeof Protocol.HERO_FIRST_SUMMON | typeof Protocol.HERO_FIRST_SUMMON_STATUS
@@ -534,7 +541,7 @@ export type RoleOperationProtocol = typeof Protocol.HERO_SUMMON | typeof Protoco
     | typeof Protocol.COMMERCE_FUND_CLAIM | typeof Protocol.BAG_CHOICE_USE
     | typeof Protocol.COMMERCE_DAILY_PURCHASE_CLAIM | typeof Protocol.COMMERCE_PACKS_CLAIM_FREE
     | typeof Protocol.COMMERCE_HERO_PASS_CLAIM_REWARD | typeof Protocol.COMMERCE_HERO_PASS_CLAIM_TASK
-    | typeof Protocol.COMMERCE_HERO_PASS_BUY_LEVELS
+    | typeof Protocol.COMMERCE_HERO_PASS_BUY_LEVELS | typeof Protocol.COMMERCE_ADVENTURE_DIARY_CLAIM
     | typeof Protocol.BAG_RANDOM_BOX_USE;
 
 /** 现行主线请求，包括历史回执和只读战报。 */
@@ -1784,6 +1791,9 @@ export const ProtocolDefinitions: readonly ProtocolDefinition[] = Object.freeze(
     { name: Protocol.COMMERCE_HERO_PASS_CLAIM_TASK, module: "战令", description: "手动领取已达标战令任务经验" },
     { name: Protocol.COMMERCE_HERO_PASS_BUY_LEVELS, module: "战令", description: "使用钻石购买指定数量的战令等级" },
     { name: Protocol.COMMERCE_HERO_PASS_CHANGED, module: "战令", description: "提交后同步当前英雄战令状态" },
+    { name: Protocol.COMMERCE_ADVENTURE_DIARY_STATUS, module: "冒险日记", description: "查询当前轮次、任务和奖励" },
+    { name: Protocol.COMMERCE_ADVENTURE_DIARY_CLAIM, module: "冒险日记", description: "领取指定任务、等级或累充奖励" },
+    { name: Protocol.COMMERCE_ADVENTURE_DIARY_CHANGED, module: "冒险日记", description: "提交后同步当前冒险日记状态" },
     { name: Protocol.COMMERCE_FIRST_RECHARGE_STATUS, module: "充值", description: "查询超值首充状态" },
     { name: Protocol.COMMERCE_FIRST_RECHARGE_CLAIM, module: "充值", description: "批量领取同档已解锁日奖励" },
     { name: Protocol.COMMERCE_FIRST_RECHARGE_CHANGED, module: "充值", description: "提交后的超值首充变更" },

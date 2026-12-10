@@ -1,6 +1,7 @@
 /** 邮件消息的鉴权角色入口，邮箱状态与持久操作由邮件服务提供。 */
 package com.funsgamex.mxzg.mail;
 
+import com.funsgamex.mxzg.commerce.adventurediary.AdventureDiaryService;
 import com.funsgamex.mxzg.commerce.fund.FundService;
 import com.funsgamex.mxzg.network.GameMessageHandler;
 import com.funsgamex.mxzg.network.GameSocketContext;
@@ -20,12 +21,15 @@ public class MailSocketHandler implements GameMessageHandler {
     private final MailService mail;
     private final GodEquipmentPrivilegeService godEquipment;
     private final FundService funds;
+    private final AdventureDiaryService adventureDiary;
 
     /** 补信入口保留在协议编排层，信箱服务不依赖发信方。 */
-    public MailSocketHandler(MailService mail, GodEquipmentPrivilegeService godEquipment, FundService funds) {
+    public MailSocketHandler(MailService mail, GodEquipmentPrivilegeService godEquipment, FundService funds,
+                             AdventureDiaryService adventureDiary) {
         this.mail = mail;
         this.godEquipment = godEquipment;
         this.funds = funds;
+        this.adventureDiary = adventureDiary;
     }
 
     @Override
@@ -68,9 +72,12 @@ public class MailSocketHandler implements GameMessageHandler {
         }
     }
 
-    /** 旧神装补信沿用即时重试，基金补信完成后由 mail.changed 刷新列表。 */
+    /** 基金与日记在角色锁外重试，由提交后的 mail.changed 刷新列表。 */
     private void retrySettlement(GameSocketContext context) {
         godEquipment.retrySettlement(context.serverId(), context.roleId());
-        context.afterRoleUnlock(() -> funds.retrySettlement(context.serverId(), context.roleId()));
+        context.afterRoleUnlock(() -> {
+            funds.retrySettlement(context.serverId(), context.roleId());
+            adventureDiary.retrySettlement(context.serverId(), context.roleId());
+        });
     }
 }

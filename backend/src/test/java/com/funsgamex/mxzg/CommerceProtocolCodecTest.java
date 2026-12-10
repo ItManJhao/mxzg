@@ -237,6 +237,75 @@ class CommerceProtocolCodecTest {
         }
     }
 
+    /** 冒险日记三种方向各自使用强类型消息，互通工件由当前测试显式指定。 */
+    @Test
+    void adventureDiaryDirectionsAndBinaryExchange() throws Exception {
+        String status = "commerce.adventureDiary.status";
+        String claim = "commerce.adventureDiary.claim";
+        String changed = "commerce.adventureDiary.changed";
+        String role = "20000000-2222-4222-8222-222222222222";
+        String period = "D-2026-11-27";
+        assertEquals(PayloadCase.EMPTY, wire("request", status, Map.of()).getPayloadCase());
+        var task = Map.of("roundId", 2, "kind", "TASK", "key", 85, "periodKey", period, "requestId", REQUEST_ID);
+        var taskRequest = wire("request", claim, task);
+        assertEquals(PayloadCase.ADVENTURE_DIARY_CLAIM_REQUEST, taskRequest.getPayloadCase());
+        assertEquals(period, taskRequest.getAdventureDiaryClaimRequest().getPeriodKey());
+        var levelRequest = wire("request", claim, Map.of("roundId", 2, "kind", "LEVEL", "key", 1,
+                "requestId", REQUEST_ID));
+        assertFalse(levelRequest.getAdventureDiaryClaimRequest().hasPeriodKey());
+        assertThrows(IllegalArgumentException.class, () -> wire("request", changed, Map.of()));
+        assertThrows(IllegalArgumentException.class, () -> wire("event", claim, task));
+
+        var rewards = List.of(Map.of("itemId", 900002, "quantity", 60));
+        var state = Map.ofEntries(Map.entry("roleId", role), Map.entry("active", true), Map.entry("unlocked", true),
+                Map.entry("unlockLevel", 13), Map.entry("roundId", 2), Map.entry("totalRounds", 8), Map.entry("dayIndex", 1),
+                Map.entry("startsAtMs", 1_795_708_800_000L), Map.entry("endsAtMs", 1_796_313_600_000L),
+                Map.entry("dayEndsAtMs", 1_795_795_200_000L), Map.entry("level", 1), Map.entry("maxLevel", 8),
+                Map.entry("xp", 35), Map.entry("nextLevelXp", 80), Map.entry("currency", "CNY"),
+                Map.entry("accruedMinor", 1500), Map.entry("hasClaimableTask", true),
+                Map.entry("hasClaimableLevel", true), Map.entry("hasClaimableRecharge", true),
+                Map.entry("tasks", List.of(Map.of("taskId", 85, "periodKey", period, "kind", "LOGIN", "target", 0,
+                        "goal", 1, "progress", 1, "xp", 15, "claimed", false))),
+                Map.entry("levelTiers", List.of(Map.of("level", 1, "requiredXp", 30, "rewards", rewards, "claimed", false))),
+                Map.entry("rechargeTiers", List.of(Map.of("tierId", 1, "requiredMinor", 1500, "rewards", rewards, "claimed", false))));
+        var statusWire = wire("response", status, state);
+        assertEquals(PayloadCase.ADVENTURE_DIARY_STATUS, statusWire.getPayloadCase());
+        assertEquals(30, statusWire.getAdventureDiaryStatus().getLevelTiers(0).getRequiredXp());
+        assertFalse(statusWire.getAdventureDiaryStatus().hasNextStartsAtMs());
+
+        var receipt = wire("response", claim, Map.of("receiptId", REQUEST_ID, "roleId", role,
+                "grantedXp", 15, "status", state));
+        assertEquals(PayloadCase.ADVENTURE_DIARY_CLAIM_RECEIPT, receipt.getPayloadCase());
+        assertFalse(receipt.getAdventureDiaryClaimReceipt().hasNotice());
+        var notice = Map.of("schemaVersion", 1, "receiptId", REQUEST_ID, "roleId", role,
+                "assetRevision", 8, "mode", "POPUP", "items", List.of(Map.of("itemId", 900002, "credited", 60)));
+        var awarded = wire("response", claim, Map.of("receiptId", REQUEST_ID, "roleId", role,
+                "grantedXp", 0, "status", state, "notice", notice));
+        assertEquals(role, awarded.getAdventureDiaryClaimReceipt().getNotice().getRoleId());
+        assertEquals(60, awarded.getAdventureDiaryClaimReceipt().getNotice().getItems(0).getCredited());
+
+        var push = wire("event", changed, Map.of("roleId", role, "status", state));
+        assertEquals(PayloadCase.ADVENTURE_DIARY_CHANGED, push.getPayloadCase());
+        assertEquals(statusWire.getAdventureDiaryStatus(), push.getAdventureDiaryChanged().getStatus());
+        var decoded = GameProtocolCodec.decode(push.toByteArray());
+        assertEquals(role, decoded.at("/body/status/roleId").asString());
+        assertFalse(decoded.has("adventureDiaryChanged"));
+        String fixture = System.getProperty("mxzg.adventure-diary.ts.claim");
+        if (fixture != null) {
+            var incoming = GameProtocolCodec.decode(Files.readAllBytes(Path.of(fixture)));
+            assertEquals(claim, incoming.path("name").asString());
+            assertEquals(2, incoming.at("/body/roundId").asLong());
+            assertEquals("TASK", incoming.at("/body/kind").asString());
+            assertEquals(85, incoming.at("/body/key").asInt());
+            assertEquals(period, incoming.at("/body/periodKey").asString());
+            assertEquals("30000000-3333-4333-8333-333333333333", incoming.at("/body/requestId").asString());
+        }
+        String output = System.getProperty("mxzg.adventure-diary.java.changed");
+        if (output != null) {
+            Files.write(Path.of(output), push.toByteArray());
+        }
+    }
+
     private static GameProtocol.Frame wire(String kind, String name, Object body) throws Exception {
         return GameProtocol.Frame.parseFrom(GameProtocolCodec.encode(frame(kind, name, body)));
     }

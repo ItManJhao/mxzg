@@ -14,6 +14,7 @@ import com.funsgamex.mxzg.chat.ChatChannel;
 import com.funsgamex.mxzg.chat.ChatService;
 import com.funsgamex.mxzg.commerce.CommerceOrders;
 import com.funsgamex.mxzg.commerce.PaymentVerifier;
+import com.funsgamex.mxzg.commerce.adventurediary.AdventureDiaryService;
 import com.funsgamex.mxzg.commerce.firstrecharge.FirstRechargeService;
 import com.funsgamex.mxzg.commerce.fund.FundService;
 import com.funsgamex.mxzg.commerce.heropass.HeroPassService;
@@ -373,7 +374,7 @@ class MySqlIT {
         assertEquals(code, assertThrows(ResponseStatusException.class, action::run).getStatusCode().value());
     }
 
-    /** 从 V3 存量结构升级至 V107，真实 MySQL 列类型、索引和约束须可查询。 */
+    /** 从 V3 存量结构升级至 V108，真实 MySQL 列类型、索引和约束须可查询。 */
     @Test @Order(1) void emptySchemaMigratesWithRealMysqlTypesAndConstraints() {
         assertEquals(500,number("SELECT gold FROM game_role WHERE login_account='it_v3_migration'"));
         assertEquals(2,number("SELECT hero_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
@@ -385,8 +386,8 @@ class MySqlIT {
         assertEquals(0,number("SELECT evolve_type FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(0,number("SELECT evolve_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(1, number("SELECT @@GLOBAL.innodb_flush_log_at_trx_commit"));
-        assertEquals("107", appliedMigrations().getLast());
-        System.out.println("[MYSQL-IT] V3 synthetic role/hero/inventory retained after V107; stage=0, evolution=0/0");
+        assertEquals("108", appliedMigrations().getLast());
+        System.out.println("[MYSQL-IT] V3 synthetic role/hero/inventory retained after V108; stage=0, evolution=0/0");
         assertEquals("bigint", jdbc.queryForObject("SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_inventory' AND COLUMN_NAME='quantity'", String.class));
         assertEquals("timestamp", jdbc.queryForObject("SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_session' AND COLUMN_NAME='expires_at'", String.class));
         assertEquals(1, number("SELECT COUNT(DISTINCT INDEX_NAME) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_role' AND INDEX_NAME='uq_role_account_server' AND NON_UNIQUE=0"));
@@ -1717,6 +1718,60 @@ class MySqlIT {
         } finally {
             clock.reset();
             jdbc.update("UPDATE game_server SET opened_at_seconds=? WHERE id=?", previousOpening, server);
+        }
+    }
+
+    /** V108 真实数据库验证手领与补信的唯一档位、迟到 PAID 的原轮续结及金额原子性。 */
+    @Test @Order(39)
+    void diaryConcurrentRewardSettlementAndLatePaid() throws Exception {
+        String server = "local-1";
+        String role = player().id();
+        var diary = app.getBean(AdventureDiaryService.class);
+        var orders = app.getBean(CommerceOrders.class);
+        var clock = app.getBean(GameClock.class);
+        long first = LocalDate.of(2033, 5, 1).atStartOfDay(clock.zone()).toEpochSecond();
+        long end = first + TimeUnit.DAYS.toSeconds(7);
+        Long previous = jdbc.queryForObject("SELECT opened_at_seconds FROM game_server WHERE id=?", Long.class, server);
+        jdbc.update("UPDATE game_server SET opened_at_seconds=? WHERE id=?", first - TimeUnit.DAYS.toSeconds(7), server);
+        jdbc.update("UPDATE game_role SET role_level=13 WHERE id=?", role);
+        clock.setEpochSeconds(first + 3_600);
+        try {
+            String version = orders.catalog(server, role, false).catalogVersion();
+            var early = orders.createOrder(server, role, "recharge_gem_2", version, UUID.randomUUID().toString(), false);
+            var late = orders.createOrder(server, role, "recharge_gem_3", version, UUID.randomUUID().toString(), false);
+            assertEquals(CommerceOrders.OrderStatus.FULFILLED,
+                    provePackPayment(orders, server, role, early, early.createdAt()).status());
+            jdbc.update("UPDATE game_commerce_diary_round SET xp=80 WHERE role_id=? AND round_id=1", role);
+            Callable<String> claim = () -> {
+                try {
+                    return diary.claim(server, role, 1, AdventureDiaryService.Kind.RECHARGE, 1, null,
+                            UUID.randomUUID().toString()).receiptId();
+                } catch (ResponseStatusException failure) {
+                    return failure.getReason();
+                }
+            };
+            var claims = overlap("diary single recharge tier claim", List.of(claim, claim));
+            assertEquals(1, claims.stream().filter("ADVENTURE_DIARY_REWARD_UNAVAILABLE"::equals).count());
+            assertEquals(1, number("SELECT COUNT(*) FROM game_commerce_diary_claim WHERE role_id=? AND mail_id IS NULL", role));
+
+            clock.setEpochSeconds(end);
+            Callable<Boolean> expire = () -> diary.status(server, role).active();
+            assertEquals(List.of(false, false), overlap("diary concurrent expiration settlement", List.of(expire, expire)));
+            assertEquals(1, number("SELECT COUNT(*) FROM game_mail WHERE role_id=? AND title_lang_id=990000161", role));
+            assertEquals(0, number("SELECT COUNT(*) FROM game_mail WHERE role_id=? AND title_lang_id=990000171", role));
+
+            Callable<CommerceOrders.OrderData> paid = () -> provePackPayment(orders, server, role, late, late.createdAt());
+            var fulfills = overlap("diary same late payment", List.of(paid, paid));
+            assertEquals(CommerceOrders.OrderStatus.FULFILLED, fulfills.getFirst().status());
+            assertEquals(fulfills.getFirst().receipt(), fulfills.getLast().receipt());
+            assertEquals(4800, number("SELECT accrued_minor FROM game_commerce_diary_round WHERE role_id=? AND round_id=1", role));
+            assertEquals(4800, number("SELECT total_recharge FROM game_role WHERE id=?", role));
+            assertEquals(1, number("SELECT COUNT(*) FROM game_mail WHERE role_id=? AND title_lang_id=990000171", role));
+            assertEquals(3, number("SELECT COUNT(*) FROM game_commerce_diary_claim WHERE role_id=? AND mail_id IS NOT NULL", role));
+            System.out.println("[MYSQL-IT] V108 diary payout=1 expiration=1 late PAID=1, recorded original round 4800");
+        } finally {
+            clock.reset();
+            jdbc.update("UPDATE game_server SET opened_at_seconds=? WHERE id=?", previous, server);
         }
     }
 

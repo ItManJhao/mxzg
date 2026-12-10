@@ -18,6 +18,7 @@ import com.funsgamex.mxzg.commerce.PaymentVerifier.PaymentOutcome;
 import com.funsgamex.mxzg.commerce.PaymentVerifier.PaymentProof;
 import com.funsgamex.mxzg.commerce.PaymentVerifier.VerifiedPayment;
 import com.funsgamex.mxzg.commerce.firstrecharge.FirstRechargeService;
+import com.funsgamex.mxzg.commerce.adventurediary.AdventureDiaryService;
 import com.funsgamex.mxzg.commerce.fund.FundService;
 import com.funsgamex.mxzg.commerce.heropass.HeroPassService;
 import com.funsgamex.mxzg.commerce.monthcard.MonthCardService;
@@ -87,6 +88,8 @@ public class CommerceOrders {
     /** 发货事务登记的类型化通知，监听端在 AFTER_COMMIT 后交付。 */
     public record OrderFulfilled(ReceiptData receipt) {}
 
+    private record Fulfillment(OrderData order, boolean diarySettlementDue) {}
+
     /** 业务拒绝沿用认证通道的错误信封。 */
     public static final class Rejected extends RuntimeException implements SocketRejection {
         private final String code;
@@ -119,6 +122,7 @@ public class CommerceOrders {
     private final CommercePacksService packs;
     private final TriggerGiftService triggerGifts;
     private final HeroPassService heroPass;
+    private final AdventureDiaryService adventureDiary;
     private final RewardFeedbackService feedback;
     private final GameClock clock;
     private final TransactionTemplate transaction;
@@ -131,7 +135,7 @@ public class CommerceOrders {
                           ApplicationEventPublisher events, FirstRechargeService firstRecharge,
                           MonthCardService monthCards, PrivilegeShopService privilegeShop, FundService funds,
                           CommercePacksService packs, TriggerGiftService triggerGifts, HeroPassService heroPass,
-                          RewardFeedbackService feedback, GameClock clock) {
+                          AdventureDiaryService adventureDiary, RewardFeedbackService feedback, GameClock clock) {
         this.catalog = catalog;
         this.repository = repository;
         this.roles = roles;
@@ -144,6 +148,7 @@ public class CommerceOrders {
         this.packs = packs;
         this.triggerGifts = triggerGifts;
         this.heroPass = heroPass;
+        this.adventureDiary = adventureDiary;
         this.feedback = feedback;
         this.clock = clock;
         transaction = new TransactionTemplate(manager);
@@ -353,11 +358,11 @@ public class CommerceOrders {
     /** 发货依次锁角色、订单、商品历史和玩法权益。到账失败整体回滚并保留 PAID。 */
     private OrderData fulfillPaidOrder(String serverId, String roleId, String orderId) {
         try {
-            return transaction.execute(status -> {
+            var fulfillment = transaction.execute(status -> {
                 var role = requireRole(serverId, roleId, true);
                 var order = requireOrder(serverId, roleId, orderId, true).data();
                 if (order.status() != OrderStatus.PAID) {
-                    return order;
+                    return new Fulfillment(order, false);
                 }
                 var history = repository.lockHistory(serverId, roleId, order.productId());
                 String firstBonusOrderId = history == null ? null : history.firstBonusOrderId();
@@ -406,12 +411,20 @@ public class CommerceOrders {
                 if (order.rechargeCredit() > 0) {
                     monthCards.recordFulfilledOrder(serverId, roleId, orderId, order.rechargeCredit());
                 }
+                boolean diarySettlementDue = false;
                 if ("CNY".equals(order.currency())) {
                     packs.recordVerifiedPayment(serverId, roleId, order.paidAt(), order.priceMinor());
+                    diarySettlementDue = adventureDiary.recordVerifiedPayment(serverId, roleId, order.paidAt(),
+                            order.priceMinor(), now);
                 }
                 events.publishEvent(new OrderFulfilled(receipt));
-                return requireOrder(serverId, roleId, orderId, false).data();
+                return new Fulfillment(requireOrder(serverId, roleId, orderId, false).data(), diarySettlementDue);
             });
+            // 发货事务释放连接后再尝试补信，满箱或重试失败也不影响订单到账。
+            if (fulfillment.diarySettlementDue()) {
+                adventureDiary.retrySettlement(serverId, roleId);
+            }
+            return fulfillment.order();
         } catch (ArithmeticException failure) {
             throw rejected("COMMERCE_ASSET_OVERFLOW", "充值到账超出可保存的资产范围");
         }

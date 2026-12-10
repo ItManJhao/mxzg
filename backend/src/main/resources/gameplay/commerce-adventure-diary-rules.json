@@ -1,0 +1,258 @@
+{
+  "version": "v108-ad9061957593b5f7",
+  "unlockLevel": 13,
+  "opensOnServerDay": 8,
+  "activeDays": 7,
+  "restDays": 14,
+  "currency": "CNY",
+  "rounds": [
+    {
+      "roundId": 1,
+      "days": [
+        [{"id":1,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":2,"kind":"ACCEPT_TAVERN_TASK_STAR_HIGH","target":4,"goal":1,"xp":10,"titleKey":53220},{"id":3,"kind":"CLAN_DONATE","target":0,"goal":1,"xp":10,"titleKey":53202},{"id":4,"kind":"COMBINE_EQUIP","target":0,"goal":3,"xp":10,"titleKey":53227},{"id":5,"kind":"ARENA_CHALLENGE","target":0,"goal":5,"xp":10,"titleKey":53208},{"id":6,"kind":"QUICK_BATTLE","target":0,"goal":4,"xp":10,"titleKey":53237},{"id":7,"kind":"SUMMON","target":3,"goal":1,"xp":15,"titleKey":53206}],
+        [{"id":8,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":9,"kind":"FRIEND_GIFT","target":0,"goal":5,"xp":10,"titleKey":53242},{"id":10,"kind":"TOWER_CHALLENGE","target":0,"goal":3,"xp":10,"titleKey":53243},{"id":11,"kind":"CHALLENGE_CLAN_DUNGEON","target":0,"goal":3,"xp":10,"titleKey":53203},{"id":12,"kind":"PASS_ADVEN","target":0,"goal":3,"xp":10,"titleKey":53234},{"id":13,"kind":"COMBINE_EQUIP","target":0,"goal":1,"xp":10,"titleKey":53227},{"id":14,"kind":"SUMMON","target":3,"goal":3,"xp":15,"titleKey":53206}],
+        [{"id":15,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":16,"kind":"DAILY_DUNGEON_CHALLENGE","target":0,"goal":8,"xp":10,"titleKey":53244},{"id":17,"kind":"CLAN_DONATE","target":0,"goal":1,"xp":10,"titleKey":53202},{"id":18,"kind":"COMBINE_EQUIP","target":0,"goal":3,"xp":10,"titleKey":53227},{"id":19,"kind":"WISH","target":1,"goal":10,"xp":10,"titleKey":53230},{"id":20,"kind":"GODDESS_LEVEL_UP","target":0,"goal":5,"xp":10,"titleKey":53223},{"id":21,"kind":"GET_HERO","target":5,"goal":1,"xp":15,"titleKey":53213}],
+        [{"id":22,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":23,"kind":"ACCEPT_TAVERN_TASK_STAR_HIGH","target":4,"goal":1,"xp":10,"titleKey":53220},{"id":24,"kind":"CHALLENGE_CLAN_DUNGEON","target":0,"goal":3,"xp":10,"titleKey":53203},{"id":25,"kind":"PASS_ADVEN","target":0,"goal":3,"xp":10,"titleKey":53234},{"id":26,"kind":"COMBINE_EQUIP","target":0,"goal":3,"xp":10,"titleKey":53227},{"id":27,"kind":"ARENA_CHALLENGE","target":0,"goal":5,"xp":10,"titleKey":53208},{"id":28,"kind":"QUICK_BATTLE","target":0,"goal":5,"xp":15,"titleKey":53237}],
+        [{"id":29,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":30,"kind":"TOWER_CHALLENGE","target":0,"goal":3,"xp":10,"titleKey":53243},{"id":31,"kind":"FRIEND_GIFT","target":0,"goal":5,"xp":10,"titleKey":53242},{"id":32,"kind":"CLAN_DONATE","target":0,"goal":1,"xp":10,"titleKey":53202},{"id":33,"kind":"QUICK_BATTLE","target":0,"goal":4,"xp":10,"titleKey":53237},{"id":34,"kind":"COMBINE_EQUIP","target":0,"goal":1,"xp":10,"titleKey":53227},{"id":35,"kind":"SUMMON","target":3,"goal":3,"xp":15,"titleKey":53206}],
+        [{"id":36,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":37,"kind":"DAILY_DUNGEON_CHALLENGE","target":0,"goal":8,"xp":10,"titleKey":53244},{"id":38,"kind":"WISH","target":1,"goal":10,"xp":10,"titleKey":53230},{"id":39,"kind":"CHALLENGE_CLAN_DUNGEON","target":0,"goal":3,"xp":10,"titleKey":53203},{"id":40,"kind":"PASS_ADVEN","target":0,"goal":3,"xp":10,"titleKey":53234},{"id":41,"kind":"COMBINE_EQUIP","target":0,"goal":3,"xp":10,"titleKey":53227},{"id":42,"kind":"GET_HERO","target":5,"goal":1,"xp":15,"titleKey":53213}],
+        [{"id":43,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":44,"kind":"ARENA_CHALLENGE","target":0,"goal":5,"xp":10,"titleKey":53208},{"id":45,"kind":"ACCEPT_TAVERN_TASK_STAR_HIGH","target":4,"goal":1,"xp":10,"titleKey":53220},{"id":46,"kind":"CLAN_DONATE","target":0,"goal":1,"xp":10,"titleKey":53202},{"id":47,"kind":"COMBINE_EQUIP","target":0,"goal":3,"xp":10,"titleKey":53227},{"id":48,"kind":"GODDESS_LEVEL_UP","target":0,"goal":5,"xp":10,"titleKey":53223},{"id":49,"kind":"QUICK_BATTLE","target":0,"goal":5,"xp":15,"titleKey":53237}]
+      ],
+      "levelTiers": [
+        {"id":1,"threshold":30,"rewards":[{"itemId":900202,"quantity":1},{"itemId":900701,"quantity":5}]},
+        {"id":2,"threshold":80,"rewards":[{"itemId":900202,"quantity":2},{"itemId":900701,"quantity":5}]},
+        {"id":3,"threshold":140,"rewards":[{"itemId":905108,"quantity":1},{"itemId":900701,"quantity":5}]},
+        {"id":4,"threshold":205,"rewards":[{"itemId":905109,"quantity":1},{"itemId":900701,"quantity":5}]},
+        {"id":5,"threshold":275,"rewards":[{"itemId":900702,"quantity":1},{"itemId":900701,"quantity":5}]},
+        {"id":6,"threshold":350,"rewards":[{"itemId":900002,"quantity":2000},{"itemId":900701,"quantity":5}]},
+        {"id":7,"threshold":430,"rewards":[{"itemId":900601,"quantity":1},{"itemId":900701,"quantity":5}]},
+        {"id":8,"threshold":515,"rewards":[{"itemId":20005000,"quantity":50},{"itemId":900701,"quantity":5}]}
+      ],
+      "rechargeTiers": [
+        {"id":1,"threshold":1500,"rewards":[{"itemId":900702,"quantity":1},{"itemId":900002,"quantity":588}]},
+        {"id":2,"threshold":3000,"rewards":[{"itemId":900002,"quantity":888},{"itemId":900202,"quantity":3}]},
+        {"id":3,"threshold":7800,"rewards":[{"itemId":900002,"quantity":1000},{"itemId":900702,"quantity":1}]},
+        {"id":4,"threshold":15000,"rewards":[{"itemId":900002,"quantity":2000},{"itemId":900601,"quantity":1}]},
+        {"id":5,"threshold":30000,"rewards":[{"itemId":900002,"quantity":3000},{"itemId":901401,"quantity":5000}]},
+        {"id":6,"threshold":45000,"rewards":[{"itemId":900002,"quantity":5000},{"itemId":905112,"quantity":1}]},
+        {"id":7,"threshold":100000,"rewards":[{"itemId":900002,"quantity":10000},{"itemId":905302,"quantity":1}]}
+      ]
+    },
+    {
+      "roundId": 2,
+      "days": [
+        [{"id":50,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":51,"kind":"ACCEPT_TAVERN_TASK_STAR_HIGH","target":4,"goal":1,"xp":10,"titleKey":53220},{"id":52,"kind":"CLAN_DONATE","target":0,"goal":1,"xp":10,"titleKey":53202},{"id":53,"kind":"COMBINE_EQUIP","target":0,"goal":3,"xp":10,"titleKey":53227},{"id":54,"kind":"ARENA_CHALLENGE","target":0,"goal":5,"xp":10,"titleKey":53208},{"id":55,"kind":"QUICK_BATTLE","target":0,"goal":4,"xp":10,"titleKey":53237},{"id":56,"kind":"SUMMON","target":3,"goal":1,"xp":15,"titleKey":53206}],
+        [{"id":57,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":58,"kind":"FRIEND_GIFT","target":0,"goal":5,"xp":10,"titleKey":53242},{"id":59,"kind":"TOWER_CHALLENGE","target":0,"goal":3,"xp":10,"titleKey":53243},{"id":60,"kind":"CHALLENGE_CLAN_DUNGEON","target":0,"goal":3,"xp":10,"titleKey":53203},{"id":61,"kind":"PASS_ADVEN","target":0,"goal":3,"xp":10,"titleKey":53234},{"id":62,"kind":"COMBINE_EQUIP","target":0,"goal":1,"xp":10,"titleKey":53227},{"id":63,"kind":"SUMMON","target":3,"goal":3,"xp":15,"titleKey":53206}],
+        [{"id":64,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":65,"kind":"DAILY_DUNGEON_CHALLENGE","target":0,"goal":8,"xp":10,"titleKey":53244},{"id":66,"kind":"CLAN_DONATE","target":0,"goal":1,"xp":10,"titleKey":53202},{"id":67,"kind":"COMBINE_EQUIP","target":0,"goal":3,"xp":10,"titleKey":53227},{"id":68,"kind":"WISH","target":1,"goal":10,"xp":10,"titleKey":53230},{"id":69,"kind":"GODDESS_LEVEL_UP","target":0,"goal":5,"xp":10,"titleKey":53223},{"id":70,"kind":"GET_HERO","target":5,"goal":1,"xp":15,"titleKey":53213}],
+        [{"id":71,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":72,"kind":"ACCEPT_TAVERN_TASK_STAR_HIGH","target":4,"goal":1,"xp":10,"titleKey":53220},{"id":73,"kind":"CHALLENGE_CLAN_DUNGEON","target":0,"goal":3,"xp":10,"titleKey":53203},{"id":74,"kind":"PASS_ADVEN","target":0,"goal":3,"xp":10,"titleKey":53234},{"id":75,"kind":"COMBINE_EQUIP","target":0,"goal":3,"xp":10,"titleKey":53227},{"id":76,"kind":"ARENA_CHALLENGE","target":0,"goal":5,"xp":10,"titleKey":53208},{"id":77,"kind":"QUICK_BATTLE","target":0,"goal":5,"xp":15,"titleKey":53237}],
+        [{"id":78,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":79,"kind":"TOWER_CHALLENGE","target":0,"goal":3,"xp":10,"titleKey":53243},{"id":80,"kind":"FRIEND_GIFT","target":0,"goal":5,"xp":10,"titleKey":53242},{"id":81,"kind":"CLAN_DONATE","target":0,"goal":1,"xp":10,"titleKey":53202},{"id":82,"kind":"QUICK_BATTLE","target":0,"goal":4,"xp":10,"titleKey":53237},{"id":83,"kind":"COMBINE_EQUIP","target":0,"goal":1,"xp":10,"titleKey":53227},{"id":84,"kind":"SUMMON","target":3,"goal":3,"xp":15,"titleKey":53206}],
+        [{"id":85,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":86,"kind":"DAILY_DUNGEON_CHALLENGE","target":0,"goal":8,"xp":10,"titleKey":53244},{"id":87,"kind":"WISH","target":1,"goal":10,"xp":10,"titleKey":53230},{"id":88,"kind":"CHALLENGE_CLAN_DUNGEON","target":0,"goal":3,"xp":10,"titleKey":53203},{"id":89,"kind":"PASS_ADVEN","target":0,"goal":3,"xp":10,"titleKey":53234},{"id":90,"kind":"COMBINE_EQUIP","target":0,"goal":3,"xp":10,"titleKey":53227},{"id":91,"kind":"GET_HERO","target":5,"goal":1,"xp":15,"titleKey":53213}],
+        [{"id":92,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":93,"kind":"ARENA_CHALLENGE","target":0,"goal":5,"xp":10,"titleKey":53208},{"id":94,"kind":"ACCEPT_TAVERN_TASK_STAR_HIGH","target":4,"goal":1,"xp":10,"titleKey":53220},{"id":95,"kind":"CLAN_DONATE","target":0,"goal":1,"xp":10,"titleKey":53202},{"id":96,"kind":"COMBINE_EQUIP","target":0,"goal":3,"xp":10,"titleKey":53227},{"id":97,"kind":"GODDESS_LEVEL_UP","target":0,"goal":5,"xp":10,"titleKey":53223},{"id":98,"kind":"QUICK_BATTLE","target":0,"goal":5,"xp":15,"titleKey":53237}]
+      ],
+      "levelTiers": [
+        {"id":1,"threshold":30,"rewards":[{"itemId":900202,"quantity":1},{"itemId":900701,"quantity":5}]},
+        {"id":2,"threshold":80,"rewards":[{"itemId":900202,"quantity":2},{"itemId":900701,"quantity":5}]},
+        {"id":3,"threshold":140,"rewards":[{"itemId":905108,"quantity":1},{"itemId":900701,"quantity":5}]},
+        {"id":4,"threshold":205,"rewards":[{"itemId":905109,"quantity":1},{"itemId":900701,"quantity":5}]},
+        {"id":5,"threshold":275,"rewards":[{"itemId":900702,"quantity":1},{"itemId":900701,"quantity":5}]},
+        {"id":6,"threshold":350,"rewards":[{"itemId":900002,"quantity":2000},{"itemId":900701,"quantity":5}]},
+        {"id":7,"threshold":430,"rewards":[{"itemId":900601,"quantity":1},{"itemId":900701,"quantity":5}]},
+        {"id":8,"threshold":515,"rewards":[{"itemId":20005000,"quantity":50},{"itemId":900701,"quantity":5}]}
+      ],
+      "rechargeTiers": [
+        {"id":1,"threshold":1500,"rewards":[{"itemId":900702,"quantity":1},{"itemId":900002,"quantity":588}]},
+        {"id":2,"threshold":3000,"rewards":[{"itemId":900002,"quantity":888},{"itemId":900202,"quantity":3}]},
+        {"id":3,"threshold":7800,"rewards":[{"itemId":900002,"quantity":1000},{"itemId":900702,"quantity":1}]},
+        {"id":4,"threshold":15000,"rewards":[{"itemId":900002,"quantity":2000},{"itemId":900601,"quantity":1}]},
+        {"id":5,"threshold":30000,"rewards":[{"itemId":900002,"quantity":3000},{"itemId":901401,"quantity":5000}]},
+        {"id":6,"threshold":45000,"rewards":[{"itemId":900002,"quantity":5000},{"itemId":905112,"quantity":1}]},
+        {"id":7,"threshold":100000,"rewards":[{"itemId":900002,"quantity":10000},{"itemId":905302,"quantity":1}]}
+      ]
+    },
+    {
+      "roundId": 3,
+      "days": [
+        [{"id":99,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":100,"kind":"ACCEPT_TAVERN_TASK_STAR_HIGH","target":4,"goal":1,"xp":10,"titleKey":53220},{"id":101,"kind":"CLAN_DONATE","target":0,"goal":1,"xp":10,"titleKey":53202},{"id":102,"kind":"COMBINE_EQUIP","target":0,"goal":3,"xp":10,"titleKey":53227},{"id":103,"kind":"ARENA_CHALLENGE","target":0,"goal":5,"xp":10,"titleKey":53208},{"id":104,"kind":"QUICK_BATTLE","target":0,"goal":4,"xp":10,"titleKey":53237},{"id":105,"kind":"SUMMON","target":3,"goal":1,"xp":15,"titleKey":53206}],
+        [{"id":106,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":107,"kind":"FRIEND_GIFT","target":0,"goal":5,"xp":10,"titleKey":53242},{"id":108,"kind":"TOWER_CHALLENGE","target":0,"goal":3,"xp":10,"titleKey":53243},{"id":109,"kind":"CHALLENGE_CLAN_DUNGEON","target":0,"goal":3,"xp":10,"titleKey":53203},{"id":110,"kind":"PASS_ADVEN","target":0,"goal":3,"xp":10,"titleKey":53234},{"id":111,"kind":"COMBINE_EQUIP","target":0,"goal":1,"xp":10,"titleKey":53227},{"id":112,"kind":"SUMMON","target":3,"goal":3,"xp":15,"titleKey":53206}],
+        [{"id":113,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":114,"kind":"DAILY_DUNGEON_CHALLENGE","target":0,"goal":8,"xp":10,"titleKey":53244},{"id":115,"kind":"CLAN_DONATE","target":0,"goal":1,"xp":10,"titleKey":53202},{"id":116,"kind":"COMBINE_EQUIP","target":0,"goal":3,"xp":10,"titleKey":53227},{"id":117,"kind":"WISH","target":1,"goal":10,"xp":10,"titleKey":53230},{"id":118,"kind":"GODDESS_LEVEL_UP","target":0,"goal":5,"xp":10,"titleKey":53223},{"id":119,"kind":"GET_HERO","target":5,"goal":1,"xp":15,"titleKey":53213}],
+        [{"id":120,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":121,"kind":"ACCEPT_TAVERN_TASK_STAR_HIGH","target":4,"goal":1,"xp":10,"titleKey":53220},{"id":122,"kind":"CHALLENGE_CLAN_DUNGEON","target":0,"goal":3,"xp":10,"titleKey":53203},{"id":123,"kind":"PASS_ADVEN","target":0,"goal":3,"xp":10,"titleKey":53234},{"id":124,"kind":"COMBINE_EQUIP","target":0,"goal":3,"xp":10,"titleKey":53227},{"id":125,"kind":"ARENA_CHALLENGE","target":0,"goal":5,"xp":10,"titleKey":53208},{"id":126,"kind":"QUICK_BATTLE","target":0,"goal":5,"xp":15,"titleKey":53237}],
+        [{"id":127,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":128,"kind":"TOWER_CHALLENGE","target":0,"goal":3,"xp":10,"titleKey":53243},{"id":129,"kind":"FRIEND_GIFT","target":0,"goal":5,"xp":10,"titleKey":53242},{"id":130,"kind":"CLAN_DONATE","target":0,"goal":1,"xp":10,"titleKey":53202},{"id":131,"kind":"QUICK_BATTLE","target":0,"goal":4,"xp":10,"titleKey":53237},{"id":132,"kind":"COMBINE_EQUIP","target":0,"goal":1,"xp":10,"titleKey":53227},{"id":133,"kind":"SUMMON","target":3,"goal":3,"xp":15,"titleKey":53206}],
+        [{"id":134,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":135,"kind":"DAILY_DUNGEON_CHALLENGE","target":0,"goal":8,"xp":10,"titleKey":53244},{"id":136,"kind":"WISH","target":1,"goal":10,"xp":10,"titleKey":53230},{"id":137,"kind":"CHALLENGE_CLAN_DUNGEON","target":0,"goal":3,"xp":10,"titleKey":53203},{"id":138,"kind":"PASS_ADVEN","target":0,"goal":3,"xp":10,"titleKey":53234},{"id":139,"kind":"COMBINE_EQUIP","target":0,"goal":3,"xp":10,"titleKey":53227},{"id":140,"kind":"GET_HERO","target":5,"goal":1,"xp":15,"titleKey":53213}],
+        [{"id":141,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":142,"kind":"ARENA_CHALLENGE","target":0,"goal":5,"xp":10,"titleKey":53208},{"id":143,"kind":"ACCEPT_TAVERN_TASK_STAR_HIGH","target":4,"goal":1,"xp":10,"titleKey":53220},{"id":144,"kind":"CLAN_DONATE","target":0,"goal":1,"xp":10,"titleKey":53202},{"id":145,"kind":"COMBINE_EQUIP","target":0,"goal":3,"xp":10,"titleKey":53227},{"id":146,"kind":"GODDESS_LEVEL_UP","target":0,"goal":5,"xp":10,"titleKey":53223},{"id":147,"kind":"QUICK_BATTLE","target":0,"goal":5,"xp":15,"titleKey":53237}]
+      ],
+      "levelTiers": [
+        {"id":1,"threshold":30,"rewards":[{"itemId":900202,"quantity":1},{"itemId":900701,"quantity":5}]},
+        {"id":2,"threshold":80,"rewards":[{"itemId":900202,"quantity":2},{"itemId":900701,"quantity":5}]},
+        {"id":3,"threshold":140,"rewards":[{"itemId":905108,"quantity":1},{"itemId":900701,"quantity":5}]},
+        {"id":4,"threshold":205,"rewards":[{"itemId":905109,"quantity":1},{"itemId":900701,"quantity":5}]},
+        {"id":5,"threshold":275,"rewards":[{"itemId":900702,"quantity":1},{"itemId":900701,"quantity":5}]},
+        {"id":6,"threshold":350,"rewards":[{"itemId":900002,"quantity":2000},{"itemId":900701,"quantity":5}]},
+        {"id":7,"threshold":430,"rewards":[{"itemId":900601,"quantity":1},{"itemId":900701,"quantity":5}]},
+        {"id":8,"threshold":515,"rewards":[{"itemId":20005000,"quantity":50},{"itemId":900701,"quantity":5}]}
+      ],
+      "rechargeTiers": [
+        {"id":1,"threshold":1500,"rewards":[{"itemId":900702,"quantity":1},{"itemId":900002,"quantity":588}]},
+        {"id":2,"threshold":3000,"rewards":[{"itemId":900002,"quantity":888},{"itemId":900202,"quantity":3}]},
+        {"id":3,"threshold":7800,"rewards":[{"itemId":900002,"quantity":1000},{"itemId":900702,"quantity":1}]},
+        {"id":4,"threshold":15000,"rewards":[{"itemId":900002,"quantity":2000},{"itemId":900601,"quantity":1}]},
+        {"id":5,"threshold":30000,"rewards":[{"itemId":900002,"quantity":3000},{"itemId":901401,"quantity":5000}]},
+        {"id":6,"threshold":45000,"rewards":[{"itemId":900002,"quantity":5000},{"itemId":905112,"quantity":1}]},
+        {"id":7,"threshold":100000,"rewards":[{"itemId":900002,"quantity":10000},{"itemId":905302,"quantity":1}]}
+      ]
+    },
+    {
+      "roundId": 4,
+      "days": [
+        [{"id":148,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":149,"kind":"ACCEPT_TAVERN_TASK_STAR_HIGH","target":4,"goal":1,"xp":10,"titleKey":53220},{"id":150,"kind":"CLAN_DONATE","target":0,"goal":1,"xp":10,"titleKey":53202},{"id":151,"kind":"COMBINE_EQUIP","target":0,"goal":3,"xp":10,"titleKey":53227},{"id":152,"kind":"ARENA_CHALLENGE","target":0,"goal":5,"xp":10,"titleKey":53208},{"id":153,"kind":"QUICK_BATTLE","target":0,"goal":4,"xp":10,"titleKey":53237},{"id":154,"kind":"SUMMON","target":3,"goal":1,"xp":15,"titleKey":53206}],
+        [{"id":155,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":156,"kind":"FRIEND_GIFT","target":0,"goal":5,"xp":10,"titleKey":53242},{"id":157,"kind":"TOWER_CHALLENGE","target":0,"goal":3,"xp":10,"titleKey":53243},{"id":158,"kind":"CHALLENGE_CLAN_DUNGEON","target":0,"goal":3,"xp":10,"titleKey":53203},{"id":159,"kind":"PASS_ADVEN","target":0,"goal":3,"xp":10,"titleKey":53234},{"id":160,"kind":"COMBINE_EQUIP","target":0,"goal":1,"xp":10,"titleKey":53227},{"id":161,"kind":"SUMMON","target":3,"goal":3,"xp":15,"titleKey":53206}],
+        [{"id":162,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":163,"kind":"DAILY_DUNGEON_CHALLENGE","target":0,"goal":8,"xp":10,"titleKey":53244},{"id":164,"kind":"CLAN_DONATE","target":0,"goal":1,"xp":10,"titleKey":53202},{"id":165,"kind":"COMBINE_EQUIP","target":0,"goal":3,"xp":10,"titleKey":53227},{"id":166,"kind":"WISH","target":1,"goal":10,"xp":10,"titleKey":53230},{"id":167,"kind":"GODDESS_LEVEL_UP","target":0,"goal":5,"xp":10,"titleKey":53223},{"id":168,"kind":"GET_HERO","target":5,"goal":1,"xp":15,"titleKey":53213}],
+        [{"id":169,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":170,"kind":"ACCEPT_TAVERN_TASK_STAR_HIGH","target":4,"goal":1,"xp":10,"titleKey":53220},{"id":171,"kind":"CHALLENGE_CLAN_DUNGEON","target":0,"goal":3,"xp":10,"titleKey":53203},{"id":172,"kind":"PASS_ADVEN","target":0,"goal":3,"xp":10,"titleKey":53234},{"id":173,"kind":"COMBINE_EQUIP","target":0,"goal":3,"xp":10,"titleKey":53227},{"id":174,"kind":"ARENA_CHALLENGE","target":0,"goal":5,"xp":10,"titleKey":53208},{"id":175,"kind":"QUICK_BATTLE","target":0,"goal":5,"xp":15,"titleKey":53237}],
+        [{"id":176,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":177,"kind":"TOWER_CHALLENGE","target":0,"goal":3,"xp":10,"titleKey":53243},{"id":178,"kind":"FRIEND_GIFT","target":0,"goal":5,"xp":10,"titleKey":53242},{"id":179,"kind":"CLAN_DONATE","target":0,"goal":1,"xp":10,"titleKey":53202},{"id":180,"kind":"QUICK_BATTLE","target":0,"goal":4,"xp":10,"titleKey":53237},{"id":181,"kind":"COMBINE_EQUIP","target":0,"goal":1,"xp":10,"titleKey":53227},{"id":182,"kind":"SUMMON","target":3,"goal":3,"xp":15,"titleKey":53206}],
+        [{"id":183,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":184,"kind":"DAILY_DUNGEON_CHALLENGE","target":0,"goal":8,"xp":10,"titleKey":53244},{"id":185,"kind":"WISH","target":1,"goal":10,"xp":10,"titleKey":53230},{"id":186,"kind":"CHALLENGE_CLAN_DUNGEON","target":0,"goal":3,"xp":10,"titleKey":53203},{"id":187,"kind":"PASS_ADVEN","target":0,"goal":3,"xp":10,"titleKey":53234},{"id":188,"kind":"COMBINE_EQUIP","target":0,"goal":3,"xp":10,"titleKey":53227},{"id":189,"kind":"GET_HERO","target":5,"goal":1,"xp":15,"titleKey":53213}],
+        [{"id":190,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":191,"kind":"ARENA_CHALLENGE","target":0,"goal":5,"xp":10,"titleKey":53208},{"id":192,"kind":"ACCEPT_TAVERN_TASK_STAR_HIGH","target":4,"goal":1,"xp":10,"titleKey":53220},{"id":193,"kind":"CLAN_DONATE","target":0,"goal":1,"xp":10,"titleKey":53202},{"id":194,"kind":"COMBINE_EQUIP","target":0,"goal":3,"xp":10,"titleKey":53227},{"id":195,"kind":"GODDESS_LEVEL_UP","target":0,"goal":5,"xp":10,"titleKey":53223},{"id":196,"kind":"QUICK_BATTLE","target":0,"goal":5,"xp":15,"titleKey":53237}]
+      ],
+      "levelTiers": [
+        {"id":1,"threshold":30,"rewards":[{"itemId":900202,"quantity":1},{"itemId":900701,"quantity":5}]},
+        {"id":2,"threshold":80,"rewards":[{"itemId":900202,"quantity":2},{"itemId":900701,"quantity":5}]},
+        {"id":3,"threshold":140,"rewards":[{"itemId":905108,"quantity":1},{"itemId":900701,"quantity":5}]},
+        {"id":4,"threshold":205,"rewards":[{"itemId":905109,"quantity":1},{"itemId":900701,"quantity":5}]},
+        {"id":5,"threshold":275,"rewards":[{"itemId":900702,"quantity":1},{"itemId":900701,"quantity":5}]},
+        {"id":6,"threshold":350,"rewards":[{"itemId":900002,"quantity":2000},{"itemId":900701,"quantity":5}]},
+        {"id":7,"threshold":430,"rewards":[{"itemId":900601,"quantity":1},{"itemId":900701,"quantity":5}]},
+        {"id":8,"threshold":515,"rewards":[{"itemId":20005000,"quantity":50},{"itemId":900701,"quantity":5}]}
+      ],
+      "rechargeTiers": [
+        {"id":1,"threshold":1500,"rewards":[{"itemId":900702,"quantity":1},{"itemId":900002,"quantity":588}]},
+        {"id":2,"threshold":3000,"rewards":[{"itemId":900002,"quantity":888},{"itemId":900202,"quantity":3}]},
+        {"id":3,"threshold":7800,"rewards":[{"itemId":900002,"quantity":1000},{"itemId":900702,"quantity":1}]},
+        {"id":4,"threshold":15000,"rewards":[{"itemId":900002,"quantity":2000},{"itemId":900601,"quantity":1}]},
+        {"id":5,"threshold":30000,"rewards":[{"itemId":900002,"quantity":3000},{"itemId":901401,"quantity":5000}]},
+        {"id":6,"threshold":45000,"rewards":[{"itemId":900002,"quantity":5000},{"itemId":905112,"quantity":1}]},
+        {"id":7,"threshold":100000,"rewards":[{"itemId":900002,"quantity":10000},{"itemId":905302,"quantity":1}]}
+      ]
+    },
+    {
+      "roundId": 5,
+      "days": [
+        [{"id":197,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":198,"kind":"ACCEPT_TAVERN_TASK_STAR_HIGH","target":4,"goal":1,"xp":10,"titleKey":53220},{"id":199,"kind":"CLAN_DONATE","target":0,"goal":1,"xp":10,"titleKey":53202},{"id":200,"kind":"COMBINE_EQUIP","target":0,"goal":3,"xp":10,"titleKey":53227},{"id":201,"kind":"ARENA_CHALLENGE","target":0,"goal":5,"xp":10,"titleKey":53208},{"id":202,"kind":"QUICK_BATTLE","target":0,"goal":4,"xp":10,"titleKey":53237},{"id":203,"kind":"SUMMON","target":3,"goal":1,"xp":15,"titleKey":53206}],
+        [{"id":204,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":205,"kind":"FRIEND_GIFT","target":0,"goal":5,"xp":10,"titleKey":53242},{"id":206,"kind":"TOWER_CHALLENGE","target":0,"goal":3,"xp":10,"titleKey":53243},{"id":207,"kind":"CHALLENGE_CLAN_DUNGEON","target":0,"goal":3,"xp":10,"titleKey":53203},{"id":208,"kind":"PASS_ADVEN","target":0,"goal":3,"xp":10,"titleKey":53234},{"id":209,"kind":"COMBINE_EQUIP","target":0,"goal":1,"xp":10,"titleKey":53227},{"id":210,"kind":"SUMMON","target":3,"goal":3,"xp":15,"titleKey":53206}],
+        [{"id":211,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":212,"kind":"DAILY_DUNGEON_CHALLENGE","target":0,"goal":8,"xp":10,"titleKey":53244},{"id":213,"kind":"CLAN_DONATE","target":0,"goal":1,"xp":10,"titleKey":53202},{"id":214,"kind":"COMBINE_EQUIP","target":0,"goal":3,"xp":10,"titleKey":53227},{"id":215,"kind":"WISH","target":1,"goal":10,"xp":10,"titleKey":53230},{"id":216,"kind":"GODDESS_LEVEL_UP","target":0,"goal":5,"xp":10,"titleKey":53223},{"id":217,"kind":"GET_HERO","target":5,"goal":1,"xp":15,"titleKey":53213}],
+        [{"id":218,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":219,"kind":"ACCEPT_TAVERN_TASK_STAR_HIGH","target":4,"goal":1,"xp":10,"titleKey":53220},{"id":220,"kind":"CHALLENGE_CLAN_DUNGEON","target":0,"goal":3,"xp":10,"titleKey":53203},{"id":221,"kind":"PASS_ADVEN","target":0,"goal":3,"xp":10,"titleKey":53234},{"id":222,"kind":"COMBINE_EQUIP","target":0,"goal":3,"xp":10,"titleKey":53227},{"id":223,"kind":"ARENA_CHALLENGE","target":0,"goal":5,"xp":10,"titleKey":53208},{"id":224,"kind":"QUICK_BATTLE","target":0,"goal":5,"xp":15,"titleKey":53237}],
+        [{"id":225,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":226,"kind":"TOWER_CHALLENGE","target":0,"goal":3,"xp":10,"titleKey":53243},{"id":227,"kind":"FRIEND_GIFT","target":0,"goal":5,"xp":10,"titleKey":53242},{"id":228,"kind":"CLAN_DONATE","target":0,"goal":1,"xp":10,"titleKey":53202},{"id":229,"kind":"QUICK_BATTLE","target":0,"goal":4,"xp":10,"titleKey":53237},{"id":230,"kind":"COMBINE_EQUIP","target":0,"goal":1,"xp":10,"titleKey":53227},{"id":231,"kind":"SUMMON","target":3,"goal":3,"xp":15,"titleKey":53206}],
+        [{"id":232,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":233,"kind":"DAILY_DUNGEON_CHALLENGE","target":0,"goal":8,"xp":10,"titleKey":53244},{"id":234,"kind":"WISH","target":1,"goal":10,"xp":10,"titleKey":53230},{"id":235,"kind":"CHALLENGE_CLAN_DUNGEON","target":0,"goal":3,"xp":10,"titleKey":53203},{"id":236,"kind":"PASS_ADVEN","target":0,"goal":3,"xp":10,"titleKey":53234},{"id":237,"kind":"COMBINE_EQUIP","target":0,"goal":3,"xp":10,"titleKey":53227},{"id":238,"kind":"GET_HERO","target":5,"goal":1,"xp":15,"titleKey":53213}],
+        [{"id":239,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":240,"kind":"ARENA_CHALLENGE","target":0,"goal":5,"xp":10,"titleKey":53208},{"id":241,"kind":"ACCEPT_TAVERN_TASK_STAR_HIGH","target":4,"goal":1,"xp":10,"titleKey":53220},{"id":242,"kind":"CLAN_DONATE","target":0,"goal":1,"xp":10,"titleKey":53202},{"id":243,"kind":"COMBINE_EQUIP","target":0,"goal":3,"xp":10,"titleKey":53227},{"id":244,"kind":"GODDESS_LEVEL_UP","target":0,"goal":5,"xp":10,"titleKey":53223},{"id":245,"kind":"QUICK_BATTLE","target":0,"goal":5,"xp":15,"titleKey":53237}]
+      ],
+      "levelTiers": [
+        {"id":1,"threshold":30,"rewards":[{"itemId":900202,"quantity":1},{"itemId":900701,"quantity":5}]},
+        {"id":2,"threshold":80,"rewards":[{"itemId":900202,"quantity":2},{"itemId":900701,"quantity":5}]},
+        {"id":3,"threshold":140,"rewards":[{"itemId":905108,"quantity":1},{"itemId":900701,"quantity":5}]},
+        {"id":4,"threshold":205,"rewards":[{"itemId":905109,"quantity":1},{"itemId":900701,"quantity":5}]},
+        {"id":5,"threshold":275,"rewards":[{"itemId":900702,"quantity":1},{"itemId":900701,"quantity":5}]},
+        {"id":6,"threshold":350,"rewards":[{"itemId":900002,"quantity":2000},{"itemId":900701,"quantity":5}]},
+        {"id":7,"threshold":430,"rewards":[{"itemId":900601,"quantity":1},{"itemId":900701,"quantity":5}]},
+        {"id":8,"threshold":515,"rewards":[{"itemId":20005000,"quantity":50},{"itemId":900701,"quantity":5}]}
+      ],
+      "rechargeTiers": [
+        {"id":1,"threshold":1500,"rewards":[{"itemId":900702,"quantity":1},{"itemId":900002,"quantity":588}]},
+        {"id":2,"threshold":3000,"rewards":[{"itemId":900002,"quantity":888},{"itemId":900202,"quantity":3}]},
+        {"id":3,"threshold":7800,"rewards":[{"itemId":900002,"quantity":1000},{"itemId":900702,"quantity":1}]},
+        {"id":4,"threshold":15000,"rewards":[{"itemId":900002,"quantity":2000},{"itemId":900601,"quantity":1}]},
+        {"id":5,"threshold":30000,"rewards":[{"itemId":900002,"quantity":3000},{"itemId":901401,"quantity":5000}]},
+        {"id":6,"threshold":45000,"rewards":[{"itemId":900002,"quantity":5000},{"itemId":905112,"quantity":1}]},
+        {"id":7,"threshold":100000,"rewards":[{"itemId":900002,"quantity":10000},{"itemId":905302,"quantity":1}]}
+      ]
+    },
+    {
+      "roundId": 6,
+      "days": [
+        [{"id":246,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":247,"kind":"ACCEPT_TAVERN_TASK_STAR_HIGH","target":4,"goal":1,"xp":10,"titleKey":53220},{"id":248,"kind":"CLAN_DONATE","target":0,"goal":1,"xp":10,"titleKey":53202},{"id":249,"kind":"COMBINE_EQUIP","target":0,"goal":3,"xp":10,"titleKey":53227},{"id":250,"kind":"ARENA_CHALLENGE","target":0,"goal":5,"xp":10,"titleKey":53208},{"id":251,"kind":"QUICK_BATTLE","target":0,"goal":4,"xp":10,"titleKey":53237},{"id":252,"kind":"SUMMON","target":3,"goal":1,"xp":15,"titleKey":53206}],
+        [{"id":253,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":254,"kind":"FRIEND_GIFT","target":0,"goal":5,"xp":10,"titleKey":53242},{"id":255,"kind":"TOWER_CHALLENGE","target":0,"goal":3,"xp":10,"titleKey":53243},{"id":256,"kind":"CHALLENGE_CLAN_DUNGEON","target":0,"goal":3,"xp":10,"titleKey":53203},{"id":257,"kind":"PASS_ADVEN","target":0,"goal":3,"xp":10,"titleKey":53234},{"id":258,"kind":"COMBINE_EQUIP","target":0,"goal":1,"xp":10,"titleKey":53227},{"id":259,"kind":"SUMMON","target":3,"goal":3,"xp":15,"titleKey":53206}],
+        [{"id":260,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":261,"kind":"DAILY_DUNGEON_CHALLENGE","target":0,"goal":8,"xp":10,"titleKey":53244},{"id":262,"kind":"CLAN_DONATE","target":0,"goal":1,"xp":10,"titleKey":53202},{"id":263,"kind":"COMBINE_EQUIP","target":0,"goal":3,"xp":10,"titleKey":53227},{"id":264,"kind":"WISH","target":1,"goal":10,"xp":10,"titleKey":53230},{"id":265,"kind":"GODDESS_LEVEL_UP","target":0,"goal":5,"xp":10,"titleKey":53223},{"id":266,"kind":"GET_HERO","target":5,"goal":1,"xp":15,"titleKey":53213}],
+        [{"id":267,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":268,"kind":"ACCEPT_TAVERN_TASK_STAR_HIGH","target":4,"goal":1,"xp":10,"titleKey":53220},{"id":269,"kind":"CHALLENGE_CLAN_DUNGEON","target":0,"goal":3,"xp":10,"titleKey":53203},{"id":270,"kind":"PASS_ADVEN","target":0,"goal":3,"xp":10,"titleKey":53234},{"id":271,"kind":"COMBINE_EQUIP","target":0,"goal":3,"xp":10,"titleKey":53227},{"id":272,"kind":"ARENA_CHALLENGE","target":0,"goal":5,"xp":10,"titleKey":53208},{"id":273,"kind":"QUICK_BATTLE","target":0,"goal":5,"xp":15,"titleKey":53237}],
+        [{"id":274,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":275,"kind":"TOWER_CHALLENGE","target":0,"goal":3,"xp":10,"titleKey":53243},{"id":276,"kind":"FRIEND_GIFT","target":0,"goal":5,"xp":10,"titleKey":53242},{"id":277,"kind":"CLAN_DONATE","target":0,"goal":1,"xp":10,"titleKey":53202},{"id":278,"kind":"QUICK_BATTLE","target":0,"goal":4,"xp":10,"titleKey":53237},{"id":279,"kind":"COMBINE_EQUIP","target":0,"goal":1,"xp":10,"titleKey":53227},{"id":280,"kind":"SUMMON","target":3,"goal":3,"xp":15,"titleKey":53206}],
+        [{"id":281,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":282,"kind":"DAILY_DUNGEON_CHALLENGE","target":0,"goal":8,"xp":10,"titleKey":53244},{"id":283,"kind":"WISH","target":1,"goal":10,"xp":10,"titleKey":53230},{"id":284,"kind":"CHALLENGE_CLAN_DUNGEON","target":0,"goal":3,"xp":10,"titleKey":53203},{"id":285,"kind":"PASS_ADVEN","target":0,"goal":3,"xp":10,"titleKey":53234},{"id":286,"kind":"COMBINE_EQUIP","target":0,"goal":3,"xp":10,"titleKey":53227},{"id":287,"kind":"GET_HERO","target":5,"goal":1,"xp":15,"titleKey":53213}],
+        [{"id":288,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":289,"kind":"ARENA_CHALLENGE","target":0,"goal":5,"xp":10,"titleKey":53208},{"id":290,"kind":"ACCEPT_TAVERN_TASK_STAR_HIGH","target":4,"goal":1,"xp":10,"titleKey":53220},{"id":291,"kind":"CLAN_DONATE","target":0,"goal":1,"xp":10,"titleKey":53202},{"id":292,"kind":"COMBINE_EQUIP","target":0,"goal":3,"xp":10,"titleKey":53227},{"id":293,"kind":"GODDESS_LEVEL_UP","target":0,"goal":5,"xp":10,"titleKey":53223},{"id":294,"kind":"QUICK_BATTLE","target":0,"goal":5,"xp":15,"titleKey":53237}]
+      ],
+      "levelTiers": [
+        {"id":1,"threshold":30,"rewards":[{"itemId":900202,"quantity":1},{"itemId":900701,"quantity":5}]},
+        {"id":2,"threshold":80,"rewards":[{"itemId":900202,"quantity":2},{"itemId":900701,"quantity":5}]},
+        {"id":3,"threshold":140,"rewards":[{"itemId":905108,"quantity":1},{"itemId":900701,"quantity":5}]},
+        {"id":4,"threshold":205,"rewards":[{"itemId":905109,"quantity":1},{"itemId":900701,"quantity":5}]},
+        {"id":5,"threshold":275,"rewards":[{"itemId":900702,"quantity":1},{"itemId":900701,"quantity":5}]},
+        {"id":6,"threshold":350,"rewards":[{"itemId":900002,"quantity":2000},{"itemId":900701,"quantity":5}]},
+        {"id":7,"threshold":430,"rewards":[{"itemId":900601,"quantity":1},{"itemId":900701,"quantity":5}]},
+        {"id":8,"threshold":515,"rewards":[{"itemId":20005000,"quantity":50},{"itemId":900701,"quantity":5}]}
+      ],
+      "rechargeTiers": [
+        {"id":1,"threshold":1500,"rewards":[{"itemId":900702,"quantity":1},{"itemId":900002,"quantity":588}]},
+        {"id":2,"threshold":3000,"rewards":[{"itemId":900002,"quantity":888},{"itemId":900202,"quantity":3}]},
+        {"id":3,"threshold":7800,"rewards":[{"itemId":900002,"quantity":1000},{"itemId":900702,"quantity":1}]},
+        {"id":4,"threshold":15000,"rewards":[{"itemId":900002,"quantity":2000},{"itemId":900601,"quantity":1}]},
+        {"id":5,"threshold":30000,"rewards":[{"itemId":900002,"quantity":3000},{"itemId":901401,"quantity":5000}]},
+        {"id":6,"threshold":45000,"rewards":[{"itemId":900002,"quantity":5000},{"itemId":905112,"quantity":1}]},
+        {"id":7,"threshold":100000,"rewards":[{"itemId":900002,"quantity":10000},{"itemId":905302,"quantity":1}]}
+      ]
+    },
+    {
+      "roundId": 7,
+      "days": [
+        [{"id":295,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":296,"kind":"ACCEPT_TAVERN_TASK_STAR_HIGH","target":4,"goal":1,"xp":10,"titleKey":53220},{"id":297,"kind":"CLAN_DONATE","target":0,"goal":1,"xp":10,"titleKey":53202},{"id":298,"kind":"COMBINE_EQUIP","target":0,"goal":3,"xp":10,"titleKey":53227},{"id":299,"kind":"ARENA_CHALLENGE","target":0,"goal":5,"xp":10,"titleKey":53208},{"id":300,"kind":"QUICK_BATTLE","target":0,"goal":4,"xp":10,"titleKey":53237},{"id":301,"kind":"SUMMON","target":3,"goal":1,"xp":15,"titleKey":53206}],
+        [{"id":302,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":303,"kind":"FRIEND_GIFT","target":0,"goal":5,"xp":10,"titleKey":53242},{"id":304,"kind":"TOWER_CHALLENGE","target":0,"goal":3,"xp":10,"titleKey":53243},{"id":305,"kind":"CHALLENGE_CLAN_DUNGEON","target":0,"goal":3,"xp":10,"titleKey":53203},{"id":306,"kind":"PASS_ADVEN","target":0,"goal":3,"xp":10,"titleKey":53234},{"id":307,"kind":"COMBINE_EQUIP","target":0,"goal":1,"xp":10,"titleKey":53227},{"id":308,"kind":"SUMMON","target":3,"goal":3,"xp":15,"titleKey":53206}],
+        [{"id":309,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":310,"kind":"DAILY_DUNGEON_CHALLENGE","target":0,"goal":8,"xp":10,"titleKey":53244},{"id":311,"kind":"CLAN_DONATE","target":0,"goal":1,"xp":10,"titleKey":53202},{"id":312,"kind":"COMBINE_EQUIP","target":0,"goal":3,"xp":10,"titleKey":53227},{"id":313,"kind":"WISH","target":1,"goal":10,"xp":10,"titleKey":53230},{"id":314,"kind":"GODDESS_LEVEL_UP","target":0,"goal":5,"xp":10,"titleKey":53223},{"id":315,"kind":"GET_HERO","target":5,"goal":1,"xp":15,"titleKey":53213}],
+        [{"id":316,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":317,"kind":"ACCEPT_TAVERN_TASK_STAR_HIGH","target":4,"goal":1,"xp":10,"titleKey":53220},{"id":318,"kind":"CHALLENGE_CLAN_DUNGEON","target":0,"goal":3,"xp":10,"titleKey":53203},{"id":319,"kind":"PASS_ADVEN","target":0,"goal":3,"xp":10,"titleKey":53234},{"id":320,"kind":"COMBINE_EQUIP","target":0,"goal":3,"xp":10,"titleKey":53227},{"id":321,"kind":"ARENA_CHALLENGE","target":0,"goal":5,"xp":10,"titleKey":53208},{"id":322,"kind":"QUICK_BATTLE","target":0,"goal":5,"xp":15,"titleKey":53237}],
+        [{"id":323,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":324,"kind":"TOWER_CHALLENGE","target":0,"goal":3,"xp":10,"titleKey":53243},{"id":325,"kind":"FRIEND_GIFT","target":0,"goal":5,"xp":10,"titleKey":53242},{"id":326,"kind":"CLAN_DONATE","target":0,"goal":1,"xp":10,"titleKey":53202},{"id":327,"kind":"QUICK_BATTLE","target":0,"goal":4,"xp":10,"titleKey":53237},{"id":328,"kind":"COMBINE_EQUIP","target":0,"goal":1,"xp":10,"titleKey":53227},{"id":329,"kind":"SUMMON","target":3,"goal":3,"xp":15,"titleKey":53206}],
+        [{"id":330,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":331,"kind":"DAILY_DUNGEON_CHALLENGE","target":0,"goal":8,"xp":10,"titleKey":53244},{"id":332,"kind":"WISH","target":1,"goal":10,"xp":10,"titleKey":53230},{"id":333,"kind":"CHALLENGE_CLAN_DUNGEON","target":0,"goal":3,"xp":10,"titleKey":53203},{"id":334,"kind":"PASS_ADVEN","target":0,"goal":3,"xp":10,"titleKey":53234},{"id":335,"kind":"COMBINE_EQUIP","target":0,"goal":3,"xp":10,"titleKey":53227},{"id":336,"kind":"GET_HERO","target":5,"goal":1,"xp":15,"titleKey":53213}],
+        [{"id":337,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":338,"kind":"ARENA_CHALLENGE","target":0,"goal":5,"xp":10,"titleKey":53208},{"id":339,"kind":"ACCEPT_TAVERN_TASK_STAR_HIGH","target":4,"goal":1,"xp":10,"titleKey":53220},{"id":340,"kind":"CLAN_DONATE","target":0,"goal":1,"xp":10,"titleKey":53202},{"id":341,"kind":"COMBINE_EQUIP","target":0,"goal":3,"xp":10,"titleKey":53227},{"id":342,"kind":"GODDESS_LEVEL_UP","target":0,"goal":5,"xp":10,"titleKey":53223},{"id":343,"kind":"QUICK_BATTLE","target":0,"goal":5,"xp":15,"titleKey":53237}]
+      ],
+      "levelTiers": [
+        {"id":1,"threshold":30,"rewards":[{"itemId":900202,"quantity":1},{"itemId":900701,"quantity":5}]},
+        {"id":2,"threshold":80,"rewards":[{"itemId":900202,"quantity":2},{"itemId":900701,"quantity":5}]},
+        {"id":3,"threshold":140,"rewards":[{"itemId":905108,"quantity":1},{"itemId":900701,"quantity":5}]},
+        {"id":4,"threshold":205,"rewards":[{"itemId":905109,"quantity":1},{"itemId":900701,"quantity":5}]},
+        {"id":5,"threshold":275,"rewards":[{"itemId":900702,"quantity":1},{"itemId":900701,"quantity":5}]},
+        {"id":6,"threshold":350,"rewards":[{"itemId":900002,"quantity":2000},{"itemId":900701,"quantity":5}]},
+        {"id":7,"threshold":430,"rewards":[{"itemId":900601,"quantity":1},{"itemId":900701,"quantity":5}]},
+        {"id":8,"threshold":515,"rewards":[{"itemId":20005000,"quantity":50},{"itemId":900701,"quantity":5}]}
+      ],
+      "rechargeTiers": [
+        {"id":1,"threshold":1500,"rewards":[{"itemId":900702,"quantity":1},{"itemId":900002,"quantity":588}]},
+        {"id":2,"threshold":3000,"rewards":[{"itemId":900002,"quantity":888},{"itemId":900202,"quantity":3}]},
+        {"id":3,"threshold":7800,"rewards":[{"itemId":900002,"quantity":1000},{"itemId":900702,"quantity":1}]},
+        {"id":4,"threshold":15000,"rewards":[{"itemId":900002,"quantity":2000},{"itemId":900601,"quantity":1}]},
+        {"id":5,"threshold":30000,"rewards":[{"itemId":900002,"quantity":3000},{"itemId":901401,"quantity":5000}]},
+        {"id":6,"threshold":45000,"rewards":[{"itemId":900002,"quantity":5000},{"itemId":905112,"quantity":1}]},
+        {"id":7,"threshold":100000,"rewards":[{"itemId":900002,"quantity":10000},{"itemId":905302,"quantity":1}]}
+      ]
+    },
+    {
+      "roundId": 8,
+      "days": [
+        [{"id":344,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":345,"kind":"ACCEPT_TAVERN_TASK_STAR_HIGH","target":4,"goal":1,"xp":10,"titleKey":53220},{"id":346,"kind":"CLAN_DONATE","target":0,"goal":1,"xp":10,"titleKey":53202},{"id":347,"kind":"COMBINE_EQUIP","target":0,"goal":3,"xp":10,"titleKey":53227},{"id":348,"kind":"ARENA_CHALLENGE","target":0,"goal":5,"xp":10,"titleKey":53208},{"id":349,"kind":"QUICK_BATTLE","target":0,"goal":4,"xp":10,"titleKey":53237},{"id":350,"kind":"SUMMON","target":3,"goal":1,"xp":15,"titleKey":53206}],
+        [{"id":351,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":352,"kind":"FRIEND_GIFT","target":0,"goal":5,"xp":10,"titleKey":53242},{"id":353,"kind":"TOWER_CHALLENGE","target":0,"goal":3,"xp":10,"titleKey":53243},{"id":354,"kind":"CHALLENGE_CLAN_DUNGEON","target":0,"goal":3,"xp":10,"titleKey":53203},{"id":355,"kind":"PASS_ADVEN","target":0,"goal":3,"xp":10,"titleKey":53234},{"id":356,"kind":"COMBINE_EQUIP","target":0,"goal":1,"xp":10,"titleKey":53227},{"id":357,"kind":"SUMMON","target":3,"goal":3,"xp":15,"titleKey":53206}],
+        [{"id":358,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":359,"kind":"DAILY_DUNGEON_CHALLENGE","target":0,"goal":8,"xp":10,"titleKey":53244},{"id":360,"kind":"CLAN_DONATE","target":0,"goal":1,"xp":10,"titleKey":53202},{"id":361,"kind":"COMBINE_EQUIP","target":0,"goal":3,"xp":10,"titleKey":53227},{"id":362,"kind":"WISH","target":1,"goal":10,"xp":10,"titleKey":53230},{"id":363,"kind":"GODDESS_LEVEL_UP","target":0,"goal":5,"xp":10,"titleKey":53223},{"id":364,"kind":"GET_HERO","target":5,"goal":1,"xp":15,"titleKey":53213}],
+        [{"id":365,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":366,"kind":"ACCEPT_TAVERN_TASK_STAR_HIGH","target":4,"goal":1,"xp":10,"titleKey":53220},{"id":367,"kind":"CHALLENGE_CLAN_DUNGEON","target":0,"goal":3,"xp":10,"titleKey":53203},{"id":368,"kind":"PASS_ADVEN","target":0,"goal":3,"xp":10,"titleKey":53234},{"id":369,"kind":"COMBINE_EQUIP","target":0,"goal":3,"xp":10,"titleKey":53227},{"id":370,"kind":"ARENA_CHALLENGE","target":0,"goal":5,"xp":10,"titleKey":53208},{"id":371,"kind":"QUICK_BATTLE","target":0,"goal":5,"xp":15,"titleKey":53237}],
+        [{"id":372,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":373,"kind":"TOWER_CHALLENGE","target":0,"goal":3,"xp":10,"titleKey":53243},{"id":374,"kind":"FRIEND_GIFT","target":0,"goal":5,"xp":10,"titleKey":53242},{"id":375,"kind":"CLAN_DONATE","target":0,"goal":1,"xp":10,"titleKey":53202},{"id":376,"kind":"QUICK_BATTLE","target":0,"goal":4,"xp":10,"titleKey":53237},{"id":377,"kind":"COMBINE_EQUIP","target":0,"goal":1,"xp":10,"titleKey":53227},{"id":378,"kind":"SUMMON","target":3,"goal":3,"xp":15,"titleKey":53206}],
+        [{"id":379,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":380,"kind":"DAILY_DUNGEON_CHALLENGE","target":0,"goal":8,"xp":10,"titleKey":53244},{"id":381,"kind":"WISH","target":1,"goal":10,"xp":10,"titleKey":53230},{"id":382,"kind":"CHALLENGE_CLAN_DUNGEON","target":0,"goal":3,"xp":10,"titleKey":53203},{"id":383,"kind":"PASS_ADVEN","target":0,"goal":3,"xp":10,"titleKey":53234},{"id":384,"kind":"COMBINE_EQUIP","target":0,"goal":3,"xp":10,"titleKey":53227},{"id":385,"kind":"GET_HERO","target":5,"goal":1,"xp":15,"titleKey":53213}],
+        [{"id":386,"kind":"LOGIN","target":0,"goal":1,"xp":10,"titleKey":53240},{"id":387,"kind":"ARENA_CHALLENGE","target":0,"goal":5,"xp":10,"titleKey":53208},{"id":388,"kind":"ACCEPT_TAVERN_TASK_STAR_HIGH","target":4,"goal":1,"xp":10,"titleKey":53220},{"id":389,"kind":"CLAN_DONATE","target":0,"goal":1,"xp":10,"titleKey":53202},{"id":390,"kind":"COMBINE_EQUIP","target":0,"goal":3,"xp":10,"titleKey":53227},{"id":391,"kind":"GODDESS_LEVEL_UP","target":0,"goal":5,"xp":10,"titleKey":53223},{"id":392,"kind":"QUICK_BATTLE","target":0,"goal":5,"xp":15,"titleKey":53237}]
+      ],
+      "levelTiers": [
+        {"id":1,"threshold":30,"rewards":[{"itemId":900202,"quantity":1},{"itemId":900701,"quantity":5}]},
+        {"id":2,"threshold":80,"rewards":[{"itemId":900202,"quantity":2},{"itemId":900701,"quantity":5}]},
+        {"id":3,"threshold":140,"rewards":[{"itemId":905108,"quantity":1},{"itemId":900701,"quantity":5}]},
+        {"id":4,"threshold":205,"rewards":[{"itemId":905109,"quantity":1},{"itemId":900701,"quantity":5}]},
+        {"id":5,"threshold":275,"rewards":[{"itemId":900702,"quantity":1},{"itemId":900701,"quantity":5}]},
+        {"id":6,"threshold":350,"rewards":[{"itemId":900002,"quantity":2000},{"itemId":900701,"quantity":5}]},
+        {"id":7,"threshold":430,"rewards":[{"itemId":900601,"quantity":1},{"itemId":900701,"quantity":5}]},
+        {"id":8,"threshold":515,"rewards":[{"itemId":20005000,"quantity":50},{"itemId":900701,"quantity":5}]}
+      ],
+      "rechargeTiers": [
+        {"id":1,"threshold":1500,"rewards":[{"itemId":900702,"quantity":1},{"itemId":900002,"quantity":588}]},
+        {"id":2,"threshold":3000,"rewards":[{"itemId":900002,"quantity":888},{"itemId":900202,"quantity":3}]},
+        {"id":3,"threshold":7800,"rewards":[{"itemId":900002,"quantity":1000},{"itemId":900702,"quantity":1}]},
+        {"id":4,"threshold":15000,"rewards":[{"itemId":900002,"quantity":2000},{"itemId":900601,"quantity":1}]},
+        {"id":5,"threshold":30000,"rewards":[{"itemId":900002,"quantity":3000},{"itemId":901401,"quantity":5000}]},
+        {"id":6,"threshold":45000,"rewards":[{"itemId":900002,"quantity":5000},{"itemId":905112,"quantity":1}]},
+        {"id":7,"threshold":100000,"rewards":[{"itemId":900002,"quantity":10000},{"itemId":905302,"quantity":1}]}
+      ]
+    }
+  ]
+}

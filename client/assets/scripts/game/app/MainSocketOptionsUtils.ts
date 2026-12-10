@@ -84,6 +84,7 @@ export class MainSocketOptionsUtils {
             case Protocol.COMMERCE_FUND_CHANGED:
                 return true;
             case Protocol.COMMERCE_HERO_PASS_CHANGED:
+            case Protocol.COMMERCE_ADVENTURE_DIARY_CHANGED:
             case Protocol.COMMERCE_TRIGGER_GIFT_CHANGED: {
                 const body = frame.body as ReceiptOwner;
                 if (body.roleId !== roleId || body.status?.roleId !== roleId) {
@@ -109,10 +110,12 @@ export class MainSocketOptionsUtils {
     /** 在回执交付前核对当前连接角色，包括历史回执、到账明细、个人排行和本人聊天消息。 */
     public static validateResponse(frame: GameFrame, roleId: string): void {
         const body = frame.body as ReceiptOwner;
-        if ((frame.name === Protocol.COMMERCE_HERO_PASS_STATUS && body.roleId !== roleId)
+        if (((frame.name === Protocol.COMMERCE_HERO_PASS_STATUS
+                || frame.name === Protocol.COMMERCE_ADVENTURE_DIARY_STATUS) && body.roleId !== roleId)
             || ((frame.name === Protocol.COMMERCE_HERO_PASS_CLAIM_REWARD
                 || frame.name === Protocol.COMMERCE_HERO_PASS_CLAIM_TASK
-                || frame.name === Protocol.COMMERCE_HERO_PASS_BUY_LEVELS)
+                || frame.name === Protocol.COMMERCE_HERO_PASS_BUY_LEVELS
+                || frame.name === Protocol.COMMERCE_ADVENTURE_DIARY_CLAIM)
                 && (body.roleId !== roleId || body.status?.roleId !== roleId))) {
             throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("socket.failure.frameReceiptOwner"));
         }

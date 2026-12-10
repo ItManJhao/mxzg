@@ -301,6 +301,10 @@ message Frame {
     HeroPassBuyLevelsRequest hero_pass_buy_levels_request = 291;
     HeroPassBuyLevelsReceipt hero_pass_buy_levels_receipt = 292;
     HeroPassChanged hero_pass_changed = 293;
+    AdventureDiaryStatus adventure_diary_status = 294;
+    AdventureDiaryClaimRequest adventure_diary_claim_request = 295;
+    AdventureDiaryClaimReceipt adventure_diary_claim_receipt = 296;
+    AdventureDiaryChanged adventure_diary_changed = 297;
   }
 }
 
@@ -3926,4 +3930,78 @@ message HeroPassBuyLevelsReceipt {
 message HeroPassChanged {
   required string role_id = 1;
   required HeroPassStatus status = 2;
+}
+
+// 029 冒险日记状态。时间使用区服日历对应的 Unix 毫秒，付费金额以分计。
+message AdventureDiaryStatus {
+  required string role_id = 1;
+  required bool active = 2;
+  required bool unlocked = 3;
+  required uint32 unlock_level = 4;
+  required int64 round_id = 5;
+  required uint32 total_rounds = 6;
+  required uint32 day_index = 7;
+  optional int64 starts_at_ms = 8;
+  optional int64 ends_at_ms = 9;
+  optional int64 day_ends_at_ms = 10;
+  optional int64 next_starts_at_ms = 11;
+  required uint32 level = 12;
+  required uint32 max_level = 13;
+  required uint32 xp = 14;
+  required uint32 next_level_xp = 15;
+  required string currency = 16;
+  required int64 accrued_minor = 17;
+  required bool has_claimable_task = 18;
+  required bool has_claimable_level = 19;
+  required bool has_claimable_recharge = 20;
+  repeated AdventureDiaryTask tasks = 21;
+  repeated AdventureDiaryLevelTier level_tiers = 22;
+  repeated AdventureDiaryRechargeTier recharge_tiers = 23;
+}
+
+message AdventureDiaryTask {
+  required uint32 task_id = 1;
+  required string period_key = 2;
+  required string kind = 3;
+  required uint32 target = 4;
+  required int64 goal = 5;
+  required int64 progress = 6;
+  required uint32 xp = 7;
+  required bool claimed = 8;
+}
+
+message AdventureDiaryLevelTier {
+  required uint32 level = 1;
+  required uint32 required_xp = 2;
+  repeated CommercePackReward rewards = 3;
+  required bool claimed = 4;
+}
+
+message AdventureDiaryRechargeTier {
+  required uint32 tier_id = 1;
+  required int64 required_minor = 2;
+  repeated CommercePackReward rewards = 3;
+  required bool claimed = 4;
+}
+
+// TASK 使用任务 ID 和当日周期键；LEVEL 和 RECHARGE 使用对应档位键。
+message AdventureDiaryClaimRequest {
+  required int64 round_id = 1;
+  required string kind = 2;
+  required uint32 key = 3;
+  optional string period_key = 4;
+  required string request_id = 5;
+}
+
+message AdventureDiaryClaimReceipt {
+  required string receipt_id = 1;
+  required string role_id = 2;
+  required uint32 granted_xp = 3;
+  optional RewardNotice notice = 4;
+  required AdventureDiaryStatus status = 5;
+}
+
+message AdventureDiaryChanged {
+  required string role_id = 1;
+  required AdventureDiaryStatus status = 2;
 }

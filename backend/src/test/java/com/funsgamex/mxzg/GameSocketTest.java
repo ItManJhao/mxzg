@@ -109,6 +109,66 @@ class GameSocketTest {
         }
     }
 
+    /** 查询登记推送能力，旧连接和其他角色收不到该事务的冒险日记通知。 */
+    @Test
+    void adventureDiaryClaimsOnlyPushToTheAuthenticatedSubscribedRole() throws Exception {
+        String statusName = "commerce.adventureDiary.status";
+        String claimName = "commerce.adventureDiary.claim";
+        String changedName = "commerce.adventureDiary.changed";
+        var day = clock.localDate();
+        long openedAt = day.minusDays(7).atStartOfDay(clock.zone()).toEpochSecond();
+        Long original = jdbc.queryForObject("SELECT opened_at_seconds FROM game_server WHERE id='local-1'", Long.class);
+        clock.setEpochSeconds(day.minusDays(1).atTime(12, 0).atZone(clock.zone()).toEpochSecond());
+        try {
+            jdbc.update("UPDATE game_server SET opened_at_seconds=? WHERE id='local-1'", openedAt);
+            var character = player();
+            var oldCharacter = player();
+            String role = character.role().id();
+            String oldRole = oldCharacter.role().id();
+            jdbc.update("UPDATE game_role SET role_level=13 WHERE id IN (?,?)", role, oldRole);
+            clock.setEpochSeconds(day.atTime(12, 0).atZone(clock.zone()).toEpochSecond());
+            try (Peer current = new Peer(); Peer old = new Peer()) {
+                assertTrue(current.authenticate(character.session().accessToken()).path("ok").asBoolean());
+                assertTrue(old.authenticate(oldCharacter.session().accessToken()).path("ok").asBoolean());
+                var status = current.request(statusName, Map.of());
+                assertTrue(status.path("ok").asBoolean(), status::toString);
+                assertEquals(role, status.at("/body/roleId").asString());
+                assertTrue(status.at("/body/active").asBoolean());
+                assertTrue(status.at("/body/unlocked").asBoolean());
+                assertEquals(7, status.at("/body/tasks").size());
+                var task = status.at("/body/tasks/0");
+                assertEquals("LOGIN", task.path("kind").asString());
+                assertEquals(1, task.path("progress").asLong());
+                long roundId = status.at("/body/roundId").asLong();
+                var claim = Map.of("roundId", roundId, "kind", "TASK", "key", task.path("taskId").asInt(),
+                        "periodKey", task.path("periodKey").asString(), "requestId", UUID.randomUUID().toString());
+
+                var oldClaim = old.request(claimName, claim);
+                assertTrue(oldClaim.path("ok").asBoolean(), oldClaim::toString);
+                assertEquals(oldRole, oldClaim.at("/body/roleId").asString());
+                assertEquals(10, oldClaim.at("/body/grantedXp").asInt());
+
+                var currentClaim = current.request(claimName, claim);
+                assertTrue(currentClaim.path("ok").asBoolean(), currentClaim::toString);
+                assertEquals(role, currentClaim.at("/body/roleId").asString());
+                assertEquals(10, currentClaim.at("/body/grantedXp").asInt());
+                var changed = current.event(changedName);
+                assertEquals(role, changed.at("/body/roleId").asString());
+                assertEquals(currentClaim.at("/body/status"), changed.at("/body/status"));
+                assertEquals(currentClaim.path("body"), current.request(claimName, claim).path("body"));
+
+                var oldStatus = old.request(statusName, Map.of());
+                assertEquals(oldRole, oldStatus.at("/body/roleId").asString());
+                assertEquals(10, oldStatus.at("/body/xp").asInt());
+                assertTrue(old.events.stream().noneMatch(event -> changedName.equals(event.path("name").asString())));
+                assertTrue(old.messages.stream().noneMatch(event -> changedName.equals(event.path("name").asString())));
+            }
+        } finally {
+            jdbc.update("UPDATE game_server SET opened_at_seconds=? WHERE id='local-1'", original);
+            clock.reset();
+        }
+    }
+
     /** 实际 Protobuf 预演、单次合成、过期拒绝及一键结算均使用原版本和同一份资产。 */
     @Test
     void smithPreviewsAndSettlesEquipmentOnTheGameSocket() throws Exception {

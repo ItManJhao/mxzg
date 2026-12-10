@@ -2022,6 +2022,74 @@ function checkHeroPassWire(): void {
 }
 
 checkHeroPassWire();
+
+/** 验证冒险日记查询、三种领奖意图和状态推送可互通，角色边界覆盖嵌套快照和奖励。 */
+function checkAdventureDiaryWire(): void {
+    const roleId = "20000000-2222-4222-8222-222222222222";
+    const requestId = "30000000-3333-4333-8333-333333333333";
+    const task = {roundId: 2, kind: "TASK", key: 85, periodKey: "D-2026-11-27", requestId};
+    const rewards = [{itemId: 900002, quantity: 60}];
+    const state = {roleId, active: true, unlocked: true, unlockLevel: 13, roundId: 2, totalRounds: 8,
+        dayIndex: 1, startsAtMs: 1795708800000, endsAtMs: 1796313600000, dayEndsAtMs: 1795795200000,
+        nextStartsAtMs: 1797523200000, level: 1, maxLevel: 8, xp: 35, nextLevelXp: 80, currency: "CNY",
+        accruedMinor: 1500, hasClaimableTask: true, hasClaimableLevel: true, hasClaimableRecharge: true,
+        tasks: [{taskId: 85, periodKey: task.periodKey, kind: "LOGIN", target: 0, goal: 1, progress: 1,
+            xp: 15, claimed: false}], levelTiers: [{level: 1, requiredXp: 30, rewards, claimed: false}],
+        rechargeTiers: [{tierId: 1, requiredMinor: 1500, rewards, claimed: false}]};
+    const notice = {schemaVersion: 1, receiptId: requestId, roleId, assetRevision: 8, mode: "POPUP",
+        items: [{itemId: 900002, credited: 60}], heroes: []};
+    const status = {version: 1, kind: "request", id: requestId, name: Protocol.COMMERCE_ADVENTURE_DIARY_STATUS,
+        body: {}} as const;
+    roundTrip(status);
+    const reply = {...status, kind: "response", ok: true, body: state} as const;
+    roundTrip(reply);
+    MainSocketOptionsUtils.validateResponse(reply, roleId);
+    assert.throws(() => MainSocketOptionsUtils.validateResponse(reply, "other-role"));
+
+    const claim = {...status, name: Protocol.COMMERCE_ADVENTURE_DIARY_CLAIM, body: task};
+    roundTrip(claim);
+    for (const kind of ["LEVEL", "RECHARGE"]) {
+        roundTrip({...claim, body: {roundId: 2, kind, key: 1, requestId}});
+    }
+    const claimed = {...claim, kind: "response", ok: true,
+        body: {receiptId: requestId, roleId, grantedXp: 15, status: state}} as const;
+    roundTrip(claimed);
+    MainSocketOptionsUtils.validateResponse(claimed, roleId);
+    assert.throws(() => MainSocketOptionsUtils.validateResponse(claimed, "other-role"));
+    assert.throws(() => MainSocketOptionsUtils.validateResponse({...claimed,
+        body: {...claimed.body, status: {...state, roleId: "other-role"}}}, roleId));
+    const awarded = {...claimed, body: {...claimed.body, grantedXp: 0, notice}};
+    roundTrip(awarded);
+    MainSocketOptionsUtils.validateResponse(awarded, roleId);
+    assert.throws(() => MainSocketOptionsUtils.validateResponse({...awarded,
+        body: {...awarded.body, notice: {...notice, roleId: "other-role"}}}, roleId));
+
+    const changed = {version: 1, kind: "event", name: Protocol.COMMERCE_ADVENTURE_DIARY_CHANGED,
+        body: {roleId, status: state}} as const;
+    roundTrip(changed);
+    assert.equal(MainSocketOptionsUtils.validatePush(changed, roleId), true);
+    assert.throws(() => MainSocketOptionsUtils.validatePush(changed, "other-role"));
+    assert.throws(() => MainSocketOptionsUtils.validatePush({...changed,
+        body: {roleId, status: {...state, roleId: "other-role"}}}, roleId));
+    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({...status, name: changed.name}));
+
+    if (process.env.MXZG_ADVENTURE_DIARY_TS_CLAIM) {
+        writeFileSync(process.env.MXZG_ADVENTURE_DIARY_TS_CLAIM,
+            new Uint8Array(GameProtocolCodecUtils.encodeGameFrame(claim)));
+    }
+    if (process.env.MXZG_ADVENTURE_DIARY_JAVA_CHANGED) {
+        const decoded = GameProtocolCodecUtils.decodeGameFrame(readFileSync(process.env.MXZG_ADVENTURE_DIARY_JAVA_CHANGED));
+        assert.equal(decoded.name, changed.name);
+        MainSocketOptionsUtils.validatePush(decoded, roleId);
+        const body = decoded.body as typeof changed.body;
+        assert.equal(body.status.roundId, 2);
+        assert.equal(body.status.accruedMinor, 1500);
+        assert.equal(body.status.tasks[0].periodKey, task.periodKey);
+        console.log("Adventure Diary Java push decoded by TypeScript");
+    }
+}
+
+checkAdventureDiaryWire();
 checkTriggerGiftWire();
 checkFundChoiceWire();
 main();
