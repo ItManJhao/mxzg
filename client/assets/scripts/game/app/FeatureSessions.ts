@@ -14,6 +14,7 @@ import { ChatController } from "../../features/chat/ChatController";
 import { CommerceController } from "../../features/commerce/CommerceController";
 import { CommercePacksController } from "../../features/commerce/CommercePacksController";
 import { HeroPassController } from "../../features/commerce/HeroPassController";
+import { AdventureDiaryController } from "../../features/commerce/AdventureDiaryController";
 import { TriggerGiftController } from "../../features/commerce/TriggerGiftController";
 import { FirstRechargeController } from "../../features/commerce/FirstRechargeController";
 import { MonthCardController } from "../../features/commerce/MonthCardController";
@@ -82,6 +83,7 @@ export class FeatureSessions {
             start(CommercePacksController.instance, operations, rewards),
             start(TriggerGiftController.instance, operations),
             start(HeroPassController.instance, operations, rewards),
+            start(AdventureDiaryController.instance, operations, rewards),
             start(FirstRechargeController.instance, operations),
             start(MonthCardController.instance, operations, rewards),
             start(FundController.instance, operations, rewards),

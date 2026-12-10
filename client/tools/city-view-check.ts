@@ -358,10 +358,18 @@ function checkChromePrefab(): void {
   one("btnMail", "BtnMail");
   const activity = comp.activityButtons;
   if (!Array.isArray(activity)) throw new Error("activity buttons missing");
-  assert(activity.length >= 7 && activity.every(ref => componentOf(nodeAt(data, ref), "cc.Button")), "未接入活动入口分组使用现有图与按钮");
+  assert(activity.length >= 6 && activity.every(ref => componentOf(nodeAt(data, ref), "cc.Button")), "未接入活动入口分组使用现有图与按钮");
   one("monthFundButton", "ActivityMonthFund");
   const monthFund = nodeAt(data, comp.monthFundButton as { __id__: number });
   const leftRail = childOf(childOf(topDock, "ActGroup"), "LeftActivityRail");
+  one("adventureDiaryButton", "ActivityAdventureNotes");
+  const diary = nodeAt(data, comp.adventureDiaryButton as { __id__: number });
+  const diaryButton = componentOf(diary, "cc.Button") as (PrefabObj & { clickEvents: unknown[] }) | undefined;
+  assert(childOf(childOf(leftRail, "ActivityEntries"), "ActivityAdventureNotes") === diary && !diary._active
+    && diaryButton?.clickEvents.length === 0 && !activity.some(ref => nodeAt(data, ref) === diary),
+    "冒险日记只使用左轨独立入口，权威状态回包前默认隐藏");
+  assert(transformOf(childOf(diary, "RedDotAnchor"))?._contentSize?.width === 22,
+    "冒险日记使用独立红点锚点");
   const monthEntryButton = componentOf(monthFund, "cc.Button") as (PrefabObj & { clickEvents: unknown[] }) | undefined;
   assert(leftRail._active && childOf(leftRail, "ActivityMonthFund") === monthFund
     && monthEntryButton?.clickEvents.length === 0 && !activity.some(ref => nodeAt(data, ref) === monthFund),

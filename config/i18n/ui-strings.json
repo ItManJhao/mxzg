@@ -3,6 +3,166 @@
     "zh-Hans": "英雄战令",
     "ja": "ヒーロー戦令"
   },
+  "socket.failure.ADVENTURE_DIARY_UNAVAILABLE": {
+    "zh-Hans": "冒险日记当前未开放",
+    "ja": "冒険日記は現在開催されていません"
+  },
+  "socket.failure.ADVENTURE_DIARY_ROUND_CHANGED": {
+    "zh-Hans": "活动期次已更新，请重试",
+    "ja": "開催期間が切り替わりました。もう一度お試しください"
+  },
+  "socket.failure.ADVENTURE_DIARY_TASK_UNAVAILABLE": {
+    "zh-Hans": "该任务当前不可领取",
+    "ja": "この任務は現在受け取れません"
+  },
+  "socket.failure.ADVENTURE_DIARY_REWARD_UNAVAILABLE": {
+    "zh-Hans": "该档奖励当前不可领取",
+    "ja": "この報酬は現在受け取れません"
+  },
+  "socket.failure.ADVENTURE_DIARY_REQUEST_CONFLICT": {
+    "zh-Hans": "领奖请求已发生变更，请重新操作",
+    "ja": "受取内容が変更されました。もう一度お試しください"
+  },
+  "commerce.adventureDiary.title": {
+    "zh-Hans": "冒险日记",
+    "ja": "冒険日記"
+  },
+  "commerce.adventureDiary.subtitle": {
+    "zh-Hans": "完成七天每日任务提升日记等级，即可领取对应奖励",
+    "ja": "7日間毎日任務を完了して日記をLvUPすれば、対応する報酬がもらえます"
+  },
+  "commerce.adventureDiary.remaining": {
+    "zh-Hans": "剩余 [1] 天",
+    "ja": "残り時間: [1]日"
+  },
+  "commerce.adventureDiary.remainingClock": {
+    "zh-Hans": "剩余 [1]",
+    "ja": "残り時間: [1]"
+  },
+  "commerce.adventureDiary.levelRewards": {
+    "zh-Hans": "等级奖励",
+    "ja": "レベル報酬"
+  },
+  "commerce.adventureDiary.rechargeRewards": {
+    "zh-Hans": "累计充值奖励",
+    "ja": "累計購入報酬"
+  },
+  "commerce.adventureDiary.nextRewards": {
+    "zh-Hans": "下一档奖励:",
+    "ja": "次の報酬:"
+  },
+  "commerce.adventureDiary.maxLevel": {
+    "zh-Hans": "已满级",
+    "ja": "最大レベル"
+  },
+  "commerce.adventureDiary.rechargeSummary": {
+    "zh-Hans": "累计充值 [1] ([2]/[1])",
+    "ja": "累計購入[1] ([2]/[1])"
+  },
+  "commerce.adventureDiary.moreRewards": {
+    "zh-Hans": "更多奖励>>",
+    "ja": "追加報酬>>"
+  },
+  "commerce.adventureDiary.taskProgress": {
+    "zh-Hans": "([1]/[2])",
+    "ja": "([1]/[2])"
+  },
+  "commerce.adventureDiary.xpProgress": {
+    "zh-Hans": "[1]/[2]",
+    "ja": "[1]/[2]"
+  },
+  "commerce.adventureDiary.xpTarget": {
+    "zh-Hans": "[1] XP",
+    "ja": "[1] XP"
+  },
+  "commerce.adventureDiary.levelTarget": {
+    "zh-Hans": "冒险日记达到 Lv.[1]",
+    "ja": "冒険日記 Lv.[1] に到達"
+  },
+  "commerce.adventureDiary.rechargeTarget": {
+    "zh-Hans": "累计充值 [1]",
+    "ja": "累計購入[1]"
+  },
+  "commerce.adventureDiary.claim": {
+    "zh-Hans": "领取",
+    "ja": "受取"
+  },
+  "commerce.adventureDiary.claimed": {
+    "zh-Hans": "已领取",
+    "ja": "受取済み"
+  },
+  "commerce.adventureDiary.go": {
+    "zh-Hans": "前往",
+    "ja": "移動"
+  },
+  "commerce.adventureDiary.locked": {
+    "zh-Hans": "未达成",
+    "ja": "未達成"
+  },
+  "commerce.adventureDiary.goRecharge": {
+    "zh-Hans": "去充值",
+    "ja": "購入へ"
+  },
+  "commerce.adventureDiary.task.ACCEPT_TAVERN_TASK_STAR_HIGH": {
+    "zh-Hans": "接取 [1]★ 及以上酒馆任务 [2] 次",
+    "ja": "★[1]以上の酒場任務を[2]回受注する"
+  },
+  "commerce.adventureDiary.task.ARENA_CHALLENGE": {
+    "zh-Hans": "挑战竞技场 [1] 次",
+    "ja": "競技場に[1]回挑戦する"
+  },
+  "commerce.adventureDiary.task.CHALLENGE_CLAN_DUNGEON": {
+    "zh-Hans": "挑战公会副本 [1] 次",
+    "ja": "ギルドダンジョンに[1]回挑戦する"
+  },
+  "commerce.adventureDiary.task.CLAN_DONATE": {
+    "zh-Hans": "公会捐献 [1] 次",
+    "ja": "ギルドに[1]回寄付する"
+  },
+  "commerce.adventureDiary.task.COMBINE_EQUIP": {
+    "zh-Hans": "锻造装备 [1] 件",
+    "ja": "装備を[1]個鍛造する"
+  },
+  "commerce.adventureDiary.task.DAILY_DUNGEON_CHALLENGE": {
+    "zh-Hans": "挑战日常副本 [1] 次",
+    "ja": "デイリーダンジョンに[1]回挑戦する"
+  },
+  "commerce.adventureDiary.task.FRIEND_GIFT": {
+    "zh-Hans": "赠送好友友情点 [1] 次",
+    "ja": "フレンドに友情ポイントを[1]回贈る"
+  },
+  "commerce.adventureDiary.task.GET_HERO": {
+    "zh-Hans": "获得 [1]★ 英雄 [2] 名",
+    "ja": "★[1]の英雄を[2]体獲得する"
+  },
+  "commerce.adventureDiary.task.GODDESS_LEVEL_UP": {
+    "zh-Hans": "升级女神 [1] 次",
+    "ja": "女神を[1]回レベルアップする"
+  },
+  "commerce.adventureDiary.task.LOGIN": {
+    "zh-Hans": "登录游戏 [1] 次",
+    "ja": "ゲームに[1]回ログインする"
+  },
+  "commerce.adventureDiary.task.PASS_ADVEN": {
+    "zh-Hans": "通过勇者试炼 [1] 个节点",
+    "ja": "勇者試練を[1]ステージクリアする"
+  },
+  "commerce.adventureDiary.task.QUICK_BATTLE": {
+    "zh-Hans": "快速战斗 [1] 次",
+    "ja": "クイック戦闘を[1]回行う"
+  },
+  "commerce.adventureDiary.task.SUMMON": {
+    "zh-Hans": "高级召唤 [1] 次",
+    "ja": "高級召喚を[1]回行う"
+  },
+  "commerce.adventureDiary.task.TOWER_CHALLENGE": {
+    "zh-Hans": "挑战幻境之塔 [1] 次",
+    "ja": "幻境の塔に[1]回挑戦する"
+  },
+  "commerce.adventureDiary.task.WISH": {
+    "zh-Hans": "普通祈福 [1] 次",
+    "ja": "通常の祈願を[1]回行う"
+  },
   "commerce.heroPass.title": {
     "zh-Hans": "英雄战令",
     "ja": "ヒーロー戦令"

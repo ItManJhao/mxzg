@@ -31,6 +31,7 @@ export class GameRedDotKey {
     public static readonly GROWTH_FUND = "monthCard.growthFund";
     public static readonly MONTH_FUND = "monthFund";
     public static readonly HERO_PASS = "heroPass";
+    public static readonly ADVENTURE_DIARY = "adventureDiary";
     public static readonly MONTH_FUND_STANDARD = "monthFund.standard";
     public static readonly MONTH_FUND_PREMIUM = "monthFund.premium";
     /** 充值入口同时汇总特权与每日礼包。 */

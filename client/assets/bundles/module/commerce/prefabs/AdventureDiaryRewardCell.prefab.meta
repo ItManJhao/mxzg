@@ -1,0 +1,13 @@
+{
+  "ver": "1.1.50",
+  "importer": "prefab",
+  "imported": true,
+  "uuid": "978b8ddb-f90b-5aa4-ab7e-9a6c9a43b797",
+  "files": [
+    ".json"
+  ],
+  "subMetas": {},
+  "userData": {
+    "syncNodeName": "AdventureDiaryRewardCell"
+  }
+}

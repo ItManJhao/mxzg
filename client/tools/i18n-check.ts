@@ -221,7 +221,14 @@ async function checkComponents(): Promise<void> {
     assert.equal(label.string, i18n.t("ui.language"));
     await i18n.initialize({ urlLocale: "zh-Hans" });
     assert.equal(label.useSystemFont, false, "切回原策略要恢复预制体字体");
+    await i18n.loadFull();
+    text.setKey("commerce.adventureDiary.remainingClock", "01:23:45");
+    assert.equal(label.string, "剩余 01:23:45");
+    await i18n.initialize({ urlLocale: "ja" });
+    await i18n.loadFull();
+    assert.equal(label.string, "残り時間: 01:23:45", "动态文本保留数值参数并跟随语言更新");
     text["onDestroy"]();
+    await i18n.initialize({ urlLocale: "zh-Hans" });
 
     const calls: unknown[] = [];
     const setSprite = GlobalRes.setSprite;

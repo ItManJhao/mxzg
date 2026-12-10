@@ -48,6 +48,8 @@ import { RankingEvent } from "../../features/ranking/utils/RankingEvent";
 
 import { HeroPassController } from "../../features/commerce/HeroPassController";
 import { HeroPassEvent } from "../../features/commerce/utils/HeroPassEvent";
+import { AdventureDiaryController } from "../../features/commerce/AdventureDiaryController";
+import { AdventureDiaryEvent } from "../../features/commerce/utils/AdventureDiaryEvent";
 
 export class ApplicationRedDots {
     /** 主城就绪且配置可读取时才投影业务状态。 */
@@ -86,6 +88,7 @@ export class ApplicationRedDots {
             GlobalEvent.instance.on(CommerceEvent.MonthCardUpdated, this, this.refreshMonthCard),
             GlobalEvent.instance.on(FundEvent.Changed, this, this.refreshFund),
             GlobalEvent.instance.on(HeroPassEvent.Changed, this, this.refreshHeroPass),
+            GlobalEvent.instance.on(AdventureDiaryEvent.Changed, this, this.refreshAdventureDiary),
             GlobalEvent.instance.on(PrivilegeShopEvent.Updated, this, this.refreshPrivilegeShop),
         ];
         this.unbindSocial = [
@@ -106,6 +109,7 @@ export class ApplicationRedDots {
         this.refreshMonthCard();
         this.refreshFund();
         this.refreshHeroPass();
+        this.refreshAdventureDiary();
         this.refreshPrivilegeShop();
         if (ready) {
             this.refreshSnapshot();
@@ -236,6 +240,12 @@ export class ApplicationRedDots {
         const state = this.ready ? pass.model.availableAt(pass.nowMs) : undefined;
         GlobalRedDot.instance.set(GameRedDotKey.HERO_PASS,
             !!state && (state.hasClaimableReward || pass.model.hasClaimableTaskAt(pass.nowMs)));
+    }
+
+    /** 日记三条领取轨共用独立左轨红点，换日时立即移除旧任务提醒。 */
+    private refreshAdventureDiary(): void {
+        const diary = AdventureDiaryController.instance;
+        GlobalRedDot.instance.set(GameRedDotKey.ADVENTURE_DIARY, this.ready && diary.model.hasClaimableAt(diary.nowMs));
     }
 
     /** 日首充独立显示，免费礼包与特权页签共同汇总到充值入口。 */

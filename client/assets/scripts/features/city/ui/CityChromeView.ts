@@ -127,6 +127,8 @@ export class CityChromeView extends BaseView<CityChromeOpenArgs> {
     triggerGiftButton: Node | null = null;
     @property(Node)
     heroPassButton: Node | null = null;
+    @property(Node)
+    adventureDiaryButton: Node | null = null;
     @property(CountdownLabel)
     triggerGiftCountdown: CountdownLabel | null = null;
     /** 复用主城福利图标，进入月卡窗口。 */
@@ -348,6 +350,12 @@ export class CityChromeView extends BaseView<CityChromeOpenArgs> {
         }
     }
 
+    public setAdventureDiaryVisible(visible: boolean): void {
+        if (this.adventureDiaryButton) {
+            this.adventureDiaryButton.active = visible;
+        }
+    }
+
     /** 有有效礼包才展示红点和最近到期的服务器倒计时。 */
     public setTriggerGiftDeadline(untilMs?: number): void {
         if (this.triggerGiftButton) {
@@ -445,6 +453,10 @@ export class CityChromeView extends BaseView<CityChromeOpenArgs> {
         if (actions.openHeroPass) {
             this.bindRewardShortcut(this.requireNode(this.heroPassButton, "ActivityHeroPass"),
                 GameRedDotKey.HERO_PASS, actions.openHeroPass);
+        }
+        if (actions.openAdventureDiary) {
+            this.bindRewardShortcut(this.requireNode(this.adventureDiaryButton, "ActivityAdventureNotes"),
+                GameRedDotKey.ADVENTURE_DIARY, actions.openAdventureDiary);
         }
         if (actions.openTriggerGift) {
             this.bindEntryClick(this.requireNode(this.triggerGiftButton, "ActivityLimitGift"), actions.openTriggerGift);

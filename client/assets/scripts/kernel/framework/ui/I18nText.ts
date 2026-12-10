@@ -14,6 +14,7 @@ export class I18nText extends Component {
 
     private target: Label | RichText | null = null;
     private stop?: () => void;
+    private values: Array<string | number> = [];
     private applyFont?: (font?: I18nFontData) => void;
 
     /** 保留预制体上的文字组件，避免响应语种变化时查找已销毁节点。 */
@@ -34,6 +35,13 @@ export class I18nText extends Component {
     protected onDisable(): void { this.release(); }
     protected onDestroy(): void { this.release(); }
 
+    /** 设置动态文案与参数，切换语种时用同一参数重新格式化。 */
+    public setKey(key: string, ...values: Array<string | number>): void {
+        this.langKey = key;
+        this.values = values;
+        this.refresh();
+    }
+
     private refresh(): void {
         const i18n = GlobalI18n.instance;
         const target = this.target;
@@ -41,7 +49,7 @@ export class I18nText extends Component {
             return;
         }
         if (this.langKey) {
-            target.string = i18n.t(this.langKey);
+            target.string = i18n.t(this.langKey, ...this.values);
         }
         this.applyFont?.(i18n.font);
         if (this.shrink && target instanceof Label) {

@@ -28,7 +28,10 @@ import type { PromotionGroup } from "../../features/commerce/data/PromotionData"
 import { PromotionShell } from "../../features/commerce/ui/PromotionShell";
 import { HeroPassController } from "../../features/commerce/HeroPassController";
 import { HeroPassView } from "../../features/commerce/ui/HeroPassView";
-import type { HeroPassTaskData, HeroPassTaskKind } from "../../features/commerce/data/HeroPassData";
+import type { HeroPassTaskKind } from "../../features/commerce/data/HeroPassData";
+import type { AdventureDiaryTaskKind } from "../../features/commerce/data/AdventureDiaryData";
+import { AdventureDiaryController } from "../../features/commerce/AdventureDiaryController";
+import { AdventureDiaryView } from "../../features/commerce/ui/AdventureDiaryView";
 import { GuildView } from "../../features/guild/ui/GuildView";
 import { TriggerGiftController } from "../../features/commerce/TriggerGiftController";
 import { ConfirmView } from "../../features/common/ui/ConfirmView";
@@ -101,12 +104,14 @@ interface ApplicationPageContext {
 }
 
 /** 本场景的页面和导航，拥有主城挂点、当前导航意图及其清理句柄。 */
-const heroPassTaskRoutes: Readonly<Record<Exclude<HeroPassTaskKind,
+const activityTaskRoutes: Readonly<Record<Exclude<HeroPassTaskKind | AdventureDiaryTaskKind,
     "GEM_GAIN" | "QUICK_BATTLE" | "DUNGEON_CHALLENGE" | "CLAN_DONATE" | "CHALLENGE_CLAN_DUNGEON">, string>> = {
     ACCEPT_TAVERN_TASK: "main_pub_task",
+    ACCEPT_TAVERN_TASK_STAR_HIGH: "main_pub_task",
     ADVEN_GEM_BOX: "trial",
     ADVEN_LEVEL: "trial",
     ARENA_CHALLENGE_WIN: "arena",
+    ARENA_CHALLENGE: "arena",
     COMBINE_EQUIP: "smith",
     COMBINE_HERO: "main_hero_make",
     COMPLETE_TAVERN_TASK: "main_pub_task",
@@ -119,6 +124,7 @@ const heroPassTaskRoutes: Readonly<Record<Exclude<HeroPassTaskKind,
     GOLD_CONSUME: "smith",
     HERO_EXP_CONSUME: "hero",
     LOGIN: "city",
+    PASS_ADVEN: "trial",
     SUMMON: "main_summon",
     TOWER_CHALLENGE: "tower",
     WISH: "main_blessingpool",
@@ -166,7 +172,17 @@ export class ApplicationPages {
         const openHeroPass = (home: HomeView) => {
             if (authorized() && heroPass.model.availableAt(heroPass.nowMs)) {
                 void ui.openChild(home, HeroPassView, {
-                    account: model, openItemInfo, openTask: task => this.openHeroPassTask(task, openRechargeShop),
+                    account: model, openItemInfo,
+                    openTask: task => this.openActivityTask(task.kind, task.target, openRechargeShop),
+                }).catch(() => {});
+            }
+        };
+        const diary = AdventureDiaryController.instance;
+        const openAdventureDiary = (home: HomeView) => {
+            if (authorized() && diary.model.availableAt(diary.nowMs)) {
+                void ui.openChild(home, AdventureDiaryView, {
+                    openItemInfo, openRecharge: openRechargeShop,
+                    openTask: task => this.openActivityTask(task.kind, task.target, openRechargeShop),
                 }).catch(() => {});
             }
         };
@@ -306,6 +322,7 @@ export class ApplicationPages {
                             if (CITY_BAR.some(tab => tab.id === id)) {
                                 ui.closeById("promotion-shell");
                                 ui.closeById("hero-pass");
+                                ui.closeById("adventure-diary");
                             }
                             if (id === "recharge-shop") {
                                 openRechargeShop();
@@ -319,6 +336,10 @@ export class ApplicationPages {
                             }
                             if (id === "hero-pass") {
                                 openHeroPass(home);
+                                return true;
+                            }
+                            if (id === "adventure-diary") {
+                                openAdventureDiary(home);
                                 return true;
                             }
                             if (id === "trigger-gift") {
@@ -382,9 +403,9 @@ export class ApplicationPages {
         ];
     }
 
-    /** 战令跳转复用各玩法准入，具体副本与公会子页走原有页面动作。 */
-    private openHeroPassTask(task: HeroPassTaskData, recharge: () => void): boolean {
-        switch (task.kind) {
+    /** 战令与日记均走原玩法准入，允许携带目标子页。 */
+    private openActivityTask(kind: HeroPassTaskKind | AdventureDiaryTaskKind, target: number, recharge: () => void): boolean {
+        switch (kind) {
             case "GEM_GAIN":
                 recharge();
                 return true;
@@ -396,13 +417,13 @@ export class ApplicationPages {
                 } });
             case "DUNGEON_CHALLENGE":
                 return this.features.open("gold-dungeon", {
-                    initialDungeon: task.target === 2 ? "experience" : task.target === 3 ? "hero" : "gold",
+                    initialDungeon: target === 2 ? "experience" : target === 3 ? "hero" : "gold",
                 });
             case "CLAN_DONATE":
             case "CHALLENGE_CLAN_DUNGEON":
                 return this.features.open("clan", { opened: view => {
                     if (view instanceof GuildView) {
-                        if (task.kind === "CLAN_DONATE") {
+                        if (kind === "CLAN_DONATE") {
                             view.openDonation();
                         } else {
                             view.openDungeon();
@@ -410,7 +431,7 @@ export class ApplicationPages {
                     }
                 } });
             default:
-                return this.features.open(heroPassTaskRoutes[task.kind], {});
+                return this.features.open(activityTaskRoutes[kind], {});
         }
     }
 

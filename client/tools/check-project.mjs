@@ -59,6 +59,7 @@ const suites = [
   ["dreamland-support", "ts", "client/tools/dreamland-support-check.ts"],
   ["game-protocol", "ts", "client/tools/game-protocol-check.ts"],
   ["commerce", "ts", "client/tools/commerce-check.ts"],
+  ["adventure-diary", "ts", "client/tools/adventure-diary-check.ts"],
   ["commerce-pack-rules-generated", "python", "tools/export_commerce_pack_rules.py", "--check"],
   ["commerce-trigger-gift-rules-generated", "python", "tools/export_commerce_trigger_gift_rules.py", "--check"],
   ["commerce-hero-pass-rules-generated", "python", "tools/export_commerce_hero_pass_rules.py", "--check"],
