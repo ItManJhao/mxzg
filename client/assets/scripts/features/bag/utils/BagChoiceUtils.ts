@@ -17,13 +17,13 @@ export class BagChoiceUtils {
         return BagChoiceUtils.configuredOptions(itemId) !== undefined;
     }
 
-    /** 保留旧运行表顺序和 optionIndex，名称跟随项目当前语言。 */
+    /** 保留选项编号和顺序，固定英雄卡按发奖模板和星级显示。 */
     public static options(itemId: number): BagChoiceOptionData[] {
-        return (BagChoiceUtils.configuredOptions(itemId) ?? []).map(({ optionIndex, itemId: rewardId, quantity }) => {
-            const hero = HeroCatalog.find(rewardId);
+        return (BagChoiceUtils.configuredOptions(itemId) ?? []).map(({ optionIndex, itemId: rewardId, quantity, hero: fixedHero }) => {
+            const hero = HeroCatalog.find(fixedHero?.templateId ?? rewardId);
             if (hero?.icon && hero.elem) {
                 return { optionIndex, name: hero.name, icon: hero.icon, fallback: HERO_FACE_FALLBACK,
-                    frame: GameAssetPathUtils.qualityFrame(5), element: hero.elem, quantity };
+                    frame: GameAssetPathUtils.qualityFrame(5), element: hero.elem, star: fixedHero?.star ?? 5, quantity };
             }
             const face = BagItemCatalog.face(rewardId, quantity);
             return { optionIndex, name: face.title, icon: face.icon, fallback: face.fallback, frame: face.frame, quantity };

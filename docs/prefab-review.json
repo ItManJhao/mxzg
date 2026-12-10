@@ -4558,6 +4558,51 @@
     "sha256": "771dbf9d264cd31fe1ab1c5c1c18f969cfba429eb0a62cb32cf377e3d033d463"
   },
   {
+    "path": "client/assets/bundles/module/commerce/prefabs/TriggerGiftPanel.prefab",
+    "classes": [
+      "TriggerGiftPanel"
+    ],
+    "root": {
+      "position": {
+        "__type__": "cc.Vec3",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "__type__": "cc.Vec3",
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "size": {
+        "__type__": "cc.Size",
+        "width": 640,
+        "height": 760
+      },
+      "anchor": {
+        "__type__": "cc.Vec2",
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "components": {
+      "Widget": 0,
+      "Layout": 1,
+      "Mask": 0,
+      "ScrollView": 0,
+      "Animation": 0,
+      "PrefabInstance": 0
+    },
+    "specialAnchors": [],
+    "scrolls": [],
+    "warnings": [],
+    "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
+    "reviewStatus": "结构检查通过但视觉待验收",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "286aeabd388b655d913dd7b38cf1096253f82e5430f65348ab5710a84aafcd4c"
+  },
+  {
     "path": "client/assets/bundles/module/common/prefabs/BagItemView.prefab",
     "classes": [
       "BagItemView",
@@ -4735,7 +4780,7 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "结构检查通过但视觉待验收",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "d113120bf7298a2d76fae14faa3d92397f3c47ac85414568b7763bd3079f5120"
+    "sha256": "57e86ef20e36113663ac57ed7e5251e68e145fbcdacb644793cb21d453b2fea0"
   },
   {
     "path": "client/assets/bundles/module/common/prefabs/CurrencyBar.prefab",
@@ -10275,6 +10320,13 @@
           0.5,
           1
         ]
+      },
+      {
+        "node": "TriggerGiftCountdown",
+        "anchor": [
+          0.5,
+          1
+        ]
       }
     ],
     "scrolls": [],
@@ -10282,7 +10334,7 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "结构检查通过但视觉待验收",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "3c6ba37478e038ea91e2eb8aec1dba5309113c62979405fe264afdea1b9d1d0e"
+    "sha256": "f22567df219d4165fe2739454ea64d16d0b24d879ca0233c639e9c3c84a566b1"
   },
   {
     "path": "client/assets/bundles/module/home/prefabs/CityHubView.prefab",

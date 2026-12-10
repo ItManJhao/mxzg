@@ -13,6 +13,7 @@ import { BlackMarketController } from "../../features/blackmarket/BlackMarketCon
 import { ChatController } from "../../features/chat/ChatController";
 import { CommerceController } from "../../features/commerce/CommerceController";
 import { CommercePacksController } from "../../features/commerce/CommercePacksController";
+import { TriggerGiftController } from "../../features/commerce/TriggerGiftController";
 import { FirstRechargeController } from "../../features/commerce/FirstRechargeController";
 import { MonthCardController } from "../../features/commerce/MonthCardController";
 import { FundController } from "../../features/commerce/FundController";
@@ -78,6 +79,7 @@ export class FeatureSessions {
             start(BlackMarketController.instance, operations, model),
             start(CommerceController.instance, operations, rewards),
             start(CommercePacksController.instance, operations, rewards),
+            start(TriggerGiftController.instance, operations),
             start(FirstRechargeController.instance, operations),
             start(MonthCardController.instance, operations, rewards),
             start(FundController.instance, operations, rewards),

@@ -14,9 +14,10 @@ import { CommerceModel } from "../CommerceModel";
 import { FundController } from "../FundController";
 import { MonthCardController } from "../MonthCardController";
 import { MonthCardModel } from "../MonthCardModel";
-import { PROMOTION_TABS, type PromotionGroup, type PromotionPage, type PromotionShellArgs, type PromotionTabData,
-    type PromotionTabId } from "../data/PromotionData";
+import { TriggerGiftController } from "../TriggerGiftController";
+import { PROMOTION_TABS, type PromotionGroup, type PromotionPage, type PromotionShellArgs, type PromotionTabData } from "../data/PromotionData";
 import { CommerceEvent } from "../utils/CommerceEvent";
+import { TriggerGiftEvent } from "../utils/TriggerGiftEvent";
 import { FundEvent } from "../utils/FundEvent";
 import { PromotionLayoutUtils as Layout } from "../utils/PromotionLayoutUtils";
 import { CommerceSandboxView } from "./CommerceSandboxView";
@@ -27,6 +28,7 @@ import { MonthFundView } from "./MonthFundView";
 import { PrivilegeShopView } from "./PrivilegeShopView";
 import { PromotionTabCell } from "./PromotionTabCell";
 import { RechargeShopView } from "./RechargeShopView";
+import { TriggerGiftPanel } from "./TriggerGiftPanel";
 
 const { ccclass, property } = _decorator;
 const PREFABS: Readonly<Record<PromotionPage, string>> = {
@@ -38,9 +40,10 @@ const PREFABS: Readonly<Record<PromotionPage, string>> = {
     "packs-daily": "bundles/module/commerce/prefabs/CommercePacksPage",
     "packs-weekly": "bundles/module/commerce/prefabs/CommercePacksPage",
     "packs-monthly": "bundles/module/commerce/prefabs/CommercePacksPage",
+    "trigger-gift": "bundles/module/commerce/prefabs/TriggerGiftPanel",
 };
 
-type EmbeddedPage = RechargeShopView | MonthCardView | PrivilegeShopView | GrowthFundView | MonthFundView | CommercePacksPage;
+type EmbeddedPage = RechargeShopView | MonthCardView | PrivilegeShopView | GrowthFundView | MonthFundView | CommercePacksPage | TriggerGiftPanel;
 
 @UIRegistry.view({
     id: "promotion-shell",
@@ -90,6 +93,8 @@ export class PromotionShell extends BaseView<PromotionShellArgs> {
             this.onEvent(CommerceEvent.SandboxReady, this.openSandbox);
             this.onEvent(CommerceEvent.MonthCardUpdated, this.selectDefaultWhenReady);
             this.onEvent(FundEvent.Changed, this.selectDefaultWhenReady);
+            this.onEvent(TriggerGiftEvent.Changed, this.onGiftChanged);
+            this.onEvent(CommerceEvent.Updated, this.onOrderChanged);
             const wallet = instantiate(this.walletPrefab);
             wallet.parent = this.walletHost;
             const bar = wallet.getComponent(CurrencyBar)!;
@@ -101,10 +106,10 @@ export class PromotionShell extends BaseView<PromotionShellArgs> {
     }
 
     /** 同一个壳内变换路由，挂载过的子页与沙盒窗仍由本壳持有。 */
-    public navigate(group: PromotionGroup, tabId?: PromotionTabId): void {
+    public navigate(group: PromotionGroup, tabId?: string): void {
         if (group !== this.group) {
             this.group = group;
-            this.rebuildTabs();
+            this.rebuildTabs(this.tabsFor(group));
         }
         this.awaitDefault = !tabId && this.defaultStatusDue();
         this.select(this.tabs.find(tab => tab.id === tabId)
@@ -145,11 +150,58 @@ export class PromotionShell extends BaseView<PromotionShellArgs> {
         }
     }
 
-    private rebuildTabs(): void {
+    private tabsFor(group: PromotionGroup): PromotionTabData[] {
+        if (group !== "trigger-gift") {
+            return PROMOTION_TABS[group].slice().sort((left, right) => left.order - right.order);
+        }
+        const gifts = TriggerGiftController.instance;
+        return gifts.model.offersAt(gifts.nowMs).map(offer => ({
+            id: offer.offerId, page: "trigger-gift", order: offer.sortOrder,
+            label: `commerce.triggerGift.tab${offer.tabGroup}`, triggerTabGroup: offer.tabGroup,
+        }));
+    }
+
+    /** 保持选中报价，旧报价过期或售罄时切到服务端排序首项。 */
+    private readonly onGiftChanged = (): void => {
+        if (this.group !== "trigger-gift") {
+            return;
+        }
+        if (!TriggerGiftController.instance.model.loaded) {
+            this.onOrderChanged();
+            return;
+        }
+        const tabs = this.tabsFor(this.group);
+        if (tabs.length !== this.tabs.length || tabs.some((tab, index) => tab.id !== this.tabs[index].id)) {
+            const selected = this.selected?.id;
+            this.rebuildTabs(tabs);
+            this.select(this.tabs.find(tab => tab.id === selected) ?? this.tabs[0]);
+        }
+        this.onOrderChanged();
+    };
+
+    private readonly onOrderChanged = (): void => {
+        if (this.group !== "trigger-gift") {
+            return;
+        }
+        const commerce = CommerceController.instance;
+        if (!this.tabs.length && TriggerGiftController.instance.model.loaded && !commerce.hasTriggerGiftOrder) {
+            this.close();
+            return;
+        }
+        if (this.current instanceof TriggerGiftPanel) {
+            const gifts = TriggerGiftController.instance;
+            const id = this.selected!.id;
+            const offer = gifts.model.offersAt(gifts.nowMs).find(row => row.offerId === id);
+            const blocked = !commerce.canUseQuote || !!CommerceModel.instance.snapshot.sandboxOrder;
+            this.current.render(offer ?? null, blocked, () => gifts.buy(id));
+        }
+    };
+
+    private rebuildTabs(tabs: PromotionTabData[]): void {
         const content = this.tabScroll.content!;
         this.clearTabs();
-        this.tabs = PROMOTION_TABS[this.group!].slice().sort((left, right) => left.order - right.order);
-        const icons = {
+        this.tabs = tabs;
+        const icons: Readonly<Record<string, SpriteFrame>> = {
             "recharge-shop": this.rechargeIcon, "privilege-shop": this.privilegeIcon,
             "month-card-honor": this.honorIcon, "month-card-supreme": this.supremeIcon,
             "growth-fund": this.growthFundIcon,
@@ -166,7 +218,8 @@ export class PromotionShell extends BaseView<PromotionShellArgs> {
         this.cells = this.tabs.map((tab, index) => {
             const node = instantiate(this.tabPrefab);
             const cell = node.getComponent(PromotionTabCell)!;
-            cell.bind(tab, icons[tab.id], () => {
+            const icon = tab.triggerTabGroup === undefined ? icons[tab.id] : `commerce/ui/trigger-gift/tab-${tab.triggerTabGroup}`;
+            cell.bind(tab, icon, () => {
                 this.awaitDefault = false;
                 this.select(tab);
             });
@@ -257,6 +310,11 @@ export class PromotionShell extends BaseView<PromotionShellArgs> {
             return page;
         }
         const openItemInfo = this.args!.openItemInfo;
+        if (tab.page === "trigger-gift") {
+            const page = node.getComponent(TriggerGiftPanel)!;
+            page.runOpen({ openItemInfo });
+            return page;
+        }
         if (tab.periodType) {
             const page = node.getComponent(CommercePacksPage)!;
             page.runOpen({ periodType: tab.periodType, openItemInfo });
@@ -299,6 +357,9 @@ export class PromotionShell extends BaseView<PromotionShellArgs> {
         page.setContentSize(this.contentHost.width, this.contentHost.height);
         page.node.active = true;
         this.current = page;
+        if (page instanceof TriggerGiftPanel) {
+            this.onOrderChanged();
+        }
         if (page instanceof GrowthFundView || page instanceof CommercePacksPage) {
             page.onSelected();
         }

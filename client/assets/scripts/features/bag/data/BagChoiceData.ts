@@ -12,6 +12,7 @@ export interface BagChoiceOptionData {
     readonly fallback: string;
     readonly frame: string;
     readonly element?: number;
+    readonly star?: number;
     readonly quantity: number;
 }
 

@@ -123,6 +123,10 @@ export class CityChromeView extends BaseView<CityChromeOpenArgs> {
     /** 当日未领完并达到开放等级时显示每日首充。 */
     @property(Node)
     dailyPurchaseButton: Node | null = null;
+    @property(Node)
+    triggerGiftButton: Node | null = null;
+    @property(CountdownLabel)
+    triggerGiftCountdown: CountdownLabel | null = null;
     /** 复用主城福利图标，进入月卡窗口。 */
     @property(Node)
     monthCardButton: Node | null = null;
@@ -335,6 +339,18 @@ export class CityChromeView extends BaseView<CityChromeOpenArgs> {
         }
     }
 
+    /** 有有效礼包才展示红点和最近到期的服务器倒计时。 */
+    public setTriggerGiftDeadline(untilMs?: number): void {
+        if (this.triggerGiftButton) {
+            this.triggerGiftButton.active = untilMs !== undefined;
+        }
+        if (untilMs === undefined) {
+            this.triggerGiftCountdown?.stop();
+        } else {
+            this.triggerGiftCountdown?.startUntil(Math.ceil(untilMs / 1000));
+        }
+    }
+
     /** 校验必须由预制体提供的节点及数组；缺失时由宿主报告开页失败。 */
     private validateBindings(): void {
         const required: Array<[Node | null, string]> = [
@@ -416,6 +432,9 @@ export class CityChromeView extends BaseView<CityChromeOpenArgs> {
         if (actions.openDailyPurchase) {
             this.bindRewardShortcut(this.requireNode(this.dailyPurchaseButton, "ActivityDailyRecharge"),
                 GameRedDotKey.DAILY_PURCHASE, actions.openDailyPurchase);
+        }
+        if (actions.openTriggerGift) {
+            this.bindEntryClick(this.requireNode(this.triggerGiftButton, "ActivityLimitGift"), actions.openTriggerGift);
         }
         if (actions.openMonthCard) {
             this.bindRewardShortcut(this.requireNode(this.monthCardButton, "ActivityWelfare"),

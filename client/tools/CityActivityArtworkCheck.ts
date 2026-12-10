@@ -47,7 +47,7 @@ export function cityActivityTitles(data: ActivityPart[]): Map<string, string> {
         assert.equal(button?._target?.__id__, index, name + " 的触摸和过渡目标");
         assert.ok(components(node).some(part => part.__type__ === "e3fc0I2DZJBtqKQABUy3WRm"), name + " 的增强按钮");
         const sprite = components(node).find(part => part.__type__ === "cc.Sprite");
-        if (name === "ActivityWelfare" || name === "ActivityDailyRecharge") {
+        if (name === "ActivityWelfare" || name === "ActivityDailyRecharge" || name === "ActivityLimitGift") {
             assert.equal(sprite?._type, 0, name + " 的无字图标保留完整画布");
         } else {
             assert.deepEqual([sprite?._type, sprite?._fillType, sprite?._fillStart, sprite?._fillRange],

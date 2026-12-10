@@ -1,8 +1,9 @@
-/** 已开放自选组的奖励预览，取自 gameplay/bag-choice-rules.json，沿用服务端的选项编号与顺序。 */
+/** 已开放自选组的奖励预览，沿用 gameplay/bag-choice-rules.json 的编号和顺序。固定英雄取自 fixed-hero-cards.json。 */
 interface BagChoiceRewardData {
     readonly optionIndex: number;
     readonly itemId: number;
     readonly quantity: number;
+    readonly hero?: { readonly templateId: number; readonly star: number };
 }
 
 export const BAG_CHOICE_OPTIONS: Readonly<Partial<Record<number, readonly BagChoiceRewardData[]>>> = {
@@ -49,6 +50,33 @@ export const BAG_CHOICE_OPTIONS: Readonly<Partial<Record<number, readonly BagCho
         { optionIndex: 38, itemId: 10505011, quantity: 1 },
         { optionIndex: 39, itemId: 10505015, quantity: 1 },
         { optionIndex: 40, itemId: 10505014, quantity: 1 },
+    ],
+    3: [
+        { optionIndex: 41, itemId: 30104004, quantity: 1, hero: { templateId: 10104004, star: 5 } },
+        { optionIndex: 42, itemId: 30104005, quantity: 1, hero: { templateId: 10104005, star: 5 } },
+        { optionIndex: 43, itemId: 30104012, quantity: 1, hero: { templateId: 10104012, star: 5 } },
+        { optionIndex: 44, itemId: 30104016, quantity: 1, hero: { templateId: 10104016, star: 5 } },
+        { optionIndex: 45, itemId: 30104017, quantity: 1, hero: { templateId: 10104017, star: 5 } },
+        { optionIndex: 46, itemId: 30204004, quantity: 1, hero: { templateId: 10204004, star: 5 } },
+        { optionIndex: 47, itemId: 30204005, quantity: 1, hero: { templateId: 10204005, star: 5 } },
+        { optionIndex: 48, itemId: 30204012, quantity: 1, hero: { templateId: 10204012, star: 5 } },
+        { optionIndex: 49, itemId: 30204016, quantity: 1, hero: { templateId: 10204016, star: 5 } },
+        { optionIndex: 50, itemId: 30204017, quantity: 1, hero: { templateId: 10204017, star: 5 } },
+        { optionIndex: 51, itemId: 30304004, quantity: 1, hero: { templateId: 10304004, star: 5 } },
+        { optionIndex: 52, itemId: 30304005, quantity: 1, hero: { templateId: 10304005, star: 5 } },
+        { optionIndex: 53, itemId: 30304012, quantity: 1, hero: { templateId: 10304012, star: 5 } },
+        { optionIndex: 54, itemId: 30304016, quantity: 1, hero: { templateId: 10304016, star: 5 } },
+        { optionIndex: 55, itemId: 30304017, quantity: 1, hero: { templateId: 10304017, star: 5 } },
+    ],
+    4: [
+        { optionIndex: 56, itemId: 30404002, quantity: 1, hero: { templateId: 10404002, star: 5 } },
+        { optionIndex: 57, itemId: 30404003, quantity: 1, hero: { templateId: 10404003, star: 5 } },
+        { optionIndex: 58, itemId: 30404012, quantity: 1, hero: { templateId: 10404012, star: 5 } },
+        { optionIndex: 59, itemId: 30404013, quantity: 1, hero: { templateId: 10404013, star: 5 } },
+        { optionIndex: 60, itemId: 30504002, quantity: 1, hero: { templateId: 10504002, star: 5 } },
+        { optionIndex: 61, itemId: 30505008, quantity: 1, hero: { templateId: 10505008, star: 5 } },
+        { optionIndex: 62, itemId: 30504012, quantity: 1, hero: { templateId: 10504012, star: 5 } },
+        { optionIndex: 63, itemId: 30504013, quantity: 1, hero: { templateId: 10504013, star: 5 } },
     ],
     5: [
         { optionIndex: 64, itemId: 1031002, quantity: 1 },

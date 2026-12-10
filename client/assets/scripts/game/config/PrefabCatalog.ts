@@ -74,6 +74,7 @@ export const PREFAB_UUID: Readonly<Record<string, string>> = {
   "bundles/module/commerce/prefabs/PromotionTabCell": "3c9393a0-6890-41cd-b474-05f5a40aa5b8",
   "bundles/module/commerce/prefabs/RechargeProductCell": "ef351212-c962-4a23-8f43-3f438009909e",
   "bundles/module/commerce/prefabs/RechargeShopView": "ab89eac3-dcfc-4b01-8cc5-244c5049d532",
+  "bundles/module/commerce/prefabs/TriggerGiftPanel": "3955fd73-508c-4496-b6e1-458c34c7ab08",
   "bundles/module/common/prefabs/BagItemView": "c4e8a1b2-7d33-4f61-9a20-6b5e0d4c8f11",
   "bundles/module/common/prefabs/CommonDialogShell": "dad06b48-411a-4f35-a018-81d915170918",
   "bundles/module/common/prefabs/CommonPanel1": "a947bf3d-bdb0-4b1c-b9c5-30997719c343",

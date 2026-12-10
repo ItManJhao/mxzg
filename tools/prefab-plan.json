@@ -104,7 +104,8 @@
         "PromotionShell",
         "PromotionTabCell",
         "RechargeProductCell",
-        "RechargeShopView"
+        "RechargeShopView",
+        "TriggerGiftPanel"
       ]
     },
     {

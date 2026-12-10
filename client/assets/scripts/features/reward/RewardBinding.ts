@@ -215,6 +215,7 @@ export class RewardBinding {
         }
         if (this.isCurrentScope(scope)) {
             this.model.completeDisplay(notice.receiptId);
+            GlobalEvent.instance.emit(RewardEvent.DisplayClosed, notice);
             this.model.notify();
         }
     }

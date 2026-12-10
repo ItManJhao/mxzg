@@ -30,6 +30,7 @@ import { installUiLocale } from "./LocalizedUiFixture";
 
 const BAG = "client/assets/bundles/module/bag/";
 const BOXES = [905301, 905302] as const;
+const FIXED_HERO_BOXES = [[905303, 3, 15], [905304, 4, 8]] as const;
 const PACK_BOXES = [[905215, 5, 9], [905311, 11, 5], [908407, 25, 3]] as const;
 const { resolveBundleFile } = require(process.cwd() + "/tools/bundle-paths.cjs");
 const config = ProjectConfigStore.instance;
@@ -46,16 +47,24 @@ async function setLocale(locale: string): Promise<void> {
 /** 以服务端同源规则核对结构、数量、顺序、真实配置和两语头像。 */
 function checkOptions(locale: string): string[][] {
     const rules = read("backend/src/main/resources/gameplay/bag-choice-rules.json");
-    for (const group of [1, 2, ...PACK_BOXES.map(([, group]) => group)]) {
+    const cards: Array<{ key: number; templateId: number; star: number }> =
+        read("backend/src/main/resources/gameplay/fixed-hero-cards.json").cards;
+    for (const group of [1, 2, ...FIXED_HERO_BOXES.map(([, group]) => group), ...PACK_BOXES.map(([, group]) => group)]) {
         const projected = rules.options.filter((entry: { group: number }) => entry.group === group)
             .map((entry: { optionIndex: number; rewards: Array<{ itemId: number; quantity: number }> }) => {
                 assert.equal(entry.rewards.length, 1);
-                return { optionIndex: entry.optionIndex, ...entry.rewards[0] };
+                const reward = { optionIndex: entry.optionIndex, ...entry.rewards[0] };
+                const item = config.requireConfig(GlobalConfig.Item, reward.itemId);
+                if (item.type !== 9) {
+                    return reward;
+                }
+                const card = cards.find(candidate => candidate.key === item.use_value);
+                assert(card);
+                return { ...reward, hero: { templateId: card.templateId, star: card.star } };
             });
         assert.deepEqual(BAG_CHOICE_OPTIONS[group], projected);
     }
     assert.deepEqual(BOXES.map(id => BagChoiceUtils.options(id).length), [21, 19]);
-    assert.equal(BagChoiceUtils.supports(905303), false);
     const materialNames = PACK_BOXES.map(([itemId, group, count]) => {
         assert(BagChoiceUtils.supports(itemId));
         assert.equal(config.requireConfig(GlobalConfig.Item, itemId).use_value, group);
@@ -68,28 +77,37 @@ function checkOptions(locale: string): string[][] {
             assert.equal(option.quantity, reward.quantity);
             assert.equal(option.name, i18n.text(item.name!));
             assert.equal(option.element, undefined);
+            assert.equal(option.star, undefined);
             assert(existsSync(resolveBundleFile(option.icon + ".png")), option.icon);
             assert(existsSync(resolveBundleFile(option.frame + ".png")), option.frame);
             return option.name;
         });
     });
-    const heroNames = BOXES.map((itemId, index) => {
+    const heroNames = [...BOXES, ...FIXED_HERO_BOXES.map(([itemId]) => itemId)].map((itemId, index) => {
         const choices = BagChoiceUtils.options(itemId);
-        assert.equal(config.requireConfig(GlobalConfig.Item, itemId).use_value, index + 1);
-        const expectedElements = index === 0 ? [1, 2, 3] : [4, 5];
+        const group = index + 1;
+        assert(BagChoiceUtils.supports(itemId));
+        assert.equal(config.requireConfig(GlobalConfig.Item, itemId).use_value, group);
+        const expectedElements = group % 2 === 1 ? [1, 2, 3] : [4, 5];
         assert.deepEqual(Array.from(new Set(choices.map(option => option.element))), expectedElements);
-        for (const option of choices) {
-            const templateId = BAG_CHOICE_OPTIONS[index === 0 ? 1 : 2]!
-                .find(entry => entry.optionIndex === option.optionIndex)!.itemId;
+        const configured = BAG_CHOICE_OPTIONS[group]!;
+        assert.equal(choices.length, configured.length);
+        return choices.map((option, slot) => {
+            const reward = configured[slot];
+            const templateId = reward.hero?.templateId ?? reward.itemId;
             const hero = config.requireConfig(GlobalConfig.HeroType, templateId);
-            assert.equal(hero.star, 5);
+            assert.equal(option.optionIndex, reward.optionIndex);
+            assert.equal(option.quantity, reward.quantity);
+            assert.equal(hero.star, reward.hero ? 4 : 5);
+            assert.equal(option.star, 5);
             assert.equal(hero.elem, option.element);
             const word = i18n.text(String(templateId));
             assert(word, locale + "语种包缺少英雄名称：" + templateId);
             assert.equal(option.name, word.trim());
+            assert(existsSync(resolveBundleFile(option.frame + ".png")), option.frame);
             assert(existsSync("client/assets/bundles/module/" + option.icon + ".png"), option.icon);
-        }
-        return choices.map(option => option.name);
+            return option.name;
+        });
     });
     return heroNames.concat(materialNames);
 }

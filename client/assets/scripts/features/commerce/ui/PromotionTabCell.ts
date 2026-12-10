@@ -1,5 +1,6 @@
 /** 商业化页签显示图标、选中态与独立的权威红点，由壳创建。 */
 import { _decorator, Color, Component, Label, Node, Sprite, SpriteFrame, UITransform } from "cc";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import { GlobalRedDot } from "../../../kernel/framework/ui/GlobalRedDot";
 import { I18nText } from "../../../kernel/framework/ui/I18nText";
 import { UIButton } from "../../../kernel/framework/ui/UIButton";
@@ -22,12 +23,17 @@ export class PromotionTabCell extends Component {
     private release?: () => void;
 
     /** 由壳在节点激活前配置。页签换组时销毁并解除订阅。 */
-    public bind(tab: PromotionTabData, icon: SpriteFrame, select: () => void): void {
+    public bind(tab: PromotionTabData, icon: SpriteFrame | string, select: () => void): void {
         const iconNode = this.icon.node;
-        this.icon.spriteFrame = icon;
-        const size = icon.originalSize;
-        const scale = Math.min(76 / size.width, 76 / size.height);
-        iconNode.getComponent(UITransform)!.setContentSize(size.width * scale, size.height * scale);
+        if (typeof icon === "string") {
+            void GlobalRes.getSpriteFrame(iconNode, icon).then(frame => {
+                if (iconNode.isValid) {
+                    this.setIcon(frame);
+                }
+            }).catch(() => {});
+        } else {
+            this.setIcon(icon);
+        }
         if (tab.page === "month-fund") {
             const { x, z } = iconNode.position;
             iconNode.setPosition(x, this.monthFundIconY, z);
@@ -46,6 +52,13 @@ export class PromotionTabCell extends Component {
                 stopDot();
             }
         };
+    }
+
+    private setIcon(frame: SpriteFrame): void {
+        this.icon.spriteFrame = frame;
+        const size = frame.originalSize;
+        const scale = Math.min(76 / size.width, 76 / size.height);
+        this.icon.node.getComponent(UITransform)!.setContentSize(size.width * scale, size.height * scale);
     }
 
     /** 高亮页签放大时仍留在滚动槽内，未选中图标和标题压暗。 */

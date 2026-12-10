@@ -29,6 +29,8 @@ import { BagModel } from "../../bag/BagModel";
 import { BagEvent } from "../../bag/utils/BagEvent";
 import { FirstRechargeModel } from "../../commerce/FirstRechargeModel";
 import { CommercePacksModel } from "../../commerce/CommercePacksModel";
+import { TriggerGiftController } from "../../commerce/TriggerGiftController";
+import { TriggerGiftEvent } from "../../commerce/utils/TriggerGiftEvent";
 import { CommercePacksEvent } from "../../commerce/utils/CommercePacksEvent";
 import { CommerceEvent } from "../../commerce/utils/CommerceEvent";
 import { GuildModel } from "../../guild/GuildModel";
@@ -129,6 +131,7 @@ export class HomeView extends BaseView implements IHomeView {
             cityNode.active = cityVisible;
         }
         this.chrome?.setCityExtras(cityVisible);
+        this.refreshTriggerGiftShortcut();
         this.refreshWorldBossShortcut();
         this.syncGuildWarShortcut();
     }
@@ -149,6 +152,7 @@ export class HomeView extends BaseView implements IHomeView {
         this.ownListener(GlobalEvent.instance.on(GuildEvent.WarUpdated, this, this.refreshGuildWarShortcut));
         this.onEvent(CommerceEvent.FirstRechargeUpdated, this.refreshFirstRechargeShortcut);
         this.onEvent(CommercePacksEvent.Changed, this.refreshDailyPurchaseShortcut);
+        this.onEvent(TriggerGiftEvent.Changed, this.refreshTriggerGiftShortcut);
         const activityTicker = setInterval(() => {
             this.refreshWorldBossShortcut();
             if (this.cityVisible) {
@@ -191,6 +195,7 @@ export class HomeView extends BaseView implements IHomeView {
                     openActivity: () => this.actions?.openFeature("activity"),
                     openFirstRecharge: () => this.actions?.openFeature("first-recharge"),
                     openDailyPurchase: () => this.actions?.openFeature("daily-purchase"),
+                    openTriggerGift: () => this.actions?.openFeature("trigger-gift"),
                     openMonthCard: () => this.actions?.openFeature("month-card"),
                     openMonthFund: () => this.actions?.openFeature("month-fund"),
                     openPrivilegeShop: () => this.actions?.openFeature("privilege-shop"),
@@ -245,6 +250,12 @@ export class HomeView extends BaseView implements IHomeView {
 
     private refreshDailyPurchaseShortcut(): void {
         this.chrome?.setDailyPurchaseVisible(CommercePacksModel.instance.entryVisible);
+    }
+
+    /** 按当前有效礼包的最近截止时间更新右侧活动入口。 */
+    private refreshTriggerGiftShortcut(): void {
+        const gift = TriggerGiftController.instance;
+        this.chrome?.setTriggerGiftDeadline(this.cityVisible ? gift.model.nextExpiry(gift.nowMs) : undefined);
     }
 
     /** 读取旧版主城原曲，异步返回时仅给仍打开且存活的页面创建音源。 */

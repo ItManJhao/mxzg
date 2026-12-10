@@ -166,6 +166,7 @@ export class AccountComposition {
                 case Protocol.COMMERCE_FUND_CHANGED:
                 case Protocol.COMMERCE_DAILY_PURCHASE_CHANGED:
                 case Protocol.COMMERCE_PACKS_CHANGED:
+                case Protocol.COMMERCE_TRIGGER_GIFT_CHANGED:
                     acceptCommerceChange?.(frame);
                     break;
                 case Protocol.GUILD_UPDATED:

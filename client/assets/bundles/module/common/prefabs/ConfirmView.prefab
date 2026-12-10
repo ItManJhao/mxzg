@@ -535,7 +535,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 210,
+      "width": 108,
       "height": 42
     },
     "_anchorPoint": {
@@ -579,7 +579,7 @@
     "_fontFamily": "Arial",
     "_lineHeight": 34,
     "_overflow": 2,
-    "_enableWrapText": true,
+    "_enableWrapText": false,
     "_font": null,
     "_isSystemFontUsed": true,
     "_spacingX": 0,

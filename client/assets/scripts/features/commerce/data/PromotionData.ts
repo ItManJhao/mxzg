@@ -5,14 +5,12 @@ import type { AccountModel } from "../../account/AccountModel";
 import { GameRedDotKey } from "../../common/utils/GameRedDotKey";
 import type { BaseView } from "../../../kernel/framework/ui/BaseView";
 
-export type PromotionGroup = "recharge" | "welfare" | "month-fund" | "activity";
-export type PromotionTabId = "recharge-shop" | "privilege-shop" | "month-card-honor" | "month-card-supreme"
-    | "growth-fund" | "month-fund-standard" | "month-fund-premium" | "packs-daily" | "packs-weekly" | "packs-monthly";
+export type PromotionGroup = "recharge" | "welfare" | "month-fund" | "activity" | "trigger-gift";
 export type PromotionPage = "recharge" | "privilege" | "month-card" | "growth-fund" | "month-fund"
-    | "packs-daily" | "packs-weekly" | "packs-monthly";
+    | "packs-daily" | "packs-weekly" | "packs-monthly" | "trigger-gift";
 
 export interface PromotionTabData {
-    readonly id: PromotionTabId;
+    readonly id: string;
     readonly page: PromotionPage;
     readonly order: number;
     readonly label: string;
@@ -20,11 +18,12 @@ export interface PromotionTabData {
     readonly cardType?: 1 | 2;
     readonly fundProductId?: MonthFundProductId;
     readonly periodType?: PackPeriodType;
+    readonly triggerTabGroup?: number;
 }
 
 export interface PromotionShellArgs {
     readonly group: PromotionGroup;
-    readonly tabId?: PromotionTabId;
+    readonly tabId?: string;
     readonly account: AccountModel;
     /** 主城底栏在当前视口中的高度，单位与引擎可见区域一致。 */
     readonly bottomNavigationHeight: () => number;
@@ -55,4 +54,5 @@ export const PROMOTION_TABS: Readonly<Record<PromotionGroup, readonly PromotionT
             label: "commerce.fund.month.premium", redDot: GameRedDotKey.MONTH_FUND_PREMIUM },
     ],
     activity: [],
+    "trigger-gift": [],
 };

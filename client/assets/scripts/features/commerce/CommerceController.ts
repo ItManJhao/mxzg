@@ -24,10 +24,12 @@ import { CommerceEvent } from "./utils/CommerceEvent";
 import { PrivilegeShopDisplayUtils } from "./utils/PrivilegeShopDisplayUtils";
 import { PrivilegeShopEvent } from "./utils/PrivilegeShopEvent";
 
+import { TRIGGER_GIFT_PRODUCT_PREFIX } from "./data/TriggerGiftData";
+
 type CommerceCommand =
     | { name: typeof Protocol.COMMERCE_CATALOG; body: object }
     | { name: typeof Protocol.COMMERCE_ORDER_SYNC; body: { limit: number } }
-    | { name: typeof Protocol.COMMERCE_ORDER_CREATE; body: { productId: string; catalogVersion: string; requestId: string } }
+    | { name: typeof Protocol.COMMERCE_ORDER_CREATE; body: { productId: string; catalogVersion: string; requestId: string; offerId?: string } }
     | { name: typeof Protocol.COMMERCE_SANDBOX_CONFIRM; body: { orderId: string; sandboxToken: string; outcome: CommerceSandboxOutcome } };
 
 export class CommerceController extends BaseController {
@@ -57,7 +59,7 @@ export class CommerceController extends BaseController {
         const { sandboxOrder } = CommerceModel.instance.snapshot;
         return this.isInitialized && !!this.operations && !this.request.busy && !!this.sandboxToken && !!sandboxOrder
             && (this.quoteReady || !!FUND_PRODUCT_NAMES[sandboxOrder.productId]
-                || sandboxOrder.productId.startsWith("limited_pack_")
+                || sandboxOrder.productId.startsWith("limited_pack_") || sandboxOrder.productId.startsWith(TRIGGER_GIFT_PRODUCT_PREFIX)
                 || !!PrivilegeShopDisplayUtils.cashGiftId(sandboxOrder.productId));
     }
 
@@ -66,6 +68,13 @@ export class CommerceController extends BaseController {
         const command = this.request.pending;
         return CommerceModel.instance.snapshot.sandboxOrder?.productId === productId
             || (command?.name === Protocol.COMMERCE_ORDER_CREATE && command.body.productId === productId);
+    }
+
+    /** 库存预留可能先耗尽最后一个礼包，现金确认期间仍保留壳。 */
+    public get hasTriggerGiftOrder(): boolean {
+        const command = this.request.pending;
+        return CommerceModel.instance.snapshot.sandboxOrder?.productId.startsWith(TRIGGER_GIFT_PRODUCT_PREFIX) === true
+            || (command?.name === Protocol.COMMERCE_ORDER_CREATE && command.body.offerId !== undefined);
     }
 
     /** 商城打开读取当前报价，有遗留待发货订单时同时触发一次续办。 */
@@ -95,7 +104,7 @@ export class CommerceController extends BaseController {
     }
 
     /** 生成单个下单幂等键；无线上支付能力时不创建无效订单。 */
-    public create(productId: string, expectedCatalogVersion?: string): boolean {
+    public create(productId: string, offerId?: string, expectedCatalogVersion?: string): boolean {
         const { catalog, sandboxOrder } = CommerceModel.instance.snapshot;
         if (!catalog || sandboxOrder || !this.canUseQuote) {
             return false;
@@ -111,7 +120,7 @@ export class CommerceController extends BaseController {
         }
         return this.start({
             name: Protocol.COMMERCE_ORDER_CREATE,
-            body: { productId, catalogVersion: catalog.catalogVersion, requestId: RequestIdUtils.create() },
+            body: { productId, catalogVersion: catalog.catalogVersion, requestId: RequestIdUtils.create(), offerId },
         });
     }
 

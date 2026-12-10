@@ -1,4 +1,64 @@
 {
+  "commerce.triggerGift.tab200": {
+    "zh-Hans": "英雄限时礼包",
+    "ja": "英雄限定パック"
+  },
+  "commerce.triggerGift.tab201": {
+    "zh-Hans": "升级限时礼包",
+    "ja": "レベルパック"
+  },
+  "commerce.triggerGift.tab202": {
+    "zh-Hans": "冒险限时礼包",
+    "ja": "冒険限定パック"
+  },
+  "commerce.triggerGift.tab203": {
+    "zh-Hans": "三系英雄自选",
+    "ja": "三属性英雄セレクト"
+  },
+  "commerce.triggerGift.tab204": {
+    "zh-Hans": "光暗英雄自选",
+    "ja": "光闇英雄セレクト"
+  },
+  "commerce.triggerGift.detail200": {
+    "zh-Hans": "英雄养成助力",
+    "ja": "英雄育成をサポート"
+  },
+  "commerce.triggerGift.detail201": {
+    "zh-Hans": "等级突破好礼",
+    "ja": "レベルアップ記念"
+  },
+  "commerce.triggerGift.detail202": {
+    "zh-Hans": "冒险通关好礼",
+    "ja": "冒険クリア記念"
+  },
+  "commerce.triggerGift.detail203": {
+    "zh-Hans": "三系 5★ 英雄任选其一",
+    "ja": "三属性の★5英雄を1体選択"
+  },
+  "commerce.triggerGift.detail204": {
+    "zh-Hans": "光暗 5★ 英雄任选其一",
+    "ja": "光・闇属性の★5英雄を1体選択"
+  },
+  "commerce.triggerGift.stock": {
+    "zh-Hans": "剩余限购：[1]",
+    "ja": "購入可能：あと[1]回"
+  },
+  "commerce.triggerGift.time": {
+    "zh-Hans": "剩余时间",
+    "ja": "残り時間"
+  },
+  "commerce.triggerGift.promptTitle": {
+    "zh-Hans": "限时礼包",
+    "ja": "限定パック"
+  },
+  "commerce.triggerGift.promptMessage": {
+    "zh-Hans": "已解锁限时特惠礼包，要现在前往查看吗？",
+    "ja": "期間限定のお得なパックが解放されました。今すぐ確認しますか？"
+  },
+  "commerce.triggerGift.go": {
+    "zh-Hans": "前往",
+    "ja": "確認する"
+  },
   "common.countdown.days": {
     "zh-Hans": "[1]天",
     "zh-Hant": "[1]天",

@@ -7,6 +7,7 @@ export const HeroEvent = {
     GodEquipmentUpdated: "hero-god-equipment:updated",
     JewelUpdated: "hero-jewel:updated",
     StarUpdated: "hero.star.updated",
+    StarResultClosed: "hero.star.resultClosed",
 } as const;
 
 declare module "../../../kernel/framework/GlobalEvent" {
@@ -20,5 +21,6 @@ declare module "../../../kernel/framework/GlobalEvent" {
         /** 宝石操作开始或失败时为空，成功时携带本次回执。 */
         [HeroEvent.JewelUpdated]: JewelReceipt | undefined;
         [HeroEvent.StarUpdated]: HeroStarReceipt | undefined;
+        [HeroEvent.StarResultClosed]: undefined;
     }
 }

@@ -46,6 +46,16 @@ function checkPrefab(): void {
     const background = objects.find(row => row._name === "ContentBackground");
     const sizeOf = (node: any) => node._components.map((ref: any) => objects[ref.__id__])
         .find((row: any) => row.__type__ === "cc.UITransform");
+    const title = objects[component.title.__id__];
+    const titleNode = objects[title.node.__id__];
+    const plaque = objects[component.titleBackground.__id__];
+    const flatPlaqueWidth = sizeOf(plaque)._contentSize.width - 80;
+    assert.equal(title._overflow, 2, "木牌标题使用 SHRINK");
+    assert.equal(title._enableWrapText, false, "木牌标题保持单行");
+    assert.equal(title._horizontalAlign, 1, "标题文字居中");
+    assert.equal(titleNode._lpos.x, plaque._lpos.x, "标题与木牌横向居中");
+    assert((flatPlaqueWidth - sizeOf(titleNode)._contentSize.width) / 2 >= 14,
+        "扣除木牌两端尖角及装饰后，标题两侧各留至少 14px");
     const contentSize = sizeOf(contentNode);
     const backgroundSize = sizeOf(background);
     assert.equal(content._verticalAlign, 1, "正文在文字区竖直居中");

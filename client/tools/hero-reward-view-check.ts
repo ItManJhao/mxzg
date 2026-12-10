@@ -193,7 +193,7 @@ async function checkLifecycle(): Promise<void> {
     ViewportLayoutUtils.bindVisibleRefresh = () => () => {};
     GlobalUI.instance.openChild = (async (...values: any[]) => { children.push(values); }) as any;
     try {
-        for (const [templateId, star] of [[10105007, 5], [10104005, 4], [10101001, 1]]) {
+        for (const [templateId, star] of [[10105007, 5], [10104004, 5], [10104005, 4], [10101001, 1]]) {
             const page = fixture();
             const input = { ...args, hero: { ...args.hero, templateId, star } };
             let closed = 0;
@@ -205,6 +205,7 @@ async function checkLifecycle(): Promise<void> {
                 assert.equal(page.audio.plays, 1);
                 assert.equal(page.view.highStar!.active, star > 3);
                 assert.equal(page.view.lowStar!.active, star <= 3);
+                assert.equal(page.view.stars.filter(node => node.active).length, star, "以实发星级展示原生四星的固定五星英雄");
                 if (star > 3) {
                     const model = models[models.length - 1];
                     assert.equal(model.getComponent(UIOpacity)!.opacity, 0);

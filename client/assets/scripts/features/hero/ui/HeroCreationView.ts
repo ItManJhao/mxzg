@@ -38,6 +38,7 @@ import { HeroGrowthPickerView } from "./HeroGrowthPickerView";
 import { HeroCreationCellView } from "./HeroCreationCellView";
 import { HeroSkillView } from "./HeroSkillView";
 import { HeroEvent } from "../utils/HeroEvent";
+import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
 
 const { ccclass, property } = _decorator;
 
@@ -172,6 +173,7 @@ export class HeroCreationView extends BaseView<HeroCreationArgs> {
 
     /** 窗口关闭时释放本次草稿和红点，由 BaseView 清除按钮及事件。 */
     public onClose(): void {
+        const resultOpen = this.result || this.resultPanel?.active;
         this.opened = false;
         this.filterReminders.forEach(binding => binding?.dispose());
         this.materialReminders.forEach(binding => binding?.dispose());
@@ -185,6 +187,9 @@ export class HeroCreationView extends BaseView<HeroCreationArgs> {
         this.actor?.node.destroy();
         this.actor = null;
         this.actorTemplate = 0;
+        if (resultOpen) {
+            GlobalEvent.instance.emit(HeroEvent.StarResultClosed, undefined);
+        }
     }
 
     /** 虚拟网格传递所选配方，不修改名册中的英雄。 */
@@ -199,7 +204,10 @@ export class HeroCreationView extends BaseView<HeroCreationArgs> {
         this.onClick(this.skillButton!, () => this.openSkills());
         this.onClick(this.composeButton!, () => this.compose());
         this.onClick(this.heroPose!, () => this.actor?.play("attack"));
-        this.onClick(this.resultButton!, () => { this.resultPanel!.active = false; });
+        this.onClick(this.resultButton!, () => {
+            this.resultPanel!.active = false;
+            GlobalEvent.instance.emit(HeroEvent.StarResultClosed, undefined);
+        });
         this.filterTabs!.select("0", false);
         this.ownListener(this.filterTabs!.onChange(key => {
             this.element = Number(key);

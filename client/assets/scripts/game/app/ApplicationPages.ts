@@ -24,8 +24,13 @@ import "../../features/hero/ui/HeroListView";
 import "../../features/hero/ui/HeroSkillView";
 import "../../features/market/ui/MarketView";
 import "../../features/blackmarket/ui/BlackMarketView";
-import type { PromotionGroup, PromotionTabId } from "../../features/commerce/data/PromotionData";
+import type { PromotionGroup } from "../../features/commerce/data/PromotionData";
 import { PromotionShell } from "../../features/commerce/ui/PromotionShell";
+import { TriggerGiftController } from "../../features/commerce/TriggerGiftController";
+import { ConfirmView } from "../../features/common/ui/ConfirmView";
+import { HeroEvent } from "../../features/hero/utils/HeroEvent";
+import { RewardEvent } from "../../features/reward/utils/RewardEvent";
+import { GlobalEvent } from "../../kernel/framework/GlobalEvent";
 import { FirstRechargeModel } from "../../features/commerce/FirstRechargeModel";
 import { CommercePacksModel } from "../../features/commerce/CommercePacksModel";
 import { DailyPurchaseView } from "../../features/commerce/ui/DailyPurchaseView";
@@ -118,7 +123,7 @@ export class ApplicationPages {
                 },
             }).catch(() => {});
         };
-        const openPromotionShell = (group: PromotionGroup, tabId?: PromotionTabId) => {
+        const openPromotionShell = (group: PromotionGroup, tabId?: string) => {
             const home = this.home;
             if (home && commerceOpen()) {
                 // 最新入口占用主城内容宿主，撤销先前尚未就绪的功能页及其重试。
@@ -128,6 +133,45 @@ export class ApplicationPages {
                     group, tabId, account: model, openItemInfo,
                     bottomNavigationHeight: () => home.bottomNavigationHeight,
                 }).catch(() => {});
+            }
+        };
+        const gifts = TriggerGiftController.instance;
+        const openTriggerGift = (offerId?: string) => {
+            const offers = gifts.model.offersAt(gifts.nowMs);
+            if (offers.length) {
+                openPromotionShell("trigger-gift", offerId);
+            }
+        };
+        const promptTriggerGift = () => {
+            if (!authorized() || ui.isOpen(ConfirmView)) {
+                return;
+            }
+            const offer = gifts.model.takePrompt(gifts.nowMs);
+            if (!offer) {
+                return;
+            }
+            const roleId = model.snapshot.role!.id;
+            const i18n = GlobalI18n.instance;
+            void ui.open(ConfirmView, {
+                title: i18n.t("commerce.triggerGift.promptTitle"),
+                message: i18n.t("commerce.triggerGift.promptMessage"),
+                confirmText: i18n.t("commerce.triggerGift.go"),
+                onConfirm: () => {
+                    if (model.snapshot.role?.id === roleId) {
+                        ui.closeById("hero-creation");
+                        openTriggerGift(offer.offerId);
+                    }
+                },
+            }).catch(() => {});
+        };
+        let starResult: { roleId: string; receiptId?: string; resultOpen: boolean } | undefined;
+        const finishStar = () => {
+            if (starResult && !starResult.receiptId && !starResult.resultOpen) {
+                const completed = starResult;
+                starResult = undefined;
+                if (completed.roleId === model.snapshot.role?.id) {
+                    promptTriggerGift();
+                }
             }
         };
         const openRechargeShop = () => openPromotionShell("recharge", "recharge-shop");
@@ -153,6 +197,30 @@ export class ApplicationPages {
         });
         ui.install(this.navigation, {showToast: context.showToast});
         this.unregister = [
+            GlobalEvent.instance.on(HeroEvent.StarUpdated, this, receipt => {
+                const roleId = model.snapshot.role?.id;
+                if (receipt && roleId && receipt.toStar >= 6) {
+                    starResult = {
+                        roleId, resultOpen: ui.isOpen("hero-creation"),
+                        receiptId: receipt.refunded.some(row => row.quantity > 0) ? receipt.requestId : undefined,
+                    };
+                    finishStar();
+                }
+            }),
+            GlobalEvent.instance.on(HeroEvent.StarResultClosed, this, () => {
+                if (starResult) {
+                    starResult.resultOpen = false;
+                    finishStar();
+                }
+            }),
+            GlobalEvent.instance.on(RewardEvent.DisplayClosed, this, notice => {
+                if (starResult && notice.roleId === starResult.roleId && notice.receiptId === starResult.receiptId) {
+                    starResult.receiptId = undefined;
+                    finishStar();
+                } else if (notice.roleId === model.snapshot.role?.id && notice.heroes?.some(hero => hero.star >= 5)) {
+                    promptTriggerGift();
+                }
+            }),
             ui.setResidentHost("remake-modal", () => context.pageHost),
             ui.setResidentHost("remake-feature", () => this.home?.featureHost ?? null),
             UIRegistry.bindViewRuntime(PromotionShell, {
@@ -211,6 +279,10 @@ export class ApplicationPages {
                                 if (authorized() && CommercePacksModel.instance.entryVisible) {
                                     void ui.open(DailyPurchaseView, dailyPurchaseArgs).catch(() => {});
                                 }
+                                return true;
+                            }
+                            if (id === "trigger-gift") {
+                                openTriggerGift();
                                 return true;
                             }
                             if (id === "first-recharge") {

@@ -29,6 +29,7 @@ import { FriendController } from "../../features/friend/FriendController";
 import { ChatController } from "../../features/chat/ChatController";
 import { CommerceController } from "../../features/commerce/CommerceController";
 import { CommercePacksController } from "../../features/commerce/CommercePacksController";
+import { TriggerGiftController } from "../../features/commerce/TriggerGiftController";
 import { FirstRechargeController } from "../../features/commerce/FirstRechargeController";
 import { MonthCardController } from "../../features/commerce/MonthCardController";
 import { FundController } from "../../features/commerce/FundController";
@@ -191,6 +192,9 @@ export class ApplicationModules {
             case Protocol.COMMERCE_PACKS_CHANGED:
                 ProtocolRouter.instance.dispatch(CommercePacksController.instance, frame);
                 break;
+            case Protocol.COMMERCE_TRIGGER_GIFT_CHANGED:
+                ProtocolRouter.instance.dispatch(TriggerGiftController.instance, frame);
+                break;
         }
     }
 
@@ -222,6 +226,7 @@ export class ApplicationModules {
         if (authenticated || frame.name === Protocol.SESSION_LOGIN) {
             FirstRechargeController.instance.sync();
             CommercePacksController.instance.sync();
+            TriggerGiftController.instance.sync();
             MonthCardController.instance.sync();
             FundController.instance.sync();
             PrivilegeShopController.instance.sync();
@@ -263,6 +268,7 @@ export class ApplicationModules {
             PrivilegeShopController.instance.refresh();
             FundController.instance.refresh();
             CommercePacksController.instance.refresh();
+            TriggerGiftController.instance.refresh();
         }
     }
 

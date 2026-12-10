@@ -66,6 +66,7 @@ const paths = new Set<string>([
     "bundles/module/commerce/prefabs/PromotionTabCell",
     "bundles/module/commerce/prefabs/RechargeProductCell",
     "bundles/module/commerce/prefabs/RechargeShopView",
+    "bundles/module/commerce/prefabs/TriggerGiftPanel",
     "bundles/module/common/prefabs/BagItemView",
     "bundles/module/common/prefabs/CommonDialogShell",
     "bundles/module/common/prefabs/CommonPanel1",

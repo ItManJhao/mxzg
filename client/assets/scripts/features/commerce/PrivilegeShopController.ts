@@ -84,7 +84,7 @@ export class PrivilegeShopController extends BaseController {
         if (!state?.open || this.busy || !item?.canBuy || !item.productId) {
             return false;
         }
-        const created = CommerceController.instance.create(item.productId, state.cashCatalogVersion);
+        const created = CommerceController.instance.create(item.productId, undefined, state.cashCatalogVersion);
         const catalog = CommerceModel.instance.snapshot.catalog;
         if (!created && catalog && catalog.catalogVersion !== state.cashCatalogVersion) {
             this.refresh();

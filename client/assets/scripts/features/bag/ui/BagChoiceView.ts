@@ -46,7 +46,7 @@ export class BagChoiceView extends BaseView<BagChoiceArgs> {
             throw new Error("自选箱缺少可选奖励");
         }
         this.args = args;
-        const heroesOnly = options.every(option => option.element !== undefined);
+        const heroesOnly = options.every(option => option.star !== undefined);
         this.promptKey = heroesOnly ? "bag.choiceSelectHero" : "bag.choiceSelectReward";
         this.titleLabel!.string = GlobalI18n.instance.t(heroesOnly ? "bag.choiceTitle" : "bag.choiceRewardTitle");
         this.selected = null;
@@ -115,7 +115,7 @@ export class BagChoiceView extends BaseView<BagChoiceArgs> {
         const controller = BagController.instance;
         const i18n = GlobalI18n.instance;
         const option = this.selected;
-        const label = option ? option.name + (option.element === undefined ? " ×" + option.quantity : "") : i18n.t(this.promptKey);
+        const label = option ? option.name + (option.star === undefined ? " ×" + option.quantity : "") : i18n.t(this.promptKey);
         this.selectedName!.string = controller.boxBusy ? i18n.t("bag.choiceBusy") : label;
         this.btnConfirm!.interactable = !!this.selected && controller.canUseBox && !controller.boxBusy;
     }

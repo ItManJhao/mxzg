@@ -19,6 +19,11 @@ import { CommerceSandboxView } from "../assets/scripts/features/commerce/ui/Comm
 import { MonthCardView } from "../assets/scripts/features/commerce/ui/MonthCardView";
 import { PrivilegeShopView } from "../assets/scripts/features/commerce/ui/PrivilegeShopView";
 import { PromotionShell } from "../assets/scripts/features/commerce/ui/PromotionShell";
+import { TriggerGiftController } from "../assets/scripts/features/commerce/TriggerGiftController";
+import type { TriggerGiftOffer } from "../assets/scripts/features/commerce/data/TriggerGiftData";
+import { TriggerGiftPanel } from "../assets/scripts/features/commerce/ui/TriggerGiftPanel";
+import { TriggerGiftEvent } from "../assets/scripts/features/commerce/utils/TriggerGiftEvent";
+import { GlobalClock } from "../assets/scripts/kernel/core/GlobalClock";
 import { PromotionTabCell } from "../assets/scripts/features/commerce/ui/PromotionTabCell";
 import { RechargeShopView } from "../assets/scripts/features/commerce/ui/RechargeShopView";
 import { CommerceEvent } from "../assets/scripts/features/commerce/utils/CommerceEvent";
@@ -208,6 +213,19 @@ async function run(): Promise<void> {
     assert(prefab.some((entry: { __type__: string; _horizontal: boolean }) => entry.__type__ === "cc.ScrollView" && entry._horizontal));
     assert(!prefab.some((entry: { _name: string }) => entry._name === "CloseButton"));
 
+    const giftPrefab = JSON.parse(readFileSync("client/assets/bundles/module/commerce/prefabs/TriggerGiftPanel.prefab", "utf8"));
+    const giftBinding = giftPrefab.find((entry: { headings?: unknown[] }) => entry.headings);
+    const artCanvas = giftBinding.artCanvas.__id__;
+    assert.equal(giftBinding.headings.length, 5);
+    for (const [index, ref] of giftBinding.headings.entries()) {
+        const heading = giftPrefab[ref.__id__];
+        assert.equal(heading._parent.__id__, artCanvas, "五类标题均须与价格按钮同属内容画布");
+        assert(giftPrefab[artCanvas]._children.some((child: { __id__: number }) => child.__id__ === ref.__id__));
+        const localized = heading._children.flatMap((child: { __id__: number }) => giftPrefab[child.__id__]._components)
+            .map((component: { __id__: number }) => giftPrefab[component.__id__].langKey).filter(Boolean);
+        assert.deepEqual(localized, ["commerce.triggerGift.tab" + (200 + index), "commerce.triggerGift.detail" + (200 + index)]);
+    }
+
     await installUiLocale();
     await verifyPromotionSupersedesPendingHero();
     const { shell, dotNodes, iconNodes } = createShell();
@@ -266,6 +284,15 @@ async function run(): Promise<void> {
         });
         return node;
     });
+    const rendered: string[] = [];
+    const giftPage = makePrefab(() => {
+        const node = new Node("TriggerGiftPanel");
+        Object.assign(node.addComponent(TriggerGiftPanel), {
+            onOpen: () => {}, onClose: () => {}, setContentSize: () => {},
+            render: (offer: TriggerGiftOffer | null) => rendered.push(offer?.offerId ?? ""),
+        });
+        return node;
+    });
     const requests: string[] = [];
     let unlockPrivilege!: (asset: Prefab) => void;
     const deferred = new Promise<Prefab>(resolve => { unlockPrivilege = resolve; });
@@ -281,7 +308,8 @@ async function run(): Promise<void> {
             : path.endsWith("MonthCardView") ? Promise.resolve(month)
             : path.endsWith("GrowthFundView") ? Promise.resolve(growthFund)
             : path.endsWith("MonthFundView") ? Promise.resolve(monthFund)
-            : path.endsWith("CommercePacksPage") ? Promise.resolve(packPage) : deferred;
+            : path.endsWith("CommercePacksPage") ? Promise.resolve(packPage)
+            : path.endsWith("TriggerGiftPanel") ? Promise.resolve(giftPage) : deferred;
     };
     ui.isOpen = () => !!confirmation;
     ui.openChild = (async (page, view, args) => {
@@ -377,7 +405,47 @@ async function run(): Promise<void> {
         assert(remountedDot.active, "关闭时立即解除页签订阅");
         assert.equal(CommerceModel.instance.snapshot.sandboxOrder, order);
         verifyPendingRechargeOnClose();
+
+        const now = 1_800_000_000_000;
+        GlobalClock.instance.synchronize(now);
+        const gifts = TriggerGiftController.instance.model;
+        const trial = (tabGroup: number, expiresAtMs: number, kind = 1): TriggerGiftOffer => ({
+            offerId: "offer-" + tabGroup, skuId: tabGroup, productId: "trigger_gift_" + tabGroup, kind, tabGroup,
+            priceMinor: 3000, sortOrder: tabGroup, currency: "CNY", remaining: 1,
+            triggeredAtMs: now - 1000, expiresAtMs, rewards: [],
+        });
+        const rows = [trial(202, now + 20_000), trial(200, now + 10_000, 4), trial(201, now - 1000)];
+        const replace = (offers: readonly TriggerGiftOffer[], newIds?: string[]) =>
+            gifts.replace({ roleId: "fixture", unlocked: true, unlockLevel: 5, offers }, newIds);
+        replace(rows, rows.map(offer => offer.offerId));
+        assert.deepEqual(gifts.offersAt(now).map(offer => offer.tabGroup), [202, 200]);
+        assert.equal(gifts.nextExpiry(now), now + 10_000);
+        assert.equal(gifts.takePrompt(now)?.offerId, "offer-200");
+        replace(rows, ["offer-200"]);
+        assert.equal(gifts.takePrompt(now), undefined, "同一星级触发只提示一次");
+
+        let shellClosed = 0;
+        Object.assign(shell, { close: () => shellClosed++ });
+        shell.runOpen({ group: "trigger-gift", tabId: "offer-200", account: new AccountModel(),
+            bottomNavigationHeight: () => 134, openItemInfo: () => {} });
+        await atFrameEnd();
+        assert.equal(rendered.at(-1), "offer-200");
+        replace([trial(203, now + 30_000, 4), ...rows]);
+        GlobalEvent.instance.emit(TriggerGiftEvent.Changed, undefined);
+        assert.equal(rendered.at(-1), "offer-200", "新增报价后保留用户选择");
+        replace([trial(203, now + 30_000, 4), rows[0]]);
+        GlobalEvent.instance.emit(TriggerGiftEvent.Changed, undefined);
+        assert.equal(rendered.at(-1), "offer-203", "售罄后按服务器顺序选第一项");
+        CommerceModel.instance.showSandboxOrder({ ...order, productId: "trigger_gift_203" });
+        replace([]);
+        GlobalEvent.instance.emit(TriggerGiftEvent.Changed, undefined);
+        assert.equal(shellClosed, 0, "最后一个报价预占时仍保留实际现金单");
+        CommerceModel.instance.showSandboxOrder(null);
+        GlobalEvent.instance.emit(CommerceEvent.Updated, undefined);
+        assert.equal(shellClosed, 1, "最后一笔确认后空货架退出壳");
     } finally {
+        TriggerGiftController.instance.model.reset();
+        GlobalClock.instance.invalidate();
         shell.runDispose();
         PrefabLoader.loadPrefab = oldLoad;
         ui.openChild = oldChild;
@@ -387,7 +455,7 @@ async function run(): Promise<void> {
         FundModel.instance.reset();
         GlobalRedDot.instance.reset();
     }
-    console.log("PASS promotion shell: exact navigation boundary, lazy route and stale mounts, retained cash orders, month cards and red dot disposal");
+    console.log("PASS promotion shell: exact navigation boundary, lazy route and stale mounts, retained cash orders, month cards, red dot disposal, timed gift selection, expiry, prompts and final reservation");
 }
 
 void run().catch(error => { console.error(error); process.exitCode = 1; });

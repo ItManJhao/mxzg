@@ -1,4 +1,4 @@
-/** 自选奖励格，显示英雄阵营或道具数量，以及双语名称和选中框；点击由 SuperContent 派发。 */
+/** 自选奖励格，显示英雄阵营与星级或道具数量，以及名称和选中框；点击由 SuperContent 派发。 */
 import { _decorator, Button, Component, Label, Node, Sprite, SpriteFrame } from "cc";
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import type { BagChoiceOptionData } from "../data/BagChoiceData";
@@ -28,10 +28,9 @@ export class BagChoiceCellView extends Component {
         if (element !== undefined) {
             this.element!.spriteFrame = this.elementFrames[element - 1];
         }
-        for (const star of this.stars) {
-            star.active = element !== undefined;
-        }
-        this.quantityLabel!.node.active = element === undefined;
+        const starCount = option.star ?? 0;
+        this.stars.forEach((star, index) => { star.active = index < starCount; });
+        this.quantityLabel!.node.active = option.star === undefined;
         this.quantityLabel!.string = "×" + option.quantity;
         this.selectMark!.active = selected;
         GlobalRes.setSprite(this.frame, option.frame);

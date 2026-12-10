@@ -66,6 +66,8 @@ interface PrefabObj {
   _components?: { __id__?: number }[];
   _lpos?: { x: number; y: number; z: number };
   _contentSize?: { width: number; height: number };
+  _overflow?: number;
+  _enableWrapText?: boolean;
   _anchorPoint?: { x: number; y: number };
   _target?: { __id__?: number };
   data?: { __id__?: number };
@@ -356,7 +358,7 @@ function checkChromePrefab(): void {
   one("btnMail", "BtnMail");
   const activity = comp.activityButtons;
   if (!Array.isArray(activity)) throw new Error("activity buttons missing");
-  assert(activity.length >= 8 && activity.every(ref => componentOf(nodeAt(data, ref), "cc.Button")), "未接入活动入口分组使用现有图与按钮");
+  assert(activity.length >= 7 && activity.every(ref => componentOf(nodeAt(data, ref), "cc.Button")), "未接入活动入口分组使用现有图与按钮");
   one("monthFundButton", "ActivityMonthFund");
   const monthFund = nodeAt(data, comp.monthFundButton as { __id__: number });
   const leftRail = childOf(childOf(topDock, "ActGroup"), "LeftActivityRail");
@@ -388,6 +390,26 @@ function checkChromePrefab(): void {
   const dailyCaption = childOf(dailyPurchase, "ActivityCaption");
   assert(dailyPurchaseAnchor !== firstRechargeAnchor && transformOf(dailyPurchaseAnchor)?._contentSize?.width === 22
     && componentOf(dailyCaption, "cc.Label") && !componentOf(dailyCaption, "cc.Sprite"), "每日首充使用独立红点和无字图上的本地化标签");
+  one("triggerGiftButton", "ActivityLimitGift");
+  const triggerGift = nodeAt(data, comp.triggerGiftButton as { __id__: number });
+  const triggerGiftButton = componentOf(triggerGift, "cc.Button") as (PrefabObj & { clickEvents: unknown[] }) | undefined;
+  assert(!triggerGift._active && triggerGiftButton?.clickEvents.length === 0
+    && !activity.some(ref => nodeAt(data, ref) === triggerGift), "限时礼包默认隐藏且只绑定专用入口");
+  const triggerCaption = childOf(triggerGift, "ActivityCaption");
+  const triggerLabel = componentOf(triggerCaption, "cc.Label");
+  assert(triggerLabel?._overflow === 2 && triggerLabel._enableWrapText === false, "限时礼包标题应单行缩字");
+  const dailyTitleLeft = rightRail._lpos!.x + dailyPurchase._lpos!.x + dailyCaption._lpos!.x
+    - transformOf(dailyCaption)!._contentSize!.width / 2;
+  const giftTitleRight = triggerGift._lpos!.x + triggerCaption._lpos!.x
+    + transformOf(triggerCaption)!._contentSize!.width / 2;
+  assert(dailyTitleLeft - giftTitleRight >= 14, "限时礼包与每日首购标题各自的文字安全区间至少相隔 14px");
+  const triggerGiftCountdown = childOf(triggerGift, "TriggerGiftCountdown");
+  const triggerGiftTimerType = classId(metaUuid("client/assets/scripts/kernel/framework/ui/CountdownLabel.ts.meta"));
+  const boundTimer = comp.triggerGiftCountdown as { __id__: number } | undefined;
+  assert(boundTimer && boundTimer.__id__
+    === triggerGiftCountdown._components?.find(ref => data[ref.__id__!].__type__ === triggerGiftTimerType)?.__id__,
+    "限时礼包倒计时由自身的服务器时钟组件刷新");
+  assert(componentOf(childOf(triggerGift, "RedDot"), "cc.Sprite"), "有效限时礼包使用预制独立红点");
   one("privilegeButton", "ActivityPrivilege");
   const privilege = nodeAt(data, comp.privilegeButton as { __id__: number });
   const privilegeButton = componentOf(privilege, "cc.Button") as (PrefabObj & { clickEvents: unknown[] }) | undefined;

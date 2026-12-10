@@ -134,8 +134,8 @@ export class HeroRewardView extends BaseView<HeroRewardArgs> {
         }
         const config = ProjectConfigStore.instance;
         const template = config.requireConfig(GlobalConfig.HeroType, hero.templateId);
-        if (template.star !== hero.star || hero.star > 5 || template.describe === undefined) {
-            throw new Error("英雄获得星级与原模板不一致");
+        if (template.describe === undefined) {
+            throw new Error("英雄获得说明配置缺失：" + hero.templateId);
         }
         const name = config.requireConfig(GlobalConfig.Language, hero.templateId).value;
         const description = config.requireConfig(GlobalConfig.Language, template.describe).value;
