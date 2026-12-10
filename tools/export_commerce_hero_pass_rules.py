@@ -26,15 +26,25 @@ DIAMOND_PER_LEVEL = 600
 SEASON_DAYS = 30
 LUA_ROW = re.compile(r"^\t\t\[(\d+)] = \{\n(.*?)^\t\t},", re.MULTILINE | re.DOTALL)
 
-# 4A 固定同轮次、同组、同位置、同 XP，目标计数和无条件事实也沿用原条目。
-# 第 1 组已有装备合成 5 件，替换为快速作战避免同组两条合成任务。
-SUBSTITUTIONS = (
-    (4, 1, 4, "COMBINE_RUNE", "QUICK_BATTLE", 200),
-    (22, 5, 2, "WASH_RUNE", "QUICK_BATTLE", 100),
-    (32, 7, 2, "PROPHECY", "SUMMON", 100),  # 旧 SUMMON 的服务端事实仅计高级召唤。
-    (44, 9, 4, "COMBINE_RUNE", "COMBINE_EQUIP", 200),
-)
-V3_KINDS = {"COMBINE_RUNE", "WASH_RUNE", "PROPHECY"}
+# 两轮沿用同一替换表。键为第一轮任务 ID，值为周期、组、位置、XP、原规则及替换规则。
+# 规则三元组的顺序为类型、条件、目标。
+TASK_SUBSTITUTIONS = {
+    # 4A 每日任务，第 1 组已有装备合成，改用快速作战；SUMMON 只计高级召唤。
+    4: (1, 1, 4, 200, ("COMBINE_RUNE", 0, 1), ("QUICK_BATTLE", 0, 1)),
+    22: (1, 5, 2, 100, ("WASH_RUNE", 0, 1), ("QUICK_BATTLE", 0, 1)),
+    32: (1, 7, 2, 100, ("PROPHECY", 0, 1), ("SUMMON", 0, 1)),
+    44: (1, 9, 4, 200, ("COMBINE_RUNE", 0, 1), ("COMBINE_EQUIP", 0, 1)),
+    # 2A 周常与赛季任务。第 1 周组也用于最后两天，塔的初始 20 点精力足够完成 15 次。
+    # 副本条件 2 为经验、1 为金币；试炼按实际到达的战斗关数计进度。
+    55: (2, 1, 5, 700, ("SHELTER_KILL", 0, 15), ("TOWER_CHALLENGE", 0, 15)),
+    59: (2, 2, 3, 350, ("SHELTER_MEDICINE", 901602, 10), ("DUNGEON_CHALLENGE", 2, 10)),
+    61: (2, 2, 5, 700, ("SHELTER_KILL", 0, 15), ("TOWER_CHALLENGE", 0, 15)),
+    63: (2, 3, 1, 350, ("SHELTER_MEDICINE", 901603, 10), ("DUNGEON_CHALLENGE", 1, 10)),
+    67: (2, 3, 5, 700, ("SHELTER_KILL", 0, 15), ("ADVEN_LEVEL", 0, 10)),
+    73: (2, 4, 5, 700, ("SHELTER_KILL", 0, 15), ("TOWER_CHALLENGE", 0, 15)),
+    78: (3, 1, 4, 2000, ("SHELTER_KILL", 0, 200), ("TOWER_CHALLENGE", 0, 200)),
+}
+UNSUPPORTED_TASK_KINDS = {"COMBINE_RUNE", "WASH_RUNE", "PROPHECY", "SHELTER_KILL", "SHELTER_MEDICINE"}
 
 
 def require(valid: bool, description: str) -> None:
@@ -69,9 +79,9 @@ def mission(raw: str) -> dict:
 
 
 def task_groups(rows: list[dict], turn: int, cycle: int, count: int, size: int) -> list[list[dict]]:
-    """逐组投影任务，按旧表完整行号确认 4A 替换位置和 XP。"""
-    substitutions = {old_id + (turn - 1) * 84: (group, slot, before, after, xp)
-                     for old_id, group, slot, before, after, xp in SUBSTITUTIONS}
+    """逐组投影任务，核对每项替换的源行位置、XP 和原规则。"""
+    substitutions = {old_id + (turn - 1) * 84: replacement
+                     for old_id, replacement in TASK_SUBSTITUTIONS.items() if replacement[0] == cycle}
     groups = [[] for _ in range(count)]
     for row in rows:
         if (row["config_turns"], row["task_type"]) != (turn, cycle):
@@ -84,12 +94,13 @@ def task_groups(rows: list[dict], turn: int, cycle: int, count: int, size: int) 
                 f"任务经验无效：{task_id}")
         kind, condition, goal = rule["type"], rule.get("condition", 0), rule["target"]
         if task_id in substitutions:
-            target_group, slot, before, after, amount = substitutions[task_id]
-            require((cycle, group, len(groups[group - 1]) + 1, kind, condition, goal, xp["item_num"])
-                    == (1, target_group, slot, before, 0, 1, amount), f"4A 原始任务位置或条件变化：{task_id}")
-            kind = after
-        require(kind not in V3_KINDS, f"出现未批准替换的 V3 任务：{task_id}")
+            expected_cycle, expected_group, slot, amount, original, replacement = substitutions.pop(task_id)
+            require((cycle, group, len(groups[group - 1]) + 1, xp["item_num"], (kind, condition, goal))
+                    == (expected_cycle, expected_group, slot, amount, original), f"原始任务位置或条件变化：{task_id}")
+            kind, condition, goal = replacement
+        require(kind not in UNSUPPORTED_TASK_KINDS, f"出现未替换的未开放任务：{task_id}")
         groups[group - 1].append({"id": task_id, "kind": kind, "target": condition, "goal": goal, "xp": xp["item_num"]})
+    require(not substitutions, f"第 {turn} 轮周期 {cycle} 缺少待替换任务：{sorted(substitutions)}")
     require(all(len(group) == size for group in groups), f"第 {turn} 轮周期 {cycle} 的任务组缺失")
     return groups
 
@@ -185,8 +196,8 @@ def lua_object(raw: str) -> dict:
 
 
 def reduced_plan_xp(turn: dict, days: int) -> int:
-    """剔除未核实的月之庇护所、所有获钻任务、短周及数个依赖高门槛的目标。"""
-    excluded = {"GEM_GAIN", "SHELTER_KILL", "SHELTER_MEDICINE"}
+    """剔除获钻任务、短周及数个依赖高门槛的目标，核对剩余经验容量。"""
+    excluded = {"GEM_GAIN"}
     daily = turn["dailyGroups"]
     weekly = turn["weeklyGroups"]
     daily_xp = sum(task["xp"] for day in range(days) for task in daily[day % len(daily)]
@@ -212,7 +223,7 @@ def print_xp_proof(config: dict) -> None:
         paid = free + config["premiumBonusXp"] + config["dailyBonusXp"] * days
         reduced = reduced_plan_xp(turn, days)
         require((daily_total, weekly_total, season, full_weeks_only, free, paid, reduced)
-                == (24000, 14000, 20000, 55200, 58000, 64000, 40950), "战令经验分布发生变化")
+                == (24000, 14000, 20000, 55200, 58000, 64000, 46450), "战令经验分布发生变化")
         print(f"第 {turn['turnIndex']} 轮配置经验：日 {daily_total} + 周 {weekly_total} + 季 {season} "
               f"= 免费 {free}（去掉短周 {full_weeks_only}），进阶 {paid}，减少任务后免费经验容量 {reduced}")
 
@@ -253,7 +264,7 @@ def main() -> None:
         OUTPUT.write_text(expected, encoding="utf-8", newline="\n")
     elif not OUTPUT.is_file() or OUTPUT.read_text(encoding="utf-8") != expected:
         raise SystemExit("战令规则产物已过期，请运行 tools/export_commerce_hero_pass_rules.py --write")
-    print(f"已核对 {config['version']}：2 轮、160 条奖轨（10 条空轨）、168 条任务、8 条 4A 替换")
+    print(f"已核对 {config['version']}：2 轮、160 条奖轨（10 条空轨）、168 条任务、8 条 4A 和 14 条 2A 替换")
 
 
 if __name__ == "__main__":

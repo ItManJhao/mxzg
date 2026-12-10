@@ -25,6 +25,12 @@ UI_RENDERER_TYPES = frozenset({
 })
 
 
+# Creator 3.8.8 用公有字段序列化滚动参数，内容与滚动条仍使用带下划线的字段。
+SCROLL_VIEW_LEGACY_FIELDS = frozenset({
+    '_horizontal', '_vertical', '_elastic', '_inertia', '_brake', '_bounceDuration', '_cancelInnerEvents',
+})
+
+
 def read(path):
     """读取 Creator JSON，兼容编辑器写出的 UTF-8 BOM。"""
     return json.loads(path.read_text(encoding='utf-8-sig'))
@@ -92,6 +98,13 @@ def check_node_ui_renderers(resource, name, components):
     renderers = tuple(item['__type__'] for item in components if item.get('__type__') in UI_RENDERER_TYPES)
     if len(renderers) > 1:
         raise AssertionError(f'{resource}：节点 {name!r} 含多个 UIRenderer（{", ".join(renderers)}）')
+
+
+def check_scroll_view_fields(resource, name, component):
+    """拒绝引擎反序列化时会忽略的滚动参数，附带 Prefab 和节点名。"""
+    invalid = sorted(SCROLL_VIEW_LEGACY_FIELDS.intersection(component))
+    if invalid:
+        raise AssertionError(f'{resource}：节点 {name!r} 的 ScrollView 含非法序列化字段（{", ".join(invalid)}）')
 
 
 def check_repaired_panels(data, name):
@@ -252,6 +265,8 @@ def audit():
                 node = data[item['node']['__id__']]
                 if anchor['x'] != 0.5 or anchor['y'] != 0.5:
                     anchors.append({'node': node['_name'], 'anchor': [anchor['x'], anchor['y']]})
+            if kind == 'cc.ScrollView' or scripts.get(kind) == 'SuperScroll':
+                check_scroll_view_fields(rel, data[item['node']['__id__']]['_name'], item)
             if kind == 'cc.ScrollView':
                 content = item.get('_content') or item.get('content')
                 scrolls.append({'node': data[item['node']['__id__']]['_name'], 'content': content})
@@ -339,6 +354,7 @@ def audit():
         target.write_bytes(text.encode('utf-8'))
     print(f'旧中文返回图检查：{len(report)} 份 Prefab，引用 0')
     print(f'单节点渲染器检查：{len(report)} 份 Prefab，错误 0，历史告警 0')
+    print(f'ScrollView 序列化字段检查：{len(report)} 份 Prefab，错误 0')
     print(f'Prefab 结构审查通过：{len(report)} 份；不据结构结果签署完整视觉验收')
 
 

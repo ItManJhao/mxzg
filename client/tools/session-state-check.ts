@@ -803,7 +803,8 @@ async function main(){
  const unbind = AccountComposition.bind({model: account, socket, controller: service},
     frame => { assets.apply(frame); }, frame => pushed.push("reward:" + frame.name),
     text => connectionNotices.push(text), frame => pushed.push("guild:" + frame.name),
-    frame => pushed.push("quest:" + frame.name), frame => pushed.push("social:" + frame.name));
+    frame => pushed.push("quest:" + frame.name), frame => pushed.push("social:" + frame.name),
+    frame => pushed.push("commerce:" + frame.name));
  let events=0;const target={};const stop=GlobalEvent.instance.on(BagEvent.BagUpdate,target,()=>{events++;if(model.snapshot.synced)assert.equal(account.snapshot.role?.gold,server.state.role.gold);});
  try{
   let homeActions:any;const opened:string[]=[];const notices:string[]=[];
@@ -822,10 +823,12 @@ async function main(){
    schemaVersion: 1, receiptId: "10304012-1111-4111-8111-111111111111", roleId: "role-player",
    assetRevision: 1, mode: "POPUP", items: [{itemId: 900002, credited: 1}],
   }});
+  socket.onPush?.({version: 1, kind: "event", name: Protocol.COMMERCE_HERO_PASS_CHANGED, body: {}});
   assert.deepEqual(pushed, [
    "guild:" + Protocol.GUILD_UPDATED, "social:" + Protocol.MAIL_CHANGED,
    "social:" + Protocol.FRIEND_CHANGED, "social:" + Protocol.CHAT_CHANGED,
    "quest:" + Protocol.QUEST_CHANGED, "reward:" + Protocol.REWARD_GRANTED,
+   "commerce:" + Protocol.COMMERCE_HERO_PASS_CHANGED,
   ]);
   assert.equal(socket.latestState, initial, "项目通知不会提前提交资产快照");
   server.state.role.basics={...server.state.role.basics,experience:66};

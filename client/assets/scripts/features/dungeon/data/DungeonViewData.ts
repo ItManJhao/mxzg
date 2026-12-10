@@ -1,4 +1,5 @@
 /** 界面参数与展示数据，供模块逻辑和装配入口共享。 */
+import type { DailyDungeonKind } from "../../../game/protocol/Protocol";
 import type { AccountModel } from "../../account/AccountModel";
 import type { DailyDungeonItem } from "./DungeonModelData";
 import type { SpriteFrame } from "cc";
@@ -47,4 +48,5 @@ export interface GoldDungeonArgs {
     /** 当前角色等级供已锁关卡显示对应的旧提示。 */
     readonly account: AccountModel;
     readonly backToHall: () => void;
+    readonly initialKind?: DailyDungeonKind;
 }

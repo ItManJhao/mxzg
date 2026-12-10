@@ -2666,9 +2666,7 @@
     },
     "_horizontalScrollBar": null,
     "_verticalScrollBar": null,
-    "_id": "",
-    "_horizontal": true,
-    "_vertical": false
+    "_id": ""
   },
   {
     "__type__": "cc.Node",
@@ -3538,9 +3536,7 @@
     },
     "_horizontalScrollBar": null,
     "_verticalScrollBar": null,
-    "_id": "",
-    "_horizontal": true,
-    "_vertical": false
+    "_id": ""
   },
   {
     "__type__": "cc.Node",

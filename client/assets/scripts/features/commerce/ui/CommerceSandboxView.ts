@@ -8,6 +8,7 @@ import { CommerceController } from "../CommerceController";
 import { CommerceModel } from "../CommerceModel";
 import type { CommerceOrderData } from "../data/CommerceData";
 import { FUND_PRODUCT_NAMES } from "../data/FundData";
+import { HERO_PASS_PREMIUM_PRODUCT } from "../data/HeroPassData";
 import { TRIGGER_GIFT_PRODUCT_PREFIX } from "../data/TriggerGiftData";
 import type { CommerceSandboxArgs } from "../data/CommerceViewArgs";
 import { CommerceDisplayUtils } from "../utils/CommerceDisplayUtils";
@@ -20,7 +21,7 @@ const { ccclass, property } = _decorator;
     id: "commerce-sandbox",
     prefab: "bundles/module/commerce/prefabs/CommerceSandboxView",
     layer: UILayer.Dialog,
-    hostId: "remake-feature",
+    hostId: "remake-modal",
     cache: false,
     allowMultiple: false,
     modal: { mask: true, closeOnOutside: false },
@@ -79,7 +80,8 @@ export class CommerceSandboxView extends BaseView<CommerceSandboxArgs> {
 
     private static isFrozenEntitlementOrder(order: CommerceOrderData): boolean {
         return !!FUND_PRODUCT_NAMES[order.productId] || order.productId.startsWith("limited_pack_")
-            || order.productId.startsWith(TRIGGER_GIFT_PRODUCT_PREFIX) || CommerceSandboxView.isPrivilegeOrder(order);
+            || order.productId.startsWith(TRIGGER_GIFT_PRODUCT_PREFIX) || order.productId === HERO_PASS_PREMIUM_PRODUCT
+            || CommerceSandboxView.isPrivilegeOrder(order);
     }
 
     private render(): void {
@@ -89,7 +91,8 @@ export class CommerceSandboxView extends BaseView<CommerceSandboxArgs> {
         const giftId = PrivilegeShopDisplayUtils.cashGiftId(order.productId);
         const label = FUND_PRODUCT_NAMES[order.productId] ?? (giftId ? "commerce.privilege.gift." + giftId + ".name" : null)
             ?? (order.productId.startsWith("limited_pack_") ? "commerce.packs.purchaseTitle" : null)
-            ?? (order.productId.startsWith(TRIGGER_GIFT_PRODUCT_PREFIX) ? "city.pack" : null);
+            ?? (order.productId.startsWith(TRIGGER_GIFT_PRODUCT_PREFIX) ? "city.pack" : null)
+            ?? (order.productId === HERO_PASS_PREMIUM_PRODUCT ? "commerce.heroPass.premiumTitle" : null);
         this.diamondsText.string = label ? i18n.t(label) : i18n.t("commerce.diamonds", order.baseDiamonds);
         this.priceText.string = i18n.t("commerce.sandboxPrice", price);
         this.orderText.string = i18n.t("commerce.sandboxOrder", order.orderId.slice(0, 8));

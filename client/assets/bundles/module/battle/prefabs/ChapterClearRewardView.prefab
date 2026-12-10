@@ -1248,9 +1248,7 @@
     },
     "node": {
       "__id__": 39
-    },
-    "_horizontal": false,
-    "_vertical": true
+    }
   },
   {
     "__type__": "cc.CompPrefabInfo",

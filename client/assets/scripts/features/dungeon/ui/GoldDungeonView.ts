@@ -114,7 +114,8 @@ export class GoldDungeonView extends BaseView<GoldDungeonArgs> {
         this.onClick(this._retryButton, () => DailyDungeonController.instance.refreshVisible());
         this.bindPanelScale(this._panel!);
         this.onEvent(DailyDungeonEvent.Updated, this.onDungeonUpdated);
-        this._tabGroup.select("gold", false);
+        this.kind = args.initialKind ?? "gold";
+        this._tabGroup.select(this.kind, false);
         this.ownListener(this._tabGroup.onChange(key => this.selectKind(key as DailyDungeonKind)));
         this._tabGroup.onLockedClick = key => this.selectKind(key as DailyDungeonKind);
         this.ownListener(() => { this._tabGroup.onLockedClick = undefined; });
@@ -125,7 +126,6 @@ export class GoldDungeonView extends BaseView<GoldDungeonArgs> {
         }
         this.schedule(this.checkReset, 1);
         this.ownListener(() => this.unschedule(this.checkReset));
-        this.kind = "gold";
         this.updateArtwork();
         DailyDungeonController.instance.setVisible(this.kind);
         this.render();

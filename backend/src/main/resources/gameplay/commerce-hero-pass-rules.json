@@ -1,5 +1,5 @@
 {
-  "version": "v107-3b8f856bbba52b00",
+  "version": "v107-ddd44ea632e80912",
   "unlockLevel": 10,
   "opensOnServerDay": 8,
   "seasonDays": 30,
@@ -72,16 +72,16 @@
         [{"id":46,"kind":"LOGIN","target":0,"goal":1,"xp":100},{"id":47,"kind":"GOLD_CONSUME","target":0,"goal":1000000,"xp":100},{"id":48,"kind":"GEM_CONSUME","target":0,"goal":300,"xp":200},{"id":49,"kind":"ACCEPT_TAVERN_TASK","target":6,"goal":1,"xp":200},{"id":50,"kind":"GEM_GAIN","target":0,"goal":500,"xp":200}]
       ],
       "weeklyGroups": [
-        [{"id":51,"kind":"GOLD_CONSUME","target":0,"goal":30000000,"xp":350},{"id":52,"kind":"ACCEPT_TAVERN_TASK","target":4,"goal":7,"xp":350},{"id":53,"kind":"DAY_ACTIVE","target":0,"goal":600,"xp":350},{"id":54,"kind":"GEM_GAIN","target":0,"goal":3000,"xp":350},{"id":55,"kind":"SHELTER_KILL","target":0,"goal":15,"xp":700},{"id":56,"kind":"ARENA_CHALLENGE_WIN","target":0,"goal":20,"xp":700}],
-        [{"id":57,"kind":"DUNGEON_CHALLENGE","target":1,"goal":20,"xp":350},{"id":58,"kind":"ACCEPT_TAVERN_TASK","target":4,"goal":7,"xp":350},{"id":59,"kind":"SHELTER_MEDICINE","target":901602,"goal":10,"xp":350},{"id":60,"kind":"GEM_CONSUME","target":0,"goal":3000,"xp":350},{"id":61,"kind":"SHELTER_KILL","target":0,"goal":15,"xp":700},{"id":62,"kind":"ARENA_CHALLENGE_WIN","target":0,"goal":20,"xp":700}],
-        [{"id":63,"kind":"SHELTER_MEDICINE","target":901603,"goal":10,"xp":350},{"id":64,"kind":"GET_HERO","target":5,"goal":7,"xp":350},{"id":65,"kind":"CHALLENGE_CLAN_DUNGEON","target":0,"goal":35,"xp":350},{"id":66,"kind":"HERO_EXP_CONSUME","target":0,"goal":10000000,"xp":350},{"id":67,"kind":"SHELTER_KILL","target":0,"goal":15,"xp":700},{"id":68,"kind":"ARENA_CHALLENGE_WIN","target":0,"goal":20,"xp":700}],
-        [{"id":69,"kind":"DUNGEON_CHALLENGE","target":3,"goal":20,"xp":350},{"id":70,"kind":"GET_HERO","target":5,"goal":7,"xp":350},{"id":71,"kind":"CHALLENGE_CLAN_DUNGEON","target":0,"goal":35,"xp":350},{"id":72,"kind":"HERO_EXP_CONSUME","target":0,"goal":10000000,"xp":350},{"id":73,"kind":"SHELTER_KILL","target":0,"goal":15,"xp":700},{"id":74,"kind":"ARENA_CHALLENGE_WIN","target":0,"goal":20,"xp":700}]
+        [{"id":51,"kind":"GOLD_CONSUME","target":0,"goal":30000000,"xp":350},{"id":52,"kind":"ACCEPT_TAVERN_TASK","target":4,"goal":7,"xp":350},{"id":53,"kind":"DAY_ACTIVE","target":0,"goal":600,"xp":350},{"id":54,"kind":"GEM_GAIN","target":0,"goal":3000,"xp":350},{"id":55,"kind":"TOWER_CHALLENGE","target":0,"goal":15,"xp":700},{"id":56,"kind":"ARENA_CHALLENGE_WIN","target":0,"goal":20,"xp":700}],
+        [{"id":57,"kind":"DUNGEON_CHALLENGE","target":1,"goal":20,"xp":350},{"id":58,"kind":"ACCEPT_TAVERN_TASK","target":4,"goal":7,"xp":350},{"id":59,"kind":"DUNGEON_CHALLENGE","target":2,"goal":10,"xp":350},{"id":60,"kind":"GEM_CONSUME","target":0,"goal":3000,"xp":350},{"id":61,"kind":"TOWER_CHALLENGE","target":0,"goal":15,"xp":700},{"id":62,"kind":"ARENA_CHALLENGE_WIN","target":0,"goal":20,"xp":700}],
+        [{"id":63,"kind":"DUNGEON_CHALLENGE","target":1,"goal":10,"xp":350},{"id":64,"kind":"GET_HERO","target":5,"goal":7,"xp":350},{"id":65,"kind":"CHALLENGE_CLAN_DUNGEON","target":0,"goal":35,"xp":350},{"id":66,"kind":"HERO_EXP_CONSUME","target":0,"goal":10000000,"xp":350},{"id":67,"kind":"ADVEN_LEVEL","target":0,"goal":10,"xp":700},{"id":68,"kind":"ARENA_CHALLENGE_WIN","target":0,"goal":20,"xp":700}],
+        [{"id":69,"kind":"DUNGEON_CHALLENGE","target":3,"goal":20,"xp":350},{"id":70,"kind":"GET_HERO","target":5,"goal":7,"xp":350},{"id":71,"kind":"CHALLENGE_CLAN_DUNGEON","target":0,"goal":35,"xp":350},{"id":72,"kind":"HERO_EXP_CONSUME","target":0,"goal":10000000,"xp":350},{"id":73,"kind":"TOWER_CHALLENGE","target":0,"goal":15,"xp":700},{"id":74,"kind":"ARENA_CHALLENGE_WIN","target":0,"goal":20,"xp":700}]
       ],
       "seasonTasks": [
         {"id":75,"kind":"COMPLETE_TAVERN_TASK","target":0,"goal":300,"xp":2000},
         {"id":76,"kind":"COMBINE_HERO","target":10,"goal":1,"xp":2000},
         {"id":77,"kind":"GEM_GAIN","target":0,"goal":10000,"xp":2000},
-        {"id":78,"kind":"SHELTER_KILL","target":0,"goal":200,"xp":2000},
+        {"id":78,"kind":"TOWER_CHALLENGE","target":0,"goal":200,"xp":2000},
         {"id":79,"kind":"ARENA_CHALLENGE_WIN","target":0,"goal":400,"xp":2000},
         {"id":80,"kind":"ADVEN_GEM_BOX","target":0,"goal":100,"xp":2000},
         {"id":81,"kind":"COMBINE_EQUIP","target":0,"goal":120,"xp":2000},
@@ -148,16 +148,16 @@
         [{"id":130,"kind":"LOGIN","target":0,"goal":1,"xp":100},{"id":131,"kind":"GOLD_CONSUME","target":0,"goal":1000000,"xp":100},{"id":132,"kind":"GEM_CONSUME","target":0,"goal":300,"xp":200},{"id":133,"kind":"ACCEPT_TAVERN_TASK","target":6,"goal":1,"xp":200},{"id":134,"kind":"GEM_GAIN","target":0,"goal":500,"xp":200}]
       ],
       "weeklyGroups": [
-        [{"id":135,"kind":"GOLD_CONSUME","target":0,"goal":30000000,"xp":350},{"id":136,"kind":"ACCEPT_TAVERN_TASK","target":4,"goal":7,"xp":350},{"id":137,"kind":"DAY_ACTIVE","target":0,"goal":600,"xp":350},{"id":138,"kind":"GEM_GAIN","target":0,"goal":3000,"xp":350},{"id":139,"kind":"SHELTER_KILL","target":0,"goal":15,"xp":700},{"id":140,"kind":"ARENA_CHALLENGE_WIN","target":0,"goal":20,"xp":700}],
-        [{"id":141,"kind":"DUNGEON_CHALLENGE","target":1,"goal":20,"xp":350},{"id":142,"kind":"ACCEPT_TAVERN_TASK","target":4,"goal":7,"xp":350},{"id":143,"kind":"SHELTER_MEDICINE","target":901602,"goal":10,"xp":350},{"id":144,"kind":"GEM_CONSUME","target":0,"goal":3000,"xp":350},{"id":145,"kind":"SHELTER_KILL","target":0,"goal":15,"xp":700},{"id":146,"kind":"ARENA_CHALLENGE_WIN","target":0,"goal":20,"xp":700}],
-        [{"id":147,"kind":"SHELTER_MEDICINE","target":901603,"goal":10,"xp":350},{"id":148,"kind":"GET_HERO","target":5,"goal":7,"xp":350},{"id":149,"kind":"CHALLENGE_CLAN_DUNGEON","target":0,"goal":35,"xp":350},{"id":150,"kind":"HERO_EXP_CONSUME","target":0,"goal":10000000,"xp":350},{"id":151,"kind":"SHELTER_KILL","target":0,"goal":15,"xp":700},{"id":152,"kind":"ARENA_CHALLENGE_WIN","target":0,"goal":20,"xp":700}],
-        [{"id":153,"kind":"DUNGEON_CHALLENGE","target":3,"goal":20,"xp":350},{"id":154,"kind":"GET_HERO","target":5,"goal":7,"xp":350},{"id":155,"kind":"CHALLENGE_CLAN_DUNGEON","target":0,"goal":35,"xp":350},{"id":156,"kind":"HERO_EXP_CONSUME","target":0,"goal":10000000,"xp":350},{"id":157,"kind":"SHELTER_KILL","target":0,"goal":15,"xp":700},{"id":158,"kind":"ARENA_CHALLENGE_WIN","target":0,"goal":20,"xp":700}]
+        [{"id":135,"kind":"GOLD_CONSUME","target":0,"goal":30000000,"xp":350},{"id":136,"kind":"ACCEPT_TAVERN_TASK","target":4,"goal":7,"xp":350},{"id":137,"kind":"DAY_ACTIVE","target":0,"goal":600,"xp":350},{"id":138,"kind":"GEM_GAIN","target":0,"goal":3000,"xp":350},{"id":139,"kind":"TOWER_CHALLENGE","target":0,"goal":15,"xp":700},{"id":140,"kind":"ARENA_CHALLENGE_WIN","target":0,"goal":20,"xp":700}],
+        [{"id":141,"kind":"DUNGEON_CHALLENGE","target":1,"goal":20,"xp":350},{"id":142,"kind":"ACCEPT_TAVERN_TASK","target":4,"goal":7,"xp":350},{"id":143,"kind":"DUNGEON_CHALLENGE","target":2,"goal":10,"xp":350},{"id":144,"kind":"GEM_CONSUME","target":0,"goal":3000,"xp":350},{"id":145,"kind":"TOWER_CHALLENGE","target":0,"goal":15,"xp":700},{"id":146,"kind":"ARENA_CHALLENGE_WIN","target":0,"goal":20,"xp":700}],
+        [{"id":147,"kind":"DUNGEON_CHALLENGE","target":1,"goal":10,"xp":350},{"id":148,"kind":"GET_HERO","target":5,"goal":7,"xp":350},{"id":149,"kind":"CHALLENGE_CLAN_DUNGEON","target":0,"goal":35,"xp":350},{"id":150,"kind":"HERO_EXP_CONSUME","target":0,"goal":10000000,"xp":350},{"id":151,"kind":"ADVEN_LEVEL","target":0,"goal":10,"xp":700},{"id":152,"kind":"ARENA_CHALLENGE_WIN","target":0,"goal":20,"xp":700}],
+        [{"id":153,"kind":"DUNGEON_CHALLENGE","target":3,"goal":20,"xp":350},{"id":154,"kind":"GET_HERO","target":5,"goal":7,"xp":350},{"id":155,"kind":"CHALLENGE_CLAN_DUNGEON","target":0,"goal":35,"xp":350},{"id":156,"kind":"HERO_EXP_CONSUME","target":0,"goal":10000000,"xp":350},{"id":157,"kind":"TOWER_CHALLENGE","target":0,"goal":15,"xp":700},{"id":158,"kind":"ARENA_CHALLENGE_WIN","target":0,"goal":20,"xp":700}]
       ],
       "seasonTasks": [
         {"id":159,"kind":"COMPLETE_TAVERN_TASK","target":0,"goal":300,"xp":2000},
         {"id":160,"kind":"COMBINE_HERO","target":10,"goal":1,"xp":2000},
         {"id":161,"kind":"GEM_GAIN","target":0,"goal":10000,"xp":2000},
-        {"id":162,"kind":"SHELTER_KILL","target":0,"goal":200,"xp":2000},
+        {"id":162,"kind":"TOWER_CHALLENGE","target":0,"goal":200,"xp":2000},
         {"id":163,"kind":"ARENA_CHALLENGE_WIN","target":0,"goal":400,"xp":2000},
         {"id":164,"kind":"ADVEN_GEM_BOX","target":0,"goal":100,"xp":2000},
         {"id":165,"kind":"COMBINE_EQUIP","target":0,"goal":120,"xp":2000},

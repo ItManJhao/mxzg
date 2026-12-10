@@ -7,7 +7,7 @@
 import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import {Node} from "cc";
 import "../../features/battle/ui/MainChapterBattleView";
-import "../../features/battle/ui/MainChapterView";
+import { MainChapterView } from "../../features/battle/ui/MainChapterView";
 import "../../features/battle/ui/BattleDetailLayer";
 import "../../features/battle/ui/ChapterRewardInfoView";
 import "../../features/account/ui/RoleProfileView";
@@ -26,6 +26,10 @@ import "../../features/market/ui/MarketView";
 import "../../features/blackmarket/ui/BlackMarketView";
 import type { PromotionGroup } from "../../features/commerce/data/PromotionData";
 import { PromotionShell } from "../../features/commerce/ui/PromotionShell";
+import { HeroPassController } from "../../features/commerce/HeroPassController";
+import { HeroPassView } from "../../features/commerce/ui/HeroPassView";
+import type { HeroPassTaskData, HeroPassTaskKind } from "../../features/commerce/data/HeroPassData";
+import { GuildView } from "../../features/guild/ui/GuildView";
 import { TriggerGiftController } from "../../features/commerce/TriggerGiftController";
 import { ConfirmView } from "../../features/common/ui/ConfirmView";
 import { HeroEvent } from "../../features/hero/utils/HeroEvent";
@@ -97,6 +101,29 @@ interface ApplicationPageContext {
 }
 
 /** 本场景的页面和导航，拥有主城挂点、当前导航意图及其清理句柄。 */
+const heroPassTaskRoutes: Readonly<Record<Exclude<HeroPassTaskKind,
+    "GEM_GAIN" | "QUICK_BATTLE" | "DUNGEON_CHALLENGE" | "CLAN_DONATE" | "CHALLENGE_CLAN_DUNGEON">, string>> = {
+    ACCEPT_TAVERN_TASK: "main_pub_task",
+    ADVEN_GEM_BOX: "trial",
+    ADVEN_LEVEL: "trial",
+    ARENA_CHALLENGE_WIN: "arena",
+    COMBINE_EQUIP: "smith",
+    COMBINE_HERO: "main_hero_make",
+    COMPLETE_TAVERN_TASK: "main_pub_task",
+    DAILY_DUNGEON_CHALLENGE: "gold-dungeon",
+    DAY_ACTIVE: "quest",
+    FRIEND_GIFT: "main_friend",
+    GEM_CONSUME: "main_summon",
+    GET_HERO: "main_summon",
+    GODDESS_LEVEL_UP: "main_fetter",
+    GOLD_CONSUME: "smith",
+    HERO_EXP_CONSUME: "hero",
+    LOGIN: "city",
+    SUMMON: "main_summon",
+    TOWER_CHALLENGE: "tower",
+    WISH: "main_blessingpool",
+};
+
 export class ApplicationPages {
     /** 当前主城的功能宿主和提示栏，主城创建前、销毁后为 null。 */
     private home: HomeView | null = null;
@@ -132,6 +159,14 @@ export class ApplicationPages {
                 void ui.openChild(home, PromotionShell, {
                     group, tabId, account: model, openItemInfo,
                     bottomNavigationHeight: () => home.bottomNavigationHeight,
+                }).catch(() => {});
+            }
+        };
+        const heroPass = HeroPassController.instance;
+        const openHeroPass = (home: HomeView) => {
+            if (authorized() && heroPass.model.availableAt(heroPass.nowMs)) {
+                void ui.openChild(home, HeroPassView, {
+                    account: model, openItemInfo, openTask: task => this.openHeroPassTask(task, openRechargeShop),
                 }).catch(() => {});
             }
         };
@@ -270,6 +305,7 @@ export class ApplicationPages {
                         open: id => {
                             if (CITY_BAR.some(tab => tab.id === id)) {
                                 ui.closeById("promotion-shell");
+                                ui.closeById("hero-pass");
                             }
                             if (id === "recharge-shop") {
                                 openRechargeShop();
@@ -279,6 +315,10 @@ export class ApplicationPages {
                                 if (authorized() && CommercePacksModel.instance.entryVisible) {
                                     void ui.open(DailyPurchaseView, dailyPurchaseArgs).catch(() => {});
                                 }
+                                return true;
+                            }
+                            if (id === "hero-pass") {
+                                openHeroPass(home);
                                 return true;
                             }
                             if (id === "trigger-gift") {
@@ -340,6 +380,38 @@ export class ApplicationPages {
                 },
             }),
         ];
+    }
+
+    /** 战令跳转复用各玩法准入，具体副本与公会子页走原有页面动作。 */
+    private openHeroPassTask(task: HeroPassTaskData, recharge: () => void): boolean {
+        switch (task.kind) {
+            case "GEM_GAIN":
+                recharge();
+                return true;
+            case "QUICK_BATTLE":
+                return this.features.open("battle", { opened: view => {
+                    if (view instanceof MainChapterView) {
+                        view.openQuickBattle();
+                    }
+                } });
+            case "DUNGEON_CHALLENGE":
+                return this.features.open("gold-dungeon", {
+                    initialDungeon: task.target === 2 ? "experience" : task.target === 3 ? "hero" : "gold",
+                });
+            case "CLAN_DONATE":
+            case "CHALLENGE_CLAN_DUNGEON":
+                return this.features.open("clan", { opened: view => {
+                    if (view instanceof GuildView) {
+                        if (task.kind === "CLAN_DONATE") {
+                            view.openDonation();
+                        } else {
+                            view.openDungeon();
+                        }
+                    }
+                } });
+            default:
+                return this.features.open(heroPassTaskRoutes[task.kind], {});
+        }
     }
 
     /** 把连接和页面提示交给当前主城；根页尚未挂载时没有提示栏。 */

@@ -46,6 +46,9 @@ import { MailEvent } from "../../features/mail/utils/MailEvent";
 import { QuestEvent } from "../../features/quest/utils/QuestEvent";
 import { RankingEvent } from "../../features/ranking/utils/RankingEvent";
 
+import { HeroPassController } from "../../features/commerce/HeroPassController";
+import { HeroPassEvent } from "../../features/commerce/utils/HeroPassEvent";
+
 export class ApplicationRedDots {
     /** 主城就绪且配置可读取时才投影业务状态。 */
     private ready = false;
@@ -82,6 +85,7 @@ export class ApplicationRedDots {
             GlobalEvent.instance.on(CommercePacksEvent.Changed, this, this.refreshPacks),
             GlobalEvent.instance.on(CommerceEvent.MonthCardUpdated, this, this.refreshMonthCard),
             GlobalEvent.instance.on(FundEvent.Changed, this, this.refreshFund),
+            GlobalEvent.instance.on(HeroPassEvent.Changed, this, this.refreshHeroPass),
             GlobalEvent.instance.on(PrivilegeShopEvent.Updated, this, this.refreshPrivilegeShop),
         ];
         this.unbindSocial = [
@@ -101,6 +105,7 @@ export class ApplicationRedDots {
         this.refreshPacks();
         this.refreshMonthCard();
         this.refreshFund();
+        this.refreshHeroPass();
         this.refreshPrivilegeShop();
         if (ready) {
             this.refreshSnapshot();
@@ -223,6 +228,14 @@ export class ApplicationRedDots {
             [GameRedDotKey.MONTH_FUND_STANDARD]: this.ready && !!fund.monthProduct("month_fund_21")?.redDot,
             [GameRedDotKey.MONTH_FUND_PREMIUM]: this.ready && !!fund.monthProduct("month_fund_22")?.redDot,
         });
+    }
+
+    /** 战令奖励和可领任务汇总为独立左轨红点。 */
+    private refreshHeroPass(): void {
+        const pass = HeroPassController.instance;
+        const state = this.ready ? pass.model.availableAt(pass.nowMs) : undefined;
+        GlobalRedDot.instance.set(GameRedDotKey.HERO_PASS,
+            !!state && (state.hasClaimableReward || pass.model.hasClaimableTaskAt(pass.nowMs)));
     }
 
     /** 日首充独立显示，免费礼包与特权页签共同汇总到充值入口。 */

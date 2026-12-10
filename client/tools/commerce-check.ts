@@ -1,12 +1,16 @@
-/** 验证充值商城的商品格展示，以及认证通道内的报价、重放、回执与换号边界。 */
+/** 验证商城商品展示、报价与回执，以及战令的周期和任务入口。 */
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { Label, Node, ProgressBar, Sprite, SpriteFrame, sys, UITransform } from "cc";
+import { AccountModel } from "../assets/scripts/features/account/AccountModel";
 import { CommerceController } from "../assets/scripts/features/commerce/CommerceController";
 import { CommercePacksController } from "../assets/scripts/features/commerce/CommercePacksController";
 import type { DailyPurchaseState, PacksState } from "../assets/scripts/features/commerce/data/CommercePacksData";
+import { HERO_PASS_PREMIUM_PRODUCT, type HeroPassState, type HeroPassTaskData } from "../assets/scripts/features/commerce/data/HeroPassData";
+import type { GoldDungeonArgs } from "../assets/scripts/features/dungeon/data/DungeonViewData";
 import type { RewardNotice } from "../assets/scripts/features/reward/data/RewardNoticeData";
 import { CommerceModel } from "../assets/scripts/features/commerce/CommerceModel";
+import { HeroPassController } from "../assets/scripts/features/commerce/HeroPassController";
 import type {
     CommerceCatalogData,
     CommerceOrderData,
@@ -15,12 +19,21 @@ import type {
 } from "../assets/scripts/features/commerce/data/CommerceData";
 import { RechargeShopView } from "../assets/scripts/features/commerce/ui/RechargeShopView";
 import { RechargeProductCell } from "../assets/scripts/features/commerce/ui/RechargeProductCell";
+import { CommerceSandboxView } from "../assets/scripts/features/commerce/ui/CommerceSandboxView";
+import { HeroPassView } from "../assets/scripts/features/commerce/ui/HeroPassView";
+import { HeroPassBuyLevelsView } from "../assets/scripts/features/commerce/ui/HeroPassBuyLevelsView";
+import { HeroPassPremiumView } from "../assets/scripts/features/commerce/ui/HeroPassPremiumView";
+import { RewardView } from "../assets/scripts/features/reward/ui/RewardView";
 import { CommerceDisplayUtils } from "../assets/scripts/features/commerce/utils/CommerceDisplayUtils";
 import { CommerceEvent } from "../assets/scripts/features/commerce/utils/CommerceEvent";
+import { HomeFeatureNavigation } from "../assets/scripts/game/app/HomeFeatureNavigation";
 import { Protocol, type AuthenticatedGameProtocol } from "../assets/scripts/game/protocol/Protocol";
 import { ProtocolRouter } from "../assets/scripts/game/protocol/ProtocolRouter";
+import { GlobalClock } from "../assets/scripts/kernel/core/GlobalClock";
 import { GlobalEvent } from "../assets/scripts/kernel/framework/GlobalEvent";
 import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
+import { UIRegistry } from "../assets/scripts/kernel/framework/ui/UIRegistry";
+import { UILayer } from "../assets/scripts/kernel/framework/ui/UILayer";
 import { SocketFailure } from "../assets/scripts/kernel/network/GlobalSocket";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
 import { installUiLocale } from "./LocalizedUiFixture";
@@ -247,11 +260,138 @@ function verifyPackReceiptRecovery(): void {
     }
 }
 
+/** 截止时立即收起旧任务，补到下一轮后只允许提交新周期领取。 */
+function verifyHeroPassExpiry(): void {
+    const pass = new HeroPassController();
+    const requests: Delivery[] = [];
+    const clock = GlobalClock.instance;
+    const startsAt = Math.floor(Date.now() / 1000) * 1000;
+    const dailyEndsAt = startsAt + 3_000;
+    const weeklyEndsAt = startsAt + 5_000;
+    const seasonEndsAt = startsAt + 7_000;
+    const daily: HeroPassTaskData = { taskId: 1, periodKey: "day-1", kind: "LOGIN",
+        target: 0, goal: 1, progress: 1, xp: 100, claimed: false };
+    const weekly: HeroPassTaskData = { ...daily, taskId: 55, periodKey: "week-1", kind: "TOWER_CHALLENGE",
+        goal: 15, progress: 15, xp: 700 };
+    const season: HeroPassTaskData = { ...weekly, taskId: 78, periodKey: "season-1", goal: 200, xp: 2000 };
+    const state: HeroPassState = {
+        roleId: "hero-pass-role", active: true, unlocked: true, unlockLevel: 10, seasonId: 1, turnIndex: 1,
+        startsAtMs: startsAt, dailyEndsAtMs: dailyEndsAt, weeklyEndsAtMs: weeklyEndsAt, endsAtMs: seasonEndsAt,
+        premiumUnlocked: false, premiumProductId: HERO_PASS_PREMIUM_PRODUCT, premiumPriceMinor: 19_800,
+        premiumCurrency: "CNY", premiumBonusXp: 3_000, premiumImmediateRewards: [], premiumPreviewRewards: [],
+        level: 0, maxLevel: 40, xp: 0, xpPerLevel: 1000, diamondPerLevel: 600, dailyBonusXp: 100,
+        hasClaimableReward: false, hasClaimableTask: true, tiers: [],
+        dailyTasks: [daily], weeklyTasks: [weekly], seasonTasks: [season],
+    };
+    pass.configure({
+        async deliver(name, fields, receive, fail) {
+            requests.push({ name, fields, reply: body => receive({ version: 1, kind: "response", name, body, ok: true }), fail });
+        },
+    }, { restore: () => {} });
+    pass.initialize();
+    try {
+        clock.synchronize(startsAt + 2_000);
+        pass.sync();
+        const status = requests.shift();
+        assert(status);
+        assert.equal(status.name, Protocol.COMMERCE_HERO_PASS_STATUS);
+        status.reply(state);
+        assert.deepEqual(pass.model.tasksAt("daily", pass.nowMs), [daily]);
+
+        clock.synchronize(dailyEndsAt);
+        assert.deepEqual(pass.model.tasksAt("daily", pass.nowMs), []);
+        assert.deepEqual(pass.model.tasksAt("weekly", pass.nowMs), [weekly]);
+        assert.equal(pass.model.hasClaimableTaskAt(pass.nowMs), true);
+        assert.equal(pass.claimTask(daily), false);
+
+        clock.synchronize(weeklyEndsAt);
+        assert.deepEqual(pass.model.tasksAt("weekly", pass.nowMs), []);
+        assert.deepEqual(pass.model.tasksAt("season", pass.nowMs), [season]);
+        assert.equal(pass.model.hasClaimableTaskAt(pass.nowMs), false);
+        assert.equal(pass.claimTask(weekly), false);
+        assert.deepEqual(requests, []);
+
+        clock.synchronize(seasonEndsAt);
+        assert.equal(pass.model.availableAt(pass.nowMs), undefined);
+        assert.deepEqual(pass.model.tasksAt("season", pass.nowMs), []);
+        const dailyNext = { ...daily, taskId: 85, periodKey: "day-31" };
+        const next: HeroPassState = { ...state, seasonId: 2, turnIndex: 2, startsAtMs: seasonEndsAt, endsAtMs: seasonEndsAt + 6_000,
+            dailyEndsAtMs: seasonEndsAt + 2_000, weeklyEndsAtMs: seasonEndsAt + 4_000,
+            dailyTasks: [dailyNext], weeklyTasks: [], seasonTasks: [] };
+        pass.onNotify(Protocol.COMMERCE_HERO_PASS_CHANGED, { roleId: next.roleId, status: next });
+        assert.equal(pass.model.availableAt(pass.nowMs)?.turnIndex, 2);
+        assert.equal(pass.model.hasClaimableTaskAt(pass.nowMs), true);
+        assert.equal(pass.claimTask({ ...dailyNext, periodKey: daily.periodKey }), false);
+        assert.equal(pass.claimTask(dailyNext), true);
+        assert.equal(requests.length, 1);
+        assert.equal(requests[0].name, Protocol.COMMERCE_HERO_PASS_CLAIM_TASK);
+        const { seasonId, taskId, periodKey } = requests[0].fields as { seasonId: number; taskId: number; periodKey: string };
+        assert.deepEqual({ seasonId, taskId, periodKey }, { seasonId: 2, taskId: 85, periodKey: "day-31" });
+        pass.resetSession();
+        assert.equal(pass.model.snapshot, undefined);
+    } finally {
+        pass.dispose();
+        clock.invalidate();
+    }
+}
+
+/** 战令跳转失败保留原页，只能打开已解锁的副本类型。 */
+function verifyHeroPassNavigation(): void {
+    const account = new AccountModel();
+    const role = { id: "hero-pass-role", nickname: "战令测试", gold: 0, diamonds: 0, level: 10 };
+    const opens: { id: string; args: unknown }[] = [];
+    const notices: string[] = [];
+    const stopNotice = GlobalUI.instance.bindNotice(text => notices.push(text));
+    const nav = new HomeFeatureNavigation({
+        keepOnly: () => {},
+        back: () => true,
+        async openById(id, args) { opens.push({ id, args }); },
+    }, {
+        account, current: () => "remake-home", authorized: () => true, notice: text => notices.push(text),
+    });
+    try {
+        account.replace({ busy: false, error: "", role });
+        assert.equal(nav.open("tower", {}), false);
+        assert.equal(nav.open("tower"), true, "主城已有入口继续报告已处理的拦截");
+        assert.deepEqual(opens, []);
+
+        account.replace({ busy: false, error: "", role: { ...role, level: 16 } });
+        assert.equal(nav.open("gold-dungeon", { initialDungeon: "experience" }), false);
+        assert.deepEqual(opens, []);
+        assert.match(notices.at(-1) ?? "", /17/);
+        assert.equal(nav.open("gold-dungeon", { initialDungeon: "gold" }), true);
+        assert.equal(opens[0].id, "gold-dungeon");
+        assert.equal((opens[0].args as GoldDungeonArgs).initialKind, "gold");
+
+        account.replace({ busy: false, error: "", role: { ...role, level: 17 } });
+        assert.equal(nav.open("gold-dungeon", { initialDungeon: "experience" }), true);
+        assert.equal(opens.length, 2);
+        assert.equal(opens[1].id, "gold-dungeon");
+        assert.equal((opens[1].args as GoldDungeonArgs).initialKind, "experience");
+    } finally {
+        nav.dispose();
+        stopNotice();
+    }
+}
+
 async function run(): Promise<void> {
+    const rewardModal = UIRegistry.viewSpecOf(RewardView)!;
+    // 战令在城市场景上层；随后打开的通用到账窗口还须覆盖战令子窗。
+    for (const view of [HeroPassView, HeroPassBuyLevelsView, HeroPassPremiumView]) {
+        const spec = UIRegistry.viewSpecOf(view)!;
+        assert.equal(spec.hostId, rewardModal.hostId);
+        assert.equal(spec.layer, rewardModal.layer);
+    }
+    // 现金确认窗和战令同宿主，Dialog 层先收输入，关闭后让到账窗继续显示。
+    const sandbox = UIRegistry.viewSpecOf(CommerceSandboxView)!;
+    assert.equal(sandbox.hostId, rewardModal.hostId);
+    assert.equal(sandbox.layer, UILayer.Dialog);
     await installUiLocale();
     await ConfigFixtureUtils.installReal();
     verifyPackSession();
     verifyPackReceiptRecovery();
+    verifyHeroPassExpiry();
+    verifyHeroPassNavigation();
     assert.equal(CommerceDisplayUtils.formatPrice("CNY", 600, "zh-Hans").normalize("NFKC"), "¥6");
     assert.equal(CommerceDisplayUtils.formatPrice("CNY", 64800, "zh-Hans").normalize("NFKC"), "¥648");
     assert.equal(CommerceDisplayUtils.formatPrice("CNY", 650, "zh-Hans").normalize("NFKC"), "¥6.5");
@@ -388,7 +528,7 @@ async function run(): Promise<void> {
         });
         assert.equal(toasts.at(-1), "充值到账：60 钻石");
         take(Protocol.COMMERCE_CATALOG).reply(quote);
-        console.log("PASS commerce product artwork, quote, peerage, checkout replay, receipt dedup, role reset and disabled sandbox");
+        console.log("PASS commerce artwork, quote, checkout, receipts, role reset, and hero pass rollover and task gates");
     } finally {
         controller.dispose();
         stopToast();

@@ -155,7 +155,7 @@ export class GuildView extends BaseView<GuildViewArgs> {
         this.onClick(this._members!, () => this.openMembers());
         this.onClick(this._applications!, () => this.openApplications());
         this.onClick(this._shop, () => this.openMemberFeature("shop"));
-        this.onClick(this._donation, () => this.openMemberFeature("donation"));
+        this.onClick(this._donation, () => this.openDonation());
         this.onClick(this._ranking, () => this.openMemberFeature("ranking"));
         this.onClick(this._technology, () => this.openTechnology());
         this.onClick(this._dungeon, () => this.openDungeon());
@@ -287,6 +287,11 @@ export class GuildView extends BaseView<GuildViewArgs> {
         }
     }
 
+    /** 入口任务复用大厅的会员校验与捐献窗。 */
+    public openDonation(): void {
+        this.openMemberFeature("donation");
+    }
+
     /** 仅在当前已入会时打开功能窗，离开大厅后统一清理子窗。 */
     private openMemberFeature(feature: "shop" | "donation" | "ranking"): void {
         const guildId = GuildModel.instance.snapshot?.guild?.id;
@@ -315,7 +320,7 @@ export class GuildView extends BaseView<GuildViewArgs> {
     }
 
     /** 当前大厅成员可以查看共享首领；副本随公会大厅关闭。 */
-    private openDungeon(): void {
+    public openDungeon(): void {
         const guildId = GuildModel.instance.snapshot?.guild?.id;
         if (guildId) {
             void GlobalUI.instance.openChild(this, GuildDungeonView, { guildId }).catch(() => {

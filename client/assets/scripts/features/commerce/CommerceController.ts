@@ -24,6 +24,7 @@ import { CommerceEvent } from "./utils/CommerceEvent";
 import { PrivilegeShopDisplayUtils } from "./utils/PrivilegeShopDisplayUtils";
 import { PrivilegeShopEvent } from "./utils/PrivilegeShopEvent";
 
+import { HERO_PASS_PREMIUM_PRODUCT } from "./data/HeroPassData";
 import { TRIGGER_GIFT_PRODUCT_PREFIX } from "./data/TriggerGiftData";
 
 type CommerceCommand =
@@ -60,6 +61,7 @@ export class CommerceController extends BaseController {
         return this.isInitialized && !!this.operations && !this.request.busy && !!this.sandboxToken && !!sandboxOrder
             && (this.quoteReady || !!FUND_PRODUCT_NAMES[sandboxOrder.productId]
                 || sandboxOrder.productId.startsWith("limited_pack_") || sandboxOrder.productId.startsWith(TRIGGER_GIFT_PRODUCT_PREFIX)
+                || sandboxOrder.productId === HERO_PASS_PREMIUM_PRODUCT
                 || !!PrivilegeShopDisplayUtils.cashGiftId(sandboxOrder.productId));
     }
 

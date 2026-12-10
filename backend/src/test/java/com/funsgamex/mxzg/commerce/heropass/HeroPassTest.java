@@ -10,9 +10,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.funsgamex.mxzg.auth.DevelopmentLoginService;
 import com.funsgamex.mxzg.commerce.heropass.HeroPassRules.Kind;
 import com.funsgamex.mxzg.commerce.heropass.HeroPassService.Track;
+import com.funsgamex.mxzg.dungeon.DailyDungeonType;
 import com.funsgamex.mxzg.role.RoleRepository;
 import com.funsgamex.mxzg.time.GameClock;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.Executors;
@@ -203,6 +205,67 @@ class HeroPassTest {
         assertEquals(0, status.xp());
         assertEquals(before, status.weeklyTasks().stream().filter(task -> task.taskId() == taskId)
                 .findFirst().orElseThrow().progress());
+    }
+
+    @Test
+    void shelterReplacementsKeepTaskIdsSlotsAndXpInBothTurns() {
+        for (int turn = 1; turn <= 2; turn++) {
+            int offset = (turn - 1) * 84;
+            assertEquals(List.of(
+                    new HeroPassRules.Task(55 + offset, Kind.TOWER_CHALLENGE, 0, 15, 700),
+                    new HeroPassRules.Task(59 + offset, Kind.DUNGEON_CHALLENGE, DailyDungeonType.EXPERIENCE.legacyId(), 10, 350),
+                    new HeroPassRules.Task(61 + offset, Kind.TOWER_CHALLENGE, 0, 15, 700),
+                    new HeroPassRules.Task(63 + offset, Kind.DUNGEON_CHALLENGE, DailyDungeonType.GOLD.legacyId(), 10, 350),
+                    new HeroPassRules.Task(67 + offset, Kind.ADVEN_LEVEL, 0, 10, 700),
+                    new HeroPassRules.Task(73 + offset, Kind.TOWER_CHALLENGE, 0, 15, 700),
+                    new HeroPassRules.Task(78 + offset, Kind.TOWER_CHALLENGE, 0, 200, 2_000)),
+                    List.of(rules.weeklyTasks(turn, 1).get(4),
+                            rules.weeklyTasks(turn, 2).get(2),
+                            rules.weeklyTasks(turn, 2).get(4),
+                            rules.weeklyTasks(turn, 3).get(0),
+                            rules.weeklyTasks(turn, 3).get(4),
+                            rules.weeklyTasks(turn, 4).get(4),
+                            rules.seasonTasks(turn).get(3)));
+        }
+    }
+
+    @Test
+    void replacementTasksCountTowerAttemptsMatchingDungeonAndMaxTrialStage() {
+        String role = player(30, 0);
+        var transactions = new TransactionTemplate(manager);
+        for (int attempt = 0; attempt < 15; attempt++) {
+            transactions.executeWithoutResult(tx -> events.publishEvent(new HeroPassFact(role, Kind.TOWER_CHALLENGE, 1)));
+        }
+        var tower = pass.status(SERVER, role);
+        var weeklyTower = tower.weeklyTasks().get(4);
+        assertTrue(weeklyTower.claimable());
+        assertEquals(15, tower.seasonTasks().get(3).progress());
+        assertEquals(700, pass.claimTask(SERVER, role, 1, weeklyTower.taskId(), weeklyTower.periodKey(), id()).grantedXp());
+
+        at(FIRST.plusDays(7));
+        transactions.executeWithoutResult(tx -> {
+            events.publishEvent(new HeroPassFact(role, Kind.DUNGEON_CHALLENGE, DailyDungeonType.GOLD.legacyId(), 10));
+            events.publishEvent(new HeroPassFact(role, Kind.DUNGEON_CHALLENGE, DailyDungeonType.EXPERIENCE.legacyId(), 9));
+        });
+        var experience = pass.status(SERVER, role).weeklyTasks().get(2);
+        assertEquals(9, experience.progress());
+        assertFalse(experience.claimable());
+        transactions.executeWithoutResult(tx ->
+                events.publishEvent(new HeroPassFact(role, Kind.DUNGEON_CHALLENGE, DailyDungeonType.EXPERIENCE.legacyId(), 1)));
+        assertEquals(350, pass.claimTask(SERVER, role, 1, experience.taskId(), experience.periodKey(), id()).grantedXp());
+
+        at(FIRST.plusDays(14));
+        transactions.executeWithoutResult(tx -> {
+            events.publishEvent(new HeroPassFact(role, Kind.ADVEN_LEVEL, 7));
+            events.publishEvent(new HeroPassFact(role, Kind.ADVEN_LEVEL, 4));
+        });
+        var weekly = pass.status(SERVER, role).weeklyTasks();
+        assertEquals(0, weekly.getFirst().progress());
+        var trial = weekly.get(4);
+        assertEquals(7, trial.progress());
+        assertFalse(trial.claimable());
+        transactions.executeWithoutResult(tx -> events.publishEvent(new HeroPassFact(role, Kind.ADVEN_LEVEL, 10)));
+        assertEquals(700, pass.claimTask(SERVER, role, 1, trial.taskId(), trial.periodKey(), id()).grantedXp());
     }
 
     private HeroPassService.Task task(String role, int id) {

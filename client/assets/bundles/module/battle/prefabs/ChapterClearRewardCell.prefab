@@ -745,9 +745,7 @@
     },
     "node": {
       "__id__": 17
-    },
-    "_horizontal": true,
-    "_vertical": false
+    }
   },
   {
     "__type__": "cc.CompPrefabInfo",

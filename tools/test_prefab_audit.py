@@ -1,9 +1,9 @@
-"""校验人工 Prefab 签收的字节边界及单节点渲染器约定。"""
+"""校验人工 Prefab 签收的字节边界、单节点渲染器及 ScrollView 字段约定。"""
 import hashlib
 import json
 import unittest
 
-from audit_prefabs import ROOT, check_node_ui_renderers, class_id, read, report_fingerprints
+from audit_prefabs import ROOT, check_node_ui_renderers, check_scroll_view_fields, class_id, read, report_fingerprints
 
 
 class AcceptanceFingerprintTest(unittest.TestCase):
@@ -97,6 +97,24 @@ class SingleUIRendererTest(unittest.TestCase):
         components = [{'__type__': 'cc.Sprite'}, {'__type__': 'cc.Label'}]
         with self.assertRaisesRegex(AssertionError, 'CurrentBadge.*多个 UIRenderer'):
             check_node_ui_renderers(path, 'CurrentBadge', components)
+
+
+class ScrollViewFieldsTest(unittest.TestCase):
+    """Creator 序列化使用公有参数字段，内容和滚动条仍保留原字段。"""
+
+    def test_accepts_creator_scroll_view_fields(self):
+        component = dict(horizontal=True, vertical=False, elastic=False, inertia=True, brake=0.75,
+                         bounceDuration=0.23, cancelInnerEvents=True, _content={'__id__': 2},
+                         _horizontalScrollBar=None, _verticalScrollBar=None)
+        self.assertIsNone(check_scroll_view_fields('Fixture.prefab', 'TabsScroll', component))
+
+    def test_rejects_each_legacy_field_even_when_standard_field_exists(self):
+        for field in ('_horizontal', '_vertical', '_elastic', '_inertia', '_brake',
+                      '_bounceDuration', '_cancelInnerEvents'):
+            with self.subTest(field=field):
+                component = {field: False, field[1:]: False}
+                with self.assertRaisesRegex(AssertionError, rf"Fixture\.prefab.*TabsScroll.*{field}"):
+                    check_scroll_view_fields('Fixture.prefab', 'TabsScroll', component)
 
 
 class ProgressButtonLayoutTest(unittest.TestCase):

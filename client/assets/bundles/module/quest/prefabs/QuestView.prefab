@@ -7430,9 +7430,7 @@
     },
     "node": {
       "__id__": 287
-    },
-    "_horizontal": false,
-    "_vertical": true
+    }
   },
   {
     "__type__": "cc.CompPrefabInfo",
@@ -7919,9 +7917,7 @@
     },
     "node": {
       "__id__": 309
-    },
-    "_horizontal": false,
-    "_vertical": true
+    }
   },
   {
     "__type__": "cc.CompPrefabInfo",

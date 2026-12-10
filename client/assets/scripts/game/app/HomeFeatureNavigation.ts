@@ -16,6 +16,8 @@ import type { ChatNoticeDestination } from "../../features/chat/data/ChatData";
 import type { FriendEntry } from "../../features/friend/data/FriendData";
 import { GuildModel } from "../../features/guild/GuildModel";
 import type { QuestTab } from "../../features/quest/data/QuestState";
+import type { DailyDungeonKind } from "../protocol/Protocol";
+import { DAILY_DUNGEON_ENTRIES } from "../../features/dungeon/data/DailyDungeonData";
 import { VipModel } from "../../features/vip/VipModel";
 
 /** 导航需要的页面操作；不包含资源获取或业务协议。 */
@@ -127,7 +129,7 @@ export class HomeFeatureNavigation {
     }
 
     /** 转交主城入口与任务跳转；满女神 VIP 后底栏进入培养，保留原返回路径。 */
-    open(id: string): boolean {
+    open(id: string, destination?: { initialDungeon?: DailyDungeonKind; opened?: (view: unknown) => void }): boolean {
         if (id === "quest") {
             return this.openQuest("daily");
         }
@@ -169,15 +171,18 @@ export class HomeFeatureNavigation {
             return false;
         }
         if (this.disposed || !this.host.authorized()) {
-            return true;
+            return !destination;
         }
         if ((id === "dungeon" || id === "clan") && !this.canOpenGatedTab(id)) {
-            return true;
+            return !destination;
         }
         if ((id === "gold-dungeon" || id === "dreamland" || id === "trial" || id === "rainbow" || id === "arena" || id === "tower"
             || id === "main_black_market" || id === "main_altar" || id === "main_blessingpool" || id === "smith")
             && !this.canOpenPlay(id)) {
-            return true;
+            return !destination;
+        }
+        if (id === "gold-dungeon" && destination?.initialDungeon && !this.canOpenDailyKind(destination.initialDungeon)) {
+            return false;
         }
         if (id === "arena") {
             return this.openArena();
@@ -212,7 +217,7 @@ export class HomeFeatureNavigation {
                 openDreamland: () => this.open("dreamland"), openTrial: () => this.open("trial"),
                 openRainbow: () => this.open("rainbow") };
         } else if (id === "gold-dungeon") {
-            args = { account: this.host.account, backToHall: () => this.open("dungeon") };
+            args = { account: this.host.account, backToHall: () => this.open("dungeon"), initialKind: destination?.initialDungeon };
         } else if (id === "dreamland") {
             args = { backToHall: () => this.open("dungeon") };
         } else if (id === "trial") {
@@ -234,10 +239,11 @@ export class HomeFeatureNavigation {
         } else if (id === "battle") {
             args = { openQuest: () => this.openQuest("daily") };
         }
-        void this.ui.openById(page, args).then(() => {
+        void this.ui.openById(page, args).then(view => {
             this.clearLoadingNotice(epoch);
             if (this.accepts(epoch)) {
                 this.host.notice("");
+                destination?.opened?.(view);
             }
         }).catch(error => {
             this.clearLoadingNotice(epoch);
@@ -246,7 +252,7 @@ export class HomeFeatureNavigation {
             }
             if (GlobalUI.isOpenCancelled(error)) {
                 // 快速切回同一功能可能仍共享上一份已取消任务，只为最新有效意图重试。
-                this.open(id);
+                this.open(id, destination);
                 return;
             }
             const reason = error instanceof Error ? error.stack || error.message : String(error);
@@ -435,6 +441,17 @@ export class HomeFeatureNavigation {
         }
         if (!EntryGateUtils.isEntryOpen(gate, role.level, 0)) {
             this.host.notice(GlobalI18n.instance.t("city.levelGate", gate.level, GlobalI18n.instance.t(routes[id].titleKey)));
+            return false;
+        }
+        return true;
+    }
+
+    /** 战令直达某种副本时沿用该页签自己的等级准入。 */
+    private canOpenDailyKind(kind: DailyDungeonKind): boolean {
+        const gate = ProjectConfigStore.instance.requireConfig(GlobalConfig.OpenCondition, DAILY_DUNGEON_ENTRIES[kind].gate);
+        if (!EntryGateUtils.isEntryOpen(gate, this.host.account?.snapshot.role?.level ?? 0, 0)) {
+            const i18n = GlobalI18n.instance;
+            GlobalUI.instance.toast(i18n.t("dungeon.levelGate", gate.level, i18n.t("dungeon." + kind)));
             return false;
         }
         return true;

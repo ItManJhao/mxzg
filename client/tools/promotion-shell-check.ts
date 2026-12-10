@@ -207,10 +207,17 @@ async function run(): Promise<void> {
     const shellSpec = UIRegistry.viewSpecOf(PromotionShell);
     assert.equal(shellSpec?.hostId, "remake-feature");
     assert.equal(shellSpec?.modal, undefined);
-    assert.equal(UIRegistry.viewSpecOf(CommerceSandboxView)?.hostId, shellSpec?.hostId);
+    // 确认浮层统一挂在城市场景上层，原父窗关闭时仍由 openChild 撤销。
+    assert.equal(UIRegistry.viewSpecOf(CommerceSandboxView)?.hostId, "remake-modal");
     const prefab = JSON.parse(readFileSync("client/assets/bundles/module/commerce/prefabs/PromotionShell.prefab", "utf8"));
     assert(prefab.some((entry: { _name: string }) => entry._name === "ContentHost"));
-    assert(prefab.some((entry: { __type__: string; _horizontal: boolean }) => entry.__type__ === "cc.ScrollView" && entry._horizontal));
+    const tabBinding = prefab.find((entry: { tabScroll?: { __id__: number } }) => entry.tabScroll);
+    assert(tabBinding);
+    const tabsScroll = prefab[tabBinding.tabScroll.__id__];
+    assert.equal(tabsScroll.__type__, "cc.ScrollView");
+    assert.equal(prefab[tabsScroll.node.__id__]._name, "TabsScroll");
+    assert.equal(tabsScroll.horizontal, true, "福利页签允许横向拖动");
+    assert.equal(tabsScroll.vertical, false, "福利页签禁止纵向拖动");
     assert(!prefab.some((entry: { _name: string }) => entry._name === "CloseButton"));
 
     const giftPrefab = JSON.parse(readFileSync("client/assets/bundles/module/commerce/prefabs/TriggerGiftPanel.prefab", "utf8"));

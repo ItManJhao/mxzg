@@ -1024,15 +1024,15 @@
     "_content": {
       "__id__": 43
     },
-    "_horizontal": true,
-    "_vertical": false,
-    "_inertia": true,
-    "_brake": 0.75,
-    "_elastic": false,
-    "_bounceDuration": 0.23,
+    "horizontal": true,
+    "vertical": false,
+    "inertia": true,
+    "brake": 0.75,
+    "elastic": false,
+    "bounceDuration": 0.23,
     "_horizontalScrollBar": null,
     "_verticalScrollBar": null,
-    "_cancelInnerEvents": true,
+    "cancelInnerEvents": true,
     "scrollEvents": [],
     "_id": ""
   },

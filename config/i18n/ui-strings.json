@@ -1,4 +1,288 @@
 {
+  "city.activity.heroPass": {
+    "zh-Hans": "英雄战令",
+    "ja": "ヒーロー戦令"
+  },
+  "commerce.heroPass.title": {
+    "zh-Hans": "英雄战令",
+    "ja": "ヒーロー戦令"
+  },
+  "commerce.heroPass.rewards": {
+    "zh-Hans": "奖励",
+    "ja": "報酬"
+  },
+  "commerce.heroPass.tasks": {
+    "zh-Hans": "任务",
+    "ja": "任務"
+  },
+  "commerce.heroPass.daily": {
+    "zh-Hans": "每日任务",
+    "ja": "毎日任務"
+  },
+  "commerce.heroPass.weekly": {
+    "zh-Hans": "每周任务",
+    "ja": "毎週任務"
+  },
+  "commerce.heroPass.season": {
+    "zh-Hans": "终极任务",
+    "ja": "終極任務"
+  },
+  "commerce.heroPass.premiumGift": {
+    "zh-Hans": "进阶礼包",
+    "ja": "EXP強化ギフト"
+  },
+  "commerce.heroPass.buyLevels": {
+    "zh-Hans": "购买等级",
+    "ja": "購入レベル"
+  },
+  "commerce.heroPass.levelHeader": {
+    "zh-Hans": "等级",
+    "ja": "レベル"
+  },
+  "commerce.heroPass.basicRewards": {
+    "zh-Hans": "基础奖励",
+    "ja": "基本報酬"
+  },
+  "commerce.heroPass.premiumRewards": {
+    "zh-Hans": "进阶奖励",
+    "ja": "特殊報酬"
+  },
+  "commerce.heroPass.unlockPremium": {
+    "zh-Hans": "解锁进阶奖励",
+    "ja": "特殊報酬を解放"
+  },
+  "commerce.heroPass.milestone": {
+    "zh-Hans": "大奖预览",
+    "ja": "目玉報酬"
+  },
+  "commerce.heroPass.claimAll": {
+    "zh-Hans": "一键领取",
+    "ja": "一括受取"
+  },
+  "commerce.heroPass.claim": {
+    "zh-Hans": "领取",
+    "ja": "受取"
+  },
+  "commerce.heroPass.go": {
+    "zh-Hans": "前往",
+    "ja": "移動"
+  },
+  "commerce.heroPass.claimed": {
+    "zh-Hans": "已领取",
+    "ja": "受取済み"
+  },
+  "commerce.heroPass.premiumTitle": {
+    "zh-Hans": "进阶好礼",
+    "ja": "強化御礼"
+  },
+  "commerce.heroPass.activationRewards": {
+    "zh-Hans": "激活立得",
+    "ja": "アクティブで獲得"
+  },
+  "commerce.heroPass.previewRewards": {
+    "zh-Hans": "激活解锁特殊进阶奖励",
+    "ja": "アクティブで特殊報酬を解放"
+  },
+  "commerce.heroPass.premiumBonus": {
+    "zh-Hans": "购买直升 Lv.3，每日额外 +100 EXP！",
+    "ja": "購入で Lv.3、毎日さらに EXP +100！"
+  },
+  "commerce.heroPass.buyPremium": {
+    "zh-Hans": "[1] 购买",
+    "ja": "[1] で購入"
+  },
+  "commerce.heroPass.buyLevelsTitle": {
+    "zh-Hans": "购买等级",
+    "ja": "レベル購入"
+  },
+  "commerce.heroPass.buy": {
+    "zh-Hans": "购买",
+    "ja": "購入"
+  },
+  "commerce.heroPass.bannerLine1": {
+    "zh-Hans": "完成任务",
+    "ja": "任務を完了"
+  },
+  "commerce.heroPass.bannerLine2": {
+    "zh-Hans": "提升等级",
+    "ja": "すればLvUP"
+  },
+  "commerce.heroPass.bannerLine3": {
+    "zh-Hans": "赢取海量奖励",
+    "ja": "超大量報酬獲得"
+  },
+  "commerce.heroPass.priceTotal": {
+    "zh-Hans": "合计",
+    "ja": "合計"
+  },
+  "commerce.heroPass.levelShort": {
+    "zh-Hans": "LV",
+    "ja": "LV"
+  },
+  "commerce.heroPass.levelBadge": {
+    "zh-Hans": "[1]",
+    "ja": "[1]"
+  },
+  "commerce.heroPass.max": {
+    "zh-Hans": "MAX",
+    "ja": "MAX"
+  },
+  "commerce.heroPass.taskProgress": {
+    "zh-Hans": "[1]/[2]",
+    "ja": "[1]/[2]"
+  },
+  "commerce.heroPass.seasonDates": {
+    "zh-Hans": "活动时间 [1]月[2]日～[3]月[4]日",
+    "ja": "開催期間 [1]月[2]日～[3]月[4]日"
+  },
+  "commerce.heroPass.remaining": {
+    "zh-Hans": "剩余时间",
+    "ja": "残り時間"
+  },
+  "commerce.heroPass.premiumActive": {
+    "zh-Hans": "进阶奖励已解锁",
+    "ja": "特殊報酬解放済み"
+  },
+  "commerce.heroPass.buyBasicPreview": {
+    "zh-Hans": "LV [1] 前的基础奖励（[2] 种）",
+    "ja": "LV [1] までの基本報酬（[2] 種）"
+  },
+  "commerce.heroPass.buyPremiumPreviewActive": {
+    "zh-Hans": "可得进阶奖励（[1] 种）",
+    "ja": "獲得できる特殊報酬（[1] 種）"
+  },
+  "commerce.heroPass.buyPremiumPreview": {
+    "zh-Hans": "待解锁进阶奖励（[1] 种）",
+    "ja": "解放後の特殊報酬（[1] 種）"
+  },
+  "commerce.heroPass.buyLevelSummary": {
+    "zh-Hans": "提升 [1] 级 → LV [2]",
+    "ja": "[1] レベルアップ → LV [2]"
+  },
+  "commerce.heroPass.maxReached": {
+    "zh-Hans": "已达最高等级",
+    "ja": "最大レベルに到達"
+  },
+  "commerce.heroPass.insufficient": {
+    "zh-Hans": "钻石不足（需 [1]）",
+    "ja": "ダイヤ不足（必要数 [1]）"
+  },
+  "commerce.heroPass.diamondCost": {
+    "zh-Hans": "[1]",
+    "ja": "[1]"
+  },
+  "commerce.heroPass.dungeon.1": {
+    "zh-Hans": "金币副本",
+    "ja": "ゴールドダンジョン"
+  },
+  "commerce.heroPass.dungeon.2": {
+    "zh-Hans": "经验副本",
+    "ja": "経験値ダンジョン"
+  },
+  "commerce.heroPass.dungeon.3": {
+    "zh-Hans": "英雄副本",
+    "ja": "英雄ダンジョン"
+  },
+  "commerce.heroPass.task.dungeon": {
+    "zh-Hans": "挑战 [1] [2] 次",
+    "ja": "[1] に [2] 回挑戦する"
+  },
+  "commerce.heroPass.task.ACCEPT_TAVERN_TASK": {
+    "zh-Hans": "接取 [1]★ 及以上酒馆任务 [2] 次",
+    "ja": "★[1]以上の酒場任務を [2] 回受注する"
+  },
+  "commerce.heroPass.task.ADVEN_GEM_BOX": {
+    "zh-Hans": "开启勇者试炼宝箱 [1] 个",
+    "ja": "勇者試練の宝箱を [1] 個開ける"
+  },
+  "commerce.heroPass.task.ADVEN_LEVEL": {
+    "zh-Hans": "通过勇者试炼 [1] 个节点",
+    "ja": "勇者試練を [1] ステージクリアする"
+  },
+  "commerce.heroPass.task.ARENA_CHALLENGE_WIN": {
+    "zh-Hans": "在竞技场获胜 [1] 次",
+    "ja": "競技場で [1] 回勝利する"
+  },
+  "commerce.heroPass.task.CHALLENGE_CLAN_DUNGEON": {
+    "zh-Hans": "挑战公会副本 [1] 次",
+    "ja": "ギルドダンジョンに [1] 回挑戦する"
+  },
+  "commerce.heroPass.task.CLAN_DONATE": {
+    "zh-Hans": "公会捐献 [1] 次",
+    "ja": "ギルドに [1] 回寄付する"
+  },
+  "commerce.heroPass.task.COMBINE_EQUIP": {
+    "zh-Hans": "锻造装备 [1] 次",
+    "ja": "装備を [1] 回鍛造する"
+  },
+  "commerce.heroPass.task.COMBINE_HERO": {
+    "zh-Hans": "合成 [1]★ 及以上英雄 [2] 名",
+    "ja": "★[1]以上の英雄を [2] 体合成する"
+  },
+  "commerce.heroPass.task.COMPLETE_TAVERN_TASK": {
+    "zh-Hans": "完成酒馆任务 [1] 次",
+    "ja": "酒場任務を [1] 回達成する"
+  },
+  "commerce.heroPass.task.DAILY_DUNGEON_CHALLENGE": {
+    "zh-Hans": "挑战日常副本 [1] 次",
+    "ja": "デイリーダンジョンに [1] 回挑戦する"
+  },
+  "commerce.heroPass.task.DAY_ACTIVE": {
+    "zh-Hans": "累计获得 [1] 点每日活跃度",
+    "ja": "デイリー活躍度を累計 [1] Pt 獲得する"
+  },
+  "commerce.heroPass.task.DUNGEON_CHALLENGE": {
+    "zh-Hans": "挑战日常副本 [1] 次",
+    "ja": "デイリーダンジョンに [1] 回挑戦する"
+  },
+  "commerce.heroPass.task.FRIEND_GIFT": {
+    "zh-Hans": "赠送好友友情点 [1] 次",
+    "ja": "フレンドに友情ポイントを [1] 回贈る"
+  },
+  "commerce.heroPass.task.GEM_CONSUME": {
+    "zh-Hans": "累计消耗 [1] 钻石",
+    "ja": "ダイヤを累計 [1] 消費する"
+  },
+  "commerce.heroPass.task.GEM_GAIN": {
+    "zh-Hans": "累计获得 [1] 钻石",
+    "ja": "ダイヤを累計 [1] 獲得する"
+  },
+  "commerce.heroPass.task.GET_HERO": {
+    "zh-Hans": "获得 [1]★ 及以上英雄 [2] 名",
+    "ja": "★[1]以上の英雄を [2] 体獲得する"
+  },
+  "commerce.heroPass.task.GODDESS_LEVEL_UP": {
+    "zh-Hans": "升级女神 [1] 次",
+    "ja": "女神を [1] 回レベルアップする"
+  },
+  "commerce.heroPass.task.GOLD_CONSUME": {
+    "zh-Hans": "累计消耗 [1] 金币",
+    "ja": "ゴールドを累計 [1] 消費する"
+  },
+  "commerce.heroPass.task.HERO_EXP_CONSUME": {
+    "zh-Hans": "累计消耗 [1] 英雄经验",
+    "ja": "英雄経験値を累計 [1] 消費する"
+  },
+  "commerce.heroPass.task.LOGIN": {
+    "zh-Hans": "登录游戏 [1] 次",
+    "ja": "ゲームに [1] 回ログインする"
+  },
+  "commerce.heroPass.task.QUICK_BATTLE": {
+    "zh-Hans": "快速战斗 [1] 次",
+    "ja": "クイック戦闘を [1] 回行う"
+  },
+  "commerce.heroPass.task.SUMMON": {
+    "zh-Hans": "召唤英雄 [1] 次",
+    "ja": "英雄を [1] 回召喚する"
+  },
+  "commerce.heroPass.task.TOWER_CHALLENGE": {
+    "zh-Hans": "挑战幻境之塔 [1] 次",
+    "ja": "幻想の塔に [1] 回挑戦する"
+  },
+  "commerce.heroPass.task.WISH": {
+    "zh-Hans": "许愿 [1] 次",
+    "ja": "祈願を [1] 回行う"
+  },
   "commerce.triggerGift.tab200": {
     "zh-Hans": "英雄限时礼包",
     "ja": "英雄限定パック"
