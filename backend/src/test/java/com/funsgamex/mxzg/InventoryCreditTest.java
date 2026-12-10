@@ -53,7 +53,7 @@ class InventoryCreditTest {
         transaction = new TransactionTemplate(new DataSourceTransactionManager(source));
         notifications = new ArrayList<>();
         var sync = new AssetSyncService(jdbc, event -> notifications.add((AssetSyncService.Changed) event));
-        roles = new RoleRepository(jdbc, sync, mock(RoleRules.class), mock(HeroCapacityService.class));
+        roles = new RoleRepository(jdbc, sync, mock(RoleRules.class), mock(HeroCapacityService.class), event -> {});
         inventory = new InventoryService(jdbc, sync, new ObjectMapper(), roles);
     }
 

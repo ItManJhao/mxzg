@@ -16,6 +16,7 @@ import com.funsgamex.mxzg.commerce.CommerceOrders;
 import com.funsgamex.mxzg.commerce.PaymentVerifier;
 import com.funsgamex.mxzg.commerce.firstrecharge.FirstRechargeService;
 import com.funsgamex.mxzg.commerce.fund.FundService;
+import com.funsgamex.mxzg.commerce.heropass.HeroPassService;
 import com.funsgamex.mxzg.commerce.monthcard.MonthCardService;
 import com.funsgamex.mxzg.commerce.packs.CommercePacksService;
 import com.funsgamex.mxzg.dungeon.DailyDungeonService;
@@ -372,7 +373,7 @@ class MySqlIT {
         assertEquals(code, assertThrows(ResponseStatusException.class, action::run).getStatusCode().value());
     }
 
-    /** 从 V3 存量结构升级至 V104，真实 MySQL 列类型、索引和约束须可查询。 */
+    /** 从 V3 存量结构升级至 V107，真实 MySQL 列类型、索引和约束须可查询。 */
     @Test @Order(1) void emptySchemaMigratesWithRealMysqlTypesAndConstraints() {
         assertEquals(500,number("SELECT gold FROM game_role WHERE login_account='it_v3_migration'"));
         assertEquals(2,number("SELECT hero_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
@@ -384,8 +385,8 @@ class MySqlIT {
         assertEquals(0,number("SELECT evolve_type FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(0,number("SELECT evolve_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(1, number("SELECT @@GLOBAL.innodb_flush_log_at_trx_commit"));
-        assertEquals("106", appliedMigrations().getLast());
-        System.out.println("[MYSQL-IT] V3 synthetic role/hero/inventory retained after V104; stage=0, evolution=0/0");
+        assertEquals("107", appliedMigrations().getLast());
+        System.out.println("[MYSQL-IT] V3 synthetic role/hero/inventory retained after V107; stage=0, evolution=0/0");
         assertEquals("bigint", jdbc.queryForObject("SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_inventory' AND COLUMN_NAME='quantity'", String.class));
         assertEquals("timestamp", jdbc.queryForObject("SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_session' AND COLUMN_NAME='expires_at'", String.class));
         assertEquals(1, number("SELECT COUNT(DISTINCT INDEX_NAME) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_role' AND INDEX_NAME='uq_role_account_server' AND NON_UNIQUE=0"));
@@ -1615,6 +1616,104 @@ class MySqlIT {
                     WHERE role_id=? AND fulfilled_at_ms IS NOT NULL AND active_slot=FALSE
                     """, role));
             System.out.println("[MYSQL-IT] V106 last-slot concurrency, cancellation return, frozen expiration, late PAID and new-generation stock passed");
+        } finally {
+            clock.reset();
+            jdbc.update("UPDATE game_server SET opened_at_seconds=? WHERE id=?", previousOpening, server);
+        }
+    }
+
+    /** 真实 MySQL 并发验证战令季槽、跨季发货、扣钻与一键领奖的角色锁。 */
+    @Test @Order(38)
+    void heroPassReservationLatePaymentLevelsAndRewardClaim() throws Exception {
+        String server = "local-1";
+        String role = player().id();
+        String productId = "hero_pass_premium";
+        jdbc.update("UPDATE game_role SET role_level=10,diamonds=0 WHERE id=?", role);
+        var orders = app.getBean(CommerceOrders.class);
+        var passes = app.getBean(HeroPassService.class);
+        var clock = app.getBean(GameClock.class);
+        var opening = LocalDate.of(2030, 5, 16);
+        var nextSeason = opening.plusDays(37);
+        long boundary = nextSeason.atStartOfDay(clock.zone()).toEpochSecond();
+        Long previousOpening = jdbc.queryForObject("SELECT opened_at_seconds FROM game_server WHERE id=?",
+                Long.class, server);
+        jdbc.update("UPDATE game_server SET opened_at_seconds=? WHERE id=?",
+                opening.atStartOfDay(clock.zone()).toEpochSecond(), server);
+        clock.setEpochSeconds(boundary - 60);
+        try {
+            String version = orders.catalog(server, role, false).catalogVersion();
+            Callable<CashReservationAttempt> create = () -> {
+                try {
+                    return new CashReservationAttempt(orders.createOrder(server, role, productId, version,
+                            UUID.randomUUID().toString(), false), null);
+                } catch (CommerceOrders.Rejected failure) {
+                    return new CashReservationAttempt(null, failure.code());
+                }
+            };
+            var attempts = overlap("hero pass same-season reservation", List.of(create, create));
+            assertEquals(1, attempts.stream().filter(value -> "COMMERCE_HERO_PASS_LIMIT".equals(value.rejection())).count());
+            var winner = attempts.stream().map(CashReservationAttempt::order).filter(Objects::nonNull)
+                    .findFirst().orElseThrow();
+            assertMysqlCheck("ck_payment_quote", () -> jdbc.update(
+                    "UPDATE payment_order SET price_minor=1 WHERE order_id=?", winner.orderId()));
+            assertMysqlCheck("ck_payment_quote", () -> jdbc.update(
+                    "UPDATE payment_order SET recharge_credit=1 WHERE order_id=?", winner.orderId()));
+            assertMysqlCheck("ck_payment_quote", () -> jdbc.update(
+                    "UPDATE payment_order SET base_diamonds=1 WHERE order_id=?", winner.orderId()));
+
+            PaymentVerifier cancel = (quote, proof) -> new PaymentVerifier.VerifiedPayment(quote.orderId(),
+                    quote.channelScope(), quote.channelSku(), quote.currency(), quote.priceMinor(),
+                    PaymentVerifier.PaymentOutcome.CANCELLED, null, 0);
+            assertEquals(CommerceOrders.OrderStatus.CANCELLED, orders.applyVerifiedPayment(server, role,
+                    winner.orderId(), cancel, new CommerceProof(UUID.randomUUID().toString())).status());
+            var original = orders.createOrder(server, role, productId, version, UUID.randomUUID().toString(), false);
+            clock.setEpochSeconds(boundary + 30);
+            var next = orders.createOrder(server, role, productId, version, UUID.randomUUID().toString(), false);
+            assertEquals(2, number("SELECT active_season_id FROM game_commerce_hero_pass_purchase WHERE order_id=?",
+                    next.orderId()));
+            assertEquals("COMMERCE_HERO_PASS_PAYMENT_OUTSIDE_WINDOW",
+                    assertThrows(CommerceOrders.Rejected.class, () ->
+                            provePackPayment(orders, server, role, original, boundary * 1000)).code());
+            var paid = provePackPayment(orders, server, role, original, boundary * 1000 - 1);
+            assertEquals(CommerceOrders.OrderStatus.FULFILLED, paid.status());
+            assertEquals(19800, paid.receipt().totalRecharge());
+            assertEquals(3960, number("SELECT diamonds FROM game_role WHERE id=?", role));
+            assertMysqlCheck("ck_payment_receipt", () -> jdbc.update(
+                    "UPDATE payment_order SET actual_base_diamonds=1 WHERE order_id=?", original.orderId()));
+            var fresh = passes.status(server, role);
+            assertEquals(2, fresh.seasonId());
+            assertFalse(fresh.premiumUnlocked());
+            assertEquals(0, fresh.xp());
+            assertEquals(0, fresh.weeklyTasks().stream().filter(task -> "GEM_GAIN".equals(task.kind()))
+                    .findFirst().orElseThrow().progress());
+
+            jdbc.update("UPDATE game_role SET diamonds=600 WHERE id=?", role);
+            long revision = number("SELECT state_revision FROM game_role WHERE id=?", role);
+            Callable<Boolean> buy = () -> {
+                try {
+                    passes.buyLevels(server, role, fresh.seasonId(), 1, UUID.randomUUID().toString());
+                    return true;
+                } catch (ResponseStatusException failure) {
+                    assertEquals("HERO_PASS_DIAMONDS_INSUFFICIENT", failure.getReason());
+                    return false;
+                }
+            };
+            assertEquals(1, overlap("hero pass same-wallet level purchase", List.of(buy, buy)).stream()
+                    .filter(Boolean::booleanValue).count());
+            assertEquals(0, number("SELECT diamonds FROM game_role WHERE id=?", role));
+            assertEquals(19800, number("SELECT total_recharge FROM game_role WHERE id=?", role));
+            assertEquals(1, passes.status(server, role).level());
+            assertEquals(revision + 1, number("SELECT state_revision FROM game_role WHERE id=?", role));
+
+            String request = UUID.randomUUID().toString();
+            Callable<HeroPassService.RewardReceipt> claim = () ->
+                    passes.claimReward(server, role, fresh.seasonId(), true, 0, null, request);
+            var claims = overlap("hero pass same-request claim-all", List.of(claim, claim));
+            assertEquals(claims.getFirst(), claims.getLast());
+            assertEquals(1, number("SELECT COUNT(*) FROM game_commerce_hero_pass_reward WHERE role_id=? "
+                    + "AND season_id=2 AND tier_level=1 AND track='FREE'", role));
+            assertEquals(revision + 2, number("SELECT state_revision FROM game_role WHERE id=?", role));
+            System.out.println("[MYSQL-IT] V107 hero pass season slot, late payment, level purchase and claim-all passed");
         } finally {
             clock.reset();
             jdbc.update("UPDATE game_server SET opened_at_seconds=? WHERE id=?", previousOpening, server);

@@ -4,6 +4,8 @@
  */
 package com.funsgamex.mxzg.campaign;
 
+import com.funsgamex.mxzg.commerce.heropass.HeroPassFact;
+import com.funsgamex.mxzg.commerce.heropass.HeroPassRules.Kind;
 import com.funsgamex.mxzg.network.AssetSyncService;
 import com.funsgamex.mxzg.privilege.PrivilegeGiftService;
 import com.funsgamex.mxzg.quest.QuestMetric;
@@ -188,6 +190,7 @@ public class MainChapterQuickBattleService {
                 state(true, used + 1, resetAt, costs, tavernFull(roleId, stage)), actual, roleId, notice);
         battles.save(receipt, maxDiamondCost);
         events.publishEvent(new QuestProgressEvent(roleId, QuestMetric.QUICK_BATTLE));
+        events.publishEvent(new HeroPassFact(roleId, Kind.QUICK_BATTLE, 0, 1, now.getEpochSecond()));
         return receipt;
     }
 

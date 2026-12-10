@@ -4,6 +4,8 @@
  */
 package com.funsgamex.mxzg.dungeon;
 
+import com.funsgamex.mxzg.commerce.heropass.HeroPassFact;
+import com.funsgamex.mxzg.commerce.heropass.HeroPassRules.Kind;
 import com.funsgamex.mxzg.auth.SessionService;
 import com.funsgamex.mxzg.dungeon.DailyDungeonRepository.Access;
 import com.funsgamex.mxzg.dungeon.DailyDungeonRepository.Progress;
@@ -186,6 +188,8 @@ public class DailyDungeonService {
                 replay, state(selectedRules, stageId, access, progress, power), actual);
         dungeon.saveReceipt(maxDiamonds, result);
         events.publishEvent(new QuestProgressEvent(role, QuestMetric.DAILY_DUNGEON_CHALLENGE, 0, 1));
+        events.publishEvent(new HeroPassFact(role, Kind.DAILY_DUNGEON_CHALLENGE, 0, 1, now.getEpochSecond()));
+        events.publishEvent(new HeroPassFact(role, Kind.DUNGEON_CHALLENGE, type.legacyId(), 1, now.getEpochSecond()));
         return result;
     }
 

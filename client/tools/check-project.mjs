@@ -61,6 +61,7 @@ const suites = [
   ["commerce", "ts", "client/tools/commerce-check.ts"],
   ["commerce-pack-rules-generated", "python", "tools/export_commerce_pack_rules.py", "--check"],
   ["commerce-trigger-gift-rules-generated", "python", "tools/export_commerce_trigger_gift_rules.py", "--check"],
+  ["commerce-hero-pass-rules-generated", "python", "tools/export_commerce_hero_pass_rules.py", "--check"],
   ["first-recharge", "ts", "client/tools/first-recharge-check.ts"],
   ["month-card", "ts", "client/tools/month-card-check.ts"],
   ["promotion-shell", "ts", "client/tools/promotion-shell-check.ts"],

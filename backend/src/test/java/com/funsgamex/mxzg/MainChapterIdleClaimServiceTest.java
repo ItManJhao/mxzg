@@ -215,7 +215,7 @@ class MainChapterIdleClaimServiceTest {
                 rewardNotifications.add((RewardFeedbackService.Committed) event)), RewardFeedbackService.class);
         roleRules = new RoleRules(json);
         // 直接准备独立角色，不调用创建角色；容量依赖不参与领取奖励路径。
-        roles = new RoleRepository(jdbc, sync, roleRules, mock(HeroCapacityService.class));
+        roles = new RoleRepository(jdbc, sync, roleRules, mock(HeroCapacityService.class), event -> {});
         sessions = new SessionService(jdbc);
         inventory = new InventoryService(jdbc, sync, json, roles);
         tavernPoints = transactional(new TavernPointService(jdbc, roles, new TavernPointRules(json), sync),

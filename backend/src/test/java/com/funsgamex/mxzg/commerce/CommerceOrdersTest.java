@@ -10,6 +10,7 @@ import com.funsgamex.mxzg.commerce.PaymentVerifier.PaymentProof;
 import com.funsgamex.mxzg.commerce.PaymentVerifier.VerifiedPayment;
 import com.funsgamex.mxzg.commerce.firstrecharge.FirstRechargeService;
 import com.funsgamex.mxzg.commerce.fund.FundService;
+import com.funsgamex.mxzg.commerce.heropass.HeroPassService;
 import com.funsgamex.mxzg.commerce.monthcard.MonthCardService;
 import com.funsgamex.mxzg.commerce.packs.CommercePacksService;
 import com.funsgamex.mxzg.commerce.triggergift.TriggerGiftService;
@@ -87,6 +88,7 @@ class CommerceOrdersTest {
     @Autowired private PrivilegeShopService privilegeShop;
     @Autowired private CommercePacksService packs;
     @Autowired private TriggerGiftService triggerGifts;
+    @Autowired private HeroPassService heroPass;
     @Autowired private GameClock clock;
     @Autowired private RewardFeedbackService feedback;
     @Autowired private RewardReceiptPayloads payloads;
@@ -538,7 +540,8 @@ class CommerceOrdersTest {
     /** 新建同库交易入口，验证恢复可使用已保存订单，不依赖上一实例的内存。 */
     private CommerceOrders newOrders(CommerceCatalog priceTable) {
         return new CommerceOrders(priceTable, new CommerceOrderRepository(jdbc, payloads), roles, assetSync, transactions,
-                events, firstRecharge, mock(MonthCardService.class), privilegeShop, mock(FundService.class), packs, triggerGifts, feedback, clock);
+                events, firstRecharge, mock(MonthCardService.class), privilegeShop, mock(FundService.class),
+                packs, triggerGifts, heroPass, feedback, clock);
     }
 
     private OrderData create(Player player, String product) {

@@ -4,6 +4,8 @@
  */
 package com.funsgamex.mxzg.hero;
 
+import com.funsgamex.mxzg.commerce.heropass.HeroPassFact;
+import com.funsgamex.mxzg.commerce.heropass.HeroPassRules.Kind;
 import com.funsgamex.mxzg.auth.SessionService;
 import com.funsgamex.mxzg.hero.HeroSummonRules.Advanced;
 import com.funsgamex.mxzg.hero.HeroSummonRules.Pool;
@@ -206,6 +208,9 @@ public class HeroSummonService {
                 role, requestId, pool.name(), count, maxDiamonds, receipt.receiptId(), receipt.assetRevision(),
                 frozen.json(), frozen.hash());
         events.publishEvent(new QuestProgressEvent(role, QuestMetric.SUMMON, 0, count));
+        if (pool == Pool.ADVANCED) {
+            events.publishEvent(new HeroPassFact(role, Kind.SUMMON, count));
+        }
         return receipt;
     }
 

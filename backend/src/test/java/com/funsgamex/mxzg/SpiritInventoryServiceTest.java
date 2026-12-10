@@ -92,7 +92,7 @@ class SpiritInventoryServiceTest {
         transactions = new DataSourceTransactionManager(source);
         notifications = new CopyOnWriteArrayList<>();
         var sync = new AssetSyncService(jdbc, event -> notifications.add((AssetSyncService.Changed) event));
-        roles = new RoleRepository(jdbc, sync, mock(RoleRules.class), mock(HeroCapacityService.class));
+        roles = new RoleRepository(jdbc, sync, mock(RoleRules.class), mock(HeroCapacityService.class), event -> {});
         var json = new ObjectMapper();
         rules = new SpiritRules(json);
         var target = new SpiritInventoryService(jdbc, roles, rules, sync, json);

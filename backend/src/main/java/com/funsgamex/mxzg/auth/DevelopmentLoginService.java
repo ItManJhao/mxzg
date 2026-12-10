@@ -1,6 +1,8 @@
 /** 开发身份服务：按旧初始化配置创建角色，显式登录记录活动与登录时间，并签发会话。 */
 package com.funsgamex.mxzg.auth;
 
+import com.funsgamex.mxzg.commerce.heropass.HeroPassFact;
+import com.funsgamex.mxzg.commerce.heropass.HeroPassRules.Kind;
 import com.funsgamex.mxzg.quest.QuestMetric;
 import com.funsgamex.mxzg.quest.QuestProgressEvent;
 import com.funsgamex.mxzg.role.RoleProfile;
@@ -56,9 +58,11 @@ public class DevelopmentLoginService {
         RoleProfile role = roles.findByAccount(account, selected).orElseGet(() -> createOrFind(account, selected));
         roles.lock(role.id());
         roles.recordLogin(role.id(), java.time.Instant.now().getEpochSecond());
-        roles.recordActivity(role.id(), clock.epochSeconds());
+        long now = clock.epochSeconds();
+        roles.recordActivity(role.id(), now);
         var session = sessions.issue(role.id());
         events.publishEvent(new QuestProgressEvent(role.id(), QuestMetric.LOGIN, 0, 1));
+        events.publishEvent(new HeroPassFact(role.id(), Kind.LOGIN, 0, 1, now));
         return new LoginResult(session, roles.findById(role.id()).orElseThrow());
     }
 

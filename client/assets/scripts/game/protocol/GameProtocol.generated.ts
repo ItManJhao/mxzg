@@ -3028,9 +3028,17 @@ var mxzg = $root.mxzg = (() => {
       Frame.prototype.bagRandomBoxUseReceipt = null;
       Frame.prototype.triggerGiftStatus = null;
       Frame.prototype.triggerGiftChanged = null;
+      Frame.prototype.heroPassStatus = null;
+      Frame.prototype.heroPassClaimRewardRequest = null;
+      Frame.prototype.heroPassClaimRewardReceipt = null;
+      Frame.prototype.heroPassClaimTaskRequest = null;
+      Frame.prototype.heroPassClaimTaskReceipt = null;
+      Frame.prototype.heroPassBuyLevelsRequest = null;
+      Frame.prototype.heroPassBuyLevelsReceipt = null;
+      Frame.prototype.heroPassChanged = null;
       let $oneOfFields;
       Object.defineProperty(Frame.prototype, "payload", {
-        get: $util.oneOfGetter($oneOfFields = ["authenticate", "accepted", "snapshot", "inventory", "heartbeat", "kicked", "empty", "login", "servers", "gmGrant", "gmResult", "gmStatus", "formationSave", "formationSaved", "battlePreview", "battlePreviewed", "chapterChallenge", "chapterBattleId", "chapterReceipt", "chapterReplay", "idleEncounter", "chapterIdleClaim", "chapterIdleClaimStatusRequest", "chapterIdleClaimReceipt", "chapterIdleClaimStatus", "rewardNotice", "chapterMilestoneClaim", "chapterMilestoneReceipt", "chapterMilestoneStatus", "heroFirstSummonRequest", "heroFirstSummonReceipt", "heroFirstSummonStatus", "chapterFirstRewardRequest", "chapterFirstRewardReceipt", "chapterFirstRewardStatus", "heroFragmentCombineRequest", "heroFragmentCombineStatusRequest", "heroFragmentCombineReceipt", "heroFragmentCombineStatus", "heroLevelUpgradeRequest", "heroLevelUpgradeStatusRequest", "heroLevelUpgradeReceipt", "heroLevelUpgradeStatus", "roleName", "heroSummonRequest", "heroSummonReceipt", "heroEquipmentChangeRequest", "heroEquipmentChangeReceipt", "marketState", "marketBuyRequest", "marketRefreshRequest", "marketReceipt", "dailyDungeonState", "dailyDungeonChallengeRequest", "dailyDungeonReceipt", "gmSetRoleLevel", "gmSetChapter", "gmSetTime", "gmTime", "roleImageChange", "roleRename", "roleTitles", "roleImages", "roleDecorations", "roleDecorationId", "rolePeerageDisplay", "heroStageAdvanceRequest", "heroStageAdvanceReceipt", "heroStageAdvanceStatus", "heroStageAdvanceStatusRequest", "heroLockSetRequest", "heroLockSetReceipt", "heroStarUpgradeRequest", "heroStarUpgradeReceipt", "heroJewelChangeRequest", "heroJewelChangeReceipt", "heroGodEquipmentChangeRequest", "heroGodEquipmentChangeReceipt", "heroGodEquipmentDrawRequest", "heroGodEquipmentDrawReceipt", "heroArtifactChangeRequest", "heroArtifactChangeReceipt", "godEquipmentShopBuyRequest", "godEquipmentShopBuyReceipt", "guildListRequest", "guildChangeRequest", "guildState", "vipClaimRequest", "vipClaimReceipt", "towerState", "towerFormationSave", "towerRequest", "towerSettlement", "arenaState", "arenaChallengeRequest", "arenaReplayRequest", "arenaReplay", "arenaSettlement", "arenaTicketBuyRequest", "arenaTicketPurchase", "chapterQuickBattleState", "chapterQuickBattleClaim", "chapterQuickBattleReceipt", "formationPowerRequest", "formationPower", "guildShopBuyRequest", "guildShopState", "guildDonationRequest", "guildDonationState", "guildRankingState", "questClaimRequest", "questSnapshot", "questClaimReceipt", "questChanged", "rankingListRequest", "rankingLikeRequest", "rankingOverview", "rankingDetail", "rankingLikeReceipt", "mailCommand", "mailboxState", "mailboxReceipt", "friendSearchRequest", "friendChangeRequest", "friendState", "friendSearchResult", "friendChangeResult", "arenaRanking", "arenaSeason", "arenaChestRequest", "arenaChestReceipt", "arenaLikeRequest", "arenaLikeReceipt", "arenaDefense", "arenaDefenseSave", "arenaDefenseSaved", "arenaShopState", "arenaShopBuy", "arenaShopReceipt", "chatHistoryRequest", "chatSendRequest", "chatReadRequest", "chatHistory", "chatSendResult", "chatOverview", "blackMarketListRequest", "blackMarketBuyRequest", "blackMarketState", "blackMarketReceipt", "smithPreviewRequest", "smithForgeRequest", "smithForgeAllRequest", "smithPreview", "smithReceipt", "dreamlandState", "dreamlandCommand", "dreamlandSettlement", "dreamlandAssistance", "dreamlandRanking", "dreamlandFormationPowerRequest", "dreamlandFormationPower", "trialState", "trialCommand", "trialSettlement", "trialAssistance", "trialShopState", "trialShopBuy", "trialShopReceipt", "rainbowState", "rainbowChallengeRequest", "rainbowChallengeResponse", "rainbowHistoryRequest", "rainbowHistory", "rainbowReplayRequest", "rainbowLineupSaved", "guildTechnologyState", "guildTechnologyCommand", "guildTechnologyReceipt", "guildDungeonState", "guildDungeonFormationSaved", "guildDungeonChallenge", "guildDungeonReceipt", "guildDungeonLast", "guildDungeonDamageRanking", "guildDungeonPurchase", "guildDungeonPurchaseReceipt", "guildWorldBossState", "guildWorldBossFormationSaved", "guildWorldBossBattleCommand", "guildWorldBossReceipt", "guildWorldBossLast", "guildWorldBossRankQuery", "guildWorldBossRanking", "guildWorldBossOpponents", "guildWorldBossHistory", "guildWorldBossReplayQuery", "guildWorldBossSchedule", "guildWarState", "guildWarFormationCommand", "guildWarOrderCommand", "guildWarWriteReceipt", "guildWarHistoryQuery", "guildWarBattleResults", "guildWarReplayQuery", "guildWarReplay", "guildWarChestState", "guildWarChestCommand", "guildWarChestReceipt", "guildWarActiveRoad", "guildWarMemberQuery", "guildWarMemberDetail", "goddessState", "goddessTrainingCommand", "goddessTrainingReceipt", "tavernDispatchStart", "tavernDispatchClaim", "tavernDispatchState", "tavernDispatchReceipt", "tavernDispatchRefresh", "altarSacrificeRequest", "altarSacrificeReceipt", "altarRebornRequest", "altarRebornReceipt", "altarShopState", "altarShopBuyRequest", "altarShopRefreshRequest", "altarShopReceipt", "blessingState", "blessingRefreshRequest", "blessingDrawRequest", "blessingLuckyClaimRequest", "blessingPoolReceipt", "blessingShopState", "blessingShopBuyRequest", "blessingShopRefreshRequest", "blessingShopReceipt", "roleSetLanguage", "roleLanguageSet", "gmTemplateMailRequest", "gmTemplateMailReceipt", "commerceCatalog", "commerceOrderCreateRequest", "commerceOrderCreated", "commerceSandboxConfirmRequest", "commerceSandboxConfirmed", "commerceOrderSyncRequest", "commerceOrdersSynced", "commerceOrderFulfilled", "firstRechargeState", "firstRechargeClaimRequest", "firstRechargeClaimReceipt", "monthCardStatus", "monthCardClaimRequest", "monthCardClaimReceipt", "privilegeShopStatus", "privilegeShopBuyRequest", "privilegeShopClaimRequest", "privilegeShopReceipt", "fundStatus", "fundClaimRequest", "fundClaimReceipt", "bagChoiceUseRequest", "bagChoiceUseReceipt", "dailyPurchaseStatus", "dailyPurchaseClaimRequest", "dailyPurchaseReceipt", "dailyPurchaseChanged", "packsStatusRequest", "packsStatus", "packsClaimFreeRequest", "packsFreeReceipt", "packsChanged", "bagRandomBoxUseRequest", "bagRandomBoxUseReceipt", "triggerGiftStatus", "triggerGiftChanged"]),
+        get: $util.oneOfGetter($oneOfFields = ["authenticate", "accepted", "snapshot", "inventory", "heartbeat", "kicked", "empty", "login", "servers", "gmGrant", "gmResult", "gmStatus", "formationSave", "formationSaved", "battlePreview", "battlePreviewed", "chapterChallenge", "chapterBattleId", "chapterReceipt", "chapterReplay", "idleEncounter", "chapterIdleClaim", "chapterIdleClaimStatusRequest", "chapterIdleClaimReceipt", "chapterIdleClaimStatus", "rewardNotice", "chapterMilestoneClaim", "chapterMilestoneReceipt", "chapterMilestoneStatus", "heroFirstSummonRequest", "heroFirstSummonReceipt", "heroFirstSummonStatus", "chapterFirstRewardRequest", "chapterFirstRewardReceipt", "chapterFirstRewardStatus", "heroFragmentCombineRequest", "heroFragmentCombineStatusRequest", "heroFragmentCombineReceipt", "heroFragmentCombineStatus", "heroLevelUpgradeRequest", "heroLevelUpgradeStatusRequest", "heroLevelUpgradeReceipt", "heroLevelUpgradeStatus", "roleName", "heroSummonRequest", "heroSummonReceipt", "heroEquipmentChangeRequest", "heroEquipmentChangeReceipt", "marketState", "marketBuyRequest", "marketRefreshRequest", "marketReceipt", "dailyDungeonState", "dailyDungeonChallengeRequest", "dailyDungeonReceipt", "gmSetRoleLevel", "gmSetChapter", "gmSetTime", "gmTime", "roleImageChange", "roleRename", "roleTitles", "roleImages", "roleDecorations", "roleDecorationId", "rolePeerageDisplay", "heroStageAdvanceRequest", "heroStageAdvanceReceipt", "heroStageAdvanceStatus", "heroStageAdvanceStatusRequest", "heroLockSetRequest", "heroLockSetReceipt", "heroStarUpgradeRequest", "heroStarUpgradeReceipt", "heroJewelChangeRequest", "heroJewelChangeReceipt", "heroGodEquipmentChangeRequest", "heroGodEquipmentChangeReceipt", "heroGodEquipmentDrawRequest", "heroGodEquipmentDrawReceipt", "heroArtifactChangeRequest", "heroArtifactChangeReceipt", "godEquipmentShopBuyRequest", "godEquipmentShopBuyReceipt", "guildListRequest", "guildChangeRequest", "guildState", "vipClaimRequest", "vipClaimReceipt", "towerState", "towerFormationSave", "towerRequest", "towerSettlement", "arenaState", "arenaChallengeRequest", "arenaReplayRequest", "arenaReplay", "arenaSettlement", "arenaTicketBuyRequest", "arenaTicketPurchase", "chapterQuickBattleState", "chapterQuickBattleClaim", "chapterQuickBattleReceipt", "formationPowerRequest", "formationPower", "guildShopBuyRequest", "guildShopState", "guildDonationRequest", "guildDonationState", "guildRankingState", "questClaimRequest", "questSnapshot", "questClaimReceipt", "questChanged", "rankingListRequest", "rankingLikeRequest", "rankingOverview", "rankingDetail", "rankingLikeReceipt", "mailCommand", "mailboxState", "mailboxReceipt", "friendSearchRequest", "friendChangeRequest", "friendState", "friendSearchResult", "friendChangeResult", "arenaRanking", "arenaSeason", "arenaChestRequest", "arenaChestReceipt", "arenaLikeRequest", "arenaLikeReceipt", "arenaDefense", "arenaDefenseSave", "arenaDefenseSaved", "arenaShopState", "arenaShopBuy", "arenaShopReceipt", "chatHistoryRequest", "chatSendRequest", "chatReadRequest", "chatHistory", "chatSendResult", "chatOverview", "blackMarketListRequest", "blackMarketBuyRequest", "blackMarketState", "blackMarketReceipt", "smithPreviewRequest", "smithForgeRequest", "smithForgeAllRequest", "smithPreview", "smithReceipt", "dreamlandState", "dreamlandCommand", "dreamlandSettlement", "dreamlandAssistance", "dreamlandRanking", "dreamlandFormationPowerRequest", "dreamlandFormationPower", "trialState", "trialCommand", "trialSettlement", "trialAssistance", "trialShopState", "trialShopBuy", "trialShopReceipt", "rainbowState", "rainbowChallengeRequest", "rainbowChallengeResponse", "rainbowHistoryRequest", "rainbowHistory", "rainbowReplayRequest", "rainbowLineupSaved", "guildTechnologyState", "guildTechnologyCommand", "guildTechnologyReceipt", "guildDungeonState", "guildDungeonFormationSaved", "guildDungeonChallenge", "guildDungeonReceipt", "guildDungeonLast", "guildDungeonDamageRanking", "guildDungeonPurchase", "guildDungeonPurchaseReceipt", "guildWorldBossState", "guildWorldBossFormationSaved", "guildWorldBossBattleCommand", "guildWorldBossReceipt", "guildWorldBossLast", "guildWorldBossRankQuery", "guildWorldBossRanking", "guildWorldBossOpponents", "guildWorldBossHistory", "guildWorldBossReplayQuery", "guildWorldBossSchedule", "guildWarState", "guildWarFormationCommand", "guildWarOrderCommand", "guildWarWriteReceipt", "guildWarHistoryQuery", "guildWarBattleResults", "guildWarReplayQuery", "guildWarReplay", "guildWarChestState", "guildWarChestCommand", "guildWarChestReceipt", "guildWarActiveRoad", "guildWarMemberQuery", "guildWarMemberDetail", "goddessState", "goddessTrainingCommand", "goddessTrainingReceipt", "tavernDispatchStart", "tavernDispatchClaim", "tavernDispatchState", "tavernDispatchReceipt", "tavernDispatchRefresh", "altarSacrificeRequest", "altarSacrificeReceipt", "altarRebornRequest", "altarRebornReceipt", "altarShopState", "altarShopBuyRequest", "altarShopRefreshRequest", "altarShopReceipt", "blessingState", "blessingRefreshRequest", "blessingDrawRequest", "blessingLuckyClaimRequest", "blessingPoolReceipt", "blessingShopState", "blessingShopBuyRequest", "blessingShopRefreshRequest", "blessingShopReceipt", "roleSetLanguage", "roleLanguageSet", "gmTemplateMailRequest", "gmTemplateMailReceipt", "commerceCatalog", "commerceOrderCreateRequest", "commerceOrderCreated", "commerceSandboxConfirmRequest", "commerceSandboxConfirmed", "commerceOrderSyncRequest", "commerceOrdersSynced", "commerceOrderFulfilled", "firstRechargeState", "firstRechargeClaimRequest", "firstRechargeClaimReceipt", "monthCardStatus", "monthCardClaimRequest", "monthCardClaimReceipt", "privilegeShopStatus", "privilegeShopBuyRequest", "privilegeShopClaimRequest", "privilegeShopReceipt", "fundStatus", "fundClaimRequest", "fundClaimReceipt", "bagChoiceUseRequest", "bagChoiceUseReceipt", "dailyPurchaseStatus", "dailyPurchaseClaimRequest", "dailyPurchaseReceipt", "dailyPurchaseChanged", "packsStatusRequest", "packsStatus", "packsClaimFreeRequest", "packsFreeReceipt", "packsChanged", "bagRandomBoxUseRequest", "bagRandomBoxUseReceipt", "triggerGiftStatus", "triggerGiftChanged", "heroPassStatus", "heroPassClaimRewardRequest", "heroPassClaimRewardReceipt", "heroPassClaimTaskRequest", "heroPassClaimTaskReceipt", "heroPassBuyLevelsRequest", "heroPassBuyLevelsReceipt", "heroPassChanged"]),
         set: $util.oneOfSetter($oneOfFields)
       });
       Frame.create = function create(properties) {
@@ -4455,6 +4463,46 @@ var mxzg = $root.mxzg = (() => {
             /* id 285, wireType 2 =*/
             2282
           ).fork(), q + 1).ldelim();
+        if (message.heroPassStatus != null && Object.hasOwnProperty.call(message, "heroPassStatus"))
+          $root.mxzg.game.HeroPassStatus.encode(message.heroPassStatus, writer.uint32(
+            /* id 286, wireType 2 =*/
+            2290
+          ).fork(), q + 1).ldelim();
+        if (message.heroPassClaimRewardRequest != null && Object.hasOwnProperty.call(message, "heroPassClaimRewardRequest"))
+          $root.mxzg.game.HeroPassClaimRewardRequest.encode(message.heroPassClaimRewardRequest, writer.uint32(
+            /* id 287, wireType 2 =*/
+            2298
+          ).fork(), q + 1).ldelim();
+        if (message.heroPassClaimRewardReceipt != null && Object.hasOwnProperty.call(message, "heroPassClaimRewardReceipt"))
+          $root.mxzg.game.HeroPassClaimRewardReceipt.encode(message.heroPassClaimRewardReceipt, writer.uint32(
+            /* id 288, wireType 2 =*/
+            2306
+          ).fork(), q + 1).ldelim();
+        if (message.heroPassClaimTaskRequest != null && Object.hasOwnProperty.call(message, "heroPassClaimTaskRequest"))
+          $root.mxzg.game.HeroPassClaimTaskRequest.encode(message.heroPassClaimTaskRequest, writer.uint32(
+            /* id 289, wireType 2 =*/
+            2314
+          ).fork(), q + 1).ldelim();
+        if (message.heroPassClaimTaskReceipt != null && Object.hasOwnProperty.call(message, "heroPassClaimTaskReceipt"))
+          $root.mxzg.game.HeroPassClaimTaskReceipt.encode(message.heroPassClaimTaskReceipt, writer.uint32(
+            /* id 290, wireType 2 =*/
+            2322
+          ).fork(), q + 1).ldelim();
+        if (message.heroPassBuyLevelsRequest != null && Object.hasOwnProperty.call(message, "heroPassBuyLevelsRequest"))
+          $root.mxzg.game.HeroPassBuyLevelsRequest.encode(message.heroPassBuyLevelsRequest, writer.uint32(
+            /* id 291, wireType 2 =*/
+            2330
+          ).fork(), q + 1).ldelim();
+        if (message.heroPassBuyLevelsReceipt != null && Object.hasOwnProperty.call(message, "heroPassBuyLevelsReceipt"))
+          $root.mxzg.game.HeroPassBuyLevelsReceipt.encode(message.heroPassBuyLevelsReceipt, writer.uint32(
+            /* id 292, wireType 2 =*/
+            2338
+          ).fork(), q + 1).ldelim();
+        if (message.heroPassChanged != null && Object.hasOwnProperty.call(message, "heroPassChanged"))
+          $root.mxzg.game.HeroPassChanged.encode(message.heroPassChanged, writer.uint32(
+            /* id 293, wireType 2 =*/
+            2346
+          ).fork(), q + 1).ldelim();
         return writer;
       };
       Frame.decode = function decode(reader, length, error, long) {
@@ -5610,6 +5658,38 @@ var mxzg = $root.mxzg = (() => {
             }
             case 285: {
               message.triggerGiftChanged = $root.mxzg.game.TriggerGiftChanged.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 286: {
+              message.heroPassStatus = $root.mxzg.game.HeroPassStatus.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 287: {
+              message.heroPassClaimRewardRequest = $root.mxzg.game.HeroPassClaimRewardRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 288: {
+              message.heroPassClaimRewardReceipt = $root.mxzg.game.HeroPassClaimRewardReceipt.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 289: {
+              message.heroPassClaimTaskRequest = $root.mxzg.game.HeroPassClaimTaskRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 290: {
+              message.heroPassClaimTaskReceipt = $root.mxzg.game.HeroPassClaimTaskReceipt.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 291: {
+              message.heroPassBuyLevelsRequest = $root.mxzg.game.HeroPassBuyLevelsRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 292: {
+              message.heroPassBuyLevelsReceipt = $root.mxzg.game.HeroPassBuyLevelsReceipt.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 293: {
+              message.heroPassChanged = $root.mxzg.game.HeroPassChanged.decode(reader, reader.uint32(), void 0, long + 1);
               break;
             }
             default:
@@ -8419,6 +8499,86 @@ var mxzg = $root.mxzg = (() => {
               return "triggerGiftChanged." + error;
           }
         }
+        if (message.heroPassStatus != null && Object.hasOwnProperty.call(message, "heroPassStatus")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.HeroPassStatus.verify(message.heroPassStatus, long + 1);
+            if (error)
+              return "heroPassStatus." + error;
+          }
+        }
+        if (message.heroPassClaimRewardRequest != null && Object.hasOwnProperty.call(message, "heroPassClaimRewardRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.HeroPassClaimRewardRequest.verify(message.heroPassClaimRewardRequest, long + 1);
+            if (error)
+              return "heroPassClaimRewardRequest." + error;
+          }
+        }
+        if (message.heroPassClaimRewardReceipt != null && Object.hasOwnProperty.call(message, "heroPassClaimRewardReceipt")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.HeroPassClaimRewardReceipt.verify(message.heroPassClaimRewardReceipt, long + 1);
+            if (error)
+              return "heroPassClaimRewardReceipt." + error;
+          }
+        }
+        if (message.heroPassClaimTaskRequest != null && Object.hasOwnProperty.call(message, "heroPassClaimTaskRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.HeroPassClaimTaskRequest.verify(message.heroPassClaimTaskRequest, long + 1);
+            if (error)
+              return "heroPassClaimTaskRequest." + error;
+          }
+        }
+        if (message.heroPassClaimTaskReceipt != null && Object.hasOwnProperty.call(message, "heroPassClaimTaskReceipt")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.HeroPassClaimTaskReceipt.verify(message.heroPassClaimTaskReceipt, long + 1);
+            if (error)
+              return "heroPassClaimTaskReceipt." + error;
+          }
+        }
+        if (message.heroPassBuyLevelsRequest != null && Object.hasOwnProperty.call(message, "heroPassBuyLevelsRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.HeroPassBuyLevelsRequest.verify(message.heroPassBuyLevelsRequest, long + 1);
+            if (error)
+              return "heroPassBuyLevelsRequest." + error;
+          }
+        }
+        if (message.heroPassBuyLevelsReceipt != null && Object.hasOwnProperty.call(message, "heroPassBuyLevelsReceipt")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.HeroPassBuyLevelsReceipt.verify(message.heroPassBuyLevelsReceipt, long + 1);
+            if (error)
+              return "heroPassBuyLevelsReceipt." + error;
+          }
+        }
+        if (message.heroPassChanged != null && Object.hasOwnProperty.call(message, "heroPassChanged")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.HeroPassChanged.verify(message.heroPassChanged, long + 1);
+            if (error)
+              return "heroPassChanged." + error;
+          }
+        }
         return null;
       };
       Frame.fromObject = function fromObject(object, long) {
@@ -9827,6 +9987,46 @@ var mxzg = $root.mxzg = (() => {
           if (!$util.isObject(object.triggerGiftChanged))
             throw TypeError(".mxzg.game.Frame.triggerGiftChanged: object expected");
           message.triggerGiftChanged = $root.mxzg.game.TriggerGiftChanged.fromObject(object.triggerGiftChanged, long + 1);
+        }
+        if (object.heroPassStatus != null) {
+          if (!$util.isObject(object.heroPassStatus))
+            throw TypeError(".mxzg.game.Frame.heroPassStatus: object expected");
+          message.heroPassStatus = $root.mxzg.game.HeroPassStatus.fromObject(object.heroPassStatus, long + 1);
+        }
+        if (object.heroPassClaimRewardRequest != null) {
+          if (!$util.isObject(object.heroPassClaimRewardRequest))
+            throw TypeError(".mxzg.game.Frame.heroPassClaimRewardRequest: object expected");
+          message.heroPassClaimRewardRequest = $root.mxzg.game.HeroPassClaimRewardRequest.fromObject(object.heroPassClaimRewardRequest, long + 1);
+        }
+        if (object.heroPassClaimRewardReceipt != null) {
+          if (!$util.isObject(object.heroPassClaimRewardReceipt))
+            throw TypeError(".mxzg.game.Frame.heroPassClaimRewardReceipt: object expected");
+          message.heroPassClaimRewardReceipt = $root.mxzg.game.HeroPassClaimRewardReceipt.fromObject(object.heroPassClaimRewardReceipt, long + 1);
+        }
+        if (object.heroPassClaimTaskRequest != null) {
+          if (!$util.isObject(object.heroPassClaimTaskRequest))
+            throw TypeError(".mxzg.game.Frame.heroPassClaimTaskRequest: object expected");
+          message.heroPassClaimTaskRequest = $root.mxzg.game.HeroPassClaimTaskRequest.fromObject(object.heroPassClaimTaskRequest, long + 1);
+        }
+        if (object.heroPassClaimTaskReceipt != null) {
+          if (!$util.isObject(object.heroPassClaimTaskReceipt))
+            throw TypeError(".mxzg.game.Frame.heroPassClaimTaskReceipt: object expected");
+          message.heroPassClaimTaskReceipt = $root.mxzg.game.HeroPassClaimTaskReceipt.fromObject(object.heroPassClaimTaskReceipt, long + 1);
+        }
+        if (object.heroPassBuyLevelsRequest != null) {
+          if (!$util.isObject(object.heroPassBuyLevelsRequest))
+            throw TypeError(".mxzg.game.Frame.heroPassBuyLevelsRequest: object expected");
+          message.heroPassBuyLevelsRequest = $root.mxzg.game.HeroPassBuyLevelsRequest.fromObject(object.heroPassBuyLevelsRequest, long + 1);
+        }
+        if (object.heroPassBuyLevelsReceipt != null) {
+          if (!$util.isObject(object.heroPassBuyLevelsReceipt))
+            throw TypeError(".mxzg.game.Frame.heroPassBuyLevelsReceipt: object expected");
+          message.heroPassBuyLevelsReceipt = $root.mxzg.game.HeroPassBuyLevelsReceipt.fromObject(object.heroPassBuyLevelsReceipt, long + 1);
+        }
+        if (object.heroPassChanged != null) {
+          if (!$util.isObject(object.heroPassChanged))
+            throw TypeError(".mxzg.game.Frame.heroPassChanged: object expected");
+          message.heroPassChanged = $root.mxzg.game.HeroPassChanged.fromObject(object.heroPassChanged, long + 1);
         }
         return message;
       };
@@ -11240,6 +11440,46 @@ var mxzg = $root.mxzg = (() => {
           object.triggerGiftChanged = $root.mxzg.game.TriggerGiftChanged.toObject(message.triggerGiftChanged, options, q + 1);
           if (options.oneofs)
             object.payload = "triggerGiftChanged";
+        }
+        if (message.heroPassStatus != null && Object.hasOwnProperty.call(message, "heroPassStatus")) {
+          object.heroPassStatus = $root.mxzg.game.HeroPassStatus.toObject(message.heroPassStatus, options, q + 1);
+          if (options.oneofs)
+            object.payload = "heroPassStatus";
+        }
+        if (message.heroPassClaimRewardRequest != null && Object.hasOwnProperty.call(message, "heroPassClaimRewardRequest")) {
+          object.heroPassClaimRewardRequest = $root.mxzg.game.HeroPassClaimRewardRequest.toObject(message.heroPassClaimRewardRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "heroPassClaimRewardRequest";
+        }
+        if (message.heroPassClaimRewardReceipt != null && Object.hasOwnProperty.call(message, "heroPassClaimRewardReceipt")) {
+          object.heroPassClaimRewardReceipt = $root.mxzg.game.HeroPassClaimRewardReceipt.toObject(message.heroPassClaimRewardReceipt, options, q + 1);
+          if (options.oneofs)
+            object.payload = "heroPassClaimRewardReceipt";
+        }
+        if (message.heroPassClaimTaskRequest != null && Object.hasOwnProperty.call(message, "heroPassClaimTaskRequest")) {
+          object.heroPassClaimTaskRequest = $root.mxzg.game.HeroPassClaimTaskRequest.toObject(message.heroPassClaimTaskRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "heroPassClaimTaskRequest";
+        }
+        if (message.heroPassClaimTaskReceipt != null && Object.hasOwnProperty.call(message, "heroPassClaimTaskReceipt")) {
+          object.heroPassClaimTaskReceipt = $root.mxzg.game.HeroPassClaimTaskReceipt.toObject(message.heroPassClaimTaskReceipt, options, q + 1);
+          if (options.oneofs)
+            object.payload = "heroPassClaimTaskReceipt";
+        }
+        if (message.heroPassBuyLevelsRequest != null && Object.hasOwnProperty.call(message, "heroPassBuyLevelsRequest")) {
+          object.heroPassBuyLevelsRequest = $root.mxzg.game.HeroPassBuyLevelsRequest.toObject(message.heroPassBuyLevelsRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "heroPassBuyLevelsRequest";
+        }
+        if (message.heroPassBuyLevelsReceipt != null && Object.hasOwnProperty.call(message, "heroPassBuyLevelsReceipt")) {
+          object.heroPassBuyLevelsReceipt = $root.mxzg.game.HeroPassBuyLevelsReceipt.toObject(message.heroPassBuyLevelsReceipt, options, q + 1);
+          if (options.oneofs)
+            object.payload = "heroPassBuyLevelsReceipt";
+        }
+        if (message.heroPassChanged != null && Object.hasOwnProperty.call(message, "heroPassChanged")) {
+          object.heroPassChanged = $root.mxzg.game.HeroPassChanged.toObject(message.heroPassChanged, options, q + 1);
+          if (options.oneofs)
+            object.payload = "heroPassChanged";
         }
         return object;
       };
@@ -108057,6 +108297,2565 @@ var mxzg = $root.mxzg = (() => {
         return typeUrlPrefix + "/mxzg.game.TriggerGiftChanged";
       };
       return TriggerGiftChanged;
+    })();
+    game.HeroPassStatus = (function() {
+      function HeroPassStatus(properties) {
+        this.premiumImmediateRewards = [];
+        this.premiumPreviewRewards = [];
+        this.tiers = [];
+        this.dailyTasks = [];
+        this.weeklyTasks = [];
+        this.seasonTasks = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      HeroPassStatus.prototype.roleId = "";
+      HeroPassStatus.prototype.active = false;
+      HeroPassStatus.prototype.unlocked = false;
+      HeroPassStatus.prototype.unlockLevel = 0;
+      HeroPassStatus.prototype.seasonId = 0;
+      HeroPassStatus.prototype.turnIndex = 0;
+      HeroPassStatus.prototype.startsAtMs = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      HeroPassStatus.prototype.endsAtMs = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      HeroPassStatus.prototype.premiumUnlocked = false;
+      HeroPassStatus.prototype.premiumProductId = "";
+      HeroPassStatus.prototype.premiumPriceMinor = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      HeroPassStatus.prototype.premiumCurrency = "";
+      HeroPassStatus.prototype.premiumBonusXp = 0;
+      HeroPassStatus.prototype.premiumImmediateRewards = $util.emptyArray;
+      HeroPassStatus.prototype.premiumPreviewRewards = $util.emptyArray;
+      HeroPassStatus.prototype.level = 0;
+      HeroPassStatus.prototype.maxLevel = 0;
+      HeroPassStatus.prototype.xp = 0;
+      HeroPassStatus.prototype.xpPerLevel = 0;
+      HeroPassStatus.prototype.diamondPerLevel = 0;
+      HeroPassStatus.prototype.dailyBonusXp = 0;
+      HeroPassStatus.prototype.hasClaimableReward = false;
+      HeroPassStatus.prototype.hasClaimableTask = false;
+      HeroPassStatus.prototype.tiers = $util.emptyArray;
+      HeroPassStatus.prototype.dailyTasks = $util.emptyArray;
+      HeroPassStatus.prototype.weeklyTasks = $util.emptyArray;
+      HeroPassStatus.prototype.seasonTasks = $util.emptyArray;
+      HeroPassStatus.prototype.dailyEndsAtMs = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      HeroPassStatus.prototype.weeklyEndsAtMs = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      HeroPassStatus.create = function create(properties) {
+        return new HeroPassStatus(properties);
+      };
+      HeroPassStatus.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).bool(message.active);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).bool(message.unlocked);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).uint32(message.unlockLevel);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).uint32(message.seasonId);
+        writer.uint32(
+          /* id 6, wireType 0 =*/
+          48
+        ).uint32(message.turnIndex);
+        if (message.startsAtMs != null && Object.hasOwnProperty.call(message, "startsAtMs"))
+          writer.uint32(
+            /* id 7, wireType 0 =*/
+            56
+          ).int64(message.startsAtMs);
+        if (message.endsAtMs != null && Object.hasOwnProperty.call(message, "endsAtMs"))
+          writer.uint32(
+            /* id 8, wireType 0 =*/
+            64
+          ).int64(message.endsAtMs);
+        writer.uint32(
+          /* id 9, wireType 0 =*/
+          72
+        ).bool(message.premiumUnlocked);
+        writer.uint32(
+          /* id 10, wireType 2 =*/
+          82
+        ).string(message.premiumProductId);
+        writer.uint32(
+          /* id 11, wireType 0 =*/
+          88
+        ).int64(message.premiumPriceMinor);
+        writer.uint32(
+          /* id 12, wireType 2 =*/
+          98
+        ).string(message.premiumCurrency);
+        writer.uint32(
+          /* id 13, wireType 0 =*/
+          104
+        ).uint32(message.premiumBonusXp);
+        if (message.premiumImmediateRewards != null && message.premiumImmediateRewards.length)
+          for (let i = 0; i < message.premiumImmediateRewards.length; ++i)
+            $root.mxzg.game.CommercePackReward.encode(message.premiumImmediateRewards[i], writer.uint32(
+              /* id 14, wireType 2 =*/
+              114
+            ).fork(), q + 1).ldelim();
+        if (message.premiumPreviewRewards != null && message.premiumPreviewRewards.length)
+          for (let i = 0; i < message.premiumPreviewRewards.length; ++i)
+            $root.mxzg.game.CommercePackReward.encode(message.premiumPreviewRewards[i], writer.uint32(
+              /* id 15, wireType 2 =*/
+              122
+            ).fork(), q + 1).ldelim();
+        writer.uint32(
+          /* id 16, wireType 0 =*/
+          128
+        ).uint32(message.level);
+        writer.uint32(
+          /* id 17, wireType 0 =*/
+          136
+        ).uint32(message.maxLevel);
+        writer.uint32(
+          /* id 18, wireType 0 =*/
+          144
+        ).uint32(message.xp);
+        writer.uint32(
+          /* id 19, wireType 0 =*/
+          152
+        ).uint32(message.xpPerLevel);
+        writer.uint32(
+          /* id 20, wireType 0 =*/
+          160
+        ).uint32(message.diamondPerLevel);
+        writer.uint32(
+          /* id 21, wireType 0 =*/
+          168
+        ).uint32(message.dailyBonusXp);
+        writer.uint32(
+          /* id 22, wireType 0 =*/
+          176
+        ).bool(message.hasClaimableReward);
+        writer.uint32(
+          /* id 23, wireType 0 =*/
+          184
+        ).bool(message.hasClaimableTask);
+        if (message.tiers != null && message.tiers.length)
+          for (let i = 0; i < message.tiers.length; ++i)
+            $root.mxzg.game.HeroPassTier.encode(message.tiers[i], writer.uint32(
+              /* id 24, wireType 2 =*/
+              194
+            ).fork(), q + 1).ldelim();
+        if (message.dailyTasks != null && message.dailyTasks.length)
+          for (let i = 0; i < message.dailyTasks.length; ++i)
+            $root.mxzg.game.HeroPassTask.encode(message.dailyTasks[i], writer.uint32(
+              /* id 25, wireType 2 =*/
+              202
+            ).fork(), q + 1).ldelim();
+        if (message.weeklyTasks != null && message.weeklyTasks.length)
+          for (let i = 0; i < message.weeklyTasks.length; ++i)
+            $root.mxzg.game.HeroPassTask.encode(message.weeklyTasks[i], writer.uint32(
+              /* id 26, wireType 2 =*/
+              210
+            ).fork(), q + 1).ldelim();
+        if (message.seasonTasks != null && message.seasonTasks.length)
+          for (let i = 0; i < message.seasonTasks.length; ++i)
+            $root.mxzg.game.HeroPassTask.encode(message.seasonTasks[i], writer.uint32(
+              /* id 27, wireType 2 =*/
+              218
+            ).fork(), q + 1).ldelim();
+        if (message.dailyEndsAtMs != null && Object.hasOwnProperty.call(message, "dailyEndsAtMs"))
+          writer.uint32(
+            /* id 28, wireType 0 =*/
+            224
+          ).int64(message.dailyEndsAtMs);
+        if (message.weeklyEndsAtMs != null && Object.hasOwnProperty.call(message, "weeklyEndsAtMs"))
+          writer.uint32(
+            /* id 29, wireType 0 =*/
+            232
+          ).int64(message.weeklyEndsAtMs);
+        return writer;
+      };
+      HeroPassStatus.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.HeroPassStatus();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 2: {
+              message.active = reader.bool();
+              break;
+            }
+            case 3: {
+              message.unlocked = reader.bool();
+              break;
+            }
+            case 4: {
+              message.unlockLevel = reader.uint32();
+              break;
+            }
+            case 5: {
+              message.seasonId = reader.uint32();
+              break;
+            }
+            case 6: {
+              message.turnIndex = reader.uint32();
+              break;
+            }
+            case 7: {
+              message.startsAtMs = reader.int64();
+              break;
+            }
+            case 8: {
+              message.endsAtMs = reader.int64();
+              break;
+            }
+            case 9: {
+              message.premiumUnlocked = reader.bool();
+              break;
+            }
+            case 10: {
+              message.premiumProductId = reader.string();
+              break;
+            }
+            case 11: {
+              message.premiumPriceMinor = reader.int64();
+              break;
+            }
+            case 12: {
+              message.premiumCurrency = reader.string();
+              break;
+            }
+            case 13: {
+              message.premiumBonusXp = reader.uint32();
+              break;
+            }
+            case 14: {
+              if (!(message.premiumImmediateRewards && message.premiumImmediateRewards.length))
+                message.premiumImmediateRewards = [];
+              message.premiumImmediateRewards.push($root.mxzg.game.CommercePackReward.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 15: {
+              if (!(message.premiumPreviewRewards && message.premiumPreviewRewards.length))
+                message.premiumPreviewRewards = [];
+              message.premiumPreviewRewards.push($root.mxzg.game.CommercePackReward.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 16: {
+              message.level = reader.uint32();
+              break;
+            }
+            case 17: {
+              message.maxLevel = reader.uint32();
+              break;
+            }
+            case 18: {
+              message.xp = reader.uint32();
+              break;
+            }
+            case 19: {
+              message.xpPerLevel = reader.uint32();
+              break;
+            }
+            case 20: {
+              message.diamondPerLevel = reader.uint32();
+              break;
+            }
+            case 21: {
+              message.dailyBonusXp = reader.uint32();
+              break;
+            }
+            case 22: {
+              message.hasClaimableReward = reader.bool();
+              break;
+            }
+            case 23: {
+              message.hasClaimableTask = reader.bool();
+              break;
+            }
+            case 24: {
+              if (!(message.tiers && message.tiers.length))
+                message.tiers = [];
+              message.tiers.push($root.mxzg.game.HeroPassTier.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 25: {
+              if (!(message.dailyTasks && message.dailyTasks.length))
+                message.dailyTasks = [];
+              message.dailyTasks.push($root.mxzg.game.HeroPassTask.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 26: {
+              if (!(message.weeklyTasks && message.weeklyTasks.length))
+                message.weeklyTasks = [];
+              message.weeklyTasks.push($root.mxzg.game.HeroPassTask.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 27: {
+              if (!(message.seasonTasks && message.seasonTasks.length))
+                message.seasonTasks = [];
+              message.seasonTasks.push($root.mxzg.game.HeroPassTask.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 28: {
+              message.dailyEndsAtMs = reader.int64();
+              break;
+            }
+            case 29: {
+              message.weeklyEndsAtMs = reader.int64();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "active"))
+          throw $util.ProtocolError("missing required 'active'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "unlocked"))
+          throw $util.ProtocolError("missing required 'unlocked'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "unlockLevel"))
+          throw $util.ProtocolError("missing required 'unlockLevel'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "seasonId"))
+          throw $util.ProtocolError("missing required 'seasonId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "turnIndex"))
+          throw $util.ProtocolError("missing required 'turnIndex'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "premiumUnlocked"))
+          throw $util.ProtocolError("missing required 'premiumUnlocked'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "premiumProductId"))
+          throw $util.ProtocolError("missing required 'premiumProductId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "premiumPriceMinor"))
+          throw $util.ProtocolError("missing required 'premiumPriceMinor'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "premiumCurrency"))
+          throw $util.ProtocolError("missing required 'premiumCurrency'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "premiumBonusXp"))
+          throw $util.ProtocolError("missing required 'premiumBonusXp'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "level"))
+          throw $util.ProtocolError("missing required 'level'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "maxLevel"))
+          throw $util.ProtocolError("missing required 'maxLevel'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "xp"))
+          throw $util.ProtocolError("missing required 'xp'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "xpPerLevel"))
+          throw $util.ProtocolError("missing required 'xpPerLevel'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "diamondPerLevel"))
+          throw $util.ProtocolError("missing required 'diamondPerLevel'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "dailyBonusXp"))
+          throw $util.ProtocolError("missing required 'dailyBonusXp'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "hasClaimableReward"))
+          throw $util.ProtocolError("missing required 'hasClaimableReward'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "hasClaimableTask"))
+          throw $util.ProtocolError("missing required 'hasClaimableTask'", { instance: message });
+        return message;
+      };
+      HeroPassStatus.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (typeof message.active !== "boolean")
+          return "active: boolean expected";
+        if (typeof message.unlocked !== "boolean")
+          return "unlocked: boolean expected";
+        if (!$util.isInteger(message.unlockLevel))
+          return "unlockLevel: integer expected";
+        if (!$util.isInteger(message.seasonId))
+          return "seasonId: integer expected";
+        if (!$util.isInteger(message.turnIndex))
+          return "turnIndex: integer expected";
+        if (message.startsAtMs != null && Object.hasOwnProperty.call(message, "startsAtMs")) {
+          if (!$util.isInteger(message.startsAtMs) && !(message.startsAtMs && $util.isInteger(message.startsAtMs.low) && $util.isInteger(message.startsAtMs.high)))
+            return "startsAtMs: integer|Long expected";
+        }
+        if (message.endsAtMs != null && Object.hasOwnProperty.call(message, "endsAtMs")) {
+          if (!$util.isInteger(message.endsAtMs) && !(message.endsAtMs && $util.isInteger(message.endsAtMs.low) && $util.isInteger(message.endsAtMs.high)))
+            return "endsAtMs: integer|Long expected";
+        }
+        if (typeof message.premiumUnlocked !== "boolean")
+          return "premiumUnlocked: boolean expected";
+        if (!$util.isString(message.premiumProductId))
+          return "premiumProductId: string expected";
+        if (!$util.isInteger(message.premiumPriceMinor) && !(message.premiumPriceMinor && $util.isInteger(message.premiumPriceMinor.low) && $util.isInteger(message.premiumPriceMinor.high)))
+          return "premiumPriceMinor: integer|Long expected";
+        if (!$util.isString(message.premiumCurrency))
+          return "premiumCurrency: string expected";
+        if (!$util.isInteger(message.premiumBonusXp))
+          return "premiumBonusXp: integer expected";
+        if (message.premiumImmediateRewards != null && Object.hasOwnProperty.call(message, "premiumImmediateRewards")) {
+          if (!Array.isArray(message.premiumImmediateRewards))
+            return "premiumImmediateRewards: array expected";
+          for (let i = 0; i < message.premiumImmediateRewards.length; ++i) {
+            let error = $root.mxzg.game.CommercePackReward.verify(message.premiumImmediateRewards[i], long + 1);
+            if (error)
+              return "premiumImmediateRewards." + error;
+          }
+        }
+        if (message.premiumPreviewRewards != null && Object.hasOwnProperty.call(message, "premiumPreviewRewards")) {
+          if (!Array.isArray(message.premiumPreviewRewards))
+            return "premiumPreviewRewards: array expected";
+          for (let i = 0; i < message.premiumPreviewRewards.length; ++i) {
+            let error = $root.mxzg.game.CommercePackReward.verify(message.premiumPreviewRewards[i], long + 1);
+            if (error)
+              return "premiumPreviewRewards." + error;
+          }
+        }
+        if (!$util.isInteger(message.level))
+          return "level: integer expected";
+        if (!$util.isInteger(message.maxLevel))
+          return "maxLevel: integer expected";
+        if (!$util.isInteger(message.xp))
+          return "xp: integer expected";
+        if (!$util.isInteger(message.xpPerLevel))
+          return "xpPerLevel: integer expected";
+        if (!$util.isInteger(message.diamondPerLevel))
+          return "diamondPerLevel: integer expected";
+        if (!$util.isInteger(message.dailyBonusXp))
+          return "dailyBonusXp: integer expected";
+        if (typeof message.hasClaimableReward !== "boolean")
+          return "hasClaimableReward: boolean expected";
+        if (typeof message.hasClaimableTask !== "boolean")
+          return "hasClaimableTask: boolean expected";
+        if (message.tiers != null && Object.hasOwnProperty.call(message, "tiers")) {
+          if (!Array.isArray(message.tiers))
+            return "tiers: array expected";
+          for (let i = 0; i < message.tiers.length; ++i) {
+            let error = $root.mxzg.game.HeroPassTier.verify(message.tiers[i], long + 1);
+            if (error)
+              return "tiers." + error;
+          }
+        }
+        if (message.dailyTasks != null && Object.hasOwnProperty.call(message, "dailyTasks")) {
+          if (!Array.isArray(message.dailyTasks))
+            return "dailyTasks: array expected";
+          for (let i = 0; i < message.dailyTasks.length; ++i) {
+            let error = $root.mxzg.game.HeroPassTask.verify(message.dailyTasks[i], long + 1);
+            if (error)
+              return "dailyTasks." + error;
+          }
+        }
+        if (message.weeklyTasks != null && Object.hasOwnProperty.call(message, "weeklyTasks")) {
+          if (!Array.isArray(message.weeklyTasks))
+            return "weeklyTasks: array expected";
+          for (let i = 0; i < message.weeklyTasks.length; ++i) {
+            let error = $root.mxzg.game.HeroPassTask.verify(message.weeklyTasks[i], long + 1);
+            if (error)
+              return "weeklyTasks." + error;
+          }
+        }
+        if (message.seasonTasks != null && Object.hasOwnProperty.call(message, "seasonTasks")) {
+          if (!Array.isArray(message.seasonTasks))
+            return "seasonTasks: array expected";
+          for (let i = 0; i < message.seasonTasks.length; ++i) {
+            let error = $root.mxzg.game.HeroPassTask.verify(message.seasonTasks[i], long + 1);
+            if (error)
+              return "seasonTasks." + error;
+          }
+        }
+        if (message.dailyEndsAtMs != null && Object.hasOwnProperty.call(message, "dailyEndsAtMs")) {
+          if (!$util.isInteger(message.dailyEndsAtMs) && !(message.dailyEndsAtMs && $util.isInteger(message.dailyEndsAtMs.low) && $util.isInteger(message.dailyEndsAtMs.high)))
+            return "dailyEndsAtMs: integer|Long expected";
+        }
+        if (message.weeklyEndsAtMs != null && Object.hasOwnProperty.call(message, "weeklyEndsAtMs")) {
+          if (!$util.isInteger(message.weeklyEndsAtMs) && !(message.weeklyEndsAtMs && $util.isInteger(message.weeklyEndsAtMs.low) && $util.isInteger(message.weeklyEndsAtMs.high)))
+            return "weeklyEndsAtMs: integer|Long expected";
+        }
+        return null;
+      };
+      HeroPassStatus.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.HeroPassStatus)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.HeroPassStatus: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.HeroPassStatus();
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.active != null)
+          message.active = Boolean(object.active);
+        if (object.unlocked != null)
+          message.unlocked = Boolean(object.unlocked);
+        if (object.unlockLevel != null)
+          message.unlockLevel = object.unlockLevel >>> 0;
+        if (object.seasonId != null)
+          message.seasonId = object.seasonId >>> 0;
+        if (object.turnIndex != null)
+          message.turnIndex = object.turnIndex >>> 0;
+        if (object.startsAtMs != null) {
+          if ($util.Long)
+            message.startsAtMs = $util.Long.fromValue(object.startsAtMs, false);
+          else if (typeof object.startsAtMs === "string")
+            message.startsAtMs = parseInt(object.startsAtMs, 10);
+          else if (typeof object.startsAtMs === "number")
+            message.startsAtMs = object.startsAtMs;
+          else if (typeof object.startsAtMs === "object")
+            message.startsAtMs = new $util.LongBits(object.startsAtMs.low >>> 0, object.startsAtMs.high >>> 0).toNumber();
+        }
+        if (object.endsAtMs != null) {
+          if ($util.Long)
+            message.endsAtMs = $util.Long.fromValue(object.endsAtMs, false);
+          else if (typeof object.endsAtMs === "string")
+            message.endsAtMs = parseInt(object.endsAtMs, 10);
+          else if (typeof object.endsAtMs === "number")
+            message.endsAtMs = object.endsAtMs;
+          else if (typeof object.endsAtMs === "object")
+            message.endsAtMs = new $util.LongBits(object.endsAtMs.low >>> 0, object.endsAtMs.high >>> 0).toNumber();
+        }
+        if (object.premiumUnlocked != null)
+          message.premiumUnlocked = Boolean(object.premiumUnlocked);
+        if (object.premiumProductId != null)
+          message.premiumProductId = String(object.premiumProductId);
+        if (object.premiumPriceMinor != null) {
+          if ($util.Long)
+            message.premiumPriceMinor = $util.Long.fromValue(object.premiumPriceMinor, false);
+          else if (typeof object.premiumPriceMinor === "string")
+            message.premiumPriceMinor = parseInt(object.premiumPriceMinor, 10);
+          else if (typeof object.premiumPriceMinor === "number")
+            message.premiumPriceMinor = object.premiumPriceMinor;
+          else if (typeof object.premiumPriceMinor === "object")
+            message.premiumPriceMinor = new $util.LongBits(object.premiumPriceMinor.low >>> 0, object.premiumPriceMinor.high >>> 0).toNumber();
+        }
+        if (object.premiumCurrency != null)
+          message.premiumCurrency = String(object.premiumCurrency);
+        if (object.premiumBonusXp != null)
+          message.premiumBonusXp = object.premiumBonusXp >>> 0;
+        if (object.premiumImmediateRewards) {
+          if (!Array.isArray(object.premiumImmediateRewards))
+            throw TypeError(".mxzg.game.HeroPassStatus.premiumImmediateRewards: array expected");
+          message.premiumImmediateRewards = [];
+          for (let i = 0; i < object.premiumImmediateRewards.length; ++i) {
+            if (!$util.isObject(object.premiumImmediateRewards[i]))
+              throw TypeError(".mxzg.game.HeroPassStatus.premiumImmediateRewards: object expected");
+            message.premiumImmediateRewards[i] = $root.mxzg.game.CommercePackReward.fromObject(object.premiumImmediateRewards[i], long + 1);
+          }
+        }
+        if (object.premiumPreviewRewards) {
+          if (!Array.isArray(object.premiumPreviewRewards))
+            throw TypeError(".mxzg.game.HeroPassStatus.premiumPreviewRewards: array expected");
+          message.premiumPreviewRewards = [];
+          for (let i = 0; i < object.premiumPreviewRewards.length; ++i) {
+            if (!$util.isObject(object.premiumPreviewRewards[i]))
+              throw TypeError(".mxzg.game.HeroPassStatus.premiumPreviewRewards: object expected");
+            message.premiumPreviewRewards[i] = $root.mxzg.game.CommercePackReward.fromObject(object.premiumPreviewRewards[i], long + 1);
+          }
+        }
+        if (object.level != null)
+          message.level = object.level >>> 0;
+        if (object.maxLevel != null)
+          message.maxLevel = object.maxLevel >>> 0;
+        if (object.xp != null)
+          message.xp = object.xp >>> 0;
+        if (object.xpPerLevel != null)
+          message.xpPerLevel = object.xpPerLevel >>> 0;
+        if (object.diamondPerLevel != null)
+          message.diamondPerLevel = object.diamondPerLevel >>> 0;
+        if (object.dailyBonusXp != null)
+          message.dailyBonusXp = object.dailyBonusXp >>> 0;
+        if (object.hasClaimableReward != null)
+          message.hasClaimableReward = Boolean(object.hasClaimableReward);
+        if (object.hasClaimableTask != null)
+          message.hasClaimableTask = Boolean(object.hasClaimableTask);
+        if (object.tiers) {
+          if (!Array.isArray(object.tiers))
+            throw TypeError(".mxzg.game.HeroPassStatus.tiers: array expected");
+          message.tiers = [];
+          for (let i = 0; i < object.tiers.length; ++i) {
+            if (!$util.isObject(object.tiers[i]))
+              throw TypeError(".mxzg.game.HeroPassStatus.tiers: object expected");
+            message.tiers[i] = $root.mxzg.game.HeroPassTier.fromObject(object.tiers[i], long + 1);
+          }
+        }
+        if (object.dailyTasks) {
+          if (!Array.isArray(object.dailyTasks))
+            throw TypeError(".mxzg.game.HeroPassStatus.dailyTasks: array expected");
+          message.dailyTasks = [];
+          for (let i = 0; i < object.dailyTasks.length; ++i) {
+            if (!$util.isObject(object.dailyTasks[i]))
+              throw TypeError(".mxzg.game.HeroPassStatus.dailyTasks: object expected");
+            message.dailyTasks[i] = $root.mxzg.game.HeroPassTask.fromObject(object.dailyTasks[i], long + 1);
+          }
+        }
+        if (object.weeklyTasks) {
+          if (!Array.isArray(object.weeklyTasks))
+            throw TypeError(".mxzg.game.HeroPassStatus.weeklyTasks: array expected");
+          message.weeklyTasks = [];
+          for (let i = 0; i < object.weeklyTasks.length; ++i) {
+            if (!$util.isObject(object.weeklyTasks[i]))
+              throw TypeError(".mxzg.game.HeroPassStatus.weeklyTasks: object expected");
+            message.weeklyTasks[i] = $root.mxzg.game.HeroPassTask.fromObject(object.weeklyTasks[i], long + 1);
+          }
+        }
+        if (object.seasonTasks) {
+          if (!Array.isArray(object.seasonTasks))
+            throw TypeError(".mxzg.game.HeroPassStatus.seasonTasks: array expected");
+          message.seasonTasks = [];
+          for (let i = 0; i < object.seasonTasks.length; ++i) {
+            if (!$util.isObject(object.seasonTasks[i]))
+              throw TypeError(".mxzg.game.HeroPassStatus.seasonTasks: object expected");
+            message.seasonTasks[i] = $root.mxzg.game.HeroPassTask.fromObject(object.seasonTasks[i], long + 1);
+          }
+        }
+        if (object.dailyEndsAtMs != null) {
+          if ($util.Long)
+            message.dailyEndsAtMs = $util.Long.fromValue(object.dailyEndsAtMs, false);
+          else if (typeof object.dailyEndsAtMs === "string")
+            message.dailyEndsAtMs = parseInt(object.dailyEndsAtMs, 10);
+          else if (typeof object.dailyEndsAtMs === "number")
+            message.dailyEndsAtMs = object.dailyEndsAtMs;
+          else if (typeof object.dailyEndsAtMs === "object")
+            message.dailyEndsAtMs = new $util.LongBits(object.dailyEndsAtMs.low >>> 0, object.dailyEndsAtMs.high >>> 0).toNumber();
+        }
+        if (object.weeklyEndsAtMs != null) {
+          if ($util.Long)
+            message.weeklyEndsAtMs = $util.Long.fromValue(object.weeklyEndsAtMs, false);
+          else if (typeof object.weeklyEndsAtMs === "string")
+            message.weeklyEndsAtMs = parseInt(object.weeklyEndsAtMs, 10);
+          else if (typeof object.weeklyEndsAtMs === "number")
+            message.weeklyEndsAtMs = object.weeklyEndsAtMs;
+          else if (typeof object.weeklyEndsAtMs === "object")
+            message.weeklyEndsAtMs = new $util.LongBits(object.weeklyEndsAtMs.low >>> 0, object.weeklyEndsAtMs.high >>> 0).toNumber();
+        }
+        return message;
+      };
+      HeroPassStatus.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults) {
+          object.premiumImmediateRewards = [];
+          object.premiumPreviewRewards = [];
+          object.tiers = [];
+          object.dailyTasks = [];
+          object.weeklyTasks = [];
+          object.seasonTasks = [];
+        }
+        if (options.defaults) {
+          object.roleId = "";
+          object.active = false;
+          object.unlocked = false;
+          object.unlockLevel = 0;
+          object.seasonId = 0;
+          object.turnIndex = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.startsAtMs = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.startsAtMs = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.endsAtMs = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.endsAtMs = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.premiumUnlocked = false;
+          object.premiumProductId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.premiumPriceMinor = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.premiumPriceMinor = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.premiumCurrency = "";
+          object.premiumBonusXp = 0;
+          object.level = 0;
+          object.maxLevel = 0;
+          object.xp = 0;
+          object.xpPerLevel = 0;
+          object.diamondPerLevel = 0;
+          object.dailyBonusXp = 0;
+          object.hasClaimableReward = false;
+          object.hasClaimableTask = false;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.dailyEndsAtMs = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.dailyEndsAtMs = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.weeklyEndsAtMs = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.weeklyEndsAtMs = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+        }
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.active != null && Object.hasOwnProperty.call(message, "active"))
+          object.active = message.active;
+        if (message.unlocked != null && Object.hasOwnProperty.call(message, "unlocked"))
+          object.unlocked = message.unlocked;
+        if (message.unlockLevel != null && Object.hasOwnProperty.call(message, "unlockLevel"))
+          object.unlockLevel = message.unlockLevel;
+        if (message.seasonId != null && Object.hasOwnProperty.call(message, "seasonId"))
+          object.seasonId = message.seasonId;
+        if (message.turnIndex != null && Object.hasOwnProperty.call(message, "turnIndex"))
+          object.turnIndex = message.turnIndex;
+        if (message.startsAtMs != null && Object.hasOwnProperty.call(message, "startsAtMs"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.startsAtMs = typeof message.startsAtMs === "number" ? BigInt(message.startsAtMs) : $util.Long.fromBits(message.startsAtMs.low >>> 0, message.startsAtMs.high >>> 0, false).toBigInt();
+          else if (typeof message.startsAtMs === "number")
+            object.startsAtMs = options.longs === String ? String(message.startsAtMs) : message.startsAtMs;
+          else
+            object.startsAtMs = options.longs === String ? $util.Long.prototype.toString.call(message.startsAtMs) : options.longs === Number ? new $util.LongBits(message.startsAtMs.low >>> 0, message.startsAtMs.high >>> 0).toNumber() : message.startsAtMs;
+        if (message.endsAtMs != null && Object.hasOwnProperty.call(message, "endsAtMs"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.endsAtMs = typeof message.endsAtMs === "number" ? BigInt(message.endsAtMs) : $util.Long.fromBits(message.endsAtMs.low >>> 0, message.endsAtMs.high >>> 0, false).toBigInt();
+          else if (typeof message.endsAtMs === "number")
+            object.endsAtMs = options.longs === String ? String(message.endsAtMs) : message.endsAtMs;
+          else
+            object.endsAtMs = options.longs === String ? $util.Long.prototype.toString.call(message.endsAtMs) : options.longs === Number ? new $util.LongBits(message.endsAtMs.low >>> 0, message.endsAtMs.high >>> 0).toNumber() : message.endsAtMs;
+        if (message.premiumUnlocked != null && Object.hasOwnProperty.call(message, "premiumUnlocked"))
+          object.premiumUnlocked = message.premiumUnlocked;
+        if (message.premiumProductId != null && Object.hasOwnProperty.call(message, "premiumProductId"))
+          object.premiumProductId = message.premiumProductId;
+        if (message.premiumPriceMinor != null && Object.hasOwnProperty.call(message, "premiumPriceMinor"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.premiumPriceMinor = typeof message.premiumPriceMinor === "number" ? BigInt(message.premiumPriceMinor) : $util.Long.fromBits(message.premiumPriceMinor.low >>> 0, message.premiumPriceMinor.high >>> 0, false).toBigInt();
+          else if (typeof message.premiumPriceMinor === "number")
+            object.premiumPriceMinor = options.longs === String ? String(message.premiumPriceMinor) : message.premiumPriceMinor;
+          else
+            object.premiumPriceMinor = options.longs === String ? $util.Long.prototype.toString.call(message.premiumPriceMinor) : options.longs === Number ? new $util.LongBits(message.premiumPriceMinor.low >>> 0, message.premiumPriceMinor.high >>> 0).toNumber() : message.premiumPriceMinor;
+        if (message.premiumCurrency != null && Object.hasOwnProperty.call(message, "premiumCurrency"))
+          object.premiumCurrency = message.premiumCurrency;
+        if (message.premiumBonusXp != null && Object.hasOwnProperty.call(message, "premiumBonusXp"))
+          object.premiumBonusXp = message.premiumBonusXp;
+        if (message.premiumImmediateRewards && message.premiumImmediateRewards.length) {
+          object.premiumImmediateRewards = [];
+          for (let j = 0; j < message.premiumImmediateRewards.length; ++j)
+            object.premiumImmediateRewards[j] = $root.mxzg.game.CommercePackReward.toObject(message.premiumImmediateRewards[j], options, q + 1);
+        }
+        if (message.premiumPreviewRewards && message.premiumPreviewRewards.length) {
+          object.premiumPreviewRewards = [];
+          for (let j = 0; j < message.premiumPreviewRewards.length; ++j)
+            object.premiumPreviewRewards[j] = $root.mxzg.game.CommercePackReward.toObject(message.premiumPreviewRewards[j], options, q + 1);
+        }
+        if (message.level != null && Object.hasOwnProperty.call(message, "level"))
+          object.level = message.level;
+        if (message.maxLevel != null && Object.hasOwnProperty.call(message, "maxLevel"))
+          object.maxLevel = message.maxLevel;
+        if (message.xp != null && Object.hasOwnProperty.call(message, "xp"))
+          object.xp = message.xp;
+        if (message.xpPerLevel != null && Object.hasOwnProperty.call(message, "xpPerLevel"))
+          object.xpPerLevel = message.xpPerLevel;
+        if (message.diamondPerLevel != null && Object.hasOwnProperty.call(message, "diamondPerLevel"))
+          object.diamondPerLevel = message.diamondPerLevel;
+        if (message.dailyBonusXp != null && Object.hasOwnProperty.call(message, "dailyBonusXp"))
+          object.dailyBonusXp = message.dailyBonusXp;
+        if (message.hasClaimableReward != null && Object.hasOwnProperty.call(message, "hasClaimableReward"))
+          object.hasClaimableReward = message.hasClaimableReward;
+        if (message.hasClaimableTask != null && Object.hasOwnProperty.call(message, "hasClaimableTask"))
+          object.hasClaimableTask = message.hasClaimableTask;
+        if (message.tiers && message.tiers.length) {
+          object.tiers = [];
+          for (let j = 0; j < message.tiers.length; ++j)
+            object.tiers[j] = $root.mxzg.game.HeroPassTier.toObject(message.tiers[j], options, q + 1);
+        }
+        if (message.dailyTasks && message.dailyTasks.length) {
+          object.dailyTasks = [];
+          for (let j = 0; j < message.dailyTasks.length; ++j)
+            object.dailyTasks[j] = $root.mxzg.game.HeroPassTask.toObject(message.dailyTasks[j], options, q + 1);
+        }
+        if (message.weeklyTasks && message.weeklyTasks.length) {
+          object.weeklyTasks = [];
+          for (let j = 0; j < message.weeklyTasks.length; ++j)
+            object.weeklyTasks[j] = $root.mxzg.game.HeroPassTask.toObject(message.weeklyTasks[j], options, q + 1);
+        }
+        if (message.seasonTasks && message.seasonTasks.length) {
+          object.seasonTasks = [];
+          for (let j = 0; j < message.seasonTasks.length; ++j)
+            object.seasonTasks[j] = $root.mxzg.game.HeroPassTask.toObject(message.seasonTasks[j], options, q + 1);
+        }
+        if (message.dailyEndsAtMs != null && Object.hasOwnProperty.call(message, "dailyEndsAtMs"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.dailyEndsAtMs = typeof message.dailyEndsAtMs === "number" ? BigInt(message.dailyEndsAtMs) : $util.Long.fromBits(message.dailyEndsAtMs.low >>> 0, message.dailyEndsAtMs.high >>> 0, false).toBigInt();
+          else if (typeof message.dailyEndsAtMs === "number")
+            object.dailyEndsAtMs = options.longs === String ? String(message.dailyEndsAtMs) : message.dailyEndsAtMs;
+          else
+            object.dailyEndsAtMs = options.longs === String ? $util.Long.prototype.toString.call(message.dailyEndsAtMs) : options.longs === Number ? new $util.LongBits(message.dailyEndsAtMs.low >>> 0, message.dailyEndsAtMs.high >>> 0).toNumber() : message.dailyEndsAtMs;
+        if (message.weeklyEndsAtMs != null && Object.hasOwnProperty.call(message, "weeklyEndsAtMs"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.weeklyEndsAtMs = typeof message.weeklyEndsAtMs === "number" ? BigInt(message.weeklyEndsAtMs) : $util.Long.fromBits(message.weeklyEndsAtMs.low >>> 0, message.weeklyEndsAtMs.high >>> 0, false).toBigInt();
+          else if (typeof message.weeklyEndsAtMs === "number")
+            object.weeklyEndsAtMs = options.longs === String ? String(message.weeklyEndsAtMs) : message.weeklyEndsAtMs;
+          else
+            object.weeklyEndsAtMs = options.longs === String ? $util.Long.prototype.toString.call(message.weeklyEndsAtMs) : options.longs === Number ? new $util.LongBits(message.weeklyEndsAtMs.low >>> 0, message.weeklyEndsAtMs.high >>> 0).toNumber() : message.weeklyEndsAtMs;
+        return object;
+      };
+      HeroPassStatus.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      HeroPassStatus.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.HeroPassStatus";
+      };
+      return HeroPassStatus;
+    })();
+    game.HeroPassTier = (function() {
+      function HeroPassTier(properties) {
+        this.freeRewards = [];
+        this.premiumRewards = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      HeroPassTier.prototype.level = 0;
+      HeroPassTier.prototype.freeRewards = $util.emptyArray;
+      HeroPassTier.prototype.premiumRewards = $util.emptyArray;
+      HeroPassTier.prototype.freeClaimed = false;
+      HeroPassTier.prototype.premiumClaimed = false;
+      HeroPassTier.create = function create(properties) {
+        return new HeroPassTier(properties);
+      };
+      HeroPassTier.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).uint32(message.level);
+        if (message.freeRewards != null && message.freeRewards.length)
+          for (let i = 0; i < message.freeRewards.length; ++i)
+            $root.mxzg.game.CommercePackReward.encode(message.freeRewards[i], writer.uint32(
+              /* id 2, wireType 2 =*/
+              18
+            ).fork(), q + 1).ldelim();
+        if (message.premiumRewards != null && message.premiumRewards.length)
+          for (let i = 0; i < message.premiumRewards.length; ++i)
+            $root.mxzg.game.CommercePackReward.encode(message.premiumRewards[i], writer.uint32(
+              /* id 3, wireType 2 =*/
+              26
+            ).fork(), q + 1).ldelim();
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).bool(message.freeClaimed);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).bool(message.premiumClaimed);
+        return writer;
+      };
+      HeroPassTier.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.HeroPassTier();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.level = reader.uint32();
+              break;
+            }
+            case 2: {
+              if (!(message.freeRewards && message.freeRewards.length))
+                message.freeRewards = [];
+              message.freeRewards.push($root.mxzg.game.CommercePackReward.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 3: {
+              if (!(message.premiumRewards && message.premiumRewards.length))
+                message.premiumRewards = [];
+              message.premiumRewards.push($root.mxzg.game.CommercePackReward.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 4: {
+              message.freeClaimed = reader.bool();
+              break;
+            }
+            case 5: {
+              message.premiumClaimed = reader.bool();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "level"))
+          throw $util.ProtocolError("missing required 'level'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "freeClaimed"))
+          throw $util.ProtocolError("missing required 'freeClaimed'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "premiumClaimed"))
+          throw $util.ProtocolError("missing required 'premiumClaimed'", { instance: message });
+        return message;
+      };
+      HeroPassTier.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.level))
+          return "level: integer expected";
+        if (message.freeRewards != null && Object.hasOwnProperty.call(message, "freeRewards")) {
+          if (!Array.isArray(message.freeRewards))
+            return "freeRewards: array expected";
+          for (let i = 0; i < message.freeRewards.length; ++i) {
+            let error = $root.mxzg.game.CommercePackReward.verify(message.freeRewards[i], long + 1);
+            if (error)
+              return "freeRewards." + error;
+          }
+        }
+        if (message.premiumRewards != null && Object.hasOwnProperty.call(message, "premiumRewards")) {
+          if (!Array.isArray(message.premiumRewards))
+            return "premiumRewards: array expected";
+          for (let i = 0; i < message.premiumRewards.length; ++i) {
+            let error = $root.mxzg.game.CommercePackReward.verify(message.premiumRewards[i], long + 1);
+            if (error)
+              return "premiumRewards." + error;
+          }
+        }
+        if (typeof message.freeClaimed !== "boolean")
+          return "freeClaimed: boolean expected";
+        if (typeof message.premiumClaimed !== "boolean")
+          return "premiumClaimed: boolean expected";
+        return null;
+      };
+      HeroPassTier.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.HeroPassTier)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.HeroPassTier: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.HeroPassTier();
+        if (object.level != null)
+          message.level = object.level >>> 0;
+        if (object.freeRewards) {
+          if (!Array.isArray(object.freeRewards))
+            throw TypeError(".mxzg.game.HeroPassTier.freeRewards: array expected");
+          message.freeRewards = [];
+          for (let i = 0; i < object.freeRewards.length; ++i) {
+            if (!$util.isObject(object.freeRewards[i]))
+              throw TypeError(".mxzg.game.HeroPassTier.freeRewards: object expected");
+            message.freeRewards[i] = $root.mxzg.game.CommercePackReward.fromObject(object.freeRewards[i], long + 1);
+          }
+        }
+        if (object.premiumRewards) {
+          if (!Array.isArray(object.premiumRewards))
+            throw TypeError(".mxzg.game.HeroPassTier.premiumRewards: array expected");
+          message.premiumRewards = [];
+          for (let i = 0; i < object.premiumRewards.length; ++i) {
+            if (!$util.isObject(object.premiumRewards[i]))
+              throw TypeError(".mxzg.game.HeroPassTier.premiumRewards: object expected");
+            message.premiumRewards[i] = $root.mxzg.game.CommercePackReward.fromObject(object.premiumRewards[i], long + 1);
+          }
+        }
+        if (object.freeClaimed != null)
+          message.freeClaimed = Boolean(object.freeClaimed);
+        if (object.premiumClaimed != null)
+          message.premiumClaimed = Boolean(object.premiumClaimed);
+        return message;
+      };
+      HeroPassTier.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults) {
+          object.freeRewards = [];
+          object.premiumRewards = [];
+        }
+        if (options.defaults) {
+          object.level = 0;
+          object.freeClaimed = false;
+          object.premiumClaimed = false;
+        }
+        if (message.level != null && Object.hasOwnProperty.call(message, "level"))
+          object.level = message.level;
+        if (message.freeRewards && message.freeRewards.length) {
+          object.freeRewards = [];
+          for (let j = 0; j < message.freeRewards.length; ++j)
+            object.freeRewards[j] = $root.mxzg.game.CommercePackReward.toObject(message.freeRewards[j], options, q + 1);
+        }
+        if (message.premiumRewards && message.premiumRewards.length) {
+          object.premiumRewards = [];
+          for (let j = 0; j < message.premiumRewards.length; ++j)
+            object.premiumRewards[j] = $root.mxzg.game.CommercePackReward.toObject(message.premiumRewards[j], options, q + 1);
+        }
+        if (message.freeClaimed != null && Object.hasOwnProperty.call(message, "freeClaimed"))
+          object.freeClaimed = message.freeClaimed;
+        if (message.premiumClaimed != null && Object.hasOwnProperty.call(message, "premiumClaimed"))
+          object.premiumClaimed = message.premiumClaimed;
+        return object;
+      };
+      HeroPassTier.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      HeroPassTier.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.HeroPassTier";
+      };
+      return HeroPassTier;
+    })();
+    game.HeroPassTask = (function() {
+      function HeroPassTask(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      HeroPassTask.prototype.taskId = 0;
+      HeroPassTask.prototype.periodKey = "";
+      HeroPassTask.prototype.kind = "";
+      HeroPassTask.prototype.target = 0;
+      HeroPassTask.prototype.goal = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      HeroPassTask.prototype.progress = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      HeroPassTask.prototype.xp = 0;
+      HeroPassTask.prototype.claimed = false;
+      HeroPassTask.create = function create(properties) {
+        return new HeroPassTask(properties);
+      };
+      HeroPassTask.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).uint32(message.taskId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.periodKey);
+        writer.uint32(
+          /* id 3, wireType 2 =*/
+          26
+        ).string(message.kind);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).uint32(message.target);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).int64(message.goal);
+        writer.uint32(
+          /* id 6, wireType 0 =*/
+          48
+        ).int64(message.progress);
+        writer.uint32(
+          /* id 7, wireType 0 =*/
+          56
+        ).uint32(message.xp);
+        writer.uint32(
+          /* id 8, wireType 0 =*/
+          64
+        ).bool(message.claimed);
+        return writer;
+      };
+      HeroPassTask.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.HeroPassTask();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.taskId = reader.uint32();
+              break;
+            }
+            case 2: {
+              message.periodKey = reader.string();
+              break;
+            }
+            case 3: {
+              message.kind = reader.string();
+              break;
+            }
+            case 4: {
+              message.target = reader.uint32();
+              break;
+            }
+            case 5: {
+              message.goal = reader.int64();
+              break;
+            }
+            case 6: {
+              message.progress = reader.int64();
+              break;
+            }
+            case 7: {
+              message.xp = reader.uint32();
+              break;
+            }
+            case 8: {
+              message.claimed = reader.bool();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "taskId"))
+          throw $util.ProtocolError("missing required 'taskId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "periodKey"))
+          throw $util.ProtocolError("missing required 'periodKey'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "kind"))
+          throw $util.ProtocolError("missing required 'kind'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "target"))
+          throw $util.ProtocolError("missing required 'target'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "goal"))
+          throw $util.ProtocolError("missing required 'goal'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "progress"))
+          throw $util.ProtocolError("missing required 'progress'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "xp"))
+          throw $util.ProtocolError("missing required 'xp'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "claimed"))
+          throw $util.ProtocolError("missing required 'claimed'", { instance: message });
+        return message;
+      };
+      HeroPassTask.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.taskId))
+          return "taskId: integer expected";
+        if (!$util.isString(message.periodKey))
+          return "periodKey: string expected";
+        if (!$util.isString(message.kind))
+          return "kind: string expected";
+        if (!$util.isInteger(message.target))
+          return "target: integer expected";
+        if (!$util.isInteger(message.goal) && !(message.goal && $util.isInteger(message.goal.low) && $util.isInteger(message.goal.high)))
+          return "goal: integer|Long expected";
+        if (!$util.isInteger(message.progress) && !(message.progress && $util.isInteger(message.progress.low) && $util.isInteger(message.progress.high)))
+          return "progress: integer|Long expected";
+        if (!$util.isInteger(message.xp))
+          return "xp: integer expected";
+        if (typeof message.claimed !== "boolean")
+          return "claimed: boolean expected";
+        return null;
+      };
+      HeroPassTask.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.HeroPassTask)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.HeroPassTask: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.HeroPassTask();
+        if (object.taskId != null)
+          message.taskId = object.taskId >>> 0;
+        if (object.periodKey != null)
+          message.periodKey = String(object.periodKey);
+        if (object.kind != null)
+          message.kind = String(object.kind);
+        if (object.target != null)
+          message.target = object.target >>> 0;
+        if (object.goal != null) {
+          if ($util.Long)
+            message.goal = $util.Long.fromValue(object.goal, false);
+          else if (typeof object.goal === "string")
+            message.goal = parseInt(object.goal, 10);
+          else if (typeof object.goal === "number")
+            message.goal = object.goal;
+          else if (typeof object.goal === "object")
+            message.goal = new $util.LongBits(object.goal.low >>> 0, object.goal.high >>> 0).toNumber();
+        }
+        if (object.progress != null) {
+          if ($util.Long)
+            message.progress = $util.Long.fromValue(object.progress, false);
+          else if (typeof object.progress === "string")
+            message.progress = parseInt(object.progress, 10);
+          else if (typeof object.progress === "number")
+            message.progress = object.progress;
+          else if (typeof object.progress === "object")
+            message.progress = new $util.LongBits(object.progress.low >>> 0, object.progress.high >>> 0).toNumber();
+        }
+        if (object.xp != null)
+          message.xp = object.xp >>> 0;
+        if (object.claimed != null)
+          message.claimed = Boolean(object.claimed);
+        return message;
+      };
+      HeroPassTask.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.taskId = 0;
+          object.periodKey = "";
+          object.kind = "";
+          object.target = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.goal = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.goal = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.progress = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.progress = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.xp = 0;
+          object.claimed = false;
+        }
+        if (message.taskId != null && Object.hasOwnProperty.call(message, "taskId"))
+          object.taskId = message.taskId;
+        if (message.periodKey != null && Object.hasOwnProperty.call(message, "periodKey"))
+          object.periodKey = message.periodKey;
+        if (message.kind != null && Object.hasOwnProperty.call(message, "kind"))
+          object.kind = message.kind;
+        if (message.target != null && Object.hasOwnProperty.call(message, "target"))
+          object.target = message.target;
+        if (message.goal != null && Object.hasOwnProperty.call(message, "goal"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.goal = typeof message.goal === "number" ? BigInt(message.goal) : $util.Long.fromBits(message.goal.low >>> 0, message.goal.high >>> 0, false).toBigInt();
+          else if (typeof message.goal === "number")
+            object.goal = options.longs === String ? String(message.goal) : message.goal;
+          else
+            object.goal = options.longs === String ? $util.Long.prototype.toString.call(message.goal) : options.longs === Number ? new $util.LongBits(message.goal.low >>> 0, message.goal.high >>> 0).toNumber() : message.goal;
+        if (message.progress != null && Object.hasOwnProperty.call(message, "progress"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.progress = typeof message.progress === "number" ? BigInt(message.progress) : $util.Long.fromBits(message.progress.low >>> 0, message.progress.high >>> 0, false).toBigInt();
+          else if (typeof message.progress === "number")
+            object.progress = options.longs === String ? String(message.progress) : message.progress;
+          else
+            object.progress = options.longs === String ? $util.Long.prototype.toString.call(message.progress) : options.longs === Number ? new $util.LongBits(message.progress.low >>> 0, message.progress.high >>> 0).toNumber() : message.progress;
+        if (message.xp != null && Object.hasOwnProperty.call(message, "xp"))
+          object.xp = message.xp;
+        if (message.claimed != null && Object.hasOwnProperty.call(message, "claimed"))
+          object.claimed = message.claimed;
+        return object;
+      };
+      HeroPassTask.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      HeroPassTask.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.HeroPassTask";
+      };
+      return HeroPassTask;
+    })();
+    game.HeroPassClaimRewardRequest = (function() {
+      function HeroPassClaimRewardRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      HeroPassClaimRewardRequest.prototype.seasonId = 0;
+      HeroPassClaimRewardRequest.prototype.claimAll = false;
+      HeroPassClaimRewardRequest.prototype.level = 0;
+      HeroPassClaimRewardRequest.prototype.track = "";
+      HeroPassClaimRewardRequest.prototype.requestId = "";
+      HeroPassClaimRewardRequest.create = function create(properties) {
+        return new HeroPassClaimRewardRequest(properties);
+      };
+      HeroPassClaimRewardRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).uint32(message.seasonId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).bool(message.claimAll);
+        if (message.level != null && Object.hasOwnProperty.call(message, "level"))
+          writer.uint32(
+            /* id 3, wireType 0 =*/
+            24
+          ).uint32(message.level);
+        if (message.track != null && Object.hasOwnProperty.call(message, "track"))
+          writer.uint32(
+            /* id 4, wireType 2 =*/
+            34
+          ).string(message.track);
+        writer.uint32(
+          /* id 5, wireType 2 =*/
+          42
+        ).string(message.requestId);
+        return writer;
+      };
+      HeroPassClaimRewardRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.HeroPassClaimRewardRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.seasonId = reader.uint32();
+              break;
+            }
+            case 2: {
+              message.claimAll = reader.bool();
+              break;
+            }
+            case 3: {
+              message.level = reader.uint32();
+              break;
+            }
+            case 4: {
+              message.track = reader.string();
+              break;
+            }
+            case 5: {
+              message.requestId = reader.string();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "seasonId"))
+          throw $util.ProtocolError("missing required 'seasonId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "claimAll"))
+          throw $util.ProtocolError("missing required 'claimAll'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        return message;
+      };
+      HeroPassClaimRewardRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.seasonId))
+          return "seasonId: integer expected";
+        if (typeof message.claimAll !== "boolean")
+          return "claimAll: boolean expected";
+        if (message.level != null && Object.hasOwnProperty.call(message, "level")) {
+          if (!$util.isInteger(message.level))
+            return "level: integer expected";
+        }
+        if (message.track != null && Object.hasOwnProperty.call(message, "track")) {
+          if (!$util.isString(message.track))
+            return "track: string expected";
+        }
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        return null;
+      };
+      HeroPassClaimRewardRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.HeroPassClaimRewardRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.HeroPassClaimRewardRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.HeroPassClaimRewardRequest();
+        if (object.seasonId != null)
+          message.seasonId = object.seasonId >>> 0;
+        if (object.claimAll != null)
+          message.claimAll = Boolean(object.claimAll);
+        if (object.level != null)
+          message.level = object.level >>> 0;
+        if (object.track != null)
+          message.track = String(object.track);
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        return message;
+      };
+      HeroPassClaimRewardRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.seasonId = 0;
+          object.claimAll = false;
+          object.level = 0;
+          object.track = "";
+          object.requestId = "";
+        }
+        if (message.seasonId != null && Object.hasOwnProperty.call(message, "seasonId"))
+          object.seasonId = message.seasonId;
+        if (message.claimAll != null && Object.hasOwnProperty.call(message, "claimAll"))
+          object.claimAll = message.claimAll;
+        if (message.level != null && Object.hasOwnProperty.call(message, "level"))
+          object.level = message.level;
+        if (message.track != null && Object.hasOwnProperty.call(message, "track"))
+          object.track = message.track;
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        return object;
+      };
+      HeroPassClaimRewardRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      HeroPassClaimRewardRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.HeroPassClaimRewardRequest";
+      };
+      return HeroPassClaimRewardRequest;
+    })();
+    game.HeroPassClaimRewardReceipt = (function() {
+      function HeroPassClaimRewardReceipt(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      HeroPassClaimRewardReceipt.prototype.receiptId = "";
+      HeroPassClaimRewardReceipt.prototype.roleId = "";
+      HeroPassClaimRewardReceipt.prototype.notice = null;
+      HeroPassClaimRewardReceipt.prototype.status = null;
+      HeroPassClaimRewardReceipt.create = function create(properties) {
+        return new HeroPassClaimRewardReceipt(properties);
+      };
+      HeroPassClaimRewardReceipt.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.receiptId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.roleId);
+        $root.mxzg.game.RewardNotice.encode(message.notice, writer.uint32(
+          /* id 3, wireType 2 =*/
+          26
+        ).fork(), q + 1).ldelim();
+        $root.mxzg.game.HeroPassStatus.encode(message.status, writer.uint32(
+          /* id 4, wireType 2 =*/
+          34
+        ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      HeroPassClaimRewardReceipt.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.HeroPassClaimRewardReceipt();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.receiptId = reader.string();
+              break;
+            }
+            case 2: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 3: {
+              message.notice = $root.mxzg.game.RewardNotice.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 4: {
+              message.status = $root.mxzg.game.HeroPassStatus.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "receiptId"))
+          throw $util.ProtocolError("missing required 'receiptId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "notice"))
+          throw $util.ProtocolError("missing required 'notice'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "status"))
+          throw $util.ProtocolError("missing required 'status'", { instance: message });
+        return message;
+      };
+      HeroPassClaimRewardReceipt.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.receiptId))
+          return "receiptId: string expected";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        {
+          let error = $root.mxzg.game.RewardNotice.verify(message.notice, long + 1);
+          if (error)
+            return "notice." + error;
+        }
+        {
+          let error = $root.mxzg.game.HeroPassStatus.verify(message.status, long + 1);
+          if (error)
+            return "status." + error;
+        }
+        return null;
+      };
+      HeroPassClaimRewardReceipt.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.HeroPassClaimRewardReceipt)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.HeroPassClaimRewardReceipt: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.HeroPassClaimRewardReceipt();
+        if (object.receiptId != null)
+          message.receiptId = String(object.receiptId);
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.notice != null) {
+          if (!$util.isObject(object.notice))
+            throw TypeError(".mxzg.game.HeroPassClaimRewardReceipt.notice: object expected");
+          message.notice = $root.mxzg.game.RewardNotice.fromObject(object.notice, long + 1);
+        }
+        if (object.status != null) {
+          if (!$util.isObject(object.status))
+            throw TypeError(".mxzg.game.HeroPassClaimRewardReceipt.status: object expected");
+          message.status = $root.mxzg.game.HeroPassStatus.fromObject(object.status, long + 1);
+        }
+        return message;
+      };
+      HeroPassClaimRewardReceipt.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.receiptId = "";
+          object.roleId = "";
+          object.notice = null;
+          object.status = null;
+        }
+        if (message.receiptId != null && Object.hasOwnProperty.call(message, "receiptId"))
+          object.receiptId = message.receiptId;
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.notice != null && Object.hasOwnProperty.call(message, "notice"))
+          object.notice = $root.mxzg.game.RewardNotice.toObject(message.notice, options, q + 1);
+        if (message.status != null && Object.hasOwnProperty.call(message, "status"))
+          object.status = $root.mxzg.game.HeroPassStatus.toObject(message.status, options, q + 1);
+        return object;
+      };
+      HeroPassClaimRewardReceipt.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      HeroPassClaimRewardReceipt.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.HeroPassClaimRewardReceipt";
+      };
+      return HeroPassClaimRewardReceipt;
+    })();
+    game.HeroPassClaimTaskRequest = (function() {
+      function HeroPassClaimTaskRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      HeroPassClaimTaskRequest.prototype.seasonId = 0;
+      HeroPassClaimTaskRequest.prototype.taskId = 0;
+      HeroPassClaimTaskRequest.prototype.periodKey = "";
+      HeroPassClaimTaskRequest.prototype.requestId = "";
+      HeroPassClaimTaskRequest.create = function create(properties) {
+        return new HeroPassClaimTaskRequest(properties);
+      };
+      HeroPassClaimTaskRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).uint32(message.seasonId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.taskId);
+        writer.uint32(
+          /* id 3, wireType 2 =*/
+          26
+        ).string(message.periodKey);
+        writer.uint32(
+          /* id 4, wireType 2 =*/
+          34
+        ).string(message.requestId);
+        return writer;
+      };
+      HeroPassClaimTaskRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.HeroPassClaimTaskRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.seasonId = reader.uint32();
+              break;
+            }
+            case 2: {
+              message.taskId = reader.uint32();
+              break;
+            }
+            case 3: {
+              message.periodKey = reader.string();
+              break;
+            }
+            case 4: {
+              message.requestId = reader.string();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "seasonId"))
+          throw $util.ProtocolError("missing required 'seasonId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "taskId"))
+          throw $util.ProtocolError("missing required 'taskId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "periodKey"))
+          throw $util.ProtocolError("missing required 'periodKey'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        return message;
+      };
+      HeroPassClaimTaskRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.seasonId))
+          return "seasonId: integer expected";
+        if (!$util.isInteger(message.taskId))
+          return "taskId: integer expected";
+        if (!$util.isString(message.periodKey))
+          return "periodKey: string expected";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        return null;
+      };
+      HeroPassClaimTaskRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.HeroPassClaimTaskRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.HeroPassClaimTaskRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.HeroPassClaimTaskRequest();
+        if (object.seasonId != null)
+          message.seasonId = object.seasonId >>> 0;
+        if (object.taskId != null)
+          message.taskId = object.taskId >>> 0;
+        if (object.periodKey != null)
+          message.periodKey = String(object.periodKey);
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        return message;
+      };
+      HeroPassClaimTaskRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.seasonId = 0;
+          object.taskId = 0;
+          object.periodKey = "";
+          object.requestId = "";
+        }
+        if (message.seasonId != null && Object.hasOwnProperty.call(message, "seasonId"))
+          object.seasonId = message.seasonId;
+        if (message.taskId != null && Object.hasOwnProperty.call(message, "taskId"))
+          object.taskId = message.taskId;
+        if (message.periodKey != null && Object.hasOwnProperty.call(message, "periodKey"))
+          object.periodKey = message.periodKey;
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        return object;
+      };
+      HeroPassClaimTaskRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      HeroPassClaimTaskRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.HeroPassClaimTaskRequest";
+      };
+      return HeroPassClaimTaskRequest;
+    })();
+    game.HeroPassClaimTaskReceipt = (function() {
+      function HeroPassClaimTaskReceipt(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      HeroPassClaimTaskReceipt.prototype.receiptId = "";
+      HeroPassClaimTaskReceipt.prototype.roleId = "";
+      HeroPassClaimTaskReceipt.prototype.grantedXp = 0;
+      HeroPassClaimTaskReceipt.prototype.status = null;
+      HeroPassClaimTaskReceipt.create = function create(properties) {
+        return new HeroPassClaimTaskReceipt(properties);
+      };
+      HeroPassClaimTaskReceipt.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.receiptId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.grantedXp);
+        $root.mxzg.game.HeroPassStatus.encode(message.status, writer.uint32(
+          /* id 4, wireType 2 =*/
+          34
+        ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      HeroPassClaimTaskReceipt.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.HeroPassClaimTaskReceipt();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.receiptId = reader.string();
+              break;
+            }
+            case 2: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 3: {
+              message.grantedXp = reader.uint32();
+              break;
+            }
+            case 4: {
+              message.status = $root.mxzg.game.HeroPassStatus.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "receiptId"))
+          throw $util.ProtocolError("missing required 'receiptId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "grantedXp"))
+          throw $util.ProtocolError("missing required 'grantedXp'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "status"))
+          throw $util.ProtocolError("missing required 'status'", { instance: message });
+        return message;
+      };
+      HeroPassClaimTaskReceipt.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.receiptId))
+          return "receiptId: string expected";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isInteger(message.grantedXp))
+          return "grantedXp: integer expected";
+        {
+          let error = $root.mxzg.game.HeroPassStatus.verify(message.status, long + 1);
+          if (error)
+            return "status." + error;
+        }
+        return null;
+      };
+      HeroPassClaimTaskReceipt.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.HeroPassClaimTaskReceipt)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.HeroPassClaimTaskReceipt: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.HeroPassClaimTaskReceipt();
+        if (object.receiptId != null)
+          message.receiptId = String(object.receiptId);
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.grantedXp != null)
+          message.grantedXp = object.grantedXp >>> 0;
+        if (object.status != null) {
+          if (!$util.isObject(object.status))
+            throw TypeError(".mxzg.game.HeroPassClaimTaskReceipt.status: object expected");
+          message.status = $root.mxzg.game.HeroPassStatus.fromObject(object.status, long + 1);
+        }
+        return message;
+      };
+      HeroPassClaimTaskReceipt.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.receiptId = "";
+          object.roleId = "";
+          object.grantedXp = 0;
+          object.status = null;
+        }
+        if (message.receiptId != null && Object.hasOwnProperty.call(message, "receiptId"))
+          object.receiptId = message.receiptId;
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.grantedXp != null && Object.hasOwnProperty.call(message, "grantedXp"))
+          object.grantedXp = message.grantedXp;
+        if (message.status != null && Object.hasOwnProperty.call(message, "status"))
+          object.status = $root.mxzg.game.HeroPassStatus.toObject(message.status, options, q + 1);
+        return object;
+      };
+      HeroPassClaimTaskReceipt.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      HeroPassClaimTaskReceipt.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.HeroPassClaimTaskReceipt";
+      };
+      return HeroPassClaimTaskReceipt;
+    })();
+    game.HeroPassBuyLevelsRequest = (function() {
+      function HeroPassBuyLevelsRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      HeroPassBuyLevelsRequest.prototype.seasonId = 0;
+      HeroPassBuyLevelsRequest.prototype.levels = 0;
+      HeroPassBuyLevelsRequest.prototype.requestId = "";
+      HeroPassBuyLevelsRequest.create = function create(properties) {
+        return new HeroPassBuyLevelsRequest(properties);
+      };
+      HeroPassBuyLevelsRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).uint32(message.seasonId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.levels);
+        writer.uint32(
+          /* id 3, wireType 2 =*/
+          26
+        ).string(message.requestId);
+        return writer;
+      };
+      HeroPassBuyLevelsRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.HeroPassBuyLevelsRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.seasonId = reader.uint32();
+              break;
+            }
+            case 2: {
+              message.levels = reader.uint32();
+              break;
+            }
+            case 3: {
+              message.requestId = reader.string();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "seasonId"))
+          throw $util.ProtocolError("missing required 'seasonId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "levels"))
+          throw $util.ProtocolError("missing required 'levels'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        return message;
+      };
+      HeroPassBuyLevelsRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.seasonId))
+          return "seasonId: integer expected";
+        if (!$util.isInteger(message.levels))
+          return "levels: integer expected";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        return null;
+      };
+      HeroPassBuyLevelsRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.HeroPassBuyLevelsRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.HeroPassBuyLevelsRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.HeroPassBuyLevelsRequest();
+        if (object.seasonId != null)
+          message.seasonId = object.seasonId >>> 0;
+        if (object.levels != null)
+          message.levels = object.levels >>> 0;
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        return message;
+      };
+      HeroPassBuyLevelsRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.seasonId = 0;
+          object.levels = 0;
+          object.requestId = "";
+        }
+        if (message.seasonId != null && Object.hasOwnProperty.call(message, "seasonId"))
+          object.seasonId = message.seasonId;
+        if (message.levels != null && Object.hasOwnProperty.call(message, "levels"))
+          object.levels = message.levels;
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        return object;
+      };
+      HeroPassBuyLevelsRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      HeroPassBuyLevelsRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.HeroPassBuyLevelsRequest";
+      };
+      return HeroPassBuyLevelsRequest;
+    })();
+    game.HeroPassBuyLevelsReceipt = (function() {
+      function HeroPassBuyLevelsReceipt(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      HeroPassBuyLevelsReceipt.prototype.receiptId = "";
+      HeroPassBuyLevelsReceipt.prototype.roleId = "";
+      HeroPassBuyLevelsReceipt.prototype.diamondsSpent = 0;
+      HeroPassBuyLevelsReceipt.prototype.newLevel = 0;
+      HeroPassBuyLevelsReceipt.prototype.status = null;
+      HeroPassBuyLevelsReceipt.create = function create(properties) {
+        return new HeroPassBuyLevelsReceipt(properties);
+      };
+      HeroPassBuyLevelsReceipt.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.receiptId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.diamondsSpent);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).uint32(message.newLevel);
+        $root.mxzg.game.HeroPassStatus.encode(message.status, writer.uint32(
+          /* id 5, wireType 2 =*/
+          42
+        ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      HeroPassBuyLevelsReceipt.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.HeroPassBuyLevelsReceipt();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.receiptId = reader.string();
+              break;
+            }
+            case 2: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 3: {
+              message.diamondsSpent = reader.uint32();
+              break;
+            }
+            case 4: {
+              message.newLevel = reader.uint32();
+              break;
+            }
+            case 5: {
+              message.status = $root.mxzg.game.HeroPassStatus.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "receiptId"))
+          throw $util.ProtocolError("missing required 'receiptId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "diamondsSpent"))
+          throw $util.ProtocolError("missing required 'diamondsSpent'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "newLevel"))
+          throw $util.ProtocolError("missing required 'newLevel'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "status"))
+          throw $util.ProtocolError("missing required 'status'", { instance: message });
+        return message;
+      };
+      HeroPassBuyLevelsReceipt.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.receiptId))
+          return "receiptId: string expected";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isInteger(message.diamondsSpent))
+          return "diamondsSpent: integer expected";
+        if (!$util.isInteger(message.newLevel))
+          return "newLevel: integer expected";
+        {
+          let error = $root.mxzg.game.HeroPassStatus.verify(message.status, long + 1);
+          if (error)
+            return "status." + error;
+        }
+        return null;
+      };
+      HeroPassBuyLevelsReceipt.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.HeroPassBuyLevelsReceipt)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.HeroPassBuyLevelsReceipt: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.HeroPassBuyLevelsReceipt();
+        if (object.receiptId != null)
+          message.receiptId = String(object.receiptId);
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.diamondsSpent != null)
+          message.diamondsSpent = object.diamondsSpent >>> 0;
+        if (object.newLevel != null)
+          message.newLevel = object.newLevel >>> 0;
+        if (object.status != null) {
+          if (!$util.isObject(object.status))
+            throw TypeError(".mxzg.game.HeroPassBuyLevelsReceipt.status: object expected");
+          message.status = $root.mxzg.game.HeroPassStatus.fromObject(object.status, long + 1);
+        }
+        return message;
+      };
+      HeroPassBuyLevelsReceipt.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.receiptId = "";
+          object.roleId = "";
+          object.diamondsSpent = 0;
+          object.newLevel = 0;
+          object.status = null;
+        }
+        if (message.receiptId != null && Object.hasOwnProperty.call(message, "receiptId"))
+          object.receiptId = message.receiptId;
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.diamondsSpent != null && Object.hasOwnProperty.call(message, "diamondsSpent"))
+          object.diamondsSpent = message.diamondsSpent;
+        if (message.newLevel != null && Object.hasOwnProperty.call(message, "newLevel"))
+          object.newLevel = message.newLevel;
+        if (message.status != null && Object.hasOwnProperty.call(message, "status"))
+          object.status = $root.mxzg.game.HeroPassStatus.toObject(message.status, options, q + 1);
+        return object;
+      };
+      HeroPassBuyLevelsReceipt.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      HeroPassBuyLevelsReceipt.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.HeroPassBuyLevelsReceipt";
+      };
+      return HeroPassBuyLevelsReceipt;
+    })();
+    game.HeroPassChanged = (function() {
+      function HeroPassChanged(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      HeroPassChanged.prototype.roleId = "";
+      HeroPassChanged.prototype.status = null;
+      HeroPassChanged.create = function create(properties) {
+        return new HeroPassChanged(properties);
+      };
+      HeroPassChanged.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.roleId);
+        $root.mxzg.game.HeroPassStatus.encode(message.status, writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      HeroPassChanged.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.HeroPassChanged();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 2: {
+              message.status = $root.mxzg.game.HeroPassStatus.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "status"))
+          throw $util.ProtocolError("missing required 'status'", { instance: message });
+        return message;
+      };
+      HeroPassChanged.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        {
+          let error = $root.mxzg.game.HeroPassStatus.verify(message.status, long + 1);
+          if (error)
+            return "status." + error;
+        }
+        return null;
+      };
+      HeroPassChanged.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.HeroPassChanged)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.HeroPassChanged: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.HeroPassChanged();
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.status != null) {
+          if (!$util.isObject(object.status))
+            throw TypeError(".mxzg.game.HeroPassChanged.status: object expected");
+          message.status = $root.mxzg.game.HeroPassStatus.fromObject(object.status, long + 1);
+        }
+        return message;
+      };
+      HeroPassChanged.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.roleId = "";
+          object.status = null;
+        }
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.status != null && Object.hasOwnProperty.call(message, "status"))
+          object.status = $root.mxzg.game.HeroPassStatus.toObject(message.status, options, q + 1);
+        return object;
+      };
+      HeroPassChanged.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      HeroPassChanged.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.HeroPassChanged";
+      };
+      return HeroPassChanged;
     })();
     return game;
   })();

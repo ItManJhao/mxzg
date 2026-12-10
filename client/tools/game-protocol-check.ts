@@ -1961,6 +1961,67 @@ checkDreamlandFormationPowerWire();
 checkCommerceWire();
 checkFirstRechargeWire();
 checkMonthCardWire();
+/** 验证战令四种请求/回包、提交后推送和嵌套角色。可输出本轮 Java 互通输入。 */
+function checkHeroPassWire(): void {
+    const roleId = "20000000-2222-4222-8222-222222222222";
+    const requestId = "30000000-3333-4333-8333-333333333333";
+    const seasonId = 2;
+    const status = { roleId, active: true, unlocked: true, unlockLevel: 10, seasonId, turnIndex: 2,
+        startsAtMs: 1795708800000, endsAtMs: 1798300800000, premiumUnlocked: true,
+        premiumProductId: "hero_pass_premium", premiumPriceMinor: 19800, premiumCurrency: "CNY",
+        premiumBonusXp: 3000, premiumImmediateRewards: [{itemId: 900002, quantity: 3960}],
+        premiumPreviewRewards: [{itemId: 905302, quantity: 1}], level: 4, maxLevel: 40, xp: 4300,
+        xpPerLevel: 1000, diamondPerLevel: 600, dailyBonusXp: 100, hasClaimableReward: true, hasClaimableTask: true,
+        tiers: [{level: 1, freeRewards: [{itemId: 900602, quantity: 2}],
+            premiumRewards: [{itemId: 905301, quantity: 1}], freeClaimed: false, premiumClaimed: false}],
+        dailyTasks: [{taskId: 85, periodKey: "D-2026-11-27", kind: "LOGIN", target: 0, goal: 1, progress: 1,
+            xp: 100, claimed: false}], weeklyTasks: [], seasonTasks: [],
+        dailyEndsAtMs: 1795795200000, weeklyEndsAtMs: 1796313600000 };
+    const notice = {schemaVersion: 1, receiptId: requestId, roleId, assetRevision: 8, mode: "POPUP",
+        items: [{itemId: 900002, credited: 600}], heroes: []};
+    const commands = [
+        {name: Protocol.COMMERCE_HERO_PASS_STATUS, body: {}, reply: status},
+        {name: Protocol.COMMERCE_HERO_PASS_CLAIM_REWARD, body: {seasonId, claimAll: true, requestId},
+            reply: {receiptId: requestId, roleId, notice, status}},
+        {name: Protocol.COMMERCE_HERO_PASS_CLAIM_TASK, body: {seasonId, taskId: 85, periodKey: "D-2026-11-27", requestId},
+            reply: {receiptId: requestId, roleId, grantedXp: 100, status}},
+        {name: Protocol.COMMERCE_HERO_PASS_BUY_LEVELS, body: {seasonId, levels: 1, requestId},
+            reply: {receiptId: requestId, roleId, diamondsSpent: 600, newLevel: 4, status}},
+    ];
+    for (const command of commands) {
+        const frame = {version: 1, kind: "request", id: requestId, name: command.name, body: command.body} as const;
+        roundTrip(frame);
+        const reply = {...frame, kind: "response", ok: true, body: command.reply} as const;
+        roundTrip(reply);
+        MainSocketOptionsUtils.validateResponse(reply, roleId);
+        assert.throws(() => MainSocketOptionsUtils.validateResponse(reply, "other-role"));
+    }
+    const changed = {version: 1, kind: "event", name: Protocol.COMMERCE_HERO_PASS_CHANGED, body: {roleId, status}} as const;
+    roundTrip(changed);
+    assert.equal(MainSocketOptionsUtils.validatePush(changed, roleId), true);
+    assert.throws(() => MainSocketOptionsUtils.validatePush({
+        ...changed, body: {roleId, status: {...status, roleId: "other-role"}},
+    }, roleId));
+    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({
+        version: 1, kind: "request", id: requestId, name: changed.name, body: {},
+    }));
+    if (process.env.MXZG_HERO_PASS_TS_BUY) {
+        const buy = commands[3];
+        writeFileSync(process.env.MXZG_HERO_PASS_TS_BUY, Buffer.from(GameProtocolCodecUtils.encodeGameFrame({
+            version: 1, kind: "request", name: buy.name, id: requestId, body: buy.body,
+        })));
+    }
+    if (process.env.MXZG_HERO_PASS_JAVA_CHANGED) {
+        const decoded = GameProtocolCodecUtils.decodeGameFrame(readFileSync(process.env.MXZG_HERO_PASS_JAVA_CHANGED));
+        assert.equal(decoded.name, changed.name);
+        MainSocketOptionsUtils.validatePush(decoded, roleId);
+        assert.equal((decoded.body as {status: {seasonId: number; xp: number}}).status.seasonId, 2);
+        assert.equal((decoded.body as {status: {seasonId: number; xp: number}}).status.xp, 4300);
+        console.log("Hero Pass Java push decoded by TypeScript");
+    }
+}
+
+checkHeroPassWire();
 checkTriggerGiftWire();
 checkFundChoiceWire();
 main();

@@ -5,10 +5,13 @@
  */
 package com.funsgamex.mxzg.role;
 
+import com.funsgamex.mxzg.commerce.heropass.HeroPassFact;
+import com.funsgamex.mxzg.commerce.heropass.HeroPassRules.Kind;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Isolation;
@@ -68,6 +71,7 @@ public class RoleRepository {
     }
     /** 资产版本与事务提交同步，由所有钱包写入共同使用。 */
     private final com.funsgamex.mxzg.network.AssetSyncService sync;
+    private final ApplicationEventPublisher events;
 
     /** 写用例在事务内先锁角色行，使发奖、阵容与升级按相同角色顺序串行。 */
     public void lock(String roleId) { jdbc.queryForObject("SELECT id FROM game_role WHERE id=? FOR UPDATE", String.class, roleId); }
@@ -77,7 +81,10 @@ public class RoleRepository {
         if (amount <= 0) throw new IllegalArgumentException("Nonpositive gold debit");
         sync.requireTransaction();
         boolean changed=jdbc.update("UPDATE game_role SET gold=gold-? WHERE id=? AND gold>=?", amount, roleId, amount) == 1;
-        if(changed) sync.changed(roleId);
+        if (changed) {
+            sync.changed(roleId);
+            events.publishEvent(new HeroPassFact(roleId, Kind.GOLD_CONSUME, amount));
+        }
         return changed;
     }
 
@@ -91,6 +98,7 @@ public class RoleRepository {
                 amount, roleId, amount) == 1;
         if (changed) {
             sync.changed(roleId);
+            events.publishEvent(new HeroPassFact(roleId, Kind.GEM_CONSUME, amount));
         }
         return changed;
     }
@@ -108,7 +116,15 @@ public class RoleRepository {
     }
 
     /** 注入角色持久化与资产同步出口。 */
-    public RoleRepository(JdbcTemplate jdbc, com.funsgamex.mxzg.network.AssetSyncService sync, RoleRules rules, com.funsgamex.mxzg.hero.HeroCapacityService heroCapacity) { this.jdbc=jdbc; this.sync=sync; this.rules=rules; this.heroCapacity=heroCapacity; }
+    public RoleRepository(JdbcTemplate jdbc, com.funsgamex.mxzg.network.AssetSyncService sync, RoleRules rules,
+                          com.funsgamex.mxzg.hero.HeroCapacityService heroCapacity,
+                          ApplicationEventPublisher events) {
+        this.jdbc = jdbc;
+        this.sync = sync;
+        this.rules = rules;
+        this.heroCapacity = heroCapacity;
+        this.events = events;
+    }
     /** 在已持有角色锁的事务中更新语言，变更随统一快照交付。 */
     public void setLanguage(String roleId, int languageId) {
         sync.requireTransaction();
@@ -162,6 +178,25 @@ public class RoleRepository {
      * @throws IllegalStateException 缺外层事务、旧余额损坏或写入行数异常时拒绝，由外层整体回滚
      */
     public CurrencyCredit creditCurrency(String role, long gold, long diamonds) {
+        return creditCurrency(role, gold, diamonds, true);
+    }
+
+    /** 历史商业订单仍真实入账，但可以禁止将到账算作当前活动的钻石获取。 */
+    public CurrencyCredit creditCurrency(String role, long gold, long diamonds, boolean countDiamondGain) {
+        var credit = creditWallet(role, gold, diamonds);
+        if (countDiamondGain && diamonds > 0) {
+            events.publishEvent(new HeroPassFact(role, Kind.GEM_GAIN, diamonds));
+        }
+        return credit;
+    }
+
+    /** 开发准备的钱包入账沿用角色锁和余额约束。 */
+    public CurrencyCredit creditCurrencyForDevelopment(String role, long gold, long diamonds) {
+        return creditWallet(role, gold, diamonds);
+    }
+
+    /** 共用角色锁下的真实钱包入账及资产版本更新。 */
+    private CurrencyCredit creditWallet(String role, long gold, long diamonds) {
         if (gold < 0 || diamonds < 0 || (gold == 0 && diamonds == 0)) {
             throw new IllegalArgumentException("无效奖励");
         }
@@ -326,5 +361,13 @@ public class RoleRepository {
         }
         jdbc.update("UPDATE game_role SET last_active_at_seconds=? WHERE id=? AND last_active_at_seconds<?",
                 nowSeconds, roleId, nowSeconds);
+    }
+
+    /** 将跨自然日后的第一次在线活动与外层事务绑定，成功时持有角色行锁。 */
+    public boolean recordFirstActivityOnDay(String roleId, long nowSeconds, long dayStartSeconds) {
+        sync.requireTransaction();
+        return jdbc.update("""
+                UPDATE game_role SET last_active_at_seconds=? WHERE id=? AND last_active_at_seconds<?
+                """, nowSeconds, roleId, dayStartSeconds) == 1;
     }
 }

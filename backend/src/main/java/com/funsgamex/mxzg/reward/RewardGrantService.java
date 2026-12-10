@@ -83,8 +83,10 @@ public class RewardGrantService {
      * 同一次业务开始时冻结的服务器秒和最高通关关卡酒馆上限，不从客户端接受。
      * @param nowSeconds 本次业务统一使用的服务器Unix秒
      * @param tavernLimit 按最高已通关关卡冻结的酒馆900401上限，不是下一关上限
+     * @param countDiamondGain 是否将到账钻石计入当前活动；历史订单补发可关闭
      */
-    public record Context(long nowSeconds, long tavernLimit) {
+    public record Context(long nowSeconds, long tavernLimit, boolean countDiamondGain) {
+        public Context(long nowSeconds, long tavernLimit) { this(nowSeconds, tavernLimit, true); }
         /** 时间不能为负，冒险点上限须为可安全传输整数；时间只对期限分路生效。 */
         public Context {
             if (nowSeconds < 0 || tavernLimit < 0 || tavernLimit > TavernPointRules.MAX_SAFE_INTEGER) {
@@ -225,7 +227,7 @@ public class RewardGrantService {
             var reason = RewardGrantResult.Reduction.NONE;
             switch (type) {
                 case 1 -> roles.creditCurrency(roleId, requested, 0);
-                case 2 -> roles.creditCurrency(roleId, 0, requested);
+                case 2 -> roles.creditCurrency(roleId, 0, requested, context.countDiamondGain());
                 case 3 -> {
                     var gain = experience.credit(roleId, requested);
                     gains.add(gain);

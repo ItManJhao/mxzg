@@ -199,6 +199,44 @@ class CommerceProtocolCodecTest {
                 reply.toBuilder().setName("commerce.packs.status").build().toByteArray()));
     }
 
+    /** 联调使用真实二进制 TS 请求和 Java 状态推送，普通运行也核对协议方向。 */
+    @Test
+    void heroPassDirectionsAndBinaryExchange() throws Exception {
+        String status = "commerce.heroPass.status";
+        String changed = "commerce.heroPass.changed";
+        String role = "20000000-2222-4222-8222-222222222222";
+        assertEquals(PayloadCase.EMPTY, wire("request", status, Map.of()).getPayloadCase());
+        assertEquals(PayloadCase.HERO_PASS_CLAIM_REWARD_REQUEST, wire("request", "commerce.heroPass.claimReward",
+                Map.of("seasonId", 2, "claimAll", true, "requestId", REQUEST_ID)).getPayloadCase());
+        assertEquals(PayloadCase.HERO_PASS_CLAIM_TASK_REQUEST, wire("request", "commerce.heroPass.claimTask",
+                Map.of("seasonId", 2, "taskId", 85, "periodKey", "D-2026-11-27", "requestId", REQUEST_ID))
+                .getPayloadCase());
+        assertThrows(IllegalArgumentException.class, () -> wire("request", changed, Map.of()));
+        var body = Map.ofEntries(Map.entry("roleId", role), Map.entry("active", true), Map.entry("unlocked", true),
+                Map.entry("unlockLevel", 10), Map.entry("seasonId", 2), Map.entry("turnIndex", 2),
+                Map.entry("premiumUnlocked", true), Map.entry("premiumProductId", "hero_pass_premium"),
+                Map.entry("premiumPriceMinor", 19800), Map.entry("premiumCurrency", "CNY"),
+                Map.entry("premiumBonusXp", 3000), Map.entry("level", 4), Map.entry("maxLevel", 40),
+                Map.entry("xp", 4300), Map.entry("xpPerLevel", 1000), Map.entry("diamondPerLevel", 600),
+                Map.entry("dailyBonusXp", 100), Map.entry("hasClaimableReward", true),
+                Map.entry("hasClaimableTask", false));
+        var pushed = wire("event", changed, Map.of("roleId", role, "status", body));
+        assertEquals(PayloadCase.HERO_PASS_CHANGED, pushed.getPayloadCase());
+        assertEquals(4300, pushed.getHeroPassChanged().getStatus().getXp());
+        assertEquals(PayloadCase.HERO_PASS_STATUS, wire("response", status, body).getPayloadCase());
+        String request = System.getProperty("mxzg.hero-pass.ts.buy");
+        if (request != null) {
+            var decoded = GameProtocolCodec.decode(Files.readAllBytes(Path.of(request)));
+            assertEquals("commerce.heroPass.buyLevels", decoded.path("name").asString());
+            assertEquals(2, decoded.at("/body/seasonId").asInt());
+            assertEquals(1, decoded.at("/body/levels").asInt());
+        }
+        String fixture = System.getProperty("mxzg.hero-pass.java.changed");
+        if (fixture != null) {
+            Files.write(Path.of(fixture), pushed.toByteArray());
+        }
+    }
+
     private static GameProtocol.Frame wire(String kind, String name, Object body) throws Exception {
         return GameProtocol.Frame.parseFrom(GameProtocolCodec.encode(frame(kind, name, body)));
     }

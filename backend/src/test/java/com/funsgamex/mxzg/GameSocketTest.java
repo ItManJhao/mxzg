@@ -72,6 +72,43 @@ class GameSocketTest {
         return result;
     }
 
+    /** 通过真实认证长连接验证买级回执、订阅后的提交推送、重放与换号归属。 */
+    @Test
+    void heroPassPurchasesOnlyForTheAuthenticatedRole() throws Exception {
+        var person = player();
+        String role = person.role().id();
+        var day = clock.localDate();
+        long start = day.minusDays(7).atStartOfDay(clock.zone()).toEpochSecond();
+        Long original = jdbc.queryForObject("SELECT opened_at_seconds FROM game_server WHERE id='local-1'", Long.class);
+        jdbc.update("UPDATE game_server SET opened_at_seconds=? WHERE id='local-1'", start);
+        jdbc.update("UPDATE game_role SET role_level=10,diamonds=1000 WHERE id=?", role);
+        var request = Map.of("seasonId", 1, "levels", 1, "requestId", UUID.randomUUID().toString());
+        try (Peer peer = new Peer()) {
+            assertTrue(peer.authenticate(person.session().accessToken()).path("ok").asBoolean());
+            var state = peer.request("commerce.heroPass.status", Map.of());
+            assertTrue(state.path("ok").asBoolean(), state::toString);
+            assertEquals(role, state.at("/body/roleId").asString());
+            assertEquals(40, state.at("/body/tiers").size());
+            var response = peer.request("commerce.heroPass.buyLevels", request);
+            assertTrue(response.path("ok").asBoolean(), response::toString);
+            assertEquals(600, response.at("/body/diamondsSpent").asInt());
+            assertEquals(1000, response.at("/body/status/xp").asInt());
+            assertEquals(role, peer.event("commerce.heroPass.changed").at("/body/status/roleId").asString());
+            assertEquals(response.path("body"), peer.request("commerce.heroPass.buyLevels", request).path("body"));
+            assertEquals(400, roles.findById(role).orElseThrow().diamonds());
+            var other = player();
+            try (Peer separate = new Peer()) {
+                assertTrue(separate.authenticate(other.session().accessToken()).path("ok").asBoolean());
+                assertEquals(other.role().id(), separate.request("commerce.heroPass.status", Map.of())
+                        .at("/body/roleId").asString());
+                var rejected = separate.request("commerce.heroPass.buyLevels", request);
+                assertEquals("HERO_PASS_UNAVAILABLE", rejected.at("/error/code").asString());
+            }
+        } finally {
+            jdbc.update("UPDATE game_server SET opened_at_seconds=? WHERE id='local-1'", original);
+        }
+    }
+
     /** 实际 Protobuf 预演、单次合成、过期拒绝及一键结算均使用原版本和同一份资产。 */
     @Test
     void smithPreviewsAndSettlesEquipmentOnTheGameSocket() throws Exception {

@@ -4,6 +4,8 @@
  */
 package com.funsgamex.mxzg.arena;
 
+import com.funsgamex.mxzg.commerce.heropass.HeroPassFact;
+import com.funsgamex.mxzg.commerce.heropass.HeroPassRules.Kind;
 import com.funsgamex.mxzg.arena.ArenaRepository.Progress;
 import com.funsgamex.mxzg.auth.SessionService;
 import com.funsgamex.mxzg.hero.HeroBattleInputService;
@@ -276,6 +278,9 @@ public class ArenaService {
         season.recordRanks(role.serverId(), role.id(), defender == null ? null : defender.id());
         events.publishEvent(new QuestProgressEvent(role.id(), QuestMetric.ARENA_CHALLENGE));
         events.publishEvent(new QuestProgressEvent(role.id(), QuestMetric.ARENA_SCORE));
+        if (won) {
+            events.publishEvent(new HeroPassFact(role.id(), Kind.ARENA_CHALLENGE_WIN, 0, 1, now.getEpochSecond()));
+        }
         return result;
     }
 

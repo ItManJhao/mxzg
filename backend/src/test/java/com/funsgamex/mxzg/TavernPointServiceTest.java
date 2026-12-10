@@ -66,7 +66,7 @@ class TavernPointServiceTest {
         transaction = new TransactionTemplate(manager);
         notifications = new CopyOnWriteArrayList<>();
         var sync = new AssetSyncService(jdbc, event -> notifications.add((AssetSyncService.Changed) event));
-        roles = new RoleRepository(jdbc, sync, mock(RoleRules.class), mock(HeroCapacityService.class));
+        roles = new RoleRepository(jdbc, sync, mock(RoleRules.class), mock(HeroCapacityService.class), event -> {});
         var json = new ObjectMapper();
         inventory = new InventoryService(jdbc, sync, json, roles);
         var target = new TavernPointService(jdbc, roles, new TavernPointRules(json), sync);

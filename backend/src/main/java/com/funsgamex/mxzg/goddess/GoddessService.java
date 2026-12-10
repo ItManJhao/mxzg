@@ -4,6 +4,8 @@
  */
 package com.funsgamex.mxzg.goddess;
 
+import com.funsgamex.mxzg.commerce.heropass.HeroPassFact;
+import com.funsgamex.mxzg.commerce.heropass.HeroPassRules.Kind;
 import com.funsgamex.mxzg.goddess.GoddessRepository.Progress;
 import com.funsgamex.mxzg.goddess.GoddessRepository.Stored;
 import com.funsgamex.mxzg.goddess.GoddessRules.Definition;
@@ -14,6 +16,7 @@ import com.funsgamex.mxzg.role.RoleRepository;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -49,6 +52,8 @@ public class GoddessService {
     /** 钱包和背包变更提交后按统一协议刷新。 */
     private final AssetSyncService assets;
 
+    private final ApplicationEventPublisher events;
+
     /** 列表中的女神外观、技能及真实持有状态。 */
     public record Goddess(int type, int requiredVip, boolean unlocked, int skillId, int skin) {}
 
@@ -75,12 +80,13 @@ public class GoddessService {
 
     /** 装配当前角色事务、材料、同源规则和持久状态。 */
     GoddessService(GoddessRules rules, GoddessRepository repository, RoleRepository roles,
-                   InventoryService inventory, AssetSyncService assets) {
+                   InventoryService inventory, AssetSyncService assets, ApplicationEventPublisher events) {
         this.rules = rules;
         this.repository = repository;
         this.roles = roles;
         this.inventory = inventory;
         this.assets = assets;
+        this.events = events;
     }
 
     /** 单次读取当前角色 VIP、真实持有和原表训练报价，不需要先执行同步写入。 */
@@ -126,6 +132,9 @@ public class GoddessService {
         assets.changed(roleId);
         long assetRevision = roles.revision(roleId);
         repository.saveReceipt(roleId, requestId, new Stored(type, operation, expectedVersion, assetRevision));
+        if (action == Action.LEVEL) {
+            events.publishEvent(new HeroPassFact(roleId, Kind.GODDESS_LEVEL_UP, 1));
+        }
         return new Receipt(requestId, roleId, assetRevision, state(updated));
     }
 

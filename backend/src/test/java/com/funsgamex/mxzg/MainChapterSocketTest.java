@@ -5,6 +5,8 @@
 package com.funsgamex.mxzg;
 import com.funsgamex.mxzg.auth.*;
 import com.funsgamex.mxzg.campaign.IdleActivityMaintenanceService;
+import com.funsgamex.mxzg.commerce.heropass.HeroPassFact;
+import com.funsgamex.mxzg.commerce.heropass.HeroPassRules.Kind;
 import com.funsgamex.mxzg.friend.FriendService;
 import com.funsgamex.mxzg.hero.HeroBattleAttributeUtils;
 import com.funsgamex.mxzg.hero.HeroBattleChapterScenario.Unit;
@@ -28,6 +30,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.context.ApplicationEvent;
+import org.springframework.context.ApplicationListener;
+import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.context.PayloadApplicationEvent;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -72,6 +78,7 @@ class MainChapterSocketTest {
     @Autowired FriendService friends;
     /** 助战次日结算由测试选择时刻调用同一邮件事务。 */
     @Autowired TrialService trials;
+    @Autowired ConfigurableApplicationContext application;
     private final class Peer implements WebSocket.Listener, AutoCloseable {
         final HttpClient client = HttpClient.newHttpClient();
         final BlockingQueue<JsonNode> messages = new LinkedBlockingQueue<>();
@@ -843,6 +850,14 @@ class MainChapterSocketTest {
     @Test void playsCompleteNormalTrialOverWebSocket() throws Exception {
         long now = java.time.Instant.parse("2026-11-25T15:00:00Z").getEpochSecond();
         clock.setEpochSeconds(now);
+        var trialFacts = new ConcurrentLinkedQueue<HeroPassFact>();
+        ApplicationListener<ApplicationEvent> trialListener = event -> {
+            if (event instanceof PayloadApplicationEvent<?> payload && payload.getPayload() instanceof HeroPassFact fact
+                    && (fact.kind() == Kind.ADVEN_LEVEL || fact.kind() == Kind.ADVEN_GEM_BOX)) {
+                trialFacts.add(fact);
+            }
+        };
+        application.addApplicationListener(trialListener);
         try {
             var player = login.login("trial_" + UUID.randomUUID().toString().substring(0, 12), "local-1");
             var token = player.session().accessToken();
@@ -946,6 +961,12 @@ class MainChapterSocketTest {
                 assertEquals(1, state.path("completedDifficulty").asInt());
                 assertEquals(20, state.path("nodes").valueStream().filter(node ->
                         node.path("status").asString().equals("cleared")).count());
+                assertEquals(java.util.stream.LongStream.rangeClosed(1, 15).boxed().toList(), trialFacts.stream()
+                        .filter(fact -> fact.roleId().equals(role) && fact.kind() == Kind.ADVEN_LEVEL)
+                        .map(HeroPassFact::amount).toList());
+                assertEquals(5, trialFacts.stream()
+                        .filter(fact -> fact.roleId().equals(role) && fact.kind() == Kind.ADVEN_GEM_BOX)
+                        .mapToLong(HeroPassFact::amount).sum());
                 var shop = success(peer, "trial.shop", Map.of());
                 var buy = Map.of("requestId", UUID.randomUUID().toString(), "offerId", 1, "count", 1,
                         "refreshAt", shop.path("refreshAt").asLong());
@@ -971,8 +992,12 @@ class MainChapterSocketTest {
                 var resumed = success(peer, "trial.act", resume);
                 assertEquals(5, resumed.path("state").path("currentNode").asInt());
                 assertDreamlandCredit(resumed, 901201, 235);
+                assertEquals(6, trialFacts.stream()
+                        .filter(fact -> fact.roleId().equals(role) && fact.kind() == Kind.ADVEN_GEM_BOX)
+                        .mapToLong(HeroPassFact::amount).sum());
             }
         } finally {
+            application.removeApplicationListener(trialListener);
             clock.reset();
         }
     }

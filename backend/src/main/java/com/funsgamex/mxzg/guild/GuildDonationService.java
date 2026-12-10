@@ -4,6 +4,8 @@
  */
 package com.funsgamex.mxzg.guild;
 
+import com.funsgamex.mxzg.commerce.heropass.HeroPassFact;
+import com.funsgamex.mxzg.commerce.heropass.HeroPassRules.Kind;
 import com.funsgamex.mxzg.quest.QuestMetric;
 import com.funsgamex.mxzg.quest.QuestProgressEvent;
 import com.funsgamex.mxzg.reward.RewardFeedbackService;
@@ -155,6 +157,7 @@ public class GuildDonationService {
         feedback.publish(receiptId, roleId, roles.revision(roleId), RewardFeedbackService.Mode.POPUP, actual, input.requestId());
         if (!chest) {
             events.publishEvent(new QuestProgressEvent(roleId, QuestMetric.CLAN_DONATE));
+            events.publishEvent(new HeroPassFact(roleId, Kind.CLAN_DONATE, 1));
             events.publishEvent(new GuildChanged(Set.copyOf(guilds.memberIds(guild.id()))));
         }
         return state(roleId, guild, resetAt, input.requestId());

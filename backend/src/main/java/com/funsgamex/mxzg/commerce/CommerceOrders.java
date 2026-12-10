@@ -3,6 +3,7 @@ package com.funsgamex.mxzg.commerce;
 
 import static com.funsgamex.mxzg.commerce.CommerceCatalog.MAX_WIRE_INTEGER;
 import static com.funsgamex.mxzg.commerce.CommerceCatalog.FUND;
+import static com.funsgamex.mxzg.commerce.CommerceCatalog.HERO_PASS;
 import static com.funsgamex.mxzg.commerce.CommerceCatalog.LIMITED_PACK;
 import static com.funsgamex.mxzg.commerce.CommerceCatalog.PRIVILEGE_GIFT;
 import static com.funsgamex.mxzg.commerce.CommerceCatalog.TRIGGER_GIFT;
@@ -18,6 +19,7 @@ import com.funsgamex.mxzg.commerce.PaymentVerifier.PaymentProof;
 import com.funsgamex.mxzg.commerce.PaymentVerifier.VerifiedPayment;
 import com.funsgamex.mxzg.commerce.firstrecharge.FirstRechargeService;
 import com.funsgamex.mxzg.commerce.fund.FundService;
+import com.funsgamex.mxzg.commerce.heropass.HeroPassService;
 import com.funsgamex.mxzg.commerce.monthcard.MonthCardService;
 import com.funsgamex.mxzg.commerce.packs.CommercePacksService;
 import com.funsgamex.mxzg.commerce.triggergift.TriggerGiftService;
@@ -116,6 +118,7 @@ public class CommerceOrders {
     private final FundService funds;
     private final CommercePacksService packs;
     private final TriggerGiftService triggerGifts;
+    private final HeroPassService heroPass;
     private final RewardFeedbackService feedback;
     private final GameClock clock;
     private final TransactionTemplate transaction;
@@ -127,7 +130,7 @@ public class CommerceOrders {
                           AssetSyncService assetSync, PlatformTransactionManager manager,
                           ApplicationEventPublisher events, FirstRechargeService firstRecharge,
                           MonthCardService monthCards, PrivilegeShopService privilegeShop, FundService funds,
-                          CommercePacksService packs, TriggerGiftService triggerGifts,
+                          CommercePacksService packs, TriggerGiftService triggerGifts, HeroPassService heroPass,
                           RewardFeedbackService feedback, GameClock clock) {
         this.catalog = catalog;
         this.repository = repository;
@@ -140,6 +143,7 @@ public class CommerceOrders {
         this.funds = funds;
         this.packs = packs;
         this.triggerGifts = triggerGifts;
+        this.heroPass = heroPass;
         this.feedback = feedback;
         this.clock = clock;
         transaction = new TransactionTemplate(manager);
@@ -157,8 +161,9 @@ public class CommerceOrders {
             var consumedBonuses = repository.usedFirstBonuses(serverId, roleId);
             String scope = scope(sandboxEnabled);
             var products = catalog.products().stream()
-                    // 周期限购商品由礼包状态提供该期现行报价和余量。
-                    .filter(product -> !LIMITED_PACK.equals(product.category()) && !TRIGGER_GIFT.equals(product.category()))
+                    // 限购礼包和英雄战令分别在玩法状态提供报价。
+                    .filter(product -> !LIMITED_PACK.equals(product.category()) && !TRIGGER_GIFT.equals(product.category())
+                            && !HERO_PASS.equals(product.category()))
                     .filter(product -> product.minLevel() <= role.level() && product.channelSkus().containsKey(scope))
                     .map(product -> new ProductData(product.productId(), product.category(), product.currency(),
                             product.priceMinor(), product.baseDiamonds(), product.firstBonusDiamonds(),
@@ -218,6 +223,13 @@ public class CommerceOrders {
                 packs.reserveCash(serverId, roleId, order.productId(), order.orderId(), createdAt);
             } else if (TRIGGER_GIFT.equals(order.category())) {
                 triggerGifts.reserveCash(serverId, roleId, productId, offerId, order.orderId(), createdAt);
+            } else if (HERO_PASS.equals(order.category())) {
+                var offer = heroPass.quoteCash(serverId, roleId, role.level(), createdAt);
+                try {
+                    repository.reserveHeroPass(serverId, roleId, order, offer);
+                } catch (DuplicateKeyException failure) {
+                    throw rejected("COMMERCE_HERO_PASS_LIMIT", "该赛季已有待付款或已购买的进阶订单");
+                }
             }
             return order;
         });
@@ -311,9 +323,15 @@ public class CommerceOrders {
                         packs.validatePaymentTime(serverId, roleId, order.productId(), order.orderId(), paidAt);
                     } else if (TRIGGER_GIFT.equals(order.category())) {
                         triggerGifts.validatePaymentTime(serverId, roleId, order.productId(), order.orderId(), paidAt);
+                    } else if (HERO_PASS.equals(order.category())) {
+                        var offer = repository.requireHeroPassPurchase(serverId, roleId, order.orderId());
+                        if (paidAt < offer.startsAtMs() || paidAt >= offer.endsAtMs()) {
+                            throw rejected("COMMERCE_HERO_PASS_PAYMENT_OUTSIDE_WINDOW", "验真付款时间超出战令赛季");
+                        }
                     }
                 }
-                repository.recordPayment(order.orderId(), result, reference, paidAt, clock.millis());
+                long now = clock.millis();
+                repository.recordPayment(order.orderId(), result, reference, paidAt, now);
                 if (result != OrderStatus.PAID && PRIVILEGE_GIFT.equals(order.category())) {
                     privilegeShop.releaseCash(serverId, roleId, cashGiftId(order.productId()), order.orderId());
                 } else if (result != OrderStatus.PAID && FUND.equals(order.category())) {
@@ -322,6 +340,8 @@ public class CommerceOrders {
                     packs.releaseCash(serverId, roleId, order.productId(), order.orderId());
                 } else if (result != OrderStatus.PAID && TRIGGER_GIFT.equals(order.category())) {
                     triggerGifts.releaseCash(serverId, roleId, order.productId(), order.orderId());
+                } else if (result != OrderStatus.PAID && HERO_PASS.equals(order.category())) {
+                    repository.releaseHeroPass(order.orderId(), now);
                 }
                 return requireOrder(serverId, roleId, verified.orderId(), false).data();
             });
@@ -362,6 +382,9 @@ public class CommerceOrders {
                     notice = packs.fulfillCash(serverId, roleId, order.productId(), orderId, receiptId);
                 } else if (TRIGGER_GIFT.equals(order.category())) {
                     notice = triggerGifts.fulfillCash(serverId, roleId, order.productId(), orderId, receiptId);
+                } else if (HERO_PASS.equals(order.category())) {
+                    var offer = repository.requireHeroPassPurchase(serverId, roleId, orderId);
+                    notice = heroPass.fulfillCash(serverId, roleId, receiptId, offer, order.paidAt(), now);
                 }
                 if (order.rechargeCredit() > 0) {
                     repository.updateRecharge(serverId, roleId, totalRecharge);

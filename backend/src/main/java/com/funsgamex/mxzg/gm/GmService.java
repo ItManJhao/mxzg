@@ -149,7 +149,7 @@ public class GmService {
    if ((long) owned + quantity > capacity.current(role).capacity()) {
     throw rejected("GM_CAPACITY_FULL");
    }
-   heroGrants.grant(role, configId, quantity);
+   heroGrants.grantForDevelopment(role, configId, quantity);
   } else {
    if (!items.containsKey(configId)) {
     throw rejected("GM_UNKNOWN_ITEM");
@@ -179,7 +179,7 @@ public class GmService {
      timed.grantOne(role, configId, now);
     }
    } else if (walletCurrency) {
-    roles.creditCurrency(role, configId == GOLD_ITEM ? quantity : 0, configId == DIAMOND_ITEM ? quantity : 0);
+    roles.creditCurrencyForDevelopment(role, configId == GOLD_ITEM ? quantity : 0, configId == DIAMOND_ITEM ? quantity : 0);
    } else {
     inventory.credit(role, configId, quantity);
    }

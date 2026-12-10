@@ -4,6 +4,8 @@
  */
 package com.funsgamex.mxzg.tower;
 
+import com.funsgamex.mxzg.commerce.heropass.HeroPassFact;
+import com.funsgamex.mxzg.commerce.heropass.HeroPassRules.Kind;
 import com.funsgamex.mxzg.auth.SessionService;
 import com.funsgamex.mxzg.chat.ChatService;
 import com.funsgamex.mxzg.hero.HeroBattleInputService;
@@ -245,6 +247,7 @@ public class TowerService {
         tower.saveReceipt(targetId, maxDiamonds, result);
         if (action != Action.MILESTONE) {
             events.publishEvent(new QuestProgressEvent(role, QuestMetric.TOWER_CHALLENGE, 0, 1));
+            events.publishEvent(new HeroPassFact(role, Kind.TOWER_CHALLENGE, 1));
         } else if (outcome.announce()) {
             chat.publishSystem(profile.serverId(), "%s成功通关幻境之塔%d层，领取了强力五星英雄，真是让人羡慕！"
                     .formatted(profile.nickname(), outcome.floor()), 172);

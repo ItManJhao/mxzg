@@ -4,6 +4,8 @@
  */
 package com.funsgamex.mxzg.hero;
 
+import com.funsgamex.mxzg.commerce.heropass.HeroPassFact;
+import com.funsgamex.mxzg.commerce.heropass.HeroPassRules.Kind;
 import com.funsgamex.mxzg.auth.SessionService;
 import com.funsgamex.mxzg.inventory.InventoryService;
 import com.funsgamex.mxzg.lineup.MainFormationStateService;
@@ -183,6 +185,7 @@ public class HeroStarService {
                 mapper.writeValueAsString(refunded), receipt.assetRevision());
         int acquiredStar = recipe.toStar();
         events.publishEvent(new QuestProgressEvent(roleId, QuestMetric.GET_HERO, acquiredStar, acquiredStar == 5 ? 0 : 1));
+        events.publishEvent(new HeroPassFact(roleId, Kind.COMBINE_HERO, acquiredStar, 1));
         if (acquiredStar >= 6 && acquiredStar <= 13) {
             events.publishEvent(new GameplayTriggerFact(roleId, GameplayTriggerFact.Source.HERO_STAR_UP,
                     target.id() + ":" + acquiredStar, target.star(), acquiredStar));

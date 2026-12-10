@@ -3,6 +3,8 @@
  */
 package com.funsgamex.mxzg.blessingpool;
 
+import com.funsgamex.mxzg.commerce.heropass.HeroPassFact;
+import com.funsgamex.mxzg.commerce.heropass.HeroPassRules.Kind;
 import com.funsgamex.mxzg.auth.SessionService;
 import com.funsgamex.mxzg.blessingpool.BlessingPoolData.PoolReceipt;
 import com.funsgamex.mxzg.blessingpool.BlessingPoolData.PoolState;
@@ -135,6 +137,9 @@ public class BlessingPoolService {
                 Math.incrementExact(current.version()));
         repository.saveBoard(roleId, type, updated);
         events.publishEvent(new QuestProgressEvent(roleId, QuestMetric.WISH, type.id, count, now));
+        if (type == PoolType.NORMAL) {
+            events.publishEvent(new HeroPassFact(roleId, Kind.WISH, count));
+        }
         var notice = reward(roleId, requestId, now, result.rewards());
         return finishPool(roleId, type, command, updated, now, result.firstHitSlot(), count, notice);
     }

@@ -5,6 +5,8 @@
  */
 package com.funsgamex.mxzg.quest;
 
+import com.funsgamex.mxzg.commerce.heropass.HeroPassFact;
+import com.funsgamex.mxzg.commerce.heropass.HeroPassRules.Kind;
 import com.funsgamex.mxzg.hero.HeroRepository;
 import com.funsgamex.mxzg.quest.QuestRepository.MetricKey;
 import com.funsgamex.mxzg.reward.RewardFeedbackService;
@@ -161,6 +163,9 @@ public class QuestService {
         var payload = receipts.freeze(notice);
         repository.saveReceipt(roleId, operationId,
                 new QuestRepository.Receipt(kind.name(), id, period, plan.points(), payload.json(), payload.hash()));
+        if (kind == QuestKind.DAILY && plan.points() > 0) {
+            events.publishEvent(new HeroPassFact(roleId, Kind.DAY_ACTIVE, 0, plan.points(), now));
+        }
         registerChange(roleId, List.of());
         return new ClaimResult(snapshot(loadProgress(roleId, currentResetAt)), notice);
     }

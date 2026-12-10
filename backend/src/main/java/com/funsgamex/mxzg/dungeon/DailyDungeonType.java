@@ -5,23 +5,30 @@
 package com.funsgamex.mxzg.dungeon;
 
 public enum DailyDungeonType {
-    GOLD("gold"),
-    EXPERIENCE("experience"),
-    HERO("hero"),
-    FETTER("fetter"),
-    SPIRIT("spirit");
+    GOLD("gold", 1),
+    EXPERIENCE("experience", 2),
+    HERO("hero", 3),
+    FETTER("fetter", 4),
+    SPIRIT("spirit", 5);
 
     /** 当前类型的稳定持久键，用于配置路径和战报来源。 */
     private final String key;
+    private final int legacyId;
 
     /** 为已开通的类型登记稳定键。 */
-    DailyDungeonType(String key) {
+    DailyDungeonType(String key, int legacyId) {
         this.key = key;
+        this.legacyId = legacyId;
     }
 
     /** 返回数据库和配置文件共用的副本键。 */
     public String key() {
         return key;
+    }
+
+    /** 返回权威任务配置引用的原版副本类型。 */
+    public int legacyId() {
+        return legacyId;
     }
 
     /** 读取已提交回执的副本类型，未知键代表持久化数据损坏。 */

@@ -5,6 +5,8 @@
 package com.funsgamex.mxzg.smith;
 
 import com.funsgamex.mxzg.auth.SessionService;
+import com.funsgamex.mxzg.commerce.heropass.HeroPassFact;
+import com.funsgamex.mxzg.commerce.heropass.HeroPassRules.Kind;
 import com.funsgamex.mxzg.inventory.InventoryService;
 import com.funsgamex.mxzg.reward.RewardFeedbackService;
 import com.funsgamex.mxzg.reward.RewardGrantService;
@@ -18,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.random.RandomGenerator;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -77,11 +80,12 @@ public class SmithService {
     private final JdbcTemplate jdbc;
     /** 历史回执使用数据库 JSON，网络回包仍由统一 Protobuf 信封持有。 */
     private final ObjectMapper mapper;
+    private final ApplicationEventPublisher events;
 
     /** 注入角色、背包、策划和奖励领域，页面无需另查已同步的库存。 */
     public SmithService(SessionService sessions, RoleRepository roles, InventoryService inventory, SmithRules rules,
                         RewardGrantService grants, RewardFeedbackService feedback, GameClock clock,
-                        JdbcTemplate jdbc, ObjectMapper mapper) {
+                        JdbcTemplate jdbc, ObjectMapper mapper, ApplicationEventPublisher events) {
         this.sessions = sessions;
         this.roles = roles;
         this.inventory = inventory;
@@ -91,6 +95,7 @@ public class SmithService {
         this.clock = clock;
         this.jdbc = jdbc;
         this.mapper = mapper;
+        this.events = events;
     }
 
     /** 给当前栏位生成唯一资产版本下的成本和净产物；空报价不写库存，也不增加资产版本。 */
@@ -210,6 +215,7 @@ public class SmithService {
         if (written != 1) {
             throw new IllegalStateException("铁匠铺回执写入行数异常");
         }
+        events.publishEvent(new HeroPassFact(roleId, Kind.COMBINE_EQUIP, actualCount));
         publishReward(receipt);
         return receipt;
     }

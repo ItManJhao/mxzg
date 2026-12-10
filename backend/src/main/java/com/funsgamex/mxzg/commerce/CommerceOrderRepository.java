@@ -4,7 +4,9 @@ package com.funsgamex.mxzg.commerce;
 import com.funsgamex.mxzg.commerce.CommerceOrders.OrderData;
 import com.funsgamex.mxzg.commerce.CommerceOrders.OrderStatus;
 import com.funsgamex.mxzg.commerce.CommerceOrders.ReceiptData;
+import com.funsgamex.mxzg.commerce.heropass.HeroPassService.CashOffer;
 import com.funsgamex.mxzg.reward.RewardFeedbackService.Notice;
+import com.funsgamex.mxzg.reward.RewardGrantService.Reward;
 import com.funsgamex.mxzg.reward.RewardReceiptPayloads;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -22,6 +24,8 @@ class CommerceOrderRepository {
                        OrderData data) {}
 
     record History(long fulfilledCount, String firstBonusOrderId) {}
+
+    private record HeroPassEntitlement(int bonusXp, int dailyBonusXp, List<Reward> immediateRewards) {}
 
     record Position(long createdAt, String orderId) {
         static Position of(OrderData data) {
@@ -70,6 +74,41 @@ class CommerceOrderRepository {
                 order.catalogVersion(), order.channelScope(), order.channelSku(), order.currency(),
                 order.priceMinor(), order.baseDiamonds(), order.firstBonusDiamonds(), order.rechargeCredit(),
                 order.sandboxToken(), order.createdAt(), order.createdAt());
+    }
+
+    /** 一个角色每季只能占用一个待付款或已购槽位，冻结的历史报价独立留存。 */
+    void reserveHeroPass(String serverId, String roleId, OrderData order, CashOffer offer) {
+        var entitlement = payloads.freeze(new HeroPassEntitlement(offer.bonusXp(), offer.dailyBonusXp(),
+                offer.immediateRewards()));
+        jdbc.update("""
+            INSERT INTO game_commerce_hero_pass_purchase(order_id,server_id,role_id,product_id,season_id,
+                active_season_id,season_start_ms,season_end_ms,rules_version,entitlement_json,entitlement_hash)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?)
+            """, order.orderId(), serverId, roleId, order.productId(), offer.seasonId(), offer.seasonId(),
+                offer.startsAtMs(), offer.endsAtMs(), offer.rulesVersion(), entitlement.json(), entitlement.hash());
+    }
+
+    /** 调用方已锁定角色和订单。验真和补单读取原赛季与冻结奖品。 */
+    CashOffer requireHeroPassPurchase(String serverId, String roleId, String orderId) {
+        return jdbc.query("""
+            SELECT season_id,season_start_ms,season_end_ms,rules_version,entitlement_json,entitlement_hash
+            FROM game_commerce_hero_pass_purchase WHERE server_id=? AND role_id=? AND order_id=?
+            """, (row, index) -> {
+            var entitlement = payloads.read(row.getString("entitlement_json"), row.getString("entitlement_hash"),
+                    HeroPassEntitlement.class);
+            return new CashOffer(row.getLong("season_id"), row.getLong("season_start_ms"),
+                    row.getLong("season_end_ms"), row.getString("rules_version"), entitlement.bonusXp(),
+                    entitlement.dailyBonusXp(), entitlement.immediateRewards());
+        }, serverId, roleId, orderId).stream().findFirst()
+                .orElseThrow(() -> new IllegalStateException("英雄战令订单缺少冻结的赛季报价"));
+    }
+
+    /** 失败和取消只有在原赛季购买窗口内才释放新增订单的槽位。 */
+    void releaseHeroPass(String orderId, long now) {
+        jdbc.update("""
+            UPDATE game_commerce_hero_pass_purchase SET active_season_id=NULL
+            WHERE order_id=? AND season_start_ms<=? AND ?<season_end_ms AND active_season_id IS NOT NULL
+            """, orderId, now, now);
     }
 
     /** 仅提交从待支付到渠道结果的迁移，成功引用依靠唯一键拒绝跨单复用。 */

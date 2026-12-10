@@ -5,6 +5,8 @@
  */
 package com.funsgamex.mxzg.hero;
 
+import com.funsgamex.mxzg.commerce.heropass.HeroPassFact;
+import com.funsgamex.mxzg.commerce.heropass.HeroPassRules.Kind;
 import com.funsgamex.mxzg.lineup.MainFormationStateService;
 import com.funsgamex.mxzg.network.AssetSyncService;
 import com.funsgamex.mxzg.quest.QuestMetric;
@@ -118,7 +120,13 @@ public class HeroGrantService {
      */
     @Transactional(propagation = Propagation.MANDATORY)
     public List<Granted> grant(String roleId, int templateId, int quantity) {
-        return grantAtStar(roleId, templateId, initialStar(templateId), quantity);
+        return grantAtStar(roleId, templateId, initialStar(templateId), quantity, true);
+    }
+
+    /** 开发准备角色阵容沿用同一英雄创建事务，开发来源不累计英雄战令。 */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public List<Granted> grantForDevelopment(String roleId, int templateId, int quantity) {
+        return grantAtStar(roleId, templateId, initialStar(templateId), quantity, false);
     }
 
     /** 共享发奖持有角色锁时，为含固定星级卡的整笔计划检查全部英雄席位。 */
@@ -131,11 +139,11 @@ public class HeroGrantService {
     /** 共享发奖已检查整笔席位，再按可信卡片配置生成指定星级的实例。 */
     @Transactional(propagation = Propagation.MANDATORY)
     public List<Granted> grantFixedStar(String roleId, int templateId, int star, int quantity) {
-        return grantAtStar(roleId, templateId, star, quantity);
+        return grantAtStar(roleId, templateId, star, quantity, true);
     }
 
     /** 共用实例创建、图鉴和事实发布，任何错误随外层发奖事务回滚。 */
-    private List<Granted> grantAtStar(String roleId, int templateId, int star, int quantity) {
+    private List<Granted> grantAtStar(String roleId, int templateId, int star, int quantity, boolean gameplay) {
         sync.requireTransaction();
         requireSupportedAtStar(templateId, star);
         if (quantity < 1 || quantity > MAX_GRANT_QUANTITY) {
@@ -156,6 +164,9 @@ public class HeroGrantService {
         formations.refresh(roleId);
         sync.changed(roleId);
         events.publishEvent(new QuestProgressEvent(roleId, QuestMetric.GET_HERO, star, star == 5 ? 0 : quantity));
+        if (gameplay) {
+            events.publishEvent(new HeroPassFact(roleId, Kind.GET_HERO, star, quantity));
+        }
         if (star == 5) {
             for (var hero : created) {
                 events.publishEvent(new GameplayTriggerFact(roleId, GameplayTriggerFact.Source.HERO_ACQUIRED,

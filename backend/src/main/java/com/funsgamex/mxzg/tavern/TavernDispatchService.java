@@ -3,6 +3,8 @@
  */
 package com.funsgamex.mxzg.tavern;
 
+import com.funsgamex.mxzg.commerce.heropass.HeroPassFact;
+import com.funsgamex.mxzg.commerce.heropass.HeroPassRules.Kind;
 import com.funsgamex.mxzg.auth.SessionService;
 import com.funsgamex.mxzg.campaign.MainChapterRules;
 import com.funsgamex.mxzg.campaign.MainChapterService;
@@ -209,6 +211,7 @@ public class TavernDispatchService {
         }
         repository.assign(role, taskId, Math.addExact(now, rule.durationSeconds()), selected);
         events.publishEvent(new QuestProgressEvent(role, QuestMetric.ACCEPT_TAVERN_TASK, 0, 1, now));
+        events.publishEvent(new HeroPassFact(role, Kind.ACCEPT_TAVERN_TASK, rule.stars(), 1, now));
         return commit(token, role, command, board, rule.stars(), null);
     }
 
@@ -233,6 +236,7 @@ public class TavernDispatchService {
         var actual = grants.grant(role, rule.rewards(), new RewardGrantService.Context(now, pointLimit(token)),
                 ThreadLocalRandom.current());
         repository.remove(role, taskId);
+        events.publishEvent(new HeroPassFact(role, Kind.COMPLETE_TAVERN_TASK, 0, 1, now));
         return commit(token, role, command, board, rule.stars(), actual);
     }
 

@@ -4,6 +4,8 @@
  */
 package com.funsgamex.mxzg.guild;
 
+import com.funsgamex.mxzg.commerce.heropass.HeroPassFact;
+import com.funsgamex.mxzg.commerce.heropass.HeroPassRules.Kind;
 import com.funsgamex.mxzg.guild.GuildDungeonRepository.Attempt;
 import com.funsgamex.mxzg.guild.GuildDungeonRepository.BoughtAttempt;
 import com.funsgamex.mxzg.guild.GuildDungeonRepository.FormationReceipt;
@@ -379,6 +381,7 @@ public class GuildDungeonService {
                 .map(item -> new Reward(item.itemId(), item.credited())).toList();
         guilds.gainExperience(guild, Math.addExact(rules.participationExperience(), killed ? boss.killExperience() : 0));
         events.publishEvent(new QuestProgressEvent(roleId, QuestMetric.CHALLENGE_CLAN_DUNGEON, 0, 1, now));
+        events.publishEvent(new HeroPassFact(roleId, Kind.CHALLENGE_CLAN_DUNGEON, 1));
         if (killed) {
             events.publishEvent(new QuestProgressEvent(roleId, QuestMetric.BEAT_CLAN_DUNGEON, 0, 1, now));
         }

@@ -4,6 +4,8 @@
  */
 package com.funsgamex.mxzg.hero;
 
+import com.funsgamex.mxzg.commerce.heropass.HeroPassFact;
+import com.funsgamex.mxzg.commerce.heropass.HeroPassRules.Kind;
 import com.funsgamex.mxzg.auth.SessionService;
 import com.funsgamex.mxzg.inventory.InventoryService;
 import com.funsgamex.mxzg.network.AssetSyncService;
@@ -163,6 +165,7 @@ public class HeroLevelService {
                 + "config_version,asset_revision) VALUES (?,?,?,?,?,?,?)",
                 role, receipt.requestId(), heroId, from, to, receipt.configVersion(), receipt.assetRevision());
         events.publishEvent(new QuestProgressEvent(role, QuestMetric.HAD_HIGH_LEVEL_HERO));
+        events.publishEvent(new HeroPassFact(role, Kind.HERO_EXP_CONSUME, cost.experience()));
         return receipt;
     }
 

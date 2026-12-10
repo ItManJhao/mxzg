@@ -293,6 +293,14 @@ message Frame {
     BagRandomBoxUseReceipt bag_random_box_use_receipt = 283;
     TriggerGiftStatus trigger_gift_status = 284;
     TriggerGiftChanged trigger_gift_changed = 285;
+    HeroPassStatus hero_pass_status = 286;
+    HeroPassClaimRewardRequest hero_pass_claim_reward_request = 287;
+    HeroPassClaimRewardReceipt hero_pass_claim_reward_receipt = 288;
+    HeroPassClaimTaskRequest hero_pass_claim_task_request = 289;
+    HeroPassClaimTaskReceipt hero_pass_claim_task_receipt = 290;
+    HeroPassBuyLevelsRequest hero_pass_buy_levels_request = 291;
+    HeroPassBuyLevelsReceipt hero_pass_buy_levels_receipt = 292;
+    HeroPassChanged hero_pass_changed = 293;
   }
 }
 
@@ -3817,4 +3825,105 @@ message TriggerGiftChanged {
   required string role_id = 1;
   repeated string newly_triggered_offer_ids = 2;
   required TriggerGiftStatus status = 3;
+}
+
+
+// 053 英雄战令的角色状态。日期均为区服自然日对应的 Unix 毫秒。
+message HeroPassStatus {
+  required string role_id = 1;
+  required bool active = 2;
+  required bool unlocked = 3;
+  required uint32 unlock_level = 4;
+  required uint32 season_id = 5;
+  required uint32 turn_index = 6;
+  optional int64 starts_at_ms = 7;
+  optional int64 ends_at_ms = 8;
+  required bool premium_unlocked = 9;
+  required string premium_product_id = 10;
+  required int64 premium_price_minor = 11;
+  required string premium_currency = 12;
+  required uint32 premium_bonus_xp = 13;
+  repeated CommercePackReward premium_immediate_rewards = 14;
+  repeated CommercePackReward premium_preview_rewards = 15;
+  required uint32 level = 16;
+  required uint32 max_level = 17;
+  required uint32 xp = 18;
+  required uint32 xp_per_level = 19;
+  required uint32 diamond_per_level = 20;
+  required uint32 daily_bonus_xp = 21;
+  required bool has_claimable_reward = 22;
+  required bool has_claimable_task = 23;
+  repeated HeroPassTier tiers = 24;
+  repeated HeroPassTask daily_tasks = 25;
+  repeated HeroPassTask weekly_tasks = 26;
+  repeated HeroPassTask season_tasks = 27;
+  optional int64 daily_ends_at_ms = 28;
+  optional int64 weekly_ends_at_ms = 29;
+}
+
+message HeroPassTier {
+  required uint32 level = 1;
+  repeated CommercePackReward free_rewards = 2;
+  repeated CommercePackReward premium_rewards = 3;
+  required bool free_claimed = 4;
+  required bool premium_claimed = 5;
+}
+
+message HeroPassTask {
+  required uint32 task_id = 1;
+  required string period_key = 2;
+  required string kind = 3;
+  required uint32 target = 4;
+  required int64 goal = 5;
+  required int64 progress = 6;
+  required uint32 xp = 7;
+  required bool claimed = 8;
+}
+
+message HeroPassClaimRewardRequest {
+  required uint32 season_id = 1;
+  required bool claim_all = 2;
+  optional uint32 level = 3;
+  optional string track = 4;
+  required string request_id = 5;
+}
+
+message HeroPassClaimRewardReceipt {
+  required string receipt_id = 1;
+  required string role_id = 2;
+  required RewardNotice notice = 3;
+  required HeroPassStatus status = 4;
+}
+
+message HeroPassClaimTaskRequest {
+  required uint32 season_id = 1;
+  required uint32 task_id = 2;
+  required string period_key = 3;
+  required string request_id = 4;
+}
+
+message HeroPassClaimTaskReceipt {
+  required string receipt_id = 1;
+  required string role_id = 2;
+  required uint32 granted_xp = 3;
+  required HeroPassStatus status = 4;
+}
+
+message HeroPassBuyLevelsRequest {
+  required uint32 season_id = 1;
+  required uint32 levels = 2;
+  required string request_id = 3;
+}
+
+message HeroPassBuyLevelsReceipt {
+  required string receipt_id = 1;
+  required string role_id = 2;
+  required uint32 diamonds_spent = 3;
+  required uint32 new_level = 4;
+  required HeroPassStatus status = 5;
+}
+
+message HeroPassChanged {
+  required string role_id = 1;
+  required HeroPassStatus status = 2;
 }

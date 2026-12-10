@@ -1,6 +1,7 @@
 /** 现金商品、发行区价表与渠道 SKU 的启动入口。目录只读，已创建订单只使用自身冻结的报价。 */
 package com.funsgamex.mxzg.commerce;
 
+import com.funsgamex.mxzg.commerce.heropass.HeroPassRules;
 import com.funsgamex.mxzg.commerce.triggergift.TriggerGiftRules;
 import java.io.IOException;
 import java.util.Currency;
@@ -27,6 +28,8 @@ public class CommerceCatalog {
     static final String LIMITED_PACK = "LIMITED_PACK";
     static final String TRIGGER_GIFT = "TRIGGER_GIFT";
     static final String TRIGGER_GIFT_PREFIX = "trigger_gift_";
+    static final String HERO_PASS = "HERO_PASS";
+    private static final String HERO_PASS_PRODUCT = "hero_pass_premium";
     static final long MAX_WIRE_INTEGER = 9_007_199_254_740_991L;
 
     /** 金额按币种最小单位保存，目录拒绝明显无效的报价。 */
@@ -72,17 +75,17 @@ public class CommerceCatalog {
     @Autowired
     public CommerceCatalog(ObjectMapper mapper,
             @Value("${mxzg.commerce.catalog-location:classpath:gameplay/commerce-catalog.json}") Resource resource,
-            CommercePackRules packRules, TriggerGiftRules triggerRules) {
-        this(mapper, resource, packRules.products(), packRules.version(), triggerRules);
+            CommercePackRules packRules, TriggerGiftRules triggerRules, HeroPassRules heroPassRules) {
+        this(mapper, resource, packRules.products(), packRules.version(), triggerRules, heroPassRules);
     }
 
     CommerceCatalog(ObjectMapper mapper, Resource resource) {
-        this(mapper, resource, List.of(), "", null);
+        this(mapper, resource, List.of(), "", null, null);
     }
 
     private CommerceCatalog(ObjectMapper mapper, Resource resource,
                             List<CommercePackRules.ProductQuote> packQuotes, String packVersion,
-                            TriggerGiftRules triggerRules) {
+                            TriggerGiftRules triggerRules, HeroPassRules heroPassRules) {
         var config = read(mapper, resource);
         if (config == null || !isIdentifier(config.catalogVersion())
                 || config.products() == null || config.products().isEmpty()) {
@@ -116,6 +119,17 @@ public class CommerceCatalog {
                 }
             }
             catalogVersion = combinedVersion(catalogVersion, triggerRules.version());
+        }
+        if (heroPassRules != null) {
+            String id = heroPassRules.premiumProductId();
+            String sku = Integer.toString(heroPassRules.premiumSkuId());
+            long price = heroPassRules.premiumPriceMinor();
+            var product = new Product(id, HERO_PASS, heroPassRules.premiumCurrency(), price, 0, 0,
+                    price, heroPassRules.unlockLevel(), Map.of(STANDARD_CHANNEL, sku, SANDBOX_CHANNEL, sku));
+            if (validated.putIfAbsent(id, product) != null) {
+                throw new IllegalStateException("商业化目录商品重复：" + id);
+            }
+            catalogVersion = combinedVersion(catalogVersion, heroPassRules.version());
         }
         version = catalogVersion;
         products = List.copyOf(validated.values());
@@ -186,6 +200,7 @@ public class CommerceCatalog {
         if (!isProductId(entry.productId()) || !isIdentifier(entry.category()) || entry.category().length() > 48
                 || LIMITED_PACK.equals(entry.category()) || entry.productId().startsWith(LIMITED_PACK_PREFIX)
                 || TRIGGER_GIFT.equals(entry.category()) || entry.productId().startsWith(TRIGGER_GIFT_PREFIX)
+                || HERO_PASS.equals(entry.category()) || HERO_PASS_PRODUCT.equals(entry.productId())
                 || !isCurrency(entry.currency()) || !inRange(entry.priceMinor(), 1, MAX_PRICE_MINOR)
                 || !inRange(entry.baseDiamonds(), cashGift || fund ? 0 : 1, MAX_WIRE_INTEGER)
                 || !inRange(entry.firstBonusDiamonds(), 0, MAX_WIRE_INTEGER - entry.baseDiamonds())

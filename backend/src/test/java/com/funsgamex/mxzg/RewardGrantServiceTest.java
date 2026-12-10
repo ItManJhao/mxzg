@@ -122,7 +122,7 @@ class RewardGrantServiceTest {
         json = new ObjectMapper();
         roleRules = new RoleRules(json);
         // 本用例直接插入独立角色，不调用创建角色；容量依赖不参与任何被测奖励路径。
-        roles = new RoleRepository(jdbc, sync, roleRules, mock(HeroCapacityService.class));
+        roles = new RoleRepository(jdbc, sync, roleRules, mock(HeroCapacityService.class), event -> {});
         inventory = new InventoryService(jdbc, sync, json, roles);
         tavernPoints = transactional(new TavernPointService(jdbc, roles, new TavernPointRules(json), sync),
                 TavernPointService.class);

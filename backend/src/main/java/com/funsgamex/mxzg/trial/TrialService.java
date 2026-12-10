@@ -4,6 +4,8 @@
  */
 package com.funsgamex.mxzg.trial;
 
+import com.funsgamex.mxzg.commerce.heropass.HeroPassFact;
+import com.funsgamex.mxzg.commerce.heropass.HeroPassRules.Kind;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.funsgamex.mxzg.auth.SessionService;
 import com.funsgamex.mxzg.hero.HeroBattleInputService;
@@ -270,7 +272,10 @@ public class TrialService {
                     awards = rules.stage(p.difficulty, command.choice()).rewards();
                 }
             }
-            case "claim" -> awards = claim(p, command.choice());
+            case "claim" -> {
+                awards = claim(p, command.choice());
+                events.publishEvent(new HeroPassFact(role.id(), Kind.ADVEN_GEM_BOX, 0, 1, now));
+            }
             case "dispatchAssist" -> dispatchAssist(role, p, command.targetId());
             case "selectAssist" -> selectAssist(role, p, command.targetId());
             case "cancelAssist" -> cancelAssist(p, command.targetId());
@@ -371,6 +376,8 @@ public class TrialService {
                 awards.addAll(stage.rewards());
                 if (stage.battle()) {
                     recordVictory(role.id(), p, stage.displayLevel(), now);
+                } else {
+                    events.publishEvent(new HeroPassFact(role.id(), Kind.ADVEN_GEM_BOX, 0, 1, now));
                 }
             }
         }
@@ -535,6 +542,7 @@ public class TrialService {
     /** 累计实际通关次数，试炼关数成就按新的历史最高关号增加。 */
     private void recordVictory(String role, Progress p, int displayLevel, long now) {
         events.publishEvent(new QuestProgressEvent(role, QuestMetric.PASS_ADVEN, 0, 1, now));
+        events.publishEvent(new HeroPassFact(role, Kind.ADVEN_LEVEL, 0, displayLevel, now));
         if (displayLevel > p.highestLevel) {
             int improvement = displayLevel - p.highestLevel;
             p.highestLevel = displayLevel;

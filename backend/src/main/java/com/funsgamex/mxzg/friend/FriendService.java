@@ -1,6 +1,8 @@
 /** 主城好友的权威关系和友情礼物服务，统一使用角色事务、可靠回执和通用发奖。 */
 package com.funsgamex.mxzg.friend;
 
+import com.funsgamex.mxzg.commerce.heropass.HeroPassFact;
+import com.funsgamex.mxzg.commerce.heropass.HeroPassRules.Kind;
 import com.funsgamex.mxzg.quest.QuestMetric;
 import com.funsgamex.mxzg.quest.QuestProgressEvent;
 import com.funsgamex.mxzg.reward.RewardFeedbackService;
@@ -281,6 +283,7 @@ public class FriendService {
             throw rejected("FRIEND_NO_GIFTS");
         }
         events.publishEvent(new QuestProgressEvent(roleId, QuestMetric.FRIEND_GIFT, 0, delivered));
+        events.publishEvent(new HeroPassFact(roleId, Kind.FRIEND_GIFT, delivered));
         return multiplied(rules.sendRewards, delivered);
     }
 

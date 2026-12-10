@@ -7,8 +7,11 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.funsgamex.mxzg.auth.DevelopmentLoginService;
+import com.funsgamex.mxzg.commerce.heropass.HeroPassFact;
+import com.funsgamex.mxzg.commerce.heropass.HeroPassRules.Kind;
 import com.funsgamex.mxzg.hero.HeroSummonRules.Pool;
 import com.funsgamex.mxzg.hero.HeroSummonService;
+import com.funsgamex.mxzg.network.SessionSnapshotService;
 import com.funsgamex.mxzg.quest.QuestChanged;
 import com.funsgamex.mxzg.quest.QuestMetric;
 import com.funsgamex.mxzg.quest.QuestProgressEvent;
@@ -47,6 +50,7 @@ class QuestServiceTest {
     @Autowired private QuestService quests;
     /** 查询实际钻石到账及角色行锁。 */
     @Autowired private RoleRepository roles;
+    @Autowired private SessionSnapshotService presence;
     /** 隔离角色的必要等级、钻石和普通库存实际结果。 */
     @Autowired private JdbcTemplate jdbc;
     /** 修改隔离应用的游戏时钟以经过上海零点。 */
@@ -61,7 +65,7 @@ class QuestServiceTest {
 
     /** 验证任务入口、登录领奖入库、实际召唤、活跃宝箱达标及自然日跨期防重放。 */
     @Test
-    void dailyRewardsAreRealAndResetAcrossShanghaiMidnight() {
+    void dailyRewardsAreRealAndResetAcrossShanghaiMidnight(ApplicationEvents recorded) {
         var player = player(20);
         String role = player.role();
         var before = quests.snapshot(role);
@@ -115,6 +119,31 @@ class QuestServiceTest {
         } finally {
             clock.reset();
         }
+
+        assertEquals(List.of(5L, 10L, 10L), recorded.stream(HeroPassFact.class)
+                .filter(fact -> fact.roleId().equals(role) && fact.kind() == Kind.DAY_ACTIVE)
+                .map(HeroPassFact::amount).toList());
+        assertEquals(List.of(10L), recorded.stream(HeroPassFact.class)
+                .filter(fact -> fact.roleId().equals(role) && fact.kind() == Kind.SUMMON)
+                .map(HeroPassFact::amount).toList());
+    }
+
+    /** 已登录的角色跨日时第一次采样发布登录事实，同日活动续写只更新采样时间。 */
+    @Test
+    void authenticatedActivityPublishesLoginOnlyOnTheFirstSampleOfANewDay(ApplicationEvents recorded) {
+        String role = player(20).role();
+        long next = quests.snapshot(role).resetAt();
+        recorded.clear();
+        try {
+            clock.setEpochSeconds(next);
+            presence.recordActivity(role, next);
+            clock.setEpochSeconds(next + 61);
+            presence.recordActivity(role, next + 61);
+        } finally {
+            clock.reset();
+        }
+        assertEquals(List.of(new HeroPassFact(role, Kind.LOGIN, 0, 1, next)),
+                recorded.stream(HeroPassFact.class).toList());
     }
 
     /** 验证回滚不发提示，提交时合并达成档，后续同条件变化不重复飘字。 */

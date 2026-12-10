@@ -4,6 +4,8 @@
  */
 package com.funsgamex.mxzg.network;
 
+import com.funsgamex.mxzg.commerce.heropass.HeroPassFact;
+import com.funsgamex.mxzg.commerce.heropass.HeroPassRules.Kind;
 import com.funsgamex.mxzg.auth.SessionService;
 import com.funsgamex.mxzg.guild.GuildService;
 import com.funsgamex.mxzg.hero.*;
@@ -171,10 +173,17 @@ public class SessionSnapshotService implements GameSocketPresence {
         return new GameSocketPresence.Snapshot(state.role().serverId(), state);
     }
 
-    /** 将在线活动交给角色仓储持久化，连接层负责采样频率与失败后的恢复。 */
+    /** 将在线活动交给角色仓储持久化，并在跨区服日的第一次可信采样中记登录任务。 */
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     @Override
     public void recordActivity(String roleId, long nowSeconds) {
-        roles.recordActivity(roleId, nowSeconds);
+        long dayStart = java.time.Instant.ofEpochSecond(nowSeconds).atZone(clock.zone())
+                .toLocalDate().atStartOfDay(clock.zone()).toEpochSecond();
+        if (roles.recordFirstActivityOnDay(roleId, nowSeconds, dayStart)) {
+            events.publishEvent(new HeroPassFact(roleId, Kind.LOGIN, 0, 1, nowSeconds));
+        } else {
+            roles.recordActivity(roleId, nowSeconds);
+        }
     }
 
 }

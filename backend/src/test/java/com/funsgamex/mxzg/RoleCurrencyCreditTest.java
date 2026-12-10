@@ -5,6 +5,8 @@
  */
 package com.funsgamex.mxzg;
 
+import com.funsgamex.mxzg.commerce.heropass.HeroPassFact;
+import com.funsgamex.mxzg.commerce.heropass.HeroPassRules.Kind;
 import com.funsgamex.mxzg.hero.HeroCapacityService;
 import com.funsgamex.mxzg.network.AssetSyncService;
 import com.funsgamex.mxzg.role.RoleRepository;
@@ -27,6 +29,7 @@ import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -43,6 +46,7 @@ class RoleCurrencyCreditTest {
     private RoleRepository roles;
     /** 生产提交事件记录；并发事务可安全追加，回滚不得留下通知。 */
     private List<AssetSyncService.Changed> notifications;
+    private List<HeroPassFact> facts;
 
     /** 创建独立V6结构与生产钱包/同步入口，仅模拟本测试不调用的角色规则和容量依赖。 */
     @BeforeEach
@@ -54,8 +58,12 @@ class RoleCurrencyCreditTest {
         jdbc = new JdbcTemplate(source);
         transactions = new DataSourceTransactionManager(source);
         notifications = new CopyOnWriteArrayList<>();
+        facts = new CopyOnWriteArrayList<>();
         var sync = new AssetSyncService(jdbc, event -> notifications.add((AssetSyncService.Changed) event));
-        roles = new RoleRepository(jdbc, sync, mock(RoleRules.class), mock(HeroCapacityService.class));
+        roles = new RoleRepository(jdbc, sync, mock(RoleRules.class), mock(HeroCapacityService.class), event -> {
+            assertTrue(TransactionSynchronizationManager.isActualTransactionActive());
+            facts.add((HeroPassFact) event);
+        });
     }
 
     /** 释放测试独占内存库，不保留连接、资产或工作线程。 */
@@ -145,6 +153,24 @@ class RoleCurrencyCreditTest {
         });
         assertEquals(Map.of("gold", 105L, "diamonds", 27L, "state_revision", 1L), wallet(id));
         assertEquals(List.of(new AssetSyncService.Changed(id)), notifications);
+    }
+
+    /** 事务内发布真实到账和扣费数量，余额不足与开发准备不会计入战令。 */
+    @Test
+    void publishesOnlyActualGameplayWalletChanges() {
+        String id = role(100, 20);
+        new TransactionTemplate(transactions).executeWithoutResult(status -> {
+            roles.lock(id);
+            assertTrue(roles.debitGold(id, 15));
+            assertFalse(roles.debitGold(id, 86));
+            assertTrue(roles.debitDiamonds(id, 8));
+            assertFalse(roles.debitDiamonds(id, 13));
+            roles.creditCurrency(id, 6, 9);
+            roles.creditCurrencyForDevelopment(id, 7, 11);
+        });
+        assertEquals(Map.of("gold", 98L, "diamonds", 32L, "state_revision", 1L), wallet(id));
+        assertEquals(List.of(new HeroPassFact(id, Kind.GOLD_CONSUME, 15),
+                new HeroPassFact(id, Kind.GEM_CONSUME, 8), new HeroPassFact(id, Kind.GEM_GAIN, 9)), facts);
     }
 
     /** 竞争入账必须等到拿到行锁再读取余额，不能在阻塞UPDATE之前先读旧余额并覆盖已提交奖励。 */
