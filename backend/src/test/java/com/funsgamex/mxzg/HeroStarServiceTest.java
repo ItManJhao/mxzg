@@ -14,6 +14,7 @@ import com.funsgamex.mxzg.hero.HeroRepository;
 import com.funsgamex.mxzg.hero.HeroStarRules;
 import com.funsgamex.mxzg.hero.HeroStarService;
 import com.funsgamex.mxzg.inventory.InventoryService;
+import com.funsgamex.mxzg.role.GameplayTriggerFact;
 import com.funsgamex.mxzg.role.RoleRepository;
 import java.util.List;
 import java.util.Random;
@@ -23,6 +24,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.event.ApplicationEvents;
+import org.springframework.test.context.event.RecordApplicationEvents;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.server.ResponseStatusException;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -35,6 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
         "spring.datasource.username=sa", "spring.datasource.password="
 })
 @ActiveProfiles("local")
+@RecordApplicationEvents
 class HeroStarServiceTest {
     /** 从真实开发入口新建独立角色。 */
     @Autowired private DevelopmentLoginService login;
@@ -60,6 +64,8 @@ class HeroStarServiceTest {
     @Autowired private GodEquipmentRules godRules;
     /** 准备当前内存库专用材料和关系。 */
     @Autowired private JdbcTemplate jdbc;
+    /** 对照升星提交与重放期间的真实事务内事实。 */
+    @Autowired private ApplicationEvents events;
 
     /** 本次测试的合成账号，不接触其他角色。 */
     private record Player(String roleId, String token) {}
@@ -105,6 +111,7 @@ class HeroStarServiceTest {
         assertEquals(receipt, stars.upgrade(player.token(), request));
         jdbc.update("DELETE FROM game_hero WHERE role_id=? AND id=?", player.roleId(), target);
         assertEquals(1, heroes.countFiveStarAcquisitions(player.roleId()));
+        assertEquals(0, events.stream(GameplayTriggerFact.class).count());
     }
 
     /** 升星后保留目标实例、删除材料、返还完整成长和装备，同键仅返回原收据。 */
@@ -153,6 +160,8 @@ class HeroStarServiceTest {
         assertEquals(receipt, stars.upgrade(player.token(), request));
         assertEquals(revision + 1, roles.revision(player.roleId()));
         assertEquals(0, heroes.countFiveStarAcquisitions(player.roleId()));
+        assertEquals(List.of(new GameplayTriggerFact(player.roleId(), GameplayTriggerFact.Source.HERO_STAR_UP,
+                target + ":6", 5, 6)), events.stream(GameplayTriggerFact.class).toList());
     }
 
     /** 精确拒绝异星、锁定、上阵、重复、自身和跨角色材料，变更不能产生资产到账。 */

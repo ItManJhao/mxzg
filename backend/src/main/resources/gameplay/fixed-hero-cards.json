@@ -1,0 +1,28 @@
+{
+  "source": "config/gameconfig/itemhero.xlsx",
+  "cards": [
+    {"key":10104004,"templateId":10104004,"star":5},
+    {"key":10104005,"templateId":10104005,"star":5},
+    {"key":10104012,"templateId":10104012,"star":5},
+    {"key":10104016,"templateId":10104016,"star":5},
+    {"key":10104017,"templateId":10104017,"star":5},
+    {"key":10204004,"templateId":10204004,"star":5},
+    {"key":10204005,"templateId":10204005,"star":5},
+    {"key":10204012,"templateId":10204012,"star":5},
+    {"key":10204016,"templateId":10204016,"star":5},
+    {"key":10204017,"templateId":10204017,"star":5},
+    {"key":10304004,"templateId":10304004,"star":5},
+    {"key":10304005,"templateId":10304005,"star":5},
+    {"key":10304012,"templateId":10304012,"star":5},
+    {"key":10304016,"templateId":10304016,"star":5},
+    {"key":10304017,"templateId":10304017,"star":5},
+    {"key":10404002,"templateId":10404002,"star":5},
+    {"key":10404003,"templateId":10404003,"star":5},
+    {"key":10404012,"templateId":10404012,"star":5},
+    {"key":10404013,"templateId":10404013,"star":5},
+    {"key":10504002,"templateId":10504002,"star":5},
+    {"key":10504012,"templateId":10504012,"star":5},
+    {"key":10504013,"templateId":10504013,"star":5},
+    {"key":10505008,"templateId":10505008,"star":5}
+  ]
+}

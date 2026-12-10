@@ -83,6 +83,13 @@ export class MainSocketOptionsUtils {
             case Protocol.COMMERCE_PRIVILEGE_CHANGED:
             case Protocol.COMMERCE_FUND_CHANGED:
                 return true;
+            case Protocol.COMMERCE_TRIGGER_GIFT_CHANGED: {
+                const body = frame.body as ReceiptOwner;
+                if (body.roleId !== roleId || body.status?.roleId !== roleId) {
+                    throw new SocketFailure("INVALID_MESSAGE");
+                }
+                return true;
+            }
             case Protocol.COMMERCE_DAILY_PURCHASE_CHANGED:
             case Protocol.COMMERCE_PACKS_CHANGED:
             case Protocol.REWARD_GRANTED:
@@ -102,7 +109,8 @@ export class MainSocketOptionsUtils {
     public static validateResponse(frame: GameFrame, roleId: string): void {
         const body = frame.body as ReceiptOwner;
         const receipt = body.receipt ?? body;
-        if (receipt.roleId !== undefined && receipt.roleId !== roleId) {
+        if ((frame.name === Protocol.COMMERCE_TRIGGER_GIFT_STATUS || receipt.roleId !== undefined)
+            && receipt.roleId !== roleId) {
             throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("socket.failure.frameReceiptOwner"));
         }
         if (frame.name === Protocol.COMMERCE_ORDER_SYNC && body.receipts!.some(entry =>

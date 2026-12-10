@@ -1,6 +1,7 @@
 /** 现金商品、发行区价表与渠道 SKU 的启动入口。目录只读，已创建订单只使用自身冻结的报价。 */
 package com.funsgamex.mxzg.commerce;
 
+import com.funsgamex.mxzg.commerce.triggergift.TriggerGiftRules;
 import java.io.IOException;
 import java.util.Currency;
 import java.util.LinkedHashMap;
@@ -24,6 +25,8 @@ public class CommerceCatalog {
     static final String PRIVILEGE_GIFT = "PRIVILEGE_GIFT";
     static final String FUND = "FUND";
     static final String LIMITED_PACK = "LIMITED_PACK";
+    static final String TRIGGER_GIFT = "TRIGGER_GIFT";
+    static final String TRIGGER_GIFT_PREFIX = "trigger_gift_";
     static final long MAX_WIRE_INTEGER = 9_007_199_254_740_991L;
 
     /** 金额按币种最小单位保存，目录拒绝明显无效的报价。 */
@@ -69,16 +72,17 @@ public class CommerceCatalog {
     @Autowired
     public CommerceCatalog(ObjectMapper mapper,
             @Value("${mxzg.commerce.catalog-location:classpath:gameplay/commerce-catalog.json}") Resource resource,
-            CommercePackRules packRules) {
-        this(mapper, resource, packRules.products(), packRules.version());
+            CommercePackRules packRules, TriggerGiftRules triggerRules) {
+        this(mapper, resource, packRules.products(), packRules.version(), triggerRules);
     }
 
     CommerceCatalog(ObjectMapper mapper, Resource resource) {
-        this(mapper, resource, List.of(), "");
+        this(mapper, resource, List.of(), "", null);
     }
 
     private CommerceCatalog(ObjectMapper mapper, Resource resource,
-                            List<CommercePackRules.ProductQuote> packQuotes, String packVersion) {
+                            List<CommercePackRules.ProductQuote> packQuotes, String packVersion,
+                            TriggerGiftRules triggerRules) {
         var config = read(mapper, resource);
         if (config == null || !isIdentifier(config.catalogVersion())
                 || config.products() == null || config.products().isEmpty()) {
@@ -100,7 +104,20 @@ public class CommerceCatalog {
                 throw new IllegalStateException("商业化目录商品重复：" + id);
             }
         }
-        version = packVersion.isEmpty() ? config.catalogVersion() : combinedVersion(config.catalogVersion(), packVersion);
+        String catalogVersion = packVersion.isEmpty()
+                ? config.catalogVersion() : combinedVersion(config.catalogVersion(), packVersion);
+        if (triggerRules != null) {
+            for (var quote : triggerRules.rules()) {
+                String id = quote.productId();
+                var product = new Product(id, TRIGGER_GIFT, quote.currency(), quote.priceMinor(), 0, 0,
+                        quote.priceMinor(), triggerRules.unlockLevel(), Map.of(STANDARD_CHANNEL, id, SANDBOX_CHANNEL, id));
+                if (validated.putIfAbsent(id, product) != null) {
+                    throw new IllegalStateException("商业化目录商品重复：" + id);
+                }
+            }
+            catalogVersion = combinedVersion(catalogVersion, triggerRules.version());
+        }
+        version = catalogVersion;
         products = List.copyOf(validated.values());
         byId = Map.copyOf(validated);
     }
@@ -168,6 +185,7 @@ public class CommerceCatalog {
         boolean fund = FUND.equals(entry.category());
         if (!isProductId(entry.productId()) || !isIdentifier(entry.category()) || entry.category().length() > 48
                 || LIMITED_PACK.equals(entry.category()) || entry.productId().startsWith(LIMITED_PACK_PREFIX)
+                || TRIGGER_GIFT.equals(entry.category()) || entry.productId().startsWith(TRIGGER_GIFT_PREFIX)
                 || !isCurrency(entry.currency()) || !inRange(entry.priceMinor(), 1, MAX_PRICE_MINOR)
                 || !inRange(entry.baseDiamonds(), cashGift || fund ? 0 : 1, MAX_WIRE_INTEGER)
                 || !inRange(entry.firstBonusDiamonds(), 0, MAX_WIRE_INTEGER - entry.baseDiamonds())
@@ -213,7 +231,7 @@ public class CommerceCatalog {
                 && entry.rechargeCredit() == offer.priceMinor();
     }
 
-    /** 两份权威配置共同决定报价版本，保持在订单字段的 64 字符范围内。 */
+    /** 权威配置共同决定报价版本，保持在订单字段的 64 字符范围内。 */
     private static String combinedVersion(String catalogVersion, String packVersion) {
         String combined = catalogVersion + "." + packVersion;
         if (isIdentifier(combined)) {

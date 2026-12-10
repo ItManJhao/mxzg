@@ -6,6 +6,7 @@ package com.funsgamex.mxzg;
 import com.funsgamex.mxzg.auth.*;
 import com.funsgamex.mxzg.campaign.IdleActivityMaintenanceService;
 import com.funsgamex.mxzg.friend.FriendService;
+import com.funsgamex.mxzg.hero.HeroBattleAttributeUtils;
 import com.funsgamex.mxzg.hero.HeroBattleChapterScenario.Unit;
 import com.funsgamex.mxzg.hero.HeroBattleSkillUtils;
 import com.funsgamex.mxzg.hero.HeroGrowthRules;
@@ -994,6 +995,18 @@ class MainChapterSocketTest {
                     leader, role, level);
             var slots = MainChapterProgressionPreview.prepareLateChapterLineup(jdbc, role, leader, level, 14, level)
                     .stream().map(slot -> Map.of("position", slot.position(), "heroId", slot.heroId())).toList();
+            // 领奖链路会继承每一战血量；给测试阵容留出随机匹配裕量，胜负仍由真实战斗计算。
+            doAnswer(call -> {
+                var defense = (List<?>) call.callRealMethod();
+                return defense.stream().map(Unit.class::cast).map(unit -> {
+                    var attributes = new HashMap<>(unit.attributes());
+                    attributes.computeIfPresent(220, (key, amount) -> Math.max(1L, amount / 2));
+                    attributes.computeIfPresent(223, (key, amount) -> Math.max(1L, amount / 2));
+                    return new Unit(unit.id(), unit.faction(), unit.template(), unit.level(), unit.star(),
+                            unit.stage(), unit.position(), attributes, HeroBattleAttributeUtils.opening(attributes),
+                            unit.skills(), unit.portraitIconId());
+                }).toList();
+            }).when(lineupBattles).freezeTrialDefense(any(), any());
             Map<String, Object> resumeNightmare;
             JsonNode resumedNightmare;
             try (var peer = new Peer(Duration.ofMillis(40))) {

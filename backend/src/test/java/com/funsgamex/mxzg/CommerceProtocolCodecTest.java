@@ -29,6 +29,12 @@ class CommerceProtocolCodecTest {
         var create = wire("request", "commerce.order.create", createBody);
         assertEquals(PayloadCase.COMMERCE_ORDER_CREATE_REQUEST, create.getPayloadCase());
         assertEquals(REQUEST_ID, create.getCommerceOrderCreateRequest().getRequestId());
+        assertFalse(create.getCommerceOrderCreateRequest().hasOfferId());
+        var offerBody = Map.of("productId", "trigger_gift_101", "catalogVersion", "catalog-1",
+                "requestId", REQUEST_ID, "offerId", ORDER);
+        var offerCreate = wire("request", "commerce.order.create", offerBody);
+        assertEquals(ORDER, offerCreate.getCommerceOrderCreateRequest().getOfferId());
+        assertEquals(ORDER, GameProtocolCodec.decode(offerCreate.toByteArray()).path("body").path("offerId").asString());
         assertThrows(IllegalArgumentException.class, () -> GameProtocolCodec.decode(
                 create.toBuilder().setName("commerce.order.sync").build().toByteArray()));
 
@@ -146,6 +152,51 @@ class CommerceProtocolCodecTest {
         var decoded = GameProtocolCodec.decode(reply.toByteArray());
         assertEquals(2, decoded.path("body").path("claimedDaysDelta").asInt());
         assertFalse(decoded.has("monthCardClaimReceipt"));
+    }
+
+    /** 限时触发礼包查询和推送使用不同方向，保留角色与奖励预览。 */
+    @Test
+    void triggerGiftDirectionsAndOfferProjection() throws Exception {
+        String status = "commerce.triggerGift.status";
+        String changed = "commerce.triggerGift.changed";
+        assertEquals(PayloadCase.EMPTY, wire("request", status, Map.of()).getPayloadCase());
+        assertThrows(IllegalArgumentException.class, () -> wire("request", changed, Map.of()));
+        assertThrows(IllegalArgumentException.class, () -> wire("event", status, Map.of()));
+
+        var offer = Map.ofEntries(Map.entry("offerId", ORDER), Map.entry("productId", "trigger_gift_101"),
+                Map.entry("skuId", 101), Map.entry("kind", 4), Map.entry("tabGroup", 200), Map.entry("sortOrder", 2),
+                Map.entry("priceMinor", 3000), Map.entry("currency", "CNY"), Map.entry("remaining", 2),
+                Map.entry("triggeredAtMs", 1_796_054_400_000L), Map.entry("expiresAtMs", 1_796_061_600_000L),
+                Map.entry("rewards", List.of(Map.of("itemId", 905303, "quantity", 1))));
+        var statusBody = Map.of("roleId", ROLE, "unlocked", true, "unlockLevel", 5, "offers", List.of(offer));
+        var reply = wire("response", status, statusBody);
+        assertEquals(PayloadCase.TRIGGER_GIFT_STATUS, reply.getPayloadCase());
+        assertEquals(5, reply.getTriggerGiftStatus().getUnlockLevel());
+        var listedOffer = reply.getTriggerGiftStatus().getOffers(0);
+        assertEquals(1_796_061_600_000L, listedOffer.getExpiresAtMs());
+        assertEquals(905303, listedOffer.getRewards(0).getItemId());
+
+        var push = wire("event", changed, Map.of("roleId", ROLE, "newlyTriggeredOfferIds", List.of(ORDER),
+                "status", statusBody));
+        assertEquals(PayloadCase.TRIGGER_GIFT_CHANGED, push.getPayloadCase());
+        assertEquals(reply.getTriggerGiftStatus(), push.getTriggerGiftChanged().getStatus());
+        var body = GameProtocolCodec.decode(push.toByteArray()).path("body");
+        assertEquals(ROLE, body.path("status").path("roleId").asString());
+        assertEquals(ORDER, body.path("newlyTriggeredOfferIds").get(0).asString());
+
+        String createFixture = System.getProperty("mxzg.trigger-gift.ts.create");
+        if (createFixture != null) {
+            var request = GameProtocolCodec.decode(Files.readAllBytes(Path.of(createFixture)));
+            assertEquals("commerce.order.create", request.path("name").asString());
+            assertEquals(ORDER, request.path("body").path("offerId").asString());
+            assertEquals("trigger_gift_101", request.path("body").path("productId").asString());
+        }
+        String output = System.getProperty("mxzg.trigger-gift.java.changed");
+        if (output != null) {
+            Files.write(Path.of(output), push.toByteArray());
+        }
+        assertThrows(IllegalArgumentException.class, () -> GameProtocolCodec.decode(
+                reply.toBuilder().setName("commerce.packs.status").build().toByteArray()));
     }
 
     private static GameProtocol.Frame wire(String kind, String name, Object body) throws Exception {

@@ -1,7 +1,7 @@
 /**
  * 可信奖励的英雄实例入库领域，依据旧HeroProcessor和HeroService的奖励创建链。
- * 由共享发奖事务调用，保持模板原星级、一级零阶，加入原角色锁、阵容刷新和统一版本。
- * 奖励沿旧链允许超出名册显示容量；召唤及开发 GM 在各自入口检查容量。
+ * 由共享发奖事务调用，按原始星级或英雄卡配置生成一级零阶实例，并刷新阵容和统一资产版本。
+ * 固定星级卡检查名册容量，普通英雄奖励保留各业务在入口决定容量限制的规则。
  */
 package com.funsgamex.mxzg.hero;
 
@@ -9,6 +9,7 @@ import com.funsgamex.mxzg.lineup.MainFormationStateService;
 import com.funsgamex.mxzg.network.AssetSyncService;
 import com.funsgamex.mxzg.quest.QuestMetric;
 import com.funsgamex.mxzg.quest.QuestProgressEvent;
+import com.funsgamex.mxzg.role.GameplayTriggerFact;
 import com.funsgamex.mxzg.role.RoleRepository;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -34,6 +35,8 @@ public class HeroGrantService {
     private final HeroGrowthRules growth;
     /** 新英雄在发放事务内登记图鉴和五星获得进度。 */
     private final HeroRepository heroes;
+    /** 固定星级卡在原角色锁内校验真实名册容量。 */
+    private final HeroCapacityService capacity;
     /** 新实例提交前刷新原永久阵容资格，不建立另一份名册。 */
     private final MainFormationStateService formations;
     /** 原事务统一版本和提交后状态通知。 */
@@ -56,12 +59,13 @@ public class HeroGrantService {
 
     /** 注入原发放与图鉴依赖，读取同源英雄模板初始星级；坏配置在装配时拒绝。 */
     public HeroGrantService(JdbcTemplate jdbc, RoleRepository roles, HeroGrowthRules growth,
-            HeroRepository heroes, MainFormationStateService formations, AssetSyncService sync, ObjectMapper mapper,
-            ApplicationEventPublisher events) {
+            HeroRepository heroes, HeroCapacityService capacity, MainFormationStateService formations,
+            AssetSyncService sync, ObjectMapper mapper, ApplicationEventPublisher events) {
         this.jdbc = jdbc;
         this.roles = roles;
         this.growth = growth;
         this.heroes = heroes;
+        this.capacity = capacity;
         this.formations = formations;
         this.sync = sync;
         this.events = events;
@@ -91,11 +95,21 @@ public class HeroGrantService {
 
     /** 验证真实模板及一级零阶成长，不查角色、不抽样或写实例。 */
     public void requireSupported(int templateId) {
-        Integer star = initialStars.get(templateId);
+        growth.stats(templateId, initialStar(templateId), 1, 0);
+    }
+
+    /** 校验固定星级卡的目标模板和指定星级成长，保留配置指定的星级。 */
+    public void requireSupportedAtStar(int templateId, int star) {
+        initialStar(templateId);
+        growth.stats(templateId, star, 1, 0);
+    }
+
+    private int initialStar(int templateId) {
+        var star = initialStars.get(templateId);
         if (star == null) {
             throw new IllegalArgumentException("奖励英雄模板不存在：" + templateId);
         }
-        growth.stats(templateId, star, 1, 0);
+        return star;
     }
 
     /**
@@ -104,14 +118,31 @@ public class HeroGrantService {
      */
     @Transactional(propagation = Propagation.MANDATORY)
     public List<Granted> grant(String roleId, int templateId, int quantity) {
+        return grantAtStar(roleId, templateId, initialStar(templateId), quantity);
+    }
+
+    /** 共享发奖持有角色锁时，为含固定星级卡的整笔计划检查全部英雄席位。 */
+    public void requireFixedStarRoom(String roleId, int quantity) {
+        if (!capacity.hasRoom(roleId, quantity)) {
+            throw new IllegalArgumentException("英雄名册剩余容量不足");
+        }
+    }
+
+    /** 共享发奖已检查整笔席位，再按可信卡片配置生成指定星级的实例。 */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public List<Granted> grantFixedStar(String roleId, int templateId, int star, int quantity) {
+        return grantAtStar(roleId, templateId, star, quantity);
+    }
+
+    /** 共用实例创建、图鉴和事实发布，任何错误随外层发奖事务回滚。 */
+    private List<Granted> grantAtStar(String roleId, int templateId, int star, int quantity) {
         sync.requireTransaction();
-        requireSupported(templateId);
+        requireSupportedAtStar(templateId, star);
         if (quantity < 1 || quantity > MAX_GRANT_QUANTITY) {
             throw new IllegalArgumentException("英雄奖励单次技术批量超限");
         }
         roles.lock(roleId);
         var created = new ArrayList<Granted>(quantity);
-        int star = initialStars.get(templateId);
         for (int index = 0; index < quantity; index++) {
             var hero = new Granted(UUID.randomUUID().toString(), templateId, 1, star, 0);
             jdbc.update("INSERT INTO game_hero(id,role_id,template_id,hero_level,star,stage) VALUES (?,?,?,?,?,?)",
@@ -125,6 +156,12 @@ public class HeroGrantService {
         formations.refresh(roleId);
         sync.changed(roleId);
         events.publishEvent(new QuestProgressEvent(roleId, QuestMetric.GET_HERO, star, star == 5 ? 0 : quantity));
+        if (star == 5) {
+            for (var hero : created) {
+                events.publishEvent(new GameplayTriggerFact(roleId, GameplayTriggerFact.Source.HERO_ACQUIRED,
+                        hero.instanceId(), 0, star));
+            }
+        }
         return List.copyOf(created);
     }
 }

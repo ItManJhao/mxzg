@@ -383,6 +383,10 @@ export class Protocol {
     public static readonly COMMERCE_ORDER_SYNC = "commerce.order.sync";
     /** 发货事务提交后推送持久回执。 */
     public static readonly COMMERCE_ORDER_FULFILLED = "commerce.order.fulfilled";
+    /** 查询当前角色仍可下单的限时触发礼包。 */
+    public static readonly COMMERCE_TRIGGER_GIFT_STATUS = "commerce.triggerGift.status";
+    /** 触发或余量变更事务提交后推送当前礼包状态。 */
+    public static readonly COMMERCE_TRIGGER_GIFT_CHANGED = "commerce.triggerGift.changed";
     /** 查询首充各档达标日期、奖励领取状态及下一次自然日解锁时间。 */
     public static readonly COMMERCE_FIRST_RECHARGE_STATUS = "commerce.firstRecharge.status";
     /** 领取同一档全部已解锁且未领取的日期奖励。 */
@@ -475,7 +479,8 @@ export type ReadProtocol = typeof Protocol.SESSION_HEARTBEAT | typeof Protocol.G
     | typeof Protocol.CHAT_HISTORY | typeof Protocol.CHAT_OVERVIEW | typeof Protocol.COMMERCE_CATALOG
     | typeof Protocol.COMMERCE_FIRST_RECHARGE_STATUS | typeof Protocol.COMMERCE_MONTH_CARD_STATUS
     | typeof Protocol.COMMERCE_PRIVILEGE_STATUS | typeof Protocol.COMMERCE_FUND_STATUS
-    | typeof Protocol.COMMERCE_DAILY_PURCHASE_STATUS | typeof Protocol.COMMERCE_PACKS_STATUS;
+    | typeof Protocol.COMMERCE_DAILY_PURCHASE_STATUS | typeof Protocol.COMMERCE_PACKS_STATUS
+    | typeof Protocol.COMMERCE_TRIGGER_GIFT_STATUS;
 /** 具有角色归属回执的操作；查询与原命令经同一条认证连接。 */
 export type RoleOperationProtocol = typeof Protocol.HERO_SUMMON | typeof Protocol.HERO_NORMAL_SUMMON
     | typeof Protocol.HERO_FIRST_SUMMON | typeof Protocol.HERO_FIRST_SUMMON_STATUS
@@ -1760,6 +1765,8 @@ export const ProtocolDefinitions: readonly ProtocolDefinition[] = Object.freeze(
     { name: Protocol.COMMERCE_SANDBOX_CONFIRM, module: "充值", description: "确认沙盒支付结果" },
     { name: Protocol.COMMERCE_ORDER_SYNC, module: "充值", description: "续办并查询订单与持久回执" },
     { name: Protocol.COMMERCE_ORDER_FULFILLED, module: "充值", description: "提交后的发货回执" },
+    { name: Protocol.COMMERCE_TRIGGER_GIFT_STATUS, module: "礼包", description: "查询有效的限时触发礼包" },
+    { name: Protocol.COMMERCE_TRIGGER_GIFT_CHANGED, module: "礼包", description: "提交后的限时触发礼包状态" },
     { name: Protocol.COMMERCE_FIRST_RECHARGE_STATUS, module: "充值", description: "查询超值首充状态" },
     { name: Protocol.COMMERCE_FIRST_RECHARGE_CLAIM, module: "充值", description: "批量领取同档已解锁日奖励" },
     { name: Protocol.COMMERCE_FIRST_RECHARGE_CHANGED, module: "充值", description: "提交后的超值首充变更" },

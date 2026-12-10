@@ -23,7 +23,7 @@ public class RoleExperienceService {
     private final JdbcTemplate jdbc;
     /** 同事务只递增一次版本，回滚不推送。 */
     private final AssetSyncService sync;
-    /** 真实等级增长在同事务通知任务服务重新读取角色等级。 */
+    /** 真实等级增长在同事务发布任务进度和绝对等级跃迁。 */
     private final ApplicationEventPublisher events;
 
     /** 注入现有角色和同步入口，不持有本地玩家副本。 */
@@ -65,6 +65,8 @@ public class RoleExperienceService {
         sync.changed(roleId);
         if (result.level() != role.level()) {
             events.publishEvent(new QuestProgressEvent(roleId, QuestMetric.ADVENTURE_LEVEL));
+            events.publishEvent(new GameplayTriggerFact(roleId, GameplayTriggerFact.Source.ROLE_LEVEL_UP,
+                    Integer.toString(result.level()), role.level(), result.level()));
         }
         return result;
     }

@@ -4,6 +4,8 @@
  */
 package com.funsgamex.mxzg;
 
+import com.funsgamex.mxzg.role.GameplayTriggerFact;
+import com.funsgamex.mxzg.commerce.triggergift.TriggerGiftService;
 import com.funsgamex.mxzg.auth.DevelopmentLoginService;
 import com.funsgamex.mxzg.blackmarket.BlackMarketService;
 import com.funsgamex.mxzg.campaign.CampaignService;
@@ -382,7 +384,7 @@ class MySqlIT {
         assertEquals(0,number("SELECT evolve_type FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(0,number("SELECT evolve_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(1, number("SELECT @@GLOBAL.innodb_flush_log_at_trx_commit"));
-        assertEquals("105", appliedMigrations().getLast());
+        assertEquals("106", appliedMigrations().getLast());
         System.out.println("[MYSQL-IT] V3 synthetic role/hero/inventory retained after V104; stage=0, evolution=0/0");
         assertEquals("bigint", jdbc.queryForObject("SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_inventory' AND COLUMN_NAME='quantity'", String.class));
         assertEquals("timestamp", jdbc.queryForObject("SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_session' AND COLUMN_NAME='expires_at'", String.class));
@@ -1529,6 +1531,90 @@ class MySqlIT {
                     SELECT COUNT(*) FROM game_commerce_daily_claim WHERE role_id=? AND period_key='2030-05-16' AND tier_id=0
                     """, role));
             System.out.println("[MYSQL-IT] packs migration=105 concurrent reservation and claims, late PAID uses original period and exact +240/+120 rewards");
+        } finally {
+            clock.reset();
+            jdbc.update("UPDATE game_server SET opened_at_seconds=? WHERE id=?", previousOpening, server);
+        }
+    }
+
+    /** 真实 MySQL 用两条连接争抢同一限时礼；跨过期确认只读取原预约。 */
+    @Test @Order(37)
+    void triggerGiftLastSlotAndFrozenPayment() throws Exception {
+        String server = "local-1";
+        String role = player().id();
+        jdbc.update("UPDATE game_role SET role_level=10 WHERE id=?", role);
+        var service = app.getBean(CommerceOrders.class);
+        var gifts = app.getBean(TriggerGiftService.class);
+        var clock = app.getBean(GameClock.class);
+        var tx = new TransactionTemplate(app.getBean(PlatformTransactionManager.class));
+        var date = LocalDate.of(2030, 5, 16);
+        long start = date.atTime(10, 0).atZone(clock.zone()).toEpochSecond();
+        Long previousOpening = jdbc.queryForObject("SELECT opened_at_seconds FROM game_server WHERE id=?",
+                Long.class, server);
+        jdbc.update("UPDATE game_server SET opened_at_seconds=? WHERE id=?",
+                date.minusDays(9).atStartOfDay(clock.zone()).toEpochSecond(), server);
+        clock.setEpochSeconds(start);
+        try {
+            tx.executeWithoutResult(ignored -> app.publishEvent(new GameplayTriggerFact(
+                    role, GameplayTriggerFact.Source.HERO_ACQUIRED, "mysql-hero-new", 0, 5)));
+            var offer = gifts.status(server, role).offers().stream().filter(item -> item.skuId() == 102)
+                    .findFirst().orElseThrow();
+            String version = service.catalog(server, role, false).catalogVersion();
+            Callable<CashReservationAttempt> make = () -> {
+                try {
+                    return new CashReservationAttempt(service.createOrder(server, role, offer.productId(), version,
+                            UUID.randomUUID().toString(), false, offer.offerId()), null);
+                } catch (CommerceOrders.Rejected error) {
+                    return new CashReservationAttempt(null, error.code());
+                }
+            };
+            var attempts = overlap("trigger gift last slot", List.of(make, make));
+            assertEquals(1, attempts.stream().filter(value -> "COMMERCE_TRIGGER_GIFT_LIMIT".equals(value.rejection())).count());
+            var original = attempts.stream().map(CashReservationAttempt::order).filter(Objects::nonNull)
+                    .findFirst().orElseThrow();
+            assertMysqlCheck("ck_payment_quote", () -> jdbc.update(
+                    "UPDATE payment_order SET base_diamonds=1 WHERE order_id=?", original.orderId()));
+            assertMysqlCheck("ck_payment_quote", () -> jdbc.update(
+                    "UPDATE payment_order SET recharge_credit=1 WHERE order_id=?", original.orderId()));
+            PaymentVerifier cancel = (quote, proof) -> new PaymentVerifier.VerifiedPayment(quote.orderId(),
+                    quote.channelScope(), quote.channelSku(), quote.currency(), quote.priceMinor(),
+                    PaymentVerifier.PaymentOutcome.CANCELLED, null, 0);
+            assertEquals(CommerceOrders.OrderStatus.CANCELLED, service.applyVerifiedPayment(server, role,
+                    original.orderId(), cancel, new CommerceProof(UUID.randomUUID().toString())).status());
+            assertEquals(offer, gifts.status(server, role).offers().stream().filter(item -> item.skuId() == 102)
+                    .findFirst().orElseThrow());
+            var old = service.createOrder(server, role, offer.productId(), version, UUID.randomUUID().toString(),
+                    false, offer.offerId());
+            long inWindow = clock.millis();
+
+            clock.setEpochSeconds(offer.expiresAtMs() / 1000 + 2);
+            tx.executeWithoutResult(ignored -> app.publishEvent(new GameplayTriggerFact(
+                    role, GameplayTriggerFact.Source.HERO_ACQUIRED, "mysql-hero-later", 0, 5)));
+            var next = gifts.status(server, role).offers().stream().filter(item -> item.skuId() == 102)
+                    .findFirst().orElseThrow();
+            assertNotEquals(offer.offerId(), next.offerId());
+            assertEquals("COMMERCE_TRIGGER_GIFT_PAYMENT_OUTSIDE_WINDOW",
+                    assertThrows(CommerceOrders.Rejected.class, () ->
+                            provePackPayment(service, server, role, old, offer.expiresAtMs())).code());
+            assertEquals("COMMERCE_TRIGGER_GIFT_STALE",
+                    assertThrows(CommerceOrders.Rejected.class, () -> service.createOrder(server, role,
+                            offer.productId(), version, UUID.randomUUID().toString(), false, offer.offerId())).code());
+
+            long revision = number("SELECT state_revision FROM game_role WHERE id=?", role);
+            var paid = provePackPayment(service, server, role, old, inWindow);
+            assertEquals(CommerceOrders.OrderStatus.FULFILLED, paid.status());
+            assertEquals(3000, paid.receipt().totalRecharge());
+            assertEquals(revision + 1, paid.receipt().assetRevision());
+            assertEquals(0, paid.receipt().actualBaseDiamonds());
+            assertTrue(paid.receipt().notice().items().stream().anyMatch(item -> item.itemId() == 905303));
+            assertEquals(next, gifts.status(server, role).offers().stream().filter(item -> item.skuId() == 102)
+                    .findFirst().orElseThrow());
+            assertEquals(paid.receipt(), service.syncOrders(server, role, old.orderId(), 1, null).receipts().getFirst());
+            assertEquals(1L, number("""
+                    SELECT COUNT(*) FROM game_commerce_trigger_reservation
+                    WHERE role_id=? AND fulfilled_at_ms IS NOT NULL AND active_slot=FALSE
+                    """, role));
+            System.out.println("[MYSQL-IT] V106 last-slot concurrency, cancellation return, frozen expiration, late PAID and new-generation stock passed");
         } finally {
             clock.reset();
             jdbc.update("UPDATE game_server SET opened_at_seconds=? WHERE id=?", previousOpening, server);

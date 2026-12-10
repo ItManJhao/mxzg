@@ -82,6 +82,7 @@ public final class GameProtocolCodec {
         "chatHistory", "chatSendResult", "chatOverview",
         "commerceCatalog", "commerceOrderCreateRequest", "commerceOrderCreated", "commerceSandboxConfirmRequest",
         "commerceSandboxConfirmed", "commerceOrderSyncRequest", "commerceOrdersSynced", "commerceOrderFulfilled",
+        "triggerGiftStatus", "triggerGiftChanged",
         "firstRechargeState", "firstRechargeClaimRequest", "firstRechargeClaimReceipt",
         "monthCardStatus", "monthCardClaimRequest", "monthCardClaimReceipt",
         "privilegeShopStatus", "privilegeShopBuyRequest", "privilegeShopClaimRequest", "privilegeShopReceipt",
@@ -139,6 +140,7 @@ public final class GameProtocolCodec {
                 case "commerce.order.create" -> "commerceOrderCreateRequest";
                 case "commerce.sandbox.confirm" -> "commerceSandboxConfirmRequest";
                 case "commerce.order.sync" -> "commerceOrderSyncRequest";
+                case "commerce.triggerGift.status" -> "empty";
                 case "commerce.firstRecharge.status" -> "empty";
                 case "commerce.firstRecharge.claim" -> "firstRechargeClaimRequest";
                 case "commerce.monthCard.status" -> "empty";
@@ -154,7 +156,8 @@ public final class GameProtocolCodec {
                 case "commerce.packs.status" -> "packsStatusRequest";
                 case "commerce.packs.claimFree" -> "packsClaimFreeRequest";
                 case "bag.randomBox.use" -> "bagRandomBoxUseRequest";
-                case "commerce.dailyPurchase.changed", "commerce.packs.changed" -> throw new IllegalArgumentException("Invalid direction");
+                case "commerce.dailyPurchase.changed", "commerce.packs.changed", "commerce.triggerGift.changed" ->
+                    throw new IllegalArgumentException("Invalid direction");
                 case "commerce.firstRecharge.changed", "commerce.monthCard.changed", "commerce.privilege.changed", "commerce.fund.changed" ->
                     throw new IllegalArgumentException("Invalid direction");
                 case "gm.grant" -> "gmGrant";
@@ -268,6 +271,7 @@ public final class GameProtocolCodec {
         if (kind.equals("event") && name.equals("session.kicked")) return "kicked";
         if (kind.equals("event") && name.equals("reward.granted")) return "rewardNotice";
         if (kind.equals("event") && name.equals("commerce.order.fulfilled")) return "commerceOrderFulfilled";
+        if (kind.equals("event") && name.equals("commerce.triggerGift.changed")) return "triggerGiftChanged";
         if (kind.equals("event") && name.equals("commerce.dailyPurchase.changed")) return "dailyPurchaseChanged";
         if (kind.equals("event") && name.equals("commerce.packs.changed")) return "packsChanged";
         if (kind.equals("event")
@@ -283,6 +287,7 @@ public final class GameProtocolCodec {
             case "commerce.order.create" -> "commerceOrderCreated";
             case "commerce.sandbox.confirm" -> "commerceSandboxConfirmed";
             case "commerce.order.sync" -> "commerceOrdersSynced";
+            case "commerce.triggerGift.status" -> "triggerGiftStatus";
             case "commerce.firstRecharge.status" -> "firstRechargeState";
             case "commerce.firstRecharge.claim" -> "firstRechargeClaimReceipt";
             case "commerce.monthCard.status" -> "monthCardStatus";

@@ -18,6 +18,7 @@ import tools.jackson.databind.ObjectMapper;
 public final class BagChoiceRules {
     private static final int STACK_ITEM_TYPE = 6;
     private static final int HERO_ITEM_TYPE = 7;
+    private static final int FIXED_HERO_CARD_TYPE = 9;
     private static final int CHOICE_USE_TYPE = 3;
 
     record Box(int group, int requiredLevel) {}
@@ -52,7 +53,8 @@ public final class BagChoiceRules {
                 int itemId = positiveInt(entry, "itemId");
                 int quantity = positiveInt(entry, "quantity");
                 rewards.add(new Reward(itemId, quantity));
-                if (itemTypes.getOrDefault(itemId, 0) == HERO_ITEM_TYPE) {
+                int type = itemTypes.getOrDefault(itemId, 0);
+                if (type == HERO_ITEM_TYPE || type == FIXED_HERO_CARD_TYPE) {
                     heroQuantity = Math.addExact(heroQuantity, quantity);
                 }
             }

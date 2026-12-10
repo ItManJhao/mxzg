@@ -10,6 +10,7 @@ import com.funsgamex.mxzg.lineup.MainFormationStateService;
 import com.funsgamex.mxzg.network.AssetSyncService;
 import com.funsgamex.mxzg.quest.QuestMetric;
 import com.funsgamex.mxzg.quest.QuestProgressEvent;
+import com.funsgamex.mxzg.role.GameplayTriggerFact;
 import com.funsgamex.mxzg.role.RoleRepository;
 import com.funsgamex.mxzg.world.WorldLevelService;
 import java.nio.charset.StandardCharsets;
@@ -83,7 +84,7 @@ public class HeroStarService {
     private final ObjectMapper mapper;
     /** 资产事务只递增一次，成功提交后由统一入口推送。 */
     private final AssetSyncService sync;
-    /** 升星成功且写入回执后，登记以目标星级计算的获得进度。 */
+    /** 升星成功且写入回执后，发布任务进度和真实升星事实。 */
     private final ApplicationEventPublisher events;
 
     /** 注入角色、资产和成长规则入口，全部变更共用同一个持久事务。 */
@@ -182,6 +183,10 @@ public class HeroStarService {
                 mapper.writeValueAsString(refunded), receipt.assetRevision());
         int acquiredStar = recipe.toStar();
         events.publishEvent(new QuestProgressEvent(roleId, QuestMetric.GET_HERO, acquiredStar, acquiredStar == 5 ? 0 : 1));
+        if (acquiredStar >= 6 && acquiredStar <= 13) {
+            events.publishEvent(new GameplayTriggerFact(roleId, GameplayTriggerFact.Source.HERO_STAR_UP,
+                    target.id() + ":" + acquiredStar, target.star(), acquiredStar));
+        }
         return receipt;
     }
 

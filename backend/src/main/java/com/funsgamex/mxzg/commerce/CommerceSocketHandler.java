@@ -47,10 +47,11 @@ public final class CommerceSocketHandler implements GameMessageHandler {
                 yield orders.catalog(server, role, sandbox.getIfAvailable() != null);
             }
             case CREATE -> {
-                fields(body, Set.of("productId", "catalogVersion", "requestId"));
+                fields(body, Set.of("productId", "catalogVersion", "requestId", "offerId"));
                 boolean sandboxEnabled = sandbox.getIfAvailable() != null;
+                String offerId = body.has("offerId") ? text(body, "offerId", ID) : null;
                 var order = orders.createOrder(server, role, text(body, "productId", ID),
-                        text(body, "catalogVersion", ID), text(body, "requestId", UUID_PATTERN), sandboxEnabled);
+                        text(body, "catalogVersion", ID), text(body, "requestId", UUID_PATTERN), sandboxEnabled, offerId);
                 yield !sandboxEnabled || order.sandboxToken() == null ? Map.of("order", orderBody(order))
                         : Map.of("order", orderBody(order), "sandboxToken", order.sandboxToken());
             }

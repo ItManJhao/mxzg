@@ -5,6 +5,7 @@ import static com.funsgamex.mxzg.commerce.CommerceCatalog.MAX_WIRE_INTEGER;
 import static com.funsgamex.mxzg.commerce.CommerceCatalog.FUND;
 import static com.funsgamex.mxzg.commerce.CommerceCatalog.LIMITED_PACK;
 import static com.funsgamex.mxzg.commerce.CommerceCatalog.PRIVILEGE_GIFT;
+import static com.funsgamex.mxzg.commerce.CommerceCatalog.TRIGGER_GIFT;
 import static com.funsgamex.mxzg.commerce.CommerceCatalog.cashGiftId;
 import static java.nio.charset.StandardCharsets.UTF_8;
 
@@ -19,6 +20,7 @@ import com.funsgamex.mxzg.commerce.firstrecharge.FirstRechargeService;
 import com.funsgamex.mxzg.commerce.fund.FundService;
 import com.funsgamex.mxzg.commerce.monthcard.MonthCardService;
 import com.funsgamex.mxzg.commerce.packs.CommercePacksService;
+import com.funsgamex.mxzg.commerce.triggergift.TriggerGiftService;
 import com.funsgamex.mxzg.network.AssetSyncService;
 import com.funsgamex.mxzg.network.SocketRejection;
 import com.funsgamex.mxzg.privilege.PrivilegeShopService;
@@ -113,6 +115,7 @@ public class CommerceOrders {
     private final PrivilegeShopService privilegeShop;
     private final FundService funds;
     private final CommercePacksService packs;
+    private final TriggerGiftService triggerGifts;
     private final RewardFeedbackService feedback;
     private final GameClock clock;
     private final TransactionTemplate transaction;
@@ -124,7 +127,8 @@ public class CommerceOrders {
                           AssetSyncService assetSync, PlatformTransactionManager manager,
                           ApplicationEventPublisher events, FirstRechargeService firstRecharge,
                           MonthCardService monthCards, PrivilegeShopService privilegeShop, FundService funds,
-                          CommercePacksService packs, RewardFeedbackService feedback, GameClock clock) {
+                          CommercePacksService packs, TriggerGiftService triggerGifts,
+                          RewardFeedbackService feedback, GameClock clock) {
         this.catalog = catalog;
         this.repository = repository;
         this.roles = roles;
@@ -135,6 +139,7 @@ public class CommerceOrders {
         this.privilegeShop = privilegeShop;
         this.funds = funds;
         this.packs = packs;
+        this.triggerGifts = triggerGifts;
         this.feedback = feedback;
         this.clock = clock;
         transaction = new TransactionTemplate(manager);
@@ -153,7 +158,7 @@ public class CommerceOrders {
             String scope = scope(sandboxEnabled);
             var products = catalog.products().stream()
                     // 周期限购商品由礼包状态提供该期现行报价和余量。
-                    .filter(product -> !LIMITED_PACK.equals(product.category()))
+                    .filter(product -> !LIMITED_PACK.equals(product.category()) && !TRIGGER_GIFT.equals(product.category()))
                     .filter(product -> product.minLevel() <= role.level() && product.channelSkus().containsKey(scope))
                     .map(product -> new ProductData(product.productId(), product.category(), product.currency(),
                             product.priceMinor(), product.baseDiamonds(), product.firstBonusDiamonds(),
@@ -167,11 +172,21 @@ public class CommerceOrders {
     /** 角色锁内先处理请求重放，新单写入后同事务校验并预留现金特权。 */
     public OrderData createOrder(String serverId, String roleId, String productId, String catalogVersion,
                                  String requestId, boolean sandboxEnabled) {
+        return createOrder(serverId, roleId, productId, catalogVersion, requestId, sandboxEnabled, null);
+    }
+
+    /** 限时礼包请求另绑定当前报价世代，旧商品的下单和幂等摘要保持兼容。 */
+    public OrderData createOrder(String serverId, String roleId, String productId, String catalogVersion,
+                                 String requestId, boolean sandboxEnabled, String offerId) {
         byte[] requestKey = encodeKey(requestId);
         if (requestKey == null || !CommerceCatalog.isProductId(productId) || !CommerceCatalog.isIdentifier(catalogVersion)) {
             throw rejected("COMMERCE_INVALID_REQUEST", "商品、目录版本或下单请求标识无效");
         }
-        String digest = digest(productId, catalogVersion);
+        boolean triggerGift = productId.startsWith(CommerceCatalog.TRIGGER_GIFT_PREFIX);
+        if (triggerGift ? offerId == null || !ORDER_ID.matcher(offerId).matches() : offerId != null) {
+            throw rejected("COMMERCE_INVALID_REQUEST", "限时礼包报价标识无效");
+        }
+        String digest = digest(productId, catalogVersion, offerId);
         return transaction.execute(status -> {
             var role = requireRole(serverId, roleId, true);
             var existing = repository.byRequest(serverId, roleId, requestKey);
@@ -201,6 +216,8 @@ public class CommerceOrders {
                 funds.reserveCash(serverId, roleId, order.productId(), order.orderId());
             } else if (LIMITED_PACK.equals(order.category())) {
                 packs.reserveCash(serverId, roleId, order.productId(), order.orderId(), createdAt);
+            } else if (TRIGGER_GIFT.equals(order.category())) {
+                triggerGifts.reserveCash(serverId, roleId, productId, offerId, order.orderId(), createdAt);
             }
             return order;
         });
@@ -292,6 +309,8 @@ public class CommerceOrders {
                     }
                     if (LIMITED_PACK.equals(order.category())) {
                         packs.validatePaymentTime(serverId, roleId, order.productId(), order.orderId(), paidAt);
+                    } else if (TRIGGER_GIFT.equals(order.category())) {
+                        triggerGifts.validatePaymentTime(serverId, roleId, order.productId(), order.orderId(), paidAt);
                     }
                 }
                 repository.recordPayment(order.orderId(), result, reference, paidAt, clock.millis());
@@ -301,6 +320,8 @@ public class CommerceOrders {
                     funds.releaseCash(serverId, roleId, order.productId(), order.orderId());
                 } else if (result != OrderStatus.PAID && LIMITED_PACK.equals(order.category())) {
                     packs.releaseCash(serverId, roleId, order.productId(), order.orderId());
+                } else if (result != OrderStatus.PAID && TRIGGER_GIFT.equals(order.category())) {
+                    triggerGifts.releaseCash(serverId, roleId, order.productId(), order.orderId());
                 }
                 return requireOrder(serverId, roleId, verified.orderId(), false).data();
             });
@@ -339,6 +360,8 @@ public class CommerceOrders {
                     notice = funds.fulfillCash(serverId, roleId, order.productId(), orderId, receiptId);
                 } else if (LIMITED_PACK.equals(order.category())) {
                     notice = packs.fulfillCash(serverId, roleId, order.productId(), orderId, receiptId);
+                } else if (TRIGGER_GIFT.equals(order.category())) {
+                    notice = triggerGifts.fulfillCash(serverId, roleId, order.productId(), orderId, receiptId);
                 }
                 if (order.rechargeCredit() > 0) {
                     repository.updateRecharge(serverId, roleId, totalRecharge);
@@ -479,11 +502,15 @@ public class CommerceOrders {
         return bytes.length <= MAX_KEY_BYTES ? bytes : null;
     }
 
-    /** 合法商品和版本标识不含分隔符，摘要唯一绑定原请求的两个字段。 */
-    private static String digest(String productId, String catalogVersion) {
+    /** 合法标识不含分隔符；旧商品摘要不变，限时礼包另绑定原报价。 */
+    private static String digest(String productId, String catalogVersion, String offerId) {
         try {
             var sha = MessageDigest.getInstance("SHA-256");
-            return HexFormat.of().formatHex(sha.digest((productId + ":" + catalogVersion).getBytes(UTF_8)));
+            String fields = productId + ":" + catalogVersion;
+            if (offerId != null) {
+                fields += ":" + offerId;
+            }
+            return HexFormat.of().formatHex(sha.digest(fields.getBytes(UTF_8)));
         } catch (NoSuchAlgorithmException failure) {
             throw new IllegalStateException("SHA-256 摘要不可用", failure);
         }

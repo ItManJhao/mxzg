@@ -42,6 +42,8 @@ public class RewardGrantService {
     private static final int MAX_GOD_EQUIPMENT_DROP_QUANTITY = 2_048;
     /** 原item表的类型索引，仅支持明确接入的领域分路，未知类型没有普通库存兜底。 */
     private final Map<Integer, Integer> types;
+    /** type 9 道具编号按 use_value 关联的权威模板和星级。 */
+    private final Map<Integer, FixedHeroCards.Card> fixedHeroCards;
     /** 仅记录原物品配置 place=1 的装备品质，穿脱返还不经过奖励入口。 */
     private final Map<Integer, Integer> equipmentQualities;
     /** 角色锁、钱包和真实前后资料，由Spring注入。 */
@@ -73,6 +75,9 @@ public class RewardGrantService {
      * @param quantity 最终正理论量，不从客户端接收
      */
     public record Reward(int itemId, long quantity) {}
+
+    /** 含固定星级卡时，席位包括同一份计划中的全部英雄。 */
+    private record Prepared(List<Reward> rewards, int requiredHeroSlots) {}
 
     /**
      * 同一次业务开始时冻结的服务器秒和最高通关关卡酒馆上限，不从客户端接受。
@@ -122,6 +127,8 @@ public class RewardGrantService {
         this.heroes = heroes;
         this.godEquipment = godEquipment;
         this.events = events;
+        var cards = FixedHeroCards.load(json);
+        var fixed = new HashMap<Integer, FixedHeroCards.Card>();
         var index = new HashMap<Integer, Integer>();
         var qualities = new HashMap<Integer, Integer>();
         try (var input = getClass().getResourceAsStream("/gameplay/item.json")) {
@@ -143,11 +150,20 @@ public class RewardGrantService {
                 if (row.path("place").asInt() == 1) {
                     qualities.put(id.asInt(), row.path("rare_mark").asInt());
                 }
+                if (type.asInt() == 9) {
+                    var key = row.path("use_value");
+                    var card = key.isIntegralNumber() && key.canConvertToInt() ? cards.get(key.asInt()) : null;
+                    if (card == null) {
+                        throw new IllegalStateException("固定星级英雄卡 use_value 无效：" + id.asInt());
+                    }
+                    fixed.put(id.asInt(), card);
+                }
             }
         } catch (java.io.IOException failure) {
             throw new IllegalStateException("奖励物品表读取失败", failure);
         }
         types = Map.copyOf(index);
+        fixedHeroCards = Map.copyOf(fixed);
         equipmentQualities = Map.copyOf(qualities);
     }
 
@@ -179,8 +195,11 @@ public class RewardGrantService {
         if (roleId == null || roleId.isBlank() || context == null || random == null) {
             throw new IllegalArgumentException("可信发奖缺少角色、上下文或随机源");
         }
-        var merged = prepare(rewards, context);
+        var plan = prepare(rewards, context);
         roles.lock(roleId);
+        if (plan.requiredHeroSlots() > 0) {
+            heroes.requireFixedStarRoom(roleId, plan.requiredHeroSlots());
+        }
         var before = roles.findById(roleId).orElseThrow();
         if (before.gold() < 0 || before.diamonds() < 0) {
             throw new IllegalStateException("角色持久钱包余额非法");
@@ -194,7 +213,7 @@ public class RewardGrantService {
         var spiritItems = new ArrayList<SpiritInventoryService.Item>();
         var heroItems = new ArrayList<HeroGrantService.Granted>();
         var acquiredEquipment = new LinkedHashMap<Integer, Long>();
-        for (var reward : merged) {
+        for (var reward : plan.rewards()) {
             int id = reward.itemId();
             long requested = reward.quantity();
             int type = requireType(id);
@@ -229,6 +248,13 @@ public class RewardGrantService {
                 }
                 case 7 -> heroItems.addAll(heroes.grant(roleId, id, Math.toIntExact(requested)));
                 case 8 -> spiritItems.addAll(spirits.grant(roleId, id, Math.toIntExact(requested), random));
+                case 9 -> {
+                    var card = fixedHeroCards.get(id);
+                    heroItems.addAll(heroes.grantFixedStar(roleId, card.templateId(), card.star(),
+                            Math.toIntExact(requested)));
+                    // 真实到账及展示使用生成的英雄模板，卡片本身不进入普通库存。
+                    id = card.templateId();
+                }
                 case 11 -> {
                     var change = tavernPoints.credit(roleId, requested, context.tavernLimit());
                     credited = change.quantity();
@@ -270,7 +296,7 @@ public class RewardGrantService {
     }
 
     /** 全量预检并精确合并同ID，保留首次出现顺序；不得拆行绕过精灵批量保护。 */
-    private List<Reward> prepare(List<Reward> rewards, Context context) {
+    private Prepared prepare(List<Reward> rewards, Context context) {
         if (rewards == null) {
             throw new IllegalArgumentException("奖励计划缺失");
         }
@@ -285,12 +311,14 @@ public class RewardGrantService {
         var result = new ArrayList<Reward>();
         long timedQuantity = 0;
         long heroQuantity = 0;
+        boolean hasFixedHeroCard = false;
         for (var entry : merged.entrySet()) {
             int type = requireType(entry.getKey());
             if (type == 8) {
                 SpiritInventoryService.requireSupportedGrant(entry.getKey(), entry.getValue());
-            } else if (type == 7) {
+            } else if (type == 7 || type == 9) {
                 heroQuantity = Math.addExact(heroQuantity, entry.getValue());
+                hasFixedHeroCard |= type == 9;
                 if (heroQuantity > HeroGrantService.MAX_GRANT_QUANTITY) {
                     throw new IllegalArgumentException("英雄奖励合计技术批量超限");
                 }
@@ -307,7 +335,7 @@ public class RewardGrantService {
             }
             result.add(new Reward(entry.getKey(), entry.getValue()));
         }
-        return List.copyOf(result);
+        return new Prepared(List.copyOf(result), hasFixedHeroCard ? Math.toIntExact(heroQuantity) : 0);
     }
 
     /** 按真实item.type及已恢复的特殊ID拒绝未支持能力，未知配置不能落入堆叠兜底。 */
@@ -319,11 +347,16 @@ public class RewardGrantService {
             case 3 -> itemId == 900003;
             case 5 -> itemId == 900101;
             case 6 -> true;
-            case 7 -> {
+            case 7, 9 -> {
                 if (heroes == null) {
                     throw new IllegalArgumentException("奖励英雄领域尚未装配：" + itemId);
                 }
-                heroes.requireSupported(itemId);
+                if (type == 7) {
+                    heroes.requireSupported(itemId);
+                } else {
+                    var card = fixedHeroCards.get(itemId);
+                    heroes.requireSupportedAtStar(card.templateId(), card.star());
+                }
                 yield true;
             }
             case 11 -> itemId == 900401;

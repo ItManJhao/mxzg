@@ -8,6 +8,7 @@ import com.funsgamex.mxzg.inventory.BagChoiceRules;
 import com.funsgamex.mxzg.inventory.BagRandomBoxRules;
 import com.funsgamex.mxzg.reward.RewardGrantService;
 import com.funsgamex.mxzg.reward.RewardGrantService.Reward;
+import com.funsgamex.mxzg.reward.RewardPlanValidator;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -30,8 +31,6 @@ public final class CommercePackRules {
     private static final String RULES_PATH = "gameplay/commerce-pack-rules.json";
     private static final String PRODUCT_PREFIX = "limited_pack_";
     private static final long MAX_PRICE_MINOR = 100_000_000L;
-    private static final int RANDOM_USE_TYPE = 1;
-    private static final int CHOICE_USE_TYPE = 3;
     private static final int DAILY_PURCHASE_TURNS = 150;
     private static final List<Long> DAILY_PURCHASE_THRESHOLDS = List.of(600L, 3000L, 6800L);
 
@@ -76,20 +75,21 @@ public final class CommercePackRules {
 
     /** 应用启动时核对所有奖励及箱子候选，坏配置直接阻断礼包与目录装配。 */
     @Autowired
-    public CommercePackRules(ObjectMapper mapper, RewardGrantService grants, BagRandomBoxRules randomBoxes,
-            BagChoiceRules choiceBoxes) {
-        this(mapper, new ClassPathResource(RULES_PATH), grants, randomBoxes, choiceBoxes);
+    public CommercePackRules(ObjectMapper mapper, RewardPlanValidator validator) {
+        this(mapper, new ClassPathResource(RULES_PATH), validator);
     }
 
     /** 独立资源入口用于验证损坏配置能在应用启动前被拒绝。 */
     CommercePackRules(ObjectMapper mapper, Resource resource, RewardGrantService grants, BagRandomBoxRules randomBoxes,
             BagChoiceRules choiceBoxes) {
+        this(mapper, resource, new RewardPlanValidator(mapper, grants, randomBoxes, choiceBoxes));
+    }
+
+    private CommercePackRules(ObjectMapper mapper, Resource resource, RewardPlanValidator validator) {
         var config = read(mapper, resource);
         require(config != null && config.version() != null && config.version().matches("v105-[0-9a-f]{16}")
                 && "CNY".equals(config.currency()), "版本或币种");
-        var itemUses = loadItemUses(mapper);
-        Consumer<List<Reward>> validateRewards = plan -> validateRewards(plan, grants, randomBoxes, choiceBoxes,
-                itemUses, new HashSet<>());
+        Consumer<List<Reward>> validateRewards = validator::requireSupported;
 
         version = config.version();
         currency = config.currency();
@@ -267,42 +267,6 @@ public final class CommercePackRules {
             case 211 -> 100;
             default -> 1;
         };
-    }
-
-    /** 预检直接发奖以及每一种可能的开箱产物，已识别的箱子缺候选或有循环即拒绝启动。 */
-    private static void validateRewards(List<Reward> plan, RewardGrantService grants, BagRandomBoxRules randomBoxes,
-            BagChoiceRules choiceBoxes, Map<Integer, Integer> itemUses, Set<Integer> ancestors) {
-        nonempty(plan, "发奖计划");
-        grants.requireSupportedPlan(plan);
-        for (var reward : plan) {
-            int itemId = reward.itemId();
-            var useType = itemUses.get(itemId);
-            require(useType != null, "奖励道具缺失 " + itemId);
-            if (useType != RANDOM_USE_TYPE && useType != CHOICE_USE_TYPE) {
-                continue;
-            }
-            require(ancestors.add(itemId), "开箱产物循环 " + itemId);
-            var options = useType == RANDOM_USE_TYPE ? randomBoxes.rewardOptions(itemId) : choiceBoxes.rewardOptions(itemId);
-            for (var option : nonempty(options, "箱子缺少可兑换产物 " + itemId)) {
-                validateRewards(option, grants, randomBoxes, choiceBoxes, itemUses, ancestors);
-            }
-            ancestors.remove(itemId);
-        }
-    }
-
-    /** 复用发奖服务同源物品表识别使用类型，防止能入库但没有兑换路由的箱子通过。 */
-    private static Map<Integer, Integer> loadItemUses(ObjectMapper mapper) {
-        var resource = new ClassPathResource("gameplay/item.json");
-        try (var input = resource.getInputStream()) {
-            var result = new HashMap<Integer, Integer>();
-            for (var row : mapper.readTree(input).path("rows")) {
-                result.put(row.path("idx").asInt(), row.path("use_type").asInt());
-            }
-            require(!result.isEmpty(), "共享物品表缺失");
-            return Map.copyOf(result);
-        } catch (IOException error) {
-            throw new IllegalStateException("礼包配置无法加载共享物品表", error);
-        }
     }
 
     private static Configuration read(ObjectMapper mapper, Resource resource) {

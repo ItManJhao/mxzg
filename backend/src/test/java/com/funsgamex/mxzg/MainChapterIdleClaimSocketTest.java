@@ -279,8 +279,16 @@ class MainChapterIdleClaimSocketTest {
 
     /** 返回全部相关持久事实；只读和重放前后逐表相等，不从通知数量猜测资产未变。 */
     private Map<String, Object> stored(String role) {
+        return stored(role, false);
+    }
+
+    private Map<String, Object> stored(String role, boolean ignoreReconnectPresence) {
+        var profile = jdbc.queryForMap("SELECT * FROM game_role WHERE id=?", role);
+        if (ignoreReconnectPresence) {
+            profile.remove("last_active_at_seconds");
+        }
         return Map.of(
-                "role", jdbc.queryForMap("SELECT * FROM game_role WHERE id=?", role),
+                "role", profile,
                 "chapter", jdbc.queryForList("SELECT * FROM game_main_chapter WHERE role_id=?", role),
                 "idle", jdbc.queryForList("SELECT * FROM game_main_chapter_idle WHERE role_id=?", role),
                 "counters", jdbc.queryForList("SELECT * FROM game_main_chapter_idle_counter WHERE role_id=? ORDER BY group_type", role),
@@ -423,7 +431,7 @@ class MainChapterIdleClaimSocketTest {
             receipt = first.frame().path("body");
             // 不消费Peer缓存的事件，模拟业务未确认统一状态就断线；恢复仍只能使用原请求。
         }
-        var committed = stored(player.role());
+        var committed = stored(player.role(), true);
         try (var restored = new Peer()) {
             var accepted = restored.authenticate(player);
             var initial = accepted.frame().path("body").path("initial");
@@ -437,7 +445,7 @@ class MainChapterIdleClaimSocketTest {
             assertTrue(replay.frame().path("ok").asBoolean());
             assertEquals(receipt, replay.frame().path("body"));
             restored.assertNoStateChange();
-            assertEquals(committed, stored(player.role()));
+            assertEquals(committed, stored(player.role(), true));
             Files.write(Path.of("target/main-idle-claim-status.pb"), status.wire());
             Files.write(Path.of("target/main-idle-claim-restored.pb"), accepted.wire());
         }

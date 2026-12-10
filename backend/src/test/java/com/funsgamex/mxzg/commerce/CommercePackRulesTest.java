@@ -36,7 +36,7 @@ class CommercePackRulesTest {
     /** 使用正式物品、成长、开箱配置与实际发奖预检。测试只读，因此无需事务或角色仓储。 */
     @BeforeAll
     static void loadRules() throws IOException {
-        var heroes = new HeroGrantService(null, null, new HeroGrowthRules(MAPPER), null, null, null, MAPPER, null);
+        var heroes = new HeroGrantService(null, null, new HeroGrowthRules(MAPPER), null, null, null, null, MAPPER, null);
         grants = new RewardGrantService(null, null, null, null, null, null, null, null, MAPPER, heroes, null);
         choiceBoxes = new BagChoiceRules(MAPPER);
         randomBoxes = new BagRandomBoxRules(MAPPER);

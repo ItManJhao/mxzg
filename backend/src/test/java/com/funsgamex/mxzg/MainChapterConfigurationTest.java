@@ -44,6 +44,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -108,6 +109,7 @@ class MainChapterConfigurationTest {
     @Autowired private IdleActivityMaintenanceService idleMaintenance;
     /** 共享类型支持检查只读使用，不在配置预检时发奖。 */
     @Autowired private RewardGrantService grants;
+    @Autowired private ApplicationEventPublisher events;
 
     /** 当前测试身份，不将token写入产物。 */
     private record Player(String role, String token, String hero) {}
@@ -182,6 +184,10 @@ class MainChapterConfigurationTest {
             assertEquals(after.revision(), snapshots.snapshot(player.token()).revision());
         }
         var finalSnapshot = snapshots.snapshot(player.token());
+        var firstWinFacts = jdbc.queryForList("""
+                SELECT source_event_id FROM game_commerce_trigger_fact WHERE role_id=? AND source='MAIN_FIRST_WIN'
+                """, String.class, player.role()).stream().map(Integer::parseInt).sorted().toList();
+        assertEquals(List.of(75, 125, 175, 225, 275, 325, 375, 425, 475, 525), firstWinFacts);
         assertEquals("ENABLED", finalSnapshot.mainChapterIdle().claimState().requestMode());
         Files.write(Path.of("target/chapter-open-scope-550.pb"), GameProtocolCodec.encode(Map.of(
             "version", 1, "kind", "event", "name", "state.changed", "body", finalSnapshot)));
@@ -1038,6 +1044,6 @@ class MainChapterConfigurationTest {
     /** 构建同一依赖但采用指定可信范围的领域实例；测试调用仍由外层真实事务持锁。 */
     private MainChapterService serviceAtLimit(int limit) {
         return new MainChapterService(sessions, roles, jdbc, new MainChapterRules(mapper, limit), powers,
-            battles, rewards, sync, mapper, idleStates, firstRewards);
+            battles, rewards, sync, mapper, idleStates, firstRewards, events);
     }
 }

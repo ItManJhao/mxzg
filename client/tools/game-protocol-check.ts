@@ -1089,6 +1089,48 @@ function checkFirstRechargeWire(): void {
     console.log("PASS first recharge wire contracts, receipt ownership and change push");
 }
 
+/** 检查限时触发礼包的兼容下单、空查询、状态推送和双层角色归属。 */
+function checkTriggerGiftWire(): void {
+    const id = "ed38e48a-bb70-4a35-b079-4133430efe97";
+    const offerId = "b664cc5a-a05d-4943-a371-803e44cf4731";
+    const roleId = "commerce-protocol-role";
+    const request = { version: 1, kind: "request", id } as const;
+    const status = { ...request, name: Protocol.COMMERCE_TRIGGER_GIFT_STATUS, body: {} };
+    const offer = { offerId, productId: "trigger_gift_101", skuId: 101, kind: 4, tabGroup: 200, sortOrder: 2,
+        priceMinor: 3000, currency: "CNY", remaining: 2, triggeredAtMs: 1796054400000, expiresAtMs: 1796061600000,
+        rewards: [{ itemId: 905303, quantity: 1 }] };
+    const create = { ...request, name: Protocol.COMMERCE_ORDER_CREATE, body: { offerId, productId: offer.productId,
+        catalogVersion: "catalog-1", requestId: "bdd4ee3f-95b4-477c-9db6-9e72215e9d88" } };
+    const snapshot = { roleId, unlocked: true, unlockLevel: 5, offers: [offer] };
+    const reply = { ...status, kind: "response", ok: true, body: snapshot } as const;
+    const changed = { version: 1, kind: "event", name: Protocol.COMMERCE_TRIGGER_GIFT_CHANGED,
+        body: { roleId, newlyTriggeredOfferIds: [offerId], status: snapshot } } as const;
+    roundTrip(create);
+    roundTrip(status);
+    roundTrip(reply);
+    roundTrip({ ...reply, body: { ...snapshot, unlocked: false, offers: [] } });
+    roundTrip(changed);
+    roundTrip({ ...changed, body: { ...changed.body, newlyTriggeredOfferIds: [] } });
+    checkResponseIdentity(reply, roleId, [{ ...snapshot, roleId: "other-role" }]);
+    assert.equal(MainSocketOptionsUtils.validatePush(changed, roleId), true);
+    assert.throws(() => MainSocketOptionsUtils.validatePush(changed, "other-role"));
+    const wrongPush = { ...changed, body: { ...changed.body, status: { ...snapshot, roleId: "other-role" } } };
+    const decoded = GameProtocolCodecUtils.decodeGameFrame(GameProtocolCodecUtils.encodeGameFrame(wrongPush));
+    assert.throws(() => MainSocketOptionsUtils.validatePush(decoded, roleId));
+    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...status, name: changed.name }));
+    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...changed, name: status.name }));
+
+    const tsWire = process.argv.find(arg => arg.startsWith("--trigger-gift-ts="))?.slice("--trigger-gift-ts=".length);
+    if (tsWire) {
+        writeFileSync(tsWire, new Uint8Array(GameProtocolCodecUtils.encodeGameFrame(create)));
+    }
+    const javaWire = process.argv.find(arg => arg.startsWith("--trigger-gift-java="))?.slice("--trigger-gift-java=".length);
+    if (javaWire) {
+        assert.deepEqual(GameProtocolCodecUtils.decodeGameFrame(readFileSync(javaWire)), changed);
+    }
+    console.log("PASS trigger gift wire contracts, receipt ownership and change push");
+}
+
 /** 核对双月卡状态、实际到账回执、角色归属和空通知方向。 */
 function checkMonthCardWire(): void {
     const id = "ed38e48a-bb70-4a35-b079-4133430efe97";
@@ -1919,5 +1961,6 @@ checkDreamlandFormationPowerWire();
 checkCommerceWire();
 checkFirstRechargeWire();
 checkMonthCardWire();
+checkTriggerGiftWire();
 checkFundChoiceWire();
 main();

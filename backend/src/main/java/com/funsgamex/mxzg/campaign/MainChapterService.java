@@ -12,8 +12,10 @@ import com.funsgamex.mxzg.auth.SessionService;
 import com.funsgamex.mxzg.hero.*;
 import com.funsgamex.mxzg.network.AssetSyncService;
 import com.funsgamex.mxzg.protocol.GameProtocol;
+import com.funsgamex.mxzg.role.GameplayTriggerFact;
 import com.funsgamex.mxzg.role.RoleRepository;
 import com.funsgamex.mxzg.reward.RewardGrantResult;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -48,6 +50,8 @@ public class MainChapterService {
     private final AssetSyncService sync;
     /** 仅序列化数据库元信息；战报本身为Protobuf二进制。 */
     private final ObjectMapper mapper;
+    /** 首胜结算写入回执后，在同一事务发布绝对关卡事实。 */
+    private final ApplicationEventPublisher events;
 
     /**
      * 当前主线状态与同角色锁内读取的真实里程碑集合，不由通关数推断已领。
@@ -128,7 +132,8 @@ public class MainChapterService {
     public MainChapterService(SessionService sessions, RoleRepository roles, JdbcTemplate jdbc,
             MainChapterRules rules, HeroMainPowerService powers, HeroLineupBattleService battles,
             MainChapterRewardService rewards, AssetSyncService sync, ObjectMapper mapper,
-            MainChapterIdleStateRepository idleStates, MainChapterFirstRewardRules firstRewards) {
+            MainChapterIdleStateRepository idleStates, MainChapterFirstRewardRules firstRewards,
+            ApplicationEventPublisher events) {
         this.idleStates = idleStates;
         this.firstRewards = firstRewards;
         this.sessions = sessions;
@@ -140,6 +145,7 @@ public class MainChapterService {
         this.rewards = rewards;
         this.sync = sync;
         this.mapper = mapper;
+        this.events = events;
     }
 
     /** 登录恢复调用此一致读；不补发奖励、不创建角色主线记录。 */
@@ -292,6 +298,9 @@ public class MainChapterService {
         validateReceipt(receipt, role, battleId);
         jdbc.update("UPDATE game_main_chapter_battle SET settlement_json=? WHERE id=? AND role_id=?",
             mapper.writeValueAsString(receipt), battleId, role);
+        int mission = battle.details().mission();
+        events.publishEvent(new GameplayTriggerFact(role, GameplayTriggerFact.Source.MAIN_FIRST_WIN,
+                Integer.toString(mission), 0, mission));
         return receipt;
     }
 
