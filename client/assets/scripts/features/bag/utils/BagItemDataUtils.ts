@@ -57,7 +57,7 @@ export class BagItemDataUtils {
         }));
     }
 
-    /** 校验本批已恢复的精灵完整列表；缺字段是旧快照未提供，存在时版本、实例、特性和单技能必须全部有效。 */
+    /** 校验整批精灵库存的协议结构和实例身份；技能按服务端给出的槽位顺序保存。 */
     public static readSpiritItems(value: unknown): readonly BagSpiritItem[] {
         if (value === undefined) {
             return Object.freeze([]);
@@ -77,16 +77,16 @@ export class BagItemDataUtils {
             const item = value as Record<string, unknown>;
             if (typeof item.instanceId !== "string" || !item.instanceId.length || item.instanceId.length > 96
                 || instances.has(item.instanceId) || !this.isIndependentSpirit(item.itemId)
-                || !this.positiveUint32(item.abilityId) || item.abilityId > 4 || !Array.isArray(item.skills) || item.skills.length !== 1) {
+                || !this.positiveUint32(item.abilityId) || item.abilityId > 4 || !Array.isArray(item.skills)) {
                 throw new Error("精灵实例、物品或特性无效");
             }
             instances.add(item.instanceId);
-            const skills = item.skills.map(value => {
+            const skills = item.skills.map((value, index) => {
                 if (!value || typeof value !== "object" || Array.isArray(value)) {
                     throw new Error("精灵技能无效");
                 }
                 const skill = value as Record<string, unknown>;
-                if (skill.sort !== 1 || !this.positiveUint32(skill.skillId) || (skill.level !== 1 && skill.level !== 2)) {
+                if (skill.sort !== index + 1 || !this.positiveUint32(skill.skillId) || !this.positiveUint32(skill.level)) {
                     throw new Error("精灵技能顺序、配置或等级无效");
                 }
                 return Object.freeze({ sort: skill.sort, skillId: skill.skillId, level: skill.level });
@@ -101,7 +101,7 @@ export class BagItemDataUtils {
     }
 
     private static isIndependentSpirit(itemId: unknown): itemId is number {
-        return itemId === 2000002 || itemId === 2000003;
+        return this.positiveUint32(itemId) && itemId >= 2000001 && itemId <= 2000006;
     }
 
     /** 对齐协议的正uint32字段，拒绝小数、不安全整数和零，不能用缺省零冒充已生成属性。 */

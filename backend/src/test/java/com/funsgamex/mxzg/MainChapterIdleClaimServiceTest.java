@@ -225,7 +225,7 @@ class MainChapterIdleClaimServiceTest {
         var gameClock = new GameClock("Asia/Shanghai");
         var timedRules = new TimedItemRules(json);
         var timed = new TimedInventoryService(jdbc, sync, timedRules, gameClock);
-        spirits = transactional(new SpiritInventoryService(jdbc, roles, new SpiritRules(json), sync, json),
+        spirits = transactional(new SpiritInventoryService(jdbc, roles, new SpiritRules(json), sync, json, inventory),
                 SpiritInventoryService.class);
         rewards = transactional(new RewardGrantService(roles, experience, inventory, timedRules, timed,
                 spirits, tavernPoints, sync, json), RewardGrantService.class);

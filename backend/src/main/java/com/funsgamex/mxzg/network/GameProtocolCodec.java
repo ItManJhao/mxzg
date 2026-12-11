@@ -49,6 +49,8 @@ public final class GameProtocolCodec {
         "blackMarketListRequest", "blackMarketBuyRequest", "blackMarketState", "blackMarketReceipt",
         "tavernDispatchRefresh", "tavernDispatchStart", "tavernDispatchClaim", "tavernDispatchState", "tavernDispatchReceipt",
         "smithPreviewRequest", "smithForgeRequest", "smithForgeAllRequest", "smithPreview", "smithReceipt",
+        "smithSpiritCombineRequest", "smithSpiritCombineReceipt",
+        "smithGodEquipmentUpgradeRequest", "smithGodEquipmentUpgradeReceipt",
         "dailyDungeonState", "dailyDungeonChallengeRequest", "dailyDungeonReceipt",
         "towerState", "towerFormationSave", "towerRequest", "towerSettlement",
         "dreamlandState", "dreamlandCommand", "dreamlandSettlement", "dreamlandAssistance", "dreamlandRanking",
@@ -220,6 +222,8 @@ public final class GameProtocolCodec {
                 case "smith.preview" -> "smithPreviewRequest";
                 case "smith.forge" -> "smithForgeRequest";
                 case "smith.forge.all" -> "smithForgeAllRequest";
+                case "smith.spirit.combine" -> "smithSpiritCombineRequest";
+                case "smith.god-equipment.upgrade" -> "smithGodEquipmentUpgradeRequest";
                 case "guild.list" -> "guildListRequest";
                 case "guild.change" -> "guildChangeRequest";
                 case "guild.war.formation.save" -> "guildWarFormationCommand";
@@ -361,6 +365,8 @@ public final class GameProtocolCodec {
             case "tavern.dispatch.refresh", "tavern.dispatch.start", "tavern.dispatch.claim" -> "tavernDispatchReceipt";
             case "smith.preview" -> "smithPreview";
             case "smith.forge", "smith.forge.all" -> "smithReceipt";
+            case "smith.spirit.combine" -> "smithSpiritCombineReceipt";
+            case "smith.god-equipment.upgrade" -> "smithGodEquipmentUpgradeReceipt";
             case "guild.list", "guild.change" -> "guildState";
             case "guild.shop.list", "guild.shop.buy" -> "guildShopState";
             case "guild.donation.info", "guild.donation.donate", "guild.donation.claim" -> "guildDonationState";

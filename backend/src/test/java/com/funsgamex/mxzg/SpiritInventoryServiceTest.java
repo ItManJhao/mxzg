@@ -95,7 +95,8 @@ class SpiritInventoryServiceTest {
         roles = new RoleRepository(jdbc, sync, mock(RoleRules.class), mock(HeroCapacityService.class), event -> {});
         var json = new ObjectMapper();
         rules = new SpiritRules(json);
-        var target = new SpiritInventoryService(jdbc, roles, rules, sync, json);
+        var target = new SpiritInventoryService(jdbc, roles, rules, sync, json,
+                new com.funsgamex.mxzg.inventory.InventoryService(jdbc, sync, json, roles));
         var interceptor = new TransactionInterceptor();
         interceptor.setTransactionManager(transactions);
         interceptor.setTransactionAttributeSource(new AnnotationTransactionAttributeSource());

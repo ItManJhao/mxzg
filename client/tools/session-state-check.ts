@@ -179,11 +179,11 @@ function checkSpiritInventory(): void {
  const invalid:unknown[]=[null,{items:[]},{schemaVersion:0,items:[]},{schemaVersion:2,items:[]},
   {schemaVersion:1,items:[valid,valid]},
   ...[
-   {instanceId:""},{instanceId:123},{itemId:2000004},{abilityId:0},{abilityId:5},{abilityId:0x100000000},
-   {skills:[]},{skills:[valid.skills[0],valid.skills[0]]},{skills:[{sort:0,skillId:301,level:1}]},
+   {instanceId:""},{instanceId:123},{itemId:2000007},{abilityId:0},{abilityId:5},{abilityId:0x100000000},
+   {skills:null},{skills:[valid.skills[0],valid.skills[0]]},{skills:[{sort:0,skillId:301,level:1}]},
    {skills:[{sort:1,skillId:0,level:1}]},{skills:[{sort:1,skillId:301,level:0}]},
    {skills:[{sort:1,skillId:301,level:1.5}]},{skills:[{sort:2,skillId:301,level:1}]},
-   {skills:[{sort:1,skillId:301,level:3}]},
+   {skills:[{sort:1,skillId:301,level:0x100000000}]},
   ].map(fields=>({schemaVersion:1,items:[{...valid,...fields}]}))];
  for(const value of invalid){
   assert.throws(()=>model.replaceAll([{itemId:900102,quantity:99}],undefined,value));
@@ -191,6 +191,9 @@ function checkSpiritInventory(): void {
  }
  assert.throws(()=>model.replaceAll([{itemId:2000002,quantity:1}],undefined,inventory),/独立精灵/);
  assert.throws(()=>model.replaceAll([{itemId:2000003,quantity:1}],undefined,inventory),/独立精灵/);
+ for(const itemId of [2000001,2000004,2000005,2000006]){
+  assert.throws(()=>model.replaceAll([{itemId,quantity:1}],undefined,inventory),/独立精灵/);
+ }
  assert.equal(model.snapshot,before);
  model.reset();assert.equal(model.snapshot.spiritItems.length,0);assert.equal(model.snapshot.spiritSynced,false);
 }
@@ -221,11 +224,21 @@ function checkSpiritAssetDelivery(): void {
   const before=model.snapshot, committed=roleCommits;
   assert.throws(()=>assets.apply(changed(state(2,99,{schemaVersion:1,items:[{...spirit,abilityId:0}]}))));
   assert.equal(model.snapshot,before);assert.equal(roleCommits,committed);assert.equal(account.snapshot.role!.gold,1);
-  const replacement=state(2,2,{schemaVersion:1,items:[{...spirit,abilityId:2}]});
-  assert(assets.apply(changed(replacement)));assert.equal(model.snapshot.spiritItems[0].abilityId,2);
+  const newSpirits=[
+   {instanceId:"spirit-one",itemId:2000001,abilityId:1,skills:[]},
+   {instanceId:"spirit-four",itemId:2000004,abilityId:2,skills:[{sort:1,skillId:150010001,level:3}]},
+   {instanceId:"spirit-five",itemId:2000005,abilityId:3,skills:[{sort:1,skillId:150010001,level:3},{sort:2,skillId:150020001,level:2}]},
+   {instanceId:"spirit-six",itemId:2000006,abilityId:4,skills:[{sort:1,skillId:150010001,level:3},{sort:2,skillId:150020001,level:3}]},
+  ];
+  const replacement=state(2,2,{schemaVersion:1,items:[{...spirit,abilityId:2},...newSpirits]});
+  const replacementFrame={...changed(replacement),connectionId:"spirit-snapshot"};
+  const decoded=GameProtocolCodecUtils.decodeGameFrame(GameProtocolCodecUtils.encodeGameFrame(replacementFrame));
+  assert(assets.apply(decoded));assert.equal(model.snapshot.spiritItems[0].abilityId,2);
+  assert.deepEqual(model.snapshot.spiritItems.slice(1),newSpirits,"全量资产推送保留零槽、三级和双槽精灵");
   const seen=updates;
   assert(!assets.apply(changed(initial)));assert.equal(updates,seen);assert.equal(model.snapshot.spiritItems[0].abilityId,2);
   assert(assets.apply({version:1,kind:"response",name:"session.authenticate",ok:true,body:{initial:replacement}}));
+  assert.deepEqual(model.snapshot.spiritItems.slice(1),newSpirits,"重新鉴权完整恢复新增阶级和技能槽位");
   account.replace({busy:false,role:null,error:""});assert.equal(model.snapshot.spiritItems.length,0);
   assert.equal(model.snapshot.spiritSynced,false);
   account.replace({busy:false,role:{...role,id:"other-owner"},error:""});

@@ -436,8 +436,18 @@ export interface ScoreCountRow {
 export interface SpiritDisplayRow {
   /** 同源导出的精灵特性文案，不参与客户端抽样或属性计算 */
   readonly abilities: ReadonlyArray<{ readonly "attributeId": number; readonly "description": string; readonly "id": number; readonly "name": string; readonly "value": number }>;
+  /** 合成所需的金币数量，最高阶为 0 */
+  readonly combineGoldCost: number;
+  /** 合成所需的素材点数，最高阶为 0 */
+  readonly combineNeedPoints: number;
+  /** 升阶目标精灵配置ID，0 表示已达最高阶 */
+  readonly combineTarget: number;
   /** 本批已恢复精灵的物品配置ID */
   readonly idx: number;
+  /** 该阶精灵作为合成素材时提供的点数 */
+  readonly materialPoints: number;
+  /** 该阶精灵可以获得的技能槽上限 */
+  readonly skillMaximum: number;
   /** 已恢复精灵可能生成的技能显示投影，由服务端实例决定选中项 */
   readonly skills: ReadonlyArray<{ readonly "description": string; readonly "icon": string; readonly "level": number; readonly "name": string; readonly "skillId": number }>;
 }
@@ -1851,8 +1861,33 @@ export const CONFIG_SCHEMA = {
         "required": true,
         "type": "array"
       },
+      "combineGoldCost": {
+        "note": "合成所需的金币数量，最高阶为 0",
+        "required": true,
+        "type": "number"
+      },
+      "combineNeedPoints": {
+        "note": "合成所需的素材点数，最高阶为 0",
+        "required": true,
+        "type": "number"
+      },
+      "combineTarget": {
+        "note": "升阶目标精灵配置ID，0 表示已达最高阶",
+        "required": true,
+        "type": "number"
+      },
       "idx": {
         "note": "本批已恢复精灵的物品配置ID",
+        "required": true,
+        "type": "number"
+      },
+      "materialPoints": {
+        "note": "该阶精灵作为合成素材时提供的点数",
+        "required": true,
+        "type": "number"
+      },
+      "skillMaximum": {
+        "note": "该阶精灵可以获得的技能槽上限",
         "required": true,
         "type": "number"
       },

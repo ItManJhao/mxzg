@@ -11,7 +11,6 @@ import com.funsgamex.mxzg.reward.RewardGrantService;
 import com.funsgamex.mxzg.reward.RewardReceiptPayloads;
 import com.funsgamex.mxzg.role.RoleRepository;
 import com.funsgamex.mxzg.time.GameClock;
-import com.funsgamex.mxzg.world.WorldLevelService;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -47,8 +46,8 @@ public class HeroGodEquipmentShopService {
     private final RoleRepository roles;
     /** 以本次可信游戏时钟计算商店自然日。 */
     private final GameClock clock;
-    /** 读取角色当前区服的世界等级。 */
-    private final WorldLevelService worldLevels;
+    /** 购买和其他神装操作使用相同门槛。 */
+    private final GodEquipmentAccess access;
     /** 同源货架、价格、限购与独立兑换奖池。 */
     private final GodEquipmentShopRules shop;
     /** 神装门槛、模板及随机词条与探宝保持一致。 */
@@ -64,14 +63,14 @@ public class HeroGodEquipmentShopService {
 
     /** 装配真实数据库和资产服务，启动时检查普通商城奖励的发放能力。 */
     HeroGodEquipmentShopService(JdbcTemplate jdbc, SessionService sessions, RoleRepository roles, GameClock clock,
-            WorldLevelService worldLevels, GodEquipmentShopRules shop, GodEquipmentRules rules,
+            GodEquipmentAccess access, GodEquipmentShopRules shop, GodEquipmentRules rules,
             GodEquipmentRepository equipment, InventoryService inventory, RewardGrantService grants,
             RewardFeedbackService feedback) {
         this.jdbc = jdbc;
         this.sessions = sessions;
         this.roles = roles;
         this.clock = clock;
-        this.worldLevels = worldLevels;
+        this.access = access;
         this.shop = shop;
         this.rules = rules;
         this.equipment = equipment;
@@ -109,13 +108,7 @@ public class HeroGodEquipmentShopService {
         if (prior != null) {
             return prior;
         }
-        var role = roles.findById(roleId).orElseThrow();
-        if (role.level() < rules.requiredRoleLevel()) {
-            throw failure(HttpStatus.CONFLICT, "GOD_EQUIPMENT_ROLE_LEVEL");
-        }
-        if (worldLevels.current(role.serverId()).level() < rules.requiredWorldLevel()) {
-            throw failure(HttpStatus.CONFLICT, "GOD_EQUIPMENT_WORLD_LEVEL");
-        }
+        access.require(roles.findById(roleId).orElseThrow());
         long now = clock.epochSeconds();
         long resetAt = resetAfter(now);
         if (request.resetAt() != resetAt) {

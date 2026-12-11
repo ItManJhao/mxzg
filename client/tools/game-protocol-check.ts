@@ -23,6 +23,41 @@ import { GameProtocolLogUtils } from "../assets/scripts/game/protocol/GameProtoc
 import {mxzg} from "../assets/scripts/game/protocol/GameProtocol.generated";
 const state={revision:2,role:{id:"role",nickname:"测试😀",level:1,gold:0,diamonds:0,serverId:"local-1"},heroes:[],heroRoster:{capacity:325,buySpaceTimes:1},inventory:[{itemId:900101,quantity:4}]};
 
+/** 升阶回执保持独立实例字符串、真实扣返及角色资产版本。 */
+function checkSmithUpgradeWire(): void {
+    const id = "2703144d-89af-46f3-aa0d-5773a262e641";
+    const roleId = "4d760167-c503-47fd-b678-8fc571dd6df6";
+    const materials = ["aa0866b7-e8d4-4ac4-9143-a959acd8ae67",
+        "c9a635f5-42ab-43e9-a4af-08419a45e051", "2a623849-9358-422d-9fa1-c48ef1942c0d"];
+    const spirit = { version: 1, kind: "request", name: Protocol.SMITH_SPIRIT_COMBINE, id,
+        body: { requestId: id, baseInstanceId: roleId, materialInstanceIds: materials,
+            expectedBaseItemId: 2000003 } } as const;
+    roundTrip(spirit);
+    const spiritReply = { ...spirit, kind: "response", ok: true, body: {
+        requestId: id, roleId, assetRevision: 4_294_967_297,
+        result: { instanceId: roleId, itemId: 2000004, abilityId: 3,
+            skills: [{ sort: 1, skillId: 150010001, level: 3 }, { sort: 2, skillId: 150470001, level: 2 }] },
+        spent: [{ itemId: 900001, quantity: 400_000 }], refunded: [{ itemId: 901401, quantity: 6 }],
+    } } as const;
+    roundTrip(spiritReply);
+    checkResponseIdentity(spiritReply, roleId, [{ ...spiritReply.body, roleId: id }]);
+
+    const god = { ...spirit, name: Protocol.SMITH_GOD_EQUIPMENT_UPGRADE,
+        body: { requestId: id, materialInstanceIds: materials,
+            inheritances: [{ sourceInstanceId: materials[1], position: 2 },
+                { sourceInstanceId: materials[0], position: 1 }] } } as const;
+    roundTrip(god);
+    const godReply = { ...god, kind: "response", ok: true, body: {
+        requestId: id, roleId, assetRevision: 4_294_967_298,
+        result: { instanceId: id, templateId: 1052101, slot: 1, star: 2, quality: 4,
+            modifiers: [{ type: 220, level: 1 }, { type: 223, level: 2 }],
+            attributes: [{ type: 220, value: 174 }] },
+        spent: [{ itemId: 901813, quantity: 4 }, { itemId: 901816, quantity: 20 }],
+    } } as const;
+    roundTrip(godReply);
+    checkResponseIdentity(godReply, roleId, [{ ...godReply.body, roleId: id }]);
+}
+
 /** 验证公会战快照、实时队列、冻结阵容、宝箱和跨语言助阵战报。 */
 function checkGuildWarWire(): void {
     const id = "d2775714-1086-4271-aa41-2178d5b2e14e";
@@ -1959,6 +1994,7 @@ checkRainbowWire();
 checkGuildTechnologyWire();
 checkGuildDungeonWire();
 checkGuildWarWire();
+checkSmithUpgradeWire();
 checkGoddessWire();
 checkGuildDungeonGuardReplays();
 checkWorldBossWire();

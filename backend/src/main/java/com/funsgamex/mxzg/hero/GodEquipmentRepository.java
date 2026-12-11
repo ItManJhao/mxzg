@@ -37,11 +37,22 @@ public class GodEquipmentRepository {
 
     /** 返回本角色全部实例含穿戴状态，按实例和属性槽稳定读取。 */
     public List<Item> list(String roleId) {
-        var entries = jdbc.query("""
+        return readItems("e.role_id=?", roleId);
+    }
+
+    /** 在角色锁内按主键读取三件候选材料，只返回本角色持有的实例。 */
+    List<Item> upgradeMaterials(String roleId, List<String> ids) {
+        return readItems("e.role_id=? AND e.id IN (?,?,?)", roleId, ids.get(0), ids.get(1), ids.get(2));
+    }
+
+    /** 使用相同投影读取快照和候选材料，可选条件由仓储内固定 SQL 提供。 */
+    private List<Item> readItems(String filter, Object... args) {
+        String query = """
                 SELECT e.id,e.template_id,e.slot,e.hero_id,m.position,m.attribute_type,m.attribute_level
                 FROM game_god_equipment e LEFT JOIN game_god_equipment_modifier m ON m.equipment_id=e.id
-                WHERE e.role_id=? ORDER BY e.id,m.position
-                """, rows -> {
+                WHERE %s ORDER BY e.id,m.position
+                """.formatted(filter);
+        var entries = jdbc.query(query, rows -> {
             var items = new LinkedHashMap<String, Entry>();
             while (rows.next()) {
                 String id = rows.getString("id");
@@ -60,7 +71,7 @@ public class GodEquipmentRepository {
                 }
             }
             return List.copyOf(items.values());
-        }, roleId);
+        }, args);
         return entries.stream().map(this::project).toList();
     }
 
@@ -72,7 +83,12 @@ public class GodEquipmentRepository {
 
     /** 将一个未绑定的神装按服务端规则入库，调用者负责版本及事务。 */
     public String create(String roleId, GodEquipmentRules.Definition definition, List<Modifier> modifiers) {
-        rules.itemAttributes(definition, modifiers);
+        return createItem(roleId, definition, modifiers).instanceId();
+    }
+
+    /** 创建实例并构造基于该模板与持久词条的权威结果，供升星回执冻结。 */
+    Item createItem(String roleId, GodEquipmentRules.Definition definition, List<Modifier> modifiers) {
+        var attributes = rules.itemAttributes(definition, modifiers);
         String id = UUID.randomUUID().toString();
         jdbc.update("INSERT INTO game_god_equipment(id,role_id,template_id,slot) VALUES (?,?,?,?)",
                 id, roleId, definition.templateId(), definition.slot());
@@ -83,7 +99,8 @@ public class GodEquipmentRepository {
                     VALUES (?,?,?,?)
                     """, id, index + 1, modifier.type(), modifier.level());
         }
-        return id;
+        return new Item(id, definition.templateId(), definition.slot(), null, List.copyOf(modifiers), attributes,
+                definition.star(), definition.quality());
     }
 
     /** 获得一个 910200 时直接生成可穿戴实例，调用者持角色锁并登记统一资产版本。 */
@@ -91,6 +108,21 @@ public class GodEquipmentRepository {
         var definition = rules.randomEquipmentDrop(random);
         create(roleId, definition, rules.rollModifiers(definition, random));
         return definition.templateId();
+    }
+
+    /** 角色锁内先删词条再删三件未穿戴实例，受影响行异常时由外层事务整体回滚。 */
+    void consumeUpgradeMaterials(String roleId, List<String> ids) {
+        jdbc.update("""
+                DELETE FROM game_god_equipment_modifier WHERE equipment_id IN (
+                    SELECT id FROM game_god_equipment WHERE role_id=? AND hero_id IS NULL AND id IN (?,?,?)
+                )
+                """, roleId, ids.get(0), ids.get(1), ids.get(2));
+        int deleted = jdbc.update("""
+                DELETE FROM game_god_equipment WHERE role_id=? AND hero_id IS NULL AND id IN (?,?,?)
+                """, roleId, ids.get(0), ids.get(1), ids.get(2));
+        if (deleted != ids.size()) {
+            throw new IllegalStateException("神装升星材料已变化");
+        }
     }
 
     /** 同一角色锁事务中将背包已有实例装入指定英雄。 */

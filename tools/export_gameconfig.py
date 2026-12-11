@@ -162,7 +162,7 @@ def hero_config_projections():
 
     return {
         "hero-artifacts": (("items", "slots", "sets"), artifacts, None),
-        "hero-god-equipment-catalog": (("equipment", "products", "sets"), lambda src: shop(src)[1], None),
+        "hero-god-equipment-catalog": (("equipment", "products", "sets", "upgrade"), lambda src: shop(src)[1], None),
         "hero-jewels": (("jewels", "slotStars", "sets"), jewels, 2),
     }
 

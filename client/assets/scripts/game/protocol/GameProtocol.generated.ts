@@ -3040,9 +3040,13 @@ var mxzg = $root.mxzg = (() => {
       Frame.prototype.adventureDiaryClaimRequest = null;
       Frame.prototype.adventureDiaryClaimReceipt = null;
       Frame.prototype.adventureDiaryChanged = null;
+      Frame.prototype.smithSpiritCombineRequest = null;
+      Frame.prototype.smithSpiritCombineReceipt = null;
+      Frame.prototype.smithGodEquipmentUpgradeRequest = null;
+      Frame.prototype.smithGodEquipmentUpgradeReceipt = null;
       let $oneOfFields;
       Object.defineProperty(Frame.prototype, "payload", {
-        get: $util.oneOfGetter($oneOfFields = ["authenticate", "accepted", "snapshot", "inventory", "heartbeat", "kicked", "empty", "login", "servers", "gmGrant", "gmResult", "gmStatus", "formationSave", "formationSaved", "battlePreview", "battlePreviewed", "chapterChallenge", "chapterBattleId", "chapterReceipt", "chapterReplay", "idleEncounter", "chapterIdleClaim", "chapterIdleClaimStatusRequest", "chapterIdleClaimReceipt", "chapterIdleClaimStatus", "rewardNotice", "chapterMilestoneClaim", "chapterMilestoneReceipt", "chapterMilestoneStatus", "heroFirstSummonRequest", "heroFirstSummonReceipt", "heroFirstSummonStatus", "chapterFirstRewardRequest", "chapterFirstRewardReceipt", "chapterFirstRewardStatus", "heroFragmentCombineRequest", "heroFragmentCombineStatusRequest", "heroFragmentCombineReceipt", "heroFragmentCombineStatus", "heroLevelUpgradeRequest", "heroLevelUpgradeStatusRequest", "heroLevelUpgradeReceipt", "heroLevelUpgradeStatus", "roleName", "heroSummonRequest", "heroSummonReceipt", "heroEquipmentChangeRequest", "heroEquipmentChangeReceipt", "marketState", "marketBuyRequest", "marketRefreshRequest", "marketReceipt", "dailyDungeonState", "dailyDungeonChallengeRequest", "dailyDungeonReceipt", "gmSetRoleLevel", "gmSetChapter", "gmSetTime", "gmTime", "roleImageChange", "roleRename", "roleTitles", "roleImages", "roleDecorations", "roleDecorationId", "rolePeerageDisplay", "heroStageAdvanceRequest", "heroStageAdvanceReceipt", "heroStageAdvanceStatus", "heroStageAdvanceStatusRequest", "heroLockSetRequest", "heroLockSetReceipt", "heroStarUpgradeRequest", "heroStarUpgradeReceipt", "heroJewelChangeRequest", "heroJewelChangeReceipt", "heroGodEquipmentChangeRequest", "heroGodEquipmentChangeReceipt", "heroGodEquipmentDrawRequest", "heroGodEquipmentDrawReceipt", "heroArtifactChangeRequest", "heroArtifactChangeReceipt", "godEquipmentShopBuyRequest", "godEquipmentShopBuyReceipt", "guildListRequest", "guildChangeRequest", "guildState", "vipClaimRequest", "vipClaimReceipt", "towerState", "towerFormationSave", "towerRequest", "towerSettlement", "arenaState", "arenaChallengeRequest", "arenaReplayRequest", "arenaReplay", "arenaSettlement", "arenaTicketBuyRequest", "arenaTicketPurchase", "chapterQuickBattleState", "chapterQuickBattleClaim", "chapterQuickBattleReceipt", "formationPowerRequest", "formationPower", "guildShopBuyRequest", "guildShopState", "guildDonationRequest", "guildDonationState", "guildRankingState", "questClaimRequest", "questSnapshot", "questClaimReceipt", "questChanged", "rankingListRequest", "rankingLikeRequest", "rankingOverview", "rankingDetail", "rankingLikeReceipt", "mailCommand", "mailboxState", "mailboxReceipt", "friendSearchRequest", "friendChangeRequest", "friendState", "friendSearchResult", "friendChangeResult", "arenaRanking", "arenaSeason", "arenaChestRequest", "arenaChestReceipt", "arenaLikeRequest", "arenaLikeReceipt", "arenaDefense", "arenaDefenseSave", "arenaDefenseSaved", "arenaShopState", "arenaShopBuy", "arenaShopReceipt", "chatHistoryRequest", "chatSendRequest", "chatReadRequest", "chatHistory", "chatSendResult", "chatOverview", "blackMarketListRequest", "blackMarketBuyRequest", "blackMarketState", "blackMarketReceipt", "smithPreviewRequest", "smithForgeRequest", "smithForgeAllRequest", "smithPreview", "smithReceipt", "dreamlandState", "dreamlandCommand", "dreamlandSettlement", "dreamlandAssistance", "dreamlandRanking", "dreamlandFormationPowerRequest", "dreamlandFormationPower", "trialState", "trialCommand", "trialSettlement", "trialAssistance", "trialShopState", "trialShopBuy", "trialShopReceipt", "rainbowState", "rainbowChallengeRequest", "rainbowChallengeResponse", "rainbowHistoryRequest", "rainbowHistory", "rainbowReplayRequest", "rainbowLineupSaved", "guildTechnologyState", "guildTechnologyCommand", "guildTechnologyReceipt", "guildDungeonState", "guildDungeonFormationSaved", "guildDungeonChallenge", "guildDungeonReceipt", "guildDungeonLast", "guildDungeonDamageRanking", "guildDungeonPurchase", "guildDungeonPurchaseReceipt", "guildWorldBossState", "guildWorldBossFormationSaved", "guildWorldBossBattleCommand", "guildWorldBossReceipt", "guildWorldBossLast", "guildWorldBossRankQuery", "guildWorldBossRanking", "guildWorldBossOpponents", "guildWorldBossHistory", "guildWorldBossReplayQuery", "guildWorldBossSchedule", "guildWarState", "guildWarFormationCommand", "guildWarOrderCommand", "guildWarWriteReceipt", "guildWarHistoryQuery", "guildWarBattleResults", "guildWarReplayQuery", "guildWarReplay", "guildWarChestState", "guildWarChestCommand", "guildWarChestReceipt", "guildWarActiveRoad", "guildWarMemberQuery", "guildWarMemberDetail", "goddessState", "goddessTrainingCommand", "goddessTrainingReceipt", "tavernDispatchStart", "tavernDispatchClaim", "tavernDispatchState", "tavernDispatchReceipt", "tavernDispatchRefresh", "altarSacrificeRequest", "altarSacrificeReceipt", "altarRebornRequest", "altarRebornReceipt", "altarShopState", "altarShopBuyRequest", "altarShopRefreshRequest", "altarShopReceipt", "blessingState", "blessingRefreshRequest", "blessingDrawRequest", "blessingLuckyClaimRequest", "blessingPoolReceipt", "blessingShopState", "blessingShopBuyRequest", "blessingShopRefreshRequest", "blessingShopReceipt", "roleSetLanguage", "roleLanguageSet", "gmTemplateMailRequest", "gmTemplateMailReceipt", "commerceCatalog", "commerceOrderCreateRequest", "commerceOrderCreated", "commerceSandboxConfirmRequest", "commerceSandboxConfirmed", "commerceOrderSyncRequest", "commerceOrdersSynced", "commerceOrderFulfilled", "firstRechargeState", "firstRechargeClaimRequest", "firstRechargeClaimReceipt", "monthCardStatus", "monthCardClaimRequest", "monthCardClaimReceipt", "privilegeShopStatus", "privilegeShopBuyRequest", "privilegeShopClaimRequest", "privilegeShopReceipt", "fundStatus", "fundClaimRequest", "fundClaimReceipt", "bagChoiceUseRequest", "bagChoiceUseReceipt", "dailyPurchaseStatus", "dailyPurchaseClaimRequest", "dailyPurchaseReceipt", "dailyPurchaseChanged", "packsStatusRequest", "packsStatus", "packsClaimFreeRequest", "packsFreeReceipt", "packsChanged", "bagRandomBoxUseRequest", "bagRandomBoxUseReceipt", "triggerGiftStatus", "triggerGiftChanged", "heroPassStatus", "heroPassClaimRewardRequest", "heroPassClaimRewardReceipt", "heroPassClaimTaskRequest", "heroPassClaimTaskReceipt", "heroPassBuyLevelsRequest", "heroPassBuyLevelsReceipt", "heroPassChanged", "adventureDiaryStatus", "adventureDiaryClaimRequest", "adventureDiaryClaimReceipt", "adventureDiaryChanged"]),
+        get: $util.oneOfGetter($oneOfFields = ["authenticate", "accepted", "snapshot", "inventory", "heartbeat", "kicked", "empty", "login", "servers", "gmGrant", "gmResult", "gmStatus", "formationSave", "formationSaved", "battlePreview", "battlePreviewed", "chapterChallenge", "chapterBattleId", "chapterReceipt", "chapterReplay", "idleEncounter", "chapterIdleClaim", "chapterIdleClaimStatusRequest", "chapterIdleClaimReceipt", "chapterIdleClaimStatus", "rewardNotice", "chapterMilestoneClaim", "chapterMilestoneReceipt", "chapterMilestoneStatus", "heroFirstSummonRequest", "heroFirstSummonReceipt", "heroFirstSummonStatus", "chapterFirstRewardRequest", "chapterFirstRewardReceipt", "chapterFirstRewardStatus", "heroFragmentCombineRequest", "heroFragmentCombineStatusRequest", "heroFragmentCombineReceipt", "heroFragmentCombineStatus", "heroLevelUpgradeRequest", "heroLevelUpgradeStatusRequest", "heroLevelUpgradeReceipt", "heroLevelUpgradeStatus", "roleName", "heroSummonRequest", "heroSummonReceipt", "heroEquipmentChangeRequest", "heroEquipmentChangeReceipt", "marketState", "marketBuyRequest", "marketRefreshRequest", "marketReceipt", "dailyDungeonState", "dailyDungeonChallengeRequest", "dailyDungeonReceipt", "gmSetRoleLevel", "gmSetChapter", "gmSetTime", "gmTime", "roleImageChange", "roleRename", "roleTitles", "roleImages", "roleDecorations", "roleDecorationId", "rolePeerageDisplay", "heroStageAdvanceRequest", "heroStageAdvanceReceipt", "heroStageAdvanceStatus", "heroStageAdvanceStatusRequest", "heroLockSetRequest", "heroLockSetReceipt", "heroStarUpgradeRequest", "heroStarUpgradeReceipt", "heroJewelChangeRequest", "heroJewelChangeReceipt", "heroGodEquipmentChangeRequest", "heroGodEquipmentChangeReceipt", "heroGodEquipmentDrawRequest", "heroGodEquipmentDrawReceipt", "heroArtifactChangeRequest", "heroArtifactChangeReceipt", "godEquipmentShopBuyRequest", "godEquipmentShopBuyReceipt", "guildListRequest", "guildChangeRequest", "guildState", "vipClaimRequest", "vipClaimReceipt", "towerState", "towerFormationSave", "towerRequest", "towerSettlement", "arenaState", "arenaChallengeRequest", "arenaReplayRequest", "arenaReplay", "arenaSettlement", "arenaTicketBuyRequest", "arenaTicketPurchase", "chapterQuickBattleState", "chapterQuickBattleClaim", "chapterQuickBattleReceipt", "formationPowerRequest", "formationPower", "guildShopBuyRequest", "guildShopState", "guildDonationRequest", "guildDonationState", "guildRankingState", "questClaimRequest", "questSnapshot", "questClaimReceipt", "questChanged", "rankingListRequest", "rankingLikeRequest", "rankingOverview", "rankingDetail", "rankingLikeReceipt", "mailCommand", "mailboxState", "mailboxReceipt", "friendSearchRequest", "friendChangeRequest", "friendState", "friendSearchResult", "friendChangeResult", "arenaRanking", "arenaSeason", "arenaChestRequest", "arenaChestReceipt", "arenaLikeRequest", "arenaLikeReceipt", "arenaDefense", "arenaDefenseSave", "arenaDefenseSaved", "arenaShopState", "arenaShopBuy", "arenaShopReceipt", "chatHistoryRequest", "chatSendRequest", "chatReadRequest", "chatHistory", "chatSendResult", "chatOverview", "blackMarketListRequest", "blackMarketBuyRequest", "blackMarketState", "blackMarketReceipt", "smithPreviewRequest", "smithForgeRequest", "smithForgeAllRequest", "smithPreview", "smithReceipt", "dreamlandState", "dreamlandCommand", "dreamlandSettlement", "dreamlandAssistance", "dreamlandRanking", "dreamlandFormationPowerRequest", "dreamlandFormationPower", "trialState", "trialCommand", "trialSettlement", "trialAssistance", "trialShopState", "trialShopBuy", "trialShopReceipt", "rainbowState", "rainbowChallengeRequest", "rainbowChallengeResponse", "rainbowHistoryRequest", "rainbowHistory", "rainbowReplayRequest", "rainbowLineupSaved", "guildTechnologyState", "guildTechnologyCommand", "guildTechnologyReceipt", "guildDungeonState", "guildDungeonFormationSaved", "guildDungeonChallenge", "guildDungeonReceipt", "guildDungeonLast", "guildDungeonDamageRanking", "guildDungeonPurchase", "guildDungeonPurchaseReceipt", "guildWorldBossState", "guildWorldBossFormationSaved", "guildWorldBossBattleCommand", "guildWorldBossReceipt", "guildWorldBossLast", "guildWorldBossRankQuery", "guildWorldBossRanking", "guildWorldBossOpponents", "guildWorldBossHistory", "guildWorldBossReplayQuery", "guildWorldBossSchedule", "guildWarState", "guildWarFormationCommand", "guildWarOrderCommand", "guildWarWriteReceipt", "guildWarHistoryQuery", "guildWarBattleResults", "guildWarReplayQuery", "guildWarReplay", "guildWarChestState", "guildWarChestCommand", "guildWarChestReceipt", "guildWarActiveRoad", "guildWarMemberQuery", "guildWarMemberDetail", "goddessState", "goddessTrainingCommand", "goddessTrainingReceipt", "tavernDispatchStart", "tavernDispatchClaim", "tavernDispatchState", "tavernDispatchReceipt", "tavernDispatchRefresh", "altarSacrificeRequest", "altarSacrificeReceipt", "altarRebornRequest", "altarRebornReceipt", "altarShopState", "altarShopBuyRequest", "altarShopRefreshRequest", "altarShopReceipt", "blessingState", "blessingRefreshRequest", "blessingDrawRequest", "blessingLuckyClaimRequest", "blessingPoolReceipt", "blessingShopState", "blessingShopBuyRequest", "blessingShopRefreshRequest", "blessingShopReceipt", "roleSetLanguage", "roleLanguageSet", "gmTemplateMailRequest", "gmTemplateMailReceipt", "commerceCatalog", "commerceOrderCreateRequest", "commerceOrderCreated", "commerceSandboxConfirmRequest", "commerceSandboxConfirmed", "commerceOrderSyncRequest", "commerceOrdersSynced", "commerceOrderFulfilled", "firstRechargeState", "firstRechargeClaimRequest", "firstRechargeClaimReceipt", "monthCardStatus", "monthCardClaimRequest", "monthCardClaimReceipt", "privilegeShopStatus", "privilegeShopBuyRequest", "privilegeShopClaimRequest", "privilegeShopReceipt", "fundStatus", "fundClaimRequest", "fundClaimReceipt", "bagChoiceUseRequest", "bagChoiceUseReceipt", "dailyPurchaseStatus", "dailyPurchaseClaimRequest", "dailyPurchaseReceipt", "dailyPurchaseChanged", "packsStatusRequest", "packsStatus", "packsClaimFreeRequest", "packsFreeReceipt", "packsChanged", "bagRandomBoxUseRequest", "bagRandomBoxUseReceipt", "triggerGiftStatus", "triggerGiftChanged", "heroPassStatus", "heroPassClaimRewardRequest", "heroPassClaimRewardReceipt", "heroPassClaimTaskRequest", "heroPassClaimTaskReceipt", "heroPassBuyLevelsRequest", "heroPassBuyLevelsReceipt", "heroPassChanged", "adventureDiaryStatus", "adventureDiaryClaimRequest", "adventureDiaryClaimReceipt", "adventureDiaryChanged", "smithSpiritCombineRequest", "smithSpiritCombineReceipt", "smithGodEquipmentUpgradeRequest", "smithGodEquipmentUpgradeReceipt"]),
         set: $util.oneOfSetter($oneOfFields)
       });
       Frame.create = function create(properties) {
@@ -4527,6 +4531,26 @@ var mxzg = $root.mxzg = (() => {
             /* id 297, wireType 2 =*/
             2378
           ).fork(), q + 1).ldelim();
+        if (message.smithSpiritCombineRequest != null && Object.hasOwnProperty.call(message, "smithSpiritCombineRequest"))
+          $root.mxzg.game.SmithSpiritCombineRequest.encode(message.smithSpiritCombineRequest, writer.uint32(
+            /* id 298, wireType 2 =*/
+            2386
+          ).fork(), q + 1).ldelim();
+        if (message.smithSpiritCombineReceipt != null && Object.hasOwnProperty.call(message, "smithSpiritCombineReceipt"))
+          $root.mxzg.game.SmithSpiritCombineReceipt.encode(message.smithSpiritCombineReceipt, writer.uint32(
+            /* id 299, wireType 2 =*/
+            2394
+          ).fork(), q + 1).ldelim();
+        if (message.smithGodEquipmentUpgradeRequest != null && Object.hasOwnProperty.call(message, "smithGodEquipmentUpgradeRequest"))
+          $root.mxzg.game.SmithGodEquipmentUpgradeRequest.encode(message.smithGodEquipmentUpgradeRequest, writer.uint32(
+            /* id 300, wireType 2 =*/
+            2402
+          ).fork(), q + 1).ldelim();
+        if (message.smithGodEquipmentUpgradeReceipt != null && Object.hasOwnProperty.call(message, "smithGodEquipmentUpgradeReceipt"))
+          $root.mxzg.game.SmithGodEquipmentUpgradeReceipt.encode(message.smithGodEquipmentUpgradeReceipt, writer.uint32(
+            /* id 301, wireType 2 =*/
+            2410
+          ).fork(), q + 1).ldelim();
         return writer;
       };
       Frame.decode = function decode(reader, length, error, long) {
@@ -5730,6 +5754,22 @@ var mxzg = $root.mxzg = (() => {
             }
             case 297: {
               message.adventureDiaryChanged = $root.mxzg.game.AdventureDiaryChanged.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 298: {
+              message.smithSpiritCombineRequest = $root.mxzg.game.SmithSpiritCombineRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 299: {
+              message.smithSpiritCombineReceipt = $root.mxzg.game.SmithSpiritCombineReceipt.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 300: {
+              message.smithGodEquipmentUpgradeRequest = $root.mxzg.game.SmithGodEquipmentUpgradeRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 301: {
+              message.smithGodEquipmentUpgradeReceipt = $root.mxzg.game.SmithGodEquipmentUpgradeReceipt.decode(reader, reader.uint32(), void 0, long + 1);
               break;
             }
             default:
@@ -8659,6 +8699,46 @@ var mxzg = $root.mxzg = (() => {
               return "adventureDiaryChanged." + error;
           }
         }
+        if (message.smithSpiritCombineRequest != null && Object.hasOwnProperty.call(message, "smithSpiritCombineRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.SmithSpiritCombineRequest.verify(message.smithSpiritCombineRequest, long + 1);
+            if (error)
+              return "smithSpiritCombineRequest." + error;
+          }
+        }
+        if (message.smithSpiritCombineReceipt != null && Object.hasOwnProperty.call(message, "smithSpiritCombineReceipt")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.SmithSpiritCombineReceipt.verify(message.smithSpiritCombineReceipt, long + 1);
+            if (error)
+              return "smithSpiritCombineReceipt." + error;
+          }
+        }
+        if (message.smithGodEquipmentUpgradeRequest != null && Object.hasOwnProperty.call(message, "smithGodEquipmentUpgradeRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.SmithGodEquipmentUpgradeRequest.verify(message.smithGodEquipmentUpgradeRequest, long + 1);
+            if (error)
+              return "smithGodEquipmentUpgradeRequest." + error;
+          }
+        }
+        if (message.smithGodEquipmentUpgradeReceipt != null && Object.hasOwnProperty.call(message, "smithGodEquipmentUpgradeReceipt")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.SmithGodEquipmentUpgradeReceipt.verify(message.smithGodEquipmentUpgradeReceipt, long + 1);
+            if (error)
+              return "smithGodEquipmentUpgradeReceipt." + error;
+          }
+        }
         return null;
       };
       Frame.fromObject = function fromObject(object, long) {
@@ -10127,6 +10207,26 @@ var mxzg = $root.mxzg = (() => {
           if (!$util.isObject(object.adventureDiaryChanged))
             throw TypeError(".mxzg.game.Frame.adventureDiaryChanged: object expected");
           message.adventureDiaryChanged = $root.mxzg.game.AdventureDiaryChanged.fromObject(object.adventureDiaryChanged, long + 1);
+        }
+        if (object.smithSpiritCombineRequest != null) {
+          if (!$util.isObject(object.smithSpiritCombineRequest))
+            throw TypeError(".mxzg.game.Frame.smithSpiritCombineRequest: object expected");
+          message.smithSpiritCombineRequest = $root.mxzg.game.SmithSpiritCombineRequest.fromObject(object.smithSpiritCombineRequest, long + 1);
+        }
+        if (object.smithSpiritCombineReceipt != null) {
+          if (!$util.isObject(object.smithSpiritCombineReceipt))
+            throw TypeError(".mxzg.game.Frame.smithSpiritCombineReceipt: object expected");
+          message.smithSpiritCombineReceipt = $root.mxzg.game.SmithSpiritCombineReceipt.fromObject(object.smithSpiritCombineReceipt, long + 1);
+        }
+        if (object.smithGodEquipmentUpgradeRequest != null) {
+          if (!$util.isObject(object.smithGodEquipmentUpgradeRequest))
+            throw TypeError(".mxzg.game.Frame.smithGodEquipmentUpgradeRequest: object expected");
+          message.smithGodEquipmentUpgradeRequest = $root.mxzg.game.SmithGodEquipmentUpgradeRequest.fromObject(object.smithGodEquipmentUpgradeRequest, long + 1);
+        }
+        if (object.smithGodEquipmentUpgradeReceipt != null) {
+          if (!$util.isObject(object.smithGodEquipmentUpgradeReceipt))
+            throw TypeError(".mxzg.game.Frame.smithGodEquipmentUpgradeReceipt: object expected");
+          message.smithGodEquipmentUpgradeReceipt = $root.mxzg.game.SmithGodEquipmentUpgradeReceipt.fromObject(object.smithGodEquipmentUpgradeReceipt, long + 1);
         }
         return message;
       };
@@ -11600,6 +11700,26 @@ var mxzg = $root.mxzg = (() => {
           object.adventureDiaryChanged = $root.mxzg.game.AdventureDiaryChanged.toObject(message.adventureDiaryChanged, options, q + 1);
           if (options.oneofs)
             object.payload = "adventureDiaryChanged";
+        }
+        if (message.smithSpiritCombineRequest != null && Object.hasOwnProperty.call(message, "smithSpiritCombineRequest")) {
+          object.smithSpiritCombineRequest = $root.mxzg.game.SmithSpiritCombineRequest.toObject(message.smithSpiritCombineRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "smithSpiritCombineRequest";
+        }
+        if (message.smithSpiritCombineReceipt != null && Object.hasOwnProperty.call(message, "smithSpiritCombineReceipt")) {
+          object.smithSpiritCombineReceipt = $root.mxzg.game.SmithSpiritCombineReceipt.toObject(message.smithSpiritCombineReceipt, options, q + 1);
+          if (options.oneofs)
+            object.payload = "smithSpiritCombineReceipt";
+        }
+        if (message.smithGodEquipmentUpgradeRequest != null && Object.hasOwnProperty.call(message, "smithGodEquipmentUpgradeRequest")) {
+          object.smithGodEquipmentUpgradeRequest = $root.mxzg.game.SmithGodEquipmentUpgradeRequest.toObject(message.smithGodEquipmentUpgradeRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "smithGodEquipmentUpgradeRequest";
+        }
+        if (message.smithGodEquipmentUpgradeReceipt != null && Object.hasOwnProperty.call(message, "smithGodEquipmentUpgradeReceipt")) {
+          object.smithGodEquipmentUpgradeReceipt = $root.mxzg.game.SmithGodEquipmentUpgradeReceipt.toObject(message.smithGodEquipmentUpgradeReceipt, options, q + 1);
+          if (options.oneofs)
+            object.payload = "smithGodEquipmentUpgradeReceipt";
         }
         return object;
       };
@@ -28548,6 +28668,1180 @@ var mxzg = $root.mxzg = (() => {
         return typeUrlPrefix + "/mxzg.game.SmithPreviewRequest";
       };
       return SmithPreviewRequest;
+    })();
+    game.SmithSpiritCombineRequest = (function() {
+      function SmithSpiritCombineRequest(properties) {
+        this.materialInstanceIds = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      SmithSpiritCombineRequest.prototype.requestId = "";
+      SmithSpiritCombineRequest.prototype.baseInstanceId = "";
+      SmithSpiritCombineRequest.prototype.materialInstanceIds = $util.emptyArray;
+      SmithSpiritCombineRequest.prototype.expectedBaseItemId = 0;
+      SmithSpiritCombineRequest.create = function create(properties) {
+        return new SmithSpiritCombineRequest(properties);
+      };
+      SmithSpiritCombineRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.baseInstanceId);
+        if (message.materialInstanceIds != null && message.materialInstanceIds.length)
+          for (let i = 0; i < message.materialInstanceIds.length; ++i)
+            writer.uint32(
+              /* id 3, wireType 2 =*/
+              26
+            ).string(message.materialInstanceIds[i]);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).uint32(message.expectedBaseItemId);
+        return writer;
+      };
+      SmithSpiritCombineRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.SmithSpiritCombineRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.baseInstanceId = reader.string();
+              break;
+            }
+            case 3: {
+              if (!(message.materialInstanceIds && message.materialInstanceIds.length))
+                message.materialInstanceIds = [];
+              message.materialInstanceIds.push(reader.string());
+              break;
+            }
+            case 4: {
+              message.expectedBaseItemId = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "baseInstanceId"))
+          throw $util.ProtocolError("missing required 'baseInstanceId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "expectedBaseItemId"))
+          throw $util.ProtocolError("missing required 'expectedBaseItemId'", { instance: message });
+        return message;
+      };
+      SmithSpiritCombineRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isString(message.baseInstanceId))
+          return "baseInstanceId: string expected";
+        if (message.materialInstanceIds != null && Object.hasOwnProperty.call(message, "materialInstanceIds")) {
+          if (!Array.isArray(message.materialInstanceIds))
+            return "materialInstanceIds: array expected";
+          for (let i = 0; i < message.materialInstanceIds.length; ++i)
+            if (!$util.isString(message.materialInstanceIds[i]))
+              return "materialInstanceIds: string[] expected";
+        }
+        if (!$util.isInteger(message.expectedBaseItemId))
+          return "expectedBaseItemId: integer expected";
+        return null;
+      };
+      SmithSpiritCombineRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.SmithSpiritCombineRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.SmithSpiritCombineRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.SmithSpiritCombineRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.baseInstanceId != null)
+          message.baseInstanceId = String(object.baseInstanceId);
+        if (object.materialInstanceIds) {
+          if (!Array.isArray(object.materialInstanceIds))
+            throw TypeError(".mxzg.game.SmithSpiritCombineRequest.materialInstanceIds: array expected");
+          message.materialInstanceIds = [];
+          for (let i = 0; i < object.materialInstanceIds.length; ++i)
+            message.materialInstanceIds[i] = String(object.materialInstanceIds[i]);
+        }
+        if (object.expectedBaseItemId != null)
+          message.expectedBaseItemId = object.expectedBaseItemId >>> 0;
+        return message;
+      };
+      SmithSpiritCombineRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+          object.materialInstanceIds = [];
+        if (options.defaults) {
+          object.requestId = "";
+          object.baseInstanceId = "";
+          object.expectedBaseItemId = 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.baseInstanceId != null && Object.hasOwnProperty.call(message, "baseInstanceId"))
+          object.baseInstanceId = message.baseInstanceId;
+        if (message.materialInstanceIds && message.materialInstanceIds.length) {
+          object.materialInstanceIds = [];
+          for (let j = 0; j < message.materialInstanceIds.length; ++j)
+            object.materialInstanceIds[j] = message.materialInstanceIds[j];
+        }
+        if (message.expectedBaseItemId != null && Object.hasOwnProperty.call(message, "expectedBaseItemId"))
+          object.expectedBaseItemId = message.expectedBaseItemId;
+        return object;
+      };
+      SmithSpiritCombineRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      SmithSpiritCombineRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.SmithSpiritCombineRequest";
+      };
+      return SmithSpiritCombineRequest;
+    })();
+    game.SmithItemAmount = (function() {
+      function SmithItemAmount(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      SmithItemAmount.prototype.itemId = 0;
+      SmithItemAmount.prototype.quantity = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      SmithItemAmount.create = function create(properties) {
+        return new SmithItemAmount(properties);
+      };
+      SmithItemAmount.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).uint32(message.itemId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).int64(message.quantity);
+        return writer;
+      };
+      SmithItemAmount.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.SmithItemAmount();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.itemId = reader.uint32();
+              break;
+            }
+            case 2: {
+              message.quantity = reader.int64();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "itemId"))
+          throw $util.ProtocolError("missing required 'itemId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "quantity"))
+          throw $util.ProtocolError("missing required 'quantity'", { instance: message });
+        return message;
+      };
+      SmithItemAmount.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.itemId))
+          return "itemId: integer expected";
+        if (!$util.isInteger(message.quantity) && !(message.quantity && $util.isInteger(message.quantity.low) && $util.isInteger(message.quantity.high)))
+          return "quantity: integer|Long expected";
+        return null;
+      };
+      SmithItemAmount.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.SmithItemAmount)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.SmithItemAmount: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.SmithItemAmount();
+        if (object.itemId != null)
+          message.itemId = object.itemId >>> 0;
+        if (object.quantity != null) {
+          if ($util.Long)
+            message.quantity = $util.Long.fromValue(object.quantity, false);
+          else if (typeof object.quantity === "string")
+            message.quantity = parseInt(object.quantity, 10);
+          else if (typeof object.quantity === "number")
+            message.quantity = object.quantity;
+          else if (typeof object.quantity === "object")
+            message.quantity = new $util.LongBits(object.quantity.low >>> 0, object.quantity.high >>> 0).toNumber();
+        }
+        return message;
+      };
+      SmithItemAmount.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.itemId = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.quantity = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.quantity = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+        }
+        if (message.itemId != null && Object.hasOwnProperty.call(message, "itemId"))
+          object.itemId = message.itemId;
+        if (message.quantity != null && Object.hasOwnProperty.call(message, "quantity"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.quantity = typeof message.quantity === "number" ? BigInt(message.quantity) : $util.Long.fromBits(message.quantity.low >>> 0, message.quantity.high >>> 0, false).toBigInt();
+          else if (typeof message.quantity === "number")
+            object.quantity = options.longs === String ? String(message.quantity) : message.quantity;
+          else
+            object.quantity = options.longs === String ? $util.Long.prototype.toString.call(message.quantity) : options.longs === Number ? new $util.LongBits(message.quantity.low >>> 0, message.quantity.high >>> 0).toNumber() : message.quantity;
+        return object;
+      };
+      SmithItemAmount.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      SmithItemAmount.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.SmithItemAmount";
+      };
+      return SmithItemAmount;
+    })();
+    game.SmithSpiritCombineReceipt = (function() {
+      function SmithSpiritCombineReceipt(properties) {
+        this.spent = [];
+        this.refunded = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      SmithSpiritCombineReceipt.prototype.requestId = "";
+      SmithSpiritCombineReceipt.prototype.roleId = "";
+      SmithSpiritCombineReceipt.prototype.assetRevision = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      SmithSpiritCombineReceipt.prototype.result = null;
+      SmithSpiritCombineReceipt.prototype.spent = $util.emptyArray;
+      SmithSpiritCombineReceipt.prototype.refunded = $util.emptyArray;
+      SmithSpiritCombineReceipt.create = function create(properties) {
+        return new SmithSpiritCombineReceipt(properties);
+      };
+      SmithSpiritCombineReceipt.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).int64(message.assetRevision);
+        $root.mxzg.game.SpiritItem.encode(message.result, writer.uint32(
+          /* id 4, wireType 2 =*/
+          34
+        ).fork(), q + 1).ldelim();
+        if (message.spent != null && message.spent.length)
+          for (let i = 0; i < message.spent.length; ++i)
+            $root.mxzg.game.SmithItemAmount.encode(message.spent[i], writer.uint32(
+              /* id 5, wireType 2 =*/
+              42
+            ).fork(), q + 1).ldelim();
+        if (message.refunded != null && message.refunded.length)
+          for (let i = 0; i < message.refunded.length; ++i)
+            $root.mxzg.game.SmithItemAmount.encode(message.refunded[i], writer.uint32(
+              /* id 6, wireType 2 =*/
+              50
+            ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      SmithSpiritCombineReceipt.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.SmithSpiritCombineReceipt();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 3: {
+              message.assetRevision = reader.int64();
+              break;
+            }
+            case 4: {
+              message.result = $root.mxzg.game.SpiritItem.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 5: {
+              if (!(message.spent && message.spent.length))
+                message.spent = [];
+              message.spent.push($root.mxzg.game.SmithItemAmount.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 6: {
+              if (!(message.refunded && message.refunded.length))
+                message.refunded = [];
+              message.refunded.push($root.mxzg.game.SmithItemAmount.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "assetRevision"))
+          throw $util.ProtocolError("missing required 'assetRevision'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "result"))
+          throw $util.ProtocolError("missing required 'result'", { instance: message });
+        return message;
+      };
+      SmithSpiritCombineReceipt.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isInteger(message.assetRevision) && !(message.assetRevision && $util.isInteger(message.assetRevision.low) && $util.isInteger(message.assetRevision.high)))
+          return "assetRevision: integer|Long expected";
+        {
+          let error = $root.mxzg.game.SpiritItem.verify(message.result, long + 1);
+          if (error)
+            return "result." + error;
+        }
+        if (message.spent != null && Object.hasOwnProperty.call(message, "spent")) {
+          if (!Array.isArray(message.spent))
+            return "spent: array expected";
+          for (let i = 0; i < message.spent.length; ++i) {
+            let error = $root.mxzg.game.SmithItemAmount.verify(message.spent[i], long + 1);
+            if (error)
+              return "spent." + error;
+          }
+        }
+        if (message.refunded != null && Object.hasOwnProperty.call(message, "refunded")) {
+          if (!Array.isArray(message.refunded))
+            return "refunded: array expected";
+          for (let i = 0; i < message.refunded.length; ++i) {
+            let error = $root.mxzg.game.SmithItemAmount.verify(message.refunded[i], long + 1);
+            if (error)
+              return "refunded." + error;
+          }
+        }
+        return null;
+      };
+      SmithSpiritCombineReceipt.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.SmithSpiritCombineReceipt)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.SmithSpiritCombineReceipt: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.SmithSpiritCombineReceipt();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.assetRevision != null) {
+          if ($util.Long)
+            message.assetRevision = $util.Long.fromValue(object.assetRevision, false);
+          else if (typeof object.assetRevision === "string")
+            message.assetRevision = parseInt(object.assetRevision, 10);
+          else if (typeof object.assetRevision === "number")
+            message.assetRevision = object.assetRevision;
+          else if (typeof object.assetRevision === "object")
+            message.assetRevision = new $util.LongBits(object.assetRevision.low >>> 0, object.assetRevision.high >>> 0).toNumber();
+        }
+        if (object.result != null) {
+          if (!$util.isObject(object.result))
+            throw TypeError(".mxzg.game.SmithSpiritCombineReceipt.result: object expected");
+          message.result = $root.mxzg.game.SpiritItem.fromObject(object.result, long + 1);
+        }
+        if (object.spent) {
+          if (!Array.isArray(object.spent))
+            throw TypeError(".mxzg.game.SmithSpiritCombineReceipt.spent: array expected");
+          message.spent = [];
+          for (let i = 0; i < object.spent.length; ++i) {
+            if (!$util.isObject(object.spent[i]))
+              throw TypeError(".mxzg.game.SmithSpiritCombineReceipt.spent: object expected");
+            message.spent[i] = $root.mxzg.game.SmithItemAmount.fromObject(object.spent[i], long + 1);
+          }
+        }
+        if (object.refunded) {
+          if (!Array.isArray(object.refunded))
+            throw TypeError(".mxzg.game.SmithSpiritCombineReceipt.refunded: array expected");
+          message.refunded = [];
+          for (let i = 0; i < object.refunded.length; ++i) {
+            if (!$util.isObject(object.refunded[i]))
+              throw TypeError(".mxzg.game.SmithSpiritCombineReceipt.refunded: object expected");
+            message.refunded[i] = $root.mxzg.game.SmithItemAmount.fromObject(object.refunded[i], long + 1);
+          }
+        }
+        return message;
+      };
+      SmithSpiritCombineReceipt.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults) {
+          object.spent = [];
+          object.refunded = [];
+        }
+        if (options.defaults) {
+          object.requestId = "";
+          object.roleId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.assetRevision = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.assetRevision = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.result = null;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.assetRevision != null && Object.hasOwnProperty.call(message, "assetRevision"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.assetRevision = typeof message.assetRevision === "number" ? BigInt(message.assetRevision) : $util.Long.fromBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0, false).toBigInt();
+          else if (typeof message.assetRevision === "number")
+            object.assetRevision = options.longs === String ? String(message.assetRevision) : message.assetRevision;
+          else
+            object.assetRevision = options.longs === String ? $util.Long.prototype.toString.call(message.assetRevision) : options.longs === Number ? new $util.LongBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0).toNumber() : message.assetRevision;
+        if (message.result != null && Object.hasOwnProperty.call(message, "result"))
+          object.result = $root.mxzg.game.SpiritItem.toObject(message.result, options, q + 1);
+        if (message.spent && message.spent.length) {
+          object.spent = [];
+          for (let j = 0; j < message.spent.length; ++j)
+            object.spent[j] = $root.mxzg.game.SmithItemAmount.toObject(message.spent[j], options, q + 1);
+        }
+        if (message.refunded && message.refunded.length) {
+          object.refunded = [];
+          for (let j = 0; j < message.refunded.length; ++j)
+            object.refunded[j] = $root.mxzg.game.SmithItemAmount.toObject(message.refunded[j], options, q + 1);
+        }
+        return object;
+      };
+      SmithSpiritCombineReceipt.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      SmithSpiritCombineReceipt.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.SmithSpiritCombineReceipt";
+      };
+      return SmithSpiritCombineReceipt;
+    })();
+    game.SmithGodEquipmentAffixRef = (function() {
+      function SmithGodEquipmentAffixRef(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      SmithGodEquipmentAffixRef.prototype.sourceInstanceId = "";
+      SmithGodEquipmentAffixRef.prototype.position = 0;
+      SmithGodEquipmentAffixRef.create = function create(properties) {
+        return new SmithGodEquipmentAffixRef(properties);
+      };
+      SmithGodEquipmentAffixRef.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.sourceInstanceId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.position);
+        return writer;
+      };
+      SmithGodEquipmentAffixRef.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.SmithGodEquipmentAffixRef();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.sourceInstanceId = reader.string();
+              break;
+            }
+            case 2: {
+              message.position = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "sourceInstanceId"))
+          throw $util.ProtocolError("missing required 'sourceInstanceId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "position"))
+          throw $util.ProtocolError("missing required 'position'", { instance: message });
+        return message;
+      };
+      SmithGodEquipmentAffixRef.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.sourceInstanceId))
+          return "sourceInstanceId: string expected";
+        if (!$util.isInteger(message.position))
+          return "position: integer expected";
+        return null;
+      };
+      SmithGodEquipmentAffixRef.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.SmithGodEquipmentAffixRef)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.SmithGodEquipmentAffixRef: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.SmithGodEquipmentAffixRef();
+        if (object.sourceInstanceId != null)
+          message.sourceInstanceId = String(object.sourceInstanceId);
+        if (object.position != null)
+          message.position = object.position >>> 0;
+        return message;
+      };
+      SmithGodEquipmentAffixRef.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.sourceInstanceId = "";
+          object.position = 0;
+        }
+        if (message.sourceInstanceId != null && Object.hasOwnProperty.call(message, "sourceInstanceId"))
+          object.sourceInstanceId = message.sourceInstanceId;
+        if (message.position != null && Object.hasOwnProperty.call(message, "position"))
+          object.position = message.position;
+        return object;
+      };
+      SmithGodEquipmentAffixRef.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      SmithGodEquipmentAffixRef.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.SmithGodEquipmentAffixRef";
+      };
+      return SmithGodEquipmentAffixRef;
+    })();
+    game.SmithGodEquipmentUpgradeRequest = (function() {
+      function SmithGodEquipmentUpgradeRequest(properties) {
+        this.materialInstanceIds = [];
+        this.inheritances = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      SmithGodEquipmentUpgradeRequest.prototype.requestId = "";
+      SmithGodEquipmentUpgradeRequest.prototype.materialInstanceIds = $util.emptyArray;
+      SmithGodEquipmentUpgradeRequest.prototype.inheritances = $util.emptyArray;
+      SmithGodEquipmentUpgradeRequest.create = function create(properties) {
+        return new SmithGodEquipmentUpgradeRequest(properties);
+      };
+      SmithGodEquipmentUpgradeRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        if (message.materialInstanceIds != null && message.materialInstanceIds.length)
+          for (let i = 0; i < message.materialInstanceIds.length; ++i)
+            writer.uint32(
+              /* id 2, wireType 2 =*/
+              18
+            ).string(message.materialInstanceIds[i]);
+        if (message.inheritances != null && message.inheritances.length)
+          for (let i = 0; i < message.inheritances.length; ++i)
+            $root.mxzg.game.SmithGodEquipmentAffixRef.encode(message.inheritances[i], writer.uint32(
+              /* id 3, wireType 2 =*/
+              26
+            ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      SmithGodEquipmentUpgradeRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.SmithGodEquipmentUpgradeRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              if (!(message.materialInstanceIds && message.materialInstanceIds.length))
+                message.materialInstanceIds = [];
+              message.materialInstanceIds.push(reader.string());
+              break;
+            }
+            case 3: {
+              if (!(message.inheritances && message.inheritances.length))
+                message.inheritances = [];
+              message.inheritances.push($root.mxzg.game.SmithGodEquipmentAffixRef.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        return message;
+      };
+      SmithGodEquipmentUpgradeRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (message.materialInstanceIds != null && Object.hasOwnProperty.call(message, "materialInstanceIds")) {
+          if (!Array.isArray(message.materialInstanceIds))
+            return "materialInstanceIds: array expected";
+          for (let i = 0; i < message.materialInstanceIds.length; ++i)
+            if (!$util.isString(message.materialInstanceIds[i]))
+              return "materialInstanceIds: string[] expected";
+        }
+        if (message.inheritances != null && Object.hasOwnProperty.call(message, "inheritances")) {
+          if (!Array.isArray(message.inheritances))
+            return "inheritances: array expected";
+          for (let i = 0; i < message.inheritances.length; ++i) {
+            let error = $root.mxzg.game.SmithGodEquipmentAffixRef.verify(message.inheritances[i], long + 1);
+            if (error)
+              return "inheritances." + error;
+          }
+        }
+        return null;
+      };
+      SmithGodEquipmentUpgradeRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.SmithGodEquipmentUpgradeRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.SmithGodEquipmentUpgradeRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.SmithGodEquipmentUpgradeRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.materialInstanceIds) {
+          if (!Array.isArray(object.materialInstanceIds))
+            throw TypeError(".mxzg.game.SmithGodEquipmentUpgradeRequest.materialInstanceIds: array expected");
+          message.materialInstanceIds = [];
+          for (let i = 0; i < object.materialInstanceIds.length; ++i)
+            message.materialInstanceIds[i] = String(object.materialInstanceIds[i]);
+        }
+        if (object.inheritances) {
+          if (!Array.isArray(object.inheritances))
+            throw TypeError(".mxzg.game.SmithGodEquipmentUpgradeRequest.inheritances: array expected");
+          message.inheritances = [];
+          for (let i = 0; i < object.inheritances.length; ++i) {
+            if (!$util.isObject(object.inheritances[i]))
+              throw TypeError(".mxzg.game.SmithGodEquipmentUpgradeRequest.inheritances: object expected");
+            message.inheritances[i] = $root.mxzg.game.SmithGodEquipmentAffixRef.fromObject(object.inheritances[i], long + 1);
+          }
+        }
+        return message;
+      };
+      SmithGodEquipmentUpgradeRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults) {
+          object.materialInstanceIds = [];
+          object.inheritances = [];
+        }
+        if (options.defaults)
+          object.requestId = "";
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.materialInstanceIds && message.materialInstanceIds.length) {
+          object.materialInstanceIds = [];
+          for (let j = 0; j < message.materialInstanceIds.length; ++j)
+            object.materialInstanceIds[j] = message.materialInstanceIds[j];
+        }
+        if (message.inheritances && message.inheritances.length) {
+          object.inheritances = [];
+          for (let j = 0; j < message.inheritances.length; ++j)
+            object.inheritances[j] = $root.mxzg.game.SmithGodEquipmentAffixRef.toObject(message.inheritances[j], options, q + 1);
+        }
+        return object;
+      };
+      SmithGodEquipmentUpgradeRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      SmithGodEquipmentUpgradeRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.SmithGodEquipmentUpgradeRequest";
+      };
+      return SmithGodEquipmentUpgradeRequest;
+    })();
+    game.SmithGodEquipmentUpgradeReceipt = (function() {
+      function SmithGodEquipmentUpgradeReceipt(properties) {
+        this.spent = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      SmithGodEquipmentUpgradeReceipt.prototype.requestId = "";
+      SmithGodEquipmentUpgradeReceipt.prototype.roleId = "";
+      SmithGodEquipmentUpgradeReceipt.prototype.assetRevision = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      SmithGodEquipmentUpgradeReceipt.prototype.result = null;
+      SmithGodEquipmentUpgradeReceipt.prototype.spent = $util.emptyArray;
+      SmithGodEquipmentUpgradeReceipt.create = function create(properties) {
+        return new SmithGodEquipmentUpgradeReceipt(properties);
+      };
+      SmithGodEquipmentUpgradeReceipt.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).int64(message.assetRevision);
+        $root.mxzg.game.GodEquipmentItem.encode(message.result, writer.uint32(
+          /* id 4, wireType 2 =*/
+          34
+        ).fork(), q + 1).ldelim();
+        if (message.spent != null && message.spent.length)
+          for (let i = 0; i < message.spent.length; ++i)
+            $root.mxzg.game.SmithItemAmount.encode(message.spent[i], writer.uint32(
+              /* id 5, wireType 2 =*/
+              42
+            ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      SmithGodEquipmentUpgradeReceipt.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.SmithGodEquipmentUpgradeReceipt();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 3: {
+              message.assetRevision = reader.int64();
+              break;
+            }
+            case 4: {
+              message.result = $root.mxzg.game.GodEquipmentItem.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 5: {
+              if (!(message.spent && message.spent.length))
+                message.spent = [];
+              message.spent.push($root.mxzg.game.SmithItemAmount.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "assetRevision"))
+          throw $util.ProtocolError("missing required 'assetRevision'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "result"))
+          throw $util.ProtocolError("missing required 'result'", { instance: message });
+        return message;
+      };
+      SmithGodEquipmentUpgradeReceipt.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isInteger(message.assetRevision) && !(message.assetRevision && $util.isInteger(message.assetRevision.low) && $util.isInteger(message.assetRevision.high)))
+          return "assetRevision: integer|Long expected";
+        {
+          let error = $root.mxzg.game.GodEquipmentItem.verify(message.result, long + 1);
+          if (error)
+            return "result." + error;
+        }
+        if (message.spent != null && Object.hasOwnProperty.call(message, "spent")) {
+          if (!Array.isArray(message.spent))
+            return "spent: array expected";
+          for (let i = 0; i < message.spent.length; ++i) {
+            let error = $root.mxzg.game.SmithItemAmount.verify(message.spent[i], long + 1);
+            if (error)
+              return "spent." + error;
+          }
+        }
+        return null;
+      };
+      SmithGodEquipmentUpgradeReceipt.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.SmithGodEquipmentUpgradeReceipt)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.SmithGodEquipmentUpgradeReceipt: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.SmithGodEquipmentUpgradeReceipt();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.assetRevision != null) {
+          if ($util.Long)
+            message.assetRevision = $util.Long.fromValue(object.assetRevision, false);
+          else if (typeof object.assetRevision === "string")
+            message.assetRevision = parseInt(object.assetRevision, 10);
+          else if (typeof object.assetRevision === "number")
+            message.assetRevision = object.assetRevision;
+          else if (typeof object.assetRevision === "object")
+            message.assetRevision = new $util.LongBits(object.assetRevision.low >>> 0, object.assetRevision.high >>> 0).toNumber();
+        }
+        if (object.result != null) {
+          if (!$util.isObject(object.result))
+            throw TypeError(".mxzg.game.SmithGodEquipmentUpgradeReceipt.result: object expected");
+          message.result = $root.mxzg.game.GodEquipmentItem.fromObject(object.result, long + 1);
+        }
+        if (object.spent) {
+          if (!Array.isArray(object.spent))
+            throw TypeError(".mxzg.game.SmithGodEquipmentUpgradeReceipt.spent: array expected");
+          message.spent = [];
+          for (let i = 0; i < object.spent.length; ++i) {
+            if (!$util.isObject(object.spent[i]))
+              throw TypeError(".mxzg.game.SmithGodEquipmentUpgradeReceipt.spent: object expected");
+            message.spent[i] = $root.mxzg.game.SmithItemAmount.fromObject(object.spent[i], long + 1);
+          }
+        }
+        return message;
+      };
+      SmithGodEquipmentUpgradeReceipt.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+          object.spent = [];
+        if (options.defaults) {
+          object.requestId = "";
+          object.roleId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.assetRevision = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.assetRevision = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.result = null;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.assetRevision != null && Object.hasOwnProperty.call(message, "assetRevision"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.assetRevision = typeof message.assetRevision === "number" ? BigInt(message.assetRevision) : $util.Long.fromBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0, false).toBigInt();
+          else if (typeof message.assetRevision === "number")
+            object.assetRevision = options.longs === String ? String(message.assetRevision) : message.assetRevision;
+          else
+            object.assetRevision = options.longs === String ? $util.Long.prototype.toString.call(message.assetRevision) : options.longs === Number ? new $util.LongBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0).toNumber() : message.assetRevision;
+        if (message.result != null && Object.hasOwnProperty.call(message, "result"))
+          object.result = $root.mxzg.game.GodEquipmentItem.toObject(message.result, options, q + 1);
+        if (message.spent && message.spent.length) {
+          object.spent = [];
+          for (let j = 0; j < message.spent.length; ++j)
+            object.spent[j] = $root.mxzg.game.SmithItemAmount.toObject(message.spent[j], options, q + 1);
+        }
+        return object;
+      };
+      SmithGodEquipmentUpgradeReceipt.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      SmithGodEquipmentUpgradeReceipt.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.SmithGodEquipmentUpgradeReceipt";
+      };
+      return SmithGodEquipmentUpgradeReceipt;
     })();
     game.SmithForgeRequest = (function() {
       function SmithForgeRequest(properties) {

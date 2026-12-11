@@ -58,11 +58,11 @@ export interface BagTimedItem {
 
 /** 精灵实例中已生成的单个技能，展示读取服务端持久结果，不在客户端重抽。 */
 export interface BagSpiritSkillData {
-    /** 服务端保存的技能顺序，本批单技能位置必须为1。 */
+    /** 服务端保存的技能顺序，从1开始。 */
     readonly sort: number;
     /** 已生成技能配置ID，不是图标或语言索引。 */
     readonly skillId: number;
-    /** 已持久化的技能等级，本批仅1或2，只读且不提供升级。 */
+    /** 已持久化的技能等级，只供展示。 */
     readonly level: number;
 }
 
@@ -74,7 +74,7 @@ export interface BagSpiritItem {
     readonly itemId: number;
     /** 已生成的单个特性配置ID，本批为1至4，不由客户端推断属性值。 */
     readonly abilityId: number;
-    /** 已生成技能的冻结列表，本批必须恰好一个。 */
+    /** 服务端生成的技能列表，按槽位保存，零槽为空。 */
     readonly skills: readonly BagSpiritSkillData[];
 }
 

@@ -215,18 +215,45 @@ class GmTest {
   assertEquals(1, count("game_gm_grant", other.role().id()));
  }
 
- /** 未恢复精灵明确拒绝；超过技术批量上限不能裁剪、写假堆叠、增加版本或留下成功回执。 */
+ /** 一至六阶走真实实例，首阶零槽，五六阶双槽，各阶均不写普通库存。 */
  @Test
- void spiritRejectsUnrestoredAndExcessGrants() {
+ void spiritGrantsAllSixTiersAsInstances() {
   var player = player();
   String role = player.role().id();
   String token = "Bearer " + player.session().accessToken();
   long before = revision(role);
-  for (int itemId : List.of(2000001, 2000003)) {
-   var unsupported = assertThrows(ResponseStatusException.class,
-       () -> gm.grant(token, UUID.randomUUID().toString(), "item", itemId, 1));
-   assertEquals("GM_UNSUPPORTED_ITEM_TYPE", unsupported.getReason());
+  for (int itemId = 2000001; itemId <= 2000006; itemId++) {
+   gm.grant(token, UUID.randomUUID().toString(), "item", itemId, 1);
   }
+  var items = spiritState(role).items();
+  assertEquals(List.of(2000001, 2000002, 2000003, 2000004, 2000005, 2000006),
+      items.stream().map(SpiritInventoryService.Item::itemId).sorted().toList());
+  assertEquals(6, items.stream().map(SpiritInventoryService.Item::instanceId).distinct().count());
+  for (var item : items) {
+   int count = item.skills().size();
+   switch (item.itemId()) {
+    case 2000001 -> assertEquals(0, count);
+    case 2000002, 2000003 -> assertEquals(1, count);
+    case 2000004 -> assertTrue(count == 1 || count == 2);
+    case 2000005, 2000006 -> assertEquals(2, count);
+    default -> fail("不存在的精灵阶数：" + item.itemId());
+   }
+  }
+  assertEquals(0, count("game_inventory", role));
+  assertEquals(6, count("game_gm_grant", role));
+  assertEquals(before + 6, revision(role));
+ }
+
+ /** 第七阶和超量申请不会写普通库存、增加版本或留下成功回执。 */
+ @Test
+ void spiritRejectsSeventhTierAndExcessGrants() {
+  var player = player();
+  String role = player.role().id();
+  String token = "Bearer " + player.session().accessToken();
+  long before = revision(role);
+  var unsupported = assertThrows(ResponseStatusException.class,
+      () -> gm.grant(token, UUID.randomUUID().toString(), "item", 2000007, 1));
+  assertEquals("GM_UNSUPPORTED_ITEM_TYPE", unsupported.getReason());
   for (int quantity : List.of(1001, 9999)) {
    var overLimit = assertThrows(ResponseStatusException.class,
        () -> gm.grant(token, UUID.randomUUID().toString(), "item", 2000002, quantity));
@@ -236,6 +263,48 @@ class GmTest {
   assertEquals(0, count("game_spirit", role));
   assertEquals(0, count("game_gm_grant", role));
   assertEquals(before, revision(role));
+ }
+
+ /** GM 生成三种品质的正式词条，支持上限二十件，重复请求及无效申请均不改变资产。 */
+ @Test
+ void godEquipmentGrantsRealModifiersAndReplaysWithoutChanges() {
+  var player = player();
+  var other = player();
+  String role = player.role().id();
+  String token = "Bearer " + player.session().accessToken();
+  long before = snapshots.snapshot(token).revision();
+  String requestId = UUID.randomUUID().toString();
+  gm.grant(token, UUID.randomUUID().toString(), "item", 1040101, 1);
+  gm.grant(token, UUID.randomUUID().toString(), "item", 1041101, 1);
+  var receipt = gm.grant(token, requestId, "item", 1042101, 20);
+  var original = snapshots.snapshot(token).godEquipment().items();
+  assertEquals(22, original.size());
+  assertEquals(22, original.stream().map(item -> UUID.fromString(item.instanceId())).distinct().count());
+  var expectedModifiers = Map.of(1040101, 0, 1041101, 1, 1042101, 2);
+  for (var item : original) {
+   assertNull(item.heroId());
+   assertEquals(expectedModifiers.get(item.templateId()).intValue(), item.modifiers().size());
+   assertEquals(item.modifiers().size(), item.modifiers().stream().map(modifier -> modifier.type()).distinct().count());
+   assertTrue(item.modifiers().stream().allMatch(modifier -> modifier.level() == 1));
+  }
+  assertEquals(41, jdbc.queryForObject("""
+      SELECT COUNT(*) FROM game_god_equipment_modifier m JOIN game_god_equipment e ON e.id=m.equipment_id
+      WHERE e.role_id=?
+      """, Integer.class, role));
+  assertEquals(receipt, gm.grant(token, requestId, "item", 1042101, 20));
+  var conflict = assertThrows(ResponseStatusException.class, () -> gm.grant(token, requestId, "item", 1042101, 1));
+  assertEquals("GM_REQUEST_CONFLICT", conflict.getReason());
+  var excessive = assertThrows(ResponseStatusException.class,
+      () -> gm.grant(token, UUID.randomUUID().toString(), "item", 1042101, 21));
+  assertEquals("GM_GOD_EQUIPMENT_LIMIT", excessive.getReason());
+  var unknown = assertThrows(ResponseStatusException.class,
+      () -> gm.grant(token, UUID.randomUUID().toString(), "item", 1040109, 1));
+  assertEquals("GM_UNKNOWN_ITEM", unknown.getReason());
+  assertEquals(original, snapshots.snapshot(token).godEquipment().items());
+  assertEquals(0, count("game_god_equipment", other.role().id()));
+  assertEquals(0, count("game_inventory", role));
+  assertEquals(3, count("game_gm_grant", role));
+  assertEquals(before + 3, revision(role));
  }
 
  /** 技术上限1000整批合法，生成1000个独立实例并只提交一次资产版本。 */

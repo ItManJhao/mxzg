@@ -27,10 +27,10 @@ import com.funsgamex.mxzg.tavern.TavernPointService;
 import com.funsgamex.mxzg.time.GameClock;
 @Service @Profile("!production")
 public class GmService {
- /** 当前已恢复真实实例生成的精灵物品，其他type8不能降级成普通库存。 */
- private static final int SUPPORTED_SPIRIT_ITEM = 2_000_002;
  /** 单次精灵准备的技术批量上限，与实例服务保持一致；不是持有容量，不裁剪请求。 */
  private static final int MAX_SPIRIT_GRANT_QUANTITY = 1_000;
+ /** 单次 GM 发放的神装实例数量上限，超过时整批拒绝。 */
+ private static final int MAX_GOD_EQUIPMENT_GRANT_QUANTITY = 20;
  /** 普通道具单次发放上限。金币、钻石和英雄经验使用协议数量范围。 */
  private static final int MAX_ITEM_GRANT_QUANTITY = 9_999;
  /** 金币钱包对应的配置 ID。 */
@@ -55,6 +55,8 @@ public class GmService {
  private final TimedInventoryService timed;
  /** 真实精灵实例写入口，加入本次GM回执事务，不重抽已确认的重复请求。 */
  private final SpiritInventoryService spirits;
+ /** 真实神装实例写入口，使用正式模板和词条规则。 */
+ private final HeroGodEquipmentService godEquipment;
  /** 冒险点唯一领域入口，开发准备明确不受关卡上限裁剪。 */
  private final TavernPointService tavernPoints;
  /** 递增资产版本并提交后同步。 */
@@ -86,7 +88,7 @@ public class GmService {
  public GmService(@Value("${mxzg.gm.enabled:true}") boolean enabled, SessionService sessions,
      RoleRepository roles, JdbcTemplate jdbc, InventoryService inventory, TimedInventoryService timed,
      SpiritInventoryService spirits, TavernPointService tavernPoints, AssetSyncService sync,
-     HeroCapacityService capacity, HeroGrantService heroGrants,
+     HeroCapacityService capacity, HeroGrantService heroGrants, HeroGodEquipmentService godEquipment,
      ObjectMapper mapper, MainChapterService chapters, GameClock clock, MailService mail) {
   this.enabled = enabled;
   this.sessions = sessions;
@@ -99,6 +101,7 @@ public class GmService {
   this.tavernPoints = tavernPoints;
   this.sync = sync;
   this.heroGrants = heroGrants;
+  this.godEquipment = godEquipment;
   this.capacity = capacity;
   this.clock = clock;
   this.mail = mail;
@@ -155,7 +158,7 @@ public class GmService {
     throw rejected("GM_UNKNOWN_ITEM");
    }
    if (items.get(configId).path("type").asInt() == 8) {
-    if (configId != SUPPORTED_SPIRIT_ITEM) {
+    if (!SpiritInventoryService.supports(configId)) {
      throw rejected("GM_UNSUPPORTED_ITEM_TYPE");
     }
     if (quantity > MAX_SPIRIT_GRANT_QUANTITY) {
@@ -168,8 +171,11 @@ public class GmService {
     }
     tavernPoints.creditForDevelopment(role, quantity);
    } else if (items.get(configId).path("type").asInt() == 12) {
-    // 单独保留探宝产生的神装实例，开发发放不能写成历史普通堆叠。
-    throw rejected("GM_UNSUPPORTED_ITEM_TYPE");
+    if (quantity > MAX_GOD_EQUIPMENT_GRANT_QUANTITY) {
+     throw rejected("GM_GOD_EQUIPMENT_LIMIT");
+    }
+    godEquipment.grant(role, configId, quantity);
+    sync.changed(role);
    } else if (timedIds.contains(configId)) {
     if (quantity > 100) {
      throw rejected("GM_TIMED_LIMIT");

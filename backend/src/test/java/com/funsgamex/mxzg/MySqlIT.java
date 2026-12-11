@@ -24,6 +24,9 @@ import com.funsgamex.mxzg.dungeon.DailyDungeonService;
 import com.funsgamex.mxzg.dungeon.DailyDungeonType;
 import com.funsgamex.mxzg.guild.GuildService;
 import com.funsgamex.mxzg.hero.HeroQueries;
+import com.funsgamex.mxzg.hero.GodEquipmentRepository;
+import com.funsgamex.mxzg.hero.HeroGodEquipmentService;
+import com.funsgamex.mxzg.hero.HeroGodEquipmentService.AffixRef;
 import com.funsgamex.mxzg.hero.HeroRepository;
 import com.funsgamex.mxzg.inventory.InventoryService;
 import com.funsgamex.mxzg.network.SessionSnapshotService;
@@ -33,7 +36,10 @@ import com.funsgamex.mxzg.lineup.LineupService;
 import com.funsgamex.mxzg.lineup.MainFormationCommandService;
 import com.funsgamex.mxzg.reward.RewardGrantService;
 import com.funsgamex.mxzg.role.RoleService;
+import com.funsgamex.mxzg.role.RoleRepository;
 import com.funsgamex.mxzg.smith.SmithService;
+import com.funsgamex.mxzg.smith.SmithUpgradeService;
+import com.funsgamex.mxzg.spirit.SpiritInventoryService;
 import com.funsgamex.mxzg.time.GameClock;
 import com.funsgamex.mxzg.vip.VipService;
 import java.net.InetAddress;
@@ -50,6 +56,7 @@ import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.core.env.MapPropertySource;
 import org.springframework.core.env.StandardEnvironment;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -386,8 +393,8 @@ class MySqlIT {
         assertEquals(0,number("SELECT evolve_type FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(0,number("SELECT evolve_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(1, number("SELECT @@GLOBAL.innodb_flush_log_at_trx_commit"));
-        assertEquals("109", appliedMigrations().getLast());
-        System.out.println("[MYSQL-IT] V3 synthetic role/hero/inventory retained after V109; stage=0, evolution=0/0");
+        assertEquals("110", appliedMigrations().getLast());
+        System.out.println("[MYSQL-IT] V3 synthetic role/hero/inventory retained after V110; stage=0, evolution=0/0");
         assertEquals("bigint", jdbc.queryForObject("SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_inventory' AND COLUMN_NAME='quantity'", String.class));
         assertEquals("timestamp", jdbc.queryForObject("SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_session' AND COLUMN_NAME='expires_at'", String.class));
         assertEquals(1, number("SELECT COUNT(DISTINCT INDEX_NAME) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_role' AND INDEX_NAME='uq_role_account_server' AND NON_UNIQUE=0"));
@@ -1718,6 +1725,104 @@ class MySqlIT {
         } finally {
             clock.reset();
             jdbc.update("UPDATE game_server SET opened_at_seconds=? WHERE id=?", previousOpening, server);
+        }
+    }
+
+    /** V110 在真实外键和角色行锁下争用同批实例，重启后读取原回执。 */
+    @Test @Order(40)
+    void smithUpgradeSerializesAssetsAndReplaysAfterRestart() throws Exception {
+        var player = player();
+        var roles = app.getBean(RoleRepository.class);
+        var inventory = app.getBean(InventoryService.class);
+        var spirits = app.getBean(SpiritInventoryService.class);
+        var godService = app.getBean(HeroGodEquipmentService.class);
+        var equipment = app.getBean(GodEquipmentRepository.class);
+        var upgrades = app.getBean(SmithUpgradeService.class);
+        var tx = new TransactionTemplate(app.getBean(PlatformTransactionManager.class));
+        jdbc.update("UPDATE game_role SET role_level=70,gold=50000 WHERE id=?", player.id());
+        var spiritItems = tx.execute(status -> {
+            roles.lock(player.id());
+            inventory.credit(player.id(), 901813, 20);
+            inventory.credit(player.id(), 901816, 100);
+            godService.grant(player.id(), 1042101, 3);
+            return spirits.grant(player.id(), 2000001, 6, new Random(12));
+        });
+        var godInputs = equipment.list(player.id());
+        var godIds = godInputs.stream().map(GodEquipmentRepository.Item::instanceId).toList();
+        var mods = List.of(new AffixRef(godIds.getFirst(), 2), new AffixRef(godIds.getFirst(), 1));
+        var base = spiritItems.getFirst().instanceId();
+        var materials = spiritItems.subList(1, 6).stream().map(SpiritInventoryService.Item::instanceId).toList();
+        String spiritRequest = UUID.randomUUID().toString();
+        String godRequest = UUID.randomUUID().toString();
+        String competingRequest = UUID.randomUUID().toString();
+        long revision = roles.revision(player.id());
+        assertEquals(1, number("SELECT COUNT(*) FROM flyway_schema_history WHERE version='110' AND success=1"));
+        assertThrows(DataIntegrityViolationException.class, () -> jdbc.update(
+                "DELETE FROM game_god_equipment WHERE id=?", godIds.getFirst()));
+        var tierConstraint = assertThrows(DataAccessException.class, () -> jdbc.update(
+                "UPDATE game_spirit SET item_id=2000007 WHERE instance_id=?", base));
+        // Connector/J 将 CHECK 失败报告为 HY000/3819，Spring 不保证把它翻译成完整性异常子类。
+        var tierSql = assertInstanceOf(SQLException.class, tierConstraint.getMostSpecificCause());
+        assertEquals(3819, tierSql.getErrorCode());
+        assertTrue(tierSql.getMessage().contains("ck_spirit_instance_item"));
+
+        assertThrows(IllegalStateException.class, () -> tx.executeWithoutResult(status -> {
+            upgrades.combineSpirit(player.token(), spiritRequest, base, materials, 2000001);
+            upgrades.upgradeGodEquipment(player.token(), godRequest, godIds, mods);
+            throw new IllegalStateException("模拟数据库事务提交前失败");
+        }));
+        assertEquals(revision, roles.revision(player.id()));
+        assertEquals(6, tx.execute(status -> spirits.current(player.id()).items()).size());
+        assertEquals(3, equipment.list(player.id()).size());
+
+        SmithUpgradeService.SpiritReceipt spirit;
+        SmithUpgradeService.GodEquipmentReceipt god;
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            var first = pool.submit(() -> upgrades.combineSpirit(player.token(), spiritRequest, base,
+                    materials, 2000001));
+            var retry = pool.submit(() -> upgrades.combineSpirit(player.token(), spiritRequest, base,
+                    materials.reversed(), 2000001));
+            spirit = first.get(15, TimeUnit.SECONDS);
+            assertEquals(spirit, retry.get(15, TimeUnit.SECONDS));
+            var upgrade = pool.submit(() -> attemptGodUpgrade(upgrades, player, godRequest, godIds, mods));
+            var contend = pool.submit(() -> attemptGodUpgrade(upgrades, player, competingRequest, godIds, mods));
+            var firstGod = upgrade.get(15, TimeUnit.SECONDS);
+            var secondGod = contend.get(15, TimeUnit.SECONDS);
+            assertTrue((firstGod == null) != (secondGod == null));
+            god = firstGod == null ? secondGod : firstGod;
+        }
+        assertEquals(revision + 2, roles.revision(player.id()));
+        assertEquals(base, spirit.result().instanceId());
+        assertEquals(List.of(new SmithUpgradeService.ItemAmount(901401, 6)), spirit.refunded());
+        var result = equipment.list(player.id()).getFirst();
+        assertFalse(godIds.contains(result.instanceId()));
+        assertEquals(godInputs.getFirst().modifiers().reversed(), result.modifiers());
+        assertEquals(0, number("SELECT COUNT(*) FROM game_god_equipment_modifier WHERE equipment_id=?",
+                godIds.getFirst()));
+        assertEquals(1, number("""
+                SELECT COALESCE(SUM(amount),0) FROM game_quest_counter WHERE role_id=? AND metric='COMBINE_RUNE'
+                """, player.id()));
+        app.close();
+        app = null;
+        mysql.restart();
+        boot();
+        String restored = "Bearer " + login.login(player.account(), "local-1").session().accessToken();
+        var reopened = app.getBean(SmithUpgradeService.class);
+        assertEquals(spirit, reopened.combineSpirit(restored, spiritRequest, base, materials, 2000001));
+        assertEquals(god, reopened.upgradeGodEquipment(restored, god.requestId(), godIds, mods));
+        assertEquals("SMITH_REQUEST_CONFLICT", assertThrows(SocketRejectedException.class,
+                () -> reopened.upgradeGodEquipment(restored, god.requestId(), godIds, mods.reversed())).code());
+        System.out.println("[MYSQL-IT] V110 smith: role race, rollback, modifier FK and frozen receipt verified");
+    }
+
+    /** 争抢同组材料的失败方必须得到明确的原料缺失码。 */
+    private static SmithUpgradeService.GodEquipmentReceipt attemptGodUpgrade(SmithUpgradeService upgrades,
+            Player player, String requestId, List<String> materials, List<AffixRef> affixes) {
+        try {
+            return upgrades.upgradeGodEquipment(player.token(), requestId, materials, affixes);
+        } catch (ResponseStatusException error) {
+            assertEquals("GOD_EQUIPMENT_UPGRADE_MATERIAL_NOT_FOUND", error.getReason());
+            return null;
         }
     }
 

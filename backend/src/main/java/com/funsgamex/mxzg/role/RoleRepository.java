@@ -78,12 +78,20 @@ public class RoleRepository {
 
     /** 调用者必须持有角色锁；余额不足不写入，数据库条件同时防止负余额。 */
     public boolean debitGold(String roleId, long amount) {
+        if (!debitGoldWithoutTaskProgress(roleId, amount)) {
+            return false;
+        }
+        events.publishEvent(new HeroPassFact(roleId, Kind.GOLD_CONSUME, amount));
+        return true;
+    }
+
+    /** 对只登记自身玩法事实的结算扣除金币，仍写入统一资产版本。 */
+    public boolean debitGoldWithoutTaskProgress(String roleId, long amount) {
         if (amount <= 0) throw new IllegalArgumentException("Nonpositive gold debit");
         sync.requireTransaction();
         boolean changed=jdbc.update("UPDATE game_role SET gold=gold-? WHERE id=? AND gold>=?", amount, roleId, amount) == 1;
         if (changed) {
             sync.changed(roleId);
-            events.publishEvent(new HeroPassFact(roleId, Kind.GOLD_CONSUME, amount));
         }
         return changed;
     }

@@ -1,7 +1,6 @@
 /**
- * 挂机及祈福精灵的纯生成与只读规则：按同源投影抽取一个基础能力和一个被动技能。
- * 由精灵库存领域调用，生成结果不含实例ID；本类不访问角色、数据库、时钟或资产同步。
- * 按精灵物品分别保存稀有度属性和等级权重，技能候选沿用共用策划表。
+ * 一至六阶精灵的纯规则，由精灵库存生成和铁匠铺结算调用。
+ * 按策划表提供各阶素材点、配方和逐槽随机，状态只包含启动时加载的规则，生成结果不带实例身份。
  */
 package com.funsgamex.mxzg.spirit;
 
@@ -10,6 +9,7 @@ import java.io.IOException;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.HexFormat;
@@ -24,15 +24,14 @@ import tools.jackson.databind.ObjectMapper;
 
 @Component
 public final class SpiritRules {
-    /** 已恢复的两种单技能精灵按物品与稀有度映射到各自配置。 */
-    static final Map<Integer, Integer> ITEM_RARITIES = Map.of(2000002, 2, 2000003, 3);
-    private static final Set<Integer> SKILL_LEVELS = Set.of(1, 2);
+    static final Map<Integer, Integer> ITEM_RARITIES = Map.of(
+            2000001, 1, 2000002, 2, 2000003, 3, 2000004, 4, 2000005, 5, 2000006, 6);
+    private static final Map<Integer, Integer> SKILL_LEVEL_TOTALS = Map.of(1, 141, 2, 233, 3, 463);
     private static final Set<Integer> ABILITY_IDS = Set.of(1, 2, 3, 4);
     private final Map<Integer, ItemRule> items;
+    private final int refundItemId;
     /** 技能等级到按旧idx升序保存的候选项。 */
     private final Map<Integer, List<SkillDefinition>> skillsByLevel;
-    /** 技能等级到启动时冻结的总权重。 */
-    private final Map<Integer, Integer> skillWeights;
     /** 技能ID及等级到只读说明，不包含角色技能状态。 */
     private final Map<SkillKey, SkillDefinition> skillsByKey;
     /** 实际投影原字节的内容摘要，随真实规则或展示闭包变化。 */
@@ -50,10 +49,9 @@ public final class SpiritRules {
 
     /** 不含实例身份的冻结生成结果，持久ID和角色归属由库存事务负责。 */
     public record Generation(int itemId, int abilityId, List<Skill> skills) {
-        /** 冻结技能列表，不接受空或含null的候选，避免持久之后被外部修改。 */
+        /** 冻结技能列表，允许一阶为空，实际槽位由各阶规则约束。 */
         public Generation {
-            if (itemId <= 0 || abilityId <= 0 || skills == null || skills.isEmpty()
-                    || skills.stream().anyMatch(skill -> skill == null)) {
+            if (itemId <= 0 || abilityId <= 0 || skills == null) {
                 throw new IllegalArgumentException("精灵生成结果非法");
             }
             skills = List.copyOf(skills);
@@ -67,14 +65,31 @@ public final class SpiritRules {
     public record SkillDefinition(int index, int skillId, int level, int weight,
                                   String name, String description, String icon) {}
 
+    /** 一次升阶的目标、所需素材点数和金币。六阶的三个字段均为零。 */
+    public record CombineRecipe(int targetItemId, int needPoints, int goldCost) {}
+
     /** 仅用于已加载配置索引，不保存角色技能或抽样进度。 */
     private record SkillKey(int skillId, int level) {}
 
-    /** 原技能等级权重项；候选顺序取自旧配置JSON而非Map迭代顺序。 */
-    private record WeightedLevel(int level, int weight) {}
+    /** 候选顺序取自策划表的权重列表。 */
+    private record WeightedValue(int value, int weight) {}
 
-    /** 四种能力等概率候选及当前物品技能等级的专属权重。 */
-    private record ItemRule(List<Ability> abilities, List<WeightedLevel> levels, int levelWeight, int countWeight) {}
+    private record Distribution(List<WeightedValue> values, Set<Integer> choices, int totalWeight) {
+        /** 使用累计权重抽一个候选，固定候选也消费一次随机值。 */
+        private int choose(RandomGenerator random) {
+            int point = draw(random, totalWeight);
+            for (var candidate : values) {
+                point -= candidate.weight();
+                if (point < 0) {
+                    return candidate.value();
+                }
+            }
+            throw new IllegalStateException("精灵权重抽样未命中合法区间");
+        }
+    }
+
+    private record ItemRule(int materialPoints, CombineRecipe recipe, List<Ability> abilities,
+                            Distribution counts, List<Distribution> slots) {}
 
     /** 启动读取实际规则资源，缺失或坏配置拒绝启动，不返回假生成结果。 */
     @Autowired
@@ -85,14 +100,19 @@ public final class SpiritRules {
     /** 隔离纯规则测试入口，与生产入口共用全部结构、权重和展示校验。 */
     SpiritRules(ObjectMapper json, byte[] content) {
         var root = json.readTree(new ByteArrayInputStream(content));
-        if (root == null || !root.isObject() || integer(root, "schema") != 2) {
+        if (root == null || !root.isObject() || integer(root, "schema") != 3) {
             throw new IllegalStateException("精灵规则投影版本非法");
+        }
+        refundItemId = positive(root, "refundItemId");
+        if (refundItemId != 901401) {
+            throw new IllegalStateException("精灵合成溢出返还配置非法");
         }
         var itemIndex = new HashMap<Integer, ItemRule>();
         for (var item : array(root, "items")) {
             int itemId = positive(item, "itemId");
-            if (!ITEM_RARITIES.containsKey(itemId) || integer(item, "rare") != ITEM_RARITIES.get(itemId)
-                    || itemIndex.putIfAbsent(itemId, readItemRule(item)) != null) {
+            int rarity = integer(item, "rare");
+            if (!ITEM_RARITIES.containsKey(itemId) || rarity != ITEM_RARITIES.get(itemId)
+                    || itemIndex.putIfAbsent(itemId, readItemRule(item, rarity)) != null) {
                 throw new IllegalStateException("精灵规则超出已核实物品范围或重复");
             }
         }
@@ -110,7 +130,7 @@ public final class SpiritRules {
             int id = positive(row, "id");
             int level = positive(row, "level");
             int weight = positive(row, "weight");
-            if (!SKILL_LEVELS.contains(level) || !indices.add(index)) {
+            if (!SKILL_LEVEL_TOTALS.containsKey(level) || !indices.add(index)) {
                 throw new IllegalStateException("精灵技能等级未知或索引重复");
             }
             var skill = new SkillDefinition(index, id, level, weight, text(row, "name"),
@@ -121,46 +141,45 @@ public final class SpiritRules {
             grouped.computeIfAbsent(level, ignored -> new ArrayList<>()).add(skill);
             totals.put(level, sum(totals.getOrDefault(level, 0), weight));
         }
-        if (!grouped.keySet().equals(SKILL_LEVELS)) {
-            throw new IllegalStateException("精灵技能候选缺少已配置等级");
+        if (!totals.equals(SKILL_LEVEL_TOTALS) || grouped.values().stream().anyMatch(rows -> rows.size() != 49)) {
+            throw new IllegalStateException("精灵技能候选数量或总权重非法");
         }
         grouped.replaceAll((level, rows) -> rows.stream()
-                .sorted(java.util.Comparator.comparingInt(SkillDefinition::index)).toList());
+                .sorted(Comparator.comparingInt(SkillDefinition::index)).toList());
         skillsByLevel = Map.copyOf(grouped);
-        skillWeights = Map.copyOf(totals);
         skillsByKey = Map.copyOf(skillIndex);
         try {
-            version = "spirit-rules-v2:" + HexFormat.of().formatHex(
+            version = "spirit-rules-v3:" + HexFormat.of().formatHex(
                     MessageDigest.getInstance("SHA-256").digest(content));
         } catch (NoSuchAlgorithmException error) {
             throw new IllegalStateException("缺少精灵规则摘要算法", error);
         }
     }
 
-    /** 读取单技能精灵的能力与等级候选，拒绝遗漏或无效权重。 */
-    private static ItemRule readItemRule(JsonNode item) {
-        if (integer(item, "skillMaximum") != 1) {
-            throw new IllegalStateException("精灵必须固定生成一个技能");
+    /** 读取各阶配方和能力，拒绝缺失或无法完成的技能槽位配置。 */
+    private static ItemRule readItemRule(JsonNode item, int rarity) {
+        int maximum = rarity == 1 ? 0 : rarity <= 3 ? 1 : 2;
+        int target = integer(item, "combineTarget");
+        int needPoints = integer(item, "combineNeedPoints");
+        int gold = integer(item, "combineGoldCost");
+        if (rarity == ITEM_RARITIES.size()
+                ? target != 0 || needPoints != 0 || gold != 0
+                : ITEM_RARITIES.getOrDefault(target, 0) != rarity + 1 || needPoints <= 0 || gold <= 0) {
+            throw new IllegalStateException("精灵升阶配方非法");
         }
-        var counts = array(item, "skillCounts");
-        if (counts.size() != 1 || integer(counts.get(0), "count") != 1) {
-            throw new IllegalStateException("精灵必须固定生成一个技能");
+        var counts = distribution(array(item, "skillCounts"), "count");
+        var slotRows = item.path("skillSlots");
+        if (integer(item, "skillMaximum") != maximum || !slotRows.isArray() || slotRows.size() != maximum
+                || !counts.choices().equals(rarity == 4 ? Set.of(1, 2) : Set.of(maximum))) {
+            throw new IllegalStateException("精灵技能数量或槽位非法");
         }
-        int countWeight = positive(counts.get(0), "weight");
-        var loadedLevels = new ArrayList<WeightedLevel>();
-        var levelIds = new HashSet<Integer>();
-        int totalLevels = 0;
-        for (var row : array(item, "skillLevels")) {
-            int level = positive(row, "level");
-            int weight = positive(row, "weight");
-            if (!SKILL_LEVELS.contains(level) || !levelIds.add(level)) {
-                throw new IllegalStateException("精灵技能等级未知或重复");
+        var slots = new ArrayList<Distribution>();
+        for (var row : slotRows) {
+            var slot = distribution(row, "level");
+            if (!SKILL_LEVEL_TOTALS.keySet().containsAll(slot.choices())) {
+                throw new IllegalStateException("精灵技能槽位包含未知等级");
             }
-            totalLevels = sum(totalLevels, weight);
-            loadedLevels.add(new WeightedLevel(level, weight));
-        }
-        if (!levelIds.equals(SKILL_LEVELS)) {
-            throw new IllegalStateException("精灵技能等级配置不完整");
+            slots.add(slot);
         }
 
         var loadedAbilities = new ArrayList<Ability>();
@@ -181,13 +200,14 @@ public final class SpiritRules {
         if (!abilityIds.equals(ABILITY_IDS)) {
             throw new IllegalStateException("精灵四项基础能力配置不完整");
         }
-        loadedAbilities.sort(java.util.Comparator.comparingInt(Ability::id));
-        return new ItemRule(List.copyOf(loadedAbilities), List.copyOf(loadedLevels), totalLevels, countWeight);
+        loadedAbilities.sort(Comparator.comparingInt(Ability::id));
+        return new ItemRule(positive(item, "materialPoints"), new CombineRecipe(target, needPoints, gold),
+                List.copyOf(loadedAbilities), counts, List.copyOf(slots));
     }
 
     /**
-     * 按旧真实顺序消费四次随机：能力、技能数、技能等级、技能ID。
-     * 单技能数也按真实总权重消费一次随机；不创建实例ID，不修改库存。
+     * 按旧版顺序抽取能力、技能数量和逐槽技能。撞已出现的技能ID时连同当前槽等级重抽。
+     * R2/R3 仍按原顺序、原权重及原候选消耗四次随机。
      */
     public Generation create(int itemId, RandomGenerator random) {
         var rule = items.get(itemId);
@@ -195,21 +215,29 @@ public final class SpiritRules {
             throw new IllegalArgumentException("精灵生成物品或随机源非法");
         }
         int abilityId = rule.abilities().get(draw(random, rule.abilities().size())).id();
-        draw(random, rule.countWeight());
-        int levelPoint = draw(random, rule.levelWeight()) + 1;
-        int level = 0;
-        for (var choice : rule.levels()) {
-            levelPoint -= choice.weight();
-            if (levelPoint <= 0) {
-                level = choice.level();
-                break;
-            }
+        int count = rule.counts().choose(random);
+        var appeared = new HashSet<Integer>();
+        var skills = new ArrayList<Skill>(count);
+        for (int index = 0; index < count; index++) {
+            var slot = rule.slots().get(index);
+            int level;
+            int skillId;
+            do {
+                level = slot.choose(random);
+                skillId = chooseSkill(level, random);
+            } while (!appeared.add(skillId));
+            skills.add(new Skill(index + 1, skillId, level));
         }
-        int skillPoint = draw(random, skillWeights.get(level)) + 1;
+        return new Generation(itemId, abilityId, skills);
+    }
+
+    /** 在当前槽抽中的技能等级内选择策划权重区间。 */
+    private int chooseSkill(int level, RandomGenerator random) {
+        int skillPoint = draw(random, SKILL_LEVEL_TOTALS.get(level));
         for (var candidate : skillsByLevel.get(level)) {
             skillPoint -= candidate.weight();
-            if (skillPoint <= 0) {
-                return new Generation(itemId, abilityId, List.of(new Skill(1, candidate.skillId(), level)));
+            if (skillPoint < 0) {
+                return candidate.skillId();
             }
         }
         throw new IllegalStateException("精灵权重抽样未命中合法区间");
@@ -217,14 +245,34 @@ public final class SpiritRules {
 
     /** 校验已保存生成结果仍属于当前已核实规则；不重抽、不修改原技能或回退配置。 */
     public void validate(Generation generation) {
-        if (generation == null || !items.containsKey(generation.itemId())
-                || !ABILITY_IDS.contains(generation.abilityId()) || generation.skills().size() != 1) {
+        var rule = generation == null ? null : items.get(generation.itemId());
+        if (rule == null || !ABILITY_IDS.contains(generation.abilityId())
+                || !rule.counts().choices().contains(generation.skills().size())) {
             throw new IllegalArgumentException("精灵实例不属于已核实规则");
         }
-        var skill = generation.skills().getFirst();
-        if (skill.sort() != 1 || !skillsByKey.containsKey(new SkillKey(skill.skillId(), skill.level()))) {
-            throw new IllegalArgumentException("精灵实例技能位置或配置非法");
+        var unique = new HashSet<Integer>();
+        for (int index = 0; index < generation.skills().size(); index++) {
+            var skill = generation.skills().get(index);
+            if (skill.sort() != index + 1 || !rule.slots().get(index).choices().contains(skill.level())
+                    || !skillsByKey.containsKey(new SkillKey(skill.skillId(), skill.level()))
+                    || !unique.add(skill.skillId())) {
+                throw new IllegalArgumentException("精灵实例技能位置、等级或配置非法");
+            }
         }
+    }
+
+    /** 返回该物品作为素材时提供的策划点数。 */
+    public int materialPoints(int itemId) {
+        return items.get(itemId).materialPoints();
+    }
+
+    /** 返回当前阶的升阶配方，六阶应在扣费前按目标为零拒绝。 */
+    public CombineRecipe recipe(int itemId) {
+        return items.get(itemId).recipe();
+    }
+
+    public int refundItemId() {
+        return refundItemId;
     }
 
     /** 返回对应精灵的基础属性，不以其他稀有度的数值代替。 */
@@ -257,6 +305,26 @@ public final class SpiritRules {
             throw new IllegalArgumentException("精灵随机源返回越界值");
         }
         return value;
+    }
+
+    /** 校验重复选项和总权重后，冻结策划顺序及成员集合。 */
+    private static Distribution distribution(JsonNode rows, String field) {
+        if (!rows.isArray() || rows.isEmpty()) {
+            throw new IllegalStateException("精灵权重候选缺失：" + field);
+        }
+        var choices = new HashSet<Integer>();
+        var values = new ArrayList<WeightedValue>();
+        int total = 0;
+        for (var row : rows) {
+            int value = integer(row, field);
+            int weight = positive(row, "weight");
+            if (!choices.add(value)) {
+                throw new IllegalStateException("精灵权重候选重复：" + field);
+            }
+            total = sum(total, weight);
+            values.add(new WeightedValue(value, weight));
+        }
+        return new Distribution(List.copyOf(values), Set.copyOf(choices), total);
     }
 
     /** 读取必要数组，空候选和结构缺失均拒绝。 */

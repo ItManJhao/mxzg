@@ -1,6 +1,6 @@
 /**
- * 神装穿戴、换装、卸下和旧版探宝的资产事务。
- * 通过认证和角色锁保护真实实例，保存原操作回执并通过统一快照交付。
+ * 神装穿卸、探宝和升星的权威实例操作。
+ * 穿卸和探宝持有各自资产事务，升星由铁匠铺的角色锁事务协调持久回执与同步。
  */
 package com.funsgamex.mxzg.hero;
 
@@ -10,7 +10,8 @@ import com.funsgamex.mxzg.network.AssetSyncService;
 import com.funsgamex.mxzg.role.RoleProfile;
 import com.funsgamex.mxzg.role.RoleRepository;
 import com.funsgamex.mxzg.time.GameClock;
-import com.funsgamex.mxzg.world.WorldLevelService;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Objects;
@@ -40,6 +41,10 @@ public class HeroGodEquipmentService {
     /** 本次真实扣钻金额、业务版本与结果，重复操作不会重抽。 */
     public record DrawReceipt(String requestId, String roleId, int count, long diamondsPaid, long assetRevision,
                               List<DrawReward> rewards) {}
+    /** 继承来源是本次某件素材的正式词条槽位，槽位从 1 开始。 */
+    public record AffixRef(String sourceInstanceId, int position) {}
+    /** 升星实际生成的实例与原表扣料，由铁匠铺冻结到幂等回执。 */
+    public record Upgraded(GodEquipmentRepository.Item result, List<GodEquipmentRules.Cost> spent) {}
     /** 同一次快照的解锁门槛、独立库存、探宝和商店状态。 */
     public record State(int requiredRoleLevel, int requiredWorldLevel, int requiredHeroStar, int worldLevel,
                         List<GodEquipmentRepository.Item> items, int drawCount, boolean freeDraw,
@@ -61,8 +66,8 @@ public class HeroGodEquipmentService {
     private final RoleRepository roles;
     /** 当前角色的实时英雄列表供校验归属、星级和阵容。 */
     private final HeroRepository heroes;
-    /** 同世界等级维护服务读取本角色所属区服的等级。 */
-    private final WorldLevelService worldLevels;
+    /** 不在各操作中分别解释角色和世界等级门槛。 */
+    private final GodEquipmentAccess access;
     /** 本玩法抽奖券和其它普通奖励材料使用唯一堆叠库存。 */
     private final InventoryService inventory;
     /** 同一次事务递增资产版本，提交后通知当前连接。 */
@@ -78,7 +83,7 @@ public class HeroGodEquipmentService {
 
     /** 注入角色、神装、钱包及快照依赖。服务自身不缓存角色状态。 */
     public HeroGodEquipmentService(GodEquipmentRepository equipment, GodEquipmentRules rules, SessionService sessions,
-                                   RoleRepository roles, HeroRepository heroes, WorldLevelService worldLevels,
+                                   RoleRepository roles, HeroRepository heroes, GodEquipmentAccess access,
                                    InventoryService inventory, AssetSyncService sync, HeroMainPowerService powers,
                                    GameClock clock, JdbcTemplate jdbc, HeroGodEquipmentShopService shop) {
         this.equipment = equipment;
@@ -86,7 +91,7 @@ public class HeroGodEquipmentService {
         this.sessions = sessions;
         this.roles = roles;
         this.heroes = heroes;
-        this.worldLevels = worldLevels;
+        this.access = access;
         this.inventory = inventory;
         this.sync = sync;
         this.powers = powers;
@@ -100,8 +105,84 @@ public class HeroGodEquipmentService {
         var role = roles.findById(roleId).orElseThrow();
         var lottery = lottery(roleId);
         return new State(rules.requiredRoleLevel(), rules.requiredWorldLevel(), rules.requiredHeroStar(),
-                worldLevels.current(role.serverId()).level(), equipment.list(roleId), lottery.drawCount(),
+                access.worldLevel(role), equipment.list(roleId), lottery.drawCount(),
                 free(lottery, currentDay()), shop.state(roleId));
+    }
+
+    /**
+     * 铁匠铺持有角色锁时按原表三合一。先验证三个实例和正式词条，再扣料、删除、生成新实例。
+     * 任何错误由调用方事务回滚，调用方负责冻结回执及最终同步。
+     */
+    public Upgraded upgrade(String roleId, List<String> sortedMaterialIds, List<AffixRef> inheritances) {
+        if (sortedMaterialIds == null || sortedMaterialIds.size() != 3
+                || sortedMaterialIds.stream().anyMatch(id -> !uuid(id))
+                || new HashSet<>(sortedMaterialIds).size() != 3 || inheritances == null) {
+            throw failure(HttpStatus.BAD_REQUEST, "GOD_EQUIPMENT_UPGRADE_INVALID");
+        }
+        sync.requireTransaction();
+        access.require(roles.findById(roleId).orElseThrow());
+        var materials = equipment.upgradeMaterials(roleId, sortedMaterialIds);
+        if (materials.size() != 3) {
+            throw failure(HttpStatus.NOT_FOUND, "GOD_EQUIPMENT_UPGRADE_MATERIAL_NOT_FOUND");
+        }
+        if (materials.stream().anyMatch(item -> item.heroId() != null)) {
+            throw failure(HttpStatus.CONFLICT, "GOD_EQUIPMENT_UPGRADE_MATERIAL_WORN");
+        }
+        var definition = rules.require(materials.getFirst().templateId());
+        if (materials.stream().anyMatch(item -> item.templateId() != definition.templateId())) {
+            throw failure(HttpStatus.CONFLICT, "GOD_EQUIPMENT_UPGRADE_TEMPLATE_MISMATCH");
+        }
+        if (definition.combineTarget() == 0) {
+            throw failure(HttpStatus.CONFLICT, "GOD_EQUIPMENT_UPGRADE_MAX_STAR");
+        }
+        var modifiers = inheritedModifiers(materials, inheritances, rules.modifierCount(definition));
+        var target = rules.require(definition.combineTarget());
+        for (var cost : definition.upStarCost()) {
+            if (!inventory.debit(roleId, cost.itemId(), cost.quantity())) {
+                throw failure(HttpStatus.CONFLICT, "GOD_EQUIPMENT_UPGRADE_INSUFFICIENT");
+            }
+        }
+        equipment.consumeUpgradeMaterials(roleId, sortedMaterialIds);
+        return new Upgraded(equipment.createItem(roleId, target, modifiers), List.copyOf(definition.upStarCost()));
+    }
+
+    /** 检查每个所选槽位的归属和词条类型，按玩家原顺序保留词条等级。 */
+    private List<GodEquipmentRepository.Modifier> inheritedModifiers(List<GodEquipmentRepository.Item> materials,
+                                                                     List<AffixRef> inheritances, int requiredCount) {
+        if (inheritances.size() != requiredCount) {
+            throw failure(HttpStatus.BAD_REQUEST, "GOD_EQUIPMENT_UPGRADE_AFFIX_COUNT");
+        }
+        var selected = new ArrayList<GodEquipmentRepository.Modifier>();
+        var types = new HashSet<Integer>();
+        for (var reference : inheritances) {
+            if (reference == null || reference.position() < 1) {
+                throw failure(HttpStatus.BAD_REQUEST, "GOD_EQUIPMENT_UPGRADE_AFFIX_INVALID");
+            }
+            var item = materials.stream().filter(material -> material.instanceId().equals(reference.sourceInstanceId()))
+                    .findFirst().orElseThrow(() -> failure(HttpStatus.BAD_REQUEST, "GOD_EQUIPMENT_UPGRADE_AFFIX_INVALID"));
+            if (reference.position() > item.modifiers().size()) {
+                throw failure(HttpStatus.BAD_REQUEST, "GOD_EQUIPMENT_UPGRADE_AFFIX_INVALID");
+            }
+            var modifier = item.modifiers().get(reference.position() - 1);
+            if (!types.add(modifier.type())) {
+                throw failure(HttpStatus.BAD_REQUEST, "GOD_EQUIPMENT_UPGRADE_AFFIX_DUPLICATE");
+            }
+            selected.add(modifier);
+        }
+        return selected;
+    }
+
+    /** 供开发 GM 在角色锁事务内直接准备少量真实神装，调用方登记统一资产版本。 */
+    public void grant(String roleId, int templateId, int quantity) {
+        var definition = rules.find(templateId);
+        if (definition == null || quantity < 1 || quantity > 20) {
+            throw failure(HttpStatus.BAD_REQUEST, "GOD_EQUIPMENT_GRANT_INVALID");
+        }
+        sync.requireTransaction();
+        var random = ThreadLocalRandom.current();
+        for (int index = 0; index < quantity; index++) {
+            equipment.create(roleId, definition, rules.rollModifiers(definition, random));
+        }
     }
 
     /** 在同一事务校验资产和位置并提交穿卸。重复编号同参返回原回执，异参拒绝。 */
@@ -147,7 +228,7 @@ public class HeroGodEquipmentService {
     /** 验证旧穿戴门槛、背包归属和已见同槽，原件返回后才绑定新件。 */
     private void wear(RoleProfile role, HeroProfile hero, GodEquipmentRepository.Item item,
                       List<GodEquipmentRepository.Item> items, String expected) {
-        requireRoleGate(role);
+        access.require(role);
         if (hero.star() < rules.requiredHeroStar()) {
             throw failure(HttpStatus.CONFLICT, "GOD_EQUIPMENT_HERO_STAR");
         }
@@ -177,7 +258,7 @@ public class HeroGodEquipmentService {
         if (stored != null) {
             return stored;
         }
-        requireRoleGate(role);
+        access.require(role);
         var current = lottery(role.id());
         long day = currentDay();
         boolean useFree = request.count() == 1 && free(current, day);
@@ -229,16 +310,6 @@ public class HeroGodEquipmentService {
             throw failure(HttpStatus.CONFLICT, "NOT_ENOUGH_DIAMONDS");
         }
         return diamonds;
-    }
-
-    /** 角色与世界等级按旧装备/探宝门槛读取，卸下操作不受后续门槛变化影响。 */
-    private void requireRoleGate(RoleProfile role) {
-        if (role.level() < rules.requiredRoleLevel()) {
-            throw failure(HttpStatus.CONFLICT, "GOD_EQUIPMENT_ROLE_LEVEL");
-        }
-        if (worldLevels.current(role.serverId()).level() < rules.requiredWorldLevel()) {
-            throw failure(HttpStatus.CONFLICT, "GOD_EQUIPMENT_WORLD_LEVEL");
-        }
     }
 
     /** 在角色锁内重新鉴权，防止过期连接提交刚排队的资产变更。 */

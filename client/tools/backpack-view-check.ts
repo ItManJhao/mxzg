@@ -1672,6 +1672,18 @@ function checkAllSpiritDescriptions(): void {
     skills:[{sort:1,skillId:source.skills[0].skillId,level:99}]});
   assert(missing.skillName==="技能配置缺失"&&missing.skillIcon===null&&missing.skillDescription.includes("等级99"),
     "缺失等级不回退其他等级名称、数值或图标");
+
+  const unskilled={instanceId:"unskilled",itemId:2000001,abilityId:1,skills:[]};
+  const unskilledDetail=catalog.spiritDetail(unskilled);
+  assert(unskilledDetail.attributeValue!=="—"&&unskilledDetail.skillName===""&&unskilledDetail.skillDescription===""
+    &&unskilledDetail.skillIcon===null&&!catalog.spiritFace(unskilled).body.includes("\n"),
+    "零技能精灵保留真实特性并清空技能展示");
+  const thirdLevel=display.rows.find(row=>row.idx===2000006)!.skills.filter(skill=>skill.level===3).slice(0,2);
+  const twoSkills={instanceId:"two-skills",itemId:2000006,abilityId:1,
+    skills:thirdLevel.map((skill,index)=>({sort:index+1,skillId:skill.skillId,level:skill.level}))};
+  const twoSkillsDetail=catalog.spiritDetail(twoSkills);
+  assert(twoSkillsDetail.skillName===thirdLevel[0].name&&twoSkillsDetail.skillDescription===thirdLevel[0].description,
+    "现有单槽详情显示权威双技能精灵的首槽精确等级");
 }
 
 /** 执行绑定、真实配置、页面行为与关闭/迟到加载回归；不连接服务器。 */

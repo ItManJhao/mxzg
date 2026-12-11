@@ -4,6 +4,7 @@
  */
 package com.funsgamex.mxzg.spirit;
 
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.ArrayList;
@@ -47,31 +48,13 @@ class SpiritRulesTest {
         }
     }
 
-    /** 构造当前范围的最小隔离投影，两个技能等级各保留两个非均匀候选。 */
+    /** 读取同源实际投影供边界回归和损坏配置测试。 */
     private byte[] content() {
-        return """
-                {"schema":2,"items":[{"itemId":2000002,"rare":2,"skillMaximum":1,
-                  "skillCounts":[{"count":1,"weight":10000}],
-                  "skillLevels":[{"level":1,"weight":8000},{"level":2,"weight":2000}],
-                 "abilities":[
-                  {"id":1,"attributeId":223,"value":1476,"name":"生命","description":"生命+1476"},
-                  {"id":2,"attributeId":220,"value":146,"name":"攻击","description":"攻击+146"},
-                  {"id":3,"attributeId":224,"value":21,"name":"护甲","description":"护甲+21"},
-                  {"id":4,"attributeId":101,"value":5,"name":"速度","description":"速度+5"}]},
-                 {"itemId":2000003,"rare":3,"skillMaximum":1,
-                  "skillCounts":[{"count":1,"weight":10000}],
-                  "skillLevels":[{"level":1,"weight":2000},{"level":2,"weight":8000}],
-                  "abilities":[
-                  {"id":1,"attributeId":223,"value":2952,"name":"生命","description":"生命+2952"},
-                  {"id":2,"attributeId":220,"value":292,"name":"攻击","description":"攻击+292"},
-                  {"id":3,"attributeId":224,"value":42,"name":"护甲","description":"护甲+42"},
-                  {"id":4,"attributeId":101,"value":10,"name":"速度","description":"速度+10"}]}],
-                 "skills":[
-                  {"index":20,"id":150020001,"level":1,"weight":3,"name":"低级神赦","description":"说明2","icon":"skill-icon/150020001"},
-                  {"index":10,"id":150010001,"level":1,"weight":1,"name":"低级迅捷","description":"说明1","icon":"skill-icon/150010001"},
-                  {"index":30,"id":150010001,"level":2,"weight":1,"name":"中级迅捷","description":"说明3","icon":"skill-icon/150010002"},
-                  {"index":40,"id":150020001,"level":2,"weight":5,"name":"中级神赦","description":"说明4","icon":"skill-icon/150020002"}]}
-                """.getBytes(StandardCharsets.UTF_8);
+        try (var input = getClass().getResourceAsStream("/gameplay/spirit-rules.json")) {
+            return input.readAllBytes();
+        } catch (IOException error) {
+            throw new AssertionError(error);
+        }
     }
 
     /** 使用真实构建资源核对4次随机、真实141/233权重总数及8000的排他边界。 */
@@ -110,7 +93,15 @@ class SpiritRulesTest {
     /** 候选源行乱序时仍按旧idx排区间，权重3不是均匀的第二个半区。 */
     @Test
     void skillWeightIntervalsUseSourceIndexInsteadOfInputOrder() {
-        var rules = new SpiritRules(new ObjectMapper(), content());
+        var mapper = new ObjectMapper();
+        var projection = (tools.jackson.databind.node.ObjectNode) mapper.readTree(content());
+        var skills = projection.path("skills");
+        var reordered = mapper.createArrayNode();
+        for (int index = skills.size() - 1; index >= 0; index--) {
+            reordered.add(skills.get(index));
+        }
+        projection.set("skills", reordered);
+        var rules = new SpiritRules(mapper, mapper.writeValueAsBytes(projection));
         var point0 = rules.create(2000002, new ScriptedRandom(0, 0, 0, 0));
         var point1 = rules.create(2000002, new ScriptedRandom(0, 0, 0, 1));
         var point3 = rules.create(2000002, new ScriptedRandom(0, 0, 0, 3));
@@ -124,7 +115,7 @@ class SpiritRulesTest {
     void unsupportedItemsAndInvalidStoredFieldsAreRejected() {
         var rules = new SpiritRules(new ObjectMapper(), content());
         var random = new ScriptedRandom();
-        assertThrows(IllegalArgumentException.class, () -> rules.create(2000004, random));
+        assertThrows(IllegalArgumentException.class, () -> rules.create(2000007, random));
         assertTrue(random.bounds.isEmpty());
         assertThrows(IllegalArgumentException.class, () -> rules.create(2000002, null));
         assertThrows(IllegalArgumentException.class, () -> rules.validate(null));
@@ -151,10 +142,11 @@ class SpiritRulesTest {
         skills.clear();
         assertEquals(1, generation.skills().size());
         assertThrows(UnsupportedOperationException.class, () -> generation.skills().clear());
-        assertEquals("spirit-rules-v2:" + HexFormat.of().formatHex(
+        assertEquals("spirit-rules-v3:" + HexFormat.of().formatHex(
                 MessageDigest.getInstance("SHA-256").digest(bytes)), rules.version());
         assertThrows(IllegalArgumentException.class, () -> new SpiritRules.Skill(0, 150010001, 1));
-        assertThrows(IllegalArgumentException.class, () -> new SpiritRules.Generation(2000002, 1, List.of()));
+        assertThrows(IllegalArgumentException.class,
+                () -> rules.validate(new SpiritRules.Generation(2000002, 1, List.of())));
     }
 
     /** 缺权重、溢出、重复及缺显示配置在规则加载阶段拒绝，不能等实际命中才失败。 */
@@ -163,10 +155,10 @@ class SpiritRulesTest {
         String valid = new String(content(), StandardCharsets.UTF_8);
         for (String invalid : List.of(
                 valid.replace("\"weight\":8000", "\"weight\":2147483647"),
-                valid.replace("\"count\":1", "\"count\":2"),
+                valid.replace("\"count\":0", "\"count\":2"),
                 valid.replace("\"weight\":3", "\"absent\":3"),
-                valid.replace("\"index\":20", "\"index\":10"),
-                valid.replace("\"description\":\"说明2\"", "\"description\":\"\""),
+                valid.replace("\"index\":100300", "\"index\":100100"),
+                valid.replace("\"description\":\"生命+738\"", "\"description\":\"\""),
                 valid.replace("\"level\":2,\"weight\":2000", "\"level\":1,\"weight\":2000"))) {
             assertThrows(IllegalStateException.class, () -> new SpiritRules(new ObjectMapper(),
                     invalid.getBytes(StandardCharsets.UTF_8)));
@@ -181,5 +173,49 @@ class SpiritRulesTest {
                 () -> rules.create(2000002, new ScriptedRandom(4)));
         assertThrows(IllegalArgumentException.class,
                 () -> rules.create(2000002, new ScriptedRandom(-1)));
+    }
+
+    /** 一阶保留空槽，四阶精确覆盖数量权重的两侧及撞号后的整槽重抽。 */
+    @Test
+    void zeroSkillAndFourthRarityBranchesUseExactDraws() {
+        var rules = new SpiritRules(new ObjectMapper());
+        var zero = new ScriptedRandom(0, 9999);
+        var common = rules.create(2000001, zero);
+        assertTrue(common.skills().isEmpty());
+        assertEquals(List.of(4, 10000), zero.bounds);
+        rules.validate(common);
+
+        var one = new ScriptedRandom(0, 4999, 9899, 1);
+        assertEquals(List.of(new SpiritRules.Skill(1, 150020001, 2)), rules.create(2000004, one).skills());
+        assertEquals(List.of(4, 10000, 10000, 233), one.bounds);
+
+        var two = new ScriptedRandom(0, 5000, 9900, 0, 1999, 0, 2000, 1);
+        var result = rules.create(2000004, two);
+        assertEquals(List.of(new SpiritRules.Skill(1, 150010001, 3),
+                new SpiritRules.Skill(2, 150020001, 2)), result.skills());
+        assertEquals(List.of(4, 10000, 10000, 463, 10000, 141, 10000, 233), two.bounds);
+        rules.validate(result);
+        assertThrows(IllegalArgumentException.class, () -> rules.validate(new SpiritRules.Generation(
+                2000004, 1, List.of(new SpiritRules.Skill(1, 150010001, 3),
+                        new SpiritRules.Skill(2, 150010001, 2)))));
+    }
+
+    /** 验证最高两阶双槽各自的等级权重、基础能力及六阶封顶。 */
+    @Test
+    void fifthAndSixthRarityKeepTheirOwnSlotsAndRecipeValues() {
+        var rules = new SpiritRules(new ObjectMapper());
+        var fifth = rules.create(2000005, new ScriptedRandom(3, 9999, 7999, 0, 9800, 1));
+        assertEquals(List.of(new SpiritRules.Skill(1, 150010001, 2),
+                new SpiritRules.Skill(2, 150020001, 3)), fifth.skills());
+        rules.validate(fifth);
+        var sixth = rules.create(2000006, new ScriptedRandom(3, 0, 9999, 0, 9499, 1));
+        assertEquals(List.of(new SpiritRules.Skill(1, 150010001, 3),
+                new SpiritRules.Skill(2, 150020001, 2)), sixth.skills());
+        rules.validate(sixth);
+        assertEquals(40, rules.ability(2000006, sixth.abilityId()).value());
+        assertEquals(18_750, rules.materialPoints(2000006));
+        assertEquals(new SpiritRules.CombineRecipe(2000006, 15_000, 10_000_000), rules.recipe(2000005));
+        assertEquals(new SpiritRules.CombineRecipe(0, 0, 0), rules.recipe(2000006));
+        assertEquals(901401, rules.refundItemId());
     }
 }

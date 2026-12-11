@@ -78,18 +78,18 @@ export class BagItemCatalog {
         return this.sortForTab(rows, tab, config);
     }
 
-    /** 从真实实例定位同源特性和精确等级技能，供专用详情分区展示；缺配置保留实例并明确提示。 */
+    /** 详情显示真实特性和首槽技能，零技能实例的技能区保留空文案。 */
     public static spiritDetail(spirit: BagSpiritItem, config = ProjectConfigStore.instance): BagSpiritDetail {
         const face = this.face(spirit.itemId, 1, config);
         const display = config.getConfig(GlobalConfig.SpiritDisplay, spirit.itemId);
         const ability = display?.abilities.find(row => row.id === spirit.abilityId);
         const assigned = spirit.skills[0];
-        const skill = display?.skills.find(row => row.skillId === assigned.skillId && row.level === assigned.level);
-        if (!ability || !skill) {
+        const skill = assigned && display?.skills.find(row => row.skillId === assigned.skillId && row.level === assigned.level);
+        if (!ability || (assigned && !skill)) {
             GlobalLog.shared.warnOnce("MODULE", "BagItemCatalog", "SPIRIT_DISPLAY_MISSING:" + spirit.itemId + ":"
-                + spirit.abilityId + ":" + assigned.skillId + ":" + assigned.level,
+                + spirit.abilityId + ":" + (assigned?.skillId ?? "") + ":" + (assigned?.level ?? ""),
             "精灵显示配置缺失：itemId=" + spirit.itemId + "，abilityId=" + spirit.abilityId
-                + "，skillId=" + assigned.skillId + "，level=" + assigned.level + "；保留真实实例，只显示缺失提示");
+                + "，skillId=" + (assigned?.skillId ?? "") + "，level=" + (assigned?.level ?? "") + "；保留真实实例，只显示缺失提示");
         }
         const i18n = GlobalI18n.instance;
         // 旧精灵投影只保存简中成品。外语详情沿 heroskill 的真实技能和等级读取语言键。
@@ -102,9 +102,9 @@ export class BagItemCatalog {
             attributeName: (ability && (i18n.text(2150000 + ability.attributeId) ?? ability.name)) || GlobalI18n.instance.t("bag.attributeMissing", spirit.abilityId),
             attributeValue: ability ? String(ability.value) : "—",
             attributeIcon: ability ? GameAssetPathUtils.ui("bag", "backpack-info_spr-attr-" + ability.attributeId) : null,
-            skillName: (skillText && i18n.text(skillText.lan_name)) || skill?.name || GlobalI18n.instance.t("bag.skillMissing"),
+            skillName: assigned ? (skillText && i18n.text(skillText.lan_name)) || skill?.name || i18n.t("bag.skillMissing") : "",
             skillDescription: skill ? BagItemCatalog.plainText((skillText && i18n.text(skillText.lan_describe)) || skill.description)
-                : GlobalI18n.instance.t("bag.noSkillDescription", assigned.skillId, assigned.level),
+                : assigned ? i18n.t("bag.noSkillDescription", assigned.skillId, assigned.level) : "",
             skillIcon: icon ? GameAssetPathUtils.skill(Number(icon[1])) : null,
         };
     }
@@ -112,8 +112,9 @@ export class BagItemCatalog {
     /** 为只读文本用途复用同一精灵投影；实际库存入口由SpiritInfoView展示，不另维护技能映射。 */
     public static spiritFace(spirit: BagSpiritItem, config = ProjectConfigStore.instance): BagItemDisplayData {
         const detail = this.spiritDetail(spirit, config);
-        const body = GlobalI18n.instance.t("bag.trait", detail.attributeName, detail.attributeValue) + "\n"
-            + detail.skillName + " Lv." + spirit.skills[0].level + "：" + detail.skillDescription;
+        const trait = GlobalI18n.instance.t("bag.trait", detail.attributeName, detail.attributeValue);
+        const skill = spirit.skills[0];
+        const body = skill ? trait + "\n" + detail.skillName + " Lv." + skill.level + "：" + detail.skillDescription : trait;
         return {
             ...detail.face,
             body,

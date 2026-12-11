@@ -23,8 +23,11 @@ public class GodEquipmentRules {
 
     /** 属性编号与数值，百分比保留原表的万分单位。 */
     public record Attribute(int type, long value) {}
-    /** 神装模板、穿戴部位、星级、品质、套装和基础属性。 */
-    public record Definition(int templateId, int slot, int star, int quality, int setType, List<Attribute> attributes) {}
+    /** 每次升星实际扣除的一种普通库存道具与正数量。 */
+    public record Cost(int itemId, long quantity) {}
+    /** 神装模板、基础属性和精确升星配方。目标编号为零表示封顶。 */
+    public record Definition(int templateId, int slot, int star, int quality, int setType, List<Attribute> attributes,
+                             int combineTarget, List<Cost> upStarCost) {}
     /** 精确套装规则，佩戴同套装的最低星必须等于规则星级。 */
     public record SetRule(int setType, int star, int count, List<Attribute> attributes, int skillId) {}
     /** 探宝内层权重条目，保底条目同时参与其原普通池。 */
@@ -81,12 +84,12 @@ public class GodEquipmentRules {
         validate();
     }
 
-    /** 返回穿戴和探宝共用的最小角色等级。 */
+    /** 返回神装玩法共用的最小角色等级。 */
     public int requiredRoleLevel() {
         return configuration.requiredRoleLevel();
     }
 
-    /** 返回穿戴和探宝共用的最小世界等级。 */
+    /** 返回神装玩法共用的最小世界等级。 */
     public int requiredWorldLevel() {
         return configuration.requiredWorldLevel();
     }
@@ -115,6 +118,11 @@ public class GodEquipmentRules {
         return definition;
     }
 
+    /** 返回该品质正式词条数，生成与升星继承共用。 */
+    int modifierCount(Definition definition) {
+        return qualities.get(definition.quality()).count();
+    }
+
     /** 按旧部位权重无放回抽取初始词条，品质给出条数和初始等级。 */
     public List<GodEquipmentRepository.Modifier> rollModifiers(Definition definition, RandomGenerator random) {
         var quality = qualities.get(definition.quality());
@@ -130,7 +138,7 @@ public class GodEquipmentRules {
 
     /** 合并单件基础值和实例词条各行，保留攻击、暴击等真实属性编号。 */
     public List<Attribute> itemAttributes(Definition definition, List<GodEquipmentRepository.Modifier> rolled) {
-        if (rolled.size() != qualities.get(definition.quality()).count()) {
+        if (rolled.size() != modifierCount(definition)) {
             throw new IllegalStateException("神装实例词条数量无效：" + definition.templateId());
         }
         var types = new HashSet<Integer>();
@@ -208,7 +216,7 @@ public class GodEquipmentRules {
         throw new IllegalStateException("神装随机候选权重不一致");
     }
 
-    /** 校验所有初始词条、抽奖入口和保底池在实际配置中可用。 */
+    /** 校验所有初始词条、升星和探宝规则在实际配置中可用。 */
     private void validate() {
         if (definitions.isEmpty() || configuration.sets().isEmpty() || configuration.drawTypes().isEmpty()
                 || requiredRoleLevel() <= 0 || requiredWorldLevel() <= 0 || requiredHeroStar() <= 0
@@ -220,7 +228,7 @@ public class GodEquipmentRules {
         for (var definition : definitions.values()) {
             var quality = qualities.get(definition.quality());
             var options = modifierTypes.get(definition.slot());
-            if (definition.slot() < 1 || definition.slot() > 4 || definition.star() <= 0
+            if (definition.slot() < 1 || definition.slot() > 4 || definition.star() < 1 || definition.star() > 5
                     || quality == null || options == null || quality.count() < 0 || quality.startLevel() <= 0
                     || options.stream().filter(option -> option.weight() > 0).count() < quality.count()) {
                 throw new IllegalStateException("神装词条生成规则无效：" + definition.templateId());
@@ -231,6 +239,7 @@ public class GodEquipmentRules {
                     throw new IllegalStateException("神装缺少词条定义：" + definition.templateId());
                 }
             }
+            validateUpgrade(definition);
         }
         for (var type : configuration.drawTypes()) {
             if (type.weight() <= 0 || drawPools.getOrDefault(type.type(), List.of()).stream().mapToLong(DrawEntry::weight).sum() <= 0) {
@@ -246,6 +255,29 @@ public class GodEquipmentRules {
         if (configuration.randomEquipmentDrops().isEmpty() || configuration.randomEquipmentDrops().stream()
                 .anyMatch(drop -> drop.weight() <= 0 || find(drop.templateId()) == null)) {
             throw new IllegalStateException("910200 神装兑换奖池无效");
+        }
+    }
+
+    /** 进程启动时拒绝缺失或与模板不相符的升星配方。 */
+    private void validateUpgrade(Definition source) {
+        if (source.star() == 5) {
+            if (source.combineTarget() != 0) {
+                throw new IllegalStateException("五星神装仍有升星目标：" + source.templateId());
+            }
+            return;
+        }
+        var target = find(source.combineTarget());
+        if (target == null || target.star() != source.star() + 1 || target.slot() != source.slot()
+                || target.quality() != source.quality() || target.setType() != source.setType()
+                || source.upStarCost() == null || source.upStarCost().isEmpty()) {
+            throw new IllegalStateException("神装升星配置无效：" + source.templateId());
+        }
+        var costs = new HashSet<Integer>();
+        for (var cost : source.upStarCost()) {
+            if (cost.quantity() <= 0 || (cost.itemId() != 901813 && cost.itemId() != 901816)
+                    || !costs.add(cost.itemId())) {
+                throw new IllegalStateException("神装升星消耗无效：" + source.templateId());
+            }
         }
     }
 

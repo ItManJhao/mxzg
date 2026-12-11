@@ -305,6 +305,10 @@ message Frame {
     AdventureDiaryClaimRequest adventure_diary_claim_request = 295;
     AdventureDiaryClaimReceipt adventure_diary_claim_receipt = 296;
     AdventureDiaryChanged adventure_diary_changed = 297;
+    SmithSpiritCombineRequest smith_spirit_combine_request = 298;
+    SmithSpiritCombineReceipt smith_spirit_combine_receipt = 299;
+    SmithGodEquipmentUpgradeRequest smith_god_equipment_upgrade_request = 300;
+    SmithGodEquipmentUpgradeReceipt smith_god_equipment_upgrade_receipt = 301;
   }
 }
 
@@ -943,6 +947,48 @@ message BlackMarketReceipt {
 // 预演一个部位的装备连锁合成，返回当前资产版本、消耗金币和净产物。
 message SmithPreviewRequest {
   required uint32 slot = 1;
+}
+
+// 精灵升阶保留本体实例，使用本次确认的本体模板拒绝过期选择。
+message SmithSpiritCombineRequest {
+  required string request_id = 1;
+  required string base_instance_id = 2;
+  repeated string material_instance_ids = 3;
+  required uint32 expected_base_item_id = 4;
+}
+
+message SmithItemAmount {
+  required uint32 item_id = 1;
+  required int64 quantity = 2;
+}
+
+message SmithSpiritCombineReceipt {
+  required string request_id = 1;
+  required string role_id = 2;
+  required int64 asset_revision = 3;
+  required SpiritItem result = 4;
+  repeated SmithItemAmount spent = 5;
+  repeated SmithItemAmount refunded = 6;
+}
+
+// 神装三件换一件，词条来源按玩家选择的顺序写入产物。
+message SmithGodEquipmentAffixRef {
+  required string source_instance_id = 1;
+  required uint32 position = 2;
+}
+
+message SmithGodEquipmentUpgradeRequest {
+  required string request_id = 1;
+  repeated string material_instance_ids = 2;
+  repeated SmithGodEquipmentAffixRef inheritances = 3;
+}
+
+message SmithGodEquipmentUpgradeReceipt {
+  required string request_id = 1;
+  required string role_id = 2;
+  required int64 asset_revision = 3;
+  required GodEquipmentItem result = 4;
+  repeated SmithItemAmount spent = 5;
 }
 
 message SmithForgeRequest {

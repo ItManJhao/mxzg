@@ -121,6 +121,8 @@ export class Protocol {
     public static readonly SMITH_FORGE = "smith.forge";
     /** 按玩家确认的资产版本提交一个部位的连续合成。 */
     public static readonly SMITH_FORGE_ALL = "smith.forge.all";
+    public static readonly SMITH_SPIRIT_COMBINE = "smith.spirit.combine";
+    public static readonly SMITH_GOD_EQUIPMENT_UPGRADE = "smith.god-equipment.upgrade";
     /** 查询本区公会与当前成员状态。 */
     public static readonly GUILD_LIST = "guild.list";
     /** 创建、申请、审批或退出公会，按同一业务编号去重。 */

@@ -76,6 +76,8 @@ const exchanges = new Map<string, readonly [request: string, response: string]>(
     [Protocol.SMITH_PREVIEW, ["smithPreviewRequest", "smithPreview"]],
     [Protocol.SMITH_FORGE, ["smithForgeRequest", "smithReceipt"]],
     [Protocol.SMITH_FORGE_ALL, ["smithForgeAllRequest", "smithReceipt"]],
+    [Protocol.SMITH_SPIRIT_COMBINE, ["smithSpiritCombineRequest", "smithSpiritCombineReceipt"]],
+    [Protocol.SMITH_GOD_EQUIPMENT_UPGRADE, ["smithGodEquipmentUpgradeRequest", "smithGodEquipmentUpgradeReceipt"]],
     [Protocol.GUILD_LIST, ["guildListRequest", "guildState"]],
     [Protocol.GUILD_CHANGE, ["guildChangeRequest", "guildState"]],
     [Protocol.GUILD_SHOP_LIST, ["empty", "guildShopState"]],

@@ -2,7 +2,7 @@
 
 import argparse
 from export_gameconfig import json_content
-from export_god_equipment_rules import ROOT, SOURCE, rows, attributes, item_quantity
+from export_god_equipment_rules import ROOT, SOURCE, rows, attributes, item_quantity, upgrade_projection
 
 
 BACKEND = ROOT / "backend/src/main/resources/gameplay/god-equipment-shop.json"
@@ -74,7 +74,8 @@ def project(source=SOURCE):
     } for row in rows("godequipmentsettype", source)]
     return (
         {"currency": currency, "products": goods, "pools": pools},
-        {"currency": currency, "products": goods, "equipment": catalog, "sets": sets},
+        {"currency": currency, "products": goods, "equipment": catalog, "sets": sets,
+         "upgrade": upgrade_projection(templates.values(), source)},
     )
 
 

@@ -1,4 +1,4 @@
-"""从原版策划表导出神装实例、套装、词条、探宝和 910200 随机兑换奖池。"""
+"""从原版策划表导出神装实例、升星、套装、词条、探宝和 910200 随机兑换规则。"""
 
 import argparse
 import json
@@ -37,27 +37,77 @@ def item_quantity(raw):
     return item["item_type"], item["item_num"]
 
 
-def project():
-    """选取实际实现所用的配置并验证同源关联，避免生成无规则的资产。"""
-    system = {row["key"]: row["value"] for row in rows("system")}
+def upgrade_cost(raw, template_id):
+    """按源表顺序保留逐项消耗，拒绝非法道具、数量或重复条目。"""
+    entries = [] if raw is None else json.loads(raw)
+    result = []
+    seen = set()
+    for entry in entries:
+        item_id, quantity = entry["item_type"], entry["item_num"]
+        if (type(item_id) is not int or item_id not in (901813, 901816) or item_id in seen
+                or type(quantity) is not int or quantity <= 0):
+            raise ValueError(f"神装升星消耗配置无效：{template_id}")
+        seen.add(item_id)
+        result.append({"itemId": item_id, "quantity": quantity})
+    return result
+
+
+def validate_upgrades(definitions, modifiers):
+    """核对升星链与新星级完整继承词条的查表键。"""
+    by_template = {row["templateId"]: row for row in definitions}
+    modifiers_by_grade = {}
+    for row in modifiers:
+        key = row["slot"], row["star"]
+        modifiers_by_grade.setdefault(key, set()).add((row["type"], row["level"]))
+    for row in definitions:
+        template_id, star, slot = row["templateId"], row["star"], row["slot"]
+        target_id = row["combineTarget"]
+        if not 1 <= star <= 5 or type(target_id) is not int:
+            raise ValueError(f"神装星级或升星目标无效：{template_id}")
+        if star == 5:
+            if target_id != 0:
+                raise ValueError(f"五星神装仍有升星目标：{template_id}")
+            continue
+        target = by_template.get(target_id)
+        if (target is None or target_id <= 0 or not row["upStarCost"] or target["star"] != star + 1
+                or any(target[key] != row[key] for key in ("slot", "quality", "setType"))):
+            raise ValueError(f"神装升星目标或消耗无效：{template_id}")
+        source_modifiers = modifiers_by_grade.get((slot, star))
+        target_modifiers = modifiers_by_grade.get((slot, star + 1))
+        if not source_modifiers or not target_modifiers or not source_modifiers <= target_modifiers:
+            raise ValueError(f"神装升星目标词条不完整：{template_id} -> {target_id}")
+
+
+def upgrade_projection(templates, source=SOURCE):
+    """生成结算和只读预览共用的模板、品质以及词条数值。"""
     definitions = [{
         "templateId": row["equipment_type"], "slot": row["place"], "star": row["star"],
         "quality": row["rare"], "setType": row["settype"], "attributes": attributes(row["ability"]),
-    } for row in rows("godequipment")]
+        "combineTarget": row["combine_target"],
+        "upStarCost": upgrade_cost(row["up_star_cost"], row["equipment_type"]),
+    } for row in templates]
+    modifiers = [{
+        "slot": row["place"], "star": row["star"], "type": row["ability_type"],
+        "level": row["level"], "attributes": attributes(row["ability"]),
+    } for row in rows("godequipmentrandomability", source)]
+    validate_upgrades(definitions, modifiers)
+    qualities = [{
+        "quality": row["equipment_rare"], "count": row["random_ability_num"], "startLevel": row["random_ability_start_level"],
+    } for row in rows("godequipmentrare", source)]
+    return {"definitions": definitions, "modifiers": modifiers, "qualities": qualities}
+
+
+def project():
+    """选取实际实现所用的配置并验证同源关联，避免生成无规则的资产。"""
+    system = {row["key"]: row["value"] for row in rows("system")}
+    upgrade = upgrade_projection(rows("godequipment"))
     sets = [{
         "setType": row["settype"], "star": row["star"], "count": row["num"],
         "attributes": attributes(row["ability"]), "skillId": row["skill"],
     } for row in rows("godequipmentsettype")]
-    modifiers = [{
-        "slot": row["place"], "star": row["star"], "type": row["ability_type"],
-        "level": row["level"], "attributes": attributes(row["ability"]),
-    } for row in rows("godequipmentrandomability")]
     modifier_types = [{
         "slot": row["place"], "type": row["ability_type"], "weight": row["weight"],
     } for row in rows("godequipmentrandomabilitytype")]
-    qualities = [{
-        "quality": row["equipment_rare"], "count": row["random_ability_num"], "startLevel": row["random_ability_start_level"],
-    } for row in rows("godequipmentrare")]
     draw_types = [{"type": row["type"], "weight": row["weight"]} for row in rows("godequipmentlotterytype")]
     draw_rewards = []
     for row in rows("godequipmentlottery"):
@@ -87,8 +137,8 @@ def project():
         # 用户按日服客户端的实装门槛确认世界等级 1，原策划表的通用值为 65。
         "requiredWorldLevel": 1,
         "requiredHeroStar": system["god_equipment_hero_star"],
-        "definitions": definitions, "sets": sets, "modifiers": modifiers,
-        "modifierTypes": modifier_types, "qualities": qualities, "drawTypes": draw_types,
+        "definitions": upgrade["definitions"], "sets": sets, "modifiers": upgrade["modifiers"],
+        "modifierTypes": modifier_types, "qualities": upgrade["qualities"], "drawTypes": draw_types,
         "drawRewards": draw_rewards, "drawCost": {
             "ticket": ticket, "ticketsOne": tickets_one, "ticketsTen": tickets_ten,
             "diamondsOne": diamonds_one, "diamondsTen": diamonds_ten,
