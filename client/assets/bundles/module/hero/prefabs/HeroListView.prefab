@@ -5117,7 +5117,7 @@
         "__id__": 219
       }
     ],
-    "_active": true,
+    "_active": false,
     "_components": [
       {
         "__id__": 227
@@ -7673,14 +7673,8 @@
     "characterHost": {
       "__id__": 327
     },
-    "dialogueText": {
-      "__id__": 338
-    },
-    "dialogueButton": {
-      "__id__": 224
-    },
-    "dialogueActionLabel": {
-      "__id__": 215
+    "dialogueBubble": {
+      "__id__": 199
     },
     "catalogTab": {
       "__id__": 261
@@ -10950,7 +10944,7 @@
     },
     "_enabled": true,
     "__prefab": null,
-    "langKey": "",
+    "langKey": "hero.detail.rosterDialogue",
     "shrink": true,
     "_id": ""
   },

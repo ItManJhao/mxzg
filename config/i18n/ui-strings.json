@@ -2727,6 +2727,12 @@
     "en": "Trait: [1] +[2]",
     "ja": "特性：[1]＋[2]"
   },
+  "reward.title": {
+    "zh-Hans": "恭喜获得",
+    "zh-Hant": "恭喜獲得",
+    "en": "Rewards Received",
+    "ja": "獲得おめでとう"
+  },
   "reward.closeHint": {
     "zh-Hans": "点击空白处关闭页面",
     "zh-Hant": "點擊空白處關閉頁面",
@@ -9032,6 +9038,12 @@
     "zh-Hant": "英雄達到 [1] 星可穿戴",
     "en": "Heroes can equip this at [1]★",
     "ja": "英雄が星 [1] で装備可能"
+  },
+  "hero.detail.rosterDialogue": {
+    "zh-Hans": "在英雄名册查看已获得的英雄，也可以在图鉴浏览其他英雄。",
+    "zh-Hant": "在英雄名冊查看已獲得的英雄，也可以在圖鑑瀏覽其他英雄。",
+    "en": "See your heroes in the roster and discover others in the gallery.",
+    "ja": "英雄一覧で仲間になった英雄を確認し、図鑑でほかの英雄を見ることができます。"
   },
   "hero.detail.listDialogue.3603": {
     "zh-Hans": "<font color='#ef6b00'>每日礼包</font>除了海量资源，更有英雄之证，可以在<font color='#ef6b00'>英雄商店</font>兑换你梦寐以求的<font color='#ef6b00'>极品英雄</font>",

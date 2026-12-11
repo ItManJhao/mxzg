@@ -100,9 +100,11 @@ export class BagItemView extends Component {
      * @param showShardProgress true使用库存持有数显示碎片完成度；奖励和候选产物保持false。
      * @param canComposeShard true表示当前库存碎片已达到合成条件。
      * @param equipmentStars 调用方从装备配置取到的金星数，默认为零，碎片使用自身星级。
+     * @param readyIcon 首屏已由页面持有的图标；同一帧先显示，GlobalRes 随后接管持有。
      */
     public show(item: Readonly<BagItemData | BagListItem> | null, selected: boolean, face?: BagFaceData,
-        selectable = item !== null, showShardProgress = false, canComposeShard = false, equipmentStars = 0): void {
+        selectable = item !== null, showShardProgress = false, canComposeShard = false, equipmentStars = 0,
+        readyIcon?: SpriteFrame): void {
         this.validateBindings();
         if (item && !face) {
             throw new Error("BagItemView: 有物品时必须提供配置展示数据 face");
@@ -142,7 +144,7 @@ export class BagItemView extends Component {
             GlobalRes.setSprite(this.frame, [face!.frame], current);
             this.icon!.active = !shard;
             const target = shard ? this.shardIcon! : this.icon!;
-            target.getComponent(Sprite)!.spriteFrame = null;
+            target.getComponent(Sprite)!.spriteFrame = readyIcon ?? null;
             GlobalRes.setSprite(target, [face!.icon, face!.fallback], current);
             const text = ("spirit" in item && item.spirit) || progress || item.quantity <= 0 ? "" : String(item.quantity);
             this.count!.string = text;

@@ -3,10 +3,12 @@ import { installUiLocale } from "./LocalizedUiFixture";
 import { UITabGroup } from "../assets/scripts/kernel/framework/ui/UITabGroup";
 import { UIButton } from "../assets/scripts/kernel/framework/ui/UIButton";
 import { UIStateSwitch } from "../assets/scripts/kernel/framework/ui/UIStateSwitch";
+import { I18nText } from "../assets/scripts/kernel/framework/ui/I18nText";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
 import { RedDotFixture } from "./RedDotFixture";
 import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
 
+import { BattleSpineService } from "../assets/scripts/features/battle/ui/BattleSpineService";
 import { FormationView } from "../assets/scripts/features/hero/ui/FormationView";
 import { HeroInfoView } from "../assets/scripts/features/hero/ui/HeroInfoView";
 import { HeroIllustrationView } from "../assets/scripts/features/hero/ui/HeroIllustrationView";
@@ -147,6 +149,8 @@ function checkPrefab(): void {
   const view = component(layer, viewType);
   assert((layer[1]._components || []).some((row) => row.__id__ === view.index), "HeroListLayer 根上有 HeroListView");
   assertComp(layer, view.comp, "btnHero", 38, "cc.Button");
+  assertNode(layer, view.comp, "characterHost", 327, "CharacterHost");
+  assertNode(layer, view.comp, "dialogueBubble", 199, "DialogueBubble");
   assert(!["btnBook", "btnDragon", "heroTitle", "bookTitle", "dragonTitle", "tabMenu"].some(key => key in view.comp),
     "纯静态标题及未开放页签不需要View脚本绑定");
   assert(!("boardRoot" in view.comp) && layer.some(row => row._name === "HeroBoard"),
@@ -1312,26 +1316,79 @@ async function checkGrowthReminderTabs(): Promise<void> {
     }
 }
 
-/** 英语词组应位于同一 RichText 文本段，日语在高亮店名前结束上句。 */
-async function checkDialogueLocalization(): Promise<void> {
-  const root = new Node("HeroListDialogueFixture");
-  const view = root.addComponent(HeroListView);
-  const bodyNode = new Node("DialogueBody");
-  bodyNode.parent = root;
-  const body = bodyNode.addComponent(RichText);
-  const action = new Node("DialogueAction").addComponent(Label);
-  Object.assign(view, { dialogueText: body, dialogueActionLabel: action });
-  const reads: boolean[] = [];
+/** 名册在看板完成挂载后显示，失败或关页也要结束等待。 */
+async function checkCharacterReadiness(): Promise<void> {
+  const spine = BattleSpineService.instance;
+  const original = spine.mountNamedSpine;
+  const mounts: Array<NonNullable<Parameters<typeof original>[3]>> = [];
+  const views = [makeView(), makeView(), makeView()];
+  spine.mountNamedSpine = (host, stem, clip, options) => {
+    assert(host.name === "CharacterHost" && stem === "act" && clip === "act" && options?.loop,
+      "看板使用旧版 act 循环骨骼");
+    mounts.push(options!);
+  };
   try {
-    for (const [locale, phrase] of [["en", "in Hero Shop"], ["ja", "あります。"]]) {
-      await installUiLocale(locale);
-      Reflect.get(view, "showDialogue").call(view);
-      reads.push(body.string.includes(phrase));
+    for (const view of views) {
+      view.characterHost = new Node("CharacterHost");
+      view.characterHost.parent = view.node;
+      view.dialogueBubble = new Node("DialogueBubble");
+      view.dialogueBubble.parent = view.node;
+      view.runOpen();
     }
-    assert(reads.every(Boolean), "实际对白的英文词组与日语句号：" + reads.join(", "));
+
+    const [success, failed, closed] = views;
+    let ready = false;
+    const opening = success.whenReady().then(() => { ready = true; });
+    await Promise.resolve();
+    assert(!ready, "初次显示等待看板挂载，避免只出现气泡");
+    success.runOpen();
+    assert(mounts.length === views.length, "重复打开时只挂载一份原动画");
+    mounts[0].onReady?.();
+    await opening;
+    assert(success.characterHost?.active && success.dialogueBubble?.active, "挂载后同时显示人物与气泡");
+
+    mounts[1].onFail?.();
+    await failed.whenReady();
+    assert(failed.dialogueBubble?.active === false, "看板失败时仍打开名册并隐藏悬空气泡");
+
+    const cancelled = closed.whenReady().then(() => false, () => true);
+    closed.runClose();
+    mounts[2].onReady?.();
+    assert(await cancelled && closed.characterHost?.active === false, "关页拒绝旧等待，迟到的看板结果不会恢复显示");
   } finally {
-    action.node.destroy();
-    root.destroy();
+    spine.mountNamedSpine = original;
+    for (const view of views) {
+      view.node.parent!.destroy();
+    }
+  }
+}
+
+/** 原气泡使用 Prefab 绑定的实际双语提示，未开放入口没有可点击动作。 */
+async function checkDialogueLocalization(): Promise<void> {
+  const layer = loadPrefab("client/assets/bundles/module/hero/prefabs/HeroListView.prefab");
+  const view = component(layer, classId(metaUuid("client/assets/scripts/features/hero/ui/HeroListView.ts.meta"))).comp;
+  const bodyNode = layer.find(row => row._name === "DialogueContent");
+  const i18nType = classId(metaUuid("client/assets/scripts/kernel/framework/ui/I18nText.ts.meta"));
+  const i18n = bodyNode?._components?.map(ref => layer[idOf(ref)]).find(row => row.__type__ === i18nType);
+  assert(i18n?.langKey === "hero.detail.rosterDialogue", "名册气泡绑定实际双语提示");
+  assert(layer.find(row => row._name === "DialogueActions")?._active === false
+    && !("dialogueButton" in view), "未开放入口的控件及点击绑定关闭");
+
+  const node = new Node("DialogueContent");
+  const body = node.addComponent(RichText);
+  const text = node.addComponent(I18nText);
+  try {
+    for (const [locale, rosterName, catalogName, shopName] of [
+      ["zh-Hans", "英雄名册", "图鉴", "英雄商店"],
+      ["ja", "英雄一覧", "図鑑", "ヒーローショップ"],
+    ]) {
+      await installUiLocale(locale);
+      text.setKey(i18n.langKey as string);
+      assert(body.string.includes(rosterName) && body.string.includes(catalogName)
+        && !body.string.includes(shopName), locale + "气泡介绍可用的名册与图鉴");
+    }
+  } finally {
+    node.destroy();
     await installUiLocale();
   }
 }
@@ -1341,6 +1398,7 @@ async function main() {
   await installUiLocale();
   await ConfigFixtureUtils.installReal();
   await checkDialogueLocalization();
+  await checkCharacterReadiness();
   await checkDirectTemplateLookup();
   await checkSharedHeroPortraitAssets();
   checkGrowthReference();

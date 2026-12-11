@@ -3,7 +3,6 @@
  * 资源完成时机由夹具控制，检查迟到加载、单实例接管、监听及原资源池计数；不连接玩家服务。
  * 节点仅提供生产方法依赖的绑定，列表数据口不模拟几何；长等待由受控Promise表示，不冒称真实断线时长。
  */
-import { I18nSprite } from "../assets/scripts/kernel/framework/ui/I18nSprite";
 import { UIStateSwitch } from "../assets/scripts/kernel/framework/ui/UIStateSwitch";
 import { strict as assert } from "node:assert";
 import { assetManager, AudioSource, Button, Label, Node, Prefab, ScrollView, Sprite, SpriteFrame, Tween, UITransform, UIOpacity, Vec3 } from "cc";
@@ -131,11 +130,6 @@ function rewardFixture(): RewardView {
     value.panel = node("Panel", root);
     value.panel.addComponent(UIOpacity);
     value.rewards = list("Rewards", root);
-    value.titleEffect = node("Title", root).addComponent(Sprite);
-    value.titleArt = Object.assign(value.titleEffect.node.addComponent(I18nSprite), {
-        pathTemplate: "reward/ui/{locale}/item-reward_effect-{frame}",
-        fallbackPath: "reward/ui/item-reward_effect-{frame}", frameCount: 10,
-    });
     value.confetti = node("Confetti", root).addComponent(Sprite);
     value.emptyLabel = node("Empty", value.panel).addComponent(Label);
     value.rewardState = value.panel.addComponent(UIStateSwitch);

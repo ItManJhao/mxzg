@@ -1179,7 +1179,7 @@
         ]
       },
       {
-        "node": "CCNode_1",
+        "node": "ShopkeeperSpeech",
         "anchor": [
           0,
           0
@@ -1205,7 +1205,7 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "结构检查通过但视觉待验收",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "7d451ba66087436b387021f923a37ed3a814af931f702b6ef562da66f4a4da57"
+    "sha256": "f9b25d73812553eab9d6d318d0ca4eb7bd473f53778895d1a66f3af7d5a986a5"
   },
   {
     "path": "client/assets/bundles/module/bag/prefabs/EquipmentInfoView.prefab",
@@ -10621,7 +10621,7 @@
     "decision": "已按 Bag 挂载约定修正根位置或静态遮罩；子节点锚点保留",
     "reviewStatus": "结构检查通过但视觉待验收",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "6659ca66582481182ca8a3b7c18cdbaba0b3e89606498d03dbc7cb8b54c4da8a"
+    "sha256": "54986db9278979779b4d1554a34fafeee865196dbe06867ac030292f3ccb0985"
   },
   {
     "path": "client/assets/bundles/module/hero/prefabs/HeroSkillView.prefab",
@@ -12518,13 +12518,6 @@
     },
     "specialAnchors": [
       {
-        "node": "TitleEffect",
-        "anchor": [
-          0.5,
-          0.8615384615384616
-        ]
-      },
-      {
         "node": "content",
         "anchor": [
           0,
@@ -12537,7 +12530,7 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "结构检查通过但视觉待验收",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "cb4bc13656e33c5b8d2e50c0b10562cf1bf30772e7da44d994d4bb1cb3b42a6c"
+    "sha256": "853d444a25c3c36ce26884df8a555b6651684584a491f798ae74ce69634ca6de"
   },
   {
     "path": "client/assets/bundles/module/reward/prefabs/RoleUpgradeView.prefab",

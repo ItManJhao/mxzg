@@ -2,12 +2,12 @@
  * 通用奖励窗专项：验证实际到账投影、同回执展示一致性、原Prefab结构及资源迟到关闭。
  * 使用引擎替身检查生命周期；真实原图、动画速度和触摸区域仍由Creator预览复验。
  */
-import { I18nSprite } from "../assets/scripts/kernel/framework/ui/I18nSprite";
+import { I18nText } from "../assets/scripts/kernel/framework/ui/I18nText";
 import { installUiLocale } from "./LocalizedUiFixture";
 import { UIStateSwitch } from "../assets/scripts/kernel/framework/ui/UIStateSwitch";
 import { strict as assert } from "node:assert";
 import { readFileSync, existsSync } from "node:fs";
-import { assetManager, AudioClip, AudioSource, Button, Label, Node, Size, Sprite, SpriteFrame, Tween, UIOpacity, UITransform, view as screenView } from "cc";
+import { AudioClip, AudioSource, Button, Label, Node, Size, Sprite, SpriteFrame, Tween, UIOpacity, UITransform, view as screenView } from "cc";
 import { ProjectConfigStore } from "../assets/scripts/game/config/ProjectConfigStore";
 import { GlobalLog } from "../assets/scripts/kernel/core/GlobalLog";
 import { GlobalRes } from "../assets/scripts/kernel/framework/assets/GlobalRes";
@@ -48,18 +48,6 @@ function classId(path: string): string {
     return value;
 }
 
-/** 从正式标题挂件取路径，夹具不另行指定语言图片或动画帧数。 */
-function titleArt(node: Node): I18nSprite {
-    const rows = read("client/assets/bundles/module/reward/prefabs/RewardView.prefab");
-    const view = rows.find((row: any) => row.titleEffect && row.titleArt);
-    const art = rows[view.titleArt.__id__];
-    assert.equal(art.__type__, classId("client/assets/scripts/kernel/framework/ui/I18nSprite.ts.meta"));
-    assert.equal(art.node.__id__, rows[view.titleEffect.__id__].node.__id__);
-    return Object.assign(node.addComponent(I18nSprite), {
-        pathTemplate: art.pathTemplate, fallbackPath: art.fallbackPath, frameCount: art.frameCount,
-    });
-}
-
 /** 实际到账保持原顺序且只过滤零值，requested和ignored均不能冒充获得量。 */
 function checkProjection(): void {
     const before = JSON.stringify(args);
@@ -83,16 +71,33 @@ function checkPrefab(): void {
     const objects: any[] = read(path);
     const type = classId("client/assets/scripts/features/reward/ui/RewardView.ts.meta");
     const view = objects.find(row => row.__type__ === type);
-    assert(view && view.panel && view.rewards && view.titleEffect && view.confetti && view.rewardAudio);
+    assert(view && view.panel && view.rewards && view.confetti && view.rewardAudio);
     assert.equal(objects[view.panel.__id__]._name, "Panel");
     assert(objects[view.panel.__id__]._components.some((row: any) => objects[row.__id__].__type__ === "cc.UIOpacity"));
-    const titleSprite = objects[view.titleEffect.__id__];
-    const titleNode = objects[titleSprite.node.__id__];
-    const titleTransform = objects[titleNode._components[0].__id__];
-    assert.equal(titleSprite._isTrimmedMode, false, "标题对齐依赖原始尺寸和透明裁边");
-    assert.equal(titleNode._lpos.y, 242);
-    assert.equal(titleTransform._contentSize.height, 130);
-    assert(!objects.some(row => row._name === "Title"), "标题由完整动画帧独立绘制，静态字样不会叠在下方");
+    const ribbon = objects.find(row => row._name === "TitleRibbon");
+    assert(ribbon && ribbon._parent.__id__ === view.panel.__id__);
+    assert.deepEqual(ribbon._children.map((child: any) => objects[child.__id__]._name), ["RewardTitle"]);
+    const [ribbonTransform, ribbonSprite] = ribbon._components.map((ref: any) => objects[ref.__id__]);
+    assert.equal(ribbonSprite.__type__, "cc.Sprite");
+    const ribbonAsset = "client/assets/bundles/module/common/ui/win-bg_title-bar-2.png";
+    assert(existsSync(ribbonAsset));
+    assert.equal(ribbonSprite._spriteFrame.__uuid__, read(ribbonAsset + ".meta").subMetas.f9941.uuid);
+    assert.equal(ribbon._lpos.y, 235);
+    const title = objects[ribbon._children[0].__id__];
+    const [titleTransform, titleLabel, titleI18n] = title._components.map((ref: any) => objects[ref.__id__]);
+    assert.equal(titleLabel.__type__, "cc.Label");
+    assert.equal(titleLabel._string, "");
+    assert.equal(titleLabel._horizontalAlign, 1);
+    assert.equal(titleLabel._verticalAlign, 1);
+    assert.equal(titleLabel._enableWrapText, false);
+    assert.equal(titleLabel._overflow, Label.Overflow.SHRINK);
+    assert(titleLabel._enableOutline && titleLabel._enableShadow);
+    assert(titleTransform._contentSize.width <= ribbonTransform._contentSize.width - 64, "标题两侧给绶带装饰留白");
+    assert(titleTransform._contentSize.height < ribbonTransform._contentSize.height);
+    assert.equal(titleI18n.__type__, classId("client/assets/scripts/kernel/framework/ui/I18nText.ts.meta"));
+    assert.equal(titleI18n.langKey, "reward.title");
+    assert.equal(titleI18n.shrink, true);
+    assert(!objects.some(row => row.pathTemplate?.includes("item-reward_effect-")), "通用奖励标题不再加载烘字帧");
     const scroll = objects[view.rewards.__id__];
     const repeat = objects[view.repeatButton.__id__];
     const confirm = objects[view.confirmButton.__id__];
@@ -119,13 +124,8 @@ function checkPrefab(): void {
     const spec = UIRegistry.viewSpecOf(RewardView)!;
     assert.deepEqual(spec.modal, { mask: true, closeOnOutside: true });
     assert.equal(spec.prefab, path.replace(/^client\/assets\//, "").replace(/\.prefab$/, ""));
-    for (const [folder, stem, count] of [
-        ["reward", "item-reward_effect-", 10],
-        ["common", "item-reward-effect-2_effect-bomb-", 11],
-    ] as const) {
-        for (let frame = 0; frame < count; frame++) {
-            assert(existsSync(`client/assets/bundles/module/${folder}/ui/${stem}${frame}.png`));
-        }
+    for (let frame = 0; frame < 11; frame++) {
+        assert(existsSync(`client/assets/bundles/module/common/ui/item-reward-effect-2_effect-bomb-${frame}.png`));
     }
     assert(existsSync("client/assets/bundles/resources/audio/item-get.mp3"));
 }
@@ -142,12 +142,6 @@ function windowFixture(): { view: RewardView; root: Node; paints: unknown[]; aud
     view.rewards = { list: {
         node: content, explicitCellSize: new Size(124, 134), setData: (value: unknown) => paints.push(value),
     }, toStart: () => {} } as any;
-    const title = new Node("TitleEffect");
-    title.parent = view.panel;
-    title.addComponent(UITransform).setContentSize(356, 130);
-    title.setPosition(0, 242, 0);
-    view.titleEffect = title.addComponent(Sprite);
-    view.titleArt = titleArt(title);
     const confetti = new Node("Confetti");
     confetti.parent = view.panel;
     view.confetti = confetti.addComponent(Sprite);
@@ -303,7 +297,7 @@ async function checkViewportCleanup(): Promise<void> {
     }
 }
 
-/** 同一回执只展示一次，检查标题对齐、标题和彩带的原帧间隔及关闭清理。 */
+/** 同一回执只展示一次，检查彩带的原帧间隔及关闭清理。 */
 async function checkLifecycle(): Promise<void> {
     const getFrame = GlobalRes.getSpriteFrame;
     const forNode = ResourceAssetsUtils.forNode;
@@ -311,14 +305,6 @@ async function checkLifecycle(): Promise<void> {
     GlobalRes.getSpriteFrame = async (_node, path) => {
         const frame = new SpriteFrame();
         assert(typeof path === "string" && existsSync(`client/assets/bundles/module/${path}.png`));
-        if (path.startsWith("reward/ui/item-reward_effect-")) {
-            const meta = read(`client/assets/bundles/module/${path}.png.meta`).subMetas.f9941.userData;
-            Object.assign(frame, {
-                originalSize: { width: meta.rawWidth, height: meta.rawHeight },
-                rect: { height: meta.height },
-                offset: { y: meta.offsetY },
-            });
-        }
         loaded.push({ path, frame });
         return frame;
     };
@@ -327,34 +313,22 @@ async function checkLifecycle(): Promise<void> {
     try {
         fixture.view.runOpen(args);
         await fixture.view.whenReady();
-        assert.equal(loaded.length, 21);
+        assert.equal(loaded.length, 11);
         assert.equal(fixture.audio.plays, 1);
         assert.equal(fixture.paints.length, 1);
         assert.equal(fixture.view.panel!.active, true);
-        const first = fixture.view.titleEffect!.spriteFrame;
-        fixture.view.update(0.119);
-        assert.equal(fixture.view.titleEffect!.spriteFrame, first);
+        assert.deepEqual(loaded.map(entry => entry.path), Array.from({ length: 11 },
+            (_, index) => "common/ui/item-reward-effect-2_effect-bomb-" + index));
+        assert.equal(fixture.view.confetti!.spriteFrame, loaded[0].frame);
+        fixture.view.update(0.079);
+        assert.equal(fixture.view.confetti!.spriteFrame, loaded[0].frame);
         fixture.view.update(0.002);
-        assert.notEqual(fixture.view.titleEffect!.spriteFrame, first);
-        const title = fixture.view.titleEffect!;
-        const transform = title.node.getComponent(UITransform)!;
-        for (let frame = 1; frame <= 10; frame++) {
-            const expected = loaded.find(entry => entry.path === "reward/ui/item-reward_effect-" + frame % 10);
-            assert(expected, "目标标题帧必须从真实路径加载");
-            assert.equal(title.spriteFrame, expected.frame, "每0.12秒切换至下一完整标题帧");
-            const geometry = title.spriteFrame as SpriteFrame & { offset: { y: number }; rect: { height: number } };
-            const trimTop = 0.5 + (geometry.offset.y + geometry.rect.height / 2) / geometry.originalSize.height;
-            assert(Math.abs(title.node.position.y + transform.height * (trimTop - transform.anchorY) - 242) < 1e-8,
-                "标题每帧裁切区域的顶部保持在同一预制体位置");
-            if (frame === 7) {
-                assert.equal(fixture.view.confetti!.node.active, true, "彩带未满0.88秒仍显示");
-                fixture.view.update(0.04);
-                assert.equal(fixture.view.confetti!.node.active, false, "彩带0.88秒后结束");
-                fixture.view.update(0.08);
-            } else {
-                fixture.view.update(0.12);
-            }
-        }
+        assert.equal(fixture.view.confetti!.spriteFrame, loaded[1].frame);
+        fixture.view.update(0.798);
+        assert.equal(fixture.view.confetti!.spriteFrame, loaded[10].frame);
+        assert.equal(fixture.view.confetti!.node.active, true, "彩带未满0.88秒仍显示");
+        fixture.view.update(0.002);
+        assert.equal(fixture.view.confetti!.node.active, false, "彩带0.88秒后结束");
         let originalClosed = 0;
         let replacementClosed = 0;
         let listenersCleared = false;
@@ -363,13 +337,12 @@ async function checkLifecycle(): Promise<void> {
         fixture.view.runOpen({ ...args, onClosed: () => {
             assert(listenersCleared, "关闭通知必须晚于BaseView退订");
             assert.equal(fixture.view.rewardAudio!.clip, null);
-            assert.equal(fixture.view.titleEffect!.spriteFrame, null);
             replacementClosed++;
         } });
         fixture.view.runOpen(args);
         await Promise.resolve();
         assert.equal(fixture.audio.plays, 1);
-        assert.equal(loaded.length, 21);
+        assert.equal(loaded.length, 11);
         assert.throws(() => fixture.view.onOpen({ ...args, items: [{ itemId: 900001, credited: 9 }] }));
         assert.throws(() => fixture.view.onOpen({ ...args, receiptId: "fabc0000-0000-4000-8000-000000000002" }), /不能替换另一回执/);
         fixture.view.runClose();
@@ -382,7 +355,6 @@ async function checkLifecycle(): Promise<void> {
         assert.equal(originalClosed, 0, "同回执更新后的回调不应遗留旧通知");
         assert.equal(replacementClosed, 1, "重复关闭、释放和销毁仅通知一次");
         assert.equal(fixture.view.rewardAudio!.clip, null);
-        assert.equal(fixture.view.titleEffect!.spriteFrame, null);
         assert.equal(fixture.view.confetti!.spriteFrame, null);
         assert(fixture.audio.stops > 0);
     } finally {
@@ -411,7 +383,6 @@ async function checkLateResources(): Promise<void> {
         await Promise.resolve();
         assert.equal(fixture.audio.plays, 0);
         assert.equal(fixture.view.panel!.active, false);
-        assert.equal(fixture.view.titleEffect!.spriteFrame, null);
         assert.equal(fixture.view.confetti!.spriteFrame, null);
         assert.equal(closed, 1, "资源迟到不改变已交付的单次关闭通知");
     } finally {
@@ -449,7 +420,6 @@ async function checkAbnormalClose(): Promise<void> {
             assert.equal(GlobalLog.shared.recent().filter(line => line.tag === "BaseView" && line.level === "error"
                 && line.message.includes("audio teardown fixture")).length, brokenAudio ? 1 : 0);
             assert.equal(fixture.view.rewardAudio!.clip, null);
-            assert.equal(fixture.view.titleEffect!.spriteFrame, null);
             assert.equal(fixture.view.confetti!.spriteFrame, null);
             fixture.root.destroy();
         }
@@ -631,58 +601,36 @@ async function checkSummonDetails(): Promise<void> {
     }
 }
 
-/** 执行无网络、无资产写入的显示与生命周期专项。 */
-/** 整套标题优先取当前语种，缺帧时选择完整的回退语种或原包。 */
+/** 从正式Prefab取挂件参数，验证切换已生成语种及隐藏后的回调生命周期。 */
 async function checkTitleLocale(): Promise<void> {
-    const originalBundle = assetManager.getBundle;
-    const originalFrame = GlobalRes.getSpriteFrame;
-    const originalSet = GlobalRes.setSprite;
-    const owner = new Node("RewardTitleOwner");
-    const art = titleArt(owner);
-    const loaded: string[] = [];
-    let complete = new Set<string>();
-    let singleSpriteWrites = 0;
-    GlobalRes.setSprite = () => { singleSpriteWrites++; };
-    art["onEnable"]();
-    assetManager.getBundle = (() => ({
-        getInfoWithPath: (path: string) => {
-            const locale = path.split("/")[1];
-            return complete.has(locale) || (locale === "ja" && !path.endsWith("9/spriteFrame"));
-        },
-    })) as typeof assetManager.getBundle;
-    GlobalRes.getSpriteFrame = async (node, path) => {
-        assert.equal(node, owner);
-        loaded.push(String(path));
-        return new SpriteFrame();
-    };
+    const rows = read("client/assets/bundles/module/reward/prefabs/RewardView.prefab");
+    const config = rows.find((row: any) => row.langKey === "reward.title");
+    const owner = new Node("RewardTitle");
+    const label = owner.addComponent(Label);
+    const text = Object.assign(owner.addComponent(I18nText), { langKey: config.langKey, shrink: config.shrink });
+    await installUiLocale("zh-Hans");
+    text["onLoad"]();
+    text["onEnable"]();
     try {
+        assert.equal(label.string, "恭喜获得");
+        assert.equal(label.overflow, Label.Overflow.SHRINK);
         await installUiLocale("ja");
-        for (const [locales, expected] of [[["ja", "en"], "ja/"], [["en"], "en/"], [[], ""]] as const) {
-            complete = new Set(locales);
-            loaded.length = 0;
-            assert.equal((await art.loadFrames()).length, 10);
-            assert.deepEqual(loaded, Array.from({length: 10}, (_, index) =>
-                "reward/ui/" + expected + "item-reward_effect-" + index));
-        }
+        assert.equal(label.string, "獲得おめでとう");
+        text["onDisable"]();
+        await installUiLocale("zh-Hans");
+        assert.equal(label.string, "獲得おめでとう");
+        text["onEnable"]();
+        assert.equal(label.string, "恭喜获得");
     } finally {
-        art["onDisable"]();
-        GlobalRes.setSprite = originalSet;
-        assetManager.getBundle = originalBundle;
-        GlobalRes.getSpriteFrame = originalFrame;
+        text["onDisable"]();
         owner.destroy();
-        await installUiLocale();
     }
-    assert.equal(singleSpriteWrites, 0, "帧组显示和关闭期间均只有窗口播放时钟写入 Sprite");
 }
 
+/** 执行无网络、无资产写入的显示与生命周期专项。 */
 async function main(): Promise<void> {
     await checkTitleLocale();
     const tweens = recordTweens();
-    const getBundle = assetManager.getBundle;
-    assetManager.getBundle = ((name: string) => ({
-        getInfoWithPath: (path: string) => existsSync("client/assets/bundles/module/" + name + "/"
-            + path.replace(/\/spriteFrame$/, ".png")),
-    })) as typeof assetManager.getBundle;
     try {
         checkProjection();
         checkPrefab();
@@ -694,10 +642,9 @@ async function main(): Promise<void> {
         await checkSummonRepeat();
         await checkSummonIntro();
         await checkSummonDetails();
-        console.log("PASS generic reward credited projection, prefab/modal/list bindings, exact frame/entrance timing, virtual-cell replay guards and once-only close/teardown notification");
+        console.log("PASS generic reward credited projection, prefab/modal/list bindings, localized title, confetti/entrance timing, virtual-cell replay guards and once-only close/teardown notification");
     } finally {
         tweens.restore();
-        assetManager.getBundle = getBundle;
     }
 }
 

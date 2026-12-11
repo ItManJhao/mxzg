@@ -105,8 +105,8 @@
     },
     "_lscale": {
       "__type__": "cc.Vec3",
-      "x": 1.2,
-      "y": 1.2,
+      "x": 1,
+      "y": 1,
       "z": 1
     },
     "_mobility": 0,
@@ -2084,7 +2084,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "CCNode_1",
+    "_name": "ShopkeeperSpeech",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {
@@ -2109,7 +2109,7 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 345.629,
+      "x": 320,
       "y": 823.111,
       "z": 0
     },
@@ -2200,7 +2200,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 300,
+      "width": 320,
       "height": 88
     },
     "_anchorPoint": {
@@ -2298,7 +2298,7 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 150,
+      "x": 160,
       "y": 120,
       "z": 0
     },
@@ -2339,7 +2339,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 220,
+      "width": 260,
       "height": 52
     },
     "_anchorPoint": {
@@ -3056,7 +3056,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": 0,
+      "y": -300,
       "z": 0
     },
     "_lrot": {

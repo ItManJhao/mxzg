@@ -11,7 +11,7 @@ import { existsSync, readFileSync } from "fs";
 
 /** 夹具按Bundle真实源目录读取配置，游戏加载键仍保持config/物品等原值。 */
 const { resolveBundleFile } = require(process.cwd() + "/tools/bundle-paths.cjs");
-import { _decorator, assetManager, Button, createdNodes, director, Director, Label, Layers, Mask, Node, Prefab, RichText, ScrollView, Sprite, SpriteFrame, UITransform } from "cc";
+import { _decorator, assetManager, Button, createdNodes, director, Director, Label, Layers, Mask, Node, Prefab, RichText, ScrollView, sp, Sprite, SpriteFrame, UITransform } from "cc";
 import { PrefabLoader } from "../assets/scripts/kernel/framework/assets/PrefabLoader";
 import { ResourceAssetsUtils } from "../assets/scripts/kernel/framework/assets/ResourceAssetsUtils";
 import { GlobalLog } from "../assets/scripts/kernel/core/GlobalLog";
@@ -248,6 +248,17 @@ function checkPrefabBindings(): void {
   assert(Math.abs(merchantSpeech._lpos.y - (speechTop - speechBodyHeight / 2)) <= 2,
     "欢迎语在气泡主体中垂直居中，框高不计下方尖尾");
   assert(speechFrame._contentSize.height <= speechBodyHeight - 10, "气泡主体上下留出文字间距");
+  const speechGroup = layer[idOf(bubble._parent)!];
+  const speechContainer = layer[idOf(speechGroup._parent)!];
+  assert(speechGroup._lpos.x + bubbleFrame._contentSize.width === transform(speechContainer)._contentSize.width,
+    "气泡右侧收在背包内容边缘");
+  assert(merchantSpeech._lpos.x === bubbleFrame._contentSize.width / 2
+    && speechFrame._contentSize.width < bubbleFrame._contentSize.width, "双语内容在气泡中水平居中并留出边距");
+  const emptyLabel = layer.find(row => row._name === "EmptyCategoryLabel")!;
+  assert(idOf(emptyLabel._parent) === idOf(scrollNode._parent)
+    && emptyLabel._lpos.x === scrollNode._lpos.x
+    && emptyLabel._lpos.y === scrollNode._lpos.y - transform(scrollNode)._contentSize.height / 2,
+    "预制空态文案在列表视口中心，不跟随可滚动内容");
   assertNodeRef(layer, view.comp, "portrait", 91, "node_portrait");
   assert(view.comp.btnClose === null, "BagView 没有关闭按钮，btnClose 应是 null");
   assert(uuidOf(layer.find(row => "overrideCellSize" in row)!.cellPrefab) === CELL_UUID, "SuperContent.cellPrefab uuid");
@@ -360,7 +371,9 @@ function checkSources(): void {
   assert(base.indexOf("failOpen") >= 0, "BaseView 能拒绝 whenReady");
   const bagView = read("client/assets/scripts/features/bag/ui/BagView.ts");
   assert(bagView.indexOf("failOpen") >= 0, "背包挂载失败要拒绝 whenReady");
-  assert(bagView.indexOf("finally") < 0, "不能 catch 之后仍 finishOpen");
+  const initialize = bagView.slice(bagView.indexOf("private async initialize()"), bagView.indexOf("private refreshGrid()"));
+  assert(initialize.indexOf("this.finishOpen()") >= 0
+    && initialize.indexOf("this.finishOpen()") < initialize.indexOf("catch"), "初始化成功后才 finishOpen");
   // cache/allowMultiple 定义在页面注册中，下方按实际登记结果检查，不再要求 View 重复常量。
 
 }
@@ -787,6 +800,107 @@ async function openView(): Promise<BagView> {
   await view.whenReady();
   pump(50);
   return view;
+}
+
+/** 首屏等待店员和真实进阶石，交给物品格时复用已就绪的原帧。 */
+async function checkColdOpenArtwork(): Promise<void> {
+  const originalLoadBundle = assetManager.loadBundle;
+  const pending = new Map<string, (error: Error | null, asset: unknown) => void>();
+  const starter = new SpriteFrame();
+  const view = makeView();
+  try {
+    noteBag([{ itemId: 900102, quantity: 200 }]);
+    assetManager.loadBundle = (name, callback) => callback(null, {
+      load(path: string, _type: unknown, done: (error: Error | null, asset: unknown) => void) {
+        const address = name + "/" + path;
+        if (address === "spine/shangcheng" || address === "icons/item/backpack_900102/spriteFrame") {
+          pending.set(address, done);
+        } else {
+          done(null, new SpriteFrame());
+        }
+      },
+    });
+    let ready = false;
+    view.node.active = false;
+    view.runOpen();
+    const opening = view.whenReady().then(() => { ready = true; });
+    await new Promise(resolve => setImmediate(resolve));
+    assert(!ready && pending.size === 2, "首屏按真实配置并行读取店员与格子原图：" + Array.from(pending.keys()).join(", "));
+    pending.get("spine/shangcheng")!(null, new sp.SkeletonData());
+    await new Promise(resolve => setImmediate(resolve));
+    assert(!ready, "立绘就绪后仍等待首屏进阶石");
+    pending.get("icons/item/backpack_900102/spriteFrame")!(null, starter);
+    await opening;
+    view.node.active = true;
+    pump(1);
+    const cell = cells(view)[0];
+    assert(cell.count!.string === "200" && cell.icon!.getComponent(Sprite)!.spriteFrame === starter,
+      "首格显示真实进阶石帧和数量 200");
+    assert(view.portrait!.getComponent(sp.Skeleton) !== null && view.bubble!.active && view.talk!.node.active,
+      "店员和气泡一起显示");
+  } finally {
+    view.runDispose();
+    view.node.destroy();
+    noteBag(null);
+    assetManager.loadBundle = originalLoadBundle;
+  }
+}
+
+/** 临时加载失败时收起气泡，缓存重开重试一次，已恢复的动画继续复用。 */
+async function checkCachedPortraitRetry(): Promise<void> {
+  const originalLoadBundle = assetManager.loadBundle;
+  const view = makeView();
+  let attempts = 0;
+  try {
+    assetManager.loadBundle = (name, callback) => callback(null, {
+      load(path: string, _type: unknown, done: (error: Error | null, asset: unknown) => void) {
+        if (name === "spine" && path === "shangcheng") {
+          attempts++;
+          if (attempts === 1) {
+            done(new Error("temporary Spine load failure"), null);
+          } else {
+            done(null, new sp.SkeletonData());
+          }
+        } else {
+          done(new Error("unexpected portrait fixture path"), null);
+        }
+      },
+    });
+    view.runOpen();
+    await view.whenReady();
+    assert(attempts === 1 && !view.bubble!.active, "立绘加载失败仍打开背包，气泡随立绘收起");
+    view.runClose();
+    view.runOpen();
+    view.runOpen();
+    await new Promise(resolve => setImmediate(resolve));
+    assert(attempts === 2 && view.bubble!.active, "缓存重开合并加载并恢复立绘和气泡");
+    view.runClose();
+    view.runOpen();
+    await new Promise(resolve => setImmediate(resolve));
+    assert(attempts === 2 && view.bubble!.active, "缓存复用已恢复的立绘");
+  } finally {
+    view.runDispose();
+    view.node.destroy();
+    assetManager.loadBundle = originalLoadBundle;
+  }
+}
+
+/** 用生产图标解析器审计全部物品行；记录旧表已知未导入的资源，发现新增断链时失败。 */
+function checkItemIconInventory(): void {
+  const pendingImport = new Set([900006, 900303, 902038, 10505021]);
+  const config = ProjectConfigStore.instance;
+  const rows = config.getConfig(GlobalConfig.Item);
+  const missing = rows.filter(row => {
+    const path = BagItemCatalog.iconSource(row);
+    if (!path || !resolveBundleFile(path + ".png", { optional: true })) {
+      return true;
+    }
+    const meta = resolveBundleFile(path + ".png.meta", { optional: true });
+    return !meta || !JSON.parse(readFileSync(meta, "utf8")).subMetas?.f9941?.uuid;
+  });
+  assert(missing.every(row => pendingImport.has(row.idx)), "物品图标新增断链：" + missing.map(row => row.idx).join(", "));
+  assert(BagItemCatalog.iconSource(config.getConfig(GlobalConfig.Item, 900102)) === "icons/item/backpack_900102",
+    "初始化赠礼 900102 复用旧进阶石原图");
 }
 
 async function checkBehavior(): Promise<void> {
@@ -1571,7 +1685,10 @@ async function main(): Promise<void> {
   checkInfoLifecycle();
   await checkDirectConfigProjection();
   checkRealItemCategories();
+  checkItemIconInventory();
   checkAllSpiritDescriptions();
+  await checkColdOpenArtwork();
+  await checkCachedPortraitRetry();
   await checkShardRedDot();
   await checkBehavior();
   await checkIndependentDetails();

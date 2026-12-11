@@ -1,8 +1,7 @@
 /**
- * 通用只读奖励窗：按旧ItemRewardLayer展示实际到账格子、标题光效、彩带及获得音效。
+ * 通用只读奖励窗：按旧ItemRewardLayer展示实际到账格子、彩带及获得音效，标题由Prefab本地化。
  * 静态结构保存在完整Prefab，列表使用SuperScroll；召唤汇总可转交再次召唤操作，本窗不发包或修改资产。
  */
-import { I18nSprite } from "../../../kernel/framework/ui/I18nSprite";
 import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
 import { _decorator, AudioSource, Button, Label, Node, Sprite, SpriteFrame, Tween, UIOpacity, UITransform, Vec3 } from "cc";
@@ -48,10 +47,6 @@ export class RewardView extends BaseView<RewardArgs> {
     @property(Node) panel: Node | null = null;
     /** 四列实际到账格子，Cell大小124×134保存在Prefab。 */
     @property(SuperScroll) rewards: SuperScroll | null = null;
-    /** 唯一标题，十帧完整字样沿预制体中的位置循环闪光。 */
-    @property(Sprite) titleEffect: Sprite | null = null;
-    /** 同一个标题节点保存四语帧组地址，原播放时钟逐帧绘制。 */
-    @property(I18nSprite) titleArt: I18nSprite | null = null;
     /** 上方十一帧单次彩带，原缩放2保存在Prefab。 */
     @property(Sprite) confetti: Sprite | null = null;
     /** 零实际到账的明确状态，不伪造奖励格。 */
@@ -78,12 +73,8 @@ export class RewardView extends BaseView<RewardArgs> {
     private preparation = 0;
     /** true表示页面已关闭，所有资源和格子回调停止展示。 */
     private released = true;
-    /** 本次窗口持有的标题帧，资源引用由节点原有作用域管理。 */
-    private titleFrames: readonly SpriteFrame[] = [];
     /** 本次窗口持有的单次彩带帧，播完隐藏、关闭清空。 */
     private confettiFrames: readonly SpriteFrame[] = [];
-    /** 标题开始后的累计秒数，按旧每帧0.12秒循环。 */
-    private titleSeconds = 0;
     /** 彩带开始后的累计秒数，按旧每帧0.08秒播一次。 */
     private confettiSeconds = 0;
     /** 召唤开场等待或已播放时间，骨骼就绪时归零。 */
@@ -107,7 +98,7 @@ export class RewardView extends BaseView<RewardArgs> {
 
     /** 实例首次绑定时登记列表、召唤操作及视口监听，不因同一窗口切换请求重复订阅。 */
     public onBind(): void {
-        if (!this.panel || !this.rewards || !this.titleArt || !this.titleEffect || !this.confetti || !this.emptyLabel || !this.rewardAudio
+        if (!this.panel || !this.rewards || !this.confetti || !this.emptyLabel || !this.rewardAudio
             || !this.closeHint || !this.repeatButton || !this.confirmButton
             || !this.summonIntro || !this.summonBackdrop || this.summonEffects?.children.length !== 2) {
             throw new Error("奖励窗静态绑定缺失");
@@ -284,7 +275,7 @@ export class RewardView extends BaseView<RewardArgs> {
         this.introReady = true;
     }
 
-    /** 等发奖专用标题、共用彩带和头像就绪后再展示奖励，普通物品按需赋图。 */
+    /** 等共用彩带、获得音效和头像就绪后再展示奖励，普通物品按需赋图。 */
     private async prepare(preparation: number): Promise<void> {
         const assets = ResourceAssetsUtils.forNode(this.node);
         const heroIcons = new Set<string>();
@@ -294,8 +285,7 @@ export class RewardView extends BaseView<RewardArgs> {
                 heroIcons.add(icon);
             }
         }
-        const [title, confetti, clip] = await Promise.all([
-            this.titleArt!.loadFrames(),
+        const [confetti, clip] = await Promise.all([
             Promise.all(Array.from({ length: 11 }, (_, index) => GlobalRes.getSpriteFrame(this.node,
                 GameAssetPathUtils.ui("common", "item-reward-effect-2_effect-bomb-" + index)))),
             assets.loadPath("audio/item-get", "AudioClip"),
@@ -305,11 +295,8 @@ export class RewardView extends BaseView<RewardArgs> {
         if (this.released || preparation !== this.preparation || !this.node.isValid) {
             return;
         }
-        this.titleFrames = title;
         this.confettiFrames = confetti;
-        this.titleSeconds = 0;
         this.confettiSeconds = 0;
-        this.showTitleFrame(title[0]);
         this.confetti!.spriteFrame = confetti[0];
         this.confetti!.node.active = true;
         this.rewardAudio!.clip = clip;
@@ -327,7 +314,7 @@ export class RewardView extends BaseView<RewardArgs> {
         this.finishOpen();
     }
 
-    /** 召唤开场播放三秒；奖励标题以0.12秒/帧循环，彩带以0.08秒/帧播放一次。 */
+    /** 召唤开场播放三秒，领奖彩带以0.08秒/帧播放一次。 */
     public update(dt: number): void {
         if (this.released || dt < 0 || !Number.isFinite(dt)) {
             return;
@@ -342,32 +329,13 @@ export class RewardView extends BaseView<RewardArgs> {
         if (!this.panel?.active) {
             return;
         }
-        this.titleSeconds += dt;
         this.confettiSeconds += dt;
-        if (this.titleFrames.length) {
-            this.showTitleFrame(this.titleFrames[Math.floor(this.titleSeconds / 0.12) % this.titleFrames.length]);
-        }
         const index = Math.floor(this.confettiSeconds / 0.08);
         if (index >= this.confettiFrames.length) {
             this.confetti!.node.active = false;
         } else {
             this.confetti!.spriteFrame = this.confettiFrames[index];
         }
-    }
-
-    /** 把每帧裁切后的顶部对齐同一标题节点，消除各图片透明留白不同造成的字样跳动。 */
-    private showTitleFrame(frame: SpriteFrame): void {
-        const title = this.titleEffect!;
-        if (title.spriteFrame === frame) {
-            return;
-        }
-        const height = frame.originalSize.height;
-        if (height > 0) {
-            const transform = title.node.getComponent(UITransform)!;
-            // Sprite 保留原图尺寸。裁切区顶部距离原图中心为偏移量加半个裁切高度。
-            transform.anchorY = 0.5 + (frame.offset.y + frame.rect.height / 2) / height;
-        }
-        title.spriteFrame = frame;
     }
 
     /** 普通奖励按设计宽度整体缩放；召唤开场让背景铺满屏幕，特效始终底部居中。 */
@@ -462,7 +430,6 @@ export class RewardView extends BaseView<RewardArgs> {
         this.preparation++;
         this.rows = [];
         this.receiptId = null;
-        this.titleFrames = [];
         this.confettiFrames = [];
         this.stopAnimations();
         // 子节点和音源销毁顺序可能不同；任一引擎清理失败，仍须释放其余显示引用并结束队列等待。
@@ -476,22 +443,16 @@ export class RewardView extends BaseView<RewardArgs> {
             }
         } finally {
             try {
-                if (this.titleEffect?.isValid) {
-                    this.titleEffect.spriteFrame = null;
+                if (this.confetti?.isValid) {
+                    this.confetti.spriteFrame = null;
+                }
+                if (this.summonBackdrop?.isValid) {
+                    this.summonBackdrop.spriteFrame = null;
                 }
             } finally {
-                try {
-                    if (this.confetti?.isValid) {
-                        this.confetti.spriteFrame = null;
-                    }
-                    if (this.summonBackdrop?.isValid) {
-                        this.summonBackdrop.spriteFrame = null;
-                    }
-                } finally {
-                    this.args = undefined;
-                    this.finishOpen();
-                    this.notifyClosed();
-                }
+                this.args = undefined;
+                this.finishOpen();
+                this.notifyClosed();
             }
         }
     }

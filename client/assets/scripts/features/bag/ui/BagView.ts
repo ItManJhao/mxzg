@@ -11,7 +11,7 @@ import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
 import { GlobalConfig } from "../../../game/config/GlobalConfig";
 
-import { _decorator, Button, director, Director, Label, Layers, Node, Prefab, UITransform } from "cc";
+import { _decorator, Button, director, Director, Label, Layers, Node, Prefab, SpriteFrame, UITransform } from "cc";
 import { BAG_TABS, type BagTabKind } from "../data/BagTabKind";
 import { GlobalErrorUtils } from "../../../kernel/core/GlobalErrorUtils";
 import { GlobalLog } from "../../../kernel/core/GlobalLog";
@@ -25,6 +25,7 @@ import { BagItemCatalog } from "../utils/BagItemCatalog";
 import { GameRedDotKey } from "../../common/utils/GameRedDotKey";
 
 import { PrefabLoader } from "../../../kernel/framework/assets/PrefabLoader";
+import { ResourceAssetsUtils } from "../../../kernel/framework/assets/ResourceAssetsUtils";
 import { BattleSpineService } from "../../battle/ui/BattleSpineService";
 import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
 import { BagItemView } from "./BagItemView";
@@ -111,8 +112,12 @@ export class BagView extends BaseView<BagOpenArgs> {
     private tabsBuilt = false;
     /** 是否已执行首次打开；后续 onOpen 只刷新已有内容。 */
     private opened = false;
-    /** 是否已装配店员动画，避免重复挂载。 */
+    /** 店员骨骼就绪后才显示与之对应的气泡。 */
     private portraitOn = false;
+    /** 同一缓存实例的在途店员装配，快速重开不会重复挂载。 */
+    private portraitLoading: Promise<void> | null = null;
+    /** 首屏格子第一次绘制可直接使用已加载图标；当前显示期结束后清空。 */
+    private readonly firstScreenIcons = new Map<string, SpriteFrame>();
     /** 下次绘制是否需回到顶部；换分类或关页时设置，首次打开默认复位，执行后清除。 */
     private resetScroll = true;
     /** 等待节点激活的帧回调；显示成功、销毁或关页时解除并清空。 */
@@ -158,6 +163,9 @@ export class BagView extends BaseView<BagOpenArgs> {
         if (this.opened) {
             this.bindPieceDot();
             this.refreshGrid();
+            if (!this.portraitOn) {
+                void this.dressPortrait();
+            }
             return;
         }
         this.opened = true;
@@ -185,7 +193,8 @@ export class BagView extends BaseView<BagOpenArgs> {
                     ViewportLayoutUtils.fitVisibleRoot(this.node);
                 }
             });
-            this.dressPortrait();
+            // GlobalUI 在 whenReady 之后切页；首屏美术与立绘一起准备，避免先显示空白格和悬空气泡。
+            await Promise.all([this.dressPortrait(), this.prepareVisibleIcons()]);
             if (this.closed || !this.node || !this.node.isValid) {
                 this.failOpen(new Error("页面已关"));
                 return;
@@ -281,23 +290,64 @@ export class BagView extends BaseView<BagOpenArgs> {
         });
     }
 
-    /** 在既有立绘节点装配背包动画，每个页面实例只装配一次。 */
-    private dressPortrait(): void {
-        if (!this.portrait) {
-            GlobalLog.shared.classified("MODULE", "warn", "Bag", "BagView 没有 node_portrait");
+    /** 先准备首屏真实物品的图标，资源由当前显示期持有；未导入的图交给格子的占位回退。 */
+    private async prepareVisibleIcons(): Promise<void> {
+        const config = ProjectConfigStore.instance;
+        const icons = new Set<string>();
+        for (const item of this.visibleItems().slice(0, BagUtils.slotCount(0))) {
+            const path = BagItemCatalog.iconSource(config.getConfig(GlobalConfig.Item, item.itemId));
+            if (path) {
+                icons.add(path);
+            }
+        }
+        if (!icons.size) {
             return;
         }
-        if (this.portraitOn) return;
-        this.portraitOn = true;
-        this.portrait.active = true;
-        BattleSpineService.instance.mountNamedSpine(this.portrait, BagView.shopkeeperSkeleton, "act");
+        const scope = ResourceAssetsUtils.createAssetScope();
+        this.ownListener(() => {
+            this.firstScreenIcons.clear();
+            scope.dispose();
+        });
+        await Promise.allSettled(Array.from(icons, async path => {
+            const frame = await scope.load(ResourceAssetsUtils.sprite(path));
+            if (!this.closed) {
+                this.firstScreenIcons.set(path, frame);
+            }
+        }));
+    }
+
+    /** 在既有节点装配旧版 act 动画；失败让页面照常打开，下次重开再试。 */
+    private dressPortrait(): Promise<void> {
+        if (this.portraitLoading) {
+            return this.portraitLoading;
+        }
+        const host = this.portrait;
+        if (!host) {
+            GlobalLog.shared.classified("MODULE", "warn", "Bag", "BagView 没有店员挂点");
+            return Promise.resolve();
+        }
+        this.portraitLoading = new Promise<void>(resolve => {
+            BattleSpineService.instance.mountNamedSpine(host, BagView.shopkeeperSkeleton, "act", {
+                onReady: () => {
+                    this.portraitOn = true;
+                    resolve();
+                    if (!this.closed) {
+                        this.writeTalk();
+                    }
+                },
+                onFail: resolve,
+            });
+        }).finally(() => {
+            this.portraitLoading = null;
+        });
+        return this.portraitLoading;
     }
 
     /** 显示库存同步结果，欢迎语直接读语言映射；精灵未同步仍明确提示，不补查库存。 */
     private writeTalk(): void {
-        if (this.bubble) this.bubble.active = true;
+        if (this.bubble) this.bubble.active = this.portraitOn;
         if (!this.talk) return;
-        this.talk.node.active = true;
+        this.talk.node.active = this.portraitOn;
         const state = BagModel.instance.snapshot;
         this.talk.string = state.status === "idle" ? GlobalI18n.instance.t("bag.unsynced")
             : this.tab === "spirit" && !state.spiritSynced ? GlobalI18n.instance.t("bag.spiritsUnsynced")
@@ -380,8 +430,9 @@ export class BagView extends BaseView<BagOpenArgs> {
         const selected = item !== null && item.key === this.pickedId;
         const canCompose = this.tab === "shard" && item !== null
             && GlobalRedDot.instance.isVisible(GameRedDotKey.bagPiece(item.itemId));
-        cell.show(item, selected, item ? BagItemCatalog.face(item.itemId, item.quantity) : undefined,
-            item !== null || this.emptyTab, true, canCompose);
+        const face = item ? BagItemCatalog.face(item.itemId, item.quantity) : undefined;
+        cell.show(item, selected, face, item !== null || this.emptyTab, true, canCompose, 0,
+            face ? this.firstScreenIcons.get(face.icon) : undefined);
     }
 
     /** 选择当前条目后再次核对最新库存键；过期或已移除物品不打开详情。 */

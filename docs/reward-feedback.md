@@ -47,4 +47,4 @@ RoleUpgradeView把等级对比、该通知已有的实际奖励和下一功能�
 
 新业务复用原事务及同一反馈服务，选择明确模式；不加模块奖励窗、不从BagAdd猜测奖励。打开确认框使用`GlobalUI.open(ConfirmView, {title, message, onConfirm, onCancel?, confirmText?, cancelText?, showCancel?})`；空标题隐藏标题条，showCancel默认true，单按钮通过Prefab Layout居中。关闭先退订，确定/取消只交付一次。
 
-奖励窗复用 common 原图和原资源池。SuperScroll 四列，每格 124×134，总量不足四格才居中。原标题使用单个精灵节点，每帧 0.12 秒循环，切帧按图片有效区域的顶部对齐。彩带每帧 0.08 秒，播放一次。主体、格子入场和音效由本窗管理，确认与奖励共用 GlobalUI 的模态层。
+奖励窗复用 common 原图和原资源池。SuperScroll 四列，每格 124×134，总量不足四格才居中。通用 RewardView 使用无字金边绶带和独立的 `I18nText` 标题 `reward.title`，简中为「恭喜获得」，日语为「獲得おめでとう」。彩带每帧 0.08 秒，播放一次。主体、格子入场和音效由本窗管理，确认与奖励共用 GlobalUI 的模态层。

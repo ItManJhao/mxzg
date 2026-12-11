@@ -5,10 +5,7 @@
 import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { HeroIllustrationEntry } from "../data/HeroUtilityData";
 import type { HeroCellModelData } from "../data/HeroViewData";
-import { _decorator, Button, director, Director, Label, Node, RichText } from "cc";
-import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
-import { GlobalConfig } from "../../../game/config/GlobalConfig";
-import { GlobalLog } from "../../../kernel/core/GlobalLog";
+import { _decorator, Button, director, Director, Label, Node } from "cc";
 import { UITabGroup } from "../../../kernel/framework/ui/UITabGroup";
 import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
@@ -18,7 +15,6 @@ import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
 import { GlobalErrorUtils } from "../../../kernel/core/GlobalErrorUtils";
-import { ItemDetailUtils } from "../../bag/utils/ItemDetailUtils";
 import { BattleSpineService } from "../../battle/ui/BattleSpineService";
 import { GameRedDotKey } from "../../common/utils/GameRedDotKey";
 import { HeroRosterEvent } from "../utils/HeroRosterEvent";
@@ -31,13 +27,6 @@ import { HeroInfoView } from "./HeroInfoView";
 import { HeroIllustrationView } from "./HeroIllustrationView";
 import { HeroEvolutionCatalogView } from "./HeroEvolutionCatalogView";
 import { HeroListPresentation } from "./HeroListPresentation";
-
-/** 旧英雄列表提示表，正文与按钮都引用统一语言映射。 */
-interface HeroListTip {
-    readonly atom: string;
-    readonly lang: number;
-    readonly go_lang: number;
-}
 
 /** 滚动格把图鉴配置行交回列表，避免把配置编号当成背包持久实例。 */
 type HeroListCell = HeroCellModelData & { readonly illustration?: HeroIllustrationEntry };
@@ -85,12 +74,8 @@ export class HeroListView extends BaseView {
     @property([Button]) elemButtons: Button[] = [];
     /** 原看板人物的骨骼挂点，位置和比例由 Prefab 保存。 */
     @property(Node) characterHost: Node | null = null;
-    /** 保留旧对白里的高亮字色。 */
-    @property(RichText) dialogueText: RichText | null = null;
-    /** 原对白末尾的跳转按钮，当前提供每日礼包入口反馈。 */
-    @property(Button) dialogueButton: Button | null = null;
-    /** 使用对白配置提供的按钮语言。 */
-    @property(Label) dialogueActionLabel: Label | null = null;
+    /** 看板对白由 Prefab 本地化，骨骼加载失败时隐藏气泡。 */
+    @property(Node) dialogueBubble: Node | null = null;
 
     /** 唯一名册状态；生产使用模块实例，专项检查可在开页前注入独立Model。 */
     private roster = HeroRosterModel.instance;
@@ -132,26 +117,20 @@ export class HeroListView extends BaseView {
         this.closed = false;
         this.bindScroll(this.heroScroll!, this.onRender, this.onSelect);
         this.onEvent(HeroRosterEvent.Updated, this.refresh);
-        this.ownListener(GlobalI18n.instance.subscribe(() => {
-            this.showDialogue();
-            this.refresh();
-        }));
+        this.ownListener(GlobalI18n.instance.subscribe(() => this.refresh()));
         if (this.rosterTabGroup) {
             this.ownListener(this.rosterTabGroup.onChange(key => this.selectTab(key === "catalog")));
         }
         this.bindButtons();
         this.showCharacter();
-        this.showDialogue();
-        if (this.dialogueButton) {
-            this.onClick(this.dialogueButton, this.onDialogueClick);
-        }
         this.refresh();
     }
 
-    /** 关闭后停止看板显示和帧等待，BaseView 解除对白及列表监听。 */
+    /** 关闭后停止看板显示和帧等待，BaseView 解除页面监听。 */
     public onClose(): void {
         this.closed = true;
         this.clearShownWatch();
+        this.failOpen(new Error("英雄名册已关闭"));
         if (this.characterHost?.isValid) {
             this.characterHost.active = false;
         }
@@ -175,7 +154,7 @@ export class HeroListView extends BaseView {
         this.heroScroll.validateBindings();
     }
 
-    /** 复用召唤页的原 act 骨骼循环，模型刷新和切换元素不会重复装配。 */
+    /** 等旧版 act 循环挂载后再显示名册；看板加载失败时仍开放列表。 */
     private showCharacter(): void {
         const host = this.characterHost;
         if (!host) {
@@ -184,36 +163,18 @@ export class HeroListView extends BaseView {
         host.active = true;
         if (!this.characterMounted) {
             this.characterMounted = true;
-            BattleSpineService.instance.mountNamedSpine(host, "act", "act", { loop: true });
+            this.beginOpen();
+            BattleSpineService.instance.mountNamedSpine(host, "act", "act", {
+                loop: true,
+                onReady: () => this.finishOpen(),
+                onFail: () => {
+                    if (!this.closed && this.dialogueBubble?.isValid) {
+                        this.dialogueBubble.active = false;
+                    }
+                    this.finishOpen();
+                },
+            });
         }
-    }
-
-    /** 显示提示表首条对白，优先使用窗口专用排版文案。 */
-    private showDialogue(): void {
-        const body = this.dialogueText;
-        const bubble = body?.node.parent;
-        const label = this.dialogueActionLabel;
-        if (!body || !bubble || !label) {
-            return;
-        }
-        const config = ProjectConfigStore.instance;
-        const { rows: [tip] } = config.getFileByPath("config/herobagjump") as { rows: readonly HeroListTip[] };
-        const content = tip && (GlobalI18n.instance.text("hero.detail.listDialogue." + tip.lang)
-            ?? config.getConfig(GlobalConfig.Language, tip.lang)?.value);
-        const action = tip && config.getConfig(GlobalConfig.Language, tip.go_lang)?.value;
-        bubble.active = !!content && !!action;
-        if (!bubble.active || !content || !action) {
-            GlobalLog.shared.warnOnce("MODULE", "HeroListView", "HERO_LIST_DIALOGUE", "英雄列表对白缺少提示或语言配置");
-            return;
-        }
-        body.string = ItemDetailUtils.richText(content);
-        label.string = action;
-    }
-
-    /** 根据当前提示表的首条动作展示入口状态。 */
-    private onDialogueClick(): void {
-        const { rows: [tip] } = ProjectConfigStore.instance.getFileByPath("config/herobagjump") as { rows: readonly HeroListTip[] };
-        GlobalUI.instance.toast(tip?.atom === "act_daily_gift" ? GlobalI18n.instance.t("hero.detail.dailyGiftUnavailable") : GlobalI18n.instance.t("hero.detail.featureUnavailable"));
     }
 
     /** 显示当前页签、元素和列表，以真实名册判断图鉴灰态。 */
