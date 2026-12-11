@@ -3,6 +3,8 @@
  * 覆盖世界频道补页、私聊范围隔离、公会范围失效和换号后的迟到结果。
  */
 import { checkSocialUi } from "./SocialUiCheck";
+import { installUiLocale } from "./LocalizedUiFixture";
+import { ChatNoticeUtils } from "../assets/scripts/features/chat/utils/ChatNoticeUtils";
 import { strict as assert } from "node:assert";
 import { ChatController } from "../assets/scripts/features/chat/ChatController";
 import { ChatModel } from "../assets/scripts/features/chat/ChatModel";
@@ -252,9 +254,33 @@ async function guildScopeReplacement(fixture: Fixture): Promise<void> {
     fixture.checkEmpty();
 }
 
+/** 对照游戏文字，验证参数、历史存量与普通消息各走自己的展示路径。 */
+async function checkNoticeLocales(): Promise<void> {
+    const original = "花谷创建了雪团公会，实力宏厚，赶紧前往加入吧！";
+    const notice = { ...message("123"), channel: undefined, roleId: "", noticeId: 1, text: original };
+    await installUiLocale("ja");
+    const localized = "花谷が雪团ギルドを作りました。すっごく強いギルドだよ。今すぐ入ろう！";
+    assert.equal(ChatNoticeUtils.displayText(notice), localized);
+    assert.equal(ChatNoticeUtils.displayText({ ...notice, text: "旧正文", noticeArgs: ["花谷", "雪团"] }), localized);
+    assert.equal(ChatNoticeUtils.displayText({ ...notice, noticeId: 999 }), original);
+    assert.equal(ChatNoticeUtils.displayText({ ...notice, noticeId: undefined, noticeArgs: ["花谷", "雪团"] }), original);
+    assert.equal(ChatNoticeUtils.displayText({ ...notice, text: "未知旧文", noticeArgs: [] }), "未知旧文");
+    const fixed = "凭借全体成员的出色表现，获得了本轮公会战的最终胜利，希望再接再厉！";
+    assert.equal(ChatNoticeUtils.displayText({ ...notice, noticeId: 5, text: fixed }),
+        "メンバー全員の活躍で、今回のギルド戦に勝利しました！次回も頑張りましょう！");
+    assert.equal(ChatNoticeUtils.displayText({ ...notice, noticeId: 5, text: "其它配置正文" }), "其它配置正文");
+    const chapter = "花谷成功通关主线副本30关，领取了强力五星英雄，真是让人羡慕！";
+    assert.equal(ChatNoticeUtils.displayText({ ...notice, noticeId: 171, text: chapter }),
+        "花谷がメインステージ30をクリアし、強力な星5ヒーローを獲得しました！");
+    assert.equal(ChatNoticeUtils.displayText({ ...notice, roleId: "player" }), original);
+    await installUiLocale("zh-Hans");
+    assert.equal(ChatNoticeUtils.displayText(notice), original);
+}
+
 /** 运行客户端场景并释放模块，全程使用测试通道。 */
 async function check(): Promise<void> {
     await checkSocialUi();
+    await checkNoticeLocales();
     const fixture = new Fixture();
     try {
         await syncAndRead(fixture);

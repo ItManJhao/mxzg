@@ -374,7 +374,7 @@ class MySqlIT {
         assertEquals(code, assertThrows(ResponseStatusException.class, action::run).getStatusCode().value());
     }
 
-    /** 从 V3 存量结构升级至 V108，真实 MySQL 列类型、索引和约束须可查询。 */
+    /** 从 V3 存量结构升级至 V109，真实 MySQL 列类型、索引和约束须可查询。 */
     @Test @Order(1) void emptySchemaMigratesWithRealMysqlTypesAndConstraints() {
         assertEquals(500,number("SELECT gold FROM game_role WHERE login_account='it_v3_migration'"));
         assertEquals(2,number("SELECT hero_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
@@ -386,8 +386,8 @@ class MySqlIT {
         assertEquals(0,number("SELECT evolve_type FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(0,number("SELECT evolve_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(1, number("SELECT @@GLOBAL.innodb_flush_log_at_trx_commit"));
-        assertEquals("108", appliedMigrations().getLast());
-        System.out.println("[MYSQL-IT] V3 synthetic role/hero/inventory retained after V108; stage=0, evolution=0/0");
+        assertEquals("109", appliedMigrations().getLast());
+        System.out.println("[MYSQL-IT] V3 synthetic role/hero/inventory retained after V109; stage=0, evolution=0/0");
         assertEquals("bigint", jdbc.queryForObject("SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_inventory' AND COLUMN_NAME='quantity'", String.class));
         assertEquals("timestamp", jdbc.queryForObject("SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_session' AND COLUMN_NAME='expires_at'", String.class));
         assertEquals(1, number("SELECT COUNT(DISTINCT INDEX_NAME) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_role' AND INDEX_NAME='uq_role_account_server' AND NON_UNIQUE=0"));

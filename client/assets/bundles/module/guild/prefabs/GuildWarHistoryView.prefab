@@ -2627,9 +2627,6 @@
       },
       {
         "__id__": 109
-      },
-      {
-        "__id__": 480
       }
     ],
     "_prefab": {
@@ -11676,21 +11673,6 @@
         "locked": false
       }
     ],
-    "_id": ""
-  },
-  {
-    "__type__": "07610bSdOZPJ6mC/QkiAgGc",
-    "_name": "",
-    "_objFlags": 0,
-    "__editorExtras__": {},
-    "node": {
-      "__id__": 105
-    },
-    "_enabled": true,
-    "__prefab": null,
-    "pathTemplate": "bundles/module/guild/ui/guild-war-combat-guild-title-{locale}",
-    "fallbackPath": "bundles/module/guild/ui/guild-war-combat-guild-title",
-    "frameCount": 0,
     "_id": ""
   }
 ]

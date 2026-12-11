@@ -7,8 +7,7 @@ import type { SpriteFrame } from "cc";
 /** 一张已按当前角色等级装配的大厅卡；后续开放横幅没有副本入口。 */
 export interface DungeonHallCardData {
     readonly art: SpriteFrame;
-    readonly artPath: string;
-    readonly title: string;
+    readonly titleKey?: string;
     readonly description: string;
     readonly lockText: string;
     /** 支持提醒的已开放入口路径；其他卡片及预告均不订阅。 */

@@ -9,7 +9,7 @@ import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { Button, Color, director, Director, Label, Node, Sprite, SpriteFrame, UITransform } from "cc";
 import { installUiLocale } from "./LocalizedUiFixture";
-import { I18nSprite } from "../assets/scripts/kernel/framework/ui/I18nSprite";
+import { I18nText } from "../assets/scripts/kernel/framework/ui/I18nText";
 import { UIButton } from "../assets/scripts/kernel/framework/ui/UIButton";
 import { UIStateSwitch } from "../assets/scripts/kernel/framework/ui/UIStateSwitch";
 import { UITabGroup } from "../assets/scripts/kernel/framework/ui/UITabGroup";
@@ -319,43 +319,62 @@ async function checkCardReuse(): Promise<void> {
 
     const restoreRedDot = RedDotFixture.stubLoad();
     const root = new Node("Card");
-    root.addComponent(Button);
+    const button = root.addComponent(Button);
     const anchor = new Node("DailyDungeonReminderAnchor");
     anchor.parent = root;
     anchor.addComponent(UITransform).setContentSize(28, 28);
     const card = root.addComponent(DungeonHallCardView);
     const art = new Node().addComponent(Sprite);
-    art.node.addComponent(I18nSprite);
+    const title = new Node("CardTitle");
+    const localizedTitle = title.addComponent(I18nText);
+    const preview = new Node("PreviewTitle");
     const lockOverlay = new Node();
     const cardState = root.addComponent(UIStateSwitch);
-    cardState.configure([{ state: "available", nodes: [] }, { state: "locked", nodes: [lockOverlay] }]);
+    cardState.configure([
+        { state: "available", nodes: [title] },
+        { state: "locked", nodes: [title, lockOverlay] },
+        { state: "preview", nodes: [preview] },
+    ]);
     Object.assign(card, {
         enabledInHierarchy: true,
         _reminderAnchor: anchor,
         _cardArt: art,
+        _title: localizedTitle,
         _descriptionLabel: new Node().addComponent(Label),
         _lockLabel: new Node().addComponent(Label),
         _cardState: cardState,
         _rewardStrip: { configure() {} },
     });
-    const playable: DungeonHallCardData = { art: new SpriteFrame(), artPath: "dungeon/ui/slzm_rcfb-1", title: "日常副本", description: "", lockText: "",
+    const playable: DungeonHallCardData = { art: new SpriteFrame(), titleKey: "city.daily", description: "", lockText: "",
         reminderPath: GameRedDotKey.DAILY_DUNGEON, rewards: [] };
     try {
         manager.set(GameRedDotKey.GOLD_DUNGEON, true);
         card.render(playable, () => {});
-        const localizedArt = new SpriteFrame();
-        art.spriteFrame = localizedArt;
         card.render(playable, () => {});
-        assert.equal(art.spriteFrame, localizedArt, "同一入口重绘不把已载入的语种图换回兜底帧");
+        assert.equal(art.spriteFrame, playable.art);
+        assert.equal(localizedTitle.langKey, "city.daily");
+        assert.equal(button.interactable, true);
         // 资源还未返回，当前格已复用为锁定卡，不允许迟到后误亮。
-        card.render({ ...playable, lockText: "尚未开放", reminderPath: undefined }, () => {});
+        const lockedArt = new SpriteFrame();
+        card.render({ ...playable, art: lockedArt, titleKey: "city.trial", lockText: "尚未开放", reminderPath: undefined }, () => {});
+        assert.equal(art.spriteFrame, lockedArt);
+        assert.equal(localizedTitle.langKey, "city.trial");
         assert.equal(lockOverlay.active, true);
+        assert.equal(button.interactable, false);
         await Promise.resolve();
         assert.equal(anchor.getChildByName("RedDot"), null);
+        const previewArt = new SpriteFrame();
+        card.render({ art: previewArt, description: "", lockText: "", rewards: [] }, () => {});
+        assert.equal(art.spriteFrame, previewArt);
+        assert.equal(preview.active, true);
+        assert.equal(title.active, false);
+        assert.equal(button.interactable, false);
         card.render(playable, () => {});
         await Promise.resolve();
         const dot = anchor.getChildByName("RedDot")!;
         assert.equal(lockOverlay.active, false);
+        assert.equal(preview.active, false);
+        assert.equal(title.active, true);
         assert.equal(dot.active, true);
         Reflect.get(card, "onDisable").call(card);
         assert.equal(dot.active, false);
@@ -521,7 +540,6 @@ function checkBattleEntry(): void {
     const rulesButton = new Node("RulesButton").addComponent(Button);
     const count = new Node("AttemptsLabel").addComponent(Label);
     const banner = new Node().addComponent(Sprite);
-    banner.node.addComponent(I18nSprite);
     const group = root.addComponent(UITabGroup);
     const stageState = root.addComponent(UIStateSwitch);
     const five = Array.from({ length: 5 });
@@ -530,7 +548,8 @@ function checkBattleEntry(): void {
     BattleReplayPreview.warmChallengeOpening = owner => { assert.equal(owner, host); warmed++; };
     Object.assign(page, {
         _panel: panel.addComponent(UITransform), _battleHost: host, _battleBackground: background,
-        _banner: banner, _backButton: new Node().addComponent(Button), _tabGroup: group, _stageStates: stageState,
+        _banner: banner, _bannerTitle: new Node().addComponent(I18nText),
+        _backButton: new Node().addComponent(Button), _tabGroup: group, _stageStates: stageState,
         _retryButton: new Node().addComponent(Button), _countLabel: count, _rulesButton: rulesButton,
         _retryLabel: new Node().addComponent(Label), _list: { list: { node: new Node(), setData() {} } },
         _tabButtons: five.map(() => new Node().addComponent(Button)), _tabSelection: five.map(() => new Node()),

@@ -1128,41 +1128,41 @@
     },
     "_openArts": [
       {
-        "__uuid__": "51e71df2-e8b5-50b5-b037-494e98fcecef@f9941",
+        "__uuid__": "d3d839f6-292f-5eaa-a491-de491206c49d@f9941",
         "__expectedType__": "cc.SpriteFrame"
       },
       {
-        "__uuid__": "71cbaeae-bc92-5da8-996e-704060eba732@f9941",
+        "__uuid__": "14881064-4598-52e1-9ddf-78ee2904e056@f9941",
         "__expectedType__": "cc.SpriteFrame"
       },
       {
-        "__uuid__": "7b0c5552-6c8b-534a-b80d-5da5b4b60816@f9941",
+        "__uuid__": "25ae638f-0fa8-572a-a324-a0963ce35dd2@f9941",
         "__expectedType__": "cc.SpriteFrame"
       },
       {
-        "__uuid__": "ba737b59-1d70-5f5f-96ee-47b3914ce028@f9941",
+        "__uuid__": "72ad902b-9440-594d-877a-69eaa4d2a68a@f9941",
         "__expectedType__": "cc.SpriteFrame"
       },
       {
-        "__uuid__": "d72cea7e-0441-5470-b03a-499d9fa1fd8d@f9941",
+        "__uuid__": "e1b88c5e-b000-5fba-936b-ec828821353a@f9941",
         "__expectedType__": "cc.SpriteFrame"
       }
     ],
     "_lockedArts": [
       {
-        "__uuid__": "3143ef88-7168-5557-a970-99841044099b@f9941",
+        "__uuid__": "bb9425a0-e87b-5365-a775-e33bb5f02d9c@f9941",
         "__expectedType__": "cc.SpriteFrame"
       },
       {
-        "__uuid__": "7384c0e5-3f5c-540d-9cfe-f3eb5ba46305@f9941",
+        "__uuid__": "9a519b67-f18b-5abf-96c6-36169809f339@f9941",
         "__expectedType__": "cc.SpriteFrame"
       },
       {
-        "__uuid__": "673f9f4c-3d85-57b1-bf0a-0dbf8e564502@f9941",
+        "__uuid__": "e340a936-b879-5917-b05c-c9b103f24834@f9941",
         "__expectedType__": "cc.SpriteFrame"
       },
       {
-        "__uuid__": "2860373e-09fc-50b1-b157-2304077954c0@f9941",
+        "__uuid__": "c241c7fb-fb8d-5443-8501-d0b32f472752@f9941",
         "__expectedType__": "cc.SpriteFrame"
       }
     ],

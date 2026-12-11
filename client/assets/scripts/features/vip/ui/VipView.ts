@@ -1,8 +1,9 @@
 /** 契约 VIP 底栏页面。旧任务页、契约预览和权益窗共用服务器等级与任务快照。 */
 import type { VipTaskDisplay, VipViewArgs } from "../data/VipViewData";
 import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
 import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
-import { I18nSprite } from "../../../kernel/framework/ui/I18nSprite";
+import { I18nText } from "../../../kernel/framework/ui/I18nText";
 import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
 import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
 import { GlobalConfig } from "../../../game/config/GlobalConfig";
@@ -11,7 +12,6 @@ import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
-import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
@@ -63,12 +63,12 @@ export class VipView extends BaseView<VipViewArgs> {
     @property(Label) private statusLabel: Label | null = null;
     /** 顶部绶带显示正在浏览的女神档位，不代表账号当前等级。 */
     @property(Label) private portraitUnlock: Label | null = null;
-    /** 当前女神的艺术字名牌，缺少语种图时沿用原图。 */
-    @property(I18nSprite) private portraitArtwork!: I18nSprite;
+    /** 当前女神的双语名牌，随浏览档位刷新。 */
+    @property(I18nText) private portraitArtwork!: I18nText;
     /** 由女神配置技能编号选择的原版技能图标。 */
     @property(Node) private skillIcon: Node | null = null;
-    /** 所选女神的技能字图与原图回退。 */
-    @property(I18nSprite) private skillArtwork!: I18nSprite;
+    /** 当前女神的双语技能名称与效果短句。 */
+    @property(I18nText) private skillArtwork!: I18nText;
     /** 五个静态骨骼锚点只在第一次切到时装载。 */
     @property([Node]) private portraitSlots: Node[] = [];
     /** 浏览前一契约。 */
@@ -116,7 +116,7 @@ export class VipView extends BaseView<VipViewArgs> {
                 // 取消和失败由页面管理器处理。
             });
         });
-        this.onClick(this.fetterPowerButton, () => GlobalUI.instance.toast(GlobalI18n.instance.t("vip.fetterUnavailable")));
+        this.onClick(this.fetterPowerButton, () => this.args?.openFeature?.("main_fetter"));
         this.onClick(this.backButton, () => this.close());
         this.onEvent(VipEvent.Updated, this.render);
         this.ownListener(GlobalI18n.instance.subscribe(this.render));
@@ -212,10 +212,8 @@ export class VipView extends BaseView<VipViewArgs> {
         const unlock = ProjectConfigStore.instance.requireConfig(GlobalConfig.VipUnlock, id);
         const unlocked = level !== undefined && level >= unlock.vip_level;
         this.portraitUnlock!.string = GlobalI18n.instance.t(unlocked ? "vip.unlockedAt" : "vip.unlockAt", unlock.vip_level);
-        const portraitPath = GameAssetPathUtils.ui("vip", "fetters-lang_fetter-" + id);
-        const skillPath = GameAssetPathUtils.ui("vip", "fetters-lang_spr-skill-" + id);
-        this.portraitArtwork.configure(portraitPath + "-{locale}", portraitPath);
-        this.skillArtwork.configure(skillPath + "-{locale}", skillPath);
+        this.portraitArtwork.setKey("vip.portrait." + id);
+        this.skillArtwork.setKey("vip.skillArtwork." + id);
         GlobalRes.setSprite(this.skillIcon, GameAssetPathUtils.ui("vip", "fetters_skill_" + unlock.skill));
         this.portraitNavigation.setState(this.portraitIndex === 0 ? "first"
             : this.portraitIndex === portraitOrder.length - 1 ? "last" : "middle");

@@ -41,11 +41,23 @@ public class ChatService {
 
     /** 冻结展示资料。系统消息无角色发送者，应用层交付空角色编号。 */
     public record Message(long id, String roleId, String name, int avatarId, int borderId, int level,
-                          String text, long sentAtSeconds, ChatChannel channel, String serverId, int noticeId) {
+                          String text, long sentAtSeconds, ChatChannel channel, String serverId, int noticeId,
+                          List<String> noticeArgs) {
+        /** 固定占位顺序，避免调用方修改已发布公告。 */
+        public Message {
+            noticeArgs = List.copyOf(noticeArgs);
+        }
+
         /** 在插入后填写数据库分配的消息编号，发送资料与正文保持原样。 */
         Message identified(long number) {
             return new Message(number, roleId, name, avatarId, borderId, level, text, sentAtSeconds, channel, serverId,
-                    noticeId);
+                    noticeId, noticeArgs);
+        }
+
+        /** 补齐历史页中按消息编号批量读取的公告参数。 */
+        Message withNoticeArgs(List<String> args) {
+            return new Message(id, roleId, name, avatarId, borderId, level, text, sentAtSeconds, channel, serverId,
+                    noticeId, args);
         }
     }
 
@@ -182,7 +194,7 @@ public class ChatService {
 
         var basics = role.basics();
         var draft = new Message(0, roleId, role.nickname(), basics.headId(), basics.borderId(), role.level(),
-                publicText, now, channel, role.serverId(), 0);
+                publicText, now, channel, role.serverId(), 0, List.of());
         var sent = draft.identified(chat.insertMessage(room, draft));
         chat.saveReceipt(room, requestId, fingerprint, sent);
         chat.trim(room, since);
@@ -225,12 +237,25 @@ public class ChatService {
     /** 在触发条件满足的业务事务内写入该服的系统频道，回滚时一起撤销。 */
     @Transactional(propagation = Propagation.MANDATORY)
     public Message publishSystem(String serverId, String text, int noticeId) {
-        return publishNotice(serverId, ChatChannel.SYSTEM, null, text, noticeId);
+        return publishSystem(serverId, text, noticeId, List.of());
+    }
+
+    /** 在触发事务中保存系统频道的模板参数及回退正文。 */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Message publishSystem(String serverId, String text, int noticeId, List<String> noticeArgs) {
+        return publishNotice(serverId, ChatChannel.SYSTEM, null, text, noticeId, noticeArgs);
     }
 
     /** 按原公告配置写入系统、世界或指定公会，当前业务与公告提交保持原子性。 */
     @Transactional(propagation = Propagation.MANDATORY)
     public Message publishNotice(String serverId, ChatChannel channel, String guildId, String text, int noticeId) {
+        return publishNotice(serverId, channel, guildId, text, noticeId, List.of());
+    }
+
+    /** 公告参数按模板占位顺序持久化，与正文和业务提交同生效。 */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Message publishNotice(String serverId, ChatChannel channel, String guildId, String text, int noticeId,
+                                 List<String> noticeArgs) {
         if (text == null || text.isBlank() || text.length() > 384 || noticeId <= 0
                 || text.codePoints().anyMatch(Character::isISOControl)) {
             throw new IllegalArgumentException("系统聊天公告编号或单行文本无效");
@@ -245,7 +270,8 @@ public class ChatService {
         }
         var room = new ChatRoom(channel, key);
         chat.lockChannel(room);
-        var draft = new Message(0, "", "系统", 0, 0, 0, text.strip(), clock.epochSeconds(), channel, serverId, noticeId);
+        var draft = new Message(0, "", "系统", 0, 0, 0, text.strip(), clock.epochSeconds(), channel, serverId,
+                noticeId, noticeArgs);
         var sent = draft.identified(chat.insertMessage(room, draft));
         chat.trim(room, cutoff(channel));
         events.publishEvent(channel == ChatChannel.GUILD

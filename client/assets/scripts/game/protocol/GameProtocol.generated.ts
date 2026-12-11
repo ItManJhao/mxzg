@@ -17148,6 +17148,7 @@ var mxzg = $root.mxzg = (() => {
     })();
     game.ChatMessage = (function() {
       function ChatMessage(properties) {
+        this.noticeArgs = [];
         if (properties) {
           for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
             if (properties[keys[i]] != null && keys[i] !== "__proto__")
@@ -17165,6 +17166,7 @@ var mxzg = $root.mxzg = (() => {
       ChatMessage.prototype.channel = 2;
       ChatMessage.prototype.serverId = "";
       ChatMessage.prototype.noticeId = 0;
+      ChatMessage.prototype.noticeArgs = $util.emptyArray;
       ChatMessage.create = function create(properties) {
         return new ChatMessage(properties);
       };
@@ -17222,6 +17224,12 @@ var mxzg = $root.mxzg = (() => {
             /* id 11, wireType 0 =*/
             88
           ).uint32(message.noticeId);
+        if (message.noticeArgs != null && message.noticeArgs.length)
+          for (let i = 0; i < message.noticeArgs.length; ++i)
+            writer.uint32(
+              /* id 12, wireType 2 =*/
+              98
+            ).string(message.noticeArgs[i]);
         return writer;
       };
       ChatMessage.decode = function decode(reader, length, error, long) {
@@ -17291,6 +17299,12 @@ var mxzg = $root.mxzg = (() => {
               message.noticeId = reader.uint32();
               break;
             }
+            case 12: {
+              if (!(message.noticeArgs && message.noticeArgs.length))
+                message.noticeArgs = [];
+              message.noticeArgs.push(reader.string());
+              break;
+            }
             default:
               reader.skipType(tag & 7, long);
               break;
@@ -17354,6 +17368,13 @@ var mxzg = $root.mxzg = (() => {
           if (!$util.isInteger(message.noticeId))
             return "noticeId: integer expected";
         }
+        if (message.noticeArgs != null && Object.hasOwnProperty.call(message, "noticeArgs")) {
+          if (!Array.isArray(message.noticeArgs))
+            return "noticeArgs: array expected";
+          for (let i = 0; i < message.noticeArgs.length; ++i)
+            if (!$util.isString(message.noticeArgs[i]))
+              return "noticeArgs: string[] expected";
+        }
         return null;
       };
       ChatMessage.fromObject = function fromObject(object, long) {
@@ -17396,6 +17417,13 @@ var mxzg = $root.mxzg = (() => {
           message.serverId = String(object.serverId);
         if (object.noticeId != null)
           message.noticeId = object.noticeId >>> 0;
+        if (object.noticeArgs) {
+          if (!Array.isArray(object.noticeArgs))
+            throw TypeError(".mxzg.game.ChatMessage.noticeArgs: array expected");
+          message.noticeArgs = [];
+          for (let i = 0; i < object.noticeArgs.length; ++i)
+            message.noticeArgs[i] = String(object.noticeArgs[i]);
+        }
         return message;
       };
       ChatMessage.toObject = function toObject(message, options, q) {
@@ -17406,6 +17434,8 @@ var mxzg = $root.mxzg = (() => {
         if (q > $util.recursionLimit)
           throw Error("max depth exceeded");
         let object = {};
+        if (options.arrays || options.defaults)
+          object.noticeArgs = [];
         if (options.defaults) {
           object.id = "";
           object.roleId = "";
@@ -17450,6 +17480,11 @@ var mxzg = $root.mxzg = (() => {
           object.serverId = message.serverId;
         if (message.noticeId != null && Object.hasOwnProperty.call(message, "noticeId"))
           object.noticeId = message.noticeId;
+        if (message.noticeArgs && message.noticeArgs.length) {
+          object.noticeArgs = [];
+          for (let j = 0; j < message.noticeArgs.length; ++j)
+            object.noticeArgs[j] = message.noticeArgs[j];
+        }
         return object;
       };
       ChatMessage.prototype.toJSON = function toJSON() {

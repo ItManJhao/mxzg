@@ -4547,8 +4547,8 @@
     "_id": "",
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": -132,
-      "y": -95,
+      "x": -121,
+      "y": -63,
       "z": 0
     },
     "_objFlags": 0,
@@ -4615,7 +4615,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 242,
+      "width": 192,
       "height": 40
     },
     "__type__": "cc.UITransform",
@@ -4636,7 +4636,7 @@
     "_enabled": true,
     "_id": "",
     "_underlineHeight": 2,
-    "_actualFontSize": 24,
+    "_actualFontSize": 22,
     "_isItalic": false,
     "_spacingX": 0,
     "_string": "",
@@ -4668,7 +4668,7 @@
     },
     "_customMaterial": null,
     "_shadowBlur": 2,
-    "_lineHeight": 28,
+    "_lineHeight": 26,
     "_enableOutline": true,
     "_outlineColor": {
       "__type__": "cc.Color",
@@ -4681,7 +4681,7 @@
     "_enableShadow": false,
     "_dstBlendFactor": 4,
     "_isUnderline": false,
-    "_fontSize": 24,
+    "_fontSize": 22,
     "_fontFamily": "Arial",
     "_verticalAlign": 1,
     "_enableWrapText": false,

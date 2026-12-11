@@ -250,7 +250,8 @@ public class TowerService {
             events.publishEvent(new HeroPassFact(role, Kind.TOWER_CHALLENGE, 1));
         } else if (outcome.announce()) {
             chat.publishSystem(profile.serverId(), "%s成功通关幻境之塔%d层，领取了强力五星英雄，真是让人羡慕！"
-                    .formatted(profile.nickname(), outcome.floor()), 172);
+                    .formatted(profile.nickname(), outcome.floor()), 172,
+                    List.of(profile.nickname(), Integer.toString(outcome.floor())));
         }
         return result;
     }

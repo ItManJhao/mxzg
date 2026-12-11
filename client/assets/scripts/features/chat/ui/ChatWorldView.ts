@@ -24,6 +24,7 @@ import { ChatController } from "../ChatController";
 import { ChatModel } from "../ChatModel";
 import type { ChatChannel, ChatMessage, ChatNoticeDestination, ChatScopeData } from "../data/ChatData";
 import { ChatFriendCell } from "./ChatFriendCell";
+import { ChatNoticeUtils } from "../utils/ChatNoticeUtils";
 import { ChatNoticeLink } from "./ChatNoticeLink";
 import { ChatWorldCell } from "./ChatWorldCell";
 import { ChatEvent } from "../utils/ChatEvent";
@@ -404,7 +405,7 @@ export class ChatWorldView extends BaseView<ChatWorldViewArgs> {
 
     /** 只为服务端系统公告拼接受控链接，玩家正文始终当普通文字转义。 */
     private formatMessage(message: ChatMessage): string {
-        const text = ChatWorldCell.messageText(message.text);
+        const text = ChatWorldCell.messageText(ChatNoticeUtils.displayText(message));
         const id = message.noticeId ?? 0;
         if (message.roleId || !NOTICE_DESTINATIONS[id] || !this.args?.onDestination) {
             return text;

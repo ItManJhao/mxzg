@@ -6,9 +6,13 @@ import com.funsgamex.mxzg.chat.ChatService.Message;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Types;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.stereotype.Repository;
 
@@ -29,6 +33,7 @@ class ChatRepository {
 
     /** 事务连接供应分页、游标和发送回执的读写。 */
     private final JdbcTemplate jdbc;
+    private final NamedParameterJdbcTemplate namedJdbc;
 
     /** 原操作绑定房间和摘要，记录超出正文时间窗口后仍可验证重试。 */
     record Receipt(long messageId, ChatRoom room, String contentHash) {}
@@ -37,8 +42,9 @@ class ChatRepository {
     record Counters(long oldestId, long latestId, int unreadCount) {}
 
     /** 复用应用数据源的事务连接。 */
-    ChatRepository(JdbcTemplate jdbc) {
+    ChatRepository(JdbcTemplate jdbc, NamedParameterJdbcTemplate namedJdbc) {
         this.jdbc = jdbc;
+        this.namedJdbc = namedJdbc;
     }
 
     /** 读取同服公会身份，缺少成员关系时返回空。 */
@@ -115,9 +121,10 @@ class ChatRepository {
 
     /** 重试仍可读出当前房间留存期内的原消息及冻结资料。 */
     Message message(ChatRoom room, long id, long since) {
-        return jdbc.query("SELECT " + MESSAGE_COLUMNS + " FROM game_chat_message m"
+        var messages = jdbc.query("SELECT " + MESSAGE_COLUMNS + " FROM game_chat_message m"
                         + " WHERE m.channel_type=? AND m.room_key=? AND m.id=? AND m.sent_at_seconds>=?",
-                ChatRepository::messageRow, room.channel().wireId(), room.key(), id, since).stream().findFirst().orElse(null);
+                ChatRepository::messageRow, room.channel().wireId(), room.key(), id, since);
+        return withNoticeArgs(messages).stream().findFirst().orElse(null);
     }
 
     /** 取得末次非私聊发送时间，已裁剪正文及换线重连都保留限频。 */
@@ -128,7 +135,7 @@ class ChatRepository {
                 """, (row, index) -> row.getLong(1), roleId).stream().findFirst().orElse(null);
     }
 
-    /** 保存可见消息。系统没有角色发送者，以 SQL NULL 存储。 */
+    /** 在同一事务保存消息和有序参数。系统没有角色发送者，以 SQL NULL 存储。 */
     long insertMessage(ChatRoom room, Message message) {
         var keys = new GeneratedKeyHolder();
         int inserted = jdbc.update(connection -> {
@@ -163,7 +170,22 @@ class ChatRepository {
         if (inserted != 1 || key == null || key.longValue() <= 0) {
             throw new IllegalStateException("聊天未生成有效消息编号");
         }
-        return key.longValue();
+        long messageId = key.longValue();
+        if (!message.noticeArgs().isEmpty()) {
+            saveNoticeArgs(messageId, message.noticeArgs());
+        }
+        return messageId;
+    }
+
+    /** 用序号保留参数的顺序及重复值，消息裁剪时由外键一起清理。 */
+    private void saveNoticeArgs(long messageId, List<String> args) {
+        List<Object[]> rows = new ArrayList<>(args.size());
+        for (int index = 0; index < args.size(); index++) {
+            rows.add(new Object[]{messageId, index, args.get(index)});
+        }
+        jdbc.batchUpdate("""
+                INSERT INTO game_chat_notice_arg (message_id,arg_index,arg_value) VALUES (?,?,?)
+                """, rows);
     }
 
     /** 写入轻量回执，裁剪正文后仍保留幂等身份和限频水位。 */
@@ -197,15 +219,35 @@ class ChatRepository {
         String query = "SELECT " + MESSAGE_COLUMNS + " FROM game_chat_message m WHERE " + VISIBLE;
         int channel = room.channel().wireId();
         if (afterId > 0) {
-            return jdbc.query(query + " AND m.id>? ORDER BY m.id ASC LIMIT ?",
-                    ChatRepository::messageRow, channel, room.key(), since, roleId, afterId, pageSize);
+            return withNoticeArgs(jdbc.query(query + " AND m.id>? ORDER BY m.id ASC LIMIT ?",
+                    ChatRepository::messageRow, channel, room.key(), since, roleId, afterId, pageSize));
         }
         if (beforeId > 0) {
-            return jdbc.query(query + " AND m.id<? ORDER BY m.id DESC LIMIT ?",
-                    ChatRepository::messageRow, channel, room.key(), since, roleId, beforeId, pageSize).reversed();
+            return withNoticeArgs(jdbc.query(query + " AND m.id<? ORDER BY m.id DESC LIMIT ?",
+                    ChatRepository::messageRow, channel, room.key(), since, roleId, beforeId, pageSize).reversed());
         }
-        return jdbc.query(query + " ORDER BY m.id DESC LIMIT ?",
-                ChatRepository::messageRow, channel, room.key(), since, roleId, pageSize).reversed();
+        return withNoticeArgs(jdbc.query(query + " ORDER BY m.id DESC LIMIT ?",
+                ChatRepository::messageRow, channel, room.key(), since, roleId, pageSize).reversed());
+    }
+
+    /** 只为本页已授权的公告批量读取参数，历史公告没有参数行时正文保持原样。 */
+    private List<Message> withNoticeArgs(List<Message> messages) {
+        var ids = messages.stream().filter(message -> message.noticeId() > 0).map(Message::id).toList();
+        if (ids.isEmpty()) {
+            return messages;
+        }
+        Map<Long, List<String>> argsByMessage = new HashMap<>();
+        namedJdbc.query("""
+                SELECT message_id,arg_value FROM game_chat_notice_arg WHERE message_id IN (:ids)
+                ORDER BY message_id,arg_index
+                """, Map.of("ids", ids), row -> {
+                    argsByMessage.computeIfAbsent(row.getLong("message_id"), key -> new ArrayList<>())
+                            .add(row.getString("arg_value"));
+                });
+        return messages.stream().map(message -> {
+            var args = argsByMessage.get(message.id());
+            return args == null ? message : message.withNoticeArgs(args);
+        }).toList();
     }
 
     /** 私聊与公共频道共用可见范围校验；本人的消息不生未读，系统消息正常计数。 */
@@ -258,6 +300,6 @@ class ChatRepository {
         return new Message(row.getLong("id"), sender == null ? "" : sender, row.getString("sender_name"),
                 row.getInt("avatar_id"), row.getInt("border_id"), row.getInt("sender_level"),
                 row.getString("content"), row.getLong("sent_at_seconds"), ChatChannel.fromWire(row.getInt("channel_type")),
-                row.getString("server_id"), row.getInt("notice_id"));
+                row.getString("server_id"), row.getInt("notice_id"), List.of());
     }
 }

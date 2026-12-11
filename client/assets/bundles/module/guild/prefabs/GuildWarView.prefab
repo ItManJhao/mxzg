@@ -1871,9 +1871,6 @@
       },
       {
         "__id__": 82
-      },
-      {
-        "__id__": 397
       }
     ],
     "_prefab": {
@@ -2872,6 +2869,9 @@
     },
     "_children": [
       {
+        "__id__": 397
+      },
+      {
         "__id__": 352
       }
     ],
@@ -2888,9 +2888,6 @@
       },
       {
         "__id__": 373
-      },
-      {
-        "__id__": 398
       }
     ],
     "_prefab": {
@@ -9675,33 +9672,181 @@
     "fileId": "5c550b50-68c6-4407-9845-1087ed673108"
   },
   {
-    "__type__": "07610bSdOZPJ6mC/QkiAgGc",
-    "_name": "",
-    "_objFlags": 0,
-    "__editorExtras__": {},
-    "node": {
-      "__id__": 77
-    },
-    "_enabled": true,
-    "__prefab": null,
-    "pathTemplate": "bundles/module/guild/ui/guild-war-opponent-{locale}",
-    "fallbackPath": "bundles/module/guild/ui/guild-war-opponent",
-    "frameCount": 0,
-    "_id": ""
-  },
-  {
-    "__type__": "07610bSdOZPJ6mC/QkiAgGc",
-    "_name": "",
-    "_objFlags": 0,
-    "__editorExtras__": {},
-    "node": {
+    "__type__": "cc.Node",
+    "_active": true,
+    "_layer": 33554432,
+    "_parent": {
       "__id__": 117
     },
+    "_euler": {
+      "__type__": "cc.Vec3",
+      "z": 0,
+      "y": 0,
+      "x": 0
+    },
+    "_id": "",
+    "_lpos": {
+      "__type__": "cc.Vec3",
+      "x": 0,
+      "y": -29,
+      "z": 0
+    },
+    "_objFlags": 0,
+    "_children": [],
+    "_name": "ChestCaption",
+    "_mobility": 0,
+    "_lscale": {
+      "__type__": "cc.Vec3",
+      "z": 1,
+      "y": 1,
+      "x": 1
+    },
+    "_components": [
+      {
+        "__id__": 400
+      },
+      {
+        "__id__": 402
+      },
+      {
+        "__id__": 403
+      }
+    ],
+    "_prefab": {
+      "__id__": 398
+    },
+    "__editorExtras__": {},
+    "_lrot": {
+      "__type__": "cc.Quat",
+      "z": 0,
+      "w": 1,
+      "y": 0,
+      "x": 0
+    }
+  },
+  {
+    "instance": null,
+    "__type__": "cc.PrefabInfo",
+    "nestedPrefabInstanceRoots": null,
+    "root": {
+      "__id__": 1
+    },
+    "targetOverrides": null,
+    "asset": {
+      "__id__": 0
+    },
+    "fileId": "9f0ada34-c952-4ed0-88c2-9bd70b42cf1c"
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "f19b3936-dcf0-44fa-b0e9-96a22fb504b2"
+  },
+  {
+    "__type__": "cc.UITransform",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "_enabled": true,
+    "_id": "",
+    "_contentSize": {
+      "__type__": "cc.Size",
+      "width": 76,
+      "height": 22
+    },
+    "_anchorPoint": {
+      "__type__": "cc.Vec2",
+      "x": 0.5,
+      "y": 0.5
+    },
+    "node": {
+      "__id__": 397
+    },
+    "__prefab": {
+      "__id__": 399
+    }
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "699c186d-d31f-47dd-84de-b8288b2ffe33"
+  },
+  {
+    "__type__": "cc.Label",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "_enabled": true,
+    "_id": "",
+    "_underlineHeight": 2,
+    "_actualFontSize": 17,
+    "_isItalic": false,
+    "_spacingX": 0,
+    "_string": "",
+    "_font": {
+      "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
+    },
+    "_srcBlendFactor": 2,
+    "_color": {
+      "__type__": "cc.Color",
+      "r": 255,
+      "g": 248,
+      "b": 221,
+      "a": 255
+    },
+    "_overflow": 2,
+    "_horizontalAlign": 1,
+    "_outlineWidth": 2.2,
+    "_isBold": true,
+    "_shadowOffset": {
+      "__type__": "cc.Vec2",
+      "y": -2,
+      "x": 2
+    },
+    "_shadowColor": {
+      "__type__": "cc.Color",
+      "r": 0,
+      "g": 0,
+      "b": 0,
+      "a": 255
+    },
+    "_customMaterial": null,
+    "_shadowBlur": 2,
+    "_lineHeight": 20,
+    "_enableOutline": true,
+    "_outlineColor": {
+      "__type__": "cc.Color",
+      "r": 21,
+      "g": 55,
+      "b": 77,
+      "a": 255
+    },
+    "_isSystemFontUsed": false,
+    "_enableShadow": false,
+    "_dstBlendFactor": 4,
+    "_isUnderline": false,
+    "_fontSize": 17,
+    "_fontFamily": "Arial",
+    "_verticalAlign": 1,
+    "_enableWrapText": false,
+    "_cacheMode": 0,
+    "node": {
+      "__id__": 397
+    },
+    "__prefab": {
+      "__id__": 401
+    }
+  },
+  {
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 397
+    },
     "_enabled": true,
     "__prefab": null,
-    "pathTemplate": "bundles/module/guild/ui/guild-war-chest-entry-{locale}",
-    "fallbackPath": "bundles/module/guild/ui/guild-war-chest-entry",
-    "frameCount": 0,
+    "langKey": "guild.warChest",
+    "shrink": true,
     "_id": ""
   }
 ]

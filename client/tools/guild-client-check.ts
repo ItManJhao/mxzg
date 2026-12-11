@@ -441,6 +441,75 @@ async function checkTextDrafts(): Promise<void> {
     }
 }
 
+/** 核对无字底图与可随语种更新的单行文字分别挂载，保留原按钮与点击区域。 */
+function checkLocalizedArt(): void {
+    const pages: Record<string, Record<string, string>> = {
+        GuildView: {
+            MemberButton: "guild.member",
+            EntrySkill: "guild.technology",
+            EntryShop: "guild.entryShop",
+            DungeonEntry: "guild.dungeon",
+            EntryDonate: "guild.donate",
+            EntryBoss: "guild.entryWorldBoss",
+            EntryRank: "guild.entryRanking",
+            EntryGvg: "guild.war",
+        },
+        GuildRankingView: { OwnRankRibbon: "guild.ownRankCaption" },
+        GuildDungeonView: {
+            RankRewardsButton: "guild.dungeonRankRewardsEntry",
+            RankingDetailsButton: "guild.dungeonRankingDetailsEntry",
+        },
+        GuildWorldBossView: {
+            HistoryButton: "guild.worldBossHistoryEntry",
+            RewardsButton: "guild.worldBossRewardsEntry",
+        },
+        GuildWarView: { ChestButton: "guild.warChest" },
+    };
+    for (const [page, keys] of Object.entries(pages)) {
+        const objects = JSON.parse(readFileSync(`client/assets/bundles/module/guild/prefabs/${page}.prefab`, "utf8"));
+        for (const [name, key] of Object.entries(keys)) {
+            const art = objects.find((entry: any) => entry.__type__ === "cc.Node" && entry._name === name);
+            const components = art._components.map((ref: any) => objects[ref.__id__]);
+            assert(components.some((entry: any) => entry.__type__ === "cc.Sprite" && entry._spriteFrame), key);
+            assert(!components.some((entry: any) => entry.pathTemplate || entry.__type__ === "cc.Label"), key);
+            if (name !== "OwnRankRibbon") {
+                const button = components.find((entry: any) => entry.__type__ === "cc.Button");
+                assert.deepEqual(button._target, button.node, key);
+            }
+            const labelNode = art._children.map((ref: any) => objects[ref.__id__]).find((child: any) =>
+                child._components.some((ref: any) => objects[ref.__id__].langKey === key));
+            assert(labelNode, key);
+            const children = labelNode._components.map((ref: any) => objects[ref.__id__]);
+            const label = children.find((entry: any) => entry.__type__ === "cc.Label");
+            assert.equal(label._overflow, 2, key);
+            assert.equal(label._enableWrapText, false, key);
+            assert.equal(label._enableOutline, true, key);
+            assert.equal(children.find((entry: any) => entry.langKey === key).shrink, true, key);
+        }
+    }
+}
+
+/** 保留捐献文字与进度条、科技属性与下一图标之间的安全间距。 */
+function checkGuildLayout(): void {
+    function edge(page: string): (name: string) => { left: number; right: number } {
+        const objects = JSON.parse(readFileSync(`client/assets/bundles/module/guild/prefabs/${page}.prefab`, "utf8"));
+        return name => {
+            const node = objects.find((entry: any) => entry.__type__ === "cc.Node" && entry._name === name);
+            const size = node._components.map((ref: any) => objects[ref.__id__])
+                .find((entry: any) => entry.__type__ === "cc.UITransform")._contentSize;
+            return { left: node._lpos.x - size.width / 2, right: node._lpos.x + size.width / 2 };
+        };
+    }
+    const donation = edge("GuildDonationView");
+    assert(donation("DailyProgressBackdrop").left - donation("DailyTotalText").right >= 10);
+    const tech = edge("GuildTechnologyView");
+    for (const index of [1, 2, 4, 5]) {
+        assert(tech(`BonusIcon${index + 1}`).left - tech(`BonusLabel${index}`).right >= 10);
+    }
+}
+
+checkLocalizedArt();
+checkGuildLayout();
 checkCellTeardown();
 checkApprovalEntry();
 checkDungeonFormationRecovery();

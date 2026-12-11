@@ -1,7 +1,7 @@
 /** 副本大厅的可复用入口卡。大厅提供配置后的文案、解锁与奖励，卡片负责现有预制控件的绑定。 */
 import { RewardStrip } from "../../common/ui/RewardStrip";
 import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
-import { I18nSprite } from "../../../kernel/framework/ui/I18nSprite";
+import { I18nText } from "../../../kernel/framework/ui/I18nText";
 import type { DungeonHallCardData } from "../data/DungeonViewData";
 import { _decorator, Button, Component, Label, Node, Sprite, SpriteFrame } from "cc";
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
@@ -14,6 +14,8 @@ const { ccclass, property } = _decorator;
 export class DungeonHallCardView extends Component {
     /** 旧版入口画面，由页面按当前门槛换用对应贴图。 */
     @property(Sprite) private _cardArt: Sprite | null = null;
+    /** 可进入或锁定的玩法名称，预告文案由预制体单独提供。 */
+    @property(I18nText) private _title: I18nText = null!;
     /** 原大厅奖励描述，由语言表提供，预告不显示。 */
     @property(Label) private _descriptionLabel: Label | null = null;
     /** 等级条件未满足时显示预制体内的遮挡条。 */
@@ -41,16 +43,15 @@ export class DungeonHallCardView extends Component {
         if (reminderChanged && this.enabledInHierarchy) {
             this.bindReminder();
         }
-        const localized = this._cardArt!.node.getComponent(I18nSprite)!;
-        if (localized.fallbackPath !== card.artPath) {
-            this._cardArt!.spriteFrame = card.art;
-            localized.configure(card.artPath + "-{locale}", card.artPath);
+        this._cardArt!.spriteFrame = card.art;
+        if (card.titleKey) {
+            this._title.setKey(card.titleKey);
         }
         this._descriptionLabel!.node.active = !!card.description;
         this._descriptionLabel!.string = card.description;
-        this._cardState.setState(card.lockText ? "locked" : "available");
+        this._cardState.setState(card.titleKey ? (card.lockText ? "locked" : "available") : "preview");
         this._lockLabel!.string = card.lockText;
-        this.node.getComponent(Button)!.interactable = !!card.title && !card.lockText;
+        this.node.getComponent(Button)!.interactable = !!card.titleKey && !card.lockText;
         const entries = card.rewards.map(reward => ({ itemId: reward.item_type, quantity: reward.item_num }));
         this._rewardStrip.configure(entries, reward => showReward(reward.itemId, reward.quantity), (slot, reward) => {
             const index = this._rewardButtons.findIndex(button => button.node === slot);

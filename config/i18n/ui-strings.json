@@ -3193,13 +3193,13 @@
     "zh-Hans": "全服",
     "zh-Hant": "全服",
     "en": "Global",
-    "ja": "全サーバー"
+    "ja": "全サバ"
   },
   "chat.cross": {
     "zh-Hans": "跨服",
     "zh-Hant": "跨服",
     "en": "Cross-server",
-    "ja": "サーバー間"
+    "ja": "クロス"
   },
   "chat.world": {
     "zh-Hans": "世界",
@@ -5629,7 +5629,7 @@
     "zh-Hans": "每 日",
     "zh-Hant": "每 日",
     "en": "Daily",
-    "ja": "デイリー"
+    "ja": "毎日"
   },
   "quest.achievement": {
     "zh-Hans": "成就",
@@ -6946,10 +6946,10 @@
     "ja": "挑戦資格"
   },
   "rainbow.kingRank": {
-    "zh-Hans": "彩虹之王需要竞技场排名前 [1] 名",
+    "zh-Hans": "彩虹之主需要竞技场排名前 [1] 名",
     "zh-Hant": "彩虹之王需要競技場排名前 [1] 名",
     "en": "Rainbow King: Arena Top [1]",
-    "ja": "虹の王：闘技場上位[1]位"
+    "ja": "虹の主：闘技場上位[1]位"
   },
   "rainbow.knightRank": {
     "zh-Hans": "彩虹骑士需要竞技场排名前 [1] 名",
@@ -6961,7 +6961,7 @@
     "zh-Hans": "彩虹护卫需要竞技场排名前 [1] 名",
     "zh-Hant": "彩虹護衛需要競技場排名前 [1] 名",
     "en": "Rainbow Guard: Arena Top [1]",
-    "ja": "虹の衛兵：闘技場上位[1]位"
+    "ja": "虹の盾：闘技場上位[1]位"
   },
   "rainbow.rankRequirement": {
     "zh-Hans": "竞技场前 [1] 名可挑战　当前名次：[2]",
@@ -12737,23 +12737,23 @@
   },
   "dungeon.gold": {
     "zh-Hans": "金币副本",
-    "ja": "ゴールドダンジョン"
+    "ja": "金貨ダンジョン"
   },
   "dungeon.experience": {
     "zh-Hans": "经验副本",
-    "ja": "経験値ダンジョン"
+    "ja": "EXPダンジョン"
   },
   "dungeon.hero": {
     "zh-Hans": "英雄副本",
-    "ja": "英雄ダンジョン"
+    "ja": "ヒーローダンジョン"
   },
   "dungeon.fetter": {
     "zh-Hans": "羁绊副本",
     "ja": "絆ダンジョン"
   },
   "dungeon.spirit": {
-    "zh-Hans": "符文副本",
-    "ja": "ルーンダンジョン"
+    "zh-Hans": "精灵副本",
+    "ja": "精霊ダンジョン"
   },
   "dungeon.levelGate": {
     "zh-Hans": "角色达到 [1] 级开启[2]",
@@ -13858,5 +13858,157 @@
     "zh-Hant": "9折",
     "en": "Special",
     "ja": "お得"
+  },
+  "chat.notice.createGuild": {
+    "zh-Hans": "[1]创建了[2]公会，实力宏厚，赶紧前往加入吧！",
+    "ja": "[1]が[2]ギルドを作りました。すっごく強いギルドだよ。今すぐ入ろう！"
+  },
+  "chat.notice.joinGuild": {
+    "zh-Hans": "[1]加入了公会大家庭，公会实力得到大幅度提升！欢迎欢迎！",
+    "ja": "[1]がギルドに加入しました。ギルドの力が大幅にアップしました！ようこそ！"
+  },
+  "chat.notice.towerClear": {
+    "zh-Hans": "[1]成功通关幻境之塔[2]层，领取了强力五星英雄，真是让人羡慕！",
+    "ja": "[1]が幻境の塔の[2]階を突破し、強力な星5ヒーローを獲得しました！"
+  },
+  "ranking.boardChapter": {
+    "zh-Hans": "剧情进度",
+    "ja": "ストーリー進度"
+  },
+  "ranking.boardGuild": {
+    "zh-Hans": "公会排名",
+    "ja": "ギルド順位"
+  },
+  "ranking.boardPower": {
+    "zh-Hans": "战力排名",
+    "ja": "戦力順位"
+  },
+  "goddess.overviewTitle": {
+    "zh-Hans": "羁绊",
+    "ja": "絆"
+  },
+  "goddess.overviewRule": {
+    "zh-Hans": "解锁全部女神后开放羁绊强化",
+    "ja": "すべての絆を開放すれば絆強化機能が起動します"
+  },
+  "vip.portrait.10101": {
+    "zh-Hans": "机械纪元·妮可",
+    "ja": "メカ紀元・ニケ"
+  },
+  "vip.portrait.10201": {
+    "zh-Hans": "宝箱守护者·格蕾",
+    "ja": "箱の守護者・グレイ"
+  },
+  "vip.portrait.10301": {
+    "zh-Hans": "裁决之镰·娜娜琪",
+    "ja": "裁決の鎌・ナナキ"
+  },
+  "vip.portrait.10401": {
+    "zh-Hans": "皇家守卫·伊娜",
+    "ja": "名門守衛・イーナ"
+  },
+  "vip.portrait.10501": {
+    "zh-Hans": "核爆瓦力·尤米",
+    "ja": "火力全開・ユーミ"
+  },
+  "vip.skillArtwork.10101": {
+    "zh-Hans": "绝对领域 致命流血",
+    "ja": "絶対領域 致命出血"
+  },
+  "vip.skillArtwork.10201": {
+    "zh-Hans": "能灵封印 巨幅减攻",
+    "ja": "精霊封印 攻撃大幅ダウン"
+  },
+  "vip.skillArtwork.10301": {
+    "zh-Hans": "流星之刃 海量治疗",
+    "ja": "流星の刃 大量回復"
+  },
+  "vip.skillArtwork.10401": {
+    "zh-Hans": "烈焰斩 降低精准",
+    "ja": "烈焔斬 命中ダウン"
+  },
+  "vip.skillArtwork.10501": {
+    "zh-Hans": "黑洞时空 群体眩晕",
+    "ja": "ブラックホール 全体気絶"
+  },
+  "arena.championsBanner": {
+    "zh-Hans": "排名前128名可参加冠军赛",
+    "ja": "上位128名が決勝戦へ進出"
+  },
+  "arena.championsEntry": {
+    "zh-Hans": "前往冠军赛",
+    "ja": "決勝戦へ"
+  },
+  "dungeon.hallDream": {
+    "zh-Hans": "永恒梦境",
+    "ja": "永久の夢"
+  },
+  "dungeon.hallPreview": {
+    "zh-Hans": "敬请期待",
+    "ja": "乞うご期待"
+  },
+  "trial.difficulty.1": {
+    "zh-Hans": "普通模式",
+    "ja": "一般モード"
+  },
+  "trial.difficulty.2": {
+    "zh-Hans": "精英模式",
+    "ja": "精鋭モード"
+  },
+  "trial.difficulty.3": {
+    "zh-Hans": "噩梦模式",
+    "ja": "悪夢モード"
+  },
+  "rainbow.seatTitle.1": {
+    "zh-Hans": "彩虹之主",
+    "ja": "虹の主"
+  },
+  "rainbow.seatTitle.2": {
+    "zh-Hans": "彩虹骑士",
+    "ja": "虹の騎士"
+  },
+  "rainbow.seatTitle.3": {
+    "zh-Hans": "彩虹护卫",
+    "ja": "虹の盾"
+  },
+  "guild.entryShop": {
+    "zh-Hans": "商店",
+    "ja": "ストア"
+  },
+  "guild.entryWorldBoss": {
+    "zh-Hans": "世界Boss",
+    "ja": "世界ボス"
+  },
+  "guild.entryRanking": {
+    "zh-Hans": "排行",
+    "ja": "ランキング"
+  },
+  "guild.ownRankCaption": {
+    "zh-Hans": "我的排名",
+    "ja": "私の順位"
+  },
+  "guild.dungeonRankRewardsEntry": {
+    "zh-Hans": "排行奖励",
+    "ja": "順位報酬"
+  },
+  "guild.dungeonRankingDetailsEntry": {
+    "zh-Hans": "点击查看详细",
+    "ja": "詳細確認"
+  },
+  "guild.worldBossHistoryEntry": {
+    "zh-Hans": "记录",
+    "ja": "記録"
+  },
+  "guild.worldBossRewardsEntry": {
+    "zh-Hans": "奖励",
+    "ja": "報酬"
+  },
+  "chat.notice.guildWarWin": {
+    "zh-Hans": "凭借全体成员的出色表现，获得了本轮公会战的最终胜利，希望再接再厉！",
+    "ja": "メンバー全員の活躍で、今回のギルド戦に勝利しました！次回も頑張りましょう！"
+  },
+  "chat.notice.chapterClear": {
+    "zh-Hans": "[1]成功通关主线副本[2]关，领取了强力五星英雄，真是让人羡慕！",
+    "ja": "[1]がメインステージ[2]をクリアし、強力な星5ヒーローを獲得しました！"
   }
 }

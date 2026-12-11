@@ -71,10 +71,9 @@ function checkCaptionInsets(): string[] {
         assert(textLeft - buttonLeft >= 14 && buttonLeft + button._contentSize.width - textLeft - text._contentSize.width >= 14,
             parentName + "/" + captionName + " 两侧留白至少 14 像素");
         assert.equal(label._overflow, 2);
-        const wraps = parentName === "CrossServerTab";
-        assert.equal(label._enableWrapText, wraps);
-        if (wraps) {
-            assert(text._contentSize.height >= 2 * label._lineHeight, "跨服标签最多使用两行");
+        assert.equal(label._enableWrapText, false);
+        if (parentName === "CrossServerTab") {
+            assert(text._contentSize.height >= label._lineHeight, "跨服标签保持单行和足够行高");
             for (const name of ["Unread", "ChannelLock"]) {
                 const mark = parent._children.map(({ __id__ }: Ref) => data[__id__]).find(node => node._name === name);
                 const markBox = components(mark).find(c => c.__type__ === "cc.UITransform");
@@ -265,6 +264,10 @@ export async function checkSocialUi(): Promise<void> {
     for (const [locale, title] of [["zh-Hans", "邮件"], ["zh-Hant", "郵件"], ["en", "Mail"], ["ja", "メール"]]) {
         await installUiLocale(locale);
         assert.equal(GlobalI18n.instance.t("mail.title"), title);
+        if (locale === "ja") {
+            assert.equal(GlobalI18n.instance.t("chat.cross"), "クロス");
+            assert.equal(GlobalI18n.instance.t("chat.global"), "全サバ");
+        }
         for (const key of keys) {
             assert(GlobalI18n.instance.text(key), locale + " 缺少 " + key);
         }

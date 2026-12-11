@@ -212,7 +212,7 @@ export class QuestView extends BaseView<QuestViewArgs> {
             throw new Error("任务列表缺少 QuestTaskCell");
         }
         const canNavigate = !!task.destination && !!this.args?.navigate && (this.args.canNavigate?.(task.destination) ?? true);
-        cell.bind(task, QuestController.instance.busy, canNavigate);
+        cell.bind(task, QuestController.instance.busy, canNavigate, this.tab === "achievement");
     }
 
     /** 达成且尚未领取的任务可以提交领奖。 */

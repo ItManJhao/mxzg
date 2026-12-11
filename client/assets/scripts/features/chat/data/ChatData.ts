@@ -53,6 +53,7 @@ export interface ChatMessage {
     readonly channel?: ChatChannel;
     readonly serverId?: string;
     readonly noticeId?: number;
+    readonly noticeArgs?: readonly string[];
 }
 
 /** 服务端的单页记录及当前角色在频道中的阅读状态。 */

@@ -2,6 +2,8 @@
 package com.funsgamex.mxzg;
 
 import com.funsgamex.mxzg.auth.*;
+import com.funsgamex.mxzg.chat.ChatChannel;
+import com.funsgamex.mxzg.chat.ChatService;
 import com.funsgamex.mxzg.dungeon.DailyDungeonType;
 import com.funsgamex.mxzg.mail.MailService;
 import com.funsgamex.mxzg.network.GameProtocolCodec;
@@ -54,6 +56,7 @@ class GameSocketTest {
     @Autowired com.funsgamex.mxzg.campaign.IdleRewardInputService idleInputs;
     @Autowired JdbcTemplate jdbc;
     @Autowired MailService mail;
+    @Autowired ChatService chat;
     /** 控制实际活动采样的服务器秒数，测试结束后重置。 */
     @Autowired GameClock clock;
     @Autowired org.springframework.transaction.PlatformTransactionManager transactions;
@@ -70,6 +73,64 @@ class GameSocketTest {
         var result = login.login("ws_" + UUID.randomUUID().toString().substring(0, 15), "local-1");
         campaign.initialize("Bearer " + result.session().accessToken());
         return result;
+    }
+
+    /** VIP0 在真实认证连接收到完整图鉴，培养请求仍由服务端拒绝。 */
+    @Test
+    void vipZeroGoddessPreviewRoundTripsWithoutGrantingTraining() throws Exception {
+        var character = player();
+        try (Peer peer = new Peer()) {
+            assertTrue(peer.authenticate(character.session().accessToken()).path("ok").asBoolean());
+            var response = peer.request("goddess.info", Map.of());
+            assertTrue(response.path("ok").asBoolean(), response::toString);
+            var body = response.path("body");
+            assertEquals(0, body.path("vipLevel").asInt());
+            assertEquals(13, body.path("requiredTrainingVip").asInt());
+            var entries = body.path("goddesses");
+            assertEquals(5, entries.size());
+            var requirements = List.of(1, 6, 8, 10, 13);
+            for (int index = 0; index < entries.size(); index++) {
+                var goddess = entries.get(index);
+                assertEquals(requirements.get(index), goddess.path("requiredVip").asInt());
+                assertFalse(goddess.path("unlocked").asBoolean());
+            }
+            var rejected = peer.request("goddess.train", Map.of("requestId", UUID.randomUUID().toString(),
+                    "expectedVersion", body.path("version").asLong(), "type", 10101, "operation", "LEVEL"));
+            assertEquals("GODDESS_NOT_UNLOCKED", rejected.at("/error/code").asString());
+            assertEquals(body, peer.request("goddess.info", Map.of()).path("body"));
+        }
+    }
+
+    /** 新参数与老公告正文通过同一真实 Protobuf 历史响应往返。 */
+    @Test
+    void chatNoticeArgumentsRoundTripWithLegacyText() throws Exception {
+        String suffix = UUID.randomUUID().toString().substring(0, 8);
+        String server = "ws-chat-" + suffix;
+        jdbc.update("INSERT INTO game_server (id,region_id,region_name,server_name,enabled) VALUES (?,?,?,?,TRUE)",
+                server, "local", "独立区", "聊天测试服");
+        var reader = login.login("ws_notice_" + suffix, server);
+        jdbc.update("UPDATE game_role SET role_level=18 WHERE id=?", reader.role().id());
+        String legacyText = "旧名创建了旧公会，实力宏厚，赶紧前往加入吧！";
+        String text = "美咲创建了花見公会，实力宏厚，赶紧前往加入吧！";
+        var tx = new org.springframework.transaction.support.TransactionTemplate(transactions);
+        tx.executeWithoutResult(status -> {
+            chat.publishNotice(server, ChatChannel.WORLD, null, legacyText, 1);
+            chat.publishNotice(server, ChatChannel.WORLD, null, text, 1, List.of("美咲", "花見"));
+        });
+        try (Peer peer = new Peer()) {
+            assertTrue(peer.authenticate(reader.session().accessToken()).path("ok").asBoolean());
+            var response = peer.request("chat.history", Map.of());
+            assertTrue(response.path("ok").asBoolean(), response::toString);
+            var envelope = GameProtocol.Frame.parseFrom(GameProtocolCodec.encode(response));
+            var messages = envelope.getChatHistory().getMessagesList();
+            assertEquals(2, messages.size());
+            assertEquals(1, messages.getFirst().getNoticeId());
+            assertEquals(legacyText, messages.getFirst().getText());
+            assertEquals(List.of(), messages.getFirst().getNoticeArgsList());
+            assertEquals(1, messages.getLast().getNoticeId());
+            assertEquals(text, messages.getLast().getText());
+            assertEquals(List.of("美咲", "花見"), messages.getLast().getNoticeArgsList());
+        }
     }
 
     /** 通过真实认证长连接验证买级回执、订阅后的提交推送、重放与换号归属。 */

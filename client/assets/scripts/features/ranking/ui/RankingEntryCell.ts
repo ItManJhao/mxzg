@@ -27,6 +27,7 @@ export class RankingEntryCell extends Component {
     @property(Node) private border: Node | null = null;
     /** 服务端的角色或公会显示名及区服。 */
     @property(Label) private entryName: Label | null = null;
+    @property(Label) private serverTag: Label | null = null;
     /** 角色等级或公会会长。 */
     @property(Label) private subtitle: Label | null = null;
     /** 服务端的排序值。 */
@@ -40,7 +41,9 @@ export class RankingEntryCell extends Component {
         this.rankIcon!.spriteFrame = flag;
         this.rankText!.node.active = !flag;
         this.rankText!.string = entry.rank ? String(entry.rank) : GlobalI18n.instance.t("ranking.unranked");
-        this.entryName!.string = `${RankingDisplayUtils.serverTag(entry.serverId)}${entry.name}`;
+        this.entryName!.string = entry.name;
+        this.serverTag!.node.active = RankingDisplayUtils.isCross(kind);
+        this.serverTag!.string = RankingDisplayUtils.serverTag(entry.serverId);
         this.subtitle!.string = RankingDisplayUtils.isGuild(kind) ? GlobalI18n.instance.t("ranking.leader", entry.leaderName) : GlobalI18n.instance.t("ranking.level", entry.level);
         this.score!.string = kind === "CHAPTER" ? String(entry.score) : LocalizedNumberUtils.formatCompact(entry.score);
         RankingDisplayUtils.paintPortrait(this.face!, this.border!, kind, entry);

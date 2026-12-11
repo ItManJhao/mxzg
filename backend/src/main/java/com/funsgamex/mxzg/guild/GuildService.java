@@ -207,7 +207,8 @@ public class GuildService {
         }
         join(guildId, actor.id(), now, affected);
         chat.publishNotice(actor.serverId(), ChatChannel.WORLD, null,
-                "%s创建了%s公会，实力宏厚，赶紧前往加入吧！".formatted(actor.nickname(), name), 1);
+                "%s创建了%s公会，实力宏厚，赶紧前往加入吧！".formatted(actor.nickname(), name), 1,
+                List.of(actor.nickname(), name));
     }
 
     /** 检查申请时的身份、剩余容量与冷却，重复待审申请不写第二条。 */
@@ -233,7 +234,8 @@ public class GuildService {
             requireCanJoin(target, guild, now);
             join(guild.id(), target, now, affected);
             chat.publishNotice(actor.serverId(), ChatChannel.GUILD, guild.id(),
-                    "%s加入了公会大家庭，公会实力得到大幅度提升！欢迎欢迎！".formatted(applicant.nickname()), 2);
+                    "%s加入了公会大家庭，公会实力得到大幅度提升！欢迎欢迎！".formatted(applicant.nickname()), 2,
+                    List.of(applicant.nickname()));
         } else {
             guilds.deleteApplication(guild.id(), target);
             affected.add(target);

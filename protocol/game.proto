@@ -524,6 +524,8 @@ message ChatMessage {
   optional string server_id = 10;
   // 旧策划公告编号，仅服务端消息携带。客户端按已实现的固定目标提供跳转。
   optional uint32 notice_id = 11;
+  // 公告模板占位参数按顺序传输。没有参数的历史公告仍保留原始 text。
+  repeated string notice_args = 12;
 }
 
 message ChatHistory {

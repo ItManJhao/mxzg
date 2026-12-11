@@ -64,7 +64,7 @@ export class QuestTaskCell extends Component {
     }
 
     /** 使用服务器快照绘制本行，忙时仅禁用领取操作。 */
-    public bind(task: QuestTask, busy: boolean, canNavigate: boolean): void {
+    public bind(task: QuestTask, busy: boolean, canNavigate: boolean, emphasizeTitle = false): void {
         if (!this.claimDot) {
             this.bindControls();
         }
@@ -73,9 +73,10 @@ export class QuestTaskCell extends Component {
         const complete = task.current >= task.target;
         const claimable = complete && !task.claimed;
         const navigable = !complete && !task.claimed && canNavigate;
-        this.title!.string = (GlobalI18n.instance.text("quest.task." + task.id) ?? task.title)
+        const title = (GlobalI18n.instance.text("quest.task." + task.id) ?? task.title)
             .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
             .replace(/\d+/g, number => `<color=#269E11>${number}</color>`);
+        this.title!.string = emphasizeTitle ? "<b>" + title + "</b>" : title;
         this.progressFill!.fillRange = Math.min(1, task.current / task.target);
         this.progressText!.string = `${task.current}/${task.target}`;
         this.actionStates.setState(task.claimed ? "claimed" : claimable ? "claim" : navigable ? "navigate" : "status");

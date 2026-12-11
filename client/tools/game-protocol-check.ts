@@ -733,13 +733,17 @@ function checkChatWire(): void {
     const roleId = "5f1b01d5-16e4-4dad-9d51-6f7b65a223a3";
     const text = "测试世界消息 🌟 #1#";
     const id = "9007199254740993";
-    const message = { id, roleId, text, name: "角色", avatarId: 1, borderId: 0, level: 18, sentAtSeconds: 1795622400 };
+    const legacyMessage = { id, roleId, text, name: "角色", avatarId: 1, borderId: 0, level: 18, sentAtSeconds: 1795622400 };
+    const message = { ...legacyMessage, noticeArgs: [] };
     const page = { messages: [message], latestId: id, readThroughId: "0", unreadCount: 1,
         hasMore: false, hasNewer: false, canSend: true };
     const request = { version: 1, kind: "request", name: Protocol.CHAT_HISTORY, body: { afterId: id } };
     const response = { ...request, kind: "response", ok: true, body: page };
     roundTrip(request);
     roundTrip(response);
+    const legacy = { version: 1, kind: "response", name: Protocol.CHAT_HISTORY, ok: true,
+        body: { ...page, messages: [legacyMessage] } } as const;
+    assert.deepEqual(GameProtocolCodecUtils.decodeGameFrame(GameProtocolCodecUtils.encodeGameFrame(legacy)), response);
     roundTrip({ ...request, name: Protocol.CHAT_SEND, body: { requestId, text } });
     roundTrip({ ...response, name: Protocol.CHAT_SEND, body: { requestId, message } });
     roundTrip({ ...request, name: Protocol.CHAT_READ, body: { throughId: id } });
@@ -762,7 +766,8 @@ function checkChatWire(): void {
     roundTrip({ ...response, body: { ...page, channel: CHAT_CHANNEL_IDS.system, scopeId: "local-1", canSend: false,
         messages: [{ ...message, roleId: "", name: "系统", level: 0, avatarId: 0, noticeId: 2, channel: CHAT_CHANNEL_IDS.system }] } });
     roundTrip({ ...response, body: { ...page, scopeId: "local-1",
-        messages: [{ ...message, roleId: "", name: "系统", level: 0, avatarId: 0, noticeId: 1 }] } });
+        messages: [{ ...message, roleId: "", name: "系统", level: 0, avatarId: 0, noticeId: 1,
+            text: "綾创建了花見公会。", noticeArgs: ["綾", "花見"] }] } });
     assert(!GameProtocolLogUtils.formatServerFrame(response).includes(text));
     if (process.argv.includes("--chat-java")) {
         const frame = GameProtocolCodecUtils.decodeGameFrame(readFileSync("backend/target/world-chat-history.pb"));

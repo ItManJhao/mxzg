@@ -3,7 +3,7 @@ import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
 import { UITabGroup } from "../../../kernel/framework/ui/UITabGroup";
 import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
-import { I18nSprite } from "../../../kernel/framework/ui/I18nSprite";
+import { I18nText } from "../../../kernel/framework/ui/I18nText";
 import { DAILY_DUNGEON_ENTRIES, DAILY_DUNGEON_KINDS, type DailyDungeonKind } from "../data/DailyDungeonData";
 import type {
     DailyDungeonBattleData,
@@ -76,6 +76,8 @@ export class GoldDungeonView extends BaseView<GoldDungeonArgs> {
     @property(UIStateSwitch) private _stageStates: UIStateSwitch = null!;
     /** 关卡顶部横幅复用同一 Sprite，切换时替换图。 */
     @property(Sprite) private _banner: Sprite | null = null;
+    /** 当前分类名称随页签和语种切换。 */
+    @property(I18nText) private _bannerTitle: I18nText = null!;
     /** 按页签顺序绑定的原横幅。 */
     @property([SpriteFrame]) private _bannerFrames: SpriteFrame[] = [];
     /** 按页签顺序绑定的原副本战场。 */
@@ -174,12 +176,8 @@ export class GoldDungeonView extends BaseView<GoldDungeonArgs> {
             this._tabButtons[position].node.setScale(scale, scale, 1);
         }
         this._tabGroup.select(this.kind, false);
-        const bannerPath = "dungeon/ui/mission-cell-bg-lang_banner-" + (index + 1);
-        const localized = this._banner!.node.getComponent(I18nSprite)!;
-        if (localized.fallbackPath !== bannerPath) {
-            this._banner!.spriteFrame = this._bannerFrames[index];
-            localized.configure(bannerPath + "-{locale}", bannerPath);
-        }
+        this._banner!.spriteFrame = this._bannerFrames[index];
+        this._bannerTitle.setKey("dungeon." + this.kind);
         this._battleBackground!.getComponent(Sprite)!.spriteFrame = this._battleFrames[index];
     }
 

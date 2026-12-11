@@ -301,13 +301,15 @@ class ChatServiceTest {
         String role = player(server, "灯塔", 35);
         String outside = player(createServer(), "岸灯", 35);
         var tx = new TransactionTemplate(transactions);
+        var args = List.of("灯塔", "30");
         tx.executeWithoutResult(status -> {
-            chat.publishSystem(server, "闯过幻境之塔", 172);
+            chat.publishSystem(server, "闯过幻境之塔", 172, args);
             status.setRollbackOnly();
         });
         assertTrue(chat.history(role, ChatChannel.SYSTEM, null, 0, 0).messages().isEmpty());
         assertTrue(events.forServer(server).isEmpty());
         var notice = tx.execute(status -> chat.publishSystem(server, "闯过幻境之塔", 172));
+        assertTrue(notice.noticeArgs().isEmpty());
         var history = chat.history(role, ChatChannel.SYSTEM, null, 0, 0);
         assertEquals(List.of(notice), history.messages());
         assertEquals(172, notice.noticeId());
@@ -315,8 +317,18 @@ class ChatServiceTest {
         assertFalse(history.canSend());
         assertEquals(1, history.unreadCount());
         assertEquals(0, chat.read(role, ChatChannel.SYSTEM, null, notice.id()).unreadCount());
+        var localized = tx.execute(status -> chat.publishSystem(server, "灯塔闯过幻境之塔30层", 172, args));
+        assertEquals(List.of(notice, localized), chat.history(role, ChatChannel.SYSTEM, null, 0, 0).messages());
+        assertEquals(List.of(localized), chat.history(role, ChatChannel.SYSTEM, null, notice.id(), 0).messages());
+        assertEquals(List.of(notice), chat.history(role, ChatChannel.SYSTEM, null, 0, localized.id()).messages());
+        assertEquals(args, jdbc.queryForList("""
+                SELECT arg_value FROM game_chat_notice_arg WHERE message_id=? ORDER BY arg_index
+                """, String.class, localized.id()));
         assertTrue(chat.history(outside, ChatChannel.SYSTEM, null, 0, 0).messages().isEmpty());
         rejects("CHAT_READ_ONLY", () -> chat.send(role, ChatChannel.SYSTEM, null, requestId(), "伪造公告"));
+        jdbc.update("DELETE FROM game_chat_message WHERE id=?", localized.id());
+        assertEquals(0L, jdbc.queryForObject("SELECT COUNT(*) FROM game_chat_notice_arg WHERE message_id=?",
+                Long.class, localized.id()));
     }
 
     /** 准备已经互相同意的好友关系，操作入口的流程在独立好友和连接测试覆盖。 */

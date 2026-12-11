@@ -7,7 +7,8 @@ import { Node, Sprite, UITransform } from "cc";
 import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
 import { GlobalConfig } from "../../../game/config/GlobalConfig";
 import { GlobalClock } from "../../../kernel/core/GlobalClock";
-import { I18nSprite } from "../../../kernel/framework/ui/I18nSprite";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { I18nText } from "../../../kernel/framework/ui/I18nText";
 import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
 import type { RainbowSeat } from "../../../game/protocol/Protocol";
 import { BattleSpineService } from "../../battle/ui/BattleSpineService";
@@ -17,11 +18,10 @@ export class RainbowPresentationUtils {
     /** 展示辅助不持有页面实例和资源。 */
     private constructor() {}
 
-    /** 神位类型在地图、挑战和结果窗口共用同一组语种图及原图回退。 */
+    /** 地图、挑战和结果窗口共用同一组无字底板与称号。 */
     public static paintTitle(sprite: Sprite, type: RainbowSeat["type"]): void {
-        const name = `/rainbow_title-${type}`;
-        const base = "bundles/module/rainbow/ui";
-        sprite.node.getComponent(I18nSprite)!.configure(base + "/{locale}" + name, base + name);
+        GlobalRes.setSprite(sprite.node, "bundles/module/rainbow/ui/rainbow_seat-" + type);
+        sprite.node.getComponentInChildren(I18nText)!.setKey("rainbow.seatTitle." + type);
     }
 
     /** 保持预制体设计的面板比例，窄屏等比收进可见区。 */

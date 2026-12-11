@@ -72,6 +72,46 @@ class GoddessServiceTest {
         assertEquals(200050001, service.battleEntry(role, 10501).goddess().skillId());
     }
 
+    /** VIP0 可读全部解锁条件，带足材料仍不能培养或指定出战，拒绝不产生持久副作用。 */
+    @Test
+    void vipZeroPreviewsAllGoddessesWithoutTrainingOrBattlePrivileges() {
+        String role = player();
+        prepareWallet(role, 0, 2_000_000);
+        new TransactionTemplate(transactions).executeWithoutResult(status -> {
+            inventory.credit(role, 901501, 200);
+            inventory.credit(role, 901502, 1);
+            inventory.credit(role, 901503, 10);
+            inventory.credit(role, 901504, 50_000);
+        });
+        long before = roles.revision(role);
+        var state = service.current(role);
+        assertEquals(0, state.vipLevel());
+        assertEquals(13, state.requiredTrainingVip());
+        assertEquals(List.of(10101, 10201, 10301, 10401, 10501),
+                state.goddesses().stream().map(GoddessService.Goddess::type).toList());
+        assertEquals(List.of(1, 6, 8, 10, 13),
+                state.goddesses().stream().map(GoddessService.Goddess::requiredVip).toList());
+        assertEquals(List.of(), unlocked(role));
+        assertEquals(List.of("VIP", "VIP", "VIP", "VIP"),
+                state.training().stream().map(GoddessService.Training::blocked).toList());
+
+        for (var entry : state.goddesses()) {
+            rejected("GODDESS_NOT_UNLOCKED", () -> service.battleEntry(role, entry.type()));
+        }
+        for (var training : state.training()) {
+            rejected("GODDESS_NOT_UNLOCKED", () -> service.train(role, id(), state.version(), 10101, training.operation()));
+        }
+        assertEquals(state, service.current(role));
+        assertEquals(2_000_000, gold(role));
+        assertEquals(200, quantity(role, 901501));
+        assertEquals(1, quantity(role, 901502));
+        assertEquals(10, quantity(role, 901503));
+        assertEquals(50_000, quantity(role, 901504));
+        assertEquals(before, roles.revision(role));
+        assertEquals(0L, jdbc.queryForObject("SELECT COUNT(*) FROM game_goddess_training WHERE role_id=?", Long.class, role));
+        assertEquals(0L, jdbc.queryForObject("SELECT COUNT(*) FROM game_goddess_training_receipt WHERE role_id=?", Long.class, role));
+    }
+
     /** 钱包不足原子回滚，培养按原表扣除并共享，重试不会重复扣费。 */
     @Test
     void trainsSharedProgressAndKeepsWalletAndRetryAtomic() {

@@ -961,7 +961,7 @@
     "_id": "",
     "_objFlags": 0,
     "_verticalAlign": 1,
-    "_enableWrapText": true,
+    "_enableWrapText": false,
     "_cacheMode": 0,
     "__prefab": {
       "__id__": 35

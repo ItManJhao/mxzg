@@ -19,10 +19,10 @@ import { DungeonHallCardView } from "./DungeonHallCardView";
 
 /** 与旧 SlzmContentLayer 相同的四个入口顺序、条件和原提示语言键。 */
 const entries = [
-    { gate: "main_mission", game: 1, description: 72231, title: "city.daily", art: "rcfb" },
-    { gate: "main_infinite", game: 2, description: 72119, title: "city.dream", art: "yhmj" },
-    { gate: "main_proving_lang", game: 3, description: 72120, title: "city.trial", art: "yzsl" },
-    { gate: "main_chsd", game: 4, description: 54307, title: "city.rainbow", art: "chsd" },
+    { gate: "main_mission", game: 1, description: 72231, titleKey: "city.daily" },
+    { gate: "main_infinite", game: 2, description: 72119, titleKey: "dungeon.hallDream" },
+    { gate: "main_proving_lang", game: 3, description: 72120, titleKey: "city.trial" },
+    { gate: "main_chsd", game: 4, description: 54307, titleKey: "city.rainbow" },
 ] as const;
 
 /** 策划表给大厅提供的产物展示，不代表本次真实结算数量。 */
@@ -98,15 +98,14 @@ export class DungeonHallView extends BaseView<DungeonHallArgs> {
             }
             return {
                 art: (open ? this._openArts : this._lockedArts)[index],
-                artPath: "dungeon/ui/slzm_" + entry.art + (open ? "-1" : "-2"),
-                title: GlobalI18n.instance.t(entry.title),
+                titleKey: entry.titleKey,
                 description: config.requireConfig(GlobalConfig.Language, entry.description).value ?? "",
                 lockText: open ? "" : lockTemplate.replace("%s", String(gate.level)),
                 reminderPath: open && entry.gate === "main_mission" ? GameRedDotKey.DAILY_DUNGEON : undefined,
                 rewards,
             };
         });
-        cards.push({ art: this._openArts[4], artPath: "dungeon/ui/slzm_jqqd", title: "", description: "", lockText: "", rewards: [] });
+        cards.push({ art: this._openArts[4], description: "", lockText: "", rewards: [] });
         this.shownLevel = level;
         this._list!.list.setData(cards);
     }

@@ -1,8 +1,12 @@
 /** 女神布阵本地化回归，检验复用横幅、四语面板状态和选择回调的生命周期。 */
 import { strict as assert } from "node:assert";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { Button, Label, Node } from "cc";
 import type { GoddessListEntry } from "../assets/scripts/features/goddess/data/GoddessViewData";
+import { GoddessModel } from "../assets/scripts/features/goddess/GoddessModel";
+import { GoddessView } from "../assets/scripts/features/goddess/ui/GoddessView";
+import { BattleSpineService } from "../assets/scripts/features/battle/ui/BattleSpineService";
+import { I18nText } from "../assets/scripts/kernel/framework/ui/I18nText";
 import { GoddessSelectCell } from "../assets/scripts/features/goddess/ui/GoddessSelectCell";
 import { GoddessPresentationUtils } from "../assets/scripts/features/goddess/utils/GoddessPresentationUtils";
 import { GlobalI18n } from "../assets/scripts/kernel/config/GlobalI18n";
@@ -32,8 +36,65 @@ function entry(type: number, unlocked: boolean): GoddessListEntry {
     return { type, unlocked, requiredVip: 3, skillId: 200010001, skin: 1 };
 }
 
+/** VIP0 看见全目录和各门槛，培养视图保持隐藏。 */
+async function checkVipZeroOverview(): Promise<void> {
+    const prefab = JSON.parse(readFileSync("client/assets/bundles/module/goddess/prefabs/GoddessView.prefab", "utf8"));
+    const view = prefab.find(node => node.overview && node.detail);
+    const detailLayer = prefab[view.detail.__id__];
+    const oldBackdrop = prefab.find(node => node._name === "GoddessHallMask");
+    assert.equal(prefab[oldBackdrop._parent.__id__], detailLayer, "培养背景与详情一同隐藏，避免盖住 VIP0 总览");
+    const previousMount = BattleSpineService.instance.mountNamedSpine;
+    const mounted: string[] = [];
+    BattleSpineService.instance.mountNamedSpine = (_host, id) => { mounted.push(id); };
+    const captions: I18nText[] = [];
+    const mountCaption = () => {
+        const node = new Node();
+        node.addComponent(Label);
+        const text = node.addComponent(I18nText);
+        Reflect.get(text, "onLoad").call(text);
+        Reflect.get(text, "onEnable").call(text);
+        captions.push(text);
+        return text;
+    };
+    const pageTitle = mountCaption();
+    const overviewNames = Array.from({ length: 5 }, mountCaption);
+    const overviewRequirements = Array.from({ length: 5 }, mountCaption);
+    const detail = new Node();
+    const overview = new Node();
+    const page = Object.assign(new GoddessView(), {
+        pageTitle, overviewNames, overviewRequirements, detail, overview, opened: true,
+        previewSlots: Array.from({ length: 5 }, () => new Node()),
+    });
+    const levels = [1, 6, 8, 10, 13];
+    try {
+        await installUiLocale("ja");
+        GoddessModel.instance.update({
+            version: 1, vipLevel: 0, requiredTrainingVip: 13, level: 0, experience: 0,
+            skillLevel: 0, breakLevel: 0, refineLevel: 0, maxHp: 0, attack: 0, training: [],
+            goddesses: levels.map((requiredVip, index) => ({ ...entry(10101 + 100 * index, false), requiredVip })),
+        });
+        Reflect.get(page, "render").call(page);
+        assert.equal(detail.active, false);
+        assert.equal(overview.active, true);
+        assert.equal(pageTitle.node.getComponent(Label)!.string, "絆");
+        assert.deepEqual(overviewRequirements.map(text => text.node.getComponent(Label)!.string),
+            levels.map(level => `女神VIP ${level}で解放`));
+        assert.equal(overviewNames[0].node.getComponent(Label)!.string, "メカ紀元・ニケ");
+        assert.deepEqual(mounted, ["10101", "10201", "10301", "10401", "10501"]);
+        await installUiLocale("zh-Hans");
+        Reflect.get(page, "render").call(page);
+        assert.equal(overviewNames[4].node.getComponent(Label)!.string, "核爆瓦力·尤米");
+        assert.equal(mounted.length, 5);
+    } finally {
+        GoddessModel.instance.reset();
+        BattleSpineService.instance.mountNamedSpine = previousMount;
+        captions.forEach(text => Reflect.get(text, "onDestroy").call(text));
+    }
+}
+
 /** 切换语言并复用同一格子，旧女神、选择回调和语图请求随之撤回。 */
 async function main(): Promise<void> {
+    await checkVipZeroOverview();
     const ids = [10101, 10201, 10301, 10401, 10501];
     for (const id of ids) {
         for (const path of [GoddessPresentationUtils.banner(id), GoddessPresentationUtils.nameplate(id)]) {

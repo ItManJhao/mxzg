@@ -1,7 +1,8 @@
 /** 排行总览的一张榜首卡片，由排行榜视图绑定数据并处理点击。 */
 import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { UIButton } from "../../../kernel/framework/ui/UIButton";
-import { I18nSprite } from "../../../kernel/framework/ui/I18nSprite";
+import { I18nText } from "../../../kernel/framework/ui/I18nText";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
 import { _decorator, Button, Component, Label, Node } from "cc";
 import { RedDotBinding } from "../../../kernel/framework/ui/RedDotBinding";
@@ -11,20 +12,20 @@ import { RankingDisplayUtils } from "./RankingDisplayUtils";
 const { ccclass, property } = _decorator;
 
 /** 图集帧与排行种类同序，跨服图片的第一名图章单独绑定。 */
-const BOARD_ART: Record<RankingBoardKind, string> = {
-    CHAPTER: "ranking/ui/rank-lang_spr-rank-chapter",
-    GUILD: "ranking/ui/rank-lang_spr-rank-clan",
-    POWER: "ranking/ui/rank-lang_spr-rank-player",
-    CROSS_GUILD: "ranking/ui/rank-lang_spr-rank-cross-clan",
-    CROSS_POWER: "ranking/ui/rank-lang_spr-rank-cross-fighting",
-};
+const BOARD_ART = {
+    CHAPTER: ["rank-lang_spr-rank-chapter", "ranking.boardChapter"],
+    GUILD: ["rank-lang_spr-rank-clan", "ranking.boardGuild"],
+    POWER: ["rank-lang_spr-rank-player", "ranking.boardPower"],
+    CROSS_GUILD: ["rank-lang_spr-rank-cross-clan", "ranking.boardGuild"],
+    CROSS_POWER: ["rank-lang_spr-rank-cross-fighting", "ranking.boardPower"],
+} as const;
 
 @ccclass("RankingBoardCell")
 export class RankingBoardCell extends Component {
     /** 点赞触发卡片事件，由上层视图转给当前会话的控制器。 */
     public static readonly LIKE = "ranking-board-like";
 
-    @property(I18nSprite) private localizedArtwork!: I18nSprite;
+    @property(I18nText) private caption!: I18nText;
     /** 跨服横幅首名标记，与本服背景原图自带标记对齐。 */
     @property(Node) private crossFirstBadge: Node | null = null;
     /** 首名头像，也用于绘制公会徽章。 */
@@ -65,8 +66,9 @@ export class RankingBoardCell extends Component {
         const chapter = board.kind === "CHAPTER";
         const caption = GlobalI18n.instance.t(chapter ? "ranking.stage" : "ranking.power");
         const score = leader ? caption + " " + (chapter ? leader.score : LocalizedNumberUtils.formatCompact(leader.score)) : "";
-        const art = BOARD_ART[board.kind];
-        this.localizedArtwork.configure(art + "-{locale}", art);
+        const [art, title] = BOARD_ART[board.kind];
+        GlobalRes.setSprite(this.node, "ranking/ui/" + art);
+        this.caption.setKey(title);
         this.crossFirstBadge!.active = cross && !!leader;
         this.displayName!.string = leader?.name ?? "";
         this.serverName!.node.active = cross && !!leader;

@@ -3,13 +3,13 @@
  * 拥有状态、属性和培养报价由女神模块同步，余额来自统一角色和背包快照。
  */
 import type { GoddessViewArgs } from "../data/GoddessViewData";
-import { _decorator, Button, Color, Label, Node, Sprite, UITransform } from "cc";
+import { _decorator, Button, Color, Label, Material, Node, Sprite, UITransform, sp } from "cc";
 import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
-import { I18nSprite } from "../../../kernel/framework/ui/I18nSprite";
+import { I18nText } from "../../../kernel/framework/ui/I18nText";
 import { UITabGroup } from "../../../kernel/framework/ui/UITabGroup";
 import { PriceButton } from "../../common/ui/PriceButton";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
@@ -59,8 +59,15 @@ export class GoddessView extends BaseView<GoddessViewArgs> {
     @property(Button) private nextButton: Button | null = null;
     /** 五位女神各三个突破外观挂点，按原版类型和档位排列。 */
     @property([Node]) private portraitSlots: Node[] = [];
-    /** 原版独立女神名牌。 */
-    @property(I18nSprite) private nameplate: I18nSprite | null = null;
+    @property(I18nText) private nameplate!: I18nText;
+    @property(I18nText) private pageTitle!: I18nText;
+    @property(Node) private detail!: Node;
+    @property(Node) private overview!: Node;
+    @property([I18nText]) private overviewNames: I18nText[] = [];
+    @property([I18nText]) private overviewRequirements: I18nText[] = [];
+    @property([Node]) private previewSlots: Node[] = [];
+    @property([Node]) private previewFallbacks: Node[] = [];
+    @property(Material) private previewGray!: Material;
     /** 展示对应女神当前技能的图标。 */
     @property(Sprite) private skillIcon: Sprite | null = null;
     /** 技能名称和已培养等级或一级预览说明。 */
@@ -92,7 +99,7 @@ export class GoddessView extends BaseView<GoddessViewArgs> {
     /** 当前页签编号，关闭后重新打开时回到等级页签。 */
     private tabIndex = 0;
     /** 已挂载的女神外观资源编号，切换女神和突破外观时复用各自骨骼。 */
-    private readonly mounted = new Set<number>();
+    private readonly mounted = new Set<Node>();
     /** 页面打开后才接收同步更新，关闭时置为 false。 */
     private opened = false;
 
@@ -147,6 +154,29 @@ export class GoddessView extends BaseView<GoddessViewArgs> {
     private render(): void {
         if (!this.opened) return;
         const state = GoddessModel.instance.snapshot;
+        const preview = state?.vipLevel === 0;
+        this.pageTitle.setKey(preview ? "goddess.overviewTitle" : "goddess.title");
+        this.detail.active = !preview;
+        this.overview.active = preview;
+        if (preview) {
+            state.goddesses.forEach((goddess, index) => {
+                this.overviewNames[index].setKey("vip.portrait." + goddess.type);
+                this.overviewRequirements[index].setKey("goddess.vipRequirement", goddess.requiredVip);
+                const host = this.previewSlots[index];
+                if (!this.mounted.has(host)) {
+                    this.mounted.add(host);
+                    BattleSpineService.instance.mountNamedSpine(host, String(goddess.type), "stand", {
+                        onReady: () => {
+                            const portrait = host.getComponent(sp.Skeleton)!;
+                            portrait.premultipliedAlpha = true;
+                            portrait.customMaterial = this.previewGray;
+                            this.previewFallbacks[index].active = false;
+                        },
+                    });
+                }
+            });
+            return;
+        }
         const entry = state?.goddesses[this.portraitIndex];
         if (state && entry) {
             this.renderPortrait(state, entry);
@@ -165,13 +195,13 @@ export class GoddessView extends BaseView<GoddessViewArgs> {
         const portraitSlot = this.portraitIndex * GoddessPresentationUtils.appearanceCount + entry.skin - 1;
         const skinType = GoddessPresentationUtils.skinType(entry.type, entry.skin);
         this.portraitSlots.forEach((slot, index) => { slot.active = index === portraitSlot; });
-        if (!this.mounted.has(skinType)) {
-            this.mounted.add(skinType);
-            BattleSpineService.instance.mountNamedSpine(this.portraitSlots[portraitSlot], String(skinType), "stand");
+        const host = this.portraitSlots[portraitSlot];
+        if (!this.mounted.has(host)) {
+            this.mounted.add(host);
+            BattleSpineService.instance.mountNamedSpine(host, String(skinType), "stand");
         }
         const current = () => this.opened && GoddessModel.instance.snapshot?.goddesses[this.portraitIndex]?.type === entry.type;
-        const nameplate = GoddessPresentationUtils.nameplate(entry.type);
-        this.nameplate!.configure(nameplate + "-{locale}", nameplate);
+        this.nameplate.setKey("vip.portrait." + entry.type);
         GlobalRes.setSprite(this.skillIcon!.node, GoddessPresentationUtils.skillIcon(entry.skillId), current);
         const skill = GoddessPresentationUtils.skill(entry.skillId, entry.unlocked ? state.skillLevel : 1);
         const i18n = GlobalI18n.instance;

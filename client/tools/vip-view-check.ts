@@ -6,7 +6,7 @@ import { mock } from "node:test";
 import { Button, Label, Mask, Node, Prefab, RichText, Sprite, UITransform } from "cc";
 import { ApplicationRedDots } from "../assets/scripts/game/app/ApplicationRedDots";
 import { GlobalI18n } from "../assets/scripts/kernel/config/GlobalI18n";
-import { I18nSprite } from "../assets/scripts/kernel/framework/ui/I18nSprite";
+import { I18nText } from "../assets/scripts/kernel/framework/ui/I18nText";
 import { UIButton } from "../assets/scripts/kernel/framework/ui/UIButton";
 import { UIStateSwitch } from "../assets/scripts/kernel/framework/ui/UIStateSwitch";
 import { UIRegistry } from "../assets/scripts/kernel/framework/ui/UIRegistry";
@@ -80,8 +80,12 @@ function taskFixture() {
     };
     bindings.panel.width = 640;
     bindings.panel.height = 1100;
-    const portraitArtwork = bindings.portraitArtwork.addComponent(I18nSprite);
-    const skillArtwork = bindings.skillArtwork.addComponent(I18nSprite);
+    bindings.portraitArtwork.addComponent(Label);
+    bindings.skillArtwork.addComponent(Label);
+    const portraitArtwork = bindings.portraitArtwork.addComponent(I18nText);
+    const skillArtwork = bindings.skillArtwork.addComponent(I18nText);
+    Reflect.get(portraitArtwork, "onLoad").call(portraitArtwork);
+    Reflect.get(skillArtwork, "onLoad").call(skillArtwork);
     Object.assign(page, bindings, {
         portraitArtwork, skillArtwork,
         portraitSelection: stateFixture(Object.fromEntries(bindings.portraitSlots.map((slot, index) =>
@@ -143,11 +147,10 @@ async function checkTasks(): Promise<void> {
     const jumps: string[] = [];
     const claims: number[] = [];
     const shown: Array<{ owner: object; view: object }> = [];
-    const hints: string[] = [];
+
     const portraits: string[] = [];
     const artwork = new Map<Node, unknown>();
     const originalOpen = GlobalUI.instance.openChild;
-    const originalToast = GlobalUI.instance.toast;
     const originalSpine = BattleSpineService.instance.mountNamedSpine;
     const originalClaim = VipController.instance.claim;
     let busy = false;
@@ -164,7 +167,6 @@ async function checkTasks(): Promise<void> {
         portraits.push(name);
     };
     VipController.instance.claim = id => { claims.push(id); };
-    GlobalUI.instance.toast = message => { hints.push(message); };
     GlobalRes.setSprite = (node, source) => {
         if (node) {
             artwork.set(node, source);
@@ -188,17 +190,17 @@ async function checkTasks(): Promise<void> {
         assert.equal(bindings.progressFill.fillRange, 0.25);
         assert.equal(bindings.progressLabel.string, "1/4");
         assert.equal(bindings.portraitUnlock.string, "VIP 1 解锁");
-        assert.deepEqual(artwork.get(bindings.portraitArtwork), ["vip/ui/fetters-lang_fetter-10101-zh-Hans", "vip/ui/fetters-lang_fetter-10101-en", "vip/ui/fetters-lang_fetter-10101"]);
+        assert.equal(bindings.portraitArtwork.getComponent(Label)!.string, GlobalI18n.instance.t("vip.portrait.10101"));
         assert.equal(artwork.get(bindings.skillIcon), "vip/ui/fetters_skill_200010001");
-        assert.deepEqual(artwork.get(bindings.skillArtwork), ["vip/ui/fetters-lang_spr-skill-10101-zh-Hans", "vip/ui/fetters-lang_spr-skill-10101-en", "vip/ui/fetters-lang_spr-skill-10101"]);
+        assert.equal(bindings.skillArtwork.getComponent(Label)!.string, GlobalI18n.instance.t("vip.skillArtwork.10101"));
         assert.equal(bindings.privilegeHint.string, "预览：解锁2倍战斗速度");
         assert.equal(bindings.privilegeBadge.active, true);
         assert.deepEqual(portraits, ["10101"]);
         bindings.nextPortrait.node.emit(Button.EventType.CLICK);
         assert.equal(bindings.portraitUnlock.string, "VIP 6 解锁");
-        assert.deepEqual(artwork.get(bindings.portraitArtwork), ["vip/ui/fetters-lang_fetter-10201-zh-Hans", "vip/ui/fetters-lang_fetter-10201-en", "vip/ui/fetters-lang_fetter-10201"]);
+        assert.equal(bindings.portraitArtwork.getComponent(Label)!.string, GlobalI18n.instance.t("vip.portrait.10201"));
         assert.equal(artwork.get(bindings.skillIcon), "vip/ui/fetters_skill_200020001");
-        assert.deepEqual(artwork.get(bindings.skillArtwork), ["vip/ui/fetters-lang_spr-skill-10201-zh-Hans", "vip/ui/fetters-lang_spr-skill-10201-en", "vip/ui/fetters-lang_spr-skill-10201"]);
+        assert.equal(bindings.skillArtwork.getComponent(Label)!.string, GlobalI18n.instance.t("vip.skillArtwork.10201"));
         assert.deepEqual(portraits, ["10101", "10201"]);
 
         const cards = list.data();
@@ -246,7 +248,7 @@ async function checkTasks(): Promise<void> {
         bindings.benefitsButton.node.emit(Button.EventType.CLICK);
         assert.deepEqual(shown, [{ owner: page, view: VipBenefitsView }]);
         bindings.fetterPowerButton.node.emit(Button.EventType.CLICK);
-        assert.deepEqual(hints, ["羁绊之力暂未开放"], "羁绊养成不冒用特权弹窗");
+        assert.deepEqual(jumps, ["battle", "main_fetter"], "VIP0 可打开女神只读总览");
         assert.equal(shown.length, 1);
 
         const role = { id: "vip-tier", nickname: "契约任务测试", level: 24, gold: 0, diamonds: 0 };
@@ -270,7 +272,7 @@ async function checkTasks(): Promise<void> {
             list.content.emit(SuperContent.RENDER_ITEM, cellNode, card);
             taskBindings.actionButton.node.emit(Button.EventType.CLICK);
         }
-        assert.deepEqual(jumps, ["battle", "gold-dungeon", "main_summon"]);
+        assert.deepEqual(jumps, ["battle", "main_fetter", "gold-dungeon", "main_summon"]);
         assert(!GlobalRedDot.instance.isVisible(GameRedDotKey.VIP), "全部尚未达标时底栏 VIP 不亮");
 
         const complete = unfinished.map(task => ({ ...task, progress: task.target }));
@@ -372,7 +374,6 @@ async function checkTasks(): Promise<void> {
         page.runDispose();
         VipModel.instance.reset();
         GlobalUI.instance.openChild = originalOpen;
-        GlobalUI.instance.toast = originalToast;
         BattleSpineService.instance.mountNamedSpine = originalSpine;
         VipController.instance.claim = originalClaim;
         busyGetter.mock.restore();
@@ -650,16 +651,15 @@ function checkBenefits(): void {
     }
 }
 
-/** 四个真实语种包都会依次查找当前女神的语种图和同一张原图。 */
+/** 各语言包的五位女神名称、技能与解锁状态独立于艺术图。 */
 async function checkArtworkLocales(): Promise<void> {
     const { page, bindings, portraitArtwork, skillArtwork } = taskFixture();
     const setSprite = GlobalRes.setSprite;
     const mount = BattleSpineService.instance.mountNamedSpine;
-    let nameplate: unknown;
-    GlobalRes.setSprite = (node, source) => { if (node === bindings.portraitArtwork) { nameplate = source; } };
+    GlobalRes.setSprite = () => {};
     BattleSpineService.instance.mountNamedSpine = () => {};
-    Object.defineProperty(portraitArtwork, "enabledInHierarchy", { value: true });
     Reflect.get(portraitArtwork, "onEnable").call(portraitArtwork);
+    Reflect.get(skillArtwork, "onEnable").call(skillArtwork);
     try {
         VipModel.instance.update({ level: 0, tasks: [] });
         for (const [locale, unlockCaption] of [["zh-Hans", "VIP 1 解锁"], ["zh-Hant", "VIP 1 解鎖"],
@@ -668,9 +668,19 @@ async function checkArtworkLocales(): Promise<void> {
             page.runOpen();
             assert.equal(bindings.portraitUnlock.string, unlockCaption);
             for (const id of [10101, 10201, 10301, 10401, 10501]) {
-                const fallback = "vip/ui/fetters-lang_fetter-" + id;
-                assert.deepEqual(nameplate, [...GlobalI18n.instance.spritePaths(fallback + "-{locale}"), fallback]);
-                assert(readFileSync("client/assets/bundles/module/" + fallback + ".png").length > 0);
+                const title = "vip.portrait." + id;
+                const skill = "vip.skillArtwork." + id;
+                const localize = GlobalI18n.instance;
+                const name = bindings.portraitArtwork.getComponent(Label)!.string;
+                const effect = bindings.skillArtwork.getComponent(Label)!.string;
+                assert.equal(name, localize.t(title));
+                assert.equal(effect, localize.t(skill));
+                assert.notEqual(name, title);
+                assert.notEqual(effect, skill);
+                if (locale === "ja" && id === 10101) {
+                    assert.equal(name, "メカ紀元・ニケ");
+                    assert.equal(effect, "絶対領域 致命出血");
+                }
                 if (id < 10501) {
                     bindings.nextPortrait.node.emit(Button.EventType.CLICK);
                 }

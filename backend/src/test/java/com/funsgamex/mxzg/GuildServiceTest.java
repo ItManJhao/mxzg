@@ -77,8 +77,12 @@ class GuildServiceTest {
         assertEquals(created, guilds.change(owner, create));
         reject("GUILD_REQUEST_CONFLICT", () -> guilds.change(owner,
             new Command(create.requestId(), Action.CREATE, null, null, "另一个公会", null)));
-        assertEquals(1, chat.history(owner, 0, 0).messages().stream()
-                .filter(row -> row.noticeId() == 1 && row.text().contains(name)).count());
+        var notices = chat.history(owner, 0, 0).messages().stream()
+                .filter(row -> row.noticeId() == 1 && row.text().contains(name)).toList();
+        assertEquals(1, notices.size());
+        String creator = roles.findById(owner).orElseThrow().nickname();
+        assertEquals(List.of(creator, name), notices.getFirst().noticeArgs());
+        assertEquals("%s创建了%s公会，实力宏厚，赶紧前往加入吧！".formatted(creator, name), notices.getFirst().text());
 
         String duplicate = player("local-1", 18, 100);
         reject("GUILD_NAME_TAKEN", () -> guilds.change(duplicate, create));
@@ -138,8 +142,13 @@ class GuildServiceTest {
         assertEquals(750, guild.nextLevelExperience());
         guilds.change(member, firstApplyWithNewId(guild));
         guilds.change(owner, command(Action.APPROVE, guild.id(), member, null));
-        assertEquals(List.of(2), chat.history(member, ChatChannel.GUILD, null, 0, 0).messages().stream()
-                .map(ChatService.Message::noticeId).toList());
+        var notices = chat.history(member, ChatChannel.GUILD, null, 0, 0).messages();
+        assertEquals(1, notices.size());
+        var notice = notices.getFirst();
+        String applicant = roles.findById(member).orElseThrow().nickname();
+        assertEquals(2, notice.noticeId());
+        assertEquals(List.of(applicant), notice.noticeArgs());
+        assertEquals("%s加入了公会大家庭，公会实力得到大幅度提升！欢迎欢迎！".formatted(applicant), notice.text());
         assertTrue(chat.history(visitor, ChatChannel.GUILD, null, 0, 0).messages().isEmpty());
         var edit = new Command(UUID.randomUUID().toString(), Action.UPDATE_NOTICE, guild.id(), null, null, "周末集合");
         reject("GUILD_FORBIDDEN", () -> guilds.change(member, edit));
