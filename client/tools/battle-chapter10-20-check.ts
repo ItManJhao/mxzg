@@ -15,8 +15,8 @@ import { mxzg } from "../assets/scripts/game/protocol/GameProtocol.generated";
 const { resolveBundleFile } = require(process.cwd() + "/tools/bundle-paths.cjs");
 /** 原配置表只用于测试比较，不建立运行时加载清单。 */
 const buffs: any[] = JSON.parse(readFileSync(resolveBundleFile("config/buff.json"), "utf8")).rows;
-/** 前批完整源映射用于限定11关的既有模板/技能，不在本专项重新扫描850关。 */
-const report = JSON.parse(readFileSync("docs/validation/main-chapter-dependencies-20261117-stage9.json", "utf8"));
+/** 前批源映射保留本专项读取的11关、敌方模板、技能键和Buff字段。 */
+const report = JSON.parse(readFileSync("docs/validation/chapter-stage10-20-dependencies-20261117.json", "utf8"));
 /** 真正旧覆盖源码，只解析表数据，不执行Lua或字符串代码。 */
 const oldActions = readFileSync("G:/work/FsGame/Demo/mj/program/client/cocos_mxzg/client/idle/src/battle/actions.lua", "utf8");
 

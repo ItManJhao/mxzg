@@ -1,9 +1,14 @@
 # 自动化检查基线目录
 
-本目录仅保留供 `client/tools/` 与 `tools/` 自动化检查脚本直接读取的 37 份历史资源/动作基线 JSON 文件（用于 `current-resource-scope`、`common-atlas`、`ui-static`、`battle-*-actions` 等回归检查）。
+本目录保留 37 份自动化测试读取的资源与动作基线，包含 JSON 与压缩 JSON。用例位置分别在 `client/tools/` 和 `tools/`。这些输入用于自动化回归，历史过程及人审验收资料通过 Git 历史追溯。
+
+| 正式基线 | 用途 |
+| --- | --- |
+| [特效已审增量](effects-approved-delta-20261117.json.gz) | 原始 JSON 经固定时间戳 gzip 压缩。资源范围检查先解压再以原有断言验证 5,718 项增量及 12,841 项虚拟还原。 |
+| [主线第 10～20 关依赖](chapter-stage10-20-dependencies-20261117.json) | 保留该用例读取的关卡与关联技能字段。关卡检查继续验证 11 关、12 模板、24 技能、旧覆盖与资源路径。 |
 
 ## 维护铁律
 
-- **禁止新增临时文件**：严禁再向本目录或 `docs/images/` 提交截图、控制台日志、一次性验收 JSON 或日期流水账。
-- **历史追溯方式**：早期分批验收截图、日志与阶段历史快照已于 2026-12-01 清理出工作树，如需查考可通过 Git 历史检出。
-- **验收记录口径**：现行可玩范围与已知缺口统一维护在[当前项目进度](../development-progress.md)与[战斗待复验问题](../battle-known-issues.md)。
+- `docs/validation/` 与 `docs/images/` 不收一次性 JSON、截图、控制台日志或日期流水。客户端临时报告位于 `client/temp/project-checks/`。主线依赖诊断使用 `--write --snapshot=<标签>` 把快照写入 `client/temp/validation/`。
+- 变更测试基线前确认实际消费者和覆核口径。压缩输入对照解压后 SHA-256，字段或关卡裁剪逐项核对断言输入及覆盖。
+- 当前可用范围与已知缺口集中在[项目进度](../development-progress.md)和[战斗待复验问题](../battle-known-issues.md)。

@@ -2,9 +2,9 @@
 
 当前资源目录以[Bundle维护说明](staged-resource-loading.md)为准：顶层ui/resources/prefabs已整合，共用格子归common；当前1.8.0构建钩子不删除具有Bundle路径的原图。
 
-更新于 2026-11-19。BagController 处理登录、重连和资产更新协议，接收后提交 BagModel 并发送 BagEvent。普通道具与碎片共用 BagInfoView，精英英雄碎片的「使用」交给 BagController.composeHeroPieces。普通装备与精灵实例分别使用 EquipmentInfoView 和 SpiritInfoView 显示只读详情。
+BagController 处理登录、重连和资产更新协议，接收后提交 BagModel 并发送 BagEvent。普通道具与碎片共用 BagInfoView，精英英雄碎片的「使用」交给 BagController.composeHeroPieces。普通装备与精灵实例分别使用 EquipmentInfoView 和 SpiritInfoView 显示只读详情。
 
-图片放置、自动图集及构建日志操作见[背包自动图集](bag-auto-atlas.md)，具体归属见[资源清单](bag-resource-inventory.md)。
+图片放置、自动图集及构建日志操作见[背包自动图集](#背包自动图集维护入口)，详情资源见[物品装备与精灵资源归属](#物品装备与精灵资源归属)。
 
 ## 页面和资源：人工修改入口
 
@@ -50,7 +50,7 @@ ScoreCount.mapping不是其主键idx，套装需要type/num组合；当前按唯
 
 ## 固定目录与文件职责
 
-- features/bag/BagController.ts 发送精英碎片合成，登记并接收真实回包和统一库存协议。onInventoryState 提交 BagModel，再通知 BagEvent。
+- features/bag/BagController.ts 发送精英碎片合成，处理礼盒使用，登记并接收真实回包和统一库存协议。onInventoryState 提交 BagModel，再通知 BagEvent。
 - features/bag/BagModel.ts：唯一库存状态、全量校验与界面 revision，不联网。
 - features/bag/utils/BagEvent.ts、data/：界面事件、状态、变更集和物品类型。
 - features/bag/ui/：BagView、BagItemView、BagInfoView、SpiritInfoView、BagTabView 和页面登记；BagMount 已退役。
@@ -68,7 +68,7 @@ BagApi、BagUpdateCoordinator、bindBagSession已删除；不保留背包查询�
 
 - 服务端 Snapshot.revision 是持久资产版本；BagState.revision 是本地提交序号；BagItemView.revision 是异步贴图代次，三者不得混用。
 - BagAdd 表示“新增库存种类”，不能代替旧 5002 的获得弹窗/文字提示；首次同步不播放奖励。
-- 当前 itemId 是配置 ID；instanceId 与期限数据基础已补齐，逐件展示、倒计时和全部物品操作仍待还原。
+- itemId 是配置 ID。普通堆叠有稳定记录 ID，期限物品与精灵各自使用独立的字符串实例 ID。期限物品逐件展示并由公共时钟驱动倒计时。
 - 已删除无人调用的 BagModel.beginSync/fail/applyDelta 和 BagItemDelta，以及无人使用的 query 原因、loading/error 状态与错误字段、BagView 未使用的 Controller 导入。断线提示继续归应用层。库存唯一更新入口为 replaceAll。事件 reason 的 reward/consume 仍被暂停模块签名引用，暂不跨模块删除。
 - 普通道具确定后关闭，精灵通过按钮或空白关闭。精英英雄碎片「使用」完成数量选择后可提交合成。其余来源、重生、分解和穿戴按玩法进度恢复。
 
@@ -96,7 +96,7 @@ AccountApi → GlobalSocket.login/connect → 服务端会话验证与一致读 
 
 断线时页面保留已接纳的 Model 数据；重连鉴权首包刷新当前资产。同一账号的普通操作只发送一次。换号、切服或退出使旧连接失效，并由应用清理旧 Model。被顶号后停止自动重连。
 
-页面打开只订阅 BagEvent、读取 Model；切分类不联网。页面关闭解除自身事件与资源，不销毁模块；应用销毁才解除协议登记。静态布局保持在 Prefab，列表只向 SuperScroll 绑定数据。
+页面打开订阅 BagEvent 并读取 Model；切分类不联网。页面关闭解除自身事件与资源，不销毁模块；应用销毁才解除协议登记。静态布局保持在 Prefab，列表只向 SuperScroll 绑定数据。
 
 ### 4. 后续模块恢复前提
 
@@ -126,11 +126,11 @@ Creator 控制台筛选 WS接收。日志显示协议含义、物品种类和 It
 
 SuperContent默认启用虚拟化、bufferLines=1，按完整库存投影计算content逻辑尺寸，只给视口和缓冲行分配有限Cell；ScrollView仍管理滚动、惯性与回弹。BagView监听RENDER_ITEM/SELECT_ITEM，onRender调用BagItemView.show只绘制，onSelect处理选中与独立详情，Cell不再保存页面回调。分类回起点、同分类保位及至少20槽/按四补齐仍是背包规则，虚拟池不修改库存。
 
-BagInfoView和SpiritInfoView均作为独立BaseView打开，Prefab只在实际面板内容保留BlockInputEvents；共享模态在各自@UIRegistry.view配置，GlobalUI只用一份节点。SpiritInfoView配置蒙版和空白关闭，不在Prefab另加全屏蒙版。BagView及专用详情布局归Widget与ViewportScale，外根fitVisibleRoot只桥接视口；列表view/content局部缩放须1，原Cell锚点与正缩放保留。refresh(index)只立即刷新可见条目，离屏条目进入视口时再画。前批51项、类型与四分类/独立详情/重开库存记录见限定复验，不能代替本轮专用精灵详情画面复验；当时20逻辑格少于可见容量，实际20节点，长列表上限另有千/万条夹具及850关配置覆盖，不冒充大库存实测。
+BagInfoView和SpiritInfoView均作为独立BaseView打开，Prefab只在实际面板内容保留BlockInputEvents；共享模态在各自@UIRegistry.view配置，GlobalUI只用一份节点。SpiritInfoView配置蒙版和空白关闭，不在Prefab另加全屏蒙版。BagView及专用详情布局归Widget与ViewportScale，外根fitVisibleRoot只桥接视口；列表view/content局部缩放须1，原Cell锚点与正缩放保留。refresh(index)只立即刷新可见条目，离屏条目进入视口时再画。
 
 ## 旧协议还原清单
 
-依据旧工作目录 G:/work/FsGame/Demo/mj/program；以下为源码核查结果，尚未完成正式服画面验收。
+旧工作目录 G:/work/FsGame/Demo/mj/program 提供早期源码基线。下表的恢复判断保留核对时的范围，现行入口及展示以本页前文为准。
 
 | 原依据 | 当前差异与推进要求 |
 |---|---|
@@ -143,7 +143,7 @@ BagInfoView和SpiritInfoView均作为独立BaseView打开，Prefab只在实际�
 | BackPack.proto 5011/5012/5013/5014 | 道具分解、充值卡、宠物碎片、装备合成日志；目前均未恢复。依赖英雄/宠物的操作在相关模块暂停期间不得开放 |
 | mxzg-protofiles/protofiles/game/Role.proto，GResRoleInfo 2001 | 当前仅基础身份、等级、金币与宝石；经验/英雄经验、精力、头像/形象/边框、VIP、创号及服务器时间、军团/引导、虹石/神权等仍有缺口。逐字段核对持久来源，不以固定默认值伪装已还原 |
 
-身份字段映射与期限物品存储基础现已补齐；下一步接入期限配置、逐件格子与倒计时，再选择无英雄依赖的背包操作核对完整事务规则。此清单只记录已见源码和缺口，不表示全部旧背包功能已审完。
+现行期限配置、逐件格子和倒计时见[期限展示边界](#期限展示边界)。
 
 ## 清理边界与类型检查
 
@@ -159,11 +159,11 @@ Object.entries 属于 ES2017 API；lib 只声明可用 API，不注入 polyfill�
 
 V7 给普通库存添加稳定记录 ID，不改变原数量；迁移旧记录使用 stack:角色ID:配置ID，新建记录使用 UUID。game_timed_inventory 则每件一条，保存 instance_id、role_id、item_id、effect_type、active_at_seconds、expires_at_seconds，同配置也不合并。
 
-旧 TimeLimitItemProcessor 使用 TimeLimitItem 配置的 valid_time（天），不是 Item.use_value，也不是获得后完整 N×24 小时。公式为服务器激活当天零点 + valid_time×86400 − 1，所有协议时间为 Unix 秒；DateTimeUtil.theDayBreak 使用旧 JVM 默认时区，源码本身不足以证明正式服的实际时区。用户已确认新版所有区服统一 Asia/Shanghai 日切；服务端固定使用该时区，不依赖 JVM 默认值。真实业务发放尚未开放。
+旧 TimeLimitItemProcessor 使用 TimeLimitItem 配置的 valid_time（天），不是 Item.use_value，也不是获得后完整 N×24 小时。公式为服务器激活当天零点 + valid_time×86400 − 1，所有协议时间为 Unix 秒；DateTimeUtil.theDayBreak 使用旧 JVM 默认时区，源码本身不足以证明正式服的实际时区。用户已确认新版所有区服统一 Asia/Shanghai 日切；服务端固定使用该时区，不依赖 JVM 默认值。真实期限奖励由服务端按已接入配置逐件发放。
 
-旧 LimitItemInfoService.selectList 在发送 5010 前删除 endTime<=当前秒的记录；客户端也只显示 end_time>服务器时间的条目。新版统一初始化/恢复及资产快照在角色锁事务内回收已过期记录，同事务更新持久版本，提交后同步；没有新增 5010 查询或业务 HTTP。尚未加入在线定时扫描，且期限权益的到期撤销事件、配置加载/业务发放、倒计时和逐件格子仍未接入，不能视为完整期限玩法。
+旧 LimitItemInfoService.selectList 在发送 5010 前删除 endTime<=当前秒的记录；客户端也只显示 end_time>服务器时间的条目。新版统一初始化/恢复及资产快照在角色锁事务内回收已过期记录，同事务更新持久版本，提交后同步；没有新增 5010 查询或业务 HTTP。未接入在线定时扫描及期限权益的到期撤销事件。
 
-Snapshot 新增 timedInventory{items,serverTimeSeconds}；BagModel 将 timedItems 与普通 items 分开保存，整包预校验后一起提交。当前期限数据只进入 Model，不混入普通按配置聚合的 UI。普通完整快照的 instanceId、期限载荷为增量可选字段，旧数据缺字段仍可读；实际新后端始终下发记录 ID。
+Snapshot 新增 timedInventory{items,serverTimeSeconds}；BagModel 将 timedItems 与普通 items 分开保存，整包预校验后一起提交。期限列表独立于普通库存的配置 ID 聚合。普通完整快照的 instanceId、期限载荷为增量可选字段，旧数据缺字段仍可读；实际新后端始终下发记录 ID。
 
 ### 期限展示边界
 
@@ -180,23 +180,58 @@ Snapshot 新增 timedInventory{items,serverTimeSeconds}；BagModel 将 timedItem
 
 通信层隔离迟到回包。应用核对身份、版本和整包数据后调用 onNotify。业务 Controller 保留本次请求关联和必要的连点保护。布阵校验服务器阵容版本，主线结算沿用原战斗编号。页面关闭释放监听和资源。
 
+## 四种库存事件
+
+事件名集中在 [BagEvent.ts](../client/assets/scripts/features/bag/utils/BagEvent.ts)，参数和差异定义见 [BagEventData.ts](../client/assets/scripts/features/bag/data/BagEventData.ts)、[BagChangeSet.ts](../client/assets/scripts/features/bag/data/BagChangeSet.ts)。
+
+| 事件 | 参数 | 派发条件 |
+| --- | --- | --- |
+| `BagEvent.BagUpdate` / `bag.update` | `revision, reason, initialSync, added, quantityChanged, removed` | 每个已接纳版本提交后派发一次汇总，包括仅期限或精灵实例变化、首次同步和会话重置 |
+| `BagEvent.BagAdd` / `bag.add` | `revision, reason, added` | 普通堆叠从无到有，保留新增条目完整数据 |
+| `BagEvent.BagRemove` / `bag.remove` | `revision, reason, removed` | 普通堆叠从有到无，保留移除前完整数据。归零由快照省略条目来表达，只产生移除 |
+| `BagEvent.BagQuantityChanged` / `bag.quantity-changed` | `revision, reason, quantityChanged`，每项为 `itemId, oldQuantity, newQuantity, delta` | 普通堆叠前后均存在且数量发生增减 |
+
+同类差异在一批内汇总，空类跳过，顺序固定为 Add → Remove → QuantityChanged → Update。首个有效快照的 reason 为 `initial-sync`、initialSync 为 true，三个差异数组为空。会话重置先由应用清空旧 Model，再给出 reason 为 `session-reset` 的空差异汇总，initialSync 为 false。已同步后的状态推送使用 `unknown`，合法空快照可以移除原有普通条目。协议非法零数量、身份失配和不接纳的持久版本在提交前拒绝。重连鉴权重新交付首包并恢复当前权威状态。
+
+独立 `BagEvent.BagSyncStateChanged` / `bag.sync-state-changed` 只携带 `revision, status, synced`，在同步状态变化或会话重置时先于差异派发。事件和差异是只读投影，revision 是 Model 本地提交序号。角色隔离由应用层负责。监听者从 Model 读取绝对库存，资产以已校验快照为准，获得演出来源为真实业务回执或奖励通知。
+
+[BagView.onOpen](../client/assets/scripts/features/bag/ui/BagView.ts) 按 View 目标订阅 BagUpdate 并在初始化时读取 Model。BagSyncStateChanged 只刷新同步提示等相关表现，细分事件供确实需要普通库存局部差异的调用方使用。BaseView 在关闭时统一移除页面目标监听，模块和其他页面订阅继续生效。使用 `session-state-check` 和 `backpack-view-check` 检查整包提交、首次空库存、同批通知、重复与乱序、重连换号及页面重开。
+
+## 物品装备与精灵资源归属
+
+| 真实种类 | 详情和绑定 |
+| --- | --- |
+| 普通道具 `mode=2`、精英碎片 `mode=8`、英雄材料 `mode=9`、期限 `mode=17` | `bag/prefabs/BagInfoView`。按 `mode/source/use_type/decomposition` 和打开上下文决定内容与操作，`place` 只决定页签。正文使用 Prefab 内 RichText 和独立长文 ScrollView，`ItemDetailUtils.richText` 保留旧 `br`、字面换行与合法字体颜色。库存碎片显示真实持有数/需求数，奖励格显示本次数量，产物候选数量0时隐藏。拼图角标在 `bag/ui/backpack_shop-sp`，进度底/填充在 `hero/ui/hero-icon_spr-bg-1` 与 `hero/ui/hero-icon_spr-bg-2`。具体英雄碎片按 `itemId-10000000` 命中 HeroType，`mode=9` 不套用碎片完成度或用 `use_value` 作合成数量。 |
+| 普通装备 `mode=1` | `bag/prefabs/EquipmentInfoView` 保存品质、星级、评分、部位、属性和套装槽，1～5星为金星，6星为一颗红星。背包以稳定键读 Model；物品删除、类型变化或换号后关闭。装备按钮提示从英雄槽位操作。基础属性使用 `attrshow.icon`，评分逐条取 `ceil(value × (scorecount.ratio / 10000))` 后求和。套装按 `type/num` 使用2、3、4件档位，背包未穿戴上下文显示0/4，缺配置明确反馈。 |
+| 真实精灵实例 `mode=6` | `bag/prefabs/SpiritInfoView` 以 `spirit:instanceId` 读取，格子清空数量。蓝色标题 `bag/ui/backpack-info_spr-banner-backpack-2`、技能圆框 `hero/ui/skill-icon_spr-skill-runes-bg-1` 和按钮背景由 Prefab 直接绑定。属性图 `bag/ui/backpack-info_spr-attr-101/220/223/224`、技能图 `hero/ui/skill-icon_原图编号` 按真实特性及技能等级解析，月兔图 `icons/item/backpack_2000002` 沿用物品规则。现有98项技能原图复用 hero 包地址及 UUID。显示层不重抽或借用其他实例与等级。 |
+| 灵器 `mode=18` | 旧版使用 `ArtifactTipsCtr`，例如908101。当前背包走通用详情，专用展示尚待接入。具体属性待原灵器配置及领域恢复。 |
+
+奖励和产物说明的只读详情复用 BagInfoView，保留各自副标题和确认按钮。静态结构、星角和图像绑定写入 Prefab，共享蒙版由 GlobalUI 管理。物品内容图动态读 `icons/item` 或 `hero/ui`，品质框、占位、动态页签归 `common/ui`，店员由 BagView.shopkeeperSkeleton 引用 `spine/shangcheng`。字体沿用 Prefab 已绑定的 font 或本地 bootstrap。已有原图证据包括 [碎片](validation/item-shard-assets-20261114.json)、[普通装备](validation/equipment-detail-assets-20261114.json)、[精灵](validation/spirit-detail-assets-20261114.json)。
 
 ## 背包自动图集维护入口
 
-背包详情分隔线放在client/assets/bundles/module/bag/atlas；共用格子选中图在common/item-atlas，共用静态图在common/atlas。原图直接绑定Prefab，由同目录pac在构建时自动合图。页面注册不登记逐图清单；物品图标位于icons/item，动态共用图位于common/ui。完整步骤见[背包自动图集](bag-auto-atlas.md)。
+| 内容 | 物理路径（相对 `client/assets`） |
+| --- | --- |
+| 背包、页签和详情 Prefab | `bundles/module/bag/prefabs` |
+| 共用物品格子、选中图 | `bundles/module/common/prefabs`、`bundles/module/common/item-atlas/CommonAtlas.pac` |
+| 共用静态小图 | `bundles/module/common/atlas/CommonAtlas.pac` 同目录 |
+| 背包详情分隔线 | `bundles/module/bag/atlas/BagAtlas.pac` 同目录 |
+| 背包背景 | `bundles/module/bag/background` |
 
-精灵详情复用原有bag/ui标题与属性图、hero/ui技能图和圆框、icons/item精灵图标，不另建重复图标映射。本轮按旧PVR/plist恢复本页所用RGBA像素，保留已有UUID及SpriteFrame子UUID；Creator可据正确透明边缘更新裁切和UV，不能把错误透明度下的旧裁边写回。来源及逐像素记录见[精灵详情资源证据](validation/spirit-detail-assets-20261114.json)，该记录不等于最终浏览器或发布包验收。
+1. 将专用小图放入 bag 的 atlas 对应目录，跨模块资源放入 common，背景图保持独立。原图、SpriteFrame、meta UUID 和九宫格设置随资源保留。
+2. 把 SpriteFrame 直接绑定到 Prefab 的 Sprite 或脚本属性。动态图通过 GlobalRes 加载，按 `item.icon` 和约定路径补图。新增或移动 Prefab 等索引输入时运行 `node tools/generate_resources.cjs`。
+3. 在 Creator 用原图预览布局、透明边缘和九宫格。调整打包参数时选中同目录 `.pac`；构建自动合图，业务代码仍引用原 SpriteFrame。
+4. 按[集中构建说明](staged-resource-loading.md#集中构建)执行 `scripts/build-remake-h5.bat`（`client/tools/build-remake-h5.ps1`、`remake-h5.build.json`）。手动构建使用同样的 Web 手机端、竖屏、Remake、全部 Bundle、自动图集、关闭 MD5 与调试选项。
 
+构建日志确认 `config-package-artifact-v1 v1.8.0` 的 `onBeforeBuild`、`onBeforeCompressSettings`、`onAfterBuild` 都已运行。三个阶段分别校验配置包与解码器、登记本地 bootstrap、核对各 Bundle 产物与原图清理。缺包、散表重复和钩子失败不作为可验收构建。当前 `config/ui-atlas-dedupe.json` 删除名单为空，产物应报告0项删除，保留可按 Bundle 路径加载的原图。
 
-### 图片入口合并（2026-11-11）
-
-图标路径由 [GameAssetPathUtils](../client/assets/scripts/game/config/GameAssetPathUtils.ts) 维护。[GlobalRes](../client/assets/scripts/kernel/framework/assets/GlobalRes.ts) 负责取图和绑定 Sprite。旧IconCatalog和SpritePaint文件已删除，无兼容转发。底层ResourceAssetsUtils/ResourcePool继续管理作用域、缓存和请求。
-
-```ts
-GlobalRes.setSprite(iconNode, GameAssetPathUtils.skill(skillId));
-GlobalRes.setSprite(faceNode, [GameAssetPathUtils.head(headId) || defaultPath, defaultPath]);
-const frame = await GlobalRes.getSpriteFrame(ownerNode, imagePath);
-GlobalRes.setSprite(iconNode, null); // 清空并阻止旧请求再次赋图
+```sh
+node client/tools/check-project.mjs --suite ui-atlas
+node client/tools/check-project.mjs --suite common-atlas
+node client/tools/bag-build-hook-check.cjs
+node client/tools/config-package-build-check.cjs client/build/remake-h5
+node client/tools/remote-bundles-check.cjs client/build/remake-h5
+node client/tools/ui-atlas-check.cjs --build-output client/build/remake-h5
 ```
 
-setSprite支持单路径/描述或有序候选，第三参数可传页面有效性判断；每个图片节点只持有当前显示与本次在途候选，旧图受保护至新图接替，同图和相同在途请求复用，不累积滚动过的历史图片。null/失效/销毁清理赋图拥有者；getSpriteFrame(owner)显式节点持有语义不变。缺图仍按路径记录并回退；TTL、GlobalUI实例缓存、PrefabLoader及三段配置均未改变，参数及实测边界见[Bundle维护](staged-resource-loading.md)。
+Creator 参数和原图预览机制见 [Creator 3.8 自动图集说明](https://docs.cocos.com/creator/3.8/manual/zh/asset/auto-atlas.html)。

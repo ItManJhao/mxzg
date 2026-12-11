@@ -1,7 +1,7 @@
 /**
  * 850关主线离线依赖审计入口：实际Java能力预检与客户端表现解析共同决定静态支持性。
  * node tools/audit_main_chapter_dependencies.cjs --write 先运行只读Java测试，当前报告写入client/temp。
- * 保留证据时显式追加--snapshot=YYYYMMDD或YYYYMMDD-批次标签，才写docs/validation，避免覆盖历史报告。
+ * 显式追加--snapshot=YYYYMMDD或YYYYMMDD-批次标签时，批次报告输出到client/temp/validation。
  * --from-java仅复用摘要完全匹配的本次Java证据；--check比较已保存报告，不启动服务、不运行玩家战斗或发奖。
  * 审计结果不是运行时资源清单、玩法开放许可或完整战斗/Creator画面验收；不猜测未知字段的依赖语义。
  */
@@ -94,7 +94,7 @@ class MainChapterDependencyAudit {
         const date = new Date(day.slice(0, 4) + '-' + day.slice(4, 6) + '-' + day.slice(6, 8) + 'T00:00:00Z');
         assert(!Number.isNaN(date.valueOf()) && date.toISOString().slice(0, 10).replaceAll('-', '') === day,
             'snapshot不是有效日期');
-        return path.join(root, 'docs/validation/main-chapter-dependencies-' + snapshot);
+        return path.join(root, 'client/temp/validation/main-chapter-dependencies-' + snapshot);
     }
 
     /** 按实际后端配置来源核对Java能力证据，拒绝缺失、过期或不完整的850关目录。 */

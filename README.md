@@ -19,6 +19,6 @@
 | [protocol](protocol/game.proto)、[config](config/README.md) | 联网改动先查 `game.proto`，数值改动先查策划源和生成范围。[配置维护](docs/config-pipeline.md) |
 | [tools](tools/)、[client/tools](client/tools/) | 配置导出、协议生成、资源审计和客户端专项检查。 |
 | [scripts](scripts/README.md) | 本机后端与个人服的编译、启停和状态查询。 |
-| [docs](docs/README.md) | 玩法进度、计划、架构和专题。按批次留存的证据在 [docs/validation](docs/validation/README.md)。 |
+| [docs](docs/README.md) | 玩法进度、计划、架构和专题。机器回归输入见 [自动化基线](docs/validation/README.md)。 |
 
 旧项目工作目录为 `G:/work/FsGame/Demo/mj/program`，用于查原客户端、服务端和策划依据。新版开发工作目录为 `G:/work/FsGame/Project/mxzg`。

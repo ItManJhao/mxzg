@@ -42,7 +42,7 @@
 
 1. 服务端 GameSocketHandler 验证请求并交给对应业务。AssetSyncService 在角色资产事务内登记变更，提交后触发通知。[游戏连接处理](../backend/src/main/java/com/funsgamex/mxzg/network/GameSocketHandler.java) · [资产同步](../backend/src/main/java/com/funsgamex/mxzg/network/AssetSyncService.java)
 2. 登录、鉴权或 `state.changed` 带回完整快照。AssetStateBinding 先核对信封、角色、背包、英雄和挂机阵容关系，再比较角色身份和持久版本。重复推送丢弃，同版本鉴权首包可用于恢复。[资产快照交付](../client/assets/scripts/game/app/AssetStateBinding.ts)
-3. 模块在同一批通知内更新各自的 Model。背包拥有待穿装备，英雄名册拥有已穿槽位，两份状态就绪后页面才收到本批变更。业务回执另行交付本次请求结果。[背包事件](bag-inventory-events.md) · [奖励展示](reward-feedback.md)
+3. 模块在同一批通知内更新各自的 Model。背包拥有待穿装备，英雄名册拥有已穿槽位，两份状态就绪后页面才收到本批变更。业务回执另行交付本次请求结果。[背包事件](bag-mvc-maintenance.md#四种库存事件) · [奖励展示](reward-feedback.md)
 
 协议设计的取舍见[统一游戏会话](adr/0001-game-session-and-protocol.md)和[完整资产快照](adr/0002-versioned-asset-snapshots.md)。字段、断线重试和幂等要求以[通信契约](network-contract.md)为准。
 
@@ -58,7 +58,7 @@ PrefabLoader 维护模板缓存，页面实例由 GlobalUI 管理。图片、字
 
 ## 战报显示依赖与冻结统计
 
-服务端战斗规则决定出手顺序、伤害、治疗与结果。客户端按战报驱动演出，统计和重播使用该场冻结的数据。历史验收对应当时的机制、配置与样本。扩展前从问题表确认仍需覆盖的技能和表现。[战斗统计](battle-statistics.md) · [战斗控制](battle-controls.md) · [战报布局](battle-prefab-layout.md) · [待复验问题](battle-known-issues.md)
+服务端战斗规则决定出手顺序、伤害、治疗与结果。客户端按战报驱动演出，统计和重播使用该场冻结的数据。历史验收对应当时的机制、配置与样本。扩展前从问题表确认仍需覆盖的技能和表现。[战斗统计](battle-controls.md#主线战斗统计) · [战斗控制](battle-controls.md) · [战报布局](battle-prefab-layout.md) · [待复验问题](battle-known-issues.md)
 
 ## 配置、资源与静态布局
 

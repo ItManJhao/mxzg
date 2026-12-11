@@ -31,7 +31,7 @@
 | IDLE-RUNE-009 | 旧服务端单能力与Lua repeated描述符/详情标量查询不一致 | 新版保持真实单能力；已记录[源码差异](main-chapter-idle-settlement.md#精灵最小范围已实现)。旧实际画面未核，不据描述符新增多能力玩法 |
 | IDLE-UI-010 | 精灵无数量格子、专用详情及98项技能原图已接入；98技能逐项画面、真机与发布仍未完成 | 静态SpiritInfoView保留原图、基础属性/技能分区和旧按钮位置，109张依赖已核像素、106张修正透明边缘；只读范围不开放合成/重生/分解/穿戴。文本与资源检查不冒充逐技能画面，见[资源证据](validation/spirit-detail-assets-20261114.json) |
 
-挂机完整输入、计算及真实发奖事务已具备，local玩家入口现复用原链启用，全局仍默认false；依赖见[规则审计](idle-reward-rules.md)、[输入契约](idle-reward-input-contract.md)和[领取实现](main-chapter-idle-settlement.md)。本机开关不代表羁绊养成、快速战斗、活动兑换或其他平台已恢复；实际入口复验与历史独立恢复证据分开记录。
+挂机完整输入、计算及真实发奖事务已具备，local玩家入口现复用原链启用，全局仍默认false；依赖见[规则审计](idle-reward-rules.md)、[现行开关与输入契约](main-chapter-idle-settlement.md#输入归属及冻结边界)和[领取实现](main-chapter-idle-settlement.md)。本机开关不代表羁绊养成、快速战斗、活动兑换或其他平台已恢复；实际入口复验与历史独立恢复证据分开记录。
 
 ## 金币副本第 3～9 关
 

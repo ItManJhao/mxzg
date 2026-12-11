@@ -15,7 +15,7 @@
 - server 的 module/backpack/handler/BackPackHandler.getBackPack 返回完整库存 5001；module/backpack/observer/ThingObserver 监听增加/消耗，在变化时主动发送 GResBackpackGain（5002）。旧 BackpackResponse.backpackGain 更新 Player 与界面。
 - 5001 是全量，5002 的 num 是有正负的变化量，并含提示类型（0 静默、1 弹窗、2 文字）。不能把旧版说成完全不发请求的登录首包，也不能把所有变化都交由客户端主动查。
 
-新版把旧版分散初始化请求合并为登录成功的同一条回包；后续仍由服务端主动同步。当前同步采用带持久版本的完整状态，而非无版本增量。获得提示类型和全部角色字段尚须依原项目逐项恢复，当前不宣称表现完整等价。
+新版把旧版分散初始化请求合并为登录成功的同一条回包；后续仍由服务端主动同步。当前同步采用带持久版本的完整状态，而非无版本增量。通用获得反馈由 `reward.granted` 提供。
 
 ## 唯一协议与入口
 
@@ -66,7 +66,7 @@
 | bag.fragment.combine | 请求/响应 | 每次确认发送一次，携带 `requestId`、`itemId` 和合成次数 `quantity`。服务端校验资格、扣除碎片并生成实例，即时成功回执交通用获得窗 |
 | bag.fragment.combine.status | 请求/响应 | 服务端支持按同角色原 `requestId` 查询，供联调和幂等检查。当前玩家端断线后通过鉴权首包更新库存和名册 |
 | chapter.idle.encounter | 请求/响应 | 已通关主线的挂机遇敌演出战报，不结算资产 |
-| chapter.idle.claim | 请求/响应 | requestId＋expectedOperationVersion → 冻结历史到账；全局默认关闭、local默认开启，玩家按钮转原持久命令入口 |
+| chapter.idle.claim | 请求/响应 | requestId＋expectedOperationVersion → 冻结历史到账；默认开启，受服务器开关和可信输入约束 |
 | chapter.idle.claim.status | 请求/响应 | 只查指定requestId的COMMITTED/NOT_FOUND，不查库存、不抽样或创建计时；锁忙不能返回NOT_FOUND |
 | battle.preview | 请求/响应 | 当前已保存阵容按全局关卡idx进行开发只读试战；未支持依赖拒绝，不推进通关或发奖 |
 | gm.status、gm.grant | 请求/响应 | 非生产默认开启的开发数据准备，production 不装配 |
@@ -81,7 +81,7 @@ inventory.list、session.sync 已删除业务处理，鉴权后请求返回 UNKN
 
 `MainChapterState.firstRewardProgress` 提供独立通关奖励的 `claimedChapters` 与 `eligibleChapters`。服务端以绝对关卡号查表并下发当前可领集合。旧首包缺字段视为尚未同步。领取后同时检查原关卡回执、统一版本和已领集合，里程碑仍用自己的配置 ID 与已领状态。
 
-`HeroFragmentCombineReceipt` 冻结合成次数、实际扣除量与创建的英雄实例。客户端核对原消费参数及统一资产版本后提交通用反馈，库存和名册由快照更新。两项业务都先保存原意图，恢复时查原回执，通用反馈实际展示后按原参数清理记录。
+`HeroFragmentCombineReceipt` 冻结合成次数、实际扣除量与创建的英雄实例。客户端核对原消费参数及统一资产版本后提交通用反馈，库存和名册由快照更新。每次确认只发送一次。断线后鉴权首包刷新资产，服务端保留原请求号回执查询。
 
 `HeroLevelUpgradeReceipt` 保存原请求、角色、英雄、起止等级、配置版本和提交后的资产版本。HeroLevelController 接回包后通知详情展示本次光效，等级、钱包和英雄经验由统一快照更新。
 
@@ -97,7 +97,7 @@ Accepted={connectionId,roleId,serverTimeMs,initial,session?}。统一 Snapshot �
 
 Snapshot字段11为可选TavernPointState tavern_points，解码为tavernPoints={schemaVersion:1,adventureCount,limit}；两数均为非负安全整数，合法超关卡上限不裁回。服务端同一角色锁中读取当前独立余额及已通关上限，初始化/变更后统一推进revision；不能用900401普通库存或reward.granted实际增量当当前点数。客户端缺字段清为未同步，已提供但坏格式拒绝整包；新格式快照同时携带900401库存也拒绝。旧成功回执保持原冻结内容，包括旧actual.stacks中的900401，不能因此回写当前资产。未新增酒馆请求或HTTP查询。
 
-role 包含身份、区服、等级、金币、钻石，以及基础资料 basics（经验、奖杯、头像/形象/头像框、语言、创建/登录秒和当前级经验门槛）；字段依据及缺口见[角色基础契约](role-data-contract.md)。inventory 为 Item{itemId,quantity,instanceId?}[]，数量是正整数绝对值，空数组表示已确认没有库存。期限物品使用独立 timedInventory；配置 ID 与持久实例 ID 不混用，实例 ID 保留字符串。revision 来自 game_role.state_revision（V6），是安全整数；不与 BagModel 本地界面 revision、阵容 version 或连接 connectionId 混用。
+role 包含身份、区服、等级、金币、钻石，以及基础资料 basics（经验、奖杯、头像/形象/头像框、语言、创建/登录秒和当前级经验门槛）；字段依据见[角色基础契约](role-data-contract.md)。inventory 为 Item{itemId,quantity,instanceId?}[]，数量是正整数绝对值，空数组表示已确认没有库存。期限物品使用独立 timedInventory；配置 ID 与持久实例 ID 不混用，实例 ID 保留字符串。revision 来自 game_role.state_revision（V6），是安全整数；不与 BagModel 本地界面 revision、阵容 version 或连接 connectionId 混用。
 
 ## 初始化与同步调用链
 
@@ -193,7 +193,7 @@ role 包含身份、区服、等级、金币、钻石，以及基础资料 basic
 
 角色 20 级从主线快速战斗按钮进入。 `chapter.quick-battle.info` 读取今日已用次数、剩余报价、上海零点的 Unix 秒和冒险点是否已满。基础规则每次结算 7,200 秒，普通报价依次为 0、50、100、200 钻。确认时 `chapter.quick-battle.claim` 提交 `requestId`、`resetAt` 和 `usedCount`。报价变更需重新确认。
 
-V59 以角色与请求编号保存实际发奖回执。扣费、掉落累计、发奖、快照版本和回执同事务提交，原请求重试返回冻结结果。收益复用挂机算法及公共掉落分窗，宝箱的开始时刻和可领时长独立保留。跨日恢复每日额度，VIP 仍读取成功回执累计。已发布且符合条件的普通挂机活动按原收益规则计算，快速战斗专属的活动赠次与特权价格留待对应资格模块。
+V59 以角色与请求编号保存实际发奖回执。扣费、掉落累计、发奖、快照版本和回执同事务提交，原请求重试返回冻结结果。收益复用挂机算法及公共掉落分窗，宝箱的开始时刻和可领时长独立保留。跨日恢复每日额度，VIP 仍读取成功回执累计。已发布且符合条件的普通挂机活动按原收益规则计算，V103 特权 `100200` 生效时，服务端切换到特权次数与钻石阶梯，资格按本次服务器时刻判断，报价与扣费沿用同一套规则。
 
 ## 永恒梦境
 
@@ -211,7 +211,7 @@ V59 以角色与请求编号保存实际发奖回执。扣费、掉落累计、�
 
 `dreamland.ranking` 返回本服前 100、本人名次与通关层数、奖励档位和下一次结算时间。同层按达成时间升序排列，旧记录保留层数并标记达成时间未知。上海时间零点冻结前 50 名的奖励，通过系统邮件发放。同一期同一角色的重复投递只产生一封邮件，领取走现有邮箱幂等规则。排程启用后从下一零点开始结算，停机跨过多期时结算最近一期，已经冻结的待发邮件继续补投。
 
-英雄生命与已支持的触发次数随连战保存，女神能量继承依赖女神参战。一次性治疗采用旧增益表与界面说明中的 10% 最大生命，旧服务端接收器保留了被注释的调用，这项效果尚待正式服实测。[规则导出器](../tools/export_dreamland_rules.py) · 第 601～1500 层复验
+英雄生命与已支持的触发次数随连战保存，女神能量继承依赖女神参战。一次性治疗采用旧增益表与界面说明中的 10% 最大生命，旧服务端接收器保留了被注释的调用，这项效果尚待正式服实测。[规则导出器](../tools/export_dreamland_rules.py)
 
 ## 幻境之塔
 
@@ -253,7 +253,7 @@ V59 以角色与请求编号保存实际发奖回执。扣费、掉落累计、�
 
 胜利后进化并占位三天。同一角色胜利换位时，旧神位清空并保留进化。攻击与生命加成按三类神位分别为 3%、2%、1%，在占领、夺位和到期后走统一的英雄面板、战力与战斗输入。败北后冷却 20 分钟，已有占位继续计时。系统按原模板给被夺位者及到期者投递通知邮件。
 
-神位、原挑战回执和邮件待投递记录在同服写入事务内维护，阵容使用独立版本。邮件处理独立事务，暂满时保留待发送任务。关闭页面或中断请求不会撤销已提交的神位，在线窗口轮询，重新鉴权后按原请求号补读。挑战史和战报不产生新的资产变化。[规则导出器](../tools/export_rainbow_rules.py) · 彩虹圣殿复验
+神位、原挑战回执和邮件待投递记录在同服写入事务内维护，阵容使用独立版本。邮件处理独立事务，暂满时保留待发送任务。关闭页面或中断请求不会撤销已提交的神位，在线窗口轮询，重新鉴权后按原请求号补读。挑战史和战报不产生新的资产变化。[规则导出器](../tools/export_rainbow_rules.py)
 
 ## 竞技场
 
@@ -397,8 +397,6 @@ VIP2 档的四项任务是主线 70 关、角色 25 级、累计参与日常副�
 
 VIP3 档的四项任务是主线通关 100 关、高级召唤累计 10 次、快速战斗累计 5 次和幻境之塔最高通关 30 层。每项 40 钻，领齐共 160 钻并升 VIP4。快速战斗在事务成功后累计，幻境里程碑可独立领取。VIP4 档的酒馆计数读取成功派遣的持久回执。VIP5 和 VIP10 的塔层条件读取第 50、70 层的通关进度。[酒馆派遣](#酒馆派遣) · [幻境之塔](#幻境之塔) · [开发计划](restructuring-plan.md#女神培养的玩法依赖)
 
-早期 VIP 首档验收中，隔离 H2 领域检查覆盖首档领齐升档、金额、十连计数与事务回滚。真实 WebSocket 检查覆盖未达成拒领、回包与通知共用奖励、重试和重登。Java 回执及快照二进制已用客户端解码。独立 MySQL 8.4 通过 V53 升级、应用重启后的已领恢复及同请求无重复发放。Creator 独立 H2 用 VIP0 测试角色实测首次命名与赠礼、主线第 3 关结算及两次真实高级单抽。角色等级、英雄等级和前两关为隔离测试前置数据。四项任务通过页面共领取 80 钻，升 VIP1 后底栏红点熄灭，冷重登保留等级与到账结果，另抽查 VIP13 契约概览。
-
 ## 日志与验证
 
 Creator PREVIEW 的 WS接收日志显示协议中文说明、物品种类、itemId/quantity 含义及完整角色/背包实际数据；默认隐藏心跳、关联噪声及凭证，限制长度。日志不参与状态更新。
@@ -409,9 +407,9 @@ Creator PREVIEW 的 WS接收日志显示协议中文说明、物品种类、item
 
 Item 增加可选字符串 instance_id=3，item_id=1 仍为配置 ID；不得把二者混用。Snapshot 增加可选 timed_inventory=5，内含逐件 TimedItem 和服务器 Unix 秒。旧协议字段号保持不变；两个方向都使用原 WS+Protobuf v2，未引入新查询。期限清理和身份规则见[背包说明](bag-mvc-maintenance.md#配置-id记录-id-与期限基础2026-11-03)。
 
-单帧限制为256KB（262144字节），前后端编解码和服务端接收统一约束。300名英雄带四槽、面板与个人战力的真实 WS 容量回归通过。面板的已纳入来源与剩余来源由 `included_sources` 和 `pending_sources` 标注，详情直接显示服务端面板数值。
+单帧限制为 256 KB（262144 字节），前后端编解码和服务端接收统一约束。面板的已纳入来源与剩余来源由 `included_sources` 和 `pending_sources` 标注，详情直接显示服务端面板数值。
 
-## 主线完整目录与新挑战范围（2026-11-17）
+## 主线完整目录与新挑战范围
 
 `MainChapterState`追加可选`uint32 challenge_limit=5`，解码为正整数`challengeLimit`。当前真实状态来自服务端可信`mxzg.main-chapter.challenge-limit`，环境变量`MXZG_MAIN_CHAPTER_CHALLENGE_LIMIT`默认 550。850 个关卡配置通过开放范围限制新挑战。登录、state.changed和重新鉴权沿原Snapshot下发，SessionSnapshotService重建最终revision时保留范围与原里程碑集合，不增加请求或第二份主线状态。
 
@@ -421,17 +419,17 @@ MainChapterRules按全局idx装配850关；mode/chapter/mission只作旧敌方�
 
 服务端按实际开放段预检敌方配置、战斗、首通发奖和后续挂机快照。挂机收益配置已覆盖850关，新挑战默认连续第 1～550 关。提高上限前核对连续依赖，玩家资格仍由权威主线状态校验。
 
-第551～850关的三维定位存在源表差异，保留待确认标记。服务端遇到不唯一的敌方定位时拒绝构建战场。当前阻塞见[主线问题表](battle-known-issues.md#当前未解决)，11 月 17 日的第 20 关报告保留该批的输入与静态审计结果。
+第551～850关的三维定位存在源表差异，保留待确认标记。服务端遇到不唯一的敌方定位时拒绝构建战场。当前阻塞见[主线问题表](battle-known-issues.md#当前未解决)。
 
 ### 第5关纯表现与显示完成边界
 
-战报中的纯表现事件沿原顺序播放，角色与独立特效分别记录完成时机。开场、淡入、取消和特效寿命的调整发生在客户端。第 5 关的原动作、旧开场时序和当时的验证结果见11 月样本，现行开场回归见[已解决的显示问题](battle-known-issues.md#已解决问题索引)。
+战报中的纯表现事件沿原顺序播放，角色与独立特效分别记录完成时机。开场、淡入、取消和特效寿命的调整发生在客户端。现行开场回归见[已解决的显示问题](battle-known-issues.md#已解决问题索引)。
 
 ### 第9关场地移动与固定暴击属性依赖
 
-角色的场地位移由客户端解析旧动作，固定暴击的属性变化来自服务端事件。该关的动作、镜像与属性增减样本保存在第 9 关核查记录。
+角色的场地位移由客户端解析旧动作，固定暴击的属性变化来自服务端事件。
 
-## 主线里程碑权威进度与下一目标（2026-11-16）
+## 主线里程碑权威进度与下一目标
 
 `MainChapterState`追加可选`milestone_progress=4`，解码为`milestoneProgress={schemaVersion:1,claimedIds:[]}`。claimedIds是旧chapterextrareward配置idx的真实已领集合，采用正整数、唯一ID并排序冻结；旧3008允许乱序领取，因此不能改成lastId、最大已领ID、顺序计数，也不能从maxCleared推断。
 
@@ -439,11 +437,9 @@ V27建立`game_main_chapter_milestone(role_id,reward_id)`，复合主键、角�
 
 显式schema1且claimedIds空数组表示已同步未领取；可选字段缺失表示该领域尚未同步，不能补为空集合或显示默认第一项。存在但未知格式、重复或非法ID拒绝整包。旧持久回执JSON缺字段保持null，不反查新集合改写历史；新回执State自然冻结当时集合，也不能回写当前状态。胜利页showResult只读取最新已接纳的MainChapterModel.state，与玩法配置中的 ChapterExtraReward及语言投影下一目标，不使用历史receipt.state覆盖最新已领集合。
 
-ChapterMilestoneUtils按配置idx升序选择最小未领项，以绝对目标关卡减当前maxCleared得到非负差值；已达成未领仍停在该项，全部已领清空提示。配置、语言或权威集合缺失时明确显示不可用，不猜奖励。ChapterEndView的完整Prefab已在旧show_rich挂点绑定独立静态RichText；本次获得区域、升级附赠和下一目标分别显示，不把目标当作本次到账。第15关是首个可到达的目标。达标后可在主线常显卡使用独立领取，资格、快照确认与反馈见 [里程碑](main-chapter-milestone.md)。
+ChapterMilestoneUtils按配置idx升序选择最小未领项，以绝对目标关卡减当前maxCleared得到非负差值；已达成未领仍停在该项，全部已领清空提示。配置、语言或权威集合缺失时明确显示不可用，不猜奖励。ChapterEndView的完整Prefab已在旧show_rich挂点绑定独立静态RichText；本次获得区域、升级附赠和下一目标分别显示，不把目标当作本次到账。第15关是首个可到达的目标。达标后可在主线常显卡使用独立领取，资格、快照确认与反馈见 [里程碑](battle-controls.md#主线里程碑领取)。
 
-11 月 16 日的测试记录覆盖字段存在性、旧回执和战报重放。里程碑验证记录
-
-## 主线挂机只读快照（2026-11-06）
+## 主线挂机只读快照
 
 Snapshot.main_chapter_idle（字段9）随登录/鉴权恢复和state.changed统一下发，没有开页查询。MainChapterIdleState提供server_time、started_at（Unix秒）、max_seconds、frequency、reward_stage及rates。rates为每frequency秒的同源基础资源量，前端仅换算每分钟，不是已到账资产。
 
@@ -451,7 +447,7 @@ Snapshot.main_chapter_idle（字段9）随登录/鉴权恢复和state.changed统
 
 新角色从服务器创角时间减去配置初始秒数开始累计。首次受理挑战时在角色锁内持久化同一起点，此后的挑战、结算和重登沿用原时钟。已有通关记录却缺累计时，服务端拒绝结算。已有累计、缺失历史创角时间及回滚重试的处理见[挂机领取事务](main-chapter-idle-settlement.md)。
 
-### 新挂机领取与持久回执（2026-11-14）
+### 新挂机领取与持久回执
 
 Frame oneof新增31～34，MainChapterIdleState新增可选claim_state=9；不复用已有字段号。领取请求只收规范UUID request_id与显式正expected_operation_version；操作版本沿int64安全整数，实例ID继续字符串。request_id跨超时/重连不变，Frame.id仍只关联一次传输。
 
@@ -464,22 +460,20 @@ claim_state提供schema_version、operation_version和READ_ONLY/ENABLED，由当
 AssetStateBinding提交任何模块前校验主线与挂机快照；MainChapterController.onNotify校验后提交Model。客户端经过时间只用于显示且封顶，领取实际量始终由服务器在原事务中重新计算。关卡收益使用maxCleared而非下一关，也不使用最近一次通关奖励。
 
 
-### 挂机选人快照补充（2026-11-06）
+### 挂机选人快照
 
 MainChapterIdleState新增slots（字段7）与lineup_version（字段8）。slots最多三项，复用FormationSlot的hero_id与position；必须是同一统一快照mainFormation的子集，版本必须相同。服务端在角色锁内按主阵容版本持久化随机选择，客户端不得重新抽人或自行改站位。该快照只支持显示，不表示已下发挂机战报或允许领取收益。
 
 
-## 主线挂机演出协议（2026-11-06）
+## 主线挂机演出协议
 
 ### 护盾耗尽移除贯通（2026-11-17）
 
-`BattleReplayEvent.removal_reason`（字段 13）传递移除原因。`shield-depleted` 要求同一阶段的后续事件包含对应目标的命中。客户端校验全部受支持的原因和各自条件，并按实际命中时机移除护盾。11 月 17 日样本中的九种原因是当时的覆盖范围。当前协议还支持唤醒、引爆及特定技能消耗怒气等原因。[战报校验](../client/assets/scripts/features/battle/utils/BattleReplayUtils.ts)
+`BattleReplayEvent.removal_reason`（字段 13）传递移除原因。`shield-depleted` 要求同一阶段的后续事件包含对应目标的命中。客户端校验全部受支持的原因和各自条件，并按实际命中时机移除护盾。当前协议还支持唤醒、引爆及特定技能消耗怒气等原因。[战报校验](../client/assets/scripts/features/battle/utils/BattleReplayUtils.ts)
 
 原始PB顺序保持耗尽移除在对应damage之前，致死时随后才有其他尚存实例的death清理；耗尽事件携带原实例ID、期限及吸收前最后的buffValue，不能要求该值为0。播放器只安排显示依赖：等待对应目标该次命中完成后，移除耗尽实例；同一实例的重施/移除按顺序，不同目标保留并行，death仍等该技能表现完成。实际血条用actualHpChange，飘字用reportedHpChange，统计读取战报冻结值；不修改PB事件顺序，不用当前属性重算。关页/停止使在途旧回调失效，不能在重开后移除新实例。
 
-11 月 17 日的存活与致死样本记录了移除、关闭与取消的表现。护盾样本与验收
-
-### 结算展示数据补充（2026-11-09）
+### 结算展示数据
 
 BattleReplayUnit新增可选total_damage=9、total_taken_damage=10，随不可变战报冻结。输出伤害沿旧HeroFightLog累计abs(actualHpChange+absorbed)，承伤累计实际扣血绝对值。负责人确认沿用该口径，护盾规则疑点继续保留。旧战报缺失统计时显示为缺失，禁止从飘字或当前英雄属性反推。
 
@@ -487,14 +481,14 @@ ChapterReceipt新增可选experience=5，包含发奖事务前后的等级、等
 
 统计页补充可选total_recovery=11和star=12。治疗沿旧BattleContext.replenish→HeroFightLog.addRecovery，把修正后治疗量记给施法者，包含溢出治疗、保留负号，不能按实际回血或飘字另算。星级来自该场输入，不从当前名册补历史。新战报明确写入0治疗，旧战报缺字段返回null并显示—；双方任一单位缺某项时该项进度条不显示比例，已知数字仍保留。统计页没有新增业务请求，也不触发再次结算。
 
-治疗顺序事件kind=recovery复用actual_hp_change/reported_hp_change/dead字段，不新增字段号。服务端在治疗发生处同时记录累计量与顺序事件，事务失败一并回滚；双方均按原事件顺序验证生命。actual为实际变化，reported为含溢出的旧报告量，dead固定false；拒绝复活、越过死亡边界、超过最大生命或实际量与溢出上限不符的记录。客户端血条使用actual，飘字和统计使用reported，不重算或请求奖励。2026-11-09真实主线只增加冰晶女巫2031301至2031303直接治疗覆盖，不能解释为全部治疗技能开放。
+治疗顺序事件kind=recovery复用actual_hp_change/reported_hp_change/dead字段，不新增字段号。服务端在治疗发生处同时记录累计量与顺序事件，事务失败一并回滚；双方均按原事件顺序验证生命。actual为实际变化，reported为含溢出的旧报告量，dead固定false；拒绝复活、越过死亡边界、超过最大生命或实际量与溢出上限不符的记录。客户端血条使用actual，飘字和统计使用reported，不重算或请求奖励。冰晶女巫 2031301 至 2031303 是直接治疗事件样例。
 
 - `chapter.idle.encounter`：鉴权后空请求，返回 `IdleEncounter`（Frame字段30），包含stage、assetRevision、lineupVersion、强类型BattleReplay。沿用WS＋Protobuf，无HTTP或JSON回退。协议名遵守小写分段规则。
 - 服务端在角色锁内读取当前已通关关卡与持久挂机选择，随机取该关卡一条非空怪物配置，首行动序号按0..2抽取后对英雄数量取模。双方只用普攻，怪物初始HP=1；挂机使用旧独立阵型1，保留原站位和元素加成。常规玩家来源随当前连续第 1～550 关进度，挂机仍仅消费原普攻配置；缺配置或未支持分支明确拒绝。
 - 场景标识 `idle:chapter:N` 与 `chapter:lineup:N` 挑战战报分开。演出不写主线战报、不领奖、不推进关卡、不增加资产版本。客户端校验完整生命事件链、最多三名我方和一名敌方、普攻类型，以及当前关卡/阵容/资产版本后才播放。
 - 此请求只在行军路程到达遇敌点后发出，不查询角色/背包。失败不伪造击杀；下一次行军到遇敌点才重试。页面关闭或进入挑战取消本页演出，连接切换仍由通信和应用层隔离。
 
-战报外观快照（2026-11-09负责人确认）：BattleReplayUnit.portrait_icon_id=13为可选正整数资源ID；服务端在开战构建时按历史星级/进化状态解析并随原战报字节持久化，回看不重算。旧战报缺字段或客户端尚未收录该资源时，统计页显示基础模板头像并明确提示降级，不查询当前名册。头像按该场历史外观读取。旧皮肤资源的覆盖仍需逐项核对，当前英雄进化入口见[英雄养成](hero-lineup-contract.md)。
+BattleReplayUnit.portrait_icon_id=13为可选正整数资源ID；服务端在开战构建时按历史星级/进化状态解析并随原战报字节持久化，回看不重算。旧战报缺字段或客户端尚未收录该资源时，统计页显示基础模板头像并明确提示降级，不查询当前名册。头像按该场历史外观读取。旧皮肤资源的覆盖仍需逐项核对，当前英雄进化入口见[英雄养成](hero-lineup-contract.md)。
 
 ### 主线历史双方名称
 

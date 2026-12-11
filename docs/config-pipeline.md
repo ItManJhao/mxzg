@@ -17,19 +17,19 @@
 
 ### 角色升级的旧客户端预告投影
 
-负责人2026-11-16确认：升级页下一功能提示按旧客户端Lua；当前XLSX门槛与它有差异，不能直接替代。原样输入保存在[opencondition.lua](../config/legacy-client/opencondition.lua)，来源、SHA及覆盖规则由相邻source.json记录。正常`tools/export_gameconfig.py`会自动调用`export_role_upgrade_features.py`的投影能力，按旧重复键最后覆盖、JumpManager父系统集合及type/open规则生成roleupgradefeature.json，随后沿原流程生成配置包。修改输入后仍使用正常导出和`generate_config.py`，不手改生成JSON/GlobalConfig/bin，也不手写34项候选。
+升级页下一功能提示按旧客户端 Lua 投影，导航与实际开放门槛仍使用当前 XLSX。原样输入保存在[opencondition.lua](../config/legacy-client/opencondition.lua)，来源、SHA及覆盖规则由相邻source.json记录。正常`tools/export_gameconfig.py`会自动调用`export_role_upgrade_features.py`的投影能力，按旧重复键最后覆盖、JumpManager父系统集合及type/open规则生成roleupgradefeature.json，随后沿原流程生成配置包。修改输入后仍使用正常导出和`generate_config.py`，不手改生成JSON/GlobalConfig/bin，也不手写34项候选。
 
-此投影只供RoleUpgradeUtils/RoleUpgradeView读取历史afterLevel的下一提示。OpenCondition仍服务当前导航/实际门槛，本批没有改它；预告没有跳转或开放行为。相同等级的旧pairs/sort未定义次序，新版保持源定义顺序，不能解释成新增idx业务优先级。统一检查已接`role-upgrade-config`和`role-upgrade-config-rules`；包集合专项从真实目录与LoadingPlan推导，不再硬编码包内表数。
+此投影只供RoleUpgradeUtils/RoleUpgradeView读取历史afterLevel的下一提示。OpenCondition 仍负责导航和实际门槛。预告为只读展示。相同等级的旧pairs/sort未定义次序，新版保持源定义顺序，不能解释成新增idx业务优先级。统一检查已接`role-upgrade-config`和`role-upgrade-config-rules`；包集合专项从真实目录与LoadingPlan推导，不再硬编码包内表数。
 
 ### 主线里程碑配置
 
-`GlobalConfig.ChapterExtraReward` 来自 chapterextrareward.xlsx，随统一配置包提供目标、奖励预览与文案。ChapterMilestoneUtils 结合关卡进度和服务端 milestoneProgress 已领集合选择下一目标。领取由服务端核验资格、发奖并更新快照。[里程碑维护](main-chapter-milestone.md) · 原表与旧 Lua 核对
+`GlobalConfig.ChapterExtraReward` 来自 chapterextrareward.xlsx，随统一配置包提供目标、奖励预览与文案。ChapterMilestoneUtils 结合关卡进度和服务端 milestoneProgress 已领集合选择下一目标。领取由服务端核验资格、发奖并更新快照。[里程碑维护](battle-controls.md#主线里程碑领取)
 
 ### 客户端压缩包与源表保留
 
 `tools/generate_config_package.cjs` 生成 config Bundle 的 `game-config.bin`，以 ZIP 字节交给 Creator 的 BufferAsset 导入器。启动时由语言清单确定语种后加载单个启动语言表。源 JSON 及原 meta 继续给 Excel 导出核对和 Maven 读取。公共包排除源语言表、加载提示和语言包。[多语言分包](localization-plan.md#资源分包与读取)
 
-登录后并行请求公共包和当前语种完整包，在内存校验、解压并建立索引。历史画面的“整理游戏数据9/47”“准备游戏数据20/47”是当时的包内任务数。进度条由实际任务完成量推进。Bundle 元数据、启动脚本及 BufferAsset 元数据请求与配置正文分开统计。
+登录后并行请求公共包和当前语种完整包，在内存校验、解压并建立索引。进度条由实际任务完成量推进。Bundle 元数据、启动脚本及 BufferAsset 元数据请求与配置正文分开统计。
 
 ZIP 保留各表相对路径，自动生成的 manifest.json 记录源路径、包内文件名、UTF-8 字节数和 CRC32。版本 `config-v1:<SHA256>` 由规范化后的全部源表、schema 与启动归属生成，包外启动表变化也会更新版本。固定 ZIP 时间保证相同输入得到相同字节。运行时校验启动源、目录、大小、CRC 与 JSON 结构。
 
@@ -42,38 +42,36 @@ node tools/generate_config_package.cjs --check
 
 `--write`只在内容变化时更新包、目录过滤和生成解码器；已有源meta、包meta及解码器meta UUID不重造。`--check`只读，默认不带参数也为检查模式。默认Excel共享导出会自动更新这些产物，临时导出与全量离线归档不触碰运行包。专项目令为`node tools/test_config_package.cjs`。
 
-运行时ZIP入口为自动生成的ConfigZip.generated.ts：固定esbuild把fflate 0.8.2浏览器实现仅按strFromU8、strToU8、unzipSync三个出口捆绑为ESM，目标es2017，保留MIT许可；禁止手改生成文件或node_modules。Creator会依据.ts、.mjs和package.json的type判断模块格式，而fflate的browser.js没有type:module，直接交给Creator会被判为CommonJS。本机预览已触发该格式错误，因此采用可再生的项目内TypeScript ESM；原包声明只用于类型位置，运行时不再导入npm包。该处理遵循[Creator模块规范](https://docs.cocos.com/creator/3.8/manual/zh/scripting/modules/spec.html)及[外部模块预打包示例](https://docs.cocos.com/creator/3.8/manual/en/scripting/modules/example.html)，不新建全局ZIP对象或配置缓存。编译检查不能替代实际预览和发布验收。
+运行时ZIP入口为自动生成的ConfigZip.generated.ts：固定esbuild把fflate 0.8.2浏览器实现仅按strFromU8、strToU8、unzipSync三个出口捆绑为ESM，目标es2017，保留MIT许可；禁止手改生成文件或node_modules。Creator会依据.ts、.mjs和package.json的type判断模块格式，而fflate的browser.js没有type:module，直接交给Creator会被判为CommonJS。生成器采用可再生的项目内 TypeScript ESM。原包声明只用于类型位置，运行时不再导入npm包。该处理遵循[Creator模块规范](https://docs.cocos.com/creator/3.8/manual/zh/scripting/modules/spec.html)及[外部模块预打包示例](https://docs.cocos.com/creator/3.8/manual/en/scripting/modules/example.html)，不新建全局ZIP对象或配置缓存。编译检查不能替代实际预览和发布验收。
 
 生成器根据实际非启动源表的原UUID维护config目录meta中的官方`userData.bundleFilterConfig` Asset排除规则，构建时排除对应散表，保留其他用户过滤。Creator构建前只读检查包、源表和过滤是否一致，过期则拒绝。统一H5入口在复制源文件前生成并检查。[Creator 3.8 Bundle资源过滤](https://docs.cocos.com/creator/3.8/manual/zh/asset/bundle.html#bundle-资源过滤)
 
 构建扩展的配置检查读取生成清单和原 meta，扫描本地与远程 Bundle 的索引和产物，校验配置包与语言资源身份及内容，拒绝已排除的源表进入其他包。解码器的模块登记和依赖也会静态检查。[配置包产物检查](../client/tools/config-package-build-check.cjs)
 
-2026-11-14上海19:54的新H5真实构建已通过三阶段钩子及18包检查：两张启动表、一份408,367字节bin、47份源表零副本。独立发布运行也已验证解包、ProjectConfigStore的49文件/20类型表，以及背包、英雄和二三关闭环，见发布证据。静态build记录继续保留codecRuntimeVerified=false，浏览器证明单独记录，不将静态模块字符串检查冒充运行成功。两张启动表和引擎元数据仍分别请求；登录后一份bin不等于全流程只有一次HTTP请求。真实CDN和目标真机另验。
+构建报告以 `codecRuntimeVerified=false` 标记静态解码器检查，运行解包需用实际浏览器核对。配置包、当前语种包、启动表及引擎元数据分别计入请求。
 
-三类挂机活动的未标记gain_chance由tools/export_idle_rules.py定向读取原XLSX，输出backend/src/main/resources/gameplay/idle-activities.json，不恢复客户端活动表、不全局放开未标记列。三表实际sheet均为promotiondragonmarkdrops，按读取结果定位；0概率必须显式存在。工具默认同时检查基础和活动投影，--write统一更新；活动有独立版本，不改变基础idle-rules.json。该活动投影是服务端计算资源，不计入共享目录49份JSON，也不是额外预载清单，见活动输入记录。
+三类挂机活动的未标记gain_chance由tools/export_idle_rules.py定向读取原XLSX，输出backend/src/main/resources/gameplay/idle-activities.json，不恢复客户端活动表、不全局放开未标记列。三表实际sheet均为promotiondragonmarkdrops，按读取结果定位；0概率必须显式存在。工具默认同时检查基础和活动投影，--write统一更新；活动有独立版本，不改变基础idle-rules.json。该活动投影只供服务端计算。
 
-同一服务端活动投影的controls读取016/034首期、持续、清理、间隔、循环及星期参数。016最大轮次取promotiondragonmarkdrops，034取promotionpve真实sheet（promotionpve.csv），不能因同为1就改用pvedrops；034首期保留9999，44无策划循环行。该控制维护增量不增加共享JSON或Maven表，基础idle-rules.json保持；044兑换配置由可信入口存验，不混入客户端清单。见控制维护记录。
+同一服务端活动投影的controls读取016/034首期、持续、清理、间隔、循环及星期参数。016最大轮次取promotiondragonmarkdrops，034取promotionpve真实sheet（promotionpve.csv），不能因同为1就改用pvedrops；034首期保留9999，44无策划循环行。044 兑换配置由可信入口存验，留在服务端。[活动控制维护](idle-activity-maintenance.md)
 
-普通挂机触发器与权重行在投影前显式按原idx升序，沿旧BaseExcelCache及DropGroupSysCache的构建顺序固定随机调用和累计权重区间，不依赖工作表当前行序。反转两个源rows的回归仍生成相同完整内容及版本；本批没有改变两份现有投影字节。完整纯计算还校验Input冻结的idleRulesVersion，拒绝与传入普通规则混版，见装配验证。
+普通挂机触发器与权重行在投影前显式按原idx升序，沿旧BaseExcelCache及DropGroupSysCache的构建顺序固定随机调用和累计权重区间，不依赖工作表当前行序。交换源表行序不改变产物或版本。完整计算校验 Input 冻结的 idleRulesVersion，拒绝混用版本。
 
 ### 最小精灵的规则与展示派生
 
 tools/export_spirit_rules.py只恢复2000002闭包：定向读取runestype、runesability、runeskilltype，并引用item、heroskill和language的真实说明，生成后端`gameplay/spirit-rules.json`及共享目录`spirit-display.json`。默认同时检查两份结果，--write统一更新；客户端只得到能力/技能的只读说明，不接收随机权重或重新生成玩家属性。不要手改两份派生结果，也不全量恢复精灵旧表。
 
-SpiritDisplay引入时是第17张类型化表，曾由inventory配置组准备；四组入口已在本批退役，现在随完整配置包安装，不新增模块资源清单。V23实例的随机结果由服务端持久化，通过Snapshot.spirit_inventory传输，前端按实例key读取展示配置；缺展示配置明确提示，不生成假技能或退化成普通库存。32项合并配置/路径/活动/精灵检查及真实WS帧互通见当批证据。11-14专用SpiritInfoView批次当时为163份TS/33份Prefab/16包、共享JSON48和Maven32；这些是该批历史快照，不能互相替换或当作当前总数。
-
-展示闭包为4种能力、98项技能，392种全文组合检查通过；393×852独立H2本机预览实际检查8实例列表、两只不同属性/技能详情及关闭返回。上述是11-13通用详情的历史范围。11-14专用详情复用同一展示表，不新增映射清单；精确等级技能图及原图修正见[资源证据](validation/spirit-detail-assets-20261114.json)。392组合检查不等于98种技能逐项画面，也不替代发布包/MySQL验证。
+SpiritDisplay 随完整配置包安装。V23 实例的随机结果由服务端持久化，通过 Snapshot.spirit_inventory 传输，前端按实例键读取展示配置。缺展示配置时明确提示。精灵专用详情复用同一展示表。精确等级技能图的来源见[资源证据](validation/spirit-detail-assets-20261114.json)。
 
 语言表 key=# 为注释行，规范显式排除；数字文本语言键可用数字查询。所有有效配置主键均必须唯一；生成器和 ProjectConfigStore 同时拒绝重复键，失败不提交整组。
 
-2026-11-02 负责人确认两项功能分开，已在 opencondition.xlsx 的 opencondition 工作表完成标识拆分：
+opencondition.xlsx 的 opencondition 工作表使用两个独立功能标识。
 
 | 源行 / idx | 功能 | atom / 导出 id | 开放等级 |
 | --- | --- | --- | --- |
 | 88 / 85 | 福利-积天豪礼 | act_recharge_day_reward | 6 |
 | 138 / 135 | 积天累充 | act_recharge_accumulated_days | 13 |
 
-仅源表 B138 改名，两个功能分别按自身条件查询，不互相覆盖、不取较低等级。两行 open=5、condition_type=1、world_level=1、导出 open_server_day=0 均保持不变；表格样式与其他单元格也保持不变。此处只确定功能标识与原有开放条件，不定义充值金额、累计天数、活动周期、领奖重置等未提供规则，不开放支付或新玩法。
+两个功能分别按自身条件查询。两行均为 open=5、condition_type=1、world_level=1，导出 open_server_day=0。充值金额、累计天数、活动周期与领奖重置由对应业务规则定义。
 
 背包标签使用 item.xlsx 的 place：0 不在背包显示、1 装备、2 道具、3 碎片、4 特殊（当前页签美术为精灵）。type 是效用类型，不代表背包标签；隐藏显示不删除 Model 中库存，也不影响结算发奖。
 
@@ -134,8 +132,6 @@ SpiritInfoView.onOpen只登记当前实例键、按钮和库存监听；refresh�
 
 ProjectConfigStore拥有已安装文件和类型化主键索引，但不表示所有业务字段都是主键：ScoreCount的主键为idx，装备按mapping匹配属性；套装按type/num组合筛选；未类型化mainlevel仍从同一只读文件按level匹配。当前这些查询直接匹配只读行，不在页面重建Map，也不将属性编号当成ScoreCount主键。页面搜索/筛选列表、库存投影、布阵草稿、战斗单位/血量/Buff及本场表现资源Map有各自运行职责，继续保留。
 
-本轮沿用BagItemCatalog/HeroCatalog现有路径、类名和meta UUID，不为统一命名再加一层工具或兼容转发。前述19:54/20:14发布记录属于配置包接入批次，不能覆盖本轮无状态查询改造；当前源码、画面和发布验证范围以[开发进度](development-progress.md)为准。
-
 ## 类型化资源
 
 GameAssetPathUtils 按目录和原始文件名生成图片路径，GlobalRes 统一加载与赋图。CommonUiResources、ResourceCatalog和config/resource-catalog.json已删除。ResourceTypes只保存类型契约，ResourceAssetsUtils/ResourcePool负责请求合并与持有释放。
@@ -152,29 +148,6 @@ LoadingPlan显式配置三个阶段。tools/generate_resources.cjs只生成Prefa
 
 ResourceAssetsUtils复用ResourcePool的请求去重、失败重试、持有计数与关闭隔离；作用域退出只撤回自己的引用，由引擎按现有依赖和引用决定回收，不强制releaseAsset。页面实例与闲置Prefab回收已实现，阶段美术预加载和活动实例继续受保护；完整纹理内存预算、真实CDN下载和长期性能测量尚待完成，具体参数见[加载与缓存维护](staged-resource-loading.md)。
 
-## 历史查缺记录（2026-11-02）
-
-以下保留当时的入口、路径、数量和验证结论，不代表当前资源结构；IconCatalog、ItemIconById等旧入口现已退役。
-
-2026-11-02 此前批次复核发现旧 1172 条缺图记录大部分来自生成器误用物品 ID 拼接路径，忽略 item.icon 的 backpack/ 共享图片声明。现已按显式配置生成 IconCatalog，缺图降为 16 个引用、8 个不同路径；这是复用正确的现有图片，不是补造图片。当前三名初始英雄、初始库存及前 20 关奖励范围未发现必需缺图；保留配置引用仍有效，不能以未开放为由删除。
-
-本批收尾（2026-11-02）对旧项目的裸 Git 仓库 `G:/work/FsGame/Demo/mj/program/client/cocos_mxzg.git` 只读追溯：38 个现有 ref 的资源树，6,822 个去重的 plist/atlas/资源 JSON，113,887 条图集帧记录（含 aliases），33 个 item/herotype 配置版本。核对显式 icon、共享 ID 和命名差异；当前客户端扫描 22,361 份 meta、464 份 atlas 和 1 份 plist，并对照 asset-provenance.json。检索范围是这些分支尖端及本机现有来源，不等于穷尽所有历史提交或外部美术源。
-
-| 原缺失路径（ui/ 下） | 配置与影响 | 本批结论 |
-| --- | --- | --- |
-| bag/backpack_900006 | 900006 虹石，place=0；奖励/货币展示，当前背包隐藏 | 已检查来源未找到准确子图或可证实替代映射，待补美术 |
-| bag/backpack_900303 | 900303 冒险点数，place=0；保留冒险/奖励展示 | 已检查来源未找到，待补美术 |
-| bag/backpack_902038 | 902038 传承灵石，place=2；若获得则影响背包道具/详情 | 已检查来源未找到，待补美术 |
-| bag/backpack_906411 | 906411 蝙蝠侠盗（永久），place=2；保留皮肤道具/详情 | 找到准确原图并迁入：日本分支 jpn/backpack 图集的 backpack/906411.png |
-| bag/backpack_906431 | 906431 皮肤道具，名称键 706431 当前无语言行；place=2 | 找到准确原图并迁入：同图集 backpack/906431.png；不凭头像猜名称 |
-| bag/backpack_1100507 | 1300004 异空间碎片显式共享图，place=2；背包道具/详情 | 配置映射错误已修正：源表 item.xlsx 的 J1493 改为 backpack/1300004，重新导出，复用现有准确异空间碎片图 |
-| bag/backpack_3010001 | 3010001/3010003/3010004/3010007～3010012，九档自选充值包共图；保留物品展示 | 找到准确原图并迁入：魔兽梦境分支 hd/backpack-5 图集的 backpack/3010001.png；不开放充值功能 |
-| hero/hero-icon_20505001 | 物品 10505021 功夫大侠·胖达，place=0；保留英雄物品/奖励展示，非初始英雄 | 已检查来源未找到准确子图；不擅自换成相似英雄头像，待补美术 |
-
-三张源图按 plist 的 frame/sourceColorRect/sourceSize 从 RGBA8888 PVR 无损还原为 102×102 PNG，未改像素风格、未导入整套图集。906411/906431 源提交 `1d0ea5dc5b28201963cfb007305d5e80fb16faeb`（bucket/TW/日本），目录 `client/idle/res/jpn/ccbi-res/`；3010001 源提交 `71902442d3e832417892f2ac607ee930de3b2f37`（bucket/TW/魔兽梦境），目录 `client/idle/res/hd/ccbi-res/`。源配置分别确认相同 icon、物品类型和使用规则；完整来源条目已合入 asset-provenance.json。
-
-重新生成后剩 **4 个引用 / 4 张图**，均保留为待补美术，未判为可删除历史引用。异空间碎片另核对日本/多语言/魔兽梦境配置使用 backpack/1300004（名称键 710404、说明键 870004、用途一致），当前中国简体来源遗留的 1100507 在已查图集无对应帧。只改源表 J1493 并通过现有导出器重新生成 item.json；未改变用途或活动规则。当前 1300004 原图与日本同名图集帧美术一致，但像素版本不同，保留现有图片与 UUID，不用另一分支像素覆盖。三张新图未由本批正常首胜发放，不把资源加载验证算作对应皮肤/充值玩法验收。三张新增图片已通过真实 Creator 的既有资源作用域加载，尺寸 102×102，共享礼包 ID 指向同一 UUID。异空间碎片运行时复核已于 2026-11-02 后续独立验证批完成：当前 Creator 预览的 ProjectConfigStore 返回 backpack/1300004，ItemIconById[1300004] 指向 resources/ui/bag/backpack_1300004，既有资源作用域加载为 102×102 SpriteFrame，UUID 为 ad66e79b-695c-4c69-8a0a-18ae4e7adf8b@f9941。实际加载的原生 PNG 与仓库图片 SHA256 同为 5ac2f5035672f3fc7bf64e94d0a85ba5c34b14698f92ea4ddede624597c8d6a8，目视为蓝色晶体碎片，未回退旧地址或通用占位图。源表 item!J1493、导出、目录与 meta 再次一致；作用域已释放。证据保留在忽略目录 client/temp/mysql-phase-20261102。此次仅验证配置与资源加载，未写库存、伪造领奖或验收未开放玩法。全部保留 Prefab 序列化 UUID 另由结构审查验证。
-
 ## 美术追溯
 
-历史迁入记录的源包、stem、尺寸和映射集中在 [asset-provenance.json](asset-provenance.json)，只用于追溯。当前真值为资源/meta、生成目录和序列化引用。Spine、帧动画、字体及音频按现有导入器维护；不重铸 UUID，不为规范化键名改原图文件名。素材版权与渠道包体仍需独立验收。
+资源迁入的源包、stem、尺寸和映射集中在 [asset-provenance.json](asset-provenance.json)，只用于追溯。当前资源以资源/meta、生成目录和序列化引用为准。物品图标使用 item.icon 的显式路径与共享图声明，保留仍由配置引用的地址。Spine、帧动画、字体及音频按现有导入器维护；不重铸 UUID，不为规范化键名改原图文件名。素材版权与渠道包体仍需独立验收。

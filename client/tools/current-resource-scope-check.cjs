@@ -7,6 +7,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const zlib = require('node:zlib');
 const { bundleEntries, resolveAssetPath, resolveBundleFile } = require('../../tools/bundle-paths.cjs');
 const root = path.resolve(__dirname, '../..');
 const assets = path.join(root, 'client/assets');
@@ -125,7 +126,8 @@ function propertyAt(value, propertyPath) {
 
 /** 校验逐批原RGBA修复与Creator派生meta，返回可虚拟还原13号原整树的离线增量。 */
 function approvedEffectsChanges() {
-    const delta = read(path.join(root, 'docs/validation/effects-approved-delta-20261117.json'));
+    const compressed = fs.readFileSync(path.join(root, 'docs/validation/effects-approved-delta-20261117.json.gz'));
+    const delta = JSON.parse(zlib.gunzipSync(compressed).toString('utf8').replace(/^\uFEFF/, ''));
     assert.equal(delta.format, 'effects-approved-delta-v1');
     assert.equal(delta.baselineEvidence, 'docs/validation/battle-effects-move-20261113.json');
     assert.deepEqual(delta.assetEvidence, [

@@ -1,6 +1,29 @@
 # 英雄与主线阵容维护契约
 
-名册、当前公开战力和阵容保存的维护入口见本节、[英雄数据契约](hero-data-contract.md)、[通信契约](network-contract.md)和[开发进度](development-progress.md)。旧战斗规则、退役协议和当时的验收过程见文末历史记录。
+名册、当前公开战力和阵容保存的维护入口见本节、[英雄数据契约](#快照归属)、[通信契约](network-contract.md)和[开发进度](development-progress.md)。
+
+## 英雄名册与实例
+
+英雄名册归属当前区服的当前角色。同一英雄模板可以有多个持有实例。持久实例编号始终以字符串传输，阵容的站位、锁定和穿戴关系都指向具体实例。进化图鉴另按模板记录历史最高星级，遣散或消耗实例后仍可查已有图鉴进度。[快照类型](../client/assets/scripts/features/hero/data/HeroSnapshotData.ts)、[快照校验](../client/assets/scripts/features/hero/utils/HeroSnapshotUtils.ts)
+
+### 快照归属
+
+| 数据 | 实际写入与读取 |
+| --- | --- |
+| 持有英雄、状态和容量 | 登录、恢复及资产变动共用完整快照。应用校验角色归属与持久版本，英雄控制器提交只读名册。尚未同步容量时页面显示未同步状态。 |
+| 主线阵容 | 已保存阵容随名册提交。编辑中的站位由布阵页持有，保存回执与服务端状态版本由布阵控制器跟进。 |
+| 背包与装备 | 待穿普通装备由背包提供。英雄已穿的槽位、神装和圣器的实例关系随英雄状态更新。 |
+| 召唤及图鉴 | 模块从同一快照读取召唤资格、冷却和图鉴进度；奖励弹窗展示本次所得，玩家重新登录后仍从快照恢复名册。 |
+
+从[应用层资产提交](../client/assets/scripts/game/app/AssetStateBinding.ts)、[英雄控制器](../client/assets/scripts/features/hero/HeroRosterController.ts)、[名册 Model](../client/assets/scripts/features/hero/HeroRosterModel.ts)可以跟到状态校验、提交和视图刷新。传输格式见[通信契约](network-contract.md)。
+
+| 快照类型 | 字段或解释 |
+| --- | --- |
+| `OwnedHeroData` | `id` 是字符串持久实例编号，`templateId` 是数字配置键。同模板可持有多个不同实例。基础数据包括 `level/star`，另有可选的 `stage/baseStats/panelStats/equipment/gems/locked/deployed/evolution`。可选字段缺失表示未同步。空装备列表表示已同步且未穿戴，进化 `type=0` 且 `level=0` 表示已同步且未进化。 |
+| `HeroStats` | `hp/atk/def/spd`，分别用于基础成长和最终面板。面板记录已计与待计来源、完整度及可选个人战力，缺战力时不从四维猜测。 |
+| `HeroRosterInfo` | `capacity` 是含VIP与扩容的最终总格数，`buySpaceTimes` 是扩容成功次数。客户端读取容量与次数。 |
+| `MainFormation` | `formationId/unlockedIds/assistanceUnlocked/version/slots`，可选 `options` 提供允许站位。每个 `slots[position].heroId` 指向持久实例。缺 `options` 时不开放编辑。阵容版本与统一资产版本分开。 |
+| `HeroIllustrationProgress` | `templateId/maxStar`，记录每个模板的历史最高星级。 |
 
 ## 当前公开战力
 
@@ -58,7 +81,7 @@ HeroInfoView 以实际英雄实例打开。培养页签与材料、宝石、神�
 
 日服 `HeroListLayer.lua` 使用 `spine/act` 的 `act` 循环与原气泡资源。HeroListView 复用同一骨骼、资源池和颜色标签转换，位置、字号和宽度保存在 Prefab。定位 Widget 置于独立锚点，骨骼加载时改变自身尺寸也可保持原位置。切换元素只刷新列表，看板随页面关闭清理。
 
-对白来自原 `herobagjump.xlsx` 中的唯一当前配置，正文和按钮语言分别为 `3603` 和 `3602`。随登录后的 ProjectConfigStore 包加载。旧版点击指向特权面板的每日礼包页，当前入口使用统一飘字提示未开放。正式服名册画面
+对白来自原 `herobagjump.xlsx` 中的唯一当前配置，正文和按钮语言分别为 `3603` 和 `3602`。随登录后的 ProjectConfigStore 包加载。旧版点击指向特权面板的每日礼包页，当前入口使用统一飘字提示未开放。
 
 ## 英雄图鉴
 
@@ -72,11 +95,11 @@ HeroInfoView 以实际英雄实例打开。培养页签与材料、宝石、神�
 
 服务端 `HeroEquipmentService` 持有当前角色资产锁。穿戴从已同步的库存记录扣除一件，替换或卸下的装备退回背包。`game_equipment` 保留槽位记录和附魂等级，V37 增加穿戴状态及幂等回执；数据、资产版本、快照推送在同一事务协调。相同请求重放原结果，单件卸下核对槽位及当时的装备模板。面板、个人战力和主线输入共用已恢复的装备及套装来源。[通信契约](network-contract.md) · [后端事务](../backend/src/main/java/com/funsgamex/mxzg/hero/HeroEquipmentService.java)
 
-日服英雄详情依据 `jp-overlay/src/layer/heroinfo/HeroInfoLayer.lua`、`JpHeroPortrait.lua` 和正式服存档截图。当前把正式服映射实际引用的 115 张全身图收录在英雄 Bundle 内，由 `HeroPortraitUtils` 按星级和进化分支选择，缺图时沿用 Spine。培养栏复用旧页签、强化印记和技能角标。属性窗展示当前服务器同步的数值，附魂技能等未接入的面板来源继续由快照标识。正式服外观 · [立绘导入工具](../client/tools/import_hero_portraits.py)
+日服英雄详情依据 `jp-overlay/src/layer/heroinfo/HeroInfoLayer.lua`、`JpHeroPortrait.lua` 和正式服存档截图。当前把正式服映射实际引用的 115 张全身图收录在英雄 Bundle 内，由 `HeroPortraitUtils` 按星级和进化分支选择，缺图时沿用 Spine。培养栏复用旧页签、强化印记和技能角标。属性窗展示当前服务器同步的数值，附魂技能等未接入的面板来源继续由快照标识。[立绘导入工具](../client/tools/import_hero_portraits.py)
 
 人工修改从对应 View 的 @UIRegistry.view 进入模块 Controller。英雄普通召唤由 HeroRosterController 收发，布阵由 FormationController 收发，普通升级由 HeroLevelController 收发。会话隔离由 GlobalSocket 与 AccountController 统一负责。
 
-布阵保存回包记录服务器阵容版本。HeroRosterModel 更新至该版本后，仍打开的原提交页面才继续出战。保存期间禁用重复提交，结束页面撤销出战回调。正常推送或重连鉴权提供当前阵容。见 [页面维护](formation-ui-authoring.md)。
+保存、版本等待和界面释放见[阵容页面维护](#主线阵容页面维护)。
 
 ## 普通英雄升级
 
@@ -85,6 +108,36 @@ HeroInfoView 以实际英雄实例打开。培养页签与材料、宝石、神�
 客户端 `HeroLevelQuoteUtils` 读取已加载的配置及现有名册、角色和背包。费用不足时展示下一等级的成本，优先提示金币，再提示英雄经验。确认本次手动升级后 `HeroInfoView` 使用原 `upexp` 的30帧光效，60毫秒每帧，前100毫秒渐入，关页归还引用。
 
 服务端 HeroLevelService 在同一角色锁事务内完成等级与两项扣费，递增统一资产版本并保存回执。V32 保留旧单级回执并允许多级跨度，同幂等键不同参数拒绝。客户端每次点击只发一次，成功回包只供本次光效，等级和消耗由统一快照更新。见 [通信契约](network-contract.md)。
+
+## 主线阵容页面维护
+
+入口：英雄列表阵容按钮或主线出战按钮 → GlobalUI的remake-formation弹窗。页面参数在features/hero/ui/FormationView.ts的@UIRegistry.view定义；完整资源为client/assets/bundles/module/hero/prefabs/FormationView.prefab，列表格子为同目录FormationHeroCellView.prefab，复用HeroIconCellView与原美术。静态布局归Prefab，根窗口适配复用现有ViewportLayoutUtils。
+
+页面从 `HeroRosterModel` 的统一快照建立草稿。点击未上阵英雄时按格号填入首个开放空位，点击已上阵英雄或短按占用的阵位可以撤下。拖到开放空位会移动，拖到已占用的开放位置会交换，拖到无效位置、手势取消、关闭或重绘时头像回原位。九槽由预制体中的 `SlotInput` 统一接收触摸，同时覆盖前后排的有效格。进行中只移动原头像，更新草稿后才重新绘制。确认发送 `formation.save`，关闭放弃草稿。
+
+列表使用 SuperScroll＋SuperContent，按旧版四列纵向滚动。已保存的主线上阵英雄优先，同组按星级、等级、模板编号降序。格子、间距、边距和内收的 Mask 在 Prefab 中维护，默认视口完整显示两行英雄及星级。名单和已上阵位一起复用英雄列表的品质框、亮星、翼徽与等级；名单格不叠元素角标。`FormationHeroCellView` 的 `DeploymentOverlay` 依次绘制压暗和绿色勾，随草稿中的实例 ID 更新，草稿编辑时保持列表顺序。标题、主队页签、战力数字和阵位均按日服位置保存在预制体；普通布阵按钮为「保存」，战前确认还是「出阵」。
+
+战力通过 `formation.power` 只读预览本页草稿，沿旧 `GReqPreComputeStrength` 的队员口径。服务端读取该角色真实的普通参战英雄，加队伍元素光环后用[主阵容同源评分](#当前公开战力)逐人计分，不算阵型位置或独立助战格。只有队员集合或名册变化才重新请求；换位、筛选和旧回包不会改变当前草稿显示。此请求不保存阵容、不改顶栏已保存战力，也不更新历史峰值。空队伍由真实回包给 0。
+
+阵位开放及助战条件由服务端options投影。客户端只能编辑允许位置，不自行重算永久解锁。保存仍由服务端按旧版归一化；空阵拒绝，同模板后续条目跳过。阵型与站位同事务持久化并递增阵容版本，通过state.changed统一下发。
+
+阵型按钮通过 `GlobalUI.openChild` 打开 `FormationMatrixView`，使用 `Dialog` 层及共享模态，随出阵页关闭。窗口展示登录配置包中的 `battlematrix`、`battlematrixaddition` 和原语言标签。锁定阵型可以查看开放格、格位加成和解锁条件。只有统一快照已解锁的阵型可以确认，父页在应用选择时复核当前允许站位。
+
+阵型窗确认只更新出阵草稿。切换时按新旧开放普通格的相同序号迁移英雄，空格也占一个序号。基础阵型的第 5 格切换到阵型 2 后对应第 3 格。第 9 格助战在前后阵型都允许时留在原位，阵型窗只预览八个普通格。点击出阵才发起保存。
+
+出阵右上方的元素图标通过 `GlobalUI.openChild` 打开 `FormationElementView`，使用 `Dialog` 和共享模态。`FormationElementUtils` 从 `heroelemmul` 读取对敌克制倍率，从 `elementaddition` 读取同元素和五元素混合光环。光环按与主线战斗相同的表顺序取各组最后达标档，不同组的同属性相加。只统计当前草稿开放的普通参战位。对敌克制单列在图上，队伍汇总只显示已激活光环。
+
+上阵、撤下、拖动或切换阵型后，出阵页的汇总与元素图标使用同一次草稿投影。普通开放格在头像下方显示当前阵型的配置属性，空位也显示。切换草稿阵型时即时更新，关闭格隐藏，助阵位保留原标识。元素说明已打开时刷新同一实例，关闭出阵页时一并释放。
+
+FormationController 发送保存请求并记录成功回包的阵容版本，FormationSaveModel 只保存按钮忙态和该版本。HeroRosterModel 的权威阵容达到该版本后，当前提交页面才继续出战。快照通过正常推送或重连鉴权更新。保存结果不明时，查看同步后的当前阵容；普通保存不追查或自动重放上次操作。
+
+当前验证范围见[开发进度](development-progress.md)。
+
+### 当前生命周期
+
+应用初始化唯一 FormationController。View 读取唯一 Model 并绑定本页按钮和事件，configure 用于显式注入和回归测试。
+
+在途保存合并重复点击。关窗释放草稿、监听和出战回调，模块请求继续接受权威结果。退出/换号由应用清理模块保存进度，冷重登读取已保存阵容。
 
 ## 历史合同与规则核查
 

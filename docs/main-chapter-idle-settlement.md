@@ -1,39 +1,16 @@
 # 新主线挂机累计与领取事务
 
-更新于 2026-12-08。创角即开始累计。客户端65秒可点，冒险点满额先确认，服务端从60秒起受理。通用服务配置默认开启领取。玩家确认后，主线控制器只提交一次领取。服务端保留持久幂等及真实发奖记录，累计和资产随状态推送或重连首包更新。
-
-前端持久原单、查询回执和自动重发已退役。11-14、11-16的历史证据见持久基础及原恢复联调。11-17本机玩家入口见入口检查。
+创角即开始累计。客户端65秒可点，冒险点满额先确认，服务端从60秒起受理。服务端领取默认开启，可用 `MXZG_MAIN_CHAPTER_IDLE_CLAIM_ENABLED=false` 关闭。领取依赖可信开服时间与016、034、044三项活动控制。非生产启动可补齐本实例已启用区服的缺项，显式外部配置优先。生产区服由维护者提供可信数据。[活动控制](idle-activity-maintenance.md)
 
 ## 当前关卡目录、收益投影与开放范围
 
-主线配置目录与挂机基础收益投影现均覆盖原表全局idx 1～850，不能再将`idle-rules.json`理解为仅20关的清单。[export_idle_rules.py](../tools/export_idle_rules.py)按原`chapterreward.reward_base/drop_group`逐行导出全部难度，拒绝重复、断档及非法奖励；[IdleRules](../backend/src/main/java/com/funsgamex/mxzg/campaign/IdleRules.java)仍只做纯计算，不持有玩家进度。第21关使用自己的基础收益（首项270，20关为260），不沿用第20关封顶量；这些数值是一次基础周期的配置量，不是每秒量或全部权益后的到账承诺。
+[export_idle_rules.py](../tools/export_idle_rules.py) 按 `chapterreward.reward_base/drop_group` 导出全局1～850关的基础收益、随机掉落与各难度，拒绝重复、断档和非法奖励。第21关使用自己的基础周期量，例如首项270，第20关为260。主线新挑战独立由 `mxzg.main-chapter.challenge-limit` 限制，默认连续开放1～550关，权威 `MainChapterState.challengeLimit` 缺失表示未同步。服务启动预检实际开放范围。缩小范围后，原待结算挑战和原回执仍可恢复。551～850的奖励与守军三字段映射待确认。[当前进度](development-progress.md)
 
-实际新挑战独立由`mxzg.main-chapter.challenge-limit`限制，当前默认连续第 1～550 关，通过`MainChapterState.challengeLimit`同步。850行可查询不等于开放850关，也不等于所有关卡战斗或发奖依赖已验收。[MainChapterRewardService](../backend/src/main/java/com/funsgamex/mxzg/campaign/MainChapterRewardService.java)只对真正开放范围启动预检战斗敌方、首通奖励及后续挂机投影；未知依赖明确拒绝。旧pending和成功回执仍可在缩小新挑战范围后恢复，旧快照缺challengeLimit表示未同步，不能默认0或猜成全开。551～850的原奖励/敌方三维映射歧义仍待确认，不能用note擅自修正；当前静态闭包范围见[开发进度](development-progress.md)。
-
-挂机实际领取仍按锁内最高已通关全局idx读取该关收益，未通关不旁路领取。全目录导出会改变普通规则及组合输入的内容版本；**已提交V25回执只校验原审计自身、摘要和列，不要求等于当前规则版本，也不重新抽样或发奖**。新领取才冻结当前规则。第15关里程碑使用独立稳定配置键和V28回执，不与挂机requestId、累计版本或首通结算混用，见[里程碑完整链](main-chapter-milestone.md)。
-
-本轮`MainChapterConfigurationTest`9项（含连续1～20真实挑战/结算及各关配置敌方技能导出）、`IdleCatalogTest`3项、里程碑事务9项及真实WS1项共22项通过。挂机目录检查逐行覆盖850配置、跨20关的独立基础量和其他难度；它不证明未开放关卡的玩家挑战、实际收益全类型发放或本机画面通过。本批Creator实测由统一验收记录另行给出，不在此提前签收。
-
-## 当前基础和本批决定
-
-目前新主线沿用唯一`game_main_chapter_idle`计时表，V24增加随机累计/保底计数/操作版本，V25保存成功领取回执；独立挂机选人记录继续保留。`IdleRewardUtils.Result`是纯候选，不是到账证明；旧简化`game_idle/game_idle_receipt/IdleService`不能复用为新领取链。`chapter.claim`仍只负责挑战结算。
-
-负责人本批确认：
-
-- **创角即开始挂机。** 2026-11-19 按负责人观察到的正式服新号流程调整。计时起点取服务端角色创建时间减去旧配置的初始 60 秒。首次挑战、首胜、结算和重登均保留这段累计。
-- 保留两个门槛：**客户端65秒才允许点击，服务端60秒起接受**。客户端门槛不能代替服务端校验，也不把65秒写进收益公式。
-
-角色尚未首胜时，统一快照下发累计起点和 VIP 时长上限，收益关卡为 0，速率和遇敌阵容为空。首胜后按已通关关卡计算收益并下发领取能力。客户端使用公共 GlobalClock 的当前时间减去累计起点，并按上限截断。新领取需要当前时钟有效，服务端仍在受理事务中核算真实时长。[公共服务器时间](network-contract.md#公共服务器时间)
+角色尚未首胜时快照已有计时起点与VIP上限，收益关卡为0，速率与遇敌阵容为空。首胜后按当前最高已通关全局关卡投影基础速率及领取能力。只读快照使用服务器时钟和基础速率，领取在角色锁内读取完整输入。挂机遇敌战报供演出使用。挑战结算走 `chapter.claim`，独立里程碑使用配置键及V28回执。[主线里程碑](battle-controls.md#主线里程碑领取)
 
 ## 当前实现入口与开放边界
 
-- `MainChapterIdleStateRepository` 读取创角时间或已有累计。`MainChapterService` 在首次受理挑战时将同一起点写入累计表，之后由 `MainChapterIdleClaimService` 在 READ_COMMITTED 事务中消费。
-- 服务器开关 `mxzg.main-chapter.idle-claim-enabled` 默认开启，可设置 `MXZG_MAIN_CHAPTER_IDLE_CLAIM_ENABLED=false` 关闭。
-- 新请求关闭时返回IDLE_CLOSED；命中历史成功回执及status查询先于开关、当前权益、时长和版本判断。锁等待失败返回IDLE_BUSY，不能伪装NOT_FOUND。
-- `AuditV1`固定请求/归属、累计前后、完整计算Input/分窗/加成/理论量及真实结果，并保存SHA-256摘要和关键列交叉校验。未知格式或损坏拒绝，不重新计算。返回回执全部数值在提交前校验JS安全整数。
-- 宝箱点击交给 `IdleClaimBinding.begin`。满冒险点时打开通用确认框，确认后由 `MainChapterController.claimIdle` 发送命令、接收回包、通知原页面播放及交通用奖励。
-
-领取需要持久开服资料与三项活动控制。非生产服务可在启动时补齐缺失项，外部显式配置优先。日常 `dev.ps1 run` 自动载入现有 `backend/.local/idle-activity.yml`。生产区服需要由维护者提供可信数据。[活动控制](idle-activity-maintenance.md)
+`MainChapterIdleStateRepository` 读取创角时间或已有累计。`MainChapterService` 在首次受理挑战或快速战斗时把起点写入唯一计时表，之后由 `MainChapterIdleClaimService` 在角色锁及 READ_COMMITTED 事务内消费。客户端从 GlobalClock 外推当前时长，在获得同步能力后通过 `IdleClaimBinding.begin` 打开或跳过冒险点确认，通过主线控制器提交一次。原累计和资产由状态推送或重连首包更新。[公共服务器时间](network-contract.md#公共服务器时间)
 
 ## 旧规则如何进入新事务
 
@@ -55,15 +32,15 @@
 
 ### 计时初始化与已有数据
 
-新角色从 `game_role.created_at_seconds` 开始累计。首次挑战前的登录、重登和状态推送均从该时间推得同一起点，展示无需写库。首次受理挑战时在角色锁内落库并登记资产版本。事务回滚后重试仍从创角时间起算。已有通关记录时必须读取既有累计，缺失即拒绝。
+新角色以 `game_role.created_at_seconds` 减配置的初始60秒作为累计起点。首次挑战前的登录、重登和状态推送均从该时间推得同一起点，展示无需写库。首次受理挑战时在角色锁内落库并登记资产版本。事务回滚后重试仍从创角时间起算。已有通关记录时必须读取既有累计，缺失即拒绝。
 
 已有V17计时行保留原`started_at`，不能重新写成`now-60`或倒推未记录的首次挑战时间。未通过任何新领取事务的旧计时行，其新累计秒/计数初始化为0、空，操作版本从1开始：这是“新链未结算”的明确初值，不是旧玩家迁移或无活动兜底。缺行角色不能在领取请求中临时创建一份可领时长；有通关记录却无计时行时明确拒绝并排查。
 
-历史角色若创角时间为 0 且没有任何累计记录，首胜前的快照省略时钟，首次受理挑战时沿用当时的服务器时间。尚无累计记录时，未来的创角时间会导致快照和初始化失败，避免写入错误起点。已有时钟始终沿用原值，服务器时间若早于该值，领取返回 `IDLE_CLOCK_INVALID`。人工准备已通关的测试角色时，必须同时准备真实累计行。
+历史角色若创角时间为 0 且没有任何累计记录，首胜前的快照省略时钟，首次受理挑战时以当时的服务器时间减配置的初始60秒作为起点。尚无累计记录时，正常运行拒绝未来创角时间，开发时钟覆盖保留原起点。已有时钟始终沿用原值，服务器时间若早于该值，领取返回 `IDLE_CLOCK_INVALID`。人工准备已通关的测试角色时，必须同时准备真实累计行。
 
 ## 持久状态与回执
 
-以下字段已由V24/V25实现。扩展现有唯一计时表，不另建一份角色挂机状态；计数单独按类别存储，便于人工查阅。
+V24维护唯一计时表与分类计数，V25维护成功回执。旧 `game_idle/game_idle_receipt/IdleService` 退役。
 
 | 存储 | 当前字段和约束 | 所有者/更新条件 |
 |---|---|---|
@@ -85,13 +62,13 @@
 - 计算前后窗口/计数、普通分窗与三活动原始结果、各加成分项、最终理论奖励；继续保留既有Result的粒度。
 - **真实发放结果**：酒馆截顶/满级忽略等处理原因、实际钱包/库存变化、独立实例ID与属性、经验前后和升级附赠。理论奖励、实际到账和升级附赠分开，不能据前端背包差值猜奖励。
 
-历史重放直接读取并校验存储格式/摘要、归属和原请求指纹；不重读当前权益，不重新计算，不重新生成符文，不再次推进任何版本。存储损坏或未知格式明确拒绝，不能以重算补回执。
+历史重放直接读取并校验存储格式/摘要、归属和原请求指纹；不重读当前权益，不重新计算，不重新生成符文，不再次推进任何版本。存储损坏或未知格式明确拒绝。已提交V25回执验证原审计、摘要和关键列，按原规则版本重放。
 
-本方案不设成功回执自动TTL；以后若归档，原请求键、指纹、版本与可恢复结果必须仍可定位。删除去重记录后重新抽样不是“清缓存”。客户端页面/资源缓存策略与回执持久化无关。
+成功回执无自动TTL。归档须保留可查询的原请求键、指纹、版本与可恢复结果。
 
 ## 协议与状态归属
 
-消息已写入唯一契约`protocol/game.proto`：Frame新增31～34，分别是领取请求、指定回执查询、历史领取回执和查询结果；已生成TS/Java并验证互通，不新增业务HTTP、JSON或Base64回退。
+[game.proto](../protocol/game.proto) 的 Frame 字段31～34依次承载领取请求、回执查询、历史领取回执和查询结果。
 
 | 已实现消息 | 客户端可提交 | 服务端成功结果 |
 |---|---|---|
@@ -106,11 +83,11 @@
 
 同一通知追加可选`role_upgrade=8`（RewardRoleUpgrade），运行时为`roleUpgrade:{beforeLevel,afterLevel}`，afterLevel须严格更高。摘要只从原actual.experience连续链的首尾等级提取并冻结，不读取最新角色等级或由升级赠钻反推。服务端及客户端校验安全整数、requested＝accepted＋ignored、等级不倒退、同级无升级赠钻、升级有实际接纳量，以及相邻前后等级/本级经验连续。原回执身份不变，通知和历史恢复的内容指纹均包括升级等级；不得为升级另建一笔反馈身份或队列。
 
-现有`MainChapterIdleState`时间、rates、slots、lineup_version保留；已新增可选claim_state=9嵌套领取状态，包含格式版本、持久operation_version和明确的只读/允许请求模式。字段缺失、未知格式或默认0均不代表可领；当前request_mode为READ_ONLY/ENABLED。客户端对未知schema仅丢弃这项可选能力并限频记录，继续旧挂机演出。服务器开关保持关闭时，即使内部状态已建也不开放按钮；“允许请求”只表明协议及入口启用，不承诺本次完整权益输入一定可用。
+现有`MainChapterIdleState`时间、rates、slots、lineup_version保留；已新增可选claim_state=9嵌套领取状态，包含格式版本、持久operation_version和明确的只读/允许请求模式。字段缺失、未知格式或默认0均不代表可领；当前request_mode为READ_ONLY/ENABLED。客户端对未知schema仅丢弃这项可选能力并限频记录，继续旧挂机演出。关闭服务端开关时保持 READ_ONLY。ENABLED 表示可尝试领取，完整权益在事务内读取。
 
 只读快照不为计算“ready”而查询世界/礼包/三活动整套输入，避免未初始化活动阻断现有登录与挂机演出。只读rates也不升级为完整收益预报。客户端不需要窗口/保底的第二份权威副本。
 
-普通业务失败沿现有Failure回包；后续为版本冲突、未到最低周期、前置未知、未开放、忙/锁超时、请求冲突明确分类。status与claim一样，在数据库事务内通过RoleRepository锁角色并重新鉴权，再查回执；不能只拿进程内锁或先查再锁。status不创建状态、不装配权益、不改revision。没有持久处理中记录时不虚构`PENDING`；锁超时返回BUSY，不能当成NOT_FOUND。`NOT_FOUND`只表示查询这一刻尚无已提交回执，不能证明原网络包以后不会到达。
+Failure 分类包括 `IDLE_CLOSED`（新领取关闭）、`IDLE_VERSION_CONFLICT`（累计版本变化）、`IDLE_STATE_INVALID`（版本超出可消费范围）、`IDLE_CLOCK_INVALID`（时钟异常）、`IDLE_TOO_SOON`（未满周期）、`IDLE_NOT_AVAILABLE`（未首胜）、`IDLE_INPUT_UNAVAILABLE`（完整前置不可用）、`IDLE_REQUEST_CONFLICT`（同请求键异内容）、`IDLE_BUSY`（锁等待失败）。status与claim一样，在数据库事务内通过RoleRepository锁角色并重新鉴权，再查回执；不能只拿进程内锁或先查再锁。status不创建状态、不装配权益、不改revision。没有持久处理中记录时不虚构`PENDING`；锁超时返回BUSY，不能当成NOT_FOUND。`NOT_FOUND`只表示查询这一刻尚无已提交回执，不能证明原网络包以后不会到达。
 
 ### 最新状态与历史展示分开
 
@@ -136,52 +113,112 @@
 
 ### 与其他维护事务的锁关系
 
-领取先锁角色，再读取主线、累计和资产记录；重复获得同一角色锁不另建并行事务。活动维护目前锁区服及控制，领取只读其一次完整已提交投影，不持有区服/控制写锁，不能增加“角色→区服”和“区服→角色”的反向等待。世界快照使用已提交采样，不是全服锁；礼包等角色权益写入若后续恢复，必须遵守角色锁。
+领取先锁角色，再读取主线、累计和资产记录；重复获得同一角色锁不另建并行事务。活动维护目前锁区服及控制，领取只读其一次完整已提交投影，不持有区服/控制写锁，不能增加“角色→区服”和“区服→角色”的反向等待。世界快照使用已提交采样，不是全服锁；V103 特权商城的权益写入也按角色锁串行，快战在同一次角色锁内按服务器时刻读取权益。
 
 活动在读取后发布新revision，不追溯重算已冻结Input；这是一份已提交控制快照的领取，不承诺全服同一物理瞬间的跨表快照。回执保存确实使用的控制和世界信息，便于追溯。实例发放不能在角色锁内跨服务网络调用。
 
-## 真实发奖能力与阻塞项
+## 输入归属及冻结边界
 
-不能直接调用旧`IdleService.claim`：它仍写简化`game_campaign`经验，不是新版角色经验。`MainChapterRewardService.Plan`表示生成权威战报时冻结的该关首通内容，已接配置目录及独立开放范围，不再固定前三关；原计划字段与历史摘要不变。内部已委托`RewardGrantService`，不能将首通奖励内容当作挂机计划。
+以下是内部输入契约，实际类型见`IdleRewardInputService.Input`；MainChapterIdleClaimService 在原角色锁事务中冻结它并保存审计结果。客户端不提交加成、奖励数量或权威时钟。
 
-| 结果类型 | 可复用能力或实际缺口 |
-|---|---|
-| 金币/钻石 | 已修正RoleRepository.creditCurrency：事务内FOR UPDATE读取两余额，分别Math.addExact全部校验后一次写入；不把两币种相加判断奖励有效性。任一溢出不写另一币种，也不推进revision |
-| 角色经验900003 | 复用RoleExperienceService.credit及RoleRules真实升级规则，冻结前后经验与升级钻石；满级忽略须记录，不能写game_campaign.role_exp |
-| 英雄经验900101、普通装备/碎片等 | 复用InventoryService中确已支持的类型入口；余额存储不等于开放英雄升级或穿脱 |
-| 酒馆点900401 | 按领取时最高已通关关卡冻结chapterreward.tavern_point_max，当前前三关均11000；与首通Plan的上限同源，但不复用首通奖励内容。先合并同物品理论量，再按正剩余额度截取，已超上限不倒扣；冻结实际量及原因，不能任意inventory.credit |
-| **月兔精灵·蓝2000002（旧RUNE/item.type=8）** | 普通group1001的掉落表10013会产生，前三关同样可能命中。SpiritRules/SpiritInventoryService在可信外层事务中逐件生成并保存真实实例；已接共享发奖并在新领取成功回执冻结真实UUID、能力与技能，不能把内部领域及关闭入口的恢复机制当成已开放领取 |
-| 期限物品 | 当前普通＋三活动奖励ID未命中期限配置；若规则扩大到该类型，复用TimedInventoryService及已确认上海自然日规则，不降格普通库存 |
+| 输入 | 来源与所有者 | 当前冻结与校验 |
+|---|---|---|
+| 领取上下文 | 已认证角色、区服、请求标识及内容指纹 | 按角色/请求标识持久幂等；同标识异内容拒绝 |
+| 计算时刻 | 服务端入口捕获一次Unix秒 | 本次Input与礼包/活动判断共用，不从客户端取值 |
+| 主线与累计状态 | 当前主线所有者及V24挂机累计记录 | 角色锁内读取；实际挑战范围从权威主线快照取得，不能用说明页选中关卡；随机计数和操作版本随领取事务消费 |
+| 基础配置 | 当前IdleRules投影 | 保留周期、基础资源、分类随机和保底；读取输入时不抽样 |
+| 羁绊VIP | game_role.goddess_vip及goddessvip | 同次读取决定基础加成与最大秒数；正VIP缺配置拒绝 |
+| 神职 | game_role.clergy_level及clergyprivilege | 0与未知等级分开；6/10累计条目独立返回，不能从900007库存反推等级 |
+| 世界等级 | WorldLevelService的本区已提交快照及worldlevelgainexp | 未达等级门槛可明确不适用；达到门槛必须有可信快照。保留等级/采样及生成信息，不把进程代次当持久revision |
+| 礼包 | PrivilegeGiftService的game_privilege_gift原始持有记录 | 保留字符串记录ID、重复配置、active及期限；endTime=0永久，否则now<=endTime有效，active不参与奖励过滤；读取不清理 |
+| 三活动控制 | IdleActivityService的game_idle_activity_control和game_server.opened_at_seconds | 单次SELECT冻结16/34/44完整控制、期次及revision；缺区服、缺行、空表或非法字段均拒绝，不补“未发布” |
+| 活动掉落规则 | 独立backend资源idle-activities.json | 保留等级门槛、轮次、原奖励、固定周期和明确概率；构造校验，不在输入查询中抽样 |
+| 随机源 | 新领取由服务器提供，纯规则可注入 | 不来自客户端；成功回执重放不重新抽样 |
 
-实际普通＋三活动奖励ID并集15项，各自生成/分发能力不能以“纯计算全通”代替整次原子发奖。共享发奖及实际结果已收敛，MainChapterIdleClaimService已将真实结果与V25成功回执同事务冻结；资格和幂等仍各归业务。不扩展养成/穿脱入口。旧内部RUNE/符文与背包显示“精灵”指同类实例，下面按实际中文名称描述。
+VIP最大时长已接入主线只读快照：0级21600秒、2级25200秒、13级64800秒。`IdleRules.roll`的原入口保留基础上限，重载接受同次权威VIP规则的最大秒数，已有18小时跨两次累计重置回归。羁绊养成写入有独立范围，领取读取现有持久VIP。
 
-### 已实现的共享发奖与实际明细（11-14）
+## 当前只读调用链
 
-入口是`reward/RewardGrantService`，只接受服务端可信最终理论量、同一次业务冻结的服务器秒/酒馆上限及随机源。加成逐条取整归现有纯规则，最终同ID用精确加法合并后才分发。`requireSupported`已由MainChapterIdleClaimService在抽奖前调用：按本关基础资源、当前group全部正权重掉落及冻结适用活动行导出候选，不手写15ID清单；缺正权重表或总权重溢出也在抽样前拒绝。
+`IdleRewardInputService.current(roleId,nowSeconds)`在角色锁事务中读取角色上下文、一次世界快照、一次礼包持有快照和一次活动控制快照。Input冻结服务器秒、gifts、baseBonuses、clergyBonuses与ActivityInput；rulesVersion保留组合权益规则内容版本，新增idleRulesVersion单独保存普通挂机rules.data().version。IdleRewardUtils拒绝普通规则混版；查询不抽随机、不修改资产/计数/礼包或活动状态。
 
-11-14该批已支持真实item.type的1/2/3/5/6/11、已恢复的2000002精灵及三种已有期限配置（type16，mode17）；特殊类型核对实际ID，其他类型拒绝，无默认堆叠分支。11-17因第15关里程碑完整接线，共享入口另接type7真实英雄实例创建，详见[里程碑与英雄反馈](main-chapter-milestone.md#共享英雄发奖和反馈)。普通装备/碎片仍按配置堆叠，不新建装备实例。合并后精灵、期限及英雄实例单次各至多1000件，为整单拒绝的技术保护，不是持有容量，不裁剪奖励；11-14列举的15ID没有期限物品，不能将这份历史并集当作850关全量白名单。
+- `IdleRewardRules`保存system/goddessvip/worldlevelgainexp/clergyprivilege不可变规则。VIP0不追加；世界差按idx升序首个闭区间匹配，无区间明确不追加；神职合法0级与未知键分开。
+- `WorldLevelService`在独立已提交只读事务中按本区前50名求平均，空服1，首次及后台每5分钟刷新已使用区服。成功提交后发布快照，失败使该区失效并保留重试入口。新回执已冻结实际输入，不只保存generation。
+- `PrivilegeGiftService.held`只读全部原始持有记录；可信表零行才代表无持有，缺表/读取失败拒绝。`PrivilegeGiftRules`筛三个IDLE效果；先统一期限后适用配置，有效缺配置拒绝，过期未知配置可跳过。记录/条目各自取整，不混入BUY_GOLD，不按show_level排除已持有权益。
+- `renewedEndTime`只计算有限期限覆盖与0天保留旧期限，不叠剩余、不套用期限物品减1秒。已落地的 V103 特权商城单独在 `PrivilegeShopService` 管理购买资格、订单和每日领取，通过 `PrivilegeShopRepository` 写入角色权益。挂机输入保持只读。
+- 主线只读显示只调用maximumSeconds；不会为计时读取整套活动控制，基础rates和既有挂机演出保持独立。
 
-`RewardGrantResult`保留每项requested/credited/ignored及减少原因，包括满级经验与零到账酒馆点；另保存经验前后、实际接纳/忽略量、升级附赠钻石、钱包前后、普通库存稳定身份/余额、酒馆冻结上限及期限/精灵真实实例。普通库存保留历史`stack:`字符串ID，不能统一改成UUID。实例明细直接来自写入口，不调用会清理过期项的完整快照来猜测到账。
+## 活动只读输入与控制维护
 
-共享入口加入外层事务，不拥有业务请求ID或持久幂等；直接重复调用仍会再次发放。调用方须先查成功回执，发奖后在同一事务保存结果；失败整体回滚，提交后由既有AssetSyncService统一推送。历史结果与当前资产快照分离，后续改资产或清理过期项不能改写回执。前三关首通也已复用此分发；11-16本地主线增量在原ChapterReceipt追加actual=6，基础rewards和升级bonuses分别保留，正常/冷恢复复用同一明细，见本批主线记录。挂机领取协议及V25回执已完整携带和保存真实结果；两条业务的回执身份及资格仍各自管理。
+V21将`game_server.opened_at_seconds`保留为NULL，并新增按server_id/activity_id唯一的`game_idle_activity_control`。**不seed控制行、不用迁移执行时间充当开服时间。** 每个区服必须有16、34、44三行明确状态；零行或缺一行代表未初始化，整次完整输入拒绝。显式publication_state=0才表示已确认未发布；它不等于旧活动status结算标记。
 
-11-14共享发奖批曾保留“缺900401按0”的初始化差异；11-16已由独立TavernPointService/V26恢复旧规则。迁移已有900401记录时按原量保存，合法0和超额都不补差；真正无持久记录才按同源system.tavern_initial_item=2000懒建一次，旧常量3000不作兜底。共享发奖/GM/快照复用唯一领域，不把初值伪装成本次奖励，不改旧成功AuditV1的JSON或hash。旧证据见初始化与同步核对。
+`IdleActivityService.current`一次联合查询读取区服开服时刻及完整三控制。已发布期必须包含start/end/clear秒、turns、turns_time、limit_days及持久revision；016/034轮次从1开始，044旧运营发布可保留0且掉落不使用该字段。未发布保留明确状态，不生成可计算期。`ActivityInput`冻结openedAt、确实使用的openDays及按016→034→044排列的entries，每项保留原Control、期次/revision、适用原因与适用时Drop。
 
-Snapshot 字段11 tavernPoints 携带 schemaVersion、adventureCount 和 limit。limit 取同次最高通关关卡，未通关时取第一关。当前值由 AccountModel 保存，历史回执中的冒险点只供展示。满额确认用当前 `adventureCount >= limit`，达到客户端等待门槛并有 ENABLED 能力后才弹出。取消、空白关闭或换号均结束确认，提交的累计版本由服务器校验。酒馆任务及扣点协议暂未开放。
+适用判断依次排除未发布、记录期外、角色等级不足，再按负责人确认的Asia/Shanghai旧零点ceil算法计算一次开服日数，判断持久limit_days，最后精确选掉落行。记录期两端均含，clearTime不延长掉落记录期。016要求角色等级>1，034要求>10；044不增加角色等级门槛。适用时缺开服时刻或掉落轮次则整体拒绝，不回退零收益。
 
-### 已修正的通用事务前置
+最低开服天数来自旧`PromotionControl.limitDays/limit_days`，由活动权威控制维护；不是`promotioncontrol.xlsx.open_server_day`，后者只在旧周期初始化时生成首期startTime。旧`BasePromotionService.getPromotionInfo/tryResetPromotion`会创建并按全局turns/turnsTime重置角色记录；新版当前只读投影控制轮次，不创建角色活动对象。当前初始化、发布和周期推进已归IdleActivityMaintenanceService；角色活动进度重置及清理副作用仍未接入，不由只读层承担。
 
-原AssetSync自定义去重集合没有随REQUIRES_NEW挂起，真实独立H2已复现：提交后期限实例删除成功，内层revision仍被当成外层重复登记而跳过；外层A/内层B的通知也会混批。现已在TransactionSynchronization.suspend/resume中隔离和恢复集合，afterCompletion仅解除同一对象的绑定。普通嵌套、提交后回收、内/外回滚和后续新事务均有专项覆盖。
+`IdleActivityRules`保存纯掉落规则：016/034同轮次取最大idx行，044取最小idx行；固定次数和随机命中次数先相加，再倍乘原奖励列表。随机沿[0,1000000)抽样并用<=判断，显式0仍抽样且抽到0命中；实际随机周期60秒，源表“每5秒”仅保留差异记录。读取输入只查门槛和行，不调用drop。
 
-提交后的通知异常现按角色隔离并记录，不让已提交业务因通知失败报作资产失败，也不跳过同事务其他角色；日志故障同样不改变提交结果。最新快照仍可能因回收/阵容刷新推进独立revision，不因此改写历史回执或省略新领取外层幂等。最初3项定向复现失败，修复后9项同步专项通过；13类75项关联回归通过，最终日志隔离收口后16项同步/钱包复验通过，见本批证据。不是75＋16个不同用例，也不替代未来领取事务验证。
+`tools/export_idle_rules.py`默认检查和`--write`同时处理原idle-rules.json与独立idle-activities.json；活动定向读真实sheet及未标记gain_chance，不全局放开未标记列，不恢复客户端活动表。当前配置闭包见[配置管线](config-pipeline.md)。
+
+### 区服控制维护
+
+V21不预填开服时钟及三项控制，V22保存持久调度点与044可信发布版本、指纹和兑换配置。由 `IdleActivityMaintenanceService.initialize/configure/publish044/maintain` 先锁区服、再按16/34/44顺序更新。维护只变更区服控制，领取读取已提交投影。显式维护配置默认关闭，只作用于配置列出的区服。首次启动、循环0/1/2、严格 `now > next_start_seconds`、044同版幂等、有效期内开始不得后移、上海零点两类开服日算法及发布字段由[活动维护](idle-activity-maintenance.md#首期和周期边界)归口。
+
+## 缺失与无加成必须分开
+
+| 内部结果 | 当前示例 | 处理边界 |
+|---|---|---|
+| 可用 | 合法VIP0、神职等级、完整礼包表、完整活动控制及适用行 | 提供冻结输入；0必须是经验证的真实值 |
+| 已确认不适用 | 明确未发布、记录期外、等级/开服天数不足、世界门槛未达、可信礼包表无持有 | 贡献0并保留原因；不用读取不适用活动的掉落行 |
+| 无法确定 | 活动空表/缺行、适用时缺开服秒/轮次配置、缺表/读取失败、非法规则或世界快照不可用 | 整次完整输入拒绝；新领取事务回滚，不消耗起点、提交部分奖励或成功回执 |
+
+自举或区服维护可建立缺项。领取始终要求持久开服资料与控制，主页维持基础速率和演出。
+
+### 纯计算及随机口径
+
+神职输入保留旧列表粒度：基础各项独立；普通随机在同一累计窗口先按物品合并，跨43200秒窗口仍分开；016/034/044分别保留整份倍乘后的奖励列表。之后拼接交神职逐分项ceil，不跨来源/跨窗口提前合并，也不把单次活动的每次掉落另拆为向上取整项。其他加成只以原基础资源为底数，各条独立截断，不连乘。
+
+`IdleRewardUtils.calculate`已作为静态纯入口串联同一服务器随机源：先活动016→034→044，再普通随机，最后神职。抽样顺序与神职列表顺序分别保存；交给神职的原始列表依次是基础、普通分窗、三活动。活动使用Input已冻结的Drop静态计算入口，不查询current或重新选行；普通结果只使用baseRewards/dropRewards，不把已合并的roll.rewards重复加进总量。
+
+Result冻结Input、关卡/本次秒数、计算前累计秒与counter副本、ordinary、按016/034/044排列的三份活动结果，以及outcome中的独立加成分项和最终总量。纯方法不读数据库/时钟、不提交资产；MainChapterIdleClaimService已在角色锁内校验原回执和操作版本后调用，再将真实发奖、累计消费及成功回执一起提交。候选本身仍不是到账证明。
+
+首个抽样前统一校验完整三控制顺序、状态/期次/Drop的一致性、所有基础加成/神职条目、previous计数、时段及普通规则版本；还用冻结开服原值与同次秒核对日数，并拒绝明显矛盾的不适用原因。016/034具体等级资格仍归权威输入层，纯入口不认证或重查权益。可提前判定的非法输入不消费随机；晚期倍乘或合并溢出拒绝整份候选，previous保持不变，已消费的随机源不假装回滚。
+
+随机消费沿各旧入口：普通lucky的0/百万概率短路不抽；权重沿旧Hutool的nextDouble乘总权重，单行也抽；数量上下界相同仍走nextInt(min,max+1)。活动0/百万及神职0/满概率仍按各自旧循环抽样，零秒不能整链提前返回而跳过已解锁神职的抽样。
+
+## 真实发奖能力与边界
+
+### 已实现的共享发奖与实际明细
+
+`RewardGrantService` 接受服务端最终理论量、冻结服务器秒、酒馆上限及随机源。转交前按规则逐条取整，同ID理论量用精确加法合并。领取在抽样前按本关基础资源、当前掉落组的正式条目和适用活动行预检全部可能奖励。缺正权重表或权重溢出直接拒绝，支持类型以实际发奖配置和领域装配为准。
+
+| 实际发放 | 规则与结果 |
+| --- | --- |
+| 金币/钻石900001/900002 | 持锁读取两余额，分别用精确加法校验后更新，任一溢出回滚两币种及版本 |
+| 角色经验900003 | 使用 RoleExperienceService 与真实升级规则，记录前后经验、满级忽略和升级附赠钻石 |
+| 英雄经验900101、普通装备与碎片 | 普通库存按配置堆叠，返回余额和原稳定记录ID，兼容 `stack:` 字符串 |
+| 冒险点900401 | 本次最高已通关关卡冻结 `chapterreward.tavern_point_max`，例如前三关均11000。按剩余额度截取，超额时不倒扣，真实实际量及截顶原因入回执 |
+| 精灵2000002 / type8 | 普通组1001的表10013可产生，由实例领域逐件生成记录，冻结实际UUID、能力和技能 |
+| 期限 / type16、mode17 | 已配置的奖励走 TimedInventoryService，每件独立，期限按上海自然日 |
+| 英雄 | 共享入口支持 type7 和已配置的定星英雄卡 type9。模板与真实新实例分开，沿[通用英雄发奖](battle-controls.md#共享英雄发奖和反馈) |
+| 神装 | 共享入口支持指定道具910200 / type14，按实际抽中的模板汇总并生成独立实例 |
+
+精灵、期限和英雄单笔各至多1000个实例，超限整单拒绝。普通物品及特殊类型分别校验，缺发奖路径时整单回滚。共享入口的持久幂等归外层业务。V25冻结挂机结果，逐关首通独立使用 `ChapterReceipt.actual=6`、基础 `rewards` 和升级 `bonuses`。历史结果使用写入口实际返回的 `requested/credited/ignored` 和原因，连同钱包前后、经验、稳定库存身份及各类实例持久保存，之后的资产变化或过期清理不能改写回执。
+
+V26 `TavernPointService` 迁移已有900401记录的真实数量，合法0与超额均保留；仅无持久记录时按 `system.tavern_initial_item=2000` 初始化一次。GM、共享发奖和快照使用同一领域。初始化值不计入本次奖励。Snapshot 字段11的 `tavernPoints` 包含 `schemaVersion/adventureCount/limit`，未通关时上限取第一关。AccountModel 保存当前值，历史回执用于展示。达到 `adventureCount >= limit`、客户端等待门槛及 ENABLED 能力时先走通用确认。取消、点空白或换号清理确认。酒馆任务及扣点协议暂未开放。
+
+### 嵌套事务与通知
+
+AssetSyncService 通过 `TransactionSynchronization.suspend/resume` 隔离 REQUIRES_NEW 的去重集合，afterCompletion 只解除本事务的绑定。提交后的期限回收或阵容刷新可能另外推进资产版本。通知异常按角色隔离并记录，同事务其他角色仍获通知，日志异常不改变已提交结果。
 
 ### 精灵最小范围已实现
 
-负责人已确认恢复此最小范围：2000002真实生成、持久保存、统一快照及背包精灵分类的只读展示/详情。现在由SpiritInventoryService加入调用方事务并取得真实角色锁；普通InventoryService按item.type=8拒绝堆叠读写，GM旧通用item路径已按11-14后续授权仅为2000002分流至真实实例服务，其余未恢复精灵拒绝；不制造无属性的假精灵。发现既有错误堆叠时拒绝整包，不猜补随机属性或自动迁移。
+2000002真实生成、持久保存，资产快照同步到唯一 BagModel，背包显示只读实例详情。SpiritInventoryService 加入调用方事务并取得角色锁。普通 InventoryService 拒绝 type8 堆叠读写，GM 仅允许2000002走真实实例服务。发现既有错误堆叠时拒绝整包。
 
 V23的game_spirit每件保存独立UUID、角色归属、能力/技能及未开放默认字段。Snapshot可选字段10的SpiritInventory显式schemaVersion=1，真实无持有返回空items；老协议缺字段在BagModel保留spiritSynced=false，不能冒充已同步空集合。初始化/推送/重连通过原AssetStateBinding、BagController提交唯一BagModel，不增加库存查询或发放请求。
 
-同一角色单次grant至多1000只是内部技术批量保护，超限在抽样前拒绝，不截奖；不是持有容量。跨调用可持有1001及更多合法实例，专项已验证。外层必须把返回的真实实例结果与将来的业务回执同事务保存；本服务不独立提供操作幂等，重放不得再调用grant。
+同一角色单次grant至多1000只是内部技术批量保护，超限在抽样前拒绝，不截奖；不是持有容量。跨调用可以持有超过1000个合法实例。外层必须把返回的真实实例结果与业务回执同事务保存；本服务不独立提供操作幂等，重放不得再调用grant。
 
 | 内容 | 当前实际依据及拟定边界 |
 |---|---|
@@ -192,57 +229,47 @@ V23的game_spirit每件保存独立UUID、角色归属、能力/技能及未开�
 | 2000002技能 | 固定1技能；等级1/2权重8000/2000，各有49个不同技能ID；技能ID权重分别含1/3和1/5，不能均匀抽取。第二技能数组空，不扩大到高稀有双技能的重抽链 |
 | 能力 | 4种类型均匀抽，稀有度2对应生命1476、攻击146、防御21、速度5；持久单能力ID，展示按稀有度＋能力ID读配置 |
 | 配置闭包 | export_spirit_rules.py定向读三张精灵表及实际item/heroskill/language，保留未标记随机列；输出服务端spirit-rules.json和客户端spirit-display.json，默认检查、--write更新。统一export_gameconfig派生分支复用同一函数，不新增模块资源清单 |
-| 幂等与同步 | 同事务插入实例并推进统一revision，读取/重连不重抽；独立实例集合经统一资产入口交唯一BagModel，不在页面维护另一份资产。本批新挂机事务已用V25成功回执冻结结果，开发GM仍保留其自身回执边界 |
+| 幂等与同步 | 同事务插入实例并推进统一revision，读取/重连不重抽；独立实例集合经统一资产入口交唯一BagModel，不在页面维护另一份资产。V25冻结挂机实际结果，开发GM保留自身回执 |
 
-旧源码存在描述符与展示类型不一致：真实Java生成/持久/回包始终只有一个能力，另一份proto及Lua描述符却写repeated；单个未packed整数在wire上兼容，但Lua转换保留数组，而RunesTipsCtr按标量查询，可能缺失基础属性展示。这不是“应生成多能力”的证据；新版独立协议应保持真实单abilityId，不引入多能力玩法。旧实际画面未核，保留显示差异记录，不称已经验收。
+旧源码存在描述符与展示类型不一致：真实Java生成/持久/回包始终只有一个能力，另一份proto及Lua描述符却写repeated；单个未packed整数在wire上兼容，但Lua转换保留数组，而RunesTipsCtr按标量查询，可能缺失基础属性展示。新版保持真实单 `abilityId`。旧实际画面仍待核对。
 
-11-14按正式服将精灵格改为不显示数量，并由BagView打开专用SpiritInfoView。基础属性、数值、技能图标/名称/全文分区读取真实实例；4种能力×98项技能的392组组合继续检查精确特性、技能等级及全文。完整静态Prefab、Widget/统一比例和共享模态负责布局，不运行时拼装。98张原技能图及圆框直接复用并修正历史透明边缘，原UUID保留，见[资源证据](validation/spirit-detail-assets-20261114.json)；养成四按钮只显示未开放说明。前批领域/WS证据仍见实例记录，不把这些检查扩称98技能逐项画面或新发布包验收。
+背包格隐藏精灵数量，详情按真实实例显示能力、精确技能名称、等级、全文和图标。[精灵详情绑定](bag-mvc-maintenance.md#物品装备与精灵资源归属)
 
 ## 断线、重启和换号恢复
 
-1. 每次玩家确认提交一笔领取。客户端不写 IndexedDB 原单，不调 `chapter.idle.claim.status`，也不主动重新鉴权或补发。状态查询保留在服务端协议，供原回执验证使用。
+1. 每次玩家确认提交一笔领取。客户端使用正常推送与重连鉴权同步。状态查询保留在服务端协议供原回执验证，前端不保存原单、补查或重发。
 2. 状态推送先到就按快照更新累计、冒险点、钱包和库存。回包先到仍等统一快照交付资产。只丢领取回包时可能仍收到通用奖励通知。回包与通知都丢失时，普通重连或冷重登恢复真实到账，旧现场动画不补播。
 3. 换号时由 `AccountController` 结束旧请求交付，应用清理确认窗和反馈。现场动画只交给发起时的页面显示期。
 
 服务端按请求键返回已提交结果，并用操作版本保证同一份累计只消费一次。
 
-### 独立真实领取联调
+## 旧版宝箱表现与配置
 
-[IdleClaimRecoveryPreview](../backend/src/test/java/com/funsgamex/mxzg/IdleClaimRecoveryPreview.java) 只在测试类路径使用回环地址、随机端口和独立 H2。[idle-claim-live-review.cjs](../client/tools/idle-claim-live-review.cjs) 提供「运行领取检查」按钮，验证正常领取、丢领取回包和丢状态推送。工具复用真实主线控制器、WebSocket 和资产入口。
+旧客户端相对 `client/cocos_mxzg/client/idle/src`。`layer/battle/BattlePanelLayer.lua:getBattleHarvestProgress/getBattleHarvestStatus` 计算从起点到服务器当前秒的累计，除最大时长后限制为0～100，再向下取整。整数百分比≤2、≤5、≤10和>10对应 `spine/res-block` 的 `normal-1` 到 `normal-4`，同档复用骨骼。计时以小时:分钟显示，累计严格大于 `battle_bubble_show_time=600` 秒才显示气泡。横向 `IdleProgress` 共用这一百分比。
 
-本批独立 H2 与真实 WebSocket 检查通过，覆盖正常、丢回包与通知、丢状态推送。每次领取只消费一次，重连仅重新鉴权。11-16带原生 IndexedDB 的五组联调使用的是已退役的客户端方案。11-16历史联调证据
+`BattlePanelLayer.ccb` 的宝箱挂点包含 `menu.y=85`，640设计宽下相对面板中心的y为 `240+85-184.5=140.5`，`node_bubble` 无额外位置偏移。领取旧动作 `collect-N` 使用原档位，`normal-0` 的排队延迟1.5秒，2秒内普通刷新不覆盖收取动作。两段延迟均属于现场动画。旧 `BattleHandler.idleLineupAwardList/idleAwardReceive` 用3004读时钟、3005领宝箱，3002是挑战结算。旧 `BattlePanelLayer:onIdleReward` 检查 `idle_drop_frequency+5`，`goCoffeeCtr` 查 `tavern_point_max`，旧 `system.lua` 提供初始60秒、周期60秒与43200秒重置，`RoleVipService.getIdleMaxTime` 提供基础21600秒加VIP配置。旧5002与宝箱动画各自触发，新版按真实领取回包和通知处理。
 
-## 现场收取与通用反馈（11-16）
+挂机阵亡跟随旧 `BattleIdleLayer` 的 `HeroDead/HANG_HERO_DEAD` 与 `runResCollectAction`。每次8～12张图只从900001/900002/900003/900101中取，起点各轴偏移-49～50、缩放0.605～0.8，1秒到旧收集点(80,270)，缩放0.905～1秒至0.6。新版收集点(-240,85.5)由飞行显示类换算，正式挑战不触发，图标只演出。关页先标记行军显示释放再停止遇敌，避免把借出的英雄还给同帧销毁的槽。
 
-旧版点击满足65秒门槛后，在`BattlePanelLayer.onIdleReward`按点击前时长计算四档，本地重置计时、发送3005并立即播放收取，不等待领取成功回包。5002由`BackpackResponse`直接打开共用奖励窗，3005回复本身不负责弹奖；动画与奖励窗独立进行。`collect-N`之后延迟1.5秒排入`normal-0`，两秒守卫阻止普通刷新覆盖动作，**两个时间都不是弹奖延迟**。源码与精确定位见收取时序审计。
+面板中央章节图标沿旧 `btn_icon → onRewardInfo`。旧 `MissionRewardInfoCtr:updateScrollView` 分开显示首通奖励与挂机候选，后者按类型去重 `reward_base/reward_unique`。新版 `ChapterRewardInfoUtils` 投影原顺序下的全部850关，纵向关卡及横向产物用静态 Prefab 与 SuperScroll，物品说明复用只读 BagInfoView。候选清单表示关卡产物种类。
 
-当前主线控制器收到匹配本次点击的成功回包后，发出 `main-chapter.idle-collection`，并把实际发放交给通用奖励队列。收取使用回包的 `seconds/maxSeconds` 选择旧四档，通用奖励随资产版本和界面就绪条件显示。
+## 现场收取与通用反馈
+
+主线控制器收到本次点击匹配的成功回包时发出 `main-chapter.idle-collection`，用回包的 `seconds/maxSeconds` 选择旧档位。通用队列独立等待 `assetRevision` 与界面就绪，按原 `receiptId` 合并即时回包与 `reward.granted`。新领取首次提交可发通用通知，读取或重放历史成功回执不发通知。
 
 | 场景 | 当前行为 |
-|---|---|
-| 原主线页仍打开 | 成功回包后按原档位演出，之后显示最新累计 |
-| 成功消费且实际到账为零 | 可以播放现场收取，有实际物品或真实升级时才展示通用反馈 |
-| 原页已关、冷重登或回包缺失 | 快照恢复权威数据，原现场动画不补播 |
-| 战斗中、正在收取或节点未就绪 | 本次收取画面跳过，通用奖励独立展示 |
-| 退出或换号 | 账号层结束旧结果交付，应用关闭旧确认及展示 |
+| --- | --- |
+| 原主线页仍打开且就绪 | 播放收取，随后显示最新累计 |
+| 成功消费但到账为零 | 可播放现场动画。实际物品或真实升级才弹通用反馈 |
+| 原页已关、冷重登或回包缺失 | 权威快照恢复数据，旧现场动画不补播 |
+| 战斗中、正在收取或节点未就绪 | 跳过本次现场画面，通用反馈仍独立交付 |
+| 退出或换号 | 账号层终止旧结果交付，应用清理旧确认窗和反馈 |
 
-此前现场收取接线的`RewardFeedbackServiceTest`13项与`MainChapterIdleClaimSocketTest`5项共18项通过，验证可选请求关联保留、通用通知无关联、非法关联回滚、同回执异请求冲突、嵌套事务去重及真实WS。协议生成检查及实际Java/TS字节互通通过。另有15套客户端专项及类型检查；Creator现场、重复通知、实际关页与冷恢复已限定复验，详见本批检查及本机证据，不扩大为真机或全档位画面。
+真实升级用 RoleUpgradeView，其余获得用 RewardView；经验与升级附赠随原回执交付。开发入口 `previewIdleChest` 仅演示收取动画。[通用奖励与升级反馈](reward-feedback.md#升级信息与只读功能预告)
 
-### 同一回执的通用升级反馈（11-16新增）
+## 维护验证
 
-挂机成功通知和即时回包都保留从真实经验提取的升级信息，按原 receiptId 进入同一队列。有真实升级时用 RoleUpgradeView，其余用共用 RewardView。主线正常获胜反馈升级附赠，冷恢复反馈基础量与附赠，角色资产采用权威快照。
-
-正常主线结算由原战斗的展示归属决定反馈。挂机通知和即时回包共用回执编号。第15关里程碑通过即时回包接入同一队列。SILENT 保持静默，TIPS 复用全局飘字。旧 RoleService 对经验升级另发2014，其他经验来源仍需按各自旧流程核对。[通用反馈](reward-feedback.md#升级信息与只读功能预告)及旧升级审计
-
-升级页下一功能采用负责人确认的旧Lua候选，由现有导出流程生成只读RoleUpgradeFeature并纳入登录配置包；不改OpenCondition实际门槛，不开放或跳转功能。同门槛在旧pairs排序中未规定次序，新版仅稳定保留源表顺序。完整预制体的奖励视口固定134设计单位，冷恢复all多行滚动在此裁剪，不遮住下方预告；普通RewardView保持原表现。
-
-11-16升级反馈批后端`RewardFeedbackServiceTest`17项、`MainChapterIdleClaimSocketTest`5项及客户端`reward-controller`15组、`reward-binding`31组通过；覆盖真实升级PB、空items升级、坏链回滚、同回执内容冲突、等待统一版本、失败重试及身份切换迟到。协议生成无漂移，Java通知分别输出`backend/target/reward-notice.pb`及`backend/target/reward-notice-upgrade-empty.pb`。该批当时的Creator实测及入口关闭边界属于历史记录，后续限定画面见本页顶部的升级证据；11-17的local玩家领取授权不扩大为其他环境或全关卡验收。
-
-## 分步实施与验证条件
-
-MainChapterIdleClaimService 首次提交后发布 `reward.granted`，历史回执查询不发布新奖励。客户端复用通用奖励窗、升级页和确认框，冒险点读取 V26 领域下发的权威数据。开发预览 `previewIdleChest` 只用于演示动画。
-
-以下分别核对服务端事务和客户端同步。11-14服务端证据和历史客户端恢复证据各自保留，本批未做 MySQL、真机、APP、小游戏、崩溃断电或发布构建验收。服务端事务证据及历史客户端恢复证据
+[IdleClaimRecoveryPreview](../backend/src/test/java/com/funsgamex/mxzg/IdleClaimRecoveryPreview.java) 和 [idle-claim-live-review.cjs](../client/tools/idle-claim-live-review.cjs) 用回环地址、随机端口、独立 H2 和真实 WebSocket 重现正常领取、丢回包与通知、丢状态推送。
 
 | 类别 | 必须验证 |
 |---|---|
@@ -256,11 +283,9 @@ MainChapterIdleClaimService 首次提交后发布 `reward.granted`，历史回�
 | 同步/事务 | 提交后快照恰好回收期限物品或刷新阵容的嵌套事务；每笔真实写入推进正确revision，无重复或漏通知；历史receipt与最新快照分离 |
 | 独立数据库 | 独立H2及独立MySQL复验锁、唯一约束、回滚和并发；不能用纯规则测试代替真实事务 |
 
-历史方案批、75/16项同步钱包前置和221/27项活动维护只证明各自范围。11-13精灵批跑过13类88项Java、32项配置/路径/活动/精灵导出、五套相关前端专项、Creator工程类型及Java→TS实际WS帧互通；当时没有新领取事务测试，浏览器详情见精灵批记录。本批累计/回执、真实WS与双端检查另见新事务证据，没有用历史结果代替；仍未运行本批MySQL、日常库或新发布构建。
-
 ## 源码阅读入口
 
-新版路径相对仓库；旧版根为`G:/work/FsGame/Demo/mj/program`。下列是本批核对时的定位，行号会随以后实施变化。
+新版路径相对仓库；旧版根为`G:/work/FsGame/Demo/mj/program`。后续核对以对应实现为准。
 
 | 主题 | 实际入口 |
 |---|---|
@@ -272,9 +297,7 @@ MainChapterIdleClaimService 首次提交后发布 `reward.granted`，历史回�
 | 精灵真实实例 | [SpiritRules](../backend/src/main/java/com/funsgamex/mxzg/spirit/SpiritRules.java)、[SpiritInventoryService](../backend/src/main/java/com/funsgamex/mxzg/spirit/SpiritInventoryService.java)、[V23](../backend/src/main/resources/db/migration/V23__spirit_instances.sql)、[同源导出](../tools/export_spirit_rules.py) |
 | 版本与最新状态 | [AssetSyncService](../backend/src/main/java/com/funsgamex/mxzg/network/AssetSyncService.java)、[SessionSnapshotService](../backend/src/main/java/com/funsgamex/mxzg/network/SessionSnapshotService.java)、[GameSocketHandler](../backend/src/main/java/com/funsgamex/mxzg/network/GameSocketHandler.java) |
 | 客户端边界 | [Protocol](../client/assets/scripts/game/protocol/Protocol.ts)、[GlobalSocket](../client/assets/scripts/kernel/network/GlobalSocket.ts)、[AssetStateBinding](../client/assets/scripts/game/app/AssetStateBinding.ts)、[MainChapterController](../client/assets/scripts/features/battle/MainChapterController.ts) |
-| 唯一协议 | [game.proto](../protocol/game.proto)：Frame、Snapshot、MainChapterIdleState，本批已实现本方案两条领取消息 |
+| 唯一协议 | [game.proto](../protocol/game.proto)：Frame、Snapshot、MainChapterIdleState，两条挂机领取消息 |
 | 旧服务端 | `server/mxzg-server/mxzg-gameserver/src/main/java/com/ayjs/mxzg/gameserver/module/battle/handler/BattleHandler.java:253–280、328–387`；同模块`service/RoleMissionService.java:90–103、155–188、238–257、277–294` |
 | 旧按钮/计时 | `client/cocos_mxzg/client/idle/src/layer/battle/BattlePanelLayer.lua:110–115`；同客户端goCoffeeCtr的挂机配置判断 |
 | 旧符文实例/酒馆 | `server/mxzg-server/mxzg-gameserver/src/main/java/com/ayjs/mxzg/gameserver/module/backpack/service/processor/ThingType.java:45`、`RuneProcessor.java:54–79`、`TavernProcessor.java:59–78`；`server/mxzg-server/mxzg-config/src/main/java/com/ayjs/mxzg/config/excel/cache/RunesTypeSysCache.java:46–78` |
-
-本方案不调整已验收的挂机循环、对话、挑战开场、胜利/战报表现，也不开放快速战斗、英雄升级、穿脱或其他玩法。清心概率与护盾疑点继续保留，不因收益方案完成而关闭。
