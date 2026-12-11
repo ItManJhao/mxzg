@@ -1765,7 +1765,7 @@
     },
     "_enabled": true,
     "__prefab": null,
-    "langKey": "shop.promotion",
+    "langKey": "blackmarket.promotion",
     "shrink": true,
     "_id": ""
   },

@@ -106,8 +106,8 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 100,
-      "height": 48
+      "width": 116,
+      "height": 50
     },
     "_objFlags": 0,
     "__type__": "cc.UITransform",
@@ -242,8 +242,8 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 100,
-      "height": 48
+      "width": 116,
+      "height": 50
     },
     "_objFlags": 0,
     "__type__": "cc.UITransform",
@@ -381,8 +381,8 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 72,
-      "height": 40
+      "width": 100,
+      "height": 46
     },
     "_objFlags": 0,
     "__type__": "cc.UITransform",
@@ -434,7 +434,7 @@
     "__editorExtras__": {},
     "_name": "",
     "_shadowBlur": 2,
-    "_lineHeight": 27,
+    "_lineHeight": 21,
     "_enableOutline": false,
     "_outlineColor": {
       "__type__": "cc.Color",
@@ -448,12 +448,12 @@
     "_dstBlendFactor": 4,
     "_enabled": true,
     "_isUnderline": false,
-    "_fontSize": 23,
+    "_fontSize": 19,
     "_fontFamily": "Arial",
     "_id": "",
     "_objFlags": 0,
     "_verticalAlign": 1,
-    "_enableWrapText": false,
+    "_enableWrapText": true,
     "_cacheMode": 0,
     "__prefab": {
       "__id__": 17

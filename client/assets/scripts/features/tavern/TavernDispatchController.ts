@@ -12,6 +12,7 @@ import { SocketFailure } from "../../kernel/network/GlobalSocket";
 import { Protocol, type ProtocolName, type TavernDispatchReceipt, type TavernDispatchState } from "../../game/protocol/Protocol";
 import { ProtocolRouter } from "../../game/protocol/ProtocolRouter";
 import type { AccountOperations } from "../account/AccountOperations";
+import type { AccountModel } from "../account/AccountModel";
 import type { RewardBinding } from "../reward/RewardBinding";
 import type { RewardNotice } from "../reward/data/RewardNoticeData";
 import { TavernDispatchModel } from "./TavernDispatchModel";
@@ -33,6 +34,10 @@ export class TavernDispatchController extends BaseController {
     /** 真实领赏回执交给通用奖励队列并按编号去重。 */
     private rewards: Pick<RewardBinding, "restore"> | null = null;
 
+    /** 角色快照可比派遣货架更新，独立读取点数避免覆盖刷新报价版本。 */
+    private account: AccountModel | null = null;
+    private readAssetRevision: (() => number) | null = null;
+
     /** 酒馆窗口打开时主动查询列表，关窗后仍恢复原写入。 */
     private visible = false;
 
@@ -48,9 +53,21 @@ export class TavernDispatchController extends BaseController {
     }
 
     /** 注入共用认证、恢复与发奖展示入口。 */
-    public configure(operations: AccountOperations, rewards: Pick<RewardBinding, "restore">): void {
+    public configure(operations: AccountOperations, rewards: Pick<RewardBinding, "restore">,
+        account: AccountModel, readAssetRevision: () => number): void {
         this.operations = operations;
         this.rewards = rewards;
+        this.account = account;
+        this.readAssetRevision = readAssetRevision;
+    }
+
+    /** 同角色的更新资产快照可能已发放冒险点，报价版本仍取派遣回包。 */
+    public currentPoints(state: TavernDispatchState): { adventureCount: number; limit: number } {
+        const role = this.account?.snapshot.role;
+        if (role?.id === state.roleId && role.tavernPoints && this.readAssetRevision!() >= state.assetRevision) {
+            return role.tavernPoints;
+        }
+        return { adventureCount: state.adventurePoints, limit: state.adventurePointLimit };
     }
 
     /** 首次打开与重开读取任务，关闭只解除主动查询。 */
@@ -135,6 +152,13 @@ export class TavernDispatchController extends BaseController {
 
     /** 注册四种只对当前认证角色交付的协议回包。 */
     protected onInitialize(): void {
+        if (this.account) {
+            this.ownListener(this.account.subscribe(() => {
+                if (this.visible) {
+                    this.emit(TavernEvent.DispatchUpdated, undefined);
+                }
+            }));
+        }
         this.ownListener(ProtocolRouter.instance.register(this, [
             Protocol.TAVERN_DISPATCH_LIST,
             Protocol.TAVERN_DISPATCH_REFRESH,
@@ -155,6 +179,8 @@ export class TavernDispatchController extends BaseController {
     protected onDispose(): void {
         this.operations = null;
         this.rewards = null;
+        this.account = null;
+        this.readAssetRevision = null;
     }
 
     /** 已有请求或窗口关闭时忽略重复点击，首笔有效动作登记原编号。 */

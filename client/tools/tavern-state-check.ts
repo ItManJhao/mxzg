@@ -9,15 +9,18 @@ import { Button, Color, Label, Node, Sprite } from "cc";
 import { AssetStateBinding } from "../assets/scripts/game/app/AssetStateBinding";
 import { AccountApi } from "../assets/scripts/features/account/AccountApi";
 import { AccountModel } from "../assets/scripts/features/account/AccountModel";
+import type { AccountOperations } from "../assets/scripts/features/account/AccountOperations";
 import { RoleController } from "../assets/scripts/features/account/RoleController";
 import { BagController } from "../assets/scripts/features/bag/BagController";
 import { BagModel } from "../assets/scripts/features/bag/BagModel";
 import { BagEvent } from "../assets/scripts/features/bag/utils/BagEvent";
 import { GlobalEvent } from "../assets/scripts/kernel/framework/GlobalEvent";
+import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
 import { GlobalClock } from "../assets/scripts/kernel/core/GlobalClock";
 import { I18nText } from "../assets/scripts/kernel/framework/ui/I18nText";
 import { UIButton } from "../assets/scripts/kernel/framework/ui/UIButton";
 import { TavernDispatchModel } from "../assets/scripts/features/tavern/TavernDispatchModel";
+import { TavernDispatchController } from "../assets/scripts/features/tavern/TavernDispatchController";
 import { TavernDispatchView } from "../assets/scripts/features/tavern/ui/TavernDispatchView";
 import type { GameFrame } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
 import { GameProtocolCodecUtils } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
@@ -232,6 +235,9 @@ async function checkTavernButtons(): Promise<void> {
         assert(!captionComponents.some((component: any) => component.__type__ === "cc.Sprite"));
         return { label, translation };
     };
+    const meter = rows[rows[binding.pointsProgress.__id__].node.__id__];
+    assert.equal(rows[meter._parent.__id__]._name, "CafeBanner");
+    assert(meter._lpos.x > 0 && meter._lpos.y < 0, "点数条位于横幅右下");
     const claim = captionFor(binding.claimAllButton, "ClaimAllCaption");
     captionFor(binding.refreshButton, "RefreshCaption");
     assert.equal(claim.translation.langKey, "tavern.claimAll", "静态领取标题必须绑定语言键");
@@ -301,6 +307,49 @@ async function checkTavernButtons(): Promise<void> {
     }
 }
 
+/** 点数不足保持在列表；恰好够时交给原选人窗口。 */
+async function checkTavernEntry(): Promise<void> {
+    await installUiLocale("ja");
+    const root = new Node("TavernEntry");
+    const view = root.addComponent(TavernDispatchView) as unknown as { chooseTask(id: string): void };
+    const ui = GlobalUI.instance;
+    const originalOpen = ui.openChild, originalToast = ui.toast;
+    const opened: unknown[] = [], messages: string[] = [];
+    ui.openChild = (async (_parent, _view, args) => { opened.push(args); return null; }) as typeof ui.openChild;
+    ui.toast = text => messages.push(text);
+    const model = TavernDispatchModel.instance;
+    const ready = { taskId: "offer", configId: 1, stars: 1, durationSeconds: 60, pointCost: 2200, heroLimit: 1,
+        requirements: [], rewards: [], heroIds: [], endsAt: 0 };
+    const dispatch = TavernDispatchController.instance;
+    const account = new AccountModel();
+    let acceptedRevision = 0;
+    dispatch.configure({} as AccountOperations, { restore: () => {} }, account, () => acceptedRevision);
+    account.replace({ busy: false, error: "", role: { ...role(),
+        tavernPoints: { schemaVersion: 1, adventureCount: 2200, limit: 11000 } } });
+    const snapshot = { roleId: "tavern-owner", assetRevision: 1, adventurePoints: 2000, adventurePointLimit: 11000,
+        freeRefreshes: 3, resetAt: 0, refreshItemId: 0, refreshGemCost: 50, tasks: [ready] };
+    try {
+        model.commit(snapshot);
+        view.chooseTask("offer");
+        assert.deepEqual(messages, ["喫茶店PTが足りません"]);
+        assert.deepEqual(opened, []);
+        acceptedRevision = 2;
+        view.chooseTask("offer");
+        assert.deepEqual(opened, [{ taskId: "offer" }], "较新角色点数恰好足够，开放选人");
+        assert.equal(model.snapshot?.assetRevision, 1, "保留派遣报价版本");
+        account.replace({ busy: false, error: "", role: { ...role("other-owner"),
+            tavernPoints: { schemaVersion: 1, adventureCount: 9999, limit: 11000 } } });
+        view.chooseTask("offer");
+        assert.equal(opened.length, 1, "跨角色点数不能开放选人");
+        assert.equal(messages.length, 2);
+    } finally {
+        ui.openChild = originalOpen;
+        ui.toast = originalToast;
+        model.reset();
+        root.destroy();
+    }
+}
+
 /** 执行纯客户端权威状态和按钮专项，全部检查完成才报告通过。 */
 async function main(): Promise<void> {
     checkProjection();
@@ -308,6 +357,7 @@ async function main(): Promise<void> {
     checkAtomicDelivery();
     await checkAccountGateway();
     await checkTavernButtons();
+    await checkTavernEntry();
     const javaPath = process.argv.find(value => value.startsWith("--java="))?.slice(7);
     if (javaPath) {
         const frame = GameProtocolCodecUtils.decodeGameFrame(readFileSync(javaPath));

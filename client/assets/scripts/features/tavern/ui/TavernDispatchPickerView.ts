@@ -148,9 +148,10 @@ export class TavernDispatchPickerView extends BaseView<TavernDispatchPickerArgs>
         this.heroList!.list.setData(visible);
         this.paintSlots(task.heroLimit, team, busy);
         this.paintRequirements(task.requirements, team);
-        this.costLabel!.string = `${task.pointCost}/${state.adventurePoints}`;
+        const points = TavernDispatchController.instance.currentPoints(state).adventureCount;
+        this.costLabel!.string = `${task.pointCost}/${points}`;
         this.durationLabel!.string = GlobalTimeUtils.formatHoursMinutesSeconds(task.durationSeconds);
-        const enoughPoints = state.adventurePoints >= task.pointCost;
+        const enoughPoints = points >= task.pointCost;
         this.noticeLabel!.string = busy ? GlobalI18n.instance.t("tavern.submitting") : enoughPoints
             ? GlobalI18n.instance.t("tavern.picked", team.length, task.heroLimit)
             : GlobalI18n.instance.t("tavern.notEnoughPoints");
@@ -258,7 +259,7 @@ export class TavernDispatchPickerView extends BaseView<TavernDispatchPickerArgs>
         const controller = TavernDispatchController.instance;
         const state = TavernDispatchModel.instance.snapshot;
         const task = state && this.currentTask(state);
-        if (!state || !task || controller.busy || state.adventurePoints < task.pointCost) {
+        if (!state || !task || controller.busy || controller.currentPoints(state).adventureCount < task.pointCost) {
             return;
         }
         const team = this.availableHeroes(state).filter(hero => this.selected.has(hero.id));

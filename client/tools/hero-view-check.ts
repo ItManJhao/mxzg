@@ -1316,6 +1316,66 @@ async function checkGrowthReminderTabs(): Promise<void> {
     }
 }
 
+/** 宝石页签在未达星级时保留当前内容，翻页和权威状态更新后重新判断。 */
+async function checkJewelTabGate(): Promise<void> {
+    const model = HeroRosterModel.instance;
+    const previous = model.snapshot;
+    const locked = { id: "jewel-gate-five", templateId: 10105008, star: 5, level: 1 };
+    const unlocked = { ...locked, id: "jewel-gate-eight", star: 8 };
+    const root = new Node("HeroInfoJewelTabFixture");
+    const view = root.addComponent(HeroInfoView);
+    const tabs = view.growthTabGroup = root.addComponent(UITabGroup);
+    const state = view.growthState = root.addComponent(UIStateSwitch);
+    const toast = GlobalUI.instance.toast;
+    const hints: string[] = [];
+    GlobalUI.instance.toast = text => { hints.push(text); };
+    const keys = ["cultivate", "ascend", "jewels", "divineGear"];
+    for (const key of keys) {
+        const tab = new Node(key);
+        tab.parent = root;
+        view.growthTabs.push(tab.addComponent(Button));
+    }
+    tabs.configure(keys.map((key, index) => ({ key, button: view.growthTabs[index] })), "cultivate");
+    (tabs as unknown as { onEnable(): void }).onEnable();
+    state.configure([{ state: "cultivate", nodes: [] }, { state: "feature", nodes: [] }]);
+    const click = (index: number) => view.growthTabs[index].node.emit(Button.EventType.CLICK);
+    const checkSelection = (key: string, panel: string) => {
+        assert(tabs.selectedKey === key && state.currentState === panel, `页签应停留在 ${key}，展示 ${panel}`);
+    };
+    const arrow = new Node("NextHero");
+    arrow.parent = root;
+    view.nextHeroButton = arrow.addComponent(Button);
+    try {
+        model.replace({ ...previous, status: "ready", heroes: [locked, unlocked] });
+        view.runOpen({ heroId: locked.id, heroIds: [locked.id, unlocked.id] });
+        click(2);
+        checkSelection("cultivate", "cultivate");
+        assert(hints.join() === "8星开放宝石功能", "五星从培养页点击提示中文解锁条件");
+        click(1);
+        await installUiLocale("ja");
+        assert(!tabs.select("jewels"), "程序化页签入口沿用组件锁定");
+        checkSelection("ascend", "feature");
+        assert(hints.at(-1) === "星8で宝石機能を開放", "日语提示与 9004 一致");
+
+        arrow.emit(Button.EventType.CLICK);
+        click(2);
+        checkSelection("jewels", "feature");
+        assert(hints.length === 2, "八星打开宝石页且不再提示");
+        model.replace({ ...previous, status: "ready", heroes: [locked, { ...unlocked, star: 7 }] });
+        GlobalEvent.instance.emit(HeroRosterEvent.Updated, { revision: 1 });
+        checkSelection("cultivate", "cultivate");
+        view.runClose();
+        click(2);
+        assert(hints.length === 2, "关页解除宝石提示回调");
+    } finally {
+        view.runDispose();
+        root.destroy();
+        GlobalUI.instance.toast = toast;
+        model.replace(previous);
+        await installUiLocale();
+    }
+}
+
 /** 名册在看板完成挂载后显示，失败或关页也要结束等待。 */
 async function checkCharacterReadiness(): Promise<void> {
   const spine = BattleSpineService.instance;
@@ -1414,6 +1474,7 @@ async function main() {
     await checkHeroReminderReuse();
     await checkCreationReminderReuse();
     await checkGrowthReminderTabs();
+    await checkJewelTabGate();
     checkHeroScrollBounds();
     checkPrefab();
     await checkRemakeRoster();

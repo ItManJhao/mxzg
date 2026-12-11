@@ -42,7 +42,7 @@ const slotNames = ["heroGrowth.weapon", "heroGrowth.helmet", "heroGrowth.armor",
 export class HeroEquipmentPickerView extends BaseView<PickerArgs> {
     /** 对话框按当前可见尺寸等比缩放的主体。 */
     @property(UITransform) panel: UITransform | null = null;
-    /** 当前装备部位标题。 */
+    /** 装备更换窗口标题。 */
     @property(Label) titleLabel: Label | null = null;
     /** 关闭选择窗并返回英雄详情。 */
     @property(Button) closeButton: Button | null = null;
@@ -62,7 +62,6 @@ export class HeroEquipmentPickerView extends BaseView<PickerArgs> {
             || !this.closeButton || !this.list || !this.equippedRow || !this.emptyLabel) {
             throw new Error("装备选择窗缺少参数或预制体绑定");
         }
-        this.titleLabel.string = GlobalI18n.instance.t(slotNames[args.slot - 1]);
         const remove = this.equippedRow.getChildByName("ActionButton");
         if (!remove?.getComponent(Button)) {
             throw new Error("装备选择窗缺少已穿装备操作");
@@ -74,10 +73,7 @@ export class HeroEquipmentPickerView extends BaseView<PickerArgs> {
         this.onEvent(BagEvent.BagUpdate, this.refreshFromAssets);
         this.onEvent(HeroRosterEvent.Updated, this.refreshFromAssets);
         this.onEvent(HeroEvent.EquipmentUpdated, this.onEquipmentChanged);
-        this.ownListener(GlobalI18n.instance.subscribe(() => {
-            this.titleLabel!.string = GlobalI18n.instance.t(slotNames[args.slot - 1]);
-            this.refresh();
-        }));
+        this.ownListener(GlobalI18n.instance.subscribe(() => this.refresh()));
         this.refresh();
         this.list.toStart();
     }
@@ -93,6 +89,7 @@ export class HeroEquipmentPickerView extends BaseView<PickerArgs> {
             this.close();
             return;
         }
+        this.titleLabel!.string = GlobalI18n.instance.t("heroGrowth.equipPickerTitle");
         const worn = equipment.items.find(item => item.slot === args.slot);
         this.panel!.node.getComponent(UIStateSwitch)!.setState(worn ? "equipped" : "empty");
         if (worn) {
@@ -111,7 +108,7 @@ export class HeroEquipmentPickerView extends BaseView<PickerArgs> {
 
     /** 将当前库存格交给同一行模板显示，数量仍由背包持有。 */
     private onRender(node: Node, item: WearCandidate): void {
-        this.paintRow(node, item.itemId, GlobalI18n.instance.t("heroGrowth.equip"));
+        this.paintRow(node, item.itemId, GlobalI18n.instance.t("heroGrowth.equipPickerAction"));
     }
 
     /** 使用原装备评分、配置属性、品质和星级渲染预制体的固定控件。 */

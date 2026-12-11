@@ -355,7 +355,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 250,
+      "width": 210,
       "height": 57
     },
     "_objFlags": 0,
@@ -494,7 +494,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 240,
+      "width": 184,
       "height": 42
     },
     "_objFlags": 0,
@@ -530,7 +530,7 @@
     "_overflow": 2,
     "_horizontalAlign": 1,
     "_outlineWidth": 1.5,
-    "_isBold": false,
+    "_isBold": true,
     "_shadowOffset": {
       "__type__": "cc.Vec2",
       "y": -2,
@@ -792,7 +792,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": -18,
+      "y": -29,
       "z": 0
     },
     "_objFlags": 0,
@@ -864,7 +864,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 564,
-      "height": 615
+      "height": 594
     },
     "_objFlags": 0,
     "__type__": "cc.UITransform",
@@ -938,7 +938,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": 222,
+      "y": 212,
       "z": 0
     },
     "_objFlags": 0,
@@ -1095,8 +1095,8 @@
     "_id": "",
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": -214,
-      "y": 3,
+      "x": -198,
+      "y": 0,
       "z": 0
     },
     "_objFlags": 0,
@@ -1157,8 +1157,8 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 95,
-      "height": 95
+      "width": 100,
+      "height": 100
     },
     "_objFlags": 0,
     "__type__": "cc.UITransform",
@@ -1228,8 +1228,8 @@
     "_id": "",
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": -214,
-      "y": 5,
+      "x": -198,
+      "y": 2,
       "z": 0
     },
     "_objFlags": 0,
@@ -1361,8 +1361,8 @@
     "_id": "",
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": -214,
-      "y": -48,
+      "x": -198,
+      "y": -38,
       "z": 0
     },
     "_objFlags": 0,
@@ -1523,8 +1523,8 @@
     "_id": "",
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": -12,
-      "y": 36,
+      "x": -14,
+      "y": 35,
       "z": 0
     },
     "_objFlags": 0,
@@ -1588,8 +1588,8 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 276,
-      "height": 33
+      "width": 244,
+      "height": 32
     },
     "_objFlags": 0,
     "__type__": "cc.UITransform",
@@ -1685,8 +1685,8 @@
     "_id": "",
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 173,
-      "y": 36,
+      "x": 177,
+      "y": 35,
       "z": 0
     },
     "_objFlags": 0,
@@ -1750,7 +1750,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 160,
+      "width": 128,
       "height": 32
     },
     "_objFlags": 0,
@@ -1778,15 +1778,15 @@
     "__type__": "cc.Label",
     "_color": {
       "__type__": "cc.Color",
-      "r": 122,
-      "g": 71,
-      "b": 45,
+      "r": 58,
+      "g": 104,
+      "b": 42,
       "a": 255
     },
     "_overflow": 2,
     "_horizontalAlign": 1,
     "_outlineWidth": 1.5,
-    "_isBold": false,
+    "_isBold": true,
     "_shadowOffset": {
       "__type__": "cc.Vec2",
       "y": -2,
@@ -1847,8 +1847,8 @@
     "_id": "",
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": -10,
-      "y": -15,
+      "x": -16,
+      "y": -13,
       "z": 0
     },
     "_objFlags": 0,
@@ -1912,8 +1912,8 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 276,
-      "height": 62
+      "width": 240,
+      "height": 56
     },
     "_objFlags": 0,
     "__type__": "cc.UITransform",
@@ -2009,8 +2009,8 @@
     "_id": "",
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 174,
-      "y": -15,
+      "x": 177,
+      "y": -12,
       "z": 0
     },
     "_objFlags": 0,
@@ -2081,8 +2081,8 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 148,
-      "height": 56
+      "width": 132,
+      "height": 53
     },
     "_objFlags": 0,
     "__type__": "cc.UITransform",
@@ -2278,8 +2278,8 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 120,
-      "height": 47
+      "width": 111,
+      "height": 45
     },
     "_objFlags": 0,
     "__type__": "cc.UITransform",
@@ -2314,7 +2314,7 @@
     "_overflow": 2,
     "_horizontalAlign": 1,
     "_outlineWidth": 1.5,
-    "_isBold": false,
+    "_isBold": true,
     "_shadowOffset": {
       "__type__": "cc.Vec2",
       "y": -2,

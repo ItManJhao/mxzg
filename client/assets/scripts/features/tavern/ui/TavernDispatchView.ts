@@ -143,8 +143,9 @@ export class TavernDispatchView extends BaseView {
         this.refreshButton!.interactable = !busy;
         this.refreshLabel!.string = state ? this.refreshText(state) : GlobalI18n.instance.t("tavern.reload");
 
-        const limit = state?.adventurePointLimit ?? 0;
-        const points = state?.adventurePoints ?? 0;
+        const meter = state && TavernDispatchController.instance.currentPoints(state);
+        const limit = meter?.limit ?? 0;
+        const points = meter?.adventureCount ?? 0;
         const shownPoints = LocalizedNumberUtils.formatCompact(points);
         this.pointsLabel!.string = state ? (limit > 0 ? shownPoints + "/" + LocalizedNumberUtils.formatCompact(limit) : shownPoints) : "—";
         this.pointsProgress!.progress = limit > 0 ? Math.min(1, points / limit) : 0;
@@ -193,14 +194,19 @@ export class TavernDispatchView extends BaseView {
     /** 点击时再次检查任务状态，避免对已经刷新或已领取的实例发操作。 */
     private chooseTask(taskId: string): void {
         const controller = TavernDispatchController.instance;
-        const task = TavernDispatchModel.instance.snapshot?.tasks.find(row => row.taskId === taskId);
-        if (controller.busy || !task) {
+        const state = TavernDispatchModel.instance.snapshot;
+        const task = state?.tasks.find(row => row.taskId === taskId);
+        if (controller.busy || !state || !task) {
             return;
         }
         const status = this.taskStatus(task, GlobalClock.instance.nowSeconds());
         if (status === "claimable") {
             controller.claim(taskId);
         } else if (status === "ready") {
+            if (controller.currentPoints(state).adventureCount < task.pointCost) {
+                GlobalUI.instance.toast(GlobalI18n.instance.t("tavern.notEnoughPoints"));
+                return;
+            }
             void GlobalUI.instance.openChild(this, TavernDispatchPickerView, { taskId }).catch(() => {
                 // 开窗失败由 GlobalUI 提示。
             });

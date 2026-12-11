@@ -412,7 +412,7 @@ async function checkLocalizedShopCell(): Promise<void> {
             assert.equal(engineButton.interactable, false);
             button.resetThrottle();
         }
-        assert.equal(GlobalI18n.instance.t("altar.rebornPrice", 100), "100 転生");
+        assert.equal(GlobalI18n.instance.t("altar.rebornPrice", 100), "100 蘇生");
     } finally {
         stop();
         price.release();
@@ -443,6 +443,30 @@ function checkShopViewport(): void {
     for (const name of ["SpiritStoneWallet", "RefreshShopButton"]) {
         const footer = node(shop, name);
         assert.ok(maskBottom - (footer._lpos.y + shape(shop, footer).height / 2) >= 8, "遮罩与页脚控件留有独立间距");
+    }
+}
+
+/** 核对画面上层的热区顺序及列表、重生槽使用相同的名册星级结构。 */
+function checkAltarLayout(): void {
+    const view = altarPrefab("AltarView");
+    const findNode = (asset: any[], name: string) => asset.find(row => row._name === name && row.__type__ === "cc.Node");
+    const y = (name: string) => findNode(view, name)._lpos.y;
+    const tabs = ["SacrificeTabButton", "RebornTabButton"].map(name => findNode(view, name));
+    assert.equal(tabs[0]._lpos.x, -tabs[1]._lpos.x, "页签在立绘上方居中");
+    assert.equal(tabs[0]._lpos.y, tabs[1]._lpos.y);
+    assert.ok(y("BackButton") > y("SacrificeTabButton") && y("SacrificeTabButton") > y("RulesButton"));
+    assert.ok(y("RulesButton") > y("ShopButton") && y("ShopButton") > 200, "说明和商店在立绘右侧");
+    assert.equal(findNode(view, "AltarTitle"), undefined);
+
+    for (const rows of [view, altarPrefab("AltarHeroCell")]) {
+        const rank = rows.find(row => row.rosterStarFrames && row.rosterFrame);
+        const level = rows[rows[rank._level.__id__].node.__id__];
+        const starRow = rows[rows[rank.stars[0].__id__]._parent.__id__];
+        assert.ok(level._lpos.x > 0 && level._lpos.y > 0, "等级在头像右上角");
+        assert.ok(starRow._lpos.y < 0 && rank.stars.length === 5, "星级图标在头像底部");
+        assert.equal(rank.rosterStarFrames.length, 2, "金星与紫星沿用名册素材");
+        assert.ok(rank.rosterStarBadge && rank.rosterStarBadgeNumber, "高星仍有独立翼徽");
+        assert.equal(findNode(rows, "HeroStars"), undefined);
     }
 }
 
@@ -588,7 +612,8 @@ async function main(): Promise<void> {
     await checkLocalizedShopCell();
     await checkRebornTabClick();
     checkShopViewport();
-    console.log("祭坛 8 组离线检查通过：返还、选人、商店、连接恢复、资产补查、四语货位、重生页签和第三行遮罩。");
+    checkAltarLayout();
+    console.log("祭坛 9 组离线检查通过：返还、选人、商店、连接恢复、资产补查、四语货位、重生页签、第三行遮罩和主界面布局。");
 }
 
 void main().catch(error => {

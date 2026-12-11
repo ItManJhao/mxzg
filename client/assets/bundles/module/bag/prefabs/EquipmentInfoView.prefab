@@ -4859,7 +4859,7 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 140,
+      "x": 132,
       "y": -169,
       "z": 0
     },
@@ -4917,8 +4917,8 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 88,
-      "height": 40
+      "width": 103,
+      "height": 42
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -4954,7 +4954,7 @@
       "a": 255
     },
     "_spriteFrame": {
-      "__uuid__": "32d3f17e-ed91-4ee9-a4e6-e2624249bd73@f9941",
+      "__uuid__": "0bddc3ab-272f-44ad-a4af-c6fcae85a74c@f9941",
       "__expectedType__": "cc.SpriteFrame"
     },
     "_type": 0,
@@ -5024,19 +5024,19 @@
       "a": 255
     },
     "_normalSprite": {
-      "__uuid__": "32d3f17e-ed91-4ee9-a4e6-e2624249bd73@f9941",
+      "__uuid__": "0bddc3ab-272f-44ad-a4af-c6fcae85a74c@f9941",
       "__expectedType__": "cc.SpriteFrame"
     },
     "_pressedSprite": {
-      "__uuid__": "b9058bee-1e8e-4b2a-9cec-3747be265f79@f9941",
+      "__uuid__": "0bddc3ab-272f-44ad-a4af-c6fcae85a74c@f9941",
       "__expectedType__": "cc.SpriteFrame"
     },
     "_hoverSprite": {
-      "__uuid__": "32d3f17e-ed91-4ee9-a4e6-e2624249bd73@f9941",
+      "__uuid__": "0bddc3ab-272f-44ad-a4af-c6fcae85a74c@f9941",
       "__expectedType__": "cc.SpriteFrame"
     },
     "_disabledSprite": {
-      "__uuid__": "32d3f17e-ed91-4ee9-a4e6-e2624249bd73@f9941",
+      "__uuid__": "0bddc3ab-272f-44ad-a4af-c6fcae85a74c@f9941",
       "__expectedType__": "cc.SpriteFrame"
     },
     "clickEvents": [],
@@ -10874,8 +10874,8 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 82,
-      "height": 32
+      "width": 88,
+      "height": 34
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -10905,9 +10905,9 @@
     "_dstBlendFactor": 4,
     "_color": {
       "__type__": "cc.Color",
-      "r": 120,
-      "g": 236,
-      "b": 131,
+      "r": 255,
+      "g": 248,
+      "b": 223,
       "a": 255
     },
     "_string": "",
@@ -10929,13 +10929,13 @@
     "_lineHeight": 21,
     "_fontSize": 18,
     "_actualFontSize": 24,
-    "_enableOutline": false,
+    "_enableOutline": true,
     "_outlineWidth": 2,
     "_outlineColor": {
       "__type__": "cc.Color",
-      "r": 0,
-      "g": 0,
-      "b": 0,
+      "r": 19,
+      "g": 38,
+      "b": 63,
       "a": 255
     },
     "_enableShadow": false,

@@ -4057,13 +4057,13 @@
     "zh-Hans": "遣散",
     "zh-Hant": "遣散",
     "en": "Dismiss",
-    "ja": "解雇"
+    "ja": "献呈"
   },
   "altar.reborn": {
     "zh-Hans": "重生",
     "zh-Hant": "重生",
     "en": "Rebirth",
-    "ja": "転生"
+    "ja": "蘇生"
   },
   "altar.shop": {
     "zh-Hans": "祭坛商店",
@@ -4225,7 +4225,7 @@
     "zh-Hans": "[1] 重生",
     "zh-Hant": "[1] 重生",
     "en": "[1] · Rebirth",
-    "ja": "[1] 転生"
+    "ja": "[1] 蘇生"
   },
   "altar.rebornMessage": {
     "zh-Hans": "消耗重生之叶，可将7星或8星英雄重生为英雄碎片。",
@@ -4543,7 +4543,7 @@
     "zh-Hans": "神装",
     "zh-Hant": "神裝",
     "en": "Divine Gear",
-    "ja": "神器"
+    "ja": "神装備"
   },
   "smith.weapon": {
     "zh-Hans": "武器",
@@ -5314,22 +5314,22 @@
     "ja": "四つ葉商店"
   },
   "blessing.shop.balance": {
-    "zh-Hans": "四叶草  [1]",
-    "zh-Hant": "四葉草  [1]",
-    "en": "Clovers  [1]",
-    "ja": "四つ葉  [1]"
+    "zh-Hans": "[1]",
+    "zh-Hant": "[1]",
+    "en": "[1]",
+    "ja": "[1]"
   },
   "blessing.shop.refresh": {
-    "zh-Hans": "[1] 四叶草刷新",
-    "zh-Hant": "[1] 四葉草刷新",
-    "en": "Refresh · [1] Clovers",
-    "ja": "更新・四つ葉[1]個"
+    "zh-Hans": "[1] 刷新",
+    "zh-Hant": "[1] 更新",
+    "en": "Refresh [1]",
+    "ja": "[1]更新"
   },
   "blessing.shop.autoRefresh": {
-    "zh-Hans": "自动刷新 [1]",
-    "zh-Hant": "自動刷新 [1]",
-    "en": "Auto refresh in [1]",
-    "ja": "自動更新まで [1]"
+    "zh-Hans": "免费刷新 [1]",
+    "zh-Hant": "免費更新 [1]",
+    "en": "Free refresh in [1]",
+    "ja": "無料更新 [1]"
   },
   "blessing.shop.insufficient": {
     "zh-Hans": "四叶草不足",
@@ -5359,7 +5359,7 @@
     "zh-Hans": "商店",
     "zh-Hant": "商店",
     "en": "Shop",
-    "ja": "商店"
+    "ja": "ショップ"
   },
   "formation.currentBadge": {
     "zh-Hans": "当前",
@@ -5995,7 +5995,7 @@
     "zh-Hans": "冒险点不足",
     "zh-Hant": "冒險點不足",
     "en": "Not enough Adventure Points",
-    "ja": "冒険ポイントが不足しています"
+    "ja": "喫茶店PTが足りません"
   },
   "tavern.element": {
     "zh-Hans": "元素%s",
@@ -13798,5 +13798,65 @@
   "socket.failure.BAG_RANDOM_BOX_BUSY": {
     "zh-Hans": "开箱处理中",
     "ja": "開封処理中です"
+  },
+  "blackmarket.promotion": {
+    "zh-Hans": "特惠",
+    "zh-Hant": "特惠",
+    "en": "Deal",
+    "ja": "お得"
+  },
+  "hero.growth.jewelTabUnlock": {
+    "zh-Hans": "[1]星开放宝石功能",
+    "zh-Hant": "[1]星開放寶石功能",
+    "en": "Gems unlock at [1]★.",
+    "ja": "星[1]で宝石機能を開放"
+  },
+  "heroGrowth.equipPickerAction": {
+    "zh-Hans": "穿戴",
+    "zh-Hant": "穿戴",
+    "en": "Equip",
+    "ja": "装着"
+  },
+  "heroGrowth.equipPickerTitle": {
+    "zh-Hans": "更换装备",
+    "zh-Hant": "更換裝備",
+    "en": "Change Equipment",
+    "ja": "装備変更"
+  },
+  "heroSummon.guaranteeBanner": {
+    "zh-Hans": "必出五星",
+    "zh-Hant": "必出五星",
+    "en": "5★ Hero Guaranteed!",
+    "ja": "高級召喚10連で\n★5英雄確定！"
+  },
+  "heroSummon.normalTitle": {
+    "zh-Hans": "基础召唤",
+    "zh-Hant": "基礎召喚",
+    "en": "Basic Summon",
+    "ja": "基本召喚"
+  },
+  "heroSummon.friendTitle": {
+    "zh-Hans": "友情召唤",
+    "zh-Hant": "友情召喚",
+    "en": "Friendship Summon",
+    "ja": "友情召喚"
+  },
+  "heroSummon.recommend": {
+    "zh-Hans": "英雄推荐",
+    "zh-Hant": "英雄推薦",
+    "en": "Hero Picks",
+    "ja": "ヒーロー推薦"
+  },
+  "heroSummon.guaranteeBadge": {
+    "zh-Hans": "高级十连必出五星英雄",
+    "zh-Hant": "高級十連必出五星英雄",
+    "en": "5★ Guaranteed in 10 Draws",
+    "ja": "★5英雄確定"
+  },
+  "heroSummon.discountBadge": {
+    "zh-Hans": "9折",
+    "zh-Hant": "9折",
+    "en": "Special",
+    "ja": "お得"
   }
 }

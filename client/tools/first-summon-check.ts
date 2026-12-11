@@ -8,6 +8,7 @@ import { Button, Label, Node, Sprite, UITransform } from "cc";
 import { AssetStateBinding } from "../assets/scripts/game/app/AssetStateBinding";
 import { GlobalClock } from "../assets/scripts/kernel/core/GlobalClock";
 import { CountdownLabel } from "../assets/scripts/kernel/framework/ui/CountdownLabel";
+import { I18nText } from "../assets/scripts/kernel/framework/ui/I18nText";
 import { UIButton } from "../assets/scripts/kernel/framework/ui/UIButton";
 import { UIStateSwitch } from "../assets/scripts/kernel/framework/ui/UIStateSwitch";
 import { PriceButton } from "../assets/scripts/features/common/ui/PriceButton";
@@ -495,6 +496,63 @@ function checksPointsAnchor(): void {
     assert.equal(transforms[0]._contentSize.height, 16);
 }
 
+/** 校验真实预制体用独立描边文字，双语切换时直接更新同一批标签。 */
+async function checksLocalizedCaptions(): Promise<void> {
+    const directory = "client/assets/bundles/module/hero";
+    const objects = JSON.parse(readFileSync(directory + "/prefabs/FirstSummonView.prefab", "utf8"));
+    assert(!objects.some((row: any) => row.pathTemplate || row.fallbackPath), "召唤页不得加载语言贴图候选");
+    const captions = [
+        ["heroSummon.guaranteeBanner", "必出五星", "高級召喚10連で\n★5英雄確定！"],
+        ["heroSummon.normalTitle", "基础召唤", "基本召喚"],
+        ["heroSummon.friendTitle", "友情召唤", "友情召喚"],
+        ["heroSummon.advancedTitle", "高级召唤", "高級召喚"],
+        ["heroSummon.recommend", "英雄推荐", "ヒーロー推薦"],
+        ["heroSummon.tab.prayer", "祈愿", "祈願"],
+        ["heroSummon.guaranteeBadge", "高级十连必出五星英雄", "★5英雄確定"],
+        ["heroSummon.discountBadge", "9折", "お得"],
+    ].map(([key, chinese, japanese]) => {
+        const localized = objects.find((row: any) => row.langKey === key);
+        assert.equal(localized?.shrink, true, key);
+        const spec = objects[localized.node.__id__];
+        const components = spec._components.map((ref: any) => objects[ref.__id__]);
+        const labelSpec = components.find((row: any) => row.__type__ === "cc.Label");
+        assert(labelSpec?._enableOutline && labelSpec._enableShadow, key);
+        assert(!components.some((row: any) => row.__type__ === "cc.Sprite"), key);
+        // Creator 将祖先渲染器的透明度乘到文字上，半透明底图须和文字分层。
+        for (let parent = spec._parent; parent; parent = objects[parent.__id__]._parent) {
+            const renderers = objects[parent.__id__]._components.map((ref: any) => objects[ref.__id__]);
+            assert(!renderers.some((row: any) => (row._color?.a ?? 255) < 255), key + " 继承了底图透明度");
+        }
+        const node = new Node(spec._name);
+        const label = node.addComponent(Label);
+        const text = node.addComponent(I18nText);
+        text.langKey = localized.langKey;
+        text.shrink = localized.shrink;
+        text["onEnable"]();
+        return { text, label, chinese, japanese };
+    });
+    try {
+        for (const row of captions) {
+            assert.equal(row.label.string, row.chinese);
+            assert.equal(row.label.overflow, Label.Overflow.SHRINK);
+        }
+        await installUiLocale("ja");
+        for (const row of captions) {
+            assert.equal(row.label.string, row.japanese);
+        }
+        const recommendation = objects.find((row: any) => row._name === "RecommendButton");
+        const portrait = recommendation._components.map((ref: any) => objects[ref.__id__])
+            .find((row: any) => row.__type__ === "cc.Sprite");
+        const cleanIcon = JSON.parse(readFileSync(directory + "/ui/summon-recommend-icon.png.meta", "utf8"));
+        assert.equal(portrait._spriteFrame.__uuid__, cleanIcon.subMetas.f9941.uuid);
+    } finally {
+        for (const row of captions) {
+            row.text["onDestroy"]();
+            row.label.node.destroy();
+        }
+    }
+}
+
 /** 用真实配置包核对高级钻石预算、积分和概率源。 */
 function checksSummonConfiguration(): void {
     assert.deepEqual(FirstSummonUtils.quote("ADVANCED", 1, true, 0),
@@ -528,6 +586,7 @@ async function main(): Promise<void> {
     await ignoresPreviousCharacter();
     await rendersOnlyAvailableAction();
     await cancelsPendingWindow();
+    await checksLocalizedCaptions();
     console.log("普通单抽客户端：免费、用券、券不足、到期边界、实际英雄、断线换号及窗口检查通过");
 }
 

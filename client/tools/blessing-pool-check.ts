@@ -374,7 +374,7 @@ function checkShopCellDestruction(): void {
     assert.doesNotThrow(() => reward.onClose());
 }
 
-/** 四叶草商店按钮、倒计时与向上挪出的货架各使用独立显示区域。 */
+/** 四叶草商店的余额、刷新和倒计时在同一行分列，货架另留净空。 */
 function checkShopFooter(): void {
     const rows = JSON.parse(readFileSync("client/assets/bundles/module/blessingpool/prefabs/BlessingShopView.prefab", "utf8"));
     const node = (name: string) => rows.find(row => row.__type__ === "cc.Node" && row._name === name);
@@ -382,14 +382,42 @@ function checkShopFooter(): void {
     const shape = (name: string) => parts(name).find(part => part.__type__ === "cc.UITransform")._contentSize;
     const top = (name: string) => node(name)._lpos.y + shape(name).height / 2;
     const bottom = (name: string) => node(name)._lpos.y - shape(name).height / 2;
+    const left = (name: string) => node(name)._lpos.x - shape(name).width / 2;
+    const right = (name: string) => node(name)._lpos.x + shape(name).width / 2;
     const inset = (shape("RefreshButton").width - shape("RefreshCost").width) / 2;
     assert.ok(inset >= 14 + Math.abs(node("RefreshCost")._lpos.x), "左右内边距各至少 14px");
     assert.equal(parts("RefreshCost").find(part => part.__type__ === "cc.Label")._enableWrapText, false);
     assert.equal(parts("RefreshCost").find(part => part.__type__ === "cc.Label")._overflow, 2, "英日长字只在价签内缩放");
-    assert.equal(node("DailyResetCountdown")._lpos.y, -341);
-    assert.ok(top("DailyResetCountdown") < bottom("RefreshButton"), "倒计时不压刷新按钮");
+    assert.equal(node("DailyResetCountdown")._lpos.y, node("RefreshButton")._lpos.y);
+    assert.equal(node("CloverBalance")._lpos.y, node("RefreshButton")._lpos.y);
+    assert.ok(right("WalletClover") < left("CloverBalance"), "四叶草图标不压余额");
+    assert.ok(right("CloverBalance") < left("RefreshButton"), "余额不压刷新按钮");
+    assert.ok(right("RefreshButton") + 10 < left("DailyResetCountdown"), "倒计时不压刷新按钮");
+    assert.ok(right("RefreshClover") < left("RefreshCost"), "刷新按钮的币种图标与金额分开");
     assert.ok(bottom("DailyResetCountdown") - bottom("CloverShopPanel") >= 25, "倒计时远离弹窗底边");
     assert.ok(top("RefreshButton") < bottom("ProductScroll"), "刷新按钮与第三行货架之间有间隔");
+}
+
+/** 两档共用一套上移的转盘定位，刷新与 VIP 提示留在插画上方。 */
+function checkPoolLayout(): void {
+    const rows = JSON.parse(readFileSync("client/assets/bundles/module/blessingpool/prefabs/BlessingPoolView.prefab", "utf8"));
+    const node = (name: string) => rows.find(row => row.__type__ === "cc.Node" && row._name === name);
+    const shape = (name: string) => node(name)._components.map(ref => rows[ref.__id__])
+        .find(part => part.__type__ === "cc.UITransform")._contentSize;
+    const y = (name: string) => node(name)._lpos.y;
+    assert.ok(y("BackButton") > y("RulesButton") && y("RulesButton") > y("NormalTab"));
+    assert.equal(y("NormalTab"), y("AdvancedTab"));
+    assert.ok(y("NormalTab") > y("LuckyBar") && y("LuckyBar") > y("ShopButton") && y("ShopButton") > y("Wheel"));
+    assert.equal(y("RefreshButton"), y("SingleDrawButton"));
+    assert.equal(y("SingleDrawButton"), y("TenDrawButton"));
+    assert.ok(y("Wheel") - shape("AdvancedWheel").height / 2 > y("TenDrawButton") + shape("TenDrawButton").height / 2,
+        "高级转盘不会压到抽奖按钮");
+    const art = node("FortuneScene");
+    const artTop = y("FortuneScene") + shape("FortuneScene").height;
+    assert.ok(artTop < y("TenDrawButton") && y("FortuneScene") < -540);
+    for (const name of ["FortuneTeller", "FortuneTable", "CrystalOrb", "CandleLight"]) {
+        assert.equal(rows[node(name)._parent.__id__], art, "占卜插画与桌面一起贴底");
+    }
 }
 
 async function main(): Promise<void> {
@@ -407,13 +435,14 @@ async function main(): Promise<void> {
         checkWrites(fixture);
         checkShopCellDestruction();
         checkShopFooter();
+        checkPoolLayout();
         await checkIdentity(fixture);
     } finally {
         fixture.controller.dispose();
         BagModel.instance.reset();
         GlobalUI.instance.toast = toast;
     }
-    console.log("祈福池 7 组检查通过：入口、红点、停轮及奖励、商店重放、商品格销毁、页脚留白、资产补查与换号。");
+    console.log("祈福池 8 组检查通过：入口、红点、停轮及奖励、商店重放、商品格销毁、商店页脚、转盘布局、资产补查与换号。");
 }
 
 void main().catch(error => {

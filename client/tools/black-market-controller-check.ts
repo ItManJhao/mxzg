@@ -23,6 +23,8 @@ import { UIStateSwitch } from "../assets/scripts/kernel/framework/ui/UIStateSwit
 import { PriceButton } from "../assets/scripts/features/common/ui/PriceButton";
 import { GlobalRes } from "../assets/scripts/kernel/framework/assets/GlobalRes";
 import { MarketBuyView } from "../assets/scripts/features/market/ui/MarketBuyView";
+import { MarketView } from "../assets/scripts/features/market/ui/MarketView";
+import { MarketModel } from "../assets/scripts/features/market/MarketModel";
 import { MarketItemCell } from "../assets/scripts/features/market/ui/MarketItemCell";
 import { ProjectConfigStore } from "../assets/scripts/game/config/ProjectConfigStore";
 import { destructComponent } from "./CocosDestroyFixture";
@@ -270,6 +272,16 @@ async function checkMarketAmounts(): Promise<void> {
             ["en", "100K", "700K"], ["ja", "10万", "70万"],
         ]) {
             await installUiLocale(locale);
+            const refreshCaption = label(), refreshCount = label();
+            refreshCaption.node.addComponent(UITransform).setContentSize(130, 34);
+            const market = Object.assign(new MarketView(), { _refreshButton: button(), _refreshIcon: sprite(),
+                _refreshCountLabel: refreshCount, _refreshLabel: refreshCaption,
+            }) as unknown as { renderRefresh(): void };
+            MarketModel.instance.replace({ shelfVersion: 1, offers: [], freeRefreshes: 3, paidRefreshes: 2,
+                freeRefreshLimit: 5, paidRefreshLimit: 80, nextFreeRefreshAt: 0, nextPaidResetAt: 0,
+                refreshCostItemId: 900002, refreshCostQuantity: 50 });
+            market.renderRefresh();
+            assert.equal(refreshCount.string, GlobalI18n.instance.t("market.refreshUses", 2, 80), "货架显示已用次数");
             const offer = { ...shelf(30).offers[0], costQuantity: 100_000, purchaseLimit: 0 };
             const purchase = new MarketBuyView();
             const xform = new Node("Quote").addComponent(UITransform);
@@ -317,6 +329,7 @@ async function checkMarketAmounts(): Promise<void> {
     } finally {
         GlobalRes.setSprite = setSprite;
         config.getConfig = getConfig;
+        MarketModel.instance.replace(null);
     }
 }
 

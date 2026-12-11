@@ -148,9 +148,6 @@
         "__id__": 66
       },
       {
-        "__id__": 92
-      },
-      {
         "__id__": 118
       },
       {
@@ -816,7 +813,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": -31,
+      "y": -58,
       "z": 0
     },
     "_objFlags": 0,
@@ -878,7 +875,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 552,
-      "height": 436
+      "height": 480
     },
     "_objFlags": 0,
     "__type__": "cc.UITransform",
@@ -952,7 +949,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": -31,
+      "y": -58,
       "z": 0
     },
     "_objFlags": 0,
@@ -1018,7 +1015,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 552,
-      "height": 436
+      "height": 480
     },
     "_objFlags": 0,
     "__type__": "cc.UITransform",
@@ -1113,7 +1110,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 552,
-      "height": 436
+      "height": 480
     },
     "_objFlags": 0,
     "__type__": "cc.UITransform",
@@ -1164,7 +1161,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": 218,
+      "y": 240,
       "z": 0
     },
     "_objFlags": 0,
@@ -1226,7 +1223,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 552,
-      "height": 436
+      "height": 480
     },
     "_objFlags": 0,
     "__type__": "cc.UITransform",
@@ -1348,7 +1345,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": -31,
+      "y": -58,
       "z": 0
     },
     "_objFlags": 0,
@@ -1598,6 +1595,9 @@
       },
       {
         "__id__": 84
+      },
+      {
+        "__id__": 92
       }
     ],
     "_name": "CafeBanner",
@@ -1730,8 +1730,8 @@
     "_id": "",
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 129,
-      "y": -41,
+      "x": -151,
+      "y": 37,
       "z": 0
     },
     "_objFlags": 0,
@@ -1866,8 +1866,8 @@
     "_id": "",
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 129,
-      "y": -41,
+      "x": -151,
+      "y": 37,
       "z": 0
     },
     "_objFlags": 0,
@@ -2222,7 +2222,7 @@
     "_active": true,
     "_layer": 33554432,
     "_parent": {
-      "__id__": 5
+      "__id__": 66
     },
     "_euler": {
       "__type__": "cc.Vec3",
@@ -2233,8 +2233,8 @@
     "_id": "",
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 146,
-      "y": -278,
+      "x": 151,
+      "y": -40,
       "z": 0
     },
     "_objFlags": 0,

@@ -38,6 +38,8 @@ const { ccclass, property } = _decorator;
 const SELECTED_TAB = new Color(255, 248, 225);
 const IDLE_TAB = new Color(199, 216, 236);
 const EFFECT_FPS = 12;
+const FORTUNE_BASE_INSET = 80;
+const FORTUNE_CAPTION_GAP = 8;
 
 const DIAMOND_ITEM = 900002;
 
@@ -85,6 +87,7 @@ export class BlessingPoolView extends BaseView<void> {
     @property(Button) shopButton: Button | null = null;
     @property(Button) rulesButton: Button | null = null;
     @property(Button) backButton: Button | null = null;
+    @property(UITransform) fortuneScene: UITransform | null = null;
     @property(Node) fortuneTeller: Node | null = null;
     @property(AudioSource) startAudio: AudioSource | null = null;
     @property(AudioSource) runAudio: AudioSource | null = null;
@@ -147,11 +150,23 @@ export class BlessingPoolView extends BaseView<void> {
         const backdrop = this.backdrop!;
         const width = backdrop.width;
         const height = backdrop.height;
-        this.bindPanelScale(this.panel!, 1, 1, visible => {
+        const panel = this.panel!;
+        const fortune = this.fortuneScene!;
+        const teller = this.fortuneTeller!;
+        const tellerDirection = Math.sign(teller.scale.x);
+        const caption = this.tenVip!.getComponent(UITransform)!;
+        const artTop = caption.node.position.y - caption.height / 2 - FORTUNE_CAPTION_GAP;
+        this.bindPanelScale(panel, 1, 1, visible => {
             const scale = Math.max(visible.width / width, visible.height / height);
             backdrop.node.setScale(scale, scale, 1);
+            // 桌面保持满宽并伸入底栏。短屏压缩布景高度，同时保持立绘比例。
+            const bottom = (FORTUNE_BASE_INSET - visible.height / 2) / panel.node.scale.x;
+            const artScale = Math.min(1, (artTop - bottom) / fortune.height);
+            fortune.node.setPosition(0, bottom, 0);
+            fortune.node.setScale(1, artScale, 1);
+            teller.setScale(tellerDirection * teller.scale.y * artScale, teller.scale.y, 1);
         });
-        this.fortuneTeller!.active = true;
+        teller.active = true;
         this.burst!.node.active = false;
         this.schedule(this.tick, 1);
         BlessingPoolController.instance.setPoolVisible(true);

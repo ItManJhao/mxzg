@@ -91,7 +91,7 @@ export class FeatureSessions {
             start(AltarController.instance, operations, model, restore, readRevision),
             start(BlessingPoolController.instance, operations, model, restore, readRevision),
             start(SmithController.instance, operations, readRevision),
-            start(TavernDispatchController.instance, operations, rewards),
+            start(TavernDispatchController.instance, operations, rewards, model, readRevision),
             start(DailyDungeonController.instance, operations, rewards),
             start(DreamlandController.instance, operations, rewards),
             start(TrialController.instance, operations, rewards),

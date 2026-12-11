@@ -74,6 +74,9 @@ const UPGRADE_FADE_SECONDS = 0.1;
 /** 正式服以普通装备内沿为立绘基准，人物允许向装备方向重叠 16 设计单位。 */
 const PORTRAIT_SUBJECT_WIDTH = 444;
 const GROWTH_TAB_KEYS = ["cultivate", "ascend", "jewels", "divineGear"];
+const JEWEL_TAB = 2;
+/** 原版宝石功能的开放星级，宝石槽位仍分别按配置判断。 */
+const JEWEL_TAB_OPEN_STAR = 8;
 const ATTRIBUTE_NAMES = ["hero.detail.attack", "hero.detail.health", "hero.detail.defense", "hero.detail.speed"];
 
 /**
@@ -269,8 +272,15 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
         this.listenDetail(this.unequipAllButton, () => HeroEquipmentController.instance.changeAll(this.selectedId, false));
         this.listenDetail(this.attributeButton, () => this.openAttributes());
         this.listenDetail(this.settingsButton, () => this.openSettings());
-        if (this.growthTabGroup) {
-            this.skillStops.push(this.growthTabGroup.onChange(key => this.selectGrowthTab(GROWTH_TAB_KEYS.indexOf(key))));
+        const tabs = this.growthTabGroup;
+        if (tabs) {
+            this.skillStops.push(tabs.onChange(key => this.selectGrowthTab(GROWTH_TAB_KEYS.indexOf(key))));
+            tabs.onLockedClick = key => {
+                if (key === GROWTH_TAB_KEYS[JEWEL_TAB]) {
+                    GlobalUI.instance.toast(GlobalI18n.instance.t("hero.growth.jewelTabUnlock", JEWEL_TAB_OPEN_STAR));
+                }
+            };
+            this.skillStops.push(() => { tabs.onLockedClick = undefined; });
         }
         this.lockedSlots.forEach((button, index) => this.listenDetail(button, () => this.showRuneHint(index)));
         this.artifactButtons.forEach((button, index) => {
@@ -374,13 +384,15 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
             return;
         }
         const data = HeroGrowthDisplayUtils.forHero(hero);
-        if (!data.tabs[this.growthTab]) {
+        const jewelLocked = hero.star < JEWEL_TAB_OPEN_STAR;
+        if (!data.tabs[this.growthTab] || (jewelLocked && this.growthTab === JEWEL_TAB)) {
             this.growthTab = 0;
         }
         this.growthTabs.forEach((button, index) => {
             button.node.active = data.tabs[index];
         });
         this.growthTabGroup?.select(GROWTH_TAB_KEYS[this.growthTab], false);
+        this.growthTabGroup?.setLocked(GROWTH_TAB_KEYS[JEWEL_TAB], jewelLocked);
         const paths = [GameRedDotKey.heroUpgrade(hero.id), GameRedDotKey.heroStar(hero.id),
             GameRedDotKey.heroJewel(hero.id), GameRedDotKey.heroGodEquipment(hero.id)];
         this.growthReminderAnchors.forEach((anchor, index) => {

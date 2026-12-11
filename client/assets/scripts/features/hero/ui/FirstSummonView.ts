@@ -69,7 +69,7 @@ export class FirstSummonView extends BaseView<void> {
     /** 查看祈愿卡条件。 */
     @property(Button) prayerButton: Button | null = null;
     /** 高级十连钻石折扣。 */
-    @property(Label) seniorDiscount: Label | null = null;
+    @property(Node) discountBadge: Node | null = null;
     /** 正式服素材的看板人物挂点。 */
     @property(Node) portraitHost: Node | null = null;
     /** 原召唤地图背景，按可见尺寸做等比覆盖。 */
@@ -192,9 +192,9 @@ export class FirstSummonView extends BaseView<void> {
         if (this.pointsFill) {
             this.pointsFill.fillRange = Math.min(1, points / required);
         }
-        if (this.seniorDiscount) {
+        if (this.discountBadge) {
             const discount = Number(FirstSummonUtils.system("adv_summon_discount_show"));
-            this.seniorDiscount.string = discount > 0 && discount < 100 ? `${discount}%` : "";
+            this.discountBadge.active = discount > 0 && discount < 100;
         }
     }
 

@@ -1,7 +1,10 @@
 /** 祭坛英雄格绘制头像、星级、锁定/占用及选择状态，列表和选择槽共用这套表现。 */
-import { _decorator, Button, Component, Label, Sprite } from "cc";
+import { _decorator, Button, Component, Label, Node, Sprite, SpriteFrame } from "cc";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
-import { TavernDispatchHeroCell } from "../../tavern/ui/TavernDispatchHeroCell";
+import { HERO_FACE_FALLBACK } from "../../hero/ui/HeroListPresentation";
+import { HeroCatalog } from "../../hero/utils/HeroCatalog";
+import { HeroPortraitDisplayUtils } from "../../hero/utils/HeroPortraitDisplayUtils";
 import type { AltarCandidateData } from "../data/AltarData";
 
 const { ccclass, property } = _decorator;
@@ -9,16 +12,24 @@ const { ccclass, property } = _decorator;
 @ccclass("AltarHeroCell")
 export class AltarHeroCell extends Component {
     @property(Button) private _button!: Button;
-    @property(Sprite) private _frame!: Sprite;
+    @property(Sprite) rosterFrame!: Sprite;
+    @property([SpriteFrame]) rosterFrames: SpriteFrame[] = [];
+    @property([SpriteFrame]) rosterStarFrames: SpriteFrame[] = [];
+    @property([Node]) stars: Node[] = [];
+    @property(Node) rosterStarBadge!: Node;
+    @property(Node) rosterStarBadgeNumber!: Node;
     @property(Sprite) private _portrait!: Sprite;
     @property(Label) private _level!: Label;
-    @property(Label) private _stars!: Label;
     @property(UIStateSwitch) private _appearance!: UIStateSwitch;
 
-    /** 复用头像图片的资源持有逻辑，选择事件由 SuperContent 交给所在页面。 */
+    /** 按名册样式绘制等级与星级，空槽只保留祭坛底板。 */
     public render(row: AltarCandidateData | null, selected: boolean, enabled: boolean): void {
         const hero = row?.hero ?? null;
-        TavernDispatchHeroCell.paintPortrait(this._frame, this._portrait, this._level, this._stars, hero);
+        const face = hero && HeroCatalog.find(hero.templateId)?.icon;
+        this.rosterFrame.node.active = this._portrait.node.active = !!hero;
+        GlobalRes.setSprite(this._portrait.node, face ? [face, HERO_FACE_FALLBACK] : hero && HERO_FACE_FALLBACK);
+        HeroPortraitDisplayUtils.paintLevel(this._level, hero?.level ?? null);
+        HeroPortraitDisplayUtils.paintRank(this, hero?.star ?? 0);
         this._appearance.setState(hero?.locked ? "locked" : row?.blocked ? "occupied" : selected ? "selected" : "normal");
         this._button.interactable = enabled && !row?.blocked;
     }

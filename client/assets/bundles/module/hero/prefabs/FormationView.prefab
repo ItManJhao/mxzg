@@ -2387,7 +2387,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "z": 0,
-      "y": 854,
+      "y": 852,
       "x": 320
     },
     "_objFlags": 0,
@@ -2435,7 +2435,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 538,
-      "height": 31
+      "height": 34
     },
     "_objFlags": 0,
     "__type__": "cc.UITransform",
@@ -2489,7 +2489,7 @@
     "_overflow": 2,
     "_horizontalAlign": 1,
     "_outlineWidth": 2,
-    "_isBold": false,
+    "_isBold": true,
     "_shadowOffset": {
       "__type__": "cc.Vec2",
       "y": -2,
@@ -3564,14 +3564,14 @@
     "_color": {
       "__type__": "cc.Color",
       "r": 255,
-      "g": 198,
-      "b": 102,
+      "g": 194,
+      "b": 93,
       "a": 255
     },
     "_overflow": 2,
     "_horizontalAlign": 1,
     "_outlineWidth": 2,
-    "_isBold": false,
+    "_isBold": true,
     "_shadowOffset": {
       "__type__": "cc.Vec2",
       "y": -2,
@@ -3592,9 +3592,9 @@
     "_enableOutline": true,
     "_outlineColor": {
       "__type__": "cc.Color",
-      "r": 0,
-      "g": 0,
-      "b": 0,
+      "r": 88,
+      "g": 41,
+      "b": 19,
       "a": 255
     },
     "_isSystemFontUsed": false,
@@ -10213,7 +10213,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "z": 0,
-      "y": -50,
+      "y": -47,
       "x": 0
     },
     "_objFlags": 0,
@@ -10307,15 +10307,15 @@
     "__type__": "cc.Label",
     "_color": {
       "__type__": "cc.Color",
-      "r": 255,
-      "g": 235,
-      "b": 195,
+      "r": 118,
+      "g": 74,
+      "b": 39,
       "a": 255
     },
     "_overflow": 2,
     "_horizontalAlign": 1,
     "_outlineWidth": 2,
-    "_isBold": false,
+    "_isBold": true,
     "_shadowOffset": {
       "__type__": "cc.Vec2",
       "y": -2,
@@ -11176,7 +11176,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "z": 0,
-      "y": 210,
+      "y": 212,
       "x": 510
     },
     "_objFlags": 0,
@@ -14122,7 +14122,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "z": 0,
-      "y": 82,
+      "y": 77,
       "x": 320
     },
     "_objFlags": 0,
@@ -14176,7 +14176,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 190,
+      "width": 192,
       "height": 59
     },
     "_objFlags": 0,
@@ -20184,7 +20184,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "z": 0,
-      "y": -43,
+      "y": -45,
       "x": 0
     },
     "_objFlags": 0,
@@ -20937,8 +20937,8 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 149,
-      "height": 42
+      "width": 143,
+      "height": 46
     },
     "_objFlags": 0,
     "__type__": "cc.UITransform",
@@ -20956,27 +20956,24 @@
   },
   {
     "_underlineHeight": 2,
-    "_actualFontSize": 29,
-    "_isItalic": false,
+    "_actualFontSize": 32,
+    "_isItalic": true,
     "_spacingX": 0,
     "_string": "-",
-    "_font": {
-      "__uuid__": "75293080-cb1d-4202-bab3-d91bbcd0073a",
-      "__expectedType__": "cc.BitmapFont"
-    },
+    "_font": null,
     "_srcBlendFactor": 2,
     "__type__": "cc.Label",
     "_color": {
       "__type__": "cc.Color",
       "r": 255,
-      "g": 255,
-      "b": 255,
+      "g": 175,
+      "b": 61,
       "a": 255
     },
     "_overflow": 2,
     "_horizontalAlign": 1,
-    "_outlineWidth": 2,
-    "_isBold": false,
+    "_outlineWidth": 2.25,
+    "_isBold": true,
     "_shadowOffset": {
       "__type__": "cc.Vec2",
       "y": -2,
@@ -20993,21 +20990,21 @@
     "__editorExtras__": {},
     "_name": "",
     "_shadowBlur": 2,
-    "_lineHeight": 32,
-    "_enableOutline": false,
+    "_lineHeight": 38,
+    "_enableOutline": true,
     "_outlineColor": {
       "__type__": "cc.Color",
-      "r": 0,
-      "g": 0,
-      "b": 0,
+      "r": 88,
+      "g": 41,
+      "b": 19,
       "a": 255
     },
-    "_isSystemFontUsed": false,
+    "_isSystemFontUsed": true,
     "_enableShadow": false,
     "_dstBlendFactor": 4,
     "_enabled": true,
     "_isUnderline": false,
-    "_fontSize": 29,
+    "_fontSize": 32,
     "_fontFamily": "Arial",
     "_id": "",
     "_objFlags": 0,

@@ -45,7 +45,7 @@ export class MarketView extends BaseView<AccountModel> {
     @property(Sprite) private _refreshIcon: Sprite | null = null;
     /** 当前刷新消耗或免费余量。 */
     @property(Label) private _refreshLabel: Label | null = null;
-    /** 当日付费刷新剩余和上限，由服务端给出。 */
+    /** 当日已用付费次数和上限，由服务端给出。 */
     @property(Label) private _refreshCountLabel: Label | null = null;
     /** 以公共服务器时钟计算到下次补免费次数的时间。 */
     @property(Label) private _countdownLabel: Label | null = null;
@@ -155,7 +155,7 @@ export class MarketView extends BaseView<AccountModel> {
         const bounds = caption.node.getComponent(UITransform)!;
         bounds.setContentSize(hasCost ? 94 : 132, bounds.height);
         caption.node.setPosition(hasCost ? 19 : 0, caption.node.position.y, caption.node.position.z);
-        this._refreshCountLabel!.string = state ? i18n.t("market.refreshUses", paid, state.paidRefreshLimit) : "";
+        this._refreshCountLabel!.string = state ? i18n.t("market.refreshUses", state.paidRefreshes, state.paidRefreshLimit) : "";
         this._refreshIcon!.node.active = hasCost;
         GlobalRes.setSprite(this._refreshIcon!.node, hasCost ? GameAssetPathUtils.item(state!.refreshCostItemId) : null);
         this._refreshButton!.interactable = !MarketController.instance.busy && (!state || !!(free || paid)
