@@ -519,6 +519,7 @@ export type RoleOperationProtocol = typeof Protocol.HERO_SUMMON | typeof Protoco
     | typeof Protocol.BLESSING_REFRESH | typeof Protocol.BLESSING_DRAW | typeof Protocol.BLESSING_LUCKY_CLAIM
     | typeof Protocol.BLESSING_SHOP_BUY | typeof Protocol.BLESSING_SHOP_REFRESH
     | typeof Protocol.BLACK_MARKET_BUY | typeof Protocol.SMITH_FORGE | typeof Protocol.SMITH_FORGE_ALL
+    | typeof Protocol.SMITH_SPIRIT_COMBINE | typeof Protocol.SMITH_GOD_EQUIPMENT_UPGRADE
     | typeof Protocol.TAVERN_DISPATCH_REFRESH | typeof Protocol.TAVERN_DISPATCH_START | typeof Protocol.TAVERN_DISPATCH_CLAIM
     | typeof Protocol.CHAPTER_FIRST_REWARD_CLAIM | typeof Protocol.CHAPTER_FIRST_REWARD_STATUS
     | typeof Protocol.ROLE_WELCOME_CLAIM | DailyDungeonRoutes["challenge"] | typeof Protocol.GUILD_CHANGE
@@ -1651,6 +1652,8 @@ export const ProtocolDefinitions: readonly ProtocolDefinition[] = Object.freeze(
     { name: Protocol.SMITH_PREVIEW, module: "铁匠铺", description: "预演一个部位的金币消耗和净产物" },
     { name: Protocol.SMITH_FORGE, module: "铁匠铺", description: "合成指定普通装备" },
     { name: Protocol.SMITH_FORGE_ALL, module: "铁匠铺", description: "确认同一资产版本的一键合成" },
+    { name: Protocol.SMITH_SPIRIT_COMBINE, module: "铁匠铺", description: "按精灵实例和素材点数提交升阶" },
+    { name: Protocol.SMITH_GOD_EQUIPMENT_UPGRADE, module: "铁匠铺", description: "提交同模板神装与选定的继承词条" },
     { name: Protocol.GUILD_LIST, module: "公会", description: "查询本区公会和成员状态" },
     { name: Protocol.GUILD_CHANGE, module: "公会", description: "创建、申请、审批或退出公会" },
     { name: Protocol.GUILD_UPDATED, module: "公会", description: "公会状态已提交更新" },

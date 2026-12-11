@@ -79,6 +79,7 @@ const suites = [
   ["goddess-ui", "ts", "client/tools/goddess-ui-check.ts"],
   ["blessing-pool", "ts", "client/tools/blessing-pool-check.ts"],
   ["smith-jewel", "ts", "client/tools/smith-jewel-check.ts"],
+  ["smith-upgrade-selection", "ts", "client/tools/smith-upgrade-selection-check.ts"],
   ["smith-spirit-skills-generated", "python", "tools/export_smith_spirit_skills.py", "--check"],
   ["chat-controller", "ts", "client/tools/chat-controller-check.ts"],
   ["main-chapter-idle-protocol", "ts", "client/tools/main-chapter-idle-protocol-check.ts"],

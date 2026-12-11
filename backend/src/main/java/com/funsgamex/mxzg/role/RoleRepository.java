@@ -76,22 +76,17 @@ public class RoleRepository {
     /** 写用例在事务内先锁角色行，使发奖、阵容与升级按相同角色顺序串行。 */
     public void lock(String roleId) { jdbc.queryForObject("SELECT id FROM game_role WHERE id=? FOR UPDATE", String.class, roleId); }
 
-    /** 调用者必须持有角色锁；余额不足不写入，数据库条件同时防止负余额。 */
+    /** 在角色锁内扣除金币并记录真实消费，余额不足不写入。 */
     public boolean debitGold(String roleId, long amount) {
-        if (!debitGoldWithoutTaskProgress(roleId, amount)) {
-            return false;
+        if (amount <= 0) {
+            throw new IllegalArgumentException("Nonpositive gold debit");
         }
-        events.publishEvent(new HeroPassFact(roleId, Kind.GOLD_CONSUME, amount));
-        return true;
-    }
-
-    /** 对只登记自身玩法事实的结算扣除金币，仍写入统一资产版本。 */
-    public boolean debitGoldWithoutTaskProgress(String roleId, long amount) {
-        if (amount <= 0) throw new IllegalArgumentException("Nonpositive gold debit");
         sync.requireTransaction();
-        boolean changed=jdbc.update("UPDATE game_role SET gold=gold-? WHERE id=? AND gold>=?", amount, roleId, amount) == 1;
+        boolean changed = jdbc.update("UPDATE game_role SET gold=gold-? WHERE id=? AND gold>=?",
+                amount, roleId, amount) == 1;
         if (changed) {
             sync.changed(roleId);
+            events.publishEvent(new HeroPassFact(roleId, Kind.GOLD_CONSUME, amount));
         }
         return changed;
     }

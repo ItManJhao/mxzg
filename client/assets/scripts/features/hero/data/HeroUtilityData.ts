@@ -201,6 +201,19 @@ export interface GodEquipmentShopProduct {
     readonly purchaseLimit: number;
 }
 
+/** 神装升星候选、成本及词条等级精确到目标星级与部位。 */
+export interface GodEquipmentUpgradeData {
+    readonly definitions: readonly (GodEquipmentCatalogRow & {
+        readonly slot: number;
+        readonly quality: number;
+        readonly combineTarget: number;
+        readonly upStarCost: readonly { readonly itemId: number; readonly quantity: number }[];
+    })[];
+    readonly modifiers: readonly { readonly slot: number; readonly star: number; readonly type: number;
+        readonly level: number; readonly attributes: readonly GodEquipmentAttribute[] }[];
+    readonly qualities: readonly { readonly quality: number; readonly count: number; readonly startLevel: number }[];
+}
+
 /** 一件持久神装始终独立，未装配时没有 heroId。 */
 export interface GodEquipmentItem {
     readonly instanceId: string;

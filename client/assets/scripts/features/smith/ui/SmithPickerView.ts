@@ -1,12 +1,12 @@
 /** 铁匠铺的精灵和神装选取窗。只选择真实库存实例，确认后将字符串 ID 交回原页的选择草稿。 */
-import type { SmithItemFaceData, SmithPickerChoice } from "../data/SmithViewData";
+import type { SmithPickerChoice } from "../data/SmithViewData";
 import { _decorator, Button, Label, UITransform } from "cc";
 import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
-import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { SuperContent } from "../../../kernel/framework/ui/SuperContent";
 import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { BagEvent } from "../../bag/utils/BagEvent";
@@ -85,8 +85,8 @@ export class SmithPickerView extends BaseView<SmithPickerArgs> {
         }
         this.onClick(this.accepts[this.activePanel], this.confirm);
         this.onClick(this.cancels[this.activePanel], this.close);
-        GlobalEvent.instance.on(BagEvent.BagUpdate, this, this.refreshFromAssets);
-        GlobalEvent.instance.on(HeroRosterEvent.Updated, this, this.refreshFromAssets);
+        this.onEvent(BagEvent.BagUpdate, this.refreshFromAssets);
+        this.onEvent(HeroRosterEvent.Updated, this.refreshFromAssets);
         this.bindPanelScale(this.panels[this.activePanel], 0.96, 0.9);
         this.refresh();
         this.itemLists[this.activePanel].toStart();
@@ -103,7 +103,7 @@ export class SmithPickerView extends BaseView<SmithPickerArgs> {
     private refresh(): void {
         const args = this.args!;
         const options = args.candidates();
-        const allowed = new Set(options.map(row => row.instanceId));
+        const allowed = new Set(options.filter(row => !row.blockedKey).map(row => row.instanceId));
         this.ids = new Set(Array.from(this.ids).filter(id => allowed.has(id)));
         const selectedTemplate = args.sameTemplate ? options.find(row => this.ids.has(row.instanceId))?.itemId : undefined;
         const visible = options.filter(row => (!this.group || row.group === this.group)
@@ -117,12 +117,17 @@ export class SmithPickerView extends BaseView<SmithPickerArgs> {
         this.counts[this.activePanel].string = GlobalI18n.instance.t("smith.selectedCount", this.ids.size, args.limit);
         this.itemLists[this.activePanel].list.setData(visible, (node, item) => {
             node.getComponent(SmithItemCell)!.show({ ...item, selected: this.ids.has(item.instanceId) },
-                () => this.select(item.instanceId));
+                () => this.select(item));
         });
     }
 
     /** 单选替换已选项，多选在角色持有的有效实例中限制上限。 */
-    private select(id: string): void {
+    private select(item: SmithPickerChoice): void {
+        if (item.blockedKey) {
+            GlobalUI.instance.toast(GlobalI18n.instance.t(item.blockedKey));
+            return;
+        }
+        const id = item.instanceId;
         if (!this.ids.delete(id)) {
             if (this.args!.limit === 1) {
                 this.ids.clear();

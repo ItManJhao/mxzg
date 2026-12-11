@@ -2,7 +2,7 @@
  * 配置索引只由ProjectConfigStore维护；页面不再创建Catalog或复制整表，不保存角色库存或发起资源加载。
  */
 import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
-import type { BagSpiritDetail } from "../data/BagUtilityData";
+import type { BagSpiritDetail, BagSpiritSkillDisplay } from "../data/BagUtilityData";
 import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
 import { GlobalConfig } from "../../../game/config/GlobalConfig";
 import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
@@ -10,6 +10,7 @@ import { GlobalLog } from "../../../kernel/core/GlobalLog";
 import type { ItemRow } from "../../../game/config/GlobalConfig";
 import type { BagTabKind } from "../data/BagTabKind";
 import type { BagItemData, BagItemDisplayData, BagListItem, BagSpiritItem, BagTimedItem } from "../data/BagItemData";
+import type { GodEquipmentItem } from "../../hero/data/HeroUtilityData";
 import { ItemDetailUtils } from "./ItemDetailUtils";
 
 export class BagItemCatalog {
@@ -78,48 +79,78 @@ export class BagItemCatalog {
         return this.sortForTab(rows, tab, config);
     }
 
-    /** 详情显示真实特性和首槽技能，零技能实例的技能区保留空文案。 */
+    /** 只展示未穿戴神装，沿旧背包的物品排序权重排列，同权重使用持久实例 ID 固定顺序。 */
+    public static godEquipmentList(items: readonly GodEquipmentItem[], config = ProjectConfigStore.instance): BagListItem[] {
+        return items.filter(item => item.heroId === undefined).map(item => ({
+            item,
+            sort: config.getConfig(GlobalConfig.Item, item.templateId)?.sort ?? 0,
+        })).sort((left, right) => right.sort - left.sort || left.item.instanceId.localeCompare(right.item.instanceId))
+            .map(({ item }) => ({
+                itemId: item.templateId, quantity: 1, instanceId: item.instanceId,
+                key: "god:" + item.instanceId, godEquipment: item,
+            }));
+    }
+
+    /** 神装与通用物品使用同一个图标配置，品质框取独立实例或预览的品质。 */
+    public static godEquipmentFace(item: Pick<GodEquipmentItem, "templateId" | "quality">): BagItemDisplayData {
+        return {
+            ...this.face(item.templateId, 1),
+            category: "godEquip",
+            frame: GameAssetPathUtils.qualityFrame(item.quality),
+        };
+    }
+
+    /** 按服务端给定的全部技能槽生成精灵详情，配置缺失只影响该条显示。 */
     public static spiritDetail(spirit: BagSpiritItem, config = ProjectConfigStore.instance): BagSpiritDetail {
         const face = this.face(spirit.itemId, 1, config);
         const display = config.getConfig(GlobalConfig.SpiritDisplay, spirit.itemId);
         const ability = display?.abilities.find(row => row.id === spirit.abilityId);
-        const assigned = spirit.skills[0];
-        const skill = assigned && display?.skills.find(row => row.skillId === assigned.skillId && row.level === assigned.level);
-        if (!ability || (assigned && !skill)) {
-            GlobalLog.shared.warnOnce("MODULE", "BagItemCatalog", "SPIRIT_DISPLAY_MISSING:" + spirit.itemId + ":"
-                + spirit.abilityId + ":" + (assigned?.skillId ?? "") + ":" + (assigned?.level ?? ""),
-            "精灵显示配置缺失：itemId=" + spirit.itemId + "，abilityId=" + spirit.abilityId
-                + "，skillId=" + (assigned?.skillId ?? "") + "，level=" + (assigned?.level ?? "") + "；保留真实实例，只显示缺失提示");
-        }
         const i18n = GlobalI18n.instance;
-        // 旧精灵投影只保存简中成品。外语详情沿 heroskill 的真实技能和等级读取语言键。
-        const skillText = skill && i18n.locale && i18n.locale !== "zh-Hans"
-            ? config.getConfig(GlobalConfig.HeroSkill).find(row => row.type === skill.skillId && row.level === skill.level)
-            : undefined;
-        const icon = skill && /^skill-icon\/(\d+)$/.exec(skill.icon);
+        if (!ability) {
+            GlobalLog.shared.warnOnce("MODULE", "BagItemCatalog", "SPIRIT_ABILITY:" + spirit.itemId + ":" + spirit.abilityId,
+                "精灵特性显示配置缺失：itemId=" + spirit.itemId + "，abilityId=" + spirit.abilityId);
+        }
         return {
             face,
-            attributeName: (ability && (i18n.text(2150000 + ability.attributeId) ?? ability.name)) || GlobalI18n.instance.t("bag.attributeMissing", spirit.abilityId),
+            attributeName: (ability && (i18n.text(2150000 + ability.attributeId) ?? ability.name)) || i18n.t("bag.attributeMissing", spirit.abilityId),
             attributeValue: ability ? String(ability.value) : "—",
             attributeIcon: ability ? GameAssetPathUtils.ui("bag", "backpack-info_spr-attr-" + ability.attributeId) : null,
-            skillName: assigned ? (skillText && i18n.text(skillText.lan_name)) || skill?.name || i18n.t("bag.skillMissing") : "",
-            skillDescription: skill ? BagItemCatalog.plainText((skillText && i18n.text(skillText.lan_describe)) || skill.description)
-                : assigned ? i18n.t("bag.noSkillDescription", assigned.skillId, assigned.level) : "",
-            skillIcon: icon ? GameAssetPathUtils.skill(Number(icon[1])) : null,
+            skills: spirit.skills.map(assigned => {
+                const skill = display?.skills.find(row => row.skillId === assigned.skillId && row.level === assigned.level);
+                if (!skill) {
+                    GlobalLog.shared.warnOnce("MODULE", "BagItemCatalog", "SPIRIT_SKILL:" + spirit.itemId + ":"
+                        + assigned.skillId + ":" + assigned.level, "精灵技能显示配置缺失：itemId=" + spirit.itemId
+                        + "，skillId=" + assigned.skillId + "，level=" + assigned.level);
+                }
+                // 日语沿 heroskill 的真实技能等级取文案；缺词条时使用当前语言的缺失提示。
+                const useProjection = !i18n.locale || i18n.locale === "zh-Hans";
+                const localized = skill && !useProjection ? config.getConfig(GlobalConfig.HeroSkill)
+                    .find(row => row.type === skill.skillId && row.level === skill.level) : undefined;
+                const icon = skill && /^skill-icon\/(\d+)$/.exec(skill.icon);
+                return {
+                    level: assigned.level,
+                    name: (useProjection ? skill?.name : localized && i18n.text(localized.lan_name)) || i18n.t("bag.skillMissing"),
+                    description: BagItemCatalog.plainText((useProjection ? skill?.description : localized && i18n.text(localized.lan_describe))
+                        || i18n.t("bag.noSkillDescription", assigned.skillId, assigned.level)),
+                    icon: icon ? GameAssetPathUtils.skill(Number(icon[1])) : null,
+                };
+            }),
+            canCombine: (display?.combineTarget ?? 0) > 0,
         };
     }
 
-    /** 为只读文本用途复用同一精灵投影；实际库存入口由SpiritInfoView展示，不另维护技能映射。 */
+    /** 按真实技能等级生成详情标题；技能等级使用双方语言通用的 Lv.。 */
+    public static spiritSkillTitle(skill: BagSpiritSkillDisplay): string {
+        return skill.name + " Lv." + skill.level;
+    }
+
+    /** 为只读文本用途复用同一精灵投影，库存入口由 SpiritInfoView 分区展示。 */
     public static spiritFace(spirit: BagSpiritItem, config = ProjectConfigStore.instance): BagItemDisplayData {
         const detail = this.spiritDetail(spirit, config);
         const trait = GlobalI18n.instance.t("bag.trait", detail.attributeName, detail.attributeValue);
-        const skill = spirit.skills[0];
-        const body = skill ? trait + "\n" + detail.skillName + " Lv." + skill.level + "：" + detail.skillDescription : trait;
-        return {
-            ...detail.face,
-            body,
-            richBody: ItemDetailUtils.richText(body),
-        };
+        const skillLines = detail.skills.map(skill => this.spiritSkillTitle(skill) + "  " + skill.description);
+        const body = [trait, ...skillLines].join("\n");
+        return { ...detail.face, body, richBody: ItemDetailUtils.richText(body) };
     }
 
     /** 取旧说明的纯文本版本，br和配置转义换行保留；颜色版本由同一ItemDetailUtils转换。 */

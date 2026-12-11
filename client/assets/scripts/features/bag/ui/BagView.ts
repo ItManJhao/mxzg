@@ -1,7 +1,7 @@
 /**
- * 背包页面：展示BagModel当前角色库存，处理分类、详情与物品操作；库存由BagController接收协议更新。
+ * 背包页面：展示 BagModel 当前角色库存及英雄名册中的待穿神装，处理分类、详情与物品操作。
  * Prefab 保存静态布局；页面关闭清理目标事件和按钮，模块库存独立存活。
- * 短期缓存实例由GlobalUI限时、限量保留；重开重新读取Model，静态资源不随实例淘汰。
+ * 短期缓存实例由 GlobalUI 管理，重开重新读取当前库存及开放门槛。
  */
 import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
 import { UITabGroup } from "../../../kernel/framework/ui/UITabGroup";
@@ -39,6 +39,11 @@ import { SpiritInfoView } from "./SpiritInfoView";
 import { EquipmentInfoView } from "./EquipmentInfoView";
 import { HeroPieceComposeView } from "./HeroPieceComposeView";
 import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
+import { HeroRosterModel } from "../../hero/HeroRosterModel";
+import { HeroGodEquipmentController } from "../../hero/HeroGodEquipmentController";
+import { HeroRosterEvent } from "../../hero/utils/HeroRosterEvent";
+import { HeroGodEquipmentDrawNavigation } from "../../hero/ui/HeroGodEquipmentDrawNavigation";
+import { BagGodEquipmentInfoView } from "./BagGodEquipmentInfoView";
 import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 
@@ -67,6 +72,8 @@ export class BagView extends BaseView<BagOpenArgs> {
     @property(UITabGroup) tabGroup: UITabGroup | null = null;
     /** 空分类保留可点击空槽，同时显示当前语种的空态。 */
     @property(UIStateSwitch) categoryState: UIStateSwitch | null = null;
+    /** 仅神装分类显示，点击进入现有探宝流程。 */
+    @property(Button) obtainGodButton: Button | null = null;
 
     /** 页签实例的父节点，由 Prefab 绑定。 */
     @property(Node)
@@ -97,7 +104,7 @@ export class BagView extends BaseView<BagOpenArgs> {
     /** 当前选中的格子key（堆叠、期限或精灵实例）；条目消失、离开当前分类或关页后清空。 */
     private pickedId: string | null = null;
     /** 本页最近选择的详情类型；同类交框架更新参数，换类型或关闭时只取消本页孩子。 */
-    private infoKind: "item" | "equip" | "spirit" | BagItemAction | null = null;
+    private infoKind: "item" | "equip" | "spirit" | "godEquip" | BagItemAction | null = null;
     /** 最近一次详情选择的本地意图引用；换选择或关闭即失效，旧失败不能清除新的选中项。 */
     private infoIntent: object | null = null;
     /** 下次需隐藏过期格子的服务器秒，无期限格子时为无穷大。 */
@@ -108,8 +115,8 @@ export class BagView extends BaseView<BagOpenArgs> {
     private pieceDotAnchor: Node | null = null;
     /** 当前显示期的碎片页签红点，关闭后释放并清空。 */
     private pieceDotBinding: RedDotBinding | null = null;
-    /** 是否已创建页签，避免重复实例化。 */
-    private tabsBuilt = false;
+    /** 当前进入页签组的分类数量，门槛变化才重新绑定按钮。 */
+    private visibleTabCount = 0;
     /** 是否已执行首次打开；后续 onOpen 只刷新已有内容。 */
     private opened = false;
     /** 店员骨骼就绪后才显示与之对应的气泡。 */
@@ -149,6 +156,9 @@ export class BagView extends BaseView<BagOpenArgs> {
         const state = BagModel.instance.snapshot;
         const ready = state.status === "ready" && (this.tab !== "spirit" || state.spiritSynced);
         this.categoryState!.setState(this.emptyTab && ready ? "empty" : "items");
+        if (this.obtainGodButton) {
+            this.obtainGodButton.node.active = this.tab === "godEquip";
+        }
     }
 
     /** 每次打开重新登记库存与碎片红点监听，无参数仍默认道具分类。 */
@@ -216,7 +226,7 @@ export class BagView extends BaseView<BagOpenArgs> {
             return;
         }
         ViewportLayoutUtils.fitVisibleRoot(this.node);
-        this.buildTabs();
+        this.syncTabs();
         this.paint();
     }
 
@@ -278,6 +288,10 @@ export class BagView extends BaseView<BagOpenArgs> {
             return;
         }
         this.listBound = true;
+        this.onEvent(HeroRosterEvent.Updated, this.refreshFromModel);
+        if (this.obtainGodButton) {
+            this.onClick(this.obtainGodButton, () => HeroGodEquipmentDrawNavigation.open(this));
+        }
         this.ownListener(this.tabGroup!.onChange(key => {
             this.tab = key as BagTabKind;
             this.resetScroll = true;
@@ -308,10 +322,14 @@ export class BagView extends BaseView<BagOpenArgs> {
             this.firstScreenIcons.clear();
             scope.dispose();
         });
-        await Promise.allSettled(Array.from(icons, async path => {
-            const frame = await scope.load(ResourceAssetsUtils.sprite(path));
-            if (!this.closed) {
-                this.firstScreenIcons.set(path, frame);
+        await Promise.all(Array.from(icons, async path => {
+            try {
+                const frame = await scope.load(ResourceAssetsUtils.sprite(path));
+                if (!this.closed) {
+                    this.firstScreenIcons.set(path, frame);
+                }
+            } catch {
+                // 预取失败时，格子仍会沿正常路径加载图标。
             }
         }));
     }
@@ -326,7 +344,7 @@ export class BagView extends BaseView<BagOpenArgs> {
             GlobalLog.shared.classified("MODULE", "warn", "Bag", "BagView 没有店员挂点");
             return Promise.resolve();
         }
-        this.portraitLoading = new Promise<void>(resolve => {
+        const loading = new Promise<void>(resolve => {
             BattleSpineService.instance.mountNamedSpine(host, BagView.shopkeeperSkeleton, "act", {
                 onReady: () => {
                     this.portraitOn = true;
@@ -337,8 +355,13 @@ export class BagView extends BaseView<BagOpenArgs> {
                 },
                 onFail: resolve,
             });
-        }).finally(() => {
+        });
+        const release = () => {
             this.portraitLoading = null;
+        };
+        this.portraitLoading = loading.then(release, error => {
+            release();
+            throw error;
         });
         return this.portraitLoading;
     }
@@ -355,19 +378,38 @@ export class BagView extends BaseView<BagOpenArgs> {
                 ? ProjectConfigStore.instance.getConfig(GlobalConfig.Language, 5788)?.value || GlobalI18n.instance.t("bag.welcome") : GlobalI18n.instance.t("bag.empty");
     }
 
-    /** 根据分类生成页签，碎片页签接入公共红点，点击只切换展示。 */
-    private buildTabs(): void {
-        if (this.tabsBuilt || !this.tabContent || !this.tabPrefab) return;
-        this.tabsBuilt = true;
-        for (let i = 0; i < BAG_TABS.length; i++) {
+    /** 按快照决定页签数量。门槛关闭时取消神装选中，保留其余分类与红点。 */
+    private syncTabs(): void {
+        const count = HeroGodEquipmentController.instance.gate() === null ? BAG_TABS.length : BAG_TABS.length - 1;
+        if (count < BAG_TABS.length && this.tab === "godEquip") {
+            this.tab = "item";
+            this.resetScroll = true;
+        }
+        if (count === this.visibleTabCount) {
+            return;
+        }
+        this.visibleTabCount = count;
+        this.buildTabs(count);
+        const expanded = count === BAG_TABS.length;
+        for (const [index, tab] of this.tabs.entries()) {
+            tab.node.active = index < count;
+            tab.node.setPosition(expanded ? 56 + index * 108 : 64 + index * 120, -24, 0);
+        }
+        this.tabGroup!.configure(this.tabs.slice(0, count).map((tab, index) => ({
+            key: BAG_TABS[index].id, button: tab.button,
+        })), this.tab);
+    }
+
+    /** 首次可用时装配页签，缓存窗在后续门槛变化时复用节点。 */
+    private buildTabs(count: number): void {
+        for (let i = this.tabs.length; i < count; i++) {
             const spec = BAG_TABS[i];
-            const node = PrefabLoader.spawnPrefab(this.tabPrefab, this.tabContent);
+            const node = PrefabLoader.spawnPrefab(this.tabPrefab!, this.tabContent!);
             const tab = node.getComponent(BagTabView);
             if (!tab) {
                 throw new Error("BagTabButton 上没有 BagTabView");
             }
-            node.setPosition(64 + i * 120, -24, 0);
-            this.adoptLayer(node, this.tabContent.layer || Layers.Enum.UI_2D);
+            this.adoptLayer(node, this.tabContent!.layer || Layers.Enum.UI_2D);
             tab.setTitle(spec.titleKey);
             if (spec.id === "shard") {
                 this.pieceDotAnchor = tab.pieceDotAnchor;
@@ -375,9 +417,6 @@ export class BagView extends BaseView<BagOpenArgs> {
             }
             this.tabs.push(tab);
         }
-        this.tabGroup!.configure(this.tabs.map((tab, index) => ({
-            key: BAG_TABS[index].id, button: tab.button,
-        })), this.tab);
     }
 
     /** 把碎片汇总红点绑定到当前显示期，关页时销毁并退订。 */
@@ -430,8 +469,9 @@ export class BagView extends BaseView<BagOpenArgs> {
         const selected = item !== null && item.key === this.pickedId;
         const canCompose = this.tab === "shard" && item !== null
             && GlobalRedDot.instance.isVisible(GameRedDotKey.bagPiece(item.itemId));
-        const face = item ? BagItemCatalog.face(item.itemId, item.quantity) : undefined;
-        cell.show(item, selected, face, item !== null || this.emptyTab, true, canCompose, 0,
+        const god = item?.godEquipment;
+        const face = god ? BagItemCatalog.godEquipmentFace(god) : item ? BagItemCatalog.face(item.itemId, item.quantity) : undefined;
+        cell.show(item, selected, face, item !== null || this.emptyTab, true, canCompose, god?.star ?? 0,
             face ? this.firstScreenIcons.get(face.icon) : undefined);
     }
 
@@ -463,6 +503,10 @@ export class BagView extends BaseView<BagOpenArgs> {
         if (!this.opened || this.closed) {
             return [];
         }
+        if (this.tab === "godEquip") {
+            const state = HeroRosterModel.instance.snapshot.godEquipment;
+            return HeroGodEquipmentController.instance.gate() === null ? BagItemCatalog.godEquipmentList(state?.items ?? []) : [];
+        }
         const state = BagModel.instance.snapshot;
         return BagItemCatalog.list(
             state.items, state.timedItems, this.tab, GlobalClock.instance.nowSeconds(), state.spiritItems,
@@ -471,7 +515,7 @@ export class BagView extends BaseView<BagOpenArgs> {
 
     /** 按实例及物品mode选择本页所属的详情；同类参数交框架更新，换类型只取消本页旧孩子。 */
     private showInfo(item: Readonly<BagListItem>): void {
-        const kind = item.spirit ? "spirit"
+        const kind = item.godEquipment ? "godEquip" : item.spirit ? "spirit"
             : ProjectConfigStore.instance.getConfig(GlobalConfig.Item, item.itemId)?.mode === 1 ? "equip" : "item";
         if (this.infoKind !== kind) {
             this.dismissInfo();
@@ -480,7 +524,14 @@ export class BagView extends BaseView<BagOpenArgs> {
         const intent = {};
         this.infoIntent = intent;
         const ui = GlobalUI.instance;
-        const opening = kind === "spirit" ? ui.openChild(this, SpiritInfoView, { key: item.key })
+        const opening = item.godEquipment ? ui.openChild(this, BagGodEquipmentInfoView, {
+            instanceId: item.godEquipment.instanceId,
+            onEquip: this.args?.openHero,
+            onUpgrade: this.args?.openSmith && (() => this.args?.openSmith?.("god") ?? false),
+        }) : kind === "spirit" ? ui.openChild(this, SpiritInfoView, {
+            key: item.key,
+            onCombine: this.args?.openSmith && (() => this.args?.openSmith?.("spirit") ?? false),
+        })
             : kind === "equip" ? ui.openChild(this, EquipmentInfoView, { key: item.key })
                 : ui.openChild(this, BagInfoView, {
                     source: "inventory", key: item.key, tab: this.tab,

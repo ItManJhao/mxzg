@@ -3,7 +3,7 @@
  * 所有消耗、穿戴和探宝交给对应控制器，读取同一版名册与背包快照。
  */
 import type { HeroStarMaterialsData } from "../data/HeroControllerData";
-import type { GodEquipmentDrawPrice, GodEquipmentItem, HeroStarMaterialRow } from "../data/HeroUtilityData";
+import type { GodEquipmentItem, HeroStarMaterialRow } from "../data/HeroUtilityData";
 import type { HeroGrowthChoice } from "../data/HeroViewData";
 import { _decorator, Button, Component, Label, Node, Sprite } from "cc";
 import { GlobalConfig } from "../../../game/config/GlobalConfig";
@@ -34,6 +34,7 @@ import { HeroJewelUtils } from "../utils/HeroJewelUtils";
 import { HeroGodEquipmentUtils } from "../utils/HeroGodEquipmentUtils";
 import { HeroGrowthPickerView } from "./HeroGrowthPickerView";
 import { HeroCreationView } from "./HeroCreationView";
+import { HeroGodEquipmentDrawNavigation } from "./HeroGodEquipmentDrawNavigation";
 import { HeroGodEquipmentCatalogView } from "./HeroGodEquipmentCatalogView";
 import { HeroGodEquipmentShopView } from "./HeroGodEquipmentShopView";
 import { HeroEvent } from "../utils/HeroEvent";
@@ -590,7 +591,12 @@ export class HeroGrowthPanel extends Component {
             };
         });
         this.render(slots, [
-            { label: i18n.t("hero.detail.divineTreasure"), click: () => this.chooseDivineDraw() },
+            { label: i18n.t("hero.detail.divineTreasure"), click: () => {
+                if (this.owner) {
+                    HeroGodEquipmentDrawNavigation.open(this.owner,
+                        () => this.isValid && this.hero?.id === hero.id && this.hero.star === hero.star);
+                }
+            } },
             { label: i18n.t("hero.detail.divineCatalog"), click: () => this.openGodEquipmentView("catalog") },
             { label: i18n.t("hero.detail.divineShop"), click: () => this.openGodEquipmentView("shop") },
             { label: i18n.t("hero.detail.divineBuffs"), click: () => this.showDivineAttributes(hero) },
@@ -609,40 +615,6 @@ export class HeroGrowthPanel extends Component {
             void GlobalUI.instance.openChild(this.owner, target)
                 .catch(() => { /* 框架统一处理开窗失败。 */ });
         }
-    }
-
-    /** 复用培养选择窗显示单次与十次的当前费用，点击后沿用原扣费确认。 */
-    private chooseDivineDraw(): void {
-        const gate = HeroGodEquipmentController.instance.gate();
-        if (gate) {
-            GlobalUI.instance.toast(gate);
-            return;
-        }
-        this.openPicker({
-            title: i18n.t("hero.detail.divineTreasure"),
-            empty: i18n.t("hero.growth.godPriceSync"),
-            choices: () => {
-                const choices: HeroGrowthChoice[] = [];
-                for (const count of [1, 10] as const) {
-                    const price = this.divineDrawPrice(count);
-                    if (price) {
-                        choices.push({
-                            key: String(count),
-                            title: count === 1 ? i18n.t("hero.growth.godHuntOne") : i18n.t("hero.growth.godHuntTen"),
-                            caption: this.divineDrawCostText(price),
-                            price: this.divineDrawButton(price),
-                            icon: BagItemCatalog.face(price.ticket, 1).icon,
-                            action: i18n.t("hero.growth.godHunt"),
-                        });
-                    }
-                }
-                return choices;
-            },
-            choose: key => {
-                this.drawDivine(key === "10" ? 10 : 1);
-                return true;
-            },
-        });
     }
 
     /** 加成说明来自已穿神装的真实实例，只展示当前已接通的属性。 */
@@ -690,61 +662,6 @@ export class HeroGrowthPanel extends Component {
         const face = BagItemCatalog.face(item.templateId, 1);
         return { key, title: face.title, caption: i18n.t("hero.growth.stars", item.star), icon: face.icon, quality: item.quality,
             details: HeroGodEquipmentUtils.attributeText(item), action };
-    }
-
-    /** 探宝按真实免费次数或价格确认，钻石报价封顶由服务端复核。 */
-    private drawDivine(count: 1 | 10): void {
-        const controller = HeroGodEquipmentController.instance;
-        const gate = controller.gate();
-        if (gate) {
-            GlobalUI.instance.toast(gate);
-            return;
-        }
-        if (controller.busy) {
-            return;
-        }
-        const price = this.divineDrawPrice(count);
-        if (!price) {
-            GlobalUI.instance.toast(i18n.t("hero.growth.godPriceSync"));
-            return;
-        }
-        if (price.quantity === 0 && price.diamonds === 0) {
-            controller.draw(count, 0);
-            return;
-        }
-        const cost = this.divineDrawCostText(price);
-        this.confirm(i18n.t("hero.detail.divineTreasure"), i18n.t("hero.growth.godDrawConfirm", cost, count), () => controller.draw(count, price.diamonds));
-    }
-
-    /** 从现有快照按实际库存计算当前报价。 */
-    private divineDrawPrice(count: 1 | 10): GodEquipmentDrawPrice | null {
-        const state = HeroRosterModel.instance.snapshot.godEquipment;
-        const offer = state && HeroGodEquipmentUtils.drawPrice(count, 0, state);
-        return state && offer
-            ? HeroGodEquipmentUtils.drawPrice(count, BagModel.instance.quantity(offer.ticket), state)
-            : null;
-    }
-
-    /** 价签只投影显示状态，选中后仍按最新库存重新报价并确认实际扣费。 */
-    private divineDrawButton(price: GodEquipmentDrawPrice): NonNullable<HeroGrowthChoice["price"]> {
-        const amount = price.diamonds || price.quantity;
-        if (amount === 0) {
-            return { kind: "free" };
-        }
-        const itemId = price.diamonds > 0 ? 900002 : price.ticket;
-        return {
-            kind: "currency", itemId, amount,
-            amountText: LocalizedNumberUtils.formatCompact(amount),
-            affordable: BagModel.instance.quantity(itemId) >= amount,
-        };
-    }
-
-    /** 显示实际使用的免费次数、钻石或探宝券。 */
-    private divineDrawCostText(price: GodEquipmentDrawPrice): string {
-        if (price.diamonds > 0) {
-            return i18n.t("hero.growth.diamonds", LocalizedNumberUtils.formatCompact(price.diamonds));
-        }
-        return price.quantity > 0 ? `${BagItemCatalog.face(price.ticket, 1).title} ×${LocalizedNumberUtils.formatCompact(price.quantity)}` : i18n.t("commonUi.free");
     }
 
     /** 子窗归当前详情，重复打开或关页由共享 UI 生命周期处理。 */

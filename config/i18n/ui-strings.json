@@ -4639,7 +4639,7 @@
     "zh-Hans": "同模板的三件神装可用于升星",
     "zh-Hant": "同模板的三件神裝可用於升星",
     "en": "Use three copies of the same divine gear to raise its stars.",
-    "ja": "同じ種類の神器3つで星を上げられます。"
+    "ja": "同じ種類の神装備3つで星を上げられます。"
   },
   "smith.cost": {
     "zh-Hans": "消耗",
@@ -4651,13 +4651,13 @@
     "zh-Hans": "神装图鉴",
     "zh-Hant": "神裝圖鑑",
     "en": "Divine Gear Guide",
-    "ja": "神器図鑑"
+    "ja": "神装備図鑑"
   },
   "smith.noGodAttributes": {
     "zh-Hans": "暂无神装属性",
     "zh-Hant": "暫無神裝屬性",
     "en": "No divine gear stats",
-    "ja": "神器の能力値はありません"
+    "ja": "神装備の能力値はありません"
   },
   "smith.spiritPicker": {
     "zh-Hans": "精灵选择",
@@ -4669,7 +4669,7 @@
     "zh-Hans": "神装选择",
     "zh-Hant": "神裝選擇",
     "en": "Select Divine Gear",
-    "ja": "神器選択"
+    "ja": "神装備選択"
   },
   "smith.spiritSkills": {
     "zh-Hans": "精灵技能",
@@ -4711,13 +4711,13 @@
     "zh-Hans": "神装升星尚未开放",
     "zh-Hant": "神裝升星尚未開放",
     "en": "Divine gear star upgrades are not available yet.",
-    "ja": "神器の星アップはまだ利用できません。"
+    "ja": "神装備の星アップはまだ利用できません。"
   },
   "smith.godLevelGate": {
     "zh-Hans": "角色[1]级、世界[2]级开放神装升星",
     "zh-Hant": "角色[1]級、世界[2]級開放神裝升星",
     "en": "Divine gear star upgrades require character Lv. [1] and world Lv. [2].",
-    "ja": "神器の星アップはキャラクターLv.[1]、世界Lv.[2]で解放されます。"
+    "ja": "神装備の星アップはキャラクターLv.[1]、世界Lv.[2]で解放されます。"
   },
   "smith.goldInsufficient": {
     "zh-Hans": "金币不足",
@@ -4780,10 +4780,10 @@
     "ja": "精霊合成"
   },
   "smith.spirit.rulesBody": {
-    "zh-Hans": "可以从背包选择精灵并查看实例详情。精灵合成尚未开放。",
+    "zh-Hans": "选择未穿戴且未满阶的精灵作为本体，添加品质不高于本体的精灵补足点数，支付金币后升阶。多余的点数将以道具返还。",
     "zh-Hant": "可以從背包選擇精靈並查看個別詳情。精靈合成尚未開放。",
     "en": "Select spirits from your bag to inspect them. Spirit fusion is not available yet.",
-    "ja": "バッグの精霊を選択すると詳細を確認できます。精霊合成はまだ利用できません。"
+    "ja": "未装着で最高ランクに達していない精霊を選び、同じ品質以下の精霊を素材にして必要ポイントを満たします。ゴールドを支払うとランクが上がり、余ったポイントはアイテムで返還されます。"
   },
   "smith.jewel.rulesTitle": {
     "zh-Hans": "宝石合成",
@@ -4801,13 +4801,13 @@
     "zh-Hans": "神装升星",
     "zh-Hant": "神裝升星",
     "en": "Divine Gear Stars",
-    "ja": "神器の星アップ"
+    "ja": "神装備の星アップ"
   },
   "smith.god.rulesBody": {
-    "zh-Hans": "选择背包中的独立神装实例以查看素材属性。神装升星尚未开放。",
+    "zh-Hans": "选三件未穿戴的同模板神装并支付耗材，即可必定升一星，最高五星。普通神装无需继承词条，极品选一条，稀有选两条。同类词条不能重复继承。",
     "zh-Hant": "選擇背包中的個別神裝以查看素材屬性。神裝升星尚未開放。",
     "en": "Select individual divine gear pieces in your bag to inspect their stats. Star upgrades are not available yet.",
-    "ja": "バッグの神器を選択すると素材の能力値を確認できます。神器の星アップはまだ利用できません。"
+    "ja": "未装着で同じ種類の神装備を3つ選び、素材を使うと必ず星が1つ上がります。上限は星5です。通常品質では継承なし、上質は1つ、希少は2つの追加効果を選びます。同じ種類の効果は重複して継承できません。"
   },
   "smith.goldCost": {
     "zh-Hans": "消耗金币:[1]",
@@ -14010,5 +14010,181 @@
   "chat.notice.chapterClear": {
     "zh-Hans": "[1]成功通关主线副本[2]关，领取了强力五星英雄，真是让人羡慕！",
     "ja": "[1]がメインステージ[2]をクリアし、強力な星5ヒーローを獲得しました！"
+  },
+  "bag.tab.godEquip": {
+    "zh-Hans": "神装",
+    "ja": "神装備"
+  },
+  "bag.god.obtain": {
+    "zh-Hans": "获得",
+    "ja": "入手"
+  },
+  "bag.god.mainAttributes": {
+    "zh-Hans": "主属性",
+    "ja": "基本ステータス"
+  },
+  "bag.god.modifiers": {
+    "zh-Hans": "随机词条",
+    "ja": "ランダム効果"
+  },
+  "bag.god.noModifiers": {
+    "zh-Hans": "无随机词条",
+    "ja": "ランダム効果なし"
+  },
+  "bag.god.upgrade": {
+    "zh-Hans": "升星",
+    "ja": "星アップ"
+  },
+  "bag.spiritNoSkills": {
+    "zh-Hans": "该精灵没有技能",
+    "ja": "この精霊にスキルはありません"
+  },
+  "smith.spiritMaxRank": {
+    "zh-Hans": "该精灵已达到最高阶。",
+    "ja": "この精霊は最高ランクです。"
+  },
+  "smith.spiritResult": {
+    "zh-Hans": "合成预览",
+    "ja": "合成プレビュー"
+  },
+  "smith.spiritTraitPreview": {
+    "zh-Hans": "随机获得以下一项特性",
+    "ja": "次の特性から1つをランダムに獲得"
+  },
+  "smith.spiritSkillSlots": {
+    "zh-Hans": "最多 [1] 个技能槽",
+    "ja": "スキル枠：最大[1]"
+  },
+  "smith.spiritPointsShort": {
+    "zh-Hans": "精灵素材点数不足。",
+    "ja": "精霊素材のポイントが足りません。"
+  },
+  "smith.spiritRefundPreview": {
+    "zh-Hans": "预计返还：[1] × [2]",
+    "ja": "返還予定：[1] × [2]"
+  },
+  "smith.spiritRefunded": {
+    "zh-Hans": "已返还：[1] × [2]",
+    "ja": "返還：[1] × [2]"
+  },
+  "smith.godAffixes": {
+    "zh-Hans": "继承词条",
+    "ja": "継承する追加効果"
+  },
+  "smith.godNoAffixes": {
+    "zh-Hans": "普通神装没有可继承的词条。",
+    "ja": "通常品質の神装備に継承する追加効果はありません。"
+  },
+  "smith.godAffixCount": {
+    "zh-Hans": "已选词条 [1]/[2]",
+    "ja": "選択済み [1]/[2]"
+  },
+  "smith.godAffixRequired": {
+    "zh-Hans": "请选择 [1] 条继承词条。",
+    "ja": "継承する追加効果を[1]つ選んでください。"
+  },
+  "smith.godAffixDuplicate": {
+    "zh-Hans": "不能继承相同类型的词条。",
+    "ja": "同じ種類の追加効果は継承できません。"
+  },
+  "smith.godNeedThree": {
+    "zh-Hans": "请选择三件同模板的神装。",
+    "ja": "同じ種類の神装備を3つ選んでください。"
+  },
+  "smith.godAutoPartial": {
+    "zh-Hans": "未找到完整的三件套，已选 [1] 件。",
+    "ja": "同じ種類の神装備が3つ揃っていません。[1]つ選択しました。"
+  },
+  "smith.godNoMaterials": {
+    "zh-Hans": "没有可用于升星的神装。",
+    "ja": "星を上げられる神装備がありません。"
+  },
+  "smith.godCostInsufficient": {
+    "zh-Hans": "升星耗材不足。",
+    "ja": "星アップに必要な素材が足りません。"
+  },
+  "socket.failure.SMITH_SPIRIT_NOT_FOUND": {
+    "zh-Hans": "所选精灵已不在背包。",
+    "ja": "選んだ精霊がバッグにありません。"
+  },
+  "socket.failure.SMITH_SPIRIT_STALE_BASE": {
+    "zh-Hans": "本体阶级已变化，请重新选择。",
+    "ja": "ベースのランクが変わりました。選び直してください。"
+  },
+  "socket.failure.SMITH_SPIRIT_MAX_RARITY": {
+    "zh-Hans": "该精灵已达到最高阶。",
+    "ja": "この精霊は最高ランクです。"
+  },
+  "socket.failure.SMITH_SPIRIT_POINTS_LACK": {
+    "zh-Hans": "精灵素材点数不足。",
+    "ja": "精霊素材のポイントが足りません。"
+  },
+  "socket.failure.SMITH_SPIRIT_GOLD_LACK": {
+    "zh-Hans": "金币不足。",
+    "ja": "ゴールドが足りません。"
+  },
+  "socket.failure.SMITH_SPIRIT_MATERIAL_RARITY": {
+    "zh-Hans": "素材品质不能高于本体。",
+    "ja": "ベースより高い品質の精霊は素材にできません。"
+  },
+  "socket.failure.SMITH_SPIRIT_INVALID_MATERIALS": {
+    "zh-Hans": "请选择有效的本体和素材。",
+    "ja": "ベースと素材を選び直してください。"
+  },
+  "socket.failure.SMITH_SPIRIT_WORN": {
+    "zh-Hans": "已穿戴的精灵不能用于合成。",
+    "ja": "装着中の精霊は合成できません。"
+  },
+  "socket.failure.GOD_EQUIPMENT_UPGRADE_INVALID": {
+    "zh-Hans": "请选择三件有效的神装。",
+    "ja": "素材にする神装備を3つ選び直してください。"
+  },
+  "socket.failure.GOD_EQUIPMENT_UPGRADE_MATERIAL_NOT_FOUND": {
+    "zh-Hans": "所选神装已不在背包。",
+    "ja": "選んだ神装備がバッグにありません。"
+  },
+  "socket.failure.GOD_EQUIPMENT_UPGRADE_MATERIAL_WORN": {
+    "zh-Hans": "已穿戴的神装不能用于升星。",
+    "ja": "装備中の神装備は素材にできません。"
+  },
+  "socket.failure.GOD_EQUIPMENT_UPGRADE_TEMPLATE_MISMATCH": {
+    "zh-Hans": "请选择三件同模板的神装。",
+    "ja": "同じ種類の神装備を3つ選んでください。"
+  },
+  "socket.failure.GOD_EQUIPMENT_UPGRADE_MAX_STAR": {
+    "zh-Hans": "该神装已达到最高星级。",
+    "ja": "この神装備の星は上限に達しています。"
+  },
+  "socket.failure.GOD_EQUIPMENT_UPGRADE_INSUFFICIENT": {
+    "zh-Hans": "升星耗材不足。",
+    "ja": "星アップに必要な素材が足りません。"
+  },
+  "socket.failure.GOD_EQUIPMENT_UPGRADE_AFFIX_COUNT": {
+    "zh-Hans": "继承词条数量不符合要求。",
+    "ja": "必要な数の追加効果を選んでください。"
+  },
+  "socket.failure.GOD_EQUIPMENT_UPGRADE_AFFIX_INVALID": {
+    "zh-Hans": "所选词条已变化，请重新选择。",
+    "ja": "選んだ追加効果が変わりました。選び直してください。"
+  },
+  "socket.failure.GOD_EQUIPMENT_UPGRADE_AFFIX_DUPLICATE": {
+    "zh-Hans": "不能继承相同类型的词条。",
+    "ja": "同じ種類の追加効果は継承できません。"
+  },
+  "socket.failure.INVALID_SMITH_UPGRADE_REQUEST": {
+    "zh-Hans": "铁匠铺结算参数无效，请重新选择。",
+    "ja": "鍛冶屋の合成内容が無効です。素材を選び直してください。"
+  },
+  "socket.failure.SMITH_REQUEST_CONFLICT": {
+    "zh-Hans": "结算请求与原操作不一致，请重新选择。",
+    "ja": "前回の操作と内容が一致しません。素材を選び直してください。"
+  },
+  "smith.reconnecting": {
+    "zh-Hans": "连接中断，恢复后将继续确认本次结算。",
+    "ja": "接続が切断されました。再接続後に結果を確認します。"
+  },
+  "smith.serviceBusy": {
+    "zh-Hans": "正在处理其他操作，请稍后重试。",
+    "ja": "別の操作を処理中です。しばらくお待ちください。"
   }
 }

@@ -1141,6 +1141,13 @@
       "path": "config/spirit-display",
       "container": "rows",
       "key": "idx",
+      "fileFields": {
+        "refundItemId": {
+          "type": "number",
+          "required": true,
+          "note": "精灵合成返还的溢出点数对应的道具配置 ID"
+        }
+      },
       "fields": {
         "idx": {
           "type": "number",

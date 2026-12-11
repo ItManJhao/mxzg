@@ -8,6 +8,7 @@ import type {
     GodEquipmentCatalogRow,
     GodEquipmentShopProduct,
     GodEquipmentShopState,
+    GodEquipmentUpgradeData,
 } from "../data/HeroUtilityData";
 import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
 import { GlobalConfig } from "../../../game/config/GlobalConfig";
@@ -28,6 +29,7 @@ interface GodEquipmentCatalog {
     readonly equipment: readonly GodEquipmentCatalogRow[];
     readonly products: readonly GodEquipmentShopProduct[];
     readonly sets: readonly GodEquipmentSetRow[];
+    readonly upgrade: GodEquipmentUpgradeData;
 }
 
 export class HeroGodEquipmentCatalogUtils {

@@ -51,6 +51,12 @@ interface FeatureHost {
 /** 功能页占用主城的内容区域；地图进入的玩法仍点亮主城导航。 */
 type FeatureTab = "hero" | "bag" | "battle" | "summon" | "market" | "dungeon" | "clan" | "fetter" | "arena" | "tower" | "blessing";
 
+interface FeatureDestinationArgs {
+    readonly initialDungeon?: DailyDungeonKind;
+    readonly smithTab?: "spirit" | "god";
+    readonly opened?: (view: unknown) => void;
+}
+
 /** 主城点击目标、页面和内容区域对应关系。 */
 const routes: Readonly<Record<string, { page: string; titleKey: string; tab: FeatureTab }>> = {
     "hero-info": {page: "hero-info", titleKey: "city.heroInfo", tab: "hero"},
@@ -129,7 +135,7 @@ export class HomeFeatureNavigation {
     }
 
     /** 转交主城入口与任务跳转；满女神 VIP 后底栏进入培养，保留原返回路径。 */
-    open(id: string, destination?: { initialDungeon?: DailyDungeonKind; opened?: (view: unknown) => void }): boolean {
+    open(id: string, destination?: FeatureDestinationArgs): boolean {
         if (id === "quest") {
             return this.openQuest("daily");
         }
@@ -231,7 +237,10 @@ export class HomeFeatureNavigation {
             args = { account: this.host.account, backToCity: () => this.open("city") };
         } else if (id === "smith") {
             args = { account: this.host.account, backToCity: () => this.open("city"),
-                openFeature: (featureId: string) => this.open(featureId) };
+                openFeature: (featureId: string) => this.open(featureId), tab: destination?.smithTab };
+        } else if (id === "bag") {
+            args = { openSmith: (tab: "spirit" | "god") => this.open("smith", { smithTab: tab }),
+                openHero: () => this.open("hero") };
         } else if (id === "clan") {
             args = { account: this.host.account };
         } else if (id === "fetter") {

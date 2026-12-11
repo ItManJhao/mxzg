@@ -185,7 +185,7 @@ public class SpiritInventoryService {
         if (points < recipe.needPoints()) {
             throw rejected("SMITH_SPIRIT_POINTS_LACK", "精灵素材点数不足");
         }
-        if (!roles.debitGoldWithoutTaskProgress(roleId, recipe.goldCost())) {
+        if (!roles.debitGold(roleId, recipe.goldCost())) {
             throw rejected("SMITH_SPIRIT_GOLD_LACK", "金币不足");
         }
 

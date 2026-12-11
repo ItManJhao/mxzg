@@ -27,6 +27,7 @@
       "names": [
         "BagChoiceCellView",
         "BagChoiceView",
+        "BagGodEquipmentInfoView",
         "BagInfoView",
         "BagTabView",
         "BagView",

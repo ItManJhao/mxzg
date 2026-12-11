@@ -1,5 +1,6 @@
 /** 界面参数与展示数据，供模块逻辑和装配入口共享。 */
-import type { BagFaceData } from "./BagItemData";
+import type { GodEquipmentAttribute, GodEquipmentItem } from "../../hero/data/HeroUtilityData";
+import type { BagSpiritItem, BagFaceData } from "./BagItemData";
 import type { BagTabKind } from "./BagTabKind";
 
 /** 背包父页持有详情之后的数量或兑换弹窗。 */
@@ -19,6 +20,8 @@ export type BagInfoArgs =
 export interface BagOpenArgs {
     /** 显示分类；打开参数可覆盖默认道具分类，点击页签只改变展示。 */
     tab?: BagTabKind;
+    readonly openSmith?: (tab: "spirit" | "god") => boolean;
+    readonly openHero?: () => boolean;
 }
 
 /** 背包以稳定库存键打开，英雄以实例和槽位打开，更换入口由所属英雄页提供。 */
@@ -34,8 +37,15 @@ export interface HeroPieceComposeArgs {
     readonly randomBox?: true;
 }
 
-/** 库存入口只传实例投影键；不传角色归属或可过期的属性副本。 */
-export interface SpiritInfoArgs {
-    /** 与背包格子一致的spirit:实例ID键，始终保留字符串精度。 */
-    readonly key: string;
-}
+/** 背包通过实例键读快照；铁匠铺结果只展示本次结算的精灵。 */
+export type SpiritInfoArgs =
+    | { readonly key: string; readonly onCombine?: () => boolean }
+    | { readonly result: BagSpiritItem };
+
+/** 背包通过持久身份读快照；铁匠铺传真实回执或纯配置的升星预览。 */
+export type BagGodEquipmentInfoArgs =
+    | { readonly instanceId: string; readonly onEquip?: () => boolean; readonly onUpgrade?: () => boolean }
+    | { readonly result: GodEquipmentItem }
+    | { readonly preview: Pick<GodEquipmentItem, "templateId" | "star" | "quality" | "attributes"> & {
+        readonly modifierAttributes: readonly GodEquipmentAttribute[];
+    } };

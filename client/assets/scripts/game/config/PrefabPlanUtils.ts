@@ -17,6 +17,7 @@ const paths = new Set<string>([
     "bundles/module/arena/prefabs/ArenaView",
     "bundles/module/bag/prefabs/BagChoiceCellView",
     "bundles/module/bag/prefabs/BagChoiceView",
+    "bundles/module/bag/prefabs/BagGodEquipmentInfoView",
     "bundles/module/bag/prefabs/BagInfoView",
     "bundles/module/bag/prefabs/BagTabView",
     "bundles/module/bag/prefabs/BagView",

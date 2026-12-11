@@ -11,12 +11,18 @@ export interface BagSpiritDetail {
     readonly attributeValue: string;
     /** 对应旧属性编号的图片地址；缺配置时清空。 */
     readonly attributeIcon: string | null;
-    /** 精确技能等级的配置名称，不额外拼接普通道具说明。 */
-    readonly skillName: string;
-    /** 同等级技能全文，去除旧富文本标记。 */
-    readonly skillDescription: string;
-    /** 同等级技能图片地址；缺配置时不借用相邻等级图标。 */
-    readonly skillIcon: string | null;
+    /** 实例已经生成的技能，保持服务端槽位顺序。 */
+    readonly skills: readonly BagSpiritSkillDisplay[];
+    /** 该阶精灵配置可否继续合成。 */
+    readonly canCombine: boolean;
+}
+
+/** 单个技能槽的本地化标题、说明与真实技能等级。 */
+export interface BagSpiritSkillDisplay {
+    readonly level: number;
+    readonly name: string;
+    readonly description: string;
+    readonly icon: string | null;
 }
 
 /** 一条可读属性；数值格式保留旧基础属性和套装各自口径。 */

@@ -440,7 +440,7 @@ async function checkInfoLifecycle(): Promise<void> {
 
 
 /** 在真实 Prefab 头部坐标中按引擎反向兄弟顺序命中可接收输入的按钮。 */
-function headerHitSamples(rows: any[], titleNode: any, closeNode: any, sourceNode: any): number[][] {
+function headerHitSamples(rows: any[], titleNode: any, closeNode: any, sourceNode: any, sourceOffsetY = 0): number[][] {
     const part = (node: any, type: string) => node._components.map((ref: any) => rows[ref.__id__])
         .find((value: any) => value.__type__ === type);
     const rect = (node: any) => {
@@ -452,6 +452,8 @@ function headerHitSamples(rows: any[], titleNode: any, closeNode: any, sourceNod
         return { x, y, right: x + w, top: y + h, w, h };
     };
     const close = rect(closeNode), name = rect(titleNode), source = rect(sourceNode);
+    source.y += sourceOffsetY;
+    source.top += sourceOffsetY;
     const title = part(titleNode, "cc.Label");
     assert(close.w >= 48 && close.h >= 48 && close.right <= 195, "关闭热区完整位于面板内");
     assert(name.right + 6 <= close.x, "标题与关闭键留独立间距");
@@ -490,7 +492,9 @@ async function checkLocalizedHeaders(): Promise<void> {
             const name = rows[rows[(view.propName ?? view.nameLabel).__id__].node.__id__];
             const close = rows[rows[(view.btnClose ?? view.closeButton).__id__].node.__id__];
             const source = rows[rows[(view.btnSrc ?? view.sourceButton).__id__].node.__id__];
-            const points = headerHitSamples(rows, name, close, source);
+            const sourceOffset = file === "SpiritInfoView"
+                ? rows[source._parent.__id__]._lpos.y - rows[close._parent.__id__]._lpos.y : 0;
+            const points = headerHitSamples(rows, name, close, source, sourceOffset);
             if (file !== "BagInfoView") {
                 continue;
             }
@@ -503,7 +507,7 @@ async function checkLocalizedHeaders(): Promise<void> {
                 const spirit = BagItemCatalog.spiritDetail({ itemId: display.idx, instanceId: "locale-check",
                     abilityId: display.abilities[0].id, skills: [{ sort: 1, skillId: assigned.skillId, level: assigned.level }] });
                 const skill = config.getConfig(GlobalConfig.HeroSkill).find(row => row.type === assigned.skillId && row.level === assigned.level)!;
-                assert.equal(spirit.skillName, GlobalI18n.instance.t(skill.lan_name));
+                assert.equal(spirit.skills[0].name, GlobalI18n.instance.t(skill.lan_name));
                 assert.equal(spirit.attributeName, GlobalI18n.instance.t(2150000 + display.abilities[0].attributeId));
                 const item = config.requireConfig(GlobalConfig.Item, id);
                 const title = GlobalI18n.instance.t(item.name!);

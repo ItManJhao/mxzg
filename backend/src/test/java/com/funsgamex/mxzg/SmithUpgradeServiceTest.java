@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import com.funsgamex.mxzg.auth.DevelopmentLoginService;
 import com.funsgamex.mxzg.commerce.heropass.HeroPassFact;
+import com.funsgamex.mxzg.commerce.heropass.HeroPassRules.Kind;
 import com.funsgamex.mxzg.hero.GodEquipmentRepository;
 import com.funsgamex.mxzg.hero.HeroGodEquipmentService;
 import com.funsgamex.mxzg.hero.HeroGodEquipmentService.AffixRef;
@@ -15,6 +16,7 @@ import com.funsgamex.mxzg.smith.SmithUpgradeService;
 import com.funsgamex.mxzg.smith.SmithUpgradeService.ItemAmount;
 import com.funsgamex.mxzg.spirit.SpiritInventoryService;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
@@ -64,7 +66,7 @@ class SmithUpgradeServiceTest {
     private record Player(String id, String token) {}
 
     @Test
-    void spiritFollowsEveryTierKeepsIdentityAndCountsOnlyOneFactPerSuccess() {
+    void spiritFollowsEveryTierKeepsIdentityAndChargesEachSuccessOnce() {
         var player = player(70, 20_000_000);
         var base = grantSpirits(player, SPIRIT, 1).getFirst();
         assertTrue(base.skills().isEmpty());
@@ -90,13 +92,14 @@ class SmithUpgradeServiceTest {
                     base.instanceId(), materials, template + 1));
         }
         assertEquals(7_504_000, roles.findById(player.id()).orElseThrow().gold());
-        assertEquals(0, events.stream(HeroPassFact.class)
-                .filter(fact -> fact.kind().name().equals("GOLD_CONSUME")
-                        || fact.kind().name().equals("COMBINE_EQUIP")).count());
         assertEquals(0, quantity(player, REFUND));
         var extra = ids(grantSpirits(player, SPIRIT, 1));
         assertCode("SMITH_SPIRIT_MAX_RARITY", () -> smith.combineSpirit(player.token(), uuid(),
                 base.instanceId(), extra, SPIRIT + 5));
+        var facts = events.stream(HeroPassFact.class).filter(fact -> fact.roleId().equals(player.id())).toList();
+        assertEquals(Arrays.stream(costs).mapToObj(cost -> new HeroPassFact(player.id(), Kind.GOLD_CONSUME, cost))
+                .toList(), facts.stream().filter(fact -> fact.kind() == Kind.GOLD_CONSUME).toList());
+        assertFalse(facts.stream().anyMatch(fact -> fact.kind() == Kind.COMBINE_EQUIP));
     }
 
     @Test

@@ -1,5 +1,5 @@
-/** 背包已有四类展示分类，由配置投影与页面共同使用，不包含库存状态。 */
-export type BagTabKind = "equip" | "item" | "shard" | "spirit";
+/** 背包展示分类，由配置投影与页面共同使用。 */
+export type BagTabKind = "equip" | "item" | "shard" | "spirit" | "godEquip";
 
 /** 背包分类的固定显示顺序；内容仍由配置和库存筛选得到。 */
 export const BAG_TABS: {
@@ -12,4 +12,5 @@ export const BAG_TABS: {
     { id: "item", titleKey: "bag.tab.item" },
     { id: "shard", titleKey: "bag.tab.shard" },
     { id: "spirit", titleKey: "bag.tab.spirit" },
+    { id: "godEquip", titleKey: "bag.tab.godEquip" },
 ];

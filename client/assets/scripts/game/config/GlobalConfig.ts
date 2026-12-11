@@ -677,7 +677,7 @@ export interface ConfigFileMap {
   RoleTitle: { readonly rows: readonly RoleTitleRow[] };
   RoleUpgradeFeature: { readonly rows: readonly RoleUpgradeFeatureRow[] };
   ScoreCount: { readonly rows: readonly ScoreCountRow[] };
-  SpiritDisplay: { readonly rows: readonly SpiritDisplayRow[] };
+  SpiritDisplay: { readonly rows: readonly SpiritDisplayRow[]; readonly refundItemId: number };
   SystemGate: { readonly rows: readonly SystemGateRow[] };
   TimeLimitItem: { readonly rows: readonly TimeLimitItemRow[] };
   VipBenefitText: { readonly rows: readonly VipBenefitTextRow[] };
@@ -1925,6 +1925,13 @@ export const CONFIG_SCHEMA = {
         "note": "已恢复精灵可能生成的技能显示投影，由服务端实例决定选中项",
         "required": true,
         "type": "array"
+      }
+    },
+    "fileFields": {
+      "refundItemId": {
+        "note": "精灵合成返还的溢出点数对应的道具配置 ID",
+        "required": true,
+        "type": "number"
       }
     },
     "key": "idx",

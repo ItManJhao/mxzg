@@ -2,11 +2,13 @@
  * 主城铁匠铺全屏页，按正式服组织装备、精灵、宝石和神装的选择及合成界面。
  * 静态构图和滚动位置放在预制体，服务器与统一资产提供实际报价、金币和背包；页面只保存选择草稿。
  */
-import type { GodEquipmentItem, HeroJewelDefinition } from "../../hero/data/HeroUtilityData";
+import type { GodEquipmentAttribute, HeroJewelDefinition } from "../../hero/data/HeroUtilityData";
 import type { SmithEquipmentRecipeData } from "../data/SmithUtilityData";
-import type { SmithPickerChoice } from "../data/SmithViewData";
+import type { SmithGodEquipmentAffixChoice, SmithOpenArgs, SmithTab } from "../data/SmithViewData";
+import type { SmithGodEquipmentUpgradeReceipt, SmithSpiritCombineReceipt } from "../data/SmithModelData";
 import { _decorator, Button, Color, EditBox, Label, Node, Sprite, UITransform } from "cc";
 import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { I18nText } from "../../../kernel/framework/ui/I18nText";
 import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
 import { UITabGroup } from "../../../kernel/framework/ui/UITabGroup";
 import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
@@ -17,14 +19,16 @@ import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
-import type { AccountModel } from "../../account/AccountModel";
+import { BagGodEquipmentInfoView } from "../../bag/ui/BagGodEquipmentInfoView";
 import { BagModel } from "../../bag/BagModel";
 import { BagEvent } from "../../bag/utils/BagEvent";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { EquipmentDetailUtils } from "../../bag/utils/EquipmentDetailUtils";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { SpiritInfoView } from "../../bag/ui/SpiritInfoView";
+import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
 import { RulesView } from "../../common/ui/RulesView";
+import { HeroGodEquipmentController } from "../../hero/HeroGodEquipmentController";
 import { HeroJewelController } from "../../hero/HeroJewelController";
 import { HeroRosterModel } from "../../hero/HeroRosterModel";
 import { HeroGodEquipmentCatalogView } from "../../hero/ui/HeroGodEquipmentCatalogView";
@@ -36,6 +40,7 @@ import { SmithController } from "../SmithController";
 import { SmithModel } from "../SmithModel";
 import { SmithEquipmentUtils } from "../utils/SmithEquipmentUtils";
 import { SmithJewelUtils } from "../utils/SmithJewelUtils";
+import { SmithUpgradeUtils } from "../utils/SmithUpgradeUtils";
 import { SmithComposeView } from "./SmithComposeView";
 import { SmithForgeEffect } from "./SmithForgeEffect";
 import { SmithItemCell } from "./SmithItemCell";
@@ -44,18 +49,12 @@ import { SmithSpiritSkillView } from "./SmithSpiritSkillView";
 import { HeroEvent } from "../../hero/utils/HeroEvent";
 import { SmithEvent } from "../utils/SmithEvent";
 
-/** 导航提供账号投影与回城和材料来源的正式跳转。 */
-interface SmithOpenArgs {
-    readonly account?: AccountModel;
-    readonly backToCity?: () => void;
-    readonly openFeature?: (atom: string) => boolean;
-    readonly tab?: "equipment" | "spirit" | "jewel" | "god";
-}
+export type { SmithOpenArgs, SmithTab } from "../data/SmithViewData";
 
 /** 顶部页签顺序与预制体保持一致，配置使用 1 开始的部位或宝石属性编号。 */
-const tabs = ["equipment", "spirit", "jewel", "god"] as const;
-/** 原 runescombine/runestype 中现有真实库存 2000002 的只读预演。 */
-const spiritRecipe = { itemId: 2000002, resultId: 2000003, gold: 80000, required: 120, materialPoints: 30 } as const;
+const tabs: readonly SmithTab[] = ["equipment", "spirit", "jewel", "god"];
+const shortageColor = new Color(255, 105, 76);
+const selectedAffixColor = new Color(255, 220, 119);
 const { ccclass, property } = _decorator;
 
 @UIRegistry.view({
@@ -126,7 +125,7 @@ export class SmithView extends BaseView<SmithOpenArgs> {
     @property([Node]) private jewelReminders: Node[] = [];
     /** 宝石配方虚拟网格。 */
     @property(SuperScroll) private jewelList: SuperScroll | null = null;
-    /** 精灵目标和材料的两个原版圆形入口。 */
+    /** 本体与产物预览的两个圆形入口。 */
     @property([Button]) private spiritPick: Button[] = [];
     /** 显示已选择精灵真实图标的两个静态格子。 */
     @property([SmithItemCell]) private spiritCells: SmithItemCell[] = [];
@@ -134,31 +133,42 @@ export class SmithView extends BaseView<SmithOpenArgs> {
     @property(SuperScroll) private spiritList: SuperScroll | null = null;
     /** 实际精灵库存为空时显示。 */
     @property(UIStateSwitch) private spiritStockState!: UIStateSwitch;
-    /** 仅报告选中材料件数，随选择刷新。 */
+    @property(I18nText) private spiritEmptyText: I18nText | null = null;
+    /** 显示已选素材点数与配方需求。 */
     @property(Label) private spiritSelection: Label | null = null;
-    /** 只显示已知配方的预览金币，空槽按原界面显示零。 */
+    /** 显示当前配方金币，余额不足时标红。 */
     @property(Label) private spiritGoldCost: Label | null = null;
+    /** 点数溢出时显示按配方预计返还的道具及数量。 */
+    @property(Label) private spiritRefund: Label | null = null;
     /** 精灵素材预览进度填充，随当前草稿更新。 */
     @property(Sprite) private spiritProgress: Sprite | null = null;
     /** 精灵页右上角的玩法说明。 */
     @property(Button) private spiritGuide: Button | null = null;
-    /** 预留一键添加位置，当前打开实际素材选择。 */
+    /** 保留手选，按库存快速补足素材点数。 */
     @property(Button) private spiritAuto: Button | null = null;
-    /** 合成位置提供当前功能开放状态反馈。 */
+    /** 提交当前本体和素材的精灵升阶请求。 */
     @property(Button) private spiritForge: Button | null = null;
     /** 神装三个素材入口贴住同一个选择窗，保留 1 至 3 件真库存。 */
     @property([Button]) private godPick: Button[] = [];
     /** 三件神装素材的显示格，依次对应三个添加入口。 */
     @property([SmithItemCell]) private godCells: SmithItemCell[] = [];
-    /** 所选未穿戴神装的实际属性摘要。 */
+    /** 选齐三件同模板素材后出现的目标星级。 */
+    @property(SmithItemCell) private godResult: SmithItemCell | null = null;
+    /** 两项升星耗材的图标和当前持有/需求。 */
+    @property([Node]) private godCostSlots: Node[] = [];
+    @property([SmithItemCell]) private godCostCells: SmithItemCell[] = [];
+    @property([Label]) private godCostCounts: Label[] = [];
+    /** 按原版两列排列，每件素材最多展示两条属性。 */
+    @property([Button]) private godAffixButtons: Button[] = [];
+    @property([Label]) private godAffixLabels: Label[] = [];
+    /** 当前继承配额或普通品质说明。 */
     @property(Label) private godAttributes: Label | null = null;
     /** 未挑选材料时显示原版神装属性空态。 */
     @property(UIStateSwitch) private godSelectionState!: UIStateSwitch;
     /** 打开英雄模块现有的神装图鉴。 */
     @property(Button) private godCatalog: Button | null = null;
-    /** 一键添加位置用于打开神装素材选择。 */
+    /** 一键预选完整素材组，随后由玩家确认词条并提交。 */
     @property(Button) private godAuto: Button | null = null;
-    /** 神装合成位置提供当前功能开放状态反馈。 */
     @property(Button) private godForge: Button | null = null;
 
     /** 玩家当前的顶层页签，关页重新初始化。 */
@@ -183,21 +193,35 @@ export class SmithView extends BaseView<SmithOpenArgs> {
     private spiritMaterials: readonly string[] = [];
     /** 神装选择窗交回的实际素材实例 ID。 */
     private godIds: readonly string[] = [];
+    /** 选中词条的真实位置及顺序，改选素材时清除。 */
+    private godAffixes: readonly SmithGodEquipmentAffixChoice[] = [];
+    /** 保留当前页的正式导航能力，重复打开只应用新页签参数。 */
+    private routeArgs?: SmithOpenArgs;
+    private roleId?: string;
+    private readonly refreshFromAssets = this.createRefreshListener(this.refresh);
 
     /** 应用路由及资源就绪后绑定所有交互，按当前库存渲染每个页签。 */
     public onOpen(args?: SmithOpenArgs): void {
+        if (this.routeArgs) {
+            this.routeArgs = { ...this.routeArgs, ...args };
+            super.onOpen(this.routeArgs);
+            if (args?.tab) {
+                this.showTab(tabs.indexOf(args.tab));
+            }
+            return;
+        }
+        this.routeArgs = args ?? {};
         super.onOpen(args);
         this.verifyBindings();
+        this.roleId = args?.account?.snapshot.role?.id;
         this.tab = 0;
         this.equipmentSlot = 1;
         this.jewelSlot = 1;
         this.previewSlot = 0;
-        this.spiritTarget = null;
-        this.spiritMaterials = [];
-        this.godIds = [];
+        this.clearUpgradeDrafts();
         this.onClick(this.backButton!, () => this.args?.backToCity ? this.args.backToCity() : this.close());
         this.onClick(this.helpButton!, this.showHelp);
-        this.bindTabs(this.workshopTabs, key => this.showTab(tabs.indexOf(key as typeof tabs[number])));
+        this.bindTabs(this.workshopTabs, key => this.showTab(tabs.indexOf(key as SmithTab)));
         this.bindTabs(this.equipmentTabs, key => this.chooseEquipmentSlot(Number(key)));
         this.bindTabs(this.jewelTabs, key => this.chooseJewelSlot(Number(key)));
         this.onClick(this.equipmentMinus!, () => this.setEquipmentCount(this.equipmentCount - 1));
@@ -213,19 +237,29 @@ export class SmithView extends BaseView<SmithOpenArgs> {
         this.onClick(this.spiritPick[1], this.describeSpiritResult);
         this.onClick(this.spiritAuto!, this.addSpiritMaterials);
         this.onClick(this.spiritGuide!, () => void GlobalUI.instance.openChild(this, SmithSpiritSkillView).catch(() => {}));
-        this.onClick(this.spiritForge!, () => GlobalUI.instance.toast(GlobalI18n.instance.t("smith.spiritUnavailable")));
+        this.onClick(this.spiritForge!, this.combineSpirit);
         this.godPick.forEach(button => this.onClick(button, this.chooseGodEquipment));
-        this.onClick(this.godAuto!, this.chooseGodEquipment);
-        this.onClick(this.godForge!, () => GlobalUI.instance.toast(GlobalI18n.instance.t("smith.godUnavailable")));
+        this.godAffixButtons.forEach((button, index) => this.onClick(button, () => this.toggleGodAffix(index)));
+        this.onClick(this.godAuto!, this.autoGodEquipment);
+        this.onClick(this.godForge!, this.upgradeGodEquipment);
         this.onClick(this.godCatalog!, () => void GlobalUI.instance.openChild(this, HeroGodEquipmentCatalogView).catch(() => {}));
         this.listenInput(this.equipmentInput!, () => this.setEquipmentCount(this.inputValue(this.equipmentInput!)));
         this.listenInput(this.jewelInput!, () => this.setJewelCount(this.inputValue(this.jewelInput!)));
-        this.onEvent(BagEvent.BagUpdate, this.refresh);
-        this.onEvent(HeroRosterEvent.Updated, this.refresh);
-        this.onEvent(HeroEvent.JewelUpdated, this.refresh);
+        this.onEvent(BagEvent.BagUpdate, this.refreshFromAssets);
+        this.onEvent(HeroRosterEvent.Updated, this.refreshFromAssets);
+        this.onEvent(HeroEvent.JewelUpdated, this.refreshFromAssets);
         this.onEvent(SmithEvent.Updated, this.onSmithUpdated);
+        this.onEvent(SmithEvent.SpiritCombined, this.onSpiritCombined);
+        this.onEvent(SmithEvent.GodEquipmentUpgraded, this.onGodEquipmentUpgraded);
+        this.ownListener(GlobalI18n.instance.subscribe(() => this.refresh()));
         if (args?.account) {
-            this.ownListener(args.account.subscribe(() => this.refresh()));
+            this.ownListener(args.account.subscribe(state => {
+                if (this.roleId !== state.role?.id) {
+                    this.roleId = state.role?.id;
+                    this.clearUpgradeDrafts();
+                }
+                this.refreshFromAssets();
+            }));
         }
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, this.fitFullScreenPanel.bind(this)));
         this.chooseEquipmentSlot(1);
@@ -240,9 +274,20 @@ export class SmithView extends BaseView<SmithOpenArgs> {
         this.ownListener(() => { group.onReselect = undefined; });
     }
 
-    /** 关闭页面时取消仍未提交的装备合成演出。 */
+    /** 离页取消未提交的装备演出并丢弃界面草稿。 */
     public onClose(): void {
         this.forgeEffect?.cancel();
+        this.routeArgs = undefined;
+        this.roleId = undefined;
+        this.clearUpgradeDrafts();
+    }
+
+    /** 身份变化、关窗和首次进页都从空升阶草稿开始。 */
+    private clearUpgradeDrafts(): void {
+        this.spiritTarget = null;
+        this.spiritMaterials = [];
+        this.godIds = [];
+        this.godAffixes = [];
     }
 
     /** 对齐根节点并按设计宽高等比缩放页面。 */
@@ -264,14 +309,16 @@ export class SmithView extends BaseView<SmithOpenArgs> {
             jewelResult: this.jewelResult, jewelInput: this.jewelInput, jewelMinus: this.jewelMinus, jewelPlus: this.jewelPlus,
             jewelSource: this.jewelSource, jewelForge: this.jewelForge, jewelBulk: this.jewelBulk, jewelList: this.jewelList,
             equipmentTabs: this.equipmentTabs, jewelTabs: this.jewelTabs,
-            spiritList: this.spiritList, spiritStockState: this.spiritStockState, spiritSelection: this.spiritSelection,
+            spiritList: this.spiritList, spiritStockState: this.spiritStockState, spiritEmptyText: this.spiritEmptyText, spiritSelection: this.spiritSelection,
             spiritGuide: this.spiritGuide, spiritAuto: this.spiritAuto, spiritForge: this.spiritForge,
-            spiritGoldCost: this.spiritGoldCost, spiritProgress: this.spiritProgress,
-            godAttributes: this.godAttributes, godSelectionState: this.godSelectionState,
+            spiritGoldCost: this.spiritGoldCost, spiritProgress: this.spiritProgress, spiritRefund: this.spiritRefund,
+            godAttributes: this.godAttributes, godSelectionState: this.godSelectionState, godResult: this.godResult,
             godAuto: this.godAuto, godForge: this.godForge, godCatalog: this.godCatalog };
         const missing = Object.entries(required).find(([, reference]) => !reference);
         if (missing || this.jewelMaterials.length !== 3
-            || this.spiritPick.length !== 2 || this.spiritCells.length !== 2 || this.godPick.length !== 3 || this.godCells.length !== 3) {
+            || this.spiritPick.length !== 2 || this.spiritCells.length !== 2 || this.godPick.length !== 3 || this.godCells.length !== 3
+            || this.godCostSlots.length !== 2 || this.godCostCells.length !== 2 || this.godCostCounts.length !== 2
+            || this.godAffixButtons.length !== 6 || this.godAffixLabels.length !== 6) {
             throw new Error(`SmithView.prefab 绑定缺失：${missing?.[0] ?? "tabs/materialSlots"}`);
         }
     }
@@ -295,16 +342,11 @@ export class SmithView extends BaseView<SmithOpenArgs> {
 
     /** 切换页签时校验神装等级，不清除其他页签的配方选择。 */
     private showTab(index: number): void {
-        if (index === 3) {
-            const gate = ProjectConfigStore.instance.getConfig(GlobalConfig.OpenCondition, "main_smith_shop_god_equip");
-            const level = this.args?.account?.snapshot.role?.level ?? 0;
-            const minimumWorldLevel = gate?.world_level ?? 1;
-            const worldLevel = HeroRosterModel.instance.snapshot.godEquipment?.worldLevel;
-            if (gate && (level < gate.level || worldLevel !== undefined && worldLevel < minimumWorldLevel)) {
-                this.workshopTabs.select(tabs[this.tab], false);
-                GlobalUI.instance.toast(GlobalI18n.instance.t("smith.godLevelGate", gate.level, minimumWorldLevel));
-                return;
-            }
+        const gate = index === 3 ? HeroGodEquipmentController.instance.gate() : null;
+        if (gate) {
+            this.workshopTabs.select(tabs[this.tab], false);
+            GlobalUI.instance.toast(gate);
+            return;
         }
         if (this.tab !== index) {
             this.previewSlot = 0;
@@ -317,6 +359,10 @@ export class SmithView extends BaseView<SmithOpenArgs> {
 
     /** 只重绘当前可见区域，资产事件和购买按钮共用同一状态投影。 */
     private refresh(): void {
+        if (this.tab === 3 && HeroGodEquipmentController.instance.gate()) {
+            this.showTab(0);
+            return;
+        }
         switch (this.tab) {
             case 0: this.paintEquipment(); break;
             case 1: this.paintSpirits(); break;
@@ -378,7 +424,7 @@ export class SmithView extends BaseView<SmithOpenArgs> {
         const maximum = recipe ? this.equipmentMaximum(recipe) : 0;
         this.equipmentCount = Math.max(1, Math.min(maximum, count));
         const gold = (recipe?.goldCost ?? 0) * this.equipmentCount;
-        this.goldCost!.string = String(gold);
+        this.goldCost!.string = LocalizedNumberUtils.formatCompact(gold);
         this.goldCost!.color = gold > this.gold() ? new Color(255, 105, 76) : Color.WHITE;
         this.equipmentInput!.string = String(this.equipmentCount);
         const playing = this.forgeEffect!.playing;
@@ -529,129 +575,327 @@ export class SmithView extends BaseView<SmithOpenArgs> {
         this.args?.openFeature?.("main_black_market");
     }
 
-    /** 以真实实例计算预演消耗与经验，两槽显示目标和下一阶精灵。 */
+    /** 从同一个背包快照投影材料和点数，提交时也重读本体的实时模板。 */
+    private currentSpiritSelection() {
+        return SmithUpgradeUtils.spiritSelection(BagModel.instance.snapshot.spiritItems,
+            ProjectConfigStore.instance.getConfig(GlobalConfig.SpiritDisplay), this.spiritTarget, this.spiritMaterials);
+    }
+
+    /** 本体存在时只列出合格素材，空草稿时可直接从背包列表选择本体。 */
     private paintSpirits(): void {
-        const inventory = BagModel.instance.snapshot.spiritItems;
-        const target = inventory.find(item => item.instanceId === this.spiritTarget);
-        const eligible = target?.itemId === spiritRecipe.itemId;
-        this.spiritTarget = target?.instanceId ?? null;
-        this.spiritMaterials = eligible ? this.spiritMaterials.filter(id => inventory.some(item => item.instanceId === id)) : [];
-        const points = this.spiritMaterials.length * spiritRecipe.materialPoints;
-        const cost = eligible ? spiritRecipe.gold : 0;
-        const targetId = target?.itemId;
-        const previewIds = [targetId, eligible ? spiritRecipe.resultId : undefined];
+        const selection = this.currentSpiritSelection();
+        const { base, recipe, choices, materials, points } = selection;
+        const i18n = GlobalI18n.instance;
+        this.spiritTarget = base?.instanceId ?? null;
+        this.spiritMaterials = materials.map(item => item.instanceId);
+        const inventory = base ? choices : BagModel.instance.snapshot.spiritItems;
+        const need = recipe?.combineNeedPoints ?? 0;
+        const cost = recipe?.combineGoldCost ?? 0;
+        const busy = SmithController.instance.busy;
+        const previewIds = [base?.itemId, recipe?.combineTarget];
         this.spiritCells.forEach((cell, index) => {
             const itemId = previewIds[index];
             cell.node.active = !!itemId;
-            if (itemId) {
-                cell.show({ itemId, quantity: 0, plainIcon: true }, index === 0
-                    ? this.chooseSpirit.bind(this) : this.describeSpiritResult.bind(this));
-            }
+            cell.show(itemId ? { itemId, quantity: 0, plainIcon: true } : null,
+                index === 0 ? () => this.chooseSpirit() : () => this.describeSpiritResult());
         });
+        this.spiritEmptyText!.setKey(base ? "smith.materialsInsufficient" : "smith.noSpirits");
         this.spiritStockState.setState(inventory.length ? "available" : "empty");
-        this.spiritSelection!.string = eligible ? `${points}/${spiritRecipe.required}` : "0/0";
-        this.spiritProgress!.fillRange = eligible ? Math.min(points / spiritRecipe.required, 1) : 0;
-        this.spiritGoldCost!.string = String(cost);
-        this.spiritGoldCost!.color = cost > this.gold() ? new Color(255, 105, 76) : Color.WHITE;
+        this.spiritSelection!.string = this.formatRatio(points, need);
+        this.spiritProgress!.fillRange = need ? Math.min(points / need, 1) : 0;
+        this.spiritGoldCost!.string = LocalizedNumberUtils.formatCompact(cost);
+        this.spiritGoldCost!.color = cost > this.gold() ? shortageColor : Color.WHITE;
+        const overflow = Math.max(0, points - need);
+        const refundItemId = ProjectConfigStore.instance.getFile(GlobalConfig.SpiritDisplay).refundItemId;
+        this.spiritRefund!.string = overflow ? i18n.t("smith.spiritRefundPreview", BagItemCatalog.face(refundItemId, 0).title,
+            LocalizedNumberUtils.formatCompact(overflow)) : "";
+        this.spiritAuto!.interactable = !busy;
+        this.spiritForge!.interactable = !busy;
+        const selected = new Set(this.spiritMaterials);
         this.spiritList!.list.setData(inventory, (node, item) => {
             node.getComponent(SmithItemCell)!.show({ itemId: item.itemId, quantity: 0,
-                selected: this.spiritMaterials.includes(item.instanceId) }, () => {
-                if (eligible && item.instanceId !== target.instanceId && item.itemId === spiritRecipe.itemId) {
+                selected: selected.has(item.instanceId) }, () => {
+                if (busy || SmithController.instance.busy) {
+                    return;
+                }
+                if (base) {
                     this.toggleSpiritMaterial(item.instanceId);
+                } else if (ProjectConfigStore.instance.getConfig(GlobalConfig.SpiritDisplay, item.itemId)?.combineTarget) {
+                    this.setSpiritBase(item.instanceId);
                 } else {
-                    void GlobalUI.instance.openChild(this, SpiritInfoView, { key: `spirit:${item.instanceId}` }).catch(() => {});
+                    GlobalUI.instance.toast(i18n.t("smith.spiritMaxRank"));
                 }
             });
         });
     }
 
-    /** 以单选窗从现有精灵中切换目标，清空上一个目标的材料。 */
+    /** 最高阶仍显示在本体选取窗，点选时说明封顶原因。 */
     private chooseSpirit(): void {
+        if (SmithController.instance.busy) {
+            return;
+        }
         void GlobalUI.instance.openChild(this, SmithPickerView, {
             limit: 1, selected: this.spiritTarget ? [this.spiritTarget] : [],
             candidates: () => BagModel.instance.snapshot.spiritItems.map(item => ({
                 instanceId: item.instanceId, itemId: item.itemId, quantity: 0,
+                blockedKey: ProjectConfigStore.instance.getConfig(GlobalConfig.SpiritDisplay, item.itemId)?.combineTarget
+                    ? undefined : "smith.spiritMaxRank",
             })),
-            confirm: ids => {
-                const selected = ids[0] ?? null;
-                if (selected !== this.spiritTarget) {
-                    this.spiritMaterials = [];
-                }
-                this.spiritTarget = selected;
-                this.paintSpirits();
-            },
+            confirm: ids => this.setSpiritBase(ids[0] ?? null),
         }).catch(() => {});
     }
 
-    /** 已知配方时查看下一阶精灵说明，空槽保持待选。 */
-    private describeSpiritResult(): void {
-        if (BagModel.instance.snapshot.spiritItems.some(item => item.instanceId === this.spiritTarget
-                && item.itemId === spiritRecipe.itemId)) {
-            this.describeItem(spiritRecipe.resultId);
+    /** 换本体时清空原素材，重绘后列表只展示新配方素材。 */
+    private setSpiritBase(id: string | null): void {
+        if (this.spiritTarget !== id) {
+            this.spiritTarget = id;
+            this.spiritMaterials = [];
         }
+        this.paintSpirits();
+        this.spiritList!.toStart();
     }
 
-    /** 只选择补足预览所需的实际精灵实例，保留原背包数量。 */
+    /** 预览目标阶可能出现的特性和值，技能数量按目标阶配置展示。 */
+    private describeSpiritResult(): void {
+        const config = ProjectConfigStore.instance;
+        const next = config.getConfig(GlobalConfig.SpiritDisplay, this.currentSpiritSelection().recipe?.combineTarget ?? 0);
+        if (!next) {
+            return;
+        }
+        const i18n = GlobalI18n.instance;
+        const item = BagItemCatalog.face(next.idx, 1);
+        const traits = next.abilities.map(ability => {
+            const name = i18n.text(2150000 + ability.attributeId) ?? String(ability.attributeId);
+            return name + " +" + String(ability.value);
+        });
+        const description = [i18n.t("smith.spiritTraitPreview"), ...traits,
+            i18n.t("smith.spiritSkillSlots", next.skillMaximum), item.body].filter(Boolean).join("\n");
+        void GlobalUI.instance.openChild(this, RulesView, { title: item.title, message: description }).catch(() => {});
+    }
+
+    /** 保留手选素材，自动补点时优先使用高点数素材。 */
     private addSpiritMaterials(): void {
-        const inventory = BagModel.instance.snapshot.spiritItems;
-        const target = inventory.find(item => item.instanceId === this.spiritTarget);
-        if (target?.itemId !== spiritRecipe.itemId) {
+        const selection = this.currentSpiritSelection();
+        if (!selection.base || !selection.recipe?.combineTarget) {
             GlobalUI.instance.toast(GlobalI18n.instance.t("smith.selectSpiritFirst"));
             return;
         }
-        this.spiritMaterials = inventory.filter(item => item.itemId === spiritRecipe.itemId
-                && item.instanceId !== target.instanceId)
-            .slice(0, Math.ceil(spiritRecipe.required / spiritRecipe.materialPoints)).map(item => item.instanceId);
+        this.spiritMaterials = SmithUpgradeUtils.addSpiritMaterials(selection);
         this.paintSpirits();
+        if (this.currentSpiritSelection().points < selection.recipe.combineNeedPoints) {
+            GlobalUI.instance.toast(GlobalI18n.instance.t("smith.spiritPointsShort"));
+        }
     }
 
-    /** 点击已有候选可加入或撤销本地精灵素材选择。 */
+    /** 点击同一个候选可撤回，点数溢出在提交前显示返还预览。 */
     private toggleSpiritMaterial(instanceId: string): void {
         if (this.spiritMaterials.includes(instanceId)) {
             this.spiritMaterials = this.spiritMaterials.filter(id => id !== instanceId);
-        } else if (this.spiritMaterials.length * spiritRecipe.materialPoints < spiritRecipe.required) {
+        } else {
             this.spiritMaterials = [...this.spiritMaterials, instanceId];
         }
         this.paintSpirits();
     }
 
-    /** 将神装写入与展示分开，候选只包含服务端快照中未穿戴的真实实例。 */
-    private godInventory(): readonly GodEquipmentItem[] {
-        return HeroRosterModel.instance.snapshot.godEquipment?.items.filter(item => !item.heroId) ?? [];
+    /** 确认时校验草稿并附带实时本体模板，服务器重算消耗和结果。 */
+    private combineSpirit(): void {
+        const { base, recipe, materials, points } = this.currentSpiritSelection();
+        const i18n = GlobalI18n.instance;
+        if (!base || !recipe?.combineTarget) {
+            GlobalUI.instance.toast(i18n.t("smith.selectSpiritFirst"));
+        } else if (points < recipe.combineNeedPoints) {
+            GlobalUI.instance.toast(i18n.t("smith.spiritPointsShort"));
+        } else if (this.gold() < recipe.combineGoldCost) {
+            GlobalUI.instance.toast(i18n.t("smith.goldInsufficient"));
+        } else {
+            SmithController.instance.combineSpirit(base.instanceId, materials.map(item => item.instanceId), base.itemId);
+        }
     }
 
-    /** 仅投影所选素材和真实属性；还没有已提交的神装升星结果。 */
+    /** 只用成交回执展示实发技能和返还，清空本体避免误合成刚升阶的实例。 */
+    private onSpiritCombined(receipt: SmithSpiritCombineReceipt): void {
+        this.spiritTarget = null;
+        this.spiritMaterials = [];
+        this.refresh();
+        for (const refund of receipt.refunded) {
+            GlobalUI.instance.toast(GlobalI18n.instance.t("smith.spiritRefunded", BagItemCatalog.face(refund.itemId, 0).title,
+                LocalizedNumberUtils.formatCompact(refund.quantity)));
+        }
+        void GlobalUI.instance.openChild(this, SpiritInfoView, { result: receipt.result }).catch(() => {});
+    }
+
+    /** 选材、自动选材和确认共同排除已穿戴、五星及缺少合成目标的模板。 */
+    private godCandidates() {
+        return SmithUpgradeUtils.godCandidates(HeroRosterModel.instance.snapshot.godEquipment?.items ?? [],
+            HeroGodEquipmentCatalogUtils.read()?.upgrade);
+    }
+
+    private godSelection() {
+        return SmithUpgradeUtils.godSelection(this.godCandidates(), HeroGodEquipmentCatalogUtils.read()?.upgrade, this.godIds);
+    }
+
+    /** 投影真实素材、目标、两类消耗和可选词条，库存异步移除时同步丢弃对应草稿。 */
     private paintGodEquipment(): void {
-        const inventory = this.godInventory();
-        const selected = this.godIds.map(id => inventory.find(item => item.instanceId === id))
-            .filter((item): item is GodEquipmentItem => !!item);
-        this.godIds = selected.map(item => item.instanceId);
+        const { materials, recipe, next, quota, affixes } = this.godSelection();
+        const i18n = GlobalI18n.instance;
+        const busy = SmithController.instance.busy;
+        this.godIds = materials.map(item => item.instanceId);
+        this.godAffixes = this.godAffixes.filter(chosen => affixes.some(row => row.type === chosen.type
+            && row.position === chosen.position && row.sourceInstanceId === chosen.sourceInstanceId));
         this.godCells.forEach((cell, index) => {
-            const item = selected[index];
+            const item = materials[index];
             cell.node.active = !!item;
-            if (item) {
-                cell.show({ itemId: item.templateId, quantity: 0, stars: item.star }, this.chooseGodEquipment.bind(this));
+            cell.show(item ? { itemId: item.templateId, quantity: 0, stars: item.star } : null, () => this.chooseGodEquipment());
+        });
+        const result = materials.length === 3 ? next : undefined;
+        this.godResult!.node.active = !!result;
+        this.godResult!.show(result ? { itemId: result.templateId, quantity: 0, stars: result.star } : null,
+            () => this.describeGodEquipmentResult());
+        this.godCostCells.forEach((cell, index) => {
+            const cost = recipe?.upStarCost[index];
+            const counter = this.godCostCounts[index];
+            this.godCostSlots[index].active = !!cost;
+            cell.show(cost ? { itemId: cost.itemId, quantity: 0, plainIcon: true } : null,
+                cost ? () => this.describeItem(cost.itemId) : undefined);
+            if (cost) {
+                const held = BagModel.instance.quantity(cost.itemId);
+                counter.string = this.formatRatio(held, cost.quantity);
+                counter.color = held < cost.quantity ? shortageColor : Color.WHITE;
             }
         });
-        this.godAttributes!.string = selected.map(item => HeroGodEquipmentUtils.attributeText(item)).join("\n");
-        this.godSelectionState.setState(selected.length ? "selected" : "empty");
+        this.godSelectionState.setState(materials.length ? "selected" : "empty");
+        this.godAttributes!.string = quota > 0
+            ? i18n.t("smith.godAffixCount", this.godAffixes.length, quota) : i18n.t("smith.godNoAffixes");
+        this.godAffixButtons.forEach((button, index) => {
+            const row = affixes[index];
+            button.node.active = !!row;
+            button.interactable = !busy;
+            if (row) {
+                const order = this.godAffixOrder(row);
+                const before = HeroGodEquipmentUtils.attributeText({ attributes: row.before });
+                const after = HeroGodEquipmentUtils.attributeText({ attributes: row.after });
+                const marker = order > 0 ? "✓" + order + " " : "";
+                this.godAffixLabels[index].string = marker + "#" + row.materialIndex + " " + before + " →\n" + after;
+                this.godAffixLabels[index].color = order > 0 ? selectedAffixColor : Color.WHITE;
+            }
+        });
+        this.godAuto!.interactable = this.godForge!.interactable = !busy;
     }
 
-    /** 神装可按原图鉴套装筛选并选三件独立库存。 */
+    /** 神装列表按原图鉴套装筛选，并只允许确认同模板的独立实例。 */
     private chooseGodEquipment(): void {
-        const rows = HeroGodEquipmentCatalogUtils.read()?.equipment ?? [];
-        const groups = new Map(rows.map(row => [row.templateId, row.setType]));
-        const categories = [0, ...Array.from(new Set(rows.map(row => row.setType)))].map(group => ({
+        if (SmithController.instance.busy) {
+            return;
+        }
+        const definitions = HeroGodEquipmentCatalogUtils.read()?.upgrade.definitions ?? [];
+        const groups = new Map(definitions.map(row => [row.templateId, row.setType]));
+        const categories = [0, ...Array.from(new Set(groups.values()))].map(group => ({
             group, title: group === 0 ? "" : HeroGodEquipmentCatalogUtils.setName(group),
         }));
         void GlobalUI.instance.openChild(this, SmithPickerView, {
             limit: 3, selected: this.godIds, categories, sameTemplate: true,
-            candidates: (): readonly SmithPickerChoice[] => this.godInventory().map(item => ({
+            candidates: () => this.godCandidates().map(item => ({
                 instanceId: item.instanceId, itemId: item.templateId, quantity: 0, stars: item.star,
                 group: groups.get(item.templateId),
             })),
-            confirm: ids => { this.godIds = ids; this.paintGodEquipment(); },
+            confirm: ids => this.setGodMaterials(ids),
         }).catch(() => {});
+    }
+
+    /** 自动选材按原模板顺序选完整组，部分组保留并明确提示仍缺件。 */
+    private autoGodEquipment(): void {
+        const ids = SmithUpgradeUtils.autoGodMaterials(this.godCandidates());
+        this.setGodMaterials(ids);
+        const i18n = GlobalI18n.instance;
+        if (!ids.length) {
+            GlobalUI.instance.toast(i18n.t("smith.godNoMaterials"));
+        } else if (ids.length < 3) {
+            GlobalUI.instance.toast(i18n.t("smith.godAutoPartial", ids.length));
+        }
+    }
+
+    /** 重选素材时清空原词条，确认原选择则保留草稿。 */
+    private setGodMaterials(ids: readonly string[]): void {
+        if (ids.length !== this.godIds.length || ids.some((id, index) => id !== this.godIds[index])) {
+            this.godIds = ids;
+            this.godAffixes = [];
+        }
+        this.paintGodEquipment();
+    }
+
+    /** 词条位置与来源共同定义同一个候选，继承顺序就是玩家的点选顺序。 */
+    private godAffixOrder(row: SmithGodEquipmentAffixChoice): number {
+        return this.godAffixes.findIndex(item => item.sourceInstanceId === row.sourceInstanceId
+            && item.position === row.position) + 1;
+    }
+
+    /** 可取消已选词条，尚未选中的候选须满足类型唯一和品质配额。 */
+    private toggleGodAffix(index: number): void {
+        const { affixes, quota } = this.godSelection();
+        const row = affixes[index];
+        if (!row || SmithController.instance.busy) {
+            return;
+        }
+        const order = this.godAffixOrder(row);
+        const i18n = GlobalI18n.instance;
+        if (order > 0) {
+            this.godAffixes = this.godAffixes.filter((_, index) => index !== order - 1);
+        } else if (this.godAffixes.some(item => item.type === row.type)) {
+            GlobalUI.instance.toast(i18n.t("smith.godAffixDuplicate"));
+        } else if (this.godAffixes.length >= quota) {
+            GlobalUI.instance.toast(i18n.t("smith.godAffixRequired", quota));
+        } else {
+            this.godAffixes = [...this.godAffixes, row];
+        }
+        this.paintGodEquipment();
+    }
+
+    /** 仅选满三件时展示目标主属性和选中词条在目标星级的数值。 */
+    private describeGodEquipmentResult(): void {
+        const { materials, next } = this.godSelection();
+        if (materials.length === 3 && next) {
+            const modifierAttributes: GodEquipmentAttribute[] = [];
+            for (const row of this.godAffixes) {
+                modifierAttributes.push(...row.after);
+            }
+            void GlobalUI.instance.openChild(this, BagGodEquipmentInfoView, { preview: {
+                templateId: next.templateId, star: next.star, quality: next.quality, attributes: next.attributes,
+                modifierAttributes,
+            } }).catch(() => {});
+        }
+    }
+
+    /** 素材、门槛、配额和余额通过后提交，资产快照独立于结果弹窗。 */
+    private upgradeGodEquipment(): void {
+        const gate = HeroGodEquipmentController.instance.gate();
+        if (gate) {
+            GlobalUI.instance.toast(gate);
+            return;
+        }
+        this.paintGodEquipment();
+        const { materials, recipe, next, quota } = this.godSelection();
+        const i18n = GlobalI18n.instance;
+        if (!recipe || !next || materials.length !== 3) {
+            GlobalUI.instance.toast(i18n.t("smith.godNeedThree"));
+        } else if (this.godAffixes.length !== quota) {
+            GlobalUI.instance.toast(i18n.t("smith.godAffixRequired", quota));
+        } else if (recipe.upStarCost.some(cost => BagModel.instance.quantity(cost.itemId) < cost.quantity)) {
+            GlobalUI.instance.toast(i18n.t("smith.godCostInsufficient"));
+        } else {
+            SmithController.instance.upgradeGodEquipment(this.godIds, this.godAffixes);
+        }
+    }
+
+    /** 新神装仅从回执打开只读详情，清除本次选择。 */
+    private onGodEquipmentUpgraded(receipt: SmithGodEquipmentUpgradeReceipt): void {
+        this.godIds = [];
+        this.godAffixes = [];
+        this.refresh();
+        void GlobalUI.instance.openChild(this, BagGodEquipmentInfoView, { result: receipt.result }).catch(() => {});
+    }
+
+    private formatRatio(held: number, required: number): string {
+        return LocalizedNumberUtils.formatCompact(held) + "/" + LocalizedNumberUtils.formatCompact(required);
     }
 
     /** 道具说明沿用背包描述，普通装备附上原配置的属性和评分。 */

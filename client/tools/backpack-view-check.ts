@@ -11,7 +11,7 @@ import { existsSync, readFileSync } from "fs";
 
 /** 夹具按Bundle真实源目录读取配置，游戏加载键仍保持config/物品等原值。 */
 const { resolveBundleFile } = require(process.cwd() + "/tools/bundle-paths.cjs");
-import { _decorator, assetManager, Button, createdNodes, director, Director, Label, Layers, Mask, Node, Prefab, RichText, ScrollView, sp, Sprite, SpriteFrame, UITransform } from "cc";
+import { _decorator, assetManager, Button, createdNodes, director, Director, Label, Layers, Layout, Mask, Node, Prefab, RichText, ScrollView, sp, Sprite, SpriteFrame, UITransform } from "cc";
 import { PrefabLoader } from "../assets/scripts/kernel/framework/assets/PrefabLoader";
 import { ResourceAssetsUtils } from "../assets/scripts/kernel/framework/assets/ResourceAssetsUtils";
 import { GlobalLog } from "../assets/scripts/kernel/core/GlobalLog";
@@ -33,6 +33,12 @@ import { GameRedDotKey } from "../assets/scripts/features/common/utils/GameRedDo
 import { SuperScroll } from "../assets/scripts/kernel/framework/ui/SuperScroll";
 import { SuperContent } from "../assets/scripts/kernel/framework/ui/SuperContent";
 import { BagView } from "../assets/scripts/features/bag/ui/BagView";
+import type { BagOpenArgs } from "../assets/scripts/features/bag/data/BagViewData";
+import { AccountModel } from "../assets/scripts/features/account/AccountModel";
+import { HeroGodEquipmentController } from "../assets/scripts/features/hero/HeroGodEquipmentController";
+import { HeroRosterModel } from "../assets/scripts/features/hero/HeroRosterModel";
+import { HeroRosterEvent } from "../assets/scripts/features/hero/utils/HeroRosterEvent";
+import type { GodEquipmentItem } from "../assets/scripts/features/hero/data/HeroUtilityData";
 import { UILayer } from "../assets/scripts/kernel/framework/ui/UILayer";
 import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
 import { GlobalRedDot } from "../assets/scripts/kernel/framework/ui/GlobalRedDot";
@@ -261,6 +267,9 @@ function checkPrefabBindings(): void {
     "预制空态文案在列表视口中心，不跟随可滚动内容");
   assertNodeRef(layer, view.comp, "portrait", 91, "node_portrait");
   assert(view.comp.btnClose === null, "BagView 没有关闭按钮，btnClose 应是 null");
+  assertCompRef(layer, view.comp, "obtainGodButton", 71, "cc.Button");
+  assert(layer[54].horizontal && !layer[54].vertical && !layer[54].elastic, "五签使用不反弹的单向横滚");
+  assert(layer[47]._contentSize.width === 544, "五签占用 500 加四段 8 和两侧 6 的完整视口");
   assert(uuidOf(layer.find(row => "overrideCellSize" in row)!.cellPrefab) === CELL_UUID, "SuperContent.cellPrefab uuid");
   assert(uuidOf(view.comp.tabPrefab) === TAB_UUID, "tabPrefab uuid");
   assert(!view.comp.infoPrefab && !view.comp.dimPrefab, "背包不再绑定并组装详情与遮罩");
@@ -307,11 +316,13 @@ function checkPrefabBindings(): void {
   assertRootOwns(tabData, tab.index);
   assertCompRef(tabData, tab.comp, "title", 13, "cc.Label");
   assertCompRef(tabData, tab.comp, "button", 7, "cc.Button");
+  assert(tabData[2]._contentSize.width === 100 && tabData[10]._contentSize.width <= 86,
+    "页签宽度为 100 并给双语标题保留横向留白");
   const tabDot = tabData[idOf(tab.comp.pieceDotAnchor)!];
   const tabDotUi = tabData[tabDot?._components[0].__id__];
   assert(tabDot?._name === "PendingPieceTabDotAnchor" && tabDot._active && tabDot._components.length === 1
     && tabDotUi.__type__ === "cc.UITransform" && tabDotUi._contentSize.width === 23 && tabDotUi._contentSize.height === 23
-    && tabDot._lpos.x === 45.36 && tabDot._lpos.y === 12, "碎片页签只保存原红点尺寸和偏移");
+    && tabDot._lpos.x === 42 && tabDot._lpos.y === 14, "五签状态的碎片红点避开标题");
 
   const infoData = prefabAt("client/assets/bundles/module/bag/prefabs/BagInfoView.prefab");
   const info = componentOn(infoData, INFO_TYPE);
@@ -556,13 +567,29 @@ function makeView(): BagView {
   const spiritPrefab = fakePrefab((node) => {
     node.addComponent(UITransform).setContentSize(390, 580);
     const info = node.addComponent(SpiritInfoView);
-    for (const key of ["nameLabel", "typeLabel", "attributeName", "attributeValue", "skillName", "skillDescription"] as const) {
+    info.panel = node;
+    node.addComponent(Layout);
+    info.skillSection = new Node("SkillSection");
+    info.skillSection.parent = node;
+    info.skillSection.addComponent(Layout);
+    info.noSkills = new Node("NoSkills");
+    info.noSkills.parent = info.skillSection;
+    info.actionArea = new Node("Actions");
+    info.actionArea.parent = node;
+    for (const key of ["nameLabel", "attributeName", "attributeValue"] as const) {
       const child = new Node(key); child.parent = node;
       info[key] = labelOn(child);
     }
-    for (const key of ["icon", "banner", "attributeIcon", "skillIcon"] as const) {
+    for (const key of ["icon", "attributeIcon"] as const) {
       const child = new Node(key); child.parent = node;
       info[key] = child.addComponent(Sprite);
+    }
+    for (const name of ["FirstSkill", "SecondSkill"]) {
+      const child = new Node(name); child.parent = info.skillSection;
+      info.skillRows.push(child);
+      info.skillNames.push(labelOn(new Node(name + "Name")));
+      info.skillDescriptions.push(labelOn(new Node(name + "Description")));
+      info.skillIcons.push(new Node(name + "Icon").addComponent(Sprite));
     }
     for (const key of ["closeButton", "sourceButton", "combineButton", "rebirthButton", "decomposeButton", "equipButton"] as const) {
       info[key] = buttonOn(key); info[key]!.node.parent = node;
@@ -626,18 +653,25 @@ function spiritCard(): SpiritInfoView {
 /** 检查专用精灵Prefab的属性目标类型；只验证脚本UUID会漏过Label被误写为普通字符串的绑定错误。 */
 function checkSpiritPrefabBindings(): void {
   const rows=prefabAt("client/assets/bundles/module/bag/prefabs/SpiritInfoView.prefab");
-  const component=rows.find(row=>row.attributeValue&&row.skillDescription&&row.equipButton);
+  const component=rows.find(row=>row.attributeValue&&row.skillDescriptions&&row.equipButton);
   assert(component,"专用精灵Prefab必须绑定实际SpiritInfoView");
   const expected:Record<string,string>={
-    panel:"cc.Node",icon:"cc.Sprite",banner:"cc.Sprite",attributeIcon:"cc.Sprite",skillIcon:"cc.Sprite",
-    nameLabel:"cc.Label",typeLabel:"cc.Label",attributeName:"cc.Label",attributeValue:"cc.Label",
-    skillName:"cc.Label",skillDescription:"cc.Label",closeButton:"cc.Button",sourceButton:"cc.Button",
+    panel:"cc.Node",icon:"cc.Sprite",attributeIcon:"cc.Sprite",skillSection:"cc.Node",actionArea:"cc.Node",
+    nameLabel:"cc.Label",attributeName:"cc.Label",attributeValue:"cc.Label",noSkills:"cc.Node",
+    closeButton:"cc.Button",sourceButton:"cc.Button",
     combineButton:"cc.Button",rebirthButton:"cc.Button",decomposeButton:"cc.Button",equipButton:"cc.Button",
   };
   for(const [field,type] of Object.entries(expected)) {
     const reference=component[field];
     assert(reference&&Number.isInteger(reference.__id__)&&rows[reference.__id__]?.__type__===type,
       "SpiritInfoView."+field+"必须指向"+type+"，不能是名称字符串或其他组件");
+  }
+  for (const [field,type] of Object.entries({
+    skillRows:"cc.Node",skillIcons:"cc.Sprite",skillNames:"cc.Label",skillDescriptions:"cc.Label",
+  })) {
+    const refs=component[field];
+    assert(refs.length===2 && refs.every((row: {__id__: number})=>rows[row.__id__]?.__type__===type),
+      "SpiritInfoView."+field+" 必须完整绑定两个技能槽");
   }
   const panel=rows[component.panel.__id__];
   assert(panel._components.some((reference:{__id__:number})=>rows[reference.__id__].__type__==="cc.BlockInputEvents"),
@@ -745,6 +779,7 @@ function bindTables(): void {
   tables.set("timelimititem", {table:"timelimititem",rows:[{item_id:902025,type:1,valid_time:7,reward:"[]"}]});
   tables.set("spirit-display", {table:"spirit-display",rows:[{
     idx:2000002,
+    combineTarget:2000003,
     abilities:[
       {id:1,attributeId:1,value:1476,name:"生命",description:"生命+1476"},
       {id:2,attributeId:2,value:200,name:"攻击",description:"攻击+200"},
@@ -794,9 +829,9 @@ function installNav(): { backs: { n: number }; current: { id: string | null } } 
   return { backs, current };
 }
 
-async function openView(): Promise<BagView> {
+async function openView(args?: BagOpenArgs): Promise<BagView> {
   const view = makeView();
-  view.runOpen();
+  view.runOpen(args);
   await view.whenReady();
   pump(50);
   return view;
@@ -1413,7 +1448,7 @@ async function checkDirectConfigProjection(): Promise<void> {
   const skill = display.skills[0];
   const detail = BagItemCatalog.spiritDetail({ instanceId: "direct-config", itemId: 2000002,
     abilityId: display.abilities[0].id, skills: [{ sort: 1, skillId: skill.skillId, level: skill.level }] }, config);
-  assert(detail.skillName === skill.name && detail.attributeName === display.abilities[0].name,
+  assert(detail.skills[0].name === skill.name && detail.attributeName === display.abilities[0].name,
     "精灵保留实例关联与精确技能等级，但不创建配置索引");
 }
 
@@ -1601,25 +1636,28 @@ async function checkSpiritItems(): Promise<void> {
   model.replaceAll([],undefined,{schemaVersion:1,items:[first,second]});
   let page:BagView|null=null;
   try {
-    page=await openView();
+    const routes: string[] = [];
+    page=await openView({openSmith: tab => { routes.push(tab); return true; }});
     tabs(page)[3].node.emit(Button.EventType.CLICK);
     const rows=page.visibleItems();
     assert(rows.length===2&&rows[0].key!==rows[1].key,"同物品精灵各占一格，以实例键区分");
     assert(rows.every(row=>row.quantity===1)&&model.items.length===0,"精灵不加入普通数量库存");
     cells(page)[0].node.emit(Button.EventType.CLICK);await flushDetail();pump(1);
     let detail=spiritCard();
-    assert(detail.attributeName!.string==="生命："&&detail.attributeValue!.string==="1476"&&detail.skillName!.string==="生命祝福"&&detail.skillDescription!.string==="增加生命","专用详情分开显示真实基础属性和精确等级技能");
-    assert(detail.typeLabel!.string==="类型：精灵","精灵详情不显示道具数量");
+    assert(detail.attributeName!.string==="生命"&&detail.attributeValue!.string==="1476"&&detail.skillNames[0].string==="生命祝福 Lv.1"&&detail.skillDescriptions[0].string==="增加生命","专用详情分开显示真实基础属性和精确等级技能");
+    assert(detail.skillRows[0].active && !detail.skillRows[1].active && !detail.noSkills!.active,"单技能只占一行");
     const before=model.snapshot.revision, notices=toasts.length;
-    for(const button of [detail.sourceButton,detail.combineButton,detail.rebirthButton,detail.decomposeButton,detail.equipButton]) button!.node.emit(Button.EventType.CLICK);
-    assert(toasts.length===notices+5&&toasts.slice(notices).every(text=>text.includes("暂未开放")),"来源与四项操作仅说明未开放");
+    for(const button of [detail.sourceButton,detail.rebirthButton,detail.decomposeButton,detail.equipButton]) button!.node.emit(Button.EventType.CLICK);
+    assert(toasts.length===notices+4&&toasts.slice(notices).every(text=>text.includes("暂未开放")),"其余未开放操作只显示提示");
     assert(model.snapshot.revision===before,"点击未开放操作不能修改资产");
+    detail.combineButton!.node.emit(Button.EventType.CLICK);
+    assert(routes.join(",")==="spirit"&&!GlobalUI.instance.isOpen(SpiritInfoView),"合成单次跳转并关闭详情");
     cells(page)[1].node.emit(Button.EventType.CLICK);await flushDetail();pump(1);
     detail=spiritCard();
-    assert(detail.attributeName!.string==="攻击："&&detail.attributeValue!.string==="200"&&detail.skillName!.string==="攻击祝福","相同物品配置的第二件不会借用第一件属性");
+    assert(detail.attributeName!.string==="攻击"&&detail.attributeValue!.string==="200"&&detail.skillNames[0].string==="攻击祝福 Lv.2","相同物品配置的第二件不会借用第一件属性");
     model.replaceAll([],undefined,{schemaVersion:1,items:[first,{...second,abilityId:1}]});
     GlobalEvent.instance.emit(BagEvent.BagUpdate);
-    assert(spiritCard().attributeName!.string==="生命："&&spiritCard().attributeValue!.string==="1476","实例属性变化刷新同一详情");
+    assert(spiritCard().attributeName!.string==="生命"&&spiritCard().attributeValue!.string==="1476","实例属性变化刷新同一详情");
     model.replaceAll([],undefined,{schemaVersion:1,items:[first]});
     GlobalEvent.instance.emit(BagEvent.BagUpdate);
     assert(page.visibleItems().length===1&&!GlobalUI.instance.isOpen(SpiritInfoView),"选中实例删除即关详情，不按物品ID选中剩余件");
@@ -1656,12 +1694,12 @@ function checkAllSpiritDescriptions(): void {
         skills:[{sort:1,skillId:skill.skillId,level:skill.level}]};
       const detail = catalog.spiritDetail(spirit);
       assert(detail.attributeName===ability.name&&detail.attributeValue===String(ability.value),"基础属性来自当前实例的精确特性");
-      assert(detail.skillName===skill.name&&detail.skillDescription===skill.description,"专用详情保留精确等级全文");
-      assert(detail.skillIcon==="hero/ui/"+skill.icon.replace("/","_"),"图标读取配置的精确等级地址");
-      assert(existsSync(resolveBundleFile(detail.skillIcon!+".png")),"当前已恢复的精灵技能实际图片依赖有效");
+      assert(detail.skills[0].name===skill.name&&detail.skills[0].description===skill.description,"专用详情保留精确等级全文");
+      assert(detail.skills[0].icon==="hero/ui/"+skill.icon.replace("/","_"),"图标读取配置的精确等级地址");
+      assert(existsSync(resolveBundleFile(detail.skills[0].icon!+".png")),"当前已恢复的精灵技能实际图片依赖有效");
       const face=catalog.spiritFace({instanceId:"description-test",itemId:2000002,abilityId:ability.id,
         skills:[{sort:1,skillId:skill.skillId,level:skill.level}]});
-      assert(face.body==="特性："+ability.description+"\n"+skill.name+" Lv."+skill.level+"："+skill.description,
+      assert(face.body==="特性："+ability.description+"\n"+skill.name+" Lv."+skill.level+"  "+skill.description,
         "完整保留真实技能说明："+skill.skillId+"/"+skill.level);
       assert(!face.body.includes(generic)&&!face.body.includes("\n\n"),"不拼通用精灵使用说明，也不另占空行");
       checked++;
@@ -1670,20 +1708,63 @@ function checkAllSpiritDescriptions(): void {
   assert(checked===392,"全部98项技能均经过四种实例特性组合检查，不截断长说明");
   const missing=catalog.spiritDetail({instanceId:"missing",itemId:2000002,abilityId:1,
     skills:[{sort:1,skillId:source.skills[0].skillId,level:99}]});
-  assert(missing.skillName==="技能配置缺失"&&missing.skillIcon===null&&missing.skillDescription.includes("等级99"),
+  assert(missing.skills[0].name==="技能配置缺失"&&missing.skills[0].icon===null&&missing.skills[0].description.includes("等级99"),
     "缺失等级不回退其他等级名称、数值或图标");
 
   const unskilled={instanceId:"unskilled",itemId:2000001,abilityId:1,skills:[]};
   const unskilledDetail=catalog.spiritDetail(unskilled);
-  assert(unskilledDetail.attributeValue!=="—"&&unskilledDetail.skillName===""&&unskilledDetail.skillDescription===""
-    &&unskilledDetail.skillIcon===null&&!catalog.spiritFace(unskilled).body.includes("\n"),
+  assert(unskilledDetail.attributeValue!=="—"&&unskilledDetail.skills.length===0&&!catalog.spiritFace(unskilled).body.includes("\n"),
     "零技能精灵保留真实特性并清空技能展示");
   const thirdLevel=display.rows.find(row=>row.idx===2000006)!.skills.filter(skill=>skill.level===3).slice(0,2);
   const twoSkills={instanceId:"two-skills",itemId:2000006,abilityId:1,
     skills:thirdLevel.map((skill,index)=>({sort:index+1,skillId:skill.skillId,level:skill.level}))};
   const twoSkillsDetail=catalog.spiritDetail(twoSkills);
-  assert(twoSkillsDetail.skillName===thirdLevel[0].name&&twoSkillsDetail.skillDescription===thirdLevel[0].description,
-    "现有单槽详情显示权威双技能精灵的首槽精确等级");
+  assert(twoSkillsDetail.skills.length===2&&twoSkillsDetail.skills.every((row,index)=>row.name===thirdLevel[index].name&&row.description===thirdLevel[index].description)
+    &&!twoSkillsDetail.canCombine,"最高阶权威双技能保留两个槽位的完整等级说明");
+}
+
+/** 第五签随真实角色和名册门槛变化，投影顺序按物品权重与持久实例键。 */
+async function checkGodEquipmentTab(): Promise<void> {
+  bindTables();installNav();noteBag([]);
+  const account = new AccountModel();
+  const roster = HeroRosterModel.instance;
+  const replaceRole = (level: number) => account.replace({
+    role: { id: "bag-god-test", nickname: "", level, gold: 0, diamonds: 0 }, busy: false, error: "",
+  });
+  const replaceRoster = (worldLevel: number) => {
+    roster.replace({status:"ready",heroes:[],error:"",godEquipment:{
+      worldLevel,requiredRoleLevel:70,requiredWorldLevel:1,requiredHeroStar:9,drawCount:0,freeDraw:false,items,
+    }});
+    GlobalEvent.instance.emit(HeroRosterEvent.Updated, { revision: roster.version });
+  };
+  const item = (instanceId: string, templateId: number, heroId?: string): GodEquipmentItem =>
+    ({instanceId,templateId,heroId,slot:1,star:2,quality:2,modifiers:[],attributes:[{type:1,value:15}]});
+  const items = [
+    item("b",902025),item("c",14),item("a",902025),item("worn",902025,"hero"),
+  ];
+  HeroGodEquipmentController.instance.configure({send:()=>{ throw new Error("背包测试不能发请求"); }}, roster, account);
+  replaceRole(60);replaceRoster(1);
+  const page=await openView({tab:"godEquip"});
+  try {
+    assert(tabs(page).filter(tab=>tab.node.active).length===4&&page.tabGroup!.selectedKey==="item",
+      "Lv.60 打开神装参数仍使用四签和默认分类");
+    replaceRole(70);replaceRoster(0);
+    assert(tabs(page).filter(tab=>tab.node.active).length===4,"世界等级不足时保留四签");
+    replaceRoster(1);
+    const active=tabs(page).filter(tab=>tab.node.active);
+    assert(active.length===5&&active.every((tab,index)=>tab.node.position.x===56+index*108),"五签固定间距与边距");
+    active[4].node.emit(Button.EventType.CLICK);
+    assert(page.visibleItems().map(row=>row.instanceId).join(",")==="a,b,c","排除已穿实例，同排序权重按实例键");
+    const selected=cells(page)[0];
+    assert(selected.shardStars.filter(star=>star.active).length===2&&!selected.count!.node.active,
+      "神装格显示真实星级且无堆叠数量");
+    roster.reset();
+    GlobalEvent.instance.emit(HeroRosterEvent.Updated, { revision: roster.version });
+    assert(tabs(page).filter(tab=>tab.node.active).length===4&&page.tabGroup!.selectedKey==="item"
+      &&page.visibleItems().length===0,"换号名册复位撤销第五签与旧实例");
+  } finally {
+    page.runDispose();page.node.destroy();roster.reset();noteBag(null);
+  }
 }
 
 /** 执行绑定、真实配置、页面行为与关闭/迟到加载回归；不连接服务器。 */
@@ -1707,6 +1788,7 @@ async function main(): Promise<void> {
   await checkTimedItems();
   await checkSpiritCellQuantity();
   await checkSpiritItems();
+  await checkGodEquipmentTab();
   await checkInfoMaskCoverage();
   await checkOpenFailure();
   await checkOpenRaces();

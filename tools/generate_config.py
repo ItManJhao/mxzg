@@ -67,6 +67,8 @@ def generate(check):
         notes = field_notes(spec['path'])
         bundle, relative = spec['path'].split('/', 1)
         data = json.loads(bundle_asset_path(bundle, relative + '.json').read_text(encoding='utf-8'))
+        for field, rule in spec.get('fileFields', {}).items():
+            validate(data[field], rule, f'{name}.{field}')
         rows = data[spec['container']]
         rows = list(rows.values()) if isinstance(rows, dict) else rows
         seen = set()
@@ -92,7 +94,9 @@ def generate(check):
     out.extend(['}', 'export interface ConfigFileMap {'])
     for name, spec in sorted(schema.items()):
         value = f'Readonly<Record<string, {name}Row>>' if spec['container'] == 'act' else f'readonly {name}Row[]'
-        out.append(f'  {name}: {{ readonly {spec["container"]}: {value} }};')
+        fields = [f'readonly {spec["container"]}: {value}']
+        fields.extend(f'readonly {field}: {type_text(rule)}' for field, rule in sorted(spec.get('fileFields', {}).items()))
+        out.append(f'  {name}: {{ {"; ".join(fields)} }};')
     out.extend(['}', 'export type ConfigName = keyof ConfigRowMap;', 'export const CONFIG_SCHEMA = ' + json.dumps(schema, ensure_ascii=False, sort_keys=True, indent=2) + ' as const;', ''])
     target = ROOT / 'client/assets/scripts/game/config/GlobalConfig.ts'
     text = '\n'.join(out)

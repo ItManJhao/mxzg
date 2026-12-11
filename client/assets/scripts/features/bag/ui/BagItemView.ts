@@ -146,7 +146,8 @@ export class BagItemView extends Component {
             const target = shard ? this.shardIcon! : this.icon!;
             target.getComponent(Sprite)!.spriteFrame = readyIcon ?? null;
             GlobalRes.setSprite(target, [face!.icon, face!.fallback], current);
-            const text = ("spirit" in item && item.spirit) || progress || item.quantity <= 0 ? "" : String(item.quantity);
+            const instance = item as BagListItem;
+            const text = instance.spirit || instance.godEquipment || progress || item.quantity <= 0 ? "" : String(item.quantity);
             this.count!.string = text;
             this.count!.node.active = text.length > 0;
         }

@@ -1155,7 +1155,7 @@
     },
     "bounceDuration": 1,
     "brake": 0.5,
-    "elastic": true,
+    "elastic": false,
     "inertia": true,
     "horizontal": true,
     "vertical": false,
@@ -1287,7 +1287,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "btn_get",
+    "_name": "ObtainGodEquipmentButton",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {
@@ -1318,8 +1318,8 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 372,
-      "y": 155.25,
+      "x": 520,
+      "y": 25,
       "z": 0
     },
     "_lrot": {
@@ -1412,8 +1412,8 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 126,
-      "height": 44
+      "width": 120,
+      "height": 34
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -1525,7 +1525,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 136,
-      "height": 58
+      "height": 44
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -2544,6 +2544,9 @@
     },
     "categoryState": {
       "__id__": 148
+    },
+    "obtainGodButton": {
+      "__id__": 71
     }
   },
   {
@@ -2958,7 +2961,7 @@
     "__prefab": {
       "__id__": 133
     },
-    "langKey": "bag.findItems",
+    "langKey": "bag.god.obtain",
     "shrink": true,
     "_id": ""
   },

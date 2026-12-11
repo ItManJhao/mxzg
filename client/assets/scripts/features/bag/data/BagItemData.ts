@@ -1,4 +1,5 @@
 /** 背包物品快照和页面展示的数据约定，由统一资产入口、Model 和 View 共用。 */
+import type { GodEquipmentItem } from "../../hero/data/HeroUtilityData";
 import type { BagTabKind } from "./BagTabKind";
 
 /** 服务器库存条目，使用绝对数量；当前按物品配置 ID 聚合。 */
@@ -86,4 +87,6 @@ export interface BagListItem extends BagItemData {
     readonly expiresAtSeconds?: number;
     /** 精灵格子保留所属实例的冻结特性和技能，普通与期限格子没有此字段。 */
     readonly spirit?: BagSpiritItem;
+    /** 神装格直接持有名册中的只读实例，数量固定为一。 */
+    readonly godEquipment?: GodEquipmentItem;
 }

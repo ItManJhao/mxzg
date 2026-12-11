@@ -9,6 +9,12 @@ import { SmithJewelUtils } from "../assets/scripts/features/smith/utils/SmithJew
 import { GameProtocolCodecUtils, type GameFrame } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
 import { Protocol } from "../assets/scripts/game/protocol/Protocol";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
+import { GlobalEvent } from "../assets/scripts/kernel/framework/GlobalEvent";
+import { SocketFailure } from "../assets/scripts/kernel/network/GlobalSocket";
+import type { AccountOperations } from "../assets/scripts/features/account/AccountOperations";
+import { SmithController } from "../assets/scripts/features/smith/SmithController";
+import { SmithEvent } from "../assets/scripts/features/smith/utils/SmithEvent";
+import { MainSocketOptionsUtils } from "../assets/scripts/game/app/MainSocketOptionsUtils";
 
 /** 核对铁匠铺点击区、可读的按钮和神装同名槽位。 */
 async function checkWorkshopPrefab(): Promise<void> {
@@ -71,9 +77,62 @@ async function checkWorkshopPrefab(): Promise<void> {
     }
 }
 
+/** 两种升级共享请求轨，断线保持原参数，换号后忽略迟到回执。 */
+function checkUpgradeRequests(): void {
+    type Delivery = Parameters<AccountOperations["deliver"]>;
+    const deliveries: Delivery[] = [];
+    const controller = new SmithController();
+    const spiritEvents: unknown[] = [];
+    const godEvents: unknown[] = [];
+    const unsubscribeSpirit = GlobalEvent.instance.on(SmithEvent.SpiritCombined, value => spiritEvents.push(value));
+    const unsubscribeGod = GlobalEvent.instance.on(SmithEvent.GodEquipmentUpgraded, value => godEvents.push(value));
+    const reply = ([name, command, receive]: Delivery, body: object) => receive({ version: 1, kind: "response", name,
+        ok: true, id: "test", body: { requestId: (command as { requestId: string }).requestId, ...body } });
+    controller.initialize();
+    controller.configure({ deliver: async (...delivery) => { deliveries.push(delivery); } }, () => 12);
+    try {
+        const materials = ["a", "b"];
+        assert(controller.combineSpirit("base", materials, 2000003));
+        materials[0] = "changed";
+        assert.equal(controller.upgradeGodEquipment(["x", "y", "z"], []), false);
+        const original = deliveries[0];
+        original[3](new SocketFailure("DISCONNECTED"));
+        controller.resume();
+        assert.equal(deliveries.length, 2);
+        assert.equal(deliveries[1][1], original[1]);
+        assert.deepEqual(original[1], { requestId: (original[1] as {requestId: string}).requestId,
+            baseInstanceId: "base", materialInstanceIds: ["a", "b"], expectedBaseItemId: 2000003 });
+        assert.throws(() => reply(deliveries[1], { requestId: "other" }), SocketFailure);
+        reply(deliveries[1], { roleId: "role", assetRevision: 13, result: { instanceId: "next", itemId: 2000004, abilityId: 1,
+            skills: [] }, spent: [], refunded: [{ itemId: 901401, quantity: 2 }] });
+        assert.equal(spiritEvents.length, 1);
+        assert.equal(controller.busy, false);
+
+        assert(controller.upgradeGodEquipment(["x", "y", "z"], [{ sourceInstanceId: "y", position: 2 }]));
+        assert.equal(deliveries[2][0], Protocol.SMITH_GOD_EQUIPMENT_UPGRADE);
+        assert.deepEqual((deliveries[2][1] as { inheritances: unknown }).inheritances, [{ sourceInstanceId: "y", position: 2 }]);
+        const result = { roleId: "role", assetRevision: 14, result: { instanceId: "new-god" }, spent: [] };
+        reply(deliveries[2], result);
+        assert.equal(godEvents.length, 1);
+        assert(controller.upgradeGodEquipment(["m", "n", "p"], []));
+        controller.resetSession();
+        reply(deliveries[3], result);
+        assert.equal(godEvents.length, 1);
+        assert.equal(controller.busy, false);
+    } finally {
+        unsubscribeSpirit();
+        unsubscribeGod();
+        controller.dispose();
+    }
+}
+
 /** 校验一键预览与 Java 的同槽递增顺序，并核对旧客户端仍能省略预览版本。 */
 async function main(): Promise<void> {
     await checkWorkshopPrefab();
+    assert.equal(MainSocketOptionsUtils.formatFailure("SMITH_SPIRIT_STALE_BASE"), "ベースのランクが変わりました。選び直してください。");
+    assert.equal(MainSocketOptionsUtils.formatFailure("GOD_EQUIPMENT_UPGRADE_AFFIX_DUPLICATE"), "同じ種類の追加効果は継承できません。");
+    assert.equal(MainSocketOptionsUtils.formatFailure("SMITH_REQUEST_CONFLICT"), "前回の操作と内容が一致しません。素材を選び直してください。");
+    checkUpgradeRequests();
     const config = await ConfigFixtureUtils.installReal(new ProjectConfigStore());
     const recipes = SmithJewelUtils.recipes(2, config);
     assert.equal(recipes.length, 8);
@@ -109,7 +168,7 @@ async function main(): Promise<void> {
     for (const frame of [request, { ...request, body: { ...body, expectedRevision: 0 } }, response]) {
         assert.deepEqual(GameProtocolCodecUtils.decodeGameFrame(GameProtocolCodecUtils.encodeGameFrame(frame)), frame);
     }
-    console.log("PASS 铁匠铺宝石配方、素材槽、净产物和一键预览版本、Plus 绑定、来源尺寸和四语素材计数");
+    console.log("PASS 铁匠铺宝石配方、升阶与升星共用请求轨、断线重放、迟到回执、Plus 绑定与四语素材计数");
 }
 
 void main().catch(error => {

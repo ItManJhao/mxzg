@@ -25,6 +25,7 @@ export const PREFAB_UUID: Readonly<Record<string, string>> = {
   "bundles/module/arena/prefabs/ArenaView": "b17e4149-7e32-4bac-9784-df9247c84094",
   "bundles/module/bag/prefabs/BagChoiceCellView": "179bc913-ee92-42d3-a758-ee9fb109ca96",
   "bundles/module/bag/prefabs/BagChoiceView": "41908690-f196-45c1-ac9c-1c849e1633c4",
+  "bundles/module/bag/prefabs/BagGodEquipmentInfoView": "7c99d4a8-e227-49b2-92d9-b17d91da26cd",
   "bundles/module/bag/prefabs/BagInfoView": "f151a2c1-a24a-4e5d-9d67-2096089cde82",
   "bundles/module/bag/prefabs/BagTabView": "d5f9b2c3-8e44-4072-ab31-7c6f1e5d9022",
   "bundles/module/bag/prefabs/BagView": "6bfdfd78-65e9-403c-b7c8-7e6cd94ffebb",
