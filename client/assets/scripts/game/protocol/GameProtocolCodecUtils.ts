@@ -149,6 +149,8 @@ const exchanges = new Map<string, readonly [request: string, response: string]>(
     [Protocol.TOWER_STATE, ["empty", "towerState"]],
     [Protocol.TOWER_FORMATION_SAVE, ["towerFormationSave", "towerState"]],
     [Protocol.TOWER_CHALLENGE, ["towerRequest", "towerSettlement"]],
+    [Protocol.TOWER_REPORTS, ["towerReportListRequest", "towerReportListState"]],
+    [Protocol.TOWER_REPORT, ["towerReportReplayRequest", "towerReportReplayState"]],
     [Protocol.TOWER_SWEEP, ["towerRequest", "towerSettlement"]],
     [Protocol.TOWER_MILESTONE_CLAIM, ["towerRequest", "towerSettlement"]],
     [Protocol.DREAMLAND_STATE, ["empty", "dreamlandState"]],

@@ -1,16 +1,17 @@
 /**
- * 幻境之塔楼层详情。用当前塔状态展示守军、战力与首通奖励，再将挑战交给塔主页出阵。
- * 页内展示的楼层编号在打开时固定，体力或资格变化时重新读取服务端状态。
+ * 幻境之塔楼层详情。用当前塔状态展示守军、战力与首通奖励，挑战和扫荡交给塔主页。
+ * 复用弹窗时按最新楼层打开战报，体力或资格变化只影响战斗操作。
  */
 import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
 import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
-import type { TowerFloorData, TowerReward } from "../data/TowerModelData";
+import type { TowerReward } from "../data/TowerModelData";
 import type { TowerFloorDetailArgs } from "../data/TowerViewData";
 import { _decorator, Button, Label, Sprite, UITransform } from "cc";
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { I18nText } from "../../../kernel/framework/ui/I18nText";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
@@ -19,6 +20,7 @@ import { HeroCatalog } from "../../hero/utils/HeroCatalog";
 import { TowerController } from "../TowerController";
 import { TowerModel } from "../TowerModel";
 import { TowerEvent } from "../utils/TowerEvent";
+import { TowerReportView } from "./TowerReportView";
 
 const { ccclass, property } = _decorator;
 
@@ -57,8 +59,12 @@ export class TowerFloorDetailView extends BaseView<TowerFloorDetailArgs> {
     @property(RewardStrip) private rewards!: RewardStrip;
     /** 当前楼层的可挑战状态与钥匙条件。 */
     @property(Label) private statusLabel: Label | null = null;
-    /** 满足条件时交给塔主页继续出阵。 */
+    /** 按该层与最高通关层的关系切换挑战和扫荡。 */
     @property(Button) private challengeButton: Button | null = null;
+    @property(I18nText) private challengeCaption!: I18nText;
+    /** 战报不受本层挑战资格或剩余钥匙限制。 */
+    @property(Button) private reportButton!: Button;
+    private opened = false;
 
     /** 加载楼层内容并订阅塔状态，所有交互在详情关闭时解除。 */
     public onOpen(): void {
@@ -70,10 +76,10 @@ export class TowerFloorDetailView extends BaseView<TowerFloorDetailArgs> {
             || this.rewardQuantities.length !== this.rewardButtons.length) {
             throw new Error("幻境之塔楼层详情绑定不完整");
         }
-        this.onClick(this.closeButton, () => this.close());
-        this.onClick(this.challengeButton, () => this.enterBattle());
-        this.onEvent(TowerEvent.Updated, () => this.drawStatus());
-        this.bindPanelScale(this.panel!);
+        if (!this.opened) {
+            this.opened = true;
+            this.bindActions();
+        }
         this.titleLabel.string = GlobalI18n.instance.t("progressUi.floor", args.floor.floor);
         this.powerLabel.string = GlobalI18n.instance.t("tower.power", LocalizedNumberUtils.formatCompact(args.floor.recommendedPower));
         const enemies = [...args.floor.enemies].sort((first, second) => first.position - second.position);
@@ -83,9 +89,6 @@ export class TowerFloorDetailView extends BaseView<TowerFloorDetailArgs> {
             sprite.node.parent!.active = !!enemy;
             GlobalRes.setSprite(sprite.node, face?.icon ?? null);
             this.enemyLabels[index].string = enemy ? GlobalI18n.instance.t("tower.guardLevel", face?.name ?? GlobalI18n.instance.t("tower.guardFallback"), enemy.level) : "";
-        });
-        args.floor.firstRewards.forEach((reward, index) => {
-            this.onClick(this.rewardButtons[index], () => this.inspectReward(reward));
         });
         this.rewards.configure(args.floor.firstRewards, undefined, (node, reward) => {
             const index = this.rewardButtons.findIndex(button => button.node === node);
@@ -97,11 +100,36 @@ export class TowerFloorDetailView extends BaseView<TowerFloorDetailArgs> {
         this.drawStatus();
     }
 
+    /** 单实例窗口直接切层时沿用监听，真正关闭后由基类退订。 */
+    public onClose(): void {
+        this.opened = false;
+    }
+
+    /** 按钮点击时读取最新楼层，避免切层后仍查看先前的战报或物品。 */
+    private bindActions(): void {
+        this.onClick(this.closeButton!, () => this.close());
+        this.onClick(this.challengeButton!, () => this.enterBattle());
+        this.onClick(this.reportButton, () => {
+            void GlobalUI.instance.openChild(this, TowerReportView, { floor: this.args!.floor.floor })
+                .catch(() => { /* 加载失败由页面管理器反馈。 */ });
+        });
+        this.rewardButtons.forEach((button, index) => this.onClick(button, () => {
+            const reward = this.args!.floor.firstRewards[index];
+            if (reward) {
+                this.inspectReward(reward);
+            }
+        }));
+        this.onEvent(TowerEvent.Updated, () => this.drawStatus());
+        this.bindPanelScale(this.panel!);
+    }
+
     /** 体力补充、层数或请求状态变化后重新判定挑战。 */
     private drawStatus(): void {
         const state = TowerModel.instance.state;
         const floor = this.args!.floor.floor;
-        this.challengeButton!.interactable = this.args!.canChallenge();
+        const sweep = state?.highestCleared === floor;
+        this.challengeCaption.setKey(sweep ? "tower.sweep" : "progressUi.challenge");
+        this.challengeButton!.interactable = sweep ? !TowerController.instance.busy : this.args!.canChallenge();
         if (!state || TowerController.instance.busy) {
             this.statusLabel!.string = GlobalI18n.instance.t("tower.syncing");
         } else if (floor <= state.highestCleared) {
@@ -113,10 +141,13 @@ export class TowerFloorDetailView extends BaseView<TowerFloorDetailArgs> {
         }
     }
 
-    /** 确认仍可挑战后关闭详情，再打开主页面下的布阵。 */
+    /** 当前可挑战层进入布阵，最高已通关层仍走原有扫荡确认。 */
     private enterBattle(): void {
-        const args = this.args;
-        if (args?.canChallenge()) {
+        const args = this.args!;
+        if (TowerModel.instance.state?.highestCleared === args.floor.floor) {
+            this.close();
+            args.sweep();
+        } else if (args.canChallenge()) {
             this.close();
             args.challenge();
         }

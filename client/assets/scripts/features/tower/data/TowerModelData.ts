@@ -7,18 +7,38 @@ export interface TowerReward {
     readonly quantity: number;
 }
 
+/** 守军与通关阵容缩略图共用的站位和英雄信息。 */
+interface TowerHeroData {
+    readonly position: number;
+    readonly templateId: number;
+    readonly level: number;
+    readonly star: number;
+}
+
 /** 每层的守军和两种奖励均由服务端按旧配置提供。 */
 export interface TowerFloorData {
     readonly floor: number;
     readonly recommendedPower: number;
-    readonly enemies: readonly {
-        position: number;
-        templateId: number;
-        level: number;
-        star: number;
-    }[];
+    readonly enemies: readonly TowerHeroData[];
     readonly firstRewards: readonly TowerReward[];
     readonly sweepRewards: readonly TowerReward[];
+}
+
+/** 只读战报摘要，头像、战力和出战阵容均来自该场记录。 */
+export interface TowerReportSummary {
+    readonly slot: "LOWEST_POWER" | "SELF_RECENT";
+    readonly reportId: string;
+    readonly roleName: string;
+    readonly avatarId: number;
+    readonly avatarFrameId: number;
+    readonly combatPower: number;
+    readonly heroes: readonly TowerHeroData[];
+}
+
+/** 仅保留当前弹窗所选楼层的战报，顺序由服务端决定。 */
+export interface TowerReportListState {
+    readonly floor: number;
+    readonly entries: readonly TowerReportSummary[];
 }
 
 /** 每个通关档位独立标记是否领取，奖励仍以真实结算为准。 */

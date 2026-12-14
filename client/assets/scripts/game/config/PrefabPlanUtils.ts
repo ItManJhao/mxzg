@@ -233,6 +233,8 @@ const paths = new Set<string>([
     "bundles/module/tower/prefabs/TowerFloorDetailView",
     "bundles/module/tower/prefabs/TowerMilestoneCell",
     "bundles/module/tower/prefabs/TowerMilestoneView",
+    "bundles/module/tower/prefabs/TowerReportCell",
+    "bundles/module/tower/prefabs/TowerReportView",
     "bundles/module/tower/prefabs/TowerView",
     "bundles/module/trial/prefabs/TrialDifficultyView",
     "bundles/module/trial/prefabs/TrialShopCell",

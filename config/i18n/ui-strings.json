@@ -3891,6 +3891,14 @@
     "en": "Black Market",
     "ja": "闇市"
   },
+  "blackmarket.unlimited": {
+    "zh-Hans": "不限购",
+    "ja": "購入制限なし"
+  },
+  "blackmarket.dailyPacksClosed": {
+    "zh-Hans": "每日礼包开放后可兑换",
+    "ja": "デイリーパック開放後に交換できます"
+  },
   "blackmarket.limit": {
     "zh-Hans": "限购 [1]/[2]",
     "zh-Hant": "限購 [1]/[2]",
@@ -6222,6 +6230,34 @@
   "tower.ranking": {
     "zh-Hans": "排行",
     "ja": "ランキング"
+  },
+  "tower.reportButton": {
+    "zh-Hans": "战报",
+    "ja": "戦闘記録"
+  },
+  "tower.reportTitle": {
+    "zh-Hans": "通关战报",
+    "ja": "クリア記録"
+  },
+  "tower.reportEmpty": {
+    "zh-Hans": "暂无通关战报",
+    "ja": "クリア記録がありません"
+  },
+  "tower.reportReplay": {
+    "zh-Hans": "回放",
+    "ja": "再生"
+  },
+  "tower.reportLowest": {
+    "zh-Hans": "最低战力",
+    "ja": "最低戦力"
+  },
+  "tower.reportSelf": {
+    "zh-Hans": "本人最近",
+    "ja": "自分の直近"
+  },
+  "tower.reportPower": {
+    "zh-Hans": "战力 [1]",
+    "ja": "戦力 [1]"
   },
   "tower.title": {
     "zh-Hans": "幻境之塔",
@@ -10244,8 +10280,24 @@
     "ja": "プレイヤーLv.16で幻境の塔が開放されます"
   },
   "socket.failure.TOWER_FLOOR": {
-    "zh-Hans": "请挑战当前未通关楼层",
-    "ja": "現在未クリアの階層に挑戦してください"
+    "zh-Hans": "该楼层不可用，请重新选择",
+    "ja": "この階層は選択できません。別の階層を選んでください"
+  },
+  "socket.failure.TOWER_REPORT_SLOT": {
+    "zh-Hans": "请选择有效的战报",
+    "ja": "有効な記録を選択してください"
+  },
+  "socket.failure.TOWER_REPORT_NOT_FOUND": {
+    "zh-Hans": "未找到该通关战报",
+    "ja": "クリア記録が見つかりません"
+  },
+  "socket.failure.TOWER_REPORT_EXPIRED": {
+    "zh-Hans": "战报已更新，已为你刷新",
+    "ja": "新しい記録が登録されたため、一覧を更新しました"
+  },
+  "socket.failure.TOWER_REPORT_TOO_LARGE": {
+    "zh-Hans": "战报过大，无法回放",
+    "ja": "記録のサイズが大きすぎるため再生できません"
   },
   "socket.failure.TOWER_ENERGY": {
     "zh-Hans": "幻境之塔精力不足",

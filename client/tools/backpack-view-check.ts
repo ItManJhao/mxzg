@@ -210,24 +210,30 @@ function componentOn(data: PrefabObj[], typeName: string): { index: number; comp
   throw new Error("预制上没有组件 " + typeName);
 }
 
-function assertNodeRef(data: PrefabObj[], comp: PrefabObj, field: string, nodeId: number, nodeName: string): void {
+function assertNodeRef(data: PrefabObj[], comp: PrefabObj, field: string, nodeName: string): void {
   const id = idOf(comp[field]);
   const node = data[id!];
   assert(node && node.__type__ === "cc.Node" && node._name === nodeName, field + " 指向的不是 " + nodeName);
 }
 
-function assertCompRef(data: PrefabObj[], comp: PrefabObj, field: string, compId: number, typeName: string): void {
+function assertCompRef(data: PrefabObj[], comp: PrefabObj, field: string, typeName: string): void {
   const id = idOf(comp[field]);
   const target = data[id!];
   assert(target && target.__type__ === typeName, field + " 指向的不是 " + typeName);
 }
 
+function nodeComponent(data: PrefabObj[], node: PrefabObj, type: string): PrefabObj {
+  const target = node._components!.map(ref => data[ref.__id__!]).find(component => component.__type__ === type);
+  if (!target) throw new Error(node._name + " 没有组件 " + type);
+  return target;
+}
+
 function assertRootOwns(data: PrefabObj[], compIndex: number): void {
-  const root = data[1];
+  const root = data[idOf(data[0].data)!];
   const ids = (root._components || []).map((row) => row.__id__);
   assert(ids.indexOf(compIndex) >= 0, "根节点组件列表没有 " + compIndex);
   const comp = data[compIndex];
-  assert(comp && idOf(comp.node) === 1, "组件 node 应是根节点");
+  assert(comp && idOf(comp.node) === idOf(data[0].data), "组件 node 应是根节点");
 }
 
 /** 核对完整背包和共用格/详情的原UUID及字段目标，节点英文命名与真实Prefab保持一致。 */
@@ -242,11 +248,11 @@ function checkPrefabBindings(): void {
   const content=layer[idOf(scroll._content)!],port=layer[idOf(content._parent)!];
   assert(content._name==="content"&&port._name==="view"&&idOf(port._parent)===idOf(scroll.node),"source Prefab owns BagScroll/view/content hierarchy");
   assert(layer.some(row=>row.__type__==="cc.Mask"&&idOf(row.node)===idOf(content._parent)),"viewport owns Mask");
-  assertNodeRef(layer, view.comp, "tabContent", 41, "content");
-  assertNodeRef(layer, view.comp, "bubble", 83, "spr_bubble_bg");
-  assertCompRef(layer, view.comp, "talk", 99, "cc.Label");
+  assertNodeRef(layer, view.comp, "tabContent", "content");
+  assertNodeRef(layer, view.comp, "bubble", "spr_bubble_bg");
+  assertCompRef(layer, view.comp, "talk", "cc.Label");
   const merchantSpeech = layer[idOf(layer[idOf(view.comp.talk)!].node)!];
-  const transform = (node: PrefabObj) => node._components.map(ref => layer[ref.__id__]).find(c => c.__type__ === "cc.UITransform")!;
+  const transform = (node: PrefabObj) => nodeComponent(layer, node, "cc.UITransform");
   const speechFrame = transform(merchantSpeech);
   const bubble = layer[idOf(view.comp.bubble)!];
   const bubbleFrame = transform(bubble);
@@ -266,11 +272,14 @@ function checkPrefabBindings(): void {
     && emptyLabel._lpos.x === scrollNode._lpos.x
     && emptyLabel._lpos.y === scrollNode._lpos.y - transform(scrollNode)._contentSize.height / 2,
     "预制空态文案在列表视口中心，不跟随可滚动内容");
-  assertNodeRef(layer, view.comp, "portrait", 91, "node_portrait");
+  assertNodeRef(layer, view.comp, "portrait", "node_portrait");
   assert(view.comp.btnClose === null, "BagView 没有关闭按钮，btnClose 应是 null");
-  assertCompRef(layer, view.comp, "obtainGodButton", 71, "cc.Button");
-  assert(layer[54].horizontal && !layer[54].vertical && !layer[54].elastic, "五签使用不反弹的单向横滚");
-  assert(layer[47]._contentSize.width === 544, "五签占用 500 加四段 8 和两侧 6 的完整视口");
+  assertCompRef(layer, view.comp, "obtainGodButton", "cc.Button");
+  const tabScroll = nodeComponent(layer, layer.find(row => row._name === "btn_scroll_view")!, "cc.ScrollView");
+  const tabContent = layer[idOf(tabScroll._content)!];
+  assert(tabContent === layer[idOf(view.comp.tabContent)!], "五签滚动区域与脚本引用同一内容节点");
+  assert(tabScroll.horizontal && !tabScroll.vertical && !tabScroll.elastic, "五签使用不反弹的单向横滚");
+  assert(transform(tabContent)._contentSize.width === 544, "五签占用 500 加四段 8 和两侧 6 的完整视口");
   assert(uuidOf(layer.find(row => "overrideCellSize" in row)!.cellPrefab) === CELL_UUID, "SuperContent.cellPrefab uuid");
   assert(uuidOf(view.comp.tabPrefab) === TAB_UUID, "tabPrefab uuid");
   assert(!view.comp.infoPrefab && !view.comp.dimPrefab, "背包不再绑定并组装详情与遮罩");
@@ -279,10 +288,10 @@ function checkPrefabBindings(): void {
   const cellData = prefabAt("client/assets/bundles/module/common/prefabs/BagItemView.prefab");
   const cell = componentOn(cellData, CELL_TYPE);
   assertRootOwns(cellData, cell.index);
-  assertNodeRef(cellData, cell.comp, "frame", 5, "spr_frame");
-  assertNodeRef(cellData, cell.comp, "icon", 17, "spr_icon");
-  assertCompRef(cellData, cell.comp, "count", 27, "cc.Label");
-  assertNodeRef(cellData, cell.comp, "selectMark", 11, "spr_select");
+  assertNodeRef(cellData, cell.comp, "frame", "spr_frame");
+  assertNodeRef(cellData, cell.comp, "icon", "spr_icon");
+  assertCompRef(cellData, cell.comp, "count", "cc.Label");
+  assertNodeRef(cellData, cell.comp, "selectMark", "spr_select");
   const shardDot = cellData[idOf(cell.comp.shardReminderAnchor)!];
   const shardDotUi = cellData[shardDot?._components[0].__id__];
   assert(shardDot?._name === "PendingPieceComposeAnchor" && shardDot._active && shardDot._components.length === 1
@@ -291,10 +300,12 @@ function checkPrefabBindings(): void {
   const slotPlate = "5e56f13c-937b-4e86-a0d7-b8abb2aa05fb@f9941";
   const selectMeta = JSON.parse(read("client/assets/bundles/module/common/item-atlas/backpack_spr-select.png.meta"));
   const selectFrame = selectMeta.subMetas.f9941.uuid;
-  assert(spriteFrameOf(cellData, 5) === slotPlate, "spr_frame 底图应是 common/other_rare-0");
-  assert(spriteFrameOf(cellData, 11) === selectFrame, "spr_select 仍是选中框");
-  assert(spriteFrameOf(cellData, 5) !== spriteFrameOf(cellData, 11), "底图不能和选中框同一张");
-  assert(cellData[17]._active === false, "空槽预制不能默认亮着问号图标");
+  const slot = spriteFrameOf(cellData, idOf(cell.comp.frame)!);
+  const selection = spriteFrameOf(cellData, idOf(cell.comp.selectMark)!);
+  assert(slot === slotPlate, "spr_frame 底图应是 common/other_rare-0");
+  assert(selection === selectFrame, "spr_select 仍是选中框");
+  assert(slot !== selection, "底图不能和选中框同一张");
+  assert(cellData[idOf(cell.comp.icon)!]._active === false, "空槽预制不能默认亮着问号图标");
   const portrait = layer[idOf(view.comp.portrait)!];
   assert(portrait._lscale.x > 0 && portrait._lscale.x === portrait._lscale.y, "店员立绘保持正向等比缩放，具体尺寸由 Prefab 编辑");
   assert(Number.isFinite(portrait._lpos.x) && Number.isFinite(portrait._lpos.y), "店员位置由 Prefab 保存");
@@ -315,9 +326,12 @@ function checkPrefabBindings(): void {
   const tabData = prefabAt("client/assets/bundles/module/bag/prefabs/BagTabView.prefab");
   const tab = componentOn(tabData, TAB_TYPE);
   assertRootOwns(tabData, tab.index);
-  assertCompRef(tabData, tab.comp, "title", 13, "cc.Label");
-  assertCompRef(tabData, tab.comp, "button", 7, "cc.Button");
-  assert(tabData[2]._contentSize.width === 100 && tabData[10]._contentSize.width <= 86,
+  assertCompRef(tabData, tab.comp, "title", "cc.Label");
+  assertCompRef(tabData, tab.comp, "button", "cc.Button");
+  const tabRoot = tabData[idOf(tab.comp.node)!];
+  const tabTitle = tabData[idOf(tabData[idOf(tab.comp.title)!].node)!];
+  assert(nodeComponent(tabData, tabRoot, "cc.UITransform")._contentSize.width === 100
+    && nodeComponent(tabData, tabTitle, "cc.UITransform")._contentSize.width <= 86,
     "页签宽度为 100 并给双语标题保留横向留白");
   const tabDot = tabData[idOf(tab.comp.pieceDotAnchor)!];
   const tabDotUi = tabData[tabDot?._components[0].__id__];
@@ -328,20 +342,20 @@ function checkPrefabBindings(): void {
   const infoData = prefabAt("client/assets/bundles/module/bag/prefabs/BagInfoView.prefab");
   const info = componentOn(infoData, INFO_TYPE);
   assertRootOwns(infoData, info.index);
-  assertNodeRef(infoData, info.comp, "bg", 4, "DetailBackground");
-  assertCompRef(infoData, info.comp, "propName", 22, "cc.Label");
-  assertCompRef(infoData, info.comp, "propType", 28, "cc.Label");
-  assertCompRef(infoData, info.comp, "desc", 40, "cc.RichText");
-  assertNodeRef(infoData, info.comp, "icon", 13, "ItemIcon");
-  assertNodeRef(infoData, info.comp, "rare", 115, "QualityFrame");
-  assertCompRef(infoData, info.comp, "btnClose", 109, "cc.Button");
-  assertCompRef(infoData, info.comp, "btnEnter", 77, "cc.Button");
-  assertCompRef(infoData, info.comp, "enterLabel", 82, "cc.Label");
-  assertCompRef(infoData, info.comp, "btnSrc", 55, "cc.Button");
-  assertNodeRef(infoData, info.comp, "btnDetail", 58, "DetailButton");
-  assertNodeRef(infoData, info.comp, "btnDecompose", 86, "DecomposeButton");
-  assertNodeRef(infoData, info.comp, "hitMenu", 47, "ActionGrid");
-  assertNodeRef(infoData, info.comp, "hitMenuClose", 101, "CloseControls");
+  assertNodeRef(infoData, info.comp, "bg", "DetailBackground");
+  assertCompRef(infoData, info.comp, "propName", "cc.Label");
+  assertCompRef(infoData, info.comp, "propType", "cc.Label");
+  assertCompRef(infoData, info.comp, "desc", "cc.RichText");
+  assertNodeRef(infoData, info.comp, "icon", "ItemIcon");
+  assertNodeRef(infoData, info.comp, "rare", "QualityFrame");
+  assertCompRef(infoData, info.comp, "btnClose", "cc.Button");
+  assertCompRef(infoData, info.comp, "btnEnter", "cc.Button");
+  assertCompRef(infoData, info.comp, "enterLabel", "cc.Label");
+  assertCompRef(infoData, info.comp, "btnSrc", "cc.Button");
+  assertNodeRef(infoData, info.comp, "btnDetail", "DetailButton");
+  assertNodeRef(infoData, info.comp, "btnDecompose", "DecomposeButton");
+  assertNodeRef(infoData, info.comp, "hitMenu", "ActionGrid");
+  assertNodeRef(infoData, info.comp, "hitMenuClose", "CloseControls");
   const countdownIndex=idOf(info.comp.countdown);
   assert(countdownIndex!==null && infoData[countdownIndex].__type__==="cc.Label", "倒计时必须绑定静态 Prefab 标签");
 }

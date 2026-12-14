@@ -1829,6 +1829,21 @@ function checkProgressionBattleWire(): void {
         expectedVersion: 0, formationId: 1, slots: [{ position: 2, heroId: requestId }],
     } });
     roundTrip({ ...request, name: Protocol.TOWER_CHALLENGE, body: { requestId, floor: 1 } });
+    const report = { floor: 70, slot: "SELF_RECENT", reportId: requestId };
+    const reply = { ...request, kind: "response", ok: true };
+    roundTrip({ ...request, name: Protocol.TOWER_REPORTS, body: { floor: 70 } });
+    roundTrip({ ...reply, name: Protocol.TOWER_REPORTS, body: { floor: 70, entries: [] } });
+    roundTrip({ ...reply, name: Protocol.TOWER_REPORTS, body: { floor: 70, entries: [{
+        slot: "LOWEST_POWER", reportId: requestId, roleName: "旅人", avatarId: 1, avatarFrameId: 0,
+        level: 65, combatPower: 4_294_967_298, clearedAtSeconds: 1_797_000_000, formationId: 1,
+        heroes: [{ position: 2, templateId: 1001, level: 80, star: 5 }],
+    }] } });
+    roundTrip({ ...request, name: Protocol.TOWER_REPORT, body: { floor: 70, slot: "LOWEST_POWER" } });
+    roundTrip({ ...request, name: Protocol.TOWER_REPORT, body: report });
+    roundTrip({ ...reply, name: Protocol.TOWER_REPORT, body: { ...report, replay: {
+        schemaVersion: 1, scenario: "tower:70", outcome: "ATTACKER_WIN", rounds: 1,
+        units: [], phases: [], goddesses: [],
+    } } });
     roundTrip({ ...request, name: Protocol.TOWER_SWEEP, body: { requestId, floor: 1, maxDiamonds: 0 } });
     roundTrip({ ...request, name: Protocol.TOWER_MILESTONE_CLAIM, body: { requestId, milestoneId: 1 } });
     roundTrip({ ...request, name: Protocol.ARENA_STATE, body: {} });

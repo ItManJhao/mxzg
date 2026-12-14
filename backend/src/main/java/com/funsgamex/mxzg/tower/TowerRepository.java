@@ -1,13 +1,18 @@
 /**
- * 持久化单角色的幻境进度、阵容和原结算。TowerService 在角色锁中写入，
- * VIP 只读取最高已通关楼层，领层数奖励时不会改写该进度。
+ * 持久化幻境进度、阵容和原结算。TowerService 在角色锁中写入，
+ * 同一胜利事务覆盖本人战报，并按区服楼层竞争最低战力。
  */
 package com.funsgamex.mxzg.tower;
 
 import com.funsgamex.mxzg.lineup.Lineup;
+import com.funsgamex.mxzg.network.GameProtocolCodec;
 import com.funsgamex.mxzg.protocol.GameProtocol.BattleReplay;
+import com.funsgamex.mxzg.protocol.GameProtocol.TowerReportHero;
+import com.funsgamex.mxzg.protocol.GameProtocol.TowerReportSummary;
 import com.funsgamex.mxzg.reward.RewardGrantResult;
 import com.funsgamex.mxzg.reward.RewardReceiptPayloads;
+import com.funsgamex.mxzg.role.RoleProfile;
+import com.funsgamex.mxzg.tower.TowerReport.Slot;
 import com.google.protobuf.InvalidProtocolBufferException;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -16,7 +21,10 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
+import tools.jackson.databind.ObjectMapper;
 
 @Repository
 public class TowerRepository {
@@ -36,11 +44,16 @@ public class TowerRepository {
     private final JdbcTemplate jdbc;
     /** 通用事务结果的冻结及完整性检查。 */
     private final RewardReceiptPayloads payloads;
+    private final NamedParameterJdbcTemplate named;
+    private final ObjectMapper mapper;
 
     /** 注入数据库和回执工具，不加载玩家副本。 */
-    public TowerRepository(JdbcTemplate jdbc, RewardReceiptPayloads payloads) {
+    public TowerRepository(JdbcTemplate jdbc, RewardReceiptPayloads payloads, NamedParameterJdbcTemplate named,
+                           ObjectMapper mapper) {
         this.jdbc = jdbc;
         this.payloads = payloads;
+        this.named = named;
+        this.mapper = mapper;
     }
 
     /** 返回 VIP 等下游读取的权威最高通关，初次进入前为 0。 */
@@ -135,6 +148,83 @@ public class TowerRepository {
                     report_bytes,receipt_json,receipt_hash) VALUES (?,?,?,?,?,?,?,?)
                 """, result.roleId(), result.requestId(), result.action().name(), targetId, maxDiamonds,
                 report, frozen.json(), frozen.hash());
+    }
+
+    /**
+     * 已持有角色锁，先覆盖本人槽，最后只竞争本服本层主键。重复键走空更新直接取排他锁，
+     * 避免多个 INSERT IGNORE 都取得共享锁后再争抢升级。条件更新不依赖驱动返回的影响行数。
+     */
+    void saveReport(RoleProfile role, TowerReport report) {
+        var fields = new MapSqlParameterSource("server", role.serverId()).addValue("role", role.id())
+                .addValue("floor", report.floor()).addValue("id", report.id()).addValue("name", role.nickname())
+                .addValue("avatar", role.basics().headId()).addValue("frame", role.basics().borderId())
+                .addValue("level", role.level()).addValue("power", report.combatPower())
+                .addValue("cleared", report.clearedAtSeconds()).addValue("formation", report.formationId())
+                .addValue("heroes", mapper.writeValueAsString(report.heroes()))
+                .addValue("replay", report.replay().toByteArray());
+        named.update("""
+                INSERT INTO game_tower_self_report(role_id,floor,report_id,role_name,avatar_id,avatar_frame_id,
+                    role_level,combat_power,cleared_at_seconds,formation_id,heroes_json,replay_blob)
+                VALUES (:role,:floor,:id,:name,:avatar,:frame,:level,:power,:cleared,:formation,:heroes,:replay)
+                ON DUPLICATE KEY UPDATE floor=:floor,report_id=:id,role_name=:name,avatar_id=:avatar,
+                    avatar_frame_id=:frame,role_level=:level,combat_power=:power,cleared_at_seconds=:cleared,
+                    formation_id=:formation,heroes_json=:heroes,replay_blob=:replay
+                """, fields);
+        named.update("""
+                INSERT IGNORE INTO game_tower_lowest_report(server_id,role_id,floor,report_id,role_name,avatar_id,
+                    avatar_frame_id,role_level,combat_power,cleared_at_seconds,formation_id,heroes_json,replay_blob)
+                VALUES (:server,:role,:floor,:id,:name,:avatar,:frame,:level,:power,:cleared,:formation,:heroes,:replay)
+                ON DUPLICATE KEY UPDATE floor=floor
+                """, fields);
+        named.update("""
+                UPDATE game_tower_lowest_report
+                   SET role_id=:role,report_id=:id,role_name=:name,avatar_id=:avatar,avatar_frame_id=:frame,
+                       role_level=:level,combat_power=:power,cleared_at_seconds=:cleared,formation_id=:formation,
+                       heroes_json=:heroes,replay_blob=:replay
+                 WHERE server_id=:server AND floor=:floor AND combat_power>:power
+                """, fields);
+    }
+
+    /** 在一条查询中取两个可见槽位的摘要，不读取回放或重新计算当前角色属性。 */
+    List<TowerReportSummary> summaries(RoleProfile role, int floor) {
+        return jdbc.query("""
+                SELECT 'LOWEST_POWER' AS slot,report_id,role_name,avatar_id,avatar_frame_id,role_level,
+                       combat_power,cleared_at_seconds,formation_id,heroes_json
+                  FROM game_tower_lowest_report WHERE server_id=? AND floor=?
+                UNION ALL
+                SELECT 'SELF_RECENT' AS slot,report_id,role_name,avatar_id,avatar_frame_id,role_level,
+                       combat_power,cleared_at_seconds,formation_id,heroes_json
+                  FROM game_tower_self_report WHERE role_id=? AND floor=?
+                ORDER BY slot
+                """, (row, index) -> {
+                    var summary = TowerReportSummary.newBuilder().setSlot(row.getString("slot"))
+                            .setReportId(row.getString("report_id")).setRoleName(row.getString("role_name"))
+                            .setAvatarId(row.getInt("avatar_id")).setAvatarFrameId(row.getInt("avatar_frame_id"))
+                            .setLevel(row.getInt("role_level")).setCombatPower(row.getLong("combat_power"))
+                            .setClearedAtSeconds(row.getLong("cleared_at_seconds"))
+                            .setFormationId(row.getInt("formation_id"));
+                    for (var hero : mapper.readValue(row.getString("heroes_json"), TowerReport.Hero[].class)) {
+                        summary.addHeroes(TowerReportHero.newBuilder().setPosition(hero.position())
+                                .setTemplateId(hero.templateId()).setLevel(hero.level()).setStar(hero.star()));
+                    }
+                    return summary.build();
+                }, role.serverId(), floor, role.id(), floor);
+    }
+
+    /** 超限行只返回编号，调用者可先判断列表是否已过期。 */
+    record ReportReplay(String id, BattleReplay replay) {}
+
+    /** 只按鉴权身份和楼层查当前槽位。编号仅供比对，不能用于检索历史或其他角色的回放。 */
+    ReportReplay report(RoleProfile role, int floor, Slot slot) {
+        String scope = switch (slot) {
+            case LOWEST_POWER -> "game_tower_lowest_report WHERE server_id=? AND floor=?";
+            case SELF_RECENT -> "game_tower_self_report WHERE role_id=? AND floor=?";
+        };
+        return jdbc.query("""
+                SELECT report_id,CASE WHEN OCTET_LENGTH(replay_blob)<=? THEN replay_blob END
+                  FROM """ + " " + scope,
+                row -> row.next() ? new ReportReplay(row.getString(1), replay(row.getBytes(2))) : null,
+                GameProtocolCodec.FRAME_LIMIT, slot == Slot.LOWEST_POWER ? role.serverId() : role.id(), floor);
     }
 
     /** 按原协议恢复挑战战报，扫荡和里程碑没有战报。 */

@@ -270,6 +270,31 @@ class GameSocketTest {
         }
     }
 
+    /** 两个战报入口在真实连接上独立鉴权，空列表与回放不存在必须可区分。 */
+    @Test
+    void towerReportQueriesRequireAuthenticationAndAnUnlockedRole() throws Exception {
+        var list = Map.of("floor", 70);
+        var replay = Map.of("floor", 70, "slot", "SELF_RECENT");
+        try (Peer guest = new Peer()) {
+            assertEquals("UNAUTHENTICATED", guest.request("tower.reports", list).at("/error/code").asString());
+        }
+        try (Peer guest = new Peer()) {
+            assertEquals("UNAUTHENTICATED", guest.request("tower.report", replay).at("/error/code").asString());
+        }
+        var role = player();
+        try (Peer peer = new Peer()) {
+            assertTrue(peer.authenticate(role.session().accessToken()).path("ok").asBoolean());
+            assertEquals("TOWER_LEVEL", peer.request("tower.reports", list).at("/error/code").asString());
+            assertEquals("TOWER_LEVEL", peer.request("tower.report", replay).at("/error/code").asString());
+            jdbc.update("UPDATE game_role SET role_level=16 WHERE id=?", role.role().id());
+            var reply = peer.request("tower.reports", list);
+            assertEquals(70, reply.at("/body/floor").asInt());
+            assertTrue(reply.at("/body/entries").isArray());
+            assertEquals(0, reply.at("/body/entries").size());
+            assertEquals("TOWER_REPORT_NOT_FOUND", peer.request("tower.report", replay).at("/error/code").asString());
+        }
+    }
+
     /** 从真实二进制连接购买黑市道具，核对库存、扣费和黑市任务独立计数。 */
     @Test
     void blackMarketPurchaseUsesAuthoritativeQuoteAndQuestCount() throws Exception {

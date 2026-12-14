@@ -33,6 +33,16 @@ export class SettledBattlePlayback {
 
     /** 使用真实战报打开播放或直接结算，两个入口共用统计窗口。 */
     public play(battle: SettledBattleData, skip = battle.skipPlayback === true): void {
+        this.start(battle.bytes, battle, skip);
+    }
+
+    /** 历史战报仅播放，结束或失败直接返回所属页面，不展示结算或奖励。 */
+    public playReplay(bytes: Uint8Array): void {
+        this.start(bytes);
+    }
+
+    /** 复用同一战场与取消逻辑，只有本次结算持有打开结果窗的数据。 */
+    private start(bytes: Uint8Array, battle?: SettledBattleData, skip = false): void {
         const generation = ++this.generation;
         this.active = true;
         let settling = false;
@@ -48,8 +58,12 @@ export class SettledBattlePlayback {
                     this.onShown();
                 }
             };
+            if (!battle) {
+                finish();
+                return;
+            }
             try {
-                const { units, names } = BattleReplayUtils.parse(battle.bytes);
+                const { units, names } = BattleReplayUtils.parse(bytes);
                 await GlobalUI.instance.openChild(this.page, ChapterEndView, {
                     won: battle.won, rewards: battle.rewards, notice: battle.notice, units, names,
                     settledBattle: true, onClosed: finish,
@@ -65,10 +79,13 @@ export class SettledBattlePlayback {
         const failed = (error: unknown) => {
             if (!stale()) {
                 GlobalLog.shared.classified("MODULE", "warn", "SettledBattlePlayback", `${this.title}战报播放失败：${String(error)}`);
+                if (!battle) {
+                    GlobalUI.instance.toast(GlobalI18n.instance.t("battle.replayFailed"));
+                }
                 void settle();
             }
         };
-        void BattleReplayPreview.open(this.host, battle.bytes, false, undefined, undefined, this.title,
+        void BattleReplayPreview.open(this.host, bytes, false, undefined, undefined, this.title,
             true, settle, false, stale, undefined, undefined, GlobalI18n.instance.t("battle.replayLineup", this.title), failed).then(stop => {
             if (stale()) {
                 stop();

@@ -409,12 +409,14 @@
       "phases": [
         "当前已实现"
       ],
-      "reason": "主城幻境之塔、守军层卡、正式战场和独立层数奖励",
+      "reason": "主城幻境之塔、守军层卡、正式战场、通关战报和独立层数奖励",
       "names": [
         "TowerFloorCell",
         "TowerFloorDetailView",
         "TowerMilestoneCell",
         "TowerMilestoneView",
+        "TowerReportCell",
+        "TowerReportView",
         "TowerView"
       ]
     },

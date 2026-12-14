@@ -271,6 +271,8 @@ export class Protocol {
     public static readonly SPIRIT_DUNGEON_CHALLENGE = "dungeon.spirit.challenge";
     /** 查询幻境之塔的布阵、已通关层数、体力和扫荡报价。 */
     public static readonly TOWER_STATE = "tower.state";
+    public static readonly TOWER_REPORTS = "tower.reports";
+    public static readonly TOWER_REPORT = "tower.report";
     /** 保存幻境之塔的专用出阵。 */
     public static readonly TOWER_FORMATION_SAVE = "tower.formation.save";
     /** 挑战幻境之塔的下一层并返回原战报及实际结算。 */
@@ -480,6 +482,7 @@ export type ReadProtocol = typeof Protocol.SESSION_HEARTBEAT | typeof Protocol.G
     | typeof Protocol.TAVERN_DISPATCH_LIST
     | DailyDungeonRoutes["list"]
     | typeof Protocol.TOWER_STATE | typeof Protocol.DREAMLAND_STATE | typeof Protocol.ARENA_STATE | typeof Protocol.ARENA_REPLAY
+    | typeof Protocol.TOWER_REPORTS | typeof Protocol.TOWER_REPORT
     | typeof Protocol.DREAMLAND_ASSISTANCE | typeof Protocol.DREAMLAND_RANKING | typeof Protocol.DREAMLAND_FORMATION_POWER
     | typeof Protocol.TRIAL_STATE | typeof Protocol.TRIAL_ASSISTANCE | typeof Protocol.TRIAL_SHOP
     | typeof Protocol.RAINBOW_STATE | typeof Protocol.RAINBOW_HISTORY | typeof Protocol.RAINBOW_REPLAY
@@ -1732,6 +1735,8 @@ export const ProtocolDefinitions: readonly ProtocolDefinition[] = Object.freeze(
     { name: Protocol.SPIRIT_DUNGEON_LIST, module: "副本", description: "读取精灵副本关卡、产物及每日次数" },
     { name: Protocol.SPIRIT_DUNGEON_CHALLENGE, module: "副本", description: "精灵副本挑战或扫荡与结算回执" },
     { name: Protocol.TOWER_STATE, module: "幻境之塔", description: "读取专用阵容、通关、体力及扫荡状态" },
+    { name: Protocol.TOWER_REPORTS, module: "幻境之塔", description: "查询指定层的最低战力和本人最近通关摘要" },
+    { name: Protocol.TOWER_REPORT, module: "幻境之塔", description: "读取指定层和槽位的通关回放" },
     { name: Protocol.TOWER_FORMATION_SAVE, module: "幻境之塔", description: "保存专用阵容" },
     { name: Protocol.TOWER_CHALLENGE, module: "幻境之塔", description: "挑战下一层及结算" },
     { name: Protocol.TOWER_SWEEP, module: "幻境之塔", description: "扫荡已通关最高层" },

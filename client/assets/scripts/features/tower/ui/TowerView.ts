@@ -194,15 +194,9 @@ export class TowerView extends BaseView {
             !TowerController.instance.busy, state.nextSweepCostDiamonds);
     }
 
-    /** 当前最高已通关层打开扫荡确认，其余楼层打开守军详情。 */
+    /** 任意层均可查看详情与战报，最高已通关层在详情继续扫荡。 */
     private selectFloor(floor: TowerFloorData): void {
-        const state = TowerModel.instance.state;
-        if (!state || TowerController.instance.busy) {
-            return;
-        }
-        if (this.floorStatus(state, floor.floor) === "sweep") {
-            this.confirmSweep(state);
-        } else {
+        if (TowerModel.instance.state && !TowerController.instance.busy) {
             this.inspectFloor(floor);
         }
     }
@@ -306,6 +300,12 @@ export class TowerView extends BaseView {
                     && this.floorStatus(state, floor.floor) === "current";
             },
             challenge: () => this.openFormation(floor.floor),
+            sweep: () => {
+                const state = TowerModel.instance.state;
+                if (state?.highestCleared === floor.floor && !TowerController.instance.busy) {
+                    this.confirmSweep(state);
+                }
+            },
         }).catch(() => { /* 由页面管理器反馈加载异常。 */ });
     }
 

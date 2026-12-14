@@ -306,7 +306,7 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "结构检查通过但视觉待验收",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "e710d0e5609ba94b2dd34541d06fea237076203ae5172d31aaf00d7c3210676d"
+    "sha256": "e9f0b1d7a4843afa02270de23b99188c22f27facbea1ee99ffc8c12f157099e0"
   },
   {
     "path": "client/assets/bundles/module/altar/prefabs/AltarSourceGuideView.prefab",
@@ -2801,7 +2801,7 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "依赖所属页面检查的组合资源",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "d4d53d36abcce03979c3eecba6e77db3db42afce2ca6857238ecf263706e9da9"
+    "sha256": "024ad36d41775306dda9858a364b21d94c077820495322b5a09d32c3dc0ac809"
   },
   {
     "path": "client/assets/bundles/module/blackmarket/prefabs/BlackMarketTabCell.prefab",
@@ -2915,7 +2915,7 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "结构检查通过但视觉待验收",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "d2c2c4098fc8b6ea66e5a06ab46f2ec95eb1b4d3fd48d945c644463a0ddd6f45"
+    "sha256": "1d2dc23414364db0b01ec5c76f385bc8a47bf31ffd4dc7ec2ab94395c82e72b3"
   },
   {
     "path": "client/assets/bundles/module/blessingpool/prefabs/BlessingPoolView.prefab",
@@ -14194,7 +14194,7 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "结构检查通过但视觉待验收",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "edd646a5181d87bbd84b1035b653ee193d797f2535ea27d5f03217b9bddec130"
+    "sha256": "7d5207e364eaa4f5d3e457a253d7cec2e4424bfc8bdcf8d5c425eb868e113dfc"
   },
   {
     "path": "client/assets/bundles/module/tower/prefabs/TowerMilestoneCell.prefab",
@@ -14294,6 +14294,104 @@
     "reviewStatus": "结构检查通过但视觉待验收",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
     "sha256": "d4f6b1832d77d4c47c614852af1d54f6103c9438e0192c3bb702ecc387d772e2"
+  },
+  {
+    "path": "client/assets/bundles/module/tower/prefabs/TowerReportCell.prefab",
+    "classes": [
+      "TowerReportCell"
+    ],
+    "root": {
+      "position": {
+        "__type__": "cc.Vec3",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "__type__": "cc.Vec3",
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "size": {
+        "__type__": "cc.Size",
+        "width": 540,
+        "height": 168
+      },
+      "anchor": {
+        "__type__": "cc.Vec2",
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "components": {
+      "Widget": 0,
+      "Layout": 0,
+      "Mask": 0,
+      "ScrollView": 0,
+      "Animation": 0,
+      "PrefabInstance": 0
+    },
+    "specialAnchors": [],
+    "scrolls": [],
+    "warnings": [],
+    "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
+    "reviewStatus": "依赖所属页面检查的组合资源",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "7d97412cadee248c2b89d13e97e88aa74e91dedbbfeca2d5cadc2cdc60062462"
+  },
+  {
+    "path": "client/assets/bundles/module/tower/prefabs/TowerReportView.prefab",
+    "classes": [
+      "TowerReportView"
+    ],
+    "root": {
+      "position": {
+        "__type__": "cc.Vec3",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "__type__": "cc.Vec3",
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "size": {
+        "__type__": "cc.Size",
+        "width": 640,
+        "height": 1280
+      },
+      "anchor": {
+        "__type__": "cc.Vec2",
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "components": {
+      "Widget": 2,
+      "Layout": 0,
+      "Mask": 1,
+      "ScrollView": 0,
+      "Animation": 0,
+      "PrefabInstance": 1
+    },
+    "specialAnchors": [
+      {
+        "node": "content",
+        "anchor": [
+          0.5,
+          1
+        ]
+      }
+    ],
+    "scrolls": [],
+    "warnings": [],
+    "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
+    "reviewStatus": "结构检查通过但视觉待验收",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "370ff418f4b044faa0d8df9297d12b9fcdc70b31131a715745fba617a83771d8"
   },
   {
     "path": "client/assets/bundles/module/tower/prefabs/TowerView.prefab",

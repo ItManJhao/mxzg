@@ -157,6 +157,9 @@
         "__id__": 201
       },
       {
+        "__id__": 207
+      },
+      {
         "__id__": 213
       }
     ],
@@ -4777,11 +4780,7 @@
       "z": 0
     },
     "_objFlags": 0,
-    "_children": [
-      {
-        "__id__": 207
-      }
-    ],
+    "_children": [],
     "_name": "ResetFooter",
     "_mobility": 0,
     "_lscale": {
@@ -4901,7 +4900,7 @@
     "_active": true,
     "_layer": 33554432,
     "_parent": {
-      "__id__": 201
+      "__id__": 5
     },
     "_euler": {
       "__type__": "cc.Vec3",
@@ -4913,12 +4912,12 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": 0,
+      "y": -487,
       "z": 0
     },
     "_objFlags": 0,
     "_children": [],
-    "_name": "ResetNotice",
+    "_name": "ShelfNotice",
     "_mobility": 0,
     "_lscale": {
       "__type__": "cc.Vec3",
@@ -5302,9 +5301,6 @@
     "_balance": {
       "__id__": 38
     },
-    "_reset": {
-      "__id__": 212
-    },
     "_status": {
       "__id__": 200
     },
@@ -5317,6 +5313,12 @@
     "_id": "",
     "_elementTabs": {
       "__id__": 239
+    },
+    "_resetFooter": {
+      "__id__": 201
+    },
+    "_shelfNotice": {
+      "__id__": 212
     }
   },
   {

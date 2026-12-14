@@ -59,9 +59,10 @@ export class BlackMarketController extends BaseController {
 
     /** 进入指定页签并读取服务器货架；关闭只停止可见货架更新。 */
     public setVisible(visible: boolean, shopType = BLACK_MARKET_STALL): void {
-        this.visibleShopType = visible ? shopType : null;
         if (visible) {
-            this.reloadVisible();
+            this.showShop(shopType);
+        } else {
+            this.visibleShopType = null;
         }
     }
 
@@ -72,7 +73,16 @@ export class BlackMarketController extends BaseController {
                 || !state?.tabs.some(tab => tab.shopType === shopType)) {
             return;
         }
+        this.showShop(shopType);
+    }
+
+    /** 重入同一货架时作废上次的只读查询，避免跨日沿用旧开放态。购买仍须等原单确认。 */
+    private showShop(shopType: number): void {
         this.visibleShopType = shopType;
+        const pending = this.request.pending;
+        if (pending?.name === Protocol.BLACK_MARKET_LIST && pending.body.shopType === shopType) {
+            this.request.reset();
+        }
         if (this.request.inFlight) {
             this.emit(BlackMarketEvent.Updated, undefined);
         }

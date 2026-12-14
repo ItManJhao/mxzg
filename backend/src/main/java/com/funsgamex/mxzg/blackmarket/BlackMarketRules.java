@@ -14,10 +14,13 @@ import tools.jackson.databind.ObjectMapper;
 final class BlackMarketRules {
     /** 道具摊位也是旧版每日任务的实际商店类型。 */
     static final int STALL = 100800;
+    /** 英雄货架仅在本服日礼包开放时兑换，商品永久有效。 */
+    static final int HERO = 101000;
     /** 竞技场货架必须沿用竞技场的商店数据和限购记录。 */
     static final int ARENA = 100500;
     /** 道具摊位唯一用于真实扣费的钱包货币。 */
     private static final int DIAMONDS = 900002;
+    private static final int HERO_PROOF = 901802;
 
     /** 原策划的页面准入等级和页签顺序。 */
     record Config(int minimumLevel, List<Catalog> tabs) {}
@@ -26,9 +29,9 @@ final class BlackMarketRules {
     record Catalog(int shopType, String name, int minimumLevel, int refreshMode, int currencyItemId,
                    boolean showRefreshTime, List<Product> products) {
 
-        /** 当前已接入真实交易的是道具与竞技场货架。 */
-        boolean available() {
-            return shopType == STALL || shopType == ARENA;
+        /** 角色达到页签等级后，英雄货架还取决于本服 020 日礼包周期。 */
+        boolean available(boolean dailyPacksOpen) {
+            return shopType == STALL || shopType == ARENA || (shopType == HERO && dailyPacksOpen);
         }
     }
 
@@ -39,7 +42,7 @@ final class BlackMarketRules {
     /** 游戏进程内只读的全部黑市规则，启动时验证。 */
     private final Config config;
 
-    /** 读取原策划产物并拒绝缺失道具或竞技场目录的错误配置。 */
+    /** 读取原策划产物并校验已开放货架的目录、币种和刷新方式。 */
     BlackMarketRules(ObjectMapper mapper) {
         try (var input = getClass().getResourceAsStream("/gameplay/black-market-rules.json")) {
             if (input == null) {
@@ -59,16 +62,18 @@ final class BlackMarketRules {
             }
             validateProducts(catalog);
         }
-        if (config.minimumLevel() <= 0 || !catalogIds.contains(STALL) || !catalogIds.contains(ARENA)) {
+        if (config.minimumLevel() <= 0 || !catalogIds.containsAll(List.of(STALL, HERO, ARENA))) {
             throw new IllegalStateException("黑市入口或基础摊位配置不合法");
         }
         if (catalog(STALL).refreshMode() != 1 || catalog(STALL).currencyItemId() != DIAMONDS
+                || catalog(HERO).refreshMode() != 0 || catalog(HERO).currencyItemId() != HERO_PROOF
+                || catalog(HERO).showRefreshTime()
                 || catalog(ARENA).refreshMode() != 2 || catalog(ARENA).currencyItemId() != 900901) {
-            throw new IllegalStateException("黑市道具或竞技场的期次与币种不合法");
+            throw new IllegalStateException("黑市货架的期次与币种不合法");
         }
     }
 
-    /** 校验同一货架的商品 ID 唯一，并确保道具摊位的报价与钻石扣费一致。 */
+    /** 同一货架的商品 ID 唯一。道具摊位必须限购，英雄货架可不限购。 */
     private void validateProducts(Catalog catalog) {
         var ids = new HashSet<Integer>();
         for (var product : catalog.products()) {
@@ -77,8 +82,8 @@ final class BlackMarketRules {
                     || product.costItemId() <= 0 || product.costQuantity() <= 0
                     || product.requiredClergy() < 0 || product.purchaseLimit() < 0
                     || product.discount() <= 0 || product.discount() > 100
-                    || catalog.shopType() == STALL
-                    && (product.costItemId() != DIAMONDS || product.purchaseLimit() == 0)) {
+                    || (catalog.shopType() == STALL && (product.costItemId() != DIAMONDS || product.purchaseLimit() == 0))
+                    || (catalog.shopType() == HERO && product.costItemId() != HERO_PROOF)) {
                 throw new IllegalStateException("黑市货品配置不合法：" + catalog.shopType() + "/" + product.id());
             }
         }

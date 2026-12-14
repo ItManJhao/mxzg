@@ -21,6 +21,7 @@ import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagEvent } from "../../bag/utils/BagEvent";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { BattleSpineService } from "../../battle/ui/BattleSpineService";
+import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
 import { MarketBuyView } from "../../market/ui/MarketBuyView";
 import { BlackMarketController } from "../BlackMarketController";
 import { BlackMarketModel } from "../BlackMarketModel";
@@ -45,6 +46,8 @@ interface BlackMarketOpenArgs {
     readonly backToCity?: () => void;
 }
 
+/** 英雄货架由每日礼包开放状态决定能否兑换，目录本身常驻。 */
+const HERO_SHOP = 101000;
 /** 原策划的先知货架支持按英雄元素筛选。 */
 const PROPHET_SHOP = 100300;
 /** 原竞技场同源货架，限购按周计算。 */
@@ -82,8 +85,10 @@ export class BlackMarketView extends BaseView<BlackMarketOpenArgs> {
     @property(Sprite) private _currencyIcon: Sprite | null = null;
     /** 角色钱包或背包中的实际余额。 */
     @property(Label) private _balance: Label | null = null;
-    /** 页底货架周期文案，不控制真实刷新时刻。 */
-    @property(Label) private _reset: Label | null = null;
+    /** 仅有定时刷新的货架显示刷新条。 */
+    @property(Node) private _resetFooter: Node | null = null;
+    /** 列表下方提示刷新周期或英雄货架的开放条件，避开可浏览的商品。 */
+    @property(Label) private _shelfNotice: Label | null = null;
     /** 无货架或未开放时，在陈列区域内居中说明。 */
     @property(Label) private _status: Label | null = null;
     /** 页面选中的先知元素，0 表示全部，切换货架后复位。 */
@@ -92,6 +97,8 @@ export class BlackMarketView extends BaseView<BlackMarketOpenArgs> {
     private renderedShop: number | null = null;
     /** 已为哪个货架的哪个 Unix 秒边界触发查询，避免连接故障时每秒重发。 */
     private requestedReset = "";
+    /** 本次进入英雄页签时观察到的区服自然日，跨日补查后更新。 */
+    private heroShopDay: number | null = null;
 
     /** 绑定静态控件与状态通知，再请求所选的权威货架。 */
     public onOpen(args?: BlackMarketOpenArgs): void {
@@ -101,10 +108,10 @@ export class BlackMarketView extends BaseView<BlackMarketOpenArgs> {
         this.requestedReset = "";
         this.onClick(this._back!, this.goBack);
         this.ownListener(this._elementTabs!.onChange(key => this.chooseElement(Number(key))));
-        this._tabs!.list.node.on(SuperContent.SELECT_ITEM, this.selectTab, this);
+        const content = this._tabs!.list.node;
+        content.on(SuperContent.SELECT_ITEM, this.selectTab, this);
         this.ownListener(() => {
-            const content = this._tabs?.content;
-            if (content?.isValid) {
+            if (content.isValid) {
                 content.off(SuperContent.SELECT_ITEM, this.selectTab, this);
             }
         });
@@ -130,8 +137,8 @@ export class BlackMarketView extends BaseView<BlackMarketOpenArgs> {
     /** 检查编辑器绑定的视口、静态节点和筛选按钮。 */
     private validateBindings(): void {
         if (!this._panel || !this._portraitHost || !this._back || !this._tabs || !this._shelf || !this._prophetShelf
-                || !this._elements || !this._currencyCounter || !this._currencyIcon || !this._balance || !this._reset
-                || !this._status || !this._elementTabs) {
+                || !this._elements || !this._currencyCounter || !this._currencyIcon || !this._balance
+                || !this._resetFooter || !this._shelfNotice || !this._status || !this._elementTabs) {
             throw new Error("BlackMarketView.prefab 缺少黑市页面绑定");
         }
         for (const scroll of [this._tabs, this._shelf, this._prophetShelf]) {
@@ -180,6 +187,7 @@ export class BlackMarketView extends BaseView<BlackMarketOpenArgs> {
         if (shopChanged) {
             this.renderedShop = selected;
             this.element = 0;
+            this.heroShopDay = null;
         }
         const tabs = snapshot?.tabs ?? [];
         const i18n = GlobalI18n.instance;
@@ -195,20 +203,25 @@ export class BlackMarketView extends BaseView<BlackMarketOpenArgs> {
         const limitKey = selected === BLACK_MARKET_STALL ? "blackmarket.dailyLimit"
             : selected === ARENA_SHOP ? "blackmarket.weeklyLimit" : "blackmarket.limit";
         const offers = state?.offers.filter(offer => this.matchesElement(offer)) ?? [];
+        const tab = tabs.find(row => row.shopType === selected);
+        const closed = selected === HERO_SHOP && tab?.available === false && offers.length > 0;
         const scroll = prophet ? this._prophetShelf! : this._shelf!;
         scroll.list.setData(offers, (node, offer) => {
             node.getComponent(BlackMarketItemCell)!.render(offer, limitKey, selected !== BLACK_MARKET_STALL,
-                controller.busy, controller.balance(offer.costItemId) >= offer.costQuantity,
+                controller.busy || closed, controller.balance(offer.costItemId) >= offer.costQuantity,
                 () => this.openItem(offer), () => this.openPurchase(state!, offer));
         });
         if (shopChanged) {
             scroll.toStart();
         }
-        const tab = tabs.find(row => row.shopType === selected);
         this._status!.string = this.shelfStatus(state, tab, controller.busy, offers.length);
-        this._reset!.node.parent!.active = !!state?.nextRefreshAt;
-        this._reset!.string = i18n.t(selected === BLACK_MARKET_STALL ? "blackmarket.dailyReset"
-            : selected === ARENA_SHOP ? "blackmarket.weeklyReset" : "blackmarket.reset");
+        this._resetFooter!.active = !closed && !!state?.nextRefreshAt;
+        if (this._resetFooter!.active) {
+            this._shelfNotice!.string = i18n.t(selected === BLACK_MARKET_STALL ? "blackmarket.dailyReset"
+                : selected === ARENA_SHOP ? "blackmarket.weeklyReset" : "blackmarket.reset");
+        } else {
+            this._shelfNotice!.string = closed ? i18n.t("blackmarket.dailyPacksClosed") : "";
+        }
         this.renderBalance();
         this.tick();
     }
@@ -243,17 +256,29 @@ export class BlackMarketView extends BaseView<BlackMarketOpenArgs> {
         const currency = state?.currencyItemId ?? 0;
         this._currencyCounter!.active = currency > 0;
         if (currency > 0) {
-            this._balance!.string = String(BlackMarketController.instance.balance(currency));
+            this._balance!.string = LocalizedNumberUtils.formatCompact(BlackMarketController.instance.balance(currency));
             GlobalRes.setSprite(this._currencyIcon!.node, GameAssetPathUtils.item(currency));
         }
     }
 
-    /** 到服务器给出的刷新边界后重新读货架，页面不自行补限购次数。 */
+    /** 英雄页仅用服务器时钟识别上海跨日，等在途操作结束后补查开放态，不推算礼包周期。 */
     private tick(): void {
-        const state = this.currentState();
         const now = GlobalClock.instance.nowSeconds();
         const controller = BlackMarketController.instance;
-        if (!state?.nextRefreshAt || now === null || now < state.nextRefreshAt || controller.busy) {
+        if (now === null) {
+            return;
+        }
+        if (controller.selectedShopType === HERO_SHOP) {
+            const today = Math.floor((now + 8 * 3_600) / 86_400);
+            this.heroShopDay ??= today;
+            if (this.heroShopDay !== today && !controller.busy) {
+                this.heroShopDay = today;
+                controller.reloadVisible();
+            }
+            return;
+        }
+        const state = this.currentState();
+        if (!state?.nextRefreshAt || now < state.nextRefreshAt || controller.busy) {
             return;
         }
         const resetKey = `${state.shopType}:${state.nextRefreshAt}`;
@@ -301,6 +326,6 @@ export class BlackMarketView extends BaseView<BlackMarketOpenArgs> {
         }
         const offer = state.offers.find(row => row.productId === productId);
         const controller = BlackMarketController.instance;
-        return offer ? { offer, maximum: controller.maximum(offer), busy: controller.busy } : null;
+        return offer?.purchasable ? { offer, maximum: controller.maximum(offer), busy: controller.busy } : null;
     }
 }

@@ -53,6 +53,7 @@ public final class GameProtocolCodec {
         "smithGodEquipmentUpgradeRequest", "smithGodEquipmentUpgradeReceipt",
         "dailyDungeonState", "dailyDungeonChallengeRequest", "dailyDungeonReceipt",
         "towerState", "towerFormationSave", "towerRequest", "towerSettlement",
+        "towerReportListRequest", "towerReportListState", "towerReportReplayRequest", "towerReportReplayState",
         "dreamlandState", "dreamlandCommand", "dreamlandSettlement", "dreamlandAssistance", "dreamlandRanking",
         "dreamlandFormationPowerRequest", "dreamlandFormationPower",
         "trialState", "trialCommand", "trialSettlement", "trialAssistance",
@@ -118,6 +119,13 @@ public final class GameProtocolCodec {
         return tree;
     }
 
+    /** 仅标识编码后的出站信封超限，处理器可将已结算的业务与非法入站消息分开处理。 */
+    public static final class FrameTooLargeException extends IllegalArgumentException {
+        private FrameTooLargeException() {
+            super("Frame too large");
+        }
+    }
+
     /** 将经过业务处理的信封构造成强类型 Protobuf；不把业务结果作为 JSON 字符串塞进 bytes。 */
     public static byte[] encode(Object value) {
         ObjectNode tree = (ObjectNode) MAPPER.valueToTree(value);
@@ -131,7 +139,9 @@ public final class GameProtocolCodec {
         var builder = GameProtocol.Frame.newBuilder();
         populate(builder, tree);
         byte[] bytes = builder.build().toByteArray();
-        if (bytes.length > FRAME_LIMIT) throw new IllegalArgumentException("Frame too large");
+        if (bytes.length > FRAME_LIMIT) {
+            throw new FrameTooLargeException();
+        }
         return bytes;
     }
 
@@ -256,6 +266,8 @@ public final class GameProtocolCodec {
                 case "vip.claim" -> "vipClaimRequest";
                 case "tower.formation.save" -> "towerFormationSave";
                 case "tower.challenge", "tower.sweep", "tower.milestone.claim" -> "towerRequest";
+                case "tower.reports" -> "towerReportListRequest";
+                case "tower.report" -> "towerReportReplayRequest";
                 case "dreamland.act" -> "dreamlandCommand";
                 case "dreamland.formation.power" -> "dreamlandFormationPowerRequest";
                 case "trial.act" -> "trialCommand";
@@ -416,6 +428,8 @@ public final class GameProtocolCodec {
             case "vip.claim" -> "vipClaimReceipt";
             case "tower.state", "tower.formation.save" -> "towerState";
             case "tower.challenge", "tower.sweep", "tower.milestone.claim" -> "towerSettlement";
+            case "tower.reports" -> "towerReportListState";
+            case "tower.report" -> "towerReportReplayState";
             case "dreamland.state" -> "dreamlandState";
             case "dreamland.act" -> "dreamlandSettlement";
             case "dreamland.assistance" -> "dreamlandAssistance";

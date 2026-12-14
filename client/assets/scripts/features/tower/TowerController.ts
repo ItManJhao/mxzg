@@ -1,6 +1,6 @@
 /** 幻境之塔的认证协议入口。保存专用阵容和结算后提交塔状态，背包与角色仍使用统一资产快照。 */
 import { GlobalI18n } from "../../kernel/config/GlobalI18n";
-import type { TowerState } from "./data/TowerModelData";
+import type { TowerReportListState, TowerReportSummary, TowerState } from "./data/TowerModelData";
 import { RequestIdUtils } from "../../kernel/core/RequestIdUtils";
 import { BaseController } from "../../kernel/framework/BaseController";
 import { SerialRequestGate } from "../../kernel/framework/SerialRequestGate";
@@ -49,6 +49,8 @@ export class TowerController extends BaseController {
     private visible = false;
     /** 串行读取和写入，断线保留原挑战、扫荡和领奖命令。 */
     private readonly requests = new SerialRequestGate<TowerCommand>();
+    /** 只读查询随弹窗取消，不占用挑战、扫荡和领奖的重试通道。 */
+    private readonly reportReads = new SerialRequestGate<{ floor: number }>();
     /** 当前编辑窗口的专用阵容保存回调，收到结果后释放。 */
     private saved: ((success: boolean) => void) | null = null;
 
@@ -105,9 +107,41 @@ export class TowerController extends BaseController {
         this.execute(Protocol.TOWER_MILESTONE_CLAIM, "MILESTONE", { milestoneId });
     }
 
+    /** 打开或切换楼层时重新取两槽摘要，同层重开也不接收上次的回包。 */
+    public loadReports(floor: number): void {
+        this.closeReports();
+        this.readReport(Protocol.TOWER_REPORTS, { floor });
+    }
+
+    /** 只按当前列表中的原记录取回放，记录被替换时由服务端拒绝。 */
+    public replayReport(entry: TowerReportSummary): void {
+        const reports = TowerModel.instance.reports;
+        if (reports?.entries.includes(entry)) {
+            this.readReport(Protocol.TOWER_REPORT, { floor: reports.floor, slot: entry.slot, reportId: entry.reportId });
+        }
+    }
+
+    /** 关窗立即撤销交付，保留塔主页的操作及进度。 */
+    public closeReports(): void {
+        this.reportReads.reset();
+        TowerModel.instance.clearReports();
+    }
+
     /** 根据真回包提交塔状态和相应反馈；不修改背包。 */
     public onNotify(protocol: ProtocolName, data: unknown): void {
         const model = TowerModel.instance;
+        if (protocol === Protocol.TOWER_REPORTS) {
+            model.reports = data as TowerReportListState;
+            this.reportReads.complete();
+            this.emit(TowerEvent.ReportsUpdated, undefined);
+            return;
+        }
+        if (protocol === Protocol.TOWER_REPORT) {
+            model.reportReplay = BattleReplayUtils.encodeVerified((data as { replay: object }).replay);
+            this.reportReads.complete();
+            this.emit(TowerEvent.ReportReady, undefined);
+            return;
+        }
         if (protocol === Protocol.TOWER_STATE || protocol === Protocol.TOWER_FORMATION_SAVE) {
             model.state = data as TowerState;
         } else {
@@ -124,7 +158,7 @@ export class TowerController extends BaseController {
     protected onInitialize(): void {
         this.ownListener(ProtocolRouter.instance.register(this, [
             Protocol.TOWER_STATE, Protocol.TOWER_FORMATION_SAVE, Protocol.TOWER_CHALLENGE,
-            Protocol.TOWER_SWEEP, Protocol.TOWER_MILESTONE_CLAIM,
+            Protocol.TOWER_SWEEP, Protocol.TOWER_MILESTONE_CLAIM, Protocol.TOWER_REPORTS, Protocol.TOWER_REPORT,
         ]));
     }
 
@@ -132,6 +166,7 @@ export class TowerController extends BaseController {
     protected onResetSession(): void {
         this.visible = false;
         this.requests.reset();
+        this.reportReads.reset();
         this.saved = null;
         TowerModel.instance.reset();
     }
@@ -140,6 +175,32 @@ export class TowerController extends BaseController {
     protected onDispose(): void {
         this.operations = null;
         this.rewards = null;
+    }
+
+    /** 以本次请求对象识别已关闭的窗口。战报过期只刷新列表，等待玩家再次选择。 */
+    private readReport(
+        protocol: typeof Protocol.TOWER_REPORTS | typeof Protocol.TOWER_REPORT,
+        request: { floor: number; slot?: TowerReportSummary["slot"]; reportId?: string },
+    ): void {
+        if (!this.operations || !this.reportReads.begin(request)) {
+            return;
+        }
+        void this.operations.deliver(protocol, request, frame => {
+            if (this.reportReads.pending === request) {
+                ProtocolRouter.instance.dispatch(this, frame);
+            }
+        }, error => {
+            if (this.reportReads.pending !== request) {
+                return;
+            }
+            this.reportReads.complete();
+            GlobalUI.instance.toast(error instanceof SocketFailure ? error.message : GlobalI18n.instance.t("tower.requestFailed"));
+            if (protocol === Protocol.TOWER_REPORTS) {
+                this.emit(TowerEvent.ReportsUpdated, undefined);
+            } else if (error instanceof SocketFailure && error.code === "TOWER_REPORT_EXPIRED") {
+                this.loadReports(request.floor);
+            }
+        });
     }
 
     /** 只接受一个在途幂等操作，下一步须等待原服务端结算。 */

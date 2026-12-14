@@ -14,7 +14,11 @@ import com.funsgamex.mxzg.auth.DevelopmentLoginService;
 import com.funsgamex.mxzg.blackmarket.BlackMarketService;
 import com.funsgamex.mxzg.inventory.InventoryService;
 import com.funsgamex.mxzg.market.MarketService;
+import com.funsgamex.mxzg.network.AssetSyncService;
+import com.funsgamex.mxzg.quest.QuestMetric;
+import com.funsgamex.mxzg.quest.QuestProgressEvent;
 import com.funsgamex.mxzg.quest.QuestService;
+import com.funsgamex.mxzg.reward.RewardFeedbackService;
 import com.funsgamex.mxzg.role.RoleRepository;
 import com.funsgamex.mxzg.time.GameClock;
 import java.time.Instant;
@@ -25,8 +29,11 @@ import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.event.ApplicationEvents;
+import org.springframework.test.context.event.RecordApplicationEvents;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.server.ResponseStatusException;
@@ -36,9 +43,12 @@ import org.springframework.web.server.ResponseStatusException;
     "spring.datasource.username=sa", "spring.datasource.password=", "mxzg.gm.enabled=false"
 })
 @ActiveProfiles("local")
+@RecordApplicationEvents
 class BlackMarketServiceTest {
     /** 实际道具摊位编号与黑市任务的计数来源参数。 */
     private static final int STALL = 100800;
+    private static final int HERO = 101000;
+    private static final int HERO_PROOF = 901802;
     /** 玩家从竞技场和黑市访问同一本购买记录。 */
     private static final int ARENA = 100500;
 
@@ -60,6 +70,7 @@ class BlackMarketServiceTest {
     @Autowired private PlatformTransactionManager transactions;
     /** 捕获上海自然日边界的独立游戏时钟。 */
     @Autowired private GameClock clock;
+    @Autowired private ApplicationEvents events;
 
     /** 本次隔离账号、角色标识及 WS 等价认证凭证。 */
     private record Player(String account, String id, String token) {}
@@ -95,6 +106,142 @@ class BlackMarketServiceTest {
         assertTrue(prophecy.offers().stream().noneMatch(MarketService.Offer::purchasable));
         assertFailure("BLACK_MARKET_UNAVAILABLE", () -> purchase(player, prophecy, 1, 1));
         assertEquals(1000, diamonds(player));
+    }
+
+    /** 无可信开服日和开服前一日可浏览但不得成交，上海开服日零点起各入口一致可用。 */
+    @Test
+    void heroAvailabilityUsesServerDailyPackCalendar() {
+        var player = player(9, 0);
+        credit(player, HERO_PROOF, 8);
+        long before = roles.revision(player.id());
+        long midnight = Instant.parse("2026-11-25T16:00:00Z").getEpochSecond();
+        try {
+            clock.setEpochSeconds(midnight - 600);
+            var other = login.login(player.account(), "local-2");
+            jdbc.update("UPDATE game_server SET opened_at_seconds=? WHERE id='local-2'", midnight - 86400);
+            for (Long openedAt : new Long[]{null, midnight + 3600}) {
+                jdbc.update("UPDATE game_server SET opened_at_seconds=? WHERE id='local-1'", openedAt);
+                var hero = market.list(player.token(), HERO);
+                assertEquals(18, hero.offers().size());
+                assertFalse(heroAvailable(hero));
+                assertFalse(heroAvailable(market.list(player.token(), STALL)));
+                assertTrue(heroAvailable(market.list("Bearer " + other.session().accessToken(), HERO)));
+                assertTrue(hero.offers().stream().noneMatch(MarketService.Offer::purchasable));
+                assertFailure("BLACK_MARKET_UNAVAILABLE", () -> purchase(player, hero, 1, 1));
+            }
+            assertEquals(before, roles.revision(player.id()));
+            assertEquals(8, quantity(player, HERO_PROOF));
+            clock.setEpochSeconds(midnight);
+            var hero = market.list(player.token(), HERO);
+            assertTrue(heroAvailable(hero));
+            assertTrue(heroAvailable(market.list(player.token(), STALL)));
+            assertTrue(heroAvailable(market.list(player.token(), ARENA)));
+            assertTrue(hero.offers().stream().allMatch(MarketService.Offer::purchasable));
+            purchase(player, hero, 1, 1);
+            assertEquals(1, quantity(player, 905303));
+        } finally {
+            clock.reset();
+        }
+    }
+
+    /** 永久货架不限购。同一命令只交付一次资产和奖励，任务携带英雄货架编号与真实份数。 */
+    @Test
+    void heroExchangeUsesPermanentVersionAndReplaysFrozenReceipt() {
+        var player = player(9, 99);
+        jdbc.update("UPDATE game_server SET opened_at_seconds=? WHERE id='local-1'", clock.epochSeconds());
+        credit(player, HERO_PROOF, 24);
+        long before = roles.revision(player.id());
+        var shelf = market.list(player.token(), HERO);
+        assertEquals(HERO_PROOF, shelf.currencyItemId());
+        assertEquals(1, shelf.shelfVersion());
+        assertEquals(0, shelf.nextRefreshAt());
+        assertEquals(18, shelf.offers().size());
+        assertTrue(shelf.offers().stream().allMatch(row -> row.costItemId() == HERO_PROOF && row.purchaseLimit() == 0));
+        assertFailure("INVALID_BLACK_MARKET_REQUEST", () -> purchase(player, shelf, 1, 0));
+        assertFailure("BLACK_MARKET_SHELF_CHANGED", () -> market.buy(player.token(), id(), HERO, 2, 1, 1));
+        events.clear();
+        var receipt = purchase(player, shelf, 1, 2);
+        assertEquals(before + 1, receipt.assetRevision());
+        assertEquals(receipt.assetRevision(), roles.revision(player.id()));
+        assertEquals(0, offer(receipt.state(), 1).purchased());
+        assertEquals(8, quantity(player, HERO_PROOF));
+        assertEquals(2, quantity(player, 905303));
+        assertEquals(99, diamonds(player));
+        assertEquals(List.of(player.id()), events.stream(AssetSyncService.Changed.class)
+                .map(AssetSyncService.Changed::roleId).toList());
+        var notices = events.stream(RewardFeedbackService.Committed.class)
+                .map(RewardFeedbackService.Committed::notice).toList();
+        assertEquals(1, notices.size());
+        assertEquals(receipt.requestId(), notices.getFirst().requestId());
+        assertEquals(receipt.assetRevision(), notices.getFirst().assetRevision());
+        assertEquals(List.of(new RewardFeedbackService.Item(905303, 2)), notices.getFirst().items());
+        var purchases = events.stream(QuestProgressEvent.class).filter(event -> event.metric() == QuestMetric.SHOP_BUY)
+                .toList();
+        assertEquals(1, purchases.size());
+        assertEquals(HERO, purchases.getFirst().condition());
+        assertEquals(2, purchases.getFirst().amount());
+        assertEquals(0, daily(player, 9).current());
+        assertEquals(0, daily(player, 10).current());
+
+        var next = purchase(player, shelf, 1, 1);
+        assertEquals(before + 2, next.assetRevision());
+        assertEquals(0, offer(next.state(), 1).purchased());
+        assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM game_black_market_purchase WHERE role_id=?",
+                Integer.class, player.id()));
+        var insufficient = assertThrows(ResponseStatusException.class, () -> purchase(player, shelf, 1, 1));
+        assertEquals(HttpStatus.CONFLICT, insufficient.getStatusCode());
+        assertEquals("BLACK_MARKET_INSUFFICIENT", insufficient.getReason());
+        jdbc.update("UPDATE game_server SET opened_at_seconds=NULL WHERE id='local-1'");
+        events.clear();
+        assertEquals(receipt, market.buy(player.token(), receipt.requestId(), HERO, 1, 1, 2));
+        assertFailure("IDEMPOTENCY_CONFLICT", () -> market.buy(player.token(), receipt.requestId(), HERO, 1, 2, 2));
+        assertEquals(0, quantity(player, HERO_PROOF));
+        assertEquals(3, quantity(player, 905303));
+        assertEquals(next.assetRevision(), roles.revision(player.id()));
+        assertEquals(0, events.stream(AssetSyncService.Changed.class).count());
+        assertEquals(0, events.stream(RewardFeedbackService.Committed.class).count());
+        assertEquals(0, events.stream(QuestProgressEvent.class).count());
+    }
+
+    /** 按真实配置逐项购买全部 18 种商品，核对每笔消耗和实际入库。 */
+    @Test
+    void everyHeroOfferDebitsProofAndCreditsConfiguredItems() {
+        var player = player(1, 0);
+        jdbc.update("UPDATE game_server SET opened_at_seconds=? WHERE id='local-1'", clock.epochSeconds());
+        var shelf = market.list(player.token(), HERO);
+        long balance = shelf.offers().stream().mapToLong(MarketService.Offer::costQuantity).sum();
+        credit(player, HERO_PROOF, balance);
+        assertEquals(18, shelf.offers().size());
+        for (var row : shelf.offers()) {
+            long previous = quantity(player, row.itemId());
+            purchase(player, shelf, row.productId(), 1);
+            balance -= row.costQuantity();
+            assertEquals(balance, quantity(player, HERO_PROOF));
+            assertEquals(previous + row.quantity(), quantity(player, row.itemId()));
+        }
+    }
+
+    /** 扣道具后的发奖失败必须一起回滚，既不冻结成功回执也不通知客户端。 */
+    @Test
+    void heroRewardOverflowRollsBackProofAndNotifications() {
+        var player = player(1, 0);
+        jdbc.update("UPDATE game_server SET opened_at_seconds=? WHERE id='local-1'", clock.epochSeconds());
+        credit(player, HERO_PROOF, 8);
+        credit(player, 905303, Long.MAX_VALUE);
+        var shelf = market.list(player.token(), HERO);
+        long before = roles.revision(player.id());
+        events.clear();
+        assertThrows(ArithmeticException.class, () -> purchase(player, shelf, 1, 1));
+        assertEquals(8, quantity(player, HERO_PROOF));
+        assertEquals(before, roles.revision(player.id()));
+        assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM game_black_market_request WHERE role_id=?",
+                Integer.class, player.id()));
+        assertEquals(0, events.stream(AssetSyncService.Changed.class).count());
+        assertEquals(0, events.stream(RewardFeedbackService.Committed.class).count());
+    }
+
+    private static boolean heroAvailable(BlackMarketService.State state) {
+        return state.tabs().stream().filter(tab -> tab.shopType() == HERO).findFirst().orElseThrow().available();
     }
 
     /** 并发重试只成交一次，成功份数、任务前往、库存及钻石同时持久化。 */

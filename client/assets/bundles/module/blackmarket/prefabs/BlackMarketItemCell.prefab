@@ -1208,7 +1208,7 @@
     "_name": "",
     "_shadowBlur": 2,
     "_lineHeight": 24,
-    "_enableOutline": false,
+    "_enableOutline": true,
     "_outlineColor": {
       "__type__": "cc.Color",
       "r": 88,
@@ -2017,9 +2017,9 @@
     },
     "insufficientColor": {
       "__type__": "cc.Color",
-      "r": 255,
-      "g": 116,
-      "b": 107,
+      "r": 148,
+      "g": 29,
+      "b": 30,
       "a": 255
     },
     "_id": ""

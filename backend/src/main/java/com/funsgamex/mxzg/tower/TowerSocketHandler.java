@@ -27,23 +27,43 @@ import tools.jackson.databind.JsonNode;
 public final class TowerSocketHandler implements GameMessageHandler {
     private final TowerService tower;
 
+    /** 复用爬塔的认证和结算服务。 */
     public TowerSocketHandler(TowerService tower) {
         this.tower = tower;
     }
 
+    /** 摘要和单份回放单独登记，不随进度或奖励回执下发。 */
     @Override
     public Set<String> protocols() {
         return Set.of("tower.state", "tower.formation.save", "tower.challenge", "tower.sweep",
-                "tower.milestone.claim");
+                "tower.milestone.claim", "tower.reports", "tower.report");
     }
 
-    /** 爬塔仅接收格位、目标层或里程碑及确认报价，所有实际挑战与发奖由角色事务完成。 */
+    /** 挑战事务已提交，极端回执超限时保留连接供客户端刷新进度，避免重试同一份超限回执。 */
+    @Override
+    public RuntimeException responseRejected(String protocol, IllegalArgumentException error) {
+        if ("tower.challenge".equals(protocol) && error instanceof GameProtocolCodec.FrameTooLargeException) {
+            return new SocketRejectedException("TOWER_REPORT_TOO_LARGE", "挑战已结算，战报过大，无法播放", false);
+        }
+        return error;
+    }
+
+    /** 战报查询只接收楼层、槽名和可选编号，当前区服和角色一律由认证会话决定。 */
     @Override
     public Object handle(GameSocketContext context, String protocol, JsonNode body) {
         try {
             if (protocol.equals("tower.state")) {
                 fields(body, Set.of());
                 return tower.current(context.token());
+            }
+            if (protocol.equals("tower.reports")) {
+                fields(body, Set.of("floor"));
+                return GameProtocolCodec.tree(tower.reports(context.token(), operationIndex(body, "floor", "TOWER_FLOOR")));
+            }
+            if (protocol.equals("tower.report")) {
+                fields(body, Set.of("floor", "slot", "reportId"));
+                return GameProtocolCodec.tree(tower.report(context.token(), operationIndex(body, "floor", "TOWER_FLOOR"),
+                        body.path("slot").asString(""), body.has("reportId") ? body.path("reportId").asString("") : null));
             }
             if (protocol.equals("tower.formation.save")) {
                 fields(body, Set.of("expectedVersion", "formationId", "slots"));

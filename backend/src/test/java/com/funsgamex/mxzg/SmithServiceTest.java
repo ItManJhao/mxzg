@@ -78,8 +78,12 @@ class SmithServiceTest {
         assertEquals(2, quantity(player, FIRST_UPGRADE));
         assertFailure("IDEMPOTENCY_CONFLICT", () -> smith.forge(player.token(), request, FIRST_UPGRADE, 1));
         String restored = "Bearer " + login.login(player.account()).session().accessToken();
+        long afterLogin = roles.revision(player.id());
         assertEquals(receipt, smith.forge(restored, request, FIRST_UPGRADE, 2));
-        assertEquals(receipt.assetRevision(), roles.revision(player.id()));
+        assertEquals(afterLogin, roles.revision(player.id()));
+        assertEquals(5_776, gold(player));
+        assertEquals(1, quantity(player, BASE_WEAPON));
+        assertEquals(2, quantity(player, FIRST_UPGRADE));
     }
 
     /** 一键报价准确预测当前部位跨档、净产物和金币，结算后只有净产物留在背包。 */

@@ -1,34 +1,50 @@
 /**
  * 在隔离数据库中用真实角色阵容和原守军验证幻境之塔。
- * 覆盖前七十层、VIP 任务进度、首次失败后的精力恢复、扫荡、独立里程碑和冻结重试。
+ * 覆盖前七十层、VIP 任务进度、精力恢复、扫荡、里程碑、冻结重试与两槽战报。
  */
 package com.funsgamex.mxzg;
 
 import com.funsgamex.mxzg.auth.DevelopmentLoginService;
 import com.funsgamex.mxzg.chat.ChatChannel;
 import com.funsgamex.mxzg.chat.ChatService;
+import com.funsgamex.mxzg.hero.HeroBattleReplayProtocolUtils;
 import com.funsgamex.mxzg.hero.HeroGrowthRules;
+import com.funsgamex.mxzg.hero.HeroProfile;
+import com.funsgamex.mxzg.hero.HeroRepository;
 import com.funsgamex.mxzg.inventory.InventoryService;
 import com.funsgamex.mxzg.lineup.Lineup;
 import com.funsgamex.mxzg.lineup.MainFormationCommandService;
 import com.funsgamex.mxzg.lineup.MainFormationStateService;
+import com.funsgamex.mxzg.network.GameProtocolCodec;
+import com.funsgamex.mxzg.network.GameSocketContext;
+import com.funsgamex.mxzg.network.SocketRejectedException;
+import com.funsgamex.mxzg.protocol.GameProtocol.BattleReplay;
+import com.funsgamex.mxzg.protocol.GameProtocol.Frame;
+import com.funsgamex.mxzg.protocol.GameProtocol.TowerReportHero;
+import com.funsgamex.mxzg.protocol.GameProtocol.TowerReportListState;
+import com.funsgamex.mxzg.protocol.GameProtocol.TowerReportSummary;
 import com.funsgamex.mxzg.reward.RewardGrantService.Reward;
 import com.funsgamex.mxzg.reward.RewardReceiptPayloads;
 import com.funsgamex.mxzg.role.RoleRepository;
 import com.funsgamex.mxzg.time.GameClock;
 import com.funsgamex.mxzg.tower.TowerRepository;
 import com.funsgamex.mxzg.tower.TowerService;
+import com.funsgamex.mxzg.tower.TowerSocketHandler;
 import com.funsgamex.mxzg.vip.VipService;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import org.flywaydb.core.Flyway;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -39,6 +55,7 @@ import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ObjectNode;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mockStatic;
 
 @SpringBootTest(properties = {
     "spring.datasource.url=jdbc:h2:mem:fantasy_tower;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1",
@@ -48,11 +65,15 @@ import static org.junit.jupiter.api.Assertions.*;
 class TowerServiceTest {
     /** 当前批次开放的末层，后一层须被正常挑战入口拒绝。 */
     private static final int MAX_FLOOR = 70;
+    private static final String SELF = "SELF_RECENT";
+    private static final String LOWEST = "LOWEST_POWER";
 
     /** 准备隔离开发角色及重新登录。 */
     @Autowired private DevelopmentLoginService login;
     /** 使用真实幻境事务入口。 */
     @Autowired private TowerService tower;
+    /** 走真实消息入口和 Protobuf 信封检查成功回包。 */
+    @Autowired private TowerSocketHandler socket;
     /** 确认只有配置标记的真实领奖会发布系统公告。 */
     @Autowired private ChatService chat;
     /** 读取别的模块所用的最高通关进度。 */
@@ -65,6 +86,8 @@ class TowerServiceTest {
     @Autowired private MainFormationStateService formations;
     /** 由原成长表计算高星测试阵容合法等级。 */
     @Autowired private HeroGrowthRules growth;
+    /** 独立核算出战实例的面板战力，排除未上阵英雄。 */
+    @Autowired private HeroRepository heroes;
     /** 比较真实到账物品及钱包。 */
     @Autowired private InventoryService inventory;
     /** 检查角色钱包和统一版本。 */
@@ -78,6 +101,12 @@ class TowerServiceTest {
 
     /** 隔离账号、角色和本次授权。 */
     private record Player(String account, String role, String token) {}
+
+    /** 本类各用例共用隔离 H2 库，最低战力槽按区服共享，须独立于执行顺序。 */
+    @BeforeEach
+    void clearServerRecords() {
+        jdbc.update("DELETE FROM game_tower_lowest_report WHERE server_id IN ('local-1','local-2')");
+    }
 
     /** 走真实七十层、重登、扫荡和全部七档里程碑，核实 VIP 阈值及公告重试。 */
     @Test
@@ -153,6 +182,11 @@ class TowerServiceTest {
             }
         }
         assertEquals(MAX_FLOOR, progress.highestCleared(player.role()));
+        var lastReports = tower.reports(player.token(), MAX_FLOOR);
+        assertEquals(2, lastReports.getEntriesCount());
+        assertEquals(last.replay(), tower.report(player.token(), MAX_FLOOR, SELF, null).getReplay());
+        assertEquals(MAX_FLOOR, jdbc.queryForObject(
+                "SELECT COUNT(*) FROM game_tower_lowest_report WHERE server_id='local-1'", Integer.class));
         assertFailure("TOWER_FLOOR", () -> tower.challenge(player.token(), id(), MAX_FLOOR + 1));
 
         var token = relogin(player);
@@ -200,6 +234,7 @@ class TowerServiceTest {
         assertEquals(List.of(172, 172), chat.history(player.role(), ChatChannel.SYSTEM, null, 0, 0).messages().stream()
                 .map(ChatService.Message::noticeId).toList());
         assertTrue(tower.current(restored).milestones().stream().allMatch(TowerService.MilestoneState::claimed));
+        assertEquals(lastReports, tower.reports(restored, MAX_FLOOR));
         var restoredItems = inventory.list(player.role());
         for (var reward : List.of(new Reward(1001003, 1), new Reward(1002003, 1),
                 new Reward(1003004, 1), new Reward(1004004, 1), new Reward(20405004, 50))) {
@@ -245,6 +280,9 @@ class TowerServiceTest {
             Long firstAt = highestClearedAt(player.role());
             assertNotNull(firstAt);
             assertTrue(firstAt >= firstStart && firstAt <= clock.epochSeconds());
+            var reports = tower.reports(player.token(), 1);
+            assertEquals(2, reports.getEntriesCount());
+            assertEquals(firstAt, summary(reports, SELF).getClearedAtSeconds());
 
             clock.setEpochSeconds(clock.epochSeconds() + 10);
             tower.sweep(player.token(), id(), 1, 0);
@@ -253,6 +291,8 @@ class TowerServiceTest {
                     List.of(new Lineup.Slot(2, weak)));
             assertFalse(tower.challenge(player.token(), id(), 2).won());
             assertEquals(firstAt, highestClearedAt(player.role()));
+            assertEquals(reports, tower.reports(player.token(), 1));
+            assertEquals(0, tower.reports(player.token(), 2).getEntriesCount());
 
             long secondStart = clock.epochSeconds() + 10;
             clock.setEpochSeconds(secondStart);
@@ -262,11 +302,20 @@ class TowerServiceTest {
             Long secondAt = highestClearedAt(player.role());
             assertNotNull(secondAt);
             assertTrue(secondAt >= secondStart && secondAt <= clock.epochSeconds());
+            var latest = tower.reports(player.token(), 2);
+            assertEquals(2, latest.getEntriesCount());
+            assertNotEquals(summary(reports, SELF).getReportId(), summary(latest, SELF).getReportId());
 
             clock.setEpochSeconds(clock.epochSeconds() + 10);
             assertEquals(first, tower.challenge(player.token(), firstRequest, 1));
             assertEquals(2, progress.highestCleared(player.role()));
             assertEquals(secondAt, highestClearedAt(player.role()));
+            assertEquals(latest, tower.reports(player.token(), 2));
+            assertEquals(List.of(summary(reports, LOWEST)), tower.reports(player.token(), 1).getEntriesList());
+            assertFailure("TOWER_REPORT_NOT_FOUND", () ->
+                    tower.report(player.token(), 1, SELF, summary(reports, SELF).getReportId()));
+            assertEquals(1, jdbc.queryForObject("SELECT COUNT(*) FROM game_tower_self_report WHERE role_id=?",
+                    Integer.class, player.role()));
         } finally {
             clock.reset();
         }
@@ -288,6 +337,7 @@ class TowerServiceTest {
             assertEquals(defeat, retry.get(15, TimeUnit.SECONDS));
         }
         assertFalse(defeat.won());
+        assertEquals(0, tower.reports(player.token(), 1).getEntriesCount());
         assertNull(defeat.actual());
         assertEquals(revision, defeat.assetRevision());
         assertEquals(19, defeat.state().energy());
@@ -304,6 +354,200 @@ class TowerServiceTest {
         } finally {
             clock.reset();
         }
+    }
+
+    /** 名册留一位替补，只有实际出战的五名英雄参与战力和站位快照。 */
+    @Test
+    void freezesTheWinningTeamAndReadsBothSlotsWithoutNewSettlement() throws Exception {
+        var player = challenger("local-1", 5);
+        var formation = tower.current(player.token());
+        var profile = roles.findById(player.role()).orElseThrow();
+        var roster = heroes.list(player.role()).stream().collect(Collectors.toMap(HeroProfile::id, hero -> hero));
+        var team = formation.slots().stream().map(slot -> {
+            var hero = roster.get(slot.heroId());
+            return TowerReportHero.newBuilder().setPosition(slot.position()).setTemplateId(hero.templateId())
+                    .setLevel(hero.level()).setStar(hero.star()).build();
+        }).toList();
+        long power = formation.slots().stream().mapToLong(slot -> roster.get(slot.heroId()).panelStats().power()).sum();
+        assertTrue(power > 0);
+        var clear = tower.challenge(player.token(), id(), 1);
+        assertTrue(clear.won());
+        jdbc.update("UPDATE game_role SET nickname=?,role_level=17,border_id=1 WHERE id=?", "新昵称", player.role());
+        jdbc.update("UPDATE game_hero SET hero_level=hero_level-1 WHERE id=?", formation.slots().getFirst().heroId());
+        var after = roles.findById(player.role()).orElseThrow();
+        var items = inventory.list(player.role());
+        var progressBefore = jdbc.queryForMap("SELECT * FROM game_tower WHERE role_id=?", player.role());
+
+        var reports = response(player, "tower.reports", Map.of("floor", 1)).getTowerReportListState();
+        assertEquals(1, reports.getFloor());
+        assertEquals(2, reports.getEntriesCount());
+        var self = summary(reports, SELF);
+        assertEquals(self.toBuilder().setSlot(LOWEST).build(), summary(reports, LOWEST));
+        assertEquals(self.getReportId(), UUID.fromString(self.getReportId()).toString());
+        assertEquals(profile.nickname(), self.getRoleName());
+        assertEquals(profile.basics().headId(), self.getAvatarId());
+        assertEquals(profile.basics().borderId(), self.getAvatarFrameId());
+        assertEquals(profile.level(), self.getLevel());
+        assertEquals(power, self.getCombatPower());
+        assertEquals(formation.formationId(), self.getFormationId());
+        assertEquals(team, self.getHeroesList());
+        for (var entry : reports.getEntriesList()) {
+            var replay = response(player, "tower.report", Map.of("floor", 1, "slot", entry.getSlot(),
+                    "reportId", entry.getReportId())).getTowerReportReplayState();
+            assertEquals(1, replay.getFloor());
+            assertEquals(entry.getSlot(), replay.getSlot());
+            assertEquals(entry.getReportId(), replay.getReportId());
+            assertEquals(clear.replay(), replay.getReplay());
+            assertEquals(replay, tower.report(player.token(), 1, entry.getSlot(), null));
+        }
+        assertEquals(clear.assetRevision(), roles.revision(player.role()));
+        assertEquals(after, roles.findById(player.role()).orElseThrow());
+        assertEquals(items, inventory.list(player.role()));
+        assertEquals(progressBefore, jdbc.queryForMap("SELECT * FROM game_tower WHERE role_id=?", player.role()));
+        assertEquals(1, jdbc.queryForObject("SELECT COUNT(*) FROM game_tower_request WHERE role_id=?",
+                Integer.class, player.role()));
+    }
+
+    /** 猜中的编号不能跨角色或跨区服取回旧内容，刷新榜单只接受严格更低战力。 */
+    @Test
+    void replacesOnlyStrictlyLowerPowerAndScopesReplayToTheCurrentSlot() {
+        var first = challenger("local-1", 6);
+        var lower = challenger("local-1", 5);
+        var other = challenger("local-2", 6);
+        assertTrue(tower.challenge(first.token(), id(), 1).won());
+        var previous = summary(tower.reports(first.token(), 1), LOWEST);
+        assertEquals(List.of(previous), tower.reports(lower.token(), 1).getEntriesList());
+        assertFailure("TOWER_REPORT_NOT_FOUND", () -> tower.report(lower.token(), 1, SELF, previous.getReportId()));
+        assertEquals(0, tower.reports(other.token(), 1).getEntriesCount());
+        assertFailure("TOWER_REPORT_NOT_FOUND", () -> tower.report(other.token(), 1, LOWEST, previous.getReportId()));
+
+        var win = tower.challenge(lower.token(), id(), 1);
+        assertTrue(win.won());
+        var current = summary(tower.reports(first.token(), 1), LOWEST);
+        assertTrue(current.getCombatPower() < previous.getCombatPower());
+        assertEquals(win.replay(), tower.report(first.token(), 1, LOWEST, current.getReportId()).getReplay());
+        assertFailure("TOWER_REPORT_EXPIRED", () -> tower.report(first.token(), 1, LOWEST, previous.getReportId()));
+        assertFailure("TOWER_REPORT_EXPIRED", () -> tower.report(lower.token(), 1, SELF, previous.getReportId()));
+        assertFailure("TOWER_REPORT_EXPIRED", () -> tower.report(first.token(), 1, SELF, current.getReportId()));
+        for (int size : List.of(5, 6)) {
+            var later = challenger("local-1", size);
+            assertTrue(tower.challenge(later.token(), id(), 1).won());
+            var reports = tower.reports(later.token(), 1);
+            assertEquals(size == 5 ? current.getCombatPower() : previous.getCombatPower(),
+                    summary(reports, SELF).getCombatPower());
+            assertEquals(current, summary(reports, LOWEST));
+        }
+        assertTrue(tower.challenge(other.token(), id(), 1).won());
+        var remote = summary(tower.reports(other.token(), 1), LOWEST);
+        assertEquals(current, summary(tower.reports(first.token(), 1), LOWEST));
+        assertFailure("TOWER_REPORT_EXPIRED", () -> tower.report(first.token(), 1, LOWEST, remote.getReportId()));
+        assertFailure("TOWER_REPORT_EXPIRED", () -> tower.report(other.token(), 1, LOWEST, current.getReportId()));
+    }
+
+    /** 两个查询入口均需有效会话、开放等级与合法楼层，未挑战的角色不会初始化进度。 */
+    @Test
+    void rejectsInvalidReportRequestsBeforeLookup() {
+        var low = player(15);
+        var player = player(16);
+        assertEquals(401, assertThrows(ResponseStatusException.class, () -> tower.reports(null, 1))
+                .getStatusCode().value());
+        assertEquals(401, assertThrows(ResponseStatusException.class, () -> tower.report(null, 1, SELF, null))
+                .getStatusCode().value());
+        assertFailure("TOWER_LEVEL", () -> tower.reports(low.token(), 1));
+        assertFailure("TOWER_LEVEL", () -> tower.report(low.token(), 1, LOWEST, null));
+        for (int floor : List.of(0, MAX_FLOOR + 1)) {
+            assertFailure("TOWER_FLOOR", () -> tower.reports(player.token(), floor));
+            assertFailure("TOWER_FLOOR", () -> tower.report(player.token(), floor, SELF, null));
+        }
+        assertFailure("TOWER_REPORT_SLOT", () -> tower.report(player.token(), 1, "FASTEST", null));
+        assertEquals(0, tower.reports(player.token(), MAX_FLOOR).getEntriesCount());
+        assertFailure("TOWER_REPORT_NOT_FOUND", () -> tower.report(player.token(), MAX_FLOOR, LOWEST, null));
+        assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM game_tower WHERE role_id=?", Integer.class, player.role()));
+    }
+
+    /** 连续争夺八个空槽，两名角色各在独立事务中同时首通，每层只保留战力较低的一份。 */
+    @Test
+    void concurrentWinnersKeepTheLowerPowerWithoutDeadlock() throws Exception {
+        var lower = challenger("local-1", 5);
+        var higher = challenger("local-1", 6);
+        var start = new CyclicBarrier(2);
+        try (var executor = Executors.newFixedThreadPool(2)) {
+            for (int floor = 1; floor <= 8; floor++) {
+                int target = floor;
+                var left = executor.submit(() -> {
+                    start.await(10, TimeUnit.SECONDS);
+                    return tower.challenge(lower.token(), id(), target);
+                });
+                var right = executor.submit(() -> {
+                    start.await(10, TimeUnit.SECONDS);
+                    return tower.challenge(higher.token(), id(), target);
+                });
+                var winner = left.get(15, TimeUnit.SECONDS);
+                assertTrue(winner.won());
+                assertTrue(right.get(15, TimeUnit.SECONDS).won());
+                var low = summary(tower.reports(lower.token(), floor), SELF);
+                var high = tower.reports(higher.token(), floor);
+                assertTrue(low.getCombatPower() < summary(high, SELF).getCombatPower());
+                assertEquals(low.getReportId(), summary(high, LOWEST).getReportId());
+                assertEquals(winner.replay(), tower.report(higher.token(), floor, LOWEST, low.getReportId()).getReplay());
+            }
+        }
+        assertEquals(8, jdbc.queryForObject(
+                "SELECT COUNT(*) FROM game_tower_lowest_report WHERE server_id='local-1' AND role_id=?",
+                Integer.class, lower.role()));
+    }
+
+    /** 极端回放超限时保留原通关奖励和回执，读取时连同信封重新检查帧大小。 */
+    @Test
+    void oversizedReplayCannotBlockRewardsOrEscapeThroughReplayEnvelope() {
+        var player = challenger("local-1", 6);
+        var first = tower.challenge(player.token(), id(), 1);
+        var initial = tower.reports(player.token(), 1);
+        var response = tower.report(player.token(), 1, SELF, null);
+        // 保持回放和回包体都小于帧上限，只有加上正常信封才超限。
+        int padding = GameProtocolCodec.FRAME_LIMIT - response.getSerializedSize() - 10;
+        var padded = first.replay().toBuilder().setAttackerName("x".repeat(padding)).build();
+        var body = response.toBuilder().setReplay(padded).build();
+        var frame = Frame.newBuilder().setVersion(1).setKind("response").setName("tower.report")
+                .setId(id()).setConnectionId(id()).setOk(true).setTowerReportReplayState(body).build();
+        assertTrue(body.getSerializedSize() < GameProtocolCodec.FRAME_LIMIT);
+        assertTrue(frame.getSerializedSize() > GameProtocolCodec.FRAME_LIMIT);
+        jdbc.update("UPDATE game_tower_self_report SET replay_blob=? WHERE role_id=?", padded.toByteArray(), player.role());
+        assertFailure("TOWER_REPORT_TOO_LARGE", () -> tower.report(player.token(), 1, SELF, null));
+        assertEquals(first.replay(), tower.report(player.token(), 1, LOWEST, null).getReplay());
+
+        // 仅放大当前线程真实战斗编码后的回放，挑战、发奖、回执及事务仍走真实入口。
+        TowerService.Settlement second;
+        try (var ignored = mockStatic(HeroBattleReplayProtocolUtils.class, invocation -> {
+            var encoded = invocation.callRealMethod();
+            if (encoded instanceof BattleReplay replay) {
+                var phase = replay.getPhases(0);
+                int repeats = GameProtocolCodec.FRAME_LIMIT / phase.getSerializedSize() + 1;
+                return replay.toBuilder().addAllPhases(Collections.nCopies(repeats, phase)).build();
+            }
+            return encoded;
+        })) {
+            second = tower.challenge(player.token(), id(), 2);
+        }
+        assertTrue(second.won());
+        assertTrue(second.replay().getSerializedSize() > GameProtocolCodec.FRAME_LIMIT);
+        assertEquals(2, progress.highestCleared(player.role()));
+        assertEquals(first.assetRevision() + 1, second.assetRevision());
+        assertEquals(first.state().floors().get(1).firstRewards(), actual(second));
+        // 真实重发挑战：仅将出站超限转为可保持连接的业务提示，其他编码错误仍交由会话层处理。
+        var tooLarge = assertThrows(GameProtocolCodec.FrameTooLargeException.class,
+                () -> response(player, "tower.challenge", Map.of("requestId", second.requestId(), "floor", 2)));
+        var rejection = assertInstanceOf(SocketRejectedException.class, socket.responseRejected("tower.challenge", tooLarge));
+        assertEquals("TOWER_REPORT_TOO_LARGE", rejection.code());
+        assertFalse(rejection.retryable());
+        assertSame(tooLarge, socket.responseRejected("tower.sweep", tooLarge));
+        var malformed = new IllegalArgumentException("Frame too large");
+        assertSame(malformed, socket.responseRejected("tower.challenge", malformed));
+        assertEquals(second, tower.challenge(player.token(), second.requestId(), 2));
+        assertEquals(second.assetRevision(), roles.revision(player.role()));
+        assertEquals(second.state(), tower.current(player.token()));
+        assertEquals(initial, tower.reports(player.token(), 1));
+        assertEquals(0, tower.reports(player.token(), 2).getEntriesCount());
     }
 
     /** 升级 V56 角色时保留旧领取与冻结回执，历史达层时刻仍为空。 */
@@ -329,7 +573,9 @@ class TowerServiceTest {
                         report_bytes,receipt_json,receipt_hash) VALUES (?,?,?,?,?,?,?,?)
                     """, claimedRole, request, "MILESTONE", 1, 0L, null, frozen.json(), frozen.hash());
 
-            Flyway.configure().dataSource(source).target("111").load().migrate();
+            Flyway.configure().dataSource(source).target("112").load().migrate();
+            assertEquals(0, historical.queryForObject("SELECT COUNT(*) FROM game_tower_self_report", Integer.class));
+            assertEquals(0, historical.queryForObject("SELECT COUNT(*) FROM game_tower_lowest_report", Integer.class));
             for (String role : List.of(claimedRole, otherRole)) {
                 assertNull(historical.queryForObject("SELECT highest_cleared_at_seconds FROM game_tower WHERE role_id=?",
                         Long.class, role));
@@ -369,10 +615,39 @@ class TowerServiceTest {
         return jdbc.queryForObject("SELECT highest_cleared_at_seconds FROM game_tower WHERE role_id=?", Long.class, role);
     }
 
+    /** 发送真实协议编解码后的请求，核对带请求号与连接号的完整响应。 */
+    private Frame response(Player player, String name, Map<String, Object> body) throws Exception {
+        var context = new GameSocketContext(player.token(), player.role(), "local-1", id(), id(), null);
+        var request = GameProtocolCodec.encode(Map.of("version", 1, "kind", "request", "name", name,
+                "id", context.requestId(), "connectionId", context.connectionId(), "body", body));
+        var reply = socket.handle(context, name, GameProtocolCodec.decode(request).path("body"));
+        byte[] frame = GameProtocolCodec.encode(Map.of("version", 1, "kind", "response", "name", name,
+                "id", context.requestId(), "connectionId", context.connectionId(), "ok", true, "body", reply));
+        assertTrue(frame.length <= 262_144);
+        return Frame.parseFrom(frame);
+    }
+
+    /** 按槽名查找，避免依赖列表的返回次序。 */
+    private static TowerReportSummary summary(TowerReportListState reports, String slot) {
+        return reports.getEntriesList().stream().filter(entry -> entry.getSlot().equals(slot)).findFirst().orElseThrow();
+    }
+
+    /** 从同一强队截取不同人数，使实际出战战力可比较。 */
+    private Player challenger(String serverId, int size) {
+        var player = player(16, serverId);
+        tower.saveFormation(player.token(), 0, 1, strongTeam(player).subList(0, size));
+        return player;
+    }
+
     /** 建立独立角色，不从开发工具注入已有幻境或 VIP 进度。 */
     private Player player(int level) {
+        return player(level, "local-1");
+    }
+
+    /** 同区与跨区角色都通过正常登录获得各自的会话。 */
+    private Player player(int level, String serverId) {
         String account = "tower_" + id().substring(0, 8);
-        var logged = login.login(account);
+        var logged = login.login(account, serverId);
         var role = logged.role().id();
         jdbc.update("UPDATE game_role SET role_level=?,gold=0,diamonds=100 WHERE id=?", level, role);
         return new Player(account, role, "Bearer " + logged.session().accessToken());

@@ -18,6 +18,8 @@ import com.funsgamex.mxzg.lineup.MainFormationRules;
 import com.funsgamex.mxzg.lineup.MainFormationStateService;
 import com.funsgamex.mxzg.network.AssetSyncService;
 import com.funsgamex.mxzg.protocol.GameProtocol.BattleReplay;
+import com.funsgamex.mxzg.protocol.GameProtocol.TowerReportListState;
+import com.funsgamex.mxzg.protocol.GameProtocol.TowerReportReplayState;
 import com.funsgamex.mxzg.quest.QuestMetric;
 import com.funsgamex.mxzg.quest.QuestProgressEvent;
 import com.funsgamex.mxzg.reward.RewardGrantResult;
@@ -28,12 +30,15 @@ import com.funsgamex.mxzg.role.RoleProfile;
 import com.funsgamex.mxzg.role.RoleRepository;
 import com.funsgamex.mxzg.time.GameClock;
 import com.funsgamex.mxzg.tower.TowerRepository.Progress;
+import com.funsgamex.mxzg.tower.TowerReport.Slot;
 import java.time.Instant;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Stream;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -43,6 +48,8 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class TowerService {
+    private static final Logger LOG = LoggerFactory.getLogger(TowerService.class);
+
     /** 与客户端报价使用的精确整数范围相同。 */
     private static final long MAX_DIAMONDS = 9_007_199_254_740_991L;
 
@@ -172,6 +179,42 @@ public class TowerService {
         return state(role, current);
     }
 
+    /** 仅返回本服本层最低战力与本人本层最近首通，不触发进度初始化或精力恢复。 */
+    @Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED)
+    public TowerReportListState reports(String token, int floor) {
+        var profile = reportAccess(token, floor);
+        return TowerReportListState.newBuilder().setFloor(floor)
+                .addAllEntries(tower.summaries(profile, floor)).build();
+    }
+
+    /** 只读当前可见的单份回放。带编号时拒绝已被替换的槽位，避免误播他人的新纪录。 */
+    @Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED)
+    public TowerReportReplayState report(String token, int floor, String slot, String reportId) {
+        var profile = reportAccess(token, floor);
+        Slot selected;
+        try {
+            selected = Slot.valueOf(slot);
+        } catch (IllegalArgumentException | NullPointerException invalid) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "TOWER_REPORT_SLOT");
+        }
+        var current = tower.report(profile, floor, selected);
+        if (current == null) {
+            throw rejected("TOWER_REPORT_NOT_FOUND");
+        }
+        if (reportId != null && !current.id().equals(reportId)) {
+            throw rejected("TOWER_REPORT_EXPIRED");
+        }
+        if (current.replay() != null) {
+            var response = TowerReport.replayState(floor, selected, current.id(), current.replay());
+            if (TowerReport.fitsFrame(response)) {
+                return response;
+            }
+        }
+        LOG.warn("幻境塔回放超过单帧上限，拒绝读取 server={} floor={} slot={} report={}",
+                profile.serverId(), floor, selected, current.id());
+        throw rejected("TOWER_REPORT_TOO_LARGE");
+    }
+
     /** 只保存幻境阵型，不改主线出阵；首次确认默认草稿也会建立专用阵容。 */
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public State saveFormation(String token, long expectedVersion, int formationId, List<Lineup.Slot> slots) {
@@ -253,16 +296,28 @@ public class TowerService {
                     .formatted(profile.nickname(), outcome.floor()), 172,
                     List.of(profile.nickname(), Integer.toString(outcome.floor())));
         }
+        if (action == Action.CHALLENGE && result.won() && result.floor() <= TowerReport.MAX_FLOOR) {
+            saveVictory(profile, outcome);
+        }
         return result;
     }
 
-    /** 持有一次操作的进度、奖励及领奖公告标记，由外层事务一起提交。 */
-    private record Outcome(int floor, Progress progress, BattleReplay replay, List<Reward> rewards, boolean announce) {
-        /** 挑战和扫荡仅结算进度、战报与奖励，不触发里程碑公告。 */
-        private Outcome(int floor, Progress progress, BattleReplay replay, List<Reward> rewards) {
-            this(floor, progress, replay, rewards, false);
+    /** 最后再竞争本服单层槽位。按较长的最低战力槽名核算信封，超限仅跳过两槽存档。 */
+    private void saveVictory(RoleProfile profile, Outcome outcome) {
+        var report = TowerReport.freeze(outcome.floor(), outcome.progress().highestClearedAtSeconds(),
+                outcome.input(), outcome.replay());
+        var response = TowerReport.replayState(report.floor(), Slot.LOWEST_POWER, report.id(), report.replay());
+        if (!TowerReport.fitsFrame(response)) {
+            LOG.warn("幻境塔回放超过单帧上限，跳过存档 server={} floor={} report={}",
+                    profile.serverId(), report.floor(), report.id());
+            return;
         }
+        tower.saveReport(profile, report);
     }
+
+    /** 同一操作的结算数据，只有挑战带本场战斗输入，用于胜利时冻结战力。 */
+    private record Outcome(int floor, Progress progress, BattleReplay replay, List<Reward> rewards,
+                           boolean announce, HeroBattleInputService.Input input) {}
 
     /** 挑战下一层。胜场记录首通时刻，失败消耗精力且在首次跌破上限时开始计时。 */
     private Outcome fight(RoleProfile role, Progress before, int floor, Instant now, ThreadLocalRandom random) {
@@ -278,8 +333,9 @@ public class TowerService {
         }
         var rule = config.floors().get(floor - 1);
         BattleReplay report;
+        HeroBattleInputService.Input input;
         try {
-            var input = battleInputs.forFormation(role.id(), before.formationVersion(), before.formationId(), slots);
+            input = battleInputs.forFormation(role.id(), before.formationVersion(), before.formationId(), slots);
             var result = battles.configured("tower:" + floor, input, rule.enemies(), chance -> random.nextDouble() < chance);
             report = HeroBattleReplayProtocolUtils.encode(result.battle()).toBuilder()
                 .setAttackerName(role.nickname()).setDefenderName(config.opponentName().formatted(floor)).build();
@@ -293,7 +349,7 @@ public class TowerService {
                 before.energy() - (won ? 0 : 1), energyTime,
                 before.sweepTimes(), before.sweepResetAtSeconds(),
                 before.formationVersion(), before.formationId());
-        return new Outcome(floor, after, report, won ? rule.firstRewards() : List.of());
+        return new Outcome(floor, after, report, won ? rule.firstRewards() : List.of(), false, input);
     }
 
     /** 按当日扫荡序号扣费，拒绝过期报价与非最高已通关楼层。 */
@@ -314,7 +370,7 @@ public class TowerService {
         var after = new Progress(before.highestCleared(), before.highestClearedAtSeconds(), before.energy(), before.energyTimeSeconds(),
                 before.sweepTimes() + 1, before.sweepResetAtSeconds(),
                 before.formationVersion(), before.formationId());
-        return new Outcome(floor, after, null, config.floors().get(floor - 1).sweepRewards());
+        return new Outcome(floor, after, null, config.floors().get(floor - 1).sweepRewards(), false, null);
     }
 
     /** 验证指定档位资格并保存领取记录，返回奖励与旧配置的公告标记。 */
@@ -326,7 +382,7 @@ public class TowerService {
             throw rejected("TOWER_MILESTONE_CLAIMED");
         }
         tower.saveMilestoneClaim(role, milestoneId);
-        return new Outcome(milestone.floor(), before, null, milestone.rewards(), milestone.announce());
+        return new Outcome(milestone.floor(), before, null, milestone.rewards(), milestone.announce(), null);
     }
 
     /** 进入角色锁后重新判断会话和旧开门等级，避免旧连接在等待期间继续操作。 */
@@ -336,6 +392,20 @@ public class TowerService {
         if (!role.equals(sessions.requireRole(token))) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "UNAUTHENTICATED");
         }
+        return requireProfile(role);
+    }
+
+    /** 只读请求从有效会话取角色，无需写锁或查询本人的通关进度。 */
+    private RoleProfile reportAccess(String token, int floor) {
+        var profile = requireProfile(sessions.requireRole(token));
+        if (floor < 1 || floor > config.floors().size() || floor > TowerReport.MAX_FLOOR) {
+            throw rejected("TOWER_FLOOR");
+        }
+        return profile;
+    }
+
+    /** 战报和玩法入口共用相同的等级门槛，区服只取持久角色资料。 */
+    private RoleProfile requireProfile(String role) {
         var profile = roles.findById(role).orElseThrow();
         if (profile.level() < config.minimumLevel()) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "TOWER_LEVEL");

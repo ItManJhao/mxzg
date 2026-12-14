@@ -136,6 +136,12 @@ class MySqlIT {
             seedLegacyPrivilegeBeforeMigration();
             org.flywaydb.core.Flyway.configure().dataSource(mysql.url(), mysql.user, mysql.password)
                     .cleanDisabled(true).target("103").load().migrate();
+            try (var connection = mysql.connect(); var statement = connection.createStatement()) {
+                statement.executeUpdate("""
+                        INSERT INTO game_black_market_purchase(role_id,product_id,reset_at,purchased)
+                        VALUES ('00000000-0000-4000-8000-000000000001',1,1800000000,2)
+                        """);
+            }
             if (mysql.fastFixtureMigrations) {
                 // V104 由按默认持久化策略重启的实例执行，业务用例也沿用默认策略。
                 mysql.restart();
@@ -385,7 +391,7 @@ class MySqlIT {
         assertEquals(code, assertThrows(ResponseStatusException.class, action::run).getStatusCode().value());
     }
 
-    /** 从 V3 存量结构升级至 V111，真实 MySQL 列类型、索引和约束须可查询。 */
+    /** 从 V3 存量结构升级至 V112，真实 MySQL 列类型、索引和约束须可查询。 */
     @Test @Order(1) void emptySchemaMigratesWithRealMysqlTypesAndConstraints() {
         assertEquals(500,number("SELECT gold FROM game_role WHERE login_account='it_v3_migration'"));
         assertEquals(2,number("SELECT hero_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
@@ -397,8 +403,20 @@ class MySqlIT {
         assertEquals(0,number("SELECT evolve_type FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(0,number("SELECT evolve_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(1, number("SELECT @@GLOBAL.innodb_flush_log_at_trx_commit"));
-        assertEquals("111", appliedMigrations().getLast());
-        System.out.println("[MYSQL-IT] V3 synthetic role/hero/inventory retained after V111; stage=0, evolution=0/0");
+        assertEquals("112", appliedMigrations().getLast());
+        String legacy = "00000000-0000-4000-8000-000000000001";
+        jdbc.update("""
+                INSERT INTO game_black_market_purchase(role_id,shop_type,product_id,reset_at,purchased)
+                VALUES (?,101000,1,1800000000,3)
+                """, legacy);
+        assertEquals(List.of(2, 3), jdbc.queryForList("""
+                SELECT purchased FROM game_black_market_purchase
+                WHERE role_id=? AND product_id=1 AND reset_at=1800000000 AND shop_type IN (100800,101000)
+                ORDER BY shop_type
+                """, Integer.class, legacy));
+        assertEquals(0, number("SELECT COUNT(*) FROM game_tower_self_report"));
+        assertEquals(0, number("SELECT COUNT(*) FROM game_tower_lowest_report"));
+        System.out.println("[MYSQL-IT] V112 retained legacy role, hero, inventory and stall limits; no fabricated replays");
         assertEquals("bigint", jdbc.queryForObject("SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_inventory' AND COLUMN_NAME='quantity'", String.class));
         assertEquals("timestamp", jdbc.queryForObject("SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_session' AND COLUMN_NAME='expires_at'", String.class));
         assertEquals(1, number("SELECT COUNT(DISTINCT INDEX_NAME) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_role' AND INDEX_NAME='uq_role_account_server' AND NON_UNIQUE=0"));
@@ -1882,6 +1900,44 @@ class MySqlIT {
             clock.reset();
             jdbc.update("UPDATE game_server SET opened_at_seconds=? WHERE id=?", previous, server);
         }
+    }
+
+    /** 独立角色同时争用首层空槽，InnoDB 提交后个人与最低战力槽须指向真实胜者的同一份回放。 */
+    @Test @Order(2)
+    void concurrentTowerClearsKeepOnlyLowestPowerOnMysql() throws Exception {
+        var tower = app.getBean(com.funsgamex.mxzg.tower.TowerService.class);
+        var players = List.of(player(), player(), player());
+        int level = 60;
+        for (var player : players) {
+            jdbc.update("UPDATE game_role SET role_level=16 WHERE id=?", player.id());
+            var slots = new ArrayList<Lineup.Slot>();
+            int[] templates = {10104004, 10505005, 10204005, 10204004, 10405005};
+            int[] positions = {2, 3, 5, 6, 7};
+            for (int i = 0; i < templates.length; i++) {
+                String hero = UUID.randomUUID().toString();
+                jdbc.update("INSERT INTO game_hero(id,role_id,template_id,hero_level,star) VALUES (?,?,?,?,?)",
+                        hero, player.id(), templates[i], level, i == 1 || i == 4 ? 5 : 4);
+                slots.add(new Lineup.Slot(positions[i], hero));
+            }
+            level += 10;
+            tower.saveFormation(player.token(), tower.current(player.token()).formationVersion(), 1, slots);
+        }
+        var start = new CyclicBarrier(players.size());
+        try (var pool = Executors.newVirtualThreadPerTaskExecutor()) {
+            var attempts = players.stream().map(player -> pool.submit(() -> {
+                start.await(10, TimeUnit.SECONDS);
+                return tower.challenge(player.token(), UUID.randomUUID().toString(), 1).won();
+            })).toList();
+            for (var attempt : attempts) {
+                assertTrue(attempt.get(30, TimeUnit.SECONDS));
+            }
+        }
+        assertEquals(3, number("SELECT COUNT(DISTINCT combat_power) FROM game_tower_self_report WHERE floor=1"));
+        assertEquals(1, number("""
+                SELECT COUNT(*) FROM game_tower_lowest_report l JOIN game_tower_self_report s ON s.role_id=l.role_id
+                WHERE l.server_id='local-1' AND l.floor=1 AND l.report_id=s.report_id AND l.replay_blob=s.replay_blob
+                AND l.combat_power=(SELECT MIN(combat_power) FROM game_tower_self_report WHERE floor=1)
+                """));
     }
 
     /** V111 保留真实 V56 缺失时刻，MySQL 按层数、达层时刻和稳定键排序并尊重 50/100 上限。 */

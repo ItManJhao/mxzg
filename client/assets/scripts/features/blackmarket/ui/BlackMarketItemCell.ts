@@ -8,6 +8,7 @@ import { GlobalConfig } from "../../../game/config/GlobalConfig";
 import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { UIButton } from "../../../kernel/framework/ui/UIButton";
 import { PriceButton } from "../../common/ui/PriceButton";
+import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
 import { BagItemView } from "../../bag/ui/BagItemView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import type { BlackMarketOffer } from "../data/BlackMarketData";
@@ -22,7 +23,7 @@ export class BlackMarketItemCell extends Component {
     @property(Node) private _warmCard: Node | null = null;
     /** 每份商品的配置名称。 */
     @property(Label) private _title: Label | null = null;
-    /** 当前周期已购和上限，无限量商品隐藏文案。 */
+    /** 当前周期已购和上限，永久货架也明确展示不限购。 */
     @property(Label) private _limit: Label | null = null;
     /** 价签按钮只打开购买确认窗。 */
     @property(PriceButton) private _purchase: PriceButton | null = null;
@@ -44,9 +45,9 @@ export class BlackMarketItemCell extends Component {
     /**
      * 绑定实际报价和可售状态。限购前缀已由页面按货架周期决定。
      * @param warmCard true 使用非摊位货架的暖色卡底。
-     * @param busy true 表示后台查询或结算期间停用价签。
+     * @param disabled 查询、结算或货架未开放时只停用价签，保留物品预览。
      */
-    public render(offer: BlackMarketOffer, limitKey: string, warmCard: boolean, busy: boolean, affordable: boolean,
+    public render(offer: BlackMarketOffer, limitKey: string, warmCard: boolean, disabled: boolean, affordable: boolean,
         describe: () => void, buy: () => void): void {
         const item = this._itemNode?.getComponent(BagItemView);
         if (!item) {
@@ -65,12 +66,14 @@ export class BlackMarketItemCell extends Component {
         }
         this._warmCard!.active = warmCard;
         this._title!.string = face.title;
-        this._limit!.string = offer.purchaseLimit
-            ? GlobalI18n.instance.t(limitKey, offer.purchased, offer.purchaseLimit) : "";
+        this._limit!.string = offer.purchaseLimit === 0
+            ? GlobalI18n.instance.t("blackmarket.unlimited")
+            : GlobalI18n.instance.t(limitKey, offer.purchased, offer.purchaseLimit);
         this._promotion!.active = offer.discount > 0 && offer.discount < 100;
         this._purchase!.configure(soldOut ? { kind: "done", textKey: "shop.soldOut" } : {
             kind: "currency", itemId: offer.costItemId, amount: offer.costQuantity,
-            affordable, disabled: busy || !offer.purchasable,
+            amountText: LocalizedNumberUtils.formatCompact(offer.costQuantity), affordable,
+            disabled: disabled || !offer.purchasable,
         }, buy);
     }
 

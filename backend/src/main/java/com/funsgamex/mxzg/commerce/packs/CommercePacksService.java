@@ -108,6 +108,18 @@ public class CommercePacksService {
         });
     }
 
+    /** 按区服自然日只读判定 020 日礼包是否在售，供黑市使用，不占用或释放角色的购买额度。 */
+    @Transactional(readOnly = true)
+    public boolean dailyPacksOpen(String serverId, long nowSeconds) {
+        LocalDate today = date(Instant.ofEpochSecond(nowSeconds));
+        LocalDate opening = openingDate(serverId);
+        if (opening == null || today.isBefore(opening)) {
+            return false;
+        }
+        Period period = packPeriod(DAILY, opening, today);
+        return !rules.offers(DAILY, period.turnIndex()).isEmpty();
+    }
+
     /** 认证角色可一次读取全部礼包周期，单周期查询仍使用同一份数据。 */
     public PacksStatus packsStatus(String serverId, String roleId, String periodType) {
         List<String> types = requestedTypes(periodType);

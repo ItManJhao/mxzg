@@ -241,6 +241,8 @@ export const PREFAB_UUID: Readonly<Record<string, string>> = {
   "bundles/module/tower/prefabs/TowerFloorDetailView": "de6e763d-cca3-4476-ad75-1125c4dc9965",
   "bundles/module/tower/prefabs/TowerMilestoneCell": "6b77f0ec-a462-49b5-ad51-eea2d05c3d91",
   "bundles/module/tower/prefabs/TowerMilestoneView": "544448a6-29e6-4ed1-8a04-e9643415c073",
+  "bundles/module/tower/prefabs/TowerReportCell": "2e75ebfc-5f25-43f2-98e7-5a890be2abb2",
+  "bundles/module/tower/prefabs/TowerReportView": "4512312f-5598-408c-8183-2a3302ced50d",
   "bundles/module/tower/prefabs/TowerView": "3bbf0f01-a249-4e6c-9fda-228f9fb81caf",
   "bundles/module/trial/prefabs/TrialDifficultyView": "060c70f3-2822-54a7-858a-b5e3e4811b30",
   "bundles/module/trial/prefabs/TrialShopCell": "0d951a4c-8ea4-4a77-9360-eedc2f995155",

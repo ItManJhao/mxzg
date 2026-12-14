@@ -1,11 +1,13 @@
 /**
- * 黑市入口、固定货架及道具兑换。道具限购按区服自然日重置，竞技货架共用竞技场业务。
+ * 黑市入口及兑换。道具按区服自然日限购，英雄货架跟随日礼包开放，竞技货架共用竞技场业务。
  * 角色锁保护扣款、发奖、任务计数与原回执，展示中的其他策划货架不能提交交易。
  */
 package com.funsgamex.mxzg.blackmarket;
 
 import com.funsgamex.mxzg.arena.ArenaSeasonService;
 import com.funsgamex.mxzg.auth.SessionService;
+import com.funsgamex.mxzg.commerce.packs.CommercePacksService;
+import com.funsgamex.mxzg.inventory.InventoryService;
 import com.funsgamex.mxzg.market.MarketService.Offer;
 import com.funsgamex.mxzg.quest.QuestMetric;
 import com.funsgamex.mxzg.quest.QuestProgressEvent;
@@ -38,6 +40,9 @@ public class BlackMarketService {
     /** 按当前角色等级可见的页签；available 表示允许进入实际交易。 */
     public record Tab(int shopType, String name, int minimumLevel, boolean available) {}
 
+    /** 同次请求以同一份区服开放状态决定成交资格、商品可买状态与全部页签。 */
+    private record Shelf(BlackMarketRules.Catalog catalog, boolean available, List<Tab> tabs) {}
+
     /**
      * 当前摊位的实际报价、买入计数和页签。shelfVersion 为当前期次结束的 Unix 秒；永久货架固定为 1。
      * nextRefreshAt 为原策划允许显示的下次自动刷新秒，0 表示界面不展示刷新时间。
@@ -64,7 +69,11 @@ public class BlackMarketService {
     private final BlackMarketRules rules;
     /** 同一个竞技场商品账本，原竞技场入口和黑市入口都使用它。 */
     private final ArenaSeasonService arena;
-    /** 道具摊位使用的真实发奖和资产同步服务。 */
+    /** 020 日礼包的区服周期由礼包服务统一判定。 */
+    private final CommercePacksService packs;
+    /** 英雄货架从普通背包扣除英雄之证。 */
+    private final InventoryService inventory;
+    /** 固定货架使用的真实发奖和资产同步服务。 */
     private final RewardGrantService grants;
     /** 道具购买提交后走原奖励交付通道。 */
     private final RewardFeedbackService feedback;
@@ -75,30 +84,36 @@ public class BlackMarketService {
 
     /** 装配黑市领域依赖，预检当前开放道具全部可真实发放。 */
     BlackMarketService(SessionService sessions, RoleRepository roles, BlackMarketRepository market,
-                       BlackMarketRules rules, ArenaSeasonService arena, RewardGrantService grants,
-                       RewardFeedbackService feedback, GameClock clock, ApplicationEventPublisher events) {
+                       BlackMarketRules rules, ArenaSeasonService arena, CommercePacksService packs,
+                       InventoryService inventory, RewardGrantService grants, RewardFeedbackService feedback,
+                       GameClock clock, ApplicationEventPublisher events) {
         this.sessions = sessions;
         this.roles = roles;
         this.market = market;
         this.rules = rules;
         this.arena = arena;
+        this.packs = packs;
+        this.inventory = inventory;
         this.grants = grants;
         this.feedback = feedback;
         this.clock = clock;
         this.events = events;
-        grants.requireSupported(rules.catalog(BlackMarketRules.STALL).products().stream()
-                .map(BlackMarketRules.Product::itemId).distinct().toList());
+        for (int shopType : List.of(BlackMarketRules.STALL, BlackMarketRules.HERO)) {
+            grants.requireSupported(rules.catalog(shopType).products().stream()
+                    .map(BlackMarketRules.Product::itemId).distinct().toList());
+        }
     }
 
     /** 按角色真实等级查询指定摊位。跨日显示期次重置后的计数，读取不写数据库。 */
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public State list(String token, int shopType) {
         var role = role(sessions.requireRole(token));
-        var catalog = requireCatalog(role, shopType);
+        long now = clock.epochSeconds();
+        var shelf = requireShelf(role, shopType, now);
         if (shopType == BlackMarketRules.ARENA) {
-            return arenaState(role, catalog, arena.shop(token));
+            return arenaState(shelf, arena.shop(token));
         }
-        return catalogState(role, catalog, refreshAt(catalog, clock.epochSeconds()));
+        return catalogState(role, shelf, shelfVersion(shelf.catalog(), now));
     }
 
     /**
@@ -126,76 +141,87 @@ public class BlackMarketService {
         }
 
         var role = role(roleId);
-        var catalog = requireCatalog(role, shopType);
-        if (!catalog.available()) {
+        long now = clock.epochSeconds();
+        var shelf = requireShelf(role, shopType, now);
+        if (!shelf.available()) {
             throw failure(HttpStatus.FORBIDDEN, "BLACK_MARKET_UNAVAILABLE");
         }
-        long now = clock.epochSeconds();
-        long resetAt = shopType == BlackMarketRules.ARENA ? arena.shop(token).refreshAt() : refreshAt(catalog, now);
-        if (shelfVersion != resetAt) {
+        long version = shopType == BlackMarketRules.ARENA
+                ? arena.shop(token).refreshAt() : shelfVersion(shelf.catalog(), now);
+        if (shelfVersion != version) {
             throw failure(HttpStatus.CONFLICT, "BLACK_MARKET_SHELF_CHANGED");
         }
         var receipt = shopType == BlackMarketRules.ARENA
-                ? buyArena(token, requestId, role, catalog, command)
-                : buyStall(requestId, role, catalog, command, now);
+                ? buyArena(token, requestId, role, shelf, command)
+                : buyCatalog(requestId, role, shelf, command, now);
         market.saveReceipt(command, receipt);
         return receipt;
     }
 
     /** 竞技场服务保留原报价、扣币和购买账本，黑市仅将已成交状态转换为通用展示。 */
-    private Receipt buyArena(String token, String requestId, RoleProfile role, BlackMarketRules.Catalog catalog,
+    private Receipt buyArena(String token, String requestId, RoleProfile role, Shelf shelf,
                              BlackMarketRepository.Command command) {
         var result = arena.buy(token, requestId, command.productId(), command.count(), command.shelfVersion());
         if (result.state().refreshAt() != command.shelfVersion()) {
             throw failure(HttpStatus.CONFLICT, "BLACK_MARKET_SHELF_CHANGED");
         }
-        return new Receipt(requestId, role.id(), result.notice().assetRevision(), arenaState(role, catalog, result.state()));
+        return new Receipt(requestId, role.id(), result.notice().assetRevision(), arenaState(shelf, result.state()));
     }
 
-    /** 在同一事务校验货品、扣钻、发奖及累计实际购买份数；失败不会新增任何计数。 */
-    private Receipt buyStall(String requestId, RoleProfile role, BlackMarketRules.Catalog catalog,
-                             BlackMarketRepository.Command command, long now) {
-        var product = catalog.products().stream().filter(row -> row.id() == command.productId()
+    /** 持角色锁扣款、发奖并登记真实商店类型。不限购商品不读写购买量，失败整笔回滚。 */
+    private Receipt buyCatalog(String requestId, RoleProfile role, Shelf shelf,
+                               BlackMarketRepository.Command command, long now) {
+        var product = shelf.catalog().products().stream().filter(row -> row.id() == command.productId()
                         && role.level() >= row.minimumLevel()).findFirst()
                 .orElseThrow(() -> failure(HttpStatus.CONFLICT, "BLACK_MARKET_PRODUCT_MISSING"));
         String roleId = role.id();
-        if (market.clergyLevel(roleId) < product.requiredClergy()) {
+        if (product.requiredClergy() > 0 && market.clergyLevel(roleId) < product.requiredClergy()) {
             throw failure(HttpStatus.FORBIDDEN, "BLACK_MARKET_CLERGY_REQUIRED");
         }
-        long resetAt = command.shelfVersion();
-        int purchased = market.purchases(roleId, resetAt).getOrDefault(product.id(), 0);
-        long total = (long) purchased + command.count();
-        if (total > product.purchaseLimit()) {
-            throw failure(HttpStatus.CONFLICT, "BLACK_MARKET_LIMIT");
+        int shopType = command.shopType();
+        long version = command.shelfVersion();
+        if (product.purchaseLimit() > 0) {
+            int purchased = market.purchases(roleId, shopType, version).getOrDefault(product.id(), 0);
+            if (command.count() > product.purchaseLimit() - purchased) {
+                throw failure(HttpStatus.CONFLICT, "BLACK_MARKET_LIMIT");
+            }
+            market.savePurchase(roleId, shopType, product.id(), version, purchased + command.count());
         }
-        if (!roles.debitDiamonds(roleId, Math.multiplyExact(product.costQuantity(), command.count()))) {
+        long cost = Math.multiplyExact(product.costQuantity(), command.count());
+        boolean paid = switch (shopType) {
+            case BlackMarketRules.STALL -> roles.debitDiamonds(roleId, cost);
+            case BlackMarketRules.HERO -> inventory.debit(roleId, product.costItemId(), cost);
+            default -> throw new IllegalStateException("黑市货架未配置扣费方式：" + shopType);
+        };
+        if (!paid) {
             throw failure(HttpStatus.CONFLICT, "BLACK_MARKET_INSUFFICIENT");
         }
-        market.savePurchase(roleId, product.id(), resetAt, Math.toIntExact(total));
         var reward = new Reward(product.itemId(), Math.multiplyExact(product.quantity(), command.count()));
         var actual = grants.grant(roleId, List.of(reward), new RewardGrantService.Context(now, 0),
                 ThreadLocalRandom.current());
         long revision = roles.revision(roleId);
-        events.publishEvent(new QuestProgressEvent(roleId, QuestMetric.SHOP_BUY,
-                BlackMarketRules.STALL, command.count(), now));
+        events.publishEvent(new QuestProgressEvent(roleId, QuestMetric.SHOP_BUY, shopType, command.count(), now));
         feedback.publish(UUID.randomUUID().toString(), roleId, revision, RewardFeedbackService.Mode.POPUP, actual, requestId);
-        return new Receipt(requestId, roleId, revision, catalogState(role, catalog, resetAt));
+        return new Receipt(requestId, roleId, revision, catalogState(role, shelf, version));
     }
 
     /** 保留原商品顺序与成交价，按当前角色等级和真神职标出可买状态。 */
-    private State catalogState(RoleProfile role, BlackMarketRules.Catalog catalog, long resetAt) {
-        int clergy = catalog.available() ? market.clergyLevel(role.id()) : 0;
-        var purchased = catalog.available() ? market.purchases(role.id(), resetAt) : Map.<Integer, Integer>of();
+    private State catalogState(RoleProfile role, Shelf shelf, long version) {
+        var catalog = shelf.catalog();
+        int clergy = shelf.available() ? market.clergyLevel(role.id()) : 0;
+        var purchased = shelf.available() && catalog.products().stream().anyMatch(row -> row.purchaseLimit() > 0)
+                ? market.purchases(role.id(), catalog.shopType(), version) : Map.<Integer, Integer>of();
         var offers = catalog.products().stream().filter(product -> role.level() >= product.minimumLevel())
                 .map(row -> new Offer(row.id(), row.itemId(), row.quantity(), row.costItemId(), row.costQuantity(),
-                        row.purchaseLimit(), purchased.getOrDefault(row.id(), 0), row.discount(),
-                        catalog.available() && clergy >= row.requiredClergy())).toList();
-        return new State(catalog.shopType(), Math.max(1, resetAt), catalog.showRefreshTime() ? resetAt : 0,
-                catalog.currencyItemId(), tabs(role), offers);
+                        row.purchaseLimit(), row.purchaseLimit() > 0 ? purchased.getOrDefault(row.id(), 0) : 0,
+                        row.discount(), shelf.available() && clergy >= row.requiredClergy())).toList();
+        return new State(catalog.shopType(), version, catalog.showRefreshTime() ? version : 0,
+                catalog.currencyItemId(), shelf.tabs(), offers);
     }
 
     /** 共享竞技场当前商品、报价及限购，不复制竞技货架或推断已购数量。 */
-    private State arenaState(RoleProfile role, BlackMarketRules.Catalog catalog, ArenaSeasonService.ShopState state) {
+    private State arenaState(Shelf shelf, ArenaSeasonService.ShopState state) {
+        var catalog = shelf.catalog();
         var offers = state.offers().stream().map(row -> {
             if (row.rewards().size() != 1) {
                 throw new IllegalStateException("黑市竞技场展示仅支持单项配置商品：" + row.id());
@@ -205,13 +231,7 @@ public class BlackMarketService {
                     row.purchaseLimit(), row.purchased(), 100, true);
         }).toList();
         return new State(catalog.shopType(), state.refreshAt(), state.refreshAt(), catalog.currencyItemId(),
-                tabs(role), offers);
-    }
-
-    /** 投影已达到最低等级的原页签，未恢复交易的页签仍带可读的实际目录。 */
-    private List<Tab> tabs(RoleProfile role) {
-        return rules.visibleTabs(role.level()).stream()
-                .map(record -> new Tab(record.shopType(), record.name(), record.minimumLevel(), record.available())).toList();
+                shelf.tabs(), offers);
     }
 
     /** 查找真实角色，身份失效不读取或写入摊位。 */
@@ -219,8 +239,8 @@ public class BlackMarketService {
         return roles.findById(roleId).orElseThrow(() -> failure(HttpStatus.UNAUTHORIZED, "UNAUTHENTICATED"));
     }
 
-    /** 检查旧策划的入口、页签准入等级以及请求中的商店号。 */
-    private BlackMarketRules.Catalog requireCatalog(RoleProfile role, int shopType) {
+    /** 校验入口和货架等级，日礼包未开放时保留可浏览的英雄目录。 */
+    private Shelf requireShelf(RoleProfile role, int shopType, long now) {
         var catalog = rules.catalog(shopType);
         if (catalog == null) {
             throw failure(HttpStatus.BAD_REQUEST, "INVALID_BLACK_MARKET_REQUEST");
@@ -228,14 +248,18 @@ public class BlackMarketService {
         if (role.level() < rules.minimumLevel() || role.level() < catalog.minimumLevel()) {
             throw failure(HttpStatus.FORBIDDEN, "BLACK_MARKET_LOCKED");
         }
-        return catalog;
+        boolean dailyPacksOpen = packs.dailyPacksOpen(role.serverId(), now);
+        var tabs = rules.visibleTabs(role.level()).stream()
+                .map(tab -> new Tab(tab.shopType(), tab.name(), tab.minimumLevel(), tab.available(dailyPacksOpen)))
+                .toList();
+        return new Shelf(catalog, catalog.available(dailyPacksOpen), tabs);
     }
 
-    /** 每日零点、每周一、每月一日刷新，永久货架返回 0。 */
-    private long refreshAt(BlackMarketRules.Catalog catalog, long now) {
+    /** 永久货架固定为 1，轮换货架用下次刷新秒作为列表和成交的共同版本。 */
+    private long shelfVersion(BlackMarketRules.Catalog catalog, long now) {
         var date = Instant.ofEpochSecond(now).atZone(clock.zone()).toLocalDate();
         return switch (catalog.refreshMode()) {
-            case 0 -> 0;
+            case 0 -> 1;
             case 1 -> date.plusDays(1).atStartOfDay(clock.zone()).toEpochSecond();
             case 2 -> date.with(TemporalAdjusters.next(DayOfWeek.MONDAY)).atStartOfDay(clock.zone()).toEpochSecond();
             case 3 -> date.plusMonths(1).withDayOfMonth(1).atStartOfDay(clock.zone()).toEpochSecond();

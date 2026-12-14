@@ -12,6 +12,8 @@ export interface TowerFloorDetailArgs {
     readonly canChallenge: () => boolean;
     /** 关闭详情后转给主页打开塔专用布阵。 */
     readonly challenge: () => void;
+    /** 最高已通关层由主页按当前报价确认扫荡。 */
+    readonly sweep: () => void;
 }
 
 /** 收起奖励窗后由宿主定位当前可挑战层。 */

@@ -4,12 +4,23 @@ import { webcrypto } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { Button, Label, Node, Slider, Sprite, UITransform } from "cc";
 import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
+import { GlobalClock } from "../assets/scripts/kernel/core/GlobalClock";
+import { GameAssetPathUtils } from "../assets/scripts/game/config/GameAssetPathUtils";
+import { BagController } from "../assets/scripts/features/bag/BagController";
+import { BagModel } from "../assets/scripts/features/bag/BagModel";
+import { BagInfoView } from "../assets/scripts/features/bag/ui/BagInfoView";
+import { BagItemView } from "../assets/scripts/features/bag/ui/BagItemView";
+import { BagItemCatalog } from "../assets/scripts/features/bag/utils/BagItemCatalog";
+import { BattleSpineService } from "../assets/scripts/features/battle/ui/BattleSpineService";
+import { BlackMarketView } from "../assets/scripts/features/blackmarket/ui/BlackMarketView";
+import { BlackMarketItemCell } from "../assets/scripts/features/blackmarket/ui/BlackMarketItemCell";
 import { AccountModel } from "../assets/scripts/features/account/AccountModel";
 import type { AccountOperations } from "../assets/scripts/features/account/AccountOperations";
 import { BlackMarketController } from "../assets/scripts/features/blackmarket/BlackMarketController";
 import { BlackMarketModel } from "../assets/scripts/features/blackmarket/BlackMarketModel";
 import {
     BLACK_MARKET_STALL,
+    type BlackMarketOffer,
     type BlackMarketPurchaseData,
     type BlackMarketState,
 } from "../assets/scripts/features/blackmarket/data/BlackMarketData";
@@ -29,6 +40,7 @@ import { MarketItemCell } from "../assets/scripts/features/market/ui/MarketItemC
 import { ProjectConfigStore } from "../assets/scripts/game/config/ProjectConfigStore";
 import { destructComponent } from "./CocosDestroyFixture";
 import { installUiLocale } from "./LocalizedUiFixture";
+import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
 
 /** 测试认证通道中等待交付的请求。 */
 interface Pending {
@@ -41,7 +53,7 @@ interface Pending {
 /** 仅传送用例明确交付的回包，覆盖客户端在途行为。 */
 class Fixture {
     /** 测试用的真实黑市操作入口。 */
-    public readonly controller = new BlackMarketController();
+    public readonly controller = BlackMarketController.instance;
     /** 独立钱包数据；验证黑市只读取快照。 */
     public readonly account = new AccountModel();
     /** 发出顺序中的测试请求，取出后由测试决定交付时间。 */
@@ -333,4 +345,203 @@ async function checkMarketAmounts(): Promise<void> {
     }
 }
 
-void checkShelfPresentation().then(checkMarketAmounts).catch(error => { console.error(error); process.exitCode = 1; });
+/** 沿脚本绑定核对真实货架、独立提示和刷新条，避免有商品时把文案盖在列表内。 */
+function checkHeroBindings(): void {
+    const read = (name: string) => JSON.parse(readFileSync(
+        `client/assets/bundles/module/blackmarket/prefabs/${name}.prefab`, "utf8"));
+    const rows = read("BlackMarketView");
+    const view = rows.find(row => row._currencyCounter && row._shelf);
+    const shelf = rows[rows[view._shelf.__id__].node.__id__];
+    const notice = rows[rows[view._shelfNotice.__id__].node.__id__];
+    const height = node => node._components.map(ref => rows[ref.__id__])
+        .find(component => component.__type__ === "cc.UITransform")._contentSize.height;
+    assert.deepEqual(notice._parent, shelf._parent, "刷新条隐藏后提示仍可见");
+    assert(shelf._lpos.y - height(shelf) / 2 - notice._lpos.y - height(notice) / 2 >= 8);
+    assert.equal(rows[view._resetFooter.__id__]._name, "ResetFooter");
+    assert.equal(rows[view._currencyIcon.__id__].__type__, "cc.Sprite");
+    const cells = read("BlackMarketItemCell");
+    const binding = cells.find(row => row._purchase && row._limit);
+    const price = cells[binding._purchase.__id__];
+    assert(cells[binding._limit.__id__]._enableOutline, "暖色卡底的限购提示保留描边");
+    assert(price.insufficientColor.g < 70 && price.insufficientColor.r > price.insufficientColor.g * 2,
+        "米白价签上的余额不足数字使用深红色");
+}
+
+/** 使用现行 18 件商品配置，模拟服务端在同一永久版本下切换每日礼包开放态。 */
+function heroShelf(available: boolean): BlackMarketState {
+    const rules = JSON.parse(readFileSync("backend/src/main/resources/gameplay/black-market-rules.json", "utf8"));
+    const catalog = rules.tabs.find(row => row.shopType === 101000);
+    const state = shelf(1, 101000);
+    return {
+        ...state, nextRefreshAt: 0, currencyItemId: catalog.currencyItemId,
+        tabs: state.tabs.map(tab => tab.shopType === 101000 ? { ...tab, available } : tab),
+        offers: catalog.products.map(row => ({ ...row, productId: row.id, purchased: 0, purchasable: available })),
+    };
+}
+
+/** 实际页面按服务器时钟跨日补查，图标与报价分流，只有背包快照改变余额。 */
+async function checkHeroShelf(): Promise<void> {
+    checkHeroBindings();
+    await ConfigFixtureUtils.installReal();
+    const fixture = new Fixture();
+    const market = fixture.controller;
+    const open = heroShelf(true), closed = heroShelf(false);
+    const nextShelf = () => fixture.next(Protocol.BLACK_MARKET_LIST, { shopType: 101000 });
+    const original = { sprite: GlobalRes.setSprite, mount: BattleSpineService.instance.mountNamedSpine,
+        child: GlobalUI.instance.openChild, toast: GlobalUI.instance.toast };
+    const label = () => new Node().addComponent(Label);
+    const balance = label(), status = label(), notice = label(), limit = label();
+    const currency = new Node().addComponent(Sprite), reset = new Node();
+    const item = new Node().addComponent(BagItemView);
+    item.button = item.node.addComponent(Button);
+    item.show = () => {};
+    const cell = new BlackMarketItemCell();
+    let price: Parameters<PriceButton["configure"]>[0], clickPrice: () => void;
+    Object.assign(cell, { _itemNode: item.node, _warmCard: new Node(), _title: label(), _limit: limit,
+        _promotion: new Node(), _purchase: { configure(data, click) { price = data; clickPrice = click; } } });
+    cell["onLoad"]();
+    let index = 0, count = 0;
+    const scroll = (setData: (rows: readonly BlackMarketOffer[], render: Function) => void = () => {}) =>
+        ({ node: new Node(), list: { node: new Node(), setData }, validateBindings() {}, toStart() {} });
+    const shelfScroll = scroll((rows, render) => {
+        count = rows.length;
+        if (rows[index]) {
+            render({ getComponent: () => cell }, rows[index]);
+        }
+    });
+    const page = new BlackMarketView();
+    const panel = new Node().addComponent(UITransform);
+    panel.setContentSize(640, 1280);
+    let tick: (() => void) | null = null;
+    Object.assign(page, { node: panel.node, _panel: panel, _portraitHost: new Node(), _back: new Node().addComponent(Button),
+        _currencyCounter: new Node(), _currencyIcon: currency, _balance: balance, _shelfNotice: notice,
+        _resetFooter: reset, _status: status, _shelf: shelfScroll, _prophetShelf: scroll(), _tabs: scroll(),
+        _elements: new Node(), _elementTabs: { onChange: () => () => {}, select() {} },
+        schedule(fn) { tick = fn.bind(page); }, unschedule() { tick = null; } });
+    const messages: string[] = [];
+    let icon: unknown, child: unknown, args: any;
+    GlobalUI.instance.toast = message => messages.push(message);
+    GlobalUI.instance.openChild = (async (_owner, view, input) => { child = view; args = input; }) as any;
+    GlobalRes.setSprite = (node, path) => {
+        if (node === currency.node) {
+            icon = path;
+        }
+    };
+    BattleSpineService.instance.mountNamedSpine = () => {};
+    const midnight = Date.parse("2026-12-15T00:00:00+08:00");
+    try {
+        for (const [locale, unlimited, unavailable] of [
+            ["zh-Hans", "不限购", "每日礼包开放后可兑换"],
+            ["ja", "購入制限なし", "デイリーパック開放後に交換できます"],
+        ]) {
+            await installUiLocale(locale);
+            const errors = ["BLACK_MARKET_INSUFFICIENT", "BLACK_MARKET_UNAVAILABLE", "BLACK_MARKET_SHELF_CHANGED"]
+                .map(code => MainSocketOptionsUtils.formatFailure(code));
+            assert(errors.every(Boolean) && new Set(errors).size === 3);
+            GlobalClock.instance.synchronize(midnight - 30_000);
+            page.runOpen({ shopType: 101000, account: fixture.account });
+            nextShelf().reply(closed);
+            assert.equal(count, 18);
+            assert.equal(status.string, "");
+            assert.equal(notice.string, unavailable);
+            assert.equal(reset.active, false);
+            assert.equal(limit.string, unlimited);
+            assert.equal(price.disabled, true);
+            item.node.emit(Button.EventType.CLICK);
+            assert.equal(child, BagInfoView);
+            assert.equal(args.source, "description");
+            assert.deepEqual(args.face, BagItemCatalog.face(905303, 1));
+            assert.equal(icon, GameAssetPathUtils.item(901802));
+            assert.equal(balance.string, "0");
+            tick!();
+            fixture.checkEmpty();
+            GlobalClock.instance.synchronize(midnight);
+            tick!();
+            tick!();
+            nextShelf().reply(open);
+            tick!();
+            fixture.checkEmpty();
+            assert.equal(notice.string, "");
+            assert.equal(reset.active, false);
+            assert.equal(price.kind, "currency");
+            assert.equal(price.amountText, "8");
+            assert.equal(price.affordable, false);
+            assert.equal(price.disabled, false);
+            clickPrice();
+            assert.equal(messages.pop(), GlobalI18n.instance.t("shop.insufficient", BagItemCatalog.face(901802, 0).title));
+            assert.equal(child, BagInfoView);
+            page.runClose();
+            assert.equal(tick, null);
+        }
+        const inventory = [{ itemId: 901802, quantity: 80 }];
+        BagController.instance.onNotify(Protocol.SESSION_LOGIN, { initial: { revision: 1, inventory } });
+        page.runOpen({ shopType: 101000 });
+        nextShelf().reply(open);
+        let revision = 1;
+        for (const [product, quantity, remaining] of [[1, 2, 64], [2, 1, 34], [9, 1, 4], [18, 1, 3]]) {
+            index = product - 1;
+            const offer = open.offers[index];
+            page["render"]();
+            clickPrice();
+            assert.equal(child, MarketBuyView);
+            assert.equal(args.read().maximum, Math.floor(inventory[0].quantity / offer.costQuantity));
+            args.buy(quantity);
+            const order = fixture.next(Protocol.BLACK_MARKET_BUY);
+            const { requestId } = order.body as BlackMarketPurchaseData;
+            assert.deepEqual(order.body, { requestId, shopType: 101000, productId: product, count: quantity, shelfVersion: 1 });
+            order.reply({ requestId, roleId: "role", assetRevision: ++revision, state: open });
+            assert.equal(balance.string, String(inventory[0].quantity), "回执不自行扣币");
+            inventory[0].quantity = remaining;
+            inventory.push({ itemId: offer.itemId, quantity: offer.quantity * quantity });
+            BagController.instance.onNotify(Protocol.STATE_CHANGED, { revision, inventory });
+            assert.equal(balance.string, String(remaining));
+            assert.equal(BagModel.instance.quantity(offer.itemId), offer.quantity * quantity);
+            fixture.checkEmpty();
+        }
+        index = 0;
+        market.selectShop(BLACK_MARKET_STALL);
+        fixture.next(Protocol.BLACK_MARKET_LIST, { shopType: BLACK_MARKET_STALL }).reply(shelf(30));
+        assert.equal(reset.active, true);
+        market.selectShop(101000);
+        const inFlight = nextShelf();
+        GlobalClock.instance.synchronize(midnight + 86_400_000);
+        tick!();
+        fixture.checkEmpty();
+        inFlight.reply(open);
+        nextShelf().reply(closed);
+        assert.equal(balance.string, "3");
+        assert.equal(reset.active, false);
+        assert.equal(price.disabled, true);
+        assert.equal(args.read(), null, "永久版本未变也应关闭已失效的确认窗");
+        market.reloadVisible();
+        const beforeSwitch = nextShelf();
+        market.selectShop(BLACK_MARKET_STALL);
+        GlobalClock.instance.synchronize(midnight + 2 * 86_400_000);
+        market.selectShop(101000);
+        beforeSwitch.reply(closed);
+        nextShelf().reply(open);
+        assert.equal(price.disabled, false, "跨日切回同一页签要重新确认开放态");
+        market.reloadVisible();
+        const beforeClose = nextShelf();
+        page.runClose();
+        page.runOpen({ shopType: 101000 });
+        beforeClose.reply(open);
+        nextShelf().reply(closed);
+        assert.equal(price.disabled, true, "重开不沿用关窗前的查询");
+        fixture.checkEmpty();
+    } finally {
+        page.runDispose();
+        destructComponent(cell);
+        market.dispose();
+        BagModel.instance.reset();
+        GlobalClock.instance.invalidate();
+        GlobalRes.setSprite = original.sprite;
+        BattleSpineService.instance.mountNamedSpine = original.mount;
+        GlobalUI.instance.openChild = original.child;
+        GlobalUI.instance.toast = original.toast;
+    }
+    console.log("PASS 101000 双语货架、开放态、跨日补查、连续购买与资产快照");
+}
+
+void checkShelfPresentation().then(checkMarketAmounts).then(checkHeroShelf)
+    .catch(error => { console.error(error); process.exitCode = 1; });

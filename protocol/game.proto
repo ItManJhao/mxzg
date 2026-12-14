@@ -310,6 +310,10 @@ message Frame {
     SmithGodEquipmentUpgradeRequest smith_god_equipment_upgrade_request = 300;
     SmithGodEquipmentUpgradeReceipt smith_god_equipment_upgrade_receipt = 301;
     GuildHistoryState guild_history_state = 302;
+    TowerReportListRequest tower_report_list_request = 303;
+    TowerReportListState tower_report_list_state = 304;
+    TowerReportReplayRequest tower_report_replay_request = 305;
+    TowerReportReplayState tower_report_replay_state = 306;
   }
 }
 
@@ -2051,6 +2055,42 @@ message DreamlandRanking {
 }
 
 // 幻境之塔的专用布阵、最高层、体力、扫荡及里程碑均由服务端持有。
+message TowerReportListRequest {
+  required uint32 floor = 1;
+}
+message TowerReportListState {
+  required uint32 floor = 1;
+  repeated TowerReportSummary entries = 2;
+}
+message TowerReportSummary {
+  required string slot = 1;
+  required string report_id = 2;
+  required string role_name = 3;
+  required uint32 avatar_id = 4;
+  required uint32 avatar_frame_id = 5;
+  required uint32 level = 6;
+  required int64 combat_power = 7;
+  required int64 cleared_at_seconds = 8;
+  required uint32 formation_id = 9;
+  repeated TowerReportHero heroes = 10;
+}
+message TowerReportHero {
+  required uint32 position = 1;
+  required uint32 template_id = 2;
+  required uint32 level = 3;
+  required uint32 star = 4;
+}
+message TowerReportReplayRequest {
+  required uint32 floor = 1;
+  required string slot = 2;
+  optional string report_id = 3;
+}
+message TowerReportReplayState {
+  required uint32 floor = 1;
+  required string slot = 2;
+  required string report_id = 3;
+  required BattleReplay replay = 4;
+}
 message TowerState {
   required uint32 minimum_level = 1;
   required uint32 highest_cleared = 2;

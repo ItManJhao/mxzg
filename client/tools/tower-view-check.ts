@@ -1,16 +1,29 @@
-/** 从塔页和楼层格 Prefab 读取热区，模拟同一高度的奖励按钮与第三层卡片点击。 */
+/** 检查幻境塔入口热区、楼层详情与双语战报。认证和战场替身只模拟交付时序。 */
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
-import { AudioSource, Button, Label, Node, UITransform } from "cc";
+import { AudioSource, Button, Label, Node, Sprite, UITransform } from "cc";
+import { MainSocketOptionsUtils } from "../assets/scripts/game/app/MainSocketOptionsUtils";
+import { Protocol } from "../assets/scripts/game/protocol/Protocol";
+import { GlobalI18n } from "../assets/scripts/kernel/config/GlobalI18n";
+import { GlobalEvent } from "../assets/scripts/kernel/framework/GlobalEvent";
+import { GlobalRes } from "../assets/scripts/kernel/framework/assets/GlobalRes";
+import { SocketFailure } from "../assets/scripts/kernel/network/GlobalSocket";
 import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
 import { SuperContent } from "../assets/scripts/kernel/framework/ui/SuperContent";
 import { TowerController } from "../assets/scripts/features/tower/TowerController";
 import { TowerModel } from "../assets/scripts/features/tower/TowerModel";
-import type { TowerFloorData, TowerState } from "../assets/scripts/features/tower/data/TowerModelData";
+import type { AccountOperations } from "../assets/scripts/features/account/AccountOperations";
+import { BattleReplayPreview } from "../assets/scripts/features/battle/ui/BattleReplayPreview";
+import { BattleReplayUtils } from "../assets/scripts/features/battle/utils/BattleReplayUtils";
+import { HeroCatalog } from "../assets/scripts/features/hero/utils/HeroCatalog";
+import type { TowerFloorData, TowerReportSummary, TowerState } from "../assets/scripts/features/tower/data/TowerModelData";
 import { TowerFloorDetailView } from "../assets/scripts/features/tower/ui/TowerFloorDetailView";
 import { TowerMilestoneView } from "../assets/scripts/features/tower/ui/TowerMilestoneView";
+import { TowerReportView } from "../assets/scripts/features/tower/ui/TowerReportView";
+import { TowerReportCell } from "../assets/scripts/features/tower/ui/TowerReportCell";
 import { TowerView } from "../assets/scripts/features/tower/ui/TowerView";
 import { RankingDetailView } from "../assets/scripts/features/ranking/ui/RankingDetailView";
+import { installUiLocale } from "./LocalizedUiFixture";
 
 type Point = { readonly x: number; readonly y: number };
 type Size = { readonly width: number; readonly height: number };
@@ -167,6 +180,8 @@ function checkMilestoneHitArea(): void {
         page.runOpen();
         rankButton.node.emit(Button.EventType.CLICK, rankButton);
         assert.deepEqual(opened.pop(), [RankingDetailView, { kind: "TOWER" }]);
+        contentNode.emit(SuperContent.SELECT_ITEM, { ...floor, floor: 1 }, 4);
+        assert.equal(opened.pop(), TowerFloorDetailView, "最高已通关层仍能从详情进入战报");
         const click = (x: number, y: number) => {
             if ([scrollRect, maskRect, contentRect, third].every(rect => contains(rect, x, y))) {
                 contentNode.emit(SuperContent.SELECT_ITEM, floor, 2);
@@ -205,5 +220,228 @@ function checkMilestoneHitArea(): void {
     }
 }
 
-checkMilestoneHitArea();
-console.log("PASS 幻境之塔奖励按钮中心和四边、右侧第三层点击互不拦截");
+const button = () => new Node().addComponent(Button);
+const label = () => new Node().addComponent(Label);
+const sprite = () => {
+    const icon = new Node().addComponent(Sprite);
+    icon.node.parent = new Node();
+    return icon;
+};
+
+/** 已通关、最高已通关、当前和未解锁层共用战报入口，原挑战和扫荡保持互斥。 */
+function checkReportEntry(): void {
+    const state = { highestCleared: 2, energy: 1 } as TowerState;
+    TowerModel.instance.state = state;
+    const opened: unknown[] = [];
+    const original = GlobalUI.instance.openChild;
+    Object.assign(GlobalUI.instance, { openChild: async (_view, child, args) => opened.push([child, args]) });
+    try {
+        for (const floor of [1, 2, 3, 70]) {
+            const detail = new Node().addComponent(TowerFloorDetailView);
+            const challengeButton = button(), reportButton = button();
+            let action = "", caption = "";
+            Object.assign(detail, {
+                panel: new Node().addComponent(UITransform), closeButton: button(), reportButton, challengeButton,
+                challengeCaption: { setKey: (key: string) => { caption = key; } },
+                titleLabel: label(), statusLabel: label(), powerLabel: label(), rewards: { configure() {} },
+                enemyLabels: Array.from({ length: 6 }, label), enemyIcons: Array.from({ length: 6 }, sprite),
+                close: () => detail.runClose(),
+            });
+            detail.runOpen({
+                floor: { floor: 4, recommendedPower: 1, firstRewards: [], sweepRewards: [], enemies: [] },
+                canChallenge: () => false, challenge: () => {}, sweep: () => {},
+            });
+            detail.runOpen({
+                floor: { floor, recommendedPower: 1, firstRewards: [], sweepRewards: [], enemies: [] },
+                canChallenge: () => floor === 3, challenge: () => { action = "challenge"; }, sweep: () => { action = "sweep"; },
+            });
+            assert.equal(challengeButton.interactable, floor === 2 || floor === 3);
+            assert.equal(caption, floor === 2 ? "tower.sweep" : "progressUi.challenge");
+            assert.ok(reportButton.interactable);
+            reportButton.node.emit(Button.EventType.CLICK);
+            assert.deepEqual(opened.pop(), [TowerReportView, { floor }]);
+            challengeButton.node.emit(Button.EventType.CLICK);
+            assert.equal(action, floor === 2 ? "sweep" : floor === 3 ? "challenge" : "");
+            detail.runClose();
+            reportButton.node.emit(Button.EventType.CLICK);
+            assert.equal(opened.length, 0);
+        }
+    } finally {
+        GlobalUI.instance.openChild = original;
+        TowerModel.instance.reset();
+    }
+}
+
+/** 让同一复用行先后绑定两个槽位，完整走点击、过期刷新、只读回放及关窗取消。 */
+async function checkReports(locale: string): Promise<void> {
+    await installUiLocale(locale);
+    const ja = locale === "ja";
+    const messages = ["TOWER_FLOOR", "TOWER_REPORT_SLOT", "TOWER_REPORT_NOT_FOUND",
+        "TOWER_REPORT_EXPIRED", "TOWER_REPORT_TOO_LARGE"].map(code => MainSocketOptionsUtils.formatFailure(code));
+    assert.ok(messages.every(Boolean) && new Set(messages).size === messages.length);
+    if (!ja) {
+        assert.equal(messages[3], "战报已更新，已为你刷新");
+    }
+    const controller = TowerController.instance;
+    const model = TowerModel.instance;
+    const requests: { name: string; body: unknown; reply(data: unknown): void; fail(error: unknown): void }[] = [];
+    const operations = {
+        async deliver(name, body, accept, fail) {
+            requests.push({ name, body, fail, reply: data => accept({ version: 1, kind: "response", ok: true, name, body: data }) });
+        },
+    } as AccountOperations;
+    const next = (protocol: string, body: unknown) => {
+        const request = requests.shift()!;
+        assert.equal(request.name, protocol);
+        assert.deepEqual(request.body, body);
+        return request;
+    };
+    const hero = { templateId: 10105011, position: 1, level: 88, star: 5 };
+    const lowest: TowerReportSummary = {
+        slot: "LOWEST_POWER", reportId: "first", roleName: "旅人", avatarId: 1, avatarFrameId: 0,
+        combatPower: 12345, heroes: [hero],
+    };
+    const self: TowerReportSummary = { ...lowest, slot: "SELF_RECENT", heroes: [hero, { ...hero, position: 2 }] };
+    const content = new Node();
+    const panel = new Node().addComponent(UITransform);
+    const battleHost = new Node(), emptyLabel = label();
+    const page = new Node().addComponent(TowerReportView);
+    let rows: readonly TowerReportSummary[] = [];
+    Object.assign(page, {
+        panel, battleHost, emptyLabel, closeButton: button(), close: () => page.runClose(),
+        reports: { list: { node: content, setData: (items: readonly TowerReportSummary[]) => { rows = items; } } },
+    });
+    const cell = new TowerReportCell();
+    const replayButton = button(), lowestRibbon = new Node(), selfRibbon = new Node();
+    const slotLabel = label(), powerLabel = label(), nameLabel = label();
+    const heroIcons = Array.from({ length: 6 }, sprite);
+    const heroLevels = Array.from({ length: 6 }, label), heroStars = Array.from({ length: 6 }, label);
+    Object.assign(cell, {
+        replayButton, lowestRibbon, selfRibbon, slotLabel, powerLabel, nameLabel,
+        avatar: sprite(), avatarFrame: sprite(), heroIcons, heroLevels, heroStars,
+    });
+    cell["onLoad"]();
+    const render = (index: number) => content.emit(SuperContent.RENDER_ITEM, { getComponent: () => cell }, rows[index], index);
+    const click = () => replayButton.node.emit(Button.EventType.CLICK);
+    const original = { open: BattleReplayPreview.open, encode: BattleReplayUtils.encodeVerified,
+        setSprite: GlobalRes.setSprite, find: HeroCatalog.find, toast: GlobalUI.instance.toast, child: GlobalUI.instance.openChild };
+    const toasts: string[] = [];
+    const plays: Parameters<typeof BattleReplayPreview.open>[] = [];
+    const replay = { scenario: "tower:1" }, bytes = new Uint8Array([1, 2, 3]);
+    let results = 0, stopped = 0, rewards = 0;
+    GlobalRes.setSprite = () => {};
+    HeroCatalog.find = templateId => ({ templateId, name: "英雄", icon: "icon/" + templateId, elem: 1 });
+    BattleReplayUtils.encodeVerified = data => { assert.equal(data, replay); return bytes; };
+    BattleReplayPreview.open = async (...args) => { plays.push(args); return () => { stopped++; }; };
+    Object.assign(GlobalUI.instance, { toast: (message: string) => toasts.push(message), openChild: async () => { results++; } });
+    controller.configure(operations, { restoreActual: () => { rewards++; } });
+    controller.initialize();
+    try {
+        checkReportEntry();
+        page.runOpen({ floor: 1 });
+        const stale = next(Protocol.TOWER_REPORTS, { floor: 1 });
+        page.runClose();
+        page.runOpen({ floor: 1 });
+        stale.reply({ floor: 1, entries: [] });
+        assert.equal(model.reports, null);
+        assert.ok(!emptyLabel.node.active);
+        next(Protocol.TOWER_REPORTS, { floor: 1 }).reply({ floor: 1, entries: [self, lowest] });
+        assert.deepEqual(rows, [self, lowest]);
+        render(0);
+        assert.equal(slotLabel.string, ja ? "自分の直近" : "本人最近");
+        assert.ok(selfRibbon.active && !lowestRibbon.active && heroIcons[1].node.parent!.active);
+        render(1);
+        assert.equal(slotLabel.string, ja ? "最低戦力" : "最低战力");
+        assert.ok(!selfRibbon.active && lowestRibbon.active && !heroIcons[1].node.parent!.active);
+        assert.equal(nameLabel.string, "旅人");
+        assert.equal(powerLabel.string, ja ? "戦力 1.2万" : "战力 1.2万");
+        assert.equal(heroLevels[0].string, "Lv.88");
+        assert.equal(heroStars[0].string, GlobalI18n.instance.t("hero.growth.stars", 5));
+        click();
+        click();
+        const expired = new SocketFailure("TOWER_REPORT_EXPIRED", messages[3]);
+        next(Protocol.TOWER_REPORT, { floor: 1, slot: lowest.slot, reportId: lowest.reportId }).fail(expired);
+        assert.deepEqual(toasts, [messages[3]]);
+        const replacement = { ...lowest, reportId: "second" };
+        next(Protocol.TOWER_REPORTS, { floor: 1 }).reply({ floor: 1, entries: [replacement, self] });
+        assert.deepEqual(rows, [replacement, self]);
+        assert.equal(plays.length, 0);
+        assert.equal(requests.length, 0);
+        render(1);
+        click();
+        const selected = { floor: 1, slot: self.slot, reportId: self.reportId };
+        next(Protocol.TOWER_REPORT, selected).reply({ ...selected, replay });
+        await Promise.resolve();
+        assert.equal(plays.length, 1);
+        assert.equal(plays[0][0], battleHost);
+        assert.equal(plays[0][1], bytes);
+        assert.ok(battleHost.active && !panel.node.active);
+        click();
+        await plays[0][7]!(true);
+        assert.ok(!battleHost.active && panel.node.active);
+        assert.equal(stopped, 1);
+        assert.equal(results + rewards + requests.length, 0);
+        assert.equal(model.takeBattle(), null);
+        click();
+        next(Protocol.TOWER_REPORT, selected).reply({ ...selected, replay });
+        assert.equal(plays.length, 2);
+        page.runOpen({ floor: 70 });
+        await plays[1][7]!(true);
+        assert.ok(!battleHost.active && panel.node.active && !rows.length);
+        assert.equal(stopped, 2);
+        assert.equal(GlobalEvent.instance.targetListenerCount(page), 2, "同一弹窗重复打开只绑定一次");
+        const oldFloor = next(Protocol.TOWER_REPORTS, { floor: 70 });
+        page.runOpen({ floor: 1 });
+        oldFloor.reply({ floor: 70, entries: [lowest] });
+        assert.equal(rows.length, 0);
+        next(Protocol.TOWER_REPORTS, { floor: 1 }).reply({ floor: 1, entries: [self] });
+        render(0);
+        click();
+        const late = next(Protocol.TOWER_REPORT, selected);
+        page.runClose();
+        assert.equal(GlobalEvent.instance.targetListenerCount(page), 0);
+        page.runOpen({ floor: 70 });
+        late.fail(expired);
+        assert.equal(toasts.length, 1);
+        next(Protocol.TOWER_REPORTS, { floor: 70 }).reply({ floor: 70, entries: [] });
+        assert.ok(emptyLabel.node.active && !rows.length);
+        page.runOpen({ floor: 1 });
+        next(Protocol.TOWER_REPORTS, { floor: 1 }).reply({ floor: 1, entries: [self] });
+        render(0);
+        click();
+        const lateReplay = next(Protocol.TOWER_REPORT, selected);
+        page.runClose();
+        lateReplay.reply({ ...selected, replay });
+        assert.equal(plays.length, 2, "关窗后不交付旧回放");
+        page.runOpen({ floor: 2 });
+        const oldAccount = next(Protocol.TOWER_REPORTS, { floor: 2 });
+        controller.resetSession();
+        oldAccount.reply({ floor: 2, entries: [self] });
+        assert.equal(model.reports, null);
+        assert.equal(model.reportReplay, null);
+        assert.equal(requests.length, 0);
+    } finally {
+        page.runClose();
+        replayButton.node.destroy();
+        cell["onDestroy"]();
+        controller.dispose();
+        BattleReplayPreview.open = original.open;
+        BattleReplayUtils.encodeVerified = original.encode;
+        GlobalRes.setSprite = original.setSprite;
+        HeroCatalog.find = original.find;
+        GlobalUI.instance.openChild = original.child;
+        GlobalUI.instance.toast = original.toast;
+    }
+}
+
+async function main(): Promise<void> {
+    checkMilestoneHitArea();
+    await checkReports("zh-Hans");
+    await checkReports("ja");
+    console.log("PASS 幻境塔排行与楼层入口、双语双槽和空态、战报过期刷新、只读回放、关窗及换号隔离");
+}
+
+main().catch(error => {
+    console.error(error);
+    process.exitCode = 1;
+});

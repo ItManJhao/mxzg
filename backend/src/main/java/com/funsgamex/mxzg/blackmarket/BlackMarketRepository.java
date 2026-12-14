@@ -1,5 +1,5 @@
 /**
- * 保存黑市道具摊位的当期购买量，并冻结黑市购买命令的原回执。
+ * 按货架保存黑市限购商品的当期购买量，并冻结黑市购买命令的原回执。
  * 写入由 BlackMarketService 在角色行锁和资产事务内调用。
  */
 package com.funsgamex.mxzg.blackmarket;
@@ -34,25 +34,27 @@ class BlackMarketRepository {
         return jdbc.queryForObject("SELECT clergy_level FROM game_role WHERE id=?", Integer.class, roleId);
     }
 
-    /** 仅返回当前自然日已有购买记录，换期后旧计数自然失效。 */
-    Map<Integer, Integer> purchases(String roleId, long resetAt) {
-        return jdbc.query("SELECT product_id,purchased FROM game_black_market_purchase WHERE role_id=? AND reset_at=?",
+    /** 仅返回当前货架和期次的购买记录，换期后旧计数自然失效。 */
+    Map<Integer, Integer> purchases(String roleId, int shopType, long resetAt) {
+        return jdbc.query("SELECT product_id,purchased FROM game_black_market_purchase"
+                        + " WHERE role_id=? AND shop_type=? AND reset_at=?",
                 rows -> {
                     var result = new HashMap<Integer, Integer>();
                     while (rows.next()) {
                         result.put(rows.getInt("product_id"), rows.getInt("purchased"));
                     }
                     return result;
-                }, roleId, resetAt);
+                }, roleId, shopType, resetAt);
     }
 
     /** 在持角色锁事务内更新一件商品；每件商品只保留最近一次购买的期次。 */
-    void savePurchase(String roleId, int productId, long resetAt, int purchased) {
+    void savePurchase(String roleId, int shopType, int productId, long resetAt, int purchased) {
         int updated = jdbc.update("UPDATE game_black_market_purchase SET reset_at=?,purchased=?"
-                        + " WHERE role_id=? AND product_id=?", resetAt, purchased, roleId, productId);
+                        + " WHERE role_id=? AND shop_type=? AND product_id=?",
+                resetAt, purchased, roleId, shopType, productId);
         if (updated == 0) {
-            jdbc.update("INSERT INTO game_black_market_purchase(role_id,product_id,reset_at,purchased) VALUES (?,?,?,?)",
-                    roleId, productId, resetAt, purchased);
+            jdbc.update("INSERT INTO game_black_market_purchase(role_id,shop_type,product_id,reset_at,purchased)"
+                    + " VALUES (?,?,?,?,?)", roleId, shopType, productId, resetAt, purchased);
         }
     }
 
