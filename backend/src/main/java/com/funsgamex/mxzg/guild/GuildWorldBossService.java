@@ -5,6 +5,7 @@
 package com.funsgamex.mxzg.guild;
 
 import com.funsgamex.mxzg.guild.GuildWorldBossRepository.Battle;
+import com.funsgamex.mxzg.hero.HeroOccupancy;
 import com.funsgamex.mxzg.guild.GuildWorldBossRepository.BoardEntry;
 import com.funsgamex.mxzg.guild.GuildWorldBossRepository.Defense;
 import com.funsgamex.mxzg.guild.GuildWorldBossRepository.FormationReceipt;
@@ -133,6 +134,7 @@ public class GuildWorldBossService {
 
     /** 公会等级、角色等级和成员资格沿用大厅既有入口。 */
     private final GuildService guildAccess;
+    private final HeroOccupancy occupancy;
     /** 当前公会和按公会接收变化的角色集合。 */
     private final GuildRepository guilds;
     /** 同次轮次事务、回执、历史与结算队列的持久入口。 */
@@ -172,8 +174,9 @@ public class GuildWorldBossService {
                           MainFormationStateService formationUnlocks, MainFormationRules formations, HeroRepository heroes,
                           HeroBattleInputService inputs, HeroLineupBattleService battles, HeroMainPowerService powers,
                           MailService mail, GameClock clock, RewardReceiptPayloads payloads, ObjectMapper mapper,
-                          ApplicationEventPublisher events) {
+                          ApplicationEventPublisher events, HeroOccupancy occupancy) {
         this.guildAccess = guildAccess;
+        this.occupancy = occupancy;
         this.guilds = guilds;
         this.repository = repository;
         this.rules = rules;
@@ -234,6 +237,7 @@ public class GuildWorldBossService {
         if (formation.version() != expectedVersion) {
             throw conflict("GUILD_WORLD_BOSS_FORMATION_CHANGED");
         }
+        occupancy.requireFormationAvailable(roleId, slots);
         var accepted = validatedSlots(roleId, formationId, slots);
         if (formation.formationId() != formationId || !formation.slots().equals(accepted)) {
             formation = new Formation(Math.incrementExact(expectedVersion), formationId, accepted);

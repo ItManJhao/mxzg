@@ -21,6 +21,7 @@ public class HeroLockService {
 
     /** 鉴权提供角色归属，拿到角色锁后重新验证。 */
     private final SessionService sessions;
+    private final HeroOccupancy occupancy;
     /** 负责角色行锁以及读取持久资产版本。 */
     private final RoleRepository roles;
     /** 更新英雄锁和成功收据使用同一数据库事务。 */
@@ -29,8 +30,10 @@ public class HeroLockService {
     private final AssetSyncService assets;
 
     /** 注入共用鉴权、角色锁、数据库和统一状态入口。 */
-    public HeroLockService(SessionService sessions, RoleRepository roles, JdbcTemplate jdbc, AssetSyncService assets) {
+    public HeroLockService(SessionService sessions, RoleRepository roles, JdbcTemplate jdbc, AssetSyncService assets,
+                           HeroOccupancy occupancy) {
         this.sessions = sessions;
+        this.occupancy = occupancy;
         this.roles = roles;
         this.jdbc = jdbc;
         this.assets = assets;
@@ -54,6 +57,7 @@ public class HeroLockService {
             }
             return previous;
         }
+        occupancy.requireMutable(roleId, heroId);
         Boolean current = jdbc.query("SELECT is_locked FROM game_hero WHERE role_id=? AND id=?",
                 row -> row.next() ? row.getBoolean("is_locked") : null, roleId, heroId);
         if (current == null) {

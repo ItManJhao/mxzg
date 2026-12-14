@@ -16,6 +16,7 @@ import { GuildTechnologyController } from "../../features/guild/GuildTechnologyC
 import { TrialShopController } from "../../features/trial/TrialShopController";
 import { TavernDispatchController } from "../../features/tavern/TavernDispatchController";
 import { BagController } from "../../features/bag/BagController";
+import { ProphetController } from "../../features/prophet/ProphetController";
 import { AltarController } from "../../features/altar/AltarController";
 import { BlessingPoolController } from "../../features/blessingpool/BlessingPoolController";
 import type { RewardNotice } from "../../features/reward/data/RewardNoticeData";
@@ -245,6 +246,7 @@ export class ApplicationModules {
         }
         this.rewards.controller.observeRevision(this.assets.acceptedRevision);
         AltarController.instance.observeAssets(this.assets.acceptedRevision);
+        ProphetController.instance.observeAssets(this.assets.acceptedRevision);
         BlessingPoolController.instance.observeAssets(this.assets.acceptedRevision);
         GuildTechnologyController.instance.observeAssets(this.assets.acceptedRevision);
         GuildDungeonController.instance.observeAssets(this.assets.acceptedRevision);
@@ -267,6 +269,7 @@ export class ApplicationModules {
             MarketController.instance.reloadVisible();
             BlackMarketController.instance.reloadVisible();
             AltarController.instance.reloadVisible();
+            ProphetController.instance.reloadVisible();
             BlessingPoolController.instance.resume();
             SmithController.instance.resume();
             QuestController.instance.refresh();

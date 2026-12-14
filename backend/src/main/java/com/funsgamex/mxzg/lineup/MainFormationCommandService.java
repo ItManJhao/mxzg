@@ -7,6 +7,7 @@ import java.security.MessageDigest;
 import org.springframework.stereotype.Service;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
 import com.funsgamex.mxzg.auth.SessionService;
@@ -62,7 +63,7 @@ public class MainFormationCommandService {
     }
 
     /** 先检查回执及旧规则，再更新阵容和历史峰值；任何失败回滚，结果不明时可重试。 */
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Saved save(String token, Save request) {
         if (request == null || request.requestId() == null ||
                 !request.requestId().matches("[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}") ||

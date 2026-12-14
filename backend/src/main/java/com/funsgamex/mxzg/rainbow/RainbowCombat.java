@@ -5,6 +5,7 @@
 package com.funsgamex.mxzg.rainbow;
 
 import com.funsgamex.mxzg.auth.SessionService;
+import com.funsgamex.mxzg.hero.HeroOccupancy;
 import com.funsgamex.mxzg.hero.HeroBattleChapterScenario.ConfiguredEnemy;
 import com.funsgamex.mxzg.hero.HeroBattleChapterScenario.Result;
 import com.funsgamex.mxzg.hero.HeroBattleInputService;
@@ -48,6 +49,7 @@ public class RainbowCombat {
 
     /** 获取当前会话身份，等待角色锁后复核同一身份。 */
     private final SessionService sessions;
+    private final HeroOccupancy occupancy;
     /** 角色等级及统一行锁，避免同时消费英雄时持久阵容失效。 */
     private final RoleRepository roles;
     /** 圣殿原配置门槛，用于布阵与挑战入口。 */
@@ -71,8 +73,10 @@ public class RainbowCombat {
     RainbowCombat(SessionService sessions, RoleRepository roles, RainbowRules rules,
                   RainbowFormationRepository formations, MainFormationStateService unlocks,
                   MainFormationRules formationRules, HeroRepository heroes,
-                  HeroBattleInputService battleInputs, HeroLineupBattleService battles, HeroPowerRules powers) {
+                  HeroBattleInputService battleInputs, HeroLineupBattleService battles, HeroPowerRules powers,
+                  HeroOccupancy occupancy) {
         this.sessions = sessions;
+        this.occupancy = occupancy;
         this.roles = roles;
         this.rules = rules;
         this.formations = formations;
@@ -121,6 +125,7 @@ public class RainbowCombat {
         if (current.version() != expectedVersion) {
             throw rejected(HttpStatus.CONFLICT, "RAINBOW_FORMATION_CHANGED");
         }
+        occupancy.requireFormationAvailable(roleId, slots);
         var accepted = validatedSlots(roleId, formationId, slots);
         if (current.formationId() != formationId || !current.slots().equals(accepted)) {
             current = new Formation(Math.incrementExact(expectedVersion), formationId, accepted);

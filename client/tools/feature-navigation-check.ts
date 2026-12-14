@@ -4,6 +4,7 @@
  */
 import type { QuestViewArgs } from "../assets/scripts/features/quest/data/QuestViewData";
 import { strict as assert } from "node:assert";
+import { ApplicationPages } from "../assets/scripts/game/app/ApplicationPages";
 import { HomeFeatureNavigation } from "../assets/scripts/game/app/HomeFeatureNavigation";
 import { CityNavigationUtils } from "../assets/scripts/game/config/CityNavigationUtils";
 import type { OpenConditionRow } from "../assets/scripts/game/config/GlobalConfig";
@@ -296,7 +297,6 @@ async function failures(clock: ReturnType<typeof controlledClock>): Promise<void
 
 /** 复验地图与副本入口、彩虹圣殿到竞技场、铁匠铺返回及任务直达黑市。 */
 async function cityPlays(): Promise<void> {
-    await ConfigFixtureUtils.installReal();
     const account = new AccountModel();
     const role = { id: "player", nickname: "主城玩法测试", gold: 0, diamonds: 0, level: 7 };
     const city = fixture(account);
@@ -393,7 +393,6 @@ async function cityPlays(): Promise<void> {
 
 /** 使用正式等级表确认咖啡馆建筑和任务跳转共用准入。 */
 async function tavernNavigation(): Promise<void> {
-    await ConfigFixtureUtils.installReal();
     const account = new AccountModel();
     const role = { id: "player", nickname: "酒馆导航测试", gold: 0, diamonds: 0, level: 11 };
     const {flow, state, messages} = fixture(account);
@@ -422,7 +421,6 @@ async function tavernNavigation(): Promise<void> {
 
 /** 使用正式开放条件核对主城建筑和祭坛成就的跳转。 */
 async function altarNavigation(): Promise<void> {
-    await ConfigFixtureUtils.installReal();
     const account = new AccountModel();
     const role = { id: "player", nickname: "祭坛导航测试", gold: 0, diamonds: 0, level: 19 };
     const { flow, state, messages } = fixture(account);
@@ -445,14 +443,54 @@ async function altarNavigation(): Promise<void> {
     }
 }
 
+/** 主城和任务共享先知门槛，旧战令与日记仍前往普通召唤。 */
+async function prophetNavigation(): Promise<void> {
+    const gates = CityNavigationUtils.readCityGates();
+    const account = new AccountModel();
+    const role = { id: "prophet", nickname: "先知", gold: 0, diamonds: 0, level: 19 };
+    const { flow, state, messages } = fixture(account);
+    const activity = Reflect.get(ApplicationPages.prototype, "openActivityTask").bind({ features: flow });
+    const atom = "main_prophet_tree";
+    state.instant = true;
+    try {
+        account.replace({ busy: false, error: "", role });
+        assert.equal(CityMapLayoutUtils.cityAtomRoute(atom)?.panel, atom);
+        assert.equal(CityMapLayoutUtils.cityAtomLocked(atom, 19, 0, gates), true);
+        assert.equal(flow.open(atom), true);
+        assert.equal(messages().at(-1), "角色达到 20 级开启先知之树");
+        assert.equal(activity("PROPHECY", 0), false, "未解锁时保留原活动窗");
+        assert.equal(state.opens.length, 0);
+
+        account.replace({ busy: false, error: "", role: { ...role, level: 20 } });
+        assert.equal(CityMapLayoutUtils.cityAtomLocked(atom, 20, 0, gates), false);
+        assert.equal(activity("SUMMON", 3), true);
+        assert.equal(state.current, "first-summon");
+        assert.equal(activity("PROPHECY", 0), true);
+        assert.equal(state.current, "prophet-tree");
+        assert.equal(HomeFeatureNavigation.tabForPage(state.current), "summon");
+        flow.open("city");
+        flow.openQuest("achievement");
+        const achievement = state.opens.at(-1)?.args as QuestViewArgs;
+        assert.equal(achievement.canNavigate?.(atom), true);
+        assert.equal(achievement.navigate?.(atom), true);
+        assert.equal(state.current, "prophet-tree");
+        await settle();
+    } finally {
+        flow.dispose();
+    }
+}
+
 /** 控制计时不改变生产路径，成功和失败退出均恢复全局入口。 */
 async function main(): Promise<void> {
+    // 配置安装会通过零延迟定时器分帧，须先装完再接管导航时钟。
+    await ConfigFixtureUtils.installReal();
     const clock = controlledClock();
     try {
         await timing(clock);
         await lifecycle(clock);
         await tavernNavigation();
         await altarNavigation();
+        await prophetNavigation();
         await failures(clock);
         await cityPlays();
         assert.equal(clock.pending(), 0, "专项结束没有导航计时器残留");

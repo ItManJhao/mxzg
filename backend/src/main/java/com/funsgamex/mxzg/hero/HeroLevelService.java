@@ -60,6 +60,7 @@ public class HeroLevelService {
     private static final String UUID_PATTERN = "[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}";
     /** 当前请求角色由凭证决定，在取得锁后再次检查。 */
     private final SessionService sessions;
+    private final HeroOccupancy occupancy;
     /** 唯一角色锁、金币余额与快照版本读取入口。 */
     private final RoleRepository roles;
     /** 用认证角色与英雄实例联合查询。 */
@@ -80,8 +81,9 @@ public class HeroLevelService {
     /** 注入角色权威数据源与原事务版本出口。 */
     public HeroLevelService(SessionService sessions, RoleRepository roles, HeroRepository heroes,
             InventoryService inventory, HeroGrowthRules rules, JdbcTemplate jdbc, AssetSyncService sync,
-            HeroMainPowerService powers, ApplicationEventPublisher events) {
+            HeroMainPowerService powers, ApplicationEventPublisher events, HeroOccupancy occupancy) {
         this.sessions = sessions;
+        this.occupancy = occupancy;
         this.roles = roles;
         this.heroes = heroes;
         this.inventory = inventory;
@@ -136,6 +138,7 @@ public class HeroLevelService {
         if (request.levels() > rules.levelJumpMax()) {
             throw error(HttpStatus.BAD_REQUEST, "INVALID_UPGRADE_REQUEST");
         }
+        occupancy.requireMutable(role, heroId);
         var hero = requireHero(role, heroId);
         int from = hero.level();
         if (from != request.expectedLevel()) {
@@ -196,6 +199,7 @@ public class HeroLevelService {
             return previous;
         }
 
+        occupancy.requireMutable(role, request.heroId());
         var hero = requireHero(role, request.heroId());
         int from = hero.stage();
         if (from != request.expectedStage()) {

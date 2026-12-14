@@ -5,6 +5,7 @@
 package com.funsgamex.mxzg.guild;
 
 import com.funsgamex.mxzg.guild.GuildRepository.Guild;
+import com.funsgamex.mxzg.hero.HeroOccupancy;
 import com.funsgamex.mxzg.guild.GuildWarRepository.RoundKey;
 import com.funsgamex.mxzg.guild.GuildWarRules.Stage;
 import com.funsgamex.mxzg.goddess.GoddessService;
@@ -92,6 +93,7 @@ public class GuildWarLineupService {
 
     /** 公会玩法开启要求，从认证角色取得区服。 */
     private final GuildService guildAccess;
+    private final HeroOccupancy occupancy;
     /** 公会、会籍及副会长身份从同一事务内的权威数据读取。 */
     private final GuildRepository guilds;
     /** 对阵匹配已冻结的参与资格与各区服开服时间。 */
@@ -131,8 +133,9 @@ public class GuildWarLineupService {
                           RoleRepository roles, MainFormationStateService formationState, MainFormationRules formations,
                           HeroRepository heroes, HeroBattleInputService battleInput, HeroLineupBattleService battles,
                           GoddessService goddesses, HeroPowerRules powers, RewardReceiptPayloads payloads,
-                          ObjectMapper mapper, ApplicationEventPublisher events) {
+                          ObjectMapper mapper, ApplicationEventPublisher events, HeroOccupancy occupancy) {
         this.guildAccess = guildAccess;
+        this.occupancy = occupancy;
         this.guilds = guilds;
         this.wars = wars;
         this.lineups = lineups;
@@ -164,6 +167,13 @@ public class GuildWarLineupService {
                 .filter(option -> option.formationId() == formationId).findFirst().orElseThrow().openPositions();
         return new Lineup(revision, stage == Stage.PREPARE && eligibleMember, canAdjustOthers, MINIMUM_HERO_LEVEL,
                 own == null ? 0 : own.road(), formationId, formation.slots(), members, positions, formation.goddessId());
+    }
+
+    /** 与下一次编辑复用同一份最近预设，不追溯过往报名及冻结战斗输入。 */
+    public boolean usesHero(String roleId, String heroId, long nowSeconds) {
+        var preset = lineups.preset(roleId, nowSeconds);
+        return preset != null && readPreset(preset.slotsJson()).slots().stream()
+                .anyMatch(slot -> heroId.equals(slot.heroId()));
     }
 
     /** 祭坛持有角色锁，清理可编辑预设，保留已提交的战斗快照、报名与路线。 */
@@ -231,6 +241,7 @@ public class GuildWarLineupService {
             throw conflict("GUILD_WAR_PHASE");
         }
         requireEligible(access);
+        occupancy.requireFormationAvailable(roleId, ordered);
         validateFormation(roleId, formationId, ordered);
         var selected = goddesses.battleEntry(roleId, goddessId);
         var input = withTeamAttributes(battleInput.forFormation(roleId, access.revision() + 1, formationId, ordered),

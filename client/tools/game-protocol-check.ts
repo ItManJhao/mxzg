@@ -1467,6 +1467,7 @@ function main(){
  checkBlackMarketWire();
  checkSmithWire();
  checkDailyDungeonWire();
+ checkProphetWire();
  checkProgressionBattleWire();
  checkGmToolsWire();
 }
@@ -1818,6 +1819,43 @@ function checkDailyDungeonWire(): void {
     assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({
         ...request, name: Protocol.DAILY_DUNGEON_CHALLENGE, body: { requestId, maxDiamonds: 0 },
     }));
+}
+
+/** 先知四个请求和三种结果形态，英雄实例保持字符串，枚举在线上使用编号。 */
+function checkProphetWire(): void {
+    const requestId = "10000000-1111-4111-8111-111111111111";
+    const request = { version: 1, kind: "request", id: requestId };
+    const response = { ...request, kind: "response", ok: true };
+    const roleId = "role";
+    const state = { roleId, revision: 1, totalDraws: 1, firstDrawAvailable: false, poolMiss: [1, 0, 0, 0] };
+    const pending = { beginRequestId: requestId, sourceInstanceId: "9007199254740993", sourceTemplateId: 10104004,
+        sourceStar: 4, targetTemplateId: 10104005, paidCount: 20 };
+    const receipt = { requestId, state, assetRevision: 4_294_967_298 };
+    roundTrip({ ...request, name: Protocol.PROPHET_STATE, body: {} });
+    roundTrip({ ...response, name: Protocol.PROPHET_STATE, body: { ...state, pending } });
+    roundTrip({ ...request, name: Protocol.PROPHET_DRAW, body: { requestId, pool: 1 } });
+    roundTrip({ ...response, name: Protocol.PROPHET_DRAW, body: { ...receipt, actual: {
+        roleId, items: [[20105007, 50], [900602, 30], [900603, 1]].map(([itemId, quantity]) =>
+            ({ itemId, requested: quantity, credited: quantity, ignored: 0, reason: "NONE" })),
+        wallet: { goldBefore: 0, diamondsBefore: 0, goldAfter: 0, diamondsAfter: 0 },
+        stacks: [], experience: [], tavern: [], bonuses: [], timedItems: [], spirits: { schemaVersion: 1, items: [] }, heroes: [],
+    } } });
+    roundTrip({ ...request, name: Protocol.PROPHET_SWAP_BEGIN, body: { requestId, heroId: pending.sourceInstanceId,
+        expectedTemplateId: pending.sourceTemplateId, expectedStar: pending.sourceStar } });
+    roundTrip({ ...response, name: Protocol.PROPHET_SWAP_BEGIN, body: { ...receipt, state: { ...state, pending } } });
+    for (const decision of [1, 2]) {
+        roundTrip({ ...request, name: Protocol.PROPHET_SWAP_RESOLVE, body: { requestId, beginRequestId: requestId, decision } });
+    }
+    roundTrip({ ...response, name: Protocol.PROPHET_SWAP_RESOLVE, body: receipt });
+    for (const name of [Protocol.PROPHET_DRAW, Protocol.PROPHET_SWAP_BEGIN, Protocol.PROPHET_SWAP_RESOLVE]) {
+        const frame = { ...response, name, body: receipt };
+        MainSocketOptionsUtils.validateResponse(frame, roleId);
+        assert.throws(() => MainSocketOptionsUtils.validateResponse(frame, "other-role"));
+    }
+    assert.throws(() => MainSocketOptionsUtils.validateResponse({ ...response, name: Protocol.PROPHET_DRAW,
+        body: { ...receipt, actual: { roleId: "other-role" } } }, roleId));
+    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...request, name: Protocol.PROPHET_SWAP_RESOLVE,
+        body: { requestId, beginRequestId: requestId, decision: 3 } }));
 }
 
 /** 验证爬塔与竞技场的业务请求；支持逐份解码 Java 实战的冻结战报。 */

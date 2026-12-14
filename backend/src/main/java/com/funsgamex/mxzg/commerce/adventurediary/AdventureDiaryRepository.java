@@ -48,6 +48,14 @@ class AdventureDiaryRepository {
                 rows -> rows.next() ? rows.getObject(1, Long.class) : null, serverId);
     }
 
+    /** 仅 V113 迁移时已有记录的轮次沿用高级召唤目标。 */
+    boolean usesLegacySummon(Key key) {
+        return jdbc.queryForObject("""
+                SELECT COUNT(*) FROM game_commerce_legacy_summon
+                WHERE server_id=? AND role_id=? AND activity_id=29 AND cycle_id=?
+                """, Integer.class, key.serverId(), key.roleId(), key.roundId()) > 0;
+    }
+
     State state(Key key) {
         return jdbc.query("""
                 SELECT xp, accrued_minor, settled_at_ms, pending_settlement FROM game_commerce_diary_round

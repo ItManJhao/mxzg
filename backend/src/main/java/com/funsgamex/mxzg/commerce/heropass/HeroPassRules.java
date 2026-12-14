@@ -25,7 +25,7 @@ public final class HeroPassRules {
         ACCEPT_TAVERN_TASK, ADVEN_GEM_BOX, ADVEN_LEVEL, ARENA_CHALLENGE_WIN, CHALLENGE_CLAN_DUNGEON,
         CLAN_DONATE, COMBINE_EQUIP, COMBINE_HERO, COMPLETE_TAVERN_TASK, DAILY_DUNGEON_CHALLENGE, DAY_ACTIVE,
         DUNGEON_CHALLENGE, FRIEND_GIFT, GEM_CONSUME, GEM_GAIN, GET_HERO, GODDESS_LEVEL_UP, GOLD_CONSUME,
-        HERO_EXP_CONSUME, LOGIN, QUICK_BATTLE, SUMMON, TOWER_CHALLENGE, WISH
+        HERO_EXP_CONSUME, LOGIN, PROPHECY, QUICK_BATTLE, SUMMON, TOWER_CHALLENGE, WISH
     }
 
     /** 双轨奖励都按源表顺序保存，36～40 级免费轨为空列表。 */
@@ -37,7 +37,12 @@ public final class HeroPassRules {
     }
 
     /** target 为原任务条件，零表示不限，goal 为领取经验所需的目标进度。 */
-    public record Task(int id, Kind kind, int target, long goal, int xp) {}
+    public record Task(int id, Kind kind, int target, long goal, int xp) {
+        /** 旧赛季只替换先知槽位，沿用原来的任务编号、进度和经验。 */
+        Task forLegacySeason() {
+            return kind == Kind.PROPHECY ? new Task(id, Kind.SUMMON, 0, goal, xp) : this;
+        }
+    }
 
     private record Configuration(String version, int unlockLevel, int opensOnServerDay, int seasonDays,
                                  int maxLevel, int xpPerLevel, int diamondPerLevel, String premiumProductId,
@@ -203,6 +208,7 @@ public final class HeroPassRules {
         for (var task : tasks) {
             require(task.id() == nextId && task.kind() != null && task.target() >= 0 && task.goal() > 0
                     && task.xp() > 0 && task.xp() <= expectedXp, "任务字段或顺序 " + nextId);
+            require((task.kind() == Kind.PROPHECY) == (task.id() == 32 || task.id() == 116), "先知召唤槽位 " + nextId);
             totalXp += task.xp();
             nextId++;
         }

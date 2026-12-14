@@ -43,6 +43,7 @@ import { CommercePacksModel } from "../../features/commerce/CommercePacksModel";
 import { DailyPurchaseView } from "../../features/commerce/ui/DailyPurchaseView";
 import { FirstRechargeView } from "../../features/commerce/ui/FirstRechargeView";
 import "../../features/altar/ui/AltarView";
+import "../../features/prophet/ui/ProphetTreeView";
 import "../../features/blessingpool/ui/BlessingPoolView";
 import "../../features/tavern/ui/TavernDispatchView";
 import "../../features/smith/ui/SmithView";
@@ -125,6 +126,7 @@ const activityTaskRoutes: Readonly<Record<Exclude<HeroPassTaskKind | AdventureDi
     HERO_EXP_CONSUME: "hero",
     LOGIN: "city",
     PASS_ADVEN: "trial",
+    PROPHECY: "main_prophet_tree",
     SUMMON: "main_summon",
     TOWER_CHALLENGE: "tower",
     WISH: "main_blessingpool",

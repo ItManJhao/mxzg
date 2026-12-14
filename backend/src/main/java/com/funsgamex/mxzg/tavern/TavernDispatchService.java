@@ -4,6 +4,7 @@
 package com.funsgamex.mxzg.tavern;
 
 import com.funsgamex.mxzg.commerce.heropass.HeroPassFact;
+import com.funsgamex.mxzg.hero.HeroOccupancy;
 import com.funsgamex.mxzg.commerce.heropass.HeroPassRules.Kind;
 import com.funsgamex.mxzg.auth.SessionService;
 import com.funsgamex.mxzg.campaign.MainChapterRules;
@@ -79,6 +80,7 @@ public class TavernDispatchService {
 
     /** Spring 注入的登录状态，会话按初次获取及角色锁后分别复核。 */
     private final SessionService sessions;
+    private final HeroOccupancy occupancy;
     /** 唯一角色资产锁、扣钻与版本入口。 */
     private final RoleRepository roles;
     /** 派遣货架与持久成功回执的 SQL 入口。 */
@@ -114,8 +116,9 @@ public class TavernDispatchService {
             HeroRepository heroes, HeroSkillPanelRules heroRules, TavernDispatchRules rules, TavernPointService points,
             MainChapterService chapters, MainChapterRules chapterRules, InventoryService inventory,
             RewardGrantService grants, RewardFeedbackService feedback, GameClock clock, AssetSyncService sync,
-            ApplicationEventPublisher events, PrivilegeGiftService gifts) {
+            ApplicationEventPublisher events, PrivilegeGiftService gifts, HeroOccupancy occupancy) {
         this.sessions = sessions;
+        this.occupancy = occupancy;
         this.roles = roles;
         this.repository = repository;
         this.heroes = heroes;
@@ -205,6 +208,7 @@ public class TavernDispatchService {
             throw reject(HttpStatus.CONFLICT, "TAVERN_ALREADY_STARTED");
         }
         var rule = rules.task(task.configId());
+        occupancy.requireMutable(role, selected);
         verifyTeam(role, selected, tasks, rule);
         if (!points.debit(role, rule.pointCost())) {
             throw reject(HttpStatus.CONFLICT, "TAVERN_INSUFFICIENT_POINTS");
@@ -291,6 +295,9 @@ public class TavernDispatchService {
             }
             HeroProfile hero = heroes.find(role, id).orElseThrow(
                     () -> reject(HttpStatus.BAD_REQUEST, "TAVERN_HERO_MISSING"));
+            if (!hero.id().equals(id)) {
+                throw reject(HttpStatus.BAD_REQUEST, "TAVERN_HERO_MISSING");
+            }
             var identity = heroRules.battleIdentity(hero.templateId());
             team.add(new EligibleHero(hero.star(), identity.element(), identity.job()));
         }

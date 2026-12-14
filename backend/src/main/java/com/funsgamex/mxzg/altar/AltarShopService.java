@@ -4,6 +4,7 @@
 package com.funsgamex.mxzg.altar;
 
 import com.funsgamex.mxzg.altar.AltarRepository.Command;
+import com.funsgamex.mxzg.hero.HeroOccupancy;
 import com.funsgamex.mxzg.auth.SessionService;
 import com.funsgamex.mxzg.inventory.InventoryService;
 import com.funsgamex.mxzg.reward.RewardFeedbackService;
@@ -31,6 +32,7 @@ public class AltarShopService {
                           State state, Notice rewardNotice) {}
 
     private final SessionService sessions;
+    private final HeroOccupancy occupancy;
     private final RoleRepository roles;
     private final AltarRepository repository;
     private final AltarRules rules;
@@ -41,8 +43,10 @@ public class AltarShopService {
 
     /** 绑定账户与余额入口，商店状态不依赖普通市场的刷新周期。 */
     AltarShopService(SessionService sessions, RoleRepository roles, AltarRepository repository, AltarRules rules,
-            InventoryService inventory, RewardGrantService grants, RewardFeedbackService feedback, GameClock clock) {
+            InventoryService inventory, RewardGrantService grants, RewardFeedbackService feedback, GameClock clock,
+            HeroOccupancy occupancy) {
         this.sessions = sessions;
+        this.occupancy = occupancy;
         this.roles = roles;
         this.repository = repository;
         this.rules = rules;
@@ -126,7 +130,7 @@ public class AltarShopService {
         var products = shop.products().stream().map(row -> new ProductState(row.productId(), row.itemId(),
                 row.quantity(), row.price(), stock.getOrDefault(row.productId(), 0), row.limit())).toList();
         return new State(roleId, version, shop.currencyItemId(), shop.refreshCost(), products,
-                repository.blockedHeroes(roleId, now));
+                occupancy.altarBlocked(roleId, now));
     }
 
     private void charge(String roleId, long amount) {

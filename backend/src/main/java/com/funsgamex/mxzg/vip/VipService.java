@@ -10,6 +10,7 @@ import com.funsgamex.mxzg.campaign.MainChapterRules;
 import com.funsgamex.mxzg.campaign.MainChapterQuickBattleRepository;
 import com.funsgamex.mxzg.dungeon.DailyDungeonRepository;
 import com.funsgamex.mxzg.hero.HeroRepository;
+import com.funsgamex.mxzg.prophet.ProphetRepository;
 import com.funsgamex.mxzg.reward.RewardFeedbackService;
 import com.funsgamex.mxzg.reward.RewardGrantResult;
 import com.funsgamex.mxzg.reward.RewardGrantService;
@@ -58,6 +59,8 @@ public class VipService {
     private final HeroRepository heroes;
     /** 读取历次成功快速战斗的持久总数，跨日不重置。 */
     private final MainChapterQuickBattleRepository quickBattles;
+    /** 先知抽数归先知之树持有，升档前已完成的召唤同样有效。 */
+    private final ProphetRepository prophet;
 
     /** 当前档的任务。进度为空表示该条件的玩法数据尚未接入。 */
     public record Task(int id, int target, Integer progress, boolean claimed) {}
@@ -76,7 +79,8 @@ public class VipService {
     public VipService(SessionService sessions, RoleRepository roles, VipRules rules, JdbcTemplate jdbc,
             MainChapterRules chapters, RewardGrantService grants, RewardFeedbackService feedback,
             RewardReceiptPayloads payloads, GameClock clock, ArenaRepository arena, TowerRepository tower,
-            DailyDungeonRepository dungeon, HeroRepository heroes, MainChapterQuickBattleRepository quickBattles) {
+            DailyDungeonRepository dungeon, HeroRepository heroes, MainChapterQuickBattleRepository quickBattles,
+            ProphetRepository prophet) {
         this.sessions = sessions;
         this.roles = roles;
         this.rules = rules;
@@ -91,6 +95,7 @@ public class VipService {
         this.dungeon = dungeon;
         this.heroes = heroes;
         this.quickBattles = quickBattles;
+        this.prophet = prophet;
     }
 
     /** 调用方在角色锁内读取登录、重连或资产通知需要的当前契约状态。 */
@@ -192,6 +197,7 @@ public class VipService {
                  WHERE role_id=? AND operation='START' AND task_stars>=?
                 """, roleId, entry.condition());
             case "QUICK_BATTLE" -> quickBattles.totalSuccessful(roleId);
+            case "PROPHECY" -> (int) Math.min(prophet.totalDraws(roleId), Integer.MAX_VALUE);
             case "SACRIFICE" -> readCount("""
                 SELECT COALESCE(SUM(amount),0) FROM game_quest_counter
                  WHERE role_id=? AND metric='SACRIFICE' AND condition_value=0 AND period_end_seconds=0

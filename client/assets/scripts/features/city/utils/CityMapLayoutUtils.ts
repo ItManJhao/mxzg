@@ -120,7 +120,7 @@ const ROUTES: {
     main_blessingpool: { panel: "main_blessingpool", via: "open" },
     main_pvp: { panel: "arena", via: "open" },
     main_fantasy_tower: { panel: "tower", via: "open" },
-    main_prophet_tree: { panel: "prophet", via: "open" },
+    main_prophet_tree: { panel: "main_prophet_tree", via: "open" },
     act_sevent_day_target: { panel: "goal7", via: "open" },
     act_sevent_day_gift: { panel: "login7", via: "open" },
     act_sevent_day_christmass_gift: { panel: "login7", via: "open" },

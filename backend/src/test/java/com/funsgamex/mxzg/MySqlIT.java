@@ -36,6 +36,7 @@ import com.funsgamex.mxzg.network.SocketRejectedException;
 import com.funsgamex.mxzg.lineup.Lineup;
 import com.funsgamex.mxzg.lineup.LineupService;
 import com.funsgamex.mxzg.lineup.MainFormationCommandService;
+import com.funsgamex.mxzg.prophet.ProphetService;
 import com.funsgamex.mxzg.rank.RankService;
 import com.funsgamex.mxzg.reward.RewardGrantService;
 import com.funsgamex.mxzg.role.RoleService;
@@ -391,7 +392,7 @@ class MySqlIT {
         assertEquals(code, assertThrows(ResponseStatusException.class, action::run).getStatusCode().value());
     }
 
-    /** 从 V3 存量结构升级至 V112，真实 MySQL 列类型、索引和约束须可查询。 */
+    /** 从 V3 存量结构升级至 V113，真实 MySQL 列类型、索引和约束须可查询。 */
     @Test @Order(1) void emptySchemaMigratesWithRealMysqlTypesAndConstraints() {
         assertEquals(500,number("SELECT gold FROM game_role WHERE login_account='it_v3_migration'"));
         assertEquals(2,number("SELECT hero_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
@@ -403,7 +404,10 @@ class MySqlIT {
         assertEquals(0,number("SELECT evolve_type FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(0,number("SELECT evolve_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(1, number("SELECT @@GLOBAL.innodb_flush_log_at_trx_commit"));
-        assertEquals("112", appliedMigrations().getLast());
+        assertEquals("113", appliedMigrations().getLast());
+        assertEquals(0, number("SELECT COUNT(*) FROM game_prophet_state"));
+        assertEquals(0, number("SELECT COUNT(*) FROM game_prophet_swap_pending"));
+        assertEquals(0, number("SELECT COUNT(*) FROM game_prophet_request"));
         String legacy = "00000000-0000-4000-8000-000000000001";
         jdbc.update("""
                 INSERT INTO game_black_market_purchase(role_id,shop_type,product_id,reset_at,purchased)
@@ -416,7 +420,7 @@ class MySqlIT {
                 """, Integer.class, legacy));
         assertEquals(0, number("SELECT COUNT(*) FROM game_tower_self_report"));
         assertEquals(0, number("SELECT COUNT(*) FROM game_tower_lowest_report"));
-        System.out.println("[MYSQL-IT] V112 retained legacy role, hero, inventory and stall limits; no fabricated replays");
+        System.out.println("[MYSQL-IT] V113 retained legacy role, hero, inventory and stall limits; no fabricated replays");
         assertEquals("bigint", jdbc.queryForObject("SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_inventory' AND COLUMN_NAME='quantity'", String.class));
         assertEquals("timestamp", jdbc.queryForObject("SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_session' AND COLUMN_NAME='expires_at'", String.class));
         assertEquals(1, number("SELECT COUNT(DISTINCT INDEX_NAME) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_role' AND INDEX_NAME='uq_role_account_server' AND NON_UNIQUE=0"));
@@ -1034,6 +1038,71 @@ class MySqlIT {
         assertEquals(privateMessage.id(), history.readThroughId());
         assertEquals(0, history.unreadCount());
         assertEquals(LEGACY_CHAT_ID, restored.history(LEGACY_CHAT_READER, 0, 0).readThroughId());
+    }
+
+    /** 真实行锁竞争下只产生一份首抽和一笔置换扣款，重启后仍返回原结果。 */
+    @Test @Order(3)
+    void prophetConcurrentDrawAndSwapSurviveRestart() throws Exception {
+        var player = player();
+        String role = player.id();
+        String hero = UUID.randomUUID().toString();
+        jdbc.update("UPDATE game_role SET role_level=20 WHERE id=?", role);
+        jdbc.update("INSERT INTO game_hero(id,role_id,template_id,hero_level,star) VALUES (?,?,10104004,1,4)",
+                hero, role);
+        var stock = app.getBean(InventoryService.class);
+        new TransactionTemplate(app.getBean(PlatformTransactionManager.class)).executeWithoutResult(status ->
+                stock.credit(role, 900601, 2));
+        var prophet = app.getBean(ProphetService.class);
+        var draws = overlap("prophet first draw", List.<Callable<ProphetService.Receipt>>of(
+                () -> prophet.draw(player.token(), UUID.randomUUID().toString(), 1),
+                () -> prophet.draw(player.token(), UUID.randomUUID().toString(), 1)));
+        assertEquals(List.of(1L, 2L), draws.stream().map(r -> r.state().totalDraws()).sorted().toList());
+        var first = draws.stream().filter(r -> r.state().totalDraws() == 1).findFirst().orElseThrow();
+        assertEquals(50, first.actual().items().getFirst().credited());
+        assertEquals(List.of(2, 0, 0, 0), prophet.state(player.token()).poolMiss());
+        assertEquals(60, stock.find(role, 900602).orElseThrow().quantity());
+        assertEquals(2, stock.find(role, 900603).orElseThrow().quantity());
+        Callable<String> begin = () -> {
+            try {
+                return prophet.swapBegin(player.token(), UUID.randomUUID().toString(), hero, 10104004, 4).requestId();
+            } catch (ResponseStatusException error) {
+                assertEquals("PROPHET_SWAP_PENDING", error.getReason());
+                return "blocked";
+            }
+        };
+        var starts = overlap("prophet swap begin", List.of(begin, begin));
+        assertEquals(1, Collections.frequency(starts, "blocked"));
+        var pending = prophet.state(player.token()).pending();
+        assertTrue(starts.contains(pending.beginRequestId()));
+        assertEquals(40, stock.find(role, 900602).orElseThrow().quantity());
+        assertEquals(3, number("SELECT COUNT(*) FROM game_prophet_request WHERE role_id=?", role));
+
+        app.close();
+        app = null;
+        mysql.restart();
+        boot();
+        var restored = app.getBean(ProphetService.class);
+        var token = "Bearer " + login.login(player.account(), "local-1").session().accessToken();
+        assertEquals(first, restored.draw(token, first.requestId(), 1));
+        assertEquals(pending, restored.state(token).pending());
+        assertEquals(pending, restored.swapBegin(token, pending.beginRequestId(), hero, 10104004, 4).state().pending());
+        var decisions = overlap("prophet accept or discard", Arrays.stream(ProphetService.Decision.values())
+                .<Callable<String>>map(decision -> () -> {
+                    try {
+                        restored.swapResolve(token, UUID.randomUUID().toString(), pending.beginRequestId(), decision);
+                        return decision.name();
+                    } catch (ResponseStatusException error) {
+                        assertEquals("PROPHET_SWAP_NOT_FOUND", error.getReason());
+                        return "blocked";
+                    }
+                }).toList());
+        assertEquals(1, Collections.frequency(decisions, "blocked"));
+        assertEquals(decisions.contains("ACCEPT") ? pending.targetTemplateId() : 10104004,
+                number("SELECT template_id FROM game_hero WHERE role_id=? AND id=?", role, hero));
+        assertEquals(4, restored.state(token).revision());
+        assertNull(restored.state(token).pending());
+        assertEquals(40, number("SELECT quantity FROM game_inventory WHERE role_id=? AND item_id=900602", role));
+        assertEquals(2, number("SELECT total_draws FROM game_prophet_state WHERE role_id=?", role));
     }
 
     /** 实际 MySQL 上验证 V73 成交、任务原始计数以及应用重启后的幂等回执。 */

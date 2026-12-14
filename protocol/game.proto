@@ -314,7 +314,61 @@ message Frame {
     TowerReportListState tower_report_list_state = 304;
     TowerReportReplayRequest tower_report_replay_request = 305;
     TowerReportReplayState tower_report_replay_state = 306;
+    ProphetState prophet_state = 307;
+    ProphetDrawRequest prophet_draw_request = 308;
+    ProphetSwapBeginRequest prophet_swap_begin_request = 309;
+    ProphetSwapResolveRequest prophet_swap_resolve_request = 310;
+    ProphetReceipt prophet_receipt = 311;
   }
+}
+
+// 先知之树单独维护玩法版本。四池依次为火、水、木、光暗。
+message ProphetState {
+  required string role_id = 1;
+  required int64 revision = 2;
+  required int64 total_draws = 3;
+  required bool first_draw_available = 4;
+  repeated uint32 pool_miss = 5;
+  optional ProphetPendingSwap pending = 6;
+}
+
+message ProphetPendingSwap {
+  required string begin_request_id = 1;
+  required string source_instance_id = 2;
+  required uint32 source_template_id = 3;
+  required uint32 source_star = 4;
+  required uint32 target_template_id = 5;
+  required uint32 paid_count = 6;
+}
+
+message ProphetDrawRequest {
+  required string request_id = 1;
+  required uint32 pool = 2;
+}
+
+message ProphetSwapBeginRequest {
+  required string request_id = 1;
+  required string hero_id = 2;
+  required uint32 expected_template_id = 3;
+  required uint32 expected_star = 4;
+}
+
+message ProphetSwapResolveRequest {
+  enum Decision {
+    UNSPECIFIED = 0;
+    ACCEPT = 1;
+    DISCARD = 2;
+  }
+  required string request_id = 1;
+  required string begin_request_id = 2;
+  required Decision decision = 3;
+}
+
+message ProphetReceipt {
+  required string request_id = 1;
+  required ProphetState state = 2;
+  required int64 asset_revision = 3;
+  optional RewardGrantResult actual = 4;
 }
 
 // 女神 VIP 决定持有资格，所有女神共用本角色的一份培养进度。

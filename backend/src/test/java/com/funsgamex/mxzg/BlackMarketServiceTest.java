@@ -49,6 +49,8 @@ class BlackMarketServiceTest {
     private static final int STALL = 100800;
     private static final int HERO = 101000;
     private static final int HERO_PROOF = 901802;
+    private static final int PROPHECY = 100300;
+    private static final int PROPHECY_DUST = 900603;
     /** 玩家从竞技场和黑市访问同一本购买记录。 */
     private static final int ARENA = 100500;
 
@@ -100,12 +102,84 @@ class BlackMarketServiceTest {
         jdbc.update("UPDATE game_role SET clergy_level=7,role_level=80 WHERE id=?", player.id());
         assertTrue(offer(market.list(player.token(), STALL), 14).purchasable());
         assertEquals(902002, offer(market.list(player.token(), STALL), 15).itemId());
-        var prophecy = market.list(player.token(), 100300);
-        assertEquals(900603, prophecy.currencyItemId());
-        assertEquals(90, prophecy.offers().size());
-        assertTrue(prophecy.offers().stream().noneMatch(MarketService.Offer::purchasable));
-        assertFailure("BLACK_MARKET_UNAVAILABLE", () -> purchase(player, prophecy, 1, 1));
+        var fashion = market.list(player.token(), 101500);
+        assertTrue(fashion.offers().stream().noneMatch(MarketService.Offer::purchasable));
+        assertFailure("BLACK_MARKET_UNAVAILABLE", () -> purchase(player, fashion, 1, 1));
+        assertFailure("INVALID_BLACK_MARKET_REQUEST", () -> market.list(player.token(), 101300));
+        assertFailure("INVALID_BLACK_MARKET_REQUEST", () -> market.buy(player.token(), id(), 101300, 1, 1, 1));
         assertEquals(1000, diamonds(player));
+    }
+
+    /** 黑市和树内读同一货架。道具 15 号限 80 级，先知 15 号从 1 级起均可购买。 */
+    @Test
+    void switchingTabsNeverAppliesStallLevelToProphecyProduct() {
+        var player = player(1, 0);
+        credit(player, PROPHECY_DUST, 100);
+        for (int level : List.of(1, 19, 20, 79, 80)) {
+            jdbc.update("UPDATE game_role SET role_level=? WHERE id=?", level, player.id());
+            var stall = market.list(player.token(), STALL);
+            assertEquals(level >= 80, stall.offers().stream().anyMatch(row -> row.productId() == 15));
+            assertEquals(PROPHECY, stall.tabs().get(2).shopType());
+            assertTrue(stall.tabs().get(2).available());
+            var prophecy = market.list(player.token(), PROPHECY);
+            assertEquals(90, prophecy.offers().size());
+            assertEquals(20105010, offer(prophecy, 15).itemId());
+            assertEquals(20, offer(prophecy, 15).costQuantity());
+            assertTrue(offer(prophecy, 15).purchasable());
+            assertEquals(prophecy, purchase(player, prophecy, 15, 1).state());
+            assertEquals(stall, market.list(player.token(), STALL));
+        }
+        assertEquals(0, quantity(player, PROPHECY_DUST));
+        assertEquals(250, quantity(player, 20105010));
+    }
+
+    /** 020 未开放时仍可连续兑换。重登后重放同一回执不扣款、不重复发奖或记任务。 */
+    @Test
+    void permanentProphecyShelfSharesReceiptsAndNeverUsesHeroProof() {
+        var player = player(1, 100);
+        jdbc.update("UPDATE game_server SET opened_at_seconds=NULL WHERE id='local-1'");
+        credit(player, HERO_PROOF, 100);
+        credit(player, PROPHECY_DUST, 2000);
+        var shelf = market.list(player.token(), PROPHECY);
+        assertFalse(heroAvailable(shelf));
+        assertEquals(1, shelf.shelfVersion());
+        assertEquals(0, shelf.nextRefreshAt());
+        assertEquals(PROPHECY_DUST, shelf.currencyItemId());
+        assertTrue(shelf.offers().stream().allMatch(row -> row.purchasable() && row.costItemId() == PROPHECY_DUST
+                && row.purchaseLimit() == 0 && row.purchased() == 0));
+        assertFailure("BLACK_MARKET_SHELF_CHANGED", () -> market.buy(player.token(), id(), PROPHECY, 2, 15, 1));
+        assertFailure("BLACK_MARKET_INSUFFICIENT", () -> purchase(player, shelf, 15, Integer.MAX_VALUE));
+        long revision = roles.revision(player.id());
+        events.clear();
+        var receipt = purchase(player, shelf, 15, 99);
+        assertEquals(revision + 1, receipt.assetRevision());
+        assertEquals(20, quantity(player, PROPHECY_DUST));
+        assertEquals(4950, quantity(player, 20105010));
+        assertEquals(revision + 2, purchase(player, shelf, 15, 1).assetRevision());
+        assertFailure("BLACK_MARKET_INSUFFICIENT", () -> purchase(player, shelf, 15, 1));
+        assertEquals(revision + 2, roles.revision(player.id()));
+        var purchases = events.stream(QuestProgressEvent.class)
+                .filter(event -> event.metric() == QuestMetric.SHOP_BUY).toList();
+        assertEquals(List.of(99L, 1L), purchases.stream().map(QuestProgressEvent::amount).toList());
+        assertTrue(purchases.stream().allMatch(event -> event.condition() == PROPHECY));
+        assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM game_black_market_purchase WHERE role_id=?",
+                Integer.class, player.id()));
+
+        String restored = "Bearer " + login.login(player.account()).session().accessToken();
+        // 登录会独立刷新活动事实，重放只能与新会话的资产版本比较。
+        long restoredRevision = roles.revision(player.id());
+        events.clear();
+        assertEquals(receipt, market.buy(restored, receipt.requestId(), PROPHECY, 1, 15, 99));
+        assertFailure("IDEMPOTENCY_CONFLICT", () -> market.buy(restored, receipt.requestId(), PROPHECY, 1, 15, 1));
+        assertFailure("IDEMPOTENCY_CONFLICT", () -> market.buy(restored, receipt.requestId(), HERO, 1, 15, 99));
+        assertEquals(0, quantity(player, PROPHECY_DUST));
+        assertEquals(100, quantity(player, HERO_PROOF));
+        assertEquals(100, diamonds(player));
+        assertEquals(5000, quantity(player, 20105010));
+        assertEquals(restoredRevision, roles.revision(player.id()));
+        assertEquals(0, events.stream(AssetSyncService.Changed.class).count());
+        assertEquals(0, events.stream(RewardFeedbackService.Committed.class).count());
+        assertEquals(0, events.stream(QuestProgressEvent.class).count());
     }
 
     /** 无可信开服日和开服前一日可浏览但不得成交，上海开服日零点起各入口一致可用。 */
@@ -203,20 +277,26 @@ class BlackMarketServiceTest {
         assertEquals(0, events.stream(QuestProgressEvent.class).count());
     }
 
-    /** 按真实配置逐项购买全部 18 种商品，核对每笔消耗和实际入库。 */
+    /** 按真实配置逐项购买全部英雄和先知商品，核对每笔消耗和实际入库。 */
     @Test
-    void everyHeroOfferDebitsProofAndCreditsConfiguredItems() {
+    void everyHeroAndProphecyOfferDebitsItsOwnCurrencyAndCreditsConfiguredItems() {
         var player = player(1, 0);
         jdbc.update("UPDATE game_server SET opened_at_seconds=? WHERE id='local-1'", clock.epochSeconds());
-        var shelf = market.list(player.token(), HERO);
+        verifyEntireShelf(player, HERO, HERO_PROOF, 18);
+        verifyEntireShelf(player, PROPHECY, PROPHECY_DUST, 90);
+    }
+
+    /** 每份货架仅准备刚好可各买一份的余额，确保每件商品按真实报价发放。 */
+    private void verifyEntireShelf(Player player, int shopType, int currency, int size) {
+        var shelf = market.list(player.token(), shopType);
         long balance = shelf.offers().stream().mapToLong(MarketService.Offer::costQuantity).sum();
-        credit(player, HERO_PROOF, balance);
-        assertEquals(18, shelf.offers().size());
+        credit(player, currency, balance);
+        assertEquals(size, shelf.offers().size());
         for (var row : shelf.offers()) {
             long previous = quantity(player, row.itemId());
             purchase(player, shelf, row.productId(), 1);
             balance -= row.costQuantity();
-            assertEquals(balance, quantity(player, HERO_PROOF));
+            assertEquals(balance, quantity(player, currency));
             assertEquals(previous + row.quantity(), quantity(player, row.itemId()));
         }
     }

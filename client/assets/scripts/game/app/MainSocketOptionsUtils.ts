@@ -163,7 +163,9 @@ export class MainSocketOptionsUtils {
         if (body.status?.roleId !== undefined && body.status.roleId !== roleId) {
             throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("socket.failure.frameReceiptOwner"));
         }
-        if (fundClaim && body.state!.roleId !== roleId) {
+        const prophet = frame.name === Protocol.PROPHET_DRAW || frame.name === Protocol.PROPHET_SWAP_BEGIN
+            || frame.name === Protocol.PROPHET_SWAP_RESOLVE;
+        if ((fundClaim || prophet) && body.state?.roleId !== roleId) {
             throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("socket.failure.frameReceiptOwner"));
         }
         if (versionedClaim && versionedClaim.rewards.assetRevision !== versionedClaim.assetVersion) {

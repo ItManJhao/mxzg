@@ -4,6 +4,7 @@
 package com.funsgamex.mxzg.altar;
 
 import com.funsgamex.mxzg.altar.AltarRepository.Command;
+import com.funsgamex.mxzg.hero.HeroOccupancy;
 import com.funsgamex.mxzg.auth.SessionService;
 import com.funsgamex.mxzg.dreamland.DreamlandService;
 import com.funsgamex.mxzg.guild.GuildWarLineupService;
@@ -44,6 +45,7 @@ public class AltarService {
                                 Notice rewardNotice) {}
 
     private final SessionService sessions;
+    private final HeroOccupancy occupancy;
     private final RoleRepository roles;
     private final AltarRepository repository;
     private final AltarRules rules;
@@ -63,8 +65,10 @@ public class AltarService {
     AltarService(SessionService sessions, RoleRepository roles, AltarRepository repository, AltarRules rules,
             HeroRepository heroes, HeroMaterialService materials, DreamlandService dreamland, TrialService trial,
             GuildWarLineupService guildWar, InventoryService inventory, RewardGrantService grants,
-            RewardFeedbackService feedback, AssetSyncService sync, GameClock clock, ApplicationEventPublisher events) {
+            RewardFeedbackService feedback, AssetSyncService sync, GameClock clock, ApplicationEventPublisher events,
+            HeroOccupancy occupancy) {
         this.sessions = sessions;
+        this.occupancy = occupancy;
         this.roles = roles;
         this.repository = repository;
         this.rules = rules;
@@ -151,7 +155,8 @@ public class AltarService {
         if (!roster.keySet().containsAll(ids)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "ALTAR_INVALID_HERO");
         }
-        Set<String> blocked = Set.copyOf(repository.blockedHeroes(roleId, now));
+        occupancy.requireMutable(roleId, ids);
+        Set<String> blocked = Set.copyOf(occupancy.altarBlocked(roleId, now));
         var selected = ids.stream().map(roster::get).toList();
         if (selected.stream().anyMatch(hero -> hero.locked() || blocked.contains(hero.id()))) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "ALTAR_HERO_PROTECTED");
@@ -169,10 +174,8 @@ public class AltarService {
         dreamland.removeAltarHeroes(roleId, removed);
         trial.removeAltarHeroes(roleId, removed);
         guildWar.removeAltarHeroes(roleId, removed);
-        for (var hero : selected) {
-            if (!materials.remove(roleId, hero)) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT, "ALTAR_HERO_PROTECTED");
-            }
+        if (!materials.remove(roleId, selected)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "ALTAR_HERO_PROTECTED");
         }
     }
 

@@ -11,7 +11,9 @@ import com.funsgamex.mxzg.commerce.heropass.HeroPassFact;
 import com.funsgamex.mxzg.commerce.heropass.HeroPassRules.Kind;
 import com.funsgamex.mxzg.hero.HeroSummonRules.Pool;
 import com.funsgamex.mxzg.hero.HeroSummonService;
+import com.funsgamex.mxzg.inventory.InventoryService;
 import com.funsgamex.mxzg.network.SessionSnapshotService;
+import com.funsgamex.mxzg.prophet.ProphetService;
 import com.funsgamex.mxzg.quest.QuestChanged;
 import com.funsgamex.mxzg.quest.QuestMetric;
 import com.funsgamex.mxzg.quest.QuestProgressEvent;
@@ -46,6 +48,8 @@ class QuestServiceTest {
     @Autowired private DevelopmentLoginService login;
     /** 测试真实召唤与日常进度的接入。 */
     @Autowired private HeroSummonService summons;
+    @Autowired private ProphetService prophet;
+    @Autowired private InventoryService inventory;
     /** 生产任务读取及领取事务。 */
     @Autowired private QuestService quests;
     /** 查询实际钻石到账及角色行锁。 */
@@ -126,6 +130,48 @@ class QuestServiceTest {
         assertEquals(List.of(10L), recorded.stream(HeroPassFact.class)
                 .filter(fact -> fact.roleId().equals(role) && fact.kind() == Kind.SUMMON)
                 .map(HeroPassFact::amount).toList());
+    }
+
+    /** 首档走真实抽取和重放，其余档按同源事件补足累计值，逐档验证永久进度与前置领奖。 */
+    @Test
+    void prophecyAchievementsFollowTheDrawCounterAndKeepAdvancedSummonsSeparate(ApplicationEvents recorded) {
+        var player = player(20);
+        String role = player.role();
+        var transactions = new TransactionTemplate(this.transactions);
+        transactions.executeWithoutResult(tx -> inventory.credit(role, 900601, 5));
+        recorded.clear();
+        for (int pool = 1; pool <= 4; pool++) {
+            prophet.draw(player.token(), id(), pool);
+        }
+        assertEquals(4, task(quests.snapshot(role).achievements(), 110400).current());
+        reject("QUEST_NOT_COMPLETE", () -> claim(role, QuestKind.ACHIEVEMENT, 110400, 0, id()));
+        String request = id();
+        prophet.draw(player.token(), request, 1);
+        prophet.draw(player.token(), request, 1);
+        assertEquals(5, recorded.stream(HeroPassFact.class).filter(fact -> fact.kind() == Kind.PROPHECY).count());
+        assertEquals(0, task(quests.snapshot(role).daily(), 3).current());
+
+        int previous = 5;
+        int taskId = 110400;
+        for (int target : List.of(5, 10, 20, 50, 100, 200)) {
+            int delta = target - previous;
+            if (delta > 0) {
+                transactions.executeWithoutResult(tx -> {
+                    roles.lock(role);
+                    events.publishEvent(new QuestProgressEvent(role, QuestMetric.PROPHECY, 0, delta));
+                });
+            }
+            var current = task(quests.snapshot(role).achievements(), taskId);
+            assertEquals("main_prophet_tree", current.destination());
+            assertEquals(target, current.target());
+            assertEquals(target, current.current());
+            claim(role, QuestKind.ACHIEVEMENT, taskId, 0, id());
+            previous = target;
+            taskId += 100;
+        }
+        assertTrue(task(quests.snapshot(role).achievements(), 110900).claimed());
+        assertEquals(List.of(110400, 110500, 110600, 110700, 110800, 110900), recorded.stream(QuestChanged.class)
+                .flatMap(change -> change.completed().stream()).map(QuestService.QuestCompletion::id).toList());
     }
 
     /** 已登录的角色跨日时第一次采样发布登录事实，同日活动续写只更新采样时间。 */

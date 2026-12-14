@@ -1,229 +1,1762 @@
 {
   "plan": "tools/prefab-plan.json",
-  "kept_count": 32,
+  "kept_count": 251,
   "removed_count": 583,
   "scope": "2026-11-11按当前实际入口裁减，历史删除条目合并以继续检查悬空引用",
   "kept": [
     {
+      "path": "bundles/module/altar/prefabs/AltarConfirmView.prefab",
+      "reason": "祭坛遣散、返还确认、独立商店、货币来源和重生选人",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/altar/prefabs/AltarHeroCell.prefab",
+      "reason": "祭坛遣散、返还确认、独立商店、货币来源和重生选人",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/altar/prefabs/AltarItemCell.prefab",
+      "reason": "祭坛遣散、返还确认、独立商店、货币来源和重生选人",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/altar/prefabs/AltarRebornPickerView.prefab",
+      "reason": "祭坛遣散、返还确认、独立商店、货币来源和重生选人",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/altar/prefabs/AltarShopCell.prefab",
+      "reason": "祭坛遣散、返还确认、独立商店、货币来源和重生选人",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/altar/prefabs/AltarShopView.prefab",
+      "reason": "祭坛遣散、返还确认、独立商店、货币来源和重生选人",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/altar/prefabs/AltarSourceGuideView.prefab",
+      "reason": "祭坛遣散、返还确认、独立商店、货币来源和重生选人",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/altar/prefabs/AltarView.prefab",
+      "reason": "祭坛遣散、返还确认、独立商店、货币来源和重生选人",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/arena/prefabs/ArenaEntryCell.prefab",
+      "reason": "竞技场挑战、积分榜、奖励、防守入口、历史与商店",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/arena/prefabs/ArenaHistoryView.prefab",
+      "reason": "竞技场挑战、积分榜、奖励、防守入口、历史与商店",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/arena/prefabs/ArenaRankCell.prefab",
+      "reason": "竞技场挑战、积分榜、奖励、防守入口、历史与商店",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/arena/prefabs/ArenaRewardCell.prefab",
+      "reason": "竞技场挑战、积分榜、奖励、防守入口、历史与商店",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/arena/prefabs/ArenaShopCell.prefab",
+      "reason": "竞技场挑战、积分榜、奖励、防守入口、历史与商店",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/arena/prefabs/ArenaShopView.prefab",
+      "reason": "竞技场挑战、积分榜、奖励、防守入口、历史与商店",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/arena/prefabs/ArenaView.prefab",
+      "reason": "竞技场挑战、积分榜、奖励、防守入口、历史与商店",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/bag/prefabs/BagChoiceCellView.prefab",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/bag/prefabs/BagChoiceView.prefab",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/bag/prefabs/BagGodEquipmentInfoView.prefab",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
       "path": "bundles/module/bag/prefabs/BagInfoView.prefab",
-      "reason": "17个独立View、Remake场景及动态启动/战场入口的序列化依赖闭包",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
       "phases": [
         "当前已实现"
       ]
     },
     {
       "path": "bundles/module/bag/prefabs/BagTabView.prefab",
-      "reason": "17个独立View、Remake场景及动态启动/战场入口的序列化依赖闭包",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
       "phases": [
         "当前已实现"
       ]
     },
     {
       "path": "bundles/module/bag/prefabs/BagView.prefab",
-      "reason": "17个独立View、Remake场景及动态启动/战场入口的序列化依赖闭包",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/bag/prefabs/EquipmentInfoView.prefab",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/bag/prefabs/HeroPieceComposeView.prefab",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/bag/prefabs/SpiritInfoView.prefab",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
       "phases": [
         "当前已实现"
       ]
     },
     {
       "path": "bundles/module/battle/prefabs/BattleDetailCell.prefab",
-      "reason": "17个独立View、Remake场景及动态启动/战场入口的序列化依赖闭包",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
       "phases": [
         "当前已实现"
       ]
     },
     {
       "path": "bundles/module/battle/prefabs/BattleDetailLayer.prefab",
-      "reason": "17个独立View、Remake场景及动态启动/战场入口的序列化依赖闭包",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
       "phases": [
         "当前已实现"
       ]
     },
     {
       "path": "bundles/module/battle/prefabs/BattlePage.prefab",
-      "reason": "17个独立View、Remake场景及动态启动/战场入口的序列化依赖闭包",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/battle/prefabs/ChapterClearRewardCell.prefab",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/battle/prefabs/ChapterClearRewardView.prefab",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
       "phases": [
         "当前已实现"
       ]
     },
     {
       "path": "bundles/module/battle/prefabs/ChapterEndView.prefab",
-      "reason": "17个独立View、Remake场景及动态启动/战场入口的序列化依赖闭包",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
       "phases": [
         "当前已实现"
       ]
     },
     {
       "path": "bundles/module/battle/prefabs/ChapterRewardInfoCell.prefab",
-      "reason": "17个独立View、Remake场景及动态启动/战场入口的序列化依赖闭包",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
       "phases": [
         "当前已实现"
       ]
     },
     {
       "path": "bundles/module/battle/prefabs/ChapterRewardInfoView.prefab",
-      "reason": "17个独立View、Remake场景及动态启动/战场入口的序列化依赖闭包",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
       "phases": [
         "当前已实现"
       ]
     },
     {
       "path": "bundles/module/battle/prefabs/MainChapterBattleView.prefab",
-      "reason": "17个独立View、Remake场景及动态启动/战场入口的序列化依赖闭包",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/battle/prefabs/MainChapterQuickBattleView.prefab",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
       "phases": [
         "当前已实现"
       ]
     },
     {
       "path": "bundles/module/battle/prefabs/MainChapterView.prefab",
-      "reason": "17个独立View、Remake场景及动态启动/战场入口的序列化依赖闭包",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
       "phases": [
         "当前已实现"
       ]
     },
     {
       "path": "bundles/module/battle/prefabs/SkillAuditCellView.prefab",
-      "reason": "17个独立View、Remake场景及动态启动/战场入口的序列化依赖闭包",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
       "phases": [
         "当前已实现"
       ]
     },
     {
       "path": "bundles/module/battle/prefabs/SkillAuditView.prefab",
-      "reason": "17个独立View、Remake场景及动态启动/战场入口的序列化依赖闭包",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/blackmarket/prefabs/BlackMarketItemCell.prefab",
+      "reason": "主城黑市页面、横向货架页签和三列商品格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/blackmarket/prefabs/BlackMarketTabCell.prefab",
+      "reason": "主城黑市页面、横向货架页签和三列商品格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/blackmarket/prefabs/BlackMarketView.prefab",
+      "reason": "主城黑市页面、横向货架页签和三列商品格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/blessingpool/prefabs/BlessingPoolView.prefab",
+      "reason": "双池祈福盘、抽奖结算和独立四叶草商店",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/blessingpool/prefabs/BlessingRewardView.prefab",
+      "reason": "双池祈福盘、抽奖结算和独立四叶草商店",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/blessingpool/prefabs/BlessingShopCell.prefab",
+      "reason": "双池祈福盘、抽奖结算和独立四叶草商店",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/blessingpool/prefabs/BlessingShopView.prefab",
+      "reason": "双池祈福盘、抽奖结算和独立四叶草商店",
       "phases": [
         "当前已实现"
       ]
     },
     {
       "path": "bundles/module/bootstrap/prefabs/LoadingLayer.prefab",
-      "reason": "17个独立View、Remake场景及动态启动/战场入口的序列化依赖闭包",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/chat/prefabs/ChatFriendCell.prefab",
+      "reason": "六个聊天频道、私聊会话和虚拟消息格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/chat/prefabs/ChatPrivateCell.prefab",
+      "reason": "六个聊天频道、私聊会话和虚拟消息格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/chat/prefabs/ChatWorldCell.prefab",
+      "reason": "六个聊天频道、私聊会话和虚拟消息格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/chat/prefabs/ChatWorldView.prefab",
+      "reason": "六个聊天频道、私聊会话和虚拟消息格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/commerce/prefabs/AdventureDiaryLevelRewardsView.prefab",
+      "reason": "首充、周期礼包及全屏商业化聚合壳使用原版无字美术，覆盖充值、基金、双月卡和特权商城",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/commerce/prefabs/AdventureDiaryRechargeRewardsView.prefab",
+      "reason": "首充、周期礼包及全屏商业化聚合壳使用原版无字美术，覆盖充值、基金、双月卡和特权商城",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/commerce/prefabs/AdventureDiaryRewardCell.prefab",
+      "reason": "首充、周期礼包及全屏商业化聚合壳使用原版无字美术，覆盖充值、基金、双月卡和特权商城",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/commerce/prefabs/AdventureDiaryTaskCell.prefab",
+      "reason": "首充、周期礼包及全屏商业化聚合壳使用原版无字美术，覆盖充值、基金、双月卡和特权商城",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/commerce/prefabs/AdventureDiaryView.prefab",
+      "reason": "首充、周期礼包及全屏商业化聚合壳使用原版无字美术，覆盖充值、基金、双月卡和特权商城",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/commerce/prefabs/BagItemView.prefab",
+      "reason": "首充、周期礼包及全屏商业化聚合壳使用原版无字美术，覆盖充值、基金、双月卡和特权商城",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/commerce/prefabs/CommercePackCell.prefab",
+      "reason": "首充、周期礼包及全屏商业化聚合壳使用原版无字美术，覆盖充值、基金、双月卡和特权商城",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/commerce/prefabs/CommercePacksPage.prefab",
+      "reason": "首充、周期礼包及全屏商业化聚合壳使用原版无字美术，覆盖充值、基金、双月卡和特权商城",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/commerce/prefabs/CommerceSandboxView.prefab",
+      "reason": "首充、周期礼包及全屏商业化聚合壳使用原版无字美术，覆盖充值、基金、双月卡和特权商城",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/commerce/prefabs/DailyPurchaseView.prefab",
+      "reason": "首充、周期礼包及全屏商业化聚合壳使用原版无字美术，覆盖充值、基金、双月卡和特权商城",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/commerce/prefabs/FirstRechargeView.prefab",
+      "reason": "首充、周期礼包及全屏商业化聚合壳使用原版无字美术，覆盖充值、基金、双月卡和特权商城",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/commerce/prefabs/GrowthFundTierCell.prefab",
+      "reason": "首充、周期礼包及全屏商业化聚合壳使用原版无字美术，覆盖充值、基金、双月卡和特权商城",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/commerce/prefabs/GrowthFundView.prefab",
+      "reason": "首充、周期礼包及全屏商业化聚合壳使用原版无字美术，覆盖充值、基金、双月卡和特权商城",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/commerce/prefabs/HeroPassBuyLevelsView.prefab",
+      "reason": "首充、周期礼包及全屏商业化聚合壳使用原版无字美术，覆盖充值、基金、双月卡和特权商城",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/commerce/prefabs/HeroPassPremiumView.prefab",
+      "reason": "首充、周期礼包及全屏商业化聚合壳使用原版无字美术，覆盖充值、基金、双月卡和特权商城",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/commerce/prefabs/HeroPassRewardCell.prefab",
+      "reason": "首充、周期礼包及全屏商业化聚合壳使用原版无字美术，覆盖充值、基金、双月卡和特权商城",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/commerce/prefabs/HeroPassTaskCell.prefab",
+      "reason": "首充、周期礼包及全屏商业化聚合壳使用原版无字美术，覆盖充值、基金、双月卡和特权商城",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/commerce/prefabs/HeroPassView.prefab",
+      "reason": "首充、周期礼包及全屏商业化聚合壳使用原版无字美术，覆盖充值、基金、双月卡和特权商城",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/commerce/prefabs/MonthCardView.prefab",
+      "reason": "首充、周期礼包及全屏商业化聚合壳使用原版无字美术，覆盖充值、基金、双月卡和特权商城",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/commerce/prefabs/MonthFundPreviewCell.prefab",
+      "reason": "首充、周期礼包及全屏商业化聚合壳使用原版无字美术，覆盖充值、基金、双月卡和特权商城",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/commerce/prefabs/MonthFundPreviewView.prefab",
+      "reason": "首充、周期礼包及全屏商业化聚合壳使用原版无字美术，覆盖充值、基金、双月卡和特权商城",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/commerce/prefabs/MonthFundView.prefab",
+      "reason": "首充、周期礼包及全屏商业化聚合壳使用原版无字美术，覆盖充值、基金、双月卡和特权商城",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/commerce/prefabs/PrivilegeShopCell.prefab",
+      "reason": "首充、周期礼包及全屏商业化聚合壳使用原版无字美术，覆盖充值、基金、双月卡和特权商城",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/commerce/prefabs/PrivilegeShopView.prefab",
+      "reason": "首充、周期礼包及全屏商业化聚合壳使用原版无字美术，覆盖充值、基金、双月卡和特权商城",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/commerce/prefabs/PromotionShell.prefab",
+      "reason": "首充、周期礼包及全屏商业化聚合壳使用原版无字美术，覆盖充值、基金、双月卡和特权商城",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/commerce/prefabs/PromotionTabCell.prefab",
+      "reason": "首充、周期礼包及全屏商业化聚合壳使用原版无字美术，覆盖充值、基金、双月卡和特权商城",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/commerce/prefabs/RechargeProductCell.prefab",
+      "reason": "首充、周期礼包及全屏商业化聚合壳使用原版无字美术，覆盖充值、基金、双月卡和特权商城",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/commerce/prefabs/RechargeShopView.prefab",
+      "reason": "首充、周期礼包及全屏商业化聚合壳使用原版无字美术，覆盖充值、基金、双月卡和特权商城",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/commerce/prefabs/TriggerGiftPanel.prefab",
+      "reason": "首充、周期礼包及全屏商业化聚合壳使用原版无字美术，覆盖充值、基金、双月卡和特权商城",
       "phases": [
         "当前已实现"
       ]
     },
     {
       "path": "bundles/module/common/prefabs/BagItemView.prefab",
-      "reason": "17个独立View、Remake场景及动态启动/战场入口的序列化依赖闭包",
+      "reason": "跨模块共用的物品格、弹窗外框、确认、单行输入、说明和红点",
       "phases": [
         "当前已实现"
       ]
     },
     {
       "path": "bundles/module/common/prefabs/CommonPanel1.prefab",
-      "reason": "17个独立View、Remake场景及动态启动/战场入口的序列化依赖闭包",
+      "reason": "跨模块共用的物品格、弹窗外框、确认、单行输入、说明和红点",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/common/prefabs/CommonPanel2.prefab",
+      "reason": "跨模块共用的物品格、弹窗外框、确认、单行输入、说明和红点",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/common/prefabs/CommonPanel3.prefab",
+      "reason": "跨模块共用的物品格、弹窗外框、确认、单行输入、说明和红点",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/common/prefabs/ConfirmView.prefab",
+      "reason": "跨模块共用的物品格、弹窗外框、确认、单行输入、说明和红点",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/common/prefabs/CurrencyBar.prefab",
+      "reason": "跨模块共用的物品格、弹窗外框、确认、单行输入、说明和红点",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/common/prefabs/PriceButton.prefab",
+      "reason": "跨模块共用的物品格、弹窗外框、确认、单行输入、说明和红点",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/common/prefabs/RedDot.prefab",
+      "reason": "跨模块共用的物品格、弹窗外框、确认、单行输入、说明和红点",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/common/prefabs/RewardStrip.prefab",
+      "reason": "跨模块共用的物品格、弹窗外框、确认、单行输入、说明和红点",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/common/prefabs/RulesView.prefab",
+      "reason": "跨模块共用的物品格、弹窗外框、确认、单行输入、说明和红点",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/common/prefabs/TextInputView.prefab",
+      "reason": "跨模块共用的物品格、弹窗外框、确认、单行输入、说明和红点",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/dreamland/prefabs/DreamlandRewardView.prefab",
+      "reason": "永恒梦境的挑战、增益、好友支援、排行和首通奖励",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/dreamland/prefabs/DreamlandSocialCell.prefab",
+      "reason": "永恒梦境的挑战、增益、好友支援、排行和首通奖励",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/dreamland/prefabs/DreamlandSocialView.prefab",
+      "reason": "永恒梦境的挑战、增益、好友支援、排行和首通奖励",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/dreamland/prefabs/DreamlandSupportCell.prefab",
+      "reason": "永恒梦境的挑战、增益、好友支援、排行和首通奖励",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/dreamland/prefabs/DreamlandSupportView.prefab",
+      "reason": "永恒梦境的挑战、增益、好友支援、排行和首通奖励",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/dreamland/prefabs/DreamlandView.prefab",
+      "reason": "永恒梦境的挑战、增益、好友支援、排行和首通奖励",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/dungeon/prefabs/DungeonHallCardView.prefab",
+      "reason": "底栏副本大厅、原奖励预览及按关卡复用的金币副本关卡列表",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/dungeon/prefabs/DungeonHallView.prefab",
+      "reason": "底栏副本大厅、原奖励预览及按关卡复用的金币副本关卡列表",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/dungeon/prefabs/GoldDungeonStageCell.prefab",
+      "reason": "底栏副本大厅、原奖励预览及按关卡复用的金币副本关卡列表",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/dungeon/prefabs/GoldDungeonView.prefab",
+      "reason": "底栏副本大厅、原奖励预览及按关卡复用的金币副本关卡列表",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/friend/prefabs/FriendCell.prefab",
+      "reason": "好友、礼物、申请、黑名单与搜索",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/friend/prefabs/FriendSearchView.prefab",
+      "reason": "好友、礼物、申请、黑名单与搜索",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/friend/prefabs/FriendView.prefab",
+      "reason": "好友、礼物、申请、黑名单与搜索",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/gm/prefabs/ComponentShowcaseView.prefab",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/gm/prefabs/GmBattleView.prefab",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/gm/prefabs/GmGrantView.prefab",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
       "phases": [
         "当前已实现"
       ]
     },
     {
       "path": "bundles/module/gm/prefabs/GmOptionCellView.prefab",
-      "reason": "17个独立View、Remake场景及动态启动/战场入口的序列化依赖闭包",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/gm/prefabs/GmToolsView.prefab",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
       "phases": [
         "当前已实现"
       ]
     },
     {
       "path": "bundles/module/gm/prefabs/GmView.prefab",
-      "reason": "17个独立View、Remake场景及动态启动/战场入口的序列化依赖闭包",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/goddess/prefabs/GoddessSelectCell.prefab",
+      "reason": "羁绊女神培养、公会战选将及可复用列表格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/goddess/prefabs/GoddessSelectView.prefab",
+      "reason": "羁绊女神培养、公会战选将及可复用列表格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/goddess/prefabs/GoddessView.prefab",
+      "reason": "羁绊女神培养、公会战选将及可复用列表格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/guild/prefabs/GuildApprovalCell.prefab",
+      "reason": "公会目录与大厅，以及创建、成员、审批、捐献、排行、商店、科技窗口及各自列表格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/guild/prefabs/GuildApprovalView.prefab",
+      "reason": "公会目录与大厅，以及创建、成员、审批、捐献、排行、商店、科技窗口及各自列表格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/guild/prefabs/GuildBadgeCell.prefab",
+      "reason": "公会目录与大厅，以及创建、成员、审批、捐献、排行、商店、科技窗口及各自列表格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/guild/prefabs/GuildBadgePickerView.prefab",
+      "reason": "公会目录与大厅，以及创建、成员、审批、捐献、排行、商店、科技窗口及各自列表格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/guild/prefabs/GuildCreateView.prefab",
+      "reason": "公会目录与大厅，以及创建、成员、审批、捐献、排行、商店、科技窗口及各自列表格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/guild/prefabs/GuildDonationView.prefab",
+      "reason": "公会目录与大厅，以及创建、成员、审批、捐献、排行、商店、科技窗口及各自列表格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/guild/prefabs/GuildDungeonRankingCell.prefab",
+      "reason": "公会目录与大厅，以及创建、成员、审批、捐献、排行、商店、科技窗口及各自列表格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/guild/prefabs/GuildDungeonRankingView.prefab",
+      "reason": "公会目录与大厅，以及创建、成员、审批、捐献、排行、商店、科技窗口及各自列表格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/guild/prefabs/GuildDungeonView.prefab",
+      "reason": "公会目录与大厅，以及创建、成员、审批、捐献、排行、商店、科技窗口及各自列表格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/guild/prefabs/GuildHistoryCell.prefab",
+      "reason": "公会目录与大厅，以及创建、成员、审批、捐献、排行、商店、科技窗口及各自列表格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/guild/prefabs/GuildHistoryView.prefab",
+      "reason": "公会目录与大厅，以及创建、成员、审批、捐献、排行、商店、科技窗口及各自列表格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/guild/prefabs/GuildListCell.prefab",
+      "reason": "公会目录与大厅，以及创建、成员、审批、捐献、排行、商店、科技窗口及各自列表格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/guild/prefabs/GuildMemberCell.prefab",
+      "reason": "公会目录与大厅，以及创建、成员、审批、捐献、排行、商店、科技窗口及各自列表格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/guild/prefabs/GuildMemberView.prefab",
+      "reason": "公会目录与大厅，以及创建、成员、审批、捐献、排行、商店、科技窗口及各自列表格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/guild/prefabs/GuildRankingCell.prefab",
+      "reason": "公会目录与大厅，以及创建、成员、审批、捐献、排行、商店、科技窗口及各自列表格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/guild/prefabs/GuildRankingView.prefab",
+      "reason": "公会目录与大厅，以及创建、成员、审批、捐献、排行、商店、科技窗口及各自列表格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/guild/prefabs/GuildShopCell.prefab",
+      "reason": "公会目录与大厅，以及创建、成员、审批、捐献、排行、商店、科技窗口及各自列表格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/guild/prefabs/GuildShopView.prefab",
+      "reason": "公会目录与大厅，以及创建、成员、审批、捐献、排行、商店、科技窗口及各自列表格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/guild/prefabs/GuildTechnologyResetView.prefab",
+      "reason": "公会目录与大厅，以及创建、成员、审批、捐献、排行、商店、科技窗口及各自列表格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/guild/prefabs/GuildTechnologyView.prefab",
+      "reason": "公会目录与大厅，以及创建、成员、审批、捐献、排行、商店、科技窗口及各自列表格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/guild/prefabs/GuildView.prefab",
+      "reason": "公会目录与大厅，以及创建、成员、审批、捐献、排行、商店、科技窗口及各自列表格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/guild/prefabs/GuildWarBattleHeroCell.prefab",
+      "reason": "公会目录与大厅，以及创建、成员、审批、捐献、排行、商店、科技窗口及各自列表格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/guild/prefabs/GuildWarBattleInfoView.prefab",
+      "reason": "公会目录与大厅，以及创建、成员、审批、捐献、排行、商店、科技窗口及各自列表格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/guild/prefabs/GuildWarHistoryCell.prefab",
+      "reason": "公会目录与大厅，以及创建、成员、审批、捐献、排行、商店、科技窗口及各自列表格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/guild/prefabs/GuildWarHistoryView.prefab",
+      "reason": "公会目录与大厅，以及创建、成员、审批、捐献、排行、商店、科技窗口及各自列表格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/guild/prefabs/GuildWarLineupCell.prefab",
+      "reason": "公会目录与大厅，以及创建、成员、审批、捐献、排行、商店、科技窗口及各自列表格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/guild/prefabs/GuildWarLineupView.prefab",
+      "reason": "公会目录与大厅，以及创建、成员、审批、捐献、排行、商店、科技窗口及各自列表格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/guild/prefabs/GuildWarMemberDetailView.prefab",
+      "reason": "公会目录与大厅，以及创建、成员、审批、捐献、排行、商店、科技窗口及各自列表格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/guild/prefabs/GuildWarRewardCell.prefab",
+      "reason": "公会目录与大厅，以及创建、成员、审批、捐献、排行、商店、科技窗口及各自列表格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/guild/prefabs/GuildWarRewardView.prefab",
+      "reason": "公会目录与大厅，以及创建、成员、审批、捐献、排行、商店、科技窗口及各自列表格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/guild/prefabs/GuildWarView.prefab",
+      "reason": "公会目录与大厅，以及创建、成员、审批、捐献、排行、商店、科技窗口及各自列表格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/guild/prefabs/GuildWorldBossDetailsCell.prefab",
+      "reason": "公会目录与大厅，以及创建、成员、审批、捐献、排行、商店、科技窗口及各自列表格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/guild/prefabs/GuildWorldBossDetailsView.prefab",
+      "reason": "公会目录与大厅，以及创建、成员、审批、捐献、排行、商店、科技窗口及各自列表格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/guild/prefabs/GuildWorldBossRankCell.prefab",
+      "reason": "公会目录与大厅，以及创建、成员、审批、捐献、排行、商店、科技窗口及各自列表格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/guild/prefabs/GuildWorldBossView.prefab",
+      "reason": "公会目录与大厅，以及创建、成员、审批、捐献、排行、商店、科技窗口及各自列表格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/hero/prefabs/FirstSummonView.prefab",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/hero/prefabs/FormationElementCellView.prefab",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/hero/prefabs/FormationElementView.prefab",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
       "phases": [
         "当前已实现"
       ]
     },
     {
       "path": "bundles/module/hero/prefabs/FormationHeroCellView.prefab",
-      "reason": "17个独立View、Remake场景及动态启动/战场入口的序列化依赖闭包",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/hero/prefabs/FormationMatrixCellView.prefab",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/hero/prefabs/FormationMatrixView.prefab",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
       "phases": [
         "当前已实现"
       ]
     },
     {
       "path": "bundles/module/hero/prefabs/FormationView.prefab",
-      "reason": "17个独立View、Remake场景及动态启动/战场入口的序列化依赖闭包",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/hero/prefabs/HeroArtifactView.prefab",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/hero/prefabs/HeroAttributeRow.prefab",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/hero/prefabs/HeroAttributesView.prefab",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/hero/prefabs/HeroCreationCellView.prefab",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/hero/prefabs/HeroCreationView.prefab",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/hero/prefabs/HeroEquipmentPickerRow.prefab",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/hero/prefabs/HeroEquipmentPickerView.prefab",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/hero/prefabs/HeroEvolutionCatalogCell.prefab",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/hero/prefabs/HeroEvolutionCatalogView.prefab",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/hero/prefabs/HeroGodEquipmentCatalogCell.prefab",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/hero/prefabs/HeroGodEquipmentCatalogView.prefab",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/hero/prefabs/HeroGodEquipmentShopCell.prefab",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/hero/prefabs/HeroGodEquipmentShopView.prefab",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/hero/prefabs/HeroGodEquipmentTabCell.prefab",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/hero/prefabs/HeroGrowthPickerView.prefab",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
       "phases": [
         "当前已实现"
       ]
     },
     {
       "path": "bundles/module/hero/prefabs/HeroIconCellView.prefab",
-      "reason": "17个独立View、Remake场景及动态启动/战场入口的序列化依赖闭包",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/hero/prefabs/HeroIllustrationView.prefab",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
       "phases": [
         "当前已实现"
       ]
     },
     {
       "path": "bundles/module/hero/prefabs/HeroInfoView.prefab",
-      "reason": "17个独立View、Remake场景及动态启动/战场入口的序列化依赖闭包",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
       "phases": [
         "当前已实现"
       ]
     },
     {
       "path": "bundles/module/hero/prefabs/HeroListView.prefab",
-      "reason": "17个独立View、Remake场景及动态启动/战场入口的序列化依赖闭包",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
       "phases": [
         "当前已实现"
       ]
     },
     {
       "path": "bundles/module/hero/prefabs/HeroSkillView.prefab",
-      "reason": "17个独立View、Remake场景及动态启动/战场入口的序列化依赖闭包",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/hero/prefabs/SummonInfoRow.prefab",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/hero/prefabs/SummonInfoView.prefab",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
       "phases": [
         "当前已实现"
       ]
     },
     {
       "path": "bundles/module/home/prefabs/CityChromeView.prefab",
-      "reason": "17个独立View、Remake场景及动态启动/战场入口的序列化依赖闭包",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
       "phases": [
         "当前已实现"
       ]
     },
     {
       "path": "bundles/module/home/prefabs/CityHubView.prefab",
-      "reason": "17个独立View、Remake场景及动态启动/战场入口的序列化依赖闭包",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
       "phases": [
         "当前已实现"
       ]
     },
     {
-      "path": "bundles/module/home/prefabs/RemakeHomeView.prefab",
-      "reason": "17个独立View、Remake场景及动态启动/战场入口的序列化依赖闭包",
+      "path": "bundles/module/home/prefabs/HomeView.prefab",
+      "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
       "phases": [
         "当前已实现"
       ]
     },
     {
       "path": "bundles/module/login/prefabs/AccountLoginView.prefab",
-      "reason": "17个独立View、Remake场景及动态启动/战场入口的序列化依赖闭包",
+      "reason": "测试账号登录卡、语言、选服、更新，以及首次进城的命名和新手赠礼",
       "phases": [
         "当前已实现"
       ]
     },
     {
-      "path": "bundles/module/login/prefabs/RoleProfileView.prefab",
-      "reason": "17个独立View、Remake场景及动态启动/战场入口的序列化依赖闭包",
+      "path": "bundles/module/login/prefabs/LanguagePickerView.prefab",
+      "reason": "测试账号登录卡、语言、选服、更新，以及首次进城的命名和新手赠礼",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/login/prefabs/RoleNameView.prefab",
+      "reason": "测试账号登录卡、语言、选服、更新，以及首次进城的命名和新手赠礼",
       "phases": [
         "当前已实现"
       ]
     },
     {
       "path": "bundles/module/login/prefabs/ServerCellView.prefab",
-      "reason": "17个独立View、Remake场景及动态启动/战场入口的序列化依赖闭包",
+      "reason": "测试账号登录卡、语言、选服、更新，以及首次进城的命名和新手赠礼",
       "phases": [
         "当前已实现"
       ]
     },
     {
       "path": "bundles/module/login/prefabs/ServerPickerView.prefab",
-      "reason": "17个独立View、Remake场景及动态启动/战场入口的序列化依赖闭包",
+      "reason": "测试账号登录卡、语言、选服、更新，以及首次进城的命名和新手赠礼",
       "phases": [
         "当前已实现"
       ]
     },
     {
       "path": "bundles/module/login/prefabs/UpdateLayer.prefab",
-      "reason": "17个独立View、Remake场景及动态启动/战场入口的序列化依赖闭包",
+      "reason": "测试账号登录卡、语言、选服、更新，以及首次进城的命名和新手赠礼",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/login/prefabs/WelcomeGiftView.prefab",
+      "reason": "测试账号登录卡、语言、选服、更新，以及首次进城的命名和新手赠礼",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/mail/prefabs/MailCell.prefab",
+      "reason": "邮件列表、详情和信封格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/mail/prefabs/MailDetailView.prefab",
+      "reason": "邮件列表、详情和信封格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/mail/prefabs/MailView.prefab",
+      "reason": "邮件列表、详情和信封格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/market/prefabs/MarketBuyView.prefab",
+      "reason": "主城普通市场的页面、货架格和购买确认窗",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/market/prefabs/MarketItemCell.prefab",
+      "reason": "主城普通市场的页面、货架格和购买确认窗",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/market/prefabs/MarketView.prefab",
+      "reason": "主城普通市场的页面、货架格和购买确认窗",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/prophet/prefabs/ProphetPreviewCell.prefab",
+      "reason": "先知之树召唤、置换、真实概率预览和先知商店",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/prophet/prefabs/ProphetPreviewView.prefab",
+      "reason": "先知之树召唤、置换、真实概率预览和先知商店",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/prophet/prefabs/ProphetShopView.prefab",
+      "reason": "先知之树召唤、置换、真实概率预览和先知商店",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/prophet/prefabs/ProphetTreeView.prefab",
+      "reason": "先知之树召唤、置换、真实概率预览和先知商店",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/quest/prefabs/QuestCompletionView.prefab",
+      "reason": "每日任务、成就和达成横幅",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/quest/prefabs/QuestTaskCell.prefab",
+      "reason": "每日任务、成就和达成横幅",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/quest/prefabs/QuestView.prefab",
+      "reason": "每日任务、成就和达成横幅",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/rainbow/prefabs/RainbowChallengeView.prefab",
+      "reason": "彩虹圣殿神位地图、独立挑战、记录及胜利属性弹层",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/rainbow/prefabs/RainbowHistoryCell.prefab",
+      "reason": "彩虹圣殿神位地图、独立挑战、记录及胜利属性弹层",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/rainbow/prefabs/RainbowHistoryView.prefab",
+      "reason": "彩虹圣殿神位地图、独立挑战、记录及胜利属性弹层",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/rainbow/prefabs/RainbowResultView.prefab",
+      "reason": "彩虹圣殿神位地图、独立挑战、记录及胜利属性弹层",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/rainbow/prefabs/RainbowView.prefab",
+      "reason": "彩虹圣殿神位地图、独立挑战、记录及胜利属性弹层",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/ranking/prefabs/RankingBoardCell.prefab",
+      "reason": "主城排行榜总览、明细与榜单格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/ranking/prefabs/RankingDetailView.prefab",
+      "reason": "主城排行榜总览、明细与榜单格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/ranking/prefabs/RankingEntryCell.prefab",
+      "reason": "主城排行榜总览、明细与榜单格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/ranking/prefabs/RankingView.prefab",
+      "reason": "主城排行榜总览、明细与榜单格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/reward/prefabs/HeroRewardView.prefab",
+      "reason": "统一发奖、获得英雄与角色升级提示",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/reward/prefabs/RewardView.prefab",
+      "reason": "统一发奖、获得英雄与角色升级提示",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/reward/prefabs/RoleUpgradeView.prefab",
+      "reason": "统一发奖、获得英雄与角色升级提示",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/role/prefabs/RoleHonorChoiceCell.prefab",
+      "reason": "主城个人资料、设置、改名和装饰选择",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/role/prefabs/RoleImageChoiceCell.prefab",
+      "reason": "主城个人资料、设置、改名和装饰选择",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/role/prefabs/RolePersonalChoiceView.prefab",
+      "reason": "主城个人资料、设置、改名和装饰选择",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/role/prefabs/RolePortraitChoiceCell.prefab",
+      "reason": "主城个人资料、设置、改名和装饰选择",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/role/prefabs/RoleProfileView.prefab",
+      "reason": "主城个人资料、设置、改名和装饰选择",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/role/prefabs/RoleRenameView.prefab",
+      "reason": "主城个人资料、设置、改名和装饰选择",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/role/prefabs/RoleSettingsView.prefab",
+      "reason": "主城个人资料、设置、改名和装饰选择",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/role/prefabs/RoleTitleChoiceCell.prefab",
+      "reason": "主城个人资料、设置、改名和装饰选择",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/smith/prefabs/SmithCategoryCell.prefab",
+      "reason": "铁匠铺四页签、配方格、合成预览、材料选择和精灵技能图鉴",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/smith/prefabs/SmithComposeItemCell.prefab",
+      "reason": "铁匠铺四页签、配方格、合成预览、材料选择和精灵技能图鉴",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/smith/prefabs/SmithComposeView.prefab",
+      "reason": "铁匠铺四页签、配方格、合成预览、材料选择和精灵技能图鉴",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/smith/prefabs/SmithItemCell.prefab",
+      "reason": "铁匠铺四页签、配方格、合成预览、材料选择和精灵技能图鉴",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/smith/prefabs/SmithPickerItemCell.prefab",
+      "reason": "铁匠铺四页签、配方格、合成预览、材料选择和精灵技能图鉴",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/smith/prefabs/SmithPickerView.prefab",
+      "reason": "铁匠铺四页签、配方格、合成预览、材料选择和精灵技能图鉴",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/smith/prefabs/SmithRecipeCell.prefab",
+      "reason": "铁匠铺四页签、配方格、合成预览、材料选择和精灵技能图鉴",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/smith/prefabs/SmithSpiritSkillCell.prefab",
+      "reason": "铁匠铺四页签、配方格、合成预览、材料选择和精灵技能图鉴",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/smith/prefabs/SmithSpiritSkillDetailView.prefab",
+      "reason": "铁匠铺四页签、配方格、合成预览、材料选择和精灵技能图鉴",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/smith/prefabs/SmithSpiritSkillView.prefab",
+      "reason": "铁匠铺四页签、配方格、合成预览、材料选择和精灵技能图鉴",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/smith/prefabs/SmithView.prefab",
+      "reason": "铁匠铺四页签、配方格、合成预览、材料选择和精灵技能图鉴",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/tavern/prefabs/TavernDispatchCell.prefab",
+      "reason": "酒馆的派遣、选择英雄、倒计时与领取",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/tavern/prefabs/TavernDispatchHeroCell.prefab",
+      "reason": "酒馆的派遣、选择英雄、倒计时与领取",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/tavern/prefabs/TavernDispatchPickerView.prefab",
+      "reason": "酒馆的派遣、选择英雄、倒计时与领取",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/tavern/prefabs/TavernDispatchView.prefab",
+      "reason": "酒馆的派遣、选择英雄、倒计时与领取",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/tower/prefabs/TowerFloorCell.prefab",
+      "reason": "主城幻境之塔、守军层卡、正式战场、通关战报和独立层数奖励",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/tower/prefabs/TowerFloorDetailView.prefab",
+      "reason": "主城幻境之塔、守军层卡、正式战场、通关战报和独立层数奖励",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/tower/prefabs/TowerMilestoneCell.prefab",
+      "reason": "主城幻境之塔、守军层卡、正式战场、通关战报和独立层数奖励",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/tower/prefabs/TowerMilestoneView.prefab",
+      "reason": "主城幻境之塔、守军层卡、正式战场、通关战报和独立层数奖励",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/tower/prefabs/TowerReportCell.prefab",
+      "reason": "主城幻境之塔、守军层卡、正式战场、通关战报和独立层数奖励",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/tower/prefabs/TowerReportView.prefab",
+      "reason": "主城幻境之塔、守军层卡、正式战场、通关战报和独立层数奖励",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/tower/prefabs/TowerView.prefab",
+      "reason": "主城幻境之塔、守军层卡、正式战场、通关战报和独立层数奖励",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/trial/prefabs/TrialDifficultyView.prefab",
+      "reason": "勇者试炼地图、难度、守军、宝箱、助战和兑换商店",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/trial/prefabs/TrialShopCell.prefab",
+      "reason": "勇者试炼地图、难度、守军、宝箱、助战和兑换商店",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/trial/prefabs/TrialShopView.prefab",
+      "reason": "勇者试炼地图、难度、守军、宝箱、助战和兑换商店",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/trial/prefabs/TrialStageView.prefab",
+      "reason": "勇者试炼地图、难度、守军、宝箱、助战和兑换商店",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/trial/prefabs/TrialSupportCell.prefab",
+      "reason": "勇者试炼地图、难度、守军、宝箱、助战和兑换商店",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/trial/prefabs/TrialSupportView.prefab",
+      "reason": "勇者试炼地图、难度、守军、宝箱、助战和兑换商店",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/trial/prefabs/TrialView.prefab",
+      "reason": "勇者试炼地图、难度、守军、宝箱、助战和兑换商店",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/vip/prefabs/VipBenefitCell.prefab",
+      "reason": "VIP 契约任务、档位权益与各自的可复用列表格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/vip/prefabs/VipBenefitsView.prefab",
+      "reason": "VIP 契约任务、档位权益与各自的可复用列表格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/vip/prefabs/VipTaskCell.prefab",
+      "reason": "VIP 契约任务、档位权益与各自的可复用列表格",
+      "phases": [
+        "当前已实现"
+      ]
+    },
+    {
+      "path": "bundles/module/vip/prefabs/VipView.prefab",
+      "reason": "VIP 契约任务、档位权益与各自的可复用列表格",
       "phases": [
         "当前已实现"
       ]

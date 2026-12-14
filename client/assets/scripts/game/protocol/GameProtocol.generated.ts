@@ -3049,9 +3049,14 @@ var mxzg = $root.mxzg = (() => {
       Frame.prototype.towerReportListState = null;
       Frame.prototype.towerReportReplayRequest = null;
       Frame.prototype.towerReportReplayState = null;
+      Frame.prototype.prophetState = null;
+      Frame.prototype.prophetDrawRequest = null;
+      Frame.prototype.prophetSwapBeginRequest = null;
+      Frame.prototype.prophetSwapResolveRequest = null;
+      Frame.prototype.prophetReceipt = null;
       let $oneOfFields;
       Object.defineProperty(Frame.prototype, "payload", {
-        get: $util.oneOfGetter($oneOfFields = ["authenticate", "accepted", "snapshot", "inventory", "heartbeat", "kicked", "empty", "login", "servers", "gmGrant", "gmResult", "gmStatus", "formationSave", "formationSaved", "battlePreview", "battlePreviewed", "chapterChallenge", "chapterBattleId", "chapterReceipt", "chapterReplay", "idleEncounter", "chapterIdleClaim", "chapterIdleClaimStatusRequest", "chapterIdleClaimReceipt", "chapterIdleClaimStatus", "rewardNotice", "chapterMilestoneClaim", "chapterMilestoneReceipt", "chapterMilestoneStatus", "heroFirstSummonRequest", "heroFirstSummonReceipt", "heroFirstSummonStatus", "chapterFirstRewardRequest", "chapterFirstRewardReceipt", "chapterFirstRewardStatus", "heroFragmentCombineRequest", "heroFragmentCombineStatusRequest", "heroFragmentCombineReceipt", "heroFragmentCombineStatus", "heroLevelUpgradeRequest", "heroLevelUpgradeStatusRequest", "heroLevelUpgradeReceipt", "heroLevelUpgradeStatus", "roleName", "heroSummonRequest", "heroSummonReceipt", "heroEquipmentChangeRequest", "heroEquipmentChangeReceipt", "marketState", "marketBuyRequest", "marketRefreshRequest", "marketReceipt", "dailyDungeonState", "dailyDungeonChallengeRequest", "dailyDungeonReceipt", "gmSetRoleLevel", "gmSetChapter", "gmSetTime", "gmTime", "roleImageChange", "roleRename", "roleTitles", "roleImages", "roleDecorations", "roleDecorationId", "rolePeerageDisplay", "heroStageAdvanceRequest", "heroStageAdvanceReceipt", "heroStageAdvanceStatus", "heroStageAdvanceStatusRequest", "heroLockSetRequest", "heroLockSetReceipt", "heroStarUpgradeRequest", "heroStarUpgradeReceipt", "heroJewelChangeRequest", "heroJewelChangeReceipt", "heroGodEquipmentChangeRequest", "heroGodEquipmentChangeReceipt", "heroGodEquipmentDrawRequest", "heroGodEquipmentDrawReceipt", "heroArtifactChangeRequest", "heroArtifactChangeReceipt", "godEquipmentShopBuyRequest", "godEquipmentShopBuyReceipt", "guildListRequest", "guildChangeRequest", "guildState", "vipClaimRequest", "vipClaimReceipt", "towerState", "towerFormationSave", "towerRequest", "towerSettlement", "arenaState", "arenaChallengeRequest", "arenaReplayRequest", "arenaReplay", "arenaSettlement", "arenaTicketBuyRequest", "arenaTicketPurchase", "chapterQuickBattleState", "chapterQuickBattleClaim", "chapterQuickBattleReceipt", "formationPowerRequest", "formationPower", "guildShopBuyRequest", "guildShopState", "guildDonationRequest", "guildDonationState", "guildRankingState", "questClaimRequest", "questSnapshot", "questClaimReceipt", "questChanged", "rankingListRequest", "rankingLikeRequest", "rankingOverview", "rankingDetail", "rankingLikeReceipt", "mailCommand", "mailboxState", "mailboxReceipt", "friendSearchRequest", "friendChangeRequest", "friendState", "friendSearchResult", "friendChangeResult", "arenaRanking", "arenaSeason", "arenaChestRequest", "arenaChestReceipt", "arenaLikeRequest", "arenaLikeReceipt", "arenaDefense", "arenaDefenseSave", "arenaDefenseSaved", "arenaShopState", "arenaShopBuy", "arenaShopReceipt", "chatHistoryRequest", "chatSendRequest", "chatReadRequest", "chatHistory", "chatSendResult", "chatOverview", "blackMarketListRequest", "blackMarketBuyRequest", "blackMarketState", "blackMarketReceipt", "smithPreviewRequest", "smithForgeRequest", "smithForgeAllRequest", "smithPreview", "smithReceipt", "dreamlandState", "dreamlandCommand", "dreamlandSettlement", "dreamlandAssistance", "dreamlandRanking", "dreamlandFormationPowerRequest", "dreamlandFormationPower", "trialState", "trialCommand", "trialSettlement", "trialAssistance", "trialShopState", "trialShopBuy", "trialShopReceipt", "rainbowState", "rainbowChallengeRequest", "rainbowChallengeResponse", "rainbowHistoryRequest", "rainbowHistory", "rainbowReplayRequest", "rainbowLineupSaved", "guildTechnologyState", "guildTechnologyCommand", "guildTechnologyReceipt", "guildDungeonState", "guildDungeonFormationSaved", "guildDungeonChallenge", "guildDungeonReceipt", "guildDungeonLast", "guildDungeonDamageRanking", "guildDungeonPurchase", "guildDungeonPurchaseReceipt", "guildWorldBossState", "guildWorldBossFormationSaved", "guildWorldBossBattleCommand", "guildWorldBossReceipt", "guildWorldBossLast", "guildWorldBossRankQuery", "guildWorldBossRanking", "guildWorldBossOpponents", "guildWorldBossHistory", "guildWorldBossReplayQuery", "guildWorldBossSchedule", "guildWarState", "guildWarFormationCommand", "guildWarOrderCommand", "guildWarWriteReceipt", "guildWarHistoryQuery", "guildWarBattleResults", "guildWarReplayQuery", "guildWarReplay", "guildWarChestState", "guildWarChestCommand", "guildWarChestReceipt", "guildWarActiveRoad", "guildWarMemberQuery", "guildWarMemberDetail", "goddessState", "goddessTrainingCommand", "goddessTrainingReceipt", "tavernDispatchStart", "tavernDispatchClaim", "tavernDispatchState", "tavernDispatchReceipt", "tavernDispatchRefresh", "altarSacrificeRequest", "altarSacrificeReceipt", "altarRebornRequest", "altarRebornReceipt", "altarShopState", "altarShopBuyRequest", "altarShopRefreshRequest", "altarShopReceipt", "blessingState", "blessingRefreshRequest", "blessingDrawRequest", "blessingLuckyClaimRequest", "blessingPoolReceipt", "blessingShopState", "blessingShopBuyRequest", "blessingShopRefreshRequest", "blessingShopReceipt", "roleSetLanguage", "roleLanguageSet", "gmTemplateMailRequest", "gmTemplateMailReceipt", "commerceCatalog", "commerceOrderCreateRequest", "commerceOrderCreated", "commerceSandboxConfirmRequest", "commerceSandboxConfirmed", "commerceOrderSyncRequest", "commerceOrdersSynced", "commerceOrderFulfilled", "firstRechargeState", "firstRechargeClaimRequest", "firstRechargeClaimReceipt", "monthCardStatus", "monthCardClaimRequest", "monthCardClaimReceipt", "privilegeShopStatus", "privilegeShopBuyRequest", "privilegeShopClaimRequest", "privilegeShopReceipt", "fundStatus", "fundClaimRequest", "fundClaimReceipt", "bagChoiceUseRequest", "bagChoiceUseReceipt", "dailyPurchaseStatus", "dailyPurchaseClaimRequest", "dailyPurchaseReceipt", "dailyPurchaseChanged", "packsStatusRequest", "packsStatus", "packsClaimFreeRequest", "packsFreeReceipt", "packsChanged", "bagRandomBoxUseRequest", "bagRandomBoxUseReceipt", "triggerGiftStatus", "triggerGiftChanged", "heroPassStatus", "heroPassClaimRewardRequest", "heroPassClaimRewardReceipt", "heroPassClaimTaskRequest", "heroPassClaimTaskReceipt", "heroPassBuyLevelsRequest", "heroPassBuyLevelsReceipt", "heroPassChanged", "adventureDiaryStatus", "adventureDiaryClaimRequest", "adventureDiaryClaimReceipt", "adventureDiaryChanged", "smithSpiritCombineRequest", "smithSpiritCombineReceipt", "smithGodEquipmentUpgradeRequest", "smithGodEquipmentUpgradeReceipt", "guildHistoryState", "towerReportListRequest", "towerReportListState", "towerReportReplayRequest", "towerReportReplayState"]),
+        get: $util.oneOfGetter($oneOfFields = ["authenticate", "accepted", "snapshot", "inventory", "heartbeat", "kicked", "empty", "login", "servers", "gmGrant", "gmResult", "gmStatus", "formationSave", "formationSaved", "battlePreview", "battlePreviewed", "chapterChallenge", "chapterBattleId", "chapterReceipt", "chapterReplay", "idleEncounter", "chapterIdleClaim", "chapterIdleClaimStatusRequest", "chapterIdleClaimReceipt", "chapterIdleClaimStatus", "rewardNotice", "chapterMilestoneClaim", "chapterMilestoneReceipt", "chapterMilestoneStatus", "heroFirstSummonRequest", "heroFirstSummonReceipt", "heroFirstSummonStatus", "chapterFirstRewardRequest", "chapterFirstRewardReceipt", "chapterFirstRewardStatus", "heroFragmentCombineRequest", "heroFragmentCombineStatusRequest", "heroFragmentCombineReceipt", "heroFragmentCombineStatus", "heroLevelUpgradeRequest", "heroLevelUpgradeStatusRequest", "heroLevelUpgradeReceipt", "heroLevelUpgradeStatus", "roleName", "heroSummonRequest", "heroSummonReceipt", "heroEquipmentChangeRequest", "heroEquipmentChangeReceipt", "marketState", "marketBuyRequest", "marketRefreshRequest", "marketReceipt", "dailyDungeonState", "dailyDungeonChallengeRequest", "dailyDungeonReceipt", "gmSetRoleLevel", "gmSetChapter", "gmSetTime", "gmTime", "roleImageChange", "roleRename", "roleTitles", "roleImages", "roleDecorations", "roleDecorationId", "rolePeerageDisplay", "heroStageAdvanceRequest", "heroStageAdvanceReceipt", "heroStageAdvanceStatus", "heroStageAdvanceStatusRequest", "heroLockSetRequest", "heroLockSetReceipt", "heroStarUpgradeRequest", "heroStarUpgradeReceipt", "heroJewelChangeRequest", "heroJewelChangeReceipt", "heroGodEquipmentChangeRequest", "heroGodEquipmentChangeReceipt", "heroGodEquipmentDrawRequest", "heroGodEquipmentDrawReceipt", "heroArtifactChangeRequest", "heroArtifactChangeReceipt", "godEquipmentShopBuyRequest", "godEquipmentShopBuyReceipt", "guildListRequest", "guildChangeRequest", "guildState", "vipClaimRequest", "vipClaimReceipt", "towerState", "towerFormationSave", "towerRequest", "towerSettlement", "arenaState", "arenaChallengeRequest", "arenaReplayRequest", "arenaReplay", "arenaSettlement", "arenaTicketBuyRequest", "arenaTicketPurchase", "chapterQuickBattleState", "chapterQuickBattleClaim", "chapterQuickBattleReceipt", "formationPowerRequest", "formationPower", "guildShopBuyRequest", "guildShopState", "guildDonationRequest", "guildDonationState", "guildRankingState", "questClaimRequest", "questSnapshot", "questClaimReceipt", "questChanged", "rankingListRequest", "rankingLikeRequest", "rankingOverview", "rankingDetail", "rankingLikeReceipt", "mailCommand", "mailboxState", "mailboxReceipt", "friendSearchRequest", "friendChangeRequest", "friendState", "friendSearchResult", "friendChangeResult", "arenaRanking", "arenaSeason", "arenaChestRequest", "arenaChestReceipt", "arenaLikeRequest", "arenaLikeReceipt", "arenaDefense", "arenaDefenseSave", "arenaDefenseSaved", "arenaShopState", "arenaShopBuy", "arenaShopReceipt", "chatHistoryRequest", "chatSendRequest", "chatReadRequest", "chatHistory", "chatSendResult", "chatOverview", "blackMarketListRequest", "blackMarketBuyRequest", "blackMarketState", "blackMarketReceipt", "smithPreviewRequest", "smithForgeRequest", "smithForgeAllRequest", "smithPreview", "smithReceipt", "dreamlandState", "dreamlandCommand", "dreamlandSettlement", "dreamlandAssistance", "dreamlandRanking", "dreamlandFormationPowerRequest", "dreamlandFormationPower", "trialState", "trialCommand", "trialSettlement", "trialAssistance", "trialShopState", "trialShopBuy", "trialShopReceipt", "rainbowState", "rainbowChallengeRequest", "rainbowChallengeResponse", "rainbowHistoryRequest", "rainbowHistory", "rainbowReplayRequest", "rainbowLineupSaved", "guildTechnologyState", "guildTechnologyCommand", "guildTechnologyReceipt", "guildDungeonState", "guildDungeonFormationSaved", "guildDungeonChallenge", "guildDungeonReceipt", "guildDungeonLast", "guildDungeonDamageRanking", "guildDungeonPurchase", "guildDungeonPurchaseReceipt", "guildWorldBossState", "guildWorldBossFormationSaved", "guildWorldBossBattleCommand", "guildWorldBossReceipt", "guildWorldBossLast", "guildWorldBossRankQuery", "guildWorldBossRanking", "guildWorldBossOpponents", "guildWorldBossHistory", "guildWorldBossReplayQuery", "guildWorldBossSchedule", "guildWarState", "guildWarFormationCommand", "guildWarOrderCommand", "guildWarWriteReceipt", "guildWarHistoryQuery", "guildWarBattleResults", "guildWarReplayQuery", "guildWarReplay", "guildWarChestState", "guildWarChestCommand", "guildWarChestReceipt", "guildWarActiveRoad", "guildWarMemberQuery", "guildWarMemberDetail", "goddessState", "goddessTrainingCommand", "goddessTrainingReceipt", "tavernDispatchStart", "tavernDispatchClaim", "tavernDispatchState", "tavernDispatchReceipt", "tavernDispatchRefresh", "altarSacrificeRequest", "altarSacrificeReceipt", "altarRebornRequest", "altarRebornReceipt", "altarShopState", "altarShopBuyRequest", "altarShopRefreshRequest", "altarShopReceipt", "blessingState", "blessingRefreshRequest", "blessingDrawRequest", "blessingLuckyClaimRequest", "blessingPoolReceipt", "blessingShopState", "blessingShopBuyRequest", "blessingShopRefreshRequest", "blessingShopReceipt", "roleSetLanguage", "roleLanguageSet", "gmTemplateMailRequest", "gmTemplateMailReceipt", "commerceCatalog", "commerceOrderCreateRequest", "commerceOrderCreated", "commerceSandboxConfirmRequest", "commerceSandboxConfirmed", "commerceOrderSyncRequest", "commerceOrdersSynced", "commerceOrderFulfilled", "firstRechargeState", "firstRechargeClaimRequest", "firstRechargeClaimReceipt", "monthCardStatus", "monthCardClaimRequest", "monthCardClaimReceipt", "privilegeShopStatus", "privilegeShopBuyRequest", "privilegeShopClaimRequest", "privilegeShopReceipt", "fundStatus", "fundClaimRequest", "fundClaimReceipt", "bagChoiceUseRequest", "bagChoiceUseReceipt", "dailyPurchaseStatus", "dailyPurchaseClaimRequest", "dailyPurchaseReceipt", "dailyPurchaseChanged", "packsStatusRequest", "packsStatus", "packsClaimFreeRequest", "packsFreeReceipt", "packsChanged", "bagRandomBoxUseRequest", "bagRandomBoxUseReceipt", "triggerGiftStatus", "triggerGiftChanged", "heroPassStatus", "heroPassClaimRewardRequest", "heroPassClaimRewardReceipt", "heroPassClaimTaskRequest", "heroPassClaimTaskReceipt", "heroPassBuyLevelsRequest", "heroPassBuyLevelsReceipt", "heroPassChanged", "adventureDiaryStatus", "adventureDiaryClaimRequest", "adventureDiaryClaimReceipt", "adventureDiaryChanged", "smithSpiritCombineRequest", "smithSpiritCombineReceipt", "smithGodEquipmentUpgradeRequest", "smithGodEquipmentUpgradeReceipt", "guildHistoryState", "towerReportListRequest", "towerReportListState", "towerReportReplayRequest", "towerReportReplayState", "prophetState", "prophetDrawRequest", "prophetSwapBeginRequest", "prophetSwapResolveRequest", "prophetReceipt"]),
         set: $util.oneOfSetter($oneOfFields)
       });
       Frame.create = function create(properties) {
@@ -4581,6 +4586,31 @@ var mxzg = $root.mxzg = (() => {
             /* id 306, wireType 2 =*/
             2450
           ).fork(), q + 1).ldelim();
+        if (message.prophetState != null && Object.hasOwnProperty.call(message, "prophetState"))
+          $root.mxzg.game.ProphetState.encode(message.prophetState, writer.uint32(
+            /* id 307, wireType 2 =*/
+            2458
+          ).fork(), q + 1).ldelim();
+        if (message.prophetDrawRequest != null && Object.hasOwnProperty.call(message, "prophetDrawRequest"))
+          $root.mxzg.game.ProphetDrawRequest.encode(message.prophetDrawRequest, writer.uint32(
+            /* id 308, wireType 2 =*/
+            2466
+          ).fork(), q + 1).ldelim();
+        if (message.prophetSwapBeginRequest != null && Object.hasOwnProperty.call(message, "prophetSwapBeginRequest"))
+          $root.mxzg.game.ProphetSwapBeginRequest.encode(message.prophetSwapBeginRequest, writer.uint32(
+            /* id 309, wireType 2 =*/
+            2474
+          ).fork(), q + 1).ldelim();
+        if (message.prophetSwapResolveRequest != null && Object.hasOwnProperty.call(message, "prophetSwapResolveRequest"))
+          $root.mxzg.game.ProphetSwapResolveRequest.encode(message.prophetSwapResolveRequest, writer.uint32(
+            /* id 310, wireType 2 =*/
+            2482
+          ).fork(), q + 1).ldelim();
+        if (message.prophetReceipt != null && Object.hasOwnProperty.call(message, "prophetReceipt"))
+          $root.mxzg.game.ProphetReceipt.encode(message.prophetReceipt, writer.uint32(
+            /* id 311, wireType 2 =*/
+            2490
+          ).fork(), q + 1).ldelim();
         return writer;
       };
       Frame.decode = function decode(reader, length, error, long) {
@@ -5820,6 +5850,26 @@ var mxzg = $root.mxzg = (() => {
             }
             case 306: {
               message.towerReportReplayState = $root.mxzg.game.TowerReportReplayState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 307: {
+              message.prophetState = $root.mxzg.game.ProphetState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 308: {
+              message.prophetDrawRequest = $root.mxzg.game.ProphetDrawRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 309: {
+              message.prophetSwapBeginRequest = $root.mxzg.game.ProphetSwapBeginRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 310: {
+              message.prophetSwapResolveRequest = $root.mxzg.game.ProphetSwapResolveRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 311: {
+              message.prophetReceipt = $root.mxzg.game.ProphetReceipt.decode(reader, reader.uint32(), void 0, long + 1);
               break;
             }
             default:
@@ -8839,6 +8889,56 @@ var mxzg = $root.mxzg = (() => {
               return "towerReportReplayState." + error;
           }
         }
+        if (message.prophetState != null && Object.hasOwnProperty.call(message, "prophetState")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.ProphetState.verify(message.prophetState, long + 1);
+            if (error)
+              return "prophetState." + error;
+          }
+        }
+        if (message.prophetDrawRequest != null && Object.hasOwnProperty.call(message, "prophetDrawRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.ProphetDrawRequest.verify(message.prophetDrawRequest, long + 1);
+            if (error)
+              return "prophetDrawRequest." + error;
+          }
+        }
+        if (message.prophetSwapBeginRequest != null && Object.hasOwnProperty.call(message, "prophetSwapBeginRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.ProphetSwapBeginRequest.verify(message.prophetSwapBeginRequest, long + 1);
+            if (error)
+              return "prophetSwapBeginRequest." + error;
+          }
+        }
+        if (message.prophetSwapResolveRequest != null && Object.hasOwnProperty.call(message, "prophetSwapResolveRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.ProphetSwapResolveRequest.verify(message.prophetSwapResolveRequest, long + 1);
+            if (error)
+              return "prophetSwapResolveRequest." + error;
+          }
+        }
+        if (message.prophetReceipt != null && Object.hasOwnProperty.call(message, "prophetReceipt")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.ProphetReceipt.verify(message.prophetReceipt, long + 1);
+            if (error)
+              return "prophetReceipt." + error;
+          }
+        }
         return null;
       };
       Frame.fromObject = function fromObject(object, long) {
@@ -10352,6 +10452,31 @@ var mxzg = $root.mxzg = (() => {
           if (!$util.isObject(object.towerReportReplayState))
             throw TypeError(".mxzg.game.Frame.towerReportReplayState: object expected");
           message.towerReportReplayState = $root.mxzg.game.TowerReportReplayState.fromObject(object.towerReportReplayState, long + 1);
+        }
+        if (object.prophetState != null) {
+          if (!$util.isObject(object.prophetState))
+            throw TypeError(".mxzg.game.Frame.prophetState: object expected");
+          message.prophetState = $root.mxzg.game.ProphetState.fromObject(object.prophetState, long + 1);
+        }
+        if (object.prophetDrawRequest != null) {
+          if (!$util.isObject(object.prophetDrawRequest))
+            throw TypeError(".mxzg.game.Frame.prophetDrawRequest: object expected");
+          message.prophetDrawRequest = $root.mxzg.game.ProphetDrawRequest.fromObject(object.prophetDrawRequest, long + 1);
+        }
+        if (object.prophetSwapBeginRequest != null) {
+          if (!$util.isObject(object.prophetSwapBeginRequest))
+            throw TypeError(".mxzg.game.Frame.prophetSwapBeginRequest: object expected");
+          message.prophetSwapBeginRequest = $root.mxzg.game.ProphetSwapBeginRequest.fromObject(object.prophetSwapBeginRequest, long + 1);
+        }
+        if (object.prophetSwapResolveRequest != null) {
+          if (!$util.isObject(object.prophetSwapResolveRequest))
+            throw TypeError(".mxzg.game.Frame.prophetSwapResolveRequest: object expected");
+          message.prophetSwapResolveRequest = $root.mxzg.game.ProphetSwapResolveRequest.fromObject(object.prophetSwapResolveRequest, long + 1);
+        }
+        if (object.prophetReceipt != null) {
+          if (!$util.isObject(object.prophetReceipt))
+            throw TypeError(".mxzg.game.Frame.prophetReceipt: object expected");
+          message.prophetReceipt = $root.mxzg.game.ProphetReceipt.fromObject(object.prophetReceipt, long + 1);
         }
         return message;
       };
@@ -11871,6 +11996,31 @@ var mxzg = $root.mxzg = (() => {
           if (options.oneofs)
             object.payload = "towerReportReplayState";
         }
+        if (message.prophetState != null && Object.hasOwnProperty.call(message, "prophetState")) {
+          object.prophetState = $root.mxzg.game.ProphetState.toObject(message.prophetState, options, q + 1);
+          if (options.oneofs)
+            object.payload = "prophetState";
+        }
+        if (message.prophetDrawRequest != null && Object.hasOwnProperty.call(message, "prophetDrawRequest")) {
+          object.prophetDrawRequest = $root.mxzg.game.ProphetDrawRequest.toObject(message.prophetDrawRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "prophetDrawRequest";
+        }
+        if (message.prophetSwapBeginRequest != null && Object.hasOwnProperty.call(message, "prophetSwapBeginRequest")) {
+          object.prophetSwapBeginRequest = $root.mxzg.game.ProphetSwapBeginRequest.toObject(message.prophetSwapBeginRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "prophetSwapBeginRequest";
+        }
+        if (message.prophetSwapResolveRequest != null && Object.hasOwnProperty.call(message, "prophetSwapResolveRequest")) {
+          object.prophetSwapResolveRequest = $root.mxzg.game.ProphetSwapResolveRequest.toObject(message.prophetSwapResolveRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "prophetSwapResolveRequest";
+        }
+        if (message.prophetReceipt != null && Object.hasOwnProperty.call(message, "prophetReceipt")) {
+          object.prophetReceipt = $root.mxzg.game.ProphetReceipt.toObject(message.prophetReceipt, options, q + 1);
+          if (options.oneofs)
+            object.payload = "prophetReceipt";
+        }
         return object;
       };
       Frame.prototype.toJSON = function toJSON() {
@@ -11883,6 +12033,1176 @@ var mxzg = $root.mxzg = (() => {
         return typeUrlPrefix + "/mxzg.game.Frame";
       };
       return Frame;
+    })();
+    game.ProphetState = (function() {
+      function ProphetState(properties) {
+        this.poolMiss = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      ProphetState.prototype.roleId = "";
+      ProphetState.prototype.revision = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      ProphetState.prototype.totalDraws = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      ProphetState.prototype.firstDrawAvailable = false;
+      ProphetState.prototype.poolMiss = $util.emptyArray;
+      ProphetState.prototype.pending = null;
+      ProphetState.create = function create(properties) {
+        return new ProphetState(properties);
+      };
+      ProphetState.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).int64(message.revision);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).int64(message.totalDraws);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).bool(message.firstDrawAvailable);
+        if (message.poolMiss != null && message.poolMiss.length)
+          for (let i = 0; i < message.poolMiss.length; ++i)
+            writer.uint32(
+              /* id 5, wireType 0 =*/
+              40
+            ).uint32(message.poolMiss[i]);
+        if (message.pending != null && Object.hasOwnProperty.call(message, "pending"))
+          $root.mxzg.game.ProphetPendingSwap.encode(message.pending, writer.uint32(
+            /* id 6, wireType 2 =*/
+            50
+          ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      ProphetState.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.ProphetState();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 2: {
+              message.revision = reader.int64();
+              break;
+            }
+            case 3: {
+              message.totalDraws = reader.int64();
+              break;
+            }
+            case 4: {
+              message.firstDrawAvailable = reader.bool();
+              break;
+            }
+            case 5: {
+              if (!(message.poolMiss && message.poolMiss.length))
+                message.poolMiss = [];
+              if ((tag & 7) === 2) {
+                let end2 = reader.uint32() + reader.pos;
+                if (end2 > reader.len)
+                  throw RangeError("index out of range");
+                reader.len = end2;
+                while (reader.pos < end2)
+                  message.poolMiss.push(reader.uint32());
+                if (reader.pos !== end2)
+                  throw RangeError("index out of range");
+                reader.len = end;
+              } else
+                message.poolMiss.push(reader.uint32());
+              break;
+            }
+            case 6: {
+              message.pending = $root.mxzg.game.ProphetPendingSwap.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "revision"))
+          throw $util.ProtocolError("missing required 'revision'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "totalDraws"))
+          throw $util.ProtocolError("missing required 'totalDraws'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "firstDrawAvailable"))
+          throw $util.ProtocolError("missing required 'firstDrawAvailable'", { instance: message });
+        return message;
+      };
+      ProphetState.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isInteger(message.revision) && !(message.revision && $util.isInteger(message.revision.low) && $util.isInteger(message.revision.high)))
+          return "revision: integer|Long expected";
+        if (!$util.isInteger(message.totalDraws) && !(message.totalDraws && $util.isInteger(message.totalDraws.low) && $util.isInteger(message.totalDraws.high)))
+          return "totalDraws: integer|Long expected";
+        if (typeof message.firstDrawAvailable !== "boolean")
+          return "firstDrawAvailable: boolean expected";
+        if (message.poolMiss != null && Object.hasOwnProperty.call(message, "poolMiss")) {
+          if (!Array.isArray(message.poolMiss))
+            return "poolMiss: array expected";
+          for (let i = 0; i < message.poolMiss.length; ++i)
+            if (!$util.isInteger(message.poolMiss[i]))
+              return "poolMiss: integer[] expected";
+        }
+        if (message.pending != null && Object.hasOwnProperty.call(message, "pending")) {
+          let error = $root.mxzg.game.ProphetPendingSwap.verify(message.pending, long + 1);
+          if (error)
+            return "pending." + error;
+        }
+        return null;
+      };
+      ProphetState.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.ProphetState)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.ProphetState: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.ProphetState();
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.revision != null) {
+          if ($util.Long)
+            message.revision = $util.Long.fromValue(object.revision, false);
+          else if (typeof object.revision === "string")
+            message.revision = parseInt(object.revision, 10);
+          else if (typeof object.revision === "number")
+            message.revision = object.revision;
+          else if (typeof object.revision === "object")
+            message.revision = new $util.LongBits(object.revision.low >>> 0, object.revision.high >>> 0).toNumber();
+        }
+        if (object.totalDraws != null) {
+          if ($util.Long)
+            message.totalDraws = $util.Long.fromValue(object.totalDraws, false);
+          else if (typeof object.totalDraws === "string")
+            message.totalDraws = parseInt(object.totalDraws, 10);
+          else if (typeof object.totalDraws === "number")
+            message.totalDraws = object.totalDraws;
+          else if (typeof object.totalDraws === "object")
+            message.totalDraws = new $util.LongBits(object.totalDraws.low >>> 0, object.totalDraws.high >>> 0).toNumber();
+        }
+        if (object.firstDrawAvailable != null)
+          message.firstDrawAvailable = Boolean(object.firstDrawAvailable);
+        if (object.poolMiss) {
+          if (!Array.isArray(object.poolMiss))
+            throw TypeError(".mxzg.game.ProphetState.poolMiss: array expected");
+          message.poolMiss = [];
+          for (let i = 0; i < object.poolMiss.length; ++i)
+            message.poolMiss[i] = object.poolMiss[i] >>> 0;
+        }
+        if (object.pending != null) {
+          if (!$util.isObject(object.pending))
+            throw TypeError(".mxzg.game.ProphetState.pending: object expected");
+          message.pending = $root.mxzg.game.ProphetPendingSwap.fromObject(object.pending, long + 1);
+        }
+        return message;
+      };
+      ProphetState.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+          object.poolMiss = [];
+        if (options.defaults) {
+          object.roleId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.revision = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.revision = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.totalDraws = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.totalDraws = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.firstDrawAvailable = false;
+          object.pending = null;
+        }
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.revision != null && Object.hasOwnProperty.call(message, "revision"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.revision = typeof message.revision === "number" ? BigInt(message.revision) : $util.Long.fromBits(message.revision.low >>> 0, message.revision.high >>> 0, false).toBigInt();
+          else if (typeof message.revision === "number")
+            object.revision = options.longs === String ? String(message.revision) : message.revision;
+          else
+            object.revision = options.longs === String ? $util.Long.prototype.toString.call(message.revision) : options.longs === Number ? new $util.LongBits(message.revision.low >>> 0, message.revision.high >>> 0).toNumber() : message.revision;
+        if (message.totalDraws != null && Object.hasOwnProperty.call(message, "totalDraws"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.totalDraws = typeof message.totalDraws === "number" ? BigInt(message.totalDraws) : $util.Long.fromBits(message.totalDraws.low >>> 0, message.totalDraws.high >>> 0, false).toBigInt();
+          else if (typeof message.totalDraws === "number")
+            object.totalDraws = options.longs === String ? String(message.totalDraws) : message.totalDraws;
+          else
+            object.totalDraws = options.longs === String ? $util.Long.prototype.toString.call(message.totalDraws) : options.longs === Number ? new $util.LongBits(message.totalDraws.low >>> 0, message.totalDraws.high >>> 0).toNumber() : message.totalDraws;
+        if (message.firstDrawAvailable != null && Object.hasOwnProperty.call(message, "firstDrawAvailable"))
+          object.firstDrawAvailable = message.firstDrawAvailable;
+        if (message.poolMiss && message.poolMiss.length) {
+          object.poolMiss = [];
+          for (let j = 0; j < message.poolMiss.length; ++j)
+            object.poolMiss[j] = message.poolMiss[j];
+        }
+        if (message.pending != null && Object.hasOwnProperty.call(message, "pending"))
+          object.pending = $root.mxzg.game.ProphetPendingSwap.toObject(message.pending, options, q + 1);
+        return object;
+      };
+      ProphetState.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      ProphetState.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.ProphetState";
+      };
+      return ProphetState;
+    })();
+    game.ProphetPendingSwap = (function() {
+      function ProphetPendingSwap(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      ProphetPendingSwap.prototype.beginRequestId = "";
+      ProphetPendingSwap.prototype.sourceInstanceId = "";
+      ProphetPendingSwap.prototype.sourceTemplateId = 0;
+      ProphetPendingSwap.prototype.sourceStar = 0;
+      ProphetPendingSwap.prototype.targetTemplateId = 0;
+      ProphetPendingSwap.prototype.paidCount = 0;
+      ProphetPendingSwap.create = function create(properties) {
+        return new ProphetPendingSwap(properties);
+      };
+      ProphetPendingSwap.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.beginRequestId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.sourceInstanceId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.sourceTemplateId);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).uint32(message.sourceStar);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).uint32(message.targetTemplateId);
+        writer.uint32(
+          /* id 6, wireType 0 =*/
+          48
+        ).uint32(message.paidCount);
+        return writer;
+      };
+      ProphetPendingSwap.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.ProphetPendingSwap();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.beginRequestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.sourceInstanceId = reader.string();
+              break;
+            }
+            case 3: {
+              message.sourceTemplateId = reader.uint32();
+              break;
+            }
+            case 4: {
+              message.sourceStar = reader.uint32();
+              break;
+            }
+            case 5: {
+              message.targetTemplateId = reader.uint32();
+              break;
+            }
+            case 6: {
+              message.paidCount = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "beginRequestId"))
+          throw $util.ProtocolError("missing required 'beginRequestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "sourceInstanceId"))
+          throw $util.ProtocolError("missing required 'sourceInstanceId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "sourceTemplateId"))
+          throw $util.ProtocolError("missing required 'sourceTemplateId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "sourceStar"))
+          throw $util.ProtocolError("missing required 'sourceStar'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "targetTemplateId"))
+          throw $util.ProtocolError("missing required 'targetTemplateId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "paidCount"))
+          throw $util.ProtocolError("missing required 'paidCount'", { instance: message });
+        return message;
+      };
+      ProphetPendingSwap.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.beginRequestId))
+          return "beginRequestId: string expected";
+        if (!$util.isString(message.sourceInstanceId))
+          return "sourceInstanceId: string expected";
+        if (!$util.isInteger(message.sourceTemplateId))
+          return "sourceTemplateId: integer expected";
+        if (!$util.isInteger(message.sourceStar))
+          return "sourceStar: integer expected";
+        if (!$util.isInteger(message.targetTemplateId))
+          return "targetTemplateId: integer expected";
+        if (!$util.isInteger(message.paidCount))
+          return "paidCount: integer expected";
+        return null;
+      };
+      ProphetPendingSwap.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.ProphetPendingSwap)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.ProphetPendingSwap: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.ProphetPendingSwap();
+        if (object.beginRequestId != null)
+          message.beginRequestId = String(object.beginRequestId);
+        if (object.sourceInstanceId != null)
+          message.sourceInstanceId = String(object.sourceInstanceId);
+        if (object.sourceTemplateId != null)
+          message.sourceTemplateId = object.sourceTemplateId >>> 0;
+        if (object.sourceStar != null)
+          message.sourceStar = object.sourceStar >>> 0;
+        if (object.targetTemplateId != null)
+          message.targetTemplateId = object.targetTemplateId >>> 0;
+        if (object.paidCount != null)
+          message.paidCount = object.paidCount >>> 0;
+        return message;
+      };
+      ProphetPendingSwap.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.beginRequestId = "";
+          object.sourceInstanceId = "";
+          object.sourceTemplateId = 0;
+          object.sourceStar = 0;
+          object.targetTemplateId = 0;
+          object.paidCount = 0;
+        }
+        if (message.beginRequestId != null && Object.hasOwnProperty.call(message, "beginRequestId"))
+          object.beginRequestId = message.beginRequestId;
+        if (message.sourceInstanceId != null && Object.hasOwnProperty.call(message, "sourceInstanceId"))
+          object.sourceInstanceId = message.sourceInstanceId;
+        if (message.sourceTemplateId != null && Object.hasOwnProperty.call(message, "sourceTemplateId"))
+          object.sourceTemplateId = message.sourceTemplateId;
+        if (message.sourceStar != null && Object.hasOwnProperty.call(message, "sourceStar"))
+          object.sourceStar = message.sourceStar;
+        if (message.targetTemplateId != null && Object.hasOwnProperty.call(message, "targetTemplateId"))
+          object.targetTemplateId = message.targetTemplateId;
+        if (message.paidCount != null && Object.hasOwnProperty.call(message, "paidCount"))
+          object.paidCount = message.paidCount;
+        return object;
+      };
+      ProphetPendingSwap.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      ProphetPendingSwap.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.ProphetPendingSwap";
+      };
+      return ProphetPendingSwap;
+    })();
+    game.ProphetDrawRequest = (function() {
+      function ProphetDrawRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      ProphetDrawRequest.prototype.requestId = "";
+      ProphetDrawRequest.prototype.pool = 0;
+      ProphetDrawRequest.create = function create(properties) {
+        return new ProphetDrawRequest(properties);
+      };
+      ProphetDrawRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.pool);
+        return writer;
+      };
+      ProphetDrawRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.ProphetDrawRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.pool = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "pool"))
+          throw $util.ProtocolError("missing required 'pool'", { instance: message });
+        return message;
+      };
+      ProphetDrawRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isInteger(message.pool))
+          return "pool: integer expected";
+        return null;
+      };
+      ProphetDrawRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.ProphetDrawRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.ProphetDrawRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.ProphetDrawRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.pool != null)
+          message.pool = object.pool >>> 0;
+        return message;
+      };
+      ProphetDrawRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.pool = 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.pool != null && Object.hasOwnProperty.call(message, "pool"))
+          object.pool = message.pool;
+        return object;
+      };
+      ProphetDrawRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      ProphetDrawRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.ProphetDrawRequest";
+      };
+      return ProphetDrawRequest;
+    })();
+    game.ProphetSwapBeginRequest = (function() {
+      function ProphetSwapBeginRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      ProphetSwapBeginRequest.prototype.requestId = "";
+      ProphetSwapBeginRequest.prototype.heroId = "";
+      ProphetSwapBeginRequest.prototype.expectedTemplateId = 0;
+      ProphetSwapBeginRequest.prototype.expectedStar = 0;
+      ProphetSwapBeginRequest.create = function create(properties) {
+        return new ProphetSwapBeginRequest(properties);
+      };
+      ProphetSwapBeginRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.heroId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.expectedTemplateId);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).uint32(message.expectedStar);
+        return writer;
+      };
+      ProphetSwapBeginRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.ProphetSwapBeginRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.heroId = reader.string();
+              break;
+            }
+            case 3: {
+              message.expectedTemplateId = reader.uint32();
+              break;
+            }
+            case 4: {
+              message.expectedStar = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "heroId"))
+          throw $util.ProtocolError("missing required 'heroId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "expectedTemplateId"))
+          throw $util.ProtocolError("missing required 'expectedTemplateId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "expectedStar"))
+          throw $util.ProtocolError("missing required 'expectedStar'", { instance: message });
+        return message;
+      };
+      ProphetSwapBeginRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isString(message.heroId))
+          return "heroId: string expected";
+        if (!$util.isInteger(message.expectedTemplateId))
+          return "expectedTemplateId: integer expected";
+        if (!$util.isInteger(message.expectedStar))
+          return "expectedStar: integer expected";
+        return null;
+      };
+      ProphetSwapBeginRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.ProphetSwapBeginRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.ProphetSwapBeginRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.ProphetSwapBeginRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.heroId != null)
+          message.heroId = String(object.heroId);
+        if (object.expectedTemplateId != null)
+          message.expectedTemplateId = object.expectedTemplateId >>> 0;
+        if (object.expectedStar != null)
+          message.expectedStar = object.expectedStar >>> 0;
+        return message;
+      };
+      ProphetSwapBeginRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.heroId = "";
+          object.expectedTemplateId = 0;
+          object.expectedStar = 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.heroId != null && Object.hasOwnProperty.call(message, "heroId"))
+          object.heroId = message.heroId;
+        if (message.expectedTemplateId != null && Object.hasOwnProperty.call(message, "expectedTemplateId"))
+          object.expectedTemplateId = message.expectedTemplateId;
+        if (message.expectedStar != null && Object.hasOwnProperty.call(message, "expectedStar"))
+          object.expectedStar = message.expectedStar;
+        return object;
+      };
+      ProphetSwapBeginRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      ProphetSwapBeginRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.ProphetSwapBeginRequest";
+      };
+      return ProphetSwapBeginRequest;
+    })();
+    game.ProphetSwapResolveRequest = (function() {
+      function ProphetSwapResolveRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      ProphetSwapResolveRequest.prototype.requestId = "";
+      ProphetSwapResolveRequest.prototype.beginRequestId = "";
+      ProphetSwapResolveRequest.prototype.decision = 0;
+      ProphetSwapResolveRequest.create = function create(properties) {
+        return new ProphetSwapResolveRequest(properties);
+      };
+      ProphetSwapResolveRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.beginRequestId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).int32(message.decision);
+        return writer;
+      };
+      ProphetSwapResolveRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.ProphetSwapResolveRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.beginRequestId = reader.string();
+              break;
+            }
+            case 3: {
+              message.decision = reader.int32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "beginRequestId"))
+          throw $util.ProtocolError("missing required 'beginRequestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "decision"))
+          throw $util.ProtocolError("missing required 'decision'", { instance: message });
+        return message;
+      };
+      ProphetSwapResolveRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isString(message.beginRequestId))
+          return "beginRequestId: string expected";
+        switch (message.decision) {
+          default:
+            return "decision: enum value expected";
+          case 0:
+          case 1:
+          case 2:
+            break;
+        }
+        return null;
+      };
+      ProphetSwapResolveRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.ProphetSwapResolveRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.ProphetSwapResolveRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.ProphetSwapResolveRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.beginRequestId != null)
+          message.beginRequestId = String(object.beginRequestId);
+        switch (object.decision) {
+          default:
+            if (typeof object.decision === "number") {
+              message.decision = object.decision;
+              break;
+            }
+            break;
+          case "UNSPECIFIED":
+          case 0:
+            message.decision = 0;
+            break;
+          case "ACCEPT":
+          case 1:
+            message.decision = 1;
+            break;
+          case "DISCARD":
+          case 2:
+            message.decision = 2;
+            break;
+        }
+        return message;
+      };
+      ProphetSwapResolveRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.beginRequestId = "";
+          object.decision = options.enums === String ? "UNSPECIFIED" : 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.beginRequestId != null && Object.hasOwnProperty.call(message, "beginRequestId"))
+          object.beginRequestId = message.beginRequestId;
+        if (message.decision != null && Object.hasOwnProperty.call(message, "decision"))
+          object.decision = options.enums === String ? $root.mxzg.game.ProphetSwapResolveRequest.Decision[message.decision] === void 0 ? message.decision : $root.mxzg.game.ProphetSwapResolveRequest.Decision[message.decision] : message.decision;
+        return object;
+      };
+      ProphetSwapResolveRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      ProphetSwapResolveRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.ProphetSwapResolveRequest";
+      };
+      ProphetSwapResolveRequest.Decision = (function() {
+        const valuesById = {}, values = Object.create(valuesById);
+        values[valuesById[0] = "UNSPECIFIED"] = 0;
+        values[valuesById[1] = "ACCEPT"] = 1;
+        values[valuesById[2] = "DISCARD"] = 2;
+        return values;
+      })();
+      return ProphetSwapResolveRequest;
+    })();
+    game.ProphetReceipt = (function() {
+      function ProphetReceipt(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      ProphetReceipt.prototype.requestId = "";
+      ProphetReceipt.prototype.state = null;
+      ProphetReceipt.prototype.assetRevision = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      ProphetReceipt.prototype.actual = null;
+      ProphetReceipt.create = function create(properties) {
+        return new ProphetReceipt(properties);
+      };
+      ProphetReceipt.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        $root.mxzg.game.ProphetState.encode(message.state, writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).fork(), q + 1).ldelim();
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).int64(message.assetRevision);
+        if (message.actual != null && Object.hasOwnProperty.call(message, "actual"))
+          $root.mxzg.game.RewardGrantResult.encode(message.actual, writer.uint32(
+            /* id 4, wireType 2 =*/
+            34
+          ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      ProphetReceipt.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.ProphetReceipt();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.state = $root.mxzg.game.ProphetState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 3: {
+              message.assetRevision = reader.int64();
+              break;
+            }
+            case 4: {
+              message.actual = $root.mxzg.game.RewardGrantResult.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "state"))
+          throw $util.ProtocolError("missing required 'state'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "assetRevision"))
+          throw $util.ProtocolError("missing required 'assetRevision'", { instance: message });
+        return message;
+      };
+      ProphetReceipt.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        {
+          let error = $root.mxzg.game.ProphetState.verify(message.state, long + 1);
+          if (error)
+            return "state." + error;
+        }
+        if (!$util.isInteger(message.assetRevision) && !(message.assetRevision && $util.isInteger(message.assetRevision.low) && $util.isInteger(message.assetRevision.high)))
+          return "assetRevision: integer|Long expected";
+        if (message.actual != null && Object.hasOwnProperty.call(message, "actual")) {
+          let error = $root.mxzg.game.RewardGrantResult.verify(message.actual, long + 1);
+          if (error)
+            return "actual." + error;
+        }
+        return null;
+      };
+      ProphetReceipt.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.ProphetReceipt)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.ProphetReceipt: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.ProphetReceipt();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.state != null) {
+          if (!$util.isObject(object.state))
+            throw TypeError(".mxzg.game.ProphetReceipt.state: object expected");
+          message.state = $root.mxzg.game.ProphetState.fromObject(object.state, long + 1);
+        }
+        if (object.assetRevision != null) {
+          if ($util.Long)
+            message.assetRevision = $util.Long.fromValue(object.assetRevision, false);
+          else if (typeof object.assetRevision === "string")
+            message.assetRevision = parseInt(object.assetRevision, 10);
+          else if (typeof object.assetRevision === "number")
+            message.assetRevision = object.assetRevision;
+          else if (typeof object.assetRevision === "object")
+            message.assetRevision = new $util.LongBits(object.assetRevision.low >>> 0, object.assetRevision.high >>> 0).toNumber();
+        }
+        if (object.actual != null) {
+          if (!$util.isObject(object.actual))
+            throw TypeError(".mxzg.game.ProphetReceipt.actual: object expected");
+          message.actual = $root.mxzg.game.RewardGrantResult.fromObject(object.actual, long + 1);
+        }
+        return message;
+      };
+      ProphetReceipt.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.state = null;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.assetRevision = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.assetRevision = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.actual = null;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.state != null && Object.hasOwnProperty.call(message, "state"))
+          object.state = $root.mxzg.game.ProphetState.toObject(message.state, options, q + 1);
+        if (message.assetRevision != null && Object.hasOwnProperty.call(message, "assetRevision"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.assetRevision = typeof message.assetRevision === "number" ? BigInt(message.assetRevision) : $util.Long.fromBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0, false).toBigInt();
+          else if (typeof message.assetRevision === "number")
+            object.assetRevision = options.longs === String ? String(message.assetRevision) : message.assetRevision;
+          else
+            object.assetRevision = options.longs === String ? $util.Long.prototype.toString.call(message.assetRevision) : options.longs === Number ? new $util.LongBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0).toNumber() : message.assetRevision;
+        if (message.actual != null && Object.hasOwnProperty.call(message, "actual"))
+          object.actual = $root.mxzg.game.RewardGrantResult.toObject(message.actual, options, q + 1);
+        return object;
+      };
+      ProphetReceipt.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      ProphetReceipt.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.ProphetReceipt";
+      };
+      return ProphetReceipt;
     })();
     game.GoddessState = (function() {
       function GoddessState(properties) {

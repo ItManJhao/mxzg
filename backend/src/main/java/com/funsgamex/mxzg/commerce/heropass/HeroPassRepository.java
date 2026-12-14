@@ -40,6 +40,14 @@ class HeroPassRepository {
         return jdbc.queryForObject("SELECT opened_at_seconds FROM game_server WHERE id=?", Long.class, serverId);
     }
 
+    /** V113 仅冻结升级前已有账目的角色赛季，复用第二轮规则的后续赛季仍各自独立。 */
+    boolean usesLegacySummon(Key key) {
+        return jdbc.queryForObject("""
+                SELECT COUNT(*) FROM game_commerce_legacy_summon
+                WHERE server_id=? AND role_id=? AND activity_id=53 AND cycle_id=?
+                """, Integer.class, key.serverId(), key.roleId(), key.seasonId()) > 0;
+    }
+
     State state(Key key) {
         return jdbc.query("""
                 SELECT xp, premium_enabled, premium_daily_on FROM game_commerce_hero_pass_state

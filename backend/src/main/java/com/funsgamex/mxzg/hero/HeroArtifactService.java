@@ -51,6 +51,7 @@ public class HeroArtifactService {
     private static final int DIAMONDS_ITEM = 900002;
     /** 从持久认证会话取得当前角色。 */
     private final SessionService sessions;
+    private final HeroOccupancy occupancy;
     /** 角色锁、钱包和资产版本的统一入口。 */
     private final RoleRepository roles;
     /** 校验当前英雄、等级和真实素材。 */
@@ -78,8 +79,9 @@ public class HeroArtifactService {
     public HeroArtifactService(SessionService sessions, RoleRepository roles, HeroRepository heroes,
                                HeroArtifactRules rules, HeroArtifactRepository artifacts, InventoryService inventory,
                                HeroMaterialService materials, HeroMainPowerService powers, HeroBattleElementRules elements,
-                               AssetSyncService sync, JdbcTemplate jdbc, ObjectMapper mapper) {
+                               AssetSyncService sync, JdbcTemplate jdbc, ObjectMapper mapper, HeroOccupancy occupancy) {
         this.sessions = sessions;
+        this.occupancy = occupancy;
         this.roles = roles;
         this.heroes = heroes;
         this.rules = rules;
@@ -112,6 +114,9 @@ public class HeroArtifactService {
         if (replay != null) {
             return replay;
         }
+        var participants = new ArrayList<>(request.materialHeroIds());
+        participants.add(request.heroId());
+        occupancy.requireMutable(roleId, participants);
         var hero = heroes.find(roleId, request.heroId())
                 .orElseThrow(() -> failure(HttpStatus.NOT_FOUND, "HERO_NOT_FOUND"));
         var slot = rules.slot(request.slot());
@@ -204,10 +209,8 @@ public class HeroArtifactService {
         for (var material : instanceMaterials) {
             artifacts.consume(roleId, material);
         }
-        for (var material : heroesUsed) {
-            if (!materials.remove(roleId, material)) {
-                throw failure(HttpStatus.CONFLICT, "ARTIFACT_UPGRADE_HERO_UNAVAILABLE");
-            }
+        if (!materials.remove(roleId, heroesUsed)) {
+            throw failure(HttpStatus.CONFLICT, "ARTIFACT_UPGRADE_HERO_UNAVAILABLE");
         }
         return artifacts.replaceTemplate(roleId, item, target.templateId());
     }

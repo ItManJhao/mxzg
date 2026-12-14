@@ -5,6 +5,7 @@
 package com.funsgamex.mxzg.dreamland;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.funsgamex.mxzg.hero.HeroOccupancy;
 import com.funsgamex.mxzg.auth.SessionService;
 import com.funsgamex.mxzg.hero.HeroBattleChapterScenario.DreamlandResult;
 import com.funsgamex.mxzg.hero.HeroBattleChapterScenario.Unit;
@@ -176,6 +177,7 @@ public class DreamlandService {
 
     /** 对外命令只信任已鉴权的套接字会话。 */
     private final SessionService sessions;
+    private final HeroOccupancy occupancy;
     /** 所有进度和奖励写入复用角色行锁及资产版本。 */
     private final RoleRepository roles;
     /** 梦境持久进度、活跃战报和命令幂等回执。 */
@@ -207,6 +209,16 @@ public class DreamlandService {
     /** 仅实际交战时增加旧「永恒梦境战斗」任务进度。 */
     private final ApplicationEventPublisher events;
 
+    /** 自有阵位跨日保留，派给好友的冻结英雄只占用到本日重置秒。 */
+    public boolean usesHero(String roleId, String heroId, long nowSeconds) {
+        var stored = repository.find(roleId);
+        if (stored != null && stored.progress().slots().stream().anyMatch(slot -> heroId.equals(slot.heroId()))) {
+            return true;
+        }
+        var dispatch = assists.ownDispatch(roleId, nextReset(nowSeconds));
+        return dispatch != null && heroId.equals(dispatch.hero().id());
+    }
+
     /** 祭坛持有角色锁并将消费与预设清槽一起提交，保留挑战进度和战报。 */
     @Transactional(propagation = Propagation.MANDATORY)
     public void removeAltarHeroes(String roleId, Set<String> heroIds) {
@@ -224,8 +236,9 @@ public class DreamlandService {
                             HeroRepository heroes, HeroBattleInputService inputs, HeroMainPowerService formationPower,
                             HeroLineupBattleService battles,
                             RewardGrantService grants, AssetSyncService sync, GameClock clock,
-                            ApplicationEventPublisher events) {
+                            ApplicationEventPublisher events, HeroOccupancy occupancy) {
         this.sessions = sessions;
+        this.occupancy = occupancy;
         this.roles = roles;
         this.repository = repository;
         this.assists = assists;
@@ -448,6 +461,7 @@ public class DreamlandService {
         if (assists.ownDispatch(role, progress.resetAt()) != null) {
             throw rejected("DREAMLAND_ASSIST_ALREADY_DISPATCHED");
         }
+        occupancy.requireMutable(role, heroId);
         var hero = heroes.find(role, heroId).orElseThrow(() -> rejected("DREAMLAND_ASSIST_OWN_HERO"));
         assists.saveDispatch(role, progress.resetAt(), DreamlandAssistRepository.HeroSnapshot.capture(hero));
         return new Step(progress, stored.replay(), rules.config().assistDispatchRewards());
@@ -508,6 +522,7 @@ public class DreamlandService {
     private Step saveFormation(String role, Progress before, int formationId, List<Lineup.Slot> slots) {
         requireReady(before);
         var sorted = formationDraft(role, before, formationId, slots).slots();
+        occupancy.requireFormationAvailable(role, sorted);
         var updated = new Progress(before.version(), before.startFloor(), before.highestFloor(),
                 before.todayHighestFloor(), before.todayRewardFloor(), before.challengeCount(), before.resetAt(),
                 formationId, sorted, before.claimedMilestone(), null);

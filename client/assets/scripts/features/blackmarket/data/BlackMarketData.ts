@@ -3,6 +3,8 @@ import type { MarketOffer } from "../../market/data/MarketModelData";
 
 /** 主城入口和黑市日常任务进入的原摊位类型。 */
 export const BLACK_MARKET_STALL = 100800;
+/** 黑市第三签与树内弹窗共用的先知货架。 */
+export const BLACK_MARKET_PROPHET = 100300;
 
 /** blackshopconfig.xlsx 的货架类型与工作簿名称键；没有登记的货架显示服务端原名。 */
 export const BLACK_MARKET_NAME_KEYS: Partial<Record<number, string>> = {

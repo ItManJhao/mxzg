@@ -1,0 +1,14 @@
+{
+  "ver": "1.2.0",
+  "importer": "directory",
+  "imported": true,
+  "uuid": "f71cd426-f384-4d51-9ba2-f6b6b7463967",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "isBundle": true,
+    "bundleName": "prophet",
+    "priority": 2,
+    "bundleConfigID": "remote-assets"
+  }
+}

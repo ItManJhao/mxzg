@@ -232,7 +232,7 @@ public class AdventureDiaryService {
         var kind = switch (fact.kind()) {
             case ACCEPT_TAVERN_TASK -> AdventureDiaryRules.Kind.ACCEPT_TAVERN_TASK_STAR_HIGH;
             case CHALLENGE_CLAN_DUNGEON, CLAN_DONATE, COMBINE_EQUIP, DAILY_DUNGEON_CHALLENGE,
-                 FRIEND_GIFT, GET_HERO, GODDESS_LEVEL_UP, LOGIN, QUICK_BATTLE, SUMMON, TOWER_CHALLENGE, WISH ->
+                 FRIEND_GIFT, GET_HERO, GODDESS_LEVEL_UP, LOGIN, PROPHECY, QUICK_BATTLE, SUMMON, TOWER_CHALLENGE, WISH ->
                     AdventureDiaryRules.Kind.valueOf(fact.kind().name());
             default -> null;
         };
@@ -267,7 +267,7 @@ public class AdventureDiaryService {
         if (!round.calendar().active() || now >= round.calendar().dayEndsAtMs()) {
             return;
         }
-        var matches = rules.tasks(round.key().roundId(), round.calendar().dayIndex()).stream()
+        var matches = taskRules(round).stream()
                 .filter(task -> matches(task, kind, target)).toList();
         if (matches.isEmpty()) {
             return;
@@ -377,10 +377,19 @@ public class AdventureDiaryService {
         return view(actor, round, round.calendar().active() ? repository.state(round.key()) : State.EMPTY);
     }
 
+    /** 同一轮的事实、展示和手领共用原目标，后续轮次按新表匹配。 */
+    private List<AdventureDiaryRules.Task> taskRules(Round round) {
+        var tasks = rules.tasks(round.key().roundId(), round.calendar().dayIndex());
+        if (round.calendar().dayIndex() == 1 && repository.usesLegacySummon(round.key())) {
+            return tasks.stream().map(AdventureDiaryRules.Task::forLegacyRound).toList();
+        }
+        return tasks;
+    }
+
     private List<Task> tasks(Round round) {
         String period = round.calendar().periodKey();
         var progress = repository.progress(round.key(), period);
-        return rules.tasks(round.key().roundId(), round.calendar().dayIndex()).stream().map(task -> {
+        return taskRules(round).stream().map(task -> {
             var value = progress.getOrDefault(task.id(), Progress.EMPTY);
             return new Task(task.id(), period, task.kind().name(), task.target(), task.goal(), value.amount(),
                     task.xp(), value.claimed());

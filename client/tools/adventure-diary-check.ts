@@ -5,6 +5,7 @@ import { AdventureDiaryAction } from "../assets/scripts/features/commerce/ui/Adv
 import { AdventureDiaryController } from "../assets/scripts/features/commerce/AdventureDiaryController";
 import type { AdventureDiaryState, AdventureDiaryTaskData } from "../assets/scripts/features/commerce/data/AdventureDiaryData";
 import { AdventureDiaryDisplayUtils } from "../assets/scripts/features/commerce/utils/AdventureDiaryDisplayUtils";
+import { HeroPassDisplayUtils } from "../assets/scripts/features/commerce/utils/HeroPassDisplayUtils";
 import type { RewardNotice } from "../assets/scripts/features/reward/data/RewardNoticeData";
 import { Protocol, type AuthenticatedGameProtocol } from "../assets/scripts/game/protocol/Protocol";
 import { ProtocolRouter } from "../assets/scripts/game/protocol/ProtocolRouter";
@@ -118,6 +119,20 @@ async function run(): Promise<void> {
         assert.equal(GlobalI18n.instance.t(key, ...values), "获得 5★ 英雄 1 名");
         await installUiLocale("ja");
         assert.equal(GlobalI18n.instance.t(key, ...values), "★5の英雄を1体獲得する");
+        const prophecy = { ...task, kind: "PROPHECY", taskId: 7 } as const;
+        const diaryTitle = AdventureDiaryDisplayUtils.taskCopy(prophecy);
+        const oldDiary = AdventureDiaryDisplayUtils.taskCopy({ ...task, kind: "SUMMON", target: 3 });
+        for (const [locale, title, legacyDiary, legacyPass, achievement] of [
+            ["zh-Hans", "先知召唤 1 次", "高级召唤 1 次", "召唤英雄 1 次", "先知召唤5次"],
+            ["ja", "先知召喚を1回行う", "高級召喚を1回行う", "英雄を 1 回召喚する", "先知召喚5回"],
+        ]) {
+            await installUiLocale(locale);
+            assert.equal(GlobalI18n.instance.t(diaryTitle.key, ...diaryTitle.values), title);
+            assert.equal(HeroPassDisplayUtils.description({ ...prophecy, taskId: 32 }), title);
+            assert.equal(GlobalI18n.instance.t(oldDiary.key, ...oldDiary.values), legacyDiary);
+            assert.equal(HeroPassDisplayUtils.description({ ...task, kind: "SUMMON" }), legacyPass);
+            assert.equal(GlobalI18n.instance.t("quest.task.110400"), achievement);
+        }
         console.log("PASS adventure diary opening, day rollover, fixed claim replay, ownership reset and dual language");
     } finally {
         diary.dispose();

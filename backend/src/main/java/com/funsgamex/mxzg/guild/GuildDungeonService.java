@@ -5,6 +5,7 @@
 package com.funsgamex.mxzg.guild;
 
 import com.funsgamex.mxzg.commerce.heropass.HeroPassFact;
+import com.funsgamex.mxzg.hero.HeroOccupancy;
 import com.funsgamex.mxzg.commerce.heropass.HeroPassRules.Kind;
 import com.funsgamex.mxzg.guild.GuildDungeonRepository.Attempt;
 import com.funsgamex.mxzg.guild.GuildDungeonRepository.BoughtAttempt;
@@ -102,6 +103,7 @@ public class GuildDungeonService {
 
     /** 共用公会的世界等级与角色等级门槛。 */
     private final GuildService guildAccess;
+    private final HeroOccupancy occupancy;
     /** 真实当前成员、公会行锁和经验。 */
     private final GuildRepository guilds;
     /** 本玩法持久进度、阵容以及回执。 */
@@ -136,8 +138,9 @@ public class GuildDungeonService {
                         GuildDungeonRules rules, RoleRepository roles, MainFormationStateService formationUnlocks,
                         MainFormationRules formations, HeroRepository heroes, HeroBattleInputService inputs,
                         HeroLineupBattleService battles, RewardGrantService grants, MailService mail, GameClock clock,
-                        ApplicationEventPublisher events, GuildHistoryService history) {
+                        ApplicationEventPublisher events, GuildHistoryService history, HeroOccupancy occupancy) {
         this.guildAccess = guildAccess;
+        this.occupancy = occupancy;
         this.guilds = guilds;
         this.repository = repository;
         this.rules = rules;
@@ -251,6 +254,7 @@ public class GuildDungeonService {
         if (current.version() != expectedVersion) {
             throw conflict("GUILD_DUNGEON_FORMATION_CHANGED");
         }
+        occupancy.requireFormationAvailable(roleId, slots);
         var accepted = validatedSlots(roleId, formationId, slots);
         if (current.formationId() != formationId || !current.slots().equals(accepted)) {
             current = new Formation(Math.incrementExact(expectedVersion), formationId, accepted);

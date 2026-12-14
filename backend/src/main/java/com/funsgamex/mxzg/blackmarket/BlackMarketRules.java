@@ -16,11 +16,14 @@ final class BlackMarketRules {
     static final int STALL = 100800;
     /** 英雄货架仅在本服日礼包开放时兑换，商品永久有效。 */
     static final int HERO = 101000;
+    /** 黑市第三签和树内商店共用的永久货架。 */
+    static final int PROPHECY = 100300;
     /** 竞技场货架必须沿用竞技场的商店数据和限购记录。 */
     static final int ARENA = 100500;
     /** 道具摊位唯一用于真实扣费的钱包货币。 */
     private static final int DIAMONDS = 900002;
     private static final int HERO_PROOF = 901802;
+    private static final int PROPHECY_DUST = 900603;
 
     /** 原策划的页面准入等级和页签顺序。 */
     record Config(int minimumLevel, List<Catalog> tabs) {}
@@ -31,7 +34,8 @@ final class BlackMarketRules {
 
         /** 角色达到页签等级后，英雄货架还取决于本服 020 日礼包周期。 */
         boolean available(boolean dailyPacksOpen) {
-            return shopType == STALL || shopType == ARENA || (shopType == HERO && dailyPacksOpen);
+            return shopType == STALL || shopType == ARENA || shopType == PROPHECY
+                    || (shopType == HERO && dailyPacksOpen);
         }
     }
 
@@ -62,8 +66,13 @@ final class BlackMarketRules {
             }
             validateProducts(catalog);
         }
-        if (config.minimumLevel() <= 0 || !catalogIds.containsAll(List.of(STALL, HERO, ARENA))) {
+        if (config.minimumLevel() <= 0 || !catalogIds.containsAll(List.of(STALL, HERO, ARENA, PROPHECY))) {
             throw new IllegalStateException("黑市入口或基础摊位配置不合法");
+        }
+        var prophecy = catalog(PROPHECY);
+        if (prophecy.minimumLevel() != 1 || prophecy.refreshMode() != 0 || prophecy.showRefreshTime()
+                || prophecy.currencyItemId() != PROPHECY_DUST || prophecy.products().size() != 90) {
+            throw new IllegalStateException("先知货架等级、刷新、币种或商品数不合法");
         }
         if (catalog(STALL).refreshMode() != 1 || catalog(STALL).currencyItemId() != DIAMONDS
                 || catalog(HERO).refreshMode() != 0 || catalog(HERO).currencyItemId() != HERO_PROOF
@@ -73,7 +82,7 @@ final class BlackMarketRules {
         }
     }
 
-    /** 同一货架的商品 ID 唯一。道具摊位必须限购，英雄货架可不限购。 */
+    /** 商品 ID 只在各自货架内唯一。先知商品永久不限购，不能写入道具和英雄限购表。 */
     private void validateProducts(Catalog catalog) {
         var ids = new HashSet<Integer>();
         for (var product : catalog.products()) {
@@ -83,7 +92,9 @@ final class BlackMarketRules {
                     || product.requiredClergy() < 0 || product.purchaseLimit() < 0
                     || product.discount() <= 0 || product.discount() > 100
                     || (catalog.shopType() == STALL && (product.costItemId() != DIAMONDS || product.purchaseLimit() == 0))
-                    || (catalog.shopType() == HERO && product.costItemId() != HERO_PROOF)) {
+                    || (catalog.shopType() == HERO && product.costItemId() != HERO_PROOF)
+                    || (catalog.shopType() == PROPHECY && (product.costItemId() != PROPHECY_DUST
+                        || product.purchaseLimit() != 0 || product.minimumLevel() != 1 || product.requiredClergy() != 0))) {
                 throw new IllegalStateException("黑市货品配置不合法：" + catalog.shopType() + "/" + product.id());
             }
         }

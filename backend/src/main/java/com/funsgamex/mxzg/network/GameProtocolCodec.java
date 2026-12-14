@@ -52,6 +52,7 @@ public final class GameProtocolCodec {
         "smithSpiritCombineRequest", "smithSpiritCombineReceipt",
         "smithGodEquipmentUpgradeRequest", "smithGodEquipmentUpgradeReceipt",
         "dailyDungeonState", "dailyDungeonChallengeRequest", "dailyDungeonReceipt",
+        "prophetState", "prophetDrawRequest", "prophetSwapBeginRequest", "prophetSwapResolveRequest", "prophetReceipt",
         "towerState", "towerFormationSave", "towerRequest", "towerSettlement",
         "towerReportListRequest", "towerReportListState", "towerReportReplayRequest", "towerReportReplayState",
         "dreamlandState", "dreamlandCommand", "dreamlandSettlement", "dreamlandAssistance", "dreamlandRanking",
@@ -266,6 +267,10 @@ public final class GameProtocolCodec {
                 case "vip.claim" -> "vipClaimRequest";
                 case "tower.formation.save" -> "towerFormationSave";
                 case "tower.challenge", "tower.sweep", "tower.milestone.claim" -> "towerRequest";
+                case "prophet.state" -> "empty";
+                case "prophet.draw" -> "prophetDrawRequest";
+                case "prophet.swapBegin" -> "prophetSwapBeginRequest";
+                case "prophet.swapResolve" -> "prophetSwapResolveRequest";
                 case "tower.reports" -> "towerReportListRequest";
                 case "tower.report" -> "towerReportReplayRequest";
                 case "dreamland.act" -> "dreamlandCommand";
@@ -426,6 +431,8 @@ public final class GameProtocolCodec {
             case "guild.worldboss.history" -> "guildWorldBossHistory";
             case "guild.worldboss.replay" -> "arenaReplay";
             case "vip.claim" -> "vipClaimReceipt";
+            case "prophet.state" -> "prophetState";
+            case "prophet.draw", "prophet.swapBegin", "prophet.swapResolve" -> "prophetReceipt";
             case "tower.state", "tower.formation.save" -> "towerState";
             case "tower.challenge", "tower.sweep", "tower.milestone.claim" -> "towerSettlement";
             case "tower.reports" -> "towerReportListState";
@@ -494,6 +501,9 @@ public final class GameProtocolCodec {
 
     /** 将嵌套消息递归投影，标量保留原类型，不进行字符串到数值的强转。 */
     private static JsonNode node(Object value) {
+        if (value instanceof Descriptors.EnumValueDescriptor option) {
+            return MAPPER.valueToTree(option.getNumber());
+        }
         return value instanceof Message message ? tree(message) : MAPPER.valueToTree(value);
     }
 
@@ -517,6 +527,16 @@ public final class GameProtocolCodec {
         return switch (field.getJavaType()) {
             case MESSAGE -> {
                 var nested = parent.newBuilderForField(field); populate(nested, value); yield nested.build();
+            }
+            case ENUM -> {
+                if (!value.isIntegralNumber() || !value.canConvertToInt()) {
+                    throw new IllegalArgumentException("Expected enum number");
+                }
+                var option = field.getEnumType().findValueByNumber(value.asInt());
+                if (option == null) {
+                    throw new IllegalArgumentException("Unknown enum number");
+                }
+                yield option;
             }
             case STRING -> { if (!value.isString()) throw new IllegalArgumentException("Expected string"); yield value.asString(); }
             case BOOLEAN -> { if (!value.isBoolean()) throw new IllegalArgumentException("Expected boolean"); yield value.asBoolean(); }

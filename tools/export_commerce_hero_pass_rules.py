@@ -32,7 +32,6 @@ TASK_SUBSTITUTIONS = {
     # 4A 每日任务，第 1 组已有装备合成，改用快速作战；SUMMON 只计高级召唤。
     4: (1, 1, 4, 200, ("COMBINE_RUNE", 0, 1), ("QUICK_BATTLE", 0, 1)),
     22: (1, 5, 2, 100, ("WASH_RUNE", 0, 1), ("QUICK_BATTLE", 0, 1)),
-    32: (1, 7, 2, 100, ("PROPHECY", 0, 1), ("SUMMON", 0, 1)),
     44: (1, 9, 4, 200, ("COMBINE_RUNE", 0, 1), ("COMBINE_EQUIP", 0, 1)),
     # 2A 周常与赛季任务。第 1 周组也用于最后两天，塔的初始 20 点精力足够完成 15 次。
     # 副本条件 2 为经验、1 为金币；试炼按实际到达的战斗关数计进度。
@@ -44,7 +43,7 @@ TASK_SUBSTITUTIONS = {
     73: (2, 4, 5, 700, ("SHELTER_KILL", 0, 15), ("TOWER_CHALLENGE", 0, 15)),
     78: (3, 1, 4, 2000, ("SHELTER_KILL", 0, 200), ("TOWER_CHALLENGE", 0, 200)),
 }
-UNSUPPORTED_TASK_KINDS = {"COMBINE_RUNE", "WASH_RUNE", "PROPHECY", "SHELTER_KILL", "SHELTER_MEDICINE"}
+UNSUPPORTED_TASK_KINDS = {"COMBINE_RUNE", "WASH_RUNE", "SHELTER_KILL", "SHELTER_MEDICINE"}
 
 
 def require(valid: bool, description: str) -> None:
@@ -93,6 +92,9 @@ def task_groups(rows: list[dict], turn: int, cycle: int, count: int, size: int) 
         require(xp["item_type"] == XP_ITEM and type(xp["item_num"]) is int and xp["item_num"] > 0,
                 f"任务经验无效：{task_id}")
         kind, condition, goal = rule["type"], rule.get("condition", 0), rule["target"]
+        if task_id in (32, 116) or kind == "PROPHECY":
+            require((task_id, cycle, group, len(groups[group - 1]) + 1, kind, condition, goal, xp["item_num"])
+                    == (32 + (turn - 1) * 84, 1, 7, 2, "PROPHECY", 0, 1, 100), f"先知召唤任务变化：{task_id}")
         if task_id in substitutions:
             expected_cycle, expected_group, slot, amount, original, replacement = substitutions.pop(task_id)
             require((cycle, group, len(groups[group - 1]) + 1, xp["item_num"], (kind, condition, goal))
@@ -264,7 +266,7 @@ def main() -> None:
         OUTPUT.write_text(expected, encoding="utf-8", newline="\n")
     elif not OUTPUT.is_file() or OUTPUT.read_text(encoding="utf-8") != expected:
         raise SystemExit("战令规则产物已过期，请运行 tools/export_commerce_hero_pass_rules.py --write")
-    print(f"已核对 {config['version']}：2 轮、160 条奖轨（10 条空轨）、168 条任务、8 条 4A 和 14 条 2A 替换")
+    print(f"已核对 {config['version']}：2 轮、160 条奖轨（10 条空轨）、168 条任务、6 条 4A 和 14 条 2A 替换")
 
 
 if __name__ == "__main__":

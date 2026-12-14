@@ -36,6 +36,7 @@ const destinations: Readonly<Record<string, string>> = {
     main_fantasy_tower: "tower",
     main_pub_task: "main_pub_task",
     main_altar: "main_altar",
+    main_prophet_tree: "main_prophet_tree",
     main_blessingpool: "main_blessingpool",
 };
 

@@ -62,6 +62,7 @@ public class HeroStarService {
 
     /** 从长连接凭证取得本次操作的唯一角色。 */
     private final SessionService sessions;
+    private final HeroOccupancy occupancy;
     /** 控制角色串行化及金币入账、读取角色等级和区服。 */
     private final RoleRepository roles;
     /** 当前角色唯一英雄名册以及图鉴进度。 */
@@ -94,8 +95,9 @@ public class HeroStarService {
             HeroGrowthRules growth, WorldLevelService worldLevels, InventoryService inventory,
             HeroMaterialService heroMaterials,
             MainFormationStateService formations, HeroMainPowerService powers, JdbcTemplate jdbc,
-            ObjectMapper mapper, AssetSyncService sync, ApplicationEventPublisher events) {
+            ObjectMapper mapper, AssetSyncService sync, ApplicationEventPublisher events, HeroOccupancy occupancy) {
         this.sessions = sessions;
+        this.occupancy = occupancy;
         this.roles = roles;
         this.heroes = heroes;
         this.rules = rules;
@@ -130,6 +132,10 @@ public class HeroStarService {
             }
             return receipt;
         }
+        var participants = new ArrayList<String>();
+        participants.add(request.heroId());
+        selections.values().forEach(row -> participants.addAll(row.heroIds()));
+        occupancy.requireMutable(roleId, participants);
         var owned = heroes.list(roleId).stream().collect(Collectors.toMap(HeroProfile::id, Function.identity()));
         var target = owned.get(request.heroId());
         if (target == null) {
@@ -156,7 +162,10 @@ public class HeroStarService {
         }
         Map<Integer, Long> refunds = new TreeMap<>();
         for (var material : materials) {
-            releaseMaterial(roleId, material, refunds);
+            collectRefund(material, refunds);
+        }
+        if (!heroMaterials.remove(roleId, materials)) {
+            throw error(HttpStatus.CONFLICT, "HERO_STAR_MATERIAL_UNAVAILABLE");
         }
         if (jdbc.update("UPDATE game_hero SET star=? WHERE role_id=? AND id=? AND star=?",
                 recipe.toStar(), roleId, target.id(), target.star()) != 1) {
@@ -263,8 +272,8 @@ public class HeroStarService {
         }
     }
 
-    /** 素材完整卸装后删除，从实际等级和强化进度取完整旧消耗返还。 */
-    private void releaseMaterial(String roleId, HeroProfile material, Map<Integer, Long> refunds) {
+    /** 从素材实际等级和进阶进度汇总成长返还，卸装与删除统一按批执行。 */
+    private void collectRefund(HeroProfile material, Map<Integer, Long> refunds) {
         var levels = growth.costBetween(1, material.level());
         addRefund(refunds, GOLD_ITEM_ID, levels.gold());
         addRefund(refunds, EXPERIENCE_ITEM_ID, levels.experience());
@@ -272,9 +281,6 @@ public class HeroStarService {
             var cost = growth.stageRequirement(stage);
             addRefund(refunds, GOLD_ITEM_ID, cost.gold());
             addRefund(refunds, STONE_ITEM_ID, cost.stone());
-        }
-        if (!heroMaterials.remove(roleId, material)) {
-            throw error(HttpStatus.CONFLICT, "HERO_STAR_MATERIAL_UNAVAILABLE");
         }
     }
 

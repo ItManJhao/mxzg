@@ -154,7 +154,7 @@ public class HeroPassService {
         var season = requireSeason(actor, role, seasonId, clock.millis());
         var state = applyDaily(season, repository.state(season.key()), rules.dailyBonusXp());
         var progress = repository.progress(season.key(), season.calendar());
-        var task = periods(season.calendar()).stream().filter(period -> period.key().equals(periodKey))
+        var task = periods(season).stream().filter(period -> period.key().equals(periodKey))
                 .flatMap(period -> tasks(period, progress).stream())
                 .filter(row -> row.taskId() == taskId && row.claimable()).findFirst()
                 .orElseThrow(() -> rejected("HERO_PASS_TASK_UNAVAILABLE"));
@@ -251,7 +251,7 @@ public class HeroPassService {
         }
         var state = repository.state(season.key());
         var updated = fact.kind() == HeroPassRules.Kind.LOGIN ? applyDaily(season, state, rules.dailyBonusXp()) : state;
-        var periods = periods(season.calendar());
+        var periods = periods(season);
         boolean matches = periods.stream().flatMap(period -> period.tasks().stream()).anyMatch(task -> matches(task, fact));
         if (!matches) {
             if (updated != state) {
@@ -319,7 +319,7 @@ public class HeroPassService {
         List<Task> full = List.of();
         if (available) {
             var progress = repository.progress(season.key(), calendar);
-            var periods = periods(calendar);
+            var periods = periods(season);
             daily = tasks(periods.get(0), progress);
             weekly = tasks(periods.get(1), progress);
             full = tasks(periods.get(2), progress);
@@ -334,10 +334,17 @@ public class HeroPassService {
                 tiers, daily, weekly, full, calendar.dailyEndsAtMs(), calendar.weeklyEndsAtMs());
     }
 
-    private List<Period> periods(HeroPassCalendar calendar) {
+    /** 展示、事实匹配和领奖使用同一份赛季任务，只有含先知任务的日组需要读取历史标记。 */
+    private List<Period> periods(Season season) {
+        var calendar = season.calendar();
         int turn = calendar.turnIndex();
+        var daily = rules.dailyTasks(turn, calendar.dailyGroup());
+        if (daily.stream().anyMatch(task -> task.kind() == HeroPassRules.Kind.PROPHECY)
+                && repository.usesLegacySummon(season.key())) {
+            daily = daily.stream().map(HeroPassRules.Task::forLegacySeason).toList();
+        }
         return List.of(
-                new Period(calendar.dailyKey(), rules.dailyTasks(turn, calendar.dailyGroup())),
+                new Period(calendar.dailyKey(), daily),
                 new Period(calendar.weeklyKey(), rules.weeklyTasks(turn, calendar.weeklyGroup())),
                 new Period(calendar.seasonKey(), rules.seasonTasks(turn)));
     }

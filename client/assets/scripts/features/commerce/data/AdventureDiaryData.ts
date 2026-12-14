@@ -5,7 +5,7 @@ import type { HeroPassRewardData } from "./HeroPassData";
 
 export type AdventureDiaryTaskKind = "ACCEPT_TAVERN_TASK_STAR_HIGH" | "ARENA_CHALLENGE"
     | "CHALLENGE_CLAN_DUNGEON" | "CLAN_DONATE" | "COMBINE_EQUIP" | "DAILY_DUNGEON_CHALLENGE"
-    | "FRIEND_GIFT" | "GET_HERO" | "GODDESS_LEVEL_UP" | "LOGIN" | "PASS_ADVEN" | "QUICK_BATTLE"
+    | "FRIEND_GIFT" | "GET_HERO" | "GODDESS_LEVEL_UP" | "LOGIN" | "PASS_ADVEN" | "PROPHECY" | "QUICK_BATTLE"
     | "SUMMON" | "TOWER_CHALLENGE" | "WISH";
 
 export interface AdventureDiaryTaskData {

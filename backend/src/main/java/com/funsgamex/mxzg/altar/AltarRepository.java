@@ -1,5 +1,5 @@
 /**
- * 祭坛持久货架、原回执及英雄占用查询。写入由调用方持有角色行锁。
+ * 祭坛持久货架、原回执及独立阵位清理。写入由调用方持有角色行锁。
  */
 package com.funsgamex.mxzg.altar;
 
@@ -7,18 +7,14 @@ import com.funsgamex.mxzg.reward.RewardReceiptPayloads;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.TreeSet;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import org.springframework.web.server.ResponseStatusException;
-import tools.jackson.core.type.TypeReference;
-import tools.jackson.databind.ObjectMapper;
 
 @Repository
 class AltarRepository {
     static final long INITIAL_SHELF_VERSION = 1L;
-    private static final TypeReference<List<String>> HERO_IDS = new TypeReference<>() {};
     private static final List<Formation> INDEPENDENT_FORMATIONS = List.of(
             new Formation("game_tower", "formation_version", "game_tower_formation_slot"),
             new Formation("game_rainbow_formation", "version", "game_rainbow_formation_slot"),
@@ -30,13 +26,11 @@ class AltarRepository {
     private record Formation(String table, String version, String slots) {}
 
     private final JdbcTemplate jdbc;
-    private final ObjectMapper mapper;
     private final RewardReceiptPayloads payloads;
 
     /** 共用库连接及原成功回执的完整性检查。 */
-    AltarRepository(JdbcTemplate jdbc, ObjectMapper mapper, RewardReceiptPayloads payloads) {
+    AltarRepository(JdbcTemplate jdbc, RewardReceiptPayloads payloads) {
         this.jdbc = jdbc;
-        this.mapper = mapper;
         this.payloads = payloads;
     }
 
@@ -52,21 +46,6 @@ class AltarRepository {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "ALTAR_LOCKED");
         }
         return actor;
-    }
-
-    /** 主线、防守和仍在途的派遣参与者均不能被删除。手锁随名册单独交付。 */
-    List<String> blockedHeroes(String roleId, long now) {
-        var ids = new TreeSet<>(jdbc.queryForList("""
-                SELECT hero_id FROM game_lineup_slot WHERE role_id=?
-                UNION
-                SELECT hero_id FROM game_arena_defense_slot WHERE role_id=?
-                """, String.class, roleId, roleId));
-        for (String heroes : jdbc.queryForList("""
-                SELECT hero_ids FROM game_tavern_dispatch WHERE role_id=? AND ends_at>?
-                """, String.class, roleId, now)) {
-            ids.addAll(mapper.readValue(heroes, HERO_IDS));
-        }
-        return List.copyOf(ids);
     }
 
     /**

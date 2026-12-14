@@ -67,6 +67,10 @@ class VipRules {
                 throw new IllegalStateException("VIP 契约任务配置不完整：" + level);
             }
         }
+        var prophecy = new Entry(103600, "PROPHECY", 2, 0, List.of(new Reward(900002, 50)));
+        if (!grouped.get(8).contains(prophecy)) {
+            throw new IllegalStateException("VIP8 先知契约目标或奖励无效");
+        }
         grouped.replaceAll((level, entries) -> List.copyOf(entries));
         byLevel = Map.copyOf(grouped);
     }

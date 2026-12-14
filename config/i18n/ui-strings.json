@@ -14294,5 +14294,185 @@
   "guild.historyUnavailable": {
     "zh-Hans": "暂时无法读取公会历史",
     "ja": "ギルド履歴を取得できませんでした"
+  },
+  "prophet.tab.summon": {
+    "zh-Hans": "先知召唤",
+    "ja": "先知召喚"
+  },
+  "prophet.tab.swap": {
+    "zh-Hans": "英雄置换",
+    "ja": "ヒーロー置換"
+  },
+  "prophet.back": {
+    "zh-Hans": "返回",
+    "ja": "戻る"
+  },
+  "prophet.shop": {
+    "zh-Hans": "商店",
+    "ja": "ショップ"
+  },
+  "prophet.check": {
+    "zh-Hans": "查看",
+    "ja": "確認"
+  },
+  "prophet.luck": {
+    "zh-Hans": "幸运值",
+    "ja": "ラッキー値"
+  },
+  "prophet.headline": {
+    "zh-Hans": "同系累计 31 次内",
+    "ja": "同じ属性で31回以内に"
+  },
+  "prophet.headlineReward": {
+    "zh-Hans": "必得稀有 5★ 英雄碎片",
+    "ja": "レア星5ヒーローの欠片確定"
+  },
+  "prophet.draw": {
+    "zh-Hans": "[1] 召唤",
+    "ja": "[1] 召喚"
+  },
+  "prophet.swap": {
+    "zh-Hans": "[1] 置换",
+    "ja": "[1] 置換"
+  },
+  "prophet.choose": {
+    "zh-Hans": "请选择英雄",
+    "ja": "ヒーローを選択"
+  },
+  "prophet.save": {
+    "zh-Hans": "保存",
+    "ja": "保存"
+  },
+  "prophet.discard": {
+    "zh-Hans": "放弃",
+    "ja": "キャンセル"
+  },
+  "prophet.discardTitle": {
+    "zh-Hans": "放弃置换？",
+    "ja": "置換をキャンセルしますか？"
+  },
+  "prophet.discardBody": {
+    "zh-Hans": "放弃将保留原英雄，已消耗的先知精华不退还。",
+    "ja": "元のヒーローを残します。消費した先知の欠片は戻りません。"
+  },
+  "prophet.abandon": {
+    "zh-Hans": "确认放弃",
+    "ja": "放棄する"
+  },
+  "prophet.keep": {
+    "zh-Hans": "继续考虑",
+    "ja": "戻る"
+  },
+  "prophet.rulesTitle": {
+    "zh-Hans": "先知之树规则",
+    "ja": "先知大樹のルール"
+  },
+  "prophet.summonRules": {
+    "zh-Hans": "选择火、水、木或光暗，每次消耗 1 个先知球。\n首次召唤必得指定 5★ 英雄碎片 ×50。\n每次额外获得先知精华 ×30、先知晶石 ×1。\n各系幸运值独立累计，获得稀有 5★ 碎片时重置，连续 30 次未重置后下一抽必得。",
+    "ja": "火・水・木・光闇から属性を選び、先知の玉を1個使って召喚します。\n初回は星5ヒーローの欠片50個が確定します。\n毎回、先知の欠片30個と先知のダスト1個も獲得できます。\nラッキー値は属性ごとに増加し、レア星5の欠片を得るとリセットされます。30回連続でリセットされなければ次回はレア星5の欠片が確定します。"
+  },
+  "prophet.swapRules": {
+    "zh-Hans": "仅可置换火、水、木系的 4★ 或 5★ 英雄。锁定、上阵或派遣中的英雄不可置换。\n4★ 消耗 20 个先知精华，5★ 消耗 100 个。目标与原英雄阵营及初始星级相同。\n保存后保留养成与穿戴。放弃将保留原英雄，不返还精华。关闭页面不会放弃置换。",
+    "ja": "火・水・木属性の星4か星5のヒーローを置換できます。ロック中、編成中、派遣中のヒーローは対象外です。\n先知の欠片を星4で20個、星5で100個消費し、同じ属性・初期星ランクの別のヒーローに置換します。\n保存すると育成状況と装備を引き継ぎます。キャンセルすると元のヒーローを残し、欠片は戻りません。画面を閉じても結果は保留されます。"
+  },
+  "prophet.luckRules": {
+    "zh-Hans": "幸运值按阵营分别累计，每次召唤增加 1 点，抽到稀有 5★ 英雄碎片时清零。\n同系连续 30 次未重置，下一抽必得稀有 5★ 英雄碎片。幸运值不会随跨日重置。",
+    "ja": "ラッキー値は属性ごとに召喚1回につき1増え、レア星5ヒーローの欠片を獲得すると0に戻ります。\n同じ属性で30回連続でリセットされなければ、次回はレア星5ヒーローの欠片が確定します。日付が変わっても値は維持されます。"
+  },
+  "socket.failure.PROPHET_LEVEL": {
+    "zh-Hans": "角色达到20级后开放先知之树",
+    "ja": "プレイヤーLv.20で先知大樹が開放されます"
+  },
+  "socket.failure.PROPHET_INVALID_POOL": {
+    "zh-Hans": "请选择召唤阵营",
+    "ja": "召喚する陣営を選んでください"
+  },
+  "socket.failure.PROPHET_INSUFFICIENT_ORBS": {
+    "zh-Hans": "先知球不足",
+    "ja": "先知の玉が足りません"
+  },
+  "socket.failure.PROPHET_INSUFFICIENT_ESSENCE": {
+    "zh-Hans": "先知精华不足",
+    "ja": "先知の欠片が足りません"
+  },
+  "socket.failure.PROPHET_HERO_CHANGED": {
+    "zh-Hans": "英雄状态已变化，请重新选择",
+    "ja": "ヒーローの状態が変わりました。選び直してください"
+  },
+  "socket.failure.PROPHET_HERO_LOCKED": {
+    "zh-Hans": "请先解锁该英雄",
+    "ja": "先にヒーローのロックを解除してください"
+  },
+  "socket.failure.PROPHET_HERO_OCCUPIED": {
+    "zh-Hans": "该英雄已上阵或正在派遣，暂时无法置换",
+    "ja": "編成中または派遣中のヒーローは置換できません"
+  },
+  "socket.failure.PROPHET_HERO_UNSUPPORTED": {
+    "zh-Hans": "仅能置换火、水、木系的4★或5★英雄",
+    "ja": "置換できるのは火・水・木属性の星4・星5ヒーローのみです"
+  },
+  "socket.failure.PROPHET_SWAP_PENDING": {
+    "zh-Hans": "请先保存或放弃上次置换结果",
+    "ja": "先に前回の置換結果を保存またはキャンセルしてください"
+  },
+  "socket.failure.PROPHET_SWAP_MISMATCH": {
+    "zh-Hans": "置换结果已变化，请重新确认",
+    "ja": "置換結果が変わりました。もう一度ご確認ください"
+  },
+  "socket.failure.PROPHET_SWAP_NOT_FOUND": {
+    "zh-Hans": "没有待确认的置换",
+    "ja": "未確定の置換はありません"
+  },
+  "socket.failure.PROPHET_INVALID_DECISION": {
+    "zh-Hans": "请选择保存或放弃",
+    "ja": "保存またはキャンセルを選んでください"
+  },
+  "socket.failure.HERO_PROPHET_SWAP_PENDING": {
+    "zh-Hans": "该英雄正在置换，请先在先知之树确认结果",
+    "ja": "このヒーローは置換中です。先知大樹で結果を確定してください"
+  },
+  "prophet.requestFailed": {
+    "zh-Hans": "先知之树请求失败，请稍后重试",
+    "ja": "先知大樹の通信に失敗しました。しばらくしてからお試しください"
+  },
+  "prophet.invalidReceipt": {
+    "zh-Hans": "先知之树回执与当前操作不符",
+    "ja": "先知大樹の結果が今回の操作と一致しません"
+  },
+  "commerce.adventureDiary.task.PROPHECY": {
+    "zh-Hans": "先知召唤 [1] 次",
+    "ja": "先知召喚を[1]回行う"
+  },
+  "commerce.heroPass.task.PROPHECY": {
+    "zh-Hans": "先知召唤 [1] 次",
+    "ja": "先知召喚を[1]回行う"
+  },
+  "city.description.prophet": {
+    "zh-Hans": "先知召唤、英雄置换与先知商店",
+    "ja": "先知召喚・ヒーロー置換・先知ショップ"
+  },
+  "prophet.shop.title": {
+    "zh-Hans": "先知商店",
+    "ja": "ショップ"
+  },
+  "prophet.preview.first": {
+    "zh-Hans": "首抽必得 5★",
+    "ja": "初回星5確定"
+  },
+  "prophet.preview.ordinary": {
+    "zh-Hans": "常规召唤",
+    "ja": "通常召喚"
+  },
+  "prophet.preview.guaranteed": {
+    "zh-Hans": "保底召唤",
+    "ja": "天井召喚"
+  },
+  "prophet.preview.hint": {
+    "zh-Hans": "同系连续 [1] 次未重置，下次必得稀有 5★ 碎片",
+    "ja": "同じ属性で[1]回リセットなしなら次はレア星5の欠片確定"
+  },
+  "prophet.preview.title": {
+    "zh-Hans": "奖励一览",
+    "ja": "報酬一覧"
   }
 }

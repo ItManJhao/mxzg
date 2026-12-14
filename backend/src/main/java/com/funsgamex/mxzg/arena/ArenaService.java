@@ -5,6 +5,7 @@
 package com.funsgamex.mxzg.arena;
 
 import com.funsgamex.mxzg.commerce.heropass.HeroPassFact;
+import com.funsgamex.mxzg.hero.HeroOccupancy;
 import com.funsgamex.mxzg.commerce.heropass.HeroPassRules.Kind;
 import com.funsgamex.mxzg.arena.ArenaRepository.Progress;
 import com.funsgamex.mxzg.auth.SessionService;
@@ -50,6 +51,7 @@ import org.springframework.web.server.ResponseStatusException;
 public class ArenaService {
     /** 统一会话验证，等待数据库角色锁后仍须确认连接身份。 */
     private final SessionService sessions;
+    private final HeroOccupancy occupancy;
     /** 角色锁、当前积分、钻石和资产版本使用共用角色持久层。 */
     private final RoleRepository roles;
     /** 竞技场对手、进度和历史回执的唯一持久入口。 */
@@ -146,8 +148,10 @@ public class ArenaService {
                  HeroLineupBattleService battles, HeroPowerRules powers, InventoryService inventory,
                  RewardGrantService grants, AssetSyncService sync, GameClock clock, ApplicationEventPublisher events,
                  HeroBattleInputService battleInputs, MainFormationStateService formations,
-                 MainFormationRules formationRules, HeroRepository heroes, ArenaSeasonService season) {
+                 MainFormationRules formationRules, HeroRepository heroes, ArenaSeasonService season,
+                 HeroOccupancy occupancy) {
         this.sessions = sessions;
+        this.occupancy = occupancy;
         this.roles = roles;
         this.repository = repository;
         this.rules = rules;
@@ -355,6 +359,7 @@ public class ArenaService {
         if (version != expectedVersion) {
             throw rejected(HttpStatus.CONFLICT, "ARENA_FORMATION_CHANGED");
         }
+        occupancy.requireFormationAvailable(role.id(), slots);
         var accepted = defenseSlots(role.id(), formationId, slots);
         var current = stored;
         if (stored == null || stored.formationId() != formationId || !stored.slots().equals(accepted)) {

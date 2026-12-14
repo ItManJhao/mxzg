@@ -5,6 +5,7 @@
 package com.funsgamex.mxzg.trial;
 
 import com.funsgamex.mxzg.commerce.heropass.HeroPassFact;
+import com.funsgamex.mxzg.hero.HeroOccupancy;
 import com.funsgamex.mxzg.commerce.heropass.HeroPassRules.Kind;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.funsgamex.mxzg.auth.SessionService;
@@ -149,6 +150,7 @@ public class TrialService {
 
     /** 取得当前角色的真实会话身份并在锁内复查。 */
     private final SessionService sessions;
+    private final HeroOccupancy occupancy;
     /** 锁定试炼进度、查询角色等级和角色资产版本。 */
     private final RoleRepository roles;
     /** 读取、保存进度、回执和派遣身份。 */
@@ -180,8 +182,9 @@ public class TrialService {
     TrialService(SessionService sessions, RoleRepository roles, TrialRepository repository, TrialRules rules,
                  HeroRepository heroes, MainFormationStateService formations, HeroBattleInputService battleInputs,
                  HeroMainPowerService powers, TrialCombat combat, RewardGrantService grants, AssetSyncService sync,
-                 GameClock clock, ApplicationEventPublisher events, MailService mail) {
+                 GameClock clock, ApplicationEventPublisher events, MailService mail, HeroOccupancy occupancy) {
         this.sessions = sessions;
+        this.occupancy = occupancy;
         this.roles = roles;
         this.repository = repository;
         this.rules = rules;
@@ -198,6 +201,21 @@ public class TrialService {
         grants.requireSupported(rules.config().stages().stream().flatMap(stage -> stage.rewards().stream())
                 .map(Reward::itemId).distinct().toList());
         grants.requireSupported(rules.config().assistRewards().stream().map(Reward::itemId).toList());
+    }
+
+    /** 跨日保留的本人阵位、当天尚有血量记录的参战英雄和当天派遣分别保护。 */
+    public boolean usesHero(String roleId, String heroId, long nowSeconds) {
+        var stored = repository.find(roleId);
+        long reset = resetAt(nowSeconds);
+        if (stored != null) {
+            var progress = stored.progress();
+            if (progress.slots.stream().anyMatch(slot -> heroId.equals(slot.heroId()))
+                    || (progress.resetAt == reset && progress.heroHealth.containsKey(heroId))) {
+                return true;
+            }
+        }
+        return repository.ownDispatches(roleId, reset).stream()
+                .anyMatch(dispatch -> heroId.equals(dispatch.snapshot().id()));
     }
 
     /** 祭坛持有角色锁，清理已消费英雄的预设槽位和本人的出战血量。 */
@@ -386,6 +404,7 @@ public class TrialService {
 
     /** 验证编辑后的普通站位和最多一名助战；保存上阵即按旧规则计入派遣奖励。 */
     private void saveFormation(String role, Progress p, int formationId, List<Lineup.Slot> slots) {
+        occupancy.requireFormationAvailable(role, slots);
         var input = lineupInput(role, p, formationId, slots);
         p.formationId = formationId;
         p.slots = List.copyOf(slots);
@@ -460,6 +479,7 @@ public class TrialService {
 
     /** 据原派遣上限冻结已经达到参战等级的本人英雄，当日不能重复派出。 */
     private void dispatchAssist(RoleProfile role, Progress p, String heroId) {
+        occupancy.requireMutable(role.id(), heroId);
         var hero = heroes.find(role.id(), heroId).orElseThrow(() -> conflict("TRIAL_ASSIST_UNAVAILABLE"));
         var own = repository.ownDispatches(role.id(), p.resetAt);
         if (hero.level() < rules.config().heroMinimumLevel() || own.size() >= rules.config().assistDispatchLimit()

@@ -27,7 +27,7 @@ import static org.mockito.Mockito.verify;
 class AdventureDiaryRulesTest {
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
-    /** 每天仍为原表 75 XP，全部 24 条替换仍占用原 ID、槽位和经验。 */
+    /** 每日 75 XP，八轮首日先知目标和剩余 16 条替换均沿用原 ID、槽位和经验。 */
     @Test
     void keepsEveryRoundAndReplacementInItsOriginalSlot() {
         var validator = mock(RewardPlanValidator.class);
@@ -38,7 +38,8 @@ class AdventureDiaryRulesTest {
         var knownKinds = EnumSet.noneOf(Kind.class);
         for (int round = 1; round <= 8; round++) {
             int offset = (round - 1) * 49;
-            assertEquals(new Task(offset + 7, Kind.SUMMON, 3, 1, 15, 53206), rules.tasks(round, 1).get(6));
+            assertEquals(new Task(offset + 7, Kind.PROPHECY, 0, 1, 15, 53241), rules.tasks(round, 1).get(6));
+            assertEquals(new Task(offset + 14, Kind.SUMMON, 3, 3, 15, 53206), rules.tasks(round, 2).get(6));
             assertEquals(new Task(offset + 13, Kind.COMBINE_EQUIP, 0, 1, 10, 53227), rules.tasks(round, 2).get(5));
             assertEquals(new Task(offset + 34, Kind.COMBINE_EQUIP, 0, 1, 10, 53227), rules.tasks(round, 5).get(5));
             for (int day = 1; day <= 7; day++) {

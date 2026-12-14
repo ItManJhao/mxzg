@@ -7,10 +7,12 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.funsgamex.mxzg.auth.DevelopmentLoginService;
+import com.funsgamex.mxzg.blackmarket.BlackMarketService;
 import com.funsgamex.mxzg.goddess.GoddessService;
 import com.funsgamex.mxzg.hero.HeroSummonRules.Pool;
 import com.funsgamex.mxzg.hero.HeroSummonService;
 import com.funsgamex.mxzg.inventory.InventoryService;
+import com.funsgamex.mxzg.prophet.ProphetService;
 import com.funsgamex.mxzg.reward.RewardFeedbackService;
 import com.funsgamex.mxzg.role.RoleRepository;
 import com.funsgamex.mxzg.smith.SmithService;
@@ -40,6 +42,8 @@ class VipServiceTest {
     @Autowired private GoddessService goddesses;
     /** 实际高级召唤累计写入生产领域。 */
     @Autowired private HeroSummonService summons;
+    @Autowired private ProphetService prophet;
+    @Autowired private BlackMarketService market;
     /** 夹具写入隔离角色的通关、拥有英雄和角色等级前置条件。 */
     @Autowired private JdbcTemplate jdbc;
     /** 用生产入口核对最终钱包和同一持久版本。 */
@@ -152,6 +156,38 @@ class VipServiceTest {
         assertEquals(4, vip.current(role).level());
         jdbc.update("UPDATE game_role SET goddess_vip=13 WHERE id=?", role);
         assertEquals(new VipService.State(13, List.of()), vip.current(role));
+    }
+
+    /** VIP8 前跨池完成两次先知召唤，补齐同档任务后以先知契约升至 VIP9。 */
+    @Test
+    void prophecyCountsEarlierDrawsAndGrantsTheLastVipEightTaskOnce() {
+        var player = player();
+        String role = player.roleId();
+        jdbc.update("UPDATE game_role SET role_level=30,diamonds=3000,max_main_power=200000 WHERE id=?", role);
+        jdbc.update("INSERT INTO game_main_chapter(role_id,max_cleared) VALUES (?,130)", role);
+        new TransactionTemplate(transactions).executeWithoutResult(tx -> inventory.credit(role, 900601, 2));
+        String draw = id();
+        var first = prophet.draw(player.token(), draw, 1);
+        assertEquals(first, prophet.draw(player.token(), draw, 1));
+        prophet.draw(player.token(), id(), 4);
+        rejected("VIP_TASK_TIER", player, id(), 103600);
+
+        jdbc.update("UPDATE game_role SET goddess_vip=8 WHERE id=?", role);
+        assertEquals(new VipService.Task(103600, 2, 2, false), task(player, 103600));
+        var stall = market.list(player.token(), 100800);
+        market.buy(player.token(), id(), 100800, stall.shelfVersion(), 1, 5);
+        for (int task : List.of(103300, 103400, 103500)) {
+            vip.claim(player.token(), id(), task);
+        }
+        assertEquals(8, vip.current(role).level());
+        long before = balance(player);
+        String request = id();
+        var receipt = vip.claim(player.token(), request, 103600);
+        assertEquals(List.of(new RewardFeedbackService.Item(900002, 50)), receipt.notice().items());
+        assertEquals(9, vip.current(role).level());
+        assertEquals(receipt, vip.claim(player.token(), request, 103600));
+        rejected("VIP_TASK_CLAIMED", player, id(), 103600);
+        assertEquals(before + 50, balance(player));
     }
 
     /** 两档一键锻造产生的三件中间件与一件成品都计入原契约，重复请求保持计数。 */

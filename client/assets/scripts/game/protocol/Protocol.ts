@@ -269,6 +269,11 @@ export class Protocol {
     public static readonly SPIRIT_DUNGEON_LIST = "dungeon.spirit.list";
     /** 提交精灵副本的挑战或扫荡并取得权威结算。 */
     public static readonly SPIRIT_DUNGEON_CHALLENGE = "dungeon.spirit.challenge";
+    /** 先知之树共用角色状态与已冻结的结算结果。 */
+    public static readonly PROPHET_STATE = "prophet.state";
+    public static readonly PROPHET_DRAW = "prophet.draw";
+    public static readonly PROPHET_SWAP_BEGIN = "prophet.swapBegin";
+    public static readonly PROPHET_SWAP_RESOLVE = "prophet.swapResolve";
     /** 查询幻境之塔的布阵、已通关层数、体力和扫荡报价。 */
     public static readonly TOWER_STATE = "tower.state";
     public static readonly TOWER_REPORTS = "tower.reports";
@@ -482,6 +487,7 @@ export type ReadProtocol = typeof Protocol.SESSION_HEARTBEAT | typeof Protocol.G
     | typeof Protocol.TAVERN_DISPATCH_LIST
     | DailyDungeonRoutes["list"]
     | typeof Protocol.TOWER_STATE | typeof Protocol.DREAMLAND_STATE | typeof Protocol.ARENA_STATE | typeof Protocol.ARENA_REPLAY
+    | typeof Protocol.PROPHET_STATE
     | typeof Protocol.TOWER_REPORTS | typeof Protocol.TOWER_REPORT
     | typeof Protocol.DREAMLAND_ASSISTANCE | typeof Protocol.DREAMLAND_RANKING | typeof Protocol.DREAMLAND_FORMATION_POWER
     | typeof Protocol.TRIAL_STATE | typeof Protocol.TRIAL_ASSISTANCE | typeof Protocol.TRIAL_SHOP
@@ -519,6 +525,7 @@ export type RoleOperationProtocol = typeof Protocol.HERO_SUMMON | typeof Protoco
     | typeof Protocol.HERO_ARTIFACT_CHANGE
     | typeof Protocol.HERO_GOD_EQUIPMENT_SHOP_BUY
     | typeof Protocol.HERO_EQUIPMENT_CHANGE | typeof Protocol.MARKET_BUY | typeof Protocol.MARKET_REFRESH
+    | typeof Protocol.PROPHET_DRAW | typeof Protocol.PROPHET_SWAP_BEGIN | typeof Protocol.PROPHET_SWAP_RESOLVE
     | typeof Protocol.ALTAR_SACRIFICE | typeof Protocol.ALTAR_REBORN
     | typeof Protocol.ALTAR_SHOP_BUY | typeof Protocol.ALTAR_SHOP_REFRESH
     | typeof Protocol.BLESSING_REFRESH | typeof Protocol.BLESSING_DRAW | typeof Protocol.BLESSING_LUCKY_CLAIM
@@ -1735,6 +1742,10 @@ export const ProtocolDefinitions: readonly ProtocolDefinition[] = Object.freeze(
     { name: Protocol.SPIRIT_DUNGEON_LIST, module: "副本", description: "读取精灵副本关卡、产物及每日次数" },
     { name: Protocol.SPIRIT_DUNGEON_CHALLENGE, module: "副本", description: "精灵副本挑战或扫荡与结算回执" },
     { name: Protocol.TOWER_STATE, module: "幻境之塔", description: "读取专用阵容、通关、体力及扫荡状态" },
+    { name: Protocol.PROPHET_STATE, module: "先知之树", description: "查询四池幸运值与待确认置换" },
+    { name: Protocol.PROPHET_DRAW, module: "先知之树", description: "消耗先知球单抽" },
+    { name: Protocol.PROPHET_SWAP_BEGIN, module: "先知之树", description: "付费锁定置换结果" },
+    { name: Protocol.PROPHET_SWAP_RESOLVE, module: "先知之树", description: "确认或放弃指定置换" },
     { name: Protocol.TOWER_REPORTS, module: "幻境之塔", description: "查询指定层的最低战力和本人最近通关摘要" },
     { name: Protocol.TOWER_REPORT, module: "幻境之塔", description: "读取指定层和槽位的通关回放" },
     { name: Protocol.TOWER_FORMATION_SAVE, module: "幻境之塔", description: "保存专用阵容" },

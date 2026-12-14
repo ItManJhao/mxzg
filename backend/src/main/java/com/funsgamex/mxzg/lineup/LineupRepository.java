@@ -1,16 +1,25 @@
+/** 主线共用阵位持久化，调用方持有角色锁，保存前统一检查置换中的英雄。 */
 package com.funsgamex.mxzg.lineup;
 
+import com.funsgamex.mxzg.hero.HeroOccupancy;
 import java.util.ArrayList;
+import java.util.List;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 @Repository
 public class LineupRepository {
     private final JdbcTemplate jdbc;
-    public LineupRepository(JdbcTemplate jdbc) { this.jdbc = jdbc; }
+    private final HeroOccupancy occupancy;
 
+    /** 新旧主线布阵入口共用角色事务与占用规则。 */
+    public LineupRepository(JdbcTemplate jdbc, HeroOccupancy occupancy) {
+        this.jdbc = jdbc;
+        this.occupancy = occupancy;
+    }
+
+    /** 从同一次查询读取版本和全部站位，允许空阵容。 */
     public Lineup read(String roleId) {
-        // One query gives a consistent version and slot set, including an empty lineup.
         return jdbc.query("SELECT r.lineup_version, s.position, s.hero_id FROM game_role r " +
             "LEFT JOIN game_lineup_slot s ON s.role_id = r.id WHERE r.id = ? ORDER BY s.position",
             rows -> {
@@ -25,13 +34,19 @@ public class LineupRepository {
             }, roleId);
     }
 
+    /** 锁定角色并读取阵容版本。 */
     public long lockVersion(String roleId) {
         return jdbc.queryForObject("SELECT lineup_version FROM game_role WHERE id = ? FOR UPDATE", Long.class, roleId);
     }
-    public void replace(String roleId, java.util.List<Lineup.Slot> slots) {
+
+    /** 全部新阵位通过置换检查后才清空旧阵位并递增持久版本。 */
+    public void replace(String roleId, List<Lineup.Slot> slots) {
+        occupancy.requireFormationAvailable(roleId, slots);
         jdbc.update("DELETE FROM game_lineup_slot WHERE role_id = ?", roleId);
-        for (var slot : slots) jdbc.update("INSERT INTO game_lineup_slot(role_id, position, hero_id) VALUES (?, ?, ?)",
-            roleId, slot.position(), slot.heroId());
+        for (var slot : slots) {
+            jdbc.update("INSERT INTO game_lineup_slot(role_id, position, hero_id) VALUES (?, ?, ?)",
+                    roleId, slot.position(), slot.heroId());
+        }
         jdbc.update("UPDATE game_role SET lineup_version = lineup_version + 1 WHERE id = ?", roleId);
     }
 }

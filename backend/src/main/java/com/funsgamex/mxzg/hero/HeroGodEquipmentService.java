@@ -58,6 +58,7 @@ public class HeroGodEquipmentService {
     private static final Pattern UUID = Pattern.compile("[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}");
     /** 神装使用专属独立实例库存，附加属性不从普通堆叠推断。 */
     private final GodEquipmentRepository equipment;
+    private final HeroOccupancy occupancy;
     /** 神装和探宝的可信配置源。 */
     private final GodEquipmentRules rules;
     /** 持久会话身份，在等待角色锁后再次确认。 */
@@ -85,8 +86,10 @@ public class HeroGodEquipmentService {
     public HeroGodEquipmentService(GodEquipmentRepository equipment, GodEquipmentRules rules, SessionService sessions,
                                    RoleRepository roles, HeroRepository heroes, GodEquipmentAccess access,
                                    InventoryService inventory, AssetSyncService sync, HeroMainPowerService powers,
-                                   GameClock clock, JdbcTemplate jdbc, HeroGodEquipmentShopService shop) {
+                                   GameClock clock, JdbcTemplate jdbc, HeroGodEquipmentShopService shop,
+                                   HeroOccupancy occupancy) {
         this.equipment = equipment;
+        this.occupancy = occupancy;
         this.rules = rules;
         this.sessions = sessions;
         this.roles = roles;
@@ -199,6 +202,7 @@ public class HeroGodEquipmentService {
             }
             return previous;
         }
+        occupancy.requireMutable(role.id(), request.heroId());
         var hero = heroes.find(role.id(), request.heroId()).orElseThrow(() -> failure(HttpStatus.NOT_FOUND, "HERO_NOT_FOUND"));
         var list = equipment.list(role.id());
         var item = list.stream().filter(row -> row.instanceId().equals(request.instanceId()) && row.slot() == request.slot())

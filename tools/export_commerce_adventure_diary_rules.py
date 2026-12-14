@@ -27,9 +27,8 @@ JP_RECHARGE_POINTS = (2500, 4800, 12000, 25000, 52000, 82000, 130000)
 JP_MINOR_PER_POINT = 100
 LUA_ROW = re.compile(r"^\t\t\[(\d+)] = \{\n(.*?)^\t\t},", re.MULTILINE | re.DOTALL)
 
-# 每轮相同的三处替换。保留旧行的 ID、轮次、日、位置和 XP，任务类型、条件及文案使用可达目标。
+# 每轮相同的两处替换。保留旧行的 ID、轮次、日、位置和 XP，任务类型、条件及文案使用可达目标。
 TASK_SUBSTITUTIONS = {
-    (1, 7): ("PROPHECY", 15, 53241, "SUMMON", 3, 53206),
     (2, 6): ("COMBINE_RUNE", 10, 53238, "COMBINE_EQUIP", 0, 53227),
     (5, 6): ("COMBINE_RUNE", 10, 53238, "COMBINE_EQUIP", 0, 53227),
 }
@@ -46,6 +45,7 @@ TASK_CONDITIONS = {
     "GODDESS_LEVEL_UP": 0,
     "LOGIN": 0,
     "PASS_ADVEN": 0,
+    "PROPHECY": 0,
     "QUICK_BATTLE": 0,
     "SUMMON": 3,
     "TOWER_CHALLENGE": 0,
@@ -83,6 +83,9 @@ def daily_tasks(rows: list[dict], round_id: int) -> list[list[dict]]:
         mission = json.loads(row["mission"])
         kind, target, goal = mission["type"], mission.get("condition", 0), mission["target"]
         amount, title_key = row["exp"], row["lang"]
+        if (day, slot) == (0, 6) or kind == "PROPHECY":
+            require((day + 1, slot + 1, kind, target, goal, amount, title_key)
+                    == (1, 7, "PROPHECY", 0, 1, 15, 53241), f"先知召唤任务变化：{row_id}")
         replacement = TASK_SUBSTITUTIONS.get((day + 1, slot + 1))
         if replacement is not None:
             original_kind, original_xp, original_title, new_kind, new_target, new_title = replacement
@@ -224,7 +227,7 @@ def main() -> None:
         OUTPUT.write_text(expected, encoding="utf-8", newline="\n")
     elif not OUTPUT.is_file() or OUTPUT.read_text(encoding="utf-8") != expected:
         raise SystemExit("冒险日记规则产物已过期，请运行 tools/export_commerce_adventure_diary_rules.py --write")
-    print(f"已核对 {config['version']}：8 轮、392 条任务、64 条等级奖、56 条累充奖、24 条 4A 替换")
+    print(f"已核对 {config['version']}：8 轮、392 条任务、64 条等级奖、56 条累充奖、16 条 4A 替换")
 
 
 if __name__ == "__main__":

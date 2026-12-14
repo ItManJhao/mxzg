@@ -25,12 +25,17 @@ public final class AdventureDiaryRules {
     /** 配置任务类型，各自匹配同事务发布的可信玩法事实。 */
     public enum Kind {
         ACCEPT_TAVERN_TASK_STAR_HIGH, ARENA_CHALLENGE, CHALLENGE_CLAN_DUNGEON, CLAN_DONATE, COMBINE_EQUIP,
-        DAILY_DUNGEON_CHALLENGE, FRIEND_GIFT, GET_HERO, GODDESS_LEVEL_UP, LOGIN, PASS_ADVEN, QUICK_BATTLE,
+        DAILY_DUNGEON_CHALLENGE, FRIEND_GIFT, GET_HERO, GODDESS_LEVEL_UP, LOGIN, PASS_ADVEN, PROPHECY, QUICK_BATTLE,
         SUMMON, TOWER_CHALLENGE, WISH
     }
 
     /** target 为原表任务条件，零表示无条件限制，goal 为领取经验所需进度。 */
-    public record Task(int id, Kind kind, int target, long goal, int xp, int titleKey) {}
+    public record Task(int id, Kind kind, int target, long goal, int xp, int titleKey) {
+        /** 旧轮首日第七格仍为高级召唤，保留原任务编号、经验和标题。 */
+        Task forLegacyRound() {
+            return kind == Kind.PROPHECY ? new Task(id, Kind.SUMMON, 3, goal, xp, 53206) : this;
+        }
+    }
 
     /** id 为轮次内的档位，threshold 的单位为等级 XP 或 CNY 分。 */
     public record Tier(int id, long threshold, List<Reward> rewards) {
@@ -127,6 +132,7 @@ public final class AdventureDiaryRules {
 
     private static void validateTasks(Round round) {
         int nextId = (round.roundId() - 1) * round.days().size() * TASKS_PER_DAY + 1;
+        int prophecyId = nextId + TASKS_PER_DAY - 1;
         int availableXp = 0;
         for (List<Task> tasks : round.days()) {
             require(tasks.size() == TASKS_PER_DAY, "每日任务数 " + nextId);
@@ -135,6 +141,7 @@ public final class AdventureDiaryRules {
                 require(task.id() == nextId && task.kind() != null && kinds.add(task.kind())
                         && task.target() == expectedTarget(task.kind()) && task.goal() > 0
                         && (task.xp() == 10 || task.xp() == 15) && task.titleKey() > 0, "任务 " + nextId);
+                require((task.kind() == Kind.PROPHECY) == (task.id() == prophecyId), "先知召唤槽位 " + nextId);
                 availableXp += task.xp();
                 nextId++;
             }

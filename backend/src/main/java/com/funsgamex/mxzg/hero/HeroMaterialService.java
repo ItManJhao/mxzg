@@ -5,6 +5,7 @@
 package com.funsgamex.mxzg.hero;
 
 import com.funsgamex.mxzg.inventory.InventoryService;
+import java.util.List;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
@@ -12,6 +13,7 @@ import org.springframework.stereotype.Service;
 public class HeroMaterialService {
     /** 普通装备返还到原角色普通库存。 */
     private final InventoryService inventory;
+    private final HeroOccupancy occupancy;
     /** 读取素材英雄的独立穿戴关系。 */
     private final HeroEquipmentRepository equipment;
     /** 解销素材英雄的镶嵌宝石。 */
@@ -25,8 +27,10 @@ public class HeroMaterialService {
 
     /** 使用现有装备、背包及角色数据库，不管理外层事务。 */
     public HeroMaterialService(InventoryService inventory, HeroEquipmentRepository equipment, HeroJewelService jewels,
-                               GodEquipmentRepository godEquipment, HeroArtifactRepository artifacts, JdbcTemplate jdbc) {
+                               GodEquipmentRepository godEquipment, HeroArtifactRepository artifacts, JdbcTemplate jdbc,
+                               HeroOccupancy occupancy) {
         this.inventory = inventory;
+        this.occupancy = occupancy;
         this.equipment = equipment;
         this.jewels = jewels;
         this.godEquipment = godEquipment;
@@ -38,7 +42,18 @@ public class HeroMaterialService {
      * 先卸装并删除同角色未锁定素材，失败返回 false 时调用方回滚整个事务。
      * 英雄等级、强化费用如何返还由调用方的玩法规则处理。
      */
-    public boolean remove(String roleId, HeroProfile material) {
+    public boolean remove(String roleId, List<HeroProfile> materials) {
+        occupancy.requireMutable(roleId, materials.stream().map(HeroProfile::id).toList());
+        for (var material : materials) {
+            if (!removeOne(roleId, material)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** 仅整批通过占用检查后才卸装，保留所有能返包的真实物品。 */
+    private boolean removeOne(String roleId, HeroProfile material) {
         for (var slot : equipment.slots(roleId, material.id())) {
             if (slot.equipped()) {
                 inventory.credit(roleId, slot.templateId(), 1);

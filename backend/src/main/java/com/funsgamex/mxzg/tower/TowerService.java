@@ -5,6 +5,7 @@
 package com.funsgamex.mxzg.tower;
 
 import com.funsgamex.mxzg.commerce.heropass.HeroPassFact;
+import com.funsgamex.mxzg.hero.HeroOccupancy;
 import com.funsgamex.mxzg.commerce.heropass.HeroPassRules.Kind;
 import com.funsgamex.mxzg.auth.SessionService;
 import com.funsgamex.mxzg.chat.ChatService;
@@ -55,6 +56,7 @@ public class TowerService {
 
     /** 授权解析和角色切换检查。 */
     private final SessionService sessions;
+    private final HeroOccupancy occupancy;
     /** 同一角色行锁，读取等级、昵称和资产版本。 */
     private final RoleRepository roles;
     /** 角色幻境独立进度、阵容和原战报。 */
@@ -144,8 +146,9 @@ public class TowerService {
                         MainFormationStateService formations, MainFormationRules formationRules, HeroRepository heroes,
                         HeroBattleInputService battleInputs, HeroLineupBattleService battles,
                         RewardGrantService grants, AssetSyncService sync, GameClock clock,
-                        ApplicationEventPublisher events, ChatService chat) {
+                        ApplicationEventPublisher events, ChatService chat, HeroOccupancy occupancy) {
         this.sessions = sessions;
+        this.occupancy = occupancy;
         this.roles = roles;
         this.tower = tower;
         this.config = rules.config();
@@ -225,6 +228,7 @@ public class TowerService {
             throw rejected("TOWER_FORMATION_CHANGED");
         }
         var normalized = validateFormation(role, formationId, slots);
+        occupancy.requireFormationAvailable(role, normalized);
         if (before.formationVersion() > 0 && before.formationId() == formationId && tower.slots(role).equals(normalized)) {
             tower.saveProgress(role, stored, before);
             return state(role, before);

@@ -47,6 +47,7 @@ public class HeroJewelService {
 
     /** 认证入口，等角色锁后再次确认会话仍有效。 */
     private final SessionService sessions;
+    private final HeroOccupancy occupancy;
     /** 获取角色资产锁和版本。 */
     private final RoleRepository roles;
     /** 从角色名册验证英雄归属、星级和阵容状态。 */
@@ -69,8 +70,10 @@ public class HeroJewelService {
     /** 注入共用认证、角色锁、库存、槽位与规则。 */
     public HeroJewelService(SessionService sessions, RoleRepository roles, HeroRepository heroes,
                            InventoryService inventory, HeroJewelRepository equipped, HeroJewelRules rules,
-                           HeroMainPowerService powers, AssetSyncService sync, JdbcTemplate jdbc, ObjectMapper mapper) {
+                           HeroMainPowerService powers, AssetSyncService sync, JdbcTemplate jdbc, ObjectMapper mapper,
+                           HeroOccupancy occupancy) {
         this.sessions = sessions;
+        this.occupancy = occupancy;
         this.roles = roles;
         this.heroes = heroes;
         this.inventory = inventory;
@@ -111,6 +114,7 @@ public class HeroJewelService {
                 : combineAll(roleId, request.slot());
             changed = !rewards.isEmpty();
         } else {
+            occupancy.requireMutable(roleId, request.heroId());
             var hero = heroes.find(roleId, request.heroId())
                 .orElseThrow(() -> error(HttpStatus.NOT_FOUND, "HERO_NOT_FOUND"));
             changed = changeSlots(roleId, hero, request);

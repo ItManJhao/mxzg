@@ -168,6 +168,19 @@
       ]
     },
     {
+      "directory": "bundles/module/prophet/prefabs",
+      "phases": [
+        "当前已实现"
+      ],
+      "reason": "先知之树召唤、置换、真实概率预览和先知商店",
+      "names": [
+        "ProphetPreviewCell",
+        "ProphetPreviewView",
+        "ProphetShopView",
+        "ProphetTreeView"
+      ]
+    },
+    {
       "directory": "bundles/module/rainbow/prefabs",
       "phases": [
         "当前已实现"

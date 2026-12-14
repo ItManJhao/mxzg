@@ -130,6 +130,14 @@ public class HeroRepository {
                 panelRules, skillRules, evolutionRules, loadoutSkills);
     }
 
+    /** 角色锁内按原模板和星级比较更新，仅改模板，保留实例、培养、进化和全部穿戴关系。 */
+    boolean replaceTemplate(String roleId, HeroProfile source, int targetTemplateId) {
+        return jdbc.update("""
+                UPDATE game_hero SET template_id=?
+                WHERE role_id=? AND id=? AND template_id=? AND star=? AND is_locked=FALSE
+                """, targetTemplateId, roleId, source.id(), source.templateId(), source.star()) == 1;
+    }
+
     /** 读取本角色持久图鉴，供个人空间生成已解锁形象。 */
     public List<Illustration> illustrations(String roleId) {
         return jdbc.query("SELECT template_id,max_star FROM game_hero_illustration WHERE role_id=? ORDER BY template_id",

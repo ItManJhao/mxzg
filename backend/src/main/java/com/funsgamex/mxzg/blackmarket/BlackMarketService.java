@@ -1,5 +1,5 @@
 /**
- * 黑市入口及兑换。道具按区服自然日限购，英雄货架跟随日礼包开放，竞技货架共用竞技场业务。
+ * 黑市入口及兑换。道具按区服自然日限购，英雄货架跟随日礼包开放，先知常驻，竞技货架共用竞技场业务。
  * 角色锁保护扣款、发奖、任务计数与原回执，展示中的其他策划货架不能提交交易。
  */
 package com.funsgamex.mxzg.blackmarket;
@@ -71,7 +71,7 @@ public class BlackMarketService {
     private final ArenaSeasonService arena;
     /** 020 日礼包的区服周期由礼包服务统一判定。 */
     private final CommercePacksService packs;
-    /** 英雄货架从普通背包扣除英雄之证。 */
+    /** 英雄和先知货架分别从普通背包扣除英雄之证和先知之尘。 */
     private final InventoryService inventory;
     /** 固定货架使用的真实发奖和资产同步服务。 */
     private final RewardGrantService grants;
@@ -98,7 +98,7 @@ public class BlackMarketService {
         this.feedback = feedback;
         this.clock = clock;
         this.events = events;
-        for (int shopType : List.of(BlackMarketRules.STALL, BlackMarketRules.HERO)) {
+        for (int shopType : List.of(BlackMarketRules.STALL, BlackMarketRules.HERO, BlackMarketRules.PROPHECY)) {
             grants.requireSupported(rules.catalog(shopType).products().stream()
                     .map(BlackMarketRules.Product::itemId).distinct().toList());
         }
@@ -190,7 +190,7 @@ public class BlackMarketService {
         long cost = Math.multiplyExact(product.costQuantity(), command.count());
         boolean paid = switch (shopType) {
             case BlackMarketRules.STALL -> roles.debitDiamonds(roleId, cost);
-            case BlackMarketRules.HERO -> inventory.debit(roleId, product.costItemId(), cost);
+            case BlackMarketRules.HERO, BlackMarketRules.PROPHECY -> inventory.debit(roleId, product.costItemId(), cost);
             default -> throw new IllegalStateException("黑市货架未配置扣费方式：" + shopType);
         };
         if (!paid) {

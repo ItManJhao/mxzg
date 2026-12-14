@@ -270,6 +270,51 @@ class GameSocketTest {
         }
     }
 
+    /** 首次使用的枚举需在真实二进制链上区分零值、确认和放弃。 */
+    @Test
+    void prophetSocketRequiresAuthenticationAndRecoversPendingChoice() throws Exception {
+        try (Peer guest = new Peer()) {
+            assertEquals("UNAUTHENTICATED", guest.request("prophet.state", Map.of()).at("/error/code").asString());
+        }
+        var player = player();
+        String role = player.role().id();
+        String hero = UUID.randomUUID().toString();
+        var draw = Map.of("requestId", UUID.randomUUID().toString(), "pool", 1);
+        String begin = UUID.randomUUID().toString();
+        var swap = Map.of("requestId", begin, "heroId", hero, "expectedTemplateId", 10104004, "expectedStar", 4);
+        jdbc.update("INSERT INTO game_hero(id,role_id,template_id,hero_level,star) VALUES (?,?,10104004,1,4)", hero, role);
+        try (Peer peer = new Peer()) {
+            assertTrue(peer.authenticate(player.session().accessToken()).path("ok").asBoolean());
+            assertTrue(peer.request("prophet.state", Map.of()).at("/body/firstDrawAvailable").asBoolean());
+            assertEquals("PROPHET_LEVEL", peer.request("prophet.draw", draw).at("/error/code").asString());
+            jdbc.update("UPDATE game_role SET role_level=20 WHERE id=?", role);
+            new org.springframework.transaction.support.TransactionTemplate(transactions).executeWithoutResult(status ->
+                    inventory.credit(role, 900601, 1));
+            var result = peer.request("prophet.draw", draw);
+            assertTrue(result.path("ok").asBoolean(), result::toString);
+            assertEquals(role, result.at("/body/actual/roleId").asString());
+            assertEquals(3, result.at("/body/actual/items").size());
+            assertEquals(result.path("body"), peer.request("prophet.draw", draw).path("body"));
+            var started = peer.request("prophet.swapBegin", swap);
+            assertEquals(hero, started.at("/body/state/pending/sourceInstanceId").asString());
+            assertEquals("PROPHET_INVALID_DECISION", peer.request("prophet.swapResolve", Map.of(
+                    "requestId", UUID.randomUUID().toString(), "beginRequestId", begin, "decision", 0))
+                    .at("/error/code").asString());
+        }
+        try (Peer peer = new Peer()) {
+            assertTrue(peer.authenticate(player.session().accessToken()).path("ok").asBoolean());
+            var state = peer.request("prophet.state", Map.of()).path("body");
+            assertEquals(begin, state.at("/pending/beginRequestId").asString());
+            int target = state.at("/pending/targetTemplateId").asInt();
+            var accept = Map.of("requestId", UUID.randomUUID().toString(), "beginRequestId", begin, "decision", 1);
+            var done = peer.request("prophet.swapResolve", accept);
+            assertTrue(done.path("ok").asBoolean(), done::toString);
+            assertFalse(done.at("/body/state").has("pending"));
+            assertEquals(target, jdbc.queryForObject("SELECT template_id FROM game_hero WHERE id=?", Integer.class, hero));
+            assertEquals(done.path("body"), peer.request("prophet.swapResolve", accept).path("body"));
+        }
+    }
+
     /** 两个战报入口在真实连接上独立鉴权，空列表与回放不存在必须可区分。 */
     @Test
     void towerReportQueriesRequireAuthenticationAndAnUnlockedRole() throws Exception {

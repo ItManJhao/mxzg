@@ -35,6 +35,7 @@ public class HeroEquipmentService {
     private static final String UUID_PATTERN = "[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}";
     /** 认证决定角色归属，等待角色锁结束后重新校验。 */
     private final SessionService sessions;
+    private final HeroOccupancy occupancy;
     /** 角色行锁与版本入口。 */
     private final RoleRepository roles;
     /** 当前角色的真实英雄入口，不接纳其他角色可见实例。 */
@@ -53,8 +54,10 @@ public class HeroEquipmentService {
     /** 注入唯一资产入口，装备服务不持有资源副本。 */
     public HeroEquipmentService(SessionService sessions, RoleRepository roles, HeroRepository heroes,
                                 InventoryService inventory, HeroEquipmentRepository equipment,
-                                HeroEquipmentRules rules, JdbcTemplate jdbc, HeroMainPowerService powers) {
+                                HeroEquipmentRules rules, JdbcTemplate jdbc, HeroMainPowerService powers,
+                                HeroOccupancy occupancy) {
         this.sessions = sessions;
+        this.occupancy = occupancy;
         this.roles = roles;
         this.heroes = heroes;
         this.inventory = inventory;
@@ -83,6 +86,7 @@ public class HeroEquipmentService {
             return previous;
         }
         String heroId = request.heroId();
+        occupancy.requireMutable(roleId, heroId);
         var hero = heroes.find(roleId, heroId).orElseThrow(() -> error(HttpStatus.NOT_FOUND, "HERO_NOT_FOUND"));
         var slots = new TreeMap<Integer, HeroEquipmentRepository.Slot>();
         for (var slot : equipment.slots(roleId, heroId)) {
