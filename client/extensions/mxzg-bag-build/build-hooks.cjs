@@ -9,7 +9,7 @@ const { execFileSync } = require('node:child_process');
 /** 实际实现身份；与包版本共同打印，区分旧入口缓存和当前执行代码。 */
 const IMPLEMENTATION_ID = 'config-package-artifact-v1';
 /** 实际实现版本；升级时与package.json同步，禁止旧函数仅打印新包版本冒充更新。 */
-const IMPLEMENTATION_VERSION = '1.9.0';
+const IMPLEMENTATION_VERSION = '1.10.0';
 
 /** 隔离构建入口读取真实常量核对日志；只读身份不表示钩子已被Creator实际调用。 */
 exports.implementationIdentity = Object.freeze({ id: IMPLEMENTATION_ID, version: IMPLEMENTATION_VERSION });
@@ -51,10 +51,21 @@ exports.onBeforeBuild = async function onBeforeBuild() {
     return summary;
 };
 
-/** 写入settings前追加本地启动包；重复调用保持幂等，不覆盖已有包及版本。 */
+/** Creator 可能重新限幅插屏时长，压缩前和最终文件共用同一修正。 */
+function disableSplash(settings) {
+    if (settings.splashScreen?.totalTime === 0) {
+        return false;
+    }
+    settings.splashScreen ??= {};
+    settings.splashScreen.totalTime = 0;
+    return true;
+}
+
+/** 写入settings前追加本地启动包并关闭插屏，保留已有包及版本。 */
 exports.onBeforeCompressSettings = async function onBeforeCompressSettings(_options, result) {
     ensureBootstrapPreload(result?.settings?.assets);
-    logImplementation('onBeforeCompressSettings', '本地bootstrap预载已登记');
+    disableSplash(result.settings);
+    logImplementation('onBeforeCompressSettings', '本地bootstrap预载已登记，插屏时长为0');
 };
 
 /** 核验最终Web配置并补齐本地启动包；不依赖result.settings是否为共享对象，修复后复读校验。 */
@@ -71,6 +82,7 @@ exports.onAfterBuild = async function onAfterBuild(options, result) {
     const settings = JSON.parse(fs.readFileSync(settingsFile, 'utf8'));
     // 只更新内存中的待写对象；后续配置核验失败时仍不改落盘启动文件。
     const startupPreloadRepaired = ensureBootstrapPreload(settings.assets);
+    const splashRepaired = disableSplash(settings);
     // 先核验全部Bundle内的真实配置产物；失败不修写启动文件或进入原图删除阶段。
     const sourcePaths = require.resolve('../../../tools/bundle-paths.cjs');
     const packageGenerator = require.resolve('../../../tools/generate_config_package.cjs');
@@ -81,12 +93,13 @@ exports.onAfterBuild = async function onAfterBuild(options, result) {
     const { checkConfigPackageBuild } = require(verifier);
     const configPackage = checkConfigPackageBuild(result.dest);
     // 不依赖before钩子中的对象是否共享；最终落盘文件才是引擎启动读取的结果。
-    if (startupPreloadRepaired) {
+    if (startupPreloadRepaired || splashRepaired) {
         fs.writeFileSync(settingsFile, JSON.stringify(settings));
     }
     const written = JSON.parse(fs.readFileSync(settingsFile, 'utf8'));
     assert(written.assets.preloadBundles.some(entry => entry.bundle === 'bootstrap'),
         '最终启动配置缺少bootstrap预载');
+    assert.equal(written.splashScreen.totalTime, 0, '最终启动配置仍有插屏时长');
     // Creator构建工作进程可长期保留require缓存；每轮重读清理工具，避免迁移后沿用旧路径；实现身份由上方固定常量输出。
     const tool = require.resolve('../../tools/dedupe-bag-build.cjs');
     // 源目录分组可调整；与工具一起重读离线路径索引，避免Creator保留迁移前的绝对目录。
@@ -99,7 +112,7 @@ exports.onAfterBuild = async function onAfterBuild(options, result) {
     const skillAudit = JSON.parse(execFileSync('node', [skillTool, 'publish', build], {
         cwd: path.resolve(__dirname, '../../..'), encoding: 'utf8', timeout: 60000, windowsHide: true,
     }));
-    const resultSummary = { ...summary, startupPreloadRepaired, configPackage, skillAudit };
+    const resultSummary = { ...summary, startupPreloadRepaired, splashRepaired, configPackage, skillAudit };
     logImplementation('onAfterBuild', (startupPreloadRepaired ? 'after-build repaired; ' : '') + JSON.stringify(resultSummary));
     return resultSummary;
 };

@@ -4,6 +4,7 @@
  */
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
+import { readFixture } from "./CommonPanelFixture";
 import { Button, EditBox, Label, Node, UITransform } from "cc";
 import { ProjectConfigStore } from "../assets/scripts/game/config/ProjectConfigStore";
 import { GlobalConfig } from "../assets/scripts/game/config/GlobalConfig";
@@ -112,7 +113,7 @@ function checkDefinitions(): void {
 
 /** 对真实Prefab检查绑定目标类型、旧数量面板尺寸及唯一共享模态，不只扫描脚本UUID。 */
 function checkPrefab(): void {
-    const rows = JSON.parse(readFileSync(resolveBundleFile("bag/prefabs/HeroPieceComposeView.prefab"), "utf8"));
+    const rows = readFixture(resolveBundleFile("bag/prefabs/HeroPieceComposeView.prefab"));
     const view = rows.find((row: any) => row.quantityInput && row.addButton && row.subtractButton);
     assert(view);
     for (const [field, type] of Object.entries({

@@ -61,24 +61,141 @@ function checkPrefabRoot(data, errors) {
     errors.push('Prefab 根节点缺少有效 PrefabInfo（Creator 无法打开）');
   }
 }
-/** 校验直接嵌套预制体的资源、实例及覆盖目标，防止通用面板断链或标题覆盖失效。 */
-function checkNestedPrefabs(data, prefabs, errors) {
-  for (const node of data.filter(row=>row?.__type__==='cc.Node')) {
-    const info=data[node._prefab?.__id__];
+/** 对齐 Creator generateTargetMap。只有母版节点树上的节点和组件能作为直接嵌套目标。 */
+function prefabTargets(data) {
+  const targets = new Map();
+  function visit(node) {
+    const info = data[node?._prefab?.__id__];
+    if (!info || info.instance) return;
+    targets.set(info.fileId, node);
+    for (const ref of node._components || []) {
+      const component = data[ref.__id__];
+      const id = data[component?.__prefab?.__id__]?.fileId;
+      if (id) targets.set(id, component);
+    }
+    for (const child of node._children || []) visit(data[child.__id__]);
+  }
+  visit(data[data[0].data?.__id__]);
+  return targets;
+}
+
+/** 识别项目常用的 @property(Button) 与 @property([Node])，核对跨预制体回填的类型。 */
+function inspectorBindings(source) {
+  const fields = new Map();
+  for (const m of source.matchAll(/@property\(\s*(\[?)(\w+)\]?\s*\)\s+(?:(?:public|private|protected|readonly)\s+)*(\w+)/g)) {
+    fields.set(m[3], {type: m[2], array: !!m[1]});
+  }
+  return fields;
+}
+
+/** 检查直接嵌套的属性覆盖、子节点和组件挂载，以及外层脚本到母版组件的回填。 */
+function checkNestedPrefabs(data, prefabs, errors, scripts) {
+  const instances = new Map();
+  function resolve(targets, ref) {
+    const info = data[ref?.__id__];
+    if (info?.__type__ === 'cc.TargetInfo' && info.localID?.length === 1) return targets?.get(info.localID[0]);
+  }
+  for (const node of data.filter(row => row?.__type__ === 'cc.Node')) {
+    const info = data[node._prefab?.__id__];
     if (!info?.instance) continue;
-    const nested=prefabs.get(info.asset?.__uuid__), instance=data[info.instance.__id__];
-    if (!nested || instance?.__type__!=='cc.PrefabInstance') {errors.push('嵌套预制体资源或实例缺失: '+node._name);continue;}
-    const fileIds=new Set(nested.filter(row=>row.fileId).map(row=>row.fileId));
-    const owner=data[data[instance.prefabRootNode?.__id__]?._prefab?.__id__];
-    if (!owner?.nestedPrefabInstanceRoots?.some(ref=>data[ref.__id__]===node)) errors.push('嵌套根未登记: '+node._name);
-    for (const ref of instance.propertyOverrides||[]) {
-      const override=data[ref.__id__],target=data[override?.targetInfo?.__id__];
-      if (override?.__type__!=='CCPropertyOverrideInfo' || target?.localID?.length!==1 || !fileIds.has(target.localID[0])) errors.push('嵌套属性覆盖目标无效: '+node._name);
+    const nested = prefabs.get(info.asset?.__uuid__), instance = data[info.instance.__id__];
+    if (!nested || instance?.__type__ !== 'cc.PrefabInstance') {
+      errors.push('嵌套预制体资源或实例缺失: ' + info.asset?.__uuid__);
+      continue;
+    }
+    const targets = prefabTargets(nested);
+    instances.set(node, targets);
+    const owner = data[data[instance.prefabRootNode?.__id__]?._prefab?.__id__];
+    if (!owner?.nestedPrefabInstanceRoots?.some(ref => data[ref.__id__] === node)
+        || targets.get(info.fileId) !== nested[nested[0].data.__id__]) {
+      errors.push('嵌套根未登记或与母版不符: ' + nested[0]._name);
+    }
+    for (const ref of instance.propertyOverrides || []) {
+      const override = data[ref.__id__];
+      if (override?.__type__ !== 'CCPropertyOverrideInfo' || !resolve(targets, override.targetInfo)) {
+        errors.push('嵌套属性覆盖目标无效: ' + nested[0]._name);
+      }
+    }
+    for (const ref of instance.mountedChildren || []) {
+      const mount = data[ref.__id__];
+      if (mount?.__type__ !== 'cc.MountedChildrenInfo' || resolve(targets, mount.targetInfo)?.__type__ !== 'cc.Node'
+          || !mount.nodes?.length || mount.nodes.some(item => data[item?.__id__]?.__type__ !== 'cc.Node')) {
+        errors.push('嵌套挂载子节点无效: ' + nested[0]._name);
+      }
+    }
+    for (const ref of instance.mountedComponents || []) {
+      const mount = data[ref.__id__];
+      if (mount?.__type__ !== 'cc.MountedComponentsInfo' || resolve(targets, mount.targetInfo)?.__type__ !== 'cc.Node'
+          || !mount.components?.length || mount.components.some(item => !data[item?.__id__]?.__prefab)) {
+        errors.push('嵌套挂载组件无效: ' + nested[0]._name);
+      }
     }
   }
+  // Creator 只在宿主根和已登记的实例根执行 applyTargetOverrides，孤立记录不会生效。
+  const pending = new Set(data.filter(row => row?.__type__ === 'cc.TargetOverrideInfo'));
+  const root = data[data[0]?.data?.__id__ ?? data[0]?.scene?.__id__];
+  for (const node of [root, ...instances.keys()]) {
+    const owner = data[node?._prefab?.__id__];
+    for (const ref of owner?.targetOverrides || []) {
+      const binding = data[ref.__id__];
+      const source = data[binding?.source?.__id__];
+      const fieldOwner = binding?.sourceInfo ? resolve(instances.get(source), binding.sourceInfo) : source;
+      const target = resolve(instances.get(data[binding?.target?.__id__]), binding?.targetInfo);
+      const path = binding?.propertyPath || [];
+      const script = scripts.get(fieldOwner?.__type__);
+      const expected = script?.fields.get(path[0]);
+      const actual = scripts.get(target?.__type__)?.name || target?.__type__?.replace(/^cc\./, '');
+      const slot = path.slice(0, -1).reduce((value, key) => value?.[key], fieldOwner);
+      if (!pending.delete(binding) || !target || !slot || !Object.hasOwn(slot, path.at(-1))
+          || script && (!expected || expected.type !== actual || expected.array !== (path.length > 1))) {
+        errors.push('嵌套脚本绑定无效: ' + path.join('.') + ' -> ' + (actual || '缺失目标'));
+      }
+    }
+  }
+  for (const binding of pending) errors.push('嵌套绑定未登记: ' + binding.propertyPath?.join('.'));
+}
+/** 同一母版挂载业务节点和脚本，向脚本数组回填母版按钮。 */
+function testNestedBindings() {
+  const ref = __id__ => ({__id__});
+  const panel = [
+    {data: ref(1)}, {__type__: 'cc.Node', _prefab: ref(2), _components: [ref(3)]}, {fileId: 'root'},
+    {__type__: 'cc.Button', __prefab: ref(4)}, {fileId: 'close'},
+  ];
+  const host = [
+    {data: ref(1)}, {__type__: 'cc.Node', _prefab: ref(2)},
+    {nestedPrefabInstanceRoots: [ref(3)], targetOverrides: [ref(6)]},
+    {__type__: 'cc.Node', _prefab: ref(4)}, {fileId: 'root', instance: ref(5), asset: {__uuid__: 'panel'}},
+    {__type__: 'cc.PrefabInstance', prefabRootNode: ref(1), mountedChildren: [ref(9)], mountedComponents: [ref(10)]},
+    {__type__: 'cc.TargetOverrideInfo', source: ref(7), propertyPath: ['buttons', '0'], target: ref(3), targetInfo: ref(8)},
+    {__type__: 'view', buttons: [null], __prefab: ref(12)}, {__type__: 'cc.TargetInfo', localID: ['close']},
+    {__type__: 'cc.MountedChildrenInfo', targetInfo: ref(11), nodes: [ref(13)]},
+    {__type__: 'cc.MountedComponentsInfo', targetInfo: ref(11), components: [ref(7)]},
+    {__type__: 'cc.TargetInfo', localID: ['root']}, {fileId: 'view'}, {__type__: 'cc.Node'},
+  ];
+  const scripts = new Map([['view', {fields: inspectorBindings('@property([Button]) private buttons: Button[] = [];')}]]);
+  function check() {
+    const errors = [];
+    checkNestedPrefabs(host, new Map([['panel', panel]]), errors, scripts);
+    return errors.length;
+  }
+  assert.equal(check(), 0);
+  host[8].localID = ['missing'];
+  assert.equal(check(), 1);
+  host[8].localID = ['root'];
+  assert.equal(check(), 1);
+  host[8].localID = ['close'];
+  host[6].propertyPath[1] = '1';
+  assert.equal(check(), 1);
+  host[6].propertyPath[1] = '0';
+  host[11].localID = ['close'];
+  assert.equal(check(), 2);
+  host[11].localID = ['root'];
+  host[2].targetOverrides = [];
+  assert.equal(check(), 1);
 }
 /** 固定压缩锚点及反例，防止检查器放过 22 位 ID、未知类或错误按钮引用。 */
 function selfTest() {
+  testNestedBindings();
   for (const [uuid, packed, legacy] of [
     ['7a774133-36cb-47c5-9fca-3c6664370c6c','7a774EzNstHxZ/KPGZkNwxs','7ad0EzNstHxZ/KPGZkNwxs'],
     ['c4e8a1d2-7b63-4e90-8f15-6a2d9c0b47e3','c4e8aHSe2NOkI8Vai2cC0fj','c46KHSe2NOkI8Vai2cC0fj'],
@@ -114,16 +231,25 @@ function main() {
     if (!['typescript','javascript'].includes(meta.importer)) continue;
     if (!fs.existsSync(file.slice(0,-5))) throw new Error('脚本源文件缺失: ' + file);
     const id = compress(meta.uuid || '',5);
-    if (classes.has(id)) throw new Error('脚本 UUID 重复: ' + file + ' / ' + classes.get(id));
-    classes.set(id,path.relative(root,file));
-    for (const name of inspectorDataClasses(fs.readFileSync(file.slice(0,-5),'utf8'))) dataClasses.add(name);
+    if (classes.has(id)) throw new Error('脚本 UUID 重复: ' + file + ' / ' + classes.get(id).file);
+    const source = fs.readFileSync(file.slice(0,-5),'utf8');
+    const name = path.parse(file.slice(0, -5)).name;
+    const base = source.match(/@ccclass\(["']\w+["']\)\s*(?:export\s+)?(?:abstract\s+)?class\s+\w+\s+extends\s+(\w+)/)?.[1];
+    classes.set(id, {file: path.relative(root,file), name, base, fields: inspectorBindings(source)});
+    for (const name of inspectorDataClasses(source)) dataClasses.add(name);
+  }
+  // 子弹窗可在父类声明 Inspector 字段，例如冒险日记的两份奖励窗共用关闭钮。
+  const byName = new Map(Array.from(classes.values(), script => [script.name, script]));
+  for (const script of classes.values()) {
+    const parent = byName.get(script.base);
+    if (parent) script.fields = new Map([...parent.fields, ...script.fields]);
   }
   const errors=[], bindings=[];
   const assets = all.filter(p=>/\.(prefab|scene)$/.test(p));
   const prefabs=new Map(assets.filter(file=>file.endsWith('.prefab')).map(file=>[JSON.parse(fs.readFileSync(file+'.meta','utf8')).uuid,JSON.parse(fs.readFileSync(file,'utf8'))]));
   for (const file of assets) {
     const data=JSON.parse(fs.readFileSync(file,'utf8')), local=[];
-    checkTypes(data,classes,local,bindings,dataClasses); checkButtons(data,local); checkPrefabRoot(data,local); checkNestedPrefabs(data,prefabs,local);
+    checkTypes(data,classes,local,bindings,dataClasses); checkButtons(data,local); checkPrefabRoot(data,local); checkNestedPrefabs(data,prefabs,local,classes);
     errors.push(...local.map(message=>path.relative(root,file)+': '+message));
   }
   if (errors.length) throw new Error(errors.join('\n'));

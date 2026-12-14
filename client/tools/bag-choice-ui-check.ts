@@ -1,6 +1,7 @@
 /** 离线验证基金与礼包自选箱候选、Prefab 与前端兑换，包括满员、重连及换号。 */
 import { strict as assert } from "node:assert";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
+import { readFixture as read } from "./CommonPanelFixture";
 import { Button, Label, Node, Sprite, SpriteFrame, UITransform } from "cc";
 import { GlobalConfig } from "../assets/scripts/game/config/GlobalConfig";
 import { ProjectConfigStore } from "../assets/scripts/game/config/ProjectConfigStore";
@@ -35,7 +36,6 @@ const PACK_BOXES = [[905215, 5, 9], [905311, 11, 5], [908407, 25, 3]] as const;
 const { resolveBundleFile } = require(process.cwd() + "/tools/bundle-paths.cjs");
 const config = ProjectConfigStore.instance;
 const i18n = GlobalI18n.instance;
-const read = (file: string) => JSON.parse(readFileSync(file, "utf8"));
 
 /** 登录后的额外配置组，与应用一致使用当前语种消息行。 */
 async function setLocale(locale: string): Promise<void> {

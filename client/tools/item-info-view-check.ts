@@ -8,7 +8,7 @@ import { UIButton } from "../assets/scripts/kernel/framework/ui/UIButton";
 import { UIStateSwitch } from "../assets/scripts/kernel/framework/ui/UIStateSwitch";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
 import { strict as assert } from "node:assert";
-import { readFileSync } from "node:fs";
+import { readFixture as read } from "./CommonPanelFixture";
 import { BlockInputEvents, Button, Color, Label, Layout, Mask, Node, Prefab, RichText, ScrollView, Sprite, SpriteFrame, UITransform, Widget } from "cc";
 import { ProjectConfigStore } from "../assets/scripts/game/config/ProjectConfigStore";
 import { GlobalConfig } from "../assets/scripts/game/config/GlobalConfig";
@@ -26,11 +26,6 @@ import { BagItemView } from "../assets/scripts/features/bag/ui/BagItemView";
 /** 本次只读详情及其共享物品格的真实预制体位置。 */
 const infoPath = "client/assets/bundles/module/bag/prefabs/BagInfoView.prefab";
 const cellPath = "client/assets/bundles/module/common/prefabs/BagItemView.prefab";
-
-/** 读取当前工作区JSON，不将生成结果或Prefab复制成第二份静态夹具。 */
-function read(path: string): any {
-    return JSON.parse(readFileSync(path, "utf8").replace(/^\uFEFF/, ""));
-}
 
 /** 按脚本原meta计算Creator类ID，确保测试检查的是正式序列化引用。 */
 function classId(path: string): string {
@@ -439,21 +434,31 @@ async function checkInfoLifecycle(): Promise<void> {
 }
 
 
-/** 在真实 Prefab 头部坐标中按引擎反向兄弟顺序命中可接收输入的按钮。 */
-function headerHitSamples(rows: any[], titleNode: any, closeNode: any, sourceNode: any, sourceOffsetY = 0): number[][] {
+/** 把嵌套关闭钮、物品名称和来源按钮换算到同一坐标系，检查中心及四角命中。 */
+function headerHitSamples(rows: any[], titleNode: any, closeNode: any, sourceNode: any): number[][] {
     const part = (node: any, type: string) => node._components.map((ref: any) => rows[ref.__id__])
         .find((value: any) => value.__type__ === type);
     const rect = (node: any) => {
         const transform = part(node, "cc.UITransform");
         const w = transform._contentSize.width * node._lscale.x;
         const h = transform._contentSize.height * node._lscale.y;
-        const x = node._lpos.x - transform._anchorPoint.x * w;
-        const y = node._lpos.y - transform._anchorPoint.y * h;
+        let x = node._lpos.x - transform._anchorPoint.x * w;
+        let y = node._lpos.y - transform._anchorPoint.y * h;
+        if (node === closeNode) {
+            const widget = part(node, "cc.Widget");
+            const panel = part(rows[node._parent.__id__], "cc.UITransform");
+            assert.equal(widget._alignFlags, 17, "详情关闭钮以母版水平中心和顶部为基准");
+            x = widget._horizontalCenter - w / 2;
+            y = panel._contentSize.height / 2 - widget._top - h;
+        }
+        for (let parent = node._parent; parent; parent = rows[parent.__id__]._parent) {
+            const position = rows[parent.__id__]._lpos;
+            x += position.x;
+            y += position.y;
+        }
         return { x, y, right: x + w, top: y + h, w, h };
     };
     const close = rect(closeNode), name = rect(titleNode), source = rect(sourceNode);
-    source.y += sourceOffsetY;
-    source.top += sourceOffsetY;
     const title = part(titleNode, "cc.Label");
     assert(close.w >= 48 && close.h >= 48 && close.right <= 195, "关闭热区完整位于面板内");
     assert(name.right + 6 <= close.x, "标题与关闭键留独立间距");
@@ -492,9 +497,7 @@ async function checkLocalizedHeaders(): Promise<void> {
             const name = rows[rows[(view.propName ?? view.nameLabel).__id__].node.__id__];
             const close = rows[rows[(view.btnClose ?? view.closeButton).__id__].node.__id__];
             const source = rows[rows[(view.btnSrc ?? view.sourceButton).__id__].node.__id__];
-            const sourceOffset = file === "SpiritInfoView"
-                ? rows[source._parent.__id__]._lpos.y - rows[close._parent.__id__]._lpos.y : 0;
-            const points = headerHitSamples(rows, name, close, source, sourceOffset);
+            const points = headerHitSamples(rows, name, close, source);
             if (file !== "BagInfoView") {
                 continue;
             }

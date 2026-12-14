@@ -1,6 +1,6 @@
 /** 契约阵型专项：检查旧表显示规则和 Creator 实际窗口、列表格的绑定。 */
 import { strict as assert } from "node:assert";
-import { readFileSync } from "node:fs";
+import { readFixture as readJson } from "./CommonPanelFixture";
 import { Label, Node, Sprite } from "cc";
 import { GlobalRes } from "../assets/scripts/kernel/framework/assets/GlobalRes";
 import { FormationMatrixCellView } from "../assets/scripts/features/hero/ui/FormationMatrixCellView";
@@ -28,11 +28,6 @@ interface PrefabObject {
     readonly _components?: readonly PrefabReference[];
     readonly _lpos?: { readonly x: number; readonly y: number };
     readonly [key: string]: unknown;
-}
-
-/** 读取真实资源及 meta 的 JSON 原文，不重建或写入 Prefab。 */
-function readJson<T>(path: string): T {
-    return JSON.parse(readFileSync(path, "utf8"));
 }
 
 /** 使用 Creator 对脚本 UUID 的压缩格式定位实际绑定组件。 */

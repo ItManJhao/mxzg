@@ -3,7 +3,7 @@ import type { GoddessSelectArgs } from "../assets/scripts/features/goddess/data/
 import type { FormationElementArgs } from "../assets/scripts/features/hero/data/HeroViewData";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
 import { strict as assert } from "node:assert";
-import { readFileSync } from "node:fs";
+import { readFixture as read } from "./CommonPanelFixture";
 import { Button, Color, Label, Mask, Node, Prefab, ScrollView, Sprite, SpriteFrame, UITransform, Vec2, Vec3 } from "cc";
 import { PrefabLoader } from "../assets/scripts/kernel/framework/assets/PrefabLoader";
 import { GlobalI18n } from "../assets/scripts/kernel/config/GlobalI18n";
@@ -35,8 +35,6 @@ const PAGE = "client/assets/bundles/module/hero/prefabs/FormationView.prefab";
 const CELL = "client/assets/bundles/module/hero/prefabs/FormationHeroCellView.prefab";
 /** 手动推进测试实例中的去抖任务，不让旧保存用例同时发出无人处理的预览。 */
 const scheduledPreviews = new WeakMap<FormationView, () => void>();
-/** 读取仓库真实Prefab/meta，不把测试重建结果写回资源。 */
-const read = (path: string) => JSON.parse(readFileSync(path, "utf8"));
 /** 按Creator序列化规则压缩脚本UUID，供真实Prefab找到相应组件类型。 */
 function classId(path: string): string {
     const hex = read(path).uuid.replace(/-/g, ""), alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";

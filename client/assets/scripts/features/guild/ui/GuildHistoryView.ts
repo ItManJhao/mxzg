@@ -1,12 +1,10 @@
 /** 公会大厅的历史弹窗。显示期由公会控制器刷新历史，日期分组和语种变化只更新本页列表。 */
-import { _decorator, Label, Node, Prefab, UITransform } from "cc";
+import { _decorator, Button, Label, Node, UITransform } from "cc";
 import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
-import { PrefabLoader } from "../../../kernel/framework/assets/PrefabLoader";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
-import { CommonDialogShell } from "../../common/ui/CommonDialogShell";
 import type { GuildHistoryArgs, GuildHistoryRow } from "../data/GuildViewData";
 import { GuildController } from "../GuildController";
 import { GuildModel } from "../GuildModel";
@@ -27,21 +25,18 @@ const { ccclass, property } = _decorator;
 })
 @ccclass("GuildHistoryView")
 export class GuildHistoryView extends BaseView<GuildHistoryArgs> {
-    @property(Prefab) private shellPrefab!: Prefab;
-    @property(Node) private content!: Node;
+    @property(UITransform) private panel!: UITransform;
+    @property(Button) private closeButton!: Button;
     @property(SuperScroll) private _list: SuperScroll | null = null;
     @property(Label) private _status: Label | null = null;
 
-    /** 非缓存窗口每个实例只装配一次外壳和监听，连续打开不叠加。 */
+    /** 绑定母版关闭钮和历史列表，连续打开复用同一组监听。 */
     public onBind(): void {
-        if (!this.shellPrefab || !this.content || !this._list || !this._status) {
+        if (!this.panel || !this.closeButton || !this._list || !this._status) {
             throw new Error("公会历史缺少预制体绑定");
         }
-        const panel = PrefabLoader.spawnPrefab(this.shellPrefab, this.node);
-        const shell = panel.getComponent(CommonDialogShell)!;
-        this.content.setParent(shell.contentSlot);
-        shell.configure({ titleKey: "guild.history", onClose: () => this.close() });
-        this.bindPanelScale(panel.getComponent(UITransform)!, 1, 0.9);
+        this.onClick(this.closeButton, () => this.close());
+        this.bindPanelScale(this.panel, 1, 0.9);
         this.bindScroll(this._list, this.renderRow);
         this.onEvent(GuildEvent.Updated, this.checkGuild);
         this.ownListener(() => GuildController.instance.setFeatureVisible("history", false));

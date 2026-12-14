@@ -7,6 +7,7 @@ import { CountdownLabel } from "../assets/scripts/kernel/framework/ui/CountdownL
 import { UIStateSwitch } from "../assets/scripts/kernel/framework/ui/UIStateSwitch";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
 import { RedDotFixture } from "./RedDotFixture";
+import { readFixture } from "./CommonPanelFixture";
 import { existsSync, readFileSync } from "fs";
 
 /** 夹具按Bundle真实源目录读取配置，游戏加载键仍保持config/物品等原值。 */
@@ -175,7 +176,7 @@ function read(path: string): string {
 }
 
 function prefabAt(path: string): PrefabObj[] {
-  return JSON.parse(read(path)) as PrefabObj[];
+  return readFixture<PrefabObj[]>(path);
 }
 
 function idOf(value: unknown): number | null {

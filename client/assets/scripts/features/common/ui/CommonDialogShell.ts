@@ -1,4 +1,4 @@
-/** 二级弹窗的公共外壳和内容挂点，关闭由宿主页面控制。 */
+/** CommonPanel2 的标题与交互。静态嵌套页直接绑定母版按钮，动态调用方用 configure 接管交互。 */
 import { _decorator, Component, Label, Node } from "cc";
 import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { GlobalLog } from "../../../kernel/core/GlobalLog";
@@ -28,10 +28,22 @@ export class CommonDialogShell extends Component {
         this.titleTranslation.langKey = args.titleKey === undefined ? "" : String(args.titleKey);
         this.titleLabel.string = args.titleKey === undefined ? args.titleText ?? "" : GlobalI18n.instance.t(args.titleKey);
         this.rulesButton.node.active = args.ruleKey !== undefined;
+        if (this.enabledInHierarchy) {
+            this.bindActions();
+        }
     }
 
     /** 只在外壳可见时响应按钮。 */
     protected onEnable(): void {
+        if (this.args) {
+            this.bindActions();
+        }
+    }
+
+    private bindActions(): void {
+        if (this.stops.length) {
+            return;
+        }
         this.stops = [
             this.closeButton.onClick(() => this.args?.onClose()),
             this.rulesButton.onClick(() => this.showRules()),

@@ -48,10 +48,10 @@
         "__id__": 3
       },
       {
-        "__id__": 15
+        "__id__": 13
       },
       {
-        "__id__": 83
+        "__id__": 61
       }
     ],
     "_prefab": {
@@ -76,8 +76,16 @@
     },
     "fileId": "81082bd0-50cc-43a8-a1b4-80f86da5f67e",
     "instance": null,
-    "targetOverrides": null,
-    "nestedPrefabInstanceRoots": null
+    "targetOverrides": [
+      {
+        "__id__": 76
+      }
+    ],
+    "nestedPrefabInstanceRoots": [
+      {
+        "__id__": 66
+      }
+    ]
   },
   {
     "_enabled": true,
@@ -130,22 +138,16 @@
     "_objFlags": 0,
     "_children": [
       {
-        "__id__": 17
+        "__id__": 66
       },
       {
-        "__id__": 23
+        "__id__": 15
       },
       {
-        "__id__": 29
+        "__id__": 21
       },
       {
-        "__id__": 37
-      },
-      {
-        "__id__": 43
-      },
-      {
-        "__id__": 69
+        "__id__": 47
       }
     ],
     "_name": "Panel",
@@ -165,9 +167,6 @@
       },
       {
         "__id__": 11
-      },
-      {
-        "__id__": 13
       }
     ],
     "_prefab": {
@@ -224,51 +223,6 @@
     "fileId": "0b01ef7d-cfa4-4453-97ba-10b4ca19d306"
   },
   {
-    "__type__": "cc.Sprite",
-    "_name": "",
-    "_objFlags": 0,
-    "__editorExtras__": {},
-    "_enabled": true,
-    "_customMaterial": null,
-    "_srcBlendFactor": 2,
-    "_dstBlendFactor": 4,
-    "_color": {
-      "__type__": "cc.Color",
-      "r": 255,
-      "g": 255,
-      "b": 255,
-      "a": 255
-    },
-    "_spriteFrame": {
-      "__uuid__": "062cd5cb-6ba6-42f3-a798-51003b1bc235@f9941",
-      "__expectedType__": "cc.SpriteFrame"
-    },
-    "_type": 1,
-    "_fillType": 0,
-    "_sizeMode": 0,
-    "_fillCenter": {
-      "__type__": "cc.Vec2",
-      "x": 0,
-      "y": 0
-    },
-    "_fillStart": 0,
-    "_fillRange": 0,
-    "_isTrimmedMode": false,
-    "_useGrayscale": false,
-    "_atlas": null,
-    "_id": "",
-    "node": {
-      "__id__": 5
-    },
-    "__prefab": {
-      "__id__": 10
-    }
-  },
-  {
-    "__type__": "cc.CompPrefabInfo",
-    "fileId": "3c9b84b9-4807-41a9-9871-6545ee913c01"
-  },
-  {
     "__type__": "cc.Widget",
     "_name": "",
     "_objFlags": 0,
@@ -297,7 +251,7 @@
       "__id__": 5
     },
     "__prefab": {
-      "__id__": 12
+      "__id__": 10
     }
   },
   {
@@ -315,7 +269,7 @@
       "__id__": 5
     },
     "__prefab": {
-      "__id__": 14
+      "__id__": 12
     }
   },
   {
@@ -338,510 +292,12 @@
       "__id__": 1
     },
     "__prefab": {
-      "__id__": 16
+      "__id__": 14
     }
   },
   {
     "__type__": "cc.CompPrefabInfo",
     "fileId": "1d45d18b-7432-4406-97b1-dbbd0db0b7ef"
-  },
-  {
-    "__type__": "cc.Node",
-    "_active": true,
-    "_layer": 33554432,
-    "_parent": {
-      "__id__": 5
-    },
-    "_euler": {
-      "__type__": "cc.Vec3",
-      "z": 0,
-      "y": 0,
-      "x": 0
-    },
-    "_id": "",
-    "_lpos": {
-      "__type__": "cc.Vec3",
-      "x": 0,
-      "y": 382,
-      "z": 0
-    },
-    "_objFlags": 0,
-    "_children": [],
-    "_name": "TitlePlate",
-    "_mobility": 0,
-    "_lscale": {
-      "__type__": "cc.Vec3",
-      "x": 1,
-      "y": 1,
-      "z": 1
-    },
-    "_components": [
-      {
-        "__id__": 19
-      },
-      {
-        "__id__": 21
-      }
-    ],
-    "_prefab": {
-      "__id__": 18
-    },
-    "__editorExtras__": {},
-    "_lrot": {
-      "__type__": "cc.Quat",
-      "z": 0,
-      "w": 1,
-      "y": 0,
-      "x": 0
-    }
-  },
-  {
-    "__type__": "cc.PrefabInfo",
-    "root": {
-      "__id__": 1
-    },
-    "asset": {
-      "__id__": 0
-    },
-    "fileId": "aa05cf73-0deb-41bc-ac94-13e6b8c15493",
-    "instance": null,
-    "targetOverrides": null,
-    "nestedPrefabInstanceRoots": null
-  },
-  {
-    "_enabled": true,
-    "_name": "",
-    "_contentSize": {
-      "__type__": "cc.Size",
-      "width": 174,
-      "height": 62
-    },
-    "_objFlags": 0,
-    "__type__": "cc.UITransform",
-    "__editorExtras__": {},
-    "_id": "",
-    "_anchorPoint": {
-      "__type__": "cc.Vec2",
-      "x": 0.5,
-      "y": 0.5
-    },
-    "node": {
-      "__id__": 17
-    },
-    "__prefab": {
-      "__id__": 20
-    }
-  },
-  {
-    "__type__": "cc.CompPrefabInfo",
-    "fileId": "dd1d4550-2854-41e4-9017-65cffd9d3168"
-  },
-  {
-    "__type__": "cc.Sprite",
-    "_name": "",
-    "_objFlags": 0,
-    "__editorExtras__": {},
-    "_enabled": true,
-    "_customMaterial": null,
-    "_srcBlendFactor": 2,
-    "_dstBlendFactor": 4,
-    "_color": {
-      "__type__": "cc.Color",
-      "r": 255,
-      "g": 255,
-      "b": 255,
-      "a": 255
-    },
-    "_spriteFrame": {
-      "__uuid__": "82836403-c259-4884-8c0a-73e4c45f1c79@f9941",
-      "__expectedType__": "cc.SpriteFrame"
-    },
-    "_type": 0,
-    "_fillType": 0,
-    "_sizeMode": 0,
-    "_fillCenter": {
-      "__type__": "cc.Vec2",
-      "x": 0,
-      "y": 0
-    },
-    "_fillStart": 0,
-    "_fillRange": 0,
-    "_isTrimmedMode": false,
-    "_useGrayscale": false,
-    "_atlas": null,
-    "_id": "",
-    "node": {
-      "__id__": 17
-    },
-    "__prefab": {
-      "__id__": 22
-    }
-  },
-  {
-    "__type__": "cc.CompPrefabInfo",
-    "fileId": "9984362f-d175-4be8-a420-6c9827345e2f"
-  },
-  {
-    "__type__": "cc.Node",
-    "_active": true,
-    "_layer": 33554432,
-    "_parent": {
-      "__id__": 5
-    },
-    "_euler": {
-      "__type__": "cc.Vec3",
-      "z": 0,
-      "y": 0,
-      "x": 0
-    },
-    "_id": "",
-    "_lpos": {
-      "__type__": "cc.Vec3",
-      "x": 0,
-      "y": 377,
-      "z": 0
-    },
-    "_objFlags": 0,
-    "_children": [],
-    "_name": "TitleLabel",
-    "_mobility": 0,
-    "_lscale": {
-      "__type__": "cc.Vec3",
-      "x": 1,
-      "y": 1,
-      "z": 1
-    },
-    "_components": [
-      {
-        "__id__": 25
-      },
-      {
-        "__id__": 27
-      },
-      {
-        "__id__": 85
-      }
-    ],
-    "_prefab": {
-      "__id__": 24
-    },
-    "__editorExtras__": {},
-    "_lrot": {
-      "__type__": "cc.Quat",
-      "z": 0,
-      "w": 1,
-      "y": 0,
-      "x": 0
-    }
-  },
-  {
-    "__type__": "cc.PrefabInfo",
-    "root": {
-      "__id__": 1
-    },
-    "asset": {
-      "__id__": 0
-    },
-    "fileId": "34399158-e942-48e3-a239-1439b518ca14",
-    "instance": null,
-    "targetOverrides": null,
-    "nestedPrefabInstanceRoots": null
-  },
-  {
-    "_enabled": true,
-    "_name": "",
-    "_contentSize": {
-      "__type__": "cc.Size",
-      "width": 168,
-      "height": 40
-    },
-    "_objFlags": 0,
-    "__type__": "cc.UITransform",
-    "__editorExtras__": {},
-    "_id": "",
-    "_anchorPoint": {
-      "__type__": "cc.Vec2",
-      "x": 0.5,
-      "y": 0.5
-    },
-    "node": {
-      "__id__": 23
-    },
-    "__prefab": {
-      "__id__": 26
-    }
-  },
-  {
-    "__type__": "cc.CompPrefabInfo",
-    "fileId": "5c221bc0-fb81-4298-94a7-881c9c01d72b"
-  },
-  {
-    "_underlineHeight": 2,
-    "_actualFontSize": 24,
-    "_isItalic": false,
-    "_spacingX": 0,
-    "_string": "",
-    "_font": null,
-    "_srcBlendFactor": 2,
-    "__type__": "cc.Label",
-    "_color": {
-      "__type__": "cc.Color",
-      "r": 255,
-      "g": 227,
-      "b": 183,
-      "a": 255
-    },
-    "_overflow": 2,
-    "_horizontalAlign": 1,
-    "_outlineWidth": 1.5,
-    "_isBold": false,
-    "_shadowOffset": {
-      "__type__": "cc.Vec2",
-      "y": -2,
-      "x": 2
-    },
-    "_shadowColor": {
-      "__type__": "cc.Color",
-      "r": 0,
-      "g": 0,
-      "b": 0,
-      "a": 255
-    },
-    "_customMaterial": null,
-    "__editorExtras__": {},
-    "_name": "",
-    "_shadowBlur": 2,
-    "_lineHeight": 28,
-    "_enableOutline": false,
-    "_outlineColor": {
-      "__type__": "cc.Color",
-      "r": 88,
-      "g": 48,
-      "b": 29,
-      "a": 255
-    },
-    "_isSystemFontUsed": true,
-    "_enableShadow": false,
-    "_dstBlendFactor": 4,
-    "_enabled": true,
-    "_isUnderline": false,
-    "_fontSize": 24,
-    "_fontFamily": "Arial",
-    "_id": "",
-    "_objFlags": 0,
-    "_verticalAlign": 1,
-    "_enableWrapText": false,
-    "_cacheMode": 0,
-    "node": {
-      "__id__": 23
-    },
-    "__prefab": {
-      "__id__": 28
-    }
-  },
-  {
-    "__type__": "cc.CompPrefabInfo",
-    "fileId": "80f07fb6-a038-43a8-9340-d4dac58320d0"
-  },
-  {
-    "__type__": "cc.Node",
-    "_active": true,
-    "_layer": 33554432,
-    "_parent": {
-      "__id__": 5
-    },
-    "_euler": {
-      "__type__": "cc.Vec3",
-      "z": 0,
-      "y": 0,
-      "x": 0
-    },
-    "_id": "",
-    "_lpos": {
-      "__type__": "cc.Vec3",
-      "x": 251,
-      "y": 392,
-      "z": 0
-    },
-    "_objFlags": 0,
-    "_children": [],
-    "_name": "CloseButton",
-    "_mobility": 0,
-    "_lscale": {
-      "__type__": "cc.Vec3",
-      "x": 1,
-      "y": 1,
-      "z": 1
-    },
-    "_components": [
-      {
-        "__id__": 31
-      },
-      {
-        "__id__": 33
-      },
-      {
-        "__id__": 35
-      },
-      {
-        "__id__": 86
-      }
-    ],
-    "_prefab": {
-      "__id__": 30
-    },
-    "__editorExtras__": {},
-    "_lrot": {
-      "__type__": "cc.Quat",
-      "z": 0,
-      "w": 1,
-      "y": 0,
-      "x": 0
-    }
-  },
-  {
-    "__type__": "cc.PrefabInfo",
-    "root": {
-      "__id__": 1
-    },
-    "asset": {
-      "__id__": 0
-    },
-    "fileId": "3e23ba9a-35bb-43dd-a88e-40612e4b2740",
-    "instance": null,
-    "targetOverrides": null,
-    "nestedPrefabInstanceRoots": null
-  },
-  {
-    "_enabled": true,
-    "_name": "",
-    "_contentSize": {
-      "__type__": "cc.Size",
-      "width": 52,
-      "height": 58
-    },
-    "_objFlags": 0,
-    "__type__": "cc.UITransform",
-    "__editorExtras__": {},
-    "_id": "",
-    "_anchorPoint": {
-      "__type__": "cc.Vec2",
-      "x": 0.5,
-      "y": 0.5
-    },
-    "node": {
-      "__id__": 29
-    },
-    "__prefab": {
-      "__id__": 32
-    }
-  },
-  {
-    "__type__": "cc.CompPrefabInfo",
-    "fileId": "f335e373-ad3f-422e-8186-dfcbea3649ab"
-  },
-  {
-    "__type__": "cc.Sprite",
-    "_name": "",
-    "_objFlags": 0,
-    "__editorExtras__": {},
-    "_enabled": true,
-    "_customMaterial": null,
-    "_srcBlendFactor": 2,
-    "_dstBlendFactor": 4,
-    "_color": {
-      "__type__": "cc.Color",
-      "r": 255,
-      "g": 255,
-      "b": 255,
-      "a": 255
-    },
-    "_spriteFrame": {
-      "__uuid__": "545d3457-a753-4a14-a6a4-565b9c8ba9ef@f9941",
-      "__expectedType__": "cc.SpriteFrame"
-    },
-    "_type": 0,
-    "_fillType": 0,
-    "_sizeMode": 0,
-    "_fillCenter": {
-      "__type__": "cc.Vec2",
-      "x": 0,
-      "y": 0
-    },
-    "_fillStart": 0,
-    "_fillRange": 0,
-    "_isTrimmedMode": false,
-    "_useGrayscale": false,
-    "_atlas": null,
-    "_id": "",
-    "node": {
-      "__id__": 29
-    },
-    "__prefab": {
-      "__id__": 34
-    }
-  },
-  {
-    "__type__": "cc.CompPrefabInfo",
-    "fileId": "63945775-b921-4730-8776-59e34f27280b"
-  },
-  {
-    "__type__": "cc.Button",
-    "_name": "",
-    "_objFlags": 0,
-    "__editorExtras__": {},
-    "_enabled": true,
-    "clickEvents": [],
-    "_interactable": true,
-    "_transition": 3,
-    "_normalColor": {
-      "__type__": "cc.Color",
-      "r": 255,
-      "g": 255,
-      "b": 255,
-      "a": 255
-    },
-    "_hoverColor": {
-      "__type__": "cc.Color",
-      "r": 211,
-      "g": 211,
-      "b": 211,
-      "a": 255
-    },
-    "_pressedColor": {
-      "__type__": "cc.Color",
-      "r": 200,
-      "g": 200,
-      "b": 200,
-      "a": 255
-    },
-    "_disabledColor": {
-      "__type__": "cc.Color",
-      "r": 124,
-      "g": 124,
-      "b": 124,
-      "a": 255
-    },
-    "_normalSprite": null,
-    "_hoverSprite": null,
-    "_pressedSprite": null,
-    "_disabledSprite": null,
-    "_duration": 0.1,
-    "_zoomScale": 0.9,
-    "_target": {
-      "__id__": 29
-    },
-    "_id": "",
-    "node": {
-      "__id__": 29
-    },
-    "__prefab": {
-      "__id__": 36
-    }
-  },
-  {
-    "__type__": "cc.CompPrefabInfo",
-    "fileId": "67ba5b95-0f6d-4683-919b-8f609825d84e"
   },
   {
     "__type__": "cc.Node",
@@ -875,17 +331,17 @@
     },
     "_components": [
       {
-        "__id__": 39
+        "__id__": 17
       },
       {
-        "__id__": 41
+        "__id__": 19
       },
       {
-        "__id__": 87
+        "__id__": 63
       }
     ],
     "_prefab": {
-      "__id__": 38
+      "__id__": 16
     },
     "__editorExtras__": {},
     "_lrot": {
@@ -927,10 +383,10 @@
       "y": 0.5
     },
     "node": {
-      "__id__": 37
+      "__id__": 15
     },
     "__prefab": {
-      "__id__": 40
+      "__id__": 18
     }
   },
   {
@@ -995,10 +451,10 @@
     "_enableWrapText": false,
     "_cacheMode": 0,
     "node": {
-      "__id__": 37
+      "__id__": 15
     },
     "__prefab": {
-      "__id__": 42
+      "__id__": 20
     }
   },
   {
@@ -1028,7 +484,7 @@
     "_objFlags": 0,
     "_children": [
       {
-        "__id__": 49
+        "__id__": 27
       }
     ],
     "_name": "RosterWell",
@@ -1041,14 +497,14 @@
     },
     "_components": [
       {
-        "__id__": 45
+        "__id__": 23
       },
       {
-        "__id__": 47
+        "__id__": 25
       }
     ],
     "_prefab": {
-      "__id__": 44
+      "__id__": 22
     },
     "__editorExtras__": {},
     "_lrot": {
@@ -1090,10 +546,10 @@
       "y": 0.5
     },
     "node": {
-      "__id__": 43
+      "__id__": 21
     },
     "__prefab": {
-      "__id__": 46
+      "__id__": 24
     }
   },
   {
@@ -1135,10 +591,10 @@
     "_atlas": null,
     "_id": "",
     "node": {
-      "__id__": 43
+      "__id__": 21
     },
     "__prefab": {
-      "__id__": 48
+      "__id__": 26
     }
   },
   {
@@ -1150,7 +606,7 @@
     "_active": true,
     "_layer": 33554432,
     "_parent": {
-      "__id__": 43
+      "__id__": 21
     },
     "_euler": {
       "__type__": "cc.Vec3",
@@ -1168,7 +624,7 @@
     "_objFlags": 0,
     "_children": [
       {
-        "__id__": 55
+        "__id__": 33
       }
     ],
     "_name": "RosterScroll",
@@ -1181,17 +637,17 @@
     },
     "_components": [
       {
-        "__id__": 51
+        "__id__": 29
       },
       {
-        "__id__": 53
+        "__id__": 31
       },
       {
-        "__id__": 67
+        "__id__": 45
       }
     ],
     "_prefab": {
-      "__id__": 50
+      "__id__": 28
     },
     "__editorExtras__": {},
     "_lrot": {
@@ -1233,10 +689,10 @@
       "y": 0.5
     },
     "node": {
-      "__id__": 49
+      "__id__": 27
     },
     "__prefab": {
-      "__id__": 52
+      "__id__": 30
     }
   },
   {
@@ -1269,10 +725,10 @@
     "_lockFlags": 0,
     "_id": "",
     "node": {
-      "__id__": 49
+      "__id__": 27
     },
     "__prefab": {
-      "__id__": 54
+      "__id__": 32
     }
   },
   {
@@ -1284,7 +740,7 @@
     "_active": true,
     "_layer": 33554432,
     "_parent": {
-      "__id__": 49
+      "__id__": 27
     },
     "_euler": {
       "__type__": "cc.Vec3",
@@ -1302,7 +758,7 @@
     "_objFlags": 0,
     "_children": [
       {
-        "__id__": 61
+        "__id__": 39
       }
     ],
     "_name": "View",
@@ -1315,14 +771,14 @@
     },
     "_components": [
       {
-        "__id__": 57
+        "__id__": 35
       },
       {
-        "__id__": 59
+        "__id__": 37
       }
     ],
     "_prefab": {
-      "__id__": 56
+      "__id__": 34
     },
     "__editorExtras__": {},
     "_lrot": {
@@ -1364,10 +820,10 @@
       "y": 0.5
     },
     "node": {
-      "__id__": 55
+      "__id__": 33
     },
     "__prefab": {
-      "__id__": 58
+      "__id__": 36
     }
   },
   {
@@ -1386,10 +842,10 @@
     "_alphaThreshold": 0.1,
     "_id": "",
     "node": {
-      "__id__": 55
+      "__id__": 33
     },
     "__prefab": {
-      "__id__": 60
+      "__id__": 38
     }
   },
   {
@@ -1401,7 +857,7 @@
     "_active": true,
     "_layer": 33554432,
     "_parent": {
-      "__id__": 55
+      "__id__": 33
     },
     "_euler": {
       "__type__": "cc.Vec3",
@@ -1428,14 +884,14 @@
     },
     "_components": [
       {
-        "__id__": 63
+        "__id__": 41
       },
       {
-        "__id__": 65
+        "__id__": 43
       }
     ],
     "_prefab": {
-      "__id__": 62
+      "__id__": 40
     },
     "__editorExtras__": {},
     "_lrot": {
@@ -1477,10 +933,10 @@
       "y": 1
     },
     "node": {
-      "__id__": 61
+      "__id__": 39
     },
     "__prefab": {
-      "__id__": 64
+      "__id__": 42
     }
   },
   {
@@ -1539,10 +995,10 @@
     "bufferLines": 1,
     "centerShortLine": false,
     "node": {
-      "__id__": 61
+      "__id__": 39
     },
     "__prefab": {
-      "__id__": 66
+      "__id__": 44
     }
   },
   {
@@ -1561,7 +1017,7 @@
     "elastic": false,
     "inertia": true,
     "_content": {
-      "__id__": 61
+      "__id__": 39
     },
     "horizontal": false,
     "vertical": true,
@@ -1570,10 +1026,10 @@
     "cancelInnerEvents": true,
     "scrollEvents": [],
     "node": {
-      "__id__": 49
+      "__id__": 27
     },
     "__prefab": {
-      "__id__": 68
+      "__id__": 46
     }
   },
   {
@@ -1603,7 +1059,7 @@
     "_objFlags": 0,
     "_children": [
       {
-        "__id__": 77
+        "__id__": 55
       }
     ],
     "_name": "LeaveButton",
@@ -1616,20 +1072,20 @@
     },
     "_components": [
       {
-        "__id__": 71
+        "__id__": 49
       },
       {
-        "__id__": 73
+        "__id__": 51
       },
       {
-        "__id__": 75
+        "__id__": 53
       },
       {
-        "__id__": 88
+        "__id__": 64
       }
     ],
     "_prefab": {
-      "__id__": 70
+      "__id__": 48
     },
     "__editorExtras__": {},
     "_lrot": {
@@ -1671,10 +1127,10 @@
       "y": 0.5
     },
     "node": {
-      "__id__": 69
+      "__id__": 47
     },
     "__prefab": {
-      "__id__": 72
+      "__id__": 50
     }
   },
   {
@@ -1716,10 +1172,10 @@
     "_atlas": null,
     "_id": "",
     "node": {
-      "__id__": 69
+      "__id__": 47
     },
     "__prefab": {
-      "__id__": 74
+      "__id__": 52
     }
   },
   {
@@ -1770,14 +1226,14 @@
     "_duration": 0.1,
     "_zoomScale": 0.9,
     "_target": {
-      "__id__": 69
+      "__id__": 47
     },
     "_id": "",
     "node": {
-      "__id__": 69
+      "__id__": 47
     },
     "__prefab": {
-      "__id__": 76
+      "__id__": 54
     }
   },
   {
@@ -1789,7 +1245,7 @@
     "_active": true,
     "_layer": 33554432,
     "_parent": {
-      "__id__": 69
+      "__id__": 47
     },
     "_euler": {
       "__type__": "cc.Vec3",
@@ -1816,17 +1272,17 @@
     },
     "_components": [
       {
-        "__id__": 79
+        "__id__": 57
       },
       {
-        "__id__": 81
+        "__id__": 59
       },
       {
-        "__id__": 89
+        "__id__": 65
       }
     ],
     "_prefab": {
-      "__id__": 78
+      "__id__": 56
     },
     "__editorExtras__": {},
     "_lrot": {
@@ -1868,10 +1324,10 @@
       "y": 0.5
     },
     "node": {
-      "__id__": 77
+      "__id__": 55
     },
     "__prefab": {
-      "__id__": 80
+      "__id__": 58
     }
   },
   {
@@ -1936,10 +1392,10 @@
     "_enableWrapText": false,
     "_cacheMode": 0,
     "node": {
-      "__id__": 77
+      "__id__": 55
     },
     "__prefab": {
-      "__id__": 82
+      "__id__": 60
     }
   },
   {
@@ -1953,23 +1409,21 @@
     "__editorExtras__": {},
     "_enabled": true,
     "_id": "",
-    "_close": {
-      "__id__": 35
-    },
+    "_close": null,
     "_count": {
-      "__id__": 41
+      "__id__": 19
     },
     "_list": {
-      "__id__": 67
+      "__id__": 45
     },
     "_leave": {
-      "__id__": 75
+      "__id__": 53
     },
     "node": {
       "__id__": 1
     },
     "__prefab": {
-      "__id__": 84
+      "__id__": 62
     }
   },
   {
@@ -1982,38 +1436,7 @@
     "_objFlags": 0,
     "__editorExtras__": {},
     "node": {
-      "__id__": 23
-    },
-    "_enabled": true,
-    "__prefab": null,
-    "langKey": "guild.memberTitle",
-    "shrink": true,
-    "_id": ""
-  },
-  {
-    "__type__": "e3fc0I2DZJBtqKQABUy3WRm",
-    "_name": "",
-    "_objFlags": 0,
-    "__editorExtras__": {},
-    "node": {
-      "__id__": 29
-    },
-    "_enabled": true,
-    "__prefab": null,
-    "throttleMs": 300,
-    "playSound": true,
-    "grayTargets": [],
-    "textTargets": [],
-    "disabledTextColor": null,
-    "_id": ""
-  },
-  {
-    "__type__": "f9539V37O1KNKdPjWJIvP+t",
-    "_name": "",
-    "_objFlags": 0,
-    "__editorExtras__": {},
-    "node": {
-      "__id__": 37
+      "__id__": 15
     },
     "_enabled": true,
     "__prefab": null,
@@ -2027,7 +1450,7 @@
     "_objFlags": 0,
     "__editorExtras__": {},
     "node": {
-      "__id__": 69
+      "__id__": 47
     },
     "_enabled": true,
     "__prefab": null,
@@ -2044,12 +1467,138 @@
     "_objFlags": 0,
     "__editorExtras__": {},
     "node": {
-      "__id__": 77
+      "__id__": 55
     },
     "_enabled": true,
     "__prefab": null,
     "langKey": "guild.leave",
     "shrink": true,
     "_id": ""
+  },
+  {
+    "__type__": "cc.Node",
+    "_objFlags": 0,
+    "_parent": {
+      "__id__": 5
+    },
+    "_prefab": {
+      "__id__": 67
+    },
+    "__editorExtras__": {}
+  },
+  {
+    "__type__": "cc.PrefabInfo",
+    "root": {
+      "__id__": 66
+    },
+    "asset": {
+      "__uuid__": "dad06b48-411a-4f35-a018-81d915170918",
+      "__expectedType__": "cc.Prefab"
+    },
+    "fileId": "P2dad06b48411a4f300001",
+    "instance": {
+      "__id__": 68
+    },
+    "targetOverrides": null
+  },
+  {
+    "__type__": "cc.PrefabInstance",
+    "fileId": "SpZ9IiW0oyD3b1nDm+6r3A",
+    "prefabRootNode": {
+      "__id__": 1
+    },
+    "mountedChildren": [],
+    "mountedComponents": [],
+    "propertyOverrides": [
+      {
+        "__id__": 70
+      },
+      {
+        "__id__": 72
+      },
+      {
+        "__id__": 74
+      }
+    ],
+    "removedComponents": []
+  },
+  {
+    "__type__": "cc.TargetInfo",
+    "localID": [
+      "P2dad06b48411a4f300001"
+    ]
+  },
+  {
+    "__type__": "CCPropertyOverrideInfo",
+    "targetInfo": {
+      "__id__": 69
+    },
+    "propertyPath": [
+      "_lpos"
+    ],
+    "value": {
+      "__type__": "cc.Vec3",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    }
+  },
+  {
+    "__type__": "cc.TargetInfo",
+    "localID": [
+      "P2dad06b48411a4f300002"
+    ]
+  },
+  {
+    "__type__": "CCPropertyOverrideInfo",
+    "targetInfo": {
+      "__id__": 71
+    },
+    "propertyPath": [
+      "_contentSize"
+    ],
+    "value": {
+      "__type__": "cc.Size",
+      "width": 638,
+      "height": 850
+    }
+  },
+  {
+    "__type__": "cc.TargetInfo",
+    "localID": [
+      "P2dad06b48411a4f300011"
+    ]
+  },
+  {
+    "__type__": "CCPropertyOverrideInfo",
+    "targetInfo": {
+      "__id__": 73
+    },
+    "propertyPath": [
+      "langKey"
+    ],
+    "value": "guild.memberTitle"
+  },
+  {
+    "__type__": "cc.TargetInfo",
+    "localID": [
+      "P2dad06b48411a4f300023"
+    ]
+  },
+  {
+    "__type__": "cc.TargetOverrideInfo",
+    "source": {
+      "__id__": 61
+    },
+    "sourceInfo": null,
+    "propertyPath": [
+      "_close"
+    ],
+    "target": {
+      "__id__": 66
+    },
+    "targetInfo": {
+      "__id__": 75
+    }
   }
 ]

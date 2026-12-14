@@ -5,14 +5,10 @@
 import type { ConfirmArgs } from "../assets/scripts/features/common/data/CommonViewData";
 import { strict as assert } from "node:assert";
 import { existsSync, readFileSync } from "node:fs";
+import { readFixture as read } from "./CommonPanelFixture";
 import { Button, Label, Node } from "cc";
 import { UIRegistry } from "../assets/scripts/kernel/framework/ui/UIRegistry";
 import { ConfirmView } from "../assets/scripts/features/common/ui/ConfirmView";
-
-/** 读取真实工作区Prefab和meta，避免复制另一套绑定夹具。 */
-function read(path: string): any {
-    return JSON.parse(readFileSync(path, "utf8").replace(/^\uFEFF/, ""));
-}
 
 /** 保留原脚本及Prefab标识，确认迁移后仍只有共享模态而非Prefab叠加蒙版。 */
 function checkPrefab(): void {
@@ -49,13 +45,15 @@ function checkPrefab(): void {
     const title = objects[component.title.__id__];
     const titleNode = objects[title.node.__id__];
     const plaque = objects[component.titleBackground.__id__];
-    const flatPlaqueWidth = sizeOf(plaque)._contentSize.width - 80;
+    const board = plaque._children.map((ref: any) => objects[ref.__id__]).find((node: any) => node._name === "spr_title_bg");
+    const boardWidth = sizeOf(board)._contentSize.width * board._lscale.x;
+    const titleWidth = sizeOf(titleNode)._contentSize.width * titleNode._lscale.x;
     assert.equal(title._overflow, 2, "木牌标题使用 SHRINK");
     assert.equal(title._enableWrapText, false, "木牌标题保持单行");
     assert.equal(title._horizontalAlign, 1, "标题文字居中");
-    assert.equal(titleNode._lpos.x, plaque._lpos.x, "标题与木牌横向居中");
-    assert((flatPlaqueWidth - sizeOf(titleNode)._contentSize.width) / 2 >= 14,
-        "扣除木牌两端尖角及装饰后，标题两侧各留至少 14px");
+    assert.equal(titleNode._parent.__id__, component.titleBackground.__id__, "显隐吊牌应同步控制标题");
+    assert.equal(titleNode._lpos.x, board._lpos.x, "标题与木牌横向居中");
+    assert((boardWidth - titleWidth) / 2 >= 14, "母版标题按实际缩放后两侧各留至少 14px");
     const contentSize = sizeOf(contentNode);
     const backgroundSize = sizeOf(background);
     assert.equal(content._verticalAlign, 1, "正文在文字区竖直居中");

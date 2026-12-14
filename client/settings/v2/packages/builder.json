@@ -26,5 +26,11 @@
         }
       }
     }
+  },
+  "splash-setting": {
+    "logo": {
+      "type": "none"
+    },
+    "totalTime": 0
   }
 }

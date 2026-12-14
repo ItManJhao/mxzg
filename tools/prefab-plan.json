@@ -127,8 +127,9 @@
       "reason": "跨模块共用的物品格、弹窗外框、确认、单行输入、说明和红点",
       "names": [
         "BagItemView",
-        "CommonDialogShell",
         "CommonPanel1",
+        "CommonPanel2",
+        "CommonPanel3",
         "ConfirmView",
         "CurrencyBar",
         "PriceButton",

@@ -141,22 +141,23 @@ async function main() {
     poisonImplementation();
     const packageBefore = await captureLogs(() => hook.onBeforeBuild({}, {}));
     assert.equal(packageBefore.value.changed.length, 0, '配置包构建前检查只能读取');
-    assert(packageBefore.lines.some(line => line.includes('config-package-artifact-v1 v1.9.0') && line.includes('onBeforeBuild')),
+    assert(packageBefore.lines.some(line => line.includes('config-package-artifact-v1 v1.10.0') && line.includes('onBeforeBuild')),
         '必须打印实际配置包前置实现标识和版本');
     poisonImplementation();
     const before = await captureLogs(() => hook.onBeforeCompressSettings({}, launch));
-    assert(before.lines.some(line => line.includes('config-package-artifact-v1 v1.9.0') && line.includes('onBeforeCompressSettings')),
+    assert(before.lines.some(line => line.includes('config-package-artifact-v1 v1.10.0') && line.includes('onBeforeCompressSettings')),
         '必须打印实际before实现标识和版本');
     poisonImplementation();
     await hook.onBeforeCompressSettings({}, launch);
     assert.equal(require.cache[require.resolve('../extensions/mxzg-bag-build/hooks')].exports, cachedEntry,
         '固定入口保持缓存，不要求每次重新登记Creator钩子');
     assert.deepEqual(launch.settings.assets.preloadBundles, [{ bundle: 'main', version: 'kept' }, { bundle: 'bootstrap' }]);
+    assert.equal(launch.settings.splashScreen.totalTime, 0);
     const existing = { settings: { assets: { preloadBundles: [{ bundle: 'main', version: 'kept' }, { bundle: 'bootstrap', version: 'boot-kept' }] } } };
     await hook.onBeforeCompressSettings({}, existing);
     assert.equal(existing.settings.assets.preloadBundles[1].version, 'boot-kept', '已有bootstrap版本不得被覆盖');
     const packageVersion = JSON.parse(fs.readFileSync(path.join(root, 'client/extensions/mxzg-bag-build/package.json'), 'utf8')).version;
-    assert.equal(packageVersion, '1.9.0', '实际实现版本与包版本必须同步');
+    assert.equal(packageVersion, '1.10.0', '实际实现版本与包版本必须同步');
     await assert.rejects(hook.onBeforeCompressSettings({}, {}), /启动配置/);
     await assert.rejects(hook.onBeforeCompressSettings({}, { settings: { assets: { preloadBundles: {} } } }), /数组/);
     if (!images.length) {
@@ -165,25 +166,31 @@ async function main() {
             write(path.join(directory, 'index.html'), '<!doctype html>');
             write(path.join(directory, 'assets/main/config.json'), JSON.stringify({ uuids: [], paths: {} }));
             const file = path.join(directory, 'src/settings.json');
-            const finalSettings = { assets: { preloadBundles: [{ bundle: 'main', version: 'file-kept' }] }, custom: { keep: true } };
+            const finalSettings = {
+                assets: { preloadBundles: [{ bundle: 'main', version: 'file-kept' }] },
+                splashScreen: { totalTime: 500, autoFit: true },
+                custom: { keep: true },
+            };
             write(file, JSON.stringify(finalSettings));
             createConfigBuildFixture(directory);
             poisonImplementation();
             const stalePaths = poisonSourcePaths();
             const repaired = await captureLogs(() => hook.onAfterBuild({ platform: 'web-mobile' }, { dest: directory }));
             assert.notEqual(require.cache[sourcePathsPath].exports, stalePaths, '构建后检查必须重新发现当前源目录');
-            assert(repaired.lines.some(line => line.includes('config-package-artifact-v1 v1.9.0') && line.includes('after-build repaired')),
+            assert(repaired.lines.some(line => line.includes('config-package-artifact-v1 v1.10.0') && line.includes('after-build repaired')),
                 '最终文件修正必须打印实际实现与repaired标识');
             assert.equal(repaired.value.startupPreloadRepaired, true);
             const written = JSON.parse(fs.readFileSync(file, 'utf8'));
             assert.deepEqual(written.assets.preloadBundles, [{ bundle: 'main', version: 'file-kept' }, { bundle: 'bootstrap' }]);
-            assert.deepEqual(written.custom, finalSettings.custom, '只修改预载包元数据');
+            assert.deepEqual(written.custom, finalSettings.custom, '保留非启动设置');
+            assert.deepEqual(written.splashScreen, { totalTime: 0, autoFit: true }, '清除编辑器限幅并保留其他插屏设置');
             const once = fs.readFileSync(file, 'utf8');
             poisonImplementation();
             const after = await captureLogs(() => hook.onAfterBuild({ platform: 'web-mobile' }, { dest: directory }));
-            assert(after.lines.some(line => line.includes('config-package-artifact-v1 v1.9.0') && line.includes('onAfterBuild')),
+            assert(after.lines.some(line => line.includes('config-package-artifact-v1 v1.10.0') && line.includes('onAfterBuild')),
                 '必须打印实际after实现标识和版本');
             assert.equal(after.value.startupPreloadRepaired, false);
+            assert.equal(after.value.splashRepaired, false);
             assert.equal(fs.readFileSync(file, 'utf8'), once, '再次执行不重写已有启动配置');
             const summary = after.value;
             assert.equal(summary.files, 0, '具有动态路径的原图不得删除');

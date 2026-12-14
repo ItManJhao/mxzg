@@ -2,12 +2,12 @@
   "ver": "1.1.50",
   "importer": "prefab",
   "imported": true,
-  "uuid": "dad06b48-411a-4f35-a018-81d915170918",
+  "uuid": "4a3fe53c-0369-471e-9e01-f32d89ab77fa",
   "files": [
     ".json"
   ],
   "subMetas": {},
   "userData": {
-    "syncNodeName": "CommonDialogShell"
+    "syncNodeName": "CommonPanel3"
   }
 }

@@ -35,11 +35,10 @@ const states = ["locked", "available", "claimable", "claimed"] as const;
 })
 @ccclass("ComponentShowcaseView")
 export class ComponentShowcaseView extends BaseView<AccountModel> {
-    @property(Prefab) private shellPrefab: Prefab | null = null;
+    @property(CommonDialogShell) private shell!: CommonDialogShell;
     @property(Prefab) private currencyPrefab: Prefab | null = null;
     @property(Prefab) private rewardPrefab: Prefab | null = null;
     @property(Prefab) private pricePrefab: Prefab | null = null;
-    @property(Node) private content: Node | null = null;
     @property(Node) private currencyHost: Node | null = null;
     @property(Node) private rewardHost: Node | null = null;
     @property([Node]) private priceHosts: Node[] = [];
@@ -56,11 +55,8 @@ export class ComponentShowcaseView extends BaseView<AccountModel> {
         if (!PREVIEW) {
             throw new OpenCancelled();
         }
-        const panel = PrefabLoader.spawnPrefab(this.shellPrefab!, this.node);
-        const shell = panel.getComponent(CommonDialogShell)!;
-        this.content!.setParent(shell.contentSlot!);
-        shell.configure({ titleKey: "showcase.title", ruleKey: "showcase.rules", onClose: () => this.close() });
-        this.bindPanelScale(panel.getComponent(UITransform)!, 0.98, 0.95);
+        this.shell.configure({ titleKey: "showcase.title", ruleKey: "showcase.rules", onClose: () => this.close() });
+        this.bindPanelScale(this.shell.node.getComponent(UITransform)!, 0.98, 0.95);
 
         const currency = PrefabLoader.spawnPrefab(this.currencyPrefab!, this.currencyHost!).getComponent(CurrencyBar)!;
         currency.bindAccount(account);

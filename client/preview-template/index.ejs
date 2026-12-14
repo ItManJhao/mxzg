@@ -73,6 +73,10 @@
         </div>
         <div id="cc-devtools-root"></div>
         <%- include(cocosTemplate, {}) %>
+        <script>
+            // Creator 已注入预览设置，window.onload 启动前取消插屏。
+            window._CCSettings.splashScreen = { totalTime: 0 };
+        </script>
         <script src="./devtools/assets/index.js"></script>
     </body>
 </html>

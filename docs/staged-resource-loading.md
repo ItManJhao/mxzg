@@ -66,7 +66,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File client/tools/build-remak
 
 隔离目录client/temp/remake-h5-project/client保持Creator工程结构，兄弟tools/config保留构建扩展所需相对路径；复制当前源资源、脚本、扩展、依赖和工具，不复制旧profiles覆盖统一选项。仅完成Creator构建和产物检查后才复制到client/build/remake-h5，旧验收目录不在准备阶段清空。日志在client/temp/remake-h5-build，prepared.json记录本次真实输入；产物mxzg-build.json记录源摘要、配置包和资源服务器，不能仅凭旧目录存在判定本次已成功。
 
-当前扩展应打印 `config-package-artifact-v1 v1.9.0` 及 `onBeforeBuild`、`onBeforeCompressSettings`、`onAfterBuild` 实际身份。`before` 只读核验配置包、源表过滤与生成解码器。`after` 检查所有 Bundle 的配置包、bootstrap 预载及旧原图清单，并发布技能演示静态目录。集中构建在镜像前用 `tools/check_h5_artifact.py` 比对目录、版本化快照以及每份 PB 的 SHA-256，`mxzg-build.json` 保存实际战报数量和目录摘要。
+当前扩展应打印 `config-package-artifact-v1 v1.10.0` 及 `onBeforeBuild`、`onBeforeCompressSettings`、`onAfterBuild` 实际身份。`before` 只读核验配置包、源表过滤与生成解码器。压缩设置前将 Web 插屏时长设为 0，`after` 复读 `src/settings.json` 确认 `splashScreen.totalTime` 为 0，检查所有 Bundle 的配置包、bootstrap 预载及旧原图清单，并发布技能演示静态目录。集中构建在镜像前用 `tools/check_h5_artifact.py` 比对目录、版本化快照以及每份 PB 的 SHA-256，`mxzg-build.json` 保存实际战报数量和目录摘要。
 
 ### 技能演示快照
 

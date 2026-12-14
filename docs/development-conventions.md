@@ -116,7 +116,7 @@ MainChapterController 管理挑战、结算、战报、挂机及通关领奖。I
 
 ### 完整页面、Widget与统一比例
 
-调整背包、英雄列表或英雄详情的背景、标题、页签、列表容器时，直接编辑相应页面的完整 Prefab。资源目录中仍可找到 CommonPanel1，资源索引保留其 UUID。
+标准羊皮底板、带关闭钮的二级弹窗和暗棕详情分别嵌套 [CommonPanel1、CommonPanel2、CommonPanel3](common-ui-components.md)。业务实例只覆盖根尺寸和位置、标题语言键及可选按钮显隐。换皮统一修改母版的底图、吊牌与样式。页签、列表和玩法内容在业务 Prefab 内编辑，保留原有脚本绑定。
 
 固定尺寸、定位、上下留白和拉伸优先使用Widget。需要窄屏整体缩小时，在完整页面外根绑定ViewportScale的target内容容器、designWidth=640、maxScale=1；它只按可用宽度计算统一比例，不按页面名称修补坐标或维护机型表。外根fitVisibleRoot仅把LiveShell的视口尺寸桥接到页面根，不与另一份全屏Widget竞争根位置。动态列表的content仍由SuperContent排版，不加竞争尺寸或位置的Widget。
 

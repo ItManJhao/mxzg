@@ -8,7 +8,7 @@ import { UIButton } from "../assets/scripts/kernel/framework/ui/UIButton";
 import { UIStateSwitch } from "../assets/scripts/kernel/framework/ui/UIStateSwitch";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
 import { strict as assert } from "node:assert";
-import { readFileSync } from "node:fs";
+import { readFixture as read } from "./CommonPanelFixture";
 import { BlockInputEvents, Button, Color, Label, Layout, Node, Prefab, Sprite, SpriteFrame, UITransform, Widget } from "cc";
 import { ProjectConfigStore } from "../assets/scripts/game/config/ProjectConfigStore";
 import { GlobalConfig } from "../assets/scripts/game/config/GlobalConfig";
@@ -27,11 +27,6 @@ import { EquipmentInfoView } from "../assets/scripts/features/bag/ui/EquipmentIn
 import { EquipmentAttributeCellView } from "../assets/scripts/features/bag/ui/EquipmentAttributeCellView";
 
 const prefabPath = "client/assets/bundles/module/bag/prefabs/EquipmentInfoView.prefab";
-
-/** 读取同源JSON配置或Creator资源，不改写原文件。 */
-function read(path: string): any {
-    return JSON.parse(readFileSync(path, "utf8").replace(/^\uFEFF/, ""));
-}
 
 /** 根据正式脚本meta计算Creator压缩类ID，用真实序列化绑定定位组件。 */
 function classId(path: string): string {

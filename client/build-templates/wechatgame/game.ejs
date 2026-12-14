@@ -1,7 +1,7 @@
+// 微信小游戏直接初始化应用，跳过独立首屏绘制与引擎插屏。
 function __initApp () {  // init app
 globalThis.__wxRequire = require;  // FIX: require cannot work in separate engine 
 require('./web-adapter');
-const firstScreen = require('./first-screen');
 
 <%- include(cocosTemplate, {}) %>
 
@@ -44,30 +44,18 @@ System.warmup({
     },
 });
 
-firstScreen.start('<%= alpha %>', '<%= antialias %>', '<%= useWebgl2 %>').then(() => {
-    return System.import('<%= applicationJs %>');
-}).then((module) => {
-    return firstScreen.setProgress(0.2).then(() => Promise.resolve(module));
-}).then(({ Application }) => {
-    return new Application();
-}).then((application) => {
-    return firstScreen.setProgress(0.4).then(() => Promise.resolve(application));
-}).then((application) => {
-    return onApplicationCreated(application);
+System.import('<%= applicationJs %>').then(({ Application }) => {
+    const application = new Application();
+    return System.import('cc').then((cc) => {
+        require('./engine-adapter');
+        cc.game.onPostBaseInitDelegate.add(() => {
+            cc.settings.overrideSettings('splashScreen', 'totalTime', 0);
+        });
+        return application.init(cc);
+    }).then(() => application.start());
 }).catch((err) => {
     console.error(err);
 });
-
-function onApplicationCreated(application) {
-    return System.import('cc').then((module) => {
-        return firstScreen.setProgress(0.6).then(() => Promise.resolve(module));
-    }).then((cc) => {
-        require('./engine-adapter');
-        return application.init(cc);
-    }).then(() => {
-        return firstScreen.end().then(() => application.start());
-    });
-}
 
 }  // init app
 

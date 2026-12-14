@@ -42,7 +42,9 @@ stateSwitch.setState("claimable");
 
 | 组件 | Prefab 地址 | 公开 API 与用途 |
 | --- | --- | --- |
-| `CommonDialogShell` | `common/prefabs/CommonDialogShell` | `configure({ titleKey?, titleText?, ruleKey?, onClose })`。业务内容放在 `contentSlot`。提供 `ruleKey` 后显示问号，使用共用 `RulesView`。标题首选 `titleKey`，外部动态标题可传 `titleText` |
+| `CommonPanel1` | `common/prefabs/CommonPanel1` | 无关闭钮的羊皮底板与吊牌。背包与英雄名册用实例的 `I18nText.langKey` 指定标题 |
+| `CommonDialogShell` | `common/prefabs/CommonPanel2` | 带关闭钮的羊皮弹窗。可将业务节点挂入 `contentSlot`，静态页直接绑定母版按钮。动态调用方可用 `configure({ titleKey?, titleText?, ruleKey?, onClose })` 接管按钮，提供 `ruleKey` 后使用共用 `RulesView`，避免重复监听 |
+| `CommonPanel3` | `common/prefabs/CommonPanel3` | 暗棕详情底板和品质横幅。自动排版的详情将母版挂在首行内，用 Widget 对齐外层面板，避免背景占用一整行 |
 | `CurrencyBar` | `common/prefabs/CurrencyBar` | `bindAccount(account)` 后 `configure([{ itemId, showAdd?, onAdd? }])`。最多 3 槽。金币 `900001` 和钻石 `900002` 读 `AccountModel`，其他币种读 `BagModel`。资产和语种变化自动刷新。`LocalizedNumberUtils.formatCompact(amount)` 提供简繁日万／亿单位与英语 K／M／B，缩写截到一位小数 |
 | `PriceButton` | `common/prefabs/PriceButton` | `configure(data, onClick?)`。`realMoney` 接收地区化 `price`、可选 `originalPrice` 和 `discount`。`currency` 接收 `itemId`、`amount`、`affordable`，不足时数字变红并仍交付点击。`free` 支持 `textKey`、`redDotPath` 或 `showRedDot(visible)`。`done` 支持 `textKey`，整按钮置灰并禁止点击 |
 | `RewardStrip` | `common/prefabs/RewardStrip` | `configure([{ itemId, quantity, badgeKey? }], onClick?)`。复用 `BagItemView` 和 `BagItemCatalog`，点击回传该奖励。`wrap` 控制换行或单行。重新配置会复用物品格并清理旧回调 |
